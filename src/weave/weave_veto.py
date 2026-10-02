@@ -55,16 +55,18 @@ from checker.part_fusion_ruler import fusion_hits
 from checker.part_slices import slice_table
 from checker.piece_checker_beat_octaves import find_pair_beat_octaves
 from common.domain import Note, Scoring
-from common.pair_relations_load import load_pair_relations
+from common.pair_relations_load import PairRelations, load_pair_relations
 from theory.metre import bar_length, beat_length
 
 
 @dataclass(frozen=True)
 class WeaveVeto:
-    """The vetoed pairs (part indices) and the formation's two bounds."""
+    """The vetoed pairs (part indices), the formation's two bounds, and the pair relations the fusion and collision
+    rulers read -- loaded once with the veto, never once per gated window (the weave search gates ~20000)."""
     pairs: tuple[tuple[int, int], ...]
     fusion_max_bars: int
     collision_max_beats: int
+    relations: PairRelations
 
     def __post_init__(self) -> None:
         assert all(a != b for a, b in self.pairs) and self.fusion_max_bars >= 1 and self.collision_max_beats >= 1, (
@@ -77,7 +79,7 @@ def weave_veto(scoring: Scoring) -> WeaveVeto | None:
     if formation is None:
         return None
     return WeaveVeto(pairs=formation.shared_home_pairs(), fusion_max_bars=formation.fusion_max_bars,
-                     collision_max_beats=formation.collision_max_beats)
+                     collision_max_beats=formation.collision_max_beats, relations=load_pair_relations())
 
 
 def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | None) -> tuple:
@@ -91,7 +93,7 @@ def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | 
     bar = bar_length(metre=metre)
     lines = tuple(bar * i for i in range(int(max(n.onset for n in notes) // bar) + 2))
     table = slice_table(notes=notes, bar_lines=lines)
-    relations = load_pair_relations()
+    relations = veto.relations
     collided = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
                                 veto.collision_max_beats, ()).hits if pairs else ()
     every = list(combinations(sorted(present), 2))

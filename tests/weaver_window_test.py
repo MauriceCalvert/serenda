@@ -38,13 +38,13 @@ def stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
 def check_a_fault_already_in_the_window_does_not_refuse_a_clean_block(stubbed: None) -> None:
     """MUST ADMIT: the prefix's edge fault is there with or without the block (the old gate refused here)."""
     prefix = [_note(EDGE, Fraction(1))]
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))])
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], {})
 
 
 def check_a_fault_the_block_adds_refuses_it(stubbed: None) -> None:
     """MUST REJECT: the block's own fault is new to the window."""
     prefix = [_note(EDGE, Fraction(1))]
-    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))])
+    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], {})
 
 
 def check_a_fault_on_a_prefix_note_the_block_causes_refuses_it(stubbed: None, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -55,5 +55,23 @@ def check_a_fault_on_a_prefix_note_the_block_causes_refuses_it(stubbed: None, mo
         return [_Fault("masked_resolution", n.onset, (n.voice,)) for n in notes if n.pitch == EDGE and bad_after]
     monkeypatch.setattr(weaver_search, "gate_faults", gate)
     prefix = [_note(EDGE, Fraction(1))]
-    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))])
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))])
+    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], {})
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], {})
+
+
+def check_the_context_is_read_once_per_prefix_and_never_admits_a_new_fault(
+        stubbed: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    """MUST REJECT: with the context's faults remembered from a clean candidate, a later candidate's own fault still
+    refuses it; and the context alone is gated once for the station, not once per candidate."""
+    reads: list[int] = []
+    real = weaver_search._window_faults
+
+    def counted(cx, window):
+        reads.append(len(window))
+        return real(cx, window)
+    monkeypatch.setattr(weaver_search, "_window_faults", counted)
+    prefix, known = [_note(EDGE, Fraction(1))], {}
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], known)
+    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], known)
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2), voice=1)], known)
+    assert reads.count(len(prefix)) == 1, reads

@@ -942,6 +942,18 @@ refused for a bar-7 dissonance six bars back, ~1460 prefixes re-enumerated until
 ran out (771 of the compose's 799 s); with the subtraction that subject assembles in 216 nodes and the
 compose takes 27 s. Q1 is byte-identical (no Q1 piece met an edge artefact).
 
+The window WITHOUT the block is the same for every candidate of one station (same prefix, same window
+start), so `_try` keeps one map per prefix (`known`, by window start) and the context's faults are read
+once per station, not once per candidate; the pair relations the fusion and collision rulers read ride on
+the `WeaveVeto`, loaded with it, not re-parsed per gated window (2026-10-03): 13% less CPU over the same
+2500 gated candidates, every note byte-identical (the context alone is the smaller window, so it was the
+cheaper half; the cost is `check_piece` over context + block). Measured on organ trio C
+seed 4, whose second pool subject is an HONEST budget refusal: its itinerary dies at the bar-14 entry
+(108 candidates; 60 fault on their own, the rest at the seam against one bar-13 march the earlier
+choices keep re-deriving), and the search spends all 20,000 nodes on it at ~86 ms each. That cost
+predates T1d.2h (956 s before the subtraction above, which doubled the gate's per-node work). No sound
+prune reaches it: every gate verdict reads the whole 6-bar window, and the prefixes differ inside it.
+
 **Determinism.** No RNG anywhere. Every stream is a fixed-order first-fit; every choice is a table lookup
 or a plan literal. Re-runs are byte-identical.
 

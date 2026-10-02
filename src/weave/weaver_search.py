@@ -51,7 +51,8 @@ Candidates = Iterator[tuple[list[Placed], tuple]]
 Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its NOVELTY-BLIND stream
 
 
-def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> bool:
+def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
+                known: dict[Fraction, frozenset[tuple]]) -> bool:
     """True iff ``block`` ADDS no hard fault to the surface at the DEPLOYMENT compass (counterpoint
     AND range -- the same gate ``weave_realise`` runs at the end). Gated over a local WINDOW: the new
     block against the last ``_GATE_WINDOW_BARS`` bars, since every hard fault is local (a block can
@@ -63,13 +64,20 @@ def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> 
     against it. Sinfonia G seed 2004 (published B_007's brief): one pool subject's bar-13 stretto had 12
     candidates clean on their own, each refused for a bar-7 dissonance six bars back, and the search
     re-enumerated ~1460 prefixes until its 20000-node budget ran out (771 s). A fault the block causes,
-    at the seam or earlier in the window, is new and still refuses."""
+    at the seam or earlier in the window, is new and still refuses.
+
+    *known* holds the window's faults WITHOUT a block, by window start, for this one *prefix*: every
+    candidate of a station opens its window at the same place, so the context's faults are the same
+    for all of them and are read once (the caller owns one map per prefix). Organ trio C seed 4 gated
+    ~20000 candidates at ~86 ms each, re-reading that same context every time (13% of the CPU)."""
     if not block:
         return True
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     since: Fraction = min(p.onset for p in block) - _GATE_WINDOW_BARS * bar
     context: list[Placed] = [p for p in prefix if p.off > since]
-    return not (_window_faults(cx, context + block) - _window_faults(cx, context))
+    if since not in known:
+        known[since] = _window_faults(cx, context)
+    return not (_window_faults(cx, context + block) - known[since])
 
 
 def _window_faults(cx: WeaveComplex, window: list[Placed]) -> frozenset[tuple]:
@@ -164,13 +172,14 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
     a plain statement never does). A fixed station with no novelty-blind candidate is ``Unplaceable``:
     no prefix can place it."""
     drawn: bool = False
+    known: dict[Fraction, frozenset[tuple]] = {}   # this prefix's window faults, by window start (_clean_with)
     for block, coord in stream:
         drawn = True
         budget[0] -= 1
         if budget[0] < 0:
             return None
         heard: list[Placed] = silenced(block=sounded(block=block, grid=grid), rests=cx.rests)
-        if not _clean_with(cx, prefix, heard):
+        if not _clean_with(cx, prefix, heard, known):
             continue
         done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
                          grid)

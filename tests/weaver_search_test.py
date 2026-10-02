@@ -67,7 +67,7 @@ def check_a_fixed_station_emptied_by_the_novelty_set_is_an_ordinary_dead_end() -
 
 
 def check_a_fixed_station_whose_candidates_fail_the_gate_is_an_ordinary_dead_end(monkeypatch) -> None:
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block: False)
+    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: False)
     assert _try_station([(_BLOCK, ("coord",))], ("the station", lambda: iter(()))) is None
 
 
@@ -78,7 +78,7 @@ def check_an_unplaceable_from_deeper_returns_without_drawing_again(monkeypatch) 
         for i in range(5):
             drawn.append(i)
             yield _BLOCK, ("coord", i)
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block: True)
+    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: True)
     monkeypatch.setattr(weaver_search, "_assemble", lambda *args: Unplaceable(station="deeper"))
     got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], stream(), None, None)
     assert got == Unplaceable(station="deeper"), got
@@ -89,9 +89,9 @@ def _count_gate(monkeypatch) -> list[int]:
     calls: list[int] = [0]
     real = weaver_search._clean_with
 
-    def counted(cx, prefix, block):
+    def counted(cx, prefix, block, known):
         calls[0] += 1
-        return real(cx, prefix, block)
+        return real(cx, prefix, block, known)
     monkeypatch.setattr(weaver_search, "_clean_with", counted)
     return calls
 
@@ -163,7 +163,7 @@ def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_de
         if calls[-1] and stretto_fails_deeper:
             return None
         return WovenBody(surface=prefix, strettos=())
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block: True)
+    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: True)
     monkeypatch.setattr(weaver_search, "_assemble", deeper)
     stream = iter([(_BLOCK, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
     got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), [100], stream,

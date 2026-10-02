@@ -8,12 +8,13 @@ from fractions import Fraction
 
 from common.domain import Note
 from common.formation_load import load_formation
+from common.pair_relations_load import load_pair_relations
 from common.testing.dto_builders import a_instrument, a_scoring
 from tests.formed_scoring import formed
 from weave.weave_veto import WeaveVeto, accent_octaves, octave_shadows, strong_strikes, veto_faults, weave_veto
 
 _Q = Fraction(1, 4)
-_VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1)
+_VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1, relations=load_pair_relations())
 
 
 def _line(voice: int, pitches: list[int], offset: Fraction = Fraction(0)) -> list[Note]:
@@ -24,7 +25,7 @@ def check_a_vetoed_pair_that_collides_is_refused() -> None:
     notes = _line(0, [67] * 4) + _line(1, [67] * 4) + _line(2, [48] * 4)
     assert veto_faults(notes=notes, metre=(4, 4), veto=_VETO)
     assert not veto_faults(notes=notes, metre=(4, 4), veto=WeaveVeto(pairs=((1, 2),), fusion_max_bars=1,
-                                                                     collision_max_beats=1)), "only its own pairs"
+                                                                     collision_max_beats=1, relations=_VETO.relations)), "only its own pairs"
 
 
 def check_a_vetoed_pair_that_fuses_for_bars_is_refused() -> None:
