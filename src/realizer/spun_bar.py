@@ -79,7 +79,8 @@ def bar_fig_notes(
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi,
     opening_offset: int, figure_below: bool, slot: HarmonicSlot,
     window: "tuple[Fraction, Fraction] | None" = None,
-    earlier: "tuple[tuple[ChordWindow, int], ...]" = (),
+    earlier: "tuple[tuple[ChordWindow, int, tuple[int, ...] | None], ...]" = (),
+    anchors: "tuple[int, ...] | None" = None,
 ) -> list[RawNote]:
     """One bar's figure notes. A DEVELOP span rides the cell as a rosalia (marches down/up per
     statement -- travel/develop); otherwise the cell rotates the chord (root/3rd/5th) -- a
@@ -119,12 +120,16 @@ def bar_fig_notes(
     The figure's side is two facts (nvoice_parts.md S13/S18): *opening_offset* -- the member the bar OPENS on over
     its seated root, the caller's (`spun_cell.figure_opening_offset`: the root on the formation's foundation part,
     else the third; or a planned figure entry's member, praeludium_figure_entry.md) -- and *figure_below* -- the
-    figure sounds below its second voice -- which decides the weave's free side."""
+    figure sounds below its second voice -- which decides the weave's free side.
+
+    *anchors* (M1c, the carried statement): each statement starting in the window opens on its PLANNED anchor, in
+    order (`_raw_fig_notes`); each *earlier* window carries its own planned anchors (None: today's rotation), so a
+    statement begun there is re-fitted from the anchor it was planned on."""
     bf: _BarFigure = _bar_figure(
         spec=spec, cell=cell, up=up, down=down, fig_inst=fig_inst, bar=bar, bar_start=bar_start, bar_end=bar_end,
         metre=metre, pos_midi=pos_midi, opening_offset=opening_offset)
     fig: list[RawNote] = _raw_fig_notes(
-        bf=bf, slot=slot, fig_base=fig_base, window=window, snap=spec.elaborate)
+        bf=bf, slot=slot, fig_base=fig_base, window=window, snap=spec.elaborate, anchors=anchors)
     # A window opening INSIDE a statement (a whole-bar cell, a relief-augmented half-bar cell) does not
     # re-open it: the statement's tail is its literal continuation re-fitted onto this window's chord,
     # strand by strand (`spun_refit`, prelude_break_plan.md S5.3 B3 refit (e)).
@@ -152,17 +157,19 @@ def bar_raw_figure(
     *, spec: FigurationSpec, cell: GestureCell, fig_base: int, up: int, down: int, fig_inst: Instrument,
     bar: int, bar_start: Fraction, bar_end: Fraction, metre: tuple[int, int], pos_midi: PosMidi,
     opening_offset: int, slot: HarmonicSlot, window: "tuple[Fraction, Fraction] | None" = None,
+    anchors: "tuple[int, ...] | None" = None,
 ) -> list[RawNote]:
     """A bar's RAW figure (*window*: the statements starting in one chord window; None: the whole bar): its
     builder's notes with the relief rhythm applied and neither the strong-beat snap nor the weave -- the shared
-    geometry the figure entry plan compares its candidates by (`planner.spun_runner_entry`,
-    praeludium_figure_entry.md) and the runner plan reads a develop window's first anchor off
+    geometry LINE compares its candidates by (`planner.spun_runner_line.approved_heads`,
+    `planner.spun_runner_raw`; praeludium_figure_entry.md) and the runner plan reads a develop window's first anchor off
     (`planner.spun_runner_geometry.first_anchor`). The runner plan's windows are the same notes snapped and woven
-    (`bar_fig_notes`)."""
+    (`bar_fig_notes`). *anchors* (M1c, the carried statement): the PLANNED anchor of each statement starting in the
+    window, in order, in place of today's rotation (`_raw_fig_notes`); None: today's rotation."""
     return _raw_fig_notes(
         bf=_bar_figure(spec=spec, cell=cell, up=up, down=down, fig_inst=fig_inst, bar=bar, bar_start=bar_start,
                        bar_end=bar_end, metre=metre, pos_midi=pos_midi, opening_offset=opening_offset),
-        slot=slot, fig_base=fig_base, window=window, snap=False)
+        slot=slot, fig_base=fig_base, window=window, snap=False, anchors=anchors)
 
 
 def _bar_figure(
@@ -180,13 +187,17 @@ def _bar_figure(
 
 def _raw_fig_notes(
     *, bf: _BarFigure, slot: HarmonicSlot, fig_base: int,
-    window: "tuple[Fraction, Fraction] | None", snap: bool,
+    window: "tuple[Fraction, Fraction] | None", snap: bool, anchors: "tuple[int, ...] | None" = None,
 ) -> list[RawNote]:
     """The builders' notes for the statements that START inside *window* (the whole bar when None),
-    seated on *slot* at *fig_base*: a develop span's rosalia, else the rotation. The strong-beat snap
+    seated on *slot* at *fig_base*: a develop span's rosalia, else the rotation -- or, where the runner plan
+    PLANNED them (*anchors*, M1c), each statement on its planned anchor in order. The strong-beat snap
     applies only where *snap* -- never to a literal continuation about to be re-fitted onto another
     chord."""
     rosalia = _ROSALIA.get(bf.spec.spun_develop)
+    assert rosalia is None or anchors is None, (
+        f"a develop span's window was handed planned anchors {anchors}: its statements march (the rosalia), the "
+        f"runner plan plans a develop window as ONE node opened by member and shift -- hand it no anchors")
     if rosalia is not None:
         # The rosalia OPENS on the same chord tone the state rotation does -- the third for an upper
         # figure, the root for one on the foundation (`figure_opening_offset`) -- not the bare seated root. Opening
@@ -207,13 +218,14 @@ def _raw_fig_notes(
     # open on one at all. The rotation asks unconditionally -- a state span rotates whether or
     # not it elaborates, so there is no path on which the anchors may be triadic; on a triad the
     # derivation returns exactly {0, 2, 4} and every such span is unmoved.
-    anchors = rotation_anchors(
+    rungs: list[int] = list(anchors) if anchors is not None else rotation_anchors(
         base_pos=fig_base, up_reach=bf.up, down_reach=bf.down,
         inst_low=bf.fig_inst.sounding_low, inst_high=bf.fig_inst.sounding_high, pos_midi=bf.pos_midi,
         opening_offset=bf.opening_offset, slot=slot,
     )
+    assert rungs, f"bar at {bf.bar_start}: no anchor to open a statement on (planned {anchors})"
     return spin_bar_figure(
-        cell=bf.cell, anchors=anchors, base_pos=fig_base, bar_start=bf.bar_start,
+        cell=bf.cell, anchors=rungs, base_pos=fig_base, bar_start=bf.bar_start,
         bar_end=bf.bar_end, metre=bf.metre, pos_midi=bf.pos_midi,
         snap_offsets=(
             chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi) if snap else None),
@@ -222,24 +234,24 @@ def _raw_fig_notes(
 
 
 def _refitted_tail(
-    *, bf: _BarFigure, begun: Fraction, earlier: "tuple[tuple[ChordWindow, int], ...]",
+    *, bf: _BarFigure, begun: Fraction, earlier: "tuple[tuple[ChordWindow, int, tuple[int, ...] | None], ...]",
     slot: HarmonicSlot, fig_base: int, window: "tuple[Fraction, Fraction]",
 ) -> list[RawNote]:
     """The notes inside *window* of the statement that began at *begun*: its literal continuation on the
     chord of the EARLIER window holding its start, seated as that window seated it, re-fitted onto this
     window's chord (*slot* at *fig_base*) strand by strand (`spun_refit.refit_tail`)."""
-    origin: list[tuple[ChordWindow, int]] = [
-        (w, base) for w, base in earlier if w.win_start <= begun < w.win_end]
+    origin: list[tuple[ChordWindow, int, "tuple[int, ...] | None"]] = [
+        (w, base, planned) for w, base, planned in earlier if w.win_start <= begun < w.win_end]
     assert len(origin) == 1, (
         f"a window at {window[0]} opens inside a statement that began at {begun}, but "
         f"{len(origin)} earlier chord windows of the bar hold that start "
-        f"({[(w.win_start, w.win_end) for w, _b in earlier]}); the runner plan must hand every "
+        f"({[(w.win_start, w.win_end) for w, _b, _a in earlier]}); the runner plan must hand every "
         f"earlier window of the bar with its seat (planner.spun_runner_geometry.today_notes)")
-    (start_window, start_base), = origin
+    (start_window, start_base, start_anchors), = origin
     stmt_end: Fraction = min(begun + sum(bf.cell.durations, Fraction(0)), bf.bar_end)
     literal: list[RawNote] = [
         n for n in _raw_fig_notes(bf=bf, slot=start_window.slot, fig_base=start_base,
-                                  window=(start_window.win_start, stmt_end), snap=False)
+                                  window=(start_window.win_start, stmt_end), snap=False, anchors=start_anchors)
         if window[0] <= n[0] < min(window[1], stmt_end)]
     chord: frozenset[int] = chord_snap_offsets(slot=slot, base_pos=fig_base, pos_midi=bf.pos_midi)
     return refit_tail(

@@ -17,6 +17,7 @@ import yaml
 
 from common.constants import HULL_MIN_POPULATION
 from common.constants_texture import (
+    FIGURE_CARRIES,
     FIGURE_ENTRIES,
     LAW_POPULATION_REFERENCE,
     OWNER_SELECTORS,
@@ -34,7 +35,7 @@ _FORM: str = "probe"
 _RULING: str = "operator ruling: under-floor rows accepted for this texture"
 _TOP_KEYS: frozenset[str] = frozenset(
     {"schema", "name", "voice_count", "contract", "clock", "devices", "holders", "owners", "pre_cadence_gather",
-     "figure_entry", "seat_targets", "provenance", "handoffs"})
+     "figure_entry", "figure_carry", "seat_targets", "provenance", "handoffs"})
 _OWNER_KEYS: frozenset[str] = frozenset({"rotation", "pedal", "develop", "spin", "migration"})
 _REAL_DIR: Path = texture_preset_load._TEXTURES_DIR
 _SEATS: str = "ear_approved_2v"     # the spun presets' seat-target file (data/seat_targets/), read from disk
@@ -60,6 +61,7 @@ def _preset(*, name: str = _NAME) -> dict:
         "owners": _owners(),
         "pre_cadence_gather": "held_foundation",
         "figure_entry": "rotation",
+        "figure_carry": "line",
         "seat_targets": _SEATS,
         "provenance": "a synthetic fixture",
         "handoffs": {"palette": ["echo"], "marks": {"mode": "report", "formations": ["keyboard_2"],
@@ -143,6 +145,7 @@ def check_the_base_fixture_loads(textures: Path) -> None:
                                          "first_in_order", "foundation"), preset.owners
     assert preset.pre_cadence_gather == "held_foundation"
     assert preset.figure_entry == "rotation"
+    assert preset.figure_carry == "line"
     assert preset.seat_targets == _SEATS
     assert preset.handoffs == _HANDOFFS
 
@@ -354,10 +357,14 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
     ("unknown figure_entry", _set("figure_entry", "voice-led"),
      f"figure_entry 'voice-led' is not one of {sorted(FIGURE_ENTRIES)}"),
     ("figure_entry a bool", _set("figure_entry", True), "`figure_entry` must be text, got True"),
-    # The carry's keys did not land (M1 without the carry, his answer 2026-10-01): a preset naming either is refused
-    # as an unknown key, never read.
-    ("the carry's figure_carry", _set("figure_carry", "line"),
-     f"keys {sorted(_TOP_KEYS | {'figure_carry'})} != required {sorted(_TOP_KEYS)}"),
+    # How fill 1 carries its statements (M1c): a closed set, and text, REQUIRED (L031).
+    ("missing figure_carry", _drop("figure_carry"),
+     f"keys {sorted(_TOP_KEYS - {'figure_carry'})} != required {sorted(_TOP_KEYS)}"),
+    ("unknown figure_carry", _set("figure_carry", "voice_led"),
+     f"figure_carry 'voice_led' is not one of {sorted(FIGURE_CARRIES)}"),
+    ("figure_carry a bool", _set("figure_carry", True), "`figure_carry` must be text, got True"),
+    # The carry's per-role rows are not a preset key in M1c (the row is the opening rule's, or the voice-led entry's):
+    # a preset naming them is refused as an unknown key, never read.
     ("the carry's opening_members", _set("opening_members", {"upper": ["third"], "foundation": ["root"]}),
      f"keys {sorted(_TOP_KEYS | {'opening_members'})} != required {sorted(_TOP_KEYS)}"),
     # The hand-off key (figure_memory.md S5): REQUIRED, no default (L031); its values are refused by
@@ -453,7 +460,7 @@ def check_preset_rejects_a_contract_in_the_alphabet_but_not_built(contract: str)
     with pytest.raises(AssertionError, match=re.escape(f"contract {contract!r} is not one of the built contracts")):
         TexturePreset(name="probe_2v", voice_count=2, contract=contract, clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture",
+                      figure_entry="rotation", figure_carry="line", seat_targets=_SEATS, provenance="a synthetic fixture",
                       handoffs=_HANDOFFS)
 
 
@@ -464,7 +471,7 @@ def check_preset_rejects_an_empty_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets=_SEATS, provenance="a synthetic fixture",
+                      figure_entry="rotation", figure_carry="line", seat_targets=_SEATS, provenance="a synthetic fixture",
                       handoffs=_HANDOFFS)
 
 
@@ -476,5 +483,5 @@ def check_preset_rejects_an_empty_seat_target_name() -> None:
     with pytest.raises(AssertionError, match=re.escape("a preset names itself, its seat targets and its provenance")):
         TexturePreset(name="probe_2v", voice_count=2, contract="swap_dialogue", clock=clock, devices="base_recipes",
                       holders="realize_companion_draw", owners=_selectors(), pre_cadence_gather="held_foundation",
-                      figure_entry="rotation", seat_targets="", provenance="a synthetic fixture",
+                      figure_entry="rotation", figure_carry="line", seat_targets="", provenance="a synthetic fixture",
                       handoffs=_HANDOFFS)

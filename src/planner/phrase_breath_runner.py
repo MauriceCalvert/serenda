@@ -92,15 +92,20 @@ def touches(breath: PhraseBreath, rw: RunnerWindow) -> bool:
     return rw.bounds[1] > breath.approach and rw.bounds[0] < breath.barline
 
 
-def approach_frame(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]],
-                   entries: Mapping[int, FigureEntry]) -> ApproachFrame:
-    """The breath as its runner reads it: the one runner window holding the landing, and its part's window holding P."""
+def landing_window(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]]) -> tuple[int, RunnerWindow]:
+    """The breath's runner part and the one runner window holding its landing (fill 1's carry reads the part)."""
     held = [(part, rw) for part, rws in parts.items() for rw in rws
             if rw.bar == breath.bar and rw.bounds[0] <= breath.landing < rw.bounds[1]]
     assert len(held) == 1, (
         f"bar {breath.bar}: {len(held)} runner windows hold the breath's landing {breath.landing}: a phrase end "
         f"breathes only in a spun, accompanied span with one runner (phrase_breath_suit)")
-    part, landing = held[0]
+    return held[0]
+
+
+def approach_frame(*, breath: PhraseBreath, parts: Mapping[int, list[RunnerWindow]],
+                   entries: Mapping[int, FigureEntry]) -> ApproachFrame:
+    """The breath as its runner reads it: the one runner window holding the landing, and its part's window holding P."""
+    part, landing = landing_window(breath=breath, parts=parts)
     into = [rw for rw in parts[part] if rw.bounds[0] <= breath.approach < rw.bounds[1]]
     assert len(into) == 1, (
         f"bar {breath.bar}: the approach at {breath.approach} lies in no window of the runner v{part}: the window "

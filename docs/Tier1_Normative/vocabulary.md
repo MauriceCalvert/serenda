@@ -246,8 +246,8 @@ snap on `elaborate` spans (a note on a strong beat and at least a sixteenth long
 to the chord; the one clause of the passing-tone rule the operator kept on 2026-07-13,
 `realizer/spun_cell.py`), and the quality-tone weave, which states an owed quality tone on
 a weak onset (`realizer/spun_weave.py`). A third, **CHORALE** (the cell voiced as a shape, his
-2026-09-30 "both, by texture", item 169), is designed, not built: stage M1c (`figure_memory.md`
-S3.3); until it lands every spun preset keeps the literal cell.
+2026-09-30 "both, by texture", item 169), was built at M1c and REFUSED by Bob on the arch (2026-10-02,
+`figure_memory.md` S3.0, A.0 R42); it stays unwired, so every spun preset keeps the literal cell.
 
 **The runner plan** (`figure_memory.md` S3.5; the parts core's M1) -- fill 1's terms:
 - **Statement** — one tiling of the spun cell from the barline (the relief rhythm scales its
@@ -273,10 +273,10 @@ S3.3); until it lands every spun preset keeps the literal cell.
   bare fourth with the figure at its attack; L's `licence` unit lets L carry an unlicensed fill note
   only where G has one.
 
-**Designed, not built: M1c** (`figure_memory.md` S3.1-S3.3, the carried statement; his answer
-2026-10-01, "Land without the carry"). These terms name the design of record and no running code:
-- **Carry** (`figure_carry`) — how the runner would carry its statement from bar to bar, one mode
-  per preset, with its rows of opening members by runner role (`opening_members`).
+**The carry: M1c** (`figure_memory.md` S3.0-S3.3, landed 2026-10-02). LINE runs on the prelude and the
+praeludium; CHORALE is built and unwired (Bob refused it on the arch, A.0 R42):
+- **Carry** (`figure_carry`) — how the runner carries its statement from bar to bar, one mode per
+  preset: `line`, `chorale`, or `rotation` (today's figure, no carry: the arch).
 - **LINE** — the carry mode that keeps the cell literal and carries its statements across the
   part's line: the bar's octave, the window's opening member and each later statement's anchor,
   chosen over every statement seam of the part (gaps included); it generalises the ear-approved
@@ -288,7 +288,10 @@ S3.3); until it lands every spun preset keeps the literal cell.
 - **Strand** — a shape note on a chord tone of the home; each distinct strand level is a strand,
   ranked by pitch. A voicing places the strands on chord tones of the window's chord.
 - **Ornament** — a shape note off the home's chord tones, held as a diatonic offset from its
-  nearest strand; a voicing never lands it on a chord tone (the class is kept).
+  nearest strand. A STEPPED ornament (moved into or out of by one diatonic step) never lands on a
+  chord tone; a LEAPT one (into and out of by more) lands on a chord tone, or off the chord a third
+  or sixth over the voicing's lowest strand, at the home's own interval, or -- where the home puts
+  it a diatonic step from its lowest strand -- the same step at either size (A.0 R34, R41).
 
 "Regime" (a piece's one- or multi-statement **statement regime**) is M1p's selector, not a term of
 the running code.

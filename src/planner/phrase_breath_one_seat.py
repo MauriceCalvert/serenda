@@ -13,7 +13,7 @@ own chord, and the plan's register change stays at its chord change (Chaz's cure
   D5 F#4 A4 -- the walk opens on F#4, the leading tone: one seat.)
 - `comma_seat_refusal_at`: at plan time (`planner.phrase_breath_suit`), why an upper runner's V -> I may not
   breathe as a comma, or None: on a voice-led texture fill 1 plans each bar's octave AFTER the breath plan
-  (`plan_entries`), so the one seat cannot be planned; otherwise the two windows' trajectory seats disagree. A lower runner holds the dominant
+  (LINE's b0, `planner.spun_runner_line.approved_line`), so the one seat cannot be planned; otherwise the two windows' trajectory seats disagree. A lower runner holds the dominant
   root and lands 5 -> 1, so its two seats never join inside a line (None).
 """
 from __future__ import annotations

@@ -18,8 +18,10 @@ their one caller, before any note is rendered; the render emits what the plan ho
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from types import MappingProxyType
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_PARALLEL
 from common.domain import FigurationSpec, GestureCell, Scoring
@@ -107,18 +109,23 @@ def first_anchor(rw: RunnerWindow, shift: int, member: int) -> int:
     return figure_position(midi=first[2], degree=first[3], pos_midi=f.pos_midi)
 
 
-def today_notes(rw: RunnerWindow, shift: int, opening: int, limit: Fraction) -> list[RawNote]:
+def today_notes(rw: RunnerWindow, shift: int, opening: int, limit: Fraction,
+                anchors: tuple[int, ...] | None = None,
+                earlier_anchors: Mapping[int, tuple[int, ...] | None] = MappingProxyType({})) -> list[RawNote]:
     """The window's sounding notes as today's figure builder makes them, opening on *opening* at the shifted seat,
     truncated at *limit* -- the barline, or a phrase breath's approach P (stage BR: the builder's own limit, the
     tiling phase staying the barline's; never a trim of built output); the bar's EARLIER windows go to the builder
-    with their trajectory seats, where a statement crossing into this one began (the B3 refit)."""
+    with their seats (the bar's shift applied), where a statement crossing into this one began (the B3 refit).
+    *anchors* (M1c): the statements' PLANNED anchors in place of today's rotation; *earlier_anchors*: each earlier
+    window's (by w), so a statement begun there is re-fitted from its planned anchor (None or absent: today's)."""
     f, here = rw.frame, rw.windows[rw.w]
     notes = bar_fig_notes(
         spec=f.spec, cell=f.cell, fig_base=seat(rw, shift), up=f.up, down=f.down, fig_inst=f.fig_inst, bar=rw.bar,
         bar_start=rw.bar_start, bar_end=limit, metre=f.metre, pos_midi=f.pos_midi, opening_offset=opening,
         figure_below=not f.texture.runner_above, slot=here.slot, window=None if rw.whole else rw.bounds,
-        earlier=tuple((win, _trajectory_seat(frame=f, bar=rw.bar, window=win)) for win in rw.windows
-                      if win.win_end <= here.win_start))
+        earlier=tuple((win, _trajectory_seat(frame=f, bar=rw.bar, window=win) + DIATONIC_DEGREE_COUNT * shift,
+                       earlier_anchors.get(k)) for k, win in enumerate(rw.windows) if win.win_end <= here.win_start),
+        anchors=anchors)
     assert all(o + d <= limit for o, d, _m, _g in notes), (
         f"bar {rw.bar} window {rw.w}: the figure builder left a note past its limit {limit}: {notes}")
     return notes

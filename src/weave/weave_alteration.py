@@ -18,7 +18,7 @@ L025 raise: every other renderer -- ``emission.emit``, ``episode.render_finalise
 ``entry.entry_renderer_register``, ``exordium.exordium_span_assembly``, ``canon_bass`` -- mints
 natural-scale MIDI and finishes through it. The weave alone stopped at ``to_notes``. Nothing new is
 invented here: the block is handed to the same function, with the same grid, at the same
-per-note/pitch-class granularity (``spun_cell._sounding_pc``: a pitch-class lookup against
+per-note/pitch-class granularity (``spun_cell.sounding_pc``: a pitch-class lookup against
 ``raised_natural_pcs``, deliberately NOT a degree lookup in ``local_key``, so it reads correctly
 even where the block's station key and the slot's local key differ).
 

@@ -639,12 +639,16 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   every-beat bass; it stays in the tree, tested, for its own redesign (one model per span with its consecutive
   bars; a population and fit that cannot turn octaves into see-saws). Gate: `design_c3.md` S14 on BR.1's AFTER (BEFORE = BR.1's AFTER; Bob spot-checks 8 risk pieces + 2 Bach
   calibration reads; the praeludium's bass separable).
-- **M1c -- figure memory, the carried statement** (item 197), its own stage after M1w: LINE / CHORALE on top of M1w's
+- **M1c -- figure memory, the carried statement** (item 197), its own stage after M1w. **LANDED 2026-10-02 as LINE
+  only** (FM S3.0): LINE on the prelude and the praeludium, a0 deleted, the breath pins read b0; CHORALE built with
+  his widened licence and REFUSED by Bob on the arch (FM A.0 R41, R42), the arch on `rotation`. Its design: LINE /
+  CHORALE on top of M1w's
   second voice, re-designed at its start from FM S3.1-S3.3 (its design record), S12's analysis and the preserved
   attempt `refs/snapshots/m1-carry-attempt1` (`7ce224cc`); critiqued before build; the reporter's carry layers
   re-run on M1w's AFTER; gated like M1 (FM S8), with his re-audition (ruling item 3).
 - **M1p -- the one-statement preludes read as a shape** (item 191, his D1), its own stage after M1c, whose CHORALE it
-  needs: designed at its start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's
+  needs -- **BLOCKED on his answer to the arch question (FM A.0 R42: Bob refused CHORALE on the arch)**;
+  designed at its start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's
   `perfect_fifth` are asked there); gated like M1.
 
 ### BR Breath pauses for the spun genres (his note, design §10.6 item 205; his rulings R-1..R-8, items 206-213)

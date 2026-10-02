@@ -94,15 +94,25 @@ def check_the_door_covers_every_runner_window_one_shift_per_bar(genre: str, seed
         assert any(not rw.starts for rw, _w in paired), "Eb_5's split bars hold tail windows"
 
 
+def _planned(rw: RunnerWindow, window: PlannedWindow) -> tuple[int, ...] | None:
+    """The anchors the window's statements were PLANNED on (M1c, the carry), None for a develop window (its rosalia
+    marches from its member) or a window starting none."""
+    return None if rw.frame.spec.spun_develop or not window.runner.statements else window.runner.statements
+
+
 @_PIECES
-def check_every_window_holds_todays_figure_up_to_its_limit(genre: str, seed: int) -> None:
-    """The door's notes are today's figure builder's at the window's shift and opening, its limit the barline or the
-    breath's approach P -- the snap, the weave and the B3 refit tails included (Eb_5), the voice-led entries and the
-    develop marches (G_4); a window starting at or after P holds none of it."""
+def check_every_window_holds_its_carried_figure_up_to_its_limit(genre: str, seed: int) -> None:
+    """The door's notes are the figure builder's on the window's PLANNED anchors (M1c) at its shift and opening, its
+    limit the barline or the breath's approach P -- the snap, the weave and the B3 refit tails (the bar's earlier
+    windows on their own planned anchors) included (Eb_5), the carried entries and the develop marches (G_4); a
+    window starting at or after P holds none of it."""
     paired = _paired(_read(genre, seed))
+    by = {(rw.part, rw.bar, rw.w): (rw, w) for rw, w in paired}
     moved = [(rw.part, rw.bar, rw.w) for rw, w in paired
              if [n for n in w.notes if n[0] < _limit(rw, w)] != ([] if rw.bounds[0] >= _limit(rw, w) else sorted(
-                 today_notes(rw, w.runner.shift, _opening(rw, w), _limit(rw, w)), key=lambda n: n[0]))]
+                 today_notes(rw, w.runner.shift, _opening(rw, w), _limit(rw, w), anchors=_planned(rw, w),
+                             earlier_anchors={k: _planned(*by[(rw.part, rw.bar, k)]) for k in range(rw.w)}),
+                 key=lambda n: n[0]))]
     assert moved == []
 
 
@@ -127,9 +137,10 @@ def check_a_breath_reaches_exactly_the_windows_it_touches_and_lands_in_them(genr
 
 
 @_PIECES
-def check_a_state_window_records_its_rotation_a_develop_window_its_first_anchor(genre: str, seed: int) -> None:
-    """Each statement starting in a state window before its limit opens on the rotation's next anchor; a develop
-    window records the anchor its first statement opens on, alone."""
+def check_a_state_window_records_its_rungs_a_develop_window_its_first_anchor(genre: str, seed: int) -> None:
+    """Each statement starting in a state window before its limit opens on a kept rung of the window's rotation at its
+    shift and member (M1c: the carry chooses among them; Eb_5's rotation carry keeps the rotation's own order); a
+    develop window records the anchor its first statement opens on, alone."""
     paired = _paired(_read(genre, seed))
     develop = [(rw, w) for rw, w in paired if rw.frame.spec.spun_develop and rw.starts]
     for rw, w in paired:
@@ -139,15 +150,15 @@ def check_a_state_window_records_its_rotation_a_develop_window_its_first_anchor(
             assert w.runner.statements == (first_anchor(rw, w.runner.shift, w.runner.opening),), (rw.bar, rw.w)
             continue
         rot = rotation(rw, w.runner.shift, w.runner.opening)
-        assert w.runner.statements == tuple(rot[s % len(rot)] for s in range(len(_starts(rw, w)))), (rw.bar, rw.w)
+        assert len(w.runner.statements) == len(_starts(rw, w)) and set(w.runner.statements) <= set(rot), (rw.bar, rw.w)
     if genre == "praeludium":
         assert develop, "G_4 holds develop windows"
 
 
 @_PIECES
 def check_the_seat_carries_its_bars_shift(genre: str, seed: int) -> None:
-    """`seat_midi` is the trajectory seat moved by the bar's shift; the rotation preset never shifts, the voice-led
-    preset shifts some bar of G_4."""
+    """`seat_midi` is the trajectory seat moved by the bar's shift; the carry shifts no bar of Eb_5 (its leash and
+    pins admit none worth a seam) and some bar of G_4 (the voice-led preset)."""
     read = _read(genre, seed)
     paired = _paired(read)
     assert all(w.runner.seat_midi == rw.frame.pos_midi(seat(rw, w.runner.shift)) == rw.frame.pos_midi(

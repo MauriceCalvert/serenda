@@ -61,7 +61,7 @@ def check_each_tier_and_side_resolves_its_mode_carrier_and_member(kind: str, lea
 def _door(*, kind: str, lead: int, breath_span: Fraction = Fraction(1, 2)) -> dict[tuple[int, int], PlannedWindow]:
     spans = [fx.span(lead=lead)]
     out = plan_spun_runners(figurations=spans, harmonic_grid=fx.GRIDS[kind], scoring=fx.SCORING,
-                            brief=replace(a_brief(metre=fx.METRE), texture=_ROTATION), seats={},
+                            brief=replace(a_brief(metre=fx.METRE), texture=_ROTATION), seats=fx.ONE_SEAT,
                             breaths=(fx.breath(kind=kind, span_wholes=breath_span),))
     return dict(out[0].gait_variant.line_plan[lead])
 

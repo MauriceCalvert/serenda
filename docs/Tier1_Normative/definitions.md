@@ -892,18 +892,27 @@ read by `composition_model.device_schedule_gather`).
 ### Figure Entry
 
 `figure_entry`: how the running figure ENTERS each bar (`FIGURE_ENTRIES`, `docs/Tier3_Design/praeludium_figure_entry.md`).
-Read by fill 1 of the line plan (`planner.spun_runner_plan`) on both spun Forms, which plans every runner window at
-plan time and records the entry on the window's `RunnerPlan` (its opening member and the bar's shift); the render
-emits the plan (`docs/Tier3_Design/figure_memory.md` S3.5, S6; the parts core's M1).
+Read by fill 1 of the line plan (`planner.spun_runner_carry`) on both spun Forms: it selects the ROW a runner
+window's first statement opens on, and the carry (`figure_carry`, below) chooses each window's member and each
+bar's shift, recorded on the window's `RunnerPlan`; the render emits the plan (`docs/Tier3_Design/figure_memory.md`
+S3.0, S3.5, S6).
 
 | Value | Meaning | Named by | Status |
 |---|---|---|---|
-| `rotation` | Every bar opens on its rotation's member (the third for an upper figure, the root on the foundation) at the register trajectory's octave | `arch_2v`, `runner_companions_2v` | [live] |
-| `voice_led` | The planner chooses each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move (the programme `planner.figure_entry_plan`, its rows and candidates `planner.spun_runner_entry`); recorded per bar on the runner window's `RunnerPlan` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29) |
+| `rotation` | Every window's row is its rotation's one member (the third for an upper figure, the root on the foundation); the octave is the carry's (`figure_carry`) | `arch_2v`, `runner_companions_2v` | [live] |
+| `voice_led` | Each whole runner-above bar's row is the third and the fifth: LINE (`figure_carry: line`, required) chooses the member and a whole-octave shift the trajectory's `REGISTER_LEASH` admits, over the piece, so an upper figure crosses the barline by the smallest move; its layer b0 (`planner.spun_runner_line.approved_line`) is the ear-approved programme, the rows `planner.spun_runner_entry.voice_led_rows` | `leaping_bass_2v` | [live] (ear-approved 2026-09-29; LINE since M1c) |
 
-The carried statement that would replace this key -- `figure_carry` (`line` | `chorale`) with its `opening_members`
-rows -- is DESIGNED, NOT BUILT: stage M1c (`figure_memory.md` S3.1-S3.3; his answer 2026-10-01, "Land without the
-carry").
+### Figure Carry
+
+`figure_carry`: how fill 1 carries the runner's statements from bar to bar (`FIGURE_CARRIES`, stage M1c,
+`docs/Tier3_Design/figure_memory.md` S3.0-S3.3). Required, no default (L031); read by `planner.spun_runner_carry`,
+which chooses every statement of the piece before any window is built. A `voice_led` entry requires `line`.
+
+| Value | Meaning | Named by | Status |
+|---|---|---|---|
+| `line` | LINE: the cell literal; each window's opening member, each bar's octave and each later statement's rung chosen over every statement seam of the part (`planner.spun_runner_line_nodes.plan_line`) | `runner_companions_2v`, `leaping_bass_2v` | [live] (M1c, 2026-10-02) |
+| `chorale` | CHORALE: the cell read as a shape and voiced over a voice-led chorale of the window's chords (`planner.spun_runner_chorale.plan_chorale`) | none | [built, unwired] (Bob refused it on the arch, `figure_memory.md` A.0 R42) |
+| `rotation` | No carry: every window keeps today's rotation at the trajectory's octave | `arch_2v` | [live] |
 
 ### Handoffs
 

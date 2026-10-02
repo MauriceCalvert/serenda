@@ -39,6 +39,8 @@ pre_cadence_gather: held_foundation
 # How the running figure enters each bar: on its rotation's member at the register trajectory's octave
 # (praeludium_figure_entry.md; the texture every genre ran before 2026-09-29).
 figure_entry: rotation
+# How fill 1 carries its statements (M1c, figure_memory.md S3.2-S3.3): every statement chosen over the part (LINE).
+figure_carry: line
 # The hand-off marks this preset's plan may stamp (figure_memory.md S5): `echo`, marked by cell identity and
 # REPORTED, never forced; `entry` and `yield` wait for their producers. At N=2 the policy is `report` over the
 # preset's own formations.

@@ -86,8 +86,8 @@ class Scene:
 def scene(*, kind: str, lead: int, family: str | None = None, span: Fraction = HALF) -> Scene:
     """Fill 1 over the *kind* grid, the span led by *lead* in *family*, breathing in bar 2."""
     spans = plan_spun_runners(figurations=[fx.span(lead=lead, family=family)], harmonic_grid=fx.GRIDS[kind],
-                              scoring=fx.SCORING, brief=replace(a_brief(metre=fx.METRE), texture=TEXTURE), seats={},
-                              breaths=(fx.breath(kind=kind, span_wholes=span),))
+                              scoring=fx.SCORING, brief=replace(a_brief(metre=fx.METRE), texture=TEXTURE),
+                              seats=fx.ONE_SEAT, breaths=(fx.breath(kind=kind, span_wholes=span),))
     return Scene(kind=kind, span=span, spans=spans)
 
 

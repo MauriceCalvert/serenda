@@ -11,16 +11,19 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   is planned here, into the door `GaitVariant.line_plan` (`common.domain_line_plan`), and the render emits it.
   - `spun_runner_plan.py` — FILL 1, the runner (`plan_spun_runners`), the last planning pass of the device
     schedule's `stamp_spans` and, on the arch, after `plan_texture`: every runner window of every spun span, per
-    part, in TODAY's figure -- the rotation opening on the 2026-08-05 member, or on a `figure_entry: voice_led`
-    preset the approved voice-led entry, planned here by `spun_runner_entry.py` (the rows and candidates, over the
-    programme `figure_entry_plan.py` below, on each bar's `BarSeat`) -- each window's notes built by today's figure
-    builder (`realizer.spun_bar`) through `spun_runner_geometry.py` (a window's facts, its seat and kept rungs at
-    the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each starting statement's
-    anchor). Carrying the statement from bar to bar (LINE / CHORALE) is figure memory's stage M1c, designed and
-    not built (figure_memory.md S3.1-S3.3). It builds the plan's PHRASE BREATHS at source (stage BR.1, below): in
-    each window a breath touches, today's figure stops at the approach P (`today_notes`' limit), the runner's part
-    of the breath follows, and the `RunnerPlan` records only the statements starting before P; the voice-led entry
-    prices no barline a breath frees (`spun_runner_entry.free_bars`, `figure_entry_plan.EntryBar.free`).
+    part, CARRIED (figure memory's stage M1c, figure_memory.md S3.0): `spun_runner_carry.py` chooses every
+    statement before any window is built, by the preset's `figure_carry` -- LINE (`spun_runner_line.py`: the
+    step, the cost and b0, the ear-approved entry programme's own layer; `spun_runner_line_nodes.py`: the nodes
+    and `plan_line`; `spun_runner_pins.py`: the shift-0 bars) on the prelude and the praeludium, CHORALE
+    (`spun_runner_chorale.py`, `spun_runner_shape.py`: built, refused by Bob on the arch, unwired) or `rotation`
+    (today's figure, the arch); one solver, `spun_runner_solve.py`. `spun_runner_entry.py` holds the voice-led
+    flag, the rows and the bars a breath frees. Each window's notes are built by today's figure builder
+    (`realizer.spun_bar`, reading the planned anchors) through `spun_runner_geometry.py` (a window's facts, its seat
+    and kept rungs at the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each
+    starting statement's anchor). It builds the plan's PHRASE BREATHS at source (stage BR.1, below): in each window
+    a breath touches, the figure stops at the approach P (`today_notes`' limit), the runner's part of the breath
+    follows, and the `RunnerPlan` records only the statements starting before P; those windows are pinned to b0's
+    choice, and LINE prices no barline a breath frees (`spun_runner_entry.free_bars`).
   - `spun_lines.py` — FILL 2, the principal (`plan_spun_lines`), called by `driver.compose` right after
     `attach_register_plan`, by the plan mirror's `lines` stage and by the figure-memory reporter: G, today's
     ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
@@ -257,12 +260,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   statement, `plan_bar_seats` / `BarSeat`, which the trajectory and fill 1 of the line plan both read; the
   octave shifts the leash admits on it are `admitted_shifts` (moved here from the entry programme at the parts
   core's M1, beside `REGISTER_LEASH`).
-- `figure_entry_plan.py` — the figure ENTRY programme (`praeludium_figure_entry.md`): for a voice-led texture,
-  each whole bar's opening member (the third or the fifth) and a whole-octave shift the trajectory's leash admits,
-  chosen over the piece by a dynamic programme on the bars' raw figures so an upper figure crosses the barline by
-  the smallest move; a fifth never follows a fifth, and no entry closes a hard literal loop. Its rows are built by
-  fill 1, `spun_runner_entry.py` (since the parts core's M1; `composition_model/device_schedule_entry.py` until
-  then).
+- (`figure_entry_plan.py`, the figure ENTRY programme, was DELETED at M1c: LINE's b0, `spun_runner_line.approved_line`,
+  equalled it on all 201 voice-led rows and replaced it; `praeludium_figure_entry.md`.)
 
 ## Outputs
 

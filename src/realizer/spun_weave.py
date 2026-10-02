@@ -34,7 +34,7 @@ from common.constants import PIECE_STEP_MAX_SEMITONES
 from common.domain import HarmonicSlot
 from register.skeleton import PosMidi
 from common.domain_line_plan import RawNote
-from realizer.spun_cell import _DIATONIC_DEGREES, _sounding_pc
+from realizer.spun_cell import _DIATONIC_DEGREES, sounding_pc
 from theory.chord_spelling import quality_tone_pcs
 from theory.metre import is_strong_beat_onset
 
@@ -156,13 +156,13 @@ def weave_quality_tones(
     if not quality or len(notes) < 2:
         return notes
     sounded: frozenset[int] = frozenset(
-        _sounding_pc(natural_midi=m, slot=slot)
+        sounding_pc(natural_midi=m, slot=slot)
         for o, _d, m, _g in notes if slot.start <= o < slot.end)
     owed: frozenset[int] = quality - sounded
     if not owed:
         return notes
     reached: dict[int, int] = {
-        d: _sounding_pc(natural_midi=pos_midi(base_pos + d), slot=slot)
+        d: sounding_pc(natural_midi=pos_midi(base_pos + d), slot=slot)
         for d in range(_DIATONIC_DEGREES)
     }
     unreachable: frozenset[int] = owed - frozenset(reached.values())

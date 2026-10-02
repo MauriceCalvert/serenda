@@ -1,7 +1,8 @@
 """One spun bar's planned figure ENTRY (docs/Tier3_Design/praeludium_figure_entry.md): the chord member its figure
 opens on and the whole octaves its figure seat moves from the register trajectory's root.
 
-Planned by fill 1 of the line plan (`planner.spun_runner_entry`; the programme is `planner.figure_entry_plan`) for a
+Planned by fill 1 of the line plan (the carry, `planner.spun_runner_carry`; the programme is LINE's b0,
+`planner.spun_runner_line.approved_line`) for a
 texture whose preset declares `figure_entry: voice_led`, and recorded on that bar's runner window
 (`common.domain_line_plan.RunnerPlan`: its opening member and shift) for the FIGURE alone: the second voice's seat
 stays the trajectory's. A bar the plan does not name opens as every other genre's does.

@@ -74,6 +74,15 @@ PRE_CADENCE_GATHERS: frozenset[str] = frozenset({PRE_CADENCE_GATHER_HELD_FOUNDAT
 FIGURE_ENTRY_ROTATION: str = "rotation"
 FIGURE_ENTRY_VOICE_LED: str = "voice_led"
 FIGURE_ENTRIES: frozenset[str] = frozenset({FIGURE_ENTRY_ROTATION, FIGURE_ENTRY_VOICE_LED})
+# How fill 1 CARRIES the running figure's statements (stage M1c, figure_memory.md S3.2-S3.3; A.0 R19: one value per
+# preset): `line` -- every statement chosen over the part, the approved entry programme generalised
+# (`planner.spun_runner_line_nodes`); `chorale` -- the arch's statements as voicings of one shape, voice-led
+# (`planner.spun_runner_chorale`); `rotation` -- no carry, today's rotation (the arch while CHORALE's design stop
+# stands: M1c's STATUS, 2026-10-02).
+FIGURE_CARRY_LINE: str = "line"
+FIGURE_CARRY_CHORALE: str = "chorale"
+FIGURE_CARRY_ROTATION: str = "rotation"
+FIGURE_CARRIES: frozenset[str] = frozenset({FIGURE_CARRY_LINE, FIGURE_CARRY_CHORALE, FIGURE_CARRY_ROTATION})
 # The principal line's SOLVER (figure_memory.md S4.1): G stands (`greedy`: the suspension and the shadow) or L plans
 # it (`planned`). Read by `common.domain_line_plan.LinePlan` and fill 2 (`planner.spun_lines`).
 LINE_SOLVERS: frozenset[str] = frozenset({"greedy", "planned"})

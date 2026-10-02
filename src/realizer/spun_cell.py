@@ -207,7 +207,7 @@ def rotation_anchors(
     return rising[opening:] + rising[:opening]
 
 
-def _sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
+def sounding_pc(*, natural_midi: int, slot: HarmonicSlot) -> int:
     """The pitch class *natural_midi* SOUNDS as in *slot*, after the slot's declared
     alterations. It mirrors ``grid_harmony_spelling.spell_line``'s own test -- a pitch-class
     lookup against ``raised_natural_pcs``, deliberately NOT a degree lookup in ``local_key``
@@ -249,7 +249,7 @@ def chord_snap_offsets(
     with no alteration declared for it is a disagreement between the planner and the slot, and
     it is fixed in the planner that built the slot, never inferred around here."""
     reached: dict[int, int] = {
-        d: _sounding_pc(natural_midi=pos_midi(base_pos + d), slot=slot)
+        d: sounding_pc(natural_midi=pos_midi(base_pos + d), slot=slot)
         for d in range(_DIATONIC_DEGREES)
     }
     unreachable: frozenset[int] = slot.chord_pcs - frozenset(reached.values())

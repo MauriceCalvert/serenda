@@ -1,6 +1,12 @@
 # Figure memory -- the parts core's M1 (design, 2026-09-30; folded 2026-10-01; landed as M1-S, without the carry, 2026-10-01)
 
-**Status: M1 LANDED AS M1-S (2026-10-01), WITHOUT THE CARRY.** Bob refused attempt 1's carried statement (S12.1).
+**Status: M1c LANDED (2026-10-02) -- the carry, LINE only.** LINE (S3.2) carries the runner's statements on the
+prelude (`runner_companions_2v`) and the praeludium (`leaping_bass_2v`); its layer b0 replaced the approved entry
+programme a0 (`planner/figure_entry_plan.py`, deleted after b0 equalled it on all 201 rows). CHORALE (S3.3) was built
+with R34 and his 2026-10-02 widening and REFUSED by Bob on the arch, which keeps `figure_carry: rotation`; its code
+stays in the tree, unwired. S3.0 is the as-built record; where S3.1-S3.3 still read as design, S3.0 governs.
+
+**Earlier status: M1 LANDED AS M1-S (2026-10-01), WITHOUT THE CARRY.** Bob refused attempt 1's carried statement (S12.1).
 Asked the fork, he answered the same day "Land without the carry (Recommended)" (S10, `nvoice_parts.md` S10.6 item
 197).
 - **What landed** (the M1-S commit; `output/nvoice_parts/m1/m1s/spec.md`): the line plan object and its door (S3.5);
@@ -334,7 +340,30 @@ archive.)
 
 ## 3 · The runner's carried statement (M1-C)
 
-**Status (M1-S, 2026-10-01): S3.1-S3.3 and S3.6 are NOT BUILT -- they are the design record of stage M1c** (his
+### 3.0 · As built at M1c (2026-10-02)
+
+- **Fill 1 carries** (`planner/spun_runner_carry.py`): the preset's `figure_carry` picks `line`, `chorale` or
+  `rotation` (no carry). `runner_companions_2v` and `leaping_bass_2v` carry LINE; `arch_2v` keeps `rotation`.
+- **LINE** (`spun_runner_line.py`: `line_step`, b0 = `approved_line`; `spun_runner_line_nodes.py`: the nodes and
+  `plan_line`; `spun_runner_solve.py`: the one Viterbi): one solve per runner part over every statement, S3.2's
+  rules and cost; the shift-0 bars (`spun_runner_pins.py`: commas, develop windows, the shadow and its seed bar);
+  under a breath only the statements before P are nodes, and an approach window with none is one candidate.
+- **The breath** (design A2 S4): every window a breath touches is PINNED to b0's (member, shift), else its opening
+  rule at shift 0, and today's rotation; BR reads those entries. BR's builder as LINE's candidate filter (design A2
+  S10 build M4 (b)) was NOT built: unpinning could move only the statements before a P off the downbeat (43 of 47
+  breaths put P on one), far under E011's 2%, and no listener named a fault there.
+- **a0 deleted**: `planner/figure_entry_plan.py` and `spun_runner_entry.plan_entries`; `spun_runner_entry.py` keeps
+  the voice-led flag, the rows and `free_bars`. The `figure_entry` key, `FigureEntry` (BR's accessor type) and
+  `domain_figure_entry` stay: the key still selects the voice-led row (opening members third and fifth).
+- **CHORALE** (`spun_runner_chorale.py`, `spun_runner_shape.py`): built with R34, the free re-entry, R31 binding
+  everywhere (A.0 R41: the forced restatement refused) and the widened step licence (A.0 R41). Bob refused it on
+  the arch (A.0 R42; `output/nvoice_parts/m1c/chorale/STOP.md`): AFTER NOT FIT on C_1000, Bb_1021, C_1018 and
+  F_1015, BEFORE better on all five read. Unwired; M1p (S3.6) waits on his answer to the arch question.
+- **Measured** (M1c STATUS): b0 == a0 on 201 rows; Q1 vs M1w's AFTER moves 11 files / 322 notes (B_006, D_7, F_14,
+  G_4, Bb_1, Bb_22), R38 introduced 0, E010 only the inherited duetto_G_1000; Bob preferred LINE on 4 of 4.
+
+**Status (M1-S, 2026-10-01; superseded by S3.0 where they disagree): S3.1-S3.3 and S3.6 are NOT BUILT -- they are
+the design record of stage M1c** (his
 answer "Land without the carry", S10; the attempt's code is `refs/snapshots/m1-carry-attempt1`, `7ce224cc`). What M1
 built of fill 1 is TODAY's figure planned (S0 item 2; S3.5 "As built (M1-S)"): its statements, tail windows and
 statement anchors are S3.1's facts, recorded with no carry choice among them. S3.4 (who reads the planned seat) and
@@ -635,6 +664,10 @@ the praeludium's member (S3.1's table).
   and 006), and excluding them would break the line at every one.
 
 ### 3.3 · CHORALE mode (the arch at M1)
+
+**As built at M1c (2026-10-02): built, tested, UNWIRED -- Bob refused it on the arch (A.0 R42).** Two changes to
+the text below were built: R31 binds everywhere (no forced restatement, his ruling: the 846 exemption refused) and
+R34's licence is widened (A.0 R41).
 
 **Scope: exactly what Q1's arches present** (A.0 R17). Measured on the 25 arches of `D:\q1\k12c`
 (`fold2/probes/arch_chorale_class.py`, `arch_openings.py`):
@@ -3745,10 +3778,12 @@ are M1p's. Every other decision is built as written. A.1's rows on LINE and CHOR
 | R33 | M1.1 layer (c): L judged NATURAL pitches while the checker judges the SPELLED surface; it moved two notes of 006 bar 29 to "cure" a natural fifth that sounds as an augmented fifth, and a natural diminished fifth with a raised upper note (a sounding perfect) would be invisible to it | **L judges the sounding surface** (S4.3 "The sounding surface"): fixed notes and kept G notes at their G-spelled pitches (`spell_lines` over the planned span); a departure only where it is spelling-neutral (S4.3's four clauses: candidate and G's note outside X(s) = the slot's raised set plus what G's own spelling raises there; G's previous note outside R; no whole-step-below a raisable next note), so it sounds natural and re-spells nothing (two shorter rules were refuted by fixtures before any Q1 piece met them); a post-solve re-spelling assert (L030). `MemberRef` holds sounding pitches, and the trace prints them (S7.5). Spelling is joint and context-dependent (suppression across voices, augmented-second reverts, a fixpoint), so it cannot be a per-candidate function; the neutrality rule makes the per-candidate view exact and the assert proves it |
 | R34 | Attempt 2, Chaz cause 1 (Bob, C_1000 faults 6 and 8; S11's "the chorale reads a cell badly"): under R16 every bass-led later voicing of cell C puts its leapt sixth a m7/M9/m9/P4 over the bass, and R31 then takes the bass a fourth down | **A leapt ornament keeps its licence, not its class** (S12.3; refines R16). A stepped ornament stays off the chord. A leapt one lands on a chord tone, or off the chord a third or sixth over the voicing's lowest strand (or at the home's own interval class). Doubling is counted over sounding positions, so the 1-5-8 stays refused. Grounds: leapt notes are chord tones .944 against stepped .678 (#0404); 846 and 847 keep one bass inside a harmony (25/25, 24/24). Home: `spun_runner_chorale._admits` plus a leapt flag on `Shape`. 117 bass-led bars of the nine cell-C arches return to base2, confirmed on 25 arches and one compose; nothing else moves. C_1000 fault 4 is not this cause (R39) |
 | R35 | Attempt 2, Chaz cause 4 (Bob, Eb_5 b18 "G1 and F1"), attributed by Chaz to LINE's tail | **Re-attributed to the parallel SHADOW** (S12.4). Its octave reads no seat or lane, so a runner shift moves it unplanned. **A bar admits a shift only where the register plan seats every voice the shift moves:** a shadow-principal bar admits 0 (`admitted_shifts`; the fact rides on `BarSeat`; refines R14). Chaz's tessitura floor is refused: it misses b18 (the tail is the right hand's), refuses F_1024 b7's cure, and is #0244's seat. Bach: a bar mean below F2 in 0.2% of bars, never two running. Eb_5 b18-19, Bb_15 b21-24 and C_17 b16 return to base. The latent ascend-bass seats (F_2 v1 b10-11, C_12 v1 b12) are a registered stop, not a rule |
-| R36 | Attempt 2, Chaz cause 3 (Bob, D_7 "bars 30 and 21 = bar 6", Bb_22 "bars 5-6 repeat bars 2-3"); `replay.md` advised against a relative replay rule, because at D_7 b30 and 006 b19 the replay and the leap cure are one choice | **The relative SAME-CHORD replay rule, exact by branch-and-bound in fill 1's solver** (S12.5). It refuses any instance the in-process pre-stage reference lacks. An instance is the same SOUNDING statement at the same position over the same chord (slot root and chord pcs). Grounds: Bach replays a runner across chords (71/1393) but never on a returning chord outside 846 (0/120, #0415). Both named replays are same-chord; 006's is cross-chord and was judged inherited, so 006 keeps its cure. **D_7 b30's trade, decided:** the replay goes and the inherited maj7 leap returns. Reasons: only the introduced fault ends the stage; Bach; fifth+0 is (b0)'s ear-approved opening. It moves D_7 b30, Bb_1 v0 b1/b5/b23 and v1 b9, Bb_15 b2, and Bb_22 v1 b6, each back to its pre-stage statement. It is decline-only, so not #0415's bare ban. Homes: `spun_runner_solve` (the search) and `spun_runner_replay` (NEW: the relation and the reference) |
+| R36 | Attempt 2, Chaz cause 3 (Bob, D_7 "bars 30 and 21 = bar 6", Bb_22 "bars 5-6 repeat bars 2-3"); `replay.md` advised against a relative replay rule, because at D_7 b30 and 006 b19 the replay and the leap cure are one choice | **The relative SAME-CHORD replay rule, exact by branch-and-bound in fill 1's solver** (S12.5). It refuses any instance the in-process pre-stage reference lacks. An instance is the same SOUNDING statement at the same position over the same chord (slot root and chord pcs). Grounds: Bach replays a runner across chords (71/1393) but never on a returning chord outside 846 (0/120, #0415). Both named replays are same-chord; 006's is cross-chord and was judged inherited, so 006 keeps its cure. **D_7 b30's trade, decided:** the replay goes and the inherited maj7 leap returns. Reasons: only the introduced fault ends the stage; Bach; fifth+0 is (b0)'s ear-approved opening. It moves D_7 b30, Bb_1 v0 b1/b5/b23 and v1 b9, Bb_15 b2, and Bb_22 v1 b6, each back to its pre-stage statement. It is decline-only, so not #0415's bare ban. Homes: `spun_runner_solve` (the search) and `spun_runner_replay` (NEW: the relation and the reference). **REPEALED by item 204 ("Accept as Bach's"), M1c design A2 S3: not built; D_7 b30 keeps its cure** |
 | R37 | Attempt 2, the class's one principled L change (`class.md` (c)) | **L's weak row protects `melodic`'s REPEAT half only, except at the onset after G's window apex, where it stays whole** (S12.6). Reasons for releasing the leap half: it entered the prefix as a tuple artifact of `metric_parallels.md` S2.3; c9 registers leaps and does not guard them; Bach leaps .173 in that configuration and ours never does. The repeat half stays: Bach 0/110, and Bob names restrikes. The apex exception is c10, Bob's F_1019 b9 "the apex now falls away at once"; it withdraws 3 of the analyst's 12 cures. Reaches S8.3's C_1004 b8 and b21 and F_1007 b8. Home: `spun_line_families.py`'s weak row |
 | R38 | How the class enters the gate. Attempt 1 registered it pooled (117 -> 107), which hid Bb_1010 6 -> 8 and G_4 0 -> 1 | **Per arrival, at plan level, a stop before Bob** (S12.9 step 2). A residual member at an arrival the stage moved, with no BEFORE member at that arrival and voice pair (the checker's own detector on the BEFORE's `.note`), is INTRODUCED. This is Chaz's revert test per instance, and it moves no note. Chosen over a per-piece count, which lets a redraw trade a new fault for an old cure. Under Q1 (b) it would read per class |
 | R39 | Attempt 2, Chaz cause 2 (Bob, Bb_1010 b12/13/20/22, G_4 b16) and its siblings (C_1000 fault 4, G_4 fault 5) | **Not a fill-1 fault, and not curable inside the ruled layering** (S12.7). The carry re-ranks G, and G's classes land at new arrivals (arches: 36 new and 36 gone). L is exact, so these members are proven uncurable under its protections. Fill 1 cannot price the class without reading fill 2, which the layering contract refuses. With R34-R37 built, Bob-named introduced faults remain and R38 fires on 10 pieces. **Design stop:** nothing is built or composed before his Q1 (S12.11: (a) fix G at source first, recommended; (b) count a redraw as inherited; (c) land M1 without the carry) |
+| R41 | M1c's CHORALE design stop (2026-10-02): under R34 four cell-A arches (1012, 1018, 1021, 1023) left a window ONE licensed voicing; his ruling: "give the bass more shapes" -- widen the licence, not the 846 literal-repeat exemption, not `rotation` | **A leapt ornament the home puts a diatonic step above or below its lowest strand is licensed at the same step, same side, from any voicing's lowest strand, at EITHER size; the forced restatement is refused (R31 binds everywhere).** Grounds: Bach's leapt non-chord tones a step from their stream's low are m2 and M2 alike (over 56/90 of 146, under 39/58 of 97; `output/nvoice_parts/m1c/chorale/leapt_over_low.out`). Every arch then plans. Home: `spun_runner_chorale._admits` |
+| R42 | Bob's read of CHORALE with R41 on the arch (2026-10-02, five arches blind + a Bach calibration) | **REFUSED: the arch keeps `figure_carry: rotation`; CHORALE stays built and unwired.** AFTER NOT FIT on C_1000, Bb_1021, C_1018, F_1015; Bb_1010 worse; BEFORE better 5/5. Root: CHORALE re-voices the SAME triad where rotation's member shift implied a second harmony ("restated inside its bar"), and a re-voiced bass figure sits on a six-four. Bach's answer inside one harmony (846's literal hold) is the one he refused. The arch question is his (STOP.md: (i) rotation + item 205's variety, recommended; (ii) a CHORALE that moves the harmonic member; (iii) the 846 hold) |
 | R40 | Bob's set for attempt 2 | The 13 attempt-1 pieces again, less Bb_1 (identical to its BEFORE), plus every piece attempt 2 newly moves that Bob has not read: R34's eight other cell-C arches and R37's Eb_7, Eb_1012, F_1015 and F_1020. That makes 24 pieces and 48 same-prompt paired reads. F_1007's attempt-1 variance reads stand. Chaz attributes by cause with the revert test (S8.5, `chaz.md` "Method"); Bb_15 and C_17 return to base and are not read |
 
 ### A.1 · The runner (S3.1-S3.3, S3.6)

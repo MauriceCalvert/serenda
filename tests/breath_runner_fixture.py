@@ -17,6 +17,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlo
 from common.domain_breath import PhraseBreath
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
+from planner.figure_register_trajectory import BarSeat
 from planner.spun_runner_geometry import RunnerWindow
 from planner.spun_runner_plan import runner_windows
 
@@ -86,3 +87,8 @@ def breath(*, kind: str, span_wholes: Fraction = Fraction(1, 2)) -> PhraseBreath
         release=barline - release, landing=landing, arrival=arrival, approach=approach, span=span_now, felt=FELT,
         seconds=Fraction(30), root_pc=0, upper_landing_pc=0 if tier == BREATH_TIER_COMMA else 4,
         dominant_root_pc=None if tier == BREATH_TIER_PLAIN else 7, motion=Fraction(30), preferred_over=None)
+
+
+# One register seat per bar: fill 1's carry (M1c) is offered shift 0 alone -- today's octave -- on every bar a
+# fixture plans (the BarSeat a real plan's register decision hands it).
+ONE_SEAT: dict[int, BarSeat] = {bar: BarSeat(home=60, seats=(60,), chosen=60) for bar in range(1, 33)}

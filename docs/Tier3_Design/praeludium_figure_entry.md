@@ -14,14 +14,15 @@ rows/candidates half of `composition_model.device_schedule_entry`, which is dele
 (`RunnerPlan`: the opening member and the shift) instead of `GaitVariant.figure_entries` (deleted), the window's
 notes are built at plan time by today's builder (`realizer.spun_bar`, its one caller now the runner plan), and the
 render emits them. `admitted_shifts` moved beside `REGISTER_LEASH` (`planner.figure_register_trajectory`), its
-shifts `common.domain_figure_entry.FIGURE_ENTRY_SHIFTS`. The generalisation of this programme to every statement seam
-of the part (figure memory's LINE mode) is designed, NOT built: stage M1c (`figure_memory.md` S3.2; his answer
-2026-10-01, "Land without the carry").
+shifts `common.domain_figure_entry.FIGURE_ENTRY_SHIFTS`. **M1c (2026-10-02): the programme IS LINE's layer b0**
+(`planner.spun_runner_line.approved_line`): b0 equalled it on all 201 voice-led rows and `planner.figure_entry_plan`
+was deleted; LINE generalises it to every statement seam of the part (`figure_memory.md` S3.0, S3.2), run by
+the carry (`planner.spun_runner_carry`).
 
 **Across a PHRASE BREATH (stage BR.1, 2026-10-01; the BR design's S4.4, critique 2 build m1)** the programme prices
 no barline the breath frees: every bar whose downbeat lies in the breath's (P, barline] -- the barline into a landing
 bar (its approach and landing no longer sound the raw figures the price reads) and the barline after the release --
-is a FREE entry, `EntryBar.free` (`planner.spun_runner_entry.free_bars`). A free bar's barline is an unpriced
+is a FREE entry (`planner.spun_runner_entry.free_bars`, read by LINE's `line_step`). A free bar's barline is an unpriced
 transition: no barline move, no fifth-after-fifth, no loop window across it, so its tie-breaks alone choose (the
 third, at the trajectory's octave). It is the register authority's entry-after-breath licence, "a resting hand
 repositions free" (`planner_authority_rejected.md` S8; `register_authority.md`). The next bar's own transition is

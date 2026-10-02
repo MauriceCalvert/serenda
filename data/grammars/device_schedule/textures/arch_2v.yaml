@@ -38,6 +38,9 @@ pre_cadence_gather: held_foundation
 # How the running figure enters each bar: on its rotation's member at the register trajectory's octave
 # (praeludium_figure_entry.md; the texture every genre ran before 2026-09-29).
 figure_entry: rotation
+# How fill 1 carries its statements (M1c, figure_memory.md S3.2-S3.3): today's rotation, no carry. CHORALE (voicings of
+# one shape, voice-led) was REFUSED by Bob on 4 of 5 arches, 2026-10-02 (output/nvoice_parts/m1c/chorale/STOP.md).
+figure_carry: rotation
 # The hand-off marks this preset's plan may stamp (figure_memory.md S5): `echo`, marked by cell identity and
 # REPORTED, never forced; `entry` and `yield` wait for their producers. At N=2 the policy is `report` over the
 # preset's own formations.

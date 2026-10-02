@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from common.artefact_gates import assert_population_floor
 from common.constants_texture import (
     DEVICE_TABLE_REFERENCES,
+    FIGURE_CARRIES,
     FIGURE_ENTRIES,
     HOLDER_REFERENCES,
     LAW_POPULATION_REFERENCE,
@@ -97,6 +98,7 @@ class TexturePreset:
     owners: OwnerSelectors  # who leads, by selector (S4.1)
     pre_cadence_gather: str  # does the texture close on the held-foundation gather (PRE_CADENCE_GATHERS)
     figure_entry: str       # how the running figure enters each bar (FIGURE_ENTRIES)
+    figure_carry: str       # how fill 1 carries its statements (FIGURE_CARRIES, M1c)
     seat_targets: str       # the Form's seat-target file (data/seat_targets/<name>.yaml, S3.3)
     provenance: str
     handoffs: HandoffPolicy  # the hand-off marks the plan may stamp, and their policy
@@ -120,3 +122,5 @@ class TexturePreset:
             f"{sorted(PRE_CADENCE_GATHERS)}")
         assert self.figure_entry in FIGURE_ENTRIES, (
             f"texture preset {self.name!r}: figure_entry {self.figure_entry!r} is not one of {sorted(FIGURE_ENTRIES)}")
+        assert self.figure_carry in FIGURE_CARRIES, (
+            f"texture preset {self.name!r}: figure_carry {self.figure_carry!r} is not one of {sorted(FIGURE_CARRIES)}")
