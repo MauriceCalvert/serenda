@@ -1,0 +1,3 @@
+## 2026-10-03 (00:42) — Lane C T1d.2g: plan-versus-surface part warnings
+
+Lane C T1d.2g ON MASTER de2eec528: the plan-versus-surface part warnings unmarked_handoff (a planned entry rest sounded inside) and part_never_leads (a rotation-law plan's part with no onset-proxy tenure, NPC S5) in checker/piece_checker_handoffs.py, from the plan's presence_rests and rotation_owners; warnings for good (census: every part tenured in 5/8 Bach trio-sonata and 8/27 organ-trio movements). No note moves; trio 1-6 all tenured, organ 1-2 the pedal not. Spec S5.4 updated. Lane C's T1d.2 queue is now empty: (1)-(5b) landed, (6) T1d.2k stopped at Bob, (7) T1d.2g landed.
