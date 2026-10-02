@@ -27,7 +27,12 @@ keyboard Sinfonias, finding #0410):
 REFUSAL: the device that needs the dwell (a march model, a stretto delay) is not certified there, and
 its caller never emits the copy without its middle voice -- a rest the gate named is the silent
 fallback the weave forbids (weaver_algorithm.md sec 9).
+
+In a FOUR-part weave two parts move and TWO hold: ``dwell_pair`` draws the upper support as ``dwell_note`` does
+and the lower against the attacks and that dwell, capped below it, a pitch class the chord lacks first -- the pair
+fills the chord (the N=4 episode and stretto).
 """
+from collections.abc import Iterator
 from fractions import Fraction
 from typing import Literal
 
@@ -123,6 +128,20 @@ def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | No
     return candidates
 
 
+def _lawful(*, key: str, metre: tuple[int, int], surface: list[Placed], pitches: list[int], onset: Fraction,
+            duration: Fraction, voice: int, prov: str) -> Iterator[Placed]:
+    """Each of ``pitches`` held in ``voice`` that keeps ``surface`` hard-fault clean under unbounded ranges
+    (counterpoint only: the lane owns the register), in order."""
+    compass: dict[int, Band] = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
+    for pitch in pitches:
+        note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
+                              degree=degree_of(key, pitch), role="dwell", prov=prov,
+                              local_key=key)
+        if not gate_faults(notes=to_notes(surface_sorted(surface + [note]), key), metre=metre,
+                           compass=compass):
+            yield note
+
+
 def dwell_note(
     *, key: str, metre: tuple[int, int], surface: list[Placed], lane: Band, harmony: list[int],
     prev: int | None, onset: Fraction, duration: Fraction, voice: int, prov: str,
@@ -130,12 +149,31 @@ def dwell_note(
     """The first lawful dwell (``dwell_candidates``) that keeps ``surface`` hard-fault clean under
     unbounded ranges (counterpoint only: the lane owns the register), or None -- the REFUSAL of the
     device that needs it, never a copy emitted without its dwell."""
-    compass: dict[int, Band] = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
-    for pitch in dwell_candidates(key=key, lane=lane, harmony=harmony, prev=prev):
-        note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
-                              degree=degree_of(key, pitch), role="dwell", prov=prov,
-                              local_key=key)
-        if not gate_faults(notes=to_notes(surface_sorted(surface + [note]), key), metre=metre,
-                           compass=compass):
-            return note
+    return next(_lawful(key=key, metre=metre, surface=surface, onset=onset, duration=duration, voice=voice, prov=prov,
+                        pitches=dwell_candidates(key=key, lane=lane, harmony=harmony, prev=prev)), None)
+
+
+def dwell_pair(
+    *, key: str, metre: tuple[int, int], surface: list[Placed], lanes: tuple[Band, Band], harmony: list[int],
+    prevs: tuple[int | None, int | None], onset: Fraction, duration: Fraction, voices: tuple[int, int], prov: str,
+) -> list[Placed] | None:
+    """TWO supports holding at once -- a four-part weave, where two parts move and two hold. ``voices``, ``lanes``
+    and ``prevs`` are (upper support, lower support) in the parts' vertical order; the result is [upper, lower].
+    The upper is a dwell as ``dwell_note`` draws it; the lower is drawn against the attacks AND the upper dwell, in
+    its lane capped BELOW the upper dwell (the pair never crosses nor unisons: a no-op when the lanes already separate, the
+    supports on opposite sides of the moving pair), a pitch class the chord does not yet sound first, so the pair
+    FILLS the chord. Every lawful upper is tried before refusing. None when no pair holds -- the device's refusal,
+    as ``dwell_note``'s."""
+    for upper in _lawful(key=key, metre=metre, surface=surface, onset=onset, duration=duration, voice=voices[0],
+                         prov=f"{prov}.0", pitches=dwell_candidates(key=key, lane=lanes[0], harmony=harmony,
+                                                                     prev=prevs[0])):
+        chord: list[int] = harmony + [upper.pitch]
+        sounding: set[int] = {h % 12 for h in chord}  # lawcheck: L028 pitch-class arithmetic mod 12, one unit
+        lane: Band = (lanes[1][0], min(lanes[1][1], upper.pitch - 1))
+        pitches: list[int] = sorted(dwell_candidates(key=key, lane=lane, harmony=chord, prev=prevs[1]),
+                                    key=lambda m: m % 12 in sounding)  # lawcheck: L028 pitch class, one unit
+        lower: Placed | None = next(_lawful(key=key, metre=metre, surface=surface + [upper], onset=onset,
+                                            duration=duration, voice=voices[1], prov=f"{prov}.1", pitches=pitches), None)
+        if lower is not None:
+            return [upper, lower]
     return None
