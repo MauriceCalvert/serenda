@@ -235,8 +235,8 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
    override bob. bob is not infallible"*): a refusal whose only faults Bach writes, shown from the
    corpus, does not end the change (`workflow/way_of_working.md` item 4). It is **universal**
    (2026-10-02): it applies wherever Bob is consulted, fault by fault. **After one failed attempt
-   against a structural wall, abandon it** and bring the wall to the operator (way_of_working.md,
-   Hard stops).
+   against a structural wall, abandon it**: record it and move on, without asking the operator
+   (way_of_working.md, Hard stops).
    **Except where Bob cannot take the measurement** — he reads NOTES, so timbre, mix balance and
    felt tempo are outside him. Build those to the measurement, deliver the render to
    `d:\downloads\serenda\` anyway, and carry on; he vetoes asynchronously.

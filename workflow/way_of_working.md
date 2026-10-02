@@ -92,8 +92,9 @@ and the code until you can.
   attempt against a structural wall, abandon it"*). A wall is a limit set by the architecture or
   by a standing ruling: a fixed panel length, a root-anchored seat, a rule that forbids the obvious
   cure. It is not a tunable fault. When the first attempt fails AT the wall, abandon the line:
-  record the wall and bring it to the operator as an architecture or ruling question. No second
-  design, no variant probes. (2026-10-02: the key plan ran three designs at one wall, and the
+  record the wall in the stage's record and the log, and MOVE ON to the next item. Do NOT ask
+  the operator (2026-10-02: *"after one failed attempt, give up, don't ask me, move on"*). No
+  second design, no variant probes, no question parked on him. (2026-10-02: the key plan ran three designs at one wall, and the
   N=3 register ran five probes plus a dry-run at another, before this rule.)
 
 When a stop fires, the correct output is a written diagnosis and a question to the
