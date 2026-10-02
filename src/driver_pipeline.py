@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
+from planner.part_home_draw import draw_part_homes
 from checker.entry_attest import attest_entries
 from checker.pair_scope import PairScope, VoiceNames, formation_scope
 from checker.piece_checker import (
@@ -120,6 +121,7 @@ def cadence_notes(*, spec: CadenceSpec, plan: FormalPlan, brief: ResolvedBrief, 
         templates_path=CADENCE_TEMPLATES_PATH,
         harmonic_grid=plan.harmonic_grid,
         scoring=scoring,
+        homes=draw_part_homes(scoring=scoring, seed=brief.seed),
     )
 
 

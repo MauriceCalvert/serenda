@@ -25,6 +25,8 @@ from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_sea
 from common.constants import CLOSE_ROW_LANDING_FRAME, CLOSE_SEAT_SHARED
 from cadence.cadence_line_sources import LineSource, row_source
 from common.domain import CadenceSpec, Note, RetrievedFinal, Scoring
+from common.domain_part_homes import NO_HOMES, PartHomes
+from cadence.close_homes import close_home_centres
 from common.close_order import close_compasses, close_parts
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 from theory.metre import bar_length
@@ -105,7 +107,7 @@ def _octave_shift(
             lines=retrieved.lines, delta_pc=delta_pc, compasses=compasses))
 
 
-def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]) -> int:
+def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...], home: int | None) -> int:
     """The octave shift (a multiple of 12) that places a voice's key-transposed line best within its
     own compass ``[lo, hi]``: centre the line in the band, then nudge by whole octaves into range
     while the far end still fits. This is what makes a retrieved close usable in ANY key and register
@@ -116,10 +118,16 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]
     voice's BODY, which for a keyboard unions both hands). The nudges above work on the narrower
     per-hand band and are single-ended, so they can exit with the line still outside the body's
     range; clamping into ``seat`` makes the result in-compass by construction (#0481). Already-legal
-    shifts are returned unchanged, so a close that seats cleanly today does not move."""
+    shifts are returned unchanged, so a close that seats cleanly today does not move.
+
+    ``home`` is the part's DRAWN home where its formation draws one (O.1c): the line centres THERE, not on its
+    band's middle -- two parts on one instrument share one band (the organ's manuals, Bach's MIDI 36..84 each), so the
+    band's middle would seat both close lines on middle C, the manuals huddled. None (a part whose home is not
+    drawn: every shipped formation) is the band's middle, as before."""
     line_lo: int = min(pitches)
     line_hi: int = max(pitches)
-    shift: int = round(((lo + hi) / 2 - (line_lo + line_hi) / 2) / 12) * 12
+    centre: float = (lo + hi) / 2 if home is None else home
+    shift: int = round((centre - (line_lo + line_hi) / 2) / 12) * 12
     while line_lo + shift < lo and line_hi + shift + 12 <= hi:
         shift += 12
     while line_hi + shift > hi and line_lo + shift - 12 >= lo:
@@ -136,7 +144,7 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]
 def _render_voice_line(
     *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, shared: bool, holds_last: bool,
     scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
-    scale: tuple[int, ...], local_key: str, seat_compass: tuple[int, int],
+    scale: tuple[int, ...], local_key: str, seat_compass: tuple[int, int], home: int | None,
 ) -> list[Note]:
     """Render one retrieved voice line into its seated ``voice``, by its row's flags (S1.0 C16, C22). A
     row whose seat is SHARED moves every line by the one whole-gesture shift (Bach's exact spacing); a
@@ -152,7 +160,7 @@ def _render_voice_line(
         transpose = delta_pc + _seat_to_compass(
             pitches=[m + delta_pc for _o, _d, m in line],
             lo=inst.sounding_low, hi=inst.sounding_high,
-            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=seat_compass))
+            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=seat_compass), home=home)
     out: list[Note] = []
     for i, (onset, dur, midi) in enumerate(line):
         pitch: int = midi + transpose
@@ -174,8 +182,11 @@ def render_retrieved(
     spec: CadenceSpec,
     metre: tuple[int, int],
     scoring: Scoring,
+    homes: PartHomes = NO_HOMES,
 ) -> list[Note]:
-    """Transpose and seat spec.retrieved into Notes over the cadence's bars."""
+    """Transpose and seat spec.retrieved into Notes over the cadence's bars; a per-line row centres each line on its
+    part's drawn home in *homes* where the part has one (`_seat_to_compass`)."""
+    drawn: dict[int, int] = close_home_centres(scoring=scoring, homes=homes)
     retrieved: RetrievedFinal = spec.retrieved
     assert retrieved is not None, "render_retrieved needs a retrieved final"
     root_pc, mode = parse_key(key=spec.local_key)
@@ -247,6 +258,6 @@ def render_retrieved(
             line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose, shared=shared,
             holds_last=holds_last, scoring=scoring, start_offset=start_offset,
             end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key,
-            seat_compass=compass))
+            seat_compass=compass, home=drawn.get(voice)))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes

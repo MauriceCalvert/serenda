@@ -38,3 +38,8 @@ class PartHomes:
         found = [h.centre for h in self.homes if h.part == part]
         assert found, f"part {part} has no drawn home (drawn: {[h.part for h in self.homes]}); its kind draws none"
         return found[0]
+
+
+# A formation that draws no home (every shipped one but the trio sonata and the organ trio): the default a reader
+# that may meet none takes (`cadence_renderer.render_cadence`, O.1c).
+NO_HOMES: PartHomes = PartHomes(homes=())

@@ -33,6 +33,9 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   `outer_frame_finals`, the actuator voices' `draw_voices` over `voice_finals`), each stamping its row on
   the finals it yields; and `widens`, whether a request's walk reads the widened vocabulary (its natives admit
   fewer than `CADENCE_NATIVE_VARIETY_MIN` seatable finals, his ruling (a1)).
+- `close_homes.py` — which drawn part home each line of a per-line close centres on (O.1c): two parts on one
+  instrument share one band (the organ's manuals), so the band's middle would seat both on middle C. Refuses the
+  renderer's empty default on a formation that draws homes.
 - `final_seat.py` — WHERE a gesture may be seated: the whole-octave shifts that put every line
   inside its own voice's compass (#0481). The draw filters on it (an unseatable final is passed
   over) and the renderer clamps into it, so the final a piece draws and the seat it is given

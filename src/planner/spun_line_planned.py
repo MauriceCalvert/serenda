@@ -16,6 +16,7 @@ from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
+from planner.part_home_draw import draw_part_homes
 from common.constants_cadence import CADENCE_TEMPLATES_PATH
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from common.domain import FigurationSpec, FormalPlan, Note, ResolvedBrief, Scoring
@@ -46,7 +47,8 @@ def _successor_notes(*, end: int, nxt: FigurationSpec | None, plan: FormalPlan, 
     closing = [c for c in plan.cadences if c.bar - c.bars + 1 == end]
     if nxt is None and closing:
         return render_cadence(spec=closing[-1], metre=brief.metre, templates_path=CADENCE_TEMPLATES_PATH,
-                              harmonic_grid=plan.harmonic_grid, scoring=scoring)
+                              harmonic_grid=plan.harmonic_grid, scoring=scoring,
+                              homes=draw_part_homes(scoring=scoring, seed=brief.seed))
     return None
 
 

@@ -21,6 +21,7 @@ external caller resolves the same module path unchanged.
 Spec: docs/Tier4_Specs/cadence_renderer.md.
 """
 
+from common.domain_part_homes import NO_HOMES, PartHomes
 from pathlib import Path
 
 from common.domain import CadenceSpec, HarmonicGrid, Note, Scoring
@@ -43,14 +44,19 @@ from cadence.cadence_render_pipeline import (
 )
 
 
+
 def render_cadence(
     spec: CadenceSpec,
     metre: tuple[int, int],
     templates_path: Path,
     harmonic_grid: HarmonicGrid | None = None,
     scoring: Scoring | None = None,
+    homes: PartHomes = NO_HOMES,
 ) -> list[Note]:
-    """Render a CadenceSpec into absolute-time Notes.
+    """Render a CadenceSpec into absolute-time Notes. *homes* are the piece's drawn part homes
+    (`planner.part_home_draw.draw_part_homes`; empty on a formation that draws none), where a
+    retrieved final's per-line close seats each part (O.1c); `render_retrieved` refuses a scoring
+    whose formation draws homes when none are passed, so the default cannot hide an omission.
 
     A RETRIEVED running final (operator ruling 2026-08-21, cadence_redesign.md
     sec 11) is a real Bach gesture -- it dispatches to cadence_gesture_render,
@@ -60,7 +66,7 @@ def render_cadence(
     if spec.retrieved is not None:
         assert scoring is not None, (
             "a retrieved final needs scoring to seat its register")
-        return render_retrieved(spec=spec, metre=metre, scoring=scoring)
+        return render_retrieved(spec=spec, metre=metre, scoring=scoring, homes=homes)
     return _render_template_cadence(
         spec=spec, metre=metre, templates_path=templates_path,
         harmonic_grid=harmonic_grid, scoring=scoring,

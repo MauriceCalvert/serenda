@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from common.constants import CADENCE_TEMPLATES_PATH
 from common.domain import CadenceSpec, EntrySpec, GeneratedSubjectPair, Note
+from common.domain_part_homes import PartHomes
 
 
 def _adjacent_context_notes(
@@ -45,6 +46,8 @@ def _adjacent_context_notes(
                 spec=c, metre=pair.metre,
                 templates_path=CADENCE_TEMPLATES_PATH,
                 harmonic_grid=None,
+                # No scoring here, so no retrieved final (it seats by the scoring): no home is read.
+                homes=PartHomes(homes=()),
             ))
     for e in planned_entries[exposition_count:]:
         if e.bar + e.entry_bars == bar:
