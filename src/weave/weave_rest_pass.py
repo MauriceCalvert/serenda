@@ -9,7 +9,9 @@ into round(length / target) pieces by clipping a short breath (an eighth, else a
 note nearest each division point -- keeping only clips the gate accepts. Dividing evenly (rather
 than clipping greedily from the front) avoids the tiny remainder cells a front-loaded pass leaves,
 so the median lands on the target rather than overshooting. The cell-length GRAMMAR proposes the
-breath and CLEANLINESS disposes; a clip is never made because a fault named a note, and it only
+breath and CLEANLINESS disposes -- the gate AND the woven veto (``weave_veto``: a clip that leaves a vetoed pair
+fused, colliding, struck or in moving octaves is refused, as the search refuses such a block; organ_trio G seed 1
+bar 14 raised in ``weave_realise`` before this); a clip is never made because a fault named a note, and it only
 ever shortens a tail.
 """
 from dataclasses import replace
@@ -19,6 +21,7 @@ from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_parts import TESSITURA_ROLES, WeaveParts
+from weave.weave_veto import veto_faults
 
 # Mined cell-length medians in beats, register-graded (bass shortest) -- the fragmentation target,
 # keyed by the mined weave grammar's tessitura roles, top to bottom (`weave_parts.TESSITURA_ROLES`).
@@ -70,8 +73,9 @@ def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) ->
             replace(p, duration=p.duration - clip, prov=p.prov + "+clip")
             if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
             for p in surface]
-        if trial != surface and not gate_faults(
-                notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre, compass=cx.compass):
+        notes = to_notes(surface_sorted(trial), cx.key)
+        if (trial != surface and not gate_faults(notes=notes, metre=cx.metre, compass=cx.compass)
+                and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
             return trial
     return surface
 
