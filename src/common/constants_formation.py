@@ -34,6 +34,8 @@ HOME_BAND_CENTRE: str = "band_centre"
 HOME_KINDS: frozenset[str] = frozenset({HOME_ARTEFACT_ROW, HOME_MINED, HOME_BOUND, HOME_BAND_CENTRE})
 # The kinds that give a home CENTRE only, and so need an authored window half-width.
 HOME_KINDS_CENTRE_ONLY: frozenset[str] = frozenset({HOME_MINED, HOME_BOUND, HOME_BAND_CENTRE})
+# The kinds whose centre is DRAWN per piece (`planner.part_home_draw`), and so read from the piece's PartHomes.
+HOME_KINDS_DRAWN: frozenset[str] = frozenset({HOME_MINED, HOME_BOUND})
 
 # Where a home group's max gap comes from (nvoice_parts.md S2.2 GapSource).
 GAP_MINED: str = "mined"

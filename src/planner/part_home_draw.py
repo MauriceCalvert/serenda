@@ -20,14 +20,11 @@ it from `tools/nvoice_plan_read.plan_read`'s scoring and seed.
 import math
 
 from axis_draw.axis_streams import axis_rng
-from common.constants_formation import (
-    GAP_MINED, HOME_ARTEFACT_ROW, HOME_BAND_CENTRE, HOME_BOUND, HOME_MINED, PART_BAND_OWN)
+from common.constants_formation import GAP_MINED, HOME_BOUND, HOME_KINDS_DRAWN, HOME_MINED, PART_BAND_OWN
 from common.constants_planner_axes import REG_VOICE_SALT_STRIDE, SEED_PART_HOME_SALT
 from common.domain import Scoring
 from common.domain_formation import Formation, HomeGroup, PartSpec
 from common.domain_part_homes import PartHome, PartHomes
-
-_UNDRAWN: frozenset[str] = frozenset({HOME_ARTEFACT_ROW, HOME_BAND_CENTRE})
 
 Interval = tuple[int, int]
 
@@ -53,7 +50,7 @@ def _draw_order(formation: Formation) -> list[tuple[PartSpec, HomeGroup | None, 
     order: list[tuple[PartSpec, HomeGroup | None, str | None]] = []
     seen: set[str] = set()
     for part in formation.parts:
-        if part.name in seen or part.home.kind in _UNDRAWN:
+        if part.name in seen or part.home.kind not in HOME_KINDS_DRAWN:
             continue
         group = group_of.get(part.name)
         members = group.members if group is not None else (part.name,)
@@ -63,8 +60,8 @@ def _draw_order(formation: Formation) -> list[tuple[PartSpec, HomeGroup | None, 
     return order
 
 
-def draw_part_homes(*, scoring: Scoring, seed: int) -> PartHomes:
-    """The piece's drawn part homes (module docstring)."""
+def _drawable(scoring: Scoring) -> Formation:
+    """The scoring's formation, refused when it carries none or draws a home no draw exists for yet."""
     formation = scoring.formation
     assert formation is not None, "the part home draw reads the scoring's formation; this scoring carries none"
     mined = [p.name for p in formation.parts if p.home.kind == HOME_MINED]
@@ -72,6 +69,29 @@ def draw_part_homes(*, scoring: Scoring, seed: int) -> PartHomes:
     assert not mined, (
         f"formation {formation.name!r}: {mined} draw a MINED home or gap, whose promoted artefact "
         f"(data/mined/nvoice/part_homes/<class>.yaml, nvoice_parts.md S3.1) does not exist yet; promote it first")
+    return formation
+
+
+def bound_end_homes(*, scoring: Scoring, high: bool) -> PartHomes:
+    """Every drawn part's home at the LOW (or *high*) end of its bound truncated to its planning band: S3.4's
+    two-end rule for a SEED-BLIND reader (the subject register gate, memoised per binding), which admits what both
+    ends admit. The group window is not applied: an end is a bound, not a draw."""
+    formation = _drawable(scoring)
+    band = scoring.voice_planning_band()
+    homes: list[PartHome] = []
+    for part, _group, _previous in sorted(_draw_order(formation), key=lambda row: formation.index(row[0].name)):
+        index = formation.index(part.name)
+        assert part.home.kind == HOME_BOUND and part.home.half_width is not None, f"{part.name}: {part.home}"
+        bound = _bound_interval(scoring=scoring, part=part, index=index)
+        lo, hi = max(bound[0], band[index][0]), min(bound[1], band[index][1])
+        assert lo <= hi, f"formation {formation.name!r} part {part.name!r}: bound {bound} misses band {band[index]}"
+        homes.append(PartHome(part=index, centre=hi if high else lo, half_width=part.home.half_width))
+    return PartHomes(homes=tuple(homes))
+
+
+def draw_part_homes(*, scoring: Scoring, seed: int) -> PartHomes:
+    """The piece's drawn part homes (module docstring)."""
+    formation = _drawable(scoring)
     band = scoring.voice_planning_band()
     homes: dict[int, PartHome] = {}
     for part, group, previous in _draw_order(formation):

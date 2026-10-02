@@ -21,6 +21,7 @@ The final cadence is NOT laid here (design point 6): the woven surface is the BO
 import logging
 
 from common.domain import FormalPlan, GeneratedSubjectPair, Note, Scoring
+from common.domain_part_homes import PartHomes
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults
@@ -55,7 +56,7 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
 
 
 def realise_notes(
-    *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan,
+    *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan, homes: PartHomes,
 ) -> tuple[list[Note], tuple[DeployedStretto, ...]] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
     grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
@@ -65,7 +66,7 @@ def realise_notes(
     refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
     itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
     plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL)."""
-    cx = complex_from_scoring(pair=pair, scoring=scoring)
+    cx = complex_from_scoring(pair=pair, scoring=scoring, homes=homes)
     _warn_perforations(cx=cx, plan=plan)
     body: WovenBody | None = _raw_surface(cx=cx, plan=plan)
     if body is None:

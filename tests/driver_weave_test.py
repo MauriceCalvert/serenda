@@ -20,6 +20,7 @@ from common.constants import FULL_MIDI_RANGE
 from common.domain import (
     DramaturgicArc, EntrySpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid, Note, SubjectZones,
 )
+from common.domain_part_homes import PartHome, PartHomes
 from weave.weave_complex import from_pair, pair_material
 from weave.weave_deployed import DeployedStretto
 from weave.weave_parts import WeaveParts
@@ -92,8 +93,9 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
     woven: list[GeneratedSubjectPair] = []
     redraws = iter(draws[1:])
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: next(redraws))
+    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
 
-    def realise(*, pair, scoring, plan):
+    def realise(*, pair, scoring, plan, homes):
         woven.append(pair)
         return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], ()) \
             if pair is plays else None
@@ -140,8 +142,9 @@ def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.
     pair = _triple()
     note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
     deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
+    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan: ([note], deployed))
+                        lambda *, pair, scoring, plan, homes: ([note], deployed))
     tracer: _Lines = _Lines()
     all_notes: list[Note] = []
     played, strettos = driver_weave._weave_body_substituting(
@@ -196,3 +199,27 @@ def check_a_second_record_for_one_stretto_entry_is_refused() -> None:
     # MUST-REJECT: each planned stretto deploys at most once.
     with pytest.raises(AssertionError, match="already carries sounding parts"):
         driver_weave.sounded_strettos(_plan([_entry(5, "stretto")]), (_STRETTO_5, _STRETTO_5))
+
+
+def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitution(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """T1d.1: the parts' homes are drawn ONCE, on the brief's seed, traced, and handed to every weave attempt --
+    a substitute re-draws the material (draw_offset), never the homes."""
+    drawn = PartHomes(homes=(PartHome(part=0, centre=74, half_width=5),))
+    seeds: list[int] = []
+    monkeypatch.setattr(driver_weave, "draw_part_homes",
+                        lambda *, scoring, seed: seeds.append(seed) or drawn)
+    first, plays = _triple(), _other_cs2(_triple(), -2)
+    monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: plays)
+    given: list[PartHomes] = []
+
+    def realise(*, pair, scoring, plan, homes):
+        given.append(homes)
+        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], ()) \
+            if pair is plays else None
+    monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
+    tracer: _Lines = _Lines()
+    driver_weave._weave_body_substituting(brief=_Brief(seed=7), plan=None, pair=first, scoring=None, model=None,
+                                          all_notes=[], tracer=tracer)
+    assert seeds == [7] and given == [drawn, drawn], (seeds, given)
+    assert tracer.lines[0] == "L2w Home part 0: centre 74, window (69, 79) (drawn)", tracer.lines

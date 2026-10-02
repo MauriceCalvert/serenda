@@ -48,7 +48,7 @@ def check_dicts_mirror_the_resolved_scoring() -> None:
     instrument compasses (through the canonical ``Scoring`` accessors, so a shared-body consort
     would union correctly too)."""
     scoring = a_lines_scoring(stems=_TRIO)
-    compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
+    compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES, homes=None)
     assert compass == scoring.voice_compass(), (compass, scoring.voice_compass())
     assert bands == scoring.voice_planning_band(), (bands, scoring.voice_planning_band())
     for v in _VOICES:
@@ -61,7 +61,7 @@ def check_trio_is_a_descending_stepped_register() -> None:
     every band and centre strictly descending (voice 0 = top). This is the register separation the
     perceptual target S1.1 demands, delivered by construction from the instrument compasses."""
     scoring = a_lines_scoring(stems=_TRIO)
-    _compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
+    _compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES, homes=None)
     assert centres[0] > centres[1] > centres[2], centres
     assert bands[0][1] > bands[1][1] > bands[2][1], bands   # ceilings descend
     assert bands[0][0] > bands[1][0] > bands[2][0], bands   # floors descend
@@ -73,7 +73,7 @@ def check_window_is_constant_per_bar() -> None:
     signature change."""
     scoring = a_lines_scoring(stems=_TRIO)
     for v in _VOICES:
-        assert window(scoring=scoring, voice=v, bar=0) == window(scoring=scoring, voice=v, bar=7)
+        assert window(scoring=scoring, voice=v, bar=0, homes=None) == window(scoring=scoring, voice=v, bar=7, homes=None)
 
 
 def check_window_rejects_negative_bar() -> None:
@@ -81,7 +81,7 @@ def check_window_rejects_negative_bar() -> None:
     silent clamp."""
     scoring = a_lines_scoring(stems=_TRIO)
     with pytest.raises(AssertionError):
-        window(scoring=scoring, voice=0, bar=-1)
+        window(scoring=scoring, voice=0, bar=-1, homes=None)
 
 
 def check_complex_builds_from_scoring() -> None:
@@ -89,10 +89,10 @@ def check_complex_builds_from_scoring() -> None:
     trio_3, which the parts are read from) assembles a ``WeaveComplex`` with the three named lines, the
     trio register plan and the trio's parts top to bottom (the foundation last)."""
     scoring = formed(a_lines_scoring(stems=_TRIO), formation="trio_3")
-    cx = complex_from_scoring(pair=_triple(), scoring=scoring)
+    cx = complex_from_scoring(pair=_triple(), scoring=scoring, homes=None)
     assert isinstance(cx, WeaveComplex)
     assert cx.roles == ("S", "CS1", "CS2"), cx.roles
     assert cx.key == "Am" and cx.metre == (4, 4), (cx.key, cx.metre)
-    compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES)
+    compass, bands, centres = register_dicts(scoring=scoring, voices=_VOICES, homes=None)
     assert cx.compass == compass and cx.bands == bands and cx.centres == centres
     assert cx.parts == WeaveParts(order=(0, 1, 2), first=0, foundation=2), cx.parts

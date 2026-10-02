@@ -629,6 +629,17 @@ a stage of this build** (decided under the delegation, §10.6 item 3).
 
 ### 3.4 The shared home is the planned crossing
 
+*(As built at T1d.1, 2026-10-02: the woven homes are drawn once per piece in `driver_weave._weave_body_substituting`,
+on `brief.seed` before the substitution loop -- the one compose site holding both the scoring and the seed on the
+woven path; a substitute re-draws the material, never the homes -- traced as `L2w Home` lines, and threaded through
+`weave_realise.realise_notes` -> `complex_from_scoring` -> `register_dicts` -> `weave_register.window`, whose centre
+is the drawn home for a `bound` / `mined` part (a drawn-kind part with no homes is refused, never the midpoint) and
+the planning-band midpoint otherwise. Not drawn before the subject draw: the subject register gate is seed-blind and
+memoised per binding, so it reads the TWO ENDS of each drawn part's bound (`part_home_draw.bound_end_homes`) and
+admits a row only where both admit it; the arch check reads no centre yet, so both ends answer alike (pinned by a
+test). Every shipped formation draws no home: no shipped piece moves. Design: `output/nvoice_parts/t1/design.md`
+S17.)*
+
 - RA §4.2 as amended: between players a planned crossing is a HOME decision, not an event.
 - The census says why. Obbligato distinct pairs with homes within a fifth are inverted 31% of the time; a sixth
   to a tenth apart, 4.7%; further, 0.2% (census obbligato "gap" rows). Bach's trio trebles: homes 2 semitones apart

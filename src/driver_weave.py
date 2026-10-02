@@ -12,8 +12,10 @@ import dataclasses
 import logging
 
 from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
+from common.domain_part_homes import PartHomes
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair
+from planner.part_home_draw import draw_part_homes
 from tracer import Tracer
 from weave import weave_realise
 from weave.weave_complex import pair_material
@@ -84,6 +86,12 @@ def _weave_body_substituting(
     the answer fields per substitution, or refusing a substitute whose ``answer_type`` differs from
     the plan's, are both design changes with real cost -- the second halves an already-thin pool --
     so neither is done here."""
+    # The parts' DRAWN homes, once per piece on the seed (T1d.1, nvoice_parts.md S3.1/S3.4): a substitute below
+    # re-draws the material (`draw_offset`), never the homes. Empty -- and untraced -- on every formation that
+    # draws none.
+    homes: PartHomes = draw_part_homes(scoring=scoring, seed=brief.seed)
+    for home in homes.homes:
+        tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
     refused: set[tuple] = set()
     for attempt in range(_WEAVE_SUBSTITUTION_CAP):
         material: tuple = pair_material(pair)
@@ -93,7 +101,7 @@ def _weave_body_substituting(
                 "weave: the subject at draw_offset %d repeats one that already refused the "
                 "itinerary; not woven again (the weave is deterministic)", attempt)
         woven: tuple[list[Note], tuple[DeployedStretto, ...]] | None = (
-            None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan))
+            None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan, homes=homes))
         if woven is None:
             refused.add(material)
             pair = _draw_pair(
