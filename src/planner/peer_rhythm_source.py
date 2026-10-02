@@ -25,17 +25,20 @@ from pathlib import Path
 
 from axis_draw.axis_streams import axis_rng
 from common.constants_planner_axes import (
-    SEED_AXIS_PEER_SALT, SEED_AXIS_PEER_SHAPE_SALT,
+    SEED_AXIS_PEER_SALT, SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,
 )
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from common.domain import FigurationSpec
 from common.figure_currency import cell_currency
 from common.peer_grammar import PeerBarGrammar
+from planner.peer_restate_table import load_peer_restate
 from planner.peer_rhythm_table import PeerRhythmTable, load_peer_rhythm_table
 
 PEER_RHYTHM_TABLE_PATH: Path = (
     MINED_DIR / "_corpus" / "peer_rhythm.yaml"
 )
+# The peer's bar-to-bar restatement population (his Q2 ruling, 2026-10-02), mined beside the table above.
+PEER_RESTATE_PATH: Path = MINED_DIR / "_corpus" / "peer_restate.yaml"
 # The operator's rulings on which (figure currency, metre) a dialogue piece may never compose --
 # authored, not mined, so it lives among the shared grammars rather than beside the regenerable
 # artefact (a re-mine must not be able to drop a ruling).
@@ -46,6 +49,14 @@ PEER_RHYTHM_REFUSALS_PATH: Path = (
 # the peer grammar; every other span leaves it None and is byte-identical.
 _DIALOGUE_FAMILY: str = FIGURE_FAMILY_DIALOGUE
 _CACHE: dict[str, PeerRhythmTable] = {}
+_RESTATE_CACHE: dict[str, tuple[float, ...]] = {}
+
+
+def peer_restate_rates(*, path: Path = PEER_RESTATE_PATH) -> tuple[float, ...]:
+    """The mined restatement population, parsed and validated once per process."""
+    if str(path) not in _RESTATE_CACHE:
+        _RESTATE_CACHE[str(path)] = load_peer_restate(path=path)
+    return _RESTATE_CACHE[str(path)]
 
 
 def peer_rhythm_table(
@@ -137,7 +148,7 @@ def _assert_served(*, span: FigurationSpec, metre: tuple[int, int], path: Path) 
 def stamp_peer_grammar(
     *, spans: list[FigurationSpec], seed: int, metre: tuple[int, int], total_bars: int,
     handover: frozenset[int] = frozenset(), path: Path = PEER_RHYTHM_TABLE_PATH,
-    lift_bars: frozenset[int] = frozenset(),
+    lift_bars: frozenset[int] = frozenset(), restate_path: Path = PEER_RESTATE_PATH,
 ) -> list[FigurationSpec]:
     """Draw the piece's peer rhythm on its own salt and stamp it onto every spun_dialogue span
     (A005: drawn once in the planner, read by the executor).
@@ -149,11 +160,22 @@ def stamp_peer_grammar(
     from the rising sub-population -- a normalised trajectory averaging ~1, indexed by the bar's
     POSITION within the dialogue body. Then, PER BAR, an independent weighted coin per 16th
     slot -- attack it with
-    probability `rate * tilt * shape[position]` -- so every bar's rhythm differs (the corpus's
-    bar-to-bar variance) and the peer runs at the corpus's ABSOLUTE rate rather than a fixed
-    fraction of the figure, which is what makes it CONTRAST a dense running figure instead of
-    doubling it (operator ear 2026-08-14: the fraction-of-figure peer read as "one rhythm
-    repeated ad nauseam").
+    probability `rate * tilt * shape[position]` -- so the peer runs at the corpus's ABSOLUTE rate
+    rather than a fixed fraction of the figure, which is what makes it CONTRAST a dense running
+    figure instead of doubling it (operator ear 2026-08-14: the fraction-of-figure peer read as
+    "one rhythm repeated ad nauseam").
+
+    **A rhythmic unit per span (his Q2 ruling, 2026-10-02, replacing 2026-08-14's every-bar
+    draw).** Bob heard the every-bar draw as a support that "changes rhythm almost every bar with
+    no motif behind it"; Bach's slower voice restates its previous bar's rhythm (.431 of bars in
+    the 15 keyboard preludes, .227 ours). Off its own salt the piece draws ONE movement's measured
+    restatement rate from the mined population (`peer_restate_rates`: a movement's share of bars
+    repeating the bar before, median .256) and uses it as the chance that each later bar of a
+    dialogue span restates the span's FIRST bar's draw -- a different quantity, whose surface
+    previous-bar repeat on our 1-4-bar spans lands near the drawn rate (q2 design S10). A one-bar
+    span (the figure trading hands every bar) keeps its own draw. The density, shape and slot
+    coins are byte-identical; a restated bar copies its first bar's draw, so the shape reaches it
+    through that bar only.
 
     **The shape is what makes the piece have an arc (break-is-form, 2026-08-15).** The tilt is
     one scalar for the whole piece, so before this the peer was stationary BY CONSTRUCTION: it
@@ -207,29 +229,53 @@ def stamp_peer_grammar(
     scale: dict[int, float] = _position_scale(spans=spans, shape=shape, total_bars=bars)
     # One coin per (bar, slot), today's stream in today's order: only each span's THRESHOLDS are its own.
     coins: tuple[tuple[float, ...], ...] = tuple(tuple(rng.random() for _r in pooled) for _b in range(bars))
+    # The RHYTHMIC UNIT (his Q2 ruling, 2026-10-02) on its own stream: the piece's restatement rate drawn from the
+    # mined population, then one restate coin per piece bar in bar order, before any span reads them.
+    unit_rng = axis_rng(seed=seed, salt=SEED_AXIS_PEER_UNIT_SALT)
+    restate: float = unit_rng.choice(peer_restate_rates(path=restate_path))
+    unit_coins: tuple[float, ...] = tuple(unit_rng.random() for _b in range(bars))
     return [
         replace(sp, peer_grammar=_span_grammar(
             rates=table.currency_profile(metre=metre_key, currency=cell_currency(sp.spun_cell)).rates,
-            coins=coins, tilt=tilt, scale=scale, handover=handover, lift_bars=lift_bars))
+            coins=coins, tilt=tilt, scale=scale, handover=handover, lift_bars=lift_bars,
+            unit_bar=sp.start_bar, restating=_restating(span=sp, coins=unit_coins, rate=restate)))
         if sp.figure_family == _DIALOGUE_FAMILY else sp
         for sp in spans
     ]
 
 
+def _restating(*, span: FigurationSpec, coins: tuple[float, ...], rate: float) -> frozenset[int]:
+    """The span's later bars (1-based) whose restate coin falls under *rate*."""
+    assert span.start_bar >= 1 and span.start_bar + span.bars - 1 <= len(coins), (
+        f"the dialogue span at bars {span.start_bar}-{span.start_bar + span.bars - 1} lies outside the piece's "
+        f"{len(coins)} drawn bars: total_bars disagrees with the spans the planner stamped")
+    return frozenset(b for b in range(span.start_bar + 1, span.start_bar + span.bars) if coins[b - 1] < rate)
+
+
 def _span_grammar(*, rates: tuple[float, ...], coins: tuple[tuple[float, ...], ...], tilt: float,
-                  scale: dict[int, float], handover: frozenset[int], lift_bars: frozenset[int]) -> PeerBarGrammar:
+                  scale: dict[int, float], handover: frozenset[int], lift_bars: frozenset[int], unit_bar: int,
+                  restating: frozenset[int]) -> PeerBarGrammar:
     """One dialogue span's grammar: a slot is struck where its bar's coin falls under the span's own rate (its
     figure currency's, stage M1w) times the piece's tilt and shape.
 
+    The RHYTHMIC UNIT (his Q2 ruling, 2026-10-02, replacing 2026-08-14's every-bar draw): each bar of `restating`
+    (1-based, later bars of the span) restates the span's FIRST bar's draw (`unit_bar`), as Bach's slower voice keeps
+    its rhythm; every other bar keeps its own draw. The unit is the first bar's draw BEFORE the lift.
+
     The break plan's SEAM (prelude_break_plan.md A4): over `lift_bars` (1-based, the last bars of the body) the
     peer's drawn slot set is raised to EVERY slot -- the figure's onset cap, which `spun_peer.peer_onsets_in_bar` still
-    enforces -- so the bass doubles its onsets into the close as BWV 850's does (64:16 -> 64:32). Applied after the
-    draw, so the stream is byte-identical and an empty set leaves every pattern untouched."""
+    enforces -- so the bass doubles its onsets into the close as BWV 850's does (64:16 -> 64:32). Applied LAST, after
+    the draw and the unit, so the stream is byte-identical and an empty set leaves every pattern untouched."""
     assert all(len(row) == len(rates) for row in coins), (
         f"the currency profile has {len(rates)} slots but the metre's pooled profile drew "
         f"{len(coins[0]) if coins else 0} coins a bar: the artefact's profiles disagree on the slot grid -- re-mine")
-    patterns: tuple[tuple[int, ...], ...] = tuple(
-        tuple(range(len(rates))) if (b + 1) in lift_bars else
+    assert all(unit_bar < b <= len(coins) for b in restating), (
+        f"restating bars {sorted(restating)} must follow the span's unit bar {unit_bar} inside the piece's "
+        f"{len(coins)} drawn bars: a span restates its own first bar, never an earlier or a missing one")
+    drawn: tuple[tuple[int, ...], ...] = tuple(
         tuple(i for i, rate in enumerate(rates) if row[i] < min(1.0, rate * tilt * scale.get(b, 1.0)))
         for b, row in enumerate(coins))
+    patterns: tuple[tuple[int, ...], ...] = tuple(
+        tuple(range(len(rates))) if (b + 1) in lift_bars else drawn[unit_bar - 1] if (b + 1) in restating else own
+        for b, own in enumerate(drawn))
     return PeerBarGrammar(patterns=patterns, rates=tuple(rates), handover_bars=handover)

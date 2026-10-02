@@ -87,6 +87,23 @@ keyed on — never the movement's own key label.
   blend); each row is `[movement_id, work, n, <one share per quality in `qualities` order>]`.
   Not keyed by mode.
 
+## peer_restate.yaml
+
+The PEER's bar-to-bar RESTATEMENT (his Q2 ruling, 2026-10-02: a rhythmic unit per span; peer_rhythm_grammar.md §7):
+per two-actuator clavier movement, the share of its consecutive two-voice bars in which the peer attacks the same
+16th slots as the bar before (248 movements, median .256, deciles .06-.63). Read **live from here** by
+**`planner/peer_rhythm_source.py`** (`PEER_RESTATE_PATH`), parsed via `planner/peer_restate_table.py`; a piece draws
+its rate from the population. Mined by `analysis.device.extract_peer_restate` with the population query and reader of
+`peer_rhythm.yaml`, written by the same tool, `tools/mine_peer_rhythm.py`. A piece draws ONE movement's rate
+and uses it as the chance a later bar of a span restates the span's first bar (a different quantity from the
+mined previous-bar repeat; peer_rhythm_grammar.md §7).
+
+**Stamped against the 2026-09-29 corpus, `peer_rhythm.yaml` against 2026-09-21.** The 2026-10-02 run of the tool
+would also have re-mined `peer_rhythm.yaml`, and the rebuilt corpus moves it (251 -> 250 rows: BWV 1006's Bourree
+leaves as a solo-string source; the 2/2 profiles shift by a few thousandths); that file was restored, because
+re-mining it re-rolls every peer rhythm and is its own ear-gated change, owed to the operator. Until then the
+two files stamp two corpora (250 vs 251 movements), and the next run of the tool re-mines both.
+
 ## peer_rhythm.yaml
 
 The two-voice PEER RHYTHM grammar — how the accompanying voice attacks against the figure.

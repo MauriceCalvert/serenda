@@ -1,6 +1,6 @@
 """Mine the two-voice PEER RHYTHM grammar from the canonical corpus (peer_rhythm_grammar.md).
 
-    python tools/mine_peer_rhythm.py [--db corpus/canonical.db] [--out <path>]
+    python tools/mine_peer_rhythm.py [--db corpus/canonical.db] [--out <path>] [--restate-out <path>]
 
 The spun dialogue's moving second voice was built from authored constants (a fixed density
 ratio, an 8th-note floor, four shapes on a 7-bar clock). Operator ruling 2026-08-14: a number
@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 from analysis.device.extract_peer_rhythm_io import (
-    emit, mine_slice_peer_rhythm,
+    emit, emit_restate, mine_slice_peer_restate, mine_slice_peer_rhythm,
 )
 from analysis.io.corpus_provenance import stamp_of, to_json
 from analysis.io.selection_source import solo_string_clause
@@ -37,6 +37,9 @@ _DEFAULT_DB: str = "corpus/canonical.db"
 # The mine stages here; the leading underscore keeps `_corpus` out of the slice namespace,
 # exactly as `mine_chord_quality.py` stages its corpus-wide table.
 _DEFAULT_OUT: str = "data/mined/_corpus/peer_rhythm.yaml"
+# The peer's bar-to-bar restatement over the SAME population (his Q2 ruling, 2026-10-02), its own artefact so the
+# drawn rhythm grammar above is untouched by it.
+_DEFAULT_RESTATE_OUT: str = "data/mined/_corpus/peer_restate.yaml"
 
 # The population: every movement of exactly two actuators, solo-string sources refused. Two
 # actuators is one producer of sound per voice (CLAUDE.md), so a two-actuator KEYBOARD movement
@@ -53,6 +56,7 @@ def main(argv: list[str]) -> int:
     """CLI entry taking argv without the program name (A010)."""
     db = Path(argv[argv.index("--db") + 1] if "--db" in argv else _DEFAULT_DB)
     out = Path(argv[argv.index("--out") + 1] if "--out" in argv else _DEFAULT_OUT)
+    restate_out = Path(argv[argv.index("--restate-out") + 1] if "--restate-out" in argv else _DEFAULT_RESTATE_OUT)
     assert db.is_file(), (
         f"corpus DB not found: {db}. The canonical corpus is gitignored and lives in the "
         f"main checkout only (CLAUDE.md); run this mine from there.")
@@ -62,10 +66,14 @@ def main(argv: list[str]) -> int:
                  for r in conn.execute(_POPULATION_QUERY.format(source=clause), params)]
     assert movements, f"{db}: no two-actuator movement to mine the peer rhythm from"
     vocab = mine_slice_peer_rhythm(conn, movements)
+    restate, restate_excluded = mine_slice_peer_restate(conn, movements)
     stamp_json = json.dumps(to_json(stamp_of(conn, db.name)))
     conn.close()
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(emit(vocab, stamp_json=stamp_json), encoding="utf-8")
+    restate_out.write_text(emit_restate(rows=restate, excluded=restate_excluded, stamp_json=stamp_json),
+                           encoding="utf-8")
+    print(f"{restate_out}: {len(restate)} movements' restatement rates; excluded {restate_excluded}")
     print(
         f"{out}: {len(vocab.densities)} movements, {vocab.total_two_voice_bars} two-voice "
         f"bars, {len(vocab.profiles)} metre profiles")

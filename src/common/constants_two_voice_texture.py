@@ -98,3 +98,9 @@ CARRIER_SWAP_COPRIME_BARS: int = 7
 # conclusion is unaffected -- 18.8% sits inside the same band the two bar-share readings straddle,
 # and all three cluster near a fifth -- but the number the draw takes is the movement share.
 SOLO_LOWER_VOICE_PIECE_SHARE: float = 0.19
+
+# Admission floor for the DENSITY population: a movement must sound BOTH voices together in at
+# least this many bars for its per-piece onset ratio to be a rate rather than an accident. It
+# is the engine's own minimum piece length (`cell_bar_shapes.MIN_CELL_BARS`). The restatement mine and its
+# loader hold a movement to the same floor in consecutive bar pairs (peer_rhythm_grammar.md S7).
+MIN_TWO_VOICE_BARS: int = 8

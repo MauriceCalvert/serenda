@@ -9,6 +9,7 @@ from __future__ import annotations
 import sqlite3
 from fractions import Fraction
 
+from analysis.device.extract_peer_restate import MovementRestate, mine_restate
 from analysis.device.extract_peer_rhythm import mine_peer_rhythm
 from analysis.device.peer_rhythm_types import MetreProfile, NoteRow, PeerRhythm
 
@@ -17,6 +18,21 @@ def mine_slice_peer_rhythm(conn: sqlite3.Connection, movements: list[int]) -> Pe
     """The thin DB reader over `vNoteStrict` + `vMovement` + `tMovementMetre`, feeding the pure
     mine. Junk notes and NULL-bar notes are excluded at the query. No key is read: the peer's
     rhythm is key-independent."""
+    rows_by_movement, meta_by_movement = read_movements(conn, movements)
+    return mine_peer_rhythm(
+        rows_by_movement=rows_by_movement, meta_by_movement=meta_by_movement)
+
+
+def mine_slice_peer_restate(conn: sqlite3.Connection,
+                            movements: list[int]) -> tuple[tuple[MovementRestate, ...], dict[str, int]]:
+    """The restatement mine (`extract_peer_restate`) over the same reader and population."""
+    rows_by_movement, meta_by_movement = read_movements(conn, movements)
+    return mine_restate(rows_by_movement=rows_by_movement, meta_by_movement=meta_by_movement)
+
+
+def read_movements(conn: sqlite3.Connection,
+                   movements: list[int]) -> tuple[dict[int, list[NoteRow]], dict[int, dict]]:
+    """Each movement's plain note rows and metre facts, as both mines read them."""
     rows_by_movement: dict[int, list[NoteRow]] = {}
     meta_by_movement: dict[int, dict] = {}
     for mid in movements:
@@ -38,8 +54,26 @@ def mine_slice_peer_rhythm(conn: sqlite3.Connection, movements: list[int]) -> Pe
                 "WHERE movement = ? AND junk_reason IS NULL AND bar IS NOT NULL "
                 "ORDER BY actuator, bar, Offset", (mid,))
         ]
-    return mine_peer_rhythm(
-        rows_by_movement=rows_by_movement, meta_by_movement=meta_by_movement)
+    return rows_by_movement, meta_by_movement
+
+
+def emit_restate(*, rows: tuple[MovementRestate, ...], excluded: dict[str, int], stamp_json: str) -> str:
+    """The restatement artefact: provenance, the exclusions counted, one row per movement."""
+    lines: list[str] = [
+        "# The PEER's bar-to-bar RESTATEMENT, mined by analysis.device.extract_peer_restate with the population",
+        "# query and reader of peer_rhythm.yaml (each file stamps the corpus it was mined from): per movement, the",
+        "# share of its consecutive two-voice bar pairs whose peer attacks the same 16th slots. A piece draws one",
+        "# movement's rate (his Q2 ruling, 2026-10-02: a rhythmic unit per span; peer_rhythm_grammar.md S7).",
+        "# Regenerable: python tools/mine_peer_rhythm.py",
+        "meta:",
+        f"  corpus: {stamp_json}",
+        f"  movements: {len(rows)}",
+        f"  excluded: {_flow(excluded)}",
+        "restate_population:",
+    ]
+    lines += [f"  - {{catalog_number: {_yq(r.catalog_number)}, ordinal: {r.ordinal}, pairs: {r.pairs}, "
+              f"restate: {r.restate}}}" for r in rows]
+    return "\n".join(lines) + "\n"
 
 
 def _yq(text: object) -> str:

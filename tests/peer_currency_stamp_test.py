@@ -1,8 +1,9 @@
 """The moving peer and the figure's currency after the split ruling (peer_rhythm_grammar.md S6,
 2026-09-23), over the shipped artefact and the shipped ruled refusals.
 
-The peer's rates are the METRE's whatever its figure runs in; what a figure's currency decides is only
-whether a dialogue piece may run in it at all (`serves_figure`). A span the gate should have stopped
+The peer's rates are its figure CURRENCY's profile in the metre (ruling 2 of 2026-09-23, its condition met by stage
+M1w): an 8th figure's peer and a 16th figure's draw the same coins under different thresholds. A figure's currency
+also decides whether a dialogue piece may run in it at all (`serves_figure`). A span the gate should have stopped
 throws at the stamp, never draws. Checked as properties, never against a stored output (E008).
 """
 from fractions import Fraction
@@ -10,6 +11,7 @@ from fractions import Fraction
 import pytest
 
 from common.domain import FigurationSpec, GestureCell
+from common.figure_currency import cell_currency
 from planner.peer_rhythm_source import peer_rhythm_table, serves_figure, stamp_peer_grammar
 
 _S = Fraction(1, 16)
@@ -25,14 +27,17 @@ def _span(*, start: int, bars: int, cell: GestureCell,
                           spun_cell=cell, elaborate=True)
 
 
-def check_the_peer_reads_the_metre_whatever_the_figure_runs_in() -> None:
-    """The split: an 8th figure's peer draws exactly what a 16th figure's does, rates and bars."""
+def check_the_peer_reads_its_figures_currency_in_the_metre() -> None:
+    """An 8th figure's peer takes the 8th profile, a 16th figure's the 16th: same metre, different rates (must
+    reject the pooled profile for either)."""
     eighth = stamp_peer_grammar(spans=[_span(start=1, bars=8, cell=_EIGHTHS)], seed=5,
                                 metre=(4, 4), total_bars=8)
     sixteenth = stamp_peer_grammar(spans=[_span(start=1, bars=8, cell=_SIXTEENTHS)], seed=5,
                                    metre=(4, 4), total_bars=8)
-    assert eighth[0].peer_grammar == sixteenth[0].peer_grammar
-    assert eighth[0].peer_grammar.rates == peer_rhythm_table().profiles["4/4"].rates
+    table = peer_rhythm_table()
+    assert eighth[0].peer_grammar.rates == table.currency_profile(metre="4/4", currency="8th").rates
+    assert sixteenth[0].peer_grammar.rates == table.currency_profile(metre="4/4", currency="16th").rates
+    assert eighth[0].peer_grammar.rates != table.profiles["4/4"].rates
 
 
 def check_eighths_in_three_eight_are_refused_for_a_dialogue_only() -> None:
@@ -56,7 +61,8 @@ def check_a_served_three_eight_dialogue_stamps() -> None:
     running = GestureCell(intervals=(1, 1, -1, 2, -2), durations=(_S,) * 6)
     got = stamp_peer_grammar(spans=[_span(start=1, bars=4, cell=running)], seed=5, metre=(3, 8),
                              total_bars=4)
-    assert got[0].peer_grammar.rates == peer_rhythm_table().profiles["3/8"].rates
+    assert got[0].peer_grammar.rates == peer_rhythm_table().currency_profile(
+        metre="3/8", currency=cell_currency(running)).rates
 
 
 def check_a_dialogue_span_without_a_figure_throws() -> None:

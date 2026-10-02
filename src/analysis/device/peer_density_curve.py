@@ -12,10 +12,9 @@ from __future__ import annotations
 
 import statistics
 
-# Admission floor for the DENSITY population: a movement must sound BOTH voices together in at
-# least this many bars for its per-piece onset ratio to be a rate rather than an accident. It
-# is the engine's own minimum piece length (`cell_bar_shapes.MIN_CELL_BARS`).
-MIN_TWO_VOICE_BARS: int = 8
+# The density population's admission floor (common.constants_two_voice_texture: the planner's restatement
+# loader reads it too, and a planner never imports analysis).
+from common.constants_two_voice_texture import MIN_TWO_VOICE_BARS
 
 # The DENSITY CURVE's resolution, in equal position bins across a movement's two-voice bars.
 # It is `MIN_TWO_VOICE_BARS` and NOT a new number, by construction: the admission floor already

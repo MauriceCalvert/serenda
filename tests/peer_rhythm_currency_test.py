@@ -15,27 +15,32 @@ _COINS = ((0.1, 0.6, 0.3, 0.9), (0.5, 0.05, 0.95, 0.2))
 
 def check_a_span_strikes_where_its_coin_falls_under_its_own_rate() -> None:
     g = _span_grammar(rates=(0.5, 0.5, 0.5, 0.5), coins=_COINS, tilt=1.0, scale={}, handover=frozenset(),
-                      lift_bars=frozenset())
+                      lift_bars=frozenset(), unit_bar=1,
+                      restating=frozenset())
     assert g.patterns == ((0, 2), (1, 3))
 
 
 def check_the_same_coins_under_a_sparser_currency_strike_a_subset() -> None:
     dense = _span_grammar(rates=(0.7, 0.7, 0.7, 0.7), coins=_COINS, tilt=1.0, scale={}, handover=frozenset(),
-                          lift_bars=frozenset())
+                          lift_bars=frozenset(), unit_bar=1,
+                      restating=frozenset())
     sparse = _span_grammar(rates=(0.2, 0.2, 0.2, 0.2), coins=_COINS, tilt=1.0, scale={}, handover=frozenset(),
-                           lift_bars=frozenset())
+                           lift_bars=frozenset(), unit_bar=1,
+                      restating=frozenset())
     assert all(set(s) <= set(d) for s, d in zip(sparse.patterns, dense.patterns))
     assert sparse.patterns != dense.patterns
 
 
 def check_a_lift_bar_strikes_every_slot() -> None:
-    g = _span_grammar(rates=(0.0,) * 4, coins=_COINS, tilt=1.0, scale={}, handover=frozenset(), lift_bars=frozenset({2}))
+    g = _span_grammar(rates=(0.0,) * 4, coins=_COINS, tilt=1.0, scale={}, handover=frozenset(), lift_bars=frozenset({2}),
+                      unit_bar=1, restating=frozenset())
     assert g.patterns == ((), (0, 1, 2, 3))
 
 
 def check_coins_on_another_slot_grid_refuse() -> None:
     with pytest.raises(AssertionError, match="slot grid"):
-        _span_grammar(rates=(0.5,) * 3, coins=_COINS, tilt=1.0, scale={}, handover=frozenset(), lift_bars=frozenset())
+        _span_grammar(rates=(0.5,) * 3, coins=_COINS, tilt=1.0, scale={}, handover=frozenset(), lift_bars=frozenset(), unit_bar=1,
+                      restating=frozenset())
 
 
 def check_an_unprofiled_currency_refuses_never_the_pooled_profile() -> None:

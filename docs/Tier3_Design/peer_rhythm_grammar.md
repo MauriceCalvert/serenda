@@ -226,3 +226,27 @@ none. Of prelude 1-24 and prelude_arch 1000-1024, four plans run an 8th dialogue
 (prelude 15 bars 20-24, a drum bass); weak-onset peer notes rank consonance ninth of ten keys
 (`spun_peer.py`, the dissonances at prelude 15 bars 6, 9, 14, 15); the grid's cycling roots restate
 the one-bar cell at pitch; `continuous_flow` plans no interior cadence.
+
+## 7 · A rhythmic unit per span (his Q2 ruling, 2026-10-02; replaces 2026-08-14's every-bar draw)
+
+**The fault.** Bob, blind, on M1w's cured pieces: "the left-hand support changes rhythm almost every bar with no
+motif behind it". Measured (`output/nvoice_parts/m1w/q2/q2_measured.md`): Bach's slower voice restates its previous
+bar's rhythm in .431 of bars (the 15 keyboard preludes, 692 bars), ours in .227 -- the every-bar independent draw of
+S3. His ruling: **"yes, a rhythmic unit per span"**, replacing the 2026-08-14 per-slot draw, a stage of its own.
+
+**The measurement.** The restatement rate is a per-PIECE population, as the density is (S2.1): over the same
+two-actuator clavier population, one rate per movement -- the share of its consecutive two-voice bars whose peer
+attacks the same 16th slots -- median .256, deciles .06-.63 (248 movements; `data/mined/_corpus/peer_restate.yaml`,
+mined by `analysis.device.extract_peer_restate` from `tools/mine_peer_rhythm.py`). The figuration-prelude slice
+alone reads higher (prel2fig median .382) but holds 14 rates, under `HULL_MIN_POPULATION`; drawing from it is his
+call, not built.
+
+**The draw** (`planner.peer_rhythm_source`): off its own salt (`SEED_AXIS_PEER_UNIT_SALT`) the piece draws ONE
+movement's rate from the population, then one restate coin per bar; each LATER bar of a dialogue span whose coin
+falls under the rate restates the span's FIRST bar's draw (its pre-lift slot set). The drawn rate is a
+previous-bar repeat share used as a restate-to-the-unit chance -- a different quantity; on our 1-4-bar spans the
+surface previous-bar repeat lands near it (`output/nvoice_parts/q2/design.md` S10: .227 -> .290 measured). The density, shape and slot coins are unchanged;
+the lift (prelude_break_plan.md A4) is applied last. A one-bar span -- the figure trading hands every bar -- has no
+later bar and keeps its own draw: carrying a unit across hand-overs is beyond "per span" and needs his ruling.
+What the ear hears is the SURFACE: a chord split (a window's start is always struck), a breath's approach grid and a
+relief bar's figure grid still change a restated bar's onsets, and fill 2 re-solves every pitch.

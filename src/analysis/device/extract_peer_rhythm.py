@@ -24,7 +24,8 @@ movement still contributes one), but the PROFILE is pooled only over metre-stabl
 Pure core over plain rows (`mine_peer_rhythm`); the thin DB reader and the YAML emitter live in
 `extract_peer_rhythm_io`, the records in `peer_rhythm_types`, the density floor + position
 curve in `peer_density_curve`, and the profile floor + builds + currency split in
-`peer_currency_profile` (five modules for the M008 cap).
+`peer_currency_profile` (five modules for the M008 cap). The peer's bar-to-bar RESTATEMENT, read off the same
+bars by `bars_by_actuator`, `metre_stable`, `peer_actuator` and `peer_slots`, is `extract_peer_restate`'s (his Q2 ruling, 2026-10-02).
 Movements are excluded loud-and-counted, never silently.
 """
 from __future__ import annotations
@@ -59,14 +60,33 @@ def _bar_start(notes: list[NoteRow], den: int) -> Fraction:
     16th beat grid and implies a spurious origin, but it is a handful of notes against a bar of
     clean 16ths, so the majority vote recovers the true start -- and dropping the whole bar
     (unanimity) discards ~20% of Bach's 4/4 two-voice bars for a few ornament notes. The off-grid
-    ornament onsets are then dropped by the slot check in `_peer_slots`, not the bar."""
+    ornament onsets are then dropped by the slot check in `peer_slots`, not the bar."""
     starts = Counter(
         n.offset - Fraction(n.beat - 1).limit_denominator(_BEAT_DENOMINATOR) * Fraction(1, den)
         for n in notes)
     return starts.most_common(1)[0][0]
 
 
-def _peer_slots(
+def metre_stable(meta: dict) -> bool:
+    """A metre the profile pools over: stated, never a numerator-1 anacrusis marker (CLAUDE.md), never changing."""
+    num, den = meta["time_num"], meta["time_den"]
+    return num is not None and den is not None and int(num) >= 2 and not bool(meta["metre_changes"])
+
+
+def bars_by_actuator(rows: list[NoteRow]) -> dict[int, dict[int, list[NoteRow]]]:
+    """A movement's rows grouped bar -> actuator -> notes."""
+    bars: dict[int, dict[int, list[NoteRow]]] = {}
+    for row in rows:
+        bars.setdefault(row.bar, {}).setdefault(row.actuator, []).append(row)
+    return bars
+
+
+def peer_actuator(acts: dict[int, list[NoteRow]]) -> int:
+    """A two-voice bar's PEER: the actuator with the fewer distinct onsets (ties by actuator id)."""
+    return min(acts, key=lambda a: (len({n.offset for n in acts[a]}), a))
+
+
+def peer_slots(
     *, bar_notes: dict[int, list[NoteRow]], peer_act: int, num: int, den: int,
 ) -> "frozenset[int] | None":
     """The bar-relative 16th slots the PEER attacks, or None when the metre is not expressible
@@ -95,11 +115,8 @@ def _mine_movement(
     so the caller pools its slot sets only when it is not. A numerator-1 signature is an anacrusis
     marker, not a metre (CLAUDE.md), so it is metre-blind exactly as a metre change is."""
     num, den = meta["time_num"], meta["time_den"]
-    stable: bool = (num is not None and den is not None and int(num) >= 2
-                    and not bool(meta["metre_changes"]))
-    bars: dict[int, dict[int, list[NoteRow]]] = {}
-    for row in rows:
-        bars.setdefault(row.bar, {}).setdefault(row.actuator, []).append(row)
+    stable: bool = metre_stable(meta)
+    bars = bars_by_actuator(rows)
     ratios: list[float] = []
     equal_bars: int = 0
     slot_sets: list[tuple[frozenset[int], str | None]] = []
@@ -108,14 +125,14 @@ def _mine_movement(
         if len(acts) != 2:
             continue                       # only one voice sounds this bar: not a two-voice bar
         counts = {a: len({n.offset for n in ns}) for a, ns in acts.items()}
-        peer_act = min(acts, key=lambda a: (counts[a], a))
+        peer_act = peer_actuator(acts)
         lo = counts[peer_act]
         hi = counts[next(a for a in acts if a != peer_act)]
         if hi == 0:
             continue
         ratios.append(lo / hi)
         equal_bars += int(lo == hi)
-        got = _peer_slots(bar_notes=acts, peer_act=peer_act, num=int(num), den=int(den)) \
+        got = peer_slots(bar_notes=acts, peer_act=peer_act, num=int(num), den=int(den)) \
             if stable else None
         if got is not None:
             slot_sets.append((got, bar_figure_currency(bar_notes=acts, peer_act=peer_act)))

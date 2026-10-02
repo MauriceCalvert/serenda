@@ -36,6 +36,10 @@ SEED_AXIS_PEER_SALT:            int = 647
 # rather than the trajectory. A separate salt keeps the existing draw byte-identical, which is
 # what makes the shape's effect measurable at all.
 SEED_AXIS_PEER_SHAPE_SALT:      int = 653
+# The peer's RHYTHMIC UNIT per span (his Q2 ruling, 2026-10-02): the piece's restatement rate, drawn from the mined
+# population, and one restate coin per bar. Its own stream for the shape's reason: the density, shape and slot coins
+# stay byte-identical, so the unit's effect is attributable. Clear of the register windows (<= 715).
+SEED_AXIS_PEER_UNIT_SALT:       int = 761
 
 # The BREAK PLAN (prelude_break_plan.md S5.1): one member's event set drawn per piece, on its
 # own stream for the reason above -- adding it re-rolls nothing that existed.
@@ -86,7 +90,7 @@ AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_OWNER_PERIOD_SALT, SEED_AXIS_LEAPBASS_HULL_SALT, SEED_AXIS_LEAPBASS_BAR_SALT,
     SEED_AXIS_REGISTER_SALT, SEED_AXIS_CLOSE_LENGTH_SALT, SEED_AXIS_HULL_SALT,
     SEED_AXIS_QUALITY_PROFILE_SALT, SEED_AXIS_QUALITY_SALT, SEED_AXIS_PEER_SALT,
-    SEED_AXIS_PEER_SHAPE_SALT,
+    SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,
     SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
     SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
 )

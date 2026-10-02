@@ -51,7 +51,8 @@ def peer_onsets_in_bar(
     on a 7-bar clock at `_peer_step`'s 8th floor is gone).
 
     `pattern` is this bar's drawn 16th slots -- an independent weighted coin per slot, thrown in
-    the planner (A005), so EVERY bar's rhythm differs (the corpus's bar-to-bar variance) and the
+    the planner (A005), a later bar of a dialogue span restating its first bar's draw at the piece's drawn
+    restatement rate (his Q2 ruling, 2026-10-02: a rhythmic unit per span), and the
     peer runs at the corpus's ABSOLUTE per-slot rate. That absolute rate is SPARSER than a dense
     running figure, so the peer CONTRASTS it (a real two-voice texture) instead of doubling it --
     the fault the fraction-of-figure draw made audible (operator ear 2026-08-14, "one rhythm
