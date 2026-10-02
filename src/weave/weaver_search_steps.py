@@ -64,9 +64,9 @@ def recorded(done: WovenBody | Unplaceable, coord: tuple, *, entries: list[Entry
     if not isinstance(coord, StrettoCoord):
         return done
     entry: EntrySpec = entries[next_k - 1]
-    assert entry.treatment == "stretto", (
-        f"the search deployed a stretto at the bar-{entry.bar} entry, which the plan treats as "
-        f"{entry.treatment!r}: only a planned stretto station draws a stretto candidate")
+    assert entry.treatment == coord.kind, (
+        f"the search deployed a {coord.kind} at the bar-{entry.bar} entry, which the plan treats as "
+        f"{entry.treatment!r}: only a planned stretto / mirror-stretto station draws its own candidate")
     deployed: DeployedStretto = DeployedStretto(bar=entry.bar, lead=coord.lead,
                                                 follower=coord.follower, delay=coord.delay)
     return replace(done, strettos=(deployed,) + done.strettos)

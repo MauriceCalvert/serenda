@@ -40,7 +40,7 @@ class StrettoCoord(NamedTuple):
     which reads it by name (docs/Tier3_Design/nvoice_parts.md S10.6 item 150). A NamedTuple compares
     and hashes as the plain ``("stretto", level, delay, lead, follower)`` tuple, so the novelty set's
     membership is the tuple's."""
-    kind: str        # "stretto": keeps the coordinate distinct from every other station's in the set
+    kind: str        # "stretto" / "mirror_stretto": the entry's treatment, distinct from every other station's
     level: int       # the transposition level (the table entry)
     delay: Fraction  # the follower's delay, whole notes
     lead: int        # the part that sounds the subject first
@@ -181,7 +181,7 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                      last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The full ordered candidate stream for a development station: the plan's DEVICE first (stretto /
-    inversion, deploy-or-substitute), then the plain statement progression as the device's substitute
+    inversion / mirror stretto, deploy-or-substitute), then the plain statement progression as the device's substitute
     and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
 
     ``last`` (each voice's last sounding pitch before the entry) reaches the stretto's DWELL (#0430) and a
@@ -192,6 +192,9 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
         yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
     if entry.treatment == "inversion":
         yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+    if entry.treatment == "mirror_stretto":
+        from weave.weaver_station_mirror import mirror_candidates   # its own module (M008); it reads this one's table
+        yield from mirror_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
     yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
 
 

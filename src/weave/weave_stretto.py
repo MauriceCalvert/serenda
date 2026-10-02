@@ -13,6 +13,10 @@ In a FOUR-part weave (lane d's fugue4: three lines over four parts) TWO parts li
 follower, and both hold: ``weave_dwell.dwell_pair`` draws the upper and then the lower support against the
 subjects and the upper dwell, so the pair fills the chord under the overlapping entries. The three-part stretto
 is unchanged.
+
+The MIRROR stretto (``mirror_line``) is the same device with the follower answering in the subject's MELODIC
+INVERSION about its first note -- the transform the subject library's sweep certified its `inversion_stretto_offsets`
+against (``theory.harmony_degrees.melodic_inversion``); the station deploys it at the plan's certified delay.
 """
 from fractions import Fraction
 
@@ -20,7 +24,7 @@ from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
 from weave.weave_dwell import dwell_lane, dwell_note, dwell_pair
 from weave.weave_gate import gate_faults
-from weave.weave_line import breathe_tail
+from weave.weave_line import WeaveLine, breathe_tail, inverted
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_parts import WeaveParts
 from weave.weave_place import realize_line, seat_octave_for
@@ -43,10 +47,18 @@ def stretto_parts(parts: WeaveParts) -> tuple[int, int, int]:
     return parts.foundation, parts.first, between[0]
 
 
+def mirror_line(line: WeaveLine) -> WeaveLine:
+    """``line``'s melodic inversion about its FIRST note: every pitch level negated and the degrees mirrored about the
+    opening degree, so it opens on the same degree (``theory.harmony_degrees.melodic_inversion``, which the subject
+    library certifies its mirror strettos against). ``weave_line.inverted`` about the axis that fixes the first
+    degree."""
+    return inverted(line, (2 * (line.degrees[0] - 1)) % 7)  # lawcheck: L028 diatonic degree wrap, an identity
+
+
 def stretto_notes(
     *, cx: WeaveComplex, delta: Fraction, lead_voice: int, follow_voice: int,
     dwell_voice: int, level: int, onset: Fraction, prov: str, prev: int | None = None,
-    last: dict[int, int] | None = None,
+    last: dict[int, int] | None = None, follower_line: WeaveLine | None = None,
 ) -> list[Placed] | None:
     """The subject in ``lead_voice`` at ``onset`` and again in ``follow_voice`` a ``delta`` later
     (both transposed ``level``), over a held dwell in ``dwell_voice`` -- the part between them in
@@ -57,20 +69,22 @@ def stretto_notes(
     -- which, with a ``prev``, includes a delay the table certified under the unbounded reach.
 
     Where TWO parts lie between them (a four-part weave), ``dwell_voice`` is the upper and both hold
-    (``stretto_pair``); ``last`` gives the lower its own previous pitch."""
+    (``stretto_pair``); ``last`` gives the lower its own previous pitch. ``follower_line`` is what the follower
+    answers with -- the subject itself (None), or its inversion for a MIRROR stretto (``mirror_line``)."""
     assert dwell_voice in cx.parts.between(lead_voice, follow_voice), (
         f"stretto dwell part {dwell_voice} must sit between lead {lead_voice} and follower "
         f"{follow_voice} in the vertical order {cx.parts.order}: the dwell is the middle voice")
     subject = cx.lines[0]
+    answer: WeaveLine = subject if follower_line is None else follower_line
     lead_seat: int = seat_octave_for(line=subject, key=cx.key, level=level,
                                      band=cx.bands[lead_voice], centre=cx.centres[lead_voice])
-    fol_seat: int = seat_octave_for(line=subject, key=cx.key, level=level,
+    fol_seat: int = seat_octave_for(line=answer, key=cx.key, level=level,
                                     band=cx.bands[follow_voice], centre=cx.centres[follow_voice])
     lead = realize_line(line=subject, key=cx.key, seat_octave=lead_seat, level=level,
                         voice=lead_voice, pace=cx.pace_for(lead_voice, "S"), onset=onset, role="S", prov=f"{prov}.lead")
-    fol = realize_line(line=subject, key=cx.key, seat_octave=fol_seat, level=level,
+    fol = realize_line(line=answer, key=cx.key, seat_octave=fol_seat, level=level,
                        voice=follow_voice, pace=cx.pace_for(follow_voice, "S"), onset=onset + delta, role="S", prov=f"{prov}.fol",
-                       drop_tail=breathe_tail(subject, delta))
+                       drop_tail=breathe_tail(answer, delta))
     upper, lower = ((lead[0].pitch, fol[0].pitch) if cx.parts.above(lead_voice, follow_voice)
                     else (fol[0].pitch, lead[0].pitch))
     supports: tuple[int, ...] = cx.parts.between(lead_voice, follow_voice)

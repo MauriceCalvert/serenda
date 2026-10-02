@@ -13,6 +13,7 @@ import logging
 
 from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from common.domain_part_homes import PartHomes
+from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair
 from planner.part_home_draw import draw_part_homes
@@ -138,7 +139,7 @@ def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) ->
         return plan
     entries: list[EntrySpec] = list(plan.entries)
     for s in strettos:
-        at: list[int] = [i for i, e in enumerate(entries) if e.bar == s.bar and e.treatment == "stretto"]
+        at: list[int] = [i for i, e in enumerate(entries) if e.bar == s.bar and e.treatment in GRAIL_DEVICE_TREATMENTS]
         assert len(at) == 1, (
             f"weave: the search recorded a stretto at bar {s.bar}, but the plan schedules {len(at)} stretto "
             f"entries there (treatments at bar {s.bar}: {[e.treatment for e in entries if e.bar == s.bar]}); "
