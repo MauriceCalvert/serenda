@@ -44,7 +44,10 @@ def no_worse(*, mine: tuple[Mark, ...], ref: tuple[Mark, ...]) -> bool:
 class Place:
     """Where one second-voice onset sits, pitch-independent: its part, its 1-based bar, its onset and end
     (whole notes from the piece's start), its chord window (bar, w), the window's quality tones (FM S4.3
-    item 6), and the window chord's seventh as a pitch class, None on a triad (item 12)."""
+    item 6), and the window chord's seventh as a pitch class, None on a triad (item 12). On a SOLVED line (stage
+    M1w): *fill* is a weak (fill) onset's window chord tones and the figure note at its attack -- what L's `licence`
+    reads -- and *apex* marks G's window apex, the note L's `apex_leap` reads (`planner.spun_line_chain.mark_solved`);
+    None and False on every other line."""
     part: int
     bar: int
     onset: Fraction
@@ -52,10 +55,13 @@ class Place:
     window: tuple[int, int]
     quality: frozenset[int]
     seventh: int | None
+    fill: tuple[frozenset[int], int] | None = None
+    apex: bool = False
 
     def __post_init__(self) -> None:
         assert self.bar >= 1 and self.onset < self.end, f"Place: bar {self.bar}, [{self.onset}, {self.end}) is no onset"
-        pcs: frozenset[int] = self.quality | frozenset(() if self.seventh is None else (self.seventh,))
+        pcs: frozenset[int] = (self.quality | frozenset(() if self.seventh is None else (self.seventh,))
+                               | (frozenset() if self.fill is None else self.fill[0]))
         assert all(0 <= pc < PIECE_OCTAVE_SEMITONES for pc in pcs), f"Place: {sorted(pcs)} are not pitch classes"
 
 

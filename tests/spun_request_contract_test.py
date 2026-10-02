@@ -19,7 +19,8 @@ from common.constants_figuration import (FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_G
 from common.domain import HarmonicGrid
 from common.testing.dto_builders import a_slot
 from planner.line_kernel import greedy_line
-from planner.spun_line_families import SpunAdapter, families
+from planner.spun_line_families import SpunAdapter
+from tests.spun_window_fixture import fixture_families
 from realizer.spun_request import PeerWindow, SpunOnset, SpunWindow, WindowChord, WindowSeat
 from register.skeleton import key_pos_midi
 from tests.spun_window_fixture import a_spun_window
@@ -76,7 +77,7 @@ def check_every_family_accepts_the_window_fill_2_builds() -> None:
     functions) and a fixed family's window step each sound notes over the fully-figured bar from the previous close.
     Falsifiable: an implementation that cannot read the contract fails here, at import-cheap speed, instead of at plan
     time inside one genre. Every spun family is driven (the key set is the families')."""
-    table = families(grid=_GRID)
+    table = fixture_families(grid=_GRID)
     assert set(table) == SPUN_FIGURE_FAMILIES
     adapters = {family for family, walk in table.items() if isinstance(walk, SpunAdapter)}
     assert adapters == {FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS}, adapters

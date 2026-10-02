@@ -15,7 +15,8 @@ from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import Note
 from planner.line_kernel import Layer
-from planner.line_kernel_view import Instance, NoteId, instances, line_pairs, line_sevenths, surface
+from planner.line_kernel_part_units import LineMarks, line_marks
+from planner.line_kernel_view import Instance, instances, line_pairs, surface
 
 
 def assert_line(*, layers: Sequence[Layer], fixed: Mapping[int, Sequence[Note]], metre: tuple[int, int],
@@ -37,9 +38,9 @@ def assert_line(*, layers: Sequence[Layer], fixed: Mapping[int, Sequence[Note]],
     assert count == members, (
         f"L's final assert: find_pair_metric_parallels counts {count} metric-class members on the planned "
         f"line where the plan's CLASS total is {members} -- refused, never corrected (L030)")
-    sevenths: dict[NoteId, int] = line_sevenths(layers)
-    lacks: frozenset[Instance] = (instances(notes=planned, lines=lines, sevenths=sevenths, metre=metre)
-                                  - instances(notes=g, lines=lines, sevenths=sevenths, metre=metre))
+    marks: LineMarks = line_marks(layers)
+    lacks: frozenset[Instance] = (instances(notes=planned, lines=lines, marks=marks, metre=metre)
+                                  - instances(notes=g, lines=lines, marks=marks, metre=metre))
     worst: Instance | None = min(lacks, key=lambda inst: max(note[1] for note in inst[1]), default=None)
     assert worst is None, (
         f"L's final assert: the whole-line walk finds a '{worst[0]}' instance at onset "

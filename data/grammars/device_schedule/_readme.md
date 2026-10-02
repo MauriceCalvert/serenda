@@ -115,7 +115,10 @@ repertoires returned the same numbers, so they are a property of the realise pri
   `spun_gesture`, `spun_suspension`, `spun_leapbass`). A non-spun family is rejected. Absent = the
   default texture. A genre's `contract: fixed_leaping_bass` overrides every spin device's family to
   `spun_leapbass` and switches its carrier swap off (`device_schedule_contract.py`) -- the same
-  `period_pair` tenure law, with the contract zeroing the swap (`leaping_bass_2v`, below).
+  `period_pair` tenure law, with the contract zeroing the swap (`leaping_bass_2v`, below). The
+  leaping bass's rhythm is no grammar field: it is BWV 850's every-beat strike on every praeludium. The
+  parts core's M1w built a per-piece draw from a hull of Bach keyboard-prelude basses
+  (`data/mined/_corpus/leapbass_bar_rhythm.yaml`, `planner.leapbass_rhythm`), NOT enabled: Bob refused it.
 
 ### `rules:` — `name -> {enforce, scope}`
 - `enforce` — **required**, a checker in `device_rules.CHECKERS`

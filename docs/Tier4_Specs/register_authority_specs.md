@@ -1474,6 +1474,9 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    semitone off any figure note sounding while it sounds (`spun_vertical.semitone_rub_pcs` -- struck
    with it or struck under it while it is held) ranks below every note that is not, so the window can
    no longer hold the peer where the figure's inner strand steps across it.
+   *(Since the N-voice parts core's M1w the peer is solved per span (`figure_memory.md` S4.2 "M1w"): the lane is
+   the solve's `lane` tier on SKELETON notes only, still under the safety tiers; fill notes may leave it; and an
+   upper peer is capped at its part's planned apex, hard.)*
 3. **Frame mode-split recalibrated** (`register_frame_quantile._MODE_SPLIT_MIN_ST` 3.0→2.0): the
    design's 3.0 floor was the upper voice's 5 st lute/harpsichord valley; the BASS valley is 2.1 st
    (lute BWV 995/997/998/999 basses at 43.8-45.1), so 3.0 silently pooled them. 2.0 splits the bass

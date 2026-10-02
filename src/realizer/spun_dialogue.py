@@ -23,6 +23,8 @@ cell, the grid and the plan; no RNG.
 from fractions import Fraction
 
 from common.peer_grammar import PeerBarGrammar
+from realizer.spun_approach_grid import approach_grid
+from realizer.spun_peer_grid import figure_grid
 from realizer.spun_peer import peer_onsets_in_bar
 from realizer.spun_request import PeerWindow, SpunWindow
 
@@ -46,7 +48,13 @@ def peer_window(*, grammar: PeerBarGrammar, targets: tuple[int, ...], bar: int, 
 
 
 def _window_onsets(window: SpunWindow) -> list[Fraction]:
-    """The peer's onsets in *window* (the family's onsets, over ``window.peer``). A whole bar is
+    """The peer's onsets in *window* (`_drawn_onsets`) on the figure's own grid (`spun_peer_grid`, stage M1w's C3 S17),
+    none over a phrase breath's approach finer than the approach rhythm (`spun_approach_grid`, C3 S5.4)."""
+    return approach_grid(window=window, onsets=figure_grid(window=window, onsets=_drawn_onsets(window)))
+
+
+def _drawn_onsets(window: SpunWindow) -> list[Fraction]:
+    """The peer's drawn onsets in *window* (over ``window.peer``). A whole bar is
     `peer_onsets_in_bar` exactly. A window of a split bar (prelude_break_plan.md S5.3 B3) keeps the bar's drawn slots
     that fall inside it, bounds them by the window's own figure, and always attacks the window's
     start: the new chord is struck where it begins, by a line onset onto one of its tones (the B3

@@ -262,6 +262,17 @@ S3.3); until it lands every spun preset keeps the literal cell.
   under the #0329 shadow) or, on a `figure_entry: voice_led` preset, the planned entry's (the third
   or the fifth); recorded on the window's `RunnerPlan`.
 
+**The second voice's solve** (`figure_memory.md` S4.2 "M1w"; the parts core's M1w) -- fill 2's terms:
+- **Skeleton** — a solved second voice's pinned, change and strong-beat onsets (`spun_line_facts.row_of`):
+  a chord tone each, kept in the planned lane. Not `register.skeleton` (the seat geometry) nor
+  `melody_skeleton` (the periodic Form's line).
+- **Fill** (a **fill note**) — every other onset of a solved second voice, licensed by census C's
+  R1-R4 between its skeleton neighbours; it may leave the lane. Not **fill 1 / fill 2**, the plan's
+  layers (the runner, the principal).
+- **Licence** — a fill note off its window chord is LICENSED when stepped into and out of and not a
+  bare fourth with the figure at its attack; L's `licence` unit lets L carry an unlicensed fill note
+  only where G has one.
+
 **Designed, not built: M1c** (`figure_memory.md` S3.1-S3.3, the carried statement; his answer
 2026-10-01, "Land without the carry"). These terms name the design of record and no running code:
 - **Carry** (`figure_carry`) — how the runner would carry its statement from bar to bar, one mode

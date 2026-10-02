@@ -7,8 +7,8 @@ A unit is one place where an instance can form:
 - two common-offset verticals at most two beats apart: item 8's near succession (`near`);
 - two grid points one beat or one subdivision apart: the metric class (`class`), keyed by its ARRIVAL,
   the two notes sounding at the second point (the checker's member identity, `_members`);
-- four consecutive notes of a line part: items 10 and 11 (`xyxy`, `circle`);
-- a line note on its window chord's seventh and the part's next note: item 12 (`seventh`).
+- one line part's own units: items 10-12 and stage M1w's `licence` and `apex_leap`
+  (`planner.line_kernel_part_units`).
 
 Which notes form a unit reads only onsets and durations, and the walks are the checker's own
 (`verticals_for_pair`, `grid_verticals_for_pair`), so a unit found on G's surface is the same unit on every
@@ -16,10 +16,8 @@ line over the same onsets (S4.3: "the common offsets and the grid points are pit
 unit's test reads pitches. The pairs are the checker's part-indexed ones, so across a carrier swap each
 part meets itself.
 """
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
-from functools import partial
 from itertools import takewhile
 
 from checker.piece_checker_applicator import verticals_for_pair
@@ -28,30 +26,18 @@ from checker.piece_checker_faults import VerticalPair
 from checker.piece_checker_parallels import is_parallel_perfect_pair
 from common.domain import Note
 from planner.line_kernel import Layer
-from planner.line_kernel_predicates import is_circle, is_direct_octave, is_xyxy, leaves_seventh
+from planner.line_kernel_part_units import LineMarks, NoteId, Pitches, Unit, part_units
+from planner.line_kernel_predicates import is_direct_octave
 from theory.metre import beat_length
 from theory.metre_beats import grid_onsets_in_range, subdivision_length
 
 # Item 8 reads verticals at most TWO beats apart; a run of departures is attributed the members it removes as near.
 NEAR_BEATS: int = 2
-# Items 10 and 11 read four consecutive notes of a part.
-_RUN: int = 4
 
-Pitches = tuple[int, ...]
-# A note's pitch-free identity: (part, onset). A part sounds one note per onset.
-NoteId = tuple[int, Fraction]
 # An instance (FM S4.3 "Instances"): its kind and the (part, onset, pitch) of every note forming it.
 Instance = tuple[str, tuple[tuple[int, Fraction, int], ...]]
 # A metric-class ARRIVAL: the two notes sounding at a grid pair's second point, pitch-free (the checker's member key).
 Arrival = tuple[NoteId, NoteId]
-
-
-@dataclass(frozen=True)
-class Unit:
-    """One place an instance can form: its kind, its notes in the test's order, and the test."""
-    kind: str
-    notes: tuple[Note, ...]
-    test: Callable[[Pitches], bool]
 
 
 def _parallel(p: Pitches) -> bool:
@@ -64,18 +50,6 @@ def _metric(p: Pitches) -> bool:
 
 def _direct(p: Pitches) -> bool:
     return is_direct_octave(a1=p[0], b1=p[1], a2=p[2], b2=p[3])
-
-
-def _xyxy(p: Pitches) -> bool:
-    return is_xyxy(p0=p[0], p1=p[1], p2=p[2], p3=p[3])
-
-
-def _circle(p: Pitches) -> bool:
-    return is_circle(p0=p[0], p1=p[1], p2=p[2], p3=p[3])
-
-
-def _seventh(p: Pitches, *, seventh: int) -> bool:
-    return leaves_seventh(p1=p[0], p2=p[1], seventh=seventh)
 
 
 def _four(v: VerticalPair, w: VerticalPair) -> tuple[Note, ...]:
@@ -97,11 +71,6 @@ def surface(*, layers: Sequence[Layer], fixed: Mapping[int, Sequence[Note]],
         assert len({n.onset for n in notes}) == len(notes), (
             f"surface: part {part} attacks two notes at one onset -- the fixed context overlaps the line")
     return parts
-
-
-def line_sevenths(layers: Sequence[Layer]) -> dict[NoteId, int]:
-    """Item 12's reading: each line note whose window chord has a seventh, with that pitch class."""
-    return {(lay.place.part, lay.place.onset): lay.place.seventh for lay in layers if lay.place.seventh is not None}
 
 
 def line_pairs(parts: Sequence[int], lines: frozenset[int]) -> list[tuple[int, int]]:
@@ -138,17 +107,7 @@ def _class_units(*, pa: int, pb: int, a: list[Note], b: list[Note],
     return out
 
 
-def _part_units(notes: list[Note], *, sevenths: Mapping[NoteId, int]) -> list[Unit]:
-    """Items 10-12 over one part's notes in time order."""
-    runs: list[tuple[Note, ...]] = [tuple(notes[i:i + _RUN]) for i in range(len(notes) - _RUN + 1)]
-    units: list[Unit] = [Unit(kind=kind, notes=run, test=test)
-                         for run in runs for kind, test in (("xyxy", _xyxy), ("circle", _circle))]
-    units.extend(Unit(kind="seventh", notes=(n1, n2), test=partial(_seventh, seventh=sevenths[(n1.voice, n1.onset)]))
-                 for n1, n2 in zip(notes, notes[1:]) if (n1.voice, n1.onset) in sevenths)
-    return units
-
-
-def surface_units(*, notes: Mapping[int, list[Note]], lines: frozenset[int], sevenths: Mapping[NoteId, int],
+def surface_units(*, notes: Mapping[int, list[Note]], lines: frozenset[int], marks: LineMarks,
                   metre: tuple[int, int]) -> tuple[list[Unit], list[tuple[Arrival, Unit]]]:
     """Every relational unit and every keyed class unit a line part can change on this surface."""
     parts: list[int] = sorted(part for part, sounding in notes.items() if sounding)
@@ -158,13 +117,13 @@ def surface_units(*, notes: Mapping[int, list[Note]], lines: frozenset[int], sev
         units.extend(_common_units(pa=pa, pb=pb, a=notes[pa], b=notes[pb], metre=metre))
         arrivals.extend(_class_units(pa=pa, pb=pb, a=notes[pa], b=notes[pb], metre=metre))
     for part in sorted(lines & frozenset(parts)):
-        units.extend(_part_units(notes[part], sevenths=sevenths))
+        units.extend(part_units(notes[part], marks=marks))
     return units, arrivals
 
 
-def instances(*, notes: Mapping[int, list[Note]], lines: frozenset[int], sevenths: Mapping[NoteId, int],
+def instances(*, notes: Mapping[int, list[Note]], lines: frozenset[int], marks: LineMarks,
               metre: tuple[int, int]) -> frozenset[Instance]:
     """Every relational instance on a finished surface, recomputed whole (the final assert's third read)."""
-    units, _arrivals = surface_units(notes=notes, lines=lines, sevenths=sevenths, metre=metre)
+    units, _arrivals = surface_units(notes=notes, lines=lines, marks=marks, metre=metre)
     return frozenset((unit.kind, tuple((n.voice, n.onset, n.pitch) for n in unit.notes))
                      for unit in units if unit.test(tuple(n.pitch for n in unit.notes)))

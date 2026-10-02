@@ -257,7 +257,10 @@ also cannot produce (P4). The operator excluded that type from his ideals
 Fortspinnung (856, 860), fixed-division leaping bass (850), interlocked pedal-oscillation bass
 engine (865). `bach_prelude_grammar.md` rungs 0–4. The engine renders rung 3 (`D.trade`) and rung 0
 as a walking/held pedal (`D.pedal`, never an opener); the leaping bass and the interlocked engine
-are absent.
+are absent. *(Since built: the leaping bass at B1a below, as 850's every-beat strike, live on every
+praeludium. The parts core's M1w built a bass drawn per piece from a hull of three Bach keyboard-prelude
+bass models under a running figure, and did NOT enable it: Bob refused both blind reads, B1 below,
+`figure_memory.md` S4.2 "M1w".)*
 
 **3.6 The harmonic clock.** Chord turnover 1.2 / 2.5 / 2.5 / 5.5 per bar (850 / 860 / 865 / 856;
 chord rows index density only); key-area rate near one per bar in the tour pieces (labels
@@ -728,6 +731,14 @@ existing prelude.
   wired; no SLOC estimate is offered.
 *First follow-on fault:* the leaping bass against a moving figure without the peer's parallel veto —
 route it through `find_pair_parallels` at source as the peer does (the 2026-07-15 root fix).
+*The parts core's M1w* (`figure_memory.md` S4.2 "M1w"; his 2026-10-01 "praeludium_D_7 follow is all
+crotchets, bland") BUILT a replacement and did NOT enable it: per bar one bar of a per-piece hull of three
+Bach keyboard-prelude bass models (its onsets, detached flags and contour, priced), solved for pitch with
+the planned low root as its floor (`planner/leapbass_rhythm.py`, `planner/spun_line_bass.py`). Bob refused
+both blind preview reads (D_7, G_4: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into
+see-saws, D-A-D-A and a B2-F3 tritone bounce), so under the stage's separability rule it is not stamped and
+this B1a strike stays LIVE on every praeludium; the drawn bass awaits its own redesign (one model per span
+with its consecutive bars; a fit that cannot turn octaves into see-saws).
 
 **Surfaced 2026-09-25 (swell-idiom): `praeludium` G/1 carries one `literal_repeat` ERROR on
 master** -- the bass loops A3-E4 four times over bars 25-26 (then A3-D3 in 27). Root, traced: the
@@ -1096,7 +1107,11 @@ all approved" (2026-09-29), overruling Bob: the entry was BUILT the same day, re
 (`praeludium_figure_entry.md` §7; the texture preset key `figure_entry: voice_led`).* *(The N-voice parts core's M1
 plans it inside fill 1 of the line plan, `planner.spun_runner_entry`, and records each bar's entry on its runner
 window; the key and the programme stand, `figure_memory.md` S3.5. Its generalisation to every statement seam, LINE,
-is designed, not built: stage M1c, S3.2.)*
+is designed, not built: stage M1c, S3.2.)* *(A fourth attempt, the N-voice parts core's M1w on his D_7 note ("follow
+is all crotchets, bland"), built not a refined 850 strike but Bach's other keyboard-prelude basses under a running
+figure, drawn per piece as a hull and solved for pitch -- B1 above, `figure_memory.md` S4.2 "M1w". BUILT, NOT
+ENABLED: Bob refused both blind reads (a patchwork of models' rhythms; contours re-fitted into see-saws), so
+master's 850 strike stays on every praeludium.)*
 
 **B1b step 1 re-analysed before build (2026-09-16) — "`D.pedal` as-is" is not the corpus's opening,
 and the build takes the corpus's.** Read from `data/mined/motion_preludes/decorated/`: the slice's
@@ -1484,6 +1499,10 @@ this plan's texture, and the first is what the currency-keyed peer rates now wai
    continuation), so a weak peer onset lands on the figure's dissonance freely: prelude 15 b6 and b9
    (ninths on beat 2, identical before the change), b14 (M7, m9, P4 in three 16ths), b15, b19 beat 2.5
    (D4 over C3), and the beat-3 ninths of b5, b7, b11. The same family as 1.
+   *(1 and 2 are taken up by the N-voice parts core's M1w, `figure_memory.md` S4.2 "M1w": the peer is solved per
+   span, a skeleton note a chord tone, no note a semitone off a figure note under its sustain, a weak fill note
+   licensed by R1-R3, the attack's dissonance ranked above the line tiers; the currency-keyed rates are drawn,
+   `peer_rhythm_grammar.md` S6.)*
 3. *`spun_parallel`'s drum bass.* Its bass strikes every other figure note a sixth below
    (`_shadow_period`, `spin_bar_parallel`), so a 16th cell that returns to its head pitch on every 8th makes
    the bass one pitch struck three times a bar -- prelude 15 b20-24 (B♭2, D3, E♭3). Direction (Chaz): skip a
@@ -1545,7 +1564,7 @@ with the first step that touches the peer (A4), not before.
 | step | element | what the operator hears | prediction (falsifier in brackets) |
 |---|---|---|---|
 | 0 | the mine (§5.2) — **DONE 2026-09-16** | nothing yet | the §5.2 prediction [crest-window miss < 12/16, or the 92-piece ordering differs] — **first half FIRED (5/14), second held; placement re-based on the mined crest position (§5.1)** |
-| 1 | **B1a** — the praeludium line (`spun_leapbass`; built as `toccata_prelude`, renamed `praeludium` by the operator 2026-09-29) — **BUILT 2026-09-16** | a different PIECE: one running line over a bass that kicks once a beat, no hand-off | `prelude` byte-identical; the new line's treble:bass ≈ 4:1, bass entirely by leap, 0 errors [`prelude` differs, or `parallel_perfect` > 0 in the new line] — **HELD**: `prelude` seeds 1–2 byte-identical in `.note`/`.mid`/`.trace` (the `.brief` gains its `contract:` line); `praeludium` seeds 1–3 compose at 0 errors, one strike per beat on every body bar, leap share 0.94–1.00, treble:bass 3.7:1 in 4/4 (5.4–6:1 in 6/8, the dotted beat), no hand-over. The first draft ranked every leap alike and the bass fell two octaves in a bar (Bob, blind: "a chord root in a random octave"); completed from 850's measured bass (82 % leaps within the octave, the octave the commonest move, the low root the floor): a strike prefers a leap within the octave, then a step, then beyond, never a repeat, and never under its seat. Bob's remaining verdict (NOT FIT, three seeds) is on the tiled figure (27 bars of one cell, verbatim bars) and the harmonic walk (a seventh chord on most downbeats, V7→ii four times) — shared with `prelude`, the material of steps 2–5 and of the quality-route finding filed from these reads. |
+| 1 | **B1a** — the praeludium line (`spun_leapbass`; built as `toccata_prelude`, renamed `praeludium` by the operator 2026-09-29) — **BUILT 2026-09-16** *(M1w, 2026-10-01, built a drawn hull of Bach keyboard-prelude basses to replace it, NOT enabled -- Bob refused it -- so this strike stays live on every praeludium, §5.3 B1)* | a different PIECE: one running line over a bass that kicks once a beat, no hand-off | `prelude` byte-identical; the new line's treble:bass ≈ 4:1, bass entirely by leap, 0 errors [`prelude` differs, or `parallel_perfect` > 0 in the new line] — **HELD**: `prelude` seeds 1–2 byte-identical in `.note`/`.mid`/`.trace` (the `.brief` gains its `contract:` line); `praeludium` seeds 1–3 compose at 0 errors, one strike per beat on every body bar, leap share 0.94–1.00, treble:bass 3.7:1 in 4/4 (5.4–6:1 in 6/8, the dotted beat), no hand-over. The first draft ranked every leap alike and the bass fell two octaves in a bar (Bob, blind: "a chord root in a random octave"); completed from 850's measured bass (82 % leaps within the octave, the octave the commonest move, the low root the floor): a strike prefers a leap within the octave, then a step, then beyond, never a repeat, and never under its seat. Bob's remaining verdict (NOT FIT, three seeds) is on the tiled figure (27 bars of one cell, verbatim bars) and the harmonic walk (a seventh chord on most downbeats, V7→ii four times) — shared with `prelude`, the material of steps 2–5 and of the quality-route finding filed from these reads. |
 | 2 | **A1** — prelude pool + companion at source + trace labels — **BUILT 2026-09-16.** The pool is promoted from `data/mined/preludes/cell_vocabulary.yaml` (46 rows → 39 suitable → 37 figures; 15–17 candidates per common metre, 6 at 3/8; the corpus-wide pool retired as `corpus_wide_cells.yaml`), not re-mined: `mine_slice_cells` admits a soprano-only cell and yields 8 figures on the same slice. Confirming compose, seeds 1–5: all compose at 0 errors; heads BWV 855, 884, 887, 938, 938 (4 distinct of 5); companion bars 7 / 3 / 6 / 6 / 5, every one labelled `F.companion`; head-contour share 0.50 / 0.71 / 0.52 / 0.47 / 0.65 (was 0.77 / 0.86 / 0.62 / 0.74 / 0.65). **One surprise, understood and fixed at source:** the first compose ran the companion on two seeds only (4–5 bars) — the spine's forced key seams split the 15-bar ground into sub-blocks and the figure schedule restarted on the head in each (B6's seam-baseline drift); the schedule now runs over the MERGED ground (`device_schedule_seat.merged_grounds`), a key seam not being a figure seam. The below-50 % prediction was optimistic for 3–7 companion bars a piece; 2 of 5 reach it. | the same form on Bach's own prelude figures; the second figure audibly present where scheduled | every seed's cell has prelude provenance; head-contour bars fall below 50 % on the seeds that draw a companion; a companion bar is labelled as such; all five seeds compose (the companion draw refuses rather than drops) [a non-prelude source drawn; a scheduled companion absent from the notes; a refusal on the 3/8 pool] |
 | 3 | **A2** — migration — **BUILT 2026-09-16** (with A3/A4/A5, one draw: `planner/break_plan.py`, `composition_model/device_schedule_break.py`) *(M2, 2026-10-01: on the swap dialogue only; the fixed leaping bass admits none, `admits_migration`)* | the tune sinks into the left hand for a section in the first half and comes back | the seeds that draw migration show a bass-led run ≥ 3 bars whose centre falls inside the mined migration window (span fraction 0.34–0.58); the others are byte-identical to step 2 [no bass-led run, a run outside the window, or a #0333-class seam leap] |
 | 4 | **B2** — derived companion per phase — **BUILT 2026-09-16.** `planner/cell_derivations.py` names the head's derivations by verb (inv, retro, run±, lift, drop, sub±; the ornament is a first-note figure, not a bar cell) and draws ONE admissible one (distinct, at the piece's currency, seatable) on the companion's own stream; `figure_slot_schedule.phase_figure_slots` assigns the figure PER PHASE — the ground's spine-split sub-blocks alternate head / derivation from the head (decision 9), replacing the 4–8-bar run band on the prelude; the trace labels a companion bar `F.subject~<verb>`. Confirming compose, seeds 1–5 (0 errors): companion bars 3 / 3 / 8 / 5 / 7, verbs inv, retro, inv, inv, inv (the inversion is admissible on every head; the draw favoured it); head-contour share 0.65 / 0.71 / 0.48 / 0.47 / 0.52. No bar is labelled a bare `F.companion` any more. | the second figure is recognisably the first, changed | the companion cell is a named derivation of the head; the trace names the verb per phase [companion == head, or an unlabelled figure] — **HELD** |

@@ -37,7 +37,8 @@ from common.domain_line_plan import RawNote
 from common.testing.dto_builders import a_grid, a_slot
 from planner.line_kernel import greedy_line
 from planner.line_kernel_solve import plan_line
-from planner.spun_line_families import SpunAdapter, families
+from planner.spun_line_families import SpunAdapter
+from tests.spun_window_fixture import fixture_families
 from realizer.spun_leapbass import leap_ordered
 from realizer.spun_peer import peer_start
 from realizer.spun_request import PeerWindow, SpunWindow, unstated_quality
@@ -108,7 +109,7 @@ def _vii_grid() -> HarmonicGrid:
 
 
 def _gesture(grid: HarmonicGrid | None = None) -> SpunAdapter:
-    adapter = families(grid=grid if grid is not None else _vii_grid())[FIGURE_FAMILY_GESTURE]
+    adapter = fixture_families(grid=grid if grid is not None else _vii_grid())[FIGURE_FAMILY_GESTURE]
     assert isinstance(adapter, SpunAdapter)
     return adapter
 
@@ -186,7 +187,7 @@ def check_the_leaping_bass_keeps_the_full_set() -> None:
     window's full quality set; its state is a `HeldState` that holds the previous strike and nothing else."""
     window = _window(figure=_STATED)
     assert unstated_quality(window) == frozenset()
-    leap = families(grid=_vii_grid())[FIGURE_FAMILY_LEAPBASS]
+    leap = fixture_families(grid=_vii_grid())[FIGURE_FAMILY_LEAPBASS]
     assert isinstance(leap, SpunAdapter)
     state = leap.start(window=window, state=None)
     assert type(state) is HeldState and type(leap.neutral) is HeldState

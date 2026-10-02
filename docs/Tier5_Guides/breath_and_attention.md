@@ -152,6 +152,12 @@ into larger units, and that organisation depends on boundaries.
   - **Plain**: the runner's slowed approach into its landing on the phrase end's chord; the second voice lands with it
     (a moving upper part by step, carrying the approach rhythm where its step would be a felt beat; a held family on
     its own last strike).
+  - **The second voice over the approach** (the N-voice parts core's M1w, `output/nvoice_parts/m1w/design_c3.md`
+    S5.4): a moving second voice that keeps its own onsets over P -- the moving peer (and the praeludium's drawn bass,
+    built but not enabled: the praeludium keeps BWV 850's every-beat bass) -- strikes nothing finer than the approach rhythm there, so the composite slows into the landing with the runner;
+    its strong-beat onsets stay, and where the approach keeps the cell's own rhythm nothing is removed
+    (`realizer/spun_approach_grid.py`). Not "the skeleton only": that would make an upper peer's step note a felt beat
+    and fire the carry at every upper breath -- more parallel rhythm, not less.
   - Fill 1 builds the runner's part (`planner/phrase_breath_runner.py` and its siblings), fill 2 reads it off its
     window and lands with it (`realizer/spun_breath.py`, `planner/phrase_breath_line.py`), and
     `planner/phrase_breath_assert.py` asserts the finished gesture after fill 2 -- refusing (L030), never repairing.

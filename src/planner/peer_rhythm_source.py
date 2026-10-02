@@ -174,13 +174,15 @@ def stamp_peer_grammar(
     population is still corpus-wide, the inventions included, because a genre gate would assert a
     difference the measurement does not state.
 
-    **The rates are the METRE's, whatever the figure runs in** (operator ruling 2026-09-23, the
-    split). Bach's peer against an 8th figure keeps to the beats (peer_rhythm_grammar.md S6), and a
-    draw keyed by the figure's currency was built and measured -- but a sparser peer holds its
-    notes across figure onsets its pitch was never checked against, and prelude 24 gained eight
-    clashes. So the rates stay metre-only until the held note is checked, and what a figure's
-    currency decides is only whether the piece may run in it at all: a span the refusal gate should
-    have stopped THROWS here, never draws.
+    **The rates are the span's FIGURE CURRENCY's in the metre** (peer_rhythm_grammar.md S6, ruling 2
+    of 2026-09-23, its condition met by stage M1w). Bach's peer against an 8th figure keeps to the
+    beats and thins the 8ths between; the keyed draw was parked because "a sparser peer holds its
+    notes across figure onsets its pitch was never checked against" (prelude 24's eight clashes).
+    M1w's solve checks every held note -- a skeleton note is a chord tone, no note rubs a figure note
+    under its sustain, and L keeps c2 relative to G (`planner.spun_line_tiers`) -- so each span's
+    thresholds are its currency's profile (`PeerRhythmTable.currency_profile`), drawn on today's one
+    coin per (bar, slot): the stream is unchanged, only the thresholds move. A span the refusal gate
+    should have stopped THROWS here, never draws.
 
     A piece with no moving-peer span acquires no grammar and touches no table -- so a genre
     that never dialogues is unaffected, and the profile lookup (which THROWS on an unprofiled
@@ -199,25 +201,35 @@ def stamp_peer_grammar(
     # effect cannot be told from reseeding noise (measured, 2026-08-15).
     shape: tuple[float, ...] = axis_rng(
         seed=seed, salt=SEED_AXIS_PEER_SHAPE_SALT).choice(table.rising_shapes())
-    rates = table.profile(metre=f"{metre[0]}/{metre[1]}").rates
+    metre_key: str = f"{metre[0]}/{metre[1]}"
+    pooled = table.profile(metre=metre_key).rates
     bars: int = max(0, total_bars)
     scale: dict[int, float] = _position_scale(spans=spans, shape=shape, total_bars=bars)
-    patterns: tuple[tuple[int, ...], ...] = tuple(
-        tuple(
-            i for i, rate in enumerate(rates)
-            if rng.random() < min(1.0, rate * tilt * scale.get(b, 1.0))
-        )
-        for b in range(bars)
-    )
-    # The break plan's SEAM (prelude_break_plan.md A4): over `lift_bars` (1-based, the last bars of
-    # the body) the peer's drawn slot set is raised to EVERY slot -- the figure's onset cap, which
-    # `spun_peer.peer_onsets_in_bar` still enforces -- so the bass doubles its onsets into the close
-    # as BWV 850's does (64:16 -> 64:32). Applied after the draw, so the stream is byte-identical
-    # and an empty set leaves every pattern untouched.
-    patterns = tuple(tuple(range(len(rates))) if (b + 1) in lift_bars else p
-                     for b, p in enumerate(patterns))
-    grammar = PeerBarGrammar(patterns=patterns, rates=rates, handover_bars=handover)
+    # One coin per (bar, slot), today's stream in today's order: only each span's THRESHOLDS are its own.
+    coins: tuple[tuple[float, ...], ...] = tuple(tuple(rng.random() for _r in pooled) for _b in range(bars))
     return [
-        replace(sp, peer_grammar=grammar) if sp.figure_family == _DIALOGUE_FAMILY else sp
+        replace(sp, peer_grammar=_span_grammar(
+            rates=table.currency_profile(metre=metre_key, currency=cell_currency(sp.spun_cell)).rates,
+            coins=coins, tilt=tilt, scale=scale, handover=handover, lift_bars=lift_bars))
+        if sp.figure_family == _DIALOGUE_FAMILY else sp
         for sp in spans
     ]
+
+
+def _span_grammar(*, rates: tuple[float, ...], coins: tuple[tuple[float, ...], ...], tilt: float,
+                  scale: dict[int, float], handover: frozenset[int], lift_bars: frozenset[int]) -> PeerBarGrammar:
+    """One dialogue span's grammar: a slot is struck where its bar's coin falls under the span's own rate (its
+    figure currency's, stage M1w) times the piece's tilt and shape.
+
+    The break plan's SEAM (prelude_break_plan.md A4): over `lift_bars` (1-based, the last bars of the body) the
+    peer's drawn slot set is raised to EVERY slot -- the figure's onset cap, which `spun_peer.peer_onsets_in_bar` still
+    enforces -- so the bass doubles its onsets into the close as BWV 850's does (64:16 -> 64:32). Applied after the
+    draw, so the stream is byte-identical and an empty set leaves every pattern untouched."""
+    assert all(len(row) == len(rates) for row in coins), (
+        f"the currency profile has {len(rates)} slots but the metre's pooled profile drew "
+        f"{len(coins[0]) if coins else 0} coins a bar: the artefact's profiles disagree on the slot grid -- re-mine")
+    patterns: tuple[tuple[int, ...], ...] = tuple(
+        tuple(range(len(rates))) if (b + 1) in lift_bars else
+        tuple(i for i, rate in enumerate(rates) if row[i] < min(1.0, rate * tilt * scale.get(b, 1.0)))
+        for b, row in enumerate(coins))
+    return PeerBarGrammar(patterns=patterns, rates=tuple(rates), handover_bars=handover)

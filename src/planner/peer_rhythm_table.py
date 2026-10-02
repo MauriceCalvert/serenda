@@ -153,6 +153,16 @@ class PeerRhythmTable:
             f"substitute a default")
         return self.profiles[metre]
 
+    def currency_profile(self, *, metre: str, currency: str) -> MetreWeightProfile:
+        """The weight profile for one metre against a figure running in *currency* (peer_rhythm_grammar.md S6,
+        ruling 2's keying, built by stage M1w). A missing pair is a THROW (L021), as `profile`'s."""
+        by_metre = self.currency_profiles.get(currency, {})
+        assert metre in by_metre, (
+            f"no mined peer-rhythm profile for a {currency} figure in {metre!r} (profiled: "
+            f"{sorted(by_metre)}): the refusal gate (serves_figure) should have stopped this figure, or the "
+            f"artefact predates the currency split -- re-mine, never substitute the pooled profile")
+        return by_metre[metre]
+
 
 def _checked_curve(*, raw: object, source: str, where: str) -> tuple[float, ...]:
     """One movement's position curve: a non-empty list of ratios in [0, 1].

@@ -25,7 +25,8 @@ from dataclasses import dataclass
 from common.domain import Note
 from planner.line_kernel import Layer, where
 from planner.line_kernel_types import EDGE_KEYS, FREE_KEYS, Mark, no_worse, spelling_neutral
-from planner.line_kernel_view import Arrival, NoteId, Pitches, Unit, line_sevenths, surface, surface_units
+from planner.line_kernel_part_units import line_marks
+from planner.line_kernel_view import Arrival, NoteId, Pitches, Unit, surface, surface_units
 from planner.line_kernel_windows import window_facts, windows
 
 # One unit as the solve reads it: its slots and its test.
@@ -135,7 +136,7 @@ def prepare(*, layers: Sequence[Layer], fixed: Mapping[int, Sequence[Note]], met
     groups: list[list[int]] = windows(layers)
     index: dict[NoteId, int] = {(lay.place.part, lay.place.onset): j for j, lay in enumerate(layers)}
     notes: dict[int, list[Note]] = surface(layers=layers, fixed=fixed, midis=[lay.sounds for lay in layers])
-    units, keyed = surface_units(notes=notes, lines=frozenset(p for p, _o in index), sevenths=line_sevenths(layers),
+    units, keyed = surface_units(notes=notes, lines=frozenset(p for p, _o in index), marks=line_marks(layers),
                                  metre=metre)
     by_arrival: dict[Arrival, list[Unit]] = {}
     for key, unit in keyed:

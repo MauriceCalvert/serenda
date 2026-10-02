@@ -80,7 +80,16 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   shadow (`spun_parallel.spin_bar_parallel`, the locked sixth seated by the window's seam shift).
   `spun_vertical.py` holds the vertical judgement they share and each family's D013 veto, seeded with the
   window's two planned tails. The shadow's seat geometry (its window's seam shift, the per-note seat into compass and
-  onto its side) is `spun_parallel_seat.py`.
+  onto its side) is `spun_parallel_seat.py`. Since stage M1w the peer's order is the planner's SOLVED line
+  (`planner.spun_line_peer`). The leaping bass is BWV 850's every-beat strike (`leap_onsets` / `leap_ordered`) on
+  every praeludium. BUILT, NOT ENABLED: the bass under a drawn Bach bar -- `spun_leapbass.drawn_onsets` /
+  `drawn_onset` / `drawn_move` read off `SpunWindow.bass`, its order `planner.spun_line_bass`'s solved line; Bob
+  refused it, so no window carries a drawn bar.
+- `spun_approach_grid.py` — over a phrase breath's approach, no second-voice onset finer than the approach rhythm
+  (stage M1w): read by the peer's onsets (`spun_dialogue._window_onsets`), and by the drawn bass's (not enabled).
+- `spun_peer_grid.py` — the moving peer on its figure's grid: no onset finer than the figure, no off-beat note
+  tied over the next beat or (off the subdivision, outside a figure-speed run) the next subdivision (stage M1w,
+  design_c3.md S17: Bob's W3).
 - The PHRASE BREATH, fill 2's part (stage BR.1; the BR design's S5): `SpunWindow.breath` carries fill 1's
   `BreathTouch`, and ONE role table reads it for every family as its CALLING family -- `spun_breath_segments.py`
   (the principal's segments per tier, side and family; the carried rhythm's onsets; the carry switch),

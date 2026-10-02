@@ -81,7 +81,7 @@ LINE_SOLVERS: frozenset[str] = frozenset({"greedy", "planned"})
 # `Mark`) carries (`planner.line_kernel_types`).
 LINE_PROTECTIONS: tuple[str, ...] = (
     "d013", "attack", "held", "prefix", "lane", "root", "quality", "apex", "near", "direct", "xyxy", "circle",
-    "seventh")
+    "seventh", "licence", "apex_leap")
 # What a residual's `blocked_by` names (`common.domain_line_plan.Residual`), in the order a cure is excluded
 # (`planner.line_kernel_probe`, `planner.line_kernel_cures`): the member's line notes cannot move (`fixed`: a
 # suspension or shadow note, or the note a shadow's octave joins; `breath`: a phrase breath's fixed point L holds --

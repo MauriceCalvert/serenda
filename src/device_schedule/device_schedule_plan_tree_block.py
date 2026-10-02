@@ -37,7 +37,7 @@ from tracer_tree import TraceNode
 # The accompaniment (second-voice) texture per figure family, surfaced so the trace shows what the
 # NON-lead voice does (operator ear 2026-07-15: "no information about the accompaniment").
 _ACCOMP_TEXTURE: dict[str, str] = {
-    FIGURE_FAMILY_DIALOGUE: "moving peer counter-line (8th-note, varied rhythm, contrary motion)",
+    FIGURE_FAMILY_DIALOGUE: "moving peer counter-line (solved per span: chord-tone skeleton and fill, contrary)",
     FIGURE_FAMILY_GESTURE:  "held strong-beat support (one chord tone per strong beat)",
     FIGURE_FAMILY_PEDAL:    "held pedal drone (F.hold bass)",
     FIGURE_FAMILY_LEAPBASS: "leaping bass (one short chord-tone strike per beat, by leap; no hand-off)",

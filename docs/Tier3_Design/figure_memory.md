@@ -1319,9 +1319,12 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
   - Each unbroken run is a SEGMENT. L solves each segment whole.
 - **The onsets are each family's own, and pitch-independent**, so G and L share them:
   - the peer: the strong-beat figure onsets plus the drawn slots (`spun_peer.py:85-106`); a split window also
-    attacks its start (`spun_dialogue.py:108-127`);
+    attacks its start (`spun_dialogue.py:108-127`); since M1w none over a phrase breath's approach finer than the
+    approach rhythm (`realizer/spun_approach_grid.py`, design C3 S5.4);
   - the held support: `window_strikes` (`spun_request.py:96-102`);
-  - the leaping bass: every beat, half a beat long (`spun_leapbass.py:79-87`);
+  - the leaping bass: every beat, half a beat long, BWV 850's (`spun_leapbass.leap_onsets`), on EVERY praeludium.
+    *(M1w built a drawn Bach-bar rhythm, `spun_leapbass.drawn_onsets`, BUILT BUT NOT ENABLED: Bob refused it, S4.2
+    "M1w".)*
   - the shadow: every other figure note (`spun_parallel.py:58-73, 149`).
   - The suspension's lean onset depends on its own pitch (`spun_suspension.py:103-108`), so the suspension is
     G-only (S4.2).
@@ -1365,7 +1368,9 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
   - The leaping bass's move class reads the previous strike. A span's first strike has none
     (`spun_leapbass.py:70`).
 - **One chain in time.** G is computed for EVERY family first, span by span over the whole piece. Each span's
-  seeds are G's own previous close.
+  seeds are G's own previous close. *(Since M1w a dialogue span is SOLVED before G walks it (the drawn leaping
+  bass's solve is built, not enabled), and chains of known successors are solved last-first: "M1w: G is a solve
+  per span", below. G still walks every span in time order with its real seeds.)*
 - **G is the whole line** for two families, and neither is ever recomputed from L (S4.3 "Fixed layers"):
   - the suspension, whose lean makes its rhythm pitch-dependent;
   - the shadow, a locked sixth with no veto (`spun_parallel.py:9-19`).
@@ -1424,6 +1429,9 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
      - The spelled surface agrees: its only `parallel_perfect` are arch C_1002 and C_1008 bar 32 (pedal->pedal, in
        AA and K) and praeludium G_1 bar 28 (spun->close, P).
      - It makes L = G a feasible line by construction (S4.3).
+     - *Since M1w* the seeded veto is also judged from the other side of a seam at a KNOWN successor: the
+       predecessor's close is solved with D013 hard against the successor's first notes (S4.2 "M1w"), so the
+       successor's seeded veto finds the solved close clean.
 - **What G keeps: the hand-over approach.** On a hand-over bar the peer's final onset aims at today's target,
   `register_targets[entry_bar - 1]` (`spun_dialogue.py:76-84`; `spun_peer.py:365`), unchanged (A.0 R20; item 190).
   - A registered column (A-M13; S7.4) counts, per piece, the approaches whose target lies more than an octave from
@@ -1433,6 +1441,64 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
     bass, whose strike order has no approach key (`spun_leapbass.py:68-71`).
 - **G's refusal.** Where a family's veto finds no clean candidate (today's #0278 assert, `spun_vertical.py:164-169`),
   the plan refuses (L030), naming `second_voice v{p} bar {b} onset {t}`. Predicted: 0 in layers (a') and (b).
+
+**M1w: G is a solve per span** (stage M1w, `output/nvoice_parts/m1w/design_c3.md` S2-S6 over `design_c.md` S2-S5).
+For the moving peer G is no longer ranked onset by onset (LIVE). The same solve serves the leaping bass under a
+drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium keeps BWV 850's greedy bass.
+- **The solve.** Each span is solved ONCE, exactly and lexicographically, before G walks it
+  (`planner/spun_line_skeleton.py`, assembled by `spun_line_problem.py`): one part against the fixed runner, the
+  shape of L itself, never the joint DP. The tiers are `spun_line_tiers.TIERS`, most significant first: `pinned`,
+  `role`, `clear`, `rub`, `tritone`, `class`, `sits`, `hidden`, `repeat`, `floor`, `contour`, `tier`, `persist`,
+  `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`tritone` and `lane` the peer's only,
+  `floor` and `contour` the bass's only). `persist` (a reversal) sits ABOVE the consonance preferences and `class`
+  above `sits` because Bob refused the first build's line as churning: the consonance tiers chose among a window's
+  few chord tones and turned them over (design_c3.md S17). Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
+  onset by the real seeded veto) and BR's breath veto (`spun_breath_veto`, a transition it refuses is no transition).
+  An onset with no path re-runs unpruned, then refuses (L030).
+- **The skeleton and its fill.** The SKELETON is the pinned, change and strong onsets (`spun_line_facts.row_of`);
+  every other onset is FILL, licensed by census C's R1-R4 (`sits`, `shape`, `repeat`): a fill note off its chord is
+  stepped into and out of and forms no bare fourth with the figure; a weak-beat fill note is a chord tone; a lone
+  subdivision note is a chord tone or a passing note. Only skeleton notes are laned (`lane`): the fill may leave the
+  lane.
+- **The pinned row** is today's pinned key read at the span-start reading (the seat as the previous note:
+  `spun_line_peer.pinned_pick`), so a pinned note is the plan's root at the plan's octave; the solve leaves it only
+  where D013 forbids it.
+- **The class at every grid point.** `class` reads a metric-class member arriving from ANY earlier note holding a
+  grid point one beat or one subdivision back, through the memo (`spun_line_memo.py`: a referenced note's position
+  is stored only where it can start a member, so the compression is exact).
+- **Chains, last-first** (`spun_line_chain.py`). A close reads its part's next planned note where it is KNOWN: a
+  pinned successor's pinned pick, or -- at a carrier swap, or a same-part continuation into an unpinned first onset
+  -- the successor's solved first note. Over each maximal chain of the second kind the LAST span is solved first;
+  the chain's first span reads its own seeds, every later span is solved unseeded. At a known successor D013 is hard
+  across the seam and the class is read at the seam's grid points; the close is charged on the melodic tiers and the
+  fill rule, never forced. A successor whose first window carries a breath ends the chain (its landing reads this
+  span's last note through its seed), and across a breath's release the melodic join is freed.
+- **The apex cap.** An UPPER second voice never sounds above its part's planned apex
+  (`RegisterFrame.breaks_apex`, `spun_line_gates.py`), at any onset: one filtered set for G, the solve and L.
+- **The breath.** The solve reads onsets, candidates and roles through BR's `BreathAdapter`; BR's in-filter role
+  preference is the `role` tier; the landing's octave is the solve's. Over a breath's approach a second-voice note
+  sounding a felt beat or more is a chord tone (`spun_line_gates.approach_chord_tones`: BR S7.2 at source, so BR's
+  gesture assert never refuses the solved line).
+- **The peer's grid** (`realizer/spun_peer_grid.py`, Bob's W3 "the left hand limps"). From the drawn slots the peer
+  keeps no onset finer than the window's figure value, no off-beat note tied over the next beat, and -- one level
+  down -- an onset off the beat's subdivision only inside a figure-speed run and never tied over the next
+  subdivision; the window start and a breath's approach (its own grid) are exempt. Pitch-independent, so G and L
+  share the onsets.
+- **The walk.** G then walks every span in time order with its real seeds, the SOLVED note first
+  (`spun_line_peer.solved_order`, `spun_line_bass.bass_order`); its seeded veto still walks past a solved note it
+  refuses. At the gate the walk takes every solved note.
+- **The leaping bass under a drawn bar -- BUILT, NOT ENABLED** (`spun_line_bass.py`, `planner/leapbass_rhythm.py`).
+  Per piece a HULL of `HULL_BLEND_K` (3) Bach keyboard-prelude bass models under a running figure
+  (`data/mined/_corpus/leapbass_bar_rhythm.yaml`: 2/4 56, 3/4 21, 4/4 54 models; 6/8 9, under the floor of 16),
+  bounded simplex weights, then per bar one model bar, as a `LeapBassGrammar` (`common/domain_leapbass.py`); each
+  drawn onset carries its model's contour, priced (`contour`); the planned low root its floor (`floor`); candidates
+  in the second voice's band. **Bob refused both blind preview reads (D_7, G_4, 2026-10-01)**: a bar-by-bar
+  patchwork of three models' rhythms, and model contours re-fitted into see-saws (D-A-D-A; a 12-semiquaver B2-F3
+  tritone bounce). Under C3 S14's pre-registered separability rule M1w lands the peer only:
+  `device_schedule_stamps` does not call `stamp_leapbass_grammar`, so no span carries a drawn bar and EVERY
+  praeludium keeps BWV 850's every-beat bass (`spun_leapbass.leap_onsets` / `leap_ordered`). The machinery stays
+  in the tree, tested, pending its own redesign: one model per span with its consecutive bars, and a population
+  and fit that cannot turn a running-bass model's octaves into see-saws.
 
 **Change 5, M1p's: the pinned root at a fifth opening** (#0415's owed condition). Specified here once; S3.6 cites
 it. It is built with M1p, never in M1 (A.0 R4, R18).
@@ -1506,7 +1572,12 @@ it. It is built with M1p, never in M1 (A.0 R4, R18).
     (`spun_support.py:123`);
   - `prev_dir` is 0;
   - `want` comes from the window;
-  - the leaping bass's first strike has no move class (`spun_leapbass.py:70`).
+  - the leaping bass's first strike has no move class (`spun_leapbass.py:70`); under a drawn bar (built, not
+    enabled, S4.2 "M1w") its first onset would have no drawn contour (the model's move came from its own previous bar).
+- **Since M1w** a solved span's pinned onset reads the span-start reading (the seat as the previous note), and
+  inside a chain of known successors (S4.2 "M1w") every span after the chain's first is SOLVED unseeded; G still
+  walks it with its real seeds. The successor's first note enters a predecessor's CLOSE (D013 hard, the class at the
+  seam's grid points, the melodic tiers) -- never a ranking key of the successor.
 - The previous span's notes enter no ranking key and no reset state. They enter L only through the hard D013, the
   relative protections and CLASS's count of straddling members, as planned notes; ruling item 1 bars played ones
   (`prelude_voices.md:1872`).
@@ -1558,8 +1629,16 @@ the candidates; edge items are tested on each transition.
    | peer, strong | `tier, cons, clear, rub` | `spun_peer.py:292` |
    | peer, weak | `tier, melodic, clear, rub` | `spun_peer.py:293-294` |
    | held support | `root_owed, cons, clear` | `spun_support.py:140-143` |
-   | leaping bass | `move, floor`, then the support's `root_owed, cons, clear` | `spun_leapbass.py:68-71` |
+   | leaping bass (every praeludium: 850's, LIVE) | `move, floor`, then the support's `root_owed, cons, clear` | `spun_leapbass.py:68-71` |
+   | **M1w** solved peer, pinned | `cons, clear, root \| tier` (today's, untouched) | `spun_line_peer.solved_prefix` |
+   | **M1w** solved peer, skeleton (strong, change) | `clear, rub, chord, cons \| tier, repeat, hidden`; the change row's edge led by `tritone` | `spun_line_peer.skeleton_prefix` |
+   | **M1w** solved peer, fill | `clear, rub \| tier, repeat, hidden` | `spun_line_peer.skeleton_prefix` |
+   | **M1w** drawn leaping bass, root owed (built, NOT enabled) | the held support's `root_owed, cons, clear`, edge: a leap beyond the octave | `spun_line_bass.bass_prefix` |
+   | **M1w** drawn leaping bass, skeleton / fill (built, NOT enabled) | the solved peer's rows, no `tritone` | `spun_line_bass.bass_prefix` |
 
+   - Since M1w (`design_c3.md` S8) every key of the solved rows protects a Bob- or law-named fault (state-free \|
+     edge); `chord` is a skeleton note off its window chord, `hidden` a perfect entered by similar motion with the
+     figure.
    - The change-onset row is reached through `spun_peer.py:287-290`.
    - `rub` is the peer's own ranker key, a semitone against a sounding figure note (`spun_peer.py:259`, S1.0 C30).
      It is today's code, not the runner's RUB cost that A.0 R13 drops.
@@ -1591,6 +1670,17 @@ the candidates; edge items are tested on each transition.
     distinct pitches and a span of at most a major third, unless G has them.
 12. **The seventh (Bob, Bb_1 bar 7, "led upward").** A note on the window chord's seventh may be left other than by
     a step down or a repeat only where G has that instance.
+13. **The licence (M1w; R3/W6), on a solved line.** A fill note off its window chord that is not stepped into and
+    out of, or that forms a bare fourth with the figure note at its attack (`is_unlicensed`), only where G has that
+    instance.
+14. **The apex leap (M1w; R37's exception, c10), on a solved peer.** The note after G's window apex leaves it by a
+    fourth or more (`leaps_from_apex`) only where G has that instance.
+
+   Items 10-14 are one part's units (`planner/line_kernel_part_units.py`); 13 and 14 read the `Place`'s `fill` and
+   `apex` facts (`spun_line_chain.mark_solved`) and are empty on an unsolved line.
+   **R37 as built by M1w** (S12.6, A.0 R37): the solved fill leaps onto chord tones, and L's fill row protects
+   `tier` and `repeat` (not the old weak row's `melodic`), so L may leap only where its prefix and item 13 allow, and
+   never away from G's window apex where G does not (item 14).
 
 - **Registered, not guarded (c9).** Bob named none of these as a trade's fault (`c2.md:428`): leaps beyond a
   fourth, a melodic tritone away from the change onset, wider barline leaps, re-strikes, imperfect to perfect on a
@@ -1612,6 +1702,9 @@ refused. The final assert checks it.
    - It is computed exactly with a per-layer ordinal: (the parent's ordinal, the choice's rank in the family's full
      ranked list).
    - The rankers are memoised per (prev, prev_dir, want).
+   - **On a solved line (M1w)** the family's ranked list is the span's SOLVED note first, the rest by
+     `(clear, rub, off-chord, tier, repeat, cons, step, seat)` under L's own previous note
+     (`spun_line_peer.local_key`; the drawn bass, built but not enabled, the same).
 
 **The state (exact).** It holds exactly what the edge tests read:
 - the last note's position (for `tier`, `melodic`, `tritone`, `move` and the seventh);
@@ -1622,6 +1715,11 @@ refused. The final assert checks it.
 
 A history note equal to G's needs no storage, because G is fixed. Two paths with equal departures in the history
 therefore have equal history, so the representation is exact.
+
+**Since M1w** a solved line's ranker state is the previous position only (`spun_line_peer.LineState`; the drawn
+bass's `HeldState`, not enabled): its edge keys read nothing else. The class MEMO is G's solve's state, not L's -- (position, the
+previous move's direction, the pending-NCT flag, the seam memo, the class memo; `spun_line_skeleton`, S4.2 "M1w") --
+and L keeps its own departure history above unchanged.
 
 **The predicates: one home each (CON-5; S7.2 says the same).**
 - **The checker's own, for D013 and the class.** The common offsets and the grid points are pitch-independent. They
@@ -1819,6 +1917,10 @@ is bent toward or away from a pedal.
     pitch just played and, moving into it as the upper part, a step from it; the leading tone within
     `LEADING_TONE_APPROACH` of its previous note; the arrival's resolution by step; a carried on-beat note never a
     metric-class pair with the runner, the checker's own `is_metric_parallel_pair`).
+  - **Since M1w** the span solve (S4.2 "M1w") sits INSIDE the wrapper: it reads the wrapped family's onsets,
+    contexts and filtered candidates, BR's veto is a hard transition of the solve, BR's in-filter preference is its
+    `role` tier, and the moving peer strikes nothing over `[P, t)` finer than the approach rhythm
+    (`realizer/spun_approach_grid.py`; design C3 S5; the drawn leaping bass reads it too, built but not enabled).
   - After G walks a window its breath's fixed points are HELD for L (`BreathAdapter.held` over
     `phrase_breath_held.held_layers`): every landing and hold, the leading tone and the note before it, the
     resolution, the step into a landing, and a lower part's onset before its plain landing.
@@ -2017,6 +2119,9 @@ phases, device blocks and relief bars):
     start"). The peer's `prev_dir` also resets at every window, as today (`spun_peer.py:345`).
   - `advance(state, onset, pos)`: the next state (the peer's `want`, and since M1h the held support's, loses the
     tone it stated).
+  - *Since M1w* the peer's `ordered` is the span's SOLVED note first, then L's local order (S4.2 "M1w"), its state
+    the previous position only. The leaping bass keeps 850's functions above on every praeludium; the drawn bass's
+    adapter (`spun_leapbass.drawn_onsets`, the solved order) is built but not enabled.
 - **One D013 authority, the checker's, and the kernel imports no `realizer.spun_*`** (S4.5):
   - G's veto is each family's own: `spun_vertical._first_parallel_free` over `find_pair_parallels`
     (`spun_vertical.py:135-170`), made one per-candidate predicate and seeded with the window's two tails. The
@@ -2751,6 +2856,21 @@ designed and critiqued at its start (E001), from Bob's refusal of attempt 1 (S12
 row, A.0 R37; S12.11 Q1's (a): the peer's weak-eighth order, the leaping bass's order, the hand-over join). Fill 2
 only; the runner is untouched. Its own prediction, Q1 read (BEFORE = M2's AFTER), E010, Bob beside the BEFORE, Chaz,
 log, commit.
+- **As built (2026-10-01; design of record `output/nvoice_parts/m1w/design_c3.md` over `design_c.md` S2-S5, critique 2's
+  probes folded in C3 S17).** LIVE: fill 2's dialogue peer (the arches, the preludes, B_006) is SOLVED once per
+  span (S4.2 "M1w"): exact and lexicographic over a skeleton (pinned / change / strong
+  onsets) and its fill (R1-R4), chains of known successors last-first so a close reads its successor's first note
+  (D013 hard across the seam), the metric class read at every grid point through the memo, the apex cap on an upper
+  second voice, BR's breath veto hard and its role preference priced, no second-voice onset over a breath's approach
+  finer than the approach rhythm, and the change onset's "no melodic tritone" kept as the `tritone` tier (C3 S17).
+  G walks the solved note first; L protects relative to it with per-row prefixes (S4.3) and items 13-14. The peer's
+  rhythm thresholds are the figure currency's profile (`peer_rhythm_grammar.md` S6, ruling 2's condition met).
+  BUILT, NOT ENABLED: the praeludium's drawn bass (a hull of 3 Bach keyboard-prelude bass models per piece, S4.2
+  "M1w"). Bob refused both blind preview reads (D_7, G_4, 2026-10-01: a bar-by-bar patchwork of three models'
+  rhythms; contours re-fitted into see-saws), so under C3 S14's separability rule it is not stamped and EVERY
+  praeludium keeps BWV 850's every-beat bass; the machinery stays, tested, for its own redesign (one model per span
+  with its consecutive bars; a fit that cannot turn octaves into see-saws). The registration, gate and Q1 read are
+  C3 S10 and S14, with BEFORE = BR.1's AFTER (BR landed between M2 and M1w).
 
 **M1c** (item 197). Figure memory's carried statement, on top of M1w's second voice: S3.1-S3.3 are its design record,
 S12 its analysis, `refs/snapshots/m1-carry-attempt1` (`7ce224cc`) its preserved attempt. Re-designed and critiqued at
@@ -2820,7 +2940,9 @@ S8.4's runtime batch and his re-audition are not steps of this gate (the spec's 
    re-struck upper voice, the bare fourths and the "different chord". L keeps G's line wherever no class member is
    cured, so these stay inherited: his answer 2026-09-30, "Parallels only" (item 190). A follow-on on the same line
    plan cures them once a Bach second-voice census exists (`understand/corpus.md` S4.3). *(Since 2026-10-01 that
-   follow-on is a ruled stage, M1w, the second voice's weak-beat choices, before M1c: item 197, S8.6.)*
+   follow-on is a ruled stage, M1w, the second voice's weak-beat choices, before M1c: item 197, S8.6. M1w BUILT
+   it as a solve per span over a skeleton and its fill on census C's R1-R4, S4.2 "M1w"; rocking is registered per
+   piece, not priced: Bach's rocking is a per-movement character with no rule to price, `design_c3.md` S9.)*
 2. **The shadowing Bob heard** in preludes Eb_5, Eb_23, Bb_3 and F_14. It is the D.sequence device's locked sixth
    (`spun_parallel`, #0329), a device choice, not a ranking (`understand/critic.md` C4).
 3. **Chaz's root 2** (a harmony with no destination and no resolution contract) has NO owner. The arch's replays

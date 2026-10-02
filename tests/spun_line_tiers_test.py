@@ -1,0 +1,91 @@
+"""The solve's tiers (stage M1w, design C3 S2, S2.2, S17; `planner.spun_line_tiers`).
+
+Must-rejects: an upper second-voice candidate above the planned apex; an apex filter that empties an onset answered by
+the unfiltered set instead of a refusal; a summed ordinal where one dissonant attack equals two perfect ones; a tier
+that carries into the next digit; a melodic tritone into a change onset left unpriced (today's peer rule, S17).
+"""
+from fractions import Fraction
+from types import SimpleNamespace
+
+import pytest
+
+from planner.spun_line_facts import ROW_CHANGE, ROW_STRONG
+from planner.spun_line_gates import capped_candidates, role_rank
+from planner.spun_line_tiers import TIER_BASE, TIERS, W, assert_encodable, move_cost
+from tests.spun_window_fixture import a_spun_window, an_onset
+
+
+class _Frame:
+    """A register frame whose apex for part 1 is *apex* (MIDI) in every bar."""
+
+    def __init__(self, apex: int, voices: tuple[int, ...] = (1,)) -> None:
+        self.apex = SimpleNamespace(midi_by_voice={v: apex for v in voices})
+        self._apex = apex
+
+    def breaks_apex(self, *, voice: int, bar: int, hi: int) -> bool:
+        return hi > self._apex
+
+
+def _upper_onset() -> object:
+    window = a_spun_window(runner_above=False, base_pos=35, compass=(48, 96), runner_notes=((Fraction(0), Fraction(1), 60, 1),))
+    return an_onset(window=window, fig_midi=60)
+
+
+def check_the_apex_cap_removes_every_candidate_above_the_planned_apex() -> None:
+    onset = _upper_onset()
+    kept = capped_candidates(onset, frame=_Frame(apex=76))
+    assert kept and all(onset.window.seat.pos_midi(p) <= 76 for p in kept)
+
+
+def check_the_apex_cap_leaves_a_lower_second_voice_alone() -> None:
+    window = a_spun_window(runner_above=True)
+    onset = an_onset(window=window, fig_midi=72)
+    from realizer.spun_peer_rank import peer_candidates
+    assert capped_candidates(onset, frame=_Frame(apex=0)) == list(peer_candidates(onset))
+
+
+def check_an_emptied_onset_refuses_never_the_unfiltered_set() -> None:
+    with pytest.raises(AssertionError, match="L030"):
+        capped_candidates(_upper_onset(), frame=_Frame(apex=10))
+
+
+def check_a_voice_with_no_planned_apex_refuses() -> None:
+    with pytest.raises(AssertionError, match="no planned apex"):
+        capped_candidates(_upper_onset(), frame=_Frame(apex=76, voices=(0,)))
+
+
+def check_one_dissonant_attack_outranks_any_count_of_perfect_ones() -> None:
+    assert W["diss"] > 1000 * W["perf"]
+    assert TIERS.index("diss") < TIERS.index("perf")
+
+
+def check_the_encoding_refuses_a_span_that_could_carry_a_digit() -> None:
+    assert_encodable(onsets=200)
+    with pytest.raises(AssertionError, match="carry"):
+        assert_encodable(onsets=TIER_BASE)
+
+
+def check_role_is_zero_off_a_breath() -> None:
+    onset = an_onset(window=a_spun_window(), fig_midi=72)
+    assert role_rank(walk=None, onset=onset, pos=24) == 0
+
+
+def _facts(row: str) -> SimpleNamespace:
+    return SimpleNamespace(attack=(None, None), figdir=(0, 0), rows=("pinned", row), drawn=(None, None))
+
+
+def check_a_tritone_into_a_change_onset_is_priced_for_the_peer_only() -> None:
+    change, strong = _facts(ROW_CHANGE), _facts(ROW_STRONG)
+    tritone = dict(i=1, prev_pos=24, pos=27, prev_midi=65, midi=71)
+    fourth = dict(i=1, prev_pos=24, pos=27, prev_midi=65, midi=70)
+    assert move_cost(facts=change, bass=False, **tritone) - move_cost(facts=change, bass=False, **fourth) == W["tritone"]
+    assert move_cost(facts=strong, bass=False, **tritone) == move_cost(facts=strong, bass=False, **fourth)
+    assert move_cost(facts=change, bass=True, **tritone) == move_cost(facts=change, bass=True, **fourth)
+
+
+def check_the_class_prices_an_oblique_beat_octave_on_the_beat_grid_only() -> None:
+    """C3 S17 (prelude 14 b3): E5/E3 -> E4/E3, one voice held, is W4's beat octave; the metric class alone misses it."""
+    from planner.spun_line_memo import class_member
+    assert class_member(a1=76, b1=52, a2=64, b2=52, on_beat=True)
+    assert not class_member(a1=76, b1=52, a2=64, b2=52, on_beat=False)
+    assert not class_member(a1=76, b1=52, a2=76, b2=52, on_beat=True), "a held octave is no member"

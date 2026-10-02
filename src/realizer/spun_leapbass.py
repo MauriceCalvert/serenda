@@ -1,11 +1,22 @@
-"""The spun_leapbass family: an unbroken running figure over a bass that STRIKES one chord tone
-per beat, by leap, and never takes the figure -- BWV 850's texture, the `praeludium` genre
-(docs/Tier3_Design/prelude_break_plan.md S3.5, S5.3 B1a; the opening dossier's "fixed-division
-leaping-bass toccata": treble:bass about 4:1, the bass entirely by leap, no hand-exchange) -- except a
-foundation D.solo, the one span where the bass runs the figure ALONE, unaccompanied (praeludium seeds 75
-and 86 of 1-90; nvoice_parts.md S10.6, Q3, not extended). No migration runs under its contract (M2).
+"""The spun_leapbass family: an unbroken running figure over a bass that never takes the figure, the
+`praeludium` genre (docs/Tier3_Design/prelude_break_plan.md S3.5, S5.3 B1a; the opening dossier's
+"fixed-division leaping-bass toccata": treble:bass about 4:1, no hand-exchange) -- except a foundation
+D.solo, the one span where the bass runs the figure ALONE, unaccompanied (praeludium seeds 75 and 86 of
+1-90; nvoice_parts.md S10.6, Q3, not extended). No migration runs under its contract (M2).
 
-The fifth spun second voice (A007). It differs from the held support
+LIVE on every praeludium: **BWV 850's every-beat strike**, described below.
+
+BUILT, NOT ENABLED (stage M1w, output/nvoice_parts/m1w/design_c3.md S6): **a DRAWN Bach bar** -- a hull of three
+Bach keyboard-prelude bass models per piece and one model bar per bar (`common.domain_leapbass`,
+`planner.leapbass_rhythm`) read off ``SpunWindow.bass``; the bass would strike that bar's onsets (``drawn_onsets``:
+the window's first onset always struck, none over a breath's approach finer than the approach), a detached onset
+sounding half its gap (``drawn_onset``), each carrying its model's contour (``drawn_move``), its pitches the
+planner's SOLVED line (`planner.spun_line_bass`). Bob refused both blind preview reads (D_7, G_4, 2026-10-01: a
+bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so nothing stamps the grammar,
+no window carries a drawn bar, and these functions are tested but unread in a compose until the bass is redesigned
+(one model per span with its consecutive bars; a fit that cannot turn octaves into see-saws).
+
+The 850 strike is the fifth spun second voice (A007). It differs from the held support
 (spun_support) on exactly two axes: it attacks on EVERY beat, not the strong beats, and each
 attack is a SHORT strike -- an eighth per quarter beat in 4/4, as 850 notates its bass (eighth,
 eighth rest) -- so the bass kicks rather than holds. It chooses its pitches with the support's own
@@ -18,16 +29,20 @@ seeded with the window's two tails) -- the design's own first follow-on fault, c
 
 The family as per-onset functions (docs/Tier3_Design/figure_memory.md S6): ``leap_onsets``, ``leap_onset``, the
 support's candidates, ``leap_ordered`` and the held state's ``held_start`` / ``held_advance``. Fill 2 walks them
-(`planner.spun_line_families`): G is the line kernel's greedy walk, and a span's first strike has no previous strike,
-so no move class (`held_start`).
+(`planner.spun_line_families`): G is the line kernel's greedy walk, and a span's first strike has no previous
+strike, so no move class (`held_start`). Under a drawn bar (not enabled) fill 2 would walk ``drawn_onsets`` /
+``drawn_onset`` in `planner.spun_line_bass`'s adapter, the solved note first (figure_memory.md S4.2 "M1w").
 
-Determinism (A005): a pure function of the figure, the seat and the grid; no RNG.
+Determinism (A005): a pure function of the figure, the seat and the grid (and a stamped drawn bar, were one
+stamped); no RNG.
 """
 from __future__ import annotations
 
 from collections.abc import Sequence
 from fractions import Fraction
 
+from common.domain_leapbass import BassOnset
+from realizer.spun_approach_grid import approach_grid
 from realizer.spun_request import SpunOnset, SpunWindow
 from realizer.spun_support import HeldState, _ranked_support_positions
 from realizer.spun_vertical import spun_onset
@@ -98,3 +113,41 @@ def leap_ordered(onset: SpunOnset, state: HeldState) -> list[int]:
     return _strike_order(
         ranked=ranked, prev_midi=None if state.prev_pos is None else seat.pos_midi(state.prev_pos),
         seat_midi=seat.pos_midi(seat.base_pos), pos_midi=seat.pos_midi)
+
+
+# The drawn bar's grid: a sixteenth of a whole note per slot (`common.domain_leapbass.BassOnset.slot`).
+_SLOT: Fraction = Fraction(1, 16)
+
+
+def _drawn(window: SpunWindow) -> list[tuple[Fraction, BassOnset]]:
+    """The window's drawn bar onsets inside it, as (time, onset), in order."""
+    assert window.bass is not None, f"window {window.key}: a drawn bass onset read on a window with no drawn bar"
+    lo, hi = window.bounds
+    timed = ((window.bar_span[0] + _SLOT * b.slot, b) for b in window.bass)  # lawcheck: L028 a slot index on its own time grid
+    return [(t, b) for t, b in timed if lo <= t < hi]
+
+
+def drawn_onsets(window: SpunWindow) -> list[Fraction]:
+    """The leaping bass's onsets under a DRAWN bar (stage M1w, the design C3's S6.3): the Bach model bar's onsets
+    inside the window, the window's first onset always struck (its root pin, #0381), none over a breath's approach
+    finer than the approach (`spun_approach_grid`). The window's breath landing is BR's (`realizer.spun_breath`)."""
+    onsets: set[Fraction] = {t for t, _b in _drawn(window)} | {window.bounds[0]}
+    return approach_grid(window=window, onsets=sorted(onsets))
+
+
+def drawn_onset(window: SpunWindow, j: int, onsets: Sequence[Fraction]) -> SpunOnset:
+    """Onset *j* under a drawn bar: a DETACHED model onset sounds half its gap to the next onset (or the window's
+    end), a held one the whole gap."""
+    nxt: Fraction = onsets[j + 1] if j + 1 < len(onsets) else window.bounds[1]
+    detached: bool = any(t == onsets[j] and b.detached for t, b in _drawn(window))
+    return spun_onset(window=window, j=j, onsets=onsets, end=onsets[j] + (nxt - onsets[j]) * _STRIKE_SHARE
+                      if detached else nxt)
+
+
+def drawn_move(onset: SpunOnset) -> int | None:
+    """The drawn move into *onset* (semitones from the model's previous bass onset), the bass's CONTOUR: None at a
+    window-start onset added for the root pin, at a drawn unit's FIRST onset (that move came from the model's own
+    previous bar, never ours), and at an onset BR re-timed."""
+    window = onset.window
+    first: BassOnset = window.bass[0]
+    return next((b.move for t, b in _drawn(window) if t == onset.onset and b is not first), None)

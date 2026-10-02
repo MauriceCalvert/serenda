@@ -26,7 +26,31 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
     `spun_line_families.py`), then L, an exact solve that departs from G only to cure metric-parallel members
     (`spun_line_solve.py`, judging the sounding surface with `spun_line_spelling.py`'s facts). It refuses a spun
-    span with no `root_pin` or no `spun_cell` (#0381's guard).
+    span with no `root_pin` or no `spun_cell` (#0381's guard). Since stage M1w (figure_memory.md S4.2 "M1w") a
+    dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (a leaping-bass span
+    under a drawn Bach bar would be too; the drawn bass is built but not enabled, below):
+    - `spun_line_chain.py` — the chains of known successors, solved last-first; G's order bound per span
+      (`bind_solved`) and the layers marked for L's solved-line units (`mark_solved`).
+    - `spun_line_problem.py` — one span's solve assembled: onsets, facts, candidates, pinned picks, the close.
+    - `spun_line_skeleton.py` — the exact lexicographic solve over one span (forward pass, close, backtrack, the
+      unpruned re-run, L030).
+    - `spun_line_solve_types.py` — the solve as data: `Problem`, `Close`, the state.
+    - `spun_line_ahead.py` — a span's windows and onsets AHEAD through the wrapped family; how its successor is known.
+    - `spun_line_facts.py` — the pitch-independent facts per onset (row, level, D013 pair, grid pairs, drawn move).
+    - `spun_line_runner.py` — the runner's planned notes as the solve reads them, written and sounding.
+    - `spun_line_memo.py` — the class memo: the earlier notes a later grid pair reads, compressed exactly.
+    - `spun_line_tiers.py` — `TIERS`, their per-note costs and the exact integer encoding (`assert_encodable`).
+    - `spun_line_gates.py` — the apex cap, BR's role preference and BR's veto as a hard transition.
+    - `spun_line_moves.py` — what one move and the close cost.
+    - `spun_line_peer.py` — the solved peer's adapter: the solved order, L's per-row prefix, the pinned pick.
+    - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (NOT
+      enabled, below).
+  - `leapbass_table.py` / `leapbass_rhythm.py` — the praeludium's drawn bass (M1w, design_c3.md S6), BUILT, NOT
+    ENABLED: the mined artefact `data/mined/_corpus/leapbass_bar_rhythm.yaml` loaded and validated, then per piece
+    the hull of `HULL_BLEND_K` Bach bass models and per bar one model bar, as a `LeapBassGrammar`
+    (`stamp_leapbass_grammar`; a metre under the hull floor, 6/8, draws nothing). Nothing calls the stamp: Bob
+    refused both blind reads (a patchwork of models' rhythms; contours re-fitted into see-saws), so every
+    praeludium keeps BWV 850's every-beat bass until the bass is redesigned.
   - `episode_lines.py` / `episode_cascades.py` — the imitative EPISODES realised at plan time (M3a,
     `output/nvoice_parts/m3/design.md` S3), called by `driver.compose` right after `plan_spun_lines` and by the
     plan mirror's `episode_lines` stage. `episode_cascades` renders the stamps once (`driver_pipeline.stamp_notes`)
@@ -38,7 +62,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   - The LINE KERNEL, part-agnostic (no `FigurationSpec`, no `realizer.spun_*` import; M3 reuses it):
     `line_kernel.py` (the family contract, G and the ordinal), `line_kernel_types.py` (the closed protection set,
     `Place`, `Spelling`), `line_kernel_solve.py` (L's Viterbi) over its segment (`line_kernel_segment.py`,
-    `line_kernel_windows.py`, `line_kernel_view.py`, `line_kernel_edge.py`), the new predicates
+    `line_kernel_windows.py`, `line_kernel_view.py`, `line_kernel_edge.py`; one part's own units, items 10-12 and
+    M1w's `licence` and `apex_leap`, in `line_kernel_part_units.py`), the new predicates
     (`line_kernel_predicates.py`), the members and provenance (`line_kernel_members.py`, `line_kernel_cures.py`,
     `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
   - `echo_stamp.py` — the reported `echo` hand-off mark, by cell identity (S5), run where each model hands its

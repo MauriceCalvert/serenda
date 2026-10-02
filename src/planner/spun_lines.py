@@ -25,7 +25,7 @@ gesture breaks the design (`planner.phrase_breath_assert.assert_breathed`, the B
 from dataclasses import replace
 
 from common.constants_breath import BREATH_TIER_PLAIN
-from common.constants_figuration import SPUN_FIGURE_FAMILIES
+from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_LEAPBASS, SPUN_FIGURE_FAMILIES
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_breath import BreathTouch
@@ -33,8 +33,12 @@ from common.domain_line_plan import Departure, LinePlan, LinePlanDoor, PlannedWi
 from planner.phrase_breath_assert import assert_breathed
 from planner.phrase_breath_held import continue_hold
 from planner.phrase_breath_line import breathing
+from planner.spun_line_bass import bass_adapter
+from planner.spun_line_chain import bind_solved, mark_solved, solve_alone, solve_chain
 from planner.spun_line_door import assert_filled, stamp_door
 from planner.spun_line_families import families
+from planner.spun_line_peer import peer_adapter
+from planner.spun_line_problem import Solved
 from planner.spun_line_solve import Planned, plan_segment, segments
 from planner.spun_line_span import SpanLine, sounded_runners, span_line, span_seeds
 from register.span_frame import texture_of
@@ -56,16 +60,32 @@ def _runner_door(spun: list[FigurationSpec]) -> LinePlanDoor:
 
 def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
            sounded: dict[int, dict[tuple[int, int], tuple[RawNote, ...]]]) -> dict[int, SpanLine]:
-    """G over every span whose principal sounds, in time order, by start bar; *sounded* grows by each span's G."""
-    walks = breathing(table=families(grid=plan.harmonic_grid))
+    """G over every span whose principal sounds, in time order, by start bar; *sounded* grows by each span's G. A
+    dialogue span's peer, and a leaping bass under a drawn bar, is SOLVED first (stage M1w: `spun_line_chain`, a
+    chain of known successors last-first) and G walks it the solved note first. The drawn bar is BUILT, NOT ENABLED
+    (no compose stamps one since Bob refused the drawn bass), so today only the peer is solved."""
+    grid = plan.harmonic_grid
+    drawn: bool = any(f.leapbass_grammar is not None for f in plan.figurations)
+    walks = breathing(table=families(grid=grid, peer=peer_adapter(grid=grid, frame=plan.register_frame),
+                                     drawn_bass=bass_adapter(grid=grid) if drawn else None))
     ordered: list[FigurationSpec] = sorted(plan.figurations, key=lambda f: f.start_bar)
+    ctx = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded}
     lines: dict[int, SpanLine] = {}
-    for before, spec in zip([None, *ordered], ordered):
+    solved: dict[int, Solved] = {}
+    for k, (before, spec) in enumerate(zip([None, *ordered], ordered)):
         if spec.figure_family not in SPUN_FIGURE_FAMILIES or texture_of(spec=spec).runner_alone:
             continue
         seeds = span_seeds(before=before, spec=spec, sounded=sounded, plan=plan)
+        walk = walks[spec.figure_family]
+        if spec.figure_family == FIGURE_FAMILY_DIALOGUE and spec.start_bar not in solved:
+            solved.update(solve_chain(ordered=ordered, k=k, seeds=seeds, walk=walk, **ctx))
+        if spec.figure_family == FIGURE_FAMILY_LEAPBASS and drawn:
+            solved[spec.start_bar] = solve_alone(spec=spec, seeds=seeds, walk=walk, **ctx)
+        mine: Solved | None = solved.get(spec.start_bar)
         line: SpanLine = span_line(spec=spec, scoring=scoring, plan=plan, metre=metre, sounded=sounded, seeds=seeds,
-                                   walk=walks[spec.figure_family])
+                                   walk=walk if mine is None else bind_solved(walk=walk, spec=spec, solved=mine, plan=plan))
+        if mine is not None:
+            line = mark_solved(line=line)
         sounded.setdefault(line.part, {}).update(line.notes)
         lines[spec.start_bar] = line
     return lines

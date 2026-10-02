@@ -20,7 +20,8 @@ from common.domain import Note
 from planner.line_kernel import Layer, greedy_line
 from planner.line_kernel_assert import assert_line
 from planner.line_kernel_solve import plan_line
-from planner.line_kernel_view import instances, line_sevenths, surface
+from planner.line_kernel_part_units import line_marks
+from planner.line_kernel_view import instances, surface
 from tests.line_kernel_test import Q, Synth, heard, window
 
 _METRE: tuple[int, int] = (4, 4)
@@ -106,6 +107,6 @@ def check_each_planted_cure_adds_exactly_its_own_instance(cands: tuple, runner: 
 
     def found(midis: Sequence[int]) -> frozenset:
         return instances(notes=surface(layers=layers, fixed=fixed, midis=midis), lines=lines,
-                         sevenths=line_sevenths(layers), metre=_METRE)
+                         marks=line_marks(layers), metre=_METRE)
     assert [inst[0] for inst in found(planted) - found([lay.midi for lay in layers])] == [kind]
     assert _plan(_g(tuple((p,) for p in planted), per=per), runner)[2] == 0

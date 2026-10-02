@@ -31,6 +31,7 @@ from common.constants import PARALLEL_SEAM_TAIL_NOTES
 from common.constants_figuration import (
     DIATONIC_DEGREE_COUNT,
     FIGURE_FAMILY_DIALOGUE,
+    FIGURE_FAMILY_LEAPBASS,
     FIGURE_FAMILY_PARALLEL,
     SPUN_FIGURE_FAMILIES,
 )
@@ -128,9 +129,13 @@ def _tail(*, raw: list[RawNote], voice: int) -> tuple[Note, ...]:
     return tuple(sorted(notes, key=lambda n: n.onset))[-PARALLEL_SEAM_TAIL_NOTES:]
 
 
-def _bind(*, window: SpunWindow, spec: FigurationSpec) -> SpunWindow:
+def bind_window(*, window: SpunWindow, spec: FigurationSpec) -> SpunWindow:
     """The moving peer's planned rhythm on a dialogue window (`spun_dialogue.peer_window`), as the dialogue binds
-    it today; every other family's window keeps `peer` None."""
+    it today; the leaping bass's DRAWN bar on a leaping-bass window whose span carries one (stage M1w, C3 S6.4:
+    `planner.leapbass_rhythm` would stamp it at plan time -- BUILT, NOT ENABLED: nothing stamps it since Bob refused
+    the drawn bass, so this branch is never taken in a compose); every other window keeps `peer` and `bass` None."""
+    if spec.figure_family == FIGURE_FAMILY_LEAPBASS and spec.leapbass_grammar is not None:
+        return replace(window, bass=spec.leapbass_grammar.bar_unit(window.key[0]))
     if spec.figure_family != FIGURE_FAMILY_DIALOGUE:
         return window
     assert spec.peer_grammar is not None, (
@@ -175,7 +180,7 @@ def span_line(*, spec: FigurationSpec, scoring: Scoring, plan: FormalPlan, metre
         for w, chord in enumerate(bar_windows(bar=bar, bar_length=plan.bar_length, grid=plan.harmonic_grid)):
             figure: list[RawNote] = list(sounded[runner][(bar, w)])
             base: int = window_support_seat(frame=frame, bar=bar, slot=chord.slot, w=w)
-            window: SpunWindow = _bind(spec=spec, window=second_window(
+            window: SpunWindow = bind_window(spec=spec, window=second_window(
                 frame=frame, bar=bar, bar_length=plan.bar_length, w=w, window=chord, runner_notes=figure,
                 base_pos=base, tails=tails, breath=door[runner][(bar, w)].breath))
             here, more, prior = _step(walk=walk, window=window, prior=prior, plan=plan)

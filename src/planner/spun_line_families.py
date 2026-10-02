@@ -4,7 +4,11 @@ Three families have a line L may plan, and each is one `SpunAdapter` -- the line
 family's per-onset realizer functions (its onsets, its per-onset context, its candidates after its hard filters, its
 ranker under its state, its `start` and `advance`), handing the kernel its own D013 veto for G, seeded with the
 window's two tails at every spun window and span seam (S4.2 change 3), and its protection keys for L: the moving PEER
-(`spun_dialogue`, `spun_peer`), the HELD support (`spun_support`) and the LEAPING bass (`spun_leapbass`).
+(`spun_dialogue`, `spun_peer`), the HELD support (`spun_support`) and the LEAPING bass (`spun_leapbass`). Since stage
+M1w (S4.2 "M1w") the peer's adapter is the SOLVED peer, built in `planner.spun_line_peer` and passed in (`families`'
+*peer*). The leaping bass is BWV 850's every-beat adapter here on every praeludium; *drawn_bass*
+(`planner.spun_line_bass`, the bass under a drawn Bach bar) is BUILT, NOT ENABLED: nothing stamps a drawn bar since
+Bob refused it, so `spun_lines._lines` passes None.
 
 Two families are FIXED layers (S4.3 "Fixed layers"): G is their whole line and L never recomputes it, so they are no
 adapter. Each is its own window step over the same windows: the SUSPENSION, whose lean makes its onsets
@@ -17,7 +21,8 @@ The protection keys (S4.3 "Protected, relative to G"): the STATE-FREE keys are c
 dissonant or not, and the semitone class `abs(interval) % 12` where dissonant), c2 (`held`, the same against every
 runner note sounding while the note does), the state-free half of the family's safety prefix (item 3), the lane
 (item 4) and the owed root with its octave (item 5); the EDGE keys are the prefix keys that read the previous note.
-The peer's prefix is its ranker's own key (`spun_peer_rank._peer_key`), cut per row; the held support's is its
+The peer's PINNED-row prefix is its ranker's own key (`spun_peer_rank._peer_key`), cut per row (`_peer_prefix`; its
+other rows, since M1w, are the solved line's, `planner.spun_line_peer.solved_prefix`); the held support's is its
 ranker's own key too (`spun_support.support_key`), cut at its first three keys.
 
 `families` maps every spun family to its adapter or its fixed window step; its key set is SPUN_FIGURE_FAMILIES
@@ -41,11 +46,9 @@ from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import HarmonicGrid, Note
 from common.domain_line_plan import RawNote
 from planner.line_kernel_types import Mark, Place
-from realizer.spun_dialogue import _window_onsets
 from realizer.spun_leapbass import _move_class, leap_onset, leap_onsets, leap_ordered
 from realizer.spun_parallel import spin_bar_parallel
-from realizer.spun_peer import peer_advance, peer_start
-from realizer.spun_peer_rank import PeerState, _peer_key, peer_candidates, ranked_peer_positions
+from realizer.spun_peer_rank import PeerState, _peer_key
 from realizer.spun_request import SpunOnset, SpunWindow, window_strikes
 from realizer.spun_support import (HeldState, SupportState, held_advance, held_start, support_advance,
                                    support_candidates, support_key, support_ordered, support_start)
@@ -58,7 +61,8 @@ from theory.grid_harmony import slot_at
 Prefix = tuple[tuple[int, ...], tuple[int, ...]]
 # The peer's safety prefix per ranker row, as (state-free, edge) indices into `_peer_key`'s tuple (S4.3 item 3's
 # table): pinned `cons, clear, root | tier`; change `cons, clear, chord | tritone, tier`; strong `cons, clear, rub |
-# tier`; weak `clear, rub | tier, melodic`.
+# tier`; weak `clear, rub | tier, melodic`. Since stage M1w only the pinned row is read (the solved peer's
+# `planner.spun_line_peer.solved_prefix`; its other rows are the solved line's).
 _PEER_ROWS: dict[str, tuple[tuple[int, ...], tuple[int, ...]]] = {
     "pinned": ((0, 1, 2), (3,)), "change": ((1, 2, 3), (0, 4)), "strong": ((1, 2, 3), (0,)), "weak": ((2, 3), (0, 1))}
 # The held support's safety prefix: its ranker key's first three keys, root owed, consonance, clearance.
@@ -193,19 +197,21 @@ def _suspension(window: SpunWindow, prev_pos: int | None) -> tuple[list[RawNote]
     return notes, state.prev_pos
 
 
-def families(*, grid: HarmonicGrid) -> dict[str, SpunAdapter | FixedStep]:
-    """Every spun family's G: an adapter, or a fixed window step, every adapter's veto seeded (S4.2 change 3)."""
+def families(*, grid: HarmonicGrid, peer: SpunAdapter,
+             drawn_bass: SpunAdapter | None) -> dict[str, SpunAdapter | FixedStep]:
+    """Every spun family's G: an adapter, or a fixed window step, every adapter's veto seeded (S4.2 change 3). The
+    moving *peer* is the SOLVED peer (stage M1w: `planner.spun_line_peer.peer_adapter`, its order bound per span); the
+    leaping bass is *drawn_bass* where the piece's leaping-bass spans carry a drawn Bach bar
+    (`planner.spun_line_bass.bass_adapter`), else BWV 850's every-beat strike below -- today always the latter: the
+    drawn bass is built but not enabled (no span is stamped; Bob refused it, figure_memory.md S4.2 "M1w")."""
     table: dict[str, SpunAdapter | FixedStep] = {
-        FIGURE_FAMILY_DIALOGUE: SpunAdapter(
-            onsets_of=_window_onsets, onset_at=sustained_onset, cands=peer_candidates, order=ranked_peer_positions,
-            begin=peer_start, step=peer_advance, prefix=_peer_prefix,
-            neutral=PeerState(prev_pos=None, prev_dir=0, want=frozenset()), seeded=True, grid=grid),
+        FIGURE_FAMILY_DIALOGUE: peer,
         FIGURE_FAMILY_GESTURE: SpunAdapter(
             onsets_of=window_strikes, onset_at=sustained_onset, cands=support_candidates, order=support_ordered,
             begin=support_start, step=support_advance, prefix=_held_prefix,
             neutral=SupportState(prev_pos=None, want=frozenset()), seeded=True,
             grid=grid),
-        FIGURE_FAMILY_LEAPBASS: SpunAdapter(
+        FIGURE_FAMILY_LEAPBASS: drawn_bass if drawn_bass is not None else SpunAdapter(
             onsets_of=leap_onsets, onset_at=leap_onset, cands=support_candidates, order=leap_ordered,
             begin=held_start, step=held_advance, prefix=_leap_prefix, neutral=HeldState(prev_pos=None), seeded=True,
             grid=grid),

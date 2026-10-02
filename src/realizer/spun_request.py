@@ -34,6 +34,7 @@ from common.constants import (
 )
 from common.domain import HarmonicSlot, Note, RootPin, RootPinRule
 from common.domain_breath import BreathTouch
+from common.domain_leapbass import BassOnset
 from common.domain_line_plan import RawNote
 from register.skeleton import PosMidi
 from theory.harmony import parse_key
@@ -84,7 +85,10 @@ class SpunWindow:
     start, after a pedal span, and for a part that did not sound there). ``breath`` is the phrase breath touching the
     window (stage BR.1, `common.domain_breath.BreathTouch`, read off the runner's window at the same key by
     `planner.spun_line_span`), None elsewhere: every family reads its part of the breath off it through the role
-    table (`realizer.spun_breath`)."""
+    table (`realizer.spun_breath`). ``bass`` is the leaping bass's DRAWN bar (stage M1w, a Bach model bar
+    stamped on the span, `common.domain_leapbass`), bound by `planner.spun_line_span.bind_window`; None on every other
+    family, and today on every leaping bass too: the drawn bass is BUILT, NOT ENABLED (Bob refused it; no compose
+    stamps a drawn bar), so the leaping bass keeps BWV 850's every-beat strike."""
     part: int
     runner: int
     key: tuple[int, int]
@@ -100,6 +104,7 @@ class SpunWindow:
     prev_runner: tuple[Note, ...]
     prev_second: tuple[Note, ...]
     breath: BreathTouch | None
+    bass: tuple[BassOnset, ...] | None
 
     def __post_init__(self) -> None:
         assert self.part != self.runner, (

@@ -8,7 +8,8 @@ them from here (S7.2). The archive's `broad_pairs`, `hidden_octaves`, `hidden_me
 """
 from collections.abc import Sequence
 
-from common.constants_piece import PIECE_OCTAVE_CLASS, PIECE_OCTAVE_SEMITONES, PIECE_STEP_MAX_SEMITONES
+from common.constants_piece import (PIECE_FOURTH_SEMITONE_CLASS, PIECE_OCTAVE_CLASS, PIECE_OCTAVE_SEMITONES,
+                                    PIECE_STEP_MAX_SEMITONES)
 
 # Item 7: a window of one or two strikes has no contour to fall away from.
 _APEX_MIN_NOTES: int = 3
@@ -63,3 +64,20 @@ def leaves_seventh(*, p1: int, p2: int, seventh: int) -> bool:
     class) left by anything but a step down or a repeat."""
     on_seventh: bool = p1 % PIECE_OCTAVE_SEMITONES == seventh  # lawcheck: L028 midi -> pitch class
     return on_seventh and not 0 <= p1 - p2 <= PIECE_STEP_MAX_SEMITONES
+
+
+def is_unlicensed(*, p0: int | None, p1: int, p2: int | None, chord: frozenset[int], fig: int) -> bool:
+    """`licence` (stage M1w, design B S4.2, R3/W6): a fill note *p1* off its window *chord* that is NOT stepped into
+    from *p0* and out to *p2* (a passing or neighbour note), or that forms a bare fourth with the figure note *fig* at
+    its attack. A chord tone is always licensed; a fill note at a line's edge (no p0 or no p2) off the chord is not."""
+    if p1 % PIECE_OCTAVE_SEMITONES in chord:  # lawcheck: L028 midi -> pitch class
+        return False
+    stepped: bool = (p0 is not None and p2 is not None and 1 <= abs(p1 - p0) <= PIECE_STEP_MAX_SEMITONES
+                     and 1 <= abs(p2 - p1) <= PIECE_STEP_MAX_SEMITONES)
+    return not (stepped and abs(fig - p1) % PIECE_OCTAVE_SEMITONES != PIECE_FOURTH_SEMITONE_CLASS)  # lawcheck: L028 interval class
+
+
+def leaps_from_apex(*, p0: int, p1: int) -> bool:
+    """`apex_leap` (stage M1w, design B S4.2, R37's exception): the note after G's window apex *p0* leaves it by a
+    fourth or more."""
+    return abs(p1 - p0) >= PIECE_FOURTH_SEMITONE_CLASS

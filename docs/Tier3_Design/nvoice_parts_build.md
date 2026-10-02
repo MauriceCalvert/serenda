@@ -623,6 +623,22 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   M2: DESIGN-FIRST -- designed and critiqued at its start from Bob's refusal of attempt 1 and FM S12's analysis (L's
   weak row, A.0 R37); fill 2 only, the runner untouched; its own Q1 read (BEFORE = M2's AFTER); Bob beside the
   BEFORE; commit.
+- **M1w as built** (2026-10-01, branch `s/m1w`, uncommitted until its gate; design of record
+  `output/nvoice_parts/m1w/design_c3.md` over `design_c.md` S2-S5, critique 2's probes folded in its S17). LIVE:
+  the dialogue peer (the arches, the preludes, B_006) SOLVED once per span before G walks it
+  (`planner/spun_line_{ahead,facts,runner,memo,tiers,gates,moves,solve_types,skeleton,problem,chain,peer,bass}.py`;
+  FM S4.2 "M1w"); L's per-row prefixes and its `licence` / `apex_leap` units (`planner/line_kernel_part_units.py`;
+  FM S4.3 items 13-14); the peer's rates keyed by the figure currency (`peer_rhythm_source.stamp_peer_grammar`,
+  `PeerRhythmTable.currency_profile`); no second-voice onset over a breath's approach finer than the approach
+  (`realizer/spun_approach_grid.py`). BUILT, NOT ENABLED: the praeludium's drawn bass
+  (`tools/mine_leapbass_bar_rhythm.py` -> `data/mined/_corpus/leapbass_bar_rhythm.yaml`,
+  `planner/leapbass_{table,rhythm}.py`, `common/domain_leapbass.py`, `planner/spun_line_bass.py`,
+  `spun_leapbass.drawn_{onsets,onset,move}`, salts 743 and 751). Bob refused both blind preview reads (D_7, G_4,
+  2026-10-01: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so under the
+  pre-registered separability rule `device_schedule_stamps` does not stamp it and EVERY praeludium keeps BWV 850's
+  every-beat bass; it stays in the tree, tested, for its own redesign (one model per span with its consecutive
+  bars; a population and fit that cannot turn octaves into see-saws). Gate: `design_c3.md` S14 on BR.1's AFTER (BEFORE = BR.1's AFTER; Bob spot-checks 8 risk pieces + 2 Bach
+  calibration reads; the praeludium's bass separable).
 - **M1c -- figure memory, the carried statement** (item 197), its own stage after M1w: LINE / CHORALE on top of M1w's
   second voice, re-designed at its start from FM S3.1-S3.3 (its design record), S12's analysis and the preserved
   attempt `refs/snapshots/m1-carry-attempt1` (`7ce224cc`); critiqued before build; the reporter's carry layers

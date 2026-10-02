@@ -8,13 +8,15 @@ canonical corpus (or a texture-defined subset of it), and each is regenerable by
 `tools/mine_*.py` script. Every file carries a `corpus:`/`meta.corpus` stamp (schema, db
 label, `derivations`) so a stale artefact read against a later corpus is caught.
 
-Eight are read live straight from here (a deliberate choice — the engine reads what was actually
+Nine are read live straight from here (a deliberate choice — the engine reads what was actually
 mined, not a promoted copy nobody compared against): `chord_quality`, `peer_rhythm`,
 `canon_rhythm`, `canon_register`, `countersubject_figures`, `countersubject_span` and, since
 2026-09-29, `subject_heads` (its class prior orders every subject-library sweep frame, and the library
 composer draws its heads from it) and `subject_spin` (its spin census, `endings` and `close` sections, loaded
 by `counterpoint.spin_table` and `counterpoint.subject_endings`, which the library subject composer reads
-since 2026-09-30: subject_quality_first.md P5/P6 and addendum). Two
+since 2026-09-30: subject_quality_first.md P5/P6 and addendum). A ninth, `leapbass_bar_rhythm` (M1w,
+design_c3.md S6), is loaded by `planner.leapbass_table` and drawn from by `planner.leapbass_rhythm` for the
+praeludium's drawn bass -- BUILT, NOT ENABLED (no compose stamps it; below). Two
 (`close_shape`, `genre_length`) have their live loader pointed at `data/grammars/`, and the
 `_corpus` copy is the **staged** mine output awaiting a separate, considered promotion. One
 (`tonal_answer`) is **evidence**: no code loads it, and the rule it grounds is written in
@@ -616,6 +618,44 @@ semitones): (-1, -2) 108, (1, 2) 79, (-1, -1) 63, (1, 1) 61, (-2, -3) 20, (-4, -
 Bach's final is usually as short as its lead, because his subject runs on into its countersubject. Read
 on sharp spellings, a flat-side note reads a letter low: (-2, -2), (2, 2) and the two (0, 1) "unisons"
 (at most 4 of 495) may be seconds.
+
+## leapbass_bar_rhythm.yaml
+
+Bach's BASS BARS under a running figure — the units the fixed-division praeludium's drawn bass draws from
+(design_c3.md S6, stage M1w). Loaded by **`planner/leapbass_table.py`** (`LEAPBASS_RHYTHM_PATH`) and drawn from by
+**`planner/leapbass_rhythm.py`** (a hull of `HULL_BLEND_K` models per piece, then one unit per bar, as
+`FigurationSpec.leapbass_grammar`). **BUILT, NOT ENABLED:** Bob refused both blind preview reads (D_7, G_4,
+2026-10-01: a bar-by-bar patchwork of three models' rhythms; contours re-fitted into see-saws), so
+`device_schedule_stamps` does not stamp it and every praeludium keeps BWV 850's every-beat bass; the artefact and its
+loader stay, tested, for the bass's redesign (one model per span with its consecutive bars). Read from `canonical.db` (read-only) by
+`tools/mine_leapbass_bar_rhythm.py`, the transcription of `output/nvoice_parts/m1w/scratch_c3/bass_bars_c3.py` with
+each movement counted once; it reproduces that reading's deduplicated output (`bass_bars_c3_dedup.json`) exactly. Regenerable: `python tools/mine_leapbass_bar_rhythm.py --db <canonical.db>`.
+
+**The population** is every Bach keyboard prelude-type movement whose bass runs slower than a running figure:
+`FD` (the fixed-division members of the motion_preludes slice), `PRAE` (BWV 921-943), `TOCC` (BWV 910-916, every
+movement), `WTC` (the other WTC preludes), `PF` (BWV 894-902) and `SUITE` (the English-suite and partita openings);
+BWV 850 is not in it. **A movement counts ONCE** (ruling 2026-10-01): a model is keyed by its movement (BWV number +
+ordinal); a movement several groups name (899 in FD and PF, 927 and 937 in FD and PRAE) is kept once, under the first
+of those groups in sorted group-name order (`FD:899.1`, `FD:927.1`, `FD:937.1`), and the mine REFUSES if its listings'
+units differ (then the reading is not one movement). The scratch reading the design measured counted those three
+twice. A movement is read only with a metre of numerator >= 2 and no metre change.
+
+**The bar rule**: the movement's lowest actuator (by mean pitch) is the bass, the busiest other actuator in the bar
+the figure; a bar counts when the figure's modal gap is a 16th or an 8th and the bass strikes fewer onsets. Onsets
+come from every note; a doubtful length (`vNoteStrict.Duration` NULL) keeps its onset and is never called detached.
+**A bar with a bass onset off the 16th grid is refused and counted** (178 on the 2026-09-29 corpus build). A bar whose
+length is a whole multiple of a unit metre with the same beat yields units of that metre (12/8 halves serve 6/8, 4/4
+halves serve 2/4).
+
+- `meta` — the `corpus` stamp, `groups` (group -> catalogue numbers) and the `census` (`bars_kept`,
+  `bars_refused_off_grid`, `onsets_doubtful_length`, `movements_refused_metre`, `movements_one_actuator`,
+  `movements_listed_twice`), each movement counted once.
+- `floor_exceptions` — metre -> an operator ruling admitting it under `HULL_MIN_POPULATION`, stamped by
+  `--floor-exception <metre>=<ruling>`. Empty: **6/8 holds 9 models and would not be drawn from until he rules**
+  (S6.2 Q1). 2/4 (56 models), 3/4 (21) and 4/4 (54) clear the floor.
+- `models` — `<GROUP>:<BWV>.<ordinal>` -> `{group, metre, units}`; `units` maps a unit metre to its units, each a
+  list of onsets `[16th slot from the unit's start, detached, move]`, the move in semitones from the previous bass
+  onset's lowest pitch (null at the movement's first note). A unit may be empty (a half bar the bass did not strike).
 
 ## close_shape.yaml
 

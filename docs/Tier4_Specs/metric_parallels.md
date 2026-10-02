@@ -327,6 +327,14 @@ same-safety alternative is D013-vetoed or priced". The evidence so far:
 
 [2026-09-25: NOT BUILT. This section is the design attempt 1 built and Bob refused; see *C2 status*.]
 
+[Stage M1w (2026-10-01): the peer's per-onset ranker is no longer what fill 2 walks. The dialogue peer is SOLVED
+once per span with the class as a lexicographic tier under the safety and harmony tiers, read at every grid point
+(`figure_memory.md` S4.2 "M1w"); L's protected prefixes for a solved line are per row -- pinned `cons, clear, root
+| tier`, skeleton `clear, rub, chord, cons | tier, repeat, hidden` (a change row's edge led by `tritone`), fill
+`clear, rub | tier, repeat, hidden` (FM S4.3). The table below stays the record of the rankers' own prefixes;
+`peer, weak onset`'s `melodic` is no longer protected on the solved peer. The leaping bass is unchanged: 850's
+`(move, floor)` binds every praeludium (M1w's drawn, solved bass is built but not enabled -- Bob refused it).]
+
 - **Input.** Each ranker returns `(pos, safety)` pairs in rank order. `safety` is the ranker's own
   safety prefix: the keys that protect a Bob-named or law-named fault. The ranker's sort key nests
   the prefix as its first element, so the order is byte-identical to today's flat key.

@@ -23,7 +23,8 @@ from common.constants_figuration import (
 from common.testing.dto_builders import a_grid, a_slot
 from planner.line_kernel import greedy_line
 from planner.phrase_breath_line import BreathAdapter, breathing
-from planner.spun_line_families import SpunAdapter, families
+from planner.spun_line_families import SpunAdapter
+from tests.spun_window_fixture import fixture_families
 from realizer.spun_support import HeldState
 from tests.breath_window_fixture import C3, PLAIN, a_breath_window, a_touch
 
@@ -32,7 +33,7 @@ _GRID = a_grid(slots=(a_slot(start=_F(0), end=_F(2)),))
 # The runner above, its approach quavers from P = 1 into its landing E5 at 3/2, held to the release.
 _RUNNER = ((_F(1), _F(1, 8), 79, 5), (_F(9, 8), _F(1, 8), 77, 4), (_F(5, 4), _F(1, 8), 76, 3),
            (_F(11, 8), _F(1, 8), 74, 2), (_F(3, 2), _F(3, 8), 76, 3))
-_TABLE = families(grid=_GRID)
+_TABLE = fixture_families(grid=_GRID)
 _LEAP: BreathAdapter = breathing(table=_TABLE)[FIGURE_FAMILY_LEAPBASS]
 _BREATH = a_breath_window(touch=a_touch(kind=PLAIN), runner_above=True, base_pos=C3, runner_notes=_RUNNER)
 _PLAIN = a_breath_window(touch=None, runner_above=True, base_pos=C3, runner_notes=_RUNNER)

@@ -17,7 +17,11 @@ Split out of device_schedule_model (M008). It is one function because the ORDER 
    draw;
 4. the moving peer's per-bar RHYTHM (peer_rhythm_grammar.md): a per-piece density off the mined
    population tilts the metre's slot rates, then each bar's peer slots are drawn on the peer's
-   own stream and carried on every dialogue span; the seam lift is the break plan's;
+   own stream and carried on every dialogue span; the seam lift is the break plan's. The praeludium's drawn
+   BASS (`planner.leapbass_rhythm.stamp_leapbass_grammar`, design_c3.md S6.4) is built but NOT stamped here:
+   Bob refused both of its blind reads (2026-10-01: a bar-by-bar patchwork of three models' rhythms, and model
+   contours re-fitted into see-saws), so under the design's separability rule (S14) the praeludia keep BWV
+   850's every-beat bass until the bass is redesigned (`output/nvoice_parts/m1w/design_c3.md` S17);
 5. the planned TEXTURE (planner.texture_plan, S1.0 C5): every span's seats, read off the FINAL
    spans (their families already rewritten by the contract and the V/V upgrade) and the owner
    schedule. It consumes no stream: the pedal holders it plans (S1.0 C6) are the VM's deterministic
@@ -65,7 +69,7 @@ def stamp_spans(
     brief: ResolvedBrief, total_bars: int, content_rng: RngSource, break_plan: BreakPlan,
     blocks: list[tuple[int, int, str]], owners: OwnerSchedule, phrases: tuple[Phrase, ...], tracer: Tracer,
 ) -> tuple[list[FigurationSpec], BreathPlan]:
-    """Stamp the hand-over, register, relief, peer and texture passes onto *figurations*, in that order, plan the
+    """Stamp the hand-over, register, relief, peer, leaping-bass and texture passes onto *figurations*, in that order, plan the
     phrase breaths over the body's *phrases*, *blocks* and the texture's turns (traced to *tracer*), and fill 1 of the
     line plan last; the spans and the breath plan."""
     handover: frozenset[int] = handover_bars(figurations=figurations)

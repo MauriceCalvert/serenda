@@ -31,13 +31,13 @@ from common.constants_figuration import (
 from common.domain import Note, RootPin
 from common.testing.dto_builders import a_grid, a_slot
 from planner.line_kernel import greedy_line
-from planner.spun_line_families import SpunAdapter, families, window_place
+from planner.spun_line_families import SpunAdapter, window_place
 from realizer.spun_parallel import shadow_start
 from realizer.spun_request import PeerWindow, SpunWindow
 from realizer.spun_support import HeldState, held_start, support_start
 from realizer.spun_suspension import spin_bar_suspension
 from register.skeleton import key_pos_midi
-from tests.spun_window_fixture import a_spun_window, an_onset
+from tests.spun_window_fixture import a_spun_window, an_onset, fixture_families
 
 _PM = key_pos_midi("C")
 _RATES_44: tuple[float, ...] = (
@@ -61,7 +61,7 @@ def _window(*, peer: bool = False, **over: object) -> SpunWindow:
 
 
 def _walks() -> dict[str, object]:
-    return families(grid=a_grid())
+    return fixture_families(grid=a_grid())
 
 
 def check_every_spun_family_has_one_walk() -> None:
@@ -102,7 +102,7 @@ def _seam_window(*, seeded: bool) -> SpunWindow:
 def check_every_familys_veto_reads_the_seam_seeds(family: str) -> None:
     """The seam-straddling octave (C4) is vetoed and a clean sixth (A3) is not; must-reject: the same window with no
     seeds lets the octave through, so the veto is the seeded one."""
-    adapter = families(grid=a_grid(slots=(a_slot(end=Fraction(2)),)))[family]
+    adapter = fixture_families(grid=a_grid(slots=(a_slot(end=Fraction(2)),)))[family]
     onset = an_onset(window=_seam_window(seeded=True), fig_midi=72)
     assert adapter.vetoed(onset=onset, picks=(), pos=_pos(60))
     assert not adapter.vetoed(onset=onset, picks=(), pos=_pos(57))

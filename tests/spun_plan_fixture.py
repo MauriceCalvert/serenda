@@ -7,13 +7,15 @@ shorter than 30 s of motion) over each spun bar seated at its stamped trajectory
 compass, so the leash admits the trajectory's own root alone and every
 window sits at shift 0 (`admitted_shifts`); then fill 2 (`planner.spun_lines.plan_spun_lines`) on a plan holding those
 spans. The spans must carry what compose stamps before the fills: the texture, the root pin, the register trajectory
-and -- for a sounding principal -- its lane door. `emitted` renders one planned span through the delegate.
+and -- for a sounding principal -- its lane door -- and the plan its register frame (the solved peer's apex cap reads it,
+stage M1w). `emitted` renders one planned span through the delegate.
 """
 from dataclasses import replace
 
 from common.domain import FigurationSpec, HarmonicGrid, Note, Scoring
 from common.testing.dto_builders import a_brief, a_plan
 from planner.figure_register_trajectory import BarSeat
+from planner.register_frame_draw import draw_frame
 from planner.spun_lines import plan_spun_lines
 from planner.spun_runner_plan import plan_spun_runners
 from realizer.realize_spun_delegate import spun_span_notes
@@ -43,6 +45,7 @@ def planned(*, figurations: list[FigurationSpec], grid: HarmonicGrid, scoring: S
     total = max(fg.start_bar + fg.bars - 1 for fg in figurations)
     plan = a_plan(figurations=runners, harmonic_grid=grid, total_bars=total, voice_count=len(scoring.assignments),
                   bar_length=bar_length(metre=metre))
+    plan = replace(plan, register_frame=draw_frame(scoring=scoring, slice_name="preludes", total_bars=total, seed=1))
     return plan_spun_lines(plan=plan, scoring=scoring, brief=brief).figurations
 
 

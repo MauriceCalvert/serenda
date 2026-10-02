@@ -4,7 +4,8 @@
 `data/mined/_corpus/peer_rhythm.yaml`, not `data/grammars/<schedule>/` (§3). (Corrected 2026-09-15; this
 line read "DESIGN, measured, ready to implement. Not started.") Since 2026-09-23 a dialogue piece
 never runs its figure in 8ths in 3/8 (operator ruling), and the peer profile is also measured per
-figure currency but still drawn per metre (§6).**
+figure currency. Since stage M1w the peer's rates are DRAWN per figure currency: ruling 2's condition, a
+held-note check, is met (§6).**
 Operator ruling 2026-08-14:
 *"hard coded things like `_PEER_FLOOR_STEP` are forbidden — they must be drawn."* The moving-peer
 rhythm (`src/realizer/spun_peer.py`) was built from authored constants; this replaces them with a
@@ -114,7 +115,7 @@ in figure gaps) is the residue, not a hocket.
 - **Authoring per-metre weights — rejected.** Each metre's profile is mined from its own bars or the
   metre is not composed.
 
-## 6 · The figure's currency: a refusal, and a measured split not drawn from (2026-09-23)
+## 6 · The figure's currency: a refusal, and a measured split (2026-09-23; drawn from since M1w)
 
 **The fault, by ear.** Operator, P4 hearing of prelude seed 15 (Bb, 3/8, a figure running in 8ths
 throughout): *"weird, lots of parallel rhythm"*. The peer struck exactly the figure's onsets in 15 of
@@ -185,6 +186,17 @@ held-note consonance check in `spun_peer._ranked_peer_positions` (score a candid
 interval against every figure onset in [onset, end)) -- which moves every dialogue piece, 16th pieces
 included, and so is its own ear-gated change. **Not built.** The invariant of both rulings: every
 piece whose figure is not refused comes out note-identical.
+
+**Ruling 2's condition met; the keying BUILT by stage M1w** (`output/nvoice_parts/m1w/design_c.md` S4.1).
+M1w solves the peer's line once per span (`figure_memory.md` S4.2 "M1w") and checks every held note: a
+skeleton note is a chord tone (`sits`), no note is a semitone off a figure note under its sustain (`rub`),
+and L keeps c2 (consonance over the held note) relative to G. The check is harmonic, not the literal
+"worst interval against every figure onset": that reading would price a chord tone held under the
+figure's own passing notes, which Bach writes. So each dialogue span's slot thresholds are its cell
+currency's profile (`PeerRhythmTable.currency_profile`, a missing pair a throw), drawn on today's coin
+stream (one coin per (bar, slot), in today's order, the density and shape draws unchanged): only the
+thresholds move (`planner.peer_rhythm_source.stamp_peer_grammar`). The invariant above no longer holds:
+every dialogue piece moves its rhythm, as ruling 2 foresaw, and it is gated with M1w.
 
 **Ruling 3 (operator, 2026-09-23): a one-bar relief BREATH is exempt.** A breath bar
 (`planner.relief_schedule`) augments the 16th head into 8ths for one bar, which in a 3/8 dialogue piece

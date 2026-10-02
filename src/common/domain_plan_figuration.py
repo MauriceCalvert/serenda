@@ -67,6 +67,14 @@ class FigurationSpec:
     # data so the executor never imports the planner (A009). None (the default) leaves every
     # non-dialogue span byte-identical; only the moving peer reads it.
     peer_grammar: "PeerBarGrammar | None" = None
+    # The praeludium's drawn BASS (fixed_leaping_bass spans only, design_c3.md S6.4): the hull of mined Bach
+    # bass models, its weights and each bar's drawn unit (onset slots, detached flags, contour), resolved in
+    # the planner (`planner.leapbass_rhythm.stamp_leapbass_grammar`) beside `peer_grammar`, for the leaping
+    # bass (`realizer.spun_leapbass.drawn_onsets`) to read through the window -- plain domain data, so the executor
+    # never imports the planner (A009). BUILT, NOT ENABLED: Bob refused the drawn bass (2026-10-01: a patchwork of
+    # models' rhythms; contours re-fitted into see-saws), so no compose stamps it and this field is None on every
+    # span -- every praeludium keeps BWV 850's every-beat bass -- until the bass is redesigned.
+    leapbass_grammar: "LeapBassGrammar | None" = None
     # The pedal idiom's drone scale DEGREE (pedal render only): 1 = the tonic drone (the
     # default, byte-identical for every existing pedal/gait span); 5 = the DOMINANT pedal,
     # the WTC prelude's GATHER phase (the bass gathers onto a held dominant as the tension

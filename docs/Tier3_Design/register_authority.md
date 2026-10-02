@@ -353,6 +353,14 @@ tree's one EAR-approved carrier drive — #0207's pre-cadence chromatic gather
 `CLIMAX_LATEST_END`, so whether the apex is strictly singular or admits the late gather crest
 is fixed by M1's singleton-ness measurement, not assumed here.
 
+**Supremacy at the SEAT and at the NOTE (as built).** The predicate is `RegisterFrame.breaks_apex`,
+read by the validator's `apex_supremacy` row. At the seat, the figuration walk's DPSpan refuses a seat that
+breaks it (`prelude_voices.md` S1.0 C29). At the note, since the N-voice parts core's M1w
+(`figure_memory.md` S4.2 "M1w"; `output/nvoice_parts/m1w/design_c3.md` S2.2), an UPPER second voice never
+sounds above its part's planned apex at any onset: the same predicate filters the solved peer's
+candidates (`planner/spun_line_gates.py`), one set for G, the span solve and L. Hard, never priced (L025); a
+filter that empties an onset is an L030 refusal. A lower second voice keeps its floor (compass, lane).
+
 **Superseding re-scope (2026-08-27 pre-mortem — the "once, late, singleton" premise is
 REFUTED at population level).** Measured on canonical.db (preferred 2-actuator movements,
 ≥16 bars, ≥100 notes, n=247): the upper voice FIRST touches within 1 st of its piece maximum
