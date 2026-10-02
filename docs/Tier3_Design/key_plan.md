@@ -275,6 +275,53 @@ KP0's ruler (`tools/key_stays_ruler.py` + test) is built and lands now (tools on
   piece where he has 3 at a third shorter length. Closing it needs the owed devices to seat in Bach-length areas
   (options A and B above), which he did not choose: the #0496 exchange layout stays as ruled for now.
 
+**RULED A (relayed 2026-10-02 late): the owed exchange OPENS a key area -- dry-run only. It FAILED its criterion;
+nothing is built.** Design and prediction: the lane's `output/key_plan/design_A.md` (A1: a panel may open an interior
+area -- not the home area, the first arrival's or the far point's -- as its arrival statement, no ground in front;
+A2: a panel-opened area takes its panels' bars, any remainder a ground of at least `minimum`, a remainder in
+(0, minimum) refuses, L021; A3: such an area seats `len // minimum` panels, still at most `area_max`; A4: the device
+budget charges a ground only to the areas that cannot open on a panel). His criterion, stated before the run: every
+duetto and invention that composes on master still composes (D/37, SQ C/1000, C/1001, G/1001 named) WITH Bach-length
+areas (planned interior p50 <= 6, p90 <= 8). The harness (`dryrun_A.py`) patched A1-A4 into `planner.development_draw`
+in memory and composed every piece in-process on a pinned Bach-length journey (invention 4, duetto 5 development
+keys, no key repeating the one before it); 89 distinct pieces: the Q1 duetti (G/1000 x 10 consorts, D/37, SQ C/G),
+the 24-piece sample, the Q1 invention seeds. Tally `dryrun_A_tally.txt`:
+
+| variant | duetti | inventions | G/1000 x consorts | D/37 | C/1000, C/1001, G/1001 | planned interior bars p50 / p90 / max |
+|---|---|---|---|---|---|---|
+| base (master's layout, Bach-length journeys) | 6/30 | 20/59 | 0/10 | refused | refused | 5 / 8 / 9 |
+| A1-A3 | INVALID: 63 of its 71 refusals are MemoryError (run beside other sessions' Q1s) | | | | | |
+| A1-A4 | 7/30 (3 of 8 plans) | 46/58 (G/1022 lost to the pool) | 0/10 | composes | refused | 5 / 7-8 / 9 |
+
+- **The criterion fails on the duetto.** A1-A4 rescues the inventions (20 -> 46 of 59) but not the duetti (6 -> 7 of
+  30): 23 duetti refuse, among them every G/1000 consort and three of the four named seeds. A1-A3 was not re-run: A4 is
+  A1-A3 plus the budget, so it bounds what A1-A3 could seat, and it already fails.
+- **Counted by independent plan, the duetto is 3 of 8.** The pinned journey is drawn from the seed, not the key or the
+  consort, so the 30 duetti are 8 distinct area plans: G/1000's `[4, 5, 5, 6, 7, 3, 3, 8]` is one plan counted 11
+  times. 3 plans compose (D/37 and the seed-1001/1004 plans), 5 refuse. "Composes" here is a `.note` written, not
+  checker-clean (E010 was not read: the criterion already fails).
+- **The refusal is the slice, not the budget.** Under A4 "too few exchange panels" (the budget A4 cures) dominates
+  only 4 of 35 refusals; "a key area cannot hold its slice" dominates the other 31. The critic traced it to the
+  design's own seam: `development_spread.slices` gives the grounds walked after an area's full quota to the NEXT
+  area, so an area's slice opens on a panel only when two panels meet across a quota seam -- yet A3 seats
+  `len // minimum` panels in every area that MAY open on one, so an area seated for a panel-first slice receives a
+  ground-first one and overflows. On top of it, a 2-4-bar panel opening a 4-6-bar area leaves a 1-2-bar remainder,
+  under the 3-bar `minimum` (L021). The duetto's three owed exchanges [8, 10, 12] (#0496) need three such areas plus
+  the far point's pile; the inventions owe one and refuse only where every area is 4-5 bars.
+- **The harness is faithful** (one critic, 2026-10-02): `lay_out_a`, `panel_caps_a`, `affordable_a` are the real
+  functions plus exactly A1-A4, reached through their only call site (`development_draw` module globals; the spawned
+  workers re-run the patch); nothing downstream assumes an area opens on a ground (the placer names a panel on an
+  arrival `arrival`, `EveryArrivalStated` accepts it, travel hosts skip arrival cells, the exchange rides its panel's
+  own gap) and every piece composed end to end, so no downstream refusal is hidden. A4's `min(3, segments)` charges
+  one ground too many when the far point is the first arrival's area (errs toward refusing).
+- **Where a piece composes, its areas are Bach's** (p50 5 against his 4, p90 7-8 against his 8): the length target is
+  reachable; the owed devices' FIT is what refuses it -- the S9 conclusion, now measured with the exchange opening its
+  area.
+- **What this leaves him (asked, not built):** (A') a second dry-run of A with the slice seam fixed -- `slices` cuts a
+  panel-opened area's slice at its panels, so A3's seat and the slice agree (the critic's major; it attacks 31 of 35
+  refusals but not the L021 remainder, so the duetto may still fail); (B) the owed exchanges rethought (#0496 axis 1:
+  fewer for the duetto, or an exchange in the return); (D) pause. Root 1 and Q2 stay stopped behind the same residue.
+
 ## 8 . FOLD of critique round 1 (2026-10-02)
 
 - **F1 FATAL (entry-led evidence = head motifs):** accepted. `tTheme` subject rows average ~0.31 whole notes and fall

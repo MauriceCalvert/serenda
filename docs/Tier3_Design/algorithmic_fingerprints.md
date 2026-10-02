@@ -2612,6 +2612,10 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
   owed exchanges (#0496 axis 1, the duetto's [8, 10, 12]); C) Root 1 only, now; D) pause until W1/W6's episode
   layout is redesigned with it. And Q2 before A or B: thin the invention's cadence at every arrival to Bach's ~1 in
   4-5 (he closes 6 of 27 interior 4/4 areas with a cadence in their key)?
+- **His rulings, 2026-10-02, all STOPPED with nothing landed** (key_plan.md S9): C (Root 1) refused 15 Q1 duetti
+  including approved D/37; Q2 refused by Bob 2/2 (no breath); A dry-run on Bach-length journeys composed 7/30 duetti
+  (3 of 8 distinct plans; G/1000 0/10, C/1000, C/1001, G/1001 refused) and 46/58 inventions -- the criterion (every
+  master-composing piece composes) fails. Open: A' (A's slice seam fixed, re-dry-run), B, or D.
 
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
