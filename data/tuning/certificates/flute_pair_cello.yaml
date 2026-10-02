@@ -1,0 +1,58 @@
+# Temperament certificate (finding #0412), written by tools/certify_temperament.py.
+# Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
+# re-certify instead.
+consort: flute_pair_cello
+key:
+  tuning:
+    scale: data/tuning/werck3.scl
+    scale_sha256: 38629f6e1e0b03bd411e3d82b92304c7cfaf37c4c8933d2cd360640c4b27e25a
+    tonic: C
+    reference_hz: 415.0
+    offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
+  voices:
+  - index: 0
+    mix: flute_concert
+    compass: [60, 91]
+    fx_source: src/publisher/fx_sources/flute_concert.rpp
+    fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
+  - index: 1
+    mix: flute_concert
+    compass: [60, 91]
+    fx_source: src/publisher/fx_sources/flute_concert.rpp
+    fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
+    patches:
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
+  - index: 2
+    mix: cello
+    compass: [36, 74]
+    fx_source: src/publisher/fx_sources/cello.rpp
+    fx_source_sha256: 7be5918749acd1169da518556f31bb0e26b4b0214b8f89ba80c21b7b628a98f3
+    patches:
+    - {file: 'P:/Philharmonia/Cello/cello-philharmonia (werck3 on C).sfz', sha256: 901f9c8771935574767e9cc8397229909843d3b8d08b3a92e0230034a33b7651}
+    resonance:
+      jsfx: serenda/sympathetic_strings.jsfx
+      jsfx_sha256: 003213c884ee7edaa6ca776c234371ca0aa39c93ca3ec9e4f0efb10a096f3e54
+      sliders: [62.109521, 92.849197, 138.802769, 207.5, 0.0, 0.0, 0.7, 0.175, 2000.0, -30.0]
+probe: {passes: 40}
+voices:
+- index: 0
+  a4_hz: 415.535
+  bands:
+  - {low: 60, slope: 1.02364, slope_se: 0.03461, fit_rms_cents: 0.684, pairs: 480}
+  - {low: 72, slope: 0.97792, slope_se: 0.0391, fit_rms_cents: 0.721, pairs: 480}
+  - {low: 80, slope: 0.97339, slope_se: 0.03956, fit_rms_cents: 0.6064, pairs: 480}
+- index: 1
+  a4_hz: 415.524
+  bands:
+  - {low: 60, slope: 1.00644, slope_se: 0.03654, fit_rms_cents: 0.4715, pairs: 480}
+  - {low: 72, slope: 0.94971, slope_se: 0.03565, fit_rms_cents: 0.5358, pairs: 480}
+  - {low: 80, slope: 0.9684, slope_se: 0.03795, fit_rms_cents: 0.7967, pairs: 480}
+- index: 2
+  a4_hz: 414.887
+  bands:
+  - {low: 36, slope: 0.9975, slope_se: 6.0e-05, fit_rms_cents: 0.0537, pairs: 480}
+  - {low: 48, slope: 0.99902, slope_se: 5.0e-05, fit_rms_cents: 0.036, pairs: 480}
+  - {low: 60, slope: 0.99738, slope_se: 4.0e-05, fit_rms_cents: 0.0263, pairs: 480}
+  - {low: 63, slope: 0.99714, slope_se: 3.0e-05, fit_rms_cents: 0.0204, pairs: 480}

@@ -1,0 +1,31 @@
+# The TRIO SONATA (docs/Tier3_Design/nvoice_parts.md S7.1, S10.2 T2; Bach BWV 1039, 1079): two equal trebles and a
+# bass on three players, on the WOVEN imitative Form the sinfonia composes on (three lines drawn as a
+# triple-invertible complex from the 4-4_1bar_bar_3v DCP frame). What differs from the sinfonia: the formation
+# `trio_sonata` (the trebles share a home group, so they cross as continuation, S3.4, under M4's fusion and collision
+# veto) through the consort `flute_pair_cello`, and the `rotation` lead law (S4.2: the longest-waiting part at each
+# rotating entry, turns drawn from the formation's tenure [2, 6], every part a 2+ bar turn, hard).
+# Landed DARK at T2 (2026-10-02): composed and measured, never auditioned (T3).
+occasion:            invention
+form:                imitative
+lead:                {strategy: rotation}
+humanisation_intensity: 0.4
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         3
+device_grammar:      inventions
+subject_length_bars: 1
+inversion_distances: [7, 7]
+invertible:          true
+stretto:             optional
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               medium
+subject_modulates:   false
+continuous_flow:     true
+confirm_key_seams:   true
+cadence_vocabulary:  sinfonias
+opening_octave:      4
+answer_interval:     8
+exordium:            three_part_exposition
+consort:             flute_pair_cello
+archetype_bias: [scalar, sequence, triadic, compound]

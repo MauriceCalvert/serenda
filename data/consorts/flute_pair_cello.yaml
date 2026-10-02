@@ -1,0 +1,25 @@
+# The TRIO SONATA's consort (docs/Tier3_Design/nvoice_parts.md S7.1, S10.2 T2): two equal flutes and a cello -- the
+# formation `trio_sonata` (two trebles in ONE home group, so they share a register and cross as continuation, S3.4,
+# and a bass). Landed DARK at T2 (2026-10-02): the genre `trio_sonata` composes on it, nothing is auditioned until T3;
+# certified in temperament at T2 (`tools/certify_temperament.py`, data/tuning/certificates/flute_pair_cello.yaml).
+#   voice 0 flute_concert [60, 91]  -- treble I
+#   voice 1 flute_concert [60, 91]  -- treble II, the same instrument: the trebles are equals (Bach BWV 1039)
+#   voice 2 cello         [36, 74]  -- the bass (the continuo realisation is harmony, not a part: NPC)
+# The homes are DRAWN per piece from the formation's position bounds (planner.part_home_draw, T1c/T1d.1); the
+# compass is the instrument's. `send` and `level_db` follow the flute_cello duo's ear-set values until T3's ear;
+# pan is derived (render_mix.md S5.3). Neither send nor level moves a pitch.
+formation: trio_sonata
+voices:
+  - {index: 0, part: treble_1, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 1, part: treble_2, instrument: flute_concert, profile: flute_concert, mix: flute_concert, send: 0.15}
+  - {index: 2, part: bass,     instrument: cello,         profile: flute_concert, mix: cello,         send: 0.22}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}
