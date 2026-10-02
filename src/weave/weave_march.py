@@ -6,7 +6,9 @@
 counterpoint-clean when marched by step. This module DEPLOYS one: it realises the copies against a
 complex's real seats and gives each copy its supporting voice.
 
-Two loops share one copy realisation (``copy_notes``), and the difference between them is who holds:
+Two loops share one copy realisation (``copy_notes``), and the difference between them is who holds. A copy has
+one supporting part at three parts and TWO at four (the N=4 fold: two weave, two hold, `weave_dwell.dwell_pair`
+drawing the pair so it fills the chord); the weaving pair is always the two parts the supports leave.
 
 - ``episode_notes`` -- roles GIVEN. The certification tables' and the demonstrations' path
   (`weave_plan`), where the caller names the weaving pair and the dwell voice.
@@ -22,11 +24,14 @@ combined module stood at 83 statements against an M008 cap of 80.
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import dwell_lane, dwell_note, support_side
+from weave.weave_dwell import Band, dwell_lane, dwell_note, dwell_pair, support_side
 from weave.weave_episode import Model
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed, last_pitches
+from weave.weave_parts import tessitura_roles
 from weave.weave_place import realize_line, seat_octave_for, seatable
+
+_MAX_SUPPORTS: int = 2   # four parts: two weave, two hold (weave_example_b)
 
 
 def cell_seat(cx: WeaveComplex, cell: WeaveLine, voice: int) -> int:
@@ -45,18 +50,28 @@ def copy_cells(*, top: WeaveLine, bot: WeaveLine, c: int, exchange: bool, v_hi: 
     return (bot, top) if (exchange and c % 2 == 1) else (top, bot)  # lawcheck: L028 copy-index parity, a plain count not a musical unit
 
 
-def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, int, int], c: int,
-               onset: Fraction, exchange: bool, prev: int | None, surface: list[Placed],
+def _lane(cx: WeaveComplex, v_sup: int, hi: Placed, lo: Placed, weave: tuple[int, int]) -> Band:
+    """The supporting part's dwell lane on its own side of the copy's attacking pair (weave_dwell)."""
+    return dwell_lane(band=cx.bands[v_sup], apex=None if cx.apex is None else cx.apex[v_sup],
+                      upper=hi.pitch, lower=lo.pitch,
+                      side=support_side(support=v_sup, weave_voices=weave, parts=cx.parts))
+
+
+def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int,
+               onset: Fraction, exchange: bool, prevs: tuple[int | None, ...], surface: list[Placed],
                prov: str, runner: int | None = None) -> list[Placed] | None:
     """One copy of the marching ``model`` at copy index ``c``: ``roles`` is (upper weaving voice,
-    lower weaving voice, supporting voice); the pair carries the cells at the copy's level, the
-    support holds a lawful dwell in the lane on its own side of them (weave_dwell). ``surface`` is
-    the material already laid, which the dwell is gated against. None when no lawful dwell exists
-    here -- the copy's REFUSAL, never a copy emitted without its middle voice. A *runner* (a rotation plan's owner,
+    lower weaving voice, *supporting voices top first*); the pair carries the cells at the copy's level, each
+    support holds a lawful dwell in the lane on its own side of them (weave_dwell; two supports by
+    ``dwell_pair``, the pair filling the chord). ``prevs`` is each support's previous pitch, in ``roles`` order.
+    ``surface`` is the material already laid, which the dwells are gated against. None when no lawful dwell exists
+    here -- the copy's REFUSAL, never a copy emitted without its support. A *runner* (a rotation plan's owner,
     T1d.2f) takes the RUNNING cell -- the one with more notes, the top on a tie -- on every copy, so the figure stays in
     its part; without one the cells exchange on odd copies as before."""
     top, bot, direction = model
-    v_hi, v_lo, v_sup = roles
+    v_hi, v_lo, *sups = roles
+    assert 1 <= len(sups) <= _MAX_SUPPORTS and len(prevs) == len(sups), (
+        f"{prov}: a copy holds one or two supports with one previous pitch each, got roles {roles}, prevs {prevs}")
     level: int = direction * c
     base: Fraction = onset + c * top.total
     hi_cell, lo_cell = copy_cells(top=top, bot=bot, c=c, exchange=exchange, v_hi=v_hi, runner=runner)
@@ -67,16 +82,19 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, int, int], c
                       voice=v_hi, pace=cx.pace_for(v_hi, hi_cell.name), onset=base, role=hi_cell.name, prov=f"{prov}.c{c}.hi")
     lo = realize_line(line=lo_cell, key=cx.key, seat_octave=cell_seat(cx, lo_cell, v_lo), level=level,
                       voice=v_lo, pace=cx.pace_for(v_lo, lo_cell.name), onset=base, role=lo_cell.name, prov=f"{prov}.c{c}.lo")
-    dwell: Placed | None = dwell_note(
+    if len(sups) == 1:
+        dwell: Placed | None = dwell_note(
+            key=cx.key, metre=cx.metre, surface=surface + hi + lo,
+            harmony=[hi[0].pitch, lo[0].pitch], prev=prevs[0],
+            lane=_lane(cx, sups[0], hi[0], lo[0], (v_hi, v_lo)),
+            onset=base, duration=top.total, voice=sups[0], prov=f"{prov}.c{c}.dwell")
+        return None if dwell is None else hi + lo + [dwell]
+    held: list[Placed] | None = dwell_pair(
         key=cx.key, metre=cx.metre, surface=surface + hi + lo,
-        harmony=[hi[0].pitch, lo[0].pitch], prev=prev,
-        lane=dwell_lane(band=cx.bands[v_sup],
-                        apex=None if cx.apex is None else cx.apex[v_sup],
-                        upper=hi[0].pitch, lower=lo[0].pitch,
-                        side=support_side(support=v_sup, weave_voices=(v_hi, v_lo),
-                                          parts=cx.parts)),
-        onset=base, duration=top.total, voice=v_sup, prov=f"{prov}.c{c}.dwell")
-    return None if dwell is None else hi + lo + [dwell]
+        lanes=(_lane(cx, sups[0], hi[0], lo[0], (v_hi, v_lo)), _lane(cx, sups[1], hi[0], lo[0], (v_hi, v_lo))),
+        harmony=[hi[0].pitch, lo[0].pitch], prevs=(prevs[0], prevs[1]), onset=base, duration=top.total,
+        voices=(sups[0], sups[1]), prov=f"{prov}.c{c}.dwell", fourths="over_bass")
+    return None if held is None else hi + lo + held
 
 
 def episode_notes(
@@ -109,7 +127,7 @@ def episode_notes(
     for c in range(copies):
         got: list[Placed] | None = copy_notes(
             cx=cx, model=model, roles=(v_hi, v_lo, dwell_voice), c=c, onset=onset,
-            exchange=exchange, prev=prev, surface=out, prov=prov)
+            exchange=exchange, prevs=(prev,), surface=out, prov=prov)
         if got is None:
             return None
         out += got
@@ -118,14 +136,14 @@ def episode_notes(
 
 
 def march_notes(
-    *, cx: WeaveComplex, model: Model, orders: tuple[tuple[int, ...], ...], onset: Fraction,
+    *, cx: WeaveComplex, model: Model, orders: tuple[tuple[tuple[int, ...], ...], ...], onset: Fraction,
     prov: str, last: dict[int, int], runners: tuple[int | None, ...] | None = None,
 ) -> list[Placed] | None:
     """Realise ``len(orders)`` copies of ``model`` with the SUPPORT ROLE ROTATING (#0411): at copy
-    ``c`` the first part in ``orders[c]`` -- the mined preference order from
+    ``c`` the first support SET in ``orders[c]`` -- the mined preference order from
     ``weave_support.support_order``, its tessitura roles mapped onto the parts that take them
-    (``WeaveParts.tessitura``) -- whose dwell is lawful and gate-clean supports, and the other two
-    weave, the higher part (``cx.parts``) on top. The cells are always voice-exchanged on
+    (``WeaveParts.tessitura``): one part at three parts, two at four -- whose dwells are lawful and gate-clean
+    supports, and the other two parts weave, the higher part (``cx.parts``) on top. The cells are always voice-exchanged on
     alternate copies, so each voice cycles through the top cell, the bottom cell and the hold
     instead of one voice holding for the whole piece.
 
@@ -138,17 +156,17 @@ def march_notes(
     fixed-role path's, since a copy the middle voice cannot hold may still be held by an outer one.
     Walking the order is a candidate walk like ``dwell_candidates``' own, not a sec 9.10 fallback:
     the mined premise is that one voice supports while two weave, and the shares RANK which."""
-    assert len(cx.lines) == 3, (
-        f"the support rotation ranks the three tessitura roles the grammar measured; "
-        f"{len(cx.lines)} lines have no mined shares")
+    holding: int = len(tessitura_roles(len(cx.parts.order))) - 2   # the mined grammar's parts, less the weaving pair
     prev: dict[int, int] = dict(last)
     out: list[Placed] = []
     for c, order in enumerate(orders):
         got: list[Placed] | None = None
-        for v_sup in order:
-            v_hi, v_lo = cx.parts.others(v_sup)
-            got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, v_sup), c=c, onset=onset,
-                        exchange=True, prev=prev.get(v_sup), surface=out, prov=prov,
+        for sups in order:
+            assert len(sups) == holding, (
+                f"{prov}: a {len(cx.parts.order)}-part copy holds {holding} supports, offered {sups}")
+            v_hi, v_lo = (p for p in cx.parts.order if p not in sups)
+            got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, *sups), c=c, onset=onset,
+                        exchange=True, prevs=tuple(prev.get(v) for v in sups), surface=out, prov=prov,
                         runner=None if runners is None else runners[c])
             if got is not None:
                 break

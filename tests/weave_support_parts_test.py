@@ -15,7 +15,10 @@ target; the order (0, 2, 1), where part 1 is the lowest: under the pair (0, 2) (
 between), and graded first with the bass target.
 
 Must-reject (E007, one broken rule each): a support that is also weaving; a support that is not one
-of the parts; the grading of a two-part weave (the targets name three tessitura roles).
+of the parts; the grading of a two-part weave (no grammar names its tessitura roles).
+
+Four parts (the N=4 fold): the top part takes the treble target, the bottom the bass, BOTH inner parts the inner
+(the stated principle in `weave_rest_pass._MINED_ROLE_OF`), the bottom part graded first, on any order.
 """
 from fractions import Fraction
 
@@ -88,3 +91,10 @@ def check_the_lowest_part_takes_the_bass_target_wherever_its_index_lies() -> Non
 def check_the_grading_of_a_two_part_weave_is_refused() -> None:
     with pytest.raises(AssertionError, match="tessitura"):
         weave_rest_pass._graded(WeaveParts(order=(0, 1), first=0, foundation=1))
+
+
+def check_a_four_part_weave_grades_both_inner_parts_with_the_inner_target() -> None:
+    assert weave_rest_pass._graded(WeaveParts(order=(0, 1, 2, 3), first=0, foundation=3)) == (
+        (3, _target("bass")), (2, _target("inner")), (1, _target("inner")), (0, _target("treble")))
+    assert weave_rest_pass._graded(WeaveParts(order=(2, 0, 3, 1), first=2, foundation=1)) == (
+        (1, _target("bass")), (3, _target("inner")), (0, _target("inner")), (2, _target("treble")))

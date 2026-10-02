@@ -246,7 +246,7 @@ def check_a_march_supports_from_an_outer_voice_when_the_middle_one_cannot() -> N
 def check_a_march_rotates_the_support_and_holds_it_on_its_own_side() -> None:
     cx = example_a()
     model = next(m for m in sequence_models(cx, copies=3) if m[2] == -1)
-    block = march_notes(cx=cx, model=model, orders=((0, 1, 2), (1, 0, 2), (2, 1, 0)),
+    block = march_notes(cx=cx, model=model, orders=(((0,), (1,), (2,)), ((1,), (0,), (2,)), ((2,), (1,), (0,))),
                         onset=Fraction(0), prov="m", last={})
     assert block is not None
     dwells = sorted((p for p in block if p.role == "dwell"), key=lambda p: p.onset)

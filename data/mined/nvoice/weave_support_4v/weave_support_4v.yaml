@@ -1,0 +1,18 @@
+# regenerate: .venv\Scripts\python.exe tools\mine_weave_support_4v.py --db corpus\canonical.db
+# Of the quarter beats where exactly two of four lines attack, which PAIR holds (percent).
+roles:
+- soprano
+- alto
+- tenor
+- bass
+population:
+  name: trusted4
+  movements: 94
+  two_attack_beats: 7613
+support_pair_identity:
+  soprano+alto: 8.4
+  soprano+tenor: 10.6
+  soprano+bass: 25.6
+  alto+tenor: 14.2
+  alto+bass: 17.5
+  tenor+bass: 23.7

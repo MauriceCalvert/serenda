@@ -22,7 +22,7 @@ import pytest
 from common.testing.scoring_builders import a_consort_scoring, a_lines_scoring
 from tests.formed_scoring import with_bodies_reversed, with_foundation
 from weave.weave_complex import example_a, example_b, example_c
-from weave.weave_parts import TESSITURA_ROLES, WeaveParts, weave_parts
+from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles, weave_parts
 
 _DENSE_TRIO: WeaveParts = WeaveParts(order=(0, 1, 2), first=0, foundation=2)
 # The bottom part first: part 2 on top, part 0 at the bottom (a past-the-resolver fixture).
@@ -125,11 +125,18 @@ def check_a_part_outside_the_order_is_refused() -> None:
         _DENSE_TRIO.others(4)
 
 
-@pytest.mark.parametrize("order", [(0, 1), (0, 1, 2, 3)])
-def check_tessitura_is_refused_off_three_parts(order: tuple[int, ...]) -> None:
+@pytest.mark.parametrize("order", [(0, 1), (0, 1, 2, 3, 4)])
+def check_tessitura_is_refused_off_the_mined_part_counts(order: tuple[int, ...]) -> None:
     parts = WeaveParts(order=order, first=0, foundation=order[-1])
     with pytest.raises(AssertionError, match="no mined role for every part"):
         parts.tessitura()
+
+
+def check_a_four_part_weave_reads_the_four_mined_roles() -> None:
+    parts = WeaveParts(order=(3, 0, 1, 2), first=3, foundation=2)
+    assert parts.tessitura() == (3, 0, 1, 2)
+    assert tessitura_roles(4) == TESSITURA_ROLES_4 == ("soprano", "alto", "tenor", "bass")
+    assert tessitura_roles(3) == TESSITURA_ROLES
 
 
 def check_a_complex_whose_parts_are_not_its_voices_is_refused() -> None:

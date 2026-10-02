@@ -1736,7 +1736,7 @@ the M011 list and the site master added after `eb1b9396a`.
 | A14 `realize_parallel_filter` own side | K5 | `partner_side` |
 | A15 `realize_carrier` seam lead = max pitch | K3 | the owner part, never `max` |
 | A16-A20 weave station, stretto probe, march, dwell, episode: fixed indices | W | by part and role; stretto lead, follow and dwell from the owner schedule (restated at W: A16/A17 become one rule, `weave_stretto.stretto_parts` -- the foundation leads, the first part follows, the part between them dwells; A18-A20 read the parts' vertical order, the support rotation's tessitura roles mapped onto it; the owner schedule is T1's; S10.6 items 140-142) |
-| A21 `weaver_episode` asserts n == 3 | stays | §7 branch 5 |
+| A21 `weaver_episode` asserts n == 3 | **N=4 fold (2026-10-03)** | the part count reads the grammar: three parts hold one support (the sinfonias' roles), four hold a PAIR (`TESSITURA_ROLES_4`, the pairs mined from `trusted4` by `tools/mine_weave_support_4v.py`, drawn by `weave_dwell.dwell_pair`); the complex's lines stay three at four parts; the rest pass grades four parts on the stated tessitura map (`weave_rest_pass._MINED_ROLE_OF`); any other count is still refused (§7 branch 5) |
 | A22 `RegisterFrame` outer pair by min/max index | K7 -> **K8** (item 74) | the frame keyed by part; "outer" is not a frame concept (built at K8: the guard deleted with `RegisterFrame.inner` and `InnerRank`; S10.6 item 77) |
 | A23 `register_ladder` breath on `voices[0]` | K7 | the breath on the entering part (identical: a figuration walk span has one voice) |
 | A24 the "two-voice hands contract" in every preset | K3 | the contract binds (runner, principal) at any N; `TWO_VOICE_CONTRACTS_BUILT` renamed `CONTRACTS_BUILT` |

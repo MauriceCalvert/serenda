@@ -3,8 +3,9 @@
 """Episode marches: one voice-exchanged sequence-model march, offered as the WHOLE certified table.
 
 An episode march is a certified sequence model marched by step over ``copies`` diatonic copies: two
-voices weave the cells (voice-exchanged per copy) while the third holds a dwell (the dwell law),
-the holding voice rotating per copy over the mined support shares (`weave_support`, #0411).
+voices weave the cells (voice-exchanged per copy) while the rest hold dwells (the dwell law) -- the third part
+at three parts, the other TWO at four (the N=4 fold, weave_example_b) -- the holding parts rotating per copy over
+the mined support shares (`weave_support`, #0411; the 4-part pairs from `trusted4`).
 ``march_candidates`` yields the ENTIRE certified sequence-model table for one march -- both
 directions, seeded by the march's position so consecutive episodes weave DIFFERENT cells, every
 table entry offered in a deterministic fixed order (no cap, no privileged fallback), each screened
@@ -17,7 +18,7 @@ from weave.weave_complex import WeaveComplex
 from weave.weave_episode import Model, sequence_models
 from weave.weave_march import march_notes
 from weave.weave_note import Placed
-from weave.weave_support import SupportShares, load_support_shares, support_order
+from weave.weave_support import SupportShares, support_order, support_shares_for
 
 # A pure content-keyed memo of the deterministic sequence-model table (its O(cells^2) gate probe is
 # the search's hot path, recomputed identically per candidate). Keyed on the complex's own material
@@ -64,25 +65,23 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     nearest and bounded an octave from, so the held line continues its own register rather than
     restarting at the lane's floor (#0430). An empty ``last`` is the lowest-first order.
 
-    WHICH voice supports is not fixed. Each copy offers the role in the mined preference order
-    over the three tessitura roles (``weave_support.support_order`` over `support_role_identity`,
-    ``weave_parts.TESSITURA_ROLES``: treble 30.1 / inner 47.5 / bass 22.4), each role taken by its
-    part in the vertical order (``WeaveParts.tessitura``), keyed by the copy's own half-bar
-    position, so the hold ROTATES across the three voices instead of the middle voice holding every
-    copy of every episode (#0411)."""
-    n: int = len(cx.lines)
-    assert n == 3, (
-        f"episode weave built for the 3-voice certified primitive (2 weave + 1 dwell); {n}-voice "
-        "folds in later (2-voice both-weave, 4-voice two-dwell per weave_example_b)")
+    WHICH voices support is not fixed. Each copy offers the role in the mined preference order
+    over the support sets (``weave_support.support_order``: at three parts the tessitura roles of
+    `support_role_identity`, treble 30.1 / inner 47.5 / bass 22.4; at four the role PAIRS of
+    `support_pair_identity`), each role taken by its part in the vertical order
+    (``WeaveParts.tessitura``), keyed by the copy's own half-bar position, so the hold ROTATES
+    across the voices instead of the middle voice holding every copy of every episode (#0411).
+    The complex's LINES stay three at four parts (S, CS1, CS2: two cells weave, the fourth part completes the
+    harmony); the part count is what reads the grammar."""
     half: Fraction = Fraction(cx.metre[0], cx.metre[1]) / 2   # a copy's stride: a half-bar cell
-    shares: SupportShares = load_support_shares()
+    shares: SupportShares = support_shares_for(len(cx.parts.order))
     role_parts: tuple[int, ...] = cx.parts.tessitura()   # the part taking each tessitura role
     # A rotation plan's owner of each copy's bar (T1d.2f): it never supports, and `march_notes` gives it the running cell.
     runners: tuple[int | None, ...] = tuple(
         cx.owners.get(int((onset + c * half) // (2 * half)) + 1) if cx.owners else None for c in range(copies))
-    orders: tuple[tuple[int, ...], ...] = tuple(
-        tuple(role_parts[r] for r in support_order(shares=shares, index=int(onset / half) + c)
-              if role_parts[r] != runners[c])
+    orders: tuple[tuple[tuple[int, ...], ...], ...] = tuple(
+        tuple(held for s in support_order(shares=shares, index=int(onset / half) + c)
+              if runners[c] not in (held := tuple(role_parts[r] for r in shares.role_sets[s])))
         for c in range(copies))
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse

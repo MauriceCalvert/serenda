@@ -18,7 +18,10 @@ keeps the foundation last, item 62), so every read equals the old index read.
 `TESSITURA_ROLES` names the mined weave grammar's three roles top to bottom
 (`data/mined/sinfonias/weave_grammar.yaml`, measured by tessitura over Bach's 15 keyboard sinfonias): the support
 rotation's shares (`weave_support`) and the rest pass's cell-length targets (`weave_rest_pass`) are keyed by them,
-and `WeaveParts.tessitura()` maps them onto a three-part weave's vertical order.
+and `WeaveParts.tessitura()` maps them onto a three-part weave's vertical order. A FOUR-part weave (the N=4 fold:
+two parts weave, two support) reads `TESSITURA_ROLES_4` (soprano, alto, tenor, bass), the roles of the mined 4-part
+support grammar (`data/mined/nvoice/weave_support_4v/`, `tools/mine_weave_support_4v.py`); `tessitura_roles(count)`
+names the table for a part count.
 """
 from dataclasses import dataclass
 
@@ -27,6 +30,17 @@ from common.domain_formation import Formation
 from common.imitative_parts import vertical_order
 
 TESSITURA_ROLES: tuple[str, ...] = ("treble", "inner", "bass")
+TESSITURA_ROLES_4: tuple[str, ...] = ("soprano", "alto", "tenor", "bass")
+_ROLES_BY_COUNT: dict[int, tuple[str, ...]] = {len(TESSITURA_ROLES): TESSITURA_ROLES,
+                                               len(TESSITURA_ROLES_4): TESSITURA_ROLES_4}
+
+
+def tessitura_roles(count: int) -> tuple[str, ...]:
+    """The mined tessitura roles, top to bottom, of a weave of *count* parts."""
+    assert count in _ROLES_BY_COUNT, (
+        f"the mined weave grammars name tessitura roles for {sorted(_ROLES_BY_COUNT)} parts, not {count}: a weave of another "
+        f"part count has no mined role for every part (nvoice_parts.md S7 branch 5)")
+    return _ROLES_BY_COUNT[count]
 
 
 @dataclass(frozen=True)
@@ -74,11 +88,8 @@ class WeaveParts:
         return tuple(p for p in self.order if p != part)
 
     def tessitura(self) -> tuple[int, ...]:
-        """The part taking each of `TESSITURA_ROLES`, role by role (top to bottom)."""
-        assert len(self.order) == len(TESSITURA_ROLES), (
-            f"the mined roles name {len(TESSITURA_ROLES)} tessituras {TESSITURA_ROLES}, but this weave seats "
-            f"{len(self.order)} parts {self.order}: a weave of another part count has no mined role for every part "
-            f"(nvoice_parts.md S7 branch 5)")
+        """The part taking each of its count's tessitura roles (`tessitura_roles`), role by role (top to bottom)."""
+        tessitura_roles(len(self.order))
         return self.order
 
 

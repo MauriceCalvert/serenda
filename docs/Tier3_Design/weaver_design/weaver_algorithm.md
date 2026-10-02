@@ -188,6 +188,14 @@ The gate is the **sole authority** — the tables only *propose*, the gate *disp
     inner, bass), and each role is taken by its part in the vertical order (`WeaveParts.tessitura`),
     since the parts core's W (2026-09-30, `nvoice_parts.md` S10.6 item 142); before it the role
     index was read as the voice index (`weave_support._ROLE_BY_POSITION`, deleted).
+    **At four parts** (the N=4 fold, 2026-10-03) two parts weave and TWO hold, so the order is over
+    support PAIRS (`weave_parts.TESSITURA_ROLES_4`: soprano, alto, tenor, bass): of the quarter beats
+    where exactly two of four lines attack in Bach's 94 trusted 4-line keyboard/organ movements, the
+    holding pair is soprano+bass 25.6%, tenor+bass 23.7%, alto+bass 17.5%, alto+tenor 14.2%,
+    soprano+tenor 10.6%, soprano+alto 8.4% (`data/mined/nvoice/weave_support_4v/`,
+    `tools/mine_weave_support_4v.py`, whose read reproduces the sinfonia shares above as a stop). The
+    pair's two dwells are drawn by `weave_dwell.dwell_pair` (the upper first, the lower against the
+    attacks plus the upper, so the pair fills the chord).
     A copy offers the role down that order and takes the **first voice whose dwell is lawful and
     gate-clean**, exactly as `dwell_candidates` takes the first lawful tone: a candidate walk, not a
     sec 9.10 fallback, since the mined premise is that one voice supports while two weave and the

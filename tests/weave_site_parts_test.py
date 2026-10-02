@@ -81,13 +81,13 @@ def check_the_march_weaves_the_other_two_parts_top_first_by_the_order(
         monkeypatch: pytest.MonkeyPatch) -> None:
     seen: list[tuple[int, int, int]] = []
 
-    def copy(*, roles: tuple[int, int, int], **_: Any) -> None:
+    def copy(*, roles: tuple[int, ...], **_: Any) -> None:
         seen.append(roles)   # and refuse the copy (None), so the walk offers the next part
 
     monkeypatch.setattr(weave_march, "copy_notes", copy)
     model = next(m for m in sequence_models(example_a(), copies=3) if m[2] == -1)
     # One copy offering part 1, then part 0: every offer refuses, so the copy walks both.
-    assert march_notes(cx=_ORDERED, model=model, orders=((1, 0),), onset=Fraction(0), prov="m",
+    assert march_notes(cx=_ORDERED, model=model, orders=(((1,), (0,)),), onset=Fraction(0), prov="m",
                        last={}) is None
     # Part 1 supports: (0, 2), as by index. Part 0 supports: (2, 1) -- the index read says (1, 2).
     assert [r[:2] for r in seen] == [(0, 2), (2, 1)], seen
@@ -95,9 +95,9 @@ def check_the_march_weaves_the_other_two_parts_top_first_by_the_order(
 
 def check_the_march_maps_each_support_role_onto_its_part_in_the_order(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: list[tuple[tuple[int, ...], ...]] = []
+    seen: list[tuple[tuple[tuple[int, ...], ...], ...]] = []
 
-    def march(*, orders: tuple[tuple[int, ...], ...], **_: Any) -> None:
+    def march(*, orders: tuple[tuple[tuple[int, ...], ...], ...], **_: Any) -> None:
         seen.append(orders)   # and refuse the march (None), so the walk offers every model
 
     monkeypatch.setattr(weaver_episode, "_MODEL_MEMO", {})
@@ -106,7 +106,8 @@ def check_the_march_maps_each_support_role_onto_its_part_in_the_order(
                                  seed=0, used=frozenset(), last={})) == []
     shares = load_support_shares()
     ranked = tuple(support_order(shares=shares, index=c) for c in range(3))   # onset 0: copy c is step c
-    expected = tuple(tuple(_BOTTOM_FIRST_ORDER[r] for r in roles) for roles in ranked)
-    assert expected != ranked, "the fixture is dead: the order maps no role off its own index"
+    expected = tuple(tuple((_BOTTOM_FIRST_ORDER[r],) for r in roles) for roles in ranked)
+    assert expected != tuple(tuple((r,) for r in roles) for roles in ranked), (
+        "the fixture is dead: the order maps no role off its own index")
     assert seen, "no march was offered, so no support order was read"
     assert all(orders == expected for orders in seen), (seen, expected)

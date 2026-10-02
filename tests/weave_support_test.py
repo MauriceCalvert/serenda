@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from weave.weave_support import (
-    SupportShares, load_support_shares, support_order)
+    SupportShares, load_support_shares, load_support_shares_4v, support_order, support_shares_for)
 
 _LONG_RUN: int = 400      # enough postures for the apportionment to settle on the shares
 _TOLERANCE_PCT: float = 1.0
@@ -109,3 +109,76 @@ def check_a_grammar_missing_its_population_is_refused(tmp_path: Path) -> None:
 def check_a_share_set_that_does_not_cover_every_role_is_refused() -> None:
     with pytest.raises(AssertionError, match="three tessitura roles"):
         SupportShares(share=(50.0, 50.0), population=15)
+
+
+# --- the four-part grammar (the N=4 fold: two parts hold while two weave) -----------------------
+
+_PAIRS: tuple[str, ...] = ("soprano+alto", "soprano+tenor", "soprano+bass", "alto+tenor", "alto+bass", "tenor+bass")
+
+
+def _write_4v(tmp_path: Path, body: str) -> Path:
+    path = tmp_path / "weave_support_4v.yaml"
+    path.write_text(body, encoding="utf-8")
+    return path
+
+
+def _grammar_4v(pairs: dict[str, object], roles: str = "[soprano, alto, tenor, bass]") -> str:
+    return (f"roles: {roles}\npopulation: {{name: trusted4, movements: 94, two_attack_beats: 7613}}\n"
+            f"support_pair_identity: {pairs}\n")
+
+
+def check_the_four_part_shares_cover_every_pair_of_the_four_roles() -> None:
+    shares = load_support_shares_4v()
+    assert shares.role_sets == ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+    assert len(shares.share) == 6 and all(s > 0 for s in shares.share) and shares.population > 0
+    assert support_shares_for(4) == shares and support_shares_for(3) == load_support_shares()
+
+
+def check_the_four_part_apportionment_converges_on_the_mined_pair_shares() -> None:
+    shares = load_support_shares_4v()
+    taken = Counter(support_order(shares=shares, index=i)[0] for i in range(_LONG_RUN))
+    total = sum(shares.share)
+    for s, share in enumerate(shares.share):
+        assert abs(100 * taken[s] / _LONG_RUN - 100 * share / total) <= _TOLERANCE_PCT, (s, taken, shares.share)
+
+
+def check_the_three_part_shares_keep_their_singleton_sets() -> None:
+    assert load_support_shares().role_sets == ((0,), (1,), (2,))
+
+
+def check_a_four_part_grammar_missing_a_pair_is_refused(tmp_path: Path) -> None:
+    pairs = dict.fromkeys(_PAIRS[:-1], 20.0)
+    with pytest.raises(AssertionError, match="must key exactly the pairs"):
+        load_support_shares_4v(_write_4v(tmp_path, _grammar_4v(pairs)))
+
+
+def check_a_four_part_grammar_naming_other_roles_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(AssertionError, match="must name roles"):
+        load_support_shares_4v(_write_4v(tmp_path, _grammar_4v(dict.fromkeys(_PAIRS, 16.0),
+                                                               roles="[treble, inner, tenor, bass]")))
+
+
+def check_a_four_part_share_out_of_range_is_refused(tmp_path: Path) -> None:
+    pairs: dict[str, object] = dict.fromkeys(_PAIRS, 16.0)
+    pairs["tenor+bass"] = 0
+    with pytest.raises(AssertionError, match="percent"):
+        load_support_shares_4v(_write_4v(tmp_path, _grammar_4v(pairs)))
+
+
+def check_a_missing_four_part_grammar_names_the_tool_that_rebuilds_it(tmp_path: Path) -> None:
+    with pytest.raises(AssertionError, match="mine_weave_support_4v"):
+        load_support_shares_4v(tmp_path / "absent.yaml")
+
+
+def check_support_sets_that_do_not_match_their_shares_are_refused() -> None:
+    with pytest.raises(AssertionError, match="one share per support set"):
+        SupportShares(share=(50.0, 50.0), population=15, sets=((0, 1), (0, 2), (1, 2)))
+    with pytest.raises(AssertionError, match="the same number of roles"):
+        SupportShares(share=(50.0, 50.0), population=15, sets=((0,), (1, 2)))
+    with pytest.raises(AssertionError, match="each once"):
+        SupportShares(share=(50.0, 50.0), population=15, sets=((1, 0), (2, 3)))
+
+
+def check_a_support_grammar_for_an_unmined_part_count_is_refused() -> None:
+    with pytest.raises(AssertionError, match="no mined role for every part"):
+        support_shares_for(5)

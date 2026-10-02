@@ -37,6 +37,10 @@ support-role rotation (#0411, `598292435`; `weaver_episode` is the caller, `test
 its test), so rewriting it moves every woven piece and is a #0523 hard stop, not a refresh. The
 operator ruled on 2026-09-22 that it IS regenerated on the rebuilt corpus, Bob gating the pieces
 before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); not yet done.
+`nvoice/weave_support_4v/` (`tools/mine_weave_support_4v.py`) is the FOUR-part counterpart of that read, also
+READ LIVE: `weave_support.GRAMMAR_4V_PATH` loads its `support_pair_identity` (which pair of soprano, alto, tenor,
+bass holds while two weave, over `trusted4`) for a four-part weave's episodes; regenerating it moves every 4-part
+woven piece. Its tool refuses to write unless its read reproduces the sinfonias' `support_role_identity`.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
 as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's

@@ -40,6 +40,7 @@ takes the first lawful tone. That is a candidate walk, not a sec 9.10 fallback -
 is "one voice supports (holds or rests) while two weave", and which one is precisely what the
 shares rank.
 """
+import itertools
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -47,26 +48,41 @@ from pathlib import Path
 import yaml
 
 from common.constants import MINED_DIR
-from weave.weave_parts import TESSITURA_ROLES
+from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, tessitura_roles
 
 GRAMMAR_PATH: Path = MINED_DIR / "sinfonias" / "weave_grammar.yaml"
+GRAMMAR_4V_PATH: Path = MINED_DIR / "nvoice" / "weave_support_4v" / "weave_support_4v.yaml"
 
 
 @dataclass(frozen=True)
 class SupportShares:
-    """The mined share of supporting postures each tessitura role takes, in `TESSITURA_ROLES`
-    order, top to bottom, and the corpus population it was measured over."""
+    """The mined share of supporting postures each support SET takes, and the corpus population it was measured
+    over. A set is the tessitura role indices that hold together while the rest weave: one role at three parts
+    (`sets` left empty: the singletons of `TESSITURA_ROLES`, top to bottom), a PAIR at four (`TESSITURA_ROLES_4`,
+    `load_support_shares_4v`)."""
 
     share: tuple[float, ...]
     population: int
+    sets: tuple[tuple[int, ...], ...] = ()
 
     def __post_init__(self) -> None:
-        assert len(self.share) == len(TESSITURA_ROLES), (
-            f"support shares cover the three tessitura roles, one share per role "
-            f"{TESSITURA_ROLES} top to bottom, got {self.share}")
+        if not self.sets:
+            assert len(self.share) == len(TESSITURA_ROLES), (
+                f"support shares cover the three tessitura roles, one share per role "
+                f"{TESSITURA_ROLES} top to bottom, got {self.share}")
+        assert not self.sets or len(self.sets) == len(self.share), (
+            f"one share per support set: {len(self.sets)} sets {self.sets}, {len(self.share)} shares {self.share}")
+        assert all(tuple(sorted(set(s))) == s and s for s in self.sets), (
+            f"a support set is its role indices top first, each once: got {self.sets}")
+        assert len({len(s) for s in self.sets}) <= 1, f"every support set holds the same number of roles: {self.sets}"
         assert all(s > 0 for s in self.share), (
             f"every role takes some support in Bach; a zero share cannot rotate: {self.share}")
         assert self.population > 0, f"support shares need a corpus population, got {self.population}"
+
+    @property
+    def role_sets(self) -> tuple[tuple[int, ...], ...]:
+        """The support sets, in share order: the singleton roles when `sets` is left empty."""
+        return self.sets or tuple((r,) for r in range(len(self.share)))
 
 
 def _share_of(raw: object, *, role: str, source: Path) -> float:
@@ -102,6 +118,36 @@ def load_support_shares(path: Path = GRAMMAR_PATH) -> SupportShares:
 
 
 @lru_cache(maxsize=None)
+def load_support_shares_4v(path: Path = GRAMMAR_4V_PATH) -> SupportShares:
+    """The mined 4-part support-PAIR shares (`tools/mine_weave_support_4v.py` over `trusted4`): of the quarter
+    beats where exactly two of four lines attack, which pair holds, keyed `<role>+<role>` over `TESSITURA_ROLES_4`.
+    Cached on the path, as `load_support_shares`."""
+    assert path.is_file(), (
+        f"no mined 4-part support grammar at {path}; regenerate it with tools/mine_weave_support_4v.py "
+        f"--db corpus/canonical.db (main checkout's corpus)")
+    raw: object = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
+    assert isinstance(raw, dict) and raw.get("roles") == list(TESSITURA_ROLES_4), (
+        f"{path}: the 4-part grammar must name roles {list(TESSITURA_ROLES_4)} top to bottom")
+    population: object = raw.get("population")
+    assert isinstance(population, dict) and isinstance(population.get("movements"), int), (
+        f"{path}: population.movements must be an integer, got {population!r}")
+    identity: object = raw.get("support_pair_identity")
+    assert isinstance(identity, dict), f"{path}: support_pair_identity must be a mapping of role pair to percent"
+    sets: tuple[tuple[int, ...], ...] = tuple(itertools.combinations(range(len(TESSITURA_ROLES_4)), 2))
+    keys: list[str] = ["+".join(TESSITURA_ROLES_4[r] for r in s) for s in sets]
+    assert sorted(identity) == sorted(keys), f"{path}: support_pair_identity must key exactly the pairs {keys}"
+    return SupportShares(share=tuple(_share_of(identity, role=k, source=path) for k in keys),
+                         population=population["movements"], sets=sets)
+
+
+def support_shares_for(count: int) -> SupportShares:
+    """The mined support grammar of a weave of *count* parts: the sinfonias' roles at three, the 4-part pairs at
+    four (`weave_parts.tessitura_roles` refuses any other count)."""
+    assert len(tessitura_roles(count)) == count
+    return load_support_shares() if count == len(TESSITURA_ROLES) else load_support_shares_4v()
+
+
+@lru_cache(maxsize=None)
 def _sequence(share: tuple[float, ...], count: int) -> tuple[int, ...]:
     """The first ``count`` role indices of the highest-averages sequence over ``share``: at each
     step the role maximising `share / (taken + 1)`, ties to the earlier role. Pure in its
@@ -116,10 +162,11 @@ def _sequence(share: tuple[float, ...], count: int) -> tuple[int, ...]:
 
 
 def support_order(*, shares: SupportShares, index: int) -> tuple[int, ...]:
-    """The tessitura ROLE indices (into `TESSITURA_ROLES`) a copy at step ``index`` offers the
-    support role to, most preferred first: the apportioned role, then the rest by share descending
-    (the order a copy falls back through when the apportioned role's part holds no lawful dwell
-    there); the march maps each onto its part (`WeaveParts.tessitura`)."""
+    """The support SET indices (into ``shares.role_sets``; at three parts the role indices into
+    `TESSITURA_ROLES`) a copy at step ``index`` offers the support role to, most preferred first: the
+    apportioned set, then the rest by share descending (the order a copy falls back through when the
+    apportioned set's parts hold no lawful dwell there); the march maps each set's roles onto their parts
+    (`WeaveParts.tessitura`)."""
     assert index >= 0, f"a support step index counts from the start of the piece, got {index}"
     first: int = _sequence(shares.share, index + 1)[index]
     rest: list[int] = sorted((v for v in range(len(shares.share)) if v != first),

@@ -20,7 +20,7 @@ from fractions import Fraction
 from weave.weave_complex import WeaveComplex
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
-from weave.weave_parts import TESSITURA_ROLES, WeaveParts
+from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles
 from weave.weave_veto import veto_faults
 
 # Mined cell-length medians in beats, register-graded (bass shortest) -- the fragmentation target,
@@ -29,6 +29,13 @@ _TARGET_BEATS: dict[str, float] = {"treble": 6.75, "inner": 5.75, "bass": 2.75}
 assert tuple(_TARGET_BEATS) == TESSITURA_ROLES, (
     f"the rest pass's targets are keyed by the tessitura roles {TESSITURA_ROLES} top to bottom, "
     f"got {tuple(_TARGET_BEATS)}")
+# A four-part weave's roles read the three-part targets by tessitura: the top part the treble's, the bottom the
+# bass's, and BOTH inner parts the inner voice's. Stated, not mined: the 4-part corpus's notated durations are
+# articulation-contaminated (tools/mine_weave_support_4v.py: 28% of the WTC members' rest gaps are under an eighth
+# of a beat), so the sinfonias' clean measure is the only grounded one, and an inner part is an inner part.
+_MINED_ROLE_OF: dict[str, str] = {"soprano": "treble", "alto": "inner", "tenor": "inner", "bass": "bass"}
+assert tuple(_MINED_ROLE_OF) == TESSITURA_ROLES_4 and set(_MINED_ROLE_OF.values()) == set(TESSITURA_ROLES), (
+    f"the 4-part roles {TESSITURA_ROLES_4} must each read one of the mined roles {TESSITURA_ROLES}")
 _CLIPS: tuple[Fraction, ...] = (Fraction(1, 8), Fraction(1, 16))
 _MIN_TAIL: Fraction = Fraction(1, 16)
 _BEAT: Fraction = Fraction(1, 4)
@@ -83,9 +90,11 @@ def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) ->
 def _graded(parts: WeaveParts) -> tuple[tuple[int, Fraction], ...]:
     """Each part with its cell-length target in whole notes, the BOTTOM part first: the part taking
     each tessitura role in the vertical order (``WeaveParts.tessitura``, which refuses a weave of
-    another part count -- the targets name three roles)."""
+    a part count no grammar names); a four-part role reads its mined three-part role (`_MINED_ROLE_OF`)."""
+    roles: tuple[str, ...] = tessitura_roles(len(parts.order))
+    mined: tuple[str, ...] = roles if roles == TESSITURA_ROLES else tuple(_MINED_ROLE_OF[r] for r in roles)
     return tuple((part, Fraction(int(round(_TARGET_BEATS[role] * 4)), 4) * _BEAT)
-                 for part, role in reversed(tuple(zip(parts.tessitura(), TESSITURA_ROLES))))
+                 for part, role in reversed(tuple(zip(parts.tessitura(), mined))))
 
 
 def grammar_rest_pass(*, cx: WeaveComplex, placed: list[Placed]) -> list[Placed]:
