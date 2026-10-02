@@ -1462,6 +1462,33 @@ and `output\pruned_worktrees\prelude-b3-refit\refit_confirm`, the scripts beside
   sounding in 0.91 of first beats, the texture not repeating, the bass's path into the next downbeat), and the
   refit chose each voice's notes independently. The next B3 analysis is that joint beat, measured first.
 
+**B3 follow-on faults re-measured, the change beat built and REFUTED (2026-10-02 night, lane D; his rule: measure the
+change on the beat jointly before any code).** The pieces preludes4 measured no longer exist (the metre draw moved;
+2/4 and 2/2 came in 2026-09-17), so the four faults were re-measured on today's half-bar pieces: `prelude` seeds 1-24
+on master, 11 half-bar duple pieces (Bb_3, Bb_8, C_11, C_24, Eb_16 in 4/4; Bb_20, C_12, C_17, Eb_5, F_6 in 2/4;
+F_19 in 2/2), 179 split bars (`b3_beat_census.py`, kept with the lane's other scripts in its record).
+- **Three of the four sit at or under Bach's rate today:** strand collision 2 (0.01); an exact within-bar repeat
+  3 (0.02, Bach ~0.01); a lower-voice tritone into the next downbeat 3 (0.02, Bach 0.05); the peer repeating at the
+  half 3 (0.02, Bach 0.06-0.08). Nothing to build for them.
+- **The second chord's root, measured jointly** (`joint_beat_mine.py`; Bach re-keyed by work, metre and bars, n per
+  cell Bach / ours): with the runner on the root at the half the beat states it 1.00 / 1.00 (47 / 45); on the third
+  1.00 / 0.81 (40 / 64; the other voice takes it 0.65 / 0.62); on the fifth 0.81 / 0.62 (37 / 53; the other voice
+  0.51 / 0.53, already Bach's); 'other' 0.95 / 0.76 (40 / 17). `chord_not_stated` 31 over the 11 pieces (F_19 9).
+- **Built as designed (two critique rounds: round 1 FATAL -- v1 wired the dead pre-M1w peer ranker; round 2 folded):**
+  the solved peer's change row WANTS the new root when the runner's first beat lacks it (an own profile field, the
+  `want` tier under `perf`, compound metres gated out). One confirming compose of the 24 seeds: only C_17 and C_24
+  moved, 9 notes in all (about 0.15 %); the runner-on-third cell 0.81 -> 0.88 (>= 0.92 predicted), `chord_not_stated`
+  31 -> 28 (<= 22 predicted); every bar-clock piece byte-identical. **E011 refutes it** (under 2 % moved; the fault is
+  the checker's, not a listener's) and the misses are understood: the remaining unstated roots sit where `persist`,
+  `tier`, `shape`, `diss` or `perf` outrank the want, and lifting the root above them is the weight knob the method
+  forbids. Reverted; nothing on master. What remains is a RANKING decision -- where stating the new root sits against
+  the peer's line constraints -- and the trade it buys (a leap or a reversal for the root) is the ear's.
+- **Found on the way (outstanding, not this lane's to fix):** the preludes slice and its break grammar were staged
+  against the corpus generation BEFORE the 2026-09-29 rebuild, and that rebuild was NOT same-roster for them: 24 of
+  the break grammar's 91 member ids now address other movements (`rekey_members.py` re-keyed 87 by work, metre and
+  bars). The composer reads the artefacts' content, so no composed note is wrong; every id-joined re-measurement
+  against today's database refuses (the stamp gates) or would read other music.
+
 **B3 defect — a half with no figure attack crashed the peer (found and fixed 2026-09-17,
 `s/close-draw-guarantee`; operator: fix it in this branch).** Two confirming composes refused inside the body with a bare `ValueError: min()
 iterable argument is empty`: prelude C seed 1000 in 2/2, and prelude Cm (klage) seed 1001 in 2/4. Path:
