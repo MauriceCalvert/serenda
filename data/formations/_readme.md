@@ -82,7 +82,10 @@ den]` -- the shortest inter-onset the part plays, at most a crotchet; the weave 
 statement on that grid, `WeaveComplex.pace_for`, O.1b; only `organ_trio`'s pedal states one), `bodies` (each `{order,
 hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_gap: {kind: mined | bound, ...}}`),
 `eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling), `presence:
-{tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`. A home is `{kind: artefact_row,
+{tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`, and optionally `tenure: [lo, hi]` and
+`handoff_marks: {mark: share}` (the hand-off mark shares a plan draws from, the rest seamless; only `trio_sonata`
+states them, ruled (B) 2026-10-02, `planner/handoff_mark_draw.py`; an `entry` share needs `entry` among the tacet
+causes). A home is `{kind: artefact_row,
 row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
 band_centre, half_width}`. A body's `order` is also the checker's crossing orientation (every pair of its parts,
 the earlier one upper; `checker/pair_scope.py`, K9a). `staves` is NOT read (nvoice_parts.md §10.6 item 90), and

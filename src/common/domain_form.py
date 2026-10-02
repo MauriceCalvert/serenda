@@ -14,6 +14,7 @@ from common.domain_episode_line import EpisodeLine
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
 from common.domain_owner_schedule import OwnerSchedule
+from common.domain_presence import PresenceRest
 from common.domain_plan import (
     EntrySpec,
     EpisodeSpec,
@@ -98,6 +99,9 @@ class FormalPlan:
     # from `PlanSpans.owner_schedule`: the spun-path Forms plan it before any span exists, and every
     # span's `lead_part` is its owner. None for every Form that plans none (RQ4).
     owner_schedule:     OwnerSchedule | None = None
+    # The PRESENCE RESTS (nvoice_parts.md S4.7; T1d.2e: the trio's drawn `entry` marks), carried from
+    # `PlanSpans.presence_rests` and left silent by the weave (`weave.weave_presence`). Empty for every other plan.
+    presence_rests:     tuple[PresenceRest, ...] = ()
     # The PHRASE BREATHS (stage BR), carried from `PlanSpans.breath_plan`: the spun-path Forms plan them before
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.

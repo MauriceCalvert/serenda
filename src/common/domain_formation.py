@@ -10,64 +10,11 @@ below are the one statement of pair topology in the tree.
 Read from K1 by the scoring (`driver_scoring.scoring_from_formation`): each part's body and band.
 """
 from dataclasses import dataclass
-from fractions import Fraction
 
 from common.constants_formation import PAIR_DISTINCT, PAIR_SHARED, PART_FUNCTION_FOUNDATION, SIDE_ABOVE, SIDE_BELOW
 from common.constants_texture import OWNER_SELECTOR_FIRST_IN_ORDER, OWNER_SELECTOR_FOUNDATION
-
-
-@dataclass(frozen=True)
-class HomeSource:
-    """Where a part's home comes from: an artefact row (a whole frame), a mined spread, an authored position
-    bound, or the planning band's centre; `half_width` is the home window's for the centre-only kinds."""
-    kind: str
-    row: str = ""
-    artefact: str = ""
-    position: tuple[float, float] | None = None
-    half_width: int | None = None
-
-
-@dataclass(frozen=True)
-class GapSource:
-    """A home group's coupling: the largest |home(next) - home(previous)|, mined (its p90) or authored."""
-    kind: str
-    artefact: str = ""
-    semitones: int | None = None
-
-
-@dataclass(frozen=True)
-class PartSpec:
-    name: str
-    body: str
-    function: str
-    band: str
-    home: HomeSource
-    label: str
-    # The part's PACE (stage O.1b): the shortest inter-onset it plays, in whole notes; the weave realises every line
-    # in the part on that grid (`weave_place.realize_line`). None: the line's own rhythm (every part but the organ
-    # pedal, whose Bach pedal walks in quavers: output/nvoice_parts/o/design.md S11).
-    pace: Fraction | None = None
-
-
-@dataclass(frozen=True)
-class BodySpec:
-    name: str
-    order: tuple[str, ...]
-    hand_span: int | None
-    staves: str
-    staff_of: tuple[tuple[str, int], ...]   # (part, staff) pairs; empty = by order
-
-
-@dataclass(frozen=True)
-class HomeGroup:
-    members: tuple[str, ...]
-    max_gap: GapSource
-
-
-@dataclass(frozen=True)
-class PresenceSpec:
-    tacet_causes: tuple[str, ...]
-    silent_bar_share: tuple[float, float] | None
+from common.domain_formation_specs import (  # noqa: F401 -- re-exported: the leaf specs' old home (M008 split)
+    BodySpec, GapSource, HomeGroup, HomeSource, PartSpec, PresenceSpec)
 
 
 @dataclass(frozen=True)
@@ -83,6 +30,9 @@ class Formation:
     # The TENURE bound (bars, lo..hi) the `rotation` lead law draws each owner turn's wanted length from (nvoice_parts.md
     # S4.2: per formation; the trio [2, 6] authored from Bach's spread). None: the formation runs no `rotation` law.
     tenure: tuple[int, int] | None = None
+    # The HAND-OFF MARK SHARES the plan draws from (nvoice_parts.md S4.3; the trio's, ruling (B) 2026-10-02: Bach's own
+    # trio shares, the census's): (mark, share) pairs, the rest seamless. Empty: the formation draws no mark.
+    handoff_marks: tuple[tuple[str, float], ...] = ()
 
     def index(self, part: str) -> int:
         """The part's index (= its track, = the engine's voice)."""

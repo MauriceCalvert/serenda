@@ -46,6 +46,7 @@ from common.domain import (
 from common.domain_break_plan import BreakPlan
 from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
+from common.domain_presence import PresenceRest
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.journey_station_shape import journey_shape_for
@@ -105,6 +106,9 @@ class PlanSpans:
     # `FormalPlan.owner_schedule`: planned by the spun-path Forms (device_schedule's period_pair,
     # prelude_arch's even_split). None for every Form that plans no owner schedule.
     owner_schedule: OwnerSchedule | None = None
+    # The PRESENCE RESTS the plan draws (T1d.2e: the trio's `entry` marks, `planner.handoff_mark_draw`), handed to
+    # `FormalPlan.presence_rests`. Empty for every Form that draws no hand-off mark.
+    presence_rests: tuple[PresenceRest, ...] = ()
     # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
     # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
     breath_plan: BreathPlan | None = None

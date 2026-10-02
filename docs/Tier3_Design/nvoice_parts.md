@@ -894,6 +894,14 @@ A hand-off is an owner change. Its marks are the census's (NPC §5), made plan f
   hold one note (a dialogue peer, a held or suspension principal, a drone pedal); a hand-over onto a walk pedal, a
   shadow, a leaping bass or a co-run is planned UNMARKED and counted (`planner.texture_yield.held_handoffs`), and
   KB3.4's census measures that share. The policy is PER MARK (`handoffs.marks.modes`: yield `hard`, echo `report`).
+- **THE TRIO SONATA IS RULED OTHERWISE** (his ruling (B), 2026-10-02, `output/nvoice_parts/t2/QUESTION_trio_marks.md`;
+  built at T1d.2e, `output/nvoice_parts/t2/design_t1d2e.md`): its marks are drawn from Bach's own trio shares
+  (`trio_sonata.yaml` `handoff_marks: {entry: 0.05, yield: 0.14, echo: 0.15}`, the parts census's; 14 of Bach's 16
+  entry marks are mid-piece rests), otherwise SEAMLESS -- the hard rule above and the authored .15/.42/.43 do not
+  bind it. On the woven trio only `entry` is drawn (`planner/handoff_mark_draw.py`: one draw per hand-off on its own
+  stream); `echo` is structural there (every rotation turn opens with the subject the outgoing turn stated) and is
+  reported, never stamped, and `yield` cannot be realised at an entry turn (the outgoing part carries a
+  countersubject through the incoming turn's first bar; KB3.3's held yield is the spun keyboard's).
 - **Which mark** is drawn (D018), per formation from ITS OWN class where that class clears the floor, from
   per-movement evidence the promote tool writes (§3.1), never from the census's pooled shares. The census's marks
   are MULTI-LABEL incidence (a hand-off counts toward every mark it carries: about a third of Bach's marked trio
@@ -1047,6 +1055,11 @@ so the executor layer (the episode solver, the knot renderer) can call them (A00
 - **The weave's own entry breaths** (`weave/weaver_key.py:40-45`, `entry_breaths`: a head-rest or tail-rest on the
   accompaniment voices, tried by the gate's first-fit repair) stay the gate's LOCAL repair, never a T role:
   `PresenceRest` is the plan's input, and the breaths remain a feasibility move inside the station search.
+- **Built (T1d.2e):** `common/domain_presence.py` (`PresenceRest`, causes `{entry}`), planned by the trio's mark draw
+  on `FormalPlan.presence_rests` and produced by the weave (`weave/weave_presence.py`, read in `weaver_search._try`
+  after a block is sounded and before it is gated: a note starting in the window dropped, one sounding into it cut,
+  a full subject statement never touched). The formation rule refuses an `entry` share without `entry` in
+  `presence.tacet_causes`.
 - `PresenceSpec` bounds it per formation:
   - keyboard N=2: span T only under `solo` (today's rule); no `PresenceRest` is planned (the pre-core genres
     report marks, §4.3);

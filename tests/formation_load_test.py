@@ -100,6 +100,9 @@ def check_the_fixture_itself_loads(tmp_path: Path) -> None:
     (("presence", "tacet_causes"), ["whim"]),                             # an unknown tacet cause
     (("fusion_max_bars",), 0),                                            # a veto bound below 1
     (("collision_max_beats",), True),                                     # a bool is not an int
+    (("handoff_marks",), {"cross": 0.5}),                               # a mark outside the closed set
+    (("handoff_marks",), {"echo": 0.6, "yield": 0.5}),                  # shares summing past 1
+    (("handoff_marks",), {"entry": 0.05}),                              # an entry share, entry not a tacet cause
 ])
 def check_a_formation_breaking_a_rule_is_refused(tmp_path: Path, path: tuple, value: object) -> None:
     with pytest.raises(AssertionError):

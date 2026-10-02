@@ -16,6 +16,7 @@ from fractions import Fraction as F
 
 from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair
+from common.domain_presence import PresenceRest
 from counterpoint.certify import triple_lines
 from weave.weave_line import WeaveLine
 from weave.weave_parts import WeaveParts
@@ -47,6 +48,9 @@ class WeaveComplex:
     # Each paced part's PACE (stage O.1b, the formation's `pace`): `weave_place.realize_line` seats every line in that
     # part on its grid. Empty: every part plays its lines' own rhythm (every complex but the organ trio's).
     pace: dict[int, F] = field(default_factory=dict)
+    # The plan's PRESENCE RESTS (T1d.2e, set by the weaver from `FormalPlan.presence_rests` as the apex is): every
+    # drawn block is silenced in their windows before it is gated (`weave.weave_presence`). Empty: no rest planned.
+    rests: tuple[PresenceRest, ...] = ()
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"

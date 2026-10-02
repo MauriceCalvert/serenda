@@ -35,6 +35,10 @@ direction the layering law enforces.
   `domain_owner_schedule.py` holds the `OwnerSchedule`: which PART owns the figure in every body bar, and
   why (`FormalPlan.owner_schedule`; its turns' co-owner and hand-off marks, `lead_by_bar()`); a span names
   its owner as `FigurationSpec.lead_part`, the same part (nvoice_parts.md S4.1, K3).
+  `domain_presence.py` holds the `PresenceRest`: one part's planned silence below span level (S4.7; cause `entry`, the
+  trio's drawn `entry` mark, T1d.2e; `FormalPlan.presence_rests`). `domain_formation_specs.py` holds the
+  formation's leaf specs (part, body, home group, home and gap sources, presence), re-exported by
+  `domain_formation.py` (an M008 split).
   `domain_corun.py` holds the CO-RUN's plan types (A3b): `CoRunMaterial` (member, B/F/C pace, direction,
   candidates; `SpanTexture.corun`) and `CoRunTurn` (fill 2's derivation over a turn). `domain_break_plan.py` holds
   the break plan's types (`BreakPlan`, `PlannedEvent`, `DroppedEvent`, re-exported by `planner.break_plan`) and the

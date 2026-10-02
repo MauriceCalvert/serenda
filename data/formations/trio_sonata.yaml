@@ -26,4 +26,8 @@ eligible: [treble_1, treble_2, bass]
 presence: {tacet_causes: [solo, entry], silent_bar_share: [0.0, 0.09]}
 fusion_max_bars: 1          # sustained fusion (>= 2 bars) vetoed; Bach's longest fused treble run, 3 bars, is evidence
 collision_max_beats: 1
+handoff_marks: {entry: 0.05, yield: 0.14, echo: 0.15}   # RULED (B) 2026-10-02: Bach's own trio shares
+                            # (parts census, BWV 1039/1079, 321 hand-offs: entry .05, yield .143, echo .146; the rest
+                            # seamless here -- cross .511 has no mechanism, S4.3). 14 of Bach's 16 entry marks are
+                            # mid-piece rests, 2 first entrances.
 tenure: [2, 6]              # the `rotation` law's turn lengths (S4.2): Bach trio tenure p10/p90 2/6, authored (n=8)

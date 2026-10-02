@@ -88,13 +88,19 @@ def _tenure(raw: object, where: str) -> tuple[int, int]:
     return lo, hi
 
 
+def _marks(raw: object, where: str) -> tuple[tuple[str, float], ...]:
+    """`handoff_marks: {mark: share, ...}` as sorted (mark, share) pairs; the rule checks the marks and shares."""
+    assert isinstance(raw, dict), f"{where}: `handoff_marks` is a mapping of mark -> share, got {raw!r}"
+    return tuple(sorted((str(k), float(v)) for k, v in raw.items()))
+
+
 def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     """The formation `<directory>/<name>.yaml`, parsed and validated, or a refusal naming the fix."""
     assert_stem(name=name, what="formation")
     path = directory / f"{name}.yaml"
     assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
     d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
-                   source=str(path), optional=frozenset({"eligible_ruling", "tenure"}))
+                   source=str(path), optional=frozenset({"eligible_ruling", "tenure", "handoff_marks"}))
     assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
         f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
     assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
@@ -110,7 +116,8 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
                               else _pair(presence["silent_bar_share"], str(path))),
         fusion_max_bars=_int(d["fusion_max_bars"], str(path)),
         collision_max_beats=_int(d["collision_max_beats"], str(path)),
-        tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)))
+        tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)),
+        handoff_marks=_marks(d.get("handoff_marks", {}), str(path)))
     assert set(f.eligible) == {p.name for p in f.parts} or str(d.get("eligible_ruling", "")).strip(), (
         f"{path}: every part is eligible to lead (the parts ruling); a shorter `eligible` needs an "
         f"`eligible_ruling` naming the operator's ruling")

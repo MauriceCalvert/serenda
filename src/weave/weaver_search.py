@@ -32,6 +32,7 @@ from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
+from weave.weave_presence import silenced
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
@@ -150,7 +151,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         budget[0] -= 1
         if budget[0] < 0:
             return None
-        heard: list[Placed] = sounded(block=block, grid=grid)
+        heard: list[Placed] = silenced(block=sounded(block=block, grid=grid), rests=cx.rests)
         if not _clean_with(cx, prefix, heard):
             continue
         done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,

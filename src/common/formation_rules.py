@@ -9,6 +9,7 @@ from common.constants_formation import (
     HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_KINDS,
     TACET_CAUSES,
 )
+from common.constants_texture import HANDOFF_MARK_ENTRY, HANDOFF_MARKS
 from common.domain_formation import BodySpec, Formation, GapSource, HomeSource
 
 
@@ -94,3 +95,10 @@ def _policy(*, f: Formation, names: list[str], where: str) -> None:
     assert 0.0 <= lo <= hi <= 1.0, f"{where}: silent_bar_share [{lo}, {hi}] must lie in [0, 1], low first"
     assert f.fusion_max_bars >= 1 and f.collision_max_beats >= 1, (
         f"{where}: fusion_max_bars and collision_max_beats are veto bounds >= 1")
+    marks = dict(f.handoff_marks)
+    assert set(marks) <= HANDOFF_MARKS and all(0.0 <= s <= 1.0 for s in marks.values()) and sum(marks.values()) < 1.0, (
+        f"{where}: handoff_marks {marks} must name marks in {sorted(HANDOFF_MARKS)}, each share in [0, 1], their sum "
+        f"under 1 (the rest is seamless, S4.3)")
+    assert HANDOFF_MARK_ENTRY not in marks or HANDOFF_MARK_ENTRY in f.presence.tacet_causes, (
+        f"{where}: an `entry` share plans a rest before the incoming lead, so `presence.tacet_causes` must list "
+        f"`entry` (S4.7)")

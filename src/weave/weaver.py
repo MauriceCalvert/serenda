@@ -57,7 +57,7 @@ def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
     to the apex (``weave_place.seat_to_apex``): a skewed line seats WITHIN the planned register instead
     of at the compass ceiling. The compass/bands are untouched, so episodes keep their consort seating
     and the final gate still runs the real ranges (apex <= compass keeps the surface range-clean)."""
-    return replace(cx, apex=planned_apex(cx=cx, register_apex=plan.arc.register_apex))
+    return replace(cx, apex=planned_apex(cx=cx, register_apex=plan.arc.register_apex), rests=plan.presence_rests)
 
 
 def weave(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:

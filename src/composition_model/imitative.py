@@ -56,6 +56,7 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_rotation_turns import entry_rotation_turns
+from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
 from brief.brief_slice import slice_name
@@ -365,6 +366,9 @@ class ImitativeModel(CompositionModel):
         owners = entry_rotation_turns(entries=entries, episodes=episodes, total_bars=total_bars,
                                       voice_count=brief.voice_count,
                                       rotation=brief.lead_strategy in ROTATION_LEAD_STRATEGIES)
+        # The trio's hand-off marks, drawn from its formation's Bach shares (T1d.2e, ruling (B)): only `entry` sounds.
+        owners, rests = draw_entry_rests(schedule=owners, formation=scoring.formation, seed=brief.seed,
+                                         metre=brief.metre, tracer=tracer)
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,
             cadences=cadences,
@@ -404,6 +408,7 @@ class ImitativeModel(CompositionModel):
             figurations=[],
             harmonic_grid=harmonic_grid,
             owner_schedule=owners,
+            presence_rests=rests,
         )
 
     # --- Seam 3b: render -----------------------------------------------------

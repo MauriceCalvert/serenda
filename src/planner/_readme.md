@@ -78,6 +78,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     M1w's `licence` and `apex_leap`, in `line_kernel_part_units.py`), the new predicates
     (`line_kernel_predicates.py`), the members and provenance (`line_kernel_members.py`, `line_kernel_cures.py`,
     `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
+  - `handoff_mark_draw.py` — the trio's hand-off marks drawn from its formation's Bach shares (ruling (B), T1d.2e):
+    only `entry` is drawn on the woven Form, stamping the turn and planning a `PresenceRest` (the incoming owner
+    silent the beat before its turn); `echo` is reported, `yield` not realisable at an entry turn.
   - `echo_stamp.py` — the reported `echo` hand-off mark, by cell identity (S5), run where each model hands its
     owner schedule to `PlanSpans`, after fill 1; a statement a breath cuts at P is not FULL.
 - The PHRASE BREATHS (stage BR of the N-voice parts lane; `docs/Tier5_Guides/breath_and_attention.md` §5), placed

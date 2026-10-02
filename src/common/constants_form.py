@@ -127,6 +127,7 @@ SEED_FORM_BARS_SALT: int = 101
 SEED_FORM_JITTER_SALT: int = 211
 SEED_FORM_EXORDIUM_SALT: int = 313   # its own stream, never shared with another axis
 SEED_FORM_JOURNEY_SALT: int = 2
+SEED_HANDOFF_MARK_SALT: int = 773  # the trio's hand-off mark draw (T1d.2e, planner.handoff_mark_draw): its own stream
 SEED_FORM_LEAD_SALT: int = 409  # the Form's lead-rotation draw: woven (Phase 4), imitative (T1b), spun (KB3.2)
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
                                  # genre's available mined metres (brief_resolver_metre). Distinct
