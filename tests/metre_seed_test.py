@@ -124,9 +124,11 @@ def check_a_minor_piece_is_offered_only_metres_it_can_close_in() -> None:
 
 
 def check_the_close_filter_follows_the_voice_count() -> None:
-    """REJECT: the vocabulary thins with voices -- at three voices there is no minor 2/2, 2/4, 6/8
-    or 9/8 close, so a three-voice minor prelude is offered {3/4, 3/8, 4/4}."""
-    assert _palette(_MOTION, mode="minor", voices=3) == ((3, 4), (3, 8), (4, 4))
+    """REJECT: the vocabulary thins with voices -- at three voices there is no minor 2/2, 2/4 or 9/8
+    close, so a three-voice minor prelude is offered {3/4, 3/8, 4/4, 6/8}. 6/8 is in it only through the
+    compound closes re-barred into it (his ruling (a1), 2026-10-02: a 12/8 close's last bar is a 6/8
+    close) -- no native three-voice minor 6/8 close exists."""
+    assert _palette(_MOTION, mode="minor", voices=3) == ((3, 4), (3, 8), (4, 4), (6, 8))
 
 
 def check_a_form_with_no_retrieved_close_is_not_narrowed() -> None:

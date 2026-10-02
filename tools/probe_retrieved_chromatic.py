@@ -55,12 +55,12 @@ def _pools() -> dict[int, dict[tuple, tuple[RetrievedFinal, str, tuple[int, int]
             for sub in _SURFACES:
                 for auth in (False, True):
                     for f in outer_frame_finals(mode=mode, metre=metre, subdivision=sub, variant=0,
-                                                authentic_frame=auth):
+                                                authentic_frame=auth, widened=True):
                         pools[2].setdefault((f.bwv, f.source_tonic_pc, mode, metre, f.lines), (f, mode, metre))
                 for count in (3, 4):
                     for third in (True, False):
                         for f in voice_finals(mode=mode, metre=metre, subdivision=sub, variant=0,
-                                              voice_count=count, require_third=third):
+                                              voice_count=count, require_third=third, widened=True):
                             pools[count].setdefault((f.bwv, f.source_tonic_pc, mode, metre, f.lines),
                                                     (f, mode, metre))
     return pools

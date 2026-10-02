@@ -97,7 +97,7 @@ Anh. 126) with the miner's own `movement_gesture` and
 comparing the stored voices exactly. An entry that does not reproduce is recorded as UNRESOLVED, never guessed.
 
 BAR ARITHMETIC (`bar_arithmetic_audit` in the report). This used to be the ONE S0 tool that took
-`time_num`/`time_den` straight off `tMovement` and barred a movement with it, because `_final_gesture` read the
+`time_num`/`time_den` straight off `tMovement` and barred a movement with it, because `final_gesture` read the
 closing window at one bar length -- every other S0 table bars through `nvoice_corpus.NVoicePiece`, which exists
 only for a movement whose metre does not change. THAT IS FIXED (#0425/#0525, 2026-09-21): the miner now takes
 its bar clock from the movement's own grid (`analysis.io.canonical_grid`, the metre RELATION), cuts the window
@@ -142,13 +142,14 @@ from cadence.cadence_retrieval import _library, _outer_frame_pool, _voices_frac,
 from cadence.cadence_retrieval_voices import _voice_pool
 from cadence.final_coverage import final_drawable
 from composition_model import get_model
-from common.constants import CADENCE_BACH_FINALS_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
+from common.constants import CADENCE_BACH_FINALS_PATH, CADENCE_BACH_FINALS_REBARRED_PATH, FULL_MIDI_RANGE, INSTRUMENTS_DIR
 from corpus.tools.canonical.canonical_inputs import text_digest_of
 from common.domain import RetrievedFinal
 from common.close_order import close_compasses
 from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
+from extract_bach_finals_rebarred import movement_rebarred_gestures
 from axis_draw.axis_artefact import CorpusStampFields
 from common.constants_rank import RANK_BASS, RANK_NAMES, RANK_ORDERS, RANK_TOP, ROW_OF_RANK
 from mine_register_frame_ranks import SLICE_3V, promoted_artefact
@@ -457,10 +458,13 @@ class CellDraws:
 
 
 def pool_size(cell: Cell) -> int:
-    """The cell's appropriate pool, by its close's line-source row (S1.0 C15)."""
+    """The cell's appropriate pool, by its close's line-source row (S1.0 C15), over the WIDENED vocabulary (his ruling
+    (a1)): a cell keyed by mode, metre and voices names no key or compass, so it cannot say whether a given key's draw
+    reads the natives alone (`cadence_line_walks.widens`); the census's DRAWS (`draw_retrieved_final`) do, per key."""
     if line_source(voice_count=cell.voices).row == CLOSE_ROW_LANDING_FRAME:
-        return len(_outer_frame_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION))
-    return len(_voice_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices))
+        return len(_outer_frame_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, widened=True))
+    return len(_voice_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices,
+                           widened=True))
 
 
 def match_entry(final: RetrievedFinal, library: Sequence[Mapping[str, Any]], cell: Cell) -> int:
@@ -487,7 +491,7 @@ def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
     start, so variant 0 decides it for every seed."""
     return row_walk_finals(source=line_source(voice_count=cell.voices), mode=cell.mode, metre=cell.metre,
                            subdivision=SUBDIVISION, variant=0, voice_count=cell.voices,
-                           authentic_frame=AUTHENTIC_FRAME)
+                           authentic_frame=AUTHENTIC_FRAME, widened=True)
 
 
 def draw_compasses(voices: int) -> Compasses:
@@ -575,11 +579,11 @@ def resolve_entry(conn: sqlite3.Connection, entry: Mapping[str, Any]) -> tuple[n
     rows = conn.execute(_CANDIDATE_SQL, (str(entry["bwv"]),)).fetchall()
     matches: list[nc.MovementKey] = []
     for movement_id, key in rows:
-        gesture = movement_gesture(conn, movement_id=int(movement_id), key=str(key))
-        if gesture is None or gesture["voices"] != entry["voices"]:
-            continue
-        if (gesture["tonic_pc"] == entry["tonic_pc"] and gesture["mode"] == entry["mode"]
-                and tuple(gesture["metre"]) == metre):
+        # A re-barred entry (his ruling (a1)) reproduces on its source's re-barred cuts, a native on its window.
+        gestures = (movement_rebarred_gestures(conn, movement_id=int(movement_id), key=str(key))
+                    if "rebarred_from" in entry else [movement_gesture(conn, movement_id=int(movement_id), key=str(key))])
+        if any(g is not None and g["voices"] == entry["voices"] and g["tonic_pc"] == entry["tonic_pc"]
+               and g["mode"] == entry["mode"] and tuple(g["metre"]) == metre for g in gestures):
             matches.append(nc.key_of(conn, int(movement_id)))
     return unique_key(matches), len(rows), len(matches)
 
@@ -1351,9 +1355,13 @@ def main(argv: Sequence[str]) -> int:
     conn = nc.open_ro(args.db)
     report, populations = build(conn, genre=args.genre, expected=parse_metres(args.expect_palette))
     report["code"] = code_state(code_roots=CODE_SCAN_ROOTS, data_roots=DRAW_PATH_DATA)
-    vocabulary = Path(CADENCE_BACH_FINALS_PATH)
+    # The pool is the natives AND the re-barred compound closes (his ruling (a1)): `count` is the pool's, and each
+    # file is hashed, so a change to either stales the census.
+    vocabulary, rebarred = Path(CADENCE_BACH_FINALS_PATH), Path(CADENCE_BACH_FINALS_REBARRED_PATH)
     report["vocabulary"] = {"path": vocabulary.relative_to(REPO).as_posix(), "count": len(_library()),
-                            "sha256": text_digest_of(path=str(vocabulary))}
+                            "sha256": text_digest_of(path=str(vocabulary)),
+                            "rebarred_path": rebarred.relative_to(REPO).as_posix(),
+                            "rebarred_sha256": text_digest_of(path=str(rebarred))}
     out = nc.staged_dir(TOPIC)
     out.mkdir(parents=True, exist_ok=True)
     (out / CENSUS_FILE).write_text(yaml.safe_dump(report, sort_keys=False, width=120, default_flow_style=None), encoding="utf-8")

@@ -12,11 +12,12 @@ against exactly their loss (`finals_clausula`).
 """
 from collections.abc import Callable, Iterator
 from fractions import Fraction
+from itertools import islice
 
-from common.constants import CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME, CLOSE_ROWS
+from common.constants import CADENCE_NATIVE_VARIETY_MIN, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME, CLOSE_ROWS
 from common.domain import RetrievedFinal
 from cadence.cadence_line_sources import LineSource
-from cadence.cadence_retrieval import draw_outer_frame, outer_frame_finals
+from cadence.cadence_retrieval import draw_outer_frame, outer_frame_finals, seatable_in
 from cadence.cadence_retrieval_voices import draw_voices, voice_finals
 
 
@@ -44,18 +45,34 @@ _WALKS: dict[str, tuple[Callable[..., RetrievedFinal], Callable[..., Iterator[Re
 assert set(_WALKS) == set(CLOSE_ROWS), f"the walk registry names {sorted(_WALKS)}, the close rows are {CLOSE_ROWS}"
 
 
+def widens(*, source: LineSource, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
+           tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool) -> bool:
+    """Whether this request's walk reads the WIDENED vocabulary (his ruling (a1), narrowed 2026-10-02 night): its walk
+    over the natives admits fewer than CADENCE_NATIVE_VARIETY_MIN finals seatable for this key and compass, so it
+    cannot vary its close across seeds. A request whose natives can vary draws exactly as before the widening -- the
+    re-barred closes never displace a native that seats (Bob refused that displacement on praeludium G/3 and prelude
+    Bb/15). The draw and every later re-walk of the same draw (`planner.cadence_final_draw`'s floor walk) ask this
+    once, so they walk the same vocabulary."""
+    natives = walk_finals(source=source, mode=mode, metre=metre, subdivision=subdivision, variant=0,
+                          voice_count=voice_count, authentic_frame=authentic_frame, widened=False)
+    seatable = (f for f in natives if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses))
+    return sum(1 for _f in islice(seatable, CADENCE_NATIVE_VARIETY_MIN)) < CADENCE_NATIVE_VARIETY_MIN
+
+
 def draw_row_final(*, source: LineSource, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
                    voice_count: int, tonic_pc: int, compasses: tuple[tuple[int, int], ...],
                    authentic_frame: bool) -> RetrievedFinal:
-    """The row's draw: the first seatable final of its seeded walk."""
+    """The row's draw: the first seatable final of its seeded walk, over the vocabulary `widens` chooses."""
     draw = _WALKS[source.row][0]
-    return draw(mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count,
-                tonic_pc=tonic_pc, compasses=compasses, authentic_frame=authentic_frame)
+    request: dict = dict(mode=mode, metre=metre, subdivision=subdivision, voice_count=voice_count,
+                         tonic_pc=tonic_pc, compasses=compasses, authentic_frame=authentic_frame)
+    return draw(**request, variant=variant, widened=widens(source=source, **request))
 
 
 def walk_finals(*, source: LineSource, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
-                voice_count: int, authentic_frame: bool) -> Iterator[RetrievedFinal]:
-    """The row's finals walk from the seeded index (every appropriate, stampable, fit, landing final)."""
+                voice_count: int, authentic_frame: bool, widened: bool) -> Iterator[RetrievedFinal]:
+    """The row's finals walk from the seeded index (every appropriate, stampable, fit, landing final), over the natives
+    or the *widened* vocabulary."""
     walk = _WALKS[source.row][1]
     return walk(mode=mode, metre=metre, subdivision=subdivision, variant=variant, voice_count=voice_count,
-                authentic_frame=authentic_frame)
+                authentic_frame=authentic_frame, widened=widened)

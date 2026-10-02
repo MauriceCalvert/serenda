@@ -39,6 +39,16 @@ CADENCE_WEIGHT_PATH: Path = _ROOT / "data" / "cadences" / "weight.yaml"
 # draws a gesture appropriate to the piece's last bars. Checked in so compose
 # never touches the gitignored corpus DB.
 CADENCE_BACH_FINALS_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals.json"
+# The compound-metre closes RE-BARRED into their sibling metres (his ruling (a1), 2026-10-02: a 12/8 movement's last
+# bar is a 2-bar 6/8 close, its last four 3/8 bars another), mined beside the natives by
+# `tools/extract_bach_finals_rebarred.py` so the natives stay untouched; a draw reads them only where its natives
+# cannot vary (CADENCE_NATIVE_VARIETY_MIN below).
+CADENCE_BACH_FINALS_REBARRED_PATH: Path = _ROOT / "data" / "cadences" / "bach_finals_rebarred.json"
+# A draw reads the re-barred closes only where its walk over the NATIVES admits fewer seatable finals than this: a
+# walk of one (or none) cannot vary its close across seeds -- every piece of the slice ends on the same two bars --
+# while a walk of two or more keeps Bach's own closes undisplaced (his ruling (a1), narrowed 2026-10-02 night after
+# Bob refused re-barred closes that displaced good natives; `cadence_line_walks.widens`).
+CADENCE_NATIVE_VARIETY_MIN: int = 2
 # Which walk draws a close of N lines, and the two flags its consumers read (prelude_voices.md S4.9,
 # S1.0 C15): loaded and gated by cadence.cadence_line_sources.
 CADENCE_LINE_SOURCES_PATH: Path = _ROOT / "data" / "cadences" / "line_sources.yaml"

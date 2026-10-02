@@ -13,7 +13,7 @@ from common.constants import NATURAL_PC
 # a triplet/irregular timing neither reconstructs without drift (overlapping
 # frames) nor writes to the dyadic .note grid, and does not belong on a running
 # 16th-note invention anyway.
-_GRID: int = 192
+FINALS_GRID: int = 192
 
 # The closing window is the last two bars of the movement: the dominant approach
 # plus its tonic resolution -- enough to carry the clausula and its lead-in, few
@@ -37,7 +37,7 @@ _MAJOR_THIRD_MODES: frozenset[str] = frozenset(
 def is_dyadic(values: list[float]) -> bool:
     """Every value is a dyadic fraction on the grid (power-of-two denominator)."""
     for v in values:
-        den: int = Fraction(v).limit_denominator(_GRID).denominator
+        den: int = Fraction(v).limit_denominator(FINALS_GRID).denominator
         if den & (den - 1) != 0:
             return False
     return True

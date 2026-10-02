@@ -34,6 +34,7 @@ Usage (from a checkout with the corpus DB, e.g. the main checkout path):
 
 import argparse
 import json
+from collections.abc import Iterator
 from pathlib import Path
 from sqlite3 import Connection, connect
 from statistics import median
@@ -89,19 +90,38 @@ def _movement_window(conn: Connection, *, movement_id: int, rows: list) -> Closi
                           last_onset_tick=max(int(r[_ONSET_TICK]) for r in rows))
 
 
-def movement_gesture(conn: Connection, *, movement_id: int, key: str) -> dict | None:
-    """One movement's library entry, or None where it yields none. `extract` runs the three steps
-    itself so it can NAME each class of refusal; a caller that only wants the entry uses this."""
+def movement_source(conn: Connection, *, movement_id: int) -> tuple[list, ClosingWindow | None] | None:
+    """(the movement's rows, its native closing window), the window None where no single bar length governs its
+    close (#0525), or None for a fragment (too few notes) -- what every per-movement reader (`movement_gesture`,
+    `source_windows`, the re-barred cuts) starts from."""
     rows: list = _movement_rows(conn, movement_id)
     if len(rows) < _MIN_MOVEMENT_NOTES:
         return None
-    window: ClosingWindow | None = _movement_window(conn, movement_id=movement_id, rows=rows)
-    return None if window is None else _final_gesture(
-        rows, movement_id=movement_id, key=key, window=window)
+    return rows, _movement_window(conn, movement_id=movement_id, rows=rows)
 
 
-def _final_gesture(rows: list, *, movement_id: int, key: str,
-                   window: ClosingWindow) -> dict | None:
+def movement_gesture(conn: Connection, *, movement_id: int, key: str) -> dict | None:
+    """One movement's library entry, or None where it yields none. `extract` runs the three steps
+    itself so it can NAME each class of refusal; a caller that only wants the entry uses this."""
+    source = movement_source(conn, movement_id=movement_id)
+    return None if source is None or source[1] is None else final_gesture(
+        source[0], movement_id=movement_id, key=key, window=source[1])
+
+
+def source_windows(conn: Connection, *, unbarred: list[str]) -> Iterator[tuple[int, object, str, object, list,
+                                                                                ClosingWindow]]:
+    """(movement, BWV, key, actuators, rows, native window) for every final source movement in catalogue order. A
+    fragment is skipped; a movement with no single bar length over its close is NAMED in *unbarred* (#0525)."""
+    for movement_id, bwv, key, actuators in list(conn.execute(f"{FINAL_SOURCES_SQL} order by m.catalog_number")):
+        source = movement_source(conn, movement_id=int(movement_id))
+        if source is not None and source[1] is None:
+            unbarred.append(f"BWV {bwv} (mvt {movement_id})")
+        if source is not None and source[1] is not None:
+            yield int(movement_id), bwv, str(key), actuators, source[0], source[1]
+
+
+def final_gesture(rows: list, *, movement_id: int, key: str,
+                  window: ClosingWindow) -> dict | None:
     """One library entry for a movement's closing window, or None when it is not
     a usable gesture (fragmentary, monophonic, or triplet-timed).
 
@@ -168,7 +188,7 @@ def _final_gesture(rows: list, *, movement_id: int, key: str,
     }
 
 
-def _report_drops(*, illegal: int, unarrived: list[str], unbarred: list[str]) -> None:
+def report_drops(*, illegal: int, unarrived: list[str], unbarred: list[str]) -> None:
     """Name and count every refusal. A refused movement is NAMED, never merely tallied: the
     2026-09-21 ruling on #0525 is that a movement with no single bar length is refused BY NAME and
     counted out of the population."""
@@ -178,6 +198,20 @@ def _report_drops(*, illegal: int, unarrived: list[str], unbarred: list[str]) ->
           f"{', '.join(unarrived[:12])}{' ...' if len(unarrived) > 12 else ''}")
     print(f"refused {len(unbarred)} movements with no single bar length over their closing window "
           f"(a metre change inside it, or fewer than two bars of music): {', '.join(unbarred)}")
+
+
+def gate(*, rows: list, movement_id: int, bwv: object, key: str, actuators: object, window: ClosingWindow,
+         unarrived: list[str], label: str) -> tuple[dict | None, bool]:
+    """(the entry, whether it was ILLEGAL) for one closing window -- the gates every window passes, a native or a
+    re-barred cut (`extract_bach_finals_rebarred`). A close that does not ARRIVE is named in *unarrived* by *label*."""
+    gesture = final_gesture(rows, movement_id=movement_id, key=key, window=window)
+    if gesture is None:
+        return None, False
+    gesture.update(bwv=str(bwv), voice_count=int(actuators))
+    if not arrives(gesture):
+        unarrived.append(label)
+        return None, False
+    return (gesture, False) if is_legal(gesture) else (None, True)
 
 
 def extract(db: Path) -> list[dict]:
@@ -193,34 +227,18 @@ def extract(db: Path) -> list[dict]:
     The movement's stored `time_num`/`time_den` is NOT read: a movement that changes metre has no
     single bar length, so the metre is the WINDOW's and comes from the bar grid with it (#0525)."""
     conn: Connection = connect(str(db))
-    finals = list(conn.execute(f"{FINAL_SOURCES_SQL} order by m.catalog_number"))
     library: list[dict] = []
     illegal: int = 0
     unarrived: list[str] = []
     unbarred: list[str] = []
-    for movement_id, bwv, key, actuators in finals:
-        rows: list = _movement_rows(conn, int(movement_id))
-        if len(rows) < _MIN_MOVEMENT_NOTES:
-            continue
-        window: ClosingWindow | None = _movement_window(
-            conn, movement_id=int(movement_id), rows=rows)
-        if window is None:
-            unbarred.append(f"BWV {bwv} (mvt {movement_id})")
-            continue
-        gesture = _final_gesture(rows, movement_id=int(movement_id), key=key, window=window)
-        if gesture is None:
-            continue
-        gesture["bwv"] = str(bwv)
-        gesture["voice_count"] = int(actuators)
-        if not arrives(gesture):
-            unarrived.append(f"BWV {bwv} (mvt {movement_id})")
-            continue
-        if not is_legal(gesture):
-            illegal += 1
-            continue
-        library.append(gesture)
+    for movement_id, bwv, key, actuators, rows, window in source_windows(conn, unbarred=unbarred):
+        gesture, bad = gate(rows=rows, movement_id=movement_id, bwv=bwv, key=key, actuators=actuators,
+                            window=window, unarrived=unarrived, label=f"BWV {bwv} (mvt {movement_id})")
+        illegal += int(bad)
+        if gesture is not None:
+            library.append(gesture)
     conn.close()
-    _report_drops(illegal=illegal, unarrived=unarrived, unbarred=unbarred)
+    report_drops(illegal=illegal, unarrived=unarrived, unbarred=unbarred)
     return library
 
 

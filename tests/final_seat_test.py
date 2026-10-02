@@ -222,7 +222,8 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)
         for final in cr.outer_frame_finals(
-                mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0, authentic_frame=False):
+                mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0, authentic_frame=False,
+                widened=False):
             if not cr.seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses):
                 unseatable.append((key, final.bwv))
     assert unseatable, (

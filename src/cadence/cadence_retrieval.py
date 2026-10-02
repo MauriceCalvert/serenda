@@ -2,7 +2,8 @@
 
 The cadence writer no longer stamps a hand-written clausula for a running final;
 it draws one of Bach's actual finals (`data/cadences/bach_finals.json`, built by
-tools/extract_bach_finals.py), filtered to the ones APPROPRIATE for the piece's
+tools/extract_bach_finals.py; where a slice's natives cannot vary, also the compound closes re-barred into
+the piece's metre, `bach_finals_rebarred.json`, `cadence_line_walks.widens`), filtered to the ones APPROPRIATE for the piece's
 last bars and seed-selected among the survivors -- seed demoted to a tiebreak
 over an already-fitting set, never the selector over the whole heavy menu.
 
@@ -94,6 +95,7 @@ from common.constants import (
     CLOSE_ROW_LANDING_FRAME,
     CLOSE_SEAT_SHARED,
     CADENCE_BACH_FINALS_PATH,
+    CADENCE_BACH_FINALS_REBARRED_PATH,
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
 )
@@ -114,12 +116,29 @@ _DURATION_GRID: int = 192
 
 
 @lru_cache(maxsize=1)
-def _library(path: Path = CADENCE_BACH_FINALS_PATH) -> tuple[dict, ...]:
-    """The extracted finals, loaded and cached once (A005: read-only data)."""
-    payload = json.loads(path.read_text(encoding="ascii"))
-    finals = tuple(payload["finals"])
+def _natives(path: Path = CADENCE_BACH_FINALS_PATH) -> tuple[dict, ...]:
+    """Bach's own closing windows, loaded and cached once (A005: read-only data)."""
+    finals = tuple(json.loads(path.read_text(encoding="ascii"))["finals"])
     assert finals, f"empty final-cadence vocabulary at {path}"
     return finals
+
+
+@lru_cache(maxsize=1)
+def _library(path: Path = CADENCE_BACH_FINALS_PATH,
+             rebarred: Path = CADENCE_BACH_FINALS_REBARRED_PATH) -> tuple[dict, ...]:
+    """The WIDENED vocabulary: the natives and the compound closes RE-BARRED into their sibling metres (his ruling
+    (a1), 2026-10-02). A walk reads it only where its natives cannot vary (`cadence_line_walks.widens`); the brief's
+    metre filter (`final_coverage`) reads it whole, since a widened walk is what such a slice draws."""
+    views = tuple(json.loads(rebarred.read_text(encoding="ascii"))["finals"])
+    assert views and all(tuple(e["rebarred_from"]) != tuple(e["metre"]) for e in views), (
+        f"{rebarred}: the re-barred closes must be non-empty, each in a metre other than its movement's own -- "
+        f"re-mine with tools/extract_bach_finals_rebarred.py")
+    return _natives(path) + views
+
+
+def vocabulary(*, widened: bool) -> tuple[dict, ...]:
+    """The finals a walk reads: the natives, or the widened vocabulary (`_library`)."""
+    return _library() if widened else _natives()
 
 
 def _frac(x: float) -> Fraction:
@@ -314,14 +333,15 @@ def seatable_in(
 
 def draw_outer_frame(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool, widened: bool,
 ) -> RetrievedFinal:
     """The two-voice outer-frame draw: the first SEATABLE final of the seeded walk
-    (`outer_frame_finals`). The frame moves as ONE body, so its two lines must fit their compasses
-    under a SHARED shift (#0481)."""
+    (`outer_frame_finals`, over the *widened* vocabulary or the natives). The frame moves as ONE body, so its two
+    lines must fit their compasses under a SHARED shift (#0481)."""
     drawn: RetrievedFinal | None = next(
         (f for f in outer_frame_finals(
-            mode=mode, metre=metre, subdivision=subdivision, variant=variant, authentic_frame=authentic_frame)
+            mode=mode, metre=metre, subdivision=subdivision, variant=variant, authentic_frame=authentic_frame,
+            widened=widened)
          if seatable_in(final=f, tonic_pc=tonic_pc, compasses=compasses)), None)
     assert drawn is not None, (
         f"no appropriate, STAMPABLE, FIT, LANDING two-voice Bach final for mode={mode} "
@@ -339,16 +359,17 @@ def draw_outer_frame(
 
 
 @lru_cache(maxsize=None)
-def _outer_frame_pool(*, mode: str, metre: tuple[int, int], subdivision: Fraction) -> tuple[dict, ...]:
+def _outer_frame_pool(*, mode: str, metre: tuple[int, int], subdivision: Fraction,
+                      widened: bool) -> tuple[dict, ...]:
     """The appropriate two-voice finals in walk order (movement id) -- a pure function of the request."""
     return tuple(sorted(
-        (e for e in _library()
+        (e for e in vocabulary(widened=widened)
          if _appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
         key=lambda e: e["movement_id"]))
 
 
 def outer_frame_finals(
-    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, authentic_frame: bool,
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, authentic_frame: bool, widened: bool,
 ) -> Iterator[RetrievedFinal]:
     """Every STAMPABLE, FIT, LANDING two-voice final -- the landing voices (soprano, bass) of an
     appropriate final (#0394) -- in the seeded walk order: from the pool index ``variant`` selects,
@@ -356,7 +377,7 @@ def outer_frame_finals(
     TWO-VOICE PAIR, module docstring) and, when ``authentic_frame``, over a pair whose bass never
     steps from the dominant root to the tonic (AUTHENTIC FRAME). Empty when nothing survives; since
     the walk visits every member from any start, whether it is empty does not depend on ``variant``."""
-    pool: tuple[dict, ...] = _outer_frame_pool(mode=mode, metre=metre, subdivision=subdivision)
+    pool: tuple[dict, ...] = _outer_frame_pool(mode=mode, metre=metre, subdivision=subdivision, widened=widened)
     count: int = len(pool)
     for step in range(count):
         cand: dict = pool[(variant + step) % count]  # lawcheck: L028 pool index, not a musical quantity
@@ -372,6 +393,7 @@ def outer_frame_finals(
                 and (not authentic_frame
                      or states_authentic_bass(lines[1], tonic_pc=cand["tonic_pc"], mode=cand["mode"]))):
             yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
+                                 rebarred_from=tuple(cand["rebarred_from"]) if "rebarred_from" in cand else None,
                                  line_source=CLOSE_ROW_LANDING_FRAME)
 
 

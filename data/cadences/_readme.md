@@ -127,9 +127,36 @@ The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by 
 and seats each voice into its own instrument's register (`cadence_gesture_render`: line k, top line first,
 sounds in the k-th part of the piece's CLOSE ORDER, `src/common/close_order.py`, the foundation last). Rebuild:
 `python tools/extract_bach_finals.py --db <canonical.db> --out data/cadences/bach_finals.json`.
+
 Which (mode, metre, voice count) requests have any final is measured by
 `cadence.final_coverage.final_drawable`, through the same line-source row as the draw, and the brief
 resolver offers a piece only the metres it admits.
+
+## `bach_finals_rebarred.json` (the compound closes in their sibling metres)
+
+His ruling (a1), 2026-10-02: the eighth-note compound metres serve one another -- a 12/8 bar is two 6/8
+bars, a 6/8 bar two 3/8 bars. So each 3/8, 6/8 and 12/8 movement's close is cut AGAIN as two bars of
+each SIBLING metre (`tools/bach_finals_window.rebarred_windows`): ending on the barline its native window
+closes on, inside the one metre segment that governs it (a cut reaching back past a metre change is
+refused). It is the same musical length as a native close of the target metre -- the last 12/8 bar is a
+two-bar 6/8 close -- never the native window relabelled, which would double or halve its span and break
+the two-bar window every draw assumes. 9/8 is outside the family (three beats). Every gate a native
+passes, the cut passes too; each entry carries `rebarred_from`, its movement's own window metre. A cut
+must also still CLOSE as Bach closes in the target metre (`tools/bach_finals_rebar_gate.py`): every cut
+ends on the source's last barline, so its arrival moves to another beat, and a short cut can lose the
+dominant. So its bass must arrive on the tonic where at least two NATIVE closes of the target metre arrive
+(3/8 on 0 or 1/4 of the last bar, 6/8 on 0 or 3/8, 12/8 on 0, 3/4 or 9/8) after a dominant bass. 89
+closes (138 before that gate).
+
+**Where a draw reads them** (his ruling (a1), narrowed 2026-10-02 night after Bob refused re-barred closes that
+DISPLACED good natives -- praeludium G/3 and prelude Bb/15): only where the request's walk over the NATIVES admits
+fewer than `CADENCE_NATIVE_VARIETY_MIN` (2) finals seatable for its key and compass, i.e. where the natives cannot
+vary the close across seeds (`cadence.cadence_line_walks.widens`; B_006's minor 6/8 holds one, BWV 997). There the
+walk reads the natives and the cuts as one widened vocabulary (`cadence_retrieval._library`); everywhere else it reads
+the natives exactly as before. The brief's metre filter (`final_coverage`) reads the widened vocabulary, so a slice
+whose only closes are cuts is drawable -- a minor three-voice 6/8 prelude, for one (none is native). The cuts are
+mined beside the natives, not into them, so re-mining them never re-rolls a native draw. Rebuild:
+`python tools/extract_bach_finals_rebarred.py --db <canonical.db> --out data/cadences/bach_finals_rebarred.json`.
 
 ## `line_sources.yaml`
 

@@ -44,7 +44,7 @@ from fractions import Fraction
 from analysis.io.canonical_grid import MovementGrid
 from corpus.tools.canonical.quantise_rebar import segment_at
 
-from bach_finals_features import WINDOW_BARS
+from bach_finals_features import FINALS_GRID, WINDOW_BARS
 from common.currency import currency_class
 
 
@@ -88,6 +88,30 @@ def closing_window(*, grid: MovementGrid, last_onset_tick: int) -> ClosingWindow
         return None
     return ClosingWindow(start=float(start), bar=float(bar), bars=WINDOW_BARS,
                          num=segment.num, den=segment.den)
+
+
+# The eighth-note compound metres whose closes serve one another (his ruling (a1), 2026-10-02): a 12/8 bar is two
+# 6/8 bars, two 3/8 bars one 6/8 bar. 9/8 is outside (three beats).
+COMPOUND_FAMILY: frozenset[tuple[int, int]] = frozenset({(3, 8), (6, 8), (12, 8)})
+
+
+def rebarred_windows(*, grid: MovementGrid, native: ClosingWindow) -> list[ClosingWindow]:
+    """The movement's close cut as WINDOW_BARS bars of each SIBLING compound metre (his ruling (a1)): ending on the
+    barline the native window closes on, inside the one metre segment that governs it (a window reaching back past a
+    metre change is not cut). The same musical length as a native close of the target metre -- the last 12/8 bar is
+    a 2-bar 6/8 close -- never the native window re-labelled (which would double or halve it)."""
+    if (native.num, native.den) not in COMPOUND_FAMILY:
+        return []
+    end: Fraction = Fraction(native.end).limit_denominator(FINALS_GRID)
+    segment = segment_at(offset=end - Fraction(1, FINALS_GRID), metre=grid.metre)
+    out: list[ClosingWindow] = []
+    for num, den in sorted(COMPOUND_FAMILY - {(native.num, native.den)}):
+        bar: Fraction = Fraction(num, den)
+        start: Fraction = end - WINDOW_BARS * bar
+        if start < segment.at_whole or segment_at(offset=start, metre=grid.metre) != segment:
+            continue
+        out.append(ClosingWindow(start=float(start), bar=float(bar), bars=WINDOW_BARS, num=num, den=den))
+    return out
 
 
 def sounding_rows(rows: list, window: ClosingWindow) -> list:
@@ -171,7 +195,10 @@ def actuated_window(rows: list, window: ClosingWindow) -> list:
 
 
 def _hold_final_chord(clipped: list, *, span: float) -> list:
-    """Extend to ``span`` every voice's last note that is still sounding at the window's last attack."""
+    """Extend to ``span`` every voice's last note that is still sounding at the window's last attack. A window in
+    which nothing sounds (a re-barred cut that falls inside a held or doubtful-length close) yields none."""
+    if not clipped:
+        return clipped
     last_attack: float = max(o for _a, o, _d, _m in clipped)
     last_of: dict = {}
     for i, (actuator, o, _d, _m) in enumerate(clipped):

@@ -82,7 +82,7 @@ def check_an_unknown_mode_is_refused() -> None:
 
 def _walk(*, mode: str, authentic_frame: bool) -> list:
     return list(cr.outer_frame_finals(mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=0,
-                                      authentic_frame=authentic_frame))
+                                      authentic_frame=authentic_frame, widened=False))
 
 
 @pytest.mark.parametrize("mode", ["major", "minor"])

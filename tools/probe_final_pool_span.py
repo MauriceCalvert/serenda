@@ -26,6 +26,8 @@ from blas_caps import cap_blas_threads
 
 cap_blas_threads()   # before the engine (numpy/OpenBLAS) loads
 
+from cadence.cadence_line_sources import line_source
+from cadence.cadence_line_walks import widens
 from cadence.cadence_retrieval import outer_frame_finals, seatable_in
 from cadence.final_seat import shared_seat_shifts
 from common.domain import RetrievedFinal
@@ -83,7 +85,11 @@ def main(argv: list[str]) -> int:
           f"body compass width {request.compasses[0][1] - request.compasses[-1][0]}")
     pool = list(outer_frame_finals(mode=mode, metre=request.metre,
                                    subdivision=request.running_subdivision, variant=0,
-                                   authentic_frame=request.authentic_frame))
+                                   authentic_frame=request.authentic_frame,
+                                   widened=widens(source=line_source(voice_count=2), mode=mode, metre=request.metre,
+                                                  subdivision=request.running_subdivision, voice_count=2,
+                                                  tonic_pc=tonic_pc, compasses=request.compasses,
+                                                  authentic_frame=request.authentic_frame)))
     for final in pool:
         print(_row(final=final, request=request, tonic_pc=tonic_pc))
     seatable = [f for f in pool

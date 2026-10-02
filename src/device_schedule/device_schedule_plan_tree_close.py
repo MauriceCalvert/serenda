@@ -26,7 +26,10 @@ def close_node(i: "TreeInputs") -> TraceNode:
     labels: str = "  ".join(f"{r.name}{r.scope.label()}" for r in phase_rules(i.recipes, phase="close"))
     rules = TraceNode(label=f"rules    {labels}  (minor only -- {active})")
     tells = TraceNode(label=f"tells    {_tells_line(c)}")
-    realise = TraceNode(label=f"realise  cadence  bars {cstart}-{cend}")
+    # A re-barred compound close (his ruling (a1)) is named by its source, since it shares its native's BWV (D003).
+    cut: str = (f"  (retrieved BWV {c.retrieved.name}: its slice's natives cannot vary)"
+                if c.retrieved is not None and c.retrieved.rebarred_from is not None else "")
+    realise = TraceNode(label=f"realise  cadence  bars {cstart}-{cend}{cut}")
     return TraceNode(
         label=f"b{cstart}-{cend}   D.close   final PAC (home {i.brief.home_key})",
         children=(rules, tells, realise))

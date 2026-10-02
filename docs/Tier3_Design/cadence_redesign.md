@@ -717,7 +717,11 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   so compose never reads the gitignored corpus DB). Each entry is the **outer-voice
   framework** (lowest + highest sounding line) of the movement's last two bars, kept as
   absolute MIDI beside the source tonic, with `mode`, `metre`, `subdivision`,
-  `distinctness`, `hi_range`, and the final outer pitch classes.
+  `distinctness`, `hi_range`, and the final outer pitch classes. Beside it,
+  `data/cadences/bach_finals_rebarred.json` (his ruling (a1), 2026-10-02): every 3/8, 6/8
+  and 12/8 close cut again as two bars of each sibling compound metre (`tools/extract_bach_finals_rebarred.py`), read by a
+  draw only where its walk over the natives admits fewer than two seatable finals (the natives
+  cannot vary the close), never displacing a native that does (`data/cadences/_readme.md`).
 - **Where those two bars are cut (2026-09-21, #0425/#0525).** ON THE BARLINE, off the
   movement's own bar grid (`analysis.io.canonical_grid`). The cut used to run back from the
   last sounding note's END, a barline only where the music stops on one -- 584 of the 1102

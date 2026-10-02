@@ -109,7 +109,8 @@ def check_the_draw_goes_through_the_row(voice_count: int, walk: Callable[..., Re
     """`draw_retrieved_final` is the row's walk, draw for draw."""
     request = dict(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, tonic_pc=0,
                    compasses=((53, 89),) + ((29, 65),) * (voice_count - 1))
-    extra = {"authentic_frame": False} if walk is draw_outer_frame else {"voice_count": voice_count}
+    # Major 4/4's natives vary, so the row's draw reads the natives (`cadence_line_walks.widens`).
+    extra = ({"authentic_frame": False} if walk is draw_outer_frame else {"voice_count": voice_count}) | {"widened": False}
     assert draw_retrieved_final(voice_count=voice_count, authentic_frame=False, **request) == walk(**request, **extra)
 
 
@@ -132,7 +133,7 @@ def check_a_final_tagged_with_a_row_its_lines_cannot_come_from_is_refused(lines:
 def check_each_walk_stamps_its_own_row(voice_count: int) -> None:
     source = ls.line_source(voice_count=voice_count)
     finals = list(walk_finals(source=source, mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0,
-                              voice_count=voice_count, authentic_frame=False))
+                              voice_count=voice_count, authentic_frame=False, widened=False))
     assert finals and {f.line_source for f in finals} == {source.row}
     assert ls.row_source(row=source.row) == source
 
@@ -141,7 +142,7 @@ def check_the_seat_reads_the_finals_row() -> None:
     """A landing frame moves as ONE body: a compass pair in which each line fits alone but no single shift fits
     both refuses it -- the frame's shared seat, read off its row, not off a line count at the call."""
     final = next(outer_frame_finals(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0,
-                                    authentic_frame=False))
+                                    authentic_frame=False, widened=False))
     top, bottom = final.lines[0], final.lines[-1]
     hi_lo, hi_hi = min(m for _o, _d, m in top), max(m for _o, _d, m in top)
     lo_lo, lo_hi = min(m for _o, _d, m in bottom), max(m for _o, _d, m in bottom)
@@ -155,12 +156,12 @@ def check_actuator_voices_seat_line_by_line() -> None:
     single shift together, IS seatable -- each line seats alone. A seat hard-coded to the shared convention
     refuses it."""
     final = next(walk_finals(source=ls.line_source(voice_count=3), mode="major", metre=(4, 4), subdivision=_SIXTEENTH,
-                             variant=0, voice_count=3, authentic_frame=False))
+                             variant=0, voice_count=3, authentic_frame=False, widened=False))
     spans = [(min(m for _o, _d, m in line), max(m for _o, _d, m in line)) for line in final.lines]
     apart = ((spans[0][0] + 12, spans[0][1] + 12),) + tuple(spans[1:])
     assert seatable_in(final=final, tonic_pc=final.source_tonic_pc, compasses=apart)
     frame = next(outer_frame_finals(mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0,
-                                    authentic_frame=False))
+                                    authentic_frame=False, widened=False))
     frame_spans = [(min(m for _o, _d, m in line), max(m for _o, _d, m in line)) for line in frame.lines]
     assert not seatable_in(final=frame, tonic_pc=frame.source_tonic_pc,
                            compasses=((frame_spans[0][0] + 12, frame_spans[0][1] + 12), frame_spans[1]))

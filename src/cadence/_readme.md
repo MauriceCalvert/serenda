@@ -21,7 +21,8 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
 
 - `cadence_retrieval.py` — `draw_retrieved_final` and the two-voice walk (`outer_frame_finals`):
   the appropriateness, stampability, fit, landing and running filters over
-  `data/cadences/bach_finals.json`.
+  `data/cadences/bach_finals.json` -- and, where a slice's natives cannot vary its close, the re-barred
+  compound closes beside it (`bach_finals_rebarred.json`, his ruling (a1)).
 - `cadence_retrieval_voices.py` — the three-or-more-voice walk (`voice_finals`), reducing Bach's
   richer closes to the piece's voice count.
 - `cadence_line_sources.py` — the close's LINE-SOURCE rows (`data/cadences/line_sources.yaml`, S1.0 C15):
@@ -30,7 +31,8 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   (`RetrievedFinal.line_source`, S1.0 C16). It imports no walk, so the seat can read it below them.
 - `cadence_line_walks.py` — the walk each row names (the landing frame's `draw_outer_frame` over
   `outer_frame_finals`, the actuator voices' `draw_voices` over `voice_finals`), each stamping its row on
-  the finals it yields.
+  the finals it yields; and `widens`, whether a request's walk reads the widened vocabulary (its natives admit
+  fewer than `CADENCE_NATIVE_VARIETY_MIN` seatable finals, his ruling (a1)).
 - `final_seat.py` — WHERE a gesture may be seated: the whole-octave shifts that put every line
   inside its own voice's compass (#0481). The draw filters on it (an unseatable final is passed
   over) and the renderer clamps into it, so the final a piece draws and the seat it is given

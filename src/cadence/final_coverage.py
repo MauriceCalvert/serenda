@@ -13,7 +13,10 @@ of its filters, so the two cannot disagree: a request is drawable exactly when t
 The walk visits the whole pool from any start, so the answer holds for every seed. The throw in the
 draw stays, as the guard for a caller that bypasses the resolver. `authentic_frame` is the Form's
 (`CompositionModel.final_frame_authentic`), so a Form whose two-voice close must be a V-I in its own
-two lines is offered only the metres such a close exists in.
+two lines is offered only the metres such a close exists in. It walks the WIDENED vocabulary (his ruling (a1)):
+a request whose natives admit fewer than two seatable finals draws from it (`cadence_line_walks.widens`), so a
+slice whose only closes are re-barred compound closes is drawable; where two or more natives seat, the draw reads
+the natives, which the widened walk contains, so the answer is the same.
 """
 from fractions import Fraction
 from functools import lru_cache
@@ -36,4 +39,4 @@ def final_drawable(
     assert subdivision > 0, f"final_drawable: the running note value must be positive, got {subdivision}"
     return next(walk_finals(source=line_source(voice_count=voice_count), mode=mode, metre=metre,
                             subdivision=subdivision, variant=0, voice_count=voice_count,
-                            authentic_frame=authentic_frame), None) is not None
+                            authentic_frame=authentic_frame, widened=True), None) is not None

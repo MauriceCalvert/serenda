@@ -534,3 +534,67 @@ def check_three_voice_draw_is_deterministic() -> None:
         mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
             tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     assert a.bwv == b.bwv and a.lines == b.lines
+
+
+# --- the compound closes re-barred into their sibling metres (his ruling (a1), 2026-10-02) ---
+
+def check_the_pool_holds_the_rebarred_closes_each_its_own_two_bars() -> None:
+    """The pool is the natives plus the re-barred compound closes, and a re-barred close is CUT to two
+    bars of its target metre -- every note inside them -- never a native window relabelled (a 12/8 window
+    restated as 6/8 would run four 6/8 bars)."""
+    views = [e for e in cr._library() if "rebarred_from" in e]
+    assert views, "the re-barred compound closes are missing from the pool"
+    family = {(3, 8), (6, 8), (12, 8)}
+    for e in views:
+        metre, source = tuple(e["metre"]), tuple(e["rebarred_from"])
+        assert metre in family and source in family and metre != source, (e["bwv"], metre, source)
+        assert e["bars"] == 2, (e["bwv"], e["bars"])
+        span = 2 * bar_length(metre=metre)
+        assert all(Fraction(o) + Fraction(d) <= span for v in e["voices"] for o, d, _m in v), (e["bwv"], metre)
+
+
+def check_a_rebarred_close_in_its_own_metre_is_refused(tmp_path) -> None:
+    """REJECT: a re-barred file whose entry carries its movement's own metre is a native duplicated, not
+    a re-barring -- the pool refuses it and names the miner to rerun."""
+    native = tmp_path / "natives.json"
+    native.write_text('{"finals": [{"metre": [6, 8]}]}', encoding="ascii")
+    bad = tmp_path / "rebarred.json"
+    bad.write_text('{"finals": [{"metre": [6, 8], "rebarred_from": [6, 8]}]}', encoding="ascii")
+    with pytest.raises(AssertionError, match="extract_bach_finals_rebarred"):
+        cr._library.__wrapped__(native, bad)
+
+
+# --- where the re-barred closes are read (his ruling (a1), narrowed 2026-10-02 night) ----------------------------
+
+def _widens(*, mode: str, metre: tuple[int, int]) -> bool:
+    from cadence.cadence_line_sources import line_source
+    from cadence.cadence_line_walks import widens
+    return widens(source=line_source(voice_count=2), mode=mode, metre=metre, subdivision=_SIXTEENTH, voice_count=2,
+                  tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
+
+
+def check_a_slice_whose_natives_vary_never_reads_the_rebarred_closes() -> None:
+    """REJECT the displacement Bob refused (praeludium G/3, prelude Bb/15): major 6/8 at a 16th surface walks several
+    seatable natives, so it is not widened, and every seed draws exactly the natives-only draw."""
+    assert not _widens(mode="major", metre=(6, 8))
+    for variant in range(0, 12):
+        drawn = cr.draw_retrieved_final(mode="major", metre=(6, 8), subdivision=_SIXTEENTH, variant=variant,
+                                        voice_count=2, tonic_pc=_TONIC_PC, compasses=_compasses(2),
+                                        authentic_frame=False)
+        native = cr.draw_outer_frame(mode="major", metre=(6, 8), subdivision=_SIXTEENTH, variant=variant,
+                                     tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False,
+                                     widened=False)
+        assert (drawn.bwv, drawn.lines) == (native.bwv, native.lines), variant
+
+
+def check_a_slice_of_one_native_reads_the_rebarred_closes() -> None:
+    """Minor 6/8 at a 16th surface holds ONE native (BWV 997, B_006's only close): it cannot vary, so the walk reads
+    the widened vocabulary, and the seeds now reach re-barred closes too."""
+    natives = list(cr.outer_frame_finals(mode="minor", metre=(6, 8), subdivision=_SIXTEENTH, variant=0,
+                                         authentic_frame=False, widened=False))
+    assert len(natives) == 1, [f.bwv for f in natives]
+    assert _widens(mode="minor", metre=(6, 8))
+    drawn = {cr.draw_retrieved_final(mode="minor", metre=(6, 8), subdivision=_SIXTEENTH, variant=v, voice_count=2,
+                                     tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False).bwv
+             for v in range(0, 24)}
+    assert len(drawn) >= 2, drawn

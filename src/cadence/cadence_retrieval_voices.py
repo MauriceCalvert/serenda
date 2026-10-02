@@ -8,7 +8,7 @@ register -- soprano, bass, and the inner voice(s) nearest the middle -- coherent
 consort, where a strata reduction jumps between voices. It requires a FULL, rooted close: the bass
 resolves to the tonic, every voice is still sounding there, and together they root a tonic triad.
 
-The shared low-level filters (`_library`, `_voices_frac`, `_composable_on_grid`, `_lines_fit`,
+The shared low-level filters (`vocabulary`, `_voices_frac`, `_composable_on_grid`, `_lines_fit`,
 `_lands`) live in `cadence_retrieval`, and the tonic triad in `finals_clausula`; `draw_retrieved_final`
 reaches this walk through the close's line-source row (`cadence_line_sources`, S1.0 C15: the actuator
 voices, at three and four lines), imported at function level so this module can read those helpers
@@ -31,7 +31,7 @@ from cadence.finals_surface import closes_a_matching_body, keeps_running
 from cadence.cadence_retrieval import (
     _composable_on_grid,
     _lands,
-    _library,
+    vocabulary,
     _lines_fit,
     _voices_frac,
     seatable_in,
@@ -149,9 +149,9 @@ def _n_voice_appropriate(
 
 def draw_voices(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...],
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], widened: bool,
 ) -> RetrievedFinal:
-    """The N-voice draw: the true per-actuator voices of a final with AT LEAST ``voice_count``
+    """The N-voice draw (over the *widened* vocabulary or the natives): the true per-actuator voices of a final with AT LEAST ``voice_count``
     monophonic voices, reduced to the essential ``voice_count`` by register (`_reduce_to_n_voices`),
     rooted on a full tonic triad. Taking the richer four- and five-part closes and keeping soprano,
     bass and the middle voice(s) widens the pool far past the exactly-N-part movements.
@@ -166,7 +166,7 @@ def draw_voices(
     here it is enough that no single line is stuck -- unlike the two-voice frame, which moves as one
     body and can be stuck with every line individually fine."""
     request: dict = dict(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
-                         voice_count=voice_count)
+                         voice_count=voice_count, widened=widened)
 
     def _seatable(final: RetrievedFinal) -> bool:
         return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses)
@@ -189,11 +189,11 @@ def draw_voices(
 
 @lru_cache(maxsize=None)
 def _voice_pool(
-    *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int,
+    *, mode: str, metre: tuple[int, int], subdivision: Fraction, voice_count: int, widened: bool,
 ) -> tuple[dict, ...]:
     """The appropriate finals with enough monophonic voices, in walk order (movement id)."""
     return tuple(sorted(
-        (e for e in _library()
+        (e for e in vocabulary(widened=widened)
          if len(_monophonic_voices(e)) >= voice_count
          and _n_voice_appropriate(e, mode=mode, metre=metre, subdivision=subdivision)),
         key=lambda e: e["movement_id"]))
@@ -201,13 +201,13 @@ def _voice_pool(
 
 def voice_finals(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    require_third: bool,
+    require_third: bool, widened: bool,
 ) -> Iterator[RetrievedFinal]:
     """Every STAMPABLE, FIT, LANDING ``voice_count``-voice final (a full rooted triad, sounding its
     third when ``require_third``) in the seeded walk order: from the pool index ``variant`` selects,
     round the whole pool once. Whether it is empty does not depend on ``variant``."""
     pool: tuple[dict, ...] = _voice_pool(
-        mode=mode, metre=metre, subdivision=subdivision, voice_count=voice_count)
+        mode=mode, metre=metre, subdivision=subdivision, voice_count=voice_count, widened=widened)
     count: int = len(pool)
     for step in range(count):
         cand: dict = pool[(variant + step) % count]  # lawcheck: L028 pool index, not a musical quantity
@@ -220,4 +220,5 @@ def voice_finals(
                 and (not require_third
                      or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
             yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
+                                 rebarred_from=tuple(cand["rebarred_from"]) if "rebarred_from" in cand else None,
                                  line_source=CLOSE_ROW_ACTUATOR_VOICES)

@@ -38,12 +38,16 @@ class RetrievedFinal:
     voices that land the final sonority's top and bottom (#0394); a three-voice
     draw carries an inner voice too. This replaces the stamped clausula for a
     running final. `line_source` is the close line-source row whose walk drew it (S1.0 C16): every
-    consumer that seats or floors it reads its row, never its line count."""
+    consumer that seats or floors it reads its row, never its line count. `rebarred_from` is the source
+    movement's own metre when the final is a compound close RE-BARRED into the piece's (his ruling (a1),
+    `data/cadences/_readme.md`), None for Bach's own window -- a cut shares its native's BWV, so the trace
+    names it by both."""
     bwv:            str
     source_tonic_pc: int
     bars:           int   # bars the gesture occupies (the extraction window)
     lines:          tuple[tuple[tuple[Fraction, Fraction, int], ...], ...]
     line_source:    str   # CLOSE_ROWS: the row whose walk drew this final
+    rebarred_from:  tuple[int, int] | None = None   # the source metre of a re-barred cut; None: a native
 
     def __post_init__(self) -> None:
         assert self.line_source in CLOSE_ROWS, (
@@ -51,6 +55,15 @@ class RetrievedFinal:
         assert row_yields(row=self.line_source, lines=len(self.lines)), (
             f"final {self.bwv}: {len(self.lines)} lines tagged {self.line_source!r} -- the landing frame is two "
             f"lines, the actuator voices three or more; a walk stamps its own row")
+        assert self.rebarred_from is None or (len(self.rebarred_from) == 2 and all(
+            type(v) is int and v > 0 for v in self.rebarred_from)), (
+            f"final {self.bwv}: rebarred_from {self.rebarred_from!r} is a source metre (num, den) or None")
+
+    @property
+    def name(self) -> str:
+        """The final as the trace names it: its BWV, and its source metre when it is a re-barred cut."""
+        cut: str = "" if self.rebarred_from is None else f" re-barred from {self.rebarred_from[0]}/{self.rebarred_from[1]}"
+        return f"{self.bwv}{cut}"
 
     @property
     def hi(self) -> tuple[tuple[Fraction, Fraction, int], ...]:

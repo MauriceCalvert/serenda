@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from analysis.io.canonical_grid import MovementGrid
-from bach_finals_window import ClosingWindow, actuated_window, closing_window, sounding_rows
+from bach_finals_window import ClosingWindow, actuated_window, closing_window, rebarred_windows, sounding_rows
 from corpus.tools.canonical.quantise_rebar import build_metre_map
 
 _PPQ: int = 480
@@ -173,3 +173,44 @@ def check_a_note_sustaining_past_the_closing_barline_is_cut_at_it() -> None:
     clipped rather than pushing the gesture out of its own bars."""
     out = actuated_window([(1, 0.0, 5.0, 72), (1, 1.0, 0.25, 74)], _window())
     assert max(o + d for _a, o, d, _m in out) == 2.0, out
+
+
+# --- the compound closes re-barred into their sibling metres (his ruling (a1), 2026-10-02) ----
+
+def check_a_12_8_close_is_cut_as_two_bars_of_each_sibling() -> None:
+    """A 12/8 movement's close serves 6/8 as its last 12/8 bar (two 6/8 bars) and 3/8 as its last half
+    bar (two 3/8 bars): the SAME musical length as a native close of the target metre, ending on the
+    native window's closing barline -- not the native window relabelled (which would double it)."""
+    grid = _grid((Fraction(0), 12, 8))
+    native = closing_window(grid=grid, last_onset_tick=_tick(5.0))
+    assert native is not None and (native.start, native.end) == (3.0, 6.0), native
+    cuts = rebarred_windows(grid=grid, native=native)
+    assert [(w.num, w.den, w.start, w.end, w.bars) for w in cuts] == [(3, 8, 5.25, 6.0, 2), (6, 8, 4.5, 6.0, 2)], cuts
+
+
+def check_a_metre_outside_the_compound_family_is_not_rebarred() -> None:
+    """REJECT: 4/4 and 9/8 are not in the family (9/8 is three beats: no bar of the others is a whole
+    number of its beats), so they yield no re-barred cut."""
+    for num, den in ((4, 4), (9, 8)):
+        grid = _grid((Fraction(0), num, den))
+        native = closing_window(grid=grid, last_onset_tick=_tick(5.0))
+        assert native is not None
+        assert rebarred_windows(grid=grid, native=native) == [], (num, den)
+
+
+def check_a_rebarred_cut_reaching_past_a_metre_change_is_refused() -> None:
+    """REJECT: a 6/8 close a few bars after a 3/4 opening. Its two-bar 3/8 cut fits inside the 6/8
+    segment; its two-bar 12/8 cut (three whole notes) reaches back into the 3/4 music, where no single
+    bar length governs it, and is refused -- never averaged (#0525's rule, on the re-barred cut)."""
+    grid = _grid((Fraction(0), 3, 4), (Fraction(3), 6, 8))
+    native = closing_window(grid=grid, last_onset_tick=_tick(4.6))
+    assert native is not None and (native.num, native.den, native.end) == (6, 8, 5.25), native
+    cuts = rebarred_windows(grid=grid, native=native)
+    assert [(w.num, w.den, w.start) for w in cuts] == [(3, 8, 4.5)], cuts
+
+
+def check_an_empty_window_yields_no_gesture() -> None:
+    """A re-barred cut can fall where nothing is attacked or sounding (inside a held close whose notes
+    began before it and were dropped as doubtful): the window is empty, not a crash."""
+    assert actuated_window([], _window()) == []
+    assert actuated_window([(1, 0.0, 0.5, 72)], _window(start=2.0)) == []

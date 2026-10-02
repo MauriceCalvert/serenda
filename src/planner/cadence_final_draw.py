@@ -22,7 +22,7 @@ from pathlib import Path
 from cadence.cadence_grammar import load_final_family, load_weight_model, templates_for_metre
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from cadence.cadence_line_sources import LineSource, row_source
-from cadence.cadence_line_walks import walk_finals
+from cadence.cadence_line_walks import walk_finals, widens
 from cadence.cadence_retrieval import draw_retrieved_final, seatable_in
 from cadence.cadence_select import CadenceDraw, draw_final
 from common.constants import (
@@ -183,22 +183,24 @@ def refloor_final(
     assert request.running_subdivision is not None, (
         "a retrieved final reached the floor walk without a running subdivision -- only a running "
         "final is retrieved (draw_final_cadence)")
+    walk: dict = dict(source=source, mode="major" if is_major(key=request.local_key) else "minor",
+                      metre=request.metre, subdivision=request.running_subdivision, voice_count=len(drawn.lines),
+                      authentic_frame=request.authentic_frame)
     walked: RetrievedFinal | None = next((
         f for f in walk_finals(
-            source=source, mode="major" if is_major(key=request.local_key) else "minor", metre=request.metre,
-            subdivision=request.running_subdivision, variant=final_variant(seed=request.seed),
-            voice_count=len(drawn.lines), authentic_frame=request.authentic_frame)
+            **walk, variant=final_variant(seed=request.seed),
+            widened=widens(**walk, tonic_pc=tonic_pc, compasses=request.compasses))
         if f.bars == drawn.bars
         and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses)
         and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window)), None)
     assert walked is not None, (
         f"no {drawn.bars}-bar two-voice Bach final of this walk has a whole-octave seat above the "
-        f"body's floor {body_floor} (window {window}; the drawn {drawn.bwv} had none): the body sits "
+        f"body's floor {body_floor} (window {window}; the drawn {drawn.name} had none): the body sits "
         f"too high for any final of the span it was sized by (#0346, #0417) -- widen the finals "
         f"vocabulary, never a final squeezed under the body (L030)")
     tracer.trace_decision(
-        f"L2 Close final {drawn.bwv} has no seat above the body floor {body_floor}: walked to "
-        f"{walked.bwv}, the next {drawn.bars}-bar final of the same draw (#0417)")
+        f"L2 Close final {drawn.name} has no seat above the body floor {body_floor}: walked to "
+        f"{walked.name}, the next {drawn.bars}-bar final of the same draw (#0417)")
     return walked
 
 
