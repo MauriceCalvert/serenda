@@ -21,6 +21,7 @@ from fractions import Fraction
 from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed
+from weave.weave_free import free_support
 from weave.weave_place import can_seat, realize_line, seat
 
 
@@ -35,12 +36,14 @@ def _exp_breaths(trailing: list[int]):
 
 
 def _exp_step(cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fraction,
-              breaths: dict) -> list[Placed] | None:
+              breaths: dict, last: dict[int, int]) -> list[Placed] | None:
     """Realise exposition step ``k``: the subject (line 0) enters in ``entries[k]``'s lead voice and
     the earlier-entered voices trail CS1, CS2, ... at home level 0, with ``breaths`` staggering the
-    countersubjects. ``None`` if a line does not seat in its voice (an unviable consort draw)."""
+    countersubjects. ``None`` if a line does not seat in its voice (an unviable consort draw). At a four-part
+    weave's fourth step the first-entered voice has no line left: it is the FREE part, supported from its own
+    ``last`` pitch (``weave_free``)."""
     out: list[Placed] = []
-    for i in range(k + 1):
+    for i in range(min(k + 1, len(cx.lines))):
         voice: int = entries[k - i].lead_voice
         line = cx.lines[i]
         if not can_seat(cx=cx, line=line, voice=voice, level=0):
@@ -50,17 +53,21 @@ def _exp_step(cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fractio
         out += realize_line(line=line, key=cx.key, seat_octave=where, level=0, voice=voice, pace=cx.pace_for(voice, line.name),
                             onset=onset, role=line.name, prov=f"exp.b{entries[k].bar}/v{voice}",
                             drop_head=head, drop_tail=tail)
+    for i in range(len(cx.lines), k + 1):
+        voice = entries[k - i].lead_voice
+        out += free_support(cx=cx, block=out, voice=voice, onset=onset, span=cx.lines[0].total,
+                            prev=last.get(voice), prov=f"exp.b{entries[k].bar}/v{voice}")
     return out
 
 
 def exposition_candidates(*, cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fraction,
-                          used: frozenset):
+                          used: frozenset, last: dict[int, int]):
     """The candidates for the ``k``-th staggered exposition step (the subject migrating into a new
     voice, the earlier voices trailing the countersubjects) -- the breath variants that dovetail the
     countersubjects, gate-repaired like every other block. Empty if no line seats (an unviable
     consort draw the caller refuses)."""
-    trailing: list[int] = [entries[k - i].lead_voice for i in range(1, k + 1)]
+    trailing: list[int] = [entries[k - i].lead_voice for i in range(1, min(k + 1, len(cx.lines)))]
     for breaths in _exp_breaths(trailing):
-        block = _exp_step(cx, entries, k, onset, breaths)
+        block = _exp_step(cx, entries, k, onset, breaths, last)
         if block is not None:
             yield block, ("exp", k, tuple(sorted(breaths.items())))

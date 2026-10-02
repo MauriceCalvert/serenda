@@ -10,7 +10,7 @@ original single-list construction and evaluation order exactly.
 import logging
 from fractions import Fraction
 
-from common.constants import LEAD_STRATEGY_DEFAULT, LEAD_STRATEGY_LINES_LEAD, ROTATION_LEAD_STRATEGIES
+from common.constants import LEAD_STRATEGY_DEFAULT, LEAD_STRATEGY_LINES_LEAD, ROTATION_LEAD_STRATEGIES, WEAVE_LINE_COUNT
 from common.domain import (
     CadenceSpec,
     DevelopmentPlan,
@@ -124,11 +124,14 @@ def plan_entries(
         "but this scoring carries no formation; score the piece from its formation binding "
         "(driver_scoring.scoring_from_formation)")
     cycle: tuple[int, ...] = lead_cycle(scoring.formation)
-    # The exposition seats a complex LINE in each rotating part: two or more parts, and a line for each.
-    assert len(cycle) >= 2 and pair.line_count >= len(cycle), (
+    # The exposition seats a complex LINE in each rotating part: two or more parts, and a line for each -- save the
+    # woven four-part fugue (fugue4), whose three-line complex sounds over four parts: there the one part a statement
+    # leaves without a line is the FREE part, which the weave fills as the harmony's support (weave_entry).
+    free_parts: int = 1 if woven and pair.line_count == WEAVE_LINE_COUNT else 0
+    assert len(cycle) >= 2 and pair.line_count + free_parts >= len(cycle), (
         f"formation {scoring.formation.name!r}: the imitative lead cycles through {len(cycle)} part(s) and the "
         f"pair carries {pair.line_count} line(s); the exposition needs two or more parts and a complex line for "
-        f"each (the subject and CS1, plus CS2 for a third part): an N=4 imitative waits for a 4-line library")
+        f"each (the subject and CS1, plus CS2 for a third part), or one free part beside a woven three-line complex")
     entry_voice_order: list[int] = list(cycle)
 
     entry_bars: int = _entry_bars(pair)

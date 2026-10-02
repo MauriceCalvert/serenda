@@ -16,7 +16,7 @@ surface.
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
+from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex, home_order
 from weave.weave_entry import entry_notes
 from weave.weave_gate import gate_faults
 from weave.weave_note import surface_sorted, to_notes
@@ -45,9 +45,9 @@ def displacements(cx: WeaveComplex) -> tuple[tuple[int, Fraction], ...]:
     if key in _MEMO:
         return _MEMO[key]
     wide: WeaveComplex = certify_complex(cx)
-    home: tuple[int, ...] = tuple(range(len(cx.lines)))
+    home: tuple[int, ...] = home_order(cx)
     out: list[tuple[int, Fraction]] = []
-    for voice in range(len(cx.lines)):
+    for voice in (v for v in range(len(home)) if home[v] != FREE):
         for delta in _DELTAS:
             placed = entry_notes(cx=wide, order=home, level=0, onset=Fraction(0), prov="disp",
                                  displace={voice: delta})

@@ -12,13 +12,13 @@ recipe); register fit is a deployment concern gated on the assembled surface.
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
+from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex, home_order
 from weave.weave_gate import gate_faults
 from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat
 
-_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys((0, 1, 2), FULL_MIDI_RANGE)
+_UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys(range(8), FULL_MIDI_RANGE)
 _ANSWER_ALTS: tuple[int, ...] = (1, -1)
 Breaths = dict[int, tuple[int, int]]
 FictaByLine = dict[int, dict[int, int]]
@@ -44,6 +44,8 @@ def entry_notes(
     Displacement table) so the voices stagger instead of attacking in lockstep."""
     out: list[Placed] = []
     for voice, line_id in enumerate(order):
+        if line_id == FREE:
+            continue   # the free part carries no line of the complex; `weave_free` supports it
         line = cx.lines[line_id]
         where: int = seat(cx=cx, line=line, voice=voice, level=level)
         head, tail = (breaths or {}).get(voice, (0, 0))
@@ -62,7 +64,7 @@ def entry_notes(
 
 
 def _home(cx: WeaveComplex) -> tuple[int, ...]:
-    return tuple(range(len(cx.lines)))
+    return home_order(cx)
 
 
 def _stmt_clean(cx: WeaveComplex, level: int, ficta_by_line: FictaByLine | None) -> bool:

@@ -19,7 +19,7 @@ from fractions import Fraction
 from itertools import permutations
 
 from common.constants import FULL_MIDI_RANGE
-from weave.weave_complex import WeaveComplex, certified_seating, certify_complex
+from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex
 from weave.weave_entry import entry_notes, level_feasible, transposition_levels
 from weave.weave_episode import sequence_models
 from weave.weave_gate import gate_faults
@@ -37,14 +37,14 @@ def orbit(cx: WeaveComplex) -> tuple[tuple[int, ...], ...]:
     in the fixed order ``itertools.permutations`` yields. Certified under UNBOUNDED ranges (register
     fit is screened at deployment); the complex is octave-invertible, so typically all ``n!`` certify;
     the realizer walks this set as the entry's seat candidates."""
-    key: tuple = (cx.key, cx.metre, certified_seating(cx),
+    key: tuple = (cx.key, cx.metre, certified_seating(cx), cx.parts,
                   tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
     if key in _ORBIT_MEMO:
         return _ORBIT_MEMO[key]
     wide: WeaveComplex = certify_complex(cx)
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     out: list[tuple[int, ...]] = []
-    for order in permutations(range(len(cx.lines))):
+    for order in _orders(cx):
         looped = (entry_notes(cx=wide, order=order, level=0, onset=Fraction(0), prov="orb")
                   + entry_notes(cx=wide, order=order, level=0, onset=bar, prov="orb2"))
         if not gate_faults(notes=to_notes(surface_sorted(looped), cx.key), metre=cx.metre,
@@ -52,6 +52,13 @@ def orbit(cx: WeaveComplex) -> tuple[tuple[int, ...], ...]:
             out.append(order)
     _ORBIT_MEMO[key] = tuple(out)
     return _ORBIT_MEMO[key]
+
+
+def _orders(cx: WeaveComplex) -> list[tuple[int, ...]]:
+    """Every order of the complex over its parts, ``itertools.permutations``' order: each line in one part, and over
+    a four-part weave the FREE part anywhere but the foundation, which always carries a line (``weave_free``)."""
+    ids: tuple[int, ...] = tuple(range(len(cx.lines))) + (FREE,) * cx.free_parts
+    return [o for o in dict.fromkeys(permutations(ids)) if o[cx.parts.foundation] != FREE]
 
 
 def orbit_for_lead(cx: WeaveComplex, lead_voice: int) -> tuple[tuple[int, ...], ...]:

@@ -263,9 +263,9 @@ def _stations(monkeypatch, entries: list[EntrySpec]) -> dict[int, str]:
     seen: dict[int, str] = {}
     real = weaver_search.exposition_candidates
 
-    def spy(*, cx, entries, k, onset, used):
+    def spy(*, cx, entries, k, onset, used, last):
         seen[k] = cx.key
-        return real(cx=cx, entries=entries, k=k, onset=onset, used=used)
+        return real(cx=cx, entries=entries, k=k, onset=onset, used=used, last=last)
 
     monkeypatch.setattr(weaver_search, "exposition_candidates", spy)
     weave_itinerary(cx=_CX, entries=entries, body_bars=_BODY_BARS, grid=_ANSWER_GRID)

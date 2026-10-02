@@ -1,0 +1,19 @@
+# The four-voice keyboard fugue's harpsichord (genre fugue4): one harpsichord, four one-part players
+# (formation keyboard_4_woven), soprano and alto on the right hand, tenor and bass on the left. The balance is
+# harpsichord4's (the Sforzando harpsichord ignores velocity; the duck carries the hand balance).
+formation: keyboard_4_woven
+voices:
+  - {index: 0, part: soprano, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: alto, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: tenor, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 3, part: bass, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}

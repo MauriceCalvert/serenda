@@ -74,8 +74,8 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan) -> WovenBody | None:
     The plan's HARMONIC GRID goes with the itinerary: it carries the key journey, and each block is
     realised in the key the grid sounds at its onset -- a real transposition to the station, so the
     journey the plan states is heard (#0411, ``weave_station_key``)."""
-    assert plan.voice_count == len(cx.lines), (
-        f"plan voice_count {plan.voice_count} != complex {len(cx.lines)} lines")
+    assert plan.voice_count == len(cx.parts.order), (
+        f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
     body: WovenBody | None = weave_itinerary(
         cx=_register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
         grid=plan.harmonic_grid)

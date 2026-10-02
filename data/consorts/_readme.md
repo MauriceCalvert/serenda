@@ -102,6 +102,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `organ_trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
+| `harpsichord4_woven` (keyboard_4_woven: four one-part bodies on one two-actuator harpsichord, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `quadro` (consort_4: soprano recorder, oboe, viola, cello -- the mixed four-part consort, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |

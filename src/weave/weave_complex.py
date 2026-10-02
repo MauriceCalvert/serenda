@@ -24,6 +24,9 @@ from weave.weave_veto import WeaveVeto
 
 Band = tuple[int, int]
 _NAMES: tuple[str, ...] = ("S", "CS1", "CS2")
+# A statement's ORDER names the line each part carries, part by part. FREE marks the part a three-line complex leaves
+# without a line when it sounds over four parts (genre fugue4): `weave_free` fills it with the harmony's support.
+FREE: int = -1
 
 
 @dataclass(frozen=True)
@@ -57,6 +60,9 @@ class WeaveComplex:
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
+        assert len(self.lines) <= len(self.parts.order) <= len(self.lines) + 1, (
+            f"a complex of {len(self.lines)} lines sounds over as many parts, or one more (the FREE part of a "
+            f"four-part weave, weave_free); got {len(self.parts.order)} parts {self.parts.order}")
         total: F = self.lines[0].total
         for ln in self.lines:
             assert ln.total == total, f"{ln.name}: length {ln.total} != {total}"
@@ -75,6 +81,23 @@ class WeaveComplex:
     def roles(self) -> tuple[str, ...]:
         return tuple(ln.name for ln in self.lines)
 
+    @property
+    def free_parts(self) -> int:
+        """How many parts a statement leaves without a line: 0, or 1 when three lines sound over four parts."""
+        return len(self.parts.order) - len(self.lines)
+
+
+def home_order(cx: WeaveComplex) -> tuple[int, ...]:
+    """The HOME statement's order, part by part: line i in part i -- and, over a FREE part, the last line on the
+    foundation and FREE on the part above it (the foundation always carries a line; `weaver_tables.orbit`)."""
+    if not cx.free_parts:
+        return tuple(range(len(cx.lines)))
+    order: list[int] = [FREE] * len(cx.parts.order)
+    sounding: list[int] = [p for p in sorted(cx.parts.order) if p != cx.parts.order[-2]]
+    for line_id, part in enumerate(sounding):
+        order[part] = line_id
+    return tuple(order)
+
 
 def certify_complex(cx: WeaveComplex) -> WeaveComplex:
     """``cx`` as every CERTIFIED TABLE must read it: UNBOUNDED seating bands and NO register apex,
@@ -87,7 +110,7 @@ def certify_complex(cx: WeaveComplex) -> WeaveComplex:
     (`weaver_tables.orbit`, `weave_displace.displacements`, `weave_entry._stmt_clean`), and
     `weave_displace` -- where it used to live -- imports `weave_entry`, so the transposition table
     could not have reached it there (finding #0379)."""
-    wide: dict[int, Band] = dict.fromkeys(range(len(cx.lines)), FULL_MIDI_RANGE)
+    wide: dict[int, Band] = dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)
     return replace(cx, bands=wide, apex=None)
 
 

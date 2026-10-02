@@ -27,7 +27,7 @@ from exordium.exordium_recipe_material import (  # noqa: F401
 EXORDIA_DIR: Path = _ROOT / "data" / "exordia"
 
 VALID_SYMBOLIC_ONSETS: frozenset[str] = frozenset({
-    "0", "subject_end", "answer_end",
+    "0", "subject_end", "answer_end", "third_entry_end",
     "stretto_offset", "half_subject",
 })
 
@@ -123,6 +123,11 @@ _ONSET_RESOLVERS: dict[str, Callable[[GeneratedSubjectPair], Fraction]] = {
         + sum(pair.answer_durations, Fraction(0))
     ),
     "half_subject": lambda pair: sum(pair.subject_durations, Fraction(0)) / 2,
+    # The fourth entry of a four-part exposition enters after subject, answer and subject.
+    "third_entry_end": lambda pair: (
+        2 * sum(pair.subject_durations, Fraction(0))
+        + sum(pair.answer_durations, Fraction(0))
+    ),
 }
 
 

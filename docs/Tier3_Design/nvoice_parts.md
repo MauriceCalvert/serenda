@@ -1454,7 +1454,11 @@ The same functions, different data. No function branches on N, except the justif
    with it. (Built at K10: `pair.line_count == WEAVE_LINE_COUNT`; the sibling reads the frame manifest's own
    `voice_count`; §10.6 item 124.)
 4. **`plan_entries` asserts `voice_count in (2, 3)`** (`planner/entry_planner_sequence.py:115-117`) [A13].
-   Converted at K10 to "the complex has a line for every rotating part"; N=4 imitative waits for a 4-line library.
+   Converted at K10 to "the complex has a line for every rotating part". N=4 imitative (2026-10-02 night, lane D2,
+   the woven `fugue4`): a three-line complex over four parts, the one part a statement leaves without a line the
+   FREE part (`weave_complex.FREE`), supported by `weave.weave_free`. No 4-line library: four octave-invertible
+   lines can sound only two pitch classes on a strong beat (every pair a third, sixth or octave), so a fourth line
+   could only double; the free part completes the chord instead. The library frame is `min(N, WEAVE_LINE_COUNT)`.
    (Built: two or more parts in `imitative_parts.lead_cycle`, and `pair.line_count` at least its length; item 124.)
 5. **The woven sinfonia's 3-part assert** (`weave/weaver_episode.py:67-70`) [A21]: the woven Form is a 3-part Form
    by design. Kept; its message names the formation's part count.

@@ -1,0 +1,30 @@
+# The FOUR-VOICE FUGUE (fugue a 4; Bach's four-voice keyboard fugues, WTC): four parts on the WOVEN imitative Form
+# the sinfonia and the trio sonata compose on. Its complex is the sinfonia's THREE-line complex (subject, CS1, CS2,
+# triple-invertible at the octave, the 4-4_1bar_bar_3v frame) sounding over FOUR parts: a fourth octave-invertible
+# line cannot exist without emptying the harmony (every pair invertible at the octave allows only thirds, sixths and
+# octaves between every pair, so four such lines sound two pitch classes on every strong beat), so wherever three
+# parts carry the complex the fourth COMPLETES the harmony (the free part, weave_entry), as Bach's free voice does.
+occasion:            invention
+form:                imitative
+lead:                {strategy: round_robin}
+humanisation_intensity: 0.4
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         4
+device_grammar:      inventions
+subject_length_bars: 1
+inversion_distances: [7, 7, 7]
+invertible:          true
+stretto:             optional
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               medium
+subject_modulates:   false
+continuous_flow:     true
+confirm_key_seams:   true
+cadence_vocabulary:  sinfonias
+opening_octave:      4
+answer_interval:     8
+exordium:            four_part_exposition
+consort:             harpsichord4_woven
+archetype_bias: [scalar, sequence, triadic, compound]

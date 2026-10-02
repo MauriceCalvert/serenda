@@ -17,9 +17,10 @@ from fractions import Fraction
 from typing import NamedTuple
 
 from common.domain import EntrySpec
-from weave.weave_complex import WeaveComplex
+from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
 from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
+from weave.weave_free import free_support
 from weave.weave_line import inverted
 from weave.weave_note import Placed
 from weave.weave_place import can_seat, seatable
@@ -48,7 +49,18 @@ class StrettoCoord(NamedTuple):
 
 def _seatable_order(cx: WeaveComplex, order: tuple[int, ...], level: int) -> bool:
     return all(can_seat(cx=cx, line=cx.lines[order[v]], voice=v, level=level)
-               for v in range(len(order)))
+               for v in range(len(order)) if order[v] != FREE)
+
+
+def supported(*, cx: WeaveComplex, block: list[Placed], order: tuple[int, ...], onset: Fraction,
+              last: dict[int, int], prov: str) -> list[Placed]:
+    """*block* with every FREE part of *order* supported over the statement's span (``weave_free``); the block
+    itself when the order leaves no part free (every complex but a four-part weave's)."""
+    span: Fraction = cx.lines[0].total
+    out: list[Placed] = list(block)
+    for voice in (v for v in range(len(order)) if order[v] == FREE):
+        out += free_support(cx=cx, block=out, voice=voice, onset=onset, span=span, prev=last.get(voice), prov=prov)
+    return out
 
 
 def _dkey(displace: Displace | None) -> tuple:
@@ -86,12 +98,13 @@ def _levels(cx: WeaveComplex, want: int) -> list[int]:
     return [want + d for d in _SUBSTITUTE_DELTAS if level_feasible(cx, want + d)]
 
 
-def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset
-                         ) -> Iterator[tuple[list[Placed], tuple]]:
+def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
+                         last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The plain full-complex statement in the Step-3 fixed order (seat -> breath -> table entry) with
-    the tonal-answer ficta per level -- the default treatment and every device's substitute."""
+    the tonal-answer ficta per level -- the default treatment and every device's substitute. A FREE part (a
+    four-part weave's) is supported from ``last``, its own last pitch (``weave_free``)."""
     lead: int = entry.lead_voice
-    home: tuple[int, ...] = tuple(range(len(cx.lines)))
+    home: tuple[int, ...] = home_order(cx)
     for prefer_novel in (True, False):   # novel coordinate first (the novelty rule as a preference),
         for level in _levels(cx, level_for_key(cx.key, entry.local_key)):   # then a repeat as backstop
             ficta: Ficta = tonal_answer_ficta(cx, level)
@@ -101,9 +114,10 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                     coord: tuple = ("stmt", level, order, _bkey(breaths), _dkey(displace))
                     if (coord in used) == prefer_novel:
                         continue
-                    yield entry_notes(cx=cx, order=order, level=level, onset=onset,
-                                      prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
-                                      breaths=breaths, displace=displace), coord
+                    yield supported(cx=cx, block=entry_notes(
+                        cx=cx, order=order, level=level, onset=onset, prov=f"e.b{entry.bar}",
+                        ficta_by_line=ficta or None, breaths=breaths, displace=displace),
+                        order=order, onset=onset, last=last, prov=f"e.b{entry.bar}"), coord
 
 
 def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
@@ -146,8 +160,8 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
             yield block, coord
 
 
-def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset
-                         ) -> Iterator[tuple[list[Placed], tuple]]:
+def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
+                         last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
     seated in its lead position against the plain countersubjects -- deployed if an axis seats and
     certifies, else nothing (the caller substitutes a statement)."""
@@ -159,8 +173,9 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                 coord: tuple = ("inv", level, axis, order, _dkey(displace))
                 if coord in used:
                     continue
-                yield entry_notes(cx=inv_cx, order=order, level=level, onset=onset,
-                                  prov=f"inv{axis}.b{entry.bar}", displace=displace), coord
+                yield supported(cx=inv_cx, block=entry_notes(
+                    cx=inv_cx, order=order, level=level, onset=onset, prov=f"inv{axis}.b{entry.bar}",
+                    displace=displace), order=order, onset=onset, last=last, prov=f"inv{axis}.b{entry.bar}"), coord
 
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
@@ -169,14 +184,14 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
     inversion, deploy-or-substitute), then the plain statement progression as the device's substitute
     and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
 
-    ``last`` (each voice's last sounding pitch before the entry) reaches only the stretto's DWELL
-    (#0430); statements and inversions carry no held tone, so their candidates do not depend on the
-    prefix and a station's novelty-blind ``Unplaceable`` probe -- which passes an EMPTY ``last`` --
-    still enumerates a SUPERSET of what any prefix admits."""
+    ``last`` (each voice's last sounding pitch before the entry) reaches the stretto's DWELL (#0430) and a
+    four-part weave's FREE part (``weave_free``), whose support never refuses (it rests where no tone is lawful),
+    so a statement's candidates are the same with any ``last`` and a station's novelty-blind ``Unplaceable`` probe
+    -- which passes an EMPTY ``last`` -- still enumerates a SUPERSET of what any prefix admits."""
     if entry.treatment == "stretto":
         yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
     if entry.treatment == "inversion":
-        yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used)
-    yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used)
+        yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+    yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
 
 

@@ -61,7 +61,7 @@ def planned_apex(*, cx: WeaveComplex, register_apex: dict[int, int]) -> dict[int
     arch reaches in each voice, never above what the instrument can sound. The seat honours it
     (``weave_place.seat_to_apex``) and the perforation check reads it (``weave_register_check``); the
     two share this one definition so they never drift."""
-    return {v: min(register_apex[v], cx.compass[v][1]) for v in range(len(cx.lines))}
+    return {v: min(register_apex[v], cx.compass[v][1]) for v in cx.parts.order}
 
 
 def complex_from_scoring(

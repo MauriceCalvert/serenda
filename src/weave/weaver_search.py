@@ -107,7 +107,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     instead of restarting at the floor of its lane (#0430). The novelty-blind stream a FIXED station
     is probed with passes an EMPTY map, which drops the reach bound and so enumerates a superset:
     ``Unplaceable`` stays a proof."""
-    n: int = len(cx.lines)
+    n: int = len(cx.parts.order)   # the exposition states the subject once in every part
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     half: Fraction = bar / 2
     if k < n:
@@ -116,9 +116,10 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
         # answer's grid slot at this very downbeat is the HOME key by design (its head answers at
         # the fourth), and reading it there made the answer an exact octave copy of the subject.
         at: WeaveComplex = station_at_key(cx=cx, key=entries[k].local_key)
-        stream = exposition_candidates(cx=at, entries=entries, k=k, onset=onset, used=used)
+        stream = exposition_candidates(cx=at, entries=entries, k=k, onset=onset, used=used,
+                                       last=last_pitches(prefix))
         fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
-            exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset()))
+            exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset(), last={}))
         return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid)
     cursor: Fraction = _end(prefix)
     last: dict[int, int] = last_pitches(prefix)
@@ -198,7 +199,7 @@ def weave_itinerary(
     block's STATION key AND, per note, the raise each slot warrants (#0411, ``weave_station_key``
     and ``weave_alteration``). Omitting it weaves every block in ``cx.key`` with no alteration, the
     pre-station behaviour the grid-free frame/prototype path keeps."""
-    n: int = len(cx.lines)
+    n: int = len(cx.parts.order)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
     budget: list[int] = [_NODE_CAP]
     body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid)

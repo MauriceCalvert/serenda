@@ -40,7 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO
+from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO, WEAVE_LINE_COUNT
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import (
     PRIZES_MANIFEST, frame_dirname, library_root)
@@ -142,7 +142,7 @@ class DcpSubjectSource:
         # countersubjects were chosen for their line (sg_engaging_subjects_solution.md 4.6).
         frame_dir: str = frame_dirname(
             metre=tuple(brief.metre), bars=brief.subject_length_bars,
-            harmonic_rhythm=brief.harmonic_rhythm, voice_count=brief.voice_count,
+            harmonic_rhythm=brief.harmonic_rhythm, voice_count=min(brief.voice_count, WEAVE_LINE_COUNT),
             invertible=brief.invertible,
         )
         # WHICH library the pin reads (operator ruling 2026-09-19): the swept `committed` tree by

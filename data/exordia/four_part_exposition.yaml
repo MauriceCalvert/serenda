@@ -1,0 +1,21 @@
+name: four_part_exposition
+voice_count: [4, 4]
+description: >
+  Four-part (S-A-T-B) exposition for the four-voice fugue (fugue4). The subject
+  migrates down through the four parts, subject and answer alternating as in
+  Bach's four-voice fugues: voice 0 states the subject, voice 1 answers (with
+  voice 0's counter-subject), voice 2 states the subject (the upper two carrying
+  the two counter-subjects), then voice 3 answers while voices 2 and 1 carry the
+  counter-subjects. The complex has three lines (the 4-4_1bar_bar_3v frame), so
+  at the fourth entry voice 0 has no line of the complex: it is the free part,
+  which the weave fills as the harmony's support (weave_entry).
+events:
+  - {voice: 0, material: subject, onset: "0"}
+  - {voice: 1, material: answer, onset: subject_end}
+  - {voice: 0, material: counter_subject_with_answer, onset: subject_end}
+  - {voice: 2, material: subject, onset: answer_end}
+  - {voice: 1, material: counter_subject, onset: answer_end}
+  - {voice: 0, material: counter_subject_2, onset: answer_end}
+  - {voice: 3, material: answer, onset: third_entry_end}
+  - {voice: 2, material: counter_subject_with_answer, onset: third_entry_end}
+  - {voice: 1, material: counter_subject_2, onset: third_entry_end}

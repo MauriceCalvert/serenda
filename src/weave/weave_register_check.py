@@ -40,7 +40,7 @@ def apex_perforations(*, cx: WeaveComplex, apex: dict[int, int]) -> list[Perfora
     out: list[Perforation] = []
     for line in cx.lines:
         best: Perforation | None = None
-        for voice in range(len(cx.lines)):
+        for voice in cx.parts.order:
             if not seatable(line=line, key=cx.key, level=0, band=cx.compass[voice]):
                 continue
             excess: int = min_apex_excursion(line=line, key=cx.key, level=0,
