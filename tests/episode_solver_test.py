@@ -1059,32 +1059,33 @@ class CheckSolveEpisodePair:
         return leader, follower
 
     def check_register_costs_use_realised_frame(self) -> None:
-        """The pairwise spacing and crossing costs must be measured at
+        """The pairwise spacing cost must be measured at
         `base_pos + pl`, not the raw pl. Two solves of the SAME pinned pls
         differing only in the follower's anchor (`reg_off`) must differ in
-        total cost by exactly the realised-frame spacing+crossing delta.
+        total cost by exactly the realised-frame spacing delta.
         FALSIFIES the #0059 fix: drop the offset and both solves read the raw
         pl frame, the costs coincide, and this delta collapses to zero.
 
         The fixture pins the follower ABOVE the leader at the interior position
         (a crossing), so both solves run with `enforce_no_cross=False`: the hard
         temporal veto (L004/#0318) would otherwise make the crossed pair
-        infeasible, and `voice_crossing_cost` is exactly the consort-path
-        (enforce_no_cross=False) soft term this test measures in the realised
-        frame."""
+        infeasible. Since stage M4 a distinct pair's crossing carries NO price
+        (A2, L004), and each vertical is oriented by its own pitches (A1) -- the
+        follower sounds above under either anchor here, so every oriented term
+        agrees and the delta is the spacing alone."""
         cfg: SolverConfig = load_solver_config()
         reg_off: int = 5
         out_off = solve_episode_pair(
             *self._reg_frame_pair(follower_base_pos=reg_off),
             metre=(4, 4), mode="major",
             phrase_position_start=0.0, phrase_position_end=0.0,
-            enforce_no_cross=False,
+            enforce_no_cross=False, collision_beats=1,
         )
         out_zero = solve_episode_pair(
             *self._reg_frame_pair(follower_base_pos=0),
             metre=(4, 4), mode="major",
             phrase_position_start=0.0, phrase_position_end=0.0,
-            enforce_no_cross=False,
+            enforce_no_cross=False, collision_beats=1,
         )
         assert out_off is not None and out_zero is not None
         lr_off, _fr_off = out_off
@@ -1093,18 +1094,11 @@ class CheckSolveEpisodePair:
         assert lr_off.pitch_levels == (0, 1)
         assert _fr_off.pitch_levels == (0, 2)
         assert lr_zero.pitch_levels == (0, 1)
-        # The only frame-dependent terms are the pairwise spacing + crossing
-        # at the single non-seed position (leader pl 1, follower pl 2).
+        # The only frame-dependent term is the pairwise spacing at the single
+        # non-seed position (leader pl 1, follower pl 2).
         delta_expected: float = (
             spacing_cost(follower_pl=2 + reg_off, leader_pl=1, config=cfg)
-            + voice_crossing_cost(
-                follower_pl=2 + reg_off, leader_pl=1, is_above=True, config=cfg,
-            )
-        ) - (
-            spacing_cost(follower_pl=2, leader_pl=1, config=cfg)
-            + voice_crossing_cost(
-                follower_pl=2, leader_pl=1, is_above=True, config=cfg,
-            )
+            - spacing_cost(follower_pl=2, leader_pl=1, config=cfg)
         )
         assert delta_expected != 0.0, "fixture must move the frame-dependent cost"
         assert lr_off.total_cost - lr_zero.total_cost == pytest.approx(

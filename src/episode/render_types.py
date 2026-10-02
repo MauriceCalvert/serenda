@@ -118,6 +118,13 @@ class _EpisodeContext:
             f"(a test: tests/formed_scoring.formed)")
         return self.scoring.formation
 
+    def collision_beats(self, leader: int, follower: int) -> int | None:
+        """The pair's COLLISION bound where its two parts are two players (the formation's
+        `collision_max_beats`), else None: the one body test the pair solve's distinct-pair
+        readers key on (stage M4; S64 enforced per PAIR, never scoring-wide)."""
+        bodies = self.scoring.voice_bodies()
+        return None if bodies[leader] == bodies[follower] else self.formation.collision_max_beats
+
     def is_above(self, v: int) -> bool:
         """Whether *v*, a member of the planned pair, sits ABOVE the other member (the
         orientation rule: `Formation.partner_side`, a body's declared order within a body,

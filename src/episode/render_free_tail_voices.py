@@ -344,7 +344,7 @@ def _free_tail_pair_voices(
     pl_hi_l: int,
     tail_onset: Fraction,
     bar_length: Fraction,
-    enforce_no_cross: bool = True,
+    collision_beats: int | None = None,
     tracer: Tracer = NULL_TRACER,
 ) -> tuple[SolverResult, SolverResult]:
     """Co-optimise the leader and follower tails via the joint pair solve
@@ -354,9 +354,10 @@ def _free_tail_pair_voices(
     the solver's search emptied and which hard constraints emptied it (D003,
     #0377). Returns the realised (leader, follower) results.
 
-    `enforce_no_cross` (False for a distinct-body consort) hands the pair solve
-    its temporal non-crossing veto so the directed tail is steered around a
-    crossing rather than realised crossed. `leader_is_above` / `follower_is_above`
+    *collision_beats* (the formation's bound on a distinct-body pair, None on a shared one,
+    `_EpisodeContext.collision_beats`) selects the pair solve's rules: a shared pair's
+    temporal non-crossing veto steers the directed tail around a crossing; a distinct
+    pair crosses freely under the collision veto (stage M4). `leader_is_above` / `follower_is_above`
     are each line's side of the other, which the caller reads off the planned pair's
     orientation (`_EpisodeContext.is_above`, `Formation.partner_side`)."""
     # Each window tried, with the deaths the solver reported at it -- read only on a rejection.
@@ -399,7 +400,8 @@ def _free_tail_pair_voices(
             phrase_position_start=_TAIL_PHRASE_START,
             phrase_position_end=_TAIL_PHRASE_END,
             infeasible_out=deaths,
-            enforce_no_cross=enforce_no_cross,
+            enforce_no_cross=collision_beats is None,
+            collision_beats=collision_beats,
         )
 
     escalated_tail: tuple[

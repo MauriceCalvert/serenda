@@ -19,6 +19,7 @@ from common.domain import GeneratedSubjectPair
 from counterpoint.certify import triple_lines
 from weave.weave_line import WeaveLine
 from weave.weave_parts import WeaveParts
+from weave.weave_veto import WeaveVeto
 
 Band = tuple[int, int]
 _NAMES: tuple[str, ...] = ("S", "CS1", "CS2")
@@ -40,6 +41,9 @@ class WeaveComplex:
     # seats to the apex (top <= apex within the compass) instead of the tessitura centre -- the
     # register plan (None = the tables' unbounded certification, seated nearest the centre).
     apex: dict[int, int] | None = None
+    # The woven FUSION / COLLISION veto (stage M4, `weave.weave_veto`): the pairs of players it binds and the
+    # formation's bounds. None on a scoring-free complex (the certified examples, a test).
+    veto: WeaveVeto | None = None
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
@@ -161,11 +165,11 @@ def pair_material(pair: GeneratedSubjectPair) -> tuple:
 
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
-    centres: dict[int, int], parts: WeaveParts,
+    centres: dict[int, int], parts: WeaveParts, veto: WeaveVeto | None = None,
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
     weave material (``pair_material``) and its parts, and nothing else."""
     lines, key, metre = pair_material(pair)
     return WeaveComplex(
         lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
-        key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts)
+        key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto)

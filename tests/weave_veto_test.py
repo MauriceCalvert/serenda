@@ -1,0 +1,48 @@
+"""weave.weave_veto: the woven path's fusion and collision veto (stage M4; nvoice_parts.md S5.3's woven row).
+
+MUST REJECT: a vetoed pair that collides admitted; a vetoed pair that fuses for bars admitted; the veto biting a pair it
+was not given; a selector that vetoes a pair on a shipped formation (none has a home group, so the woven notes stay
+byte-identical until T1d widens the selector).
+"""
+from fractions import Fraction
+
+from common.domain import Note
+from common.formation_load import load_formation
+from common.testing.dto_builders import a_instrument, a_scoring
+from tests.formed_scoring import formed
+from weave.weave_veto import WeaveVeto, veto_faults, weave_veto
+
+_Q = Fraction(1, 4)
+_VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1)
+
+
+def _line(voice: int, pitches: list[int], offset: Fraction = Fraction(0)) -> list[Note]:
+    return [Note(pitch=p, onset=offset + _Q * i, duration=_Q, voice=voice, degree=1) for i, p in enumerate(pitches)]
+
+
+def check_a_vetoed_pair_that_collides_is_refused() -> None:
+    notes = _line(0, [67] * 4) + _line(1, [67] * 4) + _line(2, [48] * 4)
+    assert veto_faults(notes=notes, metre=(4, 4), veto=_VETO)
+    assert not veto_faults(notes=notes, metre=(4, 4), veto=WeaveVeto(pairs=((1, 2),), fusion_max_bars=1,
+                                                                     collision_max_beats=1)), "only its own pairs"
+
+
+def check_a_vetoed_pair_that_fuses_for_bars_is_refused() -> None:
+    upper = [72, 74, 76, 77, 79, 77, 76, 74, 72, 74, 76, 77]
+    notes = _line(0, upper) + _line(1, [p - 3 for p in upper])
+    assert veto_faults(notes=notes, metre=(4, 4), veto=_VETO)
+
+
+def check_apart_lines_and_no_veto_admit_the_surface() -> None:
+    notes = _line(0, [72, 76, 74, 79]) + _line(1, [48, 50, 47, 45], offset=_Q / 2)
+    assert not veto_faults(notes=notes, metre=(4, 4), veto=_VETO)
+    assert not veto_faults(notes=_line(0, [67] * 4) + _line(1, [67] * 4), metre=(4, 4), veto=None)
+
+
+def check_no_shipped_formation_vetoes_a_woven_pair() -> None:
+    for name in ("trio_3", "obbligato_1", "duo_2", "keyboard_2"):
+        assert load_formation(name).shared_home_pairs() == (), name
+    scoring = formed(a_scoring(assignments={i: a_instrument(name=f"p{i}", body=f"player_{i + 1}") for i in range(3)}),
+                     formation="trio_3")
+    veto = weave_veto(scoring)
+    assert veto is not None and veto.pairs == ()

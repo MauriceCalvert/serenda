@@ -57,6 +57,8 @@ from episode.rhythm_transform import (
 from episode.solver_infeasibility import SolveDeath
 from episode.voice_leading import line_clears_constant
 from tracer import Tracer
+from episode.solver_pair_distinct import parks_on
+from theory.metre import beat_length
 
 
 @dataclass(frozen=True)
@@ -169,16 +171,16 @@ def _pedal_clears_leader(
     declared order, must not sound below the lower).
 
     A distinct-body pair (a consort) may invert register freely -- crossing is
-    idiomatic there, not a fault -- so the pedal always clears. Otherwise the leader's
+    idiomatic there, not a fault -- so the pedal clears unless the leader COLLIDES with
+    it: parks on the pedal's pitch, one run of attacks, longer than the formation's
+    `collision_max_beats` beats (stage M4; the pedal rep bypasses the pair DP's own
+    collision veto). Otherwise the leader's
     realised natural MIDI is read off the SAME seated anchor the emit path stores
     (render_repetition_store: opening_octave + seat), and the constant pedal off its
     own (degree, octave); the pedal clears iff the upper of the two (the leader when it
     sits above the pedal's part, `ctx.is_above`) stays at or above the lower across the
     whole line (`>=`; a unison is not a crossing)."""
     assert lead.result is not None
-    bodies: dict[int, str] = ctx.scoring.voice_bodies()
-    if bodies.get(frame.leader_voice) != bodies.get(frame.follower_voice):
-        return True
     leader_base: int = (
         sl.leader_anchor_oct + lead.seat
     ) * 7 + (sl.upper_opening - 1)
@@ -193,6 +195,10 @@ def _pedal_clears_leader(
         pl=0, base_pos=pedal_octave * 7 + (pedal_degree - 1),
         root_pc=ctx.root_pc, scale=ctx.scale,
     )[2]
+    bound: int | None = ctx.collision_beats(frame.leader_voice, frame.follower_voice)
+    if bound is not None:
+        return not parks_on(leader_midis=leader_midis, grid=lead.grid.positions, pitch=pedal_midi,
+                            limit=beat_length(metre=ctx.metre) * bound)
     return line_clears_constant(
         leader_midis=leader_midis, pedal_midi=pedal_midi,
         leader_above=ctx.is_above(frame.leader_voice),
@@ -259,6 +265,7 @@ def _joint_solve(
             boundary=boundary,
             infeasible_out=deaths,
             enforce_no_cross=not sl.is_consort,
+            collision_beats=ctx.collision_beats(frame.leader_voice, frame.follower_voice),
         )
 
     escalated_pair: tuple[

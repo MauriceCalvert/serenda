@@ -87,6 +87,10 @@ realised by a constraint solver rather than by a template.
 - `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve). The pair solve's
   non-crossing veto covers the SEED too (`_crossed_seed_death`): a crossed seed has no path to
   steer to, so it refuses the solve and the transform back-off carries on.
+- `solver_pair_distinct.py` — the pair solve on a DISTINCT-BODY pair (stage M4): each vertical oriented by its
+  own sounding pitches, and the COLLISION steering (a joint unison after a joint unison, a unison held past the
+  formation's bound; `parks_on` for the dominant-pedal rep). The emit gate (`render_finalise`) asserts fusion
+  and collision with the checker's `part_faults`.
 - `solver_pinning.py` — where a voice's skeleton pins a re-strike (two adjacent hard knots on one
   pitch level): the one place the anti-stasis vetoes (HC1 / leader repeat, and the R015 step-down
   after a repeat) yield, since the voice has no alternative candidate there (#0377).

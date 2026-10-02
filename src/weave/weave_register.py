@@ -17,6 +17,7 @@ register is a fixed instrument compass, constant per bar; a frame would vary it 
 from common.domain import GeneratedSubjectPair, Scoring
 from weave.weave_complex import Band, WeaveComplex, from_pair
 from weave.weave_parts import WeaveParts, weave_parts
+from weave.weave_veto import weave_veto
 
 
 def window(*, scoring: Scoring, voice: int, bar: int) -> tuple[Band, Band, int]:
@@ -61,4 +62,5 @@ def complex_from_scoring(*, pair: GeneratedSubjectPair, scoring: Scoring) -> Wea
     voices: tuple[int, ...] = tuple(sorted(scoring.assignments))
     compass, bands, centres = register_dicts(scoring=scoring, voices=voices)
     parts: WeaveParts = weave_parts(scoring)
-    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts)
+    return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts,
+                     veto=weave_veto(scoring))

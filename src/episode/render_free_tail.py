@@ -168,10 +168,7 @@ def _render_free_tail(
             pl_lo_u=openings.pl_lo_u, pl_hi_u=openings.pl_hi_u,
             pl_lo_l=openings.pl_lo_l, pl_hi_l=openings.pl_hi_l,
             tail_onset=tail_onset, bar_length=ctx.bar_length,
-            enforce_no_cross=(
-                ctx.scoring.voice_bodies()[leader_voice]
-                == ctx.scoring.voice_bodies()[follower_voice]
-            ),
+            collision_beats=ctx.collision_beats(leader_voice, follower_voice),
             tracer=tracer,
         )
         follower_free_grid = grids.follower_free_grid

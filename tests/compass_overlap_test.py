@@ -4,16 +4,15 @@ pinned into separate octaves and the generator is forced into parallel perfects
 (D013). `_assert_compass_overlap` fails fast BEFORE generation with a message that
 names the offending pair -- no seed can rescue a compass mismatch. A grammar that
 does not interweave (`min_voice_overlap_semitones = 0`) is skipped. Adjacent = consecutive
-in the formation's vertical order, across bodies (`imitative_parts.vertical_order`,
-nvoice_parts.md S10.6 item 121; the parts core's K10), so every scoring here carries its
-formation, whose bodies are its instruments'.
+in the formation's vertical order WITHIN one body (`imitative_parts.vertical_order`; stage M4,
+nvoice_parts.md S10.6 item 121): two players are never compared -- distinct bodies cross or
+keep apart freely -- so every scoring here carries its formation.
 
-The fixtures it must reject / accept (CLAUDE.md testing rule): oboe over a
-contrabass violone (0 st) rejected; violin over cello (19 st) accepted; and a
-non-interweaving grammar accepts even the 0-st pairing. Three players: only ADJACENT
-parts are compared (the outer pair may be disjoint), and the adjacent pair that shares no
-band is the one named. Refused by name: a scoring with no formation, and a formation whose
-body order contradicts its part order (its vertical order is T1's).
+The fixtures it must reject / accept (CLAUDE.md testing rule): one player's two hands that
+share no band rejected, naming them and never the other player; violin over cello accepted;
+oboe over a contrabass violone (0 st, two players) accepted since M4; a trio of three
+players never compared; a non-interweaving grammar skipped. Refused by name: a scoring with
+no formation, and a formation whose body order contradicts its part order (T1's).
 """
 from dataclasses import replace
 
@@ -41,17 +40,26 @@ def _trio(*lines: tuple[str, int, int]) -> Scoring:
                   formation="trio_3")
 
 
-def check_imitative_rejects_non_overlapping_compass() -> None:
-    # oboe (60-84) over a contrabass violone (26-60): they touch at 60 but share no
-    # band -> 0 st overlap -> an imitative piece cannot interweave them.
-    scoring = _pairing(("oboe", 60, 84), ("violone", 26, 60))
-    g = a_composable_genre()
+def check_one_players_parts_that_share_no_band_are_rejected() -> None:
+    # obbligato_1: a solo flute and one keyboard's two hands. The hands (one player) share
+    # no band -> rejected, naming the hands; the solo (another player) is never compared.
+    scoring = formed(a_scoring(assignments={
+        0: a_instrument(name="flute", sounding_low=60, sounding_high=96, body="player_1"),
+        1: a_instrument(name="right_hand", sounding_low=72, sounding_high=96, body="keyboard"),
+        2: a_instrument(name="left_hand", sounding_low=30, sounding_high=50, body="keyboard")}),
+        formation="obbligato_1")
     with pytest.raises(AssertionError) as exc:
-        _assert_compass_overlap(brief=a_brief(genre=g), scoring=scoring)
+        _assert_compass_overlap(brief=a_brief(genre=a_composable_genre()), scoring=scoring)
     msg: str = str(exc.value)
-    assert "compass must overlap" in msg, msg
-    assert "oboe" in msg and "violone" in msg, msg
-    assert "only overlap by 0 semitones" in msg, msg
+    assert "compass must overlap" in msg and "right_hand" in msg and "left_hand" in msg, msg
+    assert "flute" not in msg, msg
+
+
+def check_two_players_are_never_compared() -> None:
+    # Stage M4: oboe (60-84) over a contrabass violone (26-60) share no band, but they are
+    # two players -- distinct bodies cross or keep apart freely, so the duo composes.
+    _assert_compass_overlap(brief=a_brief(genre=a_composable_genre()),
+                            scoring=_pairing(("oboe", 60, 84), ("violone", 26, 60)))  # no raise
 
 
 def check_imitative_accepts_overlapping_compass() -> None:
@@ -77,16 +85,11 @@ def check_non_interweaving_grammar_skips_the_check() -> None:
     )  # no raise
 
 
-def check_three_players_compare_only_adjacent_parts() -> None:
-    """The outer pair (60-84 over 36-58) shares no band, but each part overlaps its neighbour in the vertical
-    order, so the trio interweaves; move the middle part out of the lower one's band and that pair is named."""
+def check_three_players_are_never_compared() -> None:
+    """Stage M4: trio_3 is three players, so even an adjacent pair that shares no band composes."""
     brief = a_brief(genre=a_composable_genre())
     _assert_compass_overlap(brief=brief, scoring=_trio(("flute", 60, 84), ("viola", 48, 76), ("bassoon", 36, 58)))
-    with pytest.raises(AssertionError) as exc:
-        _assert_compass_overlap(
-            brief=brief, scoring=_trio(("flute", 60, 84), ("violin", 58, 88), ("bassoon", 36, 58)))
-    msg: str = str(exc.value)
-    assert "violin" in msg and "bassoon" in msg and "flute" not in msg, msg
+    _assert_compass_overlap(brief=brief, scoring=_trio(("flute", 60, 84), ("violin", 58, 88), ("bassoon", 36, 58)))
 
 
 def check_a_formation_less_scoring_is_refused() -> None:

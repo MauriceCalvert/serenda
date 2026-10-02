@@ -18,10 +18,12 @@ from typing import TYPE_CHECKING
 
 from checker.piece_checker import is_parallel_perfect_pair
 from theory.harmony import diatonic_pos_to_midi
+from theory.metre import beat_length
 from theory.sg_constants import CONSONANT_INTERVAL_CLASSES
 
 from episode.solver_infeasibility import SolveDeath, VoiceAtDeath, solve_death, sounding
 from episode.solver_pinning import pinned_restrike_mask, softened_knots
+from episode.solver_pair_distinct import collides, oriented
 from episode.voice_leading import is_crossed
 from episode.solver_constraints import (
     _dissonance_treated,
@@ -39,7 +41,6 @@ from episode.solver_costs import (
     pitch_return_cost,
     spacing_cost,
     step_cost,
-    voice_crossing_cost,
     zigzag_cost,
 )
 from episode.solver_types import (
@@ -196,6 +197,7 @@ def solve_episode_pair(
     boundary: PairBoundary | None = None,
     infeasible_out: list[SolveDeath] | None = None,
     enforce_no_cross: bool = True,
+    collision_beats: int | None = None,
 ) -> tuple[SolverResult, SolverResult] | None:
     """Co-optimise both episode voices on the merged grid.
 
@@ -224,7 +226,18 @@ def solve_episode_pair(
     refuses the solve outright (`_crossed_seed_death`). It is threaded False from a
     distinct-body consort caller, where register inversion between independent
     instruments is idiomatic and must not be vetoed.
+
+    A DISTINCT pair (stage M4, `episode.solver_pair_distinct`; *collision_beats* its
+    formation's `collision_max_beats`, given exactly when `enforce_no_cross` is False):
+    each vertical is oriented by its own sounding pitch levels (A1), crossing carries
+    no price (A2: L004, distinct bodies cross freely), and a COLLISION -- a joint
+    attack in unison after a joint unison, or a unison held past the bound -- is
+    pruned like any hard veto.
     """
+    assert (collision_beats is not None) == (not enforce_no_cross), (
+        f"solve_episode_pair: a distinct pair (enforce_no_cross False) carries its formation's "
+        f"collision bound and a shared pair none; got enforce_no_cross={enforce_no_cross}, "
+        f"collision_beats={collision_beats} (render_repetition_solve threads both from the pair's bodies)")
     cfg: SolverConfig = config if config is not None else load_solver_config()
 
     # --- per-voice grids (reuse the single-voice builder) ---
@@ -396,6 +409,9 @@ def solve_episode_pair(
         for pl in range(f_low, f_high + 1)
     }
 
+    # The distinct pair's collision steering reads which merged positions both voices attack, and its bound.
+    joint: list[bool] = [o in l_onset_idx and o in f_onset_idx for o in merged]
+    held_limit: Fraction = beat_length(metre=metre) * (collision_beats or 0)
     cost_map: list[dict[PairState, float]] = [{} for _ in range(n)]
     pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
     cost_map[0][seed] = 0.0
@@ -445,7 +461,7 @@ def solve_episode_pair(
         # reg_off is solve-constant. Same per-column reuse argument, same
         # byte-identical accumulation (each value added at its original point).
         motion_memo: dict[tuple[int, int, int, int], float] = {}
-        geom_memo: dict[tuple[int, int], tuple[float, float]] = {}
+        geom_memo: dict[tuple[int, int], float] = {}
         # Per-column veto census (D003, #0377): how many transitions each hard constraint
         # rejected here, reported only if this column empties (solver_infeasibility). A
         # transition counts against the first veto that fires; counting never feeds a veto,
@@ -459,6 +475,7 @@ def solve_episode_pair(
         n_parallel: int = 0
         n_similar: int = 0
         n_cadence: int = 0
+        n_collision: int = 0
 
         for st, base_cost in cost_map[p - 1].items():
             l_pp, l_pv, f_pp, f_pv = st
@@ -500,14 +517,30 @@ def solve_episode_pair(
                     ):
                         n_crossing += 1
                         continue
+                    if not enforce_no_cross and collides(
+                        p=p, state=st, unison_now=l_c == f_c_reg, joint_now=l_att and f_att,
+                        onsets=merged, joint=joint, reg_off=reg_off, pred_map=pred_map,
+                        held_limit=held_limit,
+                    ):
+                        n_collision += 1
+                        continue
 
                     f_c_deg: int = f_deg[f_c]
 
                     # Oriented vertical (lower voice up): consonance/perfect
                     # class is direction-sensitive, so measure from whichever
-                    # voice is the register bass to the voice above it. The
-                    # leader's register contract (is_above) fixes the order.
-                    if leader.is_above:
+                    # voice is the register bass to the voice above it. On a
+                    # shared pair the leader's register contract (is_above)
+                    # fixes the order (its crossed states are pruned above); on a
+                    # distinct pair each vertical by its own sounding pitches (M4 A1).
+                    if not enforce_no_cross:
+                        up_c_deg, lo_c_deg = oriented(
+                            leader_deg=l_c_deg, follower_deg=f_c_deg, leader_pl=l_c,
+                            follower_pl_reg=f_c_reg, leader_above=leader.is_above)
+                        up_pv_deg, lo_pv_deg = oriented(
+                            leader_deg=l_pv_deg, follower_deg=f_pv_deg, leader_pl=l_pv,
+                            follower_pl_reg=f_pv + reg_off, leader_above=leader.is_above)
+                    elif leader.is_above:
                         up_c_deg, lo_c_deg = l_c_deg, f_c_deg
                         up_pv_deg, lo_pv_deg = l_pv_deg, f_pv_deg
                     else:
@@ -687,22 +720,16 @@ def solve_episode_pair(
                         and curr_iv in PERFECT_INTERVAL_CLASSES
                     ):
                         c += cfg.direct_perfect_cost
-                    # Spacing + crossing depend only on the realised candidate
-                    # pair; memoise the pair and add each at its original point.
+                    # Spacing depends only on the realised candidate pair; memoised.
+                    # (No crossing price: a shared pair's crossed states are pruned
+                    # above, where it was provably 0, and a distinct pair crosses
+                    # freely -- M4 A2, L004.)
                     gkey: tuple[int, int] = (l_c, f_c)
-                    geom: tuple[float, float] | None = geom_memo.get(gkey)
+                    geom: float | None = geom_memo.get(gkey)
                     if geom is None:
-                        geom = (
-                            spacing_cost(
-                                follower_pl=f_c_reg, leader_pl=l_c, config=cfg,
-                            ),
-                            voice_crossing_cost(
-                                follower_pl=f_c_reg, leader_pl=l_c,
-                                is_above=leader.is_above, config=cfg,
-                            ),
-                        )
+                        geom = spacing_cost(follower_pl=f_c_reg, leader_pl=l_c, config=cfg)
                         geom_memo[gkey] = geom
-                    c += geom[0]
+                    c += geom
                     # Perfect consonance on a strong beat (soft taste cost), plus the W4
                     # beat-octave price: an octave/unison on consecutive BEATS (the one beat
                     # model, never classify_beat's strong ones) with a voice moving between
@@ -717,11 +744,6 @@ def solve_episode_pair(
                         leader_pl=l_c, follower_pl=f_c, leader_degrees=l_deg,
                         follower_degrees=f_deg, config=cfg,
                     )
-                    # Voice crossing: is_above means the LEADER sounds above
-                    # the follower (the kernel's contract). Measured in the
-                    # realised frame so an actual register inversion is seen
-                    # even when the voices anchor in different octaves (#0059).
-                    c += geom[1]
                     # Dissonance soft cost on the departed vertical (oriented),
                     # attributed to the resolver (the voice attacking now).
                     # Weak/moderate dissonances stay soft; the strong-beat
@@ -777,6 +799,7 @@ def solve_episode_pair(
                     leader_repeat=n_leader_repeat, follower_repeat=n_follower_repeat,
                     suspension_resolution=n_resolution, parallel_perfect=n_parallel,
                     similar_leap_to_perfect=n_similar, cadence_dissonance=n_cadence,
+                    collision=n_collision,
                 ))
             return None
         cost_map[p] = curr_cost

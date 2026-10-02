@@ -226,6 +226,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   `derivation_pool.py`, `derivation_scheduler.py`, `derivation_regions.py`, test-only since their
   Form `prelude_derivation` was deleted at T1 -- and its written-out mordent `ornament_cell` were
   deleted at the parts core's K3, address-or-delete.)
+- `entry_planner_veto.py` — the entry grid's distinct-pair veto (stage M4): fusion and collision the grid's first
+  rank term, a best candidate that still carries one refused.
 - `entry_planner*.py` — bars, voices, treatments, registers and explicit octaves for every
   entry: the lead schedule, per-span placement across exposition / development / peroration,
   key-arrival alignment, register fitting, the seam context and the realisation gate with its

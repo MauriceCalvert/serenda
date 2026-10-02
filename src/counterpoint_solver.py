@@ -85,6 +85,7 @@ class CounterpointSolver(typing.Protocol):
         boundary: PairBoundary | None = None,
         infeasible_out: list[SolveDeath] | None = None,
         enforce_no_cross: bool = True,
+        collision_beats: int | None = None,
     ) -> tuple[SolverResult, SolverResult] | None: ...
 
 

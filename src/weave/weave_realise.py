@@ -29,6 +29,7 @@ from weave.weave_register import complex_from_scoring, planned_apex
 from weave.weave_register_check import apex_perforations
 from weave.weave_rest_pass import grammar_rest_pass
 from weave.weaver import weave
+from weave.weave_veto import veto_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -73,4 +74,8 @@ def realise_notes(
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
+    vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)
+    assert not vetoed, (
+        f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
+        f"search's gate admits no such block (weave_veto, stage M4); the rest pass produced it (L030)")
     return to_notes(woven, cx.key), body.strettos

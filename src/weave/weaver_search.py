@@ -37,6 +37,7 @@ from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
 from weave.weaver_search_steps import Unplaceable, _end, _next_chunk, recorded
 from weave.weaver_station import entry_candidates
+from weave.weave_veto import veto_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -59,8 +60,10 @@ def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> 
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     since: Fraction = min(p.onset for p in block) - _GATE_WINDOW_BARS * bar
     window: list[Placed] = [p for p in prefix if p.off > since] + block
-    return not gate_faults(notes=to_notes(surface_sorted(window), cx.key), metre=cx.metre,
-                           compass=cx.compass)
+    notes = to_notes(surface_sorted(window), cx.key)
+    # The pair gate, then the woven fusion / collision veto on the complex's vetoed pairs (stage M4).
+    return not gate_faults(notes=notes, metre=cx.metre, compass=cx.compass) and not veto_faults(
+        notes=notes, metre=cx.metre, veto=cx.veto)
 
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],

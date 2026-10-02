@@ -197,7 +197,8 @@ def _build_rep_slice(
     phrase_end = (r + 1) / max(spec.repetition_count, 1)
     leader_base_pos: int = leader_anchor_oct * 7 + (upper_opening - 1)
     follower_base_pos: int = follower_anchor_oct * 7 + (lower_opening - 1)
-    is_consort: bool = len(set(scoring.voice_bodies().values())) > 1
+    # The PAIR's body test (stage M4: S64 per pair, never scoring-wide): two players.
+    is_consort: bool = scoring.voice_bodies()[leader_voice] != scoring.voice_bodies()[follower_voice]
     return _RepSlice(
         upper_dur=upper_dur, lower_dur=lower_dur,
         upper_deg=upper_deg, upper_pls=upper_pls,

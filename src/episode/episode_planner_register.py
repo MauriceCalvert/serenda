@@ -7,7 +7,7 @@ episode_planner for M008 size.
 """
 from __future__ import annotations
 
-from common.constants_formation import SIDE_ABOVE
+from common.constants_formation import PAIR_SHARED
 from common.domain import DramaturgicArc, Instrument, Scoring
 from common.domain_formation import Formation
 from common.imitative_parts import vertical_order
@@ -32,21 +32,12 @@ _PROXIMITY_GAP_MAX: int = 16
 _MIN_VOICE_GAP: int = 3
 
 
-def _voice_register(
-    inst: Instrument,
-    voice_count: int,
-    tension: float,
-    *,
-    pull_to_middle: bool,
-    pulls_down: bool,
-) -> tuple[int, int]:
+def _voice_register(inst: Instrument, tension: float) -> tuple[int, int]:
     """Register band for one voice at a given tension.
 
     Interpolates width between instrument mid-register (tension 0) and a
-    wider apex band (tension 1), optionally pulls the two voices' centres
-    toward the texture middle (`pull_to_middle`: DOWN for the voice that sits
-    above its partner, `pulls_down`, else up), and enforces the minimum
-    width floor.
+    wider apex band (tension 1), centred on the instrument's own planning band,
+    and enforces the minimum width floor.
     """
     # Registers budget against the tessitura band (#0018 ceiling,
     # v1_5 OD-C floor), not the absolute compass; the hard range
@@ -55,19 +46,11 @@ def _voice_register(
     hi: int = inst.planning_high()
     rng: int = hi - lo
     centre: int = (lo + hi) // 2
-    # Pull the two voices' centres a sixth of their range toward the texture
-    # middle so the solver keeps them close for imitative dialogue. This is a
-    # CONSORT device -- two distinct instruments that otherwise sit far apart.
-    # A two-hand keyboard shares one physical body and its hands already have
-    # deliberately separated tessiture, so the caller disables the pull there
-    # (finding 0169): on the keyboard the pull dragged the right hand down and
-    # the left hand up into their single overlap octave, where a voice-exchange
-    # sat a 2nd/3rd apart and smeared -- a texture with no precedent in Bach's
-    # two-part inventions (the hands sit a median octave-plus apart and never
-    # smear a sustained 2nd/3rd).
-    if voice_count == 2 and pull_to_middle:
-        centre += -(rng // 6) if pulls_down else (rng // 6)
-
+    # Each voice centres on its own instrument's planning band. (The consort centre
+    # pull that drew two DISTINCT instruments toward the texture middle is gone with
+    # stage M4: restricted to one body, as nvoice_parts.md S10.6 item 121 rules, a
+    # device that ran only across bodies runs nowhere -- two players keep their own
+    # registers until T1 plans their homes. A keyboard's hands never took it, 0169.)
     width: int = max(_MIN_REGISTER_WIDTH, int(rng * (0.3 + 0.4 * tension)))
     half_w: int = width // 2
 
@@ -87,10 +70,10 @@ def _neighbours(
     register: dict[int, tuple[int, int]], formation: Formation,
 ) -> list[tuple[int, int]]:
     """The (upper, lower) neighbour pairs the coupling and the non-overlap floor walk: consecutive parts of the
-    formation's vertical order ACROSS bodies (`common.imitative_parts.vertical_order`, nvoice_parts.md S10.6
-    item 121: restricting them to one body is M4's distinct-body move)."""
+    formation's vertical order WITHIN one body (`common.imitative_parts.vertical_order`; stage M4, nvoice_parts.md
+    S10.6 item 121: between two players no order holds, so neither device runs across bodies)."""
     ordered: tuple[int, ...] = vertical_order(formation, register)
-    return list(zip(ordered, ordered[1:]))
+    return [(a, b) for a, b in zip(ordered, ordered[1:]) if formation.pair_class(a, b) == PAIR_SHARED]
 
 
 def _couple_adjacent_registers(
@@ -167,21 +150,9 @@ def _compute_register(
     register: dict[int, tuple[int, int]] = {}
     formation: Formation | None = scoring.formation
     assert formation is not None, (
-        f"episode register at bar {bar}: the pull's direction and the neighbour pairs read the scoring's "
+        f"episode register at bar {bar}: the neighbour pairs (one body only) read the scoring's "
         f"FORMATION, and this scoring carries none; score it with driver_scoring.scoring_from_formation "
         f"(a test: tests/formed_scoring.formed, on a formation whose bodies are the instruments')")
-
-    # The centre-pull in _voice_register is a consort device (draw two distinct
-    # instruments together for dialogue); a two-hand keyboard whose voices ride
-    # one physical body must not use it (finding 0169). Two voices share a body
-    # iff Scoring.voice_bodies() gives them the same id (the formation's
-    # `PartSpec.body`) -- a keyboard's hands share one; a consort's voices are
-    # distinct. The body test and the two-voice gate stay (nvoice_parts.md S10.6
-    # item 125); only the pull's DIRECTION reads the formation (`_pulls_down`).
-    bodies: dict[int, str] = scoring.voice_bodies()
-    distinct_bodies: bool = len(
-        {bodies[v] for v in range(voice_count) if v in bodies}
-    ) > 1
 
     for voice in range(voice_count):
         inst = scoring.assignments.get(voice)
@@ -189,11 +160,7 @@ def _compute_register(
             continue
         bar_idx: int = max(0, min(bar - 1, len(arc.tension_curve) - 1))
         tension: float = arc.tension_curve[bar_idx]
-        pulls_down: bool = _pulls_down(formation=formation, voice=voice, voice_count=voice_count)
-        register[voice] = _voice_register(
-            inst=inst, voice_count=voice_count, tension=tension,
-            pull_to_middle=distinct_bodies, pulls_down=pulls_down,
-        )
+        register[voice] = _voice_register(inst=inst, tension=tension)
 
     # Proximity coupling (entry_planner S11, register level): compress
     # adjacent voices toward each other.
@@ -205,13 +172,3 @@ def _compute_register(
     _separate_overlapping_registers(register=register, formation=formation)
 
     return register
-
-
-def _pulls_down(*, formation: Formation, voice: int, voice_count: int) -> bool:
-    """Whether *voice*'s centre pull goes DOWN: it sits ABOVE its partner, the other of the two parts
-    (`Formation.partner_side`: a body's declared order within a body, part order across bodies). The pull runs
-    only between two parts (`_voice_register`'s gate), so any other count has no direction to give (False)."""
-    if voice_count != 2:
-        return False
-    partner: int = next(w for w in range(voice_count) if w != voice)
-    return formation.partner_side(runner=partner, partner=voice) == SIDE_ABOVE

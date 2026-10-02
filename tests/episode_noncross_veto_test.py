@@ -69,7 +69,7 @@ class CheckTemporalNonCrossVeto:
         leader, follower = _forced_crossing_pair()
         out = solve_episode_pair(
             leader=leader, follower=follower, metre=(4, 4), mode="major",
-            enforce_no_cross=False,
+            enforce_no_cross=False, collision_beats=1,
         )
         assert out is not None, "consort inversion must remain feasible"
         lr, fr = out
@@ -123,7 +123,7 @@ class CheckTemporalNonCrossVeto:
         solves, and the follower opens above the leader declared above it."""
         leader, follower = self._crossed_seed_pair(follower_seed_pl=2, follower_next_pl=0)
         out = solve_episode_pair(
-            leader=leader, follower=follower, metre=(4, 4), mode="major", enforce_no_cross=False,
+            leader=leader, follower=follower, metre=(4, 4), mode="major", enforce_no_cross=False, collision_beats=1,
         )
         assert out is not None, "consort inversion at the seed must remain feasible"
         assert out[0].pitch_levels[0] < out[1].pitch_levels[0]

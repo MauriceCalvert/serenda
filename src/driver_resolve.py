@@ -15,6 +15,7 @@ from common.domain import (
 from common.domain_formation_binding import FormationBinding
 from common.formation_binding import load_default_binding, load_default_profiles
 from common.imitative_parts import vertical_order
+from common.constants_formation import PAIR_SHARED
 from composition_model import get_model
 from mix.consort import ConsortMix, consort_placeholders, load_consort
 
@@ -85,18 +86,19 @@ def _assert_compass_overlap(*, brief: ResolvedBrief, scoring: Scoring) -> None:
     seed, is the constraint). A grammar that does not interweave declares
     `min_voice_overlap_semitones = 0` (the default) and is skipped.
 
-    Adjacent = consecutive in the formation's vertical order (`imitative_parts.vertical_order`: part
-    order ACROSS bodies, which every body's declared order must agree with until T1's home windows;
-    docs/Tier3_Design/nvoice_parts.md S10.6 item 121), so two players' compasses are compared as a
-    keyboard's two hands are."""
+    Adjacent = consecutive in the formation's vertical order (`imitative_parts.vertical_order`) WITHIN one
+    body (stage M4, docs/Tier3_Design/nvoice_parts.md S10.6 item 121): one player's parts must share a band to
+    interweave; two players' compasses are not compared -- distinct bodies cross or keep apart freely, and a
+    duo whose instruments share no band (oboe / violone) composes, its texture judged by the ear."""
     need: int = get_model(brief.composition_model).min_voice_overlap_semitones
     if need <= 0:
         return
     assert scoring.formation is not None, (
         f"In genre {brief.genre}, the compass-overlap guard reads the parts' vertical order from the scoring's "
         f"formation, but the scoring carries none; score the piece through `scoring_from_formation`")
-    order: tuple[int, ...] = vertical_order(scoring.formation, scoring.assignments)
-    for hi, lo in zip(order, order[1:]):
+    formation = scoring.formation
+    order: tuple[int, ...] = vertical_order(formation, scoring.assignments)
+    for hi, lo in [(a, b) for a, b in zip(order, order[1:]) if formation.pair_class(a, b) == PAIR_SHARED]:
         hi_voice: Instrument = scoring.assignments[hi]
         lo_voice: Instrument = scoring.assignments[lo]
         overlap: int = (

@@ -46,6 +46,9 @@ from planner.entry_planner_registers import _registers_for_entry
 from planner.peroration_seat import PinnedSeat
 from planner.entry_planner_seam import _new_faults
 from planner.pile_waves import entry_handoff
+from checker.pair_scope import PairScope, formation_scope
+from planner.entry_planner_veto import chosen
+from planner.entry_planner_veto import vetoed as count_vetoed
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -185,17 +188,19 @@ def _context_baseline(
     context: list[Note],
     pair: GeneratedSubjectPair,
     voice_ranges: dict[int, tuple[int, int]],
+    pairs: PairScope,
 ) -> Counter:
     """The count-aware fault baseline the seam context carries on its own
-    (#0008): candidates answer only for the faults they ADD over this."""
-    from checker.pair_scope import PAIR_DEFAULT
+    (#0008): candidates answer only for the faults they ADD over this. *pairs* is the
+    formation's scope, built once per search (stage M4; item 126 refuses a per-candidate
+    re-read): a shared pair reads the order kinds, a distinct pair fusion and collision."""
     from checker.piece_checker import check_piece
 
     return Counter(
         (f.kind, f.onset, f.voices, f.detail)
         for f in (
             check_piece(
-                notes=context, metre=pair.metre, voice_ranges=voice_ranges, pairs=PAIR_DEFAULT,
+                notes=context, metre=pair.metre, voice_ranges=voice_ranges, pairs=pairs,
             )
             if context else []
         )
@@ -220,6 +225,7 @@ def _search_anchor_grid(
     seats: frozenset[SeatKey],
     may_overhang: bool,
     start_offset: Fraction,
+    pairs: PairScope,
     pinned: PinnedSeat | None = None,
 ) -> tuple[EntrySpec, list]:
     """Best (spec, faults) across the delay x lead-drop x CS-anchor grid.
@@ -237,14 +243,18 @@ def _search_anchor_grid(
 
     *seats* is what the piece has already sounded (`entry_seat_ledger`): it is the LAST
     term of the key and the early return requires it, so a seat is spent once while an
-    equally clean alternative remains, and never at the price of a fault."""
-    from checker.pair_scope import PAIR_DEFAULT
+    equally clean alternative remains, and never at the price of a fault.
+
+    Stage M4 (nvoice_parts.md S5.3): candidates are checked on the formation's pair scope
+    (*pairs*), and a distinct pair's FUSION or COLLISION is the key's FIRST term -- a vetoed
+    candidate never wins while a clean one exists, and a best one that still carries either
+    is refused (L030), never ranked through."""
     from checker.piece_checker import check_piece
     from entry.entry_renderer import render_entry
 
     best_spec: EntrySpec | None = None
     best_errors: list | None = None
-    best_key: tuple[int, int, int, int, int, int] | None = None
+    best_key: tuple[int, int, int, int, int, int, int] | None = None
     lead_drops: tuple[int, ...] = (0, 12, 5, 17) if pinned is None else (0,)
     anchors: tuple[int, ...] = tuple(CS_ANCHOR_CANDIDATES) if pinned is None else (pinned.spread,)
     for delay in delay_candidates:
@@ -313,7 +323,7 @@ def _search_anchor_grid(
                         notes=context + notes,
                         metre=pair.metre,
                         voice_ranges=voice_ranges,
-                        pairs=PAIR_DEFAULT,
+                        pairs=pairs,
                     ),
                     baseline=baseline,
                 )
@@ -336,7 +346,7 @@ def _search_anchor_grid(
                     and f.kind not in PIECE_ENDING_SCOPED_KINDS
                 ]
                 errors = [f for f in all_faults if f.severity == "error"]
-                warning_count: int = len(all_faults) - len(errors)
+                warning_count: int = len(all_faults) - len(errors) - (vetoed := count_vetoed(all_faults))
                 # Crossing SEVERITY, then register collision -- both tiebreakers AFTER errors and
                 # warnings, so neither trades a clean vertical for a fault.
                 # crossing: although the crossing itself is exempt, it is a proxy for register
@@ -387,19 +397,19 @@ def _search_anchor_grid(
                 # alike in (key, treatment, lead) render identical bars at the same seat, and
                 # the grid has 36 seats to spend (entry_seat_ledger).
                 reused: int = 1 if seat_key(spec=candidate) in seats else 0
-                if (not errors and inverted == 0 and warning_count == 0
+                if (not vetoed and not errors and inverted == 0 and warning_count == 0
                         and crossing == 0 and muddy == 0 and reused == 0):
                     return candidate, []
-                key: tuple[int, int, int, int, int, int] = (
-                    len(errors), inverted, warning_count, crossing, muddy, reused,
+                key: tuple[int, int, int, int, int, int, int] = (
+                    vetoed, len(errors), inverted, warning_count, crossing, muddy, reused,
                 )
                 if best_key is None or key < best_key:
                     best_key = key
                     best_spec = candidate
                     best_errors = errors
 
-    assert best_spec is not None and best_errors is not None
-    return best_spec, best_errors
+    return chosen(best_spec=best_spec, best_errors=best_errors, best_key=best_key,
+                  where=f"entry at bar {bar} (lead v{lead_voice}, counter v{cs_voice}, {treatment})")
 
 
 def _best_candidate_for_treatment(
@@ -491,8 +501,9 @@ def _best_candidate_for_treatment(
     # redistribution stays performance practice within a body).
     voice_ranges: dict[int, tuple[int, int]] = scoring.voice_compass()
     context: list[Note] = context_notes if context_notes is not None else []
+    pairs: PairScope = formation_scope(scoring.formation)
     baseline: Counter = _context_baseline(
-        context=context, pair=pair, voice_ranges=voice_ranges,
+        context=context, pair=pair, voice_ranges=voice_ranges, pairs=pairs,
     )
     return _search_anchor_grid(
         bar=bar,
@@ -512,5 +523,6 @@ def _best_candidate_for_treatment(
         seats=seats,
         may_overhang=may_overhang,
         start_offset=start_offset,
+        pairs=pairs,
         pinned=pinned,
     )
