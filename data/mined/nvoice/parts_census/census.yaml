@@ -3245,7 +3245,7 @@ classes:
               p90: 2.0
           pedal:
             instruments:
-            - organ_two_manual:pedal
+            - organ_two_manual:pedalboard
             home:
               p10: 49.0
               p50: 50.0

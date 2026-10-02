@@ -78,10 +78,8 @@ def check_the_organ_trio_reads_its_line_off_its_own_instrument_file() -> None:
     """Stage O: the shipped organ_trio formation on organ_two_manual's three actuators prints the design's line from
     the instrument file's own label and actuator count (no consort binds it until O.1)."""
     from annotation.formation_line import formation_line_of_binding
-    from common.formation_load import load_formation
-    formation = load_formation("organ_trio")
-    binding = FormationBinding(formation=formation, rows=tuple(
-        PartBinding(part=p.name, instrument="organ_two_manual", actuators=(p.name,)) for p in formation.parts))
+    from mix.consort import load_consort_binding
+    binding = load_consort_binding("organ_trio", voice_count=3)
     expected = next(c["line"] for c in _CASES["cases"] if c["name"] == "organ_trio")
     assert formation_line_of_binding(binding=binding, placeholders=frozenset()) == expected
 

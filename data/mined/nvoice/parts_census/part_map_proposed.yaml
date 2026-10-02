@@ -2948,7 +2948,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -2988,7 +2988,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3028,7 +3028,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3068,7 +3068,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3106,7 +3106,7 @@ movements:
     actuator: 8
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 2
@@ -3160,7 +3160,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3198,7 +3198,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3236,7 +3236,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3274,7 +3274,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3312,7 +3312,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3350,7 +3350,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3388,7 +3388,7 @@ movements:
     actuator: 3
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped: []
   refused: ''
@@ -3418,7 +3418,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3456,7 +3456,7 @@ movements:
     actuator: 3
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped: []
   refused: ''
@@ -3486,7 +3486,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3524,7 +3524,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3562,7 +3562,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3600,7 +3600,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3638,7 +3638,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3676,7 +3676,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3714,7 +3714,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3752,7 +3752,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3790,7 +3790,7 @@ movements:
     actuator: 3
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped: []
   refused: ''
@@ -3820,7 +3820,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3858,7 +3858,7 @@ movements:
     actuator: 5
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 3
@@ -3904,7 +3904,7 @@ movements:
     actuator: 3
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped: []
   refused: ''
@@ -3934,7 +3934,7 @@ movements:
     actuator: 7
     body: organ
     division: pedal
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     aux: false
   dropped:
   - actuator: 2

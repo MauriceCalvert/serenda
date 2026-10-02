@@ -31,7 +31,7 @@ parts:
     - 36
     - 84
   pedal:
-    instrument: organ_two_manual:pedal
+    instrument: organ_two_manual:pedalboard
     compass:
     - 36
     - 62

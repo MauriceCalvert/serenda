@@ -16,7 +16,7 @@ formation: organ_trio     # the ensemble class (data/formations/; nvoice_parts.m
 voices:
   - {index: 0, part: manual_1, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.25}
   - {index: 1, part: manual_2, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
-  - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedal, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.25}
 
 balance:
   ramp_ms: 120.0

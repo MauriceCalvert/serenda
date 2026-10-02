@@ -25,11 +25,14 @@
 #   board. It is MONOPHONIC: the trio's pedal is one line (the census drops its 16'/8' copies as registration
 #   doublings, never notes); a double-pedal piece would declare a second pedal actuator.
 # - A manual is played by one hand: three notes, a span of 10, as organ.yaml's hands.
+# - The pedal's ACTUATOR is named `pedalboard`, not `pedal`: law M011 bans every actuator name of a multi-actuator
+#   instrument from src/ literals, and `pedal` is also the engine's word for a PEDAL POINT (OWNER_CAUSE_PEDAL, the
+#   pedal texture policy). The PART stays `pedal` (formation organ_trio).
 #
 # Pitches are WRITTEN 8' pitch, as Bach notates and as the corpus files carry the pedal's principal line.
 
 name: organ_two_manual
-label: organ          # the FORMATION line prints "organ manual 1", "organ manual 2", "organ pedal" (S8.3)
+label: organ          # the FORMATION line prints "organ manual 1", "organ manual 2", "organ pedalboard" (S8.3)
 
 # General MIDI program 19 (Church Organ, 0-based). This instrument is new, so no existing render carries
 # organ.yaml's program-6 debt into it.
@@ -52,7 +55,7 @@ actuators:
       method: span
       span: 10
 
-  - name: pedal
+  - name: pedalboard
     range: [36, 62]
     max_simultaneous: 1
     reach:

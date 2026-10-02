@@ -15,6 +15,7 @@ from common.domain_formation import Formation, GapSource, HomeSource
 from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 from driver_scoring import scoring_from_formation
+from mix.consort import load_consort_binding
 from planner.part_home_draw import bound_end_homes, draw_part_homes
 
 _SEEDS = range(1, 201)
@@ -25,11 +26,9 @@ def _scoring(formation: Formation, stems: tuple[str, ...]):
     return scoring_from_formation(FormationBinding(formation=formation, rows=rows))
 
 
-def _organ(formation: Formation | None = None):
-    """The organ trio on its own instrument's three actuators (data/instruments/organ_two_manual.yaml)."""
-    formation = formation or load_formation("organ_trio")
-    rows = tuple(PartBinding(part=p.name, instrument="organ_two_manual", actuators=(p.name,)) for p in formation.parts)
-    return scoring_from_formation(FormationBinding(formation=formation, rows=rows))
+def _organ():
+    """The organ trio as its shipped consort binds it: organ_two_manual's manual_1, manual_2 and pedalboard."""
+    return scoring_from_formation(load_consort_binding("organ_trio", voice_count=3))
 
 
 def _trio() -> Formation:

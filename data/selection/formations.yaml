@@ -169,7 +169,7 @@ classes:
       - canonical: [BWV, '525']
         ordinals: [1, 2, 3]
         instruments: &organ_trio {manual_1: 'organ_two_manual:manual_1', manual_2: 'organ_two_manual:manual_2',
-                                  pedal: 'organ_two_manual:pedal'}
+                                  pedal: 'organ_two_manual:pedalboard'}
         note: >-
           the compasses are the organ trio's own actuators (data/instruments/organ_two_manual.yaml, stage O); until
           O they were read against organ.yaml's two hands, which put manual_2's home above the left hand's top
