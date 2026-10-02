@@ -1220,7 +1220,11 @@ only labelled (the #0113 loop closed on the surface):
 - `unmarked_handoff`: a planned hand-off whose planned mark is not found on the surface by the NPC §5 mark tests;
 - `part_never_leads`: an eligible part with no tenure on the surface by the onset proxy.
 
-*(These two are built at T1, with the planned marks and the `turns.every_part: hard` policy they read; §10.6 item 102.)*
+*(Built at T1d.2g, 2026-10-03: `checker/piece_checker_handoffs.py`, reading the plan's `presence_rests` (the planned
+`entry` marks; a hand-off planned seamless owes none, his ruling (B)) and `rotation_owners` (a rotation-law plan, whose
+every-part turn is hard). Calibration (the census, onset proxy): every part holds a tenure in 5 of 8 Bach trio-sonata
+movements and 8 of 27 organ-trio movements -- the organ pedal often never leads by the proxy, so both stay warnings;
+on our trio seeds 1-6 every part is tenured, on organ seeds 1 and 2 the pedal is not. §10.6 item 102.)*
 
 Tiers and fixtures:
 - All four are WARNINGS at first (the W4 `beat_octaves` precedent, `metric_parallels.md`). `unmarked_handoff` and

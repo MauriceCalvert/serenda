@@ -325,6 +325,9 @@ def _gate_and_score(
         # 2-voice directed line implying rather than stating its harmony (corpus-measured).
         free_tail_spans=free_tail_spans,
         runner_by_bar=runners,
+        # The plan's entry marks and rotation owners (T1d.2g): the hand-off and every-part kinds read them on the notes.
+        presence_rests=plan.presence_rests,
+        rotation_owners=dict(plan.rotation_owners),
     )
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(

@@ -37,6 +37,7 @@ from fractions import Fraction
 
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
+from common.domain_presence import PresenceRest
 
 from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import (
@@ -84,6 +85,7 @@ from checker.piece_checker_parallels import (
     find_pair_parallels,
     is_parallel_perfect_pair,
 )
+from checker.piece_checker_handoffs import handoff_faults
 from checker.piece_checker_parts import part_faults
 from checker.piece_checker_render import at, line, midi, pcs, voices, window
 from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
@@ -113,6 +115,8 @@ def check_piece(
     runner_by_bar: dict[int, int] | None = None,
     *,
     pairs: PairScope,
+    presence_rests: tuple[PresenceRest, ...] = (),
+    rotation_owners: dict[int, int] | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every fault found, each tiered by D012
     (`_assign_severities`: error, warning, or cadence-scoped).
@@ -172,6 +176,9 @@ def check_piece(
     runner, S1.0 C18): `bar_shape_repeat` then reads each bar's runner, never crossing a runner
     change, and leaves unplanned bars (the close) unaudited (RQ5). None (the default: a plan with
     no span texture, and every partial fixture) keeps the highest-mean lead voice.
+    presence_rests / rotation_owners: the PLAN's entry marks and rotation owners per bar (T1d.2g): the
+    plan-versus-surface warnings `unmarked_handoff` and `part_never_leads` read them on the notes
+    (checker.piece_checker_handoffs). Empty / None (the defaults, every caller with no rotation plan) emit nothing.
     free_tail_spans: [lo, hi) onset ranges owned by an episode's directed FREE TAIL
     (finding 0314). Scopes the masked_resolution rule OUT of these spans in
     _check_masked_resolutions (a directed 2-voice tail sheds its leading tone by leap;
@@ -272,7 +279,8 @@ def check_piece(
         metre=metre,
         spans=spans,
         pairs=pairs,
-    ) + part_faults(notes=notes, metre=metre, pairs=pairs, spans=spans))
+    ) + part_faults(notes=notes, metre=metre, pairs=pairs, spans=spans)
+      + handoff_faults(notes=notes, metre=metre, rests=presence_rests, owners=rotation_owners or {}))
 
     faults = _assign_severities(faults=faults, spans=spans)
     faults.sort(key=lambda f: (f.onset, f.kind, f.voices))

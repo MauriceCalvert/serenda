@@ -145,6 +145,9 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # K9d): two parts on DIFFERENT bodies, read the parts census's way (their tops, its slice clock).
     "part_fusion",            # a fused run longer than the formation's fusion_max_bars (lockstep, in one octave)
     "part_collision",         # >= 2 unison joint attacks running, or a unison held past collision_max_beats
+    # The PLAN-versus-SURFACE part kinds (S5.4; T1d.2g, checker.piece_checker_handoffs): a planned mark or turn heard.
+    "unmarked_handoff",       # a planned entry rest the incoming part sounds inside
+    "part_never_leads",       # on a rotation-law plan, a part with no surface tenure by the onset proxy (NPC S5)
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -273,6 +276,9 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     # promotion to error is decided by Bob's read of the trio (T3, S10.6 item 11). In none of the gate sets below.
     "part_fusion",
     "part_collision",
+    # The plan-versus-surface kinds stay WARNINGS for good (S5.4): the onset proxy is blind to long-note subjects.
+    "unmarked_handoff",
+    "part_never_leads",
 })
 # THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
 # on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to
