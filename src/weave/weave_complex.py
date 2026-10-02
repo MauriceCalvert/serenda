@@ -51,6 +51,9 @@ class WeaveComplex:
     # The plan's PRESENCE RESTS (T1d.2e, set by the weaver from `FormalPlan.presence_rests` as the apex is): every
     # drawn block is silenced in their windows before it is gated (`weave.weave_presence`). Empty: no rest planned.
     rests: tuple[PresenceRest, ...] = ()
+    # The OWNER of every body bar on a rotation-law plan (T1d.2f, set by the weaver from `FormalPlan.rotation_owners`):
+    # a march copy's owner carries the running cell and never supports (`weave_march`). Empty: no rotation plan.
+    owners: dict[int, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"

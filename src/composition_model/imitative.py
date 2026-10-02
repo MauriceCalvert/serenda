@@ -409,6 +409,8 @@ class ImitativeModel(CompositionModel):
             harmonic_grid=harmonic_grid,
             owner_schedule=owners,
             presence_rests=rests,
+            rotation_owners=tuple(enumerate(owners.lead_by_bar(), start=owners.first_bar))
+            if brief.lead_strategy in ROTATION_LEAD_STRATEGIES else (),
         )
 
     # --- Seam 3b: render -----------------------------------------------------

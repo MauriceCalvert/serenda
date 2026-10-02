@@ -275,6 +275,7 @@ def _finalize_plan(
         line=spans.line,
         owner_schedule=spans.owner_schedule,
         presence_rests=spans.presence_rests,
+        rotation_owners=spans.rotation_owners,
         breath_plan=spans.breath_plan,
         break_plan=spans.break_plan,
         register_frame=register_frame,

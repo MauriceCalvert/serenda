@@ -34,19 +34,32 @@ def cell_seat(cx: WeaveComplex, cell: WeaveLine, voice: int) -> int:
                            centre=cx.centres[voice])
 
 
+def copy_cells(*, top: WeaveLine, bot: WeaveLine, c: int, exchange: bool, v_hi: int,
+               runner: int | None) -> tuple[WeaveLine, WeaveLine]:
+    """(upper part's cell, lower part's cell) for copy *c*: a *runner* (a rotation plan's owner, T1d.2f) takes the
+    RUNNING cell -- the one with more notes, the top on a tie -- whichever part it is; without one the cells exchange on
+    odd copies."""
+    if runner is not None:
+        running, other = (bot, top) if len(bot.degrees) > len(top.degrees) else (top, bot)
+        return (running, other) if runner == v_hi else (other, running)
+    return (bot, top) if (exchange and c % 2 == 1) else (top, bot)  # lawcheck: L028 copy-index parity, a plain count not a musical unit
+
+
 def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, int, int], c: int,
                onset: Fraction, exchange: bool, prev: int | None, surface: list[Placed],
-               prov: str) -> list[Placed] | None:
+               prov: str, runner: int | None = None) -> list[Placed] | None:
     """One copy of the marching ``model`` at copy index ``c``: ``roles`` is (upper weaving voice,
     lower weaving voice, supporting voice); the pair carries the cells at the copy's level, the
     support holds a lawful dwell in the lane on its own side of them (weave_dwell). ``surface`` is
     the material already laid, which the dwell is gated against. None when no lawful dwell exists
-    here -- the copy's REFUSAL, never a copy emitted without its middle voice."""
+    here -- the copy's REFUSAL, never a copy emitted without its middle voice. A *runner* (a rotation plan's owner,
+    T1d.2f) takes the RUNNING cell -- the one with more notes, the top on a tie -- on every copy, so the figure stays in
+    its part; without one the cells exchange on odd copies as before."""
     top, bot, direction = model
     v_hi, v_lo, v_sup = roles
     level: int = direction * c
     base: Fraction = onset + c * top.total
-    hi_cell, lo_cell = (bot, top) if (exchange and c % 2 == 1) else (top, bot)  # lawcheck: L028 copy-index parity, a plain count not a musical unit
+    hi_cell, lo_cell = copy_cells(top=top, bot=bot, c=c, exchange=exchange, v_hi=v_hi, runner=runner)
     if not all(seatable(line=cell, key=cx.key, level=0, band=cx.bands[v])
                for cell, v in ((hi_cell, v_hi), (lo_cell, v_lo))):
         return None   # this pairing cannot carry these cells; ``march_notes`` offers the next
@@ -106,7 +119,7 @@ def episode_notes(
 
 def march_notes(
     *, cx: WeaveComplex, model: Model, orders: tuple[tuple[int, ...], ...], onset: Fraction,
-    prov: str, last: dict[int, int],
+    prov: str, last: dict[int, int], runners: tuple[int | None, ...] | None = None,
 ) -> list[Placed] | None:
     """Realise ``len(orders)`` copies of ``model`` with the SUPPORT ROLE ROTATING (#0411): at copy
     ``c`` the first part in ``orders[c]`` -- the mined preference order from
@@ -135,7 +148,8 @@ def march_notes(
         for v_sup in order:
             v_hi, v_lo = cx.parts.others(v_sup)
             got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, v_sup), c=c, onset=onset,
-                        exchange=True, prev=prev.get(v_sup), surface=out, prov=prov)
+                        exchange=True, prev=prev.get(v_sup), surface=out, prov=prov,
+                        runner=None if runners is None else runners[c])
             if got is not None:
                 break
         if got is None:

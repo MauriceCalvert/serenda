@@ -109,6 +109,9 @@ class PlanSpans:
     # The PRESENCE RESTS the plan draws (T1d.2e: the trio's `entry` marks, `planner.handoff_mark_draw`), handed to
     # `FormalPlan.presence_rests`. Empty for every Form that draws no hand-off mark.
     presence_rests: tuple[PresenceRest, ...] = ()
+    # The OWNER of every body bar as (bar, part), emitted ONLY by a rotation-law plan (T1d.2f: the weave's march owner
+    # carries the running cell and never supports), handed to `FormalPlan.rotation_owners`. Empty everywhere else.
+    rotation_owners: tuple[tuple[int, int], ...] = ()
     # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
     # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
     breath_plan: BreathPlan | None = None

@@ -102,6 +102,10 @@ class FormalPlan:
     # The PRESENCE RESTS (nvoice_parts.md S4.7; T1d.2e: the trio's drawn `entry` marks), carried from
     # `PlanSpans.presence_rests` and left silent by the weave (`weave.weave_presence`). Empty for every other plan.
     presence_rests:     tuple[PresenceRest, ...] = ()
+    # The owner of every body bar, (bar, part), on a ROTATION-law plan only (T1d.2f), carried from
+    # `PlanSpans.rotation_owners`: the weave's march gives the owner the running cell and never the hold. Empty on
+    # every plan of another lead law (the sinfonias), so their weave is unchanged.
+    rotation_owners:    tuple[tuple[int, int], ...] = ()
     # The PHRASE BREATHS (stage BR), carried from `PlanSpans.breath_plan`: the spun-path Forms plan them before
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.

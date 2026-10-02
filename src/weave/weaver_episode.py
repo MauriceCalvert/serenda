@@ -77,8 +77,12 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     half: Fraction = Fraction(cx.metre[0], cx.metre[1]) / 2   # a copy's stride: a half-bar cell
     shares: SupportShares = load_support_shares()
     role_parts: tuple[int, ...] = cx.parts.tessitura()   # the part taking each tessitura role
+    # A rotation plan's owner of each copy's bar (T1d.2f): it never supports, and `march_notes` gives it the running cell.
+    runners: tuple[int | None, ...] = tuple(
+        cx.owners.get(int((onset + c * half) // (2 * half)) + 1) if cx.owners else None for c in range(copies))
     orders: tuple[tuple[int, ...], ...] = tuple(
-        tuple(role_parts[r] for r in support_order(shares=shares, index=int(onset / half) + c))
+        tuple(role_parts[r] for r in support_order(shares=shares, index=int(onset / half) + c)
+              if role_parts[r] != runners[c])
         for c in range(copies))
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
@@ -89,7 +93,7 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
                 if (coord in used) == prefer_novel:
                     continue
                 block: list[Placed] | None = march_notes(
-                    cx=cx, model=model, orders=orders, onset=onset,
+                    cx=cx, model=model, orders=orders, runners=runners, onset=onset,
                     prov=f"ep@{onset}.{d:+d}.{j}", last=last)
                 if block is None:
                     continue

@@ -968,6 +968,16 @@ Two checks make #0113 structural: the load check on EVERY Form, the plan check o
   are the certified DCP complex's subject and counter lines, distinct producers by construction (R10); its
   per-entry role plan and check are built when a new formation first rides it, not before (nothing rides it
   under the `rotation` law in this build).
+- **Built on the woven trio (T1d.2f, `output/nvoice_parts/t2/design_t1d2f.md`), and the role plan as built:** no
+  separate `StationRoles` type -- a station's roles ARE plan facts already: R the owner (`FormalPlan.owner_schedule`;
+  on a rotation-law plan also `FormalPlan.rotation_owners`, bar -> part) or the entry's lead (`EntrySpec.lead_voice`),
+  C the countersubjects at an entry and the other weaving part in a march, T a `PresenceRest` (§4.7), H the march
+  support the weave picks. The weave's march reads the owner: in each copy the owner NEVER supports and carries the
+  RUNNING cell (`weave_march.copy_cells`), instead of the cells exchanging by copy parity -- the exchange moved the
+  figure every half bar whoever supported (Bob's "ping-pong", five reads; the half-bar lead changed in 0.59-0.83 of
+  half-bars against Bach's trio 0.34, now 0.11-0.42). The #0113 check holds by construction there (subject,
+  countersubject and dwell are distinct producers; the stretto follower the named exemption). Each copy's (lead,
+  companion, hold) is recorded on `WovenBody` when its first reader lands (the checker kinds, T1d.2g).
 
 ### 4.5 Principal and secondaries
 
