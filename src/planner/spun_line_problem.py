@@ -62,8 +62,21 @@ def _freed(window: SpunWindow) -> bool:
     return touch is not None and touch.breath.release < touch.breath.barline and window.bounds[1] == touch.breath.barline
 
 
+def _seam_check(*, onsets: tuple[SpunOnset, ...], runs: tuple[RunnerLine, RunnerLine], other: int | None,
+                metre: tuple[int, int]) -> SeamCheck:
+    """The checks at a known or planned successor: the other part's note across the seam, the runner's last note
+    before it, and the seam memo's grid points."""
+    run, hear = runs
+    seam: Fraction = onsets[-1].end
+    before = [t for t in [onsets[-1].onset, *run.attacks_between(onsets[-1].onset, seam)] if run.at(t) is not None]
+    steps = (beat_length(metre=metre), subdivision_length(metre=metre))
+    return SeamCheck(other_next=other, runner_before=run.at(max(before)) if before else None,
+                     grid=seam_grid(onsets=onsets, hear=hear, run=run, seam=seam, steps=steps))
+
+
 def _close(*, spec: FigurationSpec, nxt: FigurationSpec | None, ctx: dict[str, Any], onsets: tuple[SpunOnset, ...],
-           runs: tuple[RunnerLine, RunnerLine], known: Known | None, last: SpunWindow) -> Close:
+           runs: tuple[RunnerLine, RunnerLine], known: Known | None, last: SpunWindow,
+           planned_next: Mapping[int, int] | None) -> Close:
     """The span's close (module docstring)."""
     texture = texture_of(spec=spec)
     if known is not None:
@@ -71,13 +84,11 @@ def _close(*, spec: FigurationSpec, nxt: FigurationSpec | None, ctx: dict[str, A
         mine: int | None = first_runner_note(sounded=sounded, part=texture.principal, bar=nxt.start_bar)
         theirs: int | None = first_runner_note(sounded=sounded, part=texture.runner, bar=nxt.start_bar)
         term, other = (mine, known.first) if known.kind == SEAM_SWAP else (known.first, theirs)
-        run, hear = runs
-        seam: Fraction = onsets[-1].end
-        before = [t for t in [onsets[-1].onset, *run.attacks_between(onsets[-1].onset, seam)] if run.at(t) is not None]
-        steps = (beat_length(metre=ctx["metre"]), subdivision_length(metre=ctx["metre"]))
-        check = SeamCheck(other_next=other, runner_before=run.at(max(before)) if before else None,
-                          grid=seam_grid(onsets=onsets, hear=hear, run=run, seam=seam, steps=steps))
-        return Close(term=term, freed=_freed(last), seam=check)
+        return Close(term=term, freed=_freed(last), seam=_seam_check(onsets=onsets, runs=runs, other=other,
+                                                                      metre=ctx["metre"]))
+    if planned_next is not None and texture.principal in planned_next:
+        return Close(term=planned_next[texture.principal], freed=_freed(last), seam=_seam_check(
+            onsets=onsets, runs=runs, other=planned_next.get(texture.runner), metre=ctx["metre"]))
     term = None
     if spec.figure_family != FIGURE_FAMILY_LEAPBASS and successor_kind(spec=spec, nxt=nxt, **ctx) == SEAM_PINNED:
         window, first = successor_window(nxt=nxt, **ctx)
@@ -100,7 +111,7 @@ def _first_ok(*, onset: SpunOnset, cands: tuple[int, ...], walk: BreathAdapter, 
 
 def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan, scoring: Scoring,
           metre: tuple[int, int], sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter, known: Known | None,
-          seeded: bool) -> Solved:
+          seeded: bool, planned_next: Mapping[int, int] | None) -> Solved:
     """*spec*'s second voice, solved (module docstring); *seeded* False for a chain's later span (unseeded)."""
     texture = texture_of(spec=spec)
     ctx: dict[str, Any] = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded, "walk": walk}
@@ -124,7 +135,8 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
                    for i, n in enumerate(onsets)),
         first_ok=_first_ok(onset=onsets[0], cands=cands[0], walk=walk, seeded=seeded),
         hard_class=tuple(_carried(walk=walk, onset=n) for n in onsets),
-        close=_close(spec=spec, nxt=nxt, ctx=ctx, onsets=onsets, runs=runs, known=known, last=ahead[-1][0]),
+        close=_close(spec=spec, nxt=nxt, ctx=ctx, onsets=onsets, runs=runs, known=known, last=ahead[-1][0],
+                     planned_next=planned_next),
         bass=bass, part=texture.principal, bar=spec.start_bar)
 
     def refused(i: int, pp: int, q: int) -> bool:

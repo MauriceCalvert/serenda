@@ -11,7 +11,7 @@ A leaping-bass span under a drawn bar is solved alone (no chain: its close is op
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from fractions import Fraction
 from functools import partial
@@ -41,7 +41,8 @@ def chain_of(*, ordered: Sequence[FigurationSpec], k: int, plan: FormalPlan, sco
 
 
 def solve_chain(*, ordered: Sequence[FigurationSpec], k: int, plan: FormalPlan, scoring: Scoring,
-                metre: tuple[int, int], sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter) -> dict[int, Solved]:
+                metre: tuple[int, int], sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter,
+                planned: Mapping[int, Mapping[int, int]]) -> dict[int, Solved]:
     """Every span of the chain starting at *k*, solved last-first, by start bar (module docstring)."""
     ctx = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded, "walk": walk}
     chain: list[int] = chain_of(ordered=ordered, k=k, **ctx)
@@ -53,7 +54,7 @@ def solve_chain(*, ordered: Sequence[FigurationSpec], k: int, plan: FormalPlan, 
         if after is not None:
             known = Known(kind=successor_kind(spec=spec, nxt=nxt, **ctx), first=after.first)
         after = solve(spec=spec, nxt=nxt, seeds=seeds if ci == k else empty_carry(voice_count=plan.voice_count),
-                      known=known, seeded=ci == k, **ctx)
+                      known=known, seeded=ci == k, planned_next=planned.get(spec.start_bar), **ctx)
         out[spec.start_bar] = after
     return out
 
@@ -62,7 +63,7 @@ def solve_alone(*, spec: FigurationSpec, plan: FormalPlan, scoring: Scoring, met
                 sounded: Sounded, seeds: SeamCarry, walk: BreathAdapter) -> Solved:
     """A drawn leaping bass's span, solved alone (its close open)."""
     return solve(spec=spec, nxt=None, plan=plan, scoring=scoring, metre=metre, sounded=sounded, seeds=seeds,
-                 walk=walk, known=None, seeded=True)
+                 walk=walk, known=None, seeded=True, planned_next=None)
 
 
 def bind_solved(*, walk: BreathAdapter, spec: FigurationSpec, solved: Solved, plan: FormalPlan) -> BreathAdapter:

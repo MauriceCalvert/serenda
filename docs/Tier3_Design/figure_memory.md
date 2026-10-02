@@ -1476,7 +1476,14 @@ drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium
   join:* the close also prices a melodic tritone into the known next note, and a span's FIRST note is charged on
   `tritone` and `tier` against its part's last planned note before the span (`spun_line_ahead.lead_in`,
   `spun_line_moves.entry_charge`) -- a successor solved first at a carrier swap otherwise never reads the part's own
-  last runner note (Q1: flagged hand-over joins 2 introduced / 47 removed against M1w).
+  last runner note (Q1: flagged hand-over joins 2 introduced / 47 removed against M1w). *M1w.2, the planned
+  successor:* a dialogue span that runs into an adjacent PEDAL span or the closing CADENCE closes on that span's own
+  first notes, per part (`spun_line_planned.planned_successors`: the pedal span realized alone, the cadence rendered,
+  both pure functions of the plan before fill 2), read exactly as a known successor (D013 hard, the class at the
+  seam's grid points, the melodic tiers). Before it such a close was open (Q1 against M1w.1: 35 files, 316 notes
+  moved, R38 members introduced 0 / cured 6, hand-over joins introduced 0). The close charges any leap over the
+  peer's step cap one `tier`, whatever its size, so a cadence seated far from the span's line (B_006, bars 29-30: the
+  cadence's bass at D4 under a line at C♯3) still lands by the lower tiers' choice of leap.
 - **The apex cap.** An UPPER second voice never sounds above its part's planned apex
   (`RegisterFrame.breaks_apex`, `spun_line_gates.py`), at any onset: one filtered set for G, the solve and L.
 - **The breath.** The solve reads onsets, candidates and roles through BR's `BreathAdapter`; BR's in-filter role

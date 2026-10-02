@@ -36,6 +36,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
       unpruned re-run, L030).
     - `spun_line_solve_types.py` — the solve as data: `Problem`, `Close`, the state.
     - `spun_line_ahead.py` — a span's windows and onsets AHEAD through the wrapped family; how its successor is known.
+    - `spun_line_planned.py` — the PLANNED successor: the first notes of the pedal span or closing cadence a dialogue
+      span runs into, read by its close as a known successor (M1w.2).
     - `spun_line_facts.py` — the pitch-independent facts per onset (row, level, D013 pair, grid pairs, drawn move).
     - `spun_line_runner.py` — the runner's planned notes as the solve reads them, written and sounding.
     - `spun_line_memo.py` — the class memo: the earlier notes a later grid pair reads, compressed exactly.

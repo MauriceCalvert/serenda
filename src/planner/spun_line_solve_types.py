@@ -28,7 +28,7 @@ class SeamCheck:
 @dataclass(frozen=True)
 class Close:
     """How the span closes: *term* its part's next planned note (None: open), *freed* across a breath's release (no
-    melodic charge), *seam* the checks at a known successor."""
+    melodic charge), *seam* the checks at a known or planned successor (`spun_line_planned`)."""
     term: int | None
     freed: bool
     seam: SeamCheck | None
