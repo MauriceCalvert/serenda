@@ -349,6 +349,45 @@ the 24-piece sample, the Q1 invention seeds. Tally `dryrun_A_tally.txt`:
   refusals but not the L021 remainder, so the duetto may still fail); (B) the owed exchanges rethought (#0496 axis 1:
   fewer for the duetto, or an exchange in the return); (D) pause. Root 1 and Q2 stay stopped behind the same residue.
 
+**RULED PK (relayed 2026-10-02 night): "a panel's length is drawn to FIT its key area, treated as one packing
+problem (caps, slicing and fit together)"; measure Bach first, design, one critique, dry-run, no build. It FAILED
+the criterion, by much less.** Lane files `output/key_plan/`: `design_PK.md` (design, prediction, the fold),
+`bach_runs_in_areas.py/.txt` (the measurement), `dryrun_PK.py`, `dryrun_PK_tally.txt`.
+- **The grammar question (Bach, 174 interior held areas, 70 floor-3 runs; inventions, sinfonias, duetti).** His run
+  length does NOT vary with his key area's length: 3 bars is the mode at every length 2..12+ (4+ bars in 7 of 27
+  runs in areas <= 5, 8 of 43 in longer ones). His short areas hold a run only in 5/24 (3 bars) and 7/23 (4 bars):
+  they are mostly entries and free material. 25 of 70 runs overhang their area's end (cross the arrival; the
+  crossing panel stays refused). So there is no corpus length-by-area model to draw from; the design draws within
+  the MINED support, conditioned on fit.
+- **PK (the design):** one packer replaces `panel_caps` + `apportion` + `slices` + `draw_panel_bars` + `lay_out`.
+  The walk (unchanged, A4's budget) is cut into area slices by enumerating the feasible contiguous partitions under
+  one cost model (a panel = entry + a supported span; a ground `minimum`; an opener where the area cannot open on a
+  panel, A1; a panel-opened remainder 0 or >= `minimum`, A2/L021; Bach's `area_max` and home rule as constraints),
+  ranked by D'Hondt's density vector, the best 8 tried per walk against the real pile, realiser, W1 ruler and
+  travel hosts; each panel's span is drawn from its mined histogram restricted to the spans that still fit its
+  area. One critic: no FATAL; folded the objective (whole density vector, 8 partitions), the genre gate a build
+  would need (sinfonia/trio byte-identical), the corpus over-claims, and Bob's likeliest fault (below).
+- **Result (101 pieces, A' population, machine lock):**
+
+  | | duetti | of the 30 Q1 duetti | inventions | G/1000 x consorts | D/37 | C/1000, C/1001, G/1001 | interior p50 / p90 / max |
+  |---|---|---|---|---|---|---|---|
+  | A1-A4 + A5 (A') | 10/42 | 7/30 | 45/59 | 0/10 | composes | refused | 5 / 7-8 / 9 |
+  | PK | 27/42 | 17/30 | 54/59 | 0/10 | composes | refused | 5 / 7 / 10 |
+
+  80 of the 81 composed pieces are error-clean; duetto A/1005 carries one `literal_repeat` (bass, bar 14). Every
+  remaining duetto refusal is "the key areas cannot seat this walk": the WALK, drawn before the packing from the
+  grammar and A4's budget, has no feasible partition (G/1000: 29 of 64 walks; 26 more lack three exchange devices).
+- **The cost the critic named, measured:** the fit draw distorts the mined spans -- accepted draws `D.sequence.down`
+  3:4:5 = 37:27:11 against Bach's 17:2:2, `D.sequence.up` 3:4 = 53:26 against 9:3. Under A2's remainder rule a
+  panel-opened area often admits one span, so the length IS drawn from the area -- the dependence Bach does not
+  show. And the likeliest fault Bob would hear (not read: no build): short panel-opened areas are head statement +
+  sequence + next key every 3-6 bars, never a free episode -- "never breathes" (Q2's refusal); the W1 ruler exempts
+  those gaps (`development_ruler.py:80-87`), so no gate catches it.
+- **The criterion fails (named seeds refuse) -> stopped, nothing built.** What is left is the walk: a packing that
+  also draws the WALK area by area (the device sequence conditioned on the areas, not priced by grammar medians),
+  or B (the duetto owes fewer exchanges), or D. Either way the span distortion and the breath risk above stand
+  against PK as built here.
+
 ## 8 . FOLD of critique round 1 (2026-10-02)
 
 - **F1 FATAL (entry-led evidence = head motifs):** accepted. `tTheme` subject rows average ~0.31 whole notes and fall

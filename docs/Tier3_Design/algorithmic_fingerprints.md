@@ -2617,7 +2617,10 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
   (3 of 8 distinct plans; G/1000 0/10, C/1000, C/1001, G/1001 refused) and 46/58 inventions -- the criterion (every
   master-composing piece composes) fails. A' (the slice seam fixed, re-dry-run, L021 apart) failed the same way
   (7/30 Q1 duetti, 45/59 inventions): the residue is the owed panels' drawn length (4-5 bars) against Bach-length
-  areas, which the caps count at 3. Open: B, a panel length drawn to its area (new design), or D.
+  areas, which the caps count at 3. PK (ruled: one packer, the span drawn to fit, within the mined support) composes
+  17/30 Q1 duetti and 54/59 inventions but still refuses G/1000 (0/10), C/1000, C/1001, G/1001: the walk, drawn
+  before the packing, has no feasible partition; and the fit draw inflates the 4-5-bar spans (37:27:11 against
+  Bach's 17:2:2). Bach's run length does not vary with his area's length. Open: the walk inside the packing, B, D.
 
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with
