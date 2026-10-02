@@ -57,6 +57,10 @@ and the code until you can.
    argued -- does not end the change. A fault the pre-change material carries too is inherited
    (runbook §5), not introduced. The measurement goes on the record beside Bob's sentence, and
    any named fault that is neither Bach's nor inherited still ends the change.
+   **Universal** (operator 2026-10-02: *"Bach overrides Bob universally, if demonstrated"*):
+   the override applies wherever Bob is consulted -- a gate, a blind preference read, a design
+   critique -- and fault by fault: each named fault Bach demonstrably writes is discounted, and
+   only the remainder counts. "Demonstrated" means shown from the corpus, never argued.
 
    **THE ONE THING BOB CANNOT DO: Bob reads NOTES, not audio.** He is blind to timbre,
    to mix balance, to the felt speed of a render and to anything that lives in the sound
@@ -84,6 +88,13 @@ and the code until you can.
   **Unless a LISTENER named the fault** -- then the bar does not apply and you fix it however few
   notes it touches (ruled 2026-09-22). The test is PROVENANCE, not size: a measured gap nobody has
   heard needs 2%; a fault Bob or the operator named needs none.
+- **One failed attempt against a STRUCTURAL WALL** (operator 2026-10-02: *"After one failed
+  attempt against a structural wall, abandon it"*). A wall is a limit set by the architecture or
+  by a standing ruling: a fixed panel length, a root-anchored seat, a rule that forbids the obvious
+  cure. It is not a tunable fault. When the first attempt fails AT the wall, abandon the line:
+  record the wall and bring it to the operator as an architecture or ruling question. No second
+  design, no variant probes. (2026-10-02: the key plan ran three designs at one wall, and the
+  N=3 register ran five probes plus a dry-run at another, before this rule.)
 
 When a stop fires, the correct output is a written diagnosis and a question to the
 operator — **"I don't understand X yet"** or **"the analysis says this is hard
