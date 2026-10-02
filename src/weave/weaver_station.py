@@ -137,7 +137,7 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
                 continue
             block = stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
                                   dwell_voice=dwell_v, level=level, onset=onset,
-                                  prov=f"st.b{entry.bar}", prev=prev)
+                                  prov=f"st.b{entry.bar}", prev=prev, last=last)
             assert prev is not None or block is not None, (
                 f"bar {entry.bar}: the stretto table certified delay {delta} at level {level:+d}, "
                 f"but its deployment holds no lawful dwell -- the table and the deployment disagree")
