@@ -92,6 +92,13 @@ def successor_window(*, nxt: FigurationSpec, plan: FormalPlan, scoring: Scoring,
                          walk=walk, first_only=True)[0]
 
 
+def lead_in(*, sounded: Sounded, part: int, bar: int) -> int | None:
+    """*part*'s last planned note sounding before *bar* (its latest attack in an earlier bar), None where it has none:
+    a span's entry reads it (M1w.1, `spun_line_moves.entry_charge`)."""
+    earlier = [n for (b, _w), notes in sounded.get(part, {}).items() if b < bar for n in notes]
+    return max(earlier, key=lambda note: note[0])[2] if earlier else None
+
+
 def first_runner_note(*, sounded: Sounded, part: int, bar: int) -> int | None:
     """*part*'s first planned note in *bar*'s first window (its earliest attack), None where it is silent there."""
     first = sounded.get(part, {}).get((bar, 0))

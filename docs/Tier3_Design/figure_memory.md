@@ -1472,7 +1472,11 @@ drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium
   the chain's first span reads its own seeds, every later span is solved unseeded. At a known successor D013 is hard
   across the seam and the class is read at the seam's grid points; the close is charged on the melodic tiers and the
   fill rule, never forced. A successor whose first window carries a breath ends the chain (its landing reads this
-  span's last note through its seed), and across a breath's release the melodic join is freed.
+  span's last note through its seed), and across a breath's release the melodic join is freed. *M1w.1, the hand-over
+  join:* the close also prices a melodic tritone into the known next note, and a span's FIRST note is charged on
+  `tritone` and `tier` against its part's last planned note before the span (`spun_line_ahead.lead_in`,
+  `spun_line_moves.entry_charge`) -- a successor solved first at a carrier swap otherwise never reads the part's own
+  last runner note (Q1: flagged hand-over joins 2 introduced / 47 removed against M1w).
 - **The apex cap.** An UPPER second voice never sounds above its part's planned apex
   (`RegisterFrame.breaks_apex`, `spun_line_gates.py`), at any onset: one filtered set for G, the solve and L.
 - **The breath.** The solve reads onsets, candidates and roles through BR's `BreathAdapter`; BR's in-filter role

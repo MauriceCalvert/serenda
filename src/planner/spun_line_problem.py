@@ -20,12 +20,13 @@ from common.constants_figuration import FIGURE_FAMILY_LEAPBASS
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
-from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, span_onsets,
+from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, span_onsets,
                                      successor_kind, successor_window)
 from planner.spun_line_bass import bass_pinned
 from planner.spun_line_facts import ROW_PINNED, SpanFacts, span_facts
 from planner.spun_line_memo import seam_grid
 from planner.spun_line_peer import pinned_pick
+from planner.spun_line_moves import entry_charge
 from planner.spun_line_runner import RunnerLine, runner_lines
 from planner.spun_line_skeleton import solve_span
 from planner.spun_line_solve_types import Close, Problem, SeamCheck
@@ -111,11 +112,13 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
                                   drawn=[drawn_move(n) if bass else None for n in onsets])
     cands = tuple(tuple(walk.candidates(onset=n)) for n in onsets)
     midis = midis_of(onsets=onsets, cands=cands)
+    entry: int | None = lead_in(sounded=sounded, part=texture.principal, bar=spec.start_bar)
     pins = [(bass_pinned(n) if bass else pinned_pick(n, frame=plan.register_frame)) if row == ROW_PINNED else None
             for n, row in zip(onsets, facts.rows)]
     problem = Problem(
         facts=facts, cands=cands, midis=tuple(midis),
         free=tuple({q: free_cost(facts=facts, i=i, pos=q, midi=midis[i][q], pin=pins[i], walk=walk, bass=bass)
+                    + (entry_charge(lead_in=entry, midi=midis[i][q], bass=bass) if i == 0 else 0)
                     for q in cands[i]} for i in range(len(onsets))),
         lead=tuple({q: _lead(onset=n, pos=q, midi=midis[i][q], pin=pins[i]) for q in cands[i]}
                    for i, n in enumerate(onsets)),

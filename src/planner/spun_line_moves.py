@@ -39,6 +39,21 @@ def fill_flag(problem: Problem, i: int, q: int, move: int) -> tuple[int, int]:
     return 0, W["sits"] + (W["shape"] if facts.lone[i] else 0)
 
 
+# A melodic augmented fourth / diminished fifth: the hand-over join's tritone (M1w.1).
+_TRITONE: int = 6
+
+
+def entry_charge(*, lead_in: int | None, midi: int, bass: bool) -> int:
+    """M1w.1, the hand-over join (faults.md W7): a span's FIRST note charged against its part's last planned note
+    before the span (`spun_line_ahead.lead_in`) on `tritone` (the peer's) and `tier` (a move wider than a sixth) --
+    a successor solved first at a carrier swap otherwise never reads the part's own last runner note."""
+    if lead_in is None:
+        return 0
+    dist: int = round(abs(midi - lead_in) * DIATONIC_DEGREE_COUNT / PIECE_OCTAVE_SEMITONES)
+    tritone: bool = not bass and abs(midi - lead_in) % PIECE_OCTAVE_SEMITONES == _TRITONE  # lawcheck: L028 interval class
+    return int(tritone) * W["tritone"] + int(dist > PEER_MAX_STEP) * W["tier"]
+
+
 def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int | None:
     """The close's charge on a last state, None where the seam refuses it (C3 S3: never forced)."""
     pp, direction, flag, seam_memo, _memo = state
@@ -53,6 +68,7 @@ def close_cost(problem: Problem, state: State, seam_at: tuple[int, ...]) -> int 
         dist: int = round(abs(term - mp) * DIATONIC_DEGREE_COUNT / PIECE_OCTAVE_SEMITONES)
         nd: int = sign(term - mp)
         cost = (int(term == mp) * W["repeat"] + int(dist > PEER_MAX_STEP) * W["tier"] + dist * W["step"]
+                + int(not problem.bass and abs(term - mp) % PIECE_OCTAVE_SEMITONES == _TRITONE) * W["tritone"]  # lawcheck: L028 interval class
                 + int(direction != 0 and nd != 0 and nd != direction) * W["persist"]
                 + resolve(flag=flag, move=nd if dist == 1 and term != mp else 0))
     seam = close.seam

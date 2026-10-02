@@ -89,3 +89,23 @@ def check_the_class_prices_an_oblique_beat_octave_on_the_beat_grid_only() -> Non
     assert class_member(a1=76, b1=52, a2=64, b2=52, on_beat=True)
     assert not class_member(a1=76, b1=52, a2=64, b2=52, on_beat=False)
     assert not class_member(a1=76, b1=52, a2=76, b2=52, on_beat=True), "a held octave is no member"
+
+
+def check_a_tritone_entry_is_priced_for_the_peer() -> None:
+    """M1w.1 (the hand-over join): a span's first note a tritone from its part's last note pays `tritone`; a wide entry
+    pays `tier`; no part note before the span, nothing."""
+    from planner.spun_line_moves import entry_charge
+    assert entry_charge(lead_in=71, midi=65, bass=False) == W["tritone"]
+    assert entry_charge(lead_in=71, midi=65, bass=True) == 0
+    assert entry_charge(lead_in=60, midi=74, bass=False) == W["tier"]
+    assert entry_charge(lead_in=None, midi=65, bass=False) == 0
+    assert entry_charge(lead_in=67, midi=65, bass=False) == 0
+
+
+def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:
+    from fractions import Fraction
+    from planner.spun_line_ahead import lead_in
+    sounded = {1: {(3, 0): ((Fraction(2), Fraction(1, 4), 60, 1), (Fraction(9, 4), Fraction(1, 4), 62, 2)), (5, 0): ((Fraction(4), Fraction(1), 70, 1),)}}
+    assert lead_in(sounded=sounded, part=1, bar=5) == 62
+    assert lead_in(sounded=sounded, part=1, bar=3) is None
+    assert lead_in(sounded=sounded, part=0, bar=5) is None
