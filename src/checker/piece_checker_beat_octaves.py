@@ -212,12 +212,16 @@ def find_pair_metric_parallels(a_notes: list[Note], b_notes: list[Note], *, metr
     return [metric_fault(m) for m in metric_members(a_notes, b_notes, metre=metre, va=va, vb=vb)]
 
 
-def _check_metric_parallels(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[PieceFault]:
-    """The checker's `metric_parallels` kind: every unordered voice pair once, higher voice first,
-    reporting the class MINUS every arrival D013 or W4 already reports (`MetricMember.reported`), so
-    this kind never names an event a sibling names."""
-    faults: list[PieceFault] = []
+def piece_metric_members(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[MetricMember]:
+    """The WHOLE class over every voice pair once, higher voice first, each pair's members in time order
+    (`metric_members`). The checker's kind and the subject library's class count (`subject_dcp_class`) read it."""
+    members: list[MetricMember] = []
     for va, vb in _all_voice_pairs(sorted(by_voice)):
-        faults.extend(metric_fault(m) for m in metric_members(
-            by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb) if not m.reported)
-    return faults
+        members.extend(metric_members(by_voice[va], by_voice[vb], metre=metre, va=va, vb=vb))
+    return members
+
+
+def _check_metric_parallels(by_voice: dict[int, list[Note]], *, metre: tuple[int, int]) -> list[PieceFault]:
+    """The checker's `metric_parallels` kind: the class (`piece_metric_members`) MINUS every arrival D013 or W4
+    already reports (`MetricMember.reported`), so this kind never names an event a sibling names."""
+    return [metric_fault(m) for m in piece_metric_members(by_voice, metre=metre) if not m.reported]

@@ -65,6 +65,7 @@ from subject_generator.subject_dcp_triple_gate import (
 )
 from subject_generator.subject_dcp_bridge import collect_pairs_via_solver
 from subject_generator.subject_dcp_certify import DcpCertification
+from subject_generator.subject_dcp_class import pair_class_count
 from subject_generator.subject_dcp_stretto import OffsetResult
 from subject_generator.subject_dcp_stretto_offsets import viable_stretto_offsets
 
@@ -109,6 +110,9 @@ class DcpSubjectResult:
     # identically however the pool completes its units. Defaults so fixtures need not set them.
     unit: tuple[str, int, int] = ("", 0, 0)
     ordinal: int = 0
+    # M3c.1: the metric-class arrivals the pair sounds in its own lines (`subject_dcp_class.pair_class_count`), the
+    # countersubject choice's price (`subject_dcp_result_rank`). Default 0 so fixtures need not set it.
+    class_count: int = 0
 
     @property
     def cs_rhythm_life(self) -> int:
@@ -318,6 +322,9 @@ def evaluate_pair(
         cs_dovetail=dovetail, cs_rhythm_changes=changes,
         cs2_dovetail=cs2_dovetail, cs2_rhythm_changes=cs2_changes,
         triple_profiles=triple_profs,
+        # M3c.1: the metric class the pair sounds in its own lines -- the countersubject choice prices it
+        # (subject_dcp_result_rank). A 3-voice survivor is not re-chosen (one CS1 per subject), so it carries 0.
+        class_count=pair_class_count(pair=pair, brief=brief) if pair.cs2_degrees is None else 0,
     )
 
 

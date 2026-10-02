@@ -69,14 +69,14 @@ def _result(
     certified: tuple[int, ...] = (7, 9, 11),
     cs_dovetail: int = 0, cs_rhythm_changes: int = 0,
     mode: str = "major",
-    unit: tuple[str, int, int] = ("", 0, 0), ordinal: int = 0,
+    unit: tuple[str, int, int] = ("", 0, 0), ordinal: int = 0, class_count: int = 0,
 ) -> DcpSubjectResult:
     return DcpSubjectResult(
         pair=_pair(degrees=degrees), brief=a_brief(seed=seed, mode=mode), seed=seed,
         certification=_cert(*certified), stretto_offsets=offsets,
         richness=richness, inversion_stretto_offsets=inversion_offsets,
         inversion_richness=inversion_richness, cs_dovetail=cs_dovetail,
-        cs_rhythm_changes=cs_rhythm_changes, unit=unit, ordinal=ordinal,
+        cs_rhythm_changes=cs_rhythm_changes, unit=unit, ordinal=ordinal, class_count=class_count,
     )
 
 
@@ -666,3 +666,66 @@ def check_a_line_frame_refuses_a_beat_octave_the_solver_never_saw() -> None:
     invertible_brief = dataclasses.replace(brief, invertible=True)
     assert not _statement_clean(pair=pair, brief=line_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
     assert _statement_clean(pair=pair, brief=invertible_brief, restrike_max=LIBRARY_LINE_RESTRIKE_MAX) is True
+
+
+# ---- M3c.1: the countersubject choice prices the metric class (output/nvoice_parts/m3/m3c/design_m3c.md S2.1) ---------
+
+def _priced(row: DcpSubjectResult, count: int, **changes: object) -> DcpSubjectResult:
+    return dataclasses.replace(row, class_count=count, **changes)
+
+
+def check_line_frame_keeps_the_cheaper_countersubject_of_the_same_unit() -> None:
+    """The first-drawn CS sounds two class members; a later one of the SAME unit, rung, prize status, distances
+    and CS life sounds none: the later one is kept, and it takes the first-drawn's ordinal, so the subject's place
+    in the listing cannot move."""
+    first = _priced(_line_row(subject=0, cs_notes=4, ordinal=0), 2)
+    cheaper = _priced(_line_row(subject=0, cs_notes=5, ordinal=3), 0)
+    kept = rank_results(results=[cheaper, first])
+    assert len(kept) == 1 and kept[0].pair.cs1_degrees == cheaper.pair.cs1_degrees and kept[0].ordinal == 0
+
+
+def check_the_old_choice_wins_a_tie_on_the_class() -> None:
+    """Equal counts: the first-drawn CS stays (a row with nothing cheaper re-sweeps byte for byte)."""
+    first = _priced(_line_row(subject=0, cs_notes=4, ordinal=0), 1)
+    later = _priced(_line_row(subject=0, cs_notes=5, ordinal=1), 1)
+    assert rank_results(results=[later, first])[0].pair.cs1_degrees == first.pair.cs1_degrees
+
+
+def check_a_cheaper_countersubject_from_another_unit_is_refused() -> None:
+    """REJECT: the cheaper CS was drawn in another unit (another seed): taking it would change the row's seed and
+    skeleton and its place in the sweep order, so the first-drawn stays."""
+    first = _priced(_line_row(subject=0, cs_notes=4, ordinal=0), 2)
+    other_unit = _priced(_line_row(subject=0, cs_notes=5, ordinal=0), 0, unit=("major", 1, 7))
+    assert rank_results(results=[other_unit, first])[0].pair.cs1_degrees == first.pair.cs1_degrees
+
+
+def check_a_cheaper_but_duller_countersubject_is_refused() -> None:
+    """REJECT: the cheaper CS has less rhythmic life than the first-drawn: the class never buys a sparser line."""
+    first = _priced(_line_row(subject=0, cs_notes=4, ordinal=0), 2, cs_dovetail=3)
+    duller = _priced(_line_row(subject=0, cs_notes=5, ordinal=1), 0, cs_dovetail=1)
+    assert rank_results(results=[duller, first])[0].pair.cs1_degrees == first.pair.cs1_degrees
+
+
+def check_a_cheaper_countersubject_of_another_capability_is_refused() -> None:
+    """REJECT: the cheaper CS certifies other distances (so another rung or prize status): the library's membership
+    and the prize span would move, so the first-drawn stays. Invertible frame alike: capability leads the choice."""
+    first = _priced(_line_row(subject=0, cs_notes=4, ordinal=0), 2)
+    other = _priced(_line_row(subject=0, cs_notes=5, ordinal=1, certified=(7, 9)), 0)
+    assert rank_results(results=[other, first])[0].pair.cs1_degrees == first.pair.cs1_degrees
+    capable = dataclasses.replace(_priced(_line_row(subject=0, cs_notes=6, ordinal=0, certified=(7, 9, 11)), 3),
+                                  brief=a_brief(seed=0))
+    cheap = dataclasses.replace(_priced(_line_row(subject=0, cs_notes=4, ordinal=1, certified=(7,)), 0),
+                                brief=a_brief(seed=0))
+    assert rank_results(results=[cheap, capable])[0].pair.cs1_degrees == capable.pair.cs1_degrees
+
+
+def check_the_subject_sequence_is_the_same_with_the_class_priced_or_not() -> None:
+    """Four subjects, each with a first-drawn CS and a cheaper one of the same unit: the listed SUBJECT order is the
+    same whether the class is counted or every count is zero."""
+    rows = []
+    for i in range(4):
+        rows.append(_priced(_line_row(subject=i, cs_notes=4, ordinal=0), 2))
+        rows.append(_priced(_line_row(subject=i, cs_notes=5, ordinal=1), 0))
+    priced = [r.pair.subject_pitch_levels for r in rank_results(results=rows)]
+    blind = [r.pair.subject_pitch_levels for r in rank_results(results=[_priced(r, 0) for r in rows])]
+    assert priced == blind

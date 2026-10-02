@@ -15,7 +15,7 @@ from common.formation_binding import load_default_formation
 from common.testing.scoring_builders import a_keyboard_scoring
 # The pair-gate statement helpers relocated to the keep side in the SG retirement (Phase 2).
 from subject_generator.subject_dcp_statement_gate import (
-    _pair_gate_keys,
+    pair_gate_keys,
     _pair_statement_faults,
 )
 
@@ -59,9 +59,9 @@ class _BriefStub:
 
 
 def check_pair_gate_keys_one_per_mode() -> None:
-    keys = _pair_gate_keys(brief=_BriefStub("C", ["C", "G", "Am", "Dm", "C"]))
+    keys = pair_gate_keys(brief=_BriefStub("C", ["C", "G", "Am", "Dm", "C"]))
     assert keys == ["C", "Am"]
-    keys2 = _pair_gate_keys(brief=_BriefStub("C", ["C", "G", "C"]))
+    keys2 = pair_gate_keys(brief=_BriefStub("C", ["C", "G", "C"]))
     assert keys2 == ["C"]
 
 

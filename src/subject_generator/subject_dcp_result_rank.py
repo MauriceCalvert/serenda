@@ -11,12 +11,17 @@ wants one entry per subject; mode is part of the identity so a minor and a major
 are kept as the distinct subjects they are. An INVERTIBLE (and a 3-voice) frame keeps each subject's most capable
 pair, by `_capability_key`. A LINE frame (`invertible: false`, sg_engaging_subjects_solution.md 4.6) keeps each
 subject's first-drawn countersubject -- a line frame's countersubject is chosen by the composer that constructs it.
+That choice is then RE-PRICED for the metric class (M3c.1, `_repriced`; his 2026-09-28 YES): among the countersubjects
+of the same unit, capability and prize status, with no less rhythmic life, the one sounding the fewest class
+arrivals is kept, the old choice winning ties -- so the composer's first draw stands unless an equally capable,
+equally lively draw of the same unit sounds fewer parallels, and no subject moves in the order.
 
 Every row keeps its certification, so `rung_of` stays the survivor-side twin of the committed-row intricacy query
 (_meets_intricacy): the rung is a stamp and a genre query (the duetto's grail, the invention line frame's ordinary),
 and every grail stays in the library through the always-full prize span. The `.mid` import ranks by
 `rank_countersubjects`, unchanged: every row there is ONE subject, so capability orders its countersubjects.
 """
+import dataclasses
 from collections.abc import Callable
 
 from common.constants import (
@@ -94,15 +99,35 @@ def _one_row_per_subject(results: list[DcpSubjectResult]) -> list[DcpSubjectResu
     """One row per SUBJECT, i.e. the countersubject each subject keeps -- capability's only job. Sort FIRST, then
     keep the first row per _dedup_key (a dedup-before-sort kept whichever pair was collected first, a defect): an
     invertible frame sorts by _capability_key and keeps each subject's most capable pair; a LINE frame (every brief
-    `invertible: false`) sorts by sweep order and keeps its first-drawn countersubject. One call is one frame."""
+    `invertible: false`) sorts by sweep order and keeps its first-drawn countersubject. That choice is then
+    RE-PRICED for the metric class (`_repriced`). One call is one frame."""
     kinds: set[bool] = {result.brief.invertible for result in results}
     assert len(kinds) <= 1, (
         f"{len(results)} survivors mix an invertible and a line frame; rank each frame's survivors apart")
     choice: Callable[[DcpSubjectResult], tuple] = sweep_order if kinds == {False} else _capability_key
     kept: dict[tuple, DcpSubjectResult] = {}
+    rivals: dict[tuple, list[DcpSubjectResult]] = {}
     for result in sorted(results, key=choice):
         kept.setdefault(_dedup_key(result), result)
-    return list(kept.values())
+        rivals.setdefault(_dedup_key(result), []).append(result)
+    return [_repriced(old, rivals[key], choice) for key, old in kept.items()]
+
+
+def _repriced(old: DcpSubjectResult, rivals: list[DcpSubjectResult],
+              choice: Callable[[DcpSubjectResult], tuple]) -> DcpSubjectResult:
+    """M3c.1 (output/nvoice_parts/m3/m3c/design_m3c.md S2.1; his 2026-09-28 YES: the subject seats price the metric
+    class): among the subject's countersubjects from the SAME UNIT as the old choice (so its seed and skeleton stay),
+    with the same rung, prize status and certified distances (so the library's membership and prize span stay) and
+    no less rhythmic life (the class never buys a sparser line), the one sounding the fewest class arrivals
+    (`DcpSubjectResult.class_count`) is kept, the old choice winning every tie. Priced, never vetoed (decisions 1, 5).
+    The kept row takes the old choice's ORDINAL, so the subject's place in `quality_order` cannot move."""
+    peers: list[DcpSubjectResult] = [
+        r for r in rivals
+        if r.unit == old.unit and rung_of(r) == rung_of(old) and r.is_prize == old.is_prize
+        and r.certification.certified_distances == old.certification.certified_distances
+        and r.cs_rhythm_life >= old.cs_rhythm_life]
+    best: DcpSubjectResult = min(peers, key=lambda r: (r.class_count, r is not old, choice(r)))
+    return best if best is old else dataclasses.replace(best, ordinal=old.ordinal)
 
 
 def rank_countersubjects(*, results: list[DcpSubjectResult]) -> list[DcpSubjectResult]:

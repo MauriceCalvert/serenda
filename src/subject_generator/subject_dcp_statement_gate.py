@@ -171,7 +171,7 @@ def _pair_statement_faults(
     )
 
 
-def _pair_gate_keys(brief: ResolvedBrief) -> list[str]:
+def pair_gate_keys(brief: ResolvedBrief) -> list[str]:
     """One representative key per mode the journey visits -- interval
     classes are transposition-invariant, so only the mode matters."""
     keys: list[str] = []
@@ -238,7 +238,7 @@ def statement_pair_faults(
     fallback (#0028). The optional alterations SOUND the solver's raised leading tone
     in the realised statement (the DCP sweep passes them)."""
     faults: list = []
-    for key in _pair_gate_keys(brief=brief):
+    for key in pair_gate_keys(brief=brief):
         faults.extend(_statement_hard_faults(
             subject_degrees=subject_degrees, subject_durations=subject_durations,
             subject_pitch_levels=subject_pitch_levels, cs_degrees=cs_degrees,

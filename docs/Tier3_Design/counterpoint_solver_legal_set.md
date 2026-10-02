@@ -920,7 +920,9 @@ same subject-hard legal set as the joint fill.
   1. ONE ROW PER SUBJECT, capability's only job: an invertible or 3v frame keeps each subject's most
      capable countersubject by `_capability_key` (the renamed `_rank_key`: rung, grail joint quality,
      mean richness, twelfth, tenth, breadth, CS life, stretto, richness, unit); a line frame keeps its
-     first-drawn one.
+     first-drawn one. Since M3c.1 (2026-10-02) that choice is re-priced for the metric class: the fewest-arrival
+     countersubject of the same unit, rung, prize status and distances, no less lively, the old choice on ties
+     (`subject_dcp_result_rank._repriced`; `data/counterpoint/subjects/_readme.md` item 1).
   2. QUALITY, outermost, one boolean: rows whose subject line has no listener-named fault
      (`subject_generator.subject_faults`: `restruck`, `within_a_third`, `one_pitch_half`,
      `sequenced_thrice`) before every faulted row. No count, no weight.

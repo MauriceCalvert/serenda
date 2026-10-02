@@ -111,6 +111,16 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
     never sound. The statement gate and `answer_profile` judge it where the stored spellings sound."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
+    notes = derived_notes(pair=pair, shift=shift)
+    return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
+                                   pairs=PAIR_DEFAULT)
+            if f.kind in PAIR_GATE_HARD_KINDS]
+
+
+def derived_notes(*, pair: GeneratedSubjectPair, shift: int) -> list:
+    """The derivative combination's notes -- the countersubject raised by *shift* diatonic steps above the subject,
+    in the pair's own key (`_derived_faults`' docstring says which alteration each line keeps). One home of the
+    realisation the invertibility certifier and the library's class count (`subject_dcp_class`) both read."""
     from theory.harmony import realise_statement_voices
     cs_degrees: list[int] = list(pair.cs1_degrees)
     base: int = _CS_ANCHOR_OCT * 7 + (cs_degrees[0] - 1) + shift
@@ -121,7 +131,7 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
     )
     durs: list[Fraction] = list(pair.cs1_durations)
     cs_alt: list[int] | None = pair.cs1_alteration if shift % 7 == 0 else None  # lawcheck: L028 diatonic octave wrap (7 steps = an octave) is an identity: a whole-octave shift leaves the degrees, so the CS keeps its alteration
-    notes = realise_statement_voices(
+    return realise_statement_voices(
         voices=[
             (shifted_degrees, durs, list(pair.cs1_pitch_levels), base // 7, cs_alt),
             (list(pair.subject_degrees), list(pair.subject_durations),
@@ -129,9 +139,6 @@ def _derived_faults(*, pair: GeneratedSubjectPair, distance: int, shift: int) ->
         ],
         key=pair.home_key, metre=pair.metre,
     )
-    return [f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
-                                   pairs=PAIR_DEFAULT)
-            if f.kind in PAIR_GATE_HARD_KINDS]
 
 
 def invertibility_profile(pair: GeneratedSubjectPair) -> InvertibilityProfile:
@@ -171,6 +178,16 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
     (#0463): the exposition sounds exactly this pair."""
     from checker.pair_scope import PAIR_DEFAULT
     from checker.piece_checker import check_piece
+    notes = second_entry_notes(pair)
+    return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
+                                   pairs=PAIR_DEFAULT)
+                 if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes))
+
+
+def second_entry_notes(pair: GeneratedSubjectPair) -> list:
+    """The second entry as the exposition sounds it (`answer_profile`'s docstring): the answer, and the transported
+    countersubject lifted above it by the octave exchange shift, in the pair's own key. One home of the realisation
+    the answer gate and the library's class count (`subject_dcp_class`) both read."""
     from counterpoint.answer_transposition import second_entry
     from theory.harmony import realise_statement_voices
     (a_deg, a_dur, a_pl, a_alt), (c_deg, c_dur, c_pl, c_alt) = second_entry(pair)
@@ -178,13 +195,10 @@ def answer_profile(pair: GeneratedSubjectPair) -> bool:
                                 cs_pitch_levels=c_pl, distance=DCP_DISTANCES[0])
     base: int = _CS_ANCHOR_OCT * 7 + (c_deg[0] - 1) + shift
     lifted: list[int] = [((d - 1 + shift) % 7) + 1 for d in c_deg]  # lawcheck: L028 diatonic-degree wrap (an identity)
-    notes = realise_statement_voices(voices=[
+    return realise_statement_voices(voices=[
         (lifted, c_dur, c_pl, base // 7, c_alt),
         (a_deg, a_dur, a_pl, _SUBJECT_ANCHOR_OCT, a_alt),
     ], key=pair.home_key, metre=pair.metre)
-    return not ([f for f in check_piece(notes=notes, metre=pair.metre, voice_ranges=_UNBOUNDED_RANGE,
-                                   pairs=PAIR_DEFAULT)
-                 if f.kind in PAIR_GATE_HARD_KINDS] or simultaneous_false_relations(notes))
 
 
 # --- The triple certifier (design S8 sec 4.3, nvoice_cs2_source.md) --------------------

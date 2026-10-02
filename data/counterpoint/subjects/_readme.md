@@ -101,7 +101,8 @@ loses (*Re-rank a committed frame*, below).
 §4.6). A genre's `invertible:` flag names the frame its countersubject is drawn from. The invertible frame is the
 default: every invertibility mode solved, each subject keeping its most CAPABLE countersubject (the order below). A
 LINE frame (a `_line` folder) holds a countersubject chosen for its line, still required to invert at the octave
-because the exposition sounds it above the answer, each subject keeping its FIRST-DRAWN countersubject. Since
+because the exposition sounds it above the answer, each subject keeping its FIRST-DRAWN countersubject (re-priced
+for the metric class since M3c.1, item 1 below). Since
 2026-09-29 both kinds list their subjects in the one quality-first order. One line frame is promoted, `4-4_1bar_bar_2v_line` (2026-09-16,
 from `--invertible false` sweep 2 of §4.7). A plain-mode solve was measured
 to make plunging, one-way countersubjects (listed: 13.4 diatonic steps, 77% moving one way; Bach's counter-lines
@@ -127,7 +128,12 @@ sweep frame (2-voice invertible, 2-voice line, 3-voice layered):
 
 1. **One row per subject** -- capability's ONLY job. An invertible or 3-voice frame keeps each subject's most
    capable countersubject (`_capability_key`: rung, grail joint quality, mean stretto richness, twelfth, tenth,
-   breadth, CS life, stretto, richness, unit); a line frame keeps the first-drawn one.
+   breadth, CS life, stretto, richness, unit); a line frame keeps the first-drawn one. That choice is then
+   RE-PRICED for the metric class (M3c.1, 2026-10-02, `subject_dcp_result_rank._repriced`): among the subject's
+   countersubjects of the same unit, rung, prize status and certified distances, with no less CS life, the one
+   sounding the fewest class arrivals (`subject_dcp_class.pair_class_count`) is kept, the old choice winning ties.
+   No subject moves in the order. Promoted for the 1-bar and 2-bar line frames and the 1-bar invertible frame; the
+   2-bar invertible frame (and the 3-voice frames) still hold the pre-M3c choice.
 2. **Quality, outermost, one boolean:** every subject whose line carries no listener-named fault
    (`subject_generator.subject_faults`: `restruck`, more than one re-struck note; `within_a_third`, an ambitus of
    two steps or less; `one_pitch_half`, one pitch on at least half the notes; `sequenced_thrice`, a 2-4-interval
