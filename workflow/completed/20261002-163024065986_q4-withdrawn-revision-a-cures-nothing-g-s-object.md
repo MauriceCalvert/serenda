@@ -1,0 +1,3 @@
+## 2026-10-02 (16:30) — Q4 withdrawn: revision A cures nothing (G's objective outranks every alternative)
+
+Q4 revision A (ruled once by the summary session for the operator): every moved rep judged, a choice admitted only where rank_seated's realised objective is no lower. Composed over lane C's handful: 0 cures, all 9 byte-identical to G -- every alternative scores lower than G's first candidate, so C/1000 bar 5's cure is gone. By the registered condition and the ruling, Q4 is WITHDRAWN for good; the class stays a priced warning. Branches s/q4 and s/m3b-prime deleted, worktree q4 pruned; record m3/output/nvoice_parts/m3/q4/ and the nvoice_parts.md M3 row.
