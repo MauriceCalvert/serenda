@@ -244,6 +244,37 @@ Bach-length areas), and the next decision is his.** Options, as asked:
 
 KP0's ruler (`tools/key_stays_ruler.py` + test) is built and lands now (tools only, dark).
 
+**RULED 2026-10-02 (his answer, relayed by the summary session): C and Q2; A, B and D not chosen.**
+- **C, Root 1: built, gated, and STOPPED -- not landed.** Built as `_leave_the_exposition` in `imitative_journey`
+  (the development's first key never the exposition's last: the two first dwell-ordered keys swap, so V returns
+  later). Only the duetto moves. Measured on the same tree before and after: the 12-seed sample 12/12 -> 10/12; seeds
+  1000-1039 in D 38/40 -> 32/40, in Dm 39/40 -> 38/40; and on Q1 (all sets, `D:\q1\kp_c_q2`) it REFUSES duetto G/1000
+  -- every CS consort duetto (9 that composed), X's duetto, SQ G/1000 -- his APPROVED duetto D/37 (DA), and SQ C/1000,
+  C/1001, G/1001: 15 Q1 duetti that compose on master. Every refusal is one class: the owed exchanges [8, 10, 12] lose
+  the area that seated them ("too few exchange panels", "a key area cannot hold its slice"). The cause, now exact:
+  the "fused V block" is not a merge artefact -- G/1000's `I V V ii I` merges to `I V ii I`, the same plan as never
+  drawing the second V -- it is the answer's V area serving as a MIDDLE area under the even split. Any Root-1 cure
+  adds a middle area, and with it the core conflict (Bach-length areas cannot seat the owed devices). The variant
+  that replaces V (`I V vi ii I`) refuses G/1000 too. His acceptance ("2 refusals in 9") rested on the 9-seed
+  simulation; the Q1 cost is far larger, so this goes back to him. Under L030 none of this is a fallback question:
+  the seeds refuse by name, and the duetto's length (2026-08-24) and `deploy_exchange` (#0496) are his.
+- **Q2: built, gated, REFUSED by Bob 2/2 and STOPPED -- not landed.** Built as designed (S11 below:
+  `data/cadences/policy.yaml` `carried_interior: {share: 1/5, minimum: 1}`, `cadence_planner_placement.carried_budget`).
+  On Q1 (`D:\q1\kp_c_q2`) it moved exactly the inventions, 0 errors (5 before), no new refusal -- as predicted. Blind
+  Bob refused both inventions he read on the hard stop registered in S11, *the piece does not breathe*: invention
+  C/1000 -- "bars 9-27 have no arrival at all ... nineteen bars of unbroken spinning", the demoted bar-17 arrival
+  "passed straight through"; published 005 -- "after bar 13 there is no breath for 26 bars ... at least one more real
+  cadence between bars 14 and 28". Not a Bach override: Bach thins his cadences inside SHORT areas whose arrivals come
+  every few bars (held-area p90 8 in his 4/4 inventions), so a thinned Bach invention still arrives often; ours thins
+  them inside 10-13-bar areas and leaves 19-26 bars with none. The cause is the same as Root 1's: Bach's cadence rate
+  only fits Bach's area lengths (the residue below), so Q2 waits for it.
+- **The OPEN RESIDUE (his instruction: recorded, not built).** The length gap stands: our planned development keys
+  still last p50 10 bars in the inventions and 13 in the duetti (max 14 / 19; Root 1 would make the duetti 10 / 14,
+  and is stopped above) against
+  Bach's 4 (his 4/4 inventions, p90 8), with 2-3 keys per
+  piece where he has 3 at a third shorter length. Closing it needs the owed devices to seat in Bach-length areas
+  (options A and B above), which he did not choose: the #0496 exchange layout stays as ruled for now.
+
 ## 8 . FOLD of critique round 1 (2026-10-02)
 
 - **F1 FATAL (entry-led evidence = head motifs):** accepted. `tTheme` subject rows average ~0.31 whole notes and fall
@@ -265,3 +296,42 @@ KP0's ruler (`tools/key_stays_ruler.py` + test) is built and lands now (tools on
 - **F9-F13 MINOR:** the pile exempt from `L` (S3.2.5); the guard and jitter questions do not arise (placement
   unchanged); 4-6 areas is intended at OUR body length (Bach's count scales with length: BWV 785, 39 bars, has 8
   interior areas); BWV 803's weight is why the duets are evidence only (C3).
+## 10 . Root 1 (ruled C, 2026-10-02): prediction, registered before the compose
+
+Built: `imitative_journey._leave_the_exposition` -- the development's first key never equals the exposition's last
+(swap the first two dwell-ordered keys), so the duetto's V returns LATER instead of fusing with the answer's V.
+- Moves: only genres whose exposition ends off the tonic = the duetto (answer 5). Invention, sinfonia, trio_sonata
+  (answer 8), canons, spun, solo: byte-identical. Among duetti: every seed whose drawn development opened on V/v
+  (9/12 in the sample); others MAY move too if a reordered route flips its mode-guard admissibility (the weighted
+  candidate list then changes for other seeds) -- reported, not hidden.
+- Plan: the fused V block goes; a V-first route gains one arrival (I V x V I instead of I V x I): duetto planned
+  interior max <= 15 (from 19), p50 ~9-10 (from 13), 3 interior areas where it was 2.
+- Refusals: the extra arrival shortens areas, so the owed exchanges [8,10,12] seat less easily: expect 1-3 new
+  refusals in the 12 sample and on seeds 1000-1039 D/Dm (baseline Dm/1004, 1017, 1034 + Dm/1030 at render).
+  Ruled: handle them properly, no fallback -- diagnose each by its draw tally before any fix.
+- Hard stops: any non-duetto byte; a new error kind; Bob naming a new fault class.
+
+## 11 . Q2 (ruled YES 2026-10-02): the invention's arrival cadences thinned to Bach's rate -- design + prediction
+
+**Today.** `planner/cadence_planner.plan_cadences` takes one candidate per key arrival (resolving at arrival - 1, in
+the area it CLOSES) and keeps `cadence_budget` = max(1, body_bars // 14) of them, the lowest-tension demoted to passing
+modulations (`cadence_planner_placement.apply_budget_demotion`). A 30-40-bar invention keeps 2: in the 12-seed sample
+every development area closes with a carried comma (2 of 2), only the exposition's exit is demoted. Bach closes 6 of 27
+interior areas of his 4/4 inventions with a PAC/IAC in their own key (11 of 57 over all metres) -- his ruling's
+"about 1 interior area in 4-5".
+
+**Design.** For a CARRIED genre only (`carry_interior_cadence: true`: the invention alone), the budget is
+`max(minimum, round_half_up(share x candidates))` with `data/cadences/policy.yaml` `carried_interior: {share: 1/5,
+minimum: 1}` (exact-key, loaded with the policy). The minimum is the 2026-09-19 ear ruling: the invention wants an
+audible interior arrival ("never breathing"), so it keeps one. Which arrival keeps it is unchanged (highest tension).
+Demoted arrivals keep the elided applied-dominant pivot (`confirm_key_seams`), so every key change is still heard;
+the bar the comma held goes back to the development (`cadence_bars` come from the planned cadences), so areas gain
+a bar and the fit check can only pass more often. Every non-carried genre keeps `cadence_budget` (no byte moves).
+
+**Prediction.** Inventions: interior cadences 2 -> 1 per piece (3 candidates x 1/5 = 0.6 -> the minimum 1); every
+invention .note moves (one comma becomes development material; the draw sees one more bar). Refusals: none new
+(areas only grow). Every other genre byte-identical (duetto, sinfonia, trio: continuous flow; spun, canons: not
+carried). Published 005 moves (republish is his call). Bob on 2 inventions: the arrival that remains still
+breathes; no new fault class; the demoted arrivals pass, not stall. Hard stops: a non-invention byte; a refusal;
+a new error kind; Bob hearing the piece as never breathing (the 2026-09-19 fault) -- then the minimum, not the
+share, is wrong and the question goes back to him.
