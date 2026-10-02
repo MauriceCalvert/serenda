@@ -19,8 +19,10 @@ from mix.consort import (
     load_consort,
     validate_consort_libraries,
 )
+from common.constants import INSTRUMENTS_DIR
 from mix.balance_house import load_house_balance
 from mix.instrument_mix import InstrumentMix
+from playability.playability_schema_loader import load_instrument_reach
 
 _CONSORTS_DIR: Path = Path(__file__).resolve().parent.parent / "data" / "consorts"
 
@@ -240,6 +242,19 @@ def check_the_recorder_quartet_seats_four_bodies_over_a_great_bass() -> None:
     assert binding.formation.parts[-1].function == "foundation"
     assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
     assert mix.levels == (0.0, 0.0, 0.0, 0.0)
+
+
+def check_the_quadro_steps_four_timbres_on_the_same_formation() -> None:
+    """The mixed four-part consort on consort_4: one family per treble, the compass centres stepping, so the centre
+    homes never seat two parts on one band. Falsifiable: a flute or violin on voice 1 (centre 75.5) sits within 3.5
+    of the oboe's 72 and fails the step."""
+    binding, mix = load_consort("quadro", voice_count=4)
+    assert binding.formation.name == "consort_4"
+    assert binding.instruments == ("recorder_soprano", "oboe", "viola", "cello")
+    reaches = [load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators[0] for stem in binding.instruments]
+    centres = [(a.lo + a.hi) / 2 for a in reaches]
+    assert all(upper - lower >= 7 for upper, lower in zip(centres, centres[1:])), centres
+    assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
 
 
 # --- the per-consort reverb room (finding 0323) -----------------------------
