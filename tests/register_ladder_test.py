@@ -12,7 +12,7 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.domain_register import RegisterEvent, RegisterScript
-from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_seat_targets, a_textured
+from common.testing.dto_builders import a_brief, a_figuration_spec, a_plan, a_seat_targets, a_textured, a_per_voice_reach
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner import register_driver_step
 from planner.figure_register_trajectory import stamp_figure_register
@@ -20,7 +20,8 @@ from planner.register_driver_step import run_register_plan
 from planner.register_frame_draw import draw_frame
 from planner.register_events import classify_events
 from planner.register_ladder import _rung_breath, apply_ladder
-from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_ledger_build import build_seam_ledger
+from planner.register_rank_bounds import reach_bounds_by_voice
 from planner.register_frame_load import load_register_frame
 from planner.register_script_costs import DPSpan
 from planner.register_script_costs_spans import tacet_nodes
@@ -91,7 +92,7 @@ def _setup(seed, total_bars):
     frame = draw_frame(scoring=scoring, slice_name="preludes", total_bars=total_bars, seed=seed)
     events = classify_events(figurations=figs, entries=[], episodes=[], grid=grid,
                              total_bars=total_bars, bar_length=_BL)
-    m4 = reach_bounds(artefact=load_register_frame(slice_name="preludes"))
+    m4 = reach_bounds_by_voice(artefact=load_register_frame(slice_name="preludes"), scoring=scoring)
     return scoring, figs, frame, events, m4, grid
 
 
@@ -136,7 +137,7 @@ def check_rung_2_breath_resolves_what_rung_1_cannot() -> None:
     tracer = _CapturingTracer()
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                             grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
-                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+                            m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), violations=("forced",), tracer=tracer)
     rung1 = next(d for d in tracer.decisions if "rung 1:" in d)
     rung2 = next(d for d in tracer.decisions if "rung 2:" in d)
     assert not rung1.endswith("0 residual violations"), rung1     # rung 1 could not clear it
@@ -169,7 +170,7 @@ def check_rung_3_exchange_drop_resolves_what_rungs_1_and_2_cannot() -> None:
     tracer = _CapturingTracer()
     laddered = apply_ladder(frame=frame, events=(exchange,), figurations=figs, entries=[],
                             episodes=[], grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
-                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+                            m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), violations=("forced",), tracer=tracer)
     rung1 = next(d for d in tracer.decisions if "rung 1:" in d)
     rung2 = next(d for d in tracer.decisions if "rung 2:" in d)
     rung3 = next(d for d in tracer.decisions if "rung 3:" in d)
@@ -187,13 +188,13 @@ def check_gate_uses_the_ladders_returned_event_chain_not_the_pre_ladder_events()
     scoring, figs, frame, events, _m4, grid = _setup(seed=3, total_bars=8)
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                             grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
-                            m4_bounds=_TIGHT_CONTINUATION, violations=("forced",))
+                            m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), violations=("forced",))
     assert laddered.events != events                              # the chain was mutated
 
     stale = build_seam_ledger(figurations=[], grid=None, script=laddered, events=events, frame=frame, scoring=scoring,
-                              m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
+                              m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), bar_length=_BL)
     fresh = build_seam_ledger(figurations=[], grid=None, script=laddered, events=laddered.events, frame=frame, scoring=scoring,
-                              m4_bounds=_TIGHT_CONTINUATION, bar_length=_BL)
+                              m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), bar_length=_BL)
     stale_v = validate_register_plan(ledger=stale, script=laddered, frame=frame, scoring=scoring,
                                      bar_length=_BL, report_only=True)
     fresh_v = validate_register_plan(ledger=fresh, script=laddered, frame=frame, scoring=scoring,
@@ -208,8 +209,8 @@ def check_run_register_plan_gates_the_post_ladder_chain_not_the_pre_ladder_event
     The OLD code rebuilt the gating ledger from the pre-ladder events and re-judged the excused
     seams; on the figuration path the gate raises (report_only=False), so the OLD code threw here.
     reach_bounds is monkeypatched to the tight bound to make the (latent) ladder fire."""
-    monkeypatch.setattr(register_driver_step, "reach_bounds",
-                        lambda **_kwargs: dict(_TIGHT_CONTINUATION))
+    monkeypatch.setattr(register_driver_step, "reach_bounds_by_voice",
+                        lambda **_kwargs: a_per_voice_reach(_TIGHT_CONTINUATION))
     grid = _grid(8)
     figs = _figs(grid=grid, scoring=a_keyboard_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
@@ -228,9 +229,9 @@ def check_run_register_plan_gates_red_when_the_figuration_plan_cannot_be_proved(
     The paired clean-pass test proves the gate lets a laddered-clean plan through; this proves the
     RED. Forced with an impossible bound (every reach bound 0, so any per-bar walk move violates and
     no rung -- trim, breath, exchange-drop, walk-narrow -- can clear it)."""
-    monkeypatch.setattr(register_driver_step, "reach_bounds",
-                        lambda **_kwargs: {"continuation": 0, "entry": 0, "sequence_walk": 0,
-                                          "exchange": 0, "gather": 0})
+    monkeypatch.setattr(register_driver_step, "reach_bounds_by_voice",
+                        lambda **_kwargs: a_per_voice_reach({"continuation": 0, "entry": 0, "sequence_walk": 0,
+                                          "exchange": 0, "gather": 0}))
     grid = _grid(8)
     figs = _figs(grid=grid, scoring=a_keyboard_scoring(), total_bars=8)
     brief = replace(a_brief(seed=3, home_key="C"), register_slice="preludes")
@@ -259,7 +260,7 @@ def check_a_fired_ladder_trace_survives_a_tree_mode_serialise(monkeypatch) -> No
     tracer.trace_decision("L9 ephemeral _lines marker")          # a plain decision -> _lines
     apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                  grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
-                 m4_bounds=_TIGHT_CONTINUATION, violations=("forced",), tracer=tracer)
+                 m4_bounds=a_per_voice_reach(_TIGHT_CONTINUATION), violations=("forced",), tracer=tracer)
     output = tracer.get_output()
 
     assert "R4 Ladder rung" in output, (
@@ -282,8 +283,8 @@ def check_committed_path_refuses_with_l030_when_rungs_exhaust() -> None:
     with pytest.raises(AssertionError, match="L030"):
         apply_ladder(frame=frame, events=(), figurations=[], entries=[_entry()], episodes=[],
                      grid=HarmonicGrid(slots=()), scoring=scoring, total_bars=8, bar_length=_BL,
-                     m4_bounds={"continuation": 13, "entry": 24, "sequence_walk": 10,
-                                "exchange": 13, "gather": 14}, violations=("forced",),
+                     m4_bounds=a_per_voice_reach({"continuation": 13, "entry": 24, "sequence_walk": 10,
+                                "exchange": 13, "gather": 14}), violations=("forced",),
                      pair=a_pair())
 
 
@@ -297,6 +298,6 @@ def check_figuration_path_returns_best_effort_when_rungs_exhaust() -> None:
     zero = {"continuation": 0, "entry": 0, "sequence_walk": 0, "exchange": 0, "gather": 0}
     script = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[],
                           grid=grid, scoring=scoring, total_bars=8, bar_length=_BL,
-                          m4_bounds=zero, violations=("forced",))
+                          m4_bounds=a_per_voice_reach(zero), violations=("forced",))
     assert isinstance(script, RegisterScript)
     assert script.bars                                   # a real placement chain, not empty

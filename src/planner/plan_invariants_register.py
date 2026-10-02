@@ -16,7 +16,7 @@ from fractions import Fraction
 
 from common.domain import Scoring
 from common.domain_register import BarWindow, RegisterFrame, RegisterScript, event_bar
-from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
+from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, SeamRow
 
 
 def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
@@ -82,30 +82,34 @@ def _pairs(*, ledger: tuple[SeamRow, ...], script: RegisterScript) -> list[str]:
 
 
 def _pair_targets(*, row: SeamRow, script: RegisterScript) -> tuple[int, int]:
-    """The (upper, lower) targets a pair row judges: two scripted first windows, or -- a principal_runner row --
-    the walk's scripted window and the runner's planned root."""
-    if row.pair_class != PAIR_CLASS_PRINCIPAL_RUNNER:
+    """The (upper, lower) targets a pair row judges: two scripted windows at the row's chord window, or -- an
+    ANCHORED row (principal_runner, companion_runner: `row.runner` set) -- the scripted voice's window and the
+    runner's planned pitch the row carries (its root, or its lane extreme, KB3.8b)."""
+    if row.runner is None:
         a, b = _pair_windows(row=row, script=script)
         return a.target, b.target
-    walk = row.pair[1] if row.runner == row.pair[0] else row.pair[0]
-    seated = (walk in script.bars and row.bar <= len(script.bars[walk]) and script.bars[walk][row.bar - 1] is not None
-              and (row.window == 0 or (walk, row.bar, row.window) in script.later))
-    assert seated, (
-        f"{row.pair_class} row v{row.pair} bar {row.bar} w{row.window} names a walk window this script does not "
-        f"seat: the ledger was not built from this script -- build the ledger from the script it proves")
-    seat = (script.bars[walk][row.bar - 1] if row.window == 0 else script.later[(walk, row.bar, row.window)]).target
+    voice = row.pair[1] if row.runner == row.pair[0] else row.pair[0]
+    seat = _scripted(voice=voice, row=row, script=script).target
     return (row.anchor, seat) if row.runner == row.pair[0] else (seat, row.anchor)
 
 
 def _pair_windows(*, row: SeamRow, script: RegisterScript) -> tuple[BarWindow, BarWindow]:
-    """The two first windows a pair row judges -- both scripted, or the ledger proves another script."""
+    """The two windows a pair row judges, at its chord window -- both scripted, or the ledger proves another script."""
     upper, lower = row.pair
-    assert (upper in script.bars and lower in script.bars and row.bar <= len(script.bars[upper])
-            and script.bars[upper][row.bar - 1] is not None and script.bars[lower][row.bar - 1] is not None), (
-        f"order row v{upper}/{lower} bar {row.bar} names a window this script does not seat (voices "
-        f"{sorted(script.bars)}, {len(next(iter(script.bars.values()), ()))} bars): the ledger was not built from "
-        f"this script -- build the ledger from the script it proves")
-    return script.bars[upper][row.bar - 1], script.bars[lower][row.bar - 1]
+    return _scripted(voice=upper, row=row, script=script), _scripted(voice=lower, row=row, script=script)
+
+
+def _scripted(*, voice: int, row: SeamRow, script: RegisterScript) -> BarWindow:
+    """*voice*'s window at the row's bar and chord window (w=0 in `bars`, w>=1 in `later`), refused when the script
+    seats none there: the ledger was not built from this script."""
+    seated = (voice in script.bars and row.bar is not None and row.bar <= len(script.bars[voice])
+              and script.bars[voice][row.bar - 1] is not None
+              and (row.window == 0 or (voice, row.bar, row.window) in script.later))
+    assert seated, (
+        f"{row.pair_class} row v{row.pair} bar {row.bar} w{row.window} names a v{voice} window this script does not "
+        f"seat (voices {sorted(script.bars)}): the ledger was not built from this script -- build the ledger from "
+        f"the script it proves")
+    return script.bars[voice][row.bar - 1] if row.window == 0 else script.later[(voice, row.bar, row.window)]
 
 
 def _apex(*, frame: RegisterFrame, script: RegisterScript) -> list[str]:

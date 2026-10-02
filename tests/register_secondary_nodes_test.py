@@ -358,10 +358,13 @@ def check_the_solver_names_the_edge_rows_no_transition_passes() -> None:
         solve_placements((first, second))
 
 
-def check_the_ladder_refuses_a_joint_chain_by_name() -> None:
-    """MUST REJECT: the rungs' trims would strand a carried principal; the ladder over joint nodes is KB3.8b's."""
+def check_the_ladder_refuses_a_joint_chain_naming_its_violations() -> None:
+    """MUST REJECT, named: a joint chain is not laddered (KB3.8b) -- the refusal states the violations the ladder was
+    called for, so the plan's real fault reaches the reader, never a rung's side effect."""
     scoring = _trio()
-    spec = _span(scoring=scoring)
-    with pytest.raises(AssertionError, match="register ladder .L030.: the chain seats JOINT secondary nodes"):
-        apply_ladder(frame=_frame(), events=(), figurations=[spec], entries=[], episodes=[], grid=WHOLE,
-                     scoring=scoring, total_bars=2, bar_length=BL, m4_bounds={}, violations=())
+    spec = _span(scoring=scoring, grid=SPLIT)
+    zero = {v: {"continuation": 0, "entry": 0, "sequence_walk": 0, "exchange": 0, "gather": 0} for v in range(3)}
+    with pytest.raises(AssertionError, match=r"violates \['reach v2 bar 2: 19 > 12 \(sequence_walk\)'\].*JOINT"):
+        apply_ladder(frame=_frame(), events=(), figurations=[spec], entries=[], episodes=[], grid=SPLIT,
+                     scoring=scoring, total_bars=2, bar_length=BL, m4_bounds=zero,
+                     violations=("reach v2 bar 2: 19 > 12 (sequence_walk)",))

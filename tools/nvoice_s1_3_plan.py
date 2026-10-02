@@ -68,7 +68,8 @@ from planner.register_driver_step import _body_floor
 from planner.register_events import classify_events
 from planner.register_frame_load import load_register_frame
 from planner.register_later_windows import with_later_windows
-from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_ledger_build import build_seam_ledger
+from planner.register_rank_bounds import ReachBounds, reach_bounds_by_voice
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import DPSpan, clamped_home, seat_windows, walk_home_centre
 from planner.register_script_costs_spans import _DEFAULT_REACH, build_dp_spans
@@ -221,7 +222,7 @@ def refusal_record(spans: Sequence[DPSpan], exc: AssertionError) -> dict[str, ob
 
 
 def solve(spans: tuple[DPSpan, ...], *, read: PlanRead, events: tuple[RegisterEvent, ...],
-          m4: Mapping[str, int]) -> Solved:
+          m4: ReachBounds) -> Solved:
     """One chain solved and followed as `apply_ladder`'s loop follows a rung: the later windows, the ledger, the
     report-only validator. A refusal is recorded, never raised."""
     plan, scoring = read.plan, read.scoring
@@ -255,7 +256,8 @@ def solves(read: PlanRead) -> Solves:
     walks = walk_bars(plan, scoring)
     assert_not_landed()
     run = functools.partial(solve, read=read, events=events,
-                            m4=reach_bounds(artefact=load_register_frame(slice_name=brief.register_slice)))
+                            m4=reach_bounds_by_voice(artefact=load_register_frame(slice_name=brief.register_slice),
+                                                         scoring=read.scoring))
     got = Solves(read=read, walks=walks, by_name={HEAD: run(head), **{
         name: run(variant(name, head, walks, plan=plan, scoring=scoring)) for name in SOLVES[1:]}})
     assert_head_is_the_plan(got)

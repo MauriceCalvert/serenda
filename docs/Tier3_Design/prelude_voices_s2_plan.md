@@ -109,7 +109,7 @@ Everything else is new modules. They are reached only when a texture seats a sec
   - `nvoice_plan_blocks.block_roles` reads `two_voice_clock` at `:110`.
   - `planned_roles` and `plan_census_trade_roles.swap_blocks` read the recipe's `swap_halves_at`.
   - `roll`'s `halving` is a PRESS/none token.
-- **`reach_bounds` has callers outside src:** `tools/nvoice_s1_3_plan.py:69,257` and `tools/nvoice_s1_4_plan.py:80,263`.
+- **`reach_bounds` has callers outside src:** `tools/nvoice_s1_3_plan.py:69,257` and `tools/nvoice_s1_4_plan.py:80,263`. *(KB3.8b: both re-pointed at `register_rank_bounds.reach_bounds_by_voice`; the ledger module's `reach_bounds` is deleted.)*
 - **Existing test fixtures that S2.5 breaks:**
   - `texture_preset_load_test.py:46-47` (`_rows` = 0.0..n with no ratio);
   - `texture_preset_load_test.py:72-80` (every shipped preset is a reference);
@@ -597,11 +597,11 @@ Every importer found by grep is re-pointed, with no re-export.
 - **New `planner/register_rank_bounds.py` (~20):** voice → kind → bound.
   - At three ranks it reads `rank_seam_bounds[rank]` (`RegisterArtefact.row_seam_bounds[row]` since the parts core's K7 keyed the artefact by row name); a `None` p99 falls to continuation, the rule its docstring states.
   - At two ranks it is today's dict for every voice.
-  - `register_driver_step:76` builds it, `_reach_rows` reads it, and `reach_bounds`' 2-rank assert moves here.
+  - `register_driver_step:76` builds it, `_reach_rows` reads it, and `reach_bounds`' 2-rank assert moves here. *(As built at KB3.8b: `reach_bounds_by_voice`; the compass/apex checks on the secondaries' w>=1 windows below are deferred with the ladder over joint nodes.)*
   - `tools/nvoice_s1_3_plan.py:69,257` and `nvoice_s1_4_plan.py:80,263` are re-pointed. Their tests stay green; those landed reporters are not re-run.
 - **`register_ledger_build._pair_rows` (69 → ~71):** skips the bars a textured span covers.
 - **New `planner/register_companion_ledger.py` (~35):**
-  - `companion_runner` rows per scripted secondary window: runner = the runner voice, anchor = the lane extreme, bound = floor, asserted integral with a message naming S5 or R4(d) for 1.1;
+  - `companion_runner` rows per scripted secondary window: runner = the runner voice, anchor = the lane extreme, bound = floor, asserted integral with a message naming S5 or R4(d) for 1.1; *(as built at KB3.8b: the bound is the floor's CEILING -- exact over integer pitches -- since the parts core rules the middle leads, so 1.1 is live: `planner.register_companion_ledger`)*
   - `companion_companion` rows at the A2 floor.
 - **`domain_register_ledger` (34 → ~38):** `PAIR_CLASS_COMPANION_*` constants; anchored ⇔ class ∈ {principal_runner, companion_runner}.
 - **`plan_invariants_register` (65 → ~72, or split to `plan_invariants_companion.py` if it passes 75):**

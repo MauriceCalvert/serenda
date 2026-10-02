@@ -29,8 +29,9 @@ from planner.register_events import classify_events
 from planner.register_frame_load import load_register_frame
 from planner.register_ladder import apply_ladder
 from planner.register_lanes import plan_lanes, stamp_lanes
-from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_ledger_build import build_seam_ledger
 from planner.register_presence import assert_presence
+from planner.register_rank_bounds import reach_bounds_by_voice
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import trace_register_plan
 
@@ -72,7 +73,7 @@ def run_register_plan(*, plan, scoring: Scoring, brief, tracer,
     # figuration span exists (the imitative chain); the canon path returned above.
     assert_presence(script=script, figurations=plan.figurations)
     artefact = load_register_frame(slice_name=slice_dir)
-    m4 = reach_bounds(artefact=artefact)
+    m4 = reach_bounds_by_voice(artefact=artefact, scoring=scoring)
     ledger = build_seam_ledger(script=script, events=events, frame=frame, scoring=scoring,
                                m4_bounds=m4, bar_length=plan.bar_length, figurations=plan.figurations,
                                grid=plan.harmonic_grid)

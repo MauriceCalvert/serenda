@@ -420,3 +420,9 @@ def a_plan(
         coverage_validated=coverage_validated,
         figurations=figurations if figurations is not None else [],
     )
+
+
+def a_per_voice_reach(bounds: dict[str, int], voices: int = 2) -> dict[int, dict[str, int]]:
+    """One reach table read by every voice -- the register ledger's bounds shape (voice -> kind -> bound) for a
+    2-row, corpus-wide table (KB3.8b, `planner.register_rank_bounds`)."""
+    return {voice: dict(bounds) for voice in range(voices)}

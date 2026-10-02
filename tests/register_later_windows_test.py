@@ -17,7 +17,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlo
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from common.domain_register_ledger import SeamRow
 from common.domain_plan import GaitVariant
-from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant
+from common.testing.dto_builders import a_scoring, a_seat_targets, a_textured, a_variant, a_per_voice_reach
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_lanes import plan_lanes, stamp_lanes
@@ -26,7 +26,8 @@ from planner.register_frame_draw import draw_frame
 from planner.register_frame_load import load_register_frame
 from planner.register_ladder import apply_ladder
 from planner.register_later_windows import with_later_windows
-from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_ledger_build import build_seam_ledger
+from planner.register_rank_bounds import reach_bounds_by_voice
 from planner.register_script_solve import solve_register_script
 from planner.register_trace import register_plan_lines
 from register.chord_window import bar_windows
@@ -126,7 +127,7 @@ def check_the_validators_the_ledger_and_r2_read_the_first_window_only() -> None:
     script = _solve(setup)
     key = next(iter(script.later))
     walk = key[0]
-    m4 = reach_bounds(artefact=load_register_frame(slice_name="preludes"))
+    m4 = reach_bounds_by_voice(artefact=load_register_frame(slice_name="preludes"), scoring=scoring)
     wild = BarWindow(target=0, lo=0, hi=0)
 
     def read(s: RegisterScript) -> tuple[tuple[SeamRow, ...], tuple[str, ...], list[str]]:
@@ -150,7 +151,7 @@ def check_the_ladder_attaches_the_later_windows_as_the_solve_does() -> None:
     solved = _solve(setup)
     laddered = apply_ladder(frame=frame, events=events, figurations=figs, entries=[], episodes=[], grid=_grid(),
                             scoring=scoring, total_bars=_TOTAL, bar_length=_BL,
-                            m4_bounds=_LOOSE, violations=("forced",))
+                            m4_bounds=a_per_voice_reach(_LOOSE), violations=("forced",))
     walk = next(iter(solved.later))[0]
     assert laddered.bars[walk][1] != solved.bars[walk][1], "fixture: rung 1 must move the split bar's first window"
     assert laddered.later == _render_picks(script=laddered, setup=setup)

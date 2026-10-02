@@ -76,7 +76,8 @@ from planner.register_driver_step import _body_floor
 from planner.register_events import classify_events, tacet_reentries
 from planner.register_frame_load import load_register_frame
 from planner.register_later_windows import with_later_windows
-from planner.register_ledger_build import build_seam_ledger, reach_bounds
+from planner.register_ledger_build import build_seam_ledger
+from planner.register_rank_bounds import ReachBounds, reach_bounds_by_voice
 from planner.register_presence import PresenceFault, presence_faults
 from planner.register_script_costs import DPSpan
 from planner.register_script_costs_spans import build_dp_spans, tacet_nodes
@@ -228,7 +229,7 @@ def assert_not_landed() -> None:
 # -- the solves ------------------------------------------------------------------------------------------------------
 
 def solve(*, spans: tuple[DPSpan, ...], read: PlanRead, events: tuple[RegisterEvent, ...],
-          m4: Mapping[str, int]) -> Solved:
+          m4: ReachBounds) -> Solved:
     """One chain solved and followed as `apply_ladder`'s loop follows a rung -- the later windows, the ledger, the
     report-only validator -- then read by the presence rule. Nothing is caught: an exception here is a defect."""
     plan, scoring = read.plan, read.scoring
@@ -261,7 +262,8 @@ def solves(*, read: PlanRead) -> Solves:
     head = build_dp_spans(frame=plan.register_frame, pair=read.pair, metre=brief.metre, **chain)
     tacet = tacet_bars(plan=plan)
     run = functools.partial(solve, read=read, events=events,
-                            m4=reach_bounds(artefact=load_register_frame(slice_name=brief.register_slice)))
+                            m4=reach_bounds_by_voice(artefact=load_register_frame(slice_name=brief.register_slice),
+                                                         scoring=read.scoring))
     by_name: dict[str, Solved] = {}
     for name, spans in chains(head=head, figurations=plan.figurations, tacet=tacet).items():
         by_name[name] = by_name[HEAD] if name != HEAD and same_chain(chain=spans, head=head) else run(spans=spans)

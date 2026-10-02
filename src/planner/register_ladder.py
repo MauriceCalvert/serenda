@@ -30,6 +30,7 @@ from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_later_windows import with_later_windows
 from planner.register_ledger_build import build_seam_ledger
+from planner.register_rank_bounds import ReachBounds
 from planner.register_script_costs import DPSpan
 from planner.register_script_costs_spans import build_dp_spans
 from planner.register_script_solve import assemble_script, solve_placements
@@ -76,19 +77,20 @@ _RUNGS = (_rung_replace, _rung_breath, _rung_exchange, _rung_walk)
 def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
                  figurations: list[FigurationSpec], entries: list[EntrySpec],
                  episodes: list[EpisodeSpec], grid: HarmonicGrid | None, scoring: Scoring,
-                 total_bars: int, bar_length: Fraction, m4_bounds: dict[str, int],
+                 total_bars: int, bar_length: Fraction, m4_bounds: ReachBounds,
                  violations: tuple[str, ...], pair: GeneratedSubjectPair | None = None,
                  tracer=NULL_TRACER) -> RegisterScript:
     """Re-solve the chain through the rungs until the plan proves clean, or refuse (L030)."""
-    del violations
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
                            episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
                            pair=pair)
+    # A JOINT chain (KB3.8a.2) is not laddered: a rung's trim keeps a carried principal's pin seated (identical
+    # tuples), but it can still leave a node or a transition empty, and a secondary's members are chord tones no
+    # octave trim repairs -- so the plan refuses here NAMING the violations the ladder was called for (KB3.8b).
     assert not any(s.secondaries for s in spans), (
-        f"register ladder (L030): the chain seats JOINT secondary nodes (KB3.8a.2) at bars "
-        f"{sorted({s.bars[0] for s in spans if s.secondaries})}; the rungs trim each node's candidates on their own, "
-        f"which would strand a carried principal off its pin -- the ladder over joint nodes is KB3.8b's, so the plan "
-        f"refuses here, never repaired by rungs that cannot see the joint shape")
+        f"register ladder (L030): the plan's register script violates {list(violations)}, and the chain seats JOINT "
+        f"secondary nodes (KB3.8a.2) at bars {sorted({s.bars[0] for s in spans if s.secondaries})}, which no rung "
+        f"repairs -- refuse the plan; the ladder over joint nodes waits for a design that can see the joint shape")
     events_now, script = events, None
     for rung, transform in enumerate(_RUNGS, start=1):
         spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)

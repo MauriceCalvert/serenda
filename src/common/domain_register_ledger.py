@@ -28,8 +28,14 @@ _PAIR_KINDS: frozenset[str] = frozenset({"order"})
 # (planner.register_principal_clearance); the companion classes join at N >= 3.
 PAIR_CLASS_LINE_LINE: str = "line_line"
 PAIR_CLASS_PRINCIPAL_RUNNER: str = "principal_runner"
-PAIR_CLASSES: tuple[str, ...] = (PAIR_CLASS_PRINCIPAL_RUNNER, "companion_runner", "companion_companion",
+PAIR_CLASS_COMPANION_RUNNER: str = "companion_runner"        # KB3.8b: a secondary against the runner's lane
+PAIR_CLASS_COMPANION_COMPANION: str = "companion_companion"  # KB3.8b: the principal against a secondary (A2)
+PAIR_CLASSES: tuple[str, ...] = (PAIR_CLASS_PRINCIPAL_RUNNER, PAIR_CLASS_COMPANION_RUNNER,
+                                 PAIR_CLASS_COMPANION_COMPANION,
                                  PAIR_CLASS_LINE_LINE)
+# The classes whose row carries an UNSCRIPTED runner's planned pitch as its anchor: the walk's root (principal_runner) and
+# the lane extreme a secondary clears (companion_runner, KB3.8b).
+_ANCHORED_CLASSES: frozenset[str] = frozenset({PAIR_CLASS_PRINCIPAL_RUNNER, PAIR_CLASS_COMPANION_RUNNER})
 
 
 @dataclass(frozen=True)
@@ -46,8 +52,8 @@ class SeamRow:
     pair_class: str | None = None  # order rows only: PAIR_CLASSES
     bar: int | None = None         # order rows only: the 1-based bar the row judges
     window: int = 0                # order rows only: the chord window within the bar (0 = first)
-    runner: int | None = None      # principal_runner rows only: which voice of `pair` is the (unscripted) runner
-    anchor: int | None = None      # principal_runner rows only: the runner's planned root (MIDI) in that window
+    runner: int | None = None      # anchored rows only (principal_runner, companion_runner): the unscripted runner
+    anchor: int | None = None      # anchored rows only: the runner's planned root (principal_runner) or lane extreme
 
     def __post_init__(self) -> None:
         assert self.kind in SEAM_ROW_KINDS, f"row kind {self.kind!r} not in {SEAM_ROW_KINDS}"
@@ -70,9 +76,10 @@ class SeamRow:
         assert self.bar is not None and self.bar >= 1 and self.window >= 0, (
             f"{self.kind} row for pair {self.pair} names no bar (bar={self.bar}, window={self.window}): a pair "
             f"row judges one chord window of one bar")
-        anchored = self.pair_class == PAIR_CLASS_PRINCIPAL_RUNNER
+        anchored = self.pair_class in _ANCHORED_CLASSES
         assert anchored == (self.runner is not None) == (self.anchor is not None) and (
             self.runner is None or self.runner in self.pair), (
             f"{self.pair_class} row v{self.pair} bar {self.bar} w{self.window}: runner={self.runner}, "
-            f"anchor={self.anchor} -- a principal_runner row names its runner (one voice of the pair, unscripted) "
-            f"and the runner's planned root; every other class judges two scripted windows and names neither")
+            f"anchor={self.anchor} -- an anchored row (principal_runner, companion_runner) names its runner (one voice "
+            f"of the pair, unscripted) and the runner's planned pitch; every other class judges two scripted windows "
+            f"and names neither")

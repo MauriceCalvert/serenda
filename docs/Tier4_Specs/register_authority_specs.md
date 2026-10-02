@@ -285,7 +285,7 @@ order row only for an ORDER pair, `Formation.order_pairs()` (adjacent parts in a
 first), so distinct-body pairs get NO line_line row. The `principal_runner` rows (and the A1 clearance hook)
 stay on every spun span's runner/principal pair whatever its pair class, oriented by the planned texture's side
 (`SpanTexture.runner_above`): their shared-body gate is M4's, the distinct-body ruled move (`nvoice_parts.md`
-S10.6 items 52, 68; the home-window geometry it was once to wait for is T1's). Canon: §4.7.
+S10.6 items 52, 68; the home-window geometry it was once to wait for is T1's). *(KB3.8b: a pair holding a bar's sounding SECONDARY gets no line_line row there; its rows are the companion classes the joint node judged -- `companion_runner`, anchored at the runner's lane extreme, and `companion_companion` at A2, each bound its floor's ceiling, `planner.register_companion_ledger` over `planner.register_companion_pairs`.)* Canon: §4.7.
 
 ### 4.2 The frame draw — `src/planner/register_frame_draw.py`
 
@@ -502,7 +502,7 @@ solved from the mutated input, not patched).
 
 ```python
 def build_seam_ledger(*, script: RegisterScript, events: ..., scoring: Scoring,
-                      m4_bounds: Mapping[str, int]) -> tuple[SeamRow, ...]
+                      m4_bounds: Mapping[int, Mapping[str, int]]) -> tuple[SeamRow, ...]   # voice -> kind -> bound (KB3.8b)
 def validate_register_plan(*, ledger: tuple[SeamRow, ...], script: RegisterScript,
                            frame: RegisterFrame, scoring: Scoring,
                            report_only: bool) -> tuple[str, ...]   # violations
@@ -825,7 +825,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_script_solve.py` | the DP (Viterbi) + `assemble_script` (54) | brute-force/tie/rosalia checks |
 | `src/planner/register_script_costs.py` | candidate generation + windows (48) — **pre-authorized split** | DP tests |
 | `src/planner/register_ladder.py` | `apply_ladder`, rungs 1–4 + L030 (35) | per-rung fixtures + DCP refusal + never-in-place check |
-| `src/planner/register_ledger_build.py` | `build_seam_ledger`, `reach_bounds` (43) | ledger tests |
+| `src/planner/register_ledger_build.py` | `build_seam_ledger` (the reach bounds moved to `register_rank_bounds.reach_bounds_by_voice` at KB3.8b, with the companion rows in `register_companion_ledger`) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
 | `src/planner/register_trace.py` | plan/realized trace table; R3 per chord window on a split bar (prelude_voices S1.0 C24) | trace shape check |
 | `src/planner/register_rank_rows.py` | the frame artefact's row list and movement entries, one `schema: rows` reader at every N (prelude_voices S1.0 C9; keyed by row name since nvoice_parts K7; the 3-row inner-row fields, split off into `register_rows_inner.py` at K7, left the schema with that module at K8, staged for the census tools in `data/mined/nvoice/frame_ranks_3v/`) | frame tests |
@@ -1080,7 +1080,7 @@ the `continuation` bound (the artefact `p99`). `continuation`/`sequence_walk`/`g
 artefact `p99` (trusted). `exchange` is thin-tail (`n=52` moves ≈ 26 seams, p95≈p99 — §11.8):
 use `max(exchange.p99, continuation.p99)` as a robust physical floor (an exchange is at least as
 free as a continuation; never bound it by the degenerate 7.5). A `trusted:false` kind (none in
-the S0 artefacts) → `continuation.p99` robust default.
+the S0 artefacts) → `continuation.p99` robust default. *(Since KB3.8b the bounds are BY VOICE, `planner.register_rank_bounds.reach_bounds_by_voice`: a 2-row artefact's one corpus-wide table for every voice, a 3-row artefact's per-row table for each part's row, an unmeasured or untrusted kind falling to that row's continuation.)*
 
 **B.5 — rung-0 feasibility (`frame_feasible`, design §4.2).** Before material draws: assert the
 apex is attainable within the form (`apex.bar_range ⊂ [1, total_bars]`, `apex.midi_by_voice[v] ≤

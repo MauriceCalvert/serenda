@@ -224,7 +224,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   window (chord-tone member seats in the part's member band; the principal carried at later windows), whose rows are
   `register_companion_rows.py` (apex, R7(b) `companion_runner` on the runner's planned lane, `a2`) and
   `register_companion_alloc.py` (`a3` allocation, `a4` holdability at the body's hand span), and whose edges are
-  `register_companion_edges.py` (pin, approach, parallels -- each named, `DPSpan.edge_rows`).
+  `register_companion_edges.py` (pin, approach, parallels -- each named, `DPSpan.edge_rows`). The ledger proves them
+  (KB3.8b): `register_rank_bounds.py` holds the reach bounds by voice (corpus-wide at two rows, the part's row from
+  three), `register_companion_ledger.py` the companion_runner / companion_companion rows of a secondary's windows from
+  the SAME pairs the DP rows read (`register_companion_pairs.py`, one predicate)
+  (each bound its floor's ceiling); `register_ledger_build` gives such a bar no line_line row.
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own

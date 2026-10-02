@@ -21,7 +21,7 @@ from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand,
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
 from common.formation_load import load_formation
-from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_textured, a_variant
+from common.testing.dto_builders import a_figuration_spec, a_scoring, a_slot, a_textured, a_variant, a_per_voice_reach
 from common.testing.scoring_builders import a_keyboard_scoring
 from planner.plan_invariants_register import validate_register_plan
 from planner.register_ledger_build import build_seam_ledger
@@ -119,7 +119,7 @@ def check_a_pair_row_per_bar_and_window_where_both_voices_sound() -> None:
     both voices hold its later window, so it has a w=1 row too."""
     script = RegisterScript(bars={0: (_w(72), _w(72), _w(72)), 1: (_w(52), None, _w(52))}, events=(),
                             later={(0, 3, 1): _w(74), (1, 3, 1): _w(50)})
-    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4),
                                bar_length=_BL)
     rows = [r for r in ledger if r.kind == "order"]
     assert [(r.pair, r.bar, r.window) for r in rows] == [((0, 1), 1, 0), ((0, 1), 3, 0), ((0, 1), 3, 1)]
@@ -130,7 +130,7 @@ def check_a_pair_row_per_bar_and_window_where_both_voices_sound() -> None:
 @pytest.mark.parametrize("gap, reported", [(7, True), (8, False)])
 def check_the_line_line_bound_is_the_minor_sixth(gap: int, reported: bool) -> None:
     script = _script({0: [_w(52 + gap)], 1: [_w(52)]})
-    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4),
                                bar_length=_BL)
     found = [v for v in _validate(script, _frame(), _KEYBOARD, ledger) if v.startswith("clearance")]
     assert found == ([f"clearance v0/1 bar 1: {gap} < 8"] if reported else [])
@@ -139,7 +139,7 @@ def check_the_line_line_bound_is_the_minor_sixth(gap: int, reported: bool) -> No
 def check_crossing_and_clearance_stay_distinct() -> None:
     """A crossing bar reports the crossing ALONE (never a clearance too); a close bar reports the clearance."""
     script = _script({0: [_w(40), _w(56)], 1: [_w(60), _w(52)]})
-    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4),
                                bar_length=_BL)
     assert [v for v in _validate(script, _frame(), _KEYBOARD, ledger) if v.startswith(("order", "clearance"))] == [
         "order v0/1 bar 1: 40 < 60 (crossing)", "clearance v0/1 bar 2: 4 < 8"]
@@ -150,7 +150,7 @@ def check_the_validator_reads_the_rows_bound_and_the_first_window_only() -> None
     at S1.0."""
     script = RegisterScript(bars={0: (_w(58),), 1: (_w(54),)}, events=(),
                             later={(0, 1, 1): _w(40), (1, 1, 1): _w(60)})
-    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4),
                                bar_length=_BL)
     assert [v for v in _validate(script, _frame(), _KEYBOARD, ledger) if v.startswith(("order", "clearance"))] == [
         "clearance v0/1 bar 1: 4 < 8"], "w=1 crosses and is not judged"
@@ -164,7 +164,7 @@ def check_a_ledger_from_another_script_is_refused(other: dict) -> None:
     """A pair row the script it is judged against does not seat -- a TACET window, or a voice the script lacks:
     the ledger proves another script, and says so rather than raising a bare lookup error."""
     built = _script({0: [_w(72), _w(72)], 1: [_w(52), _w(52)]})
-    ledger = build_seam_ledger(figurations=[], grid=None, script=built, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4,
+    ledger = build_seam_ledger(figurations=[], grid=None, script=built, events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4),
                                bar_length=_BL)
     with pytest.raises(AssertionError, match="was not built from this script"):
         _validate(_script(other), _frame(), _KEYBOARD, ledger)
@@ -176,7 +176,7 @@ def check_shared_body_pair_gets_an_order_row() -> None:
     """keyboard_2's one order pair, (0, 1) upper first, gets a line_line row per scripted bar."""
     script = _script({0: [_w(72), _w(72)], 1: [_w(52), _w(52)]})
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD,
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert [(r.pair, r.bar, r.pair_class) for r in ledger if r.kind == "order"] == [
         ((0, 1), 1, PAIR_CLASS_LINE_LINE), ((0, 1), 2, PAIR_CLASS_LINE_LINE)]
 
@@ -190,7 +190,7 @@ def _duo() -> Scoring:
 def check_distinct_body_pair_gets_no_order_row() -> None:
     script = _script({0: [_w(72), _w(72)], 1: [_w(52), _w(52)]})
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_duo(),
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert not any(r.kind == "order" for r in ledger)
 
 
@@ -202,7 +202,7 @@ def check_the_order_rows_follow_the_formations_body_order_not_the_part_index() -
     reversed_order = replace(formation, bodies=(replace(body, order=tuple(reversed(body.order))),))
     script = _script({0: [_w(52)], 1: [_w(72)]})
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(),
-                               scoring=replace(_KEYBOARD, formation=reversed_order), m4_bounds=_M4, bar_length=_BL)
+                               scoring=replace(_KEYBOARD, formation=reversed_order), m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert [r.pair for r in ledger if r.kind == "order"] == [(1, 0)]
 
 
@@ -212,7 +212,7 @@ def check_only_adjacent_parts_of_a_body_are_an_order_pair() -> None:
     scoring = a_keyboard_scoring(voice_count=3)
     script = _script({0: [_w(76)], 1: [_w(64)], 2: [_w(48)]})
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=scoring,
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert [r.pair for r in ledger if r.kind == "order"] == [(0, 1), (1, 2)]
 
 
@@ -221,7 +221,7 @@ def check_a_scoring_with_no_formation_is_refused() -> None:
     script = _script({0: [_w(72)], 1: [_w(52)]})
     with pytest.raises(AssertionError, match="the scoring carries no formation, so no pair's order is stated"):
         build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=a_scoring(),
-                          m4_bounds=_M4, bar_length=_BL)
+                          m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
 
 
 # ---- validator E007 rejects -------------------------------------------------
@@ -229,7 +229,7 @@ def check_a_scoring_with_no_formation_is_refused() -> None:
 def check_reach_violation_is_reported() -> None:
     script = _script({0: [_w(60), _w(90)], 1: [_w(52), _w(52)]})   # 30 st > continuation 13
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD,
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert any("reach" in v for v in _validate(script, _frame(), _KEYBOARD, ledger))
 
 
@@ -241,14 +241,14 @@ def check_compass_violation_is_reported() -> None:
 def check_crossing_is_reported() -> None:
     script = _script({0: [_w(40)], 1: [_w(60)]})                   # upper below lower
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD,
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert any("order" in v and "crossing" in v for v in _validate(script, _frame(), _KEYBOARD, ledger))
 
 
 def check_clearance_violation_is_reported() -> None:
     script = _script({0: [_w(58)], 1: [_w(54)]})                   # 4 st < FIGURATION_SUPPORT_CLEARANCE
     ledger = build_seam_ledger(figurations=[], grid=None, script=script, events=(), frame=_frame(), scoring=_KEYBOARD,
-                               m4_bounds=_M4, bar_length=_BL)
+                               m4_bounds=a_per_voice_reach(_M4), bar_length=_BL)
     assert any("clearance" in v for v in _validate(script, _frame(), _KEYBOARD, ledger))
 
 
@@ -309,7 +309,7 @@ def _spun(fig_target: int, scoring: Scoring = _KEYBOARD, grid: HarmonicGrid = _W
 def _runner_ledger(script: RegisterScript, grid: HarmonicGrid, fig_target: int,
                    scoring: Scoring = _KEYBOARD) -> tuple[SeamRow, ...]:
     return build_seam_ledger(figurations=[_spun(fig_target, scoring, grid)], grid=grid, script=script, events=(),
-                             frame=_frame(), scoring=scoring, m4_bounds=_M4, bar_length=Fraction(1))
+                             frame=_frame(), scoring=scoring, m4_bounds=a_per_voice_reach(_M4), bar_length=Fraction(1))
 
 
 def _runner_faults(script: RegisterScript, grid: HarmonicGrid, fig_target: int) -> list[str]:
@@ -335,7 +335,7 @@ def check_a_principal_runner_row_is_oriented_by_the_stamped_side_not_the_part_in
     spec = _spun(72)
     below = replace(spec, texture=replace(spec.texture, runner_above=False))
     rows = [r for r in build_seam_ledger(figurations=[below], grid=_WHOLE, script=script, events=(), frame=_frame(),
-                                         scoring=_KEYBOARD, m4_bounds=_M4, bar_length=Fraction(1))
+                                         scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4), bar_length=Fraction(1))
             if r.pair_class == PAIR_CLASS_PRINCIPAL_RUNNER]
     assert [(r.pair, r.runner) for r in rows] == [((1, 0), 0)]
 
@@ -384,4 +384,4 @@ def check_a_principal_runner_ledger_from_another_script_is_refused() -> None:
 def check_spun_spans_without_a_grid_are_refused() -> None:
     with pytest.raises(AssertionError, match="no harmonic grid"):
         build_seam_ledger(figurations=[_spun(72)], grid=None, script=RegisterScript(bars={1: (_w(60),)}, events=()),
-                          events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=_M4, bar_length=Fraction(1))
+                          events=(), frame=_frame(), scoring=_KEYBOARD, m4_bounds=a_per_voice_reach(_M4), bar_length=Fraction(1))

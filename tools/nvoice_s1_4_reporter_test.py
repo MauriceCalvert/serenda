@@ -247,7 +247,7 @@ def check_an_exception_inside_a_solve_propagates_through_the_plan_layer(monkeypa
     monkeypatch.setattr(plan_layer, "classify_events", lambda **_kwargs: ())
     monkeypatch.setattr(plan_layer, "build_dp_spans", lambda **_kwargs: HEAD_CHAIN)
     monkeypatch.setattr(plan_layer, "load_register_frame", lambda **_kwargs: None)
-    monkeypatch.setattr(plan_layer, "reach_bounds", lambda **_kwargs: {})
+    monkeypatch.setattr(plan_layer, "reach_bounds_by_voice", lambda **_kwargs: {})
     monkeypatch.setattr(plan_layer, "solve_placements", refuse)
     with pytest.raises(AssertionError, match="NO admissible seat"):
         plan_layer.measure_plan(read=_read(), approved=False)
