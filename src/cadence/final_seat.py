@@ -147,3 +147,34 @@ def nearest_seat(*, ideal: int, shifts: tuple[int, ...]) -> int:
         "squeezed, respelled or rendered out of compass here (L030)"
     )
     return min(shifts, key=lambda s: (abs(s - ideal), s))
+
+
+def seats_over_foundation(
+    *, lines: tuple[Line, ...], ideal: tuple[int, ...], delta_pc: int, windows: tuple[Compass, ...],
+) -> tuple[int, ...]:
+    """A per-line close's transposes (key delta plus octave), *ideal* (each line's own seat, top line first) kept
+    wherever no upper line's last note sounds UNDER the foundation's (the last line's): the final sonority then stands
+    over its own bass. An upper line that would sound under it takes the nearest of its own legal seats
+    (`line_seat_shifts` in its window) at or above the foundation's last note (a unison is lawful); every other line is
+    untouched, so a close whose bass is already the foundation does not move. Upper lines crossing EACH OTHER are left:
+    they keep the chord over its bass, and lifting one past another can cascade out of a narrow compass (fugue4 on
+    quadro: the viola lifted over the cello's C4 put the oboe's E4 under it, with no seat above). Lane d: two narrowly
+    overlapping compasses sounded fugue4's tenor final under the bass, a 6/4. None legal is a draw that should never
+    have been taken (L030): it throws."""
+    assert len(lines) == len(ideal) == len(windows) >= 2, (
+        f"{len(lines)} lines, {len(ideal)} seats, {len(windows)} windows: one each, at least two, in close order")
+    floor: int = lines[-1][-1][2] + ideal[-1]
+    out: list[int] = list(ideal)
+    for k in range(len(lines) - 1):   # lawcheck: L028 line index, top first: a plain count, not a musical unit
+        if lines[k][-1][2] + out[k] >= floor:
+            continue
+        legal: tuple[int, ...] = tuple(
+            delta_pc + s for s in line_seat_shifts(line=lines[k], delta_pc=delta_pc, compass=windows[k])
+            if lines[k][-1][2] + delta_pc + s >= floor)
+        assert legal, (
+            f"the retrieved final's line {k} cannot sound its last note at or above the foundation's (MIDI {floor}) "
+            f"from any seat in its window {windows[k]}: the closing chord would stand over a wrong bass. The draw "
+            f"must refuse a final whose lines cannot seat over their foundation in these compasses (L030); never "
+            f"render it")
+        out[k] = min(legal, key=lambda t: (abs(t - ideal[k]), t))
+    return tuple(out)

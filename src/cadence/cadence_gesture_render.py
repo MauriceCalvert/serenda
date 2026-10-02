@@ -13,14 +13,17 @@ TOP line in the top voice's compass (the soprano gesture in the soprano register
 with the bass floor as the safety, so the running upper voice hands off into the
 final by a leap bounded by its own range rather than plummeting into the bass
 (finding 0316). A PER-LINE row (the actuator voices, three or more) seats each line
-in its own compass, inside the floored window where the row walks the body floor.
+in its own compass, inside the floored window where the row walks the body floor, and the FINAL SONORITY keeps the
+FOUNDATION as its bass (`final_seat.seats_over_foundation`): an upper line whose own seat would sound its last note
+under the foundation's takes, among its own legal seats, the nearest that does not -- so two narrowly overlapping
+compasses can never stand the closing chord over a wrong bass (a 6/4; lane d, fugue4 on harpsichord4_woven).
 
 Deterministic (A005): the same spec + scoring yields the same notes.
 """
 
 from fractions import Fraction
 
-from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat,
+from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat, seats_over_foundation,
                                 shared_seat_shifts)
 from common.constants import CLOSE_ROW_LANDING_FRAME, CLOSE_SEAT_SHARED
 from cadence.cadence_line_sources import LineSource, row_source
@@ -141,26 +144,41 @@ def _seat_to_compass(pitches: list[int], lo: int, hi: int, seat: tuple[int, ...]
     return nearest_seat(ideal=shift, shifts=seat)
 
 
+def _line_transpose(
+    *, line: tuple, voice: int, delta_pc: int, scoring: Scoring, seat_compass: tuple[int, int], home: int | None,
+) -> int:
+    """A PER-LINE row's transpose for one line: the key delta plus the octave that seats the line into its OWN
+    instrument's compass (`_seat_to_compass`) within *seat_compass* -- the row's floored window where the row walks
+    the body floor, the body compass otherwise."""
+    inst = scoring.assignments[voice]
+    return delta_pc + _seat_to_compass(
+        pitches=[m + delta_pc for _o, _d, m in line], lo=inst.sounding_low, hi=inst.sounding_high,
+        seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=seat_compass), home=home)
+
+
+def _per_line_transposes(
+    *, retrieved: RetrievedFinal, order: tuple[int, ...], windows: tuple[tuple[int, int], ...], delta_pc: int,
+    scoring: Scoring, drawn: dict[int, int],
+) -> tuple[int, ...]:
+    """A PER-LINE row's transposes, top line first: each line's own seat (`_line_transpose`), every upper line's last
+    note kept at or above the foundation's (`final_seat.seats_over_foundation`)."""
+    return seats_over_foundation(
+        lines=retrieved.lines, delta_pc=delta_pc, windows=windows,
+        ideal=tuple(_line_transpose(line=line, voice=voice, delta_pc=delta_pc, scoring=scoring, seat_compass=window,
+                                    home=drawn.get(voice))
+                    for line, voice, window in zip(retrieved.lines, order, windows, strict=True)))
+
+
 def _render_voice_line(
-    *, line: tuple, voice: int, delta_pc: int, whole_transpose: int, shared: bool, holds_last: bool,
-    scoring: Scoring, start_offset: Fraction, end_offset: Fraction, root_pc: int,
-    scale: tuple[int, ...], local_key: str, seat_compass: tuple[int, int], home: int | None,
+    *, line: tuple, voice: int, transpose: int, holds_last: bool,
+    start_offset: Fraction, end_offset: Fraction, root_pc: int,
+    scale: tuple[int, ...], local_key: str,
 ) -> list[Note]:
-    """Render one retrieved voice line into its seated ``voice``, by its row's flags (S1.0 C16, C22). A
-    row whose seat is SHARED moves every line by the one whole-gesture shift (Bach's exact spacing); a
-    PER-LINE row seats the line into its OWN instrument's compass (`_seat_to_compass`) within
-    *seat_compass* -- the row's floored window where the row walks the body floor, the body compass
-    otherwise. The landing-frame WALK yields one pitch per attack, legato, so its last note is held to
+    """Render one retrieved voice line into its seated ``voice`` at *transpose*, by its row's flags (S1.0 C16, C22):
+    a SHARED row's one whole-gesture shift (Bach's exact spacing), or a PER-LINE row's own seat
+    (`_per_line_transposes`). The landing-frame WALK yields one pitch per attack, legato, so its last note is held to
     the barline (*holds_last*); the actuator voices keep Bach's own durations and rests (a voice that
     resolved early stays silent, clamped to the bar)."""
-    if shared:
-        transpose: int = whole_transpose
-    else:
-        inst = scoring.assignments[voice]
-        transpose = delta_pc + _seat_to_compass(
-            pitches=[m + delta_pc for _o, _d, m in line],
-            lo=inst.sounding_low, hi=inst.sounding_high,
-            seat=line_seat_shifts(line=line, delta_pc=delta_pc, compass=seat_compass), home=home)
     out: list[Note] = []
     for i, (onset, dur, midi) in enumerate(line):
         pitch: int = midi + transpose
@@ -220,7 +238,8 @@ def render_retrieved(
     # The SHARED seat clamp belongs to a row whose seat is shared -- the landing frame alone, because only
     # the frame moves as one body; its floored window to a row with the floor walk (the row's own flags, as
     # the draw's `seatable_in` and `refloor_final` read them, S1.0 C16) -- a per-line row seats each voice
-    # independently in `_render_voice_line`, inside the same window, and never reads this shift. Computing a
+    # independently (`_line_transpose`, kept over its foundation by `final_seat.seats_over_foundation`), inside the
+    # same window, and never reads this shift. Computing a
     # shared placement anyway asked for one legal for every line AT
     # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
     # and C/1008 aborted on exactly that.
@@ -245,7 +264,6 @@ def render_retrieved(
         retrieved=retrieved, delta_pc=delta_pc, bass_floor=bass_floor, top_floor=top_floor,
         targets=targets, top_ceiling=top_ceiling,
         compasses=seat_window if shared else None)
-    transpose: int = delta_pc + shift
 
     bl: Fraction = bar_length(metre=metre)
     start_offset: Fraction = bl * (spec.bar - spec.bars)
@@ -253,11 +271,13 @@ def render_retrieved(
     notes: list[Note] = []
     # lines run top -> bottom and the seated parts run in close order (common.close_order, S02/S48: the foundation
     # last), so line k sounds in part order[k] and seats in window k; the two-line case is (hi, upper), (lo, foundation).
-    for line, voice, compass in zip(retrieved.lines, order, seat_window, strict=True):
+    transposes: tuple[int, ...] = (
+        tuple(delta_pc + shift for _line in retrieved.lines) if shared else _per_line_transposes(
+            retrieved=retrieved, order=order, windows=seat_window, delta_pc=delta_pc, scoring=scoring, drawn=drawn))
+    for line, voice, line_transpose in zip(retrieved.lines, order, transposes, strict=True):
         notes.extend(_render_voice_line(
-            line=line, voice=voice, delta_pc=delta_pc, whole_transpose=transpose, shared=shared,
-            holds_last=holds_last, scoring=scoring, start_offset=start_offset,
-            end_offset=end_offset, root_pc=root_pc, scale=scale, local_key=spec.local_key,
-            seat_compass=compass, home=drawn.get(voice)))
+            line=line, voice=voice, transpose=line_transpose, holds_last=holds_last,
+            start_offset=start_offset, end_offset=end_offset, root_pc=root_pc, scale=scale,
+            local_key=spec.local_key))
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes
