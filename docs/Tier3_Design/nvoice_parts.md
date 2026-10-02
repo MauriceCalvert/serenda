@@ -437,7 +437,7 @@ formation, no code.
   marks and tenure [2, 6]. The bound homes and the one home group above are NOT built; for the record, on the
   built compasses the draw's exact enumeration puts the first G meeting the stated criterion (no member losing more
   than a third of its bound on average) at **13**: G = 12 cuts the great bass's bound by 0.42 on average (the tenor
-  home 72 leaves it 60 alone), G = 13 by 0.28; the upper pairs are never cut at G >= 11. Beside it, on the same formation, `quadro` (soprano recorder / oboe / viola / cello): the MIXED four-part consort, for the operator's ear that same-family voices blend and clarity comes from timbral contrast; its compass centres step (83.5 / 72 / 64.5 / 55), so the centre homes never share a band.
+  home 72 leaves it 60 alone), G = 13 by 0.28; the upper pairs are never cut at G >= 11. Beside it, on the same formation, `quadro` (soprano recorder / oboe / viola / cello): the MIXED four-part consort, for the operator's ear that same-family voices blend and clarity comes from timbral contrast; its compass centres step (83.5 / 72 / 64.5 / 55), so the centre homes never share a band. Key evenness of the great bass (`tools/measure_key_evenness.py`, 2026-10-02 night): the extended keys 48-52 sit on the register trend (+8.4 dB/octave, the recorder's weak low notes), no neighbour jump; its two jumps over 2 dB net of the trend (D#4-E4 +2.7, F4-F#4 +3.9) are the bass recorder's own samples, which `recorder_trio` and `recorder_duo` play today -- not regulated (regulation is the operator's ruling).
 
 **(6) Organ trio: two manuals and pedal, three players**, `organ_trio.yaml`
 - Parts `manual_1`, `manual_2` (lines), `pedal` (foundation). Each is its own body. The manuals are ruled. The
