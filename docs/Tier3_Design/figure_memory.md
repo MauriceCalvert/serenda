@@ -1448,11 +1448,13 @@ drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium
 - **The solve.** Each span is solved ONCE, exactly and lexicographically, before G walks it
   (`planner/spun_line_skeleton.py`, assembled by `spun_line_problem.py`): one part against the fixed runner, the
   shape of L itself, never the joint DP. The tiers are `spun_line_tiers.TIERS`, most significant first: `pinned`,
-  `role`, `clear`, `rub`, `tritone`, `class`, `sits`, `hidden`, `repeat`, `floor`, `contour`, `tier`, `persist`,
-  `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`tritone` and `lane` the peer's only,
-  `floor` and `contour` the bass's only). `persist` (a reversal) sits ABOVE the consonance preferences and `class`
-  above `sits` because Bob refused the first build's line as churning: the consonance tiers chose among a window's
-  few chord tones and turned them over (design_c3.md S17). Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
+  `role`, `clear`, `rub`, `tritone`, `class`, `compound`, `sits`, `hidden`, `repeat`, `floor`, `contour`, `tier`,
+  `persist`, `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`tritone`, `compound` and `lane`
+  the peer's only, `floor` and `contour` the bass's only). `persist` (a reversal) sits ABOVE the consonance
+  preferences and `class` above `sits` because Bob refused the first build's line as churning: the consonance tiers
+  chose among a window's few chord tones and turned them over (design_c3.md S17). `compound` (M1w.3: a move beyond an
+  octave, `spun_line_tiers.leap_cost`) sits under `class` and over `sits` and `repeat` because Bob named B_006's
+  20-semitone leap into its cadence, which `tier` alone priced as a sixth and below a repeated note. Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
   onset by the real seeded veto) and BR's breath veto (`spun_breath_veto`, a transition it refuses is no transition).
   An onset with no path re-runs unpruned, then refuses (L030).
 - **The skeleton and its fill.** The SKELETON is the pinned, change and strong onsets (`spun_line_facts.row_of`);
@@ -1481,9 +1483,9 @@ drawn Bach bar, which is BUILT BUT NOT ENABLED (the last item): every praeludium
   first notes, per part (`spun_line_planned.planned_successors`: the pedal span realized alone, the cadence rendered,
   both pure functions of the plan before fill 2), read exactly as a known successor (D013 hard, the class at the
   seam's grid points, the melodic tiers). Before it such a close was open (Q1 against M1w.1: 35 files, 316 notes
-  moved, R38 members introduced 0 / cured 6, hand-over joins introduced 0). The close charges any leap over the
-  peer's step cap one `tier`, whatever its size, so a cadence seated far from the span's line (B_006, bars 29-30: the
-  cadence's bass at D4 under a line at C♯3) still lands by the lower tiers' choice of leap.
+  moved, R38 members introduced 0 / cured 6, hand-over joins introduced 0). A cadence seated above the span's
+  figure clearance (B_006, bars 29-30: the cadence's bass at D4 over a span cleared below C♯4) still costs a leap;
+  `compound` (M1w.3, above) keeps that leap within an octave.
 - **The apex cap.** An UPPER second voice never sounds above its part's planned apex
   (`RegisterFrame.breaks_apex`, `spun_line_gates.py`), at any onset: one filtered set for G, the solve and L.
 - **The breath.** The solve reads onsets, candidates and roles through BR's `BreathAdapter`; BR's in-filter role

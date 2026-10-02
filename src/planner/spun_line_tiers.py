@@ -9,6 +9,7 @@ S4.2): lexicographic, most significant first, each a count summed over the span.
 | `rub` | a semitone off a figure note under its sustain |
 | `tritone` | the PEER only: a melodic tritone INTO a change onset (`spun_peer_change`'s first key, Bach 0 of 106; C3 S17) |
 | `class` | a metric-class member arriving on this note, from ANY grid point (the memo) |
+| `compound` | the PEER only: a move beyond an octave (M1w.3) |
 | `sits` | a skeleton note off its chord; a fill NCT not stepped into and out of, or its own bare fourth |
 | `hidden` | a perfect entered by similar motion at the attack |
 | `repeat` | a note on the previous note's pitch |
@@ -52,9 +53,9 @@ from planner.spun_line_gates import role_rank
 from realizer.spun_request import SpunOnset, unstated_quality
 from realizer.spun_vertical import _consonance_rank, clears_the_figure
 
-TIERS: tuple[str, ...] = ("pinned", "role", "clear", "rub", "tritone", "class", "sits", "hidden", "repeat", "floor",
-                          "contour", "tier", "persist", "shape", "diss", "perf", "want", "lane", "step", "contrary",
-                          "seat")
+TIERS: tuple[str, ...] = ("pinned", "role", "clear", "rub", "tritone", "class", "compound", "sits", "hidden", "repeat",
+                          "floor", "contour", "tier", "persist", "shape", "diss", "perf", "want", "lane", "step",
+                          "contrary", "seat")
 # One tier's digit in the encoded cost (module docstring).
 TIER_BASE: int = 1 << 16
 W: dict[str, int] = {name: TIER_BASE ** (len(TIERS) - 1 - k) for k, name in enumerate(TIERS)}
@@ -77,6 +78,14 @@ def assert_encodable(*, onsets: int) -> None:
     assert (onsets + 1) * _MAX_CHARGE < TIER_BASE, (
         f"a span of {onsets} onsets could carry a tier total of {(onsets + 1) * _MAX_CHARGE}, past the cost's digit "
         f"{TIER_BASE}: widen TIER_BASE (spun_line_tiers) -- never let a tier carry into the next")
+
+
+def leap_cost(*, steps: int, bass: bool) -> int:
+    """A move of *steps* diatonic positions: `tier` past the part's step cap, and for the PEER `compound` past the
+    octave (M1w.3: Bob's B_006 b29-30, a 20-semitone leap into the cadence, which `tier` alone priced as a sixth and
+    below a repeated note; `compound` ranks under `class`, over `sits`)."""
+    return (int(steps > (BASS_MAX_STEP if bass else PEER_MAX_STEP)) * W["tier"]
+            + int(not bass and steps > DIATONIC_DEGREE_COUNT) * W["compound"])
 
 
 def sign(x: int) -> int:
@@ -108,7 +117,7 @@ def free_cost(*, facts: SpanFacts, i: int, pos: int, midi: int, pin: int | None,
 
 
 def move_cost(*, facts: SpanFacts, i: int, prev_pos: int, pos: int, prev_midi: int, midi: int, bass: bool) -> int:
-    """The tiers a move into note *i* charges (`hidden`, `tritone`, `repeat`, `contour`, `tier`, `step`,
+    """The tiers a move into note *i* charges (`hidden`, `tritone`, `compound`, `repeat`, `contour`, `tier`, `step`,
     `contrary`); D013, the breath's veto and the class are the solve's."""
     move: int = pos - prev_pos
     at: int | None = facts.attack[i]
@@ -118,10 +127,10 @@ def move_cost(*, facts: SpanFacts, i: int, prev_pos: int, pos: int, prev_midi: i
     drawn: int | None = facts.drawn[i]
     off: bool = drawn is not None and (_move_class(midi - prev_midi) != _move_class(drawn)
                                        or sign(midi - prev_midi) != sign(drawn))
-    wide: bool = abs(move) > (BASS_MAX_STEP if bass else PEER_MAX_STEP)
     contrary: bool = facts.figdir[i] == 0 or sign(move) != -facts.figdir[i]
     return (int(hidden) * W["hidden"] + int(tritone) * W["tritone"] + int(move == 0) * W["repeat"]
-            + int(off) * W["contour"] + int(wide) * W["tier"] + abs(move) * W["step"] + int(contrary) * W["contrary"])
+            + int(off) * W["contour"] + leap_cost(steps=abs(move), bass=bass) + abs(move) * W["step"]
+            + int(contrary) * W["contrary"])
 
 
 def resolve(*, flag: int, move: int) -> int:

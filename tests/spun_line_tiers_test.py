@@ -93,13 +93,27 @@ def check_the_class_prices_an_oblique_beat_octave_on_the_beat_grid_only() -> Non
 
 def check_a_tritone_entry_is_priced_for_the_peer() -> None:
     """M1w.1 (the hand-over join): a span's first note a tritone from its part's last note pays `tritone`; a wide entry
-    pays `tier`; no part note before the span, nothing."""
+    pays `tier` (M1w.3: past the octave, `compound` too); no part note before the span, nothing."""
     from planner.spun_line_moves import entry_charge
     assert entry_charge(lead_in=71, midi=65, bass=False) == W["tritone"]
     assert entry_charge(lead_in=71, midi=65, bass=True) == 0
-    assert entry_charge(lead_in=60, midi=74, bass=False) == W["tier"]
+    assert entry_charge(lead_in=60, midi=71, bass=False) == W["tier"]
     assert entry_charge(lead_in=None, midi=65, bass=False) == 0
     assert entry_charge(lead_in=67, midi=65, bass=False) == 0
+
+
+def check_a_compound_leap_is_priced_for_the_peer_above_sits() -> None:
+    """M1w.3: the peer's move beyond an octave pays `compound` (ranked under `class`, over `sits` and `repeat`) as well
+    as `tier`; an octave is no compound leap; the bass pays `tier` only, past its octave cap."""
+    from planner.spun_line_moves import entry_charge
+    from planner.spun_line_tiers import leap_cost
+    assert TIERS.index("class") < TIERS.index("compound") < TIERS.index("sits") < TIERS.index("repeat")
+    assert leap_cost(steps=8, bass=False) == W["tier"] + W["compound"]
+    assert leap_cost(steps=7, bass=False) == W["tier"]
+    assert leap_cost(steps=5, bass=False) == 0
+    assert leap_cost(steps=8, bass=True) == W["tier"]
+    assert leap_cost(steps=7, bass=True) == 0
+    assert entry_charge(lead_in=60, midi=74, bass=False) == W["tier"] + W["compound"]
 
 
 def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:
