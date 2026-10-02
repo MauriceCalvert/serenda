@@ -137,14 +137,14 @@ def a_entry_spec(
     treatment: str = "statement",
     register: dict[int, tuple[int, int]] | None = None,
     delay: Fraction | None = None, entry_bars: int = 1,
-    octaves: dict[int, list[int]] | None = None,
+    octaves: dict[int, list[int]] | None = None, cause: str = "",
 ) -> EntrySpec:
     """A bar-1 statement of the subject in voice 0."""
     return EntrySpec(
         bar=bar, local_key=local_key, lead_voice=lead_voice, treatment=treatment,
         register=register if register is not None else {0: (60, 84), 1: (36, 60)},  # lawcheck: L029 test-fixture default, not a composed musical decision -- no draw exists for a DTO builder
         delay=delay, entry_bars=entry_bars,
-        octaves=octaves if octaves is not None else {0: [0], 1: [0]},
+        octaves=octaves if octaves is not None else {0: [0], 1: [0]}, cause=cause,
     )
 
 

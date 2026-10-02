@@ -30,10 +30,13 @@ def check_a_formation_with_no_tenure_runs_no_rotation_law() -> None:
 
 
 def check_the_guarantee_refuses_a_part_without_a_turn_under_rotation() -> None:
-    """Entries 1 (v0), 2 (v1), 3 (v2), 4 (v0) over 8 bars: parts 1 and 2 hold only one-bar turns. Under the rotation
-    guarantee that is REFUSED; without it the plan stands (the pre-core genres report, never refuse)."""
-    entries = [a_entry_spec(bar=1, lead_voice=0), a_entry_spec(bar=2, lead_voice=1), a_entry_spec(bar=3, lead_voice=2),
-               a_entry_spec(bar=4, lead_voice=0)]
+    """Exposition 1 (v0), 2 (v1), 3 (v2) answers inside one turn; a starving development, rotating entries 6 (v1) and
+    7 (v0) over 8 bars, leaves part 1 a one-bar turn and part 2 none. Under the rotation guarantee that is REFUSED;
+    without it the plan stands (the pre-core genres report, never refuse)."""
+    entries = [a_entry_spec(bar=1, lead_voice=0, cause="exposition"),
+               a_entry_spec(bar=2, lead_voice=1, cause="exposition"),
+               a_entry_spec(bar=3, lead_voice=2, cause="exposition"),
+               a_entry_spec(bar=6, lead_voice=1), a_entry_spec(bar=7, lead_voice=0)]
     with pytest.raises(AssertionError, match=r"parts \[1, 2\]"):
-        entry_rotation_turns(entries=entries, episodes=[], total_bars=8, voice_count=3, guarantee=True)
-    entry_rotation_turns(entries=entries, episodes=[], total_bars=8, voice_count=3, guarantee=False)
+        entry_rotation_turns(entries=entries, episodes=[], total_bars=8, voice_count=3, rotation=True)
+    entry_rotation_turns(entries=entries, episodes=[], total_bars=8, voice_count=3, rotation=False)

@@ -128,15 +128,18 @@ def brief_dict(*, genre: str, seed: int, home_key: str | None,
 
 
 def plan_read(genre: str, seed: int, home_key: str | None, *,
-              overlay: Mapping[str, object] | None = None) -> PlanRead:
+              overlay: Mapping[str, object] | None = None,
+              scoring_hook: Callable[[Scoring], Scoring] | None = None) -> PlanRead:
     """Build one plan as `driver.compose` does, stopping before the render; a refusal is recorded, not raised.
     `overlay` (None = none) is merged into the brief after the forced key (`brief_dict`, BEFORE the chain, so a
-    clashing overlay is refused as the caller's defect and never recorded as an engine refusal)."""
+    clashing overlay is refused as the caller's defect and never recorded as an engine refusal). `scoring_hook`
+    (None = none) replaces the resolved scoring before anything reads it -- a census on a formation no consort binds
+    yet (T1's trio census, the `tests/formed_scoring` precedent); compose has no such seam."""
     brief = brief_dict(genre=genre, seed=seed, home_key=home_key, overlay=overlay)
     recorder, built = Recorder(), {"stage": STAGES[0]}
     refusal: Refusal | None = None
     try:  # lawcheck: L001 a census counts refusals: an AssertionError (L030) on one seed is a measured outcome, recorded with its stage; every other exception type propagates
-        _chain(brief_dict=brief, tracer=recorder, built=built)
+        _chain(brief_dict=brief, tracer=recorder, built=built, scoring_hook=scoring_hook)
     except AssertionError as exc:
         refusal = refusal_of(stage=str(built["stage"]), exc=exc)
     return PlanRead(genre=genre, seed=seed, home_key=home_key, stage_reached=str(built["stage"]), refusal=refusal,
@@ -144,12 +147,14 @@ def plan_read(genre: str, seed: int, home_key: str | None, *,
                     pair=built.get("pair"), plan=built.get("plan"), trace=tuple(recorder.lines))
 
 
-def _chain(*, brief_dict: Mapping[str, object], tracer: Recorder, built: dict[str, object]) -> None:
+def _chain(*, brief_dict: Mapping[str, object], tracer: Recorder, built: dict[str, object],
+           scoring_hook: Callable[[Scoring], Scoring] | None = None) -> None:
     """compose's plan prefix; `built` takes each object as it is made and each stage as it starts."""
     request = dict(brief_dict)   # ONE dict handed to both, as compose hands its own
     built["brief"] = brief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=request)
     curve = resolve_tension_curve(brief_dict=request, affect=brief.affect)
-    built["scoring"] = scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
+    resolved = _resolve_scoring(brief=brief, humanise_profile=None)[0]
+    built["scoring"] = scoring = resolved if scoring_hook is None else scoring_hook(resolved)
     built["model"] = model = get_model(brief.composition_model)
     built["stage"] = STAGES[1]
     built["pair"] = pair = _draw_pair(model=model, brief=brief, tracer=tracer)

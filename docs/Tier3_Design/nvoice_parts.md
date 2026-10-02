@@ -729,7 +729,11 @@ the development plan's caused bars and the recap, fixed before any lead is chose
 draws run on the Form's own seeded lead stream (`SEED_FORM_LEAD_SALT`); the tenure bound is the FORMATION's
 `tenure: [lo, hi]` (trio_sonata [2, 6]), so no `.brief` moves; the guarantee (`planner/lead_guarantee.py`) refuses a
 starved part at the owner-turn emitter -- rung 3 only, rungs 1-2 and the marked-entry clause land with their inputs
-(T1c/T1d); every part is seatable at every event until the seat probe lands. Design: `output/nvoice_parts/t1/
+(T1c/T1d); every part is seatable at every event until the seat probe lands. Under `rotation` the owner-turn emitter
+(`planner/entry_rotation_turns.py`) emits the LAW's turns, not one per entry: an exposition entry closer than two bars
+to its predecessor is an answer inside the turn, and an episode keeps the current owner (a one-bar exchange is an
+answer; the woven Form's episodes are labels). Census, 24 trio seeds (T1, `census.md`): 0 refused, every part a 2+
+bar turn in 24/24, 1.5 lead changes per 10 bars, an exact A-B-C cycle in every seed (O7). Design: `output/nvoice_parts/t1/
 design.md` S15.)*
 
 **When: only at an event the Form already makes.** `planner/lead_events.py: lead_events(plan)` lists the bars at
