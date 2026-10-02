@@ -29,6 +29,10 @@ from common.domain import Note, Scoring
 # length and the onset grid is undisturbed. Module-private -- the one place a
 # breath's size is decided.
 _BREATH_REST: Fraction = Fraction(1, 8)
+# The shortest note a breath may be TAKEN from: an eighth (released by a sixteenth) or longer. A sixteenth is never
+# halved -- that left a 32nd note and a 32nd rest, the "stumble" Bob heard (trio seed 2 bar 31, 2026-10-02). The breath
+# is taken on the run's LONGEST such note (`_breath_at`); a run with none breathes by resting its last note whole.
+_BREATH_CARRIER: Fraction = Fraction(1, 8)
 
 
 def apply_breaths(
@@ -82,28 +86,47 @@ def _breathe_voice(
     inside an `exempt_spans` range (a retrieved cadence) is never released -- that
     gesture carries its own phrasing."""
     result: list[Note] = []
-    carry: Fraction = Fraction(0)          # sound accrued in the current gapless run
+    start: int = 0                         # index in `result` where the current gapless run begins
     prev_end: Fraction | None = None
     for note in vnotes:
-        gap_before: bool = prev_end is not None and note.onset > prev_end
-        if gap_before:
-            carry = Fraction(0)            # a natural rest already breathes
-        # Adding this note would overrun the breath: release the previous note
-        # early to open the breath, and start a fresh run at this note. Guarded on
-        # carry > 0 so a single note longer than a breath (its own run) is not
-        # touched -- it cannot be shortened into a breath without moving an onset.
-        if (carry > 0 and carry + note.duration > breath_unit
-                and not _in_spans(result[-1].onset, exempt_spans)):
-            result[-1] = _release_early(result[-1])
-            carry = Fraction(0)
+        if prev_end is not None and note.onset > prev_end:
+            start = len(result)            # a natural rest already breathes
+        carry: Fraction = sum((n.duration for n in result[start:]), Fraction(0))
+        # Adding this note would overrun the breath: open it on the run's latest note able to carry it
+        # (`_breath_at`) and restart the run after it. Guarded on a non-empty run so a single note longer
+        # than a breath (its own run) is not touched -- it cannot be shortened without moving an onset.
+        at: int | None = _breath_at(result, start, exempt_spans) if (
+            carry > 0 and carry + note.duration > breath_unit) else None
+        if at is not None and result[at].duration < _BREATH_CARRIER:
+            del result[at]                 # the run's last note, rested whole: its time is the breath
+            start = at
+        elif at is not None:
+            result[at] = _release_early(result[at])
+            start = at + 1
         result.append(note)
-        carry += note.duration
         prev_end = note.onset + note.duration
     return result
 
 
+def _breath_at(result: list[Note], start: int,
+               exempt_spans: tuple[tuple[Fraction, Fraction], ...]) -> int | None:
+    """The note of the run `result[start:]` a breath is taken from: its LONGEST note of `_BREATH_CARRIER` or longer,
+    the latest among equals -- a player breathes after the held note, never by clipping a quaver in a figure when a
+    longer note lay just before (Bob, 2026-10-02) and never by halving a sixteenth -- else the run's last note,
+    rested whole; None when that note lies in an exempt span (a retrieved cadence keeps its own phrasing)."""
+    run = range(len(result) - 1, start - 1, -1)
+    free = [i for i in run if not _in_spans(result[i].onset, exempt_spans)]
+    carriers = [i for i in free if result[i].duration >= _BREATH_CARRIER]
+    if carriers:
+        return max(carriers, key=lambda i: (result[i].duration, i))
+    last: int = len(result) - 1
+    return last if last in free else None
+
+
 def _release_early(note: Note) -> Note:
-    """Release `note` early by a breath, never past half its length (so the note
-    keeps a positive duration and its onset is untouched)."""
+    """Release `note` early by a breath, never past half its length (so the note keeps a positive duration and
+    its onset is untouched). Only a carrier (`_BREATH_CARRIER` or longer) is released; a shorter note is rested
+    whole by the caller."""
+    assert note.duration >= _BREATH_CARRIER, f"a breath is never taken from a {note.duration} note (it halves it)"
     breath: Fraction = min(_BREATH_REST, note.duration / 2)
     return replace(note, duration=note.duration - breath)

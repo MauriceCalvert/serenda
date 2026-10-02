@@ -9,9 +9,11 @@ these also exercise the YAML -> Instrument -> VoiceCapability -> breath chain.""
 
 from fractions import Fraction
 
+import pytest
+
 from common.domain import Note
 from common.testing.scoring_builders import a_lines_scoring
-from playability.breath import apply_breaths
+from playability.breath import _release_early, apply_breaths
 
 _RECORDER_PITCH: int = 72   # inside recorder_alto [65, 91]
 _VIOL_PITCH: int = 48       # inside viol_bass [38, 72]
@@ -98,3 +100,46 @@ def check_over_long_note_breathes_at_its_end_not_mid_note() -> None:
         "the over-long note is released early to open a breath before the next"
     )
     assert after_out.duration == Fraction(1, 4), "the following note is unchanged"
+
+
+_S16: Fraction = Fraction(1, 16)
+
+
+def check_a_breath_never_halves_a_sixteenth() -> None:
+    """The stumble (Bob, trio seed 2 bar 31): an eighth, then semiquavers past the 2-whole breath. The breath is taken
+    on the EIGHTH (a sixteenth note and a sixteenth rest), never by halving the sixteenth before the overrun."""
+    eighth = Note(pitch=_RECORDER_PITCH, onset=Fraction(0), duration=Fraction(1, 8), voice=0, degree=1)
+    run = [Note(pitch=_RECORDER_PITCH, onset=Fraction(1, 8) + _S16 * i, duration=_S16, voice=0, degree=1)
+           for i in range(40)]                                       # 0 .. 2.625 gapless
+    out = apply_breaths([eighth, *run], _consort_scoring())
+    assert all(n.duration >= _S16 for n in out), sorted({str(n.duration) for n in out})
+    assert next(n for n in out if n.onset == 0).duration == _S16, "the breath is the eighth's second half"
+
+
+def check_a_run_of_sixteenths_breathes_by_resting_one_whole() -> None:
+    """Nothing to carry the breath: the last semiquaver before the overrun becomes a semiquaver rest."""
+    run = _run(0, _RECORDER_PITCH, count=40, dur=_S16)               # 2.5 whole notes gapless
+    out = apply_breaths(run, _consort_scoring())
+    assert all(n.duration == _S16 for n in out), sorted({str(n.duration) for n in out})
+    assert len(out) == len(run) - 1, "exactly one semiquaver is rested"
+    assert Fraction(31, 16) not in {n.onset for n in out}, "the rested note is the one before the overrun"
+
+
+def check_a_breath_is_never_released_from_a_sixteenth() -> None:
+    """REJECT: releasing a sixteenth early is the stumble itself."""
+    with pytest.raises(AssertionError, match="never taken from"):
+        _release_early(Note(pitch=_RECORDER_PITCH, onset=Fraction(0), duration=_S16, voice=0, degree=1))
+
+
+def check_the_breath_is_taken_after_the_runs_longest_note() -> None:
+    """A crotchet early in the run and a quaver late: the player breathes after the crotchet (a quaver rest), not by
+    clipping the quaver in the figure (Bob: "could have breathed on the long note just before")."""
+    crotchet = Note(pitch=_RECORDER_PITCH, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
+    run = [Note(pitch=_RECORDER_PITCH, onset=Fraction(1, 4) + _S16 * i, duration=_S16, voice=0, degree=1)
+           for i in range(24)]                                       # 0.25 .. 1.75
+    quaver = Note(pitch=_RECORDER_PITCH, onset=Fraction(7, 4), duration=Fraction(1, 8), voice=0, degree=1)
+    tail = [Note(pitch=_RECORDER_PITCH, onset=Fraction(15, 8) + _S16 * i, duration=_S16, voice=0, degree=1)
+            for i in range(4)]                                       # 1.875 .. 2.125: overruns at 2.0, once
+    out = apply_breaths([crotchet, *run, quaver, *tail], _consort_scoring())
+    assert next(n for n in out if n.onset == 0).duration == Fraction(1, 8), "the crotchet carries the breath"
+    assert next(n for n in out if n.onset == Fraction(7, 4)).duration == Fraction(1, 8), "the quaver is untouched"

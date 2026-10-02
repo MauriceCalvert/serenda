@@ -1,0 +1,11 @@
+## 2026-10-02 (18:19) — Breath: never halve a sixteenth; breathe after the run's longest note
+
+Defect assigned by the summary session for the operator (fix, don't file): Bob's "stumble" in trio seed 2 bar 31 -- a 32nd note on the downbeat, a 32nd rest, then the next note. Root cause: playability/breath.py opened a breath on whichever note preceded the overrun, released by min(1/8, duration/2), so a semiquaver became a 32nd plus a 32nd rest; 5 of 6 trio pieces and every requires_rest part.
+
+Fix: a breath is taken from the run's LONGEST note of an eighth or longer, the latest among equals (`_breath_at`; a player breathes after the held note, Bob's own words), never by halving a sixteenth (`_release_early` refuses one); a run with no such note rests its last semiquaver whole. The run restarts after the breath. Two Bob rounds: round 1 (latest carrier) cured the 32nds but clipped quavers where a long note lay just before; round 2 (longest carrier) is the landed rule.
+
+Measured: breath-made 32nds 13 -> 0 (trio seeds 1-6), 33 -> 0 (Q1 wind pieces); breaths after a dotted crotchet (3/8 + 1/8 rest) 57 -> 73 in the trio; trio note count unchanged. Bob (blind, landed rule): trio seed 2 FIT 6/10 (was NOT FIT 5/10 on the stumble tree), "breath stumbles: none"; recorder-trio sinfonia NOT FIT 4/10 on untouched classes (unison collisions bars 12-13/16-17, literal repeats), "stumbles: none". Released on the targeted class cured.
+
+Not cured, and not this defect: breaths still fall on a timer (every breath_unit, ~1.2-1.9 bars) rather than at phrase joints; about half clip a note mid-figure, and recorder III "pecks" (39 rests in 30 bars). Most of those clips predate this change (121 semiquaver+semiquaver-rest gaps in the trio before it). Placing breaths at joints needs phrase knowledge the pass does not have: a design unit for its owner, reported to the summary session.
+
+Q1 N2,I,X,DA,CN,B,CS,SD vs master fb504a93a: every moved item has a breathing part (X_sinfonia_C, CN canon accompanied, CS duetti florence/flute_cello/oboe_violone/recorder_alto_bassoon/recorder_duo, CS sinfonia flute_harpsichord/recorder_trio, B_010); 461 identical. Published bundles that change: 010_Sinfonia_D_Minor_Wind_trio ONLY (005 already differs on master; not republished). Tests: tests/breath_test.py 9 (one must-reject).
