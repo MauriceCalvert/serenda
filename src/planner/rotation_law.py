@@ -14,10 +14,12 @@ that follows its predecessor by less than `ANSWER_GAP_BARS` is an ANSWER inside 
 own. So no planned turn is shorter than `MIN_TURN_BARS` (the tenure floor and the answer gap make it so by
 construction); only the last turn before the close may be, and the caller traces it.
 
-`seatable(part, event_index)` is the caller's: the law is layer-free and judges no notes.
+`seatable(part, event_index)` is the caller's: the law is layer-free and judges no notes. So is `fixed`
+(event index -> part): an event whose lead the REALISER fixes (the woven stretto's one geometry, T1d.2a) takes that
+lead -- a turn opens there unless the part already owns it -- and the law rotates the other events around it.
 """
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 # An exposition entry closer than this to the one before it is an answer inside the first turn (T1 design S13 F-m2).
 ANSWER_GAP_BARS: int = 2
@@ -40,11 +42,14 @@ def exposition_turns(*, entries: Sequence[tuple[int, int]]) -> list[Turn]:
 
 def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[int], eligible: Sequence[int],
                    seatable: Callable[[int, int], bool], tenure: tuple[int, int], rng: random.Random,
+                   fixed: Mapping[int, int],
                    ) -> tuple[tuple[int, ...], list[Turn]]:
     """One lead per rotating entry at *events* (ascending bars), and the turns the law makes (module docstring)."""
     lo, hi = tenure
     assert MIN_TURN_BARS <= lo <= hi, f"a tenure bound {tenure} must lie at or above {MIN_TURN_BARS} bars"
     assert list(events) == sorted(events), f"the rotating entries' bars {list(events)} are not in bar order"
+    assert all(0 <= i < len(events) and part in eligible for i, part in fixed.items()), (
+        f"a fixed lead {dict(fixed)} names an event outside 0..{len(events) - 1} or a part outside {list(eligible)}")
     ties: list[int] = list(eligible)
     rng.shuffle(ties)
     turns: list[Turn] = exposition_turns(entries=exposition)
@@ -54,12 +59,13 @@ def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[in
     for i, bar in enumerate(events):
         start, owner = turns[-1]
         others = [p for p in eligible if p != owner and seatable(p, i)]
-        if bar - start < wanted or not others:
-            order.append(owner)
+        lead: int = fixed[i] if i in fixed else (
+            min(others, key=lambda p: (ended.get(p, -1), ties.index(p))) if bar - start >= wanted and others
+            else owner)
+        order.append(lead)
+        if lead == owner:
             continue
         ended[owner] = bar
-        lead: int = min(others, key=lambda p: (ended.get(p, -1), ties.index(p)))
         turns.append((bar, lead))
         wanted = rng.randint(lo, hi)
-        order.append(lead)
     return tuple(order), turns

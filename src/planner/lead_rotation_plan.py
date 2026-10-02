@@ -9,7 +9,7 @@ Every part is seatable at every event until the seat probe lands with its inputs
 through the `seatable` callable so nothing else changes then.
 """
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from common.constants import LEAD_STRATEGY_ROTATION
 from common.domain import LeadSchedule
@@ -18,14 +18,16 @@ from planner.rotation_law import rotation_order
 
 
 def rotation_schedule(*, exposition: Sequence[tuple[int, int]], events: Sequence[int], formation: Formation,
-                      rng: random.Random) -> LeadSchedule:
-    """The lead of each rotating entry at *events* under the `rotation` law (module docstring)."""
+                      rng: random.Random, fixed: Mapping[int, int]) -> LeadSchedule:
+    """The lead of each rotating entry at *events* under the `rotation` law (module docstring); *fixed* (event index ->
+    part) are the leads the realiser fixes (`rotation_law.rotation_order`)."""
     assert formation.tenure is not None, (
         f"lead strategy {LEAD_STRATEGY_ROTATION!r} on formation {formation.name!r}, which states no `tenure`: the "
         f"rotation law draws each turn from the formation's own tenure bound (nvoice_parts.md S4.2) -- give the "
         f"formation a `tenure: [lo, hi]` or choose another lead strategy")
     eligible: list[int] = [formation.index(p) for p in formation.eligible]
     order, _turns = rotation_order(exposition=exposition, events=events, eligible=eligible,
-                                   seatable=lambda _part, _event: True, tenure=formation.tenure, rng=rng)
+                                   seatable=lambda _part, _event: True, tenure=formation.tenure, rng=rng,
+                                   fixed=fixed)
     assert len(order) == len(events) >= 1, f"{len(order)} leads for {len(events)} rotating entries"
     return LeadSchedule(strategy=LEAD_STRATEGY_ROTATION, order=order)

@@ -767,7 +767,7 @@ starved part at the owner-turn emitter -- rung 3 only, rungs 1-2 and the marked-
 (`planner/entry_rotation_turns.py`) emits the LAW's turns, not one per entry: an exposition entry closer than two bars
 to its predecessor is an answer inside the turn, and an episode keeps the current owner (a one-bar exchange is an
 answer; the woven Form's episodes are labels). Census, 24 trio seeds (T1, `census.md`): 0 refused, every part a 2+
-bar turn in 24/24, 1.5 lead changes per 10 bars, an exact A-B-C cycle in every seed (O7). Design: `output/nvoice_parts/t1/
+bar turn in 24/24, 1.5 lead changes per 10 bars, an exact A-B-C cycle in every seed (O7). On the WOVEN path a stretto event's lead is FIXED at source to the foundation (T1d.2a: the weave seats one stretto geometry; `planner/entry_event_treatments.py` states each event's treatment before the leads, `rotation_order(fixed=)` rotates around it), so the planned and sounded stretto leads agree; O1 (published 010) stays his. Design: `output/nvoice_parts/t1/
 design.md` S15.)*
 
 **When: only at an event the Form already makes.** `planner/lead_events.py: lead_events(plan)` lists the bars at

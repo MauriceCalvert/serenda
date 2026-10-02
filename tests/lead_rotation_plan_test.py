@@ -17,7 +17,7 @@ from planner.lead_rotation_plan import rotation_schedule
 def check_the_trio_sonata_gets_one_lead_per_rotating_entry() -> None:
     """Exposition 1, 2, 3 (a one-bar frame: one turn with answers), rotating entries at 10, 18, 26."""
     schedule = rotation_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=[10, 18, 26],
-                                 formation=load_formation("trio_sonata"), rng=random.Random(5))
+                                 formation=load_formation("trio_sonata"), rng=random.Random(5), fixed={})
     assert schedule.strategy == "rotation" and len(schedule.order) == 3, schedule
     assert schedule.order[0] != 0, f"part 0 holds the exposition's turn, so another part takes bar 10: {schedule}"
 
@@ -26,7 +26,7 @@ def check_a_formation_with_no_tenure_runs_no_rotation_law() -> None:
     """REJECT: trio_3 (the sinfonia's wind trio) states no tenure, so `rotation` is refused by name."""
     with pytest.raises(AssertionError, match="states no `tenure`"):
         rotation_schedule(exposition=[(1, 0), (2, 1), (3, 2)], events=[10], formation=load_formation("trio_3"),
-                          rng=random.Random(5))
+                          rng=random.Random(5), fixed={})
 
 
 def check_the_guarantee_refuses_a_part_without_a_turn_under_rotation() -> None:

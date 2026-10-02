@@ -31,6 +31,7 @@ from planner.entry_planner_spans import (
     _recap_bar,
     exposition_slots,
 )
+from planner.entry_event_treatments import event_treatments
 from planner.lead_rotation_plan import rotation_schedule
 from rng import RngSource
 
@@ -99,6 +100,7 @@ def plan_entries(
     schedule: DeviceSchedule | None = None,
     answer_voices: frozenset[int] = frozenset(),
     answer_runs: tuple[tuple[Fraction, int], ...] = (),
+    woven: bool = False,
 ) -> tuple[list[EntrySpec], ExhibitionLedger]:
     """Entries for exposition, development and peroration, and the ledger with every combination
     this plan placed MARKED.
@@ -113,7 +115,9 @@ def plan_entries(
     (counterpoint.answer_transposition.answer_step_runs).
 
     The exposition states the formation's LEAD CYCLE once, in order (`common.imitative_parts.lead_cycle`:
-    its `eligible` parts in part order), and the rotating entries cycle it (nvoice_parts.md S10.6 item 124)."""
+    its `eligible` parts in part order), and the rotating entries cycle it (nvoice_parts.md S10.6 item 124).
+    `woven`: the plan is realised by the weave, whose stretto has ONE geometry (the foundation leads), so under the
+    `rotation` law a stretto event's lead is fixed to the foundation at source (T1d.2a, `entry_event_treatments`)."""
     assert scoring.formation is not None, (
         "the imitative entries rotate through the formation's lead cycle (common.imitative_parts.lead_cycle), "
         "but this scoring carries no formation; score the piece from its formation binding "
@@ -133,11 +137,16 @@ def plan_entries(
     # (development/peroration) entry. round_robin reproduces the old fixed
     # alternation exactly; woven is seed-varied; rotation (T1b.2) is the longest-waiting
     # law over the development's caused bars and the recap, fixed before any lead.
+    stated: tuple[str, ...] = event_treatments(
+        development=development, ledger=ledger, cadences=cadences, key_journey=key_journey,
+        entry_bars=entry_bars) if woven and lead_strategy == LEAD_STRATEGY_ROTATION else ()
+    woven_strettos: dict[int, int] = {
+        i: scoring.formation.foundation() for i, treatment in enumerate(stated) if treatment == "stretto"}
     lead_schedule: LeadSchedule = rotation_schedule(
         exposition=exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars),
         events=[c.bar for c in development.causes] + [
             _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)],
-        formation=scoring.formation, rng=lead_rng,
+        formation=scoring.formation, rng=lead_rng, fixed=woven_strettos,
     ) if lead_strategy == LEAD_STRATEGY_ROTATION else plan_lead_schedule(
         entry_voice_order=entry_voice_order,
         strategy=lead_strategy,
@@ -193,4 +202,8 @@ def plan_entries(
         ledger=ledger,
         schedule=schedule,
     )
+    assert not stated or tuple(e.treatment for e in entries[len(entry_voice_order):]) == stated, (
+        f"the treatments stated before the leads {stated} disagree with those planned "
+        f"{[e.treatment for e in entries[len(entry_voice_order):]]}: entry_event_treatments must replay "
+        f"entry_planner_spans' walk exactly (T1d.2a)")
     return _dedup_entries(entries=entries), ledger

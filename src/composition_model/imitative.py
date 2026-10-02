@@ -310,6 +310,7 @@ class ImitativeModel(CompositionModel):
             schedule=schedule,
             answer_voices=answer_voices(brief.exordium),
             answer_runs=answer_step_runs(pair),
+            woven=is_woven(brief=brief, pair=pair),
         )
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across
