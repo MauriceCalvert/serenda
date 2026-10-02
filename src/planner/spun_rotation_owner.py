@@ -75,7 +75,7 @@ def _lead_turns(*, blocks: Sequence[Block], devices: Mapping[str, DeviceRecipe],
     _order, turns = rotation_order(
         exposition=[(blocks[0][0], lead)], events=events, eligible=[formation.index(p) for p in formation.eligible],
         seatable=lambda part, i: not (events[i] in pedals and part == foundation), tenure=formation.tenure,
-        rng=random.Random(seed + SEED_FORM_LEAD_SALT), fixed=fixed)
+        rng=random.Random(seed + SEED_FORM_LEAD_SALT), fixed=fixed, co_run=corun)
     return turns
 
 
