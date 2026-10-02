@@ -649,7 +649,7 @@ on code location and lists no modules, and `src/counterpoint/_readme.md` does no
 session creates that readme, naming the law modules, and says so); `laws.py` docstring and
 `solve_layered` comment; `src/theory/_readme.md` and `metre_beats.py`
 docstring; `weave_realizer_wiring.md` / `weave_gate.py` docstring (the gate reads hard kinds only;
-`beat_octaves` is W8's); `bicinium_genre.md` §9.3 (the carriers now rank by the class);
+`beat_octaves` is W8's); `duetto_genre.md` §9.3 (the carriers now rank by the class);
 `algorithmic_fingerprints.md` §4 W4 (the settled design; correct "`perfect_on_strong_cost` is a
 function" to the field + `interval_quality_cost`, and the call-site count to 10 + 9); `nvoice_checker_rules.md`
 (procedure followed).
@@ -680,7 +680,7 @@ and the `solver_costs.py` / `solver_costs_beat.py` / `episode_solver.py` docstri
 `solver_config.yaml` comment; `counterpoint_solver_legal_set.md` §4 and `:1319-1320`;
 `src/counterpoint/_readme.md` CREATED, naming every law module; the `laws.py` docstring and the
 `solve_layered` comment; `src/theory/_readme.md` and the `metre_beats.py` docstring;
-`weave_realizer_wiring.md` and the `weave_gate.py` docstring; `bicinium_genre.md` §9.3; the charter's
+`weave_realizer_wiring.md` and the `weave_gate.py` docstring; `duetto_genre.md` §9.3; the charter's
 §4 W4 and §9; `nvoice_checker_rules.md`; `src/checker/_readme.md`; the `piece_checker.py` facade
 docstring; the `episode_exchange` and `render_exchange_interval.py` docstrings; the `beat_verticals.py`
 docstring and `src/analysis/harmony/_readme.md`; `data/episode/_readme.md`; the Composer's Guide

@@ -389,7 +389,7 @@ Bob ranks, the operator receives the winners' renders — `algorithmic_fingerpri
 the gate tally; ruling (a)/(b) recorded), §20 (the deeper sweep under the span law);
 `subjects/_readme.md` (sweep table and frame bullets re-numbered from the new `provenance.json`; the
 tally section; the `--stem` correction; the campaign-mode note; the rule that a complete sweep names
-its own rows and `finalize_manifest` is for killed runs only); `bicinium_genre.md` §1.4 (moved refs),
+its own rows and `finalize_manifest` is for killed runs only); `duetto_genre.md` §1.4 (moved refs),
 §2.3 and §5 title (stale 2-bar/16-grail/`prize_C_65_00`
 text replaced by the live frame facts), §4.2 (the attestation on a lower rung); `brief_resolver.md`
 (the two resolvers); `grammar.md` (`intricacy_by_length`, the `invertible` comment);

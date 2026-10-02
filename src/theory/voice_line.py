@@ -1,7 +1,7 @@
 """A voice read as its LINE -- the one reading of `Note.voice` every line reader shares (L017), bar the two part kinds.
 
 A voice is monophonic EXCEPT for an equal-duration double-stop: a chord, the duetto's pseudo-third
-voice (bicinium_genre.md S3.3a, `episode.pseudo_third`). Its LOWEST member is the head -- the real
+voice (duetto_genre.md S3.3a, `episode.pseudo_third`). Its LOWEST member is the head -- the real
 line, the same head convention the engraver uses (`output.chord_group`); the added upper members are
 chord members, not steps of the line. Collapsing each co-onset group to its head leaves one strictly
 monophonic line per voice.

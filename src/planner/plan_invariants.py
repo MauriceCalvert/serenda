@@ -128,7 +128,7 @@ def validate_plan_invariants(
     assert_coverage(owners=owners, gap_label="Coverage", overlap_label="Span")
 
     # The duetto device spec-invariants (StrettoIffDelay widened + MirrorStrettoIffOffset +
-    # ExchangeIffShift, bicinium_genre.md S3.4); vacuously true on every non-duetto plan.
+    # ExchangeIffShift, duetto_genre.md S3.4); vacuously true on every non-duetto plan.
     validate_device_specs(entries=entries, episodes=episodes)
 
     # The caused development (W1) and the exhibition (W2). Both vacuous without their plan.

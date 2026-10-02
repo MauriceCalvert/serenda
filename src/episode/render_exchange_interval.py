@@ -1,4 +1,4 @@
-"""The duetto's certified-interval exchange candidate selection (bicinium_genre.md Device B),
+"""The duetto's certified-interval exchange candidate selection (duetto_genre.md Device B),
 split out of render_certified_exchange under the M008 size law.
 
 Per ranked exchange candidate, PREFER the CS lifted a genuine 10th/12th above the subject (the

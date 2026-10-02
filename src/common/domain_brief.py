@@ -342,7 +342,7 @@ class ResolvedBrief:
     # from any legal subject; `rich` requires double counterpoint at the tenth AND twelfth
     # (the valuable, voice-generating invertibilities); `tour_de_force` requires that AND a
     # viable stretto (the prize); `grail` requires that AND a viable MIRROR stretto (the full
-    # four-capability grail -- the duetto genre draws it, bicinium_genre.md S1.4). The OCTAVE
+    # four-capability grail -- the duetto genre draws it, duetto_genre.md S1.4). The OCTAVE
     # is a measured capability, never a rung requirement. Read from the genre YAML `intricacy:`
     # or the `--intricacy` CLI flag and consumed by DcpSubjectSource, which filters the
     # seed-indexed draw to the chosen stratum. Default `ordinary`, so intricacy is OPT-IN and
@@ -365,7 +365,7 @@ class ResolvedBrief:
     # by DcpSubjectSource; `false` admits only the `solo` and `ordinary` rungs.
     invertible:             bool = True
 
-    # --- The device schedule (bicinium_genre.md S1.2-1.3) -----------------------------
+    # --- The device schedule (duetto_genre.md S1.2-1.3) -----------------------------
     # The DISPLAY genre's identity: it EXHIBITS a grail subject's certified double-counterpoint
     # capabilities as an ordered build. Read from the genre YAML's nested `duetto:` block -- a
     # SCHEMA key read for every genre (M010), not a genre pick; each knob guards a device branch in

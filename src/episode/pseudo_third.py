@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""Device D -- the pseudo-third voice (bicinium_genre.md S3.3a).
+"""Device D -- the pseudo-third voice (duetto_genre.md S3.3a).
 
 Over a duetto 10th-exchange episode the subject (the upper/leader line) is doubled a diatonic
 THIRD above, as an equal-duration chord member in its own voice -- Fux's "third part in thirds",
@@ -42,7 +42,7 @@ from episode.render_types import RepetitionResult
 from theory.grid_harmony import spell_lines
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
-# The added part is the LOWER voice doubled a diatonic TENTH above (Fux; bicinium_genre.md S3.3a):
+# The added part is the LOWER voice doubled a diatonic TENTH above (Fux; duetto_genre.md S3.3a):
 # an octave (7 diatonic steps) plus a third (2). The tenth -- not a bare third -- is the canonical
 # choice for TWO reasons: it is the certified invertible interval itself (invertible-at-the-10th
 # guarantees the lower voice transposed a tenth is consonant with the upper, so the double is clean

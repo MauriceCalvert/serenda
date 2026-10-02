@@ -1,11 +1,11 @@
 """BUILD the exhibition ledger: this pair's certified combinations, in build order, by station.
 
 The duetto's dramaturgy is the ordered exhibition of a grail subject's certified capabilities
-(bicinium_genre.md S2.1-S2.2, operator ruling 2026-08-23: the FULL set, each offset), kept to
+(duetto_genre.md S2.1-S2.2, operator ruling 2026-08-23: the FULL set, each offset), kept to
 "each technique about once" by the 2026-08-24 length ruling. Both hold here: the combinations are
 enumerated once per piece and each is placed exactly once.
 
-Build order (bicinium S2.2 rows 2-8, compressed to the ruled compact scope):
+Build order (duetto S2.2 rows 2-8, compressed to the ruled compact scope):
     exchanges (panels) -> inversion (first arrival) -> mirror strettos, then the further self
     strettos (the far-point pile) -> the best self stretto (the peroration).
 The BEST self offset is reserved for the peroration because that entry is the piece's last word;
@@ -139,7 +139,7 @@ def _add_self_strettos(
     """The best certified self offset that lands on a beat to the peroration (`_peroration_offset`), every
     other one to the pile in rank order.
 
-    `certified_stretto_delays` ranks by (quality, overlap), which is identical to bicinium S2.2
+    `certified_stretto_delays` ranks by (quality, overlap), which is identical to duetto S2.2
     row 8's "tightest" on every committed row today; they part only where a wider offset has the
     higher quality, and then quality wins -- the sweep certified the sound, not the distance. A
     legacy scalar `stretto_offset` with no list yields exactly one combination carrying that

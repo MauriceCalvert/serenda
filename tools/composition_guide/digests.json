@@ -1067,7 +1067,7 @@
    },
    {
     "name": "mirror_stretto (treatment)",
-    "gloss": "RENDERABLE — the duetto's mirror stretto (bicinium_genre.md Device C): the leader states the prime subject, the follower its melodic inversion at a certified delay. Rendered by entry/entry_renderer_mirror.py; it has no table row and needs none.",
+    "gloss": "RENDERABLE — the duetto's mirror stretto (duetto_genre.md Device C): the leader states the prime subject, the follower its melodic inversion at a certified delay. Rendered by entry/entry_renderer_mirror.py; it has no table row and needs none.",
     "m4d_term": "stretto"
    },
    {

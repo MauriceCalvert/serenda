@@ -299,7 +299,7 @@ def evaluate_pair(
             for o in sorted(offsets, key=lambda r: r.offset)
         ),
         # The MIRROR stretto delays, stamped the same way so a LIVE (streamed/top-N) grail
-        # pair carries them too -- without this the mirror-stretto treatment (bicinium_genre.md
+        # pair carries them too -- without this the mirror-stretto treatment (duetto_genre.md
         # Device A/C) would silently vanish on a pair that never round-trips through the manifest.
         inversion_stretto_offsets=tuple(
             (o.offset, float(1 - o.offset / span), float(o.quality))

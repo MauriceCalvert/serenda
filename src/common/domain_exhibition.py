@@ -1,7 +1,7 @@
 """The EXHIBITION LEDGER: a pair's certified device x offset combinations, in build order.
 
 The duetto's dramaturgy is the ordered exhibition of a grail subject's certified double-
-counterpoint capabilities (bicinium_genre.md S2.1-S2.2, operator ruling 2026-08-23), and the
+counterpoint capabilities (duetto_genre.md S2.1-S2.2, operator ruling 2026-08-23), and the
 2026-08-24 length ruling keeps each technique shown about once. Both are honoured by the same
 object: the combinations are enumerated ONCE per piece, ordered as a build, and each is placed
 exactly once at its station (fingerprints W2, docs/Tier4_Specs/fingerprints_w2_devices.md).

@@ -1,7 +1,7 @@
 """The exhibition ledger: build order, stations, and the must-rejects (fingerprints W2).
 
 The ruling is "every certified combination, each offset, exactly once, in build order"
-(bicinium_genre.md S2.1-S2.2, 2026-08-23/24). These fixtures are hand-authored against that
+(duetto_genre.md S2.1-S2.2, 2026-08-23/24). These fixtures are hand-authored against that
 sentence, never extracted from a composed piece (E008).
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ def _duetto_schedule() -> DeviceSchedule:
 
 
 def check_build_order_is_exchanges_then_inversion_then_pile_then_peroration() -> None:
-    """bicinium S2.2 rows 2-8 compressed: the display rises to the pile and closes at the recap."""
+    """duetto S2.2 rows 2-8 compressed: the display rises to the pile and closes at the recap."""
     ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required",
         pile_entries_max=pile_entries_max())
     assert [(c.kind, c.station) for c in ledger.combinations] == [

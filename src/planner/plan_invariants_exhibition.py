@@ -1,7 +1,7 @@
 """Plan invariants for the EXHIBITION (fingerprints W2).
 
 The ruling is "every certified combination, each offset, exactly once, in build order"
-(bicinium_genre.md S2.1-S2.2, 2026-08-23/24). Three predicates make that falsifiable on the plan
+(duetto_genre.md S2.1-S2.2, 2026-08-23/24). Three predicates make that falsifiable on the plan
 rather than on the notes: nothing repeats, nothing is left owing, and nothing sits off its
 station. Each raises ValueError naming the combination and the fix; each ships a must-reject
 fixture.

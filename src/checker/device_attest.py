@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""Device attestation for scheduled grail devices (bicinium_genre.md S4.2).
+"""Device attestation for scheduled grail devices (duetto_genre.md S4.2).
 
 Deployed for every genre declaring the `duetto:` device-schedule block: the duetto, and the
 INVENTION since the operator's 2026-09-22 ruling re-opening exchange and mirror stretto there
@@ -111,7 +111,7 @@ def _attest_exchange_interval(
 def attest_devices(
     *, brief: ResolvedBrief, plan: FormalPlan, notes: list[Note], pair: GeneratedSubjectPair | None,
 ) -> AttestationVerdict:
-    """Recover every OWED and every placed grail device from the rendered notes (bicinium_genre.md
+    """Recover every OWED and every placed grail device from the rendered notes (duetto_genre.md
     S4.2). Called only when the brief carries a device schedule -- the duetto, and the invention
     since the 2026-09-22 ruling (#0496 axis 1). `pair` is the subject that
     PLAYED (driver.ComposeResult.pair) -- its certification decides which scheduled devices are owed."""

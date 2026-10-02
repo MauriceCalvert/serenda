@@ -110,7 +110,7 @@ def plan_entries(
     `ledger` is which certified device x offset each station exhibits
     (`planner.exhibition_ledger`). Both are built once, in `imitative.build_spans`, because the
     pile's size reads the ledger and the episodes' exchanges read it after this call. `schedule`
-    carries the duetto's device knobs for the realisation gate's wording (bicinium_genre.md S3);
+    carries the duetto's device knobs for the realisation gate's wording (duetto_genre.md S3);
     None for every other genre. `answer_voices` are the voices the exordium recipe states the
     answer in (keyed to the dominant), and `answer_runs` where the answer's step changes
     (counterpoint.answer_transposition.answer_step_runs).

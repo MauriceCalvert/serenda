@@ -166,7 +166,7 @@ def seated_at_interval(
     key: str, metre: tuple[int, int], voice_ranges: dict[int, tuple[int, int]],
 ) -> SliceVoice | None:
     """The CS lifted to a genuine voice EXCHANGE at *interval* (8/10/12) and seated in the follower
-    compass, or None when the interval does not seat clean on this pairing (bicinium_genre.md Device
+    compass, or None when the interval does not seat clean on this pairing (duetto_genre.md Device
     B). Its degrees are shifted by the certified diatonic exchange shift (`exchange_shift`), so the
     verticals become the interval's own invertible classes; the abstract-anchor lift is then dropped
     to the LOWEST octave in the follower compass at which the subject+CS certify clean by the piece's

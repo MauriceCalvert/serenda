@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""Per-device recovery for device attestation (bicinium_genre.md S4.2; deployed for the duetto),
+"""Per-device recovery for device attestation (duetto_genre.md S4.2; deployed for the duetto),
 split out of device_attest under the M008 size law.
 
 Recovers, from the RENDERED notes, whether each scheduled grail device SURVIVES AUDIBLY -- the

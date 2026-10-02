@@ -88,7 +88,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "invention":    (30, 40),
     "prelude":      (30, 40),
     "minuet":       (16, 16),
-    # duetto -- the authored display genre (bicinium_genre.md S2.3). It is the ONE genre
+    # duetto -- the authored display genre (duetto_genre.md S2.3). It is the ONE genre
     # whose length MUST be authored here rather than mined: it has no large corpus twin to
     # mine a CDF from (the S2.4 fork -- ~7 display movements, not a mineable slice), so the
     # mined route (draw_debt_body_bars) can never own it and the authored route is the only

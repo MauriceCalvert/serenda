@@ -306,7 +306,7 @@ The index matrix (the invention and duetto cells; `range` counts must not rise, 
 composes clean or refuses by name); Bob blind on bars 3–8 of invention Em/1105 and Dm/1000 (#0466's
 repros: the hands' spacing) and on the duetto's exchange episodes; Chaz reads the plan objects.
 Docs: `episode_renderer_v2.md` §4.7/§4.8/§6 ("register continuity is maintained" is false today);
-`episode_planner.md` step 7; `bicinium_genre.md` §8 "Implementation status" (the `rank_seated` /
+`episode_planner.md` step 7; `duetto_genre.md` §8 "Implementation status" (the `rank_seated` /
 `seated_at_interval` "lowest clean octave" text at its lines 786–790) plus the mentions in §0.3
 (line 99) and §3.2 (line 446);
 `register_authority.md` §4.4/§5/§9 status lines and `register_authority_specs.md` §4.4 (the

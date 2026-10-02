@@ -168,7 +168,7 @@ def publish_piece(
         # diagnostic compose to --out still renders the faulty surface, D015.)
         assert_audition_clean(faults=result.faults, context=f"{trace_name} (seed {seed})")
 
-        # The DEVICE ATTESTATION (bicinium_genre.md S4.2): a schedule-scoped gate that recovers
+        # The DEVICE ATTESTATION (duetto_genre.md S4.2): a schedule-scoped gate that recovers
         # each scheduled grail device from the notes and REFUSES -- before the render, exactly like
         # E010 -- a piece whose scheduled device did not sound. It fires only when the brief carries
         # a device schedule: the duetto, and the INVENTION since the operator's 2026-09-22 ruling
@@ -185,7 +185,7 @@ def publish_piece(
             assert attestation.holds, (
                 f"{trace_name} (seed {seed}): the device attestation REFUSES -- a scheduled "
                 f"grail device did not sound in the notes: "
-                f"{[f'{v.device}: {v.reason}' for v in attestation.failures]} (bicinium_genre.md "
+                f"{[f'{v.device}: {v.reason}' for v in attestation.failures]} (duetto_genre.md "
                 f"S4.2). The device was scheduled but its signature is absent -- fix the seat or the "
                 f"draw; a piece whose scheduled device is silent is not fit for audition."
             )

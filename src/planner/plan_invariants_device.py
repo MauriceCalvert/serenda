@@ -1,4 +1,4 @@
-"""The duetto device spec-invariants (bicinium_genre.md S3.4), split out of plan_invariants under
+"""The duetto device spec-invariants (duetto_genre.md S3.4), split out of plan_invariants under
 the M008 size law. These runtime checks are the authority (the Alloy model once mirrored here was
 archived 2026-09-15).
 
@@ -16,7 +16,7 @@ _DCP_INTERVAL_NUMBERS: frozenset[int] = frozenset({8, 10, 12})
 def validate_device_specs(
     entries: list[EntrySpec], episodes: list[EpisodeSpec],
 ) -> None:
-    """Raise ValueError on a violated device invariant (bicinium_genre.md S3.4)."""
+    """Raise ValueError on a violated device invariant (duetto_genre.md S3.4)."""
     # A DELAY-bearing treatment iff a delay -- StrettoIffDelay widened to admit the mirror stretto
     # (StrettoIffDelay + MirrorStrettoIffOffset): the two grail device treatments (stretto,
     # mirror_stretto) are exactly the entries that carry a delay; every other treatment states its

@@ -1,4 +1,4 @@
-# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3, bicinium_genre.md S1.1): an imitative
+# Occasion/Form/Idiom triple (genre_taxonomy.md S3/S5.3, duetto_genre.md S1.1): an imitative
 # occasion whose dramaturgy is the ordered EXHIBITION of a grail subject's certified double-
 # counterpoint capabilities -- invertible at the 8th/10th/12th, self-strettable, mirror-strettable,
 # and a pseudo-third voice at the 10th. Bach's own free two-voice contrapuntal-display genre
@@ -6,7 +6,7 @@
 occasion:            duetto
 # Form: the IMITATIVE Form. The countersubject is FREELY composed (a real CS, as in the invention),
 # so this is NOT a new Form (cf. canon, whose comes is mechanically derived) -- the display devices
-# are entry treatments and episode seats the imitative Form already schedules (bicinium_genre.md S1.1).
+# are entry treatments and episode seats the imitative Form already schedules (duetto_genre.md S1.1).
 form:                imitative
 idiom:               dialogue
 # The imitative Form's lead-policy home (nvoice_parts.md S4.1; a brief's `lead_strategy` overrides it); the law, turns and marks join at T1.
@@ -21,7 +21,7 @@ metre:               [4, 4]
 subject_length_bars: 1
 harmonic_rhythm:     bar
 inversion_distances: [7]
-# Stretto is EXHIBITED (the self-stretto peroration, bicinium_genre.md S2.2); the grail intricacy
+# Stretto is EXHIBITED (the self-stretto peroration, duetto_genre.md S2.2); the grail intricacy
 # rung below already guarantees a stretto-viable subject. `required` makes the self-stretto OWED at
 # the publish attestation: a certified offset requires one stretto entry that sounds (S4.2, #0370).
 stretto:             required
@@ -32,7 +32,7 @@ answer_interval:     5
 exordium:            standard_exposition
 subject_modulates:   false
 # Duetto-scale (~BWV 803's fullness): the longest length band, for the eight-section exhibition
-# plus the rounded return (bicinium_genre.md S2.3). `extended` is the longest VALID scope --
+# plus the rounded return (duetto_genre.md S2.3). `extended` is the longest VALID scope --
 # the design draft's `long` is not in the closed set {short, medium, extended}.
 scope:               extended
 
@@ -59,20 +59,20 @@ archetype_bias:      [scalar, sequence, triadic, compound]
 
 # The development key journey reuses the invention's corpus-mined per-mode dwell
 # (data/mined/inventions/invention_journey.yaml, imitative.imitative_journey.draw_route): the
-# exchange seats ride the journey's arrivals rather than inventing key targets (bicinium_genre.md
+# exchange seats ride the journey's arrivals rather than inventing key targets (duetto_genre.md
 # S2.3). No hardcoded development_journey_* list -- the mined draw applies, as for the invention.
 
 # --- Performance defaults ---------------------------------------------------------
 # No `tempo:` pin (operator ruling 2026-09-28). The duetto's speed DESCENDS from its affect's tempo
 # word, like the invention's (planner.tempo.derive_tempo_bpm over the running-sixteenth grain):
 # Freude's Allegro plays at 93, Klage's Grave at 38. The pinned 100 was the design's starting guess
-# (bicinium_genre.md S7 "still open") and is sovereign over the affect, so a Klage duetto was
+# (duetto_genre.md S7 "still open") and is sovereign over the affect, so a Klage duetto was
 # marked Grave and played at an Allegro's 100.
 default_affect:      Freude    # major grails; the 2-bar frame carries only major grails today
 humanisation_intensity: 0.4
 consort:             harpsichord
 
-# --- Subject draw: a grail, or nothing (the new intricacy rung, bicinium_genre.md S1.4) --------
+# --- Subject draw: a grail, or nothing (the new intricacy rung, duetto_genre.md S1.4) --------
 # Draws a subject with ALL FOUR capabilities (10th & 12th invertible, self- AND mirror-strettable);
 # throws if the frame/mode has none, so the mirror-stretto climax always has a subject to deploy.
 intricacy:           grail
@@ -83,7 +83,7 @@ invertible:          true
 # --- THE DEVICE SCHEDULE (the duetto's identity; OFF by default everywhere else) ---------------
 # OPERATOR-RULED 2026-08-23: EXHIBITION, not idiomatic restraint -- display the FULL combination
 # set (all certified exchanges + self- and mirror-stretto + the pseudo-third voice), ordered as a
-# build (bicinium_genre.md S2.1-2.2). Each knob guards a device branch in the entry/episode
+# build (duetto_genre.md S2.1-2.2). Each knob guards a device branch in the entry/episode
 # planners; an absent block leaves every other genre byte-identical (additive proof S1.5).
 duetto:
   deploy_exchange:        [8, 10, 12]   # ALL certified exchanges (octave, tenth, twelfth), in build order

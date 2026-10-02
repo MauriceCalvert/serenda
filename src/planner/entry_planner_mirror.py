@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""The mirror-stretto entry device (bicinium_genre.md Device C), split out of entry_planner_lines
+"""The mirror-stretto entry device (duetto_genre.md Device C), split out of entry_planner_lines
 and entry_planner_build under the M008 size law.
 
 Cohesive device code the two entry-planner modules call into: the certified mirror-stretto delays
@@ -50,7 +50,7 @@ def mirror_stretto_follower_line(pair: GeneratedSubjectPair) -> tuple[list[int],
 
 def mirror_stretto_delay_candidates(pair: GeneratedSubjectPair) -> list[Fraction | None]:
     """The render-grid delay seed for a mirror-stretto entry: the certified inversion-stretto
-    offsets (each a proven invertible-consonant mirror stretto, bicinium_genre.md Device C). A grail
+    offsets (each a proven invertible-consonant mirror stretto, duetto_genre.md Device C). A grail
     pair always carries at least one (the `grail` intricacy rung guarantees it); off that rung the
     EXHIBITION LEDGER is the guarantee -- `_add_mirror_strettos` enumerates the pair's OWN certified
     offsets, so the treatment can only be planned where one exists."""
@@ -64,7 +64,7 @@ def mirror_stretto_delay_candidates(pair: GeneratedSubjectPair) -> list[Fraction
 
 
 def is_scheduled_device(schedule: DeviceSchedule | None, treatment: str) -> bool:
-    """Whether *treatment* is a SCHEDULED grail device on this brief (bicinium_genre.md S4.1): a
+    """Whether *treatment* is a SCHEDULED grail device on this brief (duetto_genre.md S4.1): a
     self- or mirror-stretto under a declared device schedule, which must deploy without degrading.
     True for the duetto, and for the invention since the 2026-09-22 ruling (#0496 axis 1); False
     for every genre declaring no `duetto:` block. It changes no behaviour either way --

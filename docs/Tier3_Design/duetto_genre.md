@@ -1,4 +1,4 @@
-# The `bicinium` genre — a 2-voice double-counterpoint display
+# The `duetto` genre — a 2-voice double-counterpoint display
 
 **Tier 3, Design.** Opened 2026-08-23 (`s/bicinium-design`). Deliverable of the design
 session commissioned by `d:\downloads\bicinium_design_prompt.md`. **No engine code is written
@@ -28,7 +28,7 @@ counterpoint at the **10th** and the **12th**, strettable **against itself**, an
 (`inversion_stretto_offsets`) is *dropped before the pair is even built*. The sweat of finding
 grails (398k pairs collected, 2,461 grails in the 1-bar frame) does not reach the ear.
 
-The `bicinium` is a 2-voice occasion **whose dramaturgy is the ordered EXHIBITION of the grail's
+The `duetto` is a 2-voice occasion **whose dramaturgy is the ordered EXHIBITION of the grail's
 full capability set** (operator ruling 2026-08-23: exhibition, not idiomatic restraint) — the
 grail's proper home. It is **additive**: a new occasion over the existing `imitative` Form, with
 device knobs OFF by default everywhere else; the galant invention is untouched.
@@ -143,7 +143,7 @@ geometry, blind to the profile the sweep proved.
 (`imitative.py:364-414`) splits **exposition = the first `voice_count` entries**, **development =
 the rest**; the exordium renders the exposition, then each development entry renders with
 register reseating. Publish gates on **E010** — `checker.audition_gate.assert_audition_clean`
-throws inside `publisher.publish.publish_piece` before render (laws.md E010). The `bicinium`
+throws inside `publisher.publish.publish_piece` before render (laws.md E010). The `duetto`
 device schedule is an overlay on exactly these spans.
 
 ---
@@ -154,27 +154,27 @@ device schedule is an overlay on exactly these spans.
 
 Per `axes.md` (identity is the correlated signature across five dimensions, never one axis;
 treatments are presets over the counterpoint axes) and `genre_taxonomy.md` (Occasion × Form ×
-Idiom; a `genre` is shorthand for one triple + performance defaults). The `bicinium` is a new
+Idiom; a `genre` is shorthand for one triple + performance defaults). The `duetto` is a new
 **occasion** over the existing **imitative Form** — *not* a new Form. It sits beside ricercar /
 capriccio / canzona in the imitative-occasion family (`genre_taxonomy.md` §5.3).
 
 **Why not a new Form.** `canon` earned its own Form only because its second voice is *mechanically
 derived* by a lock the imitative Form cannot express (`genre_taxonomy.md` §5.3, `canon.yaml`). The
-bicinium's countersubject is **freely composed** (a real CS, as in the invention), and its devices
+duetto's countersubject is **freely composed** (a real CS, as in the invention), and its devices
 (self-stretto, exchange, mirror-stretto) are **entry treatments and episode seats** — exactly what
 the imitative Form already schedules (self-stretto *is* an imitative treatment today). The
 dramaturgy is therefore a **device schedule overlaid on the imitative spans**, not a rival spine.
 This honours A002 (one engine, no per-genre code branch): the new treatments are presets over the
 counterpoint axes, gated by knobs.
 
-### 1.2 The genre file (`data/genres/bicinium.yaml`)
+### 1.2 The genre file (`data/genres/duetto.yaml`)
 
 ```yaml
 # No `name:` key: the file stem is the genre's identity (the key was retired by #0380).
-# RECOMMEND rename bicinium.yaml -> duetto.yaml (see §6).
+# (the genre's working name was renamed to duetto; see §6).
 # Occasion/Form/Idiom triple (genre_taxonomy.md §3): an imitative occasion whose dramaturgy
 # displays a grail subject's certified double-counterpoint capabilities.
-occasion:            bicinium
+occasion:            duetto
 form:                imitative          # NOT a new Form: the CS is freely composed (cf. canon)
 idiom:               dialogue           # the imitative default
 
@@ -207,11 +207,11 @@ consort:             harpsichord
 # --- Subject draw: a grail, or nothing (new intricacy rung, §1.4) --------------
 intricacy:           grail              # draws a subject with ALL FOUR capabilities; throws if none
 
-# --- THE DEVICE SCHEDULE (the bicinium's identity; OFF by default everywhere else) ---
+# --- THE DEVICE SCHEDULE (the duetto's identity; OFF by default everywhere else) ---
 # OPERATOR-RULED 2026-08-23: EXHIBITION, not idiomatic restraint -- display the FULL
 # combination set (all certified exchanges + both strettos + inversion + the pseudo-3rd
 # voice), ordered as a build (§2.1-2.2). Not "each device once".
-bicinium:
+duetto:
   exhaustive:             true          # exhibit every certified combination, not a curated subset
   deploy_exchange:        [8, 10, 12]   # ALL certified exchanges (octave, tenth, twelfth)
   deploy_mirror_stretto:  true          # stage the inversion-stretto (all viable offsets)
@@ -219,7 +219,7 @@ bicinium:
   # self-stretto needs no knob: the imitative treatment scheduler already deploys it (§0.1)
 ```
 
-Every field except the `intricacy` rung and the `bicinium:` block already exists and is validated
+Every field except the `intricacy` rung and the `duetto:` block already exists and is validated
 against a closed set at resolve time (`data/genres/_readme.md:14-110`; genre-specific knob blocks
 are precedented by `canon.yaml`'s `canon:` block).
 
@@ -228,7 +228,7 @@ are precedented by `canon.yaml`'s `canon:` block).
 The existing "additive, off by default" mechanism is `merged.get("<knob>", DEFAULT)` in the brief
 resolver, where `DEFAULT` keeps every current genre byte-identical (`brief_resolver.py:139` for
 `intricacy`; `:225-229` for engrave flags — "*both default off, so a genre naming neither is
-byte-identical*"). The `bicinium:` block resolves the same way:
+byte-identical*"). The `duetto:` block resolves the same way:
 
 - `deploy_exchange` defaults `[]`, `deploy_mirror_stretto` defaults `False` → threaded into
   `ResolvedBrief` (the pattern at `domain_brief.py:314-316`).
@@ -249,16 +249,16 @@ self-stretto) and `rich` (requires 10th AND 12th). **Neither requires the full g
 (`subject_dcp_search.py:89-105`): `invertible_at ⊇ {10,12}` **and** `stretto_offsets` non-empty
 **and** `inversion_stretto_offsets` non-empty. `INTRICACY_DEFAULT` stays `ordinary`
 (`domain_brief.py:314-316`), so every existing genre draws exactly as before; only
-`bicinium.yaml` opts in. Without this rung the pool could admit a non-mirror-strettable subject
+`duetto.yaml` opts in. Without this rung the pool could admit a non-mirror-strettable subject
 and the mirror-stretto climax would have nothing to deploy.
 
 ### 1.5 Additive proof (the invention is byte-identical)
 
 1. **Draw:** invention leaves `intricacy` unset → `ordinary` → any legal subject, unchanged. Only
-   `bicinium` sets `grail`.
+   `duetto` sets `grail`.
 2. **Domain:** the new pair field `inversion_stretto_offsets` defaults `()` → every non-grail pair
    is byte-identical; `pair_from_survivor` only populates it when the row carries it.
-3. **Plan:** the new treatments are proposed only under the bicinium guards → invention entries and
+3. **Plan:** the new treatments are proposed only under the duetto guards → invention entries and
    episodes plan identically; `treatment_for`'s existing statement/stretto/inversion logic is
    untouched.
 4. **Invariants:** the new spec invariants (§3) are `iff` mirrors that are **vacuously true** when
@@ -377,7 +377,7 @@ template, so the form is **authored**, a step toward "authored form."
 **Resolution — three strata, honestly separated:**
 
 1. **Material grammar — fully mined, no change.** Harmony, gait, figuration, cadence come from the
-   invention corpus exactly as the invention uses them (`data/mined/inventions/`). The bicinium
+   invention corpus exactly as the invention uses them (`data/mined/inventions/`). The duetto
    introduces *no new surface grammar*.
 2. **The devices are idiomatic 2-voice Bach — directly warranted.** The canonical DB holds seven
    genuine two-actuator contrapuntal-display movements whose identity *is* these devices:
@@ -396,7 +396,7 @@ template, so the form is **authored**, a step toward "authored form."
      windows): a large-scale **rounded return** — the opening material of bars 9–32 recurs
      *register-for-register* at bars 121–144 — around a contrapuntal middle (bars ~33–112) with
      structural low-register arrivals at bars 25, 73, 137. So the Duetto's shape is
-     *exposition → invertible development → return*, exactly the arc the bicinium compresses.
+     *exposition → invertible development → return*, exactly the arc the duetto compresses.
    So the devices are not exotic imports; they are what Bach's two-voice display music is made of,
    and the operator's own target names the genre.
 3. **The dramaturgy — authored, and this is correct.** Learning form/structure/repetition from a
@@ -404,7 +404,7 @@ template, so the form is **authored**, a step toward "authored form."
    architectures, all failed; the constraint approach is the considered outcome*"). *Every* Sérenda
    genre's form is authored; "mined grammar, authored form" is the method, not an exception. The
    only real novelty is a **thinner corpus twin**: the invention's authored form can be sanity-read
-   against 15 movements, the bicinium's against ~7 (Duetti + canons). That is a smaller step than
+   against 15 movements, the duetto's against ~7 (Duetti + canons). That is a smaller step than
    the prompt fears — the *same* method with less corroboration, not a new kind of move.
 
 **What the authored form still rests on, measurably:** the invention's exposition length and mined
@@ -591,7 +591,7 @@ archived 2026-09-15; the runtime checks are the authority)*:
 - `MirrorStrettoIffOffset` — `treatment == "mirror_stretto"` iff `delay is not None`.
 
 These are **necessary but not sufficient** (they bind specs, not notes) — §4's attestation is the
-notes-level half. They are vacuously true on non-bicinium plans (additive proof §1.5.4).
+notes-level half. They are vacuously true on non-duetto plans (additive proof §1.5.4).
 
 ---
 
@@ -600,15 +600,15 @@ notes-level half. They are vacuously true on non-bicinium plans (additive proof 
 Two independent failure modes, two gates. The device *attestation* (§4.2) is **genre-scoped** — it
 fires only when the brief carries a device schedule. The **treatment fallback**, by contrast, is
 retired for **every** entry (operator ruling 2026-08-24): fallback is a sin, so no entry — invention
-or bicinium — is ever silently rewritten from its planned treatment to another.
+or duetto — is ever silently rewritten from its planned treatment to another.
 
 ### 4.1 Deploy-or-surface (L030 — no silent device omission, no silent substitution)
 
 The **treatment fallback is retired for every entry** (operator ruling 2026-08-24, superseding the
 "silent fallbacks are correct for the invention" stance and §0.3–0.4): `device_proposals` always
 returns exactly the planned treatment, so an entry that cannot realise clean keeps its treatment and
-**surfaces** its fault for E010 — never a substituted treatment. For the bicinium the device **is the
-genre contract**; a bicinium that quietly became a plain invention is a **failed piece**. The design's
+**surfaces** its fault for E010 — never a substituted treatment. For the duetto the device **is the
+genre contract**; a duetto that quietly became a plain invention is a **failed piece**. The design's
 stronger stance for a scheduled grail device is to **throw** on failure rather than surface (below);
 that assert is deferred while thin-two-part `chord_not_stated` (#0314) is open, so today both invention
 and scheduled device take the same graceful keep-and-surface path.
@@ -627,7 +627,7 @@ This is the same stance as L030 already law (*"certify what you DEPLOY… a rep 
 neither is rejected, never organum-substituted"*, `laws.md` L030) — extended from the solve degrading
 to the *device* silently vanishing. Note the distinction: the plain joint solve is a *clean* two-voice
 texture (not an L030 organum degrade), so the current fall-through is L030-legal for the invention; it
-is the **genre contract**, not L030, that the bicinium fall-through breaks. Making it throw is a
+is the **genre contract**, not L030, that the duetto fall-through breaks. Making it throw is a
 genre-scoped strengthening, not a change to L030's own scope.
 
 Because the offsets/shifts come *from the certified library row*, a genuine grail can always seat the
@@ -643,7 +643,7 @@ register/interval analysis and whose `Verdict.holds` **refuses rather than passe
 unchecked element reads not-green (`analysis/proof/roundtrip_vm.py:66-90, 116-210, 213`). *(That
 module was retired 2026-09-15; `checker/device_attest.py` carries the pattern.)*
 
-- Build a `bicinium` attestation that recovers, from the rendered `.note`:
+- Build a `duetto` attestation that recovers, from the rendered `.note`:
   - **self-stretto present** — the subject's head interval-sequence appears in both voices offset by
     the scheduled delay;
   - **exchange present** — at the scheduled bar the voices' vertical relationship is the certified
@@ -651,13 +651,13 @@ module was retired 2026-09-15; `checker/device_attest.py` carries the pattern.)*
   - **mirror-stretto present** — the subject's interval-sequence appears against its diatonic
     inversion at the scheduled delay.
 - Wire it into the publish gate the way **E010** wires `assert_audition_clean` into `publish_piece`
-  (`laws.md` E010): a bicinium whose scheduled device did not survive is **not fit for audition** and
+  (`laws.md` E010): a duetto whose scheduled device did not survive is **not fit for audition** and
   throws before render.
 
 **Shape — operator-ruled 2026-08-23: a standalone genre-scoped publish gate**, not a new universal
 `PIECE_FAULT_KIND`. A device-presence check is meaningful only for genres with a device schedule, so
 it does not pollute the universal fault vocabulary every genre's checker runs. It lives beside E010's
-`assert_audition_clean` in `publish_piece`, fires only when `brief` carries a `bicinium` device
+`assert_audition_clean` in `publish_piece`, fires only when `brief` carries a `duetto` device
 schedule, and — like E010 — throws before render. (The rejected alternative was a `device_not_stated`
 kind in `PIECE_ERROR_KINDS` auto-gated by E010: more uniform, but vacuous for every non-device genre.)
 Its exhibition duty is heavier here than in the first draft: because the duetto now displays the FULL
@@ -776,15 +776,15 @@ stamped halt. If Bob cannot recover *any* scheduled device from the score, the a
 
 ## 6 · The name
 
-`bicinium` merely means "two-voice piece" — the prompt asks for an identity that comes from the
+`duetto` merely means "two-voice piece" — the prompt asks for an identity that comes from the
 **form**. **Recommendation: `duetto`** — and the operator's mid-session naming of **BWV 803 as the
 target** confirms it: the model *is* a Bach Duetto. It is Bach's own term for exactly this genre — the
 four Clavier-Übung III **Duetti** (BWV 802–805) are free two-voice contrapuntal-display pieces, present
 in the canonical DB as genre `duet` — so the name has a real corpus twin (the very piece the operator is
 aiming at) and carries the identity of a *learned two-voice piece*, not a generic duet. Alternatives:
-`bicinium` (the working name; generic), `contrapunctus` (the AoF term — strong but fugue-associated).
+`duetto` (the working name; generic), `contrapunctus` (the AoF term — strong but fugue-associated).
 The taxonomy has no `duetto`/`duet` occasion yet, so the name is free. Barring an operator veto, **the
-genre is `duetto`**; the design keeps the filename `bicinium_genre.md` only until the rename lands.
+genre is `duetto`**; the design keeps the filename `duetto_genre.md` only until the rename lands.
 
 ---
 

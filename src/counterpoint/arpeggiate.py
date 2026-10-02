@@ -63,7 +63,7 @@ _ARPEGGIO_PATTERNS: tuple[tuple[int, ...], ...] = (
     (0, 2, 4, 2, 0),   # 1-3-5-3-1
 )
 
-# Two-band COMPOUND-MELODY shapes (Device E, bicinium_genre.md S3.3b): a LOW chord-tone axis
+# Two-band COMPOUND-MELODY shapes (Device E, duetto_genre.md S3.3b): a LOW chord-tone axis
 # alternating with a chord tone a FIFTH-or-more away (offsets 4=fifth), so the single line splits
 # into two register bands the ear separates into an implied voice -- Bach's "one line implies
 # several" (D5), the running/bariolage flavor A (leaps >= a 5th). Both bands are chord tones, so the

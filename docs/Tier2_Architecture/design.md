@@ -15,7 +15,7 @@ of rule violations. Music with shape, direction, inevitability, and
 character — music that sounds composed, not generated.
 
 The scope is all imitative baroque genres: invention, fugue, ricercar,
-canzona, fantasia, bicinium, and the imitative sections of toccatas.
+canzona, fantasia, duetto, and the imitative sections of toccatas.
 Galant music is not in scope but must not be architecturally prohibited.
 
 ---
@@ -460,7 +460,7 @@ be a stylistic error.
 Canzona: rhythmic punctuation — short rests, hocket between voices —
 is characteristic of the genre. The dance-like character requires it.
 
-Bicinium: rests are governed by the phrase structure. A rest ends a
+Duetto: rests are governed by the phrase structure. A rest ends a
 phrase. Both voices silent simultaneously is forbidden except at the
 final cadence. The rules follow Fux's species counterpoint conventions.
 
@@ -623,7 +623,7 @@ Fantasia: 2-4 voices, freer formal plan, more chromaticism
   permitted, development section may use multiple subjects or
   countersubjects, register extremes more pronounced.
 
-Bicinium: 2 voices (typically voices, not instruments),
+Duetto: 2 voices (typically voices, not instruments),
   species-counterpoint conventions govern rests and passing tones,
   subject tends to be syllabic and lyrical, short formal plan.
 

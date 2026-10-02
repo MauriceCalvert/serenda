@@ -112,7 +112,7 @@ def plan_episodes(
     gaps, each realising one walked device. `split_gaps_at_journeys` stays as a GUARD -- with
     every arrival on a block boundary it never cuts -- rather than as the mechanism.
     `development` names each gap's device, `ledger` which certified exchange each exchange-capable
-    panel exhibits, and `schedule` carries the duetto's device knobs (bicinium_genre.md Device
+    panel exhibits, and `schedule` carries the duetto's device knobs (duetto_genre.md Device
     B/E); None for every other genre.
     """
     assert len(key_journey) >= 1, "key_journey must have at least one entry"

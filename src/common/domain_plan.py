@@ -29,14 +29,14 @@ TREATMENT_VOCABULARY: frozenset[str] = frozenset({
     "stretto",
     "inversion",
     "fragmentation",
-    # The duetto's mirror stretto (bicinium_genre.md Device C): the leader states the prime
+    # The duetto's mirror stretto (duetto_genre.md Device C): the leader states the prime
     # subject, the follower its own MELODIC INVERSION at a certified delay -- the subject against
     # its reflection. Proposed only under a declared device schedule (off by default everywhere;
     # declared by the duetto, and by the invention since the 2026-09-22 ruling).
     "mirror_stretto",
 })
 
-# The grail DEVICE treatments (bicinium_genre.md S3): the certified two-voice techniques the
+# The grail DEVICE treatments (duetto_genre.md S3): the certified two-voice techniques the
 # duetto exhibits. They share the self-imitation vertical exemptions (their vertical is the
 # device, not a free register choice) and the deploy-or-throw contract (S4.1) -- a scheduled one
 # that cannot seat throws, never silently degrading to a statement.
@@ -45,7 +45,7 @@ GRAIL_DEVICE_TREATMENTS: frozenset[str] = frozenset({"stretto", "mirror_stretto"
 
 @dataclass(frozen=True)
 class DeviceSchedule:
-    """The device-exhibition schedule (bicinium_genre.md S3), threaded from the brief to the entry
+    """The device-exhibition schedule (duetto_genre.md S3), threaded from the brief to the entry
     and episode planners so the display devices deploy over the existing imitative spans (S1.1).
 
     Declared by the genre file's `duetto:` block -- a SCHEMA key read for every genre, not a genre
@@ -73,7 +73,7 @@ class DeviceSchedule:
 
     @classmethod
     def from_brief(cls, brief: "ResolvedBrief") -> "DeviceSchedule":
-        """The device schedule a resolved brief carries (bicinium_genre.md S3); all knobs at their
+        """The device schedule a resolved brief carries (duetto_genre.md S3); all knobs at their
         byte-neutral defaults for a brief whose genre declares no `duetto:` block, so
         `any_scheduled` is False there."""
         return cls(
@@ -195,11 +195,11 @@ class EpisodeSpec:
     pl_offset:              int = 0                       # diatonic shift applied to all PLs (register drift)
     exchange_at:            int | None = None             # rep index where voices swap material; None = no exchange
     # The CERTIFIED double-counterpoint interval this episode EXHIBITS (8/10/12), for the duetto's
-    # ordered display (bicinium_genre.md Device B). When set, the exchange reps seat the CS lifted a
+    # ordered display (duetto_genre.md Device B). When set, the exchange reps seat the CS lifted a
     # genuine 10th/12th above the subject (AoF Canon alla Decima/Duodecima), not a generic swap.
     # None = the invention's generic ambitus-chosen exchange (byte-identical for every other genre).
     exchange_interval:      int | None = None
-    # Device D (bicinium_genre.md S3.3a): swell to a near-three-voice texture over THIS episode by
+    # Device D (duetto_genre.md S3.3a): swell to a near-three-voice texture over THIS episode by
     # doubling the subject (the upper/leader line) a diatonic 3rd above as a chord member in its own
     # voice -- Fux's "third part in thirds", the 10th-invertibility's own gift. Set True only on the
     # duetto's 10th-exchange episodes (schedule.pseudo_third_voice and exchange_interval == 10);
@@ -213,7 +213,7 @@ class EpisodeSpec:
     # integer partition still tiles exactly -- this moves only the moment of ENTRY, which is
     # why it is a Fraction and not another bar. 0 everywhere off the delayed path.
     start_offset:           Fraction = Fraction(0)
-    # Device E (bicinium_genre.md S3.3b): realise THIS development episode's running voice as a
+    # Device E (duetto_genre.md S3.3b): realise THIS development episode's running voice as a
     # two-band COMPOUND MELODY (a chord-tone axis alternating with a chord tone a fifth away), so one
     # line implies two and the pair reads near-three-voice. Set True only on the duetto's non-exchange
     # running episodes; False everywhere else, so every other episode of every genre is byte-identical.

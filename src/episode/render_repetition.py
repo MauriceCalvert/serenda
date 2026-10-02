@@ -178,7 +178,7 @@ def _certified_cascade(
     # Tried FIRST, because the stepwise certified/joint paths below leave a scale subject's
     # moving-chord third silent. None -> fall through to the existing paths (the additive net);
     # never a degrade (L030).
-    # The duetto's SCHEDULED certified interval exchange (bicinium_genre.md Device B) is the
+    # The duetto's SCHEDULED certified interval exchange (duetto_genre.md Device B) is the
     # episode's whole PURPOSE -- exhibiting double counterpoint at the 10th/12th -- so it takes
     # PRIORITY over the finding-0314 arpeggio here (which merely states the moving chord). For every
     # other genre `exchange_interval` is None, so this branch never fires and the arpeggio-first
@@ -201,7 +201,7 @@ def _certified_cascade(
     # planner reads too: it withholds augment from a carrier texture's schedule, since a carried
     # repetition advances one span and never sounds the augment it would be charged two for.
     if carrier_texture(scoring=ctx.scoring) and not frame.is_prep_rep:
-        # Device E (bicinium_genre.md S3.3b): a scheduled compound episode tries the two-band
+        # Device E (duetto_genre.md S3.3b): a scheduled compound episode tries the two-band
         # compound-melody carrier FIRST -- one line implies two, the pair reads near-three-voice.
         # It recedes to the plain arpeggio below where it cannot seat (a clean chord-stating texture,
         # not a degrade -- L030). ctx.spec.implied_polyphony is False for every other episode of every

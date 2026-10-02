@@ -220,7 +220,7 @@ def _finalise_notes(
     from theory.harmony import tie_suspensions
     notes = tie_suspensions(notes=notes, metre=metre)
 
-    # Device D (bicinium_genre.md S3.3a): the pseudo-third swell rides ON the finalised two-voice
+    # Device D (duetto_genre.md S3.3a): the pseudo-third swell rides ON the finalised two-voice
     # surface (tie included, so the real voices are untouched). The double is certified clean against
     # the real voices at its producing seat (episode.pseudo_third), so the piece checker never has to;
     # empty unless THIS episode schedules it, so every other episode of every genre is byte-identical.

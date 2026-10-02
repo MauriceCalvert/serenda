@@ -205,7 +205,7 @@ line the planner seats and the stretto certifier judges; read
 
 ### `_emit_mirror_stretto`
 
-In `entry_renderer_mirror` (bicinium_genre.md Device C). Asserts
+In `entry_renderer_mirror` (duetto_genre.md Device C). Asserts
 `spec.delay`; the lead's line is `_emit_stretto`'s. The companion plays
 the subject's certified MELODIC inversion from `start + spec.delay`, on
 the subject's durations: `theory.harmony_degrees.melodic_inversion` of

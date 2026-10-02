@@ -796,7 +796,7 @@ planner accounts for this" made true), §8.2 (tests now real); `src/episode/_rea
 carriers listed, the ladder, the new modules); `episode_planner_skeleton.py` / `extract_all_skeletons`
 docstrings; `episode_planner_build.py` comments (lead alternation gone with W1; the follower rule
 dated); `domain_plan.py` comments; `spun_suspension.py` docstring (second consumer);
-`spun_request.py` docstring ("five second voices"); `bicinium_genre.md` §9 (Device E's home after
+`spun_request.py` docstring ("five second voices"); `duetto_genre.md` §9 (Device E's home after
 W1/W6); `#0381` (the carrier re-derives no pin; scope stays `RootPin`); `domain_harmony.py` RootPin
 docstring (the re-derivation sites list: none added); `algorithmic_fingerprints.md` §4 W6 (the settled
 design, T6's numbers, the follower rule's reading); `data/episode/rhythm_transforms.yaml` header;

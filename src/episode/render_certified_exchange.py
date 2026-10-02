@@ -243,7 +243,7 @@ def _certified_exchange_output(
     ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
-    # The duetto's scheduled CERTIFIED interval (8/10/12) this episode exhibits (bicinium_genre.md
+    # The duetto's scheduled CERTIFIED interval (8/10/12) this episode exhibits (duetto_genre.md
     # Device B); None for every other genre -> the generic swap alone, byte-identical.
     interval: int | None = ctx.spec.exchange_interval
     for seated in rank_seated(

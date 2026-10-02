@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""The mirror-stretto entry renderer (bicinium_genre.md Device C), split out of
+"""The mirror-stretto entry renderer (duetto_genre.md Device C), split out of
 entry_renderer_treatments under the M008 size law.
 
 Emits the duetto's mirror stretto: the lead states the prime subject; the CS voice restates the

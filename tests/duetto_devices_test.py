@@ -1,5 +1,5 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
-"""Falsifiable fixtures for the duetto/bicinium device engine (bicinium_genre.md S3-S4).
+"""Falsifiable fixtures for the duetto/duetto device engine (duetto_genre.md S3-S4).
 
 Each device ships the fixtures it MUST reject (CLAUDE.md Testing): Device A carries the mirror
 stretto onto the pair; the spec invariants bind a mirror_stretto to a delay and an exchange to a

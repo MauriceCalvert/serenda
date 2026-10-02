@@ -7,7 +7,7 @@ on one duetto and one sinfonia (charter §5.1 item 2). Session S2, built with W1
 (`fingerprints_w1_form.md`) in one worktree; this file supersedes W1's transitional treatment table.
 The common contract is `docs/Tier4_Specs/algorithmic_fingerprints_specs.md`.
 
-**Ruling record:** no ruling asked. The standing exhibition ruling (2026-08-23, `bicinium_genre.md`
+**Ruling record:** no ruling asked. The standing exhibition ruling (2026-08-23, `duetto_genre.md`
 §2.1–§2.2: "every certified combination … where a subject certifies multiple stretto offsets the
 exhibition shows each") and the 2026-08-24 length ruling ("each technique shown ~once reads better than
 a padded exhibition") are both kept: every certified device × certified offset is exhibited exactly
@@ -25,7 +25,7 @@ WARRANT (§4.3 — the station stands, its justification is restated and the pil
 §4.1's assumption that the exchange refusal is rare (it would fire on about half of all duetto
 seeds; the walk is CONDITIONED instead).
 
-**Design:** `algorithmic_fingerprints.md` §2 R2, §4 W2; `bicinium_genre.md` §2.2 rows 5–8 (the
+**Design:** `algorithmic_fingerprints.md` §2 R2, §4 W2; `duetto_genre.md` §2.2 rows 5–8 (the
 build). Corpus ground: `climax_placement`'s mined placement law ("maximum imitative compression at
 the tonal far point"), S0's T2 `pile_sizes` and `pile_stations`.
 
@@ -112,7 +112,7 @@ receives it, marks every placement and RETURNS it as `(entries, ledger)`), then 
 (W1 §4.8 marks the exchanges), and the marked ledger goes to the invariants (§6) and the trace (§7).
 `plan_entries` gains no `stretto`/`brief`.
 
-The build, in this order (bicinium §2.2 rows 2–8 compressed to the ruled compact scope):
+The build, in this order (duetto §2.2 rows 2–8 compressed to the ruled compact scope):
 
 1. **Exchanges** — for each interval in `schedule.deploy_exchange` that is in `pair.invertible_at`, in
    the schedule's order (8, 10, 12 = octave, tenth, twelfth): `Combination("exchange", None, i, "panel", k)`.
@@ -125,7 +125,7 @@ The build, in this order (bicinium §2.2 rows 2–8 compressed to the ruled comp
    `Combination("mirror_stretto", offset, None, "far_point_pile", k)`.
 4. **Self strettos** — the certified offsets `certified_stretto_delays(pair)` (best first) when
    `stretto_viable(pair)` and `stretto != "none"`: the FIRST of that list — best by `(quality,
-   overlap)`, as `certified_stretto_delays` ranks; identical to bicinium §2.2 row 8's "tightest" on
+   overlap)`, as `certified_stretto_delays` ranks; identical to duetto §2.2 row 8's "tightest" on
    every committed row today (they part only where a wider offset has the higher quality) — is
    reserved for the peroration (`Combination("stretto", best, None, "peroration", k)`); every
    further offset goes to the pile (`"far_point_pile"`), stacked after the mirror strettos (row 7,
@@ -460,7 +460,7 @@ FORM on one duetto and one sinfonia (does the peak build?), charter §5.1 item 2
 ## 10 · Doc drift (same commit)
 
 `docs/Tier4_Specs/entry_planner.md` (the `treatment_for` section: the new signature and table; the
-delay rule; the peroration paragraph; the test descriptions); `bicinium_genre.md` §2.1/§2.2 (record
+delay rule; the peroration paragraph; the test descriptions); `duetto_genre.md` §2.1/§2.2 (record
 "each combination once, in build order, by station; the carrier is the ledger, not the arc"), §3.3
 ("proposes mirror_stretto at the climax span" → by station), §4.2 (unchanged owed table — say so), §8
 ("there is no bespoke sequencer" → the ledger), §9.3 (cross-reference W1); `algorithmic_fingerprints.md`

@@ -358,7 +358,7 @@ def _plan_one_episode(
     exchange. `previous_entry` is the statement this episode answers -- its lead voice hands off,
     its treatment carries material continuity -- and `next_entry` the statement it DELIVERS; the
     two SEAMS together choose the skeleton (`episode_planner_material.preference_for`).
-    `schedule` carries the duetto's device knobs (bicinium_genre.md Device B/E); None for every
+    `schedule` carries the duetto's device knobs (duetto_genre.md Device B/E); None for every
     other genre."""
     if gap_bars <= 0:
         return None
@@ -480,7 +480,7 @@ def _plan_one_episode(
         opening_octave=opening_oct,
         exchange_at=exchange,
         exchange_interval=exchange_interval,
-        # Device D (bicinium_genre.md S3.3a): the pseudo-third-voice swell rides the 10th-exchange
+        # Device D (duetto_genre.md S3.3a): the pseudo-third-voice swell rides the 10th-exchange
         # episode -- double counterpoint at the tenth is what licenses the added third-in-thirds
         # (Fux). Gated to interval==10 (the 12th gives a different, non-3rd doubling) and to the
         # duetto's own knob, so it never fires for another genre or another interval.

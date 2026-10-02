@@ -1457,7 +1457,7 @@ lead by hand-off, §3.2 `_select_skeleton` removed, §5.2 tests); `planner.md` (
 order list); `key_planner.md` (`jitter_rng`, `last_area_min_bars`, the snap paragraph removed);
 `arc_planner.md` (the form no longer reads tension); `planner_authority_specs.md` §16.2 (rows for the
 retired constants) and §3.7/§3.8 (fixtures); `planner_authority_measurements.md` §6 lines 401/406
-(retired); `planner_authority.md` §9 (pointer); `bicinium_genre.md` §2.2 and §9.3 (the interleave
+(retired); `planner_authority.md` §9 (pointer); `duetto_genre.md` §2.2 and §9.3 (the interleave
 replaced under the 2026-09-18 ruling; the 2026-08-24 ear approval recorded as superseded);
 `algorithmic_fingerprints.md` §2 R1 corrections named by the extraction (the spine route is the live
 prelude journey; `MIN_EPISODE_BARS` has no renderer reader; `brief_mined_gate` is vm-scoped) and the

@@ -665,7 +665,7 @@ The imitative arm's bill, done with the build:
   §4.2/§4.4 (grading built for the imitative genres); §4.3a (the labels); §5 (the prelude-proxy
   ruling superseded, and the stale "~0 in the inventions" caveat); §6 (the fixture is real); §8 (the
   misattribution).
-- **`bicinium_genre.md` §3's draft YAML** and **`data/genres/duetto.yaml`**: the misattribution
+- **`duetto_genre.md` §3's draft YAML** and **`data/genres/duetto.yaml`**: the misattribution
   "the one sanctioned interior arrival, `axes.md` §7" (that section says only "subtle ... never a
   heavy mid-piece halt").
 - **`harmonic_grid.md`:** `root_pc` and `seam_grade` in Types; the seam-pass rows in Construction;

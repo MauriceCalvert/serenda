@@ -18,7 +18,7 @@ granted 2026-09-21 (#0405); the numbers stay PROVISIONAL only until the one rebu
 
 Seeded by the external 25/30 assessment of
 `publish/001_Duetto_G_Major_Harpsichord` (its `assessment.md`), read against that piece's `.trace`,
-`.note` and `.brief`, the live designs (`planner_authority.md` + `_rejected`, `bicinium_genre.md`,
+`.note` and `.brief`, the live designs (`planner_authority.md` + `_rejected`, `duetto_genre.md`,
 `interior_cadence_confirmation.md`, `register_authority.md`), the mined invention slice
 (`data/mined/inventions/`), the corpus's Tier-2 statement of Bach's four Duetti (BWV 802–805,
 `canonical.db`), and the blind Bob reads on file for the invention, the prelude and the sinfonia.
@@ -99,7 +99,7 @@ the woven lead schedule; neither moves the period. Then the clocks: **three gene
 (`gap_idx % 2` → which voice leads), `treatment_for` (`dev_index % INVERSION_DEV_PERIOD`, recorded
 debt in `workflow/todo.md`) — and **one duetto-only**, `_exchange_and_compound` (`gap_idx % 2` →
 exchange vs compound), gated on `DeviceSchedule.implied_polyphony` and **ear-approved as an
-interleave on 2026-08-24** (`bicinium_genre.md` §9.3). Its `lawcheck: L028` markers are self-authored
+interleave on 2026-08-24** (`duetto_genre.md` §9.3). Its `lawcheck: L028` markers are self-authored
 (commit 7df7ab98), not rulings. The comment grounding the constant quotes a **mean** ("BWV 775/780
 ~1 entry per 3 bars"). The constant is legitimately a *feasibility bound* (a gap under 2 bars has
 fewer than 2 knots); D018 keeps the bound and forbids the decision. The model reads none of the
@@ -111,7 +111,7 @@ every development entry with tension ≥ `STRETTO_DEV_TENSION` (0.75). Under the
 the default affect of invention, duetto and sinfonia, and a minor `--home-key` keeps the affect) that
 is positions 0.56–0.83 of the span — the 56–83 % band, three or four entries; under `calm` it never
 fires, under `episodic` for ~7 %. The peroration branch then returns a stretto whenever the pair
-admits one (duetto bar 43). The duetto design's ordered build (`bicinium_genre.md` §2.2) was never
+admits one (duetto bar 43). The duetto design's ordered build (`duetto_genre.md` §2.2) was never
 built (§8: "no bespoke sequencer"); the invention has no build either. **And the curve itself is
 debt:** `arc_planner.plan_arc` interpolates over `bar / (total_bars − 1)` and
 `climax_placement.CLIMAX_LATEST_END = 0.75` is a fraction of the span — the R1 / L028 constructions
@@ -561,7 +561,7 @@ one duetto and one sinfonia; W1 has been on `master` since 2026-09-19.]
 **Docs (same commit).** `planner_authority.md` §9; `planner_authority_specs.md` §16.2 (the D018
 audit: the constant retired) and its L028 inventory; `planner_authority_measurements.md` §3's
 entries for the period; `docs/Tier4_Specs/entry_planner.md` (the grid period, `INVERSION_DEV_PERIOD`);
-`bicinium_genre.md` §2.2 and §9.3 (the interleave replaced); `episode_planner_skeleton.py` and
+`duetto_genre.md` §2.2 and §9.3 (the interleave replaced); `episode_planner_skeleton.py` and
 `episode_planner_build.py` docstrings; #0033; `todo.md`'s L028 item closed.
 
 **Ruling.** (1) The imitative development takes the walk with fixed points; each genre's slice. (2)
@@ -1411,7 +1411,7 @@ offset") kept, and the same combination never repeated.
 
 **Mechanism.** An **exhibition ledger** on the plan (the `DeviceSchedule` carrier the duetto threads;
 the invention and sinfonia get the same carrier with their own certified sets): the combinations in
-build order (`bicinium_genre.md` §2.2 rows 5–8 for the duetto; prime → inversion → stretto pile →
+build order (`duetto_genre.md` §2.2 rows 5–8 for the duetto; prime → inversion → stretto pile →
 return for the invention; the sinfonia's from its weave tables), each taken **once**, including the
 peroration's stretto. `treatment_for` reads the next undeployed combination at the entry the walk's
 causes place; `STRETTO_DEV_TENSION` retires. **Placement is by journey station, not by curve
@@ -1435,7 +1435,7 @@ one mirror, plus the peroration). Invention C/1000: strettos 3 → 1 pile + the 
 
 **Gate.** As W1; Bob on the climax region and the return; the ear before merge.
 
-**Docs.** `bicinium_genre.md` §2.1/§2.2 (the "each offset once" reading recorded), §8/§9;
+**Docs.** `duetto_genre.md` §2.1/§2.2 (the "each offset once" reading recorded), §8/§9;
 `entry_planner_treatment` docstring; `axes.md` §4 (the arc realised as a build — the #0207 lineage).
 
 **Ruling.** Record only: the full certified set, each combination once (consistent with 2026-08-23
@@ -1641,7 +1641,7 @@ slots against the drawn grade; then **the operator's ear**, as §8 of that doc r
 
 **Docs.** `interior_cadence_confirmation.md` status header and §4.4/§8 (grading built, ear gate
 re-opened); **fix the in-repo misattribution** "the one sanctioned interior arrival, `axes.md` §7"
-in `bicinium_genre.md` and `interior_cadence_confirmation.md` (§7 says only "subtle, never a heavy
+in `duetto_genre.md` and `interior_cadence_confirmation.md` (§7 says only "subtle, never a heavy
 halt"); `cadence_redesign.md` §6.3/§7.6 and `harmonic_journey_spine.md` §2.2 cross-links; genre YAML
 comments.
 
@@ -2089,7 +2089,7 @@ trace; the release names the suspension carrier; Bob describes each episode in d
 **Gate.** §6 matrix; Bob on whole pieces; **the release texture goes to the operator's ear** on
 whole pieces before merge.
 
-**Docs.** `episode/_readme.md`; `bicinium_genre.md` §9; #0381 (its scope is `RootPin`, say so).
+**Docs.** `episode/_readme.md`; `duetto_genre.md` §9; #0381 (its scope is `RootPin`, say so).
 
 **Ruling.** Whether the suspension-chain episode is wanted (ear).
 
@@ -2185,7 +2185,7 @@ Recommendation: 1 then 2, and every imitative genre draws its subject length fro
 (`sg_engaging_subjects_solution.md`). [2026-09-22: superseded by §5.1 item 4 — Bob ranks the demos,
 across inventions and duetti; the operator receives the winners' renders.]
 
-**Docs.** `bicinium_genre.md` §2.3 is already stale (it says the 2-bar frame carries 16 grails and
+**Docs.** `duetto_genre.md` §2.3 is already stale (it says the 2-bar frame carries 16 grails and
 the duetto draws `prize_C_65_00`); `subjects/_readme.md`; `counterpoint_solver_legal_set.md` (the live
 subject authority); `duetto.yaml`.
 
@@ -2705,7 +2705,7 @@ Reference compose (from a checkout root):
 ## 8 · Where the work lives
 
 - This doc is the campaign doc; each item gets a section with its Step 0 numbers, predictions and
-  results. `bicinium_genre.md` stays the duetto's genre design; `interior_cadence_confirmation.md`
+  results. `duetto_genre.md` stays the duetto's genre design; `interior_cadence_confirmation.md`
   takes W3; `register_authority.md` takes W5; #0411 takes W8.
 - Sessions: Step 0 (1–2, main checkout for the mines) → W1 + W2 (1–2, one worktree, they share the
   walk) → W3 (1) → W4 (1, may run beside W3) → W7 (the sweep any time; the draw rule after the ruling)

@@ -150,7 +150,7 @@ class ComposeResult:
     # The subject pair that PLAYED (after any weave substitution), carrying its certified
     # capabilities (`invertible_at`, `stretto_offsets`, `inversion_stretto_offsets`) -- the
     # device attestation reads them to know which scheduled devices this subject owes
-    # (bicinium_genre.md S4.2, #0370). None only for a Form that states no subject.
+    # (duetto_genre.md S4.2, #0370). None only for a Form that states no subject.
     pair:       GeneratedSubjectPair | None
     human_mid_path: Path | None = None  # the PERFORMANCE render (humanised + dialects + mix)
     musicxml_path: Path | None = None

@@ -47,7 +47,7 @@ def _meets_intricacy(*, row: dict, level: str) -> bool:
     double counterpoint at the tenth AND twelfth; `tour_de_force` requires that AND a
     viable stretto (the prize); `grail` requires that AND a viable MIRROR stretto (the
     subject strettos against its own melodic inversion -- the full four-capability grail,
-    bicinium_genre.md S1.4). The prize/grail is thus a QUERY over the profile, not a stored
+    duetto_genre.md S1.4). The prize/grail is thus a QUERY over the profile, not a stored
     list (settled 2026-08-19), so the draw needs no re-sweep."""
     assert level in INTRICACY_LEVELS, (
         f"unknown intricacy level {level!r}; expected one of {list(INTRICACY_LEVELS)}"

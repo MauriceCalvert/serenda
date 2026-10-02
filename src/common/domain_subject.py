@@ -115,7 +115,7 @@ class GeneratedSubjectPair:
     # The MIRROR stretto: the certified viable delays at which the subject strettos against its
     # own melodic INVERSION, same (offset, overlap, quality) triple as stretto_offsets. Carried so
     # the composer can DEPLOY the mirror-stretto entry treatment -- the fourth grail capability and
-    # the duetto's dramatic apex (bicinium_genre.md Device A/C). Empty for every non-grail pair, so
+    # the duetto's dramatic apex (duetto_genre.md Device A/C). Empty for every non-grail pair, so
     # a pair that certifies no mirror stretto is byte-identical to before this field existed.
     inversion_stretto_offsets: tuple[tuple[Fraction, float, float], ...] = ()
     # The triple's two CS2-pair invertibility profiles (design S8, nvoice_cs2_source.md sec 4.3)

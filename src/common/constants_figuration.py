@@ -209,7 +209,7 @@ INTRICACY_SOLO: str = "solo"
 INTRICACY_ORDINARY: str = "ordinary"
 INTRICACY_RICH: str = "rich"
 INTRICACY_TOUR_DE_FORCE: str = "tour_de_force"
-# The GRAIL rung (bicinium_genre.md S1.4): the tour-de-force AND a viable MIRROR stretto
+# The GRAIL rung (duetto_genre.md S1.4): the tour-de-force AND a viable MIRROR stretto
 # (the subject strettos against its own melodic inversion) -- the FULL four-capability grail
 # (10th & 12th invertible, self-strettable, mirror-strettable). Above tour_de_force; the duetto
 # genre draws it, so its mirror-stretto climax always has a subject that certifies one.
@@ -476,7 +476,7 @@ GROUND_DEGREES: tuple[int, ...] = (1, 4, 5, 1)
 MIDDLE_VOICE_ANCHOR_DEGREE: int = 1
 
 
-# The compound-melody carrier (Device E, bicinium_genre.md S3.3b) needs three bars of two
+# The compound-melody carrier (Device E, duetto_genre.md S3.3b) needs three bars of two
 # bands to read as two implied voices: a shorter episode states the axis once and sounds as
 # one decorated line. A feasibility bound of the carrier, so it gates which LINK gap of the
 # imitative development can host it (fingerprints W1: no parity, no gap index -- the device

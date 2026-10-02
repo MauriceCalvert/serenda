@@ -130,7 +130,7 @@ occasions:
   # (data/grammars/device_schedule/inventions.yaml, mined from BWV 772-786). `imitative`
   # stays the DEFAULT: it is the shipped, ear-tested route (data/genres/invention.yaml).
   invention: {group: imitative, default_form: imitative, legal_forms: [imitative, device_schedule], default_idiom: dialogue}
-  # The duetto (bicinium_genre.md): Bach's own FREE two-voice contrapuntal-display genre (the
+  # The duetto (duetto_genre.md): Bach's own FREE two-voice contrapuntal-display genre (the
   # Clavier-Uebung III Duetti BWV 802-805). An imitative occasion whose dramaturgy EXHIBITS a
   # grail subject's certified double-counterpoint capabilities (invertible 10th/12th, self- and
   # mirror-stretto, the pseudo-third voice). Its countersubject is FREELY composed, so it is the

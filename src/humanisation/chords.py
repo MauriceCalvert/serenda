@@ -1,6 +1,6 @@
 """Chord-gesture alignment for the humanisation layer.
 
-A double-stop (co-onset same-voice notes -- the duetto's pseudo-third voice, bicinium_genre.md
+A double-stop (co-onset same-voice notes -- the duetto's pseudo-third voice, duetto_genre.md
 S3.3a) is one struck gesture, but the timing stage displaces each note independently. Left alone,
 the articulation gate then reads a member's displaced sibling as a zero-gap successor and shortens
 it to a click. Re-uniting the members' onsets BEFORE articulation is what keeps a chord performable.

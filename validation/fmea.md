@@ -53,14 +53,14 @@ and bars.
 **Effect:** The arc cannot produce a meaningful tension curve;
 the key journey cannot visit the required areas.  
 **Concern:** The floor of 8 is arbitrary and not cross-checked against
-genre defaults. The bicinium default is 18 bars, well above the floor.
-But if a caller requests a custom length of, say, 6 bars for a bicinium,
-they get a `ValueError`. Is a 6-bar bicinium musically impossible? No —
+genre defaults. The duetto default is 18 bars, well above the floor.
+But if a caller requests a custom length of, say, 6 bars for a duetto,
+they get a `ValueError`. Is a 6-bar duetto musically impossible? No —
 Fux has examples. The floor belongs in the genre configuration, not
 hardcoded to 8.  
 **Recommendation:** Move the floor to a per-genre minimum in
 `treatments.yaml` or a genre constants table. The validator then
-raises with "6 bars is below the minimum of N for genre bicinium"
+raises with "6 bars is below the minimum of N for genre duetto"
 rather than a generic floor.
 
 ### V6 — Key arrivals fewer than 3 bars apart  

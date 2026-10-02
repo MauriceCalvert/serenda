@@ -269,7 +269,7 @@ class ImitativeModel(CompositionModel):
         # The EXHIBITION LEDGER (fingerprints W2) is built here, before anything reads it: the
         # development's pile draws its size against the ledger's own floor, the entries mark each
         # combination as they place it, and the episodes read the exchanges out of it. The duetto
-        # device schedule (bicinium_genre.md S3) is what the ledger reads its deployable set from;
+        # device schedule (duetto_genre.md S3) is what the ledger reads its deployable set from;
         # every other genre leaves those knobs at their byte-neutral defaults, so its ledger holds
         # only what the PAIR certifies. `ledger_for` is the ONE builder, shared with the journey
         # reservation that sized the far point's area for this same ledger's pile.

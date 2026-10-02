@@ -795,7 +795,7 @@ and recommends the correct response (raise, assert, merge, or adjust).
 
 - **V5 — Global bar floor of 8.** The flat floor appeared in both
   `arc_planner` and `key_planner` and was not genre-aware. A 6-bar
-  bicinium is musically valid but would have raised. Fixed in planner.md:
+  duetto is musically valid but would have raised. Fixed in planner.md:
   per-genre minimums (12/20/16/14/14/10) replace the global floor.
 - **V6 — Cadence overlap raises.** Two key arrivals fewer than 3 bars
   apart produced a `ValueError` with no recovery path. Fixed in
