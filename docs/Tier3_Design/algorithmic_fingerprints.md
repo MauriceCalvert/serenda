@@ -2615,7 +2615,9 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
 - **His rulings, 2026-10-02, all STOPPED with nothing landed** (key_plan.md S9): C (Root 1) refused 15 Q1 duetti
   including approved D/37; Q2 refused by Bob 2/2 (no breath); A dry-run on Bach-length journeys composed 7/30 duetti
   (3 of 8 distinct plans; G/1000 0/10, C/1000, C/1001, G/1001 refused) and 46/58 inventions -- the criterion (every
-  master-composing piece composes) fails. Open: A' (A's slice seam fixed, re-dry-run), B, or D.
+  master-composing piece composes) fails. A' (the slice seam fixed, re-dry-run, L021 apart) failed the same way
+  (7/30 Q1 duetti, 45/59 inventions): the residue is the owed panels' drawn length (4-5 bars) against Bach-length
+  areas, which the caps count at 3. Open: B, a panel length drawn to its area (new design), or D.
 
 **Cross-reference, 2026-09-25 — W4's prelude arm, decided under the operator's delegation** (the
 beat-parallels lane; root 3 of the N-voice S1.6 whole-set read, Bob-named). Recorded in full, with

@@ -317,7 +317,34 @@ the 24-piece sample, the Q1 invention seeds. Tally `dryrun_A_tally.txt`:
 - **Where a piece composes, its areas are Bach's** (p50 5 against his 4, p90 7-8 against his 8): the length target is
   reachable; the owed devices' FIT is what refuses it -- the S9 conclusion, now measured with the exchange opening its
   area.
-- **What this leaves him (asked, not built):** (A') a second dry-run of A with the slice seam fixed -- `slices` cuts a
+- **RULED A' (relayed 2026-10-02 night): the seam fixed, dry-run again, no build, L021 reported apart. It FAILED
+  too.** A5 (`design_A.md` S5): the walk pointer keeps the grounds walked after a full quota as the filled area's
+  trailing grounds when the next area may open on a panel, so an openable area's slice always opens on its panel.
+  Harness `dryrun_A2.py` (A1-A4 + A5 in memory, under the machine lock, 8 workers: 16 died of MemoryError beside
+  other sessions), every layout failure split into "overflow" and "L021 only"; tally `dryrun_A2_tally.txt`, 101
+  pieces (B_005 dropped: its brief carries no seed, so neither run composed it; the first run also left no folder for
+  the 12 sample duetti, so its 7/30 is the 30 Q1 duetti alone):
+
+  | | duetti | of the 30 Q1 duetti | inventions | G/1000 x consorts | D/37 | C/1000, C/1001, G/1001 | interior p50 / p90 / max |
+  |---|---|---|---|---|---|---|---|
+  | A1-A4 + A5 | 10/42 (6 of 12 plans) | 7/30, as A4 | 45/59 (A4: 46; C/1015 flipped) | 0/10 | composes | refused | 5 / 7-8 / 9 |
+
+  Every composed piece is error-clean (E010). **The seam was not the binding constraint.** Read on G/1000's draws
+  (`dryrun_A2_why.py`): the caps count every panel at `minimum` (3 bars), but the panels are DRAWN at 4-5 bars
+  (`draw_panel_bars`), so an 8-bar area "seats" two panels that need 9-10 bars, and a walked ground after a 4-bar
+  panel in a 5-bar area needs 7. Master's caps carry the same mismatch; its 10-13-bar areas absorb it, and Bach-length
+  areas cannot. A5 only moves where the overflow lands (into the filled area), which is why it changed one piece.
+  **The L021 split (his ask):** of the 46 refused pieces, 30 (25 duetti, 5 inventions) have at least one draw that
+  ONLY the short-block rule refused at layout -- a panel-opened area left with 1-2 bars -- and 16 have none, so
+  relaxing L021 could not help them. In every refused piece the L021-only draws are the minority (0-21 of 64, median
+  ~6, against 14-60 overflow), and the later conditions (W1 ruler, travel hosts, render) were never run on them, so
+  "30 pieces" bounds what an L021 relief could rescue from above.
+- **What this leaves him (asked, not built), superseding the A' line below:** the owed panels' drawn LENGTH (4-5
+  bars, `development_panels`) against Bach-length areas (3-8 bars) is the residue -- B (fewer owed exchanges for
+  the duetto, #0496 axis 1) or a panel length drawn to its area (a new design: the panel corpus is mined, so this is
+  a grammar question), or D (pause). A second seam fix would be whack-a-mole: the caps, the slice and the fit are one
+  packing problem and want one design.
+- **(superseded by A' above)** (A') a second dry-run of A with the slice seam fixed -- `slices` cuts a
   panel-opened area's slice at its panels, so A3's seat and the slice agree (the critic's major; it attacks 31 of 35
   refusals but not the L021 remainder, so the duetto may still fail); (B) the owed exchanges rethought (#0496 axis 1:
   fewer for the duetto, or an exchange in the return); (D) pause. Root 1 and Q2 stay stopped behind the same residue.
