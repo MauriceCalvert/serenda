@@ -6,12 +6,16 @@ The upper support is a dwell as `dwell_note` draws it; the lower is drawn agains
 in its lane capped BELOW the upper dwell, a pitch class the chord does not yet sound first -- so the pair fills the
 chord and never crosses or unisons.
 
-REJECT halves (E007): lanes that leave the lower support no lawful tone under any lawful upper (the pair refuses:
+The FOURTH rule (``fourths``, lane d's ruling): "never" is the N=3 dwell law; "over_bass" (a four-part weave)
+admits a fourth against every sounding pitch but the lowest, so over C/C the supports may take G, the fifth.
+
+REJECT halves (E007): a fourth over the BASS stays refused under "over_bass", for a tone above the bass and for a
+tone that would itself be the lowest; lanes that leave the lower support no lawful tone under any lawful upper (the pair refuses:
 None, never one support alone), and two supports seated on one pitch (never a unison pair).
 """
 from fractions import Fraction
 
-from weave.weave_dwell import dwell_note, dwell_pair
+from weave.weave_dwell import dwell_candidates, dwell_note, dwell_pair
 from weave.weave_note import Placed
 
 _HALF = Fraction(1, 2)
@@ -50,3 +54,17 @@ def check_no_room_under_any_upper_support_refuses_the_pair() -> None:
 
 def check_two_supports_on_one_pitch_are_refused() -> None:
     assert _pair(((55, 55), (55, 55))) is None
+
+
+def check_over_bass_admits_the_fifth_under_an_upper_part() -> None:
+    lane = (55, 71)
+    assert 67 not in dwell_candidates(key="C", lane=lane, harmony=[72, 48], prev=None), "the N=3 law: G4 is a fourth under C5"
+    assert 67 in dwell_candidates(key="C", lane=lane, harmony=[72, 48], prev=None, fourths="over_bass")
+
+
+def check_over_bass_never_admits_a_fourth_over_the_bass() -> None:
+    over = dwell_candidates(key="C", lane=(48, 72), harmony=[72, 55], prev=None, fourths="over_bass")
+    assert 60 not in over and 72 not in over, "C is a fourth over the G bass"
+    # G3 under G4/C4: an octave under G4, but a fourth under C4 -- and G3 would be the bass.
+    under = dwell_candidates(key="C", lane=(50, 59), harmony=[67, 60], prev=None, fourths="over_bass")
+    assert 55 not in under, "G3 under C4 would be the bass a fourth under it"

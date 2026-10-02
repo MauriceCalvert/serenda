@@ -90,11 +90,12 @@ def stretto_notes(
 def stretto_pair(*, cx: WeaveComplex, subjects: list[Placed], span: tuple[int, int], supports: tuple[int, ...],
                  onset: Fraction, prevs: tuple[int | None, int | None], prov: str) -> list[Placed] | None:
     """The two supports of a four-part stretto (``supports``, upper first), each in its lane between the two
-    subjects' first notes (``span``: upper, lower) under its planned apex, held together (``dwell_pair``)."""
+    subjects' first notes (``span``: upper, lower) under its planned apex, held together (``dwell_pair``), a fourth
+    admitted between upper parts (``fourths="over_bass"``)."""
     lanes = tuple(dwell_lane(band=cx.bands[v], apex=None if cx.apex is None else cx.apex[v], upper=span[0],
                              lower=span[1]) for v in supports)
     return dwell_pair(key=cx.key, metre=cx.metre, surface=subjects, lanes=lanes, harmony=list(span), prevs=prevs, onset=onset, duration=cx.lines[0].total,
-                      voices=(supports[0], supports[1]), prov=f"{prov}.dwell")
+                      voices=(supports[0], supports[1]), prov=f"{prov}.dwell", fourths="over_bass")
 
 
 def stretto_entries(cx: WeaveComplex, level: int = 0) -> tuple[Fraction, ...]:
