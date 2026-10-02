@@ -25,6 +25,7 @@ from common.domain_formation import HomeSource
 from common.domain_register import (ApexSpan, BarWindow, GatherSpec, HomeBand, RegisterEvent, RegisterFrame,
                                      RegisterScript)
 from common.testing.dto_builders import a_scoring
+from common.testing.scoring_builders import a_consort_scoring
 from planner import register_frame_load, register_rank_rows
 from planner.register_frame_draw import draw_frame, _feasibility_violations
 from planner.register_frame_load import load_register_frame
@@ -33,6 +34,7 @@ from tests.formed_scoring import formed
 # The two-hand harpsichord of `a_scoring` on its shipped formation: parts upper/lower read the artefact rows
 # upper/lower, one body, so one clearance pair.
 _KEYBOARD: Scoring = formed(a_scoring(), formation="keyboard_2")
+_PRELUDES = load_register_frame(slice_name="preludes")
 
 
 # ---- domain type invariants -------------------------------------------------
@@ -667,24 +669,61 @@ def check_the_draw_refuses_by_name(scoring: Scoring, match: str) -> None:
         draw_frame(scoring=scoring, slice_name="preludes", total_bars=_DRAW_BARS, seed=1)
 
 
-def check_the_draw_refuses_a_three_row_artefact(tmp_path, monkeypatch) -> None:
-    """Must-reject: a 3-row artefact's middle row is KB3's; the draw refuses it by name even when the artefact keys
-    the hull blend (by id) and the formation's three parts claim its three rows one to one."""
-    raw = _frame3(population=3)
-    for i, entry in enumerate(raw["movements"], start=1):
-        del entry["movement"]
-        entry["id"] = i
-        for params in entry["rows"].values():     # the blended fields vary, so the hull blend has a range
-            params.update(home_sd=3.0 + i / 10, apex_h=10.0 + i / 10, apex_frac=0.4 + i / 100,
-                          gather=-3.0 + i / 10)
-    slice_dir = tmp_path / "s3"
-    slice_dir.mkdir()
-    (slice_dir / register_frame_load.REGISTER_FRAME_FILE).write_text(yaml.safe_dump(raw), encoding="utf-8")
-    monkeypatch.setattr(register_frame_load, "_MINED_DIR", tmp_path)
-    hands = a_scoring().assignments
-    three = formed(a_scoring(assignments={0: hands[0], 1: hands[0], 2: hands[1]}), formation="keyboard_3_rh")
-    with pytest.raises(AssertionError, match="a 3-row artefact's middle row"):
-        draw_frame(scoring=three, slice_name="s3", total_bars=_DRAW_BARS, seed=1)
+def check_the_three_row_frame_draws_every_part() -> None:
+    """KB3.5: the 3-row artefact (preludes_3v, catalogue-triple keyed, #0484) blends and draws on keyboard_3 (consort
+    harpsichord3_free, the middle hand-free): three homes, the middle between the outers, each adjacent gap at or above
+    its pair floor, the apex height drawn for every part."""
+    from planner.register_frame_floors import pair_clearance
+    three = a_consort_scoring(consort="harpsichord3_free")
+    artefact = load_register_frame(slice_name="preludes_3v")
+    floors = (pair_clearance(artefact=artefact, upper_row="upper", lower_row="middle"),
+              pair_clearance(artefact=artefact, upper_row="middle", lower_row="lower"))
+    for seed in range(1, 13):
+        frame = draw_frame(scoring=three, slice_name="preludes_3v", total_bars=_DRAW_BARS, seed=seed)
+        upper, middle, lower = (frame.home[p].centre for p in (0, 1, 2))
+        assert upper - middle >= floors[0] and middle - lower >= floors[1], (seed, upper, middle, lower)
+        assert set(frame.apex.midi_by_voice) == set(frame.gather.target_by_voice) == {0, 1, 2}, seed
+
+
+def check_the_pair_floor_is_bachs_tightest_gap_where_it_is_under_the_house_clearance() -> None:
+    """Bach's 3-voice preludes set the middle 6.3 under the upper at the tightest (BWV 936) and 6.4 over the lower
+    (BWV 883), so the pairs floor there, unrounded; the 2-row preludes' tightest gap is 9.0, so their floor stays the house 8 --
+    the 2-row frame is unchanged."""
+    from planner.register_frame_floors import pair_clearance
+    three = load_register_frame(slice_name="preludes_3v")
+    assert round(pair_clearance(artefact=three, upper_row="upper", lower_row="middle"), 3) == 6.272
+    assert round(pair_clearance(artefact=three, upper_row="middle", lower_row="lower"), 3) == 6.406
+    assert pair_clearance(artefact=_PRELUDES, upper_row="upper", lower_row="lower") == 8
+
+
+def check_a_middle_home_under_its_pair_floor_is_infeasible() -> None:
+    """REJECT: homes 6.2 apart on keyboard_3's upper-middle pair fall under Bach's tightest (6.272): rung 0 names the
+    pair -- a floor rounded down to 6 would have admitted them."""
+    three = a_consort_scoring(consort="harpsichord3_free")
+    frame = RegisterFrame(home={0: HomeBand(70.0, 2), 1: HomeBand(63.8, 2), 2: HomeBand(52.0, 2)},
+                          shape={0: "flat", 1: "flat", 2: "flat"}, opening={0: 0, 1: 0, 2: 0},
+                          apex=ApexSpan(1, _DRAW_BARS, {0: 80, 1: 72, 2: 60}),
+                          gather=GatherSpec(bars_from_end=3, target_by_voice={0: 68, 1: 62, 2: 47}), home_shift=None)
+    violations = _feasibility_violations(frame=frame, scoring=three, total_bars=_DRAW_BARS,
+                                         artefact=load_register_frame(slice_name="preludes_3v"))
+    assert any("home clearance v0-v1 below its pair floor 6.27" in v for v in violations), violations
+    assert not any("v1-v2" in v for v in violations), violations
+
+
+def check_a_three_row_artefact_on_two_parts_is_refused() -> None:
+    """REJECT: the parts claim the rows one to one, so a 2-part formation cannot draw the 3-row frame."""
+    with pytest.raises(AssertionError, match="a frame frames every part and every row"):
+        draw_frame(scoring=_KEYBOARD, slice_name="preludes_3v", total_bars=_DRAW_BARS, seed=1)
+
+
+def check_a_triple_keyed_artefact_blends_in_artefact_order() -> None:
+    """The hull never reads a movement's id: a triple-keyed artefact's axes rows carry None, one per movement in
+    artefact order -- the order the frame maps its dominant source back by."""
+    from planner.register_frame_axes import register_axes
+    artefact = load_register_frame(slice_name="preludes_3v")
+    axes = register_axes(artefact=artefact)
+    assert [r.movement_id for r in axes.movements] == [None] * len(artefact.movements)
+    assert [r.work for r in axes.movements] == [m.work for m in artefact.movements]
 
 
 def check_a_duo_and_a_keyboard_draw_the_same_homes_on_the_same_bands() -> None:
@@ -712,11 +751,11 @@ def check_the_home_clearance_binds_one_bodys_adjacent_parts_only() -> None:
     reordered keyboard the pair is (1, 0), so part 0 sitting above part 1 is refused under that name."""
     close = _close_homes(62.0, 58.0)
     assert any("home clearance v0-v1" in v for v in _feasibility_violations(
-        frame=close, scoring=_KEYBOARD, total_bars=_DRAW_BARS))
+        frame=close, scoring=_KEYBOARD, total_bars=_DRAW_BARS, artefact=_PRELUDES))
     assert not any("clearance" in v for v in _feasibility_violations(
-        frame=close, scoring=formed(a_scoring(), formation="duo_2"), total_bars=_DRAW_BARS))
+        frame=close, scoring=formed(a_scoring(), formation="duo_2"), total_bars=_DRAW_BARS, artefact=_PRELUDES))
     assert any("home clearance v1-v0" in v for v in _feasibility_violations(
-        frame=_close_homes(58.0, 54.0), scoring=_lower_part_first(), total_bars=_DRAW_BARS))
+        frame=_close_homes(58.0, 54.0), scoring=_lower_part_first(), total_bars=_DRAW_BARS, artefact=_PRELUDES))
 
 
 # ---- rung-0 feasibility rejects (S12.2 B.5; finding #0335 / #0338) ----------
@@ -732,7 +771,7 @@ def check_feasibility_flags_an_over_ceiling_apex() -> None:
         shape={0: "flat", 1: "flat"}, opening={0: 0, 1: 0},
         apex=ApexSpan(1, 40, {0: ceiling + 5, 1: 60}),
         gather=GatherSpec(bars_from_end=3, target_by_voice={0: 68, 1: 47}), home_shift=None)
-    violations = _feasibility_violations(frame=frame, scoring=scoring, total_bars=40)
+    violations = _feasibility_violations(frame=frame, scoring=scoring, total_bars=40, artefact=_PRELUDES)
     assert any("apex v0" in v and "over ceiling" in v for v in violations), violations
 
 

@@ -134,13 +134,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   `tools/promote_part_homes.py`; stage O), read for a `mined` home (one part's positions) and a `mined` gap (one
   pair's p90);
 - `register_frame_load.py`, `register_rank_rows.py`,
-  `register_frame_axes.py`, `register_frame_draw.py` — the register hull artefact in the ROW schema (`rows:
+  `register_frame_axes.py`, `register_frame_draw.py`, `register_frame_floors.py` — the register hull artefact in the ROW schema (`rows:
   [upper, lower]`, keyed by the row names a formation's `artefact_row` homes read, the first row carrying the apex
   span; the parts core's K7, nvoice_parts.md S10.6 items 70-71; one loader at every N, the seam bounds per row
   from three rows; the promoted 3-row `data/mined/preludes_3v/register_frame.yaml` is read here too since S2.2,
   the S0 census tools with it; the file name every slice holds it under is stated once, `REGISTER_FRAME_FILE`),
   its hull axes, and the per-piece frame drawn from it by PART (each part on its declared row, the salt its part
-  index; the home clearance over `Formation.order_pairs()`; a 3-row artefact refused until KB3). The S2 rank
+  index; the home clearance over `Formation.order_pairs()`, each pair at its own floor -- 8, or Bach's tightest home
+  gap of the pair where tighter, `register_frame_floors`; the 3-row artefact drawn since KB3.5, its movements keyed by
+  catalogue triple and mapped back by position). The S2 rank
   fields (runner-state homes and bars, phi, bar-median home and reach, the outer gap, the rank floors) and
   `register_rows_inner.py` that parsed them left the engine at the parts core's K8 (S9.1 S43-S44): they are
   staged in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, read by the kept census tools only

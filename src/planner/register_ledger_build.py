@@ -39,7 +39,7 @@ def reach_bounds(*, artefact: RegisterArtefact) -> dict[str, int]:
     bounds = artefact.seam_bounds
     assert bounds and all(b.p99 is not None for b in bounds.values()), (
         f"{artefact.slice_name}: reach_bounds reads the corpus-wide seam bounds of a 2-row artefact, every kind "
-        f"measured; a 3-row artefact's per-row bounds (row_seam_bounds) are read from KB3")
+        f"measured; a 3-row artefact's per-row bounds (row_seam_bounds) are read from KB3.8, with the three-row script")
     cont = round(bounds["continuation"].p99)
     return {
         "continuation": cont,

@@ -47,12 +47,10 @@ def marginal(*, artefact: RegisterArtefact, field: str, row: str) -> list[float]
 
 
 def register_axes(*, artefact: RegisterArtefact) -> PlannerAxes:
-    """The artefact as a PlannerAxes: one MovementRow per movement over `columns(artefact.rows)`. A movement is keyed
-    by its id: a triple-keyed artefact (#0484; the 3-row preludes_3v) keys no hull blend yet, its draw built with
-    the stage that first reads one (preludes_3v's middle row: KB3, nvoice_parts.md S6.2)."""
-    assert all(m.movement_id is not None for m in artefact.movements), (
-        f"{artefact.slice_name}: a movement without an id cannot key the hull blend yet -- a triple-keyed artefact "
-        f"(#0484; preludes_3v) is drawn from the stage that first reads it (KB3, nvoice_parts.md S6.2)")
+    """The artefact as a PlannerAxes: one MovementRow per movement over `columns(artefact.rows)`, IN ARTEFACT ORDER
+    (the frame maps its dominant source back by that position, `register_frame_draw._dominant_movement`). A movement
+    carries its id, or None where the artefact keys movements by catalogue triple (#0484; the 3-row preludes_3v,
+    drawn from KB3.5): the hull blend never reads the id."""
     spec = columns(artefact.rows)
     cols = [marginal(artefact=artefact, field=f, row=r) for f, r, _ in spec]
     decls = tuple(AxisDecl(name=f"{f}_{r}", kind="scalar", draw=draw, condition="", lo=min(col), hi=max(col))

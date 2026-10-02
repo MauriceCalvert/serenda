@@ -9,18 +9,19 @@ The draw loops the scoring formation's parts in part order, each on the artefact
 {kind: artefact_row, row}`: the row is named by DATA, never "rank i on seat i"), and a part's salt is its base +
 REG_VOICE_SALT_STRIDE x its PART index (the rank index it replaced: part 0 read the top rank, so the draw is the
 same). The apex span and the quantile-drawn apex_h/opening belong to the part whose row is the artefact's first
-(`RegisterArtefact.apex_row`). A 3-row artefact is refused: its middle row is drawn from KB3. `apex_h` is
+(`RegisterArtefact.apex_row`). A 3-row artefact (preludes_3v) draws its middle row the same way (KB3.5). `apex_h` is
 de-trended: the residual is drawn/blended and the piece's own log-length trend added back (S11.8). `shape` comes
 from the max-weight movement (categorical). `home_shift` is None at S1 (M1 does not yet attest bimodality). Rung 0 (design S4.2): a
 bounded conditioned redraw over a sub-seed, then a throw naming the infeasible field; the home clearance binds
-each `Formation.order_pairs()` pair (adjacent parts of one body), never two players (S10.6 item 72).
+each `Formation.order_pairs()` pair (adjacent parts of one body), never two players (S10.6 item 72), at the pair's
+own floor (`register_frame_floors.pair_clearance`: the house clearance, or Bach's tightest home gap where tighter).
 """
 import math
 
 from axis_draw.axis_artefact import MovementRow, PlannerAxes
 from axis_draw.axis_hull import blend_vectors
 from axis_draw.axis_streams import axis_rng
-from common.constants import (CLOSE_LEAD_IN_BARS, FIGURATION_SUPPORT_CLEARANCE,
+from common.constants import (CLOSE_LEAD_IN_BARS,
                               REG_VOICE_SALT_STRIDE, SEED_AXIS_HULL_SALT, SEED_REG_APEX_SALT,
                               SEED_REG_HOME_SALT, SEED_REG_OPENING_SALT)
 from common.constants_formation import HOME_ARTEFACT_ROW
@@ -28,11 +29,11 @@ from common.domain import Scoring
 from common.domain_formation import Formation
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
 from planner.register_frame_axes import marginal, register_axes
+from planner.register_frame_floors import pair_clearance
 from planner.register_frame_load import RegisterArtefact, load_register_frame
 from planner.register_frame_quantile import band_nearest_mode, quantile_draw
 from planner.register_rank_rows import RegisterMovement
 
-_DRAWN_ROWS: int = 2              # the row count the draw draws; a 3-row artefact's middle row is KB3's
 _FRAME_REDRAW_LIMIT: int = 8      # rung-0 bounded redraw budget (design S4.2)
 _REDRAW_STRIDE: int = 10_000      # sub-seed offset per redraw attempt
 
@@ -45,7 +46,7 @@ def draw_frame(*, scoring: Scoring, slice_name: str, total_bars: int, seed: int)
     for attempt in range(_FRAME_REDRAW_LIMIT):
         frame = _draw(artefact=artefact, axes=axes, scoring=scoring, total_bars=total_bars,
                       seed=seed + attempt * _REDRAW_STRIDE)
-        violations = _feasibility_violations(frame=frame, scoring=scoring, total_bars=total_bars)
+        violations = _feasibility_violations(frame=frame, scoring=scoring, total_bars=total_bars, artefact=artefact)
         if not violations:
             return frame
     assert False, (
@@ -57,7 +58,7 @@ def _draw(*, artefact: RegisterArtefact, axes: PlannerAxes, scoring: Scoring, to
           seed: int) -> RegisterFrame:
     blended, sources, weights = blend_vectors(
         rng=axis_rng(seed=seed, salt=SEED_AXIS_HULL_SALT), axes=axes)
-    dominant = _dominant_movement(artefact=artefact, sources=sources, weights=weights)
+    dominant = _dominant_movement(artefact=artefact, axes=axes, sources=sources, weights=weights)
     trend = artefact.apex_h_log_slope * math.log(total_bars)
     apex_row = artefact.apex_row
     home, shape, opening, apex_midi, gather = {}, {}, {}, {}, {}
@@ -109,18 +110,21 @@ def _part_rows(*, artefact: RegisterArtefact, scoring: Scoring) -> tuple[tuple[i
         f"{where} reads rows {list(rows)} on a scoring seating {sorted(scoring.assignments)}; the artefact carries "
         f"{list(artefact.rows)} -- a frame frames every part and every row, one row per seated part, so a "
         f"{len(rows)}-part genre points register_slice at a {len(rows)}-row artefact")
-    assert len(artefact.rows) == _DRAWN_ROWS, (
-        f"{where}: rows {list(artefact.rows)} -- the frame draw draws a {_DRAWN_ROWS}-row artefact; a 3-row "
-        f"artefact's middle row is drawn from KB3, as the middle part's own artefact_row home (nvoice_parts.md "
-        f"S2.4 ex. 2)")
     return tuple(enumerate(rows))
 
 
-def _dominant_movement(*, artefact: RegisterArtefact, sources: tuple[MovementRow, ...],
+def _dominant_movement(*, artefact: RegisterArtefact, axes: PlannerAxes, sources: tuple[MovementRow, ...],
                        weights: tuple[float, ...]) -> RegisterMovement:
-    """The max-weight source movement (categorical shape draw, S12.2 B.3)."""
-    dominant_id = sources[weights.index(max(weights))].movement_id
-    return next(m for m in artefact.movements if m.movement_id == dominant_id)
+    """The max-weight source movement (categorical shape draw, S12.2 B.3), mapped back by its POSITION among the
+    axes' rows, which `register_axes` builds one per artefact movement in artefact order -- a triple-keyed artefact's
+    rows carry no id (#0484), and for an id-keyed one the position names the same movement as its unique id."""
+    dominant = sources[weights.index(max(weights))]
+    positions = [i for i, row in enumerate(axes.movements) if row is dominant]
+    assert len(positions) == 1 and len(axes.movements) == len(artefact.movements), (
+        f"{artefact.slice_name}: the hull's dominant source is not one of the axes' rows (found at {positions}), or "
+        f"the axes hold {len(axes.movements)} rows for {len(artefact.movements)} movements -- the axes must be "
+        f"register_axes(artefact) itself")
+    return artefact.movements[positions[0]]
 
 
 def _home_centre(*, artefact: RegisterArtefact, row: str, scoring: Scoring, part: int, half_width: int,
@@ -153,7 +157,7 @@ def _apex_span(*, apex_shape: str, apex_frac: float, total_bars: int,
 
 
 def _feasibility_violations(*, frame: RegisterFrame, scoring: Scoring,
-                            total_bars: int) -> list[str]:
+                            total_bars: int, artefact: RegisterArtefact) -> list[str]:
     compass = scoring.voice_compass()
     out: list[str] = []
     for voice, band in frame.home.items():
@@ -166,8 +170,12 @@ def _feasibility_violations(*, frame: RegisterFrame, scoring: Scoring,
     if not (1 <= frame.apex.bar_lo and frame.apex.bar_hi <= total_bars):
         out.append(f"apex bars {frame.apex.bar_lo}..{frame.apex.bar_hi} escape 1..{total_bars}")
     # The home clearance binds one body's adjacent parts (Formation.order_pairs(), upper first), never two
-    # players: a distinct-body pair may share a band (nvoice_parts.md S3.1 "Feasibility", S10.6 item 72).
-    for upper, lower in _formation_of(scoring=scoring).order_pairs():
-        if frame.home[upper].centre - frame.home[lower].centre < FIGURATION_SUPPORT_CLEARANCE:
-            out.append(f"home clearance v{upper}-v{lower} below FIGURATION_SUPPORT_CLEARANCE")
+    # players: a distinct-body pair may share a band (nvoice_parts.md S3.1 "Feasibility", S10.6 item 72), each pair
+    # at its own floor (`register_frame_floors.pair_clearance`, KB3.5).
+    formation = _formation_of(scoring=scoring)
+    for upper, lower in formation.order_pairs():
+        floor = pair_clearance(artefact=artefact, upper_row=formation.parts[upper].home.row,
+                               lower_row=formation.parts[lower].home.row)
+        if frame.home[upper].centre - frame.home[lower].centre < floor:
+            out.append(f"home clearance v{upper}-v{lower} below its pair floor {floor:.2f}")
     return out

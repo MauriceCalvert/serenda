@@ -33,7 +33,7 @@ class AxisDecl:
 class MovementRow:
     """One movement's whole parameter vector -- the unit R5 forbids drawing from alone."""
 
-    movement_id: int                    # tMovement.id, corpus-generation-scoped
+    movement_id: int | None             # tMovement.id, corpus-generation-scoped; None: a triple-keyed artefact (#0484)
     work:        str                    # the witness-group key (S6.7)
     metre:       tuple[int, int]        # the movement's own metre
     vector:      tuple[float, ...]      # one value per PlannerAxes.axes entry, same order

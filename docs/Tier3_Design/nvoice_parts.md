@@ -594,7 +594,10 @@ One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[i
 - **Feasibility.** Today it demands `home[voices[0]] - home[voices[-1]] >= FIGURATION_SUPPORT_CLEARANCE`
   (`:144-147` at `59549d1fe`; as built, `:169-171`; the clearance is 8, `common/constants_figuration.py:291`). It
   becomes: for every `order_pairs()` pair, the upper home clears the lower by the clearance. Distinct-body pairs get
-  no clearance: they may share a band.
+  no clearance: they may share a band. **As built at KB3.5** (`planner/register_frame_floors.pair_clearance`): the
+  pair's clearance is 8, or Bach's tightest home gap for that pair of rows where it is tighter -- the 3-row
+  preludes put the middle home 6.27 under the upper at the tightest (median 7.0, 9 of 13 under 8), so 8 would
+  refuse most Bach-like frames; both 2-row artefacts' tightest gaps clear 8 (9.0, 15.4), so N=2 is unchanged.
 
 ### 3.2 What replaces phi
 
@@ -1269,7 +1272,7 @@ What keeps a part identifiable when timbre cannot (PT §1.1 amended):
 | order | "index 0 = highest" (`common/voice_layout.py:56-61`) | `BodySpec.order` | every order row, side contract and crossing check (§5.1-§5.2) |
 | span | `R8_HAND_SPAN = 12` (`constants_texture.py:121`) | `BodySpec.hand_span` (R8, ruled) | `body_reach` in `playability/playability_body_reach.py`, which keeps the reach machinery of `playability_inner_seat` and drops its "inner seat" framing (S2 fates) [S46] -- as built at K8 `body_reach(*, instrument, hand_span)`, the caller stating the span (the kept census tools pass `R8_HAND_SPAN`); reading it off the formation's body, `BodySpec.hand_span`, is KB3's (§10.6 item 80); and `hand_of(window, seats, body)`, which assigns a hand-free part to a hand per chord window and refuses an unplayable vertical |
 | staves | grand staff, <= 2 natives per staff (`output/staff_home_planned.py`, R18) | `BodySpec.staves: grand`, `staff_of` | `output/staff_layout.config_for` (`output/staff_layout.py:27-35`) reads bodies from the formation; staff homes read `staff_of` [S90] |
-| clearance 8 | `FIGURATION_SUPPORT_CLEARANCE` (`constants_figuration.py:302`) | unchanged constant, read only for `order_pairs()` | the order rows |
+| clearance 8 | `FIGURATION_SUPPORT_CLEARANCE` (`constants_figuration.py:302`) | unchanged constant, read only for `order_pairs()` | the order rows; the frame's HOME clearance per pair is `min(8, Bach's tightest home gap of the pair)` (KB3.5, §3.1 Feasibility) |
 | root pin on the left hand | `root_pin.py:84` reads `layout.bass` | `function: foundation` | `formation.foundation()` (built at K6: `root_pin._foundation`) |
 
 The instrument's general hand span (`span: 10` per hand in the instrument file) stays the instrument's. `hand_span`
