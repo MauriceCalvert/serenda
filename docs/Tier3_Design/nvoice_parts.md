@@ -769,6 +769,7 @@ to its predecessor is an answer inside the turn, and an episode keeps the curren
 answer; the woven Form's episodes are labels). Census, 24 trio seeds (T1, `census.md`): 0 refused, every part a 2+
 bar turn in 24/24, 1.5 lead changes per 10 bars, an exact A-B-C cycle in every seed (O7). On the WOVEN path a stretto event's lead is FIXED at source to the foundation (T1d.2a: the weave seats one stretto geometry; `planner/entry_event_treatments.py` states each event's treatment before the leads, `rotation_order(fixed=)` rotates around it), so the planned and sounded stretto leads agree; O1 (published 010) stays his. Design: `output/nvoice_parts/t1/
 design.md` S15.)*
+*(O7 ANSWERED 2026-10-02 for the organ trio: "manuals lead, pedal guaranteed a turn", not an equal cycle. Built dark as the lead strategy `lines_lead` (`planner/lead_lines_plan.py`, stage O): the same rotation law over the formation's eligible parts, the foundation seatable only at an event fixed to it -- the woven stretto's, else ONE development event drawn first on the lead stream when the law left it no two-bar turn (never the recap) -- and REFUSED (L030) where no event can give it one. The trio sonata keeps `rotation` until he widens the ruling. Both strategies are `ROTATION_LEAD_STRATEGIES`: the emitter emits the law's turns under either.)*
 
 **When: only at an event the Form already makes.** `planner/lead_events.py: lead_events(plan)` lists the bars at
 which the Form already changes something a listener hears, with the material each offers:

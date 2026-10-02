@@ -10,7 +10,7 @@ original single-list construction and evaluation order exactly.
 import logging
 from fractions import Fraction
 
-from common.constants import LEAD_STRATEGY_DEFAULT, LEAD_STRATEGY_ROTATION
+from common.constants import LEAD_STRATEGY_DEFAULT, LEAD_STRATEGY_LINES_LEAD, ROTATION_LEAD_STRATEGIES
 from common.domain import (
     CadenceSpec,
     DevelopmentPlan,
@@ -32,6 +32,7 @@ from planner.entry_planner_spans import (
     exposition_slots,
 )
 from planner.entry_event_treatments import event_treatments
+from planner.lead_lines_plan import lines_lead_schedule
 from planner.lead_rotation_plan import rotation_schedule
 from rng import RngSource
 
@@ -139,15 +140,19 @@ def plan_entries(
     # law over the development's caused bars and the recap, fixed before any lead.
     stated: tuple[str, ...] = event_treatments(
         development=development, ledger=ledger, cadences=cadences, key_journey=key_journey,
-        entry_bars=entry_bars) if woven and lead_strategy == LEAD_STRATEGY_ROTATION else ()
+        entry_bars=entry_bars) if woven and lead_strategy in ROTATION_LEAD_STRATEGIES else ()
     woven_strettos: dict[int, int] = {
         i: scoring.formation.foundation() for i, treatment in enumerate(stated) if treatment == "stretto"}
-    lead_schedule: LeadSchedule = rotation_schedule(
-        exposition=exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars),
-        events=[c.bar for c in development.causes] + [
-            _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)],
+    rotating_exposition = exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars)
+    rotating_events: list[int] = [c.bar for c in development.causes] + [
+        _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)]
+    lead_schedule: LeadSchedule = lines_lead_schedule(
+        exposition=rotating_exposition, events=rotating_events, formation=scoring.formation, rng=lead_rng,
+        fixed=woven_strettos, body_end=total_bars + 1,
+    ) if lead_strategy == LEAD_STRATEGY_LINES_LEAD else rotation_schedule(
+        exposition=rotating_exposition, events=rotating_events,
         formation=scoring.formation, rng=lead_rng, fixed=woven_strettos,
-    ) if lead_strategy == LEAD_STRATEGY_ROTATION else plan_lead_schedule(
+    ) if lead_strategy in ROTATION_LEAD_STRATEGIES else plan_lead_schedule(
         entry_voice_order=entry_voice_order,
         strategy=lead_strategy,
         rng=lead_rng,

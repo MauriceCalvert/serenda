@@ -158,7 +158,14 @@ SPIN_DEVICE_FAMILIES: frozenset[str] = SPUN_FIGURE_FAMILIES - {FIGURE_FAMILY_COR
 # `rotation` (T1b.2, nvoice_parts.md S4.2): the longest-waiting part leads at the Form's own events, turns drawn from
 # the formation's `tenure`; refused on a formation that states none (`planner.lead_rotation_plan`).
 LEAD_STRATEGY_ROTATION: str = "rotation"
-VALID_LEAD_STRATEGIES: frozenset[str] = frozenset({"round_robin", "woven", LEAD_STRATEGY_ROTATION})
+# `lines_lead` (stage O, his ruling O7 of 2026-10-02: the manuals lead, the pedal is guaranteed a turn): the
+# formation's line parts rotate under the rotation law and its foundation leads only at an event fixed to it, at
+# least one turn per piece (`planner.lead_lines_plan`).
+LEAD_STRATEGY_LINES_LEAD: str = "lines_lead"
+# The strategies whose leads the rotation law draws, so whose owner turns are the law's (T1b.2).
+ROTATION_LEAD_STRATEGIES: frozenset[str] = frozenset({LEAD_STRATEGY_ROTATION, LEAD_STRATEGY_LINES_LEAD})
+VALID_LEAD_STRATEGIES: frozenset[str] = frozenset(
+    {"round_robin", "woven", LEAD_STRATEGY_ROTATION, LEAD_STRATEGY_LINES_LEAD})
 LEAD_STRATEGY_DEFAULT: str = "round_robin"
 
 # Imitative-model knob vocabularies (the subject/answer geometry the
