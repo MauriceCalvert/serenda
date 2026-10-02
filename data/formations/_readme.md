@@ -82,7 +82,10 @@ Changing the first row's instrument or actuator therefore moves every keyboard a
 **Keys** (every one required unless marked): `schema: formation`, `name` (= the file stem), `why`, `parts`
 (each `{name, body, function: line | foundation, band: body | own, label, home}`, plus an optional `pace: [num,
 den]` -- the shortest inter-onset the part plays, at most a crotchet; the weave sounds every line but a full subject
-statement on that grid, `WeaveComplex.pace_for`, O.1b; only `organ_trio`'s pedal states one), `bodies` (each `{order,
+statement on that grid, `WeaveComplex.pace_for`, O.1b; only `organ_trio`'s pedal states one; and an optional
+`apex_above: N` -- the weave caps the part's planned apex at its DRAWN home plus N semitones, so parts sharing one
+instrument keep their own registers, fugue4 W-3, Bach's four-voice WTC fugues reaching a median 7 above each voice's
+median at their p95; only the four-voice formations state it), `bodies` (each `{order,
 hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_gap: {kind: mined | bound, ...}}`),
 `eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling), `presence:
 {tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`, and optionally `tenure: [lo, hi]` and

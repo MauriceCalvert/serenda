@@ -58,10 +58,12 @@ def register_dicts(
 
 def planned_apex(*, cx: WeaveComplex, register_apex: dict[int, int]) -> dict[int, int]:
     """The per-voice register apex clamped to the compass ceiling -- the top note the dramaturgic
-    arch reaches in each voice, never above what the instrument can sound. The seat honours it
+    arch reaches in each voice, never above what the instrument can sound -- and, for a part whose formation states
+    `apex_above`, never above its drawn home plus that (``WeaveComplex.home_apex``, fugue4 W-3). The seat honours it
     (``weave_place.seat_to_apex``) and the perforation check reads it (``weave_register_check``); the
     two share this one definition so they never drift."""
-    return {v: min(register_apex[v], cx.compass[v][1]) for v in cx.parts.order}
+    return {v: min(register_apex[v], cx.compass[v][1], cx.home_apex.get(v, cx.compass[v][1]))
+            for v in cx.parts.order}
 
 
 def complex_from_scoring(
@@ -75,5 +77,9 @@ def complex_from_scoring(
     parts: WeaveParts = weave_parts(scoring)
     paced = {} if scoring.formation is None else {
         i: p.pace for i, p in enumerate(scoring.formation.parts) if p.pace is not None and i in voices}
+    # A part's home apex (fugue4 W-3): its drawn home -- the centre `window` read -- plus its `apex_above`.
+    home_apex = {} if scoring.formation is None else {
+        i: centres[i] + p.apex_above for i, p in enumerate(scoring.formation.parts)
+        if p.apex_above is not None and i in voices}
     return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts,
-                     veto=weave_veto(scoring), pace=paced)
+                     veto=weave_veto(scoring), pace=paced, home_apex=home_apex)

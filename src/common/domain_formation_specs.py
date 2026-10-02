@@ -37,6 +37,10 @@ class PartSpec:
     # in the part on that grid (`weave_place.realize_line`). None: the line's own rhythm (every part but the organ
     # pedal, whose Bach pedal walks in quavers: output/nvoice_parts/o/design.md S11).
     pace: Fraction | None = None
+    # The part's APEX ABOVE ITS HOME (fugue4 W-3): the weave's planned apex is capped at the part's DRAWN home plus
+    # this many semitones (`weave_register.planned_apex`), so parts sharing one instrument keep their own registers.
+    # None: the arc's apex alone (every formation but the four-voice fugue's).
+    apex_above: int | None = None
 
 
 @dataclass(frozen=True)

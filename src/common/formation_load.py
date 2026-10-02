@@ -8,7 +8,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
-from common.constants_formation import FORMATION_SCHEMA, FORMATIONS_DIR
+from common.constants_formation import FORMATION_SCHEMA, FORMATIONS_DIR, HOME_KINDS_DRAWN
 from common.domain_formation import BodySpec, Formation, GapSource, HomeGroup, HomeSource, PartSpec, PresenceSpec
 from common.formation_rules import validate
 
@@ -54,11 +54,25 @@ def _pace(raw: object, where: str) -> Fraction:
     return pace
 
 
+def _apex_above(raw: object, home: HomeSource, where: str) -> int:
+    """A part's `apex_above`: a positive whole number of semitones over its DRAWN home (a home the formation does not
+    draw has no centre to measure from)."""
+    assert isinstance(raw, int) and not isinstance(raw, bool) and raw > 0, (
+        f"{where}: `apex_above` must be a positive whole number of semitones over the part's home, got {raw!r}")
+    assert home.kind in HOME_KINDS_DRAWN, (
+        f"{where}: `apex_above` measures from a DRAWN home ({sorted(HOME_KINDS_DRAWN)}), but this part's home is "
+        f"{home.kind!r}; draw the home or drop the key")
+    return raw
+
+
 def _part(raw: object, where: str) -> PartSpec:
-    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace"}))
+    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace", "apex_above"}))
+    home: HomeSource = _home(d["home"], f"{where} home")
     return PartSpec(name=str(d["name"]), body=str(d["body"]), function=str(d["function"]), band=str(d["band"]),
-                    home=_home(d["home"], f"{where} home"), label=str(d["label"]),
-                    pace=None if "pace" not in d else _pace(d["pace"], f"{where} pace"))
+                    home=home, label=str(d["label"]),
+                    pace=None if "pace" not in d else _pace(d["pace"], f"{where} pace"),
+                    apex_above=None if "apex_above" not in d else _apex_above(d["apex_above"], home,
+                                                                             f"{where} apex_above"))
 
 
 def _body(name: str, raw: object, where: str) -> BodySpec:

@@ -15,15 +15,28 @@ octave. It sits in the lane on its own side of its sounding
 neighbours, under its planned apex and inside its band, within an octave of its own previous note (#0430), and it is
 gated against the block before it is kept. A tone held into the next half bar is TIED, never re-struck.
 
-Where no lawful tone exists the part RESTS that half bar: the free part carries no device, so silence is its lawful
-answer -- unlike a march or stretto dwell, whose absence refuses the device that needs it (weaver_algorithm.md sec 9).
+A held tone also keeps CLEAR of the lines moving past it (W-4; Bob on fugue4 C/1, harpsichord and recorders: "the part
+holding long notes sits on, or a half-step from, the moving lines' turning notes"): no note of another part sounding
+during the hold may meet it in unison, nor a second away at a quaver or longer. A passing semiquaver still passes a
+held tone at a second, as Bach's lines pass his held voices.
+
+Where no lawful, clear tone exists the part RESTS that half bar: the free part carries no device, so silence is its
+lawful answer -- unlike a march or stretto dwell, whose absence refuses the device that needs it (weaver_algorithm.md
+sec 9).
 """
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import SupportSide, dwell_lane, dwell_note
-from weave.weave_note import Placed
+from weave.weave_dwell import SupportSide, degree_of, dwell_candidates, dwell_lane
+from weave.weave_gate import gate_faults
+from weave.weave_note import Placed, surface_sorted, to_notes
+
+# A held tone stays clear of a second (one or two semitones) against any other part's note of a quaver or longer
+# sounding during the hold; a shorter note passes it (W-4).
+_SECOND: int = 2
+_PASSING_LONGEST: Fraction = Fraction(1, 16)
 
 
 def _lane_ends(*, cx: WeaveComplex, voice: int, sounding: list[Placed]) -> tuple[int, int, SupportSide]:
@@ -37,6 +50,26 @@ def _lane_ends(*, cx: WeaveComplex, voice: int, sounding: list[Placed]) -> tuple
     if below:
         return max(below), max(below), "above"
     return min(above), min(above), "below"
+
+
+def _clear(pitch: int, moving: list[Placed]) -> bool:
+    """Whether a tone held at *pitch* stays clear of the *moving* notes sounding during its hold: no unison with any,
+    no second against one longer than a passing semiquaver (module docstring)."""
+    return not any(p.pitch == pitch or (abs(p.pitch - pitch) <= _SECOND and p.duration > _PASSING_LONGEST)
+                   for p in moving)
+
+
+def _held(*, cx: WeaveComplex, surface: list[Placed], pitches: list[int], onset: Fraction, duration: Fraction,
+          voice: int, prov: str) -> Placed | None:
+    """The first of *pitches* held in *voice* that keeps *surface* hard-fault clean under unbounded ranges (the lane
+    owns the register), or None."""
+    compass = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
+    for pitch in pitches:
+        note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
+                              degree=degree_of(cx.key, pitch), role="dwell", prov=prov, local_key=cx.key)
+        if not gate_faults(notes=to_notes(surface_sorted(surface + [note]), cx.key), metre=cx.metre, compass=compass):
+            return note
+    return None
 
 
 def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fraction, span: Fraction,
@@ -53,10 +86,12 @@ def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fr
         sounding: list[Placed] = [p for p in block if p.voice != voice and p.onset <= at < p.off]
         if sounding:
             upper, lower, side = _lane_ends(cx=cx, voice=voice, sounding=sounding)
-            note: Placed | None = dwell_note(
-                key=cx.key, metre=cx.metre, surface=block + out, harmony=[p.pitch for p in sounding], prev=prev,
-                lane=dwell_lane(band=cx.bands[voice], apex=apex, upper=upper, lower=lower, side=side),
-                onset=at, duration=length, voice=voice, prov=f"{prov}/free", fourths="over_bass")
+            moving: list[Placed] = [p for p in block if p.voice != voice and p.onset < at + length and p.off > at]
+            lawful: list[int] = dwell_candidates(
+                key=cx.key, harmony=[p.pitch for p in sounding], prev=prev, fourths="over_bass",
+                lane=dwell_lane(band=cx.bands[voice], apex=apex, upper=upper, lower=lower, side=side))
+            note: Placed | None = _held(cx=cx, surface=block + out, onset=at, duration=length, voice=voice,
+                                        prov=f"{prov}/free", pitches=[m for m in lawful if _clear(m, moving)])
             if note is not None and out and out[-1].off == at and out[-1].pitch == note.pitch:
                 out[-1] = replace(out[-1], duration=out[-1].duration + length)
             elif note is not None:

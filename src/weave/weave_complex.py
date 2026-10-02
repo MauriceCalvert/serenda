@@ -57,6 +57,10 @@ class WeaveComplex:
     # The OWNER of every body bar on a rotation-law plan (T1d.2f, set by the weaver from `FormalPlan.rotation_owners`):
     # a march copy's owner carries the running cell and never supports (`weave_march`). Empty: no rotation plan.
     owners: dict[int, int] = field(default_factory=dict)
+    # Each part's HOME APEX (fugue4 W-3): its drawn home plus its formation's `apex_above`, the cap
+    # `weave_register.planned_apex` puts on the arc's apex. Empty: every part's apex is the arc's (every formation but
+    # the four-voice fugue's).
+    home_apex: dict[int, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
@@ -206,7 +210,7 @@ def pair_material(pair: GeneratedSubjectPair) -> tuple:
 def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
     centres: dict[int, int], parts: WeaveParts, veto: WeaveVeto | None = None,
-    pace: dict[int, F] | None = None,
+    pace: dict[int, F] | None = None, home_apex: dict[int, int] | None = None,
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
     weave material (``pair_material``) and its parts, and nothing else."""
@@ -214,4 +218,4 @@ def from_pair(
     return WeaveComplex(
         lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
         key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto,
-        pace=dict(pace or {}))
+        pace=dict(pace or {}), home_apex=dict(home_apex or {}))

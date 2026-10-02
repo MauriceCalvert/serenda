@@ -15,13 +15,13 @@ why: >-
   left hand [29, 65]).
 parts:
   - {name: soprano, body: player_1, function: line, band: own, label: soprano,
-     home: {kind: bound, position: [0.500, 0.611], half_width: 5}}   # Bach soprano medians 71-75 on [53, 89]
+     home: {kind: bound, position: [0.500, 0.611], half_width: 5}, apex_above: 7}   # Bach soprano medians 71-75 on [53, 89]
   - {name: alto, body: player_2, function: line, band: body, label: alto,
-     home: {kind: bound, position: [0.583, 0.650], half_width: 5}}   # Bach alto medians 64-68 on [29, 89]
+     home: {kind: bound, position: [0.583, 0.650], half_width: 5}, apex_above: 7}   # Bach alto medians 64-68 on [29, 89]
   - {name: tenor, body: player_3, function: line, band: body, label: tenor,
-     home: {kind: bound, position: [0.450, 0.533], half_width: 5}}   # Bach tenor medians 56-61 on [29, 89]
+     home: {kind: bound, position: [0.450, 0.533], half_width: 5}, apex_above: 7}   # Bach tenor medians 56-61 on [29, 89]
   - {name: bass, body: player_4, function: foundation, band: own, label: bass,
-     home: {kind: bound, position: [0.556, 0.667], half_width: 5}}   # Bach bass medians 49-53 on [29, 65]
+     home: {kind: bound, position: [0.556, 0.667], half_width: 5}, apex_above: 7}   # Bach bass medians 49-53 on [29, 65]
 bodies:
   player_1: {order: [soprano], hand_span: null, staves: one, staff_of: {}}
   player_2: {order: [alto], hand_span: null, staves: one, staff_of: {}}

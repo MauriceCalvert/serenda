@@ -12,14 +12,14 @@ why: >-
   in quavers and states the subject as written (the organ trio's pace, O.1b).
 parts:
   - {name: soprano, body: player_1, function: line, band: own, label: soprano,
-     home: {kind: bound, position: [0.729, 0.813], half_width: 5}}   # Bach soprano medians 71-75 on [36, 84]
+     home: {kind: bound, position: [0.729, 0.813], half_width: 5}, apex_above: 7}   # Bach soprano medians 71-75 on [36, 84]
   - {name: alto, body: player_2, function: line, band: own, label: alto,
-     home: {kind: bound, position: [0.583, 0.667], half_width: 5}}   # Bach alto medians 64-68 on [36, 84]
+     home: {kind: bound, position: [0.583, 0.667], half_width: 5}, apex_above: 7}   # Bach alto medians 64-68 on [36, 84]
   - {name: tenor, body: player_3, function: line, band: own, label: tenor,
-     home: {kind: bound, position: [0.417, 0.521], half_width: 5}}   # Bach tenor medians 56-61 on [36, 84]
+     home: {kind: bound, position: [0.417, 0.521], half_width: 5}, apex_above: 7}   # Bach tenor medians 56-61 on [36, 84]
   - {name: bass, body: player_4, function: foundation, band: own, label: pedal,
      home: {kind: bound, position: [0.462, 0.615], half_width: 5},   # Bach pedal homes 48-52 on [36, 62]
-     pace: [1, 8]}
+     pace: [1, 8], apex_above: 7}
 bodies:
   player_1: {order: [soprano], hand_span: null, staves: one, staff_of: {}}
   player_2: {order: [alto], hand_span: null, staves: one, staff_of: {}}

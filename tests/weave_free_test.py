@@ -96,3 +96,28 @@ def check_a_complex_over_too_many_parts_is_refused() -> None:
     with pytest.raises(AssertionError):
         WeaveComplex(lines=(line, line, line), key="Am", metre=(4, 4), compass=wide, bands=wide,
                      centres=dict.fromkeys(range(6), 60), parts=six)
+
+
+def check_a_held_tone_keeps_clear_of_the_moving_lines() -> None:
+    """W-4: no unison with any note sounding during the hold, no second against one longer than a semiquaver."""
+    cx = _four_part()
+    block = entry_notes(cx=cx, order=(0, 1, FREE, 2), level=0, onset=Fraction(0), prov="t")
+    for note in free_support(cx=cx, block=block, voice=2, onset=Fraction(0), span=cx.lines[0].total,
+                             prev=None, prov="t"):
+        moving = [p for p in block if p.onset < note.off and p.off > note.onset]
+        assert all(p.pitch != note.pitch for p in moving)
+        assert all(abs(p.pitch - note.pitch) > 2 or p.duration <= Fraction(1, 16) for p in moving)
+
+
+def check_a_tone_the_lines_run_into_rests() -> None:
+    """REJECT: over a held A2/E3 dyad an upper line walks C4-D4-C4-D4 in quavers, so every lawful tone the narrow lane
+    offers (C4 alone) is met in unison or a second -- the free part rests rather than grind."""
+    cx = replace(_four_part(), bands={**_four_part().bands, 2: (59, 61)})
+    whole = Fraction(1)
+    eighth = Fraction(1, 8)
+    line = [Placed(pitch=60 + 2 * (i % 2), onset=i * eighth, duration=eighth, voice=1, degree=1, role="CS1",
+                   prov="t", local_key="Am") for i in range(8)]
+    block = line + [
+        Placed(pitch=69, onset=Fraction(0), duration=whole, voice=0, degree=1, role="S", prov="t", local_key="Am"),
+        Placed(pitch=45, onset=Fraction(0), duration=whole, voice=3, degree=1, role="CS2", prov="t", local_key="Am")]
+    assert free_support(cx=cx, block=block, voice=2, onset=Fraction(0), span=whole, prev=None, prov="t") == []
