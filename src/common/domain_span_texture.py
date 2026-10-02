@@ -52,8 +52,14 @@ class SeatRole:
     material: str
     cause: str
     target: int
+    # The YIELD seat fact (KB3.3, `planner.texture_yield`): this part, the outgoing lead of the hand-off into the turn
+    # this span opens, holds through the span's FIRST bar (<= 1 onset; fill 2 / fill 3 realise it, KB3.8).
+    first_bar_hold: bool = False
 
     def __post_init__(self) -> None:
+        assert type(self.first_bar_hold) is bool and not (self.first_bar_hold and self.role in (
+            SEAT_ROLE_RUNNER, SEAT_ROLE_TACET)), (
+            f"seat {self}: a first-bar hold is a sounding non-runner's (the outgoing lead held, S4.3 yield)")
         assert self.role in SEAT_ROLES, f"seat {self}: role outside {sorted(SEAT_ROLES)}"
         assert self.klass in SEAT_CLASSES, f"seat {self}: class outside {sorted(SEAT_CLASSES)}"
         assert self.material in SEAT_MATERIALS, f"seat {self}: material outside {sorted(SEAT_MATERIALS)}"

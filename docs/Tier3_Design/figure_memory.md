@@ -2090,10 +2090,14 @@ cell, the mark is absent and nothing bends to make it.
     is refused until a producer forces it. The lane's marks are those "the plan can GUARANTEE" (`nvoice_parts.md`
     S4.3), so a later hard spun palette cannot accept a mark no producer guarantees;
   - `entry` is refused on a spun preset until T1's `PresenceRest`;
-  - `yield` is refused until a texture plan guarantees it.
+  - `yield` is refused until a texture plan guarantees it *(as built at KB3.3: the texture plan guarantees it,
+    `planner.texture_yield`, so `yield` is admitted under `hard` and only there; the policy is per mark,
+    `marks.modes`)*.
 - **Must-reject fixtures:**
   - a preset without `handoffs`, or a `handoffs` key missing or extra;
-  - a `marks.mode` other than `report` at N=2, and `echo` under `hard`;
+  - a `marks.mode` other than `report` at N=2, and `echo` under `hard` *(as built at KB3.3: a mode PER MARK,
+    `marks.modes`, every one `report` at N=2; `yield` only under `hard`; a policy with a hard mark covers the new
+    formations, an all-report one the pre-core formations)*;
   - a `report` without provenance, or bound to a formation outside the preset's own *(as built: outside the
     formations the pre-core genres hold today, `texture_preset_handoffs._REPORT_FORMATIONS`, since a new formation's
     marks are `hard`; the preset's own formations are not cross-checked)*;

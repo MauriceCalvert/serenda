@@ -64,14 +64,15 @@ def _preset(*, name: str = _NAME) -> dict:
         "figure_carry": "line",
         "seat_targets": _SEATS,
         "provenance": "a synthetic fixture",
-        "handoffs": {"palette": ["echo"], "marks": {"mode": "report", "formations": ["keyboard_2"],
+        "handoffs": {"palette": ["echo"], "marks": {"modes": {"echo": "report"}, "formations": ["keyboard_2"],
                                                     "provenance": "a synthetic report"}},
     }
 
 
 # The hand-off policy as the domain type holds it, for the checks that build a TexturePreset directly (its parser's
 # own refusals are texture_preset_handoffs_test's).
-_HANDOFFS = HandoffPolicy(palette=("echo",), mode="report", formations=("keyboard_2",), provenance="a synthetic report")
+_HANDOFFS = HandoffPolicy(palette=("echo",), modes=(("echo", "report"),), formations=("keyboard_2",),
+                          provenance="a synthetic report")
 
 
 def _selectors() -> OwnerSelectors:
@@ -374,8 +375,8 @@ _REJECTS: list[tuple[str, Callable[[dict], None], str]] = [
     ("missing handoffs", _drop("handoffs"),
      f"keys {sorted(_TOP_KEYS - {'handoffs'})} != required {sorted(_TOP_KEYS)}"),
     ("a hard policy at N=2", _set("handoffs", {"palette": ["echo"], "marks": {
-        "mode": "hard", "formations": ["keyboard_2"], "provenance": "a synthetic report"}}),
-     "handoffs: marks mode 'hard' must be 'report' at N=2"),
+        "modes": {"echo": "hard"}, "formations": ["keyboard_2"], "provenance": "a synthetic report"}}),
+     "handoffs: mark 'echo' mode 'hard' must be 'report' at N=2"),
     # The Form's seat targets (nvoice_parts.md S3.3, K4): a required key naming ONE seat-target file on disk,
     # as text; the file itself is refused by its own loader (seat_targets_load_test).
     ("missing seat_targets", _drop("seat_targets"),

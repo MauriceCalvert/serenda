@@ -47,7 +47,7 @@ figure_carry: rotation
 handoffs:
   palette: [echo]
   marks:
-    mode: report
+    modes: {echo: report}
     formations: [keyboard_2, duo_2, one_player_2]
     provenance: >-
       N=2 hand-off marks are report (nvoice_parts.md S4.3): the approved arches are not re-planned for a mark.

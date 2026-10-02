@@ -184,7 +184,7 @@ def check_plan_texture_takes_no_stream() -> None:
     two-part piece never passes."""
     parameters = inspect.signature(plan_texture).parameters
     assert list(parameters) == ["figurations", "owners", "scoring", "base_subdivision", "seat_targets", "corun",
-                                "secondaries"], list(parameters)
+                                "secondaries", "handoffs"], list(parameters)
     assert {p.kind for p in parameters.values()} == {inspect.Parameter.KEYWORD_ONLY}
 
 

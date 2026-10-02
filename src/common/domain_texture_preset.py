@@ -16,6 +16,8 @@ from common.constants_texture import (
     FIGURE_CARRIES,
     CO_RUN_CAUSES,
     FIGURE_ENTRIES,
+    HANDOFF_MODE_HARD,
+    HANDOFF_MODES,
     HOLDER_REFERENCES,
     LAW_POPULATION_REFERENCE,
     OWNER_SELECTORS,
@@ -76,13 +78,23 @@ class OwnerSelectors:
 
 @dataclass(frozen=True)
 class HandoffPolicy:
-    """The marks a preset's plan may stamp on a hand-off (`palette`, HANDOFF_MARKS) and their policy (`mode`, hard or
-    report; a report names the `formations` it covers and its `provenance`): figure_memory.md S5. Parsed and refused,
-    the realisability table included, by `planner.texture_preset_handoffs`."""
+    """The marks a preset's plan may stamp on a hand-off (`palette`, HANDOFF_MARKS) and their policy PER MARK
+    (`modes`, (mark, hard | report) in palette order, KB3.3), the `formations` it covers and its `provenance`:
+    figure_memory.md S5. Parsed and refused, the realisability table included, by `planner.texture_preset_handoffs`."""
     palette: tuple[str, ...]
-    mode: str
+    modes: tuple[tuple[str, str], ...]
     formations: tuple[str, ...]
     provenance: str
+
+    def __post_init__(self) -> None:
+        assert [m for m, _mode in self.modes] == list(self.palette) and all(
+            mode in HANDOFF_MODES for _m, mode in self.modes), (
+            f"hand-off policy modes {self.modes} must give each palette mark {self.palette}, in order, one of "
+            f"{sorted(HANDOFF_MODES)}")
+
+    def hard(self, mark: str) -> bool:
+        """Whether *mark* is GUARANTEED by this policy (in its palette, under `hard`)."""
+        return dict(self.modes).get(mark) == HANDOFF_MODE_HARD
 
 
 @dataclass(frozen=True)

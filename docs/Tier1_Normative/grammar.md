@@ -415,10 +415,11 @@ CO_RUN_CAUSE    ::= "swell"                               # constants_texture.CO
 
 handoffs_block  ::= palette: [MARK+]                      # distinct
                     marks: marks_block
-MARK            ::= "echo" | "entry" | "yield"            # entry, yield: refused on a spun preset (no
-                                                          # producer yet); echo: under "report" only
-marks_block     ::= mode: "report" | "hard"               # "report" at N=2
-                    formations: [STRING+]                 # distinct formation names the policy covers
+MARK            ::= "echo" | "entry" | "yield"            # entry: refused on a spun preset (no producer
+                                                          # yet); echo: "report" only; yield: "hard" only (KB3.3)
+marks_block     ::= modes: {MARK: "report" | "hard"}      # one per palette mark (KB3.3); all "report" at N=2
+                    formations: [STRING+]                 # distinct; a policy with a "hard" mark covers the new
+                                                          # formations, an all-"report" one the pre-core ones
                     provenance: STRING                    # non-empty
 
 owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure law alternates them

@@ -86,7 +86,7 @@ from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
 from composition_model.device_schedule_stamps import stamp_spans
-from planner.echo_stamp import stamp_echo
+from planner.texture_yield import mark_handoffs
 from theory.metre import bar_length as metre_bar_length
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.span_render_loop import render_spans
@@ -381,11 +381,11 @@ class DeviceScheduleModel(CompositionModel):
         assert_body_sounds_as_planned(
             grid=harmonic_grid, body=body, key_journey=key_journey,
             metre=brief.metre, max_root_run=brief.body_max_root_run)
-        # The ECHO marks (figure_memory.md S5), read off fill 1's statements on the final spans (fill 1 ran as
-        # stamp_spans' last pass).
-        owners = stamp_echo(
-            owners=owners, figurations=figurations, palette=load_texture_preset(name=brief.texture).handoffs.palette,
-            bar_length=metre_bar_length(metre=brief.metre))
+        # The hand-off MARKS (figure_memory.md S5; KB3.3): echo read off fill 1's statements on the final spans (fill 1
+        # ran as stamp_spans' last pass), yield off the seat facts where the preset guarantees it.
+        owners = mark_handoffs(
+            owners=owners, figurations=figurations, policy=load_texture_preset(name=brief.texture).handoffs,
+            bar_length=metre_bar_length(metre=brief.metre), tracer=tracer)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
                          owner_schedule=owners, breath_plan=breath_plan, break_plan=body.break_plan)
 

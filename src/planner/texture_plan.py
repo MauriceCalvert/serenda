@@ -42,6 +42,8 @@ from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
+from common.domain_texture_preset import HandoffPolicy
+from planner.texture_yield import seat_handoffs
 from planner.texture_secondary import SECONDARY_FROM, SecondaryDraw, secondary_coins, secondary_seats
 
 
@@ -49,13 +51,15 @@ from planner.texture_secondary import SECONDARY_FROM, SecondaryDraw, secondary_c
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
     seat_targets: SeatTargets, corun: Mapping[int, CoRunMaterial] | None = None,
-    secondaries: SecondaryDraw | None = None,
+    secondaries: SecondaryDraw | None = None, handoffs: HandoffPolicy | None = None,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
     schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1); a co-run
     span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar. At three parts
     each span seats a SECONDARY too (KB3.6a, `planner.texture_secondary`), its role drawn on *secondaries*' stream --
-    which a two-part piece never passes and never draws."""
+    which a two-part piece never passes and never draws. Where the preset's *handoffs* guarantee `yield` (KB3.3), the
+    outgoing part of every hand-off the texture can hold is seated held through the incoming first bar
+    (`planner.texture_yield.seat_handoffs`) -- the texture pass's last word."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -79,7 +83,7 @@ def plan_texture(
     assert not unseated, (
         f"the spans at bars {unseated} seat voices other than the scoring's parts {parts}: a texture seats "
         f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
-    return stamped
+    return stamped if handoffs is None else seat_handoffs(figurations=stamped, owners=owners, policy=handoffs)
 
 
 def _draw_of(secondaries: SecondaryDraw | None) -> SecondaryDraw:

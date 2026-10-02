@@ -76,6 +76,10 @@ HANDOFF_MARK_ENTRY: str = "entry"
 HANDOFF_MARK_YIELD: str = "yield"
 HANDOFF_MARK_ECHO: str = "echo"
 HANDOFF_MARKS: frozenset[str] = frozenset({HANDOFF_MARK_ENTRY, HANDOFF_MARK_YIELD, HANDOFF_MARK_ECHO})
+# A mark's POLICY (KB3.3, per mark): guaranteed by its producer, or merely reported (nvoice_parts.md S4.2-S4.3).
+HANDOFF_MODE_HARD: str = "hard"
+HANDOFF_MODE_REPORT: str = "report"
+HANDOFF_MODES: frozenset[str] = frozenset({HANDOFF_MODE_HARD, HANDOFF_MODE_REPORT})
 
 # Whether a preset's texture closes on the held-foundation pre-cadence GATHER (a D.pedal before the close,
 # composition_model.device_schedule_gather): the idiom of the prelude family, a texture fact of the preset

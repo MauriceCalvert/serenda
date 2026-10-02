@@ -61,7 +61,7 @@ from planner.spun_runner_plan import plan_spun_runners
 from planner.texture_corun import stamp_corun
 from planner.texture_plan import plan_texture
 from planner.texture_secondary import SecondaryDraw, devices_of
-from planner.texture_preset_load import texture_seat_targets
+from planner.texture_preset_load import load_texture_preset, texture_seat_targets
 from register.span_frame import handover_bars
 from rng import RngSource
 from theory.metre import bar_length
@@ -94,7 +94,8 @@ def stamp_spans(
                                metre=brief.metre, schedule_type=brief.schedule_type)
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
                          seat_targets=seats, corun=corun,
-                         secondaries=SecondaryDraw(seed=brief.seed, devices=devices_of(blocks=blocks, figurations=spans)))
+                         secondaries=SecondaryDraw(seed=brief.seed, devices=devices_of(blocks=blocks, figurations=spans)),
+                         handoffs=load_texture_preset(name=brief.texture).handoffs)
     breaths = plan_breaths(
         ends=device_phrase_ends(figurations=spans, harmonic_grid=harmonic_grid, phrases=phrases, blocks=blocks,
                                 bar_length=bar_length(metre=brief.metre)),

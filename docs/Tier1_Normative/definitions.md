@@ -923,16 +923,17 @@ which chooses every statement of the piece before any window is built. A `voice_
 
 ### Handoffs
 
-`handoffs`: the hand-off MARKS a spun preset's plan may stamp on an owner turn, and their policy (`figure_memory.md`
-S5; `nvoice_parts.md` §4.3; the parts core's M1). Required, no default (L031); parsed by
-`planner.texture_preset_handoffs`, the palette read by `planner.echo_stamp` (each model hands it over).
+`handoffs`: the hand-off MARKS a spun preset's plan may stamp on an owner turn, and their policy PER MARK
+(`figure_memory.md` S5; `nvoice_parts.md` §4.3; the parts core's M1; KB3.3). Required, no default (L031); parsed by
+`planner.texture_preset_handoffs`, read by `planner.texture_yield` (`seat_handoffs` after the texture plan,
+`mark_handoffs` -- the echo stamp, the yield mark and the hard check -- after fill 1).
 
 ```yaml
 handoffs:
   palette: [echo]        # distinct marks of HANDOFF_MARKS
   marks:
-    mode: report         # report | hard; `report` at N=2 (hard from N=3)
-    formations: [...]    # the formations the policy covers
+    modes: {echo: report}  # one per palette mark: report | hard; every one `report` at N=2 (hard from N=3)
+    formations: [...]    # the formations the policy covers: the new ones with a hard mark, else the pre-core ones
     provenance: "..."    # why
 ```
 
@@ -942,9 +943,9 @@ The realisability table (the marks a spun plan can honour, and under which polic
 |---|---|---|
 | `echo` | `report` only | Stamped by CELL IDENTITY (the incoming turn's first full statement is the same drawn cell and durations as the outgoing turn's last), never forced; a `hard` policy cannot guarantee it |
 | `entry` | refused | No spun producer plans the rest before an entry until T1's `PresenceRest` |
-| `yield` | refused | No texture plan guarantees the outgoing hold yet |
+| `yield` | `hard` only | The texture plan SEATS it (KB3.3, `planner.texture_yield`): the outgoing part held through the incoming turn's first bar wherever the texture can hold it (its secondary seat, or a principal whose family can hold one note); a hand-over the texture cannot hold is planned unmarked and counted (S4.3 as relaxed by his ruling (a)) |
 
-All three spun presets name `palette: [echo]`, `mode: report`. The turn lines print the marks after the cause
+All three spun presets name `palette: [echo]`, `modes: {echo: report}`. The turn lines print the marks after the cause
 (`texture_plan.turn_line`).
 
 ### Seat Targets

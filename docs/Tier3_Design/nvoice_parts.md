@@ -887,6 +887,13 @@ A hand-off is an owner change. Its marks are the census's (NPC §5), made plan f
   is a hand-off the listener hears (PT §1.2), and published 007 has 10 of 11 unmarked (brief §3). A planned
   unmarked hand-off is the fault, not a style. The keyboard formations depart furthest from the proxy, with the
   palette {entry, yield, echo}.
+  **RELAXED at KB3.3 (his ruling (a), 2026-10-02 night, by the summary session's delegation, his veto standing;
+  consistent with his trio-marks ruling the same day -- Bach's own mix, not a mark on every hand-off):** every
+  hand-off the texture can HOLD is marked. On keyboard_3 only `yield` is guaranteeable today: the outgoing part is
+  held through the incoming turn's first bar wherever it sits as the secondary, or as a principal whose family can
+  hold one note (a dialogue peer, a held or suspension principal, a drone pedal); a hand-over onto a walk pedal, a
+  shadow, a leaping bass or a co-run is planned UNMARKED and counted (`planner.texture_yield.held_handoffs`), and
+  KB3.4's census measures that share. The policy is PER MARK (`handoffs.marks.modes`: yield `hard`, echo `report`).
 - **Which mark** is drawn (D018), per formation from ITS OWN class where that class clears the floor, from
   per-movement evidence the promote tool writes (§3.1), never from the census's pooled shares. The census's marks
   are MULTI-LABEL incidence (a hand-off counts toward every mark it carries: about a third of Bach's marked trio
