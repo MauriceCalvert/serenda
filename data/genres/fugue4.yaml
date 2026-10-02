@@ -28,3 +28,20 @@ answer_interval:     8
 exordium:            four_part_exposition
 consort:             harpsichord4_woven
 archetype_bias: [scalar, sequence, triadic, compound]
+# The SHOWCASE (operator ruling 2026-10-02, duetto_genre.md top: an imitative display genre at N=3/4 owes every
+# certified device the voice count admits -- invertible counterpoint on every pair, stretto, mirror stretto). The grail
+# rung draws the frame's rows that certify ALL of them (47 major / 25 minor of 4-4_1bar_bar_3v: self stretto, mirror
+# stretto, invertible at 8/10/12, every ordering of the triple clean), so the ledger owes a stretto and a mirror stretto
+# on every seed instead of on one in four. A device the weave cannot seat still substitutes a plain statement.
+intricacy:           grail
+duetto:
+  # The mirror stretto at the far point, as the invention declares it. NO `deploy_exchange`: the woven episodes
+  # exchange their cells on every copy already (weave_march), and the weave reads no exchange PANEL, so a scheduled
+  # exchange is inaudible here and only narrows the development walk (rehearsal 2026-10-03: Dm seed 2 refused, 64
+  # walks without an exchange-capable block). The duetto's Devices D/E are not ruled for the fugue.
+  deploy_mirror_stretto:  true
+# OPEN (design step, recorded 2026-10-03, not built): the grail ledger owes a far-point pile (3 entries) that needs 7 bars
+# at the far point, and the imitative Form's default body (30-40 bars, formal_planner._FORM_DEFAULT_BARS_RANGE) cannot
+# always seat it: C seed 5 and Dm seed 2 refuse (Dm 2 in the development walk; C 5 at its bar-35 stretto entry, the
+# M4 fusion veto). fugue4 has a corpus twin, so its length should be MINED from Bach's four-voice WTC fugues, not
+# authored in GENRE_BARS_RANGE.

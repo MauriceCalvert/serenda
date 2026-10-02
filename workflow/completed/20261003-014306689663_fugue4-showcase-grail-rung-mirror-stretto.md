@@ -1,0 +1,3 @@
+## 2026-10-03 (01:43) — fugue4 showcase: grail rung + mirror stretto
+
+fugue4 showcase: intricacy grail + deploy_mirror_stretto (no exchange: the weave reads no exchange panel). Lane d's set on W-6 00393fc53: harpsichord C 1-4, Dm 1/3, organ C 1-3 0 errors, each exhibiting inversion + mirror stretto + stretto (both strettos sounded in every C seed, three in C 3); Dm 2 and C 5 refuse (far-point pile vs key-area length; the M4 fusion veto at a stretto entry), dropped from the showcase seeds by lane d. Open design step recorded in fugue4.yaml: mine fugue4's length from Bach's four-voice WTC fugues.
