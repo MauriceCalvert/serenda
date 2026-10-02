@@ -311,7 +311,7 @@ _ROWS3 = ["upper", "middle", "lower"]
 
 def _params3(home: float) -> dict:
     return {"home": home, "home_sd": 3.0, "shape": "mid_crest", "apex_h": 10.0, "apex_frac": 0.4, "opening": None,
-            "gather": -3.0, "half_delta": 0.5}
+            "gather": -3.0, "half_delta": 0.5, "member_band": [-5.0, 6.0]}
 
 
 def _movement3(number: str) -> dict:
@@ -327,6 +327,13 @@ def _seam3(n: int) -> dict:
             "trusted": n >= 40}
 
 
+def _floors3() -> dict:
+    """The ruled companion floors (KB3.8a.1): R7(b) per adjacent row pair, A2 per outer runner row."""
+    return {"companion_runner": {"upper": {"middle": 0.0}, "middle": {"upper": 2.0, "lower": 1.1},
+                                 "lower": {"middle": 2.0}},
+            "companion_companion": {"upper": 3.0, "lower": 3.0}}
+
+
 def _frame3(population: int = 2) -> dict:
     return {
         "corpus_stamp": {"schema": "canonical", "db_label": "canonical.db", "derivations": ["load@2.0.0@x"]},
@@ -335,6 +342,7 @@ def _frame3(population: int = 2) -> dict:
         "movements": [_movement3(str(861 + i)) for i in range(population)],
         "seam_bounds": {r: {e: _seam3(0 if e == "entry" else 50)
                             for e in ("continuation", "entry", "sequence_walk", "exchange", "gather")} for r in _ROWS3},
+        "companion_floors": _floors3(),
         "dispersion": {"home_upper": 0.57, "home_middle": 0.56, "home_lower": 0.58, "apex_h_upper": 0.57,
                        "opening_upper": 0.58}}
 
@@ -793,3 +801,104 @@ def check_draw_frame_throws_when_the_apex_is_unattainable(tmp_path, monkeypatch)
 
 def __gather():
     return GatherSpec(bars_from_end=3, target_by_voice={0: 60})
+
+
+# ---- KB3.8a.1: the companion geometry re-promoted (nvoice_parts.md S10.6 item 224) -----------------------------
+
+def check_a_three_row_frame_states_its_member_bands_and_companion_floors() -> None:
+    frame = _parse3(_frame3())
+    assert frame.movements[0].params["middle"].member_band == (-5.0, 6.0)
+    assert frame.companion_floors is not None
+    assert frame.companion_floors.runner == {"upper": {"middle": 0.0}, "middle": {"upper": 2.0, "lower": 1.1},
+                                             "lower": {"middle": 2.0}}
+    assert frame.companion_floors.companion == {"upper": 3.0, "lower": 3.0}
+
+
+@pytest.mark.parametrize("path", [("companion_floors",), ("movements", 0, "rows", "middle", "member_band"),
+                                  ("companion_floors", "companion_companion")], ids=["floors", "band", "A2 table"])
+def check_a_three_row_frame_missing_its_companion_geometry_is_refused(path) -> None:
+    """MUST REJECT: from three rows the miner writes both, so a missing one is a defect."""
+    with pytest.raises(AssertionError, match="keys"):
+        _parse3(_without(path, _frame3()))
+
+
+@pytest.mark.parametrize("mutate, fragment", [
+    (lambda d: d["companion_floors"]["companion_runner"]["upper"].update(lower=4.0), "keys"),
+    (lambda d: d["companion_floors"]["companion_companion"].update(middle=3.0), "keys"),
+    (lambda d: d["movements"][0]["rows"]["upper"].update(member_band=[1.0, 6.0]), "bracket the row's home"),
+    (lambda d: d["movements"][0]["rows"]["upper"].update(member_band=[6.0, -5.0]), "must ascend"),
+], ids=["non-adjacent R7(b) pair", "A2 off an outer row", "band off home", "inverted band"])
+def check_a_malformed_companion_geometry_is_refused(mutate, fragment) -> None:
+    """MUST REJECT: R7(b) binds ADJACENT rows only, A2 the outer runners only, and a band brackets its home."""
+    _rejects3(mutate, fragment)
+
+
+@pytest.mark.parametrize("stray", [lambda d: d.update(companion_floors=_floors3()),
+                                   lambda d: d["movements"][0]["rows"]["upper"].update(member_band=[-5.0, 6.0])],
+                         ids=["floors", "band"])
+def check_a_two_row_artefact_stating_companion_geometry_is_refused(tmp_path, monkeypatch, stray) -> None:
+    """MUST REJECT: a 2-row artefact has no companion; neither key is its schema's."""
+    data = _valid()
+    stray(data)
+    _dump(tmp_path, monkeypatch, data)
+    with pytest.raises(AssertionError, match="keys"):
+        load_register_frame(slice_name="s")
+
+
+def check_the_three_row_frame_projects_its_companion_geometry_onto_the_parts() -> None:
+    """keyboard_3's order pairs (upper over middle, middle over lower) read R7(b) both ways, A2 lands on the two outer
+    parts, and each part's member band is one artefact movement's band OF ITS OWN ROW (all three parts' from the same
+    movement, the dominant one), translated onto the part's drawn home."""
+    three = a_consort_scoring(consort="harpsichord3_free")
+    artefact = load_register_frame(slice_name="preludes_3v")
+    floors = artefact.companion_floors
+    assert floors is not None
+    rows = {0: "upper", 1: "middle", 2: "lower"}
+    for seed in range(1, 7):
+        frame = draw_frame(scoring=three, slice_name="preludes_3v", total_bars=_DRAW_BARS, seed=seed)
+        assert frame.pair_floors == {(0, 1): floors.runner["upper"]["middle"], (1, 0): floors.runner["middle"]["upper"],
+                                     (1, 2): floors.runner["middle"]["lower"], (2, 1): floors.runner["lower"]["middle"]}
+        assert frame.companion_floor == {0: floors.companion["upper"], 2: floors.companion["lower"]}
+        offsets = {p: (round(lo - frame.home[p].centre, 6), round(hi - frame.home[p].centre, 6))
+                   for p, (lo, hi) in frame.member_band.items()}
+        sources = [m for m in artefact.movements if all(
+            offsets[p] == tuple(round(x, 6) for x in m.params[rows[p]].member_band) for p in rows)]
+        assert set(offsets) == {0, 1, 2} and sources, (seed, offsets)
+
+
+def check_companion_geometry_off_its_rows_or_bodies_is_refused() -> None:
+    """MUST REJECT: an order pair on rows the artefact does not hold adjacent, member bands with no floors, and the
+    floored rows seated on two bodies (the floors are one keyboard's)."""
+    from planner.register_companion_floors import CompanionFloors, companion_geometry
+    from common.formation_load import load_formation
+    floors = CompanionFloors(runner={"upper": {"middle": 0.0}, "middle": {"upper": 2.0, "lower": 1.1},
+                                     "lower": {"middle": 2.0}}, companion={"upper": 3.0, "lower": 3.0})
+    keyboard = load_formation("keyboard_3")
+    home = {p: HomeBand(60.0, 2) for p in range(3)}
+    bands = {"upper": (-5.0, 5.0), "middle": (-5.0, 5.0), "lower": (-5.0, 5.0)}
+    swapped = ((0, "upper"), (1, "lower"), (2, "middle"))     # parts 0/1 adjacent in the body, rows upper/lower are not
+    with pytest.raises(AssertionError, match="does not hold adjacent"):
+        companion_geometry(floors=floors, formation=keyboard, part_rows=swapped, bands=bands, home=home)
+    with pytest.raises(AssertionError, match="state a member band"):
+        companion_geometry(floors=None, formation=keyboard, part_rows=((0, "upper"), (1, "middle"), (2, "lower")),
+                           bands=bands, home=home)
+    split = dataclasses.replace(keyboard, parts=tuple(dataclasses.replace(p, body="other") if i == 2 else p
+                                                      for i, p in enumerate(keyboard.parts)))
+    with pytest.raises(AssertionError, match="measured on one keyboard"):
+        companion_geometry(floors=floors, formation=split, part_rows=((0, "upper"), (1, "middle"), (2, "lower")),
+                           bands=bands, home=home)
+
+
+def check_a_two_row_frame_carries_no_companion_geometry() -> None:
+    """N=2 unchanged: the 2-row artefacts state none, so the frame's fields stay empty (no new draw)."""
+    frame = draw_frame(scoring=_KEYBOARD, slice_name="preludes", total_bars=40, seed=3)
+    assert (frame.pair_floors, frame.companion_floor, frame.member_band) == ({}, {}, {})
+
+
+def check_frame_companion_geometry_outside_the_framed_parts_is_refused() -> None:
+    """MUST REJECT: a floor or band on a part the frame does not frame, or an inverted band."""
+    base = dict(home={0: HomeBand(70.0, 2)}, shape={0: "flat"}, opening={0: 0}, apex=ApexSpan(1, 1, {0: 90}),
+                gather=GatherSpec(bars_from_end=3, target_by_voice={0: 60}), home_shift=None)
+    for extra in ({"pair_floors": {(0, 1): 2.0}}, {"companion_floor": {3: 3.0}}, {"member_band": {0: (72.0, 64.0)}}):
+        with pytest.raises(AssertionError, match="companion geometry"):
+            RegisterFrame(**base, **extra)

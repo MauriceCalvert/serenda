@@ -7,7 +7,10 @@ lower), the first row carrying the apex span (`HEADER_3V`). The S2 RANK FIELDS t
 core's K8 (nvoice_parts.md S9.1 S43-S44) -- each movement's metre, runner-state bars and homes and phi, each row's
 bar-median home and reach, the outer gap and the rank floors -- are written by the same run, keyed the same way, into
 the STAGED `register_frame_ranks.yaml` beside the report (`HEADER_RANKS_3V`; read by the kept census tools through
-`tools/register_frame_ranks_load.py`, never by production). The staged report keeps the rank names.
+`tools/register_frame_ranks_load.py`, never by production). Two of them ALSO go into the promoted artefact since
+KB3.8a.1 (nvoice_parts.md S10.6 item 224), the ones the N>=3 register DP's secondary rows read: each row's reach,
+re-expressed about its M1 home, as `member_band`, and the ruled `all_sounding_bars` floors as `companion_floors`
+(`_companion_floor_lines`). The staged report keeps the rank names.
 
 Design: docs/Tier3_Design/prelude_voices.md revision 4 -- sec 3.2 / 3.5 (the facts this ratifies),
 sec 4.3 (the 3-rank frame: phi per runner state, reach, adjacent gap quantiles), sec 4.5
@@ -738,10 +741,25 @@ def _flow(mapping: Mapping[str, object]) -> str:
 
 
 def _rank_line(row: RankRow) -> str:
-    """A rank's parameter set in the promoted artefact: the row schema's fields."""
+    """A rank's parameter set in the promoted artefact: the row schema's fields, and its MEMBER BAND (KB3.8a.1): the
+    staged bar-median p05/p95 re-expressed about the row's M1 `home`, where the frame re-centres it on the drawn home
+    (the bar medians a secondary's member seats live in; prelude_voices.md S4.5 "within the rank's mined reach")."""
     v = row.voice
+    band = tuple(row.bar_median_home + r - v.home for r in row.reach)
     return _flow({"home": v.home, "home_sd": v.home_sd, "shape": v.shape, "apex_h": v.apex_h, "apex_frac": v.apex_frac,
-                  "opening": v.opening, "gather": row.gather, "half_delta": v.half_delta})
+                  "opening": v.opening, "gather": row.gather, "half_delta": v.half_delta, "member_band": band})
+
+
+def _companion_floor_lines(reading: FloorReading, row_of: Mapping[str, str]) -> list[str]:
+    """The promoted COMPANION FLOORS (KB3.8a.1; nvoice_parts.md S6.3: re-derived per within-body adjacent part pair,
+    keyboard part pairs being rank pairs): the RULED reading only (`all_sounding_bars`, prelude_voices.md S9 ruling
+    1) -- R7(b) runner row -> adjacent companion row, A2 per lone outer runner row. The staged file keeps both."""
+    assert reading.bar_set == FLOOR_BAR_SET_ALL_SOUNDING, (
+        f"the promoted floors are the ruled reading {FLOOR_BAR_SET_ALL_SOUNDING!r}, not {reading.bar_set!r}")
+    lines = ["companion_floors:", f"  {R7B_ROW}:"]
+    lines += [f"    {row_of[r]}: " + _flow({row_of[c]: f for c, f in row.items()})
+              for r, row in reading.companion_runner.items()]
+    return lines + [f"  {A2_ROW}: " + _flow({row_of[r]: f for r, f in reading.companion_companion.items()})]
 
 
 def _rank_fields_line(row: RankRow) -> str:
@@ -781,14 +799,18 @@ HEADER_3V = (
     "carried until then -- each movement's metre, runner-state bars and homes and phi, each row's bar_median_home and "
     "reach, the outer gap and the rank floors -- are written by the same run into "
     "data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml, one to one with this file by catalogue triple under "
-    "the same corpus stamp; production reads none of them.")
+    "the same corpus stamp. RE-PROMOTED at KB3.8a.1 (nvoice_parts.md S10.6 item 224; S6.3: re-derived per within-body "
+    "adjacent part pair), the two the register DP's secondary rows read: each row's member_band (its bar-median "
+    "p05/p95 re-expressed about the row's home) and companion_floors (the RULED all_sounding_bars reading: R7(b) "
+    "runner row -> adjacent companion row, A2 per lone outer runner row); production reads no other rank field.")
 
 # The staged rank fields' generated header (the parts core's K8): what they are, where they came from, and who reads
 # them. Keyed as the promoted artefact is.
 HEADER_RANKS_3V = (
     "# The preludes_3v register frame's S2 RANK FIELDS (prelude_voices.md sec 4.3, sec 4.5, Q4), SPLIT at the parts "
     "core's K8 (nvoice_parts.md S9.1 S43-S44) out of data/mined/preludes_3v/register_frame.yaml, every value "
-    "unchanged; never yaml.dump, never hand-edited: regenerate both files together. Production never reads this file: "
+    "unchanged; never yaml.dump, never hand-edited: regenerate both files together. Production never reads this file "
+    "(the ruled floors and each row's reach are written, the reach re-expressed, into the promoted file since KB3.8a.1): "
     "the kept S0 census tools read it through tools/register_frame_ranks_load.py, which refuses it unless its corpus "
     "stamp, slice, rows and movements (catalogue triples, in order) are the promoted file's. Keyed as that file is: the "
     "corpus ranks top, mid and bass under the rows upper, middle and lower (common/constants_rank.py ROW_OF_RANK), the "
@@ -825,8 +847,9 @@ def _movement_line(f: PieceFrame) -> str:
 
 
 def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: Mapping[str, object], db_label: str,
-                  tallies: Mapping[str, M4.SeamTally]) -> str:
-    """The PROMOTED artefact: the row schema production's loader reads (the rank fields are `ranks_text`'s)."""
+                  tallies: Mapping[str, M4.SeamTally], floors: FloorReading) -> str:
+    """The PROMOTED artefact: the row schema production's loader reads, with the member bands and the ruled companion
+    floors KB3.8a.1 re-promoted (the other rank fields are `ranks_text`'s)."""
     slope, _ = _ols([math.log(f.piece.n_bars) for f in frames], [f.ranks[0].voice.apex_h for f in frames])
     rows = tuple(ROW_OF_RANK[name] for name in names)
     row_of = dict(zip(names, rows))
@@ -842,6 +865,7 @@ def artefact_text(*, frames: Sequence[PieceFrame], names: Sequence[str], stamp: 
         lines += [f"      {row}: {_rank_line(f.ranks[r])}" for r, row in enumerate(rows)]
         lines += ["    gap_q: " + _flow({row_gap: f.gap_q[rank_gap] for rank_gap, row_gap in gap_of.items()})]
     lines += _seam_lines(tallies, names, row_of)
+    lines += _companion_floor_lines(floors, row_of)
     lines += ["dispersion:"]
     for row, r in zip(rows, range(len(rows))):
         lines.append(f"  home_{row}: {_num(_nan_none(_dispersion([f.ranks[r].voice.home for f in frames])))}")
@@ -1037,7 +1061,8 @@ def main(argv: Sequence[str]) -> int:
         stamp, db_label = to_json(stamp_of(conn, ns.db)), Path(ns.db).name
         artefact = promoted_artefact()
         artefact.parent.mkdir(parents=True, exist_ok=True)
-        artefact.write_text(artefact_text(frames=frames, names=names, stamp=stamp, db_label=db_label, tallies=tallies),
+        artefact.write_text(artefact_text(frames=frames, names=names, stamp=stamp, db_label=db_label, tallies=tallies,
+                                          floors=readings[FLOOR_BAR_SETS.index(FLOOR_BAR_SET_ALL_SOUNDING)]),
                             encoding="utf-8")
         ranks_artefact().write_text(ranks_text(frames=frames, names=names, stamp=stamp, db_label=db_label,
                                                readings=readings), encoding="utf-8")

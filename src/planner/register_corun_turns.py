@@ -51,8 +51,14 @@ def _pin(*, turn: list[FigurationSpec], nodes: dict[int, DPSpan]) -> dict[int, D
     texture = texture_of(spec=turn[0])
     material, walk = texture.corun, texture.principal
     bars = sorted(b for s in turn for b in range(s.start_bar, s.start_bar + s.bars))
-    seats = [[c for c in nodes[b].candidates[walk] if nodes[b].admissible is None or not nodes[b].admissible({walk: c})]
-             for b in bars]
+    verdicts = {b: [(c, () if nodes[b].admissible is None else nodes[b].admissible({walk: c}))
+                    for c in nodes[b].candidates[walk]] for b in bars}
+    seats = [[c for c, rows in verdicts[b] if not rows] for b in bars]
+    empty = {b: sorted({r for _c, rows in verdicts[b] for r in rows}) for b, row in zip(bars, seats) if not row}
+    assert not empty, (
+        f"register co-run turn (L030): the turn over bars {bars[0]}-{bars[-1]} has bars with NO admissible seat for "
+        f"its co-runner v{walk}, each with the rows its candidates fail: {empty} -- the turn cannot be seated; "
+        f"refuse it upstream, never seat outside the rows")
     path = corun_seat_path(
         seats=seats, homes=directed_homes(entry=float(nodes[bars[0]].home_seat[walk]), bars=len(bars),
                                           direction=material.direction), direction=material.direction,

@@ -14,7 +14,10 @@ The S2 inner-row fields -- an entry's `metre`, runner-state bars, homes and `phi
 `reach`, the gaps' `outer` entry -- and with them the runner-state and gap names a row could not spell, were split
 out of this schema at the parts core's K8 (nvoice_parts.md S9.1 S43) into the STAGED
 `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, values unchanged, which only the kept S0 census tools
-read (`tools/register_frame_ranks_load.py`); a field the schema no longer carries is refused as an unknown key. An
+read (`tools/register_frame_ranks_load.py`); a field the schema no longer carries is refused as an unknown key. One
+returned at KB3.8a.1 (S10.6 item 224), renamed for what it now is: from three rows each parameter set states its
+`member_band`, the row's bar-median p05/p95 re-expressed about its `home` (the band a secondary's member seats are
+drawn in); a 2-row artefact never states it. An
 entry names its movement by exactly one of `id` (the pre-#0484 canonical id the hand re-keyed 2-row artefacts keep
 as provenance, RQ14) or `movement` (a catalogue triple, never an id, #0484).
 
@@ -35,6 +38,11 @@ QUANTILE_COUNT: int = 3              # a gap entry is [p10, p50, p90]
 _ROW_COUNTS: tuple[int, ...] = (2, 3)   # the row counts an artefact is mined at; a count nothing mines is refused
 _TRIPLE: int = 3                     # a catalogue triple is [catalog, number, ordinal]
 _PARAM_KEYS = frozenset({"home", "home_sd", "shape", "apex_h", "apex_frac", "opening", "gather", "half_delta"})
+# A row's MEMBER BAND, stated from three rows only (KB3.8a.1, nvoice_parts.md S10.6 item 224): the bar-median p05/p95
+# about the row's home, the band a secondary's member seats are drawn in (prelude_voices.md S4.5).
+_BAND_KEY: str = "member_band"
+_BAND_ROWS_FROM: int = 3
+_BAND_LENGTH: int = 2                # [lo, hi]
 _ENTRY_KEYS = frozenset({"work", "bars", "rows", "gap_q"})
 _IDENTITY_KEYS = ("id", "movement")
 _IMPUTED_KEYS = ("opening", "gather")   # the parameters whose null is imputed to 0.0 (module docstring)
@@ -52,6 +60,7 @@ class VoiceParams:
     gather: float      # null -> 0.0 (gather at home)
     half_delta: float | None                   # None where the miner's half-split measured nothing
     imputed: frozenset[str]                    # which of `opening`/`gather` were null and imputed to 0.0
+    member_band: tuple[float, float] | None = None   # (lo, hi) about `home`, from three rows; None at two
 
 
 @dataclass(frozen=True)
@@ -88,18 +97,27 @@ def _home_null(*, raw: object, source: str) -> float:
     return 0.0 if raw is None else number(raw=raw, source=source)
 
 
-def params(*, raw: object, source: str) -> VoiceParams:
-    d = exact_keys(raw=raw, keys=_PARAM_KEYS, source=source)
+def params(*, raw: object, source: str, banded: bool) -> VoiceParams:
+    """One row's parameter set; *banded* (an artefact of `_BAND_ROWS_FROM` rows or more) requires its member band,
+    which a 2-row artefact never states."""
+    d = exact_keys(raw=raw, keys=_PARAM_KEYS | ({_BAND_KEY} if banded else set()), source=source)
     assert d["shape"] in REGISTER_SHAPE_CLASSES, f"{source}: shape {d['shape']!r} not in {REGISTER_SHAPE_CLASSES}"
     frac = number(raw=d["apex_frac"], source=f"{source} apex_frac")
     assert 0.0 <= frac <= 1.0, f"{source}: apex_frac {frac} is a position in the movement, 0..1"
+    band = ascending(raw=d[_BAND_KEY], length=_BAND_LENGTH, source=f"{source} {_BAND_KEY}") if banded else None
+    assert band is None or band[0] <= 0.0 <= band[1], (
+        f"{source}: member_band {band} must bracket the row's home (lo <= 0 <= hi). The band is the p05/p95 of the "
+        f"row's bar medians, taken about its bar-median home and re-expressed about its M1 `home`, so the bracket is "
+        f"a measured property, not one guaranteed by construction: a re-mine breaking it needs a ruling on the band's "
+        f"definition (nvoice_parts.md S10.6 item 224), never a loosened assert")
     return VoiceParams(
         home=number(raw=d["home"], source=f"{source} home"), home_sd=number(raw=d["home_sd"], source=f"{source} home_sd"),
         shape=str(d["shape"]), apex_h=number(raw=d["apex_h"], source=f"{source} apex_h"), apex_frac=frac,
         opening=_home_null(raw=d["opening"], source=f"{source} opening"),
         gather=_home_null(raw=d["gather"], source=f"{source} gather"),
         half_delta=optional(raw=d["half_delta"], source=f"{source} half_delta"),
-        imputed=frozenset(k for k in _IMPUTED_KEYS if d[k] is None))
+        imputed=frozenset(k for k in _IMPUTED_KEYS if d[k] is None),
+        member_band=None if band is None else (band[0], band[1]))
 
 
 def _identity(*, d: Mapping[str, object], source: str) -> tuple[int | None, tuple[str, str, int] | None]:
@@ -124,5 +142,5 @@ def movement(*, raw: object, rows: tuple[str, ...], source: str) -> RegisterMove
     gaps = exact_keys(raw=d["gap_q"], keys=frozenset(gap_names(rows)), source=f"{source} gap_q")
     return RegisterMovement(
         movement_id=movement_id, movement=triple, work=str(d["work"]), bars=count(raw=d["bars"], source=f"{source} bars"),
-        params={r: params(raw=sets[r], source=f"{source} {r}") for r in rows},
+        params={r: params(raw=sets[r], source=f"{source} {r}", banded=len(rows) >= _BAND_ROWS_FROM) for r in rows},
         gap_q={g: ascending(raw=v, length=QUANTILE_COUNT, source=f"{source} gap_q.{g}") for g, v in gaps.items()})

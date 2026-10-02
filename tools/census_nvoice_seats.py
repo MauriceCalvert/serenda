@@ -97,6 +97,7 @@ from common.constants_formation import SIDE_BELOW
 from common.constants_rank import RANK_NAMES, ROW_OF_RANK
 from common.domain import HarmonicSlot, Instrument, Scoring
 from common.domain_seat_targets import SeatTargets
+from common.seat_targets_load import piece_seat_targets
 from composition_model.device_schedule_cells import _load_vocab
 from composition_model.device_schedule_geometry import GRAMMARS_DIR, recipes
 from driver_scoring import GENRES_DIR, scoring_from_formation
@@ -105,7 +106,7 @@ from planner.figure_register_trajectory import DEVELOP_HOME_LIFT, REGISTER_LEASH
 from planner.register_frame_load import REGISTER_FRAME_FILE, RegisterArtefact, load_register_frame
 from planner.register_rank_rows import RegisterMovement
 from planner.register_script_costs import voice_candidates
-from planner.texture_preset_load import texture_seat_targets
+from planner.texture_preset_load import load_texture_preset
 from playability.playability_reach_model import InstrumentReach
 from playability.playability_body_reach import body_can_hold, body_reach, ruled_hand_span
 
@@ -130,6 +131,10 @@ INSTRUMENT = "harpsichord"
 VOICES = 3
 CONSORT = "harpsichord3"   # the 3-part keyboard consort (formation keyboard_3_rh: the middle on the right hand)
 PRELUDE_GENRE_FILE = "prelude.yaml"     # the cell pool HEAD's prelude draws from (its schedule_type)
+# The formation whose per-formation genre keys (KB3.4) the census reads: HEAD's TWO-voice keyboard prelude, the reading
+# every census measurement was made against before the genre admitted three (named, so a change of the default
+# binding never silently changes what the census measures).
+REFERENCE_FORMATION = "keyboard_2"
 PEDAL_DEVICE = "D.pedal"
 DEGREES = range(1, 8)
 MINOR_SUFFIX = "m"
@@ -282,11 +287,18 @@ class Context:
 
 
 def prelude_genre(key: str, what: str) -> str:
-    """HEAD's prelude genre's *key* (text), refused when the file states none."""
+    """HEAD's prelude genre's *key* (text), refused when the file states none. A key the genre writes PER FORMATION
+    (KB3.4, `brief.brief_formation_keys`) is read at REFERENCE_FORMATION's entry: the census measures Bach
+    against HEAD's two-voice prelude, the genre's only reading before it admitted three (its 3v preset seats on the
+    drawn frame instead, KB3.6a)."""
     genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
-    assert isinstance(genre, dict) and isinstance(genre.get(key), str), (
-        f"{GENRES_DIR / PRELUDE_GENRE_FILE}: no {key}, so the census cannot name HEAD's {what}")
-    return genre[key]
+    assert isinstance(genre, dict), f"{GENRES_DIR / PRELUDE_GENRE_FILE}: not a mapping"
+    value = genre.get(key)
+    value = value.get(REFERENCE_FORMATION) if isinstance(value, dict) else value
+    assert isinstance(value, str), (
+        f"{GENRES_DIR / PRELUDE_GENRE_FILE}: no {key} (at formation {REFERENCE_FORMATION!r} where it is "
+        f"written per formation), so the census cannot name HEAD's {what}")
+    return value
 
 
 def cell_pool() -> dict[tuple[int, int], int]:
@@ -311,8 +323,10 @@ def build_context(frame: RegisterArtefact) -> Context:
                    middle_rh_compass=(inner.sounding_low, inner.sounding_high),
                    reach=body_reach(instrument=INSTRUMENT, hand_span=R8_HAND_SPAN),
                    pool=cell_pool(), pedal_degree=degree, frame=frame, ranks=ranks,
-                   seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring,
-                                              frame=None))
+                   # The preset's TABLE on the census formation, its inner part empty (R6(a)'s ear homes) -- not
+                   # `texture_seat_targets`, which seats an un-targeted inner part at the drawn frame home (KB3.6a).
+                   seats=piece_seat_targets(name=load_texture_preset(name=prelude_genre("texture", "seat targets"))
+                                            .seat_targets, scoring=scoring))
 
 
 @dataclass(frozen=True)

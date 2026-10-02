@@ -4,8 +4,10 @@
 engine's row schema (nvoice_parts.md S9.1 S43-S44, S10.6 items 77-78): per movement its metre, the runner-state
 bars and homes and each inner row's phi; per row its bar-median home and reach; the outer gap; and the rank floors,
 keyed by the bar set each was read on. The promoted 3-row artefact `data/mined/preludes_3v/register_frame.yaml` was
-SPLIT mechanically at K8, every value unchanged (a re-mine changes values, #0484), and `tools/
-mine_register_frame_ranks.py --voices 3` writes both files from one run since. Production never reads this file:
+SPLIT mechanically at K8, every value unchanged, and `tools/mine_register_frame_ranks.py --voices 3` writes both
+files from one run since (keyed by catalogue triple, a re-mine of one corpus build reproduces them: KB3.8a.1's did).
+Two fields also return, re-expressed, to the promoted file at KB3.8a.1 (S10.6 item 224): each row's reach as its
+`member_band` and the ruled (`all_sounding_bars`) floors as `companion_floors`. Production never reads THIS file:
 the kept S0 census tools (`census_nvoice_seats`, `nvoice_finals_census`) read these fields here, and the rows, the
 gather, the imputed flag and the corpus stamp through production's `planner.register_frame_load`.
 

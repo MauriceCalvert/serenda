@@ -149,7 +149,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   fields (runner-state homes and bars, phi, bar-median home and reach, the outer gap, the rank floors) and
   `register_rows_inner.py` that parsed them left the engine at the parts core's K8 (S9.1 S43-S44): they are
   staged in `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, read by the kept census tools only
-  (`tools/register_frame_ranks_load.py`);
+  (`tools/register_frame_ranks_load.py`) -- save two that returned at KB3.8a.1 (S10.6 item 224): each row's
+  `member_band` and the ruled `companion_floors`, parsed and projected onto parts (`RegisterFrame.pair_floors` /
+  `companion_floor` / `member_band`) by `register_companion_floors.py`;
   `formal_planner_trace.py` its harmony-grid trace.
 - `plan_invariants.py`, `plan_invariants_checks.py` — the runtime invariants, mirroring the
   formal plan specification.

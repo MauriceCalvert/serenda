@@ -9,7 +9,6 @@ claims its head's reach and is then PINNED to the seat path the register's co-ru
 (`planner.register_corun_turns.pin_corun_turns`): its directed home and its turn prices; the solved surface's seams
 are fill 2's turn veto (A3b.3).
 """
-from collections.abc import Callable, Mapping
 from fractions import Fraction
 
 from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubjectPair,
@@ -17,8 +16,8 @@ from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubj
 from common.domain_register import RegisterFrame
 from planner.register_corun_turns import corun_reach_of, pin_corun_turns
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
-from planner.register_script_costs import (DPSpan, entry_span, episode_span, seat_windows, voice_candidates,
-                                           walk_home_centre)
+from planner.register_script_costs import (DPSpan, apex_hook, entry_span, episode_span, seat_windows,
+                                           voice_candidates, walk_home_centre)
 from register.skeleton import root_degree_in_frame
 from register.span_frame import texture_of
 from theory.grid_harmony import slot_at
@@ -86,14 +85,6 @@ def tacet_nodes(*, fg: FigurationSpec) -> list[DPSpan]:
     once for `figuration_bars` (since S1.4 B3) and the S1.4 dark reporter (`tools/nvoice_s1_4_plan.py`)."""
     return [DPSpan(bars=(bar,), voices=(), candidates={}, home_seat={}, window={})
             for bar in range(fg.start_bar, fg.start_bar + fg.bars)]
-
-
-def apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
-               window: Mapping[int, tuple[int, int]]) -> Callable[[Mapping[int, int]], tuple[str, ...]]:
-    """The walk span's `admissible`: the apex-supremacy row a seat fails, by the frame's own rule."""
-    return lambda seats: (
-        (f"apex_supremacy v{voice} bar {bar}",)
-        if frame.breaks_apex(voice=voice, bar=bar, hi=window[seats[voice]][1]) else ())
 
 
 def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],

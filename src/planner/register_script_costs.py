@@ -100,6 +100,16 @@ def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tupl
     return min(max(round(home_centre) - _reach_semitones(reach[0] - reach[1]) // 2, min(candidates)), max(candidates))
 
 
+def apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
+              window: Mapping[int, tuple[int, int]]) -> Callable[[Mapping[int, int]], tuple[str, ...]]:
+    """A figuration node's apex `admissible` row for *voice* (S1.0 C29): the apex-supremacy row a seat fails, by
+    the frame's own rule -- the walk's (`register_script_costs_spans.figuration_bars`) and a secondary's
+    (`planner.register_secondary_nodes`, KB3.8a.2)."""
+    return lambda seats: (
+        (f"apex_supremacy v{voice} bar {bar}",)
+        if frame.breaks_apex(voice=voice, bar=bar, hi=window[seats[voice]][1]) else ())
+
+
 def walk_home_centre(*, spec: FigurationSpec) -> float:
     """The figuration WALK's home in sounding-centre space: its planned texture's PRINCIPAL seat target, the
     Form's target lifted by the principal lift when the walk is the upper line (`register.span_frame.seat_target`,

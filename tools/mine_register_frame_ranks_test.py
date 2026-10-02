@@ -214,7 +214,8 @@ def _text(frames: list[mr.PieceFrame]) -> str:
     tallies = {n: M4.SeamTally() for n in NAMES}
     for n in NAMES:
         tallies[n].moves["continuation"] += [1.0, 2.0, 3.0]
-    return mr.artefact_text(frames=frames, names=NAMES, stamp=_STAMP, db_label="canonical.db", tallies=tallies)
+    return mr.artefact_text(frames=frames, names=NAMES, stamp=_STAMP, db_label="canonical.db", tallies=tallies,
+                            floors=_reading(FLOOR_BAR_SETS[1], 0.0))
 
 
 def _ranks_text(frames: list[mr.PieceFrame]) -> str:
@@ -226,14 +227,30 @@ def _ranks_text(frames: list[mr.PieceFrame]) -> str:
 def check_the_emitted_frame_reads_back_through_the_loader() -> None:
     """The emission reads back through PRODUCTION's loader (planner.register_frame_load), the one reader of the
     promoted artefact since the S0 reader retired into it (S2.2). It is written by ROW (K7): each rank and seam-bound
-    table under its row, the first row (upper, the top rank) carrying the apex -- and since K8 the row schema only:
-    an adjacent gap per row pair, no rank field."""
+    table under its row, the first row (upper, the top rank) carrying the apex -- and since K8 the row schema, an
+    adjacent gap per row pair and no other rank field save the two KB3.8a.1 returned (S10.6 item 224): each row's
+    member band, its bar-median p05/p95 re-expressed about its M1 home (the sign is pinned by value), and the RULED
+    companion floors."""
     frame = parse_register_frame(raw=yaml.safe_load(_text(_frames())), source="emitted")
     assert frame.population == 3 and frame.floor_exception == mr.FLOOR_EXCEPTION_3V
     assert frame.slice_name == mr.SLICE_3V and frame.rows == ROWS and frame.apex_row == "upper"
     assert frame.movements[1].movement == ("BWV", "863", 1) and frame.movements[1].movement_id is None
     assert set(frame.movements[0].gap_q) == {"upper_middle", "middle_lower"}
+    assert frame.movements[1].params["upper"].member_band == (-6.0, 5.0)
+    assert frame.movements[2].params["upper"].member_band == (-7.0, 4.0)
+    assert frame.companion_floors is not None and frame.companion_floors.runner["upper"] == {"middle": 0.0}
+    assert frame.companion_floors.companion == {"upper": 3.0, "lower": 3.0}
     assert frame.row_seam_bounds["lower"]["entry"].n == 0
+
+
+def check_the_promoted_floors_are_the_ruled_reading_only() -> None:
+    """MUST REJECT: the promoted file carries the `all_sounding_bars` reading (S9 ruling 1), never the first one."""
+    tallies = {n: M4.SeamTally() for n in NAMES}
+    for n in NAMES:
+        tallies[n].moves["continuation"] += [1.0, 2.0, 3.0]
+    with pytest.raises(AssertionError, match="ruled reading"):
+        mr.artefact_text(frames=_frames(), names=NAMES, stamp=_STAMP, db_label="canonical.db", tallies=tallies,
+                         floors=_reading(FLOOR_BAR_SETS[0], -1.0))
 
 
 def check_the_emitted_rank_fields_read_back_joined_to_the_emitted_frame() -> None:

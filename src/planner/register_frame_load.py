@@ -22,7 +22,10 @@ mined by `tools/mine_register_frame_ranks.py --voices 3` and read only here, the
 fields it carried beyond this schema -- the runner-state homes and bars, phi, each row's bar-median home and reach,
 the outer gap and the rank floors -- were split out at the parts core's K8 (nvoice_parts.md S9.1 S43-S44), values
 unchanged, into the staged `data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml`, which production never
-reads (the kept census tools read it through `tools/register_frame_ranks_load.py`).
+reads (the kept census tools read it through `tools/register_frame_ranks_load.py`). Two RETURNED at KB3.8a.1
+(nvoice_parts.md S10.6 item 224), the ones the N>=3 register DP's secondary rows read, renamed for what they are
+now: each row's `member_band` (`register_rank_rows`) and the ruled `companion_floors`
+(`planner.register_companion_floors`) -- stated from three rows, refused at two as unknown keys.
 """
 from collections import Counter
 from collections.abc import Mapping
@@ -33,6 +36,7 @@ from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
 from common.artefact_gates import assert_population_floor, count, exact_keys, number, optional, unique_yaml
 from common.constants import HULL_MAX_WORK_SHARE, MINED_DIR
 from common.domain_register import REGISTER_EVENT_KINDS
+from planner.register_companion_floors import CompanionFloors, parse_companion_floors
 from planner.register_rank_rows import SCHEMA_ROWS, RegisterMovement, movement, row_list
 
 _MINED_DIR: Path = MINED_DIR
@@ -43,6 +47,7 @@ _ROW_BOUNDS_FROM: int = 3      # the row count from which the seam bounds are st
 _TOP_KEYS = frozenset({"corpus_stamp", "schema", "slice", "population", "rows", "apex_h_log_slope",
                        "movements", "seam_bounds", "dispersion"})
 _BOUND_KEYS = frozenset({"p50", "p95", "p99", "n", "trusted"})
+_FLOORS_KEY: str = "companion_floors"   # stated from _ROW_BOUNDS_FROM rows (KB3.8a.1, S10.6 item 224); refused below
 _DISPERSION_APEX_ROW = ("apex_h", "opening")      # dispersion prefixes stated for the first (apex) row only
 
 
@@ -67,6 +72,7 @@ class RegisterArtefact:
     seam_bounds: dict[str, SeamBound]                       # two rows: corpus-wide by kind; else empty
     row_seam_bounds: Mapping[str, Mapping[str, SeamBound]]  # _ROW_BOUNDS_FROM or more: row -> kind; else empty
     dispersion: dict[str, float]
+    companion_floors: CompanionFloors | None = None         # _ROW_BOUNDS_FROM or more (KB3.8a.1); else None
 
     @property
     def apex_row(self) -> str:
@@ -129,7 +135,8 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
         f"unchanged; nvoice_parts.md S10.6 item 70)")
     rows = row_list(raw=raw.get("rows") if isinstance(raw, dict) else None, source=f"{source} rows")
     per_row = len(rows) >= _ROW_BOUNDS_FROM
-    d = exact_keys(raw=raw, keys=_TOP_KEYS, source=source, optional=frozenset({"floor_exception"}))
+    d = exact_keys(raw=raw, keys=_TOP_KEYS | ({_FLOORS_KEY} if per_row else set()), source=source,
+                   optional=frozenset({"floor_exception"}))
     assert d["schema"] == SCHEMA_ROWS, f"{source}: schema {d['schema']!r} is not {SCHEMA_ROWS!r}"
     assert isinstance(d["slice"], str) and d["slice"], f"{source}: slice must be named, got {d['slice']!r}"
     floor_exception = d.get("floor_exception")
@@ -149,4 +156,6 @@ def parse_register_frame(*, raw: object, source: str) -> RegisterArtefact:
         row_seam_bounds={r: _bounds(raw=v, source=f"{source} seam_bounds.{r}", measured=False)
                          for r, v in by_row.items()},
         dispersion={k: number(raw=v, source=f"{source} dispersion.{k}") for k, v in exact_keys(
-            raw=d["dispersion"], keys=frozenset(names), source=f"{source} dispersion").items()})
+            raw=d["dispersion"], keys=frozenset(names), source=f"{source} dispersion").items()},
+        companion_floors=parse_companion_floors(raw=d[_FLOORS_KEY], rows=rows, source=f"{source} {_FLOORS_KEY}")
+        if per_row else None)

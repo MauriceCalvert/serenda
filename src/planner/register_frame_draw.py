@@ -15,6 +15,9 @@ from the max-weight movement (categorical). `home_shift` is None at S1 (M1 does 
 bounded conditioned redraw over a sub-seed, then a throw naming the infeasible field; the home clearance binds
 each `Formation.order_pairs()` pair (adjacent parts of one body), never two players (S10.6 item 72), at the pair's
 own floor (`register_frame_floors.pair_clearance`: the house clearance, or Bach's tightest home gap where tighter).
+A 3-row artefact's companion geometry (KB3.8a.1) is projected onto the parts as the frame is built
+(`register_companion_floors.companion_geometry`: the pair floors, A2, each part's member band re-centred on its drawn
+home, from the max-weight movement as `shape` is); a 2-row artefact states none, so the frame carries none.
 """
 import math
 
@@ -28,6 +31,7 @@ from common.constants_formation import HOME_ARTEFACT_ROW
 from common.domain import Scoring
 from common.domain_formation import Formation
 from common.domain_register import ApexSpan, GatherSpec, HomeBand, RegisterFrame
+from planner.register_companion_floors import companion_geometry
 from planner.register_frame_axes import marginal, register_axes
 from planner.register_frame_floors import pair_clearance
 from planner.register_frame_load import RegisterArtefact, load_register_frame
@@ -77,12 +81,16 @@ def _draw(*, artefact: RegisterArtefact, axes: PlannerAxes, scoring: Scoring, to
                               if row == apex_row else blended[axes.column(name=f"opening_{row}")])
         gather[part] = round(centre + blended[axes.column(name=f"gather_{row}")])
     apex_part = next(part for part, row in part_rows if row == apex_row)
+    geometry = companion_geometry(floors=artefact.companion_floors, formation=_formation_of(scoring=scoring),
+                                  part_rows=part_rows, home=home,
+                                  bands={r: dominant.params[r].member_band for r in artefact.rows})
     return RegisterFrame(
         home=home, shape=shape, opening=opening,
         apex=_apex_span(apex_shape=shape[apex_part], apex_frac=blended[axes.column(name=f"apex_frac_{apex_row}")],
                         total_bars=total_bars, midi=apex_midi),
         gather=GatherSpec(bars_from_end=CLOSE_LEAD_IN_BARS, target_by_voice=gather),
-        home_shift=None)
+        home_shift=None, pair_floors=geometry.pair_floors, companion_floor=geometry.companion_floor,
+        member_band=geometry.member_band)
 
 
 def _formation_of(*, scoring: Scoring) -> Formation:

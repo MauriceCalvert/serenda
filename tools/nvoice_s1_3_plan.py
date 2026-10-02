@@ -40,7 +40,7 @@ PER PLAN (`plan_summary`): HEAD's refusal if the plan did not build; per solve i
 script regime's ladder entry on them, and `_body_floor` (the close's floor) beside the one HEAD stamped; the window
 counts; the P4-approved flag the reporter passes.
 
-PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_costs_spans._DEFAULT_REACH` and `.apex_hook`
+PRIVATE CROSS-MODULE READS (engine code no tool may restate): `register_script_costs_spans._DEFAULT_REACH` and `register_script_costs.apex_hook`
 (the walk's reach and C29's hook, rebuilt over the diagnostics' windows), `register_driver_step._body_floor` (the
 close handover's floor).
 
@@ -72,7 +72,7 @@ from planner.register_ledger_build import build_seam_ledger, reach_bounds
 from planner.register_principal_clearance import Hook, compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import DPSpan, clamped_home, seat_windows, walk_home_centre
 from planner.register_script_costs_spans import _DEFAULT_REACH, build_dp_spans
-from planner.register_script_costs_spans import apex_hook as _apex_hook
+from planner.register_script_costs import apex_hook as _apex_hook
 from planner.register_script_solve import assemble_script, solve_placements
 from register.chord_window import bar_windows
 from register.skeleton import key_pos_midi

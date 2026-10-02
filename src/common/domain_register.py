@@ -52,18 +52,32 @@ class HomeShift:
 class RegisterFrame:
     """The per-piece frame, one entry per framed part (nvoice_parts.md S3.1). The S2 inner-rank frame
     (`inner` / `InnerRank`: phi per runner state, reach) and its outer-pair guard were deleted at the parts
-    core's K8 (S9.1 A22): "outer" is not a frame concept, and a middle part is framed by its own row."""
+    core's K8 (S9.1 A22), and a middle part is framed by its own row. KB3.8a.1 (S10.6 item 224) adds the COMPANION
+    GEOMETRY the N>=3 register DP's secondary rows read, by part: `pair_floors` (R7(b) per within-body adjacent pair,
+    both orientations), `companion_floor` (A2, keyed by a part whose artefact row is an OUTER one -- the row order,
+    not the K8 rank frame) and `member_band` (each part's band of bar medians, MIDI in sounding-centre space, re-centred
+    on its drawn home); all three empty on every 2-row frame."""
     home: Mapping[int, HomeBand]        # voice -> band
     shape: Mapping[int, str]            # voice -> shape class (REGISTER_SHAPE_CLASSES)
     apex: ApexSpan
     opening: Mapping[int, int]          # voice -> disposition st vs home
     gather: GatherSpec
     home_shift: HomeShift | None        # None unless M1 attests bimodality (S1: always None)
+    # The COMPANION GEOMETRY the N>=3 register DP's secondary rows read (KB3.8a.1, nvoice_parts.md S10.6 item 224;
+    # planner.register_companion_floors): R7(b) per (runner part, adjacent companion part), A2 per outer runner part,
+    # and each part's member band (lo, hi) in MIDI. Empty on every 2-row frame.
+    pair_floors: Mapping[tuple[int, int], float] = field(default_factory=dict)
+    companion_floor: Mapping[int, float] = field(default_factory=dict)
+    member_band: Mapping[int, tuple[float, float]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert set(self.home) == set(self.shape) == set(self.opening), (
             f"frame voice keys disagree: home {sorted(self.home)}, shape "
             f"{sorted(self.shape)}, opening {sorted(self.opening)}")
+        assert {v for pair in self.pair_floors for v in pair} | set(self.companion_floor) | set(
+            self.member_band) <= set(self.home) and all(lo <= hi for lo, hi in self.member_band.values()), (
+            f"frame companion geometry names parts outside the framed {sorted(self.home)}, or an inverted band: "
+            f"pair floors {dict(self.pair_floors)}, A2 {dict(self.companion_floor)}, bands {dict(self.member_band)}")
         for voice, klass in self.shape.items():
             assert klass in REGISTER_SHAPE_CLASSES, (
                 f"voice {voice} shape {klass!r} not in {REGISTER_SHAPE_CLASSES}")
