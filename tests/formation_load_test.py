@@ -145,7 +145,10 @@ def check_a_stem_that_is_not_one_path_component_is_refused(tmp_path: Path, stem:
 @pytest.mark.parametrize("stem", sorted(p.stem for p in FORMATIONS_DIR.glob("*.yaml") if not p.stem.startswith("_")))
 def check_every_shipped_formation_loads(stem: str) -> None:
     f = load_formation(stem)
-    assert f.name == stem and not f.home_groups, "K0's formations restate today's scoring: no home group"
+    # K0's formations restate today's scoring with no home group; T1b's trio_sonata is the first formation that
+    # plans one (its two equal trebles, nvoice_parts.md S2.4 ex. 4) and nothing composes it before T2.
+    groups = {g.members for g in f.home_groups}
+    assert f.name == stem and groups == ({("treble_1", "treble_2")} if stem == "trio_sonata" else set()), groups
     assert set(f.eligible) == {p.name for p in f.parts}
 
 

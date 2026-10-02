@@ -26,6 +26,7 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "duo_2": (1, 0),              # foundation line_2 (1) alone on its body: the first other part
     "keyboard_3_rh": (2, 2, 0),   # foundation lower (2); lower runs against upper, the other end of the keyboard
     "trio_3": (2, 2, 0),          # foundation line_3 (2) alone on its body: the first other part
+    "trio_sonata": (2, 2, 0),     # T1b, dark: the same shape; principal_of's window test lands with its reader
     "keyboard_4_rh": (3, 3, 3, 0),
     "obbligato_1": (2, 2, 1),     # foundation lh (2) runs against rh (1), the other end of [rh, lh]
 }

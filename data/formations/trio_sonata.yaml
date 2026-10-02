@@ -1,0 +1,28 @@
+# The TRIO SONATA: two equal trebles and a bass, three players (docs/Tier3_Design/nvoice_parts.md S2.4 ex. 4, S7.1).
+# Landed DARK at T1b (2026-10-02): loaded by name only; no consort or genre binds it until T2.
+schema: formation
+name: trio_sonata
+why: >-
+  Two equal trebles and a bass, three players (the continuo realisation is harmony, not a part: NPC). Bach has
+  8 movements (BWV 1039, 1079): below the n=16 floor, so every value is an AUTHORED bound from Bach's own spread,
+  ear-judged. The five other composers are evidence only (ruled 2026-09-28).
+parts:
+  - {name: treble_1, body: player_1, function: line, band: own, label: "treble I",
+     home: {kind: bound, position: [0.355, 0.516], half_width: 5}}   # Bach FLUTE treble positions, per movement
+  - {name: treble_2, body: player_2, function: line, band: own, label: "treble II",
+     home: {kind: bound, position: [0.355, 0.516], half_width: 5}}   # the same bound: the trebles are equals
+  - {name: bass, body: player_3, function: foundation, band: own, label: bass,
+     home: {kind: bound, position: [0.29, 0.37], half_width: 5}}     # Bach bass pos p10-p90 .289-.368 (n=8)
+bodies:
+  player_1: {order: [treble_1], hand_span: null, staves: one, staff_of: {}}
+  player_2: {order: [treble_2], hand_span: null, staves: one, staff_of: {}}
+  player_3: {order: [bass], hand_span: null, staves: one, staff_of: {}}
+home_groups:
+  - members: [treble_1, treble_2]
+    max_gap: {kind: bound, semitones: 5}   # Bach per-movement treble home |gap| 0-5 (2, 0, 4, 2, 3, 4, 5, 2)
+eligible: [treble_1, treble_2, bass]
+# `entry` is the PresenceRest cause T1b plans; `breath` waits for a producer (T1 design S13 F-m6: the winds already
+# breathe through playability.breath.apply_breaths). Bach silent p90 .048-.083 (n=8: the maxima).
+presence: {tacet_causes: [solo, entry], silent_bar_share: [0.0, 0.09]}
+fusion_max_bars: 1          # sustained fusion (>= 2 bars) vetoed; Bach's longest fused treble run, 3 bars, is evidence
+collision_max_beats: 1

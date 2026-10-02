@@ -1,0 +1,3 @@
+## 2026-10-02 (12:11) — T1b.1 -- the trio_sonata formation, dark
+
+T1b step 1 (lane C): data/formations/trio_sonata.yaml landed DARK -- the design's S2.4 ex. 4 (two equal trebles in one home group, max_gap 5, bound homes with half_width 5, a bass), presence causes [solo, entry] (breath waits for a producer, T1 design S13 F-m6). Loaded by name only: no consort or genre binds it until T2. The three roster tests that glob data/formations/ gained its rows, computed from the code (companion (2,0,0), episode leads (2,(2,2,0)), principal (2,2,0) -- trio_3's shape); formation_load_test now pins that trio_sonata is the one formation with a home group. 220 formation tests pass; no compose path enumerates formations.
