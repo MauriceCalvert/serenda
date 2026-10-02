@@ -182,8 +182,8 @@ def weave_itinerary(
     pre-station behaviour the grid-free frame/prototype path keeps."""
     n: int = len(cx.lines)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
-    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(),
-                                                     [_NODE_CAP], grid)
+    budget: list[int] = [_NODE_CAP]
+    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid)
     if isinstance(body, Unplaceable):
         _logger.info(
             "weave: %s has no candidate for this complex (%s) under any earlier choice -- the "
@@ -191,5 +191,8 @@ def weave_itinerary(
             body.station, cx.key)
         return None
     if body is None:
+        _logger.info(
+            "weave: no gate-clean assembly for this complex (%s) -- %s", cx.key,
+            f"the {_NODE_CAP}-node search budget ran out" if budget[0] < 0 else "every candidate path was exhausted")
         return None
     return replace(body, surface=surface_sorted(body.surface))
