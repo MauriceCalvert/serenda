@@ -29,6 +29,11 @@ byte-identical. The flutes' HUDDLE Bob also names (a unison or a second at three
 hit here: as a veto it refused whole subjects, because the rub is in the trio's material -- two lines of an
 octave-invertible complex seated around one shared home -- and its cure is the material's selection (T2.md,
 T1d.2d).
+
+The FUSION hit, like the shadow, reads EVERY pair where the veto runs (T1d.2h, 2026-10-02): a sustained fusion between
+a shared-home part and the foundation (the organ trio's manual II shadowing the pedal in sixths for three bars,
+seed 3 bars 17-19 -- the checker's own `part_fusion`, and Bob: "a solo over a thickened bass") passed the search
+because only the shared-home pair was vetoed. Bach's trio sonatas sustain a fusion 0.41 times per 100 bars.
 """
 from __future__ import annotations
 
@@ -67,20 +72,21 @@ def weave_veto(scoring: Scoring) -> WeaveVeto | None:
 
 
 def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | None) -> tuple:
-    """The fusion and collision hits on *veto*'s pairs over *notes* (empty == admissible)."""
+    """The veto's hits over *notes* (empty == admissible): fusion and the octave shadow on EVERY pair of the parts
+    present, collision and the strong-beat strike on *veto*'s own pairs (module docstring). None where the formation
+    vetoes no pair (every shipped formation)."""
     if veto is None or not veto.pairs or not notes:
         return ()
     present = {n.voice for n in notes}
     pairs = [p for p in veto.pairs if set(p) <= present]
-    if not pairs:
-        return ()
     bar = bar_length(metre=metre)
     lines = tuple(bar * i for i in range(int(max(n.onset for n in notes) // bar) + 2))
     table = slice_table(notes=notes, bar_lines=lines)
     relations = load_pair_relations()
-    report = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
-                              veto.collision_max_beats, ())
-    return (*fusion_hits(table, pairs, relations, veto.fusion_max_bars), *report.hits,
+    collided = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
+                                veto.collision_max_beats, ()).hits if pairs else ()
+    every = list(combinations(sorted(present), 2))
+    return (*fusion_hits(table, every, relations, veto.fusion_max_bars), *collided,
             *strong_strikes(notes=notes, metre=metre, pairs=pairs), *octave_shadows(notes=notes, metre=metre))
 
 

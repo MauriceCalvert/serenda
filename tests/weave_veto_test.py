@@ -77,3 +77,13 @@ def check_an_octave_shadow_on_any_pair_is_refused() -> None:
     assert octave_shadows(notes=shadow, metre=(4, 4))
     assert veto_faults(notes=shadow + _line(0, [79, 81, 77, 76]), metre=(4, 4), veto=_VETO)
     assert not octave_shadows(notes=_line(1, [82, 84, 79, 77]) + _line(2, bass), metre=(4, 4))
+
+
+def check_a_fusion_on_a_pair_the_veto_was_never_given_is_refused() -> None:
+    """T1d.2h: a shared-home part fused with the foundation for bars (organ seed 3's manual II and pedal) -- REJECT,
+    though the veto's own pair is (0, 1) and part 0 is silent in the window; apart lines pass."""
+    upper = [72, 74, 76, 77, 79, 77, 76, 74, 72, 74, 76, 77]
+    fused = _line(1, upper) + _line(2, [p - 3 for p in upper])
+    assert veto_faults(notes=fused, metre=(4, 4), veto=_VETO)
+    apart = _line(1, upper) + _line(2, [48, 52, 50, 47, 45, 48, 52, 50, 47, 45, 48, 52], offset=_Q / 2)
+    assert not veto_faults(notes=apart, metre=(4, 4), veto=_VETO)
