@@ -124,7 +124,7 @@ def check_a_brief_at_a_grain_the_surface_does_not_lay_refuses(genre: PassageGenr
         FORM.build_spans(brief=brief, pair=None, scoring=scoring_of(genre),
                          arc=DramaturgicArc(climax_bar=1, tension_curve=[0.0] * bars, register_apex={}),
                          cadences=[], key_journey=[], total_bars=bars, content_rng=random.Random(0),
-                         tracer=NullTracer())
+                         tracer=NullTracer(), register_frame=None)
 
 
 def _each_registered() -> list[object]:

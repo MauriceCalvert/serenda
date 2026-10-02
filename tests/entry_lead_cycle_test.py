@@ -84,7 +84,7 @@ def check_the_imitative_model_refuses_a_cycle_the_brief_does_not_count(voice_cou
         ImitativeModel().build_spans(
             brief=make_brief(voice_count=voice_count), pair=make_pair(), scoring=scoring,
             arc=arc_planner.plan_arc(total_bars=20, curve_name="arch", scoring=make_scoring()),
-            cadences=[], key_journey=[(1, "C")], total_bars=20, content_rng=random.Random(0))
+            cadences=[], key_journey=[(1, "C")], total_bars=20, content_rng=random.Random(0), register_frame=None)
 
 
 _NO_FORMATION: str = "this scoring carries no formation; score the piece from its formation binding"

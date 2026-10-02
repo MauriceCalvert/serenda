@@ -302,7 +302,8 @@ def engine_line(genre: PassageGenre, *, draw: FrameDraw, home_key: str, content:
                                         inversion_interval=0,
                                         cadence_rng=random.Random(content), tracer=tracer)
     spans = FORM.build_spans(brief=brief, pair=None, scoring=scoring_of(genre), arc=arc, cadences=cadences,
-                             key_journey=journey, total_bars=body, content_rng=random.Random(content), tracer=tracer)
+                             key_journey=journey, total_bars=body, content_rng=random.Random(content), tracer=tracer,
+                             register_frame=None)
     notes = _render(genre, brief=brief, bars=body, metre=metre, line=spans.line, grid=spans.harmonic_grid)
     return EngineLine(brief=brief, spans=spans, notes=notes, trace=tuple(tracer.lines))
 

@@ -23,6 +23,7 @@ a stamped close: like the canon Form, this model states its own final music (sec
 no cadence request.
 """
 from __future__ import annotations
+from common.domain_register import RegisterFrame
 
 from dataclasses import replace
 from fractions import Fraction
@@ -121,6 +122,7 @@ class SoloLineModel(CompositionModel):
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         """The spans and the whole planned line, as the genre's line engine draws them."""
         return line_engine(name=brief.line_engine).build_spans(

@@ -150,7 +150,7 @@ def measure(read: PlanRead) -> list[dict[str, object]]:
         f"segments' lead parts by")
     spin = [spec for label, spec in plan_phases(brief=brief, scoring=scoring, plan=plan) if label == SPIN]
     bass = [spec for spec in spin if not texture_of(spec=spec).runner_above]
-    targets = texture_seat_targets(texture=brief.texture, scoring=scoring)
+    targets = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=None)
     seats = [bass_seat_row(spec=spec, bar=bar, slot=_slot(plan=plan, bar=bar), scoring=scoring, seats=targets)
              for spec in bass for bar in _bars(spec)]
     dims = [row for spec in spin for bar in _bars(spec)

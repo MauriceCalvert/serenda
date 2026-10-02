@@ -155,7 +155,7 @@ class SpanTexture:
 
     @property
     def sounding_secondaries(self) -> frozenset[int]:
-        """The SECONDARY parts the span seats sounding (not T): planned from T1, voiced by no render before S3a,
+        """The SECONDARY parts the span seats sounding (not T): planned from KB3.6a, voiced by no render before fill 3 (KB3.8),
         which is why the render refuses a span that seats one (`realizer.span_render_loop`, the harvested S2.14)."""
         return frozenset(s.part for s in self.seats if s.klass == SEAT_CLASS_SECONDARY and s.role != SEAT_ROLE_TACET)
 
@@ -173,7 +173,7 @@ class SpanTexture:
 def seated_texture(
     *, runner: int, principal: int, family: str, cause: str, principal_tacet: bool, runner_target: int,
     principal_target: int, runner_above: bool, holder_by_bar: tuple[str, ...] = (), phrase_index: int | None = None,
-    drawn_at_bar: int | None = None, corun: CoRunMaterial | None = None,
+    drawn_at_bar: int | None = None, corun: CoRunMaterial | None = None, secondaries: tuple[SeatRole, ...] = (),
 ) -> SpanTexture:
     """A span's texture from its two seats: the runner runs the figure, the principal takes *family*'s row
     (`PRINCIPAL_BY_FAMILY`: role, material, strike rule), both under the owner *cause* of the turn the span
@@ -190,7 +190,9 @@ def seated_texture(
                  material=SEAT_MATERIAL_FIGURE, cause=cause, target=runner_target),
         SeatRole(part=principal, role=SEAT_ROLE_TACET if principal_tacet else role,
                  klass=SEAT_CLASS_PRINCIPAL, material=SEAT_MATERIAL_REST if principal_tacet else material,
-                 cause=cause, target=principal_target))
+                 cause=cause, target=principal_target)) + secondaries
+    assert all(s.klass == SEAT_CLASS_SECONDARY for s in secondaries), (
+        f"seated_texture: the secondaries {secondaries} must each be seated as class {SEAT_CLASS_SECONDARY!r}")
     return SpanTexture(seats=tuple(sorted(seats, key=lambda seat: seat.part)), principal_family=family,
                        strike_rule=strike, runner_above=runner_above, holder_by_bar=holder_by_bar, phrase_index=phrase_index,
                        drawn_at_bar=drawn_at_bar, corun=corun)

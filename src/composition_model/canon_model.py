@@ -21,6 +21,7 @@ subject, only its treatment is mechanical.
 """
 
 import random
+from common.domain_register import RegisterFrame
 from fractions import Fraction
 from pathlib import Path
 
@@ -147,6 +148,7 @@ class CanonModel(ImitativeModel):
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         cycles: list[FigurationSpec] = canon_cycles(
             home_key=brief.home_key, total_bars=total_bars,

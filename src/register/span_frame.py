@@ -30,13 +30,15 @@ def seat_target(*, seats: SeatTargets, part: int, above_runner: bool) -> int:
     """*part*'s root-anchor SEAT target (concert MIDI) (nvoice_parts.md S3.3; the parts core's K4): the Form's
     target for the part, plus the principal lift when the part sits ABOVE its runner (*above_runner*, the side
     `Formation.partner_side` gives; False for the runner itself). A part the Form names no target for (an inner
-    part) is refused: its target derives from its drawn home, which lands with the home windows (T1)."""
+    part) is refused: its target is its drawn HOME, which `planner.texture_preset_load.texture_seat_targets` seats every
+    part at where the Form's table names an inner part none (KB3.6a)."""
     assert 0 <= part < len(seats.by_part), (
         f"seat targets {seats.name!r} cover parts 0..{len(seats.by_part) - 1}, not part {part}")
     target: int | None = seats.by_part[part]
     assert target is not None, (
         f"seat targets {seats.name!r} name no target for part {part} (no owner selector names it -- an inner "
-        f"part): its seat target derives from its drawn home, which lands with the home windows (T1)")
+        f"part): its seat target is its drawn home -- seat the piece through "
+        f"texture_preset_load.texture_seat_targets with the register frame (KB3.6a)")
     return target + (seats.principal_lift if above_runner else 0)
 
 

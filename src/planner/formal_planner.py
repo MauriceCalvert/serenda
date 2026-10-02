@@ -438,6 +438,7 @@ def plan(
         total_bars=total_bars,
         content_rng=content_rng,
         tracer=tracer,
+        register_frame=register_frame,
     )
 
     return _finalize_plan(

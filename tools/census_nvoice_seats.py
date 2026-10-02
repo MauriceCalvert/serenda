@@ -311,7 +311,8 @@ def build_context(frame: RegisterArtefact) -> Context:
                    middle_rh_compass=(inner.sounding_low, inner.sounding_high),
                    reach=body_reach(instrument=INSTRUMENT, hand_span=R8_HAND_SPAN),
                    pool=cell_pool(), pedal_degree=degree, frame=frame, ranks=ranks,
-                   seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring))
+                   seats=texture_seat_targets(texture=prelude_genre("texture", "seat targets"), scoring=scoring,
+                                              frame=None))
 
 
 @dataclass(frozen=True)

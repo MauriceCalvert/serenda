@@ -17,6 +17,7 @@ probes were recorded in docs/Tier3_Design/periodic_probe.md (design doc retired
 at 6d27e2b8).
 """
 
+from common.domain_register import RegisterFrame
 from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
@@ -256,6 +257,7 @@ class PeriodicModel(CompositionModel):
         total_bars: int,
         content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         # The binary spine's spans, then the per-piece seed-driven variety
         # (A005, planner-drawn, replayed deterministically). Two independent

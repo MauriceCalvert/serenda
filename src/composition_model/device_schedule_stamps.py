@@ -44,6 +44,7 @@ stands.
 from __future__ import annotations
 
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
+from common.domain_register import RegisterFrame
 from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
 from composition_model.device_schedule_break import seam_bars
@@ -59,6 +60,7 @@ from planner.relief_schedule import stamp_relief_bars
 from planner.spun_runner_plan import plan_spun_runners
 from planner.texture_corun import stamp_corun
 from planner.texture_plan import plan_texture
+from planner.texture_secondary import SecondaryDraw, devices_of
 from planner.texture_preset_load import texture_seat_targets
 from register.span_frame import handover_bars
 from rng import RngSource
@@ -70,12 +72,13 @@ def stamp_spans(
     *, figurations: list[FigurationSpec], harmonic_grid: HarmonicGrid, scoring: Scoring,
     brief: ResolvedBrief, total_bars: int, content_rng: RngSource, break_plan: BreakPlan,
     blocks: list[tuple[int, int, str]], owners: OwnerSchedule, phrases: tuple[Phrase, ...], tracer: Tracer,
+    register_frame: RegisterFrame | None,
 ) -> tuple[list[FigurationSpec], BreathPlan]:
     """Stamp the hand-over, register, relief, peer, leaping-bass and texture passes onto *figurations*, in that order, plan the
     phrase breaths over the body's *phrases*, *blocks* and the texture's turns (traced to *tracer*), and fill 1 of the
     line plan last; the spans and the breath plan."""
     handover: frozenset[int] = handover_bars(figurations=figurations)
-    seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
+    seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
     spans, bar_seats = stamp_figure_register(
         figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring,
         metre=brief.metre, total_bars=total_bars, seat_targets=seats,
@@ -90,7 +93,8 @@ def stamp_spans(
     spans, corun = stamp_corun(spans=spans, break_plan=break_plan, bar_seats=bar_seats, grid=harmonic_grid,
                                metre=brief.metre, schedule_type=brief.schedule_type)
     spans = plan_texture(figurations=spans, owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision,
-                         seat_targets=seats, corun=corun)
+                         seat_targets=seats, corun=corun,
+                         secondaries=SecondaryDraw(seed=brief.seed, devices=devices_of(blocks=blocks, figurations=spans)))
     breaths = plan_breaths(
         ends=device_phrase_ends(figurations=spans, harmonic_grid=harmonic_grid, phrases=phrases, blocks=blocks,
                                 bar_length=bar_length(metre=brief.metre)),

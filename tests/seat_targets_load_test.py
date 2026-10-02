@@ -287,13 +287,13 @@ def check_a_scoring_with_no_formation_is_refused() -> None:
 @pytest.mark.parametrize("texture", _TEXTURES)
 def check_a_texture_resolves_the_seat_targets_its_preset_names(texture: str) -> None:
     scoring = a_keyboard_scoring()
-    assert texture_seat_targets(texture=texture, scoring=scoring) == piece_seat_targets(
+    assert texture_seat_targets(texture=texture, scoring=scoring, frame=None) == piece_seat_targets(
         name=load_texture_preset(name=texture).seat_targets, scoring=scoring)
 
 
 def check_a_texture_on_a_scoring_with_no_formation_is_refused() -> None:
     with pytest.raises(AssertionError, match="resolve on the piece's formation, but this scoring carries none"):
-        texture_seat_targets(texture=_TEXTURES[0], scoring=a_scoring())
+        texture_seat_targets(texture=_TEXTURES[0], scoring=a_scoring(), frame=None)
 
 
 @pytest.mark.parametrize("voice_count", [2, 3, 4])

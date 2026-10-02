@@ -230,11 +230,16 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
   withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4). Its
   `turn_line` is the one writer of the turn lines, in tree and flat modes, each printing its turn's hand-off
-  marks after the cause (figure_memory.md S5).
+  marks after the cause (figure_memory.md S5), and a seated secondary after the principal (KB3.6a). At three parts
+  each span seats a SECONDARY too (KB3.6a): `texture_secondary.py` (the seat, `SecondaryDraw`, one coin per span on
+  `SEED_TEXTURE_SECONDARY_SALT`, the span's device from its block) and `texture_secondary_roles.py` (the role over
+  {C line, H held}, from Q4's fig13 plan vocabulary in `data/mined/nvoice/texture_3v/secondary_roles.yaml`, keyed by
+  runner rank, principal role and device, backing off by the miner's own kept chain).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, `assert_tenure_law`, the Form's side of the law contract, and
   `texture_seat_targets`, the seat targets the preset names (`data/seat_targets/`) resolved on the piece's
-  formation (K4). Its hand-off key, `handoffs`, with its must-rejects and the realisability table, is parsed by
+  formation (K4) -- or, where the table names an inner part none, every part at its drawn register-frame home with
+  no principal lift (KB3.6a; the frame reaches the Forms through `build_spans(register_frame=...)`). Its hand-off key, `handoffs`, with its must-rejects and the realisability table, is parsed by
   `texture_preset_handoffs.py` (figure_memory.md S5, the parts core's M1).
 - `device_schedule_owner.py` — WHICH PART carries the running figure in every body bar of a spun-path
   Form, and why (the `OwnerSchedule`, prelude_voices.md S4.4, nvoice_parts.md S4.1): the `period_pair`

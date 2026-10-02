@@ -420,13 +420,20 @@ Every importer found by grep is re-pointed, with no re-export.
 - **New `planner/secondary_role_draw.py` (~30):**
   - key: (runner rank; principal role; the device of the span's block);
   - pedal spans key on the modal `holder_by_bar` class (walk→C, drone→H, a tie going to the first bar's class);
-  - one `.random()` per non-solo span start on `SEED_AXIS_TEXTURE_ROLE_SALT = 743` (registered);
+  - ~~one `.random()` per non-solo span start on `SEED_AXIS_TEXTURE_ROLE_SALT = 743` (registered)~~ (superseded at
+    KB3.6a, next bullet);
+  - **As built at KB3.6a** (lane B, 2026-10-02 night; `output/nvoice_parts/kb3/design_kb36a_kb33.md`):
+    `planner/texture_secondary_roles.py` (the fig13 plan-vocabulary table, backed off by the miner's own kept chain)
+    and `planner/texture_secondary.py` (the seat; `plan_texture(secondaries=SecondaryDraw(seed, devices))`), on
+    `SEED_TEXTURE_SECONDARY_SALT = 787` -- 743 went to the praeludium's bass hull -- one coin per span start, a solo
+    span's included (it seats `(T, rest)` and still consumes its coin, so the stream is stable by index); the
+    secondary's seat target is its drawn register-frame home (`texture_seat_targets(frame=...)`);
   - no sequence code (R15(a) is the table having no sequence leaves).
 - **`texture_plan.plan_texture` (40 → ~42):** a keyword `secondaries: SecondaryInputs | None = None`, carrying NAMES (the preset name, the seed and the blocks), not loaded tables. The grammar is loaded only after the "no inner voice" early return, so P and T5 never load it (inertness L1). The must-reject at `texture_plan_test:286-293` becomes "an N=3 layout with no secondary inputs is refused by name".
 - **`device_schedule_stamps.stamp_spans`:** passes `secondaries=SecondaryInputs(...)` as a keyword expression (6 → 6).
 - **New `planner/texture_turn_parts.py` (~20):** the N=3 turn-line parts, read by `turn_line` in one call: P, and per secondary the drawn role with its share, level and n, so kept cells with n < 5 are traced (§4.3). The rest are added as their draws land. This is D003's per-turn entry, emitted as the TEXTURE tree node. The `.trace` LEGEND stays S3's, since only a compose emits it.
 
-**Q1:** byte-identical. With no inner voice, no stream is consumed (743 is fresh), every field is (), and N=2 turn lines are unchanged.
+**Q1:** byte-identical. With no inner voice, no stream is consumed (the salt is fresh: 787 as built, KB3.6a), every field is (), and N=2 turn lines are unchanged.
 
 **Tests:**
 - Draws equal the looked-up distributions on a fixture grammar.

@@ -27,6 +27,7 @@ seat draw (device_schedule_seat), the span stamps (device_schedule_stamps), the 
 docs/Tier3_Design/device_schedule_executor.md.
 """
 from __future__ import annotations
+from common.domain_register import RegisterFrame
 
 import dataclasses
 import random
@@ -218,6 +219,7 @@ class DeviceScheduleModel(CompositionModel):
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring,
         arc: DramaturgicArc, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
         total_bars: int, content_rng: RngSource, tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         cadence_bars = {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
         # Spine: force the same phase-boundary block seams plan_spine used (lock-step tilings);
@@ -367,7 +369,7 @@ class DeviceScheduleModel(CompositionModel):
         figurations, breath_plan = stamp_spans(
             figurations=figurations, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
             total_bars=total_bars, content_rng=content_rng, break_plan=body.break_plan, blocks=blocks,
-            owners=owners, phrases=body.phrases, tracer=tracer,
+            owners=owners, phrases=body.phrases, tracer=tracer, register_frame=register_frame,
         )
         # #0207 arc: apply the pre-cadence gather -- the chromatic 4 -> #4 -> 5 harmony over its grid
         # slots and the raised-#4 compass headroom on its span (device_schedule_gather.apply_gather).

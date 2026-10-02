@@ -22,6 +22,7 @@ shared orchestrators. Adding a model is a new subclass + a registry entry
 + a genre YAML -- no edits to the orchestrators.
 """
 
+from common.domain_register import RegisterFrame
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from fractions import Fraction
@@ -406,6 +407,7 @@ class CompositionModel(ABC):
         total_bars: int,
         content_rng: "RngSource",
         tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         """Build the model's spans, validate its invariant subset, and
         build the harmonic grid over them.

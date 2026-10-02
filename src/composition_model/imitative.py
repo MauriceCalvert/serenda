@@ -14,6 +14,7 @@ formal_planner and driver.
 
 import logging
 import random
+from common.domain_register import RegisterFrame
 from fractions import Fraction
 from pathlib import Path
 
@@ -250,6 +251,7 @@ class ImitativeModel(CompositionModel):
         content_rng: "RngSource",  # unused: the imitative body is subject-
                                        # derived, not a seed-varying surface
         tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         assert pair is not None, "the imitative model needs a subject pair"
         # The exposition states the formation's lead cycle once (plan_entries), while its LENGTH readers --

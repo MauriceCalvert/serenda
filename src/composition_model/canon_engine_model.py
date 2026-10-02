@@ -13,6 +13,7 @@ render-time re-solve can no longer disagree with the grid the plan was built on.
 """
 
 import random
+from common.domain_register import RegisterFrame
 from fractions import Fraction
 from pathlib import Path
 
@@ -128,6 +129,7 @@ class CanonEngineModel(ImitativeModel):
         self, *, brief, pair: GeneratedSubjectPair | None, scoring: Scoring,
         arc: DramaturgicArc, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
         total_bars: int, content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         """Rehearse the canon ONCE and build the harmonic grid from what it sounds.
 

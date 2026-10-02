@@ -16,6 +16,7 @@ from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
 from common.domain import Scoring
+from common.domain_register import RegisterFrame
 from common.domain_seat_targets import SeatTargets
 from common.domain_texture_preset import OwnerSelectors, TextureClock, TexturePreset
 from common.seat_targets_load import load_seat_target_table, piece_seat_targets
@@ -42,9 +43,22 @@ def load_texture_preset(*, name: str) -> TexturePreset:
     return _CACHE[name]
 
 
-def texture_seat_targets(*, texture: str, scoring: Scoring) -> SeatTargets:
-    """The seat targets preset *texture* names (S3.3), resolved on the formation *scoring* was built from."""
-    return piece_seat_targets(name=load_texture_preset(name=texture).seat_targets, scoring=scoring)
+def texture_seat_targets(*, texture: str, scoring: Scoring, frame: RegisterFrame | None) -> SeatTargets:
+    """The seat targets preset *texture* names (S3.3), resolved on the formation *scoring* was built from. Where the
+    table names no target for a part -- an inner part, no owner selector names it (`register.span_frame.seat_target`)
+    -- EVERY part sits at its drawn HOME, the piece's register *frame* (KB3.6a: drawn before the spans,
+    `formal_planner`), with no principal lift: the homes already order the parts, and an octave lift onto a home would
+    cross them. A table naming every part (N=2) is the table."""
+    table: SeatTargets = piece_seat_targets(name=load_texture_preset(name=texture).seat_targets, scoring=scoring)
+    if all(target is not None for target in table.by_part):
+        return table
+    assert frame is not None and set(frame.home) == set(range(len(table.by_part))), (
+        f"seat targets {table.name!r} name no target for parts "
+        f"{[p for p, t in enumerate(table.by_part) if t is None]}, which sit at their drawn homes -- but the piece "
+        f"draws no register frame over every part (frame homes {sorted(frame.home) if frame else None}); a genre "
+        f"seating an inner part on the spun path declares a register_slice whose artefact rows its parts claim")
+    return SeatTargets(name=f"{table.name}+frame_homes",
+                       by_part=tuple(round(frame.home[p].centre) for p in range(len(table.by_part))), principal_lift=0)
 
 
 def assert_tenure_law(*, texture: str, laws: frozenset[str], form: str) -> str:

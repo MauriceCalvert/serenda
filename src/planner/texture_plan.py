@@ -17,7 +17,7 @@ upgrade (`auto_texture_sequences`) have rewritten it -- never looked up in a pre
 family that renders. Its role, material and strike rule are `constants_texture.PRINCIPAL_BY_FAMILY`'s, and a
 family with no row there is refused by name (L021).
 
-Pure (A005): no RNG, no stream -- the holder pick is the VM's deterministic Dist walk by Locus index -- a
+Deterministic (A005): no stream but one -- the secondary's role at three parts (KB3.6a), a salted planner stream read only through *secondaries* -- and the holder pick is the VM's deterministic Dist walk by Locus index; a
 function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
 the owned bars, each span's `lead_part` must be its bars' owner (the same statement, planned once), and every
 span's seats must be the scoring's parts -- all asserted, so every owner turn has spans to state (`turn_line`)
@@ -30,7 +30,8 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 from common.constants import FIGURE_FAMILY_PEDAL
-from common.constants_texture import OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL
+from common.constants_texture import (OWNER_CAUSE_SOLO, PRINCIPAL_BY_FAMILY, SEAT_CLASS_PRINCIPAL,
+                                      SEAT_CLASS_SECONDARY)
 from common.domain import FigurationSpec, Scoring
 from common.domain_corun import CoRunMaterial
 from common.domain_span_texture import SpanTexture, seated_texture
@@ -41,15 +42,20 @@ from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
+from planner.texture_secondary import SECONDARY_FROM, SecondaryDraw, secondary_coins, secondary_seats
+
 
 
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
     seat_targets: SeatTargets, corun: Mapping[int, CoRunMaterial] | None = None,
+    secondaries: SecondaryDraw | None = None,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
     schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1); a co-run
-    span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar."""
+    span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar. At three parts
+    each span seats a SECONDARY too (KB3.6a, `planner.texture_secondary`), its role drawn on *secondaries*' stream --
+    which a two-part piece never passes and never draws."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -60,9 +66,13 @@ def plan_texture(
     assert scoring.formation is not None, (
         "a spun Form's texture seats the formation's parts, but this scoring carries none; score the piece from its "
         "formation binding (driver_scoring.scoring_from_formation)")
+    coins: dict[int, float] = ({} if len(scoring.formation.parts) < SECONDARY_FROM else
+                               secondary_coins(draw=_draw_of(secondaries), figurations=figurations))
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
-        formation=scoring.formation, seat_targets=seat_targets, corun=(corun or {}).get(spec.start_bar)))
+        formation=scoring.formation, seat_targets=seat_targets, corun=(corun or {}).get(spec.start_bar),
+        secondary_coin=coins.get(spec.start_bar),
+        device=None if not coins else _draw_of(secondaries).devices[spec.start_bar]))
         for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
                            if tuple(sorted(s.part for s in f.texture.seats)) != parts]
@@ -72,9 +82,17 @@ def plan_texture(
     return stamped
 
 
+def _draw_of(secondaries: SecondaryDraw | None) -> SecondaryDraw:
+    assert secondaries is not None, (
+        "a three-part spun texture seats a secondary per span, drawn on the piece's secondary stream: the Form must "
+        "pass plan_texture its SecondaryDraw (the seed and each span's device)")
+    return secondaries
+
+
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, phrase_index: int, base_subdivision: int, formation: Formation,
-    seat_targets: SeatTargets, corun: CoRunMaterial | None = None,
+    seat_targets: SeatTargets, corun: CoRunMaterial | None = None, secondary_coin: float | None = None,
+    device: str | None = None,
 ) -> SpanTexture:
     """One span's texture over the formation's parts (nvoice_parts.md S26): the runner is the span's owner part and
     the principal the formation's principal beside it (`Formation.principal_of`, S4.5); a pedal span
@@ -98,14 +116,18 @@ def span_texture(
                seat_target(seats=seat_targets, part=principal, above_runner=side == SIDE_ABOVE))
     pedal: bool = family == FIGURE_FAMILY_PEDAL
     cause: str = owners.turn_at(bar=spec.start_bar).cause
+    holders: tuple[str, ...] = planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
+                                                                base_subdivision=base_subdivision),
+                                               bars=spec.bars) if pedal else ()
     return seated_texture(
         runner=runner, principal=principal, family=family, runner_target=targets[0], principal_target=targets[1],
         runner_above=side == SIDE_BELOW,
         cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
-        holder_by_bar=planned_holders(locus=span_locus(spec=spec, phrase_index=phrase_index,
-                                                       base_subdivision=base_subdivision), bars=spec.bars)
-        if pedal else (),
-        phrase_index=phrase_index if pedal else None, drawn_at_bar=spec.start_bar if pedal else None, corun=corun)
+        holder_by_bar=holders,
+        phrase_index=phrase_index if pedal else None, drawn_at_bar=spec.start_bar if pedal else None, corun=corun,
+        secondaries=secondary_seats(
+            runner=runner, principal=principal, principal_role=PRINCIPAL_BY_FAMILY[family][0], holders=holders,
+            cause=cause, formation=formation, seat_targets=seat_targets, coin=secondary_coin, device=device))
 
 
 def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
@@ -122,6 +144,7 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
     parts: list[tuple[int, int, str]] = []
     runner: int = -1
     principal: int = -1
+    second: dict[int, list[tuple[int, int, str]]] = {}      # a secondary part -> its material runs (KB3.6a)
     for spec in sorted(spans, key=lambda f: f.start_bar):
         lo, hi = max(spec.start_bar, turn.start), min(spec.start_bar + spec.bars, end)
         if lo >= hi:
@@ -129,16 +152,26 @@ def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:
         texture: SpanTexture | None = spec.texture
         assert texture is not None, f"the span at bar {spec.start_bar} carries no planned texture to trace"
         runner, principal = texture.runner, texture.principal
-        material: str = next(s.material for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL)
-        if parts and parts[-1][2] == material and parts[-1][1] == lo - 1:
-            parts[-1] = (parts[-1][0], hi - 1, material)      # adjacent spans of one material: one part
-            continue
-        parts.append((lo, hi - 1, material))
+        _extend(parts, lo, hi, next(s.material for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL))
+        for seat in (s for s in texture.seats if s.klass == SEAT_CLASS_SECONDARY):
+            _extend(second.setdefault(seat.part, []), lo, hi, seat.material)
     assert parts and [bar for a, b, _m in parts for bar in range(a, b + 1)] == list(range(turn.start, end)), (
         f"the owner turn b{turn.start}-{end - 1} is not covered by the spans it states")
-    materials: str = (parts[0][2] if len(parts) == 1
-                      else ", ".join(f"{m} b{a}" + (f"-{b}" if b > a else "") for a, b, m in parts))
     marks: str = f" mark {' '.join(sorted(turn.mark))}" if turn.mark else ""
     co: str = "" if turn.co_owner is None else f" co v{turn.co_owner}"
-    return (f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}){marks}{co} | v{principal} {materials} "
-            f"principal")
+    seconds: str = "".join(f" | v{part} {_spelled(runs)} secondary" for part, runs in sorted(second.items()))
+    return (f"turn b{turn.start}-{end - 1}  runner v{runner} ({turn.cause}){marks}{co} | v{principal} "
+            f"{_spelled(parts)} principal{seconds}")
+
+
+def _extend(runs: list[tuple[int, int, str]], lo: int, hi: int, material: str) -> None:
+    """Add bars lo..hi-1 of *material* to *runs*; adjacent spans of one material are one run."""
+    if runs and runs[-1][2] == material and runs[-1][1] == lo - 1:
+        runs[-1] = (runs[-1][0], hi - 1, material)
+        return
+    runs.append((lo, hi - 1, material))
+
+
+def _spelled(runs: list[tuple[int, int, str]]) -> str:
+    """One material alone, or each run as `material bA-B`."""
+    return runs[0][2] if len(runs) == 1 else ", ".join(f"{m} b{a}" + (f"-{b}" if b > a else "") for a, b, m in runs)

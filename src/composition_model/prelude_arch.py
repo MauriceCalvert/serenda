@@ -63,6 +63,7 @@ seat and the moving peer per chord window. The legacy at-or-below-76 walk seat i
 FIGURE keeps the trajectory stamped here.
 """
 from __future__ import annotations
+from common.domain_register import RegisterFrame
 
 import random
 from dataclasses import replace
@@ -99,6 +100,8 @@ from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE,
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
+from planner.texture_secondary import SecondaryDraw
+from planner.texture_secondary_roles import DEVICE_NONE
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
 from planner.phrase_breath_plan import plan_breaths
@@ -342,6 +345,7 @@ class PreludeArchModel(CompositionModel):
         scoring: Scoring, arc: DramaturgicArc, cadences: list[CadenceSpec],
         key_journey: list[tuple[int, str]], total_bars: int,
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+        register_frame: "RegisterFrame | None",
     ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
         assert_tenure_law(texture=brief.texture, laws=self.tenure_laws, form=self.name)
@@ -383,7 +387,7 @@ class PreludeArchModel(CompositionModel):
         # sits in. The arch's own carrier swaps are where it earns its keep -- each SPIN span
         # hands the figure between soprano and bass, so the register HOME moves with it and the
         # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
-        seats = texture_seat_targets(texture=brief.texture, scoring=scoring)
+        seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
         spans, bar_seats = stamp_figure_register(
             figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars, seat_targets=seats,
@@ -397,7 +401,8 @@ class PreludeArchModel(CompositionModel):
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
+        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats,
+            secondaries=SecondaryDraw(seed=brief.seed, devices={s.start_bar: DEVICE_NONE for s in spans}))
         # The PHRASE BREATHS (stage BR): the arch states NO phrase end -- one arc, as 846 and 850 (BR.1b, decided
         # overnight 2026-10-01 on the session's recommendation, his veto stands; planner.phrase_breath_ends). Its
         # empty breath plan is still traced as the flat `L2br` plan line (the arch has no plan tree).

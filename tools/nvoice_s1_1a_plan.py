@@ -180,7 +180,7 @@ def seat_columns(dp: _Solved, *, label: str, legacy: FigurationSpec, spec: Figur
     aim = support_target(spec=legacy, bar=bar, w=0)
     old, new = midi(planned_support_seat_at(**seat, w=0, sup_target=aim)), midi(planned_support_seat(**seat, w=0))
     census = (arch.bass_seat_row(spec=spec, bar=bar, slot=slot, scoring=dp.scoring,
-                                 seats=texture_seat_targets(texture=dp.brief.texture, scoring=dp.scoring))["moves"]
+                                 seats=texture_seat_targets(texture=dp.brief.texture, scoring=dp.scoring, frame=None))["moves"]
               if label == arch.SPIN and not texture.runner_above else None)
     return {"legacy_target": aim, "legacy_seat": old, "lane_lo": lane.lo, "lane_hi": lane.hi, "new_seat": new,
             "seat_moved": old != new, "census_vi_moves": census,

@@ -14,7 +14,7 @@ _MIDI_TOP: int = 127
 @dataclass(frozen=True)
 class SeatTargets:
     """A Form's seat targets resolved on one formation: part i's target, None where no selector names part i (an
-    inner part: its target derives from its drawn home, which lands with the home windows, T1), and the
+    inner part: its target is its drawn register-frame home, `texture_preset_load.texture_seat_targets`, KB3.6a), and the
     principal lift."""
     name: str
     by_part: tuple[int | None, ...]
