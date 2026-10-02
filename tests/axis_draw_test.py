@@ -22,6 +22,7 @@ from axis_draw.axis_hull import _uniform_simplex, blend_vectors, simplex_weights
 from axis_draw.axis_streams import axis_rng
 from common.constants import AXIS_SALTS
 from common.constants import REG_FRAME_SALT_BASES, REG_VOICE_SALT_STRIDE
+from common.constants_planner_axes import PER_PART_SALT_BASES
 from common import constants_cadence, constants_form
 
 # Every existing public non-axis salt. The distinctness fixture asserts against the tree, never
@@ -134,16 +135,17 @@ def check_the_distinct_salt_check_rejects_a_collision() -> None:
 
 
 def check_register_frame_salts_are_distinct_under_voice_offset() -> None:
-    """The register frame salts base+REG_VOICE_SALT_STRIDE*voice over voices 0..3 must stay
-    distinct AND disjoint from every existing stream -- axis_rng is Random(seed+salt), so an
+    """The per-part salts (the register frame's and the part home draw's) base+REG_VOICE_SALT_STRIDE*voice over
+    voices 0..3 must stay distinct AND disjoint from every existing stream -- axis_rng is Random(seed+salt), so an
     equal derived salt is an IDENTICAL stream (register_authority_specs.md S4.2's DEFECT: the
     first bases 659/661/... collided under +2*voice). Derived FROM the constants module, never a
     doc list (this fixture's own rule)."""
+    assert set(REG_FRAME_SALT_BASES) < set(PER_PART_SALT_BASES), PER_PART_SALT_BASES
     derived = [base + REG_VOICE_SALT_STRIDE * voice
-               for base in REG_FRAME_SALT_BASES for voice in range(4)]
+               for base in PER_PART_SALT_BASES for voice in range(4)]
     assert len(set(derived)) == len(derived), (
-        f"register frame salts collide under +{REG_VOICE_SALT_STRIDE}*voice: {sorted(derived)}")
-    assert not set(derived) & set(AXIS_SALTS) - set(REG_FRAME_SALT_BASES), (
+        f"per-part salts collide under +{REG_VOICE_SALT_STRIDE}*voice: {sorted(derived)}")
+    assert not set(derived) & set(AXIS_SALTS) - set(PER_PART_SALT_BASES), (
         "a derived register salt aliases another axis stream")
     assert not set(derived) & set(_EXISTING_SALTS), "a derived register salt hits a base stream"
     assert min(derived) >= _MIN_AXIS_SALT, derived

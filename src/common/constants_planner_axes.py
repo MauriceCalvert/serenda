@@ -82,6 +82,11 @@ SEED_REG_GATHER_SALT:  int = 701
 SEED_REG_SHIFT_SALT:   int = 709
 # The per-voice offset the register frame applies to each base above (register_frame_draw).
 REG_VOICE_SALT_STRIDE: int = 2
+# A formation part's drawn HOME (nvoice_parts.md S3.1; T1c, `planner.part_home_draw`): each part draws on its own
+# stream, this base offset by REG_VOICE_SALT_STRIDE * part. 769 is prime and its 769..775 window (parts 0..3) is
+# clear of every salt above and every register-frame window (<= 715). Drawn only for a `bound` home, which no shipped
+# consort binds, so no existing stream moves.
+SEED_PART_HOME_SALT:   int = 769
 
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
@@ -93,6 +98,7 @@ AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,
     SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
     SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
+    SEED_PART_HOME_SALT,
 )
 
 # The register frame's per-field base salts, in field order, for the distinctness test's
@@ -101,6 +107,8 @@ REG_FRAME_SALT_BASES: tuple[int, ...] = (
     SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
     SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
 )
+# Every base salt drawn per part (+REG_VOICE_SALT_STRIDE * part), for the same test's expansion.
+PER_PART_SALT_BASES: tuple[int, ...] = REG_FRAME_SALT_BASES + (SEED_PART_HOME_SALT,)
 
 # --- The hull blend (R5, R4e) -------------------------------------------------------
 HULL_BLEND_K:          int = 3      # R4e "k >= 3", at its floor; read by S6.4

@@ -509,6 +509,15 @@ refused "voice_count as an axis".
 
 ### 3.1 Where a part's home comes from
 
+*(As built at T1c, 2026-10-02: the CENTRE-ONLY draw is its own module, `planner/part_home_draw.py:
+draw_part_homes(*, scoring, seed) -> PartHomes` (`common/domain_part_homes.py`), not a branch of
+`register_frame_draw.py`, whose `artefact_row` frame draw is unchanged. It draws `bound` homes (whole semitones, the
+position bound's ends rounded on the part's own compass, truncated to the planning band and, inside a home group, to
+within G of the previous member, one pass, no retry), refuses `mined` until its artefact is promoted, and draws
+nothing for `artefact_row` / `band_centre`; each part on salt `SEED_PART_HOME_SALT` (769) + 2 * part. Compose does not
+call it yet: its reader, the weave window, lands at T1d; the trio census draws it from `plan_read`'s scoring and
+seed, the inputs compose will hand it (after the scoring, before the pair draw). Trio census: `output/nvoice_parts/t1/census.md`.)*
+
 One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[int, HomeBand]`, in
 `planner/register_frame_draw.py`, replaces the rank loop `_draw` -> `_rank_voices` -> `_home_centre`
 (`register_frame_draw.py:51-78, 81-92, 102-111` at `59549d1fe`, before K7; as built at K7 the loop stays in
