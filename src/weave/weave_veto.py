@@ -27,7 +27,8 @@ chain two links in any pair. It reads every pair because the doubling a treble p
 bass; it runs only where the veto runs (a formation with a shared home), so every shipped formation stays
 byte-identical. The flutes' HUDDLE Bob also names (a unison or a second at three consecutive subdivisions) is NOT a
 hit here: as a veto it refused whole subjects, because the rub is in the trio's material -- two lines of an
-octave-invertible complex seated around one shared home -- and its cure is the trio's seating design (T2.md).
+octave-invertible complex seated around one shared home -- and its cure is the material's selection (T2.md,
+T1d.2d).
 """
 from __future__ import annotations
 

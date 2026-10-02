@@ -1138,8 +1138,11 @@ the veto sits, per path, in the component that places one line against the other
   OCTAVE SHADOW on ANY pair wherever the veto runs -- two consecutive links of the checker's W4 beat-octave class,
   one part doubling another through three beats while moving (T1d.2c; Bach's 789 trio bars never chain two). The
   flutes' HUDDLE (a unison or a second at three consecutive subdivisions; Bach 0.13 per 10 bars) was built as a hit
-  and WITHDRAWN: it refused whole subjects, because it is two lines of an octave-invertible complex seated round
-  one shared home; its cure is the shared home's seating (T1d.2), never a veto.
+  and WITHDRAWN: it refused whole subjects mid-search, because the rub is in the MATERIAL -- the rows the trio
+  plays have lines that rub seated round one home (358 of the 3v frame's 513 rows do not; T1d.2d,
+  `output/nvoice_parts/t2/design_t1d2d.md`). An admission refusing such rows before the weave was built and STOPPED
+  at Bob (it drew subjects carrying false relations, and a dovetailed entry still rubbed); the cure is a
+  close-position selection of the library's rows, designed with M3c.3's stored alterations, never a veto.
 - **Where they are recorded:** the host writes each veto to the `.trace` (a render-side report), never into the
   register ledger, which is a pre-render plan object built from seat windows (and absent on the woven path).
 - **The cadence-arrival exemption, operationally** (it must hold on scoring-free and corpus input too): a common

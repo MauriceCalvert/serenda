@@ -1,0 +1,5 @@
+## 2026-10-02 (16:42) — T1d.2d stopped: the flutes' huddle is the trio's material; doc corrected
+
+Lane C, T1d.2d STOPPED at Bob (record: serenda-wt\m3\output\nvoice_parts\t2\T2.md, design_t1d2d.md; build parked in t2\t1d2d_parked\).
+The flutes' huddle is the trio's MATERIAL. Every trio seed substitutes its subject (since T2), and the walk lands on rows whose lines rub when seated round one shared home (358/513 rows do not). An admission refusing such rows before the weave (rev b) did what was predicted: seed 1 identical; rubs 15 -> 4; unison+second 14.1% -> 8.3% (Bach 12.1); Q1 546 identical; organ trio 6/6 clean. Bob: the huddle is gone from seed 5, but seed 3 drew a subject carrying FALSE RELATIONS (a new class, M3c.3's) and still parks at a dovetailed entry (b14). Rev c (dovetails tested too) put three seeds on one subject: withdrawn.
+Landed: doc correction only (nvoice_parts.md S5.3 and the weave_veto docstring now say the cure is material, not seating). Carried: a close-position library sweep designed with M3c.3's stored-alteration certificate, plus why the trio refuses most rows at all.
