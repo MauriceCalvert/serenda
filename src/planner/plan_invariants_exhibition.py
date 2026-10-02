@@ -103,7 +103,7 @@ def _station_honoured(*, ledger: ExhibitionLedger, entries: list[EntrySpec]) -> 
         if combo.station == "peroration" and entry.cause != expected:
             raise ValueError(
                 f"the entry at bar {entry.bar} exhibits the peroration's {combo.kind} but is "
-                f"caused {entry.cause!r}: the best certified offset is the recap's")
+                f"caused {entry.cause!r}: the peroration's offset (`exhibition_ledger._peroration_offset`) is the recap's")
         if combo.station == TRAVEL_STATION and entry.cause not in TRAVEL_HOST_CAUSES:
             raise ValueError(
                 f"the entry at bar {entry.bar} exhibits a travelling {combo.kind} but is caused "

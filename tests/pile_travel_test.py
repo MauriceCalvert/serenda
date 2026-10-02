@@ -57,16 +57,18 @@ def _ledger(pair=None, cap: int | None = None):
 
 def check_the_pile_holds_bachs_size_and_the_rest_travel() -> None:
     """The corpus cap is 4 entries: the arrival and the first three far-point combinations in
-    build order -- the mirrors -- stay; the further self strettos travel; the best self offset
-    still closes the piece. Ordinals and build order are untouched."""
+    build order -- the mirrors -- stay; the further self strettos travel; the best self offset whose
+    overhang lands on a beat closes the piece (ruling 2026-10-02: the best, 5/16, would hand the
+    preparation an off-beat overhang, so 1/2 closes and 5/16 travels). Ordinals and build order are
+    untouched."""
     ledger = _ledger()
     assert pile_entries_max() == 4
     assert ledger.pile_floor() == 4
     assert [c.offset for c in ledger.combinations if c.station == "far_point_pile"] == [
         Fraction(7, 16), Fraction(1, 4), Fraction(1, 2)]
     assert [c.offset for c in ledger.travelling()] == [
-        Fraction(3, 8), Fraction(7, 16), Fraction(1, 2)]
-    assert ledger.next_for(station="peroration").offset == Fraction(5, 16)
+        Fraction(5, 16), Fraction(3, 8), Fraction(7, 16)]
+    assert ledger.next_for(station="peroration").offset == Fraction(1, 2)
     assert [c.ordinal for c in ledger.combinations] == list(range(len(ledger.combinations)))
 
 
@@ -134,7 +136,7 @@ def check_a_travel_host_takes_the_next_travelling_stretto() -> None:
     treatment, combination = treatment_for(
         span="development", cause="trade", ledger=_ledger(), station=TRAVEL_STATION,
         on_structural_arrival=False)
-    assert (treatment, combination.offset) == ("stretto", Fraction(3, 8))
+    assert (treatment, combination.offset) == ("stretto", Fraction(5, 16))
     with pytest.raises(AssertionError, match="structural arrival"):
         treatment_for(span="development", cause="trade", ledger=_ledger(),
                       station=TRAVEL_STATION, on_structural_arrival=True)

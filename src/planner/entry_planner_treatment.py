@@ -66,7 +66,7 @@ def treatment_for(
       * `far_point_pile` -- the next pile combination (a mirror stretto, then any further self
         stretto). REFUSED on a structural arrival: a stretto states the subject in both voices, so
         it has no independent bass to plant the arrival's root;
-      * `peroration` -- the best certified self offset, the piece's last word;
+      * `peroration` -- the best certified self offset whose overhang lands on a beat (`exhibition_ledger._peroration_offset`), the piece's last word;
       * `travel` -- the next stretto the capped pile could not hold (operator ruling 2026-09-28),
         on a host the development chose off every arrival (`DevelopmentPlan.travel_bars`).
 

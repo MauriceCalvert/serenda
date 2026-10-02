@@ -176,6 +176,37 @@ def _entry_bars(pair: GeneratedSubjectPair) -> int:
     return math.ceil(_subject_span(pair) / Fraction(pair.metre[0], pair.metre[1]))
 
 
+def development_leads(
+    *, causes: tuple[EntryCause, ...], lead_schedule: LeadSchedule, entry_bars: int,
+) -> tuple[int, ...]:
+    """Every development entry's leader: the schedule's, except that each WAVE of the far-point pile opens on a
+    voice other than the wave before it opened on (operator ruling 2026-10-02, duetto D/37: "the second wave is led
+    by the other voice, accepting the break in the alternation, so bar 22 no longer repeats bar 18"). A wave opens on
+    the pile's first cell (a `pile` cause after a non-pile one) or on a pile cell not abutting the one before it --
+    the waves are separated by an episode of their own (`pile_waves`); inside a wave every cell abuts. Where the
+    alternation already gives a later wave's opener a different voice (duetto C/1001: 24 v1, 27 v0, 30 v1) nothing
+    changes; where it repeats the previous opener's voice (D/37: 18 v0, 22 v0) the opener takes the next voice the
+    schedule names that differs."""
+    leads: list[int] = [lead_schedule.lead_for(i) for i in range(len(causes))]
+    previous_opener: int | None = None
+    for i, cause in enumerate(causes):
+        if cause.cause != "pile":
+            continue
+        first_cell: bool = i == 0 or causes[i - 1].cause != "pile"
+        later_wave: bool = not first_cell and cause.bar - causes[i - 1].bar > entry_bars
+        if later_wave and leads[i] == previous_opener:
+            other: int | None = next((lead_schedule.lead_for(i + k) for k in range(1, len(causes) + 2)
+                                      if lead_schedule.lead_for(i + k) != previous_opener), None)
+            assert other is not None, (
+                f"the pile's wave opening at bar {cause.bar} must be led by another voice than the wave before "
+                f"(ruling 2026-10-02), and the lead schedule names only voice {previous_opener}: a one-voice "
+                f"schedule has no pile")
+            leads[i] = other
+        if first_cell or later_wave:
+            previous_opener = leads[i]
+    return tuple(leads)
+
+
 def _owed_delays(combination: Combination | None) -> list[Fraction | None] | None:
     """The single certified offset the ledger owes this entry, or None when it owes none.
 
@@ -239,6 +270,8 @@ def _append_development_entries(
     # its bar and its follower is still sounding. Filled as each entry is built, read one step
     # later; empty for every piece off the delayed path.
     slides: dict[int, Fraction] = {}
+    leads: tuple[int, ...] = development_leads(
+        causes=development.causes, lead_schedule=lead_schedule, entry_bars=entry_bars)
     for dev_index, cause in enumerate(development.causes):
         cause_entry: EntryCause = cause
         treatment, combination = treatment_for(
@@ -269,7 +302,7 @@ def _append_development_entries(
             may_overhang=may_overhang,
             start_offset=start_offset,
             local_key=key_at_bar(key_journey=key_journey, bar=cause_entry.bar),
-            lead_voice=lead_schedule.lead_for(dev_index),
+            lead_voice=leads[dev_index],
             treatment=treatment,
             entry_bars=entry_bars,
             pair=pair,

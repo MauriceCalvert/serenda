@@ -124,6 +124,10 @@ left the terminal PAC with no bar for its preparation, so
 (D002), not discretionary fill. Treatment chosen by
 `treatment_for(span="peroration", cause="peroration", ledger=..., station="peroration", ...)`.
 Same `delay` assignment rule as development.
+Development lead voice: `LeadSchedule.lead_for(dev_index)`, except a far-point pile cell that opens a
+LATER wave (a `pile` cause not abutting the entry before it) -- it takes the next voice the schedule names
+that differs, so the second wave does not restate the first's cell (operator ruling 2026-10-02, duetto
+D/37 bar 22 = bar 18; `entry_planner_spans._development_lead`).
 Peroration lead voice: the alternation continues from development.
 Treat the peroration entry as index `len(development_entries)` in the
 combined development+peroration sequence: even index -> voice 0;
@@ -233,7 +237,7 @@ genre's device schedule, so neither reaches here. `station` comes from
 | `development` | `far_point_pile`, not on a structural arrival | the next pile combination, else a statement |
 | `development` | `far_point_pile`, ON a structural arrival | `("statement", None)` |
 | `development` | `None` | `("statement", None)` |
-| `peroration` | `peroration` | the best certified self offset, else a statement |
+| `peroration` | `peroration` | the best certified self offset whose overhang lands on a beat (the best of all where none does; ruling 2026-10-02), else a statement |
 
 A stretto states the subject in BOTH voices, so it has no independent bass to plant a structural
 arrival's chord root -- which is why the pile refuses one there, and why the INVERSION may stand

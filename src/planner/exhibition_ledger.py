@@ -32,9 +32,11 @@ from common.domain import (
     ResolvedBrief,
 )
 from counterpoint.inversion_counter import inversion_counter
+from counterpoint.stretto_tail import entry_overhang
 from planner.development_links import pile_sizes_interior
 from planner.entry_planner_mirror import certified_inversion_stretto_delays
 from planner.entry_planner_treatment import certified_stretto_delays, stretto_viable
+from theory.metre import beat_length
 
 _NO_STRETTO: str = "none"
 
@@ -134,7 +136,8 @@ def _add_mirror_strettos(
 def _add_self_strettos(
     *, out: list[Combination], pair: GeneratedSubjectPair, stretto: str,
 ) -> None:
-    """The BEST certified self offset to the peroration, every further one to the pile.
+    """The best certified self offset that lands on a beat to the peroration (`_peroration_offset`), every
+    other one to the pile in rank order.
 
     `certified_stretto_delays` ranks by (quality, overlap), which is identical to bicinium S2.2
     row 8's "tightest" on every committed row today; they part only where a wider offset has the
@@ -147,9 +150,24 @@ def _add_self_strettos(
     if not offsets:
         assert pair.stretto_offset is not None, "stretto_viable without an offset or a list"
         offsets = [pair.stretto_offset]
-    for offset in offsets[1:]:
-        _append(out, kind="stretto", station="far_point_pile", offset=offset)
-    _append(out, kind="stretto", station="peroration", offset=offsets[0])
+    final: Fraction = _peroration_offset(pair=pair, offsets=offsets)
+    for offset in offsets:
+        if offset != final:
+            _append(out, kind="stretto", station="far_point_pile", offset=offset)
+    _append(out, kind="stretto", station="peroration", offset=final)
+
+
+def _peroration_offset(*, pair: GeneratedSubjectPair, offsets: list[Fraction]) -> Fraction:
+    """The peroration's offset: the best-ranked certified one whose overhang (`stretto_tail.entry_overhang`, the
+    builder's own statement) lands on a beat, so the dominant preparation after the last stretto opens on its
+    ending and nothing waits for the beat (operator ruling 2026-10-02, duetto D/37 bar 44: a 5/16 overhang held one
+    note alone for most of a beat). The best of all where none lands on a beat."""
+    bar: Fraction = Fraction(pair.metre[0], pair.metre[1])
+    beat: Fraction = beat_length(metre=pair.metre)
+    span: Fraction = sum(pair.subject_durations, Fraction(0))
+    entry_bars: int = -(-span // bar)
+    return next((o for o in offsets
+                 if entry_overhang(pair, o, entry_bars, bar) % beat == 0), offsets[0])
 
 
 def mark_exchanges(

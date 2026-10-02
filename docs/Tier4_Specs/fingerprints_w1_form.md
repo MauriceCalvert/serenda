@@ -1208,6 +1208,17 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
     The grid gives an entry's overhang no chord of its own. Cure: plan the overhang span under the entry's closing
     harmony and start the V/V where the episode opens -- harmonic-planner work that moves every piece whose stretto
     hands the prep an overhang.
+- **RULED 2026-10-02 (relayed) and BUILT: the pile and bar 44** (lane D). (1) The pile's second wave is led by the
+  OTHER voice, accepting the break in the alternation (`entry_planner_spans._development_lead`: a `pile` cause not
+  abutting the entry before it opens a later wave): bar 22 is now led by the left hand, the inversion in the right,
+  and no longer restates bar 18. (2) The final stretto prefers a delay whose overhang ends on a beat
+  (`exhibition_ledger._peroration_offset`, the best-ranked such offset, else the best): D/37's peroration enters at
+  1/2, its overhang ends on beat 3 and no carry is held; 5/16 travels (bar 13) in its place. Moved bars 13-14, 20-24,
+  33-34, 40-41, 43-44; 0 errors. Blind Bob (paired): the ruled version better -- bar 22 "turns the voices round ...
+  gives the lower hand its turn", bars 43-44 clean where the approved crowded bar 44; its costs a lopsided snap
+  rhythm at bar 14 (the 5/16 stretto travelling there) and a cramped bar 24. Bar 44's V/V `chord_not_stated` stays
+  (beats 1-2 still sound the entry's B minor; the grid's overhang harmony is unchanged). Render delivered for his
+  ear before it replaces the approved version. Bar 35 remains his.
 - **His ear, 2026-09-30: D/37 APPROVED again with the entry-seam changes.** Rendered from master `d130254e9`
   (`d:\downloads\serenda\duetto_D_37\`; 47 bars, 792 notes, 0 errors): bar 24 now steps B4 into the countersubject's
   C5, bar 42 keeps its exchange (= master before the law), bar 16 is the recorded trade. His word, in chat:

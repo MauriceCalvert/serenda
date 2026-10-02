@@ -125,9 +125,10 @@ class CheckCertifiedStretto:
             span="development", cause="pile", ledger=ledger, station="far_point_pile",
             on_structural_arrival=False,
         )
-        # The BEST offset is reserved for the peroration; the pile takes the next.
+        # The best ON-BEAT offset (1/4; 3/16 overhangs off the beat) is reserved for the peroration
+        # (ruling 2026-10-02); the pile takes the other.
         assert treatment == "stretto" and combination is not None
-        assert combination.offset == Fraction(1, 4)
+        assert combination.offset == Fraction(3, 16)
 
     def check_arrival_entry_never_takes_a_stretto(self) -> None:
         """A stretto states the subject in BOTH voices, so it has no independent bass to plant a
@@ -143,9 +144,10 @@ class CheckCertifiedStretto:
             on_structural_arrival=True,
         ) == ("statement", None)
 
-    def check_peroration_takes_the_best_self_offset(self) -> None:
-        """The peroration is the piece's last word, so it takes the best certified offset --
-        ranked by (quality, overlap), which `certified_stretto_delays` already orders."""
+    def check_peroration_takes_the_best_on_beat_self_offset(self) -> None:
+        """The peroration is the piece's last word, so it takes the best certified offset -- ranked by
+        (quality, overlap), which `certified_stretto_delays` already orders -- among those whose
+        overhang lands on a beat (ruling 2026-10-02): 3/16 ranks first but overhangs off the beat."""
         pair = dataclasses.replace(
             a_pair(), stretto_offset=None,
             stretto_offsets=((Fraction(1, 4), 0.60, 0.70), (Fraction(3, 16), 0.81, 0.91)),
@@ -157,7 +159,7 @@ class CheckCertifiedStretto:
             on_structural_arrival=False,
         )
         assert treatment == "stretto" and combination is not None
-        assert combination.offset == Fraction(3, 16)
+        assert combination.offset == Fraction(1, 4)
 
     def check_a_pair_without_a_stretto_exhibits_none(self) -> None:
         """`stretto_viable` is False: the ledger holds no self stretto and every station that

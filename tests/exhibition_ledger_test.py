@@ -51,16 +51,27 @@ def check_build_order_is_exchanges_then_inversion_then_pile_then_peroration() ->
     assert [c.interval for c in ledger.exchanges()] == [8, 10, 12]
 
 
-def check_the_best_self_offset_is_reserved_for_the_peroration() -> None:
-    """Ranked by (quality, overlap): 3/16 has the higher quality, so it closes the piece and the
-    other offset stacks in the pile."""
+def check_the_best_on_beat_self_offset_is_reserved_for_the_peroration() -> None:
+    """Ranked by (quality, overlap) 3/16 comes first, but its overhang ends off the beat (a one-bar subject in
+    4/4 overhangs by its delay), so the dominant preparation would wait for the beat: the peroration takes 1/4,
+    the best offset that lands on one (ruling 2026-10-02), and 3/16 stacks in the pile. MUST REJECT the old rule."""
     ledger = build_ledger(pair=_grail(), schedule=_duetto_schedule(), stretto="required",
         pile_entries_max=pile_entries_max())
     peroration = ledger.next_for(station="peroration")
-    assert peroration is not None and peroration.offset == Fraction(3, 16)
+    assert peroration is not None and peroration.offset == Fraction(1, 4)
     pile = [c for c in ledger.combinations
             if c.station == "far_point_pile" and c.kind == "stretto"]
-    assert [c.offset for c in pile] == [Fraction(1, 4)]
+    assert [c.offset for c in pile] == [Fraction(3, 16)]
+
+
+def check_the_best_offset_closes_when_none_lands_on_a_beat() -> None:
+    """Every certified offset off the beat: the peroration keeps the best-ranked one, as before the ruling."""
+    pair = dataclasses.replace(
+        _grail(), stretto_offsets=((Fraction(5, 16), 0.60, 0.70), (Fraction(3, 16), 0.81, 0.91)))
+    ledger = build_ledger(pair=pair, schedule=_duetto_schedule(), stretto="required",
+        pile_entries_max=pile_entries_max())
+    peroration = ledger.next_for(station="peroration")
+    assert peroration is not None and peroration.offset == Fraction(3, 16)
 
 
 def check_an_uncertified_scheduled_interval_is_excluded() -> None:
