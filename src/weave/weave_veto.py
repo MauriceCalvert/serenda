@@ -34,6 +34,15 @@ The FUSION hit, like the shadow, reads EVERY pair where the veto runs (T1d.2h, 2
 a shared-home part and the foundation (the organ trio's manual II shadowing the pedal in sixths for three bars,
 seed 3 bars 17-19 -- the checker's own `part_fusion`, and Bob: "a solo over a thickened bass") passed the search
 because only the shared-home pair was vetoed. Bach's trio sonatas sustain a fusion 0.41 times per 100 bars.
+
+And ACCENTED OCTAVES, on every pair (T1d.2j, output/nvoice_parts/t2/design_t1d2j.md): `_ACCENT_CHAIN` successive
+points a half bar apart (a bar in an odd metre), on ANY beat of the half bar, at which the pair sounds one pitch class
+at different pitches and has moved since the last point -- Bob's "doubles the first an octave below on strong beats",
+and the pedal striking a manual's note an octave down on beats 2 and 4. The beat-level shadow cannot see it (the
+points are a half bar apart). Bach's trio sonatas never chain three at any beat phase, between any pair; his organ
+trios at most 0.26 per 10 bars on the accents and 0.83 off them (4 of 27 movements). Read on the accents alone
+(revision a), the search moved the octaves onto beats 2 and 4 (organ seed 5, bars 31-34), so every beat phase is
+read. Eighth phases are not: Bach's trio sonatas chain three there (up to 0.44 per 10 bars).
 """
 from __future__ import annotations
 
@@ -87,7 +96,8 @@ def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | 
                                 veto.collision_max_beats, ()).hits if pairs else ()
     every = list(combinations(sorted(present), 2))
     return (*fusion_hits(table, every, relations, veto.fusion_max_bars), *collided,
-            *strong_strikes(notes=notes, metre=metre, pairs=pairs), *octave_shadows(notes=notes, metre=metre))
+            *strong_strikes(notes=notes, metre=metre, pairs=pairs), *octave_shadows(notes=notes, metre=metre),
+            *accent_octaves(notes=notes, metre=metre))
 
 
 def strong_strikes(*, notes: list[Note], metre: tuple[int, int], pairs: list[tuple[int, int]]) -> tuple:
@@ -106,6 +116,8 @@ def strong_strikes(*, notes: list[Note], metre: tuple[int, int], pairs: list[tup
 
 
 # An octave shadow (module docstring): this many consecutive W4 links (three beats in moving octaves; Bach never).
+# Accented octaves (module docstring): this many successive half-bar accents in moving octaves (Bach's trio never).
+_ACCENT_CHAIN: int = 3
 _SHADOW_LINKS: int = 2
 
 
@@ -127,3 +139,42 @@ def octave_shadows(*, notes: list[Note], metre: tuple[int, int]) -> tuple:
             if len(chain) == _SHADOW_LINKS:
                 hits.append((chain[0] - beat, a, b))
     return tuple(hits)
+
+
+def _sounding_pitch(line: list[Note], t: Fraction) -> int | None:
+    return next((n.pitch for n in line if n.onset <= t < n.onset + n.duration), None)
+
+
+def _octave_chains(line_a: list[Note], line_b: list[Note], points: list[Fraction]) -> list[Fraction]:
+    """The first point of every chain of `_ACCENT_CHAIN` successive ``points`` at which the two lines sound one pitch
+    class at different pitches, the pair having moved since the previous point."""
+    starts: list[Fraction] = []
+    chain: list[Fraction] = []
+    prev: tuple[int | None, int | None] = (None, None)
+    for t in points:
+        pair = (_sounding_pitch(line_a, t), _sounding_pitch(line_b, t))
+        octave = (None not in pair and pair[0] != pair[1] and pair != prev
+                  and (pair[0] - pair[1]) % 12 == 0)  # lawcheck: L028 pitch-class identity
+        chain = chain + [t] if octave else []
+        if len(chain) == _ACCENT_CHAIN:
+            starts.append(chain[0])
+        prev = pair
+    return starts
+
+
+def accent_octaves(*, notes: list[Note], metre: tuple[int, int]) -> tuple:
+    """(chain start, part, part) for every chain of `_ACCENT_CHAIN` points a half bar apart (a bar in an odd metre), on
+    ANY beat of the half bar, at which a pair of the parts present sounds one pitch class at different pitches, having
+    moved since the previous point (module docstring)."""
+    bar, beat = bar_length(metre=metre), beat_length(metre=metre)
+    step = bar / 2 if metre[0] % 2 == 0 else bar  # lawcheck: L028 the half bar is the bar halved
+    first, last = min(n.onset for n in notes), max(n.onset + n.duration for n in notes)
+    ks = range(int(first // step), int(last // step) + 1)
+    phases = [beat * j for j in range(int(step / beat))]  # lawcheck: L028 the beats of one half bar
+    hits: list[tuple] = []
+    for a, b in combinations(sorted({n.voice for n in notes}), 2):
+        line_a, line_b = _by_voice(notes, a), _by_voice(notes, b)
+        for phase in phases:
+            points = [phase + step * k for k in ks]  # lawcheck: L028 successive half-bar points
+            hits += [(t, a, b) for t in _octave_chains(line_a, line_b, points)]
+    return tuple(sorted(hits))

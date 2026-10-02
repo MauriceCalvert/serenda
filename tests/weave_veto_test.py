@@ -10,7 +10,7 @@ from common.domain import Note
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_instrument, a_scoring
 from tests.formed_scoring import formed
-from weave.weave_veto import WeaveVeto, octave_shadows, strong_strikes, veto_faults, weave_veto
+from weave.weave_veto import WeaveVeto, accent_octaves, octave_shadows, strong_strikes, veto_faults, weave_veto
 
 _Q = Fraction(1, 4)
 _VETO = WeaveVeto(pairs=((0, 1),), fusion_max_bars=1, collision_max_beats=1)
@@ -87,3 +87,21 @@ def check_a_fusion_on_a_pair_the_veto_was_never_given_is_refused() -> None:
     assert veto_faults(notes=fused, metre=(4, 4), veto=_VETO)
     apart = _line(1, upper) + _line(2, [48, 52, 50, 47, 45, 48, 52, 50, 47, 45, 48, 52], offset=_Q / 2)
     assert not veto_faults(notes=apart, metre=(4, 4), veto=_VETO)
+
+
+def check_accented_octaves_on_three_half_bar_accents_are_refused() -> None:
+    """T1d.2j: two parts an octave apart at three successive points a half bar apart, moving, on the accents or on
+    beats 2 and 4 -- REJECT on any pair; two points, or a held octave, pass."""
+    half = Fraction(1, 2)
+
+    def line(voice: int, pitches: list[int], start: Fraction = Fraction(0)) -> list[Note]:
+        return [Note(pitch=p, onset=start + half * i, duration=half, voice=voice, degree=1)
+                for i, p in enumerate(pitches)]
+    assert accent_octaves(notes=line(1, [72, 74, 76]) + line(2, [60, 62, 64]), metre=(4, 4))
+    # Octaves at beats 2 and 4 only (72/48, 70/46, 69/45); the accents between them (74/48, 71/46) are not.
+    upper = [Note(pitch=q, onset=_Q * (i + 1), duration=_Q, voice=1, degree=1)
+             for i, q in enumerate([72, 74, 70, 71, 69])]
+    off = upper + line(2, [48, 46, 45], start=_Q)
+    assert accent_octaves(notes=off, metre=(4, 4)), "on beats 2 and 4 (revision b: organ seed 5, bars 31-34)"
+    assert not accent_octaves(notes=line(1, [72, 74, 79]) + line(2, [60, 62, 64]), metre=(4, 4)), "two accents"
+    assert not accent_octaves(notes=line(1, [72, 72, 72]) + line(2, [60, 60, 60]), metre=(4, 4)), "a held octave"
