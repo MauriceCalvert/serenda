@@ -1,0 +1,32 @@
+# The four-voice ORGAN fugue's formation (genre fugue4 with --consort organ4_woven): four lines on one two-manual
+# organ, each its own player -- soprano on manual I, alto and tenor on manual II, the bass in the pedal, as Bach's
+# four-voice organ fugues seat them (the hands take the upper three, the feet the bass).
+schema: formation
+name: organ_4_woven
+why: >-
+  Bach's four-voice organ fugue: four equal imitative lines, the bass in the pedal. Each line is its own player on the
+  one organ (the organ trio's precedent: separate players on one instrument). The upper three homes are AUTHORED
+  bounds from the per-voice median pitch of Bach's 19 four-voice WTC fugues (canonical.db, BWV 846-893: soprano
+  71-75, alto 64-68, tenor 56-61, p10-p90) as positions on the manual [36, 84]; the bass home is the organ trio's
+  mined pedal (two_manual, Bach homes 48-52, median 50) as a position on the pedalboard [36, 62]. The pedal walks
+  in quavers and states the subject as written (the organ trio's pace, O.1b).
+parts:
+  - {name: soprano, body: player_1, function: line, band: own, label: soprano,
+     home: {kind: bound, position: [0.729, 0.813], half_width: 5}}   # Bach soprano medians 71-75 on [36, 84]
+  - {name: alto, body: player_2, function: line, band: own, label: alto,
+     home: {kind: bound, position: [0.583, 0.667], half_width: 5}}   # Bach alto medians 64-68 on [36, 84]
+  - {name: tenor, body: player_3, function: line, band: own, label: tenor,
+     home: {kind: bound, position: [0.417, 0.521], half_width: 5}}   # Bach tenor medians 56-61 on [36, 84]
+  - {name: bass, body: player_4, function: foundation, band: own, label: pedal,
+     home: {kind: bound, position: [0.462, 0.615], half_width: 5},   # Bach pedal homes 48-52 on [36, 62]
+     pace: [1, 8]}
+bodies:
+  player_1: {order: [soprano], hand_span: null, staves: one, staff_of: {}}
+  player_2: {order: [alto], hand_span: null, staves: one, staff_of: {}}
+  player_3: {order: [tenor], hand_span: null, staves: one, staff_of: {}}
+  player_4: {order: [bass], hand_span: null, staves: one, staff_of: {}}
+home_groups: []
+eligible: [soprano, alto, tenor, bass]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1

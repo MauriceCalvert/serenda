@@ -32,7 +32,8 @@ presence still later).
 | `keyboard_3` | one player, three parts (the middle hand-free) | nothing yet: KB3.0, dark |
 | `trio_sonata` | three single-line players; the two trebles one home group (`bound` homes) | nothing yet: T1b, dark until T2 |
 | `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | organ_trio (O, dark: no genre binds it until O.1) |
-| `keyboard_4_woven` | four one-part players on one harpsichord (soprano, alto on the right hand; tenor, bass on the left), `bound` homes from Bach's four-voice WTC fugues | harpsichord4_woven (the woven `fugue4`) |
+| `keyboard_4_woven` | four one-part players on one harpsichord (soprano on the right hand, alto and tenor on either hand, bass on the left), `bound` homes from Bach's four-voice WTC fugues | harpsichord4_woven (the woven `fugue4`) |
+| `organ_4_woven` | four one-part players on one two-manual organ (soprano manual I, alto and tenor manual II, bass on the pedal, walking in quavers), `bound` homes | organ4_woven (the woven `fugue4` with `--consort organ4_woven`) |
 | `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three

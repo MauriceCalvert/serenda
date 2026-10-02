@@ -1,0 +1,20 @@
+# The four-voice organ fugue's organ (genre fugue4, --consort organ4_woven): one two-manual organ, four one-part
+# players (formation organ_4_woven) -- soprano on manual I, alto and tenor on manual II, the bass on the pedalboard.
+# The mix, room and balance are the organ trio's.
+reverb_room: organ
+formation: organ_4_woven
+voices:
+  - {index: 0, part: soprano, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 1, part: alto, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 2, part: tenor, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+  - {index: 3, part: bass, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    default_fill: 0.7
+    articulation:
+      staccato: {fill: 0.45}
