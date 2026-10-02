@@ -219,7 +219,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   register's reach band -- an outline's the chord tones --, the root pin, the exit filter, the turn rule), `spun_corun_known.py` (its first note, a peer's known
   successor) and `spun_corun_successor.py` (the following shadow's landing and exit probes).
   `register_script_costs_spans.py` holds the figuration walk's nodes and `build_dp_spans` (split from
-  `register_script_costs.py`, which keeps the candidate core).
+  `register_script_costs.py`, which keeps the candidate core). At N>=3 (KB3.8a.2, the harvested S2.12 shape)
+  `register_secondary_nodes.py` turns each bar of a span seating a sounding SECONDARY into JOINT nodes, one per chord
+  window (chord-tone member seats in the part's member band; the principal carried at later windows), whose rows are
+  `register_companion_rows.py` (apex, R7(b) `companion_runner` on the runner's planned lane, `a2`) and
+  `register_companion_alloc.py` (`a3` allocation, `a4` holdability at the body's hand span), and whose edges are
+  `register_companion_edges.py` (pin, approach, parallels -- each named, `DPSpan.edge_rows`).
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own

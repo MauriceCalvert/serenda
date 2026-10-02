@@ -41,6 +41,12 @@ empty state shares no voice with either neighbour, so no edge crosses it whereve
 chain. The assembly fills each span's bars with the seated window; voices and bars no span covers
 stay None (TACET, never forward-filled).
 
+At N >= 3 (KB3.8a.2) a span seating a secondary is solved as JOINT nodes, one per chord window
+(`planner.register_secondary_nodes`, the harvested S2.12 shape): the state holds the principal and the secondary, a
+later window carries the principal pinned to its w=0 seat, and a part that is the secondary in one span and the
+principal in the next is EDGE-COUPLED across the swap (it is one voice: the ledger's reach rows judge that seam
+whenever both bars are scripted), where at N=2 the walk's index changes at a swap and the edge drops.
+
 The S1.0 hooks (prelude_voices.md S10 C11): a span's `admissible` removes nodes and its
 `edge_admissible` transitions into it -- they narrow what the DP may choose -- while its
 `free_voices` narrows what it PRICES, the node cost counting only the voices it names (the
@@ -57,7 +63,7 @@ from common.domain import (EntrySpec, EpisodeSpec, FigurationSpec, GeneratedSubj
                            HarmonicGrid, Scoring)
 from common.domain_register import BarWindow, RegisterEvent, RegisterFrame, RegisterScript
 from planner.register_later_windows import with_later_windows
-from planner.register_script_costs import DPSpan
+from planner.register_script_costs import DPSpan, edge_failures
 from planner.register_script_costs_spans import build_dp_spans
 
 
@@ -101,7 +107,8 @@ def _states(span: DPSpan) -> list[tuple[int, ...]]:
     states = [s for s, rows in verdicts if not rows]
     assert states, (
         f"register DP (L030): bars {span.bars} have NO admissible seat for voices {span.voices} "
-        f"(candidates {span.candidates}; failing rows {sorted({r for _s, rows in verdicts for r in rows})}) -- "
+        f"(chord window {span.chord_window}; candidates {span.candidates}; failing rows "
+        f"{sorted({r for _s, rows in verdicts for r in rows})}) -- "
         f"a voice has no candidate or every node fails a row. The plan cannot place this span; refuse it "
         f"upstream, never seat outside the rows.")
     return states
@@ -148,7 +155,9 @@ def solve_placements(spans: tuple[DPSpan, ...]) -> tuple[dict[int, int], ...]:
                 cur[state] = (best[0], seats, best[1])
         assert cur, (
             f"register DP (L030): no admissible transition from bars {prev_span.bars} into bars {span.bars} "
-            f"(voices {span.voices}) -- the span's edge_admissible hook refused every seat pair. The plan "
+            f"(windows {prev_span.chord_window} -> {span.chord_window}; voices {span.voices}; failing edge rows "
+            f"{edge_failures(span=span, prevs=[v[1] for v in tables[-1].values()], curs=[_seats(span, s) for s in _states(span)])}"
+            f") -- the span's edge_admissible hook refused every seat pair. The plan "
             f"cannot join these spans; refuse it upstream, never seat outside the hook.")
         tables.append(cur)
     return _backtrack(spans=spans, tables=tables)
@@ -188,13 +197,19 @@ def solve_register_script(*, frame: RegisterFrame, events: tuple[RegisterEvent, 
 def assemble_script(*, spans: tuple[DPSpan, ...], chosen: tuple[dict[int, int], ...],
                     events: tuple[RegisterEvent, ...], scoring: Scoring,
                     total_bars: int) -> RegisterScript:
-    """Fill each span's bars with its seated window; uncovered voice/bars stay None (TACET)."""
+    """Fill each span's bars with its seated window; uncovered voice/bars stay None (TACET). A joint node's later
+    chord window (KB3.8a.2) writes its FREE voices -- the secondaries -- into the script's later windows, never its
+    carried principal (whose later windows are `with_later_windows`' derivation)."""
     bars: dict[int, list] = {v: [None] * total_bars for v in scoring.assignments}
+    later: dict[tuple[int, int, int], BarWindow] = {}
     for span, seats in zip(spans, chosen):
-        for voice in span.voices:
+        for voice in (span.voices if span.chord_window == 0 else span.secondaries):
             lo, hi = span.window[voice][seats[voice]]
             window = BarWindow(target=seats[voice], lo=lo, hi=hi)
+            if span.chord_window:
+                later[(voice, span.bars[0], span.chord_window)] = window
+                continue
             for bar in span.bars:
                 if 1 <= bar <= total_bars:
                     bars[voice][bar - 1] = window
-    return RegisterScript(bars={v: tuple(w) for v, w in bars.items()}, events=events)
+    return RegisterScript(bars={v: tuple(w) for v, w in bars.items()}, events=events, later=later)

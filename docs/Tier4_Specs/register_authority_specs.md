@@ -1447,7 +1447,10 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    on the plan -- prelude_arch declares `register_slice: preludes` -- so the plan-less regime is
    RETIRED: a spun span with no lane door is refused by the seat and the peer, never seated on
    `walk_target` + lift.)*
-2. **The DP places ONLY the walk voice** (`register_script_costs_spans.figuration_bars`), per bar, at the
+2. **The DP places ONLY the walk voice** -- at N=2; at N>=3 a span seating a sounding SECONDARY adds it as a JOINT node
+   per chord window (KB3.8a.2, `planner.register_secondary_nodes`, the harvested S2.12 shape: chord-tone member seats,
+   the principal carried at later windows, a part secondary in one span and walk in the next edge-coupled across the
+   swap, being one voice; the runner is never placed at any N) -- (`register_script_costs_spans.figuration_bars`), per bar, at the
    walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
    home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
    unused figure thread edge-couples its seat into the walk's, dragging the bass-led walk off its

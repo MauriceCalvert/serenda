@@ -14,7 +14,7 @@ window w's planned root on the line-plan door, its bar's shift included (figure_
 from dataclasses import replace
 from fractions import Fraction
 
-from common.domain import FigurationSpec, HarmonicGrid, Scoring
+from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot, Scoring
 from common.domain_register import BarWindow, RegisterScript
 from register.chord_window import bar_windows
 from register.skeleton import key_pos_midi
@@ -34,7 +34,21 @@ def with_later_windows(*, script: RegisterScript, figurations: list[FigurationSp
         if spec.spun_cell is None:
             continue
         later.update(_span_later(script=script, spec=spec, grid=grid, scoring=scoring, bar_length=bar_length))
-    return replace(script, later=later)
+    assert not set(later) & set(script.later), (
+        f"later windows: the solve already scripted {sorted(set(later) & set(script.later))}, which this derives -- a "
+        f"principal's later window is the derivation's alone (a joint node writes its FREE voices only, KB3.8a.2)")
+    return replace(script, later={**script.later, **later})
+
+
+def derived_principal_seat(*, spec: FigurationSpec, bar: int, w: int, slot: HarmonicSlot, scoring: Scoring,
+                           w0_seat: int) -> int:
+    """The principal's seat (MIDI) in later chord window *w* of split bar *bar*: the support root fill 2 seats there,
+    aimed at the bar's w=0 seat *w0_seat* (`planned_support_seat_at`, A007). Stated once for this module's later
+    windows and the joint secondary nodes' rows (`planner.register_secondary_nodes`, KB3.8a.2)."""
+    walk = texture_of(spec=spec).principal
+    sup = planned_support_seat_at(slot=slot, spec=spec, bar=bar, w=w, frame_key=spec.from_key,
+                                  sup_inst=scoring.assignments[walk], sup_target=w0_seat)
+    return key_pos_midi(spec.from_key)(sup)
 
 
 def _span_later(*, script: RegisterScript, spec: FigurationSpec, grid: HarmonicGrid,
@@ -51,7 +65,7 @@ def _span_later(*, script: RegisterScript, spec: FigurationSpec, grid: HarmonicG
         if len(windows) == 1 or first is None:
             continue
         for w, window in enumerate(windows[1:], start=1):
-            sup = planned_support_seat_at(slot=window.slot, spec=spec, bar=bar, w=w, frame_key=spec.from_key,
-                                          sup_inst=scoring.assignments[walk], sup_target=first.target)
-            out[(walk, bar, w)] = BarWindow(target=key_pos_midi(spec.from_key)(sup), lo=first.lo, hi=first.hi)
+            out[(walk, bar, w)] = BarWindow(target=derived_principal_seat(
+                spec=spec, bar=bar, w=w, slot=window.slot, scoring=scoring, w0_seat=first.target), lo=first.lo,
+                hi=first.hi)
     return out

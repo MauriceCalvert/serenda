@@ -9,7 +9,8 @@ register_script_solve, the proofs in the SeamLedger (domain_register_ledger).
 Voice keys are the part-index convention (int; 0 = the formation's first part). Bars are 1-based
 absolute; onsets are whole-note Fractions from piece start. Home/apex/gather MIDI values are
 SOUNDING-CENTRE space (the mined 54.0/71.5 space); BarWindow.target is SEAT space
-(root-anchor), converted per span by register_script_solve (S4.4). Structural invariants that
+(root-anchor), converted per span by register_script_solve (S4.4) -- save a joint secondary node's POINT window
+(KB3.8a.2), whose target is the member's sounding pitch, lo = target = hi. Structural invariants that
 need only the object's own fields are asserted here; compass/joint/event-adjacency proofs that
 need Scoring or the span chain live in plan_invariants_register (report-only, S4.5).
 """
@@ -113,7 +114,8 @@ class RegisterEvent:
 
 @dataclass(frozen=True)
 class BarWindow:
-    target: int          # SEAT space (root-anchor), converted from the home per S4.4
+    target: int          # SEAT space (root-anchor), converted from the home per S4.4; a secondary's point window
+                         # (KB3.8a.2) holds its member's sounding pitch
     lo: int
     hi: int              # SOUNDING-SURFACE space: reserves CHROMATIC_RAISE_SEMITONES on
                          # raised-pc slots and ORNAMENT_HEADROOM_ST on ornament slots (S12 risk 5)
@@ -127,7 +129,8 @@ class RegisterScript:
     """Keyed (voice, bar, window) (prelude_voices.md S4.3, S1.0 C12). `bars` holds each bar's FIRST
     window, w=0 -- the bar's whole window where the harmony holds, and the one every validator and ledger
     builder reads. `later` holds a split bar's later windows, w >= 1, for the voices the plan seats there
-    (from S1.0 the principal's, derived by the render's own seat rule); `register_lanes` stamps both as
+    (from S1.0 the principal's, derived by the render's own seat rule; from KB3.8a.2 a joint node's secondaries,
+    solved); `register_lanes` stamps both as
     lanes the render seats from (S1.0 C14), and nothing judges the later ones until S1.3."""
     bars: Mapping[int, tuple[BarWindow | None, ...]]  # voice -> per-bar, 1-based, whole piece;
                                                       # None = TACET, never forward-filled

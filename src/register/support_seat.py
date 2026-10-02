@@ -32,6 +32,7 @@ Determinism (A005): integer arithmetic over the drawn cell, the grid and the sco
 
 from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicSlot, Instrument
+from common.domain_line_plan import PlannedWindow
 from register.seat_window import fig_seat_window
 from register.skeleton import key_pos_midi, octave_seats, root_degree_in_frame, voice_base_pos
 from register.span_frame import fig_register_target, texture_of
@@ -213,13 +214,31 @@ def planned_runner_root(*, spec: FigurationSpec, bar: int, w: int) -> int:
     the span's runner window on the line-plan door -- the window's trajectory seat plus 12 x its bar's shift. The one
     accessor every reader of the figure seat reads (A.0 R14). A door-less span, or a door without the window, is a
     planner-order defect (fill 1 precedes the register plan), refused (L031)."""
+    window = _runner_window(spec=spec, bar=bar, w=w)
+    assert window.runner is not None, f"bar {bar} window {w}: the runner window carries no runner plan"
+    return window.runner.seat_midi
+
+
+def planned_runner_notes(*, spec: FigurationSpec, bar: int, w: int) -> tuple[int, ...]:
+    """The runner's PLANNED pitches (MIDI) in chord window *w* of *bar*, in onset order, off the same door window
+    (KB3.8a.2: the lane a secondary's rows read -- the figure, not its root anchor)."""
+    return tuple(note[2] for note in _runner_window(spec=spec, bar=bar, w=w).notes)
+
+
+def planned_runner_lane(*, spec: FigurationSpec, bar: int, w: int) -> tuple[int, int]:
+    """The runner's planned LANE in chord window *w* of *bar*: (its lowest, its highest) planned pitch."""
+    notes = planned_runner_notes(spec=spec, bar=bar, w=w)
+    return min(notes), max(notes)
+
+
+def _runner_window(*, spec: FigurationSpec, bar: int, w: int) -> PlannedWindow:
     gv = spec.gait_variant
     assert gv is not None and gv.line_plan is not None, (
         f"bar {bar} window {w}: the spun span at bar {spec.start_bar} carries no line-plan door, so its planned "
-        f"figure root is unknown -- fill 1 (planner.spun_runner_plan) runs in build_spans before the register plan")
+        f"figure is unknown -- fill 1 (planner.spun_runner_plan) runs in build_spans before the register plan")
     runner: int = texture_of(spec=spec).runner
     window = gv.line_plan.get(runner, {}).get((bar, w))
     assert window is not None and window.runner is not None, (
         f"bar {bar} window {w}: the line-plan door holds no runner window of v{runner} here -- fill 1's completeness "
         f"names every runner window of every spun span (planner.spun_line_door.assert_filled); fix the plan order")
-    return window.runner.seat_midi
+    return window

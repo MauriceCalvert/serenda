@@ -100,5 +100,5 @@ def check_a_figuration_bar_beyond_the_script_is_refused() -> None:
 
 def check_assert_presence_refuses_by_name() -> None:
     with pytest.raises(AssertionError, match="register plan presence .*'Script and presence', S1.4.*'v1 bar 3: seat T "
-                                             "is scripted.*fix the walk span builder"):
+                                             "is scripted.*fix the span builders"):
         assert_presence(script=_script(walk=(WALK,) * 4), figurations=[SOUNDING, SOLO])

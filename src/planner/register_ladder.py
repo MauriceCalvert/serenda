@@ -84,6 +84,11 @@ def apply_ladder(*, frame: RegisterFrame, events: tuple[RegisterEvent, ...],
     spans = build_dp_spans(frame=frame, figurations=figurations, entries=entries,
                            episodes=episodes, grid=grid, scoring=scoring, bar_length=bar_length,
                            pair=pair)
+    assert not any(s.secondaries for s in spans), (
+        f"register ladder (L030): the chain seats JOINT secondary nodes (KB3.8a.2) at bars "
+        f"{sorted({s.bars[0] for s in spans if s.secondaries})}; the rungs trim each node's candidates on their own, "
+        f"which would strand a carried principal off its pin -- the ladder over joint nodes is KB3.8b's, so the plan "
+        f"refuses here, never repaired by rungs that cannot see the joint shape")
     events_now, script = events, None
     for rung, transform in enumerate(_RUNGS, start=1):
         spans, events_now = transform(spans=spans, events=events_now, bar_length=bar_length)
