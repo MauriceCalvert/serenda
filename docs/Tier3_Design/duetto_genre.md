@@ -552,6 +552,12 @@ actuator is added; `voice_count` stays 2. So this needs **no charter exception**
 and that the device "reuses an existing pairing". It is modelled nowhere in this codebase — see the
 as-built note on Device D below — and the design it cited was archived as an unbuilt inheritance.)
 
+**Only where a part can sound two notes (2026-10-02).** The doubling is a chord member IN ITS OWN PART, so
+it needs a keyboard hand: the episode planner admits it only where both exchanging parts can sound two
+notes at once (`episode.episode_pseudo_third.pseudo_third_admitted`, the parts' `max_simultaneous`). On
+the single-line consort duetti it wrote unplayable tenths (oboe_violone G/1000 b28-29, recorder_duo b20;
+Bob 2026-10-02); there the 10th exchange keeps its two lines.
+
 **Change.**
 - A `pseudo_third_voice` knob (default `False`; §1.2). When set, the 10th-exchange section
   (`deploy_exchange` includes 10) additionally applies the `parallel_10ths`/`parallel_6ths` pairing

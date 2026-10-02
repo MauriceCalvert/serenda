@@ -48,7 +48,11 @@ but not all. One compose-time musical decision depends on the seed by **plain ar
   brief binds a real per-voice consort (a monophonic-instrument list; a keyboard consort is a
   no-op) — **consort admissibility** (`consort_admits`, #0345): rows whose internal leap or span
   the consort cannot play are dropped before the index, so the seed never lands on an unplayable
-  subject. It is a lookup over an already-fixed table — one row per
+  subject. On a two-line imitative frame with two single-line players the seed's row is then
+  SUBSTITUTED -- the walk moves forward, as it does past a non-answer-clean row -- when its subject,
+  answer or countersubject has no octave seat on a player's compass in the home key or its dominant
+  (`subject_source_exposition_seats`: a span is octave-invariant, a seat is not). A substitution, not a
+  filter, so every draw whose row seats keeps its subject. It is a lookup over an already-fixed table — one row per
   (frame, mode, intricacy, consort, seed), deterministic, no retry loop — so an RNG would be pointless
   indirection over a static list and would invite a draw-and-retry. A modular index gives
   exactly one row per seed, cleanly.

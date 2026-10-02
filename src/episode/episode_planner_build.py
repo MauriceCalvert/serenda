@@ -27,6 +27,7 @@ from common.domain import (
     Scoring,
 )
 from common.domain_formation import Formation
+from episode.episode_pseudo_third import pseudo_third_admitted
 from episode.episode_planner_gaps import _key_at_bar
 from episode.episode_planner_octaves import _compute_octaves
 from episode.episode_planner_register import _compute_register
@@ -69,7 +70,6 @@ _PREP_STATEMENTS: int = 2
 # somewhere to aim. The same mechanism is what an augment charged two spans on a repetition
 # the certified carrier advanced in one did, silently -- which is why a carrier texture
 # schedules no augment (`episode_planner_schedule.admitted_transforms`).
-
 
 def _fresh_transform(
     *,
@@ -480,15 +480,10 @@ def _plan_one_episode(
         opening_octave=opening_oct,
         exchange_at=exchange,
         exchange_interval=exchange_interval,
-        # Device D (duetto_genre.md S3.3a): the pseudo-third-voice swell rides the 10th-exchange
-        # episode -- double counterpoint at the tenth is what licenses the added third-in-thirds
-        # (Fux). Gated to interval==10 (the 12th gives a different, non-3rd doubling) and to the
-        # duetto's own knob, so it never fires for another genre or another interval.
-        pseudo_third_voice=(
-            schedule is not None
-            and schedule.pseudo_third_voice
-            and exchange_interval == 10
-        ),
+        # Device D (duetto_genre.md S3.3a): `pseudo_third_admitted`.
+        pseudo_third_voice=pseudo_third_admitted(
+            wanted=schedule is not None and schedule.pseudo_third_voice, exchange_interval=exchange_interval,
+            scoring=scoring, voices=(lead_voice, follower_voice)),
         implied_polyphony=compound_episode,
         device=device,
         # EVERY episode ends in a directed free tail. It is the run-on the operator ruled

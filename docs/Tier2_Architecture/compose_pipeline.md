@@ -130,7 +130,10 @@ model as `content_rng`; periodic consumes it, others ignore it. **Pre-`.note`.**
 > - **Committed library (the default).** Resolve the brief to a frame directory
 >   (`frame_dirname`), read `data/counterpoint/subjects/<frame>/subject_prizes.yaml`,
 >   filter that pool by mode, intricacy rung, consort playability (`consort_admits`) and —
->   on the apex-seating weave path — the register arch, pick one by seed (`_select_row`,
+>   on the apex-seating weave path — the register arch, pick one by seed, walking forward past a
+>   row the exposition cannot sound (not answer-clean where needed; on a two-line imitative frame
+>   with two single-line players, a row whose lines do not SEAT on both players in the home key and
+>   its dominant, `exposition_seats`) (`_select_row`,
 >   `src/subject_source_dcp_select.py:85`) — or exactly the row a `subject_stem` pins, from the
 >   manifest or from the frame's pin-only `pinned_subjects.yaml` (rows a re-sweep dropped that a
 >   published or approved piece still pins, `src/subject_source_dcp_pinned.py`) — rebuild the pair losslessly

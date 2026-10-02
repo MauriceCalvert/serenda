@@ -7,7 +7,8 @@ realised by a constraint solver rather than by a template.
 **Planning**
 
 - `episode_planner.py` — fill every gap between entries and cadences; `episode_planner_gaps.py`
-  finds those gaps and their keys, `episode_planner_build.py` builds one `EpisodeSpec`, naming
+  finds those gaps and their keys, `episode_pseudo_third.py` gates Device D (the doubling needs parts that
+  sound two notes), `episode_planner_build.py` builds one `EpisodeSpec`, naming
   its PLANNED pair once: the lead (the part that did not lead the entry before it) and its
   follower (the lead's companion), both the imitative Form's part rules
   (`common/imitative_parts.py`, read by `episode_planner_material.planned_pair`; the parts core's

@@ -20,6 +20,7 @@ rather than deep in the exordium recipe mid-compose. The two `pair_from_survivor
 parent module's docstring gives: they pull the DCP bridge and would reintroduce the import cycle
 the subject-source seam exists to break.
 """
+from collections.abc import Callable
 from pathlib import Path
 
 from common.constants import (
@@ -34,7 +35,9 @@ from common.domain import ResolvedBrief
 from common.domain_formation_binding import FormationBinding
 from common.subject_stem import stem_names
 from mix.consort import load_consort_binding
+from planner.key_planner import dominant
 from subject_source_admits import consort_admits
+from subject_source_exposition_seats import exposition_seats
 from subject_source_register_admits import register_admits
 
 # Double counterpoint at BOTH the tenth and the twelfth -- the `rich` rung's requirement.
@@ -135,6 +138,23 @@ def _frame_lines(frame: dict, manifest_path: Path) -> int:
         f"{manifest_path}: the frame header's `voice_count` must be an integer line count, got {lines!r}; "
         f"re-promote the frame (tools/dcp_promote_subjects.py)")
     return lines
+
+
+def _seat_check(*, brief: ResolvedBrief, frame: dict, manifest_path: Path) -> Callable[[dict], bool]:
+    """Whether a row SEATS on the brief's consort: on an imitative two-line frame with two single-line players,
+    every line on both players in the home key and its dominant (`subject_source_exposition_seats`; the span gate is
+    octave-invariant and admitted subjects whose answer has no seat on a player -- the duetto recorder_duo G/1000's
+    `range` errors); every row elsewhere. The seed walk SUBSTITUTES a row that does not seat, so a draw whose row
+    seats is untouched (a filter would re-index every draw of the consort)."""
+    from subject_generator.subject_dcp_render import pair_from_survivor
+    stems: tuple[str, ...] | None = (None if brief.consort is None else
+                                     load_consort_binding(brief.consort, voice_count=brief.voice_count).single_line_stems)
+    if (stems is None or brief.composition_model != "imitative"
+            or len(stems) != (lines := _frame_lines(frame, manifest_path)) or lines >= WEAVE_LINE_COUNT):
+        return lambda row: True
+    answer_key: str = dominant(brief.home_key)
+    return lambda row: not exposition_seats(pair=pair_from_survivor(row, frame)[0], instruments=stems,
+                                            key=brief.home_key, answer_key=answer_key)
 
 
 def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_dir: str,
@@ -250,15 +270,17 @@ def _select_row(
     # first answer-clean row; a recipe that does not need it takes the seed-indexed row directly
     # (byte-identical). The pinned-stem path above applies the same property to its one named row
     # (refuse, never substitute -- a pin names one exact row).
+    seats: Callable[[dict], bool] = _seat_check(brief=brief, frame=frame, manifest_path=manifest_path)
     n: int = len(pool)
     for k in range(n):
         index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
         row: dict = pool[index]
-        if not require_answer_clean or _row_answer_clean(row, frame):
+        if (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
             return row
     assert False, (
         f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
-        f"is answer_clean, which the {brief.exordium!r} exposition requires (it sounds the "
-        f"countersubject against the answer). Re-sweep the frame (the sweep refuses non-answer-clean "
-        f"pairs) or choose an exposition that does not use counter_subject_with_answer."
+        f"is answer_clean (needed when the {brief.exordium!r} exposition sounds the countersubject against the "
+        f"answer) and seats on consort {brief.consort!r} in {brief.home_key} and its dominant. Re-sweep the frame "
+        f"(the sweep refuses non-answer-clean pairs; within the consort's compasses), choose another exposition, "
+        f"or bind a wider consort (L030)."
     )
