@@ -129,7 +129,12 @@ def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, 
 def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> int:
     """The register-plan seat for ``line`` in part ``voice``: to the arc APEX when the
     complex carries one (weaver deployment), else nearest the tessitura centre (the tables' unbounded
-    certification and the episode primitive)."""
+    certification and the episode primitive). A part with a HOME APEX (formation `apex_above`, fugue4 W-5) seats
+    nearest its drawn home within its compass instead, as its episode cells do: each part keeps its own octave, and
+    a line that would overshoot the home apex by a step is never dropped an octave into the bass's mud."""
+    if cx.apex is not None and voice in cx.home_apex:
+        return seat_octave_for(line=line, key=cx.key, level=level, band=cx.compass[voice],
+                               centre=cx.centres[voice])
     if cx.apex is not None:
         return seat_to_apex(line=line, key=cx.key, level=level, compass=cx.compass[voice],
                             apex=cx.apex[voice])

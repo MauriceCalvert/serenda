@@ -17,6 +17,7 @@ import pytest
 from common.formation_load import _part, load_formation
 from weave.weave_complex import example_a
 from weave.weave_parts import WeaveParts
+from weave.weave_place import realized_midis, seat
 from weave.weave_register import planned_apex
 
 _FOUR: WeaveParts = WeaveParts(order=(0, 1, 2, 3), first=0, foundation=3)
@@ -52,3 +53,25 @@ def check_a_non_positive_apex_above_is_refused() -> None:
     with pytest.raises(AssertionError):
         _part({**_PART, "home": {"kind": "bound", "position": [0.5, 0.6], "half_width": 5}, "apex_above": 0},
               "test part")
+
+
+def check_a_home_apex_part_seats_centred_on_its_home() -> None:
+    """W-5: a part with a home apex seats nearest its drawn home within its compass -- never top-under-apex, which
+    dropped the bass's subject an octave into the mud (fugue4 C/2, Bob: "every full bass statement is damaged")."""
+    wide = {v: (29, 89) for v in range(4)}
+    cx = replace(example_a(), parts=_FOUR, compass=wide, bands=wide, centres={0: 73, 1: 67, 2: 58, 3: 50},
+                 home_apex={0: 80, 1: 74, 2: 65, 3: 57}, apex=dict.fromkeys(range(4), 57))
+    line = cx.lines[0]
+    for part, home in cx.centres.items():
+        midis = sorted(realized_midis(line, cx.key, seat(cx=cx, line=line, voice=part, level=0), 0))
+        median = midis[len(midis) // 2]
+        assert abs(median - home) <= 6, (part, home, midis)
+
+
+def check_a_part_without_a_home_apex_still_seats_under_the_apex() -> None:
+    """REJECT the generalisation: a part with no home apex keeps the top-under-apex seat (every N=3 formation)."""
+    wide = {v: (29, 89) for v in range(4)}
+    cx = replace(example_a(), parts=_FOUR, compass=wide, bands=wide, centres=dict.fromkeys(range(4), 50),
+                 apex=dict.fromkeys(range(4), 80))
+    line = cx.lines[0]
+    assert max(realized_midis(line, cx.key, seat(cx=cx, line=line, voice=3, level=0), 0)) > 70
