@@ -9,18 +9,19 @@ the production artefact by the miner and projected here onto the formation's PAR
 - `companion_geometry`: the frame fields, by part. `pair_floors[(runner, companion)]` for every
   `Formation.order_pairs()` pair in both orientations (the floors re-derived per within-body adjacent PART pair:
   keyboard parts are identified by order, so a part pair is its rows' pair, S6.3); `companion_floor[runner]` for each
-  part whose row is an outer one; `member_band[part]` the dominant movement's row band re-centred on the part's DRAWN
-  home (the frame takes its shapes from that movement too; the band is an offset about M1's home, so moving it onto the
-  drawn home is a translation). All three empty for an artefact that states none (every 2-row frame): no new draw.
+  part whose row is an outer one; `member_band[part]` the POPULATION's row band (`population_bands`, KB3.8a.3: one
+  movement's p05/p95 was a hard row stricter than Bach's own edge) re-centred on the part's DRAWN home (the band is an
+  offset about M1's home, so moving it onto the drawn home is a translation). All three empty for an artefact that states none (every 2-row frame): no new draw.
   The floors were measured on ONE keyboard (fig13), so a formation that seats the floored rows on several bodies has
   no ruling and is refused, never read across players.
 """
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from common.artefact_gates import exact_keys, number
 from common.domain_formation import Formation
 from common.domain_register import HomeBand
+from planner.register_rank_rows import RegisterMovement
 
 _RUNNER_KEY: str = "companion_runner"
 _PAIR_KEY: str = "companion_companion"
@@ -51,6 +52,18 @@ def parse_companion_floors(*, raw: object, rows: tuple[str, ...], source: str) -
         runner={r: {c: number(raw=v, source=f"{source}.{_RUNNER_KEY}.{r}.{c}") for c, v in exact_keys(
             raw=runner[r], keys=adjacent[r], source=f"{source}.{_RUNNER_KEY}.{r}").items()} for r in rows},
         companion={r: number(raw=v, source=f"{source}.{_PAIR_KEY}.{r}") for r, v in pairs.items()})
+
+
+def population_bands(*, movements: Sequence[RegisterMovement],
+                     rows: tuple[str, ...]) -> dict[str, tuple[float, float] | None]:
+    """Each row's member band over the WHOLE population (KB3.8a.3, decision item 225): the lowest low and the highest
+    high any movement attests -- each edge one movement's extreme, so the band trims only the extremes and is never
+    stricter than Bach's own edge (KB3.5's precedent); None for a row no movement bands (every 2-row artefact)."""
+    out: dict[str, tuple[float, float] | None] = {}
+    for row in rows:
+        stated = [b for m in movements if (b := m.params[row].member_band) is not None]
+        out[row] = (min(lo for lo, _hi in stated), max(hi for _lo, hi in stated)) if stated else None
+    return out
 
 
 def companion_geometry(*, floors: CompanionFloors | None, formation: Formation,

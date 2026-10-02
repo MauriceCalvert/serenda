@@ -847,13 +847,15 @@ def check_a_two_row_artefact_stating_companion_geometry_is_refused(tmp_path, mon
 
 def check_the_three_row_frame_projects_its_companion_geometry_onto_the_parts() -> None:
     """keyboard_3's order pairs (upper over middle, middle over lower) read R7(b) both ways, A2 lands on the two outer
-    parts, and each part's member band is one artefact movement's band OF ITS OWN ROW (all three parts' from the same
-    movement, the dominant one), translated onto the part's drawn home."""
+    parts, and each part's member band is the POPULATION's band OF ITS OWN ROW (KB3.8a.3: the lowest low and highest
+    high any movement states), translated onto the part's drawn home."""
+    from planner.register_companion_floors import population_bands
     three = a_consort_scoring(consort="harpsichord3_free")
     artefact = load_register_frame(slice_name="preludes_3v")
     floors = artefact.companion_floors
     assert floors is not None
     rows = {0: "upper", 1: "middle", 2: "lower"}
+    population = population_bands(movements=artefact.movements, rows=artefact.rows)
     for seed in range(1, 7):
         frame = draw_frame(scoring=three, slice_name="preludes_3v", total_bars=_DRAW_BARS, seed=seed)
         assert frame.pair_floors == {(0, 1): floors.runner["upper"]["middle"], (1, 0): floors.runner["middle"]["upper"],
@@ -861,9 +863,7 @@ def check_the_three_row_frame_projects_its_companion_geometry_onto_the_parts() -
         assert frame.companion_floor == {0: floors.companion["upper"], 2: floors.companion["lower"]}
         offsets = {p: (round(lo - frame.home[p].centre, 6), round(hi - frame.home[p].centre, 6))
                    for p, (lo, hi) in frame.member_band.items()}
-        sources = [m for m in artefact.movements if all(
-            offsets[p] == tuple(round(x, 6) for x in m.params[rows[p]].member_band) for p in rows)]
-        assert set(offsets) == {0, 1, 2} and sources, (seed, offsets)
+        assert offsets == {p: tuple(round(x, 6) for x in population[rows[p]]) for p in rows}, (seed, offsets)
 
 
 def check_companion_geometry_off_its_rows_or_bodies_is_refused() -> None:
