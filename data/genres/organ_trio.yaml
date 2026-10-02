@@ -1,0 +1,31 @@
+# The ORGAN TRIO (docs/Tier3_Design/nvoice_parts.md S2.4 ex. 6; stage O, output/nvoice_parts/o/design.md; Bach BWV
+# 525-530): two manuals and pedal of one organ, three players, on the WOVEN imitative Form the trio sonata composes on
+# (three lines drawn as a triple-invertible complex from the 4-4_1bar_bar_3v DCP frame). What differs from the trio
+# sonata: the formation `organ_trio` (mined homes, the manuals a home group) through the consort `organ_trio`, and the
+# `lines_lead` lead law -- his ruling O7 (2026-10-02): the manuals lead, the pedal is guaranteed a turn
+# (`planner.lead_lines_plan`), where an equal rotation would give the pedal a third of the lead against Bach's 4.5%.
+# Landed DARK at O.1a (2026-10-02): composed and measured, never auditioned until lane C's per-station roles land.
+occasion:            invention
+form:                imitative
+lead:                {strategy: lines_lead}
+humanisation_intensity: 0.4
+default_affect:      Freude
+metre:               [4, 4]
+voice_count:         3
+device_grammar:      inventions
+subject_length_bars: 1
+inversion_distances: [7, 7]
+invertible:          true
+stretto:             optional
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               medium
+subject_modulates:   false
+continuous_flow:     true
+confirm_key_seams:   true
+cadence_vocabulary:  sinfonias
+opening_octave:      4
+answer_interval:     8
+exordium:            three_part_exposition
+consort:             organ_trio
+archetype_bias: [scalar, sequence, triadic, compound]
