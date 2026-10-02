@@ -52,19 +52,36 @@ Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its
 
 
 def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed]) -> bool:
-    """True iff ``block`` keeps the surface hard-fault clean at the DEPLOYMENT compass (counterpoint
+    """True iff ``block`` ADDS no hard fault to the surface at the DEPLOYMENT compass (counterpoint
     AND range -- the same gate ``weave_realise`` runs at the end). Gated over a local WINDOW: the new
     block against the last ``_GATE_WINDOW_BARS`` bars, since every hard fault is local (a block can
-    only clash with nearby material). The full-surface gate at the end is the final authority."""
+    only clash with nearby material). The full-surface gate at the end is the final authority.
+
+    The block is judged by the faults it ADDS -- the window's with it, less the same window's without
+    it -- because the window's cut is not music: it drops the note that approaches a dissonance at its
+    left edge, so a prepared dissonance there reads as unprepared and was charged to every block judged
+    against it. Sinfonia G seed 2004 (published B_007's brief): one pool subject's bar-13 stretto had 12
+    candidates clean on their own, each refused for a bar-7 dissonance six bars back, and the search
+    re-enumerated ~1460 prefixes until its 20000-node budget ran out (771 s). A fault the block causes,
+    at the seam or earlier in the window, is new and still refuses."""
     if not block:
         return True
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     since: Fraction = min(p.onset for p in block) - _GATE_WINDOW_BARS * bar
-    window: list[Placed] = [p for p in prefix if p.off > since] + block
+    context: list[Placed] = [p for p in prefix if p.off > since]
+    return not (_window_faults(cx, context + block) - _window_faults(cx, context))
+
+
+def _window_faults(cx: WeaveComplex, window: list[Placed]) -> frozenset[tuple]:
+    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices), then the woven fusion /
+    collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
+    report different records; the same notes give the same record)."""
+    if not window:
+        return frozenset()
     notes = to_notes(surface_sorted(window), cx.key)
-    # The pair gate, then the woven fusion / collision veto on the complex's vetoed pairs (stage M4).
-    return not gate_faults(notes=notes, metre=cx.metre, compass=cx.compass) and not veto_faults(
-        notes=notes, metre=cx.metre, veto=cx.veto)
+    gate = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(notes=notes, metre=cx.metre, compass=cx.compass)}
+    veto = {("veto", repr(hit)) for hit in veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)}
+    return frozenset(gate | veto)
 
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],

@@ -1,0 +1,59 @@
+"""The search's local gate judges a block by the faults it ADDS to its window (`weaver_search._clean_with`): a fault
+the window's own cut produces in the prefix -- a prepared dissonance at its left edge read as unprepared, published
+B_007's bar-7 C#5/G4 -- is in the window with and without the block and never refuses it; a fault the block causes
+does. The gate and the veto are stubbed to report a fault at every marked pitch, so the rule is tested alone."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+import pytest
+
+from weave import weaver_search
+from weave.weave_complex import example_a
+from weave.weave_note import Placed
+
+EDGE, BAD, CLEAN = 61, 62, 60
+
+
+@dataclass(frozen=True)
+class _Fault:
+    kind: str
+    onset: Fraction
+    voices: tuple[int, ...]
+
+
+def _note(pitch: int, onset: Fraction, voice: int = 0) -> Placed:
+    return Placed(pitch=pitch, onset=onset, duration=Fraction(1, 4), voice=voice, degree=1, role="S", prov="fixture")
+
+
+@pytest.fixture
+def stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
+    def gate(*, notes, metre, compass):
+        return [_Fault("unprepared_dissonance", n.onset, (n.voice,)) for n in notes if n.pitch in (EDGE, BAD)]
+    monkeypatch.setattr(weaver_search, "gate_faults", gate)
+    monkeypatch.setattr(weaver_search, "veto_faults", lambda *, notes, metre, veto: ())
+
+
+def check_a_fault_already_in_the_window_does_not_refuse_a_clean_block(stubbed: None) -> None:
+    """MUST ADMIT: the prefix's edge fault is there with or without the block (the old gate refused here)."""
+    prefix = [_note(EDGE, Fraction(1))]
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))])
+
+
+def check_a_fault_the_block_adds_refuses_it(stubbed: None) -> None:
+    """MUST REJECT: the block's own fault is new to the window."""
+    prefix = [_note(EDGE, Fraction(1))]
+    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))])
+
+
+def check_a_fault_on_a_prefix_note_the_block_causes_refuses_it(stubbed: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    """MUST REJECT: a fault reported EARLIER than the block (a prefix dissonance the block leaves badly) is new to
+    the window and refuses, though it sits before the block's onset."""
+    def gate(*, notes, metre, compass):
+        bad_after = any(n.pitch == BAD for n in notes)
+        return [_Fault("masked_resolution", n.onset, (n.voice,)) for n in notes if n.pitch == EDGE and bad_after]
+    monkeypatch.setattr(weaver_search, "gate_faults", gate)
+    prefix = [_note(EDGE, Fraction(1))]
+    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))])
+    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))])

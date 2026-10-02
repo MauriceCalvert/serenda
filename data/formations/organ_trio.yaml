@@ -32,9 +32,5 @@ eligible: [manual_1, manual_2, pedal]
 presence: {tacet_causes: [solo, entry], silent_bar_share: [0.0, 0.10]}
 fusion_max_bars: 1          # sustained fusion (>= 2 bars) vetoed
 collision_max_beats: 1
-handoff_marks: {entry: 0.06, yield: 0.16, echo: 0.27}   # Bach's own organ-trio shares (the trio ruling (B)'s
-                            # principle, 2026-10-02, decided under the delegation): two_manual strict scope, 807 hand-offs,
-                            # entry .061, yield .160, echo .265. Entry (the one mark the woven Form draws) agrees with the
-                            # trio's .05; echo is nearly double (reported only). o/design.md S12.
 tenure: [2, 7]              # Bach two_manual tenure p10/p90 (strict 2/3/7); the mined draw over the artefact's
                             # `tenures` is O.1's (design S5), with its reader

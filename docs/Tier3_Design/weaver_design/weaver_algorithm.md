@@ -922,7 +922,14 @@ previous block's real end.
 the last `_GATE_WINDOW_BARS = 6` bars, plus the block itself) at the **deployment compass** — a hard
 fault is always local (a parallel/masked/range within a bar or two; a literal repeat over ≤4 bars), so a
 block can only clash with nearby material. The full-surface gate at the end (`realise_notes`) is the
-final authority; the window is an optimisation, not a weakening.
+final authority; the window is an optimisation, not a weakening. The block is judged by the faults it
+ADDS -- the window's with it, less the same window's without it (2026-10-02): the cut drops the note that
+approaches a dissonance at the window's left edge, so a prepared dissonance there reads as unprepared,
+and before the subtraction it was charged to every block judged against it. Published B_007's brief
+(sinfonia G, seed 2004) met it: one pool subject's bar-13 stretto, 12 candidates clean on their own, each
+refused for a bar-7 dissonance six bars back, ~1460 prefixes re-enumerated until the 20,000-node budget
+ran out (771 of the compose's 799 s); with the subtraction that subject assembles in 216 nodes and the
+compose takes 27 s. Q1 is byte-identical (no Q1 piece met an edge artefact).
 
 **Determinism.** No RNG anywhere. Every stream is a fixed-order first-fit; every choice is a table lookup
 or a plan literal. Re-runs are byte-identical.
