@@ -126,15 +126,38 @@ def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, 
     return best
 
 
-def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> int:
+# A home-apex part's line JOINS its own previous note when an octave of it starts within a major sixth of that note
+# (W-6): Bach's lines meet their next figure by step or a small leap, never by a seventh at a block seam.
+_JOIN_MAX: int = 9
+
+
+def home_seat(*, line: WeaveLine, key: str, level: int, compass: Band, centre: int, prev: int | None) -> int:
+    """The in-compass seat octave of a HOME-APEX part's line (W-5, W-6): among the octaves whose first note lies within
+    ``_JOIN_MAX`` of the part's own last pitch *prev*, the one whose median is nearest the home *centre*; with no such
+    octave (or no *prev*), the octave nearest the home. Deterministic: the lowest octave wins a tie."""
+    best: tuple[tuple[bool, int], int] | None = None
+    for octave in _SEAT_OCTAVES:
+        midis: list[int] = realized_midis(line, key, octave, level)
+        if min(midis) < compass[0] or max(midis) > compass[1]:
+            continue
+        score: tuple[bool, int] = (prev is None or abs(midis[0] - prev) > _JOIN_MAX,   # joins its last pitch first
+                                   abs(sorted(midis)[len(midis) // 2] - centre))
+        if best is None or score < best[0]:
+            best = (score, octave)
+    assert best is not None, f"no compass seat for {line.name}@{level:+d} in {compass} ({key})"
+    return best[1]
+
+
+def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int, prev: int | None = None) -> int:
     """The register-plan seat for ``line`` in part ``voice``: to the arc APEX when the
     complex carries one (weaver deployment), else nearest the tessitura centre (the tables' unbounded
     certification and the episode primitive). A part with a HOME APEX (formation `apex_above`, fugue4 W-5) seats
     nearest its drawn home within its compass instead, as its episode cells do: each part keeps its own octave, and
-    a line that would overshoot the home apex by a step is never dropped an octave into the bass's mud."""
+    a line that would overshoot the home apex by a step is never dropped an octave into the bass's mud; given the
+    part's own last pitch *prev*, it first prefers an octave that JOINS it (``home_seat``, W-6)."""
     if cx.apex is not None and voice in cx.home_apex:
-        return seat_octave_for(line=line, key=cx.key, level=level, band=cx.compass[voice],
-                               centre=cx.centres[voice])
+        return home_seat(line=line, key=cx.key, level=level, compass=cx.compass[voice], centre=cx.centres[voice],
+                         prev=prev)
     if cx.apex is not None:
         return seat_to_apex(line=line, key=cx.key, level=level, compass=cx.compass[voice],
                             apex=cx.apex[voice])

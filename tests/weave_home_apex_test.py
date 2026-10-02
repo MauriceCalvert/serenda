@@ -17,7 +17,7 @@ import pytest
 from common.formation_load import _part, load_formation
 from weave.weave_complex import example_a
 from weave.weave_parts import WeaveParts
-from weave.weave_place import realized_midis, seat
+from weave.weave_place import home_seat, realized_midis, seat
 from weave.weave_register import planned_apex
 
 _FOUR: WeaveParts = WeaveParts(order=(0, 1, 2, 3), first=0, foundation=3)
@@ -75,3 +75,22 @@ def check_a_part_without_a_home_apex_still_seats_under_the_apex() -> None:
                  apex=dict.fromkeys(range(4), 80))
     line = cx.lines[0]
     assert max(realized_midis(line, cx.key, seat(cx=cx, line=line, voice=3, level=0), 0)) > 70
+
+
+def check_a_home_seat_joins_the_parts_last_pitch() -> None:
+    """W-6: among the compass octaves, the one whose first note lies within a sixth of the part's last pitch wins over
+    the one nearest the home; with no last pitch the home decides."""
+    cx = example_a()
+    line = cx.lines[0]
+    at_home = home_seat(line=line, key=cx.key, level=0, compass=(29, 89), centre=60, prev=None)
+    first = realized_midis(line, cx.key, at_home, 0)[0]
+    joined = home_seat(line=line, key=cx.key, level=0, compass=(29, 89), centre=60, prev=first + 12)
+    assert realized_midis(line, cx.key, joined, 0)[0] == first + 12
+
+
+def check_a_far_last_pitch_falls_back_to_the_home() -> None:
+    """REJECT: a last pitch no octave of the line can join within a sixth leaves the seat nearest the home."""
+    cx = example_a()
+    line = cx.lines[0]
+    at_home = home_seat(line=line, key=cx.key, level=0, compass=(48, 76), centre=60, prev=None)
+    assert home_seat(line=line, key=cx.key, level=0, compass=(48, 76), centre=60, prev=127) == at_home

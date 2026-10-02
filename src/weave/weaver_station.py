@@ -116,7 +116,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                         continue
                     yield supported(cx=cx, block=entry_notes(
                         cx=cx, order=order, level=level, onset=onset, prov=f"e.b{entry.bar}",
-                        ficta_by_line=ficta or None, breaths=breaths, displace=displace),
+                        ficta_by_line=ficta or None, breaths=breaths, displace=displace, last=last),
                         order=order, onset=onset, last=last, prov=f"e.b{entry.bar}"), coord
 
 
@@ -175,7 +175,7 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                     continue
                 yield supported(cx=inv_cx, block=entry_notes(
                     cx=inv_cx, order=order, level=level, onset=onset, prov=f"inv{axis}.b{entry.bar}",
-                    displace=displace), order=order, onset=onset, last=last, prov=f"inv{axis}.b{entry.bar}"), coord
+                    displace=displace, last=last), order=order, onset=onset, last=last, prov=f"inv{axis}.b{entry.bar}"), coord
 
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
@@ -186,8 +186,9 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
 
     ``last`` (each voice's last sounding pitch before the entry) reaches the stretto's DWELL (#0430) and a
     four-part weave's FREE part (``weave_free``), whose support never refuses (it rests where no tone is lawful),
-    so a statement's candidates are the same with any ``last`` and a station's novelty-blind ``Unplaceable`` probe
-    -- which passes an EMPTY ``last`` -- still enumerates a SUPERSET of what any prefix admits."""
+    and a home-apex part's SEAT, which joins its own last pitch (``weave_place.home_seat``, W-6). Neither decides
+    whether a statement is yielded -- only its octaves -- so a station's novelty-blind ``Unplaceable`` probe, which
+    passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does."""
     if entry.treatment == "stretto":
         yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
     if entry.treatment == "inversion":

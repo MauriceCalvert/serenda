@@ -35,7 +35,7 @@ Displace = dict[int, Fraction]
 def entry_notes(
     *, cx: WeaveComplex, order: tuple[int, ...], level: int, onset: Fraction, prov: str,
     ficta_by_line: FictaByLine | None = None, breaths: Breaths | None = None,
-    displace: Displace | None = None,
+    displace: Displace | None = None, last: dict[int, int] | None = None,
 ) -> list[Placed]:
     """A full-complex statement: register position ``voice`` carries line ``order[voice]``
     transposed ``level`` steps, seated to that position's centre, at ``onset``. ``breaths`` rest
@@ -47,7 +47,7 @@ def entry_notes(
         if line_id == FREE:
             continue   # the free part carries no line of the complex; `weave_free` supports it
         line = cx.lines[line_id]
-        where: int = seat(cx=cx, line=line, voice=voice, level=level)
+        where: int = seat(cx=cx, line=line, voice=voice, level=level, prev=(last or {}).get(voice))
         head, tail = (breaths or {}).get(voice, (0, 0))
         shift: Fraction = (displace or {}).get(voice, Fraction(0))
         # A displaced voice breathes at the bar: entering ``shift`` late, it drops the tail that
