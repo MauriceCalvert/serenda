@@ -42,8 +42,11 @@ def _drawable_metres() -> dict[str, list[str]]:
     for path in sorted(_GENRES.glob("*.yaml")):
         genre: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         declared: Any = genre.get("metre")
+        # A per-formation exclusion (KB3.4: the prelude's R10 at three voices) is read at its two-voice row, the
+        # row this two-voice humanisation table covers.
+        written = genre.get("metre_exclude") or []
         excluded: set[tuple[int, int]] = {
-            (int(m[0]), int(m[1])) for m in (genre.get("metre_exclude") or [])}
+            (int(m[0]), int(m[1])) for m in (written["keyboard_2"] if isinstance(written, dict) else written)}
         pool: tuple[tuple[int, int], ...] = mined_metres(
             str(genre.get("schedule_type", "") or ""))
         drawable: tuple[tuple[int, int], ...] = tuple(

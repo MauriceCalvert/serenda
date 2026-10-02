@@ -31,6 +31,9 @@ from pathlib import Path
 
 import pytest
 
+from brief.brief_formation_keys import project_formation_keys
+from mix.consort import load_consort_binding
+
 from brief.brief_resolver import _resolve_flow_knobs, resolve, resolve_genre_point
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_metre import metre_palette
@@ -80,7 +83,12 @@ def check_every_offered_metre_closes(genre_file: Path) -> None:
     """For this genre, every affect and mode is offered a non-empty palette, and the final draws in
     every metre of it, for every seed tried."""
     _brief, genre = resolve_genre_point(genres_dir=GENRES_DIR, brief={"genre": genre_file.stem})
-    merged: dict = genre.merged
+    # The genre at its own consort: its per-formation keys projected on that consort's formation (KB3.4).
+    consort = genre.merged.get("consort")
+    merged: dict = project_formation_keys(
+        merged=genre.merged, source=genre_file.name,
+        formation=None if consort is None else load_consort_binding(
+            consort, voice_count=genre.voice_count).formation.name)
     # The genre's own instrument, through the driver's one scoring authority -- a consort or the
     # default binding -- in the close order the draw is asked with
     # (`FinalCadenceRequest.compasses`, the parts core's K6). It depends on the genre alone (not the

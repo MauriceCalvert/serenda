@@ -86,9 +86,9 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   relation policy (crossing, spacing) is keyed by **body topology** (shared body strict,
   distinct bodies idiomatic — L004, #0103). Roles (lead/runner, companion, hold, tacet) rotate
   over EVERY part (operator 2026-09-28: *"each recorder gets a crack of the whip"*). *Voice count:* the
-  number of voices is a genre-level structural scalar — `voice_count`, set in the genre
-  YAML and validated to {2, 3, 4} by `brief_resolver_genre` — not a drawable axis and
-  never varied within a piece (`axes.md` §6/§8). The historical duet is 2, the keyboard
+  number of voices is a genre-level structural scalar — FIXED in the genre YAML (`voice_count`) or DECLARED as the
+  counts it admits (`voice_counts`, N then the consort's part count; `brief.brief_voice_count`, KB3.4) and validated
+  to {1, 2, 3, 4} — not a drawable axis and never varied within a piece (`axes.md` §6/§8). The historical duet is 2, the keyboard
   sinfonia 3, the Vordersatz triad 4; continuo remains the sanctioned 3-voice texture.
   The N-voice engine is the delivered campaign in `docs/Tier3_Design/nvoice_readiness.md`.
 - **Beat** — a **position** within a bar (a coordinate), not a container. Notes sit at

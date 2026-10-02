@@ -513,6 +513,12 @@ refused "voice_count as an axis".
   runner_companions_3v}`), the preset naming the formation it is written for (§3.3).
 - **Every other genre keeps its fixed count** until a stage says otherwise; praeludium and prelude_arch stay
   fixed at 2 (no ruling widens them).
+- **As built at KB3.4** (2026-10-02 night): `brief/brief_voice_count.py` (exactly one of the keys in a genre FILE; N
+  the consort's part count, a brief's `voice_count` checked, never obeyed; a fixed count never overridden) and
+  `brief/brief_formation_keys.py` (the per-formation keys `texture`, `register_slice`, `metre_exclude`, projected on
+  the consort's formation; a declared genre writes each as a map). `prelude.yaml`: `voice_counts: [2, 3]`, its maps
+  covering keyboard_2, duo_2 and one_player_2 (the 2v rows) and keyboard_3 (`runner_companions_3v`, `preludes_3v`,
+  R10's 4/4 as the six other pool metres excluded). `resolve_texture` asserts the preset names the formation.
 - **Tier-1 text:** `axes.md` §6/§8 ("each genre fixes its own count") and `vocabulary.md` §4 are amended at KB3,
   the first stage where one genre admits two counts. Owed by the ruling itself (§12 item 17): subject library
   frames per N, and a possible merge of invention and sinfonia into one imitative genre admitting [2, 3].

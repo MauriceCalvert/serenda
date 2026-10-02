@@ -18,9 +18,11 @@ from composition_model import get_model
 from planner.texture_preset_load import load_texture_preset
 
 
-def resolve_texture(*, merged: dict, composition_model: str, voice_count: int, contract: str) -> str:
-    """The genre's texture preset name, validated against its Form, voice count and contract ('' for a
-    Form that takes none)."""
+def resolve_texture(*, merged: dict, composition_model: str, voice_count: int, contract: str,
+                    formation: str | None) -> str:
+    """The genre's texture preset name, validated against its Form, voice count, contract and -- where the piece names
+    a consort -- the FORMATION the preset is written for (its hand-off policy's `formations`, nvoice_parts.md S3.3;
+    KB3.4) ('' for a Form that takes none)."""
     name: str = slice_name(merged=merged, key="texture",
                            names="ONE texture preset file under data/grammars/device_schedule/textures/")
     model = get_model(composition_model)
@@ -47,6 +49,9 @@ def resolve_texture(*, merged: dict, composition_model: str, voice_count: int, c
     assert preset.devices == model.device_table, (
         f"texture preset {name!r} names device table {preset.devices!r}; the {composition_model} Form reads "
         f"{model.device_table!r} -- name a preset built for this Form")
+    assert formation is None or formation in preset.handoffs.formations, (
+        f"texture preset {name!r} is written for formations {list(preset.handoffs.formations)}; the piece composes "
+        f"on {formation!r} -- name the preset for that formation (a per-formation `texture:` map, KB3.4)")
     assert not preset.clock.population_rows, (
         f"texture preset {name!r} lists measured clock rows, which no owner schedule reads before S2 (the "
         f"N=3 clock): a preset at N=2 references its population's home (RQ2)")

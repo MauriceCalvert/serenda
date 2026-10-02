@@ -49,9 +49,15 @@ block, the key and the legal set:
   is an anacrusis marker, never a metre. A Form that pins its own metre composes in it instead
   (`CompositionModel.pinned_metre`): the `solo_line` Form's `passage` engine takes the metre its FRAME
   draws (`frame.yaml`'s metre pool: 3/4 alone for the violin's V1, 3/4 and 4/4 for the cello's C1).
-- `voice_count` — `1`, `2`, `3`, or `4`. The imitative planners self-limit to `{2, 3}`; only the
-  bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line carrying its own
-  harmony, 2026-09-18); the Forms that need a partner keep their own floor.
+- `voice_count` — `1`, `2`, `3`, or `4`: the genre's FIXED count (its identity). The imitative planners
+  self-limit to `{2, 3}`; only the bar-emergent Forms reach 4. `1` is the `solo_line` Form's (one sounding line
+  carrying its own harmony, 2026-09-18); the Forms that need a partner keep their own floor. A brief restates
+  it or omits it, never overrides it.
+- `voice_counts` — instead of `voice_count` (exactly one of the two; KB3.4, nvoice_parts.md S2.5): the counts the
+  genre ADMITS, a distinct ascending list; N is then the consort's part count, refused if not in the list. Such a
+  genre writes its per-formation keys (`texture`, `register_slice`, `metre_exclude`) as maps keyed by formation,
+  projected on the consort's (`brief/brief_formation_keys.py`). Shipped: the `prelude`, `[2, 3]` (keyboard_2 on
+  `harpsichord` or a duo / one-player consort, keyboard_3 on `harpsichord3_free`, 4/4 only by R10).
 - `harmonic_rhythm` — one of `bar`, `half_bar`, `beat`: how often the harmony may change.
 - `scope` — one of `short`, `medium`, `extended`: the length band (truncates the key journey).
 - `opening_octave` — the octave the opening material is seated in. Optional, default `4`.
@@ -109,8 +115,10 @@ block, the key and the legal set:
   `contract`; either mismatch is refused at resolve, naming the preset (`brief/brief_resolver_texture.py`).
   Each Form then asserts the preset's tenure law is the one it runs (`period_pair` on device_schedule,
   `even_split` on prelude_arch). One file name, never a path (`brief_slice.slice_name` refuses `/`,
-  `\`, `.` and `..`). Shipped: `prelude` -> `runner_companions_2v`, `praeludium` ->
-  `leaping_bass_2v`, `prelude_arch` -> `arch_2v`; the values are `definitions.md` § *Texture Presets*.
+  `\`, `.` and `..`). Shipped: `prelude` -> `runner_companions_2v` on its two-part formations and
+  `runner_companions_3v` on keyboard_3 (a per-formation map, KB3.4; the preset must name the formation, its
+  `handoffs.formations`), `praeludium` -> `leaping_bass_2v`, `prelude_arch` -> `arch_2v`; the values are
+  `definitions.md` § *Texture Presets*.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight
   through every key arrival; only the final PAC closes hard). Optional; defaults from whether
   `idiom` is a continuous-flow idiom.

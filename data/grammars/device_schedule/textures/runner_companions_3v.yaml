@@ -1,0 +1,47 @@
+# The keyboard prelude's runner-and-companions texture at THREE voices (stage KB3.4, nvoice_parts.md S2.5, S3.3;
+# output/nvoice_parts/kb3/design_kb34.md): the swap dialogue of runner_companions_2v on keyboard_3 (consort
+# harpsichord3_free, the middle hand-free), its lead turns by the `rotation` tenure law (KB3.2), every span seating a
+# secondary (KB3.6a) at its drawn home, and the outgoing lead of every hand-off the texture can hold held through the
+# incoming turn's first bar (KB3.3, his ruling (a)). Written for keyboard_3 only: the prelude genre names it per
+# formation (`texture: {keyboard_2: ..., keyboard_3: runner_companions_3v}`).
+schema: texture_preset
+name: runner_companions_3v
+voice_count: 3
+contract: swap_dialogue
+clock:
+  # rotation (planner.spun_rotation_owner, KB3.2): each turn's length drawn from the formation's own `tenure`
+  # bound (keyboard_3: [2, 6], the keyboard class census), the lead changing only at the Form's lead events.
+  law: rotation
+  population:
+    reference: formation_tenure
+devices: base_recipes
+holders: realize_companion_draw
+owners:
+  # The rotation law reads its first owner off `rotation[0]`; the other selectors keep the 2v preset's meaning for
+  # the causes they name.
+  rotation: [first_in_order, foundation]
+  pedal: first_in_order
+  develop: first_in_order
+  spin: first_in_order
+  migration: foundation
+pre_cadence_gather: held_foundation
+figure_entry: rotation
+figure_carry: line
+co_run_causes: [swell]
+handoffs:
+  palette: [yield, echo]
+  marks:
+    modes: {yield: hard, echo: report}
+    formations: [keyboard_3]
+    provenance: >-
+      Every new formation is hard (nvoice_parts.md S4.2), relaxed by his ruling (a) (2026-10-02 night, by the summary
+      session's delegation, his veto standing): every hand-off the texture can HOLD carries `yield`, guaranteed by the
+      texture plan (planner.texture_yield); the rest are unmarked and counted. `echo` is stamped by cell identity and
+      reported, never forced.
+# The 2v table names the outer parts only; the middle names no target, so every part sits at its drawn register-frame
+# home with no principal lift (planner.texture_preset_load.texture_seat_targets, KB3.6a).
+seat_targets: ear_approved_2v
+provenance: >-
+  KB3.4 (2026-10-02 night, lane B under his /goal). The 2v texture restated at three voices: every value is referenced
+  from its home (the rotation law and the formation's tenure, the fig13 secondary-role table, the preludes_3v frame);
+  nothing is mined here.

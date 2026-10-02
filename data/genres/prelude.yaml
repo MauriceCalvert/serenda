@@ -20,8 +20,13 @@ schedule_type:       motion_preludes
 # The register authority draws its mined hull from the all-92 `preludes` slice
 # (data/mined/preludes/register_frame.yaml) -- NOT the motion_preludes cell pool above; the
 # frame's home/apex/shape statistics want the broad prelude population, the figure cells want the
-# motion subfamily. Declared here so no genre name lives in the driver (M010, finding #0339).
-register_slice:      preludes
+# motion subfamily. Declared here so no genre name lives in the driver (M010, finding #0339). Per
+# formation (KB3.5): three voices draw the 3-row frame of Q4's 13 figural 3-voice preludes.
+register_slice:
+  keyboard_2: preludes
+  duo_2: preludes
+  one_player_2: preludes
+  keyboard_3: preludes_3v
 # The body's harmonic walk takes NO identical adjacent chord (operator 2026-08-16): the longest
 # run of one root is 1, so the harmony moves every bar. The spun figure re-seats to the chord root
 # and resets its rotation each bar, so a repeated root renders as a literally identical bar that no
@@ -52,9 +57,15 @@ realizer:            vm
 # names `fixed_leaping_bass` and is otherwise this file.
 contract:            swap_dialogue
 # The TEXTURE PRESET (prelude_voices.md S4.3; data/grammars/device_schedule/textures/): the swap
-# dialogue's runner-and-companion texture at two voices. The resolver refuses a preset whose voice
-# count or contract disagrees with this file's.
-texture:             runner_companions_2v
+# dialogue's runner-and-companion texture, PER FORMATION (KB3.4, nvoice_parts.md S2.5): two voices on
+# keyboard_2, three on keyboard_3 (the hand-free middle, consort harpsichord3_free). The resolver projects
+# the map on the consort's formation and refuses a preset whose voice count, contract or formation
+# disagrees.
+texture:
+  keyboard_2: runner_companions_2v
+  duo_2: runner_companions_2v
+  one_player_2: runner_companions_2v
+  keyboard_3: runner_companions_3v
 # Continuous flow (law D017), stated EXPLICITLY. It used to be inferred: the
 # resolver defaults it from `idiom in CONTINUOUS_FLOW_IDIOMS`, and this file's
 # now-removed `idiom: broken_chord` was a member. The prelude's flow was never a
@@ -116,8 +127,17 @@ metre:               [4, 4]
 # 6/8 (Stage 3, 2026-08-25) is a 3/4-WIDTH bar, so its cells tile as 3/4's do; 3/8 (Stage 3,
 # 2026-08-25) is the one-in-a-bar "little prelude" manner of BWV 935/938 (Andante -> 84 bpm, a
 # ~20 s miniature). Both are ear-approved; finding 0330 holds the history.
-metre_exclude:       []
-voice_count:         2
+# R10 (ruled (a), 2026-09-17, prelude_voices.md S9): the THREE-voice prelude composes in 4/4 only -- the six
+# other pool metres are excluded on keyboard_3 (its home since prelude3.yaml was abolished: a ruling about this
+# genre, not a texture or an ensemble fact; KB3.4).
+metre_exclude:
+  keyboard_2: []
+  duo_2: []
+  one_player_2: []
+  keyboard_3: [[2, 2], [2, 4], [3, 4], [3, 8], [6, 8], [9, 8]]
+# The voice count (nvoice_parts.md S2.5, ruled 2026-09-28): DECLARED, not fixed -- N is the consort's part count,
+# two on `harpsichord` (the default below), three on `harpsichord3_free`.
+voice_counts:        [2, 3]
 # Two voices, one instrument, two hands -- the keyboard binding data/consorts/harpsichord.yaml
 # already names the prelude among its genres. Required to publish (there is no default-instrument
 # render since it was retired 2026-07-08); both voices bind the same harpsichord the keyboard

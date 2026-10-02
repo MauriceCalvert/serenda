@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from brief.brief_voice_count import assert_voice_count_keys, voice_count_of
+
 from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
 from brief.brief_resolver_lead import resolve_lead_strategy
@@ -143,6 +145,7 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
         f"{genre_path.name} sets `lead_strategy:`, which is a brief key since the parts core's K10; a genre file "
         f"states its lead policy in the block `lead: {{strategy: {genre_file['lead_strategy']}}}` -- move it there"
     )
+    assert_voice_count_keys(genre_file=genre_file, brief=brief, genre_path_name=genre_path.name)
     assert_known_keys(genre_file=genre_file, genre_path_name=genre_path.name, brief=brief)
     return merged
 
@@ -161,7 +164,7 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
             f"metre must be a list of two ints with denominator in {{2,4,8}}, got {metre!r}"
         )
 
-    voice_count = merged.get("voice_count")
+    voice_count = voice_count_of(merged=merged)
     # 2-4 voices (operator 2026-07-08, "2.5 voices"): the historical duet (2) and
     # chordal keyboard (3) plus 4 -- a keyboard texture with inner fill voices (the
     # harpsichord4 consort). No shipped preset declares 4 since the fortspinnung genre

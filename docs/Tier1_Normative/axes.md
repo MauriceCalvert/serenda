@@ -249,7 +249,8 @@ named treatments become presets.
 
 The **counterpoint** and **surface** dimensions are stated **per voice** (a voice
 is its role and its pair(s), keyed by body topology — `vocabulary.md` §4; the
-count is the genre-fixed `voice_count` scalar over {2, 3, 4} — §6/§8 below, with
+count is the genre's — fixed (`voice_count`) or declared (`voice_counts`, N then the consort's part count) over
+{1, 2, 3, 4} — §6/§8 below, with
 continuo the sanctioned 3-voice texture). Each voice carries its own source/offset/transform
 and its own idiom/rhythm/contour/density distributions. The voices are **not
 independent**: they are bound by a **coordination constraint** — per-pair
@@ -300,12 +301,14 @@ voice *is* the one orthogonal (decomposition) axis.
 **`voice_count` is deliberately not a genre axis** — recorded here so the omission
 is a decision, not a silence (R2.2, `docs/Tier3_Design/nvoice_readiness.md`). It is
 the *arity* of the per-voice counterpoint and surface dimensions (§6): a
-genre-level structural scalar, set in the genre YAML and validated to {2, 3, 4}
-before any axis is drawn, not a coordinate within the five dimensions. Making it an
-axis would wrongly license reading it as a drawable genre knob — the exact move
-#0151 warns against (voice count *amplifies* a per-line deficiency; it is not a free
-dial). Each genre fixes its own count (a sinfonia is `voice_count: 3`); nothing
-draws 2-vs-3 within a piece.
+genre-level structural scalar, validated to {1, 2, 3, 4} before any axis is drawn, not a coordinate within the
+five dimensions. Making it an axis would wrongly license reading it as a drawable genre knob — the exact move
+#0151 warns against (voice count *amplifies* a per-line deficiency; it is not a free dial). The voice-count ruling
+(2026-09-28, `nvoice_parts.md` §2.5; built at KB3.4): a genre either FIXES one count where the count is its identity
+(a sinfonia is `voice_count: 3`) or DECLARES the counts it admits (`voice_counts: [2, 3]`, the keyboard prelude), and
+then N is the chosen CONSORT's part count, validated against the list — never drawn, never a brief's or a flag's. Its
+per-formation keys (`texture`, `register_slice`, `metre_exclude`) are written as maps keyed by formation. Nothing
+draws 2-vs-3 within a piece, or across seeds.
 
 ## 9 · Drift — resolved 2026-07-28
 

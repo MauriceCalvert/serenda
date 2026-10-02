@@ -891,7 +891,7 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 | NEW `prelude3.yaml` | device_schedule | swap_dialogue | `runner_companions_3v` | 3 | `preludes_3v` (Q4) |
 | NEW `prelude4.yaml` | device_schedule | swap_dialogue | `runner_companions_4v` | 4 | `keyboard_4v` |
 
-prelude3 uses the harpsichord3 consort and metres **{4/4}** (R10(a), ruled 2026-09-17). prelude4 uses harpsichord4 and metres {4/4} (second-set ruling 3).
+prelude3 uses the harpsichord3 consort and metres **{4/4}** (R10(a), ruled 2026-09-17). prelude4 uses harpsichord4 and metres {4/4} (second-set ruling 3). *(Superseded at KB3.4, nvoice_parts.md S2.5: no prelude3 file -- the `prelude` genre declares `voice_counts: [2, 3]`, its three-voice pieces bind `harpsichord3_free` (keyboard_3, the hand-free middle), and R10's 4/4 is its `metre_exclude` keyboard_3 row.)*
 
 **Stages**
 

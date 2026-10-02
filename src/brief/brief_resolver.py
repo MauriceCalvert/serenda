@@ -26,6 +26,7 @@ from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
 from brief.brief_resolver_texture import resolve_texture
+from brief.brief_formation_keys import project_formation_keys
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
 from brief.brief_resolver_canon import resolve_canon_spec
 from brief.brief_resolver_instrument import resolve_instrument
@@ -202,6 +203,9 @@ def resolve(
     # genre file with the brief overlaid, so either may have set it.
     genre_source: str = f"{brief['genre']}.yaml or its brief"
     instrument = resolve_instrument(merged=merged, voice_count=genre.voice_count)
+    # The genre's PER-FORMATION keys (KB3.4; nvoice_parts.md S2.5): a keyboard prelude names its texture, register
+    # slice and metre exclusions per formation, projected here on the consort's -- every later read is the projection.
+    merged = project_formation_keys(merged=merged, formation=instrument.formation, source=genre_source)
     subject_modulates = bool(merged.get("subject_modulates", False))
     # The cadence / dance flow knobs (continuous_flow, final_family, bass_drone,
     # confirm_key_seams) and the subject composer's rhythm source -- read defensively off the
@@ -383,7 +387,8 @@ def resolve(
         # The texture preset: required on a spun-path Form, refused elsewhere, and agreeing with the
         # brief's voice count and contract (brief_resolver_texture).
         texture=resolve_texture(merged=merged, composition_model=genre.composition_model,
-                                voice_count=genre.voice_count, contract=_resolve_contract(merged=merged)),
+                                voice_count=genre.voice_count, contract=_resolve_contract(merged=merged),
+                                formation=instrument.formation),
         deploy_exchange=deploy_exchange,
         deploy_mirror_stretto=deploy_mirror_stretto,
         pseudo_third_voice=pseudo_third_voice,

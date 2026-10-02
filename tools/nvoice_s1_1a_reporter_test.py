@@ -217,7 +217,9 @@ def _arch_genre_and_slice() -> tuple[str, str]:
     """The genre whose Form is the arch, and the slice its occasion's genres declare."""
     genres = {path.stem: yaml.safe_load(path.read_text(encoding="utf-8")) for path in Path(GENRES_DIR).glob("*.yaml")}
     (genre,) = [name for name, body in genres.items() if body.get("form") == PreludeArchModel.name]
-    (slice_name,) = {body["register_slice"] for body in genres.values()
+    # A per-formation slice (KB3.4) is read at its two-voice row: the arch composes on two parts.
+    (slice_name,) = {(body["register_slice"]["keyboard_2"] if isinstance(body["register_slice"], dict)
+                      else body["register_slice"]) for body in genres.values()
                      if body.get("occasion") == genres[genre]["occasion"] and body.get("register_slice")}
     return genre, slice_name
 

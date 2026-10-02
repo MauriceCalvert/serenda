@@ -258,7 +258,12 @@ defined in definitions.md.
 genre           ::= form: STRING                          # the retired `composition_model:` is refused
                     default_affect: AFFECT
                     metre: [POS_INT, POS_INT]
-                    voice_count: POS_INT
+                    voice_count: POS_INT                  # EXACTLY ONE of voice_count (fixed: the count is
+                    voice_counts: [POS_INT+]              # the genre's identity) and voice_counts (declared,
+                                                          # distinct ascending; N = the consort's part count;
+                                                          # then texture / register_slice / metre_exclude are
+                                                          # each a FORMATION_MAP). A brief never sets
+                                                          # voice_counts nor overrides a fixed count (KB3.4)
                     subject_length_bars: POS_INT
                     inversion_distances: [INT+]
                     stretto: "none" | "optional" | "required"
@@ -322,7 +327,7 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # ("interlocked_bass_engine" is in its
                                                           # alphabet and refused). Every shipped
                                                           # spun-path genre states it (RQ8)
-                    texture: STRING                       # a texture_preset stem under
+                    texture: STRING | FORMATION_MAP       # a texture_preset stem under
                                                           # data/grammars/device_schedule/textures/
                                                           # (below). REQUIRED on a spun-path Form
                                                           # (device_schedule, prelude_arch: the Forms
@@ -851,5 +856,12 @@ pattern         ::= STRING          (fnmatch glob, lower-case only)
 - All key strings must follow the convention in definitions.md §9
 
 ---
+
+```
+FORMATION_MAP   ::= { FORMATION_NAME: VALUE+ }                # a genre key written PER FORMATION (KB3.4,
+                                                          # brief.brief_formation_keys): projected on the
+                                                          # consort's formation at resolve; a formation the
+                                                          # map lacks, or a map with no consort, is refused
+```
 
 *Last updated: 2026-03-18*

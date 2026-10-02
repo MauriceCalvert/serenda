@@ -29,6 +29,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from mix.consort import load_consort_binding
+
 import planner.texture_preset_load as texture_preset_load
 from brief.brief_dump import brief_mapping
 from brief.brief_recorded import assert_recorded_agree
@@ -95,12 +97,16 @@ def _genre_copy(*, genres_dir: Path, stem: str, drop: tuple[str, ...] = (), **ch
     for key in drop:
         assert key in data, f"{stem}.yaml has no `{key}` to remove -- the fixture proves nothing"
         del data[key]
-    data.update(changes)
+    # A key the genre writes PER FORMATION (KB3.4: the prelude's texture) takes the fixture's plain value at every
+    # formation row, so the copy keeps the genre's shape and the refusal under test is the value's.
+    applied: dict = {k: ({f: v for f in data[k]} if isinstance(data.get(k), dict) and not isinstance(v, dict) else v)
+                     for k, v in changes.items()}
+    data.update(applied)
     genres_dir.mkdir(parents=True, exist_ok=True)
     path: Path = genres_dir / f"{stem}.yaml"
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     written: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert all(written[k] == v for k, v in changes.items()) and not set(drop) & set(written), (
+    assert all(written[k] == v for k, v in applied.items()) and not set(drop) & set(written), (
         f"the copy of {stem}.yaml did not keep the fixture's edit: {written}")
     return stem
 
@@ -128,9 +134,13 @@ def check_the_forms_that_require_a_texture_are_exactly_the_spun_path_forms() -> 
 
 @pytest.mark.parametrize("stem", _genres_on(spun=True))
 def check_a_spun_path_genre_resolves_a_preset_that_agrees(stem: str) -> None:
-    """The resolved texture is the file's, and the preset it names is for this voice count and contract."""
+    """The resolved texture is the file's -- its entry for the consort's formation where the file writes it per
+    formation (KB3.4) -- and the preset it names is for this voice count, contract and formation."""
     resolved: ResolvedBrief = _shipped(stem)
-    assert resolved.texture and resolved.texture == _genre_file(stem)["texture"], resolved.texture
+    written: object = _genre_file(stem)["texture"]
+    expected: object = (written[load_consort_binding(resolved.consort, voice_count=resolved.voice_count).formation.name]
+                        if isinstance(written, dict) else written)
+    assert resolved.texture and resolved.texture == expected, resolved.texture
     preset: TexturePreset = load_texture_preset(name=resolved.texture)
     assert preset.voice_count == resolved.voice_count, (preset.voice_count, resolved.voice_count)
     assert preset.contract == resolved.contract, (preset.contract, resolved.contract)
@@ -236,7 +246,7 @@ def check_both_spun_path_forms_assert_their_tenure_law_where_they_plan() -> None
 def check_a_texture_on_a_form_that_takes_none_is_refused(tmp_path: Path) -> None:
     """A preset that agrees with the genre on voice count and contract is still refused: only the Form
     disagrees."""
-    stem: str = _a_non_spun_genre(voice_count=int(_genre_file(_genres_on(spun=True)[0])["voice_count"]))
+    stem: str = _a_non_spun_genre(voice_count=_shipped(_genres_on(spun=True)[0]).voice_count)
     shipped: ResolvedBrief = _shipped(stem)
     agreeing: list[TexturePreset] = [
         p for p in _shipped_presets() if p.voice_count == shipped.voice_count and p.contract == shipped.contract]

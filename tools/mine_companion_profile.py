@@ -52,6 +52,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from analysis.device.peer_currency_profile import MIN_PROFILE_BARS as PROFILE_FLOOR_BARS  # the one floor, sec 4.6
+from brief.brief_formation_keys import project_formation_keys
 from brief.brief_resolver_metre import metre_palette
 from composition_model import get_model
 from driver_scoring import GENRES_DIR
@@ -688,7 +689,10 @@ def main(argv: Sequence[str]) -> int:
     conn = nc.open_ro(ns.db)
     table = load_peer_rhythm_table(path=PEER_RHYTHM_TABLE_PATH, refusals=PEER_RHYTHM_REFUSALS_PATH)
     refs = {m: Reference(metre=m, bars=p.bars, rates=tuple(p.rates)) for m, p in table.profiles.items()}
-    genre = yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8"))
+    # The prelude's per-formation keys (KB3.4) at their two-voice row, so this tool's staged palette does not move.
+    genre = project_formation_keys(
+        merged=yaml.safe_load((GENRES_DIR / PRELUDE_GENRE_FILE).read_text(encoding="utf-8")), formation="keyboard_2",
+        source=PRELUDE_GENRE_FILE)
     palette = {metre_text(n, d)
                for n, d in metre_palette(merged=genre, mode=PALETTE_MODE, final_surface=None, voice_count=3,
                                          authentic_frame=get_model(str(genre["form"])).final_frame_authentic())}

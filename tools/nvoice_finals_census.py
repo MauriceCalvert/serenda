@@ -148,6 +148,7 @@ from common.domain import RetrievedFinal
 from common.close_order import close_compasses
 from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
+from brief.brief_formation_keys import project_formation_keys
 from extract_bach_finals import FINAL_SOURCES_SQL, movement_gesture
 from extract_bach_finals_rebarred import movement_rebarred_gestures
 from axis_draw.axis_artefact import CorpusStampFields
@@ -165,6 +166,7 @@ TOPIC = "finals_census"
 CENSUS_FILE = "finals_census.yaml"
 GENRES_DIR = REPO / "data" / "genres"
 GENRE_KEYS = ("metre", "schedule_type", "register_slice")
+_CENSUS_FORMATION = "keyboard_2"
 # The data trees the draw path READS, whose files carry no module, so every dirty file under them is reported.
 # (The two register-frame artefacts under data/mined/ are not listed: the report records each one's sha256 and
 # its own corpus stamp, which dates it exactly where a dirty flag would only say "changed".)
@@ -403,7 +405,9 @@ def genre_inputs(genre: str, *, genres_dir: Path = GENRES_DIR) -> dict[str, Any]
     assert isinstance(raw, dict), f"{path}: a genre file must be a mapping, got {type(raw).__name__}"
     missing = [k for k in GENRE_KEYS if k not in raw]
     assert not missing, f"{path}: missing {missing}; the census reads {list(GENRE_KEYS)}"
-    return raw
+    # A per-formation key (KB3.4) is read at its two-voice row (keyboard_2), the palette and frame this census's
+    # staged result describes; the three-voice prelude's are KB3.4's own census's.
+    return project_formation_keys(merged=raw, formation=_CENSUS_FORMATION, source=str(path))
 
 
 def renderable_palette(merged: Mapping[str, Any], expected: Sequence[tuple[int, int]]) -> tuple[tuple[int, int], ...]:
