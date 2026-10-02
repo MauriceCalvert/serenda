@@ -1,0 +1,59 @@
+# Organ of two manuals and pedal -- the instrument of Bach's organ trio (docs/Tier3_Design/nvoice_parts.md
+# S2.4 ex. 6, stage O). See: docs/Tier2_Architecture/playability.md
+#
+# THREE actuators, each one producer of sound and, in the trio, each one player's line: the upper manual,
+# the lower manual and the pedalboard. The two-hand `organ.yaml` stays exactly as it is (the keyboard
+# preludes, published 006): this file is a separate instrument because its actuators are manuals and a
+# pedal, not hands, and every reader of `organ.yaml` (the keyboard tests, the exordium frame, the canon
+# compass) would move if it gained a third actuator.
+#
+# THE COMPASSES, from Bach's own trios (strict scope: BWV 525-530, 583, 655, 660, 664 -- 22 movements;
+# 584, 585, 586 left out as doubtful or arranged, nvoice_parts.md "How to read"). Measured 2026-10-02 on
+# canonical.db through the parts census's own reader (output/nvoice_parts/o/organ_ranges.txt):
+#   manual lines   lowest 48 (bar BWV 660, "a due bassi", whose manual II is a second bass: 38), highest 84
+#                  in EVERY movement but two (83 in 527.2 and 530.3), never above. c''' is his manual's
+#                  ceiling, and his trios fill the keyboard to it.
+#   pedal          36..62 in all 22 movements; 20 of 22 reach 60-62. C..d' is his pedalboard.
+# - Each MANUAL is Bach's keyboard, C..c''' [36, 84], with its whole compass live to the top -- the operator's
+#   principle for the organ (organ.yaml, 2026-08-24: the planning ceiling IS the range's top, no reserved
+#   headroom). organ.yaml's right hand reaches C7 because its figured preludes overshoot; Bach's trios never pass
+#   c''', so this instrument stops there. The planning FLOOR is 48, the lowest note of every manual line in the
+#   scope but the due-bassi chorale's: lines visit below it, but there the manual sits under the pedal's home and
+#   stops being a treble line. The two manuals are one keyboard model: their register difference is their drawn
+#   HOME (formation organ_trio, mined from two_manual), never their compass.
+# - The PEDAL's range is Bach's pedalboard, C..d' [36, 62], and it has no tessitura: his pedal lines use the whole
+#   board. It is MONOPHONIC: the trio's pedal is one line (the census drops its 16'/8' copies as registration
+#   doublings, never notes); a double-pedal piece would declare a second pedal actuator.
+# - A manual is played by one hand: three notes, a span of 10, as organ.yaml's hands.
+#
+# Pitches are WRITTEN 8' pitch, as Bach notates and as the corpus files carry the pedal's principal line.
+
+name: organ_two_manual
+label: organ          # the FORMATION line prints "organ manual 1", "organ manual 2", "organ pedal" (S8.3)
+
+# General MIDI program 19 (Church Organ, 0-based). This instrument is new, so no existing render carries
+# organ.yaml's program-6 debt into it.
+gm_program: 19
+
+actuators:
+  - name: manual_1
+    range: [36, 84]
+    tessitura_low: 48
+    max_simultaneous: 3
+    reach:
+      method: span
+      span: 10
+
+  - name: manual_2
+    range: [36, 84]
+    tessitura_low: 48
+    max_simultaneous: 3
+    reach:
+      method: span
+      span: 10
+
+  - name: pedal
+    range: [36, 62]
+    max_simultaneous: 1
+    reach:
+      method: monophonic

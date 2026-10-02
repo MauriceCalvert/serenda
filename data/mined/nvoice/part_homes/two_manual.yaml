@@ -1,0 +1,890 @@
+schema: part_homes/1
+class: two_manual
+composer: J. S. Bach
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-09-29T22:20:21
+  - inputs@1.1.0@2026-09-29T22:20:21
+  - load@2.0.0@2026-09-29T22:20:21
+  - pin@2.0.0@2026-09-29T22:20:21
+  - quantise@2.0.0@2026-09-29T22:20:21
+  - select@2.0.0@2026-09-29T22:20:21
+excluded:
+- work: BWV 584
+  why: 'dubious: catalogued "Trio [scores]", section fragment'
+- work: BWV 585
+  why: an arrangement (after Fasch)
+- work: BWV 586
+  why: an arrangement
+tenure_bars: 2
+parts:
+  manual_1:
+    instrument: organ_two_manual:manual_1
+    compass:
+    - 36
+    - 84
+  manual_2:
+    instrument: organ_two_manual:manual_2
+    compass:
+    - 36
+    - 84
+  pedal:
+    instrument: organ_two_manual:pedal
+    compass:
+    - 36
+    - 62
+movements:
+- movement: BWV 525.1
+  bars: 58
+  homes:
+    manual_1:
+      home: 73.0
+      position: 0.7708
+    manual_2:
+      home: 68.0
+      position: 0.6667
+    pedal:
+      home: 51.0
+      position: 0.5769
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 2
+  - 3
+  - 3
+  - 3
+  - 4
+  - 2
+  - 7
+  - 4
+  - 2
+  - 3
+  - 6
+  - 3
+  - 2
+  handoffs: 20
+  marks:
+    echo: 6
+    entry: 0
+    yield: 1
+- movement: BWV 525.2
+  bars: 29
+  homes:
+    manual_1:
+      home: 73.0
+      position: 0.7708
+    manual_2:
+      home: 70.0
+      position: 0.7083
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 3.0
+    manual_1~pedal: 23.0
+    manual_2~pedal: 20.0
+  tenures:
+  - 4
+  - 2
+  - 2
+  - 2
+  - 3
+  handoffs: 18
+  marks:
+    echo: 4
+    entry: 0
+    yield: 0
+- movement: BWV 525.3
+  bars: 64
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 65.0
+      position: 0.6042
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 7.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 15.0
+  tenures:
+  - 6
+  - 4
+  - 2
+  - 2
+  - 4
+  - 6
+  - 4
+  - 2
+  - 2
+  - 4
+  handoffs: 30
+  marks:
+    echo: 12
+    entry: 3
+    yield: 2
+- movement: BWV 526.1
+  bars: 78
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 67.0
+      position: 0.6458
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 4
+  - 3
+  - 5
+  - 2
+  - 4
+  - 8
+  - 8
+  - 2
+  - 2
+  - 2
+  - 4
+  - 2
+  handoffs: 27
+  marks:
+    echo: 5
+    entry: 0
+    yield: 5
+- movement: BWV 526.2
+  bars: 48
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 66.0
+      position: 0.625
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 8.0
+    manual_1~pedal: 24.0
+    manual_2~pedal: 16.0
+  tenures:
+  - 4
+  - 3
+  - 4
+  - 3
+  - 6
+  - 2
+  - 4
+  - 2
+  - 3
+  - 2
+  - 2
+  handoffs: 20
+  marks:
+    echo: 4
+    entry: 1
+    yield: 4
+- movement: BWV 526.3
+  bars: 172
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 63.0
+      position: 0.5625
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 9.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 13.0
+  tenures:
+  - 2
+  - 5
+  - 5
+  - 6
+  - 2
+  - 2
+  - 2
+  - 5
+  - 2
+  - 3
+  - 7
+  - 13
+  - 5
+  - 3
+  - 7
+  - 5
+  - 4
+  - 2
+  - 13
+  - 5
+  - 4
+  - 6
+  - 5
+  - 3
+  - 5
+  - 2
+  - 3
+  - 7
+  handoffs: 56
+  marks:
+    echo: 15
+    entry: 0
+    yield: 14
+- movement: BWV 527.1
+  bars: 160
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 67.0
+      position: 0.6458
+    pedal:
+      home: 49.0
+      position: 0.5
+  gaps:
+    manual_1~manual_2: 7.0
+    manual_1~pedal: 25.0
+    manual_2~pedal: 18.0
+  tenures:
+  - 8
+  - 3
+  - 2
+  - 2
+  - 2
+  - 8
+  - 2
+  - 2
+  - 4
+  - 10
+  - 2
+  - 2
+  - 2
+  - 2
+  - 14
+  - 2
+  - 2
+  - 2
+  - 8
+  - 3
+  - 2
+  - 2
+  - 2
+  - 8
+  - 2
+  - 2
+  handoffs: 74
+  marks:
+    echo: 18
+    entry: 5
+    yield: 19
+- movement: BWV 527.2
+  bars: 40
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 51.0
+      position: 0.5769
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 23.0
+    manual_2~pedal: 18.0
+  tenures:
+  - 2
+  - 2
+  - 2
+  - 2
+  - 3
+  - 2
+  - 2
+  - 2
+  - 2
+  handoffs: 29
+  marks:
+    echo: 11
+    entry: 2
+    yield: 0
+- movement: BWV 527.3
+  bars: 180
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 67.0
+      position: 0.6458
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 9
+  - 5
+  - 4
+  - 4
+  - 2
+  - 4
+  - 8
+  - 2
+  - 5
+  - 4
+  - 2
+  - 2
+  - 2
+  - 3
+  - 2
+  - 2
+  - 5
+  - 2
+  - 4
+  - 4
+  - 2
+  - 3
+  - 8
+  - 4
+  - 3
+  - 9
+  - 5
+  - 4
+  - 4
+  - 2
+  handoffs: 84
+  marks:
+    echo: 16
+    entry: 16
+    yield: 25
+- movement: BWV 528.1
+  bars: 50
+  homes:
+    manual_1:
+      home: 71.0
+      position: 0.7292
+    manual_2:
+      home: 64.0
+      position: 0.5833
+    pedal:
+      home: 49.0
+      position: 0.5
+  gaps:
+    manual_1~manual_2: 7.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 15.0
+  tenures:
+  - 7
+  - 3
+  - 3
+  - 3
+  - 2
+  - 2
+  - 4
+  - 3
+  - 2
+  handoffs: 24
+  marks:
+    echo: 5
+    entry: 1
+    yield: 1
+- movement: BWV 528.2
+  bars: 45
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 51.0
+      position: 0.5769
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 23.0
+    manual_2~pedal: 18.0
+  tenures:
+  - 4
+  - 2
+  - 2
+  - 7
+  - 3
+  - 3
+  - 2
+  - 7
+  - 2
+  - 3
+  - 2
+  handoffs: 17
+  marks:
+    echo: 8
+    entry: 0
+    yield: 0
+- movement: BWV 528.3
+  bars: 97
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 66.0
+      position: 0.625
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 8.0
+    manual_1~pedal: 24.0
+    manual_2~pedal: 16.0
+  tenures:
+  - 9
+  - 4
+  - 4
+  - 4
+  - 4
+  - 3
+  - 4
+  - 3
+  - 2
+  - 3
+  - 4
+  - 4
+  - 4
+  - 9
+  - 2
+  handoffs: 33
+  marks:
+    echo: 7
+    entry: 5
+    yield: 4
+- movement: BWV 529.1
+  bars: 155
+  homes:
+    manual_1:
+      home: 75.0
+      position: 0.8125
+    manual_2:
+      home: 65.0
+      position: 0.6042
+    pedal:
+      home: 48.0
+      position: 0.4615
+  gaps:
+    manual_1~manual_2: 10.0
+    manual_1~pedal: 27.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 2
+  - 3
+  - 3
+  - 3
+  - 2
+  - 2
+  - 3
+  - 3
+  - 2
+  - 2
+  - 5
+  - 7
+  - 3
+  - 2
+  - 2
+  - 3
+  - 4
+  - 2
+  - 3
+  - 2
+  - 3
+  - 2
+  - 2
+  - 2
+  - 3
+  - 4
+  - 2
+  - 3
+  - 3
+  - 3
+  - 3
+  - 3
+  - 2
+  - 2
+  - 3
+  - 3
+  - 2
+  - 2
+  - 5
+  - 7
+  - 3
+  - 2
+  handoffs: 69
+  marks:
+    echo: 13
+    entry: 7
+    yield: 24
+- movement: BWV 529.2
+  bars: 54
+  homes:
+    manual_1:
+      home: 75.0
+      position: 0.8125
+    manual_2:
+      home: 64.0
+      position: 0.5833
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 11.0
+    manual_1~pedal: 25.0
+    manual_2~pedal: 14.0
+  tenures:
+  - 5
+  - 4
+  - 3
+  - 6
+  - 2
+  - 4
+  - 5
+  - 2
+  - 2
+  - 2
+  - 4
+  - 4
+  - 3
+  handoffs: 14
+  marks:
+    echo: 5
+    entry: 0
+    yield: 0
+- movement: BWV 529.3
+  bars: 163
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 52.0
+      position: 0.6154
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 4
+  - 4
+  - 2
+  - 2
+  - 8
+  - 3
+  - 2
+  - 2
+  - 2
+  - 4
+  - 2
+  - 3
+  - 4
+  - 5
+  - 2
+  - 2
+  - 3
+  - 2
+  - 2
+  - 5
+  - 3
+  - 3
+  - 2
+  - 2
+  - 2
+  - 2
+  - 5
+  - 4
+  - 5
+  - 2
+  - 6
+  - 2
+  - 2
+  - 2
+  - 4
+  - 2
+  - 3
+  - 4
+  - 5
+  - 2
+  - 2
+  - 3
+  - 2
+  - 2
+  - 3
+  - 2
+  handoffs: 65
+  marks:
+    echo: 26
+    entry: 5
+    yield: 17
+- movement: BWV 530.1
+  bars: 180
+  homes:
+    manual_1:
+      home: 73.0
+      position: 0.7708
+    manual_2:
+      home: 66.0
+      position: 0.625
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 7.0
+    manual_1~pedal: 23.0
+    manual_2~pedal: 16.0
+  tenures:
+  - 10
+  - 8
+  - 17
+  - 2
+  - 2
+  - 23
+  - 2
+  - 3
+  - 3
+  - 27
+  handoffs: 62
+  marks:
+    echo: 4
+    entry: 1
+    yield: 8
+- movement: BWV 530.2
+  bars: 41
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 68.0
+      position: 0.6667
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 4.0
+    manual_1~pedal: 22.0
+    manual_2~pedal: 18.0
+  tenures:
+  - 7
+  - 2
+  - 5
+  - 2
+  - 7
+  - 5
+  handoffs: 13
+  marks:
+    echo: 6
+    entry: 0
+    yield: 0
+- movement: BWV 530.3
+  bars: 77
+  homes:
+    manual_1:
+      home: 72.0
+      position: 0.75
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 52.0
+      position: 0.6154
+  gaps:
+    manual_1~manual_2: 3.0
+    manual_1~pedal: 20.0
+    manual_2~pedal: 17.0
+  tenures:
+  - 5
+  - 2
+  - 2
+  - 2
+  - 2
+  - 4
+  - 4
+  - 3
+  - 4
+  - 4
+  - 4
+  - 2
+  - 3
+  - 6
+  - 2
+  - 2
+  - 2
+  handoffs: 37
+  marks:
+    echo: 15
+    entry: 0
+    yield: 1
+- movement: BWV 583.1
+  bars: 53
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 24.0
+    manual_2~pedal: 19.0
+  tenures:
+  - 3
+  - 2
+  - 3
+  - 4
+  - 3
+  - 2
+  - 2
+  - 2
+  - 5
+  - 2
+  - 2
+  - 2
+  - 3
+  - 2
+  - 2
+  - 2
+  handoffs: 27
+  marks:
+    echo: 10
+    entry: 1
+    yield: 0
+- movement: BWV 655.1
+  bars: 73
+  homes:
+    manual_1:
+      home: 74.0
+      position: 0.7917
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 5.0
+    manual_1~pedal: 24.0
+    manual_2~pedal: 19.0
+  tenures:
+  - 2
+  - 2
+  - 3
+  - 8
+  - 5
+  - 9
+  - 2
+  - 3
+  - 2
+  - 6
+  - 2
+  - 2
+  - 2
+  - 2
+  handoffs: 30
+  marks:
+    echo: 4
+    entry: 0
+    yield: 0
+- movement: BWV 660.1
+  bars: 42
+  homes:
+    manual_1:
+      home: 69.0
+      position: 0.6875
+    manual_2:
+      home: 55.0
+      position: 0.3958
+    pedal:
+      home: 51.0
+      position: 0.5769
+  gaps:
+    manual_1~manual_2: 14.0
+    manual_1~pedal: 18.0
+    manual_2~pedal: 4.0
+  tenures:
+  - 6
+  - 2
+  - 3
+  - 2
+  - 2
+  - 3
+  - 4
+  - 2
+  - 2
+  - 3
+  handoffs: 19
+  marks:
+    echo: 1
+    entry: 2
+    yield: 4
+- movement: BWV 664.1
+  bars: 97
+  homes:
+    manual_1:
+      home: 73.0
+      position: 0.7708
+    manual_2:
+      home: 69.0
+      position: 0.6875
+    pedal:
+      home: 50.0
+      position: 0.5385
+  gaps:
+    manual_1~manual_2: 4.0
+    manual_1~pedal: 23.0
+    manual_2~pedal: 19.0
+  tenures:
+  - 4
+  - 3
+  - 3
+  - 3
+  - 3
+  - 2
+  - 5
+  - 3
+  - 12
+  - 2
+  - 9
+  - 7
+  - 5
+  - 3
+  - 2
+  handoffs: 39
+  marks:
+    echo: 19
+    entry: 0
+    yield: 0

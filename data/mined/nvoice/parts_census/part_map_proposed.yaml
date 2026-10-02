@@ -2936,19 +2936,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -2961,7 +2961,9 @@ movements:
     evidence: 1.00 of onsets with actuator 5, pitch class 1.00
   refused: ''
   flags: []
-  note: the pedal has no compass in data/instruments/organ.yaml, so it gets no compass figure
+  note: the compasses are the organ trio's own actuators (data/instruments/organ_two_manual.yaml, stage O); until O they were
+    read against organ.yaml's two hands, which put manual_2's home above the left hand's top (census pos p50 1.032) and gave
+    the pedal no compass figure
 - address:
     canonical:
     - BWV
@@ -2974,19 +2976,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -2999,7 +3001,9 @@ movements:
     evidence: 1.00 of onsets with actuator 5, pitch class 1.00
   refused: ''
   flags: []
-  note: the pedal has no compass in data/instruments/organ.yaml, so it gets no compass figure
+  note: the compasses are the organ trio's own actuators (data/instruments/organ_two_manual.yaml, stage O); until O they were
+    read against organ.yaml's two hands, which put manual_2's home above the left hand's top (census pos p50 1.032) and gave
+    the pedal no compass figure
 - address:
     canonical:
     - BWV
@@ -3012,19 +3016,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3037,7 +3041,9 @@ movements:
     evidence: 1.00 of onsets with actuator 5, pitch class 1.00
   refused: ''
   flags: []
-  note: the pedal has no compass in data/instruments/organ.yaml, so it gets no compass figure
+  note: the compasses are the organ trio's own actuators (data/instruments/organ_two_manual.yaml, stage O); until O they were
+    read against organ.yaml's two hands, which put manual_2's home above the left hand's top (census pos p50 1.032) and gave
+    the pedal no compass figure
 - address:
     canonical:
     - BWV
@@ -3050,19 +3056,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3088,19 +3094,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 4
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 8
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 2
@@ -3142,19 +3148,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3180,19 +3186,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3218,19 +3224,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3256,19 +3262,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3294,19 +3300,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3332,19 +3338,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3370,19 +3376,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 3
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped: []
   refused: ''
@@ -3400,19 +3406,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3438,19 +3444,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 3
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped: []
   refused: ''
@@ -3468,19 +3474,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3506,19 +3512,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3544,19 +3550,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3582,19 +3588,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3620,19 +3626,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3658,19 +3664,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3696,19 +3702,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3734,19 +3740,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3772,19 +3778,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 3
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped: []
   refused: ''
@@ -3802,19 +3808,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3840,19 +3846,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 5
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 3
@@ -3886,19 +3892,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 2
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 3
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped: []
   refused: ''
@@ -3916,19 +3922,19 @@ movements:
     actuator: 1
     body: organ
     division: manual_1
-    instrument: organ:right_hand
+    instrument: organ_two_manual:manual_1
     aux: false
   - name: manual_2
     actuator: 4
     body: organ
     division: manual_2
-    instrument: organ:left_hand
+    instrument: organ_two_manual:manual_2
     aux: false
   - name: pedal
     actuator: 7
     body: organ
     division: pedal
-    instrument: ''
+    instrument: organ_two_manual:pedal
     aux: false
   dropped:
   - actuator: 2

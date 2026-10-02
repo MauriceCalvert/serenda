@@ -35,6 +35,7 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "keyboard_3": (2, 0, 0),    # KB3.0, dark: one body [upper, middle, lower], the foundation last
     "trio_3": (2, 0, 0),
     "trio_sonata": (2, 0, 0),   # T1b, dark: trio_3's shape (three single-part bodies, the bass last)
+    "organ_trio": (2, 0, 0),    # O.0, dark: the same shape, the pedal last
     "obbligato_1": (2, 0, 0),
     "keyboard_4_rh": (3, 0, 0, 0),
 }
@@ -48,6 +49,7 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "keyboard_3": (2, (2, 2, 0)),
     "trio_3": (2, (2, 2, 0)),
     "trio_sonata": (2, (2, 2, 0)),
+    "organ_trio": (2, (2, 2, 0)),
     "obbligato_1": (2, (2, 2, 0)),
     "keyboard_4_rh": (3, (3, 3, 3, 0)),
 }

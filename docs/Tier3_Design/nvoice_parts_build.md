@@ -717,7 +717,13 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   writes the voice-count ruling into `axes.md` §6/§8 and `vocabulary.md` §4, and moves `R8_HAND_SPAN` into
   `keyboard_3.yaml` -- **KB3.0 DONE (lane B, 2026-10-02, dark, Q1 byte-identical): `keyboard_3.yaml` lands unbound
   with `hand_span: 12`; `R8_HAND_SPAN` deleted, the census tools read `playability_body_reach.ruled_hand_span`.**
-  The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
+  The rest of KB3 waits on T1 (rotation law, hard every-part turns, secondaries by part; NP §11 order). **O** runs in
+  two parts (`output/nvoice_parts/o/design.md`, lane D): **O.0 DONE (2026-10-02, dark, Q1 byte-identical)** -- the
+  instrument `organ_two_manual` (manual_1, manual_2, pedal), the two_manual census re-read against it, the strict
+  scope as data (`data/selection/mined_scope.yaml`), `tools/promote_part_homes.py` and
+  `data/mined/nvoice/part_homes/two_manual.yaml`, `planner/part_homes_load.py`, the `mined` branch of
+  `part_home_draw` (homes and gap, lane C's module, handed over), `organ_trio.yaml` loaded by name only. **O.1** (the
+  consort, the woven organ trio composed, tenure and marks from the artefact, the ruler, Bob, the render) waits on T2. **KB4** first extends the S0 rank tools to N=4 (a 4-voice rank vocabulary, the trusted4 pin
   at its strict 79, preregistration and topic) before promoting `keyboard_4v`.
 
 ---

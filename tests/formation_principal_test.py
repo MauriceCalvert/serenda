@@ -25,8 +25,10 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "one_player_2": (1, 0),       # the same shape on one player's body
     "duo_2": (1, 0),              # foundation line_2 (1) alone on its body: the first other part
     "keyboard_3_rh": (2, 2, 0),   # foundation lower (2); lower runs against upper, the other end of the keyboard
+    "keyboard_3": (2, 2, 0),      # KB3.0, dark: the same body order [upper, middle, lower] (KB3.0 left it untabled)
     "trio_3": (2, 2, 0),          # foundation line_3 (2) alone on its body: the first other part
     "trio_sonata": (2, 2, 0),     # T1b, dark: the same shape; principal_of's window test lands with its reader
+    "organ_trio": (2, 2, 0),      # O.0, dark: the same shape, the pedal the foundation
     "keyboard_4_rh": (3, 3, 3, 0),
     "obbligato_1": (2, 2, 1),     # foundation lh (2) runs against rh (1), the other end of [rh, lh]
 }

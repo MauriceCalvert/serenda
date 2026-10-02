@@ -120,6 +120,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   where its seat is T; each fault a `PresenceFault` naming its seat (voice, bar) (prelude_voices.md §4.5 "Script
   and presence", §10 S1.4; asserted in `run_register_plan` right after the solve since S1.4 B3, where a T walk
   became a voiceless `register_script_costs.tacet_nodes` node; measured first by `tools/nvoice_s1_4_reporter.py`);
+- `part_home_draw.py` — the PART HOME draw (nvoice_parts.md S3.1; T1c, O.0): once per piece, each `bound` or
+  `mined` part home, in one pass over the formation's home groups (each member within G of the previous), on its own
+  per-part stream; `bound_end_homes` gives the seed-blind subject register gate both ends. `part_homes_load.py` —
+  the loader of a class's PROMOTED per-movement part homes (`data/mined/nvoice/part_homes/<class>.yaml`, written by
+  `tools/promote_part_homes.py`; stage O), read for a `mined` home (one part's positions) and a `mined` gap (one
+  pair's p90);
 - `register_frame_load.py`, `register_rank_rows.py`,
   `register_frame_axes.py`, `register_frame_draw.py` — the register hull artefact in the ROW schema (`rows:
   [upper, lower]`, keyed by the row names a formation's `artefact_row` homes read, the first row carrying the apex

@@ -2,8 +2,10 @@
 
 Falsifiers: the trio sonata on flute / flute / cello draws its trebles in 71..76 and its bass in 47..50 with the
 trebles within G; a narrow G binds the second treble to the first; each part draws on its own stream; the planning
-band truncates. REJECT: a home group whose windows cannot meet (naming the group and the pair), a mined home (its
-artefact is not promoted), a group coupling an undrawn home. A band_centre formation draws nothing.
+band truncates. The organ trio (stage O) draws MINED homes from Bach's two_manual movements: each part inside its own
+per-movement spread, manual II within G = 10 (their p90 gap) of manual I. REJECT: a home group whose windows cannot
+meet (naming the group and the pair), a mined home whose class is not promoted or whose part it lacks, a mined
+sample the planning band leaves empty, a group coupling an undrawn home. A band_centre formation draws nothing.
 """
 from dataclasses import replace
 
@@ -13,13 +15,20 @@ from common.domain_formation import Formation, GapSource, HomeSource
 from common.domain_formation_binding import FormationBinding, PartBinding
 from common.formation_load import load_formation
 from driver_scoring import scoring_from_formation
-from planner.part_home_draw import draw_part_homes
+from planner.part_home_draw import bound_end_homes, draw_part_homes
 
 _SEEDS = range(1, 201)
 
 
 def _scoring(formation: Formation, stems: tuple[str, ...]):
     rows = tuple(PartBinding(part=p.name, instrument=s, actuators=()) for p, s in zip(formation.parts, stems))
+    return scoring_from_formation(FormationBinding(formation=formation, rows=rows))
+
+
+def _organ(formation: Formation | None = None):
+    """The organ trio on its own instrument's three actuators (data/instruments/organ_two_manual.yaml)."""
+    formation = formation or load_formation("organ_trio")
+    rows = tuple(PartBinding(part=p.name, instrument="organ_two_manual", actuators=(p.name,)) for p in formation.parts)
     return scoring_from_formation(FormationBinding(formation=formation, rows=rows))
 
 
@@ -85,11 +94,47 @@ def check_a_group_whose_windows_cannot_meet_is_refused() -> None:
         draw_part_homes(scoring=_scoring(formation, ("flute_concert", "flute_concert", "cello")), seed=1)
 
 
-def check_a_mined_home_is_refused_until_its_artefact_exists() -> None:
+def check_the_organ_trio_draws_inside_bach_s_own_homes() -> None:
+    """Bach's per-movement homes (two_manual, strict 22): manual I 69..75, manual II 55..70, pedal 48..52; G = 10.
+    The positions convert back on the compass they were read on, so every drawn home is one of his spreads."""
+    drawn = [draw_part_homes(scoring=_organ(), seed=s) for s in _SEEDS]
+    assert all([h.part for h in d.homes] == [0, 1, 2] and d.homes[0].half_width == 5 for d in drawn)
+    assert all(69 <= d.centre(0) <= 75 and 55 <= d.centre(1) <= 70 and 48 <= d.centre(2) <= 52 for d in drawn)
+    assert all(abs(d.centre(1) - d.centre(0)) <= 10 for d in drawn)
+    assert len({d.centre(0) for d in drawn}) >= 5 and len({d.centre(1) for d in drawn}) >= 5
+
+
+def check_the_organ_trio_s_two_ends_are_bach_s_extreme_homes() -> None:
+    """The seed-blind register gate reads a mined part at its sample's extremes, inside the planning band: manual I
+    69 / 75, manual II 55 / 70 (its band floor 48 does not bind), pedal 48 / 52. Every draw lies between them."""
+    low, high = (bound_end_homes(scoring=_organ(), high=h) for h in (False, True))
+    assert [low.centre(i) for i in range(3)] == [69, 55, 48] and [high.centre(i) for i in range(3)] == [75, 70, 52]
+    drawn = [draw_part_homes(scoring=_organ(), seed=s) for s in _SEEDS]
+    assert all(low.centre(i) <= d.centre(i) <= high.centre(i) for d in drawn for i in range(3))
+
+
+def check_a_mined_home_of_an_unpromoted_class_is_refused() -> None:
     """REJECT: a mined home names the artefact to promote; nothing stands in for it."""
     formation = _with_home(_trio(), 2, HomeSource(kind="mined", artefact="trio/bass", half_width=5))
-    with pytest.raises(AssertionError, match="MINED home or gap"):
+    with pytest.raises(AssertionError, match="no promoted part homes for class 'trio'"):
         draw_part_homes(scoring=_scoring(formation, ("flute_concert", "flute_concert", "cello")), seed=1)
+
+
+def check_a_mined_home_of_a_part_the_class_lacks_is_refused() -> None:
+    """REJECT: the promoted class holds no such part."""
+    formation = _with_home(_trio(), 2, HomeSource(kind="mined", artefact="two_manual/bass", half_width=5))
+    with pytest.raises(AssertionError, match="no part 'bass'"):
+        draw_part_homes(scoring=_scoring(formation, ("flute_concert", "flute_concert", "cello")), seed=1)
+
+
+def check_a_mined_sample_the_band_leaves_empty_is_refused() -> None:
+    """REJECT: a pedal planning band topping out at 44 holds none of Bach's pedal homes (48..52): the draw throws,
+    naming the part, never clamps a home onto the band's edge."""
+    scoring = _organ()
+    pedal = replace(scoring.assignments[2], tessitura_high=44)
+    scoring = replace(scoring, assignments={**scoring.assignments, 2: pedal})
+    with pytest.raises(AssertionError, match=r"part 'pedal': no home -- its mined sample"):
+        draw_part_homes(scoring=scoring, seed=1)
 
 
 def check_a_group_coupling_an_undrawn_home_is_refused() -> None:

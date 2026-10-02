@@ -61,9 +61,9 @@ cases:
     line: "formation: track 0 flute (player 1) · tracks 1-2 harpsichord (player 2: right hand, left hand)"
   - name: organ_trio
     parts: [[manual_1, player_1], [manual_2, player_2], [pedal, player_3]]
-    rows: [[organ, [manual_1]], [organ, [manual_2]], [organ, [pedal]]]
-    labels: {organ: organ}
-    actuators: {organ: 3}
+    rows: [[organ_two_manual, [manual_1]], [organ_two_manual, [manual_2]], [organ_two_manual, [pedal]]]
+    labels: {organ_two_manual: organ}   # data/instruments/organ_two_manual.yaml (stage O)
+    actuators: {organ_two_manual: 3}
     placeholders: []
     line: "formation: track 0 organ manual 1 (player 1) · track 1 organ manual 2 (player 2) · track 2 organ pedal (player 3)"
   - name: violin_duo

@@ -3191,7 +3191,7 @@ classes:
         homes:
           manual_1:
             instruments:
-            - organ:right_hand
+            - organ_two_manual:manual_1
             home:
               p10: 72.0
               p50: 74.0
@@ -3201,9 +3201,9 @@ classes:
               p50: 13.0
               p90: 15.0
             compass_position:
-              p10: 0.442
-              p50: 0.488
-              p90: 0.488
+              p10: 0.75
+              p50: 0.792
+              p90: 0.792
             outside_compass_share:
               p10: 0.0
               p50: 0.0
@@ -3218,7 +3218,7 @@ classes:
               p90: 1.0
           manual_2:
             instruments:
-            - organ:left_hand
+            - organ_two_manual:manual_2
             home:
               p10: 64.0
               p50: 68.0
@@ -3228,13 +3228,13 @@ classes:
               p50: 14.0
               p90: 16.0
             compass_position:
-              p10: 0.903
-              p50: 1.032
-              p90: 1.161
+              p10: 0.583
+              p50: 0.667
+              p90: 0.75
             outside_compass_share:
-              p10: 0.252
-              p50: 0.517
-              p90: 0.847
+              p10: 0.0
+              p50: 0.0
+              p90: 0.0
             silent_bar_share:
               p10: 0.0
               p50: 0.044
@@ -3244,7 +3244,8 @@ classes:
               p50: 1.0
               p90: 2.0
           pedal:
-            instruments: []
+            instruments:
+            - organ_two_manual:pedal
             home:
               p10: 49.0
               p50: 50.0
@@ -3253,8 +3254,14 @@ classes:
               p10: 12.0
               p50: 14.0
               p90: 17.0
-            compass_position: null
-            outside_compass_share: null
+            compass_position:
+              p10: 0.5
+              p50: 0.538
+              p90: 0.615
+            outside_compass_share:
+              p10: 0.0
+              p50: 0.0
+              p90: 0.0
             silent_bar_share:
               p10: 0.0
               p50: 0.0

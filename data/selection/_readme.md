@@ -14,6 +14,10 @@ files and echoes them.
 |---|---|---|
 | `families.yaml` | the bar-role thresholds, the three selection FAMILIES and their gates, and the named SELECTIONS | `tools/nvoice_selection_load.py` → `load_criteria()` |
 | `populations.yaml` | the named number sets, movement sets, duplicate sources and bases, and the pinned POPULATIONS with the recipe that re-derives each | `tools/nvoice_population_load.py` → `load_populations()` |
+| `mined_scope.yaml` | the STRICT scope of each formation class a value is MINED from: its one composer and the works excluded (doubtful, arranged), each with its reason (nvoice_parts.md "How to read"; stage O) | `tools/promote_part_homes.py` → `load_scope()` |
+
+(The parts census's `formations.yaml` and reviewed `part_map.yaml` live here too: `tools/nvoice_formation_load.py`
+and `tools/nvoice_part_map_load.py`, documented in `docs/Tier4_Specs/nvoice_parts_census.md`.)
 
 `tools/nvoice_population_load.load_selection_data()` loads both, each checked against the other, and
 `tools/nvoice_corpus.py` — the module every S0 N-voice tool imports — loads it once at import.

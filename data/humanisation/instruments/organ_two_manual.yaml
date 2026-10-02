@@ -1,0 +1,7 @@
+# Organ of two manuals and pedal (data/instruments/organ_two_manual.yaml) -- the SAME pipes as organ.yaml, so the
+# same feel: sustained, velocity-flat, a tight near-constant window, minimal contour; its expression is time and
+# registration. Pair with the flat /baroque style. Dedicated per the one-profile-per-instrument contract (operator
+# ruling 2026-07-12); its values are organ.yaml's, verbatim, until the ear asks the trio's three players for their own.
+dynamics: {velocity_min: 62, velocity_max: 76, contour_range: 5, harmonic_tension_boost: 8, voice_balance_melody: 8}
+timing:   {melodic_lead_ms: 14.0, agogic_peak_ms: 26.0, motor_interval_coef: 9.0}
+enabled_models: [timing, dynamics, articulation]

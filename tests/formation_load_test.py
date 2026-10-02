@@ -146,9 +146,11 @@ def check_a_stem_that_is_not_one_path_component_is_refused(tmp_path: Path, stem:
 def check_every_shipped_formation_loads(stem: str) -> None:
     f = load_formation(stem)
     # K0's formations restate today's scoring with no home group; T1b's trio_sonata is the first formation that
-    # plans one (its two equal trebles, nvoice_parts.md S2.4 ex. 4) and nothing composes it before T2.
+    # plans one (its two equal trebles, nvoice_parts.md S2.4 ex. 4) and nothing composes it before T2; O.0's
+    # organ_trio the second (its two manuals, ex. 6), dark until O.1.
     groups = {g.members for g in f.home_groups}
-    assert f.name == stem and groups == ({("treble_1", "treble_2")} if stem == "trio_sonata" else set()), groups
+    planned = {"trio_sonata": {("treble_1", "treble_2")}, "organ_trio": {("manual_1", "manual_2")}}
+    assert f.name == stem and groups == planned.get(stem, set()), groups
     assert set(f.eligible) == {p.name for p in f.parts}
 
 

@@ -29,16 +29,23 @@ presence still later).
 | `duo_2` | two single-line players | florence, flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
 | `trio_3` | three single-line players | recorder_trio, wind_trio |
 | `solo_1` | one single-line player | cello_solo, violin_unaccompanied |
+| `keyboard_3` | one player, three parts (the middle hand-free) | nothing yet: KB3.0, dark |
+| `trio_sonata` | three single-line players; the two trebles one home group (`bound` homes) | nothing yet: T1b, dark until T2 |
+| `organ_trio` | three players: manual I, manual II, pedal; the manuals one home group (`mined` homes) | nothing yet: O.0, dark until O.1 |
 
-Every file here RESTATES today's scoring: no home group, and homes that restate today's draw. The three
+The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
+are the new formations, below). The three
 `keyboard_*` files, `duo_2` and `one_player_2` name ARTEFACT ROWS (`artefact_row`: `upper`/`lower`,
 `keyboard_3_rh` adding `middle`, `keyboard_4_rh` `inner_high`/`inner_low`): the register frame draws each part on
 the row its home names, by row name (`src/planner/register_frame_draw.py`, the parts core's K7), and refuses a row
 the genre's artefact lacks or a home of any other kind. `duo_2`'s and `one_player_2`'s rows are the keyboard
 corpus's, restating the draw a frame-drawing genre makes on them today (the SD set's since K2; nvoice_parts.md
 §10.6 item 69; D018 debt: a duo's own mined rows are owed). `obbligato_1`, `trio_3` and `solo_1` keep centre homes
-(`band_centre`), which no stage reads before T1. New formations (the trio sonata, keyboard N=3/N=4 with hand-free
-parts, the organ trio, the four-recorder consort) arrive with their stages. The labels are today's voice names for
+(`band_centre`), which no stage reads before T1. New formations arrive with their stages: `keyboard_3` (KB3.0),
+`trio_sonata` (T1b; `bound` homes, compass positions authored from Bach's eight movements) and `organ_trio` (O.0;
+`mined` homes and gap, `data/mined/nvoice/part_homes/two_manual.yaml`, promoted by `tools/promote_part_homes.py`
+from Bach's 22 organ trios on `data/instruments/organ_two_manual.yaml`). The drawn homes (`bound`, `mined`) are
+drawn once per piece by `src/planner/part_home_draw.py`. Keyboard N=4 and the four-recorder consort arrive later. The labels are today's voice names for
 the part count, so no emitted text changes when they are read (read since K9a: the final gate's fault names, the
 header gloss, the D.solo trace leaf and the generated trace legend; nvoice_parts.md §10.6 items 87, 94).
 

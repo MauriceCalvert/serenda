@@ -436,16 +436,27 @@ formation, no code.
 - One home group `[manual_1, manual_2]`, `max_gap` `mined` from the per-movement manual home gap (strict scope:
   3-14, median 5, nearest-rank p90 10, 22 movements: clears the floor). Each manual's home is `mined` from its own per-movement position
   spread. Bach home medians (strict scope, 22 movements): manual_1 73, manual_2 67, pedal 50.
-- **The pedal's home is `bound` until a pedal actuator exists.** The census holds no pedal position (`organ.yaml`
-  declares no pedal actuator, so no compass to read against); O authors a pedal actuator's compass and bounds the
-  home from Bach's pedal MIDI homes (p10/p50/p90 49/50/51) as evidence.
+- **The pedal's home was to be `bound` until a pedal actuator existed.** The census held no pedal position
+  (`organ.yaml` declares no pedal actuator, so no compass to read against). *(As built at O.0, 2026-10-02, decided
+  under the delegation: O authored the actuator -- `data/instruments/organ_two_manual.yaml`, pedal C..d' [36, 62],
+  monophonic -- the census re-read the pedal's position (.500/.538/.615, census scope), and the class clears the
+  floor, so the pedal is `mined` like the manuals, by this section's own rule. Bach's pedal homes 48-52, median 50,
+  strict scope.)*
 - **The pedal is eligible to lead.** Bach's pedal leads 4.5% of bars (strict scope; census .041). Rare is
   not never, and the ruling is "every part". Its eligibility at an event is the usual test (§4.2): can it carry
   the event's material in its own compass.
 - It needs an instrument file with actuators `manual_1`, `manual_2`, `pedal`. Today `organ.yaml` declares only
   `right_hand` and `left_hand`. The census read manual_2's compass position against `organ:left_hand` (census
   two_manual: pos p50 1.032, "outside" p50 .517), so every position spread is re-read against the new actuators
-  before it is promoted.
+  before it is promoted. *(As built at O.0: `organ_two_manual` declares `manual_1` and `manual_2` as Bach's manual,
+  C..c''' [36, 84] with the whole compass live to the top and a planning floor of 48 -- his trios reach 84 in 20 of
+  22 strict movements and never pass it, and no manual line but 660's due-bassi second bass goes below 48 -- and the
+  pedal above. Re-read (census scope): manual_1 position p10/p50/p90 .750/.792/.792, manual_2 .583/.667/.750, pedal
+  .500/.538/.615, outside-compass share 0.0 everywhere. The strict scope is data, `data/selection/mined_scope.yaml`;
+  `tools/promote_part_homes.py` writes `data/mined/nvoice/part_homes/two_manual.yaml` (22 movements: per movement
+  each part's home and position, every pair's gap, the tenure turns, the hand-offs and the palette marks' incidence),
+  read by `planner/part_homes_load.py` for `part_home_draw`'s `mined` branch. Formation `organ_trio.yaml` lands
+  dark, loaded by name only. Design and measurements: `output/nvoice_parts/o/design.md`.)*
 
 **(7) Obbligato.** `flute_harpsichord` RESTATES as formation `obbligato_1`: part `solo` on `player_1`; `rh`, `lh`
 on body `keyboard`, `band: own` (#0400), `order: [rh, lh]`; every home `band_centre` with an authored `half_width`,
@@ -526,7 +537,7 @@ One function, `draw_part_homes(*, formation, artefacts, scoring, seed) -> dict[i
 | kind | when | how the value is drawn | today |
 |---|---|---|---|
 | `artefact_row` | the genre's `register_slice` artefact has a row for the part (keyboard: `preludes`, `inventions`) | band-conditioned quantile of the row's home marginal: exactly `_home_centre` (`:125-134`) | identical; the row is named by DATA, not by "rank i on seat i" (`_part_rows`, `:95-115`) |
-| `mined` | the formation class clears n=16 on Bach's strict scope (two_manual 22) and the part's instrument family matches the class's movements | D018 inverse-CDF over the class's per-movement compass-POSITION values, converted to MIDI on the part's own compass | new |
+| `mined` | the formation class clears n=16 on Bach's strict scope (two_manual 22) and the part's instrument family matches the class's movements | D018 inverse-CDF over the class's per-movement compass-POSITION values, converted to MIDI on the part's own compass | built at O.0 (`planner/part_home_draw.py` over `planner/part_homes_load.py`; each converted value rounded to the semitone, the sample truncated first, an empty truncation refused; G of a mined gap = the pair's nearest-rank p90) |
 | `bound` | below the floor (trio sonata 8, strings_4 4, a flute obbligato solo, any consort with no corpus) | uniform draw inside the authored position bound, converted to MIDI on the part's own compass | new; the bound is the decision, and the ear judges it |
 | `band_centre` | a formation that restates today's weave (`trio_3`; the duos until K7, item 69) | the midpoint of the part's planning band (`weave/weave_register.py:28-30`) | identical |
 
@@ -1846,7 +1857,7 @@ Read at P1 (§10.1); the rescan may find more.
 | **T2** Trio sonata, dark | `trio_sonata.yaml` (formation and genre); `flute_pair_cello.yaml` + its temperament certificate; the woven trio composed | all sets | the census ruler on 6 seeds beside Bach 1039/1079 (inversion, unison, fused bars, turns per part, marks, rests): a diagnostic, never a target. Nothing is auditioned |
 | **T3** Trio sonata, audible | the woven trio's pieces, error-clean, rendered to `d:\downloads\serenda\` | — | Bob with `formation: track 0 flute (player 1) · track 1 flute (player 2) · track 2 cello (player 3)`, asked the rubric's questions (every part a real turn; each line out of each crossing still itself; nothing noodling). Then the render to him for timbre (two same-family flutes), an asynchronous veto. **HARD STOP** if Bob refuses on noodling or material (§7.1) |
 | **KB3** Keyboard N=3 | `keyboard_3.yaml` + consort `harpsichord3_free`; the prelude genre's `voice_counts: [2, 3]` and per-formation texture; `axes.md` §6/§8 and `vocabulary.md` §4 amended (§2.5); hand-free middle; `hand_of` and `body_reach` live; R7(b) floors re-derived (§6.3); the S2.10 / S2.12-node harvest and the S2.8/S2.9/S2.11/S2.13 re-keyings | all sets (the canons on `harpsichord3` untouched) | dark plan check on seeds 1-24 (turns per part, marks), then Bob ("does every part take a real turn?") |
-| **O** Organ trio | `organ_trio.yaml`; an instrument with `manual_1`, `manual_2`, `pedal` (a pedal compass authored); two_manual frames promoted after the position re-read | all sets | the ruler beside two_manual; Bob; the render to him (three pans on one organ), an asynchronous veto |
+| **O** Organ trio | `organ_trio.yaml`; an instrument with `manual_1`, `manual_2`, `pedal` (a pedal compass authored); two_manual frames promoted after the position re-read (As built, O.0 dark 2026-10-02: the instrument `organ_two_manual` -- manuals C..c''' [36, 84], planning floor 48; pedal C..d' [36, 62], monophonic -- the census re-read, the strict scope as data, the promote tool and `part_homes/two_manual.yaml`, the `mined` branch of `part_home_draw` (homes and gap), `organ_trio.yaml` loaded by name only; Q1 byte-identical. O.1, the audible trio, waits on T2: `output/nvoice_parts/o/design.md`) | all sets | the ruler beside two_manual; Bob; the render to him (three pans on one organ), an asynchronous veto |
 | **R4** Four-recorder consort | `consort_4.yaml`, `recorder_quartet.yaml` + certificate; the four-body pan; a genre that carries four parts off the keyboard | all sets | BLOCKED on a genre that carries four parts off the keyboard (§12 item 10) and the bass floor (§10.6 item 6). Then Bob, and the render to him |
 | **KB4** Keyboard N=4 | `keyboard_4.yaml` + `harpsichord4_free`; the `keyboard_4v` frame promoted from trusted4; PV §6's N=4 code | all sets | as KB3 |
 
@@ -1888,7 +1899,7 @@ Read at P1 (§10.1); the rescan may find more.
 | `_archive\cello-c2` | the cello C4 session's, not this lane's |
 | The humaniser rubato fault and the worktree edit guard | `workflow/todo.md`, as ruled ("todos for later"). Not taken here |
 | The every-part REPORT on the pre-core genres | K2 reports (a tool) |
-| The organ pedal actuator | O |
+| The organ pedal actuator | O (authored at O.0: `data/instruments/organ_two_manual.yaml`) |
 | Keyboard N=3 homes under the floor | KB3 (the Q4 floor exception, ruled) |
 | The voice-count ruling's owed items (subject library frames per N; an invention + sinfonia merge admitting [2, 3]) | KB3 writes the ruling into Tier-1; the two items are design work named in §12 item 17, owner: the first stage that needs a second count on an imitative genre |
 | The `cross` mark's mechanism | T1's design (§12 item 16) |
@@ -2408,7 +2419,7 @@ and fixes (minors folded where they touched the same text):
 | Every Bach scope pools arrangements and doubtful works (BA-1) | major | the strict mined scope (39 / 22 movements) (§ How to read) |
 | `mined` cannot be drawn from what the census stores (BA-2) | major | the promote tool re-runs the census measure per movement (§3.1) |
 | The obbligato solo home pooled over three instruments (BA-3) | major | the flute solo `bound`; which parts are mined stated (§2.4 ex. 7) |
-| The organ pedal has no position; grouped manuals' mined homes unread (BA-4) | major | pedal `bound` until an actuator exists; per-member mined homes; `max_gap` mined (§2.4 ex. 6) |
+| The organ pedal has no position; grouped manuals' mined homes unread (BA-4) | major | pedal `bound` until an actuator exists (it exists since O.0, so the pedal is `mined`); per-member mined homes; `max_gap` mined (§2.4 ex. 6) |
 | The trio bounds exceed Bach's spread (BA-5) | major | flute-only bound; `max_gap` 5 from per-movement gaps (§2.4 ex. 4) |
 | The recorder arithmetic contradicts the draw (BA-6) | major | recomputed under the per-member draw (§2.4 ex. 5) |
 | Keyboard N=4 inner homes called below the floor (BA-7) | major | mined from trusted4 (94) (§2.4 ex. 3, §3.1) |
