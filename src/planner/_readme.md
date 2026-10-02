@@ -239,7 +239,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   law for the device walk (the carrier swap over the preset's rotation, its halving, the break plan's (kept)
   migration on a contract that admits one -- it refuses one elsewhere --, the D.solo part) and `even_split` for the
   arch's phase bank. Planned before any span
-  exists; the device ISA reads it.
+  exists; the device ISA reads it. `held_corun` holds a realised swell panel on its first bar's owner.
+- `spun_rotation_owner.py` — the `rotation` law on the device walk (KB3.2, a new formation: keyboard_3 on): the
+  longest-waiting part at the Form's own events (`spun_lead_events`), the formation's tenure, the migration run
+  fixed to the foundation, no foundation pedal, `every_part_turn` hard over the final schedule.
+- `spun_owner_plan.py` — the ONE dispatch by the preset's tenure law (`plan_spun_owners`): the Form and the plan
+  mirror (`tools/nvoice_plan_blocks`) both call it.
 - `owner_clock.py` — the owner laws' inputs: the `period_pair` clock (`PeriodClock`, `two_voice_clock`)
   and `owner_parts`, a texture preset's owner selectors resolved to parts on the piece's formation.
 

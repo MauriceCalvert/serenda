@@ -14,7 +14,10 @@ that follows its predecessor by less than `ANSWER_GAP_BARS` is an ANSWER inside 
 own. So no planned turn is shorter than `MIN_TURN_BARS` (the tenure floor and the answer gap make it so by
 construction); only the last turn before the close may be, and the caller traces it.
 
-`seatable(part, event_index)` is the caller's: the law is layer-free and judges no notes. So is `fixed`
+`seatable(part, event_index)` is the caller's: the law is layer-free and judges no notes. Where the CURRENT lead is
+not seatable at an event it hands over there even before its tenure (S4.2's rung 2, a shorter rival; KB3.2: the spun
+Form's foundation cannot lead a pedal), and the law REFUSES (L030) where no other part is seatable or that turn would
+fall under `MIN_TURN_BARS`. A caller whose every part is always seatable never meets it. So is `fixed`
 (event index -> part): an event whose lead the REALISER fixes (the woven stretto's one geometry, T1d.2a) takes that
 lead -- a turn opens there unless the part already owns it -- and the law rotates the other events around it.
 """
@@ -59,8 +62,17 @@ def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[in
     for i, bar in enumerate(events):
         start, owner = turns[-1]
         others = [p for p in eligible if p != owner and seatable(p, i)]
+        # Rung 2 (S4.2, KB3.2): a lead that cannot continue here hands over before its tenure, a shorter rival.
+        assert i not in fixed or seatable(fixed[i], i), (
+            f"the lead fixed at the event at bar {bar} is part {fixed[i]}, which cannot lead there: a fixed lead "
+            f"and a part's constraint disagree upstream (L030)")
+        forced: bool = i not in fixed and not seatable(owner, i)
+        why: str = "none seatable" if not others else f"its turn from bar {start} would be under {MIN_TURN_BARS} bars"
+        assert not forced or (others and bar - start >= MIN_TURN_BARS), (
+            f"part {owner} leads into the event at bar {bar}, where it cannot lead, and no other part can take it "
+            f"over ({why}): the Form's events and the parts' constraints leave no rotation (L030) -- never a forced lead")
         lead: int = fixed[i] if i in fixed else (
-            min(others, key=lambda p: (ended.get(p, -1), ties.index(p))) if bar - start >= wanted and others
+            min(others, key=lambda p: (ended.get(p, -1), ties.index(p))) if (forced or bar - start >= wanted) and others
             else owner)
         order.append(lead)
         if lead == owner:

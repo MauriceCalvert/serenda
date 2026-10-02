@@ -66,11 +66,13 @@ from composition_model.device_schedule_solo import solo_lead_part
 from composition_model.device_schedule_texture import auto_texture_sequences
 from composition_model.device_schedule_tree import emit_plan_tree
 from device_schedule.device_schedule_device_isa import realise_device
-from planner.device_schedule_owner import plan_owner_schedule
+from planner.spun_owner_plan import plan_spun_owners
 from planner.owner_clock import owner_parts
 from planner.texture_corun import planned_walk_bars
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
-from common.constants_texture import DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR
+from common.constants_texture import (
+    DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR, TENURE_LAW_ROTATION,
+)
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
 from planner.break_plan import NO_BREAK_PLAN
@@ -114,7 +116,7 @@ _SOLO_DEVICE: str = "D.solo"
 
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
-    tenure_law = TENURE_LAW_PERIOD_PAIR
+    tenure_laws = frozenset({TENURE_LAW_PERIOD_PAIR, TENURE_LAW_ROTATION})
     device_table = DEVICE_TABLE_BASE_RECIPES
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
@@ -257,19 +259,19 @@ class DeviceScheduleModel(CompositionModel):
         _trace_phrases(phrases=body.phrases, tracer=tracer)
         figurations: list[FigurationSpec] = []
         spent: int = 0
-        # WHICH PART carries the figure in every body bar, planned before any span exists
-        # (planner.device_schedule_owner, the period_pair law) over plan_break's OUTPUT blocks: the
-        # carrier swap over the preset's rotation, its halving at the piece's press bar, the break plan's
-        # migration and the per-piece D.solo part (#0359, one draw per PIECE, so every solo block commits
-        # together), each named by the texture preset's selectors on the piece's formation (nvoice_parts.md
-        # S4.1). The devices read their slice of parts; none computes one.
-        assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
-        owners = plan_owner_schedule(
+        # WHICH PART carries the figure in every body bar, planned before any span exists over plan_break's
+        # OUTPUT blocks, by the preset's tenure law (planner.spun_owner_plan): `period_pair` (keyboard N=2) -- the
+        # carrier swap over the preset's rotation, its halving at the piece's press bar, the break plan's migration
+        # and the per-piece D.solo part (#0359), each named by the preset's selectors (nvoice_parts.md S4.1) -- or
+        # `rotation` (a new formation, KB3.2) -- the longest-waiting part at the Form's own events. The devices read
+        # their slice of parts; none computes one.
+        owners = plan_spun_owners(
+            law=assert_tenure_law(texture=brief.texture, laws=self.tenure_laws, form=self.name),
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
             migration=body.break_plan.migration, seed=brief.seed, corun=body.break_plan.corun,
-            principal_of=scoring.formation.principal_of,
+            formation=scoring.formation, principal_of=scoring.formation.principal_of,
             parts=owner_parts(texture=brief.texture, scoring=scoring),
-            solo_part=solo_lead_part(brief=brief, formation=scoring.formation))
+            solo_part=solo_lead_part(brief=brief, formation=scoring.formation), tracer=tracer)
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)

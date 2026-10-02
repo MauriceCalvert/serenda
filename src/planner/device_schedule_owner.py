@@ -152,12 +152,12 @@ def plan_owner_schedule(
         for pair in _block_owners(recipe=devices[device], start=start, bars=bars, period=period, clock=clock,
                                   contract=contract, total_bars=total_bars, migration=migration,
                                   solo_part=solo_part, parts=parts)]
-    bars_of, co_owners = _held_corun(bars_of=bars_of, first_bar=blocks[0][0], corun=corun, principal_of=principal_of)
+    bars_of, co_owners = held_corun(bars_of=bars_of, first_bar=blocks[0][0], corun=corun, principal_of=principal_of)
     return of_bars(first_bar=blocks[0][0], owners=[o for o, _c in bars_of], causes=[c for _o, c in bars_of],
                    co_owners=co_owners)
 
 
-def _held_corun(*, bars_of: list[tuple[int, str]], first_bar: int, corun: tuple[int, int] | None,
+def held_corun(*, bars_of: list[tuple[int, str]], first_bar: int, corun: tuple[int, int] | None,
                 principal_of: Callable[[int], int] | None) -> tuple[list[tuple[int, str]], list[int | None]]:
     """*bars_of* with the co-run panel's bars held on its first bar's owner, cause `swell`, and the per-bar co-owners
     (None outside the panel)."""
@@ -180,21 +180,42 @@ def _block_owners(
     assert recipe.policy in (POLICY_SPIN, POLICY_PEDAL), (
         f"device {recipe.name!r} at bar {start} is policy {recipe.policy!r}: only a spin or a pedal "
         f"device owns body bars (a cadence device is the close's)")
+    if not is_trade(recipe):
+        cause: str = block_cause(recipe)
+        owner: int = {OWNER_CAUSE_PEDAL: parts.pedal, OWNER_CAUSE_DEVELOP: parts.develop, OWNER_CAUSE_SOLO: solo_part,
+                      OWNER_CAUSE_SPIN: parts.spin}[cause]
+        return [(owner, cause)] * bars
+    swap: int | None = swap_period(contract=contract, recipe_swap=period)
+    cause = OWNER_CAUSE_SPIN if swap is None else OWNER_CAUSE_SWAP_TURN
+    roles: list[int] = [parts.rotation[0]] * bars if swap is None else swap_roles(
+        bars=bars, swap=swap, start_bar=start, ratio=clock.ratio, coprime=clock.coprime,
+        halve_from=press_bar(halves_at=recipe.swap_halves_at, total_bars=total_bars), rotation=parts.rotation)
+    return [(parts.migration, OWNER_CAUSE_MIGRATION) if migrated(bar=start + i, migration=migration)
+            else (role, cause) for i, role in enumerate(roles)]
+
+
+def is_trade(recipe: DeviceRecipe) -> bool:
+    """Whether a device is a TRADE ground (a swap period): the only device a migration run is realised over."""
+    return recipe.swap_period_bars is not None
+
+
+def block_cause(recipe: DeviceRecipe) -> str:
+    """The cause every bar of a NON-trade block carries, by the device's own vocabulary (both tenure laws read it):
+    a pedal, a develop rosalia, a D.solo, else a plain spin."""
+    assert not is_trade(recipe), f"device {recipe.name!r} is a trade ground: its causes are its tenure law's"
     if recipe.policy == POLICY_PEDAL:
-        return [(parts.pedal, OWNER_CAUSE_PEDAL)] * bars
-    if recipe.swap_period_bars is not None:
-        swap: int | None = swap_period(contract=contract, recipe_swap=period)
-        cause: str = OWNER_CAUSE_SPIN if swap is None else OWNER_CAUSE_SWAP_TURN
-        roles: list[int] = [parts.rotation[0]] * bars if swap is None else swap_roles(
-            bars=bars, swap=swap, start_bar=start, ratio=clock.ratio, coprime=clock.coprime,
-            halve_from=press_bar(halves_at=recipe.swap_halves_at, total_bars=total_bars), rotation=parts.rotation)
-        return [(parts.migration, OWNER_CAUSE_MIGRATION) if migrated(bar=start + i, migration=migration)
-                else (role, cause) for i, role in enumerate(roles)]
+        return OWNER_CAUSE_PEDAL
     if recipe.develop != DEVELOP_STATE:
-        return [(parts.develop, OWNER_CAUSE_DEVELOP)] * bars
-    if recipe.harmony.op == HARMONY_OP_SOLO:
-        return [(solo_part, OWNER_CAUSE_SOLO)] * bars
-    return [(parts.spin, OWNER_CAUSE_SPIN)] * bars
+        return OWNER_CAUSE_DEVELOP
+    return OWNER_CAUSE_SOLO if recipe.harmony.op == HARMONY_OP_SOLO else OWNER_CAUSE_SPIN
+
+
+def migrated_bars(*, blocks: Sequence[tuple[int, int, str]], devices: Mapping[str, DeviceRecipe],
+                  migration: tuple[int, int] | None) -> frozenset[int]:
+    """The bars the break plan's migration run is REALISED over: its bars inside TRADE blocks only (a run the break
+    plan could not place keeps its drawn bars over another device, unrealised, as `_block_owners` reads it)."""
+    return frozenset(start + i for start, bars, device in blocks if is_trade(devices[device])
+                     for i in range(bars) if migrated(bar=start + i, migration=migration))
 
 
 def even_split(*, start_bar: int, total: int, turn_bars: int, rotation: tuple[int, ...]) -> tuple[OwnerTurn, ...]:

@@ -3,7 +3,8 @@
 Falsifiers: the longest-waiting part leads (a part that never led first); a tie goes to the per-piece permutation and
 is stable for a seed; an ineligible part is skipped; the lead stays while a turn is shorter than its drawn tenure and
 runs on when nobody else can take an event; an exposition entry closer than two bars is an answer, a two-bar one a
-turn; the guarantee names a starved part and passes a fed one.
+turn; the guarantee names a starved part and passes a fed one; a lead that cannot continue at an event hands over
+before its tenure (rung 2, KB3.2) and the law refuses where nobody can take it or the turn would be under two bars.
 """
 import random
 
@@ -85,3 +86,27 @@ def check_a_fixed_lead_outside_the_parts_or_events_is_refused() -> None:
     with pytest.raises(AssertionError, match='a fixed lead'):
         rotation_order(exposition=[(1, 0)], events=[10], eligible=[0, 1], seatable=_ALL, tenure=(2, 2),
                        rng=random.Random(1), fixed={3: 1})
+
+
+def check_a_lead_that_cannot_continue_hands_over_before_its_tenure() -> None:
+    """Rung 2 (KB3.2): part 0 cannot lead the event at bar 3 (a spun pedal the foundation may not lead); its
+    6-bar tenure is cut short there and the longest-waiting seatable part takes it."""
+    seatable = lambda part, event: not (part == 0 and event == 0)  # noqa: E731
+    order, turns = rotation_order(exposition=[(1, 0)], events=[3, 20], eligible=[0, 1, 2], seatable=seatable,
+                                  tenure=(6, 6), rng=random.Random(4), fixed={})
+    assert turns[1][0] == 3 and order[0] in (1, 2), (order, turns)
+
+
+def check_a_lead_that_cannot_continue_and_nobody_to_take_it_is_refused() -> None:
+    nobody = lambda part, event: event != 0  # noqa: E731
+    with pytest.raises(AssertionError, match="none seatable"):
+        rotation_order(exposition=[(1, 0)], events=[5], eligible=[0, 1, 2], seatable=nobody, tenure=(2, 6),
+                       rng=random.Random(1), fixed={})
+
+
+def check_a_forced_handover_under_two_bars_is_refused() -> None:
+    """The owner's turn began at bar 1; it cannot lead the event at bar 2, and a one-bar turn is never planned."""
+    seatable = lambda part, event: not (part == 0 and event == 0)  # noqa: E731
+    with pytest.raises(AssertionError, match="under 2 bars"):
+        rotation_order(exposition=[(1, 0)], events=[2], eligible=[0, 1, 2], seatable=seatable, tenure=(2, 6),
+                       rng=random.Random(1), fixed={})

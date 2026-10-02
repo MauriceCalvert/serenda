@@ -834,13 +834,15 @@ keep the legacy placement, unrealised.
 ### Tenure Laws
 
 `clock.law`: how the body's bars are dealt to OWNERS (the register carrying the running figure).
-Each Form runs exactly one and asserts its preset names it (`planner.texture_preset_load.assert_tenure_law`).
+Each Form runs a SET of them (`CompositionModel.tenure_laws`); its preset's clock chooses one, which the Form
+asserts it runs (`planner.texture_preset_load.assert_tenure_law`) and dispatches on (`planner.spun_owner_plan`).
 
 | Value | Form | Rule | Status |
 |---|---|---|---|
 | `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap and admits no migration (`admits_migration`, ruled 2026-09-28; a run handed in is refused): every trade is one run of the rotation's first part | [live] |
 | `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, cycling the preset rotation's parts from its first (`device_schedule_owner.even_split`). Draws nothing | [live] |
-| `drawn_tenure` | device_schedule, prelude_arch (N=4) | Tenure draws plus an owner-transition draw over the ranks (`prelude_voices.md` §6); joins `TENURE_LAWS` with its producer, and until then is refused | [planned] (S5) |
+| `rotation` | device_schedule (a new formation: keyboard_3 on) | The longest-waiting eligible part at the Form's own events (each block start after the first, the migration run's first bar and the bar after it, the co-run panel's first bar), each turn drawn from the FORMATION's `tenure` (`planner.spun_rotation_owner`, over `planner.rotation_law.rotation_order`): the migration run fixed to the foundation, the foundation never leading a pedal (rung 2: a lead that cannot continue hands over, else refuses), `every_part_turn` hard over the final schedule with the co-run bars excluded. The preset's `pedal`/`develop`/`spin`/`migration` selectors and the per-piece solo part are validated but UNREAD under it. Its population reference is `formation_tenure` | [live, dark] (KB3.2: no shipped preset names it before KB3.3) |
+| `drawn_tenure` | -- | Superseded by `rotation` (KB3.2): the parts core rotates the lead by the formation's tenure, never over register ranks | [superseded] |
 
 ### Population References
 

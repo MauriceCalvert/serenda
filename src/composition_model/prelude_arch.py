@@ -295,7 +295,7 @@ def _trace_turns(*, spans: list[FigurationSpec], owners: OwnerSchedule, tracer: 
 
 class PreludeArchModel(CompositionModel):
     name = "prelude_arch"
-    tenure_law = TENURE_LAW_EVEN_SPLIT
+    tenure_laws = frozenset({TENURE_LAW_EVEN_SPLIT})
     device_table = DEVICE_TABLE_PHASE_BANK
 
     def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
@@ -344,7 +344,7 @@ class PreludeArchModel(CompositionModel):
         content_rng: "RngSource", tracer: Tracer = NULL_TRACER,
     ) -> PlanSpans:
         final: CadenceSpec = cadences[-1]
-        assert_tenure_law(texture=brief.texture, law=self.tenure_law, form=self.name)
+        assert_tenure_law(texture=brief.texture, laws=self.tenure_laws, form=self.name)
         turns: tuple[OwnerTurn, ...] = _phase_turns(
             body_end=total_bars - final.bars, parts=owner_parts(texture=brief.texture, scoring=scoring))
         phases: list[tuple[str, FigurationSpec]] = _phase_spans(

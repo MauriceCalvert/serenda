@@ -21,5 +21,7 @@ bodies:
 home_groups: []
 eligible: [upper, middle, lower]
 presence: {tacet_causes: [solo], silent_bar_share: null}
+tenure: [2, 6]              # the `rotation` law's turn lengths (KB3.2; nvoice_parts.md S4.2): the keyboard class census
+                            # (strict fig3 + trusted4) 2/3/6 bars, p10/p50/p90
 fusion_max_bars: 1
 collision_max_beats: 1

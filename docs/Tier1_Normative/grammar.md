@@ -329,7 +329,7 @@ genre           ::= form: STRING                          # the retired `composi
                                                           # that run a tenure law), REFUSED on every
                                                           # other. The preset's voice_count and contract
                                                           # must equal this file's, and its clock.law must
-                                                          # be the Form's own tenure_law -- all three
+                                                          # be one of the Form's tenure_laws -- all three
                                                           # checked by brief_resolver_texture, the law
                                                           # again by the Form where it plans. One file
                                                           # name, never a path: `/`, `\`, `.` and `..`
@@ -425,16 +425,18 @@ owners_block    ::= rotation: [SELECTOR, SELECTOR+]       # distinct; the tenure
                     pedal: SELECTOR  develop: SELECTOR  spin: SELECTOR  migration: SELECTOR
 SELECTOR        ::= "first_in_order" | "foundation"      # over the formation, never a part name
 
-clock_block     ::= law: "period_pair" | "even_split"    # the tenure law; each Form asserts its own
-                                                          # (device_schedule period_pair, prelude_arch
-                                                          # even_split: assert_tenure_law)
+clock_block     ::= law: "period_pair" | "even_split" | "rotation"
+                                                          # the tenure law; each Form asserts it runs it
+                                                          # (device_schedule period_pair | rotation,
+                                                          # prelude_arch even_split: assert_tenure_law)
                     population: population_block
 
                     # EXACTLY ONE of the two: never both, never neither (an empty population is refused).
-population_block ::= reference: "device_vocabulary" | "phase_bank"
+population_block ::= reference: "device_vocabulary" | "phase_bank" | "formation_tenure"
                                                           # N=2: the home the law reads, and it must be
                                                           # the law's own (period_pair ->
-                                                          # device_vocabulary, even_split -> phase_bank).
+                                                          # device_vocabulary, even_split -> phase_bank,
+                                                          # rotation -> formation_tenure).
                                                           # No floor_exception beside it
                    | rows: [NUM+]                         # measured values (N=3, S2); numbers, never bools
                      floor_exception: STRING              # optional; REQUIRED when len(rows) <

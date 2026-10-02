@@ -123,13 +123,14 @@ def check_every_shipped_preset_references_its_laws_home(path: Path) -> None:
 
 
 @pytest.mark.parametrize("path", _SHIPPED, ids=lambda p: p.stem)
-def check_tenure_law_accepts_a_presets_own_law_and_refuses_every_other(path: Path) -> None:
+def check_tenure_law_accepts_a_presets_own_law_and_refuses_every_set_without_it(path: Path) -> None:
     own: str = load_texture_preset(name=path.stem).clock.law
-    assert_tenure_law(texture=path.stem, law=own, form=_FORM)
-    for other in sorted(TENURE_LAWS - {own}):
-        with pytest.raises(AssertionError, match=re.escape(
-                f"texture preset {path.stem!r} names tenure law {own!r}, but the {_FORM} Form runs {other!r}")):
-            assert_tenure_law(texture=path.stem, law=other, form=_FORM)
+    assert assert_tenure_law(texture=path.stem, laws=frozenset({own}), form=_FORM) == own
+    assert assert_tenure_law(texture=path.stem, laws=TENURE_LAWS, form=_FORM) == own
+    others = frozenset(TENURE_LAWS - {own})
+    with pytest.raises(AssertionError, match=re.escape(
+            f"texture preset {path.stem!r} names tenure law {own!r}, but the {_FORM} Form runs {sorted(others)}")):
+        assert_tenure_law(texture=path.stem, laws=others, form=_FORM)
 
 
 # ---- loader: accepts -------------------------------------------------------------------------------

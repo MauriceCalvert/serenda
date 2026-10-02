@@ -196,14 +196,14 @@ def check_a_spun_path_genre_naming_another_forms_preset_is_refused(stem: str, tm
     the brief, naming both laws. Where no shipped preset is such a one for this genre, there is nothing to
     refuse (the device walk's toccata has no even_split twin); the sweep must find at least one overall."""
     shipped: ResolvedBrief = _shipped(stem)
-    law: str = MODELS[shipped.composition_model].tenure_law
+    laws: frozenset[str] = MODELS[shipped.composition_model].tenure_laws
     foreign: list[TexturePreset] = [
         p for p in _shipped_presets() if p.voice_count == shipped.voice_count
-        and p.contract == shipped.contract and p.clock.law != law]
+        and p.contract == shipped.contract and p.clock.law not in laws]
     for preset in foreign:
         _genre_copy(genres_dir=tmp_path, stem=stem, texture=preset.name)
         expected: str = (f"texture preset {preset.name!r} runs the {preset.clock.law!r} tenure law; the "
-                         f"{shipped.composition_model} Form runs {law!r}")
+                         f"{shipped.composition_model} Form runs {sorted(laws)}")
         with pytest.raises(AssertionError, match=re.escape(expected)):
             _resolve(genres_dir=tmp_path, brief={"genre": stem, "seed": _SEED})
 
@@ -213,7 +213,7 @@ def check_some_shipped_preset_is_another_forms_twin() -> None:
     of the other law (today the prelude and the arch, both swap dialogue)."""
     assert any(
         p.voice_count == _shipped(stem).voice_count and p.contract == _shipped(stem).contract
-        and p.clock.law != MODELS[_shipped(stem).composition_model].tenure_law
+        and p.clock.law not in MODELS[_shipped(stem).composition_model].tenure_laws
         for stem in _genres_on(spun=True) for p in _shipped_presets())
 
 
@@ -228,9 +228,9 @@ def check_both_spun_path_forms_assert_their_tenure_law_where_they_plan() -> None
         calls = [c for c in ast.walk(tree) if isinstance(c, ast.Call)
                  and getattr(c.func, "id", getattr(c.func, "attr", "")) == "assert_tenure_law"]
         assert calls, f"{name}: build_spans never asserts its tenure law"
-        law_args = [kw.value for c in calls for kw in c.keywords if kw.arg == "law"]
-        assert all(isinstance(v, ast.Attribute) and v.attr == "tenure_law" for v in law_args), (
-            f"{name}: assert_tenure_law must be handed the Form's own `self.tenure_law`")
+        law_args = [kw.value for c in calls for kw in c.keywords if kw.arg == "laws"]
+        assert law_args and all(isinstance(v, ast.Attribute) and v.attr == "tenure_laws" for v in law_args), (
+            f"{name}: assert_tenure_law must be handed the Form's own `self.tenure_laws`")
 
 
 def check_a_texture_on_a_form_that_takes_none_is_refused(tmp_path: Path) -> None:

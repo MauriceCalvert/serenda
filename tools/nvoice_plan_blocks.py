@@ -8,7 +8,7 @@ stream, and `plan_body_roots` -- build_spans' own prefix (#0527): `plan_break` o
 (`plan.key_areas`, the post-align journey build_spans received), then the phrased body roots off a FRESH content
 stream (formal_planner makes the stream fresh and the phrased body is its first consumer). It does NOT read
 `emit_plan_tree`'s tiling, which omits the climax widen. The owner schedule is then re-derived by production's own
-`plan_owner_schedule` (planner.device_schedule_owner) over those post-plan_break blocks, with the arguments build_spans hands it.
+`plan_spun_owners` (planner.spun_owner_plan, the dispatch by the preset's tenure law) over those post-plan_break blocks, with the arguments build_spans hands it.
 
 A RE-DERIVATION MUST PROVE ITSELF, so three self-checks are ASSERTED on every plan: (a) the blocks tile exactly
 the bars the plan's figuration spans cover; (b) every figuration span lies inside exactly one block; (c) the
@@ -58,8 +58,11 @@ from device_schedule.device_schedule_contract import swap_period
 from device_schedule.device_schedule_recipe_types import DeviceRecipe
 from nvoice_plan_read import DONE, PlanRead
 from planner.break_plan import BreakPlan
-from planner.device_schedule_owner import migrated, plan_owner_schedule, press_bar, swap_roles
+from planner.device_schedule_owner import migrated, press_bar, swap_roles
 from planner.owner_clock import owner_parts, two_voice_clock
+from planner.spun_owner_plan import plan_spun_owners
+from planner.texture_preset_load import load_texture_preset
+from tracer import NULL_TRACER
 
 Block = tuple[int, int, str]   # (start_bar, bars, device), as tiled_blocks and plan_break state it
 # The census's two-part view: the default binding's rotation (first part, foundation) and each part's word, the
@@ -142,11 +145,12 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
         content_rng=random.Random(brief.seed + SEED_CONTENT_VARIANT_SALT))
     blocks, body_roots, climax, liquidation, break_plan = (
         body.blocks, body.roots, body.climax, body.liquidation, body.break_plan)
-    schedule = plan_owner_schedule(
+    schedule = plan_spun_owners(
+        law=load_texture_preset(name=brief.texture).clock.law,
         blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=plan.total_bars,
-        migration=break_plan.migration, seed=brief.seed, corun=break_plan.corun, principal_of=read.scoring.formation.principal_of,
-        parts=owner_parts(texture=brief.texture, scoring=read.scoring),
-        solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation))
+        migration=break_plan.migration, seed=brief.seed, corun=break_plan.corun, formation=read.scoring.formation,
+        principal_of=read.scoring.formation.principal_of, parts=owner_parts(texture=brief.texture, scoring=read.scoring),
+        solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation), tracer=NULL_TRACER)
     checked = verify_blocks(blocks=blocks, figurations=plan.figurations, planned=owner_roles(schedule))
     by_cause = verify_schedule(derived=schedule, carried=plan.owner_schedule, blocks=blocks)
     return DeviceBlocks(blocks=tuple(blocks), climax=climax, liquidation=liquidation, break_plan=break_plan,

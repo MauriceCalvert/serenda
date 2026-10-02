@@ -15,6 +15,7 @@ from common.constants_figuration import (
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_PEDAL,
     FIGURE_FAMILY_SUSPENSION,
+    LEAD_STRATEGY_ROTATION,
 )
 
 # WHY a body bar has its owner: the rule that put the running figure in that register. One cause
@@ -50,13 +51,16 @@ CO_RUN_CAUSES: frozenset[str] = frozenset({OWNER_CAUSE_SWELL})
 # (`planner.phrase_breath_suit`).
 CORUN_MIN_BARS: int = 2
 
-# The TENURE LAWS a texture preset's clock may name (prelude_voices.md S4.4), each Form running
-# exactly one at N=2: `period_pair` (device_schedule: the carrier swap's per-piece period) and
-# `even_split` (prelude_arch: the phase bank's near-equal SPIN turns). S5's `drawn_tenure` joins
-# when its producer exists.
+# The TENURE LAWS a texture preset's clock may name (prelude_voices.md S4.4; nvoice_parts.md S4.2), a Form running
+# a SET of them (`CompositionModel.tenure_laws`) and its preset choosing one: `period_pair` (device_schedule at
+# keyboard N=2: the carrier swap's per-piece period), `even_split` (prelude_arch: the phase bank's near-equal SPIN
+# turns) and `rotation` (device_schedule on a new formation, KB3.2: the longest-waiting part at the Form's own events,
+# its turns the formation's tenure) -- the ONE rotation law the imitative Forms' lead strategy also names, so ONE
+# constant. It supersedes S5's planned `drawn_tenure`.
 TENURE_LAW_PERIOD_PAIR: str = "period_pair"
 TENURE_LAW_EVEN_SPLIT: str = "even_split"
-TENURE_LAWS: frozenset[str] = frozenset({TENURE_LAW_PERIOD_PAIR, TENURE_LAW_EVEN_SPLIT})
+TENURE_LAW_ROTATION: str = LEAD_STRATEGY_ROTATION
+TENURE_LAWS: frozenset[str] = frozenset({TENURE_LAW_PERIOD_PAIR, TENURE_LAW_EVEN_SPLIT, TENURE_LAW_ROTATION})
 
 # The OWNER SELECTORS a texture preset names a turn's owner PART by (nvoice_parts.md S4.1), over the
 # formation's own data and never a part name, so one preset serves every formation: `first_in_order` is the
@@ -126,9 +130,12 @@ LINE_BLOCKS: tuple[str, ...] = ("fixed", "breath", "compass", "spelling", *LINE_
 # - the holder weights: the pedal holder's drone/walk pick (realizer.realize_companion_draw).
 POPULATION_REF_DEVICE_VOCABULARY: str = "device_vocabulary"
 POPULATION_REF_PHASE_BANK: str = "phase_bank"
+# `rotation` draws each turn from the FORMATION's own `tenure` bound (nvoice_parts.md S4.2): no swap population.
+POPULATION_REF_FORMATION_TENURE: str = "formation_tenure"
 LAW_POPULATION_REFERENCE: dict[str, str] = {
     TENURE_LAW_PERIOD_PAIR: POPULATION_REF_DEVICE_VOCABULARY,
     TENURE_LAW_EVEN_SPLIT: POPULATION_REF_PHASE_BANK,
+    TENURE_LAW_ROTATION: POPULATION_REF_FORMATION_TENURE,
 }
 DEVICE_TABLE_BASE_RECIPES: str = "base_recipes"
 DEVICE_TABLE_PHASE_BANK: str = "phase_bank"

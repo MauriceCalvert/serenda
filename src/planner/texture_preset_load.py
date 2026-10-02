@@ -47,12 +47,13 @@ def texture_seat_targets(*, texture: str, scoring: Scoring) -> SeatTargets:
     return piece_seat_targets(name=load_texture_preset(name=texture).seat_targets, scoring=scoring)
 
 
-def assert_tenure_law(*, texture: str, law: str, form: str) -> None:
-    """Refuse a preset whose clock names a tenure law *form* cannot run."""
+def assert_tenure_law(*, texture: str, laws: frozenset[str], form: str) -> str:
+    """The tenure law preset *texture*'s clock names, refused where *form* cannot run it (*laws*, its set)."""
     named: str = load_texture_preset(name=texture).clock.law
-    assert named == law, (
-        f"texture preset {texture!r} names tenure law {named!r}, but the {form} Form runs {law!r}; "
+    assert named in laws, (
+        f"texture preset {texture!r} names tenure law {named!r}, but the {form} Form runs {sorted(laws)}; "
         f"the genre file names a preset built for another Form")
+    return named
 
 
 def _load(*, name: str) -> TexturePreset:
