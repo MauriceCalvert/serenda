@@ -2010,3 +2010,37 @@ mode. The committed frames predate it and are re-swept with the subject-quality 
 the pair it was solved with until it is re-imported. Must-reject:
 `tests/counterpoint/invertibility_test.py` -- plain mode admits the pinned parallel fourths (so the refusal is the
 octave law's), the octave mode refuses them, and the octave mode admits the same fourth left obliquely.
+
+### 20.3 Shadowing priced (`law_shadow`, lane C 2026-10-03)
+
+**The fault, as the listener named it.** Every fugue4 piece Bob read on 2026-10-03 was refused for a countersubject
+landing on the subject's own note: "the countersubject hits the subject's 4th and 8th notes at the octave or unison";
+"every full entry of the subject with countersubject 2 lands on a hollow octave". Four other routes failed that night
+(the countersubject pair held apart, the octave class forbidden on every pair, forbidden on struck beats, the
+countersubjects seated an octave clear: lane C's `design_companions_frame.md` S1-S12): forbidding the octave class
+empties the grail rung, seating it away breaks the lines.
+
+**The price.** A SHADOW is a cell where either voice of a subject/countersubject pair attacks while the pair sounds the
+octave class (`law_shadow.shadow_terms`; read on a library row by `pair_shadows`). It is PRICED, never forbidden --
+octave invertibility needs the octave class -- by extending M3c.2's lexicographic solve
+(`solve_class.solve_lexicographic`): the plain solve; the metric class minimised; then shadows minimised under that
+bound; then the preference objective under both. A stage that finds nothing keeps the plain incumbent, so the worst
+outcome is today's countersubject. The library 2-voice sweep prices S x CS1; the layered sweep prices S x CS2
+(`price_shadow`); an imported subject's fill prices neither. Frames stamp `shadow_price: lexicographic`.
+
+**Minor keeps its capacity.** The full price cut the minor grail rung by half (2-voice 34 -> 18, 3-line 25 -> 9) and no
+minor fugue4 composed. A MINOR library draw therefore also keeps its class-only countersubject (CS2) beside the priced
+one (`solve_priced(keep_class_only=...)`): the frame's capability-first per-subject choice keeps any grail the price
+would cost, and the repricing (`subject_dcp_result_rank._repriced`) prefers the fewer shadows among equally capable
+peers. Major keeps the full price only.
+
+**Measured** (the 1-bar 2-voice frame re-swept at 16 workers, the 1-bar 3-line frame re-layered on it): J. S. Bach's
+inventions and sinfonias (BWV 772-801, 4/4, every pair, active bars) shadow 1.09 times per bar, none in 38% of bars;
+the frames before shadowed 1.69 (S x CS1) and 1.49 (S x CS2); after, 0.76 (none in 59%) and 0.29 (none in 82%). Grail
+rows: 2-voice 53 major / 28 minor (was 63 / 34), 3-line 34 / 18 (was 47 / 25). fugue4 C 1-3 and Dm 3-5 compose
+error-free; Bob's blind reads of C 1 and Dm 3 name no shadowing (their faults are the weave's).
+
+Must-reject: `tests/counterpoint/law_shadow_test.py` -- the reader counts an attack on the octave class and nothing
+else; on the same rhythm draws in major the priced solve never shadows more and shadows less in total; in minor every
+unpriced candidate survives. `tests/counterpoint/law_metric_class_test.py` keeps the class's byte-identity claim for
+countersubjects free of both class members and shadows.

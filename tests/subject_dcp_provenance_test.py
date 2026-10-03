@@ -39,11 +39,12 @@ _LIBRARY: dict[str, str] = {"head_source": "voice_faithful", "spin": "operator_c
 
 
 def check_a_sweep_stamps_its_class_quota_rhythm_table_composer_and_cap() -> None:
-    """An invertible sweep also records that its solved countersubjects price the metric class (M3c.2)."""
+    """An invertible sweep also records that its solved countersubjects price the metric class (M3c.2) and then
+    shadowing (law_shadow, 2026-10-03)."""
     assert sweep_subject_source(brief=_brief(), restrike_max=LIBRARY_LINE_RESTRIKE_MAX) == {
         "product": "complex", "archetype": "mixed", "rhythm_source": "inventions",
         "head_rhythms": "corpus", **_LIBRARY, "restrike_max": LIBRARY_LINE_RESTRIKE_MAX,
-        "class_price": "lexicographic"}
+        "class_price": "lexicographic", "shadow_price": "lexicographic"}
 
 
 def check_the_cap_is_required_and_recorded_as_given() -> None:

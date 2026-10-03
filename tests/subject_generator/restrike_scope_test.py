@@ -303,7 +303,7 @@ def check_a_layered_unit_hands_its_cap_to_the_layering_and_the_gate(monkeypatch:
     monkeypatch.setattr(bridge, "layer_cs2_on_survivor", _capture(layer_caps, [triple]))
     monkeypatch.setattr(search, "evaluate_pair", _capture(gate_caps, None))
     layer_one(1000, _LAYER_ROW, length_bars=1, metre=(4, 4), harmonic_rhythm="bar", distances=(7, 7), limit=1,
-              restrike_max=_SENTINEL)
+              restrike_max=_SENTINEL, price_shadow=False)
     assert layer_caps == gate_caps == [_SENTINEL]
 
 
@@ -318,7 +318,7 @@ def check_the_layering_hands_its_cap_to_the_cs2_solve(monkeypatch: pytest.Monkey
     bridge.layer_cs2_on_survivor(
         brief=brief, subject=FrozenVoice(degrees=[1, 2, 3, 4], durations=quarters, pitch_levels=[0, 1, 2, 3]),
         cs1=FrozenVoice(degrees=[3, 2, 1, 7], durations=quarters, pitch_levels=[0, -1, -2, -3]),
-        skeleton=["I"], distances=(7, 7), seed=1, limit=1, restrike_max=_SENTINEL)
+        skeleton=["I"], distances=(7, 7), seed=1, limit=1, restrike_max=_SENTINEL, price_shadow=False)
     assert solve_caps == [_SENTINEL]
 
 

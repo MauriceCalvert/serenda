@@ -28,12 +28,13 @@ common.constants.LIBRARY_LINE_RESTRIKE_MAX and an imported pair's layering None.
 
 import random
 from dataclasses import dataclass, replace
+from functools import partial
 from fractions import Fraction
 
 from ortools.sat.python import cp_model
 
 from counterpoint.duration_window import CS_NOTE_VALUE_SHARE, DurationWindow
-from counterpoint.extract import SolvedPair, extract_pair
+from counterpoint.extract import SolvedPair
 from counterpoint.frame import (
     MODE_OCTAVE, MODE_TENTH, MODE_TWELFTH, SolveFrame, VOICE_CS2,
 )
@@ -55,10 +56,10 @@ from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.objective_attack import attack_melodic_terms
 from counterpoint.objective_attack_duet import duet_attack_terms
 from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
-from counterpoint.solve_pref import max_solver
+from counterpoint.solve_class import shadow_family, solve_lexicographic
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.span_draw import draw_span_bound
-from counterpoint.vertical import build_verticals
+from counterpoint.vertical import Verticals, build_verticals
 from theory.harmony_scale import parse_key
 
 # CS2 (voice 2) sounds against S (0) and CS1 (1); the frozen home pair (0,1) is not here.
@@ -97,12 +98,15 @@ def _seat_pair(*, frame: SolveFrame, subject: FrozenVoice, cs1: FrozenVoice) -> 
                           above=s)]
 
 
-def _new_pair_terms(*, gm: GridModel, md: Melodic, distances: tuple[int, int]) -> list[cp_model.LinearExpr]:
-    """The subject-hard laws and per-pair invertibility on the two new sounding pairs (0,2) and (1,2), and their
-    duet objective terms."""
+def _new_pair_terms(*, gm: GridModel, md: Melodic,
+                    distances: tuple[int, int]) -> tuple[list[cp_model.LinearExpr], Verticals]:
+    """The subject-hard laws and per-pair invertibility on the two new sounding pairs (0,2) and (1,2), their duet
+    objective terms, and the (S, CS2) verticals (the shadowing price reads them)."""
     terms: list[cp_model.LinearExpr] = []
+    subject_pair: Verticals | None = None
     for (hi, lo), dist in zip(_NEW_PAIRS, distances):
         vt = build_verticals(gm=gm, hi=hi, lo=lo, tag=f"h{hi}{lo}")
+        subject_pair = vt if hi == 0 else subject_pair
         # The third sounding voice -- the chord context the fourth relaxation reads
         # (R2.6(a)): a fourth over its third is a 6/3 triad, spared exactly as the checker
         # spares it. In the home order CS2 (voice 2) is the bottom, so no voice sits below a
@@ -117,16 +121,39 @@ def _new_pair_terms(*, gm: GridModel, md: Melodic, distances: tuple[int, int]) -
         add_invertibility(gm=gm, vt=vt, md=md, hi=hi, lo=lo,
                           mode=_MODE_FOR_DISTANCE[dist], clamp_span=False)
         terms.extend(duet_attack_terms(gm=gm, vt=vt, md=md, hi=hi, lo=lo))
-    return terms
+    assert subject_pair is not None, "the layered solve's new pairs always include (S, CS2)"
+    return terms, subject_pair
+
+
+def _draw_model(*, frame: SolveFrame, seats: list[Seat], subject: FrozenVoice, cs1: FrozenVoice,
+                durations: list[Fraction], bound: int, restrike_max: int | None,
+                distances: tuple[int, int]) -> tuple[GridModel, Verticals, Melodic]:
+    """One CS2 draw's fresh model on *frame* (its preference objective posted) and its (S, CS2) verticals."""
+    gm: GridModel = build_grid(frame=frame)
+    md = build_melodic(gm=gm)
+    add_final_chord(gm)
+    add_frozen_voice(gm, 0, durations=subject.durations, seat=seats[0])
+    add_frozen_voice(gm, 1, durations=cs1.durations, seat=seats[1])
+    add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)
+    add_line_span(gm=gm, v=VOICE_CS2, bound=bound)
+    add_restrike_cap(gm=gm, md=md, v=VOICE_CS2, cap=restrike_max)
+    # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
+    # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
+    if parse_key(frame.key)[1] == "minor":
+        add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
+    pair_terms, subject_pair = _new_pair_terms(gm=gm, md=md, distances=distances)
+    gm.model.maximize(sum(attack_melodic_terms(gm=gm, md=md) + pair_terms))
+    return gm, subject_pair, md
 
 
 def solve_layered(
     *, frame: SolveFrame, subject: FrozenVoice, cs1: FrozenVoice,
-    distances: tuple[int, int], rng: random.Random, limit: int, restrike_max: int | None,
+    distances: tuple[int, int], rng: random.Random, limit: int, restrike_max: int | None, price_shadow: bool,
 ) -> list[SolvedPair]:
     """*limit* draws of the layered CS2 fill. Returns the feasible SolvedPairs (voices
     0=S, 1=CS1, 2=CS2); an infeasible draw is simply skipped. CS2 re-strikes at most
-    *restrike_max* notes (law_restrike); None caps nothing."""
+    *restrike_max* notes (law_restrike); None caps nothing. *price_shadow* (the library sweep) solves each draw
+    lexicographically, CS2 landing on the subject's note priced (law_shadow); False for an imported pair."""
     assert frame.n_voices == 3, "the layered CS2 solve needs a 3-voice frame"
     assert cs1.durations[-1] == subject.durations[-1], (
         f"CS1 does not close with its subject (last values {cs1.durations[-1]} and {subject.durations[-1]}): "
@@ -150,26 +177,22 @@ def solve_layered(
         f"of the home chord or IV): its 2-voice frame predates the countersubject close (2026-09-30) -- re-sweep "
         f"and promote the 2-voice frame before layering CS2 on it")
     out: list[SolvedPair] = []
+    minor: bool = parse_key(frame.key)[1] == "minor"
     for _ in range(limit):
         durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window, close=subject.durations[-1])
-        gm: GridModel = build_grid(frame=replace(cs_frame, voice_ranges=stack_ranges(
-            frozen=seats, bound=bound, domain=shared_domain(frame))))
-        md = build_melodic(gm=gm)
-        add_final_chord(gm)
-        add_frozen_voice(gm, 0, durations=subject.durations, seat=seats[0])
-        add_frozen_voice(gm, 1, durations=cs1.durations, seat=seats[1])
-        add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)
-        add_line_span(gm=gm, v=VOICE_CS2, bound=bound)
-        add_restrike_cap(gm=gm, md=md, v=VOICE_CS2, cap=restrike_max)
-        # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
-        # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
-        if parse_key(frame.key)[1] == "minor":
-            add_leading_tone(gm=gm, solved_voices=(VOICE_CS2,))
-        terms = attack_melodic_terms(gm=gm, md=md) + _new_pair_terms(gm=gm, md=md, distances=distances)
-        gm.model.maximize(sum(terms))
-        solver = max_solver()
-        if solver.solve(gm.model) in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            out.append(extract_pair(gm=gm, value=solver.value))
+        draw_frame: SolveFrame = replace(cs_frame, voice_ranges=stack_ranges(
+            frozen=seats, bound=bound, domain=shared_domain(frame)))
+        build = partial(_draw_model, frame=draw_frame, seats=seats, subject=subject, cs1=cs1, durations=durations,
+                        bound=bound, restrike_max=restrike_max, distances=distances)
+        solved: SolvedPair | None = solve_lexicographic(
+            build=build, families=(shadow_family(hi=0, lo=VOICE_CS2),) if price_shadow else ())
+        if solved is not None:
+            out.append(solved)
+        # A MINOR library draw also keeps master's unpriced CS2 when it differs (solve_class.solve_priced, the same
+        # reason): the frame's capability-first choice keeps the minor grail rung.
+        plain: SolvedPair | None = solve_lexicographic(build=build, families=()) if solved and price_shadow and minor else None
+        if plain is not None and [v.midis for v in plain.voices] != [v.midis for v in solved.voices]:
+            out.append(plain)
     return out
 
 

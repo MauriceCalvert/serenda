@@ -205,12 +205,22 @@ rather than re-sweep it (2026-09-30).
 
 | frame | pairs | self-stretto | mirror-stretto | prizes (major / minor) |
 |---|---|---|---|---|
-| `4-4_1bar_bar_2v` | 82,765 | 407 | 552 | **97** (63 / 34) |
+| `4-4_1bar_bar_2v` | 109,953 (re-swept 2026-10-03, below) | 368 | 549 | **81** (53 / 28) |
 | `4-4_1bar_bar_2v_line` | 88,188 | 189 | 601 | **8** (2 / 6) |
 | `4-4_2bar_bar_2v` | 74,682 (397 units) | 12 | 25 | **0** |
 | `4-4_2bar_bar_2v_line` | 51,058 | 2 | 22 | **0** |
-| `4-4_1bar_bar_3v` | 4,612 triples, 441 admitted | | | **72** (47 / 25) |
+| `4-4_1bar_bar_3v` | 6,076 triples, 347 admitted (re-layered 2026-10-03, below) | | | **52** (34 / 18) |
 | `4-4_2bar_bar_3v` | 3,965 triples, 187 admitted | | | **0** |
+
+**The 1-bar invertible frame re-swept and the 1-bar 3-line frame re-layered 2026-10-03 with SHADOWING PRICED**
+(lane C, for the operator under his /goal; `docs/Tier3_Design/counterpoint_solver_legal_set.md` §20.3). Bob refused
+every fugue4 piece for a countersubject landing on the subject's own note ("the countersubject hits the subject's
+4th and 8th notes at the octave or unison"), so the countersubject solve now minimises those landings after the
+metric class, lexicographically and never as a veto (`law_shadow`, `solve_class.solve_lexicographic`): S x CS1 in
+the 2-voice sweep, S x CS2 in the layered one. A minor draw also keeps its class-only countersubject, so the minor
+grail rung keeps capacity (major takes the full price). Shadows per bar fell from 1.69 to 0.76 (S x CS1) and 1.49 to
+0.29 (S x CS2), against J. S. Bach's 1.09; both frames stamp `shadow_price: lexicographic`. Every seed-drawn duetto,
+sinfonia, trio sonata, organ trio and fugue4 re-draws; pinned pieces keep their rows through the pin-only stores.
 
 Fewer prizes than before (306 / 39 / 211 in the invertible, line and 3v frames): the one-repeat cap and Bach's
 own heads and endings take the formula subjects that carried most of them (operator ruling R5: the tricks are

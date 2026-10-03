@@ -55,6 +55,7 @@ from counterpoint.solve_class import solve_priced
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.vertical import Verticals
+from theory.harmony_scale import parse_key
 from counterpoint.span_draw import draw_span_bound
 
 
@@ -78,6 +79,9 @@ def solve_frozen_subject(
                           alteration=subject.alteration, key=frame.key, domain=shared_domain(frame),
                           unit=frame.window.unit)
     out: list[SolvedPair] = []
+    # A MINOR library draw also keeps the class-only countersubject (solve_class.solve_priced): the shadow price must not
+    # cost the minor grail rung its rows (lane C 2026-10-03).
+    minor: bool = parse_key(frame.key)[1] == "minor"
     for _ in range(limit):
         durations: list[Fraction] = draw_closing_durations(
             rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE,
@@ -96,7 +100,5 @@ def solve_frozen_subject(
             add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
             return gm, vt, md
 
-        solved: SolvedPair | None = solve_priced(build=build, price_class=price_class)
-        if solved is not None:
-            out.append(solved)
+        out.extend(solve_priced(build=build, price_class=price_class, keep_class_only=minor))
     return out

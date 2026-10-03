@@ -41,6 +41,8 @@ _CONSTRUCTED: str = "constructed"
 # An INVERTIBLE sweep's countersubjects are solved with the metric class priced LEXICOGRAPHICALLY (M3c.2, operator
 # ruling 2026-10-02; counterpoint.solve_class): a frame swept before it carries no such key.
 _CLASS_PRICE: tuple[str, str] = ("class_price", "lexicographic")
+# ... and SHADOWING after it (lane C 2026-10-03; counterpoint.law_shadow): a frame swept before it carries no such key.
+_SHADOW_PRICE: tuple[str, str] = ("shadow_price", "lexicographic")
 # The stamp's one count-valued key: the countersubject re-strike cap the sweep's makers and gates ran under.
 _RESTRIKE_KEY: str = "restrike_max"
 # How the LIBRARY composer builds its subjects (addendum A10): each value a plain word the stamp records.
@@ -71,6 +73,7 @@ def sweep_subject_source(*, brief: ResolvedBrief, restrike_max: int) -> dict[str
         stamp["countersubject"] = _CONSTRUCTED
     else:
         stamp[_CLASS_PRICE[0]] = _CLASS_PRICE[1]
+        stamp[_SHADOW_PRICE[0]] = _SHADOW_PRICE[1]
     return _validated(stamp)
 
 

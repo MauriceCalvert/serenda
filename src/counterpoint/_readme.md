@@ -71,9 +71,13 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
 - `solve_layered.py` — the third invertible line: S and CS1 frozen, CS2 solved against both, each
   new sounding pair carrying the subject-hard laws (`beat_octaves` among them) and invertibility.
 - `solve_complex.py` — a countersubject grown against a frozen COMPOSED subject.
-- `solve_class.py`, `law_metric_class.py` — the metric class PRICED in that fill (M3c.2): the plain solve first,
-  kept where it carries no member; else the class minimised, then the preference objective under that minimum
-  (lexicographic, never a weight, never a veto). `law_metric_class` is the class for a frozen subject over its
+- `solve_class.py`, `law_metric_class.py`, `law_shadow.py` — the metric class and then SHADOWING PRICED in that fill
+  (M3c.2; shadowing lane C 2026-10-03, design doc §20.3): `solve_lexicographic` runs the plain solve, then minimises
+  each priced family in turn under the bounds already set, then the preference objective under them all
+  (lexicographic, never a weight, never a veto); `solve_priced` is the library fill's entry, and a MINOR draw also
+  keeps its class-only countersubject so the minor grail rung keeps its capacity. `law_shadow` is the shadow (an
+  attack of either voice on the octave class) as CP-SAT terms, its solved-value mirror and the row reader
+  `pair_shadows`; `solve_layered` prices it on (S, CS2) when the library sweep asks (`price_shadow`). `law_metric_class` is the class for a frozen subject over its
   countersubject on the beat and first-subdivision grids (home and octave-inverted), as a CP-SAT lower-bound term
   and its exact Python mirror.
 - `rhythm_draw.py` — the corpus-mix rhythm draws for the countersubject fills.

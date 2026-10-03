@@ -87,7 +87,7 @@ def check_layered_solve_yields_an_admitted_triple() -> None:
     frame = _frame(ranges)
     solved = solve_layered(
         frame=frame, subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
     assert solved, "the layered CS2 solve produced no feasible triple in 10 draws"
     caps = [triple_capabilities(pair=to_generated_pair(s), key=_KEY, metre=_METRE)
@@ -104,7 +104,7 @@ def check_frozen_voices_are_exact() -> None:
     ranges = _solver_ranges(brief=_Brief())
     solved = solve_layered(
         frame=_frame(ranges), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
     assert solved, "the layered solve found nothing to check exactness against"
     for s in solved:
@@ -122,7 +122,7 @@ def check_the_frozen_pair_keeps_its_order_and_cs2_sits_under_both() -> None:
     CS1 on one hand's centre, crossed."""
     solved = solve_layered(
         frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=4, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+        rng=random.Random(1000), limit=4, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
     assert solved, "the layered solve found nothing to check the order of"
     for s in solved:
@@ -148,10 +148,11 @@ def check_an_unsolved_draw_yields_nothing(monkeypatch) -> None:
         solver.parameters.max_deterministic_time = 0.0
         return solver
 
-    monkeypatch.setattr(layered, "max_solver", no_budget)
+    import counterpoint.solve_class as priced  # the draw is solved there (solve_lexicographic)
+    monkeypatch.setattr(priced, "max_solver", no_budget)
     solved = solve_layered(
         frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=3, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+        rng=random.Random(1000), limit=3, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
     assert solved == [], f"an unsolved draw returned {len(solved)} triples"
 
@@ -162,7 +163,7 @@ def check_a_frame_that_is_not_register_neutral_is_refused() -> None:
     with pytest.raises(AssertionError, match="ONE shared register-neutral range"):
         solve_layered(frame=_frame({0: (lo, hi), 1: (lo, hi), 2: (lo, hi - 12)}), subject=_SUBJECT, cs1=_CS1,
                       distances=(7, 7), rng=random.Random(1000), limit=1,
-                      restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                      restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False)
 
 
 # W4: a pinned triple in 2/4 quarters whose CS2 makes CONTRARY beat octaves with the subject -- S C5 -> G5
@@ -211,7 +212,7 @@ def check_a_cs1_that_does_not_close_is_refused() -> None:
     layering CS2 on it cannot close the triple, so it is refused naming the re-sweep."""
     with pytest.raises(AssertionError, match="does not close with its subject"):
         solve_layered(frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1_UNCLOSED,
-                      distances=(7, 7), rng=random.Random(1000), limit=1, restrike_max=LIBRARY_LINE_RESTRIKE_MAX)
+                      distances=(7, 7), rng=random.Random(1000), limit=1, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False)
 
 
 def check_every_cs2_closes_with_the_subject_on_a_complete_triad() -> None:
@@ -219,7 +220,7 @@ def check_every_cs2_closes_with_the_subject_on_a_complete_triad() -> None:
     notes are the home chord or IV, complete (law_close)."""
     solved = solve_layered(
         frame=_frame(_solver_ranges(brief=_Brief())), subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX,
+        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
     assert solved, "the layered solve found no closing triple in 10 draws"
     for s in solved:

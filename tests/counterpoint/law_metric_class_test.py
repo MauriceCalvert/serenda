@@ -55,6 +55,13 @@ def _count(pair) -> int:
     return class_count(midi=midi, geom=geom, metre=pair.frame.metre)
 
 
+def _shadows(pair) -> int:
+    """The pair's shadows (law_shadow): an attack of either voice on the octave class, at merged onsets."""
+    a, b = (dict(zip(line.onsets, line.midis)) for line in pair.voices[:2])
+    return sum(1 for at in sorted(set(a) | set(b))
+               if (a[max(o for o in a if o <= at)] - b[max(o for o in b if o <= at)]) % 12 == 0)
+
+
 def check_the_priced_solve_is_decline_only_and_removes_members() -> None:
     """Draw for draw (one rng stream each), the priced fill never carries more members than the plain fill, keeps the
     plain countersubject byte for byte where the plain one carries none, and removes members in at least one draw."""
@@ -67,7 +74,7 @@ def check_the_priced_solve_is_decline_only_and_removes_members() -> None:
     for plain, priced in zip(runs[False], runs[True]):
         before, after = _count(plain), _count(priced)
         assert after <= before, f"the priced solve ADDED members: {before} -> {after}"
-        if before == 0:
-            assert priced.voices[1].midis == plain.voices[1].midis, "a member-free plain countersubject moved"
+        if before == 0 and _shadows(plain) == 0:   # shadowing is priced after the class (law_shadow, 2026-10-03)
+            assert priced.voices[1].midis == plain.voices[1].midis, "a member- and shadow-free countersubject moved"
         removed += before - after
     assert removed > 0, "no draw carried a member the price removed: the fixture proves nothing -- pick another seed"

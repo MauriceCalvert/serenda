@@ -163,7 +163,7 @@ def run_layered_sweep(
     task = partial(layer_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm,
                    distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT,
-                   restrike_max=restrike_max)
+                   restrike_max=restrike_max, price_shadow=True)
     pairs_collected, ranked, completed_units, failed_units = run_pool(
         seeds=unit_seeds, unit_args=rows,
         unit_id=lambda s, ua: (ua["home_mode"], int(ua["subject_degrees"][0]), s),

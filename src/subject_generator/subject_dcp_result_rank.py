@@ -113,6 +113,12 @@ def _one_row_per_subject(results: list[DcpSubjectResult]) -> list[DcpSubjectResu
     return [_repriced(old, rivals[key], choice) for key, old in kept.items()]
 
 
+def _minor_shadows(result: DcpSubjectResult) -> int:
+    """A MINOR result's shadows (law_shadow), the repricing's second price; 0 for major, whose candidates are all
+    shadow-priced already (only a minor draw keeps its class-only alternative, solve_class.solve_priced)."""
+    return result.shadow_count if result.brief.mode == "minor" else 0
+
+
 def _repriced(old: DcpSubjectResult, rivals: list[DcpSubjectResult],
               choice: Callable[[DcpSubjectResult], tuple]) -> DcpSubjectResult:
     """M3c.1 (output/nvoice_parts/m3/m3c/design_m3c.md S2.1; his 2026-09-28 YES: the subject seats price the metric
@@ -126,7 +132,7 @@ def _repriced(old: DcpSubjectResult, rivals: list[DcpSubjectResult],
         if r.unit == old.unit and rung_of(r) == rung_of(old) and r.is_prize == old.is_prize
         and r.certification.certified_distances == old.certification.certified_distances
         and r.cs_rhythm_life >= old.cs_rhythm_life]
-    best: DcpSubjectResult = min(peers, key=lambda r: (r.class_count, r is not old, choice(r)))
+    best: DcpSubjectResult = min(peers, key=lambda r: (r.class_count, _minor_shadows(r), r is not old, choice(r)))
     return best if best is old else dataclasses.replace(best, ordinal=old.ordinal)
 
 

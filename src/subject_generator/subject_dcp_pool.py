@@ -96,7 +96,7 @@ def search_one(
 def layer_one(
     seed: int, row: dict, *,
     length_bars: int, metre: tuple[int, int], harmonic_rhythm: str,
-    distances: tuple[int, int], limit: int, restrike_max: int | None,
+    distances: tuple[int, int], limit: int, restrike_max: int | None, price_shadow: bool,
 ) -> _UnitResult:
     """Layer CS2 onto one committed S+CS1 survivor and gate the resulting triples (the
     3-voice sinfonia sweep's per-unit task, design S8). *row* is a committed 2-voice
@@ -104,7 +104,8 @@ def layer_one(
     recorded harmonic_skeleton. Returns (candidate-triple count, admitted survivors) --
     the same _UnitResult shape search_one returns, so run_pool streams it identically.
     *restrike_max* caps the solve and the gate alike (R1: the layered sweep's cap, None for an
-    imported pair). (seed/row are positional: the pool feeds them.)"""
+    imported pair); *price_shadow* prices CS2 landing on the subject's note (the library sweep's True).
+    (seed/row are positional: the pool feeds them.)"""
     import dataclasses
     from fractions import Fraction
     from counterpoint.solve_layered import FrozenVoice
@@ -135,7 +136,7 @@ def layer_one(
     skeleton: list[str] = [str(x) for x in row["harmonic_skeleton"]]
     pairs = layer_cs2_on_survivor(
         brief=brief, subject=subject, cs1=cs1, skeleton=skeleton,
-        distances=distances, seed=seed, limit=limit, restrike_max=restrike_max,
+        distances=distances, seed=seed, limit=limit, restrike_max=restrike_max, price_shadow=price_shadow,
     )
     unit: tuple[str, int, int] = (row["home_mode"], opening_degree, seed)
     survivors: list[DcpSubjectResult] = []

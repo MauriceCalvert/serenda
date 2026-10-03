@@ -55,7 +55,7 @@ def layer_import(
         pairs, admitted = layer_one(
             _IMPORT_LAYER_SEED_BASE + index, row, length_bars=bars, metre=metre,
             harmonic_rhythm=harmonic_rhythm, distances=LAYERED_DISTANCES,
-            limit=LAYERED_DRAW_LIMIT, restrike_max=None)
+            limit=LAYERED_DRAW_LIMIT, restrike_max=None, price_shadow=False)
         collected += pairs
         survivors.extend(admitted)
         _logger.info("row %s: %d candidate triple(s), %d admitted",

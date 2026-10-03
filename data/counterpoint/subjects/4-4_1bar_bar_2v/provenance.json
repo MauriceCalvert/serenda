@@ -1,6 +1,6 @@
 {
-  "source": "output\\nvoice_parts\\m3\\m3c3\\sweep_A\\4-4_1bar_bar_2v\\subject_prizes.yaml",
-  "git_rev": "c3b66ece14c97f3c6d606749bf6502603aa374df",
+  "source": "output\\shadow2\\2v\\4-4_1bar_bar_2v\\subject_prizes.yaml",
+  "git_rev": "a98012811fa37a3156ac784cf9823352db3e0eb1",
   "frame": {
     "metre": [
       4,
@@ -22,15 +22,16 @@
     "unit_stream": "key_degree_seed",
     "endings": "bach_full",
     "restrike_max": 1,
-    "class_price": "lexicographic"
+    "class_price": "lexicographic",
+    "shadow_price": "lexicographic"
   },
   "subjects": 500,
-  "minor": 248,
+  "minor": 251,
   "sweep_counts": {
-    "pairs_collected": 82763,
-    "invertible_all_three": 3999,
-    "with_stretto": 375,
-    "prize_count": 86,
+    "pairs_collected": 109953,
+    "invertible_all_three": 4082,
+    "with_stretto": 368,
+    "prize_count": 81,
     "listed_in_manifest": 500
   }
 }

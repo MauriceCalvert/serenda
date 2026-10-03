@@ -170,6 +170,7 @@ def frozen_subject_pairs(
 def layer_cs2_on_survivor(
     *, brief: ResolvedBrief, subject: FrozenVoice, cs1: FrozenVoice,
     skeleton: list[str], distances: tuple[int, int], seed: int, limit: int, restrike_max: int | None,
+    price_shadow: bool,
 ) -> list[GeneratedSubjectPair]:
     """Layer a third invertible line (CS2) onto ONE committed S+CS1 survivor (design S8
     sec 3, nvoice_cs2_source.md). The ADDITIVE sinfonia driver -- unlike
@@ -187,7 +188,9 @@ def layer_cs2_on_survivor(
        (every pair octave-invertible + the home tessitura clean) is gated downstream by
        evaluate_pair via counterpoint.certify.certify_triple;
      * CS2 re-strikes at most *restrike_max* notes (R1: the layered library sweep's cap; None when an
-       imported pair is layered).
+       imported pair is layered);
+     * *price_shadow* (the library sweep) prices CS2 landing on the subject's note (counterpoint.law_shadow;
+       False when an imported pair is layered).
 
     Returns the (possibly empty) cs2-bearing pairs; the caller gates + ranks them."""
     slots = resolve_slots(
@@ -202,6 +205,6 @@ def layer_cs2_on_survivor(
     )
     solved = solve_layered(
         frame=frame, subject=subject, cs1=cs1, distances=distances,
-        rng=random.Random(seed), limit=limit, restrike_max=restrike_max,
+        rng=random.Random(seed), limit=limit, restrike_max=restrike_max, price_shadow=price_shadow,
     )
     return [to_generated_pair(s) for s in solved]

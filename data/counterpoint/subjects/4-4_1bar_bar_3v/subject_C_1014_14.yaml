@@ -10,14 +10,14 @@ subject:
   kopfmotiv_notes: 2
   fortspinnung_notes: 7
 counter_subject:
-  degrees: [5, 6, 7, 5, 4, 3, 6, 7]
-  durations: ['1/8', '1/8', '1/4', '1/16', '1/8', '1/16', '1/8', '1/8']
-  pitch_levels: [0, 1, 2, 0, -1, -2, 1, 2]
-  rhythm: {changes: 5, dovetail: 6}
+  degrees: [7, 6, 1, 7, 6, 5, 4, 6, 1, 7]
+  durations: ['1/16', '1/8', '1/8', '1/8', '1/8', '1/16', '1/16', '1/8', '1/16', '1/8']
+  pitch_levels: [0, -1, 1, 0, -1, -2, -3, -1, 1, 0]
+  rhythm: {changes: 5, dovetail: 10}
 counter_subject_2:
-  degrees: [3, 2, 1, 7, 6, 5]
+  degrees: [7, 1, 2, 3, 4, 5]
   durations: ['1/8', '1/16', '1/16', '1/8', '1/2', '1/8']
-  pitch_levels: [0, -1, -2, -3, -4, -5]
+  pitch_levels: [0, 1, 2, 3, 4, 5]
 
 answer:
   optimal: tonal
@@ -27,11 +27,10 @@ answer:
 
 harmonic_skeleton: ['I']
 triple_counterpoint:
-  clean_orderings: ['S / CS1 / CS2', 'S / CS2 / CS1', 'CS1 / S / CS2', 'CS1 / CS2 / S', 'CS2 / S / CS1', 'CS2 / CS1 / S']
+  clean_orderings: ['S / CS1 / CS2', 'S / CS2 / CS1', 'CS1 / S / CS2', 'CS1 / CS2 / S', 'CS2 / S / CS1']
   pair_invertible_at:
-    S x CS1: {intervals: [8, 10, 12], shifts: {8: 14, 10: 16, 12: 11}}
-    S x CS2: {intervals: [8, 12], shifts: {8: 21, 12: 18}}
-    CS1 x CS2: {intervals: [8, 10, 12], shifts: {8: 21, 10: 23, 12: 18}}
+    S x CS1: {intervals: [8, 12], shifts: {8: 14, 12: 11}}
+    S x CS2: {intervals: [8, 10], shifts: {8: 7, 10: 9}}
+    CS1 x CS2: {intervals: [8, 10, 12], shifts: {8: 14, 10: 9, 12: 11}}
 stretto_offsets: []
-inversion_stretto_offsets:
-  - {offset: '1/2', quality: 0.67}
+inversion_stretto_offsets: []
