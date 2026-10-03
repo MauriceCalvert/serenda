@@ -153,6 +153,18 @@ Released: nothing. His hard stops end the tuning here (one fold, then one named 
 (no render, no delivery, no FOUR_README entry): every shipped piece is byte-identical (S8), and the shared fixes stand
 on their own.
 
+### 7.1 TC2b -- the walk's frame from Bach's span: REFUTED, reverted (2026-10-03)
+
+The open "wriggles in a fifth" was diagnosed as the walk's solve FRAME (its root targets +- 2 steps). Measured: Bach's
+trio bass p10-p90 is 43-57 around a median 50-52 (8 below, 6 above; the 15 fast movements); ours was 43-52 around 47.
+Built: the walk's frame set to its home -8/+6 semitones. Registered prediction: p10-p90 widens to about 42-56, median
+48-50; leads and support unmoved. Measured on the 8 composing seeds: leads and support byte-identical (as predicted),
+2.29% of notes moved, but the walk's p10-p90 stayed 43-52 (41-50 to 45-53): the prediction MISSED, so the frame is
+not what holds the walk -- reverted, never landed. Hypothesis for the next session, untested: the solver's spacing
+cost to the ADJACENT upper neighbour (ideal 7-14 diatonic steps, `solver_config.yaml`) prices the walk under the
+support (median 60-64), which caps the walk's top near 50. A cure would move the support or the walk's spacing
+reading, not the frame.
+
 ## 8. What else moved, and what did not
 
 Identity screen, pristine HEAD against the change, same seeds: duetto C 1 and Dm 2, sinfonia Am 1, fugue4 C 2 and Dm 3,
