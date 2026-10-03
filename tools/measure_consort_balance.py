@@ -43,6 +43,9 @@ import reaper_render as rr
 from common.note_event import midi_name
 from mix.consort import consort_voice_count, load_consort
 from mix.reaper_host import load_reaper_host
+from publisher.note_features import noise_share, spectral_centroid, vibrato_cents
+from publisher.patch_intonation_reading import declared_hz
+from publisher.recording_pitch import WINDOW_SAMPLES, note_cents
 from publisher.sfz_regions import sfz_key, sfz_regions
 from publisher.temperament import Temperament
 
@@ -53,7 +56,9 @@ _HOLD_S: float = 1.0
 _PERIOD_S: float = 2.0
 _PASSES: int = 2
 _REFERENCE_VELOCITY: int = 64
-_MEASURE_LO_HZ: float = 50.0      # the centroid ignores rumble under this
+_PITCH_FROM_S: float = 0.04       # the pitch window opens past the attack, as the certificates read
+_PITCH_BAND_CENTS: float = 100.0
+_PITCH_PARTIALS: int = 4
 
 
 @dataclasses.dataclass(frozen=True)
@@ -92,17 +97,6 @@ def shared_keys(ranges: list[tuple[int, int]]) -> list[int]:
     return list(range(lo, hi + 1))
 
 
-def spectral_centroid(segment: np.ndarray, rate: int) -> float:
-    """The power-weighted mean frequency (Hz) of a mono-summed *segment*, above ``_MEASURE_LO_HZ``."""
-    mono: np.ndarray = segment.mean(axis=1) if segment.ndim == 2 else segment
-    assert mono.size > 0, "an empty segment has no spectrum"
-    power: np.ndarray = np.abs(np.fft.rfft(mono * np.hanning(mono.size))) ** 2
-    freqs: np.ndarray = np.fft.rfftfreq(mono.size, 1.0 / rate)
-    keep: np.ndarray = freqs >= _MEASURE_LO_HZ
-    assert power[keep].sum() > 0.0, "a silent segment has no centroid"
-    return float((freqs[keep] * power[keep]).sum() / power[keep].sum())
-
-
 def velocity_slope(levels: dict[int, float]) -> float:
     """dB per velocity step: the least-squares slope of loudness over velocity."""
     assert len(levels) >= 2, f"a slope needs two velocities, got {sorted(levels)}"
@@ -110,10 +104,19 @@ def velocity_slope(levels: dict[int, float]) -> float:
     return float(np.polyfit(v, np.array([levels[int(x)] for x in v]), 1)[0])
 
 
-def part_stats(mid: mido.MidiFile) -> list[PartStats]:
-    """Every sounding track of a human .mid, in track order: notes, total sounding time and medians."""
+def part_stats(mid: mido.MidiFile, ranges: list[tuple[int, int]], cc1: set[int]) -> list[PartStats]:
+    """Every sounding track of a human .mid, in track order (voice i = the i-th), against voice i's sampled
+    *ranges*: its notes inside the range (a note outside it is a keyswitch, which sounds nothing), their
+    total sounding time, their median key, and the median DYNAMIC -- note velocity, or for a voice in *cc1*
+    (its patch reads its dynamic from CC1, which the probe sends at the note's velocity) the median CC1."""
     out: list[PartStats] = []
-    for track in mid.tracks:
+    sounding_tracks: list[mido.MidiTrack] = [
+        t for t in mid.tracks if any(m.type == "note_on" and m.velocity > 0 for m in t)]
+    assert len(sounding_tracks) == len(ranges), (
+        f"the .mid has {len(sounding_tracks)} sounding tracks; the consort binds {len(ranges)} voices")
+    for index, track in enumerate(sounding_tracks):
+        lo, hi = ranges[index]
+        ccs: list[int] = [m.value for m in track if m.type == "control_change" and m.control == mke._DYNAMIC_CC]
         now: float = 0.0
         tempo: int = 500_000
         starts: dict[int, float] = {}
@@ -124,16 +127,17 @@ def part_stats(mid: mido.MidiFile) -> list[PartStats]:
             now += mido.tick2second(msg.time, mid.ticks_per_beat, tempo)
             if msg.type == "set_tempo":
                 tempo = msg.tempo
-            elif msg.type == "note_on" and msg.velocity > 0:
+            elif msg.type == "note_on" and msg.velocity > 0 and lo <= msg.note <= hi:
                 starts[msg.note] = now
                 vels.append(msg.velocity)
                 keys.append(msg.note)
             elif msg.type in ("note_off", "note_on") and msg.note in starts:
                 sounding += now - starts.pop(msg.note)
-        if vels:
-            out.append(PartStats(notes=len(vels), sounding_s=round(sounding, 2),
-                                 median_velocity=round(statistics.median(vels)),
-                                 median_key=round(statistics.median(keys))))
+        assert vels and (index not in cc1 or ccs), (
+            f"voice {index + 1} plays no note inside its sampled range {ranges[index]}, or reads CC1 and has none")
+        out.append(PartStats(notes=len(vels), sounding_s=round(sounding, 2),
+                             median_velocity=round(statistics.median(ccs if index in cc1 else vels)),
+                             median_key=round(statistics.median(keys))))
     return out
 
 
@@ -151,12 +155,17 @@ def _probe(ranges: dict[int, tuple[int, int]], shared: list[int], velocities: li
     return notes
 
 
-def _midi(notes: list[Probe], voice_count: int) -> mido.MidiFile:
+def _midi(notes: list[Probe], voice_count: int, cc1: set[int]) -> mido.MidiFile:
+    """Every voice's track; a voice in *cc1* (its patch reads its dynamic from CC1) gets a CC1 at each
+    note's velocity just before it, as measure_key_evenness probes those patches."""
     mid: mido.MidiFile = mido.MidiFile(type=1, ticks_per_beat=mke._PPQ)
     mid.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=mke._TEMPO_US, time=0)]))
     for index in range(voice_count):
         events: list[tuple[int, mido.Message]] = []
         for n in (n for n in notes if n.voice == index):
+            events += ([(mke._ticks(n.onset_s) - 1, mido.Message(
+                "control_change", channel=index, control=mke._DYNAMIC_CC, value=n.velocity))]
+                if index in cc1 else [])
             events.append((mke._ticks(n.onset_s), mido.Message(
                 "note_on", channel=index, note=n.key, velocity=n.velocity)))
             events.append((mke._ticks(n.onset_s + _HOLD_S), mido.Message(
@@ -189,11 +198,14 @@ def _render(host, consort: str, binding, consort_mix, probe: mido.MidiFile, out_
     rr.run_reaper(host, rpp, out_flac)
 
 
-def _read(flac: Path, notes: list[Probe]) -> dict[tuple[int, int, int], tuple[float, float]]:
-    """(voice, key, velocity) -> (mean loudness LUFS, mean centroid Hz) over its passes."""
+def _read(flac: Path, notes: list[Probe], temperament: Temperament,
+          reference_hz: float) -> dict[tuple[int, int, int], tuple[float, ...]]:
+    """(voice, key, velocity) -> the means over its passes of: loudness LUFS, centroid Hz, cents from the
+    declared pitch (the certificates' reader; NaN where no pass reads), vibrato cents, noise share."""
     audio, rate = sf.read(str(flac), always_2d=True)
     lo, hi = mke.SAMPLE_READ_SUSTAINED_S
-    acc: dict[tuple[int, int, int], list[tuple[float, float]]] = {}
+    mono: np.ndarray = audio.mean(axis=1)
+    acc: dict[tuple[int, int, int], list[tuple[float, ...]]] = {}
     for n in notes:
         level: float = mke._loudness(audio, rate, n.onset_s + lo, n.onset_s + hi)
         before: float = mke._loudness(audio, rate, n.onset_s - mke._RESIDUAL_WINDOW_S, n.onset_s)
@@ -202,8 +214,15 @@ def _read(flac: Path, notes: list[Probe]) -> dict[tuple[int, int, int], tuple[fl
             f"voice {n.voice + 1} key {n.key}: a tail ({before:.1f} LUFS) is inside the reading "
             f"({level:.1f}). Raise --period")
         seg: np.ndarray = audio[int(round((n.onset_s + lo) * rate)):int(round((n.onset_s + hi) * rate))]
-        acc.setdefault((n.voice, n.key, n.velocity), []).append((level, spectral_centroid(seg, rate)))
-    return {k: (sum(r[0] for r in v) / len(v), sum(r[1] for r in v) / len(v)) for k, v in acc.items()}
+        hz: float = declared_hz(n.key, temperament, reference_hz)
+        start: int = int(round((n.onset_s + _PITCH_FROM_S) * rate))
+        cents: float | None = note_cents(mono[start:start + WINDOW_SAMPLES], rate, hz,
+                                         band_cents=_PITCH_BAND_CENTS, partials=_PITCH_PARTIALS)
+        acc.setdefault((n.voice, n.key, n.velocity), []).append((
+            level, spectral_centroid(seg, rate), math.nan if cents is None else cents,
+            vibrato_cents(seg, rate, hz), noise_share(seg, rate, hz)))
+    return {k: tuple(float(np.nanmean([r[f] for r in v])) if any(math.isfinite(r[f]) for r in v) else math.nan
+                     for f in range(5)) for k, v in acc.items()}
 
 
 def _mean(values: list[float]) -> float:
@@ -233,17 +252,30 @@ def _analyse(names: list[str], raw: dict, consort: dict, shared: list[int], velo
               "|---|" + "---|" * len(velocities)]
     lines += [f"| {names[i]} | " + " | ".join(
         f"{_mean([raw[(i, k, v)][0] for k in shared]):.1f}" for v in velocities) + " |" for i in range(n)]
+    lines += ["", "## Pitch and colour over each voice's own range (raw, reference velocity; medians)", "",
+              "| voice | cents vs declared | cents IQR | unread | vibrato cents | noise share | centroid Hz |",
+              "|---|---|---|---|---|---|---|"]
+    for i in range(n):
+        mine: list[tuple[float, ...]] = [r for (vi, _, v), r in raw.items() if vi == i and v == reference]
+        cents: list[float] = [r[2] for r in mine if math.isfinite(r[2])]
+        q: list[float] = statistics.quantiles(cents, n=4) if len(cents) > 1 else [math.nan] * 3
+        lines.append(f"| {names[i]} | {statistics.median(cents) if cents else math.nan:+.1f} | {q[2] - q[0]:.1f} | "
+                     f"{len(mine) - len(cents)}/{len(mine)} | {statistics.median(r[3] for r in mine):.1f} | "
+                     f"{statistics.median(r[4] for r in mine):.3f} | {statistics.median(r[1] for r in mine):.0f} |")
     record: dict = {"shared_keys": shared, "velocities": velocities, "reference_velocity": reference,
                     "voices": []}
     decomposition: list[str] = []
     for i in range(n):
         own: list[tuple[int, float, float]] = sorted(
-            (k, *raw[(i, k, reference)]) for (vi, k, v) in raw if vi == i and v == reference)
+            (k, raw[(i, k, reference)][0], raw[(i, k, reference)][1])
+            for (vi, k, v) in raw if vi == i and v == reference)
         entry: dict = {
             "voice": names[i], "patch_offset_db": round(patch[i] - tutti, 2),
             "shared_centroid_hz": round(bright[i]), "consort_seat_db": round(seat[i], 2),
             "db_per_velocity": round(slopes[i], 4),
-            "register_curve": {k: {"lufs": round(l, 2), "centroid_hz": round(c)} for k, l, c in own},
+            "register_curve": {k: {"lufs": round(raw[(i, k, reference)][0], 2), "centroid_hz": round(raw[(i, k, reference)][1]),
+                                   "cents": round(raw[(i, k, reference)][2], 1), "vibrato_cents": round(raw[(i, k, reference)][3], 1),
+                                   "noise_share": round(raw[(i, k, reference)][4], 4)} for k, _, _ in own},
             "shared": {v: {k: {"raw_lufs": round(raw[(i, k, v)][0], 2),
                                "consort_lufs": round(consort[(i, k, v)][0], 2),
                                "raw_centroid_hz": round(raw[(i, k, v)][1])} for k in shared}
@@ -297,20 +329,24 @@ def main() -> None:
         rr._resolve_fx(host.fx_source_for(m, args.consort))).read_text(encoding="utf-8", errors="replace")))
         for i, m in enumerate(names)}
     shared: list[int] = shared_keys(list(ranges.values()))
-    parts: list[PartStats] = part_stats(mido.MidiFile(str(args.human_mid))) if args.human_mid else []
+    cc1: set[int] = {i for i, m in enumerate(names) if any(mke._READS_CC1.search(op) for r in sfz_regions(
+        mke._library_patch(rr._resolve_fx(host.fx_source_for(m, args.consort))).read_text(
+            encoding="utf-8", errors="replace")) for op in r)}
+    parts: list[PartStats] = part_stats(
+        mido.MidiFile(str(args.human_mid)), [ranges[i] for i in range(count)], cc1) if args.human_mid else []
     assert not parts or len(parts) == count, (
         f"{args.human_mid} has {len(parts)} sounding parts; consort {args.consort} binds {count}")
     velocities: list[int] = sorted({args.velocity, *(p.median_velocity for p in parts)})
     notes: list[Probe] = _probe(ranges, shared, velocities, args.velocity, args.passes, args.period)
     out_dir: Path = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    probe: mido.MidiFile = _midi(notes, count)
+    probe: mido.MidiFile = _midi(notes, count, cc1)
     probe.save(str(out_dir / f"{args.consort}_probe.mid"))
     readings: dict[str, dict] = {}
     for label, raw in (("raw", True), ("consort", False)):
         flac: Path = out_dir / f"{args.consort}_{label}.flac"
         _render(host, args.consort, binding, consort_mix, probe, flac, temperament, raw)
-        readings[label] = _read(flac, notes)
+        readings[label] = _read(flac, notes, temperament, host.tuning.reference_hz)
         if not args.keep_render:
             flac.unlink()
             flac.with_suffix(".rpp").unlink()
