@@ -18,6 +18,7 @@ import mido
 from common.note_event import NoteEvent, midi_name, note_decimal
 from exordium.exordium_writer import _build_mid
 from humanisation.target import VoiceCurves
+from mix.duo_trades import SeatRouting
 from mix.instrument_mix import InstrumentMix
 from mix.resolve import MixPlan
 from theory.metre import bar_length
@@ -130,10 +131,11 @@ class BufferMidiWriter:
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
         dialects: tuple[InstrumentMix, ...] | None = None,
+        routing: SeatRouting | None = None,
     ) -> None:
         self.files.append(_build_mid(
             events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
-            programs=programs, curves=curves, mix=mix, dialects=dialects,
+            programs=programs, curves=curves, mix=mix, dialects=dialects, routing=routing,
         ))
         self.written_paths.append(path)
 

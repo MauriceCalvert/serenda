@@ -37,6 +37,23 @@ def validate(*, f: Formation, where: str) -> None:
         f"first part and its bass on the foundation (nvoice_parts.md S9.1 S02, S51; the parts core's K6)")
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
+    _trades(f=f, names=names, where=where)
+
+
+def _trades(*, f: Formation, names: list[str], where: str) -> None:
+    """A trade pair (`mix.duo_trades`) is two parts on DIFFERENT two-part bodies at the SAME place in their bodies'
+    order (both right hands, or both left), and each part trades with one partner at most."""
+    traded: list[str] = [p for pair in f.trades for p in pair]
+    assert len(traded) == len(set(traded)) and set(traded) <= set(names), (
+        f"{where}: trades {list(f.trades)} must name parts of {names}, each in one pair at most")
+    for a, b in f.trades:
+        body_a, body_b = f.body(f.parts[names.index(a)].body), f.body(f.parts[names.index(b)].body)
+        assert body_a.name != body_b.name and len(body_a.order) == len(body_b.order) == 2, (
+            f"{where}: trade pair ({a}, {b}) must join two DIFFERENT two-part bodies (one line per hand), got "
+            f"{body_a.name} {list(body_a.order)} and {body_b.name} {list(body_b.order)}")
+        assert body_a.order.index(a) == body_b.order.index(b), (
+            f"{where}: trade pair ({a}, {b}) must sit at the same place in their bodies' order (both right hands or "
+            f"both left), so an exchange keeps each player a right-hand line over a left-hand line")
 
 
 def _home(*, src: HomeSource, where: str) -> None:

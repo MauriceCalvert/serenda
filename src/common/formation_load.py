@@ -108,13 +108,20 @@ def _marks(raw: object, where: str) -> tuple[tuple[str, float], ...]:
     return tuple(sorted((str(k), float(v)) for k, v in raw.items()))
 
 
+def _trades(raw: object, where: str) -> tuple[tuple[str, str], ...]:
+    """`trades: [[part, part], ...]` as (part, part) pairs; the rule checks the parts and their bodies."""
+    assert isinstance(raw, list) and all(isinstance(p, list) and len(p) == 2 for p in raw), (
+        f"{where}: `trades` is a list of [part, part] pairs, got {raw!r}")
+    return tuple((str(a), str(b)) for a, b in raw)
+
+
 def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     """The formation `<directory>/<name>.yaml`, parsed and validated, or a refusal naming the fix."""
     assert_stem(name=name, what="formation")
     path = directory / f"{name}.yaml"
     assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
     d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
-                   source=str(path), optional=frozenset({"eligible_ruling", "tenure", "handoff_marks"}))
+                   source=str(path), optional=frozenset({"eligible_ruling", "tenure", "handoff_marks", "trades"}))
     assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
         f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
     assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
@@ -131,7 +138,8 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
         fusion_max_bars=_int(d["fusion_max_bars"], str(path)),
         collision_max_beats=_int(d["collision_max_beats"], str(path)),
         tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)),
-        handoff_marks=_marks(d.get("handoff_marks", {}), str(path)))
+        handoff_marks=_marks(d.get("handoff_marks", {}), str(path)),
+        trades=_trades(d.get("trades", []), str(path)))
     assert set(f.eligible) == {p.name for p in f.parts} or str(d.get("eligible_ruling", "")).strip(), (
         f"{path}: every part is eligible to lead (the parts ruling); a shorter `eligible` needs an "
         f"`eligible_ruling` naming the operator's ruling")

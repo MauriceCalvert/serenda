@@ -1,8 +1,10 @@
 # TWO HARPSICHORDS, four voices (operator ruling 2026-10-03): the four-voice fugue that one harpsichordist's hands
 # cannot hold (FOUR_fugue4_C_1b, C_1), "kept as a piece for TWO HARPSICHORDS". Formation keyboard_duo_4, RE-SEATED by
 # his ear (2026-10-03, "they should both have normal tessitura"): soprano (right hand) and tenor on harpsichord I,
-# alto and bass (left hand) on harpsichord II -- each player high and low. Rows in PART order S, T, A, B (row i =
-# track i): a score composed S, A, T, B is rendered with its tracks permuted to match; no note changes.
+# alto and bass (left hand) on harpsichord II -- each player high and low. Rows in PART order S, T, A, B; on the
+# rendered .mid row i is the SEAT whose home is part i (harpsichord I right / left hand, II right / left): the lines
+# TRADE between the players' like hands at subject entries (keyboard_duo_4 `trades`, step 2, src/mix/duo_trades.py),
+# so a track carries its home line and, between exchanges, its partner's. The .note stays per line.
 #
 # pan is derived (the global stereo rule, render_mix.md section 5.3): two bodies, harpsichord I left (-0.5) and
 # harpsichord II right (+0.5); a body's hands share its position. The balance rule (consort_accompaniment): a consort

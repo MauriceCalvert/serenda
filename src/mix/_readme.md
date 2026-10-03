@@ -53,6 +53,10 @@ render.
 - `mix_resolve_ride.py` — the per-voice dB level ride.
 - `mix_resolve_intervals.py` — interval algebra over half-open whole-note spans.
 - `mix_resolve_types.py` — the writer-facing data types.
+- `duo_trades.py` — the TRADES of two keyboard players (a formation's `trades`, two harpsichords step 2, 2026-10-03):
+  at subject entries, the players' like hands exchange the lines of a trade pair at a clean, spaced, playable bar line,
+  each entry answered from the other instrument; the MIDI build routes each line's notes (in note order, so a
+  humanised performance routes as its score) and level ride onto the (player, hand) seats.
 
 **The machine edge**
 

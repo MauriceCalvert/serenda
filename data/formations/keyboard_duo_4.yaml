@@ -28,6 +28,12 @@ parts:
 bodies:
   harpsichord_1: {order: [soprano, tenor], hand_span: null, staves: grand, staff_of: {}}
   harpsichord_2: {order: [alto, bass], hand_span: null, staves: grand, staff_of: {}}
+# The lines MOVE between the players (step 2, his ear: "swap between instruments and hands"): the two right hands
+# exchange the soprano and alto lines, the two left hands the tenor and bass, at subject entries (each entry answered
+# from the other instrument) by a clean, close exchange -- J. S. Bach's BWV 1061 Fuga (canonical.db) moves its top line
+# between the instruments every ~5 bars, by crossing the other player's voice above. The routing is the render's
+# (mix.duo_trades); the composition and the .note stay per line.
+trades: [[soprano, alto], [tenor, bass]]
 home_groups: []
 eligible: [soprano, tenor, alto, bass]
 presence: {tacet_causes: [solo], silent_bar_share: null}

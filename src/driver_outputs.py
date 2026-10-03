@@ -29,6 +29,8 @@ from common.domain_formation_binding import FormationBinding
 from humanisation.engine import Humaniser
 from humanisation.target import VoiceCurves
 from mix.consort import ConsortMix
+from mix.duo_trades import SeatRouting, seat_routing
+from mix.duo_trades_plan import hand_offs, plan_trades
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
 from output.pdf_compile import compile_pdf
@@ -132,6 +134,27 @@ def _score_render_events(
     )
 
 
+def _seat_routing(*, events: _RenderEvents, plan: FormalPlan, formation: Formation | None,
+                  bl: Fraction) -> SeatRouting | None:
+    """The trade pairs' routing of the score's sounding events onto the players' seats (`mix.duo_trades`), or None
+    for a piece with no formation or one without `trades` (its `.mid` bytes are unchanged). Repeats would play the
+    trades twice over expanded time; no repeating genre binds a trading formation, so one is refused."""
+    if formation is None or not formation.trades:
+        return None
+    assert not events.reprises, (
+        f"formation {formation.name!r} trades lines between players, but the piece repeats bars {events.reprises}: "
+        f"the trades are planned on the written bars -- bind a formation without `trades` for a repeating genre")
+    route = plan_trades(
+        pairs=tuple((formation.index(a), formation.index(b)) for a, b in formation.trades),
+        seat_bodies=tuple(part.body for part in formation.parts),
+        lines={v: [(e.onset, e.duration, e.pitch) for e in events.score_events if e.channel == v]
+               for v in range(len(formation.parts))},
+        handoffs=hand_offs(entries=plan.entries, bar_length=bl), bar_length=bl)
+    _logger.info("duo trades: %s", ", ".join(f"parts {e.pair} at bar {e.at / bl + 1}" for e in route.exchanges)
+                 or "none")
+    return seat_routing(events.score_events, route)
+
+
 def _maybe_engrave(
     *,
     notation: bool | None,
@@ -185,6 +208,7 @@ def _write_performance_render(
     mid_writer: MidiWriter,
     write_sidecar: bool,
     formation: Formation,
+    routing: SeatRouting | None = None,
 ) -> Path:
     """X.human.mid = the PERFORMANCE render: humanised timing/velocity (one profile, or one
     per voice for a consort of different instruments), each voice's MIDI dialect
@@ -251,6 +275,7 @@ def _write_performance_render(
         curves=render_curves,
         mix=render_mix,
         dialects=consort_mix.mixes if consort_mix is not None else None,
+        routing=routing,
     )
     return human_mid_path
 
@@ -322,6 +347,7 @@ def _write_outputs(
     events: _RenderEvents = _score_render_events(
         all_notes=all_notes, model=model, plan=plan, scoring=scoring, bl=bl,
     )
+    routing: SeatRouting | None = _seat_routing(events=events, plan=plan, formation=scoring.formation, bl=bl)
     note_path: Path = output_dir / f"{trace_name}.note"
     mid_path: Path = output_dir / f"{trace_name}.mid"
     note_writer.write_note(
@@ -344,6 +370,7 @@ def _write_outputs(
         path=mid_path,
         tempo_bpm=tempo,
         programs=events.programs,
+        routing=routing,
     )
     human_mid_path: Path | None = None
     if humanise_profile is not None:
@@ -353,6 +380,7 @@ def _write_outputs(
             humanise_profile=humanise_profile, humaniser=humaniser,
             consort_mix=consort_mix, phrase_grid=phrase_grid,
             mid_writer=mid_writer, write_sidecar=write_sidecar, formation=scoring.formation,
+            routing=routing,
         )
     _logger.info("wrote %s, %s and %s", note_path, mid_path, human_mid_path)
     return _OutputPaths(

@@ -15,11 +15,13 @@ import mido
 
 from common.note_event import NoteEvent as _Event, midi_name as _midi_name, note_decimal
 from humanisation.target import VoiceCurves
+from mix.duo_trades import SeatRouting
 from mix.instrument_mix import InstrumentMix
 from mix.resolve import MixPlan
 from theory.metre import bar_length as _bar_length
 from midi.subject_writer import _to_ticks, TICKS_PER_QUARTER
 from exordium.exordium_dialect import VoiceDialect, voice_dialect
+from exordium.exordium_seats import route_seats as _route_seats
 from exordium.exordium_shape import shape_for_render
 from exordium.exordium_ccrender import (
     _append_dynamic_cc,
@@ -101,6 +103,7 @@ def _build_mid(
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
     dialects: tuple[InstrumentMix, ...] | None = None,
+    routing: SeatRouting | None = None,
 ) -> "mido.MidiFile":
     """Build the MIDI file object from a raw event list -- the `.mid` render
     minus the disk write, split out (byte-neutral) so a test can capture the
@@ -130,12 +133,20 @@ def _build_mid(
     note_on=1; the cc/ks kind 0 only ever appears where a dialect asks for it). Chord roll
     (perf-render P4) only fires for dialects whose chord_roll_ms is positive
     (`exordium_dialect.roll_dialect`: every voice must agree) and only on block chords; no
-    shipped mix names a rolling target, so it is exercised by tests alone."""
+    shipped mix names a rolling target, so it is exercised by tests alone.
+
+    `routing` (a formation's trade pairs, `mix.duo_trades`) sends each line's notes to the (player, hand) seat it
+    holds, AFTER the per-line phrasing (which reads each line's lead/duck role), and gives each seat the level
+    ride of the line it carries; each seat is then held to the one-key rule a voice is. None (every formation
+    without `trades`): the bytes are unchanged."""
     assert mix is None or dialects is not None, (
         "a consort render (a MixPlan) was handed no dialects: every consort voice plays a patch, "
         "and a patch speaks a dialect -- pass the consort's instrument mixes as `dialects`")
     events = shape_for_render(events=events, curves=curves, mix=mix, dialects=dialects,
                               tempo_bpm=tempo_bpm, metre=metre)
+    if routing is not None:
+        events, mix = _route_seats(events=events, routing=routing, curves=curves, mix=mix, dialects=dialects,
+                                   programs=programs, metre=metre)
     mid = mido.MidiFile(type=1, ticks_per_beat=TICKS_PER_QUARTER)
     tempo_track = mido.MidiTrack()
     tempo_track.append(mido.MetaMessage(
@@ -176,6 +187,7 @@ def _write_mid(
     curves: dict[int, VoiceCurves] | None = None,
     mix: MixPlan | None = None,
     dialects: tuple[InstrumentMix, ...] | None = None,
+    routing: SeatRouting | None = None,
 ) -> None:
     """Write the `.mid` render to disk: build the MidiFile (`_build_mid`) then
     save it. The build/save split lets a test capture the MidiFile in memory
@@ -183,7 +195,7 @@ def _write_mid(
     bytes are unchanged (byte-neutral)."""
     mid = _build_mid(
         events=events, metre=metre, home_key=home_key, tempo_bpm=tempo_bpm,
-        programs=programs, curves=curves, mix=mix, dialects=dialects,
+        programs=programs, curves=curves, mix=mix, dialects=dialects, routing=routing,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(str(path))
@@ -210,6 +222,7 @@ class MidiWriter(typing.Protocol):
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
         dialects: tuple[InstrumentMix, ...] | None = None,
+        routing: SeatRouting | None = None,
     ) -> None: ...
 
 
@@ -229,11 +242,12 @@ class _RealMidiWriter:
         curves: dict[int, VoiceCurves] | None = None,
         mix: MixPlan | None = None,
         dialects: tuple[InstrumentMix, ...] | None = None,
+        routing: SeatRouting | None = None,
     ) -> None:
         _write_mid(
             events=events, metre=metre, home_key=home_key, path=path,
             tempo_bpm=tempo_bpm, programs=programs,
-            curves=curves, mix=mix, dialects=dialects,
+            curves=curves, mix=mix, dialects=dialects, routing=routing,
         )
 
 

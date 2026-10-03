@@ -33,6 +33,10 @@ class Formation:
     # The HAND-OFF MARK SHARES the plan draws from (nvoice_parts.md S4.3; the trio's, ruling (B) 2026-10-02: Bach's own
     # trio shares, the census's): (mark, share) pairs, the rest seamless. Empty: the formation draws no mark.
     handoff_marks: tuple[tuple[str, float], ...] = ()
+    # The TRADE PAIRS (two harpsichords, step 2; `mix.duo_trades`): two parts on different two-part bodies at the same
+    # place in their bodies' order, whose lines the two players' like hands exchange at subject entries. Empty: every
+    # line stays on its own player for the whole piece.
+    trades: tuple[tuple[str, str], ...] = ()
 
     def index(self, part: str) -> int:
         """The part's index (= its track, = the engine's voice)."""

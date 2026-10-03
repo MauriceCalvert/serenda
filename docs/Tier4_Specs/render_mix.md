@@ -824,7 +824,9 @@ solo (single-actuator) bodies:
 - **B3** every solo voice's duck is false (§4.1).
 
 Everywhere else each voice keeps its authored `mix`, its seat and its duck -- a consort of keyboards only too
-(operator ruling 2026-10-03, `harpsichord_duo_4`: two harpsichords, no accompanist). Two keyboards beside a
+(operator ruling 2026-10-03, `harpsichord_duo_4`: two harpsichords, no accompanist; its lines TRADE between the
+players' like hands at subject entries, routed in the MIDI build after each line's phrasing, each seat's level ride
+the ride of the line it carries -- `src/mix/duo_trades.py`, the formation's `trades`). Two keyboards beside a
 solo instrument are refused. Both dB values above are read from `data/humanisation/balance.yaml`
 (`mix/balance_house.py`), not written in the rules' code (operator ruling 2026-09-18); they stay
 GLOBAL, so no consort authors either. Of these fields only the mix is keyed by the temperament certificate, and
