@@ -25,7 +25,8 @@ suites:
   # A partita opens more freely (a prelude) before the dance movements -- a freer
   # ordering than the fixed suite.
   partita: [prelude, allemande, sarabande, gavotte]
-  # florence: a tender consort suite conceived for alto recorder + bass viol (both
+  # florence: a tender consort suite conceived for alto recorder + bass viol (both -- the florence CONSORT is
+  # four players since 2026-10-03, so this parked suite would need its own duo binding to un-park;
   # soft, intimate voices), bound by the `florence` consort so every movement is
   # scored for that pair (compass clamp + GM programs). Allemande (flowing) -
   # Sarabande (weighted lament) - Sicilienne (pastoral 6/8 lilt) - Gigue (lively

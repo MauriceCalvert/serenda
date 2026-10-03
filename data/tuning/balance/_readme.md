@@ -28,6 +28,8 @@ and its spectral centroid.
   its patch -- VCSL's bass recorder -- samples to 79). C_6 parts: +2.2 / +0.7 / -9.8 / -13.8 dB.
 - `recorder_quartet.yaml` -- the same probe after the recorders were regulated to one 6 dB rise
   (`../regulation/vcsl_recorder_*.yaml`) and the seat and shelf deleted: +1.6 / -2.0 / -4.8 / -6.3 dB.
+- `florence.yaml` -- 2026-10-03, the new florence (soprano, alto, bass recorder, bass viol) against its fugue4 C 6:
+  recorders -2.1 / -1.8 / -2.4, viol -4.5 dB; pitch within ~7 cents. The operator: "the consort is really good".
 - (quadro, 2026-10-03: measured -- the viola 12 dB under, pitch in tune -- then the consort was DELETED on the
   operator's ear, "it's the consort"; the record went with it, the numbers are in the log.)
 

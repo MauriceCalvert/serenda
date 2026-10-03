@@ -11,6 +11,14 @@ key:
     offsets_cents: [11.73, 1.955, 3.91, 5.865, 1.955, 9.775, 0.0, 7.82, 3.91, 0.0, 7.82, 3.91]
   voices:
   - index: 0
+    mix: recorder_soprano
+    compass: [72, 95]
+    fx_source: src/publisher/fx_sources/recorder_soprano.rpp
+    fx_source_sha256: 052c762e4a1015690d19b877109c203129f883e7effec6d217a3e9500e3b57b1
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 4f7cf652f92fa60107dd37c11a4d1f4d9366de257b8ba24c710b75f5a0b51499}
+  - index: 1
     mix: recorder_alto
     compass: [65, 91]
     fx_source: src/publisher/fx_sources/recorder_alto.rpp
@@ -18,7 +26,15 @@ key:
     patches:
     - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (regulated)
         (werck3 on C).sfz', sha256: 3ade233400376631fa1077d824b26081cc71572ab0d2ecaa6cd6970cf6e07ac8}
-  - index: 1
+  - index: 2
+    mix: recorder_bass
+    compass: [53, 76]
+    fx_source: src/publisher/fx_sources/recorder_bass.rpp
+    fx_source_sha256: 422b13099082ce58176be88776495e7afe81d411a05fd3f873748c450790427c
+    patches:
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3f3b7e96b7c41d64ece7b7a8e9618ed8ff38c9f438b574de6b2ba20059479786}
+  - index: 3
     mix: viol_bass
     compass: [38, 72]
     fx_source: src/publisher/fx_sources/viol_bass.rpp
@@ -28,14 +44,24 @@ key:
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.41
+  a4_hz: 415.844
   bands:
-  - {low: 65, slope: 1.00758, slope_se: 1.0e-05, fit_rms_cents: 0.0462, pairs: 480}
-  - {low: 77, slope: 1.00185, slope_se: 0.0, fit_rms_cents: 0.0146, pairs: 480}
-  - {low: 80, slope: 1.00188, slope_se: 0.0, fit_rms_cents: 0.0122, pairs: 480}
+  - {low: 72, slope: 1.00182, slope_se: 1.0e-05, fit_rms_cents: 0.0191, pairs: 480}
+  - {low: 84, slope: 1.00128, slope_se: 1.0e-05, fit_rms_cents: 0.0141, pairs: 480}
 - index: 1
-  a4_hz: 416.472
+  a4_hz: 415.47
   bands:
-  - {low: 38, slope: 0.92425, slope_se: 0.03648, fit_rms_cents: 0.7316, pairs: 480}
-  - {low: 50, slope: 1.03198, slope_se: 0.03638, fit_rms_cents: 0.9316, pairs: 480}
-  - {low: 61, slope: 1.00093, slope_se: 0.03582, fit_rms_cents: 0.7559, pairs: 480}
+  - {low: 65, slope: 1.00694, slope_se: 1.0e-05, fit_rms_cents: 0.0446, pairs: 480}
+  - {low: 77, slope: 1.00149, slope_se: 0.0, fit_rms_cents: 0.0148, pairs: 480}
+  - {low: 80, slope: 1.00167, slope_se: 0.0, fit_rms_cents: 0.0126, pairs: 480}
+- index: 2
+  a4_hz: 414.701
+  bands:
+  - {low: 53, slope: 1.00525, slope_se: 1.0e-05, fit_rms_cents: 0.0229, pairs: 480}
+  - {low: 65, slope: 1.0, slope_se: 1.0e-05, fit_rms_cents: 0.0103, pairs: 480}
+- index: 3
+  a4_hz: 416.413
+  bands:
+  - {low: 38, slope: 1.03379, slope_se: 0.03642, fit_rms_cents: 0.8055, pairs: 480}
+  - {low: 50, slope: 1.00374, slope_se: 0.03625, fit_rms_cents: 0.6643, pairs: 480}
+  - {low: 61, slope: 0.95477, slope_se: 0.03579, fit_rms_cents: 0.7178, pairs: 480}

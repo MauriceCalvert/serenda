@@ -495,7 +495,7 @@ the body data of both formations.
 | `keyboard_4_rh` | 1 (four parts; the inner parts on the right hand) | harpsichord4 |
 | `one_player_2` | 1 (two parts, no actuator named) | violin_duo, harp |
 | `obbligato_1` | 2 (a solo; two hands of one keyboard) | flute_harpsichord |
-| `duo_2` | 2 (two single-line players, no home group) | florence, flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
+| `duo_2` | 2 (two single-line players, no home group) | flute_cello, oboe_violone, recorder_alto_bassoon, recorder_duo, violin_cello, violin_solo |
 | `trio_3` | 3 (three single-line players, no home group) | recorder_trio, wind_trio |
 | `solo_1` | 1 (one single-line part) | cello_solo, violin_unaccompanied |
 

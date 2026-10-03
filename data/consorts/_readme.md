@@ -28,7 +28,7 @@ naming the path (`validate_consort_libraries`). The voice COUNT must equal the s
 A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument to every part --
 one polyphonic player -- and seats each part on a hand: the foundation on `left_hand`, every other
 part on `right_hand` (its formation's parts are `band: body`, so the hands wander and plan in the
-keyboard's union band). A duo/consort (`violin_cello`, `florence`) binds one instrument per part,
+keyboard's union band). A duo/consort (`violin_cello`, `recorder_quartet`) binds one instrument per part,
 each its own player in its own compass. The ORGAN TRIO (`organ_trio`, stage O) binds ONE instrument,
 `organ_two_manual`, to three players: each row seats its part on its own actuator (manual I, manual II, the
 pedal), and the formation makes each a separate body -- three single-line players on one organ, none a keyboard
@@ -99,12 +99,13 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
-| every duo (`violin_cello`, `flute_cello`, `florence`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
+| every duo (`violin_cello`, `flute_cello`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `organ_trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
 | `harpsichord4_woven` (keyboard_4_woven: four one-part bodies on one harpsichord, the inner two on either hand, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `organ4_woven` (organ_4_woven: four one-part bodies on one two-manual organ with pedal, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `florence` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harpsichord_duo_4` (keyboard_duo_4: TWO harpsichords, two parts each; keyboards only, so no accompanist, 2026-10-03) | -0.5 / -0.5 / +0.5 / +0.5 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harpsichord4_hands` (keyboard_4_hands: ONE harpsichordist, two hands, every vertical within reach; one keyboard body spread by register, S1; 2026-10-03) | +0.35 / +0.12 / -0.12 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |

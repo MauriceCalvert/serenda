@@ -1,0 +1,1380 @@
+consort: florence
+human_mid: output\florence\C_6\fugue4_C_6.human.mid
+sampled_ranges:
+  recorder_soprano:
+  - 72
+  - 98
+  recorder_alto:
+  - 65
+  - 91
+  recorder_bass:
+  - 53
+  - 79
+  viol_bass:
+  - 36
+  - 81
+passes: 2
+period_s: 2.5
+hold_s: 1.0
+shared_keys:
+- 72
+- 73
+- 74
+- 75
+- 76
+- 77
+- 78
+- 79
+velocities:
+- 54
+- 55
+- 57
+- 64
+reference_velocity: 64
+voices:
+- voice: recorder_soprano
+  patch_offset_db: -1.31
+  shared_centroid_hz: 665
+  consort_seat_db: 0.0
+  db_per_velocity: 0.2937
+  register_curve:
+    72:
+      lufs: -36.59
+      centroid_hz: 510
+      cents: -2.5
+      vibrato_cents: 3.5
+      noise_share: 0.0001
+    73:
+      lufs: -36.58
+      centroid_hz: 538
+      cents: -2.6
+      vibrato_cents: 3.9
+      noise_share: 0.0001
+    74:
+      lufs: -36.07
+      centroid_hz: 692
+      cents: 2.0
+      vibrato_cents: 2.3
+      noise_share: 0.0004
+    75:
+      lufs: -36.08
+      centroid_hz: 724
+      cents: 2.2
+      vibrato_cents: 2.8
+      noise_share: 0.0004
+    76:
+      lufs: -35.58
+      centroid_hz: 673
+      cents: 3.0
+      vibrato_cents: 2.5
+      noise_share: 0.0002
+    77:
+      lufs: -35.57
+      centroid_hz: 718
+      cents: 3.1
+      vibrato_cents: 2.3
+      noise_share: 0.0002
+    78:
+      lufs: -35.17
+      centroid_hz: 711
+      cents: 4.5
+      vibrato_cents: 2.2
+      noise_share: 0.0001
+    79:
+      lufs: -35.08
+      centroid_hz: 756
+      cents: 5.1
+      vibrato_cents: 2.0
+      noise_share: 0.0001
+    80:
+      lufs: -34.73
+      centroid_hz: 869
+      cents: 2.1
+      vibrato_cents: 1.7
+      noise_share: 0.0003
+    81:
+      lufs: -34.58
+      centroid_hz: 917
+      cents: 1.9
+      vibrato_cents: 1.6
+      noise_share: 0.0002
+    82:
+      lufs: -34.09
+      centroid_hz: 890
+      cents: 5.6
+      vibrato_cents: 4.4
+      noise_share: 0.0001
+    83:
+      lufs: -34.08
+      centroid_hz: 941
+      cents: 5.9
+      vibrato_cents: 4.3
+      noise_share: 0.0001
+    84:
+      lufs: -33.73
+      centroid_hz: 1000
+      cents: 0.7
+      vibrato_cents: 1.6
+      noise_share: 0.0001
+    85:
+      lufs: -33.57
+      centroid_hz: 1053
+      cents: 0.5
+      vibrato_cents: 1.6
+      noise_share: 0.0001
+    86:
+      lufs: -33.22
+      centroid_hz: 1113
+      cents: 5.6
+      vibrato_cents: 1.4
+      noise_share: 0.0002
+    87:
+      lufs: -33.07
+      centroid_hz: 1181
+      cents: 4.8
+      vibrato_cents: 1.7
+      noise_share: 0.0002
+    88:
+      lufs: -32.89
+      centroid_hz: 1589
+      cents: 0.3
+      vibrato_cents: 2.4
+      noise_share: 0.002
+    89:
+      lufs: -32.55
+      centroid_hz: 1691
+      cents: 0.3
+      vibrato_cents: 2.4
+      noise_share: 0.002
+    90:
+      lufs: -32.36
+      centroid_hz: 1575
+      cents: -0.9
+      vibrato_cents: 1.7
+      noise_share: 0.0018
+    91:
+      lufs: -32.06
+      centroid_hz: 1505
+      cents: 3.0
+      vibrato_cents: 1.3
+      noise_share: 0.0002
+    92:
+      lufs: -31.82
+      centroid_hz: 1591
+      cents: 3.4
+      vibrato_cents: 1.3
+      noise_share: 0.0002
+    93:
+      lufs: -30.94
+      centroid_hz: 1683
+      cents: 9.8
+      vibrato_cents: 0.8
+      noise_share: 0.0016
+    94:
+      lufs: -30.98
+      centroid_hz: 1792
+      cents: 10.0
+      vibrato_cents: 1.0
+      noise_share: 0.0016
+    95:
+      lufs: -31.08
+      centroid_hz: 1894
+      cents: 10.1
+      vibrato_cents: 1.0
+      noise_share: 0.0017
+    96:
+      lufs: -30.9
+      centroid_hz: 2014
+      cents: 8.6
+      vibrato_cents: 1.2
+      noise_share: 0.0034
+    97:
+      lufs: -30.57
+      centroid_hz: 2121
+      cents: 8.9
+      vibrato_cents: 1.3
+      noise_share: 0.0032
+    98:
+      lufs: -30.21
+      centroid_hz: 2248
+      cents: 9.1
+      vibrato_cents: 1.5
+      noise_share: 0.003
+  shared:
+    54:
+      72:
+        raw_lufs: -39.54
+        consort_lufs: -39.54
+        raw_centroid_hz: 510
+      73:
+        raw_lufs: -39.53
+        consort_lufs: -39.53
+        raw_centroid_hz: 538
+      74:
+        raw_lufs: -39.03
+        consort_lufs: -39.03
+        raw_centroid_hz: 692
+      75:
+        raw_lufs: -39.03
+        consort_lufs: -39.03
+        raw_centroid_hz: 724
+      76:
+        raw_lufs: -38.53
+        consort_lufs: -38.53
+        raw_centroid_hz: 673
+      77:
+        raw_lufs: -38.53
+        consort_lufs: -38.53
+        raw_centroid_hz: 718
+      78:
+        raw_lufs: -38.12
+        consort_lufs: -38.12
+        raw_centroid_hz: 711
+      79:
+        raw_lufs: -38.03
+        consort_lufs: -38.03
+        raw_centroid_hz: 756
+    55:
+      72:
+        raw_lufs: -39.22
+        consort_lufs: -39.22
+        raw_centroid_hz: 510
+      73:
+        raw_lufs: -39.21
+        consort_lufs: -39.21
+        raw_centroid_hz: 538
+      74:
+        raw_lufs: -38.71
+        consort_lufs: -38.71
+        raw_centroid_hz: 692
+      75:
+        raw_lufs: -38.71
+        consort_lufs: -38.71
+        raw_centroid_hz: 724
+      76:
+        raw_lufs: -38.21
+        consort_lufs: -38.21
+        raw_centroid_hz: 673
+      77:
+        raw_lufs: -38.21
+        consort_lufs: -38.21
+        raw_centroid_hz: 718
+      78:
+        raw_lufs: -37.8
+        consort_lufs: -37.8
+        raw_centroid_hz: 711
+      79:
+        raw_lufs: -37.71
+        consort_lufs: -37.71
+        raw_centroid_hz: 756
+    57:
+      72:
+        raw_lufs: -38.6
+        consort_lufs: -38.6
+        raw_centroid_hz: 510
+      73:
+        raw_lufs: -38.59
+        consort_lufs: -38.59
+        raw_centroid_hz: 538
+      74:
+        raw_lufs: -38.09
+        consort_lufs: -38.09
+        raw_centroid_hz: 692
+      75:
+        raw_lufs: -38.09
+        consort_lufs: -38.09
+        raw_centroid_hz: 724
+      76:
+        raw_lufs: -37.59
+        consort_lufs: -37.59
+        raw_centroid_hz: 673
+      77:
+        raw_lufs: -37.59
+        consort_lufs: -37.59
+        raw_centroid_hz: 718
+      78:
+        raw_lufs: -37.18
+        consort_lufs: -37.18
+        raw_centroid_hz: 711
+      79:
+        raw_lufs: -37.09
+        consort_lufs: -37.09
+        raw_centroid_hz: 756
+    64:
+      72:
+        raw_lufs: -36.59
+        consort_lufs: -36.59
+        raw_centroid_hz: 510
+      73:
+        raw_lufs: -36.58
+        consort_lufs: -36.58
+        raw_centroid_hz: 538
+      74:
+        raw_lufs: -36.07
+        consort_lufs: -36.07
+        raw_centroid_hz: 692
+      75:
+        raw_lufs: -36.08
+        consort_lufs: -36.08
+        raw_centroid_hz: 724
+      76:
+        raw_lufs: -35.58
+        consort_lufs: -35.58
+        raw_centroid_hz: 673
+      77:
+        raw_lufs: -35.57
+        consort_lufs: -35.57
+        raw_centroid_hz: 718
+      78:
+        raw_lufs: -35.17
+        consort_lufs: -35.17
+        raw_centroid_hz: 711
+      79:
+        raw_lufs: -35.08
+        consort_lufs: -35.08
+        raw_centroid_hz: 756
+  c6:
+    notes: 183
+    sounding_s: 50.47
+    median_velocity: 54
+    median_key: 84
+    velocity_db: -2.94
+    register_db: 2.11
+- voice: recorder_alto
+  patch_offset_db: 0.5
+  shared_centroid_hz: 664
+  consort_seat_db: 0.0
+  db_per_velocity: 0.2937
+  register_curve:
+    65:
+      lufs: -36.61
+      centroid_hz: 696
+      cents: 2.1
+      vibrato_cents: 4.6
+      noise_share: 0.0021
+    66:
+      lufs: -36.58
+      centroid_hz: 742
+      cents: 1.9
+      vibrato_cents: 4.5
+      noise_share: 0.0021
+    67:
+      lufs: -35.95
+      centroid_hz: 544
+      cents: -1.0
+      vibrato_cents: 3.5
+      noise_share: 0.001
+    68:
+      lufs: -35.86
+      centroid_hz: 583
+      cents: 0.2
+      vibrato_cents: 3.4
+      noise_share: 0.0009
+    69:
+      lufs: -35.79
+      centroid_hz: 626
+      cents: 1.4
+      vibrato_cents: 3.5
+      noise_share: 0.0009
+    70:
+      lufs: -35.19
+      centroid_hz: 451
+      cents: -1.0
+      vibrato_cents: 3.0
+      noise_share: 0.0001
+    71:
+      lufs: -35.27
+      centroid_hz: 478
+      cents: -0.9
+      vibrato_cents: 2.9
+      noise_share: 0.0001
+    72:
+      lufs: -34.77
+      centroid_hz: 505
+      cents: -5.3
+      vibrato_cents: 3.5
+      noise_share: 0.0004
+    73:
+      lufs: -34.75
+      centroid_hz: 532
+      cents: -4.1
+      vibrato_cents: 3.2
+      noise_share: 0.0004
+    74:
+      lufs: -34.62
+      centroid_hz: 719
+      cents: -6.9
+      vibrato_cents: 4.7
+      noise_share: 0.0013
+    75:
+      lufs: -34.21
+      centroid_hz: 740
+      cents: -6.6
+      vibrato_cents: 4.6
+      noise_share: 0.0012
+    76:
+      lufs: -33.71
+      centroid_hz: 631
+      cents: 0.6
+      vibrato_cents: 0.9
+      noise_share: 0.0001
+    77:
+      lufs: -33.71
+      centroid_hz: 671
+      cents: 0.6
+      vibrato_cents: 0.8
+      noise_share: 0.0001
+    78:
+      lufs: -33.29
+      centroid_hz: 735
+      cents: 7.8
+      vibrato_cents: 1.5
+      noise_share: 0.0002
+    79:
+      lufs: -33.17
+      centroid_hz: 781
+      cents: 8.3
+      vibrato_cents: 1.4
+      noise_share: 0.0002
+    80:
+      lufs: -32.87
+      centroid_hz: 793
+      cents: 1.9
+      vibrato_cents: 2.1
+      noise_share: 0.0001
+    81:
+      lufs: -32.67
+      centroid_hz: 838
+      cents: 1.8
+      vibrato_cents: 2.0
+      noise_share: 0.0001
+    82:
+      lufs: -32.15
+      centroid_hz: 1006
+      cents: -1.7
+      vibrato_cents: 1.7
+      noise_share: 0.0003
+    83:
+      lufs: -32.14
+      centroid_hz: 1057
+      cents: -1.4
+      vibrato_cents: 1.7
+      noise_share: 0.0003
+    84:
+      lufs: -31.7
+      centroid_hz: 1002
+      cents: -1.4
+      vibrato_cents: 1.7
+      noise_share: 0.0001
+    85:
+      lufs: -31.62
+      centroid_hz: 1056
+      cents: -1.1
+      vibrato_cents: 1.8
+      noise_share: 0.0001
+    86:
+      lufs: -31.38
+      centroid_hz: 1276
+      cents: 4.4
+      vibrato_cents: 2.7
+      noise_share: 0.0008
+    87:
+      lufs: -31.09
+      centroid_hz: 1337
+      cents: 4.3
+      vibrato_cents: 2.5
+      noise_share: 0.0007
+    88:
+      lufs: -30.78
+      centroid_hz: 1263
+      cents: 3.4
+      vibrato_cents: 0.7
+      noise_share: 0.0001
+    89:
+      lufs: -30.56
+      centroid_hz: 1345
+      cents: 3.3
+      vibrato_cents: 1.2
+      noise_share: 0.0001
+    90:
+      lufs: -30.37
+      centroid_hz: 1418
+      cents: 3.2
+      vibrato_cents: 1.3
+      noise_share: 0.0002
+    91:
+      lufs: -30.12
+      centroid_hz: 1511
+      cents: 3.2
+      vibrato_cents: 1.3
+      noise_share: 0.0002
+  shared:
+    54:
+      72:
+        raw_lufs: -37.72
+        consort_lufs: -37.72
+        raw_centroid_hz: 505
+      73:
+        raw_lufs: -37.7
+        consort_lufs: -37.7
+        raw_centroid_hz: 532
+      74:
+        raw_lufs: -37.57
+        consort_lufs: -37.57
+        raw_centroid_hz: 719
+      75:
+        raw_lufs: -37.16
+        consort_lufs: -37.16
+        raw_centroid_hz: 740
+      76:
+        raw_lufs: -36.66
+        consort_lufs: -36.66
+        raw_centroid_hz: 631
+      77:
+        raw_lufs: -36.66
+        consort_lufs: -36.66
+        raw_centroid_hz: 671
+      78:
+        raw_lufs: -36.24
+        consort_lufs: -36.24
+        raw_centroid_hz: 735
+      79:
+        raw_lufs: -36.13
+        consort_lufs: -36.13
+        raw_centroid_hz: 781
+    55:
+      72:
+        raw_lufs: -37.41
+        consort_lufs: -37.41
+        raw_centroid_hz: 505
+      73:
+        raw_lufs: -37.39
+        consort_lufs: -37.39
+        raw_centroid_hz: 532
+      74:
+        raw_lufs: -37.25
+        consort_lufs: -37.25
+        raw_centroid_hz: 719
+      75:
+        raw_lufs: -36.84
+        consort_lufs: -36.84
+        raw_centroid_hz: 740
+      76:
+        raw_lufs: -36.34
+        consort_lufs: -36.34
+        raw_centroid_hz: 631
+      77:
+        raw_lufs: -36.34
+        consort_lufs: -36.34
+        raw_centroid_hz: 671
+      78:
+        raw_lufs: -35.93
+        consort_lufs: -35.93
+        raw_centroid_hz: 735
+      79:
+        raw_lufs: -35.81
+        consort_lufs: -35.81
+        raw_centroid_hz: 781
+    57:
+      72:
+        raw_lufs: -36.78
+        consort_lufs: -36.78
+        raw_centroid_hz: 505
+      73:
+        raw_lufs: -36.77
+        consort_lufs: -36.77
+        raw_centroid_hz: 532
+      74:
+        raw_lufs: -36.63
+        consort_lufs: -36.63
+        raw_centroid_hz: 719
+      75:
+        raw_lufs: -36.22
+        consort_lufs: -36.22
+        raw_centroid_hz: 740
+      76:
+        raw_lufs: -35.72
+        consort_lufs: -35.72
+        raw_centroid_hz: 631
+      77:
+        raw_lufs: -35.72
+        consort_lufs: -35.72
+        raw_centroid_hz: 671
+      78:
+        raw_lufs: -35.31
+        consort_lufs: -35.31
+        raw_centroid_hz: 735
+      79:
+        raw_lufs: -35.19
+        consort_lufs: -35.19
+        raw_centroid_hz: 781
+    64:
+      72:
+        raw_lufs: -34.77
+        consort_lufs: -34.77
+        raw_centroid_hz: 505
+      73:
+        raw_lufs: -34.75
+        consort_lufs: -34.75
+        raw_centroid_hz: 532
+      74:
+        raw_lufs: -34.62
+        consort_lufs: -34.62
+        raw_centroid_hz: 719
+      75:
+        raw_lufs: -34.21
+        consort_lufs: -34.21
+        raw_centroid_hz: 740
+      76:
+        raw_lufs: -33.71
+        consort_lufs: -33.71
+        raw_centroid_hz: 631
+      77:
+        raw_lufs: -33.71
+        consort_lufs: -33.71
+        raw_centroid_hz: 671
+      78:
+        raw_lufs: -33.29
+        consort_lufs: -33.29
+        raw_centroid_hz: 735
+      79:
+        raw_lufs: -33.17
+        consort_lufs: -33.17
+        raw_centroid_hz: 781
+  c6:
+    notes: 178
+    sounding_s: 48.89
+    median_velocity: 55
+    median_key: 76
+    velocity_db: -2.64
+    register_db: 0.32
+- voice: recorder_bass
+  patch_offset_db: 3.57
+  shared_centroid_hz: 628
+  consort_seat_db: 0.0
+  db_per_velocity: 0.2937
+  register_curve:
+    53:
+      lufs: -36.97
+      centroid_hz: 384
+      cents: -7.9
+      vibrato_cents: 3.4
+      noise_share: 0.0001
+    54:
+      lufs: -36.78
+      centroid_hz: 406
+      cents: -7.8
+      vibrato_cents: 3.3
+      noise_share: 0.0002
+    55:
+      lufs: -36.57
+      centroid_hz: 434
+      cents: -7.7
+      vibrato_cents: 3.1
+      noise_share: 0.0001
+    56:
+      lufs: -35.95
+      centroid_hz: 403
+      cents: 15.4
+      vibrato_cents: 3.0
+      noise_share: 0.0034
+    57:
+      lufs: -36.03
+      centroid_hz: 423
+      cents: 15.9
+      vibrato_cents: 2.7
+      noise_share: 0.0047
+    58:
+      lufs: -35.48
+      centroid_hz: 269
+      cents: -8.5
+      vibrato_cents: 6.4
+      noise_share: 0.0014
+    59:
+      lufs: -35.49
+      centroid_hz: 280
+      cents: -8.8
+      vibrato_cents: 6.8
+      noise_share: 0.0013
+    60:
+      lufs: -34.99
+      centroid_hz: 420
+      cents: -0.9
+      vibrato_cents: 3.3
+      noise_share: 0.0016
+    61:
+      lufs: -34.94
+      centroid_hz: 432
+      cents: -0.3
+      vibrato_cents: 4.1
+      noise_share: 0.0012
+    62:
+      lufs: -34.38
+      centroid_hz: 303
+      cents: 1.9
+      vibrato_cents: 4.1
+      noise_share: 0.0007
+    63:
+      lufs: -34.39
+      centroid_hz: 322
+      cents: 1.7
+      vibrato_cents: 4.2
+      noise_share: 0.0007
+    64:
+      lufs: -33.96
+      centroid_hz: 326
+      cents: -3.3
+      vibrato_cents: 2.5
+      noise_share: 0.0005
+    65:
+      lufs: -33.85
+      centroid_hz: 347
+      cents: -3.8
+      vibrato_cents: 2.4
+      noise_share: 0.0005
+    66:
+      lufs: -33.29
+      centroid_hz: 386
+      cents: -0.5
+      vibrato_cents: 1.1
+      noise_share: 0.0007
+    67:
+      lufs: -33.3
+      centroid_hz: 409
+      cents: -0.5
+      vibrato_cents: 1.1
+      noise_share: 0.0007
+    68:
+      lufs: -32.79
+      centroid_hz: 401
+      cents: -2.3
+      vibrato_cents: 1.9
+      noise_share: 0.0001
+    69:
+      lufs: -32.76
+      centroid_hz: 424
+      cents: -2.0
+      vibrato_cents: 1.7
+      noise_share: 0.0001
+    70:
+      lufs: -32.25
+      centroid_hz: 442
+      cents: -2.2
+      vibrato_cents: 1.5
+      noise_share: 0.0001
+    71:
+      lufs: -32.21
+      centroid_hz: 467
+      cents: -2.3
+      vibrato_cents: 1.5
+      noise_share: 0.0001
+    72:
+      lufs: -31.68
+      centroid_hz: 498
+      cents: -4.4
+      vibrato_cents: 1.2
+      noise_share: 0.0
+    73:
+      lufs: -31.67
+      centroid_hz: 524
+      cents: -4.2
+      vibrato_cents: 1.2
+      noise_share: 0.0
+    74:
+      lufs: -31.16
+      centroid_hz: 617
+      cents: -4.6
+      vibrato_cents: 0.9
+      noise_share: 0.0004
+    75:
+      lufs: -31.12
+      centroid_hz: 655
+      cents: -4.3
+      vibrato_cents: 0.8
+      noise_share: 0.0004
+    76:
+      lufs: -30.62
+      centroid_hz: 623
+      cents: 0.4
+      vibrato_cents: 1.4
+      noise_share: 0.0001
+    77:
+      lufs: -30.57
+      centroid_hz: 663
+      cents: -0.0
+      vibrato_cents: 1.4
+      noise_share: 0.0001
+    78:
+      lufs: -30.51
+      centroid_hz: 699
+      cents: -0.2
+      vibrato_cents: 1.5
+      noise_share: 0.0001
+    79:
+      lufs: -30.39
+      centroid_hz: 744
+      cents: -0.4
+      vibrato_cents: 1.9
+      noise_share: 0.0001
+  shared:
+    54:
+      72:
+        raw_lufs: -34.64
+        consort_lufs: -34.64
+        raw_centroid_hz: 498
+      73:
+        raw_lufs: -34.62
+        consort_lufs: -34.62
+        raw_centroid_hz: 524
+      74:
+        raw_lufs: -34.11
+        consort_lufs: -34.11
+        raw_centroid_hz: 617
+      75:
+        raw_lufs: -34.08
+        consort_lufs: -34.08
+        raw_centroid_hz: 655
+      76:
+        raw_lufs: -33.57
+        consort_lufs: -33.57
+        raw_centroid_hz: 623
+      77:
+        raw_lufs: -33.52
+        consort_lufs: -33.52
+        raw_centroid_hz: 663
+      78:
+        raw_lufs: -33.46
+        consort_lufs: -33.46
+        raw_centroid_hz: 699
+      79:
+        raw_lufs: -33.34
+        consort_lufs: -33.34
+        raw_centroid_hz: 744
+    55:
+      72:
+        raw_lufs: -34.32
+        consort_lufs: -34.32
+        raw_centroid_hz: 498
+      73:
+        raw_lufs: -34.3
+        consort_lufs: -34.3
+        raw_centroid_hz: 524
+      74:
+        raw_lufs: -33.79
+        consort_lufs: -33.79
+        raw_centroid_hz: 617
+      75:
+        raw_lufs: -33.76
+        consort_lufs: -33.76
+        raw_centroid_hz: 655
+      76:
+        raw_lufs: -33.25
+        consort_lufs: -33.25
+        raw_centroid_hz: 623
+      77:
+        raw_lufs: -33.2
+        consort_lufs: -33.2
+        raw_centroid_hz: 663
+      78:
+        raw_lufs: -33.14
+        consort_lufs: -33.14
+        raw_centroid_hz: 699
+      79:
+        raw_lufs: -33.02
+        consort_lufs: -33.02
+        raw_centroid_hz: 744
+    57:
+      72:
+        raw_lufs: -33.7
+        consort_lufs: -33.7
+        raw_centroid_hz: 498
+      73:
+        raw_lufs: -33.68
+        consort_lufs: -33.68
+        raw_centroid_hz: 524
+      74:
+        raw_lufs: -33.17
+        consort_lufs: -33.17
+        raw_centroid_hz: 617
+      75:
+        raw_lufs: -33.14
+        consort_lufs: -33.14
+        raw_centroid_hz: 655
+      76:
+        raw_lufs: -32.63
+        consort_lufs: -32.63
+        raw_centroid_hz: 623
+      77:
+        raw_lufs: -32.58
+        consort_lufs: -32.58
+        raw_centroid_hz: 663
+      78:
+        raw_lufs: -32.52
+        consort_lufs: -32.52
+        raw_centroid_hz: 699
+      79:
+        raw_lufs: -32.4
+        consort_lufs: -32.4
+        raw_centroid_hz: 744
+    64:
+      72:
+        raw_lufs: -31.68
+        consort_lufs: -31.68
+        raw_centroid_hz: 498
+      73:
+        raw_lufs: -31.67
+        consort_lufs: -31.67
+        raw_centroid_hz: 524
+      74:
+        raw_lufs: -31.16
+        consort_lufs: -31.16
+        raw_centroid_hz: 617
+      75:
+        raw_lufs: -31.12
+        consort_lufs: -31.12
+        raw_centroid_hz: 655
+      76:
+        raw_lufs: -30.62
+        consort_lufs: -30.62
+        raw_centroid_hz: 623
+      77:
+        raw_lufs: -30.57
+        consort_lufs: -30.57
+        raw_centroid_hz: 663
+      78:
+        raw_lufs: -30.51
+        consort_lufs: -30.51
+        raw_centroid_hz: 699
+      79:
+        raw_lufs: -30.39
+        consort_lufs: -30.39
+        raw_centroid_hz: 744
+  c6:
+    notes: 164
+    sounding_s: 48.43
+    median_velocity: 54
+    median_key: 64
+    velocity_db: -2.94
+    register_db: -3.0
+- voice: viol_bass
+  patch_offset_db: -2.76
+  shared_centroid_hz: 1642
+  consort_seat_db: 0.0
+  db_per_velocity: 0.3447
+  register_curve:
+    36:
+      lufs: -38.57
+      centroid_hz: 139
+      cents: 0.8
+      vibrato_cents: 4.3
+      noise_share: 0.0115
+    37:
+      lufs: -38.52
+      centroid_hz: 147
+      cents: 0.1
+      vibrato_cents: 4.0
+      noise_share: 0.0019
+    38:
+      lufs: -38.46
+      centroid_hz: 157
+      cents: 3.3
+      vibrato_cents: 3.5
+      noise_share: 0.0024
+    39:
+      lufs: -38.14
+      centroid_hz: 167
+      cents: -2.6
+      vibrato_cents: 3.4
+      noise_share: 0.0022
+    40:
+      lufs: -37.79
+      centroid_hz: 178
+      cents: -0.9
+      vibrato_cents: 3.2
+      noise_share: 0.0013
+    41:
+      lufs: -37.39
+      centroid_hz: 191
+      cents: 6.9
+      vibrato_cents: 2.9
+      noise_share: 0.0048
+    42:
+      lufs: -37.87
+      centroid_hz: 202
+      cents: 0.7
+      vibrato_cents: 2.5
+      noise_share: 0.0012
+    43:
+      lufs: -37.27
+      centroid_hz: 234
+      cents: 11.8
+      vibrato_cents: 1.3
+      noise_share: 0.0014
+    44:
+      lufs: -37.31
+      centroid_hz: 246
+      cents: 8.2
+      vibrato_cents: 1.2
+      noise_share: 0.0012
+    45:
+      lufs: -37.14
+      centroid_hz: 260
+      cents: 11.9
+      vibrato_cents: 1.1
+      noise_share: 0.0013
+    46:
+      lufs: -36.99
+      centroid_hz: 275
+      cents: 9.3
+      vibrato_cents: 1.2
+      noise_share: 0.0013
+    47:
+      lufs: -35.96
+      centroid_hz: 203
+      cents: 10.7
+      vibrato_cents: 7.5
+      noise_share: 0.0052
+    48:
+      lufs: -36.55
+      centroid_hz: 214
+      cents: 6.0
+      vibrato_cents: 7.3
+      noise_share: 0.0073
+    49:
+      lufs: -35.99
+      centroid_hz: 226
+      cents: 8.2
+      vibrato_cents: 6.8
+      noise_share: 0.0064
+    50:
+      lufs: -36.32
+      centroid_hz: 239
+      cents: 14.2
+      vibrato_cents: 6.0
+      noise_share: 0.0069
+    51:
+      lufs: -37.24
+      centroid_hz: 233
+      cents: 10.3
+      vibrato_cents: 2.7
+      noise_share: 0.0059
+    52:
+      lufs: -36.39
+      centroid_hz: 247
+      cents: 9.8
+      vibrato_cents: 2.5
+      noise_share: 0.0042
+    53:
+      lufs: -36.65
+      centroid_hz: 262
+      cents: 6.2
+      vibrato_cents: 2.6
+      noise_share: 0.0067
+    54:
+      lufs: -37.09
+      centroid_hz: 275
+      cents: 10.5
+      vibrato_cents: 2.6
+      noise_share: 0.0073
+    55:
+      lufs: -40.62
+      centroid_hz: 539
+      cents: 9.7
+      vibrato_cents: 4.3
+      noise_share: 0.0035
+    56:
+      lufs: -40.47
+      centroid_hz: 574
+      cents: 5.7
+      vibrato_cents: 4.4
+      noise_share: 0.0028
+    57:
+      lufs: -39.77
+      centroid_hz: 611
+      cents: 6.7
+      vibrato_cents: 4.2
+      noise_share: 0.0032
+    58:
+      lufs: -37.69
+      centroid_hz: 463
+      cents: 9.9
+      vibrato_cents: 3.0
+      noise_share: 0.0032
+    59:
+      lufs: -37.85
+      centroid_hz: 484
+      cents: 4.3
+      vibrato_cents: 2.9
+      noise_share: 0.003
+    60:
+      lufs: -36.93
+      centroid_hz: 505
+      cents: 4.2
+      vibrato_cents: 3.0
+      noise_share: 0.0031
+    61:
+      lufs: -37.87
+      centroid_hz: 527
+      cents: 11.0
+      vibrato_cents: 2.9
+      noise_share: 0.0032
+    62:
+      lufs: -38.42
+      centroid_hz: 604
+      cents: 8.2
+      vibrato_cents: 7.1
+      noise_share: 0.0097
+    63:
+      lufs: -38.44
+      centroid_hz: 634
+      cents: 8.6
+      vibrato_cents: 6.7
+      noise_share: 0.0095
+    64:
+      lufs: -38.32
+      centroid_hz: 660
+      cents: 2.7
+      vibrato_cents: 6.5
+      noise_share: 0.0077
+    65:
+      lufs: -38.4
+      centroid_hz: 926
+      cents: 2.4
+      vibrato_cents: 12.7
+      noise_share: 0.0054
+    66:
+      lufs: -38.86
+      centroid_hz: 977
+      cents: 1.9
+      vibrato_cents: 12.5
+      noise_share: 0.005
+    67:
+      lufs: -38.05
+      centroid_hz: 1041
+      cents: 0.7
+      vibrato_cents: 12.9
+      noise_share: 0.0044
+    68:
+      lufs: -37.8
+      centroid_hz: 1103
+      cents: 3.0
+      vibrato_cents: 12.9
+      noise_share: 0.0039
+    69:
+      lufs: -38.18
+      centroid_hz: 1143
+      cents: -0.0
+      vibrato_cents: 11.9
+      noise_share: 0.0036
+    70:
+      lufs: -37.72
+      centroid_hz: 1218
+      cents: -2.7
+      vibrato_cents: 12.5
+      noise_share: 0.0033
+    71:
+      lufs: -37.33
+      centroid_hz: 1294
+      cents: 2.8
+      vibrato_cents: 12.6
+      noise_share: 0.0034
+    72:
+      lufs: -37.47
+      centroid_hz: 1377
+      cents: 4.7
+      vibrato_cents: 13.5
+      noise_share: 0.0033
+    73:
+      lufs: -37.51
+      centroid_hz: 1447
+      cents: 6.5
+      vibrato_cents: 13.4
+      noise_share: 0.0034
+    74:
+      lufs: -37.86
+      centroid_hz: 1527
+      cents: 7.2
+      vibrato_cents: 13.1
+      noise_share: 0.0038
+    75:
+      lufs: -37.47
+      centroid_hz: 1602
+      cents: 3.9
+      vibrato_cents: 13.0
+      noise_share: 0.0037
+    76:
+      lufs: -37.36
+      centroid_hz: 1679
+      cents: 10.5
+      vibrato_cents: 13.4
+      noise_share: 0.0048
+    77:
+      lufs: -36.99
+      centroid_hz: 1760
+      cents: 7.8
+      vibrato_cents: 12.8
+      noise_share: 0.0049
+    78:
+      lufs: -37.2
+      centroid_hz: 1829
+      cents: 6.2
+      vibrato_cents: 12.1
+      noise_share: 0.0054
+    79:
+      lufs: -36.52
+      centroid_hz: 1912
+      cents: 6.8
+      vibrato_cents: 12.2
+      noise_share: 0.0049
+    80:
+      lufs: -36.66
+      centroid_hz: 1996
+      cents: 10.0
+      vibrato_cents: 11.6
+      noise_share: 0.0049
+    81:
+      lufs: -37.06
+      centroid_hz: 2081
+      cents: 10.6
+      vibrato_cents: 11.1
+      noise_share: 0.0055
+  shared:
+    54:
+      72:
+        raw_lufs: -41.25
+        consort_lufs: -40.65
+        raw_centroid_hz: 1377
+      73:
+        raw_lufs: -40.91
+        consort_lufs: -41.12
+        raw_centroid_hz: 1444
+      74:
+        raw_lufs: -40.51
+        consort_lufs: -40.66
+        raw_centroid_hz: 1524
+      75:
+        raw_lufs: -40.63
+        consort_lufs: -41.27
+        raw_centroid_hz: 1602
+      76:
+        raw_lufs: -40.69
+        consort_lufs: -40.78
+        raw_centroid_hz: 1674
+      77:
+        raw_lufs: -40.25
+        consort_lufs: -41.16
+        raw_centroid_hz: 1750
+      78:
+        raw_lufs: -41.13
+        consort_lufs: -40.28
+        raw_centroid_hz: 1822
+      79:
+        raw_lufs: -40.15
+        consort_lufs: -40.18
+        raw_centroid_hz: 1908
+    55:
+      72:
+        raw_lufs: -40.8
+        consort_lufs: -41.14
+        raw_centroid_hz: 1376
+      73:
+        raw_lufs: -40.57
+        consort_lufs: -40.69
+        raw_centroid_hz: 1442
+      74:
+        raw_lufs: -40.53
+        consort_lufs: -40.79
+        raw_centroid_hz: 1526
+      75:
+        raw_lufs: -40.33
+        consort_lufs: -40.12
+        raw_centroid_hz: 1601
+      76:
+        raw_lufs: -40.06
+        consort_lufs: -39.82
+        raw_centroid_hz: 1674
+      77:
+        raw_lufs: -40.25
+        consort_lufs: -39.49
+        raw_centroid_hz: 1758
+      78:
+        raw_lufs: -40.49
+        consort_lufs: -40.11
+        raw_centroid_hz: 1823
+      79:
+        raw_lufs: -40.59
+        consort_lufs: -40.13
+        raw_centroid_hz: 1908
+    57:
+      72:
+        raw_lufs: -39.9
+        consort_lufs: -39.64
+        raw_centroid_hz: 1374
+      73:
+        raw_lufs: -40.39
+        consort_lufs: -40.03
+        raw_centroid_hz: 1447
+      74:
+        raw_lufs: -39.84
+        consort_lufs: -39.82
+        raw_centroid_hz: 1527
+      75:
+        raw_lufs: -39.88
+        consort_lufs: -39.42
+        raw_centroid_hz: 1600
+      76:
+        raw_lufs: -39.93
+        consort_lufs: -40.02
+        raw_centroid_hz: 1673
+      77:
+        raw_lufs: -39.99
+        consort_lufs: -39.05
+        raw_centroid_hz: 1758
+      78:
+        raw_lufs: -39.19
+        consort_lufs: -39.95
+        raw_centroid_hz: 1824
+      79:
+        raw_lufs: -39.44
+        consort_lufs: -39.7
+        raw_centroid_hz: 1906
+    64:
+      72:
+        raw_lufs: -37.47
+        consort_lufs: -37.47
+        raw_centroid_hz: 1377
+      73:
+        raw_lufs: -37.51
+        consort_lufs: -37.52
+        raw_centroid_hz: 1447
+      74:
+        raw_lufs: -37.86
+        consort_lufs: -37.53
+        raw_centroid_hz: 1527
+      75:
+        raw_lufs: -37.47
+        consort_lufs: -37.28
+        raw_centroid_hz: 1602
+      76:
+        raw_lufs: -37.36
+        consort_lufs: -36.71
+        raw_centroid_hz: 1679
+      77:
+        raw_lufs: -36.99
+        consort_lufs: -37.18
+        raw_centroid_hz: 1760
+      78:
+        raw_lufs: -37.2
+        consort_lufs: -37.63
+        raw_centroid_hz: 1829
+      79:
+        raw_lufs: -36.52
+        consort_lufs: -37.03
+        raw_centroid_hz: 1912
+  c6:
+    notes: 164
+    sounding_s: 47.62
+    median_velocity: 57
+    median_key: 53
+    velocity_db: -2.41
+    register_db: 0.65

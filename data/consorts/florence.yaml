@@ -1,22 +1,31 @@
-# The florence consort -- alto recorder over bass viol (basse de viole de gambe).
-# The two-voice pairing this suite was conceived for: a soft, agile edge-blown
-# treble above a warm, sustaining bowed bass. Binds one instrument per voice
-# (top to bottom), so the compass clamp re-spans each line into its player's
-# range (recorder_alto [65,88] = F4-E6; viol_bass [38,72] = D2-C5) and the .mid
-# carries each voice's GM program (recorder 74; viol -> GM Cello 42, the
-# compatible proxy "for now", operator ruling 2026-07-07).
+# The florence consort -- soprano, alto and bass recorder over a bass viol (basse de viole de gambe): a
+# four-part consort (operator 2026-10-03: "soprano, alto, bass recorder and bass viol"), the four-voice
+# woven Form (genre `fugue4`). Until 2026-10-03 it was the two-voice alto recorder over bass viol, the duo
+# the florence suite was conceived for; that pairing is retired with this ruling.
 #
-# profile is `recorder_alto` (the recorder lead's sustained profile; not the stale
-# `harpsichord`, which gave a plucked touch) -- a timing/velocity humanisation
-# profile, timbre-agnostic, as the recorder duo does. The mixes are the per-instrument articulation
-# characters used by the FLAC render (unused for a .mid-only run, but the consort
-# validates all three libraries, so both must resolve).
-# send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
-# §5.2): the alto sits forward (drier), the bass viol a touch further back. Ear-tuned.
-formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+# Index is top to bottom, one instrument per voice, each in its own compass (sounding MIDI):
+#   voice 0 = recorder_soprano [72,95] centre 83.5
+#   voice 1 = recorder_alto    [65,91] centre 78.0
+#   voice 2 = recorder_bass    [53,76] centre 64.5
+#   voice 3 = viol_bass        [38,72] centre 55.0  -- the foundation, a bowed bass under the recorders
+#
+# Adjacent compasses overlap for the imitative interweave (`driver_resolve._assert_compass_overlap`, 7-semitone
+# floor): soprano/alto [72,91] = 19, alto/bass recorder [65,76] = 11, bass recorder/bass viol [53,72] = 19.
+#
+# The recorders sound through the regulated VCSL patches (data/tuning/regulation/vcsl_recorder_*.yaml, one 6 dB
+# rise through one anchor); the bass viol through VPO's solo cello (the viol stand-in), its dynamic on CC1.
+# level_db: all unity -- no hand seat (operator 2026-10-03: "tweaking the consorts is a hack"); the balance is
+# measured (tools/measure_consort_balance.py) before it is judged. pan is derived (the global stereo rule).
+# send = depth into the shared convolution room, the quartet's one-step spread.
+#
+# `instrument` = the compass that clamps the voice; `mix` = the render fx_source; `profile` = the humanise
+# physical profile, each voice its own (per-voice humanisation, 2026-09-15).
+formation: consort_4     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: line_1, instrument: recorder_alto, profile: recorder_alto, mix: recorder_alto, send: 0.15}
-  - {index: 1, part: line_2, instrument: viol_bass,     profile: recorder_alto, mix: viol_bass,          send: 0.22}
+  - {index: 0, part: line_1, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15}
+  - {index: 1, part: line_2, instrument: recorder_alto,    profile: recorder_alto,    mix: recorder_alto,    send: 0.17}
+  - {index: 2, part: line_3, instrument: recorder_bass,    profile: recorder_bass,    mix: recorder_bass,    send: 0.19}
+  - {index: 3, part: line_4, instrument: viol_bass,        profile: viol_bass,        mix: viol_bass,        send: 0.22}
 
 balance:
   ramp_ms: 120.0
@@ -24,15 +33,8 @@ balance:
     level_db: 0.0
   duck:
     velocity_trim: 6
-    # Legato bass viol (operator 2026-07-09, "the viola needs to be more legato"):
-    # the ducked bass was given fill 1.15, overlapping each note into the next to make
-    # the sustained library glide, and a gentler detached stroke. The overlap is
-    # REVERSED (finding #0382, operator ruling 2026-09-15): no loaded patch has a legato
-    # trigger, so it selected nothing (and, until #0469 tuned the temperament into the
-    # patch, one pitch wheel per channel could not temper both). 1.0 = the note releases exactly
-    # on the next onset's tick, the most connected a line can be without overlap. A fill above 1
-    # is allowed again (cap lifted 2026-09-17 by operator ruling, after #0469): restoring 1.15 is an ear call. The
-    # velocity_trim already softens each onset's bite.
+    # 1.0 = a ducked note releases exactly on the next onset's tick -- the house value for a SUSTAINED consort
+    # (consorts/_readme.md, balance.duck.default_fill), as recorder_quartet.
     default_fill: 1.0
     articulation:
-      staccato: {fill: 0.62}
+      staccato: {fill: 0.55}

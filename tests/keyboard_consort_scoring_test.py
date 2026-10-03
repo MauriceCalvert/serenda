@@ -38,9 +38,9 @@ def check_any_two_hand_keyboard_scores_as_its_own_keyboard():
 
 
 def check_monophonic_consort_seats_each_part_on_its_own_player():
-    binding, _mix = load_consort("florence", voice_count=2)
+    binding, _mix = load_consort("florence", voice_count=4)
     scoring = scoring_from_formation(binding)
-    # A recorder-over-viol consort: each part is its own single-line instrument on its own body.
-    assert scoring.assignments[0].name == "recorder_alto"
-    assert scoring.assignments[1].name == "viol_bass"
-    assert scoring.assignments[0].body != scoring.assignments[1].body
+    # Three recorders over a bass viol: each part is its own single-line instrument on its own body.
+    assert [scoring.assignments[i].name for i in range(4)] == [
+        "recorder_soprano", "recorder_alto", "recorder_bass", "viol_bass"]
+    assert len({scoring.assignments[i].body for i in range(4)}) == 4
