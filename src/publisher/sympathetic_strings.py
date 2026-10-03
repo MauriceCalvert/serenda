@@ -76,13 +76,14 @@ def reaper_effects_dir(executable: Path, appdata: str | None) -> Path:
     return effects
 
 
-def install_jsfx(effects: Path) -> Path:
-    """Put the committed bank where REAPER loads it, and refuse unless the copy there is the
-    committed file byte for byte. Never edited in place: rewritten whenever it differs."""
-    source: bytes = JSFX_SOURCE.read_bytes()
-    installed: Path = effects / JSFX_NAME
+def install_jsfx(effects: Path, *, committed: Path = JSFX_SOURCE, name: str = JSFX_NAME) -> Path:
+    """Put a committed JSFX (by default the bank; the tone shelf passes its own, `publisher.tone_shelf`) where
+    REAPER loads it, and refuse unless the copy there is the committed file byte for byte. Never edited in
+    place: rewritten whenever it differs."""
+    source: bytes = committed.read_bytes()
+    installed: Path = effects / name
     if not installed.is_file() or installed.read_bytes() != source:
         installed.parent.mkdir(parents=True, exist_ok=True)
         installed.write_bytes(source)
-    assert installed.read_bytes() == source, f"{installed} does not hold {JSFX_SOURCE}"
+    assert installed.read_bytes() == source, f"{installed} does not hold {committed}"
     return installed

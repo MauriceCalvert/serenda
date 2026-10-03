@@ -107,6 +107,12 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
   `cello` carries one, ON since 2026-09-30 (the operator: *"good but needs to be more subtle"* on
   1.5, 1.0 s / 0.25 s and -24 dB, then *"approved"*): `open_strings`, downward rings 1.25, T60 0.7 s /
   0.175 s at 2 kHz, -30 dB. Every other instrument authors none.
+- `high_shelf` -- optional block, default absent (2026-10-03, via `src/mix/mix_tone_shelf.py`): exactly
+  `freq_hz` (the corner, 500-16000) and `gain_db` (above it, non-zero, -12..12), the ranges of the JSFX
+  the render appends after the sampler (`src/publisher/tone_shelf.py`, `fx_sources/jsfx/tone_shelf.jsfx`, an RBJ
+  high shelf). Timbre only -- no certificate keys it, so it may change without re-certifying.
+  `recorder_soprano` carries -4 dB at 3 kHz (operator, by ear, 2026-10-03: "-6 dB AND DULLER"; its patch has one
+  velocity layer, so softer would only be quieter). Every other instrument authors none.
 - `accompanying_registration` -- optional mix stem, default absent: this instrument's LIGHTER
   registration, which it plays wherever it is a keyboard accompanying solo instruments (the global
   balance rule, `src/mix/consort_accompaniment.py`, render_mix.md S5.3). `harpsichord` names

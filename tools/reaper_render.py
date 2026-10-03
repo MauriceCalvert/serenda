@@ -67,6 +67,8 @@ from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.sympathetic_strings import (
     JSFX_NAME, install_jsfx, reaper_effects_dir, resonance_key, resonance_sliders, slider_line)
+from publisher.tone_shelf import JSFX_NAME as SHELF_JSFX_NAME, JSFX_SOURCE as SHELF_JSFX_SOURCE, shelf_sliders
+from mix.mix_tone_shelf import HighShelf
 from publisher.temperament import (
     Temperament, assert_tuned_patch, load_temperament, write_tuned_patch,
 )
@@ -664,6 +666,25 @@ def _with_resonance(prototype: Node, sliders: tuple[float, ...] | None, host: "R
     return track
 
 
+def _with_shelf(prototype: Node, shelf: "HighShelf | None", host: "ReaperHost") -> Node:
+    """*prototype* with the tone shelf (``publisher.tone_shelf``) appended as the last FX of its chain -- after
+    the sampler and any resonator bank -- and the shelf installed where REAPER loads it; or the prototype itself
+    when the voice's mix states no ``high_shelf``."""
+    if shelf is None:
+        return prototype
+    install_jsfx(reaper_effects_dir(Path(host.executable), os.environ.get("APPDATA")),
+                 committed=SHELF_JSFX_SOURCE, name=SHELF_JSFX_NAME)
+    track: Node = _clone(prototype)
+    chains: list[Node] = _child_nodes(track, "FXCHAIN")
+    assert len(chains) == 1, f"a voice track needs exactly one <FXCHAIN> for its shelf, found {len(chains)}"
+    chains[0].children.extend([
+        "      BYPASS 0 0 0",
+        Node(header=f'      <JS "{SHELF_JSFX_NAME}" ""', children=[f"        {slider_line(shelf_sliders(shelf))}"],
+             close="      >"),
+        "      FLOATPOS 0 0 0 0", "      WAK 0 0"])
+    return track
+
+
 def rendered_indices(voice_count: int, only_voice: int | None) -> list[int]:
     """The 0-based consort indices a render plays: every voice, or the one --voice names."""
     indices: list[int] = (list(range(voice_count)) if only_voice is None
@@ -726,8 +747,9 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
             f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
         specs.append(VoiceTrackSpec(
-            prototype=_with_resonance(_voice_prototype(rpp, temperament, cache),
-                                      voice_resonance(consort_mix.mixes[i], host), host),
+            prototype=_with_shelf(_with_resonance(_voice_prototype(rpp, temperament, cache),
+                                                  voice_resonance(consort_mix.mixes[i], host), host),
+                                  consort_mix.mixes[i].high_shelf, host),
             voice=voice_midis[i],
             pan=consort_mix.pans[i], send=consort_mix.sends[i],
             level_db=consort_mix.levels[i], name=f"Voice {i + 1}"))

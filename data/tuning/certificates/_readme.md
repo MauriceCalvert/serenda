@@ -68,7 +68,7 @@ changed and the command:
 .venv\Scripts\python.exe tools\certify_temperament.py --consort <consort>
 ```
 
-Not keyed, deliberately: pan, send, `level_db`, `duck` and `profile` (none moves a pitch). The
+Not keyed, deliberately: pan, send, `level_db`, `duck`, `profile` and a mix's `high_shelf` tone shelf (none moves a pitch). The
 REAPER and Sforzando binaries and the sample WAVs are outside the key too — **re-certify after
 updating any of them.**
 

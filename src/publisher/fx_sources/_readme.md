@@ -31,7 +31,10 @@ authoring procedure.
   strings are switched on (2026-09-29; `publisher.sympathetic_strings`, render_mix.md §5.7). REAPER
   loads a JSFX only from its own `Effects` folder, so the render installs it there as
   `serenda/sympathetic_strings.jsfx` and rewrites any copy that differs; never edit the installed
-  copy. Line endings pinned LF (`.gitattributes`): a certificate keys its hash.
+  copy. Line endings pinned LF (`.gitattributes`): a certificate keys its hash. And
+  `tone_shelf.jsfx` (2026-10-03), the gentle high shelf an instrument mix's `high_shelf` appends after the
+  sampler (`publisher.tone_shelf`), installed the same way as `serenda/tone_shelf.jsfx`; timbre only, keyed by
+  no certificate.
 
 ## Outputs
 

@@ -22,7 +22,8 @@ Per voice:
 And for the consort: the scale file (hashed), its tonic, the declared reference pitch, and the 12
 offsets the scale gives -- the temperament as tuned.
 
-Deliberately NOT keyed: pan, send, level_db, duck and profile. None can move a pitch, and keying
+Deliberately NOT keyed: pan, send, level_db, duck, profile and an instrument's tone shelf (its mix's
+`high_shelf`, `publisher.tone_shelf`: a linear filter, timbre only). None can move a pitch, and keying
 them would make every by-ear balance tweak cost a re-certification. The sampler and REAPER
 binaries and the sample WAVs are outside the key too; re-certify after updating them.
 """

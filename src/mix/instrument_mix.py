@@ -57,12 +57,13 @@ from mix.balance_house import assert_duck_depth
 from mix.mix_fill import assert_fill, fill_field
 from mix.mix_open_strings import build_open_strings
 from mix.mix_string_ring import StringRing, build_string_ring
+from mix.mix_tone_shelf import HighShelf, build_high_shelf
 
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 # Every key an instrument mix may carry; any other is refused at load, naming it.
 _MIX_KEYS: frozenset[str] = frozenset({
     "target", "articulation", "default_fill", "keyswitch", "string_ring", "open_strings",
-    "accompanying_registration", "duck_depth_db"})
+    "accompanying_registration", "duck_depth_db", "high_shelf"})
 
 
 @dataclass(frozen=True)
@@ -130,6 +131,9 @@ class InstrumentMix:
     # (`mix.mix_open_strings`). None on every plucked, struck and blown instrument -- nothing
     # rings behind them -- and every note then plays its own label's fill.
     string_ring: StringRing | None = None
+    # The gentle high-shelf the render puts after the sampler on this instrument's tracks (`mix.mix_tone_shelf`,
+    # `publisher.tone_shelf`): timbre only, so no certificate keys it. None on every instrument that states none.
+    high_shelf: HighShelf | None = None
 
     def __post_init__(self) -> None:
         n: str = self.name
@@ -262,6 +266,7 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
             fill_field(ring_raw, f"instrument mix {name!r} string_ring")
             if ring_raw is not None else None, instrument=name,
             open_strings=build_open_strings(data.get("open_strings"), f"instrument mix {name!r} open_strings")),
+        high_shelf=build_high_shelf(data.get("high_shelf"), f"instrument mix {name!r}"),
     )
 
 

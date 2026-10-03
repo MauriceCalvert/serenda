@@ -1,0 +1,42 @@
+desc:Serenda tone shelf (a gentle high-shelf on one instrument's track)
+//tags: serenda eq shelf
+//author: Serenda -- the render installs this file; never edit an installed copy
+//
+// A second-order HIGH SHELF (the RBJ audio-EQ cookbook, shelf slope S = 1) after the sampler on a voice's
+// track, when the voice's instrument mix states `high_shelf:` (mix.mix_tone_shelf; publisher.tone_shelf). It
+// shapes timbre only -- a linear filter moves no pitch -- so a temperament certificate does not key it. The
+// render (tools/reaper_render.py) writes both sliders from the mix. First use: the soprano recorder made duller
+// (operator, by ear, 2026-10-03: "-6 dB AND DULLER").
+
+slider1:3000<500,16000,1>-Shelf corner frequency (Hz)
+slider2:-4<-12,12,0.01>-Shelf gain above the corner (dB)
+
+in_pin:left input
+in_pin:right input
+out_pin:left output
+out_pin:right output
+
+@init
+xl1 = xl2 = yl1 = yl2 = 0;
+xr1 = xr2 = yr1 = yr2 = 0;
+
+@slider
+A = 10 ^ (slider2 / 40);
+w0 = 2 * $pi * slider1 / srate;
+cw = cos(w0);
+al = sin(w0) / 2 * sqrt(2);
+sa = 2 * sqrt(A) * al;
+a0 = (A + 1) - (A - 1) * cw + sa;
+b0 = A * ((A + 1) + (A - 1) * cw + sa) / a0;
+b1 = -2 * A * ((A - 1) + (A + 1) * cw) / a0;
+b2 = A * ((A + 1) + (A - 1) * cw - sa) / a0;
+a1 = 2 * ((A - 1) - (A + 1) * cw) / a0;
+a2 = ((A + 1) - (A - 1) * cw - sa) / a0;
+
+@sample
+yl = b0 * spl0 + b1 * xl1 + b2 * xl2 - a1 * yl1 - a2 * yl2;
+xl2 = xl1; xl1 = spl0; yl2 = yl1; yl1 = yl;
+yr = b0 * spl1 + b1 * xr1 + b2 * xr2 - a1 * yr1 - a2 * yr2;
+xr2 = xr1; xr1 = spl1; yr2 = yr1; yr1 = yr;
+spl0 = yl;
+spl1 = yr;
