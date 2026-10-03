@@ -37,6 +37,7 @@ presence still later).
 | `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
 | `consort_4_drawn` | consort_4 with DRAWN homes (`bound`, positions [0.30, 0.50] on each compass) and `apex_above: 7` | quadro (R4: on widely stepped compasses the draw keeps the foundation a bass) |
 | `keyboard_duo_4` | TWO keyboard players, two parts each (soprano+alto, tenor+bass), keyboard_4_woven's homes and hand bindings | harpsichord_duo_4 (operator 2026-10-03: the four-voice fugue for two harpsichords) |
+| `keyboard_4_hands` | ONE harpsichordist, four parts on one body (`hand_span: 12`, Bach's p99 over the 19 four-voice WTC fugues): every vertical within two hands' reach, plan-hard in the weave's veto and in the close's seat (`playability_hand_reach`); soprano+alto planned on the right hand, tenor+bass on the left, every part `band: body`; Bach's homes on the body's compass | harpsichord4_hands (operator 2026-10-03: a fugue4 one player can play; `--consort harpsichord4_hands`) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
 are the new formations, below). The three

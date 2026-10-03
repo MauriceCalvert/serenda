@@ -148,6 +148,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # The PLAN-versus-SURFACE part kinds (S5.4; T1d.2g, checker.piece_checker_handoffs): a planned mark or turn heard.
     "unmarked_handoff",       # a planned entry rest the incoming part sounds inside
     "part_never_leads",       # on a rotation-law plan, a part with no surface tenure by the onset proxy (NPC S5)
+    "hand_reach",             # a moment one player's two hands cannot hold (checker.piece_checker_hand_reach)
 })
 
 # D012 severity tiers (v1_3_plan item 10, ruled 2026-06-11): the
@@ -279,6 +280,9 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     # The plan-versus-surface kinds stay WARNINGS for good (S5.4): the onset proxy is blind to long-note subjects.
     "unmarked_handoff",
     "part_never_leads",
+    # A WARNING (lane C 2026-10-03): the body's span is Bach's p99 and he exceeds it in 12 of 19 WTC four-voice fugues;
+    # the woven veto keeps the surface inside it by construction (playability_hand_reach).
+    "hand_reach",
 })
 # THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
 # on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to

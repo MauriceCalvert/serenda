@@ -26,6 +26,7 @@ from common.domain import CadenceSpec
 from brief.brief_resolver import resolve
 from driver_resolve import _resolve_scoring
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
+from planner.part_home_draw import draw_part_homes
 from theory.harmony import parse_key
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
@@ -172,7 +173,8 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scor
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
                 voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             for note in render_retrieved(
-                    spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
+                    spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring,
+                    homes=draw_part_homes(scoring=scoring, seed=0)):
                 lo, hi = gate[note.voice]
                 assert lo <= note.pitch <= hi, (
                     genre, key, variant, final.bwv, note.voice, note.pitch, (lo, hi))
@@ -207,7 +209,8 @@ def check_every_walk_start_renders(genre: str, scoring) -> None:
                 continue
             seen.add((key, final.bwv))
             for note in render_retrieved(
-                    spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring):
+                    spec=_spec(final=final, key=key), metre=(4, 4), scoring=scoring,
+                    homes=draw_part_homes(scoring=scoring, seed=0)):
                 lo, hi = gate[note.voice]
                 assert lo <= note.pitch <= hi, (genre, key, variant, final.bwv, note.pitch, (lo, hi))
     assert len(seen) > 1, f"{genre}: only {len(seen)} distinct (key, final) pairs walked"

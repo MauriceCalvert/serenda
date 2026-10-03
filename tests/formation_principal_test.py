@@ -30,6 +30,13 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "trio_sonata": (2, 2, 0),     # T1b, dark: the same shape; principal_of's window test lands with its reader
     "organ_trio": (2, 2, 0),      # O.0, dark: the same shape, the pedal the foundation
     "keyboard_4_rh": (3, 3, 3, 0),
+    # The four-voice formations (fugue4 and its consorts, 2026-10-02/03): the foundation last, beside every runner.
+    "consort_4": (3, 3, 3, 0),
+    "consort_4_drawn": (3, 3, 3, 0),
+    "keyboard_4_woven": (3, 3, 3, 0),
+    "organ_4_woven": (3, 3, 3, 0),
+    "keyboard_4_hands": (3, 3, 3, 0),
+    "keyboard_duo_4": (3, 3, 3, 2),     # the bass runs against the other end of ITS body (harpsichord_2: the tenor)
     "obbligato_1": (2, 2, 1),     # foundation lh (2) runs against rh (1), the other end of [rh, lh]
 }
 

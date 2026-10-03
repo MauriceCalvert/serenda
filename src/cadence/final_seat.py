@@ -34,6 +34,7 @@ so the final a piece draws and the seat it is given cannot disagree (L017).
 from __future__ import annotations
 
 import itertools
+from collections.abc import Callable
 
 # A gesture is shifted by whole octaves only; these are the octave counts scanned. The widest
 # possible move is bounded by the MIDI span itself (128 semitones, under 11 octaves), so this
@@ -153,6 +154,7 @@ def nearest_seat(*, ideal: int, shifts: tuple[int, ...]) -> int:
 
 def seats_in_order(
     *, lines: tuple[Line, ...], ideal: tuple[int, ...], delta_pc: int, windows: tuple[Compass, ...],
+    unheld: Callable[[tuple[int, ...]], int] | None = None,
 ) -> tuple[int, ...]:
     """A per-line close's transposes (key delta plus octave), top line first, the foundation (the last line) at its own
     seat *ideal*. Each upper line takes one of its own legal seats (`line_seat_shifts` in its window) whose last note
@@ -163,7 +165,8 @@ def seats_in_order(
     move; a crossing line may DROP as well as rise (the tenor to F#4, under the alto), and where full order is not
     reachable (quadro: the viola must clear the cello's C4 and cannot then stay under the oboe's E4) the fewest crossings
     stand. A unison is in order. An upper line with no seat over the foundation is a draw that should never have been
-    taken (L030): it throws."""
+    taken (L030): it throws. *unheld* (one player's hands, lane C 2026-10-03: the close's moments those hands cannot
+    hold, given every line's transpose) ranks FIRST where the scoring has a hand-spanned body; None ranks as before."""
     assert len(lines) == len(ideal) == len(windows) >= 2, (
         f"{len(lines)} lines, {len(ideal)} seats, {len(windows)} windows: one each, at least two, in close order")
     floor: int = lines[-1][-1][2] + ideal[-1]
@@ -179,9 +182,10 @@ def seats_in_order(
             f"render it")
         options.append(legal)
 
-    def rank(uppers: tuple[int, ...]) -> tuple[int, int, tuple[int, ...]]:
+    def rank(uppers: tuple[int, ...]) -> tuple[int, int, int, tuple[int, ...]]:
         finals: list[int] = [line[-1][2] + t for line, t in zip(lines, uppers)]
         crossed: int = sum(1 for hi, lo in zip(finals, finals[1:]) if hi < lo)
-        return crossed, sum(abs(t - i) for t, i in zip(uppers, ideal)), uppers
+        held: int = unheld(uppers + (ideal[-1],)) if unheld is not None else 0
+        return held, crossed, sum(abs(t - i) for t, i in zip(uppers, ideal)), uppers
 
     return min(itertools.product(*options), key=rank) + (ideal[-1],)

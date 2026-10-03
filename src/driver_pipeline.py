@@ -17,6 +17,8 @@ from cadence.cadence_renderer import render_cadence
 from planner.part_home_draw import draw_part_homes
 from checker.entry_attest import attest_entries
 from checker.pair_scope import PairScope, VoiceNames, formation_scope
+from checker.piece_checker_hand_reach import hand_reach_faults
+from playability.playability_hand_reach import reach_bodies
 from checker.piece_checker import (
     PieceFault,
     PieceSpan,
@@ -329,6 +331,8 @@ def _gate_and_score(
         presence_rests=plan.presence_rests,
         rotation_owners=dict(plan.rotation_owners),
     )
+    # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface.
+    faults = faults + hand_reach_faults(notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring))
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre, names=names,

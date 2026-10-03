@@ -42,7 +42,13 @@ def _registers_for_entry(
     ordered: list[int] = list(vertical_order(scoring.formation, register))
     formation = scoring.formation
     assert formation is not None  # vertical_order refused a formation-less scoring by name above
-    for hi_v, lo_v in [(a, b) for a, b in zip(ordered, ordered[1:]) if formation.pair_class(a, b) == PAIR_SHARED]:
+    # A pair whose parts BOTH declare a home apex (`PartSpec.apex_above`: the woven Form seats each at its drawn home,
+    # weave_place.home_seat, W-5/W-6) is the homes', as a distinct-body pair is: one keyboard body's hand-sharing
+    # parts ride one actuator's range, so the arc gives them identical targets S10 would refuse (lane C 2026-10-03,
+    # keyboard_4_hands). Every other formation declaring apex_above is multi-body: those pairs were skipped already.
+    homed: set[int] = {v for v in ordered if formation.parts[v].apex_above is not None}
+    for hi_v, lo_v in [(a, b) for a, b in zip(ordered, ordered[1:])
+                       if formation.pair_class(a, b) == PAIR_SHARED and not {a, b} <= homed]:
         # S10: non-overlap.
         if register[hi_v][0] - register[lo_v][0] < S10_MIN_SEPARATION:
             raise ValueError(

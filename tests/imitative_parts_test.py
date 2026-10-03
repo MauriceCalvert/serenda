@@ -44,6 +44,8 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "consort_4_drawn": (3, 0, 0, 0),
     "keyboard_4_woven": (3, 0, 0, 0),
     "organ_4_woven": (3, 0, 0, 0),
+    "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
+    "keyboard_duo_4": (3, 0, 0, 0),     # two harpsichords (2026-10-03): two bodies, the foundation last
 }
 
 # formation -> (episode lead with no previous entry, episode lead after each previous lead in part order).
@@ -62,6 +64,8 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "consort_4_drawn": (3, (3, 3, 3, 0)),
     "keyboard_4_woven": (3, (3, 3, 3, 0)),
     "organ_4_woven": (3, (3, 3, 3, 0)),
+    "keyboard_4_hands": (3, (3, 3, 3, 0)),
+    "keyboard_duo_4": (3, (3, 3, 3, 0)),
 }
 
 

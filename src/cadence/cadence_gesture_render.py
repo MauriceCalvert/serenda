@@ -34,6 +34,7 @@ from cadence.close_homes import close_home_centres
 from common.close_order import close_compasses, close_parts
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 from theory.metre import bar_length
+from playability.playability_hand_reach import lines_unheld
 
 
 
@@ -167,7 +168,9 @@ def _per_line_transposes(
         lines=retrieved.lines, delta_pc=delta_pc, windows=windows,
         ideal=tuple(_line_transpose(line=line, voice=voice, delta_pc=delta_pc, scoring=scoring, seat_compass=window,
                                     home=drawn.get(voice))
-                    for line, voice, window in zip(retrieved.lines, order, windows, strict=True)))
+                    for line, voice, window in zip(retrieved.lines, order, windows, strict=True)),
+        unheld=lines_unheld(lines=retrieved.lines, order=order, scoring=scoring))
+
 
 
 def _render_voice_line(

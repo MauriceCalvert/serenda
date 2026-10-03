@@ -56,6 +56,7 @@ from checker.part_slices import slice_table
 from checker.piece_checker_beat_octaves import find_pair_beat_octaves
 from common.domain import Note, Scoring
 from common.pair_relations_load import PairRelations, load_pair_relations
+from playability.playability_hand_reach import ReachBody, reach_bodies, reach_faults
 from theory.metre import bar_length, beat_length
 
 
@@ -67,6 +68,9 @@ class WeaveVeto:
     fusion_max_bars: int
     collision_max_beats: int
     relations: PairRelations
+    # The hand-spanned bodies (playability_hand_reach): a moment one player's two hands cannot hold is refused. Empty
+    # for every formation whose bodies state no hand_span.
+    reach: tuple[ReachBody, ...] = ()
 
     def __post_init__(self) -> None:
         assert all(a != b for a, b in self.pairs) and self.fusion_max_bars >= 1 and self.collision_max_beats >= 1, (
@@ -79,15 +83,20 @@ def weave_veto(scoring: Scoring) -> WeaveVeto | None:
     if formation is None:
         return None
     return WeaveVeto(pairs=formation.shared_home_pairs(), fusion_max_bars=formation.fusion_max_bars,
-                     collision_max_beats=formation.collision_max_beats, relations=load_pair_relations())
+                     collision_max_beats=formation.collision_max_beats, relations=load_pair_relations(),
+                     reach=reach_bodies(scoring))
 
 
 def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | None) -> tuple:
     """The veto's hits over *notes* (empty == admissible): fusion and the octave shadow on EVERY pair of the parts
     present, collision and the strong-beat strike on *veto*'s own pairs (module docstring). None where the formation
-    vetoes no pair (every shipped formation)."""
-    if veto is None or not veto.pairs or not notes:
+    vetoes no pair (every shipped formation). A HAND-SPANNED body's unholdable moments are hits whatever the pairs
+    (playability_hand_reach.reach_faults; empty for every formation stating no hand_span, so those stay as they were)."""
+    if veto is None or not notes:
         return ()
+    reach: tuple = reach_faults(notes=notes, bodies=veto.reach) if veto.reach else ()
+    if not veto.pairs:
+        return reach
     present = {n.voice for n in notes}
     pairs = [p for p in veto.pairs if set(p) <= present]
     bar = bar_length(metre=metre)
@@ -97,7 +106,7 @@ def veto_faults(*, notes: list[Note], metre: tuple[int, int], veto: WeaveVeto | 
     collided = collision_report(table, pairs, relations, (beat_length(metre=metre),) * (len(lines) - 1),
                                 veto.collision_max_beats, ()).hits if pairs else ()
     every = list(combinations(sorted(present), 2))
-    return (*fusion_hits(table, every, relations, veto.fusion_max_bars), *collided,
+    return (*reach, *fusion_hits(table, every, relations, veto.fusion_max_bars), *collided,
             *strong_strikes(notes=notes, metre=metre, pairs=pairs), *octave_shadows(notes=notes, metre=metre),
             *accent_octaves(notes=notes, metre=metre))
 
