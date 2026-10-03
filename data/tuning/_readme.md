@@ -3,7 +3,8 @@
 **The temperament, as data** -- and, in [`regulation/`](regulation/_readme.md), the committed
 level trims that regulate a sampled rank (the house organ, the harpsichords), in
 [`calibration/`](calibration/_readme.md) every value a patch our tools GENERATE carries (the
-Philharmonia cello's level, start and tune, region by region), and in
+Philharmonia cello's level, start and tune, region by region), in
+[`balance/`](balance/_readme.md) each consort's instrument-against-instrument loudness measurement, and in
 [`certificates/`](certificates/_readme.md) each consort's temperament certificate.
 
 The temperament is one file, `werck3.scl`: Andreas Werckmeister's Temperament III

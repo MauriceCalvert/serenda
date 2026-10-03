@@ -517,6 +517,17 @@ After a library change, re-measure deliberately (`--measure --write`), close the
 (`probe_patch_intonation.py --write`, build `--write`, probe again), commit the record, and
 re-certify every consort with a cello: `cello_solo`, `flute_cello`, `violin_cello`, `violin_solo`.
 
+**Instrument-against-instrument balance** — how loud each instrument of a consort sounds against
+the others on the SAME notes and velocities, and where a performed piece's part levels come from
+(patch, velocity, register, seat):
+
+```
+.venv\Scripts\python.exe tools\measure_consort_balance.py --consort <consort> --human-mid <piece.human.mid>
+```
+
+It writes `output\consort_balance\<consort>.yaml` and the probe `.mid`; commit the record under
+`data\tuning\balance\` (its `_readme.md`).
+
 **Key-to-key evenness** — how evenly each instrument of a consort sounds across its keys (a sample
 that pops, a register that sinks), rendered and read in seconds a consort:
 
