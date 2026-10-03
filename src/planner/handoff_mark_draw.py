@@ -8,8 +8,10 @@ The formation states the shares (`Formation.handoff_marks`, the parts census's).
   almost-always fact;
 - `yield` cannot be realised at an entry turn (the outgoing part carries a countersubject through the incoming's
   first bar; thinning it is #0107's refused move). KB3.3's held yield is the spun keyboard's, not the weave's.
-One uniform draw per hand-off (every turn after the first), on its own stream (`SEED_HANDOFF_MARK_SALT`), so the
-draw is deterministic per seed (A005) and perturbs no other stream. A drawn `entry` stamps the mark on the turn and
+One uniform draw per hand-off -- every turn whose owner is not the previous turn's -- on its own stream
+(`SEED_HANDOFF_MARK_SALT`), so the draw is deterministic per seed (A005) and perturbs no other stream. A turn of the
+previous turn's owner hands nothing over (the four-part showcase seats one part's episode turn then its entry turn;
+the trio rotation never does) and consumes no draw, so every hand-off draws what it drew before. A drawn `entry` stamps the mark on the turn and
 plans a `PresenceRest`: the incoming owner silent for the beat before the turn's first bar. A formation with no
 `entry` share draws nothing, and nothing is traced: every other schedule is unchanged.
 """
@@ -37,7 +39,7 @@ def draw_entry_rests(*, schedule: OwnerSchedule, formation: Formation, seed: int
     turns = list(schedule.turns)
     rests: list[PresenceRest] = []
     for i in range(1, len(turns)):
-        if rng.random() >= share:
+        if turns[i].owner == turns[i - 1].owner or rng.random() >= share:
             continue
         turn = turns[i]
         turns[i] = replace(turn, mark=turn.mark | {HANDOFF_MARK_ENTRY})
