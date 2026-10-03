@@ -163,7 +163,7 @@ def seats_in_order(
     line's below it (lane b: fugue4 Dm 2 on recorder_quartet ended its tenor F#5 over the soprano's D5, "the cadence
     loses its top line"), then the least total move from *ideal*, then the lowest. So a close already in order does not
     move; a crossing line may DROP as well as rise (the tenor to F#4, under the alto), and where full order is not
-    reachable (quadro: the viola must clear the cello's C4 and cannot then stay under the oboe's E4) the fewest crossings
+    reachable (a mixed consort, its oboe capped at 70: the viola must clear the cello's C4 and cannot then stay under the oboe's E4) the fewest crossings
     stand. A unison is in order. An upper line with no seat over the foundation is a draw that should never have been
     taken (L030): it throws. *unheld* (one player's hands, lane C 2026-10-03: the close's moments those hands cannot
     hold, given every line's transpose) ranks FIRST where the scoring has a hand-spanned body; None ranks as before."""

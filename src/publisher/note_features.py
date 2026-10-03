@@ -2,7 +2,7 @@
 
 Read by ``tools/measure_consort_balance.py`` on its solo probe notes, beside each note's loudness
 (BS.1770) and its pitch against its declared pitch (``publisher.recording_pitch.note_cents``, the
-certificates' reader). Operator 2026-10-03, of the quadro (soprano recorder, oboe, viola, cello):
+certificates' reader). Operator 2026-10-03, of the quadro (soprano recorder, oboe, viola, cello; deleted the same day, "it's the consort"):
 *"comes over as cacophony"* -- these say whether the instruments clash in colour, in pitch
 wobble or in breath and bow noise, measured the same way on every library.
 

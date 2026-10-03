@@ -41,7 +41,6 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     # The four-voice formations (R4 / fugue4, 2026-10-02): four single-part bodies (keyboard_4_rh's one body), the
     # foundation last, every part eligible in part order.
     "consort_4": (3, 0, 0, 0),
-    "consort_4_drawn": (3, 0, 0, 0),
     "keyboard_4_woven": (3, 0, 0, 0),
     "organ_4_woven": (3, 0, 0, 0),
     "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
@@ -61,7 +60,6 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "obbligato_1": (2, (2, 2, 0)),
     "keyboard_4_rh": (3, (3, 3, 3, 0)),
     "consort_4": (3, (3, 3, 3, 0)),
-    "consort_4_drawn": (3, (3, 3, 3, 0)),
     "keyboard_4_woven": (3, (3, 3, 3, 0)),
     "organ_4_woven": (3, (3, 3, 3, 0)),
     "keyboard_4_hands": (3, (3, 3, 3, 0)),

@@ -32,7 +32,6 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "keyboard_4_rh": (3, 3, 3, 0),
     # The four-voice formations (fugue4 and its consorts, 2026-10-02/03): the foundation last, beside every runner.
     "consort_4": (3, 3, 3, 0),
-    "consort_4_drawn": (3, 3, 3, 0),
     "keyboard_4_woven": (3, 3, 3, 0),
     "organ_4_woven": (3, 3, 3, 0),
     "keyboard_4_hands": (3, 3, 3, 0),

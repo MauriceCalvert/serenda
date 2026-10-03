@@ -28,10 +28,8 @@ and its spectral centroid.
   its patch -- VCSL's bass recorder -- samples to 79). C_6 parts: +2.2 / +0.7 / -9.8 / -13.8 dB.
 - `recorder_quartet.yaml` -- the same probe after the recorders were regulated to one 6 dB rise
   (`../regulation/vcsl_recorder_*.yaml`) and the seat and shelf deleted: +1.6 / -2.0 / -4.8 / -6.3 dB.
-- `quadro.yaml` -- 2026-10-03, against FOUR_fugue4_Dm_3 (operator: *"comes over as cacophony"*), regulated
-  recorder, VPO oboe and viola, Philharmonia cello; shared sampled keys 72-76. Dm_3 parts: soprano +0.6,
-  oboe -1.3, VIOLA -11.6, cello +1.2 dB. Pitch: every instrument's median within +-6 cents of its declared
-  Werckmeister pitch; vibrato 2-9 cents; noise share ~0 for all. Diagnosis only, no fix applied.
+- (quadro, 2026-10-03: measured -- the viola 12 dB under, pitch in tune -- then the consort was DELETED on the
+  operator's ear, "it's the consort"; the record went with it, the numbers are in the log.)
 
 Each note also carries `cents` (from its declared pitch, the certificates' reader `recording_pitch.note_cents`),
 `vibrato_cents` and `noise_share` (`publisher.note_features`). A part's dynamic is its median velocity, or for a
