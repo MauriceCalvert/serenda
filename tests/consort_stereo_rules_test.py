@@ -346,14 +346,29 @@ def check_solo_instruments_alone_keep_their_duck() -> None:
     assert balance.ducks == (True, True) and balance.levels == (0.0, 0.0)
 
 
-def check_refuses_two_keyboards_beside_each_other() -> None:
-    """Two bodies, each a keyboard's two hands (a harpsichord's and an organ's): the rule names no accompanist."""
-    placed: _Placed = _placed(_formation("k1", "k1", "k2", "k2"),
+def check_refuses_two_keyboards_beside_a_solo_instrument() -> None:
+    """Two keyboards' hands (a harpsichord's and an organ's) beside a flute: the rule names no accompanist."""
+    placed: _Placed = _placed(_formation("s", "k1", "k1", "k2", "k2"),
+                              ("flute_concert", "flute_concert", None, 0.0),
                               ("harpsichord", "harpsichord", "right_hand", None),
                               ("harpsichord", "harpsichord", "left_hand", None),
                               ("organ", "organ", "right_hand", None), ("organ", "organ", "left_hand", None))
     with pytest.raises(AssertionError, match="binds 2 keyboards"):
         _balance(placed)
+
+
+def check_two_keyboards_alone_each_keep_their_mix_seats_and_duck() -> None:
+    """Operator 2026-10-03 (two harpsichords): with no solo body nobody accompanies -- each keyboard keeps its
+    mix, its hands' seats and its duck, as a lone keyboard does; the two bodies sit apart, hands together."""
+    placed: _Placed = _placed(_formation("k1", "k1", "k2", "k2"),
+                              ("harpsichord", "harpsichord", "right_hand", None),
+                              ("harpsichord", "harpsichord", "left_hand", None),
+                              ("harpsichord", "harpsichord", "right_hand", None),
+                              ("harpsichord", "harpsichord", "left_hand", None))
+    balance: DerivedBalance = _balance(placed)
+    assert [m.name for m in balance.mixes] == ["harpsichord"] * 4
+    assert balance.levels == (0.0, _SEAT, 0.0, _SEAT) and balance.ducks == (True,) * 4
+    assert _pans(placed) == (-0.5, -0.5, 0.5, 0.5)
 
 
 def check_one_part_on_a_keyboard_instrument_is_a_single_line_player() -> None:

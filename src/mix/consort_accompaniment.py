@@ -13,8 +13,10 @@ sounds beside one or more solo bodies (one actuator each); a body is the formati
 - B3, the solo voices never duck.
 
 Everywhere else -- a lone keyboard, a lone instrument, a consort of solo instruments -- every voice keeps its
-authored mix, its seat (``mix.consort_keyboard_seat``) and the lead/duck ride. Two keyboards in one consort are refused: no rule says
-which one accompanies. Derived once, in the loader, so the humanisation (mixes, ducks) and the REAPER
+authored mix, its seat (``mix.consort_keyboard_seat``) and the lead/duck ride. A consort of KEYBOARDS ONLY (operator
+ruling 2026-10-03: a four-voice fugue "for TWO HARPSICHORDS", `harpsichord_duo_4`) is the same case: no body is a
+solo instrument, so no keyboard accompanies and each keeps its own. Two or more keyboards BESIDE solo instruments
+are refused: no rule says which one accompanies. Derived once, in the loader, so the humanisation (mixes, ducks) and the REAPER
 project (mixes, levels) read the same values.
 """
 from dataclasses import dataclass
@@ -39,12 +41,12 @@ class DerivedBalance:
 def derive_balance(consort: Consort, bodies: tuple[tuple[int, ...], ...]) -> DerivedBalance:
     """The consort's mixes, levels and ducks under the accompaniment rule (module docstring)."""
     keyboards: list[tuple[int, ...]] = [body for body in bodies if is_keyboard(consort, body)]
-    assert len(bodies) == 1 or len(keyboards) <= 1, (
+    assert len(keyboards) <= 1 or len(keyboards) == len(bodies), (
         f"consort {consort.name!r} binds {len(keyboards)} keyboards "
         f"{[consort.voices[body[0]].instrument for body in keyboards]} beside other instruments; the "
         f"balance rule (render_mix.md section 5.3) defines one keyboard accompanying solo instruments, "
         f"not which of two accompanies. Bind one keyboard, or ask the operator for a rule")
-    accompanying: tuple[int, ...] = keyboards[0] if len(bodies) > 1 and keyboards else ()
+    accompanying: tuple[int, ...] = keyboards[0] if len(keyboards) == 1 and len(bodies) > 1 else ()
     seats: tuple[float, ...] = seated_levels(consort, bodies)
     mixes: tuple[InstrumentMix, ...] = tuple(
         _voice_mix(consort, voice, voice.index in accompanying) for voice in consort.voices)

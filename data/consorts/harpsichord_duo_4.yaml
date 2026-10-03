@@ -1,0 +1,27 @@
+# TWO HARPSICHORDS, four voices (operator ruling 2026-10-03): the four-voice fugue that one harpsichordist's hands
+# cannot hold (FOUR_fugue4_C_1b, C_1), "kept as a piece for TWO HARPSICHORDS". Formation keyboard_duo_4: soprano and
+# alto on harpsichord I, tenor and bass on harpsichord II -- the same parts and hand bindings as harpsichord4_woven
+# (soprano right hand, the inner parts either hand, the bass left hand), now on two players.
+#
+# pan is derived (the global stereo rule, render_mix.md section 5.3): two bodies, harpsichord I left (-0.5) and
+# harpsichord II right (+0.5); a body's hands share its position. The balance rule (consort_accompaniment): a consort
+# of keyboards only has no accompanist (operator ruling 2026-10-03), so each harpsichord keeps its mix, its hands'
+# seats (the left-hand rule, unity since 2026-09-18) and the lead/duck ride, as a lone harpsichord does. The same
+# English harpsichord patch on both (VCSL, the house harpsichord since 2026-09-16), the same uniform room send.
+formation: keyboard_duo_4     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+voices:
+  - {index: 0, part: soprano, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: alto, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: tenor, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 3, part: bass, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    # 1.0 = the ducked note releases exactly as the next plucks (harpsichord4's 2026-08-15 ear verdict).
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}

@@ -36,6 +36,7 @@ presence still later).
 | `organ_4_woven` | four one-part players on one two-manual organ (soprano manual I, alto and tenor manual II, bass on the pedal, walking in quavers), `bound` homes | organ4_woven (the woven `fugue4` with `--consort organ4_woven`) |
 | `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
 | `consort_4_drawn` | consort_4 with DRAWN homes (`bound`, positions [0.30, 0.50] on each compass) and `apex_above: 7` | quadro (R4: on widely stepped compasses the draw keeps the foundation a bass) |
+| `keyboard_duo_4` | TWO keyboard players, two parts each (soprano+alto, tenor+bass), keyboard_4_woven's homes and hand bindings | harpsichord_duo_4 (operator 2026-10-03: the four-voice fugue for two harpsichords) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
 are the new formations, below). The three

@@ -300,7 +300,7 @@ ConsortMix = frozen dataclass:                    # the ONLY thing the render la
   (default `0.0` = unity); out of range, or a non-number (a `bool`), throws.
 - an authored `pan` or `duck` throws, naming the global rule that derives it (§5.3), as does a `level_db`
   on a hand of a keyboard body of two or more voices, and a consort whose every voice is a
-  `placeholder`; so do four or
+  `placeholder`; so do five or
   more sounding bodies (no stereo rule), two keyboards beside a solo instrument, and an accompanying seat
   pushed below `DUCK_DB_MIN`. (A body whose parts are not contiguous in part order is the formation
   loader's refusal, `common.formation_rules`; the stereo rule no longer re-checks it, K9b.)
@@ -823,7 +823,8 @@ solo (single-actuator) bodies:
   depth and leaves its ride flat, where it used to stack a second `-3` to `-9 / -12`.
 - **B3** every solo voice's duck is false (§4.1).
 
-Everywhere else each voice keeps its authored `mix`, its seat and its duck. Two keyboards beside a
+Everywhere else each voice keeps its authored `mix`, its seat and its duck -- a consort of keyboards only too
+(operator ruling 2026-10-03, `harpsichord_duo_4`: two harpsichords, no accompanist). Two keyboards beside a
 solo instrument are refused. Both dB values above are read from `data/humanisation/balance.yaml`
 (`mix/balance_house.py`), not written in the rules' code (operator ruling 2026-09-18); they stay
 GLOBAL, so no consort authors either. Of these fields only the mix is keyed by the temperament certificate, and
