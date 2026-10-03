@@ -1,30 +1,35 @@
-# The four-voice keyboard FUGUE for TWO HARPSICHORDS (operator ruling 2026-10-03): FOUR_fugue4_C_1b (and C_1) are
-# beyond one player's hands -- keyboard_4_woven gives each line its own player, with no hand span, and measured with
-# the ruled span of 12 (keyboard_3) 32-34 of their onsets hold four notes no two hands reach. "Keep it as a piece for
-# TWO HARPSICHORDS": soprano and alto on harpsichord I, tenor and bass on harpsichord II, each a real player with two
-# hands, so every hand carries one line.
+# The four-voice keyboard FUGUE for TWO HARPSICHORDS (operator rulings 2026-10-03): FOUR_fugue4_C_1b and C_1 are
+# beyond one player's hands -- measured with the ruled span of 12 (keyboard_3) 32-34 of their onsets hold four notes
+# no two hands reach -- so "keep it as a piece for TWO HARPSICHORDS". RE-SEATED the same day, by his ear on the first
+# render ("one is the soprano lead, the other is bass follow. they should both have normal tessitura"): each player
+# now spans high AND low -- harpsichord I plays soprano (right hand) and tenor (left), harpsichord II alto (right) and
+# bass (left). Of the three static pairings this one alone holds every onset in two hands and crosses the hands at
+# most once (C_1: 0 / 0, C_1b: 0 / 1; soprano+alto | tenor+bass, the first seating: 1-3 unholdable, 9-32 crossed).
+#
+# PART ORDER IS S, T, A, B: a body's parts are contiguous in part order (`common.formation_rules`), so the tenor is
+# part 1 and the alto part 2 -- a piece rendered on this consort carries its tracks in that order (the render
+# permutes a score composed S, A, T, B; no note changes).
 schema: formation
 name: keyboard_duo_4
 why: >-
-  Two harpsichordists sharing a four-voice fugue, two lines each (operator ruling 2026-10-03). The parts, homes and hand
-  bindings are keyboard_4_woven's (Bach's four-voice WTC per-voice medians as positions on each part's compass), so a
-  piece composed on either seats the same lines; what differs is who plays them: two bodies of two parts, each hand
-  carrying one line (so no hand span is ruled: R8 rules one only where a hand holds two lines), and the render seats
-  the two instruments apart.
+  Two harpsichordists sharing a four-voice fugue, each with a normal two-hand tessitura (operator, by ear, 2026-10-03):
+  harpsichord I soprano + tenor, harpsichord II alto + bass, every hand one line (so no hand span is ruled: R8 rules
+  one only where a hand holds two lines). The homes and hand bindings are keyboard_4_woven's (Bach's four-voice WTC
+  per-voice medians as positions on each part's compass); the render seats the two instruments apart.
 parts:
   - {name: soprano, body: harpsichord_1, function: line, band: own, label: soprano,
      home: {kind: bound, position: [0.500, 0.611], half_width: 5}, apex_above: 7}   # Bach soprano medians 71-75 on [53, 89]
-  - {name: alto, body: harpsichord_1, function: line, band: body, label: alto,
-     home: {kind: bound, position: [0.583, 0.650], half_width: 5}, apex_above: 7}   # Bach alto medians 64-68 on [29, 89]
-  - {name: tenor, body: harpsichord_2, function: line, band: body, label: tenor,
+  - {name: tenor, body: harpsichord_1, function: line, band: body, label: tenor,
      home: {kind: bound, position: [0.450, 0.533], half_width: 5}, apex_above: 7}   # Bach tenor medians 56-61 on [29, 89]
+  - {name: alto, body: harpsichord_2, function: line, band: body, label: alto,
+     home: {kind: bound, position: [0.583, 0.650], half_width: 5}, apex_above: 7}   # Bach alto medians 64-68 on [29, 89]
   - {name: bass, body: harpsichord_2, function: foundation, band: own, label: bass,
      home: {kind: bound, position: [0.556, 0.667], half_width: 5}, apex_above: 7}   # Bach bass medians 49-53 on [29, 65]
 bodies:
-  harpsichord_1: {order: [soprano, alto], hand_span: null, staves: grand, staff_of: {}}
-  harpsichord_2: {order: [tenor, bass], hand_span: null, staves: grand, staff_of: {}}
+  harpsichord_1: {order: [soprano, tenor], hand_span: null, staves: grand, staff_of: {}}
+  harpsichord_2: {order: [alto, bass], hand_span: null, staves: grand, staff_of: {}}
 home_groups: []
-eligible: [soprano, alto, tenor, bass]
+eligible: [soprano, tenor, alto, bass]
 presence: {tacet_causes: [solo], silent_bar_share: null}
 fusion_max_bars: 1
 collision_max_beats: 1
