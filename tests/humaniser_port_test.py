@@ -96,11 +96,11 @@ def check_base_velocity_check_is_falsifiable() -> None:
 
 def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
     """End-to-end: an injected IdentityHumaniser makes the rendered .mid
-    mechanical -- every note_on sounds at a per-voice base velocity, proving the
+    mechanical -- every note_on sounds at the one base velocity, proving the
     port fully governs the .mid shaping. (The .note is untouched regardless.)"""
     from common.testing.fakes import BufferMidiWriter
     from driver import compose
-    from midi.subject_writer import VOICE_VELOCITIES
+    from midi.subject_writer import BASE_VELOCITY
     from tests.genre_fixture import a_composable_genre
 
     buf: BufferMidiWriter = BufferMidiWriter()
@@ -110,7 +110,7 @@ def check_compose_identity_humaniser_yields_base_velocity_mid(tmp_path) -> None:
         output_dir=tmp_path, trace=False,
         humaniser=IdentityHumaniser(), mid_writer=buf,
     )
-    base_values: set[int] = set(VOICE_VELOCITIES)
+    base_values: set[int] = {BASE_VELOCITY}
     note_ons: list[int] = [
         msg.velocity
         for track in buf.last.tracks

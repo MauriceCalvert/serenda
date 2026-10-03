@@ -27,7 +27,7 @@ from humanisation import humanise, load_profile
 from humanisation.analysis import PhraseSpan
 from theory.grid_harmony import alterations_from_chord, natural_scale_pcs
 from theory.harmony import parse_key
-from midi.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import BASE_VELOCITY
 from exordium.exordium_writer import _Event, _write_mid, _write_note
 from tracer import get_tracer, reset_tracer, set_trace_enabled
 
@@ -165,7 +165,7 @@ def _humanised_events(
     voices: set[int] = {n.voice for n in notes}
     performed = humanise(
         notes=src,
-        base_velocity={v: VOICE_VELOCITIES[v] for v in sorted(voices)},
+        base_velocity={v: BASE_VELOCITY for v in sorted(voices)},
         profile=profile,
         metre=metre,
         tempo_bpm=tempo_bpm,
@@ -185,7 +185,7 @@ def _humanised_events(
 def _mechanical_events(notes: list[Note]) -> list[_Event]:
     return [
         _Event(onset=n.onset, duration=n.duration, pitch=n.pitch,
-               channel=n.voice, velocity=VOICE_VELOCITIES[n.voice])
+               channel=n.voice, velocity=BASE_VELOCITY)
         for n in notes
     ]
 

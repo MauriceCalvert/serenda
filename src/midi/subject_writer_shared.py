@@ -26,13 +26,15 @@ TICKS_PER_WHOLE: int = 4 * TICKS_PER_QUARTER   # 1920
 
 GAP_BARS: int = 1
 
-# The mechanical base velocity per voice (the humanisation anchor). Set in the
+# The mechanical base velocity of EVERY voice (the humanisation anchor). Set in the
 # mid-range so the dynamics shaping can open BOTH ways -- quiet notes draw truly
-# soft and accents ring out (a high anchor pins the soft end up). Lead loudest.
-# subject/soprano, CS1/bass, CS2/inner, inner-fill. The 4th (voice 3) is the
-# fortspinnung's second Vordersatz fill voice (2.5-voice ruling 2026-07-08) -- an
-# inner harmony note, so it sits at the soft inner level like voice 2.
-VOICE_VELOCITIES: tuple[int, ...] = (68, 58, 50, 50)
+# soft and accents ring out (a high anchor pins the soft end up). ONE value for all
+# voices (operator 2026-10-03): it was (68, 58, 50, 50) by voice NUMBER, from the
+# subject demos where voice 1 always carried the subject; in a fugue the subject
+# travels, so the top voice sat ~5 dB over the rest for the whole piece
+# (data/tuning/balance/recorder_quartet.yaml). No voice leads by its index; the
+# humaniser's dynamics shape every voice alike.
+BASE_VELOCITY: int = 58
 CS1_OCTAVE_OFFSET: int = -1    # relative to subject opening octave
 CS2_OCTAVE_OFFSET: int = -2    # relative to subject opening octave
 

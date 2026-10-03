@@ -111,9 +111,8 @@ HUMANISATION_RESOLUTION_VELOCITY_DROP: int = 8
 HUMANISATION_PREPARED_VELOCITY_BOOST: int = 4
 HUMANISATION_PREPARATION_WINDOW_WHOLE: float = 0.5
 
-# Contour dynamics: pitch-height reference and the span over which the
+# Contour dynamics: the span, above or below a line's own median pitch, over which the
 # configured contour range is reached (two octaves).
-HUMANISATION_CONTOUR_REFERENCE_PITCH: int = 60
 HUMANISATION_CONTOUR_SPAN_SEMITONES: int = 24
 
 # The abstract articulation labels the performance chooses per note (`humanisation.articulation.

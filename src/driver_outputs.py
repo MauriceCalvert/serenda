@@ -40,7 +40,7 @@ from exordium.exordium_writer import (
     MidiWriter,
     NoteWriter,
 )
-from midi.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import BASE_VELOCITY
 
 from driver_reprise import _expand_reprise_articulation, _expand_reprises
 from driver_scoring import HumaniseSpec
@@ -100,7 +100,7 @@ def _score_render_events(
             duration=n.duration,
             pitch=n.pitch,
             channel=n.voice,
-            velocity=VOICE_VELOCITIES[n.voice],
+            velocity=BASE_VELOCITY,
         )
         for n in all_notes
     ]
@@ -113,7 +113,7 @@ def _score_render_events(
             duration=n.duration,
             pitch=n.pitch,
             channel=n.voice,
-            velocity=VOICE_VELOCITIES[n.voice],
+            velocity=BASE_VELOCITY,
         )
         for n in performed_notes
     ]

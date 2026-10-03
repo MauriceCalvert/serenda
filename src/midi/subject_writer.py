@@ -23,7 +23,7 @@ __all__ = [
     "AFFECTS_DIR",
     "GENRES_DIR",
     "TICKS_PER_QUARTER",
-    "VOICE_VELOCITIES",
+    "BASE_VELOCITY",
 ]
 
 
@@ -48,7 +48,7 @@ from midi.subject_writer_shared import (
     OUTPUT_DIR,
     TICKS_PER_QUARTER,
     TICKS_PER_WHOLE,
-    VOICE_VELOCITIES,
+    BASE_VELOCITY,
 )
 
 logger = logging.getLogger(__name__)

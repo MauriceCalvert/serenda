@@ -22,7 +22,7 @@ from humanisation.target import VoiceCurves
 from humanisation.voice_profiles import melody_selector
 from mix.instrument_mix import InstrumentMix
 from exordium.exordium_writer import _Event
-from midi.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import BASE_VELOCITY
 from driver_spans import _phrase_bounds
 
 
@@ -143,7 +143,7 @@ def build_humanise_sidecar(
         "tempo_bpm": tempo_bpm,
         "bar_length": _frac(bl),
         "home_key": home_key,
-        "base_velocity": {str(v): VOICE_VELOCITIES[v] for v in sorted(voices)},
+        "base_velocity": {str(v): BASE_VELOCITY for v in sorted(voices)},
         "programs": {str(v): int(p) for v, p in programs.items()},
         "phrases": [[p.start, p.end, p.is_cadential] for p in phrases],
         "thematic_spans": [

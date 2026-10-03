@@ -13,7 +13,7 @@ from fractions import Fraction
 from common.domain import ExordiumEvent
 from common.note_event import NoteEvent as _Event
 from theory.harmony import degrees_to_midi_with_octave
-from midi.subject_writer import VOICE_VELOCITIES
+from midi.subject_writer import BASE_VELOCITY
 
 from common.domain_line_plan import RawNote as RawNote
 
@@ -55,7 +55,7 @@ def event_notes(
         # later raise cannot change a collision-avoidance octave.
         events.append(_Event(
             onset=onset, duration=actual, pitch=pitch,
-            channel=rev.voice, velocity=VOICE_VELOCITIES[rev.voice],
+            channel=rev.voice, velocity=BASE_VELOCITY,
         ))
         onset += dur
     return raw, events

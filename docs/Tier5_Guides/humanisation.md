@@ -569,10 +569,10 @@ class HarmonicDynamics:
 ```python
 class ContourDynamics:
     def compute_velocity_offset(self, note: Note, ctx: AnalysisContext) -> int:
-        # Higher notes slightly louder (natural voice/finger tendency)
-        # Map typical range (C4-C6) to -5 to +5
-        midi = note.midi
-        normalized = (midi - 60) / 24  # 0 at C4, 1 at C6
+        # A note above its OWN line's centre slightly louder (the line's median
+        # pitch; operator 2026-10-03: against an absolute C4 the higher
+        # instrument of an ensemble was simply the louder one)
+        normalized = (note.midi - line_median_pitch[note.voice]) / 24
         return int(normalized * 10)
 ```
 
@@ -705,7 +705,7 @@ dynamics:
     metric_weight_range: 12
     harmonic_tension_boost: 12
     contour_range: 10
-    voice_balance_melody: 11
+    voice_balance_melody: 11    # the melody part's lead -- only in a piece that marks no thematic material (2026-10-03)
     voice_balance_thematic: 6
     touch_variation: 2             # loaded; touch model not yet built (C3)
 articulation:

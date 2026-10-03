@@ -7,18 +7,25 @@ fitted into the instrument's velocity window (see `_fit_to_window`):
   phrase_envelope  — a bell curve: mf at the start, f at the peak, p at end
   metric_weight    — strong beats louder
   harmonic_tension — dissonance leans in, resolution releases
-  contour          — higher notes a touch louder
-  balance          — melody and thematic material brought forward
+  contour          — a note above its OWN line's centre a touch louder (the line's
+                     median pitch, never an absolute pitch: across an ensemble an
+                     absolute reference made the higher instrument the louder one)
+  balance          — thematic material brought forward (by TIME: every note inside
+                     a thematic span, whichever voice plays it), and the melody part
+                     -- only in a piece that marks no thematic material: where a
+                     subject travels through the parts, a fixed melody part kept the
+                     top voice forward throughout (operator 2026-10-03, the recorder
+                     quartet)
 
 The andante white-noise "touch variation" model is not yet built — permitted,
 not forbidden: the 2026-06-22 operator ruling holds A005 bounds the engraved
 music, not this performance pass, so render-time RNG may be added (plan C3).
 """
 import math
+import statistics
 from dataclasses import replace
 
 from common.constants import (
-    HUMANISATION_CONTOUR_REFERENCE_PITCH,
     HUMANISATION_CONTOUR_SPAN_SEMITONES,
     HUMANISATION_ENVELOPE_FALL,
     HUMANISATION_ENVELOPE_FLOOR,
@@ -98,20 +105,23 @@ def _tension_offsets(contexts: list[NoteContext],
 def _contour_offsets(notes: list[PerfNote],
                      profile: DynamicsProfile) -> list[int]:
     span: int = profile.contour_range
+    centres: dict[int, float] = {
+        voice: statistics.median(n.pitch for n in notes if n.voice == voice) for voice in {n.voice for n in notes}}
     offsets: list[int] = []
     for note in notes:
-        normalized: float = (note.pitch - HUMANISATION_CONTOUR_REFERENCE_PITCH) \
+        normalized: float = (note.pitch - centres[note.voice]) \
             / HUMANISATION_CONTOUR_SPAN_SEMITONES
         normalized = max(-1.0, min(1.0, normalized))
         offsets.append(round(normalized * span))
     return offsets
 
 
-def _balance_rules(profile: DynamicsProfile) -> tuple[FlagContribution, ...]:
-    """Voice balance: melody and thematic material brought forward."""
+def _balance_rules(profile: DynamicsProfile, thematic_piece: bool) -> tuple[FlagContribution, ...]:
+    """Voice balance: thematic material brought forward, and the melody part where the piece marks no
+    thematic material (*thematic_piece* False; module docstring)."""
     return (
         FlagContribution(
-            applies=lambda ctx: ctx.voice.is_melody,
+            applies=lambda ctx: ctx.voice.is_melody and not thematic_piece,
             amount=profile.voice_balance_melody),
         FlagContribution(
             applies=lambda ctx: ctx.voice.is_thematic,
@@ -121,7 +131,8 @@ def _balance_rules(profile: DynamicsProfile) -> tuple[FlagContribution, ...]:
 
 def _balance_offsets(contexts: list[NoteContext],
                      profile: DynamicsProfile) -> list[float]:
-    rules: tuple[FlagContribution, ...] = _balance_rules(profile)
+    rules: tuple[FlagContribution, ...] = _balance_rules(
+        profile, any(ctx.voice.is_thematic for ctx in contexts))
     return [
         sum_flag_contributions(ctx=ctx, rules=rules) for ctx in contexts
     ]

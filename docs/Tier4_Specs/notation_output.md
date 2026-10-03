@@ -379,10 +379,8 @@ class LayoutConfig:
 ```
 
 **`MIDDLE_C` is a NEW constant.** It does NOT exist in `common/constants.py`
-today (only `HUMANISATION_CONTOUR_REFERENCE_PITCH = 60`, an unrelated
-humanisation reference). Add `MIDDLE_C: int = 60` to `common/constants.py`
-(L002; shared across output modules). Do NOT reuse the humanisation constant --
-different meaning, different owner.
+today. Add `MIDDLE_C: int = 60` to `common/constants.py`
+(L002; shared across output modules).
 
 `split_point`, `hysteresis`, `min_dwell`, `ledger_limit`, `slope_quantum` are
 named constants in `common/constants.py`; the eye-sized ones

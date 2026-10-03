@@ -431,3 +431,37 @@ def check_final_ritardando_slows_only_the_closing_bars() -> None:
     none = _final_ritardando_offsets(
         notes, tempo_bpm=60, profile=_dc.replace(prof, rubato_final_window_whole=0.0))
     assert all(o == 0.0 for o in none)
+
+
+def check_contour_reads_each_line_against_its_own_centre() -> None:
+    """Two voices an octave and a half apart play the same shape: each gets the same contour, so the higher
+    voice is NOT louder for being higher (operator 2026-10-03; an absolute reference made it so)."""
+    profile = _dynamics_only_profile(contour_range=20)
+    shape = [0, 2, 4]
+    notes = ([_note(48 + d, Fraction(i, 4), Fraction(1, 4), voice=1) for i, d in enumerate(shape)]
+             + [_note(67 + d, Fraction(i, 4), Fraction(1, 4), voice=0) for i, d in enumerate(shape)])
+    out = humanise(melody=0, notes=notes, base_velocity={0: 64, 1: 64}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR,
+                   phrases=_one_phrase(0.75), intensity=1.0)
+    by_voice = {v: [n.velocity for n in sorted(out, key=lambda n: n.onset) if n.voice == v] for v in (0, 1)}
+    assert by_voice[0] == by_voice[1] and by_voice[0][0] < by_voice[0][2]
+
+
+def _melody_probe(thematic_spans: list[tuple[float, float]]) -> dict[int, int]:
+    profile = _dynamics_only_profile(voice_balance_melody=12)
+    notes = [_note(72, Fraction(0), Fraction(1, 4), voice=0), _note(60, Fraction(0), Fraction(1, 4), voice=1)]
+    out = humanise(melody=0, notes=notes, base_velocity={0: 64, 1: 64}, profile=profile,
+                   metre=_METRE, tempo_bpm=_TEMPO, bar_length=_BAR, phrases=_one_phrase(0.25),
+                   thematic_spans=thematic_spans, intensity=1.0)
+    return {n.voice: n.velocity for n in out}
+
+
+def check_the_melody_leads_where_no_material_is_thematic() -> None:
+    by_voice = _melody_probe([])
+    assert by_voice[0] > by_voice[1]
+
+
+def check_no_fixed_melody_lead_where_a_subject_travels() -> None:
+    """MUST-REJECT the old behaviour: a piece marking thematic material gives the melody part no lead."""
+    by_voice = _melody_probe([(0.0, 0.25)])
+    assert by_voice[0] == by_voice[1]

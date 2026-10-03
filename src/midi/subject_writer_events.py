@@ -15,7 +15,7 @@ from fractions import Fraction
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from midi.subject_demo import build_demo
-from midi.subject_writer_shared import _Event, _add_voice, VOICE_VELOCITIES
+from midi.subject_writer_shared import _Event, _add_voice, BASE_VELOCITY
 from theory.harmony import melodic_inversion
 
 
@@ -37,7 +37,7 @@ def _emit_inversion(
         events=events, degrees=inv_degrees, durations=list(pair.subject_durations),
         pitch_levels=inv_pls, home_key=key,
         opening_degree=subj_deg, opening_octave=subj_oct,
-        start=pos, channel=0, velocity=VOICE_VELOCITIES[0],
+        start=pos, channel=0, velocity=BASE_VELOCITY,
     )
     return pos + gap
 

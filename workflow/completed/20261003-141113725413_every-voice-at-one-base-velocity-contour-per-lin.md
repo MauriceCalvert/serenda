@@ -1,0 +1,7 @@
+## 2026-10-03 (14:11) — Every voice at one base velocity; contour per line; no fixed melody lead in thematic pieces
+
+Operator 2026-10-03, on the recorder quartet: the soprano and alto still dominated after the patch regulation; "it's the humanisation ... all 3". Measured cause: the composed .mid gave every voice a fixed base velocity BY VOICE NUMBER, VOICE_VELOCITIES (68, 58, 50, 50), a subject-demo convention ("lead loudest") every writer inherited; in a fugue the top voice sat ~5 dB over the rest throughout. Plus two humaniser terms: contour against an absolute middle C (the higher instrument louder) and a fixed melody-part boost (style melody: first_in_order).
+
+Changes: (1) BASE_VELOCITY 58, one value for every voice (src/midi/subject_writer_shared.py and its five readers); (2) contour against each line's own median pitch (HUMANISATION_CONTOUR_REFERENCE_PITCH deleted); (3) the melody boost only in a piece that marks no thematic material. Note: the thematic boost is by TIME, not voice -- no part leads in a fugue now. Tests: contour per line, melody lead off where thematic, identity humaniser at the one base velocity.
+
+Audition: C_6 and Dm_3 recomposed at c694190fb (the batch's commit, reproduces the original .mid bit for bit) with only this patch: notes identical. C_6 velocities 72/58/53/51 -> 54/55/56/55. Operator: "FOUR_fugue4_C_6_recorder_quartet is perfect, land it." Dm_3 quadro: "worse, still cacophony, it's the consort, delete it."
