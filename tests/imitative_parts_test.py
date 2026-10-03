@@ -38,6 +38,12 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "organ_trio": (2, 0, 0),    # O.0, dark: the same shape, the pedal last
     "obbligato_1": (2, 0, 0),
     "keyboard_4_rh": (3, 0, 0, 0),
+    # The four-voice formations (R4 / fugue4, 2026-10-02): four single-part bodies (keyboard_4_rh's one body), the
+    # foundation last, every part eligible in part order.
+    "consort_4": (3, 0, 0, 0),
+    "consort_4_drawn": (3, 0, 0, 0),
+    "keyboard_4_woven": (3, 0, 0, 0),
+    "organ_4_woven": (3, 0, 0, 0),
 }
 
 # formation -> (episode lead with no previous entry, episode lead after each previous lead in part order).
@@ -52,6 +58,10 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "organ_trio": (2, (2, 2, 0)),
     "obbligato_1": (2, (2, 2, 0)),
     "keyboard_4_rh": (3, (3, 3, 3, 0)),
+    "consort_4": (3, (3, 3, 3, 0)),
+    "consort_4_drawn": (3, (3, 3, 3, 0)),
+    "keyboard_4_woven": (3, (3, 3, 3, 0)),
+    "organ_4_woven": (3, (3, 3, 3, 0)),
 }
 
 
