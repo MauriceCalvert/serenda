@@ -61,6 +61,20 @@ def _held(*, cx: WeaveComplex, surface: list[Placed], pitches: list[int], onset:
     return None
 
 
+def struck_unisons(notes: list[Placed]) -> int:
+    """How many of *notes* strike a pitch another part is sounding at that instant (Bob's "parts parked on each
+    other"; Bach's four-voice WTC fugues: p50 1.5% of notes)."""
+    return sum(any(m.voice != n.voice and m.pitch == n.pitch and m.onset <= n.onset < m.off for m in notes)
+               for n in notes)
+
+
+def fewest_unisons_first(cx: WeaveComplex, candidates: list) -> list:
+    """*candidates* -- tuples whose LAST item is the block of notes -- with the fewest struck unisons first, ties in
+    their given order (W-9). Over a weave with no home-apex part (every complex but the four-voice fugue's) the
+    given order, untouched."""
+    return sorted(candidates, key=lambda c: struck_unisons(c[-1])) if cx.home_apex else candidates
+
+
 def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fraction, span: Fraction,
                  prev: int | None, prov: str) -> list[Placed]:
     """The free *voice*'s support under *block* from *onset* for *span*: one dwell-law tone per half bar (module

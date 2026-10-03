@@ -19,7 +19,7 @@ import pytest
 
 from weave.weave_complex import FREE, WeaveComplex, example_a, home_order
 from weave.weave_entry import entry_notes
-from weave.weave_free import free_support
+from weave.weave_free import fewest_unisons_first, free_support, struck_unisons
 from weave.weave_gate import gate_faults
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -121,3 +121,27 @@ def check_a_tone_the_lines_run_into_rests() -> None:
         Placed(pitch=69, onset=Fraction(0), duration=whole, voice=0, degree=1, role="S", prov="t", local_key="Am"),
         Placed(pitch=45, onset=Fraction(0), duration=whole, voice=3, degree=1, role="CS2", prov="t", local_key="Am")]
     assert free_support(cx=cx, block=block, voice=2, onset=Fraction(0), span=whole, prev=None, prov="t") == []
+
+
+def _note(pitch: int, voice: int, onset: Fraction = Fraction(0)) -> Placed:
+    return Placed(pitch=pitch, onset=onset, duration=Fraction(1, 4), voice=voice, degree=1, role="S", prov="t",
+                  local_key="Am")
+
+
+def check_struck_unisons_counts_an_attack_on_a_sounding_pitch() -> None:
+    assert struck_unisons([_note(60, 0), _note(60, 1)]) == 2
+    assert struck_unisons([_note(60, 0), _note(72, 1)]) == 0
+
+
+def check_fewest_unisons_first_on_a_four_part_weave() -> None:
+    """W-9: among equally lawful candidates the fewest-unison one first, ties in their given order."""
+    cx = replace(_four_part(), home_apex={0: 80})
+    clash, clean = ("a", [_note(60, 0), _note(60, 1)]), ("b", [_note(60, 0), _note(64, 1)])
+    assert fewest_unisons_first(cx, [clash, clean]) == [clean, clash]
+
+
+def check_a_three_part_weave_keeps_its_order() -> None:
+    """REJECT the generalisation: a complex with no home-apex part keeps the given order exactly (N=3 identical)."""
+    cx = example_a()
+    clash, clean = ("a", [_note(60, 0), _note(60, 1)]), ("b", [_note(60, 0), _note(64, 1)])
+    assert fewest_unisons_first(cx, [clash, clean]) == [clash, clean]

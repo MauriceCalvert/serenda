@@ -20,7 +20,7 @@ from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
 from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
-from weave.weave_free import free_support
+from weave.weave_free import fewest_unisons_first, free_support
 from weave.weave_line import inverted
 from weave.weave_note import Placed
 from weave.weave_place import can_seat, seatable
@@ -110,14 +110,13 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
             ficta: Ficta = tonal_answer_ficta(cx, level)
             order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
             for breaths in entry_breaths(order0, lead):
-                for order, displace in _seat_candidates(cx, lead, level):
-                    coord: tuple = ("stmt", level, order, _bkey(breaths), _dkey(displace))
-                    if (coord in used) == prefer_novel:
-                        continue
-                    yield supported(cx=cx, block=entry_notes(
-                        cx=cx, order=order, level=level, onset=onset, prov=f"e.b{entry.bar}",
-                        ficta_by_line=ficta or None, breaths=breaths, displace=displace, last=last),
-                        order=order, onset=onset, last=last, prov=f"e.b{entry.bar}"), coord
+                seats = [(order, displace, coord) for order, displace in _seat_candidates(cx, lead, level)
+                         if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace))) in used) != prefer_novel]
+                for order, displace, coord, block in fewest_unisons_first(cx, [(*s, entry_notes(   # W-9
+                        cx=cx, order=s[0], level=level, onset=onset, prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
+                        breaths=breaths, displace=s[1], last=last)) for s in seats]):
+                    yield supported(cx=cx, block=block, order=order, onset=onset, last=last,
+                                    prov=f"e.b{entry.bar}"), coord
 
 
 def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
