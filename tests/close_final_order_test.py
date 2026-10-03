@@ -1,22 +1,20 @@
-"""cadence.final_seat.seats_over_foundation: a per-line close's FINAL SONORITY stands over its foundation.
+"""cadence.final_seat.seats_in_order: a per-line close's FINAL SONORITY stands over its foundation, upper lines in order.
 
-Lane d (fugue4 on harpsichord4_woven; lane b's quadro C 1 and C 4): two narrowly overlapping compasses seated each
-line on its own, and an inner part's final G landed under the bass's C -- a 6/4 over the wrong bass. The guard
-re-seats only an upper line whose last note would sound under the foundation's, to the nearest of its OWN legal seats
-at or above it. Upper lines crossing each other are left (they keep the chord over its bass; lifting one past another
-cascaded the oboe out of quadro's compass).
+Lane d (fugue4 on harpsichord4_woven) and lane b (quadro C 1 / C 4): an inner part's final under the bass's -- a 6/4.
+Lane b again (recorder_quartet Dm 2): the tenor's final F#5 over the soprano's D5 -- "the cadence loses its top line".
+Over the foundation is HARD; among the seats that keep it, the fewest upper lines under the line below them, then the
+least move, then the lowest.
 
-Must-pass: a close over its foundation is returned untouched; a unison with the foundation's final is lawful; a line
-under the foundation moves by an octave to the nearest legal seat above it, and nothing else moves; an upper line left
-under ANOTHER upper line by that move is untouched; the nearest legal seat is taken.
-Must-reject: an upper line with no legal seat at or above the foundation's final throws (L030), never renders the
-chord over a wrong bass.
+Must-pass: a close in order is untouched; a unison is in order; a line under the foundation rises, and the lines above
+follow where their windows let them; where a window forbids full order (quadro's oboe) the one crossing stands and
+nothing else moves; a crossing line may DROP (the tenor under the alto); the nearest legal seat is taken.
+Must-reject: an upper line with no legal seat at or above the foundation's final throws (L030).
 """
 from fractions import Fraction
 
 import pytest
 
-from cadence.final_seat import seats_over_foundation
+from cadence.final_seat import seats_in_order
 
 _Q = Fraction(1, 4)
 _WIDE = (24, 96)
@@ -26,37 +24,40 @@ def _line(*midis: int) -> tuple:
     return tuple((i * _Q, _Q, m) for i, m in enumerate(midis))
 
 
-def check_a_close_over_its_foundation_is_untouched() -> None:
-    lines = (_line(76, 72), _line(67, 64), _line(55, 55), _line(48, 48))
-    assert seats_over_foundation(lines=lines, ideal=(0, 0, 0, 0), delta_pc=0, windows=(_WIDE,) * 4) == (0, 0, 0, 0)
+def _seats(lines: tuple, ideal: tuple[int, ...] = (0, 0, 0, 0), windows: tuple = (_WIDE,) * 4) -> tuple[int, ...]:
+    return seats_in_order(lines=lines, ideal=ideal, delta_pc=0, windows=windows)
 
 
-def check_a_unison_with_the_foundation_s_final_is_lawful() -> None:
-    lines = (_line(72, 67), _line(60, 60), _line(52, 48), _line(50, 48))
-    assert seats_over_foundation(lines=lines, ideal=(0, 0, 0, 0), delta_pc=0, windows=(_WIDE,) * 4) == (0, 0, 0, 0)
+def check_a_close_in_order_is_untouched() -> None:
+    assert _seats((_line(76, 72), _line(67, 64), _line(55, 55), _line(48, 48))) == (0, 0, 0, 0)
 
 
-def check_a_line_under_the_foundation_moves_up_one_octave_and_nothing_else_moves() -> None:
-    # the viola's final G (55) sounds under the cello's C (60): quadro's 6/4
-    lines = (_line(86, 84), _line(65, 64), _line(57, 55), _line(62, 60))
-    assert seats_over_foundation(lines=lines, ideal=(0, 0, 0, 0), delta_pc=0, windows=(_WIDE,) * 4) == (0, 0, 12, 0)
+def check_a_unison_is_in_order() -> None:
+    assert _seats((_line(72, 67), _line(60, 60), _line(52, 48), _line(50, 48))) == (0, 0, 0, 0)
 
 
-def check_upper_lines_crossing_each_other_are_left() -> None:
-    # the viola rises to G 67 over the oboe's E 64: the chord still stands over the cello's C, so the oboe stays
-    lines = (_line(86, 84), _line(65, 64), _line(57, 55), _line(62, 60))
-    windows = (_WIDE, (55, 70), _WIDE, _WIDE)   # the oboe could not rise past 67 anyway
-    assert seats_over_foundation(lines=lines, ideal=(0, 0, 0, 0), delta_pc=0, windows=windows) == (0, 0, 12, 0)
+def check_a_line_under_the_foundation_rises_and_the_lines_above_follow() -> None:
+    # the viola's G 55 under the cello's C 60 rises to G 67; the oboe's E 64 follows to E 76 under the soprano's C 84
+    assert _seats((_line(86, 84), _line(65, 64), _line(57, 55), _line(62, 60))) == (0, 12, 12, 0)
+
+
+def check_where_a_window_forbids_full_order_the_one_crossing_stands() -> None:
+    # quadro: the oboe cannot rise past 70, so the viola clears the cello and the oboe stays under it
+    windows = (_WIDE, (55, 70), _WIDE, _WIDE)
+    assert _seats((_line(86, 84), _line(65, 64), _line(57, 55), _line(62, 60)), windows=windows) == (0, 0, 12, 0)
+
+
+def check_a_crossing_line_drops_under_the_line_above() -> None:
+    # recorder_quartet Dm 2: the tenor's F#5 (78) over the soprano's D5 and the alto's A4 drops to F#4 (66)
+    assert _seats((_line(76, 74), _line(72, 69), _line(81, 78), _line(53, 50))) == (0, 0, -12, 0)
 
 
 def check_the_nearest_legal_seat_is_taken() -> None:
     # ideal -12 sounds under the bass; 0 is legal and nearest, though +12 also is
-    lines = (_line(76, 72), _line(67, 64), _line(57, 55), _line(50, 48))
-    assert seats_over_foundation(lines=lines, ideal=(0, 0, -12, 0), delta_pc=0, windows=(_WIDE,) * 4) == (0, 0, 0, 0)
+    assert _seats((_line(76, 72), _line(67, 64), _line(57, 55), _line(50, 48)), ideal=(0, 0, -12, 0)) == (0, 0, 0, 0)
 
 
 def check_a_line_with_no_seat_over_the_foundation_is_refused() -> None:
-    lines = (_line(76, 72), _line(67, 64), _line(45, 43), _line(50, 48))
     windows = (_WIDE, _WIDE, (36, 47), _WIDE)   # the tenor cannot rise above the bass's C 48 inside its window
     with pytest.raises(AssertionError, match="cannot sound its last note at or above the foundation"):
-        seats_over_foundation(lines=lines, ideal=(0, 0, 0, 0), delta_pc=0, windows=windows)
+        _seats((_line(76, 72), _line(67, 64), _line(45, 43), _line(50, 48)), windows=windows)

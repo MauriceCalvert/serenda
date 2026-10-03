@@ -14,16 +14,17 @@ with the bass floor as the safety, so the running upper voice hands off into the
 final by a leap bounded by its own range rather than plummeting into the bass
 (finding 0316). A PER-LINE row (the actuator voices, three or more) seats each line
 in its own compass, inside the floored window where the row walks the body floor, and the FINAL SONORITY keeps the
-FOUNDATION as its bass (`final_seat.seats_over_foundation`): an upper line whose own seat would sound its last note
-under the foundation's takes, among its own legal seats, the nearest that does not -- so two narrowly overlapping
-compasses can never stand the closing chord over a wrong bass (a 6/4; lane d, fugue4 on harpsichord4_woven).
+FOUNDATION as its bass and its upper lines in order where they can be (`final_seat.seats_in_order`): an upper
+line whose own seat would sound its last note under the foundation's, or over a line above it, takes another of its
+own legal seats -- so two narrowly overlapping compasses can never stand the closing chord over a wrong bass (a 6/4;
+lane d, fugue4 on harpsichord4_woven) nor end with an inner part over the top line (lane b, recorder_quartet Dm 2).
 
 Deterministic (A005): the same spec + scoring yields the same notes.
 """
 
 from fractions import Fraction
 
-from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat, seats_over_foundation,
+from cadence.final_seat import (floored_compasses, line_seat_shifts, nearest_seat, seats_in_order,
                                 shared_seat_shifts)
 from common.constants import CLOSE_ROW_LANDING_FRAME, CLOSE_SEAT_SHARED
 from cadence.cadence_line_sources import LineSource, row_source
@@ -161,8 +162,8 @@ def _per_line_transposes(
     scoring: Scoring, drawn: dict[int, int],
 ) -> tuple[int, ...]:
     """A PER-LINE row's transposes, top line first: each line's own seat (`_line_transpose`), every upper line's last
-    note kept at or above the foundation's (`final_seat.seats_over_foundation`)."""
-    return seats_over_foundation(
+    note at or above the foundation's and the upper lines in order where they can be (`final_seat.seats_in_order`)."""
+    return seats_in_order(
         lines=retrieved.lines, delta_pc=delta_pc, windows=windows,
         ideal=tuple(_line_transpose(line=line, voice=voice, delta_pc=delta_pc, scoring=scoring, seat_compass=window,
                                     home=drawn.get(voice))
@@ -238,7 +239,7 @@ def render_retrieved(
     # The SHARED seat clamp belongs to a row whose seat is shared -- the landing frame alone, because only
     # the frame moves as one body; its floored window to a row with the floor walk (the row's own flags, as
     # the draw's `seatable_in` and `refloor_final` read them, S1.0 C16) -- a per-line row seats each voice
-    # independently (`_line_transpose`, kept over its foundation by `final_seat.seats_over_foundation`), inside the
+    # independently (`_line_transpose`, kept over its foundation and in order by `final_seat.seats_in_order`), inside the
     # same window, and never reads this shift. Computing a
     # shared placement anyway asked for one legal for every line AT
     # ONCE, which an N-voice gesture need not have and the draw never required of it; sinfonia C/1003
