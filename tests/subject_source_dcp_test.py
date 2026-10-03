@@ -162,6 +162,36 @@ def check_mode_filter_selects_minor_row(tmp_path: Path) -> None:
     assert out.home_key == "Em"
 
 
+def check_a_minor_draw_walks_past_a_subject_that_never_sounds_its_tonic(tmp_path: Path) -> None:
+    """A minor seed landing on a row whose subject never sounds degree 1 (it is heard in the relative major: Bob,
+    "ends in the wrong key") draws the next row that does."""
+    tonicless: dict = _row(seed=1, home_mode="minor", degrees=[5, 6, 7, 6, 5, 4, 3])
+    root: Path = _library(tmp_path, [tonicless, _MIN_C])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="minor", home_key="Dm", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+    assert out.subject_degrees == _MIN_C["subject_degrees"]
+
+
+def check_a_minor_library_that_never_sounds_its_tonic_is_refused(tmp_path: Path) -> None:
+    """REJECT: no minor row states its tonic, so the draw refuses with the cause named -- never a tonicless subject."""
+    root: Path = _library(tmp_path, [_row(seed=1, home_mode="minor", degrees=[5, 6, 7, 6, 5, 4, 3])])
+    with pytest.raises(AssertionError, match="states its tonic"):
+        DcpSubjectSource(library_root=root).generate(
+            brief=a_brief(mode="minor", home_key="Dm", metre=(4, 4),
+                          subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+
+
+def check_a_major_subject_is_not_read_for_its_tonic(tmp_path: Path) -> None:
+    """A major row that never sounds degree 1 is still drawn (the rule is the minor mode's relative-major pull)."""
+    tonicless: dict = _row(seed=0, home_mode="major", degrees=[3, 4, 5, 4, 3, 2])
+    root: Path = _library(tmp_path, [tonicless])
+    out: GeneratedSubjectPair = DcpSubjectSource(library_root=root).generate(
+        brief=a_brief(mode="major", home_key="C", metre=(4, 4),
+                      subject_length_bars=1, harmonic_rhythm="bar", seed=0))
+    assert out.subject_degrees == tonicless["subject_degrees"]
+
+
 def check_pinned_subject_stem_overrides_the_seed_draw(tmp_path: Path) -> None:
     """A `brief.subject_stem` names one committed row exactly (the --subject pin),
     overriding the seed/mode draw; a stem absent from the frame is FALSIFIABLY

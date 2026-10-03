@@ -61,6 +61,11 @@ def woven_stamp(*, bar: int, bars: int, notes: Sequence[Note], metre: tuple[int,
                prov=f"stamp.b{bar}", local_key=key) for n in notes))
 
 
+def stamp_spans(stamps: Sequence[WovenStamp]) -> tuple[tuple[Fraction, Fraction], ...]:
+    """Each stamp's [start, end): the interior cadences, where the weave's gates read every hard kind."""
+    return tuple((s.start, s.end) for s in stamps)
+
+
 def pending_stamp(stamps: Sequence[WovenStamp], prefix: Sequence[Placed], before: Fraction) -> WovenStamp | None:
     """The first stamp the surface has not placed yet that starts before *before* (the next station's onset)."""
     placed: set[str] = {p.prov for p in prefix if p.role == STAMP_ROLE}

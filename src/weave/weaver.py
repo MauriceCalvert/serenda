@@ -26,7 +26,7 @@ from fractions import Fraction
 from common.domain import FormalPlan
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
-from weave.weave_gate import gate_faults
+from weave.weave_gate import fault_keys, standing_faults
 from weave.weave_march_plan import march_windows
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
@@ -47,13 +47,17 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     backtracking search, so the surface is byte-identical except the lifted notes (no cadence-search
     ripple, no regression -- the honest local fix a whole-line reseat cannot be)."""
     out: list[Placed] = list(surface)
+    standing: frozenset[tuple] | None = None   # the faults a lift may leave standing; read at the first floor note
     for i, note in enumerate(out):
         if note.pitch >= _MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]:
             continue
+        if standing is None:
+            standing = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(surface_sorted(out), cx.key),
+                                       metre=cx.metre, compass=cx.compass)
         trial: list[Placed] = out[:i] + [replace(note, pitch=note.pitch + 12)] + out[i + 1:]
-        if not gate_faults(notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre,
-                           compass=cx.compass):
-            out = trial
+        faults = fault_keys(notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre, compass=cx.compass)
+        if not faults - standing:   # the lift adds no fault
+            out, standing = trial, faults
     return out
 
 

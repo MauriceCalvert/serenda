@@ -19,7 +19,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_gate import gate_faults
+from weave.weave_gate import fault_keys, standing_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_stamp import STAMP_ROLE
 from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles
@@ -77,13 +77,15 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
 
 
 def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
+    standing: frozenset[tuple] = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(
+        surface_sorted(surface), cx.key), metre=cx.metre, compass=cx.compass)   # a clip adds no fault
     for clip in _CLIPS:
         trial: list[Placed] = [
             replace(p, duration=p.duration - clip, prov=p.prov + "+clip")
             if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
             for p in surface]
         notes = to_notes(surface_sorted(trial), cx.key)
-        if (trial != surface and not gate_faults(notes=notes, metre=cx.metre, compass=cx.compass)
+        if (trial != surface and not fault_keys(notes=notes, metre=cx.metre, compass=cx.compass) - standing
                 and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
             return trial
     return surface

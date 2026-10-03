@@ -230,7 +230,9 @@ PIECE_CADENCE_SCOPED_KINDS: frozenset[str] = frozenset({
 # warning for what Bach does regularly). exposed_second_over_sustain is deliberately NOT here -- it
 # is a genuine ugliness (#0313), kept as an off-cadence warning. This does NOT touch the two-voice
 # generation gates: those call check_piece with NO spans and read the fault by KIND, so a
-# no-span read still surfaces these (they keep steering the seat search away from them).
+# no-span read still surfaces these (they keep steering the seat search away from them). The FOUR-voice
+# weave's block and final gates do admit them, with the exposed 2nd over a sustain, off its interior cadences
+# (weave_gate.relaxed_kinds, fugue4 step 5, 2026-10-03).
 PIECE_CADENCE_SILENT_OFF_KINDS: frozenset[str] = frozenset({
     "unprepared_dissonance",
     "masked_resolution",

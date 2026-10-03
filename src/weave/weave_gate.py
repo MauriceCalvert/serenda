@@ -14,23 +14,62 @@ moving, a piece-level WARNING) is not in ``PAIR_GATE_HARD_KINDS``, so this gate 
 woven surface for it: ``check_piece`` reports it as a warning, and pricing it inside the weave is
 W8's, not this gate's.
 """
+from fractions import Fraction
+
 from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
-from common.constants_piece import PAIR_GATE_HARD_KINDS
+from common.constants_piece import PAIR_GATE_HARD_KINDS, PIECE_CADENCE_SILENT_OFF_KINDS
 from common.domain import Note
 
 Band = tuple[int, int]
 
+Span = tuple[Fraction, Fraction]   # an interior cadence's [start, end), whole notes
+
+# The PIECE standard off a cadence (fugue4, step 5 of nvoice_remaining, 2026-10-03): masked resolution and unprepared
+# dissonance are SILENT on a composed piece outside an authentic cadence (PIECE_CADENCE_SILENT_OFF_KINDS, operator
+# ruling 2026-08-24: "no warning for what Bach does regularly" -- a two-voice ruling, extended here to four parts by
+# inference). The pair gate refuses them everywhere, to steer the two-voice seat searches; at FOUR parts that refused
+# 6-10 grail rows a piece, most in the exposition, for what J. S. Bach writes at 2.48 / 1.87 per 100 notes in his
+# four-voice WTC fugues (this same gate over canonical.db). So a four-part weave's BLOCK and FINAL gates admit them
+# off its interior cadences; inside one they stay hard, as the checker errors there. Admitting those two alone left
+# minor seeds refusing every row that sounds its tonic, refused in bars 2-4 by the exposed 2nd over a sustain (#0313:
+# a WARNING off a cadence, not silent; Bach 0.41 per 100 notes), so it is admitted off a cadence too -- the checker
+# still warns each one.
+_OFF_CADENCE: frozenset[str] = PIECE_CADENCE_SILENT_OFF_KINDS | {"exposed_second_over_sustain"}
+
+
+def relaxed_kinds(*, home_apex: bool) -> frozenset[str]:
+    """The hard kinds a weave's block and final gates admit OFF an interior cadence: the piece standard's
+    cadence-scoped kinds (silent or a warning off a cadence) on a weave whose parts carry a home apex (the four-voice
+    fugue), none on every other weave."""
+    return _OFF_CADENCE if home_apex else frozenset()
+
 
 def gate_faults(
     *, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band],
+    relaxed: frozenset[str] = frozenset(), cadences: tuple[Span, ...] = (),
 ) -> list:
     """The surface's hard faults (``PAIR_GATE_HARD_KINDS`` only). Empty == admissible. *compass*
     bounds every voice sounding (the checker holds no default range, nvoice_parts.md S10.6 item 159;
     every caller passes its complex's or its canon's full compass, or the weave's unbounded one): the
-    weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2)."""
+    weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2). A fault of a *relaxed*
+    kind (``relaxed_kinds``) is admitted unless its onset lies in one of the *cadences* (``[start, end)``)."""
     faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
-    return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
+    return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS
+            and (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
+
+
+def fault_keys(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> frozenset[tuple]:
+    """The surface's hard faults (every kind, strict), keyed (kind, onset, voices)."""
+    return frozenset((f.kind, f.onset, tuple(f.voices)) for f in gate_faults(notes=notes, metre=metre, compass=compass))
+
+
+def standing_faults(*, home_apex: bool, notes: list[Note], metre: tuple[int, int],
+                    compass: dict[int, Band]) -> frozenset[tuple]:
+    """The faults a whole-surface EDIT (a breath's clip, a demud lift) may leave standing; it stays strict on what it
+    ADDS. None on a weave without a home apex -- its surface is strict-clean, and the edit keeps it so; on the
+    four-voice fugue's, the ones its block gate admitted off a cadence."""
+    return fault_keys(notes=notes, metre=metre, compass=compass) if home_apex else frozenset()
 
 
 def is_clean(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> bool:

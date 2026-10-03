@@ -131,7 +131,8 @@ model as `content_rng`; periodic consumes it, others ignore it. **Pre-`.note`.**
 >   (`frame_dirname`), read `data/counterpoint/subjects/<frame>/subject_prizes.yaml`,
 >   filter that pool by mode, intricacy rung, consort playability (`consort_admits`) and —
 >   on the apex-seating weave path — the register arch, pick one by seed, walking forward past a
->   row the exposition cannot sound (not answer-clean where needed; on a two-line imitative frame
+>   row the piece cannot sound (a MINOR row whose subject never sounds degree 1, heard in the relative
+>   major, `_states_its_tonic`; not answer-clean where needed; on a two-line imitative frame
 >   with two single-line players, a row whose lines do not SEAT on both players in the home key and
 >   its dominant, `exposition_seats`) (`_select_row`,
 >   `src/subject_source_dcp_select.py:85`) — or exactly the row a `subject_stem` pins, from the

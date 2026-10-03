@@ -24,12 +24,12 @@ from common.domain import FormalPlan, GeneratedSubjectPair, Note, Scoring
 from common.domain_part_homes import PartHomes
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import DeployedStretto, WovenBody
-from weave.weave_gate import gate_faults
+from weave.weave_gate import gate_faults, relaxed_kinds
 from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
 from weave.weave_register_check import apex_perforations
 from weave.weave_rest_pass import grammar_rest_pass
-from weave.weave_stamp import WovenStamp
+from weave.weave_stamp import WovenStamp, stamp_spans
 from weave.weaver import weave
 from weave.weave_veto import veto_faults
 
@@ -77,7 +77,8 @@ def realise_notes(
     # The placed interior cadences ride in the surface, never clipped (weave_rest_pass): the breaths and the gate judge
     # the texture that sounds, and the cadence stage stamps only the final.
     woven = grammar_rest_pass(cx=cx, placed=body.surface)
-    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass)
+    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,   # the block gate's
+                         relaxed=relaxed_kinds(home_apex=bool(cx.home_apex)), cadences=stamp_spans(stamps))
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
     vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)

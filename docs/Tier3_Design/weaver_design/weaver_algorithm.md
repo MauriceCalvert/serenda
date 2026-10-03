@@ -154,6 +154,7 @@ bass rule with a consonant-6/4 exemption; d5/A4 dissonant everywhere), masked re
 2nds/7ths over sustains, illegal leaps, compass, and literal/contour repetition. It returns a list of
 **faults**; `gate_faults` is `True`-if-any. The weaver treats a *hard-fault-clean* surface as clean.
 The gate is the **sole authority** — the tables only *propose*, the gate *disposes*.
+The **four-voice fugue** (a weave whose parts carry a home apex) is the one exception (fugue4 step 5, 2026-10-03, `output/rows/design_n4_admission.md`): its block and final gates admit the cadence-scoped kinds (masked resolution, unprepared dissonance, the exposed 2nd over a sustain -- silent or a warning on a piece off an authentic cadence; Bach's four-voice WTC fugues write them at 2.48 / 1.87 / 0.41 per 100 notes) OUTSIDE its interior cadences (`weave_gate.relaxed_kinds`), and its whole-surface edits (breath clips, demud lifts) stay strict on what they add (`weave_gate.standing_faults`).
 
 ### 2.4 The two laws the build discovered
 

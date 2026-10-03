@@ -9,7 +9,8 @@ are the UNION of the manifest's two spans (`_library_rows`), and then the ordere
 filters a row must survive: the INTRICACY rung over its stamped invertibility profile, the
 consort's PLAYABILITY, the register ARCH on the apex-seating weave path, and answer-cleanliness
 where the exposition sounds a countersubject against the answer. Then a seed index over what is
-left, or exactly the row a `subject_stem` pins.
+left, or exactly the row a `subject_stem` pins. The seed-indexed walk also passes a MINOR row whose
+subject never sounds its tonic (`_states_its_tonic`).
 
 Every filter is a NECESSARY draw property applied BEFORE the seed index, so a blind seed can never
 land on a row the piece cannot use; each one refuses with the fix named rather than widening the
@@ -91,6 +92,19 @@ def _row_answer_clean(row: dict, frame: dict) -> bool:
     frame swept before a change to `counterpoint.answer` (8 rows, 2026-09-21, #0510)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     return pair_from_survivor(row, frame)[0].answer_clean
+
+
+def _states_its_tonic(row: dict) -> bool:
+    """Whether a row's subject can sound its own key: a MINOR subject must sound degree 1. One that never
+    does, over the natural seventh, is heard in the relative major -- prize_Am_1502_336 (5 6 7 6 5 4 3 2 4 3)
+    closes as III, and Bob, of the D-minor fugue4 pieces on it: "ends in the wrong key ... the subject never
+    once states the key the piece ends in" (3 of 5 blind reads, 2026-10-03). Bach's minor fugue subjects
+    sound their tonic. A major subject is not read: its relative key does not pull it (none named)."""
+    assert isinstance(row.get("subject_degrees"), list) and row["subject_degrees"] and all(
+        isinstance(d, int) and 1 <= d <= 7 for d in row["subject_degrees"]), (
+        f"row {row.get('stem')!r}: subject_degrees must be a non-empty list of degrees 1-7, got "
+        f"{row.get('subject_degrees')!r} -- the manifest row is malformed; re-promote the frame")
+    return row["home_mode"] != "minor" or 1 in row["subject_degrees"]
 
 
 def _library_rows(*, manifest: dict, manifest_path: Path) -> list[dict]:
@@ -275,12 +289,12 @@ def _select_row(
     for k in range(n):
         index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
         row: dict = pool[index]
-        if (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
+        if _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
             return row
     assert False, (
         f"committed frame {frame_dir!r}: no {brief.mode} subject at intricacy {brief.intricacy!r} "
-        f"is answer_clean (needed when the {brief.exordium!r} exposition sounds the countersubject against the "
-        f"answer) and seats on consort {brief.consort!r} in {brief.home_key} and its dominant. Re-sweep the frame "
+        f"states its tonic and is answer_clean (needed when the {brief.exordium!r} exposition sounds the "
+        f"countersubject against the answer) and seats on consort {brief.consort!r} in {brief.home_key} and its dominant. Re-sweep the frame "
         f"(the sweep refuses non-answer-clean pairs; within the consort's compasses), choose another exposition, "
         f"or bind a wider consort (L030)."
     )

@@ -1,4 +1,4 @@
-"""The search's local gate judges a block by the faults it ADDS to its window (`weaver_search._clean_with`): a fault
+"""The search's local gate judges a block by the faults it ADDS to its window (`weaver_search._added_faults`): a fault
 the window's own cut produces in the prefix -- a prepared dissonance at its left edge read as unprepared, published
 B_007's bar-7 C#5/G4 -- is in the window with and without the block and never refuses it; a fault the block causes
 does. The gate and the veto are stubbed to report a fault at every marked pitch, so the rule is tested alone."""
@@ -29,7 +29,7 @@ def _note(pitch: int, onset: Fraction, voice: int = 0) -> Placed:
 
 @pytest.fixture
 def stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
-    def gate(*, notes, metre, compass):
+    def gate(*, notes, metre, compass, relaxed=frozenset(), cadences=()):
         return [_Fault("unprepared_dissonance", n.onset, (n.voice,)) for n in notes if n.pitch in (EDGE, BAD)]
     monkeypatch.setattr(weaver_search, "gate_faults", gate)
     monkeypatch.setattr(weaver_search, "veto_faults", lambda *, notes, metre, veto: ())
@@ -38,25 +38,25 @@ def stubbed(monkeypatch: pytest.MonkeyPatch) -> None:
 def check_a_fault_already_in_the_window_does_not_refuse_a_clean_block(stubbed: None) -> None:
     """MUST ADMIT: the prefix's edge fault is there with or without the block (the old gate refused here)."""
     prefix = [_note(EDGE, Fraction(1))]
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], {})
+    assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2))], {}, ())
 
 
 def check_a_fault_the_block_adds_refuses_it(stubbed: None) -> None:
     """MUST REJECT: the block's own fault is new to the window."""
     prefix = [_note(EDGE, Fraction(1))]
-    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], {})
+    assert weaver_search._added_faults(example_a(), prefix, [_note(BAD, Fraction(2))], {}, ())
 
 
 def check_a_fault_on_a_prefix_note_the_block_causes_refuses_it(stubbed: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """MUST REJECT: a fault reported EARLIER than the block (a prefix dissonance the block leaves badly) is new to
     the window and refuses, though it sits before the block's onset."""
-    def gate(*, notes, metre, compass):
+    def gate(*, notes, metre, compass, relaxed=frozenset(), cadences=()):
         bad_after = any(n.pitch == BAD for n in notes)
         return [_Fault("masked_resolution", n.onset, (n.voice,)) for n in notes if n.pitch == EDGE and bad_after]
     monkeypatch.setattr(weaver_search, "gate_faults", gate)
     prefix = [_note(EDGE, Fraction(1))]
-    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], {})
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], {})
+    assert weaver_search._added_faults(example_a(), prefix, [_note(BAD, Fraction(2))], {}, ())
+    assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2))], {}, ())
 
 
 def check_the_context_is_read_once_per_prefix_and_never_admits_a_new_fault(
@@ -66,12 +66,12 @@ def check_the_context_is_read_once_per_prefix_and_never_admits_a_new_fault(
     reads: list[int] = []
     real = weaver_search._window_faults
 
-    def counted(cx, window):
+    def counted(cx, window, cadences):
         reads.append(len(window))
-        return real(cx, window)
+        return real(cx, window, cadences)
     monkeypatch.setattr(weaver_search, "_window_faults", counted)
     prefix, known = [_note(EDGE, Fraction(1))], {}
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2))], known)
-    assert not weaver_search._clean_with(example_a(), prefix, [_note(BAD, Fraction(2))], known)
-    assert weaver_search._clean_with(example_a(), prefix, [_note(CLEAN, Fraction(2), voice=1)], known)
+    assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2))], known, ())
+    assert weaver_search._added_faults(example_a(), prefix, [_note(BAD, Fraction(2))], known, ())
+    assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2), voice=1)], known, ())
     assert reads.count(len(prefix)) == 1, reads

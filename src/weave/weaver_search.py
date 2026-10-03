@@ -29,10 +29,11 @@ from functools import partial
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
-from weave.weave_gate import gate_faults
+from weave.weave_gate import Span, gate_faults, relaxed_kinds
 from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
-from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates
+from weave.weave_search_budget import SearchBudget
+from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
@@ -51,9 +52,9 @@ Candidates = Iterator[tuple[list[Placed], tuple]]
 Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its NOVELTY-BLIND stream
 
 
-def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
-                known: dict[Fraction, frozenset[tuple]]) -> bool:
-    """True iff ``block`` ADDS no hard fault to the surface at the DEPLOYMENT compass (counterpoint
+def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
+                  known: dict[Fraction, frozenset[tuple]], cadences: tuple[Span, ...]) -> frozenset[tuple]:
+    """The hard faults ``block`` ADDS (empty == clean) to the surface at the DEPLOYMENT compass (counterpoint
     AND range -- the same gate ``weave_realise`` runs at the end). Gated over a local WINDOW: the new
     block against the last ``_GATE_WINDOW_BARS`` bars, since every hard fault is local (a block can
     only clash with nearby material). The full-surface gate at the end is the final authority.
@@ -71,29 +72,32 @@ def _clean_with(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
     for all of them and are read once (the caller owns one map per prefix). Organ trio C seed 4 gated
     ~20000 candidates at ~86 ms each, re-reading that same context every time (13% of the CPU)."""
     if not block:
-        return True
+        return frozenset()
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     since: Fraction = min(p.onset for p in block) - _GATE_WINDOW_BARS * bar
     context: list[Placed] = [p for p in prefix if p.off > since]
     if since not in known:
-        known[since] = _window_faults(cx, context)
-    return not (_window_faults(cx, context + block) - known[since])
+        known[since] = _window_faults(cx, context, cadences)
+    return _window_faults(cx, context + block, cadences) - known[since]
 
 
-def _window_faults(cx: WeaveComplex, window: list[Placed]) -> frozenset[tuple]:
-    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices), then the woven fusion /
-    collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
+def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span, ...]) -> frozenset[tuple]:
+    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices) -- the four-voice fugue's admitting
+    the piece standard's silent kinds off the interior *cadences* (``weave_gate.relaxed_kinds``) -- then the woven
+    fusion / collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
     report different records; the same notes give the same record)."""
     if not window:
         return frozenset()
     notes = to_notes(surface_sorted(window), cx.key)
-    gate = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(notes=notes, metre=cx.metre, compass=cx.compass)}
+    gate = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(
+        notes=notes, metre=cx.metre, compass=cx.compass, relaxed=relaxed_kinds(home_apex=bool(cx.home_apex)),
+        cadences=cadences)}
     veto = {("veto", repr(hit)) for hit in veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)}
     return frozenset(gate | veto)
 
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
-              k: int, used: frozenset, budget: list[int],
+              k: int, used: frozenset, budget: SearchBudget,
               grid: HarmonicGrid | None, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
     """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
     place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
@@ -157,7 +161,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
 
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
-         next_k: int, used: frozenset, budget: list[int], stream: Candidates,
+         next_k: int, used: frozenset, budget: SearchBudget, stream: Candidates,
          fixed: Fixed | None, grid: HarmonicGrid | None,
          stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
     """Take the first candidate ``(block, coord)`` from ``stream`` that keeps the surface clean and
@@ -178,14 +182,13 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
     a plain statement never does). A fixed station with no novelty-blind candidate is ``Unplaceable``:
     no prefix can place it."""
     drawn: bool = False
-    known: dict[Fraction, frozenset[tuple]] = {}   # this prefix's window faults, by window start (_clean_with)
+    known: dict[Fraction, frozenset[tuple]] = {}   # this prefix's window faults, by window start (_added_faults)
     for block, coord in stream:
         drawn = True
-        budget[0] -= 1
-        if budget[0] < 0:
+        if budget.spent():
             return None
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
-        if not _clean_with(cx, prefix, heard, known):
+        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps))):
             continue
         done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
                          grid, stamps)
@@ -220,7 +223,7 @@ def weave_itinerary(
     free; the body carries the placed stamps (the cadence stage stamps only the final)."""
     n: int = len(cx.parts.order)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
-    budget: list[int] = [_NODE_CAP]
+    budget: SearchBudget = SearchBudget(nodes=_NODE_CAP)
     body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid, stamps)
     if isinstance(body, Unplaceable):
         _logger.info(
@@ -230,7 +233,8 @@ def weave_itinerary(
         return None
     if body is None:
         _logger.info(
-            "weave: no gate-clean assembly for this complex (%s) -- %s", cx.key,
-            f"the {_NODE_CAP}-node search budget ran out" if budget[0] < 0 else "every candidate path was exhausted")
+            "weave: no gate-clean assembly for this complex (%s) -- %s; %s", cx.key,
+            f"the {_NODE_CAP}-node search budget ran out" if budget.nodes < 0 else "every candidate path was exhausted",
+            budget.report(cx.metre))
         return None
     return replace(body, surface=surface_sorted(body.surface))

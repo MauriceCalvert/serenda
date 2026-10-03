@@ -107,6 +107,7 @@ def _weave_body_substituting(
             None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan, homes=homes,
                                                             stamps=stamps))
         if woven is None:
+            _logger.info("weave: draw_offset %d (subject %s) refused the itinerary", attempt, pair.source_stem)
             refused.add(material)
             pair = _draw_pair(
                 model=model, brief=dataclasses.replace(brief, draw_offset=attempt + 1), tracer=tracer)

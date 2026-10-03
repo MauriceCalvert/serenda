@@ -24,6 +24,7 @@ import pytest
 
 from common.domain import EntrySpec, HarmonicGrid, HarmonicSlot
 from weave import weaver_search
+from weave.weave_search_budget import SearchBudget
 from weave.weave_complex import WeaveComplex, example_a
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_note import Placed, surface_sorted
@@ -49,7 +50,7 @@ _EMPTY_BAR: int = 7
 
 
 def _try_station(stream: list, fixed) -> WovenBody | Unplaceable | None:
-    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], iter(stream), fixed, None)
+    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), SearchBudget(nodes=100), iter(stream), fixed, None)
 
 
 def check_a_fixed_station_with_no_candidate_is_unplaceable() -> None:
@@ -67,7 +68,7 @@ def check_a_fixed_station_emptied_by_the_novelty_set_is_an_ordinary_dead_end() -
 
 
 def check_a_fixed_station_whose_candidates_fail_the_gate_is_an_ordinary_dead_end(monkeypatch) -> None:
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: False)
+    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences: frozenset({("parallel_perfect", Fraction(0), (0, 1))}))
     assert _try_station([(_BLOCK, ("coord",))], ("the station", lambda: iter(()))) is None
 
 
@@ -78,21 +79,21 @@ def check_an_unplaceable_from_deeper_returns_without_drawing_again(monkeypatch) 
         for i in range(5):
             drawn.append(i)
             yield _BLOCK, ("coord", i)
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: True)
+    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences: frozenset())
     monkeypatch.setattr(weaver_search, "_assemble", lambda *args: Unplaceable(station="deeper"))
-    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), [100], stream(), None, None)
+    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), SearchBudget(nodes=100), stream(), None, None)
     assert got == Unplaceable(station="deeper"), got
     assert drawn == [0], drawn
 
 
 def _count_gate(monkeypatch) -> list[int]:
     calls: list[int] = [0]
-    real = weaver_search._clean_with
+    real = weaver_search._added_faults
 
-    def counted(cx, prefix, block, known):
+    def counted(cx, prefix, block, known, cadences):
         calls[0] += 1
-        return real(cx, prefix, block, known)
-    monkeypatch.setattr(weaver_search, "_clean_with", counted)
+        return real(cx, prefix, block, known, cadences)
+    monkeypatch.setattr(weaver_search, "_added_faults", counted)
     return calls
 
 
@@ -157,16 +158,16 @@ def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_de
     calls: list[bool] = []
 
     def deeper(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
-               k: int, used: frozenset, budget: list[int],
+               k: int, used: frozenset, budget: SearchBudget,
                grid: HarmonicGrid | None, stamps: tuple = ()) -> WovenBody | None:
         calls.append(_STRETTO_COORD in used)
         if calls[-1] and stretto_fails_deeper:
             return None
         return WovenBody(surface=prefix, strettos=())
-    monkeypatch.setattr(weaver_search, "_clean_with", lambda cx, prefix, block, known: True)
+    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences: frozenset())
     monkeypatch.setattr(weaver_search, "_assemble", deeper)
     stream = iter([(_BLOCK, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
-    got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), [100], stream,
+    got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), SearchBudget(nodes=100), stream,
                None, None)
     return got, calls
 
