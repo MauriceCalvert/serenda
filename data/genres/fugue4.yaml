@@ -46,8 +46,10 @@ duetto:
   # exchange is inaudible here and only narrows the development walk (rehearsal 2026-10-03: Dm seed 2 refused, 64
   # walks without an exchange-capable block). The duetto's Devices D/E are not ruled for the fugue.
   deploy_mirror_stretto:  true
-# OPEN (design step, recorded 2026-10-03, not built): the grail ledger owes a far-point pile (3 entries) that needs 7 bars
-# at the far point, and the imitative Form's default body (30-40 bars, formal_planner._FORM_DEFAULT_BARS_RANGE) cannot
-# always seat it: C seed 5 and Dm seed 2 refuse (Dm 2 in the development walk; C 5 at its bar-35 stretto entry, the
-# M4 fusion veto). fugue4 has a corpus twin, so its length should be MINED from Bach's four-voice WTC fugues, not
-# authored in GENRE_BARS_RANGE.
+# OPEN (design question, 2026-10-03): the grail ledger owes a far-point pile (3 entries) that needs 7 bars in one key
+# area, and some seeds' key areas cannot seat it: harpsichord C 5 and Dm 2 refuse (Dm 2 in the development walk; C 5 at
+# its bar-35 stretto entry, the M4 fusion veto). NOT a length question -- measured and refuted: Bach's 19 four-voice
+# WTC fugues (canonical.db, four actuators) run a median 25 subject-lengths (quartiles 19-28), his one-bar-subject ones
+# (BWV 850, 862, 871) 27-35 bars, and fugue4's one-bar subject already composes 32-41, so a mined length would SHORTEN
+# it. The remedy, if any, is the development walk's key-area apportioning (fewer, longer areas) or the pile cap for a
+# one-bar subject.
