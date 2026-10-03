@@ -1,0 +1,125 @@
+rule: tHarmony root at each unit's start; consecutive-unit root step folded to a diatonic step in [-3, 3] (+3 = up a fourth
+  = a falling fifth); a run = >= 3 units of one constant non-zero step
+slices:
+  organ_trios:
+    movements: 17
+    bar:
+      runs: 171
+      steps:
+        -3: 14
+        -2: 23
+        -1: 38
+        1: 43
+        2: 18
+        3: 35
+      lengths:
+        3: 124
+        4: 20
+        5: 21
+        6: 2
+        7: 4
+      consecutive:
+        pairs: 154
+        same_step: 44
+        same_direction: 93
+    half_bar:
+      runs: 243
+      steps:
+        -3: 26
+        -2: 45
+        -1: 36
+        1: 18
+        2: 11
+        3: 107
+      lengths:
+        3: 192
+        4: 26
+        5: 14
+        6: 6
+        7: 2
+        8: 2
+        10: 1
+      consecutive:
+        pairs: 226
+        same_step: 76
+        same_direction: 113
+  trio_sonatas:
+    movements: 8
+    bar:
+      runs: 79
+      steps:
+        -3: 5
+        -2: 5
+        -1: 29
+        1: 19
+        2: 6
+        3: 15
+      lengths:
+        3: 59
+        4: 10
+        5: 3
+        6: 3
+        7: 4
+      consecutive:
+        pairs: 71
+        same_step: 15
+        same_direction: 34
+    half_bar:
+      runs: 107
+      steps:
+        -3: 4
+        -2: 18
+        -1: 14
+        1: 13
+        2: 4
+        3: 54
+      lengths:
+        3: 78
+        4: 15
+        5: 9
+        6: 2
+        7: 3
+      consecutive:
+        pairs: 99
+        same_step: 38
+        same_direction: 72
+  wtc4:
+    movements: 19
+    bar:
+      runs: 114
+      steps:
+        -3: 13
+        -2: 16
+        -1: 26
+        1: 13
+        2: 15
+        3: 31
+      lengths:
+        3: 95
+        4: 14
+        5: 4
+        6: 1
+      consecutive:
+        pairs: 95
+        same_step: 14
+        same_direction: 38
+    half_bar:
+      runs: 175
+      steps:
+        -3: 25
+        -2: 26
+        -1: 27
+        1: 21
+        2: 12
+        3: 64
+      lengths:
+        3: 140
+        4: 24
+        5: 8
+        6: 1
+        7: 1
+        9: 1
+      consecutive:
+        pairs: 156
+        same_step: 48
+        same_direction: 102

@@ -117,6 +117,19 @@ def _resolve_draw_chord_quality(merged: dict) -> bool:
     return draw
 
 
+
+def _resolve_episode_sequences(merged: dict) -> str:
+    """The genre's `episode_sequences:` slice (woven episodes, 2026-10-03): the slice of
+    data/mined/nvoice/episode_sequences whose sequence steps every episode draws its own from
+    (`planner.episode_sequence_draw`), the weave's march following the planned roots. Defaults "" -- no draw, every
+    genre without it byte-identical. Defensive: external data, so a non-string throws."""
+    slice_name: object = merged.get("episode_sequences", "")
+    assert isinstance(slice_name, str), (
+        f"episode_sequences must name a slice of data/mined/nvoice/episode_sequences, got {slice_name!r}; fix the genre "
+        f"file")
+    return slice_name
+
+
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
 # tenth, twelfth) -- the values `invertible_at` carries. Module-private: only the device-schedule
 # reader validates against it (certify.py's diatonic DCP_DISTANCES 7/9/11 map here).
@@ -377,6 +390,7 @@ def resolve(
         confirm_key_seams=confirm_key_seams,
         carry_interior_cadence=carry_interior_cadence,
         draw_chord_quality=_resolve_draw_chord_quality(merged),
+        episode_sequences=_resolve_episode_sequences(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         consort=instrument.consort,

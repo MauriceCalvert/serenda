@@ -106,6 +106,9 @@ class FormalPlan:
     # `PlanSpans.rotation_owners`: the weave's march gives the owner the running cell and never the hold. Empty on
     # every plan of another lead law (the sinfonias), so their weave is unchanged.
     rotation_owners:    tuple[tuple[int, int], ...] = ()
+    # Whether the weave's episode marches FOLLOW the planned episode roots (`PlanSpans.march_follows_plan`: a woven
+    # genre naming `episode_sequences`, 2026-10-03; `weave.weave_march_plan`). False: the parity march, as before.
+    march_follows_plan: bool = False
     # The PHRASE BREATHS (stage BR), carried from `PlanSpans.breath_plan`: the spun-path Forms plan them before
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.

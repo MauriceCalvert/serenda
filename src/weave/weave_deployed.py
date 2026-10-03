@@ -43,6 +43,9 @@ class WovenBody:
     """The woven body: its ``surface`` and every stretto the search deployed in it, in bar order."""
     surface: list[Placed]
     strettos: tuple[DeployedStretto, ...]
+    # Each accepted MARCH chunk in time order: True where it took the plan's copy levels (`weave_march_plan`), False
+    # where the parity march sounded (2026-10-03: the share the woven episodes' plan actually reaches).
+    marches: tuple[bool, ...] = ()
 
     def __post_init__(self) -> None:
         bars: list[int] = [s.bar for s in self.strettos]

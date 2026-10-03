@@ -14,6 +14,7 @@ from weave.weave_note import Placed
 from weave.weaver_station import StrettoCoord
 
 _MAX_MARCH_COPIES: int = 4        # a stepped march leaves the register beyond this (the reference's ceiling)
+_MARCH: str = "march"             # a march candidate's coordinate kind (weaver_episode.march_candidates)
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,8 @@ def _next_chunk(cursor: Fraction, target: Fraction, half: Fraction) -> tuple[Fra
 def recorded(done: WovenBody | Unplaceable, coord: tuple, *, entries: list[EntrySpec],
              next_k: int) -> WovenBody | Unplaceable:
     """``done`` -- the result of the deeper assembly after ``_try`` accepted the candidate at
-    ``coord`` -- with that candidate's stretto recorded on it when the candidate is a DEPLOYED
+    ``coord`` -- with a MARCH recorded as planned or parity (``WovenBody.marches``), and with that candidate's
+    stretto recorded on it when the candidate is a DEPLOYED
     stretto (a ``weaver_station.StrettoCoord``, which ``stretto_candidates`` yields and this step
     reads by name), prepended so the record stays in bar order. Anything else -- an
     ``Unplaceable``, a statement, march, inversion or exposition coordinate -- is returned
@@ -61,6 +63,8 @@ def recorded(done: WovenBody | Unplaceable, coord: tuple, *, entries: list[Entry
     recorded: the record names what the woven surface sounds."""
     if not isinstance(done, WovenBody):
         return done
+    if coord[0] == _MARCH:
+        return replace(done, marches=(isinstance(coord[3], tuple),) + done.marches)   # planned levels: a tuple
     if not isinstance(coord, StrettoCoord):
         return done
     entry: EntrySpec = entries[next_k - 1]

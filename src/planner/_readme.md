@@ -189,6 +189,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   final prep's V/V and V, a seam pivot, the gather's arc) and the one law binding them to the bars it
   does, over pitch-class root sets (`legal_after`, the final approach); and the phrase-close draw
   conditioned on them (#0527). The walk is `harmonic_grammar.py`, phrased by `phrase_plan.py`.
+- `episode_sequence_draw.py` — WOVEN EPISODES draw their sequence step (a genre's `episode_sequences`, 2026-10-03):
+  every same-key episode a sequence, its step one of four register-safe types (a folded fifth or a step, either way)
+  weighted by Bach's bar-unit runs in the slice (`data/mined/nvoice/episode_sequences`), never the previous
+  episode's; `progression_planner.assign_episode_progressions` builds it, the weave's march follows the roots.
 - `sequence_progression.py` — a same-key D.sequence panel as a sequence (W6 section 3.1): its
   per-unit step drawn from the slice's floor-3 runs under the drift cap, and its harmony, one
   model shifted by the line's offset every unit.

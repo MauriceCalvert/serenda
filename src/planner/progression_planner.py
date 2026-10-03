@@ -133,6 +133,7 @@ def _minor_subtonic(key: str) -> frozenset[int]:
 def assign_episode_progressions(
     episodes: list["EpisodeSpec"], *, seed: int, voice_count: int, slice_name: str = "",
     metre: tuple[int, int] = (4, 4), key_journey: list[tuple[int, str]] | None = None,
+    episode_slice: str = "",
 ) -> list["EpisodeSpec"]:
     """Give every episode its moving-bass harmony (`EpisodeSpec.harmonic_progression`).
 
@@ -153,13 +154,40 @@ def assign_episode_progressions(
     grammar's delivering close): the statement after it is prepared, not reached from wherever the
     walk stopped (blind Bob: *"it gets there from IV, not V"*, *"arrives off a C chord, not a D"*).
     *key_journey* says which key the bar after each episode is in; a link into a new key is the
-    arrival's to prepare (W3), and keeps its open walk."""
+    arrival's to prepare (W3), and keeps its open walk.
+
+    *episode_slice* (a woven genre's `episode_sequences`, 2026-10-03): EVERY same-key episode is then a sequence, its
+    step drawn per episode from that slice's runs, never the previous episode's (`planner.episode_sequence_draw`); a
+    delivering link still closes on its dominant. "" -- every episode as above."""
+    steps: tuple[int, ...] | None = _drawn_steps(
+        episodes=episodes, episode_slice=episode_slice, seed=seed, metre=metre) if episode_slice else None
     return [
         _episode_harmony(ep, index=i, seed=seed, voice_count=voice_count,
                          slice_name=slice_name, metre=metre,
-                         delivers=_delivers_its_key(ep=ep, key_journey=key_journey))
+                         delivers=_delivers_its_key(ep=ep, key_journey=key_journey),
+                         drawn=None if steps is None else steps[i])
         for i, ep in enumerate(episodes)
     ]
+
+
+def _unit(ep: "EpisodeSpec", metre: tuple[int, int]) -> int:
+    """An episode's sequence UNIT in bars: a bar, or its statement's own bars when it is longer."""
+    from common.episode_transposition import unit_bars
+    from theory.metre import bar_length
+    from theory.statement_span import statement_span
+
+    return unit_bars(statement_span=statement_span(total_duration=ep.skeleton.total_duration, metre=metre),
+                     bar_length=bar_length(metre))
+
+
+def _drawn_steps(*, episodes: list["EpisodeSpec"], episode_slice: str, seed: int,
+                 metre: tuple[int, int]) -> tuple[int, ...]:
+    """Every episode's drawn sequence step, in order (`planner.episode_sequence_draw`)."""
+    from planner.episode_sequence_draw import draw_episode_steps
+    from planner.sequence_progression import units_of
+
+    return draw_episode_steps(units=[units_of(bars=ep.bars, unit=_unit(ep, metre)) for ep in episodes],
+                              slice_name=episode_slice, seed=seed, devices=[ep.device for ep in episodes])
 
 
 def _delivers_its_key(
@@ -177,9 +205,10 @@ def _delivers_its_key(
 
 def _episode_harmony(
     ep: "EpisodeSpec", *, index: int, seed: int, voice_count: int, slice_name: str,
-    metre: tuple[int, int], delivers: bool = False,
+    metre: tuple[int, int], delivers: bool = False, drawn: int | None = None,
 ) -> "EpisodeSpec":
-    """One episode's harmony: the free walk, or -- on a same-key sequence panel -- the sequence."""
+    """One episode's harmony: the free walk, or -- on a same-key sequence panel, or any same-key episode given a
+    *drawn* step -- the sequence."""
     from dataclasses import replace as _replace
     from random import Random
 
@@ -191,6 +220,11 @@ def _episode_harmony(
     from theory.statement_span import statement_span
 
     rng: Random = Random(seed + SEED_EPISODE_HARMONY_SALT + index)
+    if drawn is not None and ep.from_key == ep.to_key:
+        roots: tuple[int, ...] = sequence_progression(
+            bars=ep.bars, unit=_unit(ep, metre), step=drawn, key=ep.from_key, rng=rng)
+        return _replace(ep, sequence_step=drawn,
+                        harmonic_progression=roots[:-1] + _DOMINANT_CLOSE if delivers else roots)
     if ep.device not in SEQUENCE_DEVICES or ep.from_key != ep.to_key:
         return _replace(ep, harmonic_progression=plan_episode_progression(
             bars=ep.bars, key=ep.from_key, rng=rng, voice_count=voice_count,

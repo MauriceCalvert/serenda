@@ -73,7 +73,7 @@ The axes (each is a real, independent degree of freedom the certificate does not
 | **Dovetail displacement** | `displace` | enter ONE voice a sub-bar `delta` late over the aligned complex | per entry | **Displacement** |
 | **Stretto delay** | `delta` | the subject overlapping itself, follower `delta` after the leader | at dramatic entries | **Stretto** |
 | **Inversion axis** | `axis` | the subject mirrored about a diatonic axis | at dramatic entries | inversion probe (`weave_line.inverted`) |
-| **Cell / sequence model** | `model` | which pair of half-bar cells marches an episode, and which direction | per episode | **Sequence models** |
+| **Cell / sequence model** | `model` | which pair of half-bar cells marches an episode, and which direction -- or, on a plan whose episodes are sequences (`FormalPlan.march_follows_plan`, a genre naming `episode_sequences`, 2026-10-03), at which planned copy LEVELS (`weave_march_plan.planned_levels`: the grid's roots, folded register-neutrally), the parity table ranked after as the backstop | per episode | **Sequence models** (`sequence_models`, `sequence_models_at`) |
 | **Dwell tone** | `pitch` | the held support tone during an episode copy or a stretto, in the lane between the weaving pair | per episode copy | **dwell law** (`dwell_lane` / `dwell_candidates` / `dwell_note`) |
 
 Two **directional gradients** run *over* these axes and supply the arch of the piece (they cost

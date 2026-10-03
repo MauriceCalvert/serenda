@@ -19,16 +19,21 @@ fallback and no coordinate repeated (the novelty rule), that refuses honestly wh
 exists. ``weave`` adapts a ``FormalPlan`` onto it and corrects the muddy bass after the search.
 Deterministic (L025).
 """
+import logging
 from dataclasses import replace
+from fractions import Fraction
 
 from common.domain import FormalPlan
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
+from weave.weave_march_plan import march_windows
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
 from weave.weave_stamp import WovenStamp
 from weave.weaver_search import weave_itinerary
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 _MUDDY_FLOOR_MIDI: int = 40   # below E2 a bass note is muddy (a composed low-leap landing in the sub-
 #                               bass); it rises an octave when that stays in compass and gate-clean.
@@ -59,7 +64,9 @@ def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
     of at the compass ceiling. The compass/bands are untouched, so episodes keep their consort seating
     and the final gate still runs the real ranges (apex <= compass keeps the surface range-clean)."""
     return replace(cx, apex=planned_apex(cx=cx, register_apex=plan.arc.register_apex), rests=plan.presence_rests,
-                   owners=dict(plan.rotation_owners))
+                   owners=dict(plan.rotation_owners),
+                   march_spans=march_windows(episodes=plan.episodes, bar=Fraction(cx.metre[0], cx.metre[1]))
+                   if plan.march_follows_plan else ())
 
 
 def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | None:
@@ -82,4 +89,7 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
         grid=plan.harmonic_grid, stamps=stamps)
     if body is None:
         return None
+    if plan.march_follows_plan:
+        _logger.info("weave: %d of %d march chunks took the plan's copy levels (the rest the parity backstop)",
+                     sum(body.marches), len(body.marches))
     return replace(body, surface=_demud(body.surface, cx))

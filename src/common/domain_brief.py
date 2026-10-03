@@ -187,6 +187,10 @@ class ResolvedBrief:
     # shipped genre sets it until its ear A/B is heard (operator ruling 2026-09-15), so every genre is
     # byte-identical.
     draw_chord_quality:     bool = False
+    # Woven EPISODES draw their sequence step (2026-10-03, `planner.episode_sequence_draw`): the slice of
+    # data/mined/nvoice/episode_sequences each episode's step is drawn from, no two adjacent alike, the weave's march
+    # following the planned roots. Read from the genre YAML `episode_sequences:`. "": no draw, byte-identical.
+    episode_sequences:      str = ""
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The SLICE selecting the mined device grammar.yaml

@@ -60,7 +60,7 @@ def _lane(cx: WeaveComplex, v_sup: int, hi: Placed, lo: Placed, weave: tuple[int
 
 def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int,
                onset: Fraction, exchange: bool, prevs: tuple[int | None, ...], surface: list[Placed],
-               prov: str, runner: int | None = None) -> list[Placed] | None:
+               prov: str, runner: int | None = None, levels: tuple[int, ...] | None = None) -> list[Placed] | None:
     """One copy of the marching ``model`` at copy index ``c``: ``roles`` is (upper weaving voice,
     lower weaving voice, *supporting voices top first*); the pair carries the cells at the copy's level, each
     support holds a lawful dwell in the lane on its own side of them (weave_dwell; two supports by
@@ -73,7 +73,7 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int
     v_hi, v_lo, *sups = roles
     assert 1 <= len(sups) <= _MAX_SUPPORTS and len(prevs) == len(sups), (
         f"{prov}: a copy holds one or two supports with one previous pitch each, got roles {roles}, prevs {prevs}")
-    level: int = direction * c
+    level: int = direction * c if levels is None else levels[c]   # the plan's copy levels (weave_march_plan)
     base: Fraction = onset + c * top.total
     hi_cell, lo_cell = copy_cells(top=top, bot=bot, c=c, exchange=exchange, v_hi=v_hi, runner=runner)
     if not all(seatable(line=cell, key=cx.key, level=0, band=cx.bands[v])
@@ -139,6 +139,7 @@ def episode_notes(
 def march_notes(
     *, cx: WeaveComplex, model: Model, orders: tuple[tuple[tuple[int, ...], ...], ...], onset: Fraction,
     prov: str, last: dict[int, int], runners: tuple[int | None, ...] | None = None,
+    levels: tuple[int, ...] | None = None,
 ) -> list[Placed] | None:
     """Realise ``len(orders)`` copies of ``model`` with the SUPPORT ROLE ROTATING (#0411): at copy
     ``c`` the first support SET in ``orders[c]`` -- the mined preference order from
@@ -168,7 +169,7 @@ def march_notes(
             v_hi, v_lo = (p for p in cx.parts.order if p not in sups)
             got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, *sups), c=c, onset=onset,
                         exchange=True, prevs=tuple(prev.get(v) for v in sups), surface=out, prov=prov,
-                        runner=None if runners is None else runners[c])
+                        runner=None if runners is None else runners[c], levels=levels)
             if got is not None:
                 break
         if got is None:

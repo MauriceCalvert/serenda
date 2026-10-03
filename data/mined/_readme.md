@@ -41,6 +41,10 @@ before commit (`docs/Tier3_Design/algorithmic_fingerprints.md` §5.1 item 9); no
 READ LIVE: `weave_support.GRAMMAR_4V_PATH` loads its `support_pair_identity` (which pair of soprano, alto, tenor,
 bass holds while two weave, over `trusted4`) for a four-part weave's episodes; regenerating it moves every 4-part
 woven piece. Its tool refuses to write unless its read reproduces the sinfonias' `support_role_identity`.
+`nvoice/episode_sequences/` (`tools/mine_episode_sequences.py`, 2026-10-03) counts J. S. Bach's SEQUENCE RUNS (>= 3 units of
+one constant folded root step, bar and half bar, tHarmony) in the organ trio sonatas, the trio sonatas and the four-voice
+WTC fugues, with how often consecutive runs share a step; READ LIVE by `planner.episode_sequence_draw` (the woven genres'
+`episode_sequences`), so regenerating it moves every fugue4, organ trio and trio sonata.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
 as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's

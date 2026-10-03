@@ -112,6 +112,9 @@ class PlanSpans:
     # The OWNER of every body bar as (bar, part), emitted ONLY by a rotation-law plan (T1d.2f: the weave's march owner
     # carries the running cell and never supports), handed to `FormalPlan.rotation_owners`. Empty everywhere else.
     rotation_owners: tuple[tuple[int, int], ...] = ()
+    # Whether the weave's episode marches FOLLOW the plan's episode roots (a woven genre naming `episode_sequences`,
+    # 2026-10-03; `weave.weave_march_plan`), handed to `FormalPlan.march_follows_plan`. False everywhere else.
+    march_follows_plan: bool = False
     # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
     # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
     breath_plan: BreathPlan | None = None

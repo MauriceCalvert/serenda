@@ -30,6 +30,7 @@ from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import gate_faults
+from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
 from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates
 from weave.weave_station_key import station_at_key, station_complex
@@ -138,6 +139,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
         stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
                                   copies=copies, direction=direction, seed=int(onset / half),
+                                  levels=planned_levels(cx=cx, grid=grid, onset=onset, copies=copies),
                                   used=used, last=last)
         return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps)
     if stamp is not None:

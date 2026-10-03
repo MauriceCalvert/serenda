@@ -103,13 +103,21 @@ def check_a_stretto_coordinate_prepends_its_record() -> None:
 
 @pytest.mark.parametrize("coord", [
     ("stmt", 0, (1, 0, 2), (), ()),
-    ("march", "m0", "m1", -1),
     ("inv", 0, 3, (1, 0, 2), ()),
     ("exp", 1, ()),
 ])
 def check_a_coordinate_that_is_not_a_stretto_passes_through_unchanged(coord: tuple) -> None:
     done = _body()
     assert recorded(done, coord, entries=_ENTRIES, next_k=_NEXT_K) is done
+
+
+def check_a_march_is_recorded_as_planned_or_parity() -> None:
+    """A march goes in FRONT of the deeper record: True where it took the plan's copy levels (its coordinate carries the
+    level tuple), False for the parity march (a direction); strettos and surface untouched."""
+    parity = recorded(_body(), ("march", "m0", "m1", -1), entries=_ENTRIES, next_k=_NEXT_K)
+    planned = recorded(parity, ("march", "m0", "m1", (0, 3, -1, 2)), entries=_ENTRIES, next_k=_NEXT_K)
+    assert parity.marches == (False,) and planned.marches == (True, False)
+    assert planned.strettos == _body().strettos and planned.surface is _SURFACE
 
 
 def check_an_unplaceable_passes_through_unchanged() -> None:

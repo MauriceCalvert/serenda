@@ -29,6 +29,10 @@ subject_modulates:   false
 continuous_flow:     false
 carry_interior_cadence: true
 confirm_key_seams:   true
+# Each woven EPISODE draws its sequence step (2026-10-03; Bob: "every episode is the same downhill ladder", "the see-saw
+# episode figure", "goes round in circles"): from Bach's own runs in this slice of data/mined/nvoice/episode_sequences,
+# no two adjacent episodes alike, and the weave's march follows the planned roots (planner/episode_sequence_draw.py).
+episode_sequences:   organ_trios
 cadence_vocabulary:  sinfonias
 opening_octave:      4
 answer_interval:     8

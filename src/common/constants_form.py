@@ -155,6 +155,9 @@ SEED_FORM_SPAN_SALT: int = 479
 # A same-key D.sequence panel's per-unit step draw (W6 section 3.1), one stream per episode
 # (salted further by the episode's index), apart from its model's root walk (433).
 SEED_EPISODE_SEQUENCE_SALT: int = 467
+# A woven episode's drawn sequence STEP (planner.episode_sequence_draw, 2026-10-03): one stream for the piece's episodes
+# in order (each draw excludes the step before it), clear of every other form and episode salt.
+SEED_EPISODE_TYPE_SALT: int = 857
 
 # The four journey STATIONS, the closed set S0's key-journey measure reports against
 # (`analysis.form.journey_stations`) and the planner reads off its own planned journey

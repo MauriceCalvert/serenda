@@ -15,7 +15,7 @@ the sole authority: the backtracking takes the first candidate that keeps the wh
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_episode import Model, sequence_models
+from weave.weave_episode import Model, sequence_models, sequence_models_at
 from weave.weave_march import march_notes
 from weave.weave_note import Placed
 from weave.weave_support import SupportShares, support_order, support_shares_for
@@ -27,6 +27,7 @@ from weave.weave_support import SupportShares, support_order, support_shares_for
 # displacement and repair memos key on `certified_seating` because they read `certify_complex`'s
 # cleared bands; this table reads the real ones.
 _MODEL_MEMO: dict[tuple, list[Model]] = {}
+_PLANNED_MEMO: dict[tuple, list[Model]] = {}   # the same memo for a table certified at the plan's levels
 
 
 def _models(cx: WeaveComplex, copies: int) -> list[Model]:
@@ -38,21 +39,51 @@ def _models(cx: WeaveComplex, copies: int) -> list[Model]:
     return _MODEL_MEMO[key]
 
 
+def _content_key(cx: WeaveComplex) -> tuple:
+    """The complex's material and the seats its tables read (the memo key, item 146)."""
+    return (cx.key, cx.metre, tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines),
+            cx.parts.order, tuple(sorted(cx.bands.items())), tuple(sorted(cx.centres.items())))
+
+
+def _planned_marches(*, cx: WeaveComplex, onset: Fraction, levels: tuple[int, ...], seed: int, used: frozenset,
+                     last: dict[int, int], orders: tuple, runners: tuple):
+    """Every model certified at the plan's copy *levels* (`weave_episode.sequence_models_at`), novel first, in the
+    preference order, each realised at those levels -- the planned march, before the parity backstop."""
+    key: tuple = (_content_key(cx), levels)
+    if key not in _PLANNED_MEMO:
+        _PLANNED_MEMO[key] = _preferred(sequence_models_at(cx, levels))
+    planned: list[Model] = _PLANNED_MEMO[key]
+    for prefer_novel in (True, False):
+        for j in range(len(planned)):
+            model: Model = planned[(seed + j) % len(planned)]  # lawcheck: L028 list-index rotation, a plain count not a musical unit
+            coord: tuple = ("march", model[0].name, model[1].name, levels)
+            if (coord in used) == prefer_novel:
+                continue
+            block: list[Placed] | None = march_notes(
+                cx=cx, model=model, orders=orders, runners=runners, onset=onset, prov=f"ep@{onset}.plan.{j}",
+                last=last, levels=levels)
+            if block is not None:
+                yield block, coord
+
+
+def _preferred(models: list[Model]) -> list[Model]:
+    """*models* in the first-fit's order: the S-tail-over-CS1-head figure first, then the other S-bearing pairs, then
+    the rest (`ordered_models`' rule, any table)."""
+    m1 = [m for m in models if m[0].name.startswith("S[") and m[1].name.startswith("CS1[")]
+    s_bearing = [m for m in models if m not in m1 and (m[0].name.startswith("S[") or m[1].name.startswith("S["))]
+    return m1 + s_bearing + [m for m in models if m not in m1 and m not in s_bearing]
+
+
 def ordered_models(cx: WeaveComplex, copies: int, direction: int) -> list[Model]:
     """The certified ``direction`` models for ``copies``, in the fixed order the first-fit walks: the
     S-tail-over-CS1-head figure (the reference's M1) first, then the other S-bearing pairs (the
     subject-tail still audible), then the rest. The complex admits many (measured 15-40 per
     direction); marching a different one per episode is the episodes' variety."""
-    in_dir: list[Model] = [m for m in _models(cx, copies) if m[2] == direction]
-    m1 = [m for m in in_dir if m[0].name.startswith("S[") and m[1].name.startswith("CS1[")]
-    s_bearing = [m for m in in_dir
-                 if m not in m1 and (m[0].name.startswith("S[") or m[1].name.startswith("S["))]
-    rest = [m for m in in_dir if m not in m1 and m not in s_bearing]
-    return m1 + s_bearing + rest
+    return _preferred([m for m in _models(cx, copies) if m[2] == direction])
 
 
 def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
-                     used: frozenset, last: dict[int, int]):
+                     used: frozenset, last: dict[int, int], levels: tuple[int, ...] | None = None):
     """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
     ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
     table walked from a position-seeded start (variety), skipping any cell pair already in ``used``
@@ -72,7 +103,11 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     (``WeaveParts.tessitura``), keyed by the copy's own half-bar position, so the hold ROTATES
     across the voices instead of the middle voice holding every copy of every episode (#0411).
     The complex's LINES stay three at four parts (S, CS1, CS2: two cells weave, the fourth part completes the
-    harmony); the part count is what reads the grammar."""
+    harmony); the part count is what reads the grammar.
+
+    *levels* (a chunk inside one of the plan's sequenced episodes, `weave_march_plan.planned_levels`): the models
+    certified at THOSE copy levels are offered first, novel then repeated, and the parity table after them as the
+    ranked backstop -- so a chunk never has fewer candidates than the parity march alone."""
     half: Fraction = Fraction(cx.metre[0], cx.metre[1]) / 2   # a copy's stride: a half-bar cell
     shares: SupportShares = support_shares_for(len(cx.parts.order))
     role_parts: tuple[int, ...] = cx.parts.tessitura()   # the part taking each tessitura role
@@ -83,6 +118,9 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
         tuple(held for s in support_order(shares=shares, index=int(onset / half) + c)
               if runners[c] not in (held := tuple(role_parts[r] for r in shares.role_sets[s])))
         for c in range(copies))
+    if levels is not None:
+        yield from _planned_marches(cx=cx, onset=onset, levels=levels, seed=seed, used=used, last=last,
+                                    orders=orders, runners=runners)
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
             ordered: list[Model] = ordered_models(cx, copies, d)

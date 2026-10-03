@@ -57,6 +57,10 @@ class WeaveComplex:
     # The OWNER of every body bar on a rotation-law plan (T1d.2f, set by the weaver from `FormalPlan.rotation_owners`):
     # a march copy's owner carries the running cell and never supports (`weave_march`). Empty: no rotation plan.
     owners: dict[int, int] = field(default_factory=dict)
+    # The whole-note windows of the plan's SEQUENCED episodes (2026-10-03, set by the weaver when
+    # `FormalPlan.march_follows_plan`): a march chunk inside one takes its copy levels from the planned roots
+    # (`weave_march_plan`). Empty: every march is the parity march.
+    march_spans: tuple[tuple[F, F], ...] = ()
     # Each part's HOME APEX (fugue4 W-3): its drawn home plus its formation's `apex_above`, the cap
     # `weave_register.planned_apex` puts on the arc's apex. Empty: every part's apex is the arc's (every formation but
     # the four-voice fugue's).

@@ -350,6 +350,8 @@ class ImitativeModel(CompositionModel):
             metre=pair.metre,
             # A same-key link closes on its key's dominant, preparing the statement it hands to.
             key_journey=key_journey,
+            # A woven genre's episodes each draw their sequence step (`planner.episode_sequence_draw`); "" none.
+            episode_slice=brief.episode_sequences,
         )
         # The exchanges are the last combinations placed, so the ledger is complete only here.
         ledger = mark_exchanges(ledger=ledger, episodes=episodes)
@@ -415,6 +417,7 @@ class ImitativeModel(CompositionModel):
             presence_rests=rests,
             rotation_owners=tuple(enumerate(owners.lead_by_bar(), start=owners.first_bar))
             if brief.lead_strategy in ROTATION_LEAD_STRATEGIES else (),
+            march_follows_plan=bool(brief.episode_sequences),
         )
 
     # --- Seam 3b: render -----------------------------------------------------
