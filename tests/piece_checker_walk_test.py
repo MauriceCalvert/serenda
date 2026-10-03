@@ -100,6 +100,19 @@ def check_the_walk_names_the_note_the_linear_scan_names() -> None:
             assert _sounding_index_walk(vnotes=vnotes, positions=instants) == _linear_walk(vnotes, instants)
 
 
+def check_the_integer_walk_agrees_across_mixed_denominators() -> None:
+    """MUST REJECT a comparison that is not exact: triplets against sixteenths, an int onset, a gap, and every
+    position at an onset, at an end (a note ending exactly there is past), between, before the first and after the
+    last. The walk compares unreduced (numerator, denominator) products; an off-by-one (< for <=) or a lost
+    denominator names another note at one of these."""
+    third, sixth = Fraction(1, 3), Fraction(1, 6)
+    vnotes = [_n(60, 0, third, 0), _n(62, third, sixth, 0), _n(64, _H, _E / 2, 0), _n(65, _H + _Q, sixth, 0),
+              _n(67, Fraction(5, 4) - Fraction(1, 12), Fraction(1, 12), 0)]
+    edges = {t for n in vnotes for t in (n.onset, n.onset + n.duration, n.onset + n.duration / 3)}
+    instants = sorted(edges | {Fraction(-1, 7), Fraction(7, 12), Fraction(2)})
+    assert _sounding_index_walk(vnotes=vnotes, positions=instants) == _linear_walk(vnotes, instants)
+
+
 def check_pair_vertical_indices_are_the_common_offsets_with_their_notes() -> None:
     for notes, _metre in _surfaces():
         by_voice = _split_by_voice(notes=notes)

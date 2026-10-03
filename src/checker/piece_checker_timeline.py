@@ -106,15 +106,35 @@ def _sounding_index_walk(
     position. At each position it yields exactly the index `_note_index_at` would: the pointer
     rests on the first note not yet ended at *t* (a note sounds at *t* iff
     `onset <= t < onset + duration`, so a note ending exactly at *t* is past), and on an
-    onset-sorted list that is the first note that can contain *t* -- the one the scan finds."""
+    onset-sorted list that is the first note that can contain *t* -- the one the scan finds.
+
+    The comparisons are EXACT integer cross-products of the rationals' (numerator, denominator)
+    pairs, every denominator positive (a <= b iff a.num * b.den <= b.num * a.den), and the pointer's
+    note is read once, as it is reached, into its onset and end pairs: the same answers as Fraction
+    arithmetic, without its per-operation normalisation and ABC dispatch -- the walk is the
+    checker's innermost loop (40% of a fugue4 compose, 2026-10-03)."""
     out: list[int | None] = []
     i: int = 0
     n: int = len(vnotes)
+    on_n = on_d = end_n = end_d = 0
+    if n:
+        on_n, on_d, end_n, end_d = _onset_end(vnotes[0])
     for t in positions:
-        while i < n and vnotes[i].onset + vnotes[i].duration <= t:
+        tn, td = t.numerator, t.denominator
+        while i < n and end_n * td <= tn * end_d:
             i += 1
-        out.append(i if i < n and vnotes[i].onset <= t else None)
+            if i < n:
+                on_n, on_d, end_n, end_d = _onset_end(vnotes[i])
+        out.append(i if i < n and on_n * td <= tn * on_d else None)
     return out
+
+
+def _onset_end(note: Note) -> tuple[int, int, int, int]:
+    """*note*'s onset and end (onset + duration) as unreduced (numerator, denominator) pairs, denominators
+    positive -- the exact integer form `_sounding_index_walk` compares by cross-multiplication."""
+    on, du = note.onset, note.duration
+    return (on.numerator, on.denominator, on.numerator * du.denominator + du.numerator * on.denominator,
+            on.denominator * du.denominator)
 
 
 def _sounding_walk(
