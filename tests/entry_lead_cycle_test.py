@@ -70,7 +70,7 @@ def check_a_complex_short_a_line_for_the_cycle_is_refused() -> None:
     args = entry_args()
     three_parts = formed(args["scoring"], formation="keyboard_3_rh")
     with pytest.raises(AssertionError, match=r"cycles through 3 part\(s\) and the pair carries 2 line\(s\).*"
-                                             r"an N=4 imitative waits for a 4-line library"):
+                                             r"or one free part beside a woven three-line complex"):
         _plan_entries(args, scoring=three_parts, voice_count=3)
 
 

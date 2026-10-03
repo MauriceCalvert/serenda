@@ -100,7 +100,6 @@ class VoiceSpec:
     kind: str                  # "image" | "free"
     source: str | None         # generator id, required iff kind == "image"
     map: TransportMap | None   # required iff kind == "image"
-    rhythm: str | None         # free voices only: a mined rhythm family stem
 
     def __post_init__(self) -> None:
         assert self.kind in ("image", "free"), (

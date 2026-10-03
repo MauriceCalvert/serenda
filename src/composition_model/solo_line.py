@@ -47,7 +47,7 @@ _INERT_INVERSION = 7
 class SoloLineModel(CompositionModel):
     name = "solo_line"
 
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         # A solo line states no subject, so every knob here is inert and exists only to keep the
         # shared ResolvedBrief typed -- the same defaults the other non-imitative Forms supply.
         # lawcheck: L029 inert subject geometry -- a Form with no subject reads no knob here
@@ -55,7 +55,7 @@ class SoloLineModel(CompositionModel):
             subject_length_bars=_INERT_SUBJECT_BARS,
             # One entry even at a single voice: the planner reads `inversion_distances[0]` on every
             # path (formal_planner.plan), and the value is inert here -- there is nothing to invert.
-            inversion_distances=[_INERT_INVERSION] * max(1, voice_count - 1),
+            inversion_distances=[_INERT_INVERSION] * max(1, thematic_voices - 1),
             stretto="none",  # lawcheck: L029 inert -- no exposition to place
             opening_degree=1,  # lawcheck: L029 inert -- this Form states no subject to open with
             archetype_bias=["scalar"],  # lawcheck: L029 inert -- the figure is not biased here

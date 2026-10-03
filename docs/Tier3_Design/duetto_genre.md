@@ -902,7 +902,10 @@ The three §8 divergences resolved, plus a new device, all operator-ruled and ea
 of ~46–54 bars (operator ruling 2026-08-24: ~90 bars was too long; each technique shown ~once reads
 better than a padded exhibition). This is the sanctioned AUTHORED length route — the duetto is the one
 genre that MUST be authored here (no corpus twin to mine a CDF from, §2.4), respecting the "two routes,
-no third state" invariant (S4.2a). Byte-neutral: a new dict key no other genre's lookup reads.
+no third state" invariant (S4.2a). Byte-neutral: a new dict key no other genre's lookup reads. **Moved 2026-10-03** (trio_continuo,
+same numbers, same draw): the range now lives in `data/genres/duetto.yaml` as `body_bars_range: [44, 50]`, read through
+`ResolvedBrief.body_bars_range` -- an authored length is genre data, so a genre carrying the duetto's exhibition states
+its own without an M010 entry in code.
 
 ### 9.2 Device D — the pseudo-third voice, built as a fauxbourdon (§8 divergence 3 closed)
 Built in `episode/pseudo_third.py`: over a 10th-exchange episode's exchanged reps the LOWER-seated

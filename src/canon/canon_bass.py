@@ -28,57 +28,16 @@ from fractions import Fraction
 
 from common.domain import HarmonicGrid
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
-from episode.solver_types import EpisodeKnot, FrozenNeighbour
-from episode.solver_types_config import load_solver_config
 from register.skeleton import key_pos_midi
-from theory.grid_harmony import (
-    chord_context_at_onsets, leading_tone_context_at_onsets, spell_line)
-from theory.harmony_scale import parse_key
 from weave.weave_gate import Band
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 
 from canon.canon_bass_plan import mixed_grid
+from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line
 
 _DEGREES_PER_OCTAVE: int = 7
 _OCTAVE: int = 12
-# The solve RANGE around the figure targets, in diatonic steps either side. The solver's `pl_low` /
-# `pl_high` is the voice's register FRAME -- its contour arch is computed over it -- not merely a
-# bound: passing the whole instrument compass there was tried and moved the arch's midpoint into the
-# pair's register, so the bass climbed into tight spacing under its neighbour
-# (canon_breathing_solution.md Stops 3 and 4). The frame stays the statements' own span, widened by a
-# step of walking room either side; the instrument compass is the seat's business (`_root_pos`).
-_RANGE_MARGIN: int = 2
-
-
-def _by_voice(pair_placed: list[Placed]) -> dict[int, list[Placed]]:
-    """The fixed pair's notes per voice, each in onset order."""
-    out: dict[int, list[Placed]] = {}
-    for p in pair_placed:
-        out.setdefault(p.voice, []).append(p)
-    return {v: sorted(ns, key=lambda x: x.onset) for v, ns in out.items()}
-
-
-def _pos_of(*, pm, midi: int, degree: int) -> int:
-    """The diatonic position of a (diatonic) note from its MIDI and 1-based degree -- the octave
-    placing `pm(7*octave + degree-1) == midi` (the pair is diatonic home, so it always resolves)."""
-    for octave in range(0, 12):
-        pos = octave * _DEGREES_PER_OCTAVE + (degree - 1)
-        if pm(pos) == midi:
-            return pos
-    raise AssertionError(f"no diatonic position for midi={midi} degree={degree}")
-
-
-def _active(sorted_notes: list[Placed], onset: Fraction) -> Placed:
-    """The note of a voice sounding at `onset` (the last one starting at or before it)."""
-    cur: Placed | None = None
-    for p in sorted_notes:
-        if p.onset <= onset:
-            cur = p
-        else:
-            break
-    assert cur is not None, f"voice silent at {onset}; the bass must enter within the texture"
-    return cur
 
 
 def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Fraction, pm) -> int:
@@ -108,24 +67,6 @@ def _bass_anchor(*, pair_placed: list[Placed], bass_band: Band, span_start: Frac
                key=lambda pos: abs(pm(pos) - target))
 
 
-def _pair_neighbours(
-    *, by_voice: dict[int, list[Placed]], onsets_abs: list[Fraction], bass_base0: int, pm,
-) -> tuple[FrozenNeighbour, ...]:
-    """Each fixed canonic voice resampled onto the bass grid as a FrozenNeighbour (its sounding
-    diatonic position at each bass onset; `reg_off` carries the true register gap to the bass)."""
-    out: list[FrozenNeighbour] = []
-    for voice in sorted(by_voice):
-        notes = by_voice[voice]
-        positions = [_pos_of(pm=pm, midi=(a := _active(notes, o)).pitch, degree=a.degree)
-                     for o in onsets_abs]
-        out.append(FrozenNeighbour(
-            degrees=tuple((p % _DEGREES_PER_OCTAVE) + 1 for p in positions),
-            pitch_levels=tuple(p - positions[0] for p in positions),
-            opening_degree=(positions[0] % _DEGREES_PER_OCTAVE) + 1,
-            is_above=True, reg_off=positions[0] - bass_base0))
-    return tuple(out)
-
-
 def solve_free_voice(
     *, pair_placed: list[Placed], subject: WeaveLine, grid: HarmonicGrid, key: str,
     metre: tuple[int, int], bar_length: Fraction, body_end: Fraction, seed: int, bass_band: Band,
@@ -133,67 +74,21 @@ def solve_free_voice(
 ) -> list[Placed]:
     """Compose the free bass under the fixed canonic pair, over the piece's own `grid` --
     ALTERNATING motivic subject statements with free running passagework
-    (`canon_bass_plan.mixed_grid`). Motivic units state the subject so all three voices share
-    material; running units walk freely, carried by the grid's chord tones. All gate-checked by
-    `solve_voice` against the pair. Returns the bass `Placed` (voice `bass_voice`); an unsolvable
-    bass is a loud refusal (A005/D008, no fallback)."""
-    _root_pc, mode = parse_key(key=key)
+    (`canon_bass_plan.mixed_grid`, the canon's rhythm grid, handed to the shared solve
+    `canon_free_line.solve_free_line`). Motivic units state the subject so all three voices share
+    material; running units walk freely, carried by the grid's chord tones (everywhere: on the
+    motivic spans the root-anchored figure targets already imply them, so the pull is slack). The
+    bass opens on its first statement's target and closes on its tonic anchor. Returns the bass
+    `Placed` (voice `bass_voice`); an unsolvable bass is a loud refusal (A005/D008, no fallback)."""
     pm = key_pos_midi(key)
-    total_bars: int = int(body_end / bar_length)
     span_start: Fraction = (enter_bar - 1) * bar_length
     bass_base0: int = _bass_anchor(
         pair_placed=pair_placed, bass_band=bass_band, span_start=span_start, pm=pm)
-
-    by_voice: dict[int, list[Placed]] = _by_voice(pair_placed)
     onsets_abs, grid_durs, figs = mixed_grid(
         subject=subject, grid=grid, key=key, span_start=span_start, body_end=body_end,
         bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band)
-    rhythm_grid: list[tuple[Fraction, Fraction]] = [
-        (o - span_start, d) for o, d in zip(onsets_abs, grid_durs)]
-    set_figs: list[int] = [f for f in figs if f is not None]
-    pl_low: int = min(set_figs + [0]) - _RANGE_MARGIN
-    pl_high: int = max(set_figs + [0]) + _RANGE_MARGIN
-
-    neighbours = _pair_neighbours(
-        by_voice=by_voice, onsets_abs=onsets_abs, bass_base0=bass_base0, pm=pm)
-    # Chord tones everywhere carry the harmony on the RUNNING spans (no figure target there); on the
-    # motivic spans the root-anchored figure targets already imply it, so the chord pull is slack.
-    # `declared_only`: a chord tone is a degree the slot's chord actually contains, or one the slot
-    # DECLARES raised -- never a natural that merely sits a semitone under a chord pc, which would
-    # pull the bass onto a leading tone under a chord that has none (brief section 4.9).
-    chord_per_onset: list[frozenset[int]] = chord_context_at_onsets(
-        harmonic_grid=grid, frame_key=key, onsets=onsets_abs, declared_only=True)
-    leading_per_onset: list[int | None] = leading_tone_context_at_onsets(
-        harmonic_grid=grid, frame_key=key, onsets=onsets_abs)
-    open_pl: int = figs[0] if figs[0] is not None else 0
-    knots: list[EpisodeKnot] = [
-        EpisodeKnot(onset=rhythm_grid[0][0], degree=((bass_base0 + open_pl) % 7) + 1,
-                    pitch_level=open_pl),
-        EpisodeKnot(onset=rhythm_grid[-1][0], degree=(bass_base0 % 7) + 1, pitch_level=0)]
-
-    result = solver.solve_voice(
-        config=load_solver_config(), rhythm_grid=rhythm_grid, knots=knots, existing_voice=None,
-        frozen_neighbours=neighbours, pl_low=pl_low, pl_high=pl_high,
-        opening_degree=(bass_base0 % _DEGREES_PER_OCTAVE) + 1, metre=metre, mode=mode,  # lawcheck: L029 the solved bass line's opening degree, derived from its register anchor (bass_base0) -- not the subject-geometry knob the law governs
-
-        chord_tones_per_beat=chord_per_onset, leading_tone_per_beat=leading_per_onset,
-        figure_targets=figs, oriented_intervals=True)
-    assert result is not None, (
-        f"no alternating bass solves under the canonic pair over bars {enter_bar}-{total_bars}; "
-        f"widen the bass register or the progression -- no fallback (fix at source, A005/D008)")
-    assert len(result.pitch_levels) == len(rhythm_grid), "solver returned a mis-sized bass"
-
-    # The L025 RAISE component (`spell_line`): the solved line is diatonic positions, so a declared
-    # accidental has no way to sound until it is spelled against the grid. This is the channel the
-    # free bass never had -- without it the piece's chromatic content is zero however the plan
-    # travels. The DEGREE stays the diatonic degree the solver chose; only the pitch is altered.
-    positions: list[int] = [bass_base0 + pl for pl in result.pitch_levels]
-    onsets: list[Fraction] = [onset_rel + span_start for onset_rel, _dur in rhythm_grid]
-    spelled: list[int] = spell_line(
-        midis=[pm(pos) for pos in positions], onsets=onsets, grid=grid)
-    out: list[Placed] = []
-    for i, ((_onset_rel, dur), pos) in enumerate(zip(rhythm_grid, positions)):
-        out.append(Placed(
-            pitch=spelled[i], onset=onsets[i], duration=dur, voice=bass_voice,
-            degree=(pos % _DEGREES_PER_OCTAVE) + 1, role="free", prov="free.bass"))
-    return out
+    return solve_free_line(
+        fixed=pair_placed, grid=grid, metre=metre, solver=solver,
+        free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs)),
+        line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
+                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0))

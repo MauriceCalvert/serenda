@@ -431,13 +431,13 @@ def check_stretto_expected_is_refused_after_its_merge_into_required() -> None:
     silently dropping the self-stretto the publish attestation owes."""
     from composition_model.imitative import ImitativeModel
     with pytest.raises(ValueError, match="stretto must be in"):
-        ImitativeModel().resolve_knobs(merged={**_duetto_genre(), "stretto": "expected"}, voice_count=2)
+        ImitativeModel().resolve_knobs(merged={**_duetto_genre(), "stretto": "expected"}, thematic_voices=2)
 
 
 def check_duetto_resolves_at_the_required_stretto_level() -> None:
     """HOLD: the shipped duetto resolves, at `required` -- the level that owes the self-stretto."""
     from composition_model.imitative import ImitativeModel
-    assert ImitativeModel().resolve_knobs(merged=_duetto_genre(), voice_count=2).stretto == "required"
+    assert ImitativeModel().resolve_knobs(merged=_duetto_genre(), thematic_voices=2).stretto == "required"
 
 
 # --- Device D: the pseudo-third voice (S3.3a) -------------------------------------------------

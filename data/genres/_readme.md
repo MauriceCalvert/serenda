@@ -22,6 +22,10 @@ ignores it.
 The nested blocks are closed too (#0397), each by its own reader, and the refusal names the file, the
 block, the key and the legal set:
 
+- `body_bars_range: [lo, hi]` -- the genre's AUTHORED body length, drawn by seed on the imitative Form's length route
+  (`formal_planner._genre_length_bounds`), where no mined length exists: the duetto (44, 50) and trio_continuo, which
+  carries the duetto's exhibition. A genre with no entry takes its mined length or its Form's default; a genre that
+  also sits in `GENRE_BARS_RANGE` is refused (one home per length).
 - `duetto:` may carry only `deploy_exchange`, `deploy_mirror_stretto`, `pseudo_third_voice` and
   `implied_polyphony` (`brief_resolver._DUETTO_KEYS`).
 - `surface:` may carry only the five families `register`, `rhythm`, `deployment`, `accompaniment` and

@@ -301,14 +301,14 @@ class PreludeArchModel(CompositionModel):
     tenure_laws = frozenset({TENURE_LAW_EVEN_SPLIT})
     device_table = DEVICE_TABLE_PHASE_BANK
 
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         # No subject: the same inert, schema-valid defaults the other non-imitative Forms
         # supply. NOT musical decisions -- this Form states no subject and reads no knob on
         # its path; they exist so the shared ResolvedBrief stays fully typed (base.ModelKnobs).
         # lawcheck: L029 inert subject geometry -- no knob here is read on a Form with no subject
         return ModelKnobs(
             subject_length_bars=1,  # lawcheck: L029 inert -- this Form states no subject, nothing reads it
-            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert -- no subject to invert
+            inversion_distances=[7] * (thematic_voices - 1),  # lawcheck: L029 inert -- no subject to invert
             stretto="none", opening_degree=1,  # lawcheck: L029 inert -- no exposition to place
             archetype_bias=["scalar"],  # lawcheck: L029 inert -- the cell is drawn from the mine, not biased
         )

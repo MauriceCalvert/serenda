@@ -93,7 +93,7 @@ class ImitativeModel(CompositionModel):
 
     # --- Seam 1: resolve -----------------------------------------------------
 
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         subject_length_bars = merged.get("subject_length_bars")
         if (
             not isinstance(subject_length_bars, int)
@@ -110,12 +110,12 @@ class ImitativeModel(CompositionModel):
             not isinstance(inversion_distances, list)
             or len(inversion_distances) == 0
             or not all(x in VALID_INVERSION_STEPS for x in inversion_distances)
-            or len(inversion_distances) != voice_count - 1
+            or len(inversion_distances) != thematic_voices - 1
         ):
             raise ValueError(
                 f"inversion_distances must be non-empty list of values in "
-                f"{VALID_INVERSION_STEPS} with len == voice_count - 1 "
-                f"({voice_count - 1}), got {inversion_distances!r}"
+                f"{VALID_INVERSION_STEPS} with len == the thematic voices - 1 "
+                f"({thematic_voices - 1}), got {inversion_distances!r}"
             )
 
         stretto = merged.get("stretto")
@@ -257,14 +257,15 @@ class ImitativeModel(CompositionModel):
     ) -> PlanSpans:
         assert pair is not None, "the imitative model needs a subject pair"
         # The exposition states the formation's lead cycle once (plan_entries), while its LENGTH readers --
-        # `dev_start` below, the journey reservation, the draw, the sounding split -- read `brief.voice_count`:
+        # `dev_start` below, the journey reservation, the draw, the sounding split -- read `brief.thematic_voices`:
         # the reservation is inherited by both canon Forms, so it stays keyed on the brief (nvoice_parts.md S10.6
-        # item 124). The two must agree.
-        assert scoring.formation is not None and len(lead_cycle(scoring.formation)) == brief.voice_count, (
+        # item 124). The two must agree. Both are the THEMATIC count, never the part count: where a formation names
+        # accompanying parts (trio_continuo.md S3) the Form plans only the parts that carry the subject.
+        assert scoring.formation is not None and len(lead_cycle(scoring.formation)) == brief.thematic_voices, (
             f"the imitative exposition states the formation's lead cycle once, and its length readers read the "
-            f"brief's voice_count {brief.voice_count}, but the scoring's formation "
+            f"brief's thematic_voices {brief.thematic_voices}, but the scoring's formation "
             f"({None if scoring.formation is None else scoring.formation.name}) cycles a different number of "
-            f"parts; score the piece from a formation binding whose eligible parts number the brief's voices")
+            f"parts; score the piece from a formation binding whose eligible parts number the brief's thematic voices")
 
         # The EXHIBITION LEDGER (fingerprints W2) is built here, before anything reads it: the
         # development's pile draws its size against the ledger's own floor, the entries mark each
@@ -285,7 +286,7 @@ class ImitativeModel(CompositionModel):
             brief=brief,
             entry_bars=entry_bars,
             key_journey=key_journey,
-            dev_start=1 + brief.voice_count * entry_bars,
+            dev_start=1 + brief.thematic_voices * entry_bars,
             recap_bar=_recap_bar(
                 cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
             ledger=ledger,
@@ -304,7 +305,7 @@ class ImitativeModel(CompositionModel):
             # The plan's seat search renders its candidates: from the UNALTERED row, so a development entry's
             # stored alterations never re-seat it (M3c.3 (b), `entry.entry_alteration.unaltered`).
             pair=unaltered(pair),
-            voice_count=brief.voice_count,
+            voice_count=brief.thematic_voices,
             total_bars=total_bars,
             scoring=scoring,
             development=development,
@@ -331,7 +332,7 @@ class ImitativeModel(CompositionModel):
                 cadences=cadences,
                 key_journey=key_journey,
                 pair=pair,
-                voice_count=brief.voice_count,
+                voice_count=brief.thematic_voices,
                 total_bars=total_bars,
                 arc=arc,
                 scoring=scoring,
@@ -343,7 +344,7 @@ class ImitativeModel(CompositionModel):
                 schedule=schedule,
             ),
             seed=brief.seed,
-            voice_count=brief.voice_count,
+            voice_count=brief.thematic_voices,
             # A same-key D.sequence panel draws its step from the genre's grammar slice (W6 3.1).
             slice_name=brief.device_grammar,
             metre=pair.metre,
@@ -359,7 +360,7 @@ class ImitativeModel(CompositionModel):
             episodes=episodes,
             cadences=cadences,
             total_bars=total_bars,
-            voice_count=brief.voice_count,
+            voice_count=brief.thematic_voices,
             key_journey=key_journey,
             development=development,
             ledger=ledger,
@@ -367,7 +368,7 @@ class ImitativeModel(CompositionModel):
         # The plan's owner turns, emitted from the entries and episodes; its post-condition is the voice
         # coverage (T1a, nvoice_parts.md S10.6 items 117-118), refused here, before the grid, as it always was.
         owners = entry_rotation_turns(entries=entries, episodes=episodes, total_bars=total_bars,
-                                      voice_count=brief.voice_count,
+                                      voice_count=brief.thematic_voices,
                                       rotation=brief.lead_strategy in ROTATION_LEAD_STRATEGIES)
         # The trio's hand-off marks, drawn from its formation's Bach shares (T1d.2e, ruling (B)): only `entry` sounds.
         owners, rests = draw_entry_rests(schedule=owners, formation=scoring.formation, seed=brief.seed,
@@ -432,7 +433,7 @@ class ImitativeModel(CompositionModel):
         bl: Fraction = bar_length
         notes: list[Note] = []
         exposition, development, exposition_end = split_exposition(
-            entries=plan.entries, voice_count=plan.voice_count, bar_length=bl,
+            entries=plan.entries, voice_count=brief.thematic_voices, bar_length=bl,
         )
 
         # The exposition's entry spans start where the plan's span grid starts them (the entry's

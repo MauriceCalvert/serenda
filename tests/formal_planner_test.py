@@ -452,7 +452,7 @@ def check_a_form_with_no_geometry_is_rejected() -> None:
     is not, because nothing is left to default to.
     """
     with pytest.raises(AssertionError, match="no default bar geometry"):
-        formal_planner._genre_length_bounds(genre=_GENRE, form="not_a_form")
+        formal_planner._genre_length_bounds(genre=_GENRE, form="not_a_form", authored=None)
 
 
 def check_an_untuned_genre_takes_its_forms_default() -> None:
@@ -460,9 +460,19 @@ def check_an_untuned_genre_takes_its_forms_default() -> None:
     resolves rather than throwing."""
     form: str = make_brief().composition_model
     assert _GENRE not in formal_planner.GENRE_BARS_RANGE
-    got = formal_planner._genre_length_bounds(genre=_GENRE, form=form)
+    got = formal_planner._genre_length_bounds(genre=_GENRE, form=form, authored=None)
     assert got == (formal_planner._FORM_DEFAULT_MIN_BARS[form],
                    formal_planner._FORM_DEFAULT_BARS_RANGE[form])
+
+
+def check_an_authored_range_wins_and_a_second_home_is_refused() -> None:
+    """The genre file's `body_bars_range` is the range; a genre also tuned in GENRE_BARS_RANGE has two homes and is
+    refused (must-reject)."""
+    form: str = make_brief().composition_model
+    assert formal_planner._genre_length_bounds(genre=_GENRE, form=form, authored=(44, 50))[1] == (44, 50)
+    tuned: str = next(iter(formal_planner.GENRE_BARS_RANGE))
+    with pytest.raises(AssertionError, match="a length has one home"):
+        formal_planner._genre_length_bounds(genre=tuned, form=form, authored=(44, 50))
 
 
 def check_plan_returns_validated_formal_plan() -> None:
@@ -473,7 +483,7 @@ def check_plan_returns_validated_formal_plan() -> None:
     # Seed-aware form (v1.3 item 1): bars drawn from the genre range,
     # deterministic per seed.
     _min, (lo, hi) = formal_planner._genre_length_bounds(
-        genre=_GENRE, form=make_brief().composition_model)
+        genre=_GENRE, form=make_brief().composition_model, authored=None)
     assert lo <= plan.total_bars <= hi
     assert _plan().total_bars == plan.total_bars  # same seed, same form
     assert len(plan.entries) >= 2

@@ -54,10 +54,10 @@ def _tonal_spec(*, level, inversion):
     (image_position) path, and the mirror flips the contour anchor's sign (the fix under test). A
     `real` map takes the real_semitones path instead and gates approximately (the shipped octave)."""
     base = _octave_spec()
-    v0 = VoiceSpec(voice=0, kind="image", source="dux", rhythm=None,
+    v0 = VoiceSpec(voice=0, kind="image", source="dux",
                    map=TransportMap(delay=Fraction(2), scale=Fraction(1), reverse=False,
                                     level=level, inversion=inversion, axis=1, mode="tonal"))
-    v1 = VoiceSpec(voice=1, kind="image", source="dux", rhythm=None,
+    v1 = VoiceSpec(voice=1, kind="image", source="dux",
                    map=TransportMap(delay=Fraction(0), scale=Fraction(1), reverse=False,
                                     level=0, inversion=False, axis=1, mode="tonal"))
     return type(base)(
@@ -101,7 +101,7 @@ def check_placement_order_outside_in_with_reverse():
                        inversion=False, axis=1, mode="tonal")
     spec = type(spec)(
         generators=spec.generators,
-        voices=(spec.voices[0], VoiceSpec(voice=1, kind="image", source="dux", rhythm=None,
+        voices=(spec.voices[0], VoiceSpec(voice=1, kind="image", source="dux",
                                           map=rev)),
         time_structure=spec.time_structure, key_plan="single", harmonic_grid="inferred",
         close="appended", coda_bars=0, presentation="plain", solver=spec.solver)

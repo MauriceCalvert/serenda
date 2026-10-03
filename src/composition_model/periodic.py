@@ -113,14 +113,14 @@ class PeriodicModel(CompositionModel):
 
     # --- Seam 1: resolve -----------------------------------------------------
 
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         # A periodic genre states no subject; supply inert, schema-valid defaults
         # so the shared ResolvedBrief stays typed. They are still read from `merged`
         # rather than hardcoded, so a genre that pins subject_length_bars or
         # archetype_bias in its YAML is honoured rather than silently overridden.
         return ModelKnobs(
             subject_length_bars=int(merged.get("subject_length_bars", 1)),
-            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
+            inversion_distances=[7] * (thematic_voices - 1),  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
             stretto="none",  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
             opening_degree=1,  # lawcheck: L029 inert schema placeholder -- a periodic genre states no subject, so nothing draws or reads it
             archetype_bias=list(merged.get("archetype_bias", ["scalar"])),

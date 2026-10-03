@@ -42,7 +42,7 @@ def entries_sounding(
     stored alterations where *development_alterations* (what the piece sounds; the harmonic planner's read), else
     on the row's bare degrees (the unaltered frame the episodes are planned from; module docstring)."""
     _, development, exposition_end = split_exposition(
-        entries=entries, voice_count=brief.voice_count, bar_length=bar_length,
+        entries=entries, voice_count=brief.thematic_voices, bar_length=bar_length,
     )
     raws: list[dict[int, list[tuple[Fraction, Fraction, int, int]]]] = [
         exordium_raw(pair=pair, brief=brief, exposition_end=exposition_end, scoring=scoring),

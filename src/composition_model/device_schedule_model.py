@@ -122,7 +122,7 @@ class DeviceScheduleModel(CompositionModel):
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
 
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         # No subject: inert, schema-valid defaults so the shared ResolvedBrief stays fully typed
         # (base.ModelKnobs). NOT musical decisions -- no knob is read on this Form's path: the cell
         # is a mined figure that fits one bar (device_schedule_cells), and generate_pair states no
@@ -130,7 +130,7 @@ class DeviceScheduleModel(CompositionModel):
         # lawcheck: L029 inert subject geometry -- no knob here is read on a Form with no subject
         return ModelKnobs(
             subject_length_bars=1,  # lawcheck: L029 inert -- this Form states no subject, nothing reads it
-            inversion_distances=[7] * (voice_count - 1),  # lawcheck: L029 inert -- no subject to invert
+            inversion_distances=[7] * (thematic_voices - 1),  # lawcheck: L029 inert -- no subject to invert
             stretto="none", opening_degree=1,  # lawcheck: L029 inert -- no exposition to place
             archetype_bias=["scalar"],  # lawcheck: L029 inert -- the cell is drawn from the mine, not biased
         )

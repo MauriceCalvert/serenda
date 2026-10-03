@@ -44,14 +44,14 @@ def translate_v1(*, block: dict, bar_length: Fraction) -> CanonSpec:
     level: int = _DEGREES_PER_OCTAVE * interval // _SEMITONES_PER_OCTAVE
     dux = GeneratorSpec(id="dux", material="subject", cantus=None, span="body")
     leader = VoiceSpec(
-        voice=0, kind="image", source="dux", rhythm=None,
+        voice=0, kind="image", source="dux",
         map=TransportMap(
             delay=distance * bar_length, scale=Fraction(1), reverse=False,
             level=0, inversion=False, axis=1, mode="tonal",
         ),
     )
     follower = VoiceSpec(
-        voice=1, kind="image", source="dux", rhythm=None,
+        voice=1, kind="image", source="dux",
         map=TransportMap(
             delay=Fraction(0), scale=Fraction(1), reverse=False,
             level=level, inversion=False, axis=1, mode="real",

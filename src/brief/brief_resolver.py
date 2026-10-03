@@ -173,6 +173,16 @@ def _resolve_duetto_schedule(*, merged: dict, source: str) -> tuple[tuple[int, .
     return tuple(raw_exchange), deploy_mirror, pseudo, implied
 
 
+def _resolve_body_bars_range(raw: object) -> tuple[int, int] | None:
+    """The genre's authored body range `body_bars_range: [lo, hi]` (formal_planner._genre_length_bounds), or None."""
+    if raw is None:
+        return None
+    assert (isinstance(raw, list) and len(raw) == 2 and all(type(x) is int for x in raw)
+            and 1 <= raw[0] <= raw[1]), (
+        f"body_bars_range must be [lo, hi], two whole bar counts with 1 <= lo <= hi, got {raw!r}; fix the genre file")
+    return raw[0], raw[1]
+
+
 def resolve_genre_point(*, genres_dir: Path, brief: dict) -> tuple[dict, GenreResolution]:
     """The brief with its Occasion/Form/Idiom triple pinned, and the genre that triple loads.
 
@@ -330,6 +340,7 @@ def resolve(
         line_engine=str(merged.get("line_engine", "")),
         walk_grammar=slice_name(merged=merged, key="walk_grammar"),
         body_max_root_run=int(merged.get("body_max_root_run", 2)),
+        body_bars_range=_resolve_body_bars_range(merged.get("body_bars_range")),
         cell_source=str(merged.get("cell_source", "mined")),
         cell_kind=str(merged.get("cell_kind", "figure")),
         schedule_r=(None if merged.get("schedule_r") is None else float(merged["schedule_r"])),
@@ -350,6 +361,7 @@ def resolve(
         engrave_metre=engrave_metre,
         engrave_solo=engrave_solo,
         voice_count=genre.voice_count,
+        thematic_voices=genre.thematic_voices,
         subject_length_bars=resolve_subject_length(
             merged=merged, brief=brief, seed=journey.seed, declared=genre.knobs.subject_length_bars),
         inversion_distances=list(genre.knobs.inversion_distances),

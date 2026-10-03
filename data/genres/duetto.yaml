@@ -35,6 +35,12 @@ subject_modulates:   false
 # plus the rounded return (duetto_genre.md S2.3). `extended` is the longest VALID scope --
 # the design draft's `long` is not in the closed set {short, medium, extended}.
 scope:               extended
+# The BODY length (the close appends on top), drawn by seed: (44, 50) yields a PIECE of ~46-54 bars --
+# COMPACT exhibition, each counterpoint technique shown once (operator ruling 2026-08-24: ~90 bars was
+# too long). AUTHORED, never mined: the duetto has no large corpus twin to mine a length from (~7
+# display movements, duetto_genre.md S2.4), so its length is the genre's own data (moved here from
+# formal_planner.GENRE_BARS_RANGE 2026-10-03). Ear-gated proportion (S7 item 1).
+body_bars_range:     [44, 50]
 
 # Continuous flow (D017): the duetto runs on, and every interior key arrival is a passing
 # modulation -- the cadence planner plans no interior cadence under this flag; only the final

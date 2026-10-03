@@ -718,7 +718,6 @@ voice           ::= voice: INT                           # definitions §10: 0 =
                     time:  { delay: FRACTION, scale: FRACTION, reverse: BOOL }    # whole-note units; defaults 0, 1, false
                     pitch: { level: INT, inversion: BOOL, axis: INT }             # diatonic steps; axis a degree, default 1
                     mode:  "tonal" | "real"              # default tonal
-                    rhythm: STRING                       # free voices only: a mined rhythm family stem
 time_structure  ::= { mode: "open" }
                   | { mode: "periodic", cycle_bars: POS_INT, cycles: POS_INT }
                   | { mode: "spiral",   cycle_bars: POS_INT, step_semitones: INT, cycles: POS_INT? }
@@ -738,7 +737,7 @@ riddle has no close); the count of voices ≠ `voice_count`.
 | stem | rows |
 |---|---|
 | `octave_below` (the shipped canon, v2 form) | 1 generator; v0 `{delay: 1, level: 0}`, v1 `{delay: 0, level: -7}`; open; single; ground |
-| `goldberg_fifth_inverted` (var. 15) | 1 generator; v0 `{delay: 1/2, level: 4, inversion: true}`, v1 `{delay: 0}`, v2 free bass `rhythm: walking_bass`; open; journey; inferred |
+| `goldberg_fifth_inverted` (var. 15) | 1 generator; v0 `{delay: 1/2, level: 4, inversion: true}`, v1 `{delay: 0}`, v2 free bass (its grid is `canon_bass_plan.mixed_grid`; the preset key `rhythm:` was parsed and never read, deleted 2026-10-03); open; journey; inferred |
 | `unison_violins` (BWV 1079, *in unisono*) | 1 generator + cantus `royal_theme`; v0 `{delay: 1, level: 0}`, v1 `{delay: 0}`, v2 cantus; open; single |
 | `crab` (BWV 1079 cancrizans) | v0 `{delay: 0}`, v1 `{reverse: true}`; open |
 | `augmentation_contrary` (BWV 1079 / 1080) | v0 `{delay: 1, scale: 2, inversion: true}`, v1 `{delay: 0}`; open |

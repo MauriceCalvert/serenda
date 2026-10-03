@@ -14,7 +14,7 @@ generators:
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 2}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
-  - {voice: 2, kind: free, rhythm: walking_bass}
+  - {voice: 2, kind: free}
 # Body = lag x 4 (CANON_DEFAULT_BODY_CYCLES), an 8-bar body: the corpus length of a short canon. The
 # 16-bar body it carried existed for the journey's phases; dropped by the same ruling as the travel
 # (2026-09-05). `key_plan: journey` itself stays parked, not dropped (canon_engine.md 11.3; corrected

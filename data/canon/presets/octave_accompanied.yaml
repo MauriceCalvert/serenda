@@ -11,7 +11,7 @@ generators:
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 0}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: -7}, mode: real}
-  - {voice: 2, kind: free, rhythm: walking_bass}
+  - {voice: 2, kind: free}
 time_structure: {mode: open}
 key_plan: single
 # The harmony is INFERRED from the strict pair itself, per BEAT (canon_engine.md R-5,

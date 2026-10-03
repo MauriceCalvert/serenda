@@ -220,3 +220,26 @@ def check_a_retrieved_final_keeps_its_half_bar_annotation() -> None:
     protos: list[Proto] = [p for b in range(1, retrieved.bars + 1)
                            for p in _cadence_bar_protos(bar=b, cadence=spec, metre=(4, 4))]
     assert [p.start for p in protos] == [Fraction(k, 2) for k in range(2 * retrieved.bars)]
+
+
+def _minor_final(*, inner_last: int) -> CadenceSpec:
+    """A two-bar, three-line retrieved final in D minor (source tonic D, pc 2) whose inner line ends on *inner_last*."""
+    from common.constants import CLOSE_ROW_ACTUATOR_VOICES
+    from common.domain_cadence import RetrievedFinal
+    h = Fraction(1, 2)
+    lines = (((Fraction(0), h, 81), (h, h, 79), (Fraction(1), h, 76), (Fraction(3, 2), h, 74)),
+             ((Fraction(0), h, 74), (h, h, 74), (Fraction(1), h, 73), (Fraction(3, 2), h, inner_last)),
+             ((Fraction(0), h, 50), (h, h, 55), (Fraction(1), h, 57), (Fraction(3, 2), h, 50)))
+    final = RetrievedFinal(bwv="t", source_tonic_pc=2, bars=2, lines=lines, line_source=CLOSE_ROW_ACTUATOR_VOICES)
+    return CadenceSpec(bar=2, cadence_type="PAC", local_key="Dm", suspension=None, bars=2, octaves={},
+                       template=None, retrieved=final)
+
+
+def check_a_minor_retrieved_final_ending_on_its_major_third_plans_a_picardy_tonic() -> None:
+    """Bach's Picardy third in a 3+-voice minor close (F#4 over D) is planned: the resolution half is the major
+    tonic, so its raise is declared; a final ending on the minor third keeps the plain tonic (must-not)."""
+    picardy = _cadence_bar_protos(bar=2, cadence=_minor_final(inner_last=66), metre=(4, 4))
+    minor = _cadence_bar_protos(bar=2, cadence=_minor_final(inner_last=65), metre=(4, 4))
+    assert [p.picardy_third for p in picardy] == [False, True]
+    assert [p.picardy_third for p in minor] == [False, False]
+

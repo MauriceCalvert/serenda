@@ -28,7 +28,11 @@ class ResolvedBrief:
     answer_key_path:        list[str] | None # None unless subject_modulates
     archetype:              str
     metre:                  tuple[int, int]
-    voice_count:            int
+    voice_count:            int              # the PART count: every part the scoring carries
+    # The THEMATIC count: the parts that carry the subject (the formation's `eligible`, brief_voice_count.
+    # thematic_voices_of) -- what the imitative Form plans. Equal to voice_count but where a formation names
+    # accompanying parts (trio_continuo: 2 of 4). Recorded, never commanded (brief_keys.RECORDED_KEYS).
+    thematic_voices:        int
     subject_length_bars:    int              # fixed subject length in bars
     inversion_distances:    list[int]
     stretto:                str              # "none" | "optional" | "required"
@@ -244,6 +248,10 @@ class ResolvedBrief:
     # the seam pivots, the gather's arc) stated to the walk as fixed roots -- only the gather's authored
     # held V7 is exempt. Read from the genre YAML `body_max_root_run:`.
     body_max_root_run:      int = 2
+    # The genre's AUTHORED body range in bars, [lo, hi] (genre YAML `body_bars_range:`), drawn by seed on
+    # the imitative Form's length route (formal_planner._genre_length_bounds) -- None: the genre takes its
+    # mined length or its Form's default. A length nobody mined is genre DATA, never a code table (M010).
+    body_bars_range:        tuple[int, int] | None = None
     # WHERE the piece's invariant cell comes from -- `subject_generator` (the 2026-07-13 law's
     # kopfmotiv search) or `mined` (the slice's own cell vocabulary,
     # data/grammars/device_schedule/<schedule_type>_cells.yaml). The 2026-08-04 rescope made

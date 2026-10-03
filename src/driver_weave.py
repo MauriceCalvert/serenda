@@ -135,7 +135,7 @@ def interior_stamps(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring)
     search marches into it and supports the parts it leaves free; the cadence stage then stamps the same notes. Empty
     on a continuous genre, which plans none."""
     interior = [c for c in plan.cadences if c.bar <= plan.body_bars]
-    exposition_end: int = plan.entries[plan.voice_count - 1].bar
+    exposition_end: int = plan.entries[brief.thematic_voices - 1].bar
     assert all(c.bar - c.bars >= exposition_end for c in interior), (
         f"an interior cadence (bars {[c.bar for c in interior]}) falls inside the exposition (to bar {exposition_end}): the "
         f"key journey keeps arrivals out of it (journey_bounds), so the plan and the weave disagree")

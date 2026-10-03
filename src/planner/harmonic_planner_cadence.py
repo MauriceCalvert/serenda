@@ -44,6 +44,7 @@ _SUBDOMINANT: int = 4
 _DOMINANT: int = 5
 _SUBMEDIANT: int = 6
 _GRAND_BARS: int = 3  # the grand final (cadenza_grande), the only 3-bar template
+_MAJOR_THIRD: int = 4  # semitones over the tonic: a minor final's Picardy third
 
 
 @dataclass(frozen=True)
@@ -131,12 +132,27 @@ def cadence_harmony_protos(
     ]
 
 
+def _ends_picardy(cadence: CadenceSpec) -> bool:
+    """Whether a MINOR retrieved final ends on a major tonic: some line's last note is the tonic's major third (a
+    three-or-more-voice Bach close keeps its Picardy third; the two-voice draw's key contract refuses one)."""
+    assert cadence.retrieved is not None
+    if parse_key(key=cadence.local_key)[1] != "minor":
+        return False
+    tonic: int = cadence.retrieved.source_tonic_pc
+    return any((line[-1][2] - tonic) % 12 == _MAJOR_THIRD  # lawcheck: L028 pc minus pc, mod 12 = the interval over the tonic
+               for line in cadence.retrieved.lines if line)
+
+
 def _retrieved_protos(*, bar: int, cadence: CadenceSpec, bl: Fraction) -> list[Proto]:
-    """A retrieved final's slots: the bar's two half-bar annotations (module docstring)."""
+    """A retrieved final's slots: the bar's two half-bar annotations (module docstring) -- the resolution half a
+    Picardy tonic where the minor gesture ends on its major third (2026-10-03: the 4-voice close of trio_continuo D
+    minor stamped Bach's F#4 under a minor `i` slot, and the checker refused the gesture's own third)."""
     halves: tuple[_Harmony, _Harmony] | None = _RETRIEVED_HALVES.get((cadence.bars, cadence.bar - bar))
     assert cadence.cadence_type == "PAC" and halves is not None, (
         f"a retrieved final is a 2- or 3-bar PAC, got a {cadence.bars}-bar {cadence.cadence_type} "
         f"resolving at bar {cadence.bar} (asked for bar {bar})")
+    if cadence.bar == bar and halves[1] == _I and _ends_picardy(cadence):
+        halves = (halves[0], _Harmony(root_degree=_TONIC, picardy_third=True))
     lo, hi = _bar_window(bar=bar, bl=bl)
     half: Fraction = lo + bl / 2
     return [

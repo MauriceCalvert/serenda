@@ -35,7 +35,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
     "draw_chord_quality",
     "contract", "subject_length_source", "plan_models", "device_grammar", "cadence_vocabulary",
-    "texture", "line_engine", "walk_grammar",
+    "texture", "line_engine", "walk_grammar", "body_bars_range",
 })
 # The split resolvers: brief_resolver_journey, _instrument, _tempo, _metre, _canon.
 _READ_BY_SUB_RESOLVERS: frozenset[str] = frozenset({
@@ -89,7 +89,7 @@ RECORDED_KEYS: frozenset[str] = frozenset({
     "answer_key_path", "canon_spec", "deploy_exchange", "deploy_mirror_stretto",
     "draw_offset", "drawn_subject", "ground_degrees", "implied_polyphony",
     "mode", "pseudo_third_voice", "rhythmic_archetype", "schedule_bars",
-    "subject_key_path", "tempo_bpm",
+    "subject_key_path", "tempo_bpm", "thematic_voices",
 })
 
 BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS | RECORDED_KEYS

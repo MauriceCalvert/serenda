@@ -117,6 +117,7 @@ def build_search_brief(
         archetype=_ARCHETYPE,
         metre=metre,
         voice_count=voice_count,
+        thematic_voices=voice_count,
         subject_length_bars=length_bars,
         # Inert on the pair path (invertibility is certified post-hoc, never pushed into
         # generation), but kept in the imitative convention len == voice_count - 1: [7] for

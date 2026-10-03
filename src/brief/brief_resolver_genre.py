@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from brief.brief_voice_count import assert_voice_count_keys, voice_count_of
+from brief.brief_voice_count import assert_voice_count_keys, thematic_voices_of, voice_count_of
 
 from brief.brief_keys import assert_known_keys
 from brief.brief_mined_gate import assert_not_declared_in_genre_file
@@ -93,6 +93,9 @@ class GenreResolution:
     merged: dict
     metre: list
     voice_count: int
+    # The THEMATIC count (`brief_voice_count.thematic_voices_of`): the parts that carry the subject, the formation's
+    # `eligible`; equal to voice_count on every formation but one with accompanying parts (trio_continuo).
+    thematic_voices: int
     occasion: str
     idiom: str | None
     composition_model: str
@@ -198,7 +201,7 @@ def _validate_core(*, merged: dict) -> tuple[list, int, str, CompositionModel]:
 
 
 def _resolve_form_knobs(
-    *, merged: dict, brief: dict, model: CompositionModel, voice_count: int,
+    *, merged: dict, brief: dict, model: CompositionModel, thematic_voices: int,
 ) -> tuple[str, str, ModelKnobs, str, str]:
     """Resolve figure/lead knobs, the model's subject knobs, and rhythm/scope."""
     figure_family = _resolve_figure_family(merged=merged)
@@ -212,7 +215,8 @@ def _resolve_form_knobs(
     # imitative model validates them from the genre YAML; non-imitative
     # models supply inert, schema-valid defaults so the shared ResolvedBrief
     # stays fully typed (composition_model.base.ModelKnobs).
-    knobs = model.resolve_knobs(merged=merged, voice_count=voice_count)
+    # The subject geometry is the THEMATIC parts' (an inversion distance per thematic pair), not every part's.
+    knobs = model.resolve_knobs(merged=merged, thematic_voices=thematic_voices)
 
     harmonic_rhythm = merged.get("harmonic_rhythm")
     if harmonic_rhythm not in VALID_HARMONIC_RHYTHM:
@@ -228,13 +232,15 @@ def resolve_genre(*, genres_dir: Path, brief: dict) -> GenreResolution:
     """Load+overlay the genre, validate core fields, and resolve the form knobs."""
     merged = _load_and_overlay(genres_dir=genres_dir, brief=brief)
     metre, voice_count, composition_model, model = _validate_core(merged=merged)
+    thematic_voices: int = thematic_voices_of(merged=merged, voice_count=voice_count)
     (figure_family, lead_strategy, knobs,
      harmonic_rhythm, scope) = _resolve_form_knobs(
-        merged=merged, brief=brief, model=model, voice_count=voice_count)
+        merged=merged, brief=brief, model=model, thematic_voices=thematic_voices)
     return GenreResolution(
         merged=merged,
         metre=metre,
         voice_count=voice_count,
+        thematic_voices=thematic_voices,
         occasion=str(merged.get("occasion", brief.get("genre", ""))),
         idiom=merged.get("idiom"),
         composition_model=composition_model,

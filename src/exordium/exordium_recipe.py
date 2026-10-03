@@ -157,15 +157,15 @@ def resolve_recipe(
     brief: ResolvedBrief,
 ) -> list[ExordiumEvent]:
     """Resolve all events in a recipe against the pair and brief."""
-    assert recipe.voice_count[0] <= brief.voice_count <= recipe.voice_count[1], (
-        f"voice_count {brief.voice_count} outside recipe range "
+    assert recipe.voice_count[0] <= brief.thematic_voices <= recipe.voice_count[1], (
+        f"voice_count {brief.thematic_voices} outside recipe range "
         f"[{recipe.voice_count[0]}, {recipe.voice_count[1]}]"
     )
 
     events: list[ExordiumEvent] = []
     for spec in recipe.events:
-        assert spec.voice < brief.voice_count, (
-            f"Event references voice {spec.voice} but brief has {brief.voice_count} voices"
+        assert spec.voice < brief.thematic_voices, (
+            f"Event references voice {spec.voice} but brief has {brief.thematic_voices} voices"
         )
         onset: Fraction = resolve_onset(onset_str=spec.onset, pair=pair)
         degrees, durations, pitch_levels, alteration = resolve_material(

@@ -148,7 +148,7 @@ def _seat_check(*, brief: ResolvedBrief, frame: dict, manifest_path: Path) -> Ca
     seats is untouched (a filter would re-index every draw of the consort)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     stems: tuple[str, ...] | None = (None if brief.consort is None else
-                                     load_consort_binding(brief.consort, voice_count=brief.voice_count).single_line_stems)
+                                     load_consort_binding(brief.consort, voice_count=brief.voice_count).thematic_line_stems)
     if (stems is None or brief.composition_model != "imitative"
             or len(stems) != (lines := _frame_lines(frame, manifest_path)) or lines >= WEAVE_LINE_COUNT):
         return lambda row: True
@@ -160,7 +160,7 @@ def _seat_check(*, brief: ResolvedBrief, frame: dict, manifest_path: Path) -> Ca
 def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_dir: str,
                   manifest_path: Path) -> list[dict]:
     """The draw pool the brief's consort can play. The consort gates run when the brief's consort binds a
-    single-line player (`FormationBinding.single_line_stems`); a keyboard consort binds none, so the pool
+    single-line player on a thematic part (`FormationBinding.thematic_line_stems`); a keyboard consort binds none, so the pool
     returns untouched and the draw stays byte-identical, as it does with no consort.
 
     Consort admissibility (#0345, Tier-1 NECESSARY gate): skip rows the consort physically cannot play
@@ -180,7 +180,7 @@ def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_
     if brief.consort is None:
         return pool
     binding: FormationBinding = load_consort_binding(brief.consort, voice_count=brief.voice_count)
-    stems: tuple[str, ...] | None = binding.single_line_stems
+    stems: tuple[str, ...] | None = binding.thematic_line_stems
     if stems is None:
         return pool
     playable: list[dict] = [row for row in pool if not consort_admits(row=row, instruments=stems, mode=brief.mode)]

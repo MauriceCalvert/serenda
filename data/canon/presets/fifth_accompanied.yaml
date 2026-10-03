@@ -14,7 +14,7 @@ generators:
 voices:
   - {voice: 0, kind: image, from: dux, time: {delay: 2}, pitch: {level: 4, inversion: true, axis: 1}, mode: tonal}
   - {voice: 1, kind: image, from: dux, time: {delay: 0}, pitch: {level: 0}, mode: tonal}
-  - {voice: 2, kind: free, rhythm: walking_bass}
+  - {voice: 2, kind: free}
 # body = lag x 4 (canon_engine._BODY_CYCLES default), mirroring the bare `fifth_inverted` pair.
 time_structure: {mode: open}
 key_plan: single

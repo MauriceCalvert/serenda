@@ -45,3 +45,22 @@ def voice_count_of(*, merged: dict) -> object:
         f"-- N is the consort's: choose a consort of an admitted count, and drop or correct the brief's voice_count")
     return n
 
+
+def thematic_voices_of(*, merged: dict, voice_count: int) -> int:
+    """The piece's THEMATIC count: how many parts carry the subject -- its formation's `eligible` parts, the lead
+    cycle the imitative Form plans (docs/Tier3_Design/trio_continuo.md S3). The PART count (`voice_count`) is every
+    part the scoring, the cadences, the checker and the render carry; the two differ only where a formation names
+    accompanying parts (trio_continuo: two leads over a support and a walking bass). Read off the consort's binding
+    (which refuses a genre voice_count other than its part count), or the default binding with no consort."""
+    consort: object = merged.get("consort")
+    # function-level, as brief_resolver_instrument reads mix
+    from common.formation_binding import load_default_binding
+    from mix.consort_loader import load_consort_binding
+    binding = (load_default_binding(voice_count=voice_count) if consort is None
+               else load_consort_binding(str(consort), voice_count=voice_count))
+    thematic: int = len(binding.formation.eligible)
+    assert 1 <= thematic <= voice_count, (
+        f"formation {binding.formation.name!r} names {thematic} eligible parts of {voice_count}; the thematic parts "
+        f"are a non-empty subset of the parts -- fix the formation's `eligible`")
+    return thematic
+

@@ -158,7 +158,7 @@ class CompositionModel(ABC):
     # --- Seam 1: resolve -----------------------------------------------------
 
     @abstractmethod
-    def resolve_knobs(self, *, merged: dict, voice_count: int) -> ModelKnobs:
+    def resolve_knobs(self, *, merged: dict, thematic_voices: int) -> ModelKnobs:
         """Validate (imitative) or default (non-imitative) the subject knobs."""
 
     @abstractmethod

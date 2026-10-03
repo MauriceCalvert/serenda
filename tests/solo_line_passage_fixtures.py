@@ -317,7 +317,7 @@ def _brief(genre: PassageGenre, *, draw: FrameDraw, home_key: str, metre: tuple[
            path: list[str]) -> ResolvedBrief:
     return ResolvedBrief(
         genre=genre.slice, affect="", mode=draw.mode, home_key=home_key, subject_key_path=path, answer_key_path=None,
-        archetype="", metre=metre, voice_count=1, subject_length_bars=1, inversion_distances=[0], stretto="none",
+        archetype="", metre=metre, voice_count=1, thematic_voices=1, subject_length_bars=1, inversion_distances=[0], stretto="none",
         opening_degree=1, harmonic_rhythm="bar", scope="", opening_octave=0, subject_modulates=False,
         answer_interval=0, exordium="", seed=draw.seed, rhythmic_archetype="", composition_model=FORM.name,
         plan_models=genre.slice, line_engine=ENGINE, walk_grammar=genre.walk_grammar,

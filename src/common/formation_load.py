@@ -66,13 +66,14 @@ def _apex_above(raw: object, home: HomeSource, where: str) -> int:
 
 
 def _part(raw: object, where: str) -> PartSpec:
-    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace", "apex_above"}))
+    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace", "apex_above", "accompany"}))
     home: HomeSource = _home(d["home"], f"{where} home")
     return PartSpec(name=str(d["name"]), body=str(d["body"]), function=str(d["function"]), band=str(d["band"]),
                     home=home, label=str(d["label"]),
                     pace=None if "pace" not in d else _pace(d["pace"], f"{where} pace"),
                     apex_above=None if "apex_above" not in d else _apex_above(d["apex_above"], home,
-                                                                             f"{where} apex_above"))
+                                                                             f"{where} apex_above"),
+                    accompany=None if "accompany" not in d else str(d["accompany"]))
 
 
 def _body(name: str, raw: object, where: str) -> BodySpec:

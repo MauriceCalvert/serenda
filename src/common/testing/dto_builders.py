@@ -362,7 +362,7 @@ def a_brief(
     *, genre: str = "invention", affect: str = "neutral", mode: str = "major",
     home_key: str = "C", subject_key_path: list[str] | None = None,
     answer_key_path: list[str] | None = None, archetype: str = "balanced",
-    metre: tuple[int, int] = (4, 4), voice_count: int = 2,
+    metre: tuple[int, int] = (4, 4), voice_count: int = 2, thematic_voices: int | None = None,
     subject_length_bars: int = 2, inversion_distances: list[int] | None = None,
     stretto: str = "none", opening_degree: int = 1, harmonic_rhythm: str = "bar",
     scope: str = "short", opening_octave: int = 5,
@@ -378,7 +378,8 @@ def a_brief(
         genre=genre, affect=affect, mode=mode, home_key=home_key,
         subject_key_path=subject_key_path if subject_key_path is not None else ["C", "G"],
         answer_key_path=answer_key_path, archetype=archetype, metre=metre,
-        voice_count=voice_count, subject_length_bars=subject_length_bars,
+        voice_count=voice_count, thematic_voices=voice_count if thematic_voices is None else thematic_voices,
+        subject_length_bars=subject_length_bars,
         inversion_distances=(
             inversion_distances if inversion_distances is not None else [7]  # lawcheck: L029 test-fixture default, not a composed musical decision -- no draw exists for a DTO builder
         ),

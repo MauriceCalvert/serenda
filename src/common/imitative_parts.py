@@ -16,6 +16,11 @@ The other rules read only the formation's topology -- `Formation.first_in_order(
 `index()` and `partner_side()` -- never `principal_of` (trio_3 led by its middle part and obbligato_1 led by its
 foundation name another part) and never an index literal. On every shipped formation the rules equal the old
 dense-layout reads (the loader keeps the foundation the LAST part, item 62).
+
+The rules run over the THEMATIC parts, the formation's `eligible` (docs/Tier3_Design/trio_continuo.md S3): where the
+foundation only accompanies (trio_continuo's walking bass, `accompany: walk`) the part the first part pairs with is
+the last eligible part, and an accompanying part is refused as a lead. Every other shipped formation makes every part
+eligible, so there the thematic foundation IS the foundation and nothing moves.
 """
 from collections.abc import Iterable
 
@@ -37,12 +42,36 @@ def _assert_imitative(formation: Formation | None) -> Formation:
     assert formation.foundation() != formation.first_in_order(), (
         f"formation {formation.name!r}: its foundation is its first part; the imitative part rules pair the first "
         f"part with the foundation, which the loader keeps the LAST part (nvoice_parts.md S10.6 item 62)")
+    first: str = formation.parts[formation.first_in_order()].name
+    assert first in formation.eligible and len(formation.eligible) >= 2, (
+        f"formation {formation.name!r}: eligible {list(formation.eligible)}; the imitative part rules pair the "
+        f"first part {first!r} with a second thematic part, so both must be eligible (trio_continuo.md S3)")
     return formation
 
 
 def _assert_part(formation: Formation, part: int, what: str) -> None:
     assert 0 <= part < len(formation.parts), (
         f"formation {formation.name!r} has parts 0..{len(formation.parts) - 1}; {what} {part} is none of them")
+
+
+def _assert_thematic(formation: Formation, part: int, what: str) -> None:
+    """*part* is a part of *formation* and one of its THEMATIC parts (`eligible`): only those lead, take a companion
+    or follow an episode -- an accompanying part (trio_continuo.md S3) does none of them."""
+    _assert_part(formation, part, what)
+    assert formation.parts[part].name in formation.eligible, (
+        f"formation {formation.name!r}: {what} {part} ({formation.parts[part].name!r}) is not eligible -- it "
+        f"accompanies (`accompany: {formation.parts[part].accompany}`) and never leads; only the parts "
+        f"{list(formation.eligible)} take part in the imitative rules")
+
+
+def _thematic_foundation(formation: Formation) -> int:
+    """The bass of the THEMATIC texture: the formation's foundation where it is eligible (every formation but
+    trio_continuo's), else the last eligible part in part order -- the lowest line that carries the subject when the
+    foundation only accompanies (trio_continuo.md S3: the walking bass never leads)."""
+    foundation: int = formation.foundation()
+    if formation.parts[foundation].name in formation.eligible:
+        return foundation
+    return max(lead_cycle(formation))
 
 
 def lead_cycle(formation: Formation | None) -> tuple[int, ...]:
@@ -53,13 +82,14 @@ def lead_cycle(formation: Formation | None) -> tuple[int, ...]:
 
 
 def companion(formation: Formation | None, lead: int) -> int:
-    """The part an entry led by *lead* seats beside it, and an episode led by *lead* is followed by: the
-    foundation when *lead* is the formation's first part, else the first part. (Whether an entry seats one is its
+    """The part an entry led by *lead* seats beside it, and an episode led by *lead* is followed by: the thematic
+    foundation (`_thematic_foundation`: the foundation, or the last eligible part where the foundation only
+    accompanies) when *lead* is the formation's first part, else the first part. (Whether an entry seats one is its
     caller's: the first exposition entry seats none.)"""
     formation = _assert_imitative(formation)
-    _assert_part(formation, lead, "lead")
+    _assert_thematic(formation, lead, "lead")
     first: int = formation.first_in_order()
-    seated: int = formation.foundation() if lead == first else first
+    seated: int = _thematic_foundation(formation) if lead == first else first
     assert seated != lead, f"formation {formation.name!r}: lead {lead} cannot be its own companion"
     return seated
 
@@ -80,14 +110,15 @@ def entry_parts(spec: EntrySpec) -> tuple[int, int | None]:
 
 
 def episode_lead(formation: Formation | None, previous_lead: int | None) -> int:
-    """The part that leads an episode -- the one that did not lead the entry before it: the foundation, unless
-    the previous entry was led by the foundation, then the first part; the foundation with no previous entry.
-    An INPUT to T1's owner turns (item 122), never read back from them."""
+    """The part that leads an episode -- the one that did not lead the entry before it: the thematic foundation
+    (`_thematic_foundation`), unless the previous entry was led by it, then the first part; the thematic foundation
+    with no previous entry. An INPUT to T1's owner turns (item 122), never read back from them."""
     formation = _assert_imitative(formation)
+    bass: int = _thematic_foundation(formation)
     if previous_lead is None:
-        return formation.foundation()
-    _assert_part(formation, previous_lead, "previous lead")
-    return formation.first_in_order() if previous_lead == formation.foundation() else formation.foundation()
+        return bass
+    _assert_thematic(formation, previous_lead, "previous lead")
+    return formation.first_in_order() if previous_lead == bass else bass
 
 
 def vertical_order(formation: Formation | None, parts: Iterable[int]) -> tuple[int, ...]:

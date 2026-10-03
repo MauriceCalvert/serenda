@@ -47,3 +47,15 @@ class FormationBinding:
         if all(r.actuators for r in self.rows):
             return None
         return self.instruments
+
+    @property
+    def thematic_line_stems(self) -> tuple[str, ...] | None:
+        """`single_line_stems` cut to the THEMATIC parts (the formation's `eligible`, in part order): the players a
+        subject line can be seated on. The library draw's consort gates read it -- an accompanying part never states
+        the subject (docs/Tier3_Design/trio_continuo.md S3), so its compass must not narrow the pool. Equal to
+        `single_line_stems` on every formation whose parts are all eligible."""
+        stems: tuple[str, ...] | None = self.single_line_stems
+        if stems is None:
+            return None
+        eligible: frozenset[str] = frozenset(self.formation.eligible)
+        return tuple(stem for row, stem in zip(self.rows, stems) if row.part in eligible)

@@ -55,7 +55,6 @@ def _voice(*, raw: object) -> VoiceSpec:
     return VoiceSpec(
         voice=int(raw["voice"]), kind=str(raw.get("kind", "image")),
         source=(str(raw["from"]) if image else None), map=(_map(raw=raw) if image else None),
-        rhythm=(None if raw.get("rhythm") is None else str(raw["rhythm"])),
     )
 
 

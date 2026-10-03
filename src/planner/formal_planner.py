@@ -88,15 +88,10 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "invention":    (30, 40),
     "prelude":      (30, 40),
     "minuet":       (16, 16),
-    # duetto -- the authored display genre (duetto_genre.md S2.3). It is the ONE genre
-    # whose length MUST be authored here rather than mined: it has no large corpus twin to
-    # mine a CDF from (the S2.4 fork -- ~7 display movements, not a mineable slice), so the
-    # mined route (draw_debt_body_bars) can never own it and the authored route is the only
-    # legal home for its length ("two routes, no third state", S4.2a). A BODY range (the close
-    # appends on top): (44, 50) yields a PIECE of ~46-54 bars -- COMPACT exhibition, each
-    # counterpoint technique shown once (operator ruling 2026-08-24: ~90 bars was too long; a
-    # tighter demonstration reads better than a padded one). Ear-gated proportion (S7 item 1).
-    "duetto":       (44, 50),
+    # The duetto's (44, 50) LEFT this table 2026-10-03 for its genre file (`body_bars_range:`, read
+    # through `ResolvedBrief.body_bars_range`): an authored length is genre DATA, and a genre that
+    # needs one -- trio_continuo, the duetto's exhibition on two leads -- states it there instead of
+    # adding an M010 entry here.
 }
 
 # Models that do NOT yet derive their length from their spans (S4.2 case (b)). Each
@@ -156,15 +151,21 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
 }
 
 
-def _genre_length_bounds(*, genre: str, form: str) -> tuple[int, tuple[int, int]]:
-    """(min_bars, bars_range) for a genre: the tuned per-genre entry if present,
-    else the Form's default so a new occasion needs no formal_planner edit."""
+def _genre_length_bounds(
+    *, genre: str, form: str, authored: tuple[int, int] | None,
+) -> tuple[int, tuple[int, int]]:
+    """(min_bars, bars_range) for a genre: the range its genre file AUTHORS (`body_bars_range:`,
+    *authored*), else the tuned per-genre entry if present, else the Form's default so a new
+    occasion needs no formal_planner edit. A genre in both places is refused: one home per length."""
     assert form in _FORM_DEFAULT_MIN_BARS, (
         f"Form {form!r} has no default bar geometry; add it to "
         f"_FORM_DEFAULT_MIN_BARS/_FORM_DEFAULT_BARS_RANGE (a new Form model)."
     )
+    assert authored is None or genre not in GENRE_BARS_RANGE, (
+        f"{genre}: the genre file authors body_bars_range {authored} and GENRE_BARS_RANGE tunes "
+        f"{GENRE_BARS_RANGE.get(genre)}; a length has one home -- delete the table entry")
     min_bars: int = GENRE_MIN_BARS.get(genre, _FORM_DEFAULT_MIN_BARS[form])
-    bars_range: tuple[int, int] = GENRE_BARS_RANGE.get(
+    bars_range: tuple[int, int] = authored if authored is not None else GENRE_BARS_RANGE.get(
         genre, _FORM_DEFAULT_BARS_RANGE[form],
     )
     return min_bars, bars_range
@@ -335,7 +336,7 @@ def plan(
     min_bars: int
     bars_range: tuple[int, int]
     min_bars, bars_range = _genre_length_bounds(
-        genre=genre, form=brief.composition_model)
+        genre=genre, form=brief.composition_model, authored=brief.body_bars_range)
     # THE PLANNER PLANS THE BODY over `bars`. The close is the close engine's: each model's spine
     # places the final cadence AT the body's last bar and `close_append` moves it PAST the body
     # (S5.10 as built, unified_close.md Stage 3), so the piece is `bars + final.bars` -- computed

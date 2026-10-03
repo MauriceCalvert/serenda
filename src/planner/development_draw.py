@@ -100,8 +100,8 @@ def draw_development(
 ) -> DevelopmentDraw:
     """The first draw of the seed's streams that meets all six conditions, or a refusal. *waves*
     is the ledger's pile laid out in time (`pile_waves.pile_waves`), read wherever the pile is."""
-    assert dev_start == 1 + brief.voice_count * entry_bars, (
-        f"the development starts at bar {dev_start}, not after the {brief.voice_count}-voice "
+    assert dev_start == 1 + brief.thematic_voices * entry_bars, (
+        f"the development starts at bar {dev_start}, not after the {brief.thematic_voices}-voice "
         f"exposition of {entry_bars}-bar statements from bar 1 -- the ruler reads the exposition "
         f"as that chain (entry_planner_spans._append_exposition_entries)")
     span: range = range(dev_start, recap_bar)

@@ -8,7 +8,10 @@ least move, then the lowest.
 Must-pass: a close in order is untouched; a unison is in order; a line under the foundation rises, and the lines above
 follow where their windows let them; where a window forbids full order (a capped oboe line) the one crossing stands and
 nothing else moves; a crossing line may DROP (the tenor under the alto); the nearest legal seat is taken.
-Must-reject: an upper line with no legal seat at or above the foundation's final throws (L030).
+A foundation whose own seat leaves an upper line no room over it drops to its nearest seat that does (a bass viol under
+a bass recorder, trio_continuo).
+Must-reject: an upper line with no legal seat at or above the foundation's final, under any seat of the foundation,
+throws (L030).
 """
 from fractions import Fraction
 
@@ -57,7 +60,15 @@ def check_the_nearest_legal_seat_is_taken() -> None:
     assert _seats((_line(76, 72), _line(67, 64), _line(57, 55), _line(50, 48)), ideal=(0, 0, -12, 0)) == (0, 0, 0, 0)
 
 
+def check_a_foundation_with_no_room_over_it_drops_an_octave() -> None:
+    # trio_continuo: the bass viol's compass-centred C4 (60) leaves the bass recorder's window (52, 64) no seat for its
+    # final E over it; the foundation takes its nearest seat that does, C3 (48), and the upper lines are seated over it
+    windows = (_WIDE, _WIDE, (52, 64), _WIDE)
+    assert _seats((_line(76, 72), _line(67, 67), _line(57, 52), _line(62, 60)), windows=windows) == (0, 0, 0, -12)
+
+
 def check_a_line_with_no_seat_over_the_foundation_is_refused() -> None:
-    windows = (_WIDE, _WIDE, (36, 47), _WIDE)   # the tenor cannot rise above the bass's C 48 inside its window
+    # the tenor cannot rise above the bass's C 48 inside its window, and the bass cannot drop inside its own
+    windows = (_WIDE, _WIDE, (36, 47), (44, 60))
     with pytest.raises(AssertionError, match="cannot sound its last note at or above the foundation"):
         _seats((_line(76, 72), _line(67, 64), _line(45, 43), _line(50, 48)), windows=windows)

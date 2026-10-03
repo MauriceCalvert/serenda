@@ -1,0 +1,23 @@
+# florence_continuo -- the florence instruments (soprano, alto, bass recorder over a bass viol) on the trio_continuo
+# formation: the two recorders on top are the thematic leads; the bass recorder plays the continuo's right hand (support)
+# and the bass viol the walking bass, neither ever thematic (docs/Tier3_Design/trio_continuo.md; operator 2026-10-03,
+# "new" consort rather than rebinding florence, which stays consort_4 for the fugue4). Compasses, mixes, sends, levels
+# and the balance are florence's (data/consorts/florence.yaml, its header for each choice).
+formation: trio_continuo     # two leads over a continuo (docs/Tier3_Design/trio_continuo.md)
+voices:
+  - {index: 0, part: line_1, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15}
+  - {index: 1, part: line_2, instrument: recorder_alto,    profile: recorder_alto,    mix: recorder_alto,    send: 0.17}
+  - {index: 2, part: line_3, instrument: recorder_bass,    profile: recorder_bass,    mix: recorder_bass,    send: 0.19}
+  - {index: 3, part: line_4, instrument: viol_bass,        profile: viol_bass,        mix: viol_bass,        send: 0.22}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    # 1.0 = a ducked note releases exactly on the next onset's tick -- the house value for a SUSTAINED consort
+    # (consorts/_readme.md, balance.duck.default_fill), as recorder_quartet.
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}

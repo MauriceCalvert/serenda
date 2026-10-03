@@ -91,6 +91,9 @@ def _find_path(
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
     forbid_figure_loops: bool = False,
+    hard_chord_tones: list[bool] | None = None,
+    free_repeats: bool = False,
+    forbidden_degrees: list[frozenset[int]] | None = None,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Figure-loop veto (episode_renderer_v2.md S4.6a): with forbid_figure_loops a candidate that
@@ -290,6 +293,15 @@ def _find_path(
             legal_pls = cap_filter_pls(
                 range(pl_low, pl_high + 1), comp_pl_low, comp_pl_high, allowed_pls,
             )
+            # A HARD chord tone (the accompany stage's continuo, trio_continuo.md S3): where the caller marks the
+            # position, only the slot's chord degrees are candidates -- the soft strong-beat pull below cannot
+            # guarantee one. None everywhere else, so every other solve is byte-identical.
+            if forbidden_degrees is not None and forbidden_degrees[t]:
+                legal_pls = [pl for pl in legal_pls
+                             if ((od_minus1 + pl) % 7) + 1 not in forbidden_degrees[t]]  # lawcheck: L028 diatonic position -> 1-based degree
+            if hard_chord_tones is not None and hard_chord_tones[t] and gp.chord_tones:
+                legal_pls = [pl for pl in legal_pls
+                             if ((od_minus1 + pl) % 7) + 1 in gp.chord_tones]  # lawcheck: L028 diatonic position -> 1-based degree, as the cost terms read it
 
         phrase_frac: float = phrase_start + (phrase_end - phrase_start) * (t / n_minus1)
 
@@ -387,7 +399,8 @@ def _find_path(
                 # choose between -- it could only refuse the subject's
                 # own material. A repeat at a free position or a soft
                 # knot is a choice, and still needs the licence.
-                if pv == cpl and not pinned[t]:
+                common_tone: bool = free_repeats and not (t >= 2 and pp_val == pv)
+                if pv == cpl and not pinned[t] and not common_tone:
                     # The held pitch must be dissonant against AT LEAST
                     # ONE neighbour to be a suspension preparation; with a
                     # single neighbour this is exactly the old test.
@@ -424,7 +437,8 @@ def _find_path(
                 # suspension, so there is nothing to resolve and the
                 # move after it is free. Without this a subject pinning
                 # three equal notes still refuses, one column later.
-                if t >= 2 and pp_val == pv and cpl != pv - 1 and not pinned[t - 1]:
+                # Under `free_repeats` a repeat is a held common tone, not a suspension: nothing to resolve.
+                if t >= 2 and pp_val == pv and cpl != pv - 1 and not pinned[t - 1] and not free_repeats:
                     n_resolution += 1
                     continue
                 # A figure loop is a repeated CELL: counted with the repeats (S4.6a).
@@ -880,6 +894,9 @@ def solve_episode_voice(
     allowed_pls: frozenset[int] | None = None,
     infeasible_out: list[SolveDeath] | None = None,
     forbid_figure_loops: bool = False,
+    hard_chord_tones: list[bool] | None = None,
+    free_repeats: bool = False,
+    forbidden_degrees: list[frozenset[int]] | None = None,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -894,6 +911,20 @@ def solve_episode_voice(
     within the instrument compass (and, for a natural brass, its harmonic-series
     pl set), so an out-of-compass figure is never produced (D010 prevent).
     comp_pl_low None = no capability threaded (a direct fixture) -> inert.
+
+    `hard_chord_tones` (one flag per grid position) restricts each marked non-knot position to the degrees of its
+    `chord_tones_per_beat` entry: a HARD chord tone, where the default prices a non-chord tone on a strong beat
+    only. The accompany stage marks the support everywhere and the walking bass at each harmony change
+    (docs/Tier3_Design/trio_continuo.md S3); None (every other caller) is byte-identical.
+
+    `free_repeats` admits a repeated pitch ONCE as a COMMON TONE -- no suspension licence, no forced step down after
+    it, but never a third strike of one pitch (HC1 is the anti-stasis rule of a melodic line; a chordal support keeps
+    its common tones, and Bob refused a support striking one pitch a whole bar). Only the accompany stage's support
+    sets it; False everywhere else, byte-identical.
+
+    `forbidden_degrees` (one set per grid position) removes those degrees from each non-knot position's candidates:
+    the accompany stage forbids, where a line over it sounds a degree in another form (an F# against the walk's F), the
+    false relation it would strike (Bob 2026-10-03). None everywhere else, byte-identical.
 
     The hard constraints always apply: the former `hard_constraints=False`
     leader-aware organum fallback mode is deleted (L030, no degrade-and-continue).
@@ -993,6 +1024,11 @@ def solve_episode_voice(
         )
 
     # Figure targets length (v1_4 Phase F)
+    assert hard_chord_tones is None or (len(hard_chord_tones) == len(rhythm_grid) and chord_tones_per_beat is not None), (
+        f"hard_chord_tones marks {None if hard_chord_tones is None else len(hard_chord_tones)} positions of a "
+        f"{len(rhythm_grid)}-onset grid; it marks every position and needs chord_tones_per_beat to read the chord from")
+    assert forbidden_degrees is None or len(forbidden_degrees) == len(rhythm_grid), (
+        f"forbidden_degrees marks {len(forbidden_degrees or [])} positions of a {len(rhythm_grid)}-onset grid")
     if figure_targets is not None:
         assert len(figure_targets) == len(rhythm_grid), (
             f"figure_targets has {len(figure_targets)} entries, "
@@ -1063,6 +1099,9 @@ def solve_episode_voice(
         allowed_pls=allowed_pls,
         infeasible_out=infeasible_out,
         forbid_figure_loops=forbid_figure_loops,
+        hard_chord_tones=hard_chord_tones,
+        free_repeats=free_repeats,
+        forbidden_degrees=forbidden_degrees,
     )
 
     return result

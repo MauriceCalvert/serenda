@@ -57,7 +57,7 @@ def imitative_journey_bounds(
         # The exposition, then one whole area: the first arrival sits a full `min_area` past the
         # exposition, written as that term so the two cannot drift (the bug this line carried
         # until 2026-09-19 was exactly a restatement that had).
-        first_arrival_min_bar=1 + brief.voice_count * entry_bars + min_area,
+        first_arrival_min_bar=1 + brief.thematic_voices * entry_bars + min_area,
         # No far point, no pile to seat: a ledger that owes one anyway is refused by name where
         # the pile is sized (`development_cells.pile_size_for`), never here.
         area_extra_bars={} if far is None else {

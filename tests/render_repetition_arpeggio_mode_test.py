@@ -36,3 +36,11 @@ def check_two_voice_texture_is_arpeggio_eligible() -> None:
 def check_three_voice_texture_is_not_arpeggio_eligible() -> None:
     """A >2-voice texture states the chord through its middle voice -- excluded."""
     assert not carrier_texture(scoring=_three_voices())
+
+
+def check_the_gate_counts_the_thematic_parts_not_every_part() -> None:
+    """Four parts of which two are thematic (trio_continuo's two leads over a continuo the accompany stage adds) is a
+    two-line carrier texture; four thematic parts (florence) is not."""
+    from common.testing.scoring_builders import a_consort_scoring
+    assert carrier_texture(scoring=a_consort_scoring(consort="florence_continuo"))
+    assert not carrier_texture(scoring=a_consort_scoring(consort="florence"))

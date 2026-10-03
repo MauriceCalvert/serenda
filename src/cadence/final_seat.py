@@ -157,7 +157,8 @@ def seats_in_order(
     unheld: Callable[[tuple[int, ...]], int] | None = None,
 ) -> tuple[int, ...]:
     """A per-line close's transposes (key delta plus octave), top line first, the foundation (the last line) at its own
-    seat *ideal*. Each upper line takes one of its own legal seats (`line_seat_shifts` in its window) whose last note
+    seat *ideal* -- or, where that leaves an upper line no seat over it, its nearest legal seat that does
+    (`_foundation_and_options`). Each upper line takes one of its own legal seats (`line_seat_shifts` in its window) whose last note
     sounds at or above the foundation's -- HARD: the closing chord stands over its own bass (lane d: fugue4's tenor final
     under the bass, a 6/4). Among those, the seats with the FEWEST upper lines whose last note sounds under the next
     line's below it (lane b: fugue4 Dm 2 on recorder_quartet ended its tenor F#5 over the soprano's D5, "the cadence
@@ -169,18 +170,7 @@ def seats_in_order(
     hold, given every line's transpose) ranks FIRST where the scoring has a hand-spanned body; None ranks as before."""
     assert len(lines) == len(ideal) == len(windows) >= 2, (
         f"{len(lines)} lines, {len(ideal)} seats, {len(windows)} windows: one each, at least two, in close order")
-    floor: int = lines[-1][-1][2] + ideal[-1]
-    options: list[tuple[int, ...]] = []
-    for k in range(len(lines) - 1):   # lawcheck: L028 line index, top first: a plain count, not a musical unit
-        legal: tuple[int, ...] = tuple(
-            delta_pc + s for s in line_seat_shifts(line=lines[k], delta_pc=delta_pc, compass=windows[k])
-            if lines[k][-1][2] + delta_pc + s >= floor)
-        assert legal, (
-            f"the retrieved final's line {k} cannot sound its last note at or above the foundation's (MIDI {floor}) "
-            f"from any seat in its window {windows[k]}: the closing chord would stand over a wrong bass. The draw "
-            f"must refuse a final whose lines cannot seat over their foundation in these compasses (L030); never "
-            f"render it")
-        options.append(legal)
+    bass, options = _foundation_and_options(lines=lines, ideal=ideal[-1], delta_pc=delta_pc, windows=windows)
 
     def rank(uppers: tuple[int, ...]) -> tuple[int, int, int, tuple[int, ...]]:
         finals: list[int] = [line[-1][2] + t for line, t in zip(lines, uppers)]
@@ -188,4 +178,40 @@ def seats_in_order(
         held: int = unheld(uppers + (ideal[-1],)) if unheld is not None else 0
         return held, crossed, sum(abs(t - i) for t, i in zip(uppers, ideal)), uppers
 
-    return min(itertools.product(*options), key=rank) + (ideal[-1],)
+    return min(itertools.product(*options), key=rank) + (bass,)
+
+
+def _uppers_over(
+    *, lines: tuple[Line, ...], floor: int, delta_pc: int, windows: tuple[Compass, ...],
+) -> list[tuple[int, ...]]:
+    """Each upper line's legal transposes whose last note sounds at or above *floor* (one tuple per upper line)."""
+    return [tuple(delta_pc + s for s in line_seat_shifts(line=lines[k], delta_pc=delta_pc, compass=windows[k])
+                  if lines[k][-1][2] + delta_pc + s >= floor)
+            for k in range(len(lines) - 1)]   # lawcheck: L028 line index, top first: a plain count, not a musical unit
+
+
+def _foundation_and_options(
+    *, lines: tuple[Line, ...], ideal: int, delta_pc: int, windows: tuple[Compass, ...],
+) -> tuple[int, list[tuple[int, ...]]]:
+    """The foundation's transpose and the upper lines' options over it. The foundation keeps its *ideal* seat wherever
+    every upper line has a seat over it -- so a close that seats today does not move -- else its legal seat nearest
+    the ideal (the lower on a tie) under which they all do: a bass whose compass-centred seat leaves an upper line no
+    room above it (a bass viol on C4 under a bass recorder, trio_continuo) DROPS an octave rather than the close
+    standing over a wrong bass. No seat of the foundation lets every upper line stand over it: the draw should never
+    have taken this final (L030), and it throws."""
+    bass_line: Line = lines[-1]
+    seats: list[int] = sorted({ideal} | {delta_pc + s for s in line_seat_shifts(
+        line=bass_line, delta_pc=delta_pc, compass=windows[-1])}, key=lambda t: (t != ideal, abs(t - ideal), t))
+    for bass in seats:
+        options: list[tuple[int, ...]] = _uppers_over(
+            lines=lines, floor=bass_line[-1][2] + bass, delta_pc=delta_pc, windows=windows)
+        if all(options):
+            return bass, options
+    floor: int = bass_line[-1][2] + ideal
+    stuck: list[int] = [k for k, legal in enumerate(_uppers_over(
+        lines=lines, floor=floor, delta_pc=delta_pc, windows=windows)) if not legal]
+    assert False, (
+        f"the retrieved final's line {stuck[0] if stuck else '?'} cannot sound its last note at or above the "
+        f"foundation's (MIDI {floor}) from any seat in its window, nor over any other seat of the foundation in "
+        f"{windows[-1]}: the closing chord would stand over a wrong bass. The draw must refuse a final whose lines "
+        f"cannot seat over their foundation in these compasses (L030); never render it")

@@ -40,8 +40,8 @@ def _spec(v1map, generators=("dux",)):
     gens = tuple(GeneratorSpec(id=g, material="subject", cantus=None, span="body")
                  for g in generators)
     voices = (
-        VoiceSpec(voice=0, kind="image", source=generators[0], rhythm=None, map=_map()),
-        VoiceSpec(voice=1, kind="image", source=generators[-1], rhythm=None, map=v1map),
+        VoiceSpec(voice=0, kind="image", source=generators[0], map=_map()),
+        VoiceSpec(voice=1, kind="image", source=generators[-1], map=v1map),
     )
     return CanonSpec(
         generators=gens, voices=voices,
@@ -142,7 +142,7 @@ def check_added_image_detected():
 
 def check_free_voice_exempt():
     spec = _spec(_map(level=-7, mode="real"))
-    free = VoiceSpec(voice=1, kind="free", source=None, map=None, rhythm=None)
+    free = VoiceSpec(voice=1, kind="free", source=None, map=None)
     spec = CanonSpec(
         generators=spec.generators,
         voices=(spec.voices[0], free), time_structure=spec.time_structure,

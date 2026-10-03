@@ -20,6 +20,13 @@ PART_FUNCTION_LINE: str = "line"
 PART_FUNCTION_FOUNDATION: str = "foundation"
 PART_FUNCTIONS: frozenset[str] = frozenset({PART_FUNCTION_LINE, PART_FUNCTION_FOUNDATION})
 
+# What ACCOMPANIES: the producer of a part OUTSIDE `eligible` (never thematic: it never leads, never states the
+# subject), composed after the thematic core by the one accompany stage (docs/Tier3_Design/trio_continuo.md S3).
+# `support`: the continuo's right hand, chord tones at the 8th/beat; `walk`: the walking bass, steady 8ths.
+ACCOMPANY_SUPPORT: str = "support"
+ACCOMPANY_WALK: str = "walk"
+ACCOMPANY_KINDS: frozenset[str] = frozenset({ACCOMPANY_SUPPORT, ACCOMPANY_WALK})
+
 # A part's planning BAND: its body's union band (a wandering keyboard hand), or its own actuator's (a hand
 # held for the piece, #0400; every single-line player).
 PART_BAND_BODY: str = "body"

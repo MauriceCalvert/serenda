@@ -34,7 +34,7 @@ from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
 from episode.render_carrier_frame import carrier_is_leader, register_frame
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
+    clears_cross_rep, clears_crossing, clears_part_faults, clears_unison, cross_rep_fault_count,
 )
 from episode.render_certified_exchange import (
     _Vertical,
@@ -226,7 +226,7 @@ def _refusing_gate(
     """The first in-context gate a seat-clean candidate fails, or None when it clears them all. The
     gates run in the selection's order and short-circuit as it does: not a repeat of the previous
     rep, no parallel into either rep seam, no new cross-rep masked_resolution / literal_repeat, no
-    voice crossing, no unison."""
+    voice crossing, no unison, no new collision or fusion between two players."""
     if _sig(seated.subject, seated.cs) == prev_exchange_sig:
         return "repeats the previous rep"
     result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
@@ -241,4 +241,6 @@ def _refusing_gate(
         return "voice crossing"
     if not clears_unison(result=result, frame=frame, ctx=ctx):
         return "voice unison"
+    if not clears_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes):
+        return "part collision or fusion"
     return None

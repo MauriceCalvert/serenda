@@ -31,7 +31,7 @@ def _spec(*maps: TransportMap) -> CanonSpec:
     """A spec whose only content is its image maps -- the seating reads nothing else."""
     return CanonSpec(
         generators=(GeneratorSpec(id="dux", material="subject", cantus=None, span="body"),),
-        voices=tuple(VoiceSpec(voice=v, kind="image", source="dux", rhythm=None, map=m)
+        voices=tuple(VoiceSpec(voice=v, kind="image", source="dux", map=m)
                      for v, m in enumerate(maps)),
         time_structure=TimeStructure(mode="open", cycle_bars=0, step_semitones=0, cycles=1,
                                      body_cycles=4, sections=1, exchange=()),

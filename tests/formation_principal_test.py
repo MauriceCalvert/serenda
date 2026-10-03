@@ -35,6 +35,9 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     "keyboard_4_woven": (3, 3, 3, 0),
     "organ_4_woven": (3, 3, 3, 0),
     "keyboard_4_hands": (3, 3, 3, 0),
+    # trio_continuo (2026-10-03): four single-line players, the walking bass the foundation -- the rule reads the
+    # foundation, never the thematic set (the spun Forms' reader; the imitative Form's partners are imitative_parts').
+    "trio_continuo": (3, 3, 3, 0),
     "keyboard_duo_4": (3, 3, 3, 2),     # the bass runs against the other end of ITS body (harpsichord_2: the tenor)
     "obbligato_1": (2, 2, 1),     # foundation lh (2) runs against rh (1), the other end of [rh, lh]
 }

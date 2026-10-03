@@ -67,6 +67,7 @@ def _make_brief(
         archetype="scalar",
         metre=(4, 4),
         voice_count=voice_count,
+        thematic_voices=voice_count,
         subject_length_bars=2,
         inversion_distances=[7],
         stretto="required",

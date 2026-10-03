@@ -131,9 +131,12 @@ def carrier_texture(*, scoring: Scoring) -> bool:
     (`_all_slots_diatonic(whole_chord=True)`); a to-key chord the from key cannot spell
     (Dm->C's G-B-D) falls through rather than fabricate a chromatic. A texture of more parts is
     not this path's: the certified carrier is a two-line formula, and nothing layers a middle
-    voice beside it (that layering was deleted in 2026-06). The gate counts the scoring's parts
-    until T1 re-keys it on the episode's planned sounding parts (nvoice_parts.md S10.6 item 125)."""
-    return len(scoring.assignments) == 2
+    voice beside it (that layering was deleted in 2026-06). The gate counts the scoring's THEMATIC parts (its
+    formation's `eligible`, the parts an episode sounds: trio_continuo's two leads over a continuo the accompany stage
+    composes later, docs/Tier3_Design/trio_continuo.md S3) until T1 re-keys it on the episode's planned sounding parts
+    (nvoice_parts.md S10.6 item 125); a hand-built scoring with no formation counts its parts."""
+    thematic: int = len(scoring.assignments) if scoring.formation is None else len(scoring.formation.eligible)
+    return thematic == 2
 
 
 def admitted_transforms(

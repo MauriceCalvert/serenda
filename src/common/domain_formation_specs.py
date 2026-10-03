@@ -41,6 +41,10 @@ class PartSpec:
     # this many semitones (`weave_register.planned_apex`), so parts sharing one instrument keep their own registers.
     # None: the arc's apex alone (every formation but the four-voice fugue's).
     apex_above: int | None = None
+    # What ACCOMPANIES (`constants_formation.ACCOMPANY_KINDS`): the producer of a part OUTSIDE the formation's
+    # `eligible` -- a part that never leads and never states the subject (trio_continuo.md S3). None: an eligible,
+    # thematic part (every formation but trio_continuo's).
+    accompany: str | None = None
 
 
 @dataclass(frozen=True)

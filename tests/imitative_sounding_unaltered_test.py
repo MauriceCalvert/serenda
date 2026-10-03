@@ -26,7 +26,7 @@ def _read(monkeypatch: pytest.MonkeyPatch, *, development_alterations: bool) -> 
                         lambda *, pair, brief, exposition_end, scoring: exposition.append(pair) or {})
     monkeypatch.setattr(imitative_sounding, "entry_raw",
                         lambda *, spec, pair, bar_length, scoring: development.append(pair) or {})
-    imitative_sounding.entries_sounding(entries=_ENTRIES, pair=_ROW, brief=SimpleNamespace(voice_count=2),
+    imitative_sounding.entries_sounding(entries=_ENTRIES, pair=_ROW, brief=SimpleNamespace(voice_count=2, thematic_voices=2),
                                         scoring=None, bar_length=Fraction(1),
                                         development_alterations=development_alterations)
     return exposition, development

@@ -5,7 +5,7 @@ reaches the engine only valid. Each refusal names the formation, the offending f
 has a must-reject fixture in `tests/formation_load_test.py`).
 """
 from common.constants_formation import (
-    GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
+    ACCOMPANY_KINDS, GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
     HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_KINDS,
     TACET_CAUSES,
 )
@@ -38,6 +38,7 @@ def validate(*, f: Formation, where: str) -> None:
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
     _trades(f=f, names=names, where=where)
+    _accompany(f=f, where=where)
 
 
 def _trades(*, f: Formation, names: list[str], where: str) -> None:
@@ -54,6 +55,18 @@ def _trades(*, f: Formation, names: list[str], where: str) -> None:
         assert body_a.order.index(a) == body_b.order.index(b), (
             f"{where}: trade pair ({a}, {b}) must sit at the same place in their bodies' order (both right hands or "
             f"both left), so an exchange keeps each player a right-hand line over a left-hand line")
+
+
+def _accompany(*, f: Formation, where: str) -> None:
+    """A part outside `eligible` names what accompanies it; an eligible part names nothing (trio_continuo.md S3):
+    the thematic set is `eligible`, and every other part has exactly one producer."""
+    for p in f.parts:
+        thematic: bool = p.name in f.eligible
+        assert thematic == (p.accompany is None), (
+            f"{where}: part {p.name!r} is {'eligible (thematic) and names' if thematic else 'not eligible and names no'} "
+            f"`accompany`; a part outside `eligible` takes exactly one of {sorted(ACCOMPANY_KINDS)}, an eligible part none")
+        assert p.accompany is None or p.accompany in ACCOMPANY_KINDS, (
+            f"{where}: part {p.name!r} `accompany: {p.accompany}` is not one of {sorted(ACCOMPANY_KINDS)}")
 
 
 def _home(*, src: HomeSource, where: str) -> None:
