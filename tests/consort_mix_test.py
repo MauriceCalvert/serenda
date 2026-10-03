@@ -241,7 +241,7 @@ def check_the_recorder_quartet_seats_four_bodies_over_a_great_bass() -> None:
     assert binding.instruments == ("recorder_soprano", "recorder_alto", "recorder_tenor", "recorder_great_bass")
     assert binding.formation.parts[-1].function == "foundation"
     assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
-    assert mix.levels == (0.0, 0.0, 0.0, 0.0)
+    assert mix.levels == (-3.0, 0.0, 0.0, 0.0)  # the soprano at -3 dB, by the operator's ear (2026-10-03)
 
 
 def check_the_quadro_steps_four_timbres_on_drawn_homes() -> None:
