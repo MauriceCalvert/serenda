@@ -1,0 +1,34 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Baroque Soprano Recorder - Sustain.sfz
+source_sha256: f56f6e1913e422a9d0acd439b03ba327848127e96614da8f1de2c7804a06e171
+window_s: [0.2, 0.95]
+target: rise
+rise: {rise_db: 6.0, anchor_lufs: -14.5}
+samples:
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C4_rr1_Main.wav, key: 72, loudness_lufs: -23.163,
+  trim_db: 5.66}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D4_rr1_Main.wav, key: 74, loudness_lufs: -20.91,
+  trim_db: 3.91}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E4_rr1_Main.wav, key: 76, loudness_lufs: -21.368,
+  trim_db: 4.87}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#4_rr1_Main.wav, key: 78, loudness_lufs: -16.224,
+  trim_db: 0.22}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G#4_rr1_Main.wav, key: 80, loudness_lufs: -12.565,
+  trim_db: -2.94}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#4_rr1_Main.wav, key: 82, loudness_lufs: -9.832,
+  trim_db: -5.17}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C5_rr1_Main.wav, key: 84, loudness_lufs: -8.378,
+  trim_db: -6.12}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D5_rr1_Main.wav, key: 86, loudness_lufs: -8.997,
+  trim_db: -5.0}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E5_rr1_Main.wav, key: 88, loudness_lufs: -7.018,
+  trim_db: -6.48}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#5_rr1_Main.wav, key: 90, loudness_lufs: -7.216,
+  trim_db: -5.78}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav, key: 91, loudness_lufs: -12.55,
+  trim_db: -0.2}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#5_rr1_Main.wav, key: 94, loudness_lufs: -5.774,
+  trim_db: -6.23}
+- {sample: Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C6_rr1_Main.wav, key: 96, loudness_lufs: -6.126,
+  trim_db: -5.37}

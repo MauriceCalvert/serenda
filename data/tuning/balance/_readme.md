@@ -22,6 +22,9 @@ and its spectral centroid.
 
 ## Records
 
-- `recorder_quartet.yaml` -- 2026-10-03, against FOUR_fugue4_C_6 (operator: *"the upper recorders
-  still drown out the tenor and bass"*). Shared sampled keys 72-79 (the consort COMPASSES share none:
-  the great bass stops at 71, but its patch -- VCSL's bass recorder -- samples to 79).
+- `recorder_quartet_unregulated.yaml` -- 2026-10-03, against FOUR_fugue4_C_6 (operator: *"the upper
+  recorders still drown out the tenor and bass"*): the library patches, the soprano at -6 dB with its
+  shelf. Shared sampled keys 72-79 (the consort COMPASSES share none: the great bass stops at 71, but
+  its patch -- VCSL's bass recorder -- samples to 79). C_6 parts: +2.2 / +0.7 / -9.8 / -13.8 dB.
+- `recorder_quartet.yaml` -- the same probe after the recorders were regulated to one 6 dB rise
+  (`../regulation/vcsl_recorder_*.yaml`) and the seat and shelf deleted: +1.6 / -2.0 / -4.8 / -6.3 dB.

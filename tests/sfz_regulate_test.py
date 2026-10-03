@@ -15,7 +15,7 @@ has no curve.
 import pytest
 
 from publisher.sfz_blocks import sfz_blocks, sfz_opcodes
-from publisher.sfz_regulate import regulate, regulation_trims
+from publisher.sfz_regulate import Rise, regulate, regulation_trims
 
 # The VCSL Renaissance Organ's shape: one velocity-flat group, one opcode a line, the top sample
 # played by its own region and by the upward extension's copy of it; the middle one has no volume.
@@ -130,3 +130,22 @@ def check_a_rank_with_no_curve_is_refused() -> None:
                                 for i, s in enumerate(_ARCH_KEYS)}
     with pytest.raises(AssertionError, match="no curve"):
         regulation_trims(zigzag, _ARCH_KEYS, "curve")
+
+
+def check_the_rise_target_lays_the_rank_on_its_line() -> None:
+    """The rise line: the anchor at the middle key, half the rise below at the bottom, half above at the top
+    (keys 36 / 62 / 88: -17.5 / -14.5 / -11.5 for 6 dB through -14.5)."""
+    keys = {"lo.wav": 36, "mid.wav": 62, "hi.wav": 88}
+    levels = {"lo.wav": -20.0, "mid.wav": -14.5, "hi.wav": -5.0}
+    assert regulation_trims(levels, keys, "rise", Rise(rise_db=6.0, anchor_lufs=-14.5)) == {
+        "lo.wav": 2.5, "mid.wav": 0.0, "hi.wav": -6.5}
+
+
+def check_the_rise_target_refuses_a_missing_rise() -> None:
+    with pytest.raises(AssertionError, match="takes its Rise"):
+        regulation_trims(_LEVELS, _KEYS, "rise")
+
+
+def check_another_target_refuses_a_rise() -> None:
+    with pytest.raises(AssertionError, match="takes its Rise"):
+        regulation_trims(_LEVELS, _KEYS, "median", Rise(rise_db=6.0, anchor_lufs=-14.5))

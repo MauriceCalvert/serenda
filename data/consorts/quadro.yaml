@@ -24,14 +24,14 @@
 # on top of the oboe would put two parts within 3.5 of each other, where band_centre homes collide.
 #
 # pan is derived, never authored (the four-body rule, render_mix.md section 5.3 S4): recorder -0.6, oboe +0.6,
-# viola -0.2, cello +0.2. send = room depth, the quartet's one-step spread. level_db: the soprano recorder at -6 dB and duller (operator ear 2026-10-03, "-6 dB AND DULLER"; its mix's high_shelf), the rest unity --
+# viola -0.2, cello +0.2. send = room depth, the quartet's one-step spread. level_db: all unity (2026-10-03: the soprano's -6 dB and shelf went when the VCSL recorder patches were regulated, data/tuning/regulation/vcsl_recorder_*.yaml) --
 # ear-tune at audition (a VCSL recorder beside VPO strings has never been balanced by ear: the first render is
 # delivered for his asynchronous veto, as pan and timbre are outside Bob). Each voice's mix names its own MIDI
 # dialect (vcsl / vpo_ks / philharmonia), exactly as wind_trio mixes vcsl and vpo_ks. The four profiles agree on the
 # tempo terms as the loader requires (all enable timing, none declares a `rubato_*` field).
 formation: consort_4_drawn     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: line_1, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15, level_db: -6.0}
+  - {index: 0, part: line_1, instrument: recorder_soprano, profile: recorder_soprano, mix: recorder_soprano, send: 0.15}
   - {index: 1, part: line_2, instrument: oboe,             profile: oboe,             mix: oboe,             send: 0.17}
   - {index: 2, part: line_3, instrument: viola,            profile: viola,            mix: viola,            send: 0.19}
   - {index: 3, part: line_4, instrument: cello,            profile: cello,            mix: cello,            send: 0.22}

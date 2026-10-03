@@ -31,15 +31,17 @@
 # so every adjacent (crossing) pair sits on opposite sides (decided under the delegation, S10.6 item 5, delivered
 # for his asynchronous veto: pan is outside Bob). send = depth into the shared convolution room
 # (docs/Tier5_Guides/reverb_setup.md sec 5.2): the trio's 0.15 / 0.18 / 0.22 spread, one step per voice.
-# level_db: the soprano sits at -6 dB (operator ear, 2026-10-03: "the soprano recorder is too loud"; -3 dB was still
-# too loud, so "-6 dB AND DULLER" -- the duller is its mix's high_shelf, data/humanisation/mix/recorder_soprano.yaml); the rest unity.
+# level_db: all unity. The soprano sat at -6 dB with a tone shelf (operator ear, 2026-10-03, "too loud") until the
+# measurement (data/tuning/balance/recorder_quartet.yaml) showed the cause was REGISTER: every VCSL recorder rose 15-20 dB
+# across its range. The patches are now regulated to one 6 dB rise through one anchor (operator 2026-10-03,
+# data/tuning/regulation/vcsl_recorder_*.yaml), and the seat and shelf are gone.
 #
 # `instrument` = the compass that clamps the voice; `mix` = the render fx_source; `profile` = the humanise physical
 # profile, each voice its own (per-voice humanisation, 2026-09-15). The four agree on the tempo terms as the loader
 # requires (all enable timing, none declares a `rubato_*` field).
 formation: consort_4     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: line_1, instrument: recorder_soprano,    profile: recorder_soprano,    mix: recorder_soprano,    send: 0.15, level_db: -6.0}
+  - {index: 0, part: line_1, instrument: recorder_soprano,    profile: recorder_soprano,    mix: recorder_soprano,    send: 0.15}
   - {index: 1, part: line_2, instrument: recorder_alto,       profile: recorder_alto,       mix: recorder_alto,       send: 0.17}
   - {index: 2, part: line_3, instrument: recorder_tenor,      profile: recorder_tenor,      mix: recorder_tenor,      send: 0.19}
   - {index: 3, part: line_4, instrument: recorder_great_bass, profile: recorder_great_bass, mix: recorder_great_bass, send: 0.22}

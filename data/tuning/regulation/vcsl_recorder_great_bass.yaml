@@ -1,0 +1,32 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Baroque Bass Recorder - Sustain (down to key 48).sfz
+source_sha256: a28ae94b51d574a95f6abb63214dcb8abfc37ce095ae3d451f9abcb81d1d4523
+window_s: [0.2, 0.95]
+target: rise
+rise: {rise_db: 6.0, anchor_lufs: -14.5}
+samples:
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#2_rr1_Main.wav, key: 54, loudness_lufs: -25.483,
+  trim_db: 7.98}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#2_rr1_Main.wav, key: 56, loudness_lufs: -25.954,
+  trim_db: 9.0}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#2_rr1_Main.wav, key: 58, loudness_lufs: -24.741,
+  trim_db: 8.33}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_C3_rr1_Main.wav, key: 60, loudness_lufs: -23.685,
+  trim_db: 7.82}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_D3_rr1_Main.wav, key: 62, loudness_lufs: -22.338,
+  trim_db: 7.02}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_E3_rr1_Main.wav, key: 64, loudness_lufs: -18.846,
+  trim_db: 4.07}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#3_rr1_Main.wav, key: 66, loudness_lufs: -14.273,
+  trim_db: 0.05}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#3_rr1_Main.wav, key: 68, loudness_lufs: -13.263,
+  trim_db: -0.42}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#3_rr1_Main.wav, key: 70, loudness_lufs: -12.613,
+  trim_db: -0.52}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_C4_rr1_Main.wav, key: 72, loudness_lufs: -11.14,
+  trim_db: -1.45}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_D4_rr1_Main.wav, key: 74, loudness_lufs: -10.777,
+  trim_db: -1.27}
+- {sample: Baroque Bass Recorder/Sustain/BassRecorder_Sus_E4_rr1_Main.wav, key: 76, loudness_lufs: -12.807,
+  trim_db: 1.31}

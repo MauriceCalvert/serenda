@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from publisher.sfz_regulate import Rise
 from publisher.regulation_record import (
     RegulationRecord, disagreements, read_regulation_record, regulation_record,
     write_regulation_record,
@@ -61,6 +62,39 @@ def check_a_curve_record_round_trips_through_its_file(tmp_path: Path) -> None:
     path: Path = tmp_path / "rank.yaml"
     write_regulation_record(_record("curve"), path)
     assert read_regulation_record(path) == _record("curve")
+
+
+_RISE: Rise = Rise(rise_db=6.0, anchor_lufs=-14.5)
+
+
+def _rise_record() -> RegulationRecord:
+    measured: dict[str, float] = {"C1.wav": -14.0, "D1.wav": -15.0, "E5.wav": -17.0}
+    return regulation_record(source="Recorder.sfz", source_sha256=_SHA, window_s=(0.2, 0.95), target="rise",
+                             keys=_KEYS, loudness=measured, rise=_RISE)
+
+
+def check_a_rise_record_round_trips_through_its_file(tmp_path: Path) -> None:
+    path: Path = tmp_path / "rank.yaml"
+    write_regulation_record(_rise_record(), path)
+    assert read_regulation_record(path) == _rise_record()
+
+
+def check_a_rise_record_without_its_terms_is_refused(tmp_path: Path) -> None:
+    """MUST-REJECT: a rise target whose anchor and slope were dropped cannot be checked."""
+    path: Path = tmp_path / "rank.yaml"
+    write_regulation_record(_rise_record(), path)
+    data: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
+    del data["rise"]
+    path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    with pytest.raises(AssertionError, match="holds exactly"):
+        read_regulation_record(path)
+
+
+def check_a_moved_anchor_is_named() -> None:
+    moved: RegulationRecord = regulation_record(
+        source="Recorder.sfz", source_sha256=_SHA, window_s=(0.2, 0.95), target="rise", keys=_KEYS,
+        loudness=_rise_record().loudness_lufs, rise=Rise(rise_db=6.0, anchor_lufs=-12.0))
+    assert any(d.startswith("rise is") for d in disagreements(_rise_record(), moved))
 
 
 def check_the_committed_organ_record_reads() -> None:

@@ -8,8 +8,7 @@ articulation:
   legato:   {fill: 0.60}
   staccato: {fill: 0.20, velocity_boost: 20}
 default_fill:   0.40
-# DULLER (operator, by ear, 2026-10-03: "-6 dB AND DULLER" -- -3 dB alone left it too loud, so it is the timbre
-# too): a gentle high-shelf after the sampler, -4 dB above 3 kHz (mix.mix_tone_shelf; publisher.tone_shelf). The VCSL
-# soprano patch has ONE velocity layer, so a softer velocity would only be quieter, never duller. Timbre only: no
-# certificate keys it. The -6 dB is each consort's level_db (recorder_quartet, quadro).
-high_shelf: {freq_hz: 3000, gain_db: -4.0}
+# No level seat and no tone shelf (operator 2026-10-03): the -6 dB and the -4 dB shelf above 3 kHz that the ear first
+# reached for are gone. The soprano sounded loud because every VCSL recorder rose 15-20 dB across its range and the
+# soprano plays high in its own; the patches are now regulated to one 6 dB rise through one anchor
+# (data/tuning/regulation/vcsl_recorder_*.yaml, measured by data/tuning/balance/recorder_quartet.yaml).

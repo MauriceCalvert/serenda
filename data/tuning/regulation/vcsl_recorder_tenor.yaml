@@ -1,0 +1,34 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Baroque Tenor Recorder - Sustain.sfz
+source_sha256: 4cd67ae5101e7193812823046784602c057224d66059697d13e1e6fa4d9e0d49
+window_s: [0.2, 0.95]
+target: rise
+rise: {rise_db: 6.0, anchor_lufs: -14.5}
+samples:
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C3_rr1_Main.wav, key: 60, loudness_lufs: -29.905,
+  trim_db: 12.41}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_D3_rr1_Main.wav, key: 62, loudness_lufs: -27.589,
+  trim_db: 10.59}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_E3_rr1_Main.wav, key: 64, loudness_lufs: -25.169,
+  trim_db: 8.67}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_F#3_rr1_Main.wav, key: 66, loudness_lufs: -22.525,
+  trim_db: 6.52}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_G#3_rr1_Main.wav, key: 68, loudness_lufs: -22.897,
+  trim_db: 7.4}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_A#3_rr1_Main.wav, key: 70, loudness_lufs: -19.405,
+  trim_db: 4.41}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C4_rr1_Main.wav, key: 72, loudness_lufs: -18.258,
+  trim_db: 3.76}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_D4_rr1_Main.wav, key: 74, loudness_lufs: -17.433,
+  trim_db: 3.43}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_E4_rr1_Main.wav, key: 76, loudness_lufs: -16.145,
+  trim_db: 2.64}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_F#4_rr1_Main.wav, key: 78, loudness_lufs: -12.94,
+  trim_db: -0.06}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_G#4_rr1_Main.wav, key: 80, loudness_lufs: -9.89,
+  trim_db: -2.61}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_A4_rr1_Main.wav, key: 81, loudness_lufs: -9.577,
+  trim_db: -2.67}
+- {sample: Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C5_rr1_Main.wav, key: 84, loudness_lufs: -6.828,
+  trim_db: -4.67}

@@ -21,10 +21,10 @@ key:
     mix: recorder_bass
     compass: [53, 76]
     fx_source: src/publisher/fx_sources/recorder_bass.rpp
-    fx_source_sha256: 13279596880e51ba9b31b72cfe88131fc5063754252d77303769f21ddc0ae55f
+    fx_source_sha256: 422b13099082ce58176be88776495e7afe81d411a05fd3f873748c450790427c
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (werck3
-        on C).sfz', sha256: 8934b522e6fba9464bc66644f5f4fb84870eefd262453960f9a4256e00ee02fe}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3f3b7e96b7c41d64ece7b7a8e9618ed8ff38c9f438b574de6b2ba20059479786}
   - index: 2
     mix: bassoon
     compass: [34, 69]
@@ -35,19 +35,19 @@ key:
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.621
+  a4_hz: 415.361
   bands:
-  - {low: 60, slope: 1.02203, slope_se: 0.037, fit_rms_cents: 0.5483, pairs: 480}
-  - {low: 72, slope: 0.97221, slope_se: 0.03844, fit_rms_cents: 0.8309, pairs: 480}
-  - {low: 80, slope: 1.03747, slope_se: 0.03813, fit_rms_cents: 0.6901, pairs: 480}
+  - {low: 60, slope: 0.96626, slope_se: 0.03717, fit_rms_cents: 0.9486, pairs: 480}
+  - {low: 72, slope: 0.99414, slope_se: 0.03646, fit_rms_cents: 0.8335, pairs: 480}
+  - {low: 80, slope: 0.9791, slope_se: 0.03655, fit_rms_cents: 0.7145, pairs: 480}
 - index: 1
   a4_hz: 414.697
   bands:
   - {low: 53, slope: 1.0051, slope_se: 1.0e-05, fit_rms_cents: 0.0208, pairs: 480}
   - {low: 65, slope: 1.0004, slope_se: 1.0e-05, fit_rms_cents: 0.0108, pairs: 480}
 - index: 2
-  a4_hz: 414.425
+  a4_hz: 414.428
   bands:
-  - {low: 34, slope: 0.98905, slope_se: 0.00012, fit_rms_cents: 0.052, pairs: 480}
-  - {low: 46, slope: 0.98762, slope_se: 0.00011, fit_rms_cents: 0.034, pairs: 480}
-  - {low: 58, slope: 1.00451, slope_se: 0.00013, fit_rms_cents: 0.1093, pairs: 480}
+  - {low: 34, slope: 0.98881, slope_se: 0.00012, fit_rms_cents: 0.0508, pairs: 480}
+  - {low: 46, slope: 0.9876, slope_se: 0.00011, fit_rms_cents: 0.0349, pairs: 480}
+  - {low: 58, slope: 1.00459, slope_se: 0.00013, fit_rms_cents: 0.1101, pairs: 480}

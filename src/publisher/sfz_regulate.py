@@ -16,7 +16,12 @@ data: publisher.regulation_record):
   neighbouring samples goes and the rank keeps its register: a harpsichord's softer bass and
   thinner top, a recorder's weak low notes. A jump between neighbouring samples is almost always a
   recording artefact; a register trend may be the instrument's character, and is the operator's
-  call by ear, never flattened by default (2026-09-25, tools/measure_key_evenness.py).
+  call by ear, never flattened by default (2026-09-25, tools/measure_key_evenness.py);
+- ``rise`` -- every sample onto a straight line rising ``Rise.rise_db`` from the rank's lowest key
+  to its highest, through an ABSOLUTE ``Rise.anchor_lufs`` at its middle: a family of ranks
+  regulated to one anchor, its register trend set by ruling. The VCSL recorders rose 15-20 dB
+  across their ranges, so the upper parts of a quartet drowned the lower (operator 2026-10-03;
+  data/tuning/balance/recorder_quartet.yaml).
 
 The register curve is the least-squares parabola through every sample's loudness by key, fitted
 again without any sample more than ``SAMPLE_JUMP_DB`` off the first fit: a parabola because a
@@ -31,6 +36,7 @@ it is. A struck region whose sample has no trim, or a trim for a sample no struc
 refused: a partial regulation leaves the rank uneven in a way the file no longer shows.
 """
 from collections.abc import Mapping
+from dataclasses import dataclass
 from statistics import median
 
 import numpy as np
@@ -39,7 +45,7 @@ from common.constants import SAMPLE_JUMP_DB
 from publisher.sfz_blocks import sfz_blocks, sfz_opcodes, sfz_text
 from publisher.sfz_regions import sfz_regions
 
-REGULATION_TARGETS: tuple[str, ...] = ("median", "curve")
+REGULATION_TARGETS: tuple[str, ...] = ("median", "curve", "rise")
 RELEASE_TRIGGERS: frozenset[str] = frozenset({"release", "release_key"})
 _CURVE_DEGREE: int = 2       # a parabola: a register that rises, falls or arches, nothing finer
 _DECIMALS: int = 2           # a trim, in dB: a hundredth is far below what an ear hears
@@ -58,16 +64,37 @@ def _register_curve(keys: list[int], levels: list[float]) -> np.ndarray:
     return np.polyfit([keys[i] for i in kept], [levels[i] for i in kept], _CURVE_DEGREE)
 
 
+@dataclass(frozen=True)
+class Rise:
+    """The ``rise`` target's two terms: the rank rises *rise_db* in a straight line from its lowest
+    sample key to its highest, and sounds *anchor_lufs* at its middle key. The anchor is ABSOLUTE, so
+    ranks regulated to one anchor sound alike in their own middles -- a FAMILY regulated together
+    (the recorders, operator 2026-10-03: "a little" natural rise, about 6 dB, bottom to top; the
+    patch-to-patch offsets folded in, data/tuning/balance/recorder_quartet.yaml)."""
+    rise_db: float
+    anchor_lufs: float
+
+
+def _rise_level(rise: Rise, key: int, low: int, high: int) -> float:
+    return rise.anchor_lufs + rise.rise_db * ((key - (low + high) / 2) / (high - low))
+
+
 def regulation_trims(loudness: Mapping[str, float], keys: Mapping[str, int],
-                     target: str) -> dict[str, float]:
+                     target: str, rise: Rise | None = None) -> dict[str, float]:
     """The dB each sample's level moves by so it sounds at the rank's *target*: the median of
-    every sample's loudness, or the register curve through loudness by *keys* (each sample's
-    ``pitch_keycenter``)."""
+    every sample's loudness, the register curve through loudness by *keys* (each sample's
+    ``pitch_keycenter``), or the straight *rise* line (``Rise``), which only the ``rise`` target takes."""
     assert loudness, "no sample was measured, so there is no rank to regulate"
     assert target in REGULATION_TARGETS, f"regulation target {target!r} is not one of {REGULATION_TARGETS}"
+    assert (rise is not None) == (target == "rise"), (
+        f"target {target!r} with rise {rise!r}: the rise target takes its Rise terms, no other does")
     assert set(keys) == set(loudness), (
         f"samples {sorted(set(keys) ^ set(loudness))} have a loudness or a key but not both")
     samples: list[str] = list(loudness)
+    if rise is not None:
+        low, high = min(keys.values()), max(keys.values())
+        assert high > low, f"a rise needs two sample keys, the rank has only {low}"
+        return {s: round(_rise_level(rise, keys[s], low, high) - loudness[s], _DECIMALS) for s in samples}
     if target == "median":
         level: float = median(loudness.values())
         return {s: round(level - loudness[s], _DECIMALS) for s in samples}

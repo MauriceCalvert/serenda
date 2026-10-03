@@ -22,13 +22,25 @@ in [`../calibration/`](../calibration/_readme.md) instead.
   loudest in the tenor, thinner at the top, and that register is kept. Trims: Normal −2.04 to
   +4.38 dB, Lute −2.95 to +3.84, Italian −2.54 to +3.15. A keyboard's keys are independent strings
   with no register mechanism, so a step between neighbours can only be the recording or one
-  plectrum's voicing. The winds and the VPO bowed strings are NOT regulated: a recorder's register
-  break and a violin's string change are real steps, and whether to touch them is the operator's
-  call by ear. The Philharmonia cello IS levelled, by its own builder and not here: flat to each
+  plectrum's voicing. The VPO winds and bowed strings are NOT regulated: a violin's string change
+  is a real step, and whether to touch it is the operator's call by ear. The Philharmonia cello IS levelled, by its own builder and not here: flat to each
   dynamic slot's median (not a register curve), its record in
   [`../calibration/cello_philharmonia.yaml`](../calibration/_readme.md). The operator approved
   the levelled patch on 2026-09-28; the per-slot correction of 19 of its regions (2026-09-29, each
   levelled to its own slot where the builder had levelled by sample) is delivered for his veto.
+- `vcsl_recorder_soprano.yaml`, `vcsl_recorder_alto.yaml`, `vcsl_recorder_tenor.yaml`,
+  `vcsl_recorder_bass.yaml`, `vcsl_recorder_great_bass.yaml` — the VCSL Baroque recorders (the
+  great bass: the bass patch as extended down to key 48), regulated TOGETHER to one **rise**: 6 dB
+  from each rank's lowest sample key to its highest, through **−14.5 LUFS** at its middle key (the
+  mean of the four library ranks' medians, so the family's level is kept). Operator 2026-10-03, on
+  the recorder quartet: *"the upper recorders still drown out the tenor and bass. Tweaking the
+  consorts is a hack"*. Measured (`../balance/recorder_quartet_unregulated.yaml`,
+  `tools/measure_consort_balance.py`), each library rank rose 14-23 dB bottom to top, so every upper
+  part, playing high in its own range, sat 10-16 dB over the tenor and bass. He ruled a "little"
+  natural rise, about 6 dB, the patch-to-patch offsets folded in by the shared anchor, and the
+  soprano's −6 dB seat and tone shelf deleted. Trims −9.4 to +12.4 dB. After
+  (`../balance/recorder_quartet.yaml`) the C_6 parts spread 8 dB, not 16; about 6 dB of it is the
+  humaniser's velocity, which he kept.
 
 ## The file
 
@@ -41,7 +53,10 @@ Written by `tools/regulate_sfz.py --measure --window W --target T --write`, read
 - `window_s` — the measurement window, seconds after each region's `offset`: the SUSTAINED window
   (0.2-0.95 s, a pipe's steady speech) or the DECAYING one (0-0.5 s, a plucked string's attack,
   where its loudness is) — `common.constants` `SAMPLE_READ_*`.
-- `target` — `median` (every sample at the rank's median loudness) or `curve` (every sample onto
+- `target` — `median` (every sample at the rank's median loudness), `rise` (every sample on a
+  straight line rising `rise.rise_db` from the rank's lowest sample key to its highest, through the
+  ABSOLUTE `rise.anchor_lufs` at its middle key: a family regulated to one anchor; the `rise` field is
+  present exactly when it is the target) or `curve` (every sample onto
   the rank's register curve: the least-squares parabola through the samples' loudness by key,
   fitted again without any sample more than 2 dB off the first fit, so the samples being moved do
   not drag it) — `publisher.sfz_regulate`.

@@ -14,10 +14,10 @@ key:
     mix: recorder_soprano
     compass: [72, 95]
     fx_source: src/publisher/fx_sources/recorder_soprano.rpp
-    fx_source_sha256: afb5df81961bb5a5f1926ef24b28d065f370ce862f97da19e7ff54e4ae538d5f
+    fx_source_sha256: 052c762e4a1015690d19b877109c203129f883e7effec6d217a3e9500e3b57b1
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (werck3
-        on C).sfz', sha256: f493b6f72dfc646b8cb7692a7dec81e6bb3e5d756ff05c989607a3f57a3675cb}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 4f7cf652f92fa60107dd37c11a4d1f4d9366de257b8ba24c710b75f5a0b51499}
   - index: 1
     mix: oboe
     compass: [60, 84]
@@ -51,17 +51,17 @@ voices:
   - {low: 72, slope: 1.00182, slope_se: 1.0e-05, fit_rms_cents: 0.0191, pairs: 480}
   - {low: 84, slope: 1.00128, slope_se: 1.0e-05, fit_rms_cents: 0.0141, pairs: 480}
 - index: 1
-  a4_hz: 415.808
+  a4_hz: 415.809
   bands:
-  - {low: 60, slope: 0.98817, slope_se: 0.00024, fit_rms_cents: 0.1275, pairs: 480}
-  - {low: 72, slope: 0.99776, slope_se: 0.00019, fit_rms_cents: 0.1132, pairs: 480}
-  - {low: 73, slope: 0.98427, slope_se: 0.00035, fit_rms_cents: 0.076, pairs: 480}
+  - {low: 60, slope: 0.98846, slope_se: 0.00024, fit_rms_cents: 0.1266, pairs: 480}
+  - {low: 72, slope: 0.99768, slope_se: 0.00018, fit_rms_cents: 0.1124, pairs: 480}
+  - {low: 73, slope: 0.98427, slope_se: 0.00037, fit_rms_cents: 0.0762, pairs: 480}
 - index: 2
-  a4_hz: 416.573
+  a4_hz: 416.316
   bands:
-  - {low: 48, slope: 0.94603, slope_se: 0.03389, fit_rms_cents: 0.6048, pairs: 480}
-  - {low: 60, slope: 1.00578, slope_se: 0.03135, fit_rms_cents: 0.5861, pairs: 480}
-  - {low: 70, slope: 1.0046, slope_se: 0.03046, fit_rms_cents: 0.4691, pairs: 480}
+  - {low: 48, slope: 1.02982, slope_se: 0.03215, fit_rms_cents: 0.6531, pairs: 480}
+  - {low: 60, slope: 0.95647, slope_se: 0.03001, fit_rms_cents: 0.5133, pairs: 480}
+  - {low: 70, slope: 0.99286, slope_se: 0.02876, fit_rms_cents: 0.655, pairs: 480}
 - index: 3
   a4_hz: 414.887
   bands:

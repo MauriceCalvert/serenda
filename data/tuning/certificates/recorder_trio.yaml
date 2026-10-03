@@ -14,26 +14,26 @@ key:
     mix: recorder_alto
     compass: [65, 91]
     fx_source: src/publisher/fx_sources/recorder_alto.rpp
-    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    fx_source_sha256: b2746c380fa86dd4ff331c7e9b8af1c9c205430d962f1bb6a3d81727fc698ec5
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (werck3
-        on C).sfz', sha256: eb37ae3db8c576da0a49ff2eddb70e4dced63bad8e2880b434fe2a7db76802e1}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3ade233400376631fa1077d824b26081cc71572ab0d2ecaa6cd6970cf6e07ac8}
   - index: 1
     mix: recorder_tenor
     compass: [60, 83]
     fx_source: src/publisher/fx_sources/recorder_tenor.rpp
-    fx_source_sha256: 8a12ddb854a43367a77aac48db1befcfaab59d140bfcd7ad23fd2d1963e5b760
+    fx_source_sha256: 07a2a5e915b5c614bebabc5b9b4c67dcfb87b8baf9141b0c6fe74178b0ad1078
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain (werck3
-        on C).sfz', sha256: 48baf707b12dbdfa9e241acdcbec6a1df71dd84cca3479c0a9e6eb2cfad79e76}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 684d74904d614c8715a836baf69252f88424a5622f2ec018b81a5b0041264c14}
   - index: 2
     mix: recorder_bass
     compass: [53, 76]
     fx_source: src/publisher/fx_sources/recorder_bass.rpp
-    fx_source_sha256: 13279596880e51ba9b31b72cfe88131fc5063754252d77303769f21ddc0ae55f
+    fx_source_sha256: 422b13099082ce58176be88776495e7afe81d411a05fd3f873748c450790427c
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (werck3
-        on C).sfz', sha256: 8934b522e6fba9464bc66644f5f4fb84870eefd262453960f9a4256e00ee02fe}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3f3b7e96b7c41d64ece7b7a8e9618ed8ff38c9f438b574de6b2ba20059479786}
 probe: {passes: 40}
 voices:
 - index: 0

@@ -14,10 +14,10 @@ key:
     mix: recorder_alto
     compass: [65, 91]
     fx_source: src/publisher/fx_sources/recorder_alto.rpp
-    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    fx_source_sha256: b2746c380fa86dd4ff331c7e9b8af1c9c205430d962f1bb6a3d81727fc698ec5
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (werck3
-        on C).sfz', sha256: eb37ae3db8c576da0a49ff2eddb70e4dced63bad8e2880b434fe2a7db76802e1}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3ade233400376631fa1077d824b26081cc71572ab0d2ecaa6cd6970cf6e07ac8}
   - index: 1
     mix: viol_bass
     compass: [38, 72]
@@ -34,8 +34,8 @@ voices:
   - {low: 77, slope: 1.00185, slope_se: 0.0, fit_rms_cents: 0.0146, pairs: 480}
   - {low: 80, slope: 1.00188, slope_se: 0.0, fit_rms_cents: 0.0122, pairs: 480}
 - index: 1
-  a4_hz: 416.457
+  a4_hz: 416.472
   bands:
-  - {low: 38, slope: 0.97318, slope_se: 0.03638, fit_rms_cents: 0.7104, pairs: 480}
-  - {low: 50, slope: 1.06567, slope_se: 0.03868, fit_rms_cents: 0.5284, pairs: 480}
-  - {low: 61, slope: 0.98401, slope_se: 0.03456, fit_rms_cents: 0.9463, pairs: 480}
+  - {low: 38, slope: 0.92425, slope_se: 0.03648, fit_rms_cents: 0.7316, pairs: 480}
+  - {low: 50, slope: 1.03198, slope_se: 0.03638, fit_rms_cents: 0.9316, pairs: 480}
+  - {low: 61, slope: 1.00093, slope_se: 0.03582, fit_rms_cents: 0.7559, pairs: 480}

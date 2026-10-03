@@ -22,8 +22,9 @@ from publisher.tone_shelf import JSFX_NAME, JSFX_SOURCE
 from tests.reaper_render_test import _BASE
 
 
-def check_the_soprano_recorder_states_a_gentle_cut_above_3k() -> None:
-    assert load_instrument_mix("recorder_soprano").high_shelf == HighShelf(freq_hz=3000.0, gain_db=-4.0)
+def check_the_soprano_recorder_states_no_shelf() -> None:
+    """Its 2026-10-03 shelf went when the recorder patches were regulated (data/tuning/regulation/)."""
+    assert load_instrument_mix("recorder_soprano").high_shelf is None
     assert load_instrument_mix("recorder_alto").high_shelf is None
 
 

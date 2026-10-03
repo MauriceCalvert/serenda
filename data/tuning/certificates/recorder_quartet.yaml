@@ -14,34 +14,34 @@ key:
     mix: recorder_soprano
     compass: [72, 95]
     fx_source: src/publisher/fx_sources/recorder_soprano.rpp
-    fx_source_sha256: afb5df81961bb5a5f1926ef24b28d065f370ce862f97da19e7ff54e4ae538d5f
+    fx_source_sha256: 052c762e4a1015690d19b877109c203129f883e7effec6d217a3e9500e3b57b1
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (werck3
-        on C).sfz', sha256: f493b6f72dfc646b8cb7692a7dec81e6bb3e5d756ff05c989607a3f57a3675cb}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 4f7cf652f92fa60107dd37c11a4d1f4d9366de257b8ba24c710b75f5a0b51499}
   - index: 1
     mix: recorder_alto
     compass: [65, 91]
     fx_source: src/publisher/fx_sources/recorder_alto.rpp
-    fx_source_sha256: 8811c2fde72bab5735360160403d25712de37ab744c286633aac86a372bfa0e7
+    fx_source_sha256: b2746c380fa86dd4ff331c7e9b8af1c9c205430d962f1bb6a3d81727fc698ec5
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (werck3
-        on C).sfz', sha256: eb37ae3db8c576da0a49ff2eddb70e4dced63bad8e2880b434fe2a7db76802e1}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 3ade233400376631fa1077d824b26081cc71572ab0d2ecaa6cd6970cf6e07ac8}
   - index: 2
     mix: recorder_tenor
     compass: [60, 83]
     fx_source: src/publisher/fx_sources/recorder_tenor.rpp
-    fx_source_sha256: 8a12ddb854a43367a77aac48db1befcfaab59d140bfcd7ad23fd2d1963e5b760
+    fx_source_sha256: 07a2a5e915b5c614bebabc5b9b4c67dcfb87b8baf9141b0c6fe74178b0ad1078
     patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain (werck3
-        on C).sfz', sha256: 48baf707b12dbdfa9e241acdcbec6a1df71dd84cca3479c0a9e6eb2cfad79e76}
+    - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain (regulated)
+        (werck3 on C).sfz', sha256: 684d74904d614c8715a836baf69252f88424a5622f2ec018b81a5b0041264c14}
   - index: 3
     mix: recorder_great_bass
     compass: [48, 71]
     fx_source: src/publisher/fx_sources/recorder_great_bass.rpp
-    fx_source_sha256: edc30a06557a9a4b8c00a9045c5fa65f44f19771a339e29847857d6a15d8a60e
+    fx_source_sha256: 4704b0f2532a1e083e3d5068d308266cd99f7001c152f36167a3c8819d5c64e8
     patches:
     - {file: 'P:/VCSL-1.2.2-RC/Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain (down
-        to key 48) (werck3 on C).sfz', sha256: 71a0aeb7704b3e2cb006e3fb4789fe86f86a17fe3c350b17698d5b3128247b95}
+        to key 48) (regulated) (werck3 on C).sfz', sha256: 8d7f32c2049b53f305ae9cdde1464e0b251adcb98379695d565db69d10d26817}
 probe: {passes: 40}
 voices:
 - index: 0

@@ -20,11 +20,13 @@ from pathlib import Path
 
 import yaml
 
-from publisher.sfz_regulate import regulation_trims
+from publisher.sfz_regulate import Rise, regulation_trims
 
 _HEADER: str = ("# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.\n"
                 "# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).\n")
 _FIELDS: set[str] = {"source", "source_sha256", "window_s", "target", "samples"}
+_RISE: str = "rise"             # the rise target's own field, present exactly when it is the target
+_RISE_TERMS: set[str] = {"rise_db", "anchor_lufs"}
 _ROW: set[str] = {"sample", "key", "loudness_lufs", "trim_db"}
 _SHA256: re.Pattern[str] = re.compile(r"[0-9a-f]{64}")
 _LOUDNESS_DECIMALS: int = 3
@@ -42,16 +44,17 @@ class RegulationRecord:
     keys: dict[str, int]
     loudness_lufs: dict[str, float]
     trims_db: dict[str, float]
+    rise: Rise | None = None
 
 
 def regulation_record(*, source: str, source_sha256: str, window_s: tuple[float, float],
                       target: str, keys: Mapping[str, int],
-                      loudness: Mapping[str, float]) -> RegulationRecord:
+                      loudness: Mapping[str, float], rise: Rise | None = None) -> RegulationRecord:
     """The record of one measurement: loudness rounded as it is stored, trims computed from that."""
     stored: dict[str, float] = {s: round(float(v), _LOUDNESS_DECIMALS) for s, v in loudness.items()}
     return RegulationRecord(source=source, source_sha256=source_sha256, window_s=window_s,
                             target=target, keys=dict(keys), loudness_lufs=stored,
-                            trims_db=regulation_trims(stored, keys, target))
+                            trims_db=regulation_trims(stored, keys, target, rise), rise=rise)
 
 
 def write_regulation_record(record: RegulationRecord, path: Path) -> None:
@@ -60,6 +63,10 @@ def write_regulation_record(record: RegulationRecord, path: Path) -> None:
                       "samples": [{"sample": s, "key": record.keys[s], "loudness_lufs": v,
                                    "trim_db": record.trims_db[s]}
                                   for s, v in record.loudness_lufs.items()]}
+    if record.rise is not None:
+        document = {**{k: v for k, v in document.items() if k != "samples"},
+                    _RISE: {"rise_db": record.rise.rise_db, "anchor_lufs": record.rise.anchor_lufs},
+                    "samples": document["samples"]}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_HEADER + yaml.safe_dump(document, sort_keys=False, width=100,
                                              default_flow_style=None), encoding="utf-8")
@@ -68,8 +75,13 @@ def write_regulation_record(record: RegulationRecord, path: Path) -> None:
 def read_regulation_record(path: Path) -> RegulationRecord:
     """The record at *path*, validated field by field and checked to be a measurement."""
     data: object = yaml.safe_load(path.read_text(encoding="utf-8"))
-    assert isinstance(data, dict) and set(data) == _FIELDS, (
-        f"{path}: a regulation record holds exactly {sorted(_FIELDS)}")
+    assert isinstance(data, dict) and set(data) == _FIELDS | ({_RISE} if data.get("target") == _RISE else set()), (
+        f"{path}: a regulation record holds exactly {sorted(_FIELDS)}, plus {_RISE!r} when (and only when) "
+        f"its target is {_RISE}")
+    terms: object = data.get(_RISE)
+    assert terms is None or (isinstance(terms, dict) and set(terms) == _RISE_TERMS and all(
+        isinstance(v, (int, float)) and not isinstance(v, bool) for v in terms.values())), (
+        f"{path}: {_RISE!r} must hold the numbers {sorted(_RISE_TERMS)}, got {terms!r}")
     assert isinstance(data["source"], str) and data["source"], f"{path}: `source` must name a patch"
     assert isinstance(data["source_sha256"], str) and _SHA256.fullmatch(data["source_sha256"]), (
         f"{path}: `source_sha256` must be 64 lowercase hex digits")
@@ -87,7 +99,8 @@ def read_regulation_record(path: Path) -> RegulationRecord:
         source=data["source"], source_sha256=data["source_sha256"],
         window_s=(float(window[0]), float(window[1])), target=data["target"],
         keys={r["sample"]: r["key"] for r in rows},
-        loudness={r["sample"]: float(r["loudness_lufs"]) for r in rows})
+        loudness={r["sample"]: float(r["loudness_lufs"]) for r in rows},
+        rise=None if terms is None else Rise(rise_db=float(terms["rise_db"]), anchor_lufs=float(terms["anchor_lufs"])))
     edited: list[str] = [r["sample"] for r in rows if r["trim_db"] != record.trims_db[r["sample"]]]
     assert not edited, (
         f"{path}: the trims of {edited} are not what the {record.target} target makes of their "
@@ -99,7 +112,7 @@ def read_regulation_record(path: Path) -> RegulationRecord:
 def disagreements(record: RegulationRecord, fresh: RegulationRecord) -> list[str]:
     """Every way a *fresh* measurement disagrees with *record*; empty when they agree."""
     out: list[str] = [f"{name} is {getattr(fresh, name)!r}, the record's {getattr(record, name)!r}"
-                      for name in ("source", "source_sha256", "window_s", "target", "keys")
+                      for name in ("source", "source_sha256", "window_s", "target", "rise", "keys")
                       if getattr(fresh, name) != getattr(record, name)]
     if set(fresh.loudness_lufs) != set(record.loudness_lufs):
         return [*out, f"the patch plays {sorted(fresh.loudness_lufs)}, the record measured "

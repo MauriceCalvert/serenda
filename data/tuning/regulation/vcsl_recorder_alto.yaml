@@ -1,0 +1,32 @@
+# The regulation of an SFZ rank, written by tools/regulate_sfz.py --measure --write.
+# A measurement: never edit by hand; re-measure instead (publisher.regulation_record).
+source: Baroque Alto Recorder - Sustain.sfz
+source_sha256: 5e5477d23697a3e98efe6521a0ea682e8765daac26a248772366f02de6c1ab7d
+window_s: [0.2, 0.95]
+target: rise
+rise: {rise_db: 6.0, anchor_lufs: -14.5}
+samples:
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_F3_rr1_Main.wav, key: 65, loudness_lufs: -21.625,
+  trim_db: 4.12}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#3_rr1_Main.wav, key: 68, loudness_lufs: -19.756,
+  trim_db: 3.04}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_A#3_rr1_Main.wav, key: 70, loudness_lufs: -20.153,
+  trim_db: 3.96}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_C4_rr1_Main.wav, key: 72, loudness_lufs: -16.576,
+  trim_db: 0.9}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_D4_rr1_Main.wav, key: 74, loudness_lufs: -15.628,
+  trim_db: 0.48}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_E4_rr1_Main.wav, key: 76, loudness_lufs: -13.413,
+  trim_db: -1.22}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_F#4_rr1_Main.wav, key: 78, loudness_lufs: -13.255,
+  trim_db: -0.85}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#4_rr1_Main.wav, key: 80, loudness_lufs: -11.578,
+  trim_db: -2.01}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_A#4_rr1_Main.wav, key: 82, loudness_lufs: -11.237,
+  trim_db: -1.83}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_C5_rr1_Main.wav, key: 84, loudness_lufs: -9.53,
+  trim_db: -3.01}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_D5_rr1_Main.wav, key: 86, loudness_lufs: -9.7,
+  trim_db: -2.32}
+- {sample: Baroque Alto Recorder/Sustain/AltRecorder_Sus_E5_rr1_Main.wav, key: 88, loudness_lufs: -7.281,
+  trim_db: -4.22}

@@ -241,7 +241,7 @@ def check_the_recorder_quartet_seats_four_bodies_over_a_great_bass() -> None:
     assert binding.instruments == ("recorder_soprano", "recorder_alto", "recorder_tenor", "recorder_great_bass")
     assert binding.formation.parts[-1].function == "foundation"
     assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
-    assert mix.levels == (-6.0, 0.0, 0.0, 0.0)  # the soprano at -6 dB, by the operator's ear (2026-10-03)
+    assert mix.levels == (0.0, 0.0, 0.0, 0.0)  # unity: the patches are regulated, no seat (2026-10-03)
 
 
 def check_the_quadro_steps_four_timbres_on_drawn_homes() -> None:
@@ -255,8 +255,8 @@ def check_the_quadro_steps_four_timbres_on_drawn_homes() -> None:
     centres = [(a.lo + a.hi) / 2 for a in reaches]
     assert all(upper - lower >= 7 for upper, lower in zip(centres, centres[1:])), centres
     assert mix.pans == (-0.6, 0.6, -0.2, 0.2)
-    assert mix.levels == (-6.0, 0.0, 0.0, 0.0)  # the soprano recorder at -6 dB, by the operator's ear (2026-10-03)
-    assert mix.mixes[0].high_shelf is not None and mix.mixes[0].high_shelf.gain_db < 0  # and duller
+    assert mix.levels == (0.0, 0.0, 0.0, 0.0)  # unity: the recorder patches are regulated, no seat (2026-10-03)
+    assert mix.mixes[0].high_shelf is None  # and no shelf
 
 
 # --- the per-consort reverb room (finding 0323) -----------------------------
