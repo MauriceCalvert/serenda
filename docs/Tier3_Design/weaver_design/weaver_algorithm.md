@@ -169,7 +169,8 @@ The **four-voice fugue** (a weave whose parts carry a home apex) is the one exce
   dwell tone. The held tone must be a chord tone of the sounding copy that is **not** the copy's bass
   root doubled (doubling the root parallels the sequence's own step motion into consecutive octaves).
   Prefer the copy's third or fifth; it is a scale tone consonant with everything sounding, named in
-  provenance — support is *material*, never free fill. **Where it sits** (finding #0410, measured by
+  provenance — the dwell is a *material* tone. (The weave's old blanket ban on free material was ruled
+  ERRONEOUS on 2026-10-04: free material is allowed under the same gates.) **Where it sits** (finding #0410, measured by
   `tools/mine_sinfonia_dwell.py` over the 15 keyboard Sinfonias: 303 inner-voice holds of a crotchet or
   more while both outer voices attack inside them):
   - **Who holds** (finding **#0411**, `weave_support`, measured by `tools/mine_sinfonia_weave.py`
@@ -1079,16 +1080,16 @@ within a piece. The geometry is `voice_count`-general in principle:
 - **Exposition** migrates the subject through `n` voices; the trailing `n−1` carry the countersubjects.
 - **Transposition / Displacement / Stretto / Tonal-answer** are `n`-agnostic (whole-complex or single-
   voice / subject-vs-subject).
-- **Episodes** are the one primitive currently specialised to the **3-voice** case: two voices weave, one
-  dwells (`weaver_episode` asserts `n == 3`). The 2-voice fold (both weave, no dwell) and the 4-voice
-  fold (two dwell, or two independent weaving pairs — the Example-B texture) are the declared extension
-  points. When implementing N≠3, the episode engine is what changes; the assembler, tables, seating and
-  exposition are already general.
+- **Episodes** (the march) fold to three and four parts: at three two voices weave and one dwells, at four two
+  weave and two dwell (the N=4 fold, `weave_march`). The 2-voice fold is not built. (A SPUN episode, spinning the
+  complex's lines with no hold, was built and refused at Bob on 2026-10-05: output/fortspinnung/
+  design_fortspinnung.md S7, branch `s/fortspinnung-s1-record`.)
 - **Since the parts core's W** (2026-09-30, `nvoice_parts.md` S10.6 item 142) three more reads name the
   three-part case by assert, because the facts they read do: the stretto's lead, follower and ONE dwell
   between them (`stretto_parts`, §4.4), and the support rotation's and the rest pass's tessitura roles
   (`WeaveParts.tessitura`: the mined grammar names three roles, so a weave of another part count has no
-  mined role for every part). Every woven piece weaves three today.
+  mined role for every part); the four-part fold reads the 4-part support grammar (`TESSITURA_ROLES_4`).
+  The four-voice fugue (genre fugue4) weaves four parts: three lines and a free part.
 
 The reference complexes cover the range: Example A (3-voice sinfonia grammar), Example C (asymmetric
 3-voice trio grammar — same operators, different mined grammar in, different genre out), Example B

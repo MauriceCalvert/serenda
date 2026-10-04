@@ -1,0 +1,24 @@
+## ot_s1c: 4 movements, 4 measured, skipped {}; 21 middle episodes
+- entries per movement p10/50/90: 9/9/10; subject bars 1.00/1.00/1.00; parts Counter({3: 4})
+- episode length bars p10/50/90: 2.00/4.00/8.00
+- material leader: head 0.03, head(generic) 0.00, tail 0.24, tail(generic) 0.00, cs 0.25, cs(generic) 0.00, free 0.47 (n=780)
+- material follower: head 0.01, head(generic) 0.00, tail 0.10, tail(generic) 0.00, cs 0.09, cs(generic) 0.02, free 0.78 (n=536)
+- material other: head 0.00, head(generic) 0.00, tail 0.10, tail(generic) 0.00, cs 0.05, cs(generic) 0.00, free 0.85 (n=358)
+- of matched notes: direct 0.47, inv 0.03; at value 0.49, dim 0.00, aug 0.01
+- episodes with a lap run (any part): 0.95; runs 78; by role {'leader': 30, 'other': 17, 'follower': 31}
+- run unit (bars): {0.25: 13, 0.5: 45, 1.0: 20}; laps {2: 55, 3: 4, 4: 17, 6: 2} (6 = 6+)
+- lap step (diatonic, signed): {-5: 3, -4: 3, -3: 10, -2: 27, -1: 15, 0: 9, 1: 30, 2: 11, 3: 8, 4: 4, 5: 4}
+- constant-step runs 0.71; next after the run: shrink 0.05, episode_end 0.18, other 0.77
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.50/0.62; leader 0.00/0.50/1.00; other 0.00/0.00/0.60; runs per part per episode 1.24
+- runs of >= 3 laps 0.29; leader runs with >= 3 laps 0.40
+- episodes with imitation between parts: 0.67; delay beats p10/50/90 1.00/2.00/3.25; interval (diatonic mod 7) {0: 7, 1: 5, 2: 4, 3: 3, 4: 1, 5: 3, 6: 3}
+- leader/follower attack ratio p10/50/90: 1.11/1.60/2.40; per beat leader 1.75/2.00/3.00 follower 1.00/1.44/1.75
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.46/0.66/1.00
+- leader vs follower motion: contrary 0.15, similar 0.20, oblique 0.64
+- OTHER parts: sounding 0.44/0.66/0.93; held(>=2 beats) 0.00/0.12/0.38; attacks/beat 0.62/0.75/1.44; stepwise 0.26/0.40/0.75
+- OTHER note lengths (beats) p10/50/90 0.25/0.50/2.00; share >= 2 beats 0.10; >= 4 beats 0.00
+- FOLLOWER: sounding 0.50/0.84/0.93; held 0.00/0.00/0.28; stepwise 0.26/0.68/0.77
+- suspensions per episode bar: 0.00; by role {'leader': 0, 'other': 0, 'follower': 0}
+- root steps per half bar (non-zero, folded): step(+-1) 0.00, third(+-2) 0.00, fourth/fifth(+-3) 0.00; held half bars 0.00
+- episodes ending in another key: 0.00
+- parts sounding: first half 2.23, last quarter 2.33; episodes with a part resting >= 2 beats 0.71 (by role {'leader': 5, 'follower': 10, 'other': 13})

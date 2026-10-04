@@ -223,8 +223,11 @@ per-line direction while preserving the certified counterpoint.** State that mec
   differentiation comes from register, role, prominence, call-and-response, not "fewer notes".
 - **Per-voice function/importance labels or grids** — refused; a voice recedes by *behaving* as
   support, which the ear hears; a label it does not.
-- **A reactive, invented inner fill** — refused; the material is the subject-bearing certified
-  complex and its legitimate transformations, never free connective tissue.
+- **A reactive, invented inner fill** — refused as a FILLER (a line that only avoids the lead). The
+  old wider ban -- "the material is the certified complex, never free connective tissue" -- was ruled
+  ERRONEOUS by the operator on 2026-10-04 (*"counterpoint without fortspinnung is like ice cream
+  without chocolate"*): FREE material is allowed, gated by the same counterpoint laws
+  (output/fortspinnung/design_fortspinnung.md, whose spun episode still drew every note from the complex).
 - **Tuning weights or resting notes to silence a specific reported fault** — refused; that yields a
   checker-clean corpse (see the LOOP output). Fixes must be structural and musical.
 - **A checker-clean surface presented as success** — the checker is a floor. The block and the loop

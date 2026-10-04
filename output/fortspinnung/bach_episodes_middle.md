@@ -1,0 +1,147 @@
+## wtc4: 19 movements, 14 measured, skipped {'not imitated': 5}; 73 middle episodes
+- entries per movement p10/50/90: 10/15/23; subject bars 1.00/2.00/3.00; parts Counter({4: 14})
+- episode length bars p10/50/90: 0.50/2.50/6.00
+- material leader: head 0.08, head(generic) 0.00, tail 0.20, tail(generic) 0.00, cs 0.22, cs(generic) 0.07, free 0.44 (n=2168)
+- material follower: head 0.13, head(generic) 0.00, tail 0.12, tail(generic) 0.00, cs 0.13, cs(generic) 0.04, free 0.58 (n=1713)
+- material other: head 0.11, head(generic) 0.00, tail 0.13, tail(generic) 0.00, cs 0.11, cs(generic) 0.01, free 0.65 (n=1958)
+- of matched notes: direct 0.27, inv 0.23; at value 0.47, dim 0.00, aug 0.03
+- episodes with a lap run (any part): 0.75; runs 241; by role {'leader': 79, 'other': 89, 'follower': 73}
+- run unit (bars): {0.25: 127, 0.333: 23, 0.5: 66, 1.0: 25}; laps {2: 177, 3: 49, 4: 9, 5: 1, 6: 5} (6 = 6+)
+- lap step (diatonic, signed): {-4: 27, -3: 11, -2: 47, -1: 93, 0: 20, 1: 49, 2: 52, 3: 27, 4: 12, 5: 2, 6: 2, 7: 1}
+- constant-step runs 0.88; next after the run: shrink 0.15, episode_end 0.12, other 0.74
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.13/0.54; leader 0.00/0.17/0.62; other 0.00/0.00/0.42; runs per part per episode 0.83
+- runs of >= 3 laps 0.27; leader runs with >= 3 laps 0.23
+- episodes with imitation between parts: 0.63; delay beats p10/50/90 1.00/2.00/4.00; interval (diatonic mod 7) {0: 17, 1: 21, 2: 14, 3: 38, 4: 30, 5: 24, 6: 10}
+- leader/follower attack ratio p10/50/90: 1.00/1.20/2.00; per beat leader 1.75/2.67/3.93 follower 1.56/2.00/2.60
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.45/0.67/1.00
+- leader vs follower motion: contrary 0.21, similar 0.17, oblique 0.62
+- OTHER parts: sounding 0.00/0.80/1.00; held(>=2 beats) 0.00/0.00/0.44; attacks/beat 0.00/1.12/2.00; stepwise 0.33/0.71/1.00
+- OTHER note lengths (beats) p10/50/90 0.25/0.50/1.00; share >= 2 beats 0.04; >= 4 beats 0.00
+- FOLLOWER: sounding 0.80/1.00/1.00; held 0.00/0.00/0.25; stepwise 0.53/0.74/1.00
+- suspensions per episode bar: 0.60; by role {'leader': 24, 'other': 65, 'follower': 53}
+- root steps per half bar (non-zero, folded): step(+-1) 0.39, third(+-2) 0.22, fourth/fifth(+-3) 0.39; held half bars 0.17
+- episodes ending in another key: 0.47
+- parts sounding: first half 3.13, last quarter 3.15; episodes with a part resting >= 2 beats 0.78 (by role {'other': 72, 'follower': 14, 'leader': 7})
+
+## wtc3: 26 movements, 22 measured, skipped {'not imitated': 4}; 108 middle episodes
+- entries per movement p10/50/90: 7/9/15; subject bars 1.50/2.50/6.00; parts Counter({3: 22})
+- episode length bars p10/50/90: 1.00/3.00/12.00
+- material leader: head 0.06, head(generic) 0.00, tail 0.15, tail(generic) 0.02, cs 0.20, cs(generic) 0.02, free 0.54 (n=4703)
+- material follower: head 0.09, head(generic) 0.01, tail 0.12, tail(generic) 0.04, cs 0.13, cs(generic) 0.01, free 0.61 (n=3505)
+- material other: head 0.09, head(generic) 0.00, tail 0.11, tail(generic) 0.01, cs 0.10, cs(generic) 0.00, free 0.69 (n=2568)
+- of matched notes: direct 0.29, inv 0.21; at value 0.45, dim 0.03, aug 0.02
+- episodes with a lap run (any part): 0.83; runs 601; by role {'leader': 248, 'follower': 199, 'other': 154}
+- run unit (bars): {0.25: 243, 0.333: 66, 0.5: 190, 1.0: 102}; laps {2: 452, 3: 107, 4: 27, 5: 5, 6: 10} (6 = 6+)
+- lap step (diatonic, signed): {-7: 1, -6: 9, -5: 1, -4: 21, -3: 26, -2: 164, -1: 276, 0: 40, 1: 104, 2: 127, 3: 37, 4: 15, 5: 10, 6: 3, 7: 2}
+- constant-step runs 0.89; next after the run: shrink 0.15, episode_end 0.06, other 0.79
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.29/0.75; leader 0.00/0.46/0.83; other 0.00/0.25/0.67; runs per part per episode 1.85
+- runs of >= 3 laps 0.25; leader runs with >= 3 laps 0.30
+- episodes with imitation between parts: 0.58; delay beats p10/50/90 1.00/2.00/4.00; interval (diatonic mod 7) {0: 19, 1: 28, 2: 12, 3: 45, 4: 16, 5: 19, 6: 16}
+- leader/follower attack ratio p10/50/90: 1.01/1.43/2.29; per beat leader 1.64/2.88/4.36 follower 1.14/1.94/3.00
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.32/0.67/1.00
+- leader vs follower motion: contrary 0.19, similar 0.18, oblique 0.63
+- OTHER parts: sounding 0.40/0.90/1.00; held(>=2 beats) 0.00/0.00/0.46; attacks/beat 0.57/1.36/2.03; stepwise 0.25/0.61/0.88
+- OTHER note lengths (beats) p10/50/90 0.17/0.50/1.00; share >= 2 beats 0.05; >= 4 beats 0.00
+- FOLLOWER: sounding 0.80/0.99/1.00; held 0.00/0.00/0.33; stepwise 0.38/0.67/0.87
+- suspensions per episode bar: 0.42; by role {'follower': 89, 'other': 91, 'leader': 58}
+- root steps per half bar (non-zero, folded): step(+-1) 0.37, third(+-2) 0.26, fourth/fifth(+-3) 0.37; held half bars 0.21
+- episodes ending in another key: 0.52
+- parts sounding: first half 2.65, last quarter 2.64; episodes with a part resting >= 2 beats 0.48 (by role {'follower': 21, 'leader': 14, 'other': 41})
+
+## sinfonias: 15 movements, 14 measured, skipped {'subject under 5 notes': 1}; 40 middle episodes
+- entries per movement p10/50/90: 2/12/21; subject bars 1.00/2.00/5.00; parts Counter({3: 14})
+- episode length bars p10/50/90: 0.88/2.50/5.75
+- material leader: head 0.06, head(generic) 0.10, tail 0.14, tail(generic) 0.03, cs 0.11, cs(generic) 0.00, free 0.56 (n=1008)
+- material follower: head 0.13, head(generic) 0.07, tail 0.03, tail(generic) 0.02, cs 0.15, cs(generic) 0.00, free 0.60 (n=705)
+- material other: head 0.16, head(generic) 0.01, tail 0.02, tail(generic) 0.01, cs 0.02, cs(generic) 0.00, free 0.78 (n=503)
+- of matched notes: direct 0.32, inv 0.18; at value 0.48, dim 0.00, aug 0.01
+- episodes with a lap run (any part): 0.75; runs 92; by role {'leader': 43, 'follower': 29, 'other': 20}
+- run unit (bars): {0.25: 18, 0.333: 43, 0.5: 11, 1.0: 20}; laps {2: 62, 3: 20, 4: 4, 5: 3, 6: 3} (6 = 6+)
+- lap step (diatonic, signed): {-5: 1, -4: 18, -3: 5, -2: 33, -1: 38, 0: 8, 1: 16, 2: 13, 3: 7, 4: 1, 5: 4}
+- constant-step runs 0.85; next after the run: shrink 0.27, episode_end 0.09, other 0.64
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.00/0.75; leader 0.00/0.38/0.86; other 0.00/0.00/0.64; runs per part per episode 0.77
+- runs of >= 3 laps 0.33; leader runs with >= 3 laps 0.37
+- episodes with imitation between parts: 0.62; delay beats p10/50/90 1.00/3.00/4.00; interval (diatonic mod 7) {0: 7, 1: 6, 2: 1, 3: 21, 4: 3, 5: 9, 6: 5}
+- leader/follower attack ratio p10/50/90: 1.00/1.36/2.80; per beat leader 1.56/2.70/4.00 follower 1.00/1.75/2.86
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.25/0.67/1.00
+- leader vs follower motion: contrary 0.15, similar 0.22, oblique 0.63
+- OTHER parts: sounding 0.67/0.97/1.00; held(>=2 beats) 0.00/0.18/0.69; attacks/beat 0.47/1.25/2.00; stepwise 0.31/0.75/1.00
+- OTHER note lengths (beats) p10/50/90 0.25/0.50/1.50; share >= 2 beats 0.09; >= 4 beats 0.01
+- FOLLOWER: sounding 0.86/1.00/1.00; held 0.00/0.00/0.60; stepwise 0.50/0.68/0.92
+- suspensions per episode bar: 0.27; by role {'other': 13, 'follower': 9, 'leader': 8}
+- root steps per half bar (non-zero, folded): step(+-1) 0.34, third(+-2) 0.29, fourth/fifth(+-3) 0.37; held half bars 0.16
+- episodes ending in another key: 0.45
+- parts sounding: first half 2.75, last quarter 2.80; episodes with a part resting >= 2 beats 0.25 (by role {'follower': 5, 'other': 6, 'leader': 2})
+
+## organ_trios: 18 movements, 15 measured, skipped {'metre changes': 1, 'not imitated': 2}; 39 middle episodes
+- entries per movement p10/50/90: 2/6/14; subject bars 1.00/4.00/8.00; parts Counter({3: 15})
+- episode length bars p10/50/90: 2.12/12.04/36.00
+- material leader: head 0.06, head(generic) 0.00, tail 0.08, tail(generic) 0.02, cs 0.10, cs(generic) 0.01, free 0.73 (n=6125)
+- material follower: head 0.06, head(generic) 0.00, tail 0.08, tail(generic) 0.02, cs 0.10, cs(generic) 0.00, free 0.73 (n=5522)
+- material other: head 0.08, head(generic) 0.00, tail 0.03, tail(generic) 0.00, cs 0.03, cs(generic) 0.00, free 0.86 (n=3013)
+- of matched notes: direct 0.33, inv 0.17; at value 0.41, dim 0.02, aug 0.06
+- episodes with a lap run (any part): 1.00; runs 576; by role {'leader': 195, 'follower': 170, 'other': 211}
+- run unit (bars): {0.25: 10, 0.333: 160, 0.5: 243, 1.0: 163}; laps {2: 423, 3: 94, 4: 35, 5: 4, 6: 20} (6 = 6+)
+- lap step (diatonic, signed): {-6: 3, -5: 9, -4: 60, -3: 16, -2: 140, -1: 172, 0: 164, 1: 123, 2: 103, 3: 52, 4: 19, 5: 6, 6: 1, 8: 1}
+- constant-step runs 0.90; next after the run: shrink 0.16, episode_end 0.00, other 0.84
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.29/0.67; leader 0.00/0.31/0.67; other 0.29/0.47/0.78; runs per part per episode 4.92
+- runs of >= 3 laps 0.27; leader runs with >= 3 laps 0.23
+- episodes with imitation between parts: 0.90; delay beats p10/50/90 0.38/1.00/3.00; interval (diatonic mod 7) {0: 22, 1: 10, 2: 10, 3: 13, 4: 9, 5: 2, 6: 9}
+- leader/follower attack ratio p10/50/90: 1.02/1.09/1.43; per beat leader 1.94/2.97/7.06 follower 1.75/2.67/5.49
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.30/0.53/0.73
+- leader vs follower motion: contrary 0.17, similar 0.17, oblique 0.66
+- OTHER parts: sounding 0.71/0.91/1.00; held(>=2 beats) 0.00/0.02/0.26; attacks/beat 0.93/1.61/3.56; stepwise 0.12/0.46/0.66
+- OTHER note lengths (beats) p10/50/90 0.25/0.50/1.00; share >= 2 beats 0.02; >= 4 beats 0.00
+- FOLLOWER: sounding 0.79/0.94/1.00; held 0.00/0.05/0.31; stepwise 0.33/0.57/0.78
+- suspensions per episode bar: 0.21; by role {'leader': 64, 'follower': 84, 'other': 20}
+- root steps per half bar (non-zero, folded): step(+-1) 0.25, third(+-2) 0.27, fourth/fifth(+-3) 0.48; held half bars 0.32
+- episodes ending in another key: 0.90
+- parts sounding: first half 2.64, last quarter 2.72; episodes with a part resting >= 2 beats 0.67 (by role {'leader': 13, 'follower': 20, 'other': 21})
+
+## trio_sonatas: 8 movements, 4 measured, skipped {'not imitated': 3, 'no notes or no key': 1}; 15 middle episodes
+- entries per movement p10/50/90: 6/8/8; subject bars 2.00/8.00/10.00; parts Counter({4: 4})
+- episode length bars p10/50/90: 2.00/12.00/30.00
+- material leader: head 0.24, head(generic) 0.04, tail 0.19, tail(generic) 0.00, cs 0.11, cs(generic) 0.02, free 0.40 (n=2050)
+- material follower: head 0.23, head(generic) 0.04, tail 0.18, tail(generic) 0.00, cs 0.06, cs(generic) 0.00, free 0.49 (n=1804)
+- material other: head 0.13, head(generic) 0.05, tail 0.04, tail(generic) 0.00, cs 0.09, cs(generic) 0.00, free 0.68 (n=2172)
+- of matched notes: direct 0.34, inv 0.16; at value 0.37, dim 0.06, aug 0.06
+- episodes with a lap run (any part): 1.00; runs 290; by role {'other': 154, 'follower': 69, 'leader': 67}
+- run unit (bars): {0.333: 70, 0.5: 128, 1.0: 92}; laps {2: 207, 3: 46, 4: 19, 5: 2, 6: 16} (6 = 6+)
+- lap step (diatonic, signed): {-7: 6, -6: 1, -5: 3, -4: 18, -3: 26, -2: 54, -1: 155, 0: 77, 1: 78, 2: 36, 3: 20, 4: 5, 5: 1, 6: 4}
+- constant-step runs 0.86; next after the run: shrink 0.17, episode_end 0.02, other 0.81
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.22/0.60; leader 0.00/0.26/0.93; other 0.00/0.38/0.77; runs per part per episode 4.83
+- runs of >= 3 laps 0.29; leader runs with >= 3 laps 0.24
+- episodes with imitation between parts: 0.80; delay beats p10/50/90 0.17/1.25/2.50; interval (diatonic mod 7) {0: 2, 1: 12, 2: 6, 3: 4, 4: 5, 5: 3, 6: 3}
+- leader/follower attack ratio p10/50/90: 1.04/1.14/1.50; per beat leader 2.64/3.06/4.00 follower 2.00/2.56/3.36
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.37/0.57/1.00
+- leader vs follower motion: contrary 0.16, similar 0.24, oblique 0.61
+- OTHER parts: sounding 0.85/0.96/1.00; held(>=2 beats) 0.00/0.00/0.35; attacks/beat 0.83/1.56/2.48; stepwise 0.28/0.47/0.68
+- OTHER note lengths (beats) p10/50/90 0.25/0.50/1.00; share >= 2 beats 0.03; >= 4 beats 0.00
+- FOLLOWER: sounding 0.79/0.91/1.00; held 0.00/0.00/0.19; stepwise 0.30/0.62/0.90
+- suspensions per episode bar: 0.29; by role {'other': 18, 'follower': 31, 'leader': 33}
+- root steps per half bar (non-zero, folded): step(+-1) 0.29, third(+-2) 0.24, fourth/fifth(+-3) 0.46; held half bars 0.33
+- episodes ending in another key: 0.67
+- parts sounding: first half 3.63, last quarter 3.47; episodes with a part resting >= 2 beats 0.53 (by role {'follower': 6, 'leader': 3, 'other': 4})
+
+## inventions: 15 movements, 15 measured, skipped {}; 49 middle episodes
+- entries per movement p10/50/90: 4/9/18; subject bars 0.50/2.00/4.00; parts Counter({2: 15})
+- episode length bars p10/50/90: 0.89/3.25/9.50
+- material leader: head 0.13, head(generic) 0.04, tail 0.10, tail(generic) 0.00, cs 0.11, cs(generic) 0.00, free 0.62 (n=2247)
+- material follower: head 0.14, head(generic) 0.05, tail 0.11, tail(generic) 0.00, cs 0.07, cs(generic) 0.00, free 0.62 (n=1731)
+- material other: - (n=0)
+- of matched notes: direct 0.37, inv 0.13; at value 0.49, dim 0.00, aug 0.01
+- episodes with a lap run (any part): 0.86; runs 192; by role {'leader': 98, 'follower': 94}
+- run unit (bars): {0.25: 59, 0.333: 69, 0.5: 36, 1.0: 28}; laps {2: 133, 3: 35, 4: 13, 5: 3, 6: 8} (6 = 6+)
+- lap step (diatonic, signed): {-8: 2, -7: 2, -6: 2, -5: 2, -4: 14, -3: 4, -2: 71, -1: 67, 0: 41, 1: 22, 2: 40, 3: 27, 4: 7, 5: 3}
+- constant-step runs 0.84; next after the run: shrink 0.18, episode_end 0.09, other 0.73
+- share of a part's episode time inside lap runs p10/50/90: follower 0.00/0.50/0.80; leader 0.00/0.50/0.80; runs per part per episode 1.96
+- runs of >= 3 laps 0.31; leader runs with >= 3 laps 0.36
+- episodes with imitation between parts: 0.57; delay beats p10/50/90 0.50/1.67/3.00; interval (diatonic mod 7) {0: 7, 1: 7, 2: 3, 3: 9, 4: 6, 5: 7, 6: 4}
+- leader/follower attack ratio p10/50/90: 1.03/1.23/2.35; per beat leader 1.83/3.24/5.00 follower 1.33/2.27/3.56
+- INTERLOCK (follower attacks struck with the leader) p10/50/90: 0.54/0.79/1.00
+- leader vs follower motion: contrary 0.24, similar 0.23, oblique 0.53
+- FOLLOWER: sounding 0.86/1.00/1.00; held 0.00/0.00/0.03; stepwise 0.09/0.67/0.85
+- suspensions per episode bar: 0.01; by role {'leader': 2, 'follower': 1}
+- root steps per half bar (non-zero, folded): step(+-1) 0.34, third(+-2) 0.29, fourth/fifth(+-3) 0.37; held half bars 0.41
+- episodes ending in another key: 0.49
+- parts sounding: first half 1.96, last quarter 1.90; episodes with a part resting >= 2 beats 0.16 (by role {'follower': 5, 'leader': 3})
