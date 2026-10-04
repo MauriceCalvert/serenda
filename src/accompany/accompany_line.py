@@ -20,7 +20,7 @@ from common.domain import HarmonicGrid
 from register.skeleton import key_pos_midi
 from weave.weave_note import Placed
 
-from accompany.accompany_frame import KeyArea, false_relations, seat_at
+from accompany.accompany_frame import KeyArea, clear_seat, false_relations, seat_at
 
 _DEGREES_PER_OCTAVE: int = 7
 
@@ -56,10 +56,21 @@ def _base0(*, key: str, anchor: int) -> int:
     return min(range(0, 12 * _DEGREES_PER_OCTAVE, _DEGREES_PER_OCTAVE), key=lambda p: (abs(pm(p) - anchor), p))
 
 
+def _beat_pairs(onsets: tuple[Fraction, ...], beat: Fraction) -> tuple[bool, ...]:
+    """Per onset: a beat whose previous beat is the onset two back -- where a line moving in 8ths can double a fixed
+    line on two consecutive beats with a passing note between, which consecutive-onset parallels never see (Bob
+    2026-10-03, the bass recorder doubling the viol on the beat). A line attacking once per beat has none."""
+    return tuple(i >= 2 and o % beat == 0 and onsets[i - 2] == o - beat for i, o in enumerate(onsets))
+
+
 def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: HarmonicGrid,
-          metre: tuple[int, int], open_midi: int, close_midi: int) -> tuple[list[Placed], int]:
+          metre: tuple[int, int], open_midi: int, close_midi: int, knot_end: Fraction | None) -> tuple[list[Placed], int]:
     """The line over one area, its closing knot (at area.end, not sounded) dropped with its rests; and the pitch that
-    knot took, where the next area opens."""
+    knot took, where the next area opens. The knot's window is kept clear of the false relations over the next area's
+    first attack, [area.end, *knot_end*) (None: the last area, closing toward the stamped close).
+
+    A raise is declared by its slot (`raised_natural_pcs`) and `false_relations` reads the slot at area.end, so this
+    frame's degrees are judged as `spell_line` will spell the knot there."""
     pm = key_pos_midi(area.key)
     base0: int = _base0(key=area.key, anchor=v.anchor)
 
@@ -68,12 +79,16 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
 
     seats: list[int | None] = [seat_at(grid=grid, onset=o, third=v.third, near=v.anchor, band=v.band) if pull
                                else None for o, pull in zip(g.onsets, g.pulls)]
-    over: list[Placed] = [p for p in fixed if area.start <= p.onset + p.duration and p.onset < area.end]
+    end: Fraction = area.end if knot_end is None else knot_end
+    over: list[Placed] = [p for p in fixed if area.start <= p.onset + p.duration and p.onset < end]
+    knot_avoid: frozenset[int] = frozenset() if knot_end is None else false_relations(
+        over=over, onset=area.end, end=knot_end, key=area.key, grid=grid)
     free = FreeGrid(onsets=g.onsets + (area.end,), durations=g.durations + (g.durations[-1],),
                     figures=tuple(None if m is None else pl(m) for m in seats) + (pl(close_midi),),
                     hard=g.hard + (False,),
                     avoid=tuple(false_relations(over=over, onset=o, end=o + d, key=area.key, grid=grid)
-                                for o, d in zip(g.onsets, g.durations)) + (frozenset(),))
+                                for o, d in zip(g.onsets, g.durations)) + (knot_avoid,),
+                    beats=_beat_pairs(g.onsets + (area.end,), Fraction(1, metre[1])))
     line = FreeLine(voice=v.part, prov=v.prov, key=area.key, base0=base0, below=v.below, local_key=area.key,
                     open_pl=pl(open_midi), close_pl=pl(close_midi), soft_close=True, common_tones=v.common_tones,
                     no_loops=True)
@@ -85,15 +100,20 @@ def solve_line(*, fixed: list[Placed], areas: tuple[KeyArea, ...], grid_of: Call
                v: Voicing, grid: HarmonicGrid, metre: tuple[int, int], close_midi: int) -> list[Placed]:
     """The accompanying line over every area, chained through the seams (module docstring)."""
     out: list[Placed] = []
-    opening: int = seat_at(grid=grid, onset=areas[0].start, third=v.third, near=v.anchor, band=v.band)
-    for i, area in enumerate(areas):
-        g: AreaGrid = grid_of(area)
+    grids: list[AreaGrid] = [grid_of(area) for area in areas]
+    for area, g in zip(areas, grids):
         assert g.onsets and g.onsets[0] == area.start, (
             f"{v.prov}: the key area {area.key} [{area.start}, {area.end}) opens with no attack on its first onset; "
             f"an area's line is pinned there (its opening seat)")
-        nxt: int = close_midi if i == len(areas) - 1 else seat_at(
-            grid=grid, onset=area.end, third=v.third, near=v.anchor, band=v.band)
+    # Each area's opening seat, clear of the lines over its first attack (the first is pinned there; every later one
+    # is the seat the previous area's soft knot is pulled to).
+    seats: list[int] = [clear_seat(grid=grid, onset=a.start, end=a.start + g.durations[0], over=fixed, key=a.key,
+                                   third=v.third, near=v.anchor, band=v.band) for a, g in zip(areas, grids)]
+    opening: int = seats[0]
+    for i, (area, g) in enumerate(zip(areas, grids)):
+        last: bool = i == len(areas) - 1
         notes, opening = _area(fixed=fixed, area=area, g=g, v=v, grid=grid, metre=metre, open_midi=opening,
-                               close_midi=nxt)
+                               close_midi=close_midi if last else seats[i + 1],
+                               knot_end=None if last else area.end + grids[i + 1].durations[0])
         out += notes
     return out

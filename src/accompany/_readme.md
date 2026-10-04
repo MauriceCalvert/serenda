@@ -16,9 +16,12 @@ names none it returns nothing, so every other piece is unchanged.
   the root at each harmony change; the support once per beat, every attack a hard chord tone (a common tone at
   most twice running), resting on a beat neither lead attacks.
 - `accompany_line.py` — one line solved key area by key area, chained through the seams: each area closes, with a
-  SOFT knot it does not sound, toward the next area's first seat, and the next opens on the pitch that knot took.
+  SOFT knot it does not sound, toward the next area's first seat, and the next opens on the pitch that knot took. The
+  knot's window is kept clear of the false relations over the next area's first attack, and a line moving in 8ths is
+  priced for an octave with a fixed line on two consecutive beats (`beat_octaves`, trio_continuo.md S9).
 - `accompany_frame.py` — the key areas (runs of one `local_key` in the harmonic grid) and the seats (a chord's
-  root or third nearest the line's anchor inside its compass).
+  root or third nearest the line's anchor inside its compass; a KNOT's seat is the first member, in the line's order,
+  that no line sounding over it holds in another form -- `clear_seat`).
 
 The solve itself is the accompanied canon's: `canon/canon_free_line.py` (the episode `CounterpointSolver`
 against fixed lines, its rhythm grid supplied by the caller) over `canon/canon_free_neighbours.py`.

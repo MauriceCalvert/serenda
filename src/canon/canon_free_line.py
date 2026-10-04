@@ -42,6 +42,9 @@ class FreeGrid:
     hard: tuple[bool, ...] | None = None
     # Per onset, the degrees the line may not sound there (the solver's `forbidden_degrees`): None, nowhere.
     avoid: tuple[frozenset[int], ...] | None = None
+    # Per onset, whether it is a beat whose previous beat lies two onsets back (the solver's `beat_octaves`: an octave
+    # with a fixed line on both beats is priced): None, nowhere.
+    beats: tuple[bool, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -94,7 +97,8 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
                                            "soft_last_pull": EPISODE_SOFT_KNOT_PULL}),
         **({} if not line.common_tones else {"free_repeats": True}),
         **({} if not line.no_loops else {"forbid_figure_loops": True}),
-        **({} if free.avoid is None else {"forbidden_degrees": list(free.avoid)}))
+        **({} if free.avoid is None else {"forbidden_degrees": list(free.avoid)}),
+        **({} if free.beats is None else {"beat_octaves": list(free.beats)}))
     assert result is not None and len(result.pitch_levels) == len(rhythm), (
         f"no {line.prov} line solves against the fixed lines over {onsets[0]}..{onsets[-1]} in {line.key}; widen "
         f"the register or the progression -- no fallback (fix at source, A005/D008). The search emptied at "

@@ -73,6 +73,7 @@ class CounterpointSolver(typing.Protocol):
         hard_chord_tones: list[bool] | None = None,
         free_repeats: bool = False,
         forbidden_degrees: list[frozenset[int]] | None = None,
+        beat_octaves: list[bool] | None = None,
     ) -> SolverResult | None: ...
 
     def solve_pair(

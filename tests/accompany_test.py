@@ -117,3 +117,54 @@ def check_a_lead_s_raised_degree_forbids_the_line_its_natural() -> None:
     assert false_relations(over=_over(78), onset=_F(1, 2), end=_F(3, 4), key="C", grid=plain) == frozenset()
     assert false_relations(over=_over(77), onset=_F(0), end=_F(1, 4), key="C", grid=raising) == {4}
 
+
+def check_beat_pairs_mark_the_8th_grid_s_beats_and_never_a_beat_grid() -> None:
+    """A beat whose previous beat is two onsets back: every quarter of an 8th grid from its third onset on; none in a
+    grid of quarters (one attack per beat has no passing note to hide a beat octave behind)."""
+    from accompany.accompany_line import _beat_pairs
+    eighths = tuple(_F(i, 8) for i in range(6))
+    assert _beat_pairs(eighths, _F(1, 4)) == (False, False, True, False, True, False)
+    assert not any(_beat_pairs(tuple(_F(i, 4) for i in range(6)), _F(1, 4)))
+
+
+def check_the_walk_never_doubles_a_line_on_two_consecutive_beats() -> None:
+    """Bob 2026-10-03 (the bass recorder doubling the viol on the beat): an octave/unison with a fixed line on a beat
+    AND the previous beat, a voice having moved, is priced (`beat_octaves`); the fixture's walk takes none."""
+    walk = {p.onset: p.pitch for p in _walk()}
+    beats = sorted(o for o in walk if o % _F(1, 4) == 0)
+
+    def sounding(voice: int, t: Fraction) -> int:
+        return max((p for p in _LEADS if p.voice == voice and p.onset <= t), key=lambda p: p.onset).pitch
+
+    for a, b in zip(beats, beats[1:]):
+        for voice in (0, 1):
+            pa, pb = sounding(voice, a), sounding(voice, b)
+            both: bool = (pa - walk[a]) % 12 == 0 and (pb - walk[b]) % 12 == 0
+            assert not (both and (pa != pb or walk[a] != walk[b])), (voice, a, b)
+
+
+_AM = a_grid(slots=(a_slot(start=_F(0), end=_F(1), numeral="vi", root_pc=9, chord_pcs=frozenset({9, 0, 4})),))
+
+
+def _lead(pitch: int) -> Placed:
+    return Placed(pitch=pitch, onset=_F(0), duration=_F(1, 2), voice=0, degree=1, role="S", prov="lead")
+
+
+def check_a_knot_seat_is_the_first_clear_chord_member() -> None:
+    """The support seats on the third; under a lead's C# the A-minor chord's C is a false relation, so it takes the
+    fifth (E); with nothing over it, the third. The walk seats on the root."""
+    from accompany.accompany_frame import clear_seat
+    kw = dict(grid=_AM, onset=_F(0), end=_F(1, 4), key="C", near=62, band=(53, 77))
+    assert clear_seat(over=[], third=True, **kw) == 60                     # C4, the third
+    assert clear_seat(over=[_lead(73)], third=True, **kw) == 64            # C#5 over it: E4, the fifth
+    assert clear_seat(over=[_lead(73)], third=False, **kw) == 57           # the root A3 is clear
+
+
+def check_a_knot_with_no_clear_member_is_refused() -> None:
+    """Must-reject: a bare-fifth slot (C, G) under a lead's C# and G# has no clear member."""
+    from accompany.accompany_frame import clear_seat
+    bare = a_grid(slots=(a_slot(start=_F(0), end=_F(1), chord_pcs=frozenset({0, 7})),))
+    with pytest.raises(AssertionError, match="every chord member is a degree of C"):
+        clear_seat(grid=bare, onset=_F(0), end=_F(1, 4), over=[_lead(73), _lead(80)], key="C", third=False,
+                   near=48, band=(36, 62))
+

@@ -1,6 +1,8 @@
 # trio_continuo -- two intertwined leads over a continuo (2026-10-03)
 
-**Status: BUILT (TC1 and TC2 together), landed DARK -- Bob refused it (S7); two accompaniment faults open.** Operator 2026-10-03, after `fugue4` on the new
+**Status: BUILT (TC1 and TC2 together), landed DARK -- Bob refused it (S7, again after TC4, S9.5). TC4 (2026-10-04)
+cured the beat-to-beat octaves and the unfiltered knots; the walk's circling inside a fifth is ABANDONED at its wall
+after two refuted attempts (TC2b, TC4a).** Operator 2026-10-03, after `fugue4` on the new
 `florence` consort (soprano, alto, bass recorder, bass viol): *"4 voices all working off the subject is just too
 complicated for the ear"*; *"fugue4 works with 4 recorders -- just -- because they all have the same timbre. 4 voices
 with different timbres just fails. new genre with 2 leads voices intertwined, a supporting lower voice and some sort
@@ -141,8 +143,8 @@ listener-named fix. Every read: NOT FIT. Each named fault by provenance:
 | the support striking one pitch a whole bar | MINE | FIXED (one common tone, never a third strike) |
 | the viol's passing 8ths rubbing the support's held crotchets | MINE | FIXED (support first, walk checked at every 8th) |
 | false relations: the lead's raised F#/B over the viol's F/B-flat; the support's G# under the alto's G | MINE | FIXED (`forbidden_degrees`): real false relations 143 -> 105 over 8 pieces, 0-9 per piece outside the F-major areas (where B-flat against A is diatonic and the count overstates) |
-| **the viol wriggles inside a fifth, no direction (G2-E3)** | MINE | **OPEN** -- root: the walk's solve FRAME is its root targets' span +- 2 steps (the canon's rule, `canon_free_line._RANGE_MARGIN`), and every root is seated nearest one anchor, so the frame collapses to about a seventh; Bach's trio bass spans about two octaves (36-62). The cure is a frame from Bach's bass range, not a margin: the next stage's first item |
-| **the bass recorder doubles the viol in octaves on the beat** (bars 8-9, 37) | MINE | **OPEN** -- the support's seat is the third, but its hard chord tones admit the root, and the walk's solve sees the support only position by position, never a beat-to-beat octave |
+| **the viol wriggles inside a fifth, no direction (G2-E3)** | MINE | **ABANDONED at the wall (S9.5)**: TC2b (frame) and TC4a (spacing) both refuted. Original note -- root: the walk's solve FRAME is its root targets' span +- 2 steps (the canon's rule, `canon_free_line._RANGE_MARGIN`), and every root is seated nearest one anchor, so the frame collapses to about a seventh; Bach's trio bass spans about two octaves (36-62). The cure is a frame from Bach's bass range, not a margin: the next stage's first item |
+| **the bass recorder doubles the viol in octaves on the beat** (bars 8-9, 37) | MINE | **FIXED (TC4b, S9)**: beat-to-beat octaves 4-7% -> <= 0.6%. Original note -- the support's seat is the third, but its hard chord tones admit the root, and the walk's solve sees the support only position by position, never a beat-to-beat octave |
 
 The fix-read (Dm 5) still names two false relations at bars 2-3: both on a line's PINNED opening knot, which
 `forbidden_degrees` does not reach (a knot is pinned before the filter) -- the seat should be chosen clear of the lines
@@ -164,6 +166,119 @@ not what holds the walk -- reverted, never landed. Hypothesis for the next sessi
 cost to the ADJACENT upper neighbour (ideal 7-14 diatonic steps, `solver_config.yaml`) prices the walk under the
 support (median 60-64), which caps the walk's top near 50. A cure would move the support or the walk's spacing
 reading, not the frame.
+
+## 9. TC4 -- the three open accompaniment faults (2026-10-04)
+
+### 9.1 Measured before code (master `a84a2089d`; C 2-5, Dm 1/4/5/7 compose; C 4 and Dm 5 byte-identical to Bob's last read)
+
+| measure | ours (8 pieces) | Bach |
+|---|---|---|
+| walk p10-p50-p90 | 41-43 / 46-48 / 50-53 | 41-45 / 50-52 / 56-59 (the 15 fast trio movements) |
+| span of 16 bass attacks (two 4/4 bars of 8ths), median | 8-11 | 12-17 |
+| share of those windows inside a fifth (<= 7) | 9-25% | 0-8% (527/1 24%) |
+| bass within 8 semitones of the part above it | 5-10% (the support) | trios 1-30% (the lower lead); CHORALES 59% (the tenor) |
+| at the bass's top decile, the gap to the part above (median) | 10-12.5 | trios 5-16; chorales 0.5-7 (median 3) |
+| upper part on the bass's pitch class at a beat | support 27-35%, uniform over beats 1-4 | 6-17% |
+| beat-to-beat parallel octaves (consecutive beats both octaves, a voice moved) | support 4.1-7.3%; alto 2.3-4.2%; soprano 2.1-5.2% | 0-3.0% |
+| the walk's sevenths (10-11 semitones) | 0-2 per piece | -- |
+
+Bach's chorales: BWV 137/5, ten BWV 245 settings, BWV 604, 608, 657, 706, 727 -- the bass-to-TENOR gap at every bass
+attack.
+
+### 9.2 Three roots, not one
+
+1. **The walk is priced as an OUTER voice under an INNER one.** The solver's spacing cost (`solver_config.yaml`: ideal
+   7-14 diatonic steps, 2/step from 6 steps, 10/step from 5, 25+20 under 4) is read against the ADJACENT upper
+   neighbour, and the walk's is the support. That band is Bach's OUTER pair (his trio bass sits a median 15-22
+   semitones under the lower lead: 9-13 steps, inside it); a bass under an INNER voice is not held to it (his chorale
+   bass sits a median FIFTH under the tenor, within 8 semitones 59% of the time, and at its highest a third under it).
+   With the support at 60-64 the walk pays 10-45 per position above about 52: every high run turns back, the top
+   decile sits exactly 10-12 under the support, and the walk circles inside a fifth. TC2b's wider frame could not move
+   it (S7.1). The seam sevenths (Dm 5 bar 29: F2 to E3) share the root: the support dropped to G3 in bar 28, the
+   spacing cost pushed the walk to G2/F2 under it, and the next area's soft knot (pulled 100/step to its seat) leapt
+   back.
+2. **The single-line solve never sees a beat-to-beat octave.** It vetoes parallel perfects between CONSECUTIVE
+   positions, and the walk's positions are 8ths: a walk and a support landing an octave apart on beat 4 and again on
+   beat 1 (C 4 bars 8-9: A2/A4 then C3/C4; bar 37: E3/E4 then F3/F4) have a passing 8th between them, and nothing
+   prices it. The joint pair solve has the fact (`beat_octave_cost`, W4 2026-09-18: an octave/unison on two
+   consecutive beats with a voice moving between them, priced 90, above a hidden octave and below an unprepared strong
+   dissonance); the single-line solve does not read it. A single octave beat is NOT the fault (Bach's chorale tenor
+   doubles the bass's root as a matter of course); the consecutive pair is.
+3. **A knot is chosen without the false-relation filter.** `forbidden_degrees` reaches every free position, never a
+   knot: the first area's opening seat (Dm 5 bar 2: the support's F4 under the soprano's F#6) and every seam's soft
+   closing knot (the next area opens pinned on it) are chosen nearest the anchor alone.
+
+Bob's second "false relation" at Dm 5 bar 3 -- the support's A3 under the alto's A#5 -- is the `.note`'s sharp-only
+spelling of a passing B-flat over A, two degrees apart: a passing dissonance Bach writes, not a false relation.
+
+### 9.3 Design (three additive changes, screened in this order)
+
+- **TC4a -- the walk's spacing reading.** The walk is solved with the spacing band opened to the whole legal span
+  (`FreeLine.inner_above`: the ideal band is `[0, max_spacing]`, so no spacing cost; the hard ceiling and the
+  voice-crossing cost still stand). Its register is its frame's and its seats' (the drawn home), as Bach's bass's is.
+  `canon_free_line` only; the canon's bass and the support are unchanged.
+- **TC4b -- the beat octave in the single-line solve.** A solver keyword `beat_octaves` (one flag per position: a beat
+  whose previous beat is two positions back, the walk's 8th grid in a quarter beat) charges `beat_octave_cost` where the
+  solved line and a frozen neighbour sound an octave/unison on this beat and on the previous one, either having moved --
+  W4's fact, read from the state the DP already holds. None for every other caller: byte-identical. The walk sets it;
+  the support (one attack per beat) has no beat between its positions to miss.
+- **TC4c -- knots chosen clear.** The opening seat of the first area and the seat each area closes toward are the
+  first chord member, in the line's order (the walk: root, third, fifth; the support: third, fifth, root), whose degree
+  no line sounding over its first attack holds in another form; and the soft closing knot's window honours
+  `forbidden_degrees` (the knot's set is the false relations over the next area's first attack). A seat with no clear
+  member is a loud refusal.
+
+### 9.4 Registered prediction (written before code)
+
+| stage | moves | prediction | must NOT appear |
+|---|---|---|---|
+| TC4a | the walk only (leads and support byte-identical: composed before it) | walk p90 50-53 -> 55-57, median 46-48 -> 48-50, p10 unchanged; span16 median 8-11 -> 11-14; windows <= 7 at most 10%; gap <= 8 from 5-10% to 15-30%; sevenths fewer; >= 10% of notes moved | a crossing or held unison of the walk over the support; a checker error; a seed that composed now refusing (removing a cost cannot make a solve infeasible) |
+| TC4b | the walk only | beat parallels with the support 4-7% -> <= 1%; with each lead -> <= 1%; single octave beats with the support stay 20-30% | an error; a refused seed (a cost, never a veto) |
+| TC4c | the line whose opening or knot was forbidden, from that area's opening on | Dm 5 bar 2: the support opens on a clear member (not F4); no degree false relation at any area opening | an error; a refused seed |
+
+Hard stops: TC4a's p90 not moving refutes root 1 (the seats, not the spacing, cap the walk: stop and record). The
+walk's stepwise share (78-85% vs Bach 33-65%) is addressed by none of the three: Bob's solo-part read decides whether
+it is the next fault.
+
+### 9.5 Measured, and Bob (2026-10-04)
+
+**TC4a -- REFUTED, reverted (never landed).** Leads and support byte-identical as predicted; 8.9% of notes moved (the
+walk). But the walk moved as a BLOCK, not wider: p10 43 -> 45 (predicted unchanged), median 47-48 -> 48-50, p90 50-53 ->
+53-55 (predicted 55-57); span16 8-11 -> 10-12 (predicted 11-14); windows inside a fifth 8-21% (predicted <= 10%);
+sevenths 0-4 (predicted fewer). And a FOLLOW-ON FAULT: real unisons and crossings with the sounding support 0-1 -> 2-16
+per piece, many on the leading tone (Dm 7 G#3=G#3). The spacing cost WAS capping the walk's register, but it is not
+what holds it in a fifth, and it was the walk's only guard against the support's unisons. With TC2b (the frame), two
+hypotheses on this fault are refuted: per the hard stop, the line is ABANDONED here. The remaining, untested candidate
+for the record (not to be attempted without a new basis): the walk's seats are each the root NEAREST ONE FIXED ANCHOR
+(`accompany_frame.seat`), pulled 5/step at every harmony change (each half bar or bar), so the walk returns to the
+anchor's +-6 semitones every 4-8 notes; Bach's bass takes the root in either octave and travels (sequences, octave
+leaps at the harmony). The cure would be a seat PLAN for the walk, a design of its own.
+
+**TC4b -- as predicted.** Only the walk moved (4.5% of notes). Beat-to-beat parallel octaves with the support 4.1-7.3% ->
+0-0.6%, with each lead 2-5% -> 0-0.6%; single octave beats with the support 24-30% (stay, as predicted); 0 errors, the
+same 8 seeds compose; checker warnings fell (C 4 69 -> 47, Dm 5 81 -> 57); no crossing or unison added.
+
+**TC4c -- as predicted.** 0.7% of notes moved (listener-named: E011's 2% bar does not apply). Dm 5 bar 2's support opens
+on A3 (the fifth), clear of the soprano's F#6; 0 errors, the same 8 seeds compose.
+
+Identity (the patch recipe, same checkout): duetto C 1, canon_fifth_accompanied C 1, trio_sonata C 1, fugue4 Dm 3
+byte-identical. Targeted tests green (`accompany_test`, `solver_accompany_keywords_test`, the episode solver and canon
+bass suites: 131 passed).
+
+**Bob, blind, C 4 and Dm 5: NOT FIT, both.** Fault by provenance:
+
+| fault named | provenance |
+|---|---|
+| the walk circles G2-C3 / inside a fifth; rocking two-note figures; arrives at cadences by the third or fifth, never the root (C 4 bars 12-13, 22-23, 28-31) | MINE, PRE-EXISTING (measured in 9.1): abandoned above |
+| the support is chord-tone filler, restrikes common tones, sits an octave over the walk on single beats (~25 beats; 28% of its notes) | MINE, PRE-EXISTING: single octave beats were 27-35% before (the support's role, S3, ruled). Bach's trio upper parts share the bass's pitch class on 6-17% of beats, so Bach precedent does NOT cover it: OPEN |
+| the support's octaves with a LEAD reached through a 16th (Dm 5 bars 6, 16, 34, 35, 42) | MINE, PRE-EXISTING (the support is byte-identical but for its openings): the support's quarter grid reads a lead's 16th move as the parallel's "previous" vertical. OPEN |
+| bar 6 (Dm 5) F2-G#2 augmented second in the walk; bar 28 (C 4) the support's hidden octave | MINE, PRE-EXISTING (byte-identical bars before TC4) |
+| the leads' unisons and collisions, flickering lead, the soprano's peak, copied bars, the alto's 14th, tritone leaps | INHERITED (the duetto core, byte for byte) |
+| no breath, no interior cadence | INHERITED (`continuous_flow: true`) |
+
+Neither the beat-to-beat walk/support octaves nor the opening false relations are named any more; Bob reads "few
+move into the octave in parallel". No named fault was introduced by TC4. TC4b and TC4c land DARK with the genre (no
+render: Bob's verdict stands on the piece).
 
 ## 8. What else moved, and what did not
 

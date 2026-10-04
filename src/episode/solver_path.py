@@ -94,6 +94,7 @@ def _find_path(
     hard_chord_tones: list[bool] | None = None,
     free_repeats: bool = False,
     forbidden_degrees: list[frozenset[int]] | None = None,
+    beat_octaves: list[bool] | None = None,
 ) -> SolverResult | None:
     n: int = len(grid)
     # Figure-loop veto (episode_renderer_v2.md S4.6a): with forbid_figure_loops a candidate that
@@ -183,6 +184,7 @@ def _find_path(
     cfg_nct: float = config.non_chord_tone_cost
     cfg_lt_bonus: float = config.leading_tone_bonus
     cfg_perfect_strong: float = config.perfect_on_strong_cost
+    cfg_beat_octave: float = config.beat_octave_cost
     cfg_vc_base: float = config.voice_crossing_base
     cfg_vc_per: float = config.voice_crossing_per_step
 
@@ -255,6 +257,14 @@ def _find_path(
                     ) if pl_low <= pl <= pl_high],
                     comp_pl_low, comp_pl_high, allowed_pls,
                 ) or [gp.knot_pl]
+                # A soft knot is a choice, so it honours the position's forbidden degrees like a free position
+                # (the accompany stage's seam knot, trio_continuo.md S9); the anchor is the caller's clear seat.
+                if forbidden_degrees is not None and forbidden_degrees[t]:
+                    legal_pls = [pl for pl in legal_pls
+                                 if ((od_minus1 + pl) % 7) + 1 not in forbidden_degrees[t]]  # lawcheck: L028 diatonic position -> 1-based degree
+                    assert legal_pls, (
+                        f"every pitch of the soft last knot's window around pl {gp.knot_pl} is a forbidden degree "
+                        f"{sorted(forbidden_degrees[t])}: the caller's anchor must itself be clear")
                 # The departed-vertical veto below cannot reach the FINAL note
                 # (it has no successor transition), so a soft-last window could
                 # still slide the interior's cadence arrival onto a bare fourth
@@ -318,6 +328,9 @@ def _find_path(
         )
         chord_t: frozenset[int] | None = gp.chord_tones
         lt_deg: int | None = gp.leading_tone_degree
+        # W4's beat octave in a single-line solve (`beat_octaves`): this position is a beat whose previous beat is two
+        # positions back, so the state's pp holds it. None everywhere but the accompany stage's walk: byte-identical.
+        beat_pair: bool = beat_octaves is not None and beat_octaves[t] and t >= 2
         # Per-neighbour frozen values at this grid position, hoisted out of
         # the state/candidate loops (they do not depend on the solved voice).
         # `lcv`/`lpv` are each neighbour's sounding pl now / at the previous
@@ -770,6 +783,14 @@ def _find_path(
                             depth = lreg_j - cpl
                             total_c += cfg_vc_base + cfg_vc_per * depth
 
+                        # Beat octave (W4, `beat_octaves`): an octave/unison with this neighbour on this beat AND on
+                        # the previous one (two positions back, the state's pp), either voice having moved between.
+                        if beat_pair and (curr_deg - lcd_j) % 7 == 0:  # lawcheck: L028 a degree identity
+                            nb_pp: int = nb_pls[j][t - 2]
+                            if ((od_minus1 + pp_val - nb_lod1[j] - nb_pp) % 7 == 0  # lawcheck: L028 a degree identity
+                                    and (cpl != pp_val or lc_j2 != nb_pp)):
+                                total_c += cfg_beat_octave
+
                 cum: float = prev_cost + total_c
                 new_state: State = (pv, cpl)
 
@@ -897,6 +918,7 @@ def solve_episode_voice(
     hard_chord_tones: list[bool] | None = None,
     free_repeats: bool = False,
     forbidden_degrees: list[frozenset[int]] | None = None,
+    beat_octaves: list[bool] | None = None,
 ) -> SolverResult | None:
     """Find the optimal diatonic path through the rhythm grid.
 
@@ -924,7 +946,15 @@ def solve_episode_voice(
 
     `forbidden_degrees` (one set per grid position) removes those degrees from each non-knot position's candidates:
     the accompany stage forbids, where a line over it sounds a degree in another form (an F# against the walk's F), the
-    false relation it would strike (Bob 2026-10-03). None everywhere else, byte-identical.
+    false relation it would strike (Bob 2026-10-03). None everywhere else, byte-identical. A SOFT last knot is a
+    choice too, so its window honours the position's set; a hard knot is the skeleton's and is never filtered.
+
+    `beat_octaves` (one flag per grid position) marks a beat whose previous beat lies two positions back (an 8th grid
+    in a quarter beat): there an octave/unison against a frozen neighbour that the previous beat also sounded, with
+    either voice moved between them, pays `beat_octave_cost` -- the W4 fact the joint pair solve prices
+    (`solver_costs_beat`), which consecutive-position parallels cannot see across a passing 8th. The accompany stage's
+    walking bass sets it (Bob 2026-10-03: the bass recorder doubling the viol in octaves on the beat); None everywhere
+    else, byte-identical.
 
     The hard constraints always apply: the former `hard_constraints=False`
     leader-aware organum fallback mode is deleted (L030, no degrade-and-continue).
@@ -1029,6 +1059,8 @@ def solve_episode_voice(
         f"{len(rhythm_grid)}-onset grid; it marks every position and needs chord_tones_per_beat to read the chord from")
     assert forbidden_degrees is None or len(forbidden_degrees) == len(rhythm_grid), (
         f"forbidden_degrees marks {len(forbidden_degrees or [])} positions of a {len(rhythm_grid)}-onset grid")
+    assert beat_octaves is None or len(beat_octaves) == len(rhythm_grid), (
+        f"beat_octaves marks {len(beat_octaves or [])} positions of a {len(rhythm_grid)}-onset grid")
     if figure_targets is not None:
         assert len(figure_targets) == len(rhythm_grid), (
             f"figure_targets has {len(figure_targets)} entries, "
@@ -1102,6 +1134,7 @@ def solve_episode_voice(
         hard_chord_tones=hard_chord_tones,
         free_repeats=free_repeats,
         forbidden_degrees=forbidden_degrees,
+        beat_octaves=beat_octaves,
     )
 
     return result

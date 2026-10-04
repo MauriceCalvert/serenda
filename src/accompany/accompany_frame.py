@@ -63,17 +63,43 @@ def median_pitch(notes: list[Note] | list[Placed]) -> int:
     return sorted(n.pitch for n in notes)[len(notes) // 2]
 
 
-def seat(*, slot: HarmonicSlot, third: bool, near: int, band: tuple[int, int]) -> int:
-    """The MIDI pitch of the slot chord's root (or its third) nearest *near* inside the compass *band*."""
-    pc: int = slot.root_pc % _OCTAVE
-    if third:
-        thirds: list[int] = [(pc + step) % _OCTAVE for step in (4, 3) if (pc + step) % _OCTAVE in slot.chord_pcs]
-        assert thirds, f"slot {slot.numeral} at {slot.start} ({sorted(slot.chord_pcs)}) has no third over {pc}"
-        pc = thirds[0]
+def _members(*, slot: HarmonicSlot, third: bool) -> list[int]:
+    """The slot chord's members in a line's seat order: the support's third, fifth, root; the walk's root, third,
+    fifth (the third major or minor, the fifth perfect, diminished or augmented, as the chord holds them)."""
+    root: int = slot.root_pc % _OCTAVE
+    thirds: list[int] = [(root + s) % _OCTAVE for s in (4, 3) if (root + s) % _OCTAVE in slot.chord_pcs][:1]
+    fifths: list[int] = [(root + s) % _OCTAVE for s in (7, 6, 8) if (root + s) % _OCTAVE in slot.chord_pcs][:1]
+    assert thirds or not third, f"slot {slot.numeral} at {slot.start} ({sorted(slot.chord_pcs)}) has no third over {root}"
+    return thirds + fifths + [root] if third else [root] + thirds + fifths
+
+
+def _nearest(*, pc: int, near: int, band: tuple[int, int]) -> int:
     lo, hi = band
     pitches: list[int] = [m for m in range(lo, hi + 1) if m % _OCTAVE == pc]
     assert pitches, f"pitch class {pc} sounds nowhere in the compass {band}; the consort seats a wrong instrument"
     return min(pitches, key=lambda m: (abs(m - near), m))
+
+
+def seat(*, slot: HarmonicSlot, third: bool, near: int, band: tuple[int, int]) -> int:
+    """The MIDI pitch of the slot chord's root (or its third) nearest *near* inside the compass *band*."""
+    return _nearest(pc=_members(slot=slot, third=third)[0], near=near, band=band)
+
+
+def clear_seat(*, grid: HarmonicGrid, onset: Fraction, end: Fraction, over: list[Placed], key: str, third: bool,
+               near: int, band: tuple[int, int]) -> int:
+    """A KNOT's seat (an area's opening, the seat an area closes toward): the first chord member in the line's order,
+    nearest *near*, whose degree of *key* no note of *over* sounding in [onset, end) holds in another form -- a knot is
+    pinned before the solver's false-relation filter can reach it (trio_continuo.md S9; Bob 2026-10-03, the support's
+    F4 opening under the soprano's F#6). A slot with no clear member refuses loudly."""
+    forbid: frozenset[int] = false_relations(over=over, onset=onset, end=end, key=key, grid=grid)
+    pm = key_pos_midi(key)
+    slot: HarmonicSlot = slot_at(grid=grid, onset=onset)
+    clear: list[int] = [m for m in (_nearest(pc=pc, near=near, band=band) for pc in _members(slot=slot, third=third))
+                        if nearest_pos(pm=pm, midi=m) % _DEGREES + 1 not in forbid]
+    assert clear, (f"slot {slot.numeral} at {onset} ({sorted(slot.chord_pcs)}): every chord member is a degree of {key} "
+                   f"a line over it holds in another form ({sorted(forbid)}); the core's lines and its harmonic grid "
+                   f"disagree here -- fix the grid or the lines, never the seat")
+    return clear[0]
 
 
 def seat_at(*, grid: HarmonicGrid, onset: Fraction, third: bool, near: int, band: tuple[int, int]) -> int:
