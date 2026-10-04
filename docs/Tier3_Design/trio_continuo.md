@@ -280,6 +280,94 @@ Neither the beat-to-beat walk/support octaves nor the opening false relations ar
 move into the octave in parallel". No named fault was introduced by TC4. TC4b and TC4c land DARK with the genre (no
 render: Bob's verdict stands on the piece).
 
+## 10. TC5 -- the operator's go-ahead on both remaining accompaniment faults (2026-10-04)
+
+His ruling, after S9.5: *"go ahead, both, support first"* -- the new basis for the walk (S9.5's seat plan) and the
+support's role. TC5a the support, then TC5b the walk.
+
+### 10.1 TC5a -- the support supplies what the bass lacks
+
+Measured on the TC4 tree (8 pieces): the support sounds the walk's pitch class on 25-31% of its attacks (Bach's trio
+upper parts: the bass's on 6-17% of beats); it doubles a lead in octaves on two consecutive beats, a lead's 16th
+between them, on 0-4.3% of beat pairs (Bach 0-3%; Bob's Dm 5 bars 6, 16, 34, 35, 42); it rests 1-5 beats a piece
+(Bob: "a wind part with nowhere to breathe"); C 3 strikes one pitch three times running in 3 places.
+
+Root: the support picks ANY chord member (a hard chord tone), so it lands on the bass's root a third of the time --
+thoroughbass's right hand plays the figures OVER the bass (the 3 and 5 of a 5/3), never the bass's own note as its one
+line. Its beat-to-beat octaves with a lead are W4's beat octave on a one-attack-per-beat grid, which the consecutive
+parallel veto reads against the lead's 16th just before the beat.
+
+Design (all in `src/accompany` but one generalisation of TC4b's keyword):
+1. **The support never sounds its slot's root** (`Voicing.complements`): the root's degree joins every attack's
+   forbidden set, and a knot's seat skips it (third, then fifth). The walk owns the root.
+2. **The beat octave on the support's grid**: `beat_octaves` becomes, per position, how many positions back the
+   previous beat lies (2 for the walk's 8ths, 1 for the support's beats, 0 none); the cost and its reading are TC4b's.
+3. **A breath at each joint**: the support is silent on the last beat of every key area (the core's key changes, the
+   piece's joints), voice-led through as its other rests are.
+
+Registered prediction: the support moves on most attacks and the walk re-solves under it (>= 20% of notes moved; the
+leads byte-identical); the support on the walk's pitch class 25-31% -> 5-15% (only where the walk passes through the
+third or fifth on a beat); support/lead beat octaves -> <= 1%; rests +1 per key area (5-8 a piece); 0 errors and the
+same 8 seeds composing. Must NOT appear: a support root on any attack; a triple strike; new walk/support unisons or
+crossings; a refused seed (two members stay for every triad; a slot whose third and fifth are both false relations
+would refuse loudly).
+
+**Measured: REFUTED, reverted (never landed).** 5 more seeds refused (C 2, C 4, Dm 4, Dm 7: "no accompany.support line
+solves"; Dm 1: the breath silenced the support's only attack before the walk's first onset, "voice silent at 1"). On the
+3 that composed, the support still sounded the walk's pitch class on 27-34% of its attacks (predicted 5-15%). The
+prediction's arithmetic was wrong: the walk sits on the chord's third or fifth on about half its beats, so a support
+confined to the third and fifth meets it there as often as before; and two members, after the false relations, the
+lead parallels and the no-third-strike rule, empty the support's column. The support's octaves with the walk need the
+two lines solved against each other beat by beat, not a member taken away from one of them. Left open, carried to his
+next ruling with S9.5's support rows.
+
+### 10.2 TC5b -- the walk's own grammar (registered before code)
+
+Measured on the TC4 tree against Bach's 15 fast trio basses:
+
+| measure | ours | Bach |
+|---|---|---|
+| intervals, diatonic steps: 1 / 2 / 3 / 4 / 5 / 6 / octave | .80 / .09 / .036 / .031 / .015 / .003 / .003 | .49 / .16 / .10 / .07 / .03 / .02 / .076 |
+| (Bach's inventions, the line `step_costs` were tuned on) | | .63 / .19 / .06 / .04 / .03 / .02 / .021 |
+| the bass returns to the same pitch on the next beat (one 8th between) | 35-42% | 0-22%, median 13% (525/3 40%) |
+| at the harmony seat (each half bar / bar): continues the previous direction | 24-38% | 30-51% |
+| octave leaps between seats | 0-4% | 2-14% |
+
+Root (Bob's "three-note turn opening half the bars", "rocking", "notes that fill"): the walk is priced as an INVENTION
+MELODY -- `step_costs` 0 / 1.5 / 5 / 8 / 12 / 20 / 25 for a second .. an octave -- and its harmony-change pull is a
+soft target on the root NEAREST ONE FIXED ANCHOR (5/step: an octave leap at the harmony costs 25 + 35). So within a
+harmony the cheapest line steps away and back, and it can never take the root in the other octave. Bach's bass leaps
+a fourth or more on a quarter of its notes and an octave on 8%: at the harmony.
+
+Design (all reads of the free-line solve; the leads and the support are untouched):
+1. **The root at every harmony change, in the octave the line chooses** (`Voicing.roots`): where a harmony begins, the
+   walk's forbidden set is every degree but the root's (a hard root, the bass's root-position floor, Bob's "cadences
+   have no floor"), and the soft pull to one anchored octave is dropped. The solve's FRAME is unchanged (the seats'
+   span +-2 steps, as today), so the register stays the drawn home's.
+2. **A bass's interval prices** (`Voicing.step_costs`): each interval's cost is the invention cost scaled by how rare
+   Bach makes it in the trio bass relative to the invention line, `cost_k * ln(p1/pk)_bass / ln(p1/pk)_inventions`:
+   a third 1.5 -> 1.35, a fourth 5 -> 3.3, a fifth 8 -> 5.6, a sixth 12 -> 11.3, a seventh 20 -> 19.1, an octave 25 ->
+   13.7 (the repeat's 15 unchanged).
+
+Registered prediction (8 pieces): only the walk moves (>= 15% of notes; leads and support byte-identical); steps .80
+-> .55-.68; leaps >= 5 semitones 5-11% -> 12-25%; octaves .003 -> .02-.06; same pitch on the next beat 35-42% -> 15-28%;
+continuation at the seats -> 32-45%; octave leaps between seats -> 3-10%; span16 8-11 -> 11-15; every harmony change on
+its root; TC4b's beat octaves stay <= 1%. Must NOT appear: an error; a refused seed (a root a lead contradicts would
+refuse loudly -- none expected); walk/support unisons or crossings above TC4's 0-1; sevenths more than 0-2 a piece.
+
+**Measured: REFUTED, reverted (never landed).** 0 errors, the same 8 seeds, only the walk moved (14.6%). Toward Bach:
+leaps >= 5 semitones 5-11% -> 14-19%; two-bar windows inside a fifth 9-25% -> 0-10% (Bach 0-8%); span16 -> 10-12; the
+same pitch on the next beat 35-42% -> 24-38%. Missed: steps only .80 -> .71; octaves .009 (predicted .02-.06);
+continuation at the seats unchanged (24-38%); octave leaps between seats 0-2%. And two follow-on faults: the walk's
+SEVENTHS rose to 0-7 a piece (C 4 7, Dm 4 6), and its beat octaves with the support came back to 1.1-2.6%.
+
+Diagnosis: the hard root was taken in the octave the line chose, but only inside the old FRAME (the seats nearest one
+anchor, +-2 steps -- about a ninth). Where the root's near octave lies outside it, the walk must leap a seventh to the
+other; and no octave leap fits inside a ninth with room to approach it. TC2b changed the frame alone (the pull still
+held the walk), TC5b changed the pull alone (the frame still held it): the two are one mechanism, and the next design
+would change both at once (Bach's bass frame, home -8/+6, with the hard root and the bass prices). That is a third
+design on this fault after the hard stop -- not built without his word.
+
 ## 8. What else moved, and what did not
 
 Identity screen, pristine HEAD against the change, same seeds: duetto C 1 and Dm 2, sinfonia Am 1, fugue4 C 2 and Dm 3,
