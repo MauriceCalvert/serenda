@@ -18,7 +18,8 @@ from common.domain import Note
 from common.domain_presence import PresenceRest
 from weave.weave_complex import example_a
 from weave.weave_note import Placed
-from weave.weave_stamp import _chord_support, _seatings, as_heard, pending_stamp, stamp_candidates, woven_stamp
+from weave.weave_stamp import _seatings, as_heard, pending_stamp, stamp_candidates, woven_stamp
+from weave.weave_stamp_chord import chord_support
 
 _Q = Fraction(1, 4)
 
@@ -91,5 +92,40 @@ def check_a_minor_key_dominant_takes_its_leading_tone() -> None:
              Note(pitch=52, onset=Fraction(4), duration=Fraction(1, 2), voice=2, degree=5),
              Note(pitch=45, onset=Fraction(9, 2), duration=Fraction(3, 8), voice=2, degree=1)]
     stamp = woven_stamp(bar=5, bars=1, notes=notes, metre=(4, 4), key="Am")
-    support = _chord_support(cx=example_a(), block=list(stamp.notes), voice=1, key="Am", prev=None)
+    support = chord_support(cx=example_a(), block=list(stamp.notes), voice=1, key="Am", prev=None)
     assert support and support[0].pitch % 12 == 8, "the V chord's third is the raised leading tone G#"
+
+
+def _clausula_on_the_leading_tone() -> list[Note]:
+    """A minor at bar 5: the soprano reaches the leading tone G#5 on beat 2.5 over the bass's E (V), then A5 over A (i)."""
+    return [Note(pitch=71, onset=Fraction(4), duration=Fraction(3, 8), voice=0, degree=2),
+            Note(pitch=80, onset=Fraction(4) + Fraction(3, 8), duration=Fraction(1, 8), voice=0, degree=7),
+            Note(pitch=81, onset=Fraction(9, 2), duration=Fraction(3, 8), voice=0, degree=1),
+            Note(pitch=52, onset=Fraction(4), duration=Fraction(1, 2), voice=2, degree=5),
+            Note(pitch=45, onset=Fraction(9, 2), duration=Fraction(3, 8), voice=2, degree=1)]
+
+
+
+
+def check_a_support_takes_the_leading_tone_and_leaves_it_when_the_clausula_reaches_it() -> None:
+    """MUST REJECT both faults: the doubled leading tone (Bob, fugue4 Dm 3 bar 24) -- the support never sounds G# while
+    the soprano does -- and the bare-fifth dominant (Bob, C 1 bar 16: "it halts") -- the support takes G# on the
+    dominant's downbeat and moves to another tone of the chord where the soprano reaches it."""
+    stamp = woven_stamp(bar=5, bars=1, notes=_clausula_on_the_leading_tone(), metre=(4, 4), key="Am")
+    support = chord_support(cx=example_a(), block=list(stamp.notes), voice=1, key="Am", prev=None)
+    reached = Fraction(4) + Fraction(3, 8)
+    assert support[0].onset == Fraction(4) and support[0].pitch % 12 == 8, "V keeps its third G# on its downbeat"
+    assert support[0].onset + support[0].duration == reached, "the support leaves G# where the soprano reaches it"
+    assert support[1].onset == reached and support[1].pitch % 12 in (4, 11), "then another tone of E-G#-B"
+    assert not any(n.pitch % 12 == 8 and n.onset <= reached < n.onset + n.duration for n in support), "no G# twice"
+
+
+def check_a_leading_tone_already_sounding_is_never_taken() -> None:
+    """MUST REJECT: another part sounds G# at the dominant's onset, so the support takes another tone."""
+    notes = [Note(pitch=80, onset=Fraction(4), duration=Fraction(1, 2), voice=0, degree=7),
+             Note(pitch=81, onset=Fraction(9, 2), duration=Fraction(3, 8), voice=0, degree=1),
+             Note(pitch=52, onset=Fraction(4), duration=Fraction(1, 2), voice=2, degree=5),
+             Note(pitch=45, onset=Fraction(9, 2), duration=Fraction(3, 8), voice=2, degree=1)]
+    stamp = woven_stamp(bar=5, bars=1, notes=notes, metre=(4, 4), key="Am")
+    support = chord_support(cx=example_a(), block=list(stamp.notes), voice=1, key="Am", prev=None)
+    assert support and support[0].pitch % 12 != 8
