@@ -14,6 +14,14 @@ maintained. Re-run the sweep rather than trusting it once the tree has moved on.
 far: the six Tier-1 doc-status repairs (2026-09-14); the prune of 14 dead items and this
 file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-09-15).
 
+## FRAGEN episodes for the TWO-VOICE genres (inventions, duetto) -- a second integration (operator, 2026-10-05)
+
+The FRAGEN-chain episodes (prototype `serenda-wt\nvoice-remaining\output\fortspinnung\proto\fragen_proto*.py`; his
+ear on organ_trio C 1: "very much closer to bach", then "quite bach-like") are being proven on the WOVEN genres, whose
+episodes all pass through the weave's gap (`weave_gap_stream`, the hook on `s/fortspinnung-s1-record`). The two-voice
+genres render their episodes elsewhere (`src/episode`, the invention / duetto episode renderer), so the chains carry
+over but need their own integration there. His reminder: do it once the woven engine lands.
+
 ## MASTER IS RED: two `compose_brief_output_test` checks fail on a clean master tree (surfaced 2026-09-21)
 
 Not a finding and not mine to fix -- recorded here so it is not lost. On `8e049d95` with a CLEAN
