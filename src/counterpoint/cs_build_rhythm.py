@@ -69,6 +69,18 @@ def subject_attack_buckets(durations: tuple[Fraction, ...], n_beats: int) -> lis
     return [min(count, ATTACK_BUCKETS[-1]) for count in counts]
 
 
+def beat_patterns_of(durations: tuple[Fraction, ...], n_beats: int) -> list[tuple[int, ...]]:
+    """Each beat's 16th slots struck by a line of *durations* (an empty tuple for a beat it holds through)."""
+    slots: list[list[int]] = [[] for _ in range(n_beats)]
+    onset: Fraction = Fraction(0)
+    for duration in durations:
+        cell: Fraction = onset / CELL
+        assert cell.denominator == 1, f"onset {onset} is off the 16th grid the countersubject is built on"
+        slots[int(cell) // BEAT_SLOTS].append(int(cell) % BEAT_SLOTS)
+        onset += duration
+    return [tuple(s) for s in slots]
+
+
 def _close_cell(durations: tuple[Fraction, ...]) -> int:
     """The subject's last onset, in cells: where the countersubject strikes its closing note."""
     cell: Fraction = sum(durations[:-1], Fraction(0)) / CELL
@@ -97,13 +109,18 @@ def _closing_beat(*, beat: int, slot: int, row: dict[int, int], table: CsFigureT
 
 
 def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, int], n_bars: int,
-                table: CsFigureTable, rng: random.Random) -> list[CsBeat]:
-    """One countersubject rhythm over *n_bars* against the subject's *subject_durations*, closing with it."""
+                table: CsFigureTable, rng: random.Random,
+                avoid: tuple[tuple[Fraction, ...], ...] = ()) -> list[CsBeat]:
+    """One countersubject rhythm over *n_bars* against the subject's *subject_durations*, closing with it. A beat
+    never strikes the 16th pattern any line of *avoid* strikes in that beat where the mine offers another pattern
+    (the invertible countersubject, `rhythm_answer`: Bach's first bar has no lockstep beat); none by default."""
     assert metre[1] == _BEAT_DENOMINATOR, (
         f"the countersubject figure mine records the CROTCHET beat on the 16th grid; a {metre} frame's beat is not "
         f"a crotchet, so it has no patterns -- compose that metre in x/4, or mine its own beat first")
     n_beats: int = metre[0] * n_bars  # lawcheck: L028 beats per bar (count) times bars (count) -- one unit, a coordinate conversion
     close_beat, close_slot = divmod(_close_cell(subject_durations), BEAT_SLOTS)
+    taken: list[set[tuple[int, ...]]] = [set(p) for p in zip(*(beat_patterns_of(line, n_beats) for line in avoid))] \
+        if avoid else [set() for _ in range(n_beats)]
     beats: list[CsBeat] = []
     for beat, subject_bucket in enumerate(subject_attack_buckets(subject_durations, n_beats)):
         row: dict[int, int] = table.beat_attacks[subject_bucket]
@@ -113,13 +130,19 @@ def draw_rhythm(*, subject_durations: tuple[Fraction, ...], metre: tuple[int, in
         if beat == close_beat:
             beats.append(_closing_beat(beat=beat, slot=close_slot, row=row, table=table, rng=rng))
             continue
-        attacks: int = draw_one(rng, {k: n for k, n in row.items() if beat > 0 or k > 0})
+        counts: dict[int, int] = {k: n for k, n in row.items() if beat > 0 or k > 0}
+        # Avoiding: an attack count whose every pattern a line of *avoid* strikes here is passed over where the row offers
+        # another (the mine's only four-attack beat is four 16ths: drawn against a running subject it is lockstep).
+        attacks: int = draw_one(rng, {k: n for k, n in counts.items()
+                                      if k == 0 or not set(table.beat_patterns[k]) <= taken[beat]} or counts)
         if attacks == 0:
             beats.append(CsBeat(figure=HOLD, onsets=()))
             continue
         # The first beat strikes its downbeat: the countersubject sounds from the subject's first onset.
-        slots: tuple[int, ...] = draw_one(rng, {p: n for p, n in table.beat_patterns[attacks].items()
-                                                if beat > 0 or p[0] == 0})
+        patterns: dict[tuple[int, ...], int] = {p: n for p, n in table.beat_patterns[attacks].items()
+                                                 if beat > 0 or p[0] == 0}
+        slots: tuple[int, ...] = draw_one(rng, {p: n for p, n in patterns.items() if p not in taken[beat]}
+                                          or patterns)
         figure: str = draw_one(rng, {f: n for f, n in table.figures_by_attacks[attacks].items() if f != HOLD})
         beats.append(CsBeat(figure=figure, onsets=tuple(beat * BEAT_SLOTS + slot for slot in slots)))
     return beats

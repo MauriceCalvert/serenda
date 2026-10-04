@@ -82,14 +82,20 @@ def _admitted(caps) -> bool:
     return all_octave and (0, 1, 2) in caps.clean_orders
 
 
+# CS2's rhythm ANSWERS the subject and keeps clear of CS1 (counterpoint.rhythm_answer, 2026-10-04): fewer of its draws
+# invert at the octave against this one fixture subject, so it takes more of them to reach an admitted triple (the
+# frame's own yield, 28 of 48 layered survivors admitted, was measured on a 48-unit trial sweep).
+_DRAWS: int = 24
+
+
 def check_layered_solve_yields_an_admitted_triple() -> None:
     ranges = _solver_ranges(brief=_Brief())
     frame = _frame(ranges)
     solved = solve_layered(
         frame=frame, subject=_SUBJECT, cs1=_CS1, distances=(7, 7),
-        rng=random.Random(1000), limit=10, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
+        rng=random.Random(1000), limit=_DRAWS, restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_shadow=False,
     )
-    assert solved, "the layered CS2 solve produced no feasible triple in 10 draws"
+    assert solved, f"the layered CS2 solve produced no feasible triple in {_DRAWS} draws"
     caps = [triple_capabilities(pair=to_generated_pair(s), key=_KEY, metre=_METRE)
             for s in solved]
     assert any(_admitted(c) for c in caps), (

@@ -33,7 +33,8 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   cell the close sounds the HOME chord or IV -- the primary chord holding the subject's last note where it lies
   in neither (`closing_chords`) -- three voices complete, two on two different notes of it (`closes`,
   `add_final_chord`). Added by the two countersubject fills (`solve_complex`, `solve_layered`), whose rhythm
-  draws close with the subject (`rhythm_draw.draw_closing_durations`), and read by the constructed line
+  draws close with the subject (`rhythm_answer.countersubject_durations`: the answering draw on a crotchet beat,
+  `rhythm_draw.draw_closing_durations` on any other), and read by the constructed line
   countersubject (`cs_build_compose`), whose rhythm closes in `cs_build_rhythm`; never registered in
   `build_legal_model`, which also serves frames with no countersubject.
 - `law_beat_octaves.py` — `beat_octaves` (W4): two CONSECUTIVE beat cells both an octave-class
@@ -80,7 +81,8 @@ detector on the realised grid (§4 of the design doc lists them with their kinds
   `pair_shadows`; `solve_layered` prices it on (S, CS2) when the library sweep asks (`price_shadow`). `law_metric_class` is the class for a frozen subject over its
   countersubject on the beat and first-subdivision grids (home and octave-inverted), as a CP-SAT lower-bound term
   and its exact Python mirror.
-- `rhythm_draw.py` — the corpus-mix rhythm draws for the countersubject fills.
+- `rhythm_draw.py` — the corpus-mix rhythm draws for the countersubject fills off the crotchet beat.
+- `rhythm_answer.py` — the countersubject fills' rhythm on a crotchet beat: ANSWERING the subject beat by beat from Bach's mined figures (`cs_build_rhythm.draw_rhythm`), clear of the subject's and CS1's beat patterns.
 - `library.py` — the offline subject-library fill; `pair_export.py` maps a solved pair to the
   engine's `GeneratedSubjectPair`; `extract.py` reads a solved grid back into realised material.
 - The re-strike cap is threaded, never defaulted (L031): `solve_complex.solve_frozen_subject`,

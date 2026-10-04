@@ -26,6 +26,7 @@ objective only reorders it (S2 commitment 3).
 
 from ortools.sat.python import cp_model
 
+from counterpoint.counterpoint_spelling import POS_SCAN_HI, POS_SCAN_LO
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
 from counterpoint.objective_attack_duet import duet_attack_terms
@@ -37,6 +38,17 @@ W_STEP: tuple[int, int] = (40, 25)          # soprano: the retired SG's stepwise
 W_LEAP: tuple[int, int] = (10, 25)          # soprano: the retired SG's leap bonus; bass: == step
 W_REARTICULATION: tuple[int, int] = (25, 0)  # soprano prices a repeat; the bass may repeat freely
 W_RUN_CONTINUITY: int = 40                   # same-direction continuation across a held note (#0088)
+# The LIBRARY COUNTERSUBJECT's own step / leap pair and its peak (design output/countersubject/design_cs_character.md,
+# 2026-10-04). The operator, by ear: our countersubject played solo has "no melody, no rhythm"; J. S. Bach's
+# countersubjects (the mined windows, first bar) step at 0.79 of their moves and peak INSIDE the line 0.86 of the time,
+# ours at 0.60 and 0.52 under the bass pair above (which `objective_realised` keeps for the compose-time episodes).
+W_CS_STEP: int = 35
+W_CS_LEAP: int = 15
+W_CS_APEX_INSIDE: int = 60                   # once per line: a note strictly above both its first and its last note
+# Once per line: an ambitus wider than a third -- the subject ledger's `within_a_third` (subject_faults), which our CS2
+# hit at 0.21 against J. S. Bach's countersubjects' 0.03-0.06 (scratchpad cs_ledger.py, 2026-10-04).
+W_CS_WIDE: int = 60
+_THIRD_STEPS: int = 2                        # an ambitus of this many diatonic steps or fewer never leaves a third
 
 
 def _profile(v: int) -> int:
@@ -73,11 +85,11 @@ def _voice_terms(gm: GridModel, md: Melodic, v: int) -> list[cp_model.LinearExpr
     last_up: list[cp_model.IntVar] = [md.up[v][0]]
     ever: list[cp_model.IntVar] = [md.moved[v][0]]
     for c in range(1, gm.n_cells):
-        terms.append(md.step_into[v][c] * W_STEP[p])
+        terms.append(md.step_into[v][c] * (W_STEP[p] if p == 0 else W_CS_STEP))
         leap: cp_model.IntVar = m.new_bool_var(f"aleap_{v}_{c}")
         m.add_bool_and([md.moved[v][c], md.step_into[v][c].negated()]).only_enforce_if(leap)
         m.add_bool_or([md.moved[v][c].negated(), md.step_into[v][c]]).only_enforce_if(leap.negated())
-        terms.append(leap * W_LEAP[p])
+        terms.append(leap * (W_LEAP[p] if p == 0 else W_CS_LEAP))
         if W_REARTICULATION[p]:
             # attack & !moved is a re-articulated repeat; priced only under the soprano profile.
             reart: cp_model.IntVar = m.new_bool_var(f"areart_{v}_{c}")
@@ -89,7 +101,36 @@ def _voice_terms(gm: GridModel, md: Melodic, v: int) -> list[cp_model.LinearExpr
         terms.append(run * W_RUN_CONTINUITY)
         last_up.append(cur_up)
         ever.append(cur_ever)
-    return terms
+    return terms + ([_apex_inside(gm=gm, v=v) * W_CS_APEX_INSIDE, _wider_than_a_third(gm=gm, v=v) * W_CS_WIDE]
+                    if p == 1 and gm.n_cells > 2 else [])
+
+
+def _wider_than_a_third(*, gm: GridModel, v: int) -> cp_model.IntVar:
+    """True only if voice *v*'s ambitus (highest cell less lowest, diatonic) leaves a third."""
+    m: cp_model.CpModel = gm.model
+    top: cp_model.IntVar = m.new_int_var(POS_SCAN_LO, POS_SCAN_HI, f"amb_hi_{v}")
+    bottom: cp_model.IntVar = m.new_int_var(POS_SCAN_LO, POS_SCAN_HI, f"amb_lo_{v}")
+    m.add_max_equality(top, gm.pos[v])
+    m.add_min_equality(bottom, gm.pos[v])
+    wide: cp_model.IntVar = m.new_bool_var(f"amb_wide_{v}")
+    m.add(top - bottom >= _THIRD_STEPS + 1).only_enforce_if(wide)
+    return wide
+
+
+def _apex_inside(*, gm: GridModel, v: int) -> cp_model.IntVar:
+    """True only if some cell of voice *v* sounds strictly above both its first cell and its last -- a peak INSIDE the
+    line (the first and last notes' own cells cannot exceed themselves)."""
+    m: cp_model.CpModel = gm.model
+    first, last = gm.pos[v][0], gm.pos[v][gm.n_cells - 1]
+    hits: list[cp_model.IntVar] = []
+    for c in range(1, gm.n_cells - 1):
+        hit: cp_model.IntVar = m.new_bool_var(f"apex_{v}_{c}")
+        m.add(gm.pos[v][c] >= first + 1).only_enforce_if(hit)
+        m.add(gm.pos[v][c] >= last + 1).only_enforce_if(hit)
+        hits.append(hit)
+    inside: cp_model.IntVar = m.new_bool_var(f"apex_{v}")
+    m.add_bool_or(hits).only_enforce_if(inside)
+    return inside
 
 
 def _run_term(m: cp_model.CpModel, md: Melodic, v: int, c: int,

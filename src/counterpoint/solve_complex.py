@@ -50,7 +50,8 @@ from counterpoint.law_span import add_line_span
 from counterpoint.laws import build_legal_model
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
-from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
+from counterpoint.rhythm_answer import countersubject_durations
+from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.solve_class import solve_priced
 from counterpoint.solve_layered import FrozenVoice
 from counterpoint.solve_register import shared_domain, stack_ranges
@@ -83,9 +84,10 @@ def solve_frozen_subject(
     # cost the minor grail rung its rows (lane C 2026-10-03).
     minor: bool = parse_key(frame.key)[1] == "minor"
     for _ in range(limit):
-        durations: list[Fraction] = draw_closing_durations(
-            rng=rng, budget=frame.span_end, window=cs_window, note_value_share=CS_NOTE_VALUE_SHARE,
-            close=subject.durations[-1])
+        # The countersubject's rhythm ANSWERS its subject beat by beat from Bach's mined figures (rhythm_answer).
+        durations: list[Fraction] = countersubject_durations(
+            subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
+            window=cs_window, rng=rng)
         bound: int = draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
 
         def build(durations: list[Fraction] = durations, bound: int = bound

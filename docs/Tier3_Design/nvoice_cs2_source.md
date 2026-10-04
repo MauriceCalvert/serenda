@@ -439,7 +439,8 @@ the `.pdf` until the engraver is made n-voice — a follow-up, the audition bein
 ### 8c · Bob → Chaz on the REAL layered source (2026-08-29, session 2)
 
 The committed layered solver (`counterpoint/solve_layered.py`: freeze the library's certified S+CS1,
-draw CS2's rhythm from the bass mix, class-based octave-invertibility on the two new pairs) was
+draw CS2's rhythm from the bass mix -- since 2026-10-04 the answering draw, clear of the subject and CS1,
+`counterpoint.rhythm_answer` -- class-based octave-invertibility on the two new pairs) was
 gated (2-voice conformance byte-identical; a new `solve_layered_test` proves admitted triples from a
 real prize + exact freeze + reject-on-infeasible) and its raw triples rendered for the two references
 (`prize01_minor_s522`, `prize02_major_s392`). **Bob (blind, both) confirms the make-or-break:** the

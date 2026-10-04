@@ -55,7 +55,8 @@ from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel, build_grid
 from counterpoint.objective_attack import attack_melodic_terms
 from counterpoint.objective_attack_duet import duet_attack_terms
-from counterpoint.rhythm_draw import close_cap_cells, draw_closing_durations
+from counterpoint.rhythm_answer import countersubject_durations
+from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.solve_class import shadow_family, solve_lexicographic
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.span_draw import draw_span_bound
@@ -79,12 +80,14 @@ class FrozenVoice:
     alteration: list[int] | None = None
 
 
-def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow,
-              close: Fraction) -> tuple[list[Fraction], int]:
-    """CS2's drawn bass-mix rhythm, closing on the subject's last value *close*, and the span bound drawn
-    for a line of its note count."""
-    durations: list[Fraction] = draw_closing_durations(
-        rng=rng, budget=frame.span_end, window=window, note_value_share=CS_NOTE_VALUE_SHARE, close=close)
+def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow, subject: FrozenVoice,
+              cs1: FrozenVoice) -> tuple[list[Fraction], int]:
+    """CS2's rhythm -- answering the subject and keeping clear of CS1's beat patterns too
+    (`rhythm_answer.countersubject_durations`), closing with the subject -- and the span bound drawn for a line of its
+    note count."""
+    durations: list[Fraction] = countersubject_durations(
+        subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
+        window=window, rng=rng, avoid=tuple(cs1.durations))
     return durations, draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
 
 
@@ -179,7 +182,7 @@ def solve_layered(
     out: list[SolvedPair] = []
     minor: bool = parse_key(frame.key)[1] == "minor"
     for _ in range(limit):
-        durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window, close=subject.durations[-1])
+        durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window, subject=subject, cs1=cs1)
         draw_frame: SolveFrame = replace(cs_frame, voice_ranges=stack_ranges(
             frozen=seats, bound=bound, domain=shared_domain(frame)))
         build = partial(_draw_model, frame=draw_frame, seats=seats, subject=subject, cs1=cs1, durations=durations,

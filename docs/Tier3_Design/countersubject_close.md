@@ -57,6 +57,8 @@ leading tone, as Bach's do, and fit neither; he ruled that those close on V rath
 - **Solved CS1 and CS2** (`solve_complex.solve_frozen_subject`, `solve_layered.solve_layered`):
   `rhythm_draw.draw_closing_durations` draws the fill from the mix over everything before the subject's last note,
   then appends the subject's own last value (which need not be a mix value — a subject may end on a dotted quaver).
+  Since 2026-10-04 that pooled draw serves only a frame off the crotchet beat; on a crotchet beat the answering draw
+  (`rhythm_answer`) closes the same way, through `cs_build_rhythm`'s close cut.
   `law_close.add_final_chord` binds the frame's last cell: its table admits, for each last note of the frozen
   subject (voice 0), the pitch-class tuples `closes` accepts over `closing_chords(key, home=the final slot's chord,
   subject_pc)`. The countersubject's sustain cap is lifted to the close where the close is longer than the

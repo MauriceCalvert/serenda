@@ -27,6 +27,7 @@ from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults, relaxed_kinds
 from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
+from weave.weave_role_census import role_census
 from weave.weave_register_check import apex_perforations
 from weave.weave_rest_pass import grammar_rest_pass
 from weave.weave_stamp import WovenStamp, stamp_spans
@@ -85,4 +86,5 @@ def realise_notes(
     assert not vetoed, (
         f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
         f"search's gate admits no such block (weave_veto, stage M4); the rest pass produced it (L030)")
+    _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos

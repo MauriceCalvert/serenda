@@ -839,6 +839,8 @@ UNTIL the ear approves; THEN the old path is deleted in its own commit") the clo
   WITHOUT their own A/B — a texture change the operator authorised at close-out (2026-09-03,
   "migrate everything"), to be ear-checked on a real audition. The bass profile is well-motivated
   for both (CS2 is bass-drawn; the episode CS is the lower line), but the ear has not yet ruled.
+  The ear ruled for the library countersubject on 2026-10-04 (no melody, no rhythm): it now takes its own profile
+  (`W_CS_STEP` / `W_CS_LEAP`, a peak inside, a range past a third; `output/countersubject/design_cs_character.md`).
 
 - **Tests** — `objective_attack_test.py` is now THE objective grid test (`solve_best` solves the
   legal set, the SUBJECT moves and never walls, the front out-moves the DFS corner, the cut
@@ -1272,6 +1274,7 @@ a figured second always resolves. Durations per structural segment are DRAWN fro
 note-value mix restricted to the window (`duration_window`: subject line ← soprano mix, CS line ←
 the slower bass mix, so the two voices do not share a speed and dovetail) — filling `1/4`/`1/2`
 segments into runs while leaving segments already at the `1/16` grid unit untouched.
+**Superseded for the library countersubjects (2026-10-04, `output/countersubject/design_cs_character.md`):** on a crotchet beat CS1 and CS2 draw their rhythm by ANSWERING the subject beat by beat from J. S. Bach's mined countersubject figures (`counterpoint.rhythm_answer`, the line frames' `cs_build_rhythm.draw_rhythm`, never the subject's own beat pattern nor, for CS2, CS1's), and the countersubject's pitch profile steps over leaps and rewards a peak inside the line and a range wider than a third (`objective_attack.W_CS_*`); the compose-time episode scorer keeps the bass pair. The operator, by ear: the old countersubject played solo had "no melody, no rhythm".
 
 **Determinism — stable-hash, NOT `random.Random` (A005/S001).** `rhythm_draw.draw_durations` takes
 an RNG because it is the *offline* library fill (A005 "RNG in the planner"). This is the EXECUTOR
