@@ -42,11 +42,11 @@ def orbit(cx: WeaveComplex) -> tuple[tuple[int, ...], ...]:
     if key in _ORBIT_MEMO:
         return _ORBIT_MEMO[key]
     wide: WeaveComplex = certify_complex(cx)
-    bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
+    span: Fraction = cx.lines[0].total   # the complex's own length: the second statement follows the first
     out: list[tuple[int, ...]] = []
     for order in _orders(cx):
         looped = (entry_notes(cx=wide, order=order, level=0, onset=Fraction(0), prov="orb")
-                  + entry_notes(cx=wide, order=order, level=0, onset=bar, prov="orb2"))
+                  + entry_notes(cx=wide, order=order, level=0, onset=span, prov="orb2"))
         if not gate_faults(notes=to_notes(surface_sorted(looped), cx.key), metre=cx.metre,
                            compass=_UNBOUNDED):
             out.append(order)
