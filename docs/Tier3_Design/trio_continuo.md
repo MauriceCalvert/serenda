@@ -1,5 +1,10 @@
 # trio_continuo -- two intertwined leads over a continuo (2026-10-03)
 
+**PARKED by the operator 2026-10-04 ("park it"), after S10: the accompaniment cannot release the genre while the
+duetto core's faults stand (lead collisions, no breath, 8 of 16 seeds refused). Reopen only with the core: the two
+leads as a real pair first, then the walk's combined design (S10.2's diagnosis: Bach's frame + hard root + bass prices
+together).**
+
 **Status: BUILT (TC1 and TC2 together), landed DARK -- Bob refused it (S7, again after TC4, S9.5). TC4 (2026-10-04)
 cured the beat-to-beat octaves and the unfiltered knots; the walk's circling inside a fifth is ABANDONED at its wall
 after two refuted attempts (TC2b, TC4a).** Operator 2026-10-03, after `fugue4` on the new
