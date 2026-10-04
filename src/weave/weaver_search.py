@@ -31,7 +31,7 @@ from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import Span, gate_faults, relaxed_kinds
 from weave.weave_march_plan import planned_levels
-from weave.weave_note import Placed, last_pitches, surface_sorted, to_notes
+from weave.weave_note import Placed, last_pitches, overlaps, surface_sorted, to_notes
 from weave.weave_search_budget import SearchBudget
 from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
 from weave.weave_station_key import station_at_key, station_complex
@@ -70,12 +70,16 @@ def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
     *known* holds the window's faults WITHOUT a block, by window start, for this one *prefix*: every
     candidate of a station opens its window at the same place, so the context's faults are the same
     for all of them and are read once (the caller owns one map per prefix). Organ trio C seed 4 gated
-    ~20000 candidates at ~86 ms each, re-reading that same context every time (13% of the CPU)."""
-    if not block:
-        return frozenset()
+    ~20000 candidates at ~86 ms each, re-reading that same context every time (13% of the CPU).
+
+    A block one of whose parts runs into a note the prefix still sounds in that part is refused outright
+    (``weave_note.overlaps``): a part is monophonic, and no gate can read such a surface (fugue4 Dm 5 on one
+    harpsichordist: a stretto follower entering on bar 17's last beat ran into the bar-18 entry in the same part)."""
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
-    since: Fraction = min(p.onset for p in block) - _GATE_WINDOW_BARS * bar
+    since: Fraction = min((p.onset for p in block), default=Fraction(0)) - _GATE_WINDOW_BARS * bar
     context: list[Placed] = [p for p in prefix if p.off > since]
+    if not block or overlaps(context, block):
+        return overlaps(context, block)
     if since not in known:
         known[since] = _window_faults(cx, context, cadences)
     return _window_faults(cx, context + block, cadences) - known[since]

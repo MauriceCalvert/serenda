@@ -75,3 +75,13 @@ def check_the_context_is_read_once_per_prefix_and_never_admits_a_new_fault(
     assert weaver_search._added_faults(example_a(), prefix, [_note(BAD, Fraction(2))], known, ())
     assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2), voice=1)], known, ())
     assert reads.count(len(prefix)) == 1, reads
+
+
+def check_a_block_running_into_a_sounding_part_is_refused_not_asserted() -> None:
+    """MUST REJECT: a block note in a part the prefix still sounds (fugue4 Dm 5, one harpsichordist: a stretto follower
+    on bar 17's last beat ran into the bar-18 entry in the same part) is a fault the search refuses, never the surface
+    invariant's assertion; the same note after the prefix's note ends is admitted."""
+    held = Placed(pitch=CLEAN, onset=Fraction(1), duration=Fraction(1, 2), voice=0, degree=1, role="S", prov="held")
+    into = weaver_search._added_faults(example_a(), [held], [_note(CLEAN, Fraction(5, 4))], {}, ())
+    assert {k[0] for k in into} == {"voice_overlap"}, into
+    assert not weaver_search._added_faults(example_a(), [held], [_note(CLEAN, Fraction(3, 2))], {}, ())

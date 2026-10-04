@@ -59,6 +59,13 @@ def last_pitches(placed: list[Placed]) -> dict[int, int]:
     return {voice: pitch for voice, (_, pitch) in latest.items()}
 
 
+def overlaps(prefix: list[Placed], block: list[Placed]) -> frozenset[tuple]:
+    """The notes of *block* that sound in a part *prefix* still sounds there (a part is monophonic), keyed
+    ("voice_overlap", onset, (voice,)) -- empty when the block can follow the prefix."""
+    return frozenset(("voice_overlap", b.onset, (b.voice,)) for b in block for a in prefix
+                     if a.voice == b.voice and a.onset < b.off and b.onset < a.off)
+
+
 def surface_sorted(placed: list[Placed]) -> list[Placed]:
     """Canonical order (onset, voice, pitch), asserting a voice is monophonic: no two notes of
     one voice share an onset and none overlaps its successor."""
