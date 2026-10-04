@@ -1,8 +1,9 @@
 """Q1's COMPOSE half (`tools/q1.py compose`): every item of the named sets becomes a job, and the jobs run
 CONCURRENTLY under a budget of compose workers (operator 2026-09-29: use all cores for every parallelisable job;
-"hardwire 32 workers for future"). Each job takes as many slots as it runs seeds at once, the largest first, and
-gives them back when its compose exits. 32, not every core: this machine has 32 GB and no pagefile, and 44 composes
-at once hit the commit limit (MemoryError); at 32-33 a Q1 takes about 90 s at 70% CPU with commit to spare. Every check
+"hardwire 32 workers for future"; lowered to 16 on 2026-10-04, "change 32 workers rule to 16 for the future"). Each
+job takes as many slots as it runs seeds at once, the largest first, and gives them back when its compose exits. 16,
+not every core: this machine has 32 GB and no pagefile, shared by parallel sessions; 44 composes at once hit the commit
+limit (MemoryError), and a 32-worker subject sweep lost 15 of 32 units to it (2026-10-04). Every check
 that can refuse (the tree's python, a set name, a shared destination, a bundle's projection) runs in the main
 thread while the jobs are built, so a worker thread only runs its compose subprocess and writes its logs. Every
 item writes only its own destination and `q1_diff` sorts the logs, so the order jobs finish in reaches no
@@ -29,8 +30,9 @@ from q1_guard import ROUND_DEADLINE_S, Budget, Outcome, Slots, invalid_reasons, 
 from q1_sets import SETS_FILE
 
 BRIEF_INPUT = "_input_brief.yaml"
-# The operator's hardwired worker count (2026-09-29, "hardwire 32 workers for future"; module docstring).
-DEFAULT_BUDGET = 32
+# The operator's hardwired worker count (2026-09-29 "hardwire 32 workers for future"; LOWERED to 16 on 2026-10-04: "change
+# 32 workers rule to 16 for the future", after a 32-worker sweep lost 15 of 32 units to MemoryError).
+DEFAULT_BUDGET = 16
 
 
 @dataclass(frozen=True)

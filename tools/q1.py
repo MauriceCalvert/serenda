@@ -10,7 +10,7 @@ compose logs rooted and sorted. The sets are data (`data/selection/q1_sets.yaml`
 the checkout that COMPOSES (its own `.venv` python and `tools/compose.py`, run from its root; default: the
 checkout this file lives in), so a before/after pair is two runs with two `--tree`s.
 
-The items run CONCURRENTLY under a budget of compose workers (`--budget`, default the hardwired 32; `q1_compose`).
+The items run CONCURRENTLY under a budget of compose workers (`--budget`, default the hardwired 16; `q1_compose`).
 Every item runs under `q1_guard`: one that hangs is killed with every process it started, and a run in which one
 hung, crashed or ran out of memory is INVALID (exit 1), its folder marked, and `diff` and `published` refuse it.
 The whole compose run holds the MACHINE LOCK (`tools/machine_lock.py`): a second session's Q1 or other heavy job

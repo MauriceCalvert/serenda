@@ -2,11 +2,11 @@
 REM Regenerate the whole committed DCP subject library in one go (data\counterpoint\subjects\_readme.md,
 REM "Re-sweep after 2026-09-17"): the four 2-voice frames, promote, then the two 3-voice frames layered onto the
 REM PROMOTED 2-voice invertible frames, promote. Stops at the first step that fails, before anything after it is
-REM promoted. Run from anywhere; it works in this checkout. About an hour at 32 workers (about 12 GB free commit
+REM promoted. Run from anywhere; it works in this checkout. About two hours at 16 workers (his count since 2026-10-04; 32 ran out of commit
 REM memory); set DCP_WORKERS to use fewer. Sweep output lands in output\resweep and output\resweep3.
 setlocal
 pushd "%~dp0.."
-if not defined DCP_WORKERS set DCP_WORKERS=32
+if not defined DCP_WORKERS set DCP_WORKERS=16
 set PY=.venv\Scripts\python.exe
 set SWEEP=%PY% tools\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers %DCP_WORKERS%
 

@@ -159,8 +159,8 @@ def check_slots_are_given_back_when_the_run_raises() -> None:
     assert started == [True]
 
 
-def check_the_default_budget_is_the_hardwired_32() -> None:
-    assert q1_compose.DEFAULT_BUDGET == 32
+def check_the_default_budget_is_the_hardwired_16() -> None:
+    assert q1_compose.DEFAULT_BUDGET == 16
 
 
 def _fake_tree(tmp_path: Path) -> Path:

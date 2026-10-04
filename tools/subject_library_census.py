@@ -9,7 +9,7 @@ change to design, never a knob.
     .venv\\Scripts\\python.exe tools\\subject_library_census.py [--bars 1 2] [--units 100] [--workers 32]
 
 One task per sweep unit, in worker processes with BLAS threads capped (blas_caps.BLAS_THREAD_CAPS). The worker count is
-the operator's hardwired 32 (q1_compose.DEFAULT_BUDGET) or --workers, capped by the cpu count and by the FREE
+the operator's hardwired 16 (q1_compose.DEFAULT_BUDGET) or --workers, capped by the cpu count and by the FREE
 COMMIT: each worker takes about _WORKER_COMMIT (a census worker's measured peak, about 105 MB, with half again
 to spare) and _COMMIT_RESERVE stays free (32 GB and no pagefile, with other sessions running heavy jobs). The
 argv-and-pool shell (A010); the measures and the report are pure src.
