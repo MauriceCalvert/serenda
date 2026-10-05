@@ -119,7 +119,9 @@ one is, so everything downstream is the sweep's own code, unchanged (operator re
   and certification, ranked per COUNTERSUBJECT (`subject_dcp_result_rank.rank_countersubjects`).
   `subject_dcp_import_layer.py` -- CS2 over this import's rows, via the sinfonia sweep's own
   per-survivor task. `subject_dcp_import_write.py` -- the MERGE into the accumulating imported
-  tree. `subject_dcp_import_run.py` -- the shell that wires them and reports.
+  tree. `subject_dcp_import_run.py` -- the shell that wires them and reports. The skeletons and the
+  CS2 rows are independent, so both run on `subject_dcp_in_order.in_order` (a process pool, `--workers`,
+  gathered in index order so the ranking is the serial run's).
 
 **Keep-modules (relocated from the old engine, Phase 2)**
 

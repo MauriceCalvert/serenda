@@ -27,12 +27,18 @@ imported subject will almost always list as `ordinary`. What it gets is a certif
 and answer, which is what a piece needs to play it.
 """
 import dataclasses
+import functools
 import logging
+from bisect import bisect_right
+from fractions import Fraction
+from itertools import accumulate
 
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
+from counterpoint.span_windows import window_bars
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_bridge import (
     arrival_degrees_for, frozen_subject_pairs, resolve_slots)
+from subject_generator.subject_dcp_in_order import in_order
 from subject_generator.subject_dcp_pool import enumerate_sweep_skeletons
 from subject_generator.subject_dcp_result_rank import rank_countersubjects
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
@@ -86,15 +92,36 @@ def _faults(*, subject: Subject, brief: ResolvedBrief,
                             n_bars=brief.subject_length_bars, metre=brief.metre))
 
 
+def slot_onset_degrees(*, subject: Subject, slots: int) -> list[int]:
+    """The subject's degree sounding as each of *slots* equal skeleton slots begins (a bar slot: its downbeat)."""
+    length: Fraction = sum(subject.durations, Fraction(0)) / slots
+    onsets: list[Fraction] = [Fraction(0)] + list(accumulate(subject.durations))[:-1]
+    return [subject.degrees[bisect_right(onsets, length * k) - 1] for k in range(slots)]
+
+
+def holds_its_onsets(*, subject: Subject, skeleton: tuple[str, ...]) -> bool:
+    """Every slot's chord holds the subject note sounding as the slot begins."""
+    return all(degree in arrival_degrees_for(numeral) for numeral, degree in zip(
+        skeleton, slot_onset_degrees(subject=subject, slots=len(skeleton))))
+
+
 def admitting_skeletons(*, subject: Subject, brief: ResolvedBrief,
                         harmonic_rhythm: str) -> list[tuple[str, ...]]:
     """Every skeleton this subject can actually be solved over: its last note is a chord tone of
     the final slot (`arrives`) AND every note it carries is one that skeleton's slots can SPELL
     (`subject_import_spelling`). The second is checked HERE, before any solving: a note the
     spelling table cannot offer makes every solve over that skeleton infeasible, so running them
-    costs minutes and reports an empty result that looks like a counterpoint verdict and is not."""
+    costs minutes and reports an empty result that looks like a counterpoint verdict and is not.
+
+    A subject LONGER than Bach's longest mined class (a song tune, `span_windows.window_bars`) is
+    harmonised by its own notes too: every slot's chord holds the note sounding as it begins
+    (`holds_its_onsets`, operator ruling 2026-10-05). An 8-bar frame enumerates over a thousand
+    skeletons and almost none of them fit the tune; a subject no longer than the mined classes keeps
+    the 2026-09-19 rule unchanged, so a downbeat appoggiatura still imports there."""
+    long_subject: bool = window_bars(brief.subject_length_bars) < brief.subject_length_bars
     return [skeleton for skeleton in _skeletons(brief=brief, harmonic_rhythm=harmonic_rhythm)
             if arrives(subject.degrees, arrival_degrees_for(skeleton[-1]))
+            and (not long_subject or holds_its_onsets(subject=subject, skeleton=skeleton))
             and not _faults(subject=subject, brief=brief, skeleton=skeleton)]
 
 
@@ -123,27 +150,45 @@ def skeleton_refusal(*, subject: Subject, brief: ResolvedBrief, harmonic_rhythm:
             f"respell or remove those notes, or import in a key whose scale contains them")
 
 
+def solve_skeleton(
+    index: int, *, subject: Subject, brief: ResolvedBrief, skeletons: list[tuple[str, ...]],
+    seed: int, draws: int,
+) -> tuple[int, list[DcpSubjectResult]]:
+    """The certified survivors of skeleton *index* (a process-pool task: module-level, so it
+    pickles). Returns its collected-pair count beside them."""
+    skeleton: tuple[str, ...] = skeletons[index]
+    pairs: list[GeneratedSubjectPair] = frozen_subject_pairs(
+        brief=brief, subject=subject, skeleton=list(skeleton), seed=seed + index,
+        per_mode_limit=draws)
+    unit: tuple[str, int, int] = (brief.mode, brief.opening_degree, seed + index)
+    survivors: list[DcpSubjectResult] = []
+    for ordinal, pair in enumerate(pairs):
+        # restrike_max None: R1 caps the library sweep only; an imported subject's countersubjects are exempt.
+        result: DcpSubjectResult | None = evaluate_pair(
+            pair=pair, brief=brief, seed=seed + index, restrike_max=None)
+        if result is not None:
+            survivors.append(dataclasses.replace(
+                result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
+    return len(pairs), survivors
+
+
 def solve_imported(
     *, subject: Subject, brief: ResolvedBrief, skeletons: list[tuple[str, ...]], seed: int,
+    workers: int = 1,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """Every certified survivor of the imported subject over *skeletons*, ranked. Returns the
-    collected-pair tally (for the manifest header) beside them."""
+    collected-pair tally (for the manifest header) beside them. The skeletons are independent, so
+    they solve on *workers* processes; each keeps its own seed and the results are gathered in
+    skeleton order, so the ranking is the serial run's whatever the worker count."""
+    draws: int = draws_per_skeleton(skeletons=len(skeletons))
+    task = functools.partial(solve_skeleton, subject=subject, brief=brief, skeletons=skeletons,
+                             seed=seed, draws=draws)
     collected: int = 0
     survivors: list[DcpSubjectResult] = []
-    draws: int = draws_per_skeleton(skeletons=len(skeletons))
-    for index, skeleton in enumerate(skeletons):
-        pairs: list[GeneratedSubjectPair] = frozen_subject_pairs(
-            brief=brief, subject=subject, skeleton=list(skeleton), seed=seed + index,
-            per_mode_limit=draws)
-        collected += len(pairs)
-        unit: tuple[str, int, int] = (brief.mode, brief.opening_degree, seed + index)
-        for ordinal, pair in enumerate(pairs):
-            # restrike_max None: R1 caps the library sweep only; an imported subject's countersubjects are exempt.
-            result: DcpSubjectResult | None = evaluate_pair(
-                pair=pair, brief=brief, seed=seed + index, restrike_max=None)
-            if result is not None:
-                survivors.append(dataclasses.replace(
-                    result, skeleton=tuple(skeleton), unit=unit, ordinal=ordinal))
+    for skeleton, (n_pairs, found) in zip(skeletons, in_order(
+            task=task, count=len(skeletons), workers=workers)):
+        collected += n_pairs
+        survivors.extend(found)
         _logger.info("skeleton %s: %d pairs, %d certified so far",
-                     list(skeleton), len(pairs), len(survivors))
+                     list(skeleton), n_pairs, len(survivors))
     return collected, rank_countersubjects(results=survivors)

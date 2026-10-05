@@ -53,6 +53,7 @@ from blas_caps import cap_blas_threads
 # tools do; setdefault so an operator override wins.
 cap_blas_threads()
 
+from q1_compose import DEFAULT_BUDGET
 from subject_generator.subject_dcp_import_run import run_import
 
 
@@ -104,6 +105,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--demos", type=int, default=8,
                         help="how many top-ranked rows to render as .mid/.note/.pdf (default: 8)")
     parser.add_argument("--tempo", type=int, default=110, help="demo tempo BPM (default: 110)")
+    parser.add_argument("--workers", type=int, default=DEFAULT_BUDGET,
+                        help="processes the independent skeletons (and CS2 rows) solve on; the "
+                             "result is the serial run's whatever the count (default: "
+                             f"{DEFAULT_BUDGET}, the operator's hardwired count). Heavy: run it "
+                             "under tools\\machine_lock.py")
     return parser
 
 
@@ -113,7 +119,7 @@ def main() -> None:
         midi=args.midi, key=args.key, name=args.name, metre=args.metre, bars=args.bars,
         harmonic_rhythm=args.harmonic_rhythm, head_notes=args.head_notes, voices=args.voices,
         demos=args.demos, tempo=args.tempo, layer_rows=args.layer_rows,
-        invertible=args.invertible,
+        invertible=args.invertible, workers=args.workers,
     )
 
 

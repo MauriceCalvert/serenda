@@ -28,6 +28,7 @@ from counterpoint.cs_build_line import CS_SEAT, degree_of, line_tones
 from counterpoint.cs_build_rhythm import CsBeat
 from counterpoint.cs_build_state import LineState
 from counterpoint.cs_build_table import BEAT_SLOTS, CsFigureTable
+from counterpoint.span_windows import SpanWindow
 
 _VERTICAL_GROUP: dict[int, str] = {0: "unison-octave", 3: "third", 4: "third", 8: "sixth", 9: "sixth", 7: "fifth",
                                    5: "fourth", 6: "tritone", 1: "second-seventh", 2: "second-seventh",
@@ -105,15 +106,17 @@ def _place_beat(*, line: LineState, struck: CsBeat, arrival_degrees: frozenset[i
 
 
 def walk(*, subject: list[Tone], beats: list[CsBeat], key: str, metre: tuple[int, int],
-         arrival_degrees: frozenset[int], table: CsFigureTable, span_bound: int, restrike_max: int | None,
+         arrival_degrees: frozenset[int], table: CsFigureTable, span_windows: tuple[SpanWindow, ...],
+         restrike_max: int | None,
          rng: random.Random) -> tuple[list[int], list[int]] | None:
-    """The countersubject's positions and note lengths (cells) over *beats*, within *span_bound* diatonic steps and at
-    most *restrike_max* re-strikes (None: uncapped), or None when a beat admits nothing."""
+    """The countersubject's positions and note lengths (cells) over *beats*, keeping every one of *span_windows*
+    (`counterpoint.span_windows`) and at most *restrike_max* re-strikes (None: uncapped), or None when a beat admits
+    nothing."""
     attacks: list[int] = [onset for beat in beats for onset in beat.onsets]
     total: int = len(beats) * BEAT_SLOTS
     cells: list[int] = [b - a for a, b in zip(attacks, attacks[1:])] + [total - attacks[-1]]
-    line: LineState = LineState(subject=subject, cells=cells, key=key, metre=metre, span_bound=span_bound,
-                                restrike_max=restrike_max)
+    line: LineState = LineState(subject=subject, attacks=attacks, cells=cells, key=key, metre=metre,
+                                span_windows=span_windows, restrike_max=restrike_max)
     for beat in beats:
         if beat.onsets and not _place_beat(line=line, struck=beat, arrival_degrees=arrival_degrees, table=table,
                                            rng=rng):

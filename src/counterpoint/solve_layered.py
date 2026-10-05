@@ -49,7 +49,7 @@ from counterpoint.law_leading_tone import add_leading_tone
 from counterpoint.law_parallels import add_parallel_perfect
 from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
-from counterpoint.law_span import add_line_span
+from counterpoint.law_span import add_span_windows
 from counterpoint.melodic import build_melodic
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel, build_grid
@@ -59,7 +59,7 @@ from counterpoint.rhythm_answer import countersubject_durations
 from counterpoint.rhythm_draw import close_cap_cells
 from counterpoint.solve_class import shadow_family, solve_lexicographic
 from counterpoint.solve_register import shared_domain, stack_ranges
-from counterpoint.span_draw import draw_span_bound
+from counterpoint.span_windows import SpanWindow, draw_span_windows, line_onsets
 from counterpoint.vertical import Verticals, build_verticals
 from theory.harmony_scale import parse_key
 
@@ -81,14 +81,15 @@ class FrozenVoice:
 
 
 def _draw_cs2(*, frame: SolveFrame, rng: random.Random, window: DurationWindow, subject: FrozenVoice,
-              cs1: FrozenVoice) -> tuple[list[Fraction], int]:
+              cs1: FrozenVoice) -> tuple[list[Fraction], tuple[SpanWindow, ...]]:
     """CS2's rhythm -- answering the subject and keeping clear of CS1's beat patterns too
-    (`rhythm_answer.countersubject_durations`), closing with the subject -- and the span bound drawn for a line of its
-    note count."""
+    (`rhythm_answer.countersubject_durations`), closing with the subject -- and the span windows drawn for a line of
+    its note count (`span_windows`: one, the whole line, unless the subject outruns Bach's longest class)."""
     durations: list[Fraction] = countersubject_durations(
         subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
         window=window, rng=rng, avoid=tuple(cs1.durations))
-    return durations, draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
+    return durations, draw_span_windows(rng=rng, n_bars=frame.n_bars, bar=Fraction(*frame.metre),
+                                        onsets=line_onsets(durations))
 
 
 def _seat_pair(*, frame: SolveFrame, subject: FrozenVoice, cs1: FrozenVoice) -> list[Seat]:
@@ -129,7 +130,7 @@ def _new_pair_terms(*, gm: GridModel, md: Melodic,
 
 
 def _draw_model(*, frame: SolveFrame, seats: list[Seat], subject: FrozenVoice, cs1: FrozenVoice,
-                durations: list[Fraction], bound: int, restrike_max: int | None,
+                durations: list[Fraction], windows: tuple[SpanWindow, ...], restrike_max: int | None,
                 distances: tuple[int, int]) -> tuple[GridModel, Verticals, Melodic]:
     """One CS2 draw's fresh model on *frame* (its preference objective posted) and its (S, CS2) verticals."""
     gm: GridModel = build_grid(frame=frame)
@@ -138,7 +139,7 @@ def _draw_model(*, frame: SolveFrame, seats: list[Seat], subject: FrozenVoice, c
     add_frozen_voice(gm, 0, durations=subject.durations, seat=seats[0])
     add_frozen_voice(gm, 1, durations=cs1.durations, seat=seats[1])
     add_attack_pattern(gm=gm, v=VOICE_CS2, durations=durations)
-    add_line_span(gm=gm, v=VOICE_CS2, bound=bound)
+    add_span_windows(gm=gm, v=VOICE_CS2, windows=windows)
     add_restrike_cap(gm=gm, md=md, v=VOICE_CS2, cap=restrike_max)
     # CS2 is the one freely-spelled voice; S and CS1 keep their library-certified spelling
     # (law_leading_tone clause C spans only the pairs with CS2). A minor frame only.
@@ -182,11 +183,11 @@ def solve_layered(
     out: list[SolvedPair] = []
     minor: bool = parse_key(frame.key)[1] == "minor"
     for _ in range(limit):
-        durations, bound = _draw_cs2(frame=frame, rng=rng, window=cs_window, subject=subject, cs1=cs1)
+        durations, windows = _draw_cs2(frame=frame, rng=rng, window=cs_window, subject=subject, cs1=cs1)
         draw_frame: SolveFrame = replace(cs_frame, voice_ranges=stack_ranges(
-            frozen=seats, bound=bound, domain=shared_domain(frame)))
+            frozen=seats, bound=max(w.bound for w in windows), domain=shared_domain(frame)))
         build = partial(_draw_model, frame=draw_frame, seats=seats, subject=subject, cs1=cs1, durations=durations,
-                        bound=bound, restrike_max=restrike_max, distances=distances)
+                        windows=windows, restrike_max=restrike_max, distances=distances)
         solved: SolvedPair | None = solve_lexicographic(
             build=build, families=(shadow_family(hi=0, lo=VOICE_CS2),) if price_shadow else ())
         if solved is not None:

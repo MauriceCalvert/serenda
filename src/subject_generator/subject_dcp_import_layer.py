@@ -6,6 +6,7 @@ operator's second imported subject would erase the first. So this drives the sam
 task (`subject_dcp_pool.layer_one`) over this import's rows alone, with the same distances and
 draw budget, and merges the result exactly as the 2-voice import does.
 """
+import functools
 import logging
 from pathlib import Path
 
@@ -14,6 +15,7 @@ import yaml
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
 from subject_generator.subject_dcp_import_write import IMPORT_STEM_PREFIX
 from subject_generator.subject_dcp_layered import LAYERED_DISTANCES, LAYERED_DRAW_LIMIT
+from subject_generator.subject_dcp_in_order import in_order
 from subject_generator.subject_dcp_pool import layer_one
 from subject_generator.subject_dcp_result_rank import rank_countersubjects
 from subject_generator.subject_dcp_search import DcpSubjectResult
@@ -41,21 +43,31 @@ def rows_of_import(*, frame_dir: Path, name: str, limit: int) -> list[dict]:
     return rows if limit <= 0 else rows[:limit]
 
 
+def layer_row(
+    index: int, *, rows: list[dict], metre: tuple[int, int], bars: int, harmonic_rhythm: str,
+) -> tuple[int, list[DcpSubjectResult]]:
+    """CS2 layered onto row *index* (a process-pool task: module-level, so it pickles)."""
+    # restrike_max None: R1 caps the library sweep only; an imported pair's third line is exempt.
+    return layer_one(
+        _IMPORT_LAYER_SEED_BASE + index, rows[index], length_bars=bars, metre=metre,
+        harmonic_rhythm=harmonic_rhythm, distances=LAYERED_DISTANCES,
+        limit=LAYERED_DRAW_LIMIT, restrike_max=None, price_shadow=False)
+
+
 def layer_import(
     *, frame_dir: Path, name: str, metre: tuple[int, int], bars: int, harmonic_rhythm: str,
-    rows: int,
+    rows: int, workers: int = 1,
 ) -> tuple[int, list[DcpSubjectResult]]:
     """Every admitted TRIPLE over this import's rows, ranked per countersubject pair. Returns the
     candidate-triple tally beside them; empty survivors is an honest outcome, not an error --
-    a subject and countersubject admitting no clean third line simply have none."""
+    a subject and countersubject admitting no clean third line simply have none. The rows are
+    independent, so they layer on *workers* processes, gathered in row order (the serial result)."""
     collected: int = 0
     survivors: list[DcpSubjectResult] = []
-    for index, row in enumerate(rows_of_import(frame_dir=frame_dir, name=name, limit=rows)):
-        # restrike_max None: R1 caps the library sweep only; an imported pair's third line is exempt.
-        pairs, admitted = layer_one(
-            _IMPORT_LAYER_SEED_BASE + index, row, length_bars=bars, metre=metre,
-            harmonic_rhythm=harmonic_rhythm, distances=LAYERED_DISTANCES,
-            limit=LAYERED_DRAW_LIMIT, restrike_max=None, price_shadow=False)
+    picked: list[dict] = rows_of_import(frame_dir=frame_dir, name=name, limit=rows)
+    task = functools.partial(layer_row, rows=picked, metre=metre, bars=bars,
+                             harmonic_rhythm=harmonic_rhythm)
+    for row, (pairs, admitted) in zip(picked, in_order(task=task, count=len(picked), workers=workers)):
         collected += pairs
         survivors.extend(admitted)
         _logger.info("row %s: %d candidate triple(s), %d admitted",

@@ -38,6 +38,7 @@ from counterpoint.gesture_compose import compose_subject
 from counterpoint.gesture_rhythm import RhythmSource
 from counterpoint.subject_library_compose import compose_batch
 from counterpoint.line_restrikes import restrikes
+from counterpoint.span_windows import SpanWindow
 
 # C major in the gate's seat: (diatonic position, MIDI).
 _NOTE: dict[str, tuple[int, int]] = {
@@ -491,7 +492,8 @@ def check_every_constructed_line_closes_with_its_subject() -> None:
 def _line_under_held_c5(restrike_max: int | None) -> LineState:
     """A countersubject of four crotchets under a whole-bar C5: A4, a third below, may repeat freely in the
     envelope, so only the re-strike cap can refuse a repeat."""
-    return LineState(subject=[_t(0, 16, "C5")], cells=[4, 4, 4, 4], key="C", metre=(4, 4), span_bound=7,
+    return LineState(subject=[_t(0, 16, "C5")], attacks=[0, 4, 8, 12], cells=[4, 4, 4, 4], key="C", metre=(4, 4),
+                     span_windows=(SpanWindow(start=Fraction(0), end=Fraction(1), bound=7),),
                      restrike_max=restrike_max)
 
 

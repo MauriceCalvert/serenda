@@ -1,0 +1,18 @@
+{
+  "source": "data/counterpoint/imported/_sources/scarborough4.mid",
+  "source_sha256": "cf9e224003b48fc66b0cc164f74060f76f3622559f83108f9950e79a3e3c7a32",
+  "frame": {
+    "metre": [
+      3,
+      4
+    ],
+    "bars": 8,
+    "harmonic_rhythm": "bar",
+    "invertible": false
+  },
+  "subject_source": {
+    "product": "imported",
+    "source": "scarborough8"
+  },
+  "rows": 1
+}

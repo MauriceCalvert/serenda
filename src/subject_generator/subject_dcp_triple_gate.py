@@ -27,7 +27,7 @@ from subject_generator.subject_dcp_rhythm_life import (
     count_rhythm_changes,
     dovetail_score,
 )
-from counterpoint.span_draw import span_ceiling
+from counterpoint.span_windows import windowed_ceiling
 from subject_generator.subject_dcp_statement_gate import (
     cs_meets_onsets_per_bar,
     statement_pair_faults,
@@ -81,7 +81,7 @@ def _cs2_statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, re
     role against CS2 below it."""
     assert pair.cs2_pitch_levels is not None and pair.cs2_durations is not None
     cs2_span: int = max(pair.cs2_pitch_levels) - min(pair.cs2_pitch_levels)
-    if cs2_span > span_ceiling(brief.subject_length_bars):
+    if cs2_span > windowed_ceiling(brief.subject_length_bars):
         return False
     if restrike_max is not None and restrikes(pair.cs2_pitch_levels, pair.cs2_alteration) > restrike_max:
         return False

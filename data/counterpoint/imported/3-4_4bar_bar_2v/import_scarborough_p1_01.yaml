@@ -1,0 +1,32 @@
+# DCP catalogue entry -- seed 10, Am. Derived tables (cells/chaining/vertical) are rebuilt at instantiation.
+frame: {metre: [3, 4], bars: 4, harmonic_rhythm: bar, mode: minor}
+home_key: Am
+seed: 10
+
+subject:
+  degrees: [1, 1, 5, 5, 2, 3, 2, 1]
+  durations: ['1/2', '1/4', '1/2', '1/4', '3/8', '1/8', '1/4', '3/4']
+  pitch_levels: [0, 0, 4, 4, 1, 2, 1, 0]
+  kopfmotiv_notes: 6
+  fortspinnung_notes: 7
+counter_subject:
+  degrees: [6, 6, 7, 7, 6, 5, 4, 3, 5, 6, 6, 7, 1, 7, 7, 6, 5, 6, 7, 1, 7, 7, 6, 5, 4, 3]
+  durations: ['1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '3/16', '3/16', '1/16', '1/16', '1/8', '1/16', '1/16', '3/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/8', '1/16', '1/16', '3/16', '1/8', '3/4']
+  pitch_levels: [0, 0, 1, 1, 0, -1, -2, -3, -1, 0, 0, 1, 2, 1, 1, 0, -1, 0, 1, 2, 1, 1, 0, -1, -2, -3]
+  alteration: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0]
+  rhythm: {changes: 11, dovetail: 26}
+
+answer:
+  optimal: tonal
+  degrees: [5, 5, 1, 1, 6, 7, 6, 5]
+  mutations: [[2, -1], [3, -1]]
+  alternative: real
+
+harmonic_skeleton: ['i', 'VI', 'iv', 'VI']
+invertible_at: [8, 10, 12]
+inversion_shifts:
+  - {distance: 8, diatonic_shift: 14}
+  - {distance: 10, diatonic_shift: 16}
+  - {distance: 12, diatonic_shift: 11}
+stretto_offsets: []
+inversion_stretto_offsets: []

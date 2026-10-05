@@ -18,7 +18,11 @@ counts the whole line, which is therefore within the cap. `restrike_max` is REQU
 common.constants.LIBRARY_LINE_RESTRIKE_MAX; an imported subject's countersubjects and the compose-time inversion
 counter-line pass None, which caps nothing.
 """
+from fractions import Fraction
+
 from counterpoint.cs_build_clash import FREE, Departure
+from counterpoint.cs_build_rhythm import CELL
+from counterpoint.span_windows import SpanWindow
 from counterpoint.cs_build_envelope import admit
 from counterpoint.cs_build_line import line_tones
 from counterpoint.cs_build_tone import Tone
@@ -28,12 +32,18 @@ from counterpoint.line_restrikes import restrikes
 class LineState:
     """A countersubject being walked against a frozen subject."""
 
-    def __init__(self, *, subject: list[Tone], cells: list[int], key: str, metre: tuple[int, int],
-                 span_bound: int, restrike_max: int | None) -> None:
-        assert span_bound >= 0, f"a span bound is a non-negative step count, got {span_bound}"
+    def __init__(self, *, subject: list[Tone], attacks: list[int], cells: list[int], key: str, metre: tuple[int, int],
+                 span_windows: tuple[SpanWindow, ...], restrike_max: int | None) -> None:
+        assert span_windows and all(w.bound >= 0 for w in span_windows), (
+            f"a line keeps at least one span window of non-negative bound, got {span_windows}")
+        assert len(attacks) == len(cells), f"{len(attacks)} attacks for {len(cells)} note lengths"
         assert restrike_max is None or restrike_max >= 0, (
             f"a re-strike cap is a non-negative note count or None, got {restrike_max}")
-        self.subject, self.cells, self.key, self.metre, self.span_bound = subject, cells, key, metre, span_bound
+        self.subject, self.cells, self.key, self.metre = subject, cells, key, metre
+        # Each window as [lo, hi) 16th cells and its bound; a note belongs to every window it sounds in.
+        self.windows: list[tuple[Fraction, Fraction, int]] = [
+            (w.start / CELL, w.end / CELL, w.bound) for w in span_windows]  # lawcheck: L028 time over the 16th cell, a same-unit coordinate conversion
+        self.onsets: list[int] = attacks
         self.restrike_max: int | None = restrike_max
         self.positions: list[int] = []
         self.departures: list[Departure] = []
@@ -42,9 +52,13 @@ class LineState:
         return len(self.cells) - len(self.positions)
 
     def _within_bounds(self, placed: list[int]) -> bool:
-        """The placed line keeps the draft's span bound and, when capped, re-strikes at most `restrike_max` notes."""
-        if max(placed) - min(placed) > self.span_bound:
-            return False
+        """The placed line keeps every span window's bound (a whole-line draft has one window) and, when capped,
+        re-strikes at most `restrike_max` notes."""
+        for lo, hi, bound in self.windows:
+            inside: list[int] = [p for p, on, length in zip(placed, self.onsets, self.cells)
+                                 if on < hi and on + length > lo]
+            if inside and max(inside) - min(inside) > bound:
+                return False
         return self.restrike_max is None or restrikes(placed, None) <= self.restrike_max
 
     def place(self, pos: int) -> bool:

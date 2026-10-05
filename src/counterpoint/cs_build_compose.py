@@ -31,7 +31,7 @@ from counterpoint.cs_build_rhythm import draw_rhythm
 from counterpoint.cs_build_table import CsFigureTable
 from counterpoint.law_close import closes
 from counterpoint.cs_build_walk import walk
-from counterpoint.span_draw import draw_span_bound
+from counterpoint.span_windows import SpanWindow, draw_span_windows
 
 
 @dataclass(frozen=True)
@@ -60,10 +60,11 @@ def compose_countersubject(*, subject: Subject, arrival_degrees: frozenset[int],
     for _ in range(attempts):
         beats = draw_rhythm(subject_durations=subject.durations, metre=subject.metre, n_bars=int(bars),
                             table=table, rng=rng)
-        span_bound: int = draw_span_bound(rng=rng, n_bars=int(bars),
-                                          notes=sum(len(beat.onsets) for beat in beats))
+        span_windows: tuple[SpanWindow, ...] = draw_span_windows(
+            rng=rng, n_bars=int(bars), bar=Fraction(*subject.metre),
+            onsets=[CELL * onset for beat in beats for onset in beat.onsets])
         placed = walk(subject=tones, beats=beats, key=subject.home_key, metre=subject.metre,
-                      arrival_degrees=arrival_degrees, table=table, span_bound=span_bound,
+                      arrival_degrees=arrival_degrees, table=table, span_windows=span_windows,
                       restrike_max=restrike_max, rng=rng)
         if placed is None:
             continue

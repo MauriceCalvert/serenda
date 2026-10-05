@@ -45,7 +45,7 @@ from subject_generator.subject_dcp_rhythm_life import (
     DOVETAIL_WEIGHT,
     RHYTHM_VARIETY_WEIGHT,
 )
-from counterpoint.span_draw import span_ceiling
+from counterpoint.span_windows import windowed_ceiling
 from counterpoint.stretto_tail import companion_line
 from theory.harmony_degrees import answer_pitch_levels
 from subject_generator.subject_dcp_statement_gate import (
@@ -160,12 +160,13 @@ class DcpSubjectResult:
 
 def _statement_clean(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, restrike_max: int | None) -> bool:
     """The production pair gate: the countersubject span law's ceiling -- the widest span Bach wrote over
-    a subject this long (counterpoint.span_draw, counterpoint_solver_legal_set.md sec 20) -- and, in the
+    a subject this long, or over his longest for an import past it (counterpoint.span_windows,
+    counterpoint_solver_legal_set.md sec 20) -- and, in the
     library sweep, CS1's re-strike cap (R1; None reads no cap), plus the D013/R015 statement walk in every
     journey mode. The subject's own compass is its composer's law (counterpoint.gesture_legal), and its re-strikes
     its library composer's refusal: the subject line is not read here."""
     cs_span: int = max(pair.cs1_pitch_levels) - min(pair.cs1_pitch_levels)
-    if cs_span > span_ceiling(brief.subject_length_bars):
+    if cs_span > windowed_ceiling(brief.subject_length_bars):
         return False
     if restrike_max is not None and restrikes(pair.cs1_pitch_levels, pair.cs1_alteration) > restrike_max:
         return False

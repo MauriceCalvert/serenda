@@ -22,7 +22,8 @@ The range is derived from what that register-free stack needs, so no law is ever
    the octave below, because the literal-interval laws (the exposed second, the dissonance's third below)
    can refuse the nearest where the next is clean: two octaves plus its width.
 
-A countersubject's width is the widest a line of the span law's ceiling (`span_draw.span_ceiling`) can sound,
+A countersubject's width is the widest a line of the span law's ceiling (`span_windows.windowed_ceiling`: the
+subject's length class, or Bach's longest for an import past it) can sound,
 so the domain follows the corpus and never the other way round. The range is centred on the middle of the
 MIDI compass; absolute pitch is irrelevant to a row, which records none.
 
@@ -39,7 +40,7 @@ from counterpoint.counterpoint_spelling import MIDI_HI, MIDI_LO
 from counterpoint.frame import SolveFrame
 from counterpoint.gesture_legal import AMBITUS_CAP_ST
 from counterpoint.law_freeze import Seat
-from counterpoint.span_draw import span_ceiling
+from counterpoint.span_windows import windowed_ceiling
 
 _OCTAVE: int = 12
 _DIATONIC_OCTAVE: int = 7
@@ -61,7 +62,7 @@ def neutral_voice_ranges(*, n_voices: int, n_bars: int) -> dict[int, tuple[int, 
     """The one concert-MIDI range every voice of an *n_voices* sweep solve over an *n_bars* subject shares: the
     top line frozen, the lines under it frozen, the bottom line free."""
     assert n_voices >= 2, f"a sweep solve seats a frozen line over the line it solves, got {n_voices} voice(s)"
-    width: int = line_width_semitones(span_ceiling(n_bars))
+    width: int = line_width_semitones(windowed_ceiling(n_bars))
     frozen_below: int = n_voices - 2
     depth: int = (_OCTAVE + AMBITUS_CAP_ST + frozen_below * (_OCTAVE + width)
                   + _FREE_PLACEMENTS * _OCTAVE + width)

@@ -46,7 +46,7 @@ from counterpoint.law_close import add_final_chord
 from counterpoint.law_freeze import Seat, add_frozen_voice, seat_top
 from counterpoint.law_restrike import add_restrike_cap
 from counterpoint.law_rhythm import add_attack_pattern
-from counterpoint.law_span import add_line_span
+from counterpoint.law_span import add_span_windows
 from counterpoint.laws import build_legal_model
 from counterpoint.melodic_types import Melodic
 from counterpoint.model_grid import GridModel
@@ -57,7 +57,7 @@ from counterpoint.solve_layered import FrozenVoice
 from counterpoint.solve_register import shared_domain, stack_ranges
 from counterpoint.vertical import Verticals
 from theory.harmony_scale import parse_key
-from counterpoint.span_draw import draw_span_bound
+from counterpoint.span_windows import SpanWindow, draw_span_windows, line_onsets
 
 
 def solve_frozen_subject(
@@ -88,17 +88,19 @@ def solve_frozen_subject(
         durations: list[Fraction] = countersubject_durations(
             subject_durations=subject.durations, metre=frame.metre, n_bars=frame.n_bars, budget=frame.span_end,
             window=cs_window, rng=rng)
-        bound: int = draw_span_bound(rng=rng, n_bars=frame.n_bars, notes=len(durations))
+        windows: tuple[SpanWindow, ...] = draw_span_windows(
+            rng=rng, n_bars=frame.n_bars, bar=Fraction(*frame.metre), onsets=line_onsets(durations))
 
-        def build(durations: list[Fraction] = durations, bound: int = bound
+        def build(durations: list[Fraction] = durations, windows: tuple[SpanWindow, ...] = windows
                   ) -> tuple[GridModel, Verticals, Melodic]:
-            """This draw's model (its drawn rhythm and span bound), every law on it, no objective."""
+            """This draw's model (its drawn rhythm and span windows), every law on it, no objective."""
             gm, vt, md = build_legal_model(replace(cs_frame, voice_ranges=stack_ranges(
-                frozen=[seat], bound=bound, domain=shared_domain(frame))), leading_tone_voices=(VOICE_COUNTERSUBJECT,))
+                frozen=[seat], bound=max(w.bound for w in windows), domain=shared_domain(frame))),
+                leading_tone_voices=(VOICE_COUNTERSUBJECT,))
             add_final_chord(gm)
             add_frozen_voice(gm, 0, durations=subject.durations, seat=seat)
             add_attack_pattern(gm=gm, v=VOICE_COUNTERSUBJECT, durations=durations)
-            add_line_span(gm=gm, v=VOICE_COUNTERSUBJECT, bound=bound)
+            add_span_windows(gm=gm, v=VOICE_COUNTERSUBJECT, windows=windows)
             add_restrike_cap(gm=gm, md=md, v=VOICE_COUNTERSUBJECT, cap=restrike_max)
             return gm, vt, md
 

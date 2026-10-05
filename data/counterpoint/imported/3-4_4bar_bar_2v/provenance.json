@@ -1,0 +1,18 @@
+{
+  "source": "data/counterpoint/imported/_sources/scarborough_p2.mid",
+  "source_sha256": "10379c659043db778143c419faf56e9e5cbe212bd9fe7b23e6884e0fbcbc6396",
+  "frame": {
+    "metre": [
+      3,
+      4
+    ],
+    "bars": 4,
+    "harmonic_rhythm": "bar",
+    "invertible": true
+  },
+  "subject_source": {
+    "product": "imported",
+    "source": "scarborough_p2"
+  },
+  "rows": 230
+}

@@ -1,5 +1,5 @@
-## sourceFile engraved lead sheet (image) -- Scarborough Fair (trad.), opening phrase
-## notes 8
+## sourceFile engraved lead sheet (image) -- Scarborough Fair (trad.), phrases 1-2; phrase 2 (bars 5-8) from the abcnotation.com Dupont Music Circle transcription, E dorian transposed to D
+## notes 16
 ## polyphony 1
 ## inferpitch D
 ## infermode dorian
@@ -18,3 +18,11 @@ offset,midi,duration,track,length,bar,beat,pitch,lyric
 1.875,65,0.125,1,,3,2.5,F4,bo
 2,64,0.25,1,,3,3,E4,rough
 2.25,62,0.75,1,,4,1,D4,Fair
+3.25,69,0.25,1,,5,2,A4,Pars
+3.5,72,0.25,1,,5,3,C5,ley
+3.75,74,0.5,1,,6,1,D5,sage
+4.25,72,0.25,1,,6,3,C5,rose
+4.5,69,0.25,1,,7,1,A4,ma
+4.75,71,0.25,1,,7,2,B4,ry
+5,67,0.25,1,,7,3,G4,and
+5.25,69,0.75,1,,8,1,A4,thyme

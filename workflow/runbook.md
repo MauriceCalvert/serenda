@@ -888,13 +888,17 @@ piece can be composed on it like any library subject. The subject is FROZEN, exa
 one is; only the countersubject is solved, so your line comes back note for note.
 
 ```
-.venv\Scripts\python.exe tools\dcp_subject_import.py --midi d:\subjects\mine.mid --key C --name mine
+.venv\Scripts\python.exe tools\machine_lock.py run --label "import mine" -- .venv\Scripts\python.exe tools\dcp_subject_import.py --midi data\counterpoint\imported\_sources\mine.mid --key C --name mine
 ```
 
-`--key` is the key the `.mid` was written in (major is the bare root, minor appends `m`); the
-stored subject is keyless. Add `--voices 3` for CS2, `--head-notes N` to say where the head ends
-(it decides whether the answer comes out tonal or real), `--bars N` if the derived bar count is
-wrong, `--demos N` for how many to render and hear.
+The `.mid` must sit in `data\counterpoint\imported\_sources\` (an out-of-repo path is refused, so the
+row stays reproducible). `--key` is the key the `.mid` was written in (major is the bare root, minor
+appends `m`); the stored subject is keyless. Add `--voices 3` for CS2, `--head-notes N` to say where
+the head ends (it decides whether the answer comes out tonal or real), `--bars N` if the derived bar
+count is wrong, `--demos N` for how many to render and hear. The skeletons the subject admits, and
+the rows CS2 layers onto, are independent, so they solve on `--workers` processes (default the
+hardwired 16; the result is the serial run's whatever the count) -- a pool, so it runs under the
+machine lock as above.
 
 One import writes one subject and a RANKED SHORTLIST of countersubjects for it —
 `import_mine_00` best first — into `data\counterpoint\imported\<frame>\`. Listen to the demos,

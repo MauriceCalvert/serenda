@@ -94,7 +94,7 @@ def read_subject(
 def import_one_frame(
     *, imported: ImportedSubject, name: str, harmonic_rhythm: str, invertible: bool,
     source_path: Path,
-    demos: int, tempo: int,
+    demos: int, tempo: int, workers: int,
 ) -> Path:
     """Solve, rank and merge one FRAME KIND of this subject; returns the frame folder written."""
     brief = import_brief(subject=imported.subject, bars=imported.bars,
@@ -106,7 +106,8 @@ def import_one_frame(
     _logger.info("%s frame: %d admitting skeleton(s) %s", "invertible" if invertible else "line",
                  len(skeletons), [list(s) for s in skeletons])
     collected, ranked = solve_imported(
-        subject=imported.subject, brief=brief, skeletons=skeletons, seed=_IMPORT_SEED)
+        subject=imported.subject, brief=brief, skeletons=skeletons, seed=_IMPORT_SEED,
+        workers=workers)
     assert ranked, (
         f"{collected} countersubject(s) were built against this subject for the "
         f"{'invertible' if invertible else 'line'} frame and NONE certified: every one failed the "
@@ -129,13 +130,13 @@ def import_one_frame(
 def layer_cs2(
     *, imported: ImportedSubject, name: str, harmonic_rhythm: str, frame_dir: Path,
     source_path: Path,
-    layer_rows: int, demos: int, tempo: int,
+    layer_rows: int, demos: int, tempo: int, workers: int,
 ) -> None:
     """Layer CS2 over this import's invertible-frame rows into the `_3v` frame beside them."""
     metre: tuple[int, int] = imported.subject.metre
     triples, ranked = layer_import(frame_dir=frame_dir, name=name, metre=metre,
                                    bars=imported.bars, harmonic_rhythm=harmonic_rhythm,
-                                   rows=layer_rows)
+                                   rows=layer_rows, workers=workers)
     assert ranked, (
         f"{triples} candidate triple(s) and none admitted: this subject and its countersubjects "
         f"carry no clean third line. The 2-voice rows above are written and usable")
@@ -153,15 +154,17 @@ def layer_cs2(
 def run_import(
     *, midi: Path, key: str, name: str, metre: tuple[int, int] | None, bars: int | None,
     harmonic_rhythm: str, head_notes: int | None, voices: int, demos: int, tempo: int,
-    layer_rows: int, invertible: str,
+    layer_rows: int, invertible: str, workers: int,
 ) -> None:
-    """Import *midi* as the subject *name* and write its rows into the imported library."""
+    """Import *midi* as the subject *name* and write its rows into the imported library, solving
+    its independent skeletons (and CS2 rows) on *workers* processes."""
     configure_logging(log_file=None)
     imported: ImportedSubject = read_subject(
         midi=midi, key=key, name=name, metre=metre, bars=bars, head_notes=head_notes)
     written: dict[bool, Path] = {
         kind: import_one_frame(imported=imported, name=name, harmonic_rhythm=harmonic_rhythm,
-                               invertible=kind, demos=demos, tempo=tempo, source_path=midi)
+                               invertible=kind, demos=demos, tempo=tempo, source_path=midi,
+                               workers=workers)
         for kind in FRAME_KINDS[invertible]}
     if voices == 2:
         return
@@ -169,5 +172,5 @@ def run_import(
         "--voices 3 layers CS2 onto the INVERTIBLE frame (a triple needs every pair "
         "octave-invertible), which --invertible false did not write; drop that flag")
     layer_cs2(imported=imported, name=name, harmonic_rhythm=harmonic_rhythm,
-              frame_dir=written[True], layer_rows=layer_rows, demos=demos, tempo=tempo,
+              frame_dir=written[True], layer_rows=layer_rows, demos=demos, tempo=tempo, workers=workers,
               source_path=midi)
