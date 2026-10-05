@@ -594,3 +594,558 @@ S0 (0 notes moved) lands with S1 only, so it is held with it. Code, tests and da
    an interval, not only as semitones).
 6. **The spin's yield** on some subjects (organ_trio C 5 / C 6, trio_sonata C 2 spun 2-3 of 7-8 episodes): the march
    backstop then keeps its held-note frame, which Bob refuses as before.
+
+## 8. The engine port -- FRAGEN as the woven genres' episode engine (2026-10-05, prompt implement_fragen_episodes.md)
+
+He approved the FRAGEN prototype by ear (v3, v4 on organ_trio C 1; `tools/fortspinnung/proto/`). This stage ports its
+ALGORITHM (not its code) into the weave's search, for every woven formation. Revision C's textures (S2-S7) are not
+ported; its byte-identical refactors are kept where FRAGEN needs them (`weave_window_gate`, `weave_gap_stream`).
+
+### 8.1 What generalises, and how
+
+- **Where.** `weave_gap_stream`: on a planned piece (a harmonic grid) EVERY gap between fixed blocks is FRAGEN's and
+  nothing else's (his "fallbacks are illegal", 2026-10-05: the march is no backstop). A gap FRAGEN cannot fill yields
+  no candidate, the search backtracks, and a piece that cannot assemble refuses honestly (the driver's subject
+  substitution). The grid-free path (the certified examples and their tests: no plan, so no harmony to place on) keeps
+  the march; it is a different path, not a ranked backstop.
+- **Geometry** (`weave_fragen_geometry`). The gap is filled END-ANCHORED on the half-bar grid, as the march filled it;
+  its units are whole bars, the first a half bar when the half-bar count is odd (figure P: leader and foundation, the
+  follower enters with A). Chords and roots per half bar come from the plan's grid (`slot_at`,
+  `chord_degrees_in_frame(declared_only=True)`, `degree_of_pc`) in the episode's STATION key; bands are the parts'
+  seating bands widened as the prototype widened them, inside the hard compass.
+- **Cells, chains, pools** (`weave_fragen_cells`, `weave_fragen_pools`): exactly S8 items 1-2 of the prompt, a pure
+  function of the complex, memoised by its material.
+- **Roles** (`weave_fragen_plan`). The FOUNDATION (the formation's, `cx.parts.foundation`) takes the pedal's role in
+  every formation: it never leads and walks a leaping quaver chain (organ trio pedal, trio-sonata and sinfonia bass,
+  fugue4 bass alike). The two upper parts lead in turn (figure A's leader alternates by episode count). Four parts:
+  one more upper part rests through the whole episode (the next entry's where it is an upper part, else the one silent
+  longest). The next entry's lead comes from `entries[k].lead_voice`; with none (the body's end) A's follower rests C.
+- **Harmony / spelling.** The prototype's own minor rule is NOT ported: the block is heard through the weave's
+  alteration channel (`as_heard` -> `weave_alteration.sounded`, the grid's `raised_natural_pcs`), so every part
+  agrees (his bar-19 dissonances were parts deciding separately). Strong-beat chord tones read the slot's DECLARED
+  chord, so a leading tone counts only where the slot raises it.
+- **Gate.** The search's own window gate on the block as heard, plus added `metric_parallels` / `beat_octaves` and any
+  unison (`FragenGate`). Read under the default pair input, as every weave gate is (it is the stricter one on crossing;
+  the formation's final check reads the same parallels).
+- **The join into the next block.** The prototype saw the next entry already placed; in the weave it is placed AFTER
+  the episode. So the block that directly follows a FRAGEN episode (entry or interior cadence) is refused where it adds
+  consecutive perfects across the seam or a part leaps more than a major sixth into it (`seam_faults`, in
+  `weaver_search._try`); the search then takes the episode's next candidate.
+- **Search.** Per figure: leader and foundation pre-selected by placement alone, combined and gated, then the follower;
+  ATTEMPTS reorder the pools by a hash of chain and attempt (deterministic, no RNG -- the prototype shuffled with a seeded
+  RNG, which CLAUDE.md forbids in realisation), each success one candidate in attempt order. The prototype ran its
+  attempts on 16 workers and took the lowest-index success; the engine runs them in order and takes the same one, inside
+  a compose that the screen already runs 16-wide (16 x 16 processes would exhaust memory, see way_of_working). A gap
+  spends at most `_GAP_GATES` gates (one search node each).
+- **Memory.** No chain label is used twice in a piece and no figure opens on the previous figure's opening family, read
+  from the surface's provenance (`fragen.k<episode>.<figure>.<role>.<chain>.<family>`).
+
+### 8.2 Registered prediction (before the confirming compose)
+
+On the screen set (organ_trio C 1/2/5/6, fugue4 C 1, trio_sonata C 2, sinfonia C 1): every seed composes (one refusal in
+eight is the hard stop); 0 errors; every planned episode FRAGEN-spun (no march chunk at all); the episodes add no
+consecutive perfects (`metric_parallels` / `beat_octaves`), episode-internal or at their seams -- the kinds the
+prototype's gate refused; other warning kinds are reported, not gated, as in the prototype (amended after the
+organ_trio C 1 smoke compose, which showed one `exposed_second` in an episode: the prototype gates it no more than the
+engine does; v4 had none by chance); compose time within 2x of before
+(before: the 7-piece batch in 2m40s, organ_trio C 1 ~1m30s). Organ_trio C 1 sounds like v4: multi-cell leader chains,
+the second manual imitating two beats later in A, a leaping quaver pedal, the next entry's part resting in C. Expected
+new warning: `part_never_leads` on the organ pedal (his "the pedal never leads" is the design; Bach's organ-trio pedal
+leads no episode). Every gap moves (> 2% of notes: E011 passes by construction).
+
+### 8.3 Build record and the restructure (2026-10-05)
+
+- **First port (inside the search) REFUSED by his ear and Bob**: "bass is noodling, the connective material is
+  inconsistent, weird rest after the first note of bar 9 [C 6], not what the prototype sounded like". Root cause: the
+  port moved FRAGEN into another CONTEXT -- the search's leftover gaps instead of the plan's episodes, the consort band
+  instead of the episode's planned register, no next entry to land on (hence a seam gate, landing seats and aimed
+  placement that biased the chains and cost 2.5-10x compose time), and the rest pass clipping its notes.
+- **Restructured as the prototype ran** (`weave_fragen_pass`): the search places entries and cadences and fills no gap
+  on a planned piece; FRAGEN then fills each planned episode (its bars, `EpisodeSpec.register`, the grid's roots), the
+  neighbours fixed (a note sounding in is cut at the episode's start, a subject note held), refusing the weave if an
+  episode cannot be spun; the rest pass leaves FRAGEN notes alone; the trace carries one `L2w FRAGEN` line per episode.
+  organ_trio C 1: 0 errors, all 7 episodes spun in 8-573 gates, compose 1m23s (march ~1m30s). Delivered for his ear
+  (FRAGEN_pass_organ_trio_C_1_20261005): "better".
+- **Bob (per voice) on it**: the pedal walks in bars 9-12, 14-16, 21-22, 28-29; loops in 5-6, 19, 23-25; rests bar 7
+  (the prototype's "pedal rests before its own entry"). Measured against Bach's trio bass (trio_continuo.md: 8ths
+  46-86%, steps 33-65%, leaps >= 5 semitones 22-54%): 8ths .85-1.00, but steps .44-.77, leaps .13-.29, a-b-a turns up
+  to .36 -- v4 the same. A fragment-based walking filter (walks + a rooted half bar) made the bar-9 episode
+  unspinnable and the compose looped through subject substitutions: subject cells cannot be made to step between
+  roots and leap at the changes. Reverted.
+
+### 8.4 The walking foundation -- driven by the plan's chords (his "it must walk ... it absolutely mustn't noodle when
+listened to solo ... the bass must provide rhythm ... surely the plan must tell the bass which chords it supports")
+
+In an episode the foundation no longer plays FRAGEN chains: it WALKS the plan's harmony (`weave_fragen_walk`).
+- Rhythm: steady quavers, four per half bar.
+- Each half bar: the chord's ROOT on its half-bar line (the grid's slot); the note on the next beat a chord tone; the
+  off-beat quavers chord tones or passing notes (stepwise in and out); the last quaver steps to, or leaps by a chord
+  tone to, the next root.
+- Never noodles: no repeated note, no turn straight back (a-b-a), any four consecutive notes span at least a fourth.
+- Leaps at the harmony and steps between: per bar two to four leaps of a fourth or more and at least three steps
+  (Bach's 22-54% / 33-65%).
+- Inside the episode's planned pedal register; joins the part's last pitch within a major sixth; lands within a major
+  sixth of its first note after the episode. It walks through every figure, C included (the prototype's "pedal rests
+  before its own entry" is dropped: the bass provides the rhythm).
+- Searched as the leader's partner (the "under" choice): candidates enumerated depth first in a deterministic order,
+  gated with the leader as before.
+
+**Registered prediction** (organ_trio C 1, one compose, then Bob's per-voice read): 0 errors; every episode spun; in
+every episode the pedal has 8ths >= .95, no rest, a-b-a 0, steps .33-.65, leaps >= 5 semitones .22-.54; compose under
+2 min; Bob hears the pedal WALK in every episode (a loop or a stall in an episode ends the attempt). The manuals'
+collisions (bars 7, 23-24) and the planner's recycled entries are not addressed here.
+
+### 8.5 FRAGEN as model and sequence -- the design (2026-10-05; one critique round folded, 8.5.17)
+
+**Verdict.** The pass (S8.3-S8.4) has the right frame and the wrong selector: chains in crc32 order, each figure gated
+by `check_piece`, the first survivor inside 1,500 gates, a refused episode redrawing the subject. The checker chooses
+the music; the blind walk made it worse (walk1-4, s1506: 30 FRAGEN episodes attempted, 16 spun, 14 refused -- 8 after
+412-1,500 gates on parallels and masked resolution, 5 at 0 gates, 1 at 10). This design KEEPS FRAGEN's material
+(multi-cell chains of the subject's head and tail, CS1, CS2; free material allowed) and its P / A / B.. / C form, and
+REPLACES the selector: the plan's chords seat the bass first (a SEAT PLAN per episode); per figure ONE model -- leader
+chain, follower answer, the seats it sounds over -- is the top of a stated lexicographic ranking among the models the
+construction law admits, laid on the plan's own sequence; the bass's connecting quavers are built last against every
+fixed note; the result is VERIFIED once. Every kind the verifier reads is applied while composing by the checker's own
+predicate on the same notes (L017), so a verify fault is a construction defect and asserts. One engine serves all four
+woven genres; what differs is data. Supersedes S8.1's search, S8.2's prediction and S8.4's walk.
+
+#### 8.5.1 What it rests on (this session's reads)
+
+1. The plan's episode harmony is a TRUE sequence where a genre names `episode_sequences`: one bar's two half-bar roots
+   moved by `sequence_offset(step, unit)` (44/44 lapped bars); only the LAST half bar leaves it; dominant_prep is
+   overwritten V/V V/V | V V; no episode modulates (0/590); the sinfonia's links are free walks (`sequence_step` 0).
+   16/88 lapped halves land on a diminished triad.
+2. Bach's trio bass: quavers .58-.91, leaps of 5+ semitones .29-.33, octaves .10, the ROOT on .40-.60 of half-bar lines.
+   The NOODLE is turning by steps: step-step turns .08 of Bach's pedal turns, a-b-a by step .05 of notes; ours .32 /
+   .15 (v4 .27 / .15), octaves 0. The organ pedal never leads (0/39); the sinfonia/WTC4 bass leads 16/40 and 30/73, in
+   16ths.
+3. Bach's episode bass SEATS (attacked notes on the half-bar lines; organ trios / trio sonatas / sinfonias / WTC4):
+   moves a step .31-.35, a third .17-.22, a fourth-fifth .21-.27, a sixth-seventh .08-.11, an octave+ .06-.09; turns
+   by a sixth or more .35-.44; 3+-bar episodes span their seats p10 16 / 15 / 7 / 9 semitones (p50 19 / 20 / 21 / 12);
+   an upper part sounds the seat's pc at the seat .08-.13; the part above sits 5-21 semitones over it at p10, crossing
+   <= .009. Our circling's recorded root: seats NEAREST ONE ANCHOR (trio_continuo.md S9.5, which refuted spacing and
+   interval prices as cures).
+4. Against two chance nulls, plain at-value borrowing is the signal (E 3.4-7.8); inversion beats chance only in
+   inversion pieces; retrograde, retrograde-inversion and augmentation sit at chance, diminution below it.
+5. R2.6(a): a fourth is consonant only over a third below; a tritone needs treatment. Placement asking only "a chord
+   tone" over a root-position walk faults by construction.
+
+#### 8.5.2 Data
+
+- `Frame` (extends `Geometry`): per half bar the slot (chord, `raised_natural_pcs`) and the LAP TABLE
+  `o(u) = sequence_offset(step=EpisodeSpec.sequence_step, unit=u)`, u counted from the episode's first bar; the unit
+  asserted one bar (the planner derives it from the statement span, `progression_planner._episode_harmony`). `_step`'s
+  near-side fold (+3 every lap where the plan goes 0, 3, -1, 2) goes. Spelling is NOT precomputed: `spell_lines`
+  depends on context (a natural 6 rising into a raised 7, the descent exception, the cross-voice suppression), so
+  every candidate is built as natural-scale positions and spelled with its neighbours (8.5.5).
+- `Seat(t, member, pitch)`; `Model(figure, leader, answer, seats, terms, signature)`, an answer an
+  `Imitation(interval, delay, octave, inverted)`, a chain or None; `terms` the ranking key, kept for the trace.
+- `Signature`: FINE = the leader's (durations, levels), the answer, the seats, the connectors, the unit's root pair.
+  STAGED dimensions, each read where it is decided: M1 the leader's opening FAMILY (head, tail, CS1, CS2; plus I where
+  I is tier 0), M2 its attacks per beat (`4-2-2-1`), MC its CELL shapes (rhythm and contour), M3 the answer (interval
+  class, delay, direction; or an own chain's opening family), M4 the bass's figure-family pair and MODE (W3).
+  Provenance is the memory's only source: `fragen.k<i>.<fig>.<role>.<M1>.<M2>.<M3>.<M4>.f<fine>.n<j>`.
+- **The idiom** (`data/mined/nvoice/episode_idiom/episode_idiom.yaml`), one block per Bach population, named by each
+  genre as `episode_idiom:` (routed as `episode_sequences` is, 8.5.12): `imitations` (ranked interval class x delay x
+  direction), `rest` (`bar` | `beat` | `episode`), `seat_table` (W1), `seat_reach` (item 3's p10), `figures` (the pooled
+  connector order, per-key counts published), `bass_borrows`, `tiers`. Mined by committed tools; a missing field
+  asserts naming the file. No module or branch names a genre (M009/M010). Bach's interlock p90 is dropped: the approved
+  prototype's 3/5 binds (every population's p90 is above it).
+
+| | organ_trio | trio_sonata | sinfonia (wind_trio) | fugue4 |
+|---|---|---|---|---|
+| answer delays (approved half bar first) | + 1 beat | + 1 beat | half bar | half bar |
+| next entry's part rests | `bar` (v4; Bach 0/39, Q4) | `bar` | `beat` | `episode` (an upper part, as built) |
+| `seat_reach` | 16 | 15 | 7 (n = 6) | 9 |
+| `bass_borrows` | no (at chance) | yes | yes | yes |
+
+#### 8.5.3 Order of composition (per planned episode, in plan order, neighbours fixed)
+
+1. **Frame asserts**, each naming its planner rule: `from_key == to_key` and every slot's `local_key` the station key
+   (`episode_planner_build`); metre (4, 4); a one-bar unit; every LAPPED unit's grid roots are the model's moved by
+   `o(u) - o(u0)` (`sequence_progression`). The last bar is never lapped.
+2. **Figures and roles** (8.5.8). FRAGEN's roles are the one authority over what sounds; `EpisodeSpec.lead_voice` and
+   the rotation owners stay unread (traced; P1).
+3. **The SEAT PLAN** (W2): every lawful seat state of the episode with its cost-to-go -- the plan tells the bass its
+   chords before any upper note exists.
+4. **C's reachable set**, end-anchored as the march filled: per upper part, the line pitches from which C lands lawfully.
+5. **Per figure:** the MODEL (leader skeleton, answer, the seat states under it) by line arithmetic and the ranking;
+   its realised notes over all laps through the pair law; then the bass CONNECTORS (W3) last, against every fixed note.
+   Each is the top-ranked lawful choice given what is fixed; a leader is lawful only if an answer, a seat path, a
+   connector completion and a join into C's reachable set exist, tried lazily in rank order (exactly argmax over the
+   lawful set); every realised candidate read counts in `examined`.
+6. **Laps:** upper parts and seats move by `o(u) - o(u0)`; the connectors copy the model's only in `lap` mode, whose last
+   half bar before a new figure is rebuilt as a seam to that figure's first seat. B's upper parts lap; its connectors
+   are built per unit.
+7. **C** lands (8.5.8). 8. **Verify** once (8.5.9).
+
+No backtracking across figures (the reachable set and the cost-to-go make every accepted figure completable), no gate
+budget, no RNG. Written first: the seats; then the upper lines with them; then the bass's quavers. Parallels are avoided
+by construction three times: no consecutive perfects between line notes (seats included), the pair predicate on the
+realised upper parts, and at every connector quaver.
+
+#### 8.5.4 The walk (constructed; replaces `weave_fragen_walk`)
+
+His rulings (walk, provide rhythm, never noodle solo, be told the chords) bind all four genres (Q1); Bach's numbers
+set rules, never targets.
+
+- **W1 Member:** ROOT or THIRD, never the fifth (a 6/4, refused by R2.6(a)). Preferred by `seat_table`, by the root
+  motion into the seat (organ trios, n = 1,008): diminished triad -> third; +3 (fifth-fall, root .71) or -3 (.58) ->
+  root; a step -> third after a root seat, else root; a third -> root unless it repeats the previous seat's pc; the same
+  chord -> the member the previous bass note is not. The other member stays admissible (rank MEMBER), so a model can
+  re-seat a doubling. A lapped seat's member must be admissible in EVERY lap: one whose lap lands on a diminished triad
+  is its third.
+- **W2 The seat plan** (replaces "nearest"; the record's named cure, trio_continuo.md S9.5): an exact DP over the
+  episode's seats (two per bar; states member x octave in band, at most six; A's seats lapped from its model's two;
+  the state carries the previous two seats and the running min and max). LAW: the first seat a lawful `join_move`
+  from the part's last pitch within a sixth; seat moves consonant as spelled, at most an octave, never a repeated
+  pitch; the last seat joins the aim (the next block's first bass note); REACH: an episode of 3+ bars spans its seats
+  at least `seat_reach` (Bach's p10); floor `MUDDY_FLOOR` (`weaver._MUDDY_FLOOR_MIDI` hoisted to `common/constants`, so
+  `_demud` never moves a walk note). RANK per move, as a sequence: MEMBER; CIRCLE (a turn made by two moves each within
+  a third: the rocking seat); the smaller move; downward first (Bach's drift p50 <= 0).
+- **SPACING** (W2, W3, H7): the walk never crosses or meets a sounding upper part; every upper line note sits at least a
+  fourth over its seat (Bach's p10 gap 5-21); a connector leap of a fifth or more never lands within a minor third of
+  the lowest sounding upper note.
+- **W3 Connectors** (three quavers after each seat): F1-F5 GENERATED from the two seats (scale; octave or seventh then
+  steps; neighbour then leap; arpeggio; their mirrors), F6 a four-note source slice at value where `bass_borrows` is
+  set (doubled slices last, 8.5.6); the mined table (Bach's four-quaver half bars as diatonic offsets by root motion
+  and seat interval, pooled over the four populations) gives the ORDER only, so no key is empty. LAWFUL: the beat
+  quaver a chord or passing tone, off-beats chord, passing or neighbour tones; arrival by step or a leap of a fourth or
+  more; leaps consonant as spelled (`entry_seam_law.join_move`), within an octave, in band; no natural form of a pc its
+  slot raises; N1-N5; SPACING; the pair predicates and the veto (8.5.5) against every fixed note. CHOSEN by an exact
+  left-to-right DP whose state is everything a later rule reads: the previous half bar's shape and family, the bar's
+  step-step turns and whether the previous half bar turned, whether the bar has its leap or scale, the min/max of the
+  last three half bars, and per upper part the veto's chain counters (accent octaves per beat phase, the shadow link,
+  the fusion run); lawfulness per (half bar, shape, entering pitch) memoised, dominated states dropped. RANK per half
+  bar, summed lexicographically: no step-step turn; a family unlike the previous half bar's (lap copies excepted); an
+  unspent M4 value; the mined order. MODE (M4): `free` (connectors built per half bar under the lapped seats: Bach's
+  bass shares the upper step sequence in only .14-.27 of runs) ranks before `lap` (the model's connectors lapped with
+  the uppers); memory alternates them.
+- **W4 Noodle law** (`weave_fragen_noodle`, imported by the prediction tool): N1 at most one step-step turn per bar,
+  none in consecutive half bars; N2 no a-b-a-b, an a-b-a by step only as the neighbour figure left by a leap; N3 each
+  bar holds a leap of a fourth or more, or seats a fourth/fifth apart joined by one monotone scale; N4 no repeated note,
+  no augmented or diminished leap; N5 any four consecutive half bars span an octave or more (Bach's p10 over 16 notes).
+- **W5 Rhythm:** four quavers per half bar, except a crotchet rest on the last beat before the foundation's OWN entry
+  (its planned `entry` mark; the uppers then attack every quaver point, A10). Bach's half bars are four quavers
+  .47-.59 of the time: his ruling rules.
+
+#### 8.5.5 The model: law, answer, ranking
+
+**Line law**, arithmetic on the half-bar-line skeleton over ALL laps, before ranking (pools indexed by line levels: one
+lookup per skeleton class and position). H1 every note of every lap in band. H2 every upper note SOUNDING on a line a
+declared chord tone. H3 every join (into the episode, lap seam, figure seam, into C's reachable set, next block) a
+`join_move` in `LAWFUL_MOVES` spelled in the arrival key, at most a major sixth, never augmented or diminished. H4 every
+pair `chord_context_consonant` with the seat sounding; a tritone only in the checker's treated shapes (a diminished lap
+turns a fifth into one); no consecutive line perfects; the leading tone never doubled. H5 no unison; in a shared band
+(organ manuals, trio-sonata flutes, fugue4 alto/tenor) the answer sits a fourth or more away, at the octave only where
+the spans do not overlap (Bob's "a stutter, not an answer"). H6 DOUBLING: an upper part sounds the seat's pc on a line
+at most once per figure (all laps counted), never on consecutive lines, never both upper parts at once; the third of a
+diminished triad in the bass is exempt (its standard doubling). H7 SPACING. H8 SPELLING: in a raising slot no part's
+line sounds the natural form; no spelled line holds an augmented second.
+
+**Pair law**, on realised notes, each candidate spelled by `weave_alteration.sounded` with every fixed note of its slot
+window (a candidate whose spelling moves any note but its planned raise is unlawful): the window gate's own predicates
+on the candidate and the fixed notes within each predicate's reach -- `PAIR_GATE_HARD_KINDS` (parallel perfects,
+unprepared dissonance, masked resolution, exposed second over a sustain, literal repeat, range), `metric_parallels`,
+`beat_octaves`, `veto_faults` whole (fusion, collision, strong strike, octave shadow, accent octaves on every beat
+phase, hand reach) -- a unison at any attack; an own chain striking with the leader on at most 3/5 of its attacks; A10
+every quaver point attacked (Bach .98-1.00). Run on leader and answer over all laps (with the seats), and per shape in
+W3.
+
+**Answer arithmetic.** For delay d and diatonic shift s, every leader note sounding at t - d whose copy lands on line t
+needs (degree + s) in chord(t), passing H4-H8: at the half bar two constraints per lap, leaving 0-3 shifts per leader
+skeleton (automatic only for a uniform half-bar step, 12% of plans; P2). Copies past the figure's end are clipped (the
+clipped note joins the part's next note by H3); copies before a held part's end are not sounded, and the law reads only
+sounded copies (none sounded: the figure is leader and walk, as P). Offered in `idiom.imitations` order: the approved
+4th/5th, octave, 3rd/6th at the half bar, then the 2nd/7th (Bach organ trios .25, trio sonatas .43), each direct
+before inverted (the contrary canon Bob praised, S7.4), then the one-beat delay.
+
+**Ranking** (lexicographic small integers, lower first, no weights; each stage's memory filters first, 8.5.7).
+LEADER: (1) KIN (B, C): 0 if it holds a cell (same shape, P or I) of the previous figure's leader -- one idea per
+episode, his "connective material is inconsistent"; (2) ANSWER (A): the idiom rank of its best answer lawful by the
+LINE law alone; (3) TIER (8.5.6); (4) PERFECT: lines on a perfect class with the seat (Bach's uppers sound the seat's pc
+.08-.13); (5) MEMBER, then the seat path's cost-to-go; (6) TURNBACK: a-b-a-by-step triples; (7) SOURCE: opening family
+Stail, CS1, CS2, Shead (Bach's leaders use the head least); (8) SEAM; (9) canonical (durations, levels, position),
+never a hash. ANSWER in A: idiom rank, PERFECT, SEAM, canonical; in B and C (own chain): the interlock, OBLIQUE share
+higher first (Bach .61-.66), TIER, an opening family not the leader's, PERFECT, SEAM, canonical. A pair-law failure on
+realised notes moves to the next answer, then the next leader, and counts in `examined`.
+
+#### 8.5.6 Material and transforms (his "what about augment, retrograde etc.?")
+
+Every verb comes from `planner/cell_transforms` (A007) behind one guard: every result in `GENERATOR_DURATIONS`. That
+repairs the running build's 3/16 -> 3/32 diminution (up to 13 of 399 rows) and `can_diminish`'s 1/16 -> 1/32. A shape
+keeps ALL its origins (line, slice, verb chain, `Stail:I:x1/2`), credited to an unspent one: today's first-label dedup
+hides the tail (on C 1's sounding `subject_C_1196_23`, 10 of 14 tail cells; no leader carries it). Every verb is
+generated, labelled and offered under the pools' laws (stall, span, rocking, verbatim); the measurement sets its tier
+(`idiom.tiers`: a ruling is a data edit):
+
+| verb | Bach in episodes | tier |
+|---|---|---|
+| P | E 3.4-7.8 | 0 |
+| I | beyond chance in inversion pieces | 0 where the plan's entries exhibit an inversion (organ_trio C 1 bar 8, fugue4 C 1 bar 9), else 1 |
+| D | below chance | 2 (kept on his ear, v3/v4; Q2) |
+| R, RI, augmentation | at chance (augmentation an ENTRY device, BWV 853, 871; P7) | 3: chain-interior only, never an opening, family or memory value; F6's doubled slices last |
+| lift_rest, drop_anchor, step_run, subdivide | measured in S0, same nulls | beyond chance 1, at chance 3, below chance Q2 |
+
+TIER third in the leader key: every transform is considered, Bach decides how often it wins.
+
+#### 8.5.7 Memory (his "memory must be implemented")
+
+The FINE signature never repeats in a piece (no figure over a returning chord: figure_memory, Bach 0 of 120). Each
+staged dimension filters the stage that decides it, before that stage's ranking: the LEADER stage on M1, M2 and MC (a
+cell shape that opened or was lapped in the previous episode is spent for this one: Bob's "kit of three one-bar
+cells"), B unlike A and C unlike B on M1 and M2 (KIN keeps them related); the ANSWER stage on M3; the connector DP
+ranks unspent M4 values first (a rank term, never a filter: memory cannot empty the walk). Where a stage's lawful set
+holds no unspent value, its dimensions are released one at a time, least audible first: M1, then MC, then M2 (rhythm,
+heard first, kept longest). A dimension restarts when every value lawful at its stage is spent, so an unfit family
+never blocks the reset. Spent values come from the sounding provenance. A pitch operation is an M1 value only where I
+is tier 0; time-ops and R/RI are no memory values (else "unspent" would push devices Bach does not use).
+Never-until-spent is FRAGEN's; Bach's is new-or-return (19-39% of an episode's notes recalled): a whole-model return in
+another key, parts exchanged, is Q3's alternative, not built.
+
+#### 8.5.8 Figures, roles, landing, special episodes
+
+- **Figures:** an odd leading half bar is P; where `sequence_step != 0`, A over min(2, n - 1) units and each later
+  figure over at most 2 (B, B2..; Bach laps twice .67-.75), C the last bar; where it is 0 (the sinfonia's walks) every
+  figure is one unlapped unit. 2-bar episodes are A then C (26 of 66) until P2.
+- **Roles:** A's leader alternates by episode, B swaps, C is led by the upper part not entering next, a part held over
+  the start follows in A. SCRAP LAW (Bob's "scraps before an entry"): a part resting before its entry first sounds at
+  least a bar of the episode, or rests it whole -- so in a 2-bar episode the next entry's upper part LEADS A (the
+  alternation yields). fugue4 rests one upper part through the episode: the next entry's where it is an upper part,
+  else the one silent longest (as built).
+- **C** is composed over the plan's exception (V, V/incoming or the panel root), from B's last notes into C's reachable
+  set; each part reaches its aim by a lawful `join_move`; a raised pc ending a part needs its aim a semitone above, else
+  resolves inside the bar or (bass) is arpeggiated. The next entry's part rests for `idiom.rest`; before a foundation
+  entry, W5's breath. Where a 1-bar interior cadence follows (18 of 66), the aims are the cadence's first notes and only
+  a part it does not sound at its start rests -- none for an entry beyond it. No dominant approach is forced (Bach's
+  last half bar is on V .21-.40).
+- **dominant_prep:** A then C over held V/V and V; seats by W1's same-chord row.
+- **Minor:** spelled with neighbours; ii° and vii° take the third in the bass; augmented seconds refused (H3, H8, N4); a
+  line descending 8-7-6 over a raising V is refused, never reverted. **Modulation:** none planned, asserted; a per-slot
+  key frame waits for P6.
+- **fugue4:** a stretto-held part enters when its note ends (a held upper part is A's follower).
+
+#### 8.5.9 Verification and refusal
+
+VERIFY once per episode: `added_faults` over the episode and surround, `extra = {metric_parallels, beat_octaves}`, in
+the FINAL gate's 6-bar window (`GATE_WINDOW_BARS`; a 4-bar window can miss what `realise_notes`' assert sees), the veto
+whole, unison, and `sounded(block) == block`. A fault is an ASSERTION naming kind, onset, parts, figure, the model's
+rank and terms and the construction rule that missed it -- never the next model, never a substitution. Every kind was
+applied while composing by the same predicate to the same notes (H1-H8, the pair law, W2-W4).
+
+REFUSAL, split by cause from the exclusion table per rule. PLAN-EMPTY (no lawful seat path for any ends in band, or no
+skeleton class at all under the line law): no subject can cure it, so it ASSERTS naming the episode, the planner rule
+and the exclusions; the seed refuses, never a substitution. MATERIAL-EMPTY (this complex's pools give no lawful
+leader, answer or completion): None with the table; the driver substitutes the next pool subject as today, at most
+TWICE per seed for FRAGEN (the third asserts with the three tables), so the redraw storm cannot run. RARE, argued: the
+reachable set and the cost-to-go keep any accepted figure from stranding C; 3,169 leaders x 15 band positions on C 1;
+about 10-20 generated connector shapes per half bar; seats that are chord members. Not assumed: S1a counts it (8.5.15)
+before the yield lines are final.
+
+#### 8.5.10 Trace
+
+A header per episode (bars, key, step, offsets, figures, roles, the plan's unread pair, the seat plan); per figure each
+part's choice, rank among the lawful, exclusions per rule, terms, seats, the connectors' families and mode; then the
+verdict, `examined`, the spent values and the wall time (per episode and for the pass):
+
+```
+L2w FRAGEN A lead t1 <chain> @B4 rank 1/<n> (excluded H2 <k>, H4 <k>, H6 <k>, memory <k>) kin 0 answer 0 tier 0
+    perfect 1 member 0 | answer t0 4th below, half bar, direct | seats G2(R) A2(3) | C3(R) D3(3) lap +3 |
+    walk lap F4 F2 | examined 1 | 0.4 s
+```
+
+#### 8.5.11 Worked example: organ_trio C 1 bars 9-12 (`subject_C_1196_23`, the pass1 weave)
+
+Link in G, step +3; grid I vii° | IV iii | vii° vi | iii V/ii (the pivot into A minor); offsets 0, +3, -1, +2; A A B
+C. Manual II (t1) leads A; manual I (t0) answers, leads B and rests C (it enters bar 13, having sounded since bar 9:
+the scrap law holds). Last pitches D5 / C5 / B2; aims E4 / C5 / C3; bands (54,78) and (40,60); `seat_reach` 16.
+
+**Seats** (the DP): G2 root (I after I; bar 8 ended on its third) | A2 third (vii°) -> lapped C3 root | D3 third (iii,
+the lap of vii°'s third) | A2 third (vii°) | E3 root (a step after a third seat) | B3 root (-3) | E3 root (fifth-fall)
+-> aim C3. REACH forces the climb to B3 (the nearest path, D3 A2 E3 B2 E3, spans 9): range 16, root on 5 of 8 lines,
+every seat turn with a move of a fourth or more (CIRCLE 0).
+
+**Answer.** I -> vii° (root -1), then vii° -> IV (-3): the 4th below needs the leader's beat 1 on the third or fifth
+of I; the 5th below, octave and 3rd below fail for every opening; the 3rd above works only from the fifth, the 2nd
+below from any. D5 laps out of band (G5), so manual II opens on B4 and the 4th below ranks first; the follower's F#4 on
+beat 3 leaves the leader's beat 3 only A4 (C5 an untreated tritone, F#4 a unison, F#5 laps to B5), lapping to D5. H6:
+A4 over A2 is vii°'s exempt doubling, D5 over D3 manual II's one counted doubling in A (PERFECT 1); every upper line
+sits a fourth or more over its seat. Pass1 found this skeleton after 142 gates; here arithmetic decides it.
+
+**Walk** (illustrative; the build fits the real manuals and the spacing law):
+
+| bar | half 1 | half 2 |
+|---|---|---|
+| 9 | G2 G3 D3 B2 | A2 F#2 A2 B2 |
+| 10 | C3 C4 G3 E3 (lap +3, mode `lap`: `free` was spent by the episode before) | D3 B2 F#2 G2 (seam into B) |
+| 11 | A2 C3 A3 F#3 | E3 B3 G3 A3 |
+| 12 | B3 F#3 D3 F#3 | E3 B2 G#2 B2 -> C3 |
+
+Steps .34, thirds .38, leaps of 5+ .28, octaves .06, step-step turns 0, a-b-a by step 0, any 16 notes span 15+; N3
+in every bar. B: manual I leads a chain holding a cell of A's leader on unspent M1 and M2. C: manual II lands, a fourth
+or more over B3.
+
+#### 8.5.12 Modules (technique-named; M008 <= 80 statements, <= 30 per function, `check_m008`; today's count in [])
+
+KEPT: `weave_fragen_pass` [20] -> 30 (refusal classes, timing), `_frame` [28] -> 35, `_geometry` [58] -> 45 (gate ->
+`_verify`), `_cells` [73] -> 60 (origins out, the shared verbs in), `_pools` [43] -> 60 (+ line index), `_plan` [48] ->
+65 (scrap law, cadence rest), `_episode` [39], `_trace` [28] -> 60; `weave_window_gate`, `weave_gap_stream`, the
+rest-pass exemption, the role census, the trace plumbing.
+
+NEW (about): `weave_fragen_idiom` 30, `_sequence` 35, `_seats` 65, `_connect_shapes` 45, `_connect` 60 (the DP),
+`_connect_law` 55, `_noodle` 30 (absorbs `_walk_rules`), `_vertical` 60 (H1-H8), `_answer` 50, `_model` 60, `_rank` 50,
+`_memory` 55, `_origins` 30, `_land` 50 (C's reachable set), `_verify` 35; `weave_fragen` rewritten as the episode
+driver, 60.
+
+The idiom's ROUTE: `episode_idiom` in `brief_keys._READ_BY_RESOLVER`; NEW `brief_resolver_episode` (12) takes
+`_resolve_episode_sequences` out of `brief_resolver` [109 -> 106; over the cap, it may not grow]; `Brief.episode_idiom`
+(`domain_brief` [78 -> 79]); `PlanSpans.episode_idiom` (`composition_model/base` [62 -> 63]; `imitative` [77] passes a
+keyword in an existing call); `FormalPlan.episode_idiom` (`domain_form` [27 -> 28]; `formal_planner` [60] likewise);
+`fragen_pass` reads `plan`. `weave_complex` [78] untouched; `driver_weave` [45 -> 48] holds the FRAGEN substitution
+cap.
+
+DELETED: `order()` (crc32), `_SCAN/_LEADS/_FOLLOWS/_VARIANTS/_EPISODE_GATES`, `_figures/_follows/_episodes`, `fits`,
+`FragenGate` as selector, `IMITATIONS` (now data); `weave_fragen_walk`, `_walk_rules`, `weave_fragen_place` (with
+`_step`); `cells(augment=)`, `Walk.label`; the two stale fixtures (5-argument `Pools`; "the foundation rests in C");
+"0 of 0 march chunks"; the stale docstrings (`weaver`, `weaver_search`, `weave_fragen_trace`).
+
+#### 8.5.13 Tests (each refuses an input; run at the gate; parameterised over `data/genres`, M010)
+
+Frame: a two-bar unit; a lapped unit off the grid; a modulating episode; a folded +3 lap; an idiom block missing a
+field. Cells: 3/16 or 1/16 halved; first-label-only origins; R opening a chain. Seats: a root on vii°; a root seat
+lapping onto a diminished triad; a fifth; a repeated seat pitch; a 3-bar episode under `seat_reach`; the nearest
+rule's circling path. Spacing: a fugue4 connector octave leap over the tenor; a seat a third under an upper line note.
+Noodle: two step-step turns in a bar; turns in consecutive half bars across a bar line; an a-b-a by step not left by a
+leap; a-b-a-b; a bar with neither leap nor scale; four half bars inside a seventh; an augmented leap. DP exactness: a
+path breaking N1 or N5 only across half bars; a walk doubling a manual on beats 2 and 4 across two laps (accent
+octaves); a leader in parallel sixths with the walk past `fusion_max_bars`. Line law: a bare fourth over a root seat;
+an untreated tritone; a fifth turned d5 by a lap; consecutive line fifths; a shared-band answer under a fourth; a
+natural 7 in a raising slot; a seat doubling in both halves of a bar. Spelling: a natural 6 rising into the raised 7
+under a minor V; a leader descending 8-7-6 over a raising V; a composed augmented second. Answer: a copied line note
+off its chord; an own chain over 3/5; a 16th unison between leader and answer; a held part's unsounded copies counted.
+Rank: per term, two models differing only there. Memory: a reused fine signature; a spent M1 beside a lawful unspent
+one; a spent cell opening the next episode; M2 released before M1; a restart blocked by an unfit family; B equal to A
+on M1. Roles and land: the next entry's part in its rest; a follower that is the next entry's part and sounds under a
+bar before C; a foundation entry without the breath; a breath half bar leaving a quaver point unattacked; a part
+resting for an entry beyond a cadence. Verify: a planted fault asserts; a plan-empty episode asserts (not None); a third
+FRAGEN substitution asserts.
+
+#### 8.5.14 Registered prediction and hard stops
+
+Screen: organ_trio C 1/2/5/6, trio_sonata C 2, sinfonia C 1, fugue4 C 1 (51 planned episodes), same seeds; one
+confirming compose, 16 workers, machine lock. Statistics pooled per piece and per genre; per-episode lines are floors.
+
+- **Bass** (`tools/fortspinnung/episode_bass.py`, importing the noodle law), pooled: quaver IOI >= .95 (planned breaths
+  excluded); steps .30-.55; leaps of 5+ .22-.40; octaves .03-.15; root on lines .45-.70. Per episode: step-step turns
+  <= .15 of turns; a-b-a by step <= .05; every 3+-bar episode's seats span `seat_reach`; 0 crossings or unisons with an
+  upper part; 0 `parallel_perfect` / `metric_parallels` / `beat_octaves` / veto hits added by an episode or at its
+  seams. Seat moves of a sixth or more reported against Bach's .14-.19, not predicted.
+- **Upper parts on the seat's pc** <= .20 of upper line notes per piece (Bach .08-.13).
+- **Memory:** 0 repeated fine signatures; no two consecutive figures share M1; no family opens over .40 of a piece's
+  figures (CS1 and the head open 100% of today's C 1 leader pool); no cell shape opens in more than 2 episodes;
+  distinct leader attack profiles >= half the figures. **Imitation:** 0 unison or same-register answers; organ_trio C 1
+  at least 4 of 7 A answers at the 4th/5th (pass1 2). **Material:** D, R, RI <= .10 of leader cells. **Laps:** 100% at
+  `o(u) - o(u0)`.
+- **Yield and time:** every seed composes; 0 verify asserts; 0 plan-empty; 0 planned episodes material-empty (counted
+  per planned episode across substitutes); `examined` per figure median 1, p90 <= 3 (re-registered from S1a before
+  S1b); organ_trio C 1 <= 1m45s (march ~1m30s, pass1 1m23s); the FRAGEN pass <= 20 s a piece (logged).
+- 0 errors; no new warning kind but `part_never_leads` on the foundation; 0 extra subject entries in episodes; every
+  episode moves (E011).
+- **Bob**, blind per part (organ_trio C 1 pedal solo, trio_sonata C 2, fugue4 C 1): a walking, pulsing bass that
+  travels; one idea per episode, unlike the last; a follower that answers, never stutters.
+
+HARD STOPS: any verify assert or plan-empty; material-empty in 2 or more planned screen episodes; S1a showing an empty
+figure, more than 2,000 reachable DP states in a half bar, or a DP over 2 s an episode; `examined` p90 > 3 (the search
+creeping back); Bob naming a noodling or circling bass, filler octaves over the walk, "the same cells every episode",
+scraps before an entry or a same-register echo, not shown Bach's from the corpus; a follow-on fault class; reaching for
+a knob; time over 2x; one failed attempt at a structural wall (e.g. R2.6(a) or REACH emptying the lawful set) --
+recorded and abandoned.
+
+#### 8.5.15 Stages, questions, planner proposals
+
+- **S0, byte-identical (7/7):** public aliases, logic unchanged, for `_check_pair_dissonance` and
+  `_check_masked_resolutions`; `MUDDY_FLOOR` hoisted; the idiom route, every woven genre naming its block, unread;
+  `bach_episodes.json` regenerated here (gitignored, today only in `serenda-wt\nvoice-remaining`); the idiom miner
+  (with `seat_reach` and the per-key figure counts), `episode_bass.py` and the transform reader extended to the four
+  unmeasured verbs, committed under `tools/fortspinnung/` with the idiom yaml; the stale fixtures; S1's stale imitation
+  row and fact 5 (organ trios .90, delay .38/1/3).
+- **S1a, go/no-go (read-only):** `tools/fortspinnung/fragen_dry_run.py` runs the construction modules in a counting
+  mode over the 51 screen episodes of the screen's weave bodies: lawful seat paths, leaders, answers, completions and
+  `examined` per figure, DP states, time. An empty figure is the wall (a hard stop, recorded); else the yield lines are
+  re-registered from the count. The engine itself counted, not a second build: the one question only it can answer is
+  whether the laws' intersection is empty (lane B's KB3.8a.4 method).
+- **S1b, all four genres at once:** one confirming compose, Bob, organ_trio C 1 rendered to `d:\downloads\serenda\`.
+- **Questions for him** (with this design, before S1): Q1 does "the bass must walk" bind sinfonia and fugue4 (Bach's
+  bass leads ~40% there, in 16ths)? On a no, those two leave S1. Q2 keep diminution, R/RI, augmentation and any verb S0
+  finds below chance at the bottom tiers, or drop them? Q3 never-until-spent, or Bach's new-or-return? Q4 the organ
+  trio's entering manual resting through C (v4) or playing into its entry (Bach)? Q5 "roots per half bar": the chord
+  walked (root or third, as here) or the root on every line (S8.4's perfects)?
+- **Planner proposals** (each his call, own E011 screen): P1 `EpisodeSpec` carries FRAGEN's roles (then
+  `annotation/build_running`'s "episode" label, read from `EpisodeSpec.lead_voice`, names the real leader); P2
+  half-bar-uniform models (automatic 4th/5th answers, laps in 2-bar episodes); P3 a sinfonias `episode_sequences`
+  slice; P4 rarer pedal/bass entries (ours 2-4 a piece; Bach organ .03, trio sonatas .11; touches O7); P5 thirds (+-2)
+  as steps; P6 modulating episodes (Bach .45-.90); P7 augmentation as an entry device; P8 a bass-member field on
+  `HarmonicSlot`.
+
+#### 8.5.16 What the goal requires that this design does not address
+
+1. Bach laps two parts while the third moves (all parts lap in 1-11% of his episode beats); here the upper parts lap
+   together in A, and the bass's `free` mode is the only moving part.
+2. Sinfonia and fugue4 basses lead ~40% of Bach's episodes in 16ths; here they walk quavers (Q1), with no arrival cells
+   (two crotchets; dotted crotchet and quaver).
+3. All line notes chord tones, no suspensions (Bach .21-.60 per bar), no seat fifths, no repeated seats (Bach .03-.09),
+   one bass rhythm cell.
+4. The seat rank takes the smallest travel REACH allows: Bach's seat moves of a sixth or more (.14-.19) and his median
+   travel are not targeted.
+5. Never-until-spent against Bach's whole-episode returns (19-39% of notes recalled; Q3).
+6. Bach's 5+-note plain borrowing (7-18% of notes) against 2-4-note cells and the verbatim refusal.
+7. Unsequenced 2-bar episodes and sinfonia walks, no modulation, organ-trio episodes far shorter than Bach's: planner.
+8. The entry search's 2-82 subject substitutions per piece; the plan's repeated entries; the engraved episode label
+   until P1; the one-body variants (harpsichord3, harpsichord4_hands), unscreened.
+
+#### 8.5.17 Critique round and fold (2026-10-05; critics build and music; one round, no FATAL)
+
+Every MAJOR is cured in the text; every MINOR is folded or recorded in 8.5.16.
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| B1 | MAJOR | the veto sat in the line law, absent from the pair law and W3: a reachable verify assert; a three-part lap chains pc coincidences into accent octaves | `veto_faults` whole in the pair law (all laps) and in W3's DP with chain counters; fixtures (8.5.4, 8.5.5, 8.5.13) |
+| B2 | MAJOR | memory and ranking needed the whole model set (M3/M4 known only after answer and DP): a hidden joint search | memory staged per decision; ANSWER rank from the line law alone; realised failures count in `examined` (8.5.5, 8.5.7) |
+| B3 | MAJOR | a three-note DP state cannot enforce N1, N3, N5 or the veto; sparse table for fugue4/sinfonia; cost unregistered | explicit DP state; N5 over four half bars; families generated from the seats, the table orders only; cost a hard stop in S1a (8.5.4, 8.5.14) |
+| B4 | MAJOR | the redraw storm stays reachable: plan-driven emptiness exhausts substitution; rarity argued on one genre; no look-ahead to C | plan-empty asserts, material-empty substitutes at most twice; C's reachable set first; S1a counts all 51 episodes (8.5.3, 8.5.9, 8.5.15) |
+| B5 | MINOR | laps put a root on vii°; W2's turn rule unspecified; the example broke it | lapped members admissible in every lap; W2 replaced; example rewritten (8.5.4, 8.5.11) |
+| B6 | MINOR | a static spelled frame cannot reproduce `spell_lines`; `sounded == block` weak on composed augmented seconds | candidates spelled with their slot window; H8; fixtures (8.5.2, 8.5.5) |
+| B7 | MINOR | per-episode bands unmeetable on 2-bar episodes; breath breaks IOI; empty count ambiguous; no timer | pooled stats, noodle floors per episode; breath excluded; counted per planned episode; time logged (8.5.10, 8.5.14) |
+| B8 | MINOR | "15 spun, 14 refused" wrong | "30 attempted, 16 spun, 14 refused" (Verdict) |
+| B9 | MINOR | no route for the idiom; `interlock` dead data | route with counts, `brief_resolver` shrinks (8.5.12); `interlock` dropped, 3/5 binds (8.5.2) |
+| B10 | MINOR | four verbs excluded unmeasured; upper-part augmentation silent | S0 measures them; augmentation tier 3; Q2 widened (8.5.6) |
+| B11 | MINOR | fugue4 rest, cadence-follow rest, answer spill, held part, annotation unstated | each stated (8.5.2, 8.5.5, 8.5.8); annotation under P1 (8.5.15) |
+| B12 | MINOR | test gaps; `_trace`, `_connect` budgets; unit not asserted | fixtures; `_trace` 60, `_connect` split in three; one-bar unit asserted (8.5.3, 8.5.12, 8.5.13) |
+| M1 | MAJOR | W2 repeats the abandoned circling mechanism; the prediction cannot see it | the seat PLAN with REACH (Bach's p10) and CIRCLE; prediction line; Bob's "circling" a hard stop; the 6th+ share left to 8.5.16 item 4 |
+| M2 | MAJOR | the top model doubles the bass pc on half its lines, lapped; seats fixed before the leader | H6 doubling law (vii°6's third exempt); member chosen with the model; PERFECT moved up; prediction <= .20 (8.5.5) |
+| M3 | MAJOR | verify no formality for the veto, between-line unisons/strikes, contextual spelling | B1 and B6 folds; unison at every attack (8.5.5, 8.5.9) |
+| M4 | MAJOR | no spacing or crossing law; overlapping bands; TC4a's follow-on | SPACING (8.5.4, H7); fixtures; 0 crossings predicted |
+| M5 | MAJOR | release order against audibility; memory pushes inversion; the "kit of cells" uncovered | M1 the family; release M1, MC, M2; cell-level spent set; whole-model return as Q3 (8.5.7) |
+| M6 | MAJOR | 2-bar episodes make scraps before an entry | SCRAP LAW: the next entry's upper part leads A; fixture (8.5.8) |
+| M7 | MINOR | DP not exact | as B3 |
+| M8 | MINOR | W1 against laps on diminished chords | as B5 |
+| M9 | MINOR | storm, no look-ahead; go/no-go first | as B4; S1a is that count |
+| M10 | MINOR | sinfonia/fugue4 walk before Q1; arrival cells | Q1 before S1, the two leave S1 on a no; arrival cells in 8.5.16 |
+| M11 | MINOR | one choreography every episode | bass MODE `free`/`lap` in M4, alternated by memory; the uppers' all-lap in 8.5.16 item 1 |
+
+#### 8.5.18 His answers (2026-10-05) -- binding on the build
+
+- **Q1 YES**: the bass WALKS in all four genres, sinfonia and fugue4 included (both stay in S1).
+- **Q2 KEEP**: diminution, retrograde, retrograde-inversion and augmentation stay as material at the bottom tiers (8.5.6
+  table unchanged); every other verb S0 measures below chance is kept at the bottom tier too.
+- **Q3 BACH'S NEW-OR-RETURN, not never-until-spent.** 8.5.7 is REVISED before code: a figure is either NEW (an unspent
+  signature, as 8.5.7 stages it) or a RETURN of an earlier episode's model -- its signature recalled, in another key or
+  on another root step, its parts exchanged where the roles allow -- at Bach's rate (19-39% of an episode's notes
+  recalled, design S1 / the bach_episodes reader). The build session writes the revised 8.5.7 (when a return is chosen,
+  which model returns, what may change on return, how the ranking and the trace state it, the fixture it must refuse:
+  a return in the same key and parts, i.e. a literal repeat) and registers it in the prediction (8.5.14: "0 repeated
+  fine signatures" becomes "returns only as new-or-return allows; no literal repeat") before S1.
+- **Q4 v4**: the organ trio's manual that states the next entry RESTS through C, as v4 (the idiom's `rest: bar` for
+  organ_trio stands).
+- **Q5 ROOT OR THIRD** on the seats, as 8.5.4 W1 designs it.
+

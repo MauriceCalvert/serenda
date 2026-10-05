@@ -1,0 +1,732 @@
+{
+ "checks": [
+  {
+   "name": "E0 sounding_pitch_matches_label",
+   "planned_fact": "Note.degree/Note.local_key labels minted beside the pitch (weave_place, weave_note.to_notes) -- the identity every other check reads; the labels never reach .note/.mid",
+   "rule": "for every note a check claims: pitch % 12 == natural_pc(degree, local_key) + delta, delta in {0, the slot's planned alteration of that natural pc (+1/-1), the recorded TONAL_ANSWER_FICTA delta for that (voice, onset)}",
+   "runs_where": "pure fn checker.subject_statement_scan; called by every family at both compose boundaries; Tier A",
+   "fixture_must_reject": "a block labelled G whose degree-7 note sounds F natural under a G slot with no lowering (#0411 class); a raised note with no slot raise and no recorded ficta",
+   "fixture_must_admit": "G# under an Am V slot raising G; a tonal-answer note with recorded ficta +1",
+   "buildable_now": true
+  },
+  {
+   "name": "E1 entry_placed",
+   "planned_fact": "EntrySpec.bar of every planned entry (entry_planner via imitative.py)",
+   "rule": "exactly one EntryRealisation per planned entry (bars equal as multisets); statement_at(final notes, record.lead, (bar-1)*bl) finds the subject (prime or inverted per record.kind) by diatonic intervals read from pitch",
+   "runs_where": "pure fn checker.woven_entry_fidelity; assert at weave_realise (body) and attest_woven (final); Tiers A, B",
+   "fixture_must_reject": "the bar-13 entry block deleted; a record listing bar 13 whose lead part sounds no subject at its onset",
+   "fixture_must_admit": "hand-laid surface with every planned entry whole at its bar line, record complete",
+   "buildable_now": true
+  },
+  {
+   "name": "E2 entry_part",
+   "planned_fact": "EntrySpec.lead_voice (LeadSchedule / rotation / lines_lead)",
+   "rule": "the part carrying the subject == lead_voice; a deployed stretto naming another lead carries STRETTO_PARTS_FIXED (pending R19)",
+   "runs_where": "pure fn woven_entry_fidelity; assert on unrecorded; Tier B strict-xfail R19 on a round_robin stretto itinerary",
+   "fixture_must_reject": "subject in part 2 when lead_voice is 0, no record; a record claiming lead 0 while the subject sounds in part 3",
+   "fixture_must_admit": "a rotation-law stretto whose foundation lead equals the planned lead",
+   "buildable_now": true
+  },
+  {
+   "name": "E3 entry_onset_grid_whole",
+   "planned_fact": "the entry states the played subject whole from its onset",
+   "rule": "owed onsets = onset + EXCLUSIVE prefix sums of subject durations; each carries a lead-part note whose duration == written or the shorter one a NoteEdit names for that (voice, onset); diatonic intervals from pitch (planned alterations, recorded ficta and lifts undone) equal the subject's",
+   "runs_where": "checker.subject_statement_scan + woven_entry_fidelity; assert at both boundaries",
+   "fixture_must_reject": "one note missing; the line a semiquaver late; the last note absent; a note shortened to 1/64 with no edit; C-E-G answered C-D-G; an unrecorded octave drop keeping contour",
+   "fixture_must_admit": "a recorded CLIP tail; a recorded LIFT; G G F realised G# G F (L007 descent); a ficta'd semitone sounding a unison with its ficta recorded",
+   "buildable_now": true
+  },
+  {
+   "name": "E4 entry_key_and_level",
+   "planned_fact": "EntrySpec.local_key (key journey) at transposition level 0",
+   "rule": "label key == planned key (exposition entry.local_key, else slot_at(grid, onset).local_key) AND E0 holds; prime level from pitch == 0 unless LEVEL_SUBSTITUTED (unlawful, R4 conflict); inversions: record (axis, level) reproduces the measured constant and level == want + recorded delta",
+   "runs_where": "pure fn woven_entry_fidelity; assert; Tier B asserts the weave refuses (strict-xfail until the step-4 cure)",
+   "fixture_must_reject": "a statement at +1 unrecorded (fugue4 C1 bar 27 shape); a G-labelled block sounding C major's F natural; a recorded LEVEL_SUBSTITUTED",
+   "fixture_must_admit": "level 0 in its key; an inversion whose recorded (axis 3, level 0) reproduces the constant",
+   "buildable_now": true
+  },
+  {
+   "name": "E5 exposition_answer",
+   "planned_fact": "exposition answer EntrySpec.local_key (dominant) + key_windows (entry_planner_answer.exposition_key)",
+   "rule": "answer notes in entry.local_key at level 0 (pitch-read); a tonal head realised real carries TONAL_HEAD_REAL (lawful, operator 2026-09-22, weaver_algorithm.md S2.5.1) and only on a tonal pair",
+   "runs_where": "pure fn woven_entry_fidelity; assert",
+   "fixture_must_reject": "an octave-copy answer in the home key where the plan keys the dominant; an answer at +1; TONAL_HEAD_REAL recorded on a real-answer pair",
+   "fixture_must_admit": "a real answer in the dominant at level 0 with TONAL_HEAD_REAL recorded on a tonal pair",
+   "buildable_now": true
+  },
+  {
+   "name": "E6 device_deployed",
+   "planned_fact": "EntrySpec.treatment inversion / stretto / mirror_stretto (ledger, GRAIL_DEVICE_TREATMENTS)",
+   "rule": "record.kind == planned treatment and the surface agrees (inversion: negated intervals; stretto: subject in two parts); DEVICE_SUBSTITUTED is UNLAWFUL (L021; 2026-08-24 duetto_genre.md S4.1; 2026-10-02 duetto_genre.md top; R1 conflict) and refused at source by entry_candidates",
+   "runs_where": "pure fn woven_device_fidelity; assert; record written in weaver_search_steps.recorded; Tier B asserts refusal (strict-xfail until step 4)",
+   "fixture_must_reject": "planned mirror_stretto at bar 18 sounding a plain statement, no record (fugue4 C1); planned inversion sounding prime, no record (organ_trio G2 bar 8); a recorded DEVICE_SUBSTITUTED",
+   "fixture_must_admit": "a deployed inversion matching its record; a deployed stretto with both subjects found on the notes",
+   "buildable_now": true
+  },
+  {
+   "name": "E7 stretto_delay",
+   "planned_fact": "EntrySpec.delay (certified ledger offset)",
+   "rule": "record.delay == entry.delay, else DELAY_RECHOSEN (pending R2); on the notes, follower first onset - lead first onset == record.delay",
+   "runs_where": "pure fn woven_device_fidelity; assert record/notes; Tier B strict-xfail R2 asserting the planned delay",
+   "fixture_must_reject": "a stretto at 1/4 for a planned 3/8 with no record; a record saying 1/4 whose follower enters 1/2 later",
+   "fixture_must_admit": "record and notes both at the planned 3/8",
+   "buildable_now": true
+  },
+  {
+   "name": "E8 stretto_follower_whole",
+   "planned_fact": "the follower states the subject (EntrySpec.overhang grant, #0500)",
+   "rule": "follower kept == N, else HEAD_STRETTO with record.kept == breathe_tail count == notes found (pending R3); the trace prints kept/N",
+   "runs_where": "pure fn woven_device_fidelity; assert record/notes; Tier B strict-xfail R3",
+   "fixture_must_reject": "a follower sounding 6/10 while its record says 10; a follower missing a note the breathe_tail rule keeps",
+   "fixture_must_admit": "a head-stretto whose kept count equals record and rule (traced as BREACH pending R3)",
+   "buildable_now": true
+  },
+  {
+   "name": "E9 paced_inversion_whole_and_certified",
+   "planned_fact": "a full inverted subject keeps its rhythm on a paced part (pace_for's contract); the inversion certified by inversion_counter (L1 Exhibition)",
+   "rule": "an inversion on a paced part sounds all N notes at the subject's onsets; recorded axis == inversion_counter(played pair) axis and companions are its counter-line, else INVERSION_UNCERTIFIED (pending R22)",
+   "runs_where": "pure fn woven_device_fidelity; Tier B; cure weave_subject_role.is_full_subject read by pace_for, silenced, _cut, census",
+   "fixture_must_reject": "replace(example_a(), pace={foundation: 1/8}) with a foundation-led inversion (5/8 notes today); an unrecorded axis 5 where axis 3 is certified",
+   "fixture_must_admit": "the same itinerary after the fix (8/8); the certified axis with its counter-line",
+   "buildable_now": true
+  },
+  {
+   "name": "E10 mirror_direction",
+   "planned_fact": "mirror_stretto: the follower answers with the melodic inversion",
+   "rule": "follower diatonic intervals (from pitch) are the negation of the subject's",
+   "runs_where": "pure fn woven_device_fidelity; assert",
+   "fixture_must_reject": "a record kind mirror_stretto whose follower moves in the subject's direction",
+   "fixture_must_admit": "weave_mirror_stretto candidate on Example A",
+   "buildable_now": true
+  },
+  {
+   "name": "E11 sounding_subject_is_played_pair",
+   "planned_fact": "the subject that sounds is result.pair",
+   "rule": "every prime statement matches played.subject degrees/durations; .brief drawn_subject == played.source_stem; _gate_and_score and attest receive played (fix driver.py:400-402)",
+   "runs_where": "attest_woven (final); Tier D",
+   "fixture_must_reject": "a surface following the draw-0 subject while result.pair is the substitute; an attest fed the original pair",
+   "fixture_must_admit": "a consistent played pair, surface and .brief",
+   "buildable_now": true
+  },
+  {
+   "name": "E12 plan_holds_for_played_pair",
+   "planned_fact": "pair-derived plan fields built on draw 0: answer local_key/key_windows, treatments, stretto delays, mirror delay, entry-slot fit",
+   "rule": "re-derive with exposition_key, treatment_for/certified_stretto_delays, inversion_counter, inversion_stretto_offsets, harmonic_planner_lines._entry_bar_proto; disagreement -> PLAN_PAIR_RESIDUE(field) (pending R17), report-only on the ACCEPTED substitute",
+   "runs_where": "planner/plan_pair_agreement.py from a helper split out of _weave_body_substituting (<= 30); Tier C strict-xfail R17",
+   "fixture_must_reject": "a plan on a tonal subject (split answer grid) with a real-answer substitute and no residue traced; a mirror delay absent from the played pair's inversion_stretto_offsets, unreported",
+   "fixture_must_admit": "the same pair (no substitution): zero disagreements",
+   "buildable_now": true
+  },
+  {
+   "name": "E13 ledger_claims_match_sound",
+   "planned_fact": "L1 Exhibition combinations (ledger); exchange_at/exchange_interval",
+   "rule": "every exhibited device has a record of that kind that E6 verifies on the notes; a woven plan claims no exchange",
+   "runs_where": "pure fn woven_device_fidelity + woven_plan_contract",
+   "fixture_must_reject": "'L1 Exhibition: mirror_stretto bar 18' over a statement record; a woven ledger listing an exchange",
+   "fixture_must_admit": "ledger claims re-stated from a verified record",
+   "buildable_now": true
+  },
+  {
+   "name": "E14 readers_read_realised",
+   "planned_fact": "lead/companion/delay/window of each entry as SOUNDED",
+   "rule": "per reader: the mix lead timeline and duck exemption (owner_schedule, entry_window, sounding_parts), annotation entry labels, crossing-exemption spans and device_attest_recover name the record's parts and window, never the planned lead_voice/octaves/delay; each reader changes in the same commit as its check",
+   "runs_where": "reader-level tests (Tier A); FRAGEN next_lead moves to S8.5",
+   "fixture_must_reject": "fugue4 Dm 3 bar 28 shape (plan lead v0, record lead v3): a mix timeline or annotation label naming v0; device_attest refusing that correct stretto",
+   "fixture_must_admit": "readers agreeing on a rotation-law stretto (lead == foundation by plan)",
+   "buildable_now": true
+  },
+  {
+   "name": "E15 dedup_drops_nothing",
+   "planned_fact": "every caused EntrySpec reaches the weave",
+   "rule": "_dedup_entries returns (deduped, dropped); on the woven path dropped is empty (assert); non-woven genres keep the warning until a seed-range screen",
+   "runs_where": "plan-time assert on the woven path; Tier C",
+   "fixture_must_reject": "a woven plan with two overlapping caused entries",
+   "fixture_must_admit": "real plan_prefix plans of every woven genre",
+   "buildable_now": true
+  },
+  {
+   "name": "E16 companions_and_recipe",
+   "planned_fact": "the certified complex's CS1/CS2 and fugue4's free part under every entry; the exordium recipe's per-voice events (counter_subject_with_answer, counter_subject, counter_subject_2)",
+   "rule": "each planned entry's non-lead parts sound their LineRealisation line whole on its onset grid (pitch-read), shortened or headless only by a recorded ENTRY_BREATH/CLIP/SILENCE_*/PACE; in the exposition the line per part follows the recipe against entries[k-i].lead_voice; free-part rests recorded",
+   "runs_where": "pure fn checker.woven_line_fidelity; assert at both boundaries; Tiers A, B",
+   "fixture_must_reject": "a CS head dropped with no ENTRY_BREATH; CS2 in the wrong part; a CS note deleted by a presence rest with no SILENCE_DROP; an exposition CS assignment differing from the recipe, unrecorded",
+   "fixture_must_admit": "a CS tail breath recorded; a CS re-rhythmed on the paced pedal with PACE recorded",
+   "buildable_now": true
+  },
+  {
+   "name": "C1 interior_stamp_survives",
+   "planned_fact": "FormalPlan.cadences with bar <= body_bars, rendered by cadence_notes (driver_weave.interior_stamps)",
+   "rule": "SURVIVAL: every (onset, duration, pitch + recorded seat) of the recomputed cadence_notes sounds in its part on the final notes, at the seat StampRealisation records; parts uncrossed",
+   "runs_where": "pure fn checker.woven_cadence_fidelity (stamp notes passed in); assert at both boundaries",
+   "fixture_must_reject": "a stamp note shortened by a breath; one stamp bass lifted alone; a part shifted by an octave other than the recorded seat; a seat putting the soprano under the bass",
+   "fixture_must_admit": "a whole stamp at its recorded -12 seat",
+   "buildable_now": true
+  },
+  {
+   "name": "C2 stamp_chord_filled_by_type",
+   "planned_fact": "chord_support fills free parts with the cadence type's chords in CadenceSpec.local_key",
+   "rule": "support notes (StampRealisation) are chord tones of the type's chords (PAC/IAC V-I, HC to V, DC V-vi, PHRYGIAN iv6-V); at each V the leading tone sounds exactly once; at the resolution its third sounds unless SUPPORT_REST/THIRDLESS_I (pending R7)",
+   "runs_where": "pure fn woven_cadence_fidelity; assert; strict-xfail R7",
+   "fixture_must_reject": "a V with no leading tone; a doubled leading tone; support triads in the home key under an Am stamp; a DC support sounding I",
+   "fixture_must_admit": "full V and I triads; a recorded support rest (BREACH pending R7)",
+   "buildable_now": true
+  },
+  {
+   "name": "C3 final_fills_close",
+   "planned_fact": "FormalPlan.body_bars / total_bars and the final cadence (close_append)",
+   "rule": "SURVIVAL: notes in [body_bars*bl, total_bars*bl) == recomputed cadence_notes(final) at one seat per part; last note-off == total_bars*bl; no body note past body_bars*bl; each cadence rendered by exactly one stage",
+   "runs_where": "attest_woven (final); Tier D",
+   "fixture_must_reject": "a final with a note missing; a stretto tail or FRAGEN figure into the first close bar; an interior cadence rendered twice",
+   "fixture_must_admit": "a retrieved final whole after a clean body",
+   "buildable_now": true
+  },
+  {
+   "name": "C5 cadence_spec_sounds",
+   "planned_fact": "CadenceSpec.cadence_type, local_key, suspension, third_quality (and the final's home key) -- content no survival check verifies",
+   "rule": "from the spec via theory primitives, never cadence_notes: PAC bass 5->1, soprano ends 1, final third of third_quality; IAC bass 5->1, soprano 3 or 5; HC ends on V with leading tone; DC bass 5->6 onto vi/VI; PHRYGIAN bass b6->5 onto V; suspension 4-3/7-6/9-8 prepared and resolved down a step inside the stamp; final local_key == brief.home_key",
+   "runs_where": "pure fn checker.cadence_spec_fidelity; assert at both boundaries; Tier A",
+   "fixture_must_reject": "a stamp lacking its planned 4-3; a PAC whose soprano ends on 3; a final in the dominant; third_quality major sounding minor; an HC ending on I",
+   "fixture_must_admit": "a hand-laid PAC with a 4-3 in C; a retrieved Am final with a major third under third_quality major",
+   "buildable_now": true
+  },
+  {
+   "name": "C4 body_close_seam",
+   "planned_fact": "the last episode joins the final cadence",
+   "rule": "each part's last body note to its first final-cadence note is a lawful join <= a major sixth; no perfects across the seam",
+   "runs_where": "weave_fragen_fidelity_roles (C landing aimed at the final's first notes); attest_woven",
+   "fixture_must_reject": "a dominant_prep episode ending in a ninth leap into the close",
+   "fixture_must_admit": "a step join into the close",
+   "buildable_now": false
+  },
+  {
+   "name": "R1 presence_rest_silent",
+   "planned_fact": "FormalPlan.presence_rests (draw_entry_rests, cause entry)",
+   "rule": "no final note of rest.part overlaps [start, end) except an is_full_subject note; every note the producer touched is a recorded SILENCE_CUT/SILENCE_DROP; a mark inside a stamp part refuses at plan time",
+   "runs_where": "pure fn checker.woven_rest_fidelity; assert once FRAGEN applies rests (W5), strict-xfail until then",
+   "fixture_must_reject": "a FRAGEN walk quaver in the pedal's marked beat; a CS note running into the rest unrecorded",
+   "fixture_must_admit": "a stretto follower's subject note held into the window",
+   "buildable_now": true
+  },
+  {
+   "name": "R2 every_part_sounds_per_window",
+   "planned_fact": "FormalPlan.voice_count: every part plays the material the plan or record gives it",
+   "rule": "in every half bar where the plan or record gives part p material (entry line, stamp part, episode role, free part), p attacks at least once unless a rest is recorded",
+   "runs_where": "pure fn woven_rest_fidelity; assert",
+   "fixture_must_reject": "fugue4's free part silent 8 bars with no recorded rest; part 3 sounding one note from its exposition entry to the close",
+   "fixture_must_admit": "fugue4's resting upper part recorded per episode",
+   "buildable_now": true
+  },
+  {
+   "name": "R3 no_silent_half_bar",
+   "planned_fact": "the body fills bars 1..body_bars",
+   "rule": "no half bar in [0, body_bars*bl) with every part silent; the last body bar sounds >= N-1 parts",
+   "runs_where": "pure fn woven_rest_fidelity; assert",
+   "fixture_must_reject": "an emptied episode window (the ([], '') return)",
+   "fixture_must_admit": "a fully woven body",
+   "buildable_now": true
+  },
+  {
+   "name": "R4 woven_plan_field_whitelist",
+   "planned_fact": "every FormalPlan/EntrySpec/EpisodeSpec/CadenceSpec/brief field on a woven plan",
+   "rule": "each field is whitelisted with a named woven reader, or empty/None/default, or named pending with its ruling (register, 13 block-path EpisodeSpec fields, EpisodeSpec.lead_voice/follower_voice R18, device beyond dominant_prep, carry/start_offset/overhang R5, rotation_owners R10/R18, climax_bar R11, answer_interval R12, opening_octave, subject_modulates); unknown fields assert",
+   "runs_where": "planner/woven_plan_contract.py + woven_plan_fields.py at plan time; pending fields as Tier C strict-xfails",
+   "fixture_must_reject": "a woven plan with a breath_plan; an episode device 'D.modulate' with no reader; a non-zero carry; a PresenceRest cause 'breath'",
+   "fixture_must_admit": "real plan_prefix plans (pending fields xfail, nothing unknown)",
+   "buildable_now": true
+  },
+  {
+   "name": "H1 station_key_per_block",
+   "planned_fact": "HarmonicSlot.local_key at each block onset",
+   "rule": "notes of each recorded entry/episode window carry label key == planned key at the window onset AND E0 holds, so the PITCHES are in that key",
+   "runs_where": "pure fn checker.woven_harmony_fidelity; assert",
+   "fixture_must_reject": "an entry block minted C under a G slot (#0411); G labels over F-natural pitches",
+   "fixture_must_admit": "blocks minted in their slot keys",
+   "buildable_now": true
+  },
+  {
+   "name": "H2 planned_raise_sounds",
+   "planned_fact": "HarmonicSlot.raised_natural_pcs",
+   "rule": "SURVIVAL: re-run weave_alteration.sounded on each recorded BlockSpelling; final pitch == recomputed (+-12 only where a LIFT is recorded). CONTENT: a raising slot attacking the natural letter and never the raised pc is SLOT_RAISE_DROPPED (pending R23); strict inside FRAGEN",
+   "runs_where": "weave/weave_fidelity_spelling.py (L017 reuse); assert re-run; strict-xfail R23",
+   "fixture_must_reject": "an Am V slot sounding E-G-A and no G#; a fixture on spell_lines' suppression path (another voice natural in the slot) leaving no raise; a final pitch re-spelled after the weave",
+   "fixture_must_admit": "a V slot sounding G#; a melodic-minor descent natural that sounded() itself produces while the slot also sounds G#",
+   "buildable_now": true
+  },
+  {
+   "name": "H3 grid_conformance_on_woven",
+   "planned_fact": "plan.harmonic_grid read by the piece checker",
+   "rule": "run unwarranted_chromatic, cross_relation, chord_not_stated, unrooted_arrival with plan.harmonic_grid on the woven surface as a REPORT on a copy of check_piece's grid kinds; tier per R15",
+   "runs_where": "existing checker kinds, report wiring in attest_woven; gating after R15",
+   "fixture_must_reject": "a C#5 crotchet in a C I slot with no semitone resolution (reported)",
+   "fixture_must_admit": "a woven surface with warranted raises",
+   "buildable_now": true
+  },
+  {
+   "name": "H4 entry_chords_stated",
+   "planned_fact": "grid chords under entries and stamps",
+   "rule": "check_chord_stated restricted to entry and stamp windows is empty, except the tonal-answer head window (named)",
+   "runs_where": "pure fn woven_harmony_fidelity reusing piece_checker_harmony; assert",
+   "fixture_must_reject": "an entry slot whose root never sounds",
+   "fixture_must_admit": "a slot stated by the subject and its CS",
+   "buildable_now": true
+  },
+  {
+   "name": "H5 key_area_leading_tone",
+   "planned_fact": "each planned minor key area is heard (L010)",
+   "rule": "report each key-area run of >= 2 bars holding a D slot that never attacks its leading tone; the enforceable half is H2 on the D slots the plan holds",
+   "runs_where": "pure fn woven_harmony_fidelity; REPORT only (ruling 2026-09-19: a mined ratio is not the spec)",
+   "fixture_must_reject": "an Am area sounding G 14 times and G# never (reported)",
+   "fixture_must_admit": "an Am area with G# on its V",
+   "buildable_now": true
+  },
+  {
+   "name": "H6 grid_follows_progression_or_override",
+   "planned_fact": "EpisodeSpec.harmonic_progression",
+   "rule": "each episode half-bar slot root == harmonic_progression[i] unless the slot is is_dominant_prep or seam-graded",
+   "runs_where": "planner/woven_plan_contract.py assert; Tier C",
+   "fixture_must_reject": "an episode half bar differing from the progression with no override marker",
+   "fixture_must_admit": "organ_trio-shaped V/V seam and dominant prep marked on the slots",
+   "buildable_now": true
+  },
+  {
+   "name": "H7 episode_one_key_plan",
+   "planned_fact": "EpisodeSpec.from_key / to_key",
+   "rule": "from_key == to_key and every slot in the window has that local_key",
+   "runs_where": "planner/woven_plan_contract.py; Tier C",
+   "fixture_must_reject": "an episode C to G; a G slot inside a C episode",
+   "fixture_must_admit": "real woven plans",
+   "buildable_now": true
+  },
+  {
+   "name": "P1 entries_under_apex",
+   "planned_fact": "arc.register_apex (planned_apex per part)",
+   "rule": "each entry line's max pitch <= apex[v] unless a PERFORATION (lawful, 2026-08-31) is recorded or ABOVE_APEX_HOME (pending R6)",
+   "runs_where": "weave/weave_fidelity_register.py reusing min_apex_excursion/home_seat (L017); assert",
+   "fixture_must_reject": "a subject seated an octave above a seat that fits under the apex",
+   "fixture_must_admit": "a recorded perforation",
+   "buildable_now": true
+  },
+  {
+   "name": "P2 compass_and_veto_body_and_seam",
+   "planned_fact": "formation compass and veto",
+   "rule": "veto_faults and range empty on the final notes over [0, body_bars*bl) plus the body-to-close seam; hits inside the retrieved close traced L2a",
+   "runs_where": "attest_woven (final); assert",
+   "fixture_must_reject": "a breath-deleted note creating a fused pair in the body; a lift above a compass",
+   "fixture_must_admit": "a clean body with a veto hit inside the retrieved close (traced)",
+   "buildable_now": true
+  },
+  {
+   "name": "P3 paced_material_on_pace_grid",
+   "planned_fact": "formation pace (organ_trio pedal quavers)",
+   "rule": "every CS, dwell and FRAGEN-walk note of a paced part (by structured owner) onsets on the pace grid; full subjects, interior stamps and the close exempt",
+   "runs_where": "weave/weave_fidelity_register.py; assert",
+   "fixture_must_reject": "a pedal semiquaver in a CS line",
+   "fixture_must_admit": "the pedal's own subject statement in semiquavers; a stamp semiquaver in the pedal",
+   "buildable_now": true
+  },
+  {
+   "name": "P4 drawn_home_median",
+   "planned_fact": "PartHomes (part_home_draw, traced L2w Home)",
+   "rule": "each part's body median lies in its drawn window +- tolerance; PartHomes stored on the plan",
+   "runs_where": "pure fn; REPORT until R16",
+   "fixture_must_reject": "manual II median 71-72 against a drawn 59-69 (reported)",
+   "fixture_must_admit": "a median inside the window",
+   "buildable_now": true
+  },
+  {
+   "name": "S1 rest_pass_shortens_only",
+   "planned_fact": "woven material survives the grammar-rest pass",
+   "rule": "every rest-pass change is a recorded CLIP: same (voice, onset, pitch), shorter duration; none on S, stamp or FRAGEN roles (unlawful)",
+   "runs_where": "assert in weave_realise; Tier A",
+   "fixture_must_reject": "a clip on a FRAGEN or stamp note; a clip moving an onset; an unrecorded clip",
+   "fixture_must_admit": "a recorded CS tail clip",
+   "buildable_now": true
+  },
+  {
+   "name": "S2 demud_recorded_never_thematic",
+   "planned_fact": "weaver._demud lifts only non-thematic notes below E2 (operator 2026-08-31)",
+   "rule": "every body-to-final pitch change is a recorded LIFT (+12, pitch < 40, in compass); a lift on a full-subject or stamp note is LIFT_THEMATIC (pending R8)",
+   "runs_where": "pure fn checker.woven_stage_fidelity; assert; strict-xfail R8",
+   "fixture_must_reject": "an unrecorded lift; a lift inside a bass subject statement (fugue4 C1 shape) unrecorded",
+   "fixture_must_admit": "a recorded dwell lift",
+   "buildable_now": true
+  },
+  {
+   "name": "S3 breath_never_deletes_planned",
+   "planned_fact": "planned notes survive apply_breaths on wind consorts",
+   "rule": "breath edits derived as a pure diff of pre/post apply_breaths keyed (voice, onset); a shortening is BREATH_SHORT (lawful, R21); a deletion of any planned note is BREATH_DELETE (pending R9)",
+   "runs_where": "attest_woven (diff; apply_breaths untouched); strict-xfail R9",
+   "fixture_must_reject": "a breath deleting the subject's last semiquaver on a flute part",
+   "fixture_must_admit": "a breath shortening a CS note",
+   "buildable_now": true
+  },
+  {
+   "name": "S4 fragen_cut_recorded",
+   "planned_fact": "an episode's neighbours stay fixed",
+   "rule": "every note cut at an episode start is a recorded FRAGEN_CUT ending exactly at the start; on a full subject or stamp it is unlawful; on CS/dwell pending R20",
+   "runs_where": "pure fn woven_stage_fidelity; assert; strict-xfail R20",
+   "fixture_must_reject": "a stamp note cut into an episode; an Sinv note cut; an unrecorded cut",
+   "fixture_must_admit": "a recorded CS cut (BREACH pending R20)",
+   "buildable_now": true
+  },
+  {
+   "name": "S5 body_survives_and_nothing_added",
+   "planned_fact": "the woven body plus the final cadence is what sounds",
+   "rule": "every WovenRecord.body note is in the final notes (pitch equal or a recorded LIFT, duration equal or a recorded edit); every final note joins (voice, onset) to a body note, a recomputed final-cadence note, an accompany_parts note or a recorded edit",
+   "runs_where": "attest_woven (final); Tier D",
+   "fixture_must_reject": "a stage deleting a note or shifting an onset; a duplicated stamp; a subject statement at a bar no EntrySpec plans",
+   "fixture_must_admit": "shortenings and recorded lifts only",
+   "buildable_now": true
+  },
+  {
+   "name": "S6 note_file_roundtrip",
+   "planned_fact": "the .note is the composed surface",
+   "rule": "the parsed buffer .note == ComposeResult.notes",
+   "runs_where": "test only (Tier D, buffer writers)",
+   "fixture_must_reject": "a writer dropping a note",
+   "fixture_must_admit": "the buffer round trip",
+   "buildable_now": true
+  },
+  {
+   "name": "S7 humanisation_keeps_notes",
+   "planned_fact": "humanisation changes performance only",
+   "rule": "a spying Humaniser delegating to REAL_HUMANISER records (SourceNote, HumanisedNote) per voice: pitch order equal; onset shift <= profile max (rit bars excepted); no humanised attack inside a presence rest beyond tolerance",
+   "runs_where": "test only (Tier D with the spy)",
+   "fixture_must_reject": "a humaniser that drops, merges or transposes a note; a legato fill across a written rest",
+   "fixture_must_admit": "zero-intensity humanisation",
+   "buildable_now": true
+  },
+  {
+   "name": "S8 score_mid_matches_notes",
+   "planned_fact": "the score .mid is the composed surface with the consort's programs",
+   "rule": "parsed score .mid per channel == final notes (pitch, onset, duration) after removing exactly the keyswitch pitches each voice's mix yaml names; program == consort per part; tempo == ComposeResult.tempo",
+   "runs_where": "test only (Tier D, buffer mid writer)",
+   "fixture_must_reject": "a writer dropping a note or assigning the wrong GM program",
+   "fixture_must_admit": "a plain round trip with keyswitches named by the yaml removed",
+   "buildable_now": true
+  },
+  {
+   "name": "L1 rotation_owner_heard",
+   "planned_fact": "FormalPlan.rotation_owners / owner_schedule",
+   "rule": "per owner turn over body bars the owner carries the largest share of subject/CS/lead material by structured owner and FRAGEN roles (pending R10, R18)",
+   "runs_where": "pure fn with S8.5 records",
+   "fixture_must_reject": "organ_trio C1 bars 9-12: the pedal owner playing only the walk",
+   "fixture_must_admit": "a turn led by its owner's entry",
+   "buildable_now": false
+  },
+  {
+   "name": "L2 every_part_tenured",
+   "planned_fact": "lead_guarantee.every_part_turn",
+   "rule": "on rotation-law plans every part holds a 2+ bar lead turn on the surface",
+   "runs_where": "existing checker kind part_never_leads; REPORT until R10",
+   "fixture_must_reject": "a rotation plan whose pedal never leads 2 bars (reported)",
+   "fixture_must_admit": "three tenured parts",
+   "buildable_now": true
+  },
+  {
+   "name": "L3 readers_name_sounding_leader",
+   "planned_fact": "EpisodeSpec.lead_voice/follower_voice (unread by FRAGEN, S8.5.3)",
+   "rule": "the trace names the plan's unread pair (UNREAD_EPISODE_PAIR, pending R18) beside FRAGEN's roles; mix and annotation read FRAGEN's record",
+   "runs_where": "test only with the S8.5 record",
+   "fixture_must_reject": "an engraved 'episode, v0' label over an episode whose FRAGEN leader is v1",
+   "fixture_must_admit": "labels from the record",
+   "buildable_now": false
+  },
+  {
+   "name": "Q1 bar_length_matches_metre",
+   "planned_fact": "FormalPlan.bar_length",
+   "rule": "plan.bar_length == Fraction(*brief.metre) == the complex's metre",
+   "runs_where": "planner/woven_plan_contract.py assert",
+   "fixture_must_reject": "a plan bar_length 3/4 under a 4/4 pair",
+   "fixture_must_admit": "real plans",
+   "buildable_now": true
+  },
+  {
+   "name": "Q2 adjacent_episode_steps_lawful",
+   "planned_fact": "brief.episode_sequences (draw_episode_steps)",
+   "rule": "two adjacent episodes repeat a step only when draw_episode_steps' lawful set held only the previous step (direction/drift cap); dominant_prep and step 0 excepted; genres without episode_sequences skipped",
+   "runs_where": "planner/woven_plan_contract.py; Tier C",
+   "fixture_must_reject": "two adjacent +3 episodes while the lawful set offered another step",
+   "fixture_must_admit": "a forced repeat under the drift cap; sinfonia (skipped)",
+   "buildable_now": true
+  },
+  {
+   "name": "Q3 answer_interval_consistent",
+   "planned_fact": "brief.answer_interval (8 on every woven genre)",
+   "rule": "answer_interval 8 implies home-keyed answers, else the field is removed from woven genres",
+   "runs_where": "Tier C strict-xfail R12",
+   "fixture_must_reject": "answer_interval 8 with the exposition answering in the dominant",
+   "fixture_must_admit": "a genre without the field",
+   "buildable_now": true
+  },
+  {
+   "name": "Q4 stretto_lead_on_rotation_law",
+   "planned_fact": "lead strategy rotation / lines_lead fixes stretto leads",
+   "rule": "under rotation laws every planned stretto's lead_voice == the foundation; under round_robin the record names STRETTO_PARTS_FIXED (R19)",
+   "runs_where": "planner/woven_plan_contract.py",
+   "fixture_must_reject": "a lines_lead plan with a stretto led by a manual",
+   "fixture_must_admit": "real organ_trio and trio_sonata plans",
+   "buildable_now": true
+  },
+  {
+   "name": "K1 tier_d_fact_coverage",
+   "planned_fact": "every fact kind a woven genre can plan (presence rest, interior cadence, inversion, stretto, mirror, slid entry, dominant_prep episode, free part)",
+   "rule": "plan_prefix over seeds 1..8, greedy cover per genre; every plannable kind is planned by a chosen seed; unplannable kinds derived from the genre yaml (continuous_flow, deploy_mirror_stretto), never hand-named",
+   "runs_where": "Tier C census now; selects Tier D's seeds with S8.5",
+   "fixture_must_reject": "a cover missing presence rests for a genre whose yaml can plan them",
+   "fixture_must_admit": "sinfonia with interior cadence marked unplannable by continuous_flow",
+   "buildable_now": true
+  },
+  {
+   "name": "K2 deviation_vocabulary_closed",
+   "planned_fact": "every recorded difference is a member of the closed Deviation enum with a ruled status",
+   "rule": "reasons are Deviation members asserted at construction; set(Deviation) == set(DEVIATION_STATUS); lawful citations carry a date and an existing path; pending R-numbers exist in the spec's rulings; Tier D prints pending counts per genre",
+   "runs_where": "record construction asserts; Tier A table test; Tier D",
+   "fixture_must_reject": "a record built with a free-text reason; a member with no status; a lawful member citing no ruling; a pending member naming R99",
+   "fixture_must_admit": "the shipped table",
+   "buildable_now": true
+  },
+  {
+   "name": "F1 episode_record_never_empty",
+   "planned_fact": "EpisodeSpec.start_bar/bars/start_offset: every planned episode is spun",
+   "rule": "len(record.episodes) == len(plan.episodes) and each window sounds; an empty geometry is EPISODE_EMPTY (unlawful, asserted)",
+   "runs_where": "assert in weave_fragen_pass; count now, full record in S8.5",
+   "fixture_must_reject": "a one-bar episode with start_offset 1/2 (no geometry, no notes, no line)",
+   "fixture_must_admit": "every episode with notes and a record",
+   "buildable_now": true
+  },
+  {
+   "name": "F5a sequence_offset_table",
+   "planned_fact": "common.episode_transposition.sequence_offset, the planner's lap arithmetic F5 reads",
+   "rule": "sequence_offset(step, unit) for steps -3..+3, units 0..5 equals a table hand-computed from the episode-transposition definition",
+   "runs_where": "Tier A test",
+   "fixture_must_reject": "a fold that returns +3,+3 where the definition gives 0,+3,-1",
+   "fixture_must_admit": "the hand table",
+   "buildable_now": true
+  },
+  {
+   "name": "F2 window_holds_only_its_episode",
+   "planned_fact": "S8.1: every gap is FRAGEN's and nothing else's",
+   "rule": "every note with onset in episode i's window has structured owner EpisodeOwner(i); neighbours unchanged except recorded cuts",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "fixture_must_reject": "a march note, an extra subject entry or an episode-j note inside episode i",
+   "fixture_must_admit": "a held subject note from before the window (EpisodeRealisation.held)",
+   "buildable_now": false
+  },
+  {
+   "name": "F3 opens_at_start_offset",
+   "planned_fact": "EpisodeSpec.start_offset (#0500)",
+   "rule": "no FRAGEN onset < (start_bar-1)*bar + start_offset, else HALF_BAR_FLOOR (pending R13)",
+   "runs_where": "weave_fragen_fidelity; S8.5",
+   "fixture_must_reject": "a walk seat struck on the floored half-bar line while the follower still owes its subject",
+   "fixture_must_admit": "an episode opening at its offset",
+   "buildable_now": false
+  },
+  {
+   "name": "F4 frame_one_key_spelling",
+   "planned_fact": "S8.5.3 frame, H8 spelling",
+   "rule": "every FRAGEN note's label key == record.key == from_key and E0 holds; pcs natural or the slot's raise; no natural on a line in a raising slot; no melodic augmented second",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "fixture_must_reject": "a natural 7 struck on a line under a raising V; F to G# in one part",
+   "fixture_must_admit": "a spelled episode",
+   "buildable_now": false
+  },
+  {
+   "name": "F5 laps_at_sequence_offset",
+   "planned_fact": "EpisodeSpec.sequence_step",
+   "rule": "lapped notes (pitch-read diatonic positions) = model + sequence_offset(step, u) - sequence_offset(step, u0), sequence_offset pinned by F5a",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "fixture_must_reject": "a +3 episode lapped +3,+3 where the plan goes 0,+3,-1 (the _step fold); a lap lifted by demud unrecorded",
+   "fixture_must_admit": "laps at the plan's offsets",
+   "buildable_now": false
+  },
+  {
+   "name": "F6 figure_plan_map",
+   "planned_fact": "S8.5.8 figures (P, A over <= 2, B.., C last bar; step 0 unlapped)",
+   "rule": "recomputed figure map from the plan == record.figures == each note's figure owner",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "fixture_must_reject": "a 6-bar episode with B over three units",
+   "fixture_must_admit": "A then C on a 2-bar episode",
+   "buildable_now": false
+  },
+  {
+   "name": "F7 roles_and_unread_pair",
+   "planned_fact": "S8.5.8 roles; S8.5.3 item 2",
+   "rule": "leaders recomputed independently (alternation, B swap, C by the DEPLOYED next entry, scrap law); the foundation never leads; the trace names the plan's unread pair (R18)",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "fixture_must_reject": "C led by the next entry's part; a foundation note tagged leader",
+   "fixture_must_admit": "alternating A leaders",
+   "buildable_now": false
+  },
+  {
+   "name": "F8 idiom_rests_silent",
+   "planned_fact": "idiom rest (bar/beat/episode) for the next entry's part",
+   "rule": "the resting part is silent for the idiom's length and its next note is the DEPLOYED entry's subject, never across a cadence",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5 (next_lead from the deployed entry moves here)",
+   "fixture_must_reject": "a sinfonia part resting a whole bar (rest: beat); a part resting for an entry beyond a cadence; a rest keyed to the planned lead when the stretto's record leads elsewhere",
+   "fixture_must_admit": "organ_trio manual resting through C",
+   "buildable_now": false
+  },
+  {
+   "name": "F9 seats_root_or_third",
+   "planned_fact": "grid slot roots, W1/W2, Q5",
+   "rule": "the foundation attacks every half-bar line on the slot's root or third (third on diminished), never the fifth; W2 moves; seat_reach spanned",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "a 6/4 seat; a root on vii; a repeated seat pitch; a missing seat",
+   "fixture_must_admit": "the S8.5.11 worked example's seats",
+   "buildable_now": false
+  },
+  {
+   "name": "F10 root_pin_strong_tonic",
+   "planned_fact": "EpisodeSpec.root_pin (ruling 2026-09-28)",
+   "rule": "on a strong-beat home-tonic slot the foundation seats the root, else ROOT_PIN_SUPERSEDED (pending R14)",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "a strong-beat I seated on its third with no record",
+   "fixture_must_admit": "a root seat on the downbeat tonic",
+   "buildable_now": false
+  },
+  {
+   "name": "F11 walk_rhythm_connectors",
+   "planned_fact": "W3/W5: four quavers per half bar",
+   "rule": "each foundation half bar has exactly four 1/8 attacks equal to the record's connectors; lawful shapes; W5 breath only before its own entry",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "a half bar with three attacks; a quaver removed by an unrecorded breath",
+   "fixture_must_admit": "a walk with the W5 crotchet breath",
+   "buildable_now": false
+  },
+  {
+   "name": "F12 noodle_law_on_sound",
+   "planned_fact": "W4 N1-N5",
+   "rule": "the engine's noodle predicate holds on the FINAL foundation line across seams",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "two step-step turns in a bar; a demud lift turning a step into a seventh",
+   "fixture_must_admit": "a lawful walk",
+   "buildable_now": false
+  },
+  {
+   "name": "F13 spacing",
+   "planned_fact": "S8.5.4 spacing, H7",
+   "rule": "the walk is below every upper part; upper line notes >= seat + 5 semitones; a 7+ leap lands > 3 below the lowest upper note",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "a fugue4 connector octave leap over the tenor",
+   "fixture_must_admit": "a spaced walk",
+   "buildable_now": false
+  },
+  {
+   "name": "F14 line_law_and_band",
+   "planned_fact": "EpisodeSpec.register widened by stated slack; H1-H8",
+   "rule": "leader notes == record model; line notes on declared chord tones; every note inside the band derived from EpisodeSpec.register within the compass; H6 doubling limit",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "fixture_must_reject": "a manual note 5 semitones above register[0].hi; a seat pc doubled on consecutive lines",
+   "fixture_must_admit": "vii's third doubled in the bass (H6 exemption)",
+   "buildable_now": false
+  },
+  {
+   "name": "F15 answer_and_interlock",
+   "planned_fact": "idiom imitations; own-chain interlock 3/5; A10",
+   "rule": "follower copies at the recorded interval and a delay the idiom lists; own chain coincides on <= 3/5 of attacks; every quaver point attacked",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "fixture_must_reject": "'two beats later' over a one-beat answer; a 16th unison leader/answer",
+   "fixture_must_admit": "a half-bar answer at the recorded fourth",
+   "buildable_now": false
+  },
+  {
+   "name": "F16 landing_C",
+   "planned_fact": "S8.5.8 C landing",
+   "rule": "each part's last note to its aim (the deployed next entry or the cadence's first note) is a lawful join <= a major sixth; raised pcs resolve; no perfects across the seam",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "fixture_must_reject": "a tenth leap into the entry; a leading tone falling into the aim",
+   "fixture_must_admit": "a step into the entry",
+   "buildable_now": false
+  },
+  {
+   "name": "F17 memory_from_sound",
+   "planned_fact": "S8.5.7 as revised by Q3 (new-or-return)",
+   "rule": "each figure's fine signature recomputed from the SOUNDING notes equals its token; NEW is unspent; RETURN changes key, root step or parts; never a literal repeat",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "fixture_must_reject": "a RETURN in the same key and parts; a token disagreeing with the sound after a lift",
+   "fixture_must_admit": "a return a step higher with parts exchanged",
+   "buildable_now": false
+  },
+  {
+   "name": "F18 transforms_and_durations",
+   "planned_fact": "S8.5.6 verbs and tiers",
+   "rule": "every duration in GENERATOR_DURATIONS; the recorded verb chain applied to the played pair's slice reproduces the cell; no chain opens on R/RI/augmentation",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "fixture_must_reject": "a 3/32 note; a chain opening on R",
+   "fixture_must_admit": "a P/I/D chain from Stail",
+   "buildable_now": false
+  },
+  {
+   "name": "F19 trace_record_sound",
+   "planned_fact": "S8.5.10 trace",
+   "rule": "the trace line is rendered from the record alone and the record holds on the final notes (seats, laps, rests, answer)",
+   "runs_where": "weave_fragen_fidelity_memory; S8.5",
+   "fixture_must_reject": "'t2 rests' while t2 sounds; a line for an episode with no notes",
+   "fixture_must_admit": "a rendered record matching the notes",
+   "buildable_now": false
+  },
+  {
+   "name": "F20 no_gated_fault_in_episode",
+   "planned_fact": "S8.5.9 verify; S8.5.14 zeros",
+   "rule": "gated kinds plus metric_parallels/beat_octaves/veto hits in an episode window or its seams on the FINAL surface == 0; at most 2 FRAGEN substitutions per seed",
+   "runs_where": "attest_woven + weave_fragen_verify; S8.5",
+   "fixture_must_reject": "a metric_parallels hit inside an episode on the final surface; a third FRAGEN substitution",
+   "fixture_must_admit": "a clean episode",
+   "buildable_now": false
+  },
+  {
+   "name": "F21 idiom_governs",
+   "planned_fact": "genre episode_idiom block",
+   "rule": "the record names the genre's idiom block; delays, rest kind, seat_reach and bass_borrows sound as it states",
+   "runs_where": "weave_fragen_fidelity_roles; S8.5",
+   "fixture_must_reject": "an organ_trio walk with an F6 borrowed slice (bass_borrows: no); an idiom block missing a field",
+   "fixture_must_admit": "the genre's idiom honoured",
+   "buildable_now": false
+  },
+  {
+   "name": "F22 dominant_prep_shape",
+   "planned_fact": "dominant_prep episodes (V/V V/V | V V)",
+   "rule": "figures == (A, C); seats on held chords follow the same-chord row",
+   "runs_where": "weave_fragen_fidelity_seats; S8.5",
+   "fixture_must_reject": "a dominant_prep episode with a B; the same member repeated on a held V",
+   "fixture_must_admit": "A then C over V/V and V",
+   "buildable_now": false
+  },
+  {
+   "name": "F23 upper_notes_on_chord_after_spelling",
+   "planned_fact": "grid chord_pcs over each episode half bar",
+   "rule": "every FRAGEN upper note attacked on a half-bar line has pc in the slot's chord_pcs on the FINAL notes",
+   "runs_where": "weave_fragen_fidelity_laps; S8.5",
+   "fixture_must_reject": "a V/V half bar whose F sounds natural on the line",
+   "fixture_must_admit": "chord tones on every line",
+   "buildable_now": false
+  }
+ ],
+ "dropped_today": [
+  "Planned grail devices substituted by a plain statement with no record: fugue4 C 1 bar-18 mirror_stretto, organ_trio G 2 bar-8 inversion (weaver_station never refuses for a device; weaver_search_steps.recorded keeps only DEPLOYED strettos), against L021 and the 2026-08-24 / 2026-10-02 rulings",
+  "Planned stretto delay re-chosen from the weave's table, unrecorded: fugue4 C 1 bar 30 planned 3/8 played 1/4; G 1 played 1/2",
+  "Stretto follower truncated to a head (8/13) while 'L2w Stretto' says the subject sounded (#0500 overhang)",
+  "Entry transposition level substituted +-1..3 (weaver_station._SUBSTITUTE_DELTAS), e.g. fugue4 C 1 bar 27 at +1, unrecorded",
+  "EntrySpec.lead_voice overridden by the fixed stretto geometry on round_robin genres (fugue4 Dm 3 bar 28: planned v0, sounded v3); readers keyed to lead_voice name the wrong part",
+  "A full inverted subject on a paced part re-rhythmed to the pace (7/12 notes on the organ pedal): pace_for, weave_presence.silenced, weave_fragen_pass._cut and the role census exempt only role 'S'",
+  "Presence rests: silenced cuts or drops companion notes with no record, and FRAGEN episode notes sound inside marked rests (FRAGEN applies no rests until W5)",
+  "FRAGEN _cut shortens any non-'S' planned note (CS, Sinv, stamp) sounding into an episode start, unrecorded",
+  "A planned episode FRAGEN cannot geometrise returns ([], '') -- no notes and no trace line (e.g. a one-bar episode with start_offset 1/2)",
+  "EpisodeSpec.lead_voice/follower_voice and FormalPlan.rotation_owners unread by FRAGEN; FRAGEN's next_lead reads the PLANNED next entry's lead, across cadences",
+  "Subject substitution reuses the plan built on draw 0: answer key_windows (a tonal split grid under a real-answer subject), treatments and stretto delays certified on draw 0's offsets, the mirror delay, the entry-slot fit",
+  "_gate_and_score receives the original pair, not the played one (driver.py:400-402)",
+  "Planned raises unverified on woven pieces: the woven gate passes no grid (unwarranted_chromatic, cross_relation, chord_not_stated, unrooted_arrival never run), and OD-3 suppression can leave a minor V slot with no leading tone (organ_trio C 1, Em V at bar 22+1/2: D natural x2, no D#)",
+  "Demud lifts may land inside a subject statement (fugue4 C 1 bass), unrecorded",
+  "Wind breaths (apply_breaths) can delete a note of a subject, stamp or episode on woven planned material, unrecorded",
+  "Countersubject heads/tails dropped by entry_breaths and lines displaced by dovetails, unrecorded; nothing checks that CS1, CS2 or fugue4's free part sound, or that the exposition follows the exordium recipe's per-voice events",
+  "_dedup_entries drops a caused entry with only a warning",
+  "The march ignored the plan's copy levels in some episodes (WovenBody.marches parity) -- on the grid path the gap now belongs to FRAGEN",
+  "FRAGEN laps folded by _step (+3,+3 where the plan's sequence_offset gives 0,+3,-1)",
+  "The L1 Exhibition ledger claims devices that were substituted",
+  "Interior and final cadence content unchecked: nothing compares cadence_type, suspension, third_quality or soprano_close with the sound (C1/C3-style checks would recompute the renderer itself)",
+  "Planned apex exceeded by perforating subjects (warning only); drawn-home median drift (manual II 71-72 against a drawn 59-69)",
+  "Rotation owner unheard: organ_trio C 1 bars 9-12, the pedal owner plays only the walk",
+  "Plan fields with no woven reader: arc.climax_bar, answer_interval 8 (answers go to the dominant), EntrySpec.start_offset/overhang/carry, EpisodeSpec.device beyond dominant_prep, the 13 block-path EpisodeSpec fields, brief opening_octave and subject_modulates"
+ ]
+}

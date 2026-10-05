@@ -1,0 +1,507 @@
+# Plan-fidelity checks for the woven genres (organ_trio, trio_sonata, sinfonia, fugue4): final spec
+
+## Verdict
+
+Nothing today confirms that a woven piece sounds its plan. The checks cannot come first, for two reasons:
+
+- The weave records only DEPLOYED strettos, so today's silent drops cannot be told apart from lawful differences.
+- The obvious identity source, `Note.degree` and `Note.local_key`, is a label minted beside the pitch. It never reaches the .note or the .mid.
+
+The work has four parts, in this order:
+
+1. **A realisation record whose deviations come from a CLOSED vocabulary.** Every member maps to exactly one of:
+   - **lawful**, with the ruling cited by date and file;
+   - **unlawful**, refused at source;
+   - **pending R<n>**.
+
+   There is no free-text reason.
+2. **Identity read from PITCH.** Pure fidelity predicates read final `Note`s, the played pair, the plan and the record. The expected values come from sources independent of the producer.
+3. **Compose-time calls.**
+   - An unrecorded or unlawful difference ASSERTS.
+   - A pending one is traced as a BREACH.
+   - Its test is a strict xfail that asserts the PLANNED fact, never a passing trace line.
+4. **Tests.**
+   - Tiers A (unit), B (weave) and C (plan) land now.
+   - Tier D (compose) lands with S8.5, as that change's confirming compose.
+
+What the checks prove: every planned fact either sounds, or its difference is a table member whose lawfulness he has ruled.
+
+What lands when:
+
+- **Buildable now:** 53 checks.
+- **With the S8.5 build:** 25 checks.
+- **End to end:** no confirmation exists until S8.5 composes. Every measured woven compose on this tree refuses after 256 substitutions, at 2.5-7.3 min each. Until then the confidence comes from Tiers A-C only.
+
+## 1. What verifies plan against sound today (woven path)
+
+**Disabled or skipped**
+
+- `checker.entry_attest` returns `[]` for woven pieces (`entry_attest.py:195`). Its reason (#0501, merged attacks) is stale.
+- The final gate passes `harmonic_grid=None, check_span_boundary=not woven` (`driver_pipeline.py:307-308`). So `unwarranted_chromatic`, `cross_relation`, `chord_not_stated`, `unrooted_arrival` and `span_boundary` never run on a woven piece. The weave's gates pass no grid either (`weave_gate.py:59`).
+
+**What the record holds**
+
+- The only record is `WovenBody.strettos` (`weave_deployed.py`). `weaver_search_steps.recorded` (lines 50-76) returns every non-stretto coordinate unchanged, so a substituted device, a substituted level or a re-chosen delay leaves nothing behind.
+- `sounded_strettos` asserts record → plan, never record → notes.
+- `WovenBody.fragen` is a tuple of trace strings, and FRAGEN's `([], "")` empty return leaves no line at all.
+
+**Where identity is lost**
+
+- `to_notes` drops role and prov.
+- `Note.degree` and `Note.local_key` are labels. The .note columns are `offset,midi,duration,track,bar,beat,pitch`, and the .mid carries pitch only.
+
+**Unrecorded edits**
+
+- `weave_presence.silenced` cuts or drops every non-`S` note in a rest window, with no record.
+- `weave_fragen_pass._cut` shortens every non-`S` note into an episode start (`:29-31`). `Sinv` is not `S`, so it is cut too.
+
+**Wiring and coverage**
+
+- `driver.py:400-402` passes `pair`, not `played`, to `_gate_and_score`.
+- Two WARNINGS read the plan on the final notes: `unmarked_handoff` and `part_never_leads`.
+- Everything else is unit-level or a log line: the role census, `WovenBody.marches`, `_warn_perforations`.
+
+**No single spelling predicate exists to reuse.** The spelling exceptions live inline:
+
+- `spell_line` pass 1 (the descent rule);
+- the `_sounds_natural` cross-voice fixpoint;
+- `_revert_augmented_seconds`.
+
+`weave_alteration.sounded` runs them once per drawn BLOCK, so whether a natural is lawful depends on that block's other voices.
+
+## 2. Principles (binding on every check)
+
+1. **One check per planned fact.** A check is a rule over (plan, played pair, final `Note`s, record).
+   - The EXPECTED value comes from an independent source: the plan, the played pair (`result.pair`), the grid (`slot_at`), the CadenceSpec read by theory primitives, a hand table, or the idiom yaml.
+   - Where the only source is the producer's own function, the check is labelled a SURVIVAL check (C1, C3, H2's re-run). A separate CONTENT check covers the same fact from the spec: C5, H2's slot rule, F5a.
+   - The record supplies only (a) the engine's own free choices (seat, axis, orbit) and (b) deviation members.
+2. **Identity comes from pitch.** No check accepts a note on its labels alone (E0). Section 5 gives the matcher.
+3. **Every difference falls into one of four cases:**
+   - **Unrecorded:** a BREACH. The compose asserts.
+   - **A lawful member:** traced as `L2w`. The check passes.
+   - **A pending member:** traced `L2a Fidelity BREACH <member> pending R<n>: ...`. The compose goes on; the tests that assert the planned fact are `xfail(strict=True, reason="R<n>")`. When the deviation goes, the XPASS is loud and the member is flipped in that commit.
+   - **An unlawful member:** the weave or the planner refuses at source (`None`, then subject substitution). If one ever reaches attest, it asserts.
+4. **The record must be true of the sound.** Every check verifies the record against the notes, so a lying record fails. Example: `kept 13/13` over a follower that sounds 8 notes.
+5. **E008.** Expected values are recomputed inside the same run. There are no stored surfaces, traces or seeds. Admit-fixtures are hand-laid from a pair's degrees and durations by a test-local pitch map, never by the engine.
+6. **Final surface.** Checks read the notes after the rest pass, demud, the FRAGEN cut, the cadence stage and `apply_breaths`. The body survives as `WovenRecord.body`, used for joins and for S5.
+7. **Gate only (E009).** Tests run targeted, never the full suite.
+
+## 3. The deviation vocabulary and the lawful set (check K2)
+
+`common/domain_deviation.py` (NEW, ~40 statements) holds `class Deviation(StrEnum)` and `DEVIATION_STATUS: dict[Deviation, Status]`. A `Status` is one of:
+
+- `Lawful(citation)`: the citation must name a date and a path.
+- `Unlawful(refused_by)`: names the producer function that refuses.
+- `Pending(ruling)`: names an R-number in section 11.
+
+Every record row asserts `isinstance(reason, Deviation)` at construction.
+
+| Member | Status | Citation / refusal / ruling |
+|---|---|---|
+| TONAL_HEAD_REAL | lawful | operator 2026-09-22, `docs/Tier3_Design/weaver_design/weaver_algorithm.md` §2.5.1 (shelved tonal head) |
+| PERFORATION (line-level) | lawful | operator 2026-08-31, `src/weave/weave_realise.py` `_warn_perforations` |
+| LIFT (non-thematic, < E2, in compass) | lawful | operator 2026-08-31 (B1→B2), `src/weave/weaver.py` `_demud` |
+| SILENCE_CUT / SILENCE_DROP of non-full-subject material in a planned presence rest | lawful | the plan's own later fact: `nvoice_parts.md` S4.7 (T1d.2e) |
+| RAISE_SUPPRESSED (one note) | lawful | OD-3 "suppress" (v1_3_plan item 4; `grid_harmony_spelling.spell_lines`) |
+| CLIP (rest pass) on CS/dwell/march/free | lawful, R21 to confirm | design nvoice_weave_realizer Step 4 (`weave_rest_pass` docstring); sounds in organ_trio seed 3, published on his ear 2026-10-02 (log `cf6761a15`) |
+| ENTRY_BREATH (head/tail) on a companion | lawful, R21 | `weaver_key.entry_breaths`, weaver_algorithm.md §7; same publication |
+| DISPLACEMENT (dovetail) | lawful, R21 | the `weaver_station` Displacement table; same publication |
+| TONAL_ANSWER_FICTA (one note, ±1) | lawful, R21 | `weave_entry.tonal_answer_ficta`; same publication |
+| PACE (companion/dwell/walk on a paced part) | lawful, R21 | `weave_complex.pace_for` (O.1b); same publication |
+| BREATH_SHORT | lawful, R21 | `playability/breath.py` (wind breath unit) |
+| DEVICE_SUBSTITUTED | **unlawful** (R1 CONFLICT put to him) | L021; operator 2026-08-24 (`duetto_genre.md` §4.1: the treatment fallback is retired for every entry); operator 2026-10-02 (`duetto_genre.md` top: N=3/4 display genres owe every certified device, "a requirement, not an option"); `weave_fragen_pass` docstring 2026-10-05 "fallbacks are illegal". Contrary records: `weaver_station.py:10` and `data/genres/fugue4.yaml:45`. Refused by `weaver_station.entry_candidates` (no statement substitute at a device station). |
+| LEVEL_SUBSTITUTED | **unlawful** (R4 CONFLICT) | L021. Contrary: `weaver_station._SUBSTITUTE_DELTAS` / `_levels`. Refused by `_levels` yielding `want` only. |
+| CLIP on S / stamp / FRAGEN | unlawful | `weave_rest_pass` docstring ("never clipped"); refused by the rest pass's role filter |
+| FRAGEN_CUT on a full subject or a stamp | unlawful | refused by `_cut` reading `is_full_subject` and `STAMP_ROLE` |
+| EPISODE_EMPTY | unlawful | S8.5.9; "fallbacks are illegal" (2026-10-05). Refused by `fragen_pass` asserting on an empty geometry |
+| DELAY_RECHOSEN | pending | R2 |
+| HEAD_STRETTO (kept k/N) | pending | R3 |
+| START_OFFSET_IGNORED | pending | R5 |
+| ABOVE_APEX_HOME | pending | R6 |
+| SUPPORT_REST, THIRDLESS_I | pending | R7 |
+| LIFT_THEMATIC | pending | R8 |
+| BREATH_DELETE (any planned material) | pending | R9 |
+| PLAN_PAIR_RESIDUE(field) | pending | R17 |
+| UNREAD_EPISODE_PAIR | pending | R18 |
+| STRETTO_PARTS_FIXED | pending | R19 |
+| FRAGEN_CUT on CS/dwell | pending | R20 |
+| INVERSION_UNCERTIFIED | pending | R22 |
+| SLOT_RAISE_DROPPED | pending | R23 |
+| HALF_BAR_FLOOR, ROOT_PIN_SUPERSEDED (S8.5) | pending | R13, R14 |
+
+**K2** asserts the following:
+
+- `set(Deviation) == set(DEVIATION_STATUS)`.
+- Every lawful citation carries a date and an existing path.
+- Every pending R-number is in section 11.
+- Tier D prints the count of each pending member per genre.
+
+## 4. The realisation record (`common/domain_realisation.py`, NEW, ~60 statements)
+
+- **`Owner`** is one of `EntryOwner(bar)`, `EpisodeOwner(index)`, `StampOwner(bar)`, `FreeOwner(bar)`, `MarchOwner(chunk)`.
+  - It is minted where prov is minted today (`weaver_station` `prov=f"e.b{bar}"`, `weave_place`, `weave_stamp`, FRAGEN).
+  - It is carried as a new structured field on `Placed`. The prov string stays for the trace only; no check parses it.
+- **`BodyNote(voice, onset, pitch, duration, role, owner, line)`.** `WovenRecord.body` is the rest-passed Placed surface in this form. Final-surface checks join `Note`s to it by (voice, onset).
+- **`NoteEdit(voice, onset, kind, before, after)`.** `kind` is one of LIFT, CLIP, SILENCE_CUT, SILENCE_DROP, FRAGEN_CUT, BREATH_SHORT, BREATH_DELETE, TONAL_ANSWER_FICTA, DISPLACEMENT.
+  - It is written by `_demud` (returns its lifts), `grammar_rest_pass` (returns its clips), `silenced` (returns its cuts and drops) and `_cut`.
+  - BREATH edits are DERIVED in `attest_woven` as a pure diff of the pre- and post-`apply_breaths` lists, keyed by (voice, onset). Breaths never move an onset. `apply_breaths` and its 8 test call sites are untouched.
+- **`LineRealisation(part, line ∈ {S, CS1, CS2, FREE, DWELL}, orbit, breath, displacement, paced, silenced)`.** One per part per entry.
+- **`EntryRealisation(bar, planned_treatment, kind, lead, follower|None, level, want, axis|None, delay|None, kept, lines, deviations)`.**
+  - One per PLANNED entry, exposition included. `kind` is what SOUNDED.
+  - It is written in `weaver_search_steps.recorded`, which now receives `heard` (the accepted block) and `want` (`level_for_key` at the station) from `_try`. It builds a row only for `exp`, `stmt`, `inv` and `StrettoCoord` coordinates.
+  - The deviations are only the measured deltas: kind ≠ planned, level ≠ want, delay ≠ planned, kept < N, the tonal head realised real.
+  - It replaces `DeployedStretto`. `sounded_strettos` and the mix read it. `weaver_station` (76 statements) does not grow.
+- **`StampRealisation(bar, seat per part, support notes, support rests)`.** One per interior cadence. A support rest is recorded here as (bar, part) with SUPPORT_REST, not as a NoteEdit.
+- **`EpisodeRealisation(index, start, end, key, held, sounded, deviations)`.**
+  - Now it holds at least this. `held` lists the notes held over the episode start (`Geometry.held`).
+  - S8.5 extends it into the full FragenEpisode record: figures, roles, rests, seats, models, connectors, memory decision, cuts.
+  - `WovenBody.fragen` goes. The trace line is rendered from the record (L017).
+  - `WovenBody.marches` is kept only while the march sounds outside episodes. On the grid path the gap belongs to FRAGEN (F2).
+- **`BlockSpelling(keys, pre_raise_pitches, grid window)`.** One per search block and stamp block, for H2.
+- **`WovenRecord(entries, stamps, episodes, edits, spellings, body)`** rides `WovenBody` → `realise_notes` → `_weave_body_substituting` → `ComposeResult.woven: WovenRecord | None`.
+
+Trace lines are rendered from the record:
+
+- `L2w Entry bar b: <kind> v<lead>[→v<follower> +<delay>] level <l> kept k/N [<members>]`
+- `L2w Line`, `L2w Stamp`, `L2w Episode`, `L2w Edit`
+- `L2a Fidelity BREACH <member> pending R<n>: <fact> bar <b> part <p>`
+
+`L2w Stretto` folds into `L2w Entry`.
+
+## 5. Identity and the shared matcher (`checker/subject_statement_scan.py`, NEW, ~55)
+
+**`pitch_matches_label(note, slot, ficta)`** (check E0) holds when:
+
+- `pitch % 12 == (natural_pc(degree, local_key) + delta) % 12`;
+- delta ∈ {0, the slot's planned alteration of that natural pc (+1 raise / −1 lower), the recorded TONAL_ANSWER_FICTA delta for that (voice, onset)}.
+
+It runs on every note any check claims.
+
+**`diatonic_position(note, slot, edits)`.**
+
+1. Undo the planned alteration or recorded ficta to get the natural MIDI. It must lie in `local_key`'s scale; otherwise the breach is "pitch off scale".
+2. Undo a recorded LIFT (−12).
+3. Return the diatonic index.
+
+The step signs, and the intervals themselves, come from these positions, never from raw MIDI. So:
+
+- G G F → G♯ G F (L007 descent) stays a repeat;
+- a ficta'd semitone that sounds a unison stays a step;
+- C-D-G for C-E-G fails;
+- an unrecorded octave drop fails, whatever its contour.
+
+**`statement_at(notes, voice, onset, pair, transform, edits)`** returns kept indices, level, missing, late and short. It works as follows:
+
+- **Owed onsets** are `onset` + the EXCLUSIVE prefix sums of the durations. The first note is at `onset`.
+- **Duration.** A note must have the written duration, or the shorter one a NoteEdit names for that (voice, onset). No other shortening is admitted.
+- **Prime.** The diatonic interval sequence equals the subject's. The level is `(position − subject position) mod 7`, constant, folded to [−3, 3].
+- **Inverted.** The intervals are negated. `(position + subject position) mod 7` is constant. The record's (axis, level) must reproduce that constant, and its level must equal `want` + its recorded delta. For an inversion the level is attested through the record.
+
+E1-E11, E16, R1's exemption and S2-S4's "thematic" all use it.
+
+## 6. The checks (IDs; full rows in `checks`)
+
+Mode codes:
+
+- **A:** assert at compose time.
+- **X:** strict xfail on the pending member.
+- **Rp:** report only.
+
+| Family | Check (mode) | Lands |
+|---|---|---|
+| Identity | E0 sounding pitch matches label (A) | now |
+| Entries | E1 placed (A), E2 part (A; X R19), E3 onset grid whole (A), E4 key and level (A; LEVEL_SUBSTITUTED unlawful), E5 exposition answer (A), E16 companions and recipe (A; R21 members lawful) | now |
+| Devices | E6 deployed (A; DEVICE_SUBSTITUTED unlawful), E7 delay (X R2), E8 follower whole (X R3), E9 paced inversion whole and certified (A; X R22), E10 mirror direction (A), E13 ledger = sound (A) | now |
+| Played pair | E11 played pair (A), E12 plan holds for played pair (Rp + X R17), E14 readers read realised (A per reader), E15 dedup drops nothing (A, woven path) | now |
+| Cadences | C1 stamp survives at the recorded seat (A), C2 stamp chord by cadence type (A; X R7), C3 final fills close, one stage per cadence (A), C5 cadence spec sounds (A) | now |
+| | C4 body→close seam | S8.5 |
+| Rests | R1 presence rest silent (A after W5; X until then), R2 every part sounds per window (A), R3 no silent half bar (A), R4 woven-plan field whitelist (A for unknown fields; X per pending field) | now |
+| Harmony | H1 station key per block (A), H2 planned raise: re-run plus slot rule (A; X R23), H3 grid conformance (Rp until R15), H4 entry chords stated (A), H5 key-area leading tone (Rp), H6 grid = progression or marked override (A), H7 episode one key, plan half (A) | now |
+| Players | P1 entries under apex (A; X R6), P2 compass and veto on body plus seam (A; L2a in the retrieved close), P3 paced material on the pace grid (A), P4 drawn-home median (Rp until R16) | now |
+| Stages | S1 rest pass shortens only (A), S2 demud recorded and never thematic (A; X R8), S3 breath never deletes planned material (A; X R9), S4 FRAGEN cut recorded (A; X R20), S5 body survives and nothing is added (A), S6 .note round trip (A), S7 humanisation keeps notes (A), S8 score .mid = notes (A) | now |
+| Leads | L2 every part tenured (Rp until R10) | now |
+| | L1 owner heard, L3 readers name the sounding leader | S8.5 |
+| Plan scalars | Q1 bar_length (A), Q2 adjacent steps, per the planner's lawful set (A), Q3 answer_interval (X R12), Q4 stretto lead on rotation laws (A) | now |
+| Vocabulary, coverage | K1 Tier D fact coverage (A), K2 closed vocabulary (A) | now |
+| FRAGEN | F1 one record per episode, never empty (A), F5a `sequence_offset` hand table (A) | now |
+| | F2-F23 | S8.5 |
+
+**C5, the content check behind C1 and C3** (`checker/cadence_spec_fidelity.py`, ~60). It reads the CadenceSpec through theory primitives, never `cadence_notes`:
+
+| Spec field | What must sound |
+|---|---|
+| PAC | bass 5→1 of `local_key`; the soprano (top sounding part) ends on 1; the final sonority holds the third of `third_quality`, or of the key's mode when it is None |
+| IAC | bass 5→1; the soprano ends on 3 or 5 |
+| HC | ends on V with its leading tone |
+| DC | bass 5→6; the final sonority is vi (VI in minor) |
+| PHRYGIAN | bass ♭6→5 by semitone onto V |
+| `suspension` 4-3, 7-6 or 9-8 | a dissonance at that interval above the bass, prepared by the same pitch in that part at its previous attack, resolving down a step |
+| the final cadence | its `local_key` == `brief.home_key` |
+
+**H2, the spelling check** (`weave/weave_fidelity_spelling.py`, ~40). It lives in `weave/` because L017 makes it reuse the engine's own function.
+
+- **The re-run (a survival check).** For each recorded `BlockSpelling`, re-run `weave_alteration.sounded` on that block. The final pitch must equal the recomputed one, an octave apart only where a LIFT is recorded.
+- **The slot rule (a content check).** A raising slot that attacks the natural letter and never the raised pc is SLOT_RAISE_DROPPED, pending R23. This is OD-3's suppression set against L010's raised 7.
+- **Inside FRAGEN** it is strict, with no natural on a line in a raising slot (F4).
+
+**F5a.** It pins `common.episode_transposition.sequence_offset(step, unit)` for steps −3..+3 over units 0..5 against a table hand-computed from the episode-transposition definition. A fold bug therefore fails before F5 ever reads it.
+
+## 7. Where they run
+
+**Plan time: `planner/woven_plan_contract.py`** (NEW, ~40) plus `planner/woven_plan_fields.py` (NEW, ~35, the whitelist). The imitative model calls them when `is_woven`.
+
+- **R4 is a WHITELIST.**
+  - Each FormalPlan / EntrySpec / EpisodeSpec / CadenceSpec / brief field on a woven plan is either listed with its named woven reader, or equals its empty, None or default value, or is named pending with its ruling.
+  - A field in none of the three asserts.
+  - The pending fields, which today's planner populates lawfully, are Tier C strict-xfails, never compose-time asserts:
+    - `EntrySpec.register`, and `octaves` (whitelisted: read by `common.imitative_parts.entry_parts` for device_attest);
+    - the 13 block-path EpisodeSpec fields;
+    - `EpisodeSpec.lead_voice` / `follower_voice` (R18);
+    - `EpisodeSpec.device` other than dominant_prep (`D.modulate` contradicts H7);
+    - `EntrySpec.carry`, `start_offset`, `overhang` (R5);
+    - `rotation_owners` (R10/R18);
+    - `arc.climax_bar` (R11);
+    - `answer_interval` (R12);
+    - brief `opening_octave` and `subject_modulates`;
+    - the exordium recipe's per-voice CS events. E16 reads these; the weave does not.
+- **Also asserted here:** H6, H7, Q1, Q2 and Q4.
+- **Q2** allows a repeat exactly when `draw_episode_steps`' lawful set holds only the previous step. Genres with no `episode_sequences` (sinfonia) are skipped.
+- **Q3** is a strict-xfail (R12).
+- **E15:** `_dedup_entries` returns `(deduped, dropped)`. The woven path asserts `not dropped`. Non-woven imitative genres keep the warning until a seed-range screen.
+
+**Substitution time: `planner/plan_pair_agreement.py`** (NEW, ~55). It is REPORT-ONLY, on the ACCEPTED substitute only. It re-derives each pair-dependent field with the planner's own function:
+
+| Field | Planner function |
+|---|---|
+| exposition `local_key` + `key_windows` | `entry_planner_answer.exposition_key` |
+| treatments and stretto delays | `entry_planner_treatment.treatment_for` / `certified_stretto_delays` |
+| inversion | `counterpoint.inversion_counter` |
+| mirror delay | the played pair's `inversion_stretto_offsets` |
+| entry-slot fit | `harmonic_planner_lines._entry_bar_proto`, a named private read, as `spun_plans` does |
+
+- Each disagreement traces PLAN_PAIR_RESIDUE (R17). Nothing refuses until R17 is ruled.
+- The loop body moves to a helper `_accept(...)`, so `_weave_body_substituting` stays ≤ 30 statements (M008).
+
+**Weave boundary.** `weave_realise.realise_notes`, after the rest pass and its gate, calls `woven_breaches(stage="body", scope=ALL)` on `to_notes(woven)` plus the record. Unrecorded and unlawful breaches assert; pending ones are traced.
+
+**Final surface: `driver_woven_attest.attest_woven`** (NEW, ~40). `driver.py` calls it after `apply_breaths` (+3 statements). It receives the pre-breath list for the S3 diff.
+
+- It runs C3, C5, P2, S2, S3, S5-S8 and E11, plus `woven_breaches(stage="final")`.
+- P2 asserts on `[0, body_bars·bl)` plus the seam. Veto hits inside the retrieved close are `L2a` lines.
+- `_gate_and_score` receives `played` (fixes `driver.py:400-402`).
+
+**The façade and the modules behind it.** `checker/woven_fidelity.py` (~35) holds `FidelityBreach(fact, bar, part, detail, member: Deviation | None, status ∈ {unrecorded, unlawful, pending})` and `woven_breaches(..., scope)`. The modules are split by technique, each ≤ 80 statements:
+
+| Module | Checks | Statements |
+|---|---|---|
+| `woven_entry_fidelity` | E1-E5 | ~50 |
+| `woven_line_fidelity` | E16 | ~45 |
+| `woven_device_fidelity` | E6-E10, E13 | ~60 |
+| `woven_cadence_fidelity` | C1-C3; the stamp notes are passed in | ~55 |
+| `cadence_spec_fidelity` | C5 | ~60 |
+| `woven_rest_fidelity` | R1-R3 | ~50 |
+| `woven_harmony_fidelity` | H1, H4, H5; reuses `check_chord_stated` | ~45 |
+| `woven_stage_fidelity` | S1-S5 | ~60 |
+| `weave/weave_fidelity_spelling` | H2 | ~40 |
+| `weave/weave_fidelity_register` | P1, P3; reuses `weave_place.min_apex_excursion` / `home_seat` (L017) | ~45 |
+
+**FRAGEN (S8.5).** `weave/weave_fragen_fidelity_{laps,seats,roles,memory}.py` (~50-70 each) run inside `weave_fragen_pass` after VERIFY, and again from `attest_woven`.
+
+## 8. Producer cures
+
+**No ruling needed** (fix, not file; they land with their checks):
+
+1. **`weave_subject_role.is_full_subject(role)`.** It is true for `S`, `Sinv*` and the mirror follower. It is read by `pace_for` (`weave_complex` is at 78 statements, so this is an expression change only), `weave_presence.silenced`, `weave_fragen_pass._cut` and the role census. It cures the paced inversion: 7/12 notes on the organ pedal, a fault Bob named, so E011's 2% bar does not apply.
+2. **FRAGEN's empty return** asserts (EPISODE_EMPTY is unlawful).
+3. **`played`** goes to `_gate_and_score`.
+4. **E15** on the woven path.
+5. **The records themselves**, with `_demud`, `grammar_rest_pass` and `silenced` returning their edits.
+
+**Under existing rulings, put to him as a CONFLICT before build step 4** (R1, R4). `entry_candidates` stops yielding a statement substitute at a device station, and `_levels` yields `want` only. Both land WITH the S8.5 confirming compose, because only a composing tree can measure what they cost the pool. If he rules for the substitute, the members become lawful with his citation, and `weaver_station.py:10` and `fugue4.yaml:45` stand.
+
+**Moved out of the no-ruling list:**
+
+- The grid on the woven gate goes under R15. Until then H3 is a report on a copy of `check_piece`'s grid kinds and gates nothing. The measured cost is 1 `unwarranted_chromatic` ERROR, and `chord_not_stated` in 17-37% of slots.
+- FRAGEN's `next_lead` from the DEPLOYED entry moves into S8.5 (W5 and the roles redesign), with its own prediction, Bob-gated.
+
+## 9. Tests and harness
+
+| Tier | What | Cost | Lands |
+|---|---|---|---|
+| A unit | Per-check `*_fidelity_test.py` on `tests/woven_surface_fixture.py` (test code, exempt from M008) | ms | now |
+| B weave | `weave_itinerary` on `example_a/b`, with hand-built itineraries and a hand grid | 0.05-0.6 s | now |
+| C plan | `plan_prefix` per woven genre | 3-7 s per genre and seed | now |
+| D compose | `tests/woven_fidelity_compose_test.py`, per woven genre | 25-45 s per compose after S8.5 | with S8.5 |
+
+**Tier A, unit.**
+
+- The fixture is a tiny `dto_builders` plan plus an example pair, laid by a test-local degree→pitch map. It holds a faithful surface and its complete record.
+- Each must-reject is ONE mutation (the `canon_invariant_test` pattern). Every check has at least one reject and one admit.
+- Each deviation member is pinned both ways: unrecorded → `unrecorded`, recorded pending → `pending R<n>`, recorded lawful → no breach, recorded unlawful → `unlawful`.
+
+**Tier B, weave.**
+
+- `woven_breaches(scope=("entries","devices","stamps","harmony"))` must show no unrecorded breach for statement, inversion, stretto and mirror itineraries. With a grid, `weave_itinerary` leaves the episode gaps empty and runs no rest pass, demud or FRAGEN, so the rest, stage and FRAGEN families are out of scope here.
+- Rejects:
+  - a paced-foundation inversion (before the fix);
+  - a stretto planned at 3/8 and deployed unrecorded;
+  - a record naming a part with no subject.
+- Pending strict-xfails on deterministic itineraries that force them: R2 (planned delay), R3 (whole follower), R19 (planned lead on a round_robin stretto), R22 (certified axis, where an example exhibits it).
+- Unlawful members are asserted as weave REFUSALS, strict-xfail until the step-4 cure.
+
+**Tier C, plan.**
+
+- `SpunPlan` gains `pair`, rather than duplicating `plan_prefix` (A007).
+- Parametrised over `genres_on("imitative")`, with `pytest.skip` inside unless `is_woven(pair)`, so collection stays cheap.
+- Runs `woven_plan_contract`, the pending-field strict-xfails, `plan_pair_agreement` against a second pool pair, and K1's plan census.
+
+**Tier D, compose. NOT committed until S8.5 composes.** It lands as S8.5's confirming compose; any placeholder is `xfail(run=False)` and never counts as confirmation.
+
+Seeds are chosen by PLAN content (K1):
+
+- `plan_prefix` runs over seeds 1..8, and a greedy cover per genre picks the fewest seeds that plan every fact kind the genre can plan.
+- The fact kinds are: presence rest, interior cadence, inversion, stretto, mirror, slid entry, dominant_prep episode, free part.
+- What a genre cannot plan is DERIVED from its yaml: `continuous_flow` → no interior cadence; no `deploy_mirror_stretto` → no mirror.
+- A kind that is plannable but planned by no seed fails, by name.
+
+Each chosen seed runs `driver.compose({genre, seed}, output_dir=tmp_path, note_writer/mid_writer=Buffer*, humaniser=spy)` and asserts:
+
+1. **It composed.** A refusal fails as `COMPOSE REFUSED: pool exhausted`, distinct from a fidelity breach.
+2. **The counts.** `result.woven` exists; record entries = plan entries, episodes = plan episodes, stamps = interior cadences.
+3. **No breach.** `woven_breaches(stage="final")` has no unrecorded or unlawful breach.
+4. **K2 holds**, and the pending counts are printed.
+5. **The trace.** Every `L2 Entry` and `L2 Episode` line has its `L2w` line.
+6. **S5 in both directions.**
+7. **S6:** the buffer .note parses to `ComposeResult.notes`.
+8. **S7:** a spying Humaniser delegates to `REAL_HUMANISER` and records (SourceNote, HumanisedNote) per voice. Pitch order holds, and each onset shift is ≤ the profile maximum (rit bars excepted).
+9. **S8:** the parsed score .mid equals the final notes per channel, after removing exactly the keyswitch pitches each voice's mix yaml names (read, not guessed). Each part's program matches the consort, and the tempo is `ComposeResult.tempo`.
+
+One aggregated strict-xfail per pending ruling asserts zero breaches of that member across the whole Tier D set. An XPASS means the deviation is gone from every chosen seed: flip the member, or K1 shows the fact is no longer exercised.
+
+**How Tier D runs:** at the gate only, as 4 processes (`-k <genre>`) on the 16 workers under the machine lock. It never compares against an earlier run.
+
+## 10. Build order
+
+1. **Records, vocabulary, structured `Placed.owner`, trace lines.** No note moves. K2 lands.
+2. **The matcher (E0) and the checkers in REPORT mode**, with Tiers A-C. Pending members get their strict-xfails.
+3. **The no-ruling cures** (section 8).
+4. **R1 and R4 put to him as a conflict.** Then the compose-time calls flip to ASSERT on unrecorded and unlawful breaches, together with the refusal cures, at S8.5's confirming compose.
+5. **His rulings R1-R23** move members between pending, lawful and unlawful, and flip their xfails.
+
+F2-F23, C4, L1 and L3 land inside S8.5 (S8.5.12, beside S8.5.13's construction tests).
+
+## 11. Rulings owed
+
+R1 and R4 are CONFLICTS between named records. Until he rules they are classed unlawful under L021 and the 2026-08-24 and 2026-10-02 rulings. Every other R is pending: its member is traced as a BREACH and its test is a strict xfail.
+
+- **R1 (CONFLICT)** A grail device that cannot seat: L021, 2026-08-24 (`duetto_genre.md` §4.1) and 2026-10-02 (`duetto_genre.md` top) refuse the substitute; `weaver_station.py:10` and `fugue4.yaml:45` allow it. (fugue4 C 1 bar 18.)
+- **R2** Does the plan's certified stretto delay bind, or the weave's table? (C 1 bar 30: 3/8 planned, 1/4 played.)
+- **R3** Whole follower (#0500 overhang), or the breathe_tail head-stretto?
+- **R4 (CONFLICT)** A level substitution of ±1..3: L021 against `weaver_station._SUBSTITUTE_DELTAS`.
+- **R5** Do `start_offset`, `overhang` and `carry` bind on woven pieces, or are they deleted there?
+- **R6** Is `apex_above` a ceiling for fugue4's home-apex parts?
+- **R7** May a PAC's I omit its third, and may `chord_support` rest?
+- **R8** May demud lift a note of a subject statement or a stamp?
+- **R9** May a wind breath delete planned material?
+- **R10** A hard per-turn owner and every-part tenure on rotation laws? (Bach leaves a part untenured in 3 of 8.)
+- **R11** `arc.climax_bar`: give it a consumer, or delete it?
+- **R12** `answer_interval: 8` on woven genres: remove it, or bind it?
+- **R13** FRAGEN's half-bar floor against `start_offset`.
+- **R14** `root_pin` against W1's third seat.
+- **R15** The tier of grid conformance on the woven gate.
+- **R16** The drawn-home median tolerance, and `PartHomes` stored on the plan.
+- **R17** A substitute whose pair-derived plan facts differ: re-plan, refuse it, or accept the residue?
+- **R18** P1: does EpisodeSpec carry FRAGEN's roles (`design_fortspinnung.md`, "his call")? Covers EpisodeSpec.lead_voice/follower_voice and rotation owners.
+- **R19** The fixed stretto parts (`weave_stretto.stretto_parts`) against `EntrySpec.lead_voice` on round_robin genres. (fugue4 Dm 3 bar 28: planned v0, sounded v3.)
+- **R20** FRAGEN's cut of non-subject planned material (CS, dwell) at an episode start.
+- **R21** Confirm the lawful-by-design members: rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT. They sound in renders he approved, but no ruling names them.
+- **R22** The inversion's axis and counter-line: the one `inversion_counter` certifies, or any axis the weave finds?
+- **R23** OD-3's "suppress" against L010: may a minor D slot sound no leading tone? (organ_trio C 1, the Em V at bar 22+1/2.)
+
+## 12. Doc drift and stale tests owed in the same commits
+
+**Docstrings and comments**
+
+- `entry_attest`: the woven skip reason.
+- `weave_deployed`, `driver_weave` (lines 72-76, "degrades to a plain statement"), `weaver_search_steps.recorded`: the record.
+- `driver_pipeline`: the grid-off reason.
+- `weave_presence`: the full-subject predicate.
+- `weave_fragen_trace`: the hard-coded "two beats later".
+- `weaver_station.py:10` and `fugue4.yaml:45`, once R1 and R4 are ruled.
+
+**Tests rewritten with the record**
+
+- `tests/driver_weave_test.py` (it asserts the exact `L2w Stretto` strings), `weaver_search_test`, `weave_deployed_test`, `weave_mirror_stretto_test`.
+- `tests/breath_test.py` is untouched, because breath edits are diffed.
+
+**Stale tests deleted by S8.5.12, never edited to pass**
+
+- `tests/weave_fragen_test.py:89-95`: a 5-argument `Pools` fixture for a 3-field dataclass.
+- `tests/weave_fragen_test.py:107-114`: asserts the foundation rests in C, which current `roles()` contradicts.
+
+**Dead plan fields**
+
+`coverage_validated`, `close_plan`, `march_follows_plan` / `march_spans`, and the pending fields listed under R4 are deleted from the woven plan, or given a reader. That touches the frozen `domain_plan.py`, so the deletion commit lands with the ruling that frees it.
+
+## 13. What the goal requires that this design does not address
+
+- **Taste.** Fidelity proves that the plan SOUNDS, not that it sounds GOOD. Bob and the operator remain the gate.
+- **Where a refusal belongs.** For a plan the weave cannot honour (a presence rest inside a stamp part, rotation owners running into the close bars), a breach catches it. Whether the planner or the weave refuses is decided per fact at build time.
+- **No end-to-end proof yet.** None exists until S8.5 composes. Tiers A-C are the confidence until then.
+- **Statistical facts are only reported.** The tension curve, the climax, home medians (P4) and the key-area leading tone (H5) stay reports. A mined ratio is not the spec (2026-09-19). R10, R11 and R16 decide the rest.
+- **Coverage is bounded by the seeds.** K1 proves only that every plannable fact KIND is exercised on the chosen seeds, not every instance on every seed.
+
+## 14. Planned facts silently dropped today
+
+These are listed in `dropped_today`. Each one maps to the check that will catch it.
+
+## 15. Fold record
+
+**completeness critic**
+
+- **FATAL (reasons were free text, so tests passed on recorded drops)** → folded:
+  - closed `Deviation` enum asserted at construction;
+  - `DEVIATION_STATUS` table (section 3);
+  - pending = traced BREACH plus strict-xfail tests on the planned fact (sections 2, 9);
+  - K2 fails on an unknown member, and Tier D prints pending counts.
+- **MAJOR (R1/R4 asked as open, lawful set uncited)** → the section 3 table with citations. R1/R4 are restated as CONFLICTS naming both sides, classified unlawful until ruled, with refusal cures (section 8).
+- **MAJOR (identity from labels)** → E0 `pitch_matches_label` and diatonic positions read from pitch (section 5). The rejects include C-D-G for C-E-G, a G-labelled block sounding F natural, and an unrecorded octave drop.
+- **MAJOR (producer functions as "independent" sources)** → C1/C3 are relabelled survival checks; NEW C5 checks content from the CadenceSpec; C2 is per cadence type; H2 gets the slot-level DROP rule plus a fixture on the suppression path; F5a pins `sequence_offset` with a hand table.
+- **MAJOR (countersubjects and the recipe unchecked)** → `LineRealisation` and NEW E16, including the recipe's per-voice assignment and free-part rests.
+- **MAJOR (lawful differences admitted by guessed bands)** → NoteEdit kinds CLIP, SILENCE_CUT, SILENCE_DROP, TONAL_ANSWER_FICTA; `StampRealisation` with the recorded seat; `held` on EpisodeRealisation. The matcher admits a shortening only where an edit names it.
+- **MAJOR (no per-note identity)** → structured `Placed.owner`, `WovenRecord.body` as `BodyNote`s, the (voice, onset) join, and "a final note with no source is a breach" (S5).
+- **MAJOR (pending items with no ruling)** → R17-R20 added, each with a strict-xfail member.
+- **MAJOR (populated fields without a reader)** → R4 becomes a whitelist with a named reader per field. The pending fields are enumerated, including `device='D.modulate'` and a non-zero `carry`.
+- **MAJOR (Tier D vacuous on unplanned facts)** → seeds chosen by plan content and the K1 coverage assertion.
+- **MINORs folded:**
+  - R2 per window;
+  - H5 per slot through H2 (report);
+  - S5 reverse inclusion;
+  - S8 score .mid;
+  - Tier D as `xfail(run=False)` at most, superseded by the build critic's MAJOR;
+  - E9 certified axis and counter-line (R22);
+  - E14 as per-reader checks with the Dm 3 bar-28 fixture.
+
+**build critic**
+
+- **MAJOR (no spell_lines predicate exists)** → `BlockSpelling` records and the `weave_alteration.sounded` re-run (L017). The strict form applies only inside FRAGEN.
+- **MAJOR (contour on raw MIDI; off-by-one onsets)** → contour from diatonic positions, exclusive prefix sums, and admit-fixtures for a raised repeated note and a ficta'd semitone.
+- **MAJOR (plan contract would assert on lawful planner output)** → R4 pending fields and Q3 are Tier C strict-xfails, not asserts. Q2 is rewritten against `draw_episode_steps`' lawful set, with genres lacking `episode_sequences` skipped. `octaves` is whitelisted with its device_attest reader.
+- **MAJOR (Tier D red, expensive, tied to refusals)** → not committed until S8.5. A refusal fails as a distinct COMPOSE REFUSED. The design states plainly that there is no end-to-end confirmation now.
+- **MAJOR (plan_pair_agreement underspecified, over budget)** → R17 added; report-only on the accepted substitute; field → planner function table; the `_accept` helper keeps the function ≤ 30 statements.
+- **MAJOR (two "no-ruling" fixes need rulings)** → the grid on the woven gate moves under R15 (H3 report); `next_lead` from the deployed entry moves into S8.5. The no-ruling list is trimmed.
+- **MINORs folded:**
+  - `recorded` receives `heard` and `want`, with rows only for exp, stmt, inv and stretto coordinates, and measured deltas only;
+  - Tier B fact scope;
+  - corrected counts (53 now, 25 with S8.5);
+  - P1/P3 in a `weave/` module;
+  - E14 per reader;
+  - S7 via a spying Humaniser;
+  - P2 on body plus seam;
+  - breath edits by diff, `apply_breaths` untouched;
+  - `pair` added to `SpunPlan`, with a skip inside the test;
+  - H5 report-only;
+  - the inversion level attested via the record;
+  - E15 on the woven path only;
+  - support rests on `StampRealisation`, perforations line-level, the four tests added to the rewrite list;
+  - P3 exempts stamps and the close.
