@@ -26,6 +26,12 @@ VERSION: str = "2.24.0"
 _MARK_LEFT_OVERRIDE: str = "    \\override RehearsalMark.self-alignment-X = #LEFT"
 
 
+# The Score `\\midi` block, written after `\\layout` only when asked for (`write_lilypond(midi=True)`):
+# the publisher's score video (`publisher.score_video`) needs LilyPond's own MIDI of the engraving,
+# and ly2video refuses a `.ly` without one. The PDF's `.ly` never carries it.
+MIDI_BLOCK: str = "\\midi { }"
+
+
 def layout_block(*, mark_left: bool = False) -> str:
     """The Score `\\layout` block: uniform 1/16 spacing, and -- only when an
     annotation is engraved -- left-aligned rehearsal marks."""

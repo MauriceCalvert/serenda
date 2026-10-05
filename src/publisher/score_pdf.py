@@ -43,28 +43,47 @@ def engrave_pdf(
     engrave into the ``.ly`` and so into the PDF. Either way the ``.mxl`` stays clean
     urtext -- annotations reach the ``.ly`` only, never the MusicXML (operator
     2026-07-10: "annotations in the pdf, not in the mxl")."""
-    assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
-        "publish PDF needs a ComposeResult carrying brief/scoring/tempo; "
-        "compose() populates them"
-    )
     out_mxl.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        stem: Path = Path(tmp) / "score"
-        mxl_path, ly_path = engrave_score(
-            notes=result.notes,
-            grid=result.plan.harmonic_grid,
-            brief=result.brief,
-            scoring=result.scoring,
-            total_bars=result.plan.total_bars,
-            tempo_bpm=result.tempo,
-            out_stem=stem,
-            composer=composer,
-            composed_on=composed_on,
-            plan=result.plan,
-            scores=result.scores,
-            annotate_lilypond=annotate,  # when on, annotations engrave into the PDF (.ly); MXL stays clean
+        mxl_path, ly_path = engrave_ly(
+            result=result, out_stem=Path(tmp) / "score", composer=composer,
+            composed_on=composed_on, annotate=annotate,
         )
         shutil.copyfile(mxl_path, out_mxl)
         if not pdf:
             return None
         return compile_pdf(ly_path=ly_path, out_pdf=out_pdf)
+
+
+def engrave_ly(
+    *,
+    result: object,
+    out_stem: Path,
+    composer: str,
+    composed_on: str,
+    annotate: bool,
+    midi: bool = False,
+) -> tuple[Path, Path]:
+    """Engrave ``result`` (a driver.ComposeResult) to ``<out_stem>.mxl`` and ``<out_stem>.ly``: the ONE
+    statement of the publish engraving, shared by the PDF and the score video
+    (``publisher.score_video``), so the video shows exactly the PDF's score. ``midi`` adds the
+    ``\\midi`` block the video needs (LilyPond's own MIDI of the engraving); the PDF never sets it."""
+    assert result.brief is not None and result.scoring is not None and result.tempo is not None, (
+        "publish engraving needs a ComposeResult carrying brief/scoring/tempo; "
+        "compose() populates them"
+    )
+    return engrave_score(
+        notes=result.notes,
+        grid=result.plan.harmonic_grid,
+        brief=result.brief,
+        scoring=result.scoring,
+        total_bars=result.plan.total_bars,
+        tempo_bpm=result.tempo,
+        out_stem=out_stem,
+        composer=composer,
+        composed_on=composed_on,
+        plan=result.plan,
+        scores=result.scores,
+        annotate_lilypond=annotate,  # when on, annotations engrave into the PDF (.ly); MXL stays clean
+        lilypond_midi=midi,
+    )

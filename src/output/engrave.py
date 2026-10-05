@@ -106,6 +106,7 @@ def engrave_score(
     annotate_lilypond: bool = False,
     annotate_musicxml: bool = False,
     gen_commit: str | None = None,
+    lilypond_midi: bool = False,
 ) -> tuple[Path, Path]:
     """Emit `<out_stem>.mxl` (compressed MusicXML) and `<out_stem>.ly`; returns both paths.
 
@@ -122,7 +123,8 @@ def engrave_score(
     `plan` and `scores` (the annotation is a pure function of them, S3); it is validated against the
     notes before write (S9). A re-barred score (`engrave_metre`) stays clean urtext on both backends
     (the compose-bar marks cannot be re-barred). A texture preset needs `plan` too: its voices' home
-    staves are planned (`staff_home_planned`, S1.0 C20)."""
+    staves are planned (`staff_home_planned`, S1.0 C20). `lilypond_midi` adds a `\\midi` block to the
+    `.ly` (the publisher's score video needs LilyPond's MIDI of the engraving; the PDF never does)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
     stream, header = build_score_source(
         notes=notes, grid=grid, brief=brief, scoring=scoring,
@@ -186,6 +188,6 @@ def engrave_score(
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,
         path=lilypond_path, homes=layout.homes,
-        annotation=annotation if annotate_lilypond else None,
+        annotation=annotation if annotate_lilypond else None, midi=lilypond_midi,
     )
     return mxl_path, lilypond_path

@@ -22,7 +22,7 @@ def _grid():
 
 
 def _emit(tmp_path, notes, *, total_bars=2, metre=(4, 4), tempo_term=None,
-          anacrusis=_f(0)):
+          anacrusis=_f(0), midi=False):
     scoring = formed(a_scoring(), formation="keyboard_2")
     brief = a_brief(metre=metre)
     if tempo_term is not None:
@@ -35,7 +35,8 @@ def _emit(tmp_path, notes, *, total_bars=2, metre=(4, 4), tempo_term=None,
     layout = resolve_layout(notes=stream, header=header, config=config, planned_homes=None)
     tags = layout.tags
     path = tmp_path / "piece.ly"
-    write_lilypond(notes=stream, tags=tags, header=header, config=config, path=path, homes=layout.homes)
+    write_lilypond(notes=stream, tags=tags, header=header, config=config, path=path, homes=layout.homes,
+                   midi=midi)
     return path, path.read_text(encoding="utf-8"), (stream, tags)
 
 
@@ -49,6 +50,21 @@ def _bar_of_16ths():
         a_note(pitch=p, onset=_f(k, 4), duration=_f(1, 4), voice=1, degree=d)
         for k, (p, d) in enumerate(zip([48, 52, 55, 52], [1, 3, 5, 3]))
     ]
+
+
+class CheckMidiBlock:
+    """The score video's `.ly` carries a `\\midi` block (ly2video refuses one without); the PDF's never."""
+
+    def check_no_midi_block_by_default(self, tmp_path) -> None:
+        _, text, _ = _emit(tmp_path, _bar_of_16ths())
+        assert "\\midi" not in text, "the PDF's .ly must not grow a \\midi block"
+
+    def check_midi_block_follows_the_layout_inside_the_score(self, tmp_path) -> None:
+        _, text, _ = _emit(tmp_path, _bar_of_16ths(), midi=True)
+        lines = text.rstrip("\n").split("\n")
+        assert lines[-1] == "}" and lines[-2] == "  \\midi { }", "the \\midi block closes the \\score"
+        assert text.count("\\midi") == 1
+        assert text.index("\\layout {") < text.index("\\midi { }")
 
 
 class CheckSkeleton:

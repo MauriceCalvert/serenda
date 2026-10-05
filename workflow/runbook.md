@@ -564,15 +564,28 @@ folder's byte for byte, so it never ships a different piece under that name. The
 and FLAC are re-humanised at the publish condition (0.4).
 
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
-  a slot, refuses to overwrite). Bundle (nine files, a declared allow-list —
+  a slot, refuses to overwrite). Bundle (nine files, ten with `--video`; a declared allow-list —
   `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
   reads beside a published multi-part `.note`, §5), `.mid`, `.human.mid`, `.flac`
   (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
-  `.brief`, `.trace`. The REAPER `.rpp` is a build intermediate carrying absolute
+  `.brief`, `.trace` -- plus `.mp4` when `--video` is given (below). The REAPER `.rpp` is a build intermediate carrying absolute
   machine paths and is **never bundled** (unlike the manual audition path in §5, which
   drops it by hand); the `.ly` is compiled but not kept. This differs from §5's manual
   audition bundle, which renders via `reaper_render` and keeps no `.human.mid` (the
   `.flac` supersedes it, §1).
+- **`--video` (opt-in, off by default)** adds a tenth file, `<stem>.mp4`: the PDF's engraved
+  score scrolling under a cursor that follows the bundle's own `.flac`, letterboxed to the band
+  the staves use (1920 wide; the height fits any staff count), the last frame held through the
+  reverb tail. On both routes: `compose.py ... --publish --video`, `publish.cmd <folder> --video`;
+  `--video` without `--publish` is refused before anything composes. The cursor is synced by a
+  ly2video beatmap built from the bundle's `.mid` (score time) and `.human.mid` (the FLAC's
+  performance time), one tempo per score quarter. The video is rendered by the vendored
+  **ly2video** (`src/vendor/ly2video/`, a GPL-3 fork run as a separate process, never imported),
+  through the `imageio-ffmpeg` binary and the installed LilyPond (TiMidity++ is not needed).
+  **When asked for, a video failure REFUSES the publish** (no bundle is written, as for a
+  PDF/LilyPond failure; never a silent skip): a beatmap whose `.mid` and `.human.mid` disagree,
+  an engraving whose LilyPond MIDI does not keep the `.mid`'s onsets, a video running longer than
+  the FLAC. It adds a few minutes to a publish (`publisher/score_video.py`).
 - Annotate defaults **OFF** for publish (clean urtext); `--annotate` re-enables a
   self-describing published PDF.
 - `--reverb`/`--no-reverb`, `--pdf`/`--no-pdf` apply.

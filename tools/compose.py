@@ -22,6 +22,9 @@ Usage:
     # a MINOR home key -- append 'm' (sharps or flats both work):
     python tools/compose.py --genre prelude --home-key Ebm --publish
 
+    # publish with the score video (<stem>.mp4, synced to the .flac; --video needs --publish):
+    python tools/compose.py --genre prelude --home-key C --seed 42 --publish --video
+
 The brief is EITHER a YAML file (positional) OR an inline --genre (with optional
 --home-key / --seed / --affect / --total-bars); a minimal genre+home_key+seed
 triple resolves fully against the genre file. --home-key takes a MAJOR key as the
@@ -55,7 +58,7 @@ from brief.vector_resolver import assert_not_shelved, resolve_vectors
 from common.constants import INTRICACY_LEVELS, SUBJECT_LIBRARIES
 from driver_scoring import GENRES_DIR
 from compose_brief_args import brief_dict_from_args
-from compose_flac import assert_render_request, render_batch
+from compose_flac import assert_render_request, assert_video_request, render_batch
 from compose_render_args import add_render_publish_args
 from compose_run import (
     _SeedResult, _resolve_annotate, _run_assembly, _run_publish,
@@ -226,6 +229,7 @@ def main() -> int:
         render=args.render, publish=args.publish, mechanical=args.mechanical,
         assembly=vectors.form == "assembly",
     )
+    assert_video_request(video=args.video, publish=args.publish)
     if vectors.form == "assembly":
         assert not args.publish, (
             "--publish is not yet supported for an assembly (suite/partita); "

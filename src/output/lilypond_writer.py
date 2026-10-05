@@ -18,7 +18,7 @@ from output import annotation_ly
 from output.bar_geometry import BarGeometry
 from output.layout_types import LayoutConfig, LayoutTag
 from output.staff_clef import marked_clef
-from output.ly_score_frame import layout_block, file_preamble, global_spine
+from output.ly_score_frame import MIDI_BLOCK, layout_block, file_preamble, global_spine
 from output.ly_staves import filler_tokens, shared_voice_slots, staff_block
 from output.ly_voice import voice_music
 from output.staff_layout import body_runs, hidden_rest_indices, vacant_bars
@@ -54,13 +54,15 @@ def write_lilypond(
     path: Path,
     homes: dict[int, int],
     annotation: Annotation | None = None,
+    midi: bool = False,
 ) -> None:
     """Emit the ``.ly``. Each voice's LilyPond Voice lives on its *homes* staff -- A1's home, as the
     resolver returns it (S1.0 C23), never re-derived from the tags. When *annotation* is given (opt-in, annotation.md S2.1)
     three running channels are written in: the boundary rehearsal marks, the
     per-voice Thematic/Textural span analysis lyrics (the span sink re-homed to
     LilyPond 2026-07-10), and the piece-anchored key/chord bands (S5a). The
-    ``.mxl`` stays the clean urtext the operator auditions (S5)."""
+    ``.mxl`` stays the clean urtext the operator auditions (S5). *midi* adds a ``\\midi``
+    block after the ``\\layout`` block (the score video's input; off for the PDF)."""
     assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
     geometry = BarGeometry(
@@ -115,6 +117,7 @@ def write_lilypond(
     ))
     block: str = layout_block(mark_left=annotation is not None)
     lines.append("  " + block.replace("\n", "\n  "))
+    lines.extend(["  " + MIDI_BLOCK] if midi else [])
     lines.append("}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

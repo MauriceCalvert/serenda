@@ -23,3 +23,9 @@ SAMPLE_JUMP_DB: float = 2.0
 # declares (the viols); an instrument with more is refused where its mix is loaded
 # (mix.mix_open_strings), not silently truncated in the render.
 SYMPATHETIC_STRING_SLOTS: int = 6
+
+# The published score video's frame (publish --video, publisher.score_video): ly2video renders the
+# scrolling score at this size, and the letterbox keeps its full WIDTH while cropping its height to
+# the band the staves use (publisher.video_letterbox). 1080p, the operator's 2026-10-05 recipe.
+VIDEO_WIDTH_PX: int = 1920
+VIDEO_HEIGHT_PX: int = 1080

@@ -1,14 +1,14 @@
 """Register the render / publish / notation CLI flags on the compose parser.
 
-Split from compose.py's argument wall (finding #0168, M008): these eight flags
+Split from compose.py's argument wall (finding #0168, M008): these nine flags
 form one cohesive group that lives PAST the composed .note -- how a piece is
-humanised (--humanise / --mechanical), published (--publish / --index),
+humanised (--humanise / --mechanical), published (--publish / --index / --video),
 rendered to audio (--render / --reverb) and engraved (--pdf / --annotate). They
 carry no control flow, so they sit apart from compose.py's brief-source and
 genre-vector flags. The registrar mutates the parser in place and returns None;
 it is called last in _build_parser, so these flags close the --help listing.
 
-A ninth, `--target`, was retired 2026-09-29: each voice's MIDI dialect is its consort
+A tenth, `--target`, was retired 2026-09-29: each voice's MIDI dialect is its consort
 mix's. It stays registered, hidden, only to refuse with the fix (tools/retired_target.py).
 """
 
@@ -42,6 +42,12 @@ def add_render_publish_args(parser: argparse.ArgumentParser) -> None:
         help="publish each seed to publish/NNN_Title_Key_Mode_Consort/ (bundle: "
              ".note, .mid, .flac Werckmeister-III/415, .pdf, resolved .brief, "
              "trace); the .ly is compiled but not kept",
+    )
+    parser.add_argument(
+        "--video", action="store_true",
+        help="with --publish: also bundle <stem>.mp4, the engraved score scrolling under a "
+             "cursor synced to the .flac, letterboxed (publisher/score_video.py, the vendored "
+             "ly2video). Off by default; when asked for, a video failure refuses the publish",
     )
     parser.add_argument(
         "--index", type=int, default=None, metavar="N",

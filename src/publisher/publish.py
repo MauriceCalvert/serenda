@@ -9,7 +9,9 @@ A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
 PDF (the ``.mxl`` and timeline still ship). The replay ``.humanise.json`` is not
-bundled (operator 2026-07-09).
+bundled (operator 2026-07-09). Opt-in ``--video`` adds ``<stem>.mp4``: the engraved
+score scrolling under a cursor synced to the ``.flac`` (``publisher.score_video``); when
+asked for, a video failure refuses the whole publish like a PDF failure.
 
 Composition is the engine's; everything else here is edge IO (A008).
 """
@@ -45,9 +47,11 @@ _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCI
 # carries ABSOLUTE machine paths to the fx_source project and reverb IR and is
 # meaningless off this machine); an allow-list keeps every such intermediate --
 # present or future -- out of the bundle by construction (finding 0303). Kept in
-# sync with this module's docstring; the runbook's publish section mirrors it.
+# sync with this module's docstring; the runbook's publish section mirrors it. `.mp4` is
+# staged only by an opt-in `--video` publish.
 _BUNDLE_SUFFIXES: frozenset[str] = frozenset({
     ".brief", ".note", ".formation", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
+    ".mp4",
 })
 
 
@@ -119,6 +123,7 @@ def publish_piece(
     humanise_profile: str = HUMANISATION_DEFAULT_STYLE,
     publish_dir: Path = PUBLISH_DIR,
     when: date | None = None,
+    video: bool = False,
 ) -> Published:
     """Compose ``brief_dict`` at ``seed`` and publish the bundle. ``reverb`` on
     (default) renders the FLAC through the shared convolution room; ``reverb=False``
@@ -127,6 +132,9 @@ def publish_piece(
     (default) engraves a clean urtext PDF -- a publication carries no analysis marks;
     ``annotate=True`` (``--annotate``) makes the published PDF self-describing.
     ``index`` picks the bundle's ordinal slot (default: the next free one).
+    ``video`` (``--video``, default off) adds ``<stem>.mp4``, the PDF's score scrolling under a
+    cursor synced to the ``.flac`` (``publisher.score_video``); a video failure refuses the
+    publish and writes no bundle, never a bundle without the video it was asked for.
 
     ``humanise_profile`` is the PERFORMANCE style, and it shapes the bundled ``.human.mid``
     and ``.flac`` only -- never the engraved surface, so the published ``.note`` is
@@ -221,6 +229,15 @@ def publish_piece(
             pdf=pdf,
             annotate=annotate,
         )
+        if video:                                     # opt-in score video, synced to the FLAC
+            # Imported here, like the device attestation above: a publish without --video
+            # never loads the video toolchain (imageio-ffmpeg).
+            from publisher import score_video
+            score_video.render_video(
+                result=result, staging=staging, trace_name=trace_name,
+                composer=_PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on),
+                annotate=annotate,
+            )
 
         _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)
         _rehome(staging, bundle, trace_name, bundle.name)

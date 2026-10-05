@@ -170,7 +170,7 @@ def _run_publish(*, brief_dict: dict, seeds: list[int], args: argparse.Namespace
         published = publish_piece(
             brief_dict=brief_dict, seed=seed, tempo=args.tempo, bars=args.bars,
             reverb=args.reverb, pdf=args.pdf, index=args.index, annotate=args.annotate,
-            humanise_profile=args.humanise,
+            humanise_profile=args.humanise, video=args.video,
         )
         _logger.info("published seed %d -> %s", seed, published.folder)
     return EXIT_OK

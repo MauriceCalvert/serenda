@@ -3,6 +3,7 @@ publish procedure (runbook section 4) and bundle it under ``publish/NNN_Title_Ke
 
     .venv\Scripts\python.exe tools\publish_folder.py d:\downloads\serenda\duetto
     publish.cmd d:\downloads\serenda\duetto
+    publish.cmd d:\downloads\serenda\duetto --video     (adds the score video, <stem>.mp4)
 
 The folder must hold exactly one ``<stem>.human.mid`` with its ``<stem>.brief`` and ``<stem>.note``
 beside it -- what a compose to ``--out`` writes. The piece is re-composed from the brief's own
@@ -83,17 +84,19 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     return brief, seed, bars
 
 
-def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE) -> int:
+def publish_folder(folder: Path, *, humanise: str = HUMANISATION_DEFAULT_STYLE,
+                   video: bool = False) -> int:
     """Re-compose the folder's piece through publish_piece and bundle it. ``humanise`` is the
     PERFORMANCE style (#0488): a ``.brief`` does not record it -- it lives past the engraved
     surface -- so a folder humanised in another style must re-state it here. Each voice's MIDI
     dialect needs no re-stating: it is the consort mix's (`target:`), carried by the brief's
-    consort. Neither touches the notes, so the byte-identity check below holds either way."""
+    consort. Neither touches the notes, so the byte-identity check below holds either way.
+    ``video`` (``--video``) adds the bundle's score video (``<stem>.mp4``), as on compose."""
     brief_path, note = _piece(folder)
     brief, seed, bars = _brief_dict(brief_path)
-    logger.info("publishing %s: %s seed %d (humanise %s)", folder, brief, seed, humanise)
+    logger.info("publishing %s: %s seed %d (humanise %s, video %s)", folder, brief, seed, humanise, video)
     published: Published = publish_piece(
-        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise)
+        brief_dict=brief, seed=seed, bars=bars, humanise_profile=humanise, video=video)
     bundled: list[Path] = sorted(published.folder.glob("*.note"))
     assert len(bundled) == 1, f"the bundle {published.folder} holds {len(bundled)} .note files"
     if bundled[0].read_bytes() != note.read_bytes():
@@ -119,10 +122,13 @@ def main() -> int:
                              f"a consort only its STYLE is read, the instrument being each part's consort "
                              f"row profile; with none an explicit INSTRUMENT/STYLE is taken verbatim); the "
                              f".note stays mechanical")
+    parser.add_argument("--video", action="store_true",
+                        help="also bundle <stem>.mp4, the engraved score scrolling under a cursor synced "
+                             "to the .flac (publisher/score_video.py); a video failure refuses the publish")
     add_retired_target(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return publish_folder(args.folder, humanise=args.humanise)
+    return publish_folder(args.folder, humanise=args.humanise, video=args.video)
 
 
 if __name__ == "__main__":

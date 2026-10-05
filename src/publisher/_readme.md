@@ -2,7 +2,7 @@
 
 This directory is the **infrastructure edge** (A006/A008) where Sérenda's pure,
 deterministic composition is turned into something you can *hear* and *hold*: a
-FLAC audition render and an engraved PDF, bundled under `publish/`. Nothing here
+FLAC audition render and an engraved PDF (and, opt-in, a score video), bundled under `publish/`. Nothing here
 composes music — it voices, records, and packages what the engine already wrote.
 
 It is also where the **one irreducibly manual step** of the whole project lives:
@@ -78,7 +78,8 @@ instrument compass chart:
 | `publish.py` | `publish_piece()` — compose one seed, render, engrave, bundle it. `humanise_profile` shapes the bundled performance only (#0488); each voice's MIDI dialect is its consort mix's (`target:`), so a sustained consort's `.flac` carries its dynamic with no flag (2026-09-29). |
 | `render.py` | `render_flac()` — shells out to `tools/reaper_render.py` to voice a `.human.mid` → FLAC through an consort. It never passes `--allow-flat-dynamics`: the render gate judges each voice by its own dialect. |
 | `render_dialect.py` | the render gate `tools/reaper_render.py` runs on every voice before it builds the project: the MIDI speaks the voice's mix dialect (no switch arm outside its map; a moving dynamic CC and armed switches on a cc / keyswitch voice) and the patch speaks what the mix declares (its loudness CC, its switch range). Replaced `assert_dynamics_present` 2026-09-29. |
-| `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`). |
+| `score_pdf.py` | engrave the branded LilyPond `.pdf` (+ compressed `.mxl`); `engrave_ly` is the one statement of the publish engraving, shared with the score video. |
+| `score_video.py`, `video_beatmap.py`, `video_letterbox.py` | the opt-in score video (`--video`, `<stem>.mp4`): the PDF's score engraved with a `\midi` block, scrolled under a cursor by the vendored ly2video ([`../vendor/ly2video/`](../vendor/ly2video/_readme.md), GPL-3, run as a SEPARATE PROCESS and never imported), synced to the bundle's `.flac` by a beatmap built from its `.mid` and `.human.mid` (one tempo per score quarter, notes paired by channel, pitch and order), letterboxed to the band the staves use and muxed over the FLAC with the `imageio-ffmpeg` binary. Every mismatch refuses the publish. |
 | `naming.py` | the `NNN_Title_Key_Mode_Consort` bundle-stem + Roman-month date. |
 | `flac_tags.py` | write Vorbis comments (title / composer "Sérenda" / date) into the FLAC. |
 | `scala.py`, `temperament.py`, `sfz_temper.py`, `recording_pitch.py`, `temperament_measure.py` | the Werckmeister III temperament: the Scala parser, the tuned patch copy every render loads it through (with `sfz_temper.py`, the key-by-key SFZ tuner, #0469), where each note of a recording actually sounds (the per-note FFT), and the per-piece diagnostic reading of those pitches voice by voice (see [§5](#5-tuning-werckmeister-iii--a4415)). |
@@ -350,7 +351,9 @@ piece), the `.mid`, `.human.mid`, `.trace`, the resolved `.brief`, the **Werckme
 A4=415 `.flac`** (rendered at 0.4 humanisation through the genre's consort), the
 engraved `.mxl`, and a branded LilyPond `.pdf`. `--no-pdf` skips the PDF (the
 `.mxl` still ships); `--no-reverb` publishes a dry render; `--index N` targets an
-exact slot. The genre **must** bind an consort.
+exact slot; `--video` (off by default) adds `<stem>.mp4`, the score scrolling under a
+cursor synced to the `.flac` -- when asked for, a video failure refuses the publish. The
+genre **must** bind an consort.
 
 > "Publish" always means this procedure into `publish/` — never a hand-copied file
 > in Downloads.

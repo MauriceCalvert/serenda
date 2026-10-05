@@ -11,6 +11,9 @@ voice must carry its curve, a velocity voice needs no waiver, and none is ever p
 The renders run ONE AT A TIME in the parent, after the parallel compose batch has finished:
 REAPER is single-instance, so seeds cannot render concurrently (the constraint that runs the
 allgenres survey on one worker). Split from compose_run.py, which sits at its M008 cap.
+
+Also the up-front refusal of a --video this run cannot honour: the score video is a member of the
+PUBLISHED bundle, synced to the bundle's own FLAC, so it exists only beside --publish.
 """
 
 import logging
@@ -40,6 +43,15 @@ def assert_render_request(*, render: bool, publish: bool, mechanical: bool,
     assert not assembly, (
         "--render is not yet supported for an assembly (suite/partita); compose the "
         "movements, then render each .human.mid with tools/reaper_render.py"
+    )
+
+
+def assert_video_request(*, video: bool, publish: bool) -> None:
+    """Refuse --video without --publish, BEFORE anything is composed: the score video is built
+    from the published bundle's engraving and synced to its FLAC (publisher.score_video)."""
+    assert publish or not video, (
+        "--video without --publish: the score video is a member of the published bundle, synced to "
+        "its .flac -- add --publish (or publish a composed folder with publish.cmd <folder> --video)"
     )
 
 
