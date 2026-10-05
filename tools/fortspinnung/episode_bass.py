@@ -21,7 +21,7 @@ half-bar line. Reads per episode, pooled per piece and per genre:
 - the NOODLE law's faults (W4 N1-N5) by the predicate passed in.
 
 The noodle predicate is a parameter: `measure_piece(..., noodle=...)`. Its default, `noodle_faults`, is this tool's
-LOCAL statement of design S8.5.4 W4 N1-N5; S1b replaces it by the engine's own `weave_fragen_noodle` (L017: the
+LOCAL statement of design S8.5.4 W4 N1-N5; a FRAGEN engine would replace it by its own `weave_fragen_noodle` (L017: the
 prediction reads the law the engine composes by), which must keep the signature
 `(notes: Sequence[our_episodes.N], lo: Fraction, hi: Fraction) -> list[str]` (one string per fault).
 
@@ -172,7 +172,7 @@ def _spelled_plain(a: oe.N, b: oe.N) -> bool:
 
 
 def noodle_faults(notes: Sequence[oe.N], lo: Fraction, hi: Fraction) -> list[str]:
-    """Design S8.5.4 W4, stated locally until S1b passes the engine's `weave_fragen_noodle`. `notes` = the bass's
+    """Design S8.5.4 W4, stated locally until a FRAGEN engine passes its own `weave_fragen_noodle`. `notes` = the bass's
     notes inside [lo, hi) in onset order; bars 1-based.
     N1 at most one step-step turn per bar (a turn placed at its middle note), none in consecutive half bars.
     N2 no a-b-a-b; an a-b-a by step only as a neighbour figure LEFT BY A LEAP (5+ semitones; an a-b-a ending the

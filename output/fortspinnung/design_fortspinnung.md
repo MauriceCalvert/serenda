@@ -1120,6 +1120,8 @@ recorded and abandoned.
   re-registered from the count. The engine itself counted, not a second build: the one question only it can answer is
   whether the laws' intersection is empty (lane B's KB3.8a.4 method).
 - **S1b, all four genres at once:** one confirming compose, Bob, organ_trio C 1 rendered to `d:\downloads\serenda\`.
+- **OUTCOME (2026-10-05):** S0 built (8.6); S1a found the pre-registered wall at the seat plan -- 9 of 51 screen
+  episodes PLAN-EMPTY, 8 of them by REACH -- so S1b was not built (8.7).
 - **Questions for him** (with this design, before S1): Q1 does "the bass must walk" bind sinfonia and fugue4 (Bach's
   bass leads ~40% there, in 16ths)? On a no, those two leave S1. Q2 keep diminution, R/RI, augmentation and any verb S0
   finds below chance at the bottom tiers, or drop them? Q3 never-until-spent, or Bach's new-or-return? Q4 the organ
@@ -1223,4 +1225,56 @@ Built (nothing reads the idiom yet; S1b is its first reader):
   29/19; the root stays admissible only where the vertical law treats its diminished fifth); 8.5.6's four new verbs
   (`drop_anchor` tier 1 in WTC 4v, `step_run` tier 2 in organ trios, the rest tier 3); 8.5.7's tool name.
 
-Next: S1a (`tools/fortspinnung/fragen_dry_run.py`, read-only), then S1b (8.5.15).
+Next was S1a, then S1b (8.5.15): S1a stopped the build at the seat plan (8.7).
+
+### 8.7 S1a record: NO-GO at the seat plan -- the S8.5 build stops here (2026-10-05, late evening)
+
+**Verdict.** The go/no-go dry run found the structural wall the design pre-registered (8.5.14: "S1a showing an empty
+figure"; "REACH emptying the lawful set"). **9 of the 51 planned screen episodes have NO lawful seat path** -- the
+plan alone empties them (PLAN-EMPTY, 8.5.9: no subject can cure it, so every one of those seeds would refuse). All 9
+are organ trios: **8 of the organ trios' 11 three-bar episodes** and one of their five four-bar ones. Per
+`workflow/way_of_working.md` (one failed attempt against a structural wall: record it, abandon the line, move on, do
+not ask) S1a's later counts (leaders, answers, completions, `examined`) and S1b are NOT built; the S1a code is deleted
+(git_sop: parked work is recorded, then deleted). FRAGEN for the woven genres needs a new design; that is his call.
+
+**What was built and measured** (deleted after this record; reproducible from it). The idiom loader (every field of
+the population block asserted; `return_share`, `seat_table`, `figures` keyed by the miner's root-motion names), the
+FRAME (8.5.2-8.5.3: station key, per-half-bar chord degrees / root / raises / diminished flag, the lap table
+`o(b) = sequence_offset(step, b)`, bands as the record widened them, last pitches, aims, held parts, the figure plan
+P / A x min(2, n - 1) / B.. / C, or one unlapped bar per figure at step 0) and the SEAT PLAN (8.5.4 W1-W2 as an exact
+forward DP: state = the last two seats, the lowest and highest seat, the figure's free model seats; lexicographic
+rank per seat MEMBER, CIRCLE, smaller move, downward; lawful paths counted). Two build choices, both stated: a root
+on a diminished triad was refused outright (8.5.4 admits it where H4 treats the fifth; this only matters for the
+ninth episode below), and a W1 class the data never measured (the sinfonias' `third_root_repeats_seat`, n = 0) reads
+W1's prose (the data overrules the prose only where both speak). Input: each screen piece composed once on master's
+march in-process (`weaver.weave_itinerary` spied; the last weave of the compose pickled), every planned episode
+emptied as the pass would see it (its notes dropped, a note sounding in cut at the start unless a subject note).
+
+| | episodes | seat plan found | lawful paths | widest DP | time |
+|---|---|---|---|---|---|
+| frame (8.5.3 item 1) | 51 | 51 frame-clean: no modulation, 4/4 one-bar unit, every lapped bar on the plan's sequence | | | |
+| seats (W1-W2) | 51 | **42** (fugue4 7/7, sinfonia 6/6, trio_sonata 8/8, organ_trio 21/30) | 2-71 | 5-74 states (cap 2,000) | < 0.3 s |
+
+**The nine empty episodes and their causes** (each law lifted alone, as diagnosis only):
+
+- REACH (a 3+-bar episode spans its seats >= `seat_reach`, organ trios 16): organ_trio C 1 bar 5, C 2 bars 5 and 21,
+  C 5 bars 5, 22, 26 and 31, C 6 bar 5. With REACH lifted each has 2-38 lawful paths, spanning at most 13-15.
+- The first join under a lapped root on vii°: organ_trio C 6 bar 9 (G, step -1). The lap carries bar 9's model seat
+  onto bar 10's F# vii°, which takes only its third, so the model seat must be bar 9's third B -- the pedal's last
+  pitch B2 (a repeat) or B3 (an octave, beyond the first seat's sixth). (Under 8.5.4's own wording a treated root on
+  vii° stays admissible; this one episode may survive that reading. The eight above do not depend on it.)
+
+**Why it is a wall, not a tunable fault.** REACH is Bach's p10 seat range over MIDDLE episodes of six or more seats
+(`episode_bass_mine.seat_reach`), and Bach's organ-trio episodes are far longer than the planner's (8.5.16 item 7). In
+a planned three-bar episode the two A bars lap by the plan's own step (organ trios: +1 or -1, the seats moving one
+diatonic step a bar), so only C's two seats are free; inside a 22-semitone pedal band (37-59), with the first seat
+within a sixth of the last pitch and the last within an octave of the aim, 13-15 is the most any lawful path spans.
+The limit is the planner's episode length and lap step meeting a rule measured on Bach's longer episodes. Lowering
+`seat_reach` would be the knob 8.5.14 forbids; conditioning REACH on the episode's own length would be a second
+design. Either belongs to the redesign, not to this build.
+
+**What a redesign must answer** (recorded, not attempted): (1) Bach's seat range for episodes of exactly our lengths
+(six and eight seats), or planner episodes as long as Bach's (8.5.16 item 7, a planner proposal); (2) whether a lapped
+root on vii° is admissible where the uppers treat its fifth (8.5.4); (3) everything 8.5.16 lists. The rest of S8.5's
+rulings (Q1-Q5), the plan-fidelity checks (Stage F, report mode) and S0's idiom route and miners stand and are on
+master; the first port stays on `s/fragen-pass-record` as he approved it on 2026-10-05.

@@ -92,7 +92,7 @@ RESOLVER_DEFAULTS: dict[str, object] = {"ResolvedBrief.cell_source": "mined", "R
 
 # "Class.field" -> the ruling a populated value awaits (spec S7's pending list, plus the dead fields S12 names).
 PENDING_FIELDS: dict[str, PendingField] = {
-    "FormalPlan.episode_idiom": PendingField("S1b", None, "routed for the FRAGEN pass (design S8.5), which reads it at stage S1b"),
+    "FormalPlan.episode_idiom": PendingField("S1a", None, "routed for the FRAGEN pass, which S1a stopped (design S8.7): unread until the FRAGEN redesign"),
     "FormalPlan.coverage_validated": PendingField("S12", None, _DEAD),
     "FormalPlan.rotation_owners": PendingField("R10", None, "a hard per-turn owner (R10/R18)"),
     "DramaturgicArc.climax_bar": PendingField("R11", None, "arc.climax_bar has no consumer"),

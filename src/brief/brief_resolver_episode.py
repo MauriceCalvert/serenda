@@ -8,7 +8,7 @@ data):
 - ``episode_idiom:`` -- the Bach POPULATION block of data/mined/nvoice/episode_idiom/episode_idiom.yaml whose idiom
   the FRAGEN episodes follow (answer delays and intervals, the next entry's rest, the seat table and reach, the bass's
   figure order and borrowing, the transform tiers, the return share; design_fortspinnung.md S8.5.2). Routed to the
-  plan (``FormalPlan.episode_idiom``) and unread until the FRAGEN pass (S8.5, stage S1b).
+  plan (``FormalPlan.episode_idiom``) and unread: the FRAGEN pass that would read it stopped at S1a (design S8.7).
 
 Both default to "": a genre without them is byte-identical. Defensive: external data, so a non-string throws.
 """

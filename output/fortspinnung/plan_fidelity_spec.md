@@ -592,5 +592,6 @@ S3 governs. S12: `march_follows_plan` is read (`weave_complex`, `weave_march_pla
 reader (filed under R14).
 
 **Scheduled, not open** (each in its named step): Tier D with S6-S8 (with S8.5's confirming compose); F1 and S4 (with
-the FRAGEN pass, S1b); E15's producer half (`_dedup_entries` returning what it drops; step 4); the S8 cures that move
+the FRAGEN pass, S1b -- which S1a stopped on 2026-10-05, design_fortspinnung.md S8.7: F1, S4 and Tier D wait
+for the FRAGEN redesign); E15's producer half (`_dedup_entries` returning what it drops; step 4); the S8 cures that move
 notes (the paced inversion, the rest pass's subject clip, FRAGEN's empty return) and the flip from report to assert.

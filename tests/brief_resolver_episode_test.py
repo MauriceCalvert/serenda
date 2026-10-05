@@ -1,7 +1,7 @@
 """The woven EPISODE keys (``brief.brief_resolver_episode``): ``episode_sequences`` and ``episode_idiom`` are names and
 nothing else at the resolver -- a non-string is refused, absence is "" -- and a woven genre's ``episode_idiom`` rides
 the brief and the model's spans onto its plan (``FormalPlan.episode_idiom``, design_fortspinnung.md S8.5.2), where the
-FRAGEN pass reads it (S1b)."""
+FRAGEN pass would read it (stopped at S1a, design S8.7)."""
 import pytest
 
 from brief.brief_resolver_episode import resolve_episode_idiom, resolve_episode_sequences
