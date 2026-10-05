@@ -1273,6 +1273,10 @@ The limit is the planner's episode length and lap step meeting a rule measured o
 `seat_reach` would be the knob 8.5.14 forbids; conditioning REACH on the episode's own length would be a second
 design. Either belongs to the redesign, not to this build.
 
+**HIS ANSWER (2026-10-05, late): LONGER EPISODES** -- the planner's organ-trio episodes made as long as Bach's, so
+REACH is met where Bach meets it (not a re-measured REACH, not REACH dropped, not FRAGEN shelved). That is the next
+FRAGEN design: the planner first, then S8.5's construction on it.
+
 **What a redesign must answer** (recorded, not attempted): (1) Bach's seat range for episodes of exactly our lengths
 (six and eight seats), or planner episodes as long as Bach's (8.5.16 item 7, a planner proposal); (2) whether a lapped
 root on vii° is admissible where the uppers treat its fifth (8.5.4); (3) everything 8.5.16 lists. The rest of S8.5's

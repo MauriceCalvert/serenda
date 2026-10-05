@@ -418,6 +418,35 @@ R1 and R4 are CONFLICTS between named records. Until he rules they are classed u
 - **R22** The inversion's axis and counter-line: the one `inversion_counter` certifies, or any axis the weave finds?
 - **R23** OD-3's "suppress" against L010: may a minor D slot sound no leading tone? (organ_trio C 1, the Em V at bar 22+1/2.)
 
+**HIS RULINGS (2026-10-05, late; asked with recommendations after S1a, design_fortspinnung.md S8.7).** Each ruled
+member leaves "pending": a "keep / bind / refuse" answer makes its deviation UNLAWFUL (the check asserts once its producer
+cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
+
+| R | his answer | what it means for the build |
+|---|---|---|
+| R1 | REFUSE AND REDRAW | a device station that cannot seat its device refuses the subject (no plain substitute); measure the refusal cost first |
+| R2 | THE PLAN'S DELAY | the certified stretto delay binds; the weave plays it or refuses |
+| R3 | WHOLE SUBJECT | a stretto follower completes the subject (#0500 overhang); the breathe_tail head-stretto is unlawful |
+| R4 | MEASURE, THEN REFUSE | build the refusal of a +-1..3 level substitution, count what it refuses on the screen, report before switching it on |
+| R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` are deleted from the woven plan's reads (no binding there) |
+| R6 | SOFT GUIDE | `apex_above` is a guide for fugue4's home-apex parts: ABOVE_APEX_HOME becomes LAWFUL |
+| R7 | KEEP THE THIRD | a PAC's I sounds its third; `chord_support` may not rest through the arrival |
+| R8 | NOT ON THE SUBJECT | demud never lifts a subject-statement (or stamp) note; LIFT_THEMATIC unlawful |
+| R9 | SHORTEN ONLY | a wind breath shortens, never deletes planned material; BREATH_DELETE unlawful |
+| R10 | BACH'S WAY | no hard per-turn owner, no every-part tenure guarantee (Bach leaves a part untenured in 3 of 8) |
+| R11 | GIVE IT A JOB | `arc.climax_bar` gets a consumer (the piece's apex placed at it): design work |
+| R12 | REMOVE IT | `answer_interval: 8` removed from the woven genre files |
+| R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home |
+| R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
+| R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused |
+| R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT: LAWFUL |
+| R22 | ANY THAT FITS | the inversion may use any axis the weave finds with the plain countersubjects: INVERSION_UNCERTIFIED becomes LAWFUL |
+| R23 | MUST RAISE IT | a minor D slot sounds its leading tone; SLOT_RAISE_DROPPED there unlawful |
+
+Not asked (FRAGEN's, until its redesign): R13, R14, R18, R20; R15 (the grid tier on the woven gate) left for a later
+question. Also ruled the same evening: FRAGEN's way past S1a's wall is LONGER planned episodes (the planner's organ-trio
+episodes as long as Bach's), not a re-measured REACH; the rest pass's ~1% subject clip (CLIP_THEMATIC) is LEFT (E011).
+
 ## 12. Doc drift and stale tests owed in the same commits
 
 **Docstrings and comments**
