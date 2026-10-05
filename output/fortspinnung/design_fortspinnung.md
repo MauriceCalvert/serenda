@@ -1321,3 +1321,7 @@ longer episodes, S1a re-run first.
   (BWV 525-530: 100-200 short bars), and his rulings so far keep every planned entry.
 - Q-L3 The trio sonata too? Its population is 15 episodes; recommended: the same slice question, after the organ
   trio is heard.
+
+**HIS ANSWERS (2026-10-05, night):** Q-L1 SUBJECT LENGTHS; Q-L2 LONGER PIECES (every planned entry kept); Q-L3 the
+trio sonata AFTER the organ trio is heard. And this is the FIRST thing to build (before R1, R12, R9 and the
+stretto group).

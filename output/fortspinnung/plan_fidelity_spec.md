@@ -662,3 +662,15 @@ Screens: the 7 pieces of S16, one compose per change, each against the previous 
   together, 5 of 7 pieces would refuse their current subject and substitute. His word before switching on.
 - **HELD, R12:** asked on a wrong premise (S11's table).
 - **OWN STEP, R5:** removing the three fields from woven plans moves `EpisodeSpec.start_offset` and so plan facts.
+
+**HIS SECOND ROUND (2026-10-05, night; asked after S18).**
+- **R9 -- BREATHE EARLIER:** in a run of sixteenths with no note to breathe on, the breath is taken on the last longer
+  note BEFORE the run starts, so the run plays complete; never a deleted note, never a halved sixteenth (Bob's
+  "stumble"). BREATH_DELETE unlawful; the producer cure owed in `playability/breath.py`.
+- **R1 ON, R4 NOT YET:** refuse a planned device replaced by a plain statement (DEVICE_SUBSTITUTED, 2 of the 7 screen
+  pieces redraw); keep the small level shifts (LEVEL_SUBSTITUTED) for now, recorded.
+- **R12 REMOVE, THEN AUDITION:** re-asked with the facts (the planner reads `answer_interval`); remove it from the
+  woven genres so plan and sound agree (the answer at the dominant), screen, Bob, renders for his ear.
+- **R15 REPORT NOW, REFUSE LATER:** the woven gate keeps REPORTING harmony contradictions; R23 (a minor V sounding no
+  leading tone) becomes a refusal as its own step after measuring how often it bites.
+- **PRIORITY:** the longer organ-trio episodes first (design S8.8), then the FRAGEN engine on them.
