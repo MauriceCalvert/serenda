@@ -30,14 +30,23 @@ from subject_generator.subject_dcp_bridge import numeral_root_degree
 _DOMINANT: str = "V"
 # The diminished triads a beat never takes: the supertonic in minor, the leading-tone triad in major.
 _DIMINISHED: dict[str, int] = {"minor": 2, "major": 7}
+_DOMINANT_ROOT: int = 5
+_SEVENTH: int = 7
+
+
+def _holds(*, root: int, tune: int, mode: str) -> bool:
+    """Whether the triad on *root* holds the tune's NATURAL *tune* degree as it will sound: in minor the dominant
+    is spelled major (`resolve_protos`), so its third is the RAISED seventh and never holds the tune's natural one
+    (a tune C under an A-major chord in D minor -- the clash the beat grid exists to prevent)."""
+    return tune in triad_degrees(root) and not (mode == "minor" and root == _DOMINANT_ROOT and tune == _SEVENTH)
 
 
 def _beat_root(*, tune: int, raised: bool, bar: int, nxt: int | None, mode: str) -> int:
     """The root of the beat's triad: the bar's (*bar*) where it holds the *tune* degree or the note is raised, else
     the next bar's (*nxt*), else the triad sharing most tones with the bar's, else the lowest degree."""
-    if raised or tune in triad_degrees(bar):
+    if raised or _holds(root=bar, tune=tune, mode=mode):
         return bar
-    holding: list[int] = [r for r in range(1, 8) if tune in triad_degrees(r) and r != _DIMINISHED[mode]]
+    holding: list[int] = [r for r in range(1, 8) if _holds(root=r, tune=tune, mode=mode) and r != _DIMINISHED[mode]]
     if nxt in holding:
         return nxt
     return min(holding, key=lambda r: (-len(triad_degrees(r) & triad_degrees(bar)), r))

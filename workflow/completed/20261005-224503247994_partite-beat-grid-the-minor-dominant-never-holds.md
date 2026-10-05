@@ -1,0 +1,3 @@
+## 2026-10-05 (22:45) — Partite beat grid: the minor dominant never holds the natural 7th
+
+The partite's beat grid: a triad holds a tune note as it will SOUND. In minor the dominant is spelled major (resolve_protos), so the next bar's V never holds the tune's natural 7th -- Scarborough's C at bar 6 beat 3 had been planned over A-major in every variation (cantus_variation_test caught it; must-reject fixtures added). Held back from the partite commit so the approved v8 published exactly as heard; this moves 10 of its 476 notes, all in the walking line above the tune (bars 14, 30, 38). Error-clean; tests green.

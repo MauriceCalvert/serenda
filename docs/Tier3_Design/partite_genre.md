@@ -513,7 +513,9 @@ The Form is `cantus_variation` (named for the technique, M009); the genre file i
 - **The harmonisation is planned BEAT by beat** (`cantus_beat_grid`): each variation takes one of the tune's own
   skeletons (`admitting_skeletons(tune_raises=True)`), and every beat whose tune note lies outside the bar's chord
   takes a triad that holds it (the next bar's chord, else a neighbour chord, never diminished); a raised tune note
-  keeps the bar's chord that licenses it. This is the ROOT cure of the on-beat clashes: three patch rounds (free
+  keeps the bar's chord that licenses it. A triad 'holds' a note as it will SOUND: in minor the dominant is spelled
+  major, so it never holds the tune's natural 7th (a tune C under A-major, bar 6 beat 3 -- fixed after the approved
+  v8 was published, moving 10 upper-line notes in bars 14, 30, 38). This is the ROOT cure of the on-beat clashes: three patch rounds (free
   the beat, prepare the tie, consonance sets) were whack-a-mole -- his word -- and were reverted. On-beat seconds
   and sevenths between the hands fell 11 -> 5, the five being the tune's own B natural over the V that licenses it.
 - **The ornamented tune** (`cantus_ornament`): each tune note on its onset, its span filled in quavers (beat tones

@@ -76,6 +76,25 @@ def check_a_passing_note_never_takes_a_diminished_triad() -> None:
     assert _beat_root(tune=4, raised=False, bar=5, nxt=None, mode="minor") != 2
 
 
+def check_a_natural_seventh_never_takes_the_minor_dominant() -> None:
+    """Must REJECT the next bar's V for a tune's natural 7th in minor: the dominant is spelled major, so its third
+    is the raised 7th (a tune C under A-major in D minor, Scarborough bar 6 beat 3)."""
+    assert _beat_root(tune=7, raised=False, bar=6, nxt=5, mode="minor") != 5
+
+
+def check_every_beat_chord_holds_the_tunes_note_unless_raised(pair) -> None:
+    grid = _grid(pair)
+    starts = [sum(pair.subject_durations[:i], Fraction(0)) for i in range(len(pair.subject_durations))]
+    notes = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    alteration = pair.subject_alteration or [0] * len(pair.subject_degrees)
+    for b in range(int(sum(pair.subject_durations, Fraction(0)) / _BEAT)):
+        t = _BEAT * b
+        i = max(j for j, s in enumerate(starts) if s <= t)
+        if alteration[i] > 0:
+            continue
+        assert notes[i].pitch % 12 in slot_at(grid=grid, onset=t).chord_pcs, f"beat {b + 1}: the chord drops the tune"
+
+
 # --- the harmonisations and their choice ------------------------------------------------------------
 
 def check_scarborough_admits_only_skeletons_that_license_its_b_natural(pair) -> None:
