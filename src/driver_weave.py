@@ -14,6 +14,7 @@ import logging
 from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from common.domain_part_homes import PartHomes
 from common.domain_plan import GRAIL_DEVICE_TREATMENTS
+from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair, cadence_notes
 from planner.part_home_draw import draw_part_homes
@@ -36,7 +37,7 @@ _WEAVE_SUBSTITUTION_CAP: int = 256
 def _weave_body_substituting(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair,
     scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer,
-) -> tuple[GeneratedSubjectPair, tuple[DeployedStretto, ...]]:
+) -> tuple[GeneratedSubjectPair, tuple[DeployedStretto, ...], WovenRecord]:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
     itinerary). The plan is FORM -- the entry schedule, key journey and arc -- so it is REUSED across
@@ -56,7 +57,9 @@ def _weave_body_substituting(
     ``drawn_subject``). With it, the strettos the weave DEPLOYED, in bar order (``weave.weave_deployed``,
     design item 150), each traced as one ``L2w Stretto`` line: the notes carry no role, so this record
     is the only word on which parts sounded a planned stretto, and the mix reads it
-    (``sounded_strettos`` writes it onto the plan's ``EntrySpec.sounding_parts``).
+    (``sounded_strettos`` writes it onto the plan's ``EntrySpec.sounding_parts``). Third, the woven body's
+    REALISATION RECORD (``common.domain_realisation_entry.WovenRecord``, plan_fidelity_spec.md S4), which the driver
+    hands to the final-surface fidelity attestation (``driver_woven_attest``).
 
     THE REUSE IS NOT "PAIR-INVARIANT", WHICH THIS DOCSTRING USED TO CLAIM (measured 2026-09-22).
     What the FRAME fixes is narrower than that, and it is what makes the reuse sound. Over the real
@@ -103,7 +106,7 @@ def _weave_body_substituting(
             _logger.info(
                 "weave: the subject at draw_offset %d repeats one that already refused the "
                 "itinerary; not woven again (the weave is deterministic)", attempt)
-        woven: tuple[list[Note], tuple[DeployedStretto, ...]] | None = (
+        woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord] | None = (
             None if repeat else weave_realise.realise_notes(pair=pair, scoring=scoring, plan=plan, homes=homes,
                                                             stamps=stamps))
         if woven is None:
@@ -117,13 +120,13 @@ def _weave_body_substituting(
             _logger.info(
                 "weave: the draw-offset-0 subject refused the itinerary; substituted the subject "
                 "at draw_offset %d (form reused, material advanced)", attempt)
-        notes, strettos = woven
+        notes, strettos, record = woven
         all_notes.extend(notes)
         for s in strettos:
             tracer.trace_decision(
                 f"L2w Stretto bar {s.bar}: the subject sounded in v{s.lead} and, {s.delay} later, in "
                 f"v{s.follower}")
-        return pair, strettos
+        return pair, strettos, record
     assert False, (
         f"weave: no subject in the frame's pool admits the itinerary for seed {brief.seed} within "
         f"{_WEAVE_SUBSTITUTION_CAP} substitutions -- the frame needs weave-admissible subjects, or "

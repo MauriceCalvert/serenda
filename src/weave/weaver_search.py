@@ -32,6 +32,7 @@ from weave.weave_deployed import WovenBody
 from weave.weave_gate import Span, gate_faults, relaxed_kinds
 from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches, overlaps, surface_sorted, to_notes
+from weave.weave_record import owned
 from weave.weave_search_budget import SearchBudget
 from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
 from weave.weave_station_key import station_at_key, station_complex
@@ -154,7 +155,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
         return _try(cx, entries, body_bars, prefix, k, used, budget,
                     stamp_candidates(cx=cx, stamp=stamp, cursor=cursor, last=last, grid=grid), None, grid, stamps)
     if k >= len(entries):
-        return WovenBody(surface=prefix, strettos=())
+        return WovenBody(surface=prefix)
     entry: EntrySpec = entries[k]
     at = station_complex(cx=cx, grid=grid, onset=target)
     stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last)
@@ -194,10 +195,11 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
         if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps))):
             continue
-        done = _assemble(cx, entries, body_bars, prefix + heard, next_k, used | {coord}, budget,
-                         grid, stamps)
+        done = _assemble(cx, entries, body_bars, prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
+                         next_k, used | {coord}, budget, grid, stamps)
         if done is not None:
-            return recorded(done, coord, entries=entries, next_k=next_k)
+            return recorded(done, coord, entries=entries, next_k=next_k, block=block, heard=heard, cx=cx, grid=grid,
+                            stamps=stamps)
     if drawn or fixed is None:
         return None
     station, blind = fixed

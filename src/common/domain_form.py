@@ -109,6 +109,9 @@ class FormalPlan:
     # Whether the weave's episode marches FOLLOW the planned episode roots (`PlanSpans.march_follows_plan`: a woven
     # genre naming `episode_sequences`, 2026-10-03; `weave.weave_march_plan`). False: the parity march, as before.
     march_follows_plan: bool = False
+    # The Bach population whose episode idiom the FRAGEN episodes follow (`PlanSpans.episode_idiom`; a block of
+    # data/mined/nvoice/episode_idiom/episode_idiom.yaml, design_fortspinnung.md S8.5.2). "": none.
+    episode_idiom: str = ""
     # The PHRASE BREATHS (stage BR), carried from `PlanSpans.breath_plan`: the spun-path Forms plan them before
     # fill 1, and the device schedule's trace tree, re-derived from this frozen plan, prints them. None for every
     # Form that plans none.

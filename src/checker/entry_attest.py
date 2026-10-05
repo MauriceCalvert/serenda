@@ -190,8 +190,9 @@ def attest_entries(
 ) -> list[str]:
     """Both halves as trace/log lines, most structural first. Empty when every planned entry both
     CAN and DOES sound its line. A Form that states no subject (`pair is None`) owes nothing, and
-    a WOVEN surface is not attested at all (module docstring: its realiser has a different
-    emission contract, so this rule would report it wholesale and say nothing true)."""
+    a WOVEN surface is not attested HERE: its realiser has a different emission contract, so this rule would
+    report it wholesale and say nothing true -- the woven path's entries are attested from its realisation record
+    instead, by pitch (``checker.woven_entry_fidelity``, E1-E5, plan_fidelity_spec.md S6)."""
     if pair is None or not plan.entries or woven:
         return []
     return [

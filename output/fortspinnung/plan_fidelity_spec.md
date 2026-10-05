@@ -505,3 +505,92 @@ These are listed in `dropped_today`. Each one maps to the check that will catch 
   - E15 on the woven path only;
   - support rests on `StampRealisation`, perforations line-level, the four tests added to the rewrite list;
   - P3 exempts stamps and the close.
+
+## 16. Stage F (report mode) -- registered prediction (2026-10-05, before its confirming compose)
+
+The record is built on master's march tree (the FRAGEN pass is not on it: F1, S4 and every FRAGEN record wait for
+S1b). Screen: organ_trio C 1/2/5/6, fugue4 C 1, trio_sonata C 2, sinfonia C 1, the same seeds, against
+`output/fragen/screen/before` (master `7cbd0a091` recomposes it byte-identical, 7 of 7).
+
+- **Notes:** 7 of 7 `.note` byte-identical. The record rides beside the notes; the attestation reads, never writes.
+- **Trace:** every line of the before-trace unchanged and in order; the only added lines start `L2a Fidelity BREACH`.
+  `L2w Stretto` keeps its text (read from the entry row, which replaces `DeployedStretto` as the record).
+- **`_gate_and_score` handed the PLAYED pair:** no trace or score moves -- on the woven path `pair` feeds only
+  `attest_entries`, which skips woven pieces.
+- **Breaches expected, by spec S14 item** (each must appear; every other breach is explained or is a check defect):
+  item 0/3 fugue4 C 1 bar 9 (planned inversion sounded a statement at level +1: DEVICE_SUBSTITUTED and
+  LEVEL_SUBSTITUTED, unlawful) and bar 18 (mirror_stretto sounded a statement, unlawful) -- E6, E4, E13 where the entry
+  carries its ledger combination; item 1/2 fugue4 C 1 bar 30 (delay 1/4 against the planned 3/8, DELAY_RECHOSEN
+  pending R2; follower kept 8/9, HEAD_STRETTO pending R3); item 5 the paced inversion on the organ PEDAL (organ_trio
+  C 1 and C 2, bar 8, part 2: UNRECORDED, E9/E3) and none on a manual (C 5, C 6); item 10 PLAN_PAIR_RESIDUE pending
+  R17 wherever the played substitute differs from draw 0 in a pair-derived field (every screen piece plays a
+  substitute); item 12 SLOT_RAISE_DROPPED pending R23 (organ_trio C 1, the Em V at bar 22 + 1/2) and H3/H5 reports;
+  item 13 LIFT_THEMATIC pending R8 only where a lift lands in a subject (fugue4 C 1 has 2 lifts); item 14 BREATH_DELETE
+  pending R9 only on the wind consorts (trio_sonata C 2, sinfonia C 1); item 23 the R4 pending fields on every plan.
+- **Not expected on this screen:** item 4 STRETTO_PARTS_FIXED (fugue4 C 1's bar-30 stretto is planned on part 3 and
+  led by part 3); items 7, 8, 9, 17, 18, 22 (FRAGEN, not on this tree).
+- **Hard stops:** any `.note` byte moving; any changed or reordered non-`L2a` trace line; a compose over 3 minutes.
+
+## 17. Stage F (report mode) -- build record (2026-10-05)
+
+**Gate: PASSED.** The screen (`output/fragen/screen/f`) against `screen/before`: 7 of 7 `.note` byte-identical; every
+trace equal to its before-trace once its `L2a Fidelity` lines are removed (`L2w Stretto` unchanged, now read off the
+entry rows). Tests: Tier A (15 files), Tier B (`woven_fidelity_weave_test`, the real weave on Example A), Tier C
+(`woven_plan_contract_test`, `plan_pair_agreement_test`, `sequence_offset_table_test`), the producer record
+(`weave_record_test`), E14 (`readers_read_realised_test`) and K2 (`domain_deviation_test`).
+
+**The S16 prediction, line by line.** Notes 7/7: as predicted. Trace: as predicted. `_gate_and_score` on the played
+pair: nothing moved, as predicted. Expected breaches, all present: fugue4 C 1 bar 9 (DEVICE_SUBSTITUTED and
+LEVEL_SUBSTITUTED, unlawful) and bar 18 (DEVICE_SUBSTITUTED), E13 on both; bar 30 DELAY_RECHOSEN (R2) and HEAD_STRETTO
+(R3); the paced inversion on the organ pedal, organ_trio C 1 and C 2 bar 8 part 2 (UNRECORDED, E3/E6/E9/E13), none on a
+manual (C 5, C 6); PLAN_PAIR_RESIDUE (R17) where the substitute's pair-derived fields differ (fugue4 C 1 x6, organ_trio
+C 1 and C 6, sinfonia C 1 x1; none on organ_trio C 2, C 5, trio_sonata C 2); SLOT_RAISE_DROPPED (R23) on six pieces
+(organ_trio C 1 bar 22 + 1/2 among them); LIFT_THEMATIC (R8) only where a lift lands in a subject (fugue4 C 1, sinfonia
+C 1); the R4 pending fields on every plan. Not expected and absent: STRETTO_PARTS_FIXED; every FRAGEN item.
+BREATH_DELETE: none -- the two wind consorts' breath pass edited no note on these seeds.
+
+**Unpredicted lines, and their fate.**
+- **CLIP_THEMATIC, every piece (2-8 notes):** a REAL producer gap the S14 list missed. `weave_rest_pass._division_keys`
+  exempts only stamp notes, so the rest pass clips subject notes; S3's "refused by the rest pass's role filter" names a
+  filter that does not exist. The cure (the filter reads `is_full_subject`) moves notes: it lands with S8's cures.
+- **C5 bar 39 on two finals ("penultimate bass pc 0"):** a CHECK defect, fixed. The arrival rule took the bass's last
+  attack, so a tonic re-struck an octave lower (G2 C3 C2) read as the cadence C3 to C2. The arrival is now the first
+  attack of the bass's final pitch-class run, and the resolution everything sounding from it to the cadence's end
+  (`cadence_reading`); re-measured on organ_trio C 2 and trio_sonata C 2: gone.
+- **trio_sonata C 2 bar 19 (C2, C5: no third):** REAL. The support sounds the leading tone, then rests through the
+  resolution (E3 and E4 only). Now RECORDED by the stamp row (`StampRealisation.deviations`, THIRDLESS_I) and read by
+  C2 and C5: pending R7.
+- **organ_trio C 6 bars 2 and 4 (E5 "misapplied", H4 chord not stated):** one fact, mis-classed: a real substitute
+  under a plan built on a tonal subject -- the key windows are the plan's residue. E5 now classes it PLAN_PAIR_RESIDUE
+  (R17) and H4 exempts every tonal head window (each key window off the entry's own key), not only the first;
+  re-measured: bar 2 gone. Bar 4 stays, REAL: the trade entry's bar is planned one I of C and sounds a dominant (B D F A
+  E, no C) -- the grid's fit was built on the draw-0 subject (S14 item 10), unrecorded.
+- **sinfonia C 1 bar 16, P1:** REAL (S14 item 21): a statement seated 5 above its planned apex, nothing recorded.
+- **Q3 on every plan:** a known pending ruling with no member: now a REPORT naming R12.
+- **R2 on fugue4's free part (found on the development reads, before the screen):** the free part's lawful rest
+  (`weave_free`) had no member. FREE_REST added to the vocabulary, LAWFUL (fugue4 W-1 2026-10-02,
+  `src/weave/weave_free.py`; R21 owed to confirm it), recorded per entry by the producer, read by R2.
+
+**Built beyond S4's record.** INVERSION_UNCERTIFIED recorded on every woven inversion (seated against the plain
+countersubjects, never `inversion_counter`'s line: R22). `WovenBody.strettos` is READ from the entry rows
+(`DeployedStretto` kept as the mix's view; one source). The muddy floor hoisted to `common.constants.MUDDY_FLOOR_MIDI`
+and the role vocabulary (`SUBJECT_ROLE`, `STAMP_ROLE`, `is_full_subject`) to `common.domain_realisation`; one
+restatement of `breathe_tail` (`woven_line_read.breathed_tail`); `episode_sequence_draw.lawful_episode_steps` hoisted
+(byte-identical) so Q2 reads the draw's own lawful set. The annotation's entry labels name the sounding lead (E14). A
+REPORT status: the report-only measures (H3, H5, P4, Q3, the member-less R4 pending fields) trace as
+`L2a Fidelity REPORT`, R4 one line per field.
+
+**Choices where the spec left room.** E12 runs in the final-surface attestation on the played pair (report-only, as S7
+asks), not from a helper split out of `_weave_body_substituting`. K1's plannable kinds read the DRAWS as well as the
+yaml: a stretto (and the slide it makes) or a mirror is plannable only where some seed's drawn subject certifies one.
+Measured: organ_trio, trio_sonata and sinfonia draw no stretto-certifying subject on seeds 1..8 (the frame holds 71 of
+347), so Tier D cannot exercise E7/E8 on them with those seeds (Tier D's seed selection is S8.5's).
+
+**Corrections to this spec.** Row [3]'s admit "a recorded CLIP tail" contradicts S3 (a clip on a subject is unlawful);
+S3 governs. S12: `march_follows_plan` is read (`weave_complex`, `weave_march_plan`), not dead; `CadenceSpec.slot` and
+`strength` are dead on the woven path and missing from S12's list; `EpisodeSpec.root_pin` is populated with no woven
+reader (filed under R14).
+
+**Scheduled, not open** (each in its named step): Tier D with S6-S8 (with S8.5's confirming compose); F1 and S4 (with
+the FRAGEN pass, S1b); E15's producer half (`_dedup_entries` returning what it drops; step 4); the S8 cures that move
+notes (the paced inversion, the rest pass's subject clip, FRAGEN's empty return) and the flip from report to assert.

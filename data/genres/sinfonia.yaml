@@ -51,6 +51,10 @@ subject_modulates:   false
 # Continuous flow (law D017): the running surface spins straight through interior arrivals,
 # every interior key arrival a covered passing modulation; only the final PAC closes hard.
 continuous_flow:     true
+# The FRAGEN episodes follow this Bach population's episode IDIOM (design_fortspinnung.md S8.5.2): a block of
+# data/mined/nvoice/episode_idiom/episode_idiom.yaml (answer delays and intervals, the next entry's rest, the
+# bass's seats and figures, the transform tiers, the return share), mined by tools/fortspinnung/episode_idiom_mine.py.
+episode_idiom:       sinfonias
 # Announce each key-area arrival with an ELIDED applied-dominant pivot carried by the running
 # figure -- audible modulation with no cadence halt (D017 elided, axes.md S7).
 confirm_key_seams:   true

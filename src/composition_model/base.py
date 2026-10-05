@@ -115,6 +115,9 @@ class PlanSpans:
     # Whether the weave's episode marches FOLLOW the plan's episode roots (a woven genre naming `episode_sequences`,
     # 2026-10-03; `weave.weave_march_plan`), handed to `FormalPlan.march_follows_plan`. False everywhere else.
     march_follows_plan: bool = False
+    # The Bach population whose episode idiom the FRAGEN episodes follow (`ResolvedBrief.episode_idiom`), handed to
+    # `FormalPlan.episode_idiom`. "" everywhere else.
+    episode_idiom: str = ""
     # The PHRASE BREATHS (stage BR): every phrase end the walk considered and the breaths it took, handed to
     # `FormalPlan.breath_plan`, planned by the spun-path Forms before fill 1. None for every other Form.
     breath_plan: BreathPlan | None = None

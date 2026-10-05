@@ -19,9 +19,12 @@ the material (answer / inversion / stretto / voice-exchanged episodic cells) and
 The final cadence is NOT laid here (design point 6): the woven surface is the BODY only.
 """
 import logging
+from fractions import Fraction
 
 from common.domain import FormalPlan, GeneratedSubjectPair, Note, Scoring
 from common.domain_part_homes import PartHomes
+from common.domain_realisation_entry import WovenRecord
+from weave.weave_record_body import woven_record
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults, relaxed_kinds
@@ -60,12 +63,13 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
 def realise_notes(
     *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan, homes: PartHomes,
     stamps: tuple[WovenStamp, ...] = (),
-) -> tuple[list[Note], tuple[DeployedStretto, ...]] | None:
+) -> tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
     grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
     planned strettos the weave DEPLOYED (``weave_deployed``: which parts sounded the subject, the
     record the mix reads through the plan, docs/Tier3_Design/nvoice_parts.md S10.6 item 150; the
-    rest pass breathes notes and moves no part's role). Returns ``None`` when the weaver honestly
+    rest pass breathes notes and moves no part's role) and the body's REALISATION RECORD (``weave_record_body``,
+    plan_fidelity_spec.md S4: every entry, stamp and episode row, every edit, the rested body). Returns ``None`` when the weaver honestly
     refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
     itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
     plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL). ````stamps`` are the plan's interior
@@ -87,4 +91,5 @@ def realise_notes(
         f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
         f"search's gate admits no such block (weave_veto, stage M4); the rest pass produced it (L030)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
-    return to_notes(woven, cx.key), body.strettos
+    return to_notes(woven, cx.key), body.strettos, woven_record(body=body, rested=woven, plan=plan, bar=Fraction(
+        cx.metre[0], cx.metre[1]))

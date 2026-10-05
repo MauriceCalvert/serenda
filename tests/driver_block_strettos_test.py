@@ -48,10 +48,10 @@ def _block_stages(monkeypatch: pytest.MonkeyPatch, plan: FormalPlan) -> FormalPl
     """Run the block branch over *plan* with the stamp and episode stages stubbed; return the plan it hands on."""
     monkeypatch.setattr(driver, "stamp_notes", lambda **_kw: [])
     monkeypatch.setattr(driver, "_render_episodes", lambda **_kw: _FREE_TAIL)
-    free_tail, played, out = driver._render_body_stages(
+    free_tail, played, out, record = driver._render_body_stages(
         brief=_Brief(), plan=plan, pair=None, scoring=None, model=_BlockModel(), bl=Fraction(1),
         spans=[], all_notes=[], tracer=None)
-    assert free_tail == _FREE_TAIL and played is None, (free_tail, played)
+    assert free_tail == _FREE_TAIL and played is None and record is None, (free_tail, played, record)
     return out
 
 

@@ -109,6 +109,12 @@ direction the layering law enforces.
   default formation's first part (`default_first_part`), whose planning band is the shared-body frame
   (`exordium.exordium_octave.shared_body_frame`; nvoice_parts.md S10.6 items 120, 128).
 
+- `domain_deviation.py` (the CLOSED plan-fidelity vocabulary: `Deviation`, each member Lawful with its dated
+  ruling, Unlawful with its refusing producer, or Pending a ruling R1-R23), `domain_realisation.py` (the woven
+  record's note level: owners, `EditKind`, `NoteEdit`, `BodyNote`, the material roles and `is_full_subject`) and
+  `domain_realisation_entry.py` (its block level: entry, line, stamp, episode and spelling rows, `WovenRecord`) --
+  `output/fortspinnung/plan_fidelity_spec.md` S3-S4.
+
 **Constants**
 
 - `constants.py` — the facade, split by reach into `constants_cadence.py`,

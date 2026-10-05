@@ -2,15 +2,21 @@
 
 """The weave search's small steps (weaver_algorithm.md sec 7), split from ``weaver_search`` for M008
 (docs/Tier3_Design/nvoice_parts.md S10.6 item 153): the search's proven refusal ``Unplaceable``, the
-march-gap arithmetic (``_end``, ``_next_chunk``), and ``recorded`` -- the record of a stretto the
-search DEPLOYED (item 150, ``weave_deployed``).
+march-gap arithmetic (``_end``, ``_next_chunk``), and ``recorded`` -- the realisation record of each accepted block,
+the deployed strettos included (item 150, ``weave_deployed``; plan_fidelity_spec.md S4).
 """
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.domain import EntrySpec
-from weave.weave_deployed import DeployedStretto, WovenBody
+from common.domain import EntrySpec, HarmonicGrid
+from weave.weave_complex import WeaveComplex
+from weave.weave_deployed import WovenBody
 from weave.weave_note import Placed
+from weave.weave_record import owned, silence_edits, spelling_row, stamp_row
+from weave.weave_record_entry import entry_row
+from weave.weave_stamp import WovenStamp
+from weave.weave_station_key import station_key
+from weave.weaver_key import level_for_key
 from weave.weaver_station import StrettoCoord
 
 _MAX_MARCH_COPIES: int = 4        # a stepped march leaves the register beyond this (the reference's ceiling)
@@ -47,30 +53,42 @@ def _next_chunk(cursor: Fraction, target: Fraction, half: Fraction) -> tuple[Fra
     return onset, copies
 
 
-def recorded(done: WovenBody | Unplaceable, coord: tuple, *, entries: list[EntrySpec],
-             next_k: int) -> WovenBody | Unplaceable:
-    """``done`` -- the result of the deeper assembly after ``_try`` accepted the candidate at
-    ``coord`` -- with a MARCH recorded as planned or parity (``WovenBody.marches``), and with that candidate's
-    stretto recorded on it when the candidate is a DEPLOYED
-    stretto (a ``weaver_station.StrettoCoord``, which ``stretto_candidates`` yields and this step
-    reads by name), prepended so the record stays in bar order. Anything else -- an
-    ``Unplaceable``, a statement, march, inversion or exposition coordinate -- is returned
-    unchanged.
+def _with_block(done: WovenBody, coord: tuple, *, entries: list[EntrySpec], next_k: int, block: list[Placed],
+                heard: list[Placed], cx: WeaveComplex, grid: HarmonicGrid | None,
+                stamps: tuple[WovenStamp, ...]) -> WovenBody:
+    """*done* with the accepted block's realisation rows (``weave_record``): its spelling as drawn, its presence-rest
+    edits, and the row of the planned entry or interior cadence it placed (a march chunk places neither)."""
+    mine: list[Placed] = owned(heard, coord, bar=entries[next_k - 1].bar, block=block)
+    rows: dict = {"spellings": (spelling_row(block, mine),) + done.spellings,
+                  "edits": silence_edits(block, heard, grid) + done.edits}
+    if coord[0] == "stamp":
+        return replace(done, stamps=(stamp_row(coord, mine, stamps, cx.parts.order),) + done.stamps, **rows)
+    if coord[0] == _MARCH:
+        return replace(done, **rows)
+    entry: EntrySpec = entries[next_k - 1]
+    onset: Fraction = (entry.bar - 1) * Fraction(cx.metre[0], cx.metre[1])
+    want: int = level_for_key(station_key(grid=grid, onset=onset, home_key=cx.key), entry.local_key)
+    return replace(done, entries=(entry_row(coord, entry=entry, heard=mine, want=want, cx=cx),) + done.entries, **rows)
 
-    Only the entry branch of ``_assemble`` draws a stretto, calling ``_try`` with ``k + 1``, so the
-    stretto's entry is ``entries[next_k - 1]``. The record is made only on the way back from a
-    SUCCESSFUL deeper assembly, so a stretto the search drew and then backtracked out of is never
-    recorded: the record names what the woven surface sounds."""
+
+def recorded(done: WovenBody | Unplaceable, coord: tuple, *, entries: list[EntrySpec],
+             next_k: int, block: list[Placed], heard: list[Placed], cx: WeaveComplex, grid: HarmonicGrid | None,
+             stamps: tuple[WovenStamp, ...]) -> WovenBody | Unplaceable:
+    """``done`` -- the result of the deeper assembly after ``_try`` accepted the candidate at ``coord`` -- with the
+    accepted block's realisation rows (``_with_block``: its spelling, its presence-rest edits, and the row of the
+    planned entry or interior cadence it placed, prepended so the rows stay in time order) and, for a MARCH, the march
+    recorded as planned or parity (``WovenBody.marches``). An ``Unplaceable`` is returned unchanged.
+
+    A DEPLOYED stretto is recorded by its entry row (its lead, follower and delay, read off the ``weaver_station.
+    StrettoCoord``), which ``WovenBody.strettos`` reads. Only the entry branch of ``_assemble`` draws a stretto,
+    calling ``_try`` with ``k + 1``, so the stretto's entry is ``entries[next_k - 1]``, and it must be planned as that
+    stretto kind. The record is made only on the way back from a SUCCESSFUL deeper assembly, so a block the search drew
+    and then backtracked out of is never recorded: the record names what the woven surface sounds."""
     if not isinstance(done, WovenBody):
         return done
-    if coord[0] == _MARCH:
-        return replace(done, marches=(isinstance(coord[3], tuple),) + done.marches)   # planned levels: a tuple
-    if not isinstance(coord, StrettoCoord):
-        return done
-    entry: EntrySpec = entries[next_k - 1]
-    assert entry.treatment == coord.kind, (
-        f"the search deployed a {coord.kind} at the bar-{entry.bar} entry, which the plan treats as "
-        f"{entry.treatment!r}: only a planned stretto / mirror-stretto station draws its own candidate")
-    deployed: DeployedStretto = DeployedStretto(bar=entry.bar, lead=coord.lead,
-                                                follower=coord.follower, delay=coord.delay)
-    return replace(done, strettos=(deployed,) + done.strettos)
+    assert not isinstance(coord, StrettoCoord) or entries[next_k - 1].treatment == coord.kind, (
+        f"the search deployed a {coord[0]} at the bar-{entries[next_k - 1].bar} entry, which the plan treats as "
+        f"{entries[next_k - 1].treatment!r}: only a planned stretto / mirror-stretto station draws its own candidate")
+    done = _with_block(done, coord, entries=entries, next_k=next_k, block=block, heard=heard, cx=cx, grid=grid,
+                       stamps=stamps)
+    return replace(done, marches=(isinstance(coord[3], tuple),) + done.marches) if coord[0] == _MARCH else done

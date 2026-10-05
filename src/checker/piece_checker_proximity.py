@@ -162,3 +162,8 @@ def _check_masked_resolutions(
                 ),
             ))
     return faults
+
+
+# The masked-resolution predicate under its PUBLIC name (design_fortspinnung.md S8.5.5: FRAGEN's pair law applies the
+# checker's own predicate while composing, L017); the same function, the private name kept for its existing callers.
+check_masked_resolutions = _check_masked_resolutions

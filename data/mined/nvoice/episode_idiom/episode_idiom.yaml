@@ -1,0 +1,5160 @@
+generated_by: tools/fortspinnung/episode_idiom_mine.py (design_fortspinnung.md S8.5.2)
+figures:
+  n: 606
+  by_population:
+    organ_trios: 295
+    trio_sonatas: 144
+    sinfonias: 47
+    wtc4: 120
+  keys:
+    down step|-1:
+      motion: down step
+      interval: -1
+      n: 71
+      order:
+      - offsets:
+        - -5
+        - -4
+        - -2
+        n: 12
+      - offsets:
+        - -1
+        - -2
+        - -4
+        n: 10
+      - offsets:
+        - 7
+        - 3
+        - 7
+        n: 10
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 5
+      - offsets:
+        - 0
+        - 5
+        - 5
+        n: 4
+      - offsets:
+        - -2
+        - 1
+        - -2
+        n: 3
+      - offsets:
+        - -2
+        - 1
+        - 0
+        n: 3
+      - offsets:
+        - 2
+        - 3
+        - -2
+        n: 3
+      - offsets:
+        - -7
+        - -4
+        - -2
+        n: 2
+      - offsets:
+        - -2
+        - -4
+        - -2
+        n: 2
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 2
+      - offsets:
+        - 2
+        - 3
+        - -4
+        n: 2
+      - offsets:
+        - 3
+        - 1
+        - 0
+        n: 2
+      - offsets:
+        - 3
+        - 3
+        - -4
+        n: 2
+      - offsets:
+        - -3
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - -2
+        - 1
+        - 3
+        n: 1
+      - offsets:
+        - -1
+        - -2
+        - -2
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 3
+        - -4
+        n: 1
+      - offsets:
+        - 1
+        - 3
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 2
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - 1
+        n: 1
+      - offsets:
+        - 7
+        - 7
+        - 0
+        n: 1
+    up step|+1:
+      motion: up step
+      interval: 1
+      n: 46
+      order:
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 18
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 10
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 5
+      - offsets:
+        - -7
+        - 0
+        - 0
+        n: 2
+      - offsets:
+        - 0
+        - 1
+        - -1
+        n: 2
+      - offsets:
+        - 7
+        - 5
+        - 3
+        n: 2
+      - offsets:
+        - -2
+        - -1
+        - 0
+        n: 1
+      - offsets:
+        - -1
+        - 0
+        - -3
+        n: 1
+      - offsets:
+        - -1
+        - 0
+        - 0
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 1
+      - offsets:
+        - 0
+        - 2
+        - 0
+        n: 1
+      - offsets:
+        - 2
+        - 4
+        - 0
+        n: 1
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 1
+    up 4th|-4:
+      motion: up 4th
+      interval: -4
+      n: 27
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 13
+      - offsets:
+        - 0
+        - 1
+        - 2
+        n: 7
+      - offsets:
+        - -7
+        - -6
+        - -5
+        n: 2
+      - offsets:
+        - -5
+        - -7
+        - -5
+        n: 1
+      - offsets:
+        - -3
+        - -5
+        - -7
+        n: 1
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 1
+    up step|-1:
+      motion: up step
+      interval: -1
+      n: 24
+      order:
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 9
+      - offsets:
+        - -2
+        - -4
+        - -2
+        n: 3
+      - offsets:
+        - -7
+        - -4
+        - -2
+        n: 2
+      - offsets:
+        - -3
+        - -2
+        - -4
+        n: 2
+      - offsets:
+        - -1
+        - -2
+        - -4
+        n: 2
+      - offsets:
+        - 0
+        - 5
+        - 5
+        n: 2
+      - offsets:
+        - -1
+        - -3
+        - -3
+        n: 1
+      - offsets:
+        - -1
+        - -2
+        - 0
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - -2
+        n: 1
+    same|+0:
+      motion: same
+      interval: 0
+      n: 23
+      order:
+      - offsets:
+        - 7
+        - 2
+        - 4
+        n: 10
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 2
+      - offsets:
+        - 4
+        - 2
+        - 4
+        n: 2
+      - offsets:
+        - -3
+        - 4
+        - -3
+        n: 1
+      - offsets:
+        - -2
+        - 1
+        - -1
+        n: 1
+      - offsets:
+        - -1
+        - -2
+        - -1
+        n: 1
+      - offsets:
+        - -1
+        - 0
+        - 0
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - 2
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - -1
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 1
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - 4
+        n: 1
+      - offsets:
+        - 5
+        - 4
+        - 1
+        n: 1
+    down 3rd|-2:
+      motion: down 3rd
+      interval: -2
+      n: 19
+      order:
+      - offsets:
+        - 1
+        - 0
+        - -1
+        n: 8
+      - offsets:
+        - -5
+        - -4
+        - -3
+        n: 2
+      - offsets:
+        - -2
+        - -1
+        - -3
+        n: 2
+      - offsets:
+        - 3
+        - 1
+        - 2
+        n: 2
+      - offsets:
+        - -7
+        - -5
+        - -6
+        n: 1
+      - offsets:
+        - -2
+        - 2
+        - -5
+        n: 1
+      - offsets:
+        - 0
+        - 1
+        - 2
+        n: 1
+      - offsets:
+        - 3
+        - -1
+        - -2
+        n: 1
+      - offsets:
+        - 3
+        - 0
+        - 2
+        n: 1
+    up 4th|+3:
+      motion: up 4th
+      interval: 3
+      n: 19
+      order:
+      - offsets:
+        - 6
+        - 5
+        - 4
+        n: 7
+      - offsets:
+        - 0
+        - 1
+        - 2
+        n: 4
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 4
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 2
+      - offsets:
+        - 6
+        - 4
+        - 4
+        n: 1
+      - offsets:
+        - 7
+        - 8
+        - 9
+        n: 1
+    down step|-4:
+      motion: down step
+      interval: -4
+      n: 15
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 10
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 3
+      - offsets:
+        - -7
+        - -6
+        - -5
+        n: 1
+      - offsets:
+        - 0
+        - -2
+        - -4
+        n: 1
+    down 4th|-3:
+      motion: down 4th
+      interval: -3
+      n: 14
+      order:
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 4
+      - offsets:
+        - -3
+        - -5
+        - -7
+        n: 3
+      - offsets:
+        - -1
+        - 0
+        - -4
+        n: 2
+      - offsets:
+        - 0
+        - -1
+        - -2
+        n: 2
+      - offsets:
+        - -2
+        - -2
+        - 0
+        n: 1
+      - offsets:
+        - 2
+        - -2
+        - 1
+        n: 1
+      - offsets:
+        - 4
+        - -1
+        - 0
+        n: 1
+    up 4th|+1:
+      motion: up 4th
+      interval: 1
+      n: 14
+      order:
+      - offsets:
+        - -2
+        - -1
+        - 0
+        n: 2
+      - offsets:
+        - 0
+        - 2
+        - 0
+        n: 2
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 2
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 2
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 0
+        - 1
+        - 1
+        n: 1
+      - offsets:
+        - 0
+        - 2
+        - 2
+        n: 1
+      - offsets:
+        - 4
+        - 3
+        - 2
+        n: 1
+      - offsets:
+        - 5
+        - 3
+        - 4
+        n: 1
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 1
+    down 4th|+2:
+      motion: down 4th
+      interval: 2
+      n: 13
+      order:
+      - offsets:
+        - -2
+        - 1
+        - -1
+        n: 3
+      - offsets:
+        - 5
+        - 6
+        - -1
+        n: 3
+      - offsets:
+        - 2
+        - 1
+        - 3
+        n: 2
+      - offsets:
+        - 3
+        - 1
+        - -1
+        n: 2
+      - offsets:
+        - -2
+        - 3
+        - 1
+        n: 1
+      - offsets:
+        - 1
+        - -1
+        - 4
+        n: 1
+      - offsets:
+        - 5
+        - 1
+        - 6
+        n: 1
+    same|+1:
+      motion: same
+      interval: 1
+      n: 12
+      order:
+      - offsets:
+        - 2
+        - 1
+        - 0
+        n: 4
+      - offsets:
+        - 0
+        - 2
+        - 0
+        n: 2
+      - offsets:
+        - 0
+        - 2
+        - 2
+        n: 2
+      - offsets:
+        - 1
+        - 4
+        - 3
+        n: 1
+      - offsets:
+        - 1
+        - 5
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 7
+        - 5
+        - 3
+        n: 1
+    down step|-3:
+      motion: down step
+      interval: -3
+      n: 11
+      order:
+      - offsets:
+        - -2
+        - 1
+        - -6
+        n: 5
+      - offsets:
+        - 0
+        - 1
+        - 1
+        n: 2
+      - offsets:
+        - -1
+        - -2
+        - 0
+        n: 1
+      - offsets:
+        - -1
+        - 1
+        - -6
+        n: 1
+      - offsets:
+        - 2
+        - -2
+        - 1
+        n: 1
+      - offsets:
+        - 2
+        - -1
+        - -3
+        n: 1
+    same|-4:
+      motion: same
+      interval: -4
+      n: 11
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 11
+    up step|-4:
+      motion: up step
+      interval: -4
+      n: 11
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 4
+      - offsets:
+        - 2
+        - -2
+        - 0
+        n: 2
+      - offsets:
+        - -3
+        - -3
+        - -3
+        n: 1
+      - offsets:
+        - -2
+        - -2
+        - -3
+        n: 1
+      - offsets:
+        - -2
+        - 0
+        - -4
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 0
+        - 2
+        - -1
+        n: 1
+    up step|+3:
+      motion: up step
+      interval: 3
+      n: 9
+      order:
+      - offsets:
+        - 6
+        - 5
+        - 4
+        n: 4
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 2
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 4
+        - 2
+        - 5
+        n: 1
+      - offsets:
+        - 7
+        - 7
+        - 5
+        n: 1
+    down 4th|-1:
+      motion: down 4th
+      interval: -1
+      n: 8
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -4
+        n: 2
+      - offsets:
+        - -5
+        - -4
+        - -2
+        n: 1
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 1
+      - offsets:
+        - 0
+        - -2
+        - 1
+        n: 1
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - -4
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - -1
+        n: 1
+    down step|+1:
+      motion: down step
+      interval: 1
+      n: 8
+      order:
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 4
+      - offsets:
+        - 0
+        - 2
+        - 0
+        n: 3
+      - offsets:
+        - 4
+        - 3
+        - 2
+        n: 1
+    up 4th|-2:
+      motion: up 4th
+      interval: -2
+      n: 8
+      order:
+      - offsets:
+        - -3
+        - 0
+        - -1
+        n: 4
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 2
+      - offsets:
+        - -7
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+    up step|+4:
+      motion: up step
+      interval: 4
+      n: 8
+      order:
+      - offsets:
+        - 1
+        - 2
+        - 3
+        n: 7
+      - offsets:
+        - 1
+        - 2
+        - 2
+        n: 1
+    down step|+3:
+      motion: down step
+      interval: 3
+      n: 7
+      order:
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 4
+      - offsets:
+        - 7
+        - 5
+        - 4
+        n: 2
+      - offsets:
+        - 6
+        - 5
+        - 7
+        n: 1
+    same|-2:
+      motion: same
+      interval: -2
+      n: 7
+      order:
+      - offsets:
+        - -2
+        - -1
+        - -3
+        n: 2
+      - offsets:
+        - -2
+        - 1
+        - -6
+        n: 1
+      - offsets:
+        - -2
+        - 1
+        - -3
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - -5
+        n: 1
+      - offsets:
+        - 5
+        - 0
+        - 2
+        n: 1
+    same|+2:
+      motion: same
+      interval: 2
+      n: 7
+      order:
+      - offsets:
+        - 6
+        - 5
+        - 4
+        n: 3
+      - offsets:
+        - 2
+        - 4
+        - 3
+        n: 2
+      - offsets:
+        - 0
+        - 1
+        - 1
+        n: 1
+      - offsets:
+        - 9
+        - 8
+        - 7
+        n: 1
+    up 3rd|+2:
+      motion: up 3rd
+      interval: 2
+      n: 7
+      order:
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 3
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 2
+      - offsets:
+        - -2
+        - 1
+        - -1
+        n: 1
+      - offsets:
+        - 0
+        - 0
+        - 1
+        n: 1
+    up 3rd|+4:
+      motion: up 3rd
+      interval: 4
+      n: 7
+      order:
+      - offsets:
+        - 1
+        - 2
+        - 3
+        n: 3
+      - offsets:
+        - -2
+        - 1
+        - -6
+        n: 1
+      - offsets:
+        - -1
+        - 2
+        - 1
+        n: 1
+      - offsets:
+        - 0
+        - 2
+        - 2
+        n: 1
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 1
+    down 4th|-4:
+      motion: down 4th
+      interval: -4
+      n: 6
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 2
+      - offsets:
+        - 0
+        - 1
+        - 2
+        n: 2
+      - offsets:
+        - -2
+        - -2
+        - 0
+        n: 1
+      - offsets:
+        - -1
+        - 0
+        - -7
+        n: 1
+    down 4th|+4:
+      motion: down 4th
+      interval: 4
+      n: 6
+      order:
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 5
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 1
+    up 4th|-1:
+      motion: up 4th
+      interval: -1
+      n: 6
+      order:
+      - offsets:
+        - 7
+        - 3
+        - 7
+        n: 4
+      - offsets:
+        - -2
+        - 1
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 0
+        - -2
+        n: 1
+    down 3rd|-4:
+      motion: down 3rd
+      interval: -4
+      n: 5
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 4
+      - offsets:
+        - -3
+        - -5
+        - -2
+        n: 1
+    down 3rd|+0:
+      motion: down 3rd
+      interval: 0
+      n: 5
+      order:
+      - offsets:
+        - 4
+        - 2
+        - 4
+        n: 3
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 1
+      - offsets:
+        - 2
+        - 4
+        - -3
+        n: 1
+    down step|+4:
+      motion: down step
+      interval: 4
+      n: 5
+      order:
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 2
+      - offsets:
+        - -2
+        - 1
+        - 1
+        n: 1
+      - offsets:
+        - -2
+        - 1
+        - 3
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 3
+        n: 1
+    same|-5:
+      motion: same
+      interval: -5
+      n: 5
+      order:
+      - offsets:
+        - -5
+        - -3
+        - -4
+        n: 3
+      - offsets:
+        - -2
+        - -1
+        - -8
+        n: 1
+      - offsets:
+        - 2
+        - 3
+        - -1
+        n: 1
+    same|+6:
+      motion: same
+      interval: 6
+      n: 5
+      order:
+      - offsets:
+        - 4
+        - 3
+        - 2
+        n: 4
+      - offsets:
+        - -2
+        - -1
+        - 6
+        n: 1
+    up 3rd|-2:
+      motion: up 3rd
+      interval: -2
+      n: 5
+      order:
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 3
+      - offsets:
+        - -1
+        - 2
+        - 1
+        n: 1
+      - offsets:
+        - 2
+        - 1
+        - 2
+        n: 1
+    down 3rd|+3:
+      motion: down 3rd
+      interval: 3
+      n: 4
+      order:
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 2
+      - offsets:
+        - 2
+        - 5
+        - 4
+        n: 1
+      - offsets:
+        - 4
+        - 5
+        - 2
+        n: 1
+    down 3rd|+5:
+      motion: down 3rd
+      interval: 5
+      n: 4
+      order:
+      - offsets:
+        - 2
+        - 0
+        - -2
+        n: 1
+      - offsets:
+        - 2
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 7
+        - 8
+        - 9
+        n: 1
+      - offsets:
+        - 8
+        - 7
+        - 6
+        n: 1
+    down 4th|+3:
+      motion: down 4th
+      interval: 3
+      n: 4
+      order:
+      - offsets:
+        - -1
+        - 2
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 5
+        n: 1
+      - offsets:
+        - 5
+        - 3
+        - 1
+        n: 1
+      - offsets:
+        - 7
+        - 8
+        - 9
+        n: 1
+    down step|-2:
+      motion: down step
+      interval: -2
+      n: 4
+      order:
+      - offsets:
+        - -3
+        - -5
+        - -7
+        n: 1
+      - offsets:
+        - -3
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 0
+        - 2
+        - 2
+        n: 1
+      - offsets:
+        - 1
+        - 0
+        - -1
+        n: 1
+    same|-1:
+      motion: same
+      interval: -1
+      n: 4
+      order:
+      - offsets:
+        - -1
+        - 0
+        - -2
+        n: 2
+      - offsets:
+        - -1
+        - -2
+        - -4
+        n: 1
+      - offsets:
+        - 1
+        - -3
+        - -2
+        n: 1
+    up 3rd|-7:
+      motion: up 3rd
+      interval: -7
+      n: 4
+      order:
+      - offsets:
+        - -5
+        - -6
+        - -3
+        n: 1
+      - offsets:
+        - -5
+        - -4
+        - -3
+        n: 1
+      - offsets:
+        - -3
+        - -4
+        - -3
+        n: 1
+      - offsets:
+        - -2
+        - -4
+        - -3
+        n: 1
+    up 3rd|-1:
+      motion: up 3rd
+      interval: -1
+      n: 4
+      order:
+      - offsets:
+        - -2
+        - 1
+        - 3
+        n: 1
+      - offsets:
+        - -1
+        - -2
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 3
+        - -2
+        n: 1
+      - offsets:
+        - 6
+        - 5
+        - 3
+        n: 1
+    up step|-3:
+      motion: up step
+      interval: -3
+      n: 4
+      order:
+      - offsets:
+        - 0
+        - 1
+        - -6
+        n: 1
+      - offsets:
+        - 1
+        - -3
+        - -4
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 1
+      - offsets:
+        - 3
+        - 1
+        - 2
+        n: 1
+    down 3rd|-1:
+      motion: down 3rd
+      interval: -1
+      n: 3
+      order:
+      - offsets:
+        - -2
+        - 1
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - -3
+        - -2
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 3
+        n: 1
+    down step|-7:
+      motion: down step
+      interval: -7
+      n: 3
+      order:
+      - offsets:
+        - -2
+        - -4
+        - -8
+        n: 2
+      - offsets:
+        - -3
+        - -4
+        - -3
+        n: 1
+    down step|+2:
+      motion: down step
+      interval: 2
+      n: 3
+      order:
+      - offsets:
+        - 3
+        - 1
+        - -1
+        n: 2
+      - offsets:
+        - 2
+        - 2
+        - 0
+        n: 1
+    down step|+6:
+      motion: down step
+      interval: 6
+      n: 3
+      order:
+      - offsets:
+        - 2
+        - 3
+        - 5
+        n: 3
+    same|+4:
+      motion: same
+      interval: 4
+      n: 3
+      order:
+      - offsets:
+        - 2
+        - 0
+        - 2
+        n: 1
+      - offsets:
+        - 2
+        - 1
+        - 0
+        n: 1
+      - offsets:
+        - 7
+        - 6
+        - 5
+        n: 1
+    same|+7:
+      motion: same
+      interval: 7
+      n: 3
+      order:
+      - offsets:
+        - 7
+        - 6
+        - 4
+        n: 1
+      - offsets:
+        - 7
+        - 6
+        - 8
+        n: 1
+      - offsets:
+        - 14
+        - 9
+        - 11
+        n: 1
+    tritone|-4:
+      motion: tritone
+      interval: -4
+      n: 3
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 3
+    up 3rd|+1:
+      motion: up 3rd
+      interval: 1
+      n: 3
+      order:
+      - offsets:
+        - 0
+        - 0
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - -1
+        n: 1
+      - offsets:
+        - 7
+        - 5
+        - 3
+        n: 1
+    up 3rd|+8:
+      motion: up 3rd
+      interval: 8
+      n: 3
+      order:
+      - offsets:
+        - 7
+        - 7
+        - 7
+        n: 3
+    up 4th|-11:
+      motion: up 4th
+      interval: -11
+      n: 3
+      order:
+      - offsets:
+        - -7
+        - -7
+        - -9
+        n: 2
+      - offsets:
+        - -7
+        - -6
+        - -5
+        n: 1
+    up 4th|+10:
+      motion: up 4th
+      interval: 10
+      n: 3
+      order:
+      - offsets:
+        - 7
+        - 8
+        - 9
+        n: 2
+      - offsets:
+        - 7
+        - 8
+        - 8
+        n: 1
+    up step|-6:
+      motion: up step
+      interval: -6
+      n: 3
+      order:
+      - offsets:
+        - -7
+        - -6
+        - -6
+        n: 1
+      - offsets:
+        - 0
+        - -2
+        - -4
+        n: 1
+      - offsets:
+        - 5
+        - 0
+        - 5
+        n: 1
+    up step|-5:
+      motion: up step
+      interval: -5
+      n: 3
+      order:
+      - offsets:
+        - 1
+        - 2
+        - -5
+        n: 2
+      - offsets:
+        - 1
+        - -12
+        - -5
+        n: 1
+    up step|-2:
+      motion: up step
+      interval: -2
+      n: 3
+      order:
+      - offsets:
+        - 1
+        - 0
+        - -1
+        n: 2
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 1
+    down 3rd|+1:
+      motion: down 3rd
+      interval: 1
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - -1
+        - 0
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - 0
+        n: 1
+    down 3rd|+2:
+      motion: down 3rd
+      interval: 2
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 2
+    down 3rd|+4:
+      motion: down 3rd
+      interval: 4
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - 1
+        - 1
+        n: 1
+      - offsets:
+        - -1
+        - 2
+        - 1
+        n: 1
+    down 3rd|+7:
+      motion: down 3rd
+      interval: 7
+      n: 2
+      order:
+      - offsets:
+        - 7
+        - 6
+        - 4
+        n: 1
+      - offsets:
+        - 11
+        - 9
+        - 11
+        n: 1
+    down 3rd|+10:
+      motion: down 3rd
+      interval: 10
+      n: 2
+      order:
+      - offsets:
+        - 7
+        - 9
+        - 7
+        n: 2
+    down 4th|-5:
+      motion: down 4th
+      interval: -5
+      n: 2
+      order:
+      - offsets:
+        - 5
+        - 6
+        - -1
+        n: 2
+    down 4th|-2:
+      motion: down 4th
+      interval: -2
+      n: 2
+      order:
+      - offsets:
+        - 1
+        - 0
+        - -1
+        n: 1
+      - offsets:
+        - 1
+        - 2
+        - -3
+        n: 1
+    down 4th|+6:
+      motion: down 4th
+      interval: 6
+      n: 2
+      order:
+      - offsets:
+        - 7
+        - 5
+        - 8
+        n: 2
+    down step|+0:
+      motion: down step
+      interval: 0
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -1
+        n: 1
+      - offsets:
+        - 0
+        - -1
+        - -3
+        n: 1
+    same|-7:
+      motion: same
+      interval: -7
+      n: 2
+      order:
+      - offsets:
+        - -2
+        - -4
+        - -8
+        n: 2
+    same|-3:
+      motion: same
+      interval: -3
+      n: 2
+      order:
+      - offsets:
+        - -5
+        - -4
+        - -6
+        n: 1
+      - offsets:
+        - 0
+        - -1
+        - -2
+        n: 1
+    same|+5:
+      motion: same
+      interval: 5
+      n: 2
+      order:
+      - offsets:
+        - 5
+        - 5
+        - 4
+        n: 2
+    same|+11:
+      motion: same
+      interval: 11
+      n: 2
+      order:
+      - offsets:
+        - 9
+        - 8
+        - 7
+        n: 2
+    up 3rd|-5:
+      motion: up 3rd
+      interval: -5
+      n: 2
+      order:
+      - offsets:
+        - -2
+        - -1
+        - -8
+        n: 1
+      - offsets:
+        - 0
+        - -1
+        - -1
+        n: 1
+    up 3rd|+0:
+      motion: up 3rd
+      interval: 0
+      n: 2
+      order:
+      - offsets:
+        - -7
+        - -5
+        - -3
+        n: 1
+      - offsets:
+        - 2
+        - 1
+        - 4
+        n: 1
+    up 4th|+0:
+      motion: up 4th
+      interval: 0
+      n: 2
+      order:
+      - offsets:
+        - -2
+        - -4
+        - -2
+        n: 1
+      - offsets:
+        - -1
+        - 2
+        - 0
+        n: 1
+    up 4th|+2:
+      motion: up 4th
+      interval: 2
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 1
+      - offsets:
+        - 1
+        - 3
+        - 2
+        n: 1
+    up step|+2:
+      motion: up step
+      interval: 2
+      n: 2
+      order:
+      - offsets:
+        - -1
+        - 0
+        - 1
+        n: 1
+      - offsets:
+        - 0
+        - 1
+        - -1
+        n: 1
+    up step|+6:
+      motion: up step
+      interval: 6
+      n: 2
+      order:
+      - offsets:
+        - 2
+        - 5
+        - 3
+        n: 1
+      - offsets:
+        - 6
+        - 7
+        - 5
+        n: 1
+    up step|+10:
+      motion: up step
+      interval: 10
+      n: 2
+      order:
+      - offsets:
+        - 7
+        - 8
+        - 9
+        n: 2
+    down 3rd|-7:
+      motion: down 3rd
+      interval: -7
+      n: 1
+      order:
+      - offsets:
+        - -4
+        - -3
+        - -10
+        n: 1
+    down 3rd|-6:
+      motion: down 3rd
+      interval: -6
+      n: 1
+      order:
+      - offsets:
+        - -2
+        - 0
+        - -7
+        n: 1
+    down 3rd|-5:
+      motion: down 3rd
+      interval: -5
+      n: 1
+      order:
+      - offsets:
+        - 2
+        - -2
+        - 0
+        n: 1
+    down 3rd|+6:
+      motion: down 3rd
+      interval: 6
+      n: 1
+      order:
+      - offsets:
+        - 1
+        - 5
+        - 5
+        n: 1
+    down 3rd|+11:
+      motion: down 3rd
+      interval: 11
+      n: 1
+      order:
+      - offsets:
+        - 14
+        - 13
+        - 12
+        n: 1
+    down 3rd|+12:
+      motion: down 3rd
+      interval: 12
+      n: 1
+      order:
+      - offsets:
+        - 2
+        - 0
+        - -1
+        n: 1
+    down 4th|-7:
+      motion: down 4th
+      interval: -7
+      n: 1
+      order:
+      - offsets:
+        - -4
+        - -5
+        - -6
+        n: 1
+    down 4th|+0:
+      motion: down 4th
+      interval: 0
+      n: 1
+      order:
+      - offsets:
+        - 3
+        - 4
+        - -3
+        n: 1
+    down 4th|+1:
+      motion: down 4th
+      interval: 1
+      n: 1
+      order:
+      - offsets:
+        - 7
+        - 5
+        - 3
+        n: 1
+    down 4th|+7:
+      motion: down 4th
+      interval: 7
+      n: 1
+      order:
+      - offsets:
+        - 10
+        - 9
+        - 8
+        n: 1
+    down 4th|+11:
+      motion: down 4th
+      interval: 11
+      n: 1
+      order:
+      - offsets:
+        - 7
+        - 9
+        - 8
+        n: 1
+    down step|-10:
+      motion: down step
+      interval: -10
+      n: 1
+      order:
+      - offsets:
+        - -2
+        - 1
+        - -6
+        n: 1
+    down step|-5:
+      motion: down step
+      interval: -5
+      n: 1
+      order:
+      - offsets:
+        - 1
+        - -1
+        - -3
+        n: 1
+    down step|+5:
+      motion: down step
+      interval: 5
+      n: 1
+      order:
+      - offsets:
+        - 4
+        - 7
+        - 6
+        n: 1
+    same|-9:
+      motion: same
+      interval: -9
+      n: 1
+      order:
+      - offsets:
+        - -2
+        - 1
+        - -6
+        n: 1
+    same|-6:
+      motion: same
+      interval: -6
+      n: 1
+      order:
+      - offsets:
+        - 1
+        - 5
+        - -2
+        n: 1
+    same|+3:
+      motion: same
+      interval: 3
+      n: 1
+      order:
+      - offsets:
+        - 2
+        - 4
+        - 2
+        n: 1
+    same|+8:
+      motion: same
+      interval: 8
+      n: 1
+      order:
+      - offsets:
+        - 7
+        - 7
+        - 7
+        n: 1
+    same|+10:
+      motion: same
+      interval: 10
+      n: 1
+      order:
+      - offsets:
+        - 8
+        - 9
+        - 10
+        n: 1
+    tritone|-9:
+      motion: tritone
+      interval: -9
+      n: 1
+      order:
+      - offsets:
+        - -5
+        - -4
+        - -10
+        n: 1
+    tritone|-6:
+      motion: tritone
+      interval: -6
+      n: 1
+      order:
+      - offsets:
+        - 4
+        - 3
+        - 2
+        n: 1
+    tritone|-3:
+      motion: tritone
+      interval: -3
+      n: 1
+      order:
+      - offsets:
+        - 3
+        - 3
+        - -4
+        n: 1
+    tritone|-2:
+      motion: tritone
+      interval: -2
+      n: 1
+      order:
+      - offsets:
+        - 2
+        - 0
+        - -1
+        n: 1
+    tritone|-1:
+      motion: tritone
+      interval: -1
+      n: 1
+      order:
+      - offsets:
+        - -1
+        - 1
+        - 0
+        n: 1
+    tritone|+0:
+      motion: tritone
+      interval: 0
+      n: 1
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 1
+    tritone|+4:
+      motion: tritone
+      interval: 4
+      n: 1
+      order:
+      - offsets:
+        - -1
+        - 2
+        - 1
+        n: 1
+    up 3rd|-4:
+      motion: up 3rd
+      interval: -4
+      n: 1
+      order:
+      - offsets:
+        - -1
+        - -2
+        - -3
+        n: 1
+    up 3rd|-3:
+      motion: up 3rd
+      interval: -3
+      n: 1
+      order:
+      - offsets:
+        - 0
+        - -1
+        - -2
+        n: 1
+    up 3rd|+3:
+      motion: up 3rd
+      interval: 3
+      n: 1
+      order:
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+    up 3rd|+11:
+      motion: up 3rd
+      interval: 11
+      n: 1
+      order:
+      - offsets:
+        - 9
+        - 7
+        - 9
+        n: 1
+    up 4th|-6:
+      motion: up 4th
+      interval: -6
+      n: 1
+      order:
+      - offsets:
+        - 4
+        - 3
+        - 2
+        n: 1
+    up 4th|-5:
+      motion: up 4th
+      interval: -5
+      n: 1
+      order:
+      - offsets:
+        - 1
+        - 0
+        - -2
+        n: 1
+    up 4th|-3:
+      motion: up 4th
+      interval: -3
+      n: 1
+      order:
+      - offsets:
+        - -3
+        - 0
+        - -1
+        n: 1
+    up 4th|+6:
+      motion: up 4th
+      interval: 6
+      n: 1
+      order:
+      - offsets:
+        - 2
+        - 5
+        - 3
+        n: 1
+    up 4th|+8:
+      motion: up 4th
+      interval: 8
+      n: 1
+      order:
+      - offsets:
+        - 11
+        - 10
+        - 9
+        n: 1
+    up step|-13:
+      motion: up step
+      interval: -13
+      n: 1
+      order:
+      - offsets:
+        - -7
+        - -5
+        - -6
+        n: 1
+    up step|+0:
+      motion: up step
+      interval: 0
+      n: 1
+      order:
+      - offsets:
+        - 0
+        - 0
+        - -1
+        n: 1
+    up step|+5:
+      motion: up step
+      interval: 5
+      n: 1
+      order:
+      - offsets:
+        - 5
+        - 7
+        - 6
+        n: 1
+populations:
+  organ_trios:
+    imitations:
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '1'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '1'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    rest: bar
+    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    seat_table:
+      diminished:
+        preferred: root
+        root: 41
+        third: 27
+        n: 96
+      fifth_fall:
+        preferred: root
+        root: 198
+        third: 53
+        n: 276
+      fifth_rise:
+        preferred: root
+        root: 63
+        third: 9
+        n: 104
+      same_after_other:
+        preferred: root
+        root: 29
+        third: 23
+        n: 81
+      same_after_root:
+        preferred: root
+        root: 27
+        third: 14
+        n: 57
+      same_after_third:
+        preferred: root
+        root: 8
+        third: 6
+        n: 17
+      step_after_other:
+        preferred: third
+        root: 53
+        third: 58
+        n: 150
+      step_after_root:
+        preferred: root
+        root: 29
+        third: 19
+        n: 67
+      third_root_new:
+        preferred: root
+        root: 59
+        third: 51
+        n: 145
+      third_root_repeats_seat:
+        preferred: root
+        root: 4
+        third: 3
+        n: 8
+      tritone:
+        preferred: third
+        root: 1
+        third: 3
+        n: 7
+    seat_reach: 16
+    bass_borrows: false
+    tiers:
+      P: 0
+      I: 1
+      R: 3
+      RI: 3
+      augmentation: 3
+      D: 2
+      lift_rest: 3
+      drop_anchor: 3
+      step_run: 2
+      subdivide: 3
+    return_share: 0.385
+    measured:
+      imitations:
+        episodes: 39
+        imitations: 75
+        ranked:
+        - class: unison/octave
+          delay_beats: 1/2
+          direction: same
+          n: 6
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: above
+          n: 4
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: above
+          n: 4
+        - class: unison/octave
+          delay_beats: '2'
+          direction: below
+          n: 4
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: 1/2
+          direction: above
+          n: 3
+        - class: 4th/5th
+          delay_beats: 1/2
+          direction: below
+          n: 3
+        - class: unison/octave
+          delay_beats: '1'
+          direction: same
+          n: 3
+        - class: 2nd/7th
+          delay_beats: '1'
+          direction: above
+          n: 2
+        - class: 2nd/7th
+          delay_beats: '1'
+          direction: below
+          n: 2
+        - class: 2nd/7th
+          delay_beats: 3/2
+          direction: below
+          n: 2
+        - class: 2nd/7th
+          delay_beats: 3/8
+          direction: below
+          n: 2
+        - class: 3rd/6th
+          delay_beats: 1/2
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: 1/8
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: 1/8
+          direction: below
+          n: 2
+        - class: 4th/5th
+          delay_beats: 1/4
+          direction: below
+          n: 2
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: below
+          n: 2
+        - class: unison/octave
+          delay_beats: '1'
+          direction: below
+          n: 2
+        - class: unison/octave
+          delay_beats: '2'
+          direction: above
+          n: 2
+        - class: unison/octave
+          delay_beats: 5/4
+          direction: above
+          n: 2
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: 3/2
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: 3/4
+          direction: below
+          n: 1
+        - class: 2nd/7th
+          delay_beats: '4'
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: '1'
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 11/4
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 11/4
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: '2'
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 9/4
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 9/4
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: 3/4
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: 3/4
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: '4'
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '1'
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: 2/3
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '3'
+          direction: below
+          n: 1
+        by_class:
+        - class: 4th/5th
+          n: 22
+        - class: unison/octave
+          n: 22
+        - class: 2nd/7th
+          n: 19
+        - class: 3rd/6th
+          n: 12
+        by_delay_beats:
+        - delay_beats: '1'
+          n: 18
+        - delay_beats: 1/2
+          n: 14
+        - delay_beats: '2'
+          n: 13
+        - delay_beats: '3'
+          n: 7
+        - delay_beats: 1/8
+          n: 4
+        - delay_beats: 3/2
+          n: 3
+        - delay_beats: 3/4
+          n: 3
+        - delay_beats: 1/4
+          n: 2
+        - delay_beats: 11/4
+          n: 2
+        - delay_beats: 3/8
+          n: 2
+        - delay_beats: '4'
+          n: 2
+        - delay_beats: 5/4
+          n: 2
+        - delay_beats: 9/4
+          n: 2
+        - delay_beats: 2/3
+          n: 1
+        by_delay_bars:
+        - delay_bars: '1'
+          n: 16
+        - delay_bars: 1/4
+          n: 14
+        - delay_bars: 1/2
+          n: 12
+        - delay_bars: 1/3
+          n: 8
+        - delay_bars: 2/3
+          n: 5
+        - delay_bars: 1/32
+          n: 4
+        - delay_bars: 3/4
+          n: 4
+        - delay_bars: 3/8
+          n: 4
+        - delay_bars: 1/12
+          n: 2
+        - delay_bars: 11/12
+          n: 2
+        - delay_bars: 3/16
+          n: 2
+        - delay_bars: 5/12
+          n: 2
+        by_direction:
+        - direction: below
+          n: 35
+        - direction: above
+          n: 31
+        - direction: same
+          n: 9
+        fact5:
+          episodes_with_imitation:
+            k: 35
+            n: 39
+            share: 0.897
+          delay_beats_p10_p50_p90:
+          - 0.375
+          - 1.0
+          - 3.0
+          interval_class_share:
+            4th/5th:
+              k: 22
+              n: 75
+              share: 0.293
+            unison/octave:
+              k: 22
+              n: 75
+              share: 0.293
+            2nd/7th:
+              k: 19
+              n: 75
+              share: 0.253
+            3rd/6th:
+              k: 12
+              n: 75
+              share: 0.16
+      rests:
+        movements: 15
+        episodes: 39
+        any_part_rests_2_beats:
+          k: 26
+          n: 39
+          share: 0.667
+        with_next_entry: 39
+        next:
+          rests_1:
+            k: 24
+            n: 39
+            share: 0.615
+          rests_2:
+            k: 15
+            n: 39
+            share: 0.385
+          last_beat:
+            k: 7
+            n: 39
+            share: 0.179
+          last_2_beats:
+            k: 5
+            n: 39
+            share: 0.128
+          last_bar:
+            k: 0
+            n: 39
+            share: 0.0
+          start_silent:
+            k: 5
+            n: 39
+            share: 0.128
+        other:
+          rests_1:
+            k: 55
+            n: 78
+            share: 0.705
+          rests_2:
+            k: 39
+            n: 78
+            share: 0.5
+          last_beat:
+            k: 11
+            n: 78
+            share: 0.141
+          last_2_beats:
+            k: 7
+            n: 78
+            share: 0.09
+          last_bar:
+            k: 7
+            n: 78
+            share: 0.09
+          start_silent:
+            k: 10
+            n: 78
+            share: 0.128
+      seat_reach:
+        p10: 16
+        p50: 19
+        p90: 23
+        n: 32
+        min_seats: 6
+      bass_borrows:
+        borrows: false
+        notes: 3000
+        own: 0.101
+        'null': 0.084
+        excess: 0.017
+        e: 1.2
+        chance_e_max: 1.2
+        replicates: 8
+      tiers:
+        P:
+          observed: 0.0763
+          shuffle: 0.0128
+          foreign: 0.0223
+          E: 3.4133
+          n: 12480
+          n_covered: 952
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.4227
+          - 0.7207
+          movements_beating_both_nulls: 8
+          top_movement_bwv: '529'
+          top_movement_share: 0.2794
+          E_without_top_movement: 2.5362
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: beyond
+          tier: 0
+          tier_rule: fixed by design S8.5.6
+        I:
+          observed: 0.0247
+          shuffle: 0.011
+          foreign: 0.0156
+          E: 1.5875
+          n: 11820
+          n_covered: 292
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.3685
+          - 1.2098
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '526'
+          top_movement_share: 0.411
+          E_without_top_movement: 1.0226
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 1
+          tier_rule: fixed by design S8.5.6
+          tier0_when_inverted: true
+        R:
+          observed: 0.0138
+          shuffle: 0.0121
+          foreign: 0.0183
+          E: 0.7538
+          n: 11689
+          n_covered: 161
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.3831
+          - 0.8725
+          movements_beating_both_nulls: 2
+          top_movement_bwv: '530'
+          top_movement_share: 0.559
+          E_without_top_movement: 0.3477
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        RI:
+          observed: 0.0169
+          shuffle: 0.0146
+          foreign: 0.0236
+          E: 0.7169
+          n: 11726
+          n_covered: 198
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.3986
+          - 1.0472
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '527'
+          top_movement_share: 0.3838
+          E_without_top_movement: 0.4384
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        augmentation:
+          observed: 0.0259
+          shuffle: 0.0251
+          foreign: 0.047
+          E: 0.5498
+          n: 11834
+          n_covered: 306
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.3751
+          - 0.6958
+          movements_beating_both_nulls: 2
+          top_movement_bwv: '527'
+          top_movement_share: 0.5686
+          E_without_top_movement: 0.2476
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        D:
+          observed: 0.0083
+          shuffle: 0.0097
+          foreign: 0.023
+          E: 0.3592
+          n: 11624
+          n_covered: 96
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.3221
+          - 0.608
+          movements_beating_both_nulls: 2
+          top_movement_bwv: '527'
+          top_movement_share: 0.6875
+          E_without_top_movement: 0.1121
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 2
+          tier_rule: fixed by design S8.5.6
+        lift_rest:
+          observed: 0.0054
+          shuffle: 0.0063
+          foreign: 0.0053
+          E: 0.8596
+          n: 11193
+          n_covered: 61
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.6101
+          - 1.3949
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '525'
+          top_movement_share: 0.3279
+          E_without_top_movement: 0.5803
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        drop_anchor:
+          observed: 0.0062
+          shuffle: 0.0022
+          foreign: 0.0057
+          E: 1.0747
+          n: 11201
+          n_covered: 69
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.184
+          - 0.5848
+          movements_beating_both_nulls: 4
+          top_movement_bwv: '527'
+          top_movement_share: 0.5217
+          E_without_top_movement: 0.6162
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        step_run:
+          observed: 0.004
+          shuffle: 0.0101
+          foreign: 0.0087
+          E: 0.4
+          n: 11177
+          n_covered: 45
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.9088
+          - 1.0616
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '530'
+          top_movement_share: 0.4
+          E_without_top_movement: 0.3032
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 2
+          tier_rule: measured below chance (S8.5.6, S8.5.18 Q2)
+        subdivide:
+          observed: 0.0173
+          shuffle: 0.0072
+          foreign: 0.0016
+          E: 2.4054
+          n: 11328
+          n_covered: 196
+          n_notes: 14537
+          n_movements: 10
+          chance_spread:
+          - 0.1283
+          - 2.6432
+          movements_beating_both_nulls: 4
+          top_movement_bwv: '530'
+          top_movement_share: 0.7245
+          E_without_top_movement: 1.6139
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+      recall:
+        movements: 15
+        episodes: 39
+        episodes_read: 39
+        recalled:
+          k: 4674
+          n: 14660
+          share: 0.319
+        control_other_movement:
+          k: 845
+          n: 14660
+          share: 0.058
+        recalled_outside_sources:
+          k: 4455
+          n: 14424
+          share: 0.309
+        per_episode_p10_p50_p90:
+        - 0.0
+        - 0.367
+        - 1.0
+        half_recalled:
+          k: 15
+          n: 39
+          share: 0.385
+        tenth_recalled:
+          k: 15
+          n: 39
+          share: 0.385
+        recalled_from:
+          same_part_only:
+            k: 1247
+            n: 4674
+            share: 0.267
+          other_part_only:
+            k: 824
+            n: 4674
+            share: 0.176
+          both:
+            k: 2603
+            n: 4674
+            share: 0.557
+        lap_unit_recalled:
+          k: 24
+          n: 39
+          share: 0.615
+        lap_unit_control:
+          k: 18
+          n: 39
+          share: 0.462
+        return_share: 0.385
+  trio_sonatas:
+    imitations:
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '1'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '1'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '1'
+      direction: below
+      inverted: true
+    rest: bar
+    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    seat_table:
+      diminished:
+        preferred: root
+        root: 10
+        third: 9
+        n: 25
+      fifth_fall:
+        preferred: root
+        root: 106
+        third: 43
+        n: 154
+      fifth_rise:
+        preferred: root
+        root: 10
+        third: 3
+        n: 14
+      same_after_other:
+        preferred: root
+        root: 15
+        third: 15
+        n: 44
+      same_after_root:
+        preferred: root
+        root: 18
+        third: 7
+        n: 36
+      same_after_third:
+        preferred: root
+        root: 9
+        third: 1
+        n: 15
+      step_after_other:
+        preferred: third
+        root: 30
+        third: 51
+        n: 97
+      step_after_root:
+        preferred: third
+        root: 2
+        third: 4
+        n: 25
+      third_root_new:
+        preferred: root
+        root: 25
+        third: 14
+        n: 69
+      third_root_repeats_seat:
+        preferred: third
+        root: 0
+        third: 2
+        n: 5
+      tritone:
+        preferred: root
+        root: 3
+        third: 1
+        n: 4
+    seat_reach: 15
+    bass_borrows: true
+    tiers:
+      P: 0
+      I: 1
+      R: 3
+      RI: 3
+      augmentation: 3
+      D: 2
+      lift_rest: 3
+      drop_anchor: 3
+      step_run: 3
+      subdivide: 3
+    return_share: 0.357
+    measured:
+      imitations:
+        episodes: 15
+        imitations: 35
+        ranked:
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: above
+          n: 4
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: below
+          n: 3
+        - class: 2nd/7th
+          delay_beats: 3/2
+          direction: above
+          n: 2
+        - class: 2nd/7th
+          delay_beats: 5/4
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: 1/6
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: 1/6
+          direction: below
+          n: 2
+        - class: 3rd/6th
+          delay_beats: '3'
+          direction: above
+          n: 2
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: above
+          n: 2
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: below
+          n: 2
+        - class: 4th/5th
+          delay_beats: 5/2
+          direction: below
+          n: 2
+        - class: 2nd/7th
+          delay_beats: '1'
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: 1/6
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: 1/6
+          direction: below
+          n: 1
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: '1'
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/4
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/4
+          direction: below
+          n: 1
+        - class: unison/octave
+          delay_beats: '1'
+          direction: same
+          n: 1
+        - class: unison/octave
+          delay_beats: 1/6
+          direction: same
+          n: 1
+        by_class:
+        - class: 2nd/7th
+          n: 15
+        - class: 3rd/6th
+          n: 9
+        - class: 4th/5th
+          n: 9
+        - class: unison/octave
+          n: 2
+        by_delay_beats:
+        - delay_beats: '2'
+          n: 9
+        - delay_beats: '1'
+          n: 8
+        - delay_beats: 1/6
+          n: 7
+        - delay_beats: '3'
+          n: 3
+        - delay_beats: 1/4
+          n: 2
+        - delay_beats: 3/2
+          n: 2
+        - delay_beats: 5/2
+          n: 2
+        - delay_beats: 5/4
+          n: 2
+        by_delay_bars:
+        - delay_bars: '1'
+          n: 12
+        - delay_bars: 1/2
+          n: 8
+        - delay_bars: 1/18
+          n: 6
+        - delay_bars: 1/8
+          n: 2
+        - delay_bars: 3/4
+          n: 2
+        - delay_bars: 5/6
+          n: 2
+        - delay_bars: 5/8
+          n: 2
+        - delay_bars: 1/12
+          n: 1
+        by_direction:
+        - direction: above
+          n: 18
+        - direction: below
+          n: 15
+        - direction: same
+          n: 2
+        fact5:
+          episodes_with_imitation:
+            k: 12
+            n: 15
+            share: 0.8
+          delay_beats_p10_p50_p90:
+          - 0.1667
+          - 1.25
+          - 2.5
+          interval_class_share:
+            4th/5th:
+              k: 9
+              n: 35
+              share: 0.257
+            unison/octave:
+              k: 2
+              n: 35
+              share: 0.057
+            2nd/7th:
+              k: 15
+              n: 35
+              share: 0.429
+            3rd/6th:
+              k: 9
+              n: 35
+              share: 0.257
+      rests:
+        movements: 4
+        episodes: 15
+        any_part_rests_2_beats:
+          k: 8
+          n: 15
+          share: 0.533
+        with_next_entry: 15
+        next:
+          rests_1:
+            k: 14
+            n: 15
+            share: 0.933
+          rests_2:
+            k: 8
+            n: 15
+            share: 0.533
+          last_beat:
+            k: 10
+            n: 15
+            share: 0.667
+          last_2_beats:
+            k: 4
+            n: 15
+            share: 0.267
+          last_bar:
+            k: 4
+            n: 15
+            share: 0.267
+          start_silent:
+            k: 4
+            n: 15
+            share: 0.267
+        other:
+          rests_1:
+            k: 24
+            n: 45
+            share: 0.533
+          rests_2:
+            k: 5
+            n: 45
+            share: 0.111
+          last_beat:
+            k: 7
+            n: 45
+            share: 0.156
+          last_2_beats:
+            k: 0
+            n: 45
+            share: 0.0
+          last_bar:
+            k: 0
+            n: 45
+            share: 0.0
+          start_silent:
+            k: 4
+            n: 45
+            share: 0.089
+      seat_reach:
+        p10: 15
+        p50: 20
+        p90: 27
+        n: 13
+        min_seats: 6
+      bass_borrows:
+        borrows: true
+        notes: 1574
+        own: 0.39
+        'null': 0.139
+        excess: 0.251
+        e: 2.81
+        chance_e_max: 1.47
+        replicates: 7
+      tiers:
+        P:
+          observed: 0.1702
+          shuffle: 0.026
+          foreign: 0.0178
+          E: 6.5466
+          n: 4406
+          n_covered: 750
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.1852
+          - 1.5396
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '1079'
+          top_movement_share: 0.808
+          E_without_top_movement: 3.1954
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: beyond
+          tier: 0
+          tier_rule: fixed by design S8.5.6
+        I:
+          observed: 0.0188
+          shuffle: 0.0172
+          foreign: 0.0046
+          E: 1.0893
+          n: 3726
+          n_covered: 70
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.539
+          - 1.6164
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '1079'
+          top_movement_share: 0.3714
+          E_without_top_movement: 0.999
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 1
+          tier_rule: fixed by design S8.5.6
+          tier0_when_inverted: true
+        R:
+          observed: 0.0212
+          shuffle: 0.0295
+          foreign: 0.0064
+          E: 0.7173
+          n: 3735
+          n_covered: 79
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.7199
+          - 1.4987
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '1079'
+          top_movement_share: 0.3291
+          E_without_top_movement: 0.6102
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        RI:
+          observed: 0.0338
+          shuffle: 0.0253
+          foreign: 0.0073
+          E: 1.3392
+          n: 3784
+          n_covered: 128
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.3936
+          - 2.0273
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '1079'
+          top_movement_share: 0.4844
+          E_without_top_movement: 0.7633
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        augmentation:
+          observed: 0.0454
+          shuffle: 0.0329
+          foreign: 0.0433
+          E: 1.0493
+          n: 3830
+          n_covered: 174
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.4931
+          - 1.2481
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '1079'
+          top_movement_share: 0.5747
+          E_without_top_movement: 0.5882
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        D:
+          observed: 0.0071
+          shuffle: 0.047
+          foreign: 0.0126
+          E: 0.1504
+          n: 3682
+          n_covered: 26
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.3918
+          - 1.9476
+          movements_beating_both_nulls: 0
+          top_movement_bwv: '1079'
+          top_movement_share: 1.0
+          E_without_top_movement: 0.0
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 2
+          tier_rule: fixed by design S8.5.6
+        lift_rest:
+          observed: 0.0036
+          shuffle: 0.0165
+          foreign: 0.0011
+          E: 0.2195
+          n: 3594
+          n_covered: 13
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.208
+          - 1.8941
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '1079'
+          top_movement_share: 0.5385
+          E_without_top_movement: 0.1046
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        drop_anchor:
+          observed: 0.0078
+          shuffle: 0.0101
+          foreign: 0.0062
+          E: 0.7655
+          n: 3609
+          n_covered: 28
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.1497
+          - 1.9188
+          movements_beating_both_nulls: 2
+          top_movement_bwv: '1079'
+          top_movement_share: 0.7143
+          E_without_top_movement: 0.2259
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        step_run:
+          observed: 0.0072
+          shuffle: 0.0108
+          foreign: 0.0019
+          E: 0.6662
+          n: 3607
+          n_covered: 26
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.7569
+          - 1.4586
+          movements_beating_both_nulls: 0
+          top_movement_bwv: '1079'
+          top_movement_share: 0.7692
+          E_without_top_movement: 0.3631
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        subdivide:
+          observed: 0.0022
+          shuffle: 0.0038
+          foreign: 0.0009
+          E: 0.5843
+          n: 3589
+          n_covered: 8
+          n_notes: 6026
+          n_movements: 4
+          chance_spread:
+          - 0.5354
+          - 1.8187
+          movements_beating_both_nulls: 0
+          top_movement_bwv: '1079'
+          top_movement_share: 1.0
+          E_without_top_movement: 0.0
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+      recall:
+        movements: 4
+        episodes: 15
+        episodes_read: 14
+        recalled:
+          k: 2334
+          n: 6008
+          share: 0.388
+        control_other_movement:
+          k: 0
+          n: 6008
+          share: 0.0
+        recalled_outside_sources:
+          k: 1996
+          n: 5804
+          share: 0.344
+        per_episode_p10_p50_p90:
+        - 0.0
+        - 0.31
+        - 1.0
+        half_recalled:
+          k: 5
+          n: 14
+          share: 0.357
+        tenth_recalled:
+          k: 5
+          n: 14
+          share: 0.357
+        recalled_from:
+          same_part_only:
+            k: 1179
+            n: 2334
+            share: 0.505
+          other_part_only:
+            k: 372
+            n: 2334
+            share: 0.159
+          both:
+            k: 783
+            n: 2334
+            share: 0.335
+        lap_unit_recalled:
+          k: 9
+          n: 14
+          share: 0.643
+        lap_unit_control:
+          k: 6
+          n: 14
+          share: 0.429
+        return_share: 0.357
+  sinfonias:
+    imitations:
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    rest: beat
+    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    seat_table:
+      diminished:
+        preferred: root
+        root: 8
+        third: 6
+        n: 18
+      fifth_fall:
+        preferred: root
+        root: 15
+        third: 12
+        n: 29
+      fifth_rise:
+        preferred: root
+        root: 3
+        third: 0
+        n: 5
+      same_after_other:
+        preferred: root
+        root: 2
+        third: 1
+        n: 3
+      same_after_root:
+        preferred: third
+        root: 0
+        third: 1
+        n: 2
+      same_after_third:
+        preferred: root
+        root: 0
+        third: 0
+        n: 1
+      step_after_other:
+        preferred: third
+        root: 4
+        third: 12
+        n: 19
+      step_after_root:
+        preferred: root
+        root: 33
+        third: 3
+        n: 37
+      third_root_new:
+        preferred: third
+        root: 7
+        third: 8
+        n: 20
+      tritone:
+        preferred: root
+        root: 3
+        third: 0
+        n: 4
+    seat_reach: 7
+    bass_borrows: true
+    tiers:
+      P: 0
+      I: 1
+      R: 3
+      RI: 3
+      augmentation: 3
+      D: 2
+      lift_rest: 3
+      drop_anchor: 3
+      step_run: 3
+      subdivide: 3
+    return_share: 0.114
+    measured:
+      imitations:
+        episodes: 40
+        imitations: 52
+        ranked:
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: above
+          n: 5
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: below
+          n: 4
+        - class: 3rd/6th
+          delay_beats: '2'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: above
+          n: 3
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: below
+          n: 3
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: above
+          n: 3
+        - class: 4th/5th
+          delay_beats: '4'
+          direction: below
+          n: 3
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: below
+          n: 2
+        - class: 3rd/6th
+          delay_beats: '3'
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: '3'
+          direction: below
+          n: 2
+        - class: 4th/5th
+          delay_beats: 3/4
+          direction: below
+          n: 2
+        - class: 4th/5th
+          delay_beats: '4'
+          direction: above
+          n: 2
+        - class: 2nd/7th
+          delay_beats: 13/4
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: '4'
+          direction: above
+          n: 1
+        - class: 2nd/7th
+          delay_beats: '4'
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: '1'
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/2
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 7/2
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: 3/2
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: 1/2
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: 1/2
+          direction: below
+          n: 1
+        - class: unison/octave
+          delay_beats: '2'
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '2'
+          direction: below
+          n: 1
+        - class: unison/octave
+          delay_beats: '3'
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '4'
+          direction: below
+          n: 1
+        - class: unison/octave
+          delay_beats: 5/4
+          direction: below
+          n: 1
+        by_class:
+        - class: 4th/5th
+          n: 24
+        - class: 2nd/7th
+          n: 11
+        - class: 3rd/6th
+          n: 10
+        - class: unison/octave
+          n: 7
+        by_delay_beats:
+        - delay_beats: '3'
+          n: 19
+        - delay_beats: '2'
+          n: 12
+        - delay_beats: '4'
+          n: 8
+        - delay_beats: '1'
+          n: 4
+        - delay_beats: 1/2
+          n: 3
+        - delay_beats: 3/4
+          n: 2
+        - delay_beats: 13/4
+          n: 1
+        - delay_beats: 3/2
+          n: 1
+        - delay_beats: 5/4
+          n: 1
+        - delay_beats: 7/2
+          n: 1
+        by_delay_bars:
+        - delay_bars: '1'
+          n: 26
+        - delay_bars: 1/2
+          n: 12
+        - delay_bars: 1/4
+          n: 4
+        - delay_bars: 1/6
+          n: 3
+        - delay_bars: 3/16
+          n: 2
+        - delay_bars: 13/16
+          n: 1
+        - delay_bars: 2/3
+          n: 1
+        - delay_bars: 3/4
+          n: 1
+        - delay_bars: 5/16
+          n: 1
+        - delay_bars: 7/8
+          n: 1
+        by_direction:
+        - direction: below
+          n: 29
+        - direction: above
+          n: 23
+        fact5:
+          episodes_with_imitation:
+            k: 25
+            n: 40
+            share: 0.625
+          delay_beats_p10_p50_p90:
+          - 1.0
+          - 3.0
+          - 4.0
+          interval_class_share:
+            4th/5th:
+              k: 24
+              n: 52
+              share: 0.462
+            unison/octave:
+              k: 7
+              n: 52
+              share: 0.135
+            2nd/7th:
+              k: 11
+              n: 52
+              share: 0.212
+            3rd/6th:
+              k: 10
+              n: 52
+              share: 0.192
+      rests:
+        movements: 14
+        episodes: 40
+        any_part_rests_2_beats:
+          k: 10
+          n: 40
+          share: 0.25
+        with_next_entry: 40
+        next:
+          rests_1:
+            k: 15
+            n: 40
+            share: 0.375
+          rests_2:
+            k: 6
+            n: 40
+            share: 0.15
+          last_beat:
+            k: 8
+            n: 40
+            share: 0.2
+          last_2_beats:
+            k: 5
+            n: 40
+            share: 0.125
+          last_bar:
+            k: 2
+            n: 40
+            share: 0.05
+          start_silent:
+            k: 6
+            n: 40
+            share: 0.15
+        other:
+          rests_1:
+            k: 19
+            n: 80
+            share: 0.237
+          rests_2:
+            k: 7
+            n: 80
+            share: 0.087
+          last_beat:
+            k: 2
+            n: 80
+            share: 0.025
+          last_2_beats:
+            k: 2
+            n: 80
+            share: 0.025
+          last_bar:
+            k: 0
+            n: 80
+            share: 0.0
+          start_silent:
+            k: 1
+            n: 80
+            share: 0.013
+      seat_reach:
+        p10: 7
+        p50: 21
+        p90: 23
+        n: 6
+        min_seats: 6
+      bass_borrows:
+        borrows: true
+        notes: 729
+        own: 0.35
+        'null': 0.153
+        excess: 0.197
+        e: 2.29
+        chance_e_max: 1.54
+        replicates: 8
+      tiers:
+        P:
+          observed: 0.1502
+          shuffle: 0.0193
+          foreign: 0.0112
+          E: 7.7835
+          n: 1252
+          n_covered: 188
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.3277
+          - 2.0925
+          movements_beating_both_nulls: 8
+          top_movement_bwv: '796'
+          top_movement_share: 0.4415
+          E_without_top_movement: 5.4555
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: beyond
+          tier: 0
+          tier_rule: fixed by design S8.5.6
+        I:
+          observed: 0.0327
+          shuffle: 0.0101
+          foreign: 0.0109
+          E: 3.0042
+          n: 1100
+          n_covered: 36
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.6976
+          - 1.0807
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '798'
+          top_movement_share: 0.75
+          E_without_top_movement: 0.7824
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 1
+          tier_rule: fixed by design S8.5.6
+          tier0_when_inverted: true
+        R:
+          observed: 0.0203
+          shuffle: 0.0131
+          foreign: 0.017
+          E: 1.1907
+          n: 1086
+          n_covered: 22
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.4948
+          - 0.9722
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '796'
+          top_movement_share: 1.0
+          E_without_top_movement: 0.0
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        RI:
+          observed: 0.0336
+          shuffle: 0.0243
+          foreign: 0.0109
+          E: 1.3851
+          n: 1101
+          n_covered: 37
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.0597
+          - 4.097
+          movements_beating_both_nulls: 5
+          top_movement_bwv: '793'
+          top_movement_share: 0.3514
+          E_without_top_movement: 1.1131
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        augmentation:
+          observed: 0.023
+          shuffle: 0.0187
+          foreign: 0.0165
+          E: 1.2303
+          n: 1089
+          n_covered: 25
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.8644
+          - 1.1455
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '796'
+          top_movement_share: 0.8
+          E_without_top_movement: 0.5031
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        D:
+          observed: 0.0047
+          shuffle: 0.0056
+          foreign: 0.0116
+          E: 0.4028
+          n: 1069
+          n_covered: 5
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.2715
+          - 0.5993
+          movements_beating_both_nulls: 0
+          top_movement_bwv: '793'
+          top_movement_share: 1.0
+          E_without_top_movement: 0.0
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 2
+          tier_rule: fixed by design S8.5.6
+        lift_rest:
+          observed: 0.0107
+          shuffle: 0.0206
+          foreign: 0.0032
+          E: 0.5184
+          n: 1031
+          n_covered: 11
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.0228
+          - 5.9886
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '796'
+          top_movement_share: 0.4545
+          E_without_top_movement: 0.2811
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        drop_anchor:
+          observed: 0.0029
+          shuffle: 0.0155
+          foreign: 0.0021
+          E: 0.1891
+          n: 1023
+          n_covered: 3
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.0317
+          - 3.6792
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '796'
+          top_movement_share: 0.6667
+          E_without_top_movement: 0.2374
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        step_run:
+          observed: 0.0097
+          shuffle: 0.0105
+          foreign: 0.0019
+          E: 0.9219
+          n: 1030
+          n_covered: 10
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.7033
+          - 1.5987
+          movements_beating_both_nulls: 0
+          top_movement_bwv: '793'
+          top_movement_share: 1.0
+          E_without_top_movement: 0.0
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        subdivide:
+          observed: 0.0164
+          shuffle: 0.0034
+          foreign: 0.0033
+          E: 4.773
+          n: 1037
+          n_covered: 17
+          n_notes: 1831
+          n_movements: 10
+          chance_spread:
+          - 0.0
+          - 3.2151
+          movements_beating_both_nulls: 2
+          top_movement_bwv: '790'
+          top_movement_share: 0.5882
+          E_without_top_movement: 2.2107
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+      recall:
+        movements: 14
+        episodes: 40
+        episodes_read: 35
+        recalled:
+          k: 402
+          n: 2108
+          share: 0.191
+        control_other_movement:
+          k: 176
+          n: 2108
+          share: 0.083
+        recalled_outside_sources:
+          k: 325
+          n: 1985
+          share: 0.164
+        per_episode_p10_p50_p90:
+        - 0.0
+        - 0.0
+        - 0.724
+        half_recalled:
+          k: 4
+          n: 35
+          share: 0.114
+        tenth_recalled:
+          k: 24
+          n: 35
+          share: 0.686
+        recalled_from:
+          same_part_only:
+            k: 47
+            n: 402
+            share: 0.117
+          other_part_only:
+            k: 239
+            n: 402
+            share: 0.595
+          both:
+            k: 116
+            n: 402
+            share: 0.289
+        lap_unit_recalled:
+          k: 14
+          n: 30
+          share: 0.467
+        lap_unit_control:
+          k: 9
+          n: 30
+          share: 0.3
+        return_share: 0.114
+  wtc4:
+    imitations:
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 4th/5th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: false
+    - class: unison/octave
+      delay_beats: '2'
+      direction: same
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 3rd/6th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: below
+      inverted: true
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: false
+    - class: 2nd/7th
+      delay_beats: '2'
+      direction: above
+      inverted: true
+    rest: episode
+    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    seat_table:
+      diminished:
+        preferred: root
+        root: 11
+        third: 11
+        n: 30
+      fifth_fall:
+        preferred: root
+        root: 23
+        third: 10
+        n: 37
+      fifth_rise:
+        preferred: root
+        root: 11
+        third: 4
+        n: 21
+      same_after_other:
+        preferred: root
+        root: 9
+        third: 2
+        n: 15
+      same_after_root:
+        preferred: root
+        root: 1
+        third: 1
+        n: 4
+      same_after_third:
+        preferred: root
+        root: 2
+        third: 2
+        n: 5
+      step_after_other:
+        preferred: root
+        root: 19
+        third: 13
+        n: 43
+      step_after_root:
+        preferred: root
+        root: 23
+        third: 4
+        n: 34
+      third_root_new:
+        preferred: root
+        root: 17
+        third: 7
+        n: 34
+      third_root_repeats_seat:
+        preferred: root
+        root: 0
+        third: 0
+        n: 3
+      tritone:
+        preferred: root
+        root: 1
+        third: 0
+        n: 3
+    seat_reach: 9
+    bass_borrows: true
+    tiers:
+      P: 0
+      I: 1
+      R: 3
+      RI: 3
+      augmentation: 3
+      D: 2
+      lift_rest: 3
+      drop_anchor: 1
+      step_run: 3
+      subdivide: 3
+    return_share: 0.15
+    measured:
+      imitations:
+        episodes: 73
+        imitations: 154
+        ranked:
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: below
+          n: 14
+        - class: 4th/5th
+          delay_beats: '2'
+          direction: above
+          n: 12
+        - class: 3rd/6th
+          delay_beats: '2'
+          direction: above
+          n: 10
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: below
+          n: 10
+        - class: 4th/5th
+          delay_beats: '1'
+          direction: above
+          n: 9
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: below
+          n: 7
+        - class: 4th/5th
+          delay_beats: '4'
+          direction: below
+          n: 7
+        - class: 2nd/7th
+          delay_beats: '4'
+          direction: below
+          n: 5
+        - class: 3rd/6th
+          delay_beats: '4'
+          direction: above
+          n: 5
+        - class: 2nd/7th
+          delay_beats: '1'
+          direction: below
+          n: 4
+        - class: 2nd/7th
+          delay_beats: '2'
+          direction: above
+          n: 4
+        - class: 3rd/6th
+          delay_beats: '1'
+          direction: below
+          n: 4
+        - class: 3rd/6th
+          delay_beats: '2'
+          direction: below
+          n: 4
+        - class: 3rd/6th
+          delay_beats: '3'
+          direction: above
+          n: 4
+        - class: 4th/5th
+          delay_beats: '4'
+          direction: above
+          n: 4
+        - class: 2nd/7th
+          delay_beats: '1'
+          direction: above
+          n: 3
+        - class: 4th/5th
+          delay_beats: 1/2
+          direction: above
+          n: 3
+        - class: 4th/5th
+          delay_beats: 1/2
+          direction: below
+          n: 3
+        - class: unison/octave
+          delay_beats: '2'
+          direction: above
+          n: 3
+        - class: unison/octave
+          delay_beats: '4'
+          direction: above
+          n: 3
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: above
+          n: 2
+        - class: 2nd/7th
+          delay_beats: 3/2
+          direction: below
+          n: 2
+        - class: 2nd/7th
+          delay_beats: '4'
+          direction: above
+          n: 2
+        - class: 3rd/6th
+          delay_beats: '1'
+          direction: above
+          n: 2
+        - class: unison/octave
+          delay_beats: '3'
+          direction: above
+          n: 2
+        - class: unison/octave
+          delay_beats: '4'
+          direction: below
+          n: 2
+        - class: 2nd/7th
+          delay_beats: '3'
+          direction: below
+          n: 1
+        - class: 2nd/7th
+          delay_beats: 3/2
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/2
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/2
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/6
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 1/6
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 13/4
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 3/2
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 5/2
+          direction: below
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 7/2
+          direction: above
+          n: 1
+        - class: 3rd/6th
+          delay_beats: 7/4
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: 15/4
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: '3'
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: 3/2
+          direction: below
+          n: 1
+        - class: 4th/5th
+          delay_beats: 5/2
+          direction: above
+          n: 1
+        - class: 4th/5th
+          delay_beats: 5/2
+          direction: below
+          n: 1
+        - class: unison/octave
+          delay_beats: '1'
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '1'
+          direction: same
+          n: 1
+        - class: unison/octave
+          delay_beats: 1/2
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: '2'
+          direction: same
+          n: 1
+        - class: unison/octave
+          delay_beats: '4'
+          direction: same
+          n: 1
+        - class: unison/octave
+          delay_beats: 5/4
+          direction: above
+          n: 1
+        - class: unison/octave
+          delay_beats: 9/4
+          direction: same
+          n: 1
+        by_class:
+        - class: 4th/5th
+          n: 68
+        - class: 3rd/6th
+          n: 38
+        - class: 2nd/7th
+          n: 31
+        - class: unison/octave
+          n: 17
+        by_delay_beats:
+        - delay_beats: '2'
+          n: 55
+        - delay_beats: '1'
+          n: 34
+        - delay_beats: '4'
+          n: 29
+        - delay_beats: '3'
+          n: 11
+        - delay_beats: 1/2
+          n: 9
+        - delay_beats: 3/2
+          n: 5
+        - delay_beats: 5/2
+          n: 3
+        - delay_beats: 1/6
+          n: 2
+        - delay_beats: 13/4
+          n: 1
+        - delay_beats: 15/4
+          n: 1
+        - delay_beats: 5/4
+          n: 1
+        - delay_beats: 7/2
+          n: 1
+        - delay_beats: 7/4
+          n: 1
+        - delay_beats: 9/4
+          n: 1
+        by_delay_bars:
+        - delay_bars: 1/2
+          n: 54
+        - delay_bars: '1'
+          n: 40
+        - delay_bars: 1/4
+          n: 26
+        - delay_bars: 3/4
+          n: 10
+        - delay_bars: 1/3
+          n: 4
+        - delay_bars: 2/3
+          n: 4
+        - delay_bars: 5/8
+          n: 3
+        - delay_bars: 1/24
+          n: 2
+        - delay_bars: 1/6
+          n: 2
+        - delay_bars: 1/8
+          n: 2
+        - delay_bars: 13/16
+          n: 1
+        - delay_bars: 15/16
+          n: 1
+        - delay_bars: 3/8
+          n: 1
+        - delay_bars: 5/16
+          n: 1
+        - delay_bars: 7/16
+          n: 1
+        - delay_bars: 7/8
+          n: 1
+        - delay_bars: 9/16
+          n: 1
+        by_direction:
+        - direction: above
+          n: 81
+        - direction: below
+          n: 69
+        - direction: same
+          n: 4
+        fact5:
+          episodes_with_imitation:
+            k: 46
+            n: 73
+            share: 0.63
+          delay_beats_p10_p50_p90:
+          - 1.0
+          - 2.0
+          - 4.0
+          interval_class_share:
+            4th/5th:
+              k: 68
+              n: 154
+              share: 0.442
+            unison/octave:
+              k: 17
+              n: 154
+              share: 0.11
+            2nd/7th:
+              k: 31
+              n: 154
+              share: 0.201
+            3rd/6th:
+              k: 38
+              n: 154
+              share: 0.247
+      rests:
+        movements: 14
+        episodes: 73
+        any_part_rests_2_beats:
+          k: 57
+          n: 73
+          share: 0.781
+        with_next_entry: 73
+        next:
+          rests_1:
+            k: 41
+            n: 73
+            share: 0.562
+          rests_2:
+            k: 35
+            n: 73
+            share: 0.479
+          last_beat:
+            k: 35
+            n: 73
+            share: 0.479
+          last_2_beats:
+            k: 30
+            n: 73
+            share: 0.411
+          last_bar:
+            k: 25
+            n: 73
+            share: 0.342
+          start_silent:
+            k: 28
+            n: 73
+            share: 0.384
+        other:
+          rests_1:
+            k: 90
+            n: 219
+            share: 0.411
+          rests_2:
+            k: 58
+            n: 219
+            share: 0.265
+          last_beat:
+            k: 25
+            n: 219
+            share: 0.114
+          last_2_beats:
+            k: 20
+            n: 219
+            share: 0.091
+          last_bar:
+            k: 12
+            n: 219
+            share: 0.055
+          start_silent:
+            k: 38
+            n: 219
+            share: 0.174
+      seat_reach:
+        p10: 9
+        p50: 12
+        p90: 21
+        n: 20
+        min_seats: 6
+      bass_borrows:
+        borrows: true
+        notes: 1268
+        own: 0.424
+        'null': 0.278
+        excess: 0.146
+        e: 1.52
+        chance_e_max: 1.1
+        replicates: 8
+      tiers:
+        P:
+          observed: 0.0969
+          shuffle: 0.0279
+          foreign: 0.0139
+          E: 3.4678
+          n: 3335
+          n_covered: 323
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.5267
+          - 2.0756
+          movements_beating_both_nulls: 8
+          top_movement_bwv: '869'
+          top_movement_share: 0.3684
+          E_without_top_movement: 3.1653
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: beyond
+          tier: 0
+          tier_rule: fixed by design S8.5.6
+        I:
+          observed: 0.0259
+          shuffle: 0.0258
+          foreign: 0.0072
+          E: 1.0023
+          n: 3092
+          n_covered: 80
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.4209
+          - 1.7868
+          movements_beating_both_nulls: 4
+          top_movement_bwv: '868'
+          top_movement_share: 0.3375
+          E_without_top_movement: 0.704
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 1
+          tier_rule: fixed by design S8.5.6
+          tier0_when_inverted: true
+        R:
+          observed: 0.005
+          shuffle: 0.0253
+          foreign: 0.0111
+          E: 0.1958
+          n: 3027
+          n_covered: 15
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.4024
+          - 2.781
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '886'
+          top_movement_share: 0.5333
+          E_without_top_movement: 0.1053
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        RI:
+          observed: 0.0138
+          shuffle: 0.0309
+          foreign: 0.0069
+          E: 0.4457
+          n: 3054
+          n_covered: 42
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.6393
+          - 2.065
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '865'
+          top_movement_share: 0.4048
+          E_without_top_movement: 0.3058
+          axis: pitch
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        augmentation:
+          observed: 0.015
+          shuffle: 0.0105
+          foreign: 0.0103
+          E: 1.4384
+          n: 3058
+          n_covered: 46
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.7782
+          - 1.1584
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '886'
+          top_movement_share: 0.4348
+          E_without_top_movement: 1.0947
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: fixed by design S8.5.6
+        D:
+          observed: 0.003
+          shuffle: 0.026
+          foreign: 0.0478
+          E: 0.0623
+          n: 3021
+          n_covered: 9
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.0719
+          - 1.039
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '865'
+          top_movement_share: 0.8889
+          E_without_top_movement: 0.0071
+          axis: time
+          criterion: strict
+          length: 5
+          verdict: below
+          tier: 2
+          tier_rule: fixed by design S8.5.6
+        lift_rest:
+          observed: 0.0093
+          shuffle: 0.0057
+          foreign: 0.0024
+          E: 1.6161
+          n: 2798
+          n_covered: 26
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.6459
+          - 1.9471
+          movements_beating_both_nulls: 3
+          top_movement_bwv: '877'
+          top_movement_share: 0.5769
+          E_without_top_movement: 0.6969
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        drop_anchor:
+          observed: 0.027
+          shuffle: 0.0109
+          foreign: 0.0072
+          E: 2.4736
+          n: 2849
+          n_covered: 77
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.6211
+          - 1.3502
+          movements_beating_both_nulls: 5
+          top_movement_bwv: '868'
+          top_movement_share: 0.3377
+          E_without_top_movement: 1.6758
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: beyond
+          tier: 1
+          tier_rule: measured beyond chance (S8.5.6, S8.5.18 Q2)
+        step_run:
+          observed: 0.0089
+          shuffle: 0.0128
+          foreign: 0.0053
+          E: 0.7003
+          n: 2797
+          n_covered: 25
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.781
+          - 1.1499
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '877'
+          top_movement_share: 0.48
+          E_without_top_movement: 0.52
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+        subdivide:
+          observed: 0.0263
+          shuffle: 0.0046
+          foreign: 0.0047
+          E: 5.6257
+          n: 2847
+          n_covered: 75
+          n_notes: 4552
+          n_movements: 14
+          chance_spread:
+          - 0.1033
+          - 1.8559
+          movements_beating_both_nulls: 1
+          top_movement_bwv: '874'
+          top_movement_share: 0.8667
+          E_without_top_movement: 0.7713
+          axis: pitch+verbs
+          criterion: strict
+          length: 5
+          verdict: at
+          tier: 3
+          tier_rule: measured at chance (S8.5.6, S8.5.18 Q2)
+      recall:
+        movements: 14
+        episodes: 73
+        episodes_read: 60
+        recalled:
+          k: 1346
+          n: 5500
+          share: 0.245
+        control_other_movement:
+          k: 103
+          n: 5500
+          share: 0.019
+        recalled_outside_sources:
+          k: 821
+          n: 5238
+          share: 0.157
+        per_episode_p10_p50_p90:
+        - 0.0
+        - 0.1
+        - 0.662
+        half_recalled:
+          k: 9
+          n: 60
+          share: 0.15
+        tenth_recalled:
+          k: 31
+          n: 60
+          share: 0.517
+        recalled_from:
+          same_part_only:
+            k: 171
+            n: 1346
+            share: 0.127
+          other_part_only:
+            k: 660
+            n: 1346
+            share: 0.49
+          both:
+            k: 515
+            n: 1346
+            share: 0.383
+        lap_unit_recalled:
+          k: 26
+          n: 49
+          share: 0.531
+        lap_unit_control:
+          k: 18
+          n: 49
+          share: 0.367
+        return_share: 0.15

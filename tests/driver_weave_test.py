@@ -23,6 +23,10 @@ from common.domain import (
 from common.domain_part_homes import PartHome, PartHomes
 from weave.weave_complex import from_pair, pair_material
 from weave.weave_deployed import DeployedStretto
+from common.domain_realisation_entry import WovenRecord
+
+# The woven body's realisation record, empty: the loop only carries it out with the pair that played.
+_NO_RECORD: WovenRecord = WovenRecord(entries=(), stamps=(), episodes=(), edits=(), spellings=(), body=())
 from weave.weave_parts import WeaveParts
 
 _METRE: tuple[int, int] = (4, 4)
@@ -97,12 +101,12 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
 
     def realise(*, pair, scoring, plan, homes, stamps):
         woven.append(pair)
-        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], ()) \
+        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
             if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     # No plan here: the loop's interior stamps (965c40c0a) read none -- a continuous genre's, empty.
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
-    played, strettos = driver_weave._weave_body_substituting(
+    played, strettos, _record = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=None, pair=draws[0], scoring=None, model=None, all_notes=[],
         tracer=None)
     assert strettos == (), strettos
@@ -146,11 +150,11 @@ def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.
     deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
     monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan, homes, stamps: ([note], deployed))
+                        lambda *, pair, scoring, plan, homes, stamps: ([note], deployed, _NO_RECORD))
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
     all_notes: list[Note] = []
-    played, strettos = driver_weave._weave_body_substituting(
+    played, strettos, _record = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=None, pair=pair, scoring=None, model=None, all_notes=all_notes,
         tracer=tracer)
     assert played is pair and strettos == deployed and all_notes == [note]
@@ -218,7 +222,7 @@ def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitu
 
     def realise(*, pair, scoring, plan, homes, stamps):
         given.append(homes)
-        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], ()) \
+        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
             if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     # No plan here: the loop's interior stamps (965c40c0a) read none -- a continuous genre's, empty.

@@ -167,7 +167,7 @@ tHarmony roots are generous. Ours has no tHarmony (no harmony row).
 | constant step per run | .88 | .89 | .85 | .90 | **.58** |
 | lap step (diatonic): -1 / -2 / +1 / +2 / 0 / 4th-5th (+-3, +-4) | .27/.14/.14/.15/.06/.22 | .33/.20/.12/.15/.05/.12 | .26/.23/.11/.09/.06/.22 | .20/.16/.14/.12/.19/.17 | .17/.23/.19/.09/.06/.20 |
 | after a run: SHRINK (a half-unit restating its first half) | .15 | .15 | .27 | .16 | **.04** |
-| episodes with imitation between parts; delay (beats) | .64; 1/2/4 | .62; .7/2/3.8 | .70; .5/2.7/4 | .95; .1/.75/3 | **.38**; 2/2.5/4 |
+| episodes with imitation between parts; delay (beats) (re-measured in S0, `episode_texture_reads.imitations`: WTC 4v, sinfonias, organ trios; trio sonatas .80, 1/6 / 1.25 / 2.5) | .63; 1/2/4 | .62; .7/2/3.8 | .63; 1/3/4 | .90; .38/1/3 | **.38**; 2/2.5/4 |
 | leader : follower attack ratio | 1.0/1.2/2.0 | 1.0/1.4/2.3 | 1.0/1.4/2.8 | 1.0/1.1/1.4 | 1.2/**2.0**/2.8 |
 | follower attacks per beat | 1.6/2.0/2.6 | 1.1/1.9/3.0 | 1.0/1.8/2.9 | 1.8/2.7/5.5 | 1.0/**1.25**/1.75 |
 | leader vs follower: contrary / similar / oblique | .21/.17/.62 | .19/.18/.63 | .15/.22/.63 | .17/.17/.66 | .17/.16/.66 |
@@ -192,8 +192,10 @@ tHarmony roots are generous. Ours has no tHarmony (no harmony row).
 4. MATERIAL: the leader draws on the subject's TAIL and the COUNTERSUBJECT more than on the head; the head goes to
    followers and other parts as much as to the leader; a large share is INVERTED (a third to a half of matched notes).
    By a strict match half or more of every part is free.
-5. IMITATION inside the episode in ~two thirds of them (organ trios 95%): a part restates another's figure a median
-   two beats later (half a bar in 4/4; p10 half a beat to a beat), most often at the fourth/fifth.
+5. IMITATION inside the episode in ~two thirds of them (organ trios .90, 35/39; re-measured in S0): a part restates
+   another's figure a median one beat later in the organ trios (p10 .38, p90 3 beats), two in WTC 4v, three in the
+   sinfonias; the organ trios' answer is at the fourth/fifth as often as at the unison/octave (22 and 22 of 75), the
+   trio sonatas' most often at the second/seventh (15 of 35), WTC 4v's and the sinfonias' at the fourth/fifth.
 6. THE FOLLOWER IS A BUSY LINE, NOT A SUPPORT: the leader attacks only 1.2-1.4 times as often as the follower
    (organ trios 1.1), the follower 1.8-2.7 attacks a beat; it sounds ~100% of the time, almost never holds, steps 67-74%. Their rhythms
    COMPLEMENT (oblique motion 62-66%: one moves while the other sustains); contrary and similar motion are equal
@@ -748,7 +750,7 @@ woven genres; what differs is data. Supersedes S8.1's search, S8.2's prediction 
 - **The idiom** (`data/mined/nvoice/episode_idiom/episode_idiom.yaml`), one block per Bach population, named by each
   genre as `episode_idiom:` (routed as `episode_sequences` is, 8.5.12): `imitations` (ranked interval class x delay x
   direction), `rest` (`bar` | `beat` | `episode`), `seat_table` (W1), `seat_reach` (item 3's p10), `figures` (the pooled
-  connector order, per-key counts published), `bass_borrows`, `tiers`. Mined by committed tools; a missing field
+  connector order, per-key counts published), `bass_borrows`, `tiers`, `return_share` (8.5.7). Mined by committed tools; a missing field
   asserts naming the file. No module or branch names a genre (M009/M010). Bach's interlock p90 is dropped: the approved
   prototype's 3/5 binds (every population's p90 is above it).
 
@@ -794,7 +796,12 @@ set rules, never targets.
   root; a step -> third after a root seat, else root; a third -> root unless it repeats the previous seat's pc; the same
   chord -> the member the previous bass note is not. The other member stays admissible (rank MEMBER), so a model can
   re-seat a doubling. A lapped seat's member must be admissible in EVERY lap: one whose lap lands on a diminished triad
-  is its third.
+  is its third. **S0 measured the table (`episode_bass_mine.seat_table`) and it OVERRULES the class list above where
+  they differ** -- the preference is the data's: organ trios on a diminished triad root 41 / third 27, a step after a
+  root seat root 29 / third 19, a step after any other seat third 58 / root 53 (the prose had third for the first two).
+  What stays law is ADMISSIBILITY: a root on a diminished triad sets a diminished fifth over the bass, admitted only in
+  the vertical law's treated shapes (H4); so the root is preferred where Bach prefers it and admissible only where it is
+  treated.
 - **W2 The seat plan** (replaces "nearest"; the record's named cure, trio_continuo.md S9.5): an exact DP over the
   episode's seats (two per bar; states member x octave in band, at most six; A's seats lapped from its model's two;
   the state carries the previous two seats and the running min and max). LAW: the first seat a lawful `join_move`
@@ -885,13 +892,47 @@ generated, labelled and offered under the pools' laws (stall, span, rocking, ver
 | I | beyond chance in inversion pieces | 0 where the plan's entries exhibit an inversion (organ_trio C 1 bar 8, fugue4 C 1 bar 9), else 1 |
 | D | below chance | 2 (kept on his ear, v3/v4; Q2) |
 | R, RI, augmentation | at chance (augmentation an ENTRY device, BWV 853, 871; P7) | 3: chain-interior only, never an opening, family or memory value; F6's doubled slices last |
-| lift_rest, drop_anchor, step_run, subdivide | measured in S0, same nulls | beyond chance 1, at chance 3, below chance Q2 |
+| lift_rest, drop_anchor, step_run, subdivide | measured in S0 (`episode_transforms.transform_tiers`, strict, 5+ notes; beyond chance = E >= 1.5, above every shuffle replicate's E, >= 1.5 without the top movement, 3+ movements beating both nulls): drop_anchor BEYOND in WTC 4v (E 2.47, 5 of 14 movements); step_run BELOW in the organ trios (E 0.40); every other cell at chance (subdivide's raw E 2.4-5.6 is one piece's device: BWV 530, 874) | drop_anchor 1 in WTC 4v, else 3; step_run 2 in the organ trios (kept, Q2), else 3; lift_rest and subdivide 3 |
 
 TIER third in the leader key: every transform is considered, Bach decides how often it wins.
 
-#### 8.5.7 Memory (his "memory must be implemented")
+#### 8.5.7 Memory (his "memory must be implemented") -- REVISED for new-or-return (S8.5.18 Q3)
 
-The FINE signature never repeats in a piece (no figure over a returning chord: figure_memory, Bach 0 of 120). Each
+**Bach's fact** (`workflow_journal.jsonl`, `rd_db_extra.out` / `rd_db_extra2.out`; S0 ports the reader). Recall is
+EITHER-OR by episode. 8-note figures heard in an earlier episode of the movement (direct or inverted, any part, scales
+excluded) cover .32 / .39 / .19 / .25 of a middle episode's notes (organ trios / trio sonatas / sinfonias / WTC4),
+against .06 / .00 / .08 / .02 from another movement. Episodes at least HALF recalled: 15/39, 5/14, 4/35, 9/60; at most
+a tenth recalled: 15/39, 5/14, 24/35, 31/60. Recalled notes come from another part only .18 / .16 / .59 / .49, from
+both the same and another part .56 / .34 / .29 / .38. The lap unit alone recurs at chance (24/39 against 18/39), so a
+return is a whole MODEL, never a cell.
+
+**The decision is per EPISODE: NEW or RETURN.**
+
+- **When.** Episode i (plan order, 0-based) is a RETURN SLOT iff i >= 1 and `floor(i * r) < floor((i + 1) * r)`,
+  with `r = idiom.return_share` (Bach's half-recalled share: organ_trio .38, trio_sonata .36, sinfonia .11, fugue4
+  .15, mined in S0 by `tools/fortspinnung/episode_texture_reads.py` (`recall`)). Deterministic and evenly spread, no RNG: a 7-episode
+  organ trio has return slots at episodes 3 and 6 (2 of 7); a 6-episode sinfonia none until its ninth. Every other
+  episode is NEW.
+- **Which model returns.** The SOURCE is a figure A of an earlier NEW episode (a return is never the source of a
+  return; each source returns at most once). In a return slot the candidates are those sources whose model -- leader
+  chain and answer (interval, delay, direction, inverted) -- is LAWFUL re-laid on THIS episode's frame: its leader
+  skeleton placed at this episode's first lapped root by line arithmetic, lapped by this plan's `o(u) - o(u0)`, every
+  law of 8.5.5 (line law and pair law) on the realised notes, with a seat path and a completion into C's reachable
+  set. Ranked lexicographically: (1) PARTS EXCHANGED (the leader in the other upper part from the source's), (2) the
+  EARLIEST source, (3) canonical. The top lawful candidate is the return; a return slot with no lawful source holds a
+  NEW episode (the return outranks new in its slot; it is not a backstop for a refused episode -- a NEW episode in a
+  return slot is chosen by the same law and ranking as anywhere else).
+- **What changes on return.** The KEY or ROOT STEP (it sounds at this episode's station and on its first lapped
+  root), the octave inside the band, the parts where the roles allow (the leader alternation already moves A's
+  leader), the seats and the bass connectors (the walk always walks this episode's chords; M4 stays a rank term). What
+  stays: the leader's chain (durations, cells, opening family) and the answer. Only A (and A's laps) return; B and C
+  are composed as in a NEW episode, KIN reading the returned leader. A return in the same key, on the same root step
+  AND in the same parts is a LITERAL REPEAT and is unlawful (the fixture).
+- **NEW episodes** stage memory as before: the FINE signature of a new figure is unspent in the piece (no figure over a
+  returning chord: figure_memory, Bach 0 of 120); each staged dimension filters the stage that decides it, before that
+  stage's ranking. A RETURN spends nothing new and restarts nothing.
+
+Each
 staged dimension filters the stage that decides it, before that stage's ranking: the LEADER stage on M1, M2 and MC (a
 cell shape that opened or was lapped in the previous episode is spent for this one: Bob's "kit of three one-bar
 cells"), B unlike A and C unlike B on M1 and M2 (KIN keeps them related); the ANSWER stage on M3; the connector DP
@@ -900,8 +941,11 @@ holds no unspent value, its dimensions are released one at a time, least audible
 heard first, kept longest). A dimension restarts when every value lawful at its stage is spent, so an unfit family
 never blocks the reset. Spent values come from the sounding provenance. A pitch operation is an M1 value only where I
 is tier 0; time-ops and R/RI are no memory values (else "unspent" would push devices Bach does not use).
-Never-until-spent is FRAGEN's; Bach's is new-or-return (19-39% of an episode's notes recalled): a whole-model return in
-another key, parts exchanged, is Q3's alternative, not built.
+
+**Provenance and trace.** A returned figure's token carries `ret.k<j>.A` beside its own `k<i>.A` and the same M1-M3
+values as its source; the episode header traces `NEW` or `RETURN of k<j>.A (key <K>-><K'>, root step <s>-><s'>, parts
+t<a>->t<b>)`, and a return slot holding a NEW episode traces the excluded sources with their rules. The fidelity check
+F17 recomputes the signature from the SOUNDING notes (8.5.13, spec F17).
 
 #### 8.5.8 Figures, roles, landing, special episodes
 
@@ -1023,7 +1067,7 @@ an untreated tritone; a fifth turned d5 by a lap; consecutive line fifths; a sha
 natural 7 in a raising slot; a seat doubling in both halves of a bar. Spelling: a natural 6 rising into the raised 7
 under a minor V; a leader descending 8-7-6 over a raising V; a composed augmented second. Answer: a copied line note
 off its chord; an own chain over 3/5; a 16th unison between leader and answer; a held part's unsounded copies counted.
-Rank: per term, two models differing only there. Memory: a reused fine signature; a spent M1 beside a lawful unspent
+Rank: per term, two models differing only there. Memory: a reused fine signature on a NEW figure; a RETURN in the same key, root step and parts (a literal repeat); a return of a return; a source returned twice; a return outside its slot; a spent M1 beside a lawful unspent
 one; a spent cell opening the next episode; M2 released before M1; a restart blocked by an unfit family; B equal to A
 on M1. Roles and land: the next entry's part in its rest; a follower that is the next entry's part and sounds under a
 bar before C; a foundation entry without the breath; a breath half bar leaving a quaver point unattacked; a part
@@ -1041,7 +1085,8 @@ confirming compose, 16 workers, machine lock. Statistics pooled per piece and pe
   upper part; 0 `parallel_perfect` / `metric_parallels` / `beat_octaves` / veto hits added by an episode or at its
   seams. Seat moves of a sixth or more reported against Bach's .14-.19, not predicted.
 - **Upper parts on the seat's pc** <= .20 of upper line notes per piece (Bach .08-.13).
-- **Memory:** 0 repeated fine signatures; no two consecutive figures share M1; no family opens over .40 of a piece's
+- **Memory:** returns only as new-or-return allows (8.5.7: return episodes at most the return slots, the rest traced with their excluded sources; each return
+  at least half of its notes recalled when A spans half the episode), no literal repeat, every NEW fine signature unspent; no two consecutive figures share M1; no family opens over .40 of a piece's
   figures (CS1 and the head open 100% of today's C 1 leader pool); no cell shape opens in more than 2 episodes;
   distinct leader attack profiles >= half the figures. **Imitation:** 0 unison or same-register answers; organ_trio C 1
   at least 4 of 7 A answers at the 4th/5th (pass1 2). **Material:** D, R, RI <= .10 of leader cells. **Laps:** 100% at
@@ -1097,7 +1142,8 @@ recorded and abandoned.
    one bass rhythm cell.
 4. The seat rank takes the smallest travel REACH allows: Bach's seat moves of a sixth or more (.14-.19) and his median
    travel are not targeted.
-5. Never-until-spent against Bach's whole-episode returns (19-39% of notes recalled; Q3).
+5. Returns are whole A models at an even, deterministic rate (8.5.7); Bach chooses WHICH episode returns by form,
+   which no plan field states yet.
 6. Bach's 5+-note plain borrowing (7-18% of notes) against 2-4-note cells and the verbatim refusal.
 7. Unsequenced 2-bar episodes and sinfonia walks, no modulation, organ-trio episodes far shorter than Bach's: planner.
 8. The entry search's 2-82 subject substitutions per piece; the plan's repeated entries; the engraved episode label
@@ -1149,3 +1195,32 @@ Every MAJOR is cured in the text; every MINOR is folded or recorded in 8.5.16.
   organ_trio stands).
 - **Q5 ROOT OR THIRD** on the seats, as 8.5.4 W1 designs it.
 
+### 8.6 S0 build record (2026-10-05, evening; after Stage F, `plan_fidelity_spec.md` S16-S17)
+
+**Gate PASSED as registered.** Screen `output\fragen\screen\s0\` (log `s0.log`, all 7 exit 0) against
+`screen\before\`: 7/7 `.note` byte-identical; every trace identical once its `L2a Fidelity` lines are removed; the L2a
+set is Stage F's (with its post-gate check fixes) plus exactly ONE `L2a Fidelity REPORT: R4 ... FormalPlan.episode_idiom
+populated at the plan: pending S1b` per piece. The only `UNRECORDED` lines left are the three explained in spec S17: the
+paced pedal inversion at organ_trio C 1 and C 2 bar 8 (one deviation read by E3, E6, E9, E13), H4 at organ_trio C 6 bar
+4 (the planned I's root never sounds), P1 at sinfonia C 1 bar 16 (an entry 5 above the planned apex).
+
+Built (nothing reads the idiom yet; S1b is its first reader):
+
+- **Plumbing.** `MUDDY_FLOOR_MIDI` hoisted to `common.constants`; public aliases `check_pair_dissonance` and
+  `check_masked_resolutions` (logic unchanged) for the pair law.
+- **The idiom route.** `brief/brief_resolver_episode.py` -> `ResolvedBrief.episode_idiom` -> `PlanSpans.episode_idiom` ->
+  `FormalPlan.episode_idiom`; every woven genre names its population in an `episode_idiom:` block (organ_trios,
+  trio_sonatas, sinfonias, wtc4).
+- **The miners**, committed under `tools/fortspinnung/`: `episode_transforms.py` (the transform reader, the four
+  unmeasured verbs added), `episode_bass_mine.py`, `episode_texture_reads.py`, the assembler `episode_idiom_mine.py` ->
+  `data/mined/nvoice/episode_idiom/episode_idiom.yaml` (606 figures: organ trios 295, trio sonatas 144, sinfonias 47,
+  wtc4 120), and `episode_bass.py`, the 8.5.14 bass-prediction tool. Its baseline on master's march is
+  `output\fragen\s0_mine\episode_bass_before.out` (51 episodes, 716 bass notes: quaver .61, steps .61, step-step turns
+  .42, aba-step .24, 526 noodle hits N1-N5 93/130/102/101/100, fugue4 17 crossings) -- the before-line S1b's bass is read
+  against. `bach_episodes.json` regenerated: identical.
+- **Design edits made with S0:** S1's imitation row and fact 5 re-measured; the 8.5.4 W1 note (the mined seat table
+  OVERRULES W1's prose where they differ: organ trios root on a diminished triad 41/27, after a root seat by step root
+  29/19; the root stays admissible only where the vertical law treats its diminished fifth); 8.5.6's four new verbs
+  (`drop_anchor` tier 1 in WTC 4v, `step_run` tier 2 in organ trios, the rest tier 3); 8.5.7's tool name.
+
+Next: S1a (`tools/fortspinnung/fragen_dry_run.py`, read-only), then S1b (8.5.15).

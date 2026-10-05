@@ -33,6 +33,7 @@ from common.domain import (
     ResolvedBrief,
     Scoring,
 )
+from common.domain_realisation_entry import WovenRecord
 from composition_model import get_model
 from composition_model.base import CompositionModel
 from humanisation.engine import Humaniser, REAL_HUMANISER
@@ -90,6 +91,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_weave import _weave_body_substituting, sounded_strettos
+from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
 from accompany.accompany_stage import accompany_parts
@@ -108,7 +110,7 @@ def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
     all_notes: list[Note], tracer: Tracer,
-) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan]:
+) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan, WovenRecord | None]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
     free-tail spans with the pair that PLAYED (the weave's substitute when it drew one) and the plan
     the rest of the compose reads. The woven 3-voice sinfonia lays its whole surface at once
@@ -121,7 +123,7 @@ def _render_body_stages(
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
-        played, strettos = _weave_body_substituting(
+        played, strettos, record = _weave_body_substituting(
             brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
         plan = sounded_strettos(plan, strettos)
@@ -134,13 +136,13 @@ def _render_body_stages(
         # so the stage stamps only the final, past the body.
         final_only = dataclasses.replace(plan, cadences=[c for c in plan.cadences if c.bar > plan.body_bars])
         _render_cadences(plan=final_only, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
-        return (), played, plan
+        return (), played, plan, record
     all_notes.extend(stamp_notes(
         plan=plan, brief=brief, pair=pair, scoring=scoring, model=model, bar_length=bl, tracer=tracer))
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, pair=pair, scoring=scoring, bl=bl,
         all_notes=all_notes, tracer=tracer)
-    return free_tail_spans, pair, rendered_strettos(plan)
+    return free_tail_spans, pair, rendered_strettos(plan), None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -170,6 +172,9 @@ class ComposeResult:
     # weave substitution -- which the .brief records as `drawn_subject`. None when no library row
     # produced the subject: a Form that states none, or a subject composed on demand.
     drawn_subject: str | None = None
+    # The woven body's REALISATION RECORD (plan_fidelity_spec.md S4): what each planned fact became and every
+    # recorded deviation. None off the woven path.
+    woven: WovenRecord | None = None
 
 
 def _scheduled(*, brief: ResolvedBrief, model: CompositionModel, scoring: Scoring,
@@ -363,7 +368,7 @@ def compose(
     # interleaving is not output-bearing. The plan comes back too: each body writes the parts its
     # strettos sounded onto their entries (EntrySpec.sounding_parts) -- a woven one each DEPLOYED
     # stretto's, a block one each planned stretto's lead and companion -- which the mix reads.
-    free_tail_spans, played, plan = _render_body_stages(
+    free_tail_spans, played, plan, record = _render_body_stages(
         brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,
     )
@@ -393,13 +398,19 @@ def compose(
     # .note both see the breathed line.
     # A verbatim retrieved cadence carries its own phrasing and rests, so the breath pass leaves it
     # untouched (chopping it mangles the resolution and can halve a stamped 32nd to an off-grid 1/64).
+    pre_breath: list[Note] = all_notes
     all_notes = apply_breaths(
         all_notes, scoring, exempt_spans=_retrieved_cadence_spans(plan=plan, bl=bl))
     tracer.trace_render_total(total_notes=len(all_notes))
+    # Plan fidelity (plan_fidelity_spec.md S7): every planned fact of a woven piece against the final notes, each
+    # breach TRACED (report mode: nothing asserts until the operator rules R1-R23; the notes are untouched).
+    if record is not None:
+        attest_woven(plan=plan, pair=played, record=record, pre_breath=pre_breath, notes=all_notes, brief=brief,
+                     scoring=scoring, tracer=tracer)
 
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
-        spans=spans, bl=bl, tracer=tracer, pair=pair, free_tail_spans=free_tail_spans,
+        spans=spans, bl=bl, tracer=tracer, pair=played, free_tail_spans=free_tail_spans,
         woven=is_woven(brief=brief, pair=pair),
     )
 
@@ -436,4 +447,5 @@ def compose(
         scoring=scoring,
         tempo=tempo,
         drawn_subject=played.source_stem if played is not None else None,
+        woven=record,
     )

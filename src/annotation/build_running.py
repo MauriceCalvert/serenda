@@ -48,14 +48,17 @@ def _entry_spans(entries: list[EntrySpec], home_key: str, total_bars: int) -> li
     spans: list[Span] = []
     for index, entry in enumerate(sorted(entries, key=lambda e: e.bar)):
         end: int = min(entry.bar + max(entry.entry_bars, 1) - 1, total_bars)
+        # The part that SOUNDED the subject first (E14, plan_fidelity_spec.md S6): a stretto's recorded lead, which the
+        # weave's fixed stretto geometry can move off the planned ``lead_voice`` (R19).
+        lead: int = (entry.sounding_parts or (entry.lead_voice,))[0]
         spans.append(Span(
-            voice=entry.lead_voice, start_bar=entry.bar, end_bar=end,
+            voice=lead, start_bar=entry.bar, end_bar=end,
             layer=LAYER_THEMATIC, text=_passage_function(entry, index, home_key),
         ))
         surface: str | None = vocab.TREATMENT_SURFACE.get(entry.treatment)
         if surface is not None:
             spans.append(Span(
-                voice=entry.lead_voice, start_bar=entry.bar, end_bar=end,
+                voice=lead, start_bar=entry.bar, end_bar=end,
                 layer=LAYER_TEXTURAL, text=surface,
             ))
     return spans

@@ -319,6 +319,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - (`figure_entry_plan.py`, the figure ENTRY programme, was DELETED at M1c: LINE's b0, `spun_runner_line.approved_line`,
   equalled it on all 201 voice-led rows and replaced it; `praeludium_figure_entry.md`.)
 
+**Plan fidelity, plan time** (`output/fortspinnung/plan_fidelity_spec.md` S7)
+
+- `woven_plan_fields.py` -- the woven plan's FIELD WHITELIST: every plan / arc / entry / episode / cadence / brief
+  field is read on the woven path (its reader named), empty, or pending a named ruling.
+- `woven_plan_contract.py` -- R4 (the whitelist), H6, H7, Q1-Q4, E13's plan half and E15's plan half, reported per
+  woven plan.
+- `plan_pair_agreement.py` -- E12: each pair-derived plan field re-derived for the PLAYED pair (a substitute can
+  differ from the draw the plan was built on): PLAN_PAIR_RESIDUE, pending R17.
+
 ## Outputs
 
 One validated `FormalPlan` — the complete specification of the piece — plus its trace. A seed

@@ -33,6 +33,10 @@ confirm_key_seams:   true
 # episode figure", "goes round in circles"): from Bach's own runs in this slice of data/mined/nvoice/episode_sequences,
 # no two adjacent episodes alike, and the weave's march follows the planned roots (planner/episode_sequence_draw.py).
 episode_sequences:   organ_trios
+# The FRAGEN episodes follow this Bach population's episode IDIOM (design_fortspinnung.md S8.5.2): a block of
+# data/mined/nvoice/episode_idiom/episode_idiom.yaml (answer delays and intervals, the next entry's rest, the
+# bass's seats and figures, the transform tiers, the return share), mined by tools/fortspinnung/episode_idiom_mine.py.
+episode_idiom:       organ_trios
 cadence_vocabulary:  sinfonias
 opening_octave:      4
 answer_interval:     8

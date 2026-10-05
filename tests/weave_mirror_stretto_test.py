@@ -79,13 +79,17 @@ def check_a_used_mirror_coordinate_is_skipped() -> None:
                                              used=frozenset({coord}), last={})]
     assert coord not in again
 
+# `recorded` also writes the accepted block's realisation rows (weave_record): an empty block on an example complex
+# adds only an empty spelling row, so these tests read the stretto and march records exactly as before.
+_REC: dict = {"block": [], "heard": [], "cx": example_a(), "grid": None, "stamps": ()}
+
 
 def check_the_search_records_a_mirror_on_its_own_entry_only() -> None:
     coord = StrettoCoord("mirror_stretto", 0, Fraction(1, 2), 2, 0)
-    body = WovenBody(surface=[], strettos=())
-    got = recorded(body, coord, entries=[_mirror(4, Fraction(1, 2))], next_k=1)
+    body = WovenBody(surface=[])
+    got = recorded(body, coord, entries=[_mirror(4, Fraction(1, 2))], next_k=1, **_REC)
     assert isinstance(got, WovenBody) and got.strettos[0].bar == 4
     plain = EntrySpec(bar=4, local_key="Am", lead_voice=0, treatment="stretto", register={}, delay=Fraction(1, 2),
                       entry_bars=1, octaves={})
     with pytest.raises(AssertionError, match="mirror_stretto"):
-        recorded(body, coord, entries=[plain], next_k=1)
+        recorded(body, coord, entries=[plain], next_k=1, **_REC)

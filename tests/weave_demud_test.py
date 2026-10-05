@@ -12,7 +12,8 @@ from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 from weave.weave_parts import WeaveParts
-from weave.weaver import _MUDDY_FLOOR_MIDI, _demud
+from common.constants import MUDDY_FLOOR_MIDI
+from weave.weaver import _demud
 
 
 def _cx(bass_ceiling: int = 69) -> WeaveComplex:
@@ -43,8 +44,8 @@ class CheckDemud:
         assert _bass(out) == 47, out            # B1 -> B2, gate-clean
 
     def check_leaves_a_note_above_the_floor_untouched(self) -> None:
-        # E2 (40) is the floor exactly; _MUDDY_FLOOR_MIDI is strict-less-than, so it stays
-        assert _MUDDY_FLOOR_MIDI == 40
+        # E2 (40) is the floor exactly; MUDDY_FLOOR_MIDI is strict-less-than, so it stays
+        assert MUDDY_FLOOR_MIDI == 40
         surface = [_note(67, 0, 5), _note(40, 2, 3)]
         out = _demud(surface, _cx())
         assert _bass(out) == 40, out

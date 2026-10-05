@@ -286,7 +286,9 @@ def _gate_and_score(
     its verticals answer to counterpoint, not to chord conformance. So the grid-conformance checks
     (chord_not_stated / unwarranted_chromatic against the planned slots) do not apply and the grid
     is passed as None -- and note that ``unwarranted_chromatic`` would now have a warrant to read,
-    but ``chord_not_stated`` still would not, and the two travel together on one grid argument. By the same token the surface is laid as ONE
+    but ``chord_not_stated`` still would not, and the two travel together on one grid argument. The grid kinds ARE read
+    on a woven surface as a REPORT (plan fidelity H3, ``checker.woven_harmony_fidelity.grid_report``, traced by
+    ``driver_woven_attest``), gating nothing until the operator rules their tier (R15). By the same token the surface is laid as ONE
     continuous body, not rendered span-by-span, so the R016 span-boundary check does not apply
     (a stretto follower legitimately runs past its lead's entry bar); ``spans`` is still passed for
     the crossing/unison exemptions and D012 severities. Range and the counterpoint checks still gate."""

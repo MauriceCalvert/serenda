@@ -95,6 +95,24 @@ check that has never rejected anything is visibly untested.
 - *Retired 2026-09-15:* the plagiarism gate (`interval_ngram.py`, `figuration_whitelist.py`,
   `tools/plagiarism_scan.py`). It had no caller and could not run (operator ruling).
 
+**Plan fidelity** (`output/fortspinnung/plan_fidelity_spec.md`; REPORT mode until the operator rules R1-R23:
+every breach is traced as an `L2a Fidelity BREACH` line, report-only measures as `L2a Fidelity REPORT`, nothing asserts)
+
+- `subject_statement_scan.py` -- identity from PITCH (E0): `pitch_matches_label`, `diatonic_position` and
+  `statement_at`, the one matcher every check reads a line with.
+- `woven_fidelity_types.py` -- `FidelityInput` (plan, played pair, final notes, the woven realisation record, the
+  edits, the recomputed cadence notes), `FidelityBreach`, `classify` (a recorded deviation's status decides the
+  breach), `report`.
+- `woven_fidelity.py` -- the facade: the checker families over a chosen scope. The two families that reuse the
+  engine's own functions live in `weave/` (`weave_fidelity_spelling`, H2; `weave_fidelity_register`, P1-P4) and the
+  plan-time contract in `planner/`; `driver_woven_attest` runs them all on the final surface.
+- The families: `woven_entry_fidelity.py` (E1-E5) and `woven_line_fidelity.py` (E16) on `woven_line_read.py` (one
+  line on one part, the breathing rule); `woven_device_fidelity.py` (E6, E9, E13) and
+  `woven_device_fidelity_stretto.py` (E7, E8, E10); `woven_cadence_fidelity.py` (C1, C3),
+  `woven_stamp_chord_fidelity.py` (C2) and `cadence_spec_fidelity.py` (C5) on `cadence_reading.py`;
+  `woven_rest_fidelity.py` (R1-R3); `woven_stage_fidelity.py` (S1-S3, S5); `woven_harmony_fidelity.py` (H1, H4, the
+  H3 and H5 reports).
+
 ## Outputs
 
 A list of faults with spans and severities — the acceptance verdict on a composed piece, and

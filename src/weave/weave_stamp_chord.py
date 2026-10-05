@@ -8,13 +8,13 @@ from functools import partial
 from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
+from common.domain_realisation import STAMP_ROLE   # a stamp's own notes carry it (read by weave_rest_pass)
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_HARMONIC_ST, parse_key
 from weave.weave_complex import WeaveComplex
 from weave.weave_dwell import dwell_lane
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 
-STAMP_ROLE: str = "stamp"   # the role a stamp's own notes carry (read by weave_rest_pass)
 
 
 def _scale(key: str) -> list[int]:

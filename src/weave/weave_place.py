@@ -59,7 +59,7 @@ def realize_line(
         out.append(Placed(
             pitch=midi + (ficta or {}).get(i, 0), onset=onset + local,
             duration=length, voice=voice, degree=(pos % 7) + 1,
-            role=role, prov=f"{prov}.n{i}", local_key=key))
+            role=role, prov=f"{prov}.n{i}", local_key=key, ficta=(ficta or {}).get(i, 0)))
     return out
 
 

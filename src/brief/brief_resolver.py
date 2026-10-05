@@ -23,6 +23,7 @@ from common.constants import (
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
 )
+from brief.brief_resolver_episode import resolve_episode_idiom, resolve_episode_sequences
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
@@ -117,18 +118,6 @@ def _resolve_draw_chord_quality(merged: dict) -> bool:
     assert isinstance(draw, bool), f"draw_chord_quality must be true or false, got {draw!r}; fix the genre file"
     return draw
 
-
-
-def _resolve_episode_sequences(merged: dict) -> str:
-    """The genre's `episode_sequences:` slice (woven episodes, 2026-10-03): the slice of
-    data/mined/nvoice/episode_sequences whose sequence steps every episode draws its own from
-    (`planner.episode_sequence_draw`), the weave's march following the planned roots. Defaults "" -- no draw, every
-    genre without it byte-identical. Defensive: external data, so a non-string throws."""
-    slice_name: object = merged.get("episode_sequences", "")
-    assert isinstance(slice_name, str), (
-        f"episode_sequences must name a slice of data/mined/nvoice/episode_sequences, got {slice_name!r}; fix the genre "
-        f"file")
-    return slice_name
 
 
 # The certified double-counterpoint interval NUMBERS an exchange may be staged at (octave,
@@ -398,7 +387,8 @@ def resolve(
         confirm_key_seams=confirm_key_seams,
         carry_interior_cadence=carry_interior_cadence,
         draw_chord_quality=_resolve_draw_chord_quality(merged),
-        episode_sequences=_resolve_episode_sequences(merged),
+        episode_sequences=resolve_episode_sequences(merged),
+        episode_idiom=resolve_episode_idiom(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         consort=instrument.consort,

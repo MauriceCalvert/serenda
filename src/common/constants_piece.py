@@ -455,6 +455,12 @@ MIN_PLAYED_VELOCITY: int = KEYSWITCH_VELOCITY + 1
 # (`dict.fromkeys(voices, FULL_MIDI_RANGE)`), never restated (L002, finding #0373).
 FULL_MIDI_RANGE: tuple[int, int] = (MIDI_DATA_MIN, MIDI_DATA_MAX)
 
+# The MUDDY FLOOR: below E2 a bass note is muddy (operator ruling 2026-08-31, B1 -> B2). The woven body's demud
+# (`weave.weaver._demud`) lifts a note below it an octave where the lift stays in compass and gate-clean; the plan-
+# fidelity stage check reads it to admit exactly those lifts, and FRAGEN's walk seats above it (design_fortspinnung.md
+# S8.5.4 W2) so the demud never moves a walk note. One value, every reader (L002).
+MUDDY_FLOOR_MIDI: int = 40
+
 # ---------------------------------------------------------------------------
 # Render mix (docs/Tier4_Specs/render_mix.md) -- the bounds shared by the
 # instrument-mix / consort loaders AND the lead-timeline resolver, so they

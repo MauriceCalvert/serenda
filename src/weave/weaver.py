@@ -23,7 +23,10 @@ import logging
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import MUDDY_FLOOR_MIDI
 from common.domain import FormalPlan
+from common.domain_realisation import EditKind
+from weave.weave_record import stage_edits
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import fault_keys, standing_faults
@@ -34,9 +37,6 @@ from weave.weave_stamp import WovenStamp
 from weave.weaver_search import weave_itinerary
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-_MUDDY_FLOOR_MIDI: int = 40   # below E2 a bass note is muddy (a composed low-leap landing in the sub-
-#                               bass); it rises an octave when that stays in compass and gate-clean.
 
 
 def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
@@ -49,7 +49,7 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     out: list[Placed] = list(surface)
     standing: frozenset[tuple] | None = None   # the faults a lift may leave standing; read at the first floor note
     for i, note in enumerate(out):
-        if note.pitch >= _MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]:
+        if note.pitch >= MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]:
             continue
         if standing is None:
             standing = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(surface_sorted(out), cx.key),
@@ -79,7 +79,8 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
     final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes its
     surface (``grammar_rest_pass``) and gates it at the real compass. The body also carries every
     planned stretto the search DEPLOYED (``weave_deployed``; the demud moves pitches only, never a
-    part's role). Returns ``None`` on the honest refuse (no gate-clean assembly in budget -- the
+    part's role) and the record of every accepted block (``weave_record``), the demud's lifts added as LIFT edits.
+    Returns ``None`` on the honest refuse (no gate-clean assembly in budget -- the
     complex does not admit this itinerary), which the driver answers by substituting the next pool
     subject.
 
@@ -96,4 +97,5 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
     if plan.march_follows_plan:
         _logger.info("weave: %d of %d march chunks took the plan's copy levels (the rest the parity backstop)",
                      sum(body.marches), len(body.marches))
-    return replace(body, surface=_demud(body.surface, cx))
+    lifted: list[Placed] = _demud(body.surface, cx)
+    return replace(body, surface=lifted, edits=body.edits + stage_edits(body.surface, lifted, EditKind.LIFT))

@@ -191,6 +191,10 @@ class ResolvedBrief:
     # data/mined/nvoice/episode_sequences each episode's step is drawn from, no two adjacent alike, the weave's march
     # following the planned roots. Read from the genre YAML `episode_sequences:`. "": no draw, byte-identical.
     episode_sequences:      str = ""
+    # The Bach POPULATION whose episode idiom the FRAGEN episodes follow (design_fortspinnung.md S8.5.2): a block of
+    # data/mined/nvoice/episode_idiom/episode_idiom.yaml, read from the genre YAML `episode_idiom:`. "": none (every
+    # non-woven genre). Routed to `FormalPlan.episode_idiom`.
+    episode_idiom:          str = ""
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The SLICE selecting the mined device grammar.yaml

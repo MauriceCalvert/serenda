@@ -34,6 +34,7 @@ from common.constants_piece import (
     FIGURATION_DENOM_MIN,
     FRAME_DENOM_MAX,
     FULL_MIDI_RANGE,
+    MUDDY_FLOOR_MIDI,
     LEAD_DB_MAX,
     LEAP_OR_STEP_SEMITONES,
     MAX_FILL,

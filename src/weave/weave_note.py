@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain import Note
+from common.domain_realisation import Owner
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,12 @@ class Placed:
     # a note whose minter named no key; ``to_notes`` then falls back to the caller's key, which
     # keeps the grid-free frame/prototype path byte-identical.
     local_key: str = ""
+    # The semitones the minter added to the natural pitch (``weave_place.realize_line``: a tonal answer's one-note
+    # repair), so the record reads the ficta the producer applied instead of inferring it from the pitch.
+    ficta: int = 0
+    # The planned fact that placed this note (``common.domain_realisation``), stamped where the search accepts its
+    # block (``weave_record.owned``); None until then.
+    owner: Owner | None = None
 
     @property
     def off(self) -> Fraction:

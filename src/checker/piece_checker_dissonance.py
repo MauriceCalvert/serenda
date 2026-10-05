@@ -238,3 +238,8 @@ def _justified_index(
     approached_by_step: bool = 0 < abs(cur.pitch - prv.pitch) <= PIECE_STEP_MAX_SEMITONES
     left_by_step: bool = 0 < abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
     return approached_by_step and left_by_step
+
+
+# The pair predicate under its PUBLIC name (design_fortspinnung.md S8.5.5: FRAGEN's pair law applies the checker's own
+# predicate while composing, L017); the same function, the private name kept for its existing callers.
+check_pair_dissonance = _check_pair_dissonance

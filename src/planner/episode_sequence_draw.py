@@ -49,6 +49,15 @@ def load_episode_steps(*, slice_name: str, path: Path = _TABLE) -> tuple[tuple[i
     return tuple((t, steps[t]) for t in _TYPES)
 
 
+def lawful_episode_steps(table: Sequence[tuple[int, int]], units: int, device: str) -> list[tuple[int, int]]:
+    """The (step, count) rows an episode of *units* units under *device* may draw (module docstring): its device's
+    direction (any step off a walked panel), and a step only while its line stays inside the drift cap. The one
+    statement of the lawful set: the draw and the plan-fidelity contract (Q2) both read it."""
+    way: frozenset[int] = _DIRECTED.get(device, frozenset(_TYPES))
+    return [(step, count) for step, count in table
+            if step in way and (abs(step) == _FOLDED_FIFTH or abs(step) * (units - 1) <= EPISODE_DRIFT_CAP_DIATONIC)]
+
+
 def draw_episode_steps(*, units: Sequence[int], slice_name: str, seed: int,
                        devices: Sequence[str] | None = None) -> tuple[int, ...]:
     """One step per episode (each *units* long): weighted by the slice, never the previous episode's, a step of 1
@@ -60,10 +69,7 @@ def draw_episode_steps(*, units: Sequence[int], slice_name: str, seed: int,
     out: list[int] = []
     for i, n in enumerate(units):
         assert n >= 1, f"an episode of {n} units: every episode holds at least one"
-        way: frozenset[int] = _DIRECTED.get(devices[i] if devices is not None else "", frozenset(_TYPES))
-        lawful: list[tuple[int, int]] = [
-            (step, count) for step, count in table
-            if step in way and (abs(step) == _FOLDED_FIFTH or abs(step) * (n - 1) <= EPISODE_DRIFT_CAP_DIATONIC)]
+        lawful: list[tuple[int, int]] = lawful_episode_steps(table, n, devices[i] if devices is not None else "")
         allowed: list[tuple[int, int]] = [(s, c) for s, c in lawful if not out or s != out[-1]] or lawful
         out.append(rng.choices([s for s, _c in allowed], weights=[c for _s, c in allowed])[0])
     return tuple(out)

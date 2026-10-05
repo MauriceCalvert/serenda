@@ -163,7 +163,7 @@ def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_de
         calls.append(_STRETTO_COORD in used)
         if calls[-1] and stretto_fails_deeper:
             return None
-        return WovenBody(surface=prefix, strettos=())
+        return WovenBody(surface=prefix)
     monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences: frozenset())
     monkeypatch.setattr(weaver_search, "_assemble", deeper)
     stream = iter([(_BLOCK, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
