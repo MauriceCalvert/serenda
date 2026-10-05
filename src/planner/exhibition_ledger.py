@@ -21,6 +21,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants import NO_STRETTO
 from common.domain import (
     TRAVEL_STATION,
     Combination,
@@ -37,8 +38,6 @@ from planner.development_links import pile_sizes_interior
 from planner.entry_planner_mirror import certified_inversion_stretto_delays
 from planner.entry_planner_treatment import certified_stretto_delays, stretto_viable
 from theory.metre import beat_length
-
-_NO_STRETTO: str = "none"
 
 
 def build_ledger(
@@ -144,7 +143,7 @@ def _add_self_strettos(
     higher quality, and then quality wins -- the sweep certified the sound, not the distance. A
     legacy scalar `stretto_offset` with no list yields exactly one combination carrying that
     scalar (reachable only from test fixtures: no live pair source sets it)."""
-    if stretto == _NO_STRETTO or not stretto_viable(pair):
+    if stretto == NO_STRETTO or not stretto_viable(pair):
         return
     offsets: list[Fraction] = certified_stretto_delays(pair)
     if not offsets:

@@ -2565,6 +2565,10 @@ a layout:
   - A dropped exchange (it reverses #0496 axis 1).
   - A redrawn subject or length, which would be a fallback.
 
+**[2026-10-05: OWNED AND CURED by `long_subject_invention_form.md` S7 -- his rulings: a LONG subject (past
+the invention's own 1-2 bars) owes no exchange, no mirror stretto and no stretto, and walks one development
+key. The 4-bar 003 brief and the 8-bar Scarborough compose; no drawn-length invention moves. Bob refused the 8-bar piece; uncommitted, S8.]**
+
 **Cross-reference, 2026-09-29 -- published 003 refuses in the same draw, at its extreme: a 4-bar subject**
 (the publish-audit lane, master `1f2bd51e9`; recorded for item 33, no engine code changed). Published 003
 (`scarborough_fair`, invention Dm/1000, the operator's imported subject `import_scarborough4_00`, 3/4, four bars)

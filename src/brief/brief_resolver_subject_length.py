@@ -50,6 +50,28 @@ def resolve_subject_length(*, merged: dict, brief: dict, seed: int, declared: in
         lengths, weights=[shares[n] for n in lengths])[0]
 
 
+def is_long_subject(*, merged: dict) -> bool:
+    """Whether this brief's subject is LONGER than every subject its genre draws for itself: its stated
+    `subject_length_bars` past the longest length of the genre's mined population (`subject_length_source`).
+
+    The device grammar the development walks was mined on those subjects (the invention's: one and two bars,
+    #0495), so a longer one -- an imported song phrase -- composes at its floor, where every key area holds one
+    statement and one episode. Two rules read this one predicate (long_subject_invention_form.md S7): such a
+    subject owes no voice exchange (`brief_resolver`, operator 2026-10-05: *"exchange is not mandatory if it
+    lengthens the piece a lot"*) and walks a development of one key (`ImitativeModel.journey_labels`, his
+    "shorter journey"). `merged` is the genre file with the brief overlaid, so it carries the brief's pin, or the
+    genre's declared length when the brief pins none -- and the draw that then follows never leaves the
+    population. A genre that names no source draws no length and has no long subject."""
+    source: str = slice_name(merged=merged, key="subject_length_source")
+    if not source:
+        return False
+    stated: object = merged.get("subject_length_bars")
+    assert isinstance(stated, int) and not isinstance(stated, bool) and stated > 0, (
+        f"subject_length_bars {stated!r} must be a positive whole bar count: the genre names the mined "
+        f"subject population {source!r}, so its length is read against that population's longest")
+    return stated > max(mined_bar_shares(path=_MINED / source / _TABLE))
+
+
 def mined_bar_shares(*, path: Path) -> dict[int, int]:
     """The mined count of subjects per length in bars, refused unless every key is a positive bar count and every
     count positive."""

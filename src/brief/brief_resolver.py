@@ -16,6 +16,7 @@ from common.constants import (
     INTRICACY_LEVELS,
     INTRICACY_ORDINARY,
     INTRICACY_SOLO,
+    NO_STRETTO,
     PIECE_VALID_METRE_DENOMINATORS,
     SUBJECT_LIBRARIES,
     SUBJECT_LIBRARY_DEFAULT,
@@ -33,7 +34,7 @@ from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_metre import resolve_metre
-from brief.brief_resolver_subject_length import resolve_subject_length
+from brief.brief_resolver_subject_length import is_long_subject, resolve_subject_length
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.vector_resolver import resolve_vectors
 from planner.key_planner import is_major
@@ -240,6 +241,13 @@ def resolve(
     # every genre without a `duetto:` block.
     deploy_exchange, deploy_mirror_stretto, pseudo_third_voice, implied_polyphony = (
         _resolve_duetto_schedule(merged=merged, source=genre_source))
+    # A LONG subject (longer than any its genre draws: an imported song phrase) exhibits no grail device
+    # (operator 2026-10-05: "exchange is not mandatory if it lengthens the piece a lot"; "scarborough doesn't
+    # need strettos, keep it short"). Its development is all-ground at the floor (#0495), where an exchange
+    # panel costs a further statement-length key area and a stretto pile widens the far point's.
+    long_subject: bool = is_long_subject(merged=merged)
+    if long_subject:
+        deploy_exchange, deploy_mirror_stretto = (), False
     opening_octave = int(merged.get("opening_octave", 4))
 
     # Step 2 -- Resolve affect.
@@ -378,7 +386,7 @@ def resolve(
         subject_length_bars=resolve_subject_length(
             merged=merged, brief=brief, seed=journey.seed, declared=genre.knobs.subject_length_bars),
         inversion_distances=list(genre.knobs.inversion_distances),
-        stretto=genre.knobs.stretto,
+        stretto=NO_STRETTO if long_subject else genre.knobs.stretto,
         opening_degree=genre.knobs.opening_degree,
         harmonic_rhythm=resolved_harmonic_rhythm(declared=genre.harmonic_rhythm, metre=metre),
         scope=genre.scope,

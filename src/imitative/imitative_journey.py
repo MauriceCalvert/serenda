@@ -52,6 +52,16 @@ _ROUTE_LEN: int = 3
 # the raw product-of-dwell -- that conflates "rare tokens" with "longer route" and collapses the
 # journey to two areas. It is a length prior, NOT a dramaturgy: placement stays in journey_shape.
 _LONG_ROUTE_PROB: float = 0.30
+# The route LENGTHS a draw enumerates, and the length prior each one carries. The corpus-typical
+# pair is every subject's the genre draws for itself; a LONG subject (an imported song phrase,
+# `brief_resolver_subject_length.is_long_subject`) walks ONE development key (operator 2026-10-05,
+# "shorter journey instead"; long_subject_invention_form.md S7.3), so its single length carries all
+# the mass.
+ROUTE_LENGTHS: tuple[int, ...] = (_ROUTE_LEN, _ROUTE_LEN - 1)
+LONG_SUBJECT_ROUTE_LENGTHS: tuple[int, ...] = (1,)
+_LENGTH_PRIOR: dict[int, float] = {
+    _ROUTE_LEN: _LONG_ROUTE_PROB, _ROUTE_LEN - 1: 1.0 - _LONG_ROUTE_PROB, 1: 1.0,
+}
 _MODES: tuple[str, ...] = ("major", "minor")
 _TONIC_DEGREE_OFFSET: int = 0   # ROMAN_OFFSETS semitone 0 == the home degree (I / i)
 
@@ -125,25 +135,27 @@ def draw_route(
     tonic: str,
     seed: int,
     salt: int,
-    route_len: int = _ROUTE_LEN,
+    route_lengths: tuple[int, ...] = ROUTE_LENGTHS,
     shape: JourneyShape = HISTORICAL_SHAPE,
 ) -> list[str]:
     """The full Roman-numeral journey `exposition + development + closing tonic`, its development
     areas dwell-weighted-drawn from the mined alphabet and its home mode kept dominant.
 
-    Enumerates every development route of `route_len` and `route_len - 1` distinct non-tonic
-    areas, keeps only those the guard admits, and seed-picks one weighted by the geometric mean
+    Enumerates every development route of each length in `route_lengths` (distinct non-tonic
+    areas), keeps only those the guard admits, and seed-picks one weighted by the geometric mean
     of its tokens' dwell. Throws (L030) if the mined alphabet admits no guard-passing route.
     `shape` is the placement the executor will give the journey, so the guard measures the bars
     the piece will actually spend in each mode."""
     assert home_mode in _MODES, f"home_mode must be one of {_MODES}; got {home_mode!r}"
+    assert route_lengths and all(size in _LENGTH_PRIOR for size in route_lengths), (
+        f"route lengths {route_lengths} must each carry a length prior {sorted(_LENGTH_PRIOR)}")
     alphabet: dict[str, float] = _resolvable_alphabet(dwell_mode=dwell[home_mode])
-    assert len(alphabet) >= route_len, (
+    assert len(alphabet) >= max(route_lengths), (
         f"mined {home_mode} alphabet has {len(alphabet)} resolvable non-tonic areas, "
-        f"fewer than the route length {route_len}: {sorted(alphabet)}")
+        f"fewer than the route length {max(route_lengths)}: {sorted(alphabet)}")
     tokens: list[str] = sorted(alphabet)          # deterministic enumeration order
     by_size: dict[int, list[tuple[float, list[str]]]] = {}
-    for size in (route_len, route_len - 1):
+    for size in route_lengths:
         # Within one length, weight each admissible route by the PRODUCT of its tokens' dwell:
         # the weighted-sampling-without-replacement joint probability restricted to guard-passing
         # routes, so a route with a corpus-rare area (e.g. iv, 0.015) is rare in kind rather than
@@ -160,19 +172,16 @@ def draw_route(
     assert by_size, (
         f"the mined {home_mode} invention alphabet admits no route that keeps the home mode "
         f"dominant (opposite-mode bars <= 0.44): {alphabet}")
-    return _weighted_pick(candidates=_blend_by_length(by_size=by_size, route_len=route_len),
-                          seed=seed + salt)
+    return _weighted_pick(candidates=_blend_by_length(by_size=by_size), seed=seed + salt)
 
 
 def _blend_by_length(
-    *, by_size: dict[int, list[tuple[float, list[str]]]], route_len: int,
+    *, by_size: dict[int, list[tuple[float, list[str]]]],
 ) -> list[tuple[float, list[str]]]:
-    """Blend the two length classes to the `_LONG_ROUTE_PROB` length prior (preserving the retired
+    """Blend the length classes to their `_LENGTH_PRIOR` (the corpus-typical pair keeps the retired
     full-or-one-shorter split), keeping the dwell-weighted token selection WITHIN each length. The
     prior is renormalised over whichever lengths actually have an admissible route."""
-    prior: dict[int, float] = {
-        route_len: _LONG_ROUTE_PROB, route_len - 1: 1.0 - _LONG_ROUTE_PROB,
-    }
+    prior: dict[int, float] = _LENGTH_PRIOR
     prior_mass: float = sum(prior[size] for size in by_size)
     out: list[tuple[float, list[str]]] = []
     for size, admissible in by_size.items():

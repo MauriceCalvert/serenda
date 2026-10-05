@@ -149,6 +149,9 @@ duetto:
   # two to three exchange PANELS inside a 30-40 bar body (formal_planner.GENRE_BARS_RANGE), which
   # planner.development_placer._blocks conditions the development walk on and REFUSES the seed
   # when it cannot seat -- the duetto affords three only because its body is 44-50 bars.
+  # A LONG subject (stated longer than the 1-2 bars subject_length_source draws: an imported song
+  # phrase) deploys neither this nor the mirror stretto, and resolves `stretto: none`
+  # (brief_resolver, operator 2026-10-05; long_subject_invention_form.md S7).
   deploy_exchange:        [8]
   # The mirror stretto -- the subject against its own melodic inversion -- staged at the far-point
   # pile. Certified by about one committed line-frame row in ten (52 of 512, under the STALE

@@ -61,7 +61,13 @@ from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
 from brief.brief_slice import slice_name
-from imitative.imitative_journey import draw_route, invention_dwell
+from brief.brief_resolver_subject_length import is_long_subject
+from imitative.imitative_journey import (
+    LONG_SUBJECT_ROUTE_LENGTHS,
+    ROUTE_LENGTHS,
+    draw_route,
+    invention_dwell,
+)
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import arrival_count
 from planner.key_planner_arrival_jitter import JourneyBounds, minimum_total_bars
@@ -175,7 +181,9 @@ class ImitativeModel(CompositionModel):
         # `scope` no longer bounds length here -- the mined route length is fixed at
         # the corpus-typical (imitative.imitative_journey._ROUTE_LEN). The guard measures the
         # route under the placement `plan_spine` will give it: the genre's grammar slice's
-        # station shares (ruling (b), `planner.journey_station_shape`).
+        # station shares (ruling (b), `planner.journey_station_shape`). A LONG subject walks ONE
+        # development key (operator 2026-10-05, "shorter journey instead";
+        # long_subject_invention_form.md S7.3).
         return draw_route(
             dwell=invention_dwell(),
             home_mode=mode_key,
@@ -183,6 +191,8 @@ class ImitativeModel(CompositionModel):
             tonic=tonic,
             seed=seed,
             salt=SEED_FORM_JOURNEY_SALT,
+            route_lengths=(LONG_SUBJECT_ROUTE_LENGTHS if is_long_subject(merged=merged)
+                           else ROUTE_LENGTHS),
             shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
         )
 

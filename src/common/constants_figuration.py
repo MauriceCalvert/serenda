@@ -175,7 +175,10 @@ LEAD_STRATEGY_DEFAULT: str = "round_robin"
 # `expected` was MERGED into `required` (operator ruling 2026-09-28): the two had one behaviour in
 # every live reader -- the self-stretto owed at the publish attestation -- and their old difference
 # (stretto-first subject generation under `required`) died with the subject generator (128812bf).
-VALID_STRETTO: frozenset[str] = frozenset({"none", "optional", "required"})
+# The level under which a piece never shows a stretto: the ledger places none, and a LONG subject resolves to
+# it (brief_resolver, operator 2026-10-05: "scarborough doesn't need strettos").
+NO_STRETTO: str = "none"
+VALID_STRETTO: frozenset[str] = frozenset({NO_STRETTO, "optional", "required"})
 # VALID_CODETTA went with the `codetta` knob, retired 2026-09-15 (#0375): read by nothing since
 # 128812bf, it is refused by name now (brief_resolver_genre._RETIRED_KNOBS).
 VALID_ARCHETYPES: frozenset[str] = frozenset(
