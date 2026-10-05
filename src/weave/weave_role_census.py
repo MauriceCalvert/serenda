@@ -11,6 +11,7 @@ four-voice fugue's free part), `stamp` (an interior cadence's own notes and its 
 from collections import defaultdict
 from fractions import Fraction
 
+from common.domain_realisation import is_full_subject
 from weave.weave_note import Placed
 
 _STAMP: str = "stamp"
@@ -22,8 +23,8 @@ def source_of(note: Placed) -> str:
         return _STAMP
     if note.role == "dwell":
         return "free" if note.prov.endswith("/free") else "dwell"
-    if note.prov.startswith(("e.", "exp")) and note.role in ("S", "CS1", "CS2"):
-        return "entry S" if note.role == "S" else "entry CS"
+    if note.prov.startswith(("e.", "exp")) and (is_full_subject(note.role) or note.role in ("CS1", "CS2")):
+        return "entry S" if is_full_subject(note.role) else "entry CS"
     if note.prov.startswith(("seq", "march", "m.")) or ".c" in note.prov:
         return "episode"
     return "other"

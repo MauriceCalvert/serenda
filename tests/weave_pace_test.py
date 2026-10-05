@@ -81,9 +81,12 @@ def check_a_frame_is_never_realised_on_a_paced_complex() -> None:
 
 
 def check_a_full_subject_statement_keeps_its_rhythm_and_its_cells_do_not() -> None:
-    """The pace binds the counter-lines and every episode cell; a full subject statement ("S") is stated as written."""
+    """The pace binds the counter-lines and every episode cell; a full subject statement ("S", or its inversion, the
+    inversion device's "S" + "inv" + axis) is stated as written."""
     cx = replace(example_a(), pace={2: F(1, 8)})
     assert cx.pace_for(2, "S") is None
+    assert cx.pace_for(2, "Sinv3") is None
+    assert cx.pace_for(2, "Sinv3[0:4]") == F(1, 8)
     assert cx.pace_for(2, "CS1") == cx.pace_for(2, "S[4:9]") == F(1, 8)
     assert cx.pace_for(0, "CS1") is None
 

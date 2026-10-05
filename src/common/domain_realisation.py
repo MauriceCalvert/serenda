@@ -17,13 +17,16 @@ from fractions import Fraction
 # mirror follower, minted ``S``) or ``S<inv><axis>`` (``weave_line.inverted``); ``S[i:j]`` is a cell of it, never a
 # statement. An interior cadence's own notes carry ``STAMP_ROLE``.
 SUBJECT_ROLE: str = "S"
-INVERTED_ROLE: str = "Sinv"
+INVERSION_TAG: str = "inv"          # an inverted line's name: its source's, this tag, then the axis
+INVERTED_ROLE: str = SUBJECT_ROLE + INVERSION_TAG
 STAMP_ROLE: str = "stamp"
 
 
 def is_full_subject(role: str) -> bool:
-    """A note of a FULL subject statement, prime or inverted (module docstring)."""
-    return role == SUBJECT_ROLE or role.startswith(INVERTED_ROLE)
+    """A note of a FULL subject statement, prime or inverted (module docstring): ``S`` or ``Sinv`` and its axis --
+    never a cell of either (``S[i:j]``, ``Sinv3[i:j]``). The one predicate every rule a statement is exempt from reads
+    (the record, the paced part's grid ``WeaveComplex.pace_for``, the presence rests, the role census)."""
+    return role == SUBJECT_ROLE or (role.startswith(INVERTED_ROLE) and role[len(INVERTED_ROLE):].isdigit())
 
 
 @dataclass(frozen=True)

@@ -13,6 +13,8 @@ the L025 ``diatonic_pos_to_midi`` path); this module never touches MIDI.
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.domain_realisation import INVERSION_TAG
+
 
 @dataclass(frozen=True)
 class WeaveLine:
@@ -90,4 +92,4 @@ def inverted(line: WeaveLine, axis: int) -> WeaveLine:
     line the placer seats."""
     degrees: tuple[int, ...] = tuple(((axis - (d - 1)) % 7) + 1 for d in line.degrees)
     return WeaveLine(degrees, line.durations, tuple(-pl for pl in line.pitch_levels),
-                     f"{line.name}inv{axis}", line.sounding)
+                     f"{line.name}{INVERSION_TAG}{axis}", line.sounding)

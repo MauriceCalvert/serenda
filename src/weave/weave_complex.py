@@ -17,6 +17,7 @@ from fractions import Fraction as F
 from common.constants import FULL_MIDI_RANGE
 from common.domain import GeneratedSubjectPair
 from common.domain_presence import PresenceRest
+from common.domain_realisation import is_full_subject
 from counterpoint.certify import triple_lines
 from weave.weave_line import WeaveLine
 from weave.weave_parts import WeaveParts
@@ -82,8 +83,10 @@ class WeaveComplex:
         """The pace *part* sounds a line of *role* on: its own (`pace`), except a full SUBJECT statement, which a
         paced part states in the subject's own rhythm -- Bach's pedal walks in quavers and states his subject as
         written (O.1b: its semiquaver share, median .04 a movement, is its subject statements; Bob heard the paced
-        subject as a skeleton, never an entry). A cell of the subject (an episode's `S[a:b]`) keeps the pace."""
-        return None if role == _NAMES[0] else self.pace.get(part)
+        subject as a skeleton, never an entry). The subject's INVERSION is a statement too (`common.domain_realisation.is_full_subject`: an
+        inversion entry, the plan's exhibited device, was paced into a skeleton on organ_trio C 1 / C 2 bar 8 until
+        2026-10-05, plan_fidelity_spec.md E3/E6/E9). A cell of the subject (an episode's `S[a:b]`) keeps the pace."""
+        return None if is_full_subject(role) else self.pace.get(part)
 
     @property
     def roles(self) -> tuple[str, ...]:

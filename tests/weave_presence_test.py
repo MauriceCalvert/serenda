@@ -29,6 +29,8 @@ def check_the_window_is_silent_in_its_part_only() -> None:
 def check_a_full_subject_note_is_never_touched_and_a_clear_block_is_returned_as_is() -> None:
     subject = [_n(1, Fraction(3, 4), _Q, role="S")]
     assert silenced(block=subject, rests=_REST) == subject
+    inversion = [_n(1, Fraction(3, 4), _Q, role="Sinv4")]
+    assert silenced(block=inversion, rests=_REST) == inversion, "the inversion device's statement is a full subject"
     cell = [_n(1, Fraction(1, 2), Fraction(3, 8), role="S[2:5]")]
     assert [n.duration for n in silenced(block=cell, rests=_REST)] == [_Q], "a subject CELL is episode material"
     clear = [_n(1, Fraction(0), _Q), _n(2, Fraction(3, 4), _Q)]

@@ -311,7 +311,7 @@ Mode codes:
 
 **No ruling needed** (fix, not file; they land with their checks):
 
-1. **`weave_subject_role.is_full_subject(role)`.** It is true for `S`, `Sinv*` and the mirror follower. It is read by `pace_for` (`weave_complex` is at 78 statements, so this is an expression change only), `weave_presence.silenced`, `weave_fragen_pass._cut` and the role census. It cures the paced inversion: 7/12 notes on the organ pedal, a fault Bob named, so E011's 2% bar does not apply.
+1. **`is_full_subject(role)`** (BUILT 2026-10-05, after S1a stopped S8.5: the one in `common.domain_realisation`, tightened to refuse a cell of the inversion). It is true for `S`, `Sinv*` and the mirror follower. It is read by `pace_for` (`weave_complex` is at 78 statements, so this is an expression change only), `weave_presence.silenced`, `weave_fragen_pass._cut` and the role census. It cures the paced inversion: 7/12 notes on the organ pedal, a fault Bob named, so E011's 2% bar does not apply.
 2. **FRAGEN's empty return** asserts (EPISODE_EMPTY is unlawful).
 3. **`played`** goes to `_gate_and_score`.
 4. **E15** on the woven path.
