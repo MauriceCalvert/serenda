@@ -1,0 +1,18 @@
+{
+  "source": "data/counterpoint/imported/_sources/korobeiniki.mid",
+  "source_sha256": "a917c08672f77e8c03e359ea94d3907ec3f1ce3b74543c2479eea00521e4cd4b",
+  "frame": {
+    "metre": [
+      4,
+      4
+    ],
+    "bars": 8,
+    "harmonic_rhythm": "bar",
+    "invertible": false
+  },
+  "subject_source": {
+    "product": "imported",
+    "source": "korobeiniki"
+  },
+  "rows": 18
+}

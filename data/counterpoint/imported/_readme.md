@@ -200,6 +200,7 @@ to be duplicated. Each file is named for the `--name` it was imported under, not
 ```
 _sources/scarborough4.{mid,note}    -> 3-4_8bar_bar_2v_line   (3/4, 8 bars, D dorian, 16 notes: phrases 1-2;
                                        the 3-4_4bar_* rows came from its earlier 4-bar version)
+_sources/korobeiniki.{mid,note}     -> 4-4_8bar_bar_2v_line   (4/4, 8 bars, A minor, 37 notes: the Tetris theme; the partite)
 _sources/yesterday.{mid,note}       -> NOT IMPORTED
 ```
 
