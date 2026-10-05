@@ -624,3 +624,39 @@ reader (filed under R14).
 the FRAGEN pass, S1b -- which S1a stopped on 2026-10-05, design_fortspinnung.md S8.7: F1, S4 and Tier D wait
 for the FRAGEN redesign); E15's producer half (`_dedup_entries` returning what it drops; step 4); the S8 cures that move
 notes (the paced inversion, the rest pass's subject clip, FRAGEN's empty return) and the flip from report to assert.
+
+## 18. Building his rulings (2026-10-05, late; after S11's table)
+
+Screens: the 7 pieces of S16, one compose per change, each against the previous screen (`output/fragen/screen/role`,
+`r8`, `r7`).
+
+- **BUILT, no note moves:** R6 (ABOVE_APEX_HOME lawful), R21 (the six members, and FREE_REST, cite his confirmation),
+  R22 (INVERSION_UNCERTIFIED lawful). Traces only: a recorded lawful member is no longer a breach line.
+- **BUILT, R8:** `weaver._demud` never lifts a full-subject or stamp note (`is_full_subject`, `STAMP_ROLE`);
+  LIFT_THEMATIC unlawful. Predicted and found: fugue4 C 1 bar 4 and sinfonia C 1 bars 3 and 19 sound their subject's
+  D2 as written (4 notes), every other note of the screen byte-identical. His ruling is the gate (E011's bar does not
+  apply to a fault he named); no Bob read spent on four bass notes.
+- **TRIED AND REVERTED, R7:** refusing a stamp seating whose resolution sounds no third (`weave_stamp.stamp_candidates`
+  reading `weave_stamp_chord.thirdless_arrival`, the record's own reading, kept). trio_sonata C 2 moved bars 16-19
+  only (5.7%), the bar-19 resolution gained its third, and Bob (blind, new beside old) found the old bars' faults gone
+  (the bar-18 C4 unresolved over B2, flute 2's C4-D#4 augmented second) but a NEW one: flute 2's leading tone D#5
+  leaps an augmented fifth down to G4 at the bar-19 cadence -- the support, forced to supply the third under a soprano
+  on the root, could reach G only by that leap. A follow-on fault: hard stop, reverted. **Re-analysis (the cure owed):**
+  the support's tone over V must be the one that steps into I's third (in E minor F# to G, the inner voice's motion in
+  Bach's three-voice PAC), not V's third (the leading tone) taken first; that is `chord_support`'s V choice, which moves
+  every stamp of every woven piece -- its own design step, screened and Bob-gated. THIRDLESS_I stays unlawful (his
+  ruling), its cure owed there.
+- **QUESTION BACK TO HIM, R9:** the breath pass DELETES a note only in a run with no note of a quaver or longer to
+  breathe on (all sixteenths); the alternatives are halving a sixteenth (Bob's "stumble", refused 2026-10-02) or no
+  breath (the instrument's breath unit broken). No screen piece deletes; which of the three does he want there?
+- **DESIGN STEPS, not patches:** R23 (a minor D slot sounds its leading tone) lives in `spell_lines`, the engine-wide
+  raise every genre uses; R2 / R3 / R19 are one stretto step (R19's planned pair needs its own certification -- the
+  stretto table certifies foundation-leads, first-part-follows; R3's whole follower runs into the next block, which
+  the search's monophony refuses today; R2 alone turns a re-chosen delay into R1's substitution); R11 and R16 are
+  planner design; R17 re-plans per substitute.
+- **MEASURED, NOT SWITCHED ON (his "measure, then refuse"):** on the 7-piece screen R4 (LEVEL_SUBSTITUTED) touches 4
+  pieces (organ_trio C 2 bar 8 -- since the paced-inversion cure seats its bar-8 inversion at -2 --, C 5, C 6,
+  trio_sonata C 2 twice) and R1 (DEVICE_SUBSTITUTED) 2 (fugue4 C 1 bars 9 and 18, trio_sonata C 2 bar 8): switched on
+  together, 5 of 7 pieces would refuse their current subject and substitute. His word before switching on.
+- **HELD, R12:** asked on a wrong premise (S11's table).
+- **OWN STEP, R5:** removing the three fields from woven plans moves `EpisodeSpec.start_offset` and so plan facts.

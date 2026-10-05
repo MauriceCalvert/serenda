@@ -116,8 +116,9 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.START_OFFSET_IGNORED: Pending("R5"),
     Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SUPPORT_REST: Pending("R7"),
-    Deviation.THIRDLESS_I: Pending("R7"),
-    Deviation.LIFT_THEMATIC: Pending("R8"),
+    Deviation.THIRDLESS_I: Unlawful("weave_stamp_chord.chord_support (a PAC's I keeps its third: his R7, 2026-10-05; "
+                                    "owed -- the support's V tone must step into I's third)"),
+    Deviation.LIFT_THEMATIC: Unlawful("weaver._demud (never a full subject or a stamp note: his R8, 2026-10-05)"),
     Deviation.BREATH_DELETE: Pending("R9"),
     Deviation.PLAN_PAIR_RESIDUE: Pending("R17"),
     Deviation.UNREAD_EPISODE_PAIR: Pending("R18"),

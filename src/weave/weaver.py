@@ -25,7 +25,7 @@ from fractions import Fraction
 
 from common.constants import MUDDY_FLOOR_MIDI
 from common.domain import FormalPlan
-from common.domain_realisation import EditKind
+from common.domain_realisation import STAMP_ROLE, EditKind, is_full_subject
 from weave.weave_record import stage_edits
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
@@ -45,11 +45,14 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     that lands in the sub-bass (operator ruling 2026-08-31: B1 -> B2). Only the bass voice's compass
     reaches the floor, so nothing else is touched. PER-NOTE and POST-assembly: it never perturbs the
     backtracking search, so the surface is byte-identical except the lifted notes (no cadence-search
-    ripple, no regression -- the honest local fix a whole-line reseat cannot be)."""
+    ripple, no regression -- the honest local fix a whole-line reseat cannot be). A note of a full SUBJECT
+    statement or of an interior cadence's stamp is never lifted: it sounds as written (his R8, 2026-10-05,
+    output/fortspinnung/plan_fidelity_spec.md S11)."""
     out: list[Placed] = list(surface)
     standing: frozenset[tuple] | None = None   # the faults a lift may leave standing; read at the first floor note
     for i, note in enumerate(out):
-        if note.pitch >= MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]:
+        if (note.pitch >= MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]
+                or is_full_subject(note.role) or note.role == STAMP_ROLE):
             continue
         if standing is None:
             standing = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(surface_sorted(out), cx.key),

@@ -25,12 +25,9 @@ from theory.harmony_scale import parse_key
 from weave.weave_alteration import sounded
 from weave.weave_note import Placed
 from weave.weave_stamp import WovenStamp
-from weave.weave_stamp_chord import STAMP_ROLE
+from weave.weave_stamp_chord import STAMP_ROLE, thirdless_arrival
 
 _ENTRY_KINDS: frozenset[str] = frozenset({"exp", "stmt", "inv"})
-_PCS: int = 12
-_MINOR_THIRD: int = 3
-_MAJOR_THIRD: int = 4
 _FREE_ROLE: str = "dwell"   # a four-part weave's free part (``weave_free``) under an exposition step or a statement
 
 
@@ -94,17 +91,10 @@ def stamp_row(coord: tuple, heard: Sequence[Placed], stamps: Sequence[WovenStamp
 
 
 def _thirdless(stamp: WovenStamp, heard: Sequence[Placed]) -> tuple[Recorded, ...]:
-    """THIRDLESS_I when nothing sounding from the stamp's ARRIVAL (its bass's final pitch-class run) to its end is a third of its key's tonic --
-    the stamp as rendered with the support the weave filled (R7: may a PAC's I omit its third?)."""
-    root: int = parse_key(key=stamp.key)[0]
-    bass: int = min((p for p in stamp.notes), key=lambda p: p.pitch).voice
-    basses: list[Placed] = sorted((p for p in heard if p.voice == bass and p.role == STAMP_ROLE), key=lambda p: p.onset)
-    first: int = len(basses) - 1
-    while first and basses[first - 1].pitch % _PCS == basses[-1].pitch % _PCS:   # a re-struck tonic is one arrival
-        first -= 1
-    arrival: Fraction = basses[first].onset
-    thirds: set[int] = {(root + _MINOR_THIRD) % _PCS, (root + _MAJOR_THIRD) % _PCS}
-    if any(p.pitch % _PCS in thirds for p in heard if p.onset < stamp.end and arrival < p.off):
+    """THIRDLESS_I where the stamp's resolution sounds no third of its tonic (`weave_stamp_chord.thirdless_arrival`, the
+    stamp's own reading; unlawful, his R7 -- the cure owed to `chord_support`)."""
+    arrival: Fraction | None = thirdless_arrival(key=stamp.key, stamp_notes=stamp.notes, end=stamp.end, heard=heard)
+    if arrival is None:
         return ()
     return (Recorded(Deviation.THIRDLESS_I, f"the bar-{stamp.bar} resolution from {arrival} sounds no third"),)
 

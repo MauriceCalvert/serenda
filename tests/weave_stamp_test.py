@@ -8,7 +8,8 @@ fill the cadence's chord (V, then I over the clausula's bass) in every part the 
 never cuts the stamp.
 
 REJECT halves (E007): a cadence rendering a note outside its bars; a stamp the block before it already ran into (no
-candidate: the search backtracks); a seating that would cross the stamp's own parts; a support off the chord.
+candidate: the search backtracks); a seating that would cross the stamp's own parts; a support off the chord; a resolution sounding no third of the
+tonic is named by `thirdless_arrival` (his R7, 2026-10-05; the record reads it).
 """
 from fractions import Fraction
 
@@ -19,7 +20,7 @@ from common.domain_presence import PresenceRest
 from weave.weave_complex import example_a
 from weave.weave_note import Placed
 from weave.weave_stamp import _seatings, as_heard, pending_stamp, stamp_candidates, woven_stamp
-from weave.weave_stamp_chord import chord_support
+from weave.weave_stamp_chord import chord_support, thirdless_arrival
 
 _Q = Fraction(1, 4)
 
@@ -129,3 +130,18 @@ def check_a_leading_tone_already_sounding_is_never_taken() -> None:
     stamp = woven_stamp(bar=5, bars=1, notes=notes, metre=(4, 4), key="Am")
     support = chord_support(cx=example_a(), block=list(stamp.notes), voice=1, key="Am", prev=None)
     assert support and support[0].pitch % 12 != 8
+
+
+def check_a_resolution_with_no_third_is_named_and_one_with_it_is_not() -> None:
+    """The comma resolves on C3 at 9/2: a support G4 over it is thirdless (its arrival named), an E4 is not; a third
+    sounding only BEFORE the arrival does not count."""
+    stamp = _stamp()
+    def heard(*support: tuple[int, Fraction, Fraction]) -> list[Placed]:
+        return list(stamp.notes) + [Placed(pitch=m, onset=t, duration=d, voice=1, degree=1, role="dwell", prov="s")
+                                    for m, t, d in support]
+    def arrival(*support: tuple[int, Fraction, Fraction]) -> Fraction | None:
+        return thirdless_arrival(key="C", stamp_notes=stamp.notes, end=stamp.end, heard=heard(*support))
+    assert arrival((67, Fraction(9, 2), Fraction(1, 2))) == Fraction(9, 2)
+    assert arrival((64, Fraction(4), Fraction(1, 2))) == Fraction(9, 2), "a third over V only"
+    assert arrival((64, Fraction(9, 2), Fraction(1, 2))) is None
+    assert arrival((76, Fraction(19, 4), Fraction(1, 4))) is None, "a third struck inside the resolution"

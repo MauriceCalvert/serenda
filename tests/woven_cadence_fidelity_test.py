@@ -108,11 +108,11 @@ def check_c1_stamp_bass_lifted_alone_unrecorded() -> None:
     assert (b.status, b.member, b.part) == (BreachStatus.UNRECORDED, None, 3)
 
 
-def check_c1_stamp_bass_lift_recorded_pending_r8() -> None:
+def check_c1_stamp_bass_lift_recorded_unlawful_r8() -> None:
     inp = piece()
     edit = NoteEdit(3, F(3), EditKind.LIFT, (43, F(1, 2)), (55, F(1, 2)))
     b = only(with_notes(inp, moved(inp.notes, 3, F(3), pitch=55), (edit,)), "C1")
-    assert (b.status, b.member) == (BreachStatus.PENDING, Deviation.LIFT_THEMATIC)
+    assert (b.status, b.member) == (BreachStatus.UNLAWFUL, Deviation.LIFT_THEMATIC)
 
 
 def check_c1_stamp_clip_recorded_unlawful() -> None:
@@ -189,11 +189,11 @@ def check_c2_dc_support_sounding_i() -> None:
     assert of(piece(cadence_type="DC", bass=bass, support=good), "C2") == []
 
 
-def check_c2_recorded_support_rest_pending_r7() -> None:
+def check_c2_recorded_support_rest_pending_and_thirdless_unlawful_r7() -> None:
     support = {2: SUPPORT[2]}
     found = of(piece(support=support, rests=(1,), thirdless=True), "C2")
     assert {(b.member, b.status) for b in found} == {(Deviation.SUPPORT_REST, BreachStatus.PENDING),
-                                                      (Deviation.THIRDLESS_I, BreachStatus.PENDING)}
+                                                      (Deviation.THIRDLESS_I, BreachStatus.UNLAWFUL)}
 
 
 def check_c2_a_thirdless_resolution_unrecorded() -> None:

@@ -130,9 +130,9 @@ def check_thirdless_i_unrecorded() -> None:
     assert (b.member, b.status) == (None, BreachStatus.UNRECORDED)
 
 
-def check_thirdless_i_at_a_stamp_with_a_support_rest_pending_r7() -> None:
+def check_thirdless_i_at_a_stamp_with_a_support_rest_unlawful_r7() -> None:
     b = one(piece(changed(PAC_43, 1, F(2), 67), interior=True, rests=(1,), thirdless=True), "third")
-    assert (b.member, b.status) == (Deviation.THIRDLESS_I, BreachStatus.PENDING)
+    assert (b.member, b.status) == (Deviation.THIRDLESS_I, BreachStatus.UNLAWFUL)
 
 
 # --- IAC, HC, DC, PHRYGIAN ----------------------------------------------------------------------------------------

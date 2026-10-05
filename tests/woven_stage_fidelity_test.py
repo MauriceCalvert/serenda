@@ -76,7 +76,7 @@ def check_s2_admits_a_recorded_dwell_lift() -> None:
 
 def check_s2_rejects_a_lift_inside_a_subject() -> None:
     found = _of(_edited(_SUBJ, EditKind.LIFT, (40, _Q), drawn=28), "S2")
-    assert [(b.status, b.member) for b in found] == [(BreachStatus.PENDING, Deviation.LIFT_THEMATIC)], found
+    assert [(b.status, b.member) for b in found] == [(BreachStatus.UNLAWFUL, Deviation.LIFT_THEMATIC)], found
 
 
 def check_s2_rejects_an_unrecorded_lift() -> None:

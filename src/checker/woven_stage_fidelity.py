@@ -9,7 +9,7 @@ plus the final cadence, nothing else.
   CLIP_THEMATIC (unlawful), any other is CLIP (lawful). A body note shorter than the block drew it
   (``BlockSpelling.pre``) with no CLIP, SILENCE_CUT or FRAGEN_CUT recorded is an unrecorded clip.
 - **S2 demud_recorded_never_thematic.** Every recorded LIFT is +12 from a pitch under the muddy floor, its duration
-  kept, and the body note carries the lifted pitch; on a full subject or a stamp note it is LIFT_THEMATIC (pending R8),
+  kept, and the body note carries the lifted pitch; on a full subject or a stamp note it is LIFT_THEMATIC (unlawful, his R8),
   else LIFT (lawful). A body note an octave or more from its drawn pitch with no LIFT recorded is an unrecorded lift
   (a semitone is the spelling's, H2's). The compass half of the demud rule is P2's (the compass is the scoring's).
 - **S3 breath_never_deletes_planned.** The breath edits (derived by the attestation as a pure diff): a BREATH_SHORT

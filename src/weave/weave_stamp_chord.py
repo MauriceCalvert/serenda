@@ -3,7 +3,7 @@
 """An interior cadence's CHORD SUPPORT on the woven path (``weave_stamp``): the parts a stamp leaves free carry its
 chord, V then I, under the clausula's bass -- never the leading tone in two parts at once.
 """
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from functools import partial
 from fractions import Fraction
 
@@ -15,6 +15,8 @@ from weave.weave_dwell import dwell_lane
 from weave.weave_gate import gate_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
 
+_PCS: int = 12
+_THIRDS: tuple[int, int] = (3, 4)   # the minor and the major third over the tonic, in semitones
 
 
 def _scale(key: str) -> list[int]:
@@ -92,3 +94,23 @@ def _span(pitch: int, *, bass: Placed, reached: Fraction | None, leading: int) -
     """How long a support tone *pitch* holds over *bass*: its whole note, or -- the leading tone -- until another part
     *reached* it."""
     return reached - bass.onset if reached is not None and pitch % 12 == leading else bass.duration  # lawcheck: L028 pc
+
+
+def thirdless_arrival(*, key: str, stamp_notes: Sequence[Placed], end: Fraction, heard: Sequence[Placed]
+                      ) -> Fraction | None:
+    """The ARRIVAL of an interior cadence whose resolution sounds no third of *key*'s tonic, else None: the arrival is
+    the stamp bass's final pitch-class run (a re-struck tonic is one arrival); the resolution is everything *heard*
+    sounding from it to the stamp's *end* (the stamp with the support the weave filled). His R7 (2026-10-05): a PAC's
+    I keeps its third. The record reads this (`weave_record`); the cure is owed to `chord_support` (refusing a thirdless
+    seating made the support drop its leading tone a leap into the third, a follow-on fault Bob named: plan_fidelity_spec.md S18)."""
+    root: int = parse_key(key=key)[0]
+    bass: int = min(stamp_notes, key=lambda p: p.pitch).voice
+    basses: list[Placed] = sorted((p for p in heard if p.voice == bass and p.role == STAMP_ROLE), key=lambda p: p.onset)
+    first: int = len(basses) - 1
+    while first and basses[first - 1].pitch % _PCS == basses[-1].pitch % _PCS:  # lawcheck: L028 pitch class
+        first -= 1
+    arrival: Fraction = basses[first].onset
+    thirds: set[int] = {(root + t) % _PCS for t in _THIRDS}  # lawcheck: L028 pitch-class arithmetic
+    if any(p.pitch % _PCS in thirds for p in heard if p.onset < end and arrival < p.off):  # lawcheck: L028 pitch class
+        return None
+    return arrival
