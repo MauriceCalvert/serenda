@@ -89,11 +89,12 @@ def check_p1_a_perforating_subject_above_its_best_seat_is_unrecorded() -> None:
     assert "16 above the planned apex 60" in found[0].detail
 
 
-def check_p1_a_home_apex_part_above_its_apex_is_pending_r6() -> None:
-    """fugue4's home apex caps the arc's (planned_apex): a bass whose drawn home plus apex_above is 56 states E3-E4."""
+def check_p1_a_home_apex_part_above_its_apex_is_lawful_r6() -> None:
+    """fugue4's home apex caps the arc's (planned_apex): a bass whose drawn home plus apex_above is 56 states E3-E4 --
+    lawful since his R6 (2026-10-05: apex_above is a soft guide), so no breach."""
     cx: WeaveComplex = replace(example_a(), home_apex={2: 56})
     found = register_breaches(_piece(_subject(part=2, octave=2), rows=_entry(2)), cx=cx, homes=_NO_HOMES)
-    assert _facts(found) == [("P1", Deviation.ABOVE_APEX_HOME, BreachStatus.PENDING, 2)], found
+    assert [f for f in _facts(found) if f[0] == "P1"] == [], found
 
 
 # --- P2 compass and veto on the body and the seam ------------------------------------------------------------------

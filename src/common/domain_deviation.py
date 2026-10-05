@@ -86,7 +86,7 @@ class Pending:
 
 
 Status = Lawful | Unlawful | Pending
-_R21: str = "; R21 owed to confirm it"
+_R21: str = "; confirmed by his R21 2026-10-05, `output/fortspinnung/plan_fidelity_spec.md` S11"
 DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.TONAL_HEAD_REAL: Lawful("operator 2026-09-22, `docs/Tier3_Design/weaver_design/weaver_algorithm.md` "
                                       "S2.5.1 (the shelved tonal head)"),
@@ -114,7 +114,7 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.DELAY_RECHOSEN: Pending("R2"),
     Deviation.HEAD_STRETTO: Pending("R3"),
     Deviation.START_OFFSET_IGNORED: Pending("R5"),
-    Deviation.ABOVE_APEX_HOME: Pending("R6"),
+    Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SUPPORT_REST: Pending("R7"),
     Deviation.THIRDLESS_I: Pending("R7"),
     Deviation.LIFT_THEMATIC: Pending("R8"),
@@ -123,7 +123,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.UNREAD_EPISODE_PAIR: Pending("R18"),
     Deviation.STRETTO_PARTS_FIXED: Pending("R19"),
     Deviation.FRAGEN_CUT: Pending("R20"),
-    Deviation.INVERSION_UNCERTIFIED: Pending("R22"),
+    Deviation.INVERSION_UNCERTIFIED: Lawful("operator 2026-10-05 R22 (any axis that fits, the plain "
+                                            "countersubjects), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SLOT_RAISE_DROPPED: Pending("R23"),
     Deviation.HALF_BAR_FLOOR: Pending("R13"),
     Deviation.ROOT_PIN_SUPERSEDED: Pending("R14"),

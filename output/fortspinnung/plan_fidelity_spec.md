@@ -428,19 +428,19 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R2 | THE PLAN'S DELAY | the certified stretto delay binds; the weave plays it or refuses |
 | R3 | WHOLE SUBJECT | a stretto follower completes the subject (#0500 overhang); the breathe_tail head-stretto is unlawful |
 | R4 | MEASURE, THEN REFUSE | build the refusal of a +-1..3 level substitution, count what it refuses on the screen, report before switching it on |
-| R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` are deleted from the woven plan's reads (no binding there) |
-| R6 | SOFT GUIDE | `apex_above` is a guide for fugue4's home-apex parts: ABOVE_APEX_HOME becomes LAWFUL |
+| R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` not populated on woven plans; the planner fills them for delayed entries and `EpisodeSpec.start_offset` follows them, so this moves plan facts: its own step, screened |
+| R6 | SOFT GUIDE | `apex_above` is a guide for fugue4's home-apex parts: ABOVE_APEX_HOME LAWFUL (BUILT) |
 | R7 | KEEP THE THIRD | a PAC's I sounds its third; `chord_support` may not rest through the arrival |
 | R8 | NOT ON THE SUBJECT | demud never lifts a subject-statement (or stamp) note; LIFT_THEMATIC unlawful |
 | R9 | SHORTEN ONLY | a wind breath shortens, never deletes planned material; BREATH_DELETE unlawful |
 | R10 | BACH'S WAY | no hard per-turn owner, no every-part tenure guarantee (Bach leaves a part untenured in 3 of 8) |
 | R11 | GIVE IT A JOB | `arc.climax_bar` gets a consumer (the piece's apex placed at it): design work |
-| R12 | REMOVE IT | `answer_interval: 8` removed from the woven genre files |
+| R12 | REMOVE IT -- HELD | asked on a WRONG premise ("the weave ignores it"): the PLANNER reads it (`imitative.py`, the exposition labels tonic-tonic at 8, tonic-dominant at 5), so removing it redraws every woven route; re-ask him with that stated |
 | R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home |
 | R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
 | R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused |
-| R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT: LAWFUL |
-| R22 | ANY THAT FITS | the inversion may use any axis the weave finds with the plain countersubjects: INVERSION_UNCERTIFIED becomes LAWFUL |
+| R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT (and FREE_REST): LAWFUL, R21 cited (BUILT) |
+| R22 | ANY THAT FITS | the inversion may use any axis the weave finds with the plain countersubjects: INVERSION_UNCERTIFIED LAWFUL (BUILT) |
 | R23 | MUST RAISE IT | a minor D slot sounds its leading tone; SLOT_RAISE_DROPPED there unlawful |
 
 Not asked (FRAGEN's, until its redesign): R13, R14, R18, R20; R15 (the grid tier on the woven gate) left for a later

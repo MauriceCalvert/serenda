@@ -181,12 +181,12 @@ def check_e9_rejects_an_inversion_missing_a_note() -> None:
     assert _found(_inversion(lead=lead), "E9") == [(UNRECORDED, None)]
 
 
-def check_e9_rejects_an_uncertified_axis_unrecorded_and_pends_it_recorded() -> None:
+def check_e9_rejects_an_uncertified_axis_unrecorded_and_admits_it_recorded() -> None:
+    """Unrecorded it is a breach; recorded it is lawful since his R22 (2026-10-05: any axis that fits)."""
     at_three = _lead(inverted=True, first_degree=4)              # the mirror about axis 3, sounded and recorded
     assert _found(_inversion(lead=at_three, axis=3), "E9") == [(UNRECORDED, None)]
     pend = (Recorded(Deviation.INVERSION_UNCERTIFIED, "axis 3, certified 0"),)
-    assert _found(_inversion(lead=at_three, axis=3, deviations=pend), "E9") == [
-        (PENDING, Deviation.INVERSION_UNCERTIFIED)]
+    assert _found(_inversion(lead=at_three, axis=3, deviations=pend), "E9") == []
 
 
 def check_e9_rejects_a_record_naming_an_axis_the_notes_do_not_sound() -> None:
