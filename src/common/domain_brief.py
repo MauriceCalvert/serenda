@@ -222,6 +222,9 @@ class ResolvedBrief:
     # THAT, never on this one, so naming the invention's grammar here cannot route its metre
     # through the inventions cell pool.
     device_grammar:         str = ""
+    # The slice whose station shares lay out the key journey (`brief_slice.journey_slice`): the genre's
+    # `journey_shape:`, else `device_grammar` -- the same slice in every genre but the organ trio.
+    journey_shape:          str = ""
     # The corpus SLICE whose mined interior-cadence table (data/mined/<slice>/interior_cadence.yaml)
     # grades each interior key seam (fingerprints W3, planner.seam_grade_draw): its own slice where
     # that slice's evidence suffices, otherwise the `inventions` table as a DECLARED PROXY (charter

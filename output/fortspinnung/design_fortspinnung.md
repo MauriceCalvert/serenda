@@ -1325,3 +1325,37 @@ longer episodes, S1a re-run first.
 **HIS ANSWERS (2026-10-05, night):** Q-L1 SUBJECT LENGTHS; Q-L2 LONGER PIECES (every planned entry kept); Q-L3 the
 trio sonata AFTER the organ trio is heard. And this is the FIRST thing to build (before R1, R12, R9 and the
 stretto group).
+
+**HIS EAR on today's woven pieces (2026-10-05, night) -- the listening criteria this redesign answers to:**
+organ_trio C 1 "far too much stuttering, no continuity"; trio_sonata C 2 "mushy, noodling, characterless". Neither
+comes from the day's two local fixes (bar 8, bars 16-19); they are the woven texture's (short marched episodes of
+short cells between entries and stamps). Not to be patched rest by rest ("i smell whack-a-mole"): the longer
+episodes and the FRAGEN construction on them are the cure, and Bob reads both pieces against these two sentences.
+
+### 8.9 The organ trio's own development grammar -- built (2026-10-05, night)
+
+**Mined** (`data/mined/organ_trios/`, BWV 525-530 THIRD movements): the analysis engine (`--catalog BWV --numbers
+525,...,530 --ordinals 3 --name organ_trios`, green) and the four slice mines. The first movements were measured first
+and dropped: the corpus states no subject length for four of the six (their answers overlap the head), so their entry
+spacing held 2 works, under the planner's blend of 3. The finales: subject lengths 3 of 6 (BWV 525, 527, 530), entry
+spacing 3 works, panel layout 5 (BWV 526 refused), grammar and sequences 6. The panel-layout mine now REFUSES and
+records a work it cannot class (`panel_layout.classifiable`: a non-transition opening run with no subject length or
+exact entry), as the entry-spacing mine refuses one; every slice that never hit the old assert is byte-identical.
+
+**What lengthens, measured** (links = (entry gap - subject) / subject, the planner's own reading, positive links):
+inventions p50 3.5 subject lengths (p75 5.9), organ-trio finales p50 6.7 (p75 9.5) -- the census's 6 (8.8). The panel
+spans stay in Bach's harmonic bars (one sequence step per bar; sequences 3-6, modulations 2-3, pedals 2), as in every
+slice: a subject-length span would put a sequence under the 3-bar floor. His Q-L1 (subject lengths) is the links'.
+
+**Built:** `data/grammars/device_schedule/organ_trios.yaml` promoted; `organ_trio.yaml` names `device_grammar:
+organ_trios`, `journey_shape: inventions` (his answer: the episodes only -- the finales read their exposition as 2% of
+the piece, a station artefact; the new key `journey_shape:` defaults to `device_grammar:` in every other genre,
+`brief_slice.journey_slice`, read by `CompositionModel.plan_spine` and `imitative`'s route guard) and `body_bars_range:
+[40, 50]` (his answer). Tests: `tests/organ_trio_grammar_test.py`.
+
+**Confirming compose** (organ_trio C 1/2/5/6, before = the r7 screen): 0 errors; 44-49 bars (34-39); entries 10 / 9 /
+10 / 11 (10 / 11 / 11 / 10); development episodes 5-11 bars where the longest was 5 (C 2: 8, 6, 9, 7; C 5: 11, 11;
+C 1: 7, 7), the episodes by the exposition and the close still 2-3. Predicted in kind; the per-piece median moved less
+than predicted (3 -> 3-6.5) because only the development's links are the organ trios'. The weave still fills every
+episode with its march: TRANSITIONAL, not for his ear -- longer marches noodle longer until the FRAGEN construction
+fills them. Next: S1a re-run on these plans (the seat plan against REACH), then the FRAGEN build on them.

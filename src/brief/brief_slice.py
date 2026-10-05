@@ -27,3 +27,11 @@ def slice_name(
         f"genre key `{key}: {raw!r}` must name {names}, not a "
         f"path: `/`, `\\`, `.` and `..` are refused")
     return name
+
+
+def journey_slice(*, merged: dict) -> str:
+    """The slice whose measured station shares lay out the key journey (`planner.journey_station_shape`): the genre's
+    `journey_shape:` where it names one, else its `device_grammar:` -- one slice for both in every genre but one that
+    takes its development from a slice whose station reading it does not trust (the organ trio: its episodes from
+    `organ_trios`, its key plan from `inventions`; output/fortspinnung/design_fortspinnung.md S8.9)."""
+    return slice_name(merged=merged, key="journey_shape") or slice_name(merged=merged, key="device_grammar")

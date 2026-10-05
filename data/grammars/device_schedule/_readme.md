@@ -17,7 +17,7 @@ genre texture:
 
 | Kind | Files | Loader |
 |---|---|---|
-| Per-slice **schedule grammar** | `inventions.yaml`, `motion_preludes.yaml`, `preludes.yaml` | `device_schedule/device_schedule_grammar_load.py::load_schedule_grammar` |
+| Per-slice **schedule grammar** | `inventions.yaml`, `organ_trios.yaml`, `motion_preludes.yaml`, `preludes.yaml` | `device_schedule/device_schedule_grammar_load.py::load_schedule_grammar` |
 | Shared **ISA / base recipes** | `base_recipes.yaml` | `device_schedule/device_schedule_grammar_recipes.py::load_recipes` (+ `device_schedule_recipe_device_parse.py`) |
 | Shared **mined figure overlay** | `figure_recipes.yaml` | `realizer/realize_recipe_load.py::load_recipes` (merged with base) |
 | Per-slice **cell vocabulary** | `preludes_cells.yaml`, `motion_preludes_cells.yaml` | `composition_model/device_schedule_cells.py::_load_vocab` |

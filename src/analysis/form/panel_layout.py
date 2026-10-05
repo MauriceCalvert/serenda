@@ -85,6 +85,17 @@ def _opening_class(run: tuple[int, int, int], *, arrival: int, expo_end: "Fracti
     return OPENING_CLASSES[1] if (first - 1) * bar_length < expo_end else OPENING_CLASSES[2]
 
 
+def classifiable(*, areas: tuple[Area, ...], runs: tuple[tuple[int, int, int], ...], exact: tuple[Entry, ...],
+                 subject: "Fraction | None") -> bool:
+    """Whether every run starting in the opening home area can be classed: a transition always can; any other needs
+    the exposition's end, so exact entries and a subject length (`_opening_class`). A movement that cannot is REFUSED
+    by the mine and recorded (`no_subject_length`), as the entry-spacing mine refuses one -- never classed blind."""
+    arrivals: tuple[int, ...] = held_arrivals(areas=areas)
+    if not arrivals or (exact and subject):
+        return True
+    return all(first + length - 1 >= arrivals[0] - 1 for first, length, _step in runs if first < arrivals[0])
+
+
 def _thirds(*, areas: tuple[Area, ...], starts: list[int]) -> tuple[int, ...]:
     """Run starts by third of the development span; none when the movement never departs."""
     span: list[int] = [bar for bar in range(areas[0].bar_lo, areas[-1].bar_hi + 1)

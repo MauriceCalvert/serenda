@@ -1,0 +1,33 @@
+### BWV 530  (id 1261)
+metre 2/2 | 77 bars | 3165 notes | 5 streams | durationDoubt 17
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1225 slots | 1142 filled | occupancy 0.9322 | longest gap 3 @ 0.0625
+
+STREAMS
+  5726       F#3-A5    27st  801 notes
+  5729       C2-D4    26st  519 notes
+  5727       C1-D3    26st  519 notes
+  5728       C1-D3    26st  519 notes
+  5725       D4-B5    21st  807 notes
+
+CURRENCY
+  8th x1689 | 16th x1204 | 32nd x52 | quarter x43 | d-quarter x32 | 0.0365 x28 | 0.0260 x28 | 0.3125 x25 | d-8th x24 | 0.0208 x16 | half x11 | 0.0417 x4 | 0.5625 x4 | 1.0625 x4 | 0.6250 x1
+
+TEXTURE
+  crossings 144 | dovetail 6014
+  doubling  none
+
+LANDMARKS
+  climax  B5 b35 (5725)
+  nadir   C1 b21 (5727)
+
+RECURRENCE (10 bar pairs)
+  literal    b9~b68[+0,+0,+0,+0,+0] b11~b70[+0,+0,+0,+0,+0] b12~b71[+0,+0,+0,+0,+0] b13~b72[+0,+0,+0,+0,+0] b16~b75[+0,+0,+0,+0,+0] b17~b76[+0,+0,+0,+0,+0] b20~b47[+0,+0,+0,+0,+0]
+  transposed b56~b61[+7,+7,-5,-5,-5]
+  loose      b24~b43[+0,+0,+0,+0,+0] b55~b60[-5,-5,+7,+7,+7]
+
+HYGIENE
+  rare duration '0.6250' (1x)
+  stranded onset at 0.25 (4 grid units clear)

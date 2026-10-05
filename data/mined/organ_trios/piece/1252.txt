@@ -1,0 +1,34 @@
+### BWV 527  (id 1252)
+metre 3/8 | 180 bars | 3294 notes | 5 streams | durationDoubt 2
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.041667 wn | 1612 slots | 1347 filled | occupancy 0.8356 | longest gap 2 @ 0.0417
+
+STREAMS
+  5680       G3-C6    29st  968 notes
+  5684       D2-D4    24st  507 notes
+  5682       D1-D3    24st  507 notes
+  5683       D1-D3    24st  507 notes
+  5681       F3-A#5   29st  805 notes
+
+CURRENCY
+  8th x1635 | 0.0417 x925 | 16th x407 | quarter x84 | 32nd x76 | 0.0208 x71 | d-8th x34 | 0.4167 x17 | 0.2917 x16 | 0.1667 x13 | 0.0833 x10 | 0.3125 x3 | d-quarter x1 | 0.4375 x1 | 1.2500 x1
+
+TEXTURE
+  crossings 96 | dovetail 8801
+  doubling  none
+
+LANDMARKS
+  climax  C6 b74 (5680)
+  nadir   D1 b32 (5682)
+
+RECURRENCE (140 bar pairs)
+  literal    b1~b145[+0] b3~b147[+0] b4~b148[+0] b5~b29[+0] b5~b149[+0] b5~b173[+0] b6~b30[+0] b6~b150[+0] b6~b174[+0] b7~b31[+0] b7~b151[+0] b7~b175[+0]  (+36 more)
+  transposed b5~b101[+7] b6~b102[+7] b7~b103[+7] b11~b63[+5,-7] b13~b65[-7] b14~b66[-7] b15~b67[-7] b17~b19[+4] b17~b21[+7] b17~b163[+4] b17~b165[+7] b18~b22[+7]  (+51 more)
+  exchanged  b11~b27[-7,+5] b11~b99[+0,+12] b11~b171[-7,+5] b12~b28[-7,+5] b12~b172[-7,+5] b27~b63[-12,+12] b27~b155[-5,+7] b28~b156[-5,+7] b34~b70[-12,+12] b46~b118[-7,-7] b47~b119[-7,-7] b48~b120[-7,-7]  (+17 more)
+
+HYGIENE
+  rare duration '0.4375' (1x)
+  rare duration '1.2500' (1x)
+  rare duration 'd-quarter' (1x)

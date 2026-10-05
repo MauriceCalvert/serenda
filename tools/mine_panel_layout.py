@@ -44,7 +44,7 @@ from analysis.device.extract_span_bars import span_runs
 from analysis.device.extract_type_grammars import slice_members
 from analysis.form.entry_population import POPULATION_ROLES, entries_from_rows
 from analysis.form.journey_stations import Area, areas_from_rows
-from analysis.form.panel_layout import WorkLayout, layout_of, pooled
+from analysis.form.panel_layout import WorkLayout, classifiable, layout_of, pooled
 from analysis.form.subject_length_read import subject_lengths
 from analysis.io.corpus_provenance import require_current_interpret, stamp_of
 from analysis.io.membership import assert_pieces_present
@@ -77,15 +77,18 @@ def _areas(conn: sqlite3.Connection, movement: int) -> tuple[Area, ...]:
 
 
 def _work(conn: sqlite3.Connection, *, movement: int, piece: object,
-          metre: tuple[int, int], subject: "Fraction | None") -> WorkLayout:
-    """One movement's layout: its floor-3 runs, its exact entries, its key areas."""
+          metre: tuple[int, int], subject: "Fraction | None") -> WorkLayout | None:
+    """One movement's layout: its floor-3 runs, its exact entries, its key areas -- None where its opening cannot be
+    classed (`panel_layout.classifiable`: no subject length or exact entry under a non-transition opening run)."""
     bar: Fraction = bar_length(metre=metre)
     runs = flat_runs(sequence_runs(piece, body_bars(piece), min_bars=SEQ_MIN_BARS))
     rows = [row for row in conn.execute(_THEME_SQL, (movement,)).fetchall()
             if row[2] in POPULATION_ROLES]
     entries = entries_from_rows(rows=rows, runs=runs, bar_length=bar)
-    return layout_of(areas=_areas(conn, movement), runs=runs,
-                     exact=tuple(e for e in entries if e.exact), subject=subject, bar_length=bar)
+    exact = tuple(e for e in entries if e.exact)
+    if not classifiable(areas=_areas(conn, movement), runs=runs, exact=exact, subject=subject):
+        return None
+    return layout_of(areas=_areas(conn, movement), runs=runs, exact=exact, subject=subject, bar_length=bar)
 
 
 def mine(*, db: Path, slice_name: str) -> dict:
@@ -107,8 +110,11 @@ def mine(*, db: Path, slice_name: str) -> dict:
             refused.append([work, metre])
             continue
         subject = subjects[work][0] if work in subjects else None
-        per_work[work] = _work(conn, movement=movement, piece=decorated[movement],
-                               metre=metre, subject=subject)
+        layout = _work(conn, movement=movement, piece=decorated[movement], metre=metre, subject=subject)
+        if layout is None:
+            refused.append([work, "no_subject_length"])
+            continue
+        per_work[work] = layout
         raw += [a.bar_hi - a.bar_lo + 1 for a in _areas(conn, movement)]
     result = {"stamp": stamp_of(conn, str(db)), "slice_name": slice_name,
               "n_works": len(by_work), "per_work": per_work, "refused": refused,

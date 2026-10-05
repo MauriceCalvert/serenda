@@ -1,0 +1,43 @@
+{
+  "slice": {
+    "name": "organ_trios",
+    "catalog": "BWV",
+    "numbers": [
+      525,
+      526,
+      527,
+      528,
+      529,
+      530
+    ],
+    "ordinals": [
+      3
+    ],
+    "genre": "",
+    "work_genre": "",
+    "limit": 0,
+    "max_actuators": 0,
+    "voice_roles": "keyboard_2hand",
+    "admit_solo_string": false
+  },
+  "corpus": {
+    "schema": "canonical",
+    "db_label": "canonical.db",
+    "derivations": [
+      "decorate@2.0.0@2026-09-29T22:20:21",
+      "inputs@1.1.0@2026-09-29T22:20:21",
+      "load@2.0.0@2026-09-29T22:20:21",
+      "pin@2.0.0@2026-09-29T22:20:21",
+      "quantise@2.0.0@2026-09-29T22:20:21",
+      "select@2.0.0@2026-09-29T22:20:21"
+    ]
+  },
+  "movements": [
+    1028,
+    1246,
+    1249,
+    1252,
+    1258,
+    1261
+  ]
+}

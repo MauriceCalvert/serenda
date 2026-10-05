@@ -1,0 +1,22 @@
+# Cell vocabulary for slice 'organ_trios' -- each source movement's invariant
+# cell (rhythm + contour + seat evidence), mined by analysis.device.extract_cell_vocab.
+# A movement below the tiling floors contributes nothing; the exclusions are counted
+# below rather than smoothed over. Seat evidence (anchor_degrees) is recorded, not
+# yet consumed: GestureCell carries intervals + durations only.
+meta:
+  slice: organ_trios
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
+  excluded: {'no invariant cell (through-composed)': 3}
+cells:
+  - source: {catalog_number: '526', ordinal: 3, title: 'Allegro', mode: minor, metre: '2/2'}
+    evidence: {bars: 24, coverage: 0.14, anchor_degrees: {1: 1, 2: 2, 3: 6, 4: 5, 5: 2, 6: 5, 7: 3}}
+    intervals: [1, -1, -1, -1, 1, 1, -2]
+    durations: [1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8, 1/8]
+  - source: {catalog_number: '527', ordinal: 3, title: '', mode: minor, metre: '3/8'}
+    evidence: {bars: 10, coverage: 0.056, anchor_degrees: {2: 4, 4: 1, 6: 1, 7: 4}}
+    intervals: [-5, 1, 1, -1, -1]
+    durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
+  - source: {catalog_number: '529', ordinal: 3, title: '', mode: major, metre: '2/4'}
+    evidence: {bars: 15, coverage: 0.092, anchor_degrees: {1: 2, 2: 2, 4: 3, 5: 4, 6: 3, 7: 1}}
+    intervals: [-2, 3]
+    durations: [1/8, 1/8, 1/4]

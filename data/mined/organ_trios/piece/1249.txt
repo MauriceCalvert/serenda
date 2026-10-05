@@ -1,0 +1,34 @@
+### BWV 526 Allegro  (id 1249)
+metre 2/2 | 172 bars | 3302 notes | 5 streams | durationDoubt 5
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 1369 slots | 1266 filled | occupancy 0.9248 | longest gap 1 @ 0.125
+
+STREAMS
+  5665       A#3-C6    26st  865 notes
+  5669       C2-D4    26st  526 notes
+  5667       C1-D3    26st  526 notes
+  5668       C1-D3    26st  526 notes
+  5666       C3-G#5   32st  859 notes
+
+CURRENCY
+  8th x1330 | quarter x1306 | half x273 | 16th x124 | whole x102 | 0.0417 x64 | d-quarter x30 | d-half x30 | 0.0833 x16 | 0.6250 x11 | 1.1250 x8 | 1.8750 x4 | 5.1250 x2 | 0.8750 x2
+
+TEXTURE
+  crossings 59 | dovetail 9332
+  doubling  none
+
+LANDMARKS
+  climax  C6 b84 (5665)
+  nadir   C1 b16 (5667)
+
+RECURRENCE (50 bar pairs)
+  literal    b4~b89[+0] b6~b163[+0] b7~b23[+0] b79~b119[+0,+0,+0,+0,+0] b80~b120[+0,+0,+0,+0] b81~b121[+0,+0]
+  transposed b1~b2[+3,+3,+3] b3~b5[-3] b7~b36[+5] b7~b144[+12] b11~b13[-3] b11~b132[-2] b13~b132[+1] b14~b49[+5] b23~b36[+5] b23~b144[+12] b30~b150[-7] b36~b144[+7]  (+12 more)
+  exchanged  b16~b93[-7,+5] b29~b143[-12,+12] b33~b91[-5,+7] b33~b147[-12,+12] b34~b92[-5,+7] b34~b148[-12,+12] b35~b149[-12,+12] b38~b152[-12,+12] b40~b154[-12,+12] b42~b156[-12,+12] b73~b117[-7,+5] b81~b125[-7,+5]  (+5 more)
+  loose      b15~b84[+10,+10] b15~b128[+3,+15] b78~b118[+0,+12,+12,+12]
+
+HYGIENE
+  rare duration '0.8750' (2x)
+  rare duration '5.1250' (2x)

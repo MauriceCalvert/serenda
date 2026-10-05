@@ -1,0 +1,55 @@
+# data/mined/organ_trios/subject_length.yaml
+# Subject length per movement, by two instruments. ONSET: the time from voice A's
+# first attack to voice B's entry, read off the notes; an accompanied opening
+# states no length and is skipped WITH ITS REASON. THEME: the corpus's own
+# head-to-answer distance, read off the Tier-2 labels, which also speaks for the
+# movements the onset method must skip. Method: src/analysis/form/subject_span.py.
+# `bars` is the subject library's 4/4 FRAME length (the onset span rounded up) and
+# is the only block brief_resolver_subject_length reads.
+# Regenerable:
+#   python tools/mine_subject_length.py --db <canonical.db> --slice organ_trios
+corpus:
+  schema:      canonical
+  db_label:    canonical.db
+  derivations: [decorate@2.0.0@2026-09-29T22:20:21, inputs@1.1.0@2026-09-29T22:20:21, load@2.0.0@2026-09-29T22:20:21, pin@2.0.0@2026-09-29T22:20:21, quantise@2.0.0@2026-09-29T22:20:21, select@2.0.0@2026-09-29T22:20:21]
+population:
+  slice: organ_trios
+  works_in_slice: 6
+  onset_measured: 0
+  onset_skipped: 6
+  theme_measured: 5
+  theme_overlapping: 2
+caveats:
+  - "A skipped movement is a REAL datum (the notes state no length there), not a failure; the `skipped` rows name which test refused it -- one of the four window tests, or a metre the corpus cannot give one bar length for."
+  - "bars_own_metre is the span divided by the movement's bar length; frame bars are 4/4 bars, so the two disagree for every movement not in 4/4."
+  - "`bars` counts ONLY the onset measurements, so a slice with few of them states few frames. The theme series is reported beside it and is NOT folded in; which series a genre draws from is W7's ruling, not this tool's."
+  - "The `head` row spans the head alone (interpret_theme.HEAD = five intervals, six notes) and is never a subject length. It is read here only to anchor the head-to-answer distance and to test the overlap."
+  - "`theme_entry_overlaps_head` true means the stated answer begins INSIDE the head: a stretto or a mislabelled accompanied opening, and no subject length at all."
+skipped:
+  - [BWV 525, short]
+  - [BWV 526, short]
+  - [BWV 527, short]
+  - [BWV 528, short]
+  - [BWV 529, short]
+  - [BWV 530, short]
+subjects_whole_notes:
+subjects_bars_own_metre:
+bars:
+theme_entry_whole_notes:
+  BWV 525: "3/1"
+  BWV 526: "3/4"
+  BWV 527: "3/1"
+  BWV 529: "0/1"
+  BWV 530: "3/2"
+theme_entry_bars_own_metre:
+  BWV 525: "4/1"
+  BWV 526: "3/4"
+  BWV 527: "8/1"
+  BWV 529: "0/1"
+  BWV 530: "3/2"
+theme_entry_overlaps_head:
+  BWV 525: false
+  BWV 526: true
+  BWV 527: false
+  BWV 529: true
+  BWV 530: false

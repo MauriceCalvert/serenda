@@ -1,0 +1,20 @@
+composer: organ_trios
+pieces: 0
+marginals:
+  melody:
+    tonal: {}
+    rhythm: {}
+  bass:
+    tonal: {}
+    rhythm: {}
+succession:
+  melody:
+    tonal: {}
+    rhythm: {}
+  bass:
+    tonal: {}
+    rhythm: {}
+conversation: {}
+imitation:
+  degree: 0.0
+  bass_sustain: 0.0

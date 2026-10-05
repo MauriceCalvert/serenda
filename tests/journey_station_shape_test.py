@@ -119,8 +119,8 @@ def check_the_route_draw_takes_the_shape() -> None:
     dwell = {"major": {"vi": 0.5, "iii": 0.4}, "minor": {"III": 0.5, "VII": 0.4}}
     wide = JourneyShape(first_area=0.01, tonic_return=0.99)
     route = draw_route(dwell=dwell, home_mode="major", exposition_labels=["I", "V"], tonic="I",
-                       seed=1, salt=0, route_len=2)
+                       seed=1, salt=0, route_lengths=(2,))
     assert {"vi", "iii"} & set(route), f"the historical shape admits a minor excursion: {route}"
     with pytest.raises(AssertionError, match="admits no route"):
         draw_route(dwell=dwell, home_mode="major", exposition_labels=["I", "V"], tonic="I",
-                   seed=1, salt=0, route_len=2, shape=wide)
+                   seed=1, salt=0, route_lengths=(2,), shape=wide)

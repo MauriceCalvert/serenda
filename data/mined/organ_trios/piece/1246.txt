@@ -1,0 +1,36 @@
+### BWV 525  (id 1246)
+metre 3/4 | 64 bars | 1705 notes | 5 streams | durationDoubt 9
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 757 slots | 710 filled | occupancy 0.9379 | longest gap 11 @ 23.3125
+
+STREAMS
+  5650       B3-C6    25st  489 notes
+  5654       D#2-C#4   22st  242 notes
+  5652       D#1-C#3   22st  242 notes
+  5653       D#1-C#3   22st  242 notes
+  5651       D#3-G5    28st  490 notes
+
+CURRENCY
+  16th x781 | 8th x714 | quarter x120 | half x47 | 0.3125 x15 | 0.0208 x8 | d-half x5 | 0.5625 x4 | 32nd x4 | d-quarter x3 | 0.8125 x2 | 0.0417 x2
+
+TEXTURE
+  crossings 18 | dovetail 3812
+  doubling  none
+
+LANDMARKS
+  climax  C6 b11 (5650)
+  nadir   D#1 b4 (5652)
+
+RECURRENCE (7 bar pairs)
+  transposed b9~b25[-5,+7,+7,+7]
+  exchanged  b12~b44[-12,+12] b24~b56[-7,+5] b28~b60[-7,+5]
+  loose      b19~b52[-2,-2,-2,-2] b20~b51[+0,+12,+12,+12] b29~b61[-7,+5]
+
+HYGIENE
+  rare duration '0.0417' (2x)
+  rare duration '0.8125' (2x)
+  stranded onset at 23 (4 grid units clear)
+  stranded onset at 24 (12 grid units clear)
+  stranded onset at 47 (4 grid units clear)

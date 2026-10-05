@@ -26,7 +26,7 @@ from common.constants import (
 from brief.brief_resolver_episode import resolve_episode_idiom, resolve_episode_sequences
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_recorded import assert_recorded_agree
-from brief.brief_slice import slice_name
+from brief.brief_slice import journey_slice, slice_name
 from brief.brief_resolver_texture import resolve_texture
 from brief.brief_formation_keys import project_formation_keys
 from brief.brief_resolver_genre import GenreResolution, resolve_genre, resolved_harmonic_rhythm
@@ -344,7 +344,7 @@ def resolve(
         composition_model=genre.composition_model,
         schedule_type=str(merged.get("schedule_type", "")),
         register_slice=str(merged.get("register_slice", "")),
-        device_grammar=slice_name(merged=merged, key="device_grammar"),
+        device_grammar=slice_name(merged=merged, key="device_grammar"), journey_shape=journey_slice(merged=merged),
         cadence_vocabulary=slice_name(merged=merged, key="cadence_vocabulary"),
         plan_models=str(merged.get("plan_models", "")),
         line_engine=str(merged.get("line_engine", "")),

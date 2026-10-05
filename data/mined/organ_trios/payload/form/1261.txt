@@ -1,0 +1,30 @@
+### Piece 1261  (piece_id 1261)
+key G major | metre 2/2 | 77 bars | 3165 notes | 5 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       0.0208  36.5   27:25  0.52  31-81      G      
+b5  -8       16th    43.2   46:30  0.63  33-81      A      
+b9  -12      16th    40.5   42:26  0.64  31-79      B      
+b13 -16      32nd    45.0   38:31  0.73  30-79      G      
+b17 -20      0.0260  43.0   26:31  0.62  26-77      D      
+b21 -24      0.0260  40.2   35:31  0.54  24-79      C      
+b25 -28      16th    39.5   40:31  0.5   30-81      A      
+b29 -32      32nd    43.5   43:32  0.63  38-79      E      
+b33 -36      0.0260  33.0   38:21  0.61  28-83      E      
+b37 -40      16th    32.0   40:16  0.6   28-81      E      
+b41 -44      0.0260  39.8   59:23  0.54  30-83      A      
+b45 -48      0.0260  42.8   30:27  0.55  28-81      G      
+b49 -52      16th    40.2   58:16  0.84  24-79      E      
+b53 -56      0.0208  40.8   52:27  0.5   24-79      C      
+b57 -60      0.0208  48.0   51:32  0.71  30-81      G      
+b61 -64      16th    47.8   45:32  0.82  33-83      A      
+b65 -68      0.0260  40.5   47:26  0.7   26-81      F#     
+b69 -72      16th    42.5   44:27  0.71  31-76      B      
+b73 -76      0.0260  45.2   46:30  0.74  26-79      F#     
+b77 -77      16th    7.2    9:5    0.56  26-76      D      
+
+TONAL PATH (bass-root per 4-bar window): G A B G D C A E E E A G E C G A F# B F# D
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.

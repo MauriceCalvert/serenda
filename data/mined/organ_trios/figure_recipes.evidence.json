@@ -1,0 +1,116 @@
+{
+ "F.arpeggio": {
+  "confusion": {
+   "F.arpeggio": 75,
+   "unclaimed": 11,
+   "F.scale": 5,
+   "V.neighbour": 4,
+   "F.osc_axis": 3,
+   "F.hold": 1,
+   "F.suspension": 0,
+   "F.trill": 0
+  }
+ },
+ "F.scale": {
+  "confusion": {
+   "F.scale": 66,
+   "unclaimed": 15,
+   "V.neighbour": 8,
+   "F.osc_axis": 3,
+   "F.arpeggio": 3,
+   "F.hold": 2,
+   "F.trill": 2,
+   "V.turn": 1,
+   "F.suspension": 0
+  }
+ },
+ "F.trill": {
+  "confusion": {
+   "F.trill": 57,
+   "unclaimed": 24,
+   "V.neighbour": 7,
+   "F.suspension": 5,
+   "F.scale": 3,
+   "F.osc_axis": 1,
+   "F.hold": 1,
+   "V.turn": 1,
+   "F.arpeggio": 0
+  }
+ },
+ "F.osc_axis": {
+  "confusion": {
+   "F.osc_axis": 66,
+   "unclaimed": 18,
+   "F.scale": 7,
+   "V.neighbour": 4,
+   "F.arpeggio": 2,
+   "F.trill": 2,
+   "F.hold": 1,
+   "F.suspension": 0
+  }
+ },
+ "V.turn": {
+  "confusion": {
+   "V.turn": 61,
+   "unclaimed": 18,
+   "F.scale": 12,
+   "F.suspension": 6,
+   "F.trill": 2,
+   "F.hold": 1
+  }
+ },
+ "V.neighbour": {
+  "confusion": {
+   "V.neighbour": 41,
+   "unclaimed": 30,
+   "F.scale": 11,
+   "F.trill": 4,
+   "F.suspension": 4,
+   "F.osc_axis": 3,
+   "F.arpeggio": 3,
+   "F.hold": 3
+  }
+ },
+ "F.hold": {
+  "confusion": {
+   "F.hold": 62,
+   "unclaimed": 20,
+   "F.scale": 7,
+   "V.neighbour": 5,
+   "F.trill": 2,
+   "F.arpeggio": 2,
+   "F.osc_axis": 1,
+   "F.suspension": 1,
+   "V.turn": 0
+  }
+ },
+ "F.suspension": {
+  "confusion": {
+   "unclaimed": 26,
+   "V.neighbour": 25,
+   "F.suspension": 22,
+   "F.trill": 11,
+   "V.turn": 5,
+   "F.scale": 5,
+   "F.hold": 4,
+   "F.arpeggio": 2,
+   "F.osc_axis": 1
+  }
+ },
+ "F.subject": {
+  "confusion": {}
+ },
+ "_global": {
+  "coverage": {
+   "covered_cells": 3346,
+   "residue_cells": 0,
+   "coverage_pct": 100,
+   "residue_figures": {}
+  },
+  "subdivision_pieces": {
+   "8": 4,
+   "16": 2
+  },
+  "note": "currency is subdivision-relative; condition it on the target piece's dominant subdivision (see subdivision_pieces)."
+ }
+}

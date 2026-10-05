@@ -12,7 +12,14 @@ humanisation_intensity: 0.4
 default_affect:      Freude
 metre:               [4, 4]
 voice_count:         3
-device_grammar:      inventions
+# Its DEVELOPMENT from Bach's organ-trio finales (BWV 525-530 third movements; the first movements' subjects are
+# unmeasurable -- their answers overlap the head): the episodes between entries about twice the inventions' in
+# subject lengths (his ruling 2026-10-05, design_fortspinnung.md S8.8-S8.9). Its KEY-PLAN layout stays the
+# inventions' (`journey_shape:`): the finales read their exposition as 2% of the piece, a station artefact.
+device_grammar:      organ_trios
+journey_shape:       inventions
+# Longer episodes, the same entries: 40-50 bars (his ruling 2026-10-05; was the imitative default 30-40).
+body_bars_range:     [40, 50]
 subject_length_bars: 1
 inversion_distances: [7, 7]
 invertible:          true

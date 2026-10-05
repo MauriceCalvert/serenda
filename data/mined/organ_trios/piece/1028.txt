@@ -1,0 +1,47 @@
+### BWV 528 3.Un poco allegro  (id 1028)
+metre 3/8 | 97 bars | 1427 notes | 3 streams | durationDoubt 432
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.041667 wn | 865 slots | 819 filled | occupancy 0.9468 | longest gap 2 @ 0.0417
+
+STREAMS
+  4754       A3-C6    27st  583 notes
+  4756       D2-C4    22st  290 notes
+  4755       D3-G5    29st  554 notes
+
+CURRENCY
+  0.0417 x838 | 8th x242 | 32nd x63 | 16th x46 | dd-8th x33 | 0.0833 x32 | quarter x31 | 0.0234 x23 | 0.0208 x21 | 0.1667 x21 | 0.0229 x11 | 0.0187 x8 | 0.0469 x8 | 0.0156 x7 | d-quarter x6 | 0.0146 x4 | 0.0167 x4 | 0.0271 x3 | 0.0250 x3 | 0.0813 x3 | 0.0896 x2 | d-8th x2 | 0.0083 x1 | 0.1021 x1 | 0.0854 x1 | 0.1125 x1 | 0.1042 x1 | 0.0771 x1 | 0.0292 x1 | 0.1167 x1 | 0.0750 x1 | 0.0792 x1 | 0.1292 x1 | 0.0125 x1 | 0.0875 x1 | 0.0708 x1 | 0.1000 x1 | 0.1208 x1
+
+TEXTURE
+  crossings 38 | dovetail 2689
+  doubling  none
+
+LANDMARKS
+  climax  C6 b32 (4754)
+  nadir   D2 b37 (4756)
+
+RECURRENCE (13 bar pairs)
+  literal    b29~b93[+0,+0]
+  transposed b2~b4[-2] b3~b35[-2] b46~b70[+2,+2]
+  exchanged  b10~b69[-7,+5] b12~b71[-7,+5] b21~b80[-12,+0] b23~b82[-12,+0] b24~b83[-12,+0] b25~b84[-12,+0] b26~b85[-12,+0] b27~b86[-12,+0] b89~b94[-12,+12]
+
+HYGIENE
+  rare duration '0.0083' (1x)
+  rare duration '0.0125' (1x)
+  rare duration '0.0292' (1x)
+  rare duration '0.0708' (1x)
+  rare duration '0.0750' (1x)
+  rare duration '0.0771' (1x)
+  rare duration '0.0792' (1x)
+  rare duration '0.0854' (1x)
+  rare duration '0.0875' (1x)
+  rare duration '0.0896' (2x)
+  rare duration '0.1000' (1x)
+  rare duration '0.1021' (1x)
+  rare duration '0.1042' (1x)
+  rare duration '0.1125' (1x)
+  rare duration '0.1167' (1x)
+  rare duration '0.1208' (1x)
+  rare duration '0.1292' (1x)
+  rare duration 'd-8th' (2x)

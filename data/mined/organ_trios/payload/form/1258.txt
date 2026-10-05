@@ -1,0 +1,51 @@
+### Piece 1258  (piece_id 1258)
+key C major | metre 2/4 | 163 bars | 3086 notes | 5 voices
+  (home key STATED by the corpus on catalogue authority -- read it as given, not inferred from the bass path)
+  (no tempo: the corpus drops it entire -- 111,497 events changing inside 82% of movements is a sequencer's rubato, not a fact about the piece)
+  (metre is the INITIAL signature, changes are unrecorded -- watch for a currency/feel/register shift)
+
+window        curr    n/bar  treb:bass  homo  reg(lo-hi)  bassPC
+b1  -4       32nd    13.8   19:12  0.42  36-81      C      
+b5  -8       32nd    19.2   25:11  0.6   31-84      G      
+b9  -12      32nd    19.5   20:11  0.64  26-83      D      
+b13 -16      16th    18.8   17:14  0.53  31-79      G      
+b17 -20      16th    17.5   17:11  0.55  31-81      G      
+b21 -24      16th    19.0   29:12  0.45  35-79      D      
+b25 -28      16th    19.0   20:11  0.65  29-76      A      
+b29 -32      16th    14.0   24:5   0.5   24-72      C      
+b33 -36      16th    25.5   18:24  1.0   36-84      D      
+b37 -40      16th    19.8   24:12  0.67  26-81      F      
+b41 -44      16th    19.0   19:10  0.7   33-81      A      
+b45 -48      32nd    19.0   18:10  0.54  35-84      D      
+b49 -52      16th    19.2   23:13  0.43  28-83      E      
+b53 -56      16th    17.5   17:12  0.41  35-81      C      
+b57 -60      16th    13.5   13:8   0.59  31-79      B      
+b61 -64      16th    20.5   24:14  0.67  24-76      C      
+b65 -68      16th    18.8   20:14  0.4   31-76      B      
+b69 -72      32nd    19.8   18:12  0.6   26-76      D      
+b73 -76      16th    14.8   22:11  0.5   31-82      G      
+b77 -80      16th    22.0   20:14  0.69  28-83      E      
+b81 -84      16th    15.0   16:8   0.6   39-81      D#     
+b85 -88      16th    26.0   21:23  1.0   35-77      D      
+b89 -92      32nd    21.8   20:17  0.6   26-82      D      
+b93 -96      32nd    19.0   30:9   0.57  37-82      D      
+b97 -100     16th    19.2   13:12  0.46  36-74      E      
+b101-104     16th    19.0   23:11  0.65  31-69      A      
+b105-108     16th    21.0   24:13  0.71  26-79      D      
+b109-112     16th    21.5   19:14  0.68  34-82      D      
+b113-116     16th    19.2   26:11  0.58  29-77      F      
+b117-120     32nd    18.2   20:10  0.43  36-77      C      
+b121-124     16th    21.8   24:17  0.67  41-84      G      
+b125-128     16th    21.2   7:16   0.5   35-81      D      
+b129-132     16th    19.2   29:8   0.72  26-82      D      
+b133-136     32nd    18.2   19:11  0.57  32-82      G#     
+b137-140     32nd    19.8   25:11  0.64  33-84      A      
+b141-144     16th    18.2   16:13  0.44  28-81      E      
+b145-148     16th    18.2   17:13  0.41  31-79      B      
+b149-152     16th    16.5   18:10  0.78  30-81      F#     
+b153-156     16th    18.8   17:14  0.53  31-79      G      
+b157-160     16th    17.5   20:11  0.55  35-81      C      
+b161-163     16th    12.0   5:9    0.5   24-72      C      
+
+TONAL PATH (bass-root per 4-bar window): C G D G G D A C D F A D E C B C B D G E D# D D D E A D D F C G D D G# A E B F# G C C
+CADENCES and THEMATIC RETURNS are NOT in this digest: the heuristics that used to assert them here were measured uncalibrated and deleted (#0257, #0259). Read `tier2/<id>.txt` instead -- the corpus states both, with the method and confidence behind each.
