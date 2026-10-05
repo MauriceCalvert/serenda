@@ -1282,3 +1282,42 @@ FRAGEN design: the planner first, then S8.5's construction on it.
 root on vii° is admissible where the uppers treat its fifth (8.5.4); (3) everything 8.5.16 lists. The rest of S8.5's
 rulings (Q1-Q5), the plan-fidelity checks (Stage F, report mode) and S0's idiom route and miners stand and are on
 master; the first port stays on `s/fragen-pass-record` as he approved it on 2026-10-05.
+
+### 8.8 Longer organ-trio episodes -- the measured starting point of the next design (2026-10-05, late)
+
+His direction past S1a's wall (8.7): the planner's organ-trio episodes as long as Bach's. Measured here, not built.
+
+**How long Bach's are** (`output/fragen/design_scratch/bach_episodes.json`, MIDDLE episodes, the census the idiom
+miners read; whole notes = bars x metre, subject lengths = bars / the movement's subject bars):
+
+| population | episodes | whole notes p25 / p50 / p75 | subject lengths p25 / p50 / p75 |
+|---|---|---|---|
+| organ trios (BWV 525-530) | 39 | 6.0 / 9.0 / 16.0 | 2.0 / 6.0 / 9.0 |
+| trio sonatas | 15 | 5.5 / 9.0 / 15.0 | 1.1 / 1.6 / 6.0 |
+| sinfonias | 40 | 1.25 / 1.7 / 3.25 | 1.0 / 1.5 / 2.5 |
+| WTC 4-voice fugues | 73 | 1.0 / 2.5 / 3.75 | 0.7 / 1.25 / 2.2 |
+
+Ours (the 51 screen episodes): 2-5 whole-note bars on a one-bar subject -- organ trio median 3 (2-5), i.e. a THIRD of
+Bach's organ-trio episode in time and half of it in subject lengths. The sinfonia and fugue4 episodes are already in
+Bach's range: the gap is the organ trio's (and the trio sonata's, whose population is small, n = 15).
+
+**Why they are short** (the root, read from the code): `organ_trio.yaml` (like `trio_sonata.yaml`) names
+`device_grammar: inventions`, so its development panels, their lengths and its journey shape are the INVENTIONS'
+(`planner.development_draw.load_panel_corpus`, `composition_model.imitative`'s journey shape): invention-sized
+episodes (p50 3.25 of their own bars) on a trio.
+
+**The route** (each step his to approve): (1) define an `organ_trios` population (BWV 525-530 movements, as
+`tools/fortspinnung/bach_episodes.py` already selects them) and mine its device-grammar slice with the analysis engine
+(`tools/analyse.cmd` / the banalyser: grammar, panel layout, walk panels, journey) into `data/mined/organ_trios/`;
+(2) point `organ_trio.yaml`'s `device_grammar` at it; (3) the S8.5 construction (seat plan, models, walk) on the
+longer episodes, S1a re-run first.
+
+**Questions for him before step 1:**
+- Q-L1 NORMALISE how? Bach's panels are counted in their own short bars (2/4, 3/8, 3/4); our complex is a one-bar 4/4
+  subject. By WHOLE NOTES (median 9 bars of ours) or by SUBJECT LENGTHS (median 6 bars of ours)? Recommended: subject
+  lengths -- the episode is heard against the subject's span, and it keeps the trio's proportions whatever the metre.
+- Q-L2 The piece gets LONGER: seven episodes of ~6 bars instead of ~3 add ~20 bars (34-39 -> ~55-60 bars), or the
+  plan keeps its length and drops entries. Recommended: longer pieces -- Bach's organ-trio movements are long
+  (BWV 525-530: 100-200 short bars), and his rulings so far keep every planned entry.
+- Q-L3 The trio sonata too? Its population is 15 episodes; recommended: the same slice question, after the organ
+  trio is heard.
