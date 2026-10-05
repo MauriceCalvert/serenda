@@ -41,6 +41,15 @@ _BLOCK_VOICE_COUNT: int = 2
 _REFUSAL: str = "the fixture body refuses every piece"
 
 
+def _draws_no_subject(resolved: ResolvedBrief) -> bool:
+    """Whether the genre's seed draw states no subject. A Form that sets a GIVEN tune refuses to draw at all
+    without one pinned (the cantus variation); it is not subjectless either way, so it is passed over."""
+    try:  # lawcheck: L001 test code: a genre that refuses an unpinned draw is a probe result, not a failure
+        return get_model(resolved.composition_model).generate_pair(brief=resolved, tracer=NULL_TRACER) is None
+    except AssertionError:
+        return False
+
+
 def _subjectless_brief() -> dict:
     """The first roster genre whose seed draw states no subject (its model's pair is None), as a
     brief dict. Chosen by that property, never by name (M010): the check below asserts the piece
@@ -49,8 +58,7 @@ def _subjectless_brief() -> dict:
         brief_dict: dict = {"genre": genre, "home_key": _HOME_KEY, "seed": _SEED}
         resolved: ResolvedBrief = resolve(
             genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
-        if get_model(resolved.composition_model).generate_pair(
-                brief=resolved, tracer=NULL_TRACER) is None:
+        if _draws_no_subject(resolved):
             return brief_dict
     assert False, "no roster genre states no subject; this test needs one to compose"
 

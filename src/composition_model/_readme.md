@@ -29,6 +29,7 @@ branch in the pipeline.
   subclasses the imitative model for its MATERIAL (the generated subject) and replaces its
   TREATMENT; the derivation, its feasibility gate and its falsifiable invariant live in the
   `canon/` package.
+- `cantus_variation.py` — `CantusVariationModel`: the cantus variation, the `partite` genre (docs/Tier3_Design/partite_genre.md S11). A GIVEN tune (an imported subject, pinned by the brief) stated whole once per variation in one key; each variation its own setting -- the tune's side, a walking line (quavers, or the answering syncopated rhythm), the tune ornamented -- over its own harmonisation, planned beat by beat. `cantus_variation_rows.py` the ladder and each variation's harmonisation (the tune's own, `subject_dcp_import.admitting_skeletons(tune_raises=True)`); `cantus_beat_grid.py` the beat-rate grid (every beat's chord holds the tune's note); `cantus_variation_render.py` the tune's seat and the walks (`accompany.accompany_line.solve_line`, falling through each phrase); `cantus_answer_rhythm.py` the answering rhythm; `cantus_ties.py` the prepared ties; `cantus_ornament.py` the ornamented tune with Bach's coloratura run.
 - `canon_engine_model.py` — `CanonEngineModel`: the general canon engine (canon_engine.md), a
   sibling of `canon` that composes one generator by a cell search and mints its images; its
   harmonic grid is inferred from the solved notes. Serves `canon_engine` and the `canon_fifth`,

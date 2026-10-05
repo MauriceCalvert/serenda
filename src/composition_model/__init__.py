@@ -10,6 +10,7 @@ not an edit to any orchestrator.
 
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.canon_model import CanonModel
+from composition_model.cantus_variation import CantusVariationModel
 from composition_model.canon_engine_model import CanonEngineModel
 from composition_model.device_schedule_model import DeviceScheduleModel
 from composition_model.imitative import ImitativeModel
@@ -31,6 +32,9 @@ MODELS: dict[str, CompositionModel] = {
         # The canon Form (finding #0136): the ONE model whose second voice is not
         # composed but DERIVED from the first by a fixed distance and interval.
         CanonModel(),
+        # The cantus variation Form (docs/Tier3_Design/partite_genre.md): a GIVEN tune stated whole once per
+        # variation in one key, the setting -- side, line, harmonisation, ornament -- changed each time.
+        CantusVariationModel(),
         # The general canon ENGINE (canon_engine.md, Stage 2): a SIBLING of `canon`
         # through the migration -- composes one generator by a cell search and mints its
         # images. Auditioned against `canon` by ear; the old treatment retires only when

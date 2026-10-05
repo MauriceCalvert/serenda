@@ -61,6 +61,10 @@ forms:
   # surface as the shipped `canon` Form (the subject's own cells), auditioned against it.
   canon_engine:
     legal_idioms: [dialogue]
+  # The cantus variation Form (docs/Tier3_Design/partite_genre.md): a GIVEN tune stated whole once per variation,
+  # the setting changed each time; its lines are counterpoint against the tune, the dialogue surface.
+  cantus_variation:
+    legal_idioms: [dialogue]
   # `arioso` left with its engine (T1), for the same reason as `fortspinnung` above:
   # a periodic genre declaring it would fall through to the plain gait unannounced. It left
   # VALID_IDIOMS 2026-09-15 (#0375).
@@ -143,6 +147,9 @@ occasions:
   # canon occasion beside the shipped `canon` treatment through the migration -- both compose so
   # the operator ranks the engine by ear (design section 11). Not the default until the engine wins.
   canon:     {group: imitative, default_form: canon, legal_forms: [canon, imitative, canon_engine], default_idiom: dialogue}
+  # The partite (partite_genre.md; Bach's Partite diverse): an imported tune stated whole N times, each a
+  # different setting. Its own Form: the tune is given and never developed.
+  partite:   {group: imitative, default_form: cantus_variation, legal_forms: [cantus_variation], default_idiom: dialogue}
   sinfonia:  {group: imitative, default_form: imitative, legal_forms: [imitative], default_idiom: dialogue, charter_blocked: true}
 
   # --- dance (members-as-occasions, ruling S1.5) ----------------------------

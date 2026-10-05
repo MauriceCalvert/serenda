@@ -234,7 +234,8 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | imitative | subject / imitation | ✅ | `composition_model/imitative.py` |
 | figuration | progression / continuous figure | ✅ | `composition_model/figuration.py` (+ `figuration_*` families) |
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
-| variation | fixed ground / fresh surface | ✅ | `composition_model/variation.py` |
+| variation | fixed ground / fresh surface | ⬜ | **deleted at D3** (vm_migration.md S5.6a records its restore line) |
+| cantus_variation | a GIVEN tune stated whole / a fresh setting each time | ✅ | `composition_model/cantus_variation.py` -- the `partite` genre (partite_genre.md) |
 | sectional | block contrast & return | ⬜ | — (design notes: toccata_notes.md, fantasia_notes.md) |
 | ritornello | recurring frame / travelling episodes | ⬜ | **CUT 2026-09-02** (rename_hygiene.md Phase 3): no genre ever selected it and its `src/grammar/` engine had no other consumer, so the Form, its grammar engine and `data/grammars/ritornello/` were removed entire. Design survives in bwv1054_genre.md / bwv1054_grammar.md for a future rebuild |
 

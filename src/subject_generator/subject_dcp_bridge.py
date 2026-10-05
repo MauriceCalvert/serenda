@@ -84,6 +84,14 @@ def resolve_slots(
     return tuple(slots)
 
 
+def numeral_root_degree(numeral: str) -> int:
+    """The root degree of a skeleton slot *numeral* (the DCP vocabulary), for a Form that plans a grid from a
+    skeleton (`composition_model.cantus_beat_grid`)."""
+    assert numeral in _ROMAN_ROOT_DEGREE, (
+        f"skeleton numeral {numeral!r} is not in the DCP vocabulary {sorted(_ROMAN_ROOT_DEGREE)}")
+    return _ROMAN_ROOT_DEGREE[numeral]
+
+
 def arrival_degrees_for(numeral: str) -> frozenset[int]:
     """The degrees a composed subject may ARRIVE on over the skeleton slot *numeral*: that slot's
     diatonic triad (I -> {1,3,5}, V -> {5,7,2}; sg_engaging_subjects_solution.md 4.2 step 4). The minor

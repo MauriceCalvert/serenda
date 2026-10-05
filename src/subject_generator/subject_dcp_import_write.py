@@ -15,6 +15,7 @@ and a stem must not move when a later import is added beside it.
 import logging
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -39,6 +40,12 @@ def import_stem(*, name: str, rank: int) -> str:
     return f"{IMPORT_STEM_PREFIX}_{name}_{rank:02d}"
 
 
+def _own_stem(name: str) -> re.Pattern[str]:
+    """Exactly the stems one import writes. A PREFIX match also took every other import whose name
+    extends this one: re-importing `scarborough` deleted `scarborough_p1`'s rows."""
+    return re.compile(rf"{IMPORT_STEM_PREFIX}_{re.escape(name)}_\d{{2,}}")
+
+
 def existing_rows(*, frame_dir: Path, name: str) -> tuple[list[DcpSubjectResult], list[str]]:
     """The frame's already-committed imports, minus every row of *name*, rebuilt as (results,
     their own stems). Empty when the frame folder holds no manifest yet."""
@@ -47,8 +54,8 @@ def existing_rows(*, frame_dir: Path, name: str) -> tuple[list[DcpSubjectResult]
         return [], []
     manifest: dict = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
     rows: list[dict] = list(manifest.get("subjects") or [])
-    keep: list[dict] = [r for r in rows if not str(r.get("stem", "")).startswith(
-        f"{IMPORT_STEM_PREFIX}_{name}_")]
+    own: re.Pattern[str] = _own_stem(name)
+    keep: list[dict] = [r for r in rows if not own.fullmatch(str(r.get("stem", "")))]
     _logger.info("%s: %d existing row(s), %d kept beside this import",
                  path, len(rows), len(keep))
     return ([result_from_survivor(row=row, frame=manifest["frame"]) for row in keep],

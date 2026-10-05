@@ -208,6 +208,13 @@ genre may omit them.
   (`imitative/imitative_journey.py`), while `device_schedule` and `prelude_arch` return the tonic alone
   because their `plan_spine` owns the key journey. A `--key_journey` brief flag overrides.
 
+### Cantus variation Form (`form: cantus_variation`) — the partite
+
+- The genre sets a GIVEN tune: the brief must name `subject_library: imported` and `subject_stem`, and the
+  tune's own `metre` and `subject_length_bars`; the Form refuses a drawn subject. The ladder of six
+  variations is the Form's (`cantus_variation_rows.LADDER`); `tempo:` is pinned (100) for the finale's
+  runs (docs/Tier3_Design/partite_genre.md S11).
+
 ### Canon Form (`form: canon`) — the lock
 
 - `canon` — the mapping `{distance_bars, interval_semitones}` that *is* the canon:

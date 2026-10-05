@@ -1,0 +1,34 @@
+# The PARTITE (docs/Tier3_Design/partite_genre.md; Bach's own title, "Partite diverse"): a GIVEN tune -- any
+# monophonic tune the operator imports (tools/dcp_subject_import.py, then `--invertible false --level semiquaver`
+# for its certified running lines) -- stated whole once per variation in one key, each variation a different
+# setting: the tune's side, the line's speed, the harmonisation, and on the last the tune itself ornamented.
+# His shape answers 2026-10-05: partita, ornamented/florid, any tune. "Loosen up, it's a party trick."
+#
+# The tune is PINNED, never drawn: a brief names `subject_library: imported` and `subject_stem`, and the Form
+# refuses a piece without one. metre and subject_length_bars below are the brief's to override (the tune's own).
+occasion:            partite
+form:                cantus_variation
+idiom:               dialogue
+humanisation_intensity: 0.4
+default_affect:      Freude
+# A song tune's walking pace, not the affect's: at the drawn 132 the finale's demisemiquaver runs went by at 17 notes a
+# second. 100 also gives Scarborough's six statements about 1'30" (the operator, 2026-10-05: "a bit longer, maybe 1m30").
+tempo:               100
+metre:               [4, 4]
+voice_count:         2
+consort:             harpsichord
+subject_length_bars: 4
+invertible:          false
+inversion_distances: [7]
+stretto:             none
+opening_degree:      1
+harmonic_rhythm:     bar
+scope:               short
+subject_modulates:   false
+# Every variation runs into the next without a halt, and the piece closes once, on a real Bach final
+# (`final_running_subdivision`) keeping the quaver motion of the last variation.
+continuous_flow:     true
+base_subdivision:    8
+opening_octave:      4
+answer_interval:     8
+archetype_bias:      [scalar, sequence, triadic]

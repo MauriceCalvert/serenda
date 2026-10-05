@@ -18,6 +18,7 @@ from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line
 from canon.canon_free_neighbours import nearest_pos
 from common.domain import HarmonicGrid
 from register.skeleton import key_pos_midi
+from theory.grid_harmony import slot_at
 from weave.weave_note import Placed
 
 from accompany.accompany_frame import KeyArea, clear_seat, false_relations, seat_at
@@ -36,6 +37,10 @@ class Voicing:
     below: frozenset[int]
     third: bool
     common_tones: bool = False   # a repeated pitch is a held common tone (the support), never on a walking line
+    # Judge the false relation over each note's whole SLOT, not only while the other notes sound with it: the
+    # cantus variation's walk under a tune that raises a degree mid-slot (Scarborough's B natural over V), where a
+    # B-flat a beat away is the clash Bob named. False keeps the trio continuo's walk exactly as it was.
+    slot_relations: bool = False
 
 
 @dataclass(frozen=True)
@@ -48,6 +53,17 @@ class AreaGrid:
     pulls: tuple[bool, ...]
     hard: tuple[bool, ...]
     sounds: tuple[bool, ...]
+    # Per onset, further degrees the line may not sound there, set by the grid's CALLER (the cantus variation's walk:
+    # a note tied over a beat must be a tone of that beat's chord, and a beat under a tune's passing note must be
+    # consonant with it; Bob 2026-10-05). None for the whole grid is every grid before it.
+    avoid: tuple[frozenset[int], ...] | None = None
+
+
+def _avoids(*, over: list[Placed], g: AreaGrid, v: Voicing, area: KeyArea, grid: HarmonicGrid) -> list[frozenset[int]]:
+    """Per onset, the degrees a false relation forbids: over the note's own span, or over its whole slot."""
+    return [false_relations(over=over, onset=o, end=o + d, key=area.key, grid=grid) if not v.slot_relations else
+            false_relations(over=over, onset=slot_at(grid=grid, onset=o).start, end=slot_at(grid=grid, onset=o).end,
+                            key=area.key, grid=grid) for o, d in zip(g.onsets, g.durations)]
 
 
 def _base0(*, key: str, anchor: int) -> int:
@@ -86,8 +102,8 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
     free = FreeGrid(onsets=g.onsets + (area.end,), durations=g.durations + (g.durations[-1],),
                     figures=tuple(None if m is None else pl(m) for m in seats) + (pl(close_midi),),
                     hard=g.hard + (False,),
-                    avoid=tuple(false_relations(over=over, onset=o, end=o + d, key=area.key, grid=grid)
-                                for o, d in zip(g.onsets, g.durations)) + (knot_avoid,),
+                    avoid=tuple(a | b for a, b in zip(_avoids(over=over, g=g, v=v, area=area, grid=grid),
+                                                      g.avoid or (frozenset(),) * len(g.onsets))) + (knot_avoid,),
                     beats=_beat_pairs(g.onsets + (area.end,), Fraction(1, metre[1])))
     line = FreeLine(voice=v.part, prov=v.prov, key=area.key, base0=base0, below=v.below, local_key=area.key,
                     open_pl=pl(open_midi), close_pl=pl(close_midi), soft_close=True, common_tones=v.common_tones,

@@ -85,3 +85,13 @@ def check_a_reimport_replaces_only_its_own_rows(tmp_path, committed) -> None:
 def check_existing_rows_are_empty_before_any_import(tmp_path) -> None:
     kept, stems = existing_rows(frame_dir=tmp_path, name="alpha")
     assert (kept, stems) == ([], [])
+
+
+def check_a_reimport_keeps_an_import_whose_name_extends_its_own(tmp_path, committed) -> None:
+    """Must REJECT the old prefix drop: re-importing `alpha` deleted `alpha_p1`'s rows, whose stems start with
+    `import_alpha_` too (2026-10-05)."""
+    results, frame = committed
+    extended = _write(tmp_path, results[:2], frame, "alpha_p1")
+    _write(tmp_path, results[:1], frame, "alpha")
+    _write(tmp_path, results[:1], frame, "alpha")
+    assert set(extended) <= set(_stems_in(tmp_path)), "re-importing alpha deleted alpha_p1's rows"

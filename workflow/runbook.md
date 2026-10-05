@@ -921,6 +921,16 @@ then compose on the one you like:
 .venv\Scripts\python.exe tools\compose.py --genre invention --seed 1000 --subject-library imported --subject import_mine_00
 ```
 
+**A partite on your tune** (docs/Tier3_Design/partite_genre.md): import it into the LINE frame
+(`--invertible false`; `--harmonic-rhythm half_bar` when its last bar closes 2-1 inside one bar), then
+compose with a brief naming `genre: partite`, the tune's `metre`, `subject_length_bars`,
+`subject_library: imported` and `subject_stem: import_<name>_00` (only the tune is read; the partite
+composes every line itself):
+
+```
+.venv\Scripts\python.exe tools\compose.py ..\_prompts\scarborough8_partite.brief.yaml --seed 1000 --out output\partite
+```
+
 The imported tree is PIN-ONLY (no blind seed draw reaches it) and it ACCUMULATES, so a second
 import does not disturb the first and a re-sweep of the committed library cannot delete either.
 Re-importing the same `--name` replaces its own rows and nothing else.

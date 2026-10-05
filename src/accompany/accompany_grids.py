@@ -30,11 +30,12 @@ def _steps(*, area: KeyArea, unit: Fraction) -> tuple[tuple[Fraction, ...], tupl
     return tuple(onsets), tuple(min(unit, area.end - o) for o in onsets)
 
 
-def walk_grid(*, area: KeyArea, grid: HarmonicGrid, beat: Fraction) -> AreaGrid:
+def walk_grid(*, area: KeyArea, grid: HarmonicGrid, beat: Fraction, unit: Fraction = WALK_UNIT) -> AreaGrid:
     """Steady 8ths: a hard chord tone on every beat (the walk outlines its chord, leaping where its steps cannot reach
     the next tone, Bach's "leaps at the harmony"), the 8th between free to pass; a pull to the root at each attack
-    where a harmony begins."""
-    onsets, durations = _steps(area=area, unit=WALK_UNIT)
+    where a harmony begins. A *unit* of a beat walks in crotchets, every attack a chord tone (the cantus variation's
+    bass under an ornamented tune, BWV 622's pedal); the default is the trio continuo's 8ths, unchanged."""
+    onsets, durations = _steps(area=area, unit=unit)
     changes: tuple[bool, ...] = tuple(slot_at(grid=grid, onset=o).start == o for o in onsets)
     return AreaGrid(onsets=onsets, durations=durations, pulls=changes,
                     hard=tuple(o % beat == 0 or change for o, change in zip(onsets, changes)),

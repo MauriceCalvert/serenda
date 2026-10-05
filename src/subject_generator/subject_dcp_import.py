@@ -43,6 +43,7 @@ from subject_generator.subject_dcp_pool import enumerate_sweep_skeletons
 from subject_generator.subject_dcp_result_rank import rank_countersubjects
 from subject_generator.subject_dcp_search import DcpSubjectResult, evaluate_pair
 from counterpoint.gesture_legal import arrives
+from subject_generator.subject_dcp_tune_raises import keeps_tune_raises
 from subject_generator.subject_import_spelling import SpellingFault, spelling_faults
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_import")
@@ -106,7 +107,7 @@ def holds_its_onsets(*, subject: Subject, skeleton: tuple[str, ...]) -> bool:
 
 
 def admitting_skeletons(*, subject: Subject, brief: ResolvedBrief,
-                        harmonic_rhythm: str) -> list[tuple[str, ...]]:
+                        harmonic_rhythm: str, tune_raises: bool = False) -> list[tuple[str, ...]]:
     """Every skeleton this subject can actually be solved over: its last note is a chord tone of
     the final slot (`arrives`) AND every note it carries is one that skeleton's slots can SPELL
     (`subject_import_spelling`). The second is checked HERE, before any solving: a note the
@@ -117,12 +118,20 @@ def admitting_skeletons(*, subject: Subject, brief: ResolvedBrief,
     harmonised by its own notes too: every slot's chord holds the note sounding as it begins
     (`holds_its_onsets`, operator ruling 2026-10-05). An 8-bar frame enumerates over a thousand
     skeletons and almost none of them fit the tune; a subject no longer than the mined classes keeps
-    the 2026-09-19 rule unchanged, so a downbeat appoggiatura still imports there."""
+    the 2026-09-19 rule unchanged, so a downbeat appoggiatura still imports there.
+
+    *tune_raises* (the cantus variation Form's harmonisations of a given tune, partite_genre.md S3.4) also refuses a
+    skeleton that does not license a tune-raised note in its slot by the checker's own warrant, or sounds that
+    degree's natural form beside it (`subject_dcp_tune_raises.keeps_tune_raises`). False admits exactly as
+    before."""
     long_subject: bool = window_bars(brief.subject_length_bars) < brief.subject_length_bars
     return [skeleton for skeleton in _skeletons(brief=brief, harmonic_rhythm=harmonic_rhythm)
             if arrives(subject.degrees, arrival_degrees_for(skeleton[-1]))
             and (not long_subject or holds_its_onsets(subject=subject, skeleton=skeleton))
-            and not _faults(subject=subject, brief=brief, skeleton=skeleton)]
+            and not _faults(subject=subject, brief=brief, skeleton=skeleton)
+            and (not tune_raises or keeps_tune_raises(subject=subject, slots=resolve_slots(
+                home_key=brief.home_key, skeleton=list(skeleton), n_bars=brief.subject_length_bars,
+                metre=brief.metre)))]
 
 
 def skeleton_refusal(*, subject: Subject, brief: ResolvedBrief, harmonic_rhythm: str) -> str:
@@ -139,6 +148,11 @@ def skeleton_refusal(*, subject: Subject, brief: ResolvedBrief, harmonic_rhythm:
     seen: dict[tuple, SpellingFault] = {
         (f.note, f.degree, f.alteration): f
         for s in arriving for f in _faults(subject=subject, brief=brief, skeleton=s)}
+    if not seen:
+        return (f"every one of the {len(arriving)} skeleton(s) this subject could close on spells it, but none "
+                f"holds the note sounding as each of its {harmonic_rhythm} slots begins (`holds_its_onsets`, the "
+                f"long-subject rule): some slot must hold two notes no one triad holds -- a tune closing 2-1 "
+                f"inside its last bar, say. Import it at a faster harmonic rhythm (--harmonic-rhythm half_bar)")
     notes: str = "; ".join(
         f"note {f.note} (degree {f.degree} altered {f.alteration:+d})" for f in seen.values())
     return (f"every one of the {len(arriving)} skeleton(s) this subject could close on carries a "

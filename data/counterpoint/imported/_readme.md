@@ -22,8 +22,9 @@ library it always did.
 **It ACCUMULATES.** A sweep owns its frame folder and clears it before writing; an import must
 not, or a second imported subject would erase the first. So an import MERGES: the rows already in
 the frame are rebuilt from the manifest (`subject_dcp_render.result_from_survivor` — a row is a
-lossless render source), every row of the import NAME being written is dropped so a re-import
-replaces itself and nothing else, and the union is rewritten. **Every row keeps the stem it was
+lossless render source), every row of the import NAME being written is dropped -- exactly its stems
+`import_<name>_NN`, never a name that merely extends it (`scarborough` vs `scarborough_p1`) -- so a
+re-import replaces itself and nothing else, and the union is rewritten. **Every row keeps the stem it was
 written with**, because `--subject` pins by stem and a stem must not move when a later import is
 added beside it.
 
@@ -197,7 +198,8 @@ single source imports into BOTH frame kinds at once (invertible and line) and wo
 to be duplicated. Each file is named for the `--name` it was imported under, not for its tune.
 
 ```
-_sources/scarborough4.{mid,note}    -> 3-4_4bar_bar_2v_line   (3/4, 4 bars, D dorian, 8 notes)
+_sources/scarborough4.{mid,note}    -> 3-4_8bar_bar_2v_line   (3/4, 8 bars, D dorian, 16 notes: phrases 1-2;
+                                       the 3-4_4bar_* rows came from its earlier 4-bar version)
 _sources/yesterday.{mid,note}       -> NOT IMPORTED
 ```
 

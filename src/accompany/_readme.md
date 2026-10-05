@@ -23,5 +23,10 @@ names none it returns nothing, so every other piece is unchanged.
   root or third nearest the line's anchor inside its compass; a KNOT's seat is the first member, in the line's order,
   that no line sounding over it holds in another form -- `clear_seat`).
 
+Three opt-in extensions, all off by default so the trio continuo is unchanged, serve the cantus variation's
+walks (docs/Tier3_Design/partite_genre.md): `walk_grid(unit=...)` walks crotchets as well as 8ths;
+`Voicing.slot_relations` judges a false relation over each note's whole slot; `AreaGrid.avoid` adds degrees a
+caller forbids per onset (the prepared ties of a syncopated line).
+
 The solve itself is the accompanied canon's: `canon/canon_free_line.py` (the episode `CounterpointSolver`
 against fixed lines, its rhythm grid supplied by the caller) over `canon/canon_free_neighbours.py`.

@@ -83,7 +83,7 @@ def _inherited(*, previous: int | None, lo: Fraction) -> int:
     return previous
 
 
-def _close_protos(
+def close_protos(
     *, cadences: list[CadenceSpec], body_end: Fraction, total: Fraction, metre: tuple[int, int],
 ) -> list[Proto]:
     """The appended close's protos, from the cadence planner's own builder: the close is composed
@@ -110,7 +110,7 @@ def infer_grid(
     notes: list[Note] = to_notes(placed, key)
     protos: list[Proto] = _body_protos(
         notes=notes, key=key, unit=unit, beat=Fraction(1, metre[1]), body_end=body_end)
-    protos += _close_protos(cadences=cadences, body_end=body_end, total=total, metre=metre)
+    protos += close_protos(cadences=cadences, body_end=body_end, total=total, metre=metre)
     grid = HarmonicGrid(slots=tuple(resolve_protos(protos=protos)))
     assert grid.slots[0].start == 0 and grid.slots[-1].end == total and all(
         a.end == b.start for a, b in zip(grid.slots, grid.slots[1:])), (

@@ -125,6 +125,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # canon_engine (canon_engine.md, Stage 2) authors body_bars (the widest image delay x
     # cycles), so this floor is the required registry entry, not the sizer.
     "canon_engine": 8,
+    # cantus_variation self-sizes via body_bars (its ladder's variations x the tune's length); this floor is the
+    # required registry entry, not the sizer.
+    "cantus_variation": 8,
     # The arch's floor is DERIVED from its own phase budgets, never authored here.
     "prelude_arch": ARCH_MIN_BODY_BARS,
     # solo_line self-sizes via body_bars: the length is the sum of the sections its line engine's frame
@@ -142,6 +145,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "canon": (20, 32),
     # canon_engine authors body_bars; this range is the required registry entry, not the sizer.
     "canon_engine": (16, 24),
+    # cantus_variation self-sizes (body_bars); this range is the required registry entry, not the sizer.
+    "cantus_variation": (16, 48),
     # The arch mirrors the prelude occasion's body range; BWV 846 itself is 35 bars.
     "prelude_arch": (30, 40),
     # solo_line authors body_bars from its line engine's drawn frame; this range is the required
