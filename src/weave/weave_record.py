@@ -92,7 +92,7 @@ def stamp_row(coord: tuple, heard: Sequence[Placed], stamps: Sequence[WovenStamp
 
 def _thirdless(stamp: WovenStamp, heard: Sequence[Placed]) -> tuple[Recorded, ...]:
     """THIRDLESS_I where the stamp's resolution sounds no third of its tonic (`weave_stamp_chord.thirdless_arrival`, the
-    stamp's own reading; unlawful, his R7 -- the cure owed to `chord_support`)."""
+    one reading the seating refuses by -- so on a woven piece this records nothing; unlawful, his R7)."""
     arrival: Fraction | None = thirdless_arrival(key=stamp.key, stamp_notes=stamp.notes, end=stamp.end, heard=heard)
     if arrival is None:
         return ()

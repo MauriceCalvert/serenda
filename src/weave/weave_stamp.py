@@ -26,7 +26,7 @@ from weave.weave_alteration import sounded
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed
 from weave.weave_presence import silenced
-from weave.weave_stamp_chord import STAMP_ROLE, chord_support
+from weave.weave_stamp_chord import STAMP_ROLE, chord_support, thirdless_arrival
 from weave.weave_station_key import station_complex
 
 _SHIFTS: tuple[int, ...] = (0, -12, 12, -24, 24)   # a stamp part's octave seats (two either way), planned first
@@ -88,7 +88,11 @@ def _seatings(stamp: WovenStamp, last: dict[int, int]) -> list[tuple[Placed, ...
 def stamp_candidates(*, cx: WeaveComplex, stamp: WovenStamp, cursor: Fraction, last: dict[int, int],
                      grid: HarmonicGrid | None) -> Iterator[tuple[list[Placed], tuple]]:
     """The stamp at each octave seat (`_seatings`) with its chord filled in every part it leaves free -- none when the
-    block before it ran into the cadence's bars (an ordinary dead end: the search backtracks)."""
+    block before it ran into the cadence's bars (an ordinary dead end: the search backtracks). A seating whose
+    resolution, as heard, sounds no third of the tonic is not offered (his R7, 2026-10-05: a PAC's I keeps its third;
+    `weave_stamp_chord.thirdless_arrival`) -- the support's leading tone may then drop to the third, as Bach's trio
+    sonatas do at interior PACs: BWV 1079 Allegro bar 45, B4 to E-flat4 in C minor
+    (output/fortspinnung/plan_fidelity_spec.md S18)."""
     if cursor > stamp.start:
         return
     at: WeaveComplex = station_complex(cx=cx, grid=grid, onset=stamp.start)
@@ -96,7 +100,9 @@ def stamp_candidates(*, cx: WeaveComplex, stamp: WovenStamp, cursor: Fraction, l
         block: list[Placed] = list(notes)
         for voice in (v for v in at.parts.order if v not in {p.voice for p in notes}):
             block += chord_support(cx=at, block=block, voice=voice, key=stamp.key, prev=last.get(voice))
-        yield block, ("stamp", stamp.bar, seat)
+        heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
+        if thirdless_arrival(key=stamp.key, stamp_notes=notes, end=stamp.end, heard=heard) is None:
+            yield block, ("stamp", stamp.bar, seat)
 
 
 def as_heard(block: Sequence[Placed], *, grid: HarmonicGrid | None, rests: tuple[PresenceRest, ...]) -> list[Placed]:

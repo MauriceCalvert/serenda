@@ -101,8 +101,8 @@ def thirdless_arrival(*, key: str, stamp_notes: Sequence[Placed], end: Fraction,
     """The ARRIVAL of an interior cadence whose resolution sounds no third of *key*'s tonic, else None: the arrival is
     the stamp bass's final pitch-class run (a re-struck tonic is one arrival); the resolution is everything *heard*
     sounding from it to the stamp's *end* (the stamp with the support the weave filled). His R7 (2026-10-05): a PAC's
-    I keeps its third. The record reads this (`weave_record`); the cure is owed to `chord_support` (refusing a thirdless
-    seating made the support drop its leading tone a leap into the third, a follow-on fault Bob named: plan_fidelity_spec.md S18)."""
+    I keeps its third -- the seating that would omit it is refused (`weave_stamp.stamp_candidates`), and the record
+    reads the same function (`weave_record`)."""
     root: int = parse_key(key=key)[0]
     bass: int = min(stamp_notes, key=lambda p: p.pitch).voice
     basses: list[Placed] = sorted((p for p in heard if p.voice == bass and p.role == STAMP_ROLE), key=lambda p: p.onset)

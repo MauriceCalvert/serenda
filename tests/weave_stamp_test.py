@@ -9,7 +9,7 @@ never cuts the stamp.
 
 REJECT halves (E007): a cadence rendering a note outside its bars; a stamp the block before it already ran into (no
 candidate: the search backtracks); a seating that would cross the stamp's own parts; a support off the chord; a resolution sounding no third of the
-tonic is named by `thirdless_arrival` (his R7, 2026-10-05; the record reads it).
+tonic (his R7, 2026-10-05: `thirdless_arrival` names its arrival and the seating is never offered).
 """
 from fractions import Fraction
 

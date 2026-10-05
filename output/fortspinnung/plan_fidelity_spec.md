@@ -636,16 +636,18 @@ Screens: the 7 pieces of S16, one compose per change, each against the previous 
   LIFT_THEMATIC unlawful. Predicted and found: fugue4 C 1 bar 4 and sinfonia C 1 bars 3 and 19 sound their subject's
   D2 as written (4 notes), every other note of the screen byte-identical. His ruling is the gate (E011's bar does not
   apply to a fault he named); no Bob read spent on four bass notes.
-- **TRIED AND REVERTED, R7:** refusing a stamp seating whose resolution sounds no third (`weave_stamp.stamp_candidates`
-  reading `weave_stamp_chord.thirdless_arrival`, the record's own reading, kept). trio_sonata C 2 moved bars 16-19
-  only (5.7%), the bar-19 resolution gained its third, and Bob (blind, new beside old) found the old bars' faults gone
-  (the bar-18 C4 unresolved over B2, flute 2's C4-D#4 augmented second) but a NEW one: flute 2's leading tone D#5
-  leaps an augmented fifth down to G4 at the bar-19 cadence -- the support, forced to supply the third under a soprano
-  on the root, could reach G only by that leap. A follow-on fault: hard stop, reverted. **Re-analysis (the cure owed):**
-  the support's tone over V must be the one that steps into I's third (in E minor F# to G, the inner voice's motion in
-  Bach's three-voice PAC), not V's third (the leading tone) taken first; that is `chord_support`'s V choice, which moves
-  every stamp of every woven piece -- its own design step, screened and Bob-gated. THIRDLESS_I stays unlawful (his
-  ruling), its cure owed there.
+- **BUILT, R7 (on Bach precedent):** a stamp seating whose resolution sounds no third of the tonic is never offered
+  (`weave_stamp.stamp_candidates` reading `weave_stamp_chord.thirdless_arrival`, the record's own reading);
+  THIRDLESS_I unlawful. Predicted and found: trio_sonata C 2 alone moves, bars 16-19 (5.7%), the bar-19 resolution
+  gaining its third; the other six byte-identical. Bob (blind, new beside old): the old window's faults gone (the
+  bar-18 C4 unresolved over B2, flute 2's C4-D#4 augmented second, the cello's wriggle) and ONE new: flute 2's leading
+  tone D#5 drops to G4, the third, at the bar-19 cadence. That is Bach's, shown from `corpus/canonical.db` (interior
+  PACs of the trio-sonata population): the leading tone falls to the third with the third sounding -- BWV 1079 Allegro
+  bar 45, Andante bar 7, Allegro (4) bars 7 and 23, B4 to E-flat4 into C minor (the same -8 as ours); BWV 1039 four
+  times in D major (C#5 to F#4). Released under the universal Bach-over-Bob ruling (2026-10-02). (The same read: Bach
+  leaves an interior PAC's I thirdless in 25 of 74 organ-trio, 3 of 16 sinfonia and 4 of 39 trio-sonata cadences --
+  his R7 rules the taste, the corpus does not.) An earlier pass of this step had reverted it before the precedent was
+  read; the re-applied tree recomposes trio_sonata C 2 byte-identical to the screen.
 - **QUESTION BACK TO HIM, R9:** the breath pass DELETES a note only in a run with no note of a quaver or longer to
   breathe on (all sixteenths); the alternatives are halving a sixteenth (Bob's "stumble", refused 2026-10-02) or no
   breath (the instrument's breath unit broken). No screen piece deletes; which of the three does he want there?
