@@ -19,7 +19,7 @@ _DWELL: dict[str, dict[str, float]] = {
     "major": {"V": 0.245, "vi": 0.119, "ii": 0.070, "iii": 0.056, "IV": 0.043},
     "minor": {"v": 0.238, "VII": 0.150, "III": 0.107, "iv": 0.015},
 }
-_INVENTIONS: dict = {"subject_length_source": "inventions"}
+_INVENTIONS: dict = {"subject_length_source": "inventions", "metre": [4, 4]}
 
 
 def _invention(**brief: object):
@@ -35,6 +35,26 @@ def _scarborough(bars: int):
 def check_long_is_past_the_genres_own_longest_subject(bars: int, long: bool) -> None:
     """The invention's mined population is {1, 2} bars: 3 is already long, 2 never is."""
     assert is_long_subject(merged={**_INVENTIONS, "subject_length_bars": bars}) is long
+
+
+@pytest.mark.parametrize("bars, metre, long", [
+    (8, [3, 4], True),    # 6 whole notes: the 3/4 Scarborough
+    (4, [6, 8], True),    # 3 whole notes: the halved 6/8 Scarborough
+    (2, [6, 8], False),   # 1.5 whole notes: a quartered one
+    (2, [3, 4], False),   # 1.5
+    (5, [3, 8], False),   # 1.875
+    (6, [3, 8], True),    # 2.25
+])
+def check_long_is_read_in_whole_notes_not_bars(bars: int, metre: list[int], long: bool) -> None:
+    """The mine counts 4/4 bars; a brief counts bars of its own metre. Bar counts alone would call a
+    6-bar 3/8 subject (2.25 whole notes) short and a 3-bar 3/8 one (1.125) long."""
+    assert is_long_subject(merged={**_INVENTIONS, "metre": metre, "subject_length_bars": bars}) is long
+
+
+@pytest.mark.parametrize("metre", [None, [6], [6, 0], ["6", 8], [True, 8]])
+def check_a_malformed_metre_is_refused(metre: object) -> None:
+    with pytest.raises(AssertionError, match="numerator, denominator"):
+        is_long_subject(merged={**_INVENTIONS, "metre": metre, "subject_length_bars": 4})
 
 
 def check_a_genre_that_draws_no_length_has_no_long_subject() -> None:

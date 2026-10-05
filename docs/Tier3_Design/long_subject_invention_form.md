@@ -345,3 +345,22 @@ named fault neither Bach's nor inherited). A cure would be a lead-rotation desig
 restate the home-area statement's seat), and that is a second recompose on this change: a hard stop. The
 rest would survive any journey: they are the import's countersubject and the floor form's 2-bar episodes.
 NOT committed; the operator decides.
+
+## 9 . 6/8 re-barring (his ask 2026-10-05: "halve note lengths and slower tempo") -- WALL at the import
+
+His point: Scarborough is long only in BARS -- 16 notes over 8 bars of 3/4. Halved and barred in 6/8 (each
+sung 3/4 bar one dotted crotchet), it is 4 bars of 6/8 (3 whole notes; still past the invention's 2, so S7
+still applies), with "-bo-" a semiquaver.
+
+**Refused at the first step.** `dcp_subject_import --metre 6/8 --bars 4 --harmonic-rhythm half_bar` dies in the
+countersubject solve: `counterpoint/cs_build_rhythm.py:118`, *"the countersubject figure mine records the
+CROTCHET beat on the 16th grid; a (6, 8) frame's beat is not a crotchet, so it has no patterns -- compose
+that metre in x/4, or mine its own beat first"*. No x/4 barring keeps the song's grouping at halved values
+(3/4 puts each sung bar across a beat; 6/4 at halved values starts every other sung bar mid-crotchet), and
+6/4 at full values is today's subject re-barred, not halved. The cure is mining the compound beat's
+countersubject figures from Bach (9/8, 12/8, the gigues): a stage of its own. Stopped at the wall
+(way_of_working: one attempt); the 6/8 sources were removed.
+
+**Fixed on the way:** `is_long_subject` compared bars of the brief's metre against the mine's 4/4 frame
+bars. It now compares WHOLE NOTES (8 bars of 3/4 = 6, 4 of 6/8 = 3, 6 of 3/8 = 2.25 against 2). Nothing
+composed moves: the only non-4/4 invention briefs are the Scarborough imports, long either way.

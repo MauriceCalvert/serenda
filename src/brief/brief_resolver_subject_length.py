@@ -9,6 +9,7 @@ on `ResolvedBrief.subject_length_bars`, so the library frame the subject is draw
 from __future__ import annotations
 
 import random
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -61,7 +62,10 @@ def is_long_subject(*, merged: dict) -> bool:
     lengthens the piece a lot"*) and walks a development of one key (`ImitativeModel.journey_labels`, his
     "shorter journey"). `merged` is the genre file with the brief overlaid, so it carries the brief's pin, or the
     genre's declared length when the brief pins none -- and the draw that then follows never leaves the
-    population. A genre that names no source draws no length and has no long subject."""
+    population. A genre that names no source draws no length and has no long subject.
+
+    The comparison is in WHOLE NOTES: the mine's `bars` are 4/4 FRAME bars (one whole note each), while the
+    brief's length is in bars of its own metre -- 8 bars of 3/4 are 6 whole notes, 4 bars of 6/8 are 3."""
     source: str = slice_name(merged=merged, key="subject_length_source")
     if not source:
         return False
@@ -69,7 +73,13 @@ def is_long_subject(*, merged: dict) -> bool:
     assert isinstance(stated, int) and not isinstance(stated, bool) and stated > 0, (
         f"subject_length_bars {stated!r} must be a positive whole bar count: the genre names the mined "
         f"subject population {source!r}, so its length is read against that population's longest")
-    return stated > max(mined_bar_shares(path=_MINED / source / _TABLE))
+    metre: object = merged.get("metre")
+    assert (isinstance(metre, (list, tuple)) and len(metre) == 2
+            and all(isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in metre)), (
+        f"metre {metre!r} must be [numerator, denominator], two positive whole numbers: a subject's length in "
+        f"bars is read in whole notes against the mined population {source!r}")
+    whole_notes: Fraction = stated * Fraction(metre[0], metre[1])
+    return whole_notes > max(mined_bar_shares(path=_MINED / source / _TABLE))
 
 
 def mined_bar_shares(*, path: Path) -> dict[int, int]:
