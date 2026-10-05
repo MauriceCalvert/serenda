@@ -1895,7 +1895,7 @@ Read at P1 (§10.1); the rescan may find more.
   keyboard -- prelude, praeludium and prelude_arch on `duo_2` consorts), C, V, S, P13, R, L, T, T5 and K, and, since
   M3.0, SQ (the subject-quality library's 70 imitative composes) and DA (the approved duetto D/37 by its own recipe,
   `--subject prize_C_42_09 --affect stolz`, the key drawn: the taste baseline since 2026-09-30). **C and V are
-  composed at EVERY stage** (cello C4 keeps them byte-identical; this lane never moves either). **The dances are
+  composed at EVERY stage** (cello C4 was shelved, `cello_prelude_passage.md` §13.3; this lane never moves either). **The dances are
   never composed**: they are SHELVED (operator 2026-09-21: not a sweep, a census, "nor a single confirming
   compose", `constants_taxonomy.SHELVED_PRESETS`); the periodic Form's five machinery tests are their gate.
 
@@ -1995,7 +1995,7 @@ Read at P1 (§10.1); the rescan may find more.
 | S2.3's uncommitted work in `serenda-wt\nvoice-s1` | its generic type (`domain_texture_grammar.py`, its two loaders and their tests, and its `artefact_gates` / `constants_texture` edits as a diff) was COPIED on 2026-09-28 into this lane's worktree, `output/nvoice_parts/harvest/s2_3/` (gitignored: this worktree is kept until T1 harvests it); its rank-keyed tables and other edits are dropped. The `nvoice-s1` worktree and its branch are pruned when the operator closes the paused "Continue S2" session |
 | The fates of every S2 item | `nvoice_parts_build.md` §5 |
 | `s2_plan.md` (the paused session's S2 build plan, the only specification of the harvested S2.4 and S2.8-S2.14 items) | HARVESTED: committed at P0 as the record `docs/Tier3_Design/prelude_voices_s2_plan.md`, so no stage depends on a gitignored copy |
-| `_archive\cello-c2` | the cello C4 session's, not this lane's |
+| `_archive\cello-c2` | DELETED 2026-10-05, when cello C4 was shelved (`cello_prelude_passage.md` §13.3) |
 | The humaniser rubato fault and the worktree edit guard | `workflow/todo.md`, as ruled ("todos for later"). Not taken here |
 | The every-part REPORT on the pre-core genres | K2 reports (a tool) |
 | The organ pedal actuator | O (authored at O.0: `data/instruments/organ_two_manual.yaml`) |
@@ -2014,8 +2014,8 @@ Read at P1 (§10.1); the rescan may find more.
   (`realizer/spun_leapbass.py`), T1 (`planner/progression_planner.py`, §7 branch 9), the witnesses and kept tools
   (`tools/nvoice_plan_blocks.py`), and this lane's docs (`prelude_voices.md`). It moves approved N=2 preludes and
   toccatas and published 006. **#0527 lands (or is dropped) before K2**; P1's baselines and set B are then re-taken.
-- **Cello C4** keeps sets C and V byte-identical; C4 itself moves the cello at statements, so set C's baseline is
-  re-taken when C4 lands. This lane never moves C or V.
+- **Cello C4 was SHELVED 2026-10-05** (`cello_prelude_passage.md` §13.3), so no cello change is pending. Set C's
+  baseline is re-taken only if a later cello stage lands. This lane never moves C or V.
 - **The cello-bow lane** (Philharmonia, worktree `cello-philharmonia`) edits `data/consorts/flute_cello.yaml`,
   `violin_cello.yaml` and `data/consorts/_readme.md` (K0's consort edits overlap them), `docs/Tier4_Specs/render_mix.md`
   (K3 edits its §4.1) and `docs/Tier3_Design/cello_prelude_passage.md` (this core leaves its read protocol alone,
@@ -2283,7 +2283,7 @@ or left for him because only his ear or his ruling can settle it.
 | Trio values, authored below the floor, are wrong for the ear | his ear at T3: "that's not a trio". Revise the bounds with him; never pool other composers (ruled) |
 | Same-family timbre: two flutes cannot be followed through a crossing | his ear only. Pan and rhythm were not enough; a timbral-contrast consort is his call |
 | A `report`, a pin or a shrunk `eligible` list spreads to dodge the guarantee | any of them without provenance is refused at load |
-| A merge race with #0527, cello C4 or the cello-bow lane | a content conflict in the same function. Stop and coordinate |
+| A merge race with #0527 or the cello-bow lane | a content conflict in the same function. Stop and coordinate |
 
 ---
 

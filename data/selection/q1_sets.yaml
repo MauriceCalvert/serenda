@@ -111,7 +111,7 @@ sets:
       - {genre: praeludium, key: D, seeds: [1], consort: violin_cello}
       - {genre: prelude_arch, key: G, seeds: [1000], consort: recorder_duo}
   C:
-    why: the cello prelude control (cello C4 must keep it byte-identical)
+    why: the cello prelude control (byte-identical unless a cello stage lands; C4 shelved 2026-10-05)
     composes:
       - {genre: cello_prelude, seeds: [1]}
   V:

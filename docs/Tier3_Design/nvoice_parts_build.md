@@ -19,7 +19,7 @@ tests at the gate only, never the full suite; E008: no golden files and no new-v
 
 1. **Rebase** the stage's branch onto master (`git rebase master`, the tree clean). Master moves daily.
 2. **Re-read the stage's sites** at the new tip. A site's line number is a lead, never a fact (design §9).
-3. **Read the coordination state** (design §10.5): #0527, cello C4, the cello-bow lane, A3b.
+3. **Read the coordination state** (design §10.5): #0527, the cello-bow lane, A3b (cello C4 was shelved 2026-10-05).
 4. **Write the prediction** into the stage's working notes (`output/nvoice_parts/<stage>/prediction.md`,
    gitignored): every file expected to differ in the Q1 compose, and why; every refusal expected; every published
    piece the stage moves; for a note-moving stage, which pieces move and what the listener will hear.
@@ -730,7 +730,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
 
 ## 4. Coordination
 
-The design's §10.5 is the authority (the #0527 overlap by file and stage; cello C4's sets C and V; the cello-bow
+The design's §10.5 is the authority (the #0527 overlap by file and stage; sets C and V, with C4 shelved; the cello-bow
 lane's files). A content conflict in the same function is a stop: coordinate, never force.
 
 ---
@@ -767,7 +767,7 @@ The unbuilt items' specifications are the committed record `docs/Tier3_Design/pr
 The design's §10.4 is the authority. In short: #0415 -> M1; the imitative seats' metric-parallels pricing -> M3;
 the beat-parallels simulator -> M1; `archive/swell-lift`, `_archive\swell-lift` and the empty `swell-a3b` worktree
 -> A3b; S2.3 -> T1 (harvest copied); `nvoice-s1` pruned when the operator closes the paused "Continue S2" session;
-`_archive\cello-c2` -> the cello C4 session; the humaniser rubato drift and the edit guard -> `workflow/todo.md`;
+`_archive\cello-c2` -> deleted with cello C4 shelved (2026-10-05); the humaniser rubato drift and the edit guard -> `workflow/todo.md`;
 the organ pedal actuator -> O; the voice-count ruling's Tier-1 text -> KB3, its owed items -> the first imitative
 stage needing a second count; the `cross` mechanism -> T1's design; published 007's brief -> the operator.
 

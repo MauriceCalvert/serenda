@@ -1,12 +1,9 @@
 # Solo cello prelude on the passage engine (BWV 1007–1012): what the violin taught, and the rewrite
 
-**Status (2026-09-28): C4 IS OPENED BY THE OPERATOR'S RULINGS (§13.0): the statement's returns over the tonic pedal,
-by R3's register-plan class reopened for the cello, under the RISE rule; the gate from C4 on is three blind reads per
-piece, majority FIT, with the C2+ clause read at the stage's changed bars only (§6.3). Worktree `s/cello-c4`. The study
-(§13.1) and the design round (§13.2) are done. The build is specified (`output\c4\design\SYNTHESIS.md`: the statement
-planned whole, record `pedal_plans`), and it WAITS on his answer to Q1: on 276 of 4,620 census paths, none of them a
-read path, the fixed policy has no lawful statement. PAUSED by his instruction; nothing is built. C1-C3 are on master,
-and §12.5's doc nits are cleared (`6c5aea948`).**
+**Status (2026-10-05): C4 IS SHELVED BY THE OPERATOR ("shelve it", §13.3). Nothing was built. Its target was the
+statement's returns over the tonic pedal, by R3's register-plan class reopened for the cello under RISE (§13.0). The
+study and the design round are recorded here (§13.1-§13.2), and their branch and evidence are deleted under
+`git_sop.md`'s parked-work rule. C1-C3 are on master, with §12.5's doc nits cleared (`6c5aea948`).**
 
 **Status (2026-09-25): C1 IS ON MASTER, LANDED BY THE OPERATOR'S RULING OVER ITS UNMET RULE ("land it", after the
 renders; §7.18), THEN COMMIT 9 (the survivor renames). C2, the middle (§11), IS BUILT THROUGH ITS FIFTH COMMIT on
@@ -583,6 +580,10 @@ never tune a knob. Bob is refuted only by measuring the same thing at the bars h
   above the target. Bars the stage did not change are not re-litigated.
 - (a), (b) and (d) are unchanged. (d) records every read, with "k of 4 FIT (majority of 3)" and each read's verdict.
 
+C4 was shelved before any read (§13.3), so this gate has never been exercised. The operator's later process-weight
+defaults (`workflow/way_of_working.md` § *Process weight*, 2026-10-01: one critique round, Bob spot-checks) came after
+it. A later cello stage states in its design which of the two it takes, and why.
+
 ### 6.4 Ledgers (in the committed design doc)
 
 - **Credited sentences.** The C1 ledger starts at the read: every sentence Bob credits, per piece, re-read on the
@@ -685,7 +686,9 @@ never tune a knob. Bob is refuted only by measuring the same thing at the bars h
   cycle with the walker on slots 1 and 9 only (the backstop refuses it, §5.4); and a gate key whose tonic or
   dominant pedal lies on a source's own pedal pitch in the source's plan (G minor, §7.13). **Watch item** (do-not-
   re-propose #16, "surface tables chosen by metre"): choosing 4/4 chooses 1007/1's half-bar signature; the 4/4 fall
-  is witnessed for its clock by 1007/1 alone (§7.4).
+  is witnessed for its clock by 1007/1 alone (§7.4). **From C4 (§13.3):** a bar-by-bar causal record for the
+  statement's returns (E1's `pedal_returns`): its close entry is unsafe in every placement, it adds unforced re-bassed
+  copies, and it re-voiced E♭'s credited bar 3.
 
 ### 6.5 Budget and stops
 
@@ -4806,8 +4809,8 @@ landed (§7.18); §11.4's and §12.4's verdicts are not relabelled. His ruling a
 call: land). The next stage and the gate stay owed: the statement's returns over the tonic pedal (reachable only by R3's
 dropped class, his to reopen), and whether a piece is read once or more.
 
-Carried from the C3 build review, and CLEARED as the next session's first commit (`s/cello-c4`, 2026-09-28): three
-documentation nits, none moving a note.
+Carried from the C3 build review, and CLEARED as the next session's first commit (master `6c5aea948`, 2026-09-28):
+three documentation nits, none moving a note.
 - The docstrings of `solo_line_passage_engine.py` (`build_spans`) and `solo_line_frame_walk.py` (the module's head)
   listed the walk's conditioning without `unheld`. Both now name all four, and `solo_line_frame_walk.py` says that
   `solo_line_frame_keys.walk_guards` defines `unheld`, over its `guarded_bars`.
@@ -4817,8 +4820,8 @@ documentation nits, none moving a note.
 - `violin_prelude.md`'s R3 record stated in the present tense a RISE rule no committed generator implements. It now
   says so: the V1.1b journal records RISE built in that session's own tree, in no ref.
 
-The violin screen at the tip (`output\c4\screens\nits\`): 24 of 24 files, 0 bytes, against master `36ff486d5`,
-exported with `common.constants` asserted under the export.
+The violin screen at that commit: 24 of 24 files, 0 bytes, against master `36ff486d5`, exported with
+`common.constants` asserted under the export.
 
 ## 13. C4 -- the statement's returns: a register plan for the cello, under RISE (2026-09-28)
 
@@ -4847,10 +4850,10 @@ or instead of two-piece witnesses (§5.4, S7.0).
 
 ### 13.1 The study
 
-`output\c4\study\`: `S1_code\S1_code.md` (the code and the harness), `S2_bach\S2_bach.md` (Bach's returns over a held
-pedal), `S3_target\S3_target.md` (the target and the ledger at the statement bars) and `critic\critic.md` (the
-completeness critic, who re-measured every disputed fact and filled the feasibility gap). Every number below is in
-those files, measured on exports of master `6c5aea948`; nothing was composed.
+The study had four parts: S1, the code and the harness; S2, Bach's returns over a held pedal; S3, the target and the
+ledger at the statement bars; and a completeness critic, who re-measured every disputed fact and filled the
+feasibility gap. Every number below was measured on exports of master `6c5aea948`, and nothing was composed. The files
+were deleted with the branch (§13.3); this section is their record.
 
 **Why the statement repeats.** A statement bar after the first is plain least motion from the bar before
 (`solo_line_passage_ranks.fall_voicing`); `heard` guards only a passage's first bar. So 26 of 26 holds and 116 of 143
@@ -4902,9 +4905,10 @@ lifts allowed. Under decision 2 below, which refuses them, no lawful statement e
 
 ### 13.2 The design round (2026-09-28): the statement planned whole, and a question owed to him
 
-`output\c4\design\`: the brief (`BRIEF.md`) and the criterion (`criterion.md`), both written before any design; two
-designs, E1 (a causal record, bar by bar) and E2 (the statement planned whole), each prototyped and measured; three
-critics (Chaz, lessons and rulings, preservation); and the judge's `SYNTHESIS.md`, the build specification.
+The round had a brief and a selection criterion, both written before any design; two designs, E1 (a causal record,
+bar by bar) and E2 (the statement planned whole), each prototyped and measured; three critics (Chaz, lessons and
+rulings, preservation); and the judge's synthesis, the build specification. Those files were deleted with the branch
+(§13.3); what follows is their record.
 
 **The fixed policy is infeasible on some paths.** No statement is at once copy-free, RISE-clean and free of block
 lifts, with the first bar and the arrival kept, on 276 of the 4,620 census statement paths (every placement has some).
@@ -4935,17 +4939,54 @@ is unsafe everywhere, and on C it re-voices the credited bar 3 and adds re-basse
 4; P(3 or more) ≈ .13; P(land) ≈ .02-.04. The target goes with certainty in A, C and D. A cannot be the fourth FIT piece:
 its *"Ten bars on the tonic"* is the pedal plus the frame's home pin, and its *"rocking"* is the walk.
 
-**STOP 0: the build waits for his answer to Q1** (`SYNTHESIS.md`, top). On the 276 paths one thing must give:
+**STOP 0: the build was to wait for his answer to Q1.** On the 276 paths one thing must give:
 - **(a)**, the judge's recommendation: the statement enters high and falls (1010/1 1-9's device), with no voice moving
   more than 4 semitones;
 - **(b)**: one block shift of every voice by a fourth or fifth, the first bar kept;
 - **(c)**: the walk stops drawing those progressions. That is a harmony change, which he did not reopen, and it is not
   measured.
 
-Neither (a) nor (b) changes a note of the four read paths. **Paused here by his instruction (2026-09-28); nothing is
-built.**
+Neither (a) nor (b) changes a note of the four read paths. Paused here by his instruction (2026-09-28), and Q1 was
+never answered.
+
+### 13.3 Shelved (2026-10-05)
+
+**He ruled "shelve it"**, after a summary that set out the judge's odds and the 2026-10-01 process-weight ruling.
+Nothing was built: no code, record or test of C4 reached any branch. Under `workflow/git_sop.md`'s parked-work rule
+(*"archiving is just creating debt. either we address or delete"*), the branch `s/cello-c4`, its worktree and its
+evidence are deleted. So is the C2/C3 evidence folder, which was kept only for C4. This document is the record.
+
+**Why it would not land.**
+- The judge put P(land) at about .02-.04, with an expected 1.56 of 4 FIT under a majority of three reads.
+- E major cannot be FIT on this target. Its rank-1 *"Ten bars on the tonic"* is the pedal plus the frame's home pin on
+  I, and its *"rocking between the same two chords"* is the walk. A statement voicing reaches neither.
+- The cure costs smoothness wherever it works. The (d) guard fails at 1 or 2 more barlines per statement. B keeps a
+  falling augmented second and gains a parallel fifth. D's return rises in block with a parallel fifth, the class Bob
+  named twice in D.
+
+**What a later attempt must start from:**
+1. **Under the fixed policy, no lawful statement exists on some paths.** The policy is copy-free, RISE as held, no
+   block lift, the first bar and the arrival kept. It fails on 276 of 4,620 census paths (`I ii I V I`, `i ii° i V i`,
+   `i iv i V i`), so Q1's three exits stand: the entry moves high and falls (1010/1's device, the judge's choice), one
+   confined block lift, or a walk cut.
+2. **The tonic budget is 4 voicings over T under the apex,** shared with the approach's I⁶₄. A copy-free statement with
+   three tonic bars forces a re-bassed coincidence with the approach.
+3. **C4 depended on C3's `pedal_holds.statement: never_on_root`.** Under V1's `once` the budget fails 10 of 144
+   registered paths.
+4. **The measured mechanism** was the statement planned whole, at its first bar, over the grid's chords: fewest tops
+   at apex − 1, then fewest (d) failures, then least motion, with section state in the census. A bar-by-bar causal
+   record (E1) was refused: its close entry was unsafe in every placement, it added unforced re-bassed copies (P .83
+   against .18), and on E♭ it re-voiced the credited bar 3. **Do not re-propose E1's causal record** (§6.4).
+5. **What the target needs that a voicing cannot give:** the harmony device Bach uses at the tonic's first return,
+   its seventh added (1007/1 4, 1009/1 83, 1010/1 3). That is a walk change he has not reopened, and 1007/1 1-4 is the
+   L1 watch passage.
 
 ## Evidence index
+
+**The evidence folders named in this index and in the sections above no longer exist.** They are C1's session
+scratchpad, `output\c2\` and `output\c3\` (kept in `serenda-wt\_archive\cello-c2` until C4 was shelved), and C4's
+`output\c4\`. The text of §7-§13 carries every number they held; a path below is a citation of where a number was
+measured, not a file to open.
 
 **C3** (§12; `output\c3\`): the study `study\` (`V1_copies_code.md`, `V2_bach_repeats.md`, `journal\`); the designs
 `design\E1_constraint\`, `design\E2_line\`, the critiques `design\critique_chaz.md`, `critique_lessons.md`,
