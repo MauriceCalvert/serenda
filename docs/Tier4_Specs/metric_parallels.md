@@ -565,6 +565,10 @@ and no finding is filed without asking the operator.
    `output/nvoice_parts/m3/design.md`: M3.0 and M3a landed, the episode seat M3b's, the library M3c's); the
    N-voice parts build
    (`nvoice_parts.md`) names its owner in its staged plan, since those seats are converted there.]
+   [2026-10-06, M3 CLOSED (his (a)): the entry seat and the subject library price the class (M3c.1-M3c.3);
+   the EPISODE seat does not. M3b (per-note, then slot-shape), M3b' (the head rule on the support) and Q4 (the
+   carriers chosen jointly over the episode) each stopped, and Q4 was withdrawn for good on 2026-10-02, so
+   episode members stay a reported, unpriced warning (`nvoice_parts.md` S10.2's M3 row).]
 6. **T3's census is not extended.** No ceiling is read for this kind.
 
 ---

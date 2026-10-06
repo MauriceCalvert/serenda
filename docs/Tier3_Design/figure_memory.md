@@ -1386,9 +1386,9 @@ Pedal notes are out of view. The ranker state resets at every span start, as tod
   - **The spun adapter:** per family, the onsets, the candidates, the candidates ordered for a given (prev,
     prev_dir, want), the state-free keys, the edge keys and the safety prefix. This is the per-onset factoring of
     S6.
-  - **M3's imitative adapter**, if M3b's unit is per-note, supplies the EPISODE seat the same way (the entry seat
-    already prices the class, `entry_planner_build.py`; the subject library is M3c's re-sweep;
-    `nvoice_parts.md` S10.2's M3 row, `output/nvoice_parts/m3/design.md` S0).
+  - **M3's imitative adapter** was NOT built: M3b refuted the per-note unit, and the episode seat's pricing was
+    withdrawn (M3 closed 2026-10-06; the entry seat prices the class, `entry_planner_build.py`, and the subject
+    library is M3c's; `nvoice_parts.md` S10.2's M3 row).
   - The module map is S3.5's.
 
 ### 4.2 G, the reference line
@@ -1971,6 +1971,8 @@ is bent toward or away from a pedal.
     plan time since M3a (`planner.episode_cascades`), a later layer reading the stamps and the earlier episodes as
     fixed. R33's surface maps onto an episode as M3 design S5.1 states once: span = one episode; the neighbours
     are the voice's own, across carrier swaps inside the episode, never across its start.
+    [2026-10-06: M3 CLOSED without this reuse. M3b refuted the per-note unit and the episode seat's pricing was
+    withdrawn (`nvoice_parts.md` S10.2's M3 row); M3a's plan-time episodes stand.]
   - M3 brings its own adapter, and its own carrier on its own spec (M3's design).
   - The kernel imports no spun module: no `realizer.spun_*`, no `composition_model`, no `FigurationSpec`. A test
     rejects a fixture that does.
