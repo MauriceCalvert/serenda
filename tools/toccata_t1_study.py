@@ -1,9 +1,9 @@
 # lawcheck: M008 an analysis/reporting CLI -- a flat list of independent measurements printed as
 # one report; cutting it at a statement count would scatter them away from the report.
 
-"""T1's study: the toccata's free line, its landing, and its chords (docs/Tier3_Design/toccata.md S6, S9).
+"""T1's study: the toccata's free line, its landing, and its chords (docs/Tier3_Design/toccata.md S6a, S6b).
 
-    .venv\\Scripts\\python.exe tools\\toccata_t1_study.py passages|line|chords [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_t1_study.py passages|line|chords|adagio [--db <canonical.db>]
 
 `passages` lists every FREE-LINE passage of the slice: a maximal run of bars, inside one metre segment,
 in which one line runs alone -- at least `_RUN_ONSETS` onsets in the bar, and at least `_ALONE_SHARE` of
@@ -17,6 +17,9 @@ reads the merged surface as one instrument. It prints a summary of its figure un
 scale runs, 32nd runs, oscillations and sequences, then what it alone adds: the compass, where the apex
 and nadir fall, and the LANDING, meaning the event after the passage, whether it is a struck chord, and
 whether the line's last note belongs to it.
+
+`adagio` reads each S2.2 Adagio's opening: the hand-over into it, its first struck chord, its first
+`_OPENING_BARS` bars (onsets, struck chords, tHarmony spans) and its first suspension (tNoteRole).
 
 `chords` reads every STRUCK CHORD (one onset of the merged surface striking at least `_CHORD_MIN` notes)
 inside S2.2's sections (`toccata_measure.SECTIONS`), per section kind: size, span, doubling (and which
@@ -236,10 +239,69 @@ def chords(db: sqlite3.Connection) -> None:
                   f"{sum(o for _a, o in moves) / len(moves):.2f}")
 
 
+_OPENING_BARS: int = 4          # `adagio` reads each Adagio's first bars
+_ROLE_SQL: str = ("SELECT bar, beat, role FROM vNoteRole WHERE movement = ? AND bar BETWEEN ? AND ? "
+                  "AND role IN ('suspension', 'appoggiatura') ORDER BY bar, beat")
+_SPANS_SQL: str = "SELECT onset, root_pc, function FROM tHarmony WHERE movement = ? ORDER BY onset"
+_DEGREE: tuple[str, ...] = ("1", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7")
+
+
+def _movement_events(db: sqlite3.Connection, bwv: str, ordinal: int) -> tuple[int, str, list[Event], tuple[Section, ...]]:
+    mid, key = db.execute("SELECT ID, key FROM vMovement WHERE catalog_number = ? AND ordinal = ?",
+                          (bwv, ordinal)).fetchone()
+    _grid, sections = load_sections(db, mid)
+    return mid, key, [e for s in sections for e in s.events], sections
+
+
+def _beat_label(sections: tuple[Section, ...], e: Event) -> str:
+    section = next(s for s in sections if s.bar_lo <= e.bar <= s.bar_hi)
+    return f"b{e.bar}+{e.onset - section.bar_start(e.bar)}"
+
+
+def adagio(db: sqlite3.Connection) -> None:
+    """Each Adagio's opening: the hand-over into it, its first chord, its first bars, its first suspension."""
+    previous_kind = {(b, o, hi + 1): k for b, o, _lo, hi, k in SECTIONS}
+    for bwv, ordinal, lo, hi, kind in SECTIONS:
+        if kind != "ADAGIO":
+            continue
+        mid, key, events, sections = _movement_events(db, bwv, ordinal)
+        tonic = _tonic(key)
+        before = [e for e in events if e.bar < lo]
+        before_kind = previous_kind.get((bwv, ordinal, lo), "the previous movement")
+        if not before:
+            _pmid, _pkey, before, _ps = _movement_events(db, bwv, ordinal - 1)
+        inside = [e for e in events if lo <= e.bar <= hi]
+        first, last = inside[0], before[-1]
+        nearest = min(first.pitches, key=lambda p: abs(p - last.top))
+        print(f"{bwv}/{ordinal} ADAGIO b{lo}-{hi} after {before_kind}: {pitch_name(last.top)} -> "
+              f"[{' '.join(pitch_name(p) for p in first.pitches)}] at {_beat_label(sections, first)}, "
+              f"nearest {pitch_name(nearest)} ({nearest - last.top:+d}st, "
+              f"{'the bass' if nearest == first.pitches[0] else 'the top' if nearest == first.pitches[-1] else 'inner'})")
+        chord = next((e for e in inside if len(e.pitches) >= _CHORD_MIN), None)
+        if chord is not None:
+            print(f"     first struck chord {_beat_label(sections, chord)}: [{' '.join(pitch_name(p) for p in chord.pitches)}]"
+                  f", bass degree {_DEGREE[(chord.pitches[0] - tonic) % _OCTAVE] if tonic is not None else '?'}")
+        spans = [(Fraction(o).limit_denominator(1 << 12), r, f) for o, r, f in db.execute(_SPANS_SQL, (mid,))]
+        window_hi = min(hi, lo + _OPENING_BARS - 1)
+        start, stop = inside[0].onset, next((e.onset for e in events if e.bar > window_hi), inside[-1].onset)
+        harmony = [f"{f}:{_DEGREE[(r - tonic) % _OCTAVE] if r is not None and tonic is not None else '?'}"
+                   for o, r, f in spans if start <= o < stop]
+        print(f"     harmony, first {window_hi - lo + 1} bars ({len(harmony)} spans): {' '.join(harmony)}")
+        for b in range(lo, window_hi + 1):
+            bar_events = [e for e in inside if e.bar == b]
+            struck = [len(e.pitches) for e in bar_events if len(e.pitches) >= _CHORD_MIN]
+            print(f"     b{b}: onsets {len(bar_events)}, struck chords {len(struck)} {struck}")
+        roles = db.execute(_ROLE_SQL, (mid, lo, hi)).fetchall()
+        first_sus = next(((b, beat) for b, beat, r in roles if r == "suspension"), None)
+        counts = Counter(r for b, _beat, r in roles if b <= window_hi)
+        print(f"     first suspension: {f'b{first_sus[0]} beat {first_sus[1]}' if first_sus else 'none'}; "
+              f"in the first bars: {dict(counts)}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("passages", "line", "chords"))
+    parser.add_argument("report", choices=("passages", "line", "chords", "adagio"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     args = parser.parse_args()
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
@@ -248,7 +310,7 @@ def main() -> None:
         for label, kind, organ, _mid, _key, section, lo, hi in passages(db):
             print(f"{label} {kind}{' ORGAN' if organ else ''} b{lo}-{hi} ({hi - lo + 1} bar(s), {section.num}/{section.den})")
         return
-    {"line": line, "chords": chords}[args.report](db)
+    {"line": line, "chords": chords, "adagio": adagio}[args.report](db)
 
 
 if __name__ == "__main__":

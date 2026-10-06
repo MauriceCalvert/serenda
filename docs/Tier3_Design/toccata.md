@@ -324,6 +324,56 @@ That is the Bach precedent a certification rule licenses, fault by fault.
 
 The question this puts to the operator is in S7.
 
+## 6b. T1's study, second half (2026-10-06): how an Adagio opens after the free line
+
+Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py adagio --db <canonical.db>`. For each of
+the 7 Adagios it reads:
+- the hand-over (the previous section's last note against the Adagio's first onset);
+- its first struck chord;
+- its first 4 bars (onsets, struck chords, `tHarmony` spans by function and root degree);
+- its first suspension and appoggiaturas (`tNoteRole`).
+
+**T1's cases are the 3 that follow a FREE line.** n = 3, so each rule below is stated n/n and is a
+spine, not a band.
+
+| | 910/1 b19 | 911/1 b5 | 915/1 b4 |
+|---|---|---|---|
+| hand-over | C♯4 → C4 (−1), into the **top** of a struck chord | B2 → C3 (+1), into the **bass**, tonic | F♯2 → G2 (+1), into the **bass**, tonic |
+| first struck chord | on the landing: 4 notes, bass on 2 (V/V) | bar 2, half a beat in: 5 notes, tonic | half a beat after the landing: 3 notes, tonic |
+| struck chords per bar, bars 1-4 | 2 1 2 2 (3-4 notes) | 0 1 0 1 (5 notes) | 2 1 1 1 (3-5 notes) |
+| onsets per bar | 4-10 | 18-28 | 7-18 |
+| harmony spans, bars 1-4 | 11 | 6 | 8 |
+| first suspension | bar 2 | bar 8 | none in the section |
+
+**The rules for T1:**
+1. **The landing is a semitone step onto the Adagio's first downbeat (3/3).** Twice it goes into the
+   bass as leading tone to tonic (911, 915). Once it goes into the top of a chord struck on the downbeat
+   (910).
+2. **The chords arrive at once.** The first struck chord comes at the landing or within a bar (3/3). Where
+   the landing is a bare bass note, the chord follows half a beat later (915) or in the next bar (911).
+3. **The opening is chords UNDER a line that keeps moving.** There is one or two struck chords per bar
+   while the onsets stay at 4-28 per bar: the line does not stop when the chords come. It is the R
+   texture of S2.1 (a running line over sparse support), not block chords.
+4. **Harmony opens on the tonic or on dominant preparation:** a tonic bass in 2/3, V/V in 1/3. It changes
+   1.5-2.75 times a bar.
+5. **Suspensions are not T1's.** Only 1/3 has one in its first bars. The chains of suspensions (durezze)
+   are T2's, as the rest of the Adagio.
+
+**Context, the 4 Adagios that do not follow a free line:**
+- After a fugue or a movement end, 3/4 strike a full chord at or near the first downbeat: 913/3 six notes,
+  916/2 four, 915/2 at three quarters of the bar.
+- 916/2 and 915/2 bring suspensions in their first two bars.
+- 914/3 is the recitative: it strikes nothing until bar 9.
+
+**What T1 builds, then (its design comes next):**
+- the free line (S6a: a scale or broken-chord sweep, 31-44 semitones, landing by step);
+- the landing (rule 1);
+- about four bars of Adagio in which a line keeps running over chords of 3-5 notes, struck one or two
+  times a bar, from a tonic or V/V start (rules 2-4).
+
+The chord technique (S4) carries the struck chords. Under D008 a struck chord's notes are of equal length
+in their voice, and the running line is another voice. That is exactly the shape rule 3 measures.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
