@@ -1,10 +1,11 @@
 """Tier B of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S9): the REAL weave on hand-built
 itineraries over Example A (``weave_itinerary`` with a hand grid: no rest pass, demud or FRAGEN, so the rest, stage
 and FRAGEN families are out of scope here), its realisation record assembled as the woven path assembles it, read by
-the entry and device families. A statement, an inversion, a stretto and a mirror stretto itinerary each show NO
-unrecorded breach: whatever the weave did differently from the plan, it recorded. Each pending ruling the weave
-exhibits here is a strict xfail asserting the PLANNED fact (R1 the substituted inversion, R2 the re-chosen delay, R3
-the head-stretto follower, R19 the fixed stretto parts): when its deviation goes, the XPASS is loud."""
+the entry and device families. A statement, a stretto and a mirror stretto itinerary each show NO unrecorded breach:
+whatever the weave did differently from the plan, it recorded. A planned inversion that cannot seat refuses the
+itinerary (his R1: no plain statement as a device's substitute). Each pending ruling the weave exhibits here is a
+strict xfail asserting the PLANNED fact (R2 the re-chosen delay, R3 the head-stretto follower, R19 the fixed stretto
+parts): when its deviation goes, the XPASS is loud."""
 from dataclasses import replace
 from fractions import Fraction
 
@@ -63,11 +64,6 @@ def check_a_statement_itinerary_sounds_its_plan() -> None:
     assert not _unrecorded(found), found
 
 
-def check_an_inversion_itinerary_records_what_it_does_not_sound() -> None:
-    found = _breaches(_itinerary(_entry(4, 0, "inversion")))
-    assert not _unrecorded(found), found
-
-
 def check_a_stretto_itinerary_records_what_it_does_not_sound() -> None:
     delay: Fraction = stretto_entries(_CX, 0)[0]
     found = _breaches(_itinerary(_entry(4, 0, "stretto", delay)))
@@ -84,16 +80,15 @@ def _members(found: list[FidelityBreach], bar: int) -> set[Deviation]:
     return {b.member for b in found if b.bar == bar and b.member is not None}
 
 
-def check_a_substituted_inversion_is_recorded_unlawful() -> None:
-    """On Example A the planned bar-4 inversion does not seat: the weave states the subject plainly (R1's conflict) and
-    RECORDS it, so the breach is the recorded unlawful member, never an unrecorded one."""
-    assert _members(_breaches(_itinerary(_entry(4, 0, "inversion"))), 4) == {Deviation.DEVICE_SUBSTITUTED}
-
-
-@pytest.mark.xfail(strict=True, reason="R1")
-def check_the_planned_inversion_sounds() -> None:
-    """The PLANNED fact R1 rules: the scheduled inversion sounds, or the subject is refused at source."""
-    assert Deviation.DEVICE_SUBSTITUTED not in _members(_breaches(_itinerary(_entry(4, 0, "inversion"))), 4)
+def check_a_planned_inversion_that_cannot_seat_refuses_the_itinerary() -> None:
+    """His R1 (2026-10-05): on Example A the planned bar-4 inversion does not seat, and the station yields no plain
+    statement as its substitute -- the weave refuses (None) and the driver redraws the subject. The same itinerary with a
+    plain bar-4 statement assembles (the refusal is the device's, not the itinerary's)."""
+    grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
+                                     chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
+    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0, "inversion")), body_bars=_BODY_BARS,
+                           grid=grid) is None
+    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid) is not None
 
 
 @pytest.mark.xfail(strict=True, reason="R19")
@@ -117,12 +112,13 @@ def check_the_planned_stretto_delay_sounds() -> None:
 
 
 def check_an_unrecorded_substitution_is_caught_on_the_weave() -> None:
-    """The REJECT half: the weave's bar-4 row erased (a substituted device left unrecorded) is an unrecorded breach."""
-    entries = _itinerary(_entry(4, 0, "inversion"))
+    """The REJECT half: a plain bar-4 statement under a plan that names an inversion there, its row carrying no
+    deviation (a substituted device left unrecorded), is an unrecorded breach."""
     grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
                                      chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
-    body = weave_itinerary(cx=_CX, entries=entries, body_bars=_BODY_BARS, grid=grid)
+    body = weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid)
     assert body is not None
+    entries = _itinerary(_entry(4, 0, "inversion"))
     plan = a_plan(voice_count=3, total_bars=_BODY_BARS, entries=entries, cadences=[], harmonic_grid=grid)
     s = _CX.lines[0]
     pair = a_pair(subject_degrees=list(s.degrees), subject_durations=list(s.durations),

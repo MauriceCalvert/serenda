@@ -34,6 +34,7 @@ from weave.weave_march_plan import march_windows
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
 from weave.weave_stamp import WovenStamp
+from weave.weave_veto import veto_faults
 from weave.weaver_search import weave_itinerary
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -41,7 +42,10 @@ _logger: logging.Logger = logging.getLogger(__name__)
 
 def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     """Raise any note below the muddy floor one octave, keeping only lifts that stay within the
-    compass AND leave the surface gate-clean -- the deployment correction for a composed low-leap note
+    compass AND leave the surface gate-clean AND veto-clean (``weave_veto``, the rest pass's own rule: a lift that
+    leaves a vetoed pair fused, colliding, struck or in moving octaves is refused, as the search refuses such a block;
+    organ_trio C seed 2 bar 36, 2026-10-06: a held D2 lifted to D3 made the third of three accented octaves with the
+    treble, and the final veto in ``weave_realise`` raised) -- the deployment correction for a composed low-leap note
     that lands in the sub-bass (operator ruling 2026-08-31: B1 -> B2). Only the bass voice's compass
     reaches the floor, so nothing else is touched. PER-NOTE and POST-assembly: it never perturbs the
     backtracking search, so the surface is byte-identical except the lifted notes (no cadence-search
@@ -58,8 +62,9 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
             standing = standing_faults(notes=to_notes(surface_sorted(out), cx.key),
                                        metre=cx.metre, compass=cx.compass)
         trial: list[Placed] = out[:i] + [replace(note, pitch=note.pitch + 12)] + out[i + 1:]
-        faults = fault_keys(notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre, compass=cx.compass)
-        if not faults - standing:   # the lift adds no fault
+        notes = to_notes(surface_sorted(trial), cx.key)
+        faults = fault_keys(notes=notes, metre=cx.metre, compass=cx.compass)
+        if not faults - standing and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto):   # adds no fault
             out, standing = trial, faults
     return out
 

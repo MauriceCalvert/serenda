@@ -116,6 +116,8 @@ inner voice on minims with no line to state — that failure was explicitly reje
 2. **Devices: deploy-or-substitute.** If a device (stretto/inversion) is feasible for this complex,
    deploy it; if the plan's requested device is NOT feasible, deploy the **next feasible option**
    (e.g. a plain statement, or another certified treatment) — **never refuse the whole piece for it.**
+   **SUPERSEDED 2026-10-06** (his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22): a device that cannot seat refuses the SUBJECT and the driver
+   draws the next; a plain statement never replaces it.
 3. **Novelty guard (anti-loop).** No two stations coordinate-identical (differ in level / direction /
    exchange / order). The journey + alternating episode direction supply most of it; the guard is the
    backstop, important for longer pieces.

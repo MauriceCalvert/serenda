@@ -6,7 +6,7 @@ and RE-PLANS for it (his R17, 2026-10-05: a substitute's pair-derived plan facts
 so every subject is woven against its own plan.
 
 The weave also returns the strettos its search DEPLOYED (``weave.weave_deployed``, nvoice_parts.md S10.6
-item 150): only the search knows whether a planned stretto sounded or was substituted plainly, so the
+item 150): only the search knows which parts a planned stretto sounded on, so the
 loop traces them and ``sounded_strettos`` writes their parts onto the plan's entries for the mix.
 """
 import dataclasses
@@ -196,7 +196,8 @@ def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) ->
     ``lead_voice``. Every other entry is unchanged, and no stretto returns ``plan`` itself.
 
     A recorded stretto must land on exactly one entry the plan scheduled as a stretto at its bar: the weave
-    substitutes a planned device it cannot deploy, but it never deploys one the plan did not schedule, so a
+    refuses a subject whose planned device it cannot deploy (his R1), and it never deploys one the plan did not
+    schedule, so a
     record without its entry is a defect of the search's record, not a plan to amend."""
     if not strettos:
         return plan

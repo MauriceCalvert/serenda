@@ -53,7 +53,7 @@ tonic-return arrival; the plan invariants; the trace; tests and docs.
   indexed directly in `_plan_one_episode` (`episode_planner_build.py:209-210`) and in
   `episode_planner_register.py:169`.
 - The weave's own device tables (`weave_stretto._DELTAS`; `weaver_station._INVERSION_AXES` /
-  `_SUBSTITUTE_DELTAS`, deploy-or-substitute in `entry_candidates`):
+  `_SUBSTITUTE_DELTAS`, deploy-or-substitute in `entry_candidates` -- device-or-refuse since his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22):
   a sinfonia's ledger reaches its plan (`EntrySpec.treatment`, `delay`), and the weave reads only
   `stretto` and `inversion` — W8 (#0411) owns making the woven body honour the ledger.
 - `fragmentation` (in `TREATMENT_VOCABULARY`, never deployed) stays undeployed.
@@ -428,7 +428,7 @@ combination once) and the trace's `L2 Cause` lines (every device on its station)
   `deploy_mirror_stretto: true`, so every ledger carries `exchange@8` and runs to 2-3 items (C/1000
   `[exchange@8, inversion]`; Am/1000 and Am/1002 three); #0496, axis 1 §5.]
 - Sinfonia: the plan's treatments follow the ledger; the weave substitutes where its own tables cannot
-  certify (deploy-or-substitute) — W8's territory; read fresh.
+  certify (deploy-or-substitute; since his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22, it refuses the subject) — W8's territory; read fresh.
 - No `parallel_perfect`-class change is predicted by W2 itself (that is W4).
 
 ---

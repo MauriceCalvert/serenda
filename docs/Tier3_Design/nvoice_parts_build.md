@@ -410,7 +410,8 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   (`lead_timeline`, `entry_lead_intervals`): the recorder stays forward and the two parts stating the subject are
   ducked (design S10.6 items 140, 148).
 - **What:** designed at WS's start. The weave decides at placement whether a planned stretto deploys (on
-  `weave_stretto.stretto_parts`) or substitutes a statement (on the planned lead), so the plan alone cannot name the
+  `weave_stretto.stretto_parts`) or substitutes a statement (on the planned lead; since his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22,
+  it refuses the subject instead), so the plan alone cannot name the
   sounding parts; the mix must read what the weave realised. Notes unchanged.
 - **Decided (design S10.6 items 150-153):** the search records each deployed stretto (`DeployedStretto` in `weave/weave_deployed.py`,
   returned in a `WovenBody`); the driver writes it onto the planned entry as `EntrySpec.sounding_parts` (lead, follower), read

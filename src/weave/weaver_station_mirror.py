@@ -25,7 +25,7 @@ def mirror_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, us
     (``weave_stretto.mirror_line``) at the plan's CERTIFIED delay (``entry.delay``, one of the subject's
     `inversion_stretto_offsets`, which the library certified for exactly this transform -- never re-derived here),
     the parts between holding (``stretto_parts``). Deployed at each level of the table whose lines seat, the gate
-    deciding; else nothing (the caller substitutes a statement). The coordinate records the parts, as a stretto's."""
+    deciding; else nothing (the station has no candidate and the weave refuses the subject: his R1). The coordinate records the parts, as a stretto's."""
     assert entry.delay is not None and entry.delay > 0, (
         f"bar {entry.bar}: a mirror_stretto entry carries its certified delay (EntrySpec.delay), got {entry.delay}")
     lead_v, follow_v, dwell_v = stretto_parts(cx.parts)

@@ -55,7 +55,8 @@ design authority stays `docs/Tier3_Design/weave_solution_from_fable.md` + `nvoic
 the guardrails (no all-episode texture, no block-butting, the inner voice sings full CS material in
 entries and dwells in episodes, the subject migrates, the outer pair exchanges cells); the dwell law
 (#0410, ear-accepted 2026-09-16); design point 6 (the weave lays the BODY only); "never refuse the
-piece for a device" (deploy-or-substitute); the sinfonia anchors are read fresh, never re-baselined
+piece for a device" (deploy-or-substitute; since his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22, a device refuses the subject, never the
+piece); the sinfonia anchors are read fresh, never re-baselined
 (E008). W8 is ear-gated on whole pieces before merge.
 
 **What the extraction corrected (read before anything else):**
@@ -362,7 +363,7 @@ sinfonia's graded seams.
   stretto via `stretto_candidates` with `stretto_entries(cx, level)` FILTERED to the ledger's
   `offset` — an offset outside `weave_stretto._DELTAS` is probed explicitly, or the ledger's delay can
   never be found in the table; an exchange interval maps to the orbit order that exchanges the outer
-  pair's lines. Deploy-or-substitute kept: the plain statement follows as today. The last entry
+  pair's lines. Deploy-or-substitute kept: the plain statement follows as today (retired by his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22). The last entry
   therefore sounds W2's best combination, not the exposition's seating.
 
 ---

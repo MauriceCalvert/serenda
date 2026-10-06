@@ -89,7 +89,8 @@ def realise_notes(
     vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)
     assert not vetoed, (
         f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
-        f"search's gate admits no such block (weave_veto, stage M4); the rest pass produced it (L030)")
+        f"search's gate admits no such block and neither the demud nor the rest pass keeps an edit that makes one "
+        f"(weave_veto, stage M4), so the window gate and the whole surface disagree (L030)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, woven_record(body=body, rested=woven, plan=plan, bar=Fraction(
         cx.metre[0], cx.metre[1]))

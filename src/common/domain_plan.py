@@ -139,7 +139,7 @@ class EntrySpec:
     # The parts that SOUNDED the subject at this entry when that differs from `lead_voice` alone -- a stretto:
     # its lead, then the part that answered it. Written where the body is realised: on the woven path by
     # `driver_weave.sounded_strettos` for a stretto the weave DEPLOYED (nvoice_parts.md S10.6 item 150: only the
-    # weaver's search knows whether a planned stretto deployed or was substituted plainly), on the block path by
+    # weaver's search knows which parts a planned stretto deployed on), on the block path by
     # `entry_renderer.rendered_strettos` for every `stretto` and `mirror_stretto`, its lead and the companion
     # the renderer answers on (item 164). Read ONLY by the mix (`mix_resolve_timeline`, which asserts its shape
     # and exempts these parts over the entry's sounding window, item 165). None = `lead_voice` alone.

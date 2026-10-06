@@ -17,7 +17,7 @@ refusal). A march is never fixed -- its onset and length follow the real end of 
 
 It returns a ``WovenBody``: the surface, and every stretto the search DEPLOYED in it, recorded where
 the stretto candidate is accepted (``weaver_search_steps.recorded``, docs/Tier3_Design/nvoice_parts.md
-S10.6 item 150) -- only the search knows whether a planned stretto deployed or was substituted.
+S10.6 item 150) -- only the search knows which parts a planned stretto deployed on.
 The refusal and the march-gap steps live in ``weaver_search_steps`` (M008).
 """
 import logging
@@ -212,8 +212,8 @@ def weave_itinerary(
 ) -> WovenBody | None:
     """The woven body for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
     assembled by the Step-3 global gate-repair: a ``WovenBody`` whose surface is in onset order and
-    whose ``strettos`` are the planned strettos the search DEPLOYED (a planned stretto it substituted
-    by a statement is not among them), in bar order. The engine core: ``weaver.weave`` adapts a
+    whose ``strettos`` are the planned strettos the search DEPLOYED -- every one, since a device station yields its
+    device or nothing (his R1) -- in bar order. The engine core: ``weaver.weave`` adapts a
     ``FormalPlan`` onto it, and a concocted reference plan drives it directly. Returns ``None`` -- the
     HONEST REFUSE -- when no gate-clean assembly exists in budget, or when a fixed station has no
     candidate at all (logged, naming the station): the complex does not admit this itinerary. The

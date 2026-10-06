@@ -331,7 +331,7 @@ is the grid's.** Three consequences the implementer must hold:
 - `level_for_key(cx.key, entry.local_key)` self-cancels to `0` at a station whose key the entry
   names, so `level` now carries the **register fold and the substitute ladder only**
   (`_SUBSTITUTE_DELTAS` still offers the nearby degrees of the STATION key when the planned one has
-  no clean candidate — deploy-or-substitute, unchanged).
+  no clean candidate — the level ladder, unchanged; LEVEL_SUBSTITUTED is his R4, "not yet").
 - Every certified table is memoised on `cx.key`, so a station in a new key builds its own tables.
   Same-mode stations give identical tables by the isometry above; the cost is one extra build per
   distinct key string.
@@ -553,7 +553,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
        │    ├─ weaver_search_steps.recorded      an ACCEPTED stretto onto WovenBody.strettos, on the successful path (sec 7)
        │    ├─ weaver_exposition.exposition_candidates   staggered fugal exposition
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
-       │    └─ weaver_station.entry_candidates           development entries (device-or-substitute)
+       │    └─ weaver_station.entry_candidates           development entries (device-or-refuse, R1)
        │         ├─ statement_candidates  → weave_entry.entry_notes
        │         ├─ stretto_candidates    → weave_stretto.stretto_notes
        │         └─ inversion_candidates  → weave_entry.entry_notes (inverted S)
@@ -808,8 +808,10 @@ other block (the reference's bar-8 "v2 breathes then enters" lives exactly here)
 
 ### 6.2 Development entries (`weaver_station.py`)
 
-`entry_candidates(cx, entry, onset, used)` yields the plan's **DEVICE first, then the plain statement as
-its substitute** — never refusing the piece for a device (deploy-or-substitute, design point 2):
+`entry_candidates(cx, entry, onset, used)` yields, at a device station, the plan's **DEVICE and nothing else** —
+never a plain statement as its substitute (his R1, 2026-10-05: a device station yields its device or nothing, plan_fidelity_spec.md S22): a device that cannot seat refuses the subject, and the
+driver draws the next one, planning its own devices (R17). Design point 2's deploy-or-substitute is retired. A
+statement station yields the plain statement:
 
 - If `treatment == 'stretto'`: `stretto_candidates` — every certified follower delay from the stretto
   table, at the key-journey level, else nothing. The coordinate is `("stretto", level, delta, lead,
@@ -972,7 +974,9 @@ Two corrections run **after** the search (so they cannot ripple the backtracking
 tail:
 
 - **De-mud** (`weaver._demud`, `_MUDDY_FLOOR_MIDI = 40`): raise any note below E2 one octave, keeping
-  only lifts that stay in compass AND leave the surface gate-clean. This is the **deployment correction
+  only lifts that stay in compass AND leave the surface gate-clean AND veto-clean (`weave_veto`, the rest pass's
+  own rule; 2026-10-06, organ_trio C seed 2 bar 36: a held D2 lifted to D3 completed three moving accented
+  octaves with the treble, `plan_fidelity_spec.md` S22). This is the **deployment correction
   for a composed low-leap note that lands in the sub-bass** (a `-7` pitch-level landing on B1). Only the
   bass voice's compass reaches the floor, so nothing else is touched; per-note and post-assembly, so the
   surface is byte-identical except the lifted notes (the honest local fix a whole-line reseat cannot be —

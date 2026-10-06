@@ -6,8 +6,9 @@ A development entry is a full-complex statement seated in the register, at the k
 subject in its lead voice. Its CANDIDATES are the certified coordinates walked in the Step-3 fixed
 order -- SEAT (an orbit permutation, optionally a Displacement-table dovetail) inner, BREATH (a
 grammar-legal subset) middle, TABLE ENTRY (the transposition level with its tonal-answer repair)
-outer -- the plan's device (stretto / inversion) deployed first and, if it will not certify,
-substituted by the next feasible option (never refusing the piece for a device). Every candidate is a
+outer -- at a device station the plan's device (stretto / inversion / mirror stretto) ALONE: one that will not
+certify leaves the station no candidate, the weave refuses and the driver redraws the subject (his R1, 2026-10-05:
+a plain statement is never the device's substitute). Every candidate is a
 gate-certified image of the complex, carries a coordinate for the novelty rule, and is yielded lazily
 so the backtracking takes the first that keeps the whole surface clean.
 """
@@ -101,7 +102,7 @@ def _levels(cx: WeaveComplex, want: int) -> list[int]:
 def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The plain full-complex statement in the Step-3 fixed order (seat -> breath -> table entry) with
-    the tonal-answer ficta per level -- the default treatment and every device's substitute. A FREE part (a
+    the tonal-answer ficta per level -- the default treatment, never a device's substitute (R1). A FREE part (a
     four-part weave's) is supported from ``last``, its own last pitch (``weave_free``)."""
     lead: int = entry.lead_voice
     home: tuple[int, ...] = home_order(cx)
@@ -123,15 +124,15 @@ def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, u
                        last: dict[int, int]) -> Iterator[tuple[list[Placed], StrettoCoord]]:
     """The stretto device at the key-journey level: every certified follower delay (the Stretto
     table), the foundation leading, the first part following, the part between them dwelling
-    (``weave_stretto.stretto_parts``) -- deployed if the complex strettos, else nothing (the caller
-    substitutes a statement, design point 2).
+    (``weave_stretto.stretto_parts``) -- deployed if the complex strettos, else nothing (the station then has no
+    candidate and the weave refuses the subject: his R1).
 
     ``last`` is each voice's last sounding pitch on the surface in front of the entry: the dwell is
     drawn nearest the dwell voice's own previous note and within an octave of it (#0430). The table
     certifies the delay under the UNBOUNDED reach (``prev=None``), so with a ``last`` the deployment
     asks the strictly narrower question and a tabled delay whose lane holds no tone within reach of
-    the line is simply not a stretto HERE -- skipped, and the statement progression below is its
-    substitute. With no ``last`` the two questions coincide, and a tabled delay that then fails to
+    the line is simply not a stretto HERE -- skipped (no statement replaces it: R1). With no ``last`` the
+    two questions coincide, and a tabled delay that then fails to
     deploy is a real disagreement the assert names.
 
     The coordinate CARRIES the parts, a ``StrettoCoord("stretto", level, delay, lead, follower)``, so
@@ -163,7 +164,7 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
     seated in its lead position against the plain countersubjects -- deployed if an axis seats and
-    certifies, else nothing (the caller substitutes a statement)."""
+    certifies, else nothing (the weave refuses the subject: R1)."""
     lead: int = entry.lead_voice
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
         for axis in _INVERSION_AXES:
@@ -179,9 +180,10 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                      last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
-    """The full ordered candidate stream for a development station: the plan's DEVICE first (stretto /
-    inversion / mirror stretto, deploy-or-substitute), then the plain statement progression as the device's substitute
-    and the default. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
+    """The full ordered candidate stream for a development station: at a DEVICE station (stretto / inversion /
+    mirror stretto) the device's candidates and nothing else -- never a plain statement as its substitute (his R1,
+    2026-10-05: refuse and redraw the subject; DEVICE_SUBSTITUTED unlawful) -- elsewhere the plain statement
+    progression. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
 
     ``last`` (each voice's last sounding pitch before the entry) reaches the stretto's DWELL (#0430) and a
     four-part weave's FREE part (``weave_free``), whose support never refuses (it rests where no tone is lawful),
@@ -190,11 +192,14 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
     passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does."""
     if entry.treatment == "stretto":
         yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+        return
     if entry.treatment == "inversion":
         yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+        return
     if entry.treatment == "mirror_stretto":
         from weave.weaver_station_mirror import mirror_candidates   # its own module (M008); it reads this one's table
         yield from mirror_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+        return
     yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
 
 

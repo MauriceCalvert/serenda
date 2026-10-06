@@ -1,19 +1,23 @@
 """The muddy-bass de-mud post-pass (weaver._demud).
 
 A composed low-leap note that lands in the sub-bass (below E2) is raised one octave, kept only if the
-lift stays in compass AND leaves the surface gate-clean. Per-note and post-assembly. The must-reject
-fixtures: a note ABOVE the floor is never touched, a lift that would exceed the compass is refused, and a note of a
-full subject statement (prime or inverted) or of a stamp is never lifted (his R8, 2026-10-05).
+lift stays in compass AND leaves the surface gate-clean AND veto-clean. Per-note and post-assembly. The must-reject
+fixtures: a note ABOVE the floor is never touched, a lift that would exceed the compass is refused, a note of a
+full subject statement (prime or inverted) or of a stamp is never lifted (his R8, 2026-10-05), and a lift that makes a
+vetoed shape (three moving accented octaves, organ_trio C seed 2 bar 36) is refused.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction as F
 
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
-from weave.weave_note import Placed
+from weave.weave_note import Placed, to_notes
 from weave.weave_parts import WeaveParts
 from common.constants import MUDDY_FLOOR_MIDI
+from common.pair_relations_load import load_pair_relations
+from weave.weave_veto import WeaveVeto, accent_octaves
 from weave.weaver import _demud
 
 
@@ -31,6 +35,11 @@ def _cx(bass_ceiling: int = 69) -> WeaveComplex:
 def _note(pitch: int, voice: int, degree: int, role: str = "x") -> Placed:
     return Placed(pitch=pitch, onset=F(0), duration=F(1), voice=voice, degree=degree,
                   role=role, prov="x")
+
+
+def _crotchets(voice: int, pitches: tuple[int, ...]) -> list[Placed]:
+    return [Placed(pitch=p, onset=F(i, 4), duration=F(1, 4), voice=voice, degree=1, role="x", prov="x")
+            for i, p in enumerate(pitches)]
 
 
 def _bass(placed: list[Placed]) -> int:
@@ -63,6 +72,24 @@ class CheckDemud:
         surface = [_note(67, 0, 5), _note(35, 2, 7)]
         out = _demud(surface, _cx(bass_ceiling=46))
         assert _bass(out) == 35, out
+
+    def check_refuses_a_lift_that_makes_accented_octaves(self) -> None:
+        # The treble D5 C5 D5 C5 G5 over the bass D2 A2 D2 A2 G2: octaves on the half-bar accents D/D, D/D, G/G, but the
+        # bass's D2 is HELD in pitch across the first two, so the pair has not moved there and no chain stands. Lifting
+        # either D2 to D3 makes the pair move: three moving accented octaves, the veto's hit -- refused, both stay.
+        treble, bass = (74, 72, 74, 72, 79), (38, 45, 38, 45, 43)
+        cx = replace(_cx(), veto=WeaveVeto(pairs=((0, 2),), fusion_max_bars=1, collision_max_beats=1,
+                                           relations=load_pair_relations()))
+        surface = _crotchets(0, treble) + _crotchets(2, bass)
+        assert not accent_octaves(notes=to_notes(surface, "C"), metre=(4, 4)), "the fixture stands clean"
+        lifted = [p.pitch for p in surface if p.voice == 2]
+        lifted[0] += 12
+        assert accent_octaves(notes=to_notes(_crotchets(0, treble) + _crotchets(2, tuple(lifted)), "C"), metre=(4, 4)), (
+            "the lift the demud must refuse makes the chain")
+        out = _demud(surface, cx)
+        assert [p.pitch for p in out if p.voice == 2] == list(bass), out
+        assert [p.pitch for p in _demud(surface, _cx()) if p.voice == 2][0] == 50, (
+            "without the veto the first D2 is lifted: the refusal is the veto's")
 
     def check_is_deterministic(self) -> None:
         surface = [_note(67, 0, 5), _note(35, 2, 7)]

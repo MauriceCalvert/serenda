@@ -862,3 +862,84 @@ seed, two genres); trio_sonata C 2 subject_C_1071_82. Every compose 12-94 s, 0 e
   overhang / carry for woven plans, and no seed 1-24 of the three-part genres plans one under the spread.
 - **No Bob read:** the change picks which subject plays and writes no note; the pieces' fault classes are the engine's,
   read at S20.
+
+## 22. R1 on R17 -- a device station yields its device or nothing (2026-10-06, night)
+
+**Re-measured on today's subjects (`output/fragen/screen/s21b`).** DEVICE_SUBSTITUTED is recorded in 5 of the 7 woven
+screen pieces, not S18's 2: organ_trio C 1 (bar 8), C 2 (bar 8), C 6 (bar 8), sinfonia C 1 (bar 7), trio_sonata C 2
+(bar 8) -- every one the PLANNED INVERSION after the exposition, sounded as a plain statement. fugue4 C 1 and
+organ_trio C 5 seat every planned device. LEVEL_SUBSTITUTED (R4, "not yet") stays in 5 pieces, untouched.
+
+**Design (as S18's revert left it, re-read against today's `driver_weave`).** `weaver_station.entry_candidates` at a
+device station (stretto / inversion / mirror stretto) yields the device's candidates and returns: no plain statement
+as its substitute. The search then backtracks into the blocks before the station; if no prefix seats the device the
+weave refuses (`None`) and `_weave_body_substituting` draws the next subject, which plans its own devices (R17). A
+station whose device has no candidate at all is `Unplaceable` (refused at once); one whose every candidate faults
+against every prefix spends the search's node budget (20,000) before refusing -- the cost this step measures.
+`first_plannable`, the `first` offset and `_PLAN_WALK_CAP` are unchanged: R1 acts inside the weave, after the plan.
+
+**Registered prediction (before the confirming compose; screen `r1b` against `s21b`).**
+- invention C 1 (control), fugue4 C 1 and organ_trio C 5 BYTE-IDENTICAL: the first successful depth-first path is
+  unchanged where the accepted path seats every device (only dead-end subtrees are removed).
+- organ_trio C 1 / C 2 / C 6, sinfonia C 1, trio_sonata C 2 move: each either keeps its subject with an earlier block
+  re-chosen so the inversion seats (notes move from that block on), or -- I expect most, since an inverted subject
+  against the PLAIN countersubjects faults inside its own block whatever precedes it -- refuses the subject and plays a
+  later draw (moves wholesale).
+- 0 errors; no DEVICE_SUBSTITUTED line in any trace; every planned inversion in a moved piece sounds as an inversion.
+- The cost: each subject refused at its inversion burns up to the full node budget. If that exceeds the three-minute
+  rule on a piece, it is the measurement his "measure the refusal cost first" asked for, reported, not tuned.
+- Hard stops: the control or fugue4 C 1 / organ_trio C 5 moving; an error; a compose over three minutes; a fault
+  class the s21b pieces never show (Bob).
+
+**First compose (`r1b`), measured.** invention C 1, fugue4 C 1, organ_trio C 5 byte-identical (as predicted). The
+five inversion pieces redrew, as predicted for most -- none kept its subject: sinfonia C 1 walks 0 -> 5
+(subject_C_1360_224), organ_trio C 1 0 -> 4 (subject_C_1226_223), organ_trio C 6 20 -> 40 (subject_C_1467_320),
+trio_sonata C 2 1 -> 18 (subject_C_1221_119), each 0 errors, no DEVICE_SUBSTITUTED line, every compose 32-148 s. The
+cost is SMALL, against my prediction: a subject refused at its inversion is refused at once -- organ_trio C 2's
+walk logged 22 `Unplaceable` refusals ("the bar-8 inversion entry ... has no candidate ... under any earlier choice")
+against 2 exhausted searches; the inverted subject cannot SEAT in its lead part's band, so the station's
+novelty-blind stream is empty and the search never spends its node budget.
+
+**A surprise, a full stop: organ_trio C 2 RAISED** at draw 24 (subject_C_1234_129), `weave_realise`'s final veto
+assert: "a vetoed pair of players fuses or collides after the rest pass: ((35, 0, 2),)". Not R1's: R1 only chose the
+subject. Diagnosed (subject pinned, the final surface dumped): an ACCENTED-OCTAVES chain (`weave_veto.accent_octaves`)
+between the treble and the pedal on the half-bar accents of bars 36-37 -- D5/D2, D5/D3, G5/G2. The search left the
+pedal's D2 HELD in pitch across the first two accents (the pair did not move: no chain); `weaver._demud` then lifted
+the second D2 (38 < the muddy floor, 40) to D3, the pair moved, and the third moving octave completed the chain.
+ROOT: the demud keeps a lift that adds no GATE fault but never reads the woven VETO, while the rest pass reads both
+(its own fix for organ_trio G seed 1 bar 14); the rest pass then refuses every clip (the standing hit), and the
+final assert blamed the rest pass. A defect in reach: fixed, not filed.
+
+**The cure (built):** `_demud` keeps a lift only when it adds no gate fault AND leaves the surface veto-clean -- the
+rest pass's rule; the final assert's message names both post-search edits. Must-reject fixture
+`weave_demud_test.check_refuses_a_lift_that_makes_accented_octaves` (the same shape: a held D2 under D5 D5 G5 accents;
+the lift refused under the veto, made without it).
+
+**Prediction for the cure (screen `r1c` against `r1b`).** Every piece that composed in `r1b` byte-identical: a kept
+lift that adds a veto hit leaves a hit standing on the final surface, so any such piece would have raised.
+organ_trio C 2 composes on subject_C_1234_129 (draw 24), its bar-36 pedal D2 sounding as written, 0 errors. No other
+genre moves: the veto is empty on every formation with no shared home (`weave_veto`), and the demud runs only on the
+weave.
+
+**Built and screened (`r1c`), the prediction met.** Every piece that composed in `r1b` is byte-identical; organ_trio
+C 2 composes on subject_C_1234_129 (draw 24, 670 notes, 0 errors, 160 s), its bar-36 pedal D2 sounding as written.
+No DEVICE_SUBSTITUTED line on any of the eight. Walks (draw offset played, `s21b` -> `r1c`): sinfonia C 1 0 -> 5,
+organ_trio C 1 0 -> 4, C 2 0 -> 24, C 6 20 -> 40, trio_sonata C 2 1 -> 18; fugue4 C 1 4 and organ_trio C 5 14
+unchanged. Every compose 16-170 s.
+
+**Bob (blind, one reader per piece, each new piece beside its `s21b` piece under one prompt): organ_trio C 2 and
+trio_sonata C 2 -- NOT FIT, before and after.**
+- Inherited (both versions name the class): the bars 19-20 key jolt with no pivot; the last third replaying the
+  opening (subject at its bar-1 pitch again and again); parts parked on each other's notes (the manuals' knots, the
+  flutes' rubs); the clipped ending (tonic on beat 3, restruck for one crotchet); the stamped cell at bars 36-37;
+  register seams (a run dropped two octaves); the hammering pedal; lines circling in place; an unexplained dissonance.
+- The change's own gesture, heard: organ_trio C 2's pedal inversion at bar 8 -- "the one genuinely good idea in the
+  file"; trio_sonata C 2's flute 2 "inverted in bar 8", read as a real entry.
+- One class neither old read names: a 6/4 CHAIN, the bass a fourth below a middle part on successive half bars
+  (organ_trio C 2 bars 5-6 and 11-12, trio_sonata C 2 bars 30-31). Measured mechanically (lowest sounding part a
+  fourth below another at >= 3 consecutive half-bar points, the pair moving): `s21b` 1 chain over the seven woven
+  pieces (organ_trio C 2 bar 36, the bars Bob called "a competent falling sequence"), `r1c` 3 (organ_trio C 2 bars 5,
+  11; trio_sonata C 2 bar 5). The episode engine writes it on both trees: inherited by class, carried to step 6 (the
+  form faults) with the rest.
+**RELEASED** under the inherited-fault rule (runbook S5): no fault class the change introduced. R1 is ON:
+DEVICE_SUBSTITUTED is refused at its producer; LEVEL_SUBSTITUTED (R4) stays as it is.

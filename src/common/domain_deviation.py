@@ -105,8 +105,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.BREATH_SHORT: Lawful("2026-07-22, `src/playability/breath.py` (the wind breath unit)" + _R21),
     Deviation.FREE_REST: Lawful("fugue4 W-1 2026-10-02, `src/weave/weave_free.py` (the free part rests a half bar where no "
                                 "lawful tone exists)" + _R21),
-    Deviation.DEVICE_SUBSTITUTED: Unlawful("weaver_station.entry_candidates (R1 CONFLICT: L021, 2026-08-24 and "
-                                           "2026-10-02 duetto_genre.md against weaver_station.py:10, fugue4.yaml:45)"),
+    Deviation.DEVICE_SUBSTITUTED: Unlawful("weaver_station.entry_candidates (a device station yields its device or "
+                                           "nothing: his R1, 2026-10-05)"),
     Deviation.LEVEL_SUBSTITUTED: Unlawful("weaver_station._levels (R4 CONFLICT: L021 against _SUBSTITUTE_DELTAS)"),
     Deviation.CLIP_THEMATIC: Unlawful("weave_rest_pass._division_keys (never a subject, stamp or FRAGEN note)"),
     Deviation.FRAGEN_CUT_THEMATIC: Unlawful("weave_fragen_pass._cut (never a full subject or a stamp)"),

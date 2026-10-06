@@ -5,7 +5,8 @@ item 150).
 
 A planned stretto station either deploys -- the subject in the stretto's lead part and, a ``delay``
 later, in its follower (``weave_stretto.stretto_parts``: the foundation leads, the first part answers)
--- or is substituted by a plain statement on the PLANNED lead (``weaver_station.entry_candidates``).
+-- or yields no candidate, and the weave refuses the subject (his R1: never a plain statement in its place,
+``weaver_station.entry_candidates``).
 Only the search knows which: the woven notes carry no role (``weave_note.to_notes``) and the plan
 names only the planned lead. So the woven body comes back with this record -- read off the entry's realisation row,
 written where the search accepts the entry's candidate (``weaver_search_steps.recorded``) -- and the driver hands it to
