@@ -139,6 +139,8 @@ def laws_ok(fr: Frame, bass: list[BassNote], new: list[BassNote], lapped: bool, 
         return False
     if not goes_somewhere(fr, by_half, hs, line):
         return False
+    if not octaves_ok(fr, line):
+        return False
     if not metric_ok(fr, line, len(new), uppers):
         return False
     return against_uppers([Note(pitch=n.pitch, onset=n.onset, duration=n.duration, voice=fr.foundation, degree=1)
@@ -184,9 +186,39 @@ def goes_somewhere(fr: Frame, by_half: dict[int, list[int]], hs: list[int], line
     bars = sorted(seats_by_bar)
     for u, v in zip(bars, bars[1:]):
         move = seats_by_bar[v] - seats_by_bar[u]
-        if abs(move) < GS_BAR_MOVE:
+        if abs(move) < GS_BAR_MOVE or move % 12 == 0:  # lawcheck: L028 GS2: an octave return is no move (pitch class)
             return False
         if aim is not None and abs(aim - seats_by_bar[u]) > GS_AIM_FAR and move * (aim - seats_by_bar[u]) < 0:
+            return False
+    return held_chord_ok(fr, line)
+
+
+OCTAVE: int = 12
+
+
+def octaves_ok(fr: Frame, line: list[BassNote]) -> bool:
+    """GS4 (Bob, fugue4 C 1 bars 10-16: the bass 'pumps octaves ... pumps more than it walks'): at most one octave
+    leap a bar, never in two consecutive half bars (Bach's episode bass: octaves .10 of its intervals)."""
+    hits = [(b.onset, _bar_of(fr, b.onset)) for a, b in zip(line, line[1:]) if abs(b.pitch - a.pitch) == OCTAVE]
+    bars = [u for _t, u in hits]
+    if any(bars.count(u) > 1 for u in bars):
+        return False
+    halves = [int((t - fr.halves[0]) // HALF) for t, _u in hits]
+    return not any(h + 1 in halves for h in halves)
+
+
+def held_chord_ok(fr: Frame, line: list[BassNote]) -> bool:
+    """GS3 (Bob, sinfonia bar 20: the walk 'noodles on a D chord'): where the plan HOLDS a chord over two half bars,
+    the bass crosses them in ONE direction (no turn from the first half's seat to the second half's arrival)."""
+    for k in range(1, len(fr.halves)):
+        if fr.slots[k].chord_pcs != fr.slots[k - 1].chord_pcs:
+            continue
+        lo, hi = fr.halves[k - 1], fr.halves[k] + HALF
+        span = [n.pitch for n in line if lo <= n.onset <= hi]
+        if len(span) < 3:
+            continue
+        ivs = [b - a for a, b in zip(span, span[1:])]
+        if any(i > 0 for i in ivs) and any(i < 0 for i in ivs):
             return False
     return True
 

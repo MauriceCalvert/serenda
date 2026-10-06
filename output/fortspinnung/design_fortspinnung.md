@@ -1815,11 +1815,34 @@ table and 8.13.1-8.13.6 differ, THIS TABLE RULES.
   its arrival at the next seat (five distinct pitches: kills A2 A3 C3 E3 A2, C2 C3 E3 C3, the resetting triad); GS2:
   each bar's first seat a minor third or more from the previous bar's, toward the aim while the aim is beyond a fifth.
   Stricter than Bach (his half bars revisit a pitch within five quavers .62); his ruling and Bob's sentence are the
-  spec.
+  spec. **Bob's second read** (sinfonia C 1 with GS1-GS2, `WALK2_sinfonia_C_1`): the bass GOES in 5-7, 11-12, 14-15
+  ("genuinely walks: the best bass in the piece"), 21; still "goes around" in 17-18 (C2 ... back to C3) and "noodles
+  on a D chord" in bar 20 (the plan HOLDS V/V over the bar). Folded: GS2 counts an octave return as no move (the seats
+  must differ in pitch class); GS3 under a chord the plan holds across two half bars the bass moves in ONE direction.
+  His remaining faults are inherited (the plan's replayed last third, the material's octave-doubled countersubject
+  heads, the bass recorder as filler) or texture ("no breathing": the episodes run three busy parts throughout).
 - **Off-beat arpeggiation (found building).** An off-beat bass quaver a fourth under an upper chord tone was refused
   as an untreated dissonance even when it is itself a chord tone (fugue4 bar 10: B2 under E4 over V/ii, the chord's
   fifth): every figure reaching the aim died so, and every upper plan's reachable set was empty. AMENDED: an off-beat
   bass CHORD tone is free (arpeggiation through the chord, the walking bass's commonest move); the passing rule binds
   only a bass non-chord tone; on the beat the bass stays consonant (no 6/4 on a beat).
+- **Bob's fugue4 read** (`WALK2_fugue4_C_1`, GS1-GS2): the bass walks in 6-8, 23-25 ("the best of the episode
+  basses"), 28; it PUMPS OCTAVES in 10-12 and 14-16 ("a broken chord with an octave leap every two beats ... pumps more
+  than it walks"); and "every phrase ends with the same formula", the upper parts parked on half notes while the bass
+  breaks a chord (bars 8, 12, 15, 25, 29, 32): the landing's held approach tone (the critique's R2 warned). Both
+  introduced; folded (S8.13.12). His faults at bars 4, 17-18, 30 (entries, stretto) and 19-21 (the kept march) are
+  inherited.
+- **S8.13.12 (Bob-named, LAW / construction).** GS4: at most one octave leap a bar, never in consecutive half bars
+  (Bach's episode bass .10 octaves). The LANDING: the last run's first-beat cell sequenced over THREE beats in the
+  run's direction (Bach's fragmentation), a crotchet approach tone on the fourth (the entering part, `beat` rest,
+  rests it) -- never a parked half note.
+- **The registered dry run (S8.13.6 step 1; 46+5 screen episodes on the S8.12 captures, before S8.13.12): HARD
+  STOP.** Complete episodes 27/51 = 53% (registered >= 90%, the 70% floor fired): sinfonia 6/6, fugue4 5/7, organ trio
+  11/30 (12 at the 600-node guard, 4 verify faults, 3 empty), trio sonata 5/8; the walk steps .31 (registered
+  .40-.60), circles <= 1 a walk, 0 repeats; 324 s on 7 workers, an episode's median 7 s, max 123 s. **Decision
+  (unattended, his goal "make sensible decisions"): the line STOPS for the organ trio and the trio sonata** -- their
+  plans and shared-register upper pairs do not admit the walk within the laws and the time; the guard cases are
+  search, not proof, but his "tens of seconds" fails there either way. fugue4 and the sinfonia (the design's first
+  build targets, 11/13) got ONE more round on Bob's two named faults (S8.13.12), then a final read.
 - **The fault reader** runs the piece checker ONCE per read (the gate's selection taken from the same call) and
   memoises the context's faults: four checker runs a walk node became one (fugue4: 0.2 s a node -> ~0.05 s).

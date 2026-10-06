@@ -30,6 +30,10 @@ STEP_MAX: int = 2           # semitones: a step
 SEATS_PER_PART: int = 2
 CONSONANT_LEAPS: frozenset[int] = frozenset({3, 4, 5, 7, 8, 9, 12})
 SIXTH: int = 9
+# The landing (S8.13.12, Bob's "every phrase ends with the same formula": parts parked on half notes): the last run's
+# first-beat cell sequenced over three beats in the run's direction (Bach's fragmentation), a crotchet approach tone on
+# the fourth -- never a held half note.
+LANDING_CELLS: int = 3
 
 
 @dataclass(frozen=True)
@@ -214,7 +218,7 @@ def remember(memory: dict, run: Run, fr: Frame, episode: int) -> None:
 
 def landings(fr: Frame, last: Run, uppers: list[Placed]) -> Iterator[list[Placed]]:
     """S8.13.4 with S8.13.9 R2: each sounding run part takes its last run's first-beat cell on beat 1 at the landing's
-    level and on beat 2 one step further in the run's own direction, then a held approach tone over the second slot;
+    level and on beats 2-3 a step further each in the run's own direction (S8.13.12), then a crotchet approach tone;
     the entering part rests as the idiom says. Admitted by harmony, room and clean against both neighbours."""
     ks = bar_halves(fr, fr.ep.bars - 1)
     k_run = bar_halves(fr, last.bar)
@@ -229,10 +233,14 @@ def landings(fr: Frame, last: Run, uppers: list[Placed]) -> Iterator[list[Placed
             per_part.append([[]])
             continue
         prev = max((p for p in uppers if p.voice == part), key=lambda p: p.onset).pitch
-        shrink = [_seated(fr, cells[i], part, [(t0, level), (t0 + BEAT, level + direction)], prev, "land")]
+        beats = [(t0 + j * BEAT, level + j * direction) for j in range(LANDING_CELLS)]
+        shrink = _seated(fr, cells[i], part, beats, prev, "land")
         options = []
-        for notes in shrink[0]:
-            for tone in _approach(fr, part, notes[-1].pitch, t0 + HALF):
+        for notes in shrink:
+            if part == fr.entering and fr.rest_mode == "beat":
+                options.append(notes)          # its last beat is the idiom's rest before its own entry
+                continue
+            for tone in _approach(fr, part, notes[-1].pitch, t0 + LANDING_CELLS * BEAT):
                 options.append(notes + [tone])
         per_part.append(options)
     for choice in product(*per_part):
@@ -251,7 +259,7 @@ def _approach(fr: Frame, part: int, last: int, t: Fraction) -> list[Placed]:
     semitone to its aim."""
     slot = fr.slot(t)
     lo, hi = fr.cx.compass[part]
-    length = BEAT if part == fr.entering and fr.rest_mode == "beat" else HALF
+    length = BEAT
     aim = fr.aim.get(part)
     out = []
     for pitch in range(max(lo, last - 12), min(hi, last + 12) + 1):
