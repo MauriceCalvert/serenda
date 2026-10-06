@@ -60,7 +60,8 @@ def _lane(cx: WeaveComplex, v_sup: int, hi: Placed, lo: Placed, weave: tuple[int
 
 def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int,
                onset: Fraction, exchange: bool, prevs: tuple[int | None, ...], surface: list[Placed],
-               prov: str, runner: int | None = None, levels: tuple[int, ...] | None = None) -> list[Placed] | None:
+               prov: str, runner: int | None = None, levels: tuple[int, ...] | None = None,
+               busy: int | None = None) -> list[Placed] | None:
     """One copy of the marching ``model`` at copy index ``c``: ``roles`` is (upper weaving voice,
     lower weaving voice, *supporting voices top first*); the pair carries the cells at the copy's level, each
     support holds a lawful dwell in the lane on its own side of them (weave_dwell; two supports by
@@ -68,7 +69,9 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int
     ``surface`` is the material already laid, which the dwells are gated against. None when no lawful dwell exists
     here -- the copy's REFUSAL, never a copy emitted without its support. A *runner* (a rotation plan's owner,
     T1d.2f) takes the RUNNING cell -- the one with more notes, the top on a tie -- on every copy, so the figure stays in
-    its part; without one the cells exchange on odd copies as before."""
+    its part; without one the cells exchange on odd copies as before. A *busy* support (a planned stretto's whole
+    follower still sounding its subject over this copy, plan_fidelity_spec.md S25) holds NOTHING: its own subject
+    tail is the copy's held voice, and a four-part copy draws only its other support."""
     top, bot, direction = model
     v_hi, v_lo, *sups = roles
     assert 1 <= len(sups) <= _MAX_SUPPORTS and len(prevs) == len(sups), (
@@ -83,6 +86,16 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int
                       voice=v_hi, pace=cx.pace_for(v_hi, hi_cell.name), onset=base, role=hi_cell.name, prov=f"{prov}.c{c}.hi")
     lo = realize_line(line=lo_cell, key=cx.key, seat_octave=cell_seat(cx, lo_cell, v_lo), level=level,
                       voice=v_lo, pace=cx.pace_for(v_lo, lo_cell.name), onset=base, role=lo_cell.name, prov=f"{prov}.c{c}.lo")
+    if busy is not None:
+        assert busy in sups, f"{prov}: the busy part {busy} must be one of the copy's supports {sups}"
+        if len(sups) == 1:
+            return hi + lo
+        other: int = next(s for s in sups if s != busy)
+        alone: Placed | None = dwell_note(
+            key=cx.key, metre=cx.metre, surface=surface + hi + lo, harmony=[hi[0].pitch, lo[0].pitch],
+            prev=prevs[sups.index(other)], lane=_lane(cx, other, hi[0], lo[0], (v_hi, v_lo)), onset=base,
+            duration=top.total, voice=other, prov=f"{prov}.c{c}.dwell", fourths="over_bass")
+        return None if alone is None else hi + lo + [alone]
     if len(sups) == 1:
         dwell: Placed | None = dwell_note(
             key=cx.key, metre=cx.metre, surface=surface + hi + lo,
@@ -139,7 +152,7 @@ def episode_notes(
 def march_notes(
     *, cx: WeaveComplex, model: Model, orders: tuple[tuple[tuple[int, ...], ...], ...], onset: Fraction,
     prov: str, last: dict[int, int], runners: tuple[int | None, ...] | None = None,
-    levels: tuple[int, ...] | None = None,
+    levels: tuple[int, ...] | None = None, busy: tuple[int | None, ...] | None = None,
 ) -> list[Placed] | None:
     """Realise ``len(orders)`` copies of ``model`` with the SUPPORT ROLE ROTATING (#0411): at copy
     ``c`` the first support SET in ``orders[c]`` -- the mined preference order from
@@ -169,7 +182,8 @@ def march_notes(
             v_hi, v_lo = (p for p in cx.parts.order if p not in sups)
             got = copy_notes(cx=cx, model=model, roles=(v_hi, v_lo, *sups), c=c, onset=onset,
                         exchange=True, prevs=tuple(prev.get(v) for v in sups), surface=out, prov=prov,
-                        runner=None if runners is None else runners[c], levels=levels)
+                        runner=None if runners is None else runners[c], levels=levels,
+                        busy=None if busy is None else busy[c])
             if got is not None:
                 break
         if got is None:

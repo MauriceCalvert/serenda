@@ -74,10 +74,10 @@ def check_e2_rejects_a_record_claiming_the_wrong_lead() -> None:
     assert any("record names lead part 0" in b.detail for b in found), [b.line for b in found]
 
 
-def check_e2_stretto_lead_differing_is_pending_r19() -> None:
+def check_e2_stretto_lead_differing_is_unlawful_r19() -> None:
     inp = faithful()
     inp = _with_row(mutated(inp, notes=_swapped_bar3(inp)), 3, lead=1, kind="stretto", planned_treatment="stretto")
-    _one(_of(inp, "E2"), BreachStatus.PENDING, Deviation.STRETTO_PARTS_FIXED)
+    _one(_of(inp, "E2"), BreachStatus.UNLAWFUL, Deviation.STRETTO_PARTS_FIXED)
 
 
 def check_e2_admits_a_stretto_on_the_planned_lead() -> None:

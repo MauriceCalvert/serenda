@@ -112,8 +112,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.CLIP_THEMATIC: Unlawful("weave_rest_pass._division_keys (never a subject, stamp or FRAGEN note)"),
     Deviation.FRAGEN_CUT_THEMATIC: Unlawful("weave_fragen_pass._cut (never a full subject or a stamp)"),
     Deviation.EPISODE_EMPTY: Unlawful("weave_fragen_pass.fragen_pass (fallbacks are illegal, 2026-10-05)"),
-    Deviation.DELAY_RECHOSEN: Pending("R2"),
-    Deviation.HEAD_STRETTO: Pending("R3"),
+    Deviation.DELAY_RECHOSEN: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R2, 2026-10-05)"),
+    Deviation.HEAD_STRETTO: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R3, 2026-10-05)"),
     Deviation.START_OFFSET_IGNORED: Pending("R5"),
     Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SUPPORT_REST: Pending("R7"),
@@ -124,7 +124,7 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.PLAN_PAIR_RESIDUE: Unlawful("driver_weave._weave_body_substituting (a substitute plays its own plan: "
                                           "his R17, 2026-10-05)"),
     Deviation.UNREAD_EPISODE_PAIR: Pending("R18"),
-    Deviation.STRETTO_PARTS_FIXED: Pending("R19"),
+    Deviation.STRETTO_PARTS_FIXED: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R19, 2026-10-05)"),
     Deviation.FRAGEN_CUT: Pending("R20"),
     Deviation.INVERSION_UNCERTIFIED: Lawful("operator 2026-10-05 R22 (any axis that fits, the plain "
                                             "countersubjects), `output/fortspinnung/plan_fidelity_spec.md` S11"),

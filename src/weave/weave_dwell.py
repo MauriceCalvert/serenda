@@ -132,9 +132,12 @@ def _consonant(midi: int, harmony: list[int], fourths: Fourths) -> bool:
 
 
 def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | None,
-                     fourths: Fourths = "never") -> list[int]:
+                     fourths: Fourths = "never", as_bass: bool = False) -> list[int]:
     """The chord tones in ``lane`` consonant with the copy's ``harmony`` (its attacking pitches),
-    not doubling the lowest harmony pitch class (the dwell law forbids the doubled root), and within
+    not doubling the lowest harmony pitch class (the dwell law forbids the doubled root) -- unless the
+    support is ``as_bass``, a planned stretto's support BELOW both subjects (plan_fidelity_spec.md S25): there
+    it IS the bass, and the subjects' head is its root to stand on, the fourth still barred above it
+    (``_consonant`` reads the lowest pitch) -- and within
     an octave of ``prev`` -- the DWELL VOICE'S OWN PREVIOUS NOTE: the device's previous dwell, or,
     for a device's first copy, the voice's last sounding pitch on the surface before it (#0430).
     Ordered nearest ``prev`` first (a stepwise connection), lowest first when there is none. Empty
@@ -144,7 +147,7 @@ def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | No
     bass_pc: int = min(harmony) % 12
     candidates: list[int] = [
         midi for midi in _scale_pitches(key, lane)
-        if midi % 12 != bass_pc  # lawcheck: L028 pitch-class arithmetic mod 12 (MIDI reduced to a pc / interval class), one unit
+        if (as_bass or midi % 12 != bass_pc)  # lawcheck: L028 pitch-class arithmetic mod 12 (MIDI reduced to a pc / interval class), one unit
         and (prev is None or abs(midi - prev) <= _REACH_SEMITONES)
         and _consonant(midi, harmony, fourths)]
     candidates.sort(key=lambda m: (abs(m - prev) if prev is not None else 0, m))
@@ -168,13 +171,14 @@ def _lawful(*, key: str, metre: tuple[int, int], surface: list[Placed], pitches:
 def dwell_note(
     *, key: str, metre: tuple[int, int], surface: list[Placed], lane: Band, harmony: list[int],
     prev: int | None, onset: Fraction, duration: Fraction, voice: int, prov: str, fourths: Fourths = "never",
+    as_bass: bool = False,
 ) -> Placed | None:
     """The first lawful dwell (``dwell_candidates``) that keeps ``surface`` hard-fault clean under
     unbounded ranges (counterpoint only: the lane owns the register), or None -- the REFUSAL of the
     device that needs it, never a copy emitted without its dwell."""
     return next(_lawful(key=key, metre=metre, surface=surface, onset=onset, duration=duration, voice=voice, prov=prov,
                         pitches=dwell_candidates(key=key, lane=lane, harmony=harmony, prev=prev,
-                                                         fourths=fourths)), None)
+                                                         fourths=fourths, as_bass=as_bass)), None)
 
 
 def held_clear(pitch: int, moving: list[Placed]) -> bool:
@@ -187,7 +191,7 @@ def held_clear(pitch: int, moving: list[Placed]) -> bool:
 def dwell_pair(
     *, key: str, metre: tuple[int, int], surface: list[Placed], lanes: tuple[Band, Band], harmony: list[int],
     prevs: tuple[int | None, int | None], onset: Fraction, duration: Fraction, voices: tuple[int, int], prov: str,
-    fourths: Fourths = "never", clear: bool = False,
+    fourths: Fourths = "never", clear: bool = False, lower_as_bass: bool = False,
 ) -> list[Placed] | None:
     """TWO supports holding at once -- a four-part weave, where two parts move and two hold. ``voices``, ``lanes``
     and ``prevs`` are (upper support, lower support) in the parts' vertical order; the result is [upper, lower].
@@ -196,7 +200,8 @@ def dwell_pair(
     supports on opposite sides of the moving pair), a pitch class the chord does not yet sound first, so the pair
     FILLS the chord. ``fourths`` is the fourth rule (``Fourths``; a four-part weave passes "over_bass"). Every lawful
     upper is tried before refusing. None when no pair holds -- the device's refusal,
-    as ``dwell_note``'s.
+    as ``dwell_note``'s. ``lower_as_bass``: the lower support lies below every moving line (a planned stretto's,
+    S25), so it is drawn as the bass (``dwell_candidates``' ``as_bass``).
 
     With ``clear`` (the four-part march, lane d's W-4 for its episode dwells) both held tones also keep CLEAR of the
     notes moving past them (``held_clear``), and where no upper admits a clear lower the SECOND support rests: the
@@ -214,7 +219,8 @@ def dwell_pair(
         sounding: set[int] = {h % 12 for h in chord}  # lawcheck: L028 pitch-class arithmetic mod 12, one unit
         lane: Band = (lanes[1][0], min(lanes[1][1], upper.pitch - 1))
         pitches: list[int] = sorted((m for m in dwell_candidates(key=key, lane=lane, harmony=chord, prev=prevs[1],
-                                                                 fourths=fourths) if held_clear(m, moving)),
+                                                                 fourths=fourths, as_bass=lower_as_bass)
+                                     if held_clear(m, moving)),
                                     key=lambda m: m % 12 in sounding)  # lawcheck: L028 pitch class, one unit
         lower: Placed | None = next(_lawful(key=key, metre=metre, surface=surface + [upper], onset=onset,
                                             duration=duration, voice=voices[1], prov=f"{prov}.1", pitches=pitches), None)

@@ -39,7 +39,8 @@ from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candida
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
-from weave.weaver_search_steps import Unplaceable, _end, _next_chunk, recorded
+from weave.weaver_search_steps import Unplaceable, _end, march_chunk, recorded, stretto_room
+from weave.weaver_station_stretto import StrettoRoom
 from weave.weaver_station import entry_candidates
 from weave.weave_veto import veto_faults
 
@@ -147,14 +148,14 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     last: dict[int, int] = last_pitches(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
     stamp: WovenStamp | None = pending_stamp(stamps, prefix, before=target)   # an interior cadence before it
-    chunk = _next_chunk(cursor, target if stamp is None else stamp.start, half)
+    chunk, busy = march_chunk(prefix, entries, target if stamp is None else stamp.start, half)   # S25's overhang
     if chunk is not None:
         onset, copies = chunk
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
         stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
                                   copies=copies, direction=direction, seed=int(onset / half),
                                   levels=planned_levels(cx=cx, grid=grid, onset=onset, copies=copies),
-                                  used=used, last=last)
+                                  used=used, last=last, busy=busy)
         return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps)
     if stamp is not None:
         return _try(cx, entries, body_bars, prefix, k, used, budget,
@@ -163,10 +164,11 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
         return WovenBody(surface=prefix)
     entry: EntrySpec = entries[k]
     at = station_complex(cx=cx, grid=grid, onset=target)
-    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last)
+    room: StrettoRoom = stretto_room(entries=entries, k=k, stamps=stamps, target=target, bar=bar, body_bars=body_bars)
+    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last, room=room)
     fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
              f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
-                                            used=frozenset(), last={}))
+                                            used=frozenset(), last={}, room=room))
     return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps)
 
 

@@ -8,14 +8,15 @@ order -- SEAT (an orbit permutation, optionally a Displacement-table dovetail) i
 grammar-legal subset) middle, TABLE ENTRY (the transposition level with its tonal-answer repair)
 outer -- at a device station the plan's device (stretto / inversion / mirror stretto) ALONE: one that will not
 certify leaves the station no candidate, the weave refuses and the driver redraws the subject (his R1, 2026-10-05:
-a plain statement is never the device's substitute). Every candidate is a
+a plain statement is never the device's substitute); a planned stretto is built on the plan's lead, delay and
+whole follower (``weaver_station_stretto``, his R19 / R2 / R3). Every candidate is a
 gate-certified image of the complex, carries a coordinate for the novelty rule, and is yielded lazily
 so the backtracking takes the first that keeps the whole surface clean.
 """
 from collections.abc import Iterator
 from dataclasses import replace
 from fractions import Fraction
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
@@ -24,10 +25,12 @@ from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
 from weave.weave_free import fewest_unisons_first, free_support
 from weave.weave_line import inverted
 from weave.weave_note import Placed
-from weave.weave_place import can_seat, seatable
-from weave.weave_stretto import stretto_entries, stretto_notes, stretto_parts
+from weave.weave_place import can_seat
 from weave.weaver_key import entry_breaths, level_for_key
 from weave.weaver_tables import orbit_for_lead
+
+if TYPE_CHECKING:   # the stretto station reads this module back (its StrettoCoord, _levels)
+    from weave.weaver_station_stretto import StrettoRoom
 
 _SUBSTITUTE_DELTAS: tuple[int, ...] = (0, 1, -1, 2, -2, 3, -3)   # table-entry (level) fixed order
 _INVERSION_AXES: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6)         # inversion mirror axes, fixed order
@@ -37,7 +40,8 @@ Displace = dict[int, Fraction]
 
 class StrettoCoord(NamedTuple):
     """A deployed stretto's novelty coordinate, and the one record of which parts it sounded: the
-    contract between ``stretto_candidates``, which yields it, and ``weaver_search_steps.recorded``,
+    contract between ``weaver_station_stretto.planned_stretto_candidates``, which yields it, and
+    ``weaver_search_steps.recorded``,
     which reads it by name (docs/Tier3_Design/nvoice_parts.md S10.6 item 150). A NamedTuple compares
     and hashes as the plain ``("stretto", level, delay, lead, follower)`` tuple, so the novelty set's
     membership is the tuple's."""
@@ -120,46 +124,6 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                                     prov=f"e.b{entry.bar}"), coord
 
 
-def stretto_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
-                       last: dict[int, int]) -> Iterator[tuple[list[Placed], StrettoCoord]]:
-    """The stretto device at the key-journey level: every certified follower delay (the Stretto
-    table), the foundation leading, the first part following, the part between them dwelling
-    (``weave_stretto.stretto_parts``) -- deployed if the complex strettos, else nothing (the station then has no
-    candidate and the weave refuses the subject: his R1).
-
-    ``last`` is each voice's last sounding pitch on the surface in front of the entry: the dwell is
-    drawn nearest the dwell voice's own previous note and within an octave of it (#0430). The table
-    certifies the delay under the UNBOUNDED reach (``prev=None``), so with a ``last`` the deployment
-    asks the strictly narrower question and a tabled delay whose lane holds no tone within reach of
-    the line is simply not a stretto HERE -- skipped (no statement replaces it: R1). With no ``last`` the
-    two questions coincide, and a tabled delay that then fails to
-    deploy is a real disagreement the assert names.
-
-    The coordinate CARRIES the parts, a ``StrettoCoord("stretto", level, delay, lead, follower)``, so
-    the search records what it deployed from the candidate it accepted (``weaver_search_steps.recorded``,
-    docs/Tier3_Design/nvoice_parts.md S10.6 item 150). The lead and follower are fixed per complex,
-    so the novelty set's membership is exactly the three-part coordinate's."""
-    lead_v, follow_v, dwell_v = stretto_parts(cx.parts)
-    prev: int | None = last.get(dwell_v)
-    for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
-        if not (seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[lead_v])
-                and seatable(line=cx.lines[0], key=cx.key, level=level, band=cx.bands[follow_v])):
-            continue
-        for delta in stretto_entries(cx, level):
-            coord: StrettoCoord = StrettoCoord("stretto", level, delta, lead_v, follow_v)
-            if coord in used:
-                continue
-            block = stretto_notes(cx=cx, delta=delta, lead_voice=lead_v, follow_voice=follow_v,
-                                  dwell_voice=dwell_v, level=level, onset=onset,
-                                  prov=f"st.b{entry.bar}", prev=prev, last=last)
-            assert prev is not None or block is not None, (
-                f"bar {entry.bar}: the stretto table certified delay {delta} at level {level:+d}, "
-                f"but its deployment holds no lawful dwell -- the table and the deployment disagree")
-            if block is None:
-                continue   # the reach into this voice's own line leaves the lane no lawful tone
-            yield block, coord
-
-
 def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
@@ -179,7 +143,7 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
-                     last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
+                     last: dict[int, int], room: 'StrettoRoom | None' = None) -> Iterator[tuple[list[Placed], tuple]]:
     """The full ordered candidate stream for a development station: at a DEVICE station (stretto / inversion /
     mirror stretto) the device's candidates and nothing else -- never a plain statement as its substitute (his R1,
     2026-10-05: refuse and redraw the subject; DEVICE_SUBSTITUTED unlawful) -- elsewhere the plain statement
@@ -189,16 +153,16 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
     four-part weave's FREE part (``weave_free``), whose support never refuses (it rests where no tone is lawful),
     and a home-apex part's SEAT, which joins its own last pitch (``weave_place.home_seat``, W-6). Neither decides
     whether a statement is yielded -- only its octaves -- so a station's novelty-blind ``Unplaceable`` probe, which
-    passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does."""
-    if entry.treatment == "stretto":
-        yield from stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
+    passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does.
+
+    ``room`` (``weaver_station_stretto.StrettoRoom``, the search's) is where a planned stretto's whole follower must
+    have ended for the next stations; every other kind ends by its bar and ignores it."""
+    if entry.treatment in ("stretto", "mirror_stretto"):
+        from weave.weaver_station_stretto import planned_stretto_candidates   # its own module (M008): it reads this one
+        yield from planned_stretto_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last, room=room)
         return
     if entry.treatment == "inversion":
         yield from inversion_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
-        return
-    if entry.treatment == "mirror_stretto":
-        from weave.weaver_station_mirror import mirror_candidates   # its own module (M008); it reads this one's table
-        yield from mirror_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
         return
     yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
 

@@ -428,8 +428,8 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R | his answer | what it means for the build |
 |---|---|---|
 | R1 | REFUSE AND REDRAW | a device station that cannot seat its device refuses the subject (no plain substitute); measure the refusal cost first |
-| R2 | THE PLAN'S DELAY | the certified stretto delay binds; the weave plays it or refuses |
-| R3 | WHOLE SUBJECT | a stretto follower completes the subject (#0500 overhang); the breathe_tail head-stretto is unlawful |
+| R2 | THE PLAN'S DELAY | the certified stretto delay binds; the weave plays it or refuses -- BUILT 2026-10-06 (S25) |
+| R3 | WHOLE SUBJECT | a stretto follower completes the subject (#0500 overhang); the breathe_tail head-stretto is unlawful -- BUILT 2026-10-06 (S25) |
 | R4 | MEASURE, THEN REFUSE | build the refusal of a +-1..3 level substitution, count what it refuses on the screen, report before switching it on |
 | R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` not populated on woven plans; the planner fills them for delayed entries and `EpisodeSpec.start_offset` follows them, so this moves plan facts: its own step, screened |
 | R6 | SOFT GUIDE | `apex_above` is a guide for fugue4's home-apex parts: ABOVE_APEX_HOME LAWFUL (BUILT) |
@@ -441,7 +441,7 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R12 | REMOVE IT -- BUILT 2026-10-06 | removed from the four woven genres; the plan's exposition label becomes tonic-dominant (journey C-C-G.. -> C-G-G..), the development route unchanged, every screen note byte-identical (the weave already answered at the dominant); Q3 gone; `ResolvedBrief.answer_interval` read by the contract |
 | R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home |
 | R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
-| R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused |
+| R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused -- BUILT 2026-10-06 (S25) |
 | R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT (and FREE_REST): LAWFUL, R21 cited (BUILT) |
 | R22 | ANY THAT FITS | the inversion may use any axis the weave finds with the plain countersubjects: INVERSION_UNCERTIFIED LAWFUL (BUILT) |
 | R23 | MUST RAISE IT | a minor D slot sounds its leading tone; SLOT_RAISE_DROPPED there unlawful |
@@ -1035,3 +1035,141 @@ was written to avoid -- unless the next block may enter its free parts at the ba
 after its last note. Under R1 a stretto that cannot be built as planned refuses the subject, so on fugue4 -- where
 every seed plans two to four strettos and every one deviates today -- the cost of a wrong design is every fugue4 seed
 refusing. Design owed before code: S25.
+
+## 25. The stretto step -- design (R2 + R3 + R19, one rebuild of the stretto station; written before code)
+
+**The goal.** A planned stretto sounds as planned -- the plan's lead part (R19), the plan's certified delay (R2), the
+follower's WHOLE subject (R3) -- or the station has no candidate and the subject is refused (R1). Nothing else of the
+weave changes.
+
+**What already exists and is kept.** The subject library certifies each stretto delay as INVERTIBLE-consonant (the
+two subject lines consonant either way up: `entry_planner_treatment.certified_stretto_delays`), so a stretto on any
+pair of parts is certified at the line level; the weave certifies the surface (seat, supports, gate) at deployment, as
+the mirror station already does for its delay. The supports' register law already reads any side of a weaving pair
+(`weave_dwell.dwell_lane(side=...)`, `support_side`: ABOVE, BELOW or BETWEEN), as the marches use it. The level ladder
+(`_levels`, R4 "not yet") is unchanged.
+
+**The design, four parts.**
+1. **Parts (R19).** The lead is `entry.lead_voice`. The follower is the weave's choice, the plan naming none: every
+   other part in a fixed order, the part FARTHEST from the lead in the vertical order first (two subjects as far apart
+   as the texture allows -- Bob's collisions are subjects parked on each other), a tie to the lower part (the bass
+   answering carries the harmony). Every remaining part supports on its own side of the pair (`support_side`), one
+   held tone in its `dwell_lane(side=...)` lane: a three-part stretto `dwell_note`, a four-part one `dwell_pair` (both
+   take lanes). `stretto_parts` (foundation leads, first part follows) goes; the coordinate still records
+   `(lead, follower)` and `sounded_strettos` writes them onto the plan's entry as today.
+2. **Delay (R2).** `entry.delay`, the plan's certified delay, for a plain stretto exactly as for a mirror one. The
+   weave's own table (`stretto_entries`, `_DELTAS` 1/4, 1/2, 3/4) no longer chooses; the gate decides the planned
+   delay at each level. `stretto_entries` and `_DELTAS` are deleted if nothing else reads them (the Unplaceable
+   assert that cross-checks the table goes with them).
+3. **The whole follower (R3).** `stretto_notes` drops no tail: the follower states every note of the subject (the
+   mirror's answer every note of the inversion), ending `delay` after the lead.
+4. **The bar after it.** Today `_assemble`'s gap fill starts the march at `_end(prefix)` (the latest note-off) and
+   end-anchors it, so a follower ending `delay` past the bar leaves EVERY other part silent until the next half-bar
+   chunk -- a general pause of up to a half bar, the gap `breathe_tail` was written to avoid. New, scoped to this case
+   only: when the single part sounding past all the others ends a note OWNED by a planned stretto entry
+   (`weave_record.owned`), the gap fill reads the others' end (the bar) as its cursor, and the march's notes in the
+   follower's part that would start before the follower ends are not placed (that part enters the march late -- an
+   entry breath at its head; the gate decides the rest). Every other gap fill is unchanged (`_end(prefix)`), so no
+   stretto-free piece can move. A fixed station (an entry, a stamp) right after a stretto still refuses an overlapping
+   part (`overlaps`, monophony): the search backtracks, and a subject whose every stretto collides refuses (R1).
+
+**What it does not address.** A planned FOLLOWER (the plan names only the lead); whether the inner-part leads Bach
+writes are the ones the rotation law picks (a planner question); the march's late entry in one part is a new texture
+nobody has heard, so it goes to Bob.
+
+**Registered prediction (fugue4 C seeds 1-24 against the S24 census, and the screen against `r23`).**
+- No DELAY_RECHOSEN, HEAD_STRETTO or STRETTO_PARTS_FIXED line on any composed piece; their three strict xfails
+  (`woven_fidelity_weave_test`) pass, so they become plain tests, and the three members become UNLAWFUL.
+- Every piece without a planned stretto byte-identical: invention C 1, sinfonia C 1, organ_trio C 1 / C 2 / C 5 / C 6,
+  trio_sonata C 2 (none plans one).
+- fugue4: every composing seed moves from its first stretto bar on (bars 14-25), or refuses its subject and redraws.
+  Expected: the mirrors (already at their planned delay) mostly seat; the plain strettos at 1/8 and 3/16 delays are
+  the risk -- a delay that close is a canon at the sixteenth, which the gate may refuse on every level, and then the
+  seed walks. If more than a third of the 19 composing seeds stop composing, that is the wall, recorded and abandoned.
+- 0 errors; every compose under three minutes.
+- Hard stops: a stretto-free piece moving; an error; a compose over three minutes; a fault class the census pieces
+  never show (Bob, one moved fugue4 piece beside its census piece).
+
+**The critique (one round, a build critic with the code; folded).** No FATAL; four MAJORs, each folded:
+- **A support BELOW both subjects is the bass, and the dwell law treats it as an inner part.** `dwell_candidates`
+  bars the head's pitch class (`bass_pc = min(harmony) % 12`, the "doubled root" reason assumes the support sits above
+  the bass), so a foundation support under an inner lead could never stand on the root. Fold: a BELOW support is read
+  as the lowest voice -- the head's pitch class admitted (it is the bass's root), fourths never against it (the rule
+  `_consonant` already applies to the lowest pitch). BETWEEN and ABOVE keep today's law.
+- **E8 and the rest check still expect a breathed follower** (`woven_device_fidelity_stretto._e8`: `n -
+  breathed_tail(delay)`; `woven_rest_fidelity` does not owe the follower's tail). Fold: both read the whole subject;
+  HEAD_STRETTO, DELAY_RECHOSEN and STRETTO_PARTS_FIXED become UNLAWFUL with their producer the stretto station.
+- **Dropping march notes after the fact breaks the march's dwell law** (a copy without its support, or a weaving
+  line lost) and would be logged as SILENCE_DROP. Fold: the march is told which part is BUSY until when (the
+  follower), and in the copies that overlap the follower's tail that part takes no march role -- its sounding subject
+  tail is that copy's held support, as `runners` already exclude a part from support (`weaver_episode` orders). The
+  march's other parts start at the bar; the busy part's march notes begin with the first copy after its tail.
+- **A whole follower that overlaps the next FIXED station is found only by exhausting the node budget** (the
+  station yields candidates, so `Unplaceable` never fires; #0376's slow refusal). Fold: the station is given the
+  next fixed onset (the next entry or interior stamp) and yields no stretto whose follower would still sound there;
+  the novelty-blind probe gets the same horizon, so a stretto with no room is `Unplaceable` at once (refused, redraw).
+- MINOR, folded: a second stretto with the same lead, delay and level hits the novelty skip with no repeat backstop
+  (`weaver_station.py:150`) -- the stretto stream gets the statements' novel-then-repeat order. MINOR, carried: lanes
+  are bounded by the two head pitches, so a rising subject may cross a support above it (the gate has no crossing
+  check; Bob reads it).
+- Readers of what changes: `stretto_entries` / `stretto_parts` / the between-pair dwell assert are read by six test
+  files and by `weave_plan.compose_example_a`, the ear-approved Example A demonstration (weave_realizer_test,
+  tools/weave_compose.py). Additive: `stretto_notes` keeps its breathed-tail form for Example A; the plan-driven
+  station asks for the whole follower and the planned parts.
+- The prediction, corrected: with fugue4's lead strategy the plain strettos' leads already vary, and the mirrors
+  change parts AND gain the whole follower, so "the mirrors mostly seat" is not assumed -- every stretto is at risk.
+  In a three-part weave an inner lead ties; the bass follows and the treble supports above (the bass silent for the
+  first `delay` of the entry). Stretto-free pieces stay byte-identical: every change is gated on a planned stretto.
+
+**Built and composed once (not committed).** Screen `r25` against `r23`: the seven stretto-free pieces
+byte-identical (organ_trio C 6 against `r23c6`); fugue4 C 1 keeps its subject (draw 4), its bar-18 mirror led by part
+0 as planned (follower part 3, 1/8) and its bar-30 stretto at the planned 1/2 (part 3 then part 0), whole followers,
+0 errors, no DELAY_RECHOSEN / HEAD_STRETTO / STRETTO_PARTS_FIXED line. Census `f4_C_s25` against S24: **16 of the 19
+composing seeds compose, every one of their 39 planned strettos sounding exactly as planned, 0 errors**; 10 keep
+their subject, 6 redraw (seeds 8, 10, 11, 15, 19, 24).
+
+**HARD STOP: seeds 3, 5 and 9 refuse their whole pool, each in about five minutes (over the three-minute rule).**
+Diagnosis (seed 3 composed alone, 4 min 50 s, 34 distinct subjects refused -- 8 at "the bar-15 mirror_stretto entry
+has no candidate", 11 at the bar-9 inversion, 9 by the planner): the PILE. The planner places a statement on the very
+next bar after the mirror stretto (seed 3: mirror bar 15 led by part 3, statement bar 16 led by part 0; seeds 5 and
+9: mirror bar 17, statement bar 18, the same leads), the form #0500's `overhang` / `start_offset` were built for: the
+next entry starts LATE in the follower's part. His R5 deletes those fields from woven plans, and the station's
+next-onset check (the critique's MAJOR 5, folded as "no stretto whose follower still sounds at the next fixed onset")
+then leaves a whole follower no room at all in a pile -- every follower overhangs bar 16 -- so the station is
+`Unplaceable` for every subject of these seeds' form. The check is too strict, not R3: only the part that LEADS the
+next entry (or a stamp, or the body's end) must be free at its onset.
+
+**The amendment (not built; the second compose on this change is a hard stop, so it waits for his word).** (1) A
+stretto may overhang the next ENTRY in its follower's part when that part is not the entry's planned lead; it must
+still end by an interior stamp, by the body's end, and by the next entry wherever the follower IS that entry's lead.
+(2) That next entry then seats the follower's part late: the statement stream already offers each companion a
+dovetail displacement (`_seat_candidates`, the Displacement table: 1/4, 1/2, 3/4), and the monophony check refuses
+every seating that would run into the tail, so the search takes the first displaced seating that clears it -- the
+weave's own realisation of the late entry #0500 planned, with no plan field (R5). (3) The follower order is
+unchanged; a follower that is the next entry's lead is simply refused there by (1). Prediction for the amended tree:
+the amendment only ADDS candidates (followers that overhang a following entry), so a piece moves only where a stretto
+is followed by an entry inside its overhang and an earlier follower in the order is now admitted there -- the screen
+(one stretto piece, no pile) byte-identical, each census seed byte-identical unless its trace shows such a pile;
+seeds 3, 5, 9 compose (their S24 subject or a near draw), each under three minutes; no stretto deviation anywhere;
+the displaced companion is a new texture (Bob).
+
+**The amendment, built and composed (his word "build the amendment", 2026-10-06).** `StrettoRoom`
+(`weaver_station_stretto`): every part ends by the HARD horizon (the next interior stamp, the body's end, or the next
+entry when it is itself a stretto); a next STATEMENT or INVERSION is a SOFT horizon, which every part but the
+follower must clear, and the follower may overhang only when it is not that entry's lead and a certified dovetail of
+at least the overhang (`weave_displace.displacements`) can start its part late. The search builds it per station
+(`weaver_search_steps.stretto_room`). Screen `r25b`: all eight byte-identical to `r25` (as predicted: no pile there).
+Census `f4_C_s25b`: **all 19 plannable seeds compose, all 41 planned strettos as planned, 0 errors, the batch in
+2 min 16 s**; 13 seeds byte-identical to `f4_C_s25`, 3 moved (8 and 24 back on their S24 subjects, 15 another
+draw), seeds 3, 5, 9 compose again (draw 12 / 4 / 6 -- the prediction's "near draw" was wrong for seed 3). The pile
+sounds as designed: seed 3's bar-15 mirror is led by part 3 and answered by part 1 (part 0, the farthest, leads bar
+16 and is refused there), and bar 16's statement starts part 1 late, after the tail.
+
+**Bob (blind; fugue4 C 1 beside its `r23` piece, seed 3 beside its S24 piece): NOT FIT before and after, every class
+inherited.** fugue4 C 1 moved only bars 18-21 and 28-32: the old bar-18 collision (the bass subject through held
+B3/G3) is gone; the bar-30 stretto's held-support collision narrows from two held notes to one (E3); the bar-20
+tangle and an unclear cadence bass are the old piece's too; bar 8 (named new) did not move. Seed 3: collisions, the
+stamped filler figure, floorless cadences, the plunging top line, a crowded register at bar 16 (the pile, where the
+late entry now sits; the late entry itself is not faulted) -- each class in the old read. One note for his ear, not
+a released fault: the bar-28 stretto now sounds his R2 delay of 1/8, an octave canon a quaver apart, which the reader
+hedges (low-medium) may read "as a stammered doubling" rather than two entries. **RELEASED.**

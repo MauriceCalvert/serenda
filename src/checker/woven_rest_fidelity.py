@@ -97,7 +97,8 @@ def _owed(inp: FidelityInput, row: EntryRealisation, line: LineRealisation, half
         return _span(start, start + sum(inp.pair.subject_durations, Fraction(0)), half), False
     onsets: list[Fraction] = [start + s for s in accumulate([Fraction(0)] + list(written[:-1]))]
     head, tail = line.breath
-    shift: Fraction = late + line.displacement   # a late line breathes at the bar (weave_line.breathe_tail)
+    shift: Fraction = line.displacement   # a dovetailed line breathes at the bar (weave_line.breathe_tail); a stretto
+    #                                       follower states its whole subject (his R3, plan_fidelity_spec.md S25)
     tail = max(tail, breathed_tail(written, shift)) if shift else tail
     kept: list[Fraction] = onsets[head:len(onsets) - tail]
     if not line.paced:

@@ -3,11 +3,10 @@
 The shared faithful piece has no device, so each device fixture here re-plans its bar-3 entry (a stretto, a mirror
 stretto or an inversion, by ``a_entry_spec``) and re-lays that bar by the fixture's own ``lay`` -- never by the
 engine. Bar 3 is C major, bar = one whole note, the subject C D E C in crotchets: the lead in part 0 at onset 2, the
-follower in part 1. At delay 1/4 the breathing rule keeps 3 of the 4 follower notes (the last would end past the bar
-line), so every deployed stretto here is a head stretto recorded HEAD_STRETTO, pending R3 -- the spec's admit
-fixture ("a head-stretto whose kept count equals record and rule, traced as BREACH pending R3"). None of this
-family's members is lawful (DEVICE_SUBSTITUTED is unlawful; DELAY_RECHOSEN, HEAD_STRETTO and INVERSION_UNCERTIFIED
-are pending), so the "recorded lawful -> no breach" case has no member to pin here.
+follower in part 1. The default stretto here keeps 3 of the 4 follower notes -- a head stretto recorded
+HEAD_STRETTO, UNLAWFUL since his R3 (a planned stretto's follower states the whole subject, plan_fidelity_spec.md S25);
+a follower stating all 4 is the admit. DEVICE_SUBSTITUTED, DELAY_RECHOSEN and HEAD_STRETTO are unlawful,
+INVERSION_UNCERTIFIED lawful (R22).
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -17,7 +16,7 @@ from checker.woven_fidelity_types import BreachStatus, FidelityInput
 from common.domain import Note
 from common.domain_deviation import Deviation
 from common.domain_realisation_entry import EntryRealisation, Recorded
-from common.testing.dto_builders import a_entry_spec, a_episode_spec, a_pair
+from common.testing.dto_builders import a_entry_spec, a_episode_spec, a_grid, a_pair, a_slot
 from counterpoint.inversion_counter import inversion_counter
 from tests.woven_surface_fixture import (BAR, a_line, an_entry_row, faithful, fidelity_input, lay, subject, without)
 
@@ -60,6 +59,9 @@ def _piece(*, treatment: str, bar3: list[Note], row: EntryRealisation, planned: 
     entry = replace(a_entry_spec(bar=3, local_key="C", lead_voice=0, treatment=treatment, delay=planned,
                                  cause="arrival"), combination=combination)
     plan = replace(base.plan, entries=list(base.plan.entries[:2]) + [entry], episodes=list(episodes))
+    if max(n.onset for n in bar3) >= 3 * BAR:   # a whole stretto follower overhangs bar 3: the grid runs a bar on
+        plan = replace(plan, harmonic_grid=a_grid(slots=plan.harmonic_grid.slots + (
+            a_slot(start=3 * BAR, end=4 * BAR, local_key="C"),)))
     notes = sorted([n for n in base.notes if n.onset < LEAD_AT] + bar3, key=lambda n: (n.onset, n.voice))
     record = replace(base.record, entries=base.record.entries[:2] + (row,))
     return fidelity_input(plan=plan, pair=base.pair, notes=notes, record=record)
@@ -135,11 +137,11 @@ def check_e7_admits_record_and_notes_at_the_planned_delay() -> None:
     assert _found(_stretto(), "E7") == []
 
 
-def check_e7_rejects_a_rechosen_delay_unrecorded_and_pends_it_recorded() -> None:
+def check_e7_rejects_a_rechosen_delay_unrecorded_and_unlawful_recorded() -> None:
     assert _found(_stretto(planned=Fraction(3, 8)), "E7") == [(UNRECORDED, None)]
     rechosen = (HEAD, Recorded(Deviation.DELAY_RECHOSEN, "delay 1/4, planned 3/8"))
     assert _found(_stretto(planned=Fraction(3, 8), deviations=rechosen), "E7") == [
-        (PENDING, Deviation.DELAY_RECHOSEN)]
+        (UNLAWFUL, Deviation.DELAY_RECHOSEN)]
 
 
 def check_e7_rejects_a_record_whose_follower_enters_later() -> None:
@@ -150,8 +152,13 @@ def check_e7_rejects_a_record_whose_follower_enters_later() -> None:
 
 # --- E8 stretto_follower_whole ------------------------------------------------------------------------------------
 
-def check_e8_admits_a_head_stretto_matching_record_and_rule_as_pending() -> None:
-    assert _found(_stretto(), "E8") == [(PENDING, Deviation.HEAD_STRETTO)]
+def check_e8_admits_a_whole_follower() -> None:
+    """All four follower notes: the last one starts past bar 3 (a whole follower overhangs by its delay)."""
+    assert _found(_stretto(follower=_follower(count=4), kept=4, deviations=()), "E8") == []
+
+
+def check_e8_rejects_a_recorded_head_stretto_as_unlawful() -> None:
+    assert _found(_stretto(), "E8") == [(UNLAWFUL, Deviation.HEAD_STRETTO)]
 
 
 def check_e8_rejects_an_unrecorded_head_stretto() -> None:
@@ -161,13 +168,12 @@ def check_e8_rejects_an_unrecorded_head_stretto() -> None:
 def check_e8_rejects_a_follower_short_of_its_record() -> None:
     short = without(_lead() + _follower(), 1, LEAD_AT + 3 * Q)
     found = _found(_stretto(follower=[n for n in short if n.voice == 1]), "E8")
-    assert found.count((UNRECORDED, None)) == 2      # the record says 3, the rule keeps 3, the notes sound 2
-    assert (PENDING, Deviation.HEAD_STRETTO) in found
+    assert found == [(UNRECORDED, None), (UNLAWFUL, Deviation.HEAD_STRETTO)]   # the record says 3, the notes sound 2
 
 
-def check_e8_rejects_a_follower_missing_a_note_the_rule_keeps() -> None:
-    found = _found(_stretto(follower=_follower(count=2), kept=2), "E8")
-    assert found == [(UNRECORDED, None), (PENDING, Deviation.HEAD_STRETTO)]   # record = notes = 2, the rule keeps 3
+def check_e8_rejects_a_whole_follower_record_whose_notes_sound_fewer() -> None:
+    found = _found(_stretto(follower=_follower(count=3), kept=4, deviations=()), "E8")
+    assert found == [(UNRECORDED, None), (UNRECORDED, None)]   # the record says 4; the notes sound 3, unrecorded
 
 
 # --- E9 paced_inversion_whole_and_certified -----------------------------------------------------------------------

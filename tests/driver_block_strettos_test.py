@@ -49,8 +49,8 @@ def _block_stages(monkeypatch: pytest.MonkeyPatch, plan: FormalPlan) -> FormalPl
     monkeypatch.setattr(driver, "stamp_notes", lambda **_kw: [])
     monkeypatch.setattr(driver, "_render_episodes", lambda **_kw: _FREE_TAIL)
     free_tail, played, out, record = driver._render_body_stages(
-        brief=_Brief(), plan=plan, pair=None, scoring=None, model=_BlockModel(), bl=Fraction(1),
-        spans=[], all_notes=[], tracer=None)
+        brief=_Brief(), plan=plan, first=0, replan=None, pair=None, scoring=None, model=_BlockModel(), bl=Fraction(1),
+        spans=[], all_notes=[], tracer=None)   # first / replan: the woven loop's (R17), never read off the woven path
     assert free_tail == _FREE_TAIL and played is None and record is None, (free_tail, played, record)
     return out
 

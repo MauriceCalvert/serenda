@@ -46,7 +46,7 @@ def _content_key(cx: WeaveComplex) -> tuple:
 
 
 def _planned_marches(*, cx: WeaveComplex, onset: Fraction, levels: tuple[int, ...], seed: int, used: frozenset,
-                     last: dict[int, int], orders: tuple, runners: tuple):
+                     last: dict[int, int], orders: tuple, runners: tuple, busy: tuple):
     """Every model certified at the plan's copy *levels* (`weave_episode.sequence_models_at`), novel first, in the
     preference order, each realised at those levels -- the planned march, before the parity backstop."""
     key: tuple = (_content_key(cx), levels)
@@ -61,7 +61,7 @@ def _planned_marches(*, cx: WeaveComplex, onset: Fraction, levels: tuple[int, ..
                 continue
             block: list[Placed] | None = march_notes(
                 cx=cx, model=model, orders=orders, runners=runners, onset=onset, prov=f"ep@{onset}.plan.{j}",
-                last=last, levels=levels)
+                last=last, levels=levels, busy=busy)
             if block is not None:
                 yield block, coord
 
@@ -83,7 +83,8 @@ def ordered_models(cx: WeaveComplex, copies: int, direction: int) -> list[Model]
 
 
 def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
-                     used: frozenset, last: dict[int, int], levels: tuple[int, ...] | None = None):
+                     used: frozenset, last: dict[int, int], levels: tuple[int, ...] | None = None,
+                     busy: dict[int, Fraction] | None = None):
     """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
     ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
     table walked from a position-seeded start (variety), skipping any cell pair already in ``used``
@@ -107,7 +108,12 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
 
     *levels* (a chunk inside one of the plan's sequenced episodes, `weave_march_plan.planned_levels`): the models
     certified at THOSE copy levels are offered first, novel then repeated, and the parity table after them as the
-    ranked backstop -- so a chunk never has fewer candidates than the parity march alone."""
+    ranked backstop -- so a chunk never has fewer candidates than the parity march alone.
+
+    *busy* (``weaver_search_steps.overhang``): a part still sounding a planned stretto's whole follower, and until when.
+    In every copy that starts before that, the part takes no march role -- its support sets are the only ones offered
+    and it holds nothing (``weave_march.copy_notes``), its subject tail the copy's held voice -- and it joins the march
+    at the first copy after its subject ends. Empty for every other chunk, which is unchanged."""
     half: Fraction = Fraction(cx.metre[0], cx.metre[1]) / 2   # a copy's stride: a half-bar cell
     shares: SupportShares = support_shares_for(len(cx.parts.order))
     role_parts: tuple[int, ...] = cx.parts.tessitura()   # the part taking each tessitura role
@@ -118,9 +124,13 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
         tuple(held for s in support_order(shares=shares, index=int(onset / half) + c)
               if runners[c] not in (held := tuple(role_parts[r] for r in shares.role_sets[s])))
         for c in range(copies))
+    held_by: tuple[int | None, ...] = tuple(
+        next((v for v, until in (busy or {}).items() if until > onset + c * half), None) for c in range(copies))
+    orders = tuple(order if held_by[c] is None else tuple(sups for sups in order if held_by[c] in sups)
+                   for c, order in enumerate(orders))
     if levels is not None:
         yield from _planned_marches(cx=cx, onset=onset, levels=levels, seed=seed, used=used, last=last,
-                                    orders=orders, runners=runners)
+                                    orders=orders, runners=runners, busy=held_by)
     for prefer_novel in (True, False):   # novel cell pairs first (the novelty rule as a preference),
         for d in (direction, -direction):   # then repeats as a backstop -- never a hard refuse
             ordered: list[Model] = ordered_models(cx, copies, d)
@@ -131,7 +141,7 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
                     continue
                 block: list[Placed] | None = march_notes(
                     cx=cx, model=model, orders=orders, runners=runners, onset=onset,
-                    prov=f"ep@{onset}.{d:+d}.{j}", last=last)
+                    prov=f"ep@{onset}.{d:+d}.{j}", last=last, busy=held_by)
                 if block is None:
                     continue
                 yield block, coord

@@ -12,10 +12,10 @@ ordinary dead ends -- the search must keep backtracking through them.
 The search returns a ``WovenBody`` and records, where ``_try`` accepts it, every stretto it DEPLOYED
 (WS, docs/Tier3_Design/nvoice_parts.md S10.6 item 150). The backtracking pair: a stretto drawn and
 then backtracked out of is NOT recorded (the reject half), and one whose deeper assembly succeeds is
-recorded exactly once, at its entry's bar. The stretto station itself (``stretto_candidates``) yields
-the coordinate that record reads: its lead and follower are ``stretto_parts``', its delay a tabled
-one, and the novelty set it checks is the coordinate it yields (the reject half: a used coordinate is
-not yielded again).
+recorded exactly once, at its entry's bar. The stretto station itself
+(``weaver_station_stretto.planned_stretto_candidates``) yields the coordinate that record reads: the PLANNED lead and
+delay (his R19, R2), a follower from ``stretto_followers`` stating the WHOLE subject (R3), and the novelty set it
+checks is the coordinate it yields (the reject half: a used coordinate is yielded only after every novel one).
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -29,9 +29,12 @@ from weave.weave_complex import WeaveComplex, example_a
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_note import Placed, surface_sorted
 from weave.weave_station_key import station_key
-from weave.weave_stretto import stretto_entries, stretto_parts
+from weave.weave_stretto import stretto_entries
+from weave.weave_stretto_plan import stretto_followers
 from weave.weaver_search import Unplaceable, _try, weave_itinerary
-from weave.weaver_station import StrettoCoord, stretto_candidates
+from weave.weaver_station import StrettoCoord
+from weave.weave_displace import displacements
+from weave.weaver_station_stretto import StrettoRoom, planned_stretto_candidates
 
 _CX = example_a()
 _BLOCK: list[Placed] = [Placed(pitch=69, onset=Fraction(0), duration=Fraction(1, 4), voice=0,
@@ -102,9 +105,9 @@ def check_the_search_stops_at_the_first_arrival_at_an_empty_entry(monkeypatch) -
     arrivals: list[int] = []
     real = weaver_search.entry_candidates
 
-    def empty_at_bar(*, cx, entry, onset, used, last):
+    def empty_at_bar(*, cx, entry, onset, used, last, room=None):
         if entry.bar != _EMPTY_BAR:
-            return real(cx=cx, entry=entry, onset=onset, used=used, last=last)
+            return real(cx=cx, entry=entry, onset=onset, used=used, last=last, room=room)
         arrivals.append(calls[0])
         return iter(())
     monkeypatch.setattr(weaver_search, "entry_candidates", empty_at_bar)
@@ -117,10 +120,10 @@ def check_an_entry_empty_only_under_the_novelty_set_keeps_the_search_going(monke
     calls = _count_gate(monkeypatch)
     real = weaver_search.entry_candidates
 
-    def empty_while_used(*, cx, entry, onset, used, last):
+    def empty_while_used(*, cx, entry, onset, used, last, room=None):
         if entry.bar == _EMPTY_BAR and used:
             return iter(())
-        return real(cx=cx, entry=entry, onset=onset, used=used, last=last)
+        return real(cx=cx, entry=entry, onset=onset, used=used, last=last, room=room)
     monkeypatch.setattr(weaver_search, "entry_candidates", empty_while_used)
     monkeypatch.setattr(weaver_search, "_NODE_CAP", 60)
     assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None
@@ -194,43 +197,59 @@ def check_a_stretto_whose_deeper_assembly_succeeds_is_recorded_once(
     assert got.strettos[0].bar == _STRETTO_BAR
 
 
-# The stretto STATION: Example A's bar-4 entry (onset 3 whole notes) planned as a stretto, drawn with
-# no prefix (``last`` empty, so every tabled delay deploys).
-_STRETTO_ENTRY: EntrySpec = replace(_ITINERARY[3], treatment="stretto")
+# The stretto STATION: Example A's bar-4 entry (onset 3 whole notes) planned as a stretto at a certified delay,
+# drawn with no prefix (``last`` empty) and no next station in the way.
+_STRETTO_ENTRY: EntrySpec = replace(_ITINERARY[3], treatment="stretto", delay=stretto_entries(_CX, 0)[0])
 _STRETTO_ONSET: Fraction = Fraction(3)
 
 
 def _stretto_station(used: frozenset) -> list[tuple[list[Placed], StrettoCoord]]:
-    return list(stretto_candidates(cx=_CX, entry=_STRETTO_ENTRY, onset=_STRETTO_ONSET, used=used,
-                                   last={}))
+    return list(planned_stretto_candidates(cx=_CX, entry=_STRETTO_ENTRY, onset=_STRETTO_ONSET, used=used,
+                                           last={}, room=None))
 
 
-def check_a_stretto_candidate_carries_the_stretto_parts_and_a_tabled_delay() -> None:
-    """Every candidate's coordinate is a ``StrettoCoord`` whose lead and follower are
-    ``stretto_parts``' -- the foundation leads, the first part answers -- and whose delay the
-    stretto table certifies at its level; and the block it rides with sounds exactly that: the
-    subject's head in the lead at the onset, in the follower ``delay`` later. A swapped lead and
-    follower, or a delay the table does not hold, fails here."""
+def check_a_stretto_candidate_carries_the_planned_lead_and_delay_and_a_whole_follower() -> None:
+    """Every candidate's coordinate is a ``StrettoCoord`` on the PLANNED lead (R19) at the PLANNED delay (R2), its
+    follower one of ``stretto_followers``; and the block it rides with sounds exactly that: the subject's head in the
+    lead at the onset, in the follower ``delay`` later, the follower stating every note of the subject (R3). A lead
+    that is not the plan's, another delay, or a follower cut to a head fails here."""
     got = _stretto_station(frozenset())
     assert got, "Example A strettos at no feasible level from bar 4: the fixture proves nothing"
-    lead, follower, _dwell = stretto_parts(_CX.parts)
+    n: int = len(_CX.lines[0].durations)
     for block, c in got:
         assert isinstance(c, StrettoCoord) and c.kind == "stretto", c
-        assert (c.lead, c.follower) == (lead, follower), c
-        assert c.delay in stretto_entries(_CX, c.level), c
+        assert (c.lead, c.delay) == (_STRETTO_ENTRY.lead_voice, _STRETTO_ENTRY.delay), c
+        assert c.follower in stretto_followers(_CX.parts, c.lead), c
         heads = {v: min(p.onset for p in block if p.voice == v and p.role == "S")
                  for v in (c.lead, c.follower)}
         assert heads == {c.lead: _STRETTO_ONSET, c.follower: _STRETTO_ONSET + c.delay}, (c, heads)
+        assert sum(1 for p in block if p.voice == c.follower and p.role == "S") == n, c
 
 
-def check_a_used_stretto_coordinate_is_not_yielded_again() -> None:
-    """MUST-REJECT half: with the first coordinate in the novelty set, the station never yields it
-    again and yields every other one -- the novelty check reads the very coordinate it yields."""
+def check_a_stretto_with_no_room_before_the_next_station_is_not_yielded() -> None:
+    """MUST-REJECT: a hard horizon at the lead's own end (an interior stamp, the body's end, a stretto next) leaves the
+    whole follower no room -- nothing yields; a next STATEMENT there leaves it room only in a part the statement can
+    start late by a certified dovetail and does not lead."""
+    end: Fraction = _STRETTO_ONSET + _CX.lines[0].total
+    got = _stretto_station(frozenset())
+    assert got
+    assert not list(planned_stretto_candidates(cx=_CX, entry=_STRETTO_ENTRY, onset=_STRETTO_ONSET, used=frozenset(),
+                                               last={}, room=StrettoRoom(hard=end)))
+    for block, c in got:
+        led = StrettoRoom(hard=end + 1, soft=end, soft_lead=c.follower)
+        assert not led.admits(_CX, block, c.follower), "the next entry's lead must be free at its onset"
+        free = StrettoRoom(hard=end + 1, soft=end, soft_lead=c.lead)
+        dovetail = any(v == c.follower and d >= c.delay for v, d in displacements(_CX))
+        assert free.admits(_CX, block, c.follower) == dovetail, (c, dovetail)
+
+
+def check_a_used_stretto_coordinate_comes_after_every_novel_one() -> None:
+    """MUST-REJECT half: with the first coordinate in the novelty set, the station yields every other one first and
+    the used one only as the repeat backstop -- the novelty check reads the very coordinate it yields."""
     got = [c for _b, c in _stretto_station(frozenset())]
     assert got, "Example A strettos at no feasible level from bar 4: the fixture proves nothing"
     again = [c for _b, c in _stretto_station(frozenset({got[0]}))]
-    assert got[0] not in again, again
-    assert again == got[1:], (got, again)
+    assert again == got[1:] + [got[0]], (got, again)
 
 
 # --- The exposition entry's key is the ENTRY's, not the grid's ------------------------

@@ -7,12 +7,12 @@ A planned stretto or mirror stretto sounds the subject in its lead at the entry'
 a delay later. The plan states the delay (``EntrySpec.delay``, the certified ledger offset); the record states the
 delay, follower and kept count the weave chose; the notes say what sounded. So:
 
-- **E7** the recorded delay is the planned one, else DELAY_RECHOSEN (pending R2); and the follower's subject really
+- **E7** the recorded delay is the planned one, else DELAY_RECHOSEN (unlawful, his R2); and the follower's subject really
   enters that delay after the lead -- measured on the notes, the first follower onset where the subject's head reads
   (a lying record is UNRECORDED).
-- **E8** the follower states the whole subject, else HEAD_STRETTO (pending R3) -- and then the record's kept count,
-  the count of follower subject notes the notes sound (the longest head ``statement_at`` reads with one reference)
-  and the weave's own breathing rule (``woven_line_read.breathed_tail``) all agree.
+- **E8** the follower states the whole subject, else HEAD_STRETTO (unlawful, his R3: the planned stretto's follower
+  never breathes at the bar, plan_fidelity_spec.md S25) -- and the record's kept count and the count of follower
+  subject notes the notes sound (the longest head ``statement_at`` reads with one reference) agree.
 - **E10** a mirror stretto's follower moves by the NEGATED intervals of the subject (read from pitch).
 
 Identity always comes from pitch through ``checker.subject_statement_scan`` (E0): a part SOUNDS the subject from an
@@ -22,7 +22,6 @@ direction is measured, never assumed from a repeated head).
 from fractions import Fraction
 
 from checker.subject_statement_scan import Statement, statement_at
-from checker.woven_line_read import breathed_tail
 from checker.woven_fidelity_types import FidelityBreach, FidelityInput, classify
 from common.domain_deviation import Deviation
 from common.domain_plan import EntrySpec
@@ -96,13 +95,9 @@ def _e8(inp: FidelityInput, row: EntryRealisation) -> list[FidelityBreach | None
     assert row.follower is not None and row.delay is not None
     n: int = len(inp.pair.subject_durations)
     found: int = _found(inp, row.follower, entry_onset(inp, row.bar) + row.delay, row.kind == MIRROR)
-    rule: int = n - breathed_tail(inp.pair.subject_durations, row.delay)
     return [classify(fact="E8", bar=row.bar, part=row.follower, member=None,
                      detail=f"the record says follower kept {row.kept}/{n}; the notes sound {found}/{n}")
             if row.kept != found else None,
-            classify(fact="E8", bar=row.bar, part=row.follower, member=None,
-                     detail=f"the follower sounds {found}/{n}; the breathing rule keeps {rule}/{n} at delay "
-                            f"{row.delay}") if found != rule else None,
             classify(fact="E8", bar=row.bar, part=row.follower, detail=f"follower kept {found}/{n}",
                      member=recorded(row, Deviation.HEAD_STRETTO)) if found < n else None]
 

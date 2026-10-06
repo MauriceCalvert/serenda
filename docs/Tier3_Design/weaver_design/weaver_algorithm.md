@@ -251,15 +251,14 @@ Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `output/rows/de
     Bach's inner voice does in 302 of 302 approaches, not at the floor of its lane beside the
     bass; moving the ENTRIES down instead was refused, being a much wider change to cure a fault
     that lives in the holds). The search supplies it: `weave_note.last_pitches(prefix)` is threaded
-    into `march_candidates` and `stretto_candidates` as `last`, and each reads its dwell voice's
+    into `march_candidates` and the stretto station (`weaver_station_stretto`) as `last`, and each reads its dwell voice's
     entry. Two consequences:
     - A FIXED station's novelty-blind `Unplaceable` probe passes an **empty** `last`, which drops
       the reach bound and so enumerates a superset of what any prefix admits — the proof stands.
-    - The Stretto table certifies a delay under that same unbounded reach, so at deployment a
-      tabled delay whose lane holds no tone within reach of the line is **not a stretto here**:
-      `stretto_candidates` skips it and the statement progression substitutes (design point 2).
-      The table-vs-deployment assert therefore holds only where `last` is empty, which is where the
-      two ask the same question.
+    - A planned stretto whose supports hold no tone within reach of their lines is **not a stretto
+      here** at that level and follower: the station skips it, and with no candidate left the weave
+      refuses the subject (his R1; since the stretto step, `output/fortspinnung/plan_fidelity_spec.md` S25, the station deploys the
+      PLAN's delay, so no Stretto-table walk remains to cross-check).
     - What it does NOT reach is the seam *out* of a device's last dwell into the next block, whose
       register is the entry's. Measured after the change (sinfonia, seeds 1000–1011 × C/Am, 24
       pieces, 1219 holds): **no approach into a first or subsequent dwell exceeds an octave
@@ -517,8 +516,8 @@ WovenBody:        surface: list[Placed]
 DeployedStretto:  bar (the planned entry's, 1-based), lead, follower (parts), delay (whole notes)
 ```
 `DeployedStretto.__post_init__` asserts `bar >= 1`, two distinct parts `>= 0` and `delay > 0`. Why the
-record exists: only the search knows whether a planned stretto station deployed (on `stretto_parts`,
-§4.4) or was substituted by a statement on the planned lead (§6.2), and the notes carry no role
+record exists: only the search knows which follower a planned stretto station deployed on (§4.4; the lead is the
+plan's since `output/fortspinnung/plan_fidelity_spec.md` S25), and the notes carry no role
 (`to_notes`). The driver writes it onto the plan (`EntrySpec.sounding_parts`), which only the mix
 reads. (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items 150-151; the search
 returned the bare surface.)
@@ -555,7 +554,7 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
        │    ├─ weaver_episode.march_candidates           voice-exchanged cell marches
        │    └─ weaver_station.entry_candidates           development entries (device-or-refuse, R1)
        │         ├─ statement_candidates  → weave_entry.entry_notes
-       │         ├─ stretto_candidates    → weave_stretto.stretto_notes
+       │         ├─ planned_stretto_candidates (weaver_station_stretto) → weave_stretto_plan.planned_stretto_notes
        │         └─ inversion_candidates  → weave_entry.entry_notes (inverted S)
        └─ weaver._demud                  post-assembly muddy-bass lift
   └─ grammar_rest_pass                   register-graded fragmentation (Step 4)
@@ -674,8 +673,20 @@ same bass, treble and inner voice. The table and the deployment (`weaver_station
 both read it, where they used to state it twice on indices, `(2, 0, 1)` and `(n - 1, 0, n - 2)`;
 `stretto_parts` asserts exactly ONE part between the foundation and the first part (a three-part
 weave, §10). `stretto_notes` reads which subject sounds upper, and asserts that the dwell lies between
-the pair, from `cx.parts` (was the index comparison). Which parts a PLANNED stretto takes (the plan's
-`lead_voice`) is not read: that is T1's per-station role plan (item 140).
+the pair, from `cx.parts` (was the index comparison).
+
+**Since the stretto step (2026-10-06, his R19 / R2 / R3, `output/fortspinnung/plan_fidelity_spec.md` S25) a PLANNED stretto is built
+on the plan, not on this geometry**, which stays for the stretto table and the Example A demonstration.
+`weaver_station_stretto.planned_stretto_candidates` takes the plan's `lead_voice` and its certified
+`delay` (`EntrySpec.delay`; the subject library certifies it invertible-consonant, so any pair of parts is
+certified at the line level), tries the followers farthest from the lead first, a tie to the lower part
+(`weave_stretto_plan.stretto_followers`), and every remaining part holds on its own side of the pair
+(`support_side`; a support below both subjects is the bass, `dwell_candidates(as_bass=True)`). The
+follower states its WHOLE line, ending `delay` after the lead: the bar after reads that overhang
+(`weaver_search_steps.overhang`, the march leaving the follower's part to its subject until it ends,
+`march_candidates(busy=...)`), and the station admits a follower only where the next stations have room
+(`StrettoRoom`: the next entry may start the follower's part late by a certified dovetail when it is a
+statement or inversion the follower does not lead).
 
 Which parts a DEPLOYED stretto took is recorded. Since the parts core's WS (2026-09-30,
 `nvoice_parts.md` S10.6 items 150-151) the deployment's coordinate carries them, `("stretto", level,
@@ -813,13 +824,13 @@ never a plain statement as its substitute (his R1, 2026-10-05: a device station 
 driver draws the next one, planning its own devices (R17). Design point 2's deploy-or-substitute is retired. A
 statement station yields the plain statement:
 
-- If `treatment == 'stretto'`: `stretto_candidates` — every certified follower delay from the stretto
-  table, at the key-journey level, else nothing. The coordinate is `("stretto", level, delta, lead,
-  follower)`, carrying the parts `stretto_parts` names (since WS, §4.4).
+- If `treatment` is `'stretto'` or `'mirror_stretto'`: `planned_stretto_candidates` — the plan's lead at
+  the plan's delay over the level ladder and the follower order, the follower whole, else nothing (§4.4,
+  `output/fortspinnung/plan_fidelity_spec.md` S25). The coordinate is `(treatment, level, delay, lead, follower)`.
 - If `treatment == 'inversion'`: `inversion_candidates` — the subject mirrored about each certified axis
   (`_INVERSION_AXES = 0..6`), seated against the plain countersubjects, else nothing.
-- Then always `statement_candidates` — the plain full-complex statement, the default and every device's
-  fallback.
+- At a statement station, `statement_candidates` — the plain full-complex statement (never a device's
+  fallback since R1).
 
 `statement_candidates` walks the **Step-3 fixed order**: for `prefer_novel in (True, False)` (novelty as
 a soft first pass), for each `level` in `_levels` (the key-journey level `level_for_key(cx.key,
@@ -1040,7 +1051,9 @@ Every one of these is a real defect the build hit; each is closed by a specific,
    `cursor = _end(prefix)` past the bar, so the end-anchored march starts a grid-step late and leaves the
    remainder silent. Avoided by **breathe-at-the-bar** (`breathe_tail`): a delayed voice drops the tail
    that would overhang, so the block is bar-aligned and the fill tiles the grid with no leading pause.
-   (The dovetail staggers the *attack*, never the *exit*.)
+   (The dovetail staggers the *attack*, never the *exit*.) A PLANNED stretto's follower no longer
+   breathes (his R3): the gap fill starts the march where the other parts end and leaves the follower's
+   part to its subject (`weaver_search_steps.overhang`, `output/fortspinnung/plan_fidelity_spec.md` S25).
 4. **The muddy bass (a composed low-leap note in the sub-bass, e.g. B1).** A whole-line seat cannot move
    one note, and lifting the whole line over-corrects and cascades the search. Avoided by the per-note
    **de-mud** post-pass (§8): raise only the sub-E2 note an octave, gate-checked, after the search.
@@ -1353,7 +1366,9 @@ cell_seat / copy_notes / episode_notes / march_notes       weave_march.py    the
 load_support_shares / support_order / SupportShares         weave_support.py  the mined support shares
 march_candidates / ordered_models        weaver_episode.py episode candidate stream
 exposition_candidates / _exp_step / _exp_breaths           weaver_exposition.py
-entry_candidates / statement_candidates / stretto_candidates / inversion_candidates / _seat_candidates   weaver_station.py
+entry_candidates / statement_candidates / inversion_candidates / _seat_candidates   weaver_station.py
+planned_stretto_candidates / StrettoRoom   weaver_station_stretto.py
+stretto_followers / planned_stretto_notes   weave_stretto_plan.py
 level_for_key / entry_orders / entry_breaths               weaver_key.py
 realized_midis / realize_line / seat_octave_for / seat_to_apex / min_apex_excursion / seat / can_seat / seatable   weave_place.py
 breathe_tail / sliced / inverted         weave_line.py

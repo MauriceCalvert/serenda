@@ -3,9 +3,8 @@ itineraries over Example A (``weave_itinerary`` with a hand grid: no rest pass, 
 and FRAGEN families are out of scope here), its realisation record assembled as the woven path assembles it, read by
 the entry and device families. A statement, a stretto and a mirror stretto itinerary each show NO unrecorded breach:
 whatever the weave did differently from the plan, it recorded. A planned inversion that cannot seat refuses the
-itinerary (his R1: no plain statement as a device's substitute). Each pending ruling the weave exhibits here is a
-strict xfail asserting the PLANNED fact (R2 the re-chosen delay, R3 the head-stretto follower, R19 the fixed stretto
-parts): when its deviation goes, the XPASS is loud."""
+itinerary (his R1: no plain statement as a device's substitute). A planned stretto sounds its planned lead (R19), its
+planned delay (R2) and its follower's whole subject (R3) -- three plain tests since the stretto step (S25)."""
 from dataclasses import replace
 from fractions import Fraction
 
@@ -91,22 +90,19 @@ def check_a_planned_inversion_that_cannot_seat_refuses_the_itinerary() -> None:
     assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid) is not None
 
 
-@pytest.mark.xfail(strict=True, reason="R19")
 def check_the_planned_stretto_lead_sounds() -> None:
-    """The planned lead (part 0) leads the stretto; the weave's fixed geometry leads it from the foundation."""
+    """The planned lead (part 0) leads the stretto (his R19), never the fixed geometry's foundation."""
     found = _breaches(_itinerary(_entry(4, 0, "stretto", stretto_entries(_CX, 0)[0])))
     assert Deviation.STRETTO_PARTS_FIXED not in _members(found, 4)
 
 
-@pytest.mark.xfail(strict=True, reason="R3")
 def check_the_planned_stretto_follower_sounds_whole() -> None:
     found = _breaches(_itinerary(_entry(4, 0, "stretto", stretto_entries(_CX, 0)[0])))
     assert Deviation.HEAD_STRETTO not in _members(found, 4)
 
 
-@pytest.mark.xfail(strict=True, reason="R2")
 def check_the_planned_stretto_delay_sounds() -> None:
-    """A stretto planned at a delay the weave's table holds, but not first: the weave takes its own first delay."""
+    """A stretto planned at a delay the weave's table holds, but not first: the planned one sounds (his R2)."""
     found = _breaches(_itinerary(_entry(4, 0, "stretto", stretto_entries(_CX, 0)[1])))
     assert Deviation.DELAY_RECHOSEN not in _members(found, 4)
 

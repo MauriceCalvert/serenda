@@ -47,7 +47,7 @@ WOVEN_READERS: dict[str, str] = {
     "DramaturgicArc.tension_curve": "driver_pipeline", "DramaturgicArc.register_apex": "weave.weaver",
     "EntrySpec.bar": "weave.weaver_search_steps", "EntrySpec.local_key": "weave.weaver_station",
     "EntrySpec.lead_voice": "weave.weaver_station", "EntrySpec.treatment": "weave.weaver_station",
-    "EntrySpec.delay": "weave.weaver_station_mirror", "EntrySpec.entry_bars": "common.entry_window",
+    "EntrySpec.delay": "weave.weaver_station_stretto", "EntrySpec.entry_bars": "common.entry_window",
     "EntrySpec.octaves": "common.imitative_parts", "EntrySpec.key_windows": "weave.weave_record_entry",
     "EntrySpec.cause": "mix.duo_trades_plan", "EntrySpec.combination": "checker.woven_device_fidelity",
     "EntrySpec.sounding_parts": "mix.mix_resolve_timeline",
