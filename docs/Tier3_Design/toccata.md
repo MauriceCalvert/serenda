@@ -354,8 +354,10 @@ spine, not a band.
 3. **The opening is chords UNDER a line that keeps moving.** There is one or two struck chords per bar
    while the onsets stay at 4-28 per bar: the line does not stop when the chords come. It is the R
    texture of S2.1 (a running line over sparse support), not block chords.
-4. **Harmony opens on the tonic or on dominant preparation:** a tonic bass in 2/3, V/V in 1/3. It changes
-   1.5-2.75 times a bar.
+4. **The Adagio's first BASS is the tonic in 2/3 (911, 915) or degree 2 in 1/3 (910); its first HARMONY
+   (`tHarmony`) is the tonic (911), V/V (910), or iv over the tonic bass (915).** It changes 1.5-2.75 times a
+   bar. *Corrected at T1b:* the first draft read "harmony opens on the tonic" off the bass alone. The miner
+   reads the first harmony span, and 915's is iv, not i.
 5. **Suspensions are not T1's.** Only 1/3 has one in its first bars. The chains of suspensions (durezze)
    are T2's, as the rest of the Adagio.
 
@@ -369,7 +371,7 @@ spine, not a band.
 - the free line (S6a: a scale or broken-chord sweep, 31-44 semitones, landing by step);
 - the landing (rule 1);
 - about four bars of Adagio in which a line keeps running over chords of 3-5 notes, struck one or two
-  times a bar, from a tonic or V/V start (rules 2-4).
+  times a bar, from a first harmony of i, V/V or iv over a tonic bass (rules 2-4).
 
 The chord technique (S4) carries the struck chords. Under D008 a struck chord's notes are of equal length
 in their voice, and the running line is another voice. That is exactly the shape rule 3 measures.
@@ -440,7 +442,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
    - **landing:** into the bass as leading tone to tonic (911, 915), or into the top of a chord struck on
      the downbeat (910); always a semitone;
    - **Adagio opening:**
-     - harmony starts on the tonic (2) or V/V (1);
+     - the first bass (the tonic twice, degree 2 once) and the first harmony (tonic, V/V, iv over the tonic bass: 1 each);
      - changes per bar, 1.5-2.75;
      - struck chords per bar, 0-2;
      - support attacks per bar (single notes as well as chords), measured at T1b, since the held family
@@ -613,7 +615,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 | stage | builds | gate |
 |---|---|---|
 | T1a | Q4-Q7 answered in this section (DONE 2026-10-06) | the design reads true |
-| T1b | `data/mined/toccata/t1.yaml` + provenance; the schedule slice; the genre and its legality row | loader tests, must-reject fixtures for a malformed slice |
+| T1b | `data/mined/toccata/t1.yaml`, written by `tools/mine_toccata_openings.py` with its corpus stamp (DONE 2026-10-06) | the artefact reproduces from the fixed corpus |
 | T1c | the sweep span realizer (policy, family, `vm_figure_bars` branch, two-runner texture, device), the run-boundary hand change, the per-span harmony hold, the look-ahead, the landing | targeted tests (never two notes at once; a hand change only at a run boundary; a landing that is a semitone); one compose |
 | T1d | the held-support contract and the chord technique + certification + chord-unit engraving | targeted tests with must-reject fixtures (a member on no attack, out of reach, above the runner, a parallel fifth); one compose |
 | T1e | the piece | checker error-clean (E010), Bob spot-check, a render to `d:\downloads\serenda\` |
@@ -626,7 +628,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
   V/V) harmony;
 - then about 4 bars of right-hand running over a left-hand support striking 2-3 times a bar (the held
   family's behaviour, an ENGINE expectation that T1b checks against Bach), 0-2 of those strikes chords
-  of 2-3 notes, harmony from the tonic or V/V on the half-bar clock;
+  of 2-3 notes, a first harmony of i, V/V or iv over a tonic bass, then the half-bar clock;
 - a tonic close;
 - checker errors 0.
 
@@ -640,6 +642,13 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 
 **Hard stops:** `way_of_working.md` § *Hard stops*. One failed attempt at a structural wall (the sweep's
 span realizer, the look-ahead) is recorded and abandoned, not retried.
+
+**Moved at T1b, by the repo's no-readerless-code rule:**
+- the LOADERS of layer 1 arrive with their first readers: the sweep's at T1c, the held support's at T1d;
+- the schedule slice, the genre file and its legality row arrive with the registry entries they name: the
+  sweep device at T1c, the contract and texture at T1d. A slice naming an unregistered device, or a genre
+  naming an unregistered contract, is refused at load. A legality row without a preset was retired on
+  2026-09-15 because it only resolved to a FileNotFoundError.
 
 **Size, stated for the operator:**
 - T1c is the large stage: a new kind of VM span (realizer, policy, family, route, texture) and a per-span

@@ -1,0 +1,192 @@
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-10-06T21:02:01
+  - inputs@1.1.0@2026-10-06T21:02:01
+  - load@2.0.0@2026-10-06T21:02:01
+  - pin@2.1.0@2026-10-06T21:02:01
+  - quantise@2.0.0@2026-10-06T21:02:01
+  - select@2.1.0@2026-10-06T21:02:01
+schema: witnesses
+slice: toccata_openings
+tool: tools/mine_toccata_openings.py
+free_line:
+- work: BWV 910/1
+  bars:
+  - 1
+  - 4
+  family: scale
+  currency: 1/32
+  compass: 36
+  apex_at: 0.26
+  nadir_at: 0.38
+  scale_runs:
+  - 7
+  - 7
+  - 9
+  harmony_spans: 5
+- work: BWV 911/1
+  bars:
+  - 1
+  - 4
+  family: scale
+  currency: 1/32
+  compass: 42
+  apex_at: 0.14
+  nadir_at: 0.67
+  scale_runs:
+  - 7
+  - 8
+  - 8
+  - 7
+  harmony_spans: 2
+- work: BWV 913/1
+  bars:
+  - 1
+  - 6
+  family: broken_chord
+  currency: 1/16
+  compass: 41
+  apex_at: 0.7
+  nadir_at: 0.46
+  scale_runs:
+  - 8
+  - 8
+  - 7
+  - 10
+  harmony_spans: 10
+- work: BWV 914/1
+  bars:
+  - 1
+  - 5
+  family: broken_chord
+  currency: 1/16
+  compass: 31
+  apex_at: 0.9
+  nadir_at: 0.07
+  scale_runs: []
+  harmony_spans: 2
+- work: BWV 915/1
+  bars:
+  - 1
+  - 3
+  family: broken_chord
+  currency: 1/24
+  compass: 44
+  apex_at: 0.02
+  nadir_at: 0.46
+  scale_runs: []
+  harmony_spans: 1
+handover:
+- work: BWV 910/1
+  at_bar: 19
+  into: top
+  step: -1
+  start_function: dominant
+  start_root_degree: '2'
+- work: BWV 911/1
+  at_bar: 5
+  into: bass
+  step: 1
+  start_function: tonic
+  start_root_degree: '1'
+- work: BWV 915/1
+  at_bar: 4
+  into: bass
+  step: 1
+  start_function: predominant
+  start_root_degree: '4'
+adagio_opening:
+- work: BWV 910/1
+  bars:
+  - 19
+  - 22
+  harmony_spans: 11
+  struck_per_bar:
+  - 2
+  - 1
+  - 2
+  - 2
+  struck_sizes:
+  - 4
+  - 4
+  - 3
+  - 3
+  - 3
+  - 3
+  - 3
+  support_attacks_per_bar:
+  - 2
+  - 4
+  - 9
+  - 4
+  runner_onsets_per_bar:
+  - 3
+  - 5
+  - 3
+  - 9
+  runner_gap:
+    min: 2
+    median: 7
+    max: 10
+    n: 18
+- work: BWV 911/1
+  bars:
+  - 5
+  - 8
+  harmony_spans: 6
+  struck_per_bar:
+  - 0
+  - 1
+  - 0
+  - 1
+  struck_sizes:
+  - 5
+  - 5
+  support_attacks_per_bar:
+  - 16
+  - 11
+  - 14
+  - 18
+  runner_onsets_per_bar:
+  - 11
+  - 23
+  - 16
+  - 2
+  runner_gap:
+    min: 3
+    median: 11
+    max: 18
+    n: 26
+- work: BWV 915/1
+  bars:
+  - 4
+  - 7
+  harmony_spans: 8
+  struck_per_bar:
+  - 2
+  - 1
+  - 1
+  - 1
+  struck_sizes:
+  - 3
+  - 3
+  - 5
+  - 4
+  - 4
+  support_attacks_per_bar:
+  - 13
+  - 1
+  - 3
+  - 1
+  runner_onsets_per_bar:
+  - 4
+  - 9
+  - 6
+  - 18
+  runner_gap:
+    min: 3
+    median: 5
+    max: 9
+    n: 14
