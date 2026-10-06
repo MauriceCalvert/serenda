@@ -1359,3 +1359,46 @@ C 1: 7, 7), the episodes by the exposition and the close still 2-3. Predicted in
 than predicted (3 -> 3-6.5) because only the development's links are the organ trios'. The weave still fills every
 episode with its march: TRANSITIONAL, not for his ear -- longer marches noodle longer until the FRAGEN construction
 fills them. Next: S1a re-run on these plans (the seat plan against REACH), then the FRAGEN build on them.
+
+### 8.10 S1a re-run on the longer organ-trio episodes: still NO-GO -- the seat-plan line is abandoned (2026-10-06)
+
+The S1a modules (8.7) were restored as recorded and run over the organ trios' new plans (8.9; organ_trio C 1/2/5/6,
+captured from the confirming compose's planned weave). **12 of 29 planned organ-trio episodes have no lawful seat
+path** (8.7: 9 of 30):
+
+- **The short episodes still fail on REACH.** The new grammar lengthens only the development's links; the episodes by
+  the exposition and the close stay 3 bars (AAC), and 8 of their 9 fail exactly as in 8.7.
+- **Three LONG episodes fail too** (organ_trio C 2 bar 38, 7 bars; C 6 bar 35, 6 bars; C 6 bar 9, 5 bars). The
+  first two have no path with REACH, the aim and the first join each lifted alone: the plan's own laps (the folded
+  +-3 step), W1's member law (a diminished triad takes only its third) and W2's move law (a step or consonant leap,
+  never a repeat, at most an octave) intersect empty -- a lapped seat cannot reach the only admissible member of the
+  lapped chord. C 6 bar 9 fails on REACH alone.
+
+**Verdict.** Longer episodes were his chosen new basis (8.8); the seat plan as designed (8.5.4 W1-W2: lapped seats,
+REACH, root-or-third, the move law) meets the same structural wall on it, now from two sides (REACH on the short
+episodes, the lap-member-move intersection on long ones). Per `workflow/way_of_working.md` (one failed attempt at a
+structural wall: record, abandon, move on) the S8.5 construction is not attempted a third time; the S1a code is
+deleted again (git_sop). What any further FRAGEN design must decide, recorded not attempted: whether the bass's seats
+LAP with the plan's sequence at all (Bach's bass shares the upper step sequence in only .14-.27 of runs, 8.5.4 W3 --
+the design's `free` mode for connectors, not for seats), REACH conditioned on the episode's own seat count, and the
+admissible root on vii° (8.5.4's note). The organ trio's longer episodes (8.9) stand or fall on Bob's read of the
+march-filled pieces, independently of FRAGEN.
+
+### 8.11 The longer organ-trio episodes, REVERTED on Bob's read (2026-10-06)
+
+8.9's switch (the organ trio on its own grammar, 40-50 bars) was committed as a step toward FRAGEN, without a Bob
+gate. With FRAGEN walled (8.10) the longer episodes are filled by the weave's march, so they were read on their own
+merit: Bob, blind, organ_trio C 1 longer (46 bars) beside the same seed before (34 bars). The old piece's faults
+(repeated blocks at bars 17-24, the top circling E5-F5, leaderless episodes, manual collisions) are partly gone, but
+the longer piece adds NEW faults inside the new long episodes: a four-bar slide of 6/4 chords that never lands (bars
+31-33, pedal and manual II in parallel fourths), two bars treading water before the close (41-42), the pedal hopping
+by sevenths through bars 25-30 "like a list of chord roots". Not inherited, not shown Bach's: his refusal ends the
+change. Reverted: `organ_trio.yaml` back to `device_grammar: inventions` and the imitative default length, the
+promoted `data/grammars/device_schedule/organ_trios.yaml` and the `journey_shape:` key removed (nothing uses them);
+organ_trio C 1 recomposes byte-identical to the screen before 8.9. KEPT: `data/mined/organ_trios/` (the measurement,
+8.9's numbers) and the panel-layout mine's refusal of an unclassable work (a bug fix, byte-identical on every other
+slice).
+
+What it shows: the episode LENGTH was never the organ trio's fault by itself -- the march that fills an episode is
+(his "stuttering", "noodling"). Longer episodes need their FRAGEN filling first, and that filling is walled at the
+seat plan (8.10). The next FRAGEN design starts from 8.10's three questions; it is his call.

@@ -80,7 +80,7 @@ WOVEN_READERS: dict[str, str] = {
     "ResolvedBrief.carry_interior_cadence": "cadence.cadence_interior_span",
     "ResolvedBrief.episode_sequences": "composition_model.imitative", "ResolvedBrief.episode_idiom": "composition_model.imitative",
     "ResolvedBrief.device_grammar": "planner.exhibition_ledger",
-    "ResolvedBrief.journey_shape": "composition_model.base", "ResolvedBrief.body_bars_range": "planner.formal_planner",
+    "ResolvedBrief.body_bars_range": "planner.formal_planner",
     "ResolvedBrief.cadence_vocabulary": "composition_model.imitative", "ResolvedBrief.intricacy": "subject_source_dcp",
     "ResolvedBrief.deploy_mirror_stretto": "common.domain_plan", "ResolvedBrief.draw_offset": "driver_pipeline",
     "ResolvedBrief.invertible": "subject_source_dcp", "ResolvedBrief.subject_stem": "subject_source_dcp",

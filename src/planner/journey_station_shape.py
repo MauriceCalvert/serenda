@@ -59,9 +59,8 @@ def journey_shape_for(*, slice_name: str) -> JourneyShape:
 
     ONE statement of the choice, read by the executor (`CompositionModel.plan_spine`) and by the
     route guard (`imitative.imitative_journey.draw_route` through the model's `journey_labels`),
-    so the guard never estimates a placement the piece does not get. The slice is the brief's
-    `journey_shape` (`brief_slice.journey_slice`: the genre's `journey_shape:`, else its
-    `device_grammar:`); only the imitative genres name one; a genre that names none states
+    so the guard never estimates a placement the piece does not get. Only the imitative genres
+    name a slice (`data/genres/{invention,duetto,sinfonia}.yaml`); a genre that names none states
     no measured journey, and the historical shape is its authored answer, not a degraded one."""
     if not slice_name:
         return HISTORICAL_SHAPE

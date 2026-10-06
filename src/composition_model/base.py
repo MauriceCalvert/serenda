@@ -364,7 +364,7 @@ class CompositionModel(ABC):
             keys=brief.subject_key_path,
             total_bars=body_bars,
             jitter_rng=jitter_rng,
-            shape=journey_shape_for(slice_name=brief.journey_shape),
+            shape=journey_shape_for(slice_name=brief.device_grammar),
             **self.journey_bounds(brief=brief, pair=pair),
         )
         # The FINAL is built from this model's one statement of it (`final_cadence_request`: a

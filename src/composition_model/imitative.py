@@ -60,7 +60,7 @@ from planner.entry_rotation_turns import entry_rotation_turns
 from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
-from brief.brief_slice import journey_slice
+from brief.brief_slice import slice_name
 from brief.brief_resolver_subject_length import is_long_subject
 from imitative.imitative_journey import (
     LONG_SUBJECT_ROUTE_LENGTHS,
@@ -193,7 +193,7 @@ class ImitativeModel(CompositionModel):
             salt=SEED_FORM_JOURNEY_SALT,
             route_lengths=(LONG_SUBJECT_ROUTE_LENGTHS if is_long_subject(merged=merged)
                            else ROUTE_LENGTHS),
-            shape=journey_shape_for(slice_name=journey_slice(merged=merged)),
+            shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
         )
 
     def emit_warnings(
