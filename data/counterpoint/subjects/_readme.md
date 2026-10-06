@@ -580,7 +580,7 @@ prizes 39 -> 37.
 
 The register-neutral solve and the span law change every countersubject, so every frame is re-swept, in this
 order. **`tools\dcp_resweep_all.cmd` runs the whole sequence in one go** and stops at the first step that fails,
-before anything after it is promoted (`$env:DCP_WORKERS` sets fewer than 32 workers). By hand, from the checkout root
+before anything after it is promoted (`$env:DCP_WORKERS` sets fewer than its default 16 workers, his count since 2026-10-04). By hand, from the checkout root
 (PowerShell): the 2-voice sweeps are independent; the 3-voice layering reads the PROMOTED 2-voice invertible frame,
 so promote those first. Each sweep composes the same subjects from the same seeds, but which of them a frame
 LISTS changes, because a subject's rung and rank depend on its countersubjects (the 2026-09-17 re-sweep kept 144 of
