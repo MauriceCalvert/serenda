@@ -1,0 +1,3 @@
+## 2026-10-06 (17:07) — figure-memory reporter reads A3b's corun door lines again
+
+The figure-memory reporter (tools/figure_memory_report.py) refused every prelude carrying an A3b co-run as "composed by another tree": its trace reader (figure_memory_report_plan._DOOR_LINE) kept only `plan` and `line` door lines and missed the `corun b.. w..` line A3b added on 2026-10-02 (prelude seed 1: 31 door lines vs 27 read). The plan mirror itself was right. Fixed: the reader keeps `corun` lines; a test pins it. The reporter now measures all 21 Q1 preludes on the m1p tree (pooled downbeat root 0.843, replays 153, E010 none). Corrects the M1p log entry and S3.6, which first called the mirror stale.

@@ -1,0 +1,11 @@
+## 2026-10-06 (16:52) — M1p closed at its design stop (a fifth opening changes the bar's harmony); CHORALE deleted
+
+M1p (the one-statement preludes read as a shape, his D1) CLOSED at its design stop on his ruling "Stop M1p", 2026-10-06; CHORALE deleted. No note moves.
+
+- Route: his arch answer (i) kept the arch on rotation; his choice for the preludes was "LINE + perfect fifth" (CHORALE on a one-statement window gives a fifth voicing on only 4 of 9 cells). Designed (figure_memory.md S3.6), one critique round (build + music/gate critics), stopped before any build.
+- The wall (music critic, FATAL): the cell is literal from its opening note, so a fifth opening outlines the chord a fifth higher -- the dominant over the tonic bass (Bb_4: F7 over Bb; the 3/4 arpeggio cell puts the seventh on beat 2). Estimate on the 21 BEFORE preludes: 49 bars would take the fifth; 32 of them drop the chord's third (3 when opened on the third); on-beat non-chord notes 31 -> 48 of 147 beats. On record at praeludium_figure_entry.md S6 (D/23, his ear overruled it there) and #0415's C/18. A harmony-keeping filter would leave about 17 bars (2-3% of notes).
+- Build critic (FATAL): rotation_anchors keeps root, third above, fifth BELOW, so member=4 on a state window opens on the third while recorded as a fifth (the praeludium's state-bar "fifths" carry the same label; its approved bars untouched).
+- CHORALE deleted (unused anywhere): spun_runner_chorale.py, spun_runner_shape.py, their test, FIGURE_CARRY_CHORALE, the chorale branch of carried_window and spun_runner_plan's flag, Choice.pitches; S3.3 kept as the record.
+- Gate: targeted tests 193 passed; lawcheck --new-only clean; validate clean. Byte-identity screen against master 43b76ce48: the 21 Q1 preludes (every file), praeludium 2 and 3, arch 1007 and 1021 identical.
+- BEFORE recorded in S3.6 (downbeat root 0.843; opening move 5.00 st; replays 153). Found: the figure-memory reporter's plan mirror is stale on master (refuses prelude seed 1: 31 vs 27 trace lines, a co-run line) -- his question.
+- Docs: figure_memory.md (S3.6 rewritten as the stop record; S0, S3.0, S3.2, S3.3, change 5 marked), nvoice_parts.md (M1p row, item 191, lane order), nvoice_parts_build.md, definitions.md, grammar.md, vocabulary.md, src/planner/_readme.md, data/grammars/device_schedule/_readme.md.

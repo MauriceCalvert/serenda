@@ -88,6 +88,14 @@ def check_the_door_lines_are_read_from_either_trace_mode() -> None:
                                            "line bar 8 beat 3 v1 G A2 -> L C3 cures nothing"]
 
 
+def check_a_corun_principal_is_a_door_line() -> None:
+    """A3b's co-run principal traces `corun b.. w..` from the door: the reader keeps it, so a co-run piece's door and
+    trace agree (a reader blind to it refused every swell prelude as "composed by another tree")."""
+    lines = ("\u2502     \u251c\u2500 corun b20 w0 v1 C outline solved seat D3", "\u251c\u2500 b20  F.subject  -> spun_corun",
+             "\u2502  \u251c\u2500 realise  spun_corun  18 v0 / 18 v1")
+    assert fp.traced_door_lines(lines) == ["corun b20 w0 v1 C outline solved seat D3"]
+
+
 def check_the_spans_must_tile_the_body_and_the_close_follows() -> None:
     plan = SimpleNamespace(figurations=[SimpleNamespace(start_bar=1, bars=2, figure_family=_SPUN),
                                         SimpleNamespace(start_bar=3, bars=1, figure_family="pedal")])

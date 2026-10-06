@@ -8,7 +8,7 @@ opening member and the anchor each starting statement opens on. A tail window st
 
 The figure is CARRIED (stage M1c, figure memory, after M1w planned the second voice): every statement of a part is
 chosen over the piece before any window is built (`planner.spun_runner_carry`) -- LINE, the approved voice-led entry
-generalised to every statement, or CHORALE, the arch's statements as voicings of one shape -- on the register's
+generalised to every statement -- on the register's
 per-bar decision, *seats*; each window then sounds its carried statements (`planner.spun_runner_window`). Planning
 it here, before any note is rendered, is what lets fill 2 plan the second voice against a fixed runner (S4) and the
 render emit the plan (S6).
@@ -27,7 +27,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from common.constants_figuration import FIGURE_FAMILY_PARALLEL, SPUN_FIGURE_FAMILIES
-from common.constants_texture import FIGURE_CARRY_CHORALE, SEAT_CLASS_RUNNER
+from common.constants_texture import SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, HarmonicGrid, ResolvedBrief, Scoring
 from common.domain_breath import PhraseBreath
 from planner.figure_register_trajectory import BarSeat
@@ -52,14 +52,13 @@ def plan_spun_runners(*, figurations: list[FigurationSpec], harmonic_grid: Harmo
     parts = runner_windows(figurations=figurations, grid=harmonic_grid, scoring=scoring, metre=brief.metre)
     carry = plan_carry(parts=parts, figurations=figurations, preset=load_texture_preset(name=brief.texture),
                        seats=seats, metre=brief.metre, breaths=breaths, bar_length=bar_len)
-    chorale = carry.mode == FIGURE_CARRY_CHORALE
-    door = {part: {(rw.bar, rw.w): carried_window(rw=rw, part_picks=carry.picks[part], chorale=chorale,
+    door = {part: {(rw.bar, rw.w): carried_window(rw=rw, part_picks=carry.picks[part],
                                                   shift=carry.shifts.get(rw.bar, 0)) for rw in rws
                    if (rw.bar, rw.w) not in carry.touched[part]}
             for part, rws in parts.items()}
     for breath in breaths:
         got = runner_breath(breath=breath, parts=parts, entries=carry.entries)
-        door[got.part].update({(rw.bar, rw.w): carried_window(rw=rw, part_picks=carry.picks[got.part], chorale=chorale,
+        door[got.part].update({(rw.bar, rw.w): carried_window(rw=rw, part_picks=carry.picks[got.part],
                                                               shift=carry.shifts.get(rw.bar, 0), breath=got)
                                for rw in parts[got.part] if touches(breath, rw)})
     out = stamp_door(figurations=figurations, door=door)

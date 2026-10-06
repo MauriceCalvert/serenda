@@ -44,7 +44,7 @@ def _choice(*, bar: int, w: int = 0, head: bool = True, member: int = _THIRD, sh
     """A candidate whose raw notes are *pitches* in quarters from its bar's start (or *start*)."""
     t0 = Fraction(bar - 1) if start is None else start
     raw = tuple((t0 + k * _Q, _Q, m, 1) for k, m in enumerate(pitches))
-    return Choice(bar=bar, w=w, head=head, member=member, shift=shift, anchors=anchors, raw=raw, pitches=(), own=own,
+    return Choice(bar=bar, w=w, head=head, member=member, shift=shift, anchors=anchors, raw=raw, own=own,
                   notes=tuple(Note(pitch=m, onset=o, duration=d, voice=0, degree=g) for o, d, m, g in raw))
 
 

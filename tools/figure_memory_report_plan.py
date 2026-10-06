@@ -4,8 +4,8 @@ restates no driver order, and PROVED the compose's own before any column reads i
 (the mirror's own contract, `nvoice_plan_read`):
   * the plan built (stage DONE) in the composed `.brief`'s home key and metre;
   * every traced bar's family (the tree's bar leaves, the arch's phases) is the family of the plan span holding it;
-  * the door's trace lines, by the render's own formatter (`realizer.spun_plan_trace.plan_lines`), equal the `plan`
-    and `line` lines the compose traced, in order.
+  * the door's trace lines, by the render's own formatter (`realizer.spun_plan_trace.plan_lines`), equal the `plan`,
+    `line` and `corun` lines the compose traced, in order (A3b's co-run principal traces `corun b.. w..`).
 A miss is a stop naming the folder: the folder was composed by another tree.
 """
 from __future__ import annotations
@@ -21,8 +21,10 @@ from realizer.spun_plan_trace import plan_lines
 
 CLOSE = "close"   # the family name of a bar past the body: the close the engine appends after the plan
 # A door line in either trace mode: tree glyphs (U+2502, U+251C, U+2514, U+2500, as escapes: L026) or the flat `L2s `;
-# a runner window's `plan b{bar} w{w} {member}{shift:+d}` (a tail's member word is `tail`), or a principal's `line `.
-_DOOR_LINE = re.compile(r"^[\s\u2502\u251c\u2514\u2500]*(?:L2s )?((?:plan b\d+ w\d+ [a-z]+[+-]\d+\b|line ).*)$")
+# a runner window's `plan b{bar} w{w} {member}{shift:+d}` (a tail's member word is `tail`), a principal's `line `, or
+# a co-run principal's `corun b{bar} w{w} ` (A3b, `spun_plan_trace`).
+_DOOR_LINE = re.compile(
+    r"^[\s\u2502\u251c\u2514\u2500]*(?:L2s )?((?:plan b\d+ w\d+ [a-z]+[+-]\d+\b|line |corun b\d+ w\d+ ).*)$")
 
 
 @dataclass(frozen=True)

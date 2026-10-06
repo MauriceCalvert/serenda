@@ -918,7 +918,6 @@ which chooses every statement of the piece before any window is built. A `voice_
 | Value | Meaning | Named by | Status |
 |---|---|---|---|
 | `line` | LINE: the cell literal; each window's opening member, each bar's octave and each later statement's rung chosen over every statement seam of the part (`planner.spun_runner_line_nodes.plan_line`) | `runner_companions_2v`, `leaping_bass_2v` | [live] (M1c, 2026-10-02) |
-| `chorale` | CHORALE: the cell read as a shape and voiced over a voice-led chorale of the window's chords (`planner.spun_runner_chorale.plan_chorale`) | none | [built, unwired] (Bob refused it on the arch, `figure_memory.md` A.0 R42) |
 | `rotation` | No carry: every window keeps today's rotation at the trajectory's octave | `arch_2v` | [live] |
 
 ### Handoffs

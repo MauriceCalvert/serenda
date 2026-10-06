@@ -84,6 +84,8 @@ reads (S2.1).
      first statement opens on the 08-05 member; S3.3 states per cell and role what freedom that leaves.
    - *M1p* (his answer D1, 2026-09-30): the one-statement preludes read as CHORALE and may open on a perfect fifth
      under #0415's owed conditions. It follows M1c, whose CHORALE it needs, and is designed at its own start (S3.6).
+     [CLOSED 2026-10-06 at its design stop (S3.6, his ruling): a literal cell opened on the fifth changes the bar's
+     harmony; CHORALE, refused on the arch and unused, is DELETED.]
 6. **The build.**
    - **M1.0** (its own commit, no `src/` change) measured Bach and committed the numbers (S2.1).
    - **M1.1** (never committed) built the planners and the dark reporter. Its fidelity layer reproduced today's
@@ -109,7 +111,8 @@ reads (S2.1).
 - **His 2026-10-01 answers** (S10): "Land without the carry" (item 197: M1 lands as M1-S; the carry is M1c's, after
   M1w), "Forbid (09-28 stands)" for M2 (item 198), and the /goal delegation (item 199).
 - 2026-07-13: the cell's literal contour sounds, and weak notes are never snapped (`spun_cell.py:10-28`). **It binds
-  LINE.** CHORALE supersedes it on the arch (item 169) and on the one-statement preludes at M1p (item 191). The
+  LINE.** CHORALE was to supersede it on the arch (item 169) and on the one-statement preludes at M1p (item 191);
+  Bob refused it on the arch (A.0 R42) and M1p closed (S3.6), so CHORALE is deleted and 07-13 binds every preset. The
   strong-beat snap on elaborate spans and the quality-tone weave are the standing, ear-approved exceptions to
   "literal" (`spun_cell.py:10-18`; `spun_weave.py:117-142`).
 - 2026-08-05: an upper figure opens on the third so that the root is the uniquely best bass note
@@ -124,7 +127,7 @@ reads (S2.1).
   own reopen condition is "the prelude's voices seated jointly ... re-run from `ef404b4a4` then" (`:983-985`). M1
   meets its SUBSTANCE by layering, never by the refused joint solve: the principal is planned at plan time against a
   fixed, planned runner, sees every spun seam, and vetoes the fifths the root makes across the barline (S4.2 change
-  3). M1p is the re-run, under the shape reading, by his D1.
+  3). M1p was the re-run, under the shape reading, by his D1; it closed at its design stop (S3.6).
 - `metric_parallels.md` decisions 1-14, ratified 2026-09-28. Decision 5 is the tiering (S4.3).
 - The Bach precedent for off-phase one-beat perfects stands (2026-09-28).
 
@@ -342,8 +345,8 @@ archive.)
 
 ### 3.0 · As built at M1c (2026-10-02)
 
-- **Fill 1 carries** (`planner/spun_runner_carry.py`): the preset's `figure_carry` picks `line`, `chorale` or
-  `rotation` (no carry). `runner_companions_2v` and `leaping_bass_2v` carry LINE; `arch_2v` keeps `rotation`.
+- **Fill 1 carries** (`planner/spun_runner_carry.py`): the preset's `figure_carry` picks `line` or `rotation` (no
+  carry; `chorale` was deleted when M1p closed, S3.6). `runner_companions_2v` and `leaping_bass_2v` carry LINE; `arch_2v` keeps `rotation`.
 - **LINE** (`spun_runner_line.py`: `line_step`, b0 = `approved_line`; `spun_runner_line_nodes.py`: the nodes and
   `plan_line`; `spun_runner_solve.py`: the one Viterbi): one solve per runner part over every statement, S3.2's
   rules and cost; the shift-0 bars (`spun_runner_pins.py`: commas, develop windows, the shadow and its seed bar);
@@ -358,9 +361,9 @@ archive.)
 - **CHORALE** (`spun_runner_chorale.py`, `spun_runner_shape.py`): built with R34, the free re-entry, R31 binding
   everywhere (A.0 R41: the forced restatement refused) and the widened step licence (A.0 R41). Bob refused it on
   the arch (A.0 R42; `output/nvoice_parts/m1c/chorale/STOP.md`): AFTER NOT FIT on C_1000, Bb_1021, C_1018 and
-  F_1015, BEFORE better on all five read. Unwired. His answer to the arch question (2026-10-06): (i) -- the arch
-  keeps rotation with item 205's variety; CHORALE goes to M1p's one-statement preludes only (S3.6), and is deleted
-  if Bob refuses it there too.
+  F_1015, BEFORE better on all five read. His answer to the arch question (2026-10-06): (i) -- the arch keeps
+  rotation with item 205's variety. M1p then closed at its design stop (S3.6), so CHORALE had no user and was
+  DELETED (2026-10-06); S3.3 is its record.
 - **Measured** (M1c STATUS): b0 == a0 on 201 rows; Q1 vs M1w's AFTER moves 11 files / 322 notes (B_006, D_7, F_14,
   G_4, Bb_1, Bb_22), R38 introduced 0, E010 only the inherited duetto_G_1000; Bob preferred LINE on 4 of 4.
 
@@ -508,7 +511,7 @@ S3.5 (the plan object) are BUILT; where they name LINE, CHORALE or a carried anc
     without the carry: only `stamp_figure_entries` (with `device_schedule_entry.py`) and `GaitVariant.figure_entries`
     are deleted; the programme and `FigureEntry` stay, planned inside fill 1, S3.5 "As built (M1-S)".)*
 
-### 3.2 · LINE mode (the praeludium; the prelude until M1p)
+### 3.2 · LINE mode (the praeludium and the prelude)
 
 **Verdict: LINE generalises the ear-approved entry programme (`planner/figure_entry_plan.py`, 2026-09-29); it does
 not replace its geometry** (A.0 R13). On the praeludium's approved rows it IS that programme (layer b0).
@@ -667,7 +670,8 @@ the praeludium's member (S3.1's table).
 
 ### 3.3 · CHORALE mode (the arch at M1)
 
-**As built at M1c (2026-10-02): built, tested, UNWIRED -- Bob refused it on the arch (A.0 R42).** Two changes to
+**DELETED 2026-10-06 (M1p closed, S3.6): this section is the record of what was built.** As built at M1c
+(2026-10-02): built, tested, UNWIRED -- Bob refused it on the arch (A.0 R42). Two changes to
 the text below were built: R31 binds everywhere (no forced restatement, his ruling: the 846 exemption refused) and
 R34's licence is widened (A.0 R41).
 
@@ -1240,91 +1244,65 @@ an import or a renamed call alone -- `spun_seat`, `spun_peer_change`, `register/
 re-export's rename), `tools/nvoice_cells`, `tools/plan_census_candidates`, `tools/plan_census_solo`,
 `tools/probe_lower_chordtone` and `tools/probe_notes_moved` -- keep their statement counts and are not rowed above.)*
 
-### 3.6 · M1p: the one-statement preludes read as a shape (after M1c)
+### 3.6 · M1p: the one-statement preludes -- CLOSED at its design stop (2026-10-06), CHORALE deleted
 
-**Verdict.** After M1c, whose CHORALE it needs (his answer 2026-10-01, item 197; D1 2026-09-30 placed it right after
-M1 and M1h), the one-statement preludes run CHORALE and may
-open on a perfect fifth, beside one second-voice change, the peer's root-first key (S4.2 change 5, its one
-specification). M1p is designed at its own start (E001; A.0 R18). This section holds only its scope, its ruled
-conditions and the open issues its design stop must answer. No M1p layer, prediction or Bob set is fixed here.
+**Verdict: M1p is CLOSED, not built (his ruling 2026-10-06, "Stop M1p"). The wall: a LITERAL cell cannot open on
+another chord member without changing its harmony, and the shape reading that keeps the harmony (CHORALE) has no
+freedom on a one-statement window. CHORALE, unused anywhere, is DELETED (address or delete); S3.3 stays as the record
+of what it was. The one-statement preludes keep M1's LINE on `[third]` -- the octave the leash admits.**
 
-**Scope.**
-- **The pieces,** per PIECE by statement regime (S3.1; A.0 R5): all eight N2 preludes (Bb_3 included), 006, and every
-  other set's one-statement prelude, 20 of Q1's 22 prelude pieces. F_14 and Bb_22 (9/8, three statements a window)
-  stay LINE, and the praeludium keeps LINE and its approved entry.
-  - Per piece, because D1 names "those pieces" and revises item 169 for them. Per window would switch one piece's
-    figure between the literal cell and a shape at every split bar, a fault class nobody has heard; per preset
-    would move F_14 and Bb_22, where LINE carries.
-- **What M1p builds that M1 does not** (A.0 R17, R19):
-  - `figure_carry` split by statement regime, and the preset change it selects;
-  - the `perfect_fifth` token: loader, grammar, `definitions.md`;
-  - CHORALE's window kinds no arch presents: the tail (the half-bar preludes: Eb_5, Bb_8, Bb_20, C_12, C_17, Eb_16,
-    F_19 and 006 hold tails, S3.1; its strand rule either applies the refit's `_strand_shift` per chorale strand,
-    `spun_refit.py:103-121`, or is stated as new), the develop march (its step moves every strand off the chord, so
-    the class definition must name it; its first statement's candidates are LINE's develop clause, S3.2), relief
-    with the snap and the weave, and the shadow row (a shadow span sounds in 7 of the 9 N2-and-006 pieces);
-  - the peer's root-first key, scoped to a pinned onset whose planned opening member is a fifth (S4.2 change 5);
-  - its own reporter layer (the M1.1 side layer is withdrawn, A.0 R19).
+**What was designed** (one critique round: a build critic and a music/gate critic, 2026-10-06). His answer to the arch
+question (i) kept the arch on `rotation`, so M1p's route was his "LINE + perfect fifth": on a ONE-STATEMENT prelude
+(S3.1's regime: every spun cell at least the clock's grain; 19 of Q1's 21 preludes, F_14 and Bb_22 multi) an upper
+runner's window offers `(third, fifth)` to LINE's own seam price -- the praeludium's ear-approved voice-led entry,
+restricted to perfect fifths (R32 as built refuses every altered fifth on a preset without b0) and to the windows whose
+second voice states the root first under a fifth (the held support at every window; the moving peer at a bar-start
+window, with S4.2's change 5). CHORALE was set aside because, under its class rule, a one-statement window's voicing
+is pinned by its opening: a fifth voicing on 4 of the 9 N2-and-006 cells, none on the Eb_23 / F_2 cell (C_9, Eb_7,
+Eb_13, F_10) or the Eb_5 cell (Bb_20).
 
-**Its conditions** (D1, ruled):
-- a fifth opening is only a PERFECT fifth (#0415's must-reject: a diminished-fifth opening);
-- the second voice states the root under it: the root-first key (S4.2 change 5);
-- the barline fifths its root makes are vetoed: L's D013, seeded at every spun window and span seam (S4.3);
-- no fifth after a fifth between joined window-first statements of one part: S3.2's fifth rule;
-- no diminished or augmented fifth at a runner opening: S3.3.
+**Why it stopped (the critique, before any build).**
+1. **The fifth opening changes the bar's harmony (music, FATAL).** The cell's intervals apply literally from the
+   opening note (`spun_cell._cell_positions`), so a figure opened on the fifth outlines the chord a fifth higher: the
+   upper part plays the dominant over the tonic bass. Bb_4's `(-1,1,-3,3,2)` on F over Bb is F-Eb-F-C-F-A, an F7;
+   the 3/4 arpeggio cell `(4,-4,1,1,-2,4,...)` (F_2, F_10, Eb_13, Eb_23, Eb_7, C_9) puts the chord's seventh on beat
+   2. The critic's nearest-seam estimate on the 21 BEFORE preludes: 49 bars would take the fifth; in 32 of them the
+   upper part drops the chord's third (3 for the same bars opened on the third); on-beat non-chord notes 31 -> 48 of
+   147 beats. It is the fault on record twice: `praeludium_figure_entry.md` S6 ("a fifth opening sounds the dominant
+   triad over the tonic", Bob on D/23 -- his ear overruled it there, 2026-09-29) and #0415's refused C/18 ("the two
+   hands are playing different chords"). A filter admitting only the fifth openings that keep their on-beat notes on
+   chord tones and sound the third would leave about 17 bars over 19 pieces.
+2. **On a state window the "fifth" candidate sounds the third (build, FATAL).** `rotation_anchors` keeps the three
+   rungs nearest the seat -- the root, the third above, the fifth BELOW -- and opens on the kept rung nearest the
+   wanted offset, so `member = 4` opens on +2 and is recorded as a fifth. The live fifth is the -3 rung (or +4 where
+   the compass drops -3). The praeludium's own state-bar "fifths" carry the same label; its approved bars are untouched.
+3. Majors folded into the record, never built: the pinned-seam D013 check at a span seam into a pinned bar
+   (`spun_line_problem._close` passes no seam there); the note that replaces a vetoed root under a fifth is judged
+   only by the pin tier (`spun_line_tiers` skips the chord and consonance costs at a pinned onset); new literal
+   bar repeats from cells that end on their opening note (estimate 1 -> 8 of 143 joined pairs); a half-bar crash
+   in `phrase_breath_assert_seat._opening` (it unions the bar's recorded openings, `:118-121`); change 5 leaking onto
+   the praeludium (its windows record b0's fifths).
 
-**What it bends, by ruling.**
-- Item 169 for those pieces (LINE becomes CHORALE), and the 07-13 literal-interval ruling there.
-- #0415's refused third row (`ef404b4a4`: perfect fifths only, Bob 0/3). His D1 re-opens it; M1 meets the reopen
-  condition's substance (a second voice planned against the runner at plan time, seeing the barline and vetoing the
-  fifths the root makes, 0415:944-950) by layering, never by the refused joint solve (S1).
+**His decision (2026-10-06):** stop, record the wall, delete CHORALE; neither the filtered fifth (about 2-3% of notes)
+nor the unfiltered one (the praeludium's dominant-over-tonic colour, which Bob would refuse) is built.
 
-**Open issues its design stop must answer.**
-1. **The suspension under a fifth opening.** The suspension is pinned at every window (`root_pin.py:71`) and states
-   the root 11/14 under a fifth, as under a third (0415:726-730). It sounds in 10 of the 20 M1p preludes: Bb_1,
-   Bb_3, Bb_8, 006, C_17, C_24, Eb_13, Eb_23, Eb_7 and F_2 (`-> spun_suspension` in the `D:\q1\k12c` traces). A root
-   check at a fifth opening would fire there.
-   - One route: admit `perfect_fifth` only on the windows of families that state the root first (the peer with the
-     key; the held support, whose `owe_root` is its outermost key, `spun_support.py:140`), a table read beside the
-     pin table. The other: plan the suspension's root under a fifth as a named change with its own layer.
-   - Either way it registers the count of suspension windows a fifth would have opened.
-2. **The grounds, per cell.** D1's premise is that with the opening pinned the other strand is free. Under R16's class
-   rule (`fold2/probes/prelude_chorale_class.py`; upper reading; downbeat voicings per octave, opening on the third /
-   on the fifth):
+**Do not re-propose** without a new basis: a fifth opening of the literal cell on the preludes, filtered or not; CHORALE
+on one-statement windows; D1's "read as a shape" on these pieces. The basis that would reopen it is a figure whose
+notes are re-derived from the bar's chord per member (S3.3's class, with a freedom a one-statement window lacks) --
+the generative-model change `praeludium_figure_entry.md` S6 names, not a row.
 
-   | Cell (M1p pieces) | K | Third / fifth | "The other strand is free" |
-   |---|---|---|---|
-   | (-1,1,-3,3,2): Bb_4, Bb_15, 006 | 2 | 2 / 2 | holds |
-   | (-7,7,-7): Bb_3 | 2, both the third | 3 / 2 | holds, by bending the octave into a sixth or a tenth |
-   | (-4,1,1,1,-4): Bb_1 | 3 | 1 / 1 | fails |
-   | (4,-4,1,1,-2,4,-2,-2,2,-1,-1): Eb_23, F_2 (C_9, Eb_7, Eb_13, F_10) | 2 | 1 / 0 | fails |
-   | (-3,-1,1,-2,2,-1,1): Eb_5 (Bb_20) | 2 | 1 / 0 | fails |
-   | (3,1,1,-1,1,-1,-1,-4,5,1,1,-1,1,-1,-1): Bb_8 | 2 | 1 / 1 | fails |
+**BEFORE, recorded** (master `43b76ce48`, `D:\q1\m1p_before`, the 21 Q1 preludes; `probe_bar_repeats`): 0 errors, 45
+warnings; the lowest downbeat voice on the planned root 423/502 = 0.843; upper opening move median 5.00 st; barline
+<= 2 st 81, >= 8 st 111 of 323; literal pairs 153 (#0415's definition 102); soprano-led bars dialogue 227, parallel 57,
+suspension 27, gesture 20, co-run 20. Bach's figural openings (`data/mined/nvoice/figure_memory/opening.yaml`, 41
+movements): root 32%, third 21%, fifth 23%; ours, soprano-led downbeats: third 77%, sixth 17%, fifth or octave 1%.
 
-   - So it holds on 4 of the 9 N2-and-006 pieces. The Eb_23 / F_2 cell fails under R16 where the round-2 count had it
-     free: its +2 ornament over the upper strand lands on a chord tone in every other spacing, and no fifth opening
-     survives there at all. He is told the corrected ground; D1 stands.
-   - The free strand carries 1 (Bb_4) to 14 (Bb_8) of a statement's notes with its ornaments, not "one note a bar".
-   - The counts are over triads. The class reads the window's own chord (`chord_snap_offsets`, sevenths included),
-     so on the preludes' seventh chords an ornament a step from a strand can land on the seventh: re-read there.
-3. **The bass-led readings.** The same pieces' bass-led cells read otherwise: two derived cells read K = 1, one strand
-   whose "ornaments" reach a fifth: (0,1,-3,3,2) (Bb_4, 006) and (-4,4,-1,-1,2,-4,2,2,-2,1,1) (F_2, C_9, F_10). The
-   design decides whether an offset of three steps or more is still an ornament or bounds the reading (K = 1 is LINE
-   in disguise).
-4. **Layers with one cause each.** The scoped key acts only where a fifth opens, so a key-alone layer is empty by
-   construction and a layer adding both the fifth and the key carries two causes. One answer: `perfect_fifth` under
-   today's peer key (dark: it measures the root drop #0415 recorded), then the key.
-5. **One base and one Bob set,** stated once in S8.6: the base is the M1h tip. #0415's refused pieces (prelude Bb/4,
-   C/1, C/18) are either named as extra composes with their commands or dropped: C/1 and C/18 are not Q1 composes,
-   and "C/1" collides with SD's prelude C/1.
-6. **D2,** fifth openings in the ARCH's chorale, asked only if the design wants them.
-7. **The praeludium's `fifth`:** whether it becomes `perfect_fifth`. Today it opens on any fifth: C_2 opens bar 2 on
-   vii°'s diminished fifth (F over B), the fault Bob named at A/12 bar 9, which his ear approved on 2026-09-29. A
-   one-token change to ear-approved music: his.
-8. **The read count,** and the two isolated variance reads.
-
-**Precondition.** Bob's M1 reads of the arch's chorale show no introduced fault that the shape reading causes (D1:
-"Bob hears the arch's chorale in M1 first").
+**Found on the way** (not M1p's): the figure-memory reporter refused every prelude with an A3b co-run as "composed
+by another tree" (prelude seed 1: its door states 31 trace lines, the compose 27). The plan mirror was right; the
+reporter's trace reader (`figure_memory_report_plan._DOOR_LINE`) kept only `plan` and `line` lines and missed the
+`corun b.. w..` line A3b added (2026-10-02). FIXED here, with a test; the reporter now measures all 21 Q1 preludes
+(pooled downbeat root 0.843 and replays 153, as `probe_bar_repeats`). SD's prelude C/1 on `violin_cello` still refuses at the register DP (bar 12, no admissible seat),
+before fill 1: the refusal S7.2 item 2 records, inherited.
 ## 4 · The second voice's line (M1-S)
 
 **Verdict.** The second voice is planned in two passes over the piece.
@@ -1587,7 +1565,8 @@ CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a 
     still largely crotchets.
 
 **Change 5, M1p's: the pinned root at a fifth opening** (#0415's owed condition). Specified here once; S3.6 cites
-it. It is built with M1p, never in M1 (A.0 R4, R18).
+it. It is built with M1p, never in M1 (A.0 R4, R18). [NOT BUILT: M1p closed at its design stop, 2026-10-06, S3.6;
+the specification stays as the record.]
 
 - **The key.** At the pinned onset of a peer window whose PLANNED opening member is a fifth, the peer ranks
   `(clash, clear, root, cons, tier, approach, seat, step, contrary)`.

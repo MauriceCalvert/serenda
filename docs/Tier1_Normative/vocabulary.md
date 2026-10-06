@@ -249,8 +249,9 @@ snap on `elaborate` spans (a note on a strong beat and at least a sixteenth long
 to the chord; the one clause of the passing-tone rule the operator kept on 2026-07-13,
 `realizer/spun_cell.py`), and the quality-tone weave, which states an owed quality tone on
 a weak onset (`realizer/spun_weave.py`). A third, **CHORALE** (the cell voiced as a shape, his
-2026-09-30 "both, by texture", item 169), was built at M1c and REFUSED by Bob on the arch (2026-10-02,
-`figure_memory.md` S3.0, A.0 R42); it stays unwired, so every spun preset keeps the literal cell.
+2026-09-30 "both, by texture", item 169), was built at M1c, REFUSED by Bob on the arch (2026-10-02,
+`figure_memory.md` S3.0, A.0 R42) and DELETED when M1p closed (2026-10-06, S3.6), so every spun preset keeps the
+literal cell.
 
 **The runner plan** (`figure_memory.md` S3.5; the parts core's M1) -- fill 1's terms:
 - **Statement** — one tiling of the spun cell from the barline (the relief rhythm scales its
@@ -277,27 +278,19 @@ a weak onset (`realizer/spun_weave.py`). A third, **CHORALE** (the cell voiced a
   only where G has one.
 
 **The carry: M1c** (`figure_memory.md` S3.0-S3.3, landed 2026-10-02). LINE runs on the prelude and the
-praeludium; CHORALE is built and unwired (Bob refused it on the arch, A.0 R42):
+praeludium; CHORALE was built, refused by Bob on the arch (A.0 R42) and deleted (M1p closed, 2026-10-06):
 - **Carry** (`figure_carry`) — how the runner carries its statement from bar to bar, one mode per
-  preset: `line`, `chorale`, or `rotation` (today's figure, no carry: the arch).
+  preset: `line`, or `rotation` (today's figure, no carry: the arch).
 - **LINE** — the carry mode that keeps the cell literal and carries its statements across the
   part's line: the bar's octave, the window's opening member and each later statement's anchor,
   chosen over every statement seam of the part (gaps included); it generalises the ear-approved
   praeludium entry programme.
-- **CHORALE** — the carry mode that reads the cell as a **shape** and voices each statement over a
-  voice-led chorale of the window's chords.
-- **Shape** — a cell read as (onset, duration, class, strand rank, ornament offset) per note,
-  against its home statement over a root-position triad.
-- **Strand** — a shape note on a chord tone of the home; each distinct strand level is a strand,
-  ranked by pitch. A voicing places the strands on chord tones of the window's chord.
-- **Ornament** — a shape note off the home's chord tones, held as a diatonic offset from its
-  nearest strand. A STEPPED ornament (moved into or out of by one diatonic step) never lands on a
-  chord tone; a LEAPT one (into and out of by more) lands on a chord tone, or off the chord a third
-  or sixth over the voicing's lowest strand, at the home's own interval, or -- where the home puts
-  it a diatonic step from its lowest strand -- the same step at either size (A.0 R34, R41).
+- **CHORALE** (deleted 2026-10-06; `figure_memory.md` S3.3 is its record) — the carry mode that read
+  the cell as a shape (strands and ornaments) and voiced each statement over a voice-led chorale of
+  the window's chords. Its terms (shape, strand, ornament) are not terms of the running code.
 
-"Regime" (a piece's one- or multi-statement **statement regime**) is M1p's selector, not a term of
-the running code.
+"Regime" (a piece's one- or multi-statement **statement regime**) was M1p's selector (M1p closed
+2026-10-06), not a term of the running code.
 
 **"verb" is DROPPED** — do not reintroduce it as a term. The action that makes notes is
 a **figure** (from harmony) or a **transform** (on material). A **treatment** is a

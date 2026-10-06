@@ -9,7 +9,7 @@ each shift the bar's `BarSeat` admits, built by the raw builder the approved pro
 `line_step`, the hard rules and the cost every LINE layer shares:
 - the window's member and the bar's shift carried to every later statement of the window (a shift is the BAR's, R14);
 - the approved fifth rule: a fifth never follows a fifth across JOINED statements (the same or consecutive bars);
-- no restatement among three consecutive statements of a window (`WINDOW_MEMORY`; CHORALE remembers one, R31);
+- no restatement among three consecutive statements of a window (`WINDOW_MEMORY`);
 - no HARD literal loop over three consecutive joined statements (the checker's scanner);
 - a FREE bar (one whose downbeat a phrase breath frees, `planner.spun_runner_entry.free_bars`) joins nothing across
   its barline: no seam, no fifth-after-fifth, no loop window there (the fold's build M2: a0's rule verbatim);
@@ -72,7 +72,7 @@ def approved_heads(*, rw: RunnerWindow, row: tuple[int, ...], shifts: tuple[int,
             bar_start=rw.bar_start, bar_end=rw.bar_end, metre=f.metre, pos_midi=f.pos_midi,
             slot=rw.windows[rw.w].slot,
             opening_offset=entry_opening(runner_is_foundation=f.runner_is_foundation, opens_on_root=False, member=m))))
-        out.append(choice(rw=rw, head=True, member=m, shift=h, anchors=(), raw=raw, pitches=(),
+        out.append(choice(rw=rw, head=True, member=m, shift=h, anchors=(), raw=raw,
                           own=MEMBER_TIE * (m != row[0]) + SHIFT_TIE * (h != 0)))
     return out
 

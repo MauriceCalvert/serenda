@@ -14,7 +14,7 @@ import pytest
 
 from common.constants import FIGURE_FAMILY_PARALLEL
 from common.constants_breath import BREATH_TIER_PLAIN, BREATH_TIER_THINNING
-from common.constants_texture import FIGURE_CARRY_CHORALE, FIGURE_CARRY_ROTATION
+from common.constants_texture import FIGURE_CARRY_ROTATION
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid
 from common.domain_breath import BreathSite, PhraseBreath
 from common.domain_figure_entry import FIGURE_ENTRY_MEMBERS, FigureEntry
@@ -159,10 +159,10 @@ def check_a_voice_led_texture_refuses_the_parallel_family() -> None:
         _runners(texture=_VOICE_LED, figurations=parallel)
 
 
-@pytest.mark.parametrize("carry", [FIGURE_CARRY_ROTATION, FIGURE_CARRY_CHORALE])
+@pytest.mark.parametrize("carry", [FIGURE_CARRY_ROTATION])
 def check_a_voice_led_entry_refuses_any_carry_but_line(carry: str) -> None:
     """A voice_led entry IS LINE's b0, so its preset must carry LINE (Chaz, M1c): rotation would apply b0's shifts and
-    drop its members, CHORALE would fail deep in its own scope assert (must-reject)."""
+    drop its members (must-reject)."""
     preset = replace(load_texture_preset(name=_VOICE_LED), figure_carry=carry)
     with pytest.raises(AssertionError, match="needs `figure_carry: line`"):
         plan_carry(parts={}, figurations=[], preset=preset, seats={}, metre=_METRE, breaths=[], bar_length=Fraction(1))

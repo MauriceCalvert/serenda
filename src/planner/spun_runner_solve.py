@@ -1,12 +1,12 @@
-"""The runner plan's one SOLVER and its candidate type (docs/Tier3_Design/figure_memory.md S3.1 "Solver"), shared by
-LINE (`planner.spun_runner_line`) and CHORALE (`planner.spun_runner_chorale`).
+"""The runner plan's one SOLVER and its candidate type (docs/Tier3_Design/figure_memory.md S3.1 "Solver"), LINE's
+(`planner.spun_runner_line`).
 
 Per part, a deterministic Viterbi over its statements in time order. A node is one statement (a develop window's
 march is one node: its later statements are not choices); a `Choice` carries its window, its window's first member
-and the bar's shift (so every hard rule is exact in the state), its anchors or voicing, its raw notes and its own
+and the bar's shift (so every hard rule is exact in the state), its anchors, its raw notes and its own
 cost. The state is (the previous choice, this one) -- the approved entry programme's shape
-(praeludium_figure_entry.md) -- so a step sees three consecutive statements. Costs are integer tuples compared lexicographically (LINE's one sum;
-CHORALE's (VL, that sum)); exact ties keep the earlier candidate, the approved DP's own rule. No draw, no salt.
+(praeludium_figure_entry.md) -- so a step sees three consecutive statements. Costs are integer tuples compared
+lexicographically (LINE's one sum); exact ties keep the earlier candidate, the approved DP's own rule. No draw, no salt.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ Cost = tuple[int, ...]
 @dataclass(frozen=True)
 class Choice:
     """One candidate of one node: its window, its window's first member and the bar's shift (carried), its own
-    anchors (LINE) or voicing (CHORALE), its raw notes, its strands' MIDI (CHORALE; () in LINE) and its own cost."""
+    anchors, its raw notes and its own cost."""
     bar: int
     w: int
     head: bool
@@ -33,7 +33,6 @@ class Choice:
     anchors: tuple[int, ...]
     raw: tuple[RawNote, ...]
     notes: tuple[Note, ...]
-    pitches: tuple[int, ...]
     own: int
 
 
@@ -43,14 +42,13 @@ Step = Callable[[Choice | None, Choice | None, Choice], Cost | str]
 
 
 def choice(*, rw: RunnerWindow, head: bool, member: int, shift: int, anchors: tuple[int, ...],
-           raw: tuple[RawNote, ...], own: int, pitches: tuple[int, ...]) -> Choice | None:
+           raw: tuple[RawNote, ...], own: int) -> Choice | None:
     """The candidate, or None where a note leaves the runner's compass (it is no candidate, R13)."""
     inst = rw.frame.fig_inst
     if not raw or min(n[2] for n in raw) < inst.sounding_low or max(n[2] for n in raw) > inst.sounding_high:
         return None
     return Choice(bar=rw.bar, w=rw.w, head=head, member=member, shift=shift, anchors=anchors, raw=raw, own=own,
-                  pitches=pitches, notes=tuple(Note(pitch=m, onset=o, duration=d, voice=rw.part, degree=g)
-                                               for o, d, m, g in raw))
+                  notes=tuple(Note(pitch=m, onset=o, duration=d, voice=rw.part, degree=g) for o, d, m, g in raw))
 
 
 def node_of(*, rw: RunnerWindow, s: int, found: list[Choice | None]) -> tuple[Choice, ...]:

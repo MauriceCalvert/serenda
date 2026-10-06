@@ -408,7 +408,7 @@ texture_preset  ::= schema: "texture_preset"
                     pre_cadence_gather: "held_foundation" | "none"   # the pre-cadence gather idiom
                     figure_entry: "rotation" | "voice_led"   # how the running figure enters each bar
                                                           # (praeludium_figure_entry.md; fill 1 reads it)
-                    figure_carry: "line" | "chorale" | "rotation"   # how fill 1 carries its statements
+                    figure_carry: "line" | "rotation"   # how fill 1 carries its statements
                                                           # (figure_memory.md S3.0; voice_led needs line)
                     handoffs: handoffs_block              # the hand-off marks the plan may stamp (figure_memory.md
                                                           # S5; parsed by planner.texture_preset_handoffs)

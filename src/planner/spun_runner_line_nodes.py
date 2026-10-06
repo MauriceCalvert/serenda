@@ -38,7 +38,7 @@ def heads(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, row: tuple[int
     for m, h in ((m, h) for m in row for h in shifts):
         anchor = rotation(rw, h, m)[0]
         raw = node_raw(bar_rws=bar_rws, w=rw.w, shift=h, starts=rw.starts[:1], anchors=(anchor,))
-        out.append(choice(rw=rw, head=True, member=m, shift=h, anchors=(anchor,), raw=raw, pitches=(),
+        out.append(choice(rw=rw, head=True, member=m, shift=h, anchors=(anchor,), raw=raw,
                           own=MEMBER_TIE * (m != row[0]) + SHIFT_TIE * (h != 0 and rw.w == 0)))
     return out
 
@@ -52,7 +52,7 @@ def later(*, bar_rws: tuple[RunnerWindow, ...], rw: RunnerWindow, firsts: tuple[
         rot = rotation(rw, h, m)
         for a in (rot[(s + j) % len(rot)] for j in range(len(rot))):
             raw = node_raw(bar_rws=bar_rws, w=rw.w, shift=h, starts=(rw.starts[s],), anchors=(a,))
-            out.append(choice(rw=rw, head=False, member=m, shift=h, anchors=(a,), raw=raw, own=0, pitches=()))
+            out.append(choice(rw=rw, head=False, member=m, shift=h, anchors=(a,), raw=raw, own=0))
     return out
 
 

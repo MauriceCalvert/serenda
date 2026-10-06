@@ -14,9 +14,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     part, CARRIED (figure memory's stage M1c, figure_memory.md S3.0): `spun_runner_carry.py` chooses every
     statement before any window is built, by the preset's `figure_carry` -- LINE (`spun_runner_line.py`: the
     step, the cost and b0, the ear-approved entry programme's own layer; `spun_runner_line_nodes.py`: the nodes
-    and `plan_line`; `spun_runner_pins.py`: the shift-0 bars) on the prelude and the praeludium, CHORALE
-    (`spun_runner_chorale.py`, `spun_runner_shape.py`: built, refused by Bob on the arch, unwired) or `rotation`
-    (today's figure, the arch); one solver, `spun_runner_solve.py`. `spun_runner_entry.py` holds the voice-led
+    and `plan_line`; `spun_runner_pins.py`: the shift-0 bars) on the prelude and the praeludium, or `rotation`
+    (today's figure, the arch; CHORALE was deleted when M1p closed, figure_memory.md S3.6); one solver, `spun_runner_solve.py`. `spun_runner_entry.py` holds the voice-led
     flag, the rows and the bars a breath frees. Each window's notes are built by today's figure builder
     (`realizer.spun_bar`, reading the planned anchors) through `spun_runner_geometry.py` (a window's facts, its seat
     and kept rungs at the bar's shift), and recorded with its `RunnerPlan` (seat, shift, opening member, each

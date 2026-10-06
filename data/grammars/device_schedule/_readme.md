@@ -201,7 +201,7 @@ instead, held to the hull floor unless a `floor_exception` is ruled. A preset al
 owner selector (`owners`), whether it closes on the held-foundation gather (`pre_cadence_gather`), how
 its running figure enters each bar (`figure_entry`: `rotation`, or `voice_led` on `leaping_bass_2v`,
 `praeludium_figure_entry.md`), how fill 1 carries its statements (`figure_carry`: `line` on the prelude and the
-praeludium, `rotation` on the arch -- CHORALE was refused there, `figure_memory.md` S3.0), which hand-off marks its plan may stamp (`handoffs`: `palette: [echo]` with `modes: {echo: report}` on all
+praeludium, `rotation` on the arch -- CHORALE was refused there and deleted when M1p closed, `figure_memory.md` S3.0, S3.6), which hand-off marks its plan may stamp (`handoffs`: `palette: [echo]` with `modes: {echo: report}` on all
 three -- a policy PER MARK since KB3.3, a `hard` `yield` reserved to the new formations -- `figure_memory.md` S5, the parts core's M1), and its SEAT TARGETS (`seat_targets`: a file in `data/seat_targets/`, where each part's chord root is seated
 -- 64 / 52 and the principal lift 12 for all three, `ear_approved_2v`; `nvoice_parts.md` §3.3, the parts
 core's K4). An OPTIONAL `co_run_causes` (A3b) lists the owner causes whose turn runs two parts at once --

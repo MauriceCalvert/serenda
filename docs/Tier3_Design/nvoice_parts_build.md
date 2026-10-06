@@ -647,10 +647,11 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   second voice, re-designed at its start from FM S3.1-S3.3 (its design record), S12's analysis and the preserved
   attempt `refs/snapshots/m1-carry-attempt1` (`7ce224cc`); critiqued before build; the reporter's carry layers
   re-run on M1w's AFTER; gated like M1 (FM S8), with his re-audition (ruling item 3).
-- **M1p -- the one-statement preludes read as a shape** (item 191, his D1), its own stage after M1c, whose CHORALE it
-  needs -- **BLOCKED on his answer to the arch question (FM A.0 R42: Bob refused CHORALE on the arch)**;
-  designed at its start (FM S3.6 holds its scope, conditions and open issues; D2 and the praeludium's
-  `perfect_fifth` are asked there); gated like M1.
+- **M1p -- the one-statement preludes read as a shape** (item 191, his D1). **CLOSED 2026-10-06 at its design stop
+  (his ruling, "Stop M1p"; FM S3.6):** his arch answer (i) kept the arch on `rotation`; his route, LINE + a perfect
+  fifth, was critiqued before any build -- a literal cell opened on the fifth outlines the chord a fifth higher
+  (the dominant over the tonic; the upper part drops the third in an estimated 32 of 49 fifth bars), and CHORALE
+  has no freedom on a one-statement window. Nothing built; CHORALE DELETED.
 
 ### BR Breath pauses for the spun genres (his note, design §10.6 item 205; his rulings R-1..R-8, items 206-213)
 - **Its own stage after M2, before M1w's build** (item 205: "Breath pauses first"). Designed in
