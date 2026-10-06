@@ -80,7 +80,7 @@ def _weave_body_substituting(
     * ``local_key`` descends from ``pair.answer_type`` (``entry_planner_answer.exposition_key``) and
       is STALE after a substitution that crosses the real/tonal line -- 2 of 5 measured seeds. It is
       harmless only by coincidence: ``exposition_key`` keys the answer to the dominant for BOTH real
-      and tonal, and ``"octave"`` never reaches this path (it is set only by ``_pair_from_subject``
+      and tonal, and ``"octave"`` never reaches this path (it is set only by ``pair_from_subject``
       for the SOLO/canon route and by ``inversion_counter``). The day an octave or subdominant
       answer reaches a woven genre, that coincidence stops holding and this becomes a wrong key.
 

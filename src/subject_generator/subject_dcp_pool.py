@@ -150,12 +150,13 @@ def layer_one(
 
 def enumerate_sweep_skeletons(
     *, mode: str, length_bars: int, metre: tuple[int, int],
-    harmonic_rhythm: str, draw_final: bool = False,
+    harmonic_rhythm: str, draw_final: bool = False, prolong: bool = False,
 ) -> list[tuple[str, ...]]:
     """Every harmonic skeleton the frame can draw for *mode* -- the --skeletons
     axis. Enumerated per mode: major and minor walk different progression
     graphs, so a "both" sweep enumerates each. *draw_final* lifts the pinned final
-    V (subject_dcp_harmony); False is the sweep's own space, unchanged."""
+    V and *prolong* lets a slot hold the chord before it (subject_dcp_harmony);
+    False is the sweep's own space, unchanged."""
     from subject_generator.subject_dcp_brief import build_search_brief
     from subject_generator.subject_dcp_harmony import enumerate_harmonic_skeletons
     brief = build_search_brief(
@@ -164,6 +165,7 @@ def enumerate_sweep_skeletons(
     )
     return enumerate_harmonic_skeletons(
         brief=brief, length_bars=brief.subject_length_bars, draw_final=draw_final,
+        prolong=prolong,
     )
 
 

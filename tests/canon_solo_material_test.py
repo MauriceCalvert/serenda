@@ -1,7 +1,7 @@
 """The SOLO pair's material (spec S1.4): a product-A subject has no countersubject, and the span
 schedule is drawn over the families that HAVE material.
 
-`subject_source_dcp._pair_from_subject` puts the SUBJECT's own line in the CS1 fields as a legal
+`subject_source_dcp.pair_from_subject` puts the SUBJECT's own line in the CS1 fields as a legal
 placeholder, so a solo pair that was read for countersubjects would slice one line twice under two
 names -- doubling the vocabulary, and making the schedule's `cs` family a mislabel for more of the
 same material. Fixed at the source that produces it, not filtered downstream.
@@ -17,7 +17,7 @@ from canon.canon_vocab import cell_family
 from common.domain import SubjectZones
 from common.domain_subject import GeneratedSubjectPair, Subject
 from counterpoint.gesture_rhythm import RhythmSource
-from subject_source_dcp import _pair_from_subject
+from subject_source_dcp import pair_from_subject
 from weave.weave_line import WeaveLine
 
 _KEY = "C"
@@ -67,7 +67,7 @@ def _ctx(pair, *, spec=None):
 # ---- the solo pair has no countersubject -------------------------------------------------------
 
 def check_a_solo_pair_yields_no_countersubject_line() -> None:
-    pair = _pair_from_subject(_solo_subject())
+    pair = pair_from_subject(_solo_subject())
     assert pair.cs1_transform == "solo"
     assert countersubject_lines(pair) == ()
 
@@ -78,7 +78,7 @@ def check_a_complex_pair_still_yields_its_countersubject() -> None:
 
 
 def check_a_solo_vocabulary_carries_no_cs_cell() -> None:
-    ctx = _ctx(_pair_from_subject(_solo_subject()))
+    ctx = _ctx(pair_from_subject(_solo_subject()))
     assert all(not c.name.startswith("CS") for c in ctx.vocab)
     assert all(cell_family(c.name) != "cs" for c in ctx.vocab)
 
@@ -86,20 +86,20 @@ def check_a_solo_vocabulary_carries_no_cs_cell() -> None:
 def check_a_solo_schedule_never_draws_the_cs_family() -> None:
     """A span drawn `cs` prefers a cell that cannot be found, so its fidelity term reads the same
     for every candidate and that span contributes nothing to breaking the walk."""
-    ctx = _ctx(_pair_from_subject(_solo_subject()))
+    ctx = _ctx(pair_from_subject(_solo_subject()))
     assert ctx.schedule
     assert all(span.family != "cs" for span in ctx.schedule)
 
 
 def check_a_solo_schedule_still_draws_the_families_that_do_have_material() -> None:
-    ctx = _ctx(_pair_from_subject(_solo_subject()))
+    ctx = _ctx(pair_from_subject(_solo_subject()))
     drawn = {span.family for span in ctx.schedule}
     assert drawn <= {"head", "tail", "seq"} and drawn
 
 
 def check_a_sequenced_cell_is_in_the_engine_s_vocabulary() -> None:
     """Stage C: the engine passes the sequence alphabet, so Fortspinnung is choosable."""
-    ctx = _ctx(_pair_from_subject(_solo_subject()))
+    ctx = _ctx(pair_from_subject(_solo_subject()))
     assert any(cell_family(c.name) == "seq" for c in ctx.vocab)
 
 
@@ -113,7 +113,7 @@ def check_a_spec_whose_every_family_lacks_material_refuses() -> None:
         coda_bars=spec.coda_bars, presentation=spec.presentation, solver=spec.solver,
         cell_families=("cs",))
     with pytest.raises(AssertionError, match="has material in the drawn vocabulary"):
-        _ctx(_pair_from_subject(_solo_subject()), spec=only_cs)
+        _ctx(pair_from_subject(_solo_subject()), spec=only_cs)
 
 
 # ---- the composed subject travels into the canon ------------------------------------------------
@@ -125,12 +125,12 @@ def check_the_subject_line_carries_the_composed_breath() -> None:
         zones=SubjectZones(kopfmotiv_end=2, fortspinnung_end=3, kadenz_end=4, codetta_end=None),
         gesture="test", home_key=_KEY, metre=_METRE,
         sounding=(_Q, Fraction(1, 8), _Q, _Q))
-    line = subject_line(_pair_from_subject(breathing))
+    line = subject_line(pair_from_subject(breathing))
     assert line.sounding == (_Q, Fraction(1, 8), _Q, _Q)
 
 
 def check_a_legato_subject_makes_a_legato_line() -> None:
-    assert subject_line(_pair_from_subject(_solo_subject())).sounding is None
+    assert subject_line(pair_from_subject(_solo_subject())).sounding is None
 
 
 def check_the_rhythm_source_is_a_genre_key_not_a_flag() -> None:

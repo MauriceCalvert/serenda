@@ -202,6 +202,9 @@ _sources/scarborough4.{mid,note}    -> 3-4_8bar_bar_2v_line   (3/4, 8 bars, D do
                                        the 3-4_4bar_* rows came from its earlier 4-bar version)
 _sources/korobeiniki.{mid,note}     -> 4-4_8bar_bar_2v_line   (4/4, 8 bars, A minor, 37 notes: the Tetris theme; the partite)
 _sources/yesterday.{mid,note}       -> NOT IMPORTED
+_sources/nonpiu.{mid,note}          -> NOT IMPORTED: a TUNE, read at compose time by a brief's `tune: nonpiu`
+                                       (4/4, 8 bars + a 1-beat pick-up padded into its bar 1, C major, 52 notes:
+                                       Mozart's "Non più andrai"; docs/Tier3_Design/partite_genre.md S13)
 ```
 
 They were moved here on 2026-09-21 from `subjects/custom/`, which was the wrong side of a line the

@@ -14,7 +14,7 @@ Both default to "": a genre without them is byte-identical. Defensive: external 
 """
 
 
-def _named(merged: dict, key: str, where: str) -> str:
+def _named(*, merged: dict, key: str, where: str) -> str:
     name: object = merged.get(key, "")
     assert isinstance(name, str), f"{key} must name {where}, got {name!r}; fix the genre file"
     return name
@@ -22,9 +22,10 @@ def _named(merged: dict, key: str, where: str) -> str:
 
 def resolve_episode_sequences(merged: dict) -> str:
     """The genre's ``episode_sequences:`` slice (module docstring)."""
-    return _named(merged, "episode_sequences", "a slice of data/mined/nvoice/episode_sequences")
+    return _named(merged=merged, key="episode_sequences", where="a slice of data/mined/nvoice/episode_sequences")
 
 
 def resolve_episode_idiom(merged: dict) -> str:
     """The genre's ``episode_idiom:`` population block (module docstring)."""
-    return _named(merged, "episode_idiom", "a block of data/mined/nvoice/episode_idiom/episode_idiom.yaml")
+    return _named(merged=merged, key="episode_idiom",
+                  where="a block of data/mined/nvoice/episode_idiom/episode_idiom.yaml")

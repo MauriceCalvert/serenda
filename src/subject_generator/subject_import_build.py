@@ -64,7 +64,8 @@ def build_subject(
         f"the subject opens on degree {read.degrees[0]} of {key}; a library subject opens on the "
         f"tonic (1) or the dominant (5) -- the two the seat arithmetic and every row reader "
         f"rebuild, and the two Bach writes (he opens on degree 3 in 2 of 54 measured "
-        f"expositions). Transpose the opening note, or write the subject from 1 or 5")
+        f"expositions). Transpose the opening note, or write the subject from 1 or 5 -- or, for a partite "
+        f"tune, name its source with `tune:` in the brief (partite_genre.md S13), which seats no answer")
     ambitus: int = max(line.pitches) - min(line.pitches)
     assert ambitus <= AMBITUS_CAP_ST, (
         f"the subject spans {ambitus} semitones; the solver's register-neutral domain is built "

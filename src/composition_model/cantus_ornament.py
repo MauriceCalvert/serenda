@@ -20,6 +20,7 @@ from collections.abc import Callable
 from fractions import Fraction
 
 from canon.canon_free_neighbours import nearest_pos
+from composition_model.cantus_fill import off_beats
 from common.domain import HarmonicGrid
 from register.skeleton import key_pos_midi
 from theory.grid_harmony import slot_at
@@ -42,35 +43,38 @@ def _beat_tone(*, prev: int, pcs: frozenset[int], pm: Callable[[int], int]) -> i
     return min(near, key=lambda q: (q == prev, abs(q - prev), -q))
 
 
-def _between(prev: int, nxt: int) -> int:
-    """An off-beat between two tones: a passing step toward the next, an upper neighbour round a repeated tone, a
-    turn away from a next tone one step off."""
-    gap: int = nxt - prev
-    if gap == 0:
-        return prev + 1
-    return prev - gap if abs(gap) == 1 else prev + (gap > 0) - (gap < 0)
+def _fillable(note: Placed) -> bool:
+    """Whether the fill diminishes *note*: a whole number of quavers. Anything else -- a semiquaver, a dotted quaver
+    -- is figuration already and stands as written (partite_genre.md S13.5)."""
+    return (note.duration / QUAVER).denominator == 1  # lawcheck: L028 time over time, a same-unit count
 
 
-def _quavers(*, tune: list[Placed], grid: HarmonicGrid, beat: Fraction, pm: Callable[[int], int]
-             ) -> tuple[list[Fraction], list[int], list[bool]]:
-    """The plain quaver fill: onsets, positions, and which quavers are the tune's own notes."""
+def _quavers(*, tune: list[Placed], grid: HarmonicGrid, beat: Fraction, bar: Fraction, pm: Callable[[int], int]
+             ) -> tuple[list[Fraction], list[int], list[bool], list[Fraction]]:
+    """The plain quaver fill: onsets, positions, which events are the tune's own notes, and each event's length (a
+    quaver, or a figured tune note's own)."""
     onsets: list[Fraction] = []
     pos: list[int | None] = []
-    for note in tune:
-        count: Fraction = note.duration / QUAVER
-        assert count.denominator == 1, f"a tune note of {note.duration} is off the quaver grid the ornament fills"
-        onsets += [note.onset + QUAVER * i for i in range(int(count))]
-        pos += [nearest_pos(pm=pm, midi=note.pitch)] + [None] * (int(count) - 1)
+    lengths: list[Fraction] = []
+    contexts: list[tuple] = []
+    for n, note in enumerate(tune):
+        count: int = int(note.duration / QUAVER) if _fillable(note) else 1  # lawcheck: L028 time over time, a count
+        assert not _fillable(note) or (note.onset / QUAVER).denominator == 1, (  # lawcheck: L028 time over time
+            f"a tune note of {note.duration} at {note.onset} starts off the quaver grid the ornament fills; a plain "
+            f"note's span is filled in quavers from its onset -- the tune must seat it on a quaver")
+        onsets += [note.onset + QUAVER * i for i in range(count)]
+        pos += [nearest_pos(pm=pm, midi=note.pitch)] + [None] * (count - 1)
+        lengths += [QUAVER] * count if _fillable(note) else [note.duration]
+        after: int | None = tune[n + 1].pitch if n + 1 < len(tune) else None
+        contexts += [(note.pitch, note.duration, after, i) for i in range(count)]
     own: list[bool] = [p is not None for p in pos]
     last: int = pos[0]
     for i, onset in enumerate(onsets):
         if pos[i] is None and onset % beat == 0:  # lawcheck: L028 time over time, a same-unit coordinate test
             pos[i] = _beat_tone(prev=last, pcs=slot_at(grid=grid, onset=onset).chord_pcs, pm=pm)
         last = pos[i] if pos[i] is not None else last
-    for i in range(len(pos)):
-        if pos[i] is None:
-            pos[i] = _between(pos[i - 1], pos[i + 1] if i + 1 < len(pos) and pos[i + 1] is not None else pos[i - 1])
-    return onsets, pos, own
+    off_beats(pos=pos, onsets=onsets, contexts=contexts, bar=bar)
+    return onsets, pos, own, lengths
 
 
 def _run_at(*, i: int, onsets: list[Fraction], pos: list[int], own: list[bool], grid: HarmonicGrid,
@@ -88,10 +92,10 @@ def _run_at(*, i: int, onsets: list[Fraction], pos: list[int], own: list[bool], 
     return None
 
 
-def ornament(*, tune: list[Placed], key: str, grid: HarmonicGrid, beat: Fraction) -> list[Placed]:
+def ornament(*, tune: list[Placed], key: str, grid: HarmonicGrid, beat: Fraction, bar: Fraction) -> list[Placed]:
     """The tune *tune* (one statement, one voice) ornamented: quavers, and one run on each held note."""
     pm = key_pos_midi(key)
-    onsets, pos, own = _quavers(tune=tune, grid=grid, beat=beat, pm=pm)
+    onsets, pos, own, lengths = _quavers(tune=tune, grid=grid, beat=beat, bar=bar, pm=pm)
     events: list[tuple[Fraction, Fraction, int]] = []
     ran: set[int] = set()            # the tune note (index of its onset quaver) each run decorates
     i: int = 0
@@ -99,7 +103,7 @@ def ornament(*, tune: list[Placed], key: str, grid: HarmonicGrid, beat: Fraction
         held: int = max(k for k in range(i + 1) if own[k])
         run = None if held in ran else _run_at(i=i, onsets=onsets, pos=pos, own=own, grid=grid, pm=pm)
         if run is None:
-            events.append((onsets[i], QUAVER, pos[i]))
+            events.append((onsets[i], lengths[i], pos[i]))
             i += 1
             continue
         shape, target = run

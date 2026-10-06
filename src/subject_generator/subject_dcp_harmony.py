@@ -54,11 +54,14 @@ def _slot_candidates(
     tonic: str,
     progressions: dict[str, list[str]],
     draw_final: bool = False,
+    prolong: bool = False,
 ) -> list[str]:
     """Legal successors for one slot: the progression graph, with the penultimate slot biased to
     chords that reach V in one step -- a bias that exists only to guarantee the pinned final V, so
-    it is dropped when the final slot is DRAWN and there is no V to reach."""
-    candidates: list[str] = list(progressions.get(current, [tonic]))
+    it is dropped when the final slot is DRAWN and there is no V to reach. *prolong* also lets the
+    slot HOLD the current chord: a song tune's harmony stands across bar lines (partite_genre.md
+    S13.2), which the subject graph, built for a subject that moves every slot, never does."""
+    candidates: list[str] = list(progressions.get(current, [tonic])) + ([current] if prolong else [])
     if slot_idx == total_slots - 2 and not draw_final:
         can_reach: list[str] = [
             c for c in candidates
@@ -102,12 +105,14 @@ def enumerate_harmonic_skeletons(
     brief: ResolvedBrief,
     length_bars: int,
     draw_final: bool = False,
+    prolong: bool = False,
 ) -> list[tuple[str, ...]]:
     """EVERY skeleton build_harmonic_skeleton can draw, in sorted order --
     the exhaustive sweep axis (subject_dcp_search): a seed's only generative
     choice is this walk, so enumerating it replaces coupon-collector seed
     sampling. Shares the frame and slot rules with the builder (A007), so the
-    two cannot drift."""
+    two cannot drift. *prolong* (a given tune's harmonisation, `_slot_candidates`)
+    admits a slot holding the chord before it; False is the sweep's own space."""
     total_slots, tonic, progressions = _skeleton_frame(
         brief=brief, length_bars=length_bars,
     )
@@ -137,7 +142,7 @@ def enumerate_harmonic_skeletons(
             continue
         for c in _slot_candidates(
             current=partial[-1], slot_idx=len(partial), total_slots=total_slots,
-            tonic=tonic, progressions=progressions, draw_final=draw_final,
+            tonic=tonic, progressions=progressions, draw_final=draw_final, prolong=prolong,
         ):
             frontier.append(partial + [c])
     return sorted(set(complete))

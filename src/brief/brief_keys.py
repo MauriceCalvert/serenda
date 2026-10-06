@@ -59,12 +59,13 @@ GENRE_FILE_KEYS: frozenset[str] = (
 
 # Read off the brief dict alone, never off the merged genre: vector_resolver (genre, seed),
 # brief_resolver_journey (home_key, key_journey, archetype, seed), brief_resolver (affect,
-# borrow_mine, subject_stem), brief_resolver_lead (lead_strategy: a brief commands the lead strategy,
+# borrow_mine, subject_stem), brief_resolver_tune (tune: a given tune's source),
+# brief_resolver_lead (lead_strategy: a brief commands the lead strategy,
 # overriding the genre's `lead:` block; every written `.brief` records it) and the driver
 # (driver_scoring.resolve_tension_curve: tension_curve).
 BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
-    "subject_stem", "subject_library", "tension_curve", "lead_strategy",
+    "subject_stem", "subject_library", "tension_curve", "lead_strategy", "tune",
 })
 # RECORDED, not commanded (#0506). `brief_dump` writes every ResolvedBrief field into the `.brief`,
 # because that file is also the piece's provenance record (D003/#0377: a refused compose still names

@@ -18,7 +18,9 @@ from composition_model.base import PlanSpans
 from composition_model.cantus_answer_rhythm import answering_attacks
 from composition_model.cantus_beat_grid import beat_grid
 from composition_model.cantus_ornament import QUAVER, ornament
-from composition_model.cantus_variation_render import BASS_MEAN, TOP_MEAN, second_phrase, tune, tune_base, walk
+from composition_model.cantus_tune import given_tune, tune_pickup
+from composition_model.cantus_variation_render import (BASS_MEAN, TOP_MEAN, second_phrase, tune, tune_base,
+                                                       without_pickup, walk)
 from composition_model.cantus_variation_rows import ANSWERING_LEVELS, LADDER, Variation, variations
 from composition_model.imitative import ImitativeModel
 from planner.cadence_planner import plan_cadences
@@ -26,6 +28,7 @@ from planner.key_planner_arrival_jitter import JourneyBounds
 from rng import RngSource
 from subject_generator.subject_dcp_bridge import numeral_root_degree
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from subject_source_dcp import pair_from_subject
 from tracer import NULL_TRACER, Tracer
 from weave.weave_note import Placed, to_notes
 
@@ -53,9 +56,15 @@ class CantusVariationModel(ImitativeModel):
 
     def generate_pair(self, *, brief: ResolvedBrief, tracer: Tracer,
                       subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE) -> GeneratedSubjectPair | None:
+        if brief.tune is not None:
+            # A tune read from its source: the line alone, no countersubject solved (partite_genre.md S13).
+            tracer.trace_decision(f"L1 Subject: tune {brief.tune}, pick-up of {tune_pickup(brief)} note(s)")
+            return pair_from_subject(given_tune(brief).subject)
         assert brief.subject_library == "imported" and brief.subject_stem, (
-            f"genre {brief.genre!r} sets a GIVEN tune: pin it with `subject_library: imported` and `subject_stem: "
-            f"import_<name>_...` in the brief (tools/dcp_subject_import.py imports one)")
+            f"genre {brief.genre!r} sets a GIVEN tune: name it with `tune: <name>` (its .mid, with its key "
+            f"signature, in data/counterpoint/imported/_sources/), or pin an imported row with "
+            f"`subject_library: imported` and "
+            f"`subject_stem: import_<name>_...` (tools/dcp_subject_import.py imports one)")
         return super().generate_pair(brief=brief, tracer=tracer, subject_source=subject_source)
 
     def plan_spine(self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,
@@ -88,7 +97,7 @@ class CantusVariationModel(ImitativeModel):
         # skeleton's chord per bar: every beat's chord holds the tune's own note.
         return PlanSpans(entries=[], episodes=[], figurations=spans, harmonic_grid=beat_grid(
             pair=pair, skeletons=tuple(v.skeleton for v in vs), bass_led=tuple(v.tune == "bass" for v in vs),
-            key=brief.home_key, metre=brief.metre,
+            key=brief.home_key, metre=brief.metre, pickup=tune_pickup(brief),
             cadences=cadences, total=Fraction(*brief.metre) * total_bars))
 
     def render_model_body(self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -103,10 +112,13 @@ class CantusVariationModel(ImitativeModel):
             top: bool = v.tune == "top"
             base: int = tune_base(pair=pair, key=key, mean=TOP_MEAN if top else BASS_MEAN)
             line: list[Placed] = tune(pair=pair, key=key, base=base, start=span * k, voice=_UPPER if top else _LOWER)
+            if k == len(vs) - 1:
+                # The last statement drops its pick-up: no statement follows it to lead into (S13.2.4).
+                line = without_pickup(line=line, pickup=tune_pickup(brief), end=span * (k + 1))
             # The piece's last tune note is held into the close, not ornamented away from it (Bob: bar 32's B-flat
             # left by a tritone into the close; the operator 2026-10-05: "do both").
             held: Fraction = line[-1].onset if k == len(vs) - 1 else span * (k + 1)
-            fixed += ([p for p in ornament(tune=line, key=key, grid=grid, beat=beat) if p.onset < held]
+            fixed += ([p for p in ornament(tune=line, key=key, grid=grid, beat=beat, bar=bar_length) if p.onset < held]
                       + [p for p in line if p.onset >= held]) if v.ornament else line
         # The walks are solved LAST FIRST: each one's closing move then sees the next variation's opening in BOTH
         # parts, the next walk included -- it took the octave out of bar 16-17 (A4/A3 -> D4/D3, once the bass-led

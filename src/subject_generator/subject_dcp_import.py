@@ -67,21 +67,24 @@ def draws_per_skeleton(*, skeletons: int) -> int:
 
 
 def import_brief(*, subject: Subject, bars: int, harmonic_rhythm: str,
-                 invertible: bool) -> ResolvedBrief:
+                 invertible: bool, opening_degree: int | None = None) -> ResolvedBrief:
     """The genre-free brief for an imported subject: its own mode, frame, opening degree, and the
     frame KIND its countersubject is built for -- the invertible frame (solved countersubjects) or
-    its LINE frame (constructed ones), which is the one the invention draws."""
+    its LINE frame (constructed ones), which is the one the invention draws. *opening_degree*
+    overrides the subject's own first degree for a caller that reads no seat (the cantus
+    variation's skeleton enumeration of a tune opening on any degree, partite_genre.md S13)."""
     return build_search_brief(
         mode="minor" if subject.home_key.endswith("m") else "major", seed=0, length_bars=bars,
         metre=subject.metre, harmonic_rhythm=harmonic_rhythm,
-        opening_degree=subject.degrees[0], invertible=invertible)
+        opening_degree=subject.degrees[0] if opening_degree is None else opening_degree,
+        invertible=invertible)
 
 
-def _skeletons(*, brief: ResolvedBrief, harmonic_rhythm: str) -> list[tuple[str, ...]]:
+def _skeletons(*, brief: ResolvedBrief, harmonic_rhythm: str, prolong: bool = False) -> list[tuple[str, ...]]:
     """Every skeleton this frame can walk, the final slot drawn."""
     return enumerate_sweep_skeletons(
         mode=brief.mode, length_bars=brief.subject_length_bars, metre=brief.metre,
-        harmonic_rhythm=harmonic_rhythm, draw_final=True)
+        harmonic_rhythm=harmonic_rhythm, draw_final=True, prolong=prolong)
 
 
 def _faults(*, subject: Subject, brief: ResolvedBrief,
@@ -107,7 +110,8 @@ def holds_its_onsets(*, subject: Subject, skeleton: tuple[str, ...]) -> bool:
 
 
 def admitting_skeletons(*, subject: Subject, brief: ResolvedBrief,
-                        harmonic_rhythm: str, tune_raises: bool = False) -> list[tuple[str, ...]]:
+                        harmonic_rhythm: str, tune_raises: bool = False,
+                        pickup: int = 0, prolong: bool = False) -> list[tuple[str, ...]]:
     """Every skeleton this subject can actually be solved over: its last note is a chord tone of
     the final slot (`arrives`) AND every note it carries is one that skeleton's slots can SPELL
     (`subject_import_spelling`). The second is checked HERE, before any solving: a note the
@@ -123,10 +127,17 @@ def admitting_skeletons(*, subject: Subject, brief: ResolvedBrief,
     *tune_raises* (the cantus variation Form's harmonisations of a given tune, partite_genre.md S3.4) also refuses a
     skeleton that does not license a tune-raised note in its slot by the checker's own warrant, or sounds that
     degree's natural form beside it (`subject_dcp_tune_raises.keeps_tune_raises`). False admits exactly as
-    before."""
+    before.
+
+    *pickup* (a tune carrying its pick-up at the end of its frame, `subject_import_tune`) is how many of the
+    subject's last notes are the next statement's pick-up: the tune ARRIVES on the note before them. 0 reads the
+    last note, exactly as before. *prolong* lets a slot hold the chord before it (a song tune's harmony standing
+    across a bar line, `subject_dcp_harmony._slot_candidates`); False enumerates exactly as before."""
+    assert 0 <= pickup < len(subject.degrees), f"a pick-up of {pickup} notes in a {len(subject.degrees)}-note line"
     long_subject: bool = window_bars(brief.subject_length_bars) < brief.subject_length_bars
-    return [skeleton for skeleton in _skeletons(brief=brief, harmonic_rhythm=harmonic_rhythm)
-            if arrives(subject.degrees, arrival_degrees_for(skeleton[-1]))
+    arriving: tuple[int, ...] = subject.degrees[:len(subject.degrees) - pickup]
+    return [skeleton for skeleton in _skeletons(brief=brief, harmonic_rhythm=harmonic_rhythm, prolong=prolong)
+            if arrives(arriving, arrival_degrees_for(skeleton[-1]))
             and (not long_subject or holds_its_onsets(subject=subject, skeleton=skeleton))
             and not _faults(subject=subject, brief=brief, skeleton=skeleton)
             and (not tune_raises or keeps_tune_raises(subject=subject, slots=resolve_slots(

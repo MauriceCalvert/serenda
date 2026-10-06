@@ -931,6 +931,15 @@ composes every line itself):
 .venv\Scripts\python.exe tools\compose.py ..\_prompts\scarborough8_partite.brief.yaml --seed 1000 --out output\partite
 ```
 
+Or skip the import: put the tune's `.mid` in `data\counterpoint\imported\_sources\` and name it in the brief
+with `tune: <name>`; the `.mid` declares its key by its own key signature (partite_genre.md S13). No countersubject is
+solved, so the fugal refusals below do not apply: it may open on any degree, and on a pick-up padded into a
+bar 1 of its own (the tune proper on bar 2's downbeat).
+
+```
+.venv\Scripts\python.exe tools\compose.py ..\_prompts\nonpiu_partite.brief.yaml --seed 1000 --out output\partite
+```
+
 The imported tree is PIN-ONLY (no blind seed draw reaches it) and it ACCUMULATES, so a second
 import does not disturb the first and a re-sweep of the committed library cannot delete either.
 Re-importing the same `--name` replaces its own rows and nothing else.

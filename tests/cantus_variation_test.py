@@ -31,6 +31,7 @@ from weave.weave_note import Placed
 
 _METRE: tuple[int, int] = (3, 4)
 _BEAT: Fraction = Fraction(1, 4)
+_BAR: Fraction = Fraction(*_METRE)
 _KEY: str = "Dm"
 _STEM: str = "import_scarborough8_00"
 
@@ -51,7 +52,7 @@ def _skeletons(pair: GeneratedSubjectPair) -> tuple[tuple[str, ...], ...]:
     return _harmonisations(degrees=tuple(pair.subject_degrees), levels=tuple(pair.subject_pitch_levels),
                            durations=tuple(pair.subject_durations),
                            alteration=None if pair.subject_alteration is None else tuple(pair.subject_alteration),
-                           mode="minor", metre=_METRE, bars=8, harmonic_rhythm="bar")
+                           mode="minor", metre=_METRE, bars=8, harmonic_rhythm="bar", pickup=0, prolong=False)
 
 
 def _grid(pair: GeneratedSubjectPair, *, bass_led: bool = False) -> HarmonicGrid:
@@ -127,8 +128,8 @@ def check_scarborough_admits_only_skeletons_that_license_its_b_natural(pair) -> 
 
 def check_the_preference_puts_unused_before_reused(pair) -> None:
     a, b = ("i", "III", "V", "VI", "iv", "i", "V", "i"), ("i", "III", "V", "i", "iv", "i", "V", "i")
-    assert _misfit(skeleton=b, tune="top", last=False, pair=pair, used=[a]) < _misfit(
-        skeleton=a, tune="top", last=False, pair=pair, used=[a])
+    assert _misfit(skeleton=b, tune="top", last=False, arrival=pair.subject_degrees[-1], used=[a]) < _misfit(
+        skeleton=a, tune="top", last=False, arrival=pair.subject_degrees[-1], used=[a])
 
 
 # --- the tune-raise gate ---------------------------------------------------------------------------------
@@ -161,19 +162,59 @@ def check_the_gate_admits_the_dominant_under_the_raise(pair) -> None:
 def check_the_ornament_keeps_every_tune_note_on_its_onset(pair) -> None:
     grid = _grid(pair)
     plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
-    florid = ornament(tune=plain, key=_KEY, grid=grid, beat=_BEAT)
+    florid = ornament(tune=plain, key=_KEY, grid=grid, beat=_BEAT, bar=_BAR)
     at = {p.onset: p.pitch for p in florid}
     assert all(at[n.onset] == n.pitch for n in plain)
     assert sum(p.duration for p in florid) == sum(n.duration for n in plain)
     assert len(florid) > len(plain)
 
 
-def check_the_ornament_refuses_a_tune_off_the_quaver_grid(pair) -> None:
-    """Must REJECT a semiquaver tune note: the fill is a quaver grid."""
+def check_the_ornament_leaves_a_figured_note_as_written(pair) -> None:
+    """A dotted quaver and a semiquaver are figuration already (partite_genre.md S13.5): they stand, onset and length,
+    and the crotchet after them is filled."""
     plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
-    bad = [replace(plain[0], duration=QUAVER / 2)]
-    with pytest.raises(AssertionError):
-        ornament(tune=bad, key=_KEY, grid=_grid(pair), beat=_BEAT)
+    dotted, semi = Fraction(3, 16), QUAVER / 2
+    figured = [replace(plain[0], duration=dotted), replace(plain[1], onset=dotted, duration=semi),
+               replace(plain[2], onset=_BEAT, duration=_BEAT)]
+    florid = ornament(tune=figured, key=_KEY, grid=_grid(pair), beat=_BEAT, bar=_BAR)
+    assert [(p.onset, p.duration, p.pitch) for p in florid[:2]] == [
+        (n.onset, n.duration, n.pitch) for n in figured[:2]]
+    assert [p.onset for p in florid[2:]] == [_BEAT, _BEAT + QUAVER]
+
+
+def _cells(onsets: list[Fraction]) -> list[Placed]:
+    """"Non piu andrai"'s bars 2-3 cell -- D (crotchet), F (dotted quaver), F (semiquaver) -- at each onset."""
+    dotted, semi = Fraction(3, 16), QUAVER / 2
+    return [n for t in onsets for n in (_placed(62, t, _BEAT), _placed(65, t + _BEAT, dotted),
+                                        _placed(65, t + _BEAT + dotted, semi))]
+
+
+def _fill_after_each_d(florid: list[Placed], onsets: list[Fraction]) -> list[int]:
+    at: dict[Fraction, int] = {p.onset: p.pitch for p in florid}
+    return [at[t + QUAVER] for t in onsets]
+
+
+def check_a_repeated_cell_is_never_filled_the_same_way_three_times_running(pair) -> None:
+    """S13.7: three copies within a bar take different fills in turn; no two neighbours match."""
+    onsets = [Fraction(0), Fraction(1, 2), Fraction(1)]
+    fills = _fill_after_each_d(ornament(tune=_cells(onsets), key=_KEY, grid=_grid(pair), beat=_BEAT, bar=_BAR),
+                               onsets)
+    assert fills[0] != fills[1] and fills[1] != fills[2], f"the fills {fills} loop"
+
+
+def check_a_cell_recurring_after_a_bar_takes_the_default_fill_again(pair) -> None:
+    onsets = [Fraction(0), _BAR * 2]
+    fills = _fill_after_each_d(ornament(tune=_cells(onsets), key=_KEY, grid=_grid(pair), beat=_BEAT, bar=_BAR),
+                               onsets)
+    assert fills[0] == fills[1]
+
+
+def check_the_ornament_refuses_a_plain_note_off_the_quaver_grid(pair) -> None:
+    """Must REJECT a crotchet seated on a semiquaver: its span cannot be filled in quavers from its onset."""
+    plain = tune(pair=pair, key=_KEY, base=tune_base(pair=pair, key=_KEY, mean=TOP_MEAN), start=Fraction(0), voice=0)
+    bad = [replace(plain[0], duration=QUAVER / 2), replace(plain[1], onset=QUAVER / 2, duration=_BEAT)]
+    with pytest.raises(AssertionError, match="starts off the quaver grid"):
+        ornament(tune=bad, key=_KEY, grid=_grid(pair), beat=_BEAT, bar=_BAR)
 
 
 # --- the answering rhythm and its ties ---------------------------------------------------------------------

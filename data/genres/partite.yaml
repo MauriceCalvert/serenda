@@ -4,8 +4,10 @@
 # setting: the tune's side, the line's speed, the harmonisation, and on the last the tune itself ornamented.
 # His shape answers 2026-10-05: partita, ornamented/florid, any tune. "Loosen up, it's a party trick."
 #
-# The tune is PINNED, never drawn: a brief names `subject_library: imported` and `subject_stem`, and the Form
-# refuses a piece without one. metre and subject_length_bars below are the brief's to override (the tune's own).
+# The tune is NAMED, never drawn: a brief names `tune` (its .mid, with its key signature, in the imported _sources/,
+# read at compose time -- a pick-up and any opening degree allowed, partite_genre.md S13), or pins an imported row
+# with `subject_library: imported` and `subject_stem`; the Form refuses a piece with neither. metre and
+# subject_length_bars below are the brief's to override (the tune's own).
 occasion:            partite
 form:                cantus_variation
 idiom:               dialogue

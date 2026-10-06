@@ -37,6 +37,7 @@ from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_metre import resolve_metre
 from brief.brief_resolver_subject_length import is_long_subject, resolve_subject_length
 from brief.brief_resolver_tempo import resolve_tempo
+from brief.brief_resolver_tune import resolve_tune
 from brief.vector_resolver import resolve_vectors
 from planner.key_planner import is_major
 from planner.tempo_terms import tempo_term_names
@@ -330,6 +331,7 @@ def resolve(
         schedule_type=str(merged.get("schedule_type", "")),
         realizer=str(merged.get("realizer", "legacy")), borrow_mine=borrow_mine,
     )
+    tune_name: str | None = resolve_tune(brief)
 
     resolved: ResolvedBrief = ResolvedBrief(
         genre=brief["genre"],
@@ -404,6 +406,8 @@ def resolve(
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
         # WHICH library that pin reads (the `--subject-library` flag); `committed` unless named.
         subject_library=_resolve_subject_library(brief),
+        # A given tune, read from its source (the cantus variation Form's; partite_genre.md S13).
+        tune=tune_name,
         intricacy=intricacy,
         subject_rhythm_source=subject_rhythm_source,
         invertible=_resolve_invertible(merged=merged, intricacy=intricacy),

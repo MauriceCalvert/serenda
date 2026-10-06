@@ -3,7 +3,8 @@
 
 `DcpSubjectSource` stamps the row's `stem` on the pair (`source_stem`) on every library draw; the
 brief says whether that draw was pinned (`subject_stem`, the --subject flag) or seed-indexed. A
-pair with no stem was composed on demand (the solo rung) and has no library row to name. Kept out
+pair with no stem was composed on demand (the solo rung), or is a given tune the brief names (`tune`, read from its
+source), and has no library row to name. Kept out
 of the driver facade and the tracer so neither grows.
 """
 from common.domain import GeneratedSubjectPair, ResolvedBrief
@@ -22,6 +23,8 @@ def describe_subject(*, pair: GeneratedSubjectPair, brief: ResolvedBrief) -> str
         f"{pair.source_stem!r}: a pin names exactly one library row -- the draw did not honour "
         f"the pin"
     )
+    if brief.tune is not None:
+        return f"the tune {brief.tune} read from its source (no library row), sounding in {pair.home_key}"
     if pair.source_stem is None:
         return f"composed on demand (no library row), sounding in {pair.home_key}"
     how: str = "pinned by --subject" if brief.subject_stem is not None else "seed draw"

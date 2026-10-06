@@ -178,7 +178,7 @@ ANSWER_STEP_SEMITONES: dict[int, int] = {ANSWER_FIFTH_STEP: 7, ANSWER_FOURTH_STE
 # derive_answer_type` -- "tonal" when the head holds a structural dominant, else "real" -- and that
 # deriver is the single authority for the real/tonal decision. "octave" is NOT derivable and the
 # deriver never returns it: it is set by construction on the two paths whose answer line is the
-# subject's own (`subject_source_dcp._pair_from_subject` for the SOLO/canon rung,
+# subject's own (`subject_source_dcp.pair_from_subject` for the SOLO/canon rung,
 # `counterpoint.inversion_counter._certified` for a throwaway invertibility probe).
 #
 # This is a DIFFERENT decision from `VALID_ANSWER_INTERVALS` (constants_figuration): the interval is

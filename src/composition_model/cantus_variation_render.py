@@ -62,6 +62,15 @@ def tune(*, pair: GeneratedSubjectPair, key: str, base: int, start: Fraction, vo
                    role="tune", key=key)
 
 
+def without_pickup(*, line: list[Placed], pickup: int, end: Fraction) -> list[Placed]:
+    """*line* without its last *pickup* notes -- the next statement's pick-up, which a last statement has none to
+    lead into -- its arrival note held to *end* (partite_genre.md S13.2.4). A line without a pick-up is unchanged."""
+    if not pickup:
+        return line
+    kept: list[Placed] = line[:-pickup]
+    return kept[:-1] + [replace(kept[-1], duration=end - kept[-1].onset)]
+
+
 def second_phrase(pair: GeneratedSubjectPair) -> Fraction:
     """Where the tune's second half begins: its first note at or after the midpoint ("Parsley" in Scarborough Fair)."""
     onsets: list[Fraction] = [sum(pair.subject_durations[:i], Fraction(0)) for i in range(len(pair.subject_durations))]

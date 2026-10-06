@@ -53,6 +53,13 @@ def _events(mid: mido.MidiFile) -> tuple[list[tuple[int, int, int, int]], tuple[
     return sorted(notes, key=lambda e: (e[0], e[3] > 0)), metre
 
 
+def declared_key(path) -> str | None:
+    """The key *path*'s first key signature declares, in mido's spelling ('C', 'Am', 'F#', 'Bbm'), or None if it
+    declares none. A TUNE names its key this way (subject_import_tune); the fugal import takes `--key` instead."""
+    return next((msg.key for track in mido.MidiFile(str(path)).tracks for msg in track
+                 if msg.type == "key_signature"), None)
+
+
 def read_line(path) -> ImportedLine:
     """The monophonic line *path* holds. Refuses a file with no notes, with notes on more than
     one channel, with any overlap (a chord or a held tie under the next note), or with a note

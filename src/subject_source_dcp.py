@@ -23,7 +23,7 @@ transposed.
 The SOLO rung (`intricacy: solo`, sg_engaging_subjects_solution.md 4.1) is the exception:
 a bare product-A subject is COMPOSED ON DEMAND (`generate_subject`, gesture-first
 construction), never read from a manifest -- there is no committed solo library (operator
-ruling 2026-09-03). `generate` short-circuits a solo brief to `_pair_from_subject`, so a
+ruling 2026-09-03). `generate` short-circuits a solo brief to `pair_from_subject`, so a
 consumer that reads only the subject line (the canon family) gets a fresh subject per seed
 with no sweep. A pinned `subject_stem` always names a committed row, so it bypasses the
 solo route.
@@ -57,7 +57,7 @@ _SOLO_CLASS_TRIES: int = 24
 _SOLO_SEED_MIX: int = 997
 
 
-def _pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
+def pair_from_subject(subject: Subject) -> GeneratedSubjectPair:
     """Wrap a product-A `Subject` as a subject-only `GeneratedSubjectPair` for the consumers that
     read ONLY the subject line (the canon family; sg_engaging_subjects_solution.md 4.5 -- they
     derive their follower and free bass themselves). The answer and CS fields carry the subject's
@@ -137,7 +137,7 @@ class DcpSubjectSource:
         # no committed library, no manifest (operator ruling 2026-09-03). A pinned subject_stem
         # still names a committed row, so it bypasses the solo route and reads the manifest below.
         if brief.intricacy == INTRICACY_SOLO and brief.subject_stem is None:
-            return _pair_from_subject(self.generate_subject(brief=brief))
+            return pair_from_subject(self.generate_subject(brief=brief))
         # The brief's `invertible` flag picks the invertible frame or its LINE frame, whose
         # countersubjects were chosen for their line (sg_engaging_subjects_solution.md 4.6).
         frame_dir: str = frame_dirname(

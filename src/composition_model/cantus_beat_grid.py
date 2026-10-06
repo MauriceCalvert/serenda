@@ -64,9 +64,12 @@ def _six_four_resolves(*, bass_led: bool, tune: int, bar_root: int, last: bool, 
 
 
 def beat_grid(*, pair: GeneratedSubjectPair, skeletons: tuple[tuple[str, ...], ...], bass_led: tuple[bool, ...],
-              key: str, metre: tuple[int, int], cadences: list[CadenceSpec], total: Fraction) -> HarmonicGrid:
+              key: str, metre: tuple[int, int], cadences: list[CadenceSpec], total: Fraction,
+              pickup: int = 0) -> HarmonicGrid:
     """The piece's grid: each variation's tune harmonised beat by beat over its skeleton, then the close's.
-    *bass_led* says, per variation, whether the tune is in the bass."""
+    *bass_led* says, per variation, whether the tune is in the bass. *pickup* is how many of the tune's last notes
+    are the next statement's pick-up (partite_genre.md S13): the tune ARRIVES on the note before them, and the last
+    variation, which sounds no pick-up, holds that note to its end."""
     assert len(bass_led) == len(skeletons), f"{len(skeletons)} skeletons but {len(bass_led)} tune sides"
     beat: Fraction = Fraction(1, metre[1])
     bar: Fraction = Fraction(*metre)
@@ -74,17 +77,20 @@ def beat_grid(*, pair: GeneratedSubjectPair, skeletons: tuple[tuple[str, ...], .
     starts: list[Fraction] = [sum(pair.subject_durations[:i], Fraction(0)) for i in range(len(pair.subject_durations))]
     alteration: list[int] = list(pair.subject_alteration or [0] * len(pair.subject_degrees))
     mode: str = "minor" if key.endswith("m") else "major"
+    arrival: int = len(starts) - 1 - pickup
     protos: list[Proto] = []
     for k, skeleton in enumerate(skeletons):
         for b in range(int(span / beat)):  # lawcheck: L028 time over time, a same-unit conversion
             t: Fraction = beat * b
             i: int = max(j for j, s in enumerate(starts) if s <= t)
+            if k == len(skeletons) - 1:
+                i = min(i, arrival)
             at: int = int(t // bar)  # lawcheck: L028 the bar index a time falls in, a same-unit coordinate conversion
             numeral: str = skeleton[at]
             root: int = _beat_root(tune=pair.subject_degrees[i], raised=alteration[i] > 0,
                                    bar=numeral_root_degree(numeral), mode=mode,
                                    nxt=numeral_root_degree(skeleton[at + 1]) if at + 1 < len(skeleton) else None)
-            if _six_four_resolves(bass_led=bass_led[k], tune=pair.subject_degrees[i], last=i == len(starts) - 1,
+            if _six_four_resolves(bass_led=bass_led[k], tune=pair.subject_degrees[i], last=i == arrival,
                                   bar_root=numeral_root_degree(numeral), after_onset=t > starts[i]):
                 root, numeral = _DOMINANT_ROOT, _DOMINANT
             dominant: bool = root == numeral_root_degree(numeral) and numeral == _DOMINANT

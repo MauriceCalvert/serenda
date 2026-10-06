@@ -66,7 +66,7 @@ _DUX_ARCH_SPAN: int = 7
 # brief's seed so the DRAW and the RENDER tile identically -- a schedule differing between them
 # would make the pair that solved at the draw fail at render.
 _SPAN_SALT: int = 0x5A17
-# The marker `subject_source_dcp._pair_from_subject` stamps on a product-A (solo) pair. Its CS1
+# The marker `subject_source_dcp.pair_from_subject` stamps on a product-A (solo) pair. Its CS1
 # fields carry the SUBJECT's own line as a legal placeholder, so a solo pair has no countersubject
 # material and `countersubject_lines` returns none for it.
 _SOLO_MARKER: str = "solo"
@@ -89,7 +89,7 @@ def countersubject_lines(pair: GeneratedSubjectPair) -> tuple[WeaveLine, ...]:
 
     A SOLO pair (product A, `cs1_transform == "solo"`) has NO countersubject by construction: the
     wrapper carries the SUBJECT's own line in the CS1 fields as a legal placeholder
-    (`subject_source_dcp._pair_from_subject`). Feeding that back as an extra would slice one line
+    (`subject_source_dcp.pair_from_subject`). Feeding that back as an extra would slice one line
     twice under two names, doubling the vocabulary and making the schedule's `cs` family a mislabel
     for more of the same material. It returns empty instead -- fixed at source, not filtered later."""
     if pair.cs1_transform == _SOLO_MARKER:

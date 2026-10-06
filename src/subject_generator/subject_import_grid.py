@@ -40,7 +40,8 @@ def durations_on_grid(
     span: Fraction = bar_length(metre=metre) * bars
     assert line.onsets[0] == 0, (
         f"the subject's first note attacks at {line.onsets[0]}, not at the start: an imported "
-        f"subject fills its frame from the downbeat -- an anacrusis has no frame to sit in")
+        f"subject fills its frame from the downbeat -- an anacrusis has no frame to sit in. A partite TUNE may "
+        f"carry one: name its source with `tune:` in the brief instead (partite_genre.md S13)")
     assert line.releases[-1] <= span, (
         f"the subject sounds to {line.releases[-1]} but its {bars}-bar {metre[0]}/{metre[1]} frame "
         f"ends at {span}; pass --bars {frame_bars(line=line, metre=metre)} or shorten the line")

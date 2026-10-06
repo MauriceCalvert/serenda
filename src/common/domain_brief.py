@@ -352,6 +352,11 @@ class ResolvedBrief:
     # root up, so no brief text becomes a path component. Default `committed`, so every existing
     # brief resolves the same library it always did.
     subject_library:        str = SUBJECT_LIBRARY_DEFAULT
+    # A GIVEN TUNE read from its source at compose time (partite_genre.md S13): the NAME of a `.mid` in the
+    # imported library's `_sources/` (subject_import_tune.tune_path checks it is a word, never a path), whose own key
+    # signature names its key. Only the cantus variation Form reads it; it takes a tune OR a `subject_stem` pin,
+    # never both. None, so every existing brief is unaffected.
+    tune:                   str | None = None
     # The INTRICACY of the counterpoint this movement draws (settled 2026-08-19): an
     # ORDERED rung over the DCP subject library's invertibility profile, so "sometimes"
     # the movement is a tour-de-force and otherwise it is not. `ordinary` (default) draws

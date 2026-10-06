@@ -714,3 +714,202 @@ Open:
    - Render: `d:\downloads\serenda\partite\scarborough_partite_Dm_1000_v9.{flac,mid}`, at crotchet 110.
 4. **APPROVED by his ear (2026-10-06): "partite v9 is best so far".** Republished as
    `publish\013_scarborough_fair_partite_D_Minor` (with video) at crotchet 120, replacing the v8 bundle.
+
+## 13 . A tune with a pick-up, opening anywhere: "Non più andrai" (2026-10-06)
+
+The operator: "let's have fun by borrowing a tune from mozart". The tune is Figaro's "Non più andrai" (K. 492,
+No. 9), the one the film *Amadeus* has Mozart improvise out of Salieri's march of welcome. Asked how to get it past
+the importer, he chose "extend the importer".
+
+### 13.1 The wall, and why it is not the partite's
+
+The import (`tools\dcp_subject_import.py`) refuses this tune twice:
+- **It opens on an upbeat.** "Non più" is a dotted pick-up, G G, into the bar.
+- **Its first downbeat is degree 3.** The E of "an-drai".
+
+Both rules belong to the FUGAL row. A row seats a subject from degree 1 or 5 (`subject_dcp_render` rebuilds the
+opening as 1 or 5, and `build_search_brief` asserts it), and its countersubject, answer and stretto are solved on a
+frame that starts on the downbeat. The partite uses none of that.
+- It reads `pair.subject_*` and nothing else.
+- It seats the tune from its own first degree (`cantus_variation_render.tune_base`).
+- It enumerates its own harmonisations at compose time (`cantus_variation_rows._harmonisations`), not the row's
+  skeleton.
+
+So solving a countersubject for a tune the Form never counterpoints against it is pure cost, and it is the only
+reason the fugal rules apply to a tune at all.
+
+### 13.2 The design
+
+1. **A TUNE is read from its source at compose time, by the importer's own reader** (`subject_import_tune`).
+   - The brief names `tune: <name>`, the `.mid` in `data\counterpoint\imported\_sources\`. Its own key
+     signature names the key it is written in (`subject_import_read.declared_key`); one without is refused. A
+     brief `tune_key` was built first and dropped: the second `ResolvedBrief` field took `domain_brief` over M008's
+     cap, and a source that names its own key is the better contract anyway.
+   - No countersubject is solved and no row is written. The fugal rules (opening degree, ambitus) are not applied.
+   - The pair is subject-only (`subject_source_dcp.pair_from_subject`, the canon family's, made public).
+   - `subject_stem` pins stay valid, so 013 and 014 recompose as published. A brief names one or the other,
+     never both.
+2. **A pick-up is read as the corpus reads one.** The `.mid` pads the pick-up into a bar 1 of its own: the first
+   attack falls inside the first bar, and the tune proper starts on the second bar's downbeat
+   (`corpus\tools\suite_split.py`'s convention).
+3. **The pick-up is carried at the END of the tune's frame.** Every onset is rotated to `(onset - bar) mod span`.
+   - In a partite the statements run back to back, so statement k's pick-up IS the last beat of statement k-1.
+     The rotated tune tiles the body from the downbeat exactly as Scarborough does, and the grid, the walks, the
+     joints and the ornament need no anacrusis.
+   - Refused, with the fix named: a pick-up of a bar or more; a downbeat the tune does not attack (a pick-up tied
+     over the bar); a last note sounding into the frame's final pick-up span.
+4. **Two places in the piece differ from the rotation, and the Form handles both** (`tune_pickup(brief)`, the
+   number of rotated notes that are the next statement's pick-up):
+   - **The first statement has no pick-up.** Nothing precedes bar 1, and the engine has no anacrusis bar (no
+     `\partial`, no offset bar numbering). The piece opens on the downbeat E. That is the wall, stated rather
+     than hidden.
+   - **The last statement drops its pick-up.** Its final note (C, "d'amor") is held into the close, as
+     Scarborough's last note is. A pick-up into the cadence would announce a seventh statement that never comes.
+5. **The harmonisation's arrival is the tune's last note before the pick-up**
+   (`admitting_skeletons(pickup=)`, default 0, byte-neutral). The rotated line ends on the pick-up's G, which the
+   final slot must not be chosen to hold.
+   - `_misfit` reads the same arrival degree.
+   - In the last statement the beat grid reads the held C where the pick-up would sound.
+6. **A tune's harmony may stand across a bar line** (`prolong`, through `enumerate_harmonic_skeletons`,
+   `enumerate_sweep_skeletons` and `admitting_skeletons`, default False). Found at the first test, before any
+   compose: no skeleton admitted the tune.
+   - **Why.** The subject progression graph (`theory.sg_constants_tables.MAJOR_PROGRESSIONS`) never holds a chord:
+     I->I and V->V are not in it. A swept subject changes harmony every slot, so that cost the sweep nothing.
+   - **Where Mozart's march meets it.** Bar 2's downbeat G sits under I or V. Bar 3's D needs ii or V. Bar 4's
+     downbeat F, a semiquaver turn over V7, needs ii or IV. V cannot reach ii or IV, so every path dies.
+   - **Scope.** `prolong` is on for a tune read from its source (`tune:`) and off for a pinned row, so 013 and
+     014 recompose unchanged. Scarborough moves every bar and never needed it; switching it on there would widen
+     its harmonisations and move the approved piece.
+7. **The source.** W. Hamilton, *Universal Tune-Book* vol. 1 (Glasgow 1844) p. 109, "Non più andrai", in A major,
+   via abcnotation.com (Chambers' transcription). It is transposed to C, the aria's key. Its range, C to E a tenth
+   above, is the aria's (C3-E4 sung, Wikipedia). The 8 bars are the first period: "Non più andrai, farfallone
+   amoroso, notte e giorno d'intorno girando; delle belle turbando il riposo, Narcisetto, Adoncino d'amor". They
+   close on C.
+
+### 13.3 What the goal requires that this does not address
+
+- **The first "Non più"** (S13.2.4). A piece-level anacrusis is engine-wide work (the bar grid, engraving,
+  the checker's metric laws, humanisation).
+- **Mozart's harmony.** The tune is harmonised by the partite's own beat grid (S11.2), triads only. Derived from
+  the graph and the downbeats (S13.2.6), every harmonisation opens `I I ii ii`. Bars 3-4, Mozart's V7, are
+  harmonised as ii (D F A holds both the D and the F), so the dominant prolongation reads subdominant. Bars 5-8
+  vary: I or V, I or vi, I or V, I or vi.
+- **The ornament has little to fill.** The tune moves in crotchets and dotted pairs, so the ornamented variations
+  (5, 6) find few spans of a crotchet or more to fill in quavers, and no held note for a run.
+
+### 13.4 Prediction (registered before code)
+
+- **The piece:** 6 x 8 + 2 = 50 bars of 4/4 in C major.
+  - Bar 1 opens on the downbeat E (G4 or G5 octave per side).
+  - Statements 2-6 are each preceded by the G G pick-up on beat 4 of the bar before (bars 8, 16, 24, 32, 40).
+  - Bar 48 holds the tune's last C through beat 4, into the close.
+- **Every skeleton opens `I I ii ii`** (S13.3).
+- **Scarborough brief, seed 1000:** `.note` byte-identical before and after (the pin route and every default are
+  untouched). **CONFIRMED.**
+- **Invention and duetto seeds 1000-1003:** byte-identical (the new keywords default off). **CONFIRMED**, all 8
+  (baseline = exported HEAD via PYTHONPATH, probed).
+- **Variations 5-6:** the ornament changes under a third of the tune's notes.
+- **Must NOT appear:** a checker error, a pick-up sounding in bar 48, a tune note missing from statements 2-6.
+
+### 13.5 The first compose REFUSED (hard stop), and the cure
+
+- **What happened.** `cantus_ornament._quavers` asserted "a tune note of 3/16 is off the quaver grid the ornament
+  fills". The ornament diminishes a tune into quavers, so it assumed every tune note was a whole number of them.
+  Scarborough's are. Mozart's march is already FIGURED: dotted quaver-semiquaver pairs, and the semiquaver turn of
+  bars 2 and 4. S13.3 predicted a thin ornament, not a refusal, so this was a surprise and a stop.
+- **Understanding.** A diminution fills a PLAIN note's span. A note already shorter than the fill's value, or off
+  its grid (a dotted quaver), is figuration already, and Bach's written-out repeats leave the figured notes of a
+  tune as they are (the 989 aria: the fill keeps each plain note inside its span, S1 fact 4).
+- **Cure** (`cantus_ornament`). A tune note that is a whole number of quavers, starting on the quaver grid, is
+  filled as before. Any other note stands as written, and counts as the tune's own for the run's free-quaver
+  test. Refused, as a fault with its fix named: a note that IS a whole number of quavers but starts off the
+  quaver grid (a span the fill cannot seat).
+- **Byte-neutral on Scarborough.** Every Scarborough note is a whole number of quavers on the grid, so its
+  ornament takes the old path note for note. The screen (S13.4) is re-run.
+- **Revised prediction for variations 5-6 of "Non più andrai".** Each crotchet becomes a tune note plus one
+  off-beat quaver (passing, or a neighbour round a repeat). Every dotted pair and semiquaver stands. No run: no
+  tune note is held past a beat.
+- **Screen re-run:** Scarborough and invention/duetto 1000-1003 still byte-identical, all 9.
+
+### 13.6 The confirming compose (seed 1000): 2 checker errors, a follow-on fault -- HARD STOP
+
+- **Confirmed:**
+  - 50 bars, 731 notes.
+  - The trace: every variation opens `I I ii ii` (S13.3). The six skeletons are `I I ii ii` + `I I I vi`,
+    `I I V I`, `I I V vi`, `I vi V I`, `V I I I`, `I I I I`.
+- **The errors.** Both are `literal_repeat`, the hard 3-in-a-row gate, and both fall in the ORNAMENTED variations:
+  bars 34-35 (bass, variation 5) and bars 42-43 (top, variation 6). Both sit on the tune's bars 2-3.
+- **Cause.** Mozart repeats one cell three times there: D (crotchet), F (dotted quaver), F (semiquaver). It has
+  two distinct pitches, so the gate reads it as an oscillation and spares it (`_HARD_OSCILLATION_MAX_DISTINCT`).
+  That is why the plain variations pass. The fill turns each crotchet D into D-E. Because the fill is a pure
+  function of the notes around it, every copy of the cell gets the same E, and the cell becomes D E F F three
+  times: three distinct pitches, a FIGURE rut, which the operator's 3-in-a-row rule refuses.
+- **Why it is a stop, not a patch.** It is a follow-on fault of the ornament meeting this tune. Scarborough
+  repeats no cell. Any cure is a design choice about how a diminution treats a tune's own literal repetition,
+  and the obvious ones are knobs: skip the fill there, or perturb one copy until the gate is quiet.
+- **The design question (for the operator).**
+  1. **(recommended) A repeated cell takes a different fill each time.** Bach's written-out repeats vary their
+     figuration. The off-beat of a crotchet whose context repeats the previous copy's takes the next fill in a
+     fixed order: passing, lower neighbour, upper neighbour. Deterministic, a rule of the ornament, not of the
+     gate. Needs a corpus check of how often the 989 aria repeats a fill.
+  2. **A figured tune is not ornamented.** Variations 5-6 keep the tune plain over the walk. That cures it, but
+     it also takes away the last variation's identity for every figured tune.
+- **He chose 1 (2026-10-06): "Vary each repeat".**
+
+### 13.7 A repeated cell takes a different fill (`cantus_ornament`)
+
+- **The rule.** An off-beat filler's CONTEXT is three things:
+  - the tune note it decorates (pitch and length);
+  - the tune note after it;
+  - its place inside the note.
+
+  When the same context was filled within a bar before, it takes the NEXT fill in a fixed order: the default
+  (`_between`: passing, or the neighbour round a repeat), then the lower neighbour, then the upper neighbour,
+  duplicates dropped. Further away, it starts again from the default.
+- **What it does to Mozart's bars 2-3.** The three copies of D F F fill as E, C, E. Copies 1 and 3 match, but no
+  three in a row do, which is what the 3-in-a-row rule refuses.
+- **Why a bar.** The rule is about a figure heard AGAIN, inside the span the gate's hard loop measures (one bar
+  at least). A recurrence after a bar or more is a new phrase, not a rut.
+- **Prediction.**
+  - Bars 34-35 and 42-43 lose their loop: 0 checker errors.
+  - Variations 1-4 are byte-identical to S13.6's compose: the ornament touches only 5-6.
+  - Scarborough is byte-identical IF no tune note of it recurs, with the same next note, within a bar. That is
+    unmeasured, so the screen decides it. If it moves, the approved 013 would move, and that is his ear's to
+    approve before anything lands.
+
+### 13.8 The compose (seed 1000): error-clean; Bob NOT FIT
+
+- **Confirmed:**
+  - 0 checker errors, 18 warnings.
+  - Bars 1-32 byte-identical to S13.6; only variations 5-6 moved.
+  - The screen is byte-identical again, all 9 including Scarborough: no Scarborough tune note recurs with its next
+    note inside a bar.
+- **Bob (blind): NOT FIT.** Three faults:
+  1. **Bars 19-24 (variation 3, the syncopated walk): the bass shadows the tune in octaves on the beats** ("one
+     line with an echo underneath"). **New with this tune, not inherited.** The checker warns 10 beat octaves or
+     parallels here against Scarborough's 3.
+     - The syncopated walk ties a note over every beat the tune strikes, and the tie must be a tone of that
+       beat's chord (`cantus_ties`).
+     - Scarborough holds its notes, so few beats are struck. Mozart's tune strikes EVERY beat, and with three
+       chord tones the tie lands on the tune's own pitch class about a third of the time.
+     - The cure is a Form-wide rule, "a walk note sounding on a beat does not double the tune's note there"
+       (the joint's `AreaGrid.avoid`, S12.7). It would move Scarborough's variations too, so the approved 013,
+       and that needs his ear.
+  2. **Never leaves C major: one frame of I and V six times.** This is the Form (one key, the tune stated whole,
+     his ruling) and the tune (Mozart's first period does not modulate). Bob called the same thing a minor note
+     on Scarborough (S12.8). Every 989 variation ends in A (S12.2), but no corpus measure yet shows whether
+     Bach's variations modulate WITHIN the statement. So this fault is not discounted.
+  3. **Lines circling in place** (medium confidence): the right hand in bars 10-11, 26-27, 31-32 and 33-40; the
+     left hand in bars 21-22 and 41-48. This is the walk's register band against a tune with a narrow compass.
+- **Bob's refusal ends this compose as an audition.** The tune route itself (S13.2-S13.7) is byte-neutral
+  infrastructure, and the stop is the operator's.
+
+### 13.9 His ear overrides Bob (2026-10-06): APPROVED
+
+- He asked to audition despite the refusal ("let me audition").
+- His verdict: "it's a lovely parody, publish, commit, merge, ff, prune".
+- Published with video from `serenda-wt\_prompts\nonpiu_partite.brief.yaml`, seed 1000, crotchet 120.
+- Bob's three faults stay on the record (S13.8) as open items for his ear, not as faults to cure:
+  - the octaves in bars 19-24;
+  - one key throughout;
+  - lines circling in place.
