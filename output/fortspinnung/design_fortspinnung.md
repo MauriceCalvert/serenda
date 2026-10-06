@@ -1402,3 +1402,144 @@ slice).
 What it shows: the episode LENGTH was never the organ trio's fault by itself -- the march that fills an episode is
 (his "stuttering", "noodling"). Longer episodes need their FRAGEN filling first, and that filling is walled at the
 seat plan (8.10). The next FRAGEN design starts from 8.10's three questions; it is his call.
+
+### 8.12 Episodes as SEQUENCED BLOCKS of the certified complex -- a new basis (2026-10-06, his "yes, write S8.12 and run the dry run")
+
+**Verdict sought.** Whether an episode can be a SEQUENCE OF A BLOCK cut from the subject's own certified three-line
+complex -- not three lines composed note by note under laws -- on the plans the planner makes today. This section
+designs the dry run that answers it; nothing in the engine is built until it reads GO.
+
+**Why a new basis.** Every FRAGEN line so far composes the episode's lines note by note against many laws at once, and
+both ways of doing that are closed: SELECTING among drawn chains by the checker is generate-and-test (refused by him,
+S8.3, S8.5 verdict), and CONSTRUCTING under the laws met a wall twice (S8.7 REACH, S8.10 the lap x member x move
+intersection). The walls are the laws' own: REACH is a statistic made a law (a Bach p10 as a floor), and the member
+law (a diminished triad takes only its third) is a FREE-composition law that Bach suspends inside a sequence -- a
+diatonic sequence copies its model through vii in root position because the MODEL's voice-leading licenses the copies.
+
+**The idea.** Bach puts the craft into one short MODEL and copies it (S1 fact 2: two laps at a constant step, units a
+beat or a half bar; fact 4: the leader draws on the tail and the countersubject more than the head). Every woven genre
+(organ_trio, trio_sonata, sinfonia, fugue4) draws the `4-4_1bar_bar_3v` frame: subject, CS1 and CS2, one bar each,
+every pair certified invertible at the octave (the grail rows: every ordering of the triple clean). So:
+
+1. **The model** is a WINDOW of that complex -- the same half bar of all three lines, so its verticals are the
+   certified ones -- in one of its line-to-part ORDERINGS (any part may carry any line; the foundation is whichever line
+   it is given), each line at a seat octave.
+2. **The copies** move the whole block by the plan's own harmony: per half bar `h` of the lapped bars, the block at
+   level `L + o(u) + (r if h is a second half)` (`o` = `sequence_offset(step, u)`, the plan's bar step; `r` = the
+   plan's first lapped bar's half-bar root interval, smallest signed). The episode's last bar is never lapped (its
+   landing, not built here).
+3. **Choice** is a stated ranking (window, ordering, seats, level), never a search; the checker VERIFIES.
+4. **Memory** is new-or-return in kind (S8.5.18 Q3): a RETURN is an earlier episode's window in another ordering or key;
+   a literal repeat (same window, ordering, key) is what the code refuses.
+
+**What it removes.** No seat plan, so no REACH and no member law: the bass is the model's lowest line, copied. Plan
+fidelity holds by construction where the copies follow the planned roots. Registers are the exposition's own seating
+(Bob's same-register echo, S7.4 fault 1, has no mechanism to arise).
+
+**What the goal requires that this design does not address** (stated before the dry run):
+1. **The walk.** His ruling: the bass WALKS (S8.5.18 Q1). Here the foundation plays a countersubject or subject window,
+   a melodic line, paced on the organ pedal; whether that is the walk he means is Bob's and his.
+2. **The sequence licence.** A diatonic copy can turn a model's fifth diminished and seat a root-position vii. The
+   gate admits what it admits; a licence for what Bach writes in sequences and our gate refuses is NOT assumed -- the
+   dry run counts what the gate refuses, and a licence would need the corpus shown.
+3. **The free part and the landing.** Bach's leaders spend a median 17-46% of an episode in laps; the free spinning,
+   the episode's last bar and the join into the next entry need their own construction.
+4. **Variety.** One subject's complex may not offer enough distinct windows for five to seven episodes.
+5. **Beat-unit models** (Bach's commonest unit, WTC 4v .53): the plan's harmony moves per half bar, so a beat window
+   would repeat literally inside each half bar; not offered.
+6. **The planned harmony may disagree with the block's.** A window implies its own chord; where no level makes it
+   agree with the planned roots, the plan's episode harmony would have to come FROM the chosen model (a planner change).
+
+#### 8.12.1 The dry run (S1a's role for this basis)
+
+Tools: `tools/fortspinnung/blocks_capture.py` (each screen piece composed in-process on master; the PLAYED weave's
+pair, plan, scoring, homes and stamps and its woven notes pickled) and `tools/fortspinnung/blocks_dryrun.py` (every
+planned episode enumerated, episodes on 16 workers). Screen: organ_trio C 1/2/5/6, fugue4 C 1, trio_sonata C 2,
+sinfonia C 1 (the S16 set).
+
+Per planned episode, the candidates are every
+- WINDOW: the half bar from beat 1, 2 or 3 of the complex (a note sounding into the window starts at its edge);
+- ORDERING: the three lines over the sounding parts (6; fugue4: an upper part rests through the episode, 3 x 6);
+- LEVEL `L` in 0..6;
+- SEATS: per part, the two seat octaves whose first note lies nearest the part's last pitch before the episode, the
+  whole lapped line inside the part's compass;
+
+placed by the weave's own placement (`weave_place.realize_line`, the part's pace), sounded through the plan's
+alteration channel (`weave_alteration.sounded`), in the station complex of `EpisodeSpec.from_key`.
+
+A candidate is LAWFUL when the weave's own block acceptance passes it (`weaver_search._window_faults`: the pair gate
+with the cadence-scoped kinds relaxed off a cadence, plus the fusion/collision veto), read as the block's faults
+beyond its context's, the context being the woven surface's bar before the episode (cut at the episode's start).
+It FITS THE PLAN when, at every half-bar line of the lapped bars, the foundation's sounding pitch is the planned
+slot's root or third (Q5) and every part's sounding pitch is a planned chord tone.
+
+Read per episode: candidates, lawful, lawful-and-fitting, lawful without the context (the entry seam's share), the
+fault kinds that refuse, distinct lawful (window, ordering) models; per lawful-and-fitting candidate, the foundation's
+attacks per beat and step share; per piece, distinct lawful models over its episodes; wall-clock.
+
+EXTRA read, added after the sinfonia smoke run and before the screen run: off a cadence the weave's gate refuses only
+`parallel_perfect`, `range`, `literal_repeat` and the veto (inert on most formations), so the smoke run admitted 373
+of 385 candidates in one episode -- LAWFUL is a weak floor. Each lawful-and-fitting candidate is therefore also read
+by the piece checker at EVERY kind (errors and warnings, as added to its context): episodes with a fault-free fitting
+candidate, the fewest faults per episode, and the kinds. Not part of the registered go / no-go; it says how much of
+"lawful" the ear would still have to refuse.
+
+#### 8.12.2 Registered prediction and the go / no-go (before the run)
+
+- P1: at least one LAWFUL candidate in >= 90% of the screen's planned episodes.
+- P2: at least one LAWFUL and FITTING candidate in >= 70% of them (the window's own chord meets the planned root at
+  some level and ordering in most episodes; the misses are episodes whose planned halves do not move as a sequence).
+- P3: the refusals are mostly `parallel_perfect` at the seams between copies (every line moves by the same step, so a
+  perfect at a window's end and one at its start make a parallel), then `range` on long lapped drifts (the organ
+  pedal's 22-semitone compass); veto hits few.
+- P4: the entry seam refuses a minority of what the episode alone admits (< 30%).
+- P5: every piece offers at least three distinct lawful models over its episodes.
+- P6: the foundation attacks 1.5-3 times a beat in the fitting candidates (a line, never a hold), paced pedal included.
+- Time: the whole run under 10 minutes on 16 workers.
+
+**GO** (build the engine on it, beginning with the walk question to Bob): P1 and P2 hold. **GO WITH A PLANNER CHANGE**
+(his call): P1 holds, P2 does not -- lawful blocks exist but the planned harmony must come from the model. **NO-GO**
+(record and abandon, per way_of_working): P1 fails -- the certified complex does not sequence on our plans.
+
+#### 8.12.3 Dry-run record (2026-10-06) -- GO as registered; strong in fugue4 and the sinfonia, thin in the trios
+
+Run: captures `output/fragen/blocks/capture/` (7 composes in-process on master `9482e3915`, 2 min), dry run
+`output/fragen/blocks/dryrun.json`, report `dryrun_report.txt` (51 episodes on 16 workers, 65 s). 46 episodes read; 5
+skipped (every `dominant_prep` but organ_trio C 5's and trio_sonata C 2's: a 2-bar episode whose start offset leaves
+fewer than two half-bar copies). Every planned sequence agrees with `sequence_offset` (41/41).
+
+| | registered | measured |
+|---|---|---|
+| P1 lawful >= 1 | >= 90% | **46/46** |
+| P2 lawful and fitting >= 1 | >= 70% | **35/46 (76%)**; the foundation alone fits in 45/46 |
+| P3 refusals | seam parallels, then range | **WRONG in kind**: accented octaves 4,617 candidates, strong-beat strikes 807, parallel perfects 727, fusion/collision 435, range 31 |
+| P4 entry seam | < 30% | 3% |
+| P5 distinct lawful models per piece | >= 3 | 16-54 |
+| P6 foundation attacks a beat | 1.5-3 | per-episode medians 1.5-3.5 (median 2.0); steps .57 |
+| time | < 10 min | 65 s |
+
+**P3, understood.** A sequence repeats its model's accented vertical at every lap, so a window whose downbeat doubles
+a pitch class chains accented octaves on three or more accents by construction, and the veto (Bach's trios never
+chain them) refuses it. In the trios most windows double on the downbeat; the fugue4 and sinfonia formations carry no
+veto pairs and lose candidates only to parallels.
+
+**EXTRA read, at the piece standard off a cadence** (every checker kind except those it silences there and the
+surface-end `final_sonority`): an episode with a FAULT-FREE plan-fitting block --
+
+| genre | episodes | fitting | fault-free fitting | what the rest carry |
+|---|---|---|---|---|
+| fugue4 | 6 | 6 | **6** | |
+| sinfonia | 5 | 4 | **4** | (bar 14: no fitting block) |
+| organ_trio | 27 | 23 | **11** | the long lapped episodes 9-41 faults each: crossing, exposed seconds over a sustain, unisons, beat octaves -- every lap repeats them |
+| trio_sonata | 8 | 2 | **1** | 6 episodes no fitting block (the veto leaves 2-5 models) |
+
+**The walk, seen once.** organ_trio C 1 bar 14's first fault-free fitting block (window from beat 1, S / CS2 / CS1 to
+manual I / manual II / pedal) is correct and on the plan's roots, but its pedal plays `C3 D3 C3 | A2 B2 A2` -- a
+neighbour turn copied, the circling Bob has refused, not a walk. S8.12 item 1 is live: the foundation's window must be
+chosen for its line (or the foundation walks the plan beneath a two-line block), and that is a design question.
+
+**Verdict.** GO by the registered criteria. The basis carries fugue4 and the sinfonia now; in the trios the certified
+material rarely survives being sequenced (accented-octave chains, the shared-home pair crossing). Next, per S8.12.2:
+the walk question first (Bob reads a few block episodes' foundations), with fugue4 and the sinfonia as the first
+build targets; the trios need a material answer (windows chosen against the downbeat doubling, or the substitution
+of subjects whose windows admit) before they are built.
