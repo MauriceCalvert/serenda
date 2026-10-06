@@ -1,9 +1,10 @@
-"""A four-part weave's block and final gates admit the piece standard's SILENT off-cadence kinds (masked resolution,
-unprepared dissonance) off its interior cadences (`weave_gate.relaxed_kinds`, fugue4 step 5, 2026-10-03), and the
-whole-surface edits stay strict on what they add (`weave_gate.standing_faults`).
+"""Every weave's block and final gates admit the piece standard's cadence-scoped kinds (masked resolution, unprepared
+dissonance, the exposed 2nd over a sustain) off its interior cadences (`weave_gate.relaxed_kinds`: fugue4 step 5,
+2026-10-03; the three-part weaves since 2026-10-06), and the whole-surface edits stay strict on what they add
+(`weave_gate.standing_faults`).
 
-Must-reject first (E007): a relaxed fault inside an interior cadence is refused; the exposed 2nd over a sustain, the
-parallels and the range are never relaxed; a weave without a home apex relaxes nothing and keeps nothing standing.
+Must-reject first (E007): a relaxed fault inside an interior cadence is refused; the parallels, the range and the
+literal repeat are never relaxed; a gate passed no relaxation (the two-voice generation gates) refuses it everywhere.
 """
 from fractions import Fraction
 
@@ -33,25 +34,22 @@ def _kinds(**kw) -> set[str]:
 
 
 def check_a_masked_resolution_inside_an_interior_cadence_is_refused() -> None:
-    assert _MASKED in _kinds(relaxed=relaxed_kinds(home_apex=True), cadences=((Fraction(0), Fraction(1)),))
+    assert _MASKED in _kinds(relaxed=relaxed_kinds(), cadences=((Fraction(0), Fraction(1)),))
 
 
-def check_a_weave_without_a_home_apex_refuses_it_everywhere() -> None:
-    assert relaxed_kinds(home_apex=False) == frozenset()
-    assert _MASKED in _kinds(relaxed=relaxed_kinds(home_apex=False))
+def check_a_gate_passed_no_relaxation_refuses_it_everywhere() -> None:
     assert _MASKED in _kinds()
 
 
-def check_the_four_part_weave_admits_it_off_a_cadence() -> None:
-    assert _MASKED not in _kinds(relaxed=relaxed_kinds(home_apex=True), cadences=((Fraction(1), Fraction(2)),))
+def check_a_weave_admits_it_off_a_cadence() -> None:
+    assert _MASKED not in _kinds(relaxed=relaxed_kinds(), cadences=((Fraction(1), Fraction(2)),))
 
 
 def check_only_the_cadence_scoped_kinds_relax() -> None:
-    relaxed = relaxed_kinds(home_apex=True)
+    relaxed = relaxed_kinds()
     assert relaxed == PIECE_CADENCE_SILENT_OFF_KINDS | {"exposed_second_over_sustain"}
     assert not relaxed & {"parallel_perfect", "range", "literal_repeat"}
 
 
-def check_an_edit_keeps_nothing_standing_without_a_home_apex() -> None:
-    assert standing_faults(home_apex=False, notes=_masked(), metre=_METRE, compass=_COMPASS) == frozenset()
-    assert _MASKED in {k[0] for k in standing_faults(home_apex=True, notes=_masked(), metre=_METRE, compass=_COMPASS)}
+def check_an_edit_may_leave_an_admitted_fault_standing() -> None:
+    assert _MASKED in {k[0] for k in standing_faults(notes=_masked(), metre=_METRE, compass=_COMPASS)}

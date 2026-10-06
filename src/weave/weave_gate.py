@@ -27,22 +27,24 @@ Span = tuple[Fraction, Fraction]   # an interior cadence's [start, end), whole n
 
 # The PIECE standard off a cadence (fugue4, step 5 of nvoice_remaining, 2026-10-03): masked resolution and unprepared
 # dissonance are SILENT on a composed piece outside an authentic cadence (PIECE_CADENCE_SILENT_OFF_KINDS, operator
-# ruling 2026-08-24: "no warning for what Bach does regularly" -- a two-voice ruling, extended here to four parts by
+# ruling 2026-08-24: "no warning for what Bach does regularly" -- a two-voice ruling, extended to the weaves by
 # inference). The pair gate refuses them everywhere, to steer the two-voice seat searches; at FOUR parts that refused
 # 6-10 grail rows a piece, most in the exposition, for what J. S. Bach writes at 2.48 / 1.87 per 100 notes in his
-# four-voice WTC fugues (this same gate over canonical.db). So a four-part weave's BLOCK and FINAL gates admit them
-# off its interior cadences; inside one they stay hard, as the checker errors there. Admitting those two alone left
-# minor seeds refusing every row that sounds its tonic, refused in bars 2-4 by the exposed 2nd over a sustain (#0313:
-# a WARNING off a cadence, not silent; Bach 0.41 per 100 notes), so it is admitted off a cadence too -- the checker
-# still warns each one.
+# four-voice WTC fugues (this same gate over canonical.db). So a weave's BLOCK and FINAL gates admit them off its
+# interior cadences; inside one they stay hard, as the checker errors there. Admitting those two alone left minor
+# seeds refusing every row that sounds its tonic, refused in bars 2-4 by the exposed 2nd over a sustain (#0313: a
+# WARNING off a cadence, not silent; Bach 0.41 per 100 notes), so it is admitted off a cadence too -- the checker
+# still warns each one. EVERY weave since 2026-10-06 (plan_fidelity_spec.md S20): the three-part weaves kept the strict
+# gate and refused ~79 of 80 pool subjects in organ_trio C 2 / C 5, ~90% of them in bars 2-3 by masked resolutions and
+# exposed 2nds, while Bach's three-part sinfonias write them at 1.92 / 1.46 / 0.61 per 100 notes (22 masked in bars
+# 1-4) through this same gate.
 _OFF_CADENCE: frozenset[str] = PIECE_CADENCE_SILENT_OFF_KINDS | {"exposed_second_over_sustain"}
 
 
-def relaxed_kinds(*, home_apex: bool) -> frozenset[str]:
+def relaxed_kinds() -> frozenset[str]:
     """The hard kinds a weave's block and final gates admit OFF an interior cadence: the piece standard's
-    cadence-scoped kinds (silent or a warning off a cadence) on a weave whose parts carry a home apex (the four-voice
-    fugue), none on every other weave."""
-    return _OFF_CADENCE if home_apex else frozenset()
+    cadence-scoped kinds (silent or a warning off a cadence). The two-voice generation gates pass none."""
+    return _OFF_CADENCE
 
 
 def gate_faults(
@@ -64,12 +66,10 @@ def fault_keys(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, 
     return frozenset((f.kind, f.onset, tuple(f.voices)) for f in gate_faults(notes=notes, metre=metre, compass=compass))
 
 
-def standing_faults(*, home_apex: bool, notes: list[Note], metre: tuple[int, int],
-                    compass: dict[int, Band]) -> frozenset[tuple]:
-    """The faults a whole-surface EDIT (a breath's clip, a demud lift) may leave standing; it stays strict on what it
-    ADDS. None on a weave without a home apex -- its surface is strict-clean, and the edit keeps it so; on the
-    four-voice fugue's, the ones its block gate admitted off a cadence."""
-    return fault_keys(notes=notes, metre=metre, compass=compass) if home_apex else frozenset()
+def standing_faults(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> frozenset[tuple]:
+    """The faults a whole-surface EDIT (a breath's clip, a demud lift) may leave standing -- the ones the weave's block
+    gate admitted off a cadence; it stays strict on what it ADDS."""
+    return fault_keys(notes=notes, metre=metre, compass=compass)
 
 
 def is_clean(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> bool:

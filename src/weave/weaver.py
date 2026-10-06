@@ -55,7 +55,7 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
                 or is_full_subject(note.role) or note.role == STAMP_ROLE):
             continue
         if standing is None:
-            standing = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(surface_sorted(out), cx.key),
+            standing = standing_faults(notes=to_notes(surface_sorted(out), cx.key),
                                        metre=cx.metre, compass=cx.compass)
         trial: list[Placed] = out[:i] + [replace(note, pitch=note.pitch + 12)] + out[i + 1:]
         faults = fault_keys(notes=to_notes(surface_sorted(trial), cx.key), metre=cx.metre, compass=cx.compass)

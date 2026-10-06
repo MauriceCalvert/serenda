@@ -716,3 +716,105 @@ screen piece had the case: sinfonia C 1 and trio_sonata C 2 (the wind consorts) 
 **Plan speed (2026-10-06).** `cadence_template.load_cadence_template` memoised: a plan parsed the same file 14 times,
 ~40% of its time; a plan 2.1 s -> 1.2 s, organ_trio C 6 116 -> 80 s and trio_sonata C 2 140 -> 106 s per compose,
 `.note` byte-identical.
+
+### 19.1 R17 -- design, prediction and measurement (2026-10-06)
+
+**R17 DESIGN (as built).** compose's four planning stages (formal plan, register plan, spun lines, plan-time episodes)
+are one function, `driver._planned(pair, tracer)`. compose plans the drawn pair with it, traced live; the woven loop
+(`driver_weave._weave_body_substituting`) plans every substitute with it and stamps that plan's interior cadences, so
+each subject is woven against its own plan and the plan that comes back -- spans, final cadence, attestation -- is the
+one that played. A substitute's plan is traced into a `tracer_recording.RecordingTracer` and replayed, after one
+`L2w Re-plan` line, only for the subject that plays. A material that already refused is neither planned nor woven
+again (one row is one pair: one plan, one refusal). PLAN_PAIR_RESIDUE becomes UNLAWFUL (refused by the loop itself).
+What it does not address: the cost of a long walk (one plan per substitute, 1-3 s each), measured below.
+
+**Registered prediction (before the confirming compose).** Screen: the 7 pieces of S16 against `output/fragen/screen/r12`,
+plus invention C 1 as a non-woven control against master.
+- **Control:** invention C 1 `.note` and `.trace` byte-identical (the drawn plan traces live, as before).
+- **Today's walks** (draw offsets played): fugue4 C 1 5, sinfonia C 1 2, organ_trio C 1 11 / C 2 82 / C 5 79 /
+  C 6 31, trio_sonata C 2 30 -- every piece plays a subject chosen by how well it fits ANOTHER subject's plan.
+- **Notes:** a piece moves wherever (a) an earlier subject admits its own plan, or (b) the played subject's own plan
+  differs from the drawn one. The four pieces with E12 residue today (fugue4 C 1 x6, organ_trio C 1, C 6, sinfonia
+  C 1) must move. The three with none (organ_trio C 2, C 5, trio_sonata C 2) are byte-identical unless (a) shortens
+  their walk -- which I expect in most long walkers, but the walk is not monotone (the subject that fitted the drawn
+  plan can refuse its own), so the walks are the measurement.
+- **E12:** zero PLAN_PAIR_RESIDUE lines on every piece.
+- **Trace:** a substituted piece adds one `L2w Re-plan` line and the played plan's lines after the last `L1 Subject`.
+- **Hard stops:** a compose over three minutes; the control moving; an error-count above zero on a woven piece; a
+  fault class none of the r12 pieces shows.
+
+**R17 MEASURED (2026-10-06): CORRECT, TOO SLOW ON THE LONG WALKS -- STOPPED UNDER THE THREE-MINUTE RULE.**
+- **First compose, a surprise:** the PLANNER refuses some substitutes by raising (organ_trio C 2 / C 5: an entry-seat
+  refusal, `entry_planner_veto.chosen`; fugue4 C 1: the development draw) -- the old loop never planned a substitute,
+  so it never met this. Design amended: a substitute the planner refuses is refused like one the weave refuses
+  (`driver_weave._own_plan`, an L001-justified catch of the engine's assert idiom only; any other error propagates);
+  the drawn pair's planner refusal still ends the piece.
+- **Second compose:** invention C 1 (control) byte-identical. sinfonia C 1, fugue4 C 1, organ_trio C 1 and
+  trio_sonata C 2 play the SAME subject as before, notes byte-identical; organ_trio C 6 plays the same subject and
+  moves 138 `.note` lines (its own plan differs where the weave reads it). E12 PLAN_PAIR_RESIDUE: zero on all six.
+  The prediction's "the walks shorten" was WRONG: no piece played an earlier subject. The fugue4 C 1 / organ_trio C 1 /
+  sinfonia C 1 residues named fields the weave does not read.
+- **The cost:** organ_trio C 2 and C 5 were killed at 180 s (draw ~50 / ~58 of the 82 / 79 they need). The walk's
+  refusals are the WEAVE's own gate (organ_trio C 2: masked_resolution / exposed_second_over_sustain in 37 of ~50),
+  the same before R17: this weave admits about one pool subject in 80. R17 adds a plan per refused subject (2.1 s).
+- **Cured in reach, nothing moved:** `cadence_template.load_cadence_template` memoised (a plan parsed the same file
+  14 times, ~40% of its time): a plan 2.1 s -> 1.2 s; organ_trio C 6 116 -> 80 s, trio_sonata C 2 140 -> 106 s,
+  `.note` byte-identical. Re-timed, organ_trio C 2 / C 5 reach draw 75 / 69 at 180 s: about 3.3 minutes each, still
+  over the rule.
+- **Open, his call:** (a) walk the substitutes on the 16 workers for a stand-alone compose (his standing ruling on
+  independent attempts; Q1 items, already inside the lock holder's pool, stay serial at ~200 s against Q1's 300 s);
+  (b) a design session on why the organ-trio weave refuses ~98% of the pool; (c) both.
+
+## 20. The three-part weave's rejection rate (2026-10-06, his "fix the rejections")
+
+**Measured.** organ_trio C 2 / C 5 / C 6 / C 1 refuse 66 / 61 / 27 / 9 subjects at the weave's gate in bars 2-3 (the
+exposition's second entry) and only ~10 later; every one of those is `masked_resolution`, most with
+`exposed_second_over_sustain`. The weave's block gate is the two-voice pair gate, strict everywhere -- the fugue4 root
+of 2026-10-03 (`output/rows/design_n4_admission.md`), whose cure (`weave_gate.relaxed_kinds`) was scoped to the
+four-voice (home-apex) weave. Bach, this same gate over his three-part sinfonias (canonical.db, 14 movements, 8,700
+notes): masked_resolution 1.92, unprepared_dissonance 1.46, exposed_second_over_sustain 0.61 per 100 notes, 22 masked
+resolutions in bars 1-4 -- every sinfonia refused many times over. (The organ trios BWV 525-530 read as five
+actuators in canonical.db, parallel perfects 45 per 100 notes: doubling actuators, not a three-part reading; not used.)
+
+**Design.** Every weave's block and final gates admit the piece standard's cadence-scoped kinds off its interior
+cadences (`relaxed_kinds()`, no home-apex switch); inside one they stay hard; the whole-surface edits stay strict on
+what they add (`standing_faults`). The two-voice generation gates are untouched (they pass no relaxation). One
+critique round skipped: the design is fugue4 step 5's, approved and measured, with its scope widened on a measured
+Bach precedent.
+
+**Registered prediction** (R17 in the tree; screen against `output/fragen/screen/r17` + `r9`):
+- fugue4 C 1 byte-identical (it already relaxed); invention C 1 (control) byte-identical.
+- The three-part pieces' walks collapse: most play an EARLIER subject than today, so most move wholesale.
+- Every compose under three minutes, organ_trio C 2 / C 5 included.
+- Error count 0 everywhere (the checker silences masked / unprepared off a cadence and warns the exposed 2nd).
+- The admitted kinds per 100 notes stay under Bach's sinfonia rates (1.92 / 1.46 / 0.61).
+- Hard stops: an error; a fault class the r17 pieces never show; a compose over three minutes.
+
+**Built and screened (2026-10-06, not committed).** The prediction held on every number: fugue4 C 1 and invention C 1
+byte-identical; every three-part piece plays an earlier subject (draw offsets 11 / 82 / 79 / 31 / 2 / 30 -> 3 / 2 / 8
+/ 7 / 1 / 2 for organ_trio C 1 / C 2 / C 5 / C 6, sinfonia C 1, trio_sonata C 2), so each moves wholesale; every
+compose 52-68 s (organ_trio C 2 / C 5 included, R17 in the tree); 0 errors; admitted per 100 notes masked 0.50-1.23,
+unprepared 0-0.25, exposed 2nd 0-0.46, all under Bach's sinfonia rates.
+
+**Bob (blind, one reader per piece, each new piece beside its old): all four NOT FIT, before and after.**
+- Shared (inherited, the form's): the abrupt key change at bars 19-20 (no pivot), the last third replaying bars 4-6,
+  the treadmill at bars 36-37, the restruck clipped ending, unisons between players, the pedal never leading after 8.
+- Gone with the change: organ_trio C 2's rocking-second noodling in every part and the manuals jammed in bar 3;
+  trio_sonata C 2's bent countersubject in the cello (bars 8, 24).
+- NEW: organ_trio C 2 -- bass leading tones abandoned (D#2 up a diminished 7th to C3, bars 13-14; F#3 down an
+  augmented 2nd to Eb3, 23-24; Eb3-A2 tritone, 20 and 24), a raw unprepared clash on the bar-16 downbeat, manual 2's
+  register leaps; trio_sonata C 2 -- a diminished-third clash (bar 4), a struck false relation (bar 32), the subject
+  tail bent to D#-C four times (bars 4, 29, 32, 35).
+- **Hard stop: the first follow-on fault.** Several new faults are the very kinds the relaxation admits (an abandoned
+  resolution, an unprepared clash). Bach's aggregate rate is not a demonstration of each named instance; the release
+  question is his. Also: the short walks put subject_C_1029_05 in three of the six pieces (organ_trio C 1, C 2,
+  trio_sonata C 2) and subject_C_1055_24 in two.
+
+**RELEASED (2026-10-06, his word: "release and commit").** Read against the gate itself: the faults the relaxed gate
+admits in the two new pieces (organ_trio C 2 bars 2, 14, 37; trio_sonata C 2 bars 2, 13, 24, 33 -- all between the
+upper parts) are ones Bob did NOT name. The new faults he named (the bass leading tones of bars 13-14 and 23-24, the
+bar-16 clash, the bar-32 false relation, the bent subject tail) are not admitted kinds -- they pass the strict gate
+too -- and each has a sibling class in the old pieces (the abandoned F# into the G-minor cadence and the grinding
+unprepared harmony of organ_trio C 2; the B-against-Bb clash and the bent countersubject of trio_sonata C 2):
+inherited by class. R17 and the every-weave gate land together; R1 (DEVICE_SUBSTITUTED refused) is next on R17.
+Next, his "spread them": neighbouring seeds' walks start far apart in the pool on the woven genres only (S21).

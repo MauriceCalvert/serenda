@@ -11,11 +11,13 @@ import dataclasses
 from dataclasses import dataclass
 from functools import cache
 
-from common.domain import GeneratedSubjectPair
+from common.domain import FormalPlan, GeneratedSubjectPair
 from common.testing.spun_plans import SpunPlan, genres_on, plan_prefix
 from composition_model import get_model
 from composition_model.woven import is_woven
+from driver import _planned
 from driver_pipeline import _draw_pair
+from driver_scoring import resolve_tension_curve
 from tracer import NULL_TRACER
 
 IMITATIVE_GENRES: list[str] = genres_on("imitative")
@@ -47,6 +49,18 @@ def substitute_pair(genre: str, seed: int, offset: int) -> GeneratedSubjectPair:
         brief=dataclasses.replace(found.spun.brief, draw_offset=offset), tracer=NULL_TRACER)
     assert pair is not None
     return pair
+
+
+@cache
+def substitute_plan(genre: str, seed: int, offset: int) -> FormalPlan:
+    """The plan the woven body plays for the substitute at *offset* (his R17): compose's own `driver._planned` (a
+    named private read) run on that pair with the piece's brief, scoring, curve, model and tempo."""
+    found: WovenPlan | None = woven_plan(genre, seed)
+    assert found is not None, f"{genre} seed {seed} is not woven; it has no substitute"
+    brief = found.spun.brief
+    return _planned(brief=brief, pair=substitute_pair(genre, seed, offset), scoring=found.spun.scoring,
+                    curve=resolve_tension_curve(brief_dict={"genre": genre, "seed": seed}, affect=brief.affect),
+                    model=get_model(brief.composition_model), tempo=brief.tempo_bpm, tracer=NULL_TRACER)
 
 
 def all_woven(seeds: tuple[int, ...] = TIER_C_SEEDS) -> list[tuple[str, int, WovenPlan]]:

@@ -117,7 +117,8 @@ def _tonal_head(inp: FidelityInput, entry: EntrySpec, row: EntryRealisation, par
                 ) -> list[FidelityBreach]:
     """E5's member: TONAL_HEAD_REAL only where the plan keys a tonal head (key windows) on a tonal pair. Key windows
     under a REAL played pair are the plan's own residue of the tonal subject it was built on (a substitute crossed the
-    real/tonal line): the real answer is the played pair's, and the stale windows are PLAN_PAIR_RESIDUE (R17)."""
+    real/tonal line): the real answer is the played pair's, and the stale windows are PLAN_PAIR_RESIDUE, unlawful
+    since his R17 (``driver_weave`` re-plans every substitute)."""
     said: bool = any(r.member == Deviation.TONAL_HEAD_REAL for r in row.deviations)
     if said and entry.key_windows and inp.pair.answer_type != _TONAL:
         return _breach("E5", row.bar, part, f"the plan keys a tonal head {entry.key_windows} the played "

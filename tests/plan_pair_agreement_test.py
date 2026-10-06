@@ -3,9 +3,10 @@
 
 Tier A: a plan whose exposition is keyed by the planner's own `exposition_key` for a TONAL pair (its answer split into
 key windows), checked against that pair (admit: zero disagreements) and a REAL-answer substitute (reject: the residue,
-PLAN_PAIR_RESIDUE pending R17); a mirror stretto, a stretto and a ledger ordinal the played pair does not certify.
+PLAN_PAIR_RESIDUE, unlawful since his R17); a mirror stretto, a stretto and a ledger ordinal the played pair does not certify.
 Tier C: the real plan of every woven roster genre agrees with its own pair, and its draw-offset substitutes' residues
-are all PLAN_PAIR_RESIDUE (a strict xfail R17 asserts the planned fact: the substitute agrees).
+are all PLAN_PAIR_RESIDUE, and the plan the driver builds for a substitute (R17: compose's `_planned` re-plans it)
+agrees with it.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -22,7 +23,7 @@ from exordium.exordium_recipe import answer_voices
 from planner.entry_planner_answer import exposition_key
 from planner.plan_pair_agreement import plan_pair_breaches
 from theory.grid_harmony import natural_scale_pcs
-from tests.woven_real_plans import IMITATIVE_GENRES, all_woven, substitute_pair, woven_plan
+from tests.woven_real_plans import IMITATIVE_GENRES, all_woven, substitute_pair, substitute_plan, woven_plan
 
 _TONAL: GeneratedSubjectPair = a_pair(subject_degrees=[1, 5, 4, 3], subject_pitch_levels=[0, 4, 3, 2])
 _REAL: GeneratedSubjectPair = a_pair()
@@ -72,7 +73,7 @@ def check_a_slot_fit_the_played_pair_contradicts_is_a_residue() -> None:
 
 def _residues(plan: FormalPlan, played: GeneratedSubjectPair, brief: ResolvedBrief = _BRIEF) -> list[FidelityBreach]:
     found = plan_pair_breaches(plan, brief, played)
-    assert all((b.fact, b.member, b.status) == ("E12", Deviation.PLAN_PAIR_RESIDUE, BreachStatus.PENDING)
+    assert all((b.fact, b.member, b.status) == ("E12", Deviation.PLAN_PAIR_RESIDUE, BreachStatus.UNLAWFUL)
                for b in found), [b.line for b in found]
     return found
 
@@ -132,6 +133,9 @@ def check_a_substitute_reports_only_residues(genre: str) -> None:
     _residues(found.spun.plan, substitute_pair(genre, 1, 1), found.spun.brief)
 
 
-@pytest.mark.xfail(strict=True, reason="R17")
 def check_every_substitute_agrees_with_the_plan_it_plays() -> None:
-    assert [(g, s) for g, s, f in all_woven() if plan_pair_breaches(f.spun.plan, f.spun.brief, substitute_pair(g, s, 1))] == []
+    """R17: a substitute plays the plan built for IT (the planner run on the substitute, as `driver._planned` runs
+    it), which agrees with it field by field."""
+    found = [(g, s) for g, s, f in all_woven()
+             if plan_pair_breaches(substitute_plan(g, s, 1), f.spun.brief, substitute_pair(g, s, 1))]
+    assert found == []

@@ -240,9 +240,9 @@ def check_e5_admits_a_real_answer_with_tonal_head_real_on_a_tonal_pair() -> None
 
 
 def check_e5_reads_stale_tonal_windows_under_a_real_pair_as_plan_residue() -> None:
-    """A real substitute under a plan built on a tonal subject: the windows are the plan's residue (R17), not a
-    real-stated tonal head."""
-    _one(_of(_tonal(faithful(), "real", said=True), "E5"), BreachStatus.PENDING, Deviation.PLAN_PAIR_RESIDUE)
+    """A real substitute under a plan built on a tonal subject: the windows are the plan's residue, not a
+    real-stated tonal head -- unlawful since his R17 (a substitute plays its own plan)."""
+    _one(_of(_tonal(faithful(), "real", said=True), "E5"), BreachStatus.UNLAWFUL, Deviation.PLAN_PAIR_RESIDUE)
 
 
 def check_e5_rejects_tonal_head_real_where_the_plan_keys_no_tonal_head() -> None:

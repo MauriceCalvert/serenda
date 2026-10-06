@@ -87,7 +87,7 @@ def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
 
 
 def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span, ...]) -> frozenset[tuple]:
-    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices) -- the four-voice fugue's admitting
+    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices) -- every weave's admitting
     the piece standard's silent kinds off the interior *cadences* (``weave_gate.relaxed_kinds``) -- then the woven
     fusion / collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
     report different records; the same notes give the same record)."""
@@ -95,7 +95,7 @@ def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span,
         return frozenset()
     notes = to_notes(surface_sorted(window), cx.key)
     gate = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(
-        notes=notes, metre=cx.metre, compass=cx.compass, relaxed=relaxed_kinds(home_apex=bool(cx.home_apex)),
+        notes=notes, metre=cx.metre, compass=cx.compass, relaxed=relaxed_kinds(),
         cadences=cadences)}
     veto = {("veto", repr(hit)) for hit in veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)}
     return frozenset(gate | veto)

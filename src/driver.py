@@ -20,6 +20,7 @@ same stages in the same order as before -- byte-identical output.
 """
 
 import dataclasses
+import functools
 import logging
 from fractions import Fraction
 from pathlib import Path
@@ -90,7 +91,7 @@ from driver_resolve import _resolve_scoring
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
-from driver_weave import _weave_body_substituting, sounded_strettos
+from driver_weave import Replan, _weave_body_substituting, sounded_strettos
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
@@ -107,7 +108,7 @@ def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[F
 
 
 def _render_body_stages(
-    *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
+    *, brief: ResolvedBrief, plan: FormalPlan, replan: Replan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
     all_notes: list[Note], tracer: Tracer,
 ) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan, WovenRecord | None]:
@@ -123,8 +124,8 @@ def _render_body_stages(
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
-        played, strettos, record = _weave_body_substituting(
-            brief=brief, plan=plan, pair=pair, scoring=scoring, model=model,
+        played, plan, strettos, record = _weave_body_substituting(
+            brief=brief, plan=plan, replan=replan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
         plan = sounded_strettos(plan, strettos)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
@@ -193,6 +194,42 @@ def _scheduled(*, brief: ResolvedBrief, model: CompositionModel, scoring: Scorin
         f"({MIN_BODY_BARS})"
     )
     return dataclasses.replace(brief, schedule_bars=body_request)
+
+
+def _planned(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring, curve: str,
+             model: CompositionModel, tempo: int, tracer: Tracer) -> FormalPlan:
+    """compose's PLAN for *pair*, everything it states traced into *tracer*: the formal plan, then the register plan,
+    the spun lines and the plan-time episodes. compose plans the drawn pair with it; the woven body re-plans each
+    substitute subject with it (his R17, 2026-10-05: a substitute's pair-derived plan facts are recomputed for it), so
+    the plan a piece plays is always its own subject's."""
+    plan: FormalPlan = formal_planner.plan(
+        brief=brief, pair=pair, scoring=scoring, tension_curve=curve, tracer=tracer, model=model)
+    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo, metre=brief.metre)
+    # Register authority (register_authority_specs.md S13.7): read the frame the planner drew (formal_planner,
+    # S1.0 C8), classify events, solve the per-bar script, validate + gate the WALK-voice ledger, trace the
+    # planned table --
+    # then stamp the walk voice's seat per chord window onto the figuration specs' DEDICATED lane
+    # door, `GaitVariant.lanes` (S1.0 C14; NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
+    # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
+    # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. The walk
+    # stamp reaches every spun-path genre (a Form requiring a texture preset), each of which declares a
+    # slice (prelude, praeludium, and prelude_arch since S1.1a, prelude_voices.md S10 -- the spun seat
+    # and peer refuse a lane-less span);
+    # the close handover every slice genre, the invention included; canon's degenerate frame (S4.7) and
+    # every other genre (a None return) leave `plan` unchanged.
+    # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
+    # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
+    # Stage 3), for every genre alike.
+    plan = attach_register_plan(
+        plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
+        final_request=model.final_cadence_request(brief=brief, scoring=scoring))
+    # Fill 2 (figure_memory.md S3.5, S4.1): every spun span's principal planned into the line-plan door, right after
+    # the register plan -- the identity on a plan with no spun span.
+    plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
+    # The imitative episodes realised at PLAN time (M3a, output/nvoice_parts/m3/design.md S3.2): every episode of a
+    # block-path plan over the stamps and the earlier episodes, stored as the plan's doors the body render emits;
+    # the identity on a woven plan and on a plan with no episode.
+    return plan_episode_lines(plan=plan, scoring=scoring, brief=brief, pair=pair, model=model, tracer=tracer)
 
 
 @writes_trace_on_refusal
@@ -319,43 +356,12 @@ def compose(
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
 
-    plan: FormalPlan = formal_planner.plan(
-        brief=brief,
-        pair=pair,
-        scoring=scoring,
-        tension_curve=curve,
-        tracer=tracer,
-        model=model,
-    )
-    tracer.trace_plan(plan=plan, affect=brief.affect, tempo=tempo, metre=brief.metre)
+    # The PLAN, one function of the brief and the pair (`_planned`), so the woven body re-plans every substitute
+    # subject the same way (his R17, 2026-10-05; `driver_weave`). The draw-0 plan traces live.
+    replan: Replan = functools.partial(_planned, brief=brief, scoring=scoring, curve=curve, model=model, tempo=tempo)
+    plan: FormalPlan = replan(pair=pair, tracer=tracer)
 
     bl: Fraction = bar_length(metre=brief.metre)
-
-    # Register authority (register_authority_specs.md S13.7): read the frame the planner drew (formal_planner,
-    # S1.0 C8), classify events, solve the per-bar script, validate + gate the WALK-voice ledger, trace the
-    # planned table --
-    # then stamp the walk voice's seat per chord window onto the figuration specs' DEDICATED lane
-    # door, `GaitVariant.lanes` (S1.0 C14; NOT `bass_targets` -- Chaz S2 review) so the spun seat reads
-    # it, and stamp the frame's gather target onto the final retrieved cadence (close handover,
-    # S4.5). The FIGURE keeps its trajectory; only the walk/support voice is scripted at S2. The walk
-    # stamp reaches every spun-path genre (a Form requiring a texture preset), each of which declares a
-    # slice (prelude, praeludium, and prelude_arch since S1.1a, prelude_voices.md S10 -- the spun seat
-    # and peer refuse a lane-less span);
-    # the close handover every slice genre, the invention included; canon's degenerate frame (S4.7) and
-    # every other genre (a None return) leave `plan` unchanged.
-    # Attach the register plan. The plan arrives with its final cadence already APPENDED past the
-    # body by the close engine (close_append, at plan time -- S5.10 as built, unified_close.md
-    # Stage 3), for every genre alike.
-    plan = attach_register_plan(
-        plan=plan, scoring=scoring, brief=brief, tracer=tracer, pair=pair,
-        final_request=model.final_cadence_request(brief=brief, scoring=scoring))
-    # Fill 2 (figure_memory.md S3.5, S4.1): every spun span's principal planned into the line-plan door, right after
-    # the register plan -- the identity on a plan with no spun span.
-    plan = plan_spun_lines(plan=plan, scoring=scoring, brief=brief)
-    # The imitative episodes realised at PLAN time (M3a, output/nvoice_parts/m3/design.md S3.2): every episode of a
-    # block-path plan over the stamps and the earlier episodes, stored as the plan's doors the body render emits;
-    # the identity on a woven plan and on a plan with no episode.
-    plan = plan_episode_lines(plan=plan, scoring=scoring, brief=brief, pair=pair, model=model, tracer=tracer)
 
     all_notes: list[Note] = []
     spans: list[PieceSpan] = plan_spans(plan=plan)
@@ -367,11 +373,14 @@ def compose(
     # the directed free-tail spans; the all_notes.sort below canonicalises order, so stage
     # interleaving is not output-bearing. The plan comes back too: each body writes the parts its
     # strettos sounded onto their entries (EntrySpec.sounding_parts) -- a woven one each DEPLOYED
-    # stretto's, a block one each planned stretto's lead and companion -- which the mix reads.
+    # stretto's, a block one each planned stretto's lead and companion -- which the mix reads. A woven substitute
+    # plays its OWN plan (R17), so the spans are re-read off the plan that comes back (the identity elsewhere:
+    # `sounding_parts` is no span's input).
     free_tail_spans, played, plan, record = _render_body_stages(
-        brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
+        brief=brief, plan=plan, replan=replan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,
     )
+    spans = plan_spans(plan=plan)
     # ...and the pair that PLAYED, which the weave's substitute-on-refuse can change.
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=played)
     # The accompanied parts (docs/Tier3_Design/trio_continuo.md S3): every part outside the formation's `eligible`,

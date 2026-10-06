@@ -77,7 +77,7 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
 
 
 def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
-    standing: frozenset[tuple] = standing_faults(home_apex=bool(cx.home_apex), notes=to_notes(
+    standing: frozenset[tuple] = standing_faults(notes=to_notes(
         surface_sorted(surface), cx.key), metre=cx.metre, compass=cx.compass)   # a clip adds no fault
     for clip in _CLIPS:
         trial: list[Placed] = [

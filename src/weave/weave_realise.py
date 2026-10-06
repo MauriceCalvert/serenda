@@ -83,7 +83,7 @@ def realise_notes(
     # the texture that sounds, and the cadence stage stamps only the final.
     woven = grammar_rest_pass(cx=cx, placed=body.surface)
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,   # the block gate's
-                         relaxed=relaxed_kinds(home_apex=bool(cx.home_apex)), cadences=stamp_spans(stamps))
+                         relaxed=relaxed_kinds(), cadences=stamp_spans(stamps))
     assert not faults, (
         f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
     vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)
