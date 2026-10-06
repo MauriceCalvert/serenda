@@ -374,6 +374,234 @@ spine, not a band.
 The chord technique (S4) carries the struck chords. Under D008 a struck chord's notes are of equal length
 in their voice, and the running line is another voice. That is exactly the shape rule 3 measures.
 
+## 6c. T1's design (2026-10-06; critique rounds 1 and 2 folded)
+
+**T1 builds:**
+- the free line, 3-6 bars (S6a);
+- its semitone landing (S6b rule 1);
+- about four bars of Adagio in which a line keeps running over chords struck under it (S6b rules 2-4);
+- the engine's own close.
+
+It is one short harpsichord piece in two parts (`voice_count: 2`) at one tempo. A slow pulse with the line
+in 32nds is how 911/1 and 915/1 carry both under one heading. Its metre is **4/4 only** (910, 911). The third witness, 915, is in 3/2, and 3/2 has no half-bar clock
+(`metre.py:86-92`: three is odd, so the clock drops to `bar`). No prelude figure is in 3/2 either. 3/2
+waits on a 3/2 cells slice and a 3/2 final, named data work.
+
+**Critique round 1** (one critic, build and music) returned two FATALs, both in the free-line half, and
+five MAJORs. All are folded below. The fatals forced a rethink of the free line: it is no longer `D.solo`.
+- **F1: `D.solo` cannot sweep.** It tiles the invariant cell, rotating in place and re-seated on each chord
+  root (`base_recipes.yaml:34,95`).
+- **F2: one part cannot hold the compass.** A harpsichord hand spans 36 semitones (right hand 53-89, left
+  hand 29-65), and 3 of the 5 free lines exceed it (911 42, 913 41, 915 44).
+
+**Critique round 2** returned one more FATAL, about where the sweep lives, and four MAJORs. All are folded.
+- **F1': the sweep cannot be a per-bar primitive.** A `_REALIZERS` primitive is pure, per run and per bar,
+  and voiceless (`realize_context.py:18,81-84`; `RawNote` has no voice). So the sweep is its own SPAN
+  REALIZER (6c.3).
+- That is a scope correction, not a wall: the build is larger than round 1 stated, and 6c.3 now says how
+  much.
+- Under the process (one round, a second only after a FATAL), there is no third round. The scope goes to
+  the operator instead.
+
+### 6c.1 Which engine
+
+- **The violin/cello `passage` engine is NOT usable.** It is string-structural, not parameterised:
+  - it anchors the tonic on an open string, and asserts that the instrument names some, which a keyboard
+    does not (`solo_line_frame_keys.py:75-78`);
+  - it has one grain per piece and only the bowed fall/pin figures;
+  - it composes whole preludes ending on fixed gestures, with no pitch to hand over to.
+- **The `device_schedule` Form carries T1,** with the VM as its only figure engine (A002):
+  - **The free line is VM figure runs.** `realize_scale` (a mined run of N diatonic steps, mined currency
+    and direction) and `realize_broken_chord` (a compass-bounded arch over a held harmony) are the run
+    shapes (`realize_table._REALIZERS`). Neither travels: each run restarts at the chord root, every bar
+    is re-seated on its root (`realize_span.py:115-120`), and every span has one runner. What T1 adds is
+    the SWEEP span realizer, below.
+  - **The Adagio opening is the runner over the HELD support family.** It strikes on strong beats and at
+    each new chord, and holds to the next strike (`spun_request.py:156-162`). No built contract seats
+    it, since `swap_dialogue` trades the carrier and `fixed_leaping_bass` leaps on every spin
+    (`device_schedule_contract.py:44-58`). It needs a third contract, below.
+
+### 6c.2 Data-driven, and how
+
+Every musical decision is a mined value drawn per piece, never a literal in code (L029).
+
+1. **`data/mined/toccata/t1.yaml`**, written by `tools/toccata_t1_study.py --out` with a
+   `provenance.json` (the cello slice's convention). Each value carries its witnesses, n/n, over the T1
+   population itself:
+   - **free line:**
+     - family: scale (910, 911) or broken chord (913, 914, 915);
+     - currency per family;
+     - length in bars;
+     - compass, 31-44 semitones across BOTH hands;
+     - contour: from the top or to the top;
+     - run lengths (scale runs of 7-9 notes);
+     - harmony spans. Read first: 910 b1-4 holds 5, 911 2, 913 10, 914 2, 915 1. "One or two harmonies"
+       holds in 3/5, so it is a draw, not a rule;
+   - **landing:** into the bass as leading tone to tonic (911, 915), or into the top of a chord struck on
+     the downbeat (910); always a semitone;
+   - **Adagio opening:**
+     - harmony starts on the tonic (2) or V/V (1);
+     - changes per bar, 1.5-2.75;
+     - struck chords per bar, 0-2;
+     - support attacks per bar (single notes as well as chords), measured at T1b, since the held family
+       strikes 2-3 times a bar and Bach's single-note support between chords is unmeasured;
+     - chord sizes and the hand shares, re-read over the three openings rather than all 305 Adagio
+       chords. 911's opening chords are all 5-note strikes, outside T1 (6c.5);
+     - the runner's onsets per bar;
+     - Q4's gap between the support's top and the runner.
+2. **A toccata-openings schedule slice** under `data/grammars/device_schedule/`, in the format
+   `preludes.yaml` uses. Its path is fixed by S6b (the sweep → the Adagio opening → `D.close`). Three
+   openings cannot estimate transitions, so its `members` are AUTHORED witnesses, and its `meta` says so:
+   the readme calls these files promoted mined artefacts, and this one is not.
+3. **The genre:** `data/genres/toccata.yaml`, with `occasion: toccata` restored in
+   `data/taxonomy/legality.yaml` with `legal_forms: [device_schedule]` (T3 adds its own Form). It carries
+   every key a device-schedule genre needs (see `prelude.yaml`, `praeludium.yaml`):
+   - `form`, the schedule slice;
+   - `contract` (the new one), `texture` (its preset);
+   - `register_slice`, `harmonic_rhythm` (`half_bar`: the Adagio's measured 1.5-2.75 changes a bar);
+   - `metre: [4, 4]` (4/4 only at T1, above);
+   - `consort: harpsichord`, `voice_count: 2`;
+   - `cell_source` and the cells slice, as far as the Adagio's runner uses the cell.
+
+### 6c.3 New code, each a technique, never a genre (M009/M010)
+
+- **The sweep (the free line).**
+  - **A new VM primitive in `_REALIZERS`.** Its docstring names the case, "add the primitive if a new
+    note-maker is genuinely needed". It chains scale or broken-chord runs across the span, each run
+    starting where the last ended, travelling to the drawn apex or nadir over the drawn compass.
+  - **A new SPAN REALIZER,** a sibling of the pedal gather's bar loop (`realize_span`), NOT a `_REALIZERS`
+    primitive (F1'). It owns what no primitive can:
+    - the pitch carried from bar to bar, so each run starts where the last ended;
+    - the travel to the drawn apex or nadir over the drawn compass;
+    - the hand changes;
+    - the landing target.
+
+    It shapes each run with the existing ladders (`realize_ladder`) and the scale and broken-chord run
+    rules.
+  - **The route is new code throughout:**
+    - a policy in `POLICIES` / `_POLICY_REALISE` (`device_schedule_device_isa.py:42,292`);
+    - a figure family;
+    - a branch in `realize_plan.vm_figure_bars`, which today claims only pedal, as bar figures, and spin,
+      delegated whole (`realize_plan.py:56-60`);
+    - a device in `base_recipes.yaml` (data);
+    - a span texture seating TWO runners in turn, since `SpanTexture` has one. The idle part's companion
+      is the existing `tacet` (`realize_companion_table.py:87`).
+  - **It is carried by BOTH parts (F2), and the hand changes only at a RUN boundary (M9).** A run is played
+    by the hand that started it, and the next run moves to the other hand only when it would leave the
+    current hand's range. The ranges are the instrument's `actuators[].range` / `tessitura_*`
+    (`harpsichord.yaml`), so the change has a stated source, not a split constant (L029). It cannot
+    ping-pong inside a broken chord. One part rests while the other plays, so the line never sounds two
+    notes at once. Each part's segments either side of a rest may lie far apart, so the melodic-leap
+    checks across a rest are Q6.
+  - **Its harmony holds for the drawn spans (M6).** A pedal bar is only "held" because the half-bar clock
+    does not split it (`harmonic_planner_clock.py:14,76-83`); its root still moves each bar. Holding one
+    to a few harmonies across 3-6 bars is decided by the body walk, whose `body_max_root_run` is set per
+    genre. So the sweep span declares its drawn harmony spans to the walk: per-span new code. The
+    Adagio runs on the half-bar clock (4/4 only, above).
+  - **Its span length is drawn per piece** from layer 1's 3-6 bars. `ScheduleGrammar.bars_of` returns one
+    integer per device per slice (`device_schedule_grammar_load.py:66-69`), so a per-piece draw is new
+    code.
+- **The landing.**
+  - The sweep's last note is drawn a semitone from the next span's first downbeat note, into the bass or
+    a struck chord's top as layer 1 draws, and the sweep must reach it.
+  - It is ONE decision with the harmony: a leading-tone landing needs the sweep's last beat on dominant
+    harmony, and the 910 case needs it on V/V.
+  - **It needs a look-ahead (M8).** The Adagio's first support note is planned at plan time in the
+    line-plan door. The sweep renders later, and `realize_span` receives only the previous span's close,
+    never the next span's start (`realize_span.py:182-185`). So the span-render loop passes the next
+    span's planned first downbeat note FORWARD to the sweep. That is new code at the loop, and the seam
+    is Q7.
+  - It replaces the solo-carrier draw for this span. The sweep is carried by both parts, so `D.solo`'s
+    `solo_lead_part` (about 0.19 lower, from the preludes) is not consulted.
+- **The held-support contract.** The third contract, modelled on `fixed_leaping_bass`: `spin_family`
+  returns the held family, `swap_period` returns None. It comes with its texture preset.
+- **The chord technique (S4).** A new module family named for the technique, at the seam the second read
+  located: after `spell_and_emit` in `realizer/spun_gesture.py`, before `assert_in_range`.
+  - **Notes:** it adds 1-2 members to the SUPPORT part's chosen attacks, never the runner's, so D008
+    holds: the runner is another voice, and a member has its attack's length.
+  - **Choices from layer 1:** size and rate.
+  - **Doubling is not drawn at T1.** A hand's span is 10 (`harpsichord.yaml:30-45`; R8's ruled 12 is
+    read only by the census tools), so a one-hand chord holds no octave. Doubling arises only where the
+    runner coincides with a member's pitch class. M4's fold, named in 6c.5.
+  - **Certification, generalised from Device D:**
+    - a member exists only on a real support attack, at its length;
+    - inside the compass and the hand's reach (`ActuatorReach.can_hold`: `max_simultaneous` 3, span 10);
+    - **never above the runner's concurrent note** (M5: the crossing check reads heads only), and no
+      nearer to it than Q4's measured gap;
+    - no parallel perfect against the runner, the bass (the head), or a member of the next chord. That
+      is stricter than Bach's 6% inner parallels, so nothing he forbids is licensed;
+    - otherwise the member is dropped, and every drop is traced (D003);
+    - it is the one new reader of `VoiceCapability.max_simultaneous` beside Device D's gate.
+  - **Must be confirmed at T1a:** that nothing after `spell_and_emit` in the spun path ties or trims a
+    support note. Device D appends after the tied surface for exactly that reason (`pseudo_third.py:26-31`),
+    and `chord_group`'s equal-duration assert would fire (`chord_group.py:34`).
+- **Engraving.** Staves are assigned per note (`staff_layout.py:134-140`, `staff_excursion.py:77-130`,
+  `staff_assign.py:86-97`), so a chord near the split can cross staves today. A chord is assigned as one
+  unit.
+
+### 6c.4 Open questions, answered in writing at T1a before any code
+
+- **Q1** (contract), **Q2** (the sweep's home, a new span realizer) and **Q3** (harmonic rhythm: the
+  clock for the Adagio, a per-span hold for the sweep) are ANSWERED above.
+- **Q4.** Bach's gap between the support's top and the running line in the three openings, measured into
+  layer 1. Also whether `part_fusion` / `part_collision`, which read the support by its top
+  (`part_slices.py:66-77`), stay quiet at that gap on a one-player keyboard.
+- **Q5.** Nothing after `spell_and_emit` ties or trims a support note (6c.3).
+- **Q6.** The melodic-leap checks across a part's rest during the sweep: does a part re-entering two
+  octaves from its last note read as a leap fault, and what is Bach's precedent?
+- **Q7.** The seam where the span-render loop hands the next span's planned first note forward to the
+  sweep (M8).
+
+### 6c.5 What T1 does not address (named, not hidden)
+
+- **5-note strikes.** They put members in the running hand: 17 of the Adagio's 305, and every chord of
+  911's opening. T1's largest strike is 4 (support 3 + runner 1).
+- **Doubling inside one hand,** since no hand reaches an octave at span 10. Settling R8's 12 for the
+  toccata is the operator's call, not T1's.
+- **Suspensions,** and the Adagio's length and close (T2). T1 closes after about four bars with the
+  engine's cadence, an audition frame, not Bach's form.
+- **The concerto opening** (T4; the operator's favourite, kept at T4 by his choice, 2026-10-06).
+- **A tempo change inside the piece.**
+
+### 6c.6 Stages and the written prediction
+
+| stage | builds | gate |
+|---|---|---|
+| T1a | Q4-Q7 answered in this section | the design reads true |
+| T1b | `data/mined/toccata/t1.yaml` + provenance; the schedule slice; the genre and its legality row | loader tests, must-reject fixtures for a malformed slice |
+| T1c | the sweep span realizer (policy, family, `vm_figure_bars` branch, two-runner texture, device), the run-boundary hand change, the per-span harmony hold, the look-ahead, the landing | targeted tests (never two notes at once; a hand change only at a run boundary; a landing that is a semitone); one compose |
+| T1d | the held-support contract and the chord technique + certification + chord-unit engraving | targeted tests with must-reject fixtures (a member on no attack, out of reach, above the runner, a parallel fifth); one compose |
+| T1e | the piece | checker error-clean (E010), Bob spot-check, a render to `d:\downloads\serenda\` |
+
+**Prediction for T1e's compose** (two seeds, one minor, one major):
+- bars 1 to 3-6: one line, never two notes at once, changing hands only between runs, compass at least
+  31 semitones, one family per piece (scale runs in 32nds, or broken chords in 16ths/triplets),
+  over one to a few held harmonies;
+- its last note a semitone from the next downbeat's bass (or a struck chord's top), from dominant (or
+  V/V) harmony;
+- then about 4 bars of right-hand running over a left-hand support striking 2-3 times a bar (the held
+  family's behaviour, an ENGINE expectation that T1b checks against Bach), 0-2 of those strikes chords
+  of 2-3 notes, harmony from the tonic or V/V on the half-bar clock;
+- a tonic close;
+- checker errors 0.
+
+**Faults that must not appear:**
+- a D008 overlap;
+- two notes at once in the sweep;
+- a chord member in the running part, or above the runner;
+- a chord across two staves;
+- a member out of compass or reach;
+- a parallel perfect introduced by a member.
+
+**Hard stops:** `way_of_working.md` § *Hard stops*. One failed attempt at a structural wall (the sweep's
+span realizer, the look-ahead) is recorded and abandoned, not retried.
+
+**Size, stated for the operator:**
+- T1c is the large stage: a new kind of VM span (realizer, policy, family, route, texture), a per-span
+  harmony hold and a forward look-ahead in the span-render loop;
+- T1d is moderate: a contract, the chord technique and a staff rule;
+- T1a-T1b are data and reading.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
