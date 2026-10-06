@@ -674,3 +674,17 @@ Screens: the 7 pieces of S16, one compose per change, each against the previous 
 - **R15 REPORT NOW, REFUSE LATER:** the woven gate keeps REPORTING harmony contradictions; R23 (a minor V sounding no
   leading tone) becomes a refusal as its own step after measuring how often it bites.
 - **PRIORITY:** the longer organ-trio episodes first (design S8.8), then the FRAGEN engine on them.
+
+**R1 TRIED AND REVERTED (2026-10-06).** Built as ruled: `weaver_station.entry_candidates` yields a device station's
+device or nothing (no plain statement as its substitute), the weave refusing and the driver redrawing the subject.
+Screen: fugue4 C 1 redrew and composed (650 notes, 0 errors); organ_trio C 2 and trio_sonata C 2 fell into a REDRAW
+STORM -- 82 and 53 substitute subjects refused, each within its first bars (masked resolutions), stopped past the
+three-minute rule. Root: a substitute subject inherits the plan drawn for the first one, devices included ("form
+reused, material advanced"), so the pool rarely holds a subject that seats THAT plan's devices. R1 therefore needs his
+R17 ("re-plan" a substitute's pair-derived facts) first: a substitute must bring its own device plan. Reverted to
+HEAD; DEVICE_SUBSTITUTED stays unlawful-by-ruling, its cure owed after R17.
+
+**R9 BACK TO HIM.** His answer ("breathe on the last longer note before the run") cannot break the run that triggers
+the deletion: a run starts right after a rest or a breath, so shortening a note before it lengthens an earlier rest
+and leaves the run as long. In an all-sixteenth run longer than the breath limit the only choices are deleting a note,
+halving a sixteenth (Bob's "stumble") or not breathing; the question as asked offered a choice that does not exist.

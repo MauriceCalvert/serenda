@@ -1,0 +1,3 @@
+## 2026-10-06 (09:46) — R1 tried and reverted (redraw storm; needs R17 first); R9 back to him
+
+R1 built and reverted: refusing a substituted device sent organ_trio C 2 and trio_sonata C 2 into redraw storms (82 and 53 subjects refused, stopped past the 3-minute rule); a substitute inherits the first subject's device plan, so R1 needs R17 (re-plan per substitute) first. fugue4 C 1 alone redrew cleanly. Code reverted to HEAD; record plan_fidelity_spec.md S18 tail. R9 goes back to him: his answer (breathe before the run) cannot break an all-sixteenth run; the real choices are delete, halve a sixteenth or no breath.
