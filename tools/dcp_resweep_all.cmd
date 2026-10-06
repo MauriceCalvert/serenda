@@ -6,7 +6,7 @@ REM promoted. Run from anywhere; it works in this checkout. About two hours at 1
 REM memory); set DCP_WORKERS to use fewer. Sweep output lands in output\resweep and output\resweep3.
 setlocal
 pushd "%~dp0.."
-if not defined DCP_WORKERS set DCP_WORKERS=16
+if not defined DCP_WORKERS set DCP_WORKERS=24
 set PY=.venv\Scripts\python.exe
 set SWEEP=%PY% tools\dcp_subject_search.py --harmonic-rhythm bar --metre 4/4 --mode both --workers %DCP_WORKERS%
 
