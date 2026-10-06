@@ -81,18 +81,22 @@ exordium/body/conclusion, and the report says so.
 | BWV | chain |
 |---|---|
 | 910 | FREE(18) · ADAGIO(22) · FUGUE(88) · FUGUE 3/4 (56) · CLOSE(9) |
-| 911 | FREE(4) · ADAGIO(29) · FREE(5) · FUGUE(138) |
+| 911 | FREE(4) · ADAGIO(29) · FUGUE(143) |
 | 913 | FREE(6) · IMIT(26) · FUGUE(88) · ADAGIO(25) · FUGUE 3/4 (151) |
 | 914 | FREE(5) · IMIT(8) · IMIT(28) · ADAGIO(29) · FUGUE(65) · CLOSE(7) |
 | 915 | FREE 3/2 (3) · ADAGIO 3/2 (13) · FUGUE(50) · ADAGIO(16) · FUGUE 12/16 (111) · CLOSE(4) |
 | 916 | CONCERTO(56) · ADAGIO(24) · FUGUE 3/4 (98) |
 
-The cuts inside a stored movement (910/1 at bar 19, 911/1 at bar 5, 913/1 at bar 7, 914/4 at bar 66,
-915/1 at bar 4, 915/2 at bar 51, 915/3 at bar 112) were read by eye off a per-bar texture and entry
+The cuts inside a stored movement (910/1 at bar 19, 910/3 at bar 57, 911/1 at bar 5, 913/1 at bar 7, 914/1
+at bar 6, 914/4 at bar 66, 915/1 at bar 4, 915/2 at bar 51, 915/3 at bar 112) were read by eye off a per-bar texture and entry
 read. That read has been deleted in favour of the harness, which agrees at its 4-bar resolution. 915's
 two were re-read bar by bar after the corpus fix: one actuator with a largest sonority of 1 for bars 1-3,
 then four parts; four evenly busy parts to bar 50, then one runner over three held parts. The cuts are
 not yet checked against a score (S8).
+
+**Corrected at T1's study:** 911/2 bars 1-5 were first cut as a second FREE. They are the fugue's
+first voice alone. Tier 2's themes put the subject's head at bar 1 and the answer, in another part,
+at bar 6, and the line's compass is 13 semitones, against 31-46 for every free sweep.
 
 **Rules, stated n/n:**
 
@@ -115,14 +119,14 @@ agree with S2.4 and S2.5.
 
 | kind | range | median | n |
 |---|---|---|---|
-| FREE | 3-18 | 5 | 6 |
+| FREE | 3-18 | 5 | 5 |
 | ADAGIO | 13-29 | 24 | 7 |
 | FUGUE | 50-151 | 88 | 9 |
 | CLOSE | 4-9 | 7 | 3 |
 
 ### 2.3 How sections join (`tCadence`, each section's last two bars)
 
-**Where the corpus states a close, it is almost always a tonic cadence.** 16 sections have one stated:
+**Where the corpus states a close, it is almost always a tonic cadence.** 16 of the 28 sections have one stated:
 - 14 are IAC or PAC in the home key (914/2 has an IAC in E major beside its E-minor final);
 - one is an unclassified final (916/2);
 - one is a HALF CLOSE: **915's first Adagio ends HC at bar 16**, straight into the fugue.
@@ -131,7 +135,7 @@ The Adagios that end a stored movement are 910/1 (IAC), 914/3 (PAC), 915/1 (HC),
 (unclassified). So the Adagio-to-fugue half close happens in Bach, once in this slice. It is a choice,
 not the rule.
 
-**At an interior cut the corpus mostly states nothing.** It states a close at 1 of the 10 cuts inside a
+**At an interior cut the corpus mostly states nothing.** It states a close at 1 of the 9 cuts inside a
 stored movement (915/3's fugue, PAC at bar 111). Four movement ends state none either (911/1, 913/3, 914/4,
 916/1). The cadence pass reads a movement's final arrival and the interior arrests it can see, so an
 unstated seam is unread, not shown to be open.
@@ -147,7 +151,7 @@ interior cuts, from the existing `interpret_cadence` machinery, not a new reader
 
 | measure | value |
 |---|---|
-| compass | 31-46 semitones: 2½ to almost 4 octaves, the whole keyboard (911's 5-bar link before its fugue: 13) |
+| compass | 31-46 semitones: 2½ to almost 4 octaves, the whole keyboard |
 | steps (`tNoteDeco`, \|interval\| ≤ 2) | 0.47-0.70 of moves (913: 0.20, an arpeggio sweep) |
 
 It is a sweep of scale and broken chord, carried by one stored part even where the hands alternate. Its
@@ -252,8 +256,8 @@ There are two shapes:
 
 | stage | builds | blocked by | heard as |
 |---|---|---|---|
-| **T1 Opening** | keyboard passaggio + the chord technique: a free run across the keyboard, punctuated by struck chords, ending in a cadence | nothing | a standalone 8-20 bar opening |
-| T2 Adagio | free-voiced chordal / durezze section, recitative runs | T1's chords | a standalone Adagio |
+| **T1 Opening** | keyboard passaggio + the chord technique: a free line across the keyboard (a scale or broken-chord sweep, S6a) landing by step into the Adagio's opening chords | nothing | a standalone opening of a few bars plus the Adagio's first bars |
+| T2 Adagio | the rest of the Adagio: free-voiced chords, durezze, recitative runs, its close | T1's chords | the opening and its whole Adagio |
 | T3 First toccata | the chain (S5 B) · FREE → ADAGIO → FUGUE → CLOSE (the 911/914 shape), fugue on `fugue4`/sinfonia | the resweep's promotion | one piece |
 | T4 | second fugue in triple time on a transformed subject (910/913/915 shape); concerto opening; organ | T3 | — |
 
@@ -266,11 +270,68 @@ There are two shapes:
 
 Its written prediction comes with its design, per `way_of_working.md` § *Process weight*.
 
+## 6a. T1's study (2026-10-06): the opening is a line alone, and the chords are the Adagio's
+
+Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py passages|line|chords --db <canonical.db>`.
+It reads the corpus as fixed on 2026-10-06 (S8). The free-line figures are measured by the solo-cello
+study's own `mine_cello_prelude_figures.measure_section`, imported, so the line has the same unit,
+engine class, scale-run, 32nd-run and sequence readings the passage engine was built on.
+
+**The free line** is a FREE-LINE PASSAGE: a maximal run of bars with at least 8 onsets, where at least
+90% of the slices sound one note. The rule reproduces the hand cuts (910/1 b1-4, 913/1 b1-6, 914/1 b1-5,
+915/1 b1-3, the closes). Two exclusions:
+- a fugue subject stated alone, inside FUGUE/IMIT;
+- single-actuator files, where nothing ever overlaps (903).
+
+The 7 toccata FREE/CLOSE passages:
+
+| measure | reading |
+|---|---|
+| two gestures | SCALE SWEEP in 32nds (910/1, 911/1; organ 564): stepwise families 0.75, 3-4 scale runs of 7-9 notes, a 16-note unit. BROKEN-CHORD SWEEP in 16ths or triplets (913/1, 914/1, 915/1, the closes of 910 and 915): leaping or mixed families, no scale runs |
+| compass | 31-44 semitones (the concerto's solos: 24) |
+| contour | no one shape: from the top down (915/1 apex at 0.02 of the line) or up to the top (914/1 at 0.90, 910's close at 1.00) |
+| **landing** | **7/7: the line's last note moves by step (1-2 semitones) onto the next event, and 7/7 that event is one or two notes, never a struck chord.** 911 B2→C3, 915 F♯2→G2 (leading tone onto the next section's tonic), 914 F♯4→G4 |
+| return | 915's close restates its opening: the same compass and apex/nadir positions |
+
+**Struck chords**, meaning one onset of the merged surface striking at least 3 notes, per S2.2 kind:
+
+| kind | struck / onsets | sizes | doubled (member) | parallel perfects, successive equal-size chords |
+|---|---|---|---|---|
+| FREE | **4 / 718 (0.01)** | 3-4 | — | — |
+| ADAGIO | 305 / 2187 (0.14) | 3:171 4:115 5:17 6:2 | 0.50 (root 80, third 29, fifth 20, seventh 7) | 0.06 any member, **0.00 outer** |
+| CLOSE | 40 / 304 (0.13) | 3-4 | 0.15 | — |
+| FUGUE | 1768 / 10753 (0.16) | mostly 3 | 0.44 | 0.01, 0.00 outer |
+| CONCERTO (916) | 189 / 812 (0.23) | 3-6 (38 six-note strikes) | 0.50 | **0.77** any member (octave-doubled blocks), 0.00 outer |
+
+The two-hand split is an inference: the split minimising the wider hand's span. In the Adagio the fuller
+hand holds 2 notes in 79% of chords, 3 in 19% and 4 in 3%. The wider hand's median is 7 semitones, its
+maximum 15. That matches the actuator's `max_simultaneous: 3` and a tenth-plus reach.
+
+**What this does to T1.**
+- **The ruled premise is refuted.** T1 was ruled as "the opening: a run with struck chords" (S7). Bach's
+  free openings strike almost none: 4 in 718 onsets. They are one sweeping line, 3-6 bars long (910's
+  is 18, with runs over held notes), landing by step into the next section.
+- **The run-against-struck-chords texture is the CONCERTO's,** ruled T4.
+- **In a T1-T3 toccata, the chords are the Adagio's,** the section T2 builds.
+
+**For the chord technique, whichever stage builds it (S4):**
+- a hand strikes 2-3 notes;
+- half of all chords double, the root first;
+- inner and doubled members may move in parallel perfects (6% in the Adagio, 77% in a tutti block);
+- the outer voices never do (0/0).
+
+That is the Bach precedent a certification rule licenses, fault by fault.
+
+The question this puts to the operator is in S7.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
 2. **T1 first: the opening, a run with struck chords**, heard alone before anything else is built.
 3. **The concerto opening (916's solo runs against tutti chords): T4.**
+4. **T1 is the free line landing into the start of the Adagio** (2026-10-06, after T1's study S6a showed the
+   opening strikes no chords). It is heard landing by step, and then the chords arrive, as in 910, 911 and
+   915. T2 is the rest of the Adagio (durezze, recitative runs, its close).
 
 ## 8. Corpus record and limits carried into T3
 
