@@ -818,3 +818,47 @@ too -- and each has a sibling class in the old pieces (the abandoned F# into the
 unprepared harmony of organ_trio C 2; the B-against-Bb clash and the bent countersubject of trio_sonata C 2):
 inherited by class. R17 and the every-weave gate land together; R1 (DEVICE_SUBSTITUTED refused) is next on R17.
 Next, his "spread them": neighbouring seeds' walks start far apart in the pool on the woven genres only (S21).
+
+## 21. Spread the woven seeds (2026-10-06, his "spread them", woven genres only)
+
+**Measured.** Once the walks shrank to 1-8 subjects, neighbouring seeds converged: `subject_source_dcp_select._select_row`
+starts a seed's walk at pool index `seed`, so seeds 1 and 2 start one row apart and walk forward into the same first
+admissible subject (organ_trio C 1 and C 2 and trio_sonata C 2 all play subject_C_1029_05; C 5 and C 6 both play
+subject_C_1055_24).
+
+**Design.** A draw from the THREE-LINE frame (`min(thematic_voices, WEAVE_LINE_COUNT) == WEAVE_LINE_COUNT`: exactly the
+woven draws) starts its walk at `seed * round(n * 0.618...) mod n` -- the golden-ratio stride, which spaces consecutive
+seeds as far apart in the pool as any fixed stride can; the walk past a refusal is unchanged (`+ draw_offset + k`).
+Every two-line draw keeps `seed` (inventions, duettos, every other genre: byte-identical).
+
+**Registered prediction** (screen against `output/fragen/screen/g3`): invention C 1 byte-identical; every woven piece
+(fugue4 C 1 included) draws a different first subject and moves wholesale; no two of organ_trio C 1 / C 2 / C 5 / C 6
+share a subject; every compose under three minutes, 0 errors. No new fault class: the change picks a subject, it
+writes no note. Hard stops: the control moving; an error; a compose over three minutes.
+
+**First compose, a surprise.** fugue4 C 1 refused in 10 s: its new first subject (prize_C_1549_289) is one fugue4's
+development draw cannot place ("64 draws ... met none of the six conditions", the planner wall
+`output/rows/design_n4_admission.md` S2 records). R17 refused a SUBSTITUTE the planner refuses, but the DRAWN subject's
+planner refusal still ended the piece -- an asymmetry the spread exposed. **Amended:** a woven piece's drawn subject is
+substitute 0 (`driver_weave.first_plannable`): compose plans the first subject the planner can plan, its plan traced
+as before (recorded, replayed in order), and the weave walks on from that offset. Every other piece plans its drawn
+pair, refusal ending the piece as always. **Prediction for the amended tree:** fugue4 C 1 composes; the other seven
+`.note` byte-identical to the first s21 compose (their first subjects plan).
+
+**Built and screened (2026-10-06).** The amended tree met the prediction: fugue4 C 1 composes (prize_C_1553_303), the
+other seven `.note` byte-identical to the first s21 compose, invention C 1 byte-identical to master. Subjects:
+organ_trio C 1 / C 2 / C 5 / C 6 play prize_C_1503_218 / prize_C_1547_96 / subject_C_1075_58 / prize_C_1506_280 --
+four different (C 6 lands on the subject he chose for the organ trio, 2026-10-05); sinfonia C 1 shares C 1's (one
+seed, two genres); trio_sonata C 2 subject_C_1071_82. Every compose 12-94 s, 0 errors.
+- **The planner walk is bounded (`_PLAN_WALK_CAP` = 8).** Measured over fugue4 and organ_trio seeds 1-24: a plannable
+  seed's first plannable subject lies at draw offset 0 or 1 (39 of 39); an unplannable one (fugue4 12, 13, 20-22;
+  organ_trio and trio_sonata 12, 20) plans no subject within 40 -- its key journey holds no development (organ_trio
+  12: key areas 4-4-4-3-4-3 bars for every subject). Unbounded, such a seed walked 256 plans (~5 min) to the refusal
+  it used to reach in 2 s; bounded it refuses in 12 s, and no measured seed changes outcome (fugue4 C 1 recomposed
+  byte-identical).
+- **Tier C follows compose:** `tests/woven_real_plans.woven_plan` plans the first plannable subject
+  (`first_plannable`), its substitute the next plannable one; `common.testing.spun_plans.drawn_prefix` is compose's
+  prefix up to the plan. K1 no longer requires a woven plan to plan a slid entry: his R5 deletes start_offset /
+  overhang / carry for woven plans, and no seed 1-24 of the three-part genres plans one under the spread.
+- **No Bob read:** the change picks which subject plays and writes no note; the pieces' fault classes are the engine's,
+  read at S20.

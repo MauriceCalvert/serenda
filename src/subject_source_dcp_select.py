@@ -40,6 +40,7 @@ from planner.key_planner import dominant
 from subject_source_admits import consort_admits
 from subject_source_exposition_seats import exposition_seats
 from subject_source_register_admits import register_admits
+from subject_source_walk import walk_start
 
 # Double counterpoint at BOTH the tenth and the twelfth -- the `rich` rung's requirement.
 _RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
@@ -287,7 +288,7 @@ def _select_row(
     seats: Callable[[dict], bool] = _seat_check(brief=brief, frame=frame, manifest_path=manifest_path)
     n: int = len(pool)
     for k in range(n):
-        index: int = (brief.seed + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
+        index: int = (walk_start(brief=brief, n=n) + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
         row: dict = pool[index]
         if _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
             return row

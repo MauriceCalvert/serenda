@@ -23,7 +23,7 @@ from exordium.exordium_recipe import answer_voices
 from planner.entry_planner_answer import exposition_key
 from planner.plan_pair_agreement import plan_pair_breaches
 from theory.grid_harmony import natural_scale_pcs
-from tests.woven_real_plans import IMITATIVE_GENRES, all_woven, substitute_pair, substitute_plan, woven_plan
+from tests.woven_real_plans import IMITATIVE_GENRES, all_woven, substitute, substitute_pair, woven_plan
 
 _TONAL: GeneratedSubjectPair = a_pair(subject_degrees=[1, 5, 4, 3], subject_pitch_levels=[0, 4, 3, 2])
 _REAL: GeneratedSubjectPair = a_pair()
@@ -137,5 +137,5 @@ def check_every_substitute_agrees_with_the_plan_it_plays() -> None:
     """R17: a substitute plays the plan built for IT (the planner run on the substitute, as `driver._planned` runs
     it), which agrees with it field by field."""
     found = [(g, s) for g, s, f in all_woven()
-             if plan_pair_breaches(substitute_plan(g, s, 1), f.spun.brief, substitute_pair(g, s, 1))]
+             if plan_pair_breaches(substitute(g, s).spun.plan, f.spun.brief, substitute(g, s).pair)]
     assert found == []

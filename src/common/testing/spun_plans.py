@@ -60,18 +60,35 @@ def genres_on(form: str) -> list[str]:
     return genres
 
 
-def plan_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> SpunPlan:
-    """compose's plan prefix for *genre* at *seed*, with *tracer* wired through the pair draw and the plan."""
+@dataclass(frozen=True)
+class DrawnPrefix:
+    """compose's prefix up to the plan: the resolved brief (no `--bars`), its scoring, model, tension curve and the
+    pair it drew."""
+    brief: ResolvedBrief
+    scoring: Scoring
+    model: CompositionModel
+    curve: str
+    pair: GeneratedSubjectPair | None
+
+
+def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> DrawnPrefix:
+    """compose's prefix for *genre* at *seed* up to the plan, with *tracer* wired through the pair draw."""
     brief_dict: dict[str, object] = {"genre": genre, "seed": seed}
     brief: ResolvedBrief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     scoring: Scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
     model: CompositionModel = get_model(brief.composition_model)
     pair: GeneratedSubjectPair | None = _draw_pair(model=model, brief=brief, tracer=tracer)
-    brief = dataclasses.replace(brief, schedule_bars=None)
-    plan: FormalPlan = formal_planner.plan(
-        brief=brief, pair=pair, scoring=scoring, tension_curve=curve, tracer=tracer, model=model)
-    return SpunPlan(brief=brief, scoring=scoring, plan=plan)
+    return DrawnPrefix(brief=dataclasses.replace(brief, schedule_bars=None), scoring=scoring, model=model,
+                       curve=curve, pair=pair)
+
+
+def plan_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> SpunPlan:
+    """compose's plan prefix for *genre* at *seed*, with *tracer* wired through the pair draw and the plan."""
+    drawn: DrawnPrefix = drawn_prefix(genre=genre, seed=seed, tracer=tracer)
+    plan: FormalPlan = formal_planner.plan(brief=drawn.brief, pair=drawn.pair, scoring=drawn.scoring,
+                                           tension_curve=drawn.curve, tracer=tracer, model=drawn.model)
+    return SpunPlan(brief=drawn.brief, scoring=drawn.scoring, plan=plan)
 
 
 def spun_plans(*, seeds: tuple[int, ...]) -> list[SpunPlan]:

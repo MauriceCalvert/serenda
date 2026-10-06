@@ -35,6 +35,11 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # only when the WHOLE pool refuses the seed's journey (a genuine refuse, "choose another seed"), never
 # because the cap is too low. The draw offset wraps mod the pool, so exhaustion is real, not an index.
 _WEAVE_SUBSTITUTION_CAP: int = 256
+# How many subjects `first_plannable` asks the planner for before it refuses the SEED. Measured 2026-10-06 (fugue4 and
+# organ_trio, seeds 1-24, plan_fidelity_spec.md S21): a seed the planner can plan finds its first plannable subject at
+# draw offset 0 or 1 (39 of 39); a seed it cannot (9) plans no subject within 40 -- its key journey holds no
+# development, whatever the subject. Eight times the measured reach refuses such a seed in seconds, not minutes.
+_PLAN_WALK_CAP: int = 8
 
 
 class Replan(typing.Protocol):
@@ -45,18 +50,18 @@ class Replan(typing.Protocol):
 
 
 def _weave_body_substituting(
-    *, brief: ResolvedBrief, plan: FormalPlan, replan: Replan, pair: GeneratedSubjectPair,
+    *, brief: ResolvedBrief, plan: FormalPlan, first: int, replan: Replan, pair: GeneratedSubjectPair,
     scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer,
 ) -> tuple[GeneratedSubjectPair, FormalPlan, tuple[DeployedStretto, ...], WovenRecord]:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
-    itinerary), and RE-PLANNING for each substitute (his R17, 2026-10-05). *plan* is the drawn pair's,
-    built and traced by compose; a substitute at draw offset k (``pool[(seed+k)%len]``, via the brief's
-    ``draw_offset``) gets ``replan``'s plan for it, its interior cadences stamped from that plan, until one
-    assembles or the pool is exhausted (the honest refuse). A substitute the PLANNER refuses (``_own_plan``: it
-    raises, as the engine refuses everything) is refused like one the weave refuses -- measured on the first R17
-    screen (2026-10-06), where organ_trio C 2 and C 5 died at an entry-seat refusal and fugue4 C 1 at the development
-    draw, on substitutes the old loop never planned.
+    itinerary), and RE-PLANNING for each substitute (his R17, 2026-10-05). *pair* and *plan* are the first
+    plannable subject's, at draw offset *first* (``first_plannable``), its plan built and traced by compose; a
+    substitute at draw offset k (``pool[start+k]``, via the brief's ``draw_offset``) gets ``replan``'s plan for it,
+    its interior cadences stamped from that plan, until one assembles or the pool is exhausted (the honest refuse).
+    A substitute the PLANNER refuses (``_own_plan``: it raises, as the engine refuses everything) is refused like one
+    the weave refuses -- measured on the first R17 screen (2026-10-06), where organ_trio C 2 and C 5 died at an
+    entry-seat refusal and fugue4 C 1 at the development draw, on substitutes the old loop never planned.
 
     WHY RE-PLAN (measured 2026-09-22 and 2026-10-06). The frame fixes the entry schedule (subject span and
     ``invertible_at`` are pool-invariant), but not the plan facts the planner derives from the pair: the
@@ -87,18 +92,17 @@ def _weave_body_substituting(
     for home in homes.homes:
         tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
     refused: set[tuple] = set()
-    for attempt in range(_WEAVE_SUBSTITUTION_CAP):
-        if attempt:
-            pair = _draw_pair(model=model, brief=dataclasses.replace(brief, draw_offset=attempt), tracer=tracer)
-            assert pair is not None, "the imitative model always draws a pair on the woven path"
+    for attempt in range(first, _WEAVE_SUBSTITUTION_CAP):
+        if attempt > first:
+            pair = _redraw(brief=brief, model=model, offset=attempt, tracer=tracer)
         material: tuple = pair_material(pair)
         if material in refused:
             _logger.info("weave: the subject at draw_offset %d repeats one that already refused; not planned or "
                          "woven again (the weave is deterministic)", attempt)
             continue
         recorded: RecordingTracer = RecordingTracer()
-        own: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded) if attempt else plan
-        planned: bool = own is not None or not attempt
+        own: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded) if attempt > first else plan
+        planned: bool = own is not None or attempt == first
         woven = weave_realise.realise_notes(
             pair=pair, scoring=scoring, plan=own, homes=homes,
             stamps=interior_stamps(plan=own, brief=brief, scoring=scoring)) if planned else None
@@ -106,9 +110,9 @@ def _weave_body_substituting(
             _logger.info("weave: draw_offset %d (subject %s) refused", attempt, pair.source_stem)
             refused.add(material)
             continue
-        if attempt:
+        if attempt > first:
             tracer.trace_decision(f"L2w Re-plan: the subject at draw_offset {attempt} plays its own plan (R17), "
-                                  f"stated below; the plan above was the drawn subject's")
+                                  f"stated below; the plan above was the subject's at draw_offset {first}")
             recorded.replay(tracer)
         return pair, own, *_traced(woven, all_notes, tracer)
     assert False, (
@@ -117,14 +121,42 @@ def _weave_body_substituting(
         f"choose another seed")
 
 
+def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
+                    tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int]:
+    """A woven piece's first subject the PLANNER can plan, its plan and its draw offset, from the drawn *pair* on:
+    the drawn subject is substitute 0, and a subject the planner refuses is refused whichever draw it is (measured
+    2026-10-06: the spread seed start gave fugue4 C 1 a first subject its development draw cannot place). The plan
+    that plans is traced as compose always traced it -- recorded, then replayed in order -- and a refused one
+    states nothing. Refused when no subject in the pool plans."""
+    for offset in range(_PLAN_WALK_CAP):
+        if offset:
+            pair = _redraw(brief=brief, model=model, offset=offset, tracer=tracer)
+        recorded: RecordingTracer = RecordingTracer()
+        plan: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded)
+        if plan is not None:
+            recorded.replay(tracer)
+            return pair, plan, offset
+    assert False, (
+        f"weave: the planner refuses the first {_PLAN_WALK_CAP} subjects for seed {brief.seed} -- a seed whose FORM "
+        f"cannot be planned (its key areas hold no development), whatever the subject: choose another seed")
+
+
+def _redraw(*, brief: ResolvedBrief, model: CompositionModel, offset: int, tracer: Tracer) -> GeneratedSubjectPair:
+    """The pool subject at draw offset *offset* (``ResolvedBrief.draw_offset``), named in the trace by ``_draw_pair``."""
+    pair: GeneratedSubjectPair | None = _draw_pair(
+        model=model, brief=dataclasses.replace(brief, draw_offset=offset), tracer=tracer)
+    assert pair is not None, "the imitative model always draws a pair on the woven path"
+    return pair
+
+
 def _own_plan(*, replan: Replan, pair: GeneratedSubjectPair, tracer: Tracer) -> FormalPlan | None:
     """*pair*'s own plan, or None where the planner REFUSES it. The planner refuses a pair by raising, as the whole
-    engine does (L021, L030, ``driver_refusal``): for the drawn pair that refusal ends the piece, as it always has;
-    for a substitute it refuses that subject, exactly as a weave refusal does, and the next one is drawn."""
-    try:  # lawcheck: L001 a planner refusal signals only by raising (driver_refusal); for a substitute it refuses that subject, never the piece -- nothing is planned around or degraded, the next subject is drawn
+    engine does (L021, L030, ``driver_refusal``): on a woven piece that refuses that subject, exactly as a weave
+    refusal does, and the next one is drawn -- the drawn subject included (``first_plannable``)."""
+    try:  # lawcheck: L001 a planner refusal signals only by raising (driver_refusal); on a woven piece it refuses that subject, never the piece -- nothing is planned around or degraded, the next subject is drawn
         return replan(pair=pair, tracer=tracer)
     except AssertionError as refusal:
-        _logger.info("weave: the planner refused the substitute %s: %s", pair.source_stem,
+        _logger.info("weave: the planner refused the subject %s: %s", pair.source_stem,
                      str(refusal).splitlines()[0] if str(refusal) else "(no message)")
         return None
 

@@ -339,7 +339,10 @@ def plannable_kinds(found, draws: list) -> set[str]:
     cannot = {kind for kind, excluded in (
         ("interior cadence", brief.continuous_flow),
         ("mirror", not brief.deploy_mirror_stretto or not any(w.pair.inversion_stretto_offsets for w in draws)),
-        ("stretto", brief.stretto == "none" or not stretto), ("slid entry", brief.stretto == "none" or not stretto),
+        ("stretto", brief.stretto == "none" or not stretto),
+        # His R5 (2026-10-05, spec S11): start_offset / overhang / carry are DELETED for woven plans, so a woven plan
+        # is never required to plan a slide (measured 2026-10-06: no seed 1..24 of the three-part genres plans one).
+        ("slid entry", True),
         ("presence rest", dict(formation.handoff_marks).get("entry", 0.0) == 0.0),
         ("free part", len(lead_cycle(formation)) <= found.pair.line_count)) if excluded}
     return set(FACT_KINDS) - cannot

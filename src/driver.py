@@ -91,7 +91,7 @@ from driver_resolve import _resolve_scoring
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
-from driver_weave import Replan, _weave_body_substituting, sounded_strettos
+from driver_weave import Replan, _weave_body_substituting, first_plannable, sounded_strettos
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
@@ -108,7 +108,7 @@ def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[F
 
 
 def _render_body_stages(
-    *, brief: ResolvedBrief, plan: FormalPlan, replan: Replan, pair: GeneratedSubjectPair | None,
+    *, brief: ResolvedBrief, plan: FormalPlan, first: int, replan: Replan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
     all_notes: list[Note], tracer: Tracer,
 ) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan, WovenRecord | None]:
@@ -125,7 +125,7 @@ def _render_body_stages(
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
         played, plan, strettos, record = _weave_body_substituting(
-            brief=brief, plan=plan, replan=replan, pair=pair, scoring=scoring, model=model,
+            brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model,
             all_notes=all_notes, tracer=tracer)
         plan = sounded_strettos(plan, strettos)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
@@ -357,9 +357,16 @@ def compose(
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
 
     # The PLAN, one function of the brief and the pair (`_planned`), so the woven body re-plans every substitute
-    # subject the same way (his R17, 2026-10-05; `driver_weave`). The draw-0 plan traces live.
+    # subject the same way (his R17, 2026-10-05; `driver_weave`). A woven piece plans its first subject the planner
+    # can plan (`first_plannable`), every other piece its drawn pair; either way the plan traces as it always did.
     replan: Replan = functools.partial(_planned, brief=brief, scoring=scoring, curve=curve, model=model, tempo=tempo)
-    plan: FormalPlan = replan(pair=pair, tracer=tracer)
+    first: int = 0
+    plan: FormalPlan
+    if is_woven(brief=brief, pair=pair):
+        assert pair is not None  # is_woven guarantees it; for the type checker
+        pair, plan, first = first_plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+    else:
+        plan = replan(pair=pair, tracer=tracer)
 
     bl: Fraction = bar_length(metre=brief.metre)
 
@@ -377,7 +384,7 @@ def compose(
     # plays its OWN plan (R17), so the spans are re-read off the plan that comes back (the identity elsewhere:
     # `sounding_parts` is no span's input).
     free_tail_spans, played, plan, record = _render_body_stages(
-        brief=brief, plan=plan, replan=replan, pair=pair, scoring=scoring, model=model, bl=bl,
+        brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model, bl=bl,
         spans=spans, all_notes=all_notes, tracer=tracer,
     )
     spans = plan_spans(plan=plan)
