@@ -1433,3 +1433,55 @@ Released on the cure: the named jolt is gone, nothing new is of a new class.
 but Bob hears whole three-bar loops (ON bars 32-36); the count above does not see a loop of SHIFTED parts, so it is
 re-measured as a whole-texture loop before any design. The return with no dominant prep. Both wait for the
 countersubject re-sweep's promotion (his gate in `_prompts/continue_plan_fidelity.md`): every screen reads the frames.
+
+## 31. The replayed last third -- re-measured; its cause the inventions-sized return; the cure refuted by the walk (2026-10-06, night)
+
+**Re-measured (S30 asked for it; the same matcher on both corpora, scripts in the session scratchpad).**
+- **Whole-texture loops are NOT the fault.** Runs of >= 2 consecutive last-third bars whose part-agnostic attack set
+  (beat, MIDI) equals the same run at one earlier lag: ours 0.9% of last-third bars (3 of 54 pieces); Bach's
+  sinfonias / fugues / trios 6-9% of movements outside the da-capo menuets. Bob's "bars 32-34 are bars 4-6" is a
+  ONE-bar head-and-combination return, not a loop.
+- **The subject's head at its OPENING PITCH is.** A 6-attack head (IOIs and MIDIs exact) restated in the last third:
+  ours 1.75 per piece, 57% of the last third's statements, 32 of 51 pieces with >= 2; Bach 0.54 per piece, 24%, 3 of
+  50 with 2, none with 3.
+- **Because the last third is TONIC-BOUND.** The same head in the tonic at any octave: ours 96% of last-third
+  statements (2.76 per piece, 33 of 54 with >= 3); Bach 60% (1.19, 10 of 80).
+- **Because the return comes early.** Where the final tonic key area begins (tKeyArea runs; ours the plan's
+  `station=return` arrival): Bach median 0.92 of the movement (p25 0.84); ours median 0.71 (p90 0.76). Pooled final
+  tonic share by bars: Bach's 3-part fugues 0.074, 4-part 0.102, sinfonias 0.142.
+
+**Root cause.** The journey is placed by the station shares of the slice the genre's `device_grammar:` names
+(`journey_shape_for(slice_name=device_grammar)`), and every woven genre names `inventions` (the grammar it walks), so
+it returns to the tonic where the TWO-part inventions do: return share 0.209 of the body (the sinfonias' slice,
+mined by the same tool under the same population ruling: 0.151). The return station then holds three tonic entries
+(organ_trio C 2: bars 29, 32, 35 -- parts 1, 0, 0), each seated at its part's home, so the exposition's pitches return.
+
+**S31 design.** The placement gets its own genre key, `journey_stations:` (the slice whose `entry_spacing.yaml`
+station shares place the journey), required with a `device_grammar:` (refused at resolve, L021 -- never inherited
+from the grammar). The woven genres (sinfonia, organ_trio, trio_sonata, fugue4) name `sinfonias`, their three-part
+kin; invention and duetto `inventions`; trio_continuo, parked, `inventions`. Not taken: the `organ_trios` slice (its
+exposition station is 0.019 -- a one-bar opening area, the detector's resolution by its own caveat) and a new
+pooled woven-kin mine (the sinfonias' slice is the measured three-part population the seam table already reads).
+What it does not address: WHICH parts state the return's entries (two of three in one part) and at which octave --
+the seat is the part's home; the return's entry count is the walk's. Those are measured again after this lands.
+
+**Registered prediction (screen: the S30 census seeds against a fresh same-library baseline).** invention, duetto,
+trio_continuo byte-identical; every woven piece moves (the arrivals move; the route guard measures the new shape, so
+some journeys change too); the plan's return arrival from a median 0.71 of the piece to about 0.77; last-third tonic
+head statements per piece from 2.76 to <= 2.3, at the opening pitch from 1.75 to <= 1.4; 0 errors; no walk past three
+minutes that was under it. Hard stops: a two-line genre moving; an error; the tonic statements not falling.
+**S31 result: REFUTED at the targeted tests -- a structural wall; reverted, no compose run.** With the sinfonias'
+shares every woven genre's seed 1 refuses all eight subjects (`brief_resolver_episode_test`, organ_trio,
+trio_sonata, fugue4): "64 draws of the inventions walk over the development's key areas of [4, 4, 4, 6, 3, 3] bars
+met none of the six conditions". The placement and the grammar are COUPLED: the inventions' device walk seats its
+return-station blocks (the trade, the modulating panel, the peroration -- organ_trio C 2 bars 29-35) in a return
+area the inventions' 0.209 sizes, and a 0.151 return (3 bars here) cannot hold them. Naming the two by one key was
+not an accident to undo. Abandoned after the one attempt (way_of_working, Hard stops).
+
+**What the cure needs (design, not built).** The tonic-bound last third is real (above) and the return's length is
+its cause, but the return's length is the inventions WALK's: a woven return as Bach's (the final tonic area
+0.07-0.14 of the bars, the last third still visiting other keys) needs the walk to place its last panels in the
+final development area rather than the tonic -- a woven device grammar (the three-part kin's, promoted as the
+inventions' was) or a return station whose blocks the walk may place before the tonic arrival. Either is a design
+session. The measurement scripts (`loops.py`, `home_pitch.py`, `return_at.py`, `return_pool.py`) are the session
+scratchpad's; the numbers above are the record.
