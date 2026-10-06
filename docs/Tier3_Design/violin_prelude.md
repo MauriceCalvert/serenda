@@ -1,5 +1,8 @@
 # Solo violin prelude (BWV 1001–1006): what the cello taught, and the plan
 
+**SHELVED by the operator, 2026-10-06 ("shelve ... violin prelude").** V1 stands on master as released.
+The new design that §12.3 asks for is NOT owed. Reopen only on his word.
+
 **Status (2026-09-24): V1 BUILT (steps 1–6) and RELEASED BY THE OPERATOR'S EAR. Bob read the four pieces
 blind: 3 of 4 FIT, and the §11.13 release rule was NOT met (24 of the 26 predicted credits; the "Bob names a
 Bach source" stop fired in 4 of 4). The operator then listened to the four renders and ruled *"all 4 are

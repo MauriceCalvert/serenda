@@ -1,5 +1,10 @@
 # The long-subject invention: no owed exchange, one development key
 
+**SHELVED by the operator, 2026-10-06 ("shelve scarborough8").** What S7 built stays on master and
+composes: a long subject has no grail devices and one development key. Bob's NOT FIT on scarborough8 (S8)
+is left unanswered, and no next design is owed. Reopen only on his word. Partite 013 (Scarborough Fair) is
+a separate genre and is unaffected.
+
 **Status:** v2 = S7 (his two rulings of 2026-10-05, folded after the critique round), the design that is
 BUILT. S0-S6 are v1 (LS-1, the exchange on a link): NOT BUILT, kept as the record of why. Worktree
 `serenda-wt\long-subject-form`, branch `s/long-subject-form`, master `63399ff58`. Operator decision
