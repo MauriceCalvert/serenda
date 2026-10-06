@@ -1355,3 +1355,20 @@ gate exhaustion) at about 5-8 s for its plan and weave. The cure is his standing
 walk the substitutes on the workers, the first assembling offset in order winning, as the serial walk does -- an
 engineering step of its own (a pool inside compose's own worker, a memory budget beside the machine lock), on the
 outstanding list for the next clean state.
+
+**Built, composed once, FAILED, REVERTED (2026-10-06, night).** The entry-arc design (`weave_arc.arc_station`: an
+entry's apex lowered to its `EntrySpec.register` top) moved every non-home-apex piece wholesale (25 of 25 finished
+census pieces), and did NOT move the peaks: the top part's peak was first reached before half the climax bar in 11 of
+25 (44%, against 27 of 60, 45%, before) -- organ_trio C 22 still at bar 6, C 4 and C 10 at bar 7. A surprise: a full
+stop, the census stopped, the change reverted (nothing committed).
+
+**Diagnosis (why the prediction was wrong).** The early peaks are not entries. They fall in the first EPISODE (bars
+5-10): a march's cells seat nearest the part's centre within its band (`weave_march.cell_seat`) and each copy then
+climbs by the plan's sequence step (`EpisodeSpec.sequence_step`, `weave_march_plan.planned_levels`), so an episode
+that sequences UPWARD early walks the top part to its band's top within a few copies. R11's consumer must therefore
+shape the episodes' DIRECTION and reach as well as the entries' seats -- a planner question (which episodes climb, how
+far, against the arc) the planner answers today without reading the arc at all (the sequence step is drawn per
+episode, `episode_planner_build`). That is a second design against a mismatch of two plan facts (the arc and the
+episodes' sequence steps), not a seat tweak; under the hard stops it is not attempted in this session. Recorded for
+his reading: R11 needs the episode planner to read the arc (climbing episodes toward the climax, falling after), with
+the entry seats following -- design work of its own.

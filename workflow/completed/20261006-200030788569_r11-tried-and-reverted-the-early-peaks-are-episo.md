@@ -1,0 +1,3 @@
+## 2026-10-06 (20:00) — R11 tried and reverted: the early peaks are episodes, not entries
+
+R11 attempted and reverted (plan_fidelity_spec.md S29). Measured first: the top part's peak falls before half the planned climax bar in 27 of 60 woven pieces. Built: each entry seated under its planned register top (EntrySpec.register = the arc's register_target). Census: every non-home-apex piece moved wholesale but the peaks did not move (11 of 25 still early). Diagnosis: the early peaks are the first episode's upward sequence (march cells seat by band, copies climb by the plan's sequence step), which no entry seat reaches. R11 needs the episode planner to read the arc -- a second design, not attempted under the hard stops; nothing committed.
