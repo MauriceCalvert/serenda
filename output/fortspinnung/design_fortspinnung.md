@@ -1543,3 +1543,33 @@ material rarely survives being sequenced (accented-octave chains, the shared-hom
 the walk question first (Bob reads a few block episodes' foundations), with fugue4 and the sinfonia as the first
 build targets; the trios need a material answer (windows chosen against the downbeat doubling, or the substitution
 of subjects whose windows admit) before they are built.
+
+#### 8.12.4 The ear: the copied bass REFUSED (2026-10-06)
+
+Prototype `tools/fortspinnung/blocks_compose.py` (master's compose in-process; every episode's lapped bars replaced
+by the top-RANKED block that verifies -- ranking: the foundation's a-b-a turns and repeats, new before return, its
+attacks a beat nearest 2, the smallest join; verified against the bar before AND the episode's kept last bar). fugue4
+C 1: blocks in all six lapped episodes (bars 6-7, 10-11, 14, 19-20, 23-24, 28), 0 errors. sinfonia C 1: one (bar 14):
+the other four failed the seam into the kept last bar, which the dry run never read (S8.12 item 3, the landing).
+Delivered as `.mid` (harpsichord) to `d:\downloads\serenda\fragen_blocks\`.
+
+**His ear:** fugue4 -- "no, the bass doesn't walk at all, noodling"; an ugly dissonance at bar 15; a strange rest in
+bar 19. The sinfonia "ok". **Bob, blind:** fugue4 NOT FIT; sinfonia NOT FIT.
+
+| fault | where | whose |
+|---|---|---|
+| the bass circles: each half bar dips two steps and returns (E D C E, G F E G), in lockstep with another part | fugue4 blocks 6-7, 10-11, 14, 28 (his "noodling", Bob's "circles") | **the basis**: the foundation copies a complex line, and the countersubjects' half bars are neighbour figures; a copy repeats the circle every lap |
+| one episode machine reused: two parts in one dotted rhythm meeting at the octave every other note | the same four episodes (Bob fault 3) | **the basis**: all four play the window from beat 3; "new" was keyed by (window, ORDERING), and a reordered window is the same music |
+| a quaver of silence in every part | fugue4 bar 19 beat 2 (his "strange rest", Bob fault 4) | **the prototype**: the episode starts a quaver in (`start_offset` 1/4) and the first copy waits for the half-bar line, leaving the gap empty |
+| C3 under G#4 and B4 | fugue4 bar 15 beats 3-4 (his "ugly dissonance", Bob fault 7) | **inherited**: the kept march bar, identical in the pre-change piece |
+| the bass drops its seventh (C2 under D7, then up a tenth) | sinfonia bar 14 into 15 (Bob fault 3) | the block's foundation into the kept bar: the landing |
+
+Where the SUBJECT's window is the bass (fugue4 19-20, 23-24) Bob hears a walk ("the best bass in the piece"); he
+hears the countersubjects' windows circle. The operator heard no walk anywhere. His ear rules.
+
+**Verdict.** A block's foundation that COPIES a line of the complex does not walk: REFUSED by his ear, a wall of the
+basis (the lines are what the frame certified, and a sequence repeats whatever its window does). Left standing,
+unrefuted: the UPPER parts as a sequenced block (his "ok" on the sinfonia's one block bar) and the dry run's numbers
+for them. What a next design must answer: the foundation WALKING the plan's roots beneath a two-line block (S8.12
+item 1's alternative; S8.4's walk without the seat plan's REACH and member laws), memory keyed by WINDOW (never by
+ordering), the episode's part-bar before its first half-bar line, and the landing into the episode's last bar.
