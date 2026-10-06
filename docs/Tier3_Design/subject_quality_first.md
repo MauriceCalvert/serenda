@@ -111,7 +111,7 @@ Also built here, the instrument for Bob's reads.
 CALIBRATION READ (non-blocking; it checks each number's translation and never vetoes a fault the operator named).
 - 24 bare subjects from the committed 1-bar and 2-bar frames, drawn with random.Random(20260929): 4 per flag, plus 8 fault-free rows matched on head class and note count.
 - Bob, isolated per bob.md, answers per file: would he develop it as a subject, where does it go, and what fault, if any.
-- His verbatim is archived under output\subject_quality\calibration\ and quoted to the operator with Q3.
+- His verbatim is archived under output\subject_quality\calibration\ (deleted 2026-10-06) and quoted to the operator with Q3.
 
 ### Where
 
@@ -194,7 +194,7 @@ Deviations from the text above:
 - cell_sequence.chained_statements returns 0 when the notes at start do not carry the cell and asserts a cell of 2-4 intervals. The run exclusion applies only when the seam takes one more step in the direction of a cell made entirely of steps (+1 or -1); a same-direction skip, or a seam back against the run, is a real restatement.
 - New test packages tests/theory/, tests/subject_generator/ and tests/midi/, each with an empty __init__.py.
 
-The CALIBRATION READ is prepared and not taken: 24 single-track sheets under random tokens in the session scratch, the key outside the read folder. Draw: random.Random(20260929) over the 1,891 distinct subjects of all six committed frames (both spans, deduplicated by mode, degrees, durations and levels), 4 rows per flag in ledger order plus 8 fault-free controls matched on (head class, note count); one flagged draw (subject_Am_4_138, neighbour, 19 notes) had no fault-free twin and was skipped, and 8 controls were still filled. Flagged draws carry co-flags (two within_a_third rows are also restruck). Frames drawn from: 1bar_2v 7, 1bar_line 9, 2bar_2v 6, 2bar_line 2, the 3v frames 0. Bob's per-file answers are owed, isolated per bob.md, his verbatim to output\subject_quality\calibration\ and to the operator with Q3.
+The CALIBRATION READ is prepared and not taken: 24 single-track sheets under random tokens in the session scratch, the key outside the read folder. Draw: random.Random(20260929) over the 1,891 distinct subjects of all six committed frames (both spans, deduplicated by mode, degrees, durations and levels), 4 rows per flag in ledger order plus 8 fault-free controls matched on (head class, note count); one flagged draw (subject_Am_4_138, neighbour, 19 notes) had no fault-free twin and was skipped, and 8 controls were still filled. Flagged draws carry co-flags (two within_a_third rows are also restruck). Frames drawn from: 1bar_2v 7, 1bar_line 9, 2bar_2v 6, 2bar_line 2, the 3v frames 0. Bob's per-file answers are owed, isolated per bob.md, his verbatim to output\subject_quality\calibration\ (deleted 2026-10-06) and to the operator with Q3.
 
 ## P2. R2: a voice-faithful mine of J.S. Bach's full head vocabulary
 
@@ -1268,8 +1268,8 @@ frames' shared three rows. A SAME-PROMPT CONTROL on the old library (master 6c43
 selection) refused all five sheets too and developed 7 of 47. Its dominant faults were the ones this change targets:
 "notes struck twice" (severe in 9 distinct files), "a chord where there should be a line", "sameness". None of those
 is a sheet-level cause in the new library, and no refused new row carries a ledger fault. The verbatim reads, their
-keys, the measurements and their scripts are archived in the MAIN checkout under `output\subject_quality\gate\`, and
-the calibration read's verbatim, key and sheets under `output\subject_quality\calibration\`.
+keys, the measurements and their scripts are archived in the MAIN checkout under `output\subject_quality\gate\` (deleted 2026-10-06), and
+the calibration read's verbatim, key and sheets under `output\subject_quality\calibration\` (deleted 2026-10-06).
 
 His sheet-level reasons for the new library, each measured against Bach (the voice-faithful mine's imitated
 subjects, first 16 notes) and against the old library:

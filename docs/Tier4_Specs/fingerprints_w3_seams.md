@@ -789,7 +789,7 @@ Readers to keep consistent: `quality_draw.py`, `quality_invariants.py`,
 ## 12 · "The close DECELERATES": W3(d), measure first, then a separate commit
 
 Bob's S2b fault (charter §4 W1) was homed here and to `unified_close.md` by §5.1 item 13. It is not in
-the seam build. On `master`, invention C/1000 (`D:\projects\serenda\output\f0496_base`, 2026-09-22):
+the seam build. On `master`, invention C/1000 (`D:\projects\serenda\output\f0496_base` (deleted 2026-10-06), 2026-09-22):
 
 | symptom | what the output shows | where it lives | reach |
 |---|---|---|---|

@@ -622,7 +622,7 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - Comparison sets:
   - **inv2fig**: 13 R1-figural inventions;
   - **fig3**: revision 2's 3-voice population through the same code, which reproduces revision 2 exactly;
-  - **engine**: the 5 preludes4 renders (Bb_1 4/4, F_2 3/8, Bb_3 6/8, Bb_4 4/4, Eb_5 3/4) at `output\pruned_worktrees\prelude-b3-refit\refit_confirm`. These state the ear-approved values; they are never used to accept a change (E008).
+  - **engine**: the 5 preludes4 renders (Bb_1 4/4, F_2 3/8, Bb_3 6/8, Bb_4 4/4, Eb_5 3/4) at `output\pruned_worktrees\prelude-b3-refit\refit_confirm` (deleted 2026-10-06). These state the ear-approved values; they are never used to accept a change (E008).
 
 **Clock** (lone-runner bars; a change is an adjacent lone pair; the chain resets on any non-lone bar)
 

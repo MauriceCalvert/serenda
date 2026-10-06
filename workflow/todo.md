@@ -184,7 +184,7 @@ minor authentic final to `land_3` far more often -- the tenth close alone for 20
 before the 9-8 close, which also lands on 3. Bob heard the minor-third ending as "a question, not a
 full stop". Ruling: calibrate the voicing weights against the corpus, or keep the tenth as an
 authored lighter final (sec 6.2) at its current weight. The readers are kept (gitignored) in the main
-checkout at `output\f0402_measure\` -- `measure_third_clausula.py` is the one to reuse: arrival pitch
+checkout at `output\f0402_measure\` (deleted 2026-10-06) -- `measure_third_clausula.py` is the one to reuse: arrival pitch
 as the cut, never `tCadence.type`, and `tCadence.key` read with `PITCH_CLASS_NAMES`.
 
 ## Shelved (tried hard, failed)

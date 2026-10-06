@@ -806,7 +806,7 @@ than Bach, should bind a constructed countersubject at all.
      subject, or how those demos were built, not the countersubject. Its diagnosis is deferred by his ruling.
    - *Where he chose:* constructed 11, solved 4. Bob's notes-only read had major the other way, solved 7-3.
    - The answers and the unblinded result are in the main checkout's
-     `output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\`.
+     `output\pruned_worktrees\subject-library-repair\step4_line_ab\cs_ab_keys\` (deleted 2026-10-06).
 2. **The leaps are acceptable.** A leapier-than-Bach but non-plunging countersubject is fine for the invention. The
    entry-step gap (#0418) is no longer a blocker; it is a measurement to report.
 3. **The clash rules relax to Bach.** The gate's masked-resolution and exposed-second rules, stricter than Bach's
@@ -1032,7 +1032,7 @@ mostly faulted rows. **The calibration read** (24 bare subjects drawn from the c
 `tools/bob_subject_sheet.py`) was READ on 2026-09-29, non-blocking. Bob developed 3 of the 24 and refused 6 of the 8
 ledger-clean controls, naming METRE first, then seventh-drop restarts, abandoned leading notes, orbiting and
 near-twins. The addendum answered those. His verbatim, key and sheets are in the main checkout's
-`output\subject_quality\calibration\`.
+`output\subject_quality\calibration\` (deleted 2026-10-06).
 
 **The gate (2026-10-01, `subject_quality_first.md` Verification 8).** Bob refused all five bare-subject sheets of
 the re-swept library; he developed 16 of 45 distinct subjects. A same-prompt control on the old library refused
@@ -1047,7 +1047,7 @@ that's the only problem, override bob. bob is not infallible"*:
 
 He passed one piece of five. Every refused piece's pre-change twin failed on the same fault families: the episodes,
 the key plan and the voice-leading. So the piece refusals are inherited, and the re-struck subject is gone from all
-five. Everything is archived in the main checkout's `output\subject_quality\gate\`.
+five. Everything is archived in the main checkout's `output\subject_quality\gate\` (deleted 2026-10-06).
 
 **E1 -- the endings (operator ruling 2026-09-29, `subject_quality_first.md` addendum).** The final degree of a
 LIBRARY subject is drawn from Bach's measured subject endings conditioned on its opening degree, over ALL seven
