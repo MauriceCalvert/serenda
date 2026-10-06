@@ -1,0 +1,5 @@
+## 2026-10-06 (18:32) — R5: woven plans carry no start_offset, overhang or carry
+
+His R5 ("DELETE FOR WOVEN"): a woven plan grants no entry an overhang (entry_planner_spans: the development walk and the peroration gate on `woven`), so EntrySpec.start_offset / overhang / carry stay zero and no episode opens late (EpisodeSpec.start_offset, read by weave_march_plan's windows). The pile's bar layout is untouched. The three fields left PENDING_FIELDS (the contract's protocol); START_OFFSET_IGNORED unlawful.
+
+Screen: the seven stretto-free pieces byte-identical; fugue4 C 1 moves only bars 30-32 (the episode after the bar-30 stretto now follows the plan's levels; one rest-pass breath shifts inside the stretto's run). fugue4 census C 1-24 (run without the machine lock on his word: another session's 9-hour sweep held it): all 19 plannable seeds compose, 0 errors, subjects, exhibitions and stretto delays unchanged. Prediction miss on scale: all 19 moved (I guessed a minority; every fugue4 seed plans 2-4 delayed entries) -- mechanism as predicted. Bob (seeds 4 and 2 beside their pre-change pieces): every class inherited; released. Spec S26.

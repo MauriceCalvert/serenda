@@ -431,7 +431,7 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R2 | THE PLAN'S DELAY | the certified stretto delay binds; the weave plays it or refuses -- BUILT 2026-10-06 (S25) |
 | R3 | WHOLE SUBJECT | a stretto follower completes the subject (#0500 overhang); the breathe_tail head-stretto is unlawful -- BUILT 2026-10-06 (S25) |
 | R4 | MEASURE, THEN REFUSE | build the refusal of a +-1..3 level substitution, count what it refuses on the screen, report before switching it on |
-| R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` not populated on woven plans; the planner fills them for delayed entries and `EpisodeSpec.start_offset` follows them, so this moves plan facts: its own step, screened |
+| R5 | DELETE FOR WOVEN | `start_offset`, `overhang`, `carry` not populated on woven plans; the planner fills them for delayed entries and `EpisodeSpec.start_offset` follows them, so this moves plan facts: its own step, screened -- BUILT 2026-10-06 (S26) |
 | R6 | SOFT GUIDE | `apex_above` is a guide for fugue4's home-apex parts: ABOVE_APEX_HOME LAWFUL (BUILT) |
 | R7 | KEEP THE THIRD | a PAC's I sounds its third; `chord_support` may not rest through the arrival |
 | R8 | NOT ON THE SUBJECT | demud never lifts a subject-statement (or stamp) note; LIFT_THEMATIC unlawful |
@@ -1173,3 +1173,62 @@ stamped filler figure, floorless cadences, the plunging top line, a crowded regi
 late entry now sits; the late entry itself is not faulted) -- each class in the old read. One note for his ear, not
 a released fault: the bar-28 stretto now sounds his R2 delay of 1/8, an octave canon a quaver apart, which the reader
 hedges (low-medium) may read "as a stammered doubling" rather than two entries. **RELEASED.**
+
+## 26. R5 -- `start_offset`, `overhang`, `carry` not populated on woven plans (2026-10-06, night; his "DELETE FOR WOVEN")
+
+**Where they come from.** One grant: `entry_planner_build.entry_handoff` gives a DELAYED entry (a stretto, a mirror
+stretto) an `overhang` and `carry` wherever `may_overhang` holds -- `entry_planner_spans`' development walk
+(`slide_chain_admissible`) and its peroration entry. That overhang SLIDES the next development entry
+(`EntrySpec.start_offset`, via the walk's `slides`) or the following episode (`EpisodeSpec.start_offset`,
+`episode_planner_build._entry_overhang_into`). On the woven path the weave reads none of the entry fields (they are
+R5's pending fields in `woven_plan_fields`), but `weave_march_plan.march_windows` reads `EpisodeSpec.start_offset`:
+an episode's window opens that late, and only a march chunk wholly inside it takes the plan's copy levels.
+
+**Design.** On a woven plan neither gate grants an overhang (`woven` reaches `_append_development_entries` and
+`_append_peroration_entry`), so `overhang` and `carry` stay zero, no entry is slid, and no episode opens late. The
+pile's bar layout (`pile_waves`) is untouched: R5 deletes the fields, not the form. The three entry fields leave
+`PENDING_FIELDS` (now empty on every woven plan, the contract's case (b)); START_OFFSET_IGNORED becomes UNLAWFUL, its
+producer the planner's gate. Every non-woven plan is unchanged (the gate reads `woven`).
+
+**Registered prediction (screen `r26` against `r25b`; the fugue4 census against `f4_C_s25b`).**
+- Every piece with no planned stretto byte-identical (no delayed entry, so nothing was ever granted): invention C 1,
+  sinfonia C 1, organ_trio C 1 / C 2 / C 5 / C 6, trio_sonata C 2; non-woven genres untouched by construction.
+- A stretto piece moves only in the march chunks of an episode that FOLLOWS a stretto: its window now opens at the
+  bar line, where the stretto step's gap fill already starts the march, so a first chunk that took the parity
+  backstop may now take the plan's levels. AND (found reading `entry_planner_build` before the build) the planner
+  judges each delayed candidate -- its delay, register and lead drop -- by rendering it with the BLOCK renderer, which
+  with no overhang granted breathes the follower at the bar; so a woven stretto's planned DELAY may change where a
+  shorter delay's breathed render passes the planner's gate first. The weave reads that delay (R2), so such a stretto
+  moves wholesale. Expect a minority of fugue4 seeds to move, at their strettos and the episodes after them.
+- 0 errors; no START_OFFSET_IGNORED line; every compose under three minutes; the contract test (`woven_plan_contract`)
+  passes with the three fields gone from PENDING_FIELDS.
+- Hard stops: a stretto-free piece moving; a note moving outside an episode that follows a stretto; an error.
+
+**Built and composed once.** The registry: the three fields LEFT `PENDING_FIELDS` (the contract's own protocol: its
+strict xfail XPASSed once they were no longer populated), so a populated one on a woven plan is an unrecorded
+whitelist breach (`woven_plan_contract_test.check_r4_refuses_a_non_zero_offset_unrecorded_r5`); START_OFFSET_IGNORED
+unlawful. Screen `r26` against `r25b`: the seven stretto-free pieces byte-identical; fugue4 C 1 moves bars 30-32
+only: the episode after the bar-30 stretto now takes the plan's copy levels (its bar-32 chord_not_stated report
+gone), and one breath of the rest pass moves inside bar 30's subject run (G3 -> F3 keeps the clip), the rest pass
+dividing a cell that runs from the stretto into the episode -- a whole-surface pass my "outside an episode" stop had
+not counted. Census `f4_C_r5b` (single-worker processes, 16 at a time, BLAS threads capped -- the machine lock held
+by another session's 9-hour sweep, run on his word): all 19 plannable seeds compose, 0 errors, no stretto or R5
+deviation, every subject and every exhibition (treatments and delays) unchanged -- the planner's judge chose the same
+delays.
+
+**Prediction miss: ALL 19 seeds moved (29-189 `.note` lines), not "a minority".** The mechanism is the predicted
+one -- moves at and after the strettos, plus upstream blocks the search backtracked through (seed 16 bars 9 and 13) --
+but every fugue4 seed plans two to four delayed entries, each of which used to open the episode after it late, so
+every seed had a window to move. I estimated the prevalence without counting it. No code changed in response.
+
+**Bob (blind; fugue4 C seeds 4 and 2, each beside its `f4_C_s25b` piece): NOT FIT before and after, every class
+inherited.** Seed 4 (moved bars 18-39): collisions, register cliffs, the static form, repeated notes, the weak cadence
+at bars 24-25 and the bar-40 parallels are the old read's too (the bars 9-15 churn did not move); one new instance in
+the moved bars -- the top two players fused into one line doubled at the octave at bars 38-39, round the peroration
+stretto -- whose class (octave doubling into the close) the old seed 2 shows at bars 37-38 and the old seed 4 as
+unison fusion at bars 13-15. Seed 2 (moved bars 15-25, 36-37): the key cut at 19-20, collisions, doubled leading
+tones leaping away, unresolved dissonance, the clipped ending, the leaderless episodes and the bar-35 stretto heard
+"as a stammer" are all the old read's; the old consecutive octaves into the cadence (bars 37-38) are not named in the
+new. **RELEASED.** For his ear, as at S25: a stretto at his R2's short delay (1/8, an octave canon a quaver apart)
+reads to Bob as an echo or a stammer (seed 2 bar 35, seed 3 bar 28) -- the delay is the plan's, certified by the
+library.

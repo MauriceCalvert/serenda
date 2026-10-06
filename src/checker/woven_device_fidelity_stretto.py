@@ -32,8 +32,8 @@ STRETTOS: frozenset[str] = frozenset({"stretto", MIRROR})
 
 
 def entry_onset(inp: FidelityInput, bar: int) -> Fraction:
-    """The 1-based *bar*'s line: where a planned entry's lead attacks (the weave does not honour ``start_offset``
-    today -- START_OFFSET_IGNORED, R5)."""
+    """The 1-based *bar*'s line: where a planned entry's lead attacks (a woven plan carries no ``start_offset``: his
+    R5, plan_fidelity_spec.md S26)."""
     return (bar - 1) * inp.bar
 
 

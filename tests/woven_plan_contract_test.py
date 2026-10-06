@@ -100,12 +100,13 @@ def check_r4_admits_the_dominant_prep_device() -> None:
 
 
 @pytest.mark.parametrize("field", ["carry", "start_offset", "overhang"])
-def check_r4_pins_a_non_zero_offset_pending_r5(field: str) -> None:
+def check_r4_refuses_a_non_zero_offset_unrecorded_r5(field: str) -> None:
+    """His R5: a woven plan carries no start_offset / overhang / carry (the fields left PENDING_FIELDS), so one
+    populated is an unrecorded breach of the whitelist."""
     entry = replace(faithful_plan().entries[2], **{field: Fraction(1, 8)})
     plan = _plan(entries=[*faithful_plan().entries[:2], entry])
     found = [b for b in _of("R4", _check(plan=plan)) if b.detail.startswith(f"EntrySpec.{field}")]
-    assert [(b.member, b.status, b.bar) for b in found] == [
-        (Deviation.START_OFFSET_IGNORED, BreachStatus.PENDING, 3)]
+    assert [(b.member, b.status, b.bar) for b in found] == [(None, BreachStatus.UNRECORDED, 3)]
 
 
 def check_r4_pins_the_episode_pair_pending_r18() -> None:

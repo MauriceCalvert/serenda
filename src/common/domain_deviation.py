@@ -114,7 +114,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.EPISODE_EMPTY: Unlawful("weave_fragen_pass.fragen_pass (fallbacks are illegal, 2026-10-05)"),
     Deviation.DELAY_RECHOSEN: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R2, 2026-10-05)"),
     Deviation.HEAD_STRETTO: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R3, 2026-10-05)"),
-    Deviation.START_OFFSET_IGNORED: Pending("R5"),
+    Deviation.START_OFFSET_IGNORED: Unlawful("entry_planner_spans._append_development_entries (a woven plan carries no "
+                                             "start_offset, overhang or carry: his R5, 2026-10-05)"),
     Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SUPPORT_REST: Pending("R7"),
     Deviation.THIRDLESS_I: Unlawful("weave_stamp.stamp_candidates (a PAC's I keeps its third: his R7, 2026-10-05)"),

@@ -241,8 +241,11 @@ def _append_development_entries(
     development: DevelopmentPlan,
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
+    woven: bool = False,
 ) -> tuple[int, ExhibitionLedger]:
     """Development: one entry per CAUSE, in bar order.
+
+    *woven*: no entry is granted an overhang (his R5), so none is slid and no episode opens late.
 
     Every entry is there because the music put it there -- a key arrival to establish, a panel to
     depart from or land on, the exhibition's pile, or the imitative fabric's own trade
@@ -285,7 +288,7 @@ def _append_development_entries(
             ),
         )
         start_offset: Fraction = slides.get(cause_entry.bar, Fraction(0))
-        may_overhang: bool = slide_chain_admissible(
+        may_overhang: bool = not woven and slide_chain_admissible(   # R5: a woven plan carries no overhang
             bar=cause_entry.bar, entry_bars=entry_bars,
             movable_bars=movable, immovable_bars=immovable,
         )
@@ -364,6 +367,7 @@ def _append_peroration_entry(
     voice_count: int,
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
+    woven: bool = False,
 ) -> ExhibitionLedger:
     """Peroration: the RECAP entry, ending DOMINANT_PREP_BARS_FINAL bars before the final cadence
     begins, leaving the episode the harmonic grid turns into the dominant preparation of the close
@@ -406,7 +410,7 @@ def _append_peroration_entry(
         # holds them and `cadence_bars` the close (#0500). Nothing after it is the development's
         # to enter late -- what follows is the close -- so there is no chain to walk here and
         # #0526's slide never reaches this span. The rule is the one #0500 shipped, unchanged.
-        may_overhang=(pero_bar + entry_bars) not in frozenset(taken | set(cadence_bars)),
+        may_overhang=not woven and (pero_bar + entry_bars) not in frozenset(taken | set(cadence_bars)),   # R5
         local_key=key_at_bar(key_journey=key_journey, bar=pero_bar),
         lead_voice=lead_voice,
         treatment=treatment,

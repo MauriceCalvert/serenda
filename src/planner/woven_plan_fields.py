@@ -34,7 +34,6 @@ class PendingField:
 
 _DEAD: str = "a dead plan field: deleted from the woven plan or given a reader (spec S12)"
 _BLOCK: str = "a block-path EpisodeSpec field the weave never reads (spec S7)"
-_R5: PendingField = PendingField("R5", Deviation.START_OFFSET_IGNORED, "the weave lays no #0500 overhang/slide/carry")
 
 # "Class.field" -> the module (dotted, under src/) that reads the field on the woven path.
 WOVEN_READERS: dict[str, str] = {
@@ -101,7 +100,8 @@ PENDING_FIELDS: dict[str, PendingField] = {
     "FormalPlan.rotation_owners": PendingField("R10", None, "a hard per-turn owner (R10/R18)"),
     "DramaturgicArc.climax_bar": PendingField("R11", None, "arc.climax_bar has no consumer"),
     "EntrySpec.register": PendingField("S7", None, "the weave seats by part homes, never the entry's register"),
-    "EntrySpec.overhang": _R5, "EntrySpec.start_offset": _R5, "EntrySpec.carry": _R5,
+    # EntrySpec.overhang / start_offset / carry left this list with his R5 (2026-10-05, spec S26): DELETED for woven
+    # plans, the planner grants a woven entry no overhang, so they are empty (case (b)).
     "EpisodeSpec.lead_voice": PendingField("R18", Deviation.UNREAD_EPISODE_PAIR, "FRAGEN draws its own roles"),
     "EpisodeSpec.follower_voice": PendingField("R18", Deviation.UNREAD_EPISODE_PAIR, "FRAGEN draws its own roles"),
     **{f"EpisodeSpec.{name}": PendingField("S7", None, _BLOCK) for name in (
