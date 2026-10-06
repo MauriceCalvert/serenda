@@ -1873,3 +1873,22 @@ call): (1) STEPWISE by default -- a walk whose half bar is a scale toward the ne
 THINNING: a run part rests (Bach: a part rests >= 2 beats in .25-.48 of three-voice episodes), so the episode is not
 three parts running; (3) the trios' plans and shared-register pairs (the dry run's 11/30 and 5/8); (4) search time on
 3-bar episodes, which only the upper-plan count and the walk's distributed laws still drive.
+
+#### 8.13.14 HIS EAR: APPROVED -- the line reopens (2026-10-06)
+
+**His verdict on `d:\downloads\serenda\fragen_blocks\`: "fragen_blocks approved except BLOCKS_fugue4_C_1 the same old
+problem: strange rest in bar 19."** Approved: `BLOCKS_sinfonia_C_1` (S8.12.4) and every walking-bass render --
+`WALK_sinfonia_C_1`, `WALK2_sinfonia_C_1`, `WALK2_fugue4_C_1`, `WALK3_sinfonia_C_1`, `WALK3_fugue4_C_1`. Refused:
+`BLOCKS_fugue4_C_1` only, for the bar-19 rest he had already named -- the S8.12 prototype's gap before the first
+half-bar line of an episode that starts a quaver in (S8.12.4); the walk's lead-in (each part begins where its own
+material ends, S8.13.1) cured it in every WALK render.
+
+**What this overrules.** S8.13.13 stopped the line on Bob's three NOT FIT reads; Bob judges correctness, his ear
+judges taste and releases the music (the operator may overrule anything, way_of_working item 4). The stop is LIFTED:
+the walking bass under a two-line block is his approved episode texture for fugue4 and the sinfonia. S8.13.13's
+analysis stands as the improvement list, not as a refusal: stepwise motion as the default (Bob's praised spans are
+scales), thinning run parts, the trios (dry run 11/30, 5/8), and 3-bar search time.
+
+**Next (his call on order):** (1) the ENGINE -- the prototype's construction (`tools/fortspinnung/walk_*`) moved into
+the weave as the planned episodes' filling for fugue4 and the sinfonia, replacing the march there, with its tests;
+(2) search time on 3-bar episodes (his "tens of seconds"); (3) the trios.
