@@ -26,6 +26,7 @@ from common.constants import (
     VALID_ARCHETYPES,
     VALID_INVERSION_STEPS,
     VALID_STRETTO,
+    WEAVE_LINE_COUNT,
 )
 from common.domain import (
     CadenceSpec,
@@ -61,6 +62,8 @@ from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
 from brief.brief_slice import slice_name
+from brief.brief_voice_count import thematic_voices_of, voice_count_of
+from imitative.imitative_journey_order import woven_transitions
 from brief.brief_resolver_subject_length import is_long_subject
 from imitative.imitative_journey import (
     LONG_SUBJECT_ROUTE_LENGTHS,
@@ -194,6 +197,10 @@ class ImitativeModel(CompositionModel):
             route_lengths=(LONG_SUBJECT_ROUTE_LENGTHS if is_long_subject(merged=merged)
                            else ROUTE_LENGTHS),
             shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
+            # The woven genres (a three-line frame) order their route by Bach's key-area transitions (S30): no
+            # iii -> v, no V -> IV; every two-line genre keeps the dwell order.
+            transitions=woven_transitions()[mode_key] if thematic_voices_of(
+                merged=merged, voice_count=voice_count_of(merged=merged)) >= WEAVE_LINE_COUNT else None,
         )
 
     def emit_warnings(

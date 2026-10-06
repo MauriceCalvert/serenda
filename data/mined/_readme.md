@@ -45,6 +45,11 @@ woven piece. Its tool refuses to write unless its read reproduces the sinfonias'
 one constant folded root step, bar and half bar, tHarmony) in the organ trio sonatas, the trio sonatas and the four-voice
 WTC fugues, with how often consecutive runs share a step; READ LIVE by `planner.episode_sequence_draw` (the woven genres'
 `episode_sequences`), so regenerating it moves every fugue4, organ trio and trio sonata.
+`woven/journey_transitions.yaml` (`tools/mine_journey_transitions.py`, 2026-10-06) counts J. S. Bach's key-area
+TRANSITIONS (`tKeyArea`, run-collapsed, as Roman numerals of the home key) per home mode over the woven genres' kin
+(preferred sinfonias, fugues and trios of 3-4 actuators); READ LIVE by `imitative.imitative_journey_order` to order a
+woven piece's development route (plan_fidelity_spec.md S30), so regenerating it moves every fugue4, organ trio and
+trio sonata.
 `nvoice/` is the N-voice prelude design's S0 measurement home (`docs/Tier3_Design/prelude_voices.md`
 §10), one folder per topic, each with a `provenance.json` holding the corpus stamp and its populations
 as (catalog, number, ordinal) triples; `nvoice/populations/` is written by `tools/nvoice_corpus.py` and records each pinned population's

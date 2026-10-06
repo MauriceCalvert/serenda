@@ -88,7 +88,8 @@ def _hook_arguments(hook: str) -> dict:
                        "scoring": token, "metre": (3, 4), "templates_path": Path("templates"),
                        "inversion_interval": 7, "cadence_rng": token, "tracer": token},
         "build_spans": {"brief": brief, "pair": token, "scoring": token, "arc": token, "cadences": [],
-                        "key_journey": [(1, "C")], "total_bars": 22, "content_rng": token, "tracer": token},
+                        "key_journey": [(1, "C")], "total_bars": 22, "content_rng": token, "tracer": token,
+                        "register_frame": None},
     }[hook]
 
 
@@ -117,7 +118,9 @@ def check_the_form_forwards_each_hook_unchanged_to_the_engine_its_genre_names(
     monkeypatch.setitem(ENGINES, stub.name, stub)
     arguments: dict = _hook_arguments(hook)
     assert getattr(SoloLineModel(), hook)(**arguments) == f"{hook} answered"
-    assert stub.calls == [(hook, arguments)], f"{hook} reached the engine as {stub.calls}"
+    # A solo line draws no register frame (KB3.6a frames N-voice parts): the Form takes it and forwards the rest.
+    forwarded: dict = {k: v for k, v in arguments.items() if k != "register_frame"}
+    assert stub.calls == [(hook, forwarded)], f"{hook} reached the engine as {stub.calls}"
 
 
 @pytest.mark.parametrize("named", [None, "", _UNKNOWN])

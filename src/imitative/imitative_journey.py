@@ -20,6 +20,9 @@ How the draw stays honest:
   * every development route of the corpus-typical length -- and one shorter, for seed variety --
     is enumerated, KEPT only if the mode-balance guard admits it, and seed-picked weighted by its
     tokens' dwell (geometric mean, so length is not penalised);
+  * a route's ORDER is its dwell rank, highest first -- except for the woven (three-line) genres, whose order is
+    the one Bach's key-area transitions attest (`imitative_journey_order`; plan_fidelity_spec.md S30: no iii -> v,
+    no V -> IV), a set with no attested order being no route;
   * A005: seeded, deterministic per (seed, salt);
   * L030 no-fallback: if the mined alphabet admits no guard-passing route, throw -- never degrade.
 """
@@ -37,6 +40,7 @@ from common.constants import MINED_DIR
 from planner.journey_mode_balance import keeps_home_mode_dominant
 from planner.key_planner_journey_shape import HISTORICAL_SHAPE, JourneyShape
 from planner.key_journey_resolver import ROMAN_OFFSETS
+from imitative.imitative_journey_order import Transitions, attested_order
 
 INVENTION_JOURNEY_PATH: Path = (
     MINED_DIR / "inventions" / "invention_journey.yaml"
@@ -137,6 +141,7 @@ def draw_route(
     salt: int,
     route_lengths: tuple[int, ...] = ROUTE_LENGTHS,
     shape: JourneyShape = HISTORICAL_SHAPE,
+    transitions: Transitions | None = None,
 ) -> list[str]:
     """The full Roman-numeral journey `exposition + development + closing tonic`, its development
     areas dwell-weighted-drawn from the mined alphabet and its home mode kept dominant.
@@ -145,7 +150,9 @@ def draw_route(
     areas), keeps only those the guard admits, and seed-picks one weighted by the geometric mean
     of its tokens' dwell. Throws (L030) if the mined alphabet admits no guard-passing route.
     `shape` is the placement the executor will give the journey, so the guard measures the bars
-    the piece will actually spend in each mode."""
+    the piece will actually spend in each mode. `transitions` (the woven genres', S30): each drawn set is ordered by
+    Bach's key-area transitions instead of by dwell rank, and a set no order of which they attest is no route
+    (`imitative_journey_order.attested_order`); None keeps the dwell order (every two-line genre)."""
     assert home_mode in _MODES, f"home_mode must be one of {_MODES}; got {home_mode!r}"
     assert route_lengths and all(size in _LENGTH_PRIOR for size in route_lengths), (
         f"route lengths {route_lengths} must each carry a length prior {sorted(_LENGTH_PRIOR)}")
@@ -162,7 +169,12 @@ def draw_route(
         # surviving as a cheap same-mode anchor.
         admissible: list[tuple[float, list[str]]] = []
         for combo in itertools.combinations(tokens, size):
-            development: list[str] = sorted(combo, key=lambda t: alphabet[t], reverse=True)
+            development: list[str] | None = sorted(combo, key=lambda t: alphabet[t], reverse=True)
+            if transitions is not None:
+                development = attested_order(areas=development, before=exposition_labels[-1], tonic=tonic,
+                                             table=transitions)
+            if development is None:
+                continue
             journey: list[str] = list(exposition_labels) + development + [tonic]
             if keeps_home_mode_dominant(
                     journey_labels=journey, home_mode=home_mode, shape=shape):

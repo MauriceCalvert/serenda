@@ -1372,3 +1372,64 @@ episode, `episode_planner_build`). That is a second design against a mismatch of
 episodes' sequence steps), not a seat tweak; under the hard stops it is not attempted in this session. Recorded for
 his reading: R11 needs the episode planner to read the arc (climbing episodes toward the climax, falling after), with
 the entry seats following -- design work of its own.
+
+## 30. The form faults Bob hears in every woven piece -- diagnosed against the corpus (step 6, 2026-10-06, night)
+
+Each fault of S20's list read against Bach before any design (`data/mined` first, `canonical.db` second; the
+scripts in the session scratchpad, numbers here):
+- **The clipped ending** (tonic on beat 3, half a bar, the top still turning) is Bach's own: the woven final is a
+  RETRIEVED Bach final (`cadence_final_draw.draw_retrieved_final`), and of his 166 4/4 finals in
+  `data/cadences/bach_finals.json` the closing bass arrives on beat 3 for half a bar in 51 (on the downbeat in 76),
+  the top voice still moving after it in 26. Ours: beat 3 in 27 of 54, the downbeat in 22. Bach precedent: discounted.
+- **The last third replaying the opening**: 6.5% of our last-third part-bars (>= 4 attacks) repeat an earlier bar of
+  the same part note for note, none a whole bar; Bach's sinfonias and fugues 4.5% (his sinfonias 4.2%). Same order:
+  his practice, discounted.
+- **The pedal never leading after bar 8**: the organ trios' pedal leads 22 of 160 post-exposition entries, 2.9% of
+  body bars, Bach's 4.5% (the formation's census): the same order; single pieces vary. Not a defect.
+- **The key change at bars 19-20 with no pivot (E minor -> G minor)**: NOT Bach's. The development route draws a SET
+  of key areas from the inventions' alphabet and orders it by DWELL rank (`imitative_journey.draw_route`), so an area
+  can follow one Bach never leaves for it. Bach's key-area transitions (`tKeyArea`, run-collapsed, 67 major-key
+  sinfonias / fugues / trios, 1,138 transitions): iii -> v 0, V -> IV 0, VI -> I 0, V -> VI 1, ii -> iii 1; our census
+  journeys take them in 3, 7, 3, 3 and 2 of 54 pieces. (Bach visits the minor dominant in 3 of 50 major movements,
+  entered from ii or vi, never from iii.)
+
+**S30 design (the key jolt).** `tools/mine_journey_transitions.py` mines Bach's transitions over the woven genres'
+kin (preferred sinfonias, fugues and trios of 3-4 actuators: 54 movements) into
+`data/mined/woven/journey_transitions.yaml`; for a THREE-LINE frame (the woven genres, as S21 scopes) `draw_route`
+keeps a drawn set's dwell order where Bach's transitions attest its chain end to end (exposition's last area ->
+development -> tonic), reorders it to the best-attested order where not, and drops a set no order of which is
+attested (`imitative_journey_order.attested_order`). Every two-line genre passes no table: byte-identical.
+Distribution over seeds 1-200 (the draw alone): minor routes unchanged (every one attested); major 34 -> 16 distinct
+routes, the common ones kept (I-V-V-vi-I, I-V-V-ii-I, I-V-V-iii-I, I-V-V-vi-IV-I ...), the dropped ones the V -> IV
+routes (16 seeds) and the rest with an unattested step.
+
+**Registered prediction (the census against `nodes_s28`).** invention C 1 byte-identical; every woven seed whose
+journey is unchanged byte-identical, every one whose journey changes moved wholesale -- the pick renormalises over the
+admitted routes, so seeds with an attested route may move too (the census measures how many); no census journey
+contains iii -> v, V -> IV, VI -> I, V -> VI or ii -> iii; 0 errors. Hard stops: the invention moving; an error; a
+woven route with an unattested step; a journey draw that throws (no admitted route).
+
+**S30 results (census `output/fragen/census_s30` against `nodes_s28`, same library both sides).** As predicted:
+invention C 1 byte-identical; 34 woven pieces identical, 20 moved (each with a changed journey); 0 errors; no census
+journey takes an unattested step -- the major routes are I-V-vi-I 12, I-V-ii-I 11, I-V-vi-ii-I 11, I-V-vi-iii-I 10,
+I-V-iii-I 5, I-V-ii-IV-I 3, I-V-vi-IV-I 2, none through v. (Invention seed 3's refusal is the planner wall it had
+before S30; the invention passes no table.)
+
+**Bob (blind, three reads; trio_sonata C 2 before (TO) and after (TN), organ_trio C 2 after (ON); both C 2 journeys
+C-G-G-Em-Gm-C -> C-G-G-Am-Em-C).** All three NOT FIT. Attributed:
+- **Cured:** TO's fault 2, "bar 19 lands squarely in E minor, bar 20 opens with a bare G4/Eb5 ... E minor moves to
+  G minor by chromatic shift", is named in neither new read: the jolt is gone with the iii -> v step.
+- **Inherited (both versions name the class):** the flutes / manuals colliding on unisons and seconds (TO 1, TN 2,
+  ON 7); the last third replaying bars 3-4 (TO 3, TN 3, ON 1); episodes circling a two-bar loop (TO 4, TN 4, ON 6);
+  the octave doubling of the top line (TO 5, TN 1/7); the return entered with no dominant (TO 2's 28-29 "G minor
+  cadence, then C major with no preparation", TN's 28-29 E minor -> C); the clipped ending (TO 7, TN 5, ON 4 --
+  Bach's, S30 above); the flute's C4 (TO 9, TN 8).
+- **New in name, of an inherited class:** ON's "E minor promised twice and dropped" (bars 23-27, a dominant of iii
+  turned to G) and TN's minor-ninth rubs over the bass on beat 4: the substitute walk's surface, the same classes as
+  TO 6's unresolved leading notes; neither is a journey effect (the route is Bach-attested: vi -> iii 8, iii -> I 7).
+Released on the cure: the named jolt is gone, nothing new is of a new class.
+
+**Remaining form faults (not built here):** the replayed last third -- 6.5% vs Bach's 4.5% by the per-part-bar count,
+but Bob hears whole three-bar loops (ON bars 32-36); the count above does not see a loop of SHIFTED parts, so it is
+re-measured as a whole-texture loop before any design. The return with no dominant prep. Both wait for the
+countersubject re-sweep's promotion (his gate in `_prompts/continue_plan_fidelity.md`): every screen reads the frames.
