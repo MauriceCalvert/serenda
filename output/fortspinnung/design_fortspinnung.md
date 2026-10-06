@@ -1846,3 +1846,30 @@ table and 8.13.1-8.13.6 differ, THIS TABLE RULES.
   build targets, 11/13) got ONE more round on Bob's two named faults (S8.13.12), then a final read.
 - **The fault reader** runs the piece checker ONCE per read (the gate's selection taken from the same call) and
   memoises the context's faults: four checker runs a walk node became one (fugue4: 0.2 s a node -> ~0.05 s).
+
+#### 8.13.13 Verdict -- the walking bass under a block STOPS here (2026-10-06, unattended under his goal)
+
+**The last round** (S8.13.12; `WALK3_fugue4_C_1`, `WALK3_sinfonia_C_1` in `d:\downloads\serenda\fragen_blocks\`; 0
+errors each; fugue4 5/7 episodes walked, the sinfonia 4/6, the rest kept the march): Bob, blind, NOT FIT both. The
+landing formula he named is gone. The bass: sinfonia 17-18 "walks: the best span", 14-15 walks ("the honest walking
+bass"), 11-12 goes somewhere "by striding broken chords", 5-6 goes around; fugue4 23-26 somewhere, 6-8 walks then
+circles, 10-12 "jumps from chord root to chord root ... octave leaps", 19-21 around (G2 back to G2), 28 "a leap every
+eighth". New and introduced: in the sinfonia "everyone busy at once" (5-6, 17-18: the runs keep three parts running).
+His top faults in both pieces are inherited (the material's octave-fused subject/countersubject, the plan's replayed
+last third, ten bars in one key, the tritone head of a sharpened entry, the clipped close).
+
+**Why it stops.** Three Bob rounds moved the bass from circling (S8.12.4) to going somewhere in about half the
+episodes, but every round he names it LEAPING where it should walk, and the cause is now plain: the laws make the
+leap the easy lawful path -- N3 demands a leap every bar, GS1 five distinct pitches a half bar, GS2 a seat move every
+bar, and Bach's pooled figures are two thirds leaps (606: .67 hold a leap of a fourth or more). Every span Bob praised
+is a SCALE ("C2 D2 E2 F#2 G2", "leap-up, step-down pairs", "B-A-G-F#"). With the registered dry run's hard stop
+(53%, S8.13.12 record) and his "tens of seconds" met only for 2-bar episodes, the line stops as registered; nothing is
+patched further.
+
+**What stands (on master):** the design S8.13 with its two critique rounds; the prototype `tools/fortspinnung/walk_*`;
+the measured facts above; his Q-W1 (the organ trio rests the last beat). **What a next design must answer** (his
+call): (1) STEPWISE by default -- a walk whose half bar is a scale toward the next seat, a leap only AT a harmony change
+(S8.4's "leaps at the harmony and steps between", never N3's leap-every-bar), Bach's steps .33-.65 as the read; (2)
+THINNING: a run part rests (Bach: a part rests >= 2 beats in .25-.48 of three-voice episodes), so the episode is not
+three parts running; (3) the trios' plans and shared-register pairs (the dry run's 11/30 and 5/8); (4) search time on
+3-bar episodes, which only the upper-plan count and the walk's distributed laws still drive.
