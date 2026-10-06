@@ -236,7 +236,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | periodic | metric gait / binary phrasing | ✅ | `composition_model/periodic.py` |
 | variation | fixed ground / fresh surface | ⬜ | **deleted at D3** (vm_migration.md S5.6a records its restore line) |
 | cantus_variation | a GIVEN tune stated whole / a fresh setting each time | ✅ | `composition_model/cantus_variation.py` -- the `partite` genre (partite_genre.md) |
-| sectional | block contrast & return | ⬜ | — (design notes: toccata_notes.md, fantasia_notes.md) |
+| sectional | block contrast & return | ⬜ | **deleted at T1**; the toccata redesigns it from measurement (toccata.md S5; the archived toccata_notes.md grammar is refuted there, S2.2) |
 | ritornello | recurring frame / travelling episodes | ⬜ | **CUT 2026-09-02** (rename_hygiene.md Phase 3): no genre ever selected it and its `src/grammar/` engine had no other consumer, so the Form, its grammar engine and `data/grammars/ritornello/` were removed entire. Design survives in bwv1054_genre.md / bwv1054_grammar.md for a future rebuild |
 
 ### 5.2 Idioms (surface manners)
@@ -259,7 +259,7 @@ Status legend: ✅ **built & reachable from `compose.py`** · 🟡 **partial**
 | Occasion | group | default Form | legal Forms | typical / default Idiom | status | note |
 |---|---|---|---|---|---|---|
 | prelude | free | figuration | figuration, sectional | seed-draw (brisé / fortspinnung / walking / chromatic) | ✅ | the multi-idiom container |
-| toccata | free | sectional | sectional, figuration | passaggi + chordal + fortspinnung | ⬜ | needs sectional; toccata_notes.md |
+| toccata | free | sectional | sectional, figuration | passaggi + chordal + fortspinnung | ⬜ | DESIGN 2026-10-06: toccata.md (measured section grammar; T1 = the opening, a passaggio with struck chords) |
 | fantasia | free | sectional | sectional | **mixed per-section** (fortspinnung *pops up*) | ⬜ | the operator's per-section case; fantasia_notes.md |
 | invention | imitative | imitative | imitative | dialogue/motivic | ✅ | answer at the octave (`answer_interval: 8`) |
 | fugue | imitative | imitative | imitative | dialogue + episode-fortspinnung | ✅ | preset `fugue`; answer at the fifth |
