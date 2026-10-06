@@ -6,6 +6,7 @@
 
 from dataclasses import dataclass, field
 from fractions import Fraction
+from common.domain_part_homes import NO_HOMES, PartHomes
 from common.domain_break_plan import BreakPlan
 from common.domain_breath_plan import BreathPlan
 from common.domain_line_note import LineNote
@@ -123,3 +124,7 @@ class FormalPlan:
     # order, written by `planner.episode_lines` on the imitative block path and emitted by the compose's renderer.
     # Empty for every plan with no episode and for a woven plan, whose weave lays its episodes itself.
     episode_lines:      tuple[EpisodeLine, ...] = ()
+    # The piece's DRAWN part homes (planner.part_home_draw, keyed on the brief's seed), drawn once where the plan is
+    # finalised and read off the plan by every stage (his R16, 2026-10-05: STORED ON THE PLAN; plan_fidelity_spec.md
+    # S27). Empty on a scoring with no formation and on every formation whose parts draw no home.
+    part_homes:         PartHomes = NO_HOMES

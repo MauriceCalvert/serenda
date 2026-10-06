@@ -20,7 +20,7 @@ from common.constants import FULL_MIDI_RANGE
 from common.domain import (
     DramaturgicArc, EntrySpec, FormalPlan, GeneratedSubjectPair, HarmonicGrid, Note, SubjectZones,
 )
-from common.domain_part_homes import PartHome, PartHomes
+from common.domain_part_homes import NO_HOMES, PartHome, PartHomes
 from weave.weave_complex import from_pair, pair_material
 from weave.weave_deployed import DeployedStretto
 from common.domain_realisation_entry import WovenRecord
@@ -103,8 +103,19 @@ class _Lines:
 
 @dataclasses.dataclass(frozen=True)
 class _PlanOf:
-    """A stand-in plan: the pair it was planned for."""
+    """A stand-in plan: the pair it was planned for, and the homes every plan carries (his R16: on the plan)."""
     pair: GeneratedSubjectPair
+    part_homes: PartHomes = NO_HOMES
+
+
+@dataclasses.dataclass(frozen=True)
+class _Named:
+    """A stand-in plan compose built for the drawn pair: a name, and the homes it carries."""
+    name: str
+    part_homes: PartHomes = NO_HOMES
+
+
+_DRAW0: _Named = _Named("draw 0 plan")
 
 
 def _replan(planned: list[GeneratedSubjectPair]):
@@ -134,7 +145,6 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
     stamped: list[object] = []
     redraws = iter(draws[1:])
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: next(redraws))
-    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
 
     def realise(*, pair, scoring, plan, homes, stamps):
         woven.append((pair, plan))
@@ -145,7 +155,7 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: stamped.append(plan) or ())
     tracer: _Lines = _Lines()
     played, plan, strettos, _record = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan="draw 0 plan", first=0, replan=_replan(planned), pair=draws[0], scoring=None, model=None,
+        brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=_replan(planned), pair=draws[0], scoring=None, model=None,
         all_notes=[], tracer=tracer)
     assert strettos == (), strettos
     return _Run(played, plan, woven, planned, stamped, tracer.lines)
@@ -172,8 +182,8 @@ def check_a_different_subject_after_a_refusal_is_woven(monkeypatch) -> None:
 def check_each_substitute_is_woven_against_its_own_plan_and_returns_it(monkeypatch) -> None:
     first, second, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
     run = _substitute(monkeypatch, [first, second, plays], plays)
-    assert run.woven == [(first, "draw 0 plan"), (second, _PlanOf(second)), (plays, _PlanOf(plays))], run.woven
-    assert run.stamped == ["draw 0 plan", _PlanOf(second), _PlanOf(plays)], "each plan's own cadences are stamped"
+    assert run.woven == [(first, _DRAW0), (second, _PlanOf(second)), (plays, _PlanOf(plays))], run.woven
+    assert run.stamped == [_DRAW0, _PlanOf(second), _PlanOf(plays)], "each plan's own cadences are stamped"
     assert run.plan == _PlanOf(plays), "the plan that comes back is the one that played"
 
 
@@ -201,7 +211,6 @@ def _refusing(refuses: GeneratedSubjectPair, error: Exception, planned: list[Gen
 
 def _run_refusing(monkeypatch, draws, plays, replan):
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer, it=iter(draws[1:]): next(it))
-    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
     woven: list[GeneratedSubjectPair] = []
 
     def realise(*, pair, scoring, plan, homes, stamps):
@@ -210,7 +219,7 @@ def _run_refusing(monkeypatch, draws, plays, replan):
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
     played, plan, _s, _r = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan="draw 0 plan", first=0, replan=replan, pair=draws[0], scoring=None, model=None,
+        brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=replan, pair=draws[0], scoring=None, model=None,
         all_notes=[], tracer=_Lines())
     return played, plan, woven
 
@@ -234,7 +243,7 @@ def check_a_planner_defect_that_is_not_a_refusal_propagates(monkeypatch) -> None
 def check_the_drawn_subject_that_plays_is_not_planned_again(monkeypatch) -> None:
     pair = _triple()
     run = _substitute(monkeypatch, [pair], pair)
-    assert (run.plan, run.planned, run.lines) == ("draw 0 plan", [], []), run
+    assert (run.plan, run.planned, run.lines) == (_DRAW0, [], []), run
 
 
 # --- the deployed-stretto record (design item 150) ------------------------------------------------
@@ -251,14 +260,13 @@ def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.
     pair = _triple()
     note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
     deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
-    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
                         lambda *, pair, scoring, plan, homes, stamps: ([note], deployed, _NO_RECORD))
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
     all_notes: list[Note] = []
     played, _plan, strettos, _record = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan=None, first=0, replan=_no_replan, pair=pair, scoring=None, model=None,
+        brief=_Brief(seed=7), plan=_Named("no plan"), first=0, replan=_no_replan, pair=pair, scoring=None, model=None,
         all_notes=all_notes, tracer=tracer)
     assert played is pair and strettos == deployed and all_notes == [note]
     assert tracer.lines == [
@@ -313,12 +321,9 @@ def check_a_second_record_for_one_stretto_entry_is_refused() -> None:
 
 def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitution(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """T1d.1: the parts' homes are drawn ONCE, on the brief's seed, traced, and handed to every weave attempt --
-    a substitute re-draws the material (draw_offset), never the homes."""
+    """T1d.1, his R16: the parts' homes are the PLAN's (drawn once on the seed where the plan is finalised), traced,
+    and handed to every weave attempt -- a substitute re-draws the material (draw_offset), never the homes."""
     drawn = PartHomes(homes=(PartHome(part=0, centre=74, half_width=5),))
-    seeds: list[int] = []
-    monkeypatch.setattr(driver_weave, "draw_part_homes",
-                        lambda *, scoring, seed: seeds.append(seed) or drawn)
     first, plays = _triple(), _other_cs2(_triple(), -2)
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: plays)
     given: list[PartHomes] = []
@@ -331,9 +336,10 @@ def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitu
     # No plan here: the loop's interior stamps (965c40c0a) read none -- a continuous genre's, empty.
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
-    driver_weave._weave_body_substituting(brief=_Brief(seed=7), plan=None, first=0, replan=_replan([]), pair=first,
-                                          scoring=None, model=None, all_notes=[], tracer=tracer)
-    assert seeds == [7] and given == [drawn, drawn], (seeds, given)
+    driver_weave._weave_body_substituting(brief=_Brief(seed=7), plan=_Named("homed", part_homes=drawn), first=0,
+                                          replan=_replan([]), pair=first, scoring=None, model=None, all_notes=[],
+                                          tracer=tracer)
+    assert given == [drawn, drawn], given
     assert tracer.lines[0] == "L2w Home part 0: centre 74, window (69, 79) (drawn)", tracer.lines
 
 
@@ -379,11 +385,10 @@ def check_the_loop_starts_at_the_first_plannable_offset(monkeypatch) -> None:
     at2, at3 = _triple(), _other_cs2(_triple(), -2)
     monkeypatch.setattr(driver_weave, "_draw_pair",
                         lambda *, model, brief, tracer: asked.append(brief.draw_offset) or at3)
-    monkeypatch.setattr(driver_weave, "draw_part_homes", lambda *, scoring, seed: PartHomes(homes=()))
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
                         lambda *, pair, scoring, plan, homes, stamps: ([], (), _NO_RECORD) if pair is at3 else None)
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
     played, plan, _s, _r = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan="offset 2 plan", first=2, replan=_replan([]), pair=at2, scoring=None, model=None,
+        brief=_Brief(seed=7), plan=_Named("offset 2 plan"), first=2, replan=_replan([]), pair=at2, scoring=None, model=None,
         all_notes=[], tracer=_Lines())
     assert (played, plan, asked) == (at3, _PlanOf(at3), [3])

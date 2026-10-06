@@ -164,7 +164,7 @@ def check_p3_a_subject_cell_keeps_the_pace() -> None:
     assert _facts(found) == [("P3", None, BreachStatus.UNRECORDED, 2)], found
 
 
-# --- P4 drawn-home median (report) ---------------------------------------------------------------------------------
+# --- P4 drawn-home median (his R16) -----------------------------------------------------------------------------------
 
 _MANUAL_II: PartHomes = PartHomes(homes=(PartHome(part=1, centre=64, half_width=5),))
 
@@ -178,7 +178,18 @@ def check_p4_a_median_inside_the_window_is_admitted() -> None:
     assert register_breaches(_piece(_manual_ii([64, 66, 69, 70])), cx=example_a(), homes=_MANUAL_II) == []
 
 
-def check_p4_manual_ii_median_71_against_a_drawn_59_69_is_reported() -> None:
+def check_p4_manual_ii_median_71_against_a_drawn_59_69_is_unlawful() -> None:
     found = register_breaches(_piece(_manual_ii([71, 71, 72, 72])), cx=example_a(), homes=_MANUAL_II)
-    assert _facts(found) == [("P4", None, BreachStatus.REPORT, 1)], found
+    assert [(b.fact, b.member, b.status) for b in found] == [
+        ("P4", Deviation.HOME_MEDIAN_OUTSIDE, BreachStatus.UNLAWFUL)], found
     assert "59-69" in found[0].detail
+
+
+def check_p4_reads_the_time_weighted_median_not_the_note_count() -> None:
+    """MUST-REJECT: three short notes at home and one long one far above -- the note-count median is at home, the
+    time-weighted median (the census's home measure) is not."""
+    notes = [Note(pitch=p, onset=Fraction(i, 8), duration=Fraction(1, 8), voice=1, degree=1, local_key="Am")
+             for i, p in enumerate([64, 64, 64])] + [
+        Note(pitch=74, onset=Fraction(3, 8), duration=Fraction(2), voice=1, degree=1, local_key="Am")]
+    found = register_breaches(_piece(notes), cx=example_a(), homes=_MANUAL_II)
+    assert [b.member for b in found] == [Deviation.HOME_MEDIAN_OUTSIDE], found

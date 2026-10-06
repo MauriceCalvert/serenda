@@ -51,6 +51,7 @@ class Deviation(StrEnum):
     INVERSION_UNCERTIFIED = "inversion_uncertified"
     SLOT_RAISE_DROPPED = "slot_raise_dropped"
     LEADING_TONE_DROPPED = "leading_tone_dropped"
+    HOME_MEDIAN_OUTSIDE = "home_median_outside"
     HALF_BAR_FLOOR = "half_bar_floor"
     ROOT_PIN_SUPERSEDED = "root_pin_superseded"
 
@@ -130,6 +131,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.INVERSION_UNCERTIFIED: Lawful("operator 2026-10-05 R22 (any axis that fits, the plain "
                                             "countersubjects), `output/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SLOT_RAISE_DROPPED: Pending("R15"),   # every dropped raise but a minor dominant's leading tone
+    Deviation.HOME_MEDIAN_OUTSIDE: Unlawful("weave_realise.realise_notes (a drawn part's body median stays inside its "
+                                            "home window: his R16, 2026-10-05; weave_home_median)"),
     Deviation.LEADING_TONE_DROPPED: Unlawful("weaver_search._window_faults (a minor D slot sounds its leading tone: "
                                              "his R23, 2026-10-05; weave_leading_tone)"),
     Deviation.HALF_BAR_FLOOR: Pending("R13"),

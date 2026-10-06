@@ -28,6 +28,7 @@ from weave.weave_record_body import woven_record
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults, relaxed_kinds
+from weave.weave_home_median import home_outliers
 from weave.weave_leading_tone import dropped_slots
 from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
@@ -96,6 +97,10 @@ def realise_notes(
     assert not unled, (
         f"woven sinfonia: a minor dominant sounds no leading tone after the rest pass: {sorted(unled)} -- the search's "
         f"gate admits no such block (his R23, weave_leading_tone), so the window gate and the whole surface disagree (L030)")
+    drift = home_outliers(notes=woven, homes=homes, end=plan.body_bars * Fraction(cx.metre[0], cx.metre[1]))
+    if drift:   # his R16: a drawn part's body median held inside its home window -- else the honest refuse
+        _logger.info("weave: a drawn part's body median leaves its home window %s -- refused (his R16)", drift)
+        return None
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, woven_record(body=body, rested=woven, plan=plan, bar=Fraction(
         cx.metre[0], cx.metre[1]))

@@ -13,8 +13,6 @@ cadence stamps sound, and the episode carrier takes its band endpoints from ther
 from fractions import Fraction
 
 from cadence.cadence_renderer import render_cadence
-from common.domain_part_homes import NO_HOMES
-from planner.part_home_draw import draw_part_homes
 from checker.piece_checker import (
     PieceSpan,
     _note_sounding_at,
@@ -228,7 +226,7 @@ def planned_stamp_pitches(
             for n in render_cadence(spec=c, metre=brief.metre,
                                     templates_path=CADENCE_TEMPLATES_PATH,
                                     harmonic_grid=plan.harmonic_grid, scoring=scoring,
-                                    homes=NO_HOMES if scoring is None else draw_part_homes(scoring=scoring, seed=brief.seed)))
+                                    homes=plan.part_homes))
     return tuple(sorted(rows, key=lambda row: (row[1], row[0])))
 
 

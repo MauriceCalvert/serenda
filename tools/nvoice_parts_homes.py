@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from common.constants_cadence import INSTRUMENTS_DIR
+from common.time_weighted import weighted_quantile
 from nvoice_parts_piece import PartsPiece
 from playability.playability_schema_loader import load_instrument_data
 
@@ -46,13 +47,9 @@ def compass_of(spec: str) -> tuple[int, int] | None:
 
 
 def _quantile(pairs: list[tuple[int, float]], q: float) -> float:
-    ordered, acc = sorted(pairs), 0.0
-    total = sum(w for _, w in ordered)
-    for value, weight in ordered:
-        acc += weight
-        if acc >= q * total:
-            return float(value)
-    return float(ordered[-1][0])
+    """The census's time-weighted quantile -- ONE definition with the engine that holds a drawn part to its home
+    (`common.time_weighted`, his R16; L017)."""
+    return weighted_quantile(pairs, q)
 
 
 def part_home(piece: PartsPiece, i: int) -> PartHome:

@@ -96,7 +96,6 @@ from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
 from accompany.accompany_stage import accompany_parts
-from planner.part_home_draw import draw_part_homes
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -394,7 +393,7 @@ def compose(
     # composed once against the finished thematic core and its stamped close, before the breaths and the checker.
     # Nothing on a formation that names none (every formation but trio_continuo's), so every other piece is unchanged.
     all_notes.extend(accompany_parts(notes=all_notes, plan=plan, scoring=scoring, metre=brief.metre,
-                                     homes=draw_part_homes(scoring=scoring, seed=brief.seed), tracer=tracer))
+                                     homes=plan.part_homes, tracer=tracer))
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
     # render-mix lead timeline is resolved over (the performance render's

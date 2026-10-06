@@ -13,6 +13,7 @@ import logging
 import random
 from fractions import Fraction
 
+from common.domain_part_homes import NO_HOMES
 from common.constants import (
     CADENCE_TEMPLATES_PATH,
     MIN_BODY_BARS,
@@ -35,6 +36,7 @@ from composition_model import PlanSpans, get_model
 from composition_model.base import CompositionModel
 # Re-exported for external callers (formal_planner_test), which import the invariant
 # validators from formal_planner (their historical home).
+from planner.part_home_draw import draw_part_homes
 from planner.plan_invariants import (  # noqa: F401
     assert_declared_total_matches_spans,
     validate_cadence_invariants,
@@ -287,6 +289,8 @@ def _finalize_plan(
         break_plan=spans.break_plan,
         register_frame=register_frame,
         coverage_validated=True,
+        # The drawn part homes, once per piece on the seed (his R16: stored on the plan, every stage reads them here).
+        part_homes=NO_HOMES if scoring.formation is None else draw_part_homes(scoring=scoring, seed=brief.seed),
         # The spun spans carry their PLANNED root-statement rule from here on (#0381): the
         # per-family onset rule the four second-voice families used to re-derive inline, now
         # stamped once, where every model's spans arrive. A non-spun span is untouched.

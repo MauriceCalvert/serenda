@@ -43,6 +43,7 @@ WOVEN_READERS: dict[str, str] = {
     "FormalPlan.episodes": "weave.weaver", "FormalPlan.cadences": "driver_weave", "FormalPlan.arc": "weave.weaver",
     "FormalPlan.harmonic_grid": "weave.weaver", "FormalPlan.owner_schedule": "driver_outputs",
     "FormalPlan.presence_rests": "weave.weaver", "FormalPlan.march_follows_plan": "weave.weave_complex",
+    "FormalPlan.part_homes": "driver_weave",
     "DramaturgicArc.tension_curve": "driver_pipeline", "DramaturgicArc.register_apex": "weave.weaver",
     "EntrySpec.bar": "weave.weaver_search_steps", "EntrySpec.local_key": "weave.weaver_station",
     "EntrySpec.lead_voice": "weave.weaver_station", "EntrySpec.treatment": "weave.weaver_station",

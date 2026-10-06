@@ -17,19 +17,20 @@ may not import planner/, so both arrive as arguments).
   cadence stage's, skipped.
 - **P3 paced material on the pace grid.** Every body note of a paced part whose role is not a full subject (``S``,
   ``Sinv*``) nor a stamp attacks on that part's pace grid; the close is exempt.
-- **P4 drawn-home median (REPORT, R16).** Each drawn part's body median lies within its drawn window widened by
-  ``HOME_TOLERANCE`` on each side.
+- **P4 drawn-home median (his R16).** Each drawn part's TIME-WEIGHTED body median lies inside its drawn home
+  window (``weave_home_median``, the census's own home measure); outside it is HOME_MEDIAN_OUTSIDE, unlawful -- the
+  weave refuses such a body at source (``weave_realise``).
 """
 from fractions import Fraction
-from statistics import median
 
-from checker.woven_fidelity_types import FidelityBreach, FidelityInput, bar_of, classify, report
+from checker.woven_fidelity_types import FidelityBreach, FidelityInput, bar_of, classify
 from common.domain import Note
 from common.domain_deviation import Deviation
 from common.domain_part_homes import PartHomes
 from common.domain_realisation import STAMP_ROLE, SUBJECT_ROLE, BodyNote, EntryOwner, is_full_subject
 from common.domain_realisation_entry import EntryRealisation, LineRealisation
 from weave.weave_complex import WeaveComplex
+from weave.weave_home_median import home_outliers
 from weave.weave_line import WeaveLine, inverted
 from weave.weave_place import min_apex_excursion
 from weave.weave_register import planned_apex
@@ -37,9 +38,6 @@ from weave.weave_register_check import apex_perforations
 from weave.weave_stretto import mirror_line
 from weave.weave_veto import veto_faults
 
-# P4: a part's body median may sit this many semitones outside its drawn window (R16 rules the real figure). One
-# semitone: a median a half step past the window's edge is the edge itself, sounded through a raise.
-HOME_TOLERANCE: int = 1
 _OCTAVE: int = 12
 
 
@@ -128,18 +126,10 @@ def pace_breaches(inp: FidelityInput, cx: WeaveComplex) -> list[FidelityBreach |
 
 
 def home_breaches(inp: FidelityInput, homes: PartHomes) -> list[FidelityBreach | None]:
-    """P4 (module docstring, REPORT): each drawn part's body median against its drawn window."""
-    end: Fraction = inp.plan.body_bars * inp.bar
-    out: list[FidelityBreach | None] = []
-    for home in homes.homes:
-        pitches: list[int] = [n.pitch for n in inp.notes if n.voice == home.part and n.onset < end]
-        lo, hi = home.window
-        if not pitches or lo - HOME_TOLERANCE <= median(pitches) <= hi + HOME_TOLERANCE:
-            continue
-        out.append(report(fact="P4", bar=1, part=home.part, detail=(
-            f"part {home.part} body median {median(pitches)} outside its drawn window {lo}-{hi} "
-            f"(+-{HOME_TOLERANCE})")))
-    return out
+    """P4 (module docstring): each drawn part's time-weighted body median against its drawn window."""
+    return [classify(fact="P4", bar=1, part=part, member=Deviation.HOME_MEDIAN_OUTSIDE, detail=(
+                f"part {part} time-weighted body median {median} outside its home window {window[0]}-{window[1]}"))
+            for part, median, window in home_outliers(notes=inp.notes, homes=homes, end=inp.plan.body_bars * inp.bar)]
 
 
 def register_breaches(inp: FidelityInput, *, cx: WeaveComplex, homes: PartHomes) -> list[FidelityBreach]:

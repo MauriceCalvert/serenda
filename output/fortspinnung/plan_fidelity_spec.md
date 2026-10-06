@@ -439,7 +439,7 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R10 | BACH'S WAY | no hard per-turn owner, no every-part tenure guarantee (Bach leaves a part untenured in 3 of 8) |
 | R11 | GIVE IT A JOB | `arc.climax_bar` gets a consumer (the piece's apex placed at it): design work |
 | R12 | REMOVE IT -- BUILT 2026-10-06 | removed from the four woven genres; the plan's exposition label becomes tonic-dominant (journey C-C-G.. -> C-G-G..), the development route unchanged, every screen note byte-identical (the weave already answered at the dominant); Q3 gone; `ResolvedBrief.answer_interval` read by the contract |
-| R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home |
+| R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home -- BUILT 2026-10-06 (S27) |
 | R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
 | R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused -- BUILT 2026-10-06 (S25) |
 | R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT (and FREE_REST): LAWFUL, R21 cited (BUILT) |
@@ -1232,3 +1232,53 @@ tones leaping away, unresolved dissonance, the clipped ending, the leaderless ep
 new. **RELEASED.** For his ear, as at S25: a stretto at his R2's short delay (1/8, an octave canon a quaver apart)
 reads to Bob as an echo or a stammer (seed 2 bar 35, seed 3 bar 28) -- the delay is the plan's, certified by the
 library.
+
+## 27. R16 -- `PartHomes` stored on the plan; a part's median held within a measured tolerance (2026-10-06, night)
+
+**STORE (built first, a refactor).** `FormalPlan.part_homes`, drawn once in `formal_planner._finalize_plan` (the one
+place a plan is born) on the brief's seed, empty on a scoring with no formation. The six stages that re-drew it from
+the seed (`driver_weave`, `driver_woven_attest`, `driver_pipeline.cadence_notes`, `driver_spans`, the accompaniment in
+`driver`, `spun_line_planned`) read `plan.part_homes`. Prediction: every `.note` and `.trace` byte-identical (the
+draw is deterministic on the seed; nothing reads it differently).
+
+**Measured before the tolerance** (`output/fragen/home_census`: organ_trio and trio_sonata C 1-24, master `923de68b6`,
+39 plannable pieces, 117 drawn parts; the census's own definition of a home, the TIME-WEIGHTED median, against the
+drawn centre): organ_trio parts sit 0 to 4 semitones BELOW their centres (typically 2); trio_sonata treble 1 sits
+0 to +5 above, the bass 0 to +5 above, treble 2 0 to -7 BELOW (the two equal trebles pulled apart by the vertical
+order). 113 of 117 lie inside the home window (centre +- half_width 5); the four outside are all treble 2 (trio_sonata
+C 8, 14, 17, 19: -6, -6, -7, -6). P4 today measures a PLAIN note-count median, which hides those four (it reads
+them -1 to -5): the check and the definition it reports against disagree. Bach supplies no tolerance directly -- his
+home IS his median (`tools/promote_part_homes.py`) -- so the tolerance is the home WINDOW itself, the authored "fourth
+each side" set from Bach's spread (D018 audit list), which the census shows the engine already meets in 113 of 117.
+
+**TOLERANCE design.** (1) One definition (L017): `common.time_weighted.weighted_quantile`, the census's own
+time-weighted quantile (`tools/nvoice_parts_homes._quantile` now imports it). (2) `weave/weave_home_median.py`: each
+drawn part's time-weighted body median against its home window, no slack (`HOME_TOLERANCE` goes). (3) HELD: the
+woven body refuses (`weave_realise.realise_notes` returns None, the honest refuse) when a drawn part's median leaves
+its window, and the driver draws the next subject (R17 plans it) -- a whole-surface fact, so the refusal is the
+body's, not a block's. (4) P4 reads the same function and becomes a check: a part outside its window is the new
+member HOME_MEDIAN_OUTSIDE, UNLAWFUL, its producer `weave_realise.realise_notes` (his R16).
+
+**Registered prediction (`home_census_r16` against `home_census`; the screen against `r26`).**
+- Every organ_trio seed byte-identical (max deviation 4, inside); every trio_sonata seed whose treble 2 sits inside
+  byte-identical; the screen's eight pieces byte-identical (their parts all inside).
+- trio_sonata C 8, 14, 17 and 19 refuse their subject and compose a later one (moved wholesale), each under three
+  minutes. Seeds at the window's edge (C 1, 3, 9 at +5 on the census's measure) may also redraw if the exact body
+  span puts them past it -- the census read stopped two bars short of the close, the check reads the body.
+- 0 errors; no HOME_MEDIAN_OUTSIDE line; no P4 report left.
+- Hard stops: an organ_trio piece moving; a compose over three minutes; a walk that exhausts a seed's pool.
+
+**Built and composed once (`home_census_r16` against `home_census`; organ_trio and trio_sonata C 1-24, run without
+the machine lock on his word).** Every organ_trio seed that composed in both is byte-identical (20 of 20), so STORE
+moved nothing; every trio_sonata seed byte-identical except C 8 and C 17, which redrew (subject_C_1029_05 ->
+subject_C_1055_24, subject_C_1433_196 -> prize_C_1523_216), as predicted -- the edge seeds C 1, 3, 9 stayed. No P4 or
+HOME_MEDIAN_OUTSIDE line on any piece. No Bob read: the change chooses which subject plays and writes no note (the
+S21 precedent).
+
+**HARD STOP, a pre-existing defect it exposes: the three-minute rule.** trio_sonata C 14 and C 19 (the other two
+predicted redraws) refuse their subject once each (R16) and then walk into subjects whose weave neither assembles
+nor proves itself `Unplaceable`: the search spends its 20,000-node budget, about 86 ms a node (half an hour), before
+refusing. The same happens with NO R16 refusal on organ_trio C 11, C 15 and trio_sonata C 6, 15, 23, which never
+finished in the baseline census either (their logs: a dozen fast `Unplaceable` refusals, then one subject grinding).
+R16 is correct as built; the walk's cost is the node budget's, and it is the next step (S28): his standing rulings are
+the three-minute rule and "independent search attempts run on the 16 workers".

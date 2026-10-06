@@ -18,7 +18,6 @@ from common.domain import FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief,
 from common.domain_part_homes import PartHomes
 from common.domain_realisation_entry import WovenRecord
 from driver_woven_input import fidelity_input
-from planner.part_home_draw import draw_part_homes
 from planner.plan_pair_agreement import plan_pair_breaches
 from planner.woven_plan_contract import woven_plan_breaches
 from tracer import Tracer
@@ -32,7 +31,7 @@ def attest_woven(*, plan: FormalPlan, pair: GeneratedSubjectPair, record: WovenR
     """Every fidelity breach of the final woven surface, each traced (module docstring); the notes are not touched."""
     inp: FidelityInput = fidelity_input(plan=plan, pair=pair, record=record, pre_breath=pre_breath, notes=notes,
                                         brief=brief, scoring=scoring)
-    homes: PartHomes = draw_part_homes(scoring=scoring, seed=brief.seed)
+    homes: PartHomes = plan.part_homes
     breaches: list[FidelityBreach] = (
         woven_breaches(inp) + grid_report(inp, brief.metre, scoring.voice_compass()) + spelling_breaches(inp)
         + register_breaches(inp, cx=complex_from_scoring(pair=pair, scoring=scoring, homes=homes), homes=homes)

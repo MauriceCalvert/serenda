@@ -19,7 +19,6 @@ from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair, cadence_notes
-from planner.part_home_draw import draw_part_homes
 from tracer import Tracer
 from tracer_recording import RecordingTracer
 from weave import weave_realise
@@ -85,10 +84,10 @@ def _weave_body_substituting(
     plan it played; the strettos the weave DEPLOYED, in bar order (``weave.weave_deployed``, design item 150),
     each traced as one ``L2w Stretto`` line (the mix reads them through ``sounded_strettos``); and the woven
     body's REALISATION RECORD (plan_fidelity_spec.md S4) for the fidelity attestation (``driver_woven_attest``)."""
-    # The parts' DRAWN homes, once per piece on the seed (T1d.1, nvoice_parts.md S3.1/S3.4): a substitute below
-    # re-draws the material (`draw_offset`), never the homes. Empty -- and untraced -- on every formation that
-    # draws none.
-    homes: PartHomes = draw_part_homes(scoring=scoring, seed=brief.seed)
+    # The parts' DRAWN homes, the PLAN's (his R16: drawn once on the seed where the plan is finalised; T1d.1,
+    # nvoice_parts.md S3.1/S3.4): a substitute below re-draws the material (`draw_offset`), never the homes. Empty --
+    # and untraced -- on every formation that draws none.
+    homes: PartHomes = plan.part_homes
     for home in homes.homes:
         tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
     refused: set[tuple] = set()
