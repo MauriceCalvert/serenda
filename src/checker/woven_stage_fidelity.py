@@ -14,7 +14,7 @@ plus the final cadence, nothing else.
   (a semitone is the spelling's, H2's). The compass half of the demud rule is P2's (the compass is the scoring's).
 - **S3 breath_never_deletes_planned.** The breath edits (derived by the attestation as a pure diff): a BREATH_SHORT
   keeps its pitch and shortens (lawful, R21); every BREATH_DELETE deletes planned material -- a body note or a note of
-  the planned final cadence -- and is reported pending R9.
+  the planned final cadence -- and is unlawful since R9.
 - **S5 body_survives_and_nothing_added.** Every body note sounds on the final notes at its (voice, onset) with its
   pitch and its duration or the one a recorded edit left (a BREATH_DELETE'd note is S3's, never reported twice). Every
   final note joins a body note (the interior stamps are body notes, role ``stamp``), or a note of the recomputed FINAL

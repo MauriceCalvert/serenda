@@ -145,7 +145,7 @@ def check_e3_fragen_cut_on_the_subject_is_unlawful() -> None:
 
 
 def check_e3_breath_delete_on_the_subject_is_pending_r9() -> None:
-    _one(_of(_edited(faithful(), EditKind.BREATH_DELETE, None), "E3"), BreachStatus.PENDING,
+    _one(_of(_edited(faithful(), EditKind.BREATH_DELETE, None), "E3"), BreachStatus.UNLAWFUL,
          Deviation.BREATH_DELETE)
 
 

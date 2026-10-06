@@ -118,7 +118,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.SUPPORT_REST: Pending("R7"),
     Deviation.THIRDLESS_I: Unlawful("weave_stamp.stamp_candidates (a PAC's I keeps its third: his R7, 2026-10-05)"),
     Deviation.LIFT_THEMATIC: Unlawful("weaver._demud (never a full subject or a stamp note: his R8, 2026-10-05)"),
-    Deviation.BREATH_DELETE: Pending("R9"),
+    Deviation.BREATH_DELETE: Unlawful("breath._breath_at (a run with nothing to breathe on is not breathed: his R9, "
+                                      "2026-10-06)"),
     Deviation.PLAN_PAIR_RESIDUE: Pending("R17"),
     Deviation.UNREAD_EPISODE_PAIR: Pending("R18"),
     Deviation.STRETTO_PARTS_FIXED: Pending("R19"),

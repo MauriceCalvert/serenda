@@ -694,3 +694,25 @@ correcting both earlier statements ("the weave ignores it", then "it redraws eve
 changes only its exposition label (organ_trio C 1: C-C-G-Am-Em-C -> C-G-G-Am-Em-C), the development route is the same,
 and all seven screen pieces are byte-identical -- plan and sound now agree (the weave already answered at the
 dominant), Q3 never fires (its strict xfail is now a plain test). Nothing moved, so there is nothing new to audition.
+
+## 19. His third round (2026-10-06)
+
+**HIS THIRD ROUND (2026-10-06, asked with explanations).**
+- **R9 -- NO BREATH THERE:** in a run of sixteenths too long for one breath, with no longer note to shorten, the wind
+  part does not breathe: every planned note is kept, never a deleted note, never a halved sixteenth. BREATH_DELETE
+  unlawful.
+- **R17 -- FINISH AND MEASURE, then FIX THE REJECTIONS FIRST:** the re-plan per substitute was built and measured in
+  the nvoice-parts worktree (not committed): correct -- six screen pieces compose, five byte-identical, organ_trio C 6
+  moves, no plan residue -- but organ_trio C 2 and C 5 take ~3.3 minutes, over the three-minute rule, because the
+  organ-trio weave refuses ~79 of every 80 pool subjects on its own gate (masked resolutions, exposed seconds) and each
+  refused subject now costs a plan. His call: a design session on that rejection rate before R17 lands; R1 waits on R17.
+- **FRAGEN -- PARKED:** the bass-seat wall stands (design_fortspinnung.md S8.10); no FRAGEN work until he has a new
+  idea for the episodes.
+
+**R9 BUILT (2026-10-06).** `breath._breath_at` returns no breath for a run with no note of a quaver or longer; the
+breath waits for the next note of the run that can carry it, and no note is ever deleted. BREATH_DELETE UNLAWFUL. No
+screen piece had the case: sinfonia C 1 and trio_sonata C 2 (the wind consorts) recompose byte-identical.
+
+**Plan speed (2026-10-06).** `cadence_template.load_cadence_template` memoised: a plan parsed the same file 14 times,
+~40% of its time; a plan 2.1 s -> 1.2 s, organ_trio C 6 116 -> 80 s and trio_sonata C 2 140 -> 106 s per compose,
+`.note` byte-identical.

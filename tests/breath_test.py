@@ -116,13 +116,23 @@ def check_a_breath_never_halves_a_sixteenth() -> None:
     assert next(n for n in out if n.onset == 0).duration == _S16, "the breath is the eighth's second half"
 
 
-def check_a_run_of_sixteenths_breathes_by_resting_one_whole() -> None:
-    """Nothing to carry the breath: the last semiquaver before the overrun becomes a semiquaver rest."""
+def check_a_run_of_sixteenths_with_nothing_to_breathe_on_is_kept_whole() -> None:
+    """His R9 (2026-10-06): nothing to carry the breath, so no breath -- every semiquaver sounds, none deleted."""
     run = _run(0, _RECORDER_PITCH, count=40, dur=_S16)               # 2.5 whole notes gapless
-    out = apply_breaths(run, _consort_scoring())
-    assert all(n.duration == _S16 for n in out), sorted({str(n.duration) for n in out})
-    assert len(out) == len(run) - 1, "exactly one semiquaver is rested"
-    assert Fraction(31, 16) not in {n.onset for n in out}, "the rested note is the one before the overrun"
+    assert apply_breaths(run, _consort_scoring()) == run
+
+
+def check_the_breath_waits_for_the_next_note_that_can_carry_it() -> None:
+    """R9: past the overrun the run reaches a quaver; the breath is taken there (a semiquaver and a semiquaver rest),
+    and no semiquaver is deleted or halved."""
+    run = _run(0, _RECORDER_PITCH, count=36, dur=_S16)               # 0 .. 2.25, past the 2-whole breath
+    quaver = Note(pitch=_RECORDER_PITCH, onset=Fraction(9, 4), duration=Fraction(1, 8), voice=0, degree=1)
+    tail = [Note(pitch=_RECORDER_PITCH, onset=Fraction(19, 8) + _S16 * i, duration=_S16, voice=0, degree=1)
+            for i in range(4)]
+    out = apply_breaths([*run, quaver, *tail], _consort_scoring())
+    assert len(out) == len(run) + 1 + len(tail), "no note is deleted"
+    assert next(n for n in out if n.onset == Fraction(9, 4)).duration == _S16, "the quaver carries the breath"
+    assert all(n.duration == _S16 for n in out if n.onset != Fraction(9, 4))
 
 
 def check_a_breath_is_never_released_from_a_sixteenth() -> None:

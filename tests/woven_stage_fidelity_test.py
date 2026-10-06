@@ -104,7 +104,7 @@ def check_s3_admits_a_breath_shortening_a_companion() -> None:
 def check_s3_rejects_a_breath_deleting_the_subjects_last_note() -> None:
     found = stage_breaches(_breathed((0, Fraction(11, 4)), None))
     assert [(b.fact, b.status, b.member) for b in found] == [
-        ("S3", BreachStatus.PENDING, Deviation.BREATH_DELETE)], found
+        ("S3", BreachStatus.UNLAWFUL, Deviation.BREATH_DELETE)], found
 
 
 def check_s3_rejects_a_breath_edit_that_lengthens() -> None:

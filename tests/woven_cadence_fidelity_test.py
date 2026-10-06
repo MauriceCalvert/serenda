@@ -99,7 +99,7 @@ def check_c1_stamp_note_breath_delete_pending_r9() -> None:
     inp = piece()
     edit = NoteEdit(0, F(7, 2), EditKind.BREATH_DELETE, (72, F(3, 8)), None)
     b = only(with_notes(inp, without(inp.notes, 0, F(7, 2)), (edit,)), "C1")
-    assert (b.status, b.member) == (BreachStatus.PENDING, Deviation.BREATH_DELETE)
+    assert (b.status, b.member) == (BreachStatus.UNLAWFUL, Deviation.BREATH_DELETE)
 
 
 def check_c1_stamp_bass_lifted_alone_unrecorded() -> None:
@@ -229,7 +229,7 @@ def check_c2_support_breath_delete_pending_r9() -> None:
     inp = piece()
     edit = NoteEdit(1, F(7, 2), EditKind.BREATH_DELETE, (64, F(3, 8)), None)
     found = of(with_notes(inp, without(inp.notes, 1, F(7, 2)), (edit,)), "C2")
-    assert (found[0].member, found[0].status) == (Deviation.BREATH_DELETE, BreachStatus.PENDING)
+    assert (found[0].member, found[0].status) == (Deviation.BREATH_DELETE, BreachStatus.UNLAWFUL)
 
 
 def check_c2_support_fragen_cut_pending_r20() -> None:

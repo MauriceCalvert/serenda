@@ -12,6 +12,7 @@ Split out of cadence_renderer for M008; the public names re-import back through
 that facade so external callers resolve unchanged.
 """
 
+import functools
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -42,12 +43,15 @@ class CadenceTemplate:
     bass:    CadenceVoiceLine
 
 
+@functools.cache
 def load_cadence_template(
     templates_path: Path,
     name: str,
     metre: tuple[int, int],
 ) -> CadenceTemplate:
-    """Load one (template, metre) entry, validating it defensively."""
+    """Load one (template, metre) entry, validating it defensively. Memoised: the result is frozen and the file is
+    data, so one process parses each entry once (a plan read it 14 times, ~40% of the plan's time; measured
+    2026-10-06, `output/fortspinnung/plan_fidelity_spec.md` S19)."""
     assert templates_path.exists(), f"Cadence templates not found: {templates_path}"
     with templates_path.open(encoding="ascii") as fh:
         data: dict = yaml.safe_load(fh)

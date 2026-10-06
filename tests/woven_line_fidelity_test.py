@@ -121,7 +121,7 @@ def check_admits_a_recorded_silence_cut_and_clip() -> None:
 
 
 def check_breath_delete_on_a_countersubject_is_pending_r9() -> None:
-    _one(line_breaches(_edited(EditKind.BREATH_DELETE, None)), BreachStatus.PENDING, Deviation.BREATH_DELETE)
+    _one(line_breaches(_edited(EditKind.BREATH_DELETE, None)), BreachStatus.UNLAWFUL, Deviation.BREATH_DELETE)
 
 
 def check_fragen_cut_on_a_countersubject_is_pending_r20() -> None:

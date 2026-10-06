@@ -7,7 +7,7 @@ planned entry each companion part sounds the countersubject its record names, fr
   entry's level (one level per block: the row's, which E4 verifies against the lead's notes). Its recorded breath
   (h, t) rests h head and t tail notes (ENTRY_BREATH, lawful); a displaced line also drops the tail the dovetail rule
   owes (``_dovetail_tail``, DISPLACEMENT, lawful). A note missing or shorter only where an edit names it, the edit's
-  own member (SILENCE_CUT/SILENCE_DROP/CLIP/BREATH_SHORT lawful; FRAGEN_CUT pending R20; BREATH_DELETE pending R9).
+  own member (SILENCE_CUT/SILENCE_DROP/CLIP/BREATH_SHORT lawful; FRAGEN_CUT pending R20; BREATH_DELETE unlawful since R9).
 - A PACED companion is re-rhythmed by design (PACE, lawful): only its sounding pitches are read, a subsequence of the
   line's positions at one reference.
 - A part the body owns as an entry's FREE part has that entry's FREE row.

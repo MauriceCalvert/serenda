@@ -9,7 +9,7 @@ planned level -- read from PITCH (``woven_line_read``), the record verified agai
   STRETTO_PARTS_FIXED, pending R19).
 - E3: every subject note at its owed onset at its written length; a missing or shorter one only where an edit names
   it, read as THEMATIC (``_THEMATIC``: a clip of the subject is CLIP_THEMATIC, unlawful; a breath's deletion is
-  BREATH_DELETE, pending R9).
+  BREATH_DELETE, unlawful since R9).
 - E4: the labelled key is the planned one (an exposition entry's own key, else the grid slot's at the onset) and the
   level sounded is the record's and the plan's (a substituted level is LEVEL_SUBSTITUTED, unlawful). An inversion's
   level is read through the record's axis (``_inverted_first``).
