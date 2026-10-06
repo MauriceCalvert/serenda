@@ -1,0 +1,30 @@
+# The TOCCATA (docs/Tier3_Design/toccata.md), at stage T1: its FREE OPENING -- a free line across the whole keyboard,
+# both hands in turn, landing by a semitone into the first bars of an Adagio in which a running line sounds over a
+# left hand striking held chords -- then the engine's own close (an audition frame, not Bach's form: S6c.5).
+#
+# Every musical number is drawn per piece from the mined witness rows of the `plan_models` slice (BWV 910, 911 and 913
+# in 4/4: data/mined/toccata/t1.yaml, tools/mine_toccata_openings.py), each row taken whole; nothing here tunes them.
+occasion:            toccata
+form:                sectional
+# The slice the free opening draws its witness rows from (S6d.2): data/mined/toccata/t1.yaml -- the free lines,
+# the hand-overs and the Adagio openings.
+plan_models:         toccata
+# 4/4 only at T1 (S6c): the witnesses' own metre. 915 (3/2) and 914 (3/4) are refused by the draw's metre gate.
+metre:               [4, 4]
+voice_count:         2
+consort:             harpsichord
+# The Adagio opening changes harmony 1.5-2.75 times a bar (S6b rule 4): the half-bar clock. The sweep's bars hold
+# their harmonies whatever the clock (the plan passes them as `walked`).
+harmonic_rhythm:     half_bar
+# Adjacent held harmonies differ (the walk's run law over the plan's virtual bars, S6d.2 item 3).
+body_max_root_run:   1
+# One unbroken piece into one close: no interior cadence, and the final is drawn from Bach's real finals.
+continuous_flow:     true
+# The prevailing note value the tempo and the final's surface read: the Adagio's runner moves in 8ths to 16ths.
+base_subdivision:    16
+# Sehnsucht: a minor Andante (quarter about 60 at a 16th grain) -- the witnesses are all minor, and the free line runs
+# in 32nds over it. EAR-GATED: Bob cannot hear a tempo (way_of_working.md); the operator vetoes by ear.
+default_affect:      Sehnsucht
+humanisation_intensity: 0.4
+scope:               short
+opening_octave:      4

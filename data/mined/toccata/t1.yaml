@@ -13,6 +13,7 @@ slice: toccata_openings
 tool: tools/mine_toccata_openings.py
 free_line:
 - work: BWV 910/1
+  metre: 4/4
   bars:
   - 1
   - 4
@@ -21,12 +22,15 @@ free_line:
   compass: 36
   apex_at: 0.26
   nadir_at: 0.38
+  start_height: 0.33
+  end_height: 0.72
   scale_runs:
   - 7
   - 7
   - 9
   harmony_spans: 5
 - work: BWV 911/1
+  metre: 4/4
   bars:
   - 1
   - 4
@@ -35,6 +39,8 @@ free_line:
   compass: 42
   apex_at: 0.14
   nadir_at: 0.67
+  start_height: 0.81
+  end_height: 0.21
   scale_runs:
   - 7
   - 8
@@ -42,6 +48,7 @@ free_line:
   - 7
   harmony_spans: 2
 - work: BWV 913/1
+  metre: 4/4
   bars:
   - 1
   - 6
@@ -50,6 +57,8 @@ free_line:
   compass: 41
   apex_at: 0.7
   nadir_at: 0.46
+  start_height: 0.22
+  end_height: 0.34
   scale_runs:
   - 8
   - 8
@@ -57,6 +66,7 @@ free_line:
   - 10
   harmony_spans: 10
 - work: BWV 914/1
+  metre: 3/4
   bars:
   - 1
   - 5
@@ -65,9 +75,12 @@ free_line:
   compass: 31
   apex_at: 0.9
   nadir_at: 0.07
+  start_height: 0.39
+  end_height: 0.84
   scale_runs: []
   harmony_spans: 2
 - work: BWV 915/1
+  metre: 3/2
   bars:
   - 1
   - 3
@@ -76,22 +89,27 @@ free_line:
   compass: 44
   apex_at: 0.02
   nadir_at: 0.46
+  start_height: 0.93
+  end_height: 0.09
   scale_runs: []
   harmony_spans: 1
 handover:
 - work: BWV 910/1
+  metre: 4/4
   at_bar: 19
   into: top
   step: -1
   start_function: dominant
   start_root_degree: '2'
 - work: BWV 911/1
+  metre: 4/4
   at_bar: 5
   into: bass
   step: 1
   start_function: tonic
   start_root_degree: '1'
 - work: BWV 915/1
+  metre: 3/2
   at_bar: 4
   into: bass
   step: 1
@@ -99,6 +117,7 @@ handover:
   start_root_degree: '4'
 adagio_opening:
 - work: BWV 910/1
+  metre: 4/4
   bars:
   - 19
   - 22
@@ -132,6 +151,7 @@ adagio_opening:
     max: 10
     n: 18
 - work: BWV 911/1
+  metre: 4/4
   bars:
   - 5
   - 8
@@ -160,6 +180,7 @@ adagio_opening:
     max: 18
     n: 26
 - work: BWV 915/1
+  metre: 3/2
   bars:
   - 4
   - 7

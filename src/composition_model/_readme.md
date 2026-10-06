@@ -61,6 +61,15 @@ branch in the pipeline.
   arc (stage BR.1b; its empty plan traced as a flat `L2br` line) -- then runs fill 1 of the line plan (the runner's
   rotation, its `figure_entry`, figure_memory.md S3.5) and the echo stamp, and only then traces the turns, so the turn lines
   print their marks.
+- `sectional.py` — `SectionalModel`: the sectional Form (`docs/Tier3_Design/toccata.md` S5 B, S6d), one plan
+  owning a chain of contrasting sections, each rendered by its own span realizer and spelled once per span; the
+  base spine appends the engine's close. At T1 the chain is the toccata's free opening: a SWEEP (the free line,
+  `realizer.realize_sweep`) landing by a semitone into a running line over a STRUCK SUPPORT
+  (`realizer.realize_support`). `sectional_plan.py` plans it: the seeded draws (`planner.opening_draw`, the
+  witness rows of the genre's `plan_models:` slice), the sections' lengths (the body is their sum), the roots (the phrased walk
+  over one virtual bar per held sweep harmony, with `device_schedule_sounding_roots.tail_roots`), the grid (the
+  sweep bars `walked`, each held group re-stated), the support plan (`planner.support_plan`) and the landing target;
+  `sectional_close.py` seats the close (`seat_close`, re-stating the cadences through `PlanSpans.cadences`).
 - `solo_line.py` — `SoloLineModel`: the solo line, the one Form whose piece has no second voice at all —
   ONE line carrying its own harmony, a chord per bar. **The Form dispatches; a LINE ENGINE plans.** The hooks
   that decide a piece (metre and key itinerary at resolve time, length, spine, spans) are forwarded to the

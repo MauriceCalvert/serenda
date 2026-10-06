@@ -96,7 +96,7 @@ def fixed_body_roots(
     final prep's V/V and V, else the terminal contract) and every voiced seam's pivot."""
     last: int = blocks[-1][0] + blocks[-1][1] - 1
     final: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    fixed: dict[int, FixedRoot] = _tail(
+    fixed: dict[int, FixedRoot] = tail_roots(
         last=last, final=final, home=brief.home_key, key_journey=key_journey, gather=gather)
     prep: bool = gather is None and takes_dominant_prep(cadence=final)
     owned: frozenset[int] = (frozenset({last - 1, last}) if prep else frozenset()) | (
@@ -115,13 +115,14 @@ def fixed_body_roots(
     return fixed
 
 
-def _tail(
+def tail_roots(
     *, last: int, final: CadenceSpec, home: str, key_journey: list[tuple[int, str]],
     gather: tuple[int, int] | None,
 ) -> dict[int, FixedRoot]:
     """The body's last bars as they sound: the gather's V7 (held after its first bar) then its tonic,
     in the home key the arc is written in; else the final prep's V/V (approach-guarded) then V, in the
-    cadence's key; else the terminal contract, truncated to the terminal key region like a close."""
+    cadence's key; else the terminal contract, truncated to the terminal key region like a close. Public
+    because the sectional Form's walk states the same tail (`composition_model.sectional_plan`, A007)."""
     if gather is not None:
         start, bars = gather
         arc: dict[int, FixedRoot] = {

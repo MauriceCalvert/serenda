@@ -311,6 +311,10 @@ from common.constants_figuration import (
     SUBJECT_LIBRARY_IMPORTED,
 )
 
+from common.constants_sweep import (
+    FIGURE_FAMILY_STRUCK_SUPPORT,
+    FIGURE_FAMILY_SWEEP,
+)
 from common.constants_subject_library import (
     HEAD_START_BEAT,
     HEAD_START_DOWNBEAT,

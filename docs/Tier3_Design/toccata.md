@@ -1,7 +1,8 @@
 # Tier3_Design — The Toccata
 
-Status: DESIGN, 2026-10-06. No code beyond the measurement tool (`tools/toccata_measure.py`). Opened on the
-operator's word the same day (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
+Status: T1 BUILT on the new `sectional` Form (S6d), 2026-10-07, and STOPPED at the hard stop before its audition
+(S6d.7: Bob refused four rounds; the Adagio texture met a structural wall). Opened on the operator's word on
+2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
 **R10 binds** (CLAUDE.md): study → rules → compose. Every number below is measured from `canonical.db`. The
 composer reads the RULES distilled here, never a named Bach piece.
@@ -511,8 +512,8 @@ Every musical decision is a mined value drawn per piece, never a literal in code
     harmony, and the 910 case needs it on V/V.
   - **It needs a look-ahead (M8).** The Adagio's first support note is planned at plan time in the
     line-plan door, and the sweep renders later. Q7 found that every span already carries the piece-wide
-    door, so the sweep READS its successor's planned first downbeat note, as `planned_successors` does,
-    and computes the semitone against the spelled pitch.
+    door, so the sweep READS its successor's planned first downbeat note and computes the semitone
+    against the spelled pitch.
   - It replaces the solo-carrier draw for this span. The sweep is carried by both parts, so `D.solo`'s
     `solo_lead_part` (about 0.19 lower, from the preludes) is not consulted.
 - **The held-support contract.** The third contract, modelled on `fixed_leaping_bass`: `spin_family`
@@ -591,9 +592,10 @@ Every musical decision is a mined value drawn per piece, never a literal in code
     (`spun_line_door.py:26-31`). So the sweep's own
     `spec.gait_variant.line_plan[support_part][(spec.start_bar + spec.bars, 0)]` already holds the next
     span's planned first downbeat note.
-  - **The precedent to copy is `planned_successors`** (`spun_line_planned.py:54-67`), which already gives a
-    dialogue span each part's first note of its successor. The sweep reads its successor the same way, so
-    6c.3's "the loop passes it forward" becomes a READ of the door, and `span_render_loop.py` is unchanged.
+  - So 6c.3's "the loop passes it forward" becomes a READ of the door, and `span_render_loop.py` is
+    unchanged. (*Corrected at T1c:* `planned_successors`, first cited here as the precedent, RENDERS its
+    successor rather than reading the door. The door read stands alone, for a spun successor's sounding
+    seats, and the Adagio opening is spun.)
   - **Two cautions.** Door notes are `RawNote`s with natural MIDI, spelled later (`domain_line_plan.py:34`),
     so the semitone landing is computed against the SPELLED target, or a chromatic alteration can break
     it. And the sweep is realised at render, not planned in fill 2, whose time-ordered chain
@@ -643,6 +645,85 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 **Hard stops:** `way_of_working.md` § *Hard stops*. One failed attempt at a structural wall (the sweep's
 span realizer, the look-ahead) is recorded and abandoned, not retried.
 
+**T1c build plan (2026-10-06, from two read-only maps of the device_schedule code):**
+
+*Correction to Q7.* `planned_successors` does not read the door: it RENDERS the successor
+(`spun_line_planned.py:54-67`). The door read stands on its own:
+`spec.gait_variant.line_plan[part][(spec.start_bar + spec.bars, 0)].notes[0]`. It exists only for a SPUN
+successor's sounding seats (`spun_line_door.py:26-39`), and the Adagio opening is spun.
+
+| component | seam (file:line) | new |
+|---|---|---|
+| device + policy | `device_schedule_grammar_load.py:34` DEVICES; `device_schedule_device_isa.py:42,131-136,292` | `D.sweep`; policy `sweep`; `_sweep` realiser |
+| figure family | `constants_figuration.py:122-134`; `constants_texture.py:190` PRINCIPAL_BY_FAMILY; `device_schedule_recipe_device_parse.py:48`; `device_schedule_figure_schedule.py:59-66`; `device_schedule_owner.py:180-210`; `device_schedule_plan_tree_block.py:47` | `FIGURE_FAMILY_SWEEP`, NOT in `SPUN_FIGURE_FAMILIES`; its row, allowance, owner cause, gloss |
+| span length | `device_schedule_geometry.span_bars_of` (`:78`), re-fixed after `tile()`, like `widen_gather_backward` | a seeded draw (own salt) over layer 1's witness lengths (4, 4, 6, 5, 3) |
+| held harmony | `device_schedule_sounding_roots.fixed_body_roots` (`:91`) with `FixedRoot(hold=True)`; the clock's `walked`; the sounding guard's hold exemption | the drawn span count; the LAST span is the landing's harmony (V for a bass landing, V/V for a top landing). The body walk keeps the earlier ones |
+| route | `realize_plan.vm_figure_bars` (`:60`); dispatch beside `STATE_SUBJECT` in `realize_span.py:190-192` | the sweep branch |
+| the sweep | sibling of the pedal loop; reuses `key_pos_midi`, `RealizeCtx` run shapes (`realize_scale` travels when its start position is carried), `spell_and_emit`, `assert_in_range`, `seam_faults` | the loop; carried end pitch; a monotone broken-chord rung walk (the pedal arch turns inside every bar); the run-boundary hand change; the door read and the semitone landing (on the SPELLED target); its own emit, keyed by the frame on both voices (`_keyed`, `realize_emit.py:26-63`, keys the holder differently); its own contract in place of the per-bar `assert_run_realizes` |
+| texture | `domain_span_texture.py:97-135`; `texture_plan.py:96` | the sweep family's row; both seats sounding, the idle part's run is silent at render; the pedal-only `holder_by_bar` invariant scoped away from the sweep |
+| data | `base_recipes.yaml`; `data/grammars/device_schedule/toccata_openings.yaml` with the `meta` stamp `brief_mined_gate` demands (`slice == schedule_type`, `genre == occasion`); `data/genres/toccata.yaml`; the legality row | the device; the authored slice; the genre; the occasion. The layer-1 loader for the sweep's draws |
+
+**The genre at T1c is temporary in one key.** T1d's held-support contract does not exist yet, so T1c's
+genre uses the praeludium's built `fixed_leaping_bass` contract and `leaping_bass_2v` texture for the
+spans after the sweep. T1d replaces both. That is a data change, and the only scaffold.
+
+**T1c's prediction** (two seeds, one minor, one major, 4/4, harpsichord):
+- bars 1 to 3-6 are the sweep: a drawn family and currency, compass at least 31 semitones, one note at a
+  time, hand changes only between runs, its last note a semitone from the next span's planned first
+  downbeat note;
+- then the praeludium texture (running line over a leaping bass) until `D.close`;
+- checker errors 0.
+
+**Must not appear:**
+- two notes at once in the sweep;
+- a hand change inside a run;
+- a sweep note outside its hand's range;
+- a landing that is not a semitone;
+- a `holder_by_bar` assert on a non-sweep span.
+
+The tests come with each component, each with its must-reject fixtures.
+
+**SUPERSEDED 2026-10-07 by S6d** (T1 moved to the `sectional` Form; the `device_schedule` registry entries below were reverted unbuilt). The record follows.
+
+**T1c status (2026-10-06, end of session; the work is UNCOMMITTED in `serenda-wt\toccata`).**
+
+Built:
+- **The device and its registries:**
+  - `common/constants_sweep.py` (`FIGURE_FAMILY_SWEEP`, `FIGURE_SWEEP`, `STRIKE_SWEEP_TURN`), re-exported by
+    `common.constants`;
+  - the `sweep` policy, the `hold` harmony op and the `_sweep` realiser (`device_schedule_device_isa.py`);
+  - `D.sweep` in `DEVICES` and in `base_recipes.yaml`;
+  - its `PRINCIPAL_BY_FAMILY` row, the bar figures, the owner cause (spin), the plan-tree gloss and the
+    `hold` op line.
+- **The draw type** `common/domain_sweep.py` (`SweepDraw`: one free-line witness row taken whole, and one
+  hand-over row).
+- **The loader** `planner/sweep_measures.py`: `sweep_measures_path`, read from the slice's `sweep:` block, and
+  `load_sweep_witnesses`. It reads the real `t1.yaml`.
+
+Not built:
+- the seeded draw module, the exact span length after `tile()`, and the held harmony with the landing
+  chord fixed (`fixed_body_roots`);
+- the `FigurationSpec.sweep` field and its stamp;
+- the route (`vm_figure_bars`, the `realize_span` dispatch) and the sweep span realizer;
+- the slice, genre and legality data;
+- the `sweep` top key in `device_schedule_grammar_load._TOP_KEYS`;
+- every test.
+
+The operator lifted the M008 statement caps until the end ("ignore statement caps until the end"). Every
+over-cap module is split at the gate.
+
+**The Adagio's runner is NOT a tiled cell, so T1d needs a redesign before it is built.** The operator ruled
+that the toccata mines its own cells. Phase 12 over all 21 toccata movements (the analysis engine,
+`--numbers 910-916`, the fixed corpus) yields **2 cells, both from fugues** (910/2, 913/4), and excludes 18
+movements as through-composed: no invariant cell.
+- The spun engine T1c's interim genre and T1d's held-support Adagio both rely on TILES a mined cell. The
+  Adagio opening's running line has none to tile.
+- **The likely answer:** the Adagio's runner is the sweep's free-line machinery, not a spun span. It would run
+  in the right hand over the held support, which strikes the chords: a sweep-like span with a sounding
+  support, rather than a cell spin.
+- This changes T1d's design, and T1c's interim genre, which borrowed the praeludium's spun texture for the
+  spans after the sweep. It is redesigned in writing, one critique round, before T1d is built.
+
 **Moved at T1b, by the repo's no-readerless-code rule:**
 - the LOADERS of layer 1 arrive with their first readers: the sweep's at T1c, the held support's at T1d;
 - the schedule slice, the genre file and its legality row arrive with the registry entries they name: the
@@ -655,6 +736,249 @@ span realizer, the look-ahead) is recorded and abandoned, not retried.
   harmony hold. The look-ahead shrank at T1a to a read of the door (Q7);
 - T1d is moderate: a contract, the chord technique and a staff rule;
 - T1a-T1b are data and reading.
+
+## 6d. T1 redesigned (2026-10-07): the `sectional` Form, the sweep, and the Adagio as a line over a struck support
+
+**Verdict.** No span of T1 is spun, so T1 leaves `device_schedule` and takes S5's recommended shape (B) now: a
+`sectional` Form whose plan owns the chain and hands each section to its own span realizer. The sweep (S6c.3) and
+the chord technique (S4, S6c.3) stand as designed. What changes is their host, and the Adagio opening's runner.
+
+### 6d.1 Why the host changes
+
+- **The Adagio's runner is no tiled cell** (S6c.6: phase 12 mines 2 cells from 21 toccata movements, both
+  fugal). The spun span tiles a cell, so the Adagio opening cannot be one, and T1 has no spun span at all.
+- **Every `device_schedule` pass after the walk exists for the spun cell:** the probe cell drawn from a
+  `<slice>_cells.yaml` pool the toccata does not have; the metre palette drawn from that pool; the break plan; the
+  pre-cadence gather; the tenure law and owner schedule; both line-plan fills; the phrase breaths. With no spun
+  span each needs a per-family exemption, and T1c's registry work was already threading the sweep through eight
+  of them (owner cause, plan-tree gloss, bar figures, texture row, ...). That is the coupled-space signal: the
+  host is wrong, not the passes.
+- **S5 already chose B for T3.** The chain (FREE → ADAGIO → FUGUE → CLOSE) needs one plan that owns its sections
+  and their seams (`planner_authority.md`: one plan decides). T1 is its first two sections. The old `sectional`
+  Form's restore line is still not this design; only the name carries over (S5).
+- **Kept, unchanged:** the mined layer 1 (`data/mined/toccata/t1.yaml`), the sweep's draw type
+  (`common/domain_sweep.SweepDraw`) and witness loader (`planner/sweep_measures.py`), the S6c.3 sweep rules (both
+  hands, a hand change only at a run boundary, the semitone landing) and the S6c.3 chord certification.
+- **Reverted:** T1c's uncommitted `device_schedule` registry entries (`D.sweep`, the `sweep` policy, the `hold`
+  op, the owner cause, the gloss, the bar figures, the `PRINCIPAL_BY_FAMILY` row). Off that Form they have no
+  reader (the no-readerless-code rule); none was committed or heard.
+- **Cost:** a Form (one `CompositionModel` subclass, a registry entry, a legality row). The base class's default
+  spine plans the key journey (one key) and appends the shared final cadence, so the close is the engine's own.
+
+### 6d.2 The plan (`build_spans`)
+
+**Critique round (one critic, build + music, 2026-10-07): one FATAL and ten MAJORs, all folded below.**
+- **F1:** the 915 rows are 3/2 and 914's free line 3/4, so their per-bar rates cannot be drawn into 4/4. Every
+  witness row now states its `metre`; the draw takes only the piece's own. The 4/4 pool is the free lines of 910,
+  911 and 913 and the openings (hand-over + Adagio) of 910 (top) and 911 (bass). The first harmony is therefore V/V
+  or i, and every body is 8-10 bars (`MIN_BODY_BARS` 8).
+- **M1:** the registry entries are the model registry, `_FORM_DEFAULT_MIN_BARS` / `_FORM_DEFAULT_BARS_RANGE`, a
+  `forms: sectional` and an `occasions: toccata` row in `legality.yaml`, the genre file, and the genre's `plan_models:` slice
+  naming the witness rows (the brief's existing key, so `ResolvedBrief` does not grow past its M008 cap).
+- **M2:** no texture is stamped (item 7 withdrawn): with no texture preset nothing reads one.
+- **M3:** the plans travel as `FigurationSpec.sweep` (`SweepPlan`) and `FigurationSpec.support` (`SupportPlan`).
+- **M4:** a held sweep harmony is re-stated over its group's later bars after the grid is built; the quality draw
+  would otherwise re-draw it (i then i7).
+- **M5:** V/V is placed through the grid's `secondaries`, and a top landing's first strike is the bass and its
+  third alone (910: B♯ is V/V's third), so the line lands on the third.
+- **M6:** the sweep's last held harmony is V for both landings (the landing note is V's third or its root), so a
+  two-group sweep is i then V.
+- **M7:** the landing and the Adagio opening are drawn as ONE work's rows, and the free line among those ending on
+  the landing's side of their compass (`end_height` below 0.5 for a bass landing).
+- **M8, M9, M10:** see 6d.3 (runs that never restate, the runner/bass parallel guard on the real consecutive pair,
+  passing notes from the slot's raised scale).
+
+1. **Draws** (seeded, each on its own salt, at plan time; A005; `planner/opening_draw.py`): one opening witness, a
+   work's `handover` row and its `adagio_opening` row together, and one `free_line` row on the landing's side, each
+   taken WHOLE, from the piece's metre only.
+2. **Sections:** the sweep, its row's own length (4 or 6 bars); the Adagio opening, its row's own length (4 bars).
+   `body_bars` is their sum, so the base spine appends the close after them and the lengths are exact by
+   construction (no tiling). `--bars` is refused.
+3. **Roots** (`planner.phrase_plan.plan_phrased_body`, the existing walk, with `FixedRoot`s): the walk runs over
+   one VIRTUAL bar per held sweep harmony plus one per Adagio bar, then expands.
+   - The sweep holds `h` harmonies, `h` = its row's `harmony_spans` clamped to [2, its bars]: the line opens on
+     the tonic and ends on the landing's harmony, so it holds at least two. Its bars split into `h` near-equal
+     groups, each one root.
+   - Fixed: the first group = 1; the last group = 5 (M6: the landing note is V's third or its root); the Adagio's
+     first bar = the handover row's `start_root_degree` (1, or 2 sounded as V/V); the last two body bars = the
+     final prep's V/V and V where `takes_dominant_prep` says so (`device_schedule_sounding_roots.tail_roots`, made
+     public for this). Everything else is walked, `max_root_run` 1 across the virtual bars, so adjacent held
+     harmonies differ.
+4. **The grid** (`plan_harmonic_grid`, the existing planner): the sweep bars are passed as `walked`, so the
+   half-bar clock holds each on one chord; the Adagio bars take the half-bar clock (`harmonic_rhythm: half_bar`;
+   S6b rule 4: 1.5-2.75 changes a bar); the quality route draws sevenths as for the other figuration Forms.
+5. **The support plan** (the chord technique's producer, at plan time, on the Adagio span; `planner/support_plan.py`):
+   - one STRIKE per grid slot of the span (1-2 a bar on the half-bar clock), held to the next strike;
+   - its bass: the slot's root, the first in the lowest octave at or above the left hand's `tessitura_low`
+     (`harpsichord.yaml`), each later one in the octave nearest the bass before it, below the hand's top less its
+     reach; the first strike after a bass landing is the tonic (S6b rule 4);
+   - **chord strikes:** in bar `i` the first `struck_per_bar[i]` strikes are chords; a chord's support size is
+     its `struck_sizes` entry less the runner's note, capped at 3 (`max_simultaneous`): 1-2 members above the
+     bass;
+   - **members:** chord tones of the slot nearest above the bass, the third first, no pitch class doubled (no
+     octave fits a span of 10), the stack inside `reach` (span 10).
+6. **The landing target** (S6c.3's look-ahead, now a plan read): a bass landing's target is the support's first
+   bass; a top landing's is its first strike's top. The sweep's last note is the target minus the row's `step`.
+7. **No texture** (M2): the support span names its runner as its `lead_part` (the upper hand); nothing else is
+   seated, since without a texture preset no reader asks.
+
+### 6d.3 The two span realizers (render time; pure functions of the plan)
+
+**The sweep** (S6c.3's rules):
+- **Contour:** four waypoints, `(0, start)`, `(apex_at, apex)`, `(nadir_at, nadir)`, `(1, end)`, with `end` the
+  landing note, `nadir = end − end_height × compass`, `apex = nadir + compass`, `start = nadir + start_height ×
+  compass`. `start_height` and `end_height` (where the first and last note sit in the compass, 0 at the nadir, 1
+  at the apex) are two new witness fields, mined by `tools/mine_toccata_openings.py` beside `apex_at`. A compass
+  the hands' TESSITURA cannot hold under that end (left hand `tessitura_low` to right hand `tessitura_high`) is moved
+  inside it and traced, never moved off the landing; the runs around it may visit the keys beyond, never past the
+  keyboard (built first against the hard range, the line parked on its bottom key: F1 seventeen times).
+- **Runs:** the line is cut into RUNS. A scale sweep's runs take the row's `scale_runs` lengths in turn (7-9
+  notes), each a diatonic run; a broken-chord sweep's run is one beat of chord rungs. A partial run comes first, so
+  the last run, which walks into the landing, is always whole. Each run continues one step past the last one's end,
+  in the direction that leaves it nearest the contour (a steep stretch keeps going, a flat one turns back): the
+  rolling waves of 910 b1-2. **No stretch of one or two beats may follow an identical stretch** (M8; the first
+  build swung between two equal waves): where a run would make one, it starts a step further on.
+- **Hands:** a run is played by one part. It moves to the other part only when it would leave the current hand's
+  range (the voice's `Instrument` range, the actuator's; `Scoring.voice_compass` is the keyboard's union) and fits
+  the other's; a run neither holds is cut where it leaves. The idle part rests (Q6).
+
+**The Adagio opening: a running line over the struck support** (new; S6b rules 2-3):
+- **Rhythm:** each bar's note value is the power of two whose count per bar is nearest (in log) the row's
+  `runner_onsets_per_bar` entry: 910 → quarters, quarters, quarters, eighths; 911 → eighths, 32nds, 16ths,
+  halves; 915 → quarters, eighths, eighths, 16ths. The line does not stop under a strike.
+- **Pitch:** each slot's first note is a chord tone of the slot; the slot's other notes walk by step into the NEXT
+  slot's first note (`line_steps.step_path`), through the slot's raised scale (M10). The next first note is the
+  chord tone about half the slot's moves away, in the direction the line already travels until its window turns
+  it: two quarters step, sixteen 32nds run about an octave. Spare moves become turns of at most a fifth,
+  alternating sides (the first build circled one note in identical waves: a literal repeat), tried away-first and
+  past-the-target-first.
+- **Floor:** every runner note sounds at least the drawn row's smallest gap (2-3) above the support's sounding top
+  (Q4: 58/58 in Bach) and inside the right hand's range, under its `tessitura_high`.
+- **Outer voices:** a slot's first note is refused where it makes a parallel fifth or octave with the bass against
+  the note BEFORE it (M9: the pair the checker reads).
+
+**The chord technique's certification** (S6c.3, applied once both lines exist): a member exists only on a real
+support attack, at its length; inside the left hand's range and reach (`ActuatorReach.can_hold`); at least a
+whole tone below the runner wherever both sound; no parallel perfect against the runner, the bass or the next
+strike's member at its position. A member that fails is dropped and traced (D003). Members are spelled with their
+bass in the span's one `spell_and_emit` (Q5's caution does not arise: the span emits its voices once).
+
+**Engraving:** a chord is one staff unit (S6c.3), checked against `staff_assign` at T1e.
+
+### 6d.4 What this does not address (named, not hidden)
+
+- **911's texture.** Its Adagio opening passes 32nd figures between three parts over a pedal; the support here is
+  one part striking. T1 draws 911's row for its RATES only (note values, strike counts), never its counterpoint.
+- **Bach's Adagio runners are recitative:** mixed values inside the bar, ornamental turns. This runner holds one
+  value a bar. The audition decides whether that reads as a line or as an exercise.
+- **The sweep's figure is a run, not a motif.** Bach's free lines sequence a short figure across the keyboard
+  (911 b2-3, 915 b1-3); the rolling run keeps their direction, rate and compass only.
+- **5-note strikes and suspensions** (S6c.5), **3/2** (S6c), the Adagio's rest and close (T2), the chain (T3).
+
+### 6d.5 Prediction (T1e: two seeds, one minor, one major)
+
+- Bars 1 to 3-6: one line, never two notes at once, compass ≥ 31 semitones (narrowed only where traced), one
+  family per piece, changing parts only between runs, over 2+ held harmonies, its last note a semitone from the
+  support's first bass (or first top).
+- The next 4 bars: the upper part running in the drawn values (never resting); the lower part striking once per
+  harmony slot (1-2 a bar), 0-2 of those strikes chords of 2-3 notes, every member at least a whole tone below the
+  runner; a first harmony of i, iv or V/V; V/V and V in the last two bars.
+- Then the engine's close; checker errors 0.
+- **Must not appear:** a D008 overlap; two notes at once in the sweep; a member in the runner's part, above the
+  runner or within a whole tone of it; a member out of range or reach; a parallel perfect a member introduces; a
+  chord across two staves; a landing that is not a semitone.
+- **Hard stops:** `way_of_working.md`. The first follow-on fault ends the attempt.
+
+### 6d.6 Bob, two rounds, and the redesign they forced (2026-10-07)
+
+**Round 1** (Cm/1000 on the 910 opening, Gm/1005 on 913 + 911): both refused. Folded: the line starts on the tonic
+(5/5 witnesses do); top landings are not drawn at T1 (910's chord is two hands wide); the runner's window is capped
+at the population's largest gap (18); the runner rises then falls; the close is seated from the plan.
+
+**Round 2** (Cm/1000 913 + 911, Dm/1002 911 + 910): both refused again. The faults that are T1's, by cause:
+
+| cause | faults (Bob's words) |
+|---|---|
+| the sweep is a greedy zigzag of fixed-length runs around the contour, so a flat stretch of contour loops | "the same 30-note loop twice" (1002 b3-4), "rocks between two shapes" (1000 b1-4), "swings between A♯4 and C6 without going anywhere" (1002 b1-2) |
+| the runner's note value changes every bar (one value per bar from the row's onsets) | "a sampler, not a passage" (1000 b7-12), "dead bar" under halves (1000 b10), "energy lost" in eighths after the sweep |
+| chord members chosen chord by chord, with no voice-leading | a seventh "neither prepared nor resolved", a false relation G4 against G♯3, a doubled leading note (1002 b5-8; 1000 b10) |
+| the close's window floored at the support's lowest bass, above the line the body sounded | the close's bass pushed into the right hand's octave (1000 b11-12) |
+
+Every patch between the two rounds spawned another fault (narrow windows, a descending start, a wobble at the apex):
+the hard stop that says the DESIGN is wrong. So the sweep and the runner are redesigned, not patched again.
+
+**The sweep, redesigned: a SEQUENCE along the contour.** Bach's free lines restate a figure along a moving path: 911
+b2-3 drops a turn-and-run an octave every half bar, 915 b1-3 a broken-chord group a step or a third every half bar.
+So each RUN now travels from one ANCHOR to the next -- the contour's pitch at the run's start and end, snapped to the
+ladder -- by `line_steps.step_path`, its spare notes a turn at its start. Successive anchors move STRICTLY the way
+the contour goes (at least a step per run), so a restated shape is always a transposition, never a loop, and the
+line follows the contour exactly instead of chasing it. The zigzag's repair rules (no restated stretch, moving turns,
+turning at the band's edge) go with it: their cases cannot arise.
+
+**The Adagio's runner and support, redesigned.**
+- **One note value for the span:** the power of two whose count per bar is nearest (in log) the row's MEAN runner
+  onsets per bar (911: 13 a bar → 16ths; 910: 5 → quarters). S6b rule 3 asks for a line that keeps moving; the
+  per-bar values read each bar's count off a texture that mixes values inside the bar.
+- **Members voice-led, triads only:** each strike's members are the chord's third, fifth or (where the bass is not
+  the root) root -- never its seventh, never a raised natural (the leading tone stays the runner's to state and
+  resolve) -- chosen nearest the previous strike's members.
+- **No false relation:** a runner note may not sound the natural of a pitch class the next strike raises, unless it
+  steps straight into it (G -> G♯ in the runner itself).
+- **The close's floor is the body's:** the lower of the support's lowest bass and the sweep's planned nadir.
+
+**Faults left to the engine's close** (the retrieved Bach final, rendered by `cadence.cadence_gesture_render` as for
+every running genre): its gesture's own part-writing (Bob 1000: an unprepared seventh, the hands meeting on one key;
+1002: the support out-busying the lead at the cadence). T1 closes on the engine's cadence as an audition frame
+(S6c.5); they are inherited, reported to the operator, not T1's to fix.
+
+### 6d.7 Rounds 3-4 and the hard stop (2026-10-07): T1 is built, and NOT released for audition
+
+**Built** (all on the `sectional` Form, 0 checker errors on five seeds: Cm/1000, Dm/1002, D/1004 with `--affect
+Majestaet`, Gm/1005, Am/1008):
+- the free line, a sequence of runs from anchor to anchor along the drawn contour, compass 43-45 semitones, both hands
+  in turn, landing a semitone into the support's first bass (every seed);
+- the Adagio opening: one runner value over the span, a support striking once per harmony slot with voice-led triad
+  members, the chord technique's certification (members dropped and traced), the runner's guards (window, false
+  relation, parallels against the bass on every pair the checker reads);
+- the close seated from the plan.
+
+**The written prediction (6d.5), checked:** one line, never two notes at once (tests); compass at least 31 (43-45);
+hand changes between runs only; the landing a semitone (trace, every seed); one strike per slot; chords of 2-3 notes;
+every member at least a whole tone below the runner; first harmony i (V/V no longer drawn, 6d.6); V/V then V before
+the close; checker errors 0; the support's chords engrave as one unit on one staff (D/1004, `<b, d fis>1`; the PDF compiles).
+
+**Bob, rounds 3 and 4 (Cm/1000, D/1004): refused both times.** By fault, the record:
+
+| fault | owner | why |
+|---|---|---|
+| the free line's descending conveyor of scale cells over one held chord (1004 b1-4) | **Bach** | 911 b2-3: the same turn-and-scale cell restated an octave lower each half bar over a held i (`tools/toccata_t1_study.py`'s passages; the free-line dump of 2026-10-07) |
+| the broken-chord opening hovering low (1000 b1-3) | **Bach** | 913 b1-4: one cell (`x D4 C#4 D4`) four times a bar for three bars around D3-D4 |
+| a lone bass held under the runner (1004 b7) | **Bach** | 911 b5: C3 alone, held six beats, under the runner |
+| no breath from the free line into the Adagio | **Bach** | 911 b1-8 and 915 b1-7 run straight on |
+| the hands colliding, a doubled seventh, a hollow V, D5 struck five times, the cadence in the tenor (1000 b11-12, 1004 b9-10) | **inherited** | the engine's retrieved Bach final, rendered per line from the drawn part homes (`cadence.cadence_gesture_render`), as for every running genre; T1's close is an audition frame (S6c.5) |
+| the runner: passing notes on strong beats against the chord, arches that wriggle in place, no apex (1004 b5-8, 1000 b9-10) | **T1's** | the runner's slot heads are chord tones, its beats are not; and its window sits the runner in the tenor (below) |
+| the hand-over stutter: the incoming hand restates the outgoing hand's last notes (1000 b4, b6) | **T1's** | a run's turn block at its start walks back over the notes the last run ended on |
+| a bar of the opening restating an earlier one (1000 b3 = b1) | **T1's, fixed in round 4** | no run may restate an earlier run |
+
+**The hard stop.** Every round since the first spawned a follow-on fault (narrow windows, a descending start, a
+wobble at the apex, a literal loop), and the Adagio texture met a STRUCTURAL WALL: Bach's runner sits 2-18 semitones
+above a support that carries INNER PARTS (911's reaches G4); T1's support is one hand in the bass register. Measured
+against it, the gap either pins the runner in the tenor (crowding, noodling: rounds 3-4) or, uncapped, lets it float
+two octaves clear of its chord (the hollow climax of round 1). Per `way_of_working.md` (one failed attempt at a wall:
+record it and move on) the lane stops here, the change unreleased: **no audition render was delivered**.
+
+**What T1 needs next (design work, not a patch):**
+1. **The Adagio's support with inner parts** -- Bach's opening support is two or three voices (S6d.4: 911's
+   texture), not one hand; the runner's window is then measured against the inner part, as Bach's 58/58 is. This is
+   T2's texture brought forward, and it settles the wall.
+2. **The runner's beats on chord tones** -- every beat head a chord tone (passing notes between), an arch with a
+   planned apex, measured against the witnesses' runner contours.
+3. **The free line's FIGURE** -- a mined vocabulary of free-line figures (the witnesses' per-beat cells: 911's
+   turn-and-scale, 913's pedal cell, 914's low-note-and-turn, 915's broken group, plus the fantasias and organ
+   passaggi of S1), sequenced along the contour, in place of rule-made runs; and the hand-over stutter, which goes
+   with it.
+4. **The close after a sectional body** -- the engine's retrieved final rendered per line under the toccata's drawn
+   part homes collides and loses its bass; whether that is the toccata's homes or the engine's, it is read before T3.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

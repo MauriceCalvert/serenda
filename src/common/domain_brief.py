@@ -229,9 +229,10 @@ class ResolvedBrief:
     # loader). Read from the genre YAML `cadence_vocabulary:` through `brief_slice.slice_name`, which
     # refuses a path. "" alongside `confirm_key_seams` is REFUSED at the draw (L021: no default slice).
     cadence_vocabulary:     str = ""
-    # The slice a solo line plans from, named by the genre YAML's `plan_models:` (M010: membership is
-    # DATA, never a genre name in code): its rule files, `data/grammars/<slice>/` (the passage engine's
-    # `frame.yaml` and `passages.yaml`). The key keeps its name from the weave's model files, which left
+    # The slice a Form plans from, named by the genre YAML's `plan_models:` (M010: membership is
+    # DATA, never a genre name in code): a solo line's rule files, `data/grammars/<slice>/` (the passage engine's
+    # `frame.yaml` and `passages.yaml`); the sectional Form's mined witness rows, `data/mined/<slice>/t1.yaml`
+    # (docs/Tier3_Design/toccata.md S6d). The key keeps its name from the weave's model files, which left
     # with the weave (cello_prelude_passage.md S5.5).
     plan_models:            str = ""
     # Which LINE ENGINE plans and draws a solo line (`composition_model.solo_line_engines`: registry

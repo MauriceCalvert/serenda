@@ -183,6 +183,12 @@ class FigurationSpec:
     # equal (C21). None (the default) on every span of every other Form, which plans no texture; the
     # chromatic probe's one-span pedal plan carries its own (`realize_authored`).
     texture:      "SpanTexture | None" = None
+    # The SECTIONAL Form's two section plans (docs/Tier3_Design/toccata.md S6d.2): a sweep span's draw, held
+    # harmonies and landing target (`common.domain_sweep.SweepPlan`), and a struck-support span's strikes and
+    # runner values (`common.domain_support.SupportPlan`). Each is stamped on exactly the spans of its family by
+    # `composition_model.sectional` and read by that family's realizer; None on every other span.
+    sweep:        "SweepPlan | None" = None
+    support:      "SupportPlan | None" = None
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
     # scale-surface bar sets. No producer or reader was left (the pedal-surface planner and the gait
     # pedal render that read them are excised); S1.0 C5 retired both. The per-bar holder class is the

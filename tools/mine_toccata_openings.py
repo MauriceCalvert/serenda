@@ -15,7 +15,9 @@ Three row families:
   free_line       one row per free-line passage of at least two bars inside an S2.2 FREE section
                   (`toccata_t1_study.passages`): its bars, gesture FAMILY (scale when the cello study's stepwise
                   bar-family share is at least one half, else broken chord), currency, compass, where the
-                  apex and nadir fall (share of the line), its scale runs and its `tHarmony` span count.
+                  apex and nadir fall (share of the line), where its first and last notes sit in the compass
+                  (`start_height`, `end_height`: 0 at the nadir, 1 at the apex; toccata.md S6d.3, the sweep's
+                  contour), its scale runs and its `tHarmony` span count.
   handover        one row per FREE -> ADAGIO hand-over (S6b): the bar, whether the line's last note steps
                   into the Adagio's first BASS or its first chord's TOP, the signed step, and the first
                   `tHarmony` span's function and root degree.
@@ -25,6 +27,9 @@ Three row families:
 
 The corpus stamp of the database read is written into the file (`corpus_stamp`), as every mined artefact
 carries one. Exit code 0 always.
+
+Every row states the METRE it was read in (`metre: "4/4"`), the metre segment its first bar sits in: a per-bar
+rate is a fact of its bar, and a planner composing in another metre must not draw it (toccata.md S6d.2).
 """
 
 import argparse
@@ -67,14 +72,22 @@ def free_line_rows(db: sqlite3.Connection) -> list[dict]:
         stepwise = doc["figures"]["bar_family_shares"].get("stepwise", 0.0)
         start, stop = cut.events[0].onset, cut.events[-1].onset + cut.events[-1].ioi
         spans = db.execute(_SPANS_SQL, (mid, float(start), float(stop))).fetchall()
-        rows.append({"work": _work(label), "bars": [lo, hi],
+        rows.append({"work": _work(label), "metre": f"{section.num}/{section.den}", "bars": [lo, hi],
                      "family": "scale" if stepwise >= _SCALE_SHARE else "broken_chord",
                      "currency": doc["currency"], "compass": max(tops) - min(tops),
                      "apex_at": round((tops.index(max(tops)) + 1) / len(tops), 2),
                      "nadir_at": round((tops.index(min(tops)) + 1) / len(tops), 2),
+                     "start_height": round((tops[0] - min(tops)) / (max(tops) - min(tops)), 2),
+                     "end_height": round((tops[-1] - min(tops)) / (max(tops) - min(tops)), 2),
                      "scale_runs": [s["notes"] for s in doc["rhythm"]["scale_runs"]],
                      "harmony_spans": len(spans)})
     return rows
+
+
+def _metre_at(sections: tuple, bar: int) -> str:
+    """The metre of the segment holding *bar*."""
+    section = next(s for s in sections if s.bar_lo <= bar <= s.bar_hi)
+    return f"{section.num}/{section.den}"
 
 
 def _free_adagios() -> list[tuple[str, int, int, int]]:
@@ -86,7 +99,7 @@ def _free_adagios() -> list[tuple[str, int, int, int]]:
 def handover_rows(db: sqlite3.Connection) -> list[dict]:
     rows: list[dict] = []
     for bwv, ordinal, lo, _hi in _free_adagios():
-        mid, key, events, _sections = _movement_events(db, bwv, ordinal)
+        mid, key, events, sections = _movement_events(db, bwv, ordinal)
         tonic = _tonic(key)
         assert tonic is not None, f"BWV {bwv}/{ordinal} states no readable key ({key!r})"
         last = [e for e in events if e.bar < lo][-1]
@@ -94,7 +107,8 @@ def handover_rows(db: sqlite3.Connection) -> list[dict]:
         nearest = min(first.pitches, key=lambda p: abs(p - last.top))
         into = "bass" if nearest == first.pitches[0] else "top" if nearest == first.pitches[-1] else "inner"
         span = db.execute(_SPANS_SQL, (mid, float(first.onset), float(first.onset) + 1e9)).fetchone()
-        rows.append({"work": _work(f"{bwv}/{ordinal}"), "at_bar": lo, "into": into, "step": nearest - last.top,
+        rows.append({"work": _work(f"{bwv}/{ordinal}"), "metre": _metre_at(sections, lo), "at_bar": lo,
+                     "into": into, "step": nearest - last.top,
                      "start_function": span[2], "start_root_degree": _DEGREE[(span[1] - tonic) % _OCTAVE]})
     return rows
 
@@ -107,7 +121,7 @@ def _per_bar(values: list[int], lo: int, hi: int) -> list[int]:
 def adagio_rows(db: sqlite3.Connection) -> list[dict]:
     rows: list[dict] = []
     for bwv, ordinal, lo, hi in _free_adagios():
-        mid, _key, events, _sections = _movement_events(db, bwv, ordinal)
+        mid, _key, events, sections = _movement_events(db, bwv, ordinal)
         top = min(hi, lo + _OPENING_BARS - 1)
         window = [e for e in events if lo <= e.bar <= top]
         notes = db.execute(_GATE_SQL, (mid, lo, top)).fetchall()
@@ -123,7 +137,7 @@ def adagio_rows(db: sqlite3.Connection) -> list[dict]:
         gaps.sort()
         start, stop = window[0].onset, window[-1].onset + window[-1].ioi
         struck = [e for e in window if len(e.pitches) >= _CHORD_MIN]
-        rows.append({"work": _work(f"{bwv}/{ordinal}"), "bars": [lo, top],
+        rows.append({"work": _work(f"{bwv}/{ordinal}"), "metre": _metre_at(sections, lo), "bars": [lo, top],
                      "harmony_spans": len(db.execute(_SPANS_SQL, (mid, float(start), float(stop))).fetchall()),
                      "struck_per_bar": _per_bar([e.bar for e in struck], lo, top),
                      "struck_sizes": [len(e.pitches) for e in struck],

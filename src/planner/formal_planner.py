@@ -136,6 +136,9 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # draws (the passage engine, violin_prelude.md S11.2). This floor is the required registry entry, not
     # the sizer.
     "solo_line": 8,
+    # sectional self-sizes via body_bars: the sum of its drawn sections' own lengths (toccata.md S6d.2). This
+    # floor is the required registry entry, not the sizer.
+    "sectional": 8,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -155,6 +158,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # registry entry, not the sizer, and only the debt route reads it. Its values are the lengths of the
     # retired weave's cello models (42 and 88 bars; cello_prelude_passage.md S5.5).
     "solo_line": (42, 88),
+    # sectional authors body_bars from its drawn sections; this range is the required registry entry, not the
+    # sizer. Its values are T1's: a 4-6 bar free line plus a 4-bar Adagio opening (toccata.md S6d.2).
+    "sectional": (8, 10),
 }
 
 
@@ -454,7 +460,11 @@ def plan(
         register_frame=register_frame,
     )
 
+    # A Form that seats its own close re-states the cadences (PlanSpans.cadences): the same ones, at the same bars.
+    assert spans.cadences is None or [(c.bar, c.bars) for c in spans.cadences] == [(c.bar, c.bars) for c in cadences], (
+        f"{genre}: the model re-stated cadences at {[(c.bar, c.bars) for c in spans.cadences]} for the spine's "
+        f"{[(c.bar, c.bars) for c in cadences]}; a re-statement seats a close, it never moves one")
     return _finalize_plan(
         genre=genre, brief=brief, total_bars=total_bars, bars=bars, bl=bl,
-        spans=spans, cadences=cadences, arc=arc, scoring=scoring,
+        spans=spans, cadences=cadences if spans.cadences is None else spans.cadences, arc=arc, scoring=scoring,
         key_journey=key_journey, tracer=tracer, register_frame=register_frame)

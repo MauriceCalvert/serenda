@@ -124,6 +124,11 @@ class PlanSpans:
     # The BREAK PLAN (prelude_break_plan.md S5.1, its swell's co-run outcome since A3b), handed to
     # `FormalPlan.break_plan` so the trace reads the plan that composed. None for every Form that draws none.
     break_plan: BreakPlan | None = None
+    # The cadences RE-STATED by a Form that seats its own close from its plan (the sectional Form stamps the final's
+    # register handover -- `gather_target`, `body_floor` -- from the sections it planned, toccata.md S6d.2 item 8,
+    # where a `register_slice` genre takes it from its register frame). Same cadences, same bars, asserted by the
+    # planner. None for every other Form: the spine's cadences stand.
+    cadences: list[CadenceSpec] | None = None
 
 
 class CompositionModel(ABC):

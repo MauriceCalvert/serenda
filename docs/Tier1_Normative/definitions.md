@@ -444,9 +444,10 @@ roster cull deleted — `allemande`, `aria`, `canzona`, `capriccio`, `courante`,
 restore one (its preset first). With `aria` gone the **`song` group is empty**, like `ground`.
 The assemblies are parked: their movement lists name culled presets, so `compose_suite` refuses
 them. The **`ground` group is currently empty**: its occasions (`chaconne`, `passacaglia`,
-`folia`, `partite`) left with the `variation` Form, as `toccata` / `fantasia` /
-`overture` / `rondeau` left with the `sectional` Form — none is in the matrix now,
-so none is listed. The group name stays in `VALID_OCCASION_GROUPS` as vocabulary.
+`folia`, `partite`) left with the `variation` Form, as `fantasia` / `overture` / `rondeau`
+left with the old `sectional` Form — none is in the matrix now, so none is listed. The
+group name stays in `VALID_OCCASION_GROUPS` as vocabulary. `toccata` is BACK (2026-10-07,
+group `free`) on the NEW `sectional` Form (`docs/Tier3_Design/toccata.md` S6d).
 An occasion's Default Form is now one the resolver accepts: `prelude` defaults to
 `device_schedule` (Form `prelude_arch` also legal), `canon` to
 its own `canon` Form (#0136).
@@ -468,9 +469,13 @@ set are data (`data/taxonomy/legality.yaml`).
 | `periodic` | Antecedent / consequent periodic grammar (dances, aria) | [live] |
 | `device_schedule` | Mined per-type device Markov schedule walked over the VM; owns its surface, so it admits no idiom (preludes, inventions) | [live] |
 | `prelude_arch` | The WTC 846 phase-bank arch — HEAD → SPIN → GATHER → PEDAL → terminal cadence, over the VM | [live] |
+| `canon_engine` | The general canon engine: one generator composed by a cell search, its images minted (`canon_engine.md`) | [live] |
+| `cantus_variation` | A given tune stated whole once per variation, the setting changed each time (the partite, `partite_genre.md`) | [live] |
+| `solo_line` | One sounding voice carrying its own harmony, planned by a line engine (the violin and cello preludes) | [live] |
+| `sectional` | One plan owning a chain of contrasting sections, each rendered by its own span realizer (the toccata: a free line landing into a running line over a struck support, `toccata.md` S6d); admits no idiom | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
 
-The six `[live]` values are the `composition_model` registry
+The nine `[live]` values are the `composition_model` registry
 (`src/composition_model/__init__.py`) verbatim; each equals a model's `name`, so
 each resolves. `assembly` is `[planned]`: it is placed in `legality.yaml`
 (`forms:` and the `suite` / `partita` / `florence` occasions) but has **no model
@@ -478,7 +483,8 @@ class**, so `--form assembly` does not yet resolve.
 
 The Forms **excised** since the 2026-07 tally and no longer accepted by the
 resolver: `figuration` (dissolved at T10, its budget figure engine removed —
-`axes.md` §5), `sectional` (removed with the toccata / fantasia occasions) and
+`axes.md` §5), the OLD `sectional` (a seed-drawn running/chordal layout, removed with the
+fantasia occasions; the name was reused 2026-10-07 for the toccata's Form, above) and
 `variation` (removed with the ground occasions), and `rondo_perpetuo` (excised
 with the `violin_rondo_perpetuo` genre, master `5fc1bbd9`). `fortspinnung` is **not** a
 Form either — it is an *Idiom* (surface vocabulary, below). It once named the

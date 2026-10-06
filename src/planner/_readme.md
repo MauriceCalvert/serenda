@@ -3,6 +3,16 @@
 The **planner** — where every decision and all randomness live. It turns a resolved brief and
 a subject pair into a validated `FormalPlan`; the executor downstream is deterministic.
 
+**The free opening** (the sectional Form, `docs/Tier3_Design/toccata.md` S6d)
+
+- `opening_witnesses.py` — the loader of the mined witness rows a sectional genre's `plan_models:` slice holds (free
+  lines, hand-overs, Adagio openings; each row with its metre), validated by exact key sets; its row types and
+  parsers are `opening_witness_rows.py`, their scalar fields `opening_witness_fields.py`.
+- `opening_draw.py` — the per-piece draw: a bass landing, an Adagio-opening row (its rates) and a low-ending free
+  line, each taken whole on its own salt, from the piece's metre only.
+- `support_plan.py` — the struck support's plan: one strike per harmony slot, its bass, its voice-led triad
+  members, and the runner's one note value.
+
 **Assembly**
 
 - `formal_planner.py` — the assembler: brief + subject pair in, validated plan out (the piece's register

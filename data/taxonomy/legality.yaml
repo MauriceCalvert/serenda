@@ -19,7 +19,8 @@
 # `baroque_grammar` phantom left this file under vm_implementation.md T1 -- with
 # them went every occasion whose legal_forms they exhausted (toccata, fantasia,
 # overture, rondeau, and the four ground occasions), since the resolver requires a
-# non-empty list. vm_migration.md S5.6 records what restores each.
+# non-empty list. vm_migration.md S5.6 records what restores each. `toccata` is back
+# (2026-10-07) on a NEW `sectional` Form (toccata.md S6d), not the deleted one.
 #
 # Retired 2026-09-15 (operator ruling, finding #0375): the fifteen occasions whose preset the M010
 # roster cull deleted (ca21c0b0) and nothing rebuilt. A row with no preset only resolved to a
@@ -96,6 +97,11 @@ forms:
   # Restoring one means giving it a consumer FIRST; the routes are in finding #0306.
   device_schedule:
     legal_idioms: []
+  # The sectional Form (docs/Tier3_Design/toccata.md S5 B, S6d): one plan owning a chain of contrasting sections,
+  # each rendered by its own span realizer. Like device_schedule it admits no idiom: each section's realizer is its
+  # surface, stamped as the span's figure family, so nothing downstream reads a brief idiom on this Form.
+  sectional:
+    legal_idioms: []
   # The WTC 846 phase-bank Form (vm_migration.md S5.6). Like device_schedule it admits no idiom
   # axis: its surface is intrinsic -- the invariant cell spun through HEAD/SPIN and F.arpeggio over
   # the pedals -- and the broken-chord CONTOUR is requested at the cell draw, not declared as a
@@ -124,6 +130,10 @@ occasions:
   # `fantaisie` (the Telemann TWV 33 keyboard fantaisies, telemann_fantaisie_genre.md) was retired
   # 2026-09-15 with its culled presets (header). The English sectional `fantasia` left with the
   # sectional Form.
+  # The toccata (docs/Tier3_Design/toccata.md), restored 2026-10-07 on the NEW `sectional` Form (S6d) -- not the
+  # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
+  # landing and the first bars of the Adagio, then the engine's close.
+  toccata:   {group: free, default_form: sectional, legal_forms: [sectional]}
   # The `concerto` occasion (default_form: ritornello, preset: bwv1054) was removed with the
   # ritornello Form (rename_hygiene.md Phase 3, 2026-09-02). Its design survives in
   # bwv1054_genre.md / bwv1054_grammar.md; re-add it when that genre is rebuilt on a live Form.

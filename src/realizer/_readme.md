@@ -14,6 +14,16 @@ freely.
   spun span's plan trace lines (`SpunEmit.lines`) are written flat (`tracer.trace_decision`, the arch's
   `L2s` lines) and kept on its `SpanTally(voices, lines)`, which the trace tree's realise leaf prints
   (figure_memory.md S7.5; the companion thread and its seed were deleted at the parts core's M1).
+- The sectional Form's span realizers (`docs/Tier3_Design/toccata.md` S6d), pure functions of the plan stamped on
+  the span:
+  - the SWEEP, one line across the keyboard in both hands in turn, landing a semitone from the next section's first
+    bass: `realize_sweep.py` (the hands and the emit), `sweep_line.py` (every note's position: a sequence of runs
+    from anchor to anchor), `sweep_contour.py` (the four waypoints and the line's band);
+  - a running line over a STRUCK SUPPORT (one strike per harmony slot, single notes or chords held to the next):
+    `realize_support.py` (the chord technique's member certification and the emit), `support_runner.py` (the
+    runner, slot by slot), `support_paths.py` (its per-slot rules: candidates, window, false relation, paths);
+  - their shared steps: `line_steps.py` (positions, the slot's raised scale, the scale ladder without an augmented
+    second, the chord's tones), `step_paths.py` (`step_path` / `step_paths`), `step_turns.py` (the unequal turns).
 - `realize_span.py` — the driver for one figuration span (a spun span returns the delegate's `SpunEmit`,
   a pedal span its notes with no lines); `realize_table.py` — the figure
   primitive dispatch table; `realize_emit.py` — the per-span emit tail.
