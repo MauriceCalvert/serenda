@@ -11,9 +11,10 @@ from fractions import Fraction
 import pytest
 
 from cadence import cadence_retrieval as cr
-from cadence.finals_clausula import states_authentic_bass, tonic_triad_pcs
+from cadence.finals_clausula import arrives_together, states_authentic_bass, states_leading_tone, tonic_triad_pcs
 from composition_model import MODELS
 from composition_model.base import CompositionModel
+from composition_model.cantus_variation import CantusVariationModel
 from composition_model.imitative import ImitativeModel
 
 _SIXTEENTH: Fraction = Fraction(1, 16)
@@ -78,6 +79,53 @@ def check_an_unknown_mode_is_refused() -> None:
         tonic_triad_pcs("dorian")
 
 
+# ---- the leading tone ---------------------------------------------------------------------------------------
+
+_B: int = 11
+
+
+def check_a_pair_sounding_the_leading_tone_states_it() -> None:
+    """A minor: G-sharp in the top line over E-A."""
+    assert states_leading_tone((_bass(71, 68, 69), _bass(40, 45)), tonic_pc=_A)
+
+
+def check_a_bare_fifth_dominant_is_refused() -> None:
+    """MUST REJECT: BWV 1002's frame, B minor -- C#-C#-B-B over E-F#-B. The bass steps 5-1, but no A-sharp
+    sounds: the close the Scarborough partite drew, heard "modal" (blind Bob, 2026-10-06)."""
+    top, bass = _bass(73, 73, 71, 71), _bass(64, 66, 59)
+    assert states_authentic_bass(bass, tonic_pc=_B, mode="minor")
+    assert not states_leading_tone((top, bass), tonic_pc=_B)
+
+
+def check_a_pair_landing_together_arrives() -> None:
+    """A minor: the top reaches A as the bass does."""
+    top = ((Fraction(0), Fraction(1, 4), 71), (Fraction(1, 4), Fraction(1, 4), 69))
+    bass = ((Fraction(0), Fraction(1, 4), 40), (Fraction(1, 4), Fraction(1, 4), 45))
+    assert arrives_together((top, bass), tonic_pc=_A)
+
+
+def check_a_dominant_held_under_the_final_is_refused() -> None:
+    """MUST REJECT: BWV 839's frame, G minor -- the top reaches G on the downbeat while the bass's D, held to its
+    next onset, still sounds; the bass's G comes a beat late (the Scarborough partite's bar 50, blind Bob)."""
+    top = ((Fraction(0), Fraction(5, 8), 67), (Fraction(5, 8), Fraction(1, 8), 66),
+           (Fraction(3, 4), Fraction(3, 4), 67))
+    bass = ((Fraction(0), Fraction(1, 2), 43), (Fraction(1, 2), Fraction(1, 2), 50), (Fraction(1), Fraction(1, 2), 43))
+    assert states_authentic_bass(bass, tonic_pc=_G, mode="minor")
+    assert not arrives_together((top, bass), tonic_pc=_G)
+
+
+def check_a_bass_silent_at_the_arrival_is_refused() -> None:
+    """MUST REJECT: nothing in the bass sounds as the top arrives -- no arrival in the pair's own lines."""
+    top = ((Fraction(0), Fraction(1, 4), 71), (Fraction(1, 2), Fraction(1, 4), 69))
+    bass = ((Fraction(0), Fraction(1, 4), 40), (Fraction(3, 4), Fraction(1, 4), 45))
+    assert not arrives_together((top, bass), tonic_pc=_A)
+
+
+def check_the_natural_seventh_is_not_the_leading_tone() -> None:
+    """MUST REJECT: A minor with G natural -- the natural seventh is a modal dominant, not the leading tone."""
+    assert not states_leading_tone((_bass(72, 67, 69), _bass(40, 45)), tonic_pc=_A)
+
+
 # ---- the walk, on the real vocabulary -----------------------------------------------------------------------
 
 def _walk(*, mode: str, authentic_frame: bool) -> list:
@@ -92,10 +140,23 @@ def check_the_authentic_walk_is_the_plain_walk_less_every_frame_with_no_v_i(mode
     the plain walk does hold frames it refuses, so the gate is not vacuous here."""
     plain = _walk(mode=mode, authentic_frame=False)
     gated = _walk(mode=mode, authentic_frame=True)
-    kept = [f for f in plain if states_authentic_bass(f.lines[1], tonic_pc=f.source_tonic_pc, mode=mode)]
+    kept = [f for f in plain if states_authentic_bass(f.lines[1], tonic_pc=f.source_tonic_pc, mode=mode)
+            and states_leading_tone(f.lines, tonic_pc=f.source_tonic_pc)
+            and arrives_together(f.lines, tonic_pc=f.source_tonic_pc)]
     assert gated == kept
     assert len(gated) < len(plain), f"no {mode} 4/4 frame is refused -- the gate is vacuous at this request"
     assert gated, f"the gate refuses every {mode} 4/4 frame -- the imitative Form could not close"
+
+
+def check_bwv_1002_and_839_are_walked_past_in_minor_three_four() -> None:
+    """The final the Scarborough partite drew (minor, 3/4, a quaver surface): in the plain walk, never in the
+    authentic one -- and the authentic one is not left empty."""
+    def walk(authentic: bool) -> set[str]:
+        return {str(f.bwv) for f in cr.outer_frame_finals(mode="minor", metre=(3, 4), subdivision=Fraction(1, 8),
+                                                          variant=0, authentic_frame=authentic, widened=False)}
+    assert "1002" in walk(False)
+    assert "1002" not in walk(True) and walk(True)
+    assert "839" in walk(False) and "839" not in walk(True), "BWV 839 holds its dominant under the final"
 
 
 def check_bwv_604_is_walked_past() -> None:
@@ -106,12 +167,14 @@ def check_bwv_604_is_walked_past() -> None:
 
 # ---- which Forms ask ----------------------------------------------------------------------------------------
 
-def check_only_the_imitative_form_asks_for_the_authentic_frame() -> None:
+def check_only_the_imitative_forms_ask_for_the_authentic_frame() -> None:
     """The operator's 2026-09-29 scope, at the Form (M010: never a genre name): the imitative Form -- the
-    invention and the duetto -- asks; every other Form says no. MUST REJECT a widened scope: the two canon
-    Forms inherit the imitative one, so each has to say no itself, and a prelude may close over a pedal."""
+    invention and the duetto -- asks, and so does the cantus variation, which inherits its two-voice close
+    (the partite, 2026-10-05: its final is the one Bob heard "modal"); every other Form says no. MUST REJECT a
+    widened scope: the two canon Forms inherit the imitative one, so each has to say no itself, and a prelude
+    may close over a pedal."""
     asking: set[str] = {name for name, model in MODELS.items() if model.final_frame_authentic()}
-    assert asking == {ImitativeModel.name}, sorted(asking)
+    assert asking == {ImitativeModel.name, CantusVariationModel.name}, sorted(asking)
 
 
 def check_every_form_states_its_frame() -> None:

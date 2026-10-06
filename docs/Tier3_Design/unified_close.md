@@ -106,8 +106,9 @@ resolution, together a tonic triad (`_closes_rooted_triad`, anchored on the bass
 a bass-dropout junk close is rejected, and requiring all voices present so no upper voice vanishes).
 Plus STAMPABILITY, FIT (leap / parallel-unison run), LANDING, and -- where the Form asks it
 (`CompositionModel.final_frame_authentic`: the imitative Form, operator ruling 2026-09-29) -- the landing
-frame's AUTHENTIC FRAME: the pair's bass steps from the dominant root to the tonic, since a reduction that
-dropped the voices carrying the cadence is no cadence (BWV 604 in duetto D/37; `cadence/finals_clausula.py`,
+frame's AUTHENTIC FRAME: the pair's bass steps from the dominant root to the tonic, the pair sounds the
+leading tone, and its bass is on the tonic when the top arrives, since a reduction that dropped the voices carrying the cadence is no cadence (BWV 604 in duetto
+D/37; BWV 1002's bare-fifth dominant in the Scarborough partite, 2026-10-06; `cadence/finals_clausula.py`,
 cadence_redesign.md S11). No fallback (L030).
 
 **SEATABILITY** (#0481, 2026-09-20) is the piece-dependent filter beside those. The gesture moves by

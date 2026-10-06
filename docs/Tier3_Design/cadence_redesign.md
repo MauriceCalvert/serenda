@@ -762,6 +762,13 @@ set. This keeps the engine separate; the **planner** tells it what is acceptable
   by note. **Scope, ruled:** the invention and the duetto. The preludes (a prelude may close over a
   pedal) and the canons (closed) state `False`; the actuator-voices row never asks, since it keeps
   Bach's inner voices.
+  **And the pair sounds the leading tone** (`finals_clausula.states_leading_tone`, 2026-10-06): BWV 1002's
+  frame stepped 5-1 under a bare-fifth dominant and closed the Scarborough partite "modal" (blind Bob). All
+  19 of Bach's two-voice inventions and duetti sound it in their last two bars. At the imitative request
+  (4/4, 16th) all 22 and 6 survivors already sound it, so no invention or duetto in 4/4 moves.
+  **And the pair arrives together** (`finals_clausula.arrives_together`, same day): the bass is on the tonic
+  when the top's last note strikes. BWV 839's bass rests on Bach's final downbeat, and the frame held its
+  dominant over it. Of every authentic frame drawable in any metre and surface, this refuses 839 alone.
 
   **Measured, and the cost the operator accepted ("land as is", 2026-09-29).** Seeds 1000-1039 on
   the same checkout: 16 of 40 duetti and 12 of 33 inventions move, each only in its last two to

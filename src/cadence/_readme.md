@@ -44,7 +44,9 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   one, the foundation's, at the body floor (#0417).
 - `finals_geometry.py` — the voice lines, landing pair and strata a stored window is read as.
 - `finals_clausula.py` — whether a landing pair is a CADENCE in its own two lines: the tonic triad the
-  walks close on, and `states_authentic_bass`, the bass stepping from the dominant root to the tonic. The
+  walks close on, `states_authentic_bass`, the bass stepping from the dominant root to the tonic, and
+  `states_leading_tone`, the pair sounding the leading tone (a bare-fifth dominant is heard modal), and
+  `arrives_together`, the bass on the tonic when the top arrives. The
   landing-frame walk asks it where the Form does (`CompositionModel.final_frame_authentic`, the imitative
   Form's, operator ruling 2026-09-29): BWV 604's reduction, a chorale tune over a pedal climbing onto the
   tonic, closed duetto D/37 with no V-I at all.

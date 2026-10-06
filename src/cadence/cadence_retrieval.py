@@ -71,8 +71,12 @@ AUTHENTIC FRAME (also draw-time, asked by the Form: `authentic_frame`). The pair
 if the cadence did not live in the voices the reduction drops; a Form whose two-voice close must be
 a root-position V-I in its own two lines (the imitative Form's, operator ruling 2026-09-29) walks
 past a frame whose bass never steps from the dominant root to the tonic
-(`finals_clausula.states_authentic_bass`: BWV 604's chorale-prelude close, the organ tonic pedals).
-Like LANDING it leaves the seed->final map stable: only a would-be non-cadence draw is redirected.
+(`finals_clausula.states_authentic_bass`: BWV 604's chorale-prelude close, the organ tonic pedals),
+and past a pair that never sounds the leading tone (`finals_clausula.states_leading_tone`: BWV 1002's
+frame, a bare-fifth dominant heard "modal" in the Scarborough partite), or whose bass is not on the
+tonic when the top arrives (`finals_clausula.arrives_together`: BWV 839, whose bass rests on the final
+downbeat in Bach and is held over it in the frame). Like LANDING it leaves the seed->final map stable:
+only a would-be non-cadence draw is redirected.
 
 No fallback (L030): the skip chooses a different real, appropriate final, never a
 degrade; if NO survivor is stampable and landing (a gap in the vocabulary or the brief),
@@ -102,7 +106,7 @@ from common.constants import (
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
 from cadence.cadence_line_sources import line_source, row_source
-from cadence.finals_clausula import states_authentic_bass, tonic_triad_pcs
+from cadence.finals_clausula import arrives_together, states_authentic_bass, states_leading_tone, tonic_triad_pcs
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
 from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
@@ -375,7 +379,8 @@ def outer_frame_finals(
     appropriate final (#0394) -- in the seeded walk order: from the pool index ``variant`` selects,
     round the whole pool once. The walk passes over a final with no two-voice pair to read (A
     TWO-VOICE PAIR, module docstring) and, when ``authentic_frame``, over a pair whose bass never
-    steps from the dominant root to the tonic (AUTHENTIC FRAME). Empty when nothing survives; since
+    steps from the dominant root to the tonic, never sounds the leading tone, or does not arrive together
+    (AUTHENTIC FRAME). Empty when nothing survives; since
     the walk visits every member from any start, whether it is empty does not depend on ``variant``."""
     pool: tuple[dict, ...] = _outer_frame_pool(mode=mode, metre=metre, subdivision=subdivision, widened=widened)
     count: int = len(pool)
@@ -391,7 +396,9 @@ def outer_frame_finals(
                 and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
                 and keeps_running(lines, subdivision=subdivision)
                 and (not authentic_frame
-                     or states_authentic_bass(lines[1], tonic_pc=cand["tonic_pc"], mode=cand["mode"]))):
+                     or (states_authentic_bass(lines[1], tonic_pc=cand["tonic_pc"], mode=cand["mode"])
+                         and states_leading_tone(lines, tonic_pc=cand["tonic_pc"])
+                         and arrives_together(lines, tonic_pc=cand["tonic_pc"])))):
             yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
                                  rebarred_from=tuple(cand["rebarred_from"]) if "rebarred_from" in cand else None,
                                  line_source=CLOSE_ROW_LANDING_FRAME)

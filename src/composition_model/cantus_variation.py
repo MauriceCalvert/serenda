@@ -19,7 +19,7 @@ from composition_model.cantus_answer_rhythm import answering_attacks
 from composition_model.cantus_beat_grid import beat_grid
 from composition_model.cantus_ornament import QUAVER, ornament
 from composition_model.cantus_variation_render import BASS_MEAN, TOP_MEAN, second_phrase, tune, tune_base, walk
-from composition_model.cantus_variation_rows import LADDER, Variation, variations
+from composition_model.cantus_variation_rows import ANSWERING_LEVELS, LADDER, Variation, variations
 from composition_model.imitative import ImitativeModel
 from planner.cadence_planner import plan_cadences
 from planner.key_planner_arrival_jitter import JourneyBounds
@@ -87,7 +87,8 @@ class CantusVariationModel(ImitativeModel):
         # The grid is the tune harmonised BEAT by beat over each variation's skeleton (cantus_beat_grid), not the
         # skeleton's chord per bar: every beat's chord holds the tune's own note.
         return PlanSpans(entries=[], episodes=[], figurations=spans, harmonic_grid=beat_grid(
-            pair=pair, skeletons=tuple(v.skeleton for v in vs), key=brief.home_key, metre=brief.metre,
+            pair=pair, skeletons=tuple(v.skeleton for v in vs), bass_led=tuple(v.tune == "bass" for v in vs),
+            key=brief.home_key, metre=brief.metre,
             cadences=cadences, total=Fraction(*brief.metre) * total_bars))
 
     def render_model_body(self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -107,7 +108,10 @@ class CantusVariationModel(ImitativeModel):
             held: Fraction = line[-1].onset if k == len(vs) - 1 else span * (k + 1)
             fixed += ([p for p in ornament(tune=line, key=key, grid=grid, beat=beat) if p.onset < held]
                       + [p for p in line if p.onset >= held]) if v.ornament else line
-        for k, v in enumerate(vs):
+        # The walks are solved LAST FIRST: each one's closing move then sees the next variation's opening in BOTH
+        # parts, the next walk included -- it took the octave out of bar 16-17 (A4/A3 -> D4/D3, once the bass-led
+        # variation half-closed) -- and a walk followed by a walk in its own part closes onto that walk's first note.
+        for k, v in reversed(list(enumerate(vs))):
             part: int = _LOWER if v.tune == "top" else _UPPER
             close: list[int] = [p.pitch for p in fixed if p.voice == part and p.onset == span * (k + 1)]
             # The first statement's first half is the tune ALONE: the bass enters with its second ("Parsley...",
@@ -117,6 +121,7 @@ class CantusVariationModel(ImitativeModel):
                           end=span * (k + 1), part=part, over=None if v.tune == "top" else _LOWER,
                           close=close[0] if close else None, unit=QUAVER,
                           phrases=None if v.ornament else frozenset({span * k, span * k + half}),
-                          attacks=answering_attacks(pair=pair, metre=brief.metre, start=span * k, seed=brief.seed)
-                          if v.level == "answering" else None)
+                          attacks=answering_attacks(pair=pair, metre=brief.metre, start=span * k, seed=brief.seed,
+                                                    syncopated=v.level == "syncopated")
+                          if v.level in ANSWERING_LEVELS else None)
         return to_notes(sorted(fixed, key=lambda p: (p.onset, p.voice)), key)

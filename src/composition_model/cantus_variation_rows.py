@@ -23,12 +23,17 @@ from subject_generator.subject_dcp_import import admitting_skeletons, import_bri
 # 2. the tune in the bass under a quaver walk;
 # 3. the tune over a walk in the ANSWERING, syncopated rhythm (steady semiquavers were "too dense, needs rhythmic
 #    variety"; "try syncopation?");
-# 4. the tune in the bass under the syncopated walk;
+# 4. the tune in the bass under a walk in the answering rhythm STRUCK, every beat striking -- the syncopated walk
+#    here repeated variation 3's cell for sixteen bars (Bob 2026-10-06; S12.1);
 # 5. the tune ornamented in the bass, its runs in the left hand;
 # 6. the tune ornamented on top, the finale he approved ("much better").
 LADDER: tuple[tuple[str, str, bool], ...] = (
-    ("top", "quaver", False), ("bass", "quaver", False), ("top", "answering", False),
+    ("top", "quaver", False), ("bass", "quaver", False), ("top", "syncopated", False),
     ("bass", "answering", False), ("bass", "quaver", True), ("top", "quaver", True))
+# The answering rhythms are drawn per beat of the statement, so a second variation of one would copy the first.
+ANSWERING_LEVELS: frozenset[str] = frozenset({"syncopated", "answering"})
+assert all(sum(lv == level for _t, lv, _o in LADDER) <= 1 for level in ANSWERING_LEVELS), (
+    "the ladder repeats an answering rhythm: its per-beat draw would copy one variation into the next")
 _FRAME_KEYS: dict[str, str] = {"minor": "Am", "major": "C"}   # the import's keyless frame
 
 

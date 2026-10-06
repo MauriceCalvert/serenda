@@ -19,6 +19,7 @@ from register.skeleton import key_pos_midi
 from weave.weave_note import Placed
 
 from composition_model.cantus_answer_rhythm import answering_grid
+from composition_model.cantus_joint import avoiding, joint_double
 from composition_model.cantus_ties import prepared_ties
 
 TOP_MEAN: int = 72
@@ -93,10 +94,25 @@ def _under_ornament(*, v: Voicing, others: list[Placed], grid: HarmonicGrid, met
         g: AreaGrid = walk_grid(area=area, grid=grid, beat=beat, unit=unit)
         return replace(g, sounds=tuple(o % beat == 0 or o not in plain for o in g.onsets))  # lawcheck: L028 time over time, a same-unit coordinate test
 
-    notes: list[Placed] = solve_line(
-        fixed=others, areas=key_areas(grid=grid, start=start, end=end), v=v, grid=grid, metre=metre, grid_of=grid_of,
-        close_midi=close if close is not None else seat_at(grid=grid, onset=end, third=False, near=v.anchor,
-                                                           band=v.band))
+    if close is None:
+        notes: list[Placed] = solve_line(
+            fixed=others, areas=key_areas(grid=grid, start=start, end=end), v=v, grid=grid, metre=metre,
+            grid_of=grid_of, close_midi=seat_at(grid=grid, onset=end, third=False, near=v.anchor, band=v.band))
+    else:
+        # Closing onto a real next note, the LAST BAR leaves the one register for the band's falling floor, as a
+        # plain walk's last bar does: held at the anchor, the half-close's leading tone sat a seventh above the next
+        # variation's opening tune note and never resolved (Bob 2026-10-06, bars 40-41: C#5 -> D4).
+        last: Fraction = end - Fraction(*metre)
+        low = replace(v, anchor=v.band[0] + _FALL)
+        knot: int = clear_seat(grid=grid, onset=last, end=last + unit, over=others,
+                               key=key_areas(grid=grid, start=last, end=end)[0].key, third=False, near=low.anchor,
+                               band=v.band)
+        double: int | None = joint_double(others=others, end=end, close=close)
+        notes = (solve_line(fixed=others, areas=key_areas(grid=grid, start=start, end=last), v=v, grid=grid,
+                            metre=metre, grid_of=grid_of, close_midi=knot)
+                 + solve_line(fixed=others, areas=key_areas(grid=grid, start=last, end=end), v=low, grid=grid,
+                              metre=metre, close_midi=close,
+                              grid_of=lambda a: avoiding(g=grid_of(a), pc=double, key=a.key, last_beat=end - beat)))
     ends: list[Fraction] = [n.onset for n in notes[1:]] + [end]
     return [replace(n, duration=e - n.onset) for n, e in zip(notes, ends)]
 
@@ -124,6 +140,14 @@ def walk(*, fixed: list[Placed], grid: HarmonicGrid, metre: tuple[int, int], sta
     for k, (chunk_start, _) in enumerate(chunks):
         fresh: bool = k == 0 or any(chunks[k - 1][0] < p <= chunk_start for p in phrases)
         anchors.append(v0.anchor if fresh else max(anchors[-1] - _FALL, band[0] + _FALL))
+    double: int | None = joint_double(others=others, end=end, close=close)
+
+    def grid_of(a: KeyArea) -> AreaGrid:
+        g: AreaGrid = (walk_grid(area=a, grid=grid, beat=beat, unit=unit) if attacks is None
+                       else prepared_ties(g=answering_grid(area=a, grid=grid, beat=beat, attacks=attacks), grid=grid,
+                                          beat=beat))
+        return avoiding(g=g, pc=double, key=a.key, last_beat=end - beat)
+
     out: list[Placed] = []
     for k, ((lo, hi), anchor) in enumerate(zip(chunks, anchors)):
         v = replace(v0, anchor=anchor)
@@ -133,7 +157,5 @@ def walk(*, fixed: list[Placed], grid: HarmonicGrid, metre: tuple[int, int], sta
                     else close if close is not None else seat_at(grid=grid, onset=end, third=False, near=anchor,
                                                                   band=band))
         out += solve_line(fixed=others, areas=key_areas(grid=grid, start=lo, end=hi), v=v, grid=grid, metre=metre,
-                          grid_of=lambda a: walk_grid(area=a, grid=grid, beat=beat, unit=unit) if attacks is None
-                          else prepared_ties(g=answering_grid(area=a, grid=grid, beat=beat, attacks=attacks), grid=grid,
-                                             beat=beat), close_midi=nxt)
+                          grid_of=grid_of, close_midi=nxt)
     return out

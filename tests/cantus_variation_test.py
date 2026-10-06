@@ -1,5 +1,6 @@
 """The cantus variation Form's pieces (docs/Tier3_Design/partite_genre.md): the beat-rate harmonisation of a given
-tune, the ornament, the answering (syncopated) rhythm, the prepared ties, the tune-raise gate, and the walk's
+tune and its cadential six-four, the ornament, the answering rhythm (syncopated and struck), the
+prepared ties, the tune-raise gate, and the walk's
 crotchet grid. The tune is the committed 8-bar Scarborough row, rebuilt from its manifest exactly as the import's
 merge rebuilds rows (`subject_dcp_render.pair_from_survivor`): no solver runs here.
 """
@@ -13,10 +14,11 @@ from accompany.accompany_frame import KeyArea
 from accompany.accompany_grids import WALK_UNIT, walk_grid
 from accompany.accompany_line import AreaGrid
 from common.domain import GeneratedSubjectPair, HarmonicGrid, Subject
-from composition_model.cantus_answer_rhythm import answering_weights
+from composition_model.cantus_answer_rhythm import answering_attacks, answering_weights
 from composition_model.cantus_beat_grid import _beat_root, beat_grid
 from composition_model.cantus_ornament import QUAVER, ornament
 from composition_model.cantus_ties import prepared_ties
+from composition_model.cantus_joint import avoiding, joint_double
 from composition_model.cantus_variation_render import TOP_MEAN, tune, tune_base
 from composition_model.cantus_variation_rows import _harmonisations, _misfit
 from counterpoint.cs_build_table import cs_figure_table
@@ -25,6 +27,7 @@ from subject_generator.subject_dcp_frame import PRIZES_MANIFEST, frame_dirname, 
 from subject_generator.subject_dcp_render import pair_from_survivor
 from subject_generator.subject_dcp_tune_raises import keeps_tune_raises
 from theory.grid_harmony import slot_at
+from weave.weave_note import Placed
 
 _METRE: tuple[int, int] = (3, 4)
 _BEAT: Fraction = Fraction(1, 4)
@@ -51,10 +54,18 @@ def _skeletons(pair: GeneratedSubjectPair) -> tuple[tuple[str, ...], ...]:
                            mode="minor", metre=_METRE, bars=8, harmonic_rhythm="bar")
 
 
-def _grid(pair: GeneratedSubjectPair) -> HarmonicGrid:
+def _grid(pair: GeneratedSubjectPair, *, bass_led: bool = False) -> HarmonicGrid:
     skeleton = _skeletons(pair)[0]
-    return beat_grid(pair=pair, skeletons=(skeleton,), key=_KEY, metre=_METRE, cadences=[],
+    return beat_grid(pair=pair, skeletons=(skeleton,), bass_led=(bass_led,), key=_KEY, metre=_METRE, cadences=[],
                      total=sum(pair.subject_durations, Fraction(0)))
+
+
+_C_SHARP: int = 1
+
+
+def _last_bar_beats(pair: GeneratedSubjectPair, grid: HarmonicGrid) -> list[frozenset[int]]:
+    end: Fraction = sum(pair.subject_durations, Fraction(0))
+    return [slot_at(grid=grid, onset=end - Fraction(*_METRE) + _BEAT * b).chord_pcs for b in range(_METRE[0])]
 
 
 # --- the beat-rate harmonisation ---------------------------------------------------------------------
@@ -93,6 +104,18 @@ def check_every_beat_chord_holds_the_tunes_note_unless_raised(pair) -> None:
         if alteration[i] > 0:
             continue
         assert notes[i].pitch % 12 in slot_at(grid=grid, onset=t).chord_pcs, f"beat {b + 1}: the chord drops the tune"
+
+
+def check_a_bass_led_tune_ending_on_the_dominant_half_closes(pair) -> None:
+    """Scarborough ends on A held a bar over i: in the bass, beat 1 keeps i (the cadential six-four) and beats 2-3
+    take V, its C sharp sounding -- the section half-closes into the next variation's tonic (S12.2)."""
+    first, *rest = _last_bar_beats(pair, _grid(pair, bass_led=True))
+    assert _C_SHARP not in first and all(_C_SHARP in pcs for pcs in rest), (first, rest)
+
+
+def check_a_tune_on_top_keeps_the_tonic_under_its_last_note(pair) -> None:
+    """MUST REJECT the six-four's V where the tune is on top: its A is the fifth of a root-position i."""
+    assert all(_C_SHARP not in pcs for pcs in _last_bar_beats(pair, _grid(pair)))
 
 
 # --- the harmonisations and their choice ------------------------------------------------------------
@@ -165,6 +188,24 @@ def check_a_struck_beat_always_strikes_its_downbeat() -> None:
     assert weights and all(p[0] == 0 for p in weights)
 
 
+def _beats(pair: GeneratedSubjectPair) -> list[Fraction]:
+    return [_BEAT * b for b in range(int(sum(pair.subject_durations, Fraction(0)) / _BEAT))]
+
+
+def check_the_struck_answering_rhythm_strikes_every_beat(pair) -> None:
+    """The variation after the syncopated one: every beat struck, so it never repeats the syncopated cell (S12.1)."""
+    attacks = set(answering_attacks(pair=pair, metre=_METRE, start=Fraction(0), seed=1000, syncopated=False))
+    assert all(t in attacks for t in _beats(pair))
+    assert len(attacks) > len(_beats(pair)), "the struck rhythm only strikes the beats -- it answers nothing"
+
+
+def check_the_syncopated_rhythm_ties_over_the_tunes_beats(pair) -> None:
+    """MUST REJECT a struck beat where the syncopated line meets a tune attack (past the first)."""
+    attacks = set(answering_attacks(pair=pair, metre=_METRE, start=Fraction(0), seed=1000, syncopated=True))
+    struck = {sum(pair.subject_durations[:i], Fraction(0)) for i in range(1, len(pair.subject_durations))}
+    assert not any(t in attacks for t in _beats(pair)[1:] if t in struck)
+
+
 def check_a_note_tied_over_a_beat_takes_that_beats_chord(pair) -> None:
     grid = _grid(pair)
     g = AreaGrid(onsets=(Fraction(3, 16), Fraction(5, 16)), durations=(Fraction(1, 8), Fraction(1, 4)),
@@ -174,6 +215,37 @@ def check_a_note_tied_over_a_beat_takes_that_beats_chord(pair) -> None:
     assert tied.avoid[1], "the note held over beat 3 is unconstrained"
     free = prepared_ties(g=replace(g, durations=(Fraction(1, 16), Fraction(1, 16))), grid=grid, beat=_BEAT)
     assert free.avoid == (frozenset(), frozenset())
+
+
+# --- the joint -------------------------------------------------------------------------------------------------
+
+def _placed(pitch: int, onset: Fraction, duration: Fraction) -> Placed:
+    return Placed(pitch=pitch, onset=onset, duration=duration, voice=1, degree=1, role="tune", prov="test",
+                  local_key=_KEY)
+
+
+def check_a_joint_landing_in_octaves_forbids_doubling_the_note_into_it() -> None:
+    """Bars 40-41: the walk closes on D4 and the other part's next note is D3, so the A3 sounding into the joint
+    may not be doubled -- A4/A3 -> D4/D3 would be the octave."""
+    end = Fraction(3, 4)
+    others = [_placed(57, Fraction(5, 8), Fraction(1, 8)), _placed(50, end, Fraction(1, 8))]
+    assert joint_double(others=others, end=end, close=62) == 9
+
+
+def check_a_joint_not_in_octaves_forbids_nothing() -> None:
+    """MUST REJECT a constraint where the joint lands on a third (close F4 over D3), or nothing follows."""
+    end = Fraction(3, 4)
+    others = [_placed(57, Fraction(5, 8), Fraction(1, 8)), _placed(50, end, Fraction(1, 8))]
+    assert joint_double(others=others, end=end, close=65) is None
+    assert joint_double(others=others, end=end, close=None) is None
+    assert joint_double(others=others[:1], end=end, close=62) is None
+
+
+def check_the_forbidden_note_is_its_degree_on_the_last_beat_only(pair) -> None:
+    area = KeyArea(key=_KEY, start=Fraction(0), end=Fraction(3, 4))
+    g = avoiding(g=walk_grid(area=area, grid=_grid(pair), beat=_BEAT), pc=9, key=_KEY, last_beat=Fraction(1, 2))
+    assert g.avoid is not None
+    assert all((5 in a) == (o >= Fraction(1, 2)) for o, a in zip(g.onsets, g.avoid)), g.avoid
 
 
 # --- the walk's grids --------------------------------------------------------------------------------------

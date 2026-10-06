@@ -4,7 +4,8 @@
 countersubjects answer the tune's rhythm with (`countersubject_figures.yaml` `beat_attacks`, two to four per beat),
 SYNCOPATED against it -- where the tune strikes a beat the line ties over and enters after it, where the tune holds
 the line strikes (`answering_weights`; the operator, 2026-10-05: steady semiquavers were
-"too dense, needs rhythmic variety", then "try syncopation?").
+"too dense, needs rhythmic variety", then "try syncopation?"). Or STRUCK: the same answering attack counts, every
+beat striking -- a second figure, so the variation after the syncopated one does not repeat its cell (S12.1).
 
 Drawn by stable hash (`common.hashdraw`), not by an RNG: realisation stays deterministic in the brief's seed.
 """
@@ -39,8 +40,11 @@ def answering_weights(*, tune_row: int, strike: bool, table: CsFigureTable) -> d
 
 
 def answering_attacks(*, pair: GeneratedSubjectPair, metre: tuple[int, int], start: Fraction,
-                      seed: int) -> list[Fraction]:
-    """The line's attack onsets over one statement of the tune from *start*."""
+                      seed: int, syncopated: bool) -> list[Fraction]:
+    """The line's attack onsets over one statement of the tune from *start*: *syncopated*, tied over every beat
+    the tune strikes; otherwise STRUCK, every beat striking (the struck answering rhythm: its own figure, not the
+    syncopated cell again -- Bob 2026-10-06, "the syncopated cell recurs for sixteen bars"). Drawn per beat of the
+    statement, so two variations of one rhythm would copy each other: the ladder holds each once."""
     assert metre[1] == _CROTCHET, f"the answering rhythm is the mine's CROTCHET-beat rhythm; a {metre} tune has none"
     beat: Fraction = Fraction(1, _CROTCHET)
     beats: int = int(sum(pair.subject_durations, Fraction(0)) / beat)  # lawcheck: L028 time over time, a same-unit conversion
@@ -49,7 +53,8 @@ def answering_attacks(*, pair: GeneratedSubjectPair, metre: tuple[int, int], sta
     table = cs_figure_table()
     out: list[Fraction] = []
     for b in range(beats):
-        weights = answering_weights(tune_row=rows[b], strike=b == 0 or beat * b not in struck, table=table)
+        weights = answering_weights(tune_row=rows[b], strike=not syncopated or b == 0 or beat * b not in struck,
+                                    table=table)
         patterns: list[tuple[int, ...]] = sorted(weights)
         pattern = weighted_choice(f"{seed}|cantus.answer|{b}", patterns, [weights[p] for p in patterns])
         out += [start + beat * b + CELL * s for s in pattern]

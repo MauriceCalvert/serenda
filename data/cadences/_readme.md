@@ -120,8 +120,11 @@ the vocabulary offered in 3/4.
 sonority and drop the rest; where the cadence lived in the dropped voices (a chorale prelude's inner
 voices, BWV 604; an organ tonic pedal, BWV 531/535/536/541) the pair states no V-I. A Form that must close
 on one (`CompositionModel.final_frame_authentic`, the imitative Form, operator ruling 2026-09-29) walks
-past such a frame at the draw (`src/cadence/finals_clausula.py`; 30 of the 179 two-line finals). The file
-is unchanged: this is a property of the pair a piece draws, not of the stored window.
+past such a frame at the draw (`src/cadence/finals_clausula.py`; 30 of the 179 two-line finals), and past a
+pair that never sounds the leading tone (its dominant a bare fifth, heard modal: BWV 1002's frame, 2026-10-06;
+all 19 of Bach's two-voice inventions and duetti sound it), and past a pair whose bass is not on the tonic
+when the top arrives (BWV 839: its bass rests on the final downbeat and the frame held it over). The file is
+unchanged: this is a property of the pair a piece draws, not of the stored window.
 
 The pitches are absolute MIDI beside the source tonic, so a consumer re-keys by a pitch-class delta
 and seats each voice into its own instrument's register (`cadence_gesture_render`: line k, top line first,

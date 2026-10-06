@@ -1,6 +1,7 @@
 # Partite: a given tune stated whole, a different setting each time
 
-**Status:** AS BUILT and approved 2026-10-05 -- **S11 is the design that shipped and overrides everything above it**,
+**Status:** AS BUILT and approved 2026-10-05, Bob's craft notes worked 2026-10-06 (S12, Bob FIT, S12.8 overrides
+S11 where they differ) -- **S11 is the design that shipped and overrides everything above it**,
 which stays as the record (v2 design, critique rounds 1 and 2, then the operator steering it by ear). Worktree
 `serenda-wt\partita`, branch `s/partita`, master `26f404bb0`. Prompt `serenda-wt\_prompts\design_partita_genre.md`.
 
@@ -557,9 +558,156 @@ The Form is `cantus_variation` (named for the technique, M009); the genre file i
 
 ### 11.5 Open (his ear, not faults)
 
-- Bob's remaining craft notes: the syncopated cell recurs for sixteen bars; every section ends on the tune's own
-  A; the run is stamped on beat 2; the retrieved Bach final is modal (no C sharp, a repeated E).
+- Bob's remaining craft notes: worked in S12; Bob FIT on the result (S12.8). The operator, 2026-10-06:
+  "address bob's issues with scarborough".
+- Tempo 110 for Scarborough (the operator 2026-10-06: "a little faster, try 110"), pinned in its brief, not the genre.
 - The second tune: "Ah, vous dirai-je" needed `--harmonic-rhythm half_bar` (its 2-1 close inside one bar) and is
   superseded by his next ask -- a modern tune youngsters know: Korobeiniki (the Tetris theme, folk, public domain).
   `cantus_beat_grid` reads one chord per BAR; a half-bar import needs its slot index taken from the skeleton's own
   slot length -- the first step of that piece.
+
+## 12 . Bob's four craft notes (2026-10-06)
+
+The operator: "address bob's issues with scarborough". Each note traced to one cause; the corpus says which are
+faults.
+
+### 12.1 "The syncopated cell recurs for sixteen bars"
+
+- **Cause.** Variations 3 and 4 drew their attacks with one hash key per BEAT of the statement
+  (`{seed}|cantus.answer|{b}`) against the same tune, so variation 4's rhythm was variation 3's, beat for beat.
+  A fresh key would not cure it: the mine has exactly two syncopated patterns (`0011`, 14; `0111`, 17), so any
+  syncopated draw is the same cell.
+- **Bach.** One figure per variation is his (S1 facts 1 and 3); the same figure across two variations is not.
+- **Cure.** Variation 4 takes the answering rhythm STRUCK: every beat strikes, its attack count still answering the
+  tune's (`beat_attacks`), from the struck patterns (`1010`, `1001`, `1011`, `1110`, `1111`). Variation 3 is
+  unchanged, bit for bit. The ladder holds each answering rhythm once (asserted), so the per-beat key cannot copy
+  one variation into another.
+
+### 12.2 "Every section ends on the tune's own A"
+
+- **Bach.** Every variation ending on one note is his practice: all 31 Goldberg movements but the minor V15
+  end on G in the bass, and all ten 989 variations on A (canonical.db). That part of the note is discounted.
+- **The fault underneath.** In the BASS-led variations (2, 4, 5) the tune's last A is held in the bass for a
+  whole bar under `i`: a six-four as the section's end (bars 16, 32, 40). Every skeleton ends `V i`, since the
+  dorian B natural pins bar 7 to V. So `_misfit`'s wish for a bass-led close on the tune's last degree can never
+  be met, and the beat grid kept `i` because A is in it.
+- **Cure** (`cantus_beat_grid`). In a bass-led variation whose tune ends on the dominant and holds it past one
+  beat, the held note's first beat keeps the bar's `i` (the cadential six-four) and its later beats take `V`.
+  The section half-closes, and the next variation's first downbeat is the tonic it resolves to.
+
+### 12.3 "The run is stamped on beat 2"
+
+- **Cause.** One run per held tune note, on its first interior beat. Scarborough's held notes all start on beat
+  1, so every run sat on beat 2: bars 33, 34, 36, 40, 41, 42, 44.
+- **Bach** (canonical.db, every stream, the run figure 16th + four 32nds + two 16ths, 308 runs). Of the runs
+  within two bars of the one before, 91 of 118 sit at a different place in the bar.
+- **Tried and ABANDONED: a structural wall** (2026-10-06, one attempt). Rule tried: a run sits on a beat, never at
+  the bar position of the run before it in its statement.
+  - What it did: variation 5 kept one run of four. Bar 36's beat-3 run found no landing in bar 37's chord, and
+    bar 40's landing fell under the new half-close V.
+  - So its treble walked crotchets for bars 34-40 (S11.1's crotchets under plain quavers). Bob: "the right
+    hand wriggles in place ... crotchet three-note wobbles".
+  - Bar 44's beat-3 pick-up repeated the quaver before it (E4 E4).
+  - **The wall:** a run lives INSIDE a held tune note. Every held note of Scarborough is a half note or
+    longer, starting on the downbeat, so its only interior beat is beat 2. The run code is reverted to its
+    approved form; the note stays the tune's.
+
+### 12.4 "The retrieved Bach final is modal (no C sharp, a repeated E)"
+
+- **Cause.** The close drew BWV 1002's final. Its two landing lines are B-minor `E F# B` under `C# C# B B`; the
+  leading tone lived in a voice the landing frame drops. The authentic-frame gate checks only the bass's 5-1.
+  Of the 6 drawable minor 3/4 quaver finals, 3 (1067, 1002, 814) sound no leading tone in their two lines.
+- **Bach.** All 19 two-voice inventions and duetti (BWV 772-786, 802-805) sound the leading tone in their last
+  two bars, 17 in the last bar.
+- **Cure** (`finals_clausula.states_leading_tone`, inside the authentic frame). The pair must sound the leading
+  tone. Coverage: at the inventions' semiquaver surface every metre keeps a drawable final, so no metre draw moves.
+  Lost entirely: minor 6/8 and 12/8 at a quaver surface, minor 3/4 and major 3/8 at a demisemiquaver surface.
+  No current genre draws those.
+
+### 12.5 Prediction (registered before code)
+
+- Bars 25-32 (variation 4): the upper walk's rhythm changes on nearly every beat. There are no ties over a beat,
+  and every beat is struck with one of the five struck patterns. Bars 17-24 are bit-identical.
+- Bars 16, 32, 40: beats 2-3 sound `V`. The line against the held A sounds C# and/or E, and the next downbeat is D.
+- Runs: variation 5 at bar 33 beat 2 and bar 36 beat 3 (bar 40 at beat 2 if its landing sits under the new `V`);
+  variation 6 at bar 41 beat 2 and bar 44 beat 3. Bars 34 and 42 go plain quavers.
+- Bars 49-50: a different final, from 839, 929 or 934, that sounds C#.
+- Must NOT appear: a checker error, a new on-beat clash against the tune, a tie into a struck tune beat in variation 4.
+- Invention and duetto seeds 1000-1011: only the close bars of a seed that drew a final without a leading tone may
+  move. Everything else is byte-identical.
+
+### 12.6 What the confirming compose showed
+
+It is error-clean. Variations 3, 4 and 6, the half-closes and the final are as predicted.
+- **Variation 5 kept one run of four** (bar 33). Bar 36's beat-3 run finds no landing in bar 37's chord, and
+  bar 40's landing now falls under the half-close's V. Its treble therefore walks in crotchets for bars 34-40
+  (S11.1: crotchets wherever the ornament runs plain quavers). The checker warns `bar_shape_repeat` at bar 34.
+  Bob judges it.
+- **A follow-on: parallel octaves at the 16-17 joint** (A4/A3 -> D4/D3). The half-close made A the walk's last
+  tone over the tune's A.
+  - Root, older than this change: each walk was solved before the next variation's walk existed, so its closing
+    move never saw the other part's move across the joint. The baseline's beat octaves at bar 40-41 were the
+    same fault.
+  - Cure: the walks are solved last-first (`render_model_body`), so each one's closing knot sees the next
+    variation's opening in both parts. A walk followed by a walk in its own part (variation 4 into 5) now closes
+    onto that walk's real first note.
+  - Prediction: the bar-17 octave is gone, bar 32 may move, and nothing else moves.
+  - Confirmed: one note moved (bar 16 beat 3.5, A4 -> C#4, the leading tone into variation 3's D4), and the
+    octave is gone.
+- **Screen:** invention and duetto seeds 1000-1011, 24 pieces, `.note` and `.trace` byte-identical (baseline =
+  exported HEAD via PYTHONPATH, probed).
+
+### 12.7 Bob (blind, first read): NOT FIT -- the two follow-ons, resolved in S12.8
+
+Credited: the bass-led endings ("bars 16, 32 and 40 have an A in the bass and do open up"). The sixteen-bar
+cell is no longer named.
+
+Discounted:
+- The tune alone in bars 1-4 is the operator's "Parsley" ruling.
+- The syncopated bass of 17-24 is approved and unchanged.
+- The B natural grit, the bar-11 fourth and the soft top-led endings are inherited.
+- The bar-29 struck fourth (D5 over the tune's A3) is new to variation 4 but the same class as the inherited
+  bar 11: a walk over a bass tune on its chord's fifth.
+
+Open:
+1. **Bar 50: the bass reaches D on beat 2, the dominant held over the final downbeat** -- BWV 839's frame.
+   - Not Bach's: in 839 the bass's D3 is a crotchet, it RESTS on the final downbeat, and the tonic chord sounds
+     in the inner voice the frame drops (canonical.db, bars 43-44). The vocabulary stretched the bass to the next
+     onset.
+   - Root: the authentic frame checks the 5-1 and now the leading tone, but not that the pair ARRIVES together.
+   - Proposed cure: the frame's bass sounds the tonic at the downbeat where the top arrives. Coverage must first
+     be measured at the imitative request: no invention or duetto may move. 929 and 934 both pass.
+2. **Bars 40-41: C#5 drops a seventh to D4.**
+   - The half-close puts V under the treble walk's last beat, and the walk ends on its third, C#5.
+   - The ornamented variation 6 then enters an octave lower on the tune's D4.
+   - The same joint at 16-17 resolved (C#4 -> D4) and 32-33 too (C#5 -> D5). So the fault is the walk's
+     choice of octave at a joint where the next note in its part is the tune an octave below its band. Not
+     yet analysed further.
+
+### 12.8 Resolution (2026-10-06, unattended under his /goal): Bob FIT
+
+1. **Bar 50: the pair arrives together** (`finals_clausula.arrives_together`, in the authentic frame). The bass
+   is on the tonic when the top's last note strikes.
+   - Of every authentic frame drawable in any metre and surface, it refuses 839 alone, so no invention or
+     duetto can move.
+   - The partite now closes on BWV 929's frame: `F E D C#` over `D G A` into `D`, on the downbeat.
+2. **Bars 40-41.**
+   - **Root:** the walk under the ornamented tune held one register (anchor C5) to its end, so its last chord
+     tone over the half-close V was C#5, a seventh above the next tune note. Closing onto a real next note, its
+     LAST BAR now takes the falling register's floor (`band[0] + _FALL`), as a plain walk's last bar does.
+   - **That exposed the joint's octave** (A4/A3 -> D4/D3), whose pitches the approved v8 carried as beat
+     octaves. Where a joint lands in octaves -- the walk's close and the other part's next note one pitch
+     class -- the walk's last beat may not double the note the other part sounds into it (`cantus_joint`).
+     Only bar 40 moved. The treble now leaves E5 for the tune's D4, which Bob calls a "jolt" (low).
+   - **Tried and reverted:** pinning the walk's closing knot when the close is a real note. It moved nothing,
+     so the soft knot was not the octave's cause.
+3. **Bob (blind, third read): "FIT for audition, just. Nothing in it fails on its own."**
+   - Minor notes:
+     - one eight-bar loop six times, never leaving D minor (the Form's: one key, the tune stated whole);
+     - no breathing space from bar 25 to 48;
+     - the syncopated bass of 17-24 (approved, unchanged);
+     - the right hand circling C#5-F5 in 35-40;
+     - the bare opening (his ruling);
+     - a short coda;
+     - the bar 40-41 ninth.
+   - Render: `d:\downloads\serenda\partite\scarborough_partite_Dm_1000_v9.{flac,mid}`, at crotchet 110.
