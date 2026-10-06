@@ -46,7 +46,11 @@ from weave.weave_veto import veto_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-_NODE_CAP: int = 20000            # backtracking-search node budget; exhaustion refuses the piece
+# The backtracking search's node budget; exhaustion is the honest refuse. MEASURED (plan_fidelity_spec.md S28, 473
+# weaves): successful assemblies spend a median of 47 nodes, the largest 911; a refusal that returns, at most 246.
+# The old 20,000 only ever bit as an hour's grind on a subject that could neither assemble nor prove itself
+# Unplaceable; 1,000 keeps every measured success and refuses such a subject in minutes.
+_NODE_CAP: int = 1000             # backtracking-search node budget; exhaustion refuses the piece
 _GATE_WINDOW_BARS: int = 6   # every hard fault is local (parallels/masked/range within a bar or two;
 #                              literal-repeat over <=4 consecutive bars), so a block can only fault
 #                              against the last few bars -- the full surface is gated once at the end.

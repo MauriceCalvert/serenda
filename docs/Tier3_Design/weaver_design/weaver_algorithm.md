@@ -924,7 +924,9 @@ place. The phases:
 
 **`_try(...)`** takes the first `(block, coord)` from the stream that (a) keeps the surface clean
 (`_clean_with`) and (b) lets the rest assemble (recursive `_assemble` with `used | {coord}`); else it
-advances. The node budget (`_NODE_CAP = 20000`) decrements per candidate and refuses on exhaustion.
+advances. The node budget (`_NODE_CAP = 1000` since 2026-10-06, measured: successful assemblies spend a median of 47
+nodes, the largest 911; `output/fortspinnung/plan_fidelity_spec.md` S28) decrements per candidate and refuses on
+exhaustion.
 
 **The stretto record (`weaver_search_steps.recorded`, since WS, S10.6 item 150).** A non-`None` result
 from the deeper `_assemble` returns through `recorded(done, coord, entries, next_k)`: when `done` is a

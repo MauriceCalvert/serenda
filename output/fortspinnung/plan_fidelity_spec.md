@@ -1282,3 +1282,76 @@ refusing. The same happens with NO R16 refusal on organ_trio C 11, C 15 and trio
 finished in the baseline census either (their logs: a dozen fast `Unplaceable` refusals, then one subject grinding).
 R16 is correct as built; the walk's cost is the node budget's, and it is the next step (S28): his standing rulings are
 the three-minute rule and "independent search attempts run on the 16 workers".
+
+## 28. The weave's node budget, measured (2026-10-06, night; the three-minute rule)
+
+**Measured** (`output/fragen/nodes`, a scratch `sitecustomize` counting `SearchBudget.spent` per `weave_itinerary`
+call, no source change; organ_trio C 1-16, trio_sonata C 1-16, fugue4 C 1-10, each killed past 7 minutes): 473 weaves.
+The 37 SUCCESSFUL assemblies spend a median of 47 nodes; the largest are 911 (trio_sonata C 8), 379, then 109 and
+below. Every refusal that returns spends at most 246. The five pieces killed past seven minutes (organ_trio C 11, 15;
+trio_sonata C 6, 14, 15) each sat in ONE weave that neither assembled nor proved itself `Unplaceable` and was spending
+the whole budget: 20,000 nodes at 0.17 s a node (median, 16 composes at once) is about an hour. The budget is 22
+times the largest success measured and only ever bites as that grind -- the three-minute rule's breach since R1 and
+R16 lengthened the walks onto such subjects.
+
+**Design.** `_NODE_CAP` 20,000 -> 1,000: just above the largest successful search measured (911), so every measured
+success assembles as before, and a subject that cannot assemble is refused after about 1,000 nodes (1-3 minutes)
+rather than about an hour. Deterministic (a node count, never a clock: A005). Not a generation knob: it decides only
+when the honest refuse is declared, and no measured assembly lies between 911 and 20,000 nodes. Considered and left:
+walking the substitutes on the 16 workers (his standing ruling for independent attempts) -- a deterministic first-fit
+must still wait for every earlier offset, so it cannot cut a grind, only run the fast refusals side by side; it is the
+step after this one if the walks stay long.
+
+**Registered prediction (the screen against `r26` + `home_census_r16`; the five killed seeds).** Every piece that
+composed byte-identical (its accepted search spent at most 911 nodes, its refused ones at most 246). organ_trio C 11,
+15 and trio_sonata C 6, 14, 15 (and C 19) compose, each on a subject at or after the one that ground, each well under
+the old hour; whether under three minutes depends on how many grinders a seed meets (each now ~1-3 minutes under
+load), and is the measurement. 0 errors. Hard stops: a piece that composed before moving; an error.
+
+## 29. R11 -- `arc.climax_bar` gets a consumer: the piece's apex placed at it (2026-10-06, night; his "GIVE IT A JOB")
+
+**Measured** (`tools`-free: `scratchpad/climax.py`, the arc planner's own curve argmax per piece against the top
+part's highest note in the body; 60 woven pieces of the censuses above): the planned climax sits at about 75% of the
+body, and the top part's highest note is FIRST reached before half the climax bar in 27 of 60 -- in most of those at
+the exposition's first statements (bars 1-7) -- and often never topped (Bob, every read since S20: "the top line's
+peak comes in bar 6 and is never topped", "apex in the wrong place"). Bach's own apex position varies (the
+inventions' register frame: `apex_frac` 0.03-0.9, often about 0.27); the placement is his ruling's taste, R11.
+
+**Root.** The weave seats every apex-seated entry "with the line's top as high as fits under the apex"
+(`weave_place.seat_to_apex`, the apex a CONSTANT per part, `planned_apex`), so every statement climbs to the same
+ceiling from bar 1 and the climax cannot stand out. The plan already holds the arc the block path seats by: each
+`EntrySpec.register` is `arc_planner.register_target` at the entry's bar (`entry_planner_registers`) -- mid-register
+at bar 1, the apex +- 3 at `climax_bar`, falling to the close -- and the weave never reads it (S7's pending
+"the weave seats by part homes, never the entry's register").
+
+**Design.** At each entry station (exposition step and development entry) the weave reads the station complex with
+each part's apex lowered to its planned register top: `min(planned_apex, EntrySpec.register[part][1])` for every part
+the entry's register names -- so an entry seats as high as fits under the ARC's ceiling at its bar, and the dwell lanes
+of its supports read the same ceiling. Marches keep the constant apex (their cells seat by band, their supports under
+it). Home-apex parts (fugue4, `apex_above`) seat at their drawn home and do not read the apex: unchanged. This gives
+`DramaturgicArc.climax_bar` its consumer (through `register_target`) and `EntrySpec.register` its woven reader; both
+leave `PENDING_FIELDS`.
+
+**Registered prediction (the screen against `r28`; the trio/organ census against S28's).**
+- invention C 1 byte-identical (not woven); fugue4 C 1 byte-identical (home-apex parts) -- if any fugue4 part seats
+  to the apex it moves, and that is a surprise to read.
+- organ_trio, trio_sonata and sinfonia pieces move wholesale (every entry before the climax may seat an octave lower
+  where its old top sat above the arc's ceiling), or refuse their subject where the lowered seats meet the gate.
+- The top part's highest note moves toward the climax: the count of pieces whose top-part peak is first reached
+  before half the climax bar falls well below 27 of 60.
+- 0 errors; every compose under three minutes (S28's budget).
+- Hard stops: fugue4 or invention moving; an error; a fault class the old pieces never show (Bob, one organ trio and
+  one trio sonata beside their old pieces).
+
+**Built and composed once (`output/fragen/nodes_s28`: organ_trio and trio_sonata C 1-24, fugue4 C 1-10, the node
+counter on).** The prediction held: all 47 pieces that composed before are byte-identical; the seven that never
+finished (organ_trio C 11, 15; trio_sonata C 6, 14, 15, 19, 23) compose; 7 weaves reached the new budget (the
+grinders, now refused) and the largest success, trio_sonata C 8's 911 nodes, still assembles. 0 errors.
+
+**Still over three minutes on the longest walks.** Under 16 composes at once the seven new pieces take 234-434 s;
+alone (the other session's 16-worker sweep still loading the machine) trio_sonata C 19 takes 388 s and C 15 304 s.
+What is left is the walk's LENGTH, not a grind: 35-70 substitutes, each refused fast (an `Unplaceable` proof or a
+gate exhaustion) at about 5-8 s for its plan and weave. The cure is his standing ruling for independent attempts --
+walk the substitutes on the workers, the first assembling offset in order winning, as the serial walk does -- an
+engineering step of its own (a pool inside compose's own worker, a memory budget beside the machine lock), on the
+outstanding list for the next clean state.

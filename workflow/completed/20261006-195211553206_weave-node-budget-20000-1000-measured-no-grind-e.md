@@ -1,0 +1,3 @@
+## 2026-10-06 (19:52) — Weave node budget 20000 -> 1000, measured: no grind, every success kept
+
+The weave's node budget from measurement (plan_fidelity_spec.md S28): 473 weaves -- successful assemblies median 47 nodes, largest 911; refusals that return at most 246; the old 20,000 only ever bit as an hour's grind (0.17 s a node) on a subject that could neither assemble nor prove itself Unplaceable. _NODE_CAP 20000 -> 1000. Census: all 47 previously composing pieces byte-identical; the 7 seeds that never finished now compose; 0 errors. The longest walks still exceed three minutes (trio_sonata C 19 388 s alone): the walk's length, dozens of fast refusals -- the parallel walk is the next engineering step.
