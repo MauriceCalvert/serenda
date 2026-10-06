@@ -560,7 +560,8 @@ The Form is `cantus_variation` (named for the technique, M009); the genre file i
 
 - Bob's remaining craft notes: worked in S12; Bob FIT on the result (S12.8). The operator, 2026-10-06:
   "address bob's issues with scarborough".
-- Tempo 110 for Scarborough (the operator 2026-10-06: "a little faster, try 110"), pinned in its brief, not the genre.
+- Tempo for Scarborough: 110 (the operator 2026-10-06: "a little faster, try 110"), then 120 on approving v9 ("republish
+  at bpm 120"); pinned in its brief, not the genre (the genre keeps 100).
 - The second tune: "Ah, vous dirai-je" needed `--harmonic-rhythm half_bar` (its 2-1 close inside one bar) and is
   superseded by his next ask -- a modern tune youngsters know: Korobeiniki (the Tetris theme, folk, public domain).
   `cantus_beat_grid` reads one chord per BAR; a half-bar import needs its slot index taken from the skeleton's own
@@ -711,3 +712,5 @@ Open:
      - a short coda;
      - the bar 40-41 ninth.
    - Render: `d:\downloads\serenda\partite\scarborough_partite_Dm_1000_v9.{flac,mid}`, at crotchet 110.
+4. **APPROVED by his ear (2026-10-06): "partite v9 is best so far".** Republished as
+   `publish\013_scarborough_fair_partite_D_Minor` (with video) at crotchet 120, replacing the v8 bundle.
