@@ -490,9 +490,10 @@ Every musical decision is a mined value drawn per piece, never a literal in code
     by the hand that started it, and the next run moves to the other hand only when it would leave the
     current hand's range. The ranges are the instrument's `actuators[].range` / `tessitura_*`
     (`harpsichord.yaml`), so the change has a stated source, not a split constant (L029). It cannot
-    ping-pong inside a broken chord. One part rests while the other plays, so the line never sounds two
-    notes at once. Each part's segments either side of a rest may lie far apart, so the melodic-leap
-    checks across a rest are Q6.
+    ping-pong inside a broken chord. Among run boundaries it prefers one that is also a harmony-slot
+    boundary, where `chord_not_stated` reads one voice per slot (Q6). One part rests while the other
+    plays, so the line never sounds two notes at once. A part may re-enter far from its last note: the checker compares only contiguous notes,
+    so that is no fault (Q6).
   - **Its harmony holds for the drawn spans (M6).** A pedal bar is only "held" because the half-bar clock
     does not split it (`harmonic_planner_clock.py:14,76-83`); its root still moves each bar. Holding one
     to a few harmonies across 3-6 bars is decided by the body walk, whose `body_max_root_run` is set per
@@ -507,10 +508,9 @@ Every musical decision is a mined value drawn per piece, never a literal in code
   - It is ONE decision with the harmony: a leading-tone landing needs the sweep's last beat on dominant
     harmony, and the 910 case needs it on V/V.
   - **It needs a look-ahead (M8).** The Adagio's first support note is planned at plan time in the
-    line-plan door. The sweep renders later, and `realize_span` receives only the previous span's close,
-    never the next span's start (`realize_span.py:182-185`). So the span-render loop passes the next
-    span's planned first downbeat note FORWARD to the sweep. That is new code at the loop, and the seam
-    is Q7.
+    line-plan door, and the sweep renders later. Q7 found that every span already carries the piece-wide
+    door, so the sweep READS its successor's planned first downbeat note, as `planned_successors` does,
+    and computes the semitone against the spelled pitch.
   - It replaces the solo-carrier draw for this span. The sweep is carried by both parts, so `D.solo`'s
     `solo_lead_part` (about 0.19 lower, from the preludes) is not consulted.
 - **The held-support contract.** The third contract, modelled on `fixed_leaping_bass`: `spin_family`
@@ -543,14 +543,59 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 
 - **Q1** (contract), **Q2** (the sweep's home, a new span realizer) and **Q3** (harmonic rhythm: the
   clock for the Adagio, a per-span hold for the sweep) are ANSWERED above.
-- **Q4.** Bach's gap between the support's top and the running line in the three openings, measured into
-  layer 1. Also whether `part_fusion` / `part_collision`, which read the support by its top
-  (`part_slices.py:66-77`), stay quiet at that gap on a one-player keyboard.
-- **Q5.** Nothing after `spell_and_emit` ties or trims a support note (6c.3).
-- **Q6.** The melodic-leap checks across a part's rest during the sweep: does a part re-entering two
-  octaves from its last note read as a leap fault, and what is Bach's precedent?
-- **Q7.** The seam where the span-render loop hands the next span's planned first note forward to the
-  sweep (M8).
+- **Q4 ANSWERED (T1a, 2026-10-06).**
+  - **Bach's gap.** In the three openings' first four bars, the RUNNER is the busiest actuator and the
+    SUPPORT every other one; sounding means onset ≤ t < the MIDI gate, since the inter-onset reading
+    truncates the held support. At every support attack, the runner is **above the support's highest
+    sounding note: 58/58** (910 18/18, 911 26/26, 915 14/14). The gap is 2-10 (median 7), 3-18 (median 11)
+    and 3-9 (median 5) semitones.
+  - **So the certification's rule is the spine:** a chord member lies below the runner's concurrent note,
+    by at least a whole tone (the minima are 2, 3 and 3). Layer 1 stores the gaps with their witnesses. The
+    measurement moves into `tools/toccata_t1_study.py` at T1b, where layer 1 is written; it was read once
+    here with a scratch reader.
+  - **The checker is silent there.** `part_fusion` and `part_collision` visit only pairs on DIFFERENT
+    bodies (`PairScope.distinct_pairs`, `piece_checker_parts.py:1-14`). A harpsichord's two hands are one
+    player (L004), so on T1's formation both are silent, and the support's top member is read by nothing
+    in the checker. The shared-body crossing check reads heads (the lowest member). The member
+    certification is therefore the ONLY guard of the runner/member relation, and it holds Bach's 58/58.
+- **Q5 ANSWERED: safe.** Nothing after `spell_and_emit` ties, merges, trims, deletes or re-times a support
+  note on the spun path:
+  - `realize_spun_delegate._keyed` only stamps the key (`:72-77`);
+  - `span_render_loop.py:89-106` only reads;
+  - `driver_pipeline.py:154-156` only appends the cadences;
+  - `apply_breaths` returns keyboard voices verbatim (`playability/breath.py:59-61`);
+  - the output's barline split (`score_source._split_one`, `:53-83`) cuts by onset and duration alone, so
+    a head and its equal members split identically and `chord_group` stays satisfied.
+
+  The tie hazard Device D dodges is the episode path's `tie_suspensions` (`render_finalise.py:220-221`),
+  which the spun path never runs. **Consequence for T1d:** members appended after `spell_and_emit` miss the
+  joint `spell_lines` pass, so the chord technique spells its members itself (Device D spells its double
+  as a separate line, `pseudo_third.py:148`).
+- **Q6 ANSWERED: a far re-entry after a rest is not a fault.** The checker has no melodic-leap-size kind
+  (`common/constants_piece.py:105-188`; `PIECE_LEAP_MIN_SEMITONES` is an analyser/realizer threshold).
+  Every rule that compares a note with its predecessor requires the two to be contiguous, so a rest breaks
+  it (`piece_checker_exposed_seconds.py:53-63`, `piece_checker_dissonance.py:172,216-236`,
+  `piece_checker_proximity.py:137-139`, `piece_checker_exposed_sustain.py:106-110`). No rule caps a part's
+  rest outside woven pieces.
+  - **One WARNING can arise:** `chord_not_stated` exempts a slot only where ONE voice sounds across all of
+    it (`piece_checker_harmony.py:72-81`). A hand change inside a harmony slot is two voices, so a missing
+    chord tone there can warn.
+  - **The sweep therefore changes hands at a run boundary that is also a slot boundary where it can.** That
+    is a preference in the hand rule, not a new literal: the slot boundaries are the grid's.
+- **Q7 ANSWERED: the next span's plan exists before render, and the seam needs no new plumbing.**
+  - Both fills run at plan time: fill 1 in `stamp_spans` (`device_schedule_model.py:369-373`), fill 2 in
+    `plan_spun_lines` (`driver.py:227`).
+  - `stamp_door` puts the one piece-wide line-plan door on EVERY span's carrier, pedal spans included
+    (`spun_line_door.py:26-31`). So the sweep's own
+    `spec.gait_variant.line_plan[support_part][(spec.start_bar + spec.bars, 0)]` already holds the next
+    span's planned first downbeat note.
+  - **The precedent to copy is `planned_successors`** (`spun_line_planned.py:54-67`), which already gives a
+    dialogue span each part's first note of its successor. The sweep reads its successor the same way, so
+    6c.3's "the loop passes it forward" becomes a READ of the door, and `span_render_loop.py` is unchanged.
+  - **Two cautions.** Door notes are `RawNote`s with natural MIDI, spelled later (`domain_line_plan.py:34`),
+    so the semitone landing is computed against the SPELLED target, or a chromatic alteration can break
+    it. And the sweep is realised at render, not planned in fill 2, whose time-ordered chain
+    (`spun_lines.py:10`) would plan it before its successor exists.
 
 ### 6c.5 What T1 does not address (named, not hidden)
 
@@ -567,7 +612,7 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 
 | stage | builds | gate |
 |---|---|---|
-| T1a | Q4-Q7 answered in this section | the design reads true |
+| T1a | Q4-Q7 answered in this section (DONE 2026-10-06) | the design reads true |
 | T1b | `data/mined/toccata/t1.yaml` + provenance; the schedule slice; the genre and its legality row | loader tests, must-reject fixtures for a malformed slice |
 | T1c | the sweep span realizer (policy, family, `vm_figure_bars` branch, two-runner texture, device), the run-boundary hand change, the per-span harmony hold, the look-ahead, the landing | targeted tests (never two notes at once; a hand change only at a run boundary; a landing that is a semitone); one compose |
 | T1d | the held-support contract and the chord technique + certification + chord-unit engraving | targeted tests with must-reject fixtures (a member on no attack, out of reach, above the runner, a parallel fifth); one compose |
@@ -597,8 +642,8 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 span realizer, the look-ahead) is recorded and abandoned, not retried.
 
 **Size, stated for the operator:**
-- T1c is the large stage: a new kind of VM span (realizer, policy, family, route, texture), a per-span
-  harmony hold and a forward look-ahead in the span-render loop;
+- T1c is the large stage: a new kind of VM span (realizer, policy, family, route, texture) and a per-span
+  harmony hold. The look-ahead shrank at T1a to a read of the door (Q7);
 - T1d is moderate: a contract, the chord technique and a staff rule;
 - T1a-T1b are data and reading.
 
