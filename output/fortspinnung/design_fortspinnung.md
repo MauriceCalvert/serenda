@@ -757,7 +757,7 @@ woven genres; what differs is data. Supersedes S8.1's search, S8.2's prediction 
 | | organ_trio | trio_sonata | sinfonia (wind_trio) | fugue4 |
 |---|---|---|---|---|
 | answer delays (approved half bar first) | + 1 beat | + 1 beat | half bar | half bar |
-| next entry's part rests | `bar` (v4; Bach 0/39, Q4) | `bar` | `beat` | `episode` (an upper part, as built) |
+| next entry's part rests | `beat` (his Q-W1 2026-10-06, S8.13.7; was `bar`, v4, Q4; Bach 0/39) | `bar` | `beat` | `episode` (an upper part, as built) |
 | `seat_reach` | 16 | 15 | 7 (n = 6) | 9 |
 | `bass_borrows` | no (at chance) | yes | yes | yes |
 
@@ -1573,3 +1573,253 @@ unrefuted: the UPPER parts as a sequenced block (his "ok" on the sinfonia's one 
 for them. What a next design must answer: the foundation WALKING the plan's roots beneath a two-line block (S8.12
 item 1's alternative; S8.4's walk without the seat plan's REACH and member laws), memory keyed by WINDOW (never by
 ordering), the episode's part-bar before its first half-bar line, and the landing into the episode's last bar.
+
+### 8.13 The walking bass under a two-line block -- the design, revision B (2026-10-06, his "design the walking bass under the block")
+
+**Verdict sought.** An episode whose two UPPER parts play short sequenced RUNS of the certified complex (S8.12's block,
+which his ear passed on the sinfonia) over a foundation that WALKS the plan's roots (his rulings: it walks, provides
+rhythm, never noodles solo, is told the chords -- S8.5.18 Q1), with a composed landing into what follows -- built by
+construction and ranking, verified once, never searched. Revision A drew 2 FATAL from each critic; every finding is
+folded here (8.13.8).
+
+**What it keeps.** S8.12's block, now of TWO lines; S8.5.4's walk law -- W1 members, W3 connectors from Bach's mined
+figures, W4 noodle law, W5 rhythm, SPACING -- never refuted by the ear, only walled by the seat plan's lapped seats and
+REACH (S8.7, S8.10). **What it drops.** Lapped seats across the episode, REACH as a law, the planned register band as a
+law (a rank now: it emptied fugue4 bar 6, critique B1). **What it adds.** Runs capped at Bach's two laps; memory by
+CELL; harmony checked on every beat; a contour law aimed at what was refused; a composed landing; the lead-in part by
+part; every verified fault kind a construction law.
+
+#### 8.13.1 Order of composition (per planned episode, in plan order, its neighbours fixed)
+
+1. **Parts.** The foundation walks. The two other parts of a three-part formation carry the runs; in fugue4 two of the
+   three upper parts carry them and the third RESTS through the episode -- the next entry's part where it is an upper
+   part, else the one silent longest before the episode (S8.5.8, as built; Bach: a part rests in .78 of his four-voice
+   episodes).
+2. **The lapped bars** (all but the last): one RUN per bar (8.13.2) -- a half-bar window of two lines, played at the
+   bar's first half-bar root and again at its second (TWO laps, Bach's .73-.75), the next bar a NEW run at the plan's
+   bar step. Never a third lap of one window (S1: 4+ laps 6-11% in Bach, 37% in ours: Bob's "one machine").
+3. **The landing** (the last bar, 8.13.4): composed, the next entry's part resting.
+4. **The walk** (8.13.3) under the fixed upper parts through the whole episode, lead-in and landing included, from the
+   foundation's own last note to its AIM.
+5. **Verify once** (8.13.5).
+
+**Copy levels** (critique B5). Per half bar k of the lapped bars: `offset_k = offset_{k-1} + fold(hp[k] - hp[k-1])`,
+`fold` the smallest signed diatonic interval, except across a BAR seam of a planned sequence (`sequence_step != 0`),
+where the bar's offset is `sequence_offset(step, u)` (its folded alternation); the unit is asserted one bar. A level is
+thus never a seventh's leap from its neighbour (organ_trio C 2 bar 25's 0, -2, -3, -5, +1 is refused by construction).
+
+**The lead-in** (critique B6, M9). Each part begins the episode where ITS OWN previous material ends: a block part's
+first run is laid from the half-bar line at or before the episode's start, the notes it would sound before its own
+previous note ends dropped; the walk begins at the foundation's own end, on the quaver grid, its partial half bar
+(no seat) an approach to the first seat by step or a consonant leap (F1's scale or a single leap). No part is silenced
+that was sounding (S8.12.4's bar-19 gap cannot form).
+
+**After the episode** (critique B7). The AIM is the next span's first notes: an entry's, or an interior cadence's
+stamp. Before an entry, its part rests as the idiom says (`bar`: organ trio, trio sonata -- his Q4, put to him again,
+Q-W1; `beat`: sinfonia; fugue4 `episode`); before a cadence, only a part the cadence does not sound at its start rests,
+none for an entry beyond it (S8.5.8). The foundation's breath (W5) only when the NEXT span is its own entry.
+
+#### 8.13.2 A run -- two lines, ranked
+
+**Candidates:** WINDOW (the half bar from beat 1, 2 or 3) x LINE PAIR (S+CS1, S+CS2, CS1+CS2, every pair certified
+invertible at the octave) x WHICH ABOVE x PRIME or INVERTED (both lines mirrored diatonically -- Bach inverts a third
+to a half of his matched notes, S1 fact 4; the gate decides, nothing is certified) x LEVEL (0..6) x SEATS (each upper
+part's two seat octaves nearest its last pitch inside its COMPASS; the planned band a rank).
+
+**ADMISSIBLE** (each a stated law):
+- HARMONY ON EVERY BEAT (critique M4): each upper note sounding on a beat is a planned chord tone of its slot, or a
+  passing or neighbour tone entered and left by step.
+- ROOM FOR THE WALK (critique B1): the lower upper note at every half-bar line at least 14 semitones above the
+  foundation's compass floor (so a root or third lies a fourth or more below it).
+- CLEAN: no fault of the 8.13.5 list between the two upper lines over the run, read with the bar before AND the next
+  span's first bar where the run is the last before the landing.
+
+**RANK**, lexicographic:
+1. **NEW before RETURN, by CELL** (critiques M6, B8). A CELL is (line, beat, prime or inverted); a run is NEW when
+   none of its four cells was played in this piece; a RETURN plays played cells -- by exchange (the other line above),
+   in another key, or at another level. A LITERAL repeat (same cells, above, key and level) is refused. Inversion makes
+   up to six NEW runs per piece from the twelve prime cells' mirror; past them every run is a return, which Bach writes
+   in .19-.39 of an episode's notes (S8.5.18 Q3): the share is measured, not targeted.
+2. **Material:** a window from beat 3 or 2 before beat 1 (the tail and the countersubject first, S1 fact 4), prime
+   before inverted.
+3. **Complement with the bass** (critique M7): the share of the bass's quaver points at which at least one upper line
+   SUSTAINS, highest first; then the upper pair's own oblique share (Bach .62-.66). Two lines in one rhythm with the bass
+   is lockstep, Bob's fault.
+4. The planned band (fit inside first), the smallest join; then window, pair, above, prime, level, seats.
+
+#### 8.13.3 The walk -- free, constructed, ranked
+
+- **Seats (W1).** The bass note on each half-bar line is the planned chord's ROOT or THIRD (Q5), the mined
+  `seat_table`'s preferred member first; on a diminished triad the THIRD only. Seat octave in the foundation's COMPASS
+  (the planned band a rank), at least a fourth below the lower upper note (SPACING).
+- **Connectors (W3).** Three quavers after each seat from F1-F5 (scale; octave or seventh then steps; neighbour then
+  leap; arpeggio; their mirrors) in Bach's mined order where the key `motion|interval` exists, else F1..F5 in that order.
+  A partial half bar (the lead-in; the one before the foundation's own entry: seat, one quaver, a crotchet rest) takes
+  the first one or two notes of a lawful figure.
+- **Noodle law (W4), LAW:** N1 at most one step-step turn a bar, none in consecutive half bars; N2 no a-b-a-b, an a-b-a
+  by step only as a neighbour left by a LEAP (a fourth or more); N3 each FULL bar holds a leap of a fourth or more, or
+  two seats a fourth/fifth apart joined by one scale; N4 no repeated note, no augmented or diminished leap.
+- **CONTOUR law (critique M1, aimed at what was refused):** a CIRCLE is a return to a pitch within five quavers with
+  every note between within a third of it (Bob's `E D C E`). At most one circle a bar, never in consecutive half bars,
+  never in a figure that laps (8.13.3 mode). Measured: Bach's own half bars hold a circle .39 of the time (606 figures;
+  a ban would forbid him: 62% revisit a pitch within five quavers, mostly arpeggios and octave returns); what was
+  refused was the circle REPEATED every half bar, which this law makes impossible.
+- **Rhythm (W5).** Four quavers a half bar through the episode; a crotchet rest on the last beat only before the
+  foundation's own entry.
+- **Mode (critique M3).** Within a run the bass's first half-bar figure may LAP with the window (copied at the second
+  root: the whole texture sequences, Bach's bass in laps .46-.53); a lapped figure must be circle-free and pass every law
+  at both laps. Ranked first where lawful; else the second half bar is FREE.
+- **Spelling (critique B4).** The walk is built with each slot's raise applied by pitch class (`raised_natural_pcs`),
+  no contextual exception; after the walk, `sounded(runs + walk)` must leave every upper note unchanged (asserted).
+- **The DP** (critique B3): left to right over half bars, state = (seat pitch, the last two notes, the bar's turn and
+  circle counts and whether the previous half bar turned or circled, whether the bar has its leap, the previous half
+  bar's figure family, the lapped figure if any, per upper part and beat phase the accent-octave chain counter, the
+  shadow link and the fusion run against each upper part). Each transition is lawful only if the checker's own
+  predicates, run on the notes the state holds plus the half bar (and the fixed upper notes over that span), report
+  nothing of the 8.13.5 list -- so every kind is a construction law and its reach lies inside the state. RANK per half
+  bar, TIME-lexicographic (the earlier half bar dominates): lapped before free; the seat_table member; no step-step
+  turn; no circle; a family unlike the previous half bar's; the mined order; ties downward first. The N5 range (the
+  widest four-half-bar span) breaks the final tie. Depth-first in rank order with failure memoised on the state:
+  exactly the top-ranked lawful walk, or EMPTY.
+
+#### 8.13.4 The landing (critique M5)
+
+The last bar, over the plan's last two slots (whatever they are: the data's dominant_prep roots are (1,2,5,6) and
+(1,6,4,1), so nothing assumes V/V V):
+- **Upper parts.** The next entry's part rests (8.13.1). The other upper part: the last run's window SHRUNK -- its first
+  BEAT copied at the first slot's two beats (Bach's shrink, 15-27% of runs) -- then a held approach tone over the second
+  slot (a planned chord tone reached by step or a consonant leap, at most a minim), left by step or a consonant leap
+  within a sixth to its own aim. A raised pitch class it holds resolves to its aim a semitone above, or the tone is
+  refused.
+- **The walk** lands: its last seat the second slot's root or third, its last quavers approach the AIM by step or by a
+  fourth or fifth (a cadential bass into the next span).
+- In a 2-bar episode with a `bar` rest the resting part plays only the run (the scrap law, S8.5.8).
+
+#### 8.13.5 Verification, refusal, trace
+
+**The verified list** (critique B2), on the notes as sounded: every hard kind of the weave gate (`parallel_perfect`,
+`range`, `literal_repeat`), the veto's hits, and every kind the piece checker reports as an error or a warning off a
+cadence -- `metric_parallels`, `beat_octaves`, `voice_crossing`, `voice_unison`, `exposed_second`,
+`exposed_second_over_sustain`, `cross_relation`, `monotone_pitch_field` and any other it emits -- except the two the
+piece standard silences there (`masked_resolution`, `unprepared_dissonance`, operator ruling 2026-08-24) and the
+surface-end `final_sonority`. Each is a law at run admission (8.13.2) or in the walk's DP (8.13.3), read with both
+neighbours, so a fault at verify is a construction defect and ASSERTS. EMPTY at a run (no admissible candidate) or at
+the walk tries the next-ranked candidate of the latest choice that leaves the walk lawful -- argmax over the admissible
+set; an episode with none is PLAN-EMPTY (the weave refuses the subject, S8.5.9). One trace line per episode: each run's
+cells, above, level, NEW or RETURN; the landing; the walk's mode per run.
+
+#### 8.13.6 The gate (dry run, then the ear)
+
+1. **Dry run** (`blocks_dryrun.py` grown, the S8.12 captures, 46 episodes), timed.
+2. **Prototype** (`blocks_compose.py` grown): fugue4 C 1 and sinfonia C 1, every episode runs + landing + walk; `.mid`
+   to `d:\downloads\serenda\fragen_blocks\` for his ear; Bob, blind, asked whether the lowest part between statements
+   "goes somewhere, or around". The organ trio and trio sonata only after both pass.
+
+**Registered prediction** (before code):
+- P1: a complete episode in >= 90% of the 46; >= 80% of the organ-trio and trio-sonata ones.
+- P2 (the walk, every episode): quavers on every attack but a planned breath; steps .40-.60; a leap of a fourth or more
+  in every full bar; 0 repeated notes; circles <= 1 a bar, 0 consecutive; net seat motion over each lapped run equal to
+  the plan's root motion; a half bar returning within a step of its seat <= .30 (Bach's circles .39 bound it above).
+- P3: no run repeats a cell set in its key and level; NEW runs first; the return share reported.
+- P4: 0 checker errors in the two prototype pieces; no warning kind the march-filled pieces lack.
+- P5: his ear and Bob hear the bass WALK, going somewhere, in every block episode of fugue4 C 1.
+- Time: the dry run under 3 minutes; each prototype compose within 2x of master's.
+
+**Hard stops.** "Noodling" or "circling" from him (P5) ends the line. A dry-run P1 under 70% ends it before the
+prototype. The first follow-on fault the episodes introduce (neither the bar before nor the march had it) stops the
+build for re-analysis. An assert at verify is a construction defect: re-analyse, never relax.
+
+#### 8.13.7 What the goal requires that this design does not address
+
+1. **The bass that leads** (Bach's fugues: about half the episodes, in semiquavers): his Q1 rules a quaver walk.
+2. **Suspensions** (Bach .2-.6 per episode bar): only what a window holds.
+3. **Imitation inside the episode** (Bach .62-.90): only what a window holds; no answer is composed.
+4. **Free spinning** beyond runs and landing; and more NEW material than six inverted runs per piece -- longer pieces
+   return more than Bach.
+5. **The planner**: episode lengths, steps, and whether the planned harmony should come from the runs (S8.12 item 6).
+6. **keyboard_4_hands** (one harpsichordist's fugue4, hand span 12): the walk-to-tenor distance is not capped; the
+   reach veto may refuse. The default consort is unaffected.
+
+**Q-W1 -- HIS ANSWER (2026-10-06): "rest the last beat".** The organ trio's next-entry manual rests the LAST BEAT
+before its entry (Bach's organ trios: the last bar 0 of 39, the last beat .18); his Q4 (`bar`) is superseded for the
+organ trio. `episode_idiom_mine.RESTS` and the idiom's `organ_trios.rest` read `beat`.
+
+#### 8.13.8 Critique round (2026-10-06; critics build and music; two FATAL each, folded)
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| M1 | FATAL | N1-N4 admit a transposed circle (`E D C E \| A G F A`); 'leap' undefined | CONTOUR law (circle once a bar, never consecutive, never lapped); leap = a fourth or more; Bach's .39 measured so the law is not a ban |
+| M2 | FATAL | copies fill the episode: 4-16 laps of one half bar | runs of two laps, a new run each bar, a composed landing |
+| B1 | FATAL | the planned band empties fugue4 bar 6, sinfonia bar 5, trio sonata bar 9 | compass as law, band a rank; the lower upper note >= floor + 14 |
+| B2 | FATAL | verify asserts kinds no construction applies; after-seam unread | the verified list stated; each kind a law at admission or in the DP; both neighbours read |
+| M3 | MAJOR | the walk barred from sequencing with the block | lapped mode inside a run, ranked first where lawful |
+| M4 | MAJOR | harmony checked only at half-bar lines | every beat: chord tone or stepwise passing/neighbour |
+| M5 | MAJOR | no landing | 8.13.4: shrink, held approach, cadential walk into the aim |
+| M6/B8 | MAJOR | memory by (start, pair) not new to the ear | memory by cell (line, beat, prime/inverted); inversion doubles NEW material |
+| M7 | MAJOR | lockstep with the bass | complement measured against the bass's quavers |
+| B3 | MAJOR | the DP state cannot enforce chains, families, N5 | state enlarged; time-lexicographic rank; N5 the final tie |
+| B4 | MAJOR | contextual spelling vs a left-to-right DP | per-pitch-class raise; block unchanged by `sounded`, asserted |
+| B5 | MAJOR | copy offsets ambiguous, a seventh at bar seams | the offset recurrence stated |
+| B6/M9 | MAJOR | the lead-in silences sounding parts | each part begins where its own material ends |
+| B7 | MAJOR | the next span may be a cadence | aims and rests per S8.5.8 |
+| M8 | MINOR | the organ trio's `bar` rest: Bach 0/39 | Q-W1 to him |
+| M10/B10 | MINOR | the prediction cannot see circling; a-b-a contradiction; literal repeat by key only | P2 extended; literal = cells, above, key and level |
+| B9 | MINOR | partial half bars, missing figure keys | partial figures; F1..F5 order where Bach's key is missing |
+| B11 | MINOR | keyboard_4_hands reach | 8.13.7 item 6 |
+
+#### 8.13.9 Second critique round and fold (2026-10-06; one critic, build and music; no FATAL; BINDING on the build)
+
+The round ran because the first returned FATALs. Its probes on the S8.12 captures: admissible runs per bar exist in 50
+of 51 episodes (4-203 a bar), and a walk looser than this design's (any scale connector) under every stated law in 49
+of 51 -- the laws do not intersect empty (the S8.7 / S8.10 failure mode). Each MAJOR is folded below; where this
+table and 8.13.1-8.13.6 differ, THIS TABLE RULES.
+
+| # | finding | binding amendment |
+|---|---|---|
+| R1 | a kit inside each episode, the machine across them; "six" NEW runs is wrong (at most two prime and two inverted) | **KIN inside an episode:** bar k+1's run CONTINUES bar k's pair (the same two lines, the next window in the lines' own order, beat b -> b + 2, wrapping), else is its EXCHANGE (the other line above), else its INVERSION, in that rank; a kin run never repeats bar k's cells at bar k's level. **NEW or RETURN per EPISODE**, read at its first run: NEW (no cell played) first; else the LEAST-USED cells (summed plays, then least recent) -- above the material rank. Four NEW runs per piece at most. |
+| R2 | the landing: one stutter-and-hold template, unspecified for two run parts, under no law | **Every** run part that does not rest takes the landing: its last run's first-beat cell on beat 1 at the first slot's level, on beat 2 one diatonic step further in the run's own step direction (a beat-unit sequence, Bach's fragmentation), then the held approach tone. The landing is an ADMISSION stage: harmony on every beat, ROOM, CLEAN against the last run and the next span's first bar. |
+| R3 | spelling: `sounded` can move the walk's own notes | every walk transition is sounded with the fixed uppers and the walk so far and refused if ANY note moves; at the end every note, walk included, is asserted unchanged. |
+| R4 | the DP state misses fusion's bar slice, the accent test's previous pitch pair, and whole-piece kinds | the state holds the bar's last eight bass notes (the first-half figure and every per-phase previous pitch); the whole-piece kinds (`part_never_leads`, `monotone_pitch_field`, `unmarked_handoff`, `bar_shape_repeat`) are read at PIECE level, reported, never asserted. |
+| R5 | refusal is chronological backtracking | one left-to-right pass over bars whose step admits a RUN TOGETHER WITH its lawful walk segment, depth-first in rank order with failure memoised on (bar, walk state, run); a bar with no (run, walk) jumps back to the previous bar's next run. Wall-clock measured, the prediction stands. |
+| R6 | nothing makes the walk go somewhere | LAW: no half bar repeats the previous half bar's bass pitch sequence. RANK, above the family term: the seat moves in the direction of the plan's root motion; N5's span (the widest last-four-half-bar range); toward the aim in the landing. "Downward first" is dropped. |
+| R7 | harmony on every beat refuses suspensions and appoggiaturas | an upper note on a beat is a planned chord tone, or a non-chord tone that RESOLVES BY STEP to a chord tone on its next note (passing, neighbour, prepared suspension, appoggiatura alike). |
+
+#### 8.13.10 Build record
+
+- **The bass's beat consonance against a treated upper dissonance (found building, 2026-10-06).** R7 admits an upper
+  non-chord tone on the beat (sinfonia C 1 bar 5: D4 over the planned I, resolving to E), and 8.13.3's "every bass
+  quaver on a beat is consonant with every sounding upper note" then refuses EVERY seat under it (C or E against D:
+  a second or a seventh): 0 of 1,979 first-half candidates lawful. Bach's suspension dissonates against the bass and
+  the upper part resolves it. AMENDED: the bass is held consonant with the CHORD tones sounding above it; an upper
+  non-chord tone (admitted only where it resolves by step, R7) carries its own dissonance. After: 67 lawful.
+- **Search time, three root causes found (his "a compose should take tens of seconds, not minutes").** (1) The
+  first build interleaved runs and walk, so an UPPER dead end (a run with no landing) was found only under every walk
+  of the run's bar, and re-found per walk: restored 8.13.1's order -- complete upper plans first (runs, landing), the
+  walk under each, the next plan when it fails (R5). sinfonia bars 14 and 17: 45-50 s at the node guard -> 1.3-1.9 s.
+  (2) The walk sank to its compass floor, out of reach of the AIM, and every path died at the last half bar: C's
+  REACHABLE SET (S8.5.3 item 4) for the walk, computed backwards per upper plan, and the register line toward the aim
+  as a rank. (3) The reachable set ignored the fixed upper parts, so a landing whose held tones leave the bass no
+  consonant arrival (fugue4 bar 10: both upper parts on E over V/ii) still looked reachable: every history-free law
+  now applies in it, and an upper plan with an empty set is refused before any walk. Plus the slot lookup memoised
+  (14,000 grid scans an episode). sinfonia C 1: all six episodes in ~23 s. fugue4 C 1's 3-bar episodes: STILL minutes
+  after (3) -- not yet understood.
+- **The ear's first read (Bob, blind, sinfonia C 1 composed with five walking episodes; bar 8 kept the march, its
+  plan EMPTY in the live compose): NOT FIT.** The walk WALKS in bars 12, 14, 17-18 ("a stepwise descent to the
+  dominant", "a two-octave fall onto the dominant", "an arch") and CIRCLES in 5-6, 11, 15, 20-21 -- by octave hops
+  and arpeggios that return to their start (A2 A3 C3 E3 A2; C2 C3 E3 C3; a D triad falling twice and resetting), which
+  the contour law's CIRCLE (a return within a third) does not see. Inherited and not the walk's: a subject that
+  cadences every bar, the plan's replayed last third, the clipped ending, the march bars 8-9. Counterpoint correct;
+  0 errors, 4 warnings (the march-filled piece 10). Measured: the walk steps .13-.33 (P2 predicted .40-.60): it
+  leaps more than Bach's trio bass.
+- **S8.13.11 GOES SOMEWHERE (Bob's "goes around, not somewhere"; LAW).** GS1: no pitch recurs within a half bar and
+  its arrival at the next seat (five distinct pitches: kills A2 A3 C3 E3 A2, C2 C3 E3 C3, the resetting triad); GS2:
+  each bar's first seat a minor third or more from the previous bar's, toward the aim while the aim is beyond a fifth.
+  Stricter than Bach (his half bars revisit a pitch within five quavers .62); his ruling and Bob's sentence are the
+  spec.
+- **Off-beat arpeggiation (found building).** An off-beat bass quaver a fourth under an upper chord tone was refused
+  as an untreated dissonance even when it is itself a chord tone (fugue4 bar 10: B2 under E4 over V/ii, the chord's
+  fifth): every figure reaching the aim died so, and every upper plan's reachable set was empty. AMENDED: an off-beat
+  bass CHORD tone is free (arpeggiation through the chord, the walking bass's commonest move); the passing rule binds
+  only a bass non-chord tone; on the beat the bass stays consonant (no 6/4 on a beat).
+- **The fault reader** runs the piece checker ONCE per read (the gate's selection taken from the same call) and
+  memoises the context's faults: four checker runs a walk node became one (fugue4: 0.2 s a node -> ~0.05 s).

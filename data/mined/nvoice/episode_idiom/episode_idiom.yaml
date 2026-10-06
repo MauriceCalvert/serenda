@@ -2337,8 +2337,8 @@ populations:
       delay_beats: '1'
       direction: above
       inverted: true
-    rest: bar
-    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    rest: beat
+    rest_ruled_by: 'organ trios: his Q-W1 (2026-10-06: the last beat, superseding Q4 bar); the rest as S8.5.2''s table states'
     seat_table:
       diminished:
         preferred: root
@@ -3126,7 +3126,7 @@ populations:
       direction: below
       inverted: true
     rest: bar
-    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    rest_ruled_by: 'organ trios: his Q-W1 (2026-10-06: the last beat, superseding Q4 bar); the rest as S8.5.2''s table states'
     seat_table:
       diminished:
         preferred: root
@@ -3762,7 +3762,7 @@ populations:
       direction: below
       inverted: true
     rest: beat
-    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    rest_ruled_by: 'organ trios: his Q-W1 (2026-10-06: the last beat, superseding Q4 bar); the rest as S8.5.2''s table states'
     seat_table:
       diminished:
         preferred: root
@@ -4431,7 +4431,7 @@ populations:
       direction: above
       inverted: true
     rest: episode
-    rest_ruled_by: 'organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2''s table states'
+    rest_ruled_by: 'organ trios: his Q-W1 (2026-10-06: the last beat, superseding Q4 bar); the rest as S8.5.2''s table states'
     seat_table:
       diminished:
         preferred: root

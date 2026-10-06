@@ -45,8 +45,8 @@ ONE_BEAT: Fraction = Fraction(1)
 DELAYS: dict[str, tuple[Fraction, ...]] = {"organ_trios": (HALF_BAR_BEATS, ONE_BEAT), "trio_sonatas": (HALF_BAR_BEATS, ONE_BEAT),
                                            "sinfonias": (HALF_BAR_BEATS,), "wtc4": (HALF_BAR_BEATS,)}
 CLASSES: tuple[str, ...] = ("4th/5th", "unison/octave", "3rd/6th", "2nd/7th")
-RESTS: dict[str, str] = {"organ_trios": "bar", "trio_sonatas": "bar", "sinfonias": "beat", "wtc4": "episode"}
-RULED_REST: str = "organ trios: his Q4 (v4, 2026-10-05); the rest as S8.5.2's table states"
+RESTS: dict[str, str] = {"organ_trios": "beat", "trio_sonatas": "bar", "sinfonias": "beat", "wtc4": "episode"}
+RULED_REST: str = "organ trios: his Q-W1 (2026-10-06: the last beat, superseding Q4 bar); the rest as S8.5.2's table states"
 
 
 def _directions(measured: dict, cls: str) -> list[str]:
