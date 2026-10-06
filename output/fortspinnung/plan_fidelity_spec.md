@@ -1485,3 +1485,14 @@ final development area rather than the tonic -- a woven device grammar (the thre
 inventions' was) or a return station whose blocks the walk may place before the tonic arrival. Either is a design
 session. The measurement scripts (`loops.py`, `home_pitch.py`, `return_at.py`, `return_pool.py`) are the session
 scratchpad's; the numbers above are the record.
+
+## 32. The return entered with no dominant -- Bach's own, discounted (2026-10-06, night)
+
+Bob (TO bars 28-29, TN bars 28-29): the tonic return arrives straight off a cadence in the departing key, "no
+dominant before it". Ours: 50 of 54 census pieces enter the return station off a comma cadence in the departing key
+on the bar before (`comma_cantizans` 21, `comma_puntata` 17, `comma_corrente` 16; the trace's return seam line).
+Bach (`return_prep.py`, scratchpad; the woven kin's 92 final tonic key-area runs, tKeyArea, with tHarmony over the
+bar before): the home dominant (V or V7) sounds in the bar before in 35 (38%); 57 (62%) arrive with none. Bach
+writes it in most of his returns: discounted by precedent (way_of_working item 4, universal since 2026-10-02). The
+caveat: tKeyArea opens the tonic area where the tonic is established, so a dominant read as the departing area's own
+chord counts as "none" here -- the 62% is an upper bound on the unprepared share, not a rule to plan to.
