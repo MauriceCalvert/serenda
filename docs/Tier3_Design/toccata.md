@@ -13,14 +13,28 @@ composer reads the RULES distilled here, never a named Bach piece.
 A toccata is a CHAIN OF CONTRASTING SECTIONS joined without a break. It opens on a free running line
 across the whole keyboard and ends in one or two fugues; an Adagio usually sits before the fugue, and a free
 run often returns at the end. Two of its section kinds have no engine here: the **free passaggio** on a
-keyboard, and anything built of **chords**. The engine has never struck a chord: every generator writes
-one note per part at a time. The harpsichord's `max_simultaneous: 3` per hand is carried as the "Phase-3
-seam" (`common/domain_instrument.py`, `VoiceCapability`), and nothing reads it. The fugue already
-exists (`fugue4`, the sinfonia).
+keyboard, and **free-voiced chords** of 3-6 notes. The engine has struck exactly one kind of chord: the
+duetto's Device D (`episode/pseudo_third.py`), which doubles a line a third above as an equal-duration
+note in the same voice. The checker, engraver and humaniser already carry that path (S4). Nothing writes
+a chord of 3 or more notes, and the harpsichord's `max_simultaneous: 3` per hand is carried as the
+"Phase-3 seam" (`common/domain_instrument.py`, `VoiceCapability`) and read by no generator. The fugue
+already exists (`fugue4`, the sinfonia).
 
 So the build starts where the genre's identity and the engine's gap coincide: **the opening (T1)**, a
-running line punctuated by full chords, ending on the dominant. It needs no subject, so the resweep does not
+running line punctuated by full chords, ending in a cadence. It needs no subject, so the resweep does not
 block it, and it is a self-contained 8-20 bars that can be heard alone.
+
+**The final aim is the four-voice toccata** (operator, 2026-10-06: *"the final aim is 4-voice toccata,
+right?"*). Four is its CEILING of real lines, not a count every section holds:
+
+| section | lines (stored parts) | sounding |
+|---|---|---|
+| FREE / CLOSE | 1 | 1 |
+| ADAGIO | 3-4 | up to 6 |
+| FUGUE | 4 (910, 913, 915/2) or 3 (911, 914, 915/3, 916) | — |
+
+The full target is a 4-voice fugue on `fugue4`, a free-voiced Adagio up to 6 sounding notes, and the free
+line alone. The 3-voice fugue (the sinfonia) is Bach's other half, not a fallback.
 
 This settles the operator's 2026-09-29 rename (`data/genres/praeludium.yaml`): *"nothing in it is a
 toccata's -- no sections, no free passagework, no fugue"*. The toccata is exactly those three things.
@@ -28,41 +42,39 @@ toccata's -- no sections, no free passagework, no fugue"*. The toccata is exactl
 ## 1. The slice
 
 - **Core: the seven manualiter toccatas BWV 910-916** (harpsichord; 24 stored movements). The stored
-  movements do not match the sections one for one, so sections are hand-cut from the profile (S2.2).
+  movements do not match the sections one for one, so sections are hand-cut (S2.2).
 - **Excluded from the counts:**
   - **912**: its two stored movements hold 111 bars, a fraction of the work.
-  - **915/2**: a note-for-note duplicate of 915/1 from bar 22. It is the overlap of the work's two
-    source files, a corpus defect (S8).
+  - Until 2026-10-06, 915's preferred movements mixed two source segmentations, so 915/1 contained 915/2.
+    The corpus fix (S8) prefers the bwv three-way split whole, and 915 is counted on it.
 - **Wider, for T1's line study only:** the free passages of the fantasias (903, 904, 906), the organ
   toccatas' manual passaggi (538, 540, 564, 565, 566), and the Pachelbel toccatas (5, legacy DB). Not
   counted below.
 
-Reproduce: `.venv\Scripts\python.exe tools\toccata_measure.py profile | sections | chords`.
+**Everything is read off the decorated corpus; nothing is re-derived.**
+
+- Texture per 4-bar window (notes per bar, treble:bass, `homo`, register):
+  `.venv\Scripts\python.exe tools\analysis\form_digest_cli.py --corpus D:\projects\serenda\corpus --catalog BWV --numbers 910,911,912,913,914,915,916 --out <dir>`
+- Tier 2 per movement (key areas, cadences, themes): `tools\analysis\run_cli.py`, same slice
+  arguments, `--sample 0`, read `payload\tier2\`.
+- Per section (S2.2's cuts): `.venv\Scripts\python.exe tools\toccata_measure.py`. It reads
+  `tCadence`, `tSlice` and `tNoteDeco` over the hand cuts.
 
 ## 2. What Bach's toccatas do
 
-### 2.1 Per-bar texture (the `profile` report)
+### 2.1 The section kinds
 
-The profile gives one letter per bar:
+| kind | what it is | evidence |
+|---|---|---|
+| FREE | one line running alone, 16ths and 32nds | one part, one note sounding: 915/1 bars 1-3 have every onset in one actuator and a largest sonority of 1; the form digest's window there reads treble:bass 4:95, `homo` 0.0 |
+| ADAGIO | 3-4 parts; held chords, suspensions, recitative runs | S2.5: the chordal section |
+| IMIT | a short imitative build, without a fugue's length | Tier-2 `THEMES` entries |
+| FUGUE | staggered entries; parts build 1 → 2 → 3(→4) | Tier-2 `THEMES`: subject and answer entries |
+| CLOSE | the free line returns, then the final chords | as FREE |
+| CONCERTO | solo runs against struck tutti chords (916 only) | S2.5 |
 
-| letter | meaning |
-|---|---|
-| S | a line running alone |
-| R | a running line over sparse support |
-| P | several busy lines |
-| C | struck chords |
-| h | slow |
-
-A row of active-part counts and an entry row sit under the letters. The section kinds read straight off it:
-
-| kind | profile signature |
-|---|---|
-| FREE | `SSSS…`, one part, 16ths and 32nds |
-| ADAGIO | 3-4 parts; `C`, `P` and `h` mixed |
-| IMIT | a short imitative build, without a fugue's length |
-| FUGUE | staggered entries (`E` at bars 1, 3-5, 7-12); parts build 1 → 2 → 3(→4) |
-| CLOSE | `SSS`, one part, then the final chords |
-| CONCERTO | `SS CC SS CC`: solo runs against struck tutti chords (916 only) |
+Tier 2's section layer cannot cut these. 1,210 of 1,230 movements carry the identical template
+exordium/body/conclusion, and the report says so.
 
 ### 2.2 The section chains (hand-cut, `SECTIONS` in the tool)
 
@@ -72,11 +84,14 @@ A row of active-part counts and an entry row sit under the letters. The section 
 | 911 | FREE(4) · ADAGIO(29) · FREE(5) · FUGUE(138) |
 | 913 | FREE(6) · IMIT(26) · FUGUE(88) · ADAGIO(25) · FUGUE 3/4 (151) |
 | 914 | FREE(5) · IMIT(8) · IMIT(28) · ADAGIO(29) · FUGUE(65) · CLOSE(7) |
-| 915 | FREE(8) · ADAGIO 3/2 (13) · FUGUE(50) · ADAGIO 3/2 (11) · FUGUE 12/16 (111) · CLOSE(4) |
+| 915 | FREE 3/2 (3) · ADAGIO 3/2 (13) · FUGUE(50) · ADAGIO(16) · FUGUE 12/16 (111) · CLOSE(4) |
 | 916 | CONCERTO(56) · ADAGIO(24) · FUGUE 3/4 (98) |
 
 The cuts inside a stored movement (910/1 at bar 19, 911/1 at bar 5, 913/1 at bar 7, 914/4 at bar 66,
-915/1 at bars 9, 22 and 72, 915/3 at bar 112) were read off the texture and entry rows. They are
+915/1 at bar 4, 915/2 at bar 51, 915/3 at bar 112) were read by eye off a per-bar texture and entry
+read. That read has been deleted in favour of the harness, which agrees at its 4-bar resolution. 915's
+two were re-read bar by bar after the corpus fix: one actuator with a largest sonority of 1 for bars 1-3,
+then four parts; four evenly busy parts to bar 50, then one runner over three held parts. The cuts are
 not yet checked against a score (S8).
 
 **Rules, stated n/n:**
@@ -100,64 +115,74 @@ agree with S2.4 and S2.5.
 
 | kind | range | median | n |
 |---|---|---|---|
-| FREE | 4-18 | 5-6 | 6 |
-| ADAGIO | 11-29 | 24 | 7 |
-| FUGUE | 50-151 | 88 | 8 |
+| FREE | 3-18 | 5 | 6 |
+| ADAGIO | 13-29 | 24 | 7 |
+| FUGUE | 50-151 | 88 | 9 |
 | CLOSE | 4-9 | 7 | 3 |
 
-### 2.3 How sections join (the `sections` report: the bass of each section's closing onset)
+### 2.3 How sections join (`tCadence`, each section's last two bars)
 
-- **FREE closes on dominant harmony:** 4/5 on a tone of V (5, 7, 7, 2). 913 closes on 4, possibly V7's
-  seventh, unverified.
-- **ADAGIO closes on the dominant:** 5/7 (5, 5, 5, 7, 7). The two that close on 1 lead into the final fugue
-  (914, and 915's second).
-- **A fugue followed by a CLOSE does not close on the tonic:** 2/3 (910/3 on 5, 915/3 on 2; 914/4 on 1).
-  The free run carries the final cadence.
-- **The sections run on without a break.** A half close hands to the next section's tonic opening.
+**Where the corpus states a close, it is almost always a tonic cadence.** 16 sections have one stated:
+- 14 are IAC or PAC in the home key (914/2 has an IAC in E major beside its E-minor final);
+- one is an unclassified final (916/2);
+- one is a HALF CLOSE: **915's first Adagio ends HC at bar 16**, straight into the fugue.
+
+The Adagios that end a stored movement are 910/1 (IAC), 914/3 (PAC), 915/1 (HC), 915/2 (IAC) and 916/2
+(unclassified). So the Adagio-to-fugue half close happens in Bach, once in this slice. It is a choice,
+not the rule.
+
+**At an interior cut the corpus mostly states nothing.** It states a close at 1 of the 10 cuts inside a
+stored movement (915/3's fugue, PAC at bar 111). Four movement ends state none either (911/1, 913/3, 914/4,
+916/1). The cadence pass reads a movement's final arrival and the interior arrests it can see, so an
+unstated seam is unread, not shown to be open.
+
+**Withdrawn.** The first draft claimed that FREE lands on V, that the Adagio half-closes, and that a fugue
+before a CLOSE avoids the tonic. Those came from the bass of each section's last onset, an ad hoc
+reading the corpus's own cadence layer contradicts: 910/1 closes IAC, and 915/3 closes PAC before its
+CLOSE. Its one surviving instance is 915/1's half close, and that is read by the cadence layer, not by a
+last onset. The seam is therefore an open question for T3. Reading it needs a cadence pass over the
+interior cuts, from the existing `interpret_cadence` machinery, not a new reader.
 
 ### 2.4 The free line (FREE and CLOSE; the running part)
 
 | measure | value |
 |---|---|
-| compass | 31-46 semitones: 2½ to almost 4 octaves, the whole keyboard |
-| steps | 0.40-0.70 of moves (913: 0.21, an arpeggio sweep) |
-| leaps of a fourth or more | 0.13-0.53 |
+| compass | 31-46 semitones: 2½ to almost 4 octaves, the whole keyboard (911's 5-bar link before its fugue: 13) |
+| steps (`tNoteDeco`, \|interval\| ≤ 2) | 0.47-0.70 of moves (913: 0.20, an arpeggio sweep) |
 
 It is a sweep of scale and broken chord, carried by one stored part even where the hands alternate. Its
 gestures (sweep shapes, turning figures, pedal oscillation, where it lands) are T1's study (S6).
 
-### 2.5 Chords (the `chords` report)
+### 2.5 Chords (`tSlice`: the notes sounding at each onset, held notes included)
 
-Measured two ways:
-
-- **hand chord:** the share of onsets where one stored part strikes two or more notes together.
-- **≥3 struck:** the share of strike points with three or more notes.
-
-The MIDI often splits a chord across parts, so the first measure undercounts. The second is the fuller one.
-
-| kind | hand chord | ≥3 struck | largest strike |
+| kind | ≥3 sounding | ≥4 sounding | largest |
 |---|---|---|---|
-| FREE | 0.00-0.05 | 0.00-0.01 | 4 |
-| ADAGIO | 0.01-0.10 | 0.11-0.24 | 5-6 |
-| FUGUE | 0.00-0.13 | 0.06-0.38 (915's two: 0.38) | 4-5 |
-| CLOSE | 0.00-0.26 | 0.00-0.31 | 4 |
-| CONCERTO (916) | **0.36** | 0.23 | **6** (38 times) |
+| FREE | 0.00-0.04 | 0.00-0.01 | 1-4 |
+| **ADAGIO** | **0.60-0.95** | **0.40-0.62** | **5-6** |
+| ADAGIO, recitative (914/3) | 0.18 | 0.08 | 6 |
+| IMIT | 0.40-0.88 | 0.09-0.55 | 4-5 |
+| FUGUE | 0.23-0.69 | 0.00-0.43 | 3-5 |
+| CLOSE | 0.09-0.67 | 0.00-0.27 | 3-5 |
+| CONCERTO (916) | 0.40 | 0.19 | 6 |
 
-- The chords live in the ADAGIO, in the CONCERTO's tutti blocks, in the final cadences and in 915's
-  hammered fugue episodes. The free line has none.
-- A strike reaches 6 notes, three per hand. That is exactly the harpsichord actuator's
-  `max_simultaneous: 3`.
-- The chords are stacked into the hands. This is Bach's free-voiced keyboard texture (freistimmig): the
-  number of sounding notes changes from chord to chord. It is not more counterpoint.
+- **The Adagio is the chordal section.** Four or more notes sound at 40-62% of its onsets. The fugues sit at
+  0-22%, except 915's (43%, its hammered episodes), and the free line is about 0.
+- The largest sonority, 6, is three notes in each hand: the harpsichord actuator's `max_simultaneous: 3`.
+  The split between the hands is not measured. `tSlice` counts what sounds, not which hand plays it.
+- The number of sounding notes changes from onset to onset (3 to 6 inside one Adagio). This is Bach's
+  free-voiced keyboard texture (freistimmig), not a fixed number of lines.
+
+The first draft printed a struck-only "hand chord" count from an ad hoc reader. It depended on how each
+MIDI file split a chord across tracks, and has been withdrawn.
 
 ## 3. What the build needs, against what exists
 
 | section | needs | exists | gap |
 |---|---|---|---|
-| FREE / CLOSE | a sweeping keyboard line carrying its own harmony, landing on V (or on I with final chords) | `solo_line` (the violin/cello `passage` engine: one line carrying its harmony, but placed by open strings and a string compass, with a string-corpus slice); `device_schedule` running lines (patterned cells, not free) | a keyboard passaggio: slice, gestures, compass, hand alternation |
-| chord punctuation, tutti, final chords | 3-6 note strikes, ≤3 per hand, voiced and voice-led | **nothing.** `max_simultaneous` is carried and unread; continuo is "a three-voice texture" (`continuo_realization.md` S0), lines again | **the chord technique** (S4) |
-| ADAGIO | free-voiced chords and durezze (chains of dissonant suspensions), recitative runs, a half close | nothing | built on the chord technique |
-| FUGUE | 3-4 voice fugue in the home key, ending where the seam says | `fugue4` (4 voices, keyboard), the sinfonia (3 voices) | the seam (closing off the tonic); the triple-time second fugue on a transformed subject (T4); subjects after the resweep |
+| FREE / CLOSE | a sweeping keyboard line carrying its own harmony, landing in a cadence (the seam is open, S2.3) | `solo_line` (the violin/cello `passage` engine: one line carrying its harmony, but placed by open strings and a string compass, with a string-corpus slice); `device_schedule` running lines (patterned cells, not free) | a keyboard passaggio: slice, gestures, compass, hand alternation |
+| chord punctuation, tutti, final chords | 3-6 sounding notes, ≤3 per hand, voiced and voice-led | the **two-note** equal-duration double-stop path (Device D; checker, engraver and humaniser read it, S4). `max_simultaneous` is read by no generator | **the chord technique**: that path widened to 3 per hand (S4) |
+| ADAGIO | free-voiced chords and durezze (chains of dissonant suspensions), recitative runs | nothing | built on the chord technique |
+| FUGUE | 3-4 voice fugue in the home key, ending where the seam says | `fugue4` (4 voices, keyboard), the sinfonia (3 voices) | the seam (S2.3, open); the triple-time second fugue on a transformed subject (T4); subjects after the resweep |
 | the chain | sections in one piece, attacca, seam contracts, metre changes inside one score | `assembly/suite_composer.py`: movements under one home key, but as separate pieces | the join (S5) |
 
 **What the T1→T3 approach does not address:**
@@ -166,25 +191,44 @@ The MIDI often splits a chord across parts, so the first measure undercounts. Th
 - Motivic links between sections (913's second fugue on a variant of the first subject).
 - Organ toccatas (pedal; the organ formation exists). All three wait for T4 or a ruling.
 
-## 4. The chord technique (the new capability)
+## 4. The chord technique: widening the double-stop path that exists
 
 - **A technique, not a genre (M009).** It is usable wherever a keyboard strikes: the toccata, a prelude's
-  fermata chord, any final cadence. It belongs in its own module family, not under a genre's name.
-- **The seam is the one the domain was given for it.** A part may sound up to its actuator's
-  `max_simultaneous` notes at once. Chord tones are voiced within the hand's `reach` (`method: span`), and
-  both hands are seated from the harmonic grid the section already plans.
-- **What T1 must settle before any code:** how the rest of the engine reads a part that is not a line,
-  with a ruling against each. The places to check:
-  - the piece checker (crossing, parallels, spacing per pair),
-  - the `.note` format and the `bob_sheet`,
-  - engraving (LilyPond chords),
-  - the humaniser.
+  fermata chord, any final cadence.
 
-  Each must either read a chord or refuse one by name. Nothing may silently take the top note.
-- **Bach precedent for the checker:** inside a struck keyboard chord, Bach doubles freely and moves the
-  chords in parallels (S2.5's free-voiced texture). Before the rule is written, `chords` will be extended
-  to read the motion between successive chords. Bach overrides Bob only where shown (way_of_working.md
-  item 4).
+**The path that exists** (the duetto's Device D, built 2026-08-24):
+
+| layer | how it reads a chord in one voice | where |
+|---|---|---|
+| producer | an equal-duration member co-onset with a real attack in the SAME voice, certified clean where it is generated: inside the compass, and no parallel perfect against another voice (`find_pair_parallels`); dropped otherwise | `episode/pseudo_third.py` |
+| line reading | the chord collapses to its HEAD, the lowest member. The upper members are invisible to the vertical checks, because "the head IS the real line" | `theory.voice_line.voice_lines` via `checker/piece_checker_timeline._split_by_voice` |
+| **D008** | **any other overlap inside a voice is refused** | the same reader |
+| crossing / unison | one voice id is never paired against itself: "a chord is not two voices colliding" | `checker/piece_checker_crossing.py` |
+| parts checks | `part_fusion` / `part_collision` read each part by its TOP | `checker/piece_checker_parts`, `checker/part_slices.py` |
+| engraving | one chord per onset | `output.chord_group` |
+| humaniser | the members' onsets re-joined onto the head's, so they are struck together | `humanisation/chords.py` |
+
+**What the widening must face (operator, 2026-10-06: *"chords in the same will probably trigger a
+checker"*):**
+
+- **D008 is the wall a keyboard chord meets first.** Bach's left hand holds a chord while the right hand
+  runs, which is fine: different voices. But one hand that holds a chord and moves one finger is a
+  member outliving its siblings, and D008 refuses it. T1's rule therefore keeps every chord
+  equal-duration inside its voice; a held note under motion belongs to another voice. Whether Bach's
+  Adagios need more than that is measured before T2. That is the hard stop for this wall: one attempt,
+  then record it (way_of_working.md).
+- **Head-only vertical checks.** With 3 notes in a hand, the two upper members are unchecked by the piece
+  checker by design. So the producer must certify them, as Device D does: no parallel perfect against
+  another voice's line, and inside the compass and the hand's `reach` (`method: span`). That certification
+  extends from one double to two members.
+- **Bach precedent before the certification rule is written:** within a thick chord stream, Bach
+  doubles freely and may move inner members in parallels. That gets measured over `tSlice` / `tMotion`
+  first, and only shown faults are licensed (way_of_working.md item 4).
+- **The parts checks read the TOP**, so a chord's top note is that part's line for fusion and collision.
+  T1 checks that this is the intended reading for a keyboard formation. It is, for distinct bodies
+  (K9d); on one keyboard, both hands are one body.
+- **What must not change:** Device D's duetto output. The widening is additive (way_of_working.md). It
+  generalises the producer's certification, and the readers above already take any number of members.
 
 ## 5. The chain (decided at T3, not before)
 
@@ -208,8 +252,8 @@ There are two shapes:
 
 | stage | builds | blocked by | heard as |
 |---|---|---|---|
-| **T1 Opening** | keyboard passaggio + the chord technique: a free run across the keyboard, punctuated by struck chords, landing on V | nothing | a standalone 8-20 bar opening |
-| T2 Adagio | free-voiced chordal / durezze section, recitative runs, half close | T1's chords | a standalone Adagio |
+| **T1 Opening** | keyboard passaggio + the chord technique: a free run across the keyboard, punctuated by struck chords, ending in a cadence | nothing | a standalone 8-20 bar opening |
+| T2 Adagio | free-voiced chordal / durezze section, recitative runs | T1's chords | a standalone Adagio |
 | T3 First toccata | the chain (S5 B) · FREE → ADAGIO → FUGUE → CLOSE (the 911/914 shape), fugue on `fugue4`/sinfonia | the resweep's promotion | one piece |
 | T4 | second fugue in triple time on a transformed subject (910/913/915 shape); concerto opening; organ | T3 | — |
 
@@ -228,10 +272,15 @@ Its written prediction comes with its design, per `way_of_working.md` § *Proces
 2. **T1 first: the opening, a run with struck chords**, heard alone before anything else is built.
 3. **The concerto opening (916's solo runs against tutti chords): T4.**
 
-## 8. Outstanding list (to clear at the next clean state)
+## 8. Corpus record and limits carried into T3
 
-- **Corpus: 915's two source files overlap.** 915/2 duplicates 915/1 from bar 22 (16 opening pitches
-  identical). A `tMovement.preferred` / work-ordinal fault in the canonical build; main checkout only.
-- **Corpus: 912 is stored incomplete** (111 bars).
-- **The hand cuts in S2.2 are unchecked against a score.** Confirm them, or replace them with a
-  segmentation the tool computes, before T3 leans on the section lengths.
+- **915's overlap: FIXED 2026-10-06 at its root, which was wider than 915.** The named family cuts
+  915 in two and the bwv family in three, and the per-ordinal choice mixed them. The same fault,
+  one piece of music under two ordinals of two families, sat in BWV 807, 808, 810 and 895. Selection
+  now bars it (`segmentation_witness.py`, certify invariant 15e; `canonical_entity_model.md` E18,
+  amended). The bwv three-way split of 915 is preferred whole, and S2.2's 915 cuts are re-read
+  against it.
+- **912 is stored incomplete** (111 bars, about half the work): no fuller source is held. It stays
+  out of the counts (S1).
+- **The hand cuts in S2.2 are unchecked against a score.** They must be confirmed, or replaced by a
+  segmentation read from the corpus, before T3 leans on the section lengths (S6).

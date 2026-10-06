@@ -561,6 +561,23 @@ All operator, 2026-07-30, unless noted.
   **at least one** wherever the set is non-empty — a set with no preferred reading is a
   movement no consumer can find.
 
+  **Amended 2026-10-06: the premise does not hold where two source families SEGMENT a work
+  differently.** Then one piece of music sits at two ordinals, and a per-ordinal choice mixes
+  the two segmentations.
+  - BWV 808's named '6.Gigue' was preferred beside the bwv Gigue at ordinal 8, and the catalogue
+    titled it 'Gavotte I'. This is #0217 returned by the selection rather than the fusion.
+  - In BWV 915, ordinal 1 contained ordinal 2.
+  - In BWV 810, the Gigue displaced Passepied II.
+
+  `segmentation_witness.py` finds the converse: a stated-ordinal movement whose opening run recurs
+  in another family's movement at a different ordinal.
+  - **One family finer:** the coarser family's witnessed movements are barred from selection.
+  - **Equal cuts:** the witness is one mis-cut file (BWV 895's named '1.Prelude' holds the fugue
+    too), and the host is barred.
+
+  The query stays the competition set, and the bar only removes candidates from it. Certify
+  invariant 15e gates the result.
+
 - **E19** — **E10 and POP D3 collide, and a SUB-movement letter is refused rather than
   given ordinal 1.** Found while building E17, not predicted by either document.
 

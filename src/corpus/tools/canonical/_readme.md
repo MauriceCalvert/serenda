@@ -23,6 +23,10 @@ is elided at load and then dropped (E5/E6).
 - `movement_quality.py` — the selection vector, computed and never stored (E14).
 - `canonical_select.py`, `selection_engine.py` — `tMovement.preferred` over the
   `(work, ordinal)` sets (E18), decided by a data-driven rule engine with a stored reason.
+- `segmentation_witness.py` — the movements selection may NOT prefer: one piece of music under two
+  ordinals of two source families (E18's premise, measured false at BWV 807, 808, 810, 895, 915).
+  The coarser family's witnessed movements are barred, or the host file where the families cut the
+  work equally. Read by `canonical_select` (the bar) and certify invariant 15e (the gate).
 - `canonical_decorate.py` + `decorate_*.py` — phase 8, the deterministic Tier-1 layer.
 - `canonical_interpret.py` + `interpret_*.py` — phase 9, the calibrated Tier-2 layer.
 - `catalogue_read.py` — the DB and YAML shells for `catalogue_coverage`'s pure projection.

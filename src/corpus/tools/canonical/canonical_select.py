@@ -9,6 +9,10 @@ It cannot be cheapened to a per-file rule. Of the movements that exist in more t
 file, the `bwv*` family wins 238 and the named family 125, so "always trust collection X"
 would be wrong 31% of the time: quality varies movement by movement inside both.
 
+A candidate a SEGMENTATION WITNESS bars (`segmentation_witness`) leaves its set the way a junk one
+does. It is one piece of music with another source family's movement at a different ordinal,
+which is E18's premise failing, and the coarser segmentation's reading is not this movement's.
+
 Two rules govern the write and both are about not lying later. An `operator` pin is
 never recomputed -- the pass reads it, keeps it, and counts it. And a selection that
 WOULD change under a newer version is REPORTED, not swapped: improving the quality
@@ -35,12 +39,13 @@ from corpus.tools.canonical.canonical_constants import (SUBSTANTIAL_SHARE_MIN,
                                                         UNATTESTED_ORDINAL)
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.movement_quality import MovementQuality
+from corpus.tools.canonical.segmentation_witness import barred_movements
 from corpus.tools.canonical.selection_engine import choose, load_rules
 
 logger = logging.getLogger("canonical_select")
 
 SELECT_PASS = "select"
-SELECT_VERSION = "2.0.0"          # 2.x: the verdict is on tMovement (E14/E18)
+SELECT_VERSION = "2.1.0"          # 2.x: the verdict is on tMovement (E14/E18); 2.1: segmentation witnesses barred
 PIN_PASS = "pin"
 PIN_REASON = "operator"
 
@@ -75,9 +80,12 @@ def select_preferred(conn: sqlite3.Connection, *, rules_path: str, pins_path: st
     mint_derivation(conn, pass_name=PIN_PASS, version=SELECT_VERSION, ran_at=ran_at)
     selected, pinned = 0, 0
     would_change: list[str] = []
+    barred = barred_movements(conn)
+    for movement, why in sorted(barred.items()):
+        logger.info("select: movement %d barred -- %s", movement, why)
     for key, members in _competition_sets(conn).items():
         candidates = _candidates(conn, members=members, pins=pins, key=key,
-                                 quality=quality)
+                                 quality=quality, barred=barred)
         if not candidates:
             continue
         held = next((c for c in candidates if c["pinned"]), None)
@@ -121,7 +129,7 @@ def _competition_sets(conn: sqlite3.Connection) -> dict[str, list[tuple[int, str
 
 def _candidates(conn: sqlite3.Connection, *, members: list[tuple[int, str]],
                 pins: dict[str, str], key: str,
-                quality: dict[int, MovementQuality]) -> list[dict]:
+                quality: dict[int, MovementQuality], barred: dict[int, str]) -> list[dict]:
     pinned_path = pins.get(key)
     candidates: list[dict] = []
     for movement_id, path in members:
@@ -154,7 +162,16 @@ def _candidates(conn: sqlite3.Connection, *, members: list[tuple[int, str]],
         f"(junk_notes/notes > JUNK_MAX). The preferred movement must be non-junk, so "
         f"certify would reject this build. Pin a clean file, or take the junk criterion "
         f"to the operator -- do not weaken the gate here.")
-    return _with_substance([c for c in candidates if not c["is_junk"]])
+    clean = [c for c in candidates if not c["is_junk"]]
+    eligible = [c for c in clean if c["ID"] not in barred]
+    assert eligible or not clean, (
+        f"{key}: every clean candidate is barred by a segmentation witness "
+        f"({'; '.join(barred[c['ID']] for c in clean)}), so no reading of this movement may be "
+        f"preferred. Pin one in operator_pins.yaml, or exclude the coarser family's file.")
+    assert not any(c["pinned"] and c["ID"] in barred for c in candidates), (
+        f"operator pin for {key} names a movement a segmentation witness bars: "
+        f"{'; '.join(barred[c['ID']] for c in candidates if c['ID'] in barred)}")
+    return _with_substance(eligible)
 
 
 def _with_substance(candidates: list[dict]) -> list[dict]:

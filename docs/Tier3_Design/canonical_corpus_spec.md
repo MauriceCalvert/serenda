@@ -767,9 +767,21 @@ green checks now, they are malformed. Keeping them would have read as coverage.
 
 ---
 
-15. **Ordinal identity** and 16. **genre vocabulary** are implemented and numbered in
-    `canonical_certify` (`certify_identity.py`, `certify_genre.py`); their prose has never
-    been written into this section.
+15. **Ordinal identity** (`certify_identity.py`, findings 0253/0254): does a movement's ordinal
+    index the work?
+    - **15a:** no two preferred movements of one work hold an identical note stream.
+    - **15b:** no preferred movement holds under `PREFERRED_SHARE_MIN` of a rejected sibling's
+      notes at its ordinal.
+    - **15c:** no movement title is an email address.
+    - **15d:** no marker file out-splits a work the catalogue enumerates completely.
+    - **15e (2026-10-06):** no preferred movement carries a SEGMENTATION WITNESS, meaning it is one
+      piece of music with another source family's movement at a different ordinal
+      (`segmentation_witness.py`). This is the converse of E18's premise, and it was measured false
+      at BWV 807, 808, 810, 895 and 915. Selection bars the same movements (`canonical_select`), so
+      this gate is what makes removing the bar loud.
+
+16. **Genre vocabulary** is implemented and numbered in `canonical_certify`
+    (`certify_genre.py`); its prose has never been written into this section.
 
 17. **Build inputs** (`canonical_inputs.py`, finding 0473). The corpus was built from a
     roster, a catalogue and a set of rule YAMLs; `tDerivation` recorded only the CODE that

@@ -128,8 +128,9 @@
 #     into 2-4 files; their sections are tempo-named or unnamed, the splits do not match the
 #     printed sections (BWV 911 fuses printed 3-6 into one ordinal), BWV 912 is TRUNCATED --
 #     46% of the work, including the only section that carries a form name, is not encoded --
-#     and BWV 915's ordinal 1 CONTAINS its ordinal 2 because preference mixed a 2-way and a
-#     3-way segmentation. Empty, whole family.
+#     and BWV 915's ordinal 1 contained its ordinal 2 because preference mixed a 2-way and a
+#     3-way segmentation (barred since 2026-10-06 by canonical segmentation_witness.py; the
+#     bwv 3-way split is now preferred whole). Empty, whole family.
 #   * BWV 988 (Goldberg), BWV 1080 (Art of Fugue), BWV 1079 (Musical Offering) and BWV 990 --
 #     the corpus's ordinals do not index the work (finding 0253), so no record here can reach
 #     the right music. Refused until the corpus is fixed, not deferred for want of sources.

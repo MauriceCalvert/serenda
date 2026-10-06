@@ -12,6 +12,8 @@ it should not, or holding one at the wrong scale.
 """
 from __future__ import annotations
 
+import pytest
+
 from certify_reject_fixture import _broken, _run
 
 _IDENTITY = 15
@@ -135,3 +137,73 @@ def check_15d_stays_silent_at_the_attested_count(tmp_path) -> None:
                   "UPDATE tMovement SET ordinal_authority = 'midi_marker' WHERE ID = 1",
                   second)
     assert not _broken(result, _IDENTITY)
+
+
+# 15e's planted work: a second FILE of BWV 781 (its family varies per check) holding movement 20
+# at ordinal 2, and two more stated-ordinal movements in the fixture's own bwv file at ordinals 3
+# and 4. Movement 20's twelve pitches open movement 30's longer stream, so one piece of music sits
+# at ordinals 2 and 3 without the two streams being identical (15a stays out of it). The bwv family
+# states two ordinals {3, 4} against the second file's one, so the second file's is the COARSER.
+_RUN = [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65]
+
+
+def _segmentation_work(*, second_family: str, bwv_ordinals: tuple[int, ...] = (3, 4)) -> list[str]:
+    statements = [
+        "INSERT INTO tFile (ID, path, work, source, sha256, ppq, midi_format, imported, "
+        f"derivation) VALUES (2, 'second.mid', 1, '{second_family}', '', 480, 1, '', 1)"]
+    movements = [(20, 2, 2)] + [(30 + i, 1, ordinal) for i, ordinal in enumerate(bwv_ordinals)]
+    for mid, file_id, ordinal in movements:
+        statements.append(
+            "INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, title_authority,"
+            " genre, time_num, time_den, metre_authority, key_authority, preferred,"
+            f" preference_reason, derivation) VALUES ({mid}, {file_id}, {ordinal}, 'filename',"
+            " 'M', 'filename', '', 4, 4, 'midi', 'none', 1, 'only_file', 1)")
+        statements.append(f"INSERT INTO tActuator (ID, movement, ordinal, derivation) "
+                          f"VALUES ({mid}, {mid}, 1, 1)")
+    pitches = {20: _RUN, 30: _RUN + [48, 50], 31: [40] * 12}
+    for mid, _file, _ordinal in movements:
+        for i, midi in enumerate(pitches.get(mid, [41] * 12)):
+            statements.append(_note(1000 * mid + i, mid, tick=480 * i, midi=midi))
+    return statements
+
+
+def check_15e_rejects_one_piece_of_music_at_two_ordinals_of_two_families(tmp_path) -> None:
+    """BWV 808: the named family's '6.Gigue' preferred at ordinal 6 while the bwv family's Gigue is
+    preferred at ordinal 8 -- two segmentations of one suite, mixed by a per-ordinal choice, so
+    the Gigue is counted twice. BWV 915's ordinal 1 containing its ordinal 2 is the same fault."""
+    result = _run(tmp_path, *_segmentation_work(second_family="named"))
+    assert _broken(result, _IDENTITY)
+
+
+def check_15e_stays_silent_on_a_return_within_one_family(tmp_path) -> None:
+    """THE DISCRIMINATING NEGATIVE: the same recurrence inside ONE family is the work's own -- the
+    Goldberg's Aria da Capo, the Magnificat's returning Gloria, Gavotte I written out again after
+    Gavotte II. Measured, every within-work return in the corpus is same-family."""
+    result = _run(tmp_path, *_segmentation_work(second_family="bwv"))
+    assert not _broken(result, _IDENTITY)
+
+
+def check_15e_rejects_a_preferred_host_when_the_families_cut_equally(tmp_path) -> None:
+    """BWV 895: both families cut the work Prelude / Fugue, but the named '1.Prelude' file holds the
+    prelude AND the fugue. With each family stating one ordinal here, neither is finer, so the
+    witness bars the HOST -- movement 30, which holds movement 20's music besides its own -- and
+    the fixture leaves it preferred."""
+    result = _run(tmp_path, *_segmentation_work(second_family="named", bwv_ordinals=(3,)))
+    assert _broken(result, _IDENTITY)
+
+
+def check_three_witnessing_families_refuse_by_name(tmp_path) -> None:
+    """REJECT, loudly: the rule reads TWO segmentations. A third family witnessing as well is a
+    shape no measured work has, so the witness names the work and the two fixes rather than
+    guessing which reading to bar."""
+    third = [
+        "INSERT INTO tFile (ID, path, work, source, sha256, ppq, midi_format, imported, "
+        "derivation) VALUES (3, 'third.mid', 1, 'committed', '', 480, 1, '', 1)",
+        "INSERT INTO tMovement (ID, file, ordinal, ordinal_authority, title, title_authority,"
+        " genre, time_num, time_den, metre_authority, key_authority, preferred,"
+        " preference_reason, derivation) VALUES (40, 3, 5, 'filename', 'M', 'filename', '', 4,"
+        " 4, 'midi', 'none', 1, 'only_file', 1)",
+        "INSERT INTO tActuator (ID, movement, ordinal, derivation) VALUES (40, 40, 1, 1)",
+    ] + [_note(40000 + i, 40, tick=480 * i, midi=midi) for i, midi in enumerate(_RUN + [36])]
+    with pytest.raises(AssertionError, match="witness one another"):
+        _run(tmp_path, *_segmentation_work(second_family="named"), *third)

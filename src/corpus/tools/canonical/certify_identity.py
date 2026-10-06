@@ -17,6 +17,8 @@ Each check is a PROPERTY of the built corpus, expressible without the loader:
     15c  no movement title is an email address
     15d  no file plans more marker windows than its work's catalogue names, for a work
          the catalogue enumerates COMPLETELY
+    15e  no preferred movement is one piece of music with another source family's
+         movement at a different ordinal (`segmentation_witness`)
 
 15d is the only one that needs an outside fact, and it takes it from the same
 `bach_catalogue.yaml` the loader reads. `is_complete` is imported rather than restated:
@@ -36,6 +38,7 @@ from corpus.tools.canonical.canonical_constants import PREFERRED_SHARE_MIN
 from corpus.tools.canonical.catalogue_agreement import is_complete
 from corpus.tools.canonical.catalogue_parse import parse_catalogue
 from corpus.tools.canonical.certify_types import IDENTITY_INVARIANT, Violation
+from corpus.tools.canonical.segmentation_witness import barred_movements
 
 # A movement heading is prose; an address is not. Deliberately loose (`\S+@\S+\.\S+`) --
 # it is the shape #0253 measured, and a stricter RFC-shaped pattern would buy nothing and
@@ -170,6 +173,18 @@ def _over_enumerated(conn: sqlite3.Connection, *, catalogue_path: str) -> list[V
     return _found("segmentation", bad, "file(s) out-split their work")
 
 
+def _mixed_segmentation(conn: sqlite3.Connection) -> list[Violation]:
+    """15e. A preferred movement that a segmentation witness bars: one piece of music under two
+    ordinals of two source families, the coarser family's movement preferred all the same -- BWV
+    915's ordinal 1 containing its ordinal 2, BWV 808's and 810's Gigues counted twice. The
+    witness is `segmentation_witness`'s, the same reader selection uses to bar it (one source of
+    truth, as `is_complete` is for 15d); this gate is what makes removing that bar loud."""
+    barred = barred_movements(conn)
+    preferred = {int(mid) for (mid,) in conn.execute("SELECT ID FROM tMovement WHERE preferred = 1")}
+    bad = [why for mid, why in barred.items() if mid in preferred]
+    return _found("segmentation", bad, "preferred movement(s) carry a segmentation witness")
+
+
 def _chorale_spans(conn: sqlite3.Connection) -> list[str]:
     """#0254's arithmetic falsifier, and a REPORT rather than a violation -- deliberately.
 
@@ -201,7 +216,7 @@ def check_identity(conn: sqlite3.Connection, *,
                    catalogue_path: str) -> tuple[list[Violation], list[str]]:
     """Invariant 15, and its own report line so a GREEN run says the gate ran."""
     found = (_same_music(conn) + _fragment_preferred(conn) + _email_titles(conn)
-             + _over_enumerated(conn, catalogue_path=catalogue_path))
+             + _over_enumerated(conn, catalogue_path=catalogue_path) + _mixed_segmentation(conn))
     said = [f"invariant {IDENTITY_INVARIANT} (ordinal identity, findings 0253/0254): "
             f"{len(found)} violation(s)"]
     return found, said + _chorale_spans(conn)
