@@ -28,6 +28,7 @@ from weave.weave_record_body import woven_record
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_gate import gate_faults, relaxed_kinds
+from weave.weave_leading_tone import dropped_slots
 from weave.weave_note import to_notes
 from weave.weave_register import complex_from_scoring, planned_apex
 from weave.weave_role_census import role_census
@@ -91,6 +92,10 @@ def realise_notes(
         f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
         f"search's gate admits no such block and neither the demud nor the rest pass keeps an edit that makes one "
         f"(weave_veto, stage M4), so the window gate and the whole surface disagree (L030)")
+    unled = dropped_slots(notes=to_notes(woven, cx.key), grid=plan.harmonic_grid)
+    assert not unled, (
+        f"woven sinfonia: a minor dominant sounds no leading tone after the rest pass: {sorted(unled)} -- the search's "
+        f"gate admits no such block (his R23, weave_leading_tone), so the window gate and the whole surface disagree (L030)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, woven_record(body=body, rested=woven, plan=plan, bar=Fraction(
         cx.metre[0], cx.metre[1]))

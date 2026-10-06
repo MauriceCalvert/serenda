@@ -50,6 +50,7 @@ class Deviation(StrEnum):
     FRAGEN_CUT = "fragen_cut"
     INVERSION_UNCERTIFIED = "inversion_uncertified"
     SLOT_RAISE_DROPPED = "slot_raise_dropped"
+    LEADING_TONE_DROPPED = "leading_tone_dropped"
     HALF_BAR_FLOOR = "half_bar_floor"
     ROOT_PIN_SUPERSEDED = "root_pin_superseded"
 
@@ -127,7 +128,9 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.FRAGEN_CUT: Pending("R20"),
     Deviation.INVERSION_UNCERTIFIED: Lawful("operator 2026-10-05 R22 (any axis that fits, the plain "
                                             "countersubjects), `output/fortspinnung/plan_fidelity_spec.md` S11"),
-    Deviation.SLOT_RAISE_DROPPED: Pending("R23"),
+    Deviation.SLOT_RAISE_DROPPED: Pending("R15"),   # every dropped raise but a minor dominant's leading tone
+    Deviation.LEADING_TONE_DROPPED: Unlawful("weaver_search._window_faults (a minor D slot sounds its leading tone: "
+                                             "his R23, 2026-10-05; weave_leading_tone)"),
     Deviation.HALF_BAR_FLOOR: Pending("R13"),
     Deviation.ROOT_PIN_SUPERSEDED: Pending("R14"),
 }

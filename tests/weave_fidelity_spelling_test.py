@@ -72,10 +72,11 @@ def check_a_final_pitch_respelled_after_the_weave_is_unrecorded() -> None:
     assert "re-spelled after the weave" in survival[0].detail
 
 
-def check_an_am_v_slot_sounding_e_g_a_and_no_g_sharp_is_slot_raise_dropped() -> None:
+def check_an_am_v_slot_sounding_e_g_a_and_no_g_sharp_is_leading_tone_dropped() -> None:
+    """A minor dominant's leading tone dropped: his R23 makes it UNLAWFUL (the weave's gate refuses it)."""
     found = spelling_breaches(_piece(_AM_V, [], [(v, o, 67 if o == Q else p) for v, o, p in _RAISED_V]))
     assert [(b.fact, b.member, b.status, b.bar) for b in found] == [
-        ("H2", Deviation.SLOT_RAISE_DROPPED, BreachStatus.PENDING, 1)], found
+        ("H2", Deviation.LEADING_TONE_DROPPED, BreachStatus.UNLAWFUL, 1)], found
     assert "pc 7" in found[0].detail and "pc 8 never" in found[0].detail
 
 

@@ -14,9 +14,10 @@ It lives in ``weave/`` because L017 makes its survival half reuse the engine's o
 - **The slot rule (CONTENT).** The survival half proves only that the engine's spelling stands, and that spelling
   may itself leave a slot's raise unsounded: OD-3's cross-voice suppression (RAISE_SUPPRESSED, lawful one note at a
   time) and the melodic minor's natural in descent both write the NATURAL. So, per raising slot, over the final
-  notes attacking inside it: a raised natural pc attacked as the natural and NEVER as the raised pc is
-  SLOT_RAISE_DROPPED (pending R23, OD-3 against L010's raised 7), one breach per (slot, pc). A slot that also sounds
-  the raised pc passes, however many naturals sound beside it.
+  notes attacking inside it: a raised natural pc attacked as the natural and NEVER as the raised pc is one breach per
+  (slot, pc) -- LEADING_TONE_DROPPED where it is a minor D slot's leading tone (UNLAWFUL, his R23: the weave's
+  window gate refuses it, ``weave_leading_tone``), SLOT_RAISE_DROPPED for every other raise (pending R15, the grid
+  tier). A slot that also sounds the raised pc passes, however many naturals sound beside it.
 """
 from collections.abc import Sequence
 from fractions import Fraction
@@ -26,6 +27,7 @@ from common.domain import HarmonicSlot, Note
 from common.domain_deviation import Deviation
 from common.domain_realisation import BodyNote, EditKind
 from weave.weave_alteration import sounded
+from weave.weave_leading_tone import minor_dominant_natural
 from weave.weave_note import Placed
 
 _FACT: str = "H2"
@@ -86,7 +88,9 @@ def slot_breaches(inp: FidelityInput) -> list[FidelityBreach | None]:
         attacks: list[Note] = [n for n in inp.notes if slot.start <= n.onset < slot.end]
         for pc in _dropped_pcs(slot, attacks):
             naturals: list[str] = [f"v{n.voice} {_at(n.onset, inp.bar)}" for n in attacks if n.pitch % _PCS == pc]  # lawcheck: L028 midi -> pitch class
-            out.append(classify(fact=_FACT, bar=_bar(slot.start, inp.bar), part=None, member=Deviation.SLOT_RAISE_DROPPED,
+            member: Deviation = (Deviation.LEADING_TONE_DROPPED if pc == minor_dominant_natural(slot)
+                                 else Deviation.SLOT_RAISE_DROPPED)
+            out.append(classify(fact=_FACT, bar=_bar(slot.start, inp.bar), part=None, member=member,
                                 detail=(f"{slot.local_key} {slot.numeral} slot at {_at(slot.start, inp.bar)} raises pc {pc}: "
                                         f"natural x{len(naturals)} ({', '.join(naturals)}), pc {(pc + 1) % _PCS} never")))  # lawcheck: L028 pitch-class wrap
     return out

@@ -126,7 +126,8 @@ Every record row asserts `isinstance(reason, Deviation)` at construction.
 | STRETTO_PARTS_FIXED | pending | R19 |
 | FRAGEN_CUT on CS/dwell | pending | R20 |
 | INVERSION_UNCERTIFIED | pending | R22 |
-| SLOT_RAISE_DROPPED | pending | R23 |
+| SLOT_RAISE_DROPPED (every raise but a minor dominant's leading tone) | pending | R15 (was R23; S23) |
+| LEADING_TONE_DROPPED (a minor D slot's leading tone, S23) | unlawful | his R23; refused at the weave's window gate |
 | HALF_BAR_FLOOR, ROOT_PIN_SUPERSEDED (S8.5) | pending | R13, R14 |
 
 **K2** asserts the following:
@@ -241,7 +242,9 @@ Mode codes:
 **H2, the spelling check** (`weave/weave_fidelity_spelling.py`, ~40). It lives in `weave/` because L017 makes it reuse the engine's own function.
 
 - **The re-run (a survival check).** For each recorded `BlockSpelling`, re-run `weave_alteration.sounded` on that block. The final pitch must equal the recomputed one, an octave apart only where a LIFT is recorded.
-- **The slot rule (a content check).** A raising slot that attacks the natural letter and never the raised pc is SLOT_RAISE_DROPPED, pending R23. This is OD-3's suppression set against L010's raised 7.
+- **The slot rule (a content check).** A raising slot that attacks the natural letter and never the raised pc is SLOT_RAISE_DROPPED, pending R23. This is OD-3's suppression set against L010's raised 7. (S23: split -- a minor D
+  slot's leading tone is LEADING_TONE_DROPPED, unlawful under his R23; every other raise stays SLOT_RAISE_DROPPED,
+  pending R15.)
 - **Inside FRAGEN** it is strict, with no natural on a line in a raising slot (F4).
 
 **F5a.** It pins `common.episode_transposition.sequence_offset(step, unit)` for steps −3..+3 over units 0..5 against a table hand-computed from the episode-transposition definition. A fold bug therefore fails before F5 ever reads it.
@@ -943,3 +946,92 @@ trio_sonata C 2 -- NOT FIT, before and after.**
   form faults) with the rest.
 **RELEASED** under the inherited-fault rule (runbook S5): no fault class the change introduced. R1 is ON:
 DEVICE_SUBSTITUTED is refused at its producer; LEVEL_SUBSTITUTED (R4) stays as it is.
+
+## 23. R23 -- a minor D slot sounds its leading tone (2026-10-06, night; R1 on master `b24a3f0c7`)
+
+**Measured (R15's "report now": how often it bites, screen `r1c`).** SLOT_RAISE_DROPPED in 6 slots of 4 of the 7
+woven pieces, every one a dominant's leading tone attacked only natural: fugue4 C 1 bar 24+1/2 (Em V, D x2),
+organ_trio C 1 bars 20 and 22+1/2 (Em V, D x4 and x2, the bass's D3 on the bar-20 downbeat among them), organ_trio C 2
+bars 13+1/2 (G V/vi, D x2) and 24 (Gm V, F x5), trio_sonata C 2 bar 13+1/2 (G V/vi, one D on the slot's last
+sixteenth). The other three woven pieces: none.
+
+**Root (read off the six slots).** The woven material is the complex transposed to its station; it sounds its OWN
+harmony, and the speller retrofits the plan's raise onto it. organ_trio C 2 bar 24 arpeggiates D-F-A (a minor v) in
+a slot the plan calls Gm V, its upper line E-flat -> F: raising F makes that an augmented second (L007 reverts it),
+the natural then suppresses every other F# of the slot (OD-3, one mode per slot), and the dominant sounds no leading
+tone. Three standing rules meet there -- L007 (never an augmented second), OD-3 (no false relation in a slot) and R23
+-- and for THIS material all three cannot hold. Bach, read for the falling case (`tools/probe_minor_dominant_descent.py`,
+canonical.db, 11,507 minor key areas): over a bass on the 5th degree resolving to the tonic, a line falling from the 7th
+degree to the 6th writes raised 7 -> raised 6 167 times, natural 7 -> flat 6 185, the augmented second 12; a natural
+7th falling at a dominant bass sounds beside a raised 7th within the beat in 214 of 2,085. So Bach drops the 7th to
+natural in a falling line freely -- the SLOT still sounds its leading tone (91.7% of his minor key areas, L010) -- and
+neither a speller override of L007 nor of OD-3 is his practice.
+
+**Design: a refusal at the weave's window gate (his R15: "R23 becomes a refusal as its own step"), not a speller
+patch.** The search already admits a block only if it ADDS no fault to its window (`weaver_search._added_faults`);
+its sounded spelling (`as_heard`, the raises the slots warrant) is what is gated. One more family joins the gate: a
+grid slot whose chord's leading tone is a RAISED natural and whose target is MINOR (`V` in a minor key, a secondary
+dominant of a minor degree -- `V/vi`, `V/v`, `V/iii`; never `V/V` in major) in which the window ATTACKS the natural
+and never the raised pc (`weave/weave_leading_tone.py`, one definition the H2 check reads too, L017). The search then
+takes another seat, level or march, or backtracks; a subject none of whose assemblies sounds its dominants' leading
+tones refuses and the driver draws the next (R17/R1). Nothing is repaired and no note is invented: every note still
+comes from a certified candidate. `spell_lines` is untouched (no engine-wide change; every non-woven genre unmoved).
+- Vocabulary: a new member LEADING_TONE_DROPPED (that case, UNLAWFUL, cured at the weave gate, his R23).
+  SLOT_RAISE_DROPPED keeps every OTHER dropped raise (a forward-approach raise over vi, a raise over i, a chromatic
+  root) and stays PENDING, now under R15 (the grid-conformance tier): R23 rules only the dominant.
+- What it does not address: the material/grid disagreement itself (H3, R15 "report now"), of which this is one
+  symptom; and a slot that sounds NEITHER form of its 7th (the chord without its third) -- R23 was asked of the
+  suppression case.
+- Known cost: "added" is judged on the window, so a block that attacks a natural in a slot a LATER block would have
+  completed with the raise is refused early (a missed assembly, never an admitted fault). Rare where blocks meet at
+  half bars; the walks measure it.
+
+**Registered prediction (screen `r23` against `r1c`).**
+- invention C 1 (control) byte-identical; sinfonia C 1, organ_trio C 5, organ_trio C 6 byte-identical (no dropped
+  leading tone on their accepted path; only dead ends are pruned).
+- fugue4 C 1, organ_trio C 1, organ_trio C 2, trio_sonata C 2 move -- from the block holding the dropped slot, or
+  earlier where the search backtracks -- or redraw their subject. Each sounds the leading tone in every minor D slot:
+  zero LEADING_TONE_DROPPED lines; SLOT_RAISE_DROPPED lines only for non-dominant raises (none today).
+- 0 errors; every compose under three minutes. No interior-cadence stamp is refused for it (the cadence stage writes
+  its V with the leading tone).
+- Hard stops: the control or one of the three unmoved pieces moving; an error; a compose over three minutes; a walk
+  that explodes (the refusal storming); a fault class the r1c pieces never show (Bob). Provenance: his ruling names
+  the fault, so E011's 2% bar does not apply.
+
+**Built and screened (`r23`), the prediction met.** invention C 1, sinfonia C 1, organ_trio C 5 byte-identical;
+organ_trio C 6 byte-identical (`r23c6`: killed at 180 s beside seven other composes, 168 s alone -- the gate's added
+read costs 3-5% on every piece, and R1's walk of 40 left C 6 at 170 s). fugue4 C 1, organ_trio C 1, C 2 and
+trio_sonata C 2 keep their subjects and move only round the dropped slots (36 / 82 / 42 / 12 `.note` lines: bars
+20-25, 18-25, 12-13 + 24-27, 12-13); 0 errors; no LEADING_TONE_DROPPED and no SLOT_RAISE_DROPPED on any piece.
+
+**Bob (blind; fugue4 C 1 and organ_trio C 1, each beside its `r1c` piece): NOT FIT before and after, every fault in
+the moved bars inherited by class** -- the unresolved dominant, bassless downbeat and fusing upper pair at bars
+19-21 (fugue4, both); a leading tone that leaps away (fugue4 new bar 24 beat 3, the R23 slot now sounding its D#,
+which the reader hedges as "defensible"; old bars 25-26); leading tones abandoned and a part snapping two octaves
+(organ_trio new bars 18-23, old bars 18-19 and 23-24); the turn figure noodling in both manuals; unisons; a doubled
+leading tone (organ_trio new bar 22, and bar 15, which R23 did not move). **RELEASED.**
+
+## 24. The stretto step (R2, R3, R19) -- measured first (2026-10-06, night)
+
+**The screen is too thin:** of the eight screen pieces only fugue4 C 1 plans a stretto (the three-part genres' seeds
+draw subjects whose plans hold none). **Census: fugue4 C seeds 1-24** (R23 tree, `output/fragen/stretto_census/f4_C`,
+16 workers): 19 compose (12, 13, 20-22 are the unplannable seeds of S21), 43 planned strettos (23 mirror, 20 plain).
+- **R3, HEAD_STRETTO: 43 of 43.** Every follower is cut to a head (`weave_line.breathe_tail`, kept 7-9 of 10 notes).
+- **R2, DELAY_RECHOSEN: 19 of the 20 plain strettos** (none of the mirrors: `mirror_candidates` already plays the
+  plan's certified delay). The planner certifies plain delays of 1/8, 3/16, 3/8 and 1/2 (the subject library's
+  `stretto_offsets`); the weave's own table probes only `weave_stretto._DELTAS` = 1/4, 1/2, 3/4, so 1/8, 3/16 and 3/8
+  can never sound today.
+- **R19, STRETTO_PARTS_FIXED: 26 of 43.** The weave leads every stretto from part 3 (the foundation) and answers in
+  part 0 (`stretto_parts`); the plan's lead is any part (fugue4's lead strategy fixes no stretto lead -- only the
+  rotation genres' plain strettos are planned on the foundation, `entry_planner_sequence.woven_strettos`).
+
+**What this says about the design.** The three rulings are one rebuild of the stretto station, not three patches:
+(a) a stretto on ANY planned lead needs a follower the plan names and a geometry the weave can certify (today's
+table certifies one pair, foundation-leads / first-part-follows, with the dwell BETWEEN them -- a lead on an inner
+part has no part between it and an outer follower); (b) the plan's delay replaces the table's walk (as the mirror's
+station already does); (c) a whole follower overhangs its bar by the delay, and the end-anchored march after it
+(`_next_chunk`) then leaves a general pause of up to a half bar in every other part -- the very gap `breathe_tail`
+was written to avoid -- unless the next block may enter its free parts at the bar while the follower's part enters
+after its last note. Under R1 a stretto that cannot be built as planned refuses the subject, so on fugue4 -- where
+every seed plans two to four strettos and every one deviates today -- the cost of a wrong design is every fugue4 seed
+refusing. Design owed before code: S25.

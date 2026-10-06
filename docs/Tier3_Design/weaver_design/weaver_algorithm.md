@@ -867,6 +867,13 @@ whole surface, and on any fault advances the offending block to its next certifi
 exhaustion it backtracks to an earlier block. It never edits a note in place and never rests a note
 *because* a fault named it.
 
+**What the gate reads** (`weaver_search._window_faults`, judged by what a block ADDS to its six-bar window): the
+pair gate's hard faults (`weave_gate`, the cadence-scoped kinds relaxed off the interior cadences, §2), the woven
+veto's hits (`weave_veto`) and, since 2026-10-06, every MINOR DOMINANT slot of the grid the window attacks that
+sounds its leading tone's natural and never the leading tone (`weave_leading_tone`; his R23, "a minor D slot sounds
+its leading tone", `output/fortspinnung/plan_fidelity_spec.md` S23). A block whose sounded spelling drops it is
+refused like any other, so the search takes a candidate whose material lets the dominant lead.
+
 **Entry point.** `weave(cx, plan)` attaches the register plan (`_register_planned` → `planned_apex`),
 runs `weave_itinerary`, then `_demud`. `weave_itinerary(cx, entries, body_bars)` asserts
 `len(entries) >= n` (an exposition needs at least `n` entries) and calls `_assemble` with a fresh node
@@ -878,8 +885,8 @@ gated notes with the strettos, `(notes, strettos)`. (Since the parts core's WS, 
 `nvoice_parts.md` S10.6 items 150-151; the three returned the bare surface, `realise_notes` its notes.)
 Since 2026-08-31 the driver
 answers that None by **substituting the next pool subject** (`driver_weave._weave_body_substituting`):
-the plan is FORM (pair-invariant across the frame), so it is reused, and only the drawn MATERIAL
-advances (the brief's `draw_offset`), until one assembles or the whole pool refuses (the automated
+the drawn MATERIAL advances (the brief's `draw_offset`) and, since his R17 (2026-10-06), each substitute is
+woven against its OWN plan, until one assembles or the whole pool refuses (the automated
 "choose another seed"). ~40% of the certified triples refuse a given seed's journey, so the
 substitution is what makes a blind seed reliably yield a piece; the refuse was a bare assert until the
 loop made it a signal.

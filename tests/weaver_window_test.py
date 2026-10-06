@@ -66,9 +66,9 @@ def check_the_context_is_read_once_per_prefix_and_never_admits_a_new_fault(
     reads: list[int] = []
     real = weaver_search._window_faults
 
-    def counted(cx, window, cadences):
+    def counted(cx, window, cadences, grid=None):
         reads.append(len(window))
-        return real(cx, window, cadences)
+        return real(cx, window, cadences, grid)
     monkeypatch.setattr(weaver_search, "_window_faults", counted)
     prefix, known = [_note(EDGE, Fraction(1))], {}
     assert not weaver_search._added_faults(example_a(), prefix, [_note(CLEAN, Fraction(2))], known, ())

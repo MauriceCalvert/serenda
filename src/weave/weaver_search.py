@@ -30,6 +30,7 @@ from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import Span, gate_faults, relaxed_kinds
+from weave.weave_leading_tone import dropped_slots
 from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches, overlaps, surface_sorted, to_notes
 from weave.weave_record import owned
@@ -54,7 +55,8 @@ Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its
 
 
 def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
-                  known: dict[Fraction, frozenset[tuple]], cadences: tuple[Span, ...]) -> frozenset[tuple]:
+                  known: dict[Fraction, frozenset[tuple]], cadences: tuple[Span, ...],
+                  grid: HarmonicGrid | None = None) -> frozenset[tuple]:
     """The hard faults ``block`` ADDS (empty == clean) to the surface at the DEPLOYMENT compass (counterpoint
     AND range -- the same gate ``weave_realise`` runs at the end). Gated over a local WINDOW: the new
     block against the last ``_GATE_WINDOW_BARS`` bars, since every hard fault is local (a block can
@@ -82,15 +84,18 @@ def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
     if not block or overlaps(context, block):
         return overlaps(context, block)
     if since not in known:
-        known[since] = _window_faults(cx, context, cadences)
-    return _window_faults(cx, context + block, cadences) - known[since]
+        known[since] = _window_faults(cx, context, cadences, grid)
+    return _window_faults(cx, context + block, cadences, grid) - known[since]
 
 
-def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span, ...]) -> frozenset[tuple]:
+def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span, ...],
+                  grid: HarmonicGrid | None = None) -> frozenset[tuple]:
     """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices) -- every weave's admitting
     the piece standard's silent kinds off the interior *cadences* (``weave_gate.relaxed_kinds``) -- then the woven
     fusion / collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
-    report different records; the same notes give the same record)."""
+    report different records; the same notes give the same record) -- and every minor dominant slot of *grid* the
+    window attacks that sounds its leading tone's natural and never the leading tone (his R23,
+    ``weave_leading_tone``; none with no grid, the grid-free path's)."""
     if not window:
         return frozenset()
     notes = to_notes(surface_sorted(window), cx.key)
@@ -98,7 +103,7 @@ def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span,
         notes=notes, metre=cx.metre, compass=cx.compass, relaxed=relaxed_kinds(),
         cadences=cadences)}
     veto = {("veto", repr(hit)) for hit in veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)}
-    return frozenset(gate | veto)
+    return frozenset(gate | veto) | dropped_slots(notes=notes, grid=grid)   # his R23: a minor V's leading tone
 
 
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
@@ -193,7 +198,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         if budget.spent():
             return None
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
-        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps))):
+        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid)):
             continue
         done = _assemble(cx, entries, body_bars, prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
                          next_k, used | {coord}, budget, grid, stamps)
