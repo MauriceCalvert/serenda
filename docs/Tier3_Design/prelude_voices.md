@@ -12,7 +12,9 @@
   the rejected routes. **What is superseded, section by section, is §0.1 below**; each superseded section carries
   a one-line marker pointing there. Nothing here is deleted: a superseded passage is the record of what was
   designed and why it was replaced. The line of work formerly called S2-S5 continues as the core's stages KB3
-  (keyboard N=3) and KB4 (keyboard N=4), after the trio sonata (ruled the first formation).
+  (keyboard N=3) and KB4 (keyboard N=4), after the trio sonata (ruled the first formation). **[2026-10-06: KB3
+  and KB4 WONTFIX by his ruling -- the N=3 register hit a structural wall, the runner's compass
+  (`nvoice_parts.md` S10.2); the keyboard prelude stays two-voice in practice.]**
 - **Revision 11 (2026-09-28). S2 is PAUSED and the N-voice core is rebuilt PARTS-BASED** (operator: *"n-voice
   is not just keyboards. in a 4-recorder consort, each recorder gets a crack of the whip as the piece evolves and
   voice-crossing is not only permitted but often desirable"*). A voice is a part bound to an actuator, never its
