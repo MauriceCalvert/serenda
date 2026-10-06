@@ -65,7 +65,6 @@ confirm_key_seams:   true
 # single work holds more than half the cleaned rows (here BWV 796 and BWV 797 hold 4 of 19 each).
 cadence_vocabulary:  sinfonias
 opening_octave:      4
-answer_interval:     8
 # The three-part (S-A-B) exposition: the subject migrates down through the three voices, the two
 # upper voices carrying the two counter-subjects (data/exordia/three_part_exposition.yaml).
 exordium:            three_part_exposition

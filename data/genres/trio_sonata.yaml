@@ -39,7 +39,6 @@ episode_sequences:   trio_sonatas
 episode_idiom:       trio_sonatas
 cadence_vocabulary:  sinfonias
 opening_octave:      4
-answer_interval:     8
 exordium:            three_part_exposition
 consort:             flute_pair_cello
 archetype_bias: [scalar, sequence, triadic, compound]

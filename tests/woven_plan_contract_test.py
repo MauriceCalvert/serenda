@@ -303,8 +303,8 @@ def check_no_woven_plan_populates_a_pending_field(ruling: str) -> None:
     assert _pending_counts()[ruling] == 0
 
 
-@pytest.mark.xfail(strict=True, reason="R12")
 def check_no_woven_plan_answers_out_of_key_under_an_octave_interval() -> None:
+    # his R12 (2026-10-05): no woven genre names answer_interval 8, so Q3 never fires.
     assert [(g, s) for g, s, f in all_woven(_SEEDS)
             if _of("Q3", woven_plan_breaches(f.spun.plan, f.spun.brief, scoring=f.spun.scoring))] == []
 

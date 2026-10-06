@@ -81,6 +81,9 @@ WOVEN_READERS: dict[str, str] = {
     "ResolvedBrief.episode_sequences": "composition_model.imitative", "ResolvedBrief.episode_idiom": "composition_model.imitative",
     "ResolvedBrief.device_grammar": "planner.exhibition_ledger",
     "ResolvedBrief.body_bars_range": "planner.formal_planner",
+    # his R12 (2026-10-05): the woven genres name no answer_interval (the default 5); the planner reads the genre's
+    # own key for the exposition labels, and the brief's echo is read by the contract's Q3.
+    "ResolvedBrief.answer_interval": "planner.woven_plan_contract",
     "ResolvedBrief.cadence_vocabulary": "composition_model.imitative", "ResolvedBrief.intricacy": "subject_source_dcp",
     "ResolvedBrief.deploy_mirror_stretto": "common.domain_plan", "ResolvedBrief.draw_offset": "driver_pipeline",
     "ResolvedBrief.invertible": "subject_source_dcp", "ResolvedBrief.subject_stem": "subject_source_dcp",
@@ -111,7 +114,6 @@ PENDING_FIELDS: dict[str, PendingField] = {
     "CadenceSpec.strength": PendingField("S12", None, _DEAD + "; legacy, superseded by weight, read by the trace"),
     "ResolvedBrief.opening_octave": PendingField("S7", None, "the block exposition's octave; the weave seats homes"),
     "ResolvedBrief.subject_modulates": PendingField("S7", None, "no woven reader"),
-    "ResolvedBrief.answer_interval": PendingField("R12", None, "answer_interval 8 on woven genres: bind or remove"),
 }
 assert not set(WOVEN_READERS) & set(PENDING_FIELDS), (
     f"a field is both read and pending: {sorted(set(WOVEN_READERS) & set(PENDING_FIELDS))}; it is one or the other")

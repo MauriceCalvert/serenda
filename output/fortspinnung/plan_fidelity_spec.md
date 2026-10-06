@@ -435,7 +435,7 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R9 | SHORTEN ONLY | a wind breath shortens, never deletes planned material; BREATH_DELETE unlawful |
 | R10 | BACH'S WAY | no hard per-turn owner, no every-part tenure guarantee (Bach leaves a part untenured in 3 of 8) |
 | R11 | GIVE IT A JOB | `arc.climax_bar` gets a consumer (the piece's apex placed at it): design work |
-| R12 | REMOVE IT -- HELD | asked on a WRONG premise ("the weave ignores it"): the PLANNER reads it (`imitative.py`, the exposition labels tonic-tonic at 8, tonic-dominant at 5), so removing it redraws every woven route; re-ask him with that stated |
+| R12 | REMOVE IT -- BUILT 2026-10-06 | removed from the four woven genres; the plan's exposition label becomes tonic-dominant (journey C-C-G.. -> C-G-G..), the development route unchanged, every screen note byte-identical (the weave already answered at the dominant); Q3 gone; `ResolvedBrief.answer_interval` read by the contract |
 | R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home |
 | R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
 | R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused |
@@ -688,3 +688,9 @@ HEAD; DEVICE_SUBSTITUTED stays unlawful-by-ruling, its cure owed after R17.
 the deletion: a run starts right after a rest or a breath, so shortening a note before it lengthens an earlier rest
 and leaves the run as long. In an all-sixteenth run longer than the breath limit the only choices are deleting a note,
 halving a sixteenth (Bob's "stumble") or not breathing; the question as asked offered a choice that does not exist.
+
+**R12 BUILT (2026-10-06).** `answer_interval: 8` removed from organ_trio, trio_sonata, sinfonia and fugue4. Measured,
+correcting both earlier statements ("the weave ignores it", then "it redraws every woven route"): the plan's journey
+changes only its exposition label (organ_trio C 1: C-C-G-Am-Em-C -> C-G-G-Am-Em-C), the development route is the same,
+and all seven screen pieces are byte-identical -- plan and sound now agree (the weave already answered at the
+dominant), Q3 never fires (its strict xfail is now a plain test). Nothing moved, so there is nothing new to audition.

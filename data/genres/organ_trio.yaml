@@ -39,7 +39,6 @@ episode_sequences:   organ_trios
 episode_idiom:       organ_trios
 cadence_vocabulary:  sinfonias
 opening_octave:      4
-answer_interval:     8
 exordium:            three_part_exposition
 consort:             organ_trio
 archetype_bias: [scalar, sequence, triadic, compound]

@@ -38,7 +38,6 @@ episode_sequences:   wtc4
 # bass's seats and figures, the transform tiers, the return share), mined by tools/fortspinnung/episode_idiom_mine.py.
 episode_idiom:       wtc4
 opening_octave:      4
-answer_interval:     8
 exordium:            four_part_exposition
 consort:             harpsichord4_woven
 archetype_bias: [scalar, sequence, triadic, compound]
