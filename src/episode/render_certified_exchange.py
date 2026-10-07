@@ -50,21 +50,17 @@ from counterpoint.duration_window import (
 from counterpoint.episode_exchange import rank_seated
 from episode.render_grids_pitch import octave_carry
 from episode.render_exchange_interval import exchange_cs_options
-from episode.render_certified_chord import _slot_stated, _states_grid_chords  # noqa: F401
 from episode.render_certified_context import (
-    clears_compass, clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
+    clears_compass, clears_cross_rep, clears_crossing, cross_rep_fault_count,
 )
 from episode.render_certified_rank import Missed, Priced, priced_faults, seat_or_miss
-from episode.render_entry_seam import hands_over_lawfully
+from episode.render_certified_seams import _Vertical
 from episode.render_refusal import EXCHANGE_DECLINED
 from episode.render_repetition_boundary import _cross_rep_boundary
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
-from theory.harmony import diatonic_pos_to_midi
 
 
-_Vertical = dict[int, int]   # voice -> concert MIDI
-_PERFECT: frozenset[int] = frozenset({0, 7})   # unison/octave and fifth classes
 # Full diminutions per line, beyond the minimal tail-fill; the objective picks the flow.
 _DIMINUTION_VARIANTS: int = 4
 
@@ -80,44 +76,6 @@ def _positions(
         out.append((onset, d))
         onset += d
     return tuple(out)
-
-
-def _end_midis(
-    *, open_oct: int, open_deg: int, pls: tuple[int, ...], ctx: _EpisodeContext,
-) -> tuple[int, int]:
-    """The (first, last) realised natural-scale MIDI of a placed line."""
-    base: int = open_oct * 7 + (open_deg - 1)
-    first: int = diatonic_pos_to_midi(pos=base + pls[0], root_pc=ctx.root_pc, scale=ctx.scale)
-    last: int = diatonic_pos_to_midi(pos=base + pls[-1], root_pc=ctx.root_pc, scale=ctx.scale)
-    return first, last
-
-
-def _seam_parallel(a: _Vertical, b: _Vertical, u: int, v: int) -> bool:
-    """True when the vertical a -> b of voices *u* and *v* (in either order: the predicate
-    is symmetric) is a parallel perfect: both verticals the same perfect class
-    (unison/octave or fifth) reached in similar motion."""
-    if not all(w in a and w in b for w in (u, v)):
-        return False
-    iv_a: int = abs(a[u] - a[v]) % 12
-    iv_b: int = abs(b[u] - b[v]) % 12
-    if iv_a != iv_b or iv_a not in _PERFECT:
-        return False
-    d_u: int = b[u] - a[u]
-    d_v: int = b[v] - a[v]
-    return d_u != 0 and d_v != 0 and (d_u > 0) == (d_v > 0)
-
-
-def closing_vertical(
-    *, result: RepetitionResult, leader_voice: int, ctx: _EpisodeContext,
-) -> _Vertical:
-    """The (voice -> last-note MIDI) vertical that closes a rendered rep."""
-    _, lead_last = _end_midis(
-        open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
-        pls=result.upper_pitch_levels, ctx=ctx)
-    _, foll_last = _end_midis(
-        open_oct=result.lower_opening_octave, open_deg=result.lower_opening_degree,
-        pls=result.lower_pitch_levels, ctx=ctx)
-    return {leader_voice: lead_last, ctx.pair_other(leader_voice): foll_last}
 
 
 def _seat(*, subject: SliceVoice, cs: SliceVoice, frame: _RepFrame) -> RepetitionResult:
@@ -141,36 +99,6 @@ def _seat(*, subject: SliceVoice, cs: SliceVoice, frame: _RepFrame) -> Repetitio
         upper_opening_degree=subj_deg[0], upper_opening_octave=subj_oct,
         lower_opening_degree=cs_deg[0], lower_opening_octave=cs_oct,
     )
-
-
-def _clears_seams(
-    *, result: RepetitionResult, ctx: _EpisodeContext, frame: _RepFrame,
-    sl: _RepSlice, prev_close: _Vertical | None,
-) -> bool:
-    """The placed rep completes no parallel into either rep seam, read on the rep's PLANNED pair (its
-    leader and follower: the predicate is symmetric in the two; nvoice_parts.md S10.6 item 127, A31),
-    and, where it abuts the next stamp, hands over into it as the entry-seam law admits
-    (`render_entry_seam.hands_over_lawfully`, fingerprints W1 S4.7c)."""
-    lead_v, foll_v = frame.leader_voice, frame.follower_voice
-    lead_first, _ = _end_midis(
-        open_oct=result.upper_opening_octave, open_deg=result.upper_opening_degree,
-        pls=result.upper_pitch_levels, ctx=ctx)
-    foll_first, _ = _end_midis(
-        open_oct=result.lower_opening_octave, open_deg=result.lower_opening_degree,
-        pls=result.lower_pitch_levels, ctx=ctx)
-    opening: _Vertical = {frame.leader_voice: lead_first, frame.follower_voice: foll_first}
-    if prev_close is not None and _seam_parallel(prev_close, opening, lead_v, foll_v):
-        return False
-    boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
-    if boundary is not None:
-        closing = closing_vertical(result=result, leader_voice=frame.leader_voice, ctx=ctx)
-        forward = {frame.leader_voice: boundary.next_leader_midi,
-                   frame.follower_voice: boundary.next_follower_midi}
-        if _seam_parallel(closing, forward, lead_v, foll_v):
-            return False
-    # At a rep abutting the next stamp, the entry-seam law chooses (fingerprints W1 S4.7c).
-    return hands_over_lawfully(ctx=ctx, frame=frame, result=result, closing=closing_vertical(
-        result=result, leader_voice=frame.leader_voice, ctx=ctx))
 
 
 def _slice_token(*, frame: _RepFrame, sl: _RepSlice, key: str) -> str:
@@ -218,19 +146,22 @@ def _certified_exchange_output(
     FLOWS AND the two figured lines never both attack a 16th at once. Each pair is seated with the
     subject in the leader voice and the CS in the follower voice, each at its own opening octave
     (S16.1), and certified at that seated register (`rank_seated`, by the PIECE's own error
-    standard -- S18). The best ranked candidate is seated that ALSO (a) is not IDENTICAL to the
-    previous exchange rep, (b) clears both rep seams (parallels), (c) introduces NO new
-    cross-rep masked_resolution or literal_repeat against the reps already placed and the forward
-    seam (design S18b) -- the two hard faults the isolated seat gate is blind to (a leap-resolution
-    undercut across the boundary; a support cell looped across a dense non-modulating bar) -- and
-    (d) STATES every covered half-bar slot's chord (`_states_grid_chords`): `rank_seated` is blind
-    to the episode grid, so without this a clean development can leave a moving slot's root or third
-    silent (chord_not_stated; finding 0314 / thin-two-part), and (e) SOUNDS inside each voice's
-    compass as the grid will spell it (`clears_compass`, L003): the seat gate judges the one-key
-    spelling, so a ceiling degree a slot raises passed at 89 and sounded 90. The context check reorders the SAME
-    candidate set, so it selects a carrier-role / diminution variant that breaks the loop or states
-    the harmony rather than degrading the seat; when none qualifies the caller falls through to the
-    joint solve (no fabrication, L030)."""
+    standard -- S18). A candidate is REFUSED only where it (a) is IDENTICAL to the previous
+    exchange rep (a literal_repeat), (b) introduces a new cross-rep masked_resolution or
+    literal_repeat against the reps already placed and the forward seam (design S18b) -- the two
+    hard faults the isolated seat gate is blind to (a leap-resolution undercut across the boundary;
+    a support cell looped across a dense non-modulating bar) -- (c) sounds outside a voice's compass
+    as the grid will spell it (`clears_compass`, L003: the seat gate judges the one-key spelling, so
+    a ceiling degree a slot raises passed at 89 and sounded 90), or (d) crosses the two voices. The
+    rest are WARNING kinds, RANKED (operator ruling 2026-10-07, `render_certified_rank.priced_faults`):
+    a parallel into either rep seam or an unlawful hand-over into the next stamp
+    (`render_certified_seams`), a covered half-bar slot whose chord it leaves unstated
+    (`unstated_slots`: `rank_seated` is blind to the episode grid, so a clean development can leave
+    a moving slot's root or third silent; finding 0314 / thin-two-part), a unison, a part fault
+    between two players. The first candidate adding none seats, so the ranking reorders the SAME
+    candidate set to a carrier-role / diminution variant that breaks the loop or states the harmony
+    rather than degrading the seat; when none adds none the caller falls through to the joint solve
+    and seats the fewest-fault candidate only where that solve would refuse the piece."""
     window = default_window()
     span: Fraction = ctx.statement_span
     token: str = _slice_token(frame=frame, sl=sl, key=ctx.key)
@@ -259,25 +190,23 @@ def _certified_exchange_output(
             for cs_voice in exchange_cs_options(lifted=seated.lifted, cs=seated.cs):
                 sig: tuple = _sig(seated.subject, cs_voice)
                 result = _seat(subject=seated.subject, cs=cs_voice, frame=frame)
-                # One acceptance gate, short-circuit in cost order: not the previous exchange rep, sounds
-                # inside the compass as the grid will spell it (L003; the seat judged the one-key spelling),
-                # clears both rep seams, introduces no cross-rep masked_resolution / literal_repeat, states
-                # every covered slot's chord, AND never crosses the two voices (L004/#0318).
+                # The HARD gate, short-circuit in cost order: not the previous exchange rep (literal_repeat),
+                # sounds inside the compass as the grid will spell it (range, L003; the seat judged the one-key
+                # spelling), introduces no cross-rep masked_resolution / literal_repeat, AND never crosses the
+                # two voices (L004/#0318).
                 if sig == prev_exchange_sig or not (
                     clears_compass(result=result, frame=frame, ctx=ctx)
-                    and _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
                     and clears_cross_rep(
                         result=result, frame=frame, ctx=ctx, boundary=boundary,
                         prior_notes=prior_notes, base_count=base_cross_rep)
-                    and _states_grid_chords(
-                        result=result, ctx=ctx, frame=frame, prior_notes=prior_notes)
                     and clears_crossing(result=result, frame=frame, ctx=ctx)
-                    and clears_unison(result=result, frame=frame, ctx=ctx)
                 ):
                     continue
-                # The warning faults it adds are a RANK, never a gate (`render_certified_rank`).
+                # Its warning faults -- the rep seams, every covered slot's chord, unison, part faults -- are
+                # a RANK, never a gate (`render_certified_rank`).
                 faults: tuple[str, ...] | None = priced_faults(
-                    result=result, frame=frame, ctx=ctx, prior_notes=prior_notes)
+                    result=result, frame=frame, sl=sl, ctx=ctx, prev_close=prev_close, prior_notes=prior_notes,
+                    chords=True)
                 if faults is not None:
                     yield Priced(output=_RepetitionOutput(
                         result=result, leader_voice=frame.leader_voice, advance=ctx.statement_span,

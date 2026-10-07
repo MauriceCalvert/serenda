@@ -18,11 +18,15 @@ from dataclasses import dataclass
 
 from checker.fault_cost import is_hard_kind
 from common.domain import Note
-from episode.render_certified_context import added_part_faults
+from episode.render_certified_chord import unstated_slots
+from episode.render_certified_context import added_part_faults, unison_faults
+from episode.render_certified_seams import ENTRY_SEAM_KIND, seam_faults
 from episode.render_refusal import CarrierDecline
-from episode.render_repetition_frame import _RepFrame
+from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_solve import fewest_priced
 from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
+
+CHORD_KIND: str = "chord_not_stated"   # the checker's kind for a slot whose chord is left unstated
 
 
 @dataclass(frozen=True)
@@ -35,8 +39,16 @@ class Priced:
 
     @property
     def rank(self) -> int:
-        """Fewer is better: one unit per fault (`fault_cost`'s unit)."""
-        return len(self.faults)
+        """Fewer is better: one unit per fault (`fault_cost`'s unit), and the entry-seam law below every other fault
+        (it can fail once): the two-pass it replaces seated an otherwise-clean candidate over a lawful hand-over before
+        the joint solve ran -- "the entry seam chooses; it never degrades" (fingerprints W1 S4.7c)."""
+        law: int = self.faults.count(ENTRY_SEAM_KIND)
+        return 2 * (len(self.faults) - law) + law
+
+    @property
+    def seam_only(self) -> bool:
+        """Its one fault is the entry-seam law: it seats ahead of the joint solve, as the second pass did."""
+        return self.faults == (ENTRY_SEAM_KIND,)
 
 
 @dataclass(frozen=True)
@@ -74,11 +86,17 @@ def seat_or_miss(candidates: Iterable[Priced], decline: Callable[[], CarrierDecl
 
 
 def priced_faults(
-    *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext, prior_notes: list[Note],
+    *, result: RepetitionResult, frame: _RepFrame, sl: _RepSlice, ctx: _EpisodeContext, prev_close: dict[int, int] | None,
+    prior_notes: list[Note], chords: bool,
 ) -> tuple[str, ...] | None:
-    """The warning faults seating *result* adds, one kind per hit: every new part fault between two players
-    (`added_part_faults`). None when any is a kind the checker files as an ERROR (`fault_cost.is_hard_kind`): that
-    candidate is refused, never priced."""
+    """The warning faults seating *result* adds, one kind per hit: each rep seam it breaks (`seam_faults`: a parallel
+    into either seam, an unlawful hand-over into the next stamp), each covered slot whose chord it leaves unstated where
+    the path owes the chord (*chords*; `unstated_slots`, chord_not_stated), each unison between one player's hands
+    (`unison_faults`), each new part fault between two players (`added_part_faults`). None when any is a kind the
+    checker files as an ERROR (`fault_cost.is_hard_kind`): that candidate is refused, never priced."""
     kinds: tuple[str, ...] = tuple(
-        f.kind for f in added_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes))
+        seam_faults(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
+        + [CHORD_KIND] * (unstated_slots(result=result, ctx=ctx, frame=frame, prior_notes=prior_notes) if chords else 0)
+        + [f.kind for f in unison_faults(result=result, frame=frame, ctx=ctx)]
+        + [f.kind for f in added_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes)])
     return None if any(is_hard_kind(kind) for kind in kinds) else kinds

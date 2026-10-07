@@ -53,14 +53,15 @@ class AreaGrid:
     pulls: tuple[bool, ...]
     hard: tuple[bool, ...]
     sounds: tuple[bool, ...]
-    # Per onset, further degrees the line may not sound there, set by the grid's CALLER (the cantus variation's walk:
+    # Per onset, further degrees the line pays for sounding there (priced by the solver, never filtered: operator
+    # ruling 2026-10-07), set by the grid's CALLER (the cantus variation's walk:
     # a note tied over a beat must be a tone of that beat's chord, and a beat under a tune's passing note must be
     # consonant with it; Bob 2026-10-05). None for the whole grid is every grid before it.
     avoid: tuple[frozenset[int], ...] | None = None
 
 
 def _avoids(*, over: list[Placed], g: AreaGrid, v: Voicing, area: KeyArea, grid: HarmonicGrid) -> list[frozenset[int]]:
-    """Per onset, the degrees a false relation forbids: over the note's own span, or over its whole slot."""
+    """Per onset, the degrees a false relation prices: over the note's own span, or over its whole slot."""
     return [false_relations(over=over, onset=o, end=o + d, key=area.key, grid=grid) if not v.slot_relations else
             false_relations(over=over, onset=slot_at(grid=grid, onset=o).start, end=slot_at(grid=grid, onset=o).end,
                             key=area.key, grid=grid) for o, d in zip(g.onsets, g.durations)]
@@ -82,8 +83,9 @@ def _beat_pairs(onsets: tuple[Fraction, ...], beat: Fraction) -> tuple[bool, ...
 def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: HarmonicGrid,
           metre: tuple[int, int], open_midi: int, close_midi: int, knot_end: Fraction | None) -> tuple[list[Placed], int]:
     """The line over one area, its closing knot (at area.end, not sounded) dropped with its rests; and the pitch that
-    knot took, where the next area opens. The knot's window is kept clear of the false relations over the next area's
-    first attack, [area.end, *knot_end*) (None: the last area, closing toward the stamped close).
+    knot took, where the next area opens. The knot's window pays for the false relations over the next area's first
+    attack, [area.end, *knot_end*) (None: the last area, closing toward the stamped close), so it avoids them wherever
+    it can.
 
     A raise is declared by its slot (`raised_natural_pcs`) and `false_relations` reads the slot at area.end, so this
     frame's degrees are judged as `spell_line` will spell the knot there."""

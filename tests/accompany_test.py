@@ -160,11 +160,12 @@ def check_a_knot_seat_is_the_first_clear_chord_member() -> None:
     assert clear_seat(over=[_lead(73)], third=False, **kw) == 57           # the root A3 is clear
 
 
-def check_a_knot_with_no_clear_member_is_refused() -> None:
-    """Must-reject: a bare-fifth slot (C, G) under a lead's C# and G# has no clear member."""
+def check_a_knot_with_no_clear_member_seats_its_first_member() -> None:
+    """A bare-fifth slot (C, G) under a lead's C# and G# has no clear member: the false relation is a checker WARNING,
+    so it ranks the members and never refuses (operator ruling 2026-10-07) -- the first member, the root C3, seats.
+    Must-reject: a refusal."""
     from accompany.accompany_frame import clear_seat
     bare = a_grid(slots=(a_slot(start=_F(0), end=_F(1), chord_pcs=frozenset({0, 7})),))
-    with pytest.raises(AssertionError, match="every chord member is a degree of C"):
-        clear_seat(grid=bare, onset=_F(0), end=_F(1, 4), over=[_lead(73), _lead(80)], key="C", third=False,
-                   near=48, band=(36, 62))
+    assert clear_seat(grid=bare, onset=_F(0), end=_F(1, 4), over=[_lead(73), _lead(80)], key="C", third=False,
+                      near=48, band=(36, 62)) == 48
 

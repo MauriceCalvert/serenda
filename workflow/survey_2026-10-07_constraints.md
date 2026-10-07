@@ -177,3 +177,13 @@ organ_trio (no distinct-player episode pair in any; partite and organ_trio rende
 whose six screened seeds all composed before (the change acts only where a piece used to be refused). Measured: all
 byte-identical (duetto D/37, Dm/1030, C/1018; invention E/1126, Am/1000; partite Scarborough/1000; organ_trio C/2;
 trio_continuo 1000-1005; organ_trio C/12 is refused by the weave planner before and after).
+
+**Item 2** (the certified-exchange chain): the seam parallels and the entry-seam law (`render_certified_seams`, moved
+out of `render_certified_exchange`), `chord_not_stated` (`unstated_slots`) and unison rank. The entry-seam law weighs
+below every other fault (`Priced.rank`), and a candidate whose one fault is the law seats ahead of the joint solve:
+that is the old two-pass ("the entry seam chooses; it never degrades"), now one ranking. The solver's
+`forbidden_degrees` (false relations, partite's prepared ties, `cantus_joint.avoiding`) is priced
+(`forbidden_degree_cost`), and its soft-knot anchor assert is gone with the filter: the window never empties.
+`accompany_frame.clear_seat`, the knot-side of the same false relation, ranks its chord members and no longer refuses.
+Hard: compass, the cross-rep literal_repeat / masked_resolution, the repeat dedup, the exordium tie boundaries
+(untouched). Prediction: 0 notes move. Measured: the same 13 pieces, all byte-identical.

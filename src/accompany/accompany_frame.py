@@ -89,17 +89,15 @@ def clear_seat(*, grid: HarmonicGrid, onset: Fraction, end: Fraction, over: list
                near: int, band: tuple[int, int]) -> int:
     """A KNOT's seat (an area's opening, the seat an area closes toward): the first chord member in the line's order,
     nearest *near*, whose degree of *key* no note of *over* sounding in [onset, end) holds in another form -- a knot is
-    pinned before the solver's false-relation filter can reach it (trio_continuo.md S9; Bob 2026-10-03, the support's
-    F4 opening under the soprano's F#6). A slot with no clear member refuses loudly."""
+    pinned before the solver's false-relation price can reach it (Bob 2026-10-03, the support's F4 opening under the
+    soprano's F#6). The false relation is a checker WARNING kind, so it RANKS the members and never refuses (operator
+    ruling 2026-10-07): a slot with no clear member seats its first member, the false relation struck."""
     forbid: frozenset[int] = false_relations(over=over, onset=onset, end=end, key=key, grid=grid)
     pm = key_pos_midi(key)
     slot: HarmonicSlot = slot_at(grid=grid, onset=onset)
-    clear: list[int] = [m for m in (_nearest(pc=pc, near=near, band=band) for pc in _members(slot=slot, third=third))
-                        if nearest_pos(pm=pm, midi=m) % _DEGREES + 1 not in forbid]
-    assert clear, (f"slot {slot.numeral} at {onset} ({sorted(slot.chord_pcs)}): every chord member is a degree of {key} "
-                   f"a line over it holds in another form ({sorted(forbid)}); the core's lines and its harmonic grid "
-                   f"disagree here -- fix the grid or the lines, never the seat")
-    return clear[0]
+    members: list[int] = [_nearest(pc=pc, near=near, band=band) for pc in _members(slot=slot, third=third)]
+    clear: list[int] = [m for m in members if nearest_pos(pm=pm, midi=m) % _DEGREES + 1 not in forbid]
+    return (clear or members)[0]
 
 
 def seat_at(*, grid: HarmonicGrid, onset: Fraction, third: bool, near: int, band: tuple[int, int]) -> int:
@@ -108,7 +106,8 @@ def seat_at(*, grid: HarmonicGrid, onset: Fraction, third: bool, near: int, band
 
 
 def false_relations(*, over: list[Placed], onset: Fraction, end: Fraction, key: str, grid: HarmonicGrid) -> frozenset[int]:
-    """The degrees of *key* a line may not sound over [onset, end): each degree a note of *over* sounding then holds in
+    """The degrees of *key* a line pays for sounding over [onset, end) (the solver PRICES them, `forbidden_degrees`;
+    operator ruling 2026-10-07): each degree a note of *over* sounding then holds in
     ANOTHER form than the line would (the line sounds a degree as its natural, raised where the slot declares the raise;
     an F# over the walk forbids it F, a G natural over the support forbids it a declared G#) -- the false relation Bob
     named (2026-10-03), the accompaniment's form of the joint spelling's "one mode per slot" (spell_lines)."""

@@ -1,12 +1,11 @@
-"""The single-line solve's accompany keywords (docs/Tier3_Design/trio_continuo.md S9).
+"""The single-line solve's `forbidden_degrees` (a false relation, a tie off its beat's chord, a doubled joint).
 
-Must-pass: a SOFT last knot's window honours `forbidden_degrees` (a seam knot is a choice, so it is filtered like a
-free position); without the set the knot lands on its anchor.
-Must-reject (E007): a window every pitch of which is forbidden refuses loudly.
+Must-pass: a SOFT last knot's window pays for a forbidden degree (a seam knot is a choice, so it is priced like a free
+position) and leaves it where another pitch is free; without the set the knot lands on its anchor.
+Must-reject (E007): a refusal where the whole window is forbidden (operator ruling 2026-10-07: priced, never a veto --
+the solve lands where it would with nothing forbidden, since every pitch pays the same).
 """
 from fractions import Fraction
-
-import pytest
 
 from episode.solver_path import solve_episode_voice
 from episode.solver_types import EpisodeKnot
@@ -34,6 +33,5 @@ def check_a_soft_last_knot_avoids_a_forbidden_degree_inside_its_window() -> None
     assert landed != 2 and abs(landed - 2) <= 2, landed
 
 
-def check_a_soft_last_knot_whose_whole_window_is_forbidden_is_refused() -> None:
-    with pytest.raises(AssertionError, match="soft last knot"):
-        _last([frozenset(), frozenset(range(1, 8))])
+def check_a_soft_last_knot_whose_whole_window_is_forbidden_is_priced_not_refused() -> None:
+    assert _last([frozenset(), frozenset(range(1, 8))]) == 2

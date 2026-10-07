@@ -157,20 +157,19 @@ def clears_compass(
     return True
 
 
-def clears_unison(
+def unison_faults(
     *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext,
-) -> bool:
-    """True iff this seated candidate has NO voice UNISON between its two physical
-    voices at any simultaneity (L004/#0325): the two lines never collapse onto the
-    exact same pitch, folding the two-voice texture into one. The boundary sibling of
-    clears_crossing (crossing reads `<`, unison reads `==`), judged on the same
-    realised, role-correct concert MIDI and scoped by the same episode pairs
-    (`ctx.pairs`), so a distinct-body consort pair is never gated. Selection, never
-    repair: a unison-colliding candidate is dropped so the ranker keeps a separated
-    seating (L030). `spans=None`: no episode simultaneity is exempt."""
+) -> list[PieceFault]:
+    """Every voice UNISON between this seated candidate's two physical voices (L004/#0325): the two
+    lines collapsing onto the exact same pitch, folding the two-voice texture into one. The boundary
+    sibling of crossing (crossing reads `<`, unison reads `==`), judged on the realised, role-correct
+    concert MIDI and scoped by the episode pairs (`ctx.pairs`), so a distinct-body consort pair is
+    never judged. `voice_unison` is a checker WARNING, so a rank cost (operator ruling 2026-10-07,
+    `render_certified_rank.priced_faults`), never a veto. `spans=None`: no episode simultaneity is
+    exempt."""
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
     by_voice: dict[int, list[Note]] = _split_by_voice(cand)
-    return not voice_unison_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
+    return voice_unison_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
 
 
 def added_part_faults(

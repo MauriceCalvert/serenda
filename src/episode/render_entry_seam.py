@@ -3,9 +3,9 @@
 When an episode's last repetition reaches its end (`abuts_next_stamp`, read by TIME), it hands both
 voices straight to the next stamp, and `counterpoint.entry_seam_law` judges that hand-over: each
 voice's move into the stamp and the pair's parallels there, together -- the #0008 end-side parallel
-veto folded in. ONE rule, read at each path's own choice: the certified carriers' shared seam gate
-(`render_certified_exchange._clears_seams`) admits only a candidate the law admits
-(`hands_over_lawfully`), and the joint solve's termination prefers a lawful final vertical
+veto folded in. ONE rule, read at each path's own choice: the certified carriers' seam faults
+(`render_certified_seams.seam_faults`) RANK a candidate the law refuses below every other fault
+(`hands_over_lawfully`; operator ruling 2026-10-07, never a gate), and the joint solve's termination prefers a lawful final vertical
 (`entry_seam_boundary`, the `PairBoundary` the #0008 contract used).
 
 The candidates are built in natural-scale MIDI of the episode's key; the law judges what SOUNDS,

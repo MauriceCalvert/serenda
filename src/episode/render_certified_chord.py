@@ -47,12 +47,14 @@ def _slot_stated(*, heard: frozenset[int], slot: HarmonicSlot) -> bool:
     return True
 
 
-def _states_grid_chords(
+def unstated_slots(
     *, result: RepetitionResult, ctx: _EpisodeContext, frame: _RepFrame,
     prior_notes: list[Note],
-) -> bool:
-    """True iff the seated rep, in the accumulated episode context, SOUNDS every covered slot's
-    essential chord tones (`_slot_stated`).
+) -> int:
+    """How many of the slots the seated rep covers it leaves without their essential chord tones,
+    in the accumulated episode context (`_slot_stated`): one `chord_not_stated` each, a checker
+    WARNING, so a fault the candidate's rank pays for (operator ruling 2026-10-07,
+    `render_certified_rank.priced_faults`), never a gate.
 
     The gap this closes: `rank_seated` certifies a candidate for voice-leading and register
     (`seat_faults`) but is BLIND to the episode grid, so it can seat a clean development that
@@ -60,25 +62,26 @@ def _states_grid_chords(
     finding 0314 / the thin-two-part task. The episode grid's harmony must be STATED, not merely
     implied by a tidy line: corpus (planner_authority_measurements S8.11) measures Bach omitting
     the root 0% and, over a sustained window, the third only 4.7%. A candidate that under-states a
-    slot is refused, so the selection reorders to a chord-stating diminution variant rather than
-    degrading the seat (the same additive shape as `_clears_seams` / `clears_cross_rep`); if none
-    qualifies the caller falls through to the joint solve (no fabrication, L030).
+    slot ranks after one that states it, so the selection reorders to a chord-stating diminution
+    variant rather than degrading the seat; if none states it the caller falls through to the joint
+    solve, and the under-stating candidate seats only where that solve would refuse the piece.
 
     Judged over the accumulated context (prior reps + this candidate), as the whole-piece checker
-    is, so a tone a neighbouring rep already sounds in a straddling slot is not counted missing."""
+    is, so a tone a neighbouring rep already sounds in a straddling slot is not counted missing.
+    The slots counted are the ones this rep OPENS -- its own responsibility. Half-bar reps and
+    half-bar slots align, so this is every slot the rep covers; a slot it merely inherits is the
+    prior rep's to state."""
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
     rep_end: Fraction = max(n.onset + n.duration for n in cand)
     context: list[Note] = prior_notes + cand
-    for slot in ctx.harmonic_grid.slots:
-        # The slots this rep OPENS -- its own responsibility. Half-bar reps and half-bar slots
-        # align, so this is every slot the rep covers; a slot it merely inherits is the prior
-        # rep's to state.
-        if not (frame.rep_onset <= slot.start < rep_end):
-            continue
-        heard: frozenset[int] = frozenset(
-            n.pitch % 12 for n in context
-            if n.onset < slot.end and n.onset + n.duration > slot.start
-        )
-        if not _slot_stated(heard=heard, slot=slot):
-            return False
-    return True
+    return sum(1 for slot in ctx.harmonic_grid.slots
+               if frame.rep_onset <= slot.start < rep_end
+               and not _slot_stated(heard=_heard(context=context, slot=slot), slot=slot))
+
+
+def _heard(*, context: list[Note], slot: HarmonicSlot) -> frozenset[int]:
+    """The pitch classes *context* sounds inside *slot*."""
+    return frozenset(
+        n.pitch % 12 for n in context  # lawcheck: L028 pitch-class fold of a MIDI pitch
+        if n.onset < slot.end and n.onset + n.duration > slot.start
+    )

@@ -63,10 +63,11 @@ realised by a constraint solver rather than by a template.
   scheduled span reaches the episode's end (`abuts_next_stamp`, read by time), the entry-seam law
   (`counterpoint.entry_seam_law`) judges the hand-over into the next stamp -- each voice's melody
   and the pair's parallels together, the #0008 end-side veto folded in. The certified carriers'
-  shared gate (`render_certified_exchange._clears_seams`) admits only a candidate the law admits
-  (`hands_over_lawfully`), the carriers in their order; where none hands over lawfully they seat as
-  before. The joint solve's termination prefers a lawful final vertical (`entry_seam_boundary`, a
-  `PairBoundary` carrying the law).
+  seam faults (`render_certified_seams.seam_faults`: a parallel into either rep seam, an unlawful
+  hand-over) RANK a candidate, the law below every other fault (`render_certified_rank.Priced.rank`),
+  the carriers in their order; where none hands over lawfully the best otherwise-clean one seats ahead
+  of the joint solve, as before. The joint solve's termination prefers a lawful final vertical
+  (`entry_seam_boundary`, a `PairBoundary` carrying the law).
 - `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
   directed free tail, seam and dominant-pedal handling, window escalation, and emission.
 - `render_refusal.py` — why a rep or a free tail was REJECTED (L030), as data on the refusal:
@@ -97,7 +98,8 @@ realised by a constraint solver rather than by a template.
   episode_texture_faults`, traced by the cascade); `check_piece` judges them.
 - `render_certified_rank.py` — the certified carriers' RANK (operator ruling 2026-10-07): a candidate is refused only
   on an ERROR kind (compass, the cross-rep literal_repeat / masked_resolution, the repeat dedup); its warning faults
-  (`priced_faults`) rank it. A clean candidate seats as before; otherwise the carriers' fewest-fault candidate
+  (`priced_faults`: the rep seams, `render_certified_seams`; chord_not_stated, `render_certified_chord.unstated_slots`;
+  unison; part faults) rank it. A clean candidate seats as before; otherwise the carriers' fewest-fault candidate
   (`Priced`, `better`) seats only where the joint solve would refuse the piece, ranked against the joint solve's
   own priced win by the same count (`render_repetition._render_repetition`).
 - `solver_pinning.py` — where a voice's skeleton pins a re-strike (two adjacent hard knots on one

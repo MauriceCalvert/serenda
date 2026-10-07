@@ -12,10 +12,11 @@ of `ctx.harmonic_grid` inside the voice's register band (`counterpoint.arpeggiat
 the band's frame is `render_carrier_frame.register_frame`), so it states each slot's chord BY CONSTRUCTION -- the piece checker's `check_chord_stated` reads the same grid, so the fault
 clears at the source (note/grid agreement), with NO change to the checker or the grid-blind seat
 gate. The SUPPORT keeps the subject present. Which voice carries alternates by BAR PARITY (the
-deterministic per-bar exchange). Candidates are seat-certified and seam-cleared by the SAME
-machinery the certified-exchange path uses (`rank_seated` + `_clears_seams` + `clears_cross_rep`);
-the first that survives is seated. None when none survives -- the caller falls through to the
-existing joint path (the additive net), never a degrade (L030).
+deterministic per-bar exchange). Candidates are seat-certified and ranked by the SAME machinery
+the certified-exchange path uses (`rank_seated`, the hard `clears_cross_rep`, and the warning
+faults of `render_certified_rank.priced_faults`, among them the rep seams); the first adding no
+fault is seated. When none is clean the caller falls through to the existing joint path (the
+additive net), and the fewest-fault candidate seats only where that path would refuse the piece.
 """
 from __future__ import annotations
 
@@ -34,12 +35,11 @@ from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
 from episode.render_carrier_frame import carrier_is_leader, register_frame
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
+    clears_cross_rep, clears_crossing, cross_rep_fault_count,
 )
 from episode.render_certified_rank import Missed, Priced, better, priced_faults
+from episode.render_certified_seams import _Vertical
 from episode.render_certified_exchange import (
-    _Vertical,
-    _clears_seams,
     _seat,
     _sig,
     _slice_token,
@@ -201,7 +201,7 @@ def _certified_arpeggio_output(
         refused.update({f"seat {kind}": count for kind, count in seat_refusals.items()})
         for seated in seats:
             gate: str | None = _refusing_gate(
-                seated=seated, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
+                seated=seated, ctx=ctx, frame=frame,
                 prev_exchange_sig=prev_exchange_sig, boundary=boundary, prior_notes=prior_notes,
                 base_cross_rep=base_cross_rep)
             if gate is not None:
@@ -213,8 +213,10 @@ def _certified_arpeggio_output(
                 exchange_sig=_sig(seated.subject, seated.cs),
             )
             # The warning faults it adds are a RANK, never a gate (`render_certified_rank`).
+            # The carrier states every slot's chord by construction, so the chord is not re-counted.
             faults: tuple[str, ...] | None = priced_faults(
-                result=output.result, frame=frame, ctx=ctx, prior_notes=prior_notes)
+                result=output.result, frame=frame, sl=sl, ctx=ctx, prev_close=prev_close,
+                prior_notes=prior_notes, chords=False)
             if faults == ():
                 return output
             refused["hard kind" if faults is None else faults[0]] += 1
@@ -231,20 +233,17 @@ def _path_name(*, compound: bool) -> str:
 
 
 def _refusing_gate(
-    *, seated: SeatedExchange, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice,
-    prev_close: _Vertical | None, prev_exchange_sig: tuple | None, boundary: object,
-    prior_notes: list[Note], base_cross_rep: int,
+    *, seated: SeatedExchange, ctx: _EpisodeContext, frame: _RepFrame,
+    prev_exchange_sig: tuple | None, boundary: object, prior_notes: list[Note], base_cross_rep: int,
 ) -> str | None:
-    """The first in-context gate a seat-clean candidate fails, or None when it clears them all. The
-    gates run in the selection's order and short-circuit as it does: not a repeat of the previous
-    rep, no parallel into either rep seam, no new cross-rep masked_resolution / literal_repeat, no
-    voice crossing, no unison. A new collision or fusion between two players is no gate: it ranks
-    (`render_certified_rank.priced_faults`)."""
+    """The first HARD gate a seat-clean candidate fails, or None when it clears them all, short-
+    circuit in the selection's order: not a repeat of the previous rep (literal_repeat), no new
+    cross-rep masked_resolution / literal_repeat, no voice crossing. A parallel into a rep seam, an
+    unlawful hand-over, a unison, a collision or fusion between two players is no gate: each is a
+    WARNING kind, ranked (operator ruling 2026-10-07, `render_certified_rank.priced_faults`)."""
     if _sig(seated.subject, seated.cs) == prev_exchange_sig:
         return "repeats the previous rep"
     result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
-    if not _clears_seams(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close):
-        return "parallel into a rep seam"
     if not clears_cross_rep(
         result=result, frame=frame, ctx=ctx, boundary=boundary, prior_notes=prior_notes,
         base_count=base_cross_rep,
@@ -252,6 +251,4 @@ def _refusing_gate(
         return "new cross-rep fault"
     if not clears_crossing(result=result, frame=frame, ctx=ctx):
         return "voice crossing"
-    if not clears_unison(result=result, frame=frame, ctx=ctx):
-        return "voice unison"
     return None

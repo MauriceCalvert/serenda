@@ -46,7 +46,7 @@ from episode.render_seams import (  # noqa: F401
     _seam_safe_final_pl,
 )
 from episode.render_repetition import _render_repetition
-from episode.render_certified_exchange import closing_vertical
+from episode.render_certified_seams import closing_vertical
 from episode.render_certified_context import result_notes
 from episode.render_free_tail import _render_free_tail
 # _degrees_to_notes re-exported so the documented emit-path name still resolves

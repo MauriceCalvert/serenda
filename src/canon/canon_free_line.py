@@ -40,7 +40,8 @@ class FreeGrid:
     durations: tuple[Fraction, ...]
     figures: tuple[int | None, ...]
     hard: tuple[bool, ...] | None = None
-    # Per onset, the degrees the line may not sound there (the solver's `forbidden_degrees`): None, nowhere.
+    # Per onset, the degrees the line pays for sounding there (the solver's `forbidden_degrees`, priced, never
+    # filtered): None, nowhere.
     avoid: tuple[frozenset[int], ...] | None = None
     # Per onset, whether it is a beat whose previous beat lies two onsets back (the solver's `beat_octaves`: an octave
     # with a fixed line on both beats is priced): None, nowhere.

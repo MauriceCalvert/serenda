@@ -34,6 +34,19 @@ def check_the_earlier_candidate_wins_a_tie() -> None:
     assert better(first, second) is first
 
 
+def check_the_entry_seam_law_ranks_below_every_other_fault() -> None:
+    """The two-pass it replaces seated an otherwise-clean candidate over a lawful hand-over (fingerprints W1 S4.7c).
+    MUST REJECT: an unlawful hand-over ranked level with, or worse than, a seam parallel; a candidate with another fault
+    besides the law seating ahead of the joint solve (`seam_only`)."""
+    law = _priced("law", ("entry_seam",))
+    parallel = _priced("parallel", ("parallel_perfect",))
+    assert law.rank < parallel.rank
+    assert better(parallel, law) is law
+    assert _priced("both", ("parallel_perfect", "entry_seam")).rank > parallel.rank
+    assert law.seam_only and not parallel.seam_only
+    assert not _priced("both", ("parallel_perfect", "entry_seam")).seam_only
+
+
 def check_a_missing_side_never_wins() -> None:
     only = _priced("only", ("part_collision",))
     assert better(None, only) is only

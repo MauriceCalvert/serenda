@@ -60,6 +60,7 @@ class SolverConfig:
     voice_crossing_base: float
     voice_crossing_per_step: float
     part_collision_cost: float
+    forbidden_degree_cost: float
 
     cadence_bonus: float
     cadence_onset: float
@@ -125,6 +126,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         voice_crossing_base=float(raw["voice_crossing_base"]),
         voice_crossing_per_step=float(raw["voice_crossing_per_step"]),
         part_collision_cost=float(raw["part_collision_cost"]),
+        forbidden_degree_cost=float(raw["forbidden_degree_cost"]),
         cadence_bonus=float(raw["cadence_bonus"]),
         cadence_onset=float(raw["cadence_onset"]),
         contour_cost_per_step=float(raw["contour_cost_per_step"]),

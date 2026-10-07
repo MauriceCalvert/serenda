@@ -2,8 +2,9 @@
 
 """PREPARED TIES for a syncopated walking line (docs/Tier3_Design/partite_genre.md S13): a note tied over a beat
 must be a tone of that beat's chord too, never a clash struck by the tune over it (Bob 2026-10-05: "C#3 still
-sounding when the tune arrives on D4", bar 20). Given to the solver as further degrees the note may not take
-(`AreaGrid.avoid`).
+sounding when the tune arrives on D4", bar 20). Given to the solver as further degrees the note pays for taking
+(`AreaGrid.avoid`): a tied clash is a checker WARNING kind off a cadence, so it is PRICED, never filtered (operator
+ruling 2026-10-07), and sounds only where no line avoids it.
 """
 from dataclasses import replace
 from fractions import Fraction

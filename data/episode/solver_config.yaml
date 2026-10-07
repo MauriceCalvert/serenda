@@ -73,6 +73,11 @@ voice_crossing_per_step: 3.0
 # collides only where no path avoids it; the solve also counts the collisions on its path (SolverResult.priced)
 # and its callers rank fewest first, so the weight only orders paths that must collide.
 part_collision_cost: 1000000.0
+# The single-line solve's price for a degree its caller forbids at a position (`forbidden_degrees`: a false relation
+# against a line over it, a tie off its beat's chord, a doubled joint -- each a checker WARNING kind or a listener's
+# rule): a COST, never a filter (operator ruling 2026-10-07). Priced above every other term, so the line sounds one
+# only where no path avoids it, and the solve never refuses for one.
+forbidden_degree_cost: 1000000.0
 
 cadence_bonus: -2.5
 cadence_onset: 0.65

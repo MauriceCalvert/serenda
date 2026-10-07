@@ -8,7 +8,7 @@ warranted chromatic one WITHOUT the warrant. The perfect fifth is the one omissi
 from fractions import Fraction
 
 from common.domain import HarmonicSlot
-from episode.render_certified_exchange import _slot_stated
+from episode.render_certified_chord import _slot_stated
 
 
 def _slot(root_pc, chord_pcs, raised=frozenset()):

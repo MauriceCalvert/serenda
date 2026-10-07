@@ -187,6 +187,7 @@ def _find_path(
     cfg_beat_octave: float = config.beat_octave_cost
     cfg_vc_base: float = config.voice_crossing_base
     cfg_vc_per: float = config.voice_crossing_per_step
+    cfg_forbidden: float = config.forbidden_degree_cost
 
     # Spacing config
     sp_crit: int = config.spacing_critical
@@ -257,14 +258,8 @@ def _find_path(
                     ) if pl_low <= pl <= pl_high],
                     comp_pl_low, comp_pl_high, allowed_pls,
                 ) or [gp.knot_pl]
-                # A soft knot is a choice, so it honours the position's forbidden degrees like a free position
-                # (the accompany stage's seam knot, trio_continuo.md S9); the anchor is the caller's clear seat.
-                if forbidden_degrees is not None and forbidden_degrees[t]:
-                    legal_pls = [pl for pl in legal_pls
-                                 if ((od_minus1 + pl) % 7) + 1 not in forbidden_degrees[t]]  # lawcheck: L028 diatonic position -> 1-based degree
-                    assert legal_pls, (
-                        f"every pitch of the soft last knot's window around pl {gp.knot_pl} is a forbidden degree "
-                        f"{sorted(forbidden_degrees[t])}: the caller's anchor must itself be clear")
+                # A soft knot is a choice, so its window pays the position's forbidden degrees like a free
+                # position (`forbidden_degree_cost`, below): priced, never filtered, so the window never empties.
                 # The departed-vertical veto below cannot reach the FINAL note
                 # (it has no successor transition), so a soft-last window could
                 # still slide the interior's cadence arrival onto a bare fourth
@@ -303,12 +298,9 @@ def _find_path(
             legal_pls = cap_filter_pls(
                 range(pl_low, pl_high + 1), comp_pl_low, comp_pl_high, allowed_pls,
             )
-            # A HARD chord tone (the accompany stage's continuo, trio_continuo.md S3): where the caller marks the
-            # position, only the slot's chord degrees are candidates -- the soft strong-beat pull below cannot
-            # guarantee one. None everywhere else, so every other solve is byte-identical.
-            if forbidden_degrees is not None and forbidden_degrees[t]:
-                legal_pls = [pl for pl in legal_pls
-                             if ((od_minus1 + pl) % 7) + 1 not in forbidden_degrees[t]]  # lawcheck: L028 diatonic position -> 1-based degree
+            # A HARD chord tone (a caller's chordal support): where the caller marks the position, only the
+            # slot's chord degrees are candidates -- the soft strong-beat pull below cannot guarantee one. None
+            # everywhere else, so every other solve is byte-identical.
             if hard_chord_tones is not None and hard_chord_tones[t] and gp.chord_tones:
                 legal_pls = [pl for pl in legal_pls
                              if ((od_minus1 + pl) % 7) + 1 in gp.chord_tones]  # lawcheck: L028 diatonic position -> 1-based degree, as the cost terms read it
@@ -571,7 +563,11 @@ def _find_path(
                                 continue
 
                 # === SOFT COSTS ===
-                total_c: float = chain_reward
+                # A degree the caller forbids here (a false relation, a tie off its beat's chord, a doubled
+                # joint) is PRICED, never filtered (operator ruling 2026-10-07: each is a checker WARNING kind or a
+                # listener's rule): above every other term, so it sounds only where no path avoids it.
+                total_c: float = chain_reward + (
+                    cfg_forbidden if forbidden_degrees is not None and curr_deg in forbidden_degrees[t] else 0.0)
 
                 # Step cost
                 step: int = diff if diff >= 0 else -diff
@@ -944,10 +940,12 @@ def solve_episode_voice(
     its common tones, and Bob refused a support striking one pitch a whole bar). Only the accompany stage's support
     sets it; False everywhere else, byte-identical.
 
-    `forbidden_degrees` (one set per grid position) removes those degrees from each non-knot position's candidates:
-    the accompany stage forbids, where a line over it sounds a degree in another form (an F# against the walk's F), the
-    false relation it would strike (Bob 2026-10-03). None everywhere else, byte-identical. A SOFT last knot is a
-    choice too, so its window honours the position's set; a hard knot is the skeleton's and is never filtered.
+    `forbidden_degrees` (one set per grid position) PRICES those degrees at each position (`forbidden_degree_cost`,
+    above every other term), never filters them (operator ruling 2026-10-07): an accompanying line's caller forbids,
+    where a line over it sounds a degree in another form (an F# against the walk's F), the false relation it would
+    strike (Bob 2026-10-03), and the partite walk a tie off its beat's chord or a doubled joint. A path sounds one
+    only where none avoids it, and the solve never refuses for it. None everywhere else, byte-identical. A hard knot
+    is the skeleton's: its single candidate pays the same on every path, so it chooses nothing.
 
     `beat_octaves` (one flag per grid position) marks a beat whose previous beat lies two positions back (an 8th grid
     in a quarter beat): there an octave/unison against a frozen neighbour that the previous beat also sounded, with
