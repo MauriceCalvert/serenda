@@ -49,7 +49,8 @@ and the code until you can.
    make Bob the taste authority by fiat — the operator may still overrule anything, and
    `catalog.md`'s older split (Bob rules correctness, the operator rules taste) records
    where the line used to sit. What changed is that a Bob refusal now ENDS a change and a
-   Bob pass now RELEASES it, with no wait.
+   Bob pass now RELEASES it, with no wait. **Since 2026-10-07 only a BLOCKER refuses** (§ *Out
+   of the rut*): Bob grades every fault, and a FLAW never ends a change.
 
    **Bach precedent overrides Bob** (operator 2026-09-30: *"if bach does it and that's the
    only problem, override bob. bob is not infallible"*). A refusal whose every named fault is
@@ -69,6 +70,31 @@ and the code until you can.
    of authority but because the instrument cannot take the measurement. For those, build
    to the measurement, DELIVER the render to `d:\downloads\serenda\` anyway, and do not
    block: the operator vetoes asynchronously if he disagrees.
+
+## Out of the rut (operator rulings 2026-10-07)
+
+**The diagnosis** (the operator, 2026-10-07: *"compose. find a single fault. fix it. recompose. new fault. repeat. this
+is whack a mole ... i suspect that what bob calls an error is often something technically imperfect but perfectly
+acceptable"*). Over 2026-09-30 to 10-07 the log held 225 entries: 88 mention a refusal and 22 a pass. The survey
+(`workflow/survey_2026-10-07_constraints.md`) found the same mechanism in every lane. A fault Bob named in one bar
+became a hard veto in a generator, almost always a kind the checker itself rates a WARNING and Bach writes. The
+generator's search starved and refused, or escaped through the one unguarded dimension, and the escape was the next
+fault (toccata S6e.5: a parallel fifth refused, so the alto leapt a seventh and the runner lost its room). Three rules
+end it:
+
+1. **Bob grades** every fault BLOCKER, FLAW or TASTE (`workflow/bob.md`). Only a BLOCKER refuses. A FLAW is logged,
+   and fixed only as a cause recurring across a few seeds. TASTE goes to the operator.
+2. **Generators are hard only on checker ERROR kinds and playability.** Every checker WARNING kind is a COST in the
+   search, ranked, never a veto, filter or assert. A search out of budget returns its best-ranked result with its
+   costs traced, never one with a checker ERROR. Veto-or-cost is read from the checker's severity table, one
+   authority (L017), never re-listed per module. A rule a listener named is a cost unless it is an ERROR kind,
+   playability, or an explicit operator ruling.
+3. **Fix causes, not instances.** A change is judged on a FEW seeds composed at once (in parallel), their faults
+   grouped by cause. One fix per cause that recurs across seeds, or per BLOCKER. A single seed's FLAW is logged and
+   left.
+
+**The ear sooner:** a piece with zero checker errors and no BLOCKER is delivered to `d:\downloads\serenda\` for his
+ear. His one sentence on the toccata ("weak and lacks body") moved T1 further than four Bob rounds.
 
 ## Hard stops (any one ends the attempt; report and re-analyse)
 

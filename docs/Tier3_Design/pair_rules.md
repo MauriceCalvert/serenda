@@ -121,8 +121,8 @@ Cross-ref: §4.2, R014 item 6.5.
 The CS should not cross below the subject (or above, when inverted).
 Brief crossing for a single beat is tolerable; sustained crossing
 destroys voice identity.
-Cross-ref: §4.2, R014 item 2 (never relaxed except intentional
-invertible counterpoint — but for CS design, avoid entirely).
+Cross-ref: §4.2, R014 item 2 (since 2026-10-07 the most expensive
+cost a search may pay, never a veto: operator ruling, L004).
 
 **PR-017** Cross-relations.
 A chromatic contradiction between simultaneous or consecutive notes
@@ -502,7 +502,7 @@ When soft constraints conflict, relax in the order defined by R014 in
 laws.md. The pair-specific relaxation priority (most protected first):
 
 1. Hard rules — never relaxed
-2. Voice crossing (PR-016) — never relaxed for CS design
+2. Voice crossing (PR-016) — the most expensive cost, never a veto (2026-10-07)
 3. Parallel perfect intervals (PR-011, PR-012) — last resort
 4. Cross-relations (PR-017) — relax before parallels
 5. Invertibility variable intervals (PR-024) — relax before cross-relations

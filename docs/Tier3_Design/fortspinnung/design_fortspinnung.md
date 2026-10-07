@@ -2010,6 +2010,22 @@ walk's.
 part holding); the LAST episode into the final close (Bob's bar 20-21); the doubled leading tone; long episodes
 (4-9 bars) and the search budget; fugue4's pool (2-3 weave-admissible subjects of 37 a seed leave the walk no room).
 
+#### 8.13.17 HIS RULINGS on the walk's laws (2026-10-07, after the constraints survey)
+
+The survey (`workflow/survey_2026-10-07_constraints.md`) put the walk's laws to him one by one. His answers, for the
+next build (the walk stays dark until it composes):
+- **Every checker WARNING kind in the verified list becomes a COST** (`weave_walk_faults.py`): the parallels
+  (parallel_perfect, metric_parallels, beat_octaves), crossing and unison, fusion and collision, exposed_second,
+  cross_relation, chord_not_stated, unrooted_arrival. *"i want them to all be costs."* The ERROR kinds stay hard.
+- **The walk's own melodic laws:** **N4** (a step or a consonant leap within an octave, nothing repeated, augmented or
+  diminished) STAYS HARD. **N1, N2, the circle, R6, GS1-GS4** become PREFERENCES in the ranking. **N3** (a leap every
+  bar) is DELETED: it suppressed the scale-wise walking Bob praised.
+- **Against the uppers:** **beat consonance** and **passing-tone treatment** STAY HARD. The bass staying below the
+  uppers, and parallels with them, become costs.
+- **The landing THINS:** one run part rests through it (Bach .25-.48), and its faults are costs.
+- **Out of budget** (`WALK_NODE_BUDGET`), an episode returns its best-ranked walk instead of PLAN-EMPTY (his general
+  ruling the same day).
+
 #### 8.13.16 Search time -- where the budget goes, and the cure (2026-10-07; his item (2), "tens of seconds, not minutes")
 
 **Measured** (every fugue4 BUDGET episode of S8.13.15's dry run, the engine instrumented on its captures: plans tried,

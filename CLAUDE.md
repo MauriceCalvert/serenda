@@ -233,9 +233,15 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 4. **Run the Bob → Chaz checkpoint** on the error-clean piece. Bob SPOT-CHECKS a few pieces chosen
    for risk, never blanket coverage (2026-10-01; `way_of_working.md` § *Process weight*, which also
    sets one critique round and a written prediction as the defaults). Bob first (perceptual only), then
-   Chaz (architectural only). Never mix the two vocabularies. If Bob is not happy it is not fit to
-   audition — fix and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
+   Chaz (architectural only). Never mix the two vocabularies. If Bob names a BLOCKER it is not fit
+   to audition — fix its cause and iterate. **BOB IS THE GATE** (operator ruling 2026-09-21: *"for everything
    that needs my ear, i delegate to bob"*): his pass RELEASES the change and his refusal ENDS it.
+   **Bob GRADES every fault** (operator ruling 2026-10-07, `workflow/bob.md`): **BLOCKER** (a listener
+   hears a mistake: a wrong note, an unresolved clash, a part vanishing, something unplayable),
+   **FLAW** (a composer would tidy it, a listener accepts it) or **TASTE** (the operator's). Only a
+   BLOCKER refuses. A FLAW is logged and fixed only as a CAUSE recurring across a few seeds; TASTE goes
+   to the operator. A piece with zero checker errors and no BLOCKER is delivered to
+   `d:\downloads\serenda\` for his ear.
    Do not wait on the operator, and do not park a finding on him for a verification listen.
    **Bach precedent overrides Bob** (2026-09-30: *"if bach does it and that's the only problem,
    override bob. bob is not infallible"*): a refusal whose only faults Bach writes, shown from the
@@ -276,6 +282,19 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 Quick fixes are forbidden — changes must be canonical and robust regardless of effort. When you
 identify a problem, do **not** read the code first: do a root-cause analysis. No whack-a-mole.
 Don't show changes, make them.
+
+**Out of the rut** (operator rulings 2026-10-07, after a week of compose → one fault → one fix → a new fault;
+`workflow/way_of_working.md` § *Out of the rut*, the survey `workflow/survey_2026-10-07_constraints.md`):
+- **Generators are hard only on checker ERRORS and playability.** Every kind the checker classes a WARNING
+  (`PIECE_WARNING_KINDS`: the parallels, crossing, unison, fusion, collision, cross relation, ...) is a COST in a
+  generator's search, never a veto, filter or assert. A rule added for a fault a listener named is a cost too, unless
+  it is an ERROR kind, playability, or an explicit operator ruling. Veto-or-cost is read from the checker's own
+  severity, never from a per-module list.
+- **A search that runs out of budget returns its best-ranked result**, its costs traced; a checker ERROR is never
+  accepted. *"Fallbacks are illegal"* (2026-10-05) governs a substitute construction (the march backstop), not a
+  ranked search's best.
+- **Fix causes, not instances.** A change is judged by composing a FEW seeds at once and grouping their faults by
+  cause: one fix per cause that recurs across seeds, or per BLOCKER. A FLAW on one seed is logged and left.
 
 ## Discovery
 

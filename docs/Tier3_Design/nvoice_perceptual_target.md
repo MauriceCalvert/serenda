@@ -254,7 +254,7 @@ output came from the joint solve and the ear refused it anyway).
 
 **Since 2026-09-21 BOB IS THE GATE** (operator: *"for everything that needs my ear, i delegate to bob"*;
 CLAUDE.md, Pipeline item 4). Bob reads the whole set blind, with its FORMATION line; his pass releases a
-change and his refusal ends it. The operator's ear is asked only for what the notes cannot carry --
+change and his refusal ends it -- since 2026-10-07 only a fault he grades BLOCKER refuses (`workflow/bob.md`). The operator's ear is asked only for what the notes cannot carry --
 timbre, pan, and whether same-family parts can be followed through a crossing -- on a render delivered
 to him, as an asynchronous veto, never a wait.
 
