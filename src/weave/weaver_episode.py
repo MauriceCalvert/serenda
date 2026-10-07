@@ -12,10 +12,12 @@ table entry offered in a deterministic fixed order (no cap, no privileged fallba
 against the novelty set so no two marches repeat a cell pair (the Step-2 novelty rule). The gate is
 the sole authority: the backtracking takes the first candidate that keeps the whole surface clean.
 """
+import itertools
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
 from weave.weave_episode import Model, sequence_models, sequence_models_at
+from weave.weave_free import collision_cost
 from weave.weave_march import march_notes
 from weave.weave_note import Placed
 from weave.weave_support import SupportShares, support_order, support_shares_for
@@ -82,9 +84,28 @@ def ordered_models(cx: WeaveComplex, copies: int, direction: int) -> list[Model]
     return _preferred([m for m in _models(cx, copies) if m[2] == direction])
 
 
+# How many march candidates are ranked together (S38): the stream is built lazily in its preference order (the plan's
+# models, novel before repeated, a seeded rotation for variety), so each WINDOW of this many is ranked by collision
+# cost and the preference order holds between windows -- a bounded look-ahead, never the whole table built.
+_RANK_WINDOW: int = 6
+
+
 def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
                      used: frozenset, last: dict[int, int], levels: tuple[int, ...] | None = None,
                      busy: dict[int, Fraction] | None = None):
+    """``_march_stream``'s candidates, each window of ``_RANK_WINDOW`` cheapest COLLISION cost first
+    (``weave_free.collision_cost``: struck unisons, then struck seconds; plan_fidelity_spec.md S38) -- the equal upper
+    parts knot in one register in the parity marches (trio sonata C 3 bars 15-18, Bob's BLOCKER), a cost the search
+    ranks (ruling (b)), never a veto."""
+    stream = _march_stream(cx=cx, onset=onset, copies=copies, direction=direction, seed=seed, used=used, last=last,
+                           levels=levels, busy=busy)
+    while window := list(itertools.islice(stream, _RANK_WINDOW)):
+        yield from sorted(window, key=lambda candidate: collision_cost(candidate[0]))
+
+
+def _march_stream(*, cx: WeaveComplex, onset: Fraction, copies: int, direction: int, seed: int,
+                  used: frozenset, last: dict[int, int], levels: tuple[int, ...] | None = None,
+                  busy: dict[int, Fraction] | None = None):
     """Yield every certified sequence-model march for one chunk at ``(onset, copies)`` as
     ``(block, coord)`` -- the alternating ``direction`` first then the other, each direction's whole
     table walked from a position-seeded start (variety), skipping any cell pair already in ``used``

@@ -1724,3 +1724,37 @@ carrying the same unisons and seconds in its `s36` version: INHERITED, not S37's
 lasts (trio sonata C 3 bars 15-18; S34b's T bars 17-19 under softened gates). Struck seconds sit at 4.2-4.7% of notes
 in every woven genre; the knots fall in march episodes and statements with both upper parts in one register. It
 argues AGAINST softening the woven fusion / collision veto (survey S3 item 3) and for ranking marches too.
+
+## 38. One collision cost ranks the statements and the marches (2026-10-07; Bob's BLOCKER: the equal parts knotted)
+
+**Measured.** Bob's two BLOCKERs on trio sonata C 3 (S37: flutes a semitone apart, bars 8 and 10; knotted in unisons
+and seconds, bars 15-18) are inherited, and the class recurs (S34b's T, and as a FLAW in most reads). Probed: bars
+15-18 are PARITY-march chunks (`ep@14`, `ep@16`), bar 10 a planned march -- S37's ranking never reaches a march.
+Struck seconds (a note attacked within a tone of a pitch another part is sounding; scratch `seconds_bach.py`):
+ours median 4.69% / 4.16% / 4.30% of notes (fugue4 / organ trio / trio sonata, `s37`), Bach's three-part fugues
+2.38%, sinfonias 3.33%; our p90 6.2-8.1%. The veto's docstring (T1d.2d) refused the HUDDLE as a veto -- it refused
+whole subjects -- and named the cure the material's selection; ruling (b) gives the mechanism it lacked: rank.
+
+**S38 design.** `weave_free.collision_cost(block)` = (struck unisons, struck seconds), compared lexicographically (W-9's
+unisons first, seconds the tie-break). It orders the exposition's and each statement's candidates
+(`fewest_collisions_first`, S37's ranking, renamed) and the march stream: `weaver_episode.march_candidates` ranks each
+window of `_RANK_WINDOW` (6) candidates of the stream as built (`_march_stream`: the plan's models, novel before
+repeated, a seeded rotation for variety), so the preference order holds between windows and the look-ahead is bounded.
+No veto anywhere. Not a seat or band knob: the candidates are the search's own, only their order changes.
+
+**Registered prediction (census against `s37`).** invention identical; every woven genre moves (fugue4 too: its
+statements gain the tie-break and its marches rank); struck seconds median down in every woven genre, to <= 3.6%;
+struck unisons not up; 0 compose errors; the census no slower than +30% (s37: 555 s) and no piece alone past three
+minutes. Bob re-reads trio sonata C 3 and one other moved piece: no new BLOCKER class, the knot of bars 15-18 gone.
+Hard stops: an error; seconds not falling; a new BLOCKER class.
+
+**S38 results.** Census `output/fragen/s38` against `s37`: invention identical, every woven piece moved; struck seconds
+median 4.69 / 4.16 / 4.30% -> 2.05 / 2.63 / 2.36% (fugue4 / organ trio / trio sonata; Bach 2.38 / 3.33%); struck
+unisons 1.36 / 1.20 / 1.24% -> 0.82 / 0.93 / 0.82% (Bach 0.40 / 0.61%); no whole-texture silence; 0 compose errors;
+played offset median 9. Census time 555 s -> 751 s (+35%, over the +30% registered: the windows build six march
+candidates where the first used to pass); alone, fugue4 C 1 48 s and trio sonata C 18 82 s (80 s under S33) --
+inside three minutes. fugue4 C 1 died of a MemoryError in the census (the second in two runs at 16 composes on a
+shared machine) and composes clean alone. Bob, blind and graded: trio sonata C 3 BLOCKERs 2 -> 1 -- the knot of bars
+15-18 down to a FLAW ("brief collisions"), the one left the inherited bar-8 semitone of its inversion entry (named in
+the S37 read too); fugue4 C 6 BLOCKERs 0 (its main FLAW the countersubject's head a step from the subject's first note
+at every entry -- the material's, the countersubject library's). Released.

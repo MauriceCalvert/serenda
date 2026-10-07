@@ -61,6 +61,10 @@ def _held(*, cx: WeaveComplex, surface: list[Placed], pitches: list[int], onset:
     return None
 
 
+# A struck SECOND: within a tone of a pitch another part is sounding (S38).
+_RUB: int = 2
+
+
 def struck_unisons(notes: list[Placed]) -> int:
     """How many of *notes* strike a pitch another part is sounding at that instant (Bob's "parts parked on each
     other"; Bach's four-voice WTC fugues: p50 1.5% of notes)."""
@@ -68,13 +72,26 @@ def struck_unisons(notes: list[Placed]) -> int:
                for n in notes)
 
 
-def fewest_unisons_first(cx: WeaveComplex, candidates: list) -> list:
-    """*candidates* -- tuples whose LAST item is the block of notes -- with the fewest struck unisons first, ties in
-    their given order (W-9, the four-voice fugue's first). Every weave since plan_fidelity_spec.md S37: Bob names the
-    parts landing on each other in every three-part read, and our trio sonatas and organ trios struck unisons on
-    1.4% of their notes against Bach's three-part fugues' 0.40% and sinfonias' 0.61% (a COST the search ranks, ruling
-    (b) 2026-10-07, never a veto). *cx* is kept for the call's shape."""
-    return sorted(candidates, key=lambda c: struck_unisons(c[-1]))
+def struck_seconds(notes: list[Placed]) -> int:
+    """How many of *notes* strike a semitone or a tone from a pitch another part is sounding at that instant -- the
+    rub Bob hears between equal parts knotted in one register (BLOCKER where it lasts: trio sonata C 3 bars 15-18).
+    Bach's three-part fugues strike 2.38% of their notes so, his sinfonias 3.33%; our weaves 4.2-4.7% (S38)."""
+    return sum(any(m.voice != n.voice and 0 < abs(m.pitch - n.pitch) <= _RUB and m.onset <= n.onset < m.off
+                   for m in notes) for n in notes)
+
+
+def collision_cost(notes: list[Placed]) -> tuple[int, int]:
+    """A block's COLLISION cost, compared lexicographically: its struck unisons, then its struck seconds (S38; a cost
+    the search ranks, ruling (b) 2026-10-07, never a veto)."""
+    return struck_unisons(notes), struck_seconds(notes)
+
+
+def fewest_collisions_first(cx: WeaveComplex, candidates: list) -> list:
+    """*candidates* -- tuples whose LAST item is the block of notes -- cheapest COLLISION cost first
+    (``collision_cost``), ties in their given order. W-9 ranked the four-voice fugue's by struck unisons; every weave
+    since plan_fidelity_spec.md S37 (our three-part weaves struck unisons at 2-3x Bach's rate), struck seconds as the
+    tie-break since S38. *cx* is kept for the call's shape."""
+    return sorted(candidates, key=lambda c: collision_cost(c[-1]))
 
 
 def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fraction, span: Fraction,

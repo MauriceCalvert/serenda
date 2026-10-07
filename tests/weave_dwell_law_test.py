@@ -36,7 +36,7 @@ from weave.weave_episode import sequence_models
 from weave.weave_march import episode_notes, march_notes
 from weave.weave_note import Placed, last_pitches
 from weave.weave_stretto import stretto_entries, stretto_notes
-from weave.weaver_episode import march_candidates
+from weave.weaver_episode import _march_stream, march_candidates
 
 _BAND: tuple[int, int] = (53, 84)      # the harpsichord right hand's planning band (#0400)
 _APEX: int = 78                        # its planned apex (80% up the band)
@@ -169,14 +169,16 @@ def check_the_surfaces_last_pitch_per_voice_is_what_the_dwell_reads() -> None:
 
 
 def check_a_march_holds_its_first_dwell_near_the_voices_last_note() -> None:
+    # The stream as BUILT (`_march_stream`, before S38's collision ranking reorders it): this reads how a march's
+    # dwell is drawn (#0430), not which march the ranking offers first.
     cx = example_a()
     prev: int = 74
-    (block, _), = islice(march_candidates(cx=cx, onset=Fraction(0), copies=3, direction=-1, seed=0,
-                                          used=frozenset(), last={1: prev}), 1)
+    (block, _), = islice(_march_stream(cx=cx, onset=Fraction(0), copies=3, direction=-1, seed=0,
+                                       used=frozenset(), last={1: prev}), 1)
     first = min((p for p in block if p.role == "dwell"), key=lambda p: p.onset)
     assert abs(first.pitch - prev) <= 12, (first.pitch, prev)
-    (floor_block, _), = islice(march_candidates(cx=cx, onset=Fraction(0), copies=3, direction=-1,
-                                                seed=0, used=frozenset(), last={}), 1)
+    (floor_block, _), = islice(_march_stream(cx=cx, onset=Fraction(0), copies=3, direction=-1,
+                                             seed=0, used=frozenset(), last={}), 1)
     floor = min((p for p in floor_block if p.role == "dwell"), key=lambda p: p.onset)
     assert abs(first.pitch - prev) < abs(floor.pitch - prev), (first.pitch, floor.pitch, prev)
 

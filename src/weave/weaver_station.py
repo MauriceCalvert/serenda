@@ -22,7 +22,7 @@ from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
 from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
-from weave.weave_free import fewest_unisons_first, free_support
+from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted
 from weave.weave_note import Placed
 from weave.weave_place import can_seat
@@ -117,7 +117,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
             for breaths in entry_breaths(order0, lead):
                 seats = [(order, displace, coord) for order, displace in _seat_candidates(cx, lead, level)
                          if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace))) in used) != prefer_novel]
-                for order, displace, coord, block in fewest_unisons_first(cx, [(*s, entry_notes(   # W-9
+                for order, displace, coord, block in fewest_collisions_first(cx, [(*s, entry_notes(   # W-9
                         cx=cx, order=s[0], level=level, onset=onset, prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
                         breaths=breaths, displace=s[1], last=last)) for s in seats]):
                     yield supported(cx=cx, block=block, order=order, onset=onset, last=last,

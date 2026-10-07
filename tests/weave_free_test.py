@@ -13,13 +13,15 @@ never a note outside its lane; a three-line complex over SIX parts is refused at
 """
 from dataclasses import replace
 from fractions import Fraction
+from itertools import islice
 from itertools import permutations
 
 import pytest
 
 from weave.weave_complex import FREE, WeaveComplex, example_a, home_order
 from weave.weave_entry import entry_notes
-from weave.weave_free import fewest_unisons_first, free_support, struck_unisons
+from weave.weave_free import collision_cost, fewest_collisions_first, free_support, struck_seconds, struck_unisons
+from weave.weaver_episode import _RANK_WINDOW, march_candidates
 from weave.weave_gate import gate_faults
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed, surface_sorted, to_notes
@@ -137,7 +139,7 @@ def check_fewest_unisons_first_on_a_four_part_weave() -> None:
     """W-9: among equally lawful candidates the fewest-unison one first, ties in their given order."""
     cx = replace(_four_part(), home_apex={0: 80})
     clash, clean = ("a", [_note(60, 0), _note(60, 1)]), ("b", [_note(60, 0), _note(64, 1)])
-    assert fewest_unisons_first(cx, [clash, clean]) == [clean, clash]
+    assert fewest_collisions_first(cx, [clash, clean]) == [clean, clash]
 
 
 def check_a_three_part_weave_ranks_too_and_keeps_ties_in_order() -> None:
@@ -145,7 +147,30 @@ def check_a_three_part_weave_ranks_too_and_keeps_ties_in_order() -> None:
     REJECT a reorder of equals: candidates with as many struck unisons keep their given order."""
     cx = example_a()
     clash, clean = ("a", [_note(60, 0), _note(60, 1)]), ("b", [_note(60, 0), _note(64, 1)])
-    assert fewest_unisons_first(cx, [clash, clean]) == [clean, clash]
+    assert fewest_collisions_first(cx, [clash, clean]) == [clean, clash]
     other = ("c", [_note(62, 0), _note(65, 1)])
-    assert fewest_unisons_first(cx, [clean, other]) == [clean, other]
-    assert fewest_unisons_first(cx, [other, clean]) == [other, clean]
+    assert fewest_collisions_first(cx, [clean, other]) == [clean, other]
+    assert fewest_collisions_first(cx, [other, clean]) == [other, clean]
+
+
+def check_struck_seconds_counts_a_rub_and_not_a_third() -> None:
+    assert struck_seconds([_note(60, 0), _note(62, 1)]) == 2
+    assert struck_seconds([_note(60, 0), _note(61, 1)]) == 2
+    assert struck_seconds([_note(60, 0), _note(63, 1)]) == 0, "a minor third is no rub"
+    assert struck_seconds([_note(60, 0), _note(60, 1)]) == 0, "a unison is the unisons' count, not a second"
+
+
+def check_a_unison_costs_more_than_any_number_of_seconds() -> None:
+    """S38's cost is lexicographic: W-9's unisons first, the seconds only break ties."""
+    assert collision_cost([_note(60, 0), _note(60, 1)]) > collision_cost(
+        [_note(60, 0), _note(62, 1), _note(64, 0, Fraction(1, 4)), _note(65, 1, Fraction(1, 4))])
+
+
+def check_the_march_stream_is_ranked_within_each_window() -> None:
+    """Each window of _RANK_WINDOW march candidates comes cheapest collision cost first (S38)."""
+    stream = list(islice(march_candidates(cx=example_a(), onset=Fraction(0), copies=3, direction=-1, seed=0,
+                                          used=frozenset(), last={}), 3 * _RANK_WINDOW))
+    assert len(stream) > _RANK_WINDOW, "the fixture must fill more than one window"
+    for at in range(0, len(stream), _RANK_WINDOW):
+        costs = [collision_cost(block) for block, _coord in stream[at:at + _RANK_WINDOW]]
+        assert costs == sorted(costs), costs

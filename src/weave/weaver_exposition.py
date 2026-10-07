@@ -21,7 +21,7 @@ from fractions import Fraction
 from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed
-from weave.weave_free import fewest_unisons_first, free_support
+from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_place import can_seat, realize_line, seat
 
 
@@ -68,5 +68,5 @@ def exposition_candidates(*, cx: WeaveComplex, entries: list[EntrySpec], k: int,
     consort draw the caller refuses)."""
     trailing: list[int] = [entries[k - i].lead_voice for i in range(1, min(k + 1, len(cx.lines)))]
     stepped = [(breaths, _exp_step(cx, entries, k, onset, breaths, last)) for breaths in _exp_breaths(trailing)]
-    for breaths, block in fewest_unisons_first(cx, [s for s in stepped if s[1] is not None]):   # W-9
+    for breaths, block in fewest_collisions_first(cx, [s for s in stepped if s[1] is not None]):   # W-9
         yield block, ("exp", k, tuple(sorted(breaths.items())))
