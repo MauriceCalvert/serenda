@@ -2964,3 +2964,28 @@ walked subjects, Q2). sinfonia C 2: 299 s, of which 164 s is the admission floor
 episodes spending the whole budget (Q1). The two minor seeds: 59 and 78 s whole, the walk's increment 33 and 61 s.
 His "tens of seconds" is not met by any of the four as a whole compose; the byte-identical work in reach of this lane
 is done, and the rest is Q1, Q2 and the floor.
+
+**C3b -- `literal_repeat` read on the clipped voice's line alone, the clipped voice windowed like the rest
+(byte-identical by construction; 2026-10-07).** The rest pass stood at 42% because the clipped voice rode WHOLE inside
+the windowed `check_piece` -- for `literal_repeat` alone, the one kind that reads three copies of a cell in one voice.
+That kind has one producer (`checker.piece_checker_repetition._check_literal_repeats`, `open_strings` None at the
+gate, as `check_piece` passes it there) and it reads each voice's line on its own (`find_loops` per voice), so it is
+read over the clipped voice's line (`theory.voice_line.voice_lines`, `check_piece`'s own reading) and discarded from
+the window, and the clipped voice is windowed like every other part (its own notes' reaches are the other kinds' --
+C3's argument, unchanged). **Proof:** C3's dual read over the same eight composes -- 1,076 clip verdicts, every one
+equal, every `.note` unchanged; the fixtures (the repeat three bars back among them) green. **The final table**
+(`gate/final/`: the old engine `5cd335a05` against the full new tree, sixteen composes side by side, every `.note`
+identical, 0 errors):
+
+| seconds, old -> new | fugue4 C 1 | sinfonia C 2 | fugue4 Am 1 | sinfonia Am 1 |
+|---|---|---|---|---|
+| lit (the walk on) | 852 -> **468** | 429 -> **301** | 83 -> **61** | 92 -> **80** |
+| dark | 98 -> 80 | 246 -> 199 | 31 -> 23 | 18 -> 16 |
+| the walk's bucket | 570 -> 233 | 178 -> 99 | 51 -> 38 | 27 -> 21 |
+| the rest pass (lit) | 70 -> 18 | 64 -> 14 | 10 -> 3 | 8 -> 3 |
+| refused weaves + plans (lit) | 192 -> 196 | 158 -> 158 | 13 -> 13 | 41 -> 41 |
+
+**Where it ends for this lane.** Every remaining second is either the admission floor (fugue4 C 1: 21 refused
+subjects, about 200 s; sinfonia C 2: 24, about 160 s -- plan fidelity's), R16 discarding walked subjects (fugue4 C 1:
+three of four, Q2), or the budget spent in full (Q1). The walk stays DARK until he rules on Q1, Q2 and the lighting
+line; the four composes' lit times are the numbers for that ruling.
