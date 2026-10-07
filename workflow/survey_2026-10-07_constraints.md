@@ -187,3 +187,18 @@ that is the old two-pass ("the entry seam chooses; it never degrades"), now one 
 `accompany_frame.clear_seat`, the knot-side of the same false relation, ranks its chord members and no longer refuses.
 Hard: compass, the cross-rep literal_repeat / masked_resolution, the repeat dedup, the exordium tie boundaries
 (untouched). Prediction: 0 notes move. Measured: the same 13 pieces, all byte-identical.
+
+**Item 3** (same-body crossing, L004 as amended): the four enforcements are one price. The pair DP prices a crossed or
+unison vertical between one player's hands (`shared_crossing_cost`; a crossed SEED on every path, replacing
+`_crossed_seed_death`; a seed unison stays unpriced, as it was admitted), and orients every vertical by its own
+pitches. `clears_crossing` is `crossing_faults`, a rank cost. The emit assert is the cascade's report
+(`episode_texture_faults`). The dominant-pedal rep's crossing (and a distinct leader parked on the pedal) prices the
+pedal win; the joint solve goes first and the pedal seats only where it finds nothing. Unison was already a cost
+(item 2). The checker still reports `voice_crossing` / `voice_unison` as warnings. Prediction: 0 notes move, compose
+time unchanged (crossed DP states only fill beam slots the clean ones leave empty). Measured: the 13 pieces
+byte-identical; trio_continuo/1000 composes in 25 s on HEAD and on the branch.
+
+**The refusal sweep** (duetto, invention, trio_continuo, seeds 1000-1015 each, HEAD against items 1-3): one refusal on
+HEAD, trio_continuo C/1007 (the part-fault emit gate). It now composes with its bar-44 collision priced and traced, and
+shows 2 `range` errors in bars 15 and 19 that the refusal had hidden; not fit to audition, and the genre is item 4's.
+The other 47 are byte-identical. No live-genre note moved, so there is nothing new for Bob to grade.

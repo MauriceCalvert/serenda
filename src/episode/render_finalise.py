@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from checker.pair_scope import PairScope, episode_scope, formation_scope
+from checker.pair_scope import episode_scope, formation_scope
 from checker.piece_checker_crossing import voice_crossing_faults
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_parts import part_faults
@@ -66,46 +66,6 @@ def hold_pedals(
     return merged
 
 
-def _assert_no_episode_crossing(
-    *,
-    ordered: list[tuple[int, list[tuple[Fraction, Fraction, int, int]]]],
-    metre: tuple[int, int],
-    scoring: Scoring,
-) -> None:
-    """Emit gate (L004/#0318, L030 proof): the by-construction non-crossing gates
-    (the pair-solve DP veto and the certified `clears_crossing`) must have
-    prevented every episode crossing. This is the ONE site all four seat paths'
-    realised notes coexist, so it is the falsifiable guarantee -- and the only
-    cover for the post-seat pedal reps that no by-construction gate sees. Judge the
-    natural-scale MIDI (`nat`): the invariant is diatonic, and
-    an enharmonic raise (<=1 st) must not split a diatonic unison into a throw.
-    Scoped by the scoring's formation (`pair_scope.episode_scope`: every same-body
-    pair, the upper by its body's declared order; a distinct-body consort is inert);
-    `spans=None` because no episode simultaneity is crossing_exempt (planned
-    crossings are entries, a separate render path). A breach is a producing-seat
-    defect, never repaired here."""
-    assert scoring.formation is not None, (
-        "the episode emit gate scopes its crossing check by the scoring's FORMATION "
-        "(pair_scope.episode_scope), and this scoring carries none; score it with "
-        "driver_scoring.scoring_from_formation (a test: tests/formed_scoring.formed)")
-    pairs: PairScope = episode_scope(scoring.formation)
-    natural_by_voice: dict[int, list[Note]] = {
-        voice: [
-            Note(pitch=nat, onset=onset, duration=dur, voice=voice, degree=deg)
-            for onset, dur, deg, nat in items
-        ]
-        for voice, items in ordered
-    }
-    crossings: list[PieceFault] = voice_crossing_faults(
-        by_voice=natural_by_voice, metre=metre, spans=None, pairs=pairs,
-    )
-    assert not crossings, (
-        f"episode voice crossing survived the by-construction gates: {crossings} "
-        f"-- a seat produced a crossed vertical; fix at the producing seat, never "
-        f"by repair here (L004/#0318, L030)"
-    )
-
-
 def episode_texture_faults(
     *,
     raw: dict[int, list[RawEpisodeNote]],
@@ -113,34 +73,43 @@ def episode_texture_faults(
     scoring: Scoring,
 ) -> list[PieceFault]:
     """The texture faults an episode's searches PRICED instead of refusing (operator ruling 2026-10-07,
-    CLAUDE.md S *Out of the rut*), on its raw natural lines: every part fault between two PLAYERS
-    (stage M4, nvoice_parts.md S5.3: a fused run past the formation's `fusion_max_bars`, two attacks
-    running in unison or a unison held past `collision_max_beats`), by the checker's own ruler
-    (`checker.piece_checker_parts.part_faults`). Each is a checker WARNING, so it is REPORTED -- the
+    CLAUDE.md S *Out of the rut*), on its raw natural lines -- the one site every seat path's notes
+    coexist, the post-seat pedal reps among them:
+    - every crossing between one player's two hands (L004/#0318; L004 as amended: a cost, keyboards
+      only), scoped by the formation (`pair_scope.episode_scope`: every same-body pair, the upper by
+      its body's declared order), on the natural-scale MIDI, since an enharmonic raise (<= 1 st) must
+      not split a diatonic unison into a throw; `spans=None`, as no episode simultaneity is
+      crossing_exempt (planned crossings are entries, a separate render path);
+    - every part fault between two PLAYERS (stage M4, nvoice_parts.md S5.3: a fused run past the
+      formation's `fusion_max_bars`, two attacks running in unison or a unison held past
+      `collision_max_beats`).
+    Each is judged by the checker's own ruler and is a checker WARNING, so it is REPORTED -- the
     cascade traces it (`episode_renderer.cascade_episode`) and `check_piece` judges the piece -- and
-    never refused here: the pair solve and the certified carriers pay for it and rank fewest first.
-    Empty on a formation with no distinct pair."""
-    notes: list[Note] = [
-        Note(pitch=n.midi, onset=n.onset, duration=n.duration, voice=voice, degree=n.degree)
-        for voice, items in raw.items() for n in items
-    ]
-    return part_faults(notes=notes, metre=metre, pairs=formation_scope(scoring.formation), spans=None) if notes else []
+    never refused here: the pair solve and the certified carriers pay for it and rank fewest first."""
+    assert scoring.formation is not None, (
+        "the episode report scopes its crossing check by the scoring's FORMATION "
+        "(pair_scope.episode_scope), and this scoring carries none; score it with "
+        "driver_scoring.scoring_from_formation (a test: tests/formed_scoring.formed)")
+    by_voice: dict[int, list[Note]] = {
+        voice: [Note(pitch=n.midi, onset=n.onset, duration=n.duration, voice=voice, degree=n.degree) for n in items]
+        for voice, items in raw.items()
+    }
+    notes: list[Note] = [n for items in by_voice.values() for n in items]
+    crossings: list[PieceFault] = voice_crossing_faults(
+        by_voice=by_voice, metre=metre, spans=None, pairs=episode_scope(scoring.formation))
+    return crossings + (part_faults(notes=notes, metre=metre, pairs=formation_scope(scoring.formation), spans=None)
+                        if notes else [])
 
 
 def episode_spelled_lines(
     *,
     raw: dict[int, list[RawEpisodeNote]],
-    metre: tuple[int, int],
-    scoring: Scoring,
     grid: HarmonicGrid,
 ) -> dict[int, list[Note]]:
     """The raw lines (`render_raw_lines.episode_raw_lines`) as SPELLED pre-tie notes, keyed exactly as *raw*
-    (voice, then the raw line's index): the emit gate on the natural surface (`_assert_no_episode_crossing`),
-    then the grid's chromatic spelling of every voice line in ONE joint `spell_lines` call (the OD-1/B2 raise
-    component of L025)."""
-    _assert_no_episode_crossing(
-        ordered=[(voice, [(n.onset, n.duration, n.degree, n.midi) for n in items]) for voice, items in raw.items()],
-        metre=metre, scoring=scoring)
+    (voice, then the raw line's index): the grid's chromatic spelling of every voice line in ONE joint
+    `spell_lines` call (the OD-1/B2 raise component of L025). The texture the searches priced is reported
+    at the cascade (`episode_texture_faults`), never refused here."""
     spelled_lines: list[list[int]] = spell_lines(
         lines=[([n.midi for n in items], [n.onset for n in items]) for items in raw.values()],
         grid=grid,
@@ -159,17 +128,15 @@ def _degrees_to_notes(
     episode_end: Fraction,
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
-    scoring: Scoring,
-    metre: tuple[int, int],
 ) -> list[Note]:
     """Convert all repetition results to Note objects with MIDI pitches: the raw lines
     (`render_raw_lines.episode_raw_lines`: natural-scale MIDI in the key's own mode, #0013, from each rep's
     seated frame, #0111 Stage 2.3, with the R016 truncation), spelled (`episode_spelled_lines`), then emitted
-    sorted by (onset, voice). `scoring` scopes the emit gate."""
+    sorted by (onset, voice)."""
     spelled: dict[int, list[Note]] = episode_spelled_lines(
         raw=episode_raw_lines(results=results, spec=spec, key=key, episode_end=episode_end,
                               leader_voices=leader_voices),
-        metre=metre, scoring=scoring, grid=harmonic_grid)
+        grid=harmonic_grid)
     notes: list[Note] = [n for line in spelled.values() for n in line]
     notes.sort(key=lambda n: (n.onset, n.voice))
     return notes
@@ -182,7 +149,6 @@ def _finalise_notes(
     episode_end: Fraction,
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
-    scoring: Scoring,
     metre: tuple[int, int],
 ) -> list[Note]:
     """Emit, tie, and R016-check the episode's notes (the tail of render_episode).
@@ -193,7 +159,7 @@ def _finalise_notes(
     notes: list[Note] = _degrees_to_notes(
         results=results, spec=spec, key=key,
         episode_end=episode_end, leader_voices=leader_voices,
-        harmonic_grid=harmonic_grid, scoring=scoring, metre=metre,
+        harmonic_grid=harmonic_grid,
     )
 
     # 16b. Hold each dominant pedal (#0465): a build-up's pedal is ONE note, but it is

@@ -266,10 +266,11 @@ def _seed_uncross(
     leader_positions: list[int] = [sl.leader_base_pos + pl for pl in leader_pls]
     # Whole-octave PRE-SEAT of the follower onto its side of the leader (a
     # register move, not a repair): it keeps the downstream pair solve feasible
-    # so the DP's hard non-crossing veto rarely has to route around a crossing.
+    # so the DP's crossing price rarely has to route around a crossing.
     # A residual crossing at shift==0 is NOT accepted here (the #0059/#0066
-    # accept-soft branch is gone, L030): the pair solve's veto refuses a crossed
-    # realisation, and the emit gate proves none survives.
+    # accept-soft branch is gone, L030): the pair solve prices a crossed
+    # realisation above every other term (L004 as amended, 2026-10-07), and the
+    # cascade reports any that survives.
     f_knots, shift = _uncrossed_span_knots(
         f_knots=f_knots,
         leader_positions=leader_positions,

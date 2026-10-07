@@ -268,7 +268,7 @@ def finalise_episode(*, cascade: EpisodeCascade) -> list[Note]:
     notes: list[Note] = _finalise_notes(
         results=list(cascade.results), spec=ctx.spec, key=ctx.key,
         episode_end=ctx.episode_end, leader_voices=list(cascade.leader_voices),
-        harmonic_grid=ctx.harmonic_grid, scoring=ctx.scoring, metre=ctx.metre,
+        harmonic_grid=ctx.harmonic_grid, metre=ctx.metre,
     )
     # The whole episode renders in its own key (key == spec.from_key; the sequence
     # transposes WITHIN that key's scale, so every note's degree is in it) -- stamp it so

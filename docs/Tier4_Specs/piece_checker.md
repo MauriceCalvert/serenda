@@ -137,8 +137,9 @@ exchange lift, the corpus path, the entry planner, the weave gate, the
 subject statement gate, and the tools) passes `PAIR_DEFAULT`: one body,
 every pair, the lower index upper -- the historic all-pairs behaviour the
 retired `voice_bodies=None` gave them. There is no silent default. The
-episode crossing gates (`episode.render_certified_context.clears_crossing`
-/ `clears_unison`, `episode.render_finalise`'s emit gate) call
+episode crossing costs (`episode.render_certified_context.crossing_faults`
+/ `unison_faults`, ranked by the certified carriers since 2026-10-07, and
+`episode.render_finalise.episode_texture_faults`, the cascade's report) call
 `voice_crossing_faults` / `voice_unison_faults` directly on their
 formation's `pair_scope.episode_scope`, built once per episode: the same
 same-body pairs as `formation_scope`, oriented by `BodySpec.order`, but

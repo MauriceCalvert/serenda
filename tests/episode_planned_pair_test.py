@@ -29,7 +29,7 @@ from episode.episode_planner_material import planned_pair
 from episode.episode_planner_octaves import _compute_octaves
 from episode.episode_planner_skeleton import voice_exchange_viable
 from episode.episode_renderer import _build_episode_context, render_episode
-from episode.render_finalise import _assert_no_episode_crossing
+from episode.render_finalise import episode_texture_faults
 from episode.render_types import _EpisodeContext
 from tests.formed_scoring import with_bodies_reversed, with_foundation
 
@@ -174,7 +174,7 @@ def check_the_render_refuses_a_scoring_with_no_formation() -> None:
                        harmonic_grid=a_grid())
 
 
-def check_the_emit_gate_refuses_a_scoring_with_no_formation() -> None:
-    """MUST REJECT: the emit gate scopes its crossing check by the formation (`pair_scope.episode_scope`)."""
+def check_the_texture_report_refuses_a_scoring_with_no_formation() -> None:
+    """MUST REJECT: the texture report scopes its crossing check by the formation (`pair_scope.episode_scope`)."""
     with pytest.raises(AssertionError, match="carries none"):
-        _assert_no_episode_crossing(ordered=[], metre=_METRE, scoring=a_scoring())
+        episode_texture_faults(raw={}, metre=_METRE, scoring=a_scoring())

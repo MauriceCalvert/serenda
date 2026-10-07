@@ -109,21 +109,20 @@ def clears_cross_rep(
     return cross_rep_fault_count(notes=context, metre=ctx.metre) <= base_count
 
 
-def clears_crossing(
+def crossing_faults(
     *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext,
-) -> bool:
-    """True iff this seated candidate has NO voice-crossing between its two physical voices at
-    any simultaneity (the temporal invariant, L004/#0318): the upper voice of a same-body pair,
-    by its body's declared order, never sounds below the lower. Judged on the realised,
-    role-correct concert MIDI (`result_notes` -- actual seated octaves), scoped by the episode's
-    formation (`ctx.pairs`, `pair_scope.episode_scope`) so a distinct-body consort pair -- whose
-    register inversion is idiomatic -- is never gated. Selection, never repair: a crossed
-    candidate is dropped so the ranker keeps a non-crossing seating (L030). `spans=None`: no
-    episode simultaneity is crossing_exempt (planned/invertible crossings are entries, a
-    separate render path)."""
+) -> list[PieceFault]:
+    """Every voice-crossing between this seated candidate's two physical voices (L004/#0318): the
+    upper voice of a same-body pair, by its body's declared order, sounding below the lower. Judged
+    on the realised, role-correct concert MIDI (`result_notes` -- actual seated octaves), scoped by
+    the episode's formation (`ctx.pairs`, `pair_scope.episode_scope`), so only one player's two
+    hands are judged: between separate players crossing is texture. A COST, never a veto (L004 as
+    amended, operator ruling 2026-10-07: "cost and only for keyboards"; `render_certified_rank.
+    priced_faults`). `spans=None`: no episode simultaneity is crossing_exempt (planned/invertible
+    crossings are entries, a separate render path)."""
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
     by_voice: dict[int, list[Note]] = _split_by_voice(cand)
-    return not voice_crossing_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
+    return voice_crossing_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
 
 
 def clears_compass(

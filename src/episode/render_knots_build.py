@@ -134,7 +134,7 @@ def _octave_shift_if_needed(
 
     The shift fits ONE line to its band, and it must not invert the pair's planned SEED vertical
     doing so: the seed is the one vertical both lines pin hard (each line's first knot), so no
-    solve can route around a crossing there (`solver_pair._crossed_seed_death` refuses one). Given
+    solve can route around a crossing there (`solver_pair` prices a crossed seed on every path). Given
     the *seed*, a placement whose first knot crosses the partner's planned opening ranks after
     every one that does not, and the count decides among the rest. Blind to it, the count once
     lifted a bass leader's inverted head-motif (a tenth, in a band of a seventh) an octave, its
@@ -219,9 +219,10 @@ def _uncrossed_span_knots(
     uncrosses the whole span AND stays in band, the knots are returned as-is
     (shift 0): this is a PRE-SEAT that keeps the downstream pair solve feasible,
     not a crossing safeguard on its own. The residual is NOT tolerated as a soft
-    cost (the #0059 accept-soft branch is gone, L030) -- the pair solve's hard
-    non-crossing veto refuses a crossed realisation, and the emit gate proves
-    none survives. Bounded to three octaves so a pathological inversion stops
+    cost here (the #0059 accept-soft branch is gone, L030) -- the pair solve
+    prices a crossed realisation above every other term (L004 as amended,
+    2026-10-07), and the cascade reports any that survives. Bounded to three
+    octaves so a pathological inversion stops
     rather than looping. Returns the (possibly shifted) knots and the applied
     shift (0 when already uncrossed, or when every uncrossing shift breaches
     the band)."""

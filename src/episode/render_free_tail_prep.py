@@ -146,11 +146,11 @@ def _free_tail_openings(
         the repetition's octave but took its degree modulo seven, so a carried level
         that had walked past a seventh moved that voice's opening by whole octaves --
         independently in each voice. The two could then open on opposite sides of each
-        other, which is #0472's crossing: the joint solve's hard non-crossing veto
-        runs from the SECOND position on (`solver_pair`: the DP SEEDS position 0 from
-        the two voices' first knots and tests no vertical there), so a crossed opening
-        is accepted by construction and survives to the emit gate, which rejects the
-        whole piece. One grid position long -- exactly the sighting every row of
+        other, which is #0472's crossing: the joint solve's non-crossing veto (a price
+        since 2026-10-07) then ran from the SECOND position on (`solver_pair`: the DP SEEDS
+        position 0 from the two voices' first knots and tested no vertical there), so a
+        crossed opening was accepted by construction and survived to the emit gate, which
+        rejected the whole piece. One grid position long -- exactly the sighting every row of
         #0472 records;
       * the tail's ENDPOINT reads in the same frame as its opening. That endpoint is the
         next stamp's own opening pitch for the voice (`_arrival_endpoint`, #0435) and,

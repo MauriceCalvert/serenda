@@ -59,6 +59,7 @@ class SolverConfig:
 
     voice_crossing_base: float
     voice_crossing_per_step: float
+    shared_crossing_cost: float
     part_collision_cost: float
     forbidden_degree_cost: float
 
@@ -125,6 +126,7 @@ def load_solver_config(path: Path | None = None) -> SolverConfig:
         leading_tone_bonus=float(raw["leading_tone_bonus"]),
         voice_crossing_base=float(raw["voice_crossing_base"]),
         voice_crossing_per_step=float(raw["voice_crossing_per_step"]),
+        shared_crossing_cost=float(raw["shared_crossing_cost"]),
         part_collision_cost=float(raw["part_collision_cost"]),
         forbidden_degree_cost=float(raw["forbidden_degree_cost"]),
         cadence_bonus=float(raw["cadence_bonus"]),

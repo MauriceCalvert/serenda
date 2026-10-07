@@ -86,9 +86,12 @@ realised by a constraint solver rather than by a template.
 **The solver**
 
 - `episode_solver.py` — the facade over a diatonic second-order pathfinder.
-- `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve). The pair solve's
-  non-crossing veto covers the SEED too (`_crossed_seed_death`): a crossed seed has no path to
-  steer to, so it refuses the solve and the transform back-off carries on.
+- `solver_path.py` (single voice), `solver_pair.py` (the two-voice joint solve). The pair solve
+  PRICES a crossed or unison vertical between one player's two hands (`shared_crossing_cost`; L004
+  as amended 2026-10-07: a cost, keyboards only, never a veto) and counts it on the path
+  (`SolverResult.priced`); a crossed SEED, which has no path to steer to, is priced on every path.
+  The single-line solve prices its caller's `forbidden_degrees` (`forbidden_degree_cost`) the same
+  way.
 - `solver_pair_distinct.py` — the pair solve on a DISTINCT-BODY pair (stage M4): each vertical oriented by its
   own sounding pitches, and the COLLISION the solve PRICES (a joint unison after a joint unison, a unison held past
   the formation's bound; `part_collision_cost`, counted on the path as `SolverResult.priced`; `parks_on` for the

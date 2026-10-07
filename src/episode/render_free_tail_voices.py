@@ -356,8 +356,9 @@ def _free_tail_pair_voices(
 
     *collision_beats* (the formation's bound on a distinct-body pair, None on a shared one,
     `_EpisodeContext.collision_beats`) selects the pair solve's rules: a shared pair's
-    temporal non-crossing veto steers the directed tail around a crossing; a distinct
-    pair crosses freely under the collision veto (stage M4). `leader_is_above` / `follower_is_above`
+    crossing price steers the directed tail around a crossing; a distinct pair crosses
+    freely under the collision price (stage M4; both costs since 2026-10-07, the tail the
+    fewest-priced window). `leader_is_above` / `follower_is_above`
     are each line's side of the other, which the caller reads off the planned pair's
     orientation (`_EpisodeContext.is_above`, `Formation.partner_side`)."""
     # Each window tried, with the deaths the solver reported at it -- read only on a rejection.

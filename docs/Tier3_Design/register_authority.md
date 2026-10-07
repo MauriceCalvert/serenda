@@ -600,11 +600,13 @@ the-octave references. It is corpus-measurable before building (§8, M3) and ear
   windows are disjoint**; wherever two voices' windows legitimately overlap (pedal spans
   today, the norm above two voices), the guarantee is carried by the ledger's
   solver-obligation row + the solve's hard crossing veto + the emit postcondition (§4.2) —
-  never by a per-note side-guard. The interior freedoms (consonance ranking, line, contrary motion)
+  never by a per-note side-guard. (**Superseded 2026-10-07** for the episode solve, L004 as
+  amended: crossing between one player's hands is a COST, keyboards only -- the solve prices it,
+  the emit postcondition became a report, `src/episode/_readme.md`.) The interior freedoms (consonance ranking, line, contrary motion)
   are untouched: the script constrains WHERE, never WHAT.
 - **Postconditions throw.** Each span renderer asserts on exit: realized entry/exit within the
   planned window; the seam it just closed matches its ledger row. The pattern exists
-  (`_assert_no_episode_crossing` — the tree's one true proof gate); it becomes the norm
+  (`_assert_no_episode_crossing` — the tree's one true proof gate, a report since 2026-10-07); it becomes the norm
   (hygiene asserts, L021 idiom — they can only fire on a planner/renderer bug).
 - **The entry render-ahead search dies.** `_search_anchor_grid`'s grid-render-and-count-faults
   loop is replaced by placement by construction: the entry's octave comes from the script

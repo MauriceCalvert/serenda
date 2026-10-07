@@ -219,13 +219,15 @@ def solve_episode_pair(
     `solver_pinning`). The dissonance at a departed vertical is
     attributed to whichever voice attacks next (the resolver).
 
-    `enforce_no_cross` (default True, keyboard) prunes every crossed vertical
-    as an infeasible DP state, so the co-solve routes to a non-crossing path
-    when one exists -- steering, not repair (L030). The SEED vertical, both
-    lines' pinned first knots, has no path to steer to, so a crossed seed
-    refuses the solve outright (`_crossed_seed_death`). It is threaded False from a
+    `enforce_no_cross` (default True: one player's two hands, a keyboard) PRICES
+    every crossed or unison vertical (`shared_crossing_cost`, above every other
+    term) and counts it on the path -- a COST, never a veto (L004 as amended,
+    operator ruling 2026-10-07: "cost and only for keyboards") -- so the co-solve
+    routes to a non-crossing path when one exists and crosses only where none
+    does. The SEED vertical, both lines' pinned first knots, has no path to steer
+    to, so a crossed seed is priced on every path. It is threaded False from a
     distinct-body consort caller, where register inversion between independent
-    instruments is idiomatic and must not be vetoed.
+    players is texture and carries no price.
 
     A DISTINCT pair (stage M4, `episode.solver_pair_distinct`; *collision_beats* its
     formation's `collision_max_beats`, given exactly when `enforce_no_cross` is False):
@@ -389,14 +391,11 @@ def solve_episode_pair(
     f_seed: int = f_grid_pos[0].knot_pl
     assert l_seed is not None and f_seed is not None
     seed: PairState = (l_seed, l_seed, f_seed, f_seed)
-    seed_death: SolveDeath | None = _crossed_seed_death(
-        leader=leader, l_seed=l_seed, f_seed=f_seed, reg_off=reg_off,
-        onset=merged[0], beat=beat[0], enforce_no_cross=enforce_no_cross,
-    )
-    if seed_death is not None and infeasible_out is not None:
-        infeasible_out.append(seed_death)
-    if seed_death is not None:
-        return None
+    # The SEED vertical -- both lines' first knot, each a hard pin -- has no path to steer to, so a crossed seed is
+    # priced once on every path (L004 as amended 2026-10-07: a cost between one player's hands, never a veto). A seed
+    # UNISON is not priced: it was always admitted here, and the checker grades it a warning (#0325).
+    seed_crossed: bool = enforce_no_cross and is_crossed(
+        pos=l_seed, other_pos=f_seed + reg_off, pos_is_above=leader.is_above)
 
     # `_pl_to_degree` is a hot modular one-liner the inner DP walk calls per
     # state and per candidate (millions of times). The opening degree is fixed
@@ -420,9 +419,9 @@ def solve_episode_pair(
     pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
     # The PRICED texture faults on each state's best path (SolverResult.priced): the pick ranks fewest first.
     hit_map: list[dict[PairState, int]] = [{} for _ in range(n)]
-    cost_map[0][seed] = 0.0
+    cost_map[0][seed] = cfg.shared_crossing_cost if seed_crossed else 0.0
     pred_map[0][seed] = None
-    hit_map[0][seed] = 0
+    hit_map[0][seed] = int(seed_crossed)
 
     for p in range(1, n):
         o: Fraction = merged[p]
@@ -475,8 +474,6 @@ def solve_episode_pair(
         # transition counts against the first veto that fires; counting never feeds a veto,
         # cost or choice, so the solved path is byte-identical.
         n_spacing: int = 0
-        n_unison: int = 0
-        n_crossing: int = 0
         n_leader_repeat: int = 0
         n_follower_repeat: int = 0
         n_resolution: int = 0
@@ -498,34 +495,20 @@ def solve_episode_pair(
                 for f_c in f_cands:
                     f_dir: int = f_c - f_pv
 
-                    # --- HARD: spacing ceiling (HC2, #0059) + temporal
-                    # non-crossing (L004/#0318) + non-UNISON (L004/#0325). Register
-                    # distance in the realised frame; a crossed OR unison vertical is
-                    # infeasible on a shared-body keyboard pair -- pruning the DP
-                    # state lets the co-solve steer to a separated path if one exists
-                    # (not repair, L030). is_crossed excludes equality by design, so
-                    # a bare unison (l_c == f_c_reg) survives it and is pruned here in
-                    # its own right: the two voices collapsing onto one pitch is the
-                    # same two-voice-texture loss the crossing veto forbids. Both arms
-                    # are inert for a consort (enforce_no_cross=False), matching the
-                    # body-scoped checker (a distinct-body unison is not gated).
-                    # The three arms are evaluated in the original short-circuit order
-                    # (spacing, unison, crossing) and each counts its own veto for the
-                    # death report.
+                    # --- HARD: spacing ceiling (HC2, #0059), a hand's reach, in the
+                    # realised frame. PRICED, never pruned (operator ruling 2026-10-07; L004
+                    # as amended): a crossed OR unison vertical between one player's two hands
+                    # (L004/#0318, #0325: is_crossed excludes equality, so the unison is its
+                    # own arm; both the two-voice-texture loss), and a distinct pair's
+                    # COLLISION (the checker's part_collision). Each is a checker WARNING:
+                    # counted on the path and paid below, above every other term, so a path
+                    # carries one only where none avoids it.
                     f_c_reg: int = f_c + reg_off
                     if abs(l_c - f_c_reg) > cfg.max_spacing:
                         n_spacing += 1
                         continue
-                    if enforce_no_cross and l_c == f_c_reg:
-                        n_unison += 1
-                        continue
-                    if enforce_no_cross and is_crossed(
-                        pos=l_c, other_pos=f_c_reg, pos_is_above=leader.is_above,
-                    ):
-                        n_crossing += 1
-                        continue
-                    # A distinct pair's COLLISION is priced, never pruned (operator ruling 2026-10-07; the
-                    # checker's part_collision is a WARNING): counted on the path and paid below.
+                    crossed: bool = enforce_no_cross and (l_c == f_c_reg or is_crossed(
+                        pos=l_c, other_pos=f_c_reg, pos_is_above=leader.is_above))
                     collided: bool = not enforce_no_cross and collides(
                         p=p, state=st, unison_now=l_c == f_c_reg, joint_now=l_att and f_att,
                         onsets=merged, joint=joint, reg_off=reg_off, pred_map=pred_map,
@@ -536,23 +519,17 @@ def solve_episode_pair(
 
                     # Oriented vertical (lower voice up): consonance/perfect
                     # class is direction-sensitive, so measure from whichever
-                    # voice is the register bass to the voice above it. On a
-                    # shared pair the leader's register contract (is_above)
-                    # fixes the order (its crossed states are pruned above); on a
-                    # distinct pair each vertical by its own sounding pitches (M4 A1).
-                    if not enforce_no_cross:
-                        up_c_deg, lo_c_deg = oriented(
-                            leader_deg=l_c_deg, follower_deg=f_c_deg, leader_pl=l_c,
-                            follower_pl_reg=f_c_reg, leader_above=leader.is_above)
-                        up_pv_deg, lo_pv_deg = oriented(
-                            leader_deg=l_pv_deg, follower_deg=f_pv_deg, leader_pl=l_pv,
-                            follower_pl_reg=f_pv + reg_off, leader_above=leader.is_above)
-                    elif leader.is_above:
-                        up_c_deg, lo_c_deg = l_c_deg, f_c_deg
-                        up_pv_deg, lo_pv_deg = l_pv_deg, f_pv_deg
-                    else:
-                        up_c_deg, lo_c_deg = f_c_deg, l_c_deg
-                        up_pv_deg, lo_pv_deg = f_pv_deg, l_pv_deg
+                    # voice is the register bass to the voice above it: each
+                    # vertical by its own sounding pitches (M4 A1), a unison by the
+                    # part order (is_above). Where the pair does not cross this is the
+                    # leader's register contract exactly; a crossed vertical (priced
+                    # above) is judged by its real interval.
+                    up_c_deg, lo_c_deg = oriented(
+                        leader_deg=l_c_deg, follower_deg=f_c_deg, leader_pl=l_c,
+                        follower_pl_reg=f_c_reg, leader_above=leader.is_above)
+                    up_pv_deg, lo_pv_deg = oriented(
+                        leader_deg=l_pv_deg, follower_deg=f_pv_deg, leader_pl=l_pv,
+                        follower_pl_reg=f_pv + reg_off, leader_above=leader.is_above)
                     curr_iv: int = (up_c_deg - lo_c_deg) % 7
 
                     # --- HARD: anti-stasis / suspension license ---
@@ -653,7 +630,8 @@ def solve_episode_pair(
                             continue
 
                     # === SOFT COSTS ===
-                    c: float = base_cost + susp_chain + (cfg.part_collision_cost if collided else 0.0)
+                    c: float = (base_cost + susp_chain + (cfg.shared_crossing_cost if crossed else 0.0)
+                                + (cfg.part_collision_cost if collided else 0.0))
 
                     # Soft-knot pull (#0054): a deviating interior knot pays
                     # toward its skeleton pitch, so the solve keeps the
@@ -728,9 +706,8 @@ def solve_episode_pair(
                     ):
                         c += cfg.direct_perfect_cost
                     # Spacing depends only on the realised candidate pair; memoised.
-                    # (No crossing price: a shared pair's crossed states are pruned
-                    # above, where it was provably 0, and a distinct pair crosses
-                    # freely -- M4 A2, L004.)
+                    # (The crossing price is `shared_crossing_cost`, paid above; a
+                    # distinct pair crosses freely -- M4 A2, L004.)
                     gkey: tuple[int, int] = (l_c, f_c)
                     geom: float | None = geom_memo.get(gkey)
                     if geom is None:
@@ -781,7 +758,7 @@ def solve_episode_pair(
                     if ns not in curr_cost or c < curr_cost[ns]:
                         curr_cost[ns] = c
                         curr_pred[ns] = st
-                        curr_hit[ns] = hit_map[p - 1][st] + collided
+                        curr_hit[ns] = hit_map[p - 1][st] + crossed + collided
 
         # Beam prune
         if len(curr_cost) > cfg.beam_width:
@@ -804,7 +781,7 @@ def solve_episode_pair(
                             attacks=f_att, candidates=tuple(f_cands_base) if f_att else (),
                             sounding=sounding(cost_map[p - 1], 3)),
                     ),
-                    spacing=n_spacing, unison=n_unison, crossing=n_crossing,
+                    spacing=n_spacing,
                     leader_repeat=n_leader_repeat, follower_repeat=n_follower_repeat,
                     suspension_resolution=n_resolution, parallel_perfect=n_parallel,
                     similar_leap_to_perfect=n_similar, cadence_dissonance=n_cadence,
@@ -897,42 +874,6 @@ def solve_episode_pair(
     )
 
     return (leader_result, follower_result)
-
-
-def _crossed_seed_death(
-    *,
-    leader: PairVoiceInput,
-    l_seed: int,
-    f_seed: int,
-    reg_off: int,
-    onset: Fraction,
-    beat: str,
-    enforce_no_cross: bool,
-) -> SolveDeath | None:
-    """The death of a solve whose SEED vertical is crossed, or None when it is not.
-
-    The walk's non-crossing veto prunes a crossed TRANSITION, so it starts at the second merged
-    onset: the seed -- both lines' first knot, each a hard pin -- was never tested, and a crossed
-    seed was realised as it stood, although the follower's pre-seat
-    (`render_repetition_lines._seed_uncross`) leaves exactly such a residual crossing to this veto;
-    the emit gate caught the result (`render_finalise._assert_no_episode_crossing`, duetto Dm/1030
-    bar 8) and refused the whole piece. A seed has
-    no alternative candidate to steer to, so the veto here is a refusal of this solve -- the
-    transform back-off then tries its other pair, and a rep no pair realises is rejected naming
-    this death. Crossing only: a seed UNISON is not a crossing (`is_crossed`), the emit gate
-    passes it, and the checker grades it a warning (#0325); refusing it here would refuse pieces
-    that compose, a different contract from the steering unison veto of the walk."""
-    crossed: bool = enforce_no_cross and is_crossed(
-        pos=l_seed, other_pos=f_seed + reg_off, pos_is_above=leader.is_above,
-    )
-    if not crossed:
-        return None
-    return solve_death(
-        onset=onset, beat=beat, states=0,
-        voices=(VoiceAtDeath(attacks=True, candidates=(l_seed,), sounding=()),
-                VoiceAtDeath(attacks=True, candidates=(f_seed,), sounding=())),
-        crossing=1,
-    )
 
 
 def _voice_melodic_cost(

@@ -51,7 +51,7 @@ from counterpoint.episode_exchange import rank_seated
 from episode.render_grids_pitch import octave_carry
 from episode.render_exchange_interval import exchange_cs_options
 from episode.render_certified_context import (
-    clears_compass, clears_cross_rep, clears_crossing, cross_rep_fault_count,
+    clears_compass, clears_cross_rep, cross_rep_fault_count,
 )
 from episode.render_certified_rank import Missed, Priced, priced_faults, seat_or_miss
 from episode.render_certified_seams import _Vertical
@@ -192,18 +192,17 @@ def _certified_exchange_output(
                 result = _seat(subject=seated.subject, cs=cs_voice, frame=frame)
                 # The HARD gate, short-circuit in cost order: not the previous exchange rep (literal_repeat),
                 # sounds inside the compass as the grid will spell it (range, L003; the seat judged the one-key
-                # spelling), introduces no cross-rep masked_resolution / literal_repeat, AND never crosses the
-                # two voices (L004/#0318).
+                # spelling), AND introduces no cross-rep masked_resolution / literal_repeat.
                 if sig == prev_exchange_sig or not (
                     clears_compass(result=result, frame=frame, ctx=ctx)
                     and clears_cross_rep(
                         result=result, frame=frame, ctx=ctx, boundary=boundary,
                         prior_notes=prior_notes, base_count=base_cross_rep)
-                    and clears_crossing(result=result, frame=frame, ctx=ctx)
                 ):
                     continue
-                # Its warning faults -- the rep seams, every covered slot's chord, unison, part faults -- are
-                # a RANK, never a gate (`render_certified_rank`).
+                # Its warning faults -- the rep seams, every covered slot's chord, crossing and unison between
+                # one player's hands (L004 as amended), part faults -- are a RANK, never a gate
+                # (`render_certified_rank`).
                 faults: tuple[str, ...] | None = priced_faults(
                     result=result, frame=frame, sl=sl, ctx=ctx, prev_close=prev_close, prior_notes=prior_notes,
                     chords=True)

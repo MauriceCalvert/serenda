@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from checker.fault_cost import is_hard_kind
 from common.domain import Note
 from episode.render_certified_chord import unstated_slots
-from episode.render_certified_context import added_part_faults, unison_faults
+from episode.render_certified_context import added_part_faults, crossing_faults, unison_faults
 from episode.render_certified_seams import ENTRY_SEAM_KIND, seam_faults
 from episode.render_refusal import CarrierDecline
 from episode.render_repetition_frame import _RepFrame, _RepSlice
@@ -91,12 +91,14 @@ def priced_faults(
 ) -> tuple[str, ...] | None:
     """The warning faults seating *result* adds, one kind per hit: each rep seam it breaks (`seam_faults`: a parallel
     into either seam, an unlawful hand-over into the next stamp), each covered slot whose chord it leaves unstated where
-    the path owes the chord (*chords*; `unstated_slots`, chord_not_stated), each unison between one player's hands
-    (`unison_faults`), each new part fault between two players (`added_part_faults`). None when any is a kind the
-    checker files as an ERROR (`fault_cost.is_hard_kind`): that candidate is refused, never priced."""
+    the path owes the chord (*chords*; `unstated_slots`, chord_not_stated), each crossing or unison between one player's
+    hands (`crossing_faults`, `unison_faults`; L004 as amended: a cost, keyboards only), each new part fault between
+    two players (`added_part_faults`). None when any is a kind the checker files as an ERROR
+    (`fault_cost.is_hard_kind`): that candidate is refused, never priced."""
+    texture = (crossing_faults(result=result, frame=frame, ctx=ctx) + unison_faults(result=result, frame=frame, ctx=ctx)
+               + added_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes))
     kinds: tuple[str, ...] = tuple(
         seam_faults(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
         + [CHORD_KIND] * (unstated_slots(result=result, ctx=ctx, frame=frame, prior_notes=prior_notes) if chords else 0)
-        + [f.kind for f in unison_faults(result=result, frame=frame, ctx=ctx)]
-        + [f.kind for f in added_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes)])
+        + [f.kind for f in texture])
     return None if any(is_hard_kind(kind) for kind in kinds) else kinds

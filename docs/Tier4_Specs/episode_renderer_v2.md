@@ -382,7 +382,12 @@ may cross. Screened on duetti and inventions, seeds 1000-1039 in D minor, the dr
 (master `de4eef35e`, 240 pieces): Dm/1030 composes (0 errors), one composing piece moved --
 duetto Dm/1018 bar 5, 13 of 706 notes, the same geometry: its bass had opened on A4 over the
 soprano's F#4 and pushed the soprano to C6 -- and the other 238 are byte-identical. The pair
-solve's veto covers the seed too (`solver_pair._crossed_seed_death`).
+solve's veto covered the seed too (`solver_pair._crossed_seed_death`). **Since the operator's ruling of
+2026-10-07 (L004 as amended: crossing between one player's hands is a cost, keyboards only) nothing here
+refuses:** the pair solve prices a crossed or unison vertical, a crossed seed on every path
+(`shared_crossing_cost`, `SolverResult.priced`); the certified carriers rank a crossing
+(`render_certified_rank`); the emit gate is a report (`render_finalise.episode_texture_faults`); and a rep
+no path seats clean takes its best-ranked result (`src/episode/_readme.md`).
 
 ### 4.5 _grid_chord_context
 

@@ -35,7 +35,7 @@ from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
 from episode.render_carrier_frame import carrier_is_leader, register_frame
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, cross_rep_fault_count,
+    clears_cross_rep, cross_rep_fault_count,
 )
 from episode.render_certified_rank import Missed, Priced, better, priced_faults
 from episode.render_certified_seams import _Vertical
@@ -238,9 +238,10 @@ def _refusing_gate(
 ) -> str | None:
     """The first HARD gate a seat-clean candidate fails, or None when it clears them all, short-
     circuit in the selection's order: not a repeat of the previous rep (literal_repeat), no new
-    cross-rep masked_resolution / literal_repeat, no voice crossing. A parallel into a rep seam, an
-    unlawful hand-over, a unison, a collision or fusion between two players is no gate: each is a
-    WARNING kind, ranked (operator ruling 2026-10-07, `render_certified_rank.priced_faults`)."""
+    cross-rep masked_resolution / literal_repeat. A parallel into a rep seam, an unlawful hand-over,
+    a crossing or unison between one player's hands, a collision or fusion between two players is
+    no gate: each is a WARNING kind, ranked (operator ruling 2026-10-07; L004 as amended;
+    `render_certified_rank.priced_faults`)."""
     if _sig(seated.subject, seated.cs) == prev_exchange_sig:
         return "repeats the previous rep"
     result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
@@ -249,6 +250,4 @@ def _refusing_gate(
         base_count=base_cross_rep,
     ):
         return "new cross-rep fault"
-    if not clears_crossing(result=result, frame=frame, ctx=ctx):
-        return "voice crossing"
     return None

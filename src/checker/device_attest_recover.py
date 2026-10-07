@@ -136,7 +136,7 @@ def _leader_line_traded(
     The renderer hands the skeleton's upper line to the episode's planned follower
     (`EpisodeSpec.follower_voice`, the render context's `pair_other(lead_voice)`) at every repetition
     from `exchange_at` (`render_repetition_frame._build_rep_frame`) and keeps both voices in their
-    OWN registers, never crossing (`clears_crossing`) -- so the top voice never changes, and a test
+    OWN registers, a crossing ranked last (`crossing_faults`, a cost) -- so the top voice does not change, and a test
     of WHICH voice is on top (the first repair, 2026-09-22) can never pass. What does change is who
     sounds the line: the new leader attacks the line's opening degree (the skeleton's first, moved
     by the repetition's transposition) at the repetition's onset and leaves it in the skeleton's

@@ -9,8 +9,9 @@ leaves the voices exactly as far apart, so a vertical octave is a coincidence. I
 `invention C/1001` seats its exchange, sounds it, is error-clean, and `--publish` refused it.
 
 **The first repair read the trade as a change of which voice is ON TOP, and it could never pass.**
-The certified exchange keeps both voices in their own registers and refuses any candidate that
-crosses them (`render_certified_exchange.clears_crossing`), so the top voice never changes. Composed
+The certified exchange keeps both voices in their own registers and ranks any candidate that
+crosses them last (`render_certified_context.crossing_faults`, a cost since 2026-10-07), so the
+top voice does not change. Composed
 at `4680697a4` it still refused `invention C/1001` and newly refused the octave exchange of every
 duetto. What an octave exchange changes is WHO SOUNDS THE LINE: from `exchange_at` the other voice
 opens the leader's line. The fixtures below are the notes of those real pieces.

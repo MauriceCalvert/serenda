@@ -106,20 +106,20 @@ def _prep_pedal_win(
     sl: _RepSlice,
     lead: _LeaderLine,
     tracer: Tracer,
-) -> _LoopWin | None:
+) -> _LoopWin:
     """A dominant-prep rep: pair the solved leader with a held dominant pedal in the
     bass (Phase H item 4).
 
-    Returns None when that held pedal would CROSS the solo-solved leader. Unlike the
-    joint solve, this path never co-solves the two lines (`enforce_no_cross`): the
-    leader is solved blind to the pedal, against its own compass only, and the pedal
-    is seated at the lowest octave of the dominant that fits the follower's register
-    (`_pedal_anchor`). A fragment whose tessitura dips past that pedal would seat a
-    voice crossing no by-construction gate sees (only the emit gate `_assert_no_
-    episode_crossing` would, and it rejects the whole piece). So when the pedal does
-    not clear the leader, decline the pedal and let the caller fall through to the
-    joint solve -- a fully no-cross-constrained rep -- reducing prep reps on such
-    seeds rather than rejecting the piece (L004/#0318/#0015).
+    The win is PRICED (`SolverResult.priced` 1 on its leader result) when that held
+    pedal would CROSS the solo-solved leader, or a distinct pair's leader parks on it
+    (`_pedal_clears_leader`). Unlike the joint solve, this path never co-solves the
+    two lines: the leader is solved blind to the pedal, against its own compass only,
+    and the pedal is seated at the lowest octave of the dominant that fits the
+    follower's register (`_pedal_anchor`), so a fragment whose tessitura dips past
+    that pedal crosses it. Crossing is a cost, never a veto (L004 as amended, operator
+    ruling 2026-10-07): the caller tries the joint solve first and seats the priced
+    pedal only where that solve finds nothing, and the back-off ranks it with the rest
+    (L004/#0318/#0015).
 
     THE HOLD OWNS THE WHOLE STRETCH (operator ruling on #0465): the pedal is anchored at
     the ZONE's opening, never at this repetition's, so every rep of one build-up sounds
@@ -137,18 +137,18 @@ def _prep_pedal_win(
         scoring=ctx.scoring,
     )
     assert lead.result is not None
-    if not _pedal_clears_leader(
+    clears: bool = _pedal_clears_leader(
         ctx=ctx, frame=frame, sl=sl, lead=lead,
         pedal_degree=p_degree, pedal_octave=p_octave,
-    ):
-        return None
-    tracer.trace_decision(
-        f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1}: "
-        f"dominant pedal in voice {frame.follower_voice} "
-        f"(prep zone {zone_start}-{zone_end}, rep {r})"
     )
+    if clears:
+        tracer.trace_decision(
+            f"L2e Episode bar {int(frame.rep_onset / ctx.bar_length) + 1}: "
+            f"dominant pedal in voice {frame.follower_voice} "
+            f"(prep zone {zone_start}-{zone_end}, rep {r})"
+        )
     return _LoopWin(
-        leader_result=lead.result, follower_result=p_result,
+        leader_result=replace(lead.result, priced=int(not clears)), follower_result=p_result,
         leader_grid=lead.grid, follower_grid=p_grid,
         leader_seat=lead.seat, follower_seat=0,
         pedal_opening=(p_degree, p_octave),
@@ -318,19 +318,14 @@ def _transform_iteration(
                 path=f"transform {transforms}: leader solo solve", knots=lead.knots,
                 deaths=lead.deaths),
         )
+    pedal_win: _LoopWin | None = None
     if frame.is_prep_rep:
-        pedal_win: _LoopWin | None = _prep_pedal_win(
-            ctx=ctx, r=r, frame=frame, sl=sl, lead=lead, tracer=tracer,
-        )
-        # None = the pedal would cross the solo-solved leader; fall through to the
-        # joint solve below (enforce_no_cross), turning this into a non-pedal rep
-        # rather than seating a crossing the emit gate would reject (L004/#0318).
-        if pedal_win is not None:
-            return _LoopStep(
-                kind="break",
-                win=replace(pedal_win, transform_name=f"{transforms} (dominant pedal)"),
-                leader_seat=lead.seat,
-            )
+        pedal_win = replace(_prep_pedal_win(ctx=ctx, r=r, frame=frame, sl=sl, lead=lead, tracer=tracer),
+                            transform_name=f"{transforms} (dominant pedal)")
+        # A priced pedal (it crosses the solo-solved leader) waits: the joint solve below goes
+        # first, turning this into a non-pedal rep, and the pedal seats only where it finds nothing.
+        if pedal_win.leader_result.priced == 0:
+            return _LoopStep(kind="break", win=pedal_win, leader_seat=lead.seat)
     f_grid: TransformedGrid = _follower_rep_grid(
         base_durations=sl.lower_dur, transform=f_t,
         rep_onset=frame.rep_onset, rep_end=frame.rep_end, metre=ctx.metre,
@@ -361,7 +356,9 @@ def _transform_iteration(
         boundary=boundary, transforms=transforms, tracer=tracer,
     )
     if isinstance(pair, SolveDecline):
-        return _LoopStep(kind="carry", win=None, leader_seat=lead.seat, decline=pair)
+        # No joint win: the priced pedal, when this is a prep rep, is the step's win (the back-off ranks it).
+        return _LoopStep(kind="carry" if pedal_win is None else "break", win=pedal_win, leader_seat=lead.seat,
+                         decline=pair)
     win: _LoopWin = _LoopWin(
         leader_result=pair[0], follower_result=pair[1],
         leader_grid=lead.grid, follower_grid=f_grid,
