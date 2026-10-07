@@ -33,10 +33,15 @@ cadence_vocabulary:  sinfonias
 # episode figure", "goes round in circles"): from Bach's own runs in this slice of data/mined/nvoice/episode_sequences,
 # no two adjacent episodes alike, and the weave's march follows the planned roots (planner/episode_sequence_draw.py).
 episode_sequences:   wtc4
-# The FRAGEN episodes follow this Bach population's episode IDIOM (design_fortspinnung.md S8.5.2): a block of
-# data/mined/nvoice/episode_idiom/episode_idiom.yaml (answer delays and intervals, the next entry's rest, the
-# bass's seats and figures, the transform tiers, the return share), mined by tools/fortspinnung/episode_idiom_mine.py.
-episode_idiom:       wtc4
+# Every planned episode WALKS, following this Bach population's episode IDIOM (design_fortspinnung.md S8.13, approved
+# by his ear 2026-10-06, S8.13.14): two parts play sequenced runs of the certified complex over a constructed walking
+# bass, with a composed landing, in place of the march (src/weave/weave_walk_fill.py); an episode the walk cannot fill
+# refuses the subject. The population is a block of data/mined/nvoice/episode_idiom/episode_idiom.yaml (the next
+# entry's rest, the bass's seats and figures), mined by tools/fortspinnung/episode_idiom_mine.py. Absent: the march.
+# DARK (2026-10-07, design_fortspinnung.md S8.13.15): the engine is built and tested, but too many episodes have no
+# lawful walk -- fugue4 seeds 1-3 found no walkable subject in the pool, sinfonia C 2 none in 20 minutes -- and Bob
+# refused the one composed piece on three faults the walk introduced. Uncomment to walk; the march plays meanwhile.
+# episode_idiom:     wtc4
 opening_octave:      4
 exordium:            four_part_exposition
 consort:             harpsichord4_woven

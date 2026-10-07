@@ -1,0 +1,74 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet).
+
+"""One STEP of the walk's search (output/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R3-R5).
+
+- ``state_key``: the DP STATE -- everything a later law reads: the last notes (a half bar and its seat), the current
+  bar's first seat (GS2), its step-step turns and circles (N1, the contour law), and whether it has its leap (N3). Two
+  paths in one state have the same future, so a dead end is explored once.
+- ``checked``: a half bar passes the VERIFIED LIST on the notes it touches (one bar back: every listed kind's reach),
+  and the engine's own spelling (``weave_alteration.sounded``) moves no note, the walk's or the runs' (R3).
+- ``prev_bass``: the foundation's last note before the episode, the line's context (the join reads it).
+"""
+from collections.abc import Sequence
+from fractions import Fraction
+
+from common.domain import Note
+from theory.grid_harmony import degree_of_pc
+from weave.weave_alteration import sounded
+from weave.weave_note import Placed
+from weave.weave_walk_contour import LEAP_STEPS, circles, step_turns
+from weave.weave_walk_frame import Frame
+from weave.weave_walk_seat import POSITIONS, BassNote, as_notes, pitch_of
+
+_STATE_NOTES: int = 5
+WALK_ROLE: str = "walk"
+
+
+def state_key(fr: Frame, line: Sequence[BassNote]) -> tuple:
+    """The DP state of *line* (module docstring)."""
+    if not line:
+        return ()
+    u: int = fr.bar_index(line[-1].onset)
+    in_bar: list[BassNote] = [n for n in line if fr.bar_index(n.onset) == u]
+    first: int = len(line) - len(in_bar)
+    turns: int = sum(1 for i in step_turns([n.pos for n in line]) if i >= first)
+    circ: int = sum(1 for i in circles([n.pitch for n in line]) if i >= first)
+    leap: bool = any(abs(b.pos - a.pos) >= LEAP_STEPS for a, b in zip(line[max(0, first - 1):], line[first:]))
+    return tuple(n.pitch for n in line[-_STATE_NOTES:]), in_bar[0].pitch if in_bar else None, turns, circ, leap
+
+
+def as_placed(fr: Frame, line: Sequence[BassNote]) -> list[Placed]:
+    return [Placed(pitch=n.pitch, onset=n.onset, duration=n.duration, voice=fr.foundation,
+                   degree=degree_of_pc(pc=n.pitch % 12, key=fr.cx.key), role=WALK_ROLE, prov=f"walk.{i}",  # lawcheck: L028 a pitch class
+                   local_key=fr.cx.key) for i, n in enumerate(line)]
+
+
+def unmoved(fr: Frame, runs: list[Placed], line: Sequence[BassNote], uppers: Sequence[Note]) -> bool:
+    """The engine's spelling of the runs and *line* together moves no note (R3): every walk note sounds where the walk
+    put it and every run note as the runs alone sound it (*uppers*) -- the cross-voice suppression may not reach."""
+    heard = sounded(block=runs + as_placed(fr, line), grid=fr.plan.harmonic_grid)
+    if [p.pitch for p in heard if p.role == WALK_ROLE] != [n.pitch for n in line]:
+        return False
+    alone: dict[tuple[int, Fraction], int] = {(n.voice, n.onset): n.pitch for n in uppers}
+    return all(alone[(p.voice, p.onset)] == p.pitch for p in heard if p.role != WALK_ROLE)
+
+
+def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: list[Placed],
+            uppers: Sequence[Note]) -> bool:
+    """*new* after *bass* passes the verified list on the notes it touches, and the spelling (module docstring)."""
+    lo: Fraction = new[0].onset - fr.bar
+    window: list[Note] = [n for n in list(fr.before) + list(uppers) + list(fr.after) if n.onset + n.duration > lo]
+    hist: list[Note] = [n for n in as_notes(fr, bass) if n.onset + n.duration > lo]
+    if fr.reader.added(as_notes(fr, new), window + hist):
+        return False
+    return unmoved(fr, runs, list(bass) + list(new), uppers)
+
+
+def prev_bass(fr: Frame) -> list[BassNote]:
+    """The foundation's last note before the episode as a walk note, or nothing where it is not on the scale."""
+    prior: list[Note] = [n for n in fr.before if n.voice == fr.foundation]
+    if not prior:
+        return []
+    n: Note = max(prior, key=lambda m: m.onset)
+    pos: int | None = next((p for p in range(POSITIONS) if pitch_of(fr, p, n.onset) == n.pitch), None)
+    return [] if pos is None else [BassNote(pos, n.pitch, n.onset, n.duration)]

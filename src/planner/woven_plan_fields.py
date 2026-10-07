@@ -43,6 +43,7 @@ WOVEN_READERS: dict[str, str] = {
     "FormalPlan.episodes": "weave.weaver", "FormalPlan.cadences": "driver_weave", "FormalPlan.arc": "weave.weaver",
     "FormalPlan.harmonic_grid": "weave.weaver", "FormalPlan.owner_schedule": "driver_outputs",
     "FormalPlan.presence_rests": "weave.weaver", "FormalPlan.march_follows_plan": "weave.weave_complex",
+    "FormalPlan.episode_idiom": "weave.weave_realise",
     "FormalPlan.part_homes": "driver_weave",
     "DramaturgicArc.tension_curve": "driver_pipeline", "DramaturgicArc.register_apex": "weave.weaver",
     "EntrySpec.bar": "weave.weaver_search_steps", "EntrySpec.local_key": "weave.weaver_station",
@@ -96,7 +97,6 @@ RESOLVER_DEFAULTS: dict[str, object] = {"ResolvedBrief.cell_source": "mined", "R
 
 # "Class.field" -> the ruling a populated value awaits (spec S7's pending list, plus the dead fields S12 names).
 PENDING_FIELDS: dict[str, PendingField] = {
-    "FormalPlan.episode_idiom": PendingField("S1a", None, "routed for the FRAGEN pass, which S1a stopped (design S8.7): unread until the FRAGEN redesign"),
     "FormalPlan.coverage_validated": PendingField("S12", None, _DEAD),
     "FormalPlan.rotation_owners": PendingField("R10", None, "a hard per-turn owner (R10/R18)"),
     "DramaturgicArc.climax_bar": PendingField("R11", None, "arc.climax_bar has no consumer"),

@@ -6,9 +6,9 @@ data):
 - ``episode_sequences:`` -- the slice of data/mined/nvoice/episode_sequences each episode draws its sequence step from
   (``planner.episode_sequence_draw``, 2026-10-03);
 - ``episode_idiom:`` -- the Bach POPULATION block of data/mined/nvoice/episode_idiom/episode_idiom.yaml whose idiom
-  the FRAGEN episodes follow (answer delays and intervals, the next entry's rest, the seat table and reach, the bass's
-  figure order and borrowing, the transform tiers, the return share; design_fortspinnung.md S8.5.2). Routed to the
-  plan (``FormalPlan.episode_idiom``) and unread: the FRAGEN pass that would read it stopped at S1a (design S8.7).
+  the FRAGEN episodes follow (design_fortspinnung.md S8.5.2). Routed to the plan (``FormalPlan.episode_idiom``), where
+  it is the WALKING-BASS switch: a plan naming one walks every planned episode (``weave.weave_walk_fill``, design
+  S8.13, approved by his ear S8.13.14), reading the population's rest, seat table and bass figures; none, the march.
 
 Both default to "": a genre without them is byte-identical. Defensive: external data, so a non-string throws.
 """

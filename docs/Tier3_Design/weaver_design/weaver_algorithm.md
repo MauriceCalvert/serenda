@@ -558,6 +558,8 @@ weave_realise.realise_notes            driver entry: cx = complex_from_scoring; 
        │         └─ inversion_candidates  → weave_entry.entry_notes (inverted S)
        └─ weaver._demud                  post-assembly muddy-bass lift
   └─ grammar_rest_pass                   register-graded fragmentation (Step 4)
+  └─ weave_walk_record.walked_body       a plan naming an episode_idiom: every planned episode WALKS (sec 6.4);
+                                         an episode it cannot fill refuses the subject (None)
   └─ gate_faults @ cx.compass            final full-surface gate (refuse on any hard fault)
 
 parts:    weave_parts (WeaveParts, weave_parts, TESSITURA_ROLES — the parts top to bottom, the first
@@ -575,6 +577,10 @@ tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal
 deploy:   weave_march (copy_notes, episode_notes, march_notes — a model marched into notes, and WHO holds)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)
 keys:     weaver_key (level_for_key, entry_orders, entry_breaths)
+walk:     weave_walk_fill (the pass, the splice) · weave_walk_record (the record) · weave_walk_episode (verify once)
+          · weave_walk_plans (upper plans, the node budget) · weave_walk_search (the walk) · weave_walk_frame(_build)
+          · weave_walk_half / _reach / _laws / _somewhere / _contour / _against / _seat / _step / _faults / _idiom
+          · weave_run_runs / _rank / _admit / _place / _window / _landing (the two run parts; sec 6.4)
 support:  weave_dwell (dwell_candidates, dwell_lane, support_side — its side by cx.parts)
           weave_support (support_order — WHICH tessitura role holds; the march maps it onto its part)
           weave_note (last_pitches — each voice's reach into its own line)
@@ -868,6 +874,25 @@ by index, a lower index higher). A model some copy of which no
 voice can support at this chunk is **refused** (`march_notes` returns `None`) and `march_candidates`
 never yields it. `episode_notes` is the same copy loop with the roles GIVEN — the certification
 tables' and the demonstrations' path, unchanged.
+
+### 6.4 Walking-bass episodes (`weave_walk_*`, `weave_run_*`; design_fortspinnung.md S8.13, approved by his ear S8.13.14)
+
+On a plan naming an `episode_idiom` population (`FormalPlan.episode_idiom`; DARK: no shipped genre names one since
+2026-10-07 -- fugue4 `wtc4` and sinfonia `sinfonias` carry it commented out, design_fortspinnung.md S8.13.15), the
+search still marches every gap as above -- the march is what the search assembles against -- but once the rest pass has
+breathed the surface, `weave_walk_fill.walk_episodes` REFILLS every planned episode in plan order: its march notes go
+(only the march's: planned material sounding into the episode, a stretto follower's tail, stays and is composed
+around), and two run parts play sequenced RUNS of the certified complex -- a half-bar window of two of its lines,
+prime or inverted, two laps a bar at the plan's copy levels, kin bar to bar, NEW then least-used cells across the piece
+-- with a composed LANDING (the last run's first-beat cell fragmented over three beats, a crotchet approach tone; the
+next entry's part rests as the idiom says), over a constructed WALK in the foundation: a seat on the planned root or
+third each half bar and three of Bach's mined connector quavers, under the walk laws (N1-N4, the circle, GS1-GS4,
+against the fixed uppers), found depth-first in rank order inside C's reachable set and verified once against both
+neighbours (a fault there asserts: every verified kind is a construction law). A four-part weave rests its third upper
+part through the episode. The record (`weave_walk_record`) drops the replaced march notes' edits and spelling rows and
+records each episode's notes, owned by `EpisodeOwner`. An episode with no admissible runs, landing and walk, or whose
+search spends `WALK_NODE_BUDGET` nodes, is PLAN-EMPTY: `realise_notes` returns None and the driver substitutes the next
+pool subject, as for any refusal -- the march is never kept (his "fallbacks are illegal", 2026-10-05).
 
 ---
 

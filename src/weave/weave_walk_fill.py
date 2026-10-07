@@ -1,0 +1,76 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet).
+
+"""The WALKING-BASS EPISODES of a woven body (output/fortspinnung/design_fortspinnung.md S8.13, approved by his ear
+S8.13.14): on a plan whose genre names an ``episode_idiom:`` population (``FormalPlan.episode_idiom``), every PLANNED episode is
+refilled, in plan order, once the weave has placed the entries and interior cadences and the rest pass has breathed
+the surface -- two run parts playing sequenced runs of the certified complex over a constructed walking bass, with a
+composed landing, replacing the march there. Each episode is framed on the surface as it then stands (an earlier
+walked episode is its context), and the piece's run memory carries from episode to episode.
+
+The splice: every MARCH note the woven surface starts inside the episode [start, end) goes; everything else stands
+whole -- a part's earlier material, and planned material sounding on into the episode (a stretto follower's tail,
+``weaver_search_steps.overhang``), which the episode composes around as fixed context (each part begins where its own
+material ends). The ear-approved prototype replaced every note starting there, the follower's tail included (fugue4
+C 1 bar 19, found porting it, S8.13.15).
+
+An episode whose admissible set is empty, or whose search exhausts its stated node budget, is PLAN-EMPTY: the whole
+fill refuses (None) and the weave refuses the subject, which the driver answers by substituting the next pool subject
+(S8.13.5, S8.5.9). No episode keeps the march (fallbacks are illegal, operator 2026-10-05).
+"""
+import logging
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.domain import FormalPlan, Note
+from common.domain_realisation import MarchOwner
+from weave.weave_complex import WeaveComplex
+from weave.weave_note import Placed, to_notes
+from weave.weave_run_rank import RunMemory
+from weave.weave_walk_episode import EpisodeFill, compose_episode
+from weave.weave_walk_frame import episode_window
+from weave.weave_walk_frame_build import frame_for
+
+_logger: logging.Logger = logging.getLogger(__name__)
+Window = tuple[Fraction, Fraction]
+
+
+@dataclass(frozen=True)
+class WalkFill:
+    """The walked surface, the (part, onset) of every march note it replaced, each episode's window and its notes as
+    drawn (the record's spelling rows)."""
+    surface: tuple[Placed, ...]
+    replaced: frozenset[tuple[int, Fraction]]
+    windows: tuple[Window, ...]
+    drawn: tuple[tuple[Placed, ...], ...]
+
+
+def replaced_march(p: Placed, window: Window) -> bool:
+    """*p* is a march note starting inside *window*: the notes an episode replaces."""
+    return isinstance(p.owner, MarchOwner) and window[0] <= p.onset < window[1]
+
+
+def walk_episodes(*, cx: WeaveComplex, plan: FormalPlan, surface: list[Placed], spans: tuple[Window, ...],
+                  close: tuple[Note, ...] = ()) -> WalkFill | None:
+    """Every planned episode of *plan* walked over the rested *surface* (module docstring), or None (PLAN-EMPTY). The
+    final cadence's notes (*close*) are context only: the last episode's aim and its next span."""
+    memory = RunMemory()
+    bar = Fraction(cx.metre[0], cx.metre[1])
+    replaced: set[tuple[int, Fraction]] = set()
+    windows: list[Window] = []
+    drawn: list[tuple[Placed, ...]] = []
+    for index, ep in enumerate(plan.episodes):
+        window: Window = episode_window(ep, bar)
+        kept: list[Placed] = [p for p in surface if not replaced_march(p, window)]
+        fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(close), spans=spans)
+        fill: EpisodeFill | None = compose_episode(fr, memory)
+        if fill is None:
+            _logger.info("weave: walking-bass episode bar %d x%d (%s) is PLAN-EMPTY for this subject -- refused",
+                         ep.start_bar, ep.bars, ep.from_key)
+            return None
+        _logger.info("weave: %s", fill.trace)
+        replaced |= {(p.voice, p.onset) for p in surface if replaced_march(p, window)}
+        surface = sorted(kept + list(fill.sounded), key=lambda p: (p.onset, p.voice, p.pitch))
+        memory = fill.memory
+        windows.append(window)
+        drawn.append(fill.drawn)
+    return WalkFill(surface=tuple(surface), replaced=frozenset(replaced), windows=tuple(windows), drawn=tuple(drawn))

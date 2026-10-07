@@ -47,6 +47,12 @@ pool -- a plan-mirror sweep, a census, an ad hoc script -- and look before start
 .venv\Scripts\python.exe tools\machine_lock.py run --label "plan-mirror sweep" -- .venv\Scripts\python.exe <script> <args ...>
 ```
 
+**Stopping a compose stops its WORKER too.** `tools/compose.py` composes each seed in a pool worker (a
+`python.exe ... --multiprocessing-fork` child whose command line names `parent_pid=<the compose's pid>`, not the
+checkout), so killing the compose -- or a `timeout`, or a shell loop around it -- leaves the worker composing on
+(2026-10-07: ten such orphans ran for up to an hour beside a re-sweep). Kill the children whose `parent_pid` is the
+process you stopped, and nothing else (another session's pool has its own parent).
+
 **Seed convention for auditions:** one piece, a fresh seed **starting at 1000**
 per new piece; **keep the same seed while iterating** on that piece so before/after
 is apples-to-apples.

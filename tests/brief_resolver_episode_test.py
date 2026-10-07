@@ -1,7 +1,7 @@
 """The woven EPISODE keys (``brief.brief_resolver_episode``): ``episode_sequences`` and ``episode_idiom`` are names and
-nothing else at the resolver -- a non-string is refused, absence is "" -- and a woven genre's ``episode_idiom`` rides
-the brief and the model's spans onto its plan (``FormalPlan.episode_idiom``, design_fortspinnung.md S8.5.2), where the
-FRAGEN pass would read it (stopped at S1a, design S8.7)."""
+nothing else at the resolver -- a non-string is refused, absence is "" -- and a woven genre's ``episode_idiom``, where
+it names one, rides the brief and the model's spans onto its plan (``FormalPlan.episode_idiom``, design_fortspinnung.md
+S8.5.2), where it switches the walking-bass episodes on (``weave.weave_walk_fill``, design S8.13)."""
 import pytest
 
 from brief.brief_resolver_episode import resolve_episode_idiom, resolve_episode_sequences
@@ -27,5 +27,4 @@ def check_a_woven_genre_routes_its_idiom_block_onto_its_plan(genre: str) -> None
     found = woven_plan(genre, 1)
     if found is None:
         pytest.skip(f"{genre} is not woven")
-    assert found.spun.brief.episode_idiom, f"{genre}: a woven genre names its episode_idiom block"
     assert found.spun.plan.episode_idiom == found.spun.brief.episode_idiom

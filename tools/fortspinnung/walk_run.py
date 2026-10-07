@@ -1,9 +1,16 @@
-# lawcheck: M008 a prototype for the ear (analysis tool, operator ruling 2026-08-18): the dry run and the compose
-"""The walking-bass-under-a-block prototype (design_fortspinnung.md S8.13.6): DRY RUN over the S8.12 captures, or a
-COMPOSE of one piece with every planned episode replaced (runs + landing + walk), the rest of the pipeline unchanged.
+# lawcheck: M008 a measurement tool (analysis tool, operator ruling 2026-08-18): one capture, one per-episode read
+"""The walking-bass episodes MEASURED on the engine (output/fortspinnung/design_fortspinnung.md S8.13.15).
 
-  .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py dryrun <capture dir> <out json> [--workers 7]
-  .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py compose <genre> <home key> <seed> <out dir>
+CAPTURE composes a piece in-process up to the walk -- the first subject the weave assembles -- and pickles the walk's
+inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned
+episode of each capture with the engine (``weave.weave_walk_episode``) under a node budget, splicing each filled one as
+the engine does, but -- unlike the engine, which refuses the subject at the first PLAN-EMPTY episode -- reading every
+episode: OK, EMPTY (no admissible runs, landing and walk) or BUDGET (the search spent the budget), its nodes and
+seconds, and the walk's P2 reads. ``walk_report.py`` prints the result.
+
+  .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py capture <genre> <home key> <seed> <out.pkl>
+  .venv\\Scripts\\python.exe tools\\machine_lock.py run --label "walk dryrun" -- ^
+      .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py dryrun <capture dir> <out dir> [--workers 16]
 """
 from __future__ import annotations
 
@@ -12,120 +19,117 @@ import json
 import pickle
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from fractions import Fraction
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "tools"))
-sys.path.insert(0, str(HERE))
-from walk_bass import BassNote  # noqa: E402
-from walk_episode import Outcome, compose_episode, splice  # noqa: E402
-from walk_frame import HALF, QUAVER, Frame, frame_for  # noqa: E402
-from walk_laws import circles  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from weave import weave_realise  # noqa: E402
+from weave.weave_note import Placed, to_notes  # noqa: E402
+from weave.weave_run_rank import RunMemory  # noqa: E402
+from weave.weave_search_budget import SearchBudget  # noqa: E402
+from weave.weave_walk_contour import circles  # noqa: E402
+from weave.weave_walk_episode import compose_episode  # noqa: E402
+from weave.weave_walk_fill import replaced_march  # noqa: E402
+from weave.weave_walk_frame import episode_window  # noqa: E402
+from weave.weave_walk_frame_build import frame_for  # noqa: E402
+from weave.weave_walk_plans import WALK_NODE_BUDGET  # noqa: E402
+
+_STEP: int = 2
+_LEAP: int = 5
 
 
-def _walk_stats(fr: Frame, bass: list[BassNote]) -> dict:
-    """P2's reads on one episode's walk."""
-    ivs = [abs(b.pitch - a.pitch) for a, b in zip(bass, bass[1:])]
-    quavers = sum(1 for n in bass if n.duration == QUAVER) / max(1, len(bass))
-    by_half: dict[int, list[BassNote]] = {}
-    for n in bass:
-        by_half.setdefault(int((n.onset - fr.halves[0]) // HALF), []).append(n)
-    back = sum(1 for h, ns in by_half.items() if h + 1 in by_half and abs(by_half[h + 1][0].pitch - ns[0].pitch) <= 2)
-    circ = circles([n.pitch for n in bass])
-    return {"notes": len(bass), "quaver_share": round(quavers, 2),
-            "steps": round(sum(1 for i in ivs if 0 < i <= 2) / max(1, len(ivs)), 2),
-            "leaps4": sum(1 for i in ivs if i >= 5), "repeats": sum(1 for i in ivs if i == 0),
-            "circles": len(circ), "seat_within_step_of_previous": round(back / max(1, len(by_half) - 1), 2),
-            "range": (min(n.pitch for n in bass), max(n.pitch for n in bass)) if bass else None}
+def _walk_reads(walk: list[Placed]) -> dict:
+    """P2's reads on one episode's walk (S8.13.6)."""
+    ivs = [abs(b.pitch - a.pitch) for a, b in zip(walk, walk[1:])]
+    return {"notes": len(walk), "steps": round(sum(1 for i in ivs if 0 < i <= _STEP) / max(1, len(ivs)), 2),
+            "leaps4": sum(1 for i in ivs if i >= _LEAP), "repeats": sum(1 for i in ivs if i == 0),
+            "circles": len(circles([n.pitch for n in walk])), "range": (min(n.pitch for n in walk),
+                                                                         max(n.pitch for n in walk))}
 
 
-def _record(fr: Frame, out: Outcome) -> dict:
-    return {"bar": fr.ep.start_bar, "bars": fr.ep.bars, "key": fr.ep.from_key, "step": fr.ep.sequence_step,
-            "status": out.status, "nodes": out.nodes, "seconds": round(out.seconds, 1),
-            "verify": sorted({f[0] for f in out.verify}), "spelling_moved": out.spelling_moved,
-            "runs": [{"window": str(r.spec.window), "lines": r.spec.lines, "inv": r.spec.inv, "level": r.spec.level,
-                      "rank": [str(x) for x in r.key[:3]]} for r in out.runs],
-            "walk": _walk_stats(fr, out.bass) if out.bass else None}
+def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], nodes: int):
+    cx, plan = d["cx"], d["plan"]
+    ep = plan.episodes[index]
+    kept = [p for p in surface if not replaced_march(p, episode_window(ep, Fraction(cx.metre[0], cx.metre[1])))]
+    fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(d["close"]), spans=d["spans"])
+    budget = SearchBudget(nodes=nodes)
+    t0 = time.time()
+    fill = compose_episode(fr, memory, budget)
+    status = "OK" if fill is not None else "BUDGET" if budget.nodes < 0 else "EMPTY"
+    walk = sorted((p for p in fill.sounded if p.voice == fr.foundation), key=lambda p: p.onset) if fill else []
+    rec = {"bar": ep.start_bar, "bars": ep.bars, "key": ep.from_key, "step": ep.sequence_step,
+           "progression": list(ep.harmonic_progression), "status": status, "nodes": nodes - budget.nodes,
+           "seconds": round(time.time() - t0, 1), "trace": fill.trace if fill else "",
+           "walk": _walk_reads(walk) if walk else None}
+    if fill is None:
+        return rec, memory, surface
+    return rec, fill.memory, sorted(kept + list(fill.sounded), key=lambda p: (p.onset, p.voice, p.pitch))
 
 
-def dry_piece(path: str) -> dict:
-    d = pickle.load(open(path, "rb"))
-    genre = Path(path).stem.rsplit("_", 2)[0]
-    memory: dict = {}
-    recs = []
+def dry_piece(args: tuple[str, int]) -> dict:
+    path, nodes = args
+    d = pickle.loads(Path(path).read_bytes())
+    memory, surface, recs = RunMemory(), list(d["surface"]), []
     t0 = time.time()
     for i in range(len(d["plan"].episodes)):
-        fr = frame_for(d, i, genre)
-        out = compose_episode(fr, memory, i)
-        recs.append(_record(fr, out))
-        if out.status == "OK":
-            d["notes"] = splice(d["notes"], fr, out.notes)
+        rec, memory, surface = _episode(d, i, memory, surface, nodes)
+        recs.append(rec)
     return {"piece": Path(path).stem, "seconds": round(time.time() - t0, 1), "episodes": recs}
 
 
-def dryrun(capture: Path, out: Path, workers: int) -> None:
-    paths = [str(p) for p in sorted(capture.glob("*.pkl"))]
+def dryrun(capture: Path, out: Path, workers: int, nodes: int) -> None:
+    """Every capture's episodes, one JSON per piece in *out* written as the piece completes (a worker that dies loses
+    only its piece), skipping a piece already there (a rerun resumes)."""
+    out.mkdir(parents=True, exist_ok=True)
+    todo = [(str(p), nodes) for p in sorted(capture.glob("*.pkl")) if not (out / f"{p.stem}.json").exists()]
     t0 = time.time()
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        pieces = list(pool.map(dry_piece, paths))
-    out.write_text(json.dumps({"seconds": round(time.time() - t0, 1), "pieces": pieces}, indent=1))
-    print(f"{len(pieces)} pieces in {time.time() - t0:.0f}s -> {out}")
+    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1) as pool:   # a fresh process per piece
+        for done in as_completed([pool.submit(dry_piece, job) for job in todo]):
+            piece = done.result()
+            (out / f"{piece['piece']}.json").write_text(json.dumps(dict(piece, budget=nodes), indent=1))
+            print(f"{piece['piece']}: {piece['seconds']} s", flush=True)
+    print(f"{len(todo)} pieces in {time.time() - t0:.0f}s -> {out}")
 
 
-def compose_piece(genre: str, key: str, seed: int, out_dir: Path) -> None:
+def capture(genre: str, key: str, seed: int, out: Path) -> None:
     import compose
     import compose_run
     from compose_brief_args import brief_dict_from_args
-    from weave import weave_realise
-    original = weave_realise.realise_notes
 
-    def walked(**kwargs):
-        result = original(**kwargs)
-        if result is None:
-            return None
-        d = dict(kwargs, notes=result[0])
-        memory: dict = {}
-        for i in range(len(d["plan"].episodes)):
-            fr = frame_for(d, i, genre)
-            got = compose_episode(fr, memory, i)
-            line = _record(fr, got)
-            print(f"WALK episode bar {fr.ep.start_bar} x{fr.ep.bars}: {got.status} runs "
-                  f"{[(r['window'], r['lines'], r['inv']) for r in line['runs']]} walk {line['walk']} "
-                  f"verify {line['verify']} {line['seconds']}s", flush=True)
-            if got.status == "OK":
-                d["notes"] = splice(d["notes"], fr, got.notes)
-        return (d["notes"], *result[1:])
+    def captured(*, cx, plan, surface, record, spans, close):
+        out.write_bytes(pickle.dumps({"cx": cx, "plan": plan, "surface": surface, "spans": spans, "close": close}))
+        print(f"captured {out}", flush=True)
+        raise SystemExit(0)
 
-    weave_realise.realise_notes = walked
+    weave_realise.walked_body = captured
     args = compose._build_parser().parse_args(
-        ["--genre", genre, "--home-key", key, "--seed", str(seed), "--out", str(out_dir)])
+        ["--genre", genre, "--home-key", key, "--seed", str(seed), "--out", str(out.parent / f"{out.stem}_scratch")])
     args.annotate = compose_run._resolve_annotate(annotate=args.annotate, publish=args.publish)
-    task = compose_run._SeedTask(
-        brief_dict=brief_dict_from_args(args), seed=seed, out=args.out, tempo=args.tempo, bars=args.bars,
-        humanise=None if args.mechanical else args.humanise, annotate=args.annotate, pdf=args.pdf)
-    print(compose_run._compose_seed(task).row)
+    task = compose_run._SeedTask(brief_dict=brief_dict_from_args(args), seed=seed, out=args.out, tempo=args.tempo,
+                                 bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf)
+    compose_run._compose_seed(task)
+    assert False, f"{genre} {key} {seed}: the piece composed without reaching the walk -- its genre names no episode_idiom"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="mode", required=True)
-    dr = sub.add_parser("dryrun")
-    dr.add_argument("capture", type=Path)
-    dr.add_argument("out", type=Path)
-    dr.add_argument("--workers", type=int, default=7)
-    cp = sub.add_parser("compose")
+    cp = sub.add_parser("capture")
     cp.add_argument("genre")
     cp.add_argument("key")
     cp.add_argument("seed", type=int)
     cp.add_argument("out", type=Path)
+    dr = sub.add_parser("dryrun")
+    dr.add_argument("capture", type=Path)
+    dr.add_argument("out", type=Path)
+    dr.add_argument("--workers", type=int, default=16)
+    dr.add_argument("--budget", type=int, default=WALK_NODE_BUDGET)
     a = ap.parse_args()
-    if a.mode == "dryrun":
-        dryrun(a.capture, a.out, a.workers)
+    if a.mode == "capture":
+        capture(a.genre, a.key, a.seed, a.out)
     else:
-        compose_piece(a.genre, a.key, a.seed, a.out)
+        dryrun(a.capture, a.out, a.workers, a.budget)
 
 
 if __name__ == "__main__":

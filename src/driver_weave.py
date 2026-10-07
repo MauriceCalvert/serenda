@@ -104,7 +104,8 @@ def _weave_body_substituting(
         planned: bool = own is not None or attempt == first
         woven = weave_realise.realise_notes(
             pair=pair, scoring=scoring, plan=own, homes=homes,
-            stamps=interior_stamps(plan=own, brief=brief, scoring=scoring)) if planned else None
+            stamps=interior_stamps(plan=own, brief=brief, scoring=scoring),
+            close=final_close(plan=own, brief=brief, scoring=scoring)) if planned else None
         if woven is None:
             _logger.info("weave: draw_offset %d (subject %s) refused", attempt, pair.source_stem)
             refused.add(material)
@@ -186,6 +187,16 @@ def interior_stamps(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring)
         f"key journey keeps arrivals out of it (journey_bounds), so the plan and the weave disagree")
     return tuple(woven_stamp(bar=c.bar, bars=c.bars, notes=cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring),
                              metre=brief.metre, key=c.local_key) for c in interior)
+
+
+def final_close(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> tuple[Note, ...]:
+    """The plan's FINAL cadence as the cadence stage will stamp it (``cadence_notes``: plan-time facts only), handed to
+    a plan whose episodes WALK (``FormalPlan.episode_idiom``, ``weave.weave_walk_fill``) as its last episode's aim and
+    context (design_fortspinnung.md S8.13.15). Empty for every other plan, whose weave never reads past the body."""
+    if not plan.episode_idiom:
+        return ()
+    return tuple(n for c in plan.cadences if c.bar > plan.body_bars
+                 for n in cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring))
 
 
 def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) -> FormalPlan:

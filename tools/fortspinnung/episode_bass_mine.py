@@ -52,8 +52,8 @@ EIGHTH = Fraction(1, 8)
 WINDOW = Fraction(1, 2)           # the figure window: four quavers (a half bar of 2/2 or 4/4, a bar of 2/4)
 FIGURE_METRES = ((2, 2), (4, 4), (2, 4))
 DIMINISHED = ("diminished", "halfdim7", "dim7")   # tHarmony qualities built on a diminished triad
-MOTION = {0: "same", 1: "up step", 2: "up step", 3: "up 3rd", 4: "up 3rd", 5: "up 4th", 6: "tritone", 7: "down 4th",
-          8: "down 3rd", 9: "down 3rd", 10: "down step", 11: "down step"}
+# The root-motion names the figure keys use: ONE table, the engine's (the walk reads these keys).
+from weave.weave_walk_idiom import MOTION  # noqa: E402
 MEMBERS = ("root", "third", "fifth", "seventh", "other")
 _MOV = """SELECT m.ID, w.catalog, w.catalog_number, m.title, m.time_num, m.time_den, m.origin_tick, f.ppq, m.key,
        w.work_key, (SELECT COUNT(*) FROM tMovementMetre mm WHERE mm.movement = m.ID)

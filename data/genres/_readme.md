@@ -239,7 +239,11 @@ fine-tuning knobs, and `draw_chord_quality` (an imitative genre's grid draws its
 mined table, as the prelude's does; set by no preset until each genre's ear A/B is heard, #0384), and
 `episode_sequences` (the woven fugue4 / organ_trio / trio_sonata, 2026-10-03: every episode a sequence whose step is
 drawn from that slice of `data/mined/nvoice/episode_sequences`, no two adjacent alike, the weave's march following
-the planned roots, `src/planner/episode_sequence_draw.py`; absent, the parity march as before). Shipped presets also set keys this page does not detail -- `intricacy`,
+the planned roots, `src/planner/episode_sequence_draw.py`; absent, the parity march as before). `episode_idiom`
+(design_fortspinnung.md S8.13; DARK since 2026-10-07: fugue4 and sinfonia carry it commented out, S8.13.15): a population of
+`data/mined/nvoice/episode_idiom/episode_idiom.yaml`; naming one makes every planned episode WALK -- two parts play
+sequenced runs of the certified complex over a constructed walking bass, in place of the march
+(`src/weave/weave_walk_fill.py`); an episode it cannot fill refuses the subject. Absent, the march. Shipped presets also set keys this page does not detail -- `intricacy`,
 `subject_rhythm_source`, `confirm_key_seams`, `register_slice`, `body_max_root_run`, `metre_exclude`,
 `invertible` and the `duetto:` block; `src/brief/brief_keys.py` names the reader of each. Add a key
 only with a source-checked reason, and add it to its reader's set in `brief_keys.py` or the load

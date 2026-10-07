@@ -38,6 +38,7 @@ from weave.weave_rest_pass import grammar_rest_pass
 from weave.weave_stamp import WovenStamp, stamp_spans
 from weave.weaver import weave
 from weave.weave_veto import veto_faults
+from weave.weave_walk_record import walked_body
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -64,7 +65,7 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
 
 def realise_notes(
     *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan, homes: PartHomes,
-    stamps: tuple[WovenStamp, ...] = (),
+    stamps: tuple[WovenStamp, ...] = (), close: tuple[Note, ...] = (),
 ) -> tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord] | None:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
     grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
@@ -75,7 +76,8 @@ def realise_notes(
     refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
     itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
     plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL). ````stamps`` are the plan's interior
-    cadences (``weave_stamp``), placed by the weave and returned in the surface."""
+    cadences (``weave_stamp``), placed by the weave and returned in the surface; ``close`` the final cadence's notes,
+    read (never placed) by a plan whose episodes walk, as its last episode's aim (``driver_weave.final_close``)."""
     cx = complex_from_scoring(pair=pair, scoring=scoring, homes=homes)
     _warn_perforations(cx=cx, plan=plan)
     body: WovenBody | None = _raw_surface(cx=cx, plan=plan, stamps=stamps)
@@ -84,6 +86,12 @@ def realise_notes(
     # The placed interior cadences ride in the surface, never clipped (weave_rest_pass): the breaths and the gate judge
     # the texture that sounds, and the cadence stage stamps only the final.
     woven = grammar_rest_pass(cx=cx, placed=body.surface)
+    record: WovenRecord = woven_record(body=body, rested=woven, plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]))
+    if plan.episode_idiom:  # every planned episode WALKS (design_fortspinnung.md S8.13): runs over a walking bass
+        walked = walked_body(cx=cx, plan=plan, surface=woven, record=record, spans=stamp_spans(stamps), close=close)
+        if walked is None:  # an episode PLAN-EMPTY for this subject: the honest refuse (S8.13.5), the next subject drawn
+            return None
+        woven, record = walked
     faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,   # the block gate's
                          relaxed=relaxed_kinds(), cadences=stamp_spans(stamps))
     assert not faults, (
@@ -102,5 +110,4 @@ def realise_notes(
         _logger.info("weave: a drawn part's body median leaves its home window %s -- refused (his R16)", drift)
         return None
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
-    return to_notes(woven, cx.key), body.strettos, woven_record(body=body, rested=woven, plan=plan, bar=Fraction(
-        cx.metre[0], cx.metre[1]))
+    return to_notes(woven, cx.key), body.strettos, record

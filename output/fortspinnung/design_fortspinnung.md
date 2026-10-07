@@ -1892,3 +1892,120 @@ scales), thinning run parts, the trios (dry run 11/30, 5/8), and 3-bar search ti
 **Next (his call on order):** (1) the ENGINE -- the prototype's construction (`tools/fortspinnung/walk_*`) moved into
 the weave as the planned episodes' filling for fugue4 and the sinfonia, replacing the march there, with its tests;
 (2) search time on 3-bar episodes (his "tens of seconds"); (3) the trios.
+
+#### 8.13.15 The engine port (2026-10-06/07; his order item 1, the prompt "port the APPROVED FRAGEN episode texture")
+
+**What moved.** The prototype's construction (`tools/fortspinnung/walk_{frame,runs,laws,bass,episode}.py`, deleted) is
+now 23 technique-named weave modules, each under M008: the pass and its splice `weave_walk_fill`, the record
+`weave_walk_record`, verify-once `weave_walk_episode`, the upper plans and the node budget `weave_walk_plans`, the walk
+search `weave_walk_search` (+ `_step`: the DP state, the half-bar verify and spelling), the frame `weave_walk_frame` /
+`_frame_build`, the half bar and its rank `weave_walk_half`, C's reachable set and the figure supply `weave_walk_reach`,
+the laws `weave_walk_laws` / `_somewhere` (GS1-GS4) / `_contour` (N1, N2, N4, the circle) / `_against` (against the
+fixed uppers), seats and spelling `weave_walk_seat`, the verified list `weave_walk_faults`, the mined idiom
+`weave_walk_idiom`; and the run parts `weave_run_{window,place,admit,rank,runs,landing}`. `weave_realise.realise_notes`
+calls the pass after the rest pass and before the final gate (`weave_walk_record.walked_body`), so the gate, the veto,
+the leading-tone check and his R16 home check all judge the walked surface. The record keeps its contract: the
+replaced march notes' edits and spelling rows leave it, each episode's notes enter as one spelling row, owned by
+`EpisodeOwner`; the composed piece's attestation carries no breach the walk could cause (no unrecorded edit, no
+re-spelling, no added note). `tools/fortspinnung/walk_run.py` is now the engine's measurement tool (`capture` a piece's
+walk inputs; `dryrun` every episode with its status, nodes and seconds), `walk_report.py` its report.
+
+**The switch is the genre's `episode_idiom:`** (a data decision, M009/M010). A dedicated `episode_walk:` key was built
+first and reverted: `ResolvedBrief` stands at the M008 cap (80 statements) and a field is a statement. The existing
+key already says what the walk needs ("the FRAGEN episodes follow this Bach population's idiom") and was unread
+(`PendingField`, since S8.7), so naming a population now MEANS the episodes walk: fugue4 `wtc4`, sinfonia `sinfonias`.
+organ_trio and trio_sonata dropped the line they named (unread, so byte-identical): the walk there is his item (3).
+
+**Port equivalence** (a harness ran the prototype and the engine on the same frames, episode by episode, each chain
+spliced on its own successes; fugue4 C 1-2, sinfonia C 1-2, 27 episodes): identical notes and identical verdicts
+(OK / EMPTY / guard) on every episode but two, both explained by the defect below; the chains rejoin after them.
+
+**Found porting: the prototype deleted planned notes** (fugue4 C 1 bar 19, fugue4 C 2 bar 22). Its splice dropped every
+note the woven surface STARTS inside the episode window -- including an ENTRY's notes that run on into it (a stretto
+follower's tail, `weaver_search_steps.overhang`). The approved `WALK*_fugue4_C_1` bar 19 walked only because the
+subject's tail was gone. The engine replaces only MARCH notes; planned material inside the window stays and is fixed
+context (`weave_walk_frame_build`: each part begins where its own material ends). With the tail kept, fugue4 C 1 bar 19
+has no lawful filling.
+
+**Found porting: the last episode had no aim.** The final cadence is stamped after the weave, so an episode ending the
+body was composed with no next span and no aim; the first engine piece whose last episode walked (sinfonia C 1, bar 20)
+met the close in parallel fifths (G6/C4 -> D6/G2, the checker's warning at bar 22). The prototype never walked a last
+episode (both approved pieces kept the march there). Fixed at source: the final close is rendered from plan-time facts
+only (`cadence_notes`), so `driver_weave.final_close` hands it to a walking plan's weave (`realise_notes(close=...)`) as
+the last episode's next span -- its aim and its verify context, never placed.
+
+**Found by the dry run: the LEAD-IN escaped every check** (the verify assertion fired, fugue4 C 4 bar 23: parallel
+octaves C6/C2 -> B5/B1 between the soprano and the walk's first two notes). The lead-in -- the partial half bar from
+where the foundation's own material ends to its first seat (here after a stretto tail ending mid-beat) -- was passed to
+every check as HISTORY: `checked` subtracted its faults as the context's and `metric_ok` read only faults from the seat
+on. Same code in the prototype. Fixed at source: the lead-in is new material of its first half bar, to the laws and to
+the verified list (`weave_walk_search`, `weave_walk_half`). With it, R3 in full (S8.13.9: the engine's spelling may move
+NO note -- the prototype compared only the walk's own; `weave_walk_step.unmoved` now compares the runs too, and verify
+asserts it). Neither moves the delivered sinfonia C 1 (recomposed, byte-identical).
+
+**The node budget** (`weave_walk_plans.WALK_NODE_BUDGET = 600`, the prototype's guard, now a stated bound on
+`weave_search_budget.SearchBudget`): one node per upper plan tried and per half-bar candidate of a walk. The OK
+episodes measured spent 4-542 nodes (fugue4 median 19); an episode past 600 costs 35-85 s and is
+refused like an empty one. Search time is his next item (2); the bound is its baseline, measured below.
+
+**The figure width** (`weave_walk_reach.FIGURES_TRIED = 120`): the prototype tried the first 120 of the 177 pooled
+figures (all 84 Bach wrote twice or more, then singletons ordered by their offsets). Kept, stated, so the port
+reproduces the approved renders; its tail is arbitrary among singletons and is the search-time item's to revisit.
+
+**The unfillable episode -- measured, then decided.** The design's answer (S8.13.5) is PLAN-EMPTY: an episode with no
+admissible runs, landing and walk refuses the subject and the driver substitutes the next; his ruling forbids keeping
+the march (S8.1, "the march is no backstop"). Measured before choosing, on fugue4 and the sinfonia, seeds 1-6:
+
+- **Per episode** (`walk_run.py dryrun` over the first subject each seed's weave assembles, every episode read even
+  past an EMPTY one; `output/fragen/walk_port/dryrun/`, `dryrun_report.txt`; PARTIAL: six of the twelve pieces --
+  fugue4 C 1-4 and C 6, sinfonia C 1 -- the other six, long sinfonia pieces with 5-9-bar episodes, were stopped after
+  40 minutes; the tool resumes them): 25 of 43 episodes walk (58%). fugue4: 21 OK, 4 EMPTY, 12 at the 600-node
+  BUDGET (every 3- and 4-bar episode at risk; the OK ones spent up to 542 nodes, median 19); no fugue4 piece walks all
+  its episodes. sinfonia C 1: 4 of 6 (bars 8 and 20 EMPTY). The walks step .35 (S8.13.6 registered .40-.60), 0
+  repeated notes, at most one circle a walk. Seconds per piece 14-369.
+- **The causes, diagnosed** (none a port defect; each reproduces in the prototype): (1) the LANDING when both run
+  parts land -- the foundation states the next entry, so neither run part rests, and both fragment their first-beat
+  cells by the same steps: parallel perfects and beat octaves by construction (sinfonia C 1 bar 8: of ~70 landing
+  candidates 42+ refused so, the rest on harmony); (2) the walk's laws intersecting EMPTY on a plan that holds one
+  chord a bar (sinfonia C 1 bar 20, V/V | V: GS3's one direction over the held chord with GS1, GS2 and N3 leaves the
+  second half bar no lawful figure -- 1 node a plan) -- subject-dependent, not structural: a later subject walked it;
+  (3) the node budget on long episodes (4-9 bars: fugue4 C 2 bars 10 and 15, sinfonia C 2's 9-bar episode), whose
+  upper plans multiply bar by bar; (4) a planned stretto tail inside the window (fugue4 C 1 bar 19).
+- **Per compose** (the real engine path, the refusal policy, BLAS-capped, three at a time beside his re-sweep; capped
+  at 20 minutes): sinfonia C 1 COMPOSED in 126 s, its 17th subject walking all six episodes (16 refused: 14 by the
+  weave, 2 PLAN-EMPTY), 0 errors, 6 warnings; sinfonia C 2 did not compose within 20 minutes (44 subjects refused);
+  fugue4 C 1, C 2, C 3 FAILED -- the pool exhausted after 416, 595 and 415 s: of 36-37 subjects only 2-3 a seed pass
+  the weave at all, and every one of those reaches a PLAN-EMPTY episode (fugue4 C 2: bars 10 and 15, the 4-bar
+  episodes). The remaining seeds were stopped once the answer was plain. (The march-filled composes take 30-120 s.)
+
+**Decision (unattended under his goal "make sensible decisions", the rule registered before the composes ran): the
+walk lands DARK.** A seed that cannot compose fails the registered rule (every seed composes within 20 minutes, else
+dark), and three of four fugue seeds cannot -- no subject in the pool both weaves and walks. Keeping the march where
+the walk fails is the fallback his ruling forbids; switching the walk on would make fugue4 uncomposable. So the engine
+lands complete -- 23 modules, the record, 40 tests, the measurement tool -- and the genre files carry the switch
+commented out (`# episode_idiom: wtc4`, `# episode_idiom: sinfonias`): the march plays, byte-identical to master (12
+of 12 `.note` files: fugue4, sinfonia, invention, organ_trio, trio_sonata, duetto, seeds 1-2), and the walk is one
+uncommented line away. HIS QUESTION (asked in the report, not blocking): keep it dark until the walk fills every
+episode, or rule otherwise.
+
+**Bob, blind, on the one engine piece that composed** (sinfonia C 1, fully walked; `WALKPORT_sinfonia_C_1.mid` in
+`d:\downloads\serenda\fragen_walk\` with a README): NOT FIT. Against his reads of the approved renders (S8.13.10-13):
+INHERITED -- the C-major bar four times (bars 3, 4, 16, 19: the plan's replayed last third, S31), the crowded entry
+bars 7, 10, 19, a unison at bar 4; ALREADY KNOWN -- "nobody leads" in a walked episode (11-12; S8.13.13's "everyone
+busy"); NEW, the walk's -- (a) bar 20: the LAST episode's lapped run with the walk lapping under it moves all three
+parts up a step as one block, twice (parallel 7ths and 9ths); (b) bar 21: its landing arrives dissonance into
+dissonance before the close; (c) bar 14: a walked seat on the third of V doubles the leading tone the flute sounds
+(D#3 with D#5). (a) and (b) are the first last-episode walk anyone has heard (the approved pieces kept the march
+there); (c) is a law the walk lacks (no seat on a raised pitch class an upper part sounds). Recorded as the next
+design round's inputs, not patched here (the walk is dark, and each changes the approved construction).
+
+**Checker warnings the walk cannot see.** Two of the piece's six warnings sit inside walked episodes (bar 6 parallel
+fifths, bar 11 parallel octaves) though every checker kind is a walk law: the BREATH pass (`playability.breath.
+apply_breaths`, after the body) shortens a wind part's note to open a rest (the run's C6, 3/16 -> 3/32) and the
+checker then pairs the verticals across that rest. Downstream of the weave, the same for a march; recorded, not the
+walk's.
+
+**What the next design must answer** (his order: the search time; then this list): the STEPWISE walk (S8.13.13 item
+1) -- the laws' empty intersections are leap-driven; the LANDING when both run parts land (contrary motion, or one
+part holding); the LAST episode into the final close (Bob's bar 20-21); the doubled leading tone; long episodes
+(4-9 bars) and the search budget; fugue4's pool (2-3 weave-admissible subjects of 37 a seed leave the walk no room).

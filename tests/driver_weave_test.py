@@ -12,6 +12,7 @@ stretto, and a second record for one entry, are refused.
 """
 import dataclasses
 from fractions import Fraction
+from types import SimpleNamespace
 
 import pytest
 
@@ -146,13 +147,14 @@ def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: Generated
     redraws = iter(draws[1:])
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: next(redraws))
 
-    def realise(*, pair, scoring, plan, homes, stamps):
+    def realise(*, pair, scoring, plan, homes, stamps, close):
         woven.append((pair, plan))
         return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
             if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     # No real plan here: the interior stamps record the plan they were stamped from.
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: stamped.append(plan) or ())
+    monkeypatch.setattr(driver_weave, "final_close", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
     played, plan, strettos, _record = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=_replan(planned), pair=draws[0], scoring=None, model=None,
@@ -213,11 +215,12 @@ def _run_refusing(monkeypatch, draws, plays, replan):
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer, it=iter(draws[1:]): next(it))
     woven: list[GeneratedSubjectPair] = []
 
-    def realise(*, pair, scoring, plan, homes, stamps):
+    def realise(*, pair, scoring, plan, homes, stamps, close):
         woven.append(pair)
         return ([], (), _NO_RECORD) if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
+    monkeypatch.setattr(driver_weave, "final_close", lambda *, plan, brief, scoring: ())
     played, plan, _s, _r = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=replan, pair=draws[0], scoring=None, model=None,
         all_notes=[], tracer=_Lines())
@@ -261,8 +264,9 @@ def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.
     note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
     deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan, homes, stamps: ([note], deployed, _NO_RECORD))
+                        lambda *, pair, scoring, plan, homes, stamps, close: ([note], deployed, _NO_RECORD))
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
+    monkeypatch.setattr(driver_weave, "final_close", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
     all_notes: list[Note] = []
     played, _plan, strettos, _record = driver_weave._weave_body_substituting(
@@ -285,6 +289,11 @@ def _plan(entries: list[EntrySpec]) -> FormalPlan:
         entries=entries, episodes=[], cadences=[],
         arc=DramaturgicArc(climax_bar=1, tension_curve=[0.5] * 12, register_apex={}),
         harmonic_grid=HarmonicGrid(slots=()), coverage_validated=True)
+
+
+def check_a_plan_that_walks_no_episode_renders_no_final_close() -> None:
+    # The final close reaches only a plan whose episodes walk (its last episode's aim); every other plan reads none.
+    assert driver_weave.final_close(plan=SimpleNamespace(episode_idiom=""), brief=None, scoring=None) == ()
 
 
 def check_sounded_strettos_writes_the_parts_onto_the_planned_stretto_entry() -> None:
@@ -328,13 +337,14 @@ def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitu
     monkeypatch.setattr(driver_weave, "_draw_pair", lambda *, model, brief, tracer: plays)
     given: list[PartHomes] = []
 
-    def realise(*, pair, scoring, plan, homes, stamps):
+    def realise(*, pair, scoring, plan, homes, stamps, close):
         given.append(homes)
         return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
             if pair is plays else None
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes", realise)
     # No plan here: the loop's interior stamps (965c40c0a) read none -- a continuous genre's, empty.
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
+    monkeypatch.setattr(driver_weave, "final_close", lambda *, plan, brief, scoring: ())
     tracer: _Lines = _Lines()
     driver_weave._weave_body_substituting(brief=_Brief(seed=7), plan=_Named("homed", part_homes=drawn), first=0,
                                           replan=_replan([]), pair=first, scoring=None, model=None, all_notes=[],
@@ -386,8 +396,9 @@ def check_the_loop_starts_at_the_first_plannable_offset(monkeypatch) -> None:
     monkeypatch.setattr(driver_weave, "_draw_pair",
                         lambda *, model, brief, tracer: asked.append(brief.draw_offset) or at3)
     monkeypatch.setattr(driver_weave.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan, homes, stamps: ([], (), _NO_RECORD) if pair is at3 else None)
+                        lambda *, pair, scoring, plan, homes, stamps, close: ([], (), _NO_RECORD) if pair is at3 else None)
     monkeypatch.setattr(driver_weave, "interior_stamps", lambda *, plan, brief, scoring: ())
+    monkeypatch.setattr(driver_weave, "final_close", lambda *, plan, brief, scoring: ())
     played, plan, _s, _r = driver_weave._weave_body_substituting(
         brief=_Brief(seed=7), plan=_Named("offset 2 plan"), first=2, replan=_replan([]), pair=at2, scoring=None, model=None,
         all_notes=[], tracer=_Lines())
