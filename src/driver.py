@@ -26,7 +26,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from common.constants import CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS
+from common.constants import (
+    CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS, PIECE_CADENCE_SPAN_PREFIX,
+)
 from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
@@ -99,11 +101,15 @@ from accompany.accompany_stage import accompany_parts
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[Fraction, Fraction], ...]:
-    """[lo, hi) onset spans owned by a verbatim retrieved cadence gesture (real Bach, not engine
-    output) -- the breath pass leaves these untouched."""
-    return tuple(
-        ((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None)
+def _breath_exempt_spans(*, plan: FormalPlan, spans: list[PieceSpan], bl: Fraction,
+                         ) -> tuple[tuple[Fraction, Fraction], ...]:
+    """[lo, hi) onset spans the breath pass leaves untouched: every verbatim retrieved cadence gesture (real Bach,
+    with its own phrasing) and every span the checker holds to the CADENCE standard (a planned cadence's window,
+    ``PIECE_CADENCE_SPAN_PREFIX``, template or retrieved) -- a breath clipped there can part a dissonance from its
+    stepwise resolution, which the checker then reads unprepared, an ERROR inside a cadence (trio_sonata C 10 bar 16:
+    the flute's breath on the C6 seventh of a stamped cadence; plan_fidelity_spec.md S35)."""
+    return tuple(sorted({((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None}
+                        | {(s.start, s.end) for s in spans if s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)}))
 
 
 def _render_body_stages(
@@ -415,11 +421,12 @@ def compose(
     # returned byte-identical. Runs on the FINAL stream (body + cadences +
     # episodes) BEFORE the gate/scorer and the writers, so the checker and the
     # .note both see the breathed line.
-    # A verbatim retrieved cadence carries its own phrasing and rests, so the breath pass leaves it
-    # untouched (chopping it mangles the resolution and can halve a stamped 32nd to an off-grid 1/64).
+    # A cadence is never breathed inside: a verbatim retrieved one carries its own phrasing and rests (chopping it
+    # mangles the resolution and can halve a stamped 32nd to an off-grid 1/64), and in any cadence window a clipped
+    # dissonance loses its resolution and becomes a checker ERROR (S35).
     pre_breath: list[Note] = all_notes
     all_notes = apply_breaths(
-        all_notes, scoring, exempt_spans=_retrieved_cadence_spans(plan=plan, bl=bl))
+        all_notes, scoring, exempt_spans=_breath_exempt_spans(plan=plan, spans=spans, bl=bl))
     tracer.trace_render_total(total_notes=len(all_notes))
     # Plan fidelity (plan_fidelity_spec.md S7): every planned fact of a woven piece against the final notes, each
     # breach TRACED (report mode: nothing asserts until the operator rules R1-R23; the notes are untouched).

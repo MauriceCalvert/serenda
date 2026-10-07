@@ -47,7 +47,9 @@ def apply_breaths(
 
     `exempt_spans` are [lo, hi) onset ranges the pass never chops -- a verbatim retrieved cadence
     gesture, which is real Bach with its OWN written phrasing and rests: inserting an engine breath
-    into it both mangles the resolution and can halve a stamped 32nd into an off-grid 1/64 (D008).
+    into it both mangles the resolution and can halve a stamped 32nd into an off-grid 1/64 (D008);
+    and every planned cadence window, where a clipped dissonance loses its stepwise resolution and the
+    checker reads it unprepared, an ERROR there (``driver._breath_exempt_spans``, plan_fidelity_spec.md S35).
     Empty for every keyboard/other-genre call, so those stay byte-identical."""
     caps: dict = scoring.voice_capabilities()
     by_voice: dict[int, list[Note]] = {}

@@ -1538,3 +1538,83 @@ alone 53-106 s (trio_sonata C 18 346 s -> 80 s). Every piece now composes alone 
 attempt and its helpers split to `driver_weave_attempt` and the pool sizes to `tools/compose_workers` (M008); the
 publish path walks on all 16. The scheduler terminates its workers the moment the answer is known (Python 3.14's
 `terminate_workers`), so an attempt past the winner is never waited for.
+
+## 34. The weave's sub-gates at the block gate's own standard (2026-10-07; his "out of the rut" rulings, survey S3 item 1)
+
+**Measured first (a scratch probe on organ_trio C 18, which walks 37 substitutes; no source change).** The woven
+refusals are not where survey S3 item 1 guessed. The baseline's refusals are dominated by `Unplaceable` proofs (organ
+trio 199, trio sonata 371, fugue4 36 over the census): a FIXED station whose candidate stream is EMPTY before any gate,
+mostly the bar-4 trade statement and the bar-8 inversion. A statement station is empty when `_levels` is: its level
+fails `weave_entry.level_feasible`, the TABLE check that the home-order statement at that level is clean. In C 18 358
+of 1,064 level checks failed; of the 213 distinct unclean levels, 197 (92%) failed ONLY on `masked_resolution`,
+`exposed_second_over_sustain` or `unprepared_dissonance` -- the kinds the weave's own block gate ADMITS off an interior
+cadence (`weave_gate.relaxed_kinds`, S20) and the checker rates silent or a warning there; 16 involved a parallel
+perfect; seating never failed. The table judges a level by a standard STRICTER than the gate that will place it. Every
+certified table in the weave does (`weaver_tables` orbit, `weave_displace`, `weave_episode` x2, `weave_stretto`
+stretto table, `weave_entry` level and answer repair), and so do the in-situ tones the survey named
+(`weave_dwell._lawful`, `weave_free._held`, `weave_stamp_chord._first_clean`), which also judge the WHOLE block
+absolutely: a fault the block's moving parts already hold refuses every candidate tone.
+
+**S34 design (one mechanism).** `weave_gate` states the block standard once and every sub-gate reads it:
+- `table_clean(notes, metre, compass)`: an ABSTRACT table (onset 0, no place in the piece) is clean at the block
+  standard OFF a cadence -- the relaxed kinds admitted; the placed block is then judged by the block gate with the
+  plan's real cadence spans, which refuse those kinds inside a cadence as before.
+- `adds_fault(before, after, metre, compass, cadences)`: an in-situ tone is judged by the faults it ADDS to its
+  block at the block standard under the plan's cadence spans -- carried on the complex (`WeaveComplex.cadences`, set
+  by the weaver from the stamps, as `rests` and `apex` are).
+Untouched: the canon gates (canons are dropped), the prototype `weave_plan`, `weave_realise`'s final gate (the FRAGEN
+walk session is splitting it; the woven veto, S3 item 3, follows it), and the demud and rest-pass edits (already judged
+by what they ADD). `parallel_perfect` stays hard here: it is S3 item 2, a ranking change of its own.
+
+**Registered prediction (the census against `base_cs`, same library).** invention byte-identical; every woven piece
+may move (the tables reorder candidates and the answer repair may change; the level table now admits ~92% more of its
+failed levels). Unplaceable proofs fall by at least half per genre; refused substitutes per piece fall (fugue4 median
+3, organ trio 7, trio sonata 12.5); the relaxed kinds rise per 100 notes but stay inside Bach's (sinfonias 1.92 masked
+/ 1.46 unprepared / 0.61 exposed per 100 notes through this gate); 0 errors (the compose's own verdict); the four
+seeds whose FORM the planner refuses still refuse. Bob grades a few seeds (BLOCKER / FLAW / TASTE): no new BLOCKER
+class. Hard stops: an invention moving; a compose error; a BLOCKER class absent from the baseline's reads.
+
+**S34 result: REFUTED on magnitude (census `output/fragen/s34` against `base_cs`; not committed).** The walk collapsed as
+predicted -- refused substitutes per piece median 3 / 7 / 12.5 -> 0 / 0 / 0 (fugue4 / organ trio / trio sonata),
+Unplaceable proofs 36 / 199 / 371 -> 3 / 1 / 5, the drawn subject plays in 40 of 54 pieces, the census 537 s -> 263 s;
+invention identical; the same five refusals. But the relaxed kinds did NOT stay inside Bach's: per 100 notes
+(`check_piece_cli`, all pairs) masked_resolution 0.95 / 0.96 / 0.88 -> 5.50 / 4.44 / 3.65 (Bach's sinfonias 1.92),
+exposed_second_over_sustain 0.17 / 0.11 / 0.17 -> 1.34 / 1.41 / 1.10 (Bach 0.61); unprepared_dissonance 0.40 / 0.91 /
+0.71 (Bach 1.46). The strict tables were the PREFERENCE that steered the search to clean material; made free, the
+relaxed kinds are written wholesale. Ruling (b) says a warning is a COST the search RANKS -- not a veto, and not free.
+And one compose error appeared (trio_sonata C 10 bar 16, 2 x unprepared_dissonance in a cadence window): NOT the
+weave's -- the woven surface is clean there (probed); the BREATH pass (`playability.breath`) took the flute's breath on
+the C6 seventh of the bar-16 cadence (an eighth, the run's longest carrier), clipping it to a sixteenth, so its
+step-down resolution to B5 is no longer contiguous and the checker reads it unprepared. The breath exempts only
+RETRIEVED cadences (`driver._retrieved_cadence_spans`); the woven interior cadences are template-stamped, as is every
+non-final cadence of the shared cadence stage. Pre-existing; S34 made the subject reachable.
+
+**Next, in order.** S35: the breath pass never edits inside a span the checker holds to the cadence standard (every
+planned cadence window, retrieved or template), on its own. S34b: the sub-gates RANK -- each table and each in-situ
+tone offers its strict-clean candidates first and its relaxed-only ones after (the cost ranked, never a veto), so
+material the strict tables chose is still chosen first and the relaxed is the backstop that keeps a station
+placeable.
+
+## 35. The breath never edits inside a cadence window (2026-10-07; surfaced by S34)
+
+**Cause (S34 result above).** `playability.breath` takes a wind part's breath on the run's longest carrier and exempts
+only RETRIEVED cadence gestures (`driver._retrieved_cadence_spans`). Inside a planned cadence's window -- where the
+checker holds the cadence-scoped kinds to ERROR -- a breath on a dissonance that resolves by step (an appoggiatura, a
+seventh) leaves a rest between it and its resolution; the checker's justification needs the two contiguous
+(`piece_checker_dissonance._justified_index`), so it reads the dissonance unprepared: an error the weave never wrote.
+
+**S35 design.** `driver._breath_exempt_spans`: the retrieved gestures AND every span the checker holds to the cadence
+standard (a plan span named `PIECE_CADENCE_SPAN_PREFIX`, template or retrieved). The breath then waits for the next
+carrier outside the cadence (his R9: never a deleted note, never a halved sixteenth). Only breathing consorts are read
+(trio sonata, sinfonia, the parked trio_continuo, a dropped canon).
+
+**Registered prediction (census `output/fragen/s35`: trio sonata 1-24 against `base_cs`, organ trio 1-4 as controls,
+sinfonia 1-8 for errors).** organ trio byte-identical; a trio sonata moves only where a breath fell inside a cadence
+window, by that breath's place alone (the same pitches, durations changed at most at two notes per moved breath); 0
+compose errors everywhere. Hard stops: a pitch moving; a control moving; an error.
+
+**S35 results (as predicted).** organ trio 1-4 identical; 21 of 24 trio sonatas identical; trio_sonata C 6, C 13 and
+C 24 moved by one breath each (the clipped note restored, the next carrier clipped: two durations, no attack and no
+pitch moved); sinfonia 1-8 compose clean; 0 compose errors; the pre-existing C 12 / C 20 seed refusals. An
+error-prevention fix (E010), not an improvement screened by E011: on the S34 surface it is the difference between
+an error and none. No Bob read: a breath moved by a note is no judgement for the ear.
