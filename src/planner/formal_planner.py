@@ -158,8 +158,9 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # retired weave's cello models (42 and 88 bars; cello_prelude_passage.md S5.5).
     "solo_line": (42, 88),
     # sectional authors body_bars from its drawn sections; this range is the required registry entry, not the
-    # sizer. Its values are T1's: a 3-4 bar free line (at the 32nd, S6e.2) plus a 4-bar Adagio opening (S6d.2).
-    "sectional": (7, 8),
+    # sizer. Its values are T2's: a 3-4 bar free line (at the 32nd, S6e.2), a 4-bar Adagio opening (S6d.2) and the
+    # drawn Adagio body of 12-22 bars, plus a 3-bar home area where its row ends away (toccata.md S6h.3).
+    "sectional": (19, 33),
 }
 
 

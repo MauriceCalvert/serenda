@@ -23,6 +23,7 @@ class SupportDraw:
     runner_onsets_per_bar: tuple[int, ...]
     runner_gap_min: int                     # the runner's smallest gap above the support's sounding top
     runner_gap_max: int                     # the population's largest: the runner never sounds further above
+    runner_gap_median: int                  # the row's usual gap: the hands reserve it for the run (S6h.6)
     inner_value: Fraction                   # the inner parts' note value (the walking part's rate, S6e.4 item 4)
     runner_apex_at: float                   # where the runner's apex falls, as a share of the span
     runner_start_height: float              # where its first note sits in its compass (0 lowest, 1 the apex)
@@ -83,6 +84,8 @@ class SupportPlan:
     strikes: tuple[Strike, ...]
     values: tuple[Fraction, ...]            # the runner's note value per bar of the span
     inner: tuple[InnerLine, ...] = ()       # the inner parts, top first; none on a two-part support
+    lead_from: int | None = None            # the top's last pitch before the span (T2's approach, S6h.3): its arch
+                                            # starts there
 
     def top(self, *, k: int) -> int:
         """The support's sounding top over strike *k*: its bass, members and every inner note sounding there."""

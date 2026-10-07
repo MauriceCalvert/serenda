@@ -4,8 +4,9 @@ ordered by their own cost (`head_cost`) and S6e's preferences (least motion for 
 wanted distance, the homes); the first `BRANCH` are priced in full (plus the walk's cost and every checker warning the
 lines carry, `realizer.support_cost`) and tried cheapest first. Only a hard failure -- a walk with no path that is not a
 literal repeat, a moment the hands cannot hold WITH the runner's lowest note above the alto (S6f.1) -- moves to the
-next set or back to the strike before. Split out of
-`planner.support_inner` at the M008 gate.
+next set or back to the strike before. A span after another (T2's approach, toccata.md S6h.3) ranks its first heads
+against the parts' last pitches before it (`InnerRequest.before`) and prices its lines after the notes sounded there
+(`with_context`), so the seam is a cost like any strike. Split out of `planner.support_inner` at the M008 gate.
 """
 from __future__ import annotations
 
@@ -54,7 +55,8 @@ def _ranked(r: InnerRequest, *, k: int, prev: tuple[int, ...] | None) -> list[tu
     """Strike *k*'s head sets by their own cost, then S6e's preferences (module docstring)."""
     walker: int = len(r.parts) - 1
     if prev is None:
-        return sorted(head_sets(r, k=k), key=lambda h: (head_cost(r, k=k, h=h, prev=None), _home(r, h), h))
+        return sorted(head_sets(r, k=k), key=lambda h: (
+            head_cost(r, k=k, h=h, prev=r.before), _seam(r, h), _home(r, h), h))
     pm = key_pos_midi(key=r.key)
     p0: int = pos_sounding(pm=pm, slot=r.slots[k - 1], midi=prev[walker])
     aim: int = want(r, k=k - 1)
@@ -69,6 +71,26 @@ def _ranked(r: InnerRequest, *, k: int, prev: tuple[int, ...] | None) -> list[tu
 def _steps_reach(distance: int, moves: int) -> bool:
     """Whether *moves* diatonic steps (each one up or down, S6f.2) can travel *distance*: within reach, same parity."""
     return distance <= moves and (moves - distance) % 2 == 0  # lawcheck: L028 a parity of step counts
+
+
+def _seam(r: InnerRequest, h: tuple[int, ...]) -> int:
+    """How far a first head set moves from the parts' last pitches before the span (the seam), in semitones."""
+    return 0 if r.before is None else sum(abs(a - b) for a, b in zip(h, r.before))
+
+
+def reserve(r: InnerRequest, heads: list[tuple[int, ...]]) -> Line:
+    """What the hands must hold with the support at each strike, for the runner above it (S6f.1): its lowest note, the
+    alto + `runner_gap`; and, where the request names its ROOM (T2's approach, toccata.md S6h.3), its note at the row's
+    median gap too, sounding with it -- so a run has room, not a single playable key."""
+    out: Line = []
+    for s, hh in zip(r.strikes, heads):
+        out += [(s.onset, s.duration, max(hh) + gap) for gap in (r.runner_gap, r.runner_room) if gap]
+    return out
+
+
+def with_context(r: InnerRequest, lines: dict[int, Line]) -> dict[int, Line]:
+    """*lines* after the notes sounded before the span (the seam's, priced and never emitted)."""
+    return {p: list(r.context.get(p, ())) + line for p, line in lines.items()}
 
 
 def _home(r: InnerRequest, h: tuple[int, ...]) -> int:
@@ -104,8 +126,8 @@ def plan_inner(r: InnerRequest) -> tuple[InnerLine, ...]:
         for rank, h in enumerate(ranked[:BRANCH]):
             tried[0] += 1
             built = lines_of(r, heads + [h]) if tried[0] <= BUDGET else None
-            floor: Line = [(s.onset, s.duration, max(hh) + r.runner_gap) for s, hh in zip(r.strikes, heads + [h])]
-            warn = None if built is None else support_cost(built[0], body=r.body, metre=r.metre,
+            floor: Line = reserve(r, heads + [h])
+            warn = None if built is None else support_cost(with_context(r, built[0]), body=r.body, metre=r.metre,
                                                            since=r.strikes[max(k - 1, 0)].onset, held_with=floor)
             tally["no step path" if built is None else "out of reach"] += warn is None
             if warn is not None:

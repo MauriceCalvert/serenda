@@ -13,7 +13,7 @@ from realizer.realize_support import certify
 
 _W = Fraction(1)
 _DRAW = SupportDraw(witness="W", bars=2, struck_per_bar=(2, 1), struck_sizes=(4, 4, 3),
-                    runner_onsets_per_bar=(4, 16), runner_gap_min=2, runner_gap_max=18,
+                    runner_onsets_per_bar=(4, 16), runner_gap_min=2, runner_gap_max=18, runner_gap_median=7,
                     inner_value=Fraction(1, 8), runner_apex_at=0.44, runner_start_height=0.12)
 _I = dict(local_key="Cm", numeral="i", root_pc=0, chord_pcs=frozenset({0, 3, 7}))
 _V7 = dict(local_key="Cm", numeral="V7", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2, 5}),
@@ -78,7 +78,7 @@ def check_later_members_move_by_the_nearest_way() -> None:
 
 def _strikes() -> SupportPlan:
     return SupportPlan(draw=SupportDraw(witness="W", bars=1, struck_per_bar=(2,), struck_sizes=(4, 4),
-                                        runner_onsets_per_bar=(2,), runner_gap_min=2, runner_gap_max=18,
+                                        runner_onsets_per_bar=(2,), runner_gap_min=2, runner_gap_max=18, runner_gap_median=7,
                                         inner_value=Fraction(1, 4), runner_apex_at=0.5, runner_start_height=0.0),
                        strikes=(Strike(onset=Fraction(0), duration=Fraction(1, 2), bass=48, members=(51, 55)),
                                 Strike(onset=Fraction(1, 2), duration=Fraction(1, 2), bass=43, members=(47, 53))),

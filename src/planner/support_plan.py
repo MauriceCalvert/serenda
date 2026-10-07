@@ -4,7 +4,9 @@ producer (S4) on the Adagio opening's span.
 One STRIKE per harmony slot of the span, held to the next: its bass is the slot's root -- the first in the lowest
 octave at or above the support part's planning floor (the left hand's `tessitura_low`), each later one in the octave
 nearest the bass before it, inside [floor, the part's planning ceiling less the hand's reach] so a chord above it
-still fits the hand. The first strike after a bass landing sounds the tonic (S6b rule 4). In bar `i` the first
+still fits the hand. The first strike after a bass landing sounds the tonic (S6b rule 4); a span after another
+(T2's approach, S6h.3) lands nowhere: its first strike sounds its slot's root, nearest the bass before it (*near*).
+In bar `i` the first
 `struck_per_bar[i]` strikes are CHORDS, sized by the drawn witness's `struck_sizes` less the runner's note and capped
 at the hand's `max_simultaneous`. Their members are TRIAD tones -- the third, the fifth, or the root where the bass
 is not on it -- never the chord's seventh and never a raised natural (the leading tone is the runner's to state and
@@ -85,7 +87,7 @@ def _span_slots(*, grid: HarmonicGrid, start: Fraction, end: Fraction) -> list[H
 
 def plan_support(
     *, draw: SupportDraw, grid: HarmonicGrid, start_bar: int, bar: Fraction, bass_floor: int, bass_ceiling: int,
-    reach: int, max_simultaneous: int, tonic_pc: int, with_members: bool,
+    reach: int, max_simultaneous: int, tonic_pc: int, with_members: bool, landing: bool = True, near: int | None = None,
 ) -> SupportPlan:
     """The span's strikes and the runner's values (module docstring). *with_members* is False where the support has
     inner parts (toccata.md S6e): the members are voices there (`planner.support_inner`), never notes in the bass's."""
@@ -101,9 +103,9 @@ def plan_support(
     for k, slot in enumerate(slots):
         onset, until = max(slot.start, start), min(slot.end, end)
         b: int = int((onset - start) // bar)
-        pc: int = tonic_pc if k == 0 else slot.root_pc
+        pc: int = tonic_pc if k == 0 and landing else slot.root_pc
         bass: int = bass_pitch(pc=pc, floor=bass_floor, ceiling=bass_ceiling,
-                               near=strikes[-1].bass if strikes else None)
+                               near=strikes[-1].bass if strikes else near)
         members: tuple[int, ...] = ()
         if chords_left[b] and with_members:
             size: int = sizes_by_bar[b][draw.struck_per_bar[b] - chords_left[b]]

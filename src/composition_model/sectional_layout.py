@@ -1,0 +1,107 @@
+"""The SECTIONAL Form's LAYOUT (docs/Tier3_Design/toccata.md S6d.2, S6h.3): the piece's draws and the sections they
+make, one pure function of the brief (A005), read alike by `SectionalModel.body_bars`, its `plan_spine` (the key
+journey) and `build_spans` (the spans).
+
+- **Draws.** The free opening's two (`planner.opening_draw`: the sweep, and the Adagio opening's support) from the
+  genre slice's `t1.yaml`; the Adagio body's one (`planner.body_draw`) from its `t2.yaml`.
+- **Sections.** The sweep over the free line's bars; the Adagio opening over its row's; the BODY's key areas
+  (`composition_model.sectional_body`), the last home area ending in the APPROACH where the drawn row's top runs faster
+  into the close. The body is their sum, and the base spine appends the engine's close after it.
+- **Spans** (`section_specs`): the sweep and the opening as T1 built them; one CHORDAL span per key area (the approach's
+  bars cut from the last); the approach, a struck support. Each span's `from_key` is its area's key; the grid keys its
+  slots from the key journey, and the plan asserts the two agree.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
+from common.domain import FigurationSpec, ResolvedBrief
+from common.domain_support import SupportDraw
+from common.domain_sweep import SweepDraw
+from composition_model.sectional_body import APPROACH_BARS, BodyArea, approach_value, body_areas, body_journey
+from planner.body_draw import body_cells, draw_body
+from planner.body_witnesses import BodyRow
+from planner.cell_rows import CellRow
+from planner.opening_draw import draw_opening
+from theory.metre import bar_length
+
+# The slice's witness files under data/mined/<plan_models>/: the free opening's (tools/mine_toccata_openings.py) and
+# the Adagio body's (tools/mine_toccata_adagios.py).
+_OPENING_FILE: str = "t1.yaml"
+_BODY_FILE: str = "t2.yaml"
+
+
+@dataclass(frozen=True)
+class Layout:
+    sweep: SweepDraw
+    opening: SupportDraw
+    row: BodyRow
+    areas: tuple[BodyArea, ...]
+    approach: Fraction | None               # the top's value in the approach; None where the body runs to the close
+    journey: list[tuple[int, str]]          # the key journey, real bars
+    cells: tuple[CellRow, ...]              # the body's cell vocabulary (S6i.3): its ideas draw from it
+
+    @property
+    def body_start(self) -> int:
+        return self.sweep.bars + self.opening.bars + 1
+
+    @property
+    def body_bars(self) -> int:
+        return self.sweep.bars + self.opening.bars + sum(a.bars for a in self.areas)
+
+    @property
+    def chordal_end(self) -> int:
+        """The first bar after the chordal body: the approach's first, else the close's."""
+        return self.body_bars + 1 - (APPROACH_BARS if self.approach is not None else 0)
+
+
+def _slice(brief: ResolvedBrief) -> str:
+    assert brief.plan_models, (
+        f"genre {brief.genre!r} names no `plan_models:`; the sectional Form draws its sections from a mined witness "
+        f"slice (e.g. toccata: data/mined/toccata/t1.yaml, t2.yaml)")
+    return brief.plan_models
+
+
+def opening_draws(*, brief: ResolvedBrief) -> tuple[SweepDraw, SupportDraw]:
+    """The free opening's two draws."""
+    return draw_opening(named=f"{_slice(brief)}/{_OPENING_FILE}", genre=brief.genre, metre=tuple(brief.metre),
+                        seed=brief.seed)
+
+
+def piece_layout(*, brief: ResolvedBrief) -> Layout:
+    """The piece's draws and sections (module docstring)."""
+    sweep, opening = opening_draws(brief=brief)
+    row: BodyRow = draw_body(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre, metre=tuple(brief.metre),
+                             seed=brief.seed)
+    areas = body_areas(row=row, home=brief.home_key, start_bar=sweep.bars + opening.bars + 1)
+    run: Fraction | None = approach_value(row=row, bar=bar_length(metre=brief.metre))
+    assert run is None or areas[-1].bars >= APPROACH_BARS, (
+        f"{row.work}: the last home area has {areas[-1].bars} bars, under the approach's {APPROACH_BARS}")
+    cells: tuple[CellRow, ...] = body_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre)
+    return Layout(sweep=sweep, opening=opening, row=row, areas=areas, approach=run, cells=cells,
+                  journey=body_journey(areas=areas, home=brief.home_key))
+
+
+def section_specs(*, layout: Layout, roots: tuple[int, ...], home: str, lead: int) -> list[FigurationSpec]:
+    """The piece's spans, each with its bars' roots (module docstring); the plans are stamped later."""
+    s, o = layout.sweep.bars, layout.opening.bars
+    out: list[FigurationSpec] = [
+        FigurationSpec(start_bar=1, bars=s, from_key=home, progression=roots[:s], figure_family=FIGURE_FAMILY_SWEEP),
+        FigurationSpec(start_bar=s + 1, bars=o, from_key=home, progression=roots[s:s + o],
+                       figure_family=FIGURE_FAMILY_STRUCK_SUPPORT, lead_part=lead)]
+    for a in layout.areas:
+        bars: int = min(a.bars, layout.chordal_end - a.start_bar)
+        if bars > 0:
+            out.append(FigurationSpec(start_bar=a.start_bar, bars=bars, from_key=a.key,
+                                      progression=roots[a.start_bar - 1:a.start_bar - 1 + bars],
+                                      figure_family=FIGURE_FAMILY_CHORDAL, lead_part=lead))
+    if layout.approach is not None:
+        first: int = layout.chordal_end
+        out.append(FigurationSpec(start_bar=first, bars=APPROACH_BARS, from_key=home,
+                                  progression=roots[first - 1:first - 1 + APPROACH_BARS],
+                                  figure_family=FIGURE_FAMILY_STRUCK_SUPPORT, lead_part=lead))
+    assert sum(f.bars for f in out) == layout.body_bars, (
+        f"the spans take {sum(f.bars for f in out)} bars, the layout {layout.body_bars}")
+    return out

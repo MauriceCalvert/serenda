@@ -10,7 +10,8 @@ unit for each
   next slot raises (a false relation);
 - missing third: the chord's third sounding in neither the bass nor a head, where it is not raised (V's third is the
   runner's);
-- holding part moving beyond a fourth from its previous head (Bach's inner parts: 44 of 47 moves within a fourth);
+- holding part moving beyond a fourth from its previous head (Bach's inner parts: 44 of 47 moves within a fourth), and at
+  a span's first strike after another span (the seam, `InnerRequest.before`) the walking part too;
 and the search (`planner.support_inner_search`) adds every checker warning the lines carry (`realizer.support_cost`).
 
 The highest parts HOLD their heads: a common tone across a strike is tied inside a bar and re-struck at the bar line
@@ -24,7 +25,7 @@ natural or outside the parts around it costs one.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import product
 
@@ -62,6 +63,12 @@ class InnerRequest:
     body: ReachBody
     metre: tuple[int, int]
     witness: str
+    # The SEAM (toccata.md S6h.3): each inner part's last pitch before the span, top first -- read as
+    # the first strike's previous heads, so a leap across the seam costs as one inside the span does -- and the notes
+    # sounded before it, priced with the span's lines and never emitted. None and empty for the span that opens.
+    before: tuple[int, ...] | None = None
+    context: dict[int, Walk] = field(default_factory=dict)
+    runner_room: int = 0                      # the runner's median gap above the alto, held with its floor (`reserve`)
 
     def after(self, k: int) -> HarmonicSlot | None:
         return self.following if k == len(self.strikes) - 1 else self.slots[k + 1]
@@ -95,7 +102,7 @@ def head_cost(r: InnerRequest, *, k: int, h: tuple[int, ...], prev: tuple[int, .
     crossed: int = sum(1 for a, b in zip(stack[1:], stack[2:]) if a >= b) + beats * sum(
         1 for p in h if p <= r.strikes[k].bass)
     leaps: int = 0 if prev is None else sum(1 for i, (a, b) in enumerate(zip(h, prev))
-                                            if i < len(h) - 1 and abs(a - b) > _INNER_LEAP)
+                                            if (i < len(h) - 1 or k == 0) and abs(a - b) > _INNER_LEAP)
     return off + missing + crossed + leaps
 
 

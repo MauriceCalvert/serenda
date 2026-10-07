@@ -4,7 +4,9 @@ sections and hands each section's body to the span realizer that renders it.
 At T1 the chain is the toccata's free opening -- the SWEEP, a free line across the keyboard carried by both hands in
 turn (`realizer.realize_sweep`), landing by a semitone into a running line over a STRUCK SUPPORT
 (`realizer.realize_support`) -- and the engine's own close, which the base spine appends (`final_cadence_request`).
-Its plan is `composition_model.sectional_plan`. The Form is a technique, not a genre (M009): the genre file names the
+At T2 the Adagio goes on: its CHORDAL body across the related keys (`realizer.realize_chordal`, toccata.md S6h), and
+where the drawn row's top runs into the close, a last struck support at the run's value. Its plan is
+`composition_model.sectional_plan`. The Form is a technique, not a genre (M009): the genre file names the
 witness slice its sections draw from (`plan_models:`), and nothing here names a genre.
 
 The old `sectional` Form (deleted at T1, vm_migration.md S5.6a) was a seed-drawn running/chordal layout with no
@@ -16,15 +18,17 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants import FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
+from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
 from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief,
                            Scoring)
 from common.domain_register import RegisterFrame
 from common.range_guard import assert_in_range
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.sectional_close import seat_close
-from composition_model.sectional_plan import build_sections, opening_draws
+from composition_model.sectional_layout import piece_layout
+from composition_model.sectional_plan import build_sections
 from emission.emit import RawVoices, spell_and_emit
+from realizer.realize_chordal import realize_chordal
 from realizer.realize_support import realize_support
 from realizer.realize_sweep import realize_sweep
 from rng import RngSource
@@ -33,7 +37,8 @@ from tracer import NULL_TRACER, Tracer
 
 _INERT_INVERSION: int = 7
 # Which realizer renders a span of each section family (registry dispatch, A001).
-_REALIZERS = {FIGURE_FAMILY_SWEEP: realize_sweep, FIGURE_FAMILY_STRUCK_SUPPORT: realize_support}
+_REALIZERS = {FIGURE_FAMILY_SWEEP: realize_sweep, FIGURE_FAMILY_STRUCK_SUPPORT: realize_support,
+              FIGURE_FAMILY_CHORDAL: realize_chordal}
 
 
 class SectionalModel(CompositionModel):
@@ -68,12 +73,26 @@ class SectionalModel(CompositionModel):
         return None
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
-        """The sections' own lengths summed: the drawn free line's bars and the drawn Adagio opening's. A requested
-        length cannot be honoured -- each section's length is its witness's -- so `--bars` is refused."""
+        """The sections' own lengths summed (`sectional_layout.piece_layout`): the drawn free line's bars, the drawn
+        Adagio opening's and the drawn body's. A requested length cannot be honoured -- each section's length is its
+        witness's -- so `--bars` is refused."""
         assert brief.schedule_bars is None, (
             f"{brief.genre}: the sectional Form's length is its drawn sections' own; drop --bars")
-        sweep, support = opening_draws(brief=brief)
-        return sweep.bars + support.bars
+        return piece_layout(brief=brief).body_bars
+
+    def plan_spine(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int, jitter_rng: RngSource | None,
+        arc: DramaturgicArc, scoring: Scoring, metre: tuple[int, int], templates_path: Path, inversion_interval: int,
+        cadence_rng: RngSource, tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        """The base spine's cadences (a continuous piece's one final, in the home key) and the key journey the drawn
+        body tours (toccata.md S6h.3): the Adagio's key areas, read from the layout `build_spans` reads (A005), as the
+        device schedule's spine owns its journey. `journey_labels` stays the tonic alone."""
+        _home_only, cadences = super().plan_spine(
+            brief=brief, pair=pair, body_bars=body_bars, jitter_rng=jitter_rng, arc=arc, scoring=scoring, metre=metre,
+            templates_path=templates_path, inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+            tracer=tracer)
+        return piece_layout(brief=brief).journey, cadences
 
     def body_floor(self, *, brief: ResolvedBrief) -> int:
         """The sections' own length: the body IS its drawn sections, each a whole Bach witness row, so the shared

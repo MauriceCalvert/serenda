@@ -189,6 +189,9 @@ class FigurationSpec:
     # `composition_model.sectional` and read by that family's realizer; None on every other span.
     sweep:        "SweepPlan | None" = None
     support:      "SupportPlan | None" = None
+    # The Adagio's chordal body (toccata.md S6h.3, `common.domain_chordal.ChordalPlan`): ONE plan across every key
+    # area, stamped on each of its spans; each span's realizer emits its share. None on every other span.
+    chordal:      "ChordalPlan | None" = None
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and
     # scale-surface bar sets. No producer or reader was left (the pedal-surface planner and the gait
     # pedal render that read them are excised); S1.0 C5 retired both. The per-bar holder class is the

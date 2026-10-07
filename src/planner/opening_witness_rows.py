@@ -61,6 +61,7 @@ class AdagioRow:
     runner_onsets_per_bar: tuple[int, ...]
     runner_gap_min: int             # the runner's smallest gap above the support's sounding top (semitones)
     runner_gap_max: int             # ... and its largest
+    runner_gap_median: int          # ... and its usual: the room a running line needs over the support (S6h.6)
     inner_value: Fraction           # the inner parts' median note value (S6e.4 item 4)
     runner_apex_at: float           # the top line's apex, a share of the span
     runner_start_height: float      # its first note's place in its compass
@@ -115,11 +116,13 @@ def adagio_row(raw: object, *, source: str) -> AdagioRow:
     gap = exact_keys(raw=row["runner_gap"], keys=_GAP_KEYS, source=f"{source}.runner_gap")
     gap_min: int = count(raw=gap["min"], source=f"{source}.runner_gap.min")
     gap_max: int = count(raw=gap["max"], source=f"{source}.runner_gap.max")
+    gap_median: int = count(raw=gap["median"], source=f"{source}.runner_gap.median")
     assert 1 <= gap_min < gap_max, (
         f"{source}: the runner sounds above the support, so its gaps are positive and widen, got {gap_min}-{gap_max}")
     return AdagioRow(work=str(row["work"]), metre=parse_metre(row["metre"], source=f"{source}.metre"), bars=bars,
                      struck_per_bar=struck, struck_sizes=sizes,
                      runner_onsets_per_bar=onsets, runner_gap_min=gap_min, runner_gap_max=gap_max,
+                     runner_gap_median=gap_median,
                      inner_value=parse_value(row["inner_value"], source=f"{source}.inner_value"),
                      runner_apex_at=parse_share(row["runner_apex_at"], source=f"{source}.runner_apex_at"),
                      runner_start_height=parse_share(row["runner_start_height"],

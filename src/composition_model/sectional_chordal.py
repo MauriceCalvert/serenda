@@ -1,0 +1,162 @@
+"""The Adagio BODY's plans (docs/Tier3_Design/toccata.md S6h.3, S6i.3): its chordal plan, and the approach after it.
+
+- **The body** (`plan_body`): a SEQUENCE OF IDEAS (`planner.idea_plan`, the operator's ruling of 2026-10-07), each a
+  Bach half-bar cell developed for about ten bars, over strikes one a half bar (`planner.chordal_strikes`); the bass
+  line planned first, from the strikes and the cells (`planner.chordal_bass`), starting nearest the opening's last;
+  then the parts' heads, planned in one search across every key area (`planner.chordal_search`), each half bar moving
+  as its cell says. The top's home is a BODY-WIDE ARCH: its home
+  -/+ `_BAND`, starting at the row's `runner_start_height`, its apex at `runner_apex_at`, ending home. The seam with the
+  opening: each part starts against what it sounded last (the top against the opening runner's planned last window's
+  middle, where the runner ends), and the opening's last strike is priced with the body's lines. Each part suspends at
+  its place's rate: the top at the row's top rate, the inner parts sharing its inner rate.
+- **The approach** (`plan_approach`): T1's struck support over the last two bars, its runner at the approach's value
+  (the row's `approach_onsets`), its arch starting at the body top's last pitch (`SupportPlan.lead_from`); its bass
+  starts nearest the body's last, its inner parts HOLD (Bach's run bars: the support stands while the top runs), from
+  their last pitches in the body, the body's last strike priced with them.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from fractions import Fraction
+
+from common.constants import INSTRUMENTS_DIR
+from common.domain import HarmonicGrid, ResolvedBrief, Scoring
+from common.domain_chordal import ChordalPlan, ChordalStrike
+from common.domain_support import SupportDraw, SupportPlan
+from common.section_parts import SectionParts, support_body
+from composition_model.sectional_body import APPROACH_BARS
+from composition_model.sectional_inner import with_inner
+from composition_model.sectional_layout import Layout
+from planner.cell_rows import HALF
+from planner.chordal_bass import plan_bass
+from planner.chordal_figure import Notes
+from planner.chordal_heads import ChordalRequest
+from planner.chordal_search import plan_chordal
+from planner.chordal_strikes import plan_strikes
+from planner.idea_plan import Role, plan_ideas
+from planner.idea_plan import roles as idea_roles
+from planner.part_home_draw import draw_part_homes
+from planner.support_plan import plan_support
+from playability.playability_schema_loader import load_instrument_reach
+from realizer.line_steps import hand_range
+from theory.grid_harmony import slot_at
+from theory.harmony import parse_key
+from theory.metre import bar_length, beat_length
+from tracer import NULL_TRACER, Tracer
+
+_BAND: int = 7                  # the top's arch spans its home -/+ this (S6e's arch, over the whole body)
+_WHOLE_TONE: int = 2            # the runner sounds a whole tone or more above the support (S6d.5's must-not)
+_HOLD: Fraction = Fraction(1)   # an inner value no strike fills twice: the approach's inner parts hold
+_CELL_METRE: tuple[int, int] = (4, 4)   # the cells were read in 4/4 half bars
+
+
+@dataclass(frozen=True)
+class BassWindow:
+    floor: int                  # the bass part's planning floor (its tessitura_low)
+    ceiling: int                # its hand's top less the hand's reach: a chord above it still fits
+    reach: int                  # the bass hand's span
+
+
+def bass_window(*, scoring: Scoring, roles: SectionParts) -> BassWindow:
+    """The bass's window, from the hand it rides (its instrument's actuator whose compass is the part's)."""
+    inst = scoring.assignments[roles.foundation]
+    compass: tuple[int, int] = hand_range(scoring=scoring, voice=roles.foundation)
+    reach = load_instrument_reach(INSTRUMENTS_DIR / f"{inst.stem}.yaml")
+    hand = next((a for a in reach.actuators if (a.lo, a.hi) == compass), None)
+    assert hand is not None and hand.span is not None, (
+        f"{inst.stem}: no hand actuator has the bass's range {compass}; a struck support needs its hand's reach")
+    return BassWindow(floor=inst.tessitura_low or compass[0], ceiling=compass[1] - hand.span, reach=hand.span)
+
+
+def _homes(*, scoring: Scoring, brief: ResolvedBrief, roles: SectionParts) -> dict[int, int]:
+    homes: dict[int, int] = {h.part: h.centre for h in draw_part_homes(scoring=scoring, seed=brief.seed).homes}
+    assert roles.inner and all(p in homes for p in (roles.lead,) + roles.inner), (
+        f"the chordal body needs inner parts and a drawn home for the top and each inner part, got inner "
+        f"{roles.inner} and homes {sorted(homes)}: bind a four-part keyboard formation (keyboard_4_hands)")
+    return homes
+
+
+def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
+           opening: SupportPlan, window: BassWindow,
+           tracer: Tracer) -> tuple[tuple[ChordalStrike, ...], tuple[Role, ...], Notes]:
+    """The body's strikes (one a half bar), its ideas' roles (one a strike) and its planned bass line (S6i.3)."""
+    bar: Fraction = bar_length(metre=brief.metre)
+    assert tuple(brief.metre) == _CELL_METRE, f"the cells are half bars of 4/4; the body is in {brief.metre}"
+    start, end = (layout.body_start - 1) * bar, (layout.chordal_end - 1) * bar
+    slots = [s for s in grid.slots if s.start < end and s.end > start]
+    strikes = plan_strikes(slots=slots, start=start, end=end, value=HALF, floor=window.floor, ceiling=window.ceiling,
+                           near=opening.strikes[-1].bass)
+    ideas = plan_ideas(cells=layout.cells, start=layout.body_start, bars=layout.chordal_end - layout.body_start,
+                       area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
+    plan_roles: tuple[Role, ...] = idea_roles(ideas)
+    assert len(plan_roles) == len(strikes), f"{len(plan_roles)} half-bar roles for {len(strikes)} half-bar strikes"
+    strikes, bass, held = plan_bass(
+        strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
+        floor=window.floor, ceiling=window.ceiling, compass=hand_range(scoring=scoring, voice=roles.foundation),
+        near=opening.strikes[-1].bass)
+    for idea in ideas:
+        tracer.trace_decision(
+            f"L2s idea bars {idea.start_bar}-{idea.start_bar + idea.bars - 1}: top {[str(o) for o in idea.cell.top.onsets]}"
+            f" {list(idea.cell.top.steps)}, bass {[str(o) for o in idea.cell.bass.onsets]} {list(idea.cell.bass.steps)}"
+            f", inner {[str(o) for o in idea.cell.inner]} ({', '.join(idea.cell.works)})")
+    tracer.trace_decision(f"L2s half bars: {' '.join(r.kind[0] for r in plan_roles)}; the bass held its line at {held}")
+    return strikes, plan_roles, bass
+
+
+def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
+              opening: SupportPlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> ChordalPlan:
+    """The body's chordal plan (module docstring)."""
+    row, bar = layout.row, bar_length(metre=brief.metre)
+    end: Fraction = (layout.chordal_end - 1) * bar
+    strikes, plan_roles, bass = _ideas(layout=layout, roles=roles, grid=grid, brief=brief, scoring=scoring,
+                                       opening=opening, window=window, tracer=tracer)
+    homes: dict[int, int] = _homes(scoring=scoring, brief=brief, roles=roles)
+    top: int = homes[roles.lead]
+    hand: tuple[int, int] = hand_range(scoring=scoring, voice=roles.lead)
+    last = opening.window(k=len(opening.strikes) - 1, hand=hand,
+                          ceiling=scoring.assignments[roles.lead].tessitura_high or hand[1])
+    seam: Fraction = opening.strikes[-1].onset
+    plan: ChordalPlan = plan_chordal(ChordalRequest(
+        strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
+        bass_notes=bass, following=next((s for s in grid.slots if s.start <= end < s.end), None),
+        parts=(roles.lead,) + roles.inner, homes=tuple(homes[p] for p in roles.inner), top_range=hand,
+        arch=((0.0, top - _BAND + 2 * _BAND * row.runner_start_height), (row.runner_apex_at, float(top + _BAND)),
+              (1.0, float(top))),
+        bass_part=roles.foundation, before=(sum(last) // 2,) + tuple(line.notes[-1][2] for line in opening.inner),
+        context={roles.foundation: ((seam, opening.strikes[-1].duration, opening.strikes[-1].bass),),
+                 **{line.part: tuple(n for n in line.notes if n[0] >= seam) for line in opening.inner}},
+        rates=(row.rate("top"),) + (row.rate("inner") / len(roles.inner),) * len(roles.inner), bar=bar,
+        beat=beat_length(metre=brief.metre), metre=tuple(brief.metre),
+        body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), witness=row.work,
+        seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end)))
+    tracer.trace_decision(
+        f"L2s chordal body bars {layout.body_start}-{layout.chordal_end - 1} ({row.work}): {len(strikes)} strikes of "
+        f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "
+        f"({', '.join(f'v{s.part}@{s.onset}' for s in plan.suspensions) or 'none'}), cost {plan.cost}, "
+        f"{plan.fallbacks} half bars held, greedy from "
+        f"{'never' if plan.greedy_from is None else f'strike {plan.greedy_from + 1}'}")
+    return plan
+
+
+def plan_approach(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
+                  body: ChordalPlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> SupportPlan:
+    """The approach's support, inner parts and runner seam (module docstring)."""
+    row, bar = layout.row, bar_length(metre=brief.metre)
+    draw = SupportDraw(
+        witness=f"{row.work} approach", bars=APPROACH_BARS, struck_per_bar=(0,) * APPROACH_BARS, struck_sizes=(),
+        runner_onsets_per_bar=row.approach_onsets, runner_gap_min=max(row.runner_gap_min, _WHOLE_TONE),
+        runner_gap_max=layout.opening.runner_gap_max, runner_gap_median=row.runner_gap_median, inner_value=_HOLD,
+        runner_apex_at=row.runner_apex_at,
+        runner_start_height=row.runner_start_height)
+    plan: SupportPlan = plan_support(
+        draw=draw, grid=grid, start_bar=layout.chordal_end, bar=bar, bass_floor=window.floor,
+        bass_ceiling=window.ceiling, reach=window.reach,
+        max_simultaneous=scoring.voice_capability(roles.foundation).max_simultaneous,
+        tonic_pc=parse_key(brief.home_key)[0], with_members=False, landing=False, near=body.last(roles.foundation))
+    plan = with_inner(plan=plan, roles=roles, grid=grid, brief=brief, scoring=scoring, end=layout.body_bars * bar,
+                      bar=bar, key=brief.home_key, before=tuple(body.last(p) for p in roles.inner),
+                      context={p: list(body.lines[p][-1:]) for p in roles.inner + (roles.foundation,)},
+                      tracer=tracer)
+    tracer.trace_decision(f"L2s approach bars {layout.chordal_end}-{layout.body_bars}: the runner in "
+                          f"{plan.values[0]} from {body.last(roles.lead)} over held inner parts")
+    return replace(plan, lead_from=body.last(roles.lead))

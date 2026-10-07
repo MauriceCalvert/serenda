@@ -18,8 +18,12 @@ from tracer import NULL_TRACER, Tracer
 
 
 def with_inner(*, plan: SupportPlan, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
-               end: Fraction, bar: Fraction, tracer: Tracer = NULL_TRACER) -> SupportPlan:
-    """*plan* with its inner parts planned (`planner.support_inner`); *plan* itself where the piece has none."""
+               end: Fraction, bar: Fraction, key: str, before: tuple[int, ...] | None = None,
+               context: dict[int, list[tuple[Fraction, Fraction, int]]] | None = None,
+               tracer: Tracer = NULL_TRACER) -> SupportPlan:
+    """*plan* with its inner parts planned (`planner.support_inner`) in its span's *key*; *plan* itself where the piece
+    has none. *before* and *context* are the seam's (`InnerRequest`): a span after another starts from its parts. The
+    hands reserve the runner's ROOM, its row's median gap above the alto, as well as its floor (S6h.6)."""
     if not roles.inner:
         return plan
     homes: dict[int, int] = {h.part: h.centre for h in draw_part_homes(scoring=scoring, seed=brief.seed).homes}
@@ -30,7 +34,7 @@ def with_inner(*, plan: SupportPlan, roles: SectionParts, grid: HarmonicGrid, br
         strikes=plan.strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in plan.strikes),
         following=following, parts=roles.inner, homes=tuple(homes[p] for p in roles.inner),
         bass_part=roles.foundation, value=plan.draw.inner_value, runner_gap=plan.draw.runner_gap_min, bar=bar,
-        key=brief.home_key,
+        key=key, before=before, context=context or {}, runner_room=plan.draw.runner_gap_median,
         body=support_body(scoring=scoring, parts=roles.inner + (roles.foundation,)), metre=tuple(brief.metre),
         witness=plan.draw.witness))
     for line in inner:

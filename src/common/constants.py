@@ -315,6 +315,7 @@ from common.constants_figuration import (
 )
 
 from common.constants_sweep import (
+    FIGURE_FAMILY_CHORDAL,
     FIGURE_FAMILY_STRUCK_SUPPORT,
     FIGURE_FAMILY_SWEEP,
 )

@@ -1,8 +1,13 @@
 # Tier3_Design — The Toccata
 
-Status: T1 BUILT on the new `sectional` Form (S6d), 2026-10-07, and STOPPED at the hard stop before its audition
-(S6d.7: Bob refused four rounds; the Adagio texture met a structural wall). Opened on the operator's word on
-2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
+Status: T1 BUILT on the `sectional` Form (S6d-S6g). The four-part opening and close are on master; the opening's
+step walk still refuses some seeds (S6f.3-S6f.5).
+
+T2 BUILT 2026-10-07 (S6h): the rest of the Adagio, a chordal body across the related keys with durezze, and the run
+into the close. D/1004 and Am/1008 are released by Bob, with no BLOCKER, and rendered for the operator's ear. Their
+shared FLAW, a static body, is the next design round (S6h.7). Cm/1000, Dm/1002 and Gm/1005 refuse at T1's walk wall.
+
+Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
 **R10 binds** (CLAUDE.md): study → rules → compose. Every number below is measured from `canonical.db`. The
 composer reads the RULES distilled here, never a named Bach piece.
@@ -258,7 +263,7 @@ There are two shapes:
 | stage | builds | blocked by | heard as |
 |---|---|---|---|
 | **T1 Opening** | keyboard passaggio + the chord technique: a free line across the keyboard (a scale or broken-chord sweep, S6a) landing by step into the Adagio's opening chords | nothing | a standalone opening of a few bars plus the Adagio's first bars |
-| T2 Adagio | the rest of the Adagio: free-voiced chords, durezze, recitative runs, its close | T1's chords | the opening and its whole Adagio |
+| T2 Adagio (BUILT, S6h) | the rest of the Adagio: free-voiced chords, durezze, recitative runs, its close | T1's chords | the opening and its whole Adagio |
 | T3 First toccata | the chain (S5 B) · FREE → ADAGIO → FUGUE → CLOSE (the 911/914 shape), fugue on `fugue4`/sinfonia | the resweep's promotion | one piece |
 | T4 | second fugue in triple time on a transformed subject (910/913/915 shape); concerto opening; organ | T3 | — |
 
@@ -1585,6 +1590,653 @@ carries the body's hands (`close_order.close_body_reach`) instead of a flag.
 The close faults of every earlier read (shared keys, a tenor under the bass, two-octave holes, an unplayable spread)
 are gone. His remaining FLAWs are the body's: a runner that changes figure every bar, the inner parts never leading,
 and the opening's low churn (his kept line on D/1004).
+
+## 6h. T2: the rest of the Adagio (2026-10-07)
+
+**Verdict.** After its opening bars, Bach's Adagio is a CHORDAL body. It tours the related keys and comes home.
+Its four parts strike chords together three or four times a bar, under a slow top line. Suspensions resolve down by
+step, in the top and the inner parts alike. The top breaks into a run before the home close, and the Adagio ends on
+a held chord. T2 builds the body as ONE chordal plan, every part a voice, across its key areas, and the run into
+the close as T1's runner. The first draft reused T1's runner texture; the critique refuted that (S6h.2).
+
+### 6h.1 The study
+
+Reproduce: `.venv\Scripts\python.exe tools\toccata_t2_study.py bars|summary --db <canonical.db>` (per bar, and per
+Adagio). The witness rows: `tools\mine_toccata_adagios.py` -> `data/mined/toccata/t2.yaml` (`adagio_body`). The study
+reads the corpus as fixed on 2026-10-06 (S8). It reads the seven S2.2 Adagios whole. The main checkout's
+`canonical.db` is older than the 915 fix, so this was read from `serenda-wt\toccata\corpus\canonical.db`.
+
+**A bar's TEXTURE**, from its measures:
+- **CHORDAL:** two or more onsets strike three or more notes;
+- **RUN:** otherwise, the top line has eight or more notes over a support (2.5 or more sounding on average);
+- **ALONE:** the same, over less;
+- **HELD:** anything else.
+
+The TOP LINE is the attacked note that sounds highest at its onset.
+
+| Adagio | bars | textures by bar | spans a bar | key areas (a bar or more) | suspensions a bar (top/inner/bass) | home close, then | ends on |
+|---|---|---|---|---|---|---|---|
+| 910/1 | 22 | CHCCCCCRCCCCRCCCHCCCCC | 2.64 | VII v i (and tonicised chords) | 0.91 (5/12/3) | b39 IAC, 1 bar | V, held |
+| 911/1 | 29 | RRAAARRCCCCCCCCCCCCCCCCCCARRH | 2.17 | i v III v | 0.34 (4/6/0) | b30 IAC, 3 bars run | V, held 3 beats |
+| 913/3 | 25 | CHACCCCCCCCCCCCCCCCCCAACH | 1.88 | iv III bVI iv i | 0.36 (1/7/1) | b22 IAC, 3 bars run | V |
+| 914/3 | 29 | recitative: no CHORDAL bar | 1.34 | i VII iv i | 0 | b29 PAC | I (Picardy), held |
+| 915/1 (3/2) | 13 | CRHRCHRCCCACC | 1.85 | i VII i | 0 | HC only | V, held |
+| 915/2 | 16 | ACCCCCHRARCAACRH | 1.31 | v iv i | 0.31 (4/0/1) | b66 IAC | I (Picardy), held 5½ beats |
+| 916/2 (in vi) | 24 | CCCCCRCHHRCCHCHHCCCCCCCH | 3.04 | III i | 1.38 (20/7/6) | b22 PAC, 2 bars | V, held 2 beats |
+
+**The rules, n/n:**
+1. **The Adagio is a chordal body** (5/7: CHORDAL bars are 7-20 of 13-29). In a chordal bar the struck chords number a
+   median 2-4, and the top line 4-14 notes (`top_onsets`: 916 4, 910 6, 911 8, 913 11, 915/2 14). 914/3 is the
+   recitative and strikes no chord bar. 915/1 is in 3/2.
+2. **It changes harmony about twice a bar:** 1.9-3.0 spans a bar in the four chordal 4/4 Adagios with a body of chords.
+   915/2 is 1.3.
+3. **It tours the related keys and returns (7/7).** Each Adagio dwells a bar or more in 1-4 related keys: III in 3/7,
+   v in 3/7, iv in 3/7, VII in 3/7, bVI in 1/7. It comes home before its close in 6/7 (915/1 states only a half close).
+   The interior cadences it states number 0-8.
+   Read per bar over the BODY only (after the 4 opening bars, to the home close; an away area under two bars is
+   home's): 910 i4 VII2 i11; 911 i8 III3 v7 i4; 913 i1 III2 i1 bVI3 i2 iv2 i7; 915/2 iv2 i10; 916 III5 i13.
+   Chords struck a bar, the median over the chordal bars: 910 3, 911 4, 913 4, 915/2 2, 916 3.
+4. **Durezze: suspensions in 5/7** (none in the recitative 914/3, none in 915/1).
+   - 0.3-1.4 a bar;
+   - **every one resolves down by step (77/77);**
+   - placed in the top in 34/77, an inner part in 32/77, the bass in 11/77;
+   - 1-2 beats long, attacked off the strong beats in 47/77 (916: 31/33, the syncopated chain);
+   - a CHAIN (three or more, each within half a bar of the last) in 2/7: 916 (12 and 4), 910 (3).
+   The rest stand alone.
+5. **Recitative runs: 7/7.** A run is six or more top-line notes at a 16th or faster, mixed values in 36/52. **The top
+   runs into the home close in 4/6:** its two bars before the close carry more notes than its median bar (910 20 vs 6,
+   911 24 vs 8, 913 14 vs 11, 916 10 vs 4).
+6. **The close.** A home PAC or IAC is stated 0-3 bars before the end (6/7). Then comes a tail in 4/6, a run in 2. The
+   Adagio ends on a HELD chord:
+   - V in 5/7, a half close into the fugue;
+   - the tonic made major in 2/7 (914/3, 915/2), held 2-6 beats.
+7. **Sequences are rare:** two bars in a row restate a bar at a transposition in 2/7 (913/3 b4-6, 914/3 b24-25).
+
+### 6h.2 The critique (one round, one critic: one FATAL, eleven MAJORs), folded
+
+The first draft made the body T1's texture (a runner over a struck bass, a holding alto, a walking tenor) at the body
+row's rates, in one span per key area. Its suspensions sat in the alto only, and it took Bach's key areas as weights
+scaled to the body.
+
+The critic refuted it on four counts, and S6h.3 replaces it.
+- **The FATAL.** The inner parts were planned in the home key. `pos_sounding` asserts on any tone of v, iv, VII or bVI.
+- **The wrong texture.** T1's model (911 b5-8) is RUN/ALONE, not CHORDAL. The body's defining fact is its 2-4 STRUCK
+  CHORDS a bar, and the draft declared that field inert. On the 916 row the tenor would have walked in eighths under a
+  top in quarters.
+- **Seams everywhere** (MAJORs 2-4, 8):
+  - the inner parts, the bass and the runner restarted at each span;
+  - nothing across a seam was priced;
+  - one arch a span made a sawtooth.
+- **The walk wall at four times the size** (MAJOR 7). Two of the five rows have an inner value of a quarter: S6f.3's
+  refusal.
+
+Also folded:
+- **Key areas** are read per bar over the BODY only (MAJOR 9). An area keeps Bach's own bars and order. A tonicised
+  chord, or an away area under two bars, is home's.
+- **Suspensions in the top as well as the inner parts, built together** (MAJOR 11). The quota is each place's own count.
+- **The approach exists only where Bach's is faster than his body** (MAJOR 12): 910, 911, 913, 916. Its support holds.
+- **The rest:**
+  - suspension ties cross the bar line, and durations are made valid (13);
+  - the grid reads the key journey, not `from_key` (14): asserted, and `tail_roots` reads the virtual journey;
+  - an appended home area is three bars (15);
+  - the runner's window keeps the population's 18 (16);
+  - new modules, not grown ones (16).
+
+### 6h.3 The design
+
+**The shape:**
+
+| sweep | opening | BODY: one chordal plan across its key areas | approach (where faster) | close |
+|---|---|---|---|---|
+| T1 | T1 | NEW: four parts struck together, all voices | T1's runner over a held support | the engine's final |
+
+**The draw** (`planner/body_draw.py`). One `adagio_body` row (`data/mined/toccata/t2.yaml`, `tools/mine_toccata_adagios.py`)
+is taken whole. It comes from the piece's metre only, on its own salt, and is independent of the opening's work. The pool
+is the five chordal 4/4 Adagios: 910, 911, 913, 915/2 and 916.
+
+**The layout** (`composition_model/sectional_body.py`):
+- **The body's bars** are the row's `body_bars` (12-22): its Adagio to the home close, less T1's 4-bar opening.
+- **The key areas** are the row's `key_areas`, read per bar over those bars. They come in Bach's order and whole bars
+  and sum to the body:
+
+  | row | key areas |
+  |---|---|
+  | 910 | i4 VII2 i11 |
+  | 911 | i8 III3 v7 i4 |
+  | 913 | i1 III2 i1 bVI3 i2 iv2 i7 |
+  | 915/2 | iv2 i10 |
+  | 916 | III5 i13 |
+
+  - An area under 2 bars joins the area before it (the first joins the next), so every region holds a phrase.
+  - A body not ending home gains a 3-bar home area.
+- **A major home maps each area by its function:** III→vi, iv→IV, v→V, bVI→ii, VII→iii.
+- **The approach** is the last 2 bars of the final home area. It exists where the row's `approach_onsets` mean gives a
+  FASTER value than its `top_onsets` (910, 911 and 913: eighths into 16ths; 916: quarters into eighths). 915/2 slows
+  into its close, so its body runs to the close.
+
+**Keys and roots.**
+- **The key journey:**
+  - it is `(1, home)` and then each area's first bar;
+  - `SectionalModel.plan_spine` returns it, beside the base spine's home-key final;
+  - `build_spans` rebuilds it from the same draws (A005);
+  - the grid keys every bar from it. Each span's `from_key` must equal its slots' local key, and that is asserted.
+- **The phrased walk** runs over T1's virtual bars, with the journey shifted into them. It cuts one region per area
+  (`plan_phrases`). The fixed roots are T1's, and `tail_roots` reads the virtual journey.
+- **A key seam a fifth up is voiced:** the bar before the arrival sounds the incoming key's V, as a fixed root
+  (`voices_seam`, the device schedule's rule: `_PIVOT_ROOT` in the outgoing key's frame), and the grid's
+  `pivot_seams` spells it. Any other seam (to the relative, the subdominant) has no V/incoming among the outgoing
+  key's degrees, so it is prepared only by the region's own close. A region's phrases close in its key: the interior
+  cadences of rule 3.
+- **Grid:** the half-bar clock (rule 2), as T1.
+
+**The chordal plan** (`planner/chordal_*.py`, at plan time; one search across EVERY body bar and key area):
+- **Strikes.**
+  - Each harmony slot is cut into strikes of the row's STRIKE VALUE: the power of two nearest `bar / strikes_per_bar`.
+    That is a quarter for 910, 911, 913 and 916 (3-4 chords a bar), and a half for 915/2 (2).
+  - The bass strikes the slot's root at each strike, the first strike in the octave nearest the opening's last bass.
+  - Where a strike would sound the bass's pitch a third time running, the bass takes its other octave: Bach's chordal
+    bass moves by the octave inside a harmony, and this is no repeat loop.
+- **Parts.** Every part is a VOICE with a HEAD at every strike: the top (the formation's lead), the alto and the
+  tenor. A head is a tone of the slot's chord near its part's home, and no two parts share a key.
+  - The top's home at a strike is a BODY-WIDE ARCH from the row (S6e's arch, over the whole body, never per area):
+    - its start at `runner_start_height` of the top's band, its home ± 7;
+    - its apex at `runner_apex_at`;
+    - it ends at its home.
+- **Costs (S6f, one unit each).** Everything is priced; nothing is vetoed but ERRORs and reach.
+  - every checker warning the lines carry (`support_cost`: parallels, beat octaves, metric parallels);
+  - a crossing; a beat a part sounds under the bass;
+  - a missing third (any part may sound it, the raised one included: with no runner, the dominant's third is a part's);
+  - an inner part's raised natural (the leading tone belongs to the top or the bass), a seventh in an inner part, or a
+    false relation;
+  - a leap beyond a fourth, the top's included;
+  - a suspension whose resolution is already sounding in another part (the bass excepted: 9-8).
+- **Hard:**
+  - the hands' reach (`body_can_hold`);
+  - an ERROR kind;
+  - a `literal_repeat` in any part, checked by the checker's own `find_loops_in_notes`;
+  - no part attacks one pitch three times running: a common tone is re-struck once, then tied.
+- **The texture in the lines.**
+  - Every part attacks at every strike: a struck chord (rule 1).
+  - A common tone is re-struck once, then tied, the tie crossing the bar line.
+  - The TOP passes where its next head is a third away: the head for the strike's first half, the scale step between for
+    its second, in the slot's own key (the ladder of `key_pos_midi(slot.local_key)`).
+- **Durezze: the suspension, in the top or an inner part.** At the FIRST strike of a slot, a part may HOLD its previous
+  head when all of these hold:
+  - that head is not a tone of the new chord;
+  - a chord tone lies a scale step below it.
+  The resolution then falls on that step below:
+  - at the slot's next strike, whose head for that part is fixed to it;
+  - or, where the strike is the whole slot (915/2's halves), one beat in.
+  The held note is prepared (a chord tone before), dissonant at the strike, and resolves down by step (rule 4: 77/77).
+- **The quota.** Suspensions are SOUGHT, never forced: a candidate set is ranked by cost first. Among equal costs, a set
+  holding a suspension comes first, while that place is under its quota. The quota is the row's own count for the place
+  a bar (top, inner) times the bars the strike has reached.
+- **The search** ranks, backtracks only on a hard failure, and keeps a budget. Out of budget, it returns the cheapest
+  complete plan found, never one with an ERROR.
+
+**The seams.**
+- **Opening → body:** the body's first strike ranks its heads against the opening's last ones:
+  - the inner parts' last notes;
+  - the bass's last note (the octave nearest);
+  - the runner's planned last window's middle (the runner ends nearest it).
+  The opening's last strikes are prepended to the cost lines, so a parallel across the seam is priced.
+- **Body → approach:**
+  - The approach's support takes the body's last bass and inner heads in the same way (`InnerRequest.before`, with
+    `context` lines).
+  - Its inner parts HOLD: their value is the strike, as in Bach's run bars.
+  - Its runner's arch starts at the body top's last pitch (`SupportPlan.lead_from`).
+  - The hands reserve the runner's ROOM, the row's median gap above the alto, with its floor (S6h.6 cause 3).
+
+**The approach and the close.** The approach is T1's support span over the final prep's roots, in the home key, its
+runner at the approach value. Then comes the engine's final, seated by `seat_close` from the LAST span's last notes,
+whatever its kind, over the lowest bass any span sounded.
+
+**Code.**
+- New:
+  - `planner/body_witnesses.py`, `planner/body_draw.py`;
+  - `composition_model/sectional_body.py` (layout, journey);
+  - `common/domain_chordal.py` (the plan);
+  - `planner/chordal_strikes.py`, `chordal_heads.py`, `chordal_lines.py`, `chordal_search.py`;
+  - `realizer/realize_chordal.py` (emits the plan inside a span);
+  - the `FIGURE_FAMILY_CHORDAL` constant.
+- Changed:
+  - `sectional.py` (`body_bars`, `plan_spine`, the realizer row);
+  - `sectional_plan.py` (the spans, split as it grows);
+  - `sectional_close.py`;
+  - `support_plan.py` (the opening-only tonic, `near`);
+  - `support_inner*.py` (`before`, `context`, the key per span);
+  - `support_beats.py` (`after`);
+  - `formal_planner.py` (the sectional range);
+  - `toccata.yaml`.
+  Every module stays inside M008.
+
+### 6h.4 What T2 does not address (named, not hidden)
+
+- **The tail after the home close and the held V** (5/7). Heard alone, T2 ends on the tonic (2/7). The half close into
+  the fugue is the seam, and the seam is T3's (S2.3).
+- **Mixed values in a runner** (36/52 runs). The top's ornament in the body is the passing note only: no turns, and no
+  32nd flourishes inside a chordal bar (910's 1/64s, 915/2's triplets).
+- **Inner-part passing notes and bass suspensions** (11/77). The bass strikes roots and their octaves, with no inversion
+  drawn.
+- **Sequences** (2/7) and the recitative Adagio (914/3).
+- **The runner's seam into the body** is ranked by a planned pitch (the window's middle), not the runner's actual last
+  note, which is rendered later.
+- **3/2** (915/1).
+- **Suspensions over half-note strikes.** L006 caps a duration at a half note, so the tied note of a suspension (its
+  preparation plus the held beat) holds at most a half; 915/2's row strikes in halves and never suspends.
+
+### 6h.5 Prediction (five seeds at once: D/1004 `--affect Majestaet`, Dm/1002, Gm/1005, Cm/1000, Am/1008)
+
+- **Length:** the sweep (3-4) + 4 + the row's `body_bars` (12-22) (+3 where appended) + the close. About 22-32 bars.
+- **The sweep is unchanged** where its held harmonies are fixed. The opening's bars can move: the walk is longer.
+- **The body:**
+  - one region per key area, in the drawn row's order, each closing in its key;
+  - the bar before each arrival a fifth up on the incoming V;
+  - four parts struck together every strike (3-4 chords a bar on the quarter rows);
+  - the top passing where a third;
+  - suspensions in the top and the inner parts, each prepared, held, and resolved down by step, at or under the row's
+    place rates (916: about 1 a bar in the top; 911: 0.15 a bar).
+- **The texture,** read back by the study's own `bars` reading (`toccata_t2_study`'s `_texture` on the composed
+  `.note`): the body's bars CHORDAL.
+- **The approach:** 2 bars of the runner one value faster than the body (eighths into 16ths; quarters into eighths)
+  over held inner parts. Then the close.
+- **Checker errors 0** on every seed but Cm/1000, which carries the close's Picardy error (S6f.1).
+- **Must NOT appear:**
+  - `unwarranted_chromatic` (the areas are declared);
+  - `literal_repeat`;
+  - a D008 overlap;
+  - a suspension resolving other than down by step;
+  - a hand-reach failure;
+  - a part attacking a pitch three times running.
+- **Hard stops** (`way_of_working.md`): a surprise, a follow-on fault, a second compose of the same change.
+
+### 6h.6 The build and the composes (2026-10-07)
+
+**Built** as S6h.3 states it:
+- **Plan:** `sectional_layout.py`, `sectional_body.py`, `sectional_sections.py`, `sectional_chordal.py`; the plan split
+  out of `sectional_plan.py`.
+- **The chordal planner:** `planner/chordal_strikes.py`, `chordal_heads.py`, `chordal_cost.py`, `chordal_lines.py`,
+  `chordal_search.py`.
+- **The rest:** the realizer `realizer/realize_chordal.py`, the draw `planner/body_draw.py` and
+  `planner/body_witnesses.py`, and the seams in the T1 modules (`before`, `context`, `lead_from`, `landing`, `near`).
+- **Tests:** `tests/toccata_body_test.py`, `tests/toccata_chordal_test.py`, each rule with its must-reject.
+
+**Three causes found by composing, each fixed once:**
+1. **A held note is a free escape.** D/1004's first compose held 27 suspensions in 15 bars against the row's 12. A held
+   note dodges a parallel at no cost. *Fix:* a suspension past its part's quota costs one unit. The recompose held 12.
+2. **A suspension across a key area's seam crosses a span's end.** That is R016's `span_boundary`, an ERROR: two on
+   D/1004, b12-13. *Fix:* the request names the spans' seams, and no suspension is offered at one.
+3. **The runner had no room.** D/1004's approach, and then Am/1008's opening, refused at the runner, with every head
+   failing the hands' reach. The inner search reserved the runner's lowest note only. With a low bass, the right hand
+   then held the tenor, the alto and that one note, and nothing above it was playable. *Fix:* every support span's
+   hands reserve the runner's ROOM as well, the drawn row's MEDIAN gap above the alto (`InnerRequest.runner_room`,
+   `planner.support_inner_search.reserve`): Bach's usual place for his runner over the support. The cause recurred on
+   two seeds and two span kinds, so it is fixed for all.
+
+**A wall, recorded and not attempted again (`way_of_working.md`: one failed attempt at a wall).** Cm/1000, Dm/1002
+and Gm/1005 refuse in the OPENING's inner parts. That is T1's step-walk wall (S6f.3-S6f.5):
+- no tenor head is reachable by steps from the one before (Dm/1002 on the 910 row; Gm/1005 on the 911 row);
+- or every step path restates the last slot (Cm/1000).
+T2's longer walk drew new roots for the opening's bars, and these seeds met the wall there. S6f.5's re-strike was the
+one attempt and was reverted, so the walk's tempo stays the open T1 design question named there. The piece is
+refused, never patched.
+
+**A limit, by law:** L006 caps a duration at a half note, so a suspension's tied note (its preparation plus the held
+beat) is at most a half. 915/2's row strikes in halves and so never suspends (S6h.4).
+
+**The prediction (S6h.5), checked on the two seeds that compose:**
+
+| | D/1004 (`--affect Majestaet`) | Am/1008 |
+|---|---|---|
+| rows | opening 911, body 910 (D x4, F♯m x2, D x11), approach in 16ths | opening 910, body 916 (C x5, Am x13), approach in eighths |
+| length | 27 bars | 27 bars |
+| checker | 0 errors, 18 warnings | 0 errors, 12 warnings |
+| suspensions | 12 (the row's quota) | 10 |
+| chordal bars (`_texture` on the composed notes) | 15/15 body bars, 3-4 chords struck a bar | 16/16, 3-4 a bar |
+| approach | 2 bars RUN | 2 bars RUN |
+
+- **Held:**
+  - every region is in its area's key (asserted);
+  - suspensions resolve down by step (by construction, tested);
+  - no `unwarranted_chromatic`, no `literal_repeat`, no D008 overlap;
+  - no hand-reach failure inside the body. Both pieces' hand-reach warnings sit in the opening (b6) and the engine's
+    close (D/1004 b26).
+- **The body's warnings are costs the search paid:** parallel octaves and beat octaves between the top and an inner
+  part or the bass, 3-5 a piece, and a chord whose fifth or third the parts leave out (`chord_not_stated`).
+
+### 6h.7 Bob, graded, and the cause the two reads share (2026-10-07)
+
+**D/1004 and Am/1008: no BLOCKER on either; both released.** They are rendered to
+`d:\downloads\serenda\toccata_{D_1004,Am_1008}_t2` for his ear (the notes are byte-identical to those Bob read).
+- *D/1004:* "competent, error-light music ... the middle is the problem".
+- *Am/1008:* "competent but inert".
+
+**Credited:**
+- the opening runs, handed between the hands;
+- bars 5-8's contrary motion;
+- the prepared and resolved suspensions (D/1004 b11, 12, 18, 21; Am/1008's close);
+- the approach's climb as the climax (D/1004 b24-25).
+
+**The leading FLAW, on both seeds:** the chordal body stands still.
+- The symptoms Bob names:
+  - every harmony struck twice in all four parts;
+  - the top re-striking its own note (D/1004 b13, 15, 23; Am/1008 b8, 13) or sawing a one-bar cell;
+  - the inner parts never leading;
+  - Am/1008 bar 23 = bar 12.
+- **The cause is the design's reading of rule 1, not a parameter.** "Three or four chords struck a bar" was built as
+  each harmony slot RE-STRUCK at the strike value: a quarter, so two strikes on one chord. Every part then attacks each
+  strike, and the least-motion preference re-strikes the same heads. Bach's chordal bars strike as often, but his
+  harmony changes 1.9-3.0 times a bar (rule 2). His inner parts move by step at the strikes (910 b27-30, 913 b4-7,
+  916 b8-11 in the study's note dump), and his top ties across rather than re-striking.
+- **The next design round** (one cause, so one change):
+  - a strike re-strikes only the parts whose head MOVES; a part whose head stays TIES;
+  - a re-strike of an unchanged head inside a slot costs one unit, as any rarity does;
+  - this is measured first against Bach's share of re-struck heads inside one harmony, which is not yet read.
+  It is not built here: the stage's composes are spent (`way_of_working.md`, the second recompose), and the two pieces
+  go to his ear as they are.
+
+**Single-seed FLAWs, logged, not chased (ruling c):**
+- parallel octaves between the top and an inner part (D/1004 b15-16; Am/1008 b15-16, b20-21: the dominant's seventh
+  doubled);
+- tritone leaps in the top (Am/1008 b18-21);
+- the augmented second into the F♯ minor arrival (D/1004 b13-14);
+- a re-struck held key in the opening and the close (D/1004 b6, b26).
+
+## 6i. T2 revised: a sequence of ideas, the parts moving one at a time (2026-10-07)
+
+**His ear on the S6h renders:**
+- *"far too much parallel rhythm in the adagio, plodding. a toccata should be bringing new ideas all the time,
+  surprises"*;
+- then the form: *"make an idea, develop it for maybe 10 bars. then a completely new idea. use memory to borrow snippets
+  from previous ideas"*.
+
+His sentence is the spec. Bob had graded the same stretch a FLAW (S6h.7).
+
+### 6i.1 The study: what "parallel rhythm" is, measured
+
+Reproduce: `tools\toccata_t2_study.py rhythm|figures --db <canonical.db>`, and `rhythm --note <piece.note> --bars lo-hi`
+for a composed body. The readings, over each Adagio's body (after its opening bars, to its home close):
+
+| | Bach, 7 Adagios | ours, S6h (D/1004, Am/1008) |
+|---|---|---|
+| TOGETHER: onsets where 3+ notes attack at once | **0.00-0.27** | **0.78-0.83** |
+| ALONE: one note attacks while 2+ others hold | 0.28-0.62 | 0.16-0.19 |
+| bars whose top-line rhythm differs from both bars before | 0.69-1.00 | 0.71-0.77 |
+| texture changes across the body | 1-16 (in 5/7 every 2-4 bars) | 0 |
+| who moves alone (top / inner / bass) | 24-77 / 3-36 / 8-51, all three in 7/7 | 13 / 0 / 1 |
+| half bars with ONE place moving alone : with two | 11-31 : 3-14 | 12 : 0 |
+
+**Rules, n/n:**
+1. **Bach strikes a chord where the harmony changes, and between strikes ONE part moves while the others hold (7/7).**
+   His "chordal" bars (S6h.1 rule 1, two or more struck onsets) are mostly lone moves: 0-27% of onsets struck. S6h read
+   the struck count as re-strikes of one harmony, and that is the plod.
+2. **The mover changes:** the top, an inner part and the bass all move alone in every Adagio (7/7).
+3. **An idea persists.** A FIGURE is one half bar's lone mover, its rhythm and contour (`figures`). Three Adagios carry one
+   figure through a stretch:
+   - 913: one 16th figure fills 17 of its 30 figured half bars, b5-13;
+   - 916: the off-beat syncope `1/8 3/8` fills 10 of 18, the durezze chain;
+   - 914: a dotted figure fills 10.
+   910 and 915 renew the figure nearly every half bar. So an idea held for a stretch is Bach's in 3/7, and his ruling
+   picks it.
+
+### 6i.2 The design (prediction and critique to follow)
+
+**The body is a SEQUENCE OF IDEAS** (his ruling), over the same harmony, keys, phrases and close as S6h.3.
+
+**What an idea is:** a FIGURE drawn whole from a mined vocabulary of Bach's lone-mover figures (`t2.yaml`, `figures`:
+the toccata Adagios' body half bars in 4/4 with power-of-two onsets, each with its place, rhythm and semitone steps),
+and a KIND:
+- **FIGURE:** each half bar, one part plays the figure from its head into its next head. It is the figure's RHYTHM
+  exactly and its CONTOUR as nearly as the step paths allow: the path among `scale_ways` whose step directions agree
+  most with the figure's. The others hold. A dense figure (four or more notes in the top) is the RUN texture.
+- **DUREZZE:** each half bar, one part SUSPENDS over the strike (S6h.3's rule, here sought at every strike rather than at
+  the row's rate), the others hold. This is 916's syncope chain.
+
+**Ideas a body:**
+- `max(2, round(body bars / 10))` ideas, his "maybe 10 bars". Each boundary snaps to the key area's first bar within two
+  bars of it, else stays.
+- Each idea's figure is drawn on its own salt. A NEW idea differs completely from every one before it: another rhythm,
+  another first mover, and the other kind where the ideas alternate.
+
+**Development inside an idea** (never a literal restatement; `literal_repeat` stays hard):
+- the harmony moves it, as a sequence does;
+- the mover passes to another part every two bars (top, inner, bass, in the order of the row's own lone-mover shares,
+  imitation by the parts);
+- the contour inverts on every other bar.
+
+**Memory** (his "borrow snippets from previous ideas"): inside every idea after the first, two half bars quote an earlier
+idea's figure in the idea's current mover, the most recent idea first, then the first. They fall at the idea's third bar
+and two bars before its end.
+
+**The chordal plan, changed:**
+- **One STRIKE per harmony slot.** All parts attack where the harmony changes (rule 1). S6h's re-strike at the row's
+  strike value is retired, and with it `strikes_per_bar`'s reader.
+- Each slot carries its ROLE from the idea plan: mover, figure, inverted, quoted.
+- The search's heads are as S6h.3, with one more cost: a mover's next head its figure cannot reach by steps (the figure
+  then holds, one unit). The lines realise the figure between heads.
+- The bass may be the mover: its next bass is fixed (the strikes), so its figure is a walk.
+
+**Unchanged:**
+- T1's opening;
+- S6h's key tour, phrases, suspension rule (prepared, resolving down a step, never across a span's seam, L006-legal);
+- the approach run (T1's runner, where Bach's runs);
+- the close.
+
+### 6i.3 The critique (one round, one critic: two FATALs, seven MAJORs), folded
+
+Where this section and 6i.2 differ, this one governs.
+
+**F1: the figures were the miner's artefact.** The "lone mover" read kept a note only when it attacked alone. It
+dropped the mover's notes that coincided with another attack, and it ranked places by the sounding stack. So 913's
+commonest "figure" was a fragment Bach never wrote, and the parts around it do not hold. *Folded:*
+- the vocabulary is now Bach's half bars taken WHOLE, as CELLS (`tools\toccata_t2_study.py cells`;
+  `mine_toccata_adagios.py`, `cells` in `t2.yaml`);
+- a cell holds the TOP line and the BASS line (each's onsets, and its semitone steps from its head through every note
+  it attacks) and the onsets at which an INNER note attacks;
+- the cells are kept where the top or the bass carries three or more notes, on the 16th grid, every step within an
+  octave, and some part strikes at the half bar's start. A lone line is a run, not a cell.
+- 67 cells, from the five chordal rows' bodies. The accompaniment's rhythm is Bach's own, by construction: it is the
+  cell's.
+
+The `cells` reading also settles rule 3: Bach keeps one cell's rhythm for 4-8 half bars at most (913 8, 914 7, 915/2
+5, 911 4), then answers or changes it.
+
+**F2: step paths erased the figure.** *Folded:* a line is realised by its EXACT intervals from its head, each semitone
+step taken as the nearest diatonic interval of the slot's key. A 0 is a re-strike. The next head is ranked by how
+nearly it continues the line: a head more than a third from the line's last note costs one.
+
+**Majors, folded:**
+- **The parts' rhythm is the cell's** (M3). Every part sounds its head at the half bar's start, the struck chord. Then:
+  - the top and the bass play their cell lines;
+  - the alto re-strikes at the cell's inner onsets;
+  - the tenor holds.
+  A strike is never longer than a half bar (L006). This replaces "one mover, the others hold".
+- **DUREZZE is no idea kind** (M4, M5). The suspension stays S6h's: sought at its row's place rates and costed past
+  them, in any part not carrying the cell's line in that half bar.
+- **Out of budget, the search completes greedily** (M6): no backtracking, the cheapest choice that passes the hard
+  checks. It refuses only where no choice passes them.
+- **Range is hard for every line note** (an ERROR kind). A note reached or left by a skip that is no chord tone costs
+  one, per note (M7, M11).
+- **The answers** (M9). The cell plays on the idea's even half bars. Its ANSWER plays on the odd ones:
+  - the top's line and the bass's swapped, imitation between the outer parts, as 913 hands its figure to the bass;
+  - inverted on every other bar.
+  - On the idea's last bar the cell is FRAGMENTED: each line cut to its first two notes, then held.
+- **The bass's octave** (M10). At each strike the bass takes the root octave nearest its line's last note whose whole
+  line stays in range. The bass line is planned before the search, from the strikes and the cells.
+- **Dropped** (M11): the hard three-attack rule (Bach re-strikes 913's F four times) and the top's passing note (a
+  second mover).
+- **Memory** (M12): an earlier idea's WHOLE cell, its lines in their own parts, replaces the answer at two half bars of
+  every later idea: its third bar and two bars before its end, the latest idea first, then the first.
+- **New modules** (M008): `planner/cell_rows.py`, `planner/idea_plan.py`, `planner/chordal_bass.py`,
+  `planner/chordal_figure.py`.
+
+**What this does not address:**
+- the inner parts' own lines (the alto only re-strikes; the tenor holds);
+- mixed values beyond the cell's own;
+- 32nd-grid and triplet cells (915's);
+- 3/2.
+
+**Prediction (the same five seeds, one compose):**
+- **The opening, the approach and the close are as S6h's** where the walk's roots hold.
+- **The body:** two ideas; each about half the body (the operator's ~10 bars).
+- **The rhythm** (`rhythm --note`):
+  - TOGETHER about 0.15-0.35 (Bach 0.00-0.27);
+  - ALONE about 0.3-0.6;
+  - new top rhythm a bar about 0.7-1.0;
+  - the texture changes at the idea's seam and inside an idea (cell, answer).
+- **Checker errors 0** where the opening composes; no `range`, no `literal_repeat`.
+- **Must not appear:** a strike longer than a half bar; a part striking with all the others at more than the cell's
+  own share of onsets.
+- **Hard stops** (`way_of_working.md`).
+
+### 6i.4 The build and the composes (2026-10-07)
+
+**Built** as S6i.3 states it:
+- **The vocabulary:** `planner/cell_rows.py`.
+- **The ideas:** `planner/idea_plan.py`.
+- **The parts:** a line realised by its exact intervals (`planner/chordal_figure.py`); the bass line planned first
+  (`planner/chordal_bass.py`); the suspensions and choices (`planner/chordal_suspend.py`, split out of
+  `chordal_heads.py`).
+- **The search:** the half-bar strikes, the cell roles and the lines in the chordal planner.
+- **Tests:** `tests/toccata_chordal_test.py`, `tests/toccata_body_test.py`.
+
+**Found by composing, each fixed by its cause:**
+1. **A suspension's preparation lost its first part:** the split overwrote the note instead of appending the re-struck
+   preparation. Found by the test; the pieces composed with it were recomposed.
+2. **The top's rhythm renewed in 0.46 of bars** (D/1004; Bach 0.69-1.00): the cell and its answer every bar is one bar
+   rhythm restated. *Fix:* the development is a four-bar CYCLE (`idea_plan._cycle`) that reorders the cell, its answer,
+   the inverted answer and the fragment, each bar anew.
+3. **Crossings and unisons between a line and a held head** (16 on D/1004, and every hand-reach warning: two parts on
+   one key). The heads were ordered against the strike, not the lines: the bass's cell line climbed into the tenor, the
+   top's descended through the alto. *Fix:* an inner head not strictly between the bass line's highest note and the
+   top line's lowest costs one (`chordal_cost._between_lines`).
+4. **The opening refused on 6 of 8 seeds.** T2's longer walk drew new roots for the opening's last bars, and T1's
+   walking tenor met bass moves it cannot step through (S6f.3). *Fix, T2's own, not the walk's:* the opening phrase
+   ends on a HALF CLOSE, the final prep's V/V then V (910's HC at b23, 911's at b11). That is the harmony T1 built and
+   verified its opening on, the V/V placed by the plan (`sectional_plan._secondaries`). Cm/1000, Dm/1002 and Gm/1005
+   compose again. Am/1008, Gm/1006 (910 row) and Cm/1001 (911 row) still meet the wall in the opening, which is
+   recorded and not attempted again (S6f.5).
+5. **Dm/1003 refused in the body.** The answer handed 913's bass octave leaps (`0, 12, -12`) to the top, and the bass
+   line kept them under a held chord: no head was playable. *Fixes:*
+   - a bass line leaping a sixth or more is a bass idiom, so its answer stays in place, inverted (`CellRow.answered`);
+   - where no choice at a strike passes the hard checks, that half bar falls back to its struck chord HELD, the bass
+     too: the half bar's LAST-RANKED choice, a figure being a preference and the hands the law
+     (`chordal_search.plan_chordal`).
+   Dm/1003 then composes, but slowly (each fallback reruns the search).
+
+**The prediction (S6i.3), checked on the bodies that compose** (`rhythm --note`):
+
+| | TOGETHER | ALONE | new top rhythm | errors | warnings |
+|---|---|---|---|---|---|
+| Bach, 7 Adagios | 0.00-0.27 | 0.28-0.62 | 0.69-1.00 | -- | -- |
+| S6h (D/1004, Am/1008) | 0.78-0.83 | 0.16-0.19 | 0.71-0.77 | 0 | 12-18 |
+| D/1004 | 0.37 | 0.33 | 0.62 | 0 | 42 |
+| Dm/1002 | 0.31 | 0.55 | 1.00 | 0 | 58 |
+| Gm/1005 | 0.33 | 0.51 | 0.93 | 0 | 32 |
+| Cm/1000 | 0.18 | 0.55 | 0.79 | 1 (the engine close's Picardy, S6f.1) | 51 |
+| Dm/1003 | -- | -- | -- | 0 | 63 |
+
+The parts now move one at a time at Bach's rates, and the top's rhythm renews as his does. The warnings rose with the
+independence: exposed seconds against held notes, and crossings where a line passes a held head. They are costs, and
+Bob grades them.
+
+### 6i.5 Bob, graded, and the wrong-note rules (2026-10-07)
+
+**Bob on the S6i pieces** (isolated reads):
+- **Gm/1005: no BLOCKER, released.** FLAWs: the middle treads water; the top stammers (re-strikes its own note at the
+  next head).
+- **Dm/1002: BLOCKER, b18.** A wrong note: a cell's dissonance entered AND left by a skip, neither passing, neighbour
+  nor suspension.
+- **D/1004: BLOCKER, b12-13.** The bass line ended its half bar on the seventh G3 and left it by a tritone to C♯3.
+
+**One cause under both BLOCKERs.** A cell line is realised by its EXACT intervals from a head (S6i.3, F2), over a
+harmony the cell was not written on. Bach's skip lands on his chord; ours may land on a non-chord tone, and nothing
+asked whether the line's last note could resolve into the next strike. S6f.2's ruling already governs this: beat
+consonance and passing-tone treatment stay HARD (playability of the idiom, not a cost). So the fixes are hard, at the
+source, in the three places a line is chosen:
+1. **No wrong note inside a line** (`chordal_figure.unresolved`): a dissonance (no triad tone of its slot, the seventh
+   included) both entered and left by a skip of a third or more refuses the head. Read by the top's options
+   (`chordal_heads.options`) and the bass's octave (`chordal_bass.plan_bass`).
+2. **A line's last note can resolve** (`chordal_figure.resolvable`): a dissonant last note needs a tone of the next
+   slot's chord a step away. The top's head is then HELD to that step (`chordal_suspend._resolves`: the next head lies
+   within a step of a dissonant last note).
+3. **The bass lands** (`chordal_bass._lands`): a bass line ending on a dissonance must lie a step from the next
+   strike's root; no octave that does keeps the root struck and held.
+
+**The stammer is a cost** (`chordal_cost.head_cost`, the `moves` term): the top's next head ON its line's last note
+costs one, as a head more than a third away does. A FLAW Bob named on two seeds (D/1004, Gm/1005), so a cause, and a
+cost, never a veto (§ *Out of the rut*).
+
+**Not addressed here:** the middle treading water and the inner parts' lack of lines (the alto re-strikes, the tenor
+holds) -- a FLAW on 3/3 reads, the next design round.
+
+### 6i.6 The recompose under E012, and Bob (2026-10-07)
+
+**Composed at once** (one process a seed): D/1004 and C/1000 (`--affect Majestaet`), Dm/1002, Gm/1005. C/1000 is the
+second major: seed 1000's opening composes (S6i.4 item 4), and in major it has no Picardy close (Cm/1000's inherited
+error, S6f.1).
+
+| | body | TOGETHER | ALONE | new top rhythm | errors | warnings | bass held | Bob |
+|---|---|---|---|---|---|---|---|---|
+| Bach, 7 Adagios | -- | 0.00-0.27 | 0.28-0.62 | 0.69-1.00 | -- | -- | -- | -- |
+| C/1000 | b8-23 (913/3) | 0.18 | 0.61 | 0.93 | 0 | 47 | 4 | no BLOCKER |
+| Gm/1005 | b8-23 (916/2) | 0.32 | 0.47 | 0.71 | 0 | 50 | 4 | no BLOCKER |
+| Gm/1005, greedy fixed | b8-23 | 0.32 | 0.47 | 0.71 | 0 | 41 | 4 | no BLOCKER |
+| Dm/1002 | b9-24 (916/2) | 0.31 | 0.56 | 1.00 | 0 | 52 | 0 | no BLOCKER |
+| Dm/1002, greedy fixed | b9-24 | 0.32 | 0.55 | 1.00 | 0 | 59 | 0 | no BLOCKER |
+| D/1004 | b9-23 (910/1) | 0.40 | 0.30 | 0.77 | 0 | 57 | 7 | **BLOCKER** b22-23 |
+
+("bass held": strikes where no octave plays the bass's cell line, so it holds its root, `chordal_bass.plan_bass`.)
+
+**Against the prediction (S6i.3):** errors 0 on all four; no `range`, no `literal_repeat`; the two BLOCKER kinds of
+S6i.5 do not recur (Bob, Dm/1002: *"every dissonance moves on by step"*). D/1004's TOGETHER (0.40) is above the band:
+its bass holds its root at 7 strikes and 5 half bars fall back to the held chord (S6i.4 item 5), and a held chord is
+struck by every part. D/1004 is also slow, about 20 minutes, each fallback re-running the whole search
+(`chordal_search.plan_chordal`). This is not a memory fault: the worker held 128 MB throughout, and the earlier pool
+death beside other sessions was the machine's.
+
+**D/1004's BLOCKER (b22 beat 4 to b23):** *"the top line slips beneath the pulsing second part"*. The top's inverted
+answer dives from F♯5 to A4 under the alto's C♯5, then the cell from B4 rises through the alto's D5. The alto
+re-strikes D5 at its inner onsets, so both parts strike D5 together for a bar, and the tune is swallowed. Bob grades
+the same cause a FLAW at b18, 19, 22 and 26, and on the three other seeds (cause 3 below).
+
+**The one attempt, and its result.** Past its budget the search took the FIRST ranked choice that passed the hard
+checks, ranked by its own cost alone. So the checker's warnings never entered the choice, against S6i.3's own wording
+(*"the cheapest choice that passes"*) and the best-ranked ruling. *Fix:* greedy keeps the cheapest by WHOLE cost of the
+first `BRANCH` choices that pass (`chordal_search._priced`), and the trace names the strike it went greedy at and the
+half bars held. *Prediction:* if D/1004 went greedy before b22, the crossing goes. *Result (`output\toccata\t2r`):*
+- D/1004 never goes greedy, and is byte-identical.
+- C/1000 never goes greedy, and is byte-identical.
+- Dm/1002 goes greedy from strike 23 and moves 7.5% of its notes (warnings 52 to 59).
+- Gm/1005 goes greedy from strike 15 and moves 9.9% (warnings 50 to 41).
+
+The prediction is refuted for D/1004. The search CHOSE the crossing within its budget: one unit for a head off the
+lines (`_between_lines`) weighed against an inner leap or a missing third. Re-weighting it is a knob (Hard stops). The
+root is cause 3: the inner parts hold heads that the cell lines were never planned around. That wall is the next round's,
+so D/1004 is recorded and NOT released. The greedy fix stays: it is the design's stated rule, and it moved Dm/1002 and
+Gm/1005 by more than E011's 2%, so Bob read them again.
+
+**Released and rendered** (`d:\downloads\serenda\toccata_<K>_<N>_t2i`, the `.note` byte-identical to the one read, from the greedy-fixed tree): C/1000 (`--affect Majestaet`), Dm/1002 and
+Gm/1005. Bob's one open question on Dm/1002 is whether the render cuts a held note where another part strikes its key
+(b17, b20-23). That is audio, outside his reading, so it is the operator's ear.
+
+**Bob's FLAWs, grouped by cause:**
+1. **The middle treads water** (3/3: C/1000 b8-23, Gm/1005 b8-23, Dm/1002 b17-24). The body's two ideas are not
+   heard as two. *Cause, in `idea_plan._draw`:* an idea is NEW when its RHYTHM (top onsets, bass onsets) is no earlier
+   idea's, and it prefers the OTHER figured line from the idea before. But every idea's cycle already plays its
+   ANSWER, the lines swapped. So the second idea's draw prefers what is, to the ear, the first idea's answer:
+   - Gm/1005: idea 2 is idea 1's cell with its lines swapped, onset for onset (911/1, `0 1/8 1/4 3/8`);
+   - Dm/1002: the same four-eighth rhythm, moved from the bass to the top;
+   - C/1000: five notes in the bass, then four in the top, both at the eighth.
+   A new idea must be new under the answer too, and new in its surface rate. That is his spec (*"a completely new
+   idea"*), so it is the next round's first item.
+2. **The inner parts are filler** (3/3 reads): the alto re-strikes, the tenor holds (S6i.5), the next round.
+3. **Two parts on one key** (4/4; D/1004's BLOCKER, a FLAW elsewhere): a line strikes the key a held part sounds -- the soprano onto the alto's note, the
+   bass's octave hop onto the tenor's (`voice_unison`, `hand_reach`: warnings, priced). It shares item 2's cause: the
+   inner parts hold heads the cell lines were never planned around.
+
+Single-seed FLAWs logged, not chased: C/1000's opening arpeggio peaking on the leading note (b1); Gm/1005's dominant
+let down into iv at b25-26 (the approach into the close); Dm/1002's chorale caving in at b6-7 (the opening).
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

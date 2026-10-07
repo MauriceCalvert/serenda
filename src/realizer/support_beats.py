@@ -4,7 +4,8 @@ half of `realizer.realize_support` where the support's members are voices.
 - **Heads.** Where a beat holds two or more runner notes, every beat's first note is a head; else every strike's. A
   head is a TRIAD tone of its slot inside its strike's window (`SupportPlan.window`: above the support's sounding top,
   the alto, up to the hand's range). Heads are tried nearest a planned contour first (`sweep_contour.anchor`, linear
-  between waypoints): the first window's floor raised by the row's `runner_start_height`, the planning ceiling at the
+  between waypoints): the first window's floor raised by the row's `runner_start_height` (or, after another span, the
+  top's last pitch there, `SupportPlan.lead_from`), the planning ceiling at the
   row's `runner_apex_at`, the last window's middle (the close's seat) at the end. A head never repeats the head before
   it nor the one before that (a looped beat is a literal repeat, an ERROR; a returning head rocks).
 - **Between heads** the notes walk by step through the slot's scale (`support_paths.scale_ways`, spare notes turned),
@@ -71,7 +72,9 @@ def target(r: BeatRequest, i: int) -> float:
     last: int = len(r.notes) - 1
     draw = r.plan.draw
     lo, _hi = r.windows[0]
-    points = ((0.0, lo + draw.runner_start_height * (r.soft_ceiling - lo)), (draw.runner_apex_at, float(r.soft_ceiling)),
+    start: float = (lo + draw.runner_start_height * (r.soft_ceiling - lo) if r.plan.lead_from is None
+                    else float(r.plan.lead_from))
+    points = ((0.0, start), (draw.runner_apex_at, float(r.soft_ceiling)),
               (1.0, sum(r.windows[-1]) / 2))
     return anchor(points, i / last)
 

@@ -90,6 +90,7 @@ def draw_opening(*, named: str, genre: str, metre: tuple[int, int], seed: int) -
         witness=adagio.work, bars=adagio.bars, struck_per_bar=adagio.struck_per_bar,
         struck_sizes=adagio.struck_sizes, runner_onsets_per_bar=adagio.runner_onsets_per_bar,
         runner_gap_min=adagio.runner_gap_min, runner_gap_max=max(r.runner_gap_max for r in w.adagio_opening),
+        runner_gap_median=adagio.runner_gap_median,
         inner_value=adagio.inner_value, runner_apex_at=adagio.runner_apex_at,
         runner_start_height=adagio.runner_start_height)
     return sweep, support

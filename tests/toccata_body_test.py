@@ -1,0 +1,101 @@
+"""The Adagio body's witness rows, draw and key-area layout (planner.body_witnesses, planner.body_draw,
+composition_model.sectional_body; docs/Tier3_Design/toccata.md S6h)."""
+from __future__ import annotations
+
+from dataclasses import replace
+from fractions import Fraction
+from pathlib import Path
+
+import pytest
+import yaml
+
+from composition_model.sectional_body import APPROACH_BARS, approach_value, body_areas, body_journey, merged_areas
+from planner.body_draw import draw_body
+from planner.body_witnesses import BodyRow, load_body_witnesses
+from planner.opening_witnesses import opening_witnesses_path
+
+_REAL: str = "toccata/t2.yaml"
+_BAR: Fraction = Fraction(1)
+
+
+def _write(tmp_path: Path, mutate) -> Path:
+    doc = yaml.safe_load(opening_witnesses_path(named=_REAL, source="test").read_text(encoding="utf-8"))
+    mutate(doc)
+    path = tmp_path / "t2.yaml"
+    path.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def _row(work: str) -> BodyRow:
+    w = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test"))
+    return next(r for r in w.adagio_body if r.work == work)
+
+
+def check_the_mined_rows_load_and_are_chordal_4_4() -> None:
+    w = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test"))
+    assert sorted(r.work for r in w.adagio_body) == ["BWV 910/1", "BWV 911/1", "BWV 913/3", "BWV 915/2", "BWV 916/2"]
+    assert all(r.metre == (4, 4) and sum(b for _l, b in r.key_areas) == r.body_bars for r in w.adagio_body)
+
+
+@pytest.mark.parametrize("mutate,match", [
+    (lambda d: d["adagio_body"][0].update(key_areas=[["II", 17]]), "key area"),
+    (lambda d: d["adagio_body"][0].update(key_areas=[["i", 3]]), "sum to the body"),
+    (lambda d: d["adagio_body"][0].update(key_areas=[]), "non-empty"),
+    (lambda d: d["adagio_body"][0].update(approach_onsets=[3]), "approach_onsets"),
+    (lambda d: d["adagio_body"][0].update(body_bars=40), "body_bars"),
+    (lambda d: d["adagio_body"][0]["movers"].pop("bass"), "keys"),
+    (lambda d: d["cells"][0].update(top_steps=[]), "one int of semitones"),
+    (lambda d: d["cells"][0].update(top_onsets=["1/8"], bass_onsets=["1/4"], inner_onsets=[], top_steps=[1],
+                                    bass_steps=[1]), "strikes at the half bar"),
+    (lambda d: d["cells"][0].update(inner_onsets=["1/2"]), "inside a half bar"),
+    (lambda d: d.pop("cells"), "keys"),
+    (lambda d: d["adagio_body"][0].update(inner_value="3/8"), "no note value"),
+    (lambda d: d["adagio_body"][0]["suspension_places"].pop("bass"), "keys"),
+    (lambda d: d["adagio_body"][0].pop("top_onsets"), "keys"),
+])
+def check_a_malformed_body_file_is_refused(tmp_path: Path, mutate, match: str) -> None:
+    with pytest.raises(AssertionError, match=match):
+        load_body_witnesses(_write(tmp_path, mutate))
+
+
+def check_the_draw_is_whole_and_metre_gated() -> None:
+    drawn = {draw_body(named=_REAL, genre="toccata", metre=(4, 4), seed=s).work for s in range(1000, 1040)}
+    assert len(drawn) >= 3, f"forty seeds drew {drawn}: the pool is five rows"
+    with pytest.raises(AssertionError, match="no adagio_body row in 3/2"):
+        draw_body(named=_REAL, genre="toccata", metre=(3, 2), seed=1)
+
+
+def check_a_short_area_joins_its_neighbour() -> None:
+    """913's one-bar home islands join the area before (the first joins the next): every region holds a phrase."""
+    assert merged_areas((("i", 1), ("III", 2), ("i", 1), ("bVI", 3), ("i", 2), ("iv", 2), ("i", 7))) == [
+        ("III", 4), ("bVI", 3), ("i", 2), ("iv", 2), ("i", 7)]
+
+
+def check_areas_too_short_for_a_phrase_are_refused() -> None:
+    with pytest.raises(AssertionError, match="no area"):
+        merged_areas((("i", 1), ("III", 1)))
+
+
+def check_the_areas_keep_bachs_order_and_bars() -> None:
+    """911 tours i III v and comes home; in C minor that is Cm Eb Gm Cm, its own bars."""
+    areas = body_areas(row=_row("BWV 911/1"), home="Cm", start_bar=9)
+    assert [(a.key, a.bars) for a in areas] == [("Cm", 8), ("Eb", 3), ("Gm", 7), ("Cm", 4)]
+    assert body_journey(areas=areas, home="Cm") == [(1, "Cm"), (17, "Eb"), (20, "Gm"), (27, "Cm")]
+
+
+def check_a_body_ending_away_gains_a_home_area() -> None:
+    row = replace(_row("BWV 916/2"), key_areas=(("III", 18),))
+    areas = body_areas(row=row, home="Em", start_bar=1)
+    assert [(a.key, a.bars) for a in areas] == [("G", 18), ("Em", 3)]
+
+
+def check_a_major_home_maps_the_areas_by_function() -> None:
+    """916 tours III then i: in D major that is vi then I."""
+    assert [a.key for a in body_areas(row=_row("BWV 916/2"), home="D", start_bar=9)] == ["Bm", "D"]
+
+
+def check_the_approach_runs_only_where_bach_runs_faster() -> None:
+    """910 runs into its close in 16ths over a body in 8ths; 915/2 slows into its close, so it has no approach."""
+    assert approach_value(row=_row("BWV 910/1"), bar=_BAR) == Fraction(1, 16)
+    assert approach_value(row=_row("BWV 915/2"), bar=_BAR) is None
+    assert APPROACH_BARS == 2
