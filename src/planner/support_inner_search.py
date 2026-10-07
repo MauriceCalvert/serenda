@@ -1,8 +1,8 @@
 """The SEARCH that plans a support's inner parts (docs/Tier3_Design/toccata.md S6e.4, S6f): depth-first over the
 strikes' head sets (`planner.support_inner`), RANKED, never refusing on a cost. At each strike the head sets are
 ordered by their own cost (`head_cost`) and S6e's preferences (least motion for the holding parts, the walking part's
-wanted distance, the homes); the first `BRANCH` are priced in full (plus the walk's cost and every checker warning the
-lines carry, `realizer.support_cost`) and tried cheapest first. Only a hard failure -- a walk with no path that is not a
+wanted distance, the homes); they are priced in full (plus the walk's cost and every checker warning the lines carry,
+`realizer.support_cost`) in rank order until `BRANCH` pass the hard checks, and those are tried cheapest first. Only a hard failure -- a walk with no path that is not a
 literal repeat, a moment the hands cannot hold WITH the runner's lowest note above the alto (S6f.1) -- moves to the
 next set or back to the strike before. A span after another (T2's approach, toccata.md S6h.3) ranks its first heads
 against the parts' last pitches before it (`InnerRequest.before`) and prices its lines after the notes sounded there
@@ -123,7 +123,9 @@ def plan_inner(r: InnerRequest) -> tuple[InnerLine, ...]:
         ranked = _ranked(r, k=k, prev=heads[-1] if heads else None)
         tally = why.setdefault(k, {"walkable sets": 0, "no step path": 0, "out of reach": 0})
         tally["walkable sets"] = max(tally["walkable sets"], len(ranked))
-        for rank, h in enumerate(ranked[:BRANCH]):
+        # Ranked sets are priced until BRANCH PASS the hard checks, not the first BRANCH ranked: six failing the hands
+        # left 31 walkable sets untried and refused C/1000's approach (toccata.md S6l.18).
+        for rank, h in enumerate(x for x in ranked if len(priced) < BRANCH):
             tried[0] += 1
             built = lines_of(r, heads + [h]) if tried[0] <= BUDGET else None
             floor: Line = reserve(r, heads + [h])

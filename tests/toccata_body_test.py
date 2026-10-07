@@ -12,6 +12,7 @@ import yaml
 from composition_model.sectional_body import APPROACH_BARS, approach_value, body_areas, body_journey, merged_areas
 from planner.body_draw import draw_body
 from planner.body_witnesses import BodyRow, load_body_witnesses
+from planner.cell_rows import CellRow, Line
 from planner.opening_witnesses import opening_witnesses_path
 
 _REAL: str = "toccata/t2.yaml"
@@ -45,6 +46,21 @@ def check_no_mined_cell_holds_a_dotted_sixteenth() -> None:
         assert not [c for c in cells for line in (c.top, c.bass, c.inner) if Fraction(3, 32) in line.lengths]
     assert any(c.speed == Fraction(1, 32) for c in w.cells)
     assert w.recit_cells and all(c.works == ("BWV 903/1",) for c in w.recit_cells), "S6l: the Recitativ's own cells"
+
+
+def _line_as_bass(c: CellRow) -> bool:
+    """A bass following the top for its first three attacks, onsets and steps: 903's lone line misread (S6l.16)."""
+    return len(c.bass.onsets) >= 3 and c.bass.onsets[:3] == c.top.onsets[:3] and c.bass.steps[:3] == c.top.steps[:3]
+
+
+def check_no_recit_cell_reads_its_lone_line_as_a_bass() -> None:
+    """S6l.16 (Bob's BLOCKER on C/1000 b16): the played file releases the chords under 903's line, so the lowest note
+    sounding is the line itself; read as a bass it doubled the run, realised in parallel twelfths."""
+    run = Line((Fraction(0), Fraction(1, 32), Fraction(1, 16), Fraction(3, 32)), (0, 2, 2, 1))
+    assert _line_as_bass(CellRow(top=run, bass=Line(run.onsets, (0, 2, 2, -3)), inner=Line((), ()), count=1,
+                                 works=("BWV 903/1",))), "the fixture must be refused"
+    w = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test"))
+    assert not [c for c in w.recit_cells if _line_as_bass(c)]
 
 
 @pytest.mark.parametrize("mutate,match", [

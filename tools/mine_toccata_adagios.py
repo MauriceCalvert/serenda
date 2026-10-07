@@ -199,9 +199,13 @@ def recit_cell_rows(db: sqlite3.Connection) -> list[dict]:
 
 
 def _over_held(c: Cell) -> Cell:
-    """A LONE declamation (top and bass the same notes) read as the line over its HELD chord: the played file
-    releases the chords Bach holds under the Recitativ's line, so its bass holds the half bar (S6l)."""
-    if c.top_onsets != c.bass_onsets or c.top_steps != c.bass_steps:
+    """A LONE declamation read as the line over its HELD chord: the played file releases the chords Bach holds under
+    the Recitativ's line, so the lowest sounding note IS the line, and its bass holds the half bar (S6l). The line is
+    known by the bass following the top for its first `_FIGURED` attacks, onsets and steps: a legato overlap in the
+    played file can sound a line note under the next, so the two need not agree to the end (S6l.16, Bob's BLOCKER on
+    C/1000 b16: four such "doubled runs" realised in parallel twelfths)."""
+    if (c.top_onsets[:_FIGURED] != c.bass_onsets[:_FIGURED] or c.top_steps[:_FIGURED] != c.bass_steps[:_FIGURED]
+            or len(c.bass_onsets) < _FIGURED):
         return c
     return replace(c, bass_onsets=(Fraction(0),), bass_steps=(0,))
 

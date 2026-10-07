@@ -2897,6 +2897,152 @@ is.
 - hollow doublings;
 - consecutive perfects where the cost loses to others.
 
+### 6l.13 Hollow strikes (2026-10-07)
+
+**The cause.** Bob's recurring FLAW on 3/4 reads: a tripled third, F♯ in three octaves, the leading tone doubled in
+the outer voices. The ranking costed a missing third but not a doubling.
+
+**The reading** (`toccata_t2_study.py hollow`): struck chords holding one pitch class three times or more.
+- Bach's Adagios: 0-3 of each body's 11-78 (at most 7%).
+- Ours (S6l13): 3-6 of 34-42.
+
+*Fix:* one unit for each pitch class struck three times or more, and one for a doubled leading tone
+(`chordal_cost._hollow`).
+
+*Result* (`output\toccata\t2s6l14`), inside Bach's band:
+- D/1004: 6 → 2 of 36;
+- Gm/1005: 3 → 1 of 33;
+- C/1000: 4 → 2 of 40.
+
+**Bob on D/1004:** no BLOCKER; released `_t2l`. The hollow chords have nearly left his list.
+
+### 6l.14 A key is never struck while it is held (2026-10-07)
+
+**Bob's BLOCKER on Gm/1005 b20** (`t2s6l14`): the top's 32nd run struck E5 twice while track 1 held it, the left hand
+busy, so the player must drop the held note. As a cost (S6l.9) the collision grew rarer but still won a trade-off.
+
+A key struck while held is PLAYABILITY, so it is HARD (§ Out of the rut):
+- `planner/chordal_keys.struck_held`, a filter in `chordal_suspend.head_sets`;
+- a half bar no choice can play falls back to its held chord, as any unplayable one does (S6l.8's pre-search hold
+  included).
+
+Recomposed, all four: `output\toccata\t2s6l15`.
+
+**Bob:**
+- D/1004: no BLOCKER; released `_t2l`. His one remaining same-key hit (b26) is in the close, Bach's drawn final seated
+  as one body (S6g), outside the chordal body: a FLAW on one seed, logged and left.
+- C/1000: no BLOCKER; but two same-key hits INSIDE the body (b9, b23). Cause below (S6l.15).
+
+### 6l.15 The rule saw the strike, not the lines (2026-10-07)
+
+**The cause.** `struck_held` modelled a held part as sounding its head the whole half bar. Its RESOLUTION, a beat after
+the strike (`chordal_lines._suspend`), was invisible. At C/1000 b9 (a 4-3) and b23 (a 9-8) it landed on the key the
+other inner part had struck and still held. The same model also ignored a detached cell's cut, so it saw notes still
+sounding that had fallen silent.
+
+**Fix at source:** one per-strike realisation, `chordal_lines.strike_notes`, read by both `part_line` and
+`struck_held`. The rule now sees exactly the notes the lines play.
+
+**Prediction** (`output\toccata\t2s6l16`):
+- Only strikes carrying a suspension, or following a detached cell, can change. D/1004 may move little.
+- C/1000 b9 and b23 no longer resolve onto a held key.
+- No piece gains a held half bar.
+
+**Result** (`t2s6l16`, three of four; Dm/1002 stopped for S6l.16):
+- No same-key attack inside any body (a strict count over the `.note`). C/1000 b9 and b23 are gone. *As predicted.*
+- D/1004 moved 2.7%, C/1000 10.5%.
+- Gm/1005 gained one held half bar (strike 16). *Refuted*: the exact notes refuse more than the strike model did. A
+  half bar no choice can play holds its chord (S6l.14), so this is the rule working, not a fault.
+
+### 6l.16 The opening's walking tenor, the same rule (2026-10-07)
+
+**The cause.** The same-key count over the `.note` left hits only in the OPENING (T1's struck support, S6e-S6f) and
+the close:
+- C/1000 b5-6 and D/1004 b6-7: the tenor's walk struck the key the alto held as a whole note. Bob named C/1000's.
+- `support_inner.walk` PRICED a passing note outside the parts around it, one unit, so a note ON the held key could
+  win.
+
+**Tried:** the walk refused any path that strikes a key the other parts hold over its strike, the bass's included
+(`walk(..., held=)`), as for the body (S6l.14).
+
+**Refuted, and REVERTED** (`t2s6l17`): the opening REFUSED on D/1004 and C/1000. At strike 4 of 5, 186 sets had no
+step path. A step-only walk (S6f.2, hard) cannot pass the alto without striking its key, so the rule forbade every
+crossing walk outright, and these openings have no walk that stays under the alto.
+
+**This is a structural wall at the first attempt, so it is abandoned (§ Hard stops):**
+- Bob grades the opening's hit a FLAW (*"a held note re-attacked, not a mistake"*).
+- Bach's keyboard voices meet on a held key.
+- It stays a cost, as before: one unit, a passing note outside the parts around it.
+
+The body's rule (S6l.14-15) stands: there a half bar no choice can play holds its chord, so it never refuses.
+
+### 6l.17 903's "doubled runs" were its lone line, misread (2026-10-07)
+
+**Bob's BLOCKER on C/1000 b16-17** (`t2s6l16`): a RECIT half bar's 32nd run in both hands, six parallel twelfths
+landing on a fifth. It is the same spot as S6l.8, whose cost loses wherever the search runs greedy.
+
+**The cause is the vocabulary, not the ranking.**
+- A cell's bass is the lowest note sounding at each attack (`toccata_t2_study._line_in`).
+- 903's played file releases the chords Bach holds under the Recitativ's line, so where the line sounds alone the
+  lowest note IS the line.
+- `_over_held` folded such a cell only where bass and top agree to the end. A legato overlap in the file sounds one
+  line note under the next, so four cells agreed for their first 3-6 notes and then diverged.
+- Kept as "doubled runs", their two hands realised from heads a twelfth apart. **Bach has no doubled run here.**
+
+**Fix at source** (`tools/mine_toccata_adagios._over_held`): a bass following the top for its first `_FIGURED` attacks,
+onsets and steps, is the lone line over its held chord.
+- The four cells now hold their bass.
+- Five more lone lines enter the vocabulary (15 → 20 recit cells). Their misread tails had broken the octave or grid
+  filters.
+- The 79 Adagio cells are unchanged.
+- A check refuses any recit cell that reads its line as a bass (`toccata_body_test`).
+
+**Prediction** (`output\toccata\t2s6l18`):
+- No RECIT half bar runs in both hands.
+- The RECIT draws move, so every seed moves where it plays a recitative.
+- The same-key counts in the bodies stay at zero.
+
+**First result** (`t2s6l18`, stopped):
+- C/1000's body now NEVER went greedy, against "from strike 1" before.
+- Its APPROACH refused: S6l.18.
+- D/1004 holds three half bars where new recit cells cannot be played.
+
+### 6l.18 The inner parts' search gave up after six failures (2026-10-07)
+
+**The cause.** At each strike `support_inner_search` priced the first `BRANCH` (6) ranked head sets. At C/1000's
+approach all six failed the hands check, so the search refused with 31 walkable sets untried.
+
+**Fix:** ranked sets are priced in order until `BRANCH` PASS the hard checks, as `chordal_search` does past its budget.
+Where the first six pass, the search is unchanged.
+
+**Prediction** (`output\toccata\t2s6l19`):
+- No support refuses.
+- An opening or approach where one of the first six failed the hands can move. Elsewhere the inner parts are unchanged.
+
+**Result** (`t2s6l19`, all four): errors 0, no support refuses. *As predicted.*
+
+| | held half bars | greedy from | same-key in body |
+|---|---|---|---|
+| D/1004 | 3 (11, 25, 27) | never | 0 |
+| C/1000 | 3 (3, 11, 29) | never (was strike 1) | 0 |
+| Gm/1005 | 3 (2, 19, 31) | strike 1 | 0 |
+| Dm/1002 | 8 (6 of them RECIT) | strike 1 | 0 |
+
+- No RECIT half bar runs in both hands. C/1000 b16's bass holds. *S6l.17's prediction, as predicted.*
+- The openings' and closes' same-key hits remain (S6l.16, refused).
+- Dm/1002 holds 6 RECIT half bars. Some newly admitted lone lines cannot be played at their strikes alone. Bob does
+  not hear them as a fault.
+
+**Bob, all four: no BLOCKER.** All four are released `_t2l` in downloads, replacing the earlier ones. His FLAWs,
+graded, logged and left:
+- the middle circles (mosaic and tonic returns: TASTE, his variety ruling);
+- the top's flourish dipping under a held inner part;
+- parallel perfects at chord changes (the checker's warnings, priced);
+- hollow doubled-third arrivals;
+- the opening's and the close's re-struck keys.
+
+None is a BLOCKER on any seed.
+
 ## 6m. The body faster than the opening: a tempo change at the body (design, 2026-10-07)
 
 **His words:**

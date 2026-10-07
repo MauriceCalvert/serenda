@@ -32,22 +32,32 @@ def _suspend(r: ChordalRequest, line: Notes, *, k: int, i: int, step: Step) -> N
     line.append((s.onset + r.beat, s.duration - r.beat, step.resolution(i)))
 
 
+def strike_notes(r: ChordalRequest, *, k: int, i: int, step: Step) -> Notes:
+    """Part *i*'s notes from strike *k*'s onset (module docstring): a held part its head for the beat, then its
+    resolution; the top its line, the walker its walk, the other inner part its head; a detached cell's cut."""
+    s = r.strikes[k]
+    if i in step.held:
+        resolution = step.resolution(i)
+        assert resolution is not None, f"chordal {r.witness}: part {r.parts[i]} holds over strike {k} unresolved"
+        return [(s.onset, r.beat, step.heads[i]), (s.onset + r.beat, s.duration - r.beat, resolution)]
+    if i == TOP:
+        notes = r.top_line(k=k, head=step.heads[i])[0]
+    elif i == step.walker:
+        notes = r.walk(k=k, head=step.heads[i])[0]
+    else:
+        notes = [(s.onset, s.duration, step.heads[i])]
+    cut = r.roles[k].cell.detached
+    return notes if cut is None else [(o, min(d, cut), m) for o, d, m in notes]
+
+
 def part_line(r: ChordalRequest, steps: list[Step], *, i: int) -> Notes:
     """Part *i*'s notes over the strikes *steps* covers (module docstring)."""
     line: Notes = []
     for k, step in enumerate(steps):
-        s = r.strikes[k]
         if i in step.held:
             _suspend(r, line, k=k, i=i, step=step)
             continue
-        if i == TOP:
-            notes = r.top_line(k=k, head=step.heads[i])[0]
-        elif i == step.walker:
-            notes = r.walk(k=k, head=step.heads[i])[0]
-        else:
-            notes = [(s.onset, s.duration, step.heads[i])]
-        cut = r.roles[k].cell.detached
-        line += notes if cut is None else [(o, min(d, cut), m) for o, d, m in notes]
+        line += strike_notes(r, k=k, i=i, step=step)
     return line
 
 

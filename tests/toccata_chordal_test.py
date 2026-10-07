@@ -11,7 +11,8 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _doubling, _outer_parallels, _same_key, _tritone_held, _turn
+from planner.chordal_cost import _doubling, _hollow, _outer_parallels, _tritone_held, _turn
+from planner.chordal_keys import struck_held
 from planner.chordal_figure import generic, line_notes, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import part_line
@@ -268,8 +269,26 @@ def check_an_attack_on_a_held_key_costs() -> None:
     dip = CellRow(top=Line((Fraction(0), _Q), (0, -5)), bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1,
                   works=("W",))
     r = _req(cells=(dip, _HELD))
-    assert _same_key(r, k=0, step=Step(heads=(72, 67, 55))) == 1, "C5 down a fourth to G4, on the alto's held G4"
-    assert _same_key(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "the alto on E4: no key shared"
+    assert struck_held(r, k=0, step=Step(heads=(72, 67, 55))) == 1, "C5 down a fourth to G4, on the alto's held G4"
+    assert struck_held(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "the alto on E4: no key shared"
+    assert all(not struck_held(r, k=0, step=s) for s in head_sets(r, k=0, held_from=())), "never offered (S6l.14)"
+
+
+def check_a_resolution_onto_a_held_key_is_refused() -> None:
+    """S6l.15 (Bob on C/1000 b9, b23): a 4-3 whose resolution attacks, a beat after the strike, the key another part
+    struck and still holds; the same resolution with that part a step away is free."""
+    r = _req()
+    held = dict(held=frozenset({0}), resolves=((0, 71),))
+    assert struck_held(r, k=1, step=Step(heads=(72, 71, 62), **held)) == 1, "C5-B4 onto the alto's held B4"
+    assert struck_held(r, k=1, step=Step(heads=(72, 67, 62), **held)) == 0, "the alto on G4: no key shared"
+
+
+def check_a_hollow_strike_costs() -> None:
+    """S6l.13 (Bob, 3/4 reads): F-sharp in three octaves costs one, a doubled leading tone one; D-A-D-F# costs
+    nothing."""
+    assert _hollow(slot_key="D", sounding=[50, 54, 66, 78]) == 1, "F#2 F#3 F#4 F#5 over D... tripled third"
+    assert _hollow(slot_key="D", sounding=[45, 61, 64, 73]) == 1, "C#4 and C#5: the leading tone doubled"
+    assert _hollow(slot_key="D", sounding=[50, 57, 62, 66]) == 0, "a full D chord, the root doubled"
 
 
 def check_the_walker_takes_turns() -> None:

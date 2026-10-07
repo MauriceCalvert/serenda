@@ -9,6 +9,7 @@ from itertools import product
 from common.domain import HarmonicSlot
 from planner.chordal_figure import dissonant
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
+from planner.chordal_keys import struck_held
 from theory.grid_harmony import natural_scale_pcs
 from theory.metre import VALID_DURATIONS
 
@@ -86,9 +87,11 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
     for walker in ((None,) + INNER if r.walks(k) else (None,)):
         for combo in product(*_per_part(r, k=k, walker=walker, held_from=held_from)):
             pitches: tuple[int, ...] = tuple(p for p, _res in combo)
-            if len(set(pitches)) == len(pitches) and bass not in pitches:
-                out.append(Step(heads=pitches,
-                                held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
-                                resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
-                                walker=walker))
+            if len(set(pitches)) != len(pitches) or bass in pitches:
+                continue
+            step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
+                        resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
+                        walker=walker)
+            if not struck_held(r, k=k, step=step):     # a key is never struck while held (S6l.14, playability)
+                out.append(step)
     return out

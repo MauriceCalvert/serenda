@@ -720,6 +720,15 @@ def texture_report(kind: str, a: Adagio) -> str:
             + " ".join(f"{t[:2]}@{r}x{n}" for t, r, n in runs_))
 
 
+def hollow_report(a: Adagio, *, first: int, last: int) -> str:
+    """HOLLOW strikes (S6l.13): onsets where three or more notes attack, and among them those whose sounding notes
+    carry one pitch class three times or more."""
+    attacks = Counter(n.on for n in a.notes if first <= n.bar <= last)
+    strikes = [o for o, c in attacks.items() if c >= _CHORD_MIN]
+    hollow = [o for o in strikes if max(Counter(n.pitch % _OCTAVE for n in _sounding(a, o)).values()) >= _CHORD_MIN]
+    return f"{a.label} b{first}-{last}: {len(hollow)} of {len(strikes)} struck chords hold a pitch class three times"
+
+
 RECIT_BARS: tuple[tuple[int, int], ...] = ((49, 62), (69, 75))   # 903/1's Recitativ, its 32nd arpeggios (63-68) out
 _RECIT_GRID: Fraction = Fraction(1, 32)
 
@@ -763,12 +772,13 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells", "ideas", "inner", "textures",
-                                           "recit"))
+                                           "recit", "hollow"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     parser.add_argument("--note", type=Path, default=None, help="rhythm: a composed .note to read instead")
     parser.add_argument("--bars", type=str, default=None, help="rhythm --note: the body's bars, lo-hi")
     args = parser.parse_args()
-    reports = {"rhythm": rhythm, "cells": cell_report, "ideas": idea_report, "inner": inner_report}
+    reports = {"rhythm": rhythm, "cells": cell_report, "ideas": idea_report, "inner": inner_report,
+               "hollow": hollow_report}
     if args.note is not None:
         lo, hi = (int(b) for b in args.bars.split("-"))
         piece = from_note(args.note, lo=lo, hi=hi)
