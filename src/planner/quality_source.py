@@ -37,18 +37,21 @@ def quality_table(*, path: Path = QUALITY_TABLE_PATH) -> QualityTable:
     return _CACHE[key]
 
 
-def quality_context(*, seed: int, path: Path = QUALITY_TABLE_PATH) -> QualityContext:
+def quality_context(*, seed: int, path: Path = QUALITY_TABLE_PATH,
+                    raised_sixth_rises: bool = False) -> QualityContext:
     """The piece's quality context: the shared table, ITS OWN profile, its own stream.
 
     The profile is drawn here rather than by the caller so there is exactly one site at
     which a piece acquires its harmonic colour (S18 Q1a, "drawn once and stamped"). Two
     seeds get two profiles; one seed gets the same profile every time it is composed.
+    *raised_sixth_rises* opts a model into `planner.raised_sixth` (toccata.md S6l.11).
     """
     table: QualityTable = quality_table(path=path)
     return QualityContext(
         table=table,
         profile=draw_piece_profile(seed=seed, table=table),
         rng=_chord_stream(seed=seed),
+        raised_sixth_rises=raised_sixth_rises,
     )
 
 

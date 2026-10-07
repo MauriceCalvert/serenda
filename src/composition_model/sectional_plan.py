@@ -7,8 +7,9 @@ the top runs into the close -- their harmony, and the plans their realizers read
    harmony and one per later body bar, its key journey shifted into those bars, so it cuts one key region per area and
    each region's phrases close in its key. Fixed: the line opens on the tonic and its last held harmony is V (the
    landing note -- the leading tone, or V's root -- is its member); the opening's first bar is the hand-over row's
-   root; its last two bars are a HALF CLOSE, the final prep's V/V then V (S6i.4); the body's tail is the final prep's,
-   as the device schedule states it (`tail_roots`); and the bar before each
+   root; its last two bars are a HALF CLOSE, the final prep's V/V then V (S6i.4, `tail_roots`); the body's last bar is
+   the TONIC, unprepped (its bars `authored` for the grid), since the close opens on its own pre-dominant (S6l.10);
+   and the bar before each
    key arrival a fifth up sounds the incoming key's V (`voices_seam`, the device schedule's pivot). Everything else is
    walked under the genre's `body_max_root_run`, so adjacent held harmonies differ.
 3. **Grid:** `plan_harmonic_grid` keyed by the journey, with the sweep bars `walked` (the half-bar clock holds them),
@@ -80,7 +81,10 @@ def _roots(*, brief: ResolvedBrief, layout: Layout, groups: tuple[int, ...], cad
     virtual: int = layout.body_bars - offset
     journey: list[tuple[int, str]] = [(1, home)] + [(b - offset, k) for b, k in layout.journey[1:]]
     final: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    fixed: dict[int, FixedRoot] = tail_roots(last=virtual, final=final, home=home, key_journey=journey, gather=None)
+    # The body ends on the TONIC (S6l.10): the close drawn from Bach's finals opens on its own pre-dominant, so the
+    # final prep's V/V then V before it sounded V -> iv, the retrogression #0053 guards by template name (a retrieved
+    # final has none). Bob: a BLOCKER on Gm/1005 b25-26, a FLAW on Dm/1002 b26-27.
+    fixed: dict[int, FixedRoot] = {virtual: FixedRoot(key=final.local_key, degree=_TONIC)}
     # The opening phrase ends on a HALF CLOSE (S6i.4): its last two bars sound the final prep's V/V then V, the harmony
     # T1 built and verified its opening's inner parts on (910 closes its opening phrase HC at b23, 911 at b11).
     fixed.update(tail_roots(last=h + layout.opening.bars, final=final, home=home, key_journey=journey, gather=None))
@@ -159,9 +163,10 @@ def build_sections(
     grid: HarmonicGrid = plan_harmonic_grid(
         key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,
         metre=brief.metre, figurations=specs, tracer=tracer, applied_dominants=False, pivot_seams=True,
-        quality=quality_context(seed=brief.seed),
+        quality=quality_context(seed=brief.seed, raised_sixth_rises=True),   # S6l.11
         clock=half_bar_clock(harmonic_rhythm=brief.harmonic_rhythm, seed=brief.seed),
         secondaries=_secondaries(layout=layout, cadences=cadences, home=home),
+        authored=frozenset({layout.body_bars - 1, layout.body_bars}),   # no prep over the tonic tail (S6l.10)
         walked=frozenset(range(1, layout.sweep.bars + 1)))
     grid = _hold_groups(grid=grid, groups=groups, bar=bar)
     _keys_agree(specs=specs, grid=grid, bar=bar)

@@ -123,7 +123,8 @@ def draws_quality(*, proto: Proto, force: bool) -> bool:
 
 def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
                  profile: dict[str, float], table: QualityTable,
-                 rng: random.Random, span: Fraction, forbid: frozenset[str] = frozenset()) -> str:
+                 rng: random.Random, span: Fraction, forbid: frozenset[str] = frozenset(),
+                 avoid: frozenset[str] = frozenset()) -> str:
     """The quality for one chord (S18.3). One draw, no retry, no attempt bound.
 
     Order: take the pooled row for `(degree, mode)`; tilt it by the piece profile (Q1b);
@@ -216,6 +217,9 @@ def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
         quality: weight for quality, weight in hard_live.items()
         if quality not in q3_vetoed
     } or hard_live
+    # `avoid` is the SOFTEST layer (toccata.md S6l.11, the raised sixth): it yields before Q3 does, so it can never
+    # turn Q3's no-repeat into an LC-unforced repeat.
+    live = {quality: weight for quality, weight in live.items() if quality not in avoid} or live
     total: float = sum(live.values())
     # One draw from the renormalised remainder. Iteration order is the artefact's
     # `qualities` order via _tilted_weights, so the walk is deterministic per seed.

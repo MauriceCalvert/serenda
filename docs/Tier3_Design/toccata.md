@@ -2802,6 +2802,160 @@ there. The wall is the bounded search's quality. Recorded, and moved on (`way_of
    themselves: 911/1's repeat-and-leap figure, the Recitativ's repeated notes.
 4. Consecutive fifths and octaves (priced warnings).
 
+### 6l.8 Two search causes found by the bounded search (2026-10-07)
+
+- **Fallbacks spent the budget.** In S6l5 three of four seeds held 4 half bars, and finding each by a failed full
+  search spent the body's budget, so the last attempt ran greedy from strike 1 (C/1000's two BLOCKERs).
+  *Fix:* a half bar NO head set can play even alone (its own range, wrong-note and walk rules, no context) is held
+  BEFORE the search (`plan_chordal`); the trace names the held strikes. C/1000 then holds 3-4 up front and never goes
+  greedy. D/1004 is unchanged (byte-identical).
+- **Parallel twelfths in a doubled Recitativ run** (C/1000 BLOCKER b16-17, and b11, b23). Some of 903's half bars run
+  in both hands; realised from heads a twelfth apart, they move in parallel perfects. The checker prices them, the
+  ranking did not see them. *Fix:* a ranking-visible cost per consecutive parallel fifth or octave between the top
+  line and the bass line (`chordal_cost._outer_parallels`).
+
+**Released from `output\toccata\t2s6l9`:**
+- C/1000: no BLOCKER (Bob), `_t2l`, the seed refused twice before;
+- D/1004 and Gm/1005: byte-identical to their S6l5 releases;
+- Dm/1002: moved (2 held, greedy from strike 23), superseded by S6l.9 before its read.
+
+### 6l.9 The inner parts on each other's keys, made visible to the ranking (2026-10-07)
+
+**The cause.** Bob's FLAW on every read since S6i.6: one part strikes a key another part is still holding. It is the
+checker's unison (a warning), seen only by `_price` after the ranking had chosen the six choices to price.
+
+**The fix**, the same visibility repair as S6l.4 and S6l.8: one unit for each attack after the strike on a key another
+part is sounding at that moment (`chordal_cost._same_key`).
+
+**`output\toccata\t2s6l10`:** the checker's unison and hand-reach warnings, against S6l9:
+
+| | unison + hand reach | all warnings | moved |
+|---|---|---|---|
+| D/1004 | 28 → 15 | 58 → 41 | 13.1% |
+| C/1000 | 29 → 13 | 50 → 30 | yes |
+| Gm/1005 | 22 → 14 | 53 → 43 | yes |
+| Dm/1002 | 18 → 4 | 35 → 21 | yes |
+
+Errors 0 on all four. **Bob on D/1004:** no BLOCKER; his shared-key list fell from 12+ places to 6. The inner parts'
+close seconds and doubling remain (FLAW). Released `_t2l`.
+
+### 6l.10 The close: the body ends on the tonic (2026-10-07)
+
+**The cause.** Bob's BLOCKER on Gm/1005 b25-26, and his earlier FLAWs on Gm/1005 and Dm/1002 at the same spot: the
+dominant falls back to iv before the close. The plan joined two layers:
+- the final prep's V/V then V (`tail_roots`, and the grid's prep pass);
+- the close drawn from Bach's finals, which opens on its own PRE-DOMINANT (iv V V i).
+
+Their join is V → iv, the retrogression #0053's guard prevents BY TEMPLATE NAME. A retrieved final has no template,
+so the guard never fired.
+
+*Fix, the toccata's own* (`sectional_plan._roots`):
+- the body's last bar is the TONIC, unprepped, with its bars `authored` so the grid stamps no prep;
+- the close then runs i → iv → V → i;
+- the opening's half close (the same prep shape, S6i.4, approved by his ear) is untouched. Bars 1-7 are byte-identical
+  (D/1004).
+
+**Bob on D/1004:** no BLOCKER; *"closes properly: a cadential 6-4 over an A pedal, then V-I"*.
+
+**Open for his word:** whether #0053's guard should read a retrieved final's first harmony engine-wide. The other
+continuous-flow genres draw the same finals.
+
+### 6l.11 The raised sixth only where it rises (2026-10-07)
+
+**The cause.** Bob's BLOCKER on Dm/1002 b22: a B♮ diminished downbeat between two bars of B♭. His FLAWs at b14-15,
+and earlier on Dm/1002 (*"the sixth degree flips between B♮ and B♭"*), have the same cause. Minor's palette unions its
+scale forms (#0360), so a drawn quality may sound the melodic minor's raised sixth: the Dorian ii, the melodic IV,
+♯vi°. Bach writes it rising to the leading tone; drawn anywhere it is a false relation.
+
+*Fix* (`planner/raised_sixth.py`): a slot whose next slot is no dominant forbids every quality that would sound the
+raised sixth.
+- It is OPT-IN (`QualityContext.raised_sixth_rises`, moved to `planner/quality_context_type.py` at the M008 gate).
+  Only the toccata turns it on, so every other genre is byte-identical; 259 harmonic and quality tests are green.
+- **Open for his word:** whether to turn it on engine-wide.
+
+**The first form failed at the gate.** Put into the draw's `forbid`, the guard is part of Q3's soft no-repeat. Where Q3
+and the guard together emptied a palette, the draw dropped Q3 and repeated the quality: C/1000's Q3 invariant, VII
+then VI both major. *Fix:* the guard is the draw's SOFTEST layer (`draw_quality(avoid=...)`), dropped before Q3 ever
+is.
+
+### 6l.12 The release (2026-10-07)
+
+**`output\toccata\t2s6l13`, the final code** (S6l.8-S6l.11), all four composed and rendered:
+- 0 errors; no dotted 16th; the close runs i → iv → V → i.
+
+| | warnings | Bob | released `_t2l` |
+|---|---|---|---|
+| D/1004 | 42 | no BLOCKER (0.5% moved from the S6l11 read) | yes |
+| C/1000 | 32 | no BLOCKER (b16's twelfths a FLAW: the cost ranks, it does not veto) | yes |
+| Gm/1005 | 49 | no BLOCKER (its close fixed) | yes |
+| Dm/1002 | 22 | no BLOCKER (the B♮ false relations gone) | yes |
+
+**The FLAWs still recurring, carried:**
+- the middle's one-figure-per-bar mosaic, and the top line's register leaps and spent peaks (his TASTE: variety is his
+  ruling);
+- the inner parts are filler and still collide in places (fewer: S6l.9);
+- hollow doublings;
+- consecutive perfects where the cost loses to others.
+
+## 6m. The body faster than the opening: a tempo change at the body (design, 2026-10-07)
+
+**His words:**
+- *"Faster body tempo"* (his choice of the options: *"the body becomes a fast section (like Bach's toccatas:
+  Adagio then Presto)"*);
+- then *"does bach change tempo?"*: between sections yes, within one no;
+- then *"or faster tempo and play the intro with longer notes"*.
+
+The two forms sound the same. **The choice: a tempo change at the body's first bar**, because:
+- it leaves T1's opening, approved by his ear, untouched note for note. The other form re-lays the opening at twice
+  its length (sweep, support and harmony per bar);
+- it is Bach's practice between sections.
+
+**Where a tempo is read** (a survey, read before design), each default-inert so every other genre stays
+byte-identical:
+1. **Data.** `toccata.yaml` `body_tempo_ratio: 2`, a genre key (`brief_keys`). The sectional model writes the change
+   at the body's first bar into `FormalPlan.tempo_changes` (onset in whole notes, bpm). Every other model writes none.
+2. **The `.mid`** (`exordium_buildmid._build_mid`, `MidiWriter.write_mid`): a `set_tempo` at each change's tick on the
+   conductor track.
+3. **The `.human.mid`** (`humanisation.timing_offsets._seconds_to_whole`): fixed-millisecond offsets converted at the
+   tempo AT the note, not the piece's. Rubato is unaffected; its tempo cancels.
+4. **The FLAC** (`tools/reaper_render.py`): a tempo envelope from the `.mid`'s conductor track (`TEMPOENVEX`). Item
+   length and the volume envelope are converted through the map. Today it reads the first `set_tempo` only, and a
+   change would play SILENTLY at the opening's tempo.
+5. **The engraving** (`ly_score_frame.global_spine`): a `\tempo` at the change's bar. MusicXML
+   (`mx_measure.tempo_direction`) likewise.
+6. **The breath report** (`theory.tempo_seconds.seconds_of`, trace only): seconds through the map.
+
+**Prediction:**
+- The `.note` files do not change: the composition is untouched, so the four seeds are byte-identical.
+- The `.mid` gains one `set_tempo` at the body.
+- The FLAC's body plays at twice the opening's tempo: D/1004 `_t2l`'s 32nds become 16 notes a second (now 8).
+- The opening's duration in seconds is unchanged.
+- Bob cannot judge a tempo; the operator's ear does.
+
+**Not addressed:** the close plays at the body's tempo.
+
+### 6m.1 The critique (no FATAL, seven MAJORs), and the stage PARKED for his word
+
+The design is buildable. Its MAJORs:
+- **M1:** carry a RATIO, not a bpm (`--tempo` overrides).
+- **M2:** humanisation's rubato and final ritardando convert at the piece tempo, so a body at 2× would double them
+  silently. Every seconds model must read the tempo at the note.
+- **M3:** REAPER. Flatten the tempo map at the render edge (re-time the body's ticks to the opening tempo at a doubled
+  ppq), with no `TEMPOENVEX` syntax risk.
+- **M4:** `tools/midi_read` keeps the last `set_tempo`.
+- **M5:** the `.brief` gains one line in every genre.
+- **M6:** the breath clock is L028's one crossing and needs a positional form.
+- **M7:** the RULING. S6k.5 records his *"just shorter notes instead of changing tempo?"* as NO tempo change, and his
+  last word on speed is the single-tempo form (*"or faster tempo and play the intro with longer notes"*). This design
+  picked the other.
+
+**Parked.** Building against a recorded ruling is his call, not a session's. The two forms, costed:
+- **(a) A tempo change at the body:** about ten modules of output plumbing (the `.mid`, humanisation, the render edge,
+  LilyPond, MusicXML, the breath clock, the plan carrier), default-inert. T1's approved opening is untouched.
+- **(b) His single-tempo form:** one doubled tempo, and T1's opening re-laid at twice its length (the sweep's and the
+  support's per-bar draws, and the opening's harmony per bar). The output plumbing is untouched; the approved opening
+  is recomposed.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

@@ -137,7 +137,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         f"L2s chordal body bars {layout.body_start}-{layout.chordal_end - 1} ({row.work}): {len(strikes)} strikes of "
         f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "
         f"({', '.join(f'v{s.part}@{s.onset}' for s in plan.suspensions) or 'none'}), cost {plan.cost}, "
-        f"{plan.fallbacks} half bars held, greedy from "
+        f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, greedy from "
         f"{'never' if plan.greedy_from is None else f'strike {plan.greedy_from + 1}'}")
     return plan
 

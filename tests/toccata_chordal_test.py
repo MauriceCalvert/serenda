@@ -4,13 +4,14 @@ its exact intervals (planner.chordal_figure), the suspension rule (planner.chord
 (planner.chordal_lines). Each rule ships the input it must refuse."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _doubling, _tritone_held, _turn
+from planner.chordal_cost import _doubling, _outer_parallels, _same_key, _tritone_held, _turn
 from planner.chordal_figure import generic, line_notes, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import part_line
@@ -248,6 +249,27 @@ def check_a_suspension_a_tritone_from_another_part_costs() -> None:
         "E4 held under B-flat4"
     assert _tritone_held(r, k=1, step=Step(heads=(71, 64, 59), held=frozenset({1}), resolves=((1, 62),))) == 0, \
         "E4 held under B4: a fifth"
+
+
+def check_outer_parallels_cost() -> None:
+    """S6l.8 (Bob's BLOCKER, C/1000 b16-17): the top line and the bass line moving in fifths or octaves cost one a move;
+    in contrary motion they cost nothing."""
+    run = Line((Fraction(0), _Q), (0, 2))
+    both = CellRow(top=run, bass=run, inner=_NONE, count=1, works=("W",))
+    r = _req(cells=(both, _HELD))
+    r = replace(r, bass_notes=[(Fraction(0), _Q, 48), (_Q, _Q, 50)] + r.bass_notes[1:])
+    assert _outer_parallels(r, k=0, step=Step(heads=(67, 64, 55))) == 1, "G4-A4 over C3-D3: fifths, compound"
+    assert _outer_parallels(r, k=0, step=Step(heads=(64, 60, 55))) == 0, "E4-F#4 over C3-D3: thirds"
+
+
+def check_an_attack_on_a_held_key_costs() -> None:
+    """S6l.9 (Bob's recurring FLAW): the top line striking, after the strike, the key an inner part holds costs one;
+    the same line over an inner part a step away costs nothing."""
+    dip = CellRow(top=Line((Fraction(0), _Q), (0, -5)), bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1,
+                  works=("W",))
+    r = _req(cells=(dip, _HELD))
+    assert _same_key(r, k=0, step=Step(heads=(72, 67, 55))) == 1, "C5 down a fourth to G4, on the alto's held G4"
+    assert _same_key(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "the alto on E4: no key shared"
 
 
 def check_the_walker_takes_turns() -> None:

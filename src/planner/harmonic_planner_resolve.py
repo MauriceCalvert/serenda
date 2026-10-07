@@ -16,14 +16,12 @@ as before when it does not. The gate is the context's presence and nothing
 else, so a model that has not adopted a profile is bit-for-bit unchanged.
 """
 
-from dataclasses import dataclass
-import random
-
 from common.domain import HarmonicSlot
 from planner.harmonic_planner_functions import _load_function_table
 from planner.harmonic_planner_proto import Proto
+from planner.quality_context_type import QualityContext
 from planner.quality_draw import draw_quality, draws_quality
-from planner.quality_table import QualityTable
+from planner.raised_sixth import raised_sixth_forbid
 from theory.chord_spelling import quality_pcs
 from theory.locally_complete import unstatable_members
 from theory.grid_harmony import (
@@ -48,21 +46,6 @@ _DOMINANT_BRANCH_QUALITY: str = "major"
 # The mode whose plain diatonic degree-5 triad does NOT contain its own leading tone, so
 # the upgrade below is the only thing that can give a minor key area's dominant one.
 _MINOR: str = "minor"
-
-
-@dataclass(frozen=True)
-class QualityContext:
-    """What a piece needs to draw qualities: the mined table, its own drawn profile
-    (S18 Q1a, stamped once per piece) and its RNG stream.
-
-    Its PRESENCE is the adoption gate. A model that passes none takes the plain diatonic
-    triad on every slot, exactly as before S18 -- which is what keeps this change confined
-    to the figuration path while the mechanism stays single and central.
-    """
-
-    table: QualityTable
-    profile: dict[str, float]
-    rng: random.Random
 
 
 def _should_force_dominant(
@@ -160,6 +143,7 @@ def _drawn_chord(
     function: str,
     previous: str | None,
     forbid: frozenset[str],
+    avoid: frozenset[str],
     quality: QualityContext,
 ) -> tuple[frozenset[int], str, int]:
     """The diatonic slot's chord pcs, the quality drawn for it, and the ROOT it is
@@ -198,6 +182,7 @@ def _drawn_chord(
         # chord lasts long enough for a voice to sound it, metre-free (operator ruling 2026-08-24).
         span=proto.end - proto.start,
         forbid=forbid,
+        avoid=avoid,
     )
     stacked_root: int = root_pc
     if unstatable_members(mode=parse_key(key=proto.local_key)[1],
@@ -302,6 +287,8 @@ def resolve_protos(
             chord, previous, root_pc = _drawn_chord(
                 proto=p, root_pc=root_pc, function=function, previous=previous,
                 forbid=_next_authored_quality(protos=protos, i=i, table=table),
+                avoid=(raised_sixth_forbid(protos=protos, i=i, table=table) if quality.raised_sixth_rises
+                       else frozenset()),
                 quality=quality,
             )
         if quality is not None and not draws:

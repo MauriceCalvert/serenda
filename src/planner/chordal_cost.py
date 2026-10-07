@@ -7,6 +7,8 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 - a cell's inner line nobody walks, or walked by the part that walked the half bar before (S6j.5);
 - each walk note doubling the top line in a unison or octave as both move (S6l.4);
 - each part a tritone from a suspended note (S6l.6);
+- each consecutive parallel fifth or octave between the top line and the bass line (S6l.8);
+- each attack after the strike on a key another part is sounding (S6l.9);
 - a head off the triad (a seventh); an inner part on a raised natural (the leading tone is the top's or the bass's); a
   false relation into the next slot; the chord's third (raised or not) sounding nowhere;
 - an inner part moving beyond a fourth from what it sounded last (Bach's inner parts: 44/47 within);
@@ -19,6 +21,7 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 """
 from __future__ import annotations
 
+from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 
 _PITCH_CLASSES: int = 12
@@ -27,6 +30,7 @@ _THIRD: frozenset[int] = frozenset({3, 4})
 _LEAP: int = 5                                  # an inner part's move beyond a fourth costs one
 _CONTINUES: int = 4                             # the top's next head lies within a third of its line's last note
 _TRITONE: int = 6                               # the augmented fourth, the diminished fifth
+_PERFECT: frozenset[int] = frozenset({0, 7})     # the unison, octave and fifth, any compound, as pitch classes
 
 
 def _between_lines(r: ChordalRequest, *, k: int, step: Step) -> int:
@@ -54,6 +58,35 @@ def _doubling(r: ChordalRequest, *, k: int, step: Step) -> int:
     top = {o: m % _PITCH_CLASSES for o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]}  # lawcheck: L028 pc
     return sum(1 for o, _d, m in r.walk(k=k, head=step.heads[step.walker])[0]
                if o > s.onset and top.get(o) == m % _PITCH_CLASSES)  # lawcheck: L028 pc
+
+
+def _same_key(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each attack after strike *k* on a key another part is sounding at that moment (S6l.9: Bob's
+    recurring FLAW on every read since S6i.6, "one part strikes a key another part is still holding"; the checker's
+    unison, which only `_price` saw)."""
+    s = r.strikes[k]
+    parts: list[Notes] = [[(o, d, m) for o, d, m in r.bass_notes if s.onset <= o < s.onset + s.duration]]
+    for i, head in enumerate(step.heads):
+        held = i in step.held
+        notes = (r.top_line(k=k, head=head)[0] if i == TOP and not held else
+                 r.walk(k=k, head=head)[0] if i == step.walker else [(s.onset, s.duration, head)])
+        parts.append(notes)
+    return sum(1 for a, line in enumerate(parts) for o, _d, m in line if o > s.onset
+               and any(on <= o < on + d and p == m for b, other in enumerate(parts) if b != a for on, d, p in other))
+
+
+def _outer_parallels(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each consecutive perfect fifth or octave (any compound) between the top line and the bass line as
+    both move the same way over strike *k* (S6l.8, Bob's BLOCKER on C/1000 b16-17: a doubled Recitativ run in twelfths).
+    The checker prices it; the ranking now sees it, as it sees a crossing."""
+    if TOP in step.held:
+        return 0
+    s = r.strikes[k]
+    bass = {o: m for o, _d, m in r.bass_notes if s.onset <= o < s.onset + s.duration}
+    both = [(m, bass[o]) for o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0] if o in bass]
+    return sum(1 for (a, b), (c, d) in zip(both, both[1:])
+               if (a - b) % _PITCH_CLASSES in _PERFECT and (c - d) % _PITCH_CLASSES in _PERFECT  # lawcheck: L028 pc
+               and (c - a) * (d - b) > 0)
 
 
 def _tritone_held(r: ChordalRequest, *, k: int, step: Step) -> int:
@@ -99,4 +132,5 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
     doubled: int = sum(1 for _i, m in step.resolves for j, p in plain
                        if p % _PITCH_CLASSES == m % _PITCH_CLASSES)  # lawcheck: L028 pc
     return (off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)
-            + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step))
+            + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step)
+            + _outer_parallels(r, k=k, step=step) + _same_key(r, k=k, step=step))

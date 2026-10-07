@@ -41,7 +41,7 @@ class ChordalPlan:
     suspensions: tuple[Suspension, ...]
     cost: int                   # the warnings and rarities the plan pays (toccata.md S6f), traced
     greedy_from: int | None     # the strike (0-based) the search went greedy at, past its budget; None within it
-    fallbacks: int              # the half bars whose cell fell back to the struck chord held (S6i.4 item 5)
+    fallbacks: tuple[int, ...]  # the strikes (0-based) whose cell fell back to the chord held (S6i.4 item 5, S6l.8)
 
     def __post_init__(self) -> None:
         assert self.strikes and all(a.onset + a.duration <= b.onset for a, b in zip(self.strikes, self.strikes[1:])), (
