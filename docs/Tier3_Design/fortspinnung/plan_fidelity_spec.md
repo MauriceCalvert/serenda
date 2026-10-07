@@ -750,7 +750,7 @@ plus invention C 1 as a non-woven control against master.
 - **First compose, a surprise:** the PLANNER refuses some substitutes by raising (organ_trio C 2 / C 5: an entry-seat
   refusal, `entry_planner_veto.chosen`; fugue4 C 1: the development draw) -- the old loop never planned a substitute,
   so it never met this. Design amended: a substitute the planner refuses is refused like one the weave refuses
-  (`driver_weave._own_plan`, an L001-justified catch of the engine's assert idiom only; any other error propagates);
+  (`driver_weave_attempt._own_plan`, split out of `driver_weave` at S33; an L001-justified catch of the engine's assert idiom only; any other error propagates);
   the drawn pair's planner refusal still ends the piece.
 - **Second compose:** invention C 1 (control) byte-identical. sinfonia C 1, fugue4 C 1, organ_trio C 1 and
   trio_sonata C 2 play the SAME subject as before, notes byte-identical; organ_trio C 6 plays the same subject and
@@ -1410,7 +1410,9 @@ contains iii -> v, V -> IV, VI -> I, V -> VI or ii -> iii; 0 errors. Hard stops:
 woven route with an unattested step; a journey draw that throws (no admitted route).
 
 **S30 results (census `output/fragen/census_s30` against `nodes_s28`, same library both sides).** As predicted:
-invention C 1 byte-identical; 34 woven pieces identical, 20 moved (each with a changed journey); 0 errors; no census
+invention C 1 byte-identical; 34 woven pieces identical, 20 moved (each with a changed journey); 0 NEW errors (organ_trio
+and trio_sonata C 12 and C 20 refuse their seed on both sides -- the planner holds no development in their key areas,
+`first_plannable`'s honest refusal since `9482e3915` -- and invention C 3 its planner wall); no census
 journey takes an unattested step -- the major routes are I-V-vi-I 12, I-V-ii-I 11, I-V-vi-ii-I 11, I-V-vi-iii-I 10,
 I-V-iii-I 5, I-V-ii-IV-I 3, I-V-vi-IV-I 2, none through v. (Invention seed 3's refusal is the planner wall it had
 before S30; the invention passes no table.)
@@ -1496,3 +1498,43 @@ bar before): the home dominant (V or V7) sounds in the bar before in 35 (38%); 5
 writes it in most of his returns: discounted by precedent (way_of_working item 4, universal since 2026-10-02). The
 caveat: tKeyArea opens the tonic area where the tonic is established, so a dominant read as the departing area's own
 chord counts as "none" here -- the 62% is an upper bound on the unprepared share, not a rule to plan to.
+
+## 33. The baseline on the re-swept library, and the substitute walk on the machine's workers (2026-10-07)
+
+**Baseline (`output/fragen/base_cs`, master `6ced6e124`: his countersubject re-sweep promoted; 62 single-worker
+composes, 16 at a time, under the machine lock).** 57 composed; the 5 refusals are the pre-existing ones (organ_trio
+and trio_sonata C 12 and C 20, invention C 3). The draw offset that PLAYS is distributed as on the old library
+(median 8.5 both; max 77 vs 62; >= 20 in 10 pieces vs 14): the library did not lengthen the walk. Compose time under
+16-way load: median 78 s, p90 188 s, 9 over 180 s; trio_sonata C 18 ALONE 346 s -- it walks 77 refused substitutes,
+each drawn, re-planned (R17) and woven in turn. The three-minute rule is breached by the walk itself, not by load.
+
+**S33 design (his standing ruling 2026-10-05: independent search attempts run on the machine's workers from the
+start).** Each substitute at draw offset k is independent: its draw, its own plan and its weave are a function of
+(brief, k) alone (A005). The walk becomes a PROCESS-PARALLEL first-fit with the serial walk's exact answer:
+- `driver_weave.attempt` (module level, so a worker can run it): draw the subject at k into a recording tracer, plan
+  it into another (`_own_plan`), weave it; skip plan and weave when its material is one the walk already knows
+  refused (the serial loop's #0376 skip). Returns the two recordings, the pair, its material, the plan and the weave.
+- `driver_weave_walk.first_woven` (any `Executor`): keeps `workers` offsets in flight in offset order, never
+  submits past an offset already known to weave, and RESOLVES in offset order exactly as the serial loop decides --
+  a material that already refused is skipped, the first that weaves wins, every other refuses. A worker's exception
+  is raised only when the resolution reaches its offset (the serial loop never ran an offset past its winner). The
+  draw recordings of every resolved offset, then the winner's `L2w Re-plan` line and plan recording, are replayed in
+  order: the trace is the serial walk's, line for line.
+- The pool size: `MACHINE_WORKERS` (16, his hardwired count, `common.constants_machine`) shared out over the
+  compose's seed workers (`compose.py --walk-workers`, 0 = 16 // seed workers); 1 runs the same resolution in
+  process with no pool (every programmatic caller's default, the tests'). The drawn subject (offset `first`) is
+  still woven in process first: a piece that plays it (6 of 54) never starts a pool.
+What it does not address: a single substitute that grinds (the node budget, S28, bounds it) and the planner's own
+seed walk (`first_plannable`, capped at 8 and seconds long).
+
+**Registered prediction.** Every census piece byte-identical, `.note` and `.trace`, walk_workers 16 against the
+serial baseline (`base_cs`); trio_sonata C 18 alone from 346 s to under 90 s; every piece alone under three minutes.
+Hard stops: one byte moving; a worker failure the serial walk does not have.
+
+**S33 results (as predicted).** The serial path, refactored (`--walk-workers 1`, the census `output/fragen/serial_s33`):
+114 of 114 files (`.note` and `.trace`, 57 pieces) byte-identical to `base_cs`, the same five refusals. The parallel
+path, the ten longest walks composed one at a time on 16 walk workers (`par_s33`): 20 of 20 files byte-identical; time
+alone 53-106 s (trio_sonata C 18 346 s -> 80 s). Every piece now composes alone inside three minutes. Built: one
+attempt and its helpers split to `driver_weave_attempt` and the pool sizes to `tools/compose_workers` (M008); the
+publish path walks on all 16. The scheduler terminates its workers the moment the answer is known (Python 3.14's
+`terminate_workers`), so an attempt past the winner is never waited for.

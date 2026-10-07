@@ -77,7 +77,7 @@ def realise_notes(
     itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
     plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL). ````stamps`` are the plan's interior
     cadences (``weave_stamp``), placed by the weave and returned in the surface; ``close`` the final cadence's notes,
-    read (never placed) by a plan whose episodes walk, as its last episode's aim (``driver_weave.final_close``)."""
+    read (never placed) by a plan whose episodes walk, as its last episode's aim (``driver_weave_attempt.final_close``)."""
     cx = complex_from_scoring(pair=pair, scoring=scoring, homes=homes)
     _warn_perforations(cx=cx, plan=plan)
     body: WovenBody | None = _raw_surface(cx=cx, plan=plan, stamps=stamps)

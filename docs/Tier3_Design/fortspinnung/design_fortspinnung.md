@@ -1931,7 +1931,7 @@ has no lawful filling.
 body was composed with no next span and no aim; the first engine piece whose last episode walked (sinfonia C 1, bar 20)
 met the close in parallel fifths (G6/C4 -> D6/G2, the checker's warning at bar 22). The prototype never walked a last
 episode (both approved pieces kept the march there). Fixed at source: the final close is rendered from plan-time facts
-only (`cadence_notes`), so `driver_weave.final_close` hands it to a walking plan's weave (`realise_notes(close=...)`) as
+only (`cadence_notes`), so `driver_weave_attempt.final_close` hands it to a walking plan's weave (`realise_notes(close=...)`) as
 the last episode's next span -- its aim and its verify context, never placed.
 
 **Found by the dry run: the LEAD-IN escaped every check** (the verify assertion fired, fugue4 C 4 bar 23: parallel

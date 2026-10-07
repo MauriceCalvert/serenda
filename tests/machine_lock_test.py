@@ -25,6 +25,7 @@ import pytest
 _TOOLS: Path = Path(__file__).resolve().parent.parent / "tools"
 sys.path.insert(0, str(_TOOLS))
 import compose_run  # noqa: E402
+import compose_workers  # noqa: E402
 import machine_lock  # noqa: E402
 import q1  # noqa: E402
 
@@ -224,7 +225,7 @@ def check_a_compose_batch_takes_the_lock_only_beyond_one_worker(monkeypatch: pyt
     monkeypatch.setattr(compose_run, "heavy_job_if",
                         lambda heavy, label: taken.append((heavy, label)) or nullcontext())
     monkeypatch.setattr(compose_run, "_run_batch", lambda **_: ["ran"])
-    monkeypatch.setattr(compose_run.os, "cpu_count", lambda: 48)
+    monkeypatch.setattr(compose_workers.os, "cpu_count", lambda: 48)
     args = argparse.Namespace(workers=workers, out=tmp_path)
     assert compose_run.run_batch_held(brief_dict={}, seeds=list(range(seeds)), args=args, humanise=None) == ["ran"]
     assert [heavy for heavy, _ in taken] == [locked]

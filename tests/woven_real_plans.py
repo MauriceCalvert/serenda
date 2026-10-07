@@ -17,7 +17,8 @@ from common.testing.spun_plans import DrawnPrefix, SpunPlan, drawn_prefix, genre
 from composition_model.woven import is_woven
 from driver import _planned
 from driver_pipeline import _draw_pair
-from driver_weave import Replan, _own_plan, first_plannable
+from driver_weave import first_plannable
+from driver_weave_attempt import Replan, _own_plan
 from tracer import NULL_TRACER
 
 IMITATIVE_GENRES: list[str] = genres_on("imitative")

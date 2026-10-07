@@ -4,7 +4,7 @@
 
 A woven genre that plans interior cadences (`continuous_flow: false` with `carry_interior_cadence: true`, the
 invention's own ruling: "the motor should THIN, not HALT", #0490's running comma) has each interior stamp rendered
-once by the cadence stage's own sound (`driver_weave.interior_stamps`), at bars the entry plan already keeps clear.
+once by the cadence stage's own sound (`driver_weave_attempt.interior_stamps`), at bars the entry plan already keeps clear.
 The weave places it as a fixed block: the search marches INTO the stamp, seats each of the stamp's parts at the octave
 nearest that part's own previous pitch (`_SHIFTS`; Bob: the bass "climbs into each inner cadence and leaves it
 bottomless", AP, AQ), and fills the cadence's chord in every part the stamp leaves free

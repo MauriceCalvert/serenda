@@ -67,7 +67,7 @@ def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
     brief_dict: dict = _subjectless_brief()
     task = _SeedTask(
         brief_dict=brief_dict, seed=_SEED, out=tmp_path,
-        tempo=None, bars=None, humanise=None, annotate=False, pdf=False,
+        tempo=None, bars=None, humanise=None, annotate=False, pdf=False, walk_workers=1,
     )
     _compose_seed(task)
     briefs = list(tmp_path.glob("*.brief"))

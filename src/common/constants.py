@@ -11,6 +11,8 @@ rationale.
 """
 from common.constants_root import _ROOT, MINED_DIR
 
+from common.constants_machine import MACHINE_WORKERS
+
 from common.constants_render import (
     SAMPLE_JUMP_DB, SAMPLE_READ_DECAYING_S, SAMPLE_READ_SUSTAINED_S, SYMPATHETIC_STRING_SLOTS,
     VIDEO_HEIGHT_PX, VIDEO_WIDTH_PX,

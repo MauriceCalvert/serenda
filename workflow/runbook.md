@@ -271,6 +271,11 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   Refused beside `--publish` (it renders already), `--mechanical` (no `.human.mid`) and for a
   suite/partita.
 - **Multiple seeds / batch:** repeat `--seed` (it appends); `--workers K` parallelises.
+- **A woven piece's substitute walk** (organ trio, trio sonata, sinfonia, fugue4) runs on the machine's 16 workers
+  shared out over the seed workers (`--walk-workers 0`, the default: one seed walks on 16, sixteen seeds on one
+  each); `--walk-workers N` names the count, `1` walks in process. The piece is the same for any count
+  (`driver_weave_walk`, plan_fidelity_spec.md S33). A census of single-seed composes run side by side passes
+  `--walk-workers 1`, or it keeps 16 x 16 processes busy. `--publish` walks on all 16.
 - **Brief file instead of flags:** pass the YAML path positionally (mutually
   exclusive with `--genre`).
 - **Exit code is a STATUS, never a count** (finding #0287): `0` = every requested

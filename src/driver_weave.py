@@ -8,23 +8,26 @@ so every subject is woven against its own plan.
 The weave also returns the strettos its search DEPLOYED (``weave.weave_deployed``, nvoice_parts.md S10.6
 item 150): only the search knows which parts a planned stretto sounded on, so the
 loop traces them and ``sounded_strettos`` writes their parts onto the plan's entries for the mix.
+
+The substitutes run on the machine's workers (``driver_weave_walk``, plan_fidelity_spec.md S33): each is one
+``attempt`` (drawn, planned and woven into its own recordings), and the walk resolves them in draw order, so the piece
+and its trace are the serial walk's whatever the worker count.
 """
 import dataclasses
+import functools
 import logging
-import typing
 
 from common.domain import EntrySpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from common.domain_part_homes import PartHomes
 from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
-from driver_pipeline import _draw_pair, cadence_notes
+from driver_weave_attempt import Replan, Woven, _own_plan, _redraw, attempt, weave_against
+from driver_weave_walk import first_woven
 from tracer import Tracer
 from tracer_recording import RecordingTracer
-from weave import weave_realise
 from weave.weave_complex import pair_material
 from weave.weave_deployed import DeployedStretto
-from weave.weave_stamp import WovenStamp, woven_stamp
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -41,16 +44,9 @@ _WEAVE_SUBSTITUTION_CAP: int = 256
 _PLAN_WALK_CAP: int = 8
 
 
-class Replan(typing.Protocol):
-    """compose's plan for a pair (``driver._planned`` with the piece's brief, scoring, curve, model and tempo bound),
-    everything it states traced into *tracer*."""
-
-    def __call__(self, *, pair: GeneratedSubjectPair | None, tracer: Tracer) -> FormalPlan: ...
-
-
 def _weave_body_substituting(
     *, brief: ResolvedBrief, plan: FormalPlan, first: int, replan: Replan, pair: GeneratedSubjectPair,
-    scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer,
+    scoring: Scoring, model: CompositionModel, all_notes: list[Note], tracer: Tracer, walk_workers: int = 1,
 ) -> tuple[GeneratedSubjectPair, FormalPlan, tuple[DeployedStretto, ...], WovenRecord]:
     """Weave the body, SUBSTITUTING the next pool subject when the weaver honestly refuses the current
     one (operator ruling 2026-08-31: ~40% of the certified triples do not admit a given seed's weave
@@ -83,42 +79,34 @@ def _weave_body_substituting(
     Returns the pair that PLAYED, which the ``L1 Subject`` line and the .brief's ``drawn_subject`` name; the
     plan it played; the strettos the weave DEPLOYED, in bar order (``weave.weave_deployed``, design item 150),
     each traced as one ``L2w Stretto`` line (the mix reads them through ``sounded_strettos``); and the woven
-    body's REALISATION RECORD (plan_fidelity_spec.md S4) for the fidelity attestation (``driver_woven_attest``)."""
+    body's REALISATION RECORD (plan_fidelity_spec.md S4) for the fidelity attestation (``driver_woven_attest``).
+
+    The drawn subject is woven here, in process; the substitutes after it are tried *walk_workers* at a time
+    (``driver_weave_walk.first_woven``; 1 = one after another, in process), with the serial walk's answer."""
     # The parts' DRAWN homes, the PLAN's (his R16: drawn once on the seed where the plan is finalised; T1d.1,
     # nvoice_parts.md S3.1/S3.4): a substitute below re-draws the material (`draw_offset`), never the homes. Empty --
     # and untraced -- on every formation that draws none.
     homes: PartHomes = plan.part_homes
     for home in homes.homes:
         tracer.trace_decision(f"L2w Home part {home.part}: centre {home.centre}, window {home.window} (drawn)")
-    refused: set[tuple] = set()
-    for attempt in range(first, _WEAVE_SUBSTITUTION_CAP):
-        if attempt > first:
-            pair = _redraw(brief=brief, model=model, offset=attempt, tracer=tracer)
-        material: tuple = pair_material(pair)
-        if material in refused:
-            _logger.info("weave: the subject at draw_offset %d repeats one that already refused; not planned or "
-                         "woven again (the weave is deterministic)", attempt)
-            continue
-        recorded: RecordingTracer = RecordingTracer()
-        own: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded) if attempt > first else plan
-        planned: bool = own is not None or attempt == first
-        woven = weave_realise.realise_notes(
-            pair=pair, scoring=scoring, plan=own, homes=homes,
-            stamps=interior_stamps(plan=own, brief=brief, scoring=scoring),
-            close=final_close(plan=own, brief=brief, scoring=scoring)) if planned else None
-        if woven is None:
-            _logger.info("weave: draw_offset %d (subject %s) refused", attempt, pair.source_stem)
-            refused.add(material)
-            continue
-        if attempt > first:
-            tracer.trace_decision(f"L2w Re-plan: the subject at draw_offset {attempt} plays its own plan (R17), "
-                                  f"stated below; the plan above was the subject's at draw_offset {first}")
-            recorded.replay(tracer)
-        return pair, own, *_traced(woven, all_notes, tracer)
-    assert False, (
+    drawn: Woven | None = weave_against(pair=pair, plan=plan, brief=brief, scoring=scoring, homes=homes)
+    if drawn is not None:
+        return pair, plan, *_traced(drawn, all_notes, tracer)
+    _logger.info("weave: draw_offset %d (subject %s) refused", first, pair.source_stem)
+    tried, winner = first_woven(
+        attempt=functools.partial(attempt, brief=brief, model=model, replan=replan, scoring=scoring, homes=homes),
+        offsets=range(first + 1, _WEAVE_SUBSTITUTION_CAP), refused=frozenset({pair_material(pair)}),
+        workers=walk_workers)
+    for substitute in tried:
+        substitute.drawn.replay(tracer)
+    assert winner is not None and winner.plan is not None and winner.woven is not None, (
         f"weave: no subject in the frame's pool admits its own plan for seed {brief.seed} within "
         f"{_WEAVE_SUBSTITUTION_CAP} substitutions -- the frame needs weave-admissible subjects, or "
         f"choose another seed")
+    tracer.trace_decision(f"L2w Re-plan: the subject at draw_offset {winner.offset} plays its own plan (R17), "
+                          f"stated below; the plan above was the subject's at draw_offset {first}")
+    winner.planned.replay(tracer)
+    return winner.pair, winner.plan, *_traced(winner.woven, all_notes, tracer)
 
 
 def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
@@ -141,26 +129,6 @@ def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan:
         f"cannot be planned (its key areas hold no development), whatever the subject: choose another seed")
 
 
-def _redraw(*, brief: ResolvedBrief, model: CompositionModel, offset: int, tracer: Tracer) -> GeneratedSubjectPair:
-    """The pool subject at draw offset *offset* (``ResolvedBrief.draw_offset``), named in the trace by ``_draw_pair``."""
-    pair: GeneratedSubjectPair | None = _draw_pair(
-        model=model, brief=dataclasses.replace(brief, draw_offset=offset), tracer=tracer)
-    assert pair is not None, "the imitative model always draws a pair on the woven path"
-    return pair
-
-
-def _own_plan(*, replan: Replan, pair: GeneratedSubjectPair, tracer: Tracer) -> FormalPlan | None:
-    """*pair*'s own plan, or None where the planner REFUSES it. The planner refuses a pair by raising, as the whole
-    engine does (L021, L030, ``driver_refusal``): on a woven piece that refuses that subject, exactly as a weave
-    refusal does, and the next one is drawn -- the drawn subject included (``first_plannable``)."""
-    try:  # lawcheck: L001 a planner refusal signals only by raising (driver_refusal); on a woven piece it refuses that subject, never the piece -- nothing is planned around or degraded, the next subject is drawn
-        return replan(pair=pair, tracer=tracer)
-    except AssertionError as refusal:
-        _logger.info("weave: the planner refused the subject %s: %s", pair.source_stem,
-                     str(refusal).splitlines()[0] if str(refusal) else "(no message)")
-        return None
-
-
 def _traced(woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord], all_notes: list[Note],
             tracer: Tracer,
             ) -> tuple[tuple[DeployedStretto, ...], WovenRecord]:
@@ -173,30 +141,6 @@ def _traced(woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord], 
             f"L2w Stretto bar {s.bar}: the subject sounded in v{s.lead} and, {s.delay} later, in "
             f"v{s.follower}")
     return strettos, record
-
-
-def interior_stamps(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> tuple[WovenStamp, ...]:
-    """The plan's INTERIOR cadences -- every planned cadence inside the body, the final lying past it -- each rendered
-    once by the cadence stage's own sound (``cadence_notes``) as the weave's fixed block (``weave.weave_stamp``): the
-    search marches into it and supports the parts it leaves free; the cadence stage then stamps the same notes. Empty
-    on a continuous genre, which plans none."""
-    interior = [c for c in plan.cadences if c.bar <= plan.body_bars]
-    exposition_end: int = plan.entries[brief.thematic_voices - 1].bar
-    assert all(c.bar - c.bars >= exposition_end for c in interior), (
-        f"an interior cadence (bars {[c.bar for c in interior]}) falls inside the exposition (to bar {exposition_end}): the "
-        f"key journey keeps arrivals out of it (journey_bounds), so the plan and the weave disagree")
-    return tuple(woven_stamp(bar=c.bar, bars=c.bars, notes=cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring),
-                             metre=brief.metre, key=c.local_key) for c in interior)
-
-
-def final_close(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> tuple[Note, ...]:
-    """The plan's FINAL cadence as the cadence stage will stamp it (``cadence_notes``: plan-time facts only), handed to
-    a plan whose episodes WALK (``FormalPlan.episode_idiom``, ``weave.weave_walk_fill``) as its last episode's aim and
-    context (design_fortspinnung.md S8.13.15). Empty for every other plan, whose weave never reads past the body."""
-    if not plan.episode_idiom:
-        return ()
-    return tuple(n for c in plan.cadences if c.bar > plan.body_bars
-                 for n in cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring))
 
 
 def sounded_strettos(plan: FormalPlan, strettos: tuple[DeployedStretto, ...]) -> FormalPlan:

@@ -109,7 +109,7 @@ def _retrieved_cadence_spans(*, plan: FormalPlan, bl: Fraction) -> tuple[tuple[F
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, first: int, replan: Replan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
-    all_notes: list[Note], tracer: Tracer,
+    all_notes: list[Note], tracer: Tracer, walk_workers: int,
 ) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan, WovenRecord | None]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
     free-tail spans with the pair that PLAYED (the weave's substitute when it drew one) and the plan
@@ -125,7 +125,7 @@ def _render_body_stages(
         assert pair is not None  # is_woven guarantees it; for the type checker
         played, plan, strettos, record = _weave_body_substituting(
             brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model,
-            all_notes=all_notes, tracer=tracer)
+            all_notes=all_notes, tracer=tracer, walk_workers=walk_workers)
         plan = sounded_strettos(plan, strettos)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
         # BODY; the SHARED cadence stage stamps the final -- an N-voice retrieved Bach close -- after
@@ -248,6 +248,7 @@ def compose(
     write_sidecar: bool = False,
     pdf: bool = False,
     model: CompositionModel | None = None,
+    walk_workers: int = 1,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -297,6 +298,9 @@ def compose(
     `pdf` compiles the engraved `.ly` to `<stem>.pdf` (LilyPond). Default off for
     programmatic callers; the CLI defaults it on (`--no-pdf` turns it off). It is
     a no-op unless notation is engraved (there is no `.ly` to compile otherwise).
+
+    `walk_workers` is how many processes a woven piece's substitute walk may keep busy (`driver_weave_walk`,
+    plan_fidelity_spec.md S33); the piece is the same for any count. 1 (the default) walks in process.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -384,7 +388,7 @@ def compose(
     # `sounding_parts` is no span's input).
     free_tail_spans, played, plan, record = _render_body_stages(
         brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model, bl=bl,
-        spans=spans, all_notes=all_notes, tracer=tracer,
+        spans=spans, all_notes=all_notes, tracer=tracer, walk_workers=walk_workers,
     )
     spans = plan_spans(plan=plan)
     # ...and the pair that PLAYED, which the weave's substitute-on-refuse can change.

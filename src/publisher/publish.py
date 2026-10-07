@@ -24,7 +24,7 @@ from datetime import date
 from pathlib import Path
 
 from checker.audition_gate import assert_audition_clean, error_faults
-from common.constants import HUMANISATION_DEFAULT_STYLE
+from common.constants import HUMANISATION_DEFAULT_STYLE, MACHINE_WORKERS
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
 from driver_pipeline import output_stem
@@ -165,6 +165,7 @@ def publish_piece(
             total_bars=bars,
             humanise_profile=humanise_profile,
             notation=False,          # the publisher engraves branded itself
+            walk_workers=MACHINE_WORKERS,   # one piece at a time: its substitute walk takes the machine (S33)
         )
         assert result.brief is not None, "compose did not surface the resolved brief"
         brief = result.brief
