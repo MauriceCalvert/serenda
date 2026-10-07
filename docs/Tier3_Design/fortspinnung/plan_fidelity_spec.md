@@ -1691,3 +1691,36 @@ organ trio C 5 BLOCKERs 0 (FLAWs 7: circling episodes, the countersubject's beat
 classes; "all three parts rest together" only after the cadences at bars 21 and 29, which he credits); trio sonata
 C 13 BLOCKERs 1, conditional and inherited (the subject's C4 if the flute is a one-keyed traverso, named in S30's
 reads too), FLAWs 8 of inherited classes. No hole named. Released.
+
+## 37. Every weave ranks its entry candidates fewest struck unisons first (2026-10-07; a FLAW in every read)
+
+**Measured.** Bob names the upper parts landing on each other's notes in every woven read this week (S30's TO, TN,
+ON; S34b's F, O, T; S36's P, Q) -- a FLAW, but one recurring across seeds, ruling (c)'s to fix as a cause. Struck
+unisons (`weave_free.struck_unisons`: a note attacked on a pitch another part is sounding), census `s36` against
+canonical.db (scratch `unisons.py`, one definition both sides): ours median 1.36% of notes (fugue4), 1.42% (organ
+trio), 1.45% (trio sonata); Bach's three-actuator fugues 0.40%, sinfonias 0.61% (four-voice WTC p50 1.5%, W-9).
+The W-9 ranking (`fewest_unisons_first`: the exposition's and each statement's candidates, fewest struck unisons
+first) is applied only to a complex with home-apex parts -- the four-voice fugue, which sits at its kin's rate.
+
+**S37 design.** The ranking for every weave: a cost the search ranks (ruling (b)), never a veto. No other change.
+
+**Registered prediction (census against `s36`).** fugue4 and invention byte-identical (fugue4 already ranks); organ
+trio and trio sonata pieces move where a statement or the exposition had a lower-unison candidate later in the
+order; their struck-unison median falls (to <= 1.1%); 0 compose errors; the walk not longer (median played offset
+8.5, no piece alone past three minutes). Bob on two moved pieces: no new BLOCKER class, fewer collisions named.
+Hard stops: an error; fugue4 moving; unisons not falling.
+
+**S37 results.** Census `output/fragen/s37` against `s36`: fugue4 and invention identical; 22 organ trios and trio
+sonatas moved; struck unisons median 1.42% -> 1.20% (organ trio) and 1.45% -> 1.24% (trio sonata) -- the direction
+predicted, short of the <= 1.1% registered (the ranking reaches the exposition and the statements; marches and stretto
+supports are not ranked); struck seconds not raised (4.21% -> 4.16%, 4.38% -> 4.30%); 0 compose errors; the walk not
+longer (median played offset 8); organ_trio C 11 died of a MemoryError in the census (the machine shared) and
+composes clean alone. Bob, blind and graded: organ trio C 5 BLOCKERs 0 (the manuals landing on each other named in
+one passage, bar 5, where its S36 read named nine bars); trio sonata C 3 BLOCKERs 2 -- the flutes rubbing a
+semitone apart in one octave (bars 8, 10) and knotted in unisons and seconds (bars 15-18), every one of those bars
+carrying the same unisons and seconds in its `s36` version: INHERITED, not S37's. Released.
+
+**Open, ruling (c)'s next cause:** the two equal upper parts colliding -- a FLAW in most reads, a BLOCKER where it
+lasts (trio sonata C 3 bars 15-18; S34b's T bars 17-19 under softened gates). Struck seconds sit at 4.2-4.7% of notes
+in every woven genre; the knots fall in march episodes and statements with both upper parts in one register. It
+argues AGAINST softening the woven fusion / collision veto (survey S3 item 3) and for ranking marches too.

@@ -140,8 +140,12 @@ def check_fewest_unisons_first_on_a_four_part_weave() -> None:
     assert fewest_unisons_first(cx, [clash, clean]) == [clean, clash]
 
 
-def check_a_three_part_weave_keeps_its_order() -> None:
-    """REJECT the generalisation: a complex with no home-apex part keeps the given order exactly (N=3 identical)."""
+def check_a_three_part_weave_ranks_too_and_keeps_ties_in_order() -> None:
+    """Every weave ranks since S37 (plan_fidelity_spec.md: our three-part weaves struck unisons at 2-3x Bach's rate).
+    REJECT a reorder of equals: candidates with as many struck unisons keep their given order."""
     cx = example_a()
     clash, clean = ("a", [_note(60, 0), _note(60, 1)]), ("b", [_note(60, 0), _note(64, 1)])
-    assert fewest_unisons_first(cx, [clash, clean]) == [clash, clean]
+    assert fewest_unisons_first(cx, [clash, clean]) == [clean, clash]
+    other = ("c", [_note(62, 0), _note(65, 1)])
+    assert fewest_unisons_first(cx, [clean, other]) == [clean, other]
+    assert fewest_unisons_first(cx, [other, clean]) == [other, clean]

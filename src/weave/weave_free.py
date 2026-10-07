@@ -70,9 +70,11 @@ def struck_unisons(notes: list[Placed]) -> int:
 
 def fewest_unisons_first(cx: WeaveComplex, candidates: list) -> list:
     """*candidates* -- tuples whose LAST item is the block of notes -- with the fewest struck unisons first, ties in
-    their given order (W-9). Over a weave with no home-apex part (every complex but the four-voice fugue's) the
-    given order, untouched."""
-    return sorted(candidates, key=lambda c: struck_unisons(c[-1])) if cx.home_apex else candidates
+    their given order (W-9, the four-voice fugue's first). Every weave since plan_fidelity_spec.md S37: Bob names the
+    parts landing on each other in every three-part read, and our trio sonatas and organ trios struck unisons on
+    1.4% of their notes against Bach's three-part fugues' 0.40% and sinfonias' 0.61% (a COST the search ranks, ruling
+    (b) 2026-10-07, never a veto). *cx* is kept for the call's shape."""
+    return sorted(candidates, key=lambda c: struck_unisons(c[-1]))
 
 
 def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fraction, span: Fraction,
