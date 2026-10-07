@@ -179,12 +179,10 @@ def check_each_family_seats_its_own_principal_row() -> None:
 
 def check_plan_texture_takes_no_stream() -> None:
     """Pure (A005): the spans, the schedule, the scoring, the genre grain and the Form's seat targets, keyword-only
-    -- no rng, and no second statement of the solo bars (the schedule's `solo` turns are the one, S1.0 C21). The
-    one draw it makes, the secondary's role at three parts (KB3.6a), reads its seed from *secondaries*, which a
-    two-part piece never passes."""
+    -- no rng, and no second statement of the solo bars (the schedule's `solo` turns are the one, S1.0 C21)."""
     parameters = inspect.signature(plan_texture).parameters
-    assert list(parameters) == ["figurations", "owners", "scoring", "base_subdivision", "seat_targets", "corun",
-                                "secondaries", "handoffs"], list(parameters)
+    assert list(parameters) == ["figurations", "owners", "scoring", "base_subdivision", "seat_targets", "corun"], (
+        list(parameters))
     assert {p.kind for p in parameters.values()} == {inspect.Parameter.KEYWORD_ONLY}
 
 
@@ -337,43 +335,17 @@ def _three() -> Scoring:
 _HOMES3: SeatTargets = SeatTargets(name="frame_homes", by_part=(72, 65, 52), principal_lift=0)
 
 
-def check_a_three_part_texture_without_its_secondary_draw_is_refused() -> None:
-    """Must-reject (KB3.6a): at three parts each span seats a secondary whose role is drawn on the piece's stream, so a
-    Form that passes no SecondaryDraw is refused by name, never planned with the third part left out."""
-    with pytest.raises(AssertionError, match="the Form must pass plan_texture its SecondaryDraw"):
+def check_a_three_part_texture_is_refused() -> None:
+    """Must-reject: a span seats its runner and its principal only since KB3's secondary was deleted (2026-10-07), so a
+    three-part scoring is refused by name, never planned with the third part left out."""
+    with pytest.raises(AssertionError, match="seat voices other than the scoring's parts"):
         plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)],
                      owners=_spin_owners(2), scoring=_three(), base_subdivision=_SUBDIVISION, seat_targets=_HOMES3)
 
 
-def check_a_three_part_span_seats_one_secondary_at_its_home() -> None:
-    """KB3.6a: the upper runs, the lower is its principal, the middle sits as the SECONDARY at its frame home, in the
-    plan vocabulary {C line, H held}; a solo seats it T, as the principal. The draw is the seed's: two seeds of one plan
-    seat the same role."""
-    from planner.texture_secondary import SecondaryDraw
-    draw = SecondaryDraw(seed=7, devices={1: "D.trade"})
-    texture = plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)], owners=_spin_owners(2),
-                           scoring=_three(), base_subdivision=_SUBDIVISION, seat_targets=_HOMES3,
-                           secondaries=draw)[0].texture
-    secondary = next(s for s in texture.seats if s.klass == "secondary")
-    assert (texture.runner, texture.principal, secondary.part, secondary.target) == (0, 2, 1, 65)
-    assert (secondary.role, secondary.material) in {("C", "line"), ("H", "held")}, secondary
-    again = plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)], owners=_spin_owners(2),
-                         scoring=_three(), base_subdivision=_SUBDIVISION, seat_targets=_HOMES3,
-                         secondaries=draw)[0].texture
-    assert again == texture
-
-
-def check_the_turn_line_states_a_seated_secondary_and_no_other() -> None:
-    """D003: the turn line states the secondary after the principal -- and a two-part turn states none, so no N=2
-    trace moves."""
-    from planner.texture_secondary import SecondaryDraw
+def check_a_two_part_turn_line_states_no_secondary() -> None:
+    """D003: a two-part turn states no secondary."""
     owners = _spin_owners(2)
-    spans = plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)], owners=owners,
-                         scoring=_three(), base_subdivision=_SUBDIVISION, seat_targets=_HOMES3,
-                         secondaries=SecondaryDraw(seed=7, devices={1: "none"}))
-    secondary = next(s for s in spans[0].texture.seats if s.klass == "secondary")
-    line = turn_line(turn=owners.turns[0], spans=spans)
-    assert line.endswith(f"| v2 peer principal | v1 {secondary.material} secondary"), line
     two = plan_texture(figurations=[_span(start=1, bars=2, lead=_S, family=_DIALOGUE)], owners=owners,
                        scoring=_scoring(), base_subdivision=_SUBDIVISION, seat_targets=_SEATS)
     assert "secondary" not in turn_line(turn=owners.turns[0], spans=two)
@@ -410,8 +382,7 @@ def _inner_run(seats: SeatTargets) -> SpanTexture:
     """A keyboard_3_rh dialogue span owned by its middle part (1), under *seats*."""
     return span_texture(spec=_span(start=1, bars=2, lead=1, family=_DIALOGUE),
                         owners=of_bars(first_bar=1, owners=[1, 1], causes=[_SPIN, _SPIN]), phrase_index=0,
-                        base_subdivision=_SUBDIVISION, formation=load_formation("keyboard_3_rh"), seat_targets=seats,
-                        secondary_coin=0.5, device="none")
+                        base_subdivision=_SUBDIVISION, formation=load_formation("keyboard_3_rh"), seat_targets=seats)
 
 
 def check_an_inner_owner_part_runs_beside_the_foundation() -> None:
@@ -420,14 +391,12 @@ def check_an_inner_owner_part_runs_beside_the_foundation() -> None:
     the foundation (2), which the rank roles could never seat (an inner part names no rank). Falsifiable against
     a planner that still seated through the rank roles: they refuse part 1. The seats carry their parts' seat
     targets (K4) off a resolution that names the inner part one (as its drawn home will, K7/T1): the runner's
-    plain, the principal below it plain -- the runner ABOVE it, the body's order (K5). The first part sits as the
-    SECONDARY (KB3.6a) at its own target: a middle runner over a C principal backs off to the `mid` level (C .423,
-    H .577), so the coin .5 seats it H, held."""
+    plain, the principal below it plain -- the runner ABOVE it, the body's order (K5). The first part is seated by no
+    span since KB3's secondary was deleted (2026-10-07)."""
     inner: int = 60
     texture = _inner_run(SeatTargets(name="probe", by_part=(_UP, inner, _LO), principal_lift=_TABLE.principal_lift))
     assert texture == SpanTexture(
-        seats=(_seat(0, "H", "secondary", "held", _SPIN, _UP), _seat(1, "R", "runner", "figure", _SPIN, inner),
-               _seat(2, "C", "principal", "peer", _SPIN, _LO)),
+        seats=(_seat(1, "R", "runner", "figure", _SPIN, inner), _seat(2, "C", "principal", "peer", _SPIN, _LO)),
         principal_family=_DIALOGUE, strike_rule=_PEER_STRIKE, runner_above=True), texture
 
 

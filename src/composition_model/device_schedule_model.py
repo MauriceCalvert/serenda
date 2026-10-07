@@ -72,7 +72,7 @@ from planner.owner_clock import owner_parts
 from planner.texture_corun import planned_walk_bars
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from common.constants_texture import (
-    DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR, TENURE_LAW_ROTATION,
+    DEVICE_TABLE_BASE_RECIPES, OWNER_CAUSE_SOLO, TENURE_LAW_PERIOD_PAIR,
 )
 from common.constants import FIGURE_FAMILY_DIALOGUE
 from planner.cadence_planner import plan_cadences
@@ -86,7 +86,7 @@ from planner.key_planner import key_at_bar
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
 from composition_model.device_schedule_stamps import stamp_spans
-from planner.texture_yield import mark_handoffs
+from planner.echo_stamp import stamp_echo
 from theory.metre import bar_length as metre_bar_length
 from composition_model.device_schedule_vm_route import resolved_plan
 from realizer.span_render_loop import render_spans
@@ -117,7 +117,7 @@ _SOLO_DEVICE: str = "D.solo"
 
 class DeviceScheduleModel(CompositionModel):
     name = "device_schedule"
-    tenure_laws = frozenset({TENURE_LAW_PERIOD_PAIR, TENURE_LAW_ROTATION})
+    tenure_laws = frozenset({TENURE_LAW_PERIOD_PAIR})
     device_table = DEVICE_TABLE_BASE_RECIPES
 
     # --- Seam 1: resolve (inert -- no subject geometry) ----------------------------------
@@ -264,16 +264,14 @@ class DeviceScheduleModel(CompositionModel):
         # WHICH PART carries the figure in every body bar, planned before any span exists over plan_break's
         # OUTPUT blocks, by the preset's tenure law (planner.spun_owner_plan): `period_pair` (keyboard N=2) -- the
         # carrier swap over the preset's rotation, its halving at the piece's press bar, the break plan's migration
-        # and the per-piece D.solo part (#0359), each named by the preset's selectors (nvoice_parts.md S4.1) -- or
-        # `rotation` (a new formation, KB3.2) -- the longest-waiting part at the Form's own events. The devices read
-        # their slice of parts; none computes one.
+        # and the per-piece D.solo part (#0359), each named by the preset's selectors (nvoice_parts.md S4.1). The
+        # devices read their slice of parts; none computes one.
         owners = plan_spun_owners(
             law=assert_tenure_law(texture=brief.texture, laws=self.tenure_laws, form=self.name),
             blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=total_bars,
             migration=body.break_plan.migration, seed=brief.seed, corun=body.break_plan.corun,
-            formation=scoring.formation, principal_of=scoring.formation.principal_of,
-            parts=owner_parts(texture=brief.texture, scoring=scoring),
-            solo_part=solo_lead_part(brief=brief, formation=scoring.formation), tracer=tracer)
+            principal_of=scoring.formation.principal_of, parts=owner_parts(texture=brief.texture, scoring=scoring),
+            solo_part=solo_lead_part(brief=brief, formation=scoring.formation))
         for i, (start, bars, dev) in enumerate(blocks):
             key = key_at_bar(key_journey=key_journey, bar=start)
             recipe = recipes().device(dev)
@@ -381,11 +379,11 @@ class DeviceScheduleModel(CompositionModel):
         assert_body_sounds_as_planned(
             grid=harmonic_grid, body=body, key_journey=key_journey,
             metre=brief.metre, max_root_run=brief.body_max_root_run)
-        # The hand-off MARKS (figure_memory.md S5; KB3.3): echo read off fill 1's statements on the final spans (fill 1
-        # ran as stamp_spans' last pass), yield off the seat facts where the preset guarantees it.
-        owners = mark_handoffs(
-            owners=owners, figurations=figurations, policy=load_texture_preset(name=brief.texture).handoffs,
-            bar_length=metre_bar_length(metre=brief.metre), tracer=tracer)
+        # The hand-off MARKS (figure_memory.md S5): echo read off fill 1's statements on the final spans (fill 1 ran
+        # as stamp_spans' last pass).
+        owners = stamp_echo(owners=owners, figurations=figurations,
+                            palette=load_texture_preset(name=brief.texture).handoffs.palette,
+                            bar_length=metre_bar_length(metre=brief.metre))
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=harmonic_grid,
                          owner_schedule=owners, breath_plan=breath_plan, break_plan=body.break_plan)
 

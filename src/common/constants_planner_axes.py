@@ -89,11 +89,6 @@ REG_VOICE_SALT_STRIDE: int = 2
 # clear of every salt above and every register-frame window (<= 715). Drawn only for a `bound` home, which no shipped
 # consort binds, so no existing stream moves.
 SEED_PART_HOME_SALT:   int = 769
-# The SECONDARY's role at N>=3 (stage KB3.6a, `planner.texture_secondary_roles`; prelude_voices_s2_plan.md S2.8 named
-# 743, which the praeludium's bass hull took since): one coin per span, in span order, every span consuming its coin
-# whatever it seats, so the stream is stable by index. 787 is prime and clear of every salt and window above. Drawn
-# only where a span seats a secondary (N>=3), which no shipped piece does, so no existing stream moves.
-SEED_TEXTURE_SECONDARY_SALT: int = 787
 
 # The tuple exists for the distinctness test: nothing else in the tree guarantees salt
 # distinctness -- no registry, no enum, no fixture (S6.3).
@@ -106,7 +101,7 @@ AXIS_SALTS: tuple[int, ...] = (
     SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,
     SEED_REG_HOME_SALT, SEED_REG_SHAPE_SALT, SEED_REG_APEX_SALT,
     SEED_REG_OPENING_SALT, SEED_REG_GATHER_SALT, SEED_REG_SHIFT_SALT,
-    SEED_PART_HOME_SALT, SEED_TEXTURE_SECONDARY_SALT,
+    SEED_PART_HOME_SALT,
 )
 
 # The register frame's per-field base salts, in field order, for the distinctness test's

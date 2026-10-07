@@ -7,9 +7,8 @@ Figuration spans yield ONE DPSpan PER BAR (S2, S13.7) -- candidates from the bar
 one voiceless node per bar (`tacet_nodes`, S1.4 B3). A CO-RUN turn (A3b, output/nvoice_parts/a3b/design.md S3.3)
 claims its head's reach and is then PINNED to the seat path the register's co-run turn plan chooses
 (`planner.register_corun_turns.pin_corun_turns`): its directed home and its turn prices; the solved surface's seams
-are fill 2's turn veto (A3b.3). A span that seats a sounding SECONDARY (N >= 3) then has each bar replaced by its
-JOINT nodes, one per chord window (`planner.register_secondary_nodes.expand_secondaries`, KB3.8a.2, the harvested
-S2.12 shape), so the chain is ordered by (bar, chord window).
+are fill 2's turn veto (A3b.3). (KB3.8a.2's JOINT secondary nodes went with KB3's dark code, deleted 2026-10-07:
+no span seats a secondary.) The chain is ordered by bar.
 """
 from fractions import Fraction
 
@@ -20,7 +19,6 @@ from planner.register_corun_turns import corun_reach_of, pin_corun_turns
 from planner.register_principal_clearance import compose_admissible, principal_runner_hook, runner_roots
 from planner.register_script_costs import (DPSpan, apex_hook, entry_span, episode_span, seat_windows,
                                            voice_candidates, walk_home_centre)
-from planner.register_secondary_nodes import expand_secondaries
 from register.skeleton import root_degree_in_frame
 from register.span_frame import texture_of
 from theory.grid_harmony import slot_at
@@ -40,9 +38,7 @@ def figuration_bars(*, fg: FigurationSpec, frame: RegisterFrame, scoring: Scorin
     changes index, the edge DROPS, and the incoming walk seats at its own ear-tuned home (the
     deliberate swap register event, clear of the migrated figure). Placing the unused figure thread
     too would edge-couple its seat into the walk's and drag the bass-led walk off its home. (The runner stays
-    unplaced at every N; a sounding SECONDARY at N >= 3 is a scripted part, joined after this builder by
-    `planner.register_secondary_nodes` -- and a part that is the secondary in one span and the walk in the next is
-    edge-coupled across that swap, being one voice.) Each
+    unplaced at every N.) Each
     bar's candidates come from ITS OWN chord root (render seats a zero-distance winner); the walk is
     anchored at its EAR-TUNED home -- `walk_target` + the bass-led lift, the known-clear register
     (operator ruling 2026-08-27: the frame's per-voice home is the FIGURE home and sits the bass-led
@@ -112,8 +108,6 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
                  for dps in figuration_bars(fg=fg, frame=frame, scoring=scoring,
                                               grid=grid, bar_length=bar_length)]
         spans = pin_corun_turns(spans=spans, figurations=figurations)
-        spans = expand_secondaries(spans=spans, figurations=figurations, frame=frame, scoring=scoring, grid=grid,
-                                   bar_length=bar_length)
     else:
         assert pair is not None or not entries, (
             "build_dp_spans: an imitative chain needs the pair whose lines its entries sound "
@@ -121,4 +115,4 @@ def build_dp_spans(*, frame: RegisterFrame, figurations: list[FigurationSpec],
             "hold one root octave per voice per key (entry_line_seats)")
         spans = [entry_span(entry=e, pair=pair, frame=frame, scoring=scoring) for e in entries]
         spans += [episode_span(episode=ep, frame=frame, scoring=scoring) for ep in episodes]
-    return tuple(sorted(spans, key=lambda s: (s.bars[0], s.chord_window)))
+    return tuple(sorted(spans, key=lambda s: s.bars[0]))

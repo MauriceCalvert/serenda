@@ -847,7 +847,7 @@ asserts it runs (`planner.texture_preset_load.assert_tenure_law`) and dispatches
 |---|---|---|---|
 | `period_pair` | device_schedule | One per-piece swap period P, drawn by inverse CDF (`planner.device_schedule_owner.plan_owner_schedule`); each trade block alternates the preset rotation's two parts from its first, the second part's turn ranked by the coprime key, then the busy ratio, and P halves at `swap_halves_at`. Under `fixed_leaping_bass` the contract zeroes the swap and admits no migration (`admits_migration`, ruled 2026-09-28; a run handed in is refused): every trade is one run of the rotation's first part | [live] |
 | `even_split` | prelude_arch | The SPIN cut into max(2, round(bars / turn)) near-equal turns, the later turns taking the remainder, cycling the preset rotation's parts from its first (`device_schedule_owner.even_split`). Draws nothing | [live] |
-| `rotation` | device_schedule (a new formation: keyboard_3 on) | The longest-waiting eligible part at the Form's own events (each block start after the first, the migration run's first bar and the bar after it, the co-run panel's first bar), each turn drawn from the FORMATION's `tenure` (`planner.spun_rotation_owner`, over `planner.rotation_law.rotation_order`): the migration run fixed to the foundation, the foundation never leading a pedal (rung 2: a lead that cannot continue hands over, else refuses), `every_part_turn` hard over the final schedule with the co-run bars excluded. The preset's `pedal`/`develop`/`spin`/`migration` selectors and the per-piece solo part are validated but UNREAD under it. Its population reference is `formation_tenure` | [live, dark] (KB3.2: no shipped preset names it before KB3.3) |
+| `rotation` | -- | KB3.2's rotation of a spun keyboard trio's lead (`planner.spun_rotation_owner`), deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4). The imitative Forms' `rotation` LEAD STRATEGY (`planner.rotation_law`) is a different, live table | [deleted] |
 | `drawn_tenure` | -- | Superseded by `rotation` (KB3.2): the parts core rotates the lead by the formation's tenure, never over register ranks | [superseded] |
 
 ### Population References
@@ -930,15 +930,15 @@ which chooses every statement of the piece before any window is built. A `voice_
 
 `handoffs`: the hand-off MARKS a spun preset's plan may stamp on an owner turn, and their policy PER MARK
 (`figure_memory.md` S5; `nvoice_parts.md` §4.3; the parts core's M1; KB3.3). Required, no default (L031); parsed by
-`planner.texture_preset_handoffs`, read by `planner.texture_yield` (`seat_handoffs` after the texture plan,
-`mark_handoffs` -- the echo stamp, the yield mark and the hard check -- after fill 1).
+`planner.texture_preset_handoffs`; the echo stamp runs after fill 1 (`planner.echo_stamp.stamp_echo`, called by
+each spun Form). (KB3.3's yield seating, `planner.texture_yield`, was deleted 2026-10-07 with KB3's dark code.)
 
 ```yaml
 handoffs:
   palette: [echo]        # distinct marks of HANDOFF_MARKS
   marks:
-    modes: {echo: report}  # one per palette mark: report | hard; every one `report` at N=2 (hard from N=3)
-    formations: [...]    # the formations the policy covers: the new ones with a hard mark, else the pre-core ones
+    modes: {echo: report}  # one per palette mark: `report` (no mark is realisable as `hard` since KB3's deletion)
+    formations: [...]    # the pre-core formations the policy covers
     provenance: "..."    # why
 ```
 
@@ -948,7 +948,7 @@ The realisability table (the marks a spun plan can honour, and under which polic
 |---|---|---|
 | `echo` | `report` only | Stamped by CELL IDENTITY (the incoming turn's first full statement is the same drawn cell and durations as the outgoing turn's last), never forced; a `hard` policy cannot guarantee it |
 | `entry` | refused | No spun producer plans the rest before an entry until T1's `PresenceRest` |
-| `yield` | `hard` only | The texture plan SEATS it (KB3.3, `planner.texture_yield`): the outgoing part held through the incoming turn's first bar wherever the texture can hold it (its secondary seat, or a principal whose family can hold one note); a hand-over the texture cannot hold is planned unmarked and counted (S4.3 as relaxed by his ruling (a)) |
+| `yield` | refused | The texture that seated it (KB3.3, `planner.texture_yield`) was deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4): no spun preset can honour it |
 
 All three spun presets name `palette: [echo]`, `modes: {echo: report}`. The turn lines print the marks after the cause
 (`texture_plan.turn_line`).

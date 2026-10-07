@@ -226,16 +226,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   register's reach band -- an outline's the chord tones --, the root pin, the exit filter, the turn rule), `spun_corun_known.py` (its first note, a peer's known
   successor) and `spun_corun_successor.py` (the following shadow's landing and exit probes).
   `register_script_costs_spans.py` holds the figuration walk's nodes and `build_dp_spans` (split from
-  `register_script_costs.py`, which keeps the candidate core). At N>=3 (KB3.8a.2, the harvested S2.12 shape)
-  `register_secondary_nodes.py` turns each bar of a span seating a sounding SECONDARY into JOINT nodes, one per chord
-  window (chord-tone member seats in the part's member band; the principal carried at later windows), whose rows are
-  `register_companion_rows.py` (apex, R7(b) `companion_runner` on the runner's planned lane, `a2`) and
-  `register_companion_alloc.py` (`a3` allocation, `a4` holdability at the body's hand span), and whose edges are
-  `register_companion_edges.py` (pin, approach, parallels -- each named, `DPSpan.edge_rows`). The ledger proves them
-  (KB3.8b): `register_rank_bounds.py` holds the reach bounds by voice (corpus-wide at two rows, the part's row from
-  three), `register_companion_ledger.py` the companion_runner / companion_companion rows of a secondary's windows from
-  the SAME pairs the DP rows read (`register_companion_pairs.py`, one predicate)
-  (each bound its floor's ceiling); `register_ledger_build` gives such a bar no line_line row.
+  `register_script_costs.py`, which keeps the candidate core). `register_rank_bounds.py` holds the ledger's reach
+  bounds by voice (corpus-wide at two rows; its per-row branch reads a 3-row artefact, which no genre loads since
+  KB3). KB3.8a.2's joint secondary nodes (`register_secondary_nodes.py`, `register_companion_rows/alloc/edges.py`)
+  and KB3.8b's companion ledger rows (`register_companion_ledger.py`, `register_companion_pairs.py`) were deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4).
 - `texture_plan.py` — each figuration span's planned texture (`FigurationSpec.texture`): the runner, the
   principal companion's role, material and strike-rule id, and the owner cause (S1.0 C5; recorded, not
   yet read), plus two things the render reads: a pedal span's holder per bar, drawn by the render's own
@@ -251,11 +245,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   does NOT state the S4.4 rule that a T seat is never the next span's runner: built at S1.4 B2, it was
   withdrawn by ruling (2026-09-24) and is owed to the owner schedule at S2 (prelude_voices.md S4.4). Its
   `turn_line` is the one writer of the turn lines, in tree and flat modes, each printing its turn's hand-off
-  marks after the cause (figure_memory.md S5), and a seated secondary after the principal (KB3.6a). At three parts
-  each span seats a SECONDARY too (KB3.6a): `texture_secondary.py` (the seat, `SecondaryDraw`, one coin per span on
-  `SEED_TEXTURE_SECONDARY_SALT`, the span's device from its block) and `texture_secondary_roles.py` (the role over
-  {C line, H held}, from Q4's fig13 plan vocabulary in `data/mined/nvoice/texture_3v/secondary_roles.yaml`, keyed by
-  runner rank, principal role and device, backing off by the miner's own kept chain).
+  marks after the cause (figure_memory.md S5). A span seats its runner and its principal only: KB3.6a's secondary
+  (`texture_secondary.py`, `texture_secondary_roles.py`) and KB3.3's yield seat (`texture_yield.py`) were deleted 2026-10-07 with KB3's dark code (KB3 WONTFIX 2026-10-06; survey_2026-10-07_constraints S4).
 - `texture_preset_load.py` — a genre's texture preset (`data/grammars/device_schedule/textures/`),
   loaded with every key checked exactly, `assert_tenure_law`, the Form's side of the law contract, and
   `texture_seat_targets`, the seat targets the preset names (`data/seat_targets/`) resolved on the piece's
@@ -268,9 +259,6 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   migration on a contract that admits one -- it refuses one elsewhere --, the D.solo part) and `even_split` for the
   arch's phase bank. Planned before any span
   exists; the device ISA reads it. `held_corun` holds a realised swell panel on its first bar's owner.
-- `spun_rotation_owner.py` — the `rotation` law on the device walk (KB3.2, a new formation: keyboard_3 on): the
-  longest-waiting part at the Form's own events (`spun_lead_events`), the formation's tenure, the migration run
-  fixed to the foundation, no foundation pedal, `every_part_turn` hard over the final schedule.
 - `spun_owner_plan.py` — the ONE dispatch by the preset's tenure law (`plan_spun_owners`): the Form and the plan
   mirror (`tools/nvoice_plan_blocks`) both call it.
 - `owner_clock.py` — the owner laws' inputs: the `period_pair` clock (`PeriodClock`, `two_voice_clock`)

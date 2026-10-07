@@ -53,39 +53,21 @@ class DPSpan:
     # `edge_admissible` judges one transition, the previous span's seats then this span's (None = every
     # transition) -- EVERY consecutive pair, a tacet gap included, so it must allow a pair in which the
     # voices it reads are absent. `free_voices` names the voices whose NODE cost counts here (None =
-    # every voice) -- its reader is S2's secondary window node, whose outer seats ride as context already
-    # priced at their own nodes (prelude_voices.md S4.5). The solver refuses a span
-    # they leave empty by name (L030, RQ12).
+    # every voice), for a node whose other seats ride as context already priced at their own nodes
+    # (prelude_voices.md S4.5). The solver refuses a span they leave empty by name (L030, RQ12). Only
+    # `admissible` is set today: KB3's joint secondary nodes, the one setter of the other two, were deleted
+    # 2026-10-07.
     admissible: Callable[[Mapping[int, int]], tuple[str, ...]] | None = None
     edge_admissible: Callable[[Mapping[int, int], Mapping[int, int]], bool] | None = None
     free_voices: tuple[int, ...] | None = None
-    # A JOINT secondary node's chord window in its bar (S2.12, KB3.8a.2, `planner.register_secondary_nodes`): 0 for
-    # every other node; at w >= 1 the principal is carried and the node's FREE voices are its secondaries, the voices
-    # `assemble_script` writes into the script's later windows. `secondaries` names the joint node's secondaries
-    # (empty on every other node), so a reader that cannot yet handle a joint chain refuses it by name.
-    chord_window: int = 0
-    secondaries: tuple[int, ...] = ()
-    # The NAMES of the edge rows a transition fails (`planner.register_companion_edges`), beside `edge_admissible`'s
-    # verdict, so a span no transition reaches is refused naming which (None: the verdict alone).
-    edge_rows: Callable[[Mapping[int, int], Mapping[int, int]], tuple[str, ...]] | None = None
+    # (KB3.8a.2's joint secondary nodes -- `chord_window`, `secondaries`, and KB3.8b's named `edge_rows` -- went with
+    # KB3's dark code, WONTFIX 2026-10-06, deleted 2026-10-07: no span seats a secondary.)
 
     def __post_init__(self) -> None:
         assert self.free_voices is None or (
             set(self.free_voices) <= set(self.voices) and len(set(self.free_voices)) == len(self.free_voices)), (
             f"DPSpan bars {self.bars}: free_voices {self.free_voices} must name distinct voices the span seats "
             f"{self.voices} -- a node cost counts each placed voice at most once.")
-        assert set(self.secondaries) <= set(self.voices) and (self.chord_window == 0 or (
-            self.secondaries and self.free_voices == self.secondaries and len(self.bars) == 1)), (
-            f"DPSpan bars {self.bars}: chord window {self.chord_window} with secondaries {self.secondaries} and free "
-            f"voices {self.free_voices} -- a later window is a one-bar joint node whose free voices are its secondaries")
-
-
-def edge_failures(*, span: DPSpan, prevs: list[Mapping[int, int]], curs: list[Mapping[int, int]]) -> list[str]:
-    """The edge rows any (previous, current) seat pair into *span* fails, sorted -- the no-transition refusal's
-    evidence; empty where the span names none (`DPSpan.edge_rows`)."""
-    if span.edge_rows is None:
-        return []
-    return sorted({row for prev in prevs for cur in curs for row in span.edge_rows(prev, cur)})
 
 
 def _reach_semitones(steps: int) -> int:
@@ -124,8 +106,7 @@ def clamped_home(*, home_centre: float, reach: tuple[int, int], candidates: tupl
 def apex_hook(*, frame: RegisterFrame, voice: int, bar: int,
               window: Mapping[int, tuple[int, int]]) -> Callable[[Mapping[int, int]], tuple[str, ...]]:
     """A figuration node's apex `admissible` row for *voice* (S1.0 C29): the apex-supremacy row a seat fails, by
-    the frame's own rule -- the walk's (`register_script_costs_spans.figuration_bars`) and a secondary's
-    (`planner.register_secondary_nodes`, KB3.8a.2)."""
+    the frame's own rule, for the walk (`register_script_costs_spans.figuration_bars`)."""
     return lambda seats: (
         (f"apex_supremacy v{voice} bar {bar}",)
         if frame.breaks_apex(voice=voice, bar=bar, hi=window[seats[voice]][1]) else ())

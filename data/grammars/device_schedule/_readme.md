@@ -210,7 +210,7 @@ core's K4). An OPTIONAL `co_run_causes` (A3b) lists the owner causes whose turn 
 *data/grammars/device_schedule/textures/\*.yaml*, the values `definitions.md` § *Texture Presets*.
 Read today: `clock.law` (the resolver and each Form's `assert_tenure_law`), `owners` (the owner
 planner), `pre_cadence_gather` (the device walk's gather), `figure_entry` and `figure_carry` (fill 1 of the line plan,
-`planner.spun_runner_carry`, on both spun Forms), `handoffs` (the marks' palette and modes, `planner.texture_yield`) and
+`planner.spun_runner_carry`, on both spun Forms), `handoffs` (the marks' palette and modes, `planner.texture_preset_handoffs`; the echo stamp `planner.echo_stamp`) and
 `seat_targets` (the figure register trajectory and the texture plan); `clock.population`, `devices` and `holders` are validated and read by
 nothing yet -- the N=2 laws read their homes directly, and the span texture plan (S1.0 C5) reads the
 device table.

@@ -62,7 +62,6 @@ from planner.device_schedule_owner import migrated, press_bar, swap_roles
 from planner.owner_clock import owner_parts, two_voice_clock
 from planner.spun_owner_plan import plan_spun_owners
 from planner.texture_preset_load import load_texture_preset
-from tracer import NULL_TRACER
 
 Block = tuple[int, int, str]   # (start_bar, bars, device), as tiled_blocks and plan_break state it
 # The census's two-part view: the default binding's rotation (first part, foundation) and each part's word, the
@@ -148,9 +147,9 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
     schedule = plan_spun_owners(
         law=load_texture_preset(name=brief.texture).clock.law,
         blocks=blocks, devices=recipes().devices, contract=brief.contract, total_bars=plan.total_bars,
-        migration=break_plan.migration, seed=brief.seed, corun=break_plan.corun, formation=read.scoring.formation,
+        migration=break_plan.migration, seed=brief.seed, corun=break_plan.corun,
         principal_of=read.scoring.formation.principal_of, parts=owner_parts(texture=brief.texture, scoring=read.scoring),
-        solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation), tracer=NULL_TRACER)
+        solo_part=solo_lead_part(brief=brief, formation=read.scoring.formation))
     checked = verify_blocks(blocks=blocks, figurations=plan.figurations, planned=owner_roles(schedule))
     by_cause = verify_schedule(derived=schedule, carried=plan.owner_schedule, blocks=blocks)
     return DeviceBlocks(blocks=tuple(blocks), climax=climax, liquidation=liquidation, break_plan=break_plan,

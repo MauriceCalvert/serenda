@@ -127,8 +127,7 @@ def _texture(*, formation: str, part: int) -> SpanTexture:
     return span_texture(
         spec=replace(a_figuration_spec(lead_part=part), figure_family="spun_dialogue"),
         owners=of_bars(first_bar=1, owners=[part, part], causes=[_SPIN, _SPIN]), phrase_index=0, base_subdivision=4,
-        formation=f, seat_targets=load_seat_target_table(name="ear_approved_2v").on(f),
-        secondary_coin=0.5 if len(f.parts) > 2 else None, device="none" if len(f.parts) > 2 else None)
+        formation=f, seat_targets=load_seat_target_table(name="ear_approved_2v").on(f))
 
 
 @pytest.mark.parametrize("formation", ["keyboard_2", "duo_2"])
@@ -150,14 +149,13 @@ def check_a_part_that_is_neither_first_nor_foundation_is_seated_by_no_target_yet
     """keyboard_3_rh's middle part (1) is neither its first part (0) nor its foundation (2). The formation gives it a
     principal and a side (the foundation, below it), but no owner selector names its seat target -- it derives from
     its drawn HOME (KB3.6a: `texture_seat_targets` seats every part at its frame home where the table names an inner
-    part none) -- so on the bare 2-part table every span of three parts is refused by name where its texture is
-    seated (the middle runs, or sits as the secondary), rather than guessed. The formation names no part past its
-    last."""
+    part none) -- so on the bare 2-part table a span the middle part runs is refused by name, rather than guessed. (A
+    span seats only its runner and principal since KB3's secondary was deleted, 2026-10-07; a three-part scoring is
+    refused whole by `plan_texture`.) The formation names no part past its last."""
     f = load_formation("keyboard_3_rh")
     assert (f.first_in_order(), f.foundation()) == (0, 2), (f.first_in_order(), f.foundation())
-    for part in (f.foundation(), 1):
-        with pytest.raises(AssertionError, match="name no target for part 1 .*an inner part"):
-            _texture(formation="keyboard_3_rh", part=part)
+    with pytest.raises(AssertionError, match="name no target for part 1 .*an inner part"):
+        _texture(formation="keyboard_3_rh", part=1)
     with pytest.raises(AssertionError, match="there is no part 3"):
         f.label_of(3)
 

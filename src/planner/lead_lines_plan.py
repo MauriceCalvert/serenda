@@ -36,7 +36,7 @@ def _run(*, exposition: Sequence[tuple[int, int]], events: Sequence[int], format
     own: frozenset[int] = frozenset(i for i, part in fixed.items() if part == foundation)
     return rotation_order(exposition=exposition, events=events, eligible=eligible,
                           seatable=lambda part, event: part != foundation or event in own,
-                          tenure=formation.tenure, rng=rng, fixed=fixed, co_run=None)
+                          tenure=formation.tenure, rng=rng, fixed=fixed)
 
 
 def lines_lead_schedule(*, exposition: Sequence[tuple[int, int]], events: Sequence[int], formation: Formation,

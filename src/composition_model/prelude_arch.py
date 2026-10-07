@@ -100,10 +100,8 @@ from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE,
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
-from planner.texture_secondary import SecondaryDraw
-from planner.texture_secondary_roles import DEVICE_NONE
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
-from planner.texture_yield import mark_handoffs
+from planner.echo_stamp import stamp_echo
 from planner.phrase_breath_plan import plan_breaths
 from planner.spun_runner_entry import texture_is_voice_led
 from planner.spun_runner_plan import plan_spun_runners
@@ -401,9 +399,7 @@ class PreludeArchModel(CompositionModel):
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
-        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats,
-            secondaries=SecondaryDraw(seed=brief.seed, devices={s.start_bar: DEVICE_NONE for s in spans}),
-            handoffs=load_texture_preset(name=brief.texture).handoffs)
+        ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
         # The PHRASE BREATHS (stage BR): the arch states NO phrase end -- one arc, as 846 and 850 (BR.1b, decided
         # overnight 2026-10-01 on the session's recommendation, his veto stands; planner.phrase_breath_ends). Its
         # empty breath plan is still traced as the flat `L2br` plan line (the arch has no plan tree).
@@ -415,8 +411,8 @@ class PreludeArchModel(CompositionModel):
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,
                                   seats=bar_seats, breaths=breath_plan.breaths)
-        owners = mark_handoffs(owners=owners, figurations=spans, bar_length=bar_length(metre=brief.metre),
-                               policy=load_texture_preset(name=brief.texture).handoffs, tracer=tracer)
+        owners = stamp_echo(owners=owners, figurations=spans, bar_length=bar_length(metre=brief.metre),
+                            palette=load_texture_preset(name=brief.texture).handoffs.palette)
         _trace_turns(spans=spans, owners=owners, tracer=tracer)
         return PlanSpans(
             entries=[], episodes=[], figurations=spans, harmonic_grid=harmonic_grid,

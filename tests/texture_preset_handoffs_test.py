@@ -29,6 +29,7 @@ def _handoffs() -> dict:
 
 
 def _hard() -> dict:
+    """KB3.3's shape (yield hard beside a reported echo, on keyboard_3): every rule refuses it now."""
     return {"palette": ["yield", "echo"], "marks": {"modes": {"yield": "hard", "echo": "report"},
                                                     "formations": ["keyboard_3"], "provenance": "his ruling (a)"}}
 
@@ -39,11 +40,14 @@ def check_a_report_parses_to_its_policy() -> None:
         provenance="N=2 marks are report")
 
 
-def check_a_guaranteed_yield_beside_a_reported_echo_parses_on_a_new_formation() -> None:
-    """KB3.3 (his ruling (a)): yield hard, echo report, one policy, on keyboard_3."""
-    policy = handoffs(raw=_hard(), voice_count=3, source=_SRC)
-    assert policy.hard("yield") and not policy.hard("echo") and not policy.hard("entry")
-    assert policy.formations == ("keyboard_3",)
+def check_a_yield_is_refused_hard_or_reported() -> None:
+    """Must-reject KB3.3's guaranteed yield (his ruling (a)): the texture that seated it went with KB3's dark code
+    (deleted 2026-10-07), so `yield` is refused under either mode, never parsed into a policy no plan honours."""
+    for mode in ("hard", "report"):
+        raw = _hard()
+        raw["marks"]["modes"]["yield"] = mode
+        with pytest.raises(AssertionError, match="`yield` is refused on a spun preset"):
+            handoffs(raw=raw, voice_count=3, source=_SRC)
 
 
 def _handoff(*, voice_count: int = 2, base: Callable[[], dict] = _handoffs, **changes: object) -> Callable[[], object]:
@@ -86,14 +90,12 @@ _REJECTS: list[tuple[str, Callable[[], object], str]] = [
     ("entry in a spun palette", _handoff(palette=["echo", "entry"], modes={"echo": "report", "entry": "report"}),
      "`entry` is refused on a spun preset until T1's PresenceRest"),
     ("yield merely reported", _handoff(voice_count=3, base=_hard, modes={"yield": "report", "echo": "report"}),
-     "`yield` is GUARANTEED or nothing"),
+     "`yield` is refused on a spun preset"),
     ("a policy without provenance", _handoff(provenance="  "), "a policy names its provenance, got '  '"),
     ("a policy whose provenance is no text", _handoff(provenance=None), "a policy names its provenance"),
     # The formations a policy covers.
     ("a report bound to a new formation", _handoff(formations=["keyboard_2", "keyboard_3"]),
      f"formations ['keyboard_2', 'keyboard_3'] {_FORMATIONS}"),
-    ("a hard mark bound to a pre-core formation", _handoff(voice_count=3, base=_hard, formations=["keyboard_3_rh"]),
-     f"formations ['keyboard_3_rh'] {_FORMATIONS} ['keyboard_3']"),
     ("a report bound to no formation", _handoff(formations=[]), f"formations [] {_FORMATIONS}"),
     ("a formation named twice", _handoff(formations=["duo_2", "duo_2"]), _FORMATIONS),
 ]

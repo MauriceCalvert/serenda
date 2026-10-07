@@ -2,8 +2,7 @@
 
 docs/Tier3_Design/consort_hand_binding.md and docs/Tier3_Design/nvoice_parts.md S2.3. Every load refusal ships a
 fixture it must reject; the shipped `flute_harpsichord` consort (formation `obbligato_1`, both hands held for the
-piece), `harpsichord3` (formation `keyboard_3_rh`, two parts sharing the right hand) and `harpsichord3_free`
-(formation `keyboard_3`, the middle HAND-FREE on both hands, KB3.1) are the hold fixtures.
+piece) and `harpsichord3` (formation `keyboard_3_rh`, two parts sharing the right hand) are the hold fixtures.
 """
 import dataclasses
 
@@ -159,20 +158,6 @@ def check_refuses_one_hand_twice_in_a_list() -> None:
 
 
 # --- the hold fixtures -------------------------------------------------------------------------------
-
-
-def check_the_hand_free_middle_rides_both_hands() -> None:
-    """KB3.1: harpsichord3_free's middle binds both hands and rides their UNION; the outer parts keep one hand."""
-    binding, _mix = load_consort("harpsichord3_free", voice_count=3)
-    assert [r.actuators for r in binding.rows] == [("right_hand",), ("right_hand", "left_hand"), ("left_hand",)]
-    scoring: Scoring = a_consort_scoring(consort="harpsichord3_free")
-    assert [scoring.assignments[v].name for v in (0, 1, 2)] == ["harpsichord_rh", "harpsichord_rh_lh",
-                                                                 "harpsichord_lh"]
-    rh, free, lh = (scoring.assignments[v] for v in (0, 1, 2))
-    assert (free.sounding_low, free.sounding_high) == (lh.sounding_low, rh.sounding_high)
-    assert (free.tessitura_low, free.tessitura_high) == (lh.tessitura_low, rh.tessitura_high) == (41, 84)
-    assert free.max_simultaneous == rh.max_simultaneous == 3
-    assert free.planning_body == "" and len(set(scoring.voice_bodies().values())) == 1
 
 
 

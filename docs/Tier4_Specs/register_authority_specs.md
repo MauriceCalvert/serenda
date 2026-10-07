@@ -285,7 +285,7 @@ order row only for an ORDER pair, `Formation.order_pairs()` (adjacent parts in a
 first), so distinct-body pairs get NO line_line row. The `principal_runner` rows (and the A1 clearance hook)
 stay on every spun span's runner/principal pair whatever its pair class, oriented by the planned texture's side
 (`SpanTexture.runner_above`): their shared-body gate is M4's, the distinct-body ruled move (`nvoice_parts.md`
-S10.6 items 52, 68; the home-window geometry it was once to wait for is T1's). *(KB3.8b: a pair holding a bar's sounding SECONDARY gets no line_line row there; its rows are the companion classes the joint node judged -- `companion_runner`, anchored at the runner's lane extreme, and `companion_companion` at A2, each bound its floor's ceiling, `planner.register_companion_ledger` over `planner.register_companion_pairs`.)* Canon: §4.7.
+S10.6 items 52, 68; the home-window geometry it was once to wait for is T1's). *(KB3.8b's companion rows for a pair holding a bar's sounding SECONDARY went with KB3's dark code, WONTFIX 2026-10-06, deleted 2026-10-07: no span seats a secondary.)* Canon: §4.7.
 
 ### 4.2 The frame draw — `src/planner/register_frame_draw.py`
 
@@ -825,7 +825,7 @@ pre-authorized if the DP measures over cap; technique names — M009)
 | `src/planner/register_script_solve.py` | the DP (Viterbi) + `assemble_script` (54) | brute-force/tie/rosalia checks |
 | `src/planner/register_script_costs.py` | candidate generation + windows (48) — **pre-authorized split** | DP tests |
 | `src/planner/register_ladder.py` | `apply_ladder`, rungs 1–4 + L030 (35) | per-rung fixtures + DCP refusal + never-in-place check |
-| `src/planner/register_ledger_build.py` | `build_seam_ledger` (the reach bounds moved to `register_rank_bounds.reach_bounds_by_voice` at KB3.8b, with the companion rows in `register_companion_ledger`) | ledger tests |
+| `src/planner/register_ledger_build.py` | `build_seam_ledger` (the reach bounds moved to `register_rank_bounds.reach_bounds_by_voice` at KB3.8b; its companion rows were deleted with KB3's dark code 2026-10-07) | ledger tests |
 | `src/planner/plan_invariants_register.py` | `validate_register_plan` (61) | the §4.5 reject fixtures |
 | `src/planner/register_trace.py` | plan/realized trace table; R3 per chord window on a split bar (prelude_voices S1.0 C24) | trace shape check |
 | `src/planner/register_rank_rows.py` | the frame artefact's row list and movement entries, one `schema: rows` reader at every N (prelude_voices S1.0 C9; keyed by row name since nvoice_parts K7; the 3-row inner-row fields, split off into `register_rows_inner.py` at K7, left the schema with that module at K8, staged for the census tools in `data/mined/nvoice/frame_ranks_3v/`) | frame tests |
@@ -1447,10 +1447,8 @@ against the pre-S2 baseline (main checkout @bf453a4b):
    on the plan -- prelude_arch declares `register_slice: preludes` -- so the plan-less regime is
    RETIRED: a spun span with no lane door is refused by the seat and the peer, never seated on
    `walk_target` + lift.)*
-2. **The DP places ONLY the walk voice** -- at N=2; at N>=3 a span seating a sounding SECONDARY adds it as a JOINT node
-   per chord window (KB3.8a.2, `planner.register_secondary_nodes`, the harvested S2.12 shape: chord-tone member seats,
-   the principal carried at later windows, a part secondary in one span and walk in the next edge-coupled across the
-   swap, being one voice; the runner is never placed at any N) -- (`register_script_costs_spans.figuration_bars`), per bar, at the
+2. **The DP places ONLY the walk voice** -- at every N (KB3.8a.2's JOINT secondary nodes went with KB3's dark code,
+   deleted 2026-10-07; the runner is never placed) -- (`register_script_costs_spans.figuration_bars`), per bar, at the
    walk's EAR-TUNED home (`walk_target` + the bass-led lift — operator ruling: the frame's per-voice
    home is the FIGURE home and sits the bass-led walk too low to clear the figure; and placing the
    unused figure thread edge-couples its seat into the walk's, dragging the bass-led walk off its

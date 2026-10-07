@@ -95,7 +95,6 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 |---|---|---|---|
 | `harpsichord`, `clavichord`, `organ`, `piano` | +0.35 / -0.35 | 0 / 0 | as authored / all duck |
 | `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
-| `harpsichord3_free` (keyboard_3, the middle hand-free; KB3.1, bound by no genre yet) | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
 | `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
@@ -138,7 +137,7 @@ optional with unity defaults.
   instrument; `actuator: null`; and one hand HELD by two `band: own` parts (a held hand plays one
   line). `band: body` parts share their seating hand (harpsichord3's two upper parts both sit on
   `right_hand`) and plan in the keyboard's union band. A HAND-FREE part (KB3.1, `band: body` only) names two or
-  more as `actuators: [right_hand, left_hand]` (harpsichord3_free's middle): it rides their union, its hand chosen
+  more as `actuators: [right_hand, left_hand]` (KB3's deleted `harpsichord3_free` middle): it rides their union, its hand chosen
   per chord window (`hand_of`, KB3.7); a list of one, both keys, a repeated or undeclared name, a list on a
   single-actuator instrument or on a `band: own` part are refused; a `band: own` part holds its hand for the whole
   piece and PLANS in that hand's own band (right hand [53, 84], left [41, 65] on the harpsichord) while

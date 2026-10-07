@@ -12,9 +12,8 @@ the runner is not scripted, so the row carries it -- whatever the two hands' bod
 gates it, S35). A distinct-body pair is no order pair, so it gets NO order row (register inversion is
 idiomatic there -- the #0103 body topology the checker already uses). apex_supremacy is a frame-level invariant checked in the validator, not a
 per-seam row here. Signature note (over S4.5's sketch): `bar_length` anchors seams to event
-onsets; `frame` carries the companion floors the KB3.8b companion rows read (`planner.register_companion_ledger`:
-a bar that seats a secondary gets those rows, never a line_line row) -- both S1
-refinements recorded in S12. The ledger is emitted, not gated; the validator checks it
+onsets (an S1 refinement recorded in S12). (KB3.8b's companion rows of a secondary's windows went with KB3, WONTFIX
+2026-10-06, deleted 2026-10-07: no span seats a secondary.) The ledger is emitted, not gated; the validator checks it
 report-only at S1.
 """
 from fractions import Fraction
@@ -23,7 +22,6 @@ from common.constants import FIGURATION_SUPPORT_CLEARANCE
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_register import RegisterEvent, RegisterFrame, RegisterScript, event_bar
 from common.domain_register_ledger import PAIR_CLASS_LINE_LINE, PAIR_CLASS_PRINCIPAL_RUNNER, SeamRow
-from planner.register_companion_ledger import companion_rows, secondary_bars
 from planner.register_principal_clearance import runner_roots
 from planner.register_rank_bounds import ReachBounds
 from register.span_frame import texture_of
@@ -126,18 +124,11 @@ def build_seam_ledger(*, script: RegisterScript, events: tuple[RegisterEvent, ..
                       frame: RegisterFrame, scoring: Scoring, m4_bounds: ReachBounds,
                       bar_length: Fraction, figurations: list[FigurationSpec],
                       grid: HarmonicGrid | None) -> tuple[SeamRow, ...]:
-    """The whole ledger: reach + compass + pair (order) rows, line_line then principal_runner then the companion rows
-    of a secondary's windows (KB3.8b, `planner.register_companion_ledger`; apex_supremacy is validated from the frame
-    directly, S4.5). `frame` carries the companion floors; `figurations` and `grid` place the runners the script
-    does not seat. A pair holding a bar's secondary gets no line_line row there: its row is the companion row the joint
-    node judged (S2.13)."""
-    secondary = secondary_bars(figurations=figurations)
+    """The whole ledger: reach + compass + pair (order) rows, line_line then principal_runner (apex_supremacy is
+    validated from the frame directly, S4.5). `figurations` and `grid` place the runners the script does not seat."""
     rows = _reach_rows(script=script, events=events, m4_bounds=m4_bounds, bar_length=bar_length)
     rows += _compass_rows(script=script, scoring=scoring)
-    rows += [row for row in _pair_rows(script=script, scoring=scoring, bar_length=bar_length)
-             if secondary.get(row.bar) not in row.pair]
+    rows += _pair_rows(script=script, scoring=scoring, bar_length=bar_length)
     rows += _principal_runner_rows(script=script, figurations=figurations, grid=grid,
                                    bar_length=bar_length)
-    rows += companion_rows(script=script, figurations=figurations, frame=frame, scoring=scoring, grid=grid,
-                           bar_length=bar_length)
     return tuple(rows)

@@ -1,7 +1,7 @@
 # One player, three parts, the middle HAND-FREE: the keyboard three-voice prelude, N=3 (docs/Tier3_Design/
-# nvoice_parts.md S2.4 ex. 2, S2.5; stage KB3). Landed DARK at KB3.0 (2026-10-02): loaded by name only; no consort or
-# genre binds it until KB3 binds its hand-free middle on `harpsichord3_free`. `keyboard_3_rh` (the canons' scoring) is
-# a different formation and is never edited by KB3.
+# nvoice_parts.md S2.4 ex. 2, S2.5; stage KB3). Loaded by name only: no consort or genre binds it (KB3 was ruled
+# WONTFIX 2026-10-06 and its consort `harpsichord3_free` deleted 2026-10-07); the playability census still reads its
+# ruled hand span. `keyboard_3_rh` (the canons' scoring) is a different formation.
 schema: formation
 name: keyboard_3
 why: >-

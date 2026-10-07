@@ -28,6 +28,6 @@ def rotation_schedule(*, exposition: Sequence[tuple[int, int]], events: Sequence
     eligible: list[int] = [formation.index(p) for p in formation.eligible]
     order, _turns = rotation_order(exposition=exposition, events=events, eligible=eligible,
                                    seatable=lambda _part, _event: True, tenure=formation.tenure, rng=rng,
-                                   fixed=fixed, co_run=None)
+                                   fixed=fixed)
     assert len(order) == len(events) >= 1, f"{len(order)} leads for {len(events)} rotating entries"
     return LeadSchedule(strategy=LEAD_STRATEGY_ROTATION, order=order)

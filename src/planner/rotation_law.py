@@ -8,9 +8,9 @@ WHO: the eligible part whose last turn ended longest ago (a part that never led 
 per-piece permutation drawn FIRST on the Form's own seeded lead stream (`SEED_FORM_LEAD_SALT`, which only the
 seed-varied strategies read), never a per-bar coin.
 HOW LONG: each turn then draws its wanted length from the formation's TENURE bound on the same stream; the law SKIPS an
-event (the lead stays) while the current turn is shorter than that -- counted in SINGLE-OWNER bars, a co-run panel's
-bars counting for no part (`co_run`, KB3.2b; the guarantee counts them so), while the two-bar floor stays duration -- and a turn RUNS ON past it when no eligible
-other part can take the event. The exposition's leads are given (the formation's lead cycle); an exposition entry
+event (the lead stays) while the current turn is shorter than that, and a turn RUNS ON past it when no eligible other
+part can take the event. (KB3.2b's co-run panel count went with KB3's spun trio, 2026-10-07; every caller passed none.)
+The exposition's leads are given (the formation's lead cycle); an exposition entry
 that follows its predecessor by less than `ANSWER_GAP_BARS` is an ANSWER inside the first turn, not a turn of its
 own. So no planned turn is shorter than `MIN_TURN_BARS` (the tenure floor and the answer gap make it so by
 construction); only the last turn before the close may be, and the caller traces it.
@@ -52,8 +52,7 @@ def exposition_turns(*, entries: Sequence[tuple[int, int]]) -> list[Turn]:
 
 def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[int], eligible: Sequence[int],
                    seatable: Callable[[int, int], bool], tenure: tuple[int, int], rng: random.Random,
-                   fixed: Mapping[int, int], co_run: tuple[int, int] | None,
-                   ) -> tuple[tuple[int, ...], list[Turn]]:
+                   fixed: Mapping[int, int]) -> tuple[tuple[int, ...], list[Turn]]:
     """One lead per rotating entry at *events* (ascending bars), and the turns the law makes (module docstring)."""
     lo, hi = tenure
     assert MIN_TURN_BARS <= lo <= hi, f"a tenure bound {tenure} must lie at or above {MIN_TURN_BARS} bars"
@@ -68,7 +67,7 @@ def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[in
     order: list[int] = []
     for i, bar in enumerate(events):
         start, owner = turns[-1]
-        held = _held(start=start, end=bar, co_run=co_run)
+        held: int = bar - start
         # Never hand an event to a part the NEXT event, under MIN_TURN_BARS away, would force off: a one-bar turn,
         # refused below or forbidden by S4.2 (KB3.2b, seed 12's pedal).
         soon: bool = i + 1 < len(events) and events[i + 1] - bar < MIN_TURN_BARS
@@ -77,18 +76,17 @@ def rotation_order(*, exposition: Sequence[tuple[int, int]], events: Sequence[in
         forced: bool = i not in fixed and not seatable(owner, i)
         _assert_handover(i=i, bar=bar, start=start, owner=owner, others=others, fixed=fixed, seatable=seatable,
                          forced=forced)
-        fed = _fed(turns=turns, co_run=co_run)
+        fed = _fed(turns=turns)
         owed = _starved_takers(fed=fed | {owner}, eligible=eligible, others=others, events=events, i=i,
                                seatable=seatable, fixed=fixed)
         lead: int = fixed[i] if i in fixed else _choose(
             owner=owner, others=others, owed=owed, forced=forced, tenure_met=held >= wanted,
-            starve_ok=bar - start >= MIN_TURN_BARS and (held >= MIN_TURN_BARS or owner in fed),
+            starve_ok=held >= MIN_TURN_BARS,
             rank=lambda p: (ended.get(p, -1), ties.index(p)))
         order.append(lead)
         if lead == owner:
             continue
-        if held >= MIN_TURN_BARS or held == bar - start:   # a turn the PANEL ate gave no turn: keep its place (MINOR 3)
-            ended[owner] = bar
+        ended[owner] = bar
         turns.append((bar, lead))
         wanted = rng.randint(lo, hi)
     return tuple(order), turns
@@ -110,8 +108,8 @@ def _assert_handover(*, i: int, bar: int, start: int, owner: int, others: Sequen
 
 def _choose(*, owner: int, others: Sequence[int], owed: Sequence[int], forced: bool, tenure_met: bool,
             starve_ok: bool, rank: Callable[[int], tuple[int, int]]) -> int:
-    """One event's lead: a STARVED part first where rung 2 may hand over (*starve_ok*: the turn has its two bars and
-    its owner is fed), else the longest-waiting seatable part where the turn must or may end, else the owner."""
+    """One event's lead: a STARVED part first where rung 2 may hand over (*starve_ok*: the turn has its two bars), else
+    the longest-waiting seatable part where the turn must or may end, else the owner."""
     if owed and starve_ok and not forced:
         return min(owed, key=rank)
     if (forced or tenure_met) and others:
@@ -119,11 +117,10 @@ def _choose(*, owner: int, others: Sequence[int], owed: Sequence[int], forced: b
     return owner
 
 
-def _fed(*, turns: Sequence[Turn], co_run: tuple[int, int] | None) -> set[int]:
-    """The parts a COMPLETED turn fed: one whose longest single-owner run reached `MIN_TURN_BARS` (the guarantee's
-    count, `spun_rotation_owner._assert_turns`)."""
+def _fed(*, turns: Sequence[Turn]) -> set[int]:
+    """The parts a COMPLETED turn fed: one whose turn reached `MIN_TURN_BARS`."""
     completed = zip(turns, [start for start, _part in turns[1:]])
-    return {part for (start, part), end in completed if _held(start=start, end=end, co_run=co_run) >= MIN_TURN_BARS}
+    return {part for (start, part), end in completed if end - start >= MIN_TURN_BARS}
 
 
 def _starved_takers(*, fed: set[int], eligible: Sequence[int], others: Sequence[int], events: Sequence[int], i: int,
@@ -140,11 +137,3 @@ def _starved_takers(*, fed: set[int], eligible: Sequence[int], others: Sequence[
     events_left = sum(1 for j in left if j not in fixed or fixed[j] in owed)
     return [p for p in owed if p in others] if owed and events_left <= len(owed) else []
 
-
-def _held(*, start: int, end: int, co_run: tuple[int, int] | None) -> int:
-    """A turn's longest SINGLE-OWNER run from *start* to *end* (exclusive): the whole turn where it misses the co-run
-    panel, else the longer of its runs before and after the panel -- the guarantee breaks a run at a co-run bar, which
-    counts for no part (`spun_rotation_owner._assert_turns`; KB3.2 MINOR 3)."""
-    if co_run is None or end <= co_run[0] or start >= co_run[0] + co_run[1]:
-        return end - start
-    return max(max(0, co_run[0] - start), max(0, end - (co_run[0] + co_run[1])))

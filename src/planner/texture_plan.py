@@ -17,7 +17,7 @@ upgrade (`auto_texture_sequences`) have rewritten it -- never looked up in a pre
 family that renders. Its role, material and strike rule are `constants_texture.PRINCIPAL_BY_FAMILY`'s, and a
 family with no row there is refused by name (L021).
 
-Deterministic (A005): no stream but one -- the secondary's role at three parts (KB3.6a), a salted planner stream read only through *secondaries* -- and the holder pick is the VM's deterministic Dist walk by Locus index; a
+Deterministic (A005): no stream; the holder pick is the VM's deterministic Dist walk by Locus index; a
 function of the spans, the owner schedule, the scoring and the genre grain. The spans must cover exactly
 the owned bars, each span's `lead_part` must be its bars' owner (the same statement, planned once), and every
 span's seats must be the scoring's parts -- all asserted, so every owner turn has spans to state (`turn_line`)
@@ -42,24 +42,19 @@ from register.span_frame import seat_target
 from common.domain_owner_schedule import OwnerSchedule, OwnerTurn
 from realizer.realize_companion_draw import planned_holders
 from realizer.realize_plan import phrase_indices, span_locus
-from common.domain_texture_preset import HandoffPolicy
-from planner.texture_yield import seat_handoffs
-from planner.texture_secondary import SECONDARY_FROM, SecondaryDraw, secondary_coins, secondary_seats
 
 
 
 def plan_texture(
     *, figurations: list[FigurationSpec], owners: OwnerSchedule, scoring: Scoring, base_subdivision: int,
     seat_targets: SeatTargets, corun: Mapping[int, CoRunMaterial] | None = None,
-    secondaries: SecondaryDraw | None = None, handoffs: HandoffPolicy | None = None,
 ) -> list[FigurationSpec]:
     """Every span of a spun-path Form with its planned texture stamped. A span whose START bar the owner
     schedule gives to a `solo` turn has its non-runner seated tacet, `(T, rest)` (S1.0 C7, C21; S1.4 B1); a co-run
-    span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar. At three parts
-    each span seats a SECONDARY too (KB3.6a, `planner.texture_secondary`), its role drawn on *secondaries*' stream --
-    which a two-part piece never passes and never draws. Where the preset's *handoffs* guarantee `yield` (KB3.3), the
-    outgoing part of every hand-off the texture can hold is seated held through the incoming first bar
-    (`planner.texture_yield.seat_handoffs`) -- the texture pass's last word."""
+    span (A3b, re-stamped by `planner.texture_corun`) carries its material from *corun*, by start bar. A span seats
+    its runner and its principal only: the secondary of a third part went with KB3 (KB3 was ruled WONTFIX 2026-10-06 and
+    its dark code deleted 2026-10-07 (survey_2026-10-07_constraints S4)), so a formation of more
+    parts is refused below."""
     covered: list[int] = sorted(b for f in figurations for b in range(f.start_bar, f.start_bar + f.bars))
     owned: list[int] = list(range(owners.first_bar, owners.end_bar))
     assert covered == owned, (
@@ -70,33 +65,21 @@ def plan_texture(
     assert scoring.formation is not None, (
         "a spun Form's texture seats the formation's parts, but this scoring carries none; score the piece from its "
         "formation binding (driver_scoring.scoring_from_formation)")
-    coins: dict[int, float] = ({} if len(scoring.formation.parts) < SECONDARY_FROM else
-                               secondary_coins(draw=_draw_of(secondaries), figurations=figurations))
     stamped: list[FigurationSpec] = [replace(spec, texture=span_texture(
         spec=spec, owners=owners, phrase_index=indices[spec.start_bar], base_subdivision=base_subdivision,
-        formation=scoring.formation, seat_targets=seat_targets, corun=(corun or {}).get(spec.start_bar),
-        secondary_coin=coins.get(spec.start_bar),
-        device=None if not coins else _draw_of(secondaries).devices[spec.start_bar]))
+        formation=scoring.formation, seat_targets=seat_targets, corun=(corun or {}).get(spec.start_bar)))
         for spec in figurations]
     unseated: list[int] = [f.start_bar for f in stamped
                            if tuple(sorted(s.part for s in f.texture.seats)) != parts]
     assert not unseated, (
         f"the spans at bars {unseated} seat voices other than the scoring's parts {parts}: a texture seats "
-        f"every voice (a runner, a principal and, from S2, the secondaries), so none passes unplanned")
-    return stamped if handoffs is None else seat_handoffs(figurations=stamped, owners=owners, policy=handoffs)
-
-
-def _draw_of(secondaries: SecondaryDraw | None) -> SecondaryDraw:
-    assert secondaries is not None, (
-        "a three-part spun texture seats a secondary per span, drawn on the piece's secondary stream: the Form must "
-        "pass plan_texture its SecondaryDraw (the seed and each span's device)")
-    return secondaries
+        f"every voice (a runner and a principal), so none passes unplanned")
+    return stamped
 
 
 def span_texture(
     *, spec: FigurationSpec, owners: OwnerSchedule, phrase_index: int, base_subdivision: int, formation: Formation,
-    seat_targets: SeatTargets, corun: CoRunMaterial | None = None, secondary_coin: float | None = None,
-    device: str | None = None,
+    seat_targets: SeatTargets, corun: CoRunMaterial | None = None,
 ) -> SpanTexture:
     """One span's texture over the formation's parts (nvoice_parts.md S26): the runner is the span's owner part and
     the principal the formation's principal beside it (`Formation.principal_of`, S4.5); a pedal span
@@ -129,9 +112,7 @@ def span_texture(
         cause=cause, principal_tacet=cause == OWNER_CAUSE_SOLO,
         holder_by_bar=holders,
         phrase_index=phrase_index if pedal else None, drawn_at_bar=spec.start_bar if pedal else None, corun=corun,
-        secondaries=secondary_seats(
-            runner=runner, principal=principal, principal_role=PRINCIPAL_BY_FAMILY[family][0], holders=holders,
-            cause=cause, formation=formation, seat_targets=seat_targets, coin=secondary_coin, device=device))
+        secondaries=())
 
 
 def turn_line(*, turn: OwnerTurn, spans: list[FigurationSpec]) -> str:

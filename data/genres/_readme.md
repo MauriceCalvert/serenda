@@ -60,7 +60,7 @@ block, the key and the legal set:
   genre ADMITS, a distinct ascending list; N is then the consort's part count, refused if not in the list. Such a
   genre writes its per-formation keys (`texture`, `register_slice`, `metre_exclude`) as maps keyed by formation,
   projected on the consort's (`brief/brief_formation_keys.py`). Shipped: the `prelude`, `[2, 3]` (keyboard_2 on
-  `harpsichord` or a duo / one-player consort, keyboard_3 on `harpsichord3_free`, 4/4 only by R10).
+  `harpsichord` or a duo / one-player consort; KB3's keyboard_3 three-voice entries deleted 2026-10-07).
 - `harmonic_rhythm` — one of `bar`, `half_bar`, `beat`: how often the harmony may change.
 - `scope` — one of `short`, `medium`, `extended`: the length band (truncates the key journey).
 - `opening_octave` — the octave the opening material is seated in. Optional, default `4`.
@@ -119,7 +119,7 @@ block, the key and the legal set:
   Each Form then asserts the preset's tenure law is the one it runs (`period_pair` on device_schedule,
   `even_split` on prelude_arch). One file name, never a path (`brief_slice.slice_name` refuses `/`,
   `\`, `.` and `..`). Shipped: `prelude` -> `runner_companions_2v` on its two-part formations and
-  `runner_companions_3v` on keyboard_3 (a per-formation map, KB3.4; the preset must name the formation, its
+  (KB3's `runner_companions_3v` on keyboard_3 deleted 2026-10-07) (a per-formation map, KB3.4; the preset must name the formation, its
   `handoffs.formations`), `praeludium` -> `leaping_bass_2v`, `prelude_arch` -> `arch_2v`; the values are
   `definitions.md` § *Texture Presets*.
 - `continuous_flow` — `true` inserts **no** interior cadence (a running surface spins straight

@@ -74,5 +74,4 @@ def assert_presence(*, script: RegisterScript, figurations: Sequence[FigurationS
     assert not faults, (
         f"register plan presence (prelude_voices.md S4.5 'Script and presence', S1.4): "
         f"{[fault.text() for fault in faults]} -- the texture seats are the authority for R/C/H/T; fix the span "
-        f"builders (the walk's planner.register_script_costs_spans, a secondary's planner.register_secondary_nodes), "
-        f"never the script")
+        f"builders (the walk's planner.register_script_costs_spans), never the script")

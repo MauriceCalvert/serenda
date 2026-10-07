@@ -43,8 +43,7 @@ def with_later_windows(*, script: RegisterScript, figurations: list[FigurationSp
 def derived_principal_seat(*, spec: FigurationSpec, bar: int, w: int, slot: HarmonicSlot, scoring: Scoring,
                            w0_seat: int) -> int:
     """The principal's seat (MIDI) in later chord window *w* of split bar *bar*: the support root fill 2 seats there,
-    aimed at the bar's w=0 seat *w0_seat* (`planned_support_seat_at`, A007). Stated once for this module's later
-    windows and the joint secondary nodes' rows (`planner.register_secondary_nodes`, KB3.8a.2)."""
+    aimed at the bar's w=0 seat *w0_seat* (`planned_support_seat_at`, A007), for this module's later windows."""
     walk = texture_of(spec=spec).principal
     sup = planned_support_seat_at(slot=slot, spec=spec, bar=bar, w=w, frame_key=spec.from_key,
                                   sup_inst=scoring.assignments[walk], sup_target=w0_seat)

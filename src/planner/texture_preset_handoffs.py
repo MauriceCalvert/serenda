@@ -2,11 +2,10 @@
 the one home of its rules -- for `planner.texture_preset_load` (split from it up front, M008; G42).
 
 `handoffs` is the palette of marks the plan may stamp and a policy PER MARK (`marks.modes`, stage KB3.3,
-`output/nvoice_parts/kb3/design_kb33.md`), held to the realisability table: `yield` is guaranteeable (`hard`) by the
-texture plan, which seats the outgoing part held in the incoming turn's first bar where the texture can hold it
-(`planner.texture_yield`); `echo` (marked by cell identity, never forced) is reportable only; `entry` is refused until
-its producer exists. A preset whose marks are all `report` covers the pre-core formations; one with a `hard` mark
-covers the new ones. Nothing has a default (L031).
+`output/nvoice_parts/kb3/design_kb33.md`), held to the realisability table: `yield` is refused (the texture that
+seated it, KB3.3's `texture_yield`, went with KB3's dark code 2026-10-07); `echo` (marked by cell identity, never
+forced) is reportable only; `entry` is refused until its producer exists. A preset whose marks are all `report` covers
+the pre-core formations; one with a `hard` mark covers the new ones. Nothing has a default (L031).
 """
 from common.artefact_gates import exact_keys
 from common.constants_texture import (
@@ -26,15 +25,13 @@ _REPORT_ONLY_VOICES: int = 2
 # the new ones (nvoice_parts.md S4.2). A report bound to any other formation is refused by name.
 _REPORT_FORMATIONS: frozenset[str] = frozenset({"keyboard_2", "keyboard_3_rh", "keyboard_4_rh", "trio_3", "duo_2",
                                                 "one_player_2", "obbligato_1", "solo_1"})
-# The NEW formations a policy with a `hard` mark covers (nvoice_parts.md S4.2: every new formation is hard).
-_HARD_FORMATIONS: frozenset[str] = frozenset({"keyboard_3"})
 # The realisability table (figure_memory.md S5; KB3.3): the policies a spun plan can honour each mark under, and why not.
 _REALISABLE: dict[str, tuple[frozenset[str], str]] = {
     HANDOFF_MARK_ECHO: (frozenset({_REPORT}), "`echo` is REPORTABLE ONLY: the plan marks it by cell identity and "
                                               "no producer forces it, so a hard policy cannot guarantee it"),
     HANDOFF_MARK_ENTRY: (frozenset(), "`entry` is refused on a spun preset until T1's PresenceRest plans the rest"),
-    HANDOFF_MARK_YIELD: (frozenset({_HARD}), "`yield` is GUARANTEED or nothing: the texture plan seats it "
-                                             "(planner.texture_yield), so it is `hard` and never merely reported"),
+    HANDOFF_MARK_YIELD: (frozenset(), "`yield` is refused on a spun preset: the texture that seated it went with "
+                                      "KB3 (WONTFIX 2026-10-06, deleted 2026-10-07)"),
 }
 assert set(_REALISABLE) == HANDOFF_MARKS, f"the realisability table must row every mark of {sorted(HANDOFF_MARKS)}"
 
@@ -54,13 +51,12 @@ def handoffs(*, raw: object, voice_count: int, source: str) -> HandoffPolicy:
             f"{source}: mark {mark!r} mode {mode!r} must be {_REPORT!r} at N={_REPORT_ONLY_VOICES} "
             f"({_HARD!r} from N=3)")
         assert mode in _REALISABLE[mark][0], f"{source}: {_REALISABLE[mark][1]} (mode {mode!r})"
-    hard: bool = _HARD in modes.values()
-    allowed: frozenset[str] = _HARD_FORMATIONS if hard else _REPORT_FORMATIONS
     formations: object = marks["formations"]
     assert isinstance(formations, list) and formations and all(
-        isinstance(f, str) and f in allowed for f in formations) and len(set(formations)) == len(formations), (
-        f"{source}: formations {formations!r} must be distinct formations of {sorted(allowed)} (a policy with a hard "
-        f"mark covers the new formations, an all-report one the pre-core formations)")
+        isinstance(f, str) and f in _REPORT_FORMATIONS for f in formations) and (
+        len(set(formations)) == len(formations)), (
+        f"{source}: formations {formations!r} must be distinct formations of {sorted(_REPORT_FORMATIONS)} (no mark is "
+        f"realisable as `hard` on a spun preset)")
     assert isinstance(marks["provenance"], str) and marks["provenance"].strip(), (
         f"{source}: a policy names its provenance, got {marks['provenance']!r}")
     return HandoffPolicy(palette=tuple(palette), modes=tuple((m, modes[m]) for m in palette),

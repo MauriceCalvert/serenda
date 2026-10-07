@@ -1,8 +1,9 @@
 """Tests for the voice count from the consort and the per-formation genre keys (stage KB3.4; nvoice_parts.md S2.5,
 the voice-count ruling 2026-09-28; R10, prelude_voices.md S9).
 
-The keyboard prelude DECLARES `voice_counts: [2, 3]`: N is its consort's part count, and its texture, register slice
-and metre exclusions are written per formation, projected on the consort's. Every property ships with the case it
+The keyboard prelude DECLARES `voice_counts: [2]` (its three-voice keyboard_3 entries went with KB3, WONTFIX
+2026-10-06, deleted 2026-10-07): N is its consort's part count, and its texture, register slice and metre exclusions
+are written per formation, projected on the consort's. Every property ships with the case it
 must REJECT.
 """
 from pathlib import Path
@@ -34,27 +35,17 @@ def check_a_duo_consort_reads_the_two_voice_rows() -> None:
     assert (resolved.voice_count, resolved.texture, resolved.register_slice) == (2, "runner_companions_2v", "preludes")
 
 
-def check_the_hand_free_consort_composes_three_voices_in_four_four() -> None:
-    """harpsichord3_free seats three parts on keyboard_3: N=3, the 3v preset, the 3-row frame, and R10's 4/4 for every
-    seed (the exclusion leaves 4/4 alone of the pool -- a newly mined pool metre would show here)."""
-    for seed in range(1, 13):
-        resolved = _prelude(consort="harpsichord3_free", seed=seed)
-        assert (resolved.voice_count, resolved.texture, resolved.register_slice) == (
-            3, "runner_companions_3v", "preludes_3v")
-        assert tuple(resolved.metre) == (4, 4), (seed, resolved.metre)
-
-
 def check_a_consort_of_a_count_the_genre_does_not_admit_is_refused() -> None:
-    """REJECT: harpsichord4 seats four parts; the prelude admits [2, 3]."""
-    with pytest.raises(AssertionError, match="consort 'harpsichord4' seats 4 parts; the genre admits \\[2, 3\\]"):
+    """REJECT: harpsichord4 seats four parts; the prelude admits [2]."""
+    with pytest.raises(AssertionError, match="consort 'harpsichord4' seats 4 parts; the genre admits \\[2\\]"):
         _prelude(consort="harpsichord4")
 
 
 def check_a_brief_voice_count_contradicting_the_consort_is_refused() -> None:
     """REJECT: N is the consort's; a brief stating another is checked, never obeyed."""
-    with pytest.raises(AssertionError, match="seats 3 parts; the genre admits \\[2, 3\\] and the brief states "
-                                             "voice_count 2"):
-        _prelude(consort="harpsichord3_free", voice_count=2)
+    with pytest.raises(AssertionError, match="seats 2 parts; the genre admits \\[2\\] and the brief states "
+                                             "voice_count 3"):
+        _prelude(voice_count=3)
 
 
 def check_a_brief_never_sets_the_admitted_counts() -> None:
