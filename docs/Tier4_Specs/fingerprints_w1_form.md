@@ -1242,6 +1242,11 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
     A note moved outside a dropped double, a new error, or a surviving leapt double is a stop.
   - **Bob:** D/37's AFTER alone, blind, the standard prompt; then the render for his ear (the baseline moves by his
     ruling). E011 does not bind: a listener named the fault.
+  - **Built and landed** (master `78382c607`): the prediction held on the old library and again on the re-swept one
+    (`6ced6e124`, which leaves D/37 note for note); his Q1 moved 8 duetti, each only by its leapt doubles (23 notes).
+    Bob (blind, alone): NOT FIT on inherited faults only, bar 35 no longer named.
+  - **His ear, 2026-10-07: APPROVED** ("duetto_D_37_bar35 approved"; `d:\downloads\serenda\duetto_D_37_bar35\`, 47
+    bars, 784 notes, 0 errors). This is the taste baseline now, superseding the 2026-10-02 rulings version.
   - **Not addressed:** the published 004 bundle's bar-22 doubles (4 of its 7 sit over a leap) -- its recompose refuses
     on master (M3c.2's record), so republishing it is his call; duetto Am/1005's two `literal_repeat` errors on master
     (bars 12-13, both voices loop a cell 4x) are not Device D's: they are the episode fall-through's, and a
