@@ -3,7 +3,8 @@ never fuses or collides.
 
 MUST REJECT: a crossed fifth read as a fourth (A1); a joint unison after a joint unison admitted because a single-voice
 attack lies between (the checker's run); a unison held past the bound admitted; a pedal the leader parks on past the
-bound cleared; an episode that collides between two players emitted; the entry grid's side tiebreak dropped between two
+bound cleared; an episode's collision between two players unreported, a forced collision refused or left unpriced
+(operator ruling 2026-10-07: priced, never vetoed); the entry grid's side tiebreak dropped between two
 players (S66's side stays until T1: Bob refused the seat it chose without one); S10 raised between two players.
 """
 from fractions import Fraction
@@ -12,7 +13,10 @@ import pytest
 
 from common.domain import Note
 from common.formation_load import load_formation
-from episode.render_finalise import _assert_no_episode_part_faults
+from episode.episode_solver import EpisodeKnot, PairVoiceInput, solve_episode_pair
+from episode.render_finalise import episode_texture_faults
+from episode.render_solve import _SOFT_KNOT_WINDOWS, _solve_with_window_escalation
+from episode.render_types import RawEpisodeNote
 from episode.solver_pair_distinct import collides, oriented, parks_on
 from planner.entry_planner_crossing import crossing_vertical_count
 from tests.formed_scoring import formed
@@ -67,15 +71,60 @@ def _duo():
                                                          body="player_2")}), formation="duo_2")
 
 
-def check_an_episode_that_collides_between_two_players_is_refused() -> None:
-    colliding = {0: [Note(pitch=67, onset=_Q * i, duration=_Q, voice=0, degree=5) for i in range(4)],
-                 1: [Note(pitch=67, onset=_Q * i, duration=_Q, voice=1, degree=5) for i in range(4)]}
-    with pytest.raises(AssertionError, match="part fault between two players"):
-        _assert_no_episode_part_faults(natural_by_voice=colliding, metre=(4, 4), scoring=_duo())
-    apart = {0: [Note(pitch=72 + 2 * (i % 2), onset=_Q * i, duration=_Q, voice=0, degree=1) for i in range(4)],
-             1: [Note(pitch=48 + 3 * (i % 2), onset=_Q * i + _Q / 2, duration=_Q, voice=1, degree=1) for i in range(4)]}
-    _assert_no_episode_part_faults(natural_by_voice=apart, metre=(4, 4), scoring=_duo())
-    _assert_no_episode_part_faults(natural_by_voice=colliding, metre=(4, 4), scoring=a_keyboard_scoring(voice_count=2))
+def _raw(pitches: list[int], *, offset: Fraction = Fraction(0)) -> list[RawEpisodeNote]:
+    return [RawEpisodeNote(onset=_Q * i + offset, duration=_Q, rep=0, pl=0, base_pos=0, degree=1, midi=p)
+            for i, p in enumerate(pitches)]
+
+
+def check_an_episode_that_collides_between_two_players_is_reported_not_refused() -> None:
+    """The emit gate is a REPORT (operator ruling 2026-10-07: part_collision is a checker WARNING): a colliding
+    episode's faults are returned for the cascade to trace, nothing raises. MUST REJECT: a collision not reported
+    between two players; one reported between one player's hands, or between players kept apart."""
+    colliding = {0: _raw([67] * 4), 1: _raw([67] * 4)}
+    reported = episode_texture_faults(raw=colliding, metre=(4, 4), scoring=_duo())
+    assert reported and all(f.kind in ("part_collision", "part_fusion") for f in reported), reported
+    apart = {0: _raw([72 + 2 * (i % 2) for i in range(4)]), 1: _raw([48 + 3 * (i % 2) for i in range(4)], offset=_Q / 2)}
+    assert episode_texture_faults(raw=apart, metre=(4, 4), scoring=_duo()) == []
+    assert episode_texture_faults(raw=colliding, metre=(4, 4), scoring=a_keyboard_scoring(voice_count=2)) == []
+
+
+def _pinned_unison(n: int) -> tuple[PairVoiceInput, PairVoiceInput]:
+    """Both voices pinned to one pitch at every knot: no path avoids the collision."""
+    grid = [(_Q * i, _Q) for i in range(n)]
+    knots = [EpisodeKnot(onset=_Q * i, degree=1, pitch_level=0) for i in range(n)]
+    return (PairVoiceInput(rhythm_grid=grid, knots=knots, pl_low=-7, pl_high=7, opening_degree=1, is_above=True,
+                           base_pos=0),
+            PairVoiceInput(rhythm_grid=grid, knots=list(knots), pl_low=-7, pl_high=7, opening_degree=1,
+                           is_above=False, base_pos=0))
+
+
+def check_a_forced_collision_is_priced_not_refused() -> None:
+    """The pair solve PRICES a collision (operator ruling 2026-10-07): a pair with no collision-free path solves and
+    reports what it paid (`SolverResult.priced`). MUST REJECT: None (the old veto), or a collision left unpriced."""
+    leader, follower = _pinned_unison(2)
+    out = solve_episode_pair(leader=leader, follower=follower, metre=(4, 4), mode="major",
+                             enforce_no_cross=False, collision_beats=1)
+    assert out is not None, "a forced collision must be priced, never refused"
+    assert out[0].priced == out[1].priced >= 1, (out[0].priced, out[1].priced)
+
+
+def check_a_clean_distinct_pair_prices_nothing() -> None:
+    leader, follower = _pinned_unison(1)
+    out = solve_episode_pair(leader=leader, follower=follower, metre=(4, 4), mode="major",
+                             enforce_no_cross=False, collision_beats=1)
+    assert out is not None and out[0].priced == 0
+
+
+def check_the_window_escalation_ranks_priced_results() -> None:
+    """A priced result does not end the escalation; when every window is priced the fewest wins, the narrowest on a
+    tie. MUST REJECT: the first feasible result taken while a wider window is clean."""
+    widths: tuple[int, ...] = _SOFT_KNOT_WINDOWS
+    assert len(widths) == 3, widths
+    hits = {widths[0]: 2, widths[1]: 0, widths[2]: 1}
+    assert _solve_with_window_escalation(solve=lambda w: w, priced=lambda w: hits[w]) == (widths[1], widths[1])
+    all_priced = {widths[0]: 2, widths[1]: 1, widths[2]: 1}
+    assert _solve_with_window_escalation(solve=lambda w: w, priced=lambda w: all_priced[w]) == (widths[1], widths[1])
+    assert _solve_with_window_escalation(solve=lambda w: w) == (widths[0], widths[0])
 
 
 def check_the_entry_grid_ranks_the_partner_side_between_two_players_as_within_one_body() -> None:

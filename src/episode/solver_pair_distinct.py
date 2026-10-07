@@ -6,15 +6,17 @@ pair's two parts are two players (`enforce_no_cross` False):
   judged by its real interval -- a crossed fifth is no longer read as a fourth. A unison keeps the part order's side
   (`partner_side`, the leader's `is_above`); a shared pair never calls it (the solve prunes its crossed and unison
   states first, so its orientation is the part order's everywhere).
-- `collides`: the COLLISION veto's steering inside one repetition (S5.3; the checker's `part_collision`):
+- `collides`: the COLLISION the solve PRICES inside one repetition (S5.3; the checker's `part_collision`, a WARNING,
+  so a cost and never a veto: operator ruling 2026-10-07):
   - a joint attack in unison whose previous JOINT attack was a unison too -- the checker's run of common onsets,
     whatever single-voice attacks lie between;
   - any position reached while one unison has sounded longer than `collision_max_beats` beats.
-  No cadence exemption: the empty set is a subset of the checker's, so every collision the checker counts is pruned and
-  the search may prune more (an episode carries no cadence arrival). Unison is compared in the solve's diatonic pitch
-  levels; under an alteration the solve over-prunes, the safe direction.
+  No cadence exemption: the empty set is a subset of the checker's, so every collision the checker counts is priced and
+  the search may price more (an episode carries no cadence arrival). Unison is compared in the solve's diatonic pitch
+  levels; under an alteration the solve over-prices, the safe direction.
 
-The episode's emit gate is the authoritative check over all four seat paths (`episode.render_finalise`). A DP state is
+The checker reports what the episode emits (`check_piece`'s part faults; the cascade traces them,
+`episode.render_finalise.episode_texture_faults`). A DP state is
 (leader prev-prev, leader prev, follower prev-prev, follower prev) pitch levels, the state at merged position k the
 vertical sounding from `onsets[k]`. Pure; no RNG.
 """
@@ -36,7 +38,7 @@ def oriented(*, leader_deg: int, follower_deg: int, leader_pl: int, follower_pl_
 def collides(*, p: int, state: PairState, unison_now: bool, joint_now: bool, onsets: list[Fraction],
              joint: list[bool], reg_off: int, pred_map: list[dict[PairState, PairState | None]],
              held_limit: Fraction) -> bool:
-    """Whether reaching merged position *p* from *state* -- the best path's state at p - 1 -- collides (module
+    """Whether reaching merged position *p* from *state* -- the best path's state at p - 1 -- collides, priced (module
     docstring). *joint* marks the merged positions where both voices attack; *held_limit* is `collision_max_beats`
     beats of the metre."""
     if unison_now and joint_now and _last_joint_was_unison(p=p, state=state, joint=joint, reg_off=reg_off,

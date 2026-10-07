@@ -67,6 +67,12 @@ leading_tone_bonus: 0.0
 
 voice_crossing_base: 15.0
 voice_crossing_per_step: 3.0
+# The pair solve's price for a COLLISION between two players (a joint attack in unison after a joint unison, or a
+# unison held past the formation's collision_max_beats; the checker's part_collision, a WARNING): a COST, never a
+# veto (operator ruling 2026-10-07, CLAUDE.md "Out of the rut"). Priced above every other term, so the solve
+# collides only where no path avoids it; the solve also counts the collisions on its path (SolverResult.priced)
+# and its callers rank fewest first, so the weight only orders paths that must collide.
+part_collision_cost: 1000000.0
 
 cadence_bonus: -2.5
 cadence_onset: 0.65

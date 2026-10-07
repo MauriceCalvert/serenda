@@ -89,9 +89,17 @@ realised by a constraint solver rather than by a template.
   non-crossing veto covers the SEED too (`_crossed_seed_death`): a crossed seed has no path to
   steer to, so it refuses the solve and the transform back-off carries on.
 - `solver_pair_distinct.py` — the pair solve on a DISTINCT-BODY pair (stage M4): each vertical oriented by its
-  own sounding pitches, and the COLLISION steering (a joint unison after a joint unison, a unison held past the
-  formation's bound; `parks_on` for the dominant-pedal rep). The emit gate (`render_finalise`) asserts fusion
-  and collision with the checker's `part_faults`.
+  own sounding pitches, and the COLLISION the solve PRICES (a joint unison after a joint unison, a unison held past
+  the formation's bound; `part_collision_cost`, counted on the path as `SolverResult.priced`; `parks_on` for the
+  dominant-pedal rep). A cost, never a veto (operator ruling 2026-10-07): the soft-knot windows
+  (`render_solve._solve_with_window_escalation`) and the transform back-off keep searching while a result is priced
+  and return the fewest at exhaustion. The episode REPORTS fusion and collision (`render_finalise.
+  episode_texture_faults`, traced by the cascade); `check_piece` judges them.
+- `render_certified_rank.py` — the certified carriers' RANK (operator ruling 2026-10-07): a candidate is refused only
+  on an ERROR kind (compass, the cross-rep literal_repeat / masked_resolution, the repeat dedup); its warning faults
+  (`priced_faults`) rank it. A clean candidate seats as before; otherwise the carriers' fewest-fault candidate
+  (`Priced`, `better`) seats only where the joint solve would refuse the piece, ranked against the joint solve's
+  own priced win by the same count (`render_repetition._render_repetition`).
 - `solver_pinning.py` — where a voice's skeleton pins a re-strike (two adjacent hard knots on one
   pitch level): the one place the anti-stasis vetoes (HC1 / leader repeat, and the R015 step-down
   after a repeat) yield, since the voice has no alternative candidate there (#0377).

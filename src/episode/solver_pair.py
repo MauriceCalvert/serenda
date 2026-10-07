@@ -232,7 +232,11 @@ def solve_episode_pair(
     each vertical is oriented by its own sounding pitch levels (A1), crossing carries
     no price (A2: L004, distinct bodies cross freely), and a COLLISION -- a joint
     attack in unison after a joint unison, or a unison held past the bound -- is
-    pruned like any hard veto.
+    PRICED, never pruned (operator ruling 2026-10-07: the checker's part_collision is a
+    WARNING, so a generator pays for it): `part_collision_cost` per colliding vertical,
+    above every other term, and counted on the path. The pick reads only the end states
+    whose path carries the fewest, and the result reports them (`SolverResult.priced`)
+    so the caller's search ranks fewest first.
     """
     assert (collision_beats is not None) == (not enforce_no_cross), (
         f"solve_episode_pair: a distinct pair (enforce_no_cross False) carries its formation's "
@@ -414,8 +418,11 @@ def solve_episode_pair(
     held_limit: Fraction = beat_length(metre=metre) * (collision_beats or 0)
     cost_map: list[dict[PairState, float]] = [{} for _ in range(n)]
     pred_map: list[dict[PairState, PairState | None]] = [{} for _ in range(n)]
+    # The PRICED texture faults on each state's best path (SolverResult.priced): the pick ranks fewest first.
+    hit_map: list[dict[PairState, int]] = [{} for _ in range(n)]
     cost_map[0][seed] = 0.0
     pred_map[0][seed] = None
+    hit_map[0][seed] = 0
 
     for p in range(1, n):
         o: Fraction = merged[p]
@@ -444,6 +451,7 @@ def solve_episode_pair(
 
         curr_cost: dict[PairState, float] = {}
         curr_pred: dict[PairState, PairState | None] = {}
+        curr_hit: dict[PairState, int] = {}
 
         # Per-column memo of the single-voice melodic cost. `_voice_melodic_cost`
         # is pure and, within a column, depends only on a voice's own
@@ -475,7 +483,6 @@ def solve_episode_pair(
         n_parallel: int = 0
         n_similar: int = 0
         n_cadence: int = 0
-        n_collision: int = 0
 
         for st, base_cost in cost_map[p - 1].items():
             l_pp, l_pv, f_pp, f_pv = st
@@ -517,13 +524,13 @@ def solve_episode_pair(
                     ):
                         n_crossing += 1
                         continue
-                    if not enforce_no_cross and collides(
+                    # A distinct pair's COLLISION is priced, never pruned (operator ruling 2026-10-07; the
+                    # checker's part_collision is a WARNING): counted on the path and paid below.
+                    collided: bool = not enforce_no_cross and collides(
                         p=p, state=st, unison_now=l_c == f_c_reg, joint_now=l_att and f_att,
                         onsets=merged, joint=joint, reg_off=reg_off, pred_map=pred_map,
                         held_limit=held_limit,
-                    ):
-                        n_collision += 1
-                        continue
+                    )
 
                     f_c_deg: int = f_deg[f_c]
 
@@ -646,7 +653,7 @@ def solve_episode_pair(
                             continue
 
                     # === SOFT COSTS ===
-                    c: float = base_cost + susp_chain
+                    c: float = base_cost + susp_chain + (cfg.part_collision_cost if collided else 0.0)
 
                     # Soft-knot pull (#0054): a deviating interior knot pays
                     # toward its skeleton pitch, so the solve keeps the
@@ -774,12 +781,14 @@ def solve_episode_pair(
                     if ns not in curr_cost or c < curr_cost[ns]:
                         curr_cost[ns] = c
                         curr_pred[ns] = st
+                        curr_hit[ns] = hit_map[p - 1][st] + collided
 
         # Beam prune
         if len(curr_cost) > cfg.beam_width:
             top = sorted(curr_cost.items(), key=lambda x: x[1])[:cfg.beam_width]
             curr_cost = {s: cc for s, cc in top}
             curr_pred = {s: curr_pred[s] for s, _cc in top}
+            curr_hit = {s: curr_hit[s] for s, _cc in top}
 
         if not curr_cost:
             # Where the search emptied and what emptied it (D003, #0377), for the caller's
@@ -799,11 +808,11 @@ def solve_episode_pair(
                     leader_repeat=n_leader_repeat, follower_repeat=n_follower_repeat,
                     suspension_resolution=n_resolution, parallel_perfect=n_parallel,
                     similar_leap_to_perfect=n_similar, cadence_dissonance=n_cadence,
-                    collision=n_collision,
                 ))
             return None
         cost_map[p] = curr_cost
         pred_map[p] = curr_pred
+        hit_map[p] = curr_hit
 
     # Termination: prefer states matching both voices' final pls, and (when a
     # boundary is given) not paralleling into the next rep's pinned opening.
@@ -825,10 +834,16 @@ def solve_episode_pair(
             a2=boundary.next_leader_midi, b2=boundary.next_follower_midi,
         )
 
+    # A priced texture fault outranks every termination preference: the pick reads only the end states whose path
+    # carries the fewest (0 wherever an unpriced path survives, so a clean solve picks exactly as the veto did).
+    fewest: int = min(hit_map[n - 1].values())
+
     def _pick(require_final: bool, require_boundary: bool) -> PairState | None:
         chosen: PairState | None = None
         lo: float = INF
         for st, c in cost_map[n - 1].items():
+            if hit_map[n - 1][st] > fewest:
+                continue
             if require_final and l_final is not None and st[1] != l_final:
                 continue
             if require_final and f_final is not None and st[3] != f_final:
@@ -874,11 +889,11 @@ def solve_episode_pair(
 
     leader_result: SolverResult = SolverResult(
         degrees=tuple(l_degs), pitch_levels=tuple(l_pls),
-        total_cost=best_cost, cost_breakdown=tuple({} for _ in l_pls),
+        total_cost=best_cost, cost_breakdown=tuple({} for _ in l_pls), priced=fewest,
     )
     follower_result: SolverResult = SolverResult(
         degrees=tuple(f_degs), pitch_levels=tuple(f_pls),
-        total_cost=best_cost, cost_breakdown=tuple({} for _ in f_pls),
+        total_cost=best_cost, cost_breakdown=tuple({} for _ in f_pls), priced=fewest,
     )
 
     return (leader_result, follower_result)

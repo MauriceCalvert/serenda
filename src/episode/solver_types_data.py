@@ -103,3 +103,8 @@ class SolverResult:
     pitch_levels: tuple[int, ...]
     total_cost: float
     cost_breakdown: tuple[dict[str, float], ...]
+    # The PRICED texture faults on the solved path (the pair solve only; operator ruling 2026-10-07, L004): each
+    # vertical where a distinct pair collides, every one a checker WARNING kind the solve pays for instead of
+    # pruning. 0 is a clean path; the callers' searches (the soft-knot windows, the transform back-off) rank
+    # fewest first and keep searching while it is above 0.
+    priced: int = 0

@@ -12,6 +12,7 @@ returns the `_LoopStep` verdict it acts on.
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
@@ -38,7 +39,6 @@ from episode.render_refusal import (
     SolveDecline,
     joint_decline,
     leader_solo_decline,
-    reject_infeasible_rep,
     transform_attempt_label,
 )
 from episode.render_repetition_frame import _RepFrame, _RepSlice
@@ -48,7 +48,7 @@ from episode.render_repetition_lines import (
     _leader_line,
 )
 from episode.render_seams import _pedal_follower, prep_zone
-from episode.render_solve import _solve_with_window_escalation
+from episode.render_solve import _solve_with_window_escalation, fewest_priced, pair_priced
 from episode.render_types import _EpisodeContext
 from episode.rhythm_transform import (
     TransformSpec,
@@ -270,7 +270,7 @@ def _joint_solve(
 
     escalated_pair: tuple[
         tuple[SolverResult, SolverResult], int
-    ] | None = _solve_with_window_escalation(solve=_solve_rep_pair)
+    ] | None = _solve_with_window_escalation(solve=_solve_rep_pair, priced=pair_priced)
     if escalated_pair is None:
         return joint_decline(
             path=f"transform {transforms}: joint pair solve", leader_knots=lead.knots,
@@ -381,26 +381,30 @@ def _run_transform_loop(
     figure_history: dict[int, list[str]],
     tracer: Tracer,
     declines: tuple[CarrierDecline, ...],
-) -> _LoopWin:
+) -> tuple[_LoopWin | None, tuple[CarrierDecline | SolveDecline, ...]]:
     """The transform back-off: try each transform pair, taking the first clean
-    win. If NO pair yields a clean win, the rep cannot be realised as a clean
-    two-voice texture under the full sanctioned relaxation -- so throw and reject
-    the piece (L030), naming every path that declined: the certified *declines*
-    the caller tried first, then each transform's (D003, #0377). The degraded
-    organum shadow that used to render here is deleted: a degrade-and-continue is
-    forbidden, and the infeasibility is fixed at source (subject draw / register
-    seat), not papered over in the render."""
+    win -- a win whose pair solve PRICED no fault (`SolverResult.priced`, operator
+    ruling 2026-10-07: a warning kind is paid for, never pruned). A priced win does
+    not end the back-off, a later transform may avoid it; when every win is priced
+    the fewest is returned, the earliest on a tie (the search's best-ranked result).
+    Returns that win, or None when no transform yields one, with every path that
+    declined: the certified *declines* the caller tried first, then each transform's
+    (D003, #0377). The caller refuses the rep when nothing at all seats (L030,
+    `render_refusal.reject_infeasible_rep`); the degraded organum shadow that used to
+    render here is deleted: a degrade-and-continue is forbidden."""
     tried: list[CarrierDecline | SolveDecline] = list(declines)
-    for attempt, (l_t, f_t) in enumerate(sl.transform_pairs):
-        step: _LoopStep = _transform_iteration(
-            ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t, attempt=attempt,
-            boundary=boundary, figure_history=figure_history, tracer=tracer,
-        )
-        if step.kind == "break":
-            assert step.win is not None
-            return step.win
-        assert step.decline is not None, f"a {step.kind!r} transform step carries no decline"
-        tried.append(step.decline)
-    reject_infeasible_rep(
-        bar=int(frame.rep_onset / ctx.bar_length) + 1, r=r, metre=ctx.metre, declines=tried,
-    )
+
+    def _wins() -> Iterator[_LoopWin]:
+        for attempt, (l_t, f_t) in enumerate(sl.transform_pairs):
+            step: _LoopStep = _transform_iteration(
+                ctx=ctx, r=r, frame=frame, sl=sl, l_t=l_t, f_t=f_t, attempt=attempt,
+                boundary=boundary, figure_history=figure_history, tracer=tracer,
+            )
+            if step.win is not None:
+                yield step.win
+                continue
+            assert step.decline is not None, f"a {step.kind!r} transform step carries no decline"
+            tried.append(step.decline)
+
+    win: _LoopWin | None = fewest_priced(_wins(), priced=lambda w: w.leader_result.priced)
+    return win, tuple(tried)

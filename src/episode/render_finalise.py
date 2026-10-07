@@ -99,7 +99,6 @@ def _assert_no_episode_crossing(
     crossings: list[PieceFault] = voice_crossing_faults(
         by_voice=natural_by_voice, metre=metre, spans=None, pairs=pairs,
     )
-    _assert_no_episode_part_faults(natural_by_voice=natural_by_voice, metre=metre, scoring=scoring)
     assert not crossings, (
         f"episode voice crossing survived the by-construction gates: {crossings} "
         f"-- a seat produced a crossed vertical; fix at the producing seat, never "
@@ -107,27 +106,25 @@ def _assert_no_episode_crossing(
     )
 
 
-def _assert_no_episode_part_faults(
+def episode_texture_faults(
     *,
-    natural_by_voice: dict[int, list[Note]],
+    raw: dict[int, list[RawEpisodeNote]],
     metre: tuple[int, int],
     scoring: Scoring,
-) -> None:
-    """Emit gate on every DISTINCT-BODY pair (stage M4, nvoice_parts.md S5.3, the parts
-    ruling item 3): the two players cross freely, but never FUSE (a run of fused bars past
-    the formation's `fusion_max_bars`) and never COLLIDE (two attacks running in unison, or
-    a unison held past `collision_max_beats`) -- judged here by the checker's own rulers
-    (`checker.piece_checker_parts.part_faults`), so what the episode emits and what the
-    final gate reads cannot disagree. The pair solve steers away from collisions
-    (`episode.solver_pair_distinct`); a hit here is a producing-seat defect, refused
-    (L030), never repaired. Inert on a formation with no distinct pair."""
-    notes: list[Note] = [n for items in natural_by_voice.values() for n in items]
-    faults: list[PieceFault] = part_faults(notes=notes, metre=metre, pairs=formation_scope(scoring.formation),
-                                           spans=None) if notes else []
-    assert not faults, (
-        f"episode part fault between two players survived the pair solve: {faults} -- a seat produced a fused or "
-        f"colliding pair; fix at the producing seat (the pair solve's collision veto, the rep's transform), never by "
-        f"repair here (nvoice_parts.md S5.3, L030)")
+) -> list[PieceFault]:
+    """The texture faults an episode's searches PRICED instead of refusing (operator ruling 2026-10-07,
+    CLAUDE.md S *Out of the rut*), on its raw natural lines: every part fault between two PLAYERS
+    (stage M4, nvoice_parts.md S5.3: a fused run past the formation's `fusion_max_bars`, two attacks
+    running in unison or a unison held past `collision_max_beats`), by the checker's own ruler
+    (`checker.piece_checker_parts.part_faults`). Each is a checker WARNING, so it is REPORTED -- the
+    cascade traces it (`episode_renderer.cascade_episode`) and `check_piece` judges the piece -- and
+    never refused here: the pair solve and the certified carriers pay for it and rank fewest first.
+    Empty on a formation with no distinct pair."""
+    notes: list[Note] = [
+        Note(pitch=n.midi, onset=n.onset, duration=n.duration, voice=voice, degree=n.degree)
+        for voice, items in raw.items() for n in items
+    ]
+    return part_faults(notes=notes, metre=metre, pairs=formation_scope(scoring.formation), spans=None) if notes else []
 
 
 def episode_spelled_lines(

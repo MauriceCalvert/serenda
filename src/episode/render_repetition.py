@@ -23,8 +23,9 @@ from fractions import Fraction
 from episode.episode_planner_schedule import carrier_texture
 from episode.render_certified_arpeggio import _certified_arpeggio_output
 from episode.render_certified_exchange import _certified_exchange_output
+from episode.render_certified_rank import CascadeMiss, Priced, better, priced_faults
 from episode.render_entry_seam import abuts_next_stamp, entry_seam_boundary
-from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline
+from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline, reject_infeasible_rep
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
@@ -117,7 +118,7 @@ def _render_repetition(
             f"remainder to the directed free tail, never a short last statement."
         )
     sl = _build_rep_slice(ctx=ctx, r=r, frame=frame)
-    carried: _RepetitionOutput | list[CarrierDecline] = _certified_cascade(
+    carried: _RepetitionOutput | CascadeMiss = _certified_cascade(
         ctx=ctx, r=r, frame=frame, sl=sl, prev_close=prev_close,
         prev_exchange_sig=prev_exchange_sig, prior_notes=prior_notes, tracer=tracer)
     abuts: bool = abuts_next_stamp(ctx=ctx, frame=frame)
@@ -136,29 +137,53 @@ def _render_repetition(
             prev_exchange_sig=prev_exchange_sig, prior_notes=prior_notes, tracer=tracer)
     if isinstance(carried, _RepetitionOutput):
         return carried
-    declines: list[CarrierDecline] = carried
     # The joint solve's boundary: at a rep abutting the next stamp the entry-seam law, which its
     # termination prefers (fingerprints W1 S4.7c); else the next rep's opening (#0023).
     boundary = (entry_seam_boundary(ctx=ctx, frame=frame, sl=sl)
                 or _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl))
-    win = _run_transform_loop(
+    win, declines = _run_transform_loop(
         ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
-        figure_history=figure_history, tracer=tracer, declines=tuple(declines),
+        figure_history=figure_history, tracer=tracer, declines=carried.declines,
     )
-    return _realised(
-        _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
-        tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
-    )
+    if win is not None and win.leader_result.priced == 0:
+        return _realised(
+            _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
+            tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
+        )
+    # Out of budget (operator ruling 2026-10-07): no path seated clean, so the best-ranked result seats --
+    # the certified carriers' fewest-warning candidate or the joint solve's priced win, by the same count
+    # (`render_certified_rank.priced_faults`), the certified one on a tie -- and only when there is none
+    # is the rep refused (L030).
+    joint: Priced | None = None if win is None else _priced_joint(
+        output=_finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win), path=f"transform {win.transform_name}",
+        frame=frame, ctx=ctx, prior_notes=prior_notes if prior_notes is not None else [])
+    chosen: Priced | None = better(carried.best, joint)
+    if chosen is None:
+        reject_infeasible_rep(
+            bar=int(frame.rep_onset / ctx.bar_length) + 1, r=r, metre=ctx.metre, declines=declines)
+    return _realised(chosen.output, tracer=tracer, ctx=ctx, frame=frame, r=r,
+                     path=f"{chosen.path}, best-ranked: {', '.join(chosen.faults) or 'no fault'} priced")
+
+
+def _priced_joint(
+    *, output: _RepetitionOutput, path: str, frame: _RepFrame, ctx: _EpisodeContext, prior_notes: list,
+) -> Priced | None:
+    """The joint solve's priced win as a candidate ranked beside the certified ones, by the same count; None when it
+    adds a fault the checker files as an ERROR."""
+    faults: tuple[str, ...] | None = priced_faults(
+        result=output.result, frame=frame, ctx=ctx, prior_notes=prior_notes)
+    return None if faults is None else Priced(output=output, path=path, faults=faults)
 
 
 def _certified_cascade(
     *, ctx: _EpisodeContext, r: int, frame: _RepFrame, sl: _RepSlice,
     prev_close: dict[int, int] | None, prev_exchange_sig: tuple | None,
     prior_notes: list | None, tracer: Tracer,
-) -> _RepetitionOutput | list[CarrierDecline]:
+) -> _RepetitionOutput | CascadeMiss:
     """The certified carriers in their order -- the scheduled interval exchange, the compound and
-    plain arpeggio carriers, the D3 exchange -- returning the first that seats, or every decline in
-    the order tried for the joint loop's refusal to name (D003, #0377). Each carrier's candidates
+    plain arpeggio carriers, the D3 exchange -- returning the first that seats clean, or every
+    decline in the order tried for the joint loop's refusal to name (D003, #0377) with the
+    carriers' best-ranked candidate (`render_certified_rank`, the earliest carrier's on a tie). Each carrier's candidates
     pass the shared seam gate (`render_certified_exchange._clears_seams`), which at a rep abutting the next
     stamp is where the entry-seam law chooses (fingerprints W1 S4.7c)."""
     # Finding 0314: a two-voice episode states its moving half-bar harmony by DIVISION OF LABOUR --
@@ -187,16 +212,18 @@ def _certified_cascade(
     # Every certified path that declines, in the order tried: a rep the joint loop cannot realise
     # either is refused naming each of them (D003, #0377).
     declines: list[CarrierDecline] = []
+    best: Priced | None = None
     if ctx.spec.exchange_interval is not None and not frame.is_prep_rep:
         developed = _certified_exchange_output(
             ctx=ctx, frame=frame, sl=sl, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
             prior_notes=prior_notes if prior_notes is not None else [],
         )
-        if developed is not None:
+        if isinstance(developed, _RepetitionOutput):
             return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
                              path="certified exchange (scheduled interval)")
-        declines.append(EXCHANGE_DECLINED)
+        declines.append(developed.decline)
+        best = better(best, developed.best)
     # WHICH texture takes this branch is `carrier_texture`, the one statement of the rule the
     # planner reads too: it withholds augment from a carrier texture's schedule, since a carried
     # repetition advances one span and never sounds the augment it would be charged two for.
@@ -216,7 +243,8 @@ def _certified_cascade(
             if isinstance(compounded, _RepetitionOutput):
                 return _realised(compounded, tracer=tracer, ctx=ctx, frame=frame, r=r,
                                  path="compound carrier")
-            declines.append(compounded)
+            declines.append(compounded.decline)
+            best = better(best, compounded.best)
         arped = _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, prev_close=prev_close,
             prev_exchange_sig=prev_exchange_sig,
@@ -225,7 +253,8 @@ def _certified_cascade(
         if isinstance(arped, _RepetitionOutput):
             return _realised(arped, tracer=tracer, ctx=ctx, frame=frame, r=r,
                              path="plain certified arpeggio")
-        declines.append(arped)
+        declines.append(arped.decline)
+        best = better(best, arped.best)
     # D3 (S15 step 3): develop EVERY non-prep rep of an exchange episode from CERTIFIED,
     # dovetailed material -- not only the r >= exchange_at trade reps. The frame's leader voice
     # already encodes the arrangement (plain statement at the home lead, voices exchanged when
@@ -252,14 +281,15 @@ def _certified_cascade(
         # fallback (retired, #0312). The drawn subject is not two-voice-developable at this rep
         # by the piece's own standard; the fix is at DRAW time (a developable subject / the S12
         # intricacy ladder), not a degraded seat here.
-        if developed is not None:
+        if isinstance(developed, _RepetitionOutput):
             return _realised(developed, tracer=tracer, ctx=ctx, frame=frame, r=r,
                              path="certified exchange (D3)")
-        declines.append(EXCHANGE_DECLINED)
+        declines.append(developed.decline)
+        best = better(best, developed.best)
         # S18c: measured, NO subject develops every rep cleanly (the residual hard reps carry a
         # genuine masked_resolution / exposed_second_over_sustain both engines fail), so the
         # S15(3) hard SIGNAL would make almost every compose fail. This is the additive HYBRID
         # the operator's EAR approved (prize_C_0_236, 2026-08-20): the certified development seats
         # what it can (~49 reps) and its flowing dovetail is kept on its SOUND; a hard rep falls
         # through to the joint solve here. See counterpoint_solver_legal_set.md S19.
-    return declines
+    return CascadeMiss(declines=tuple(declines), best=best)

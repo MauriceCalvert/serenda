@@ -15,6 +15,7 @@ from fractions import Fraction
 
 from checker.pair_scope import formation_scope
 from checker.piece_checker_crossing import voice_crossing_faults, voice_unison_faults
+from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_parts import part_faults
 from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_repetition import _check_literal_repeats
@@ -172,19 +173,22 @@ def clears_unison(
     return not voice_unison_faults(by_voice=by_voice, metre=ctx.metre, spans=None, pairs=ctx.pairs)
 
 
-def clears_part_faults(
+def added_part_faults(
     *, result: RepetitionResult, frame: _RepFrame, ctx: _EpisodeContext, prior_notes: list[Note],
-) -> bool:
-    """True iff seating this candidate introduces NO new `part_fusion` / `part_collision` between two PLAYERS: the
-    distinct-body sibling of clears_crossing and clears_unison, which a distinct pair never reaches (its register
-    inversion is idiomatic, `ctx.pairs`), and the very rule the episode's emit gate refuses on
-    (`render_finalise._assert_no_part_faults`, the checker's `part_faults` over the formation's scope). Judged against
-    the reps already placed, so a unison run carried across a rep seam counts (a candidate alone cannot see it).
-    Without it a consort pair's carrier seated a collision the emit gate then refused the whole piece for (two
-    recorders a fourth apart: 13 of 16 trio_continuo seeds, 2026-10-03). On a same-body pair it is inert (no distinct
-    pair to judge). Selection, never repair: the candidate is dropped (L030)."""
+) -> list[PieceFault]:
+    """The `part_fusion` / `part_collision` faults between two PLAYERS that seating this candidate ADDS (the checker's
+    `part_faults` over the formation's scope): the distinct-body sibling of crossing and unison, which a distinct pair
+    never reaches (its register inversion is idiomatic, `ctx.pairs`). Judged against the reps already placed, so a
+    unison run carried across a rep seam counts (a candidate alone cannot see it); as many as the count grew by. Both
+    kinds are checker WARNINGS, so they are a rank cost (`render_certified_rank`), never a veto (operator ruling
+    2026-10-07): a consort pair's carrier used to drop every colliding candidate, and the emit gate then refused the
+    whole piece (two recorders a fourth apart: 13 of 16 trio_continuo seeds, 2026-10-03). On a same-body pair there is
+    no distinct pair to judge."""
     scope = formation_scope(ctx.scoring.formation)
     cand: list[Note] = result_notes(result=result, leader_voice=frame.leader_voice, ctx=ctx)
-    before: int = len(part_faults(notes=prior_notes, metre=ctx.metre, pairs=scope, spans=None)) if prior_notes else 0
-    return len(part_faults(notes=prior_notes + cand, metre=ctx.metre, pairs=scope, spans=None)) <= before
+    before: list[PieceFault] = (part_faults(notes=prior_notes, metre=ctx.metre, pairs=scope, spans=None)
+                                if prior_notes else [])
+    after: list[PieceFault] = part_faults(notes=prior_notes + cand, metre=ctx.metre, pairs=scope, spans=None)
+    # Exactly as many as the count grew by, the faults new to the context first.
+    return ([f for f in after if f not in before] + after)[:max(len(after) - len(before), 0)]
 

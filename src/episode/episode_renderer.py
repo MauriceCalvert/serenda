@@ -51,8 +51,9 @@ from episode.render_certified_context import result_notes
 from episode.render_free_tail import _render_free_tail
 # _degrees_to_notes re-exported so the documented emit-path name still resolves
 # from this module path (`from episode.episode_renderer import _degrees_to_notes`).
-from episode.render_finalise import _finalise_notes
+from episode.render_finalise import _finalise_notes, episode_texture_faults
 from episode.render_finalise import _degrees_to_notes  # noqa: F401
+from episode.render_raw_lines import episode_raw_lines
 from episode.render_types import (
     EpisodeCascade,
     RepetitionResult,
@@ -240,7 +241,21 @@ def cascade_episode(
         results.append(tail_out)
         leader_voices.append(leader_voices[-1])
         tail_span = (tail_out.onset_offset, ctx.episode_end)
+    _trace_priced(ctx=ctx, results=results, leader_voices=leader_voices, tracer=tracer)
     return EpisodeCascade(ctx=ctx, results=tuple(results), leader_voices=tuple(leader_voices), tail_span=tail_span)
+
+
+def _trace_priced(
+    *, ctx: _EpisodeContext, results: list[RepetitionResult], leader_voices: list[int], tracer: Tracer,
+) -> None:
+    """REPORT the texture faults the episode's searches priced instead of refusing (operator ruling 2026-10-07;
+    `render_finalise.episode_texture_faults`): one trace line each. Diagnostic only, nothing reads it back."""
+    raw = episode_raw_lines(results=results, spec=ctx.spec, key=ctx.key, episode_end=ctx.episode_end,
+                            leader_voices=leader_voices)
+    for fault in episode_texture_faults(raw=raw, metre=ctx.metre, scoring=ctx.scoring):
+        tracer.trace_decision(
+            f"L2e Episode bar {int(fault.onset / ctx.bar_length) + 1}: priced {fault.kind} (a checker warning the "
+            f"search paid for, never refused): {fault.detail}")
 
 
 def finalise_episode(*, cascade: EpisodeCascade) -> list[Note]:

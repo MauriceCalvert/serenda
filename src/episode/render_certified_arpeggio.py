@@ -34,8 +34,9 @@ from counterpoint.duration_window import CORPUS_NOTE_VALUE_SHARE, default_window
 from counterpoint.episode_exchange import SeatedExchange, rank_seated_refusing
 from episode.render_carrier_frame import carrier_is_leader, register_frame
 from episode.render_certified_context import (
-    clears_cross_rep, clears_crossing, clears_part_faults, clears_unison, cross_rep_fault_count,
+    clears_cross_rep, clears_crossing, clears_unison, cross_rep_fault_count,
 )
+from episode.render_certified_rank import Missed, Priced, better, priced_faults
 from episode.render_certified_exchange import (
     _Vertical,
     _clears_seams,
@@ -170,9 +171,10 @@ def _certified_arpeggio_output(
     *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, r: int,
     prev_close: _Vertical | None, prev_exchange_sig: tuple | None,
     prior_notes: list[Note], compound: bool = False,
-) -> _RepetitionOutput | CarrierDecline:
+) -> _RepetitionOutput | Missed:
     """Seat the best chord-outlining arpeggio/held-support pair for this rep, clean at its seated
-    register and in context, or say why none seated so the caller falls through. The carrier states
+    register and in context, or say why none seated clean, with its fewest-warning candidate
+    (`render_certified_rank`), so the caller falls through. The carrier states
     the moving grid chord by construction; which voice carries is fixed by bar parity (the per-bar
     exchange). *compound* (Device E, S3.3b) swaps the compact arpeggio carrier for the wide two-band
     compound-melody carrier -- same seat machinery, so a compound rep that cannot seat recedes to the
@@ -183,11 +185,13 @@ def _certified_arpeggio_output(
             ctx=ctx, frame=frame, sl=sl, r=r, compound=compound, prev_close=prev_close)
     )
     if tiers is None:
-        return CarrierDecline(path=_path_name(compound=compound), candidates=0, unspellable=True)
+        return Missed(decline=CarrierDecline(path=_path_name(compound=compound), candidates=0, unspellable=True),
+                      best=None)
     ranges: dict[int, tuple[int, int]] = _voice_ranges(ctx=ctx, frame=frame)
     boundary = _cross_rep_boundary(ctx=ctx, frame=frame, sl=sl)
     base_cross_rep: int = cross_rep_fault_count(notes=prior_notes, metre=ctx.metre)
     refused: Counter[str] = Counter()
+    best: Priced | None = None
     # Seat the developing PRIMARY tier if it survives; else the chord-stating FALLBACK tier (which
     # keeps the carrier's chord statement); else decline -> the joint path. Each tier is ranked on
     # its own so the objective never picks the fallback over a clean sequence.
@@ -203,14 +207,22 @@ def _certified_arpeggio_output(
             if gate is not None:
                 refused[gate] += 1
                 continue
-            return _RepetitionOutput(
+            output = _RepetitionOutput(
                 result=_seat(subject=seated.subject, cs=seated.cs, frame=frame),
                 leader_voice=frame.leader_voice, advance=ctx.statement_span,
                 exchange_sig=_sig(seated.subject, seated.cs),
             )
-    return CarrierDecline(
+            # The warning faults it adds are a RANK, never a gate (`render_certified_rank`).
+            faults: tuple[str, ...] | None = priced_faults(
+                result=output.result, frame=frame, ctx=ctx, prior_notes=prior_notes)
+            if faults == ():
+                return output
+            refused["hard kind" if faults is None else faults[0]] += 1
+            if faults is not None:
+                best = better(best, Priced(output=output, path=_path_name(compound=compound), faults=faults))
+    return Missed(decline=CarrierDecline(
         path=_path_name(compound=compound), candidates=sum(len(tier) for tier in tiers),
-        refusals=tuple(refused.most_common()))
+        refusals=tuple(refused.most_common())), best=best)
 
 
 def _path_name(*, compound: bool) -> str:
@@ -226,7 +238,8 @@ def _refusing_gate(
     """The first in-context gate a seat-clean candidate fails, or None when it clears them all. The
     gates run in the selection's order and short-circuit as it does: not a repeat of the previous
     rep, no parallel into either rep seam, no new cross-rep masked_resolution / literal_repeat, no
-    voice crossing, no unison, no new collision or fusion between two players."""
+    voice crossing, no unison. A new collision or fusion between two players is no gate: it ranks
+    (`render_certified_rank.priced_faults`)."""
     if _sig(seated.subject, seated.cs) == prev_exchange_sig:
         return "repeats the previous rep"
     result = _seat(subject=seated.subject, cs=seated.cs, frame=frame)
@@ -241,6 +254,4 @@ def _refusing_gate(
         return "voice crossing"
     if not clears_unison(result=result, frame=frame, ctx=ctx):
         return "voice unison"
-    if not clears_part_faults(result=result, frame=frame, ctx=ctx, prior_notes=prior_notes):
-        return "part collision or fusion"
     return None

@@ -155,3 +155,25 @@ and `bob.md`.
    then episodes, then the toccata's S6e under costs.
 4. Each step: a few seeds, Bob graded under (a), and the ear when it is clean of errors and blockers.
 5. The deletions of section 4, each its own commit, run with targeted tests.
+
+## 7. Episodes, as built (section 3 item 5; branch `s/episode-rut`)
+
+**The one mechanism.** Every episode search ranks the WARNING faults it pays for and returns its best-ranked result
+when out of budget; it refuses only on an ERROR kind or playability.
+- **The pair DP** (`solver_pair`) PRICES what it used to prune and counts it on the path (`SolverResult.priced`). The
+  end-state pick reads only the fewest-priced states, the soft-knot windows and the transform back-off keep searching
+  while a result is priced, and each returns the fewest at exhaustion (`render_solve.fewest_priced`). Wherever an
+  unpriced path exists the result is the one the veto found.
+- **The certified carriers** (`render_certified_rank`) refuse only on compass (`range`), a new cross-rep
+  `literal_repeat` / `masked_resolution`, and the repeat dedup. Every other gate yields one fault per hit
+  (`priced_faults`, each kind read through `fault_cost.is_hard_kind`). A candidate with none seats, the same one the
+  gates' first survivor was. Otherwise the joint solve runs as before, and only where it would have refused the piece
+  does the fewest-fault candidate seat, ranked against the joint solve's own priced win by the same count.
+- **The emit gate** reports (`render_finalise.episode_texture_faults`, traced by the cascade); `check_piece` judges.
+
+**Item 1** (distinct players): the part-fault emit assert is a report; `clears_part_faults` is `added_part_faults`, a
+rank cost; the DP prices `collides` (`part_collision_cost`). Prediction: 0 notes move in duetto, invention, partite,
+organ_trio (no distinct-player episode pair in any; partite and organ_trio render no episode) and in trio_continuo,
+whose six screened seeds all composed before (the change acts only where a piece used to be refused). Measured: all
+byte-identical (duetto D/37, Dm/1030, C/1018; invention E/1126, Am/1000; partite Scarborough/1000; organ_trio C/2;
+trio_continuo 1000-1005; organ_trio C/12 is refused by the weave planner before and after).

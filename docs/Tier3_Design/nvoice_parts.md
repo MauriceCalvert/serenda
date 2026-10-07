@@ -1123,7 +1123,9 @@ For every pair (a, b) the formation answers one question, `pair_class(a, b)`:
 - **shared** (same body): an order row applies between adjacent parts of `BodySpec.order`. A crossing is a fault
   unless a `crossing_exempt` span names the pair (L004, #0356).
 - **distinct** (different bodies): no order row, ever. Crossing is texture. The fusion and collision vetoes bind
-  per path (§5.3, as built at M4, item 222): on the imitative path EVERY distinct pair; on the woven path the pairs
+  per path (§5.3, as built at M4, item 222): on the imitative path EVERY distinct pair -- since the operator's ruling
+  of 2026-10-07 as a COST there, never a veto (the episode pair solve prices a collision, the certified carriers rank
+  part faults, the emit gate reports them: `src/episode/_readme.md`); on the woven path the pairs
   in `shared_home_pairs()` (and, from T1d, the planned co-run pair); every co-run pair in its own family (A3b).
 
 This replaces three rank readings of "order":

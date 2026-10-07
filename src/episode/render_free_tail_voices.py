@@ -26,7 +26,7 @@ from episode.render_grids import PlCompass
 from episode.render_knots import _figure_targets, _grid_leading_tone_context
 from episode.render_refusal import joint_decline, refusal_detail
 from episode.render_seams import _pedal_follower
-from episode.render_solve import _solve_with_window_escalation
+from episode.render_solve import _solve_with_window_escalation, pair_priced
 from episode.solver_infeasibility import SolveDeath
 from episode.rhythm_transform import TransformSpec, TransformedGrid
 from episode.solver_types import SolverConfig
@@ -406,7 +406,7 @@ def _free_tail_pair_voices(
 
     escalated_tail: tuple[
         tuple[SolverResult, SolverResult], int
-    ] | None = _solve_with_window_escalation(solve=_solve_tail_pair)
+    ] | None = _solve_with_window_escalation(solve=_solve_tail_pair, priced=pair_priced)
     ft_pair: tuple[SolverResult, SolverResult] | None = (
         escalated_tail[0] if escalated_tail is not None else None
     )
