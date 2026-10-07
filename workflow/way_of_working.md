@@ -86,7 +86,8 @@ end it:
    and fixed only as a cause recurring across a few seeds. TASTE goes to the operator.
 2. **Generators are hard only on checker ERROR kinds and playability.** Every checker WARNING kind is a COST in the
    search, ranked, never a veto, filter or assert. A search out of budget returns its best-ranked result with its
-   costs traced, never one with a checker ERROR. Veto-or-cost is read from the checker's own verdict (: / over  faults,  over a raw predicate's), one
+   costs traced, never one with a checker ERROR. Veto-or-cost is read from the checker's own verdict
+   (`checker/fault_cost.py`: `hard`/`cost` over `check_piece`'s faults, `is_hard_kind` over a raw predicate's), one
    authority (L017), never re-listed per module. A rule a listener named is a cost unless it is an ERROR kind,
    playability, or an explicit operator ruling.
 3. **Fix causes, not instances.** A change is judged on a FEW seeds composed at once (in parallel), their faults
