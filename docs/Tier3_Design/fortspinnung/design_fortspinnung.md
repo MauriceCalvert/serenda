@@ -2989,3 +2989,14 @@ identical, 0 errors):
 subjects, about 200 s; sinfonia C 2: 24, about 160 s -- plan fidelity's), R16 discarding walked subjects (fugue4 C 1:
 three of four, Q2), or the budget spent in full (Q1). The walk stays DARK until he rules on Q1, Q2 and the lighting
 line; the four composes' lit times are the numbers for that ruling.
+
+**Q1 (a) measured after the cures, for his word** (the twelve captures, `walk_run.py dryrun --budget`, against the
+600-node run `gate/dry_c5b`; `_prompts/walk_time_tools/q1_budget.py`; a measurement, nothing built):
+
+| budget | same walk | another walk (all twelve pieces: extra cost units = checker warnings, extra preference breaches) | without a walk | dry run seconds |
+|---|---|---|---|---|
+| 600 (today) | 104 | -- | 0 | 710 |
+| 300 | 71 | 33 (+12 warnings, +30 breaches) | 0 | 468 |
+| 150 | 51 | 53 (+31 warnings, +57 breaches) | 0 | 350 |
+
+Options (b)-(d) need code and are not measured; each is stated above with its prediction.
