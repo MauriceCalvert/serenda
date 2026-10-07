@@ -3000,3 +3000,239 @@ line; the four composes' lit times are the numbers for that ruling.
 | 150 | 51 | 53 (+31 warnings, +57 breaches) | 0 | 350 |
 
 Options (b)-(d) need code and are not measured; each is stated above with its prediction.
+
+
+### 8.14 The walking-bass episode by CONSTRUCTION -- two exact dynamic programs and one verification (2026-10-07, his "take a step back. the algorithm is inappropriate and faulty. rethink from scratch a deterministic solution")
+
+**Verdict.** S8.13's engine is a budgeted search: thousands of upper plans (runs, then a landing) enumerated in rank
+order, blind to the walk, and under each a branch-and-bound walk that calls the piece checker per node, stopped after
+600 nodes. Its answer is "the best found in 600 nodes of that order" -- change the number and 33 of 104 episodes change
+(S8.13.20 Q1 (a)). It is replaced by a CONSTRUCTION whose answer is a stated objective's optimum, in bounded
+polynomial time, with no budget (revision B, after critique round 1, 8.14.8): (0) each bar's run nodes and their
+walk-blind facts, (1) the WALK by an exact dynamic program over half-bar contents that knows, per bar, exactly which
+runs it admits and the cheapest cost they can carry, (2) the UPPER PARTS (runs and the thinned landing) by an exact
+dynamic program over bars with the walk fixed, never empty, (3) ONE verification by the piece checker, which asserts. The musical contract --
+the texture S8.13 built and his ear approved (S8.13.14, S8.13.19), his rulings on what is hard, a cost and a
+preference (S8.13.17) -- is kept; only the way the notes are chosen changes.
+
+#### 8.14.1 What is faulty in S8.13's algorithm (each measured in S8.13.16-S8.13.20)
+
+| fault | measured |
+|---|---|
+| F1 **A global black-box evaluator in the inner loop.** Every walk node runs `check_piece` on a window plus a re-spelling; the order uses estimates, the truth is read lazily. | a node 7-75 ms; the cures C1-C6 removed the re-counting, not the design |
+| F2 **An anytime search: the answer is whatever the budget reached.** | 71 of 87 episodes spend the whole budget; at 300 nodes 33 of 104 episodes take another walk |
+| F3 **The wrong order of composition for the search: the wide side first.** Runs (about 580 a bar) are enumerated before and blind to the walk, whose lawful space is narrow; a plan's walk is discovered dead only by searching it. | dead episodes: 600 plans tried, none walks (fugue4 C 1 bar 19, fugue4 C 4 bar 10) |
+| F4 **Laws applied after generation, by different readers.** The reachable set, `hard_ok` and the spelling check disagreed (C4, C5, C5b, C6 were each such a disagreement). | 30 of 380 half bars hold no lawful walk content under the engine's first plan |
+| F5 **Work refused after it is done.** R16 and PLAN-EMPTY discard whole walked subjects. | fugue4 C 1: 522 of 864 s discarded |
+| F6 **No stated objective.** "Lexicographic (cost, preferences, rank), costs from the checker, ordered by estimate, time-lexicographic rank, within 600 nodes" has no closed form; two runs of the same episode under different budgets disagree. | Q1 table |
+
+#### 8.14.2 The contract kept (from S8.13 and his rulings; nothing here is new music)
+
+- **Texture.** The foundation WALKS (seats on the plan's chord root or third, Bach's mined four-quaver figures in his
+  order, a lead-in from its own last note, a breath before its own entry, an arrival into the aim). Two parts play
+  RUNS of the certified complex (a half-bar window of two lines, prime or inverted, at a level, two laps a bar, the next
+  bar's run kin to this one, memory by cell, no literal repeat); fugue4's third upper part rests. The LANDING THINS: one
+  run part rests, the other lands (the last run's first-beat cell sequenced over three beats, a crotchet approach tone).
+- **HARD** (his rulings; never traded): every checker ERROR kind (`range`, `literal_repeat`; a cadence-scoped kind
+  inside an interior cadence's span); N4 (a step or a consonant leap within an octave as spelled, nothing repeated);
+  the seat on the root or third; beat consonance and passing treatment of the walk against the uppers' chord tones (the
+  landing's untreated tones judged as chord tones, S8.13.19); the compass; the spelling moves no note (R3); his R23 (a
+  minor dominant sounds its leading tone); playability (the veto's reach).
+- **COSTS** (one unit each): checker WARNING kinds; R7 (a run note on a beat off the harmony); Bob's doubled leading
+  tone. **PREFERENCES** (one unit each, below every cost): N1, N2, the circle, R6, GS1-GS4, the arrival into the aim,
+  SPACING (against the real walk; ROOM, its stand-in, is deleted -- 8.14.8 X9). N3 stays deleted, N5 dropped.
+
+#### 8.14.3 The construction (revision B -- critique round 1's two FATALs folded, 8.14.8)
+
+**The order: the walk first, told which runs it can stand under.** The foundation is told the chords and walks the
+plan's roots; its lawful space is the NARROW one (a median 224 contents a half bar, 30 dead half bars in 380), the runs'
+the WIDE one (a median 580 a bar). Revision A chose the walk blind to the runs and was refuted (X1, X2): a walk can
+leave a bar no lawful run, and it is chosen on its preferences without the costs it forces on the uppers. Revision B
+keeps the order and gives the walk two exact facts about each bar's runs, computed BEFORE it: which runs each content
+admits under the hard laws (a BITSET), and the cheapest cost an admitted run can carry (a LOWER BOUND). Every hard law
+that reads the walk and a run together reads one bar only, so the uppers' pass can never be empty.
+
+**Pass 0 -- each bar's run NODES, before the walk.** A node of lapped bar u is a run (window x ordered line pair x prime
+or inverted x level 0..6) at EVERY seat octave per run part whose placement fits the part's compass -- not the two nearest
+the previous run's last pitch (X3: the join is a pairwise rank) -- the first run part's line above the second's (as
+built), no literal repeat of the piece's memory (as built). A node of the LANDING bar is a lander (either run part; the
+entering part only under a `beat` rest, then without its approach tone), a first-beat CELL (window x line x prime or
+inverted) sequenced over three beats at a level in the plan's direction (as built), a seat octave and an approach tone
+(as built) -- the cell free, its kin to the last run (the cell S8.13.4 shrinks) a pairwise RANK (X3: a landing tied to
+its parent run makes the last two bars one joint choice). Per node, once and walk-blind: its notes as the plan spells
+them alone (`heard`); its WALK-INDEPENDENT COST -- R7 on every beat (the last beat's resolution assumed: it reads the
+next node, pass 2), and the faults between its two run parts inside the bar by the checker's own pair predicates
+(`find_pair_parallels`, beat octaves, metric parallels; crossing and unison) -- the nodes of a bar numbered in order of
+that cost, so the cheapest admitted node is the LOWEST SET BIT of a bitset; and its treatment keys (below).
+
+**The bitsets (exact, bar-local).** Treatment (`weave_walk_against._treated`) reads a walk note, its walk neighbours and
+the upper note each run part sounds at its onset (and, in the landing bar, that upper note's own neighbours in its
+line). A walk content fixes its notes and their neighbours (its seat, its connector quavers, its arrival); a node fixes
+its upper notes. So for every onset t of the bar and every walk pitch p, whether p is lawful at t (on the beat; or off
+the beat and not passing by step) is a function of the node alone: `admit[t][p, constrained]`, a bitset over the bar's
+nodes, built once per bar. A content's bitset is the AND over its notes; a bar's lawful nodes under a walk are the AND
+of its contents' bitsets (two half bars; the first walking half bar's lead-in reaches the bar before). Three more hard
+laws join the AND, each per slot: his R23 (a node attacking a minor dominant's natural leading-tone degree and not its
+raise is admitted only under a content that sounds the raise -- the walk is built raised, `pitch_of`), the spelling's
+witness (S8.13.20 C6: a node whose per-line raise at (slot, pitch class) a walk note there would witness is refused
+under it), and the spelling across the bar line, made bar-local PESSIMISTICALLY: a run part's LAST note in a node is
+the one note a later node can re-spell (`spell_line` pass 1 reads the note and its next; pass 2 raises a natural before
+a raised next), so a node is admitted only where BOTH its last notes' spellings (as drawn, and raised or lowered where
+the slot's raise or the ascending sixth allows) pass. The landing's untreated tones (S8.13.19) read the lander's
+previous note, in the last run: a landing tone is judged LEAPT INTO wherever its previous could be, so the landing
+bitset is the same under every last run (pessimistic, sound).
+
+**Pass 1 -- the walk, an exact Viterbi over half bars.** A CONTENT of walking half bar k is (seat, figure, next seat,
+the lead-in at the first walking half bar; S8.14.2), existing only if every walk-only hard law holds (compass, N4
+inside the figure, into the next seat and from the foundation's own last note, the seat's member, the figure never
+repeating the aim, the walk inert in the spelling -- C6's per-note verdict, a pair law -- and no LITERAL REPEAT the
+transition completes: a three-note cell three times inside two contents, or a half bar the third time in a row, a state
+bit; X7(e)). A transition joins contents whose seats agree and, inside a bar, whose bitsets meet (AND not empty). The
+state is (content, the spread laws' running summary -- per law the half bar's events, the bar's so far -- and the
+literal-repeat bit): the per-bar counts are the only laws reaching past two contents (X7(a), 8.14.4). The objective is
+lexicographic (8.14.4): COST -- each bar's LOWER BOUND, the walk-independent cost of the cheapest admitted node, raised
+by one where no admitted node is CLEAN (no upper note at or below the walk at any of the bar's walk onsets, so a node
+neither crossing nor sounding a unison with it; `clean[t][p]`, a second bitset family) -- plus the walk's own costs
+against the fixed context (the planned material sounding into the episode: the checker read on the content); then the
+walk's PREFERENCES; then its RANK. PLAN-EMPTY is proved where no walk exists, in milliseconds.
+
+**Pass 2 -- the uppers, an exact Viterbi over bars, the walk fixed.** Each bar's nodes are its lawful set under the
+walk (non-empty by construction). Unary per node: the checker's faults the node adds to the walk's bar and the fixed
+context (every WARNING kind priced, read on the bar it lies in: the bar before the episode with bar 0, the next span's
+first bar with the landing; one checker read a node, X5), R7, Bob's doubled leading tone, SPACING (each walk seat
+less than a fourth below the node's lowest upper note: ROOM is deleted, X9 -- it stood in for a walk not yet known),
+the run rank (memory: NEW before RETURN, read from the memory before the episode, unary -- X13; material, prime first,
+complement with the bass, the planned band). Pairwise across each bar line: the parallels, beat octaves and metric
+parallels by the checker's pure pitch predicates on the exact keys -- per voice pair its LAST vertical, per part the
+notes sounding at the last beat and the last subdivision point, each as spelled, against the next node's first (X4);
+the metric kind drops what the other two report, as the checker does; R7 on the last beat's resolution; and the rank's
+kin (continue, exchange, inversion; the landing's cell kin to the last run) and join (each part's leap from its last
+note into the next node). Exact optimum of the uppers given the walk.
+
+**Verify once.** The finished episode is read once by the piece checker with both neighbours (S8.13.5): a HARD fault, or
+a note the engine's spelling moves, ASSERTS -- every hard law is a construction law of one pass, so it is a construction
+defect (X11). The costs are traced; the trace gives the objective vector.
+
+**What is exact and what is not** (X1's last sentence). Pass 1 is the exact optimum of ITS objective, in which the
+uppers enter as their exact feasibility and a lower bound of their cost; pass 2 is the exact optimum of the uppers given
+the walk. The pair is not the joint optimum of the whole episode: a joint DP over (run node, walk content) is about
+580 x 11,360 states a bar -- out of reach in Python. If the gate's traced costs exceed S8.13.20's, the registered next
+step is the ALTERNATION (re-solve the walk against the fixed uppers, then the uppers, while the verified objective
+falls: monotone, finite, no number) -- not built in this stage.
+
+**What is gone.** The node budget, the upper-plan enumeration, the reachable set, the backjump, the failure memo, the
+lazy checker reads, the estimate-ordered candidates, ROOM: replaced, not patched. N5 (the widest span over four half
+bars, a last tie-break reading sixteen notes) is DROPPED (X7(c)).
+
+#### 8.14.4 The objective, term by term (lexicographic over per-term SUMS: COST, then PREFERENCE, then each RANK term)
+
+| term | kind | pass | reach (what it reads) |
+|---|---|---|---|
+| compass, N4, seat member, no repeat of the aim, the walk inert in the spelling, no literal triple | HARD | 1 | the content (and the previous one; the history at the first half bar; a state bit) |
+| treatment, R23, the spelling witness and the bar line's spelling (pessimistic), the landing's untreated tones (pessimistic) | HARD | 0+1 | the bitsets: a node and the contents of its bar |
+| each bar's lower bound (cheapest admitted node's walk-independent cost; +1 where none is clean) | COST | 1 | the bar's two contents (the AND) |
+| the walk against the planned material sounding into the episode | COST | 1 | the content, the checker read |
+| N1 turns, the circle, GS4 octave leaps -- each "at most one a bar, none in consecutive half bars" | PREF | 1 | the transition plus the running summary in the state |
+| N2, GS1, R6, GS2, GS3, the arrival into the aim | PREF | 1 | two consecutive contents (GS2: the bar seats a bar apart are a content's seat and its successor's arrival) |
+| lapped (the second half bar's figure the first's), the seat table's member, the seat moving with the root, the register line, a family unlike the previous, Bach's figure order | RANK | 1 | the content and the previous one; the register line from the foundation's last pitch to its aim |
+| the node's faults with the walk's bar and the context (every WARNING kind), R7, the doubled leading tone | COST | 2 | the node, the walk's bar (one checker read) |
+| parallels / beat octaves / metric parallels across the bar line; R7's last-beat resolution | COST | 2 | consecutive nodes, by the exact keys of X4 |
+| SPACING (a walk seat a fourth below the node's lowest upper note) | PREF | 2 | the node, the walk |
+| memory, material, prime first, complement, band; kin, join, the landing's kin | RANK | 2 | the node; kin and join pairwise |
+| a fault whose reading crosses a bar line otherwise (an exposed second resolved in the next bar, a cross relation across it, a fusion run) | traced | verify | the whole episode |
+
+**Rank is a vector of per-term sums, compared lexicographically** (X8): additive per term, so Viterbi is exact, with no
+weight between terms in different units. What is lost is S8.13's TIME-lexicographic order (an earlier half bar
+dominating a later one): the one deliberate change of taste. Ties break by the enumeration order (contents: seat
+member, seat upward, next seat, Bach's figure order, lead-in from above first; nodes: their cost order, then their
+spec), the first minimum kept (X12).
+
+#### 8.14.5 Size and time (measured on the twelve captures and re-registered after X6)
+
+Measured: a checker read of one node with the walk's bar, 1.3-2 ms (28-48 notes, `checker_speed.py`); a node's
+spelling 0.3 ms. Pass 0: about 1,000 nodes a bar with every seat octave (580 with two), each spelled and priced by pure
+pair predicates (well under 1 ms) -- about 0.5-1 s a bar, shared by octave transposition where the spelling allows.
+The bitsets: per onset and walk pitch, one pass over the nodes (8 onsets x 24 pitches x 1,000 nodes a bar). Pass 1: a
+median 11,360 seat-consistent transitions a half bar (max 142,441), each a few dozen integer operations on a ten-note
+window, the AND and the lowest set bit; the summaries multiply the states by a small factor. Pass 2: one checker read
+per ADMITTED node (a fraction of the bar's) and the bar-line keys grouped. Re-registered: a median episode 2-6 s, the
+longest (11 bars) under 30 s; the twelve-capture dry run under 600 s (S8.13.20 after every cure: 710 s) -- the time win
+is no longer the point; the deterministic answer is.
+
+#### 8.14.6 Registered prediction (before code)
+
+- **Determinism:** the same inputs give the same episode; no number in the engine changes which episode is chosen.
+- **Coverage:** every episode of the twelve captures returns a walk except where pass 1 proves none exists; pass 2 is
+  never empty (asserted); the verify never asserts.
+- **Time:** the twelve-capture dry run under 600 s; no episode over 60 s.
+- **Music:** every walk differs from S8.13's (the objective differs) -- so the gate is musical: 0 checker ERRORS in
+  every composed piece; the costs the verify traces per episode at or under S8.13.20's (total over the twelve; the
+  gate's own run `gate/dry_c5b`); Bob blind on one piece a genre, a BLOCKER refuses; the pieces to
+  `d:\downloads\serenda\` for his ear. R16 refusals on fugue4 C 1 reported (the register is now the walk's own line, not
+  a fourth under the uppers' ROOM).
+- **Hard stops:** a verify assertion; an empty pass 2; any episode slower than 60 s; a BLOCKER Bob names that the new
+  engine introduced; the traced costs above S8.13.20's in total (then the alternation, 8.14.3, is the next stage).
+
+#### 8.14.7 Build (additive until it passes)
+
+New modules beside the old (`weave_ep_*`: contents, the preference events, the walk DP, nodes, the landing nodes, the
+bitsets, the uppers DP, verify), `weave_walk_fill` choosing the engine by one module constant during the gate; the old
+engine deleted in the same change that switches the constant for good, once the gate passes. Fixtures: each hard law
+refuses its must-reject content or node; the walk DP's optimum on the synthetic frame (`tests/weave_walk_fixture.py`)
+equals exhaustive enumeration over its walks, and its preference sum equals `weave_walk_prefs.breaches` over the whole
+line for every walk enumerated; a bitset admits exactly the nodes `treated_ok` admits. M008 caps per module. The trace
+states each episode's objective vector.
+
+#### 8.14.8 Critique round 1 (2026-10-07; one critic, build and music; 2 FATAL, 7 MAJOR, 4 MINOR -- folded above)
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| X1 | FATAL | pass 1 ranks the walk's preferences above the costs it forces on the uppers (a walk D on a beat under C refuses every upper chord tone there; only non-chord tones survive, each an R7 cost): "exact optimum" was false | pass 1's COST carries each bar's exact LOWER BOUND (the cheapest admitted node, +1 where none is clean); what is exact is stated |
+| X2 | FATAL | "the wide side always has room" unmeasured; a pass-2 failure is a conflict of several walk choices, so forbid-and-resolve is unsound or a search | the BITSETS: treatment, R23, witness, the bar line's spelling and the landing's tones made bar-local (two pessimistically), so pass 2 is non-empty by construction; the learned-constraint loop is deleted |
+| X3 | MAJOR | a node is not a fixed set: seats follow the last pitch, landings the last run, spelling crosses the bar line; `inert` is sufficient only | every compass seat a node, the join a pairwise rank; the landing cell free, its kin a rank; the bar line's spelling pessimistic; `inert` IS the walk's law (S8.13.20: 99.97% of reads), the verify still asserts `unmoved` |
+| X4 | MAJOR | the bar line's terms need each pair's last vertical, the last beat and subdivision, as spelled; metric parallels drop what D013/W4 report | the exact keys, the pure predicates, the checker's subtraction |
+| X5 | MAJOR | tracing contradicts "i want them to all be costs" | every WARNING kind priced on the bar it lies in (one checker read a node); only a reading that crosses a bar line otherwise is traced, and named |
+| X6 | MAJOR | the time prediction ungrounded | measured and re-registered (8.14.5) |
+| X7 | MAJOR | the per-bar counts reach past two contents; the register anchor; N5 and the lapped mode dropped silently; literal_repeat in the walk | the summary in the state; the anchor the foundation's last pitch; N5 dropped by name; lapped the first rank term; the literal triple a hard transition law |
+| X8 | MAJOR | additive rank brings back weights | a vector of per-term sums, lexicographic |
+| X9 | MAJOR | register: no spacing in pass 1, ROOM a stand-in charged twice, R16 unaddressed | the clean bitset in pass 1's bound; SPACING against the real walk in pass 2; ROOM deleted; R16 reported |
+| X10-X13 | MINOR | R23 preference; learned constraints; ties; memory | R23 hard in the bitset; asserts kept; ties by enumeration order; memory unary, stated |
+
+#### 8.14.9 Critique round 2 (2026-10-08; one critic, build and music; 0 FATAL, 5 MAJOR, 4 MINOR) and a measured stop -- the fold (BINDING on the build; where it and 8.14.3-8.14.7 differ, THIS RULES)
+
+**Measured before the round reported (a hard stop on the time line, understood):** pass 1 as first built -- the
+transition read note by note in Python, the state carrying the spread laws' COUNTS and the literal-repeat counters --
+took 230 s on one 2-bar episode (fugue4 C 1 bar 14) with every node admitted: 663 and 553 contents at its first two
+half bars, 16,940 states after the second (thirty a content), 863,787 transitions at 270 us (`Fraction` arithmetic in
+`bar_index`, the laws re-read per transition). Two causes, both structural, both cured:
+1. **The state was not canonical.** The spread laws' future charges read only, per law, WHETHER the half bar had an
+   event (the never-in-consecutive-half-bars rule) and WHETHER the bar already had one (the once-a-bar rule:
+   `max(0, had + n - 1) - max(0, had - 1)` is `n` when `had >= 1`, else `max(0, n - 1)`) -- six bits, the second three
+   only where the next half bar shares the bar. The literal-repeat counters leave the state (item 4 below).
+2. **The transition terms are evaluated per (predecessor STATE, content) in Python.** They depend only on the PAIR
+   (previous content, content) -- read once per pair -- and, of the previous content, only on its four notes, its
+   figure and its half bar. Built as a BATCH: per half bar, per seat, the pair terms of every (previous, next) content
+   pair by numpy broadcasting over their note arrays (turn at the seat, the circles closing on the three connector
+   quavers, N2's two windows straddling the seat, R6, GS2, GS3, lapped, the figure family, the bitsets' AND and the
+   bound), the per-content terms (the events wholly inside a content, GS1, the arrival, the rank) once per content,
+   and the argmin per (content, next state) by a lexicographic sort. The batch form of `weave_walk_contour` /
+   `weave_walk_somewhere`'s laws is held EQUAL to them by a fixture (every pair of a frame, and the sum over every
+   enumerated walk equal to `weave_walk_prefs.breaches` over the line).
+
+**The fold:**
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| Y1 | MAJOR | the bar line's spelling reaches past a part's last note in both directions (`_revert_augmented_seconds` reverts the next node's first note; pass 2 of `spell_line` the second-last) | the bitsets are pessimistic over the FIRST TWO and LAST TWO notes of each run part in a node: such a note whose pitch class the slot can sound natural or raised (its raised_natural_pcs, their raise, the ascending sixth) admits a walk pitch only where both forms do; pass 2 prices on each node's own spelling; the verify spells the whole episode and its `unmoved` reference stays the runs spelled together without the walk |
+| Y2 | MAJOR | playability is hard but absent from the bitsets; fugue4's consort is ONE harpsichord (`harpsichord4_woven`) | a reach bitset: per walk quaver and walk pitch, the nodes every vertical of whose window (each attack in it, the walk note held) the body's two hands can hold -- `playability_hand_reach.reach_faults`' own reading (hands only, as the woven veto reads it; the one-key rule stays the checker's WARNING, lane C's wall), cached on (walk pitch, upper pitches) |
+| Y3 | MAJOR | `literal_repeat` (an ERROR) across nodes and in the walk past period four; a pass-2 node read finding a HARD fault | BOTH passes enumerate complete paths BEST-FIRST (A* over the layers, each partial path's priority its exact best prefix value -- the forward DP's -- plus the suffix so far: complete paths come in exact objective order) and test each whole path's path-global hard laws: the walk's `literal_repeat` with the foundation's notes before it (`checker.repetition.find_loops`, hard mode); the uppers' path with the walk by the verify's own read (every HARD kind, `literal_repeat` included, and the walk unmoved). The first path passing is the optimum of the lawful set; the paths tried are traced. The literal-repeat state bits are deleted |
+| Y8 | MAJOR (music) | kin and join sink below every cost: one warning anywhere outweighs the kin of every bar; every compass octave a node lets a part leap an octave to save a unit; the landing's tie to the last run (his "lovely" fragmentation) a rank | kin broken (the next run neither continuing, exchanging nor inverting the last), the landing's cell not the last run's, and a join wider than an octave are PREFERENCES (one unit each, below costs, above rank); kin's class and the join's size stay rank terms |
+| Y9 | MAJOR (music) | pass 1 cannot see spacing | a SPACED bitset (per walk seat, the nodes whose lowest upper note at the seat lies a fourth or more above it): pass 1 adds one preference per bar where no admitted node is spaced against both its seats |
+| Y4 | MINOR | the bound can exceed pass 2's node cost (raw metric parallels; crossing runs keyed once; a crossing started in the context) | pass 0 prices the run pair by the checker's own reading -- the metric kind less what D013/W4 report (`metric_members`' `reported`), crossing and unison by `voice_crossing_faults` / `voice_unison_faults`; a fixture asserts the bound at most pass 2's cost for every admitted node of the synthetic frame |
+| Y5 | MINOR | the first half bar's summary must be seeded from the lead-in's halves | `weave_ep_events.spread_charge` over every half bar the first content's line holds (built so) |
+| Y6 | MINOR | the foundation's note before the walk was judged for treatment (C5b) | IN: its treatment reads its next note, the content's first, so it joins the first content's bitset at its onset |
+| Y7 | MINOR | the time unmeasured at the worst half bar | measured above; re-registered below |
+
+**Time, re-registered** (the batch built, every node admitted -- the worst case for pass 1): a 2-bar episode's pass 1
+under 3 s, the longest (11 bars) under 20 s; with the bitsets the transitions only fall. The whole twelve-capture dry
+run stays under 600 s; an episode over 60 s stays a hard stop.
