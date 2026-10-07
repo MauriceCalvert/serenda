@@ -13,9 +13,11 @@ whole -- a part's earlier material, and planned material sounding on into the ep
 material ends). The ear-approved prototype replaced every note starting there, the follower's tail included (fugue4
 C 1 bar 19, found porting it, S8.13.15).
 
-An episode whose admissible set is empty, or whose search exhausts its stated node budget, is PLAN-EMPTY: the whole
-fill refuses (None) and the weave refuses the subject, which the driver answers by substituting the next pool subject
-(S8.13.5, S8.5.9). No episode keeps the march (fallbacks are illegal, operator 2026-10-05).
+Each episode is composed by CONSTRUCTION (``weave_ep_episode``, S8.14: the walk and the uppers by two exact dynamic
+programs, no budget) while ``CONSTRUCTION`` holds, else by S8.13's budgeted search. An episode with no lawful walk and
+uppers is PLAN-EMPTY: the whole fill refuses (None) and the weave refuses the subject, which the driver answers by
+substituting the next pool subject (S8.13.5, S8.5.9). No episode keeps the march (fallbacks are illegal, operator
+2026-10-05).
 """
 import logging
 from dataclasses import dataclass
@@ -26,11 +28,15 @@ from common.domain_realisation import MarchOwner
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed, to_notes
 from weave.weave_run_rank import RunMemory
+from weave.weave_ep_episode import compose_episode as construct
 from weave.weave_walk_episode import EpisodeFill, compose_episode
 from weave.weave_walk_frame import episode_window
 from weave.weave_walk_frame_build import frame_for
 
 _logger: logging.Logger = logging.getLogger(__name__)
+# The engine during S8.14's gate: True composes each episode by CONSTRUCTION (weave_ep_episode, S8.14), False by the
+# S8.13 search. The search is deleted in the change that settles this for good.
+CONSTRUCTION: bool = True
 Window = tuple[Fraction, Fraction]
 
 
@@ -62,7 +68,7 @@ def walk_episodes(*, cx: WeaveComplex, plan: FormalPlan, surface: list[Placed], 
         window: Window = episode_window(ep, bar)
         kept: list[Placed] = [p for p in surface if not replaced_march(p, window)]
         fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(close), spans=spans)
-        fill: EpisodeFill | None = compose_episode(fr, memory)
+        fill: EpisodeFill | None = construct(fr, memory) if CONSTRUCTION else compose_episode(fr, memory)
         if fill is None:
             _logger.info("weave: walking-bass episode bar %d x%d (%s) is PLAN-EMPTY for this subject -- refused",
                          ep.start_bar, ep.bars, ep.from_key)

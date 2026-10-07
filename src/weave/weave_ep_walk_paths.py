@@ -1,0 +1,45 @@
+# Duration convention: whole-note units (Fraction(1,4) = crotchet).
+
+"""Pass 1's complete walks BEST-FIRST (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.14.9 Y3): A* from the
+last layer of weave_ep_walk.forward -- a partial walk's priority is its first state's exact forward value plus the
+suffix's value, so complete walks pop in exact objective order. The caller tests each for the path-global hard law
+two contents cannot hold (weave_ep_episode.walk_lawful: no literal repeat in the foundation's line); the first
+passing walk is the optimum of the lawful walks.
+"""
+import heapq
+from collections.abc import Iterator
+
+import numpy as np
+
+from weave.weave_ep_content import Content, walking
+from weave.weave_ep_layer import Layer
+from weave.weave_ep_sets import Sets
+from weave.weave_ep_trans import WIDTH, Vec
+from weave.weave_ep_walk import States, column
+from weave.weave_walk_frame import Frame
+
+
+def paths(fr: Frame, sets: Sets, layers: list[tuple[Layer, States]]) -> Iterator[tuple[Vec, list[Content]]]:
+    """Complete walks best-first (module docstring)."""
+    if len(layers) < len(walking(fr)) or not len(layers[-1][1].content):
+        return
+    heap: list = []
+    tick: int = 0
+    last: int = len(layers) - 1
+    for s in range(len(layers[-1][1].content)):
+        heapq.heappush(heap, (tuple(layers[-1][1].value[s].tolist()), tick, last, s, (0,) * WIDTH, ()))
+        tick += 1
+    while heap:
+        prio, _t, j, s, suffix, tail = heapq.heappop(heap)
+        lay, st = layers[j]
+        chain = (lay.cands[int(st.content[s])],) + tail
+        if j == 0:
+            yield prio, list(chain)
+            continue
+        prev, pst = layers[j - 1]
+        rows, totals, codes, ok = column(fr, sets, prev, pst, lay, np.array([st.content[s]]))
+        for r in np.nonzero(ok[:, 0] & (codes[:, 0] == st.code[s]))[0]:
+            inc = totals[r, 0] - pst.value[rows[r]]
+            heapq.heappush(heap, (tuple((totals[r, 0] + np.array(suffix)).tolist()), tick, j - 1, int(rows[r]),
+                                  tuple((inc + np.array(suffix)).tolist()), chain))
+            tick += 1

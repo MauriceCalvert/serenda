@@ -36,7 +36,7 @@ _OCTAVE: int = 12
 _WHOLE_BAR_RESTS: frozenset[str] = frozenset({"bar", "episode"})
 
 
-def _approach(fr: Frame, part: int, last: int, t: Fraction) -> list[Placed]:
+def approach(fr: Frame, part: int, last: int, t: Fraction) -> list[Placed]:
     """The approach tones on beat 4, ranked: by step, then the smallest consonant leap, lower first."""
     slot = fr.slot(t)
     lo, hi = fr.cx.compass[part]
@@ -70,7 +70,7 @@ def _options(fr: Frame, last: Run, uppers: list[Placed], i: int, part: int) -> l
     shrink = seated(fr, window_lines(fr, last.spec, fr.beat)[i], part, beats, prev, "land")
     if part == fr.entering:         # the `beat` rest: its last beat is the idiom's rest before its own entry
         return shrink
-    return [notes + [tone] for notes in shrink for tone in _approach(fr, part, notes[-1].pitch, t0 + _CELLS * fr.beat)]
+    return [notes + [tone] for notes in shrink for tone in approach(fr, part, notes[-1].pitch, t0 + _CELLS * fr.beat)]
 
 
 def _landers(fr: Frame) -> list[tuple[int, int]]:

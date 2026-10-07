@@ -8,7 +8,8 @@ episode of each capture with the engine (``weave.weave_walk_episode``) under a n
 the engine does, but -- unlike the engine, which refuses the subject at the first PLAN-EMPTY episode -- reading every
 episode: OK (its best walk inside the budget), BEST (the best found when the budget ran out, S8.13.18), EMPTY (no
 complete episode) or BUDGET (none before the budget ran out), its score (cost, preference breaches), nodes and
-seconds, and the walk's P2 reads. ``walk_report.py`` prints the result.
+seconds, and the walk's P2 reads. ``walk_report.py`` prints the result. ``--budget 0`` runs the CONSTRUCTION engine
+(``weave.weave_ep_episode``, design S8.14), which has no budget: OK (an episode) or EMPTY (PLAN-EMPTY).
 
   .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py capture <genre> <home key> <seed> <out.pkl>
   .venv\\Scripts\\python.exe tools\\machine_lock.py run --label "walk dryrun" -- ^
@@ -32,6 +33,7 @@ from weave.weave_note import Placed, to_notes  # noqa: E402
 from weave.weave_run_rank import RunMemory  # noqa: E402
 from weave.weave_search_budget import SearchBudget  # noqa: E402
 from weave.weave_walk_contour import circles  # noqa: E402
+from weave.weave_ep_episode import compose_episode as construct  # noqa: E402
 from weave.weave_walk_episode import compose_episode  # noqa: E402
 from weave.weave_walk_fill import replaced_march  # noqa: E402
 from weave.weave_walk_frame import episode_window  # noqa: E402
@@ -61,8 +63,8 @@ def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], node
     fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(d["close"]), spans=d["spans"])
     budget = SearchBudget(nodes=nodes)
     t0 = time.time()
-    fill = compose_episode(fr, memory, budget)
-    spent: bool = budget.nodes < 0
+    fill = construct(fr, memory) if nodes == 0 else compose_episode(fr, memory, budget)
+    spent: bool = budget.nodes < 0 and nodes > 0
     status = ("BEST" if spent else "OK") if fill is not None else "BUDGET" if spent else "EMPTY"
     walk = sorted((p for p in fill.sounded if p.voice == fr.foundation), key=lambda p: p.onset) if fill else []
     rec = {"bar": ep.start_bar, "bars": ep.bars, "key": ep.from_key, "step": ep.sequence_step,

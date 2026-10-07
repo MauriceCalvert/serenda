@@ -42,6 +42,29 @@ def harmony_breaches(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fractio
     return out
 
 
+def harmony_inside(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fraction
+                   ) -> tuple[int, list[tuple[int, Fraction, Note]]]:
+    """R7 on the beats of [lo, hi) read INSIDE *notes* (S8.14.3, pass 0): the breaches whose note has its next note
+    there, and every (part, beat, note) whose sounding note is its line's LAST -- the next node resolves it or not."""
+    beats: list[Fraction] = [lo + i * fr.beat for i in range(int((hi - lo) / fr.beat))]
+    out: int = 0
+    open_: list[tuple[int, Fraction, Note]] = []
+    for v in fr.run_parts:
+        line: list[Note] = sorted((n for n in notes if n.voice == v), key=lambda n: n.onset)
+        for t in beats:
+            at: list[int] = [i for i, n in enumerate(line) if n.onset <= t < n.onset + n.duration]
+            if at and at[0] == len(line) - 1 and line[at[0]].pitch % 12 not in fr.slot(t).chord_pcs:  # lawcheck: L028 pitch class
+                open_.append((v, t, line[at[0]]))
+                continue
+            out += int(not _beat_ok(fr, line, t))
+    return out, open_
+
+
+def resolves(fr: Frame, note: Note, nxt: Note) -> bool:
+    """R7's resolution of a non-chord *note* by *nxt*: a step to a chord tone of its own slot (``_beat_ok``)."""
+    return 0 < abs(nxt.pitch - note.pitch) <= _STEP_MAX and nxt.pitch % 12 in fr.slot(nxt.onset).chord_pcs  # lawcheck: L028 pitch class
+
+
 def room_breaches(fr: Frame, notes: Sequence[Note]) -> int:
     """The run notes under ROOM (module docstring): each one a PREFERENCE breach (S8.13.18)."""
     floor: int = fr.cx.compass[fr.foundation][0] + ROOM

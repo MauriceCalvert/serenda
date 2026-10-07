@@ -39,7 +39,7 @@ def remember(memory: RunMemory, fr: Frame, spec: RunSpec) -> RunMemory:
                    last={**memory.last, **{c: fr.index for c in cells}}, literal=memory.literal | {literal(fr, spec)})
 
 
-def _kin(prev: RunSpec, spec: RunSpec) -> int:
+def kin_class(prev: RunSpec, spec: RunSpec) -> int:
     if spec.lines == prev.lines and spec.inv == prev.inv and CONTINUE.get(prev.window) == spec.window:
         return 0
     if spec.window == prev.window and spec.lines == prev.lines[::-1] and spec.inv == prev.inv:
@@ -49,7 +49,7 @@ def _kin(prev: RunSpec, spec: RunSpec) -> int:
     return 3
 
 
-def _memory(fr: Frame, spec: RunSpec, memory: RunMemory) -> tuple:
+def memory_rank(fr: Frame, spec: RunSpec, memory: RunMemory) -> tuple:
     cells = spec.cells(fr.beat)
     return (any(c in memory.plays for c in cells), sum(memory.plays.get(c, 0) for c in cells),
             max((memory.last.get(c, -1) for c in cells), default=-1))
@@ -65,6 +65,6 @@ def run_rank(fr: Frame, spec: RunSpec, prev: RunSpec | None, memory: RunMemory, 
                     ) if all(v in reg for v in fr.run_parts) else 0
     join: int = sum(abs(min((p for p in placed if p.voice == v), key=lambda p: p.onset).pitch
                         - last_pitch.get(v, fr.cx.centres[v])) for v in fr.run_parts)
-    head: tuple = (_kin(prev, spec),) if prev is not None else _memory(fr, spec, memory)
+    head: tuple = (kin_class(prev, spec),) if prev is not None else memory_rank(fr, spec, memory)
     return (*head, MATERIAL[spec.window], spec.inv, -round(sustain, 2), -round(oblique, 2), band, join,
             spec.window, spec.lines, spec.level)

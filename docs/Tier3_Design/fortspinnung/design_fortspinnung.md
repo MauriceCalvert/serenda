@@ -3236,3 +3236,129 @@ half bars, 16,940 states after the second (thirty a content), 863,787 transition
 **Time, re-registered** (the batch built, every node admitted -- the worst case for pass 1): a 2-bar episode's pass 1
 under 3 s, the longest (11 bars) under 20 s; with the bitsets the transitions only fall. The whole twelve-capture dry
 run stays under 600 s; an episode over 60 s stays a hard stop.
+
+#### 8.14.10 Build record (2026-10-08, unattended under his goal)
+
+**Built** (additive beside S8.13's engine; `weave_walk_fill.CONSTRUCTION` selects it, True during the gate):
+pass 0 -- `weave_ep_nodes` (run nodes at every compass seat, spelled and read once a run and transposed), `weave_ep_land`
+(landing nodes, the cell free), `weave_ep_sound` (what treatment reads of a node at a walk onset, the spellings at a
+part's ends, the landing's untreated tones), `weave_ep_bits` / `weave_ep_sets` (the bitsets per bar, per content);
+pass 1 -- `weave_ep_content`, `weave_ep_events`, `weave_ep_trans` (the scalar transition), `weave_ep_layer` /
+`weave_ep_pairs` (its batch), `weave_ep_walk` (the forward), `weave_ep_walk_paths` (best-first); pass 2 --
+`weave_ep_feats`, `weave_ep_join` (the bar line's tables), `weave_ep_pack` (the packed vector), `weave_ep_uppers`,
+`weave_ep_upper_paths`; `weave_ep_episode` (the passes, the verify, the trace). Seams made public in the old run
+modules (`harmony_inside`, `resolves`, `kin_class`, `memory_rank`, `approach`). Every module under the M008 caps.
+`walk_run.py dryrun --budget 0` runs the construction engine. Fixtures (`tests/weave_ep_*_test.py`, 10 checks): the
+scalar transition charges exactly `weave_walk_prefs.breaches` over the whole line, and the batch's best-first walks
+come in the sorted order of exhaustive enumeration (two frames, one with a lead-in); `admit` IS the treatment law
+wherever a note has one spelling and never admits what the law refuses under any; a literal repeat refused, the
+same notes varied admitted; the packed vector round-trips and refuses an overflowing term; the uppers' best-first
+paths come in exhaustive order and a refused path gives way to the next.
+
+**Stops met on the way, each understood and cured at its cause:**
+1. *Pass 1's time* (S8.14.9, before round 2 reported): the batch and the canonical three-bit state -- 288 s to 1.2 s on
+   a 3-bar episode.
+2. *Pass 0's time*: 1,821 nodes a bar at 2.5-4 s; each run placed, spelled and R7-read once and its seatings
+   transposed (spelling and R7 read pitch classes and step sizes only) -- 0.5 s; the bitsets' readings cached per
+   part line an octave apart, the landing's spelling per placement an octave apart.
+3. *A MemoryError at 12 workers*: pass 1's pair arrays (predecessors x contents x words) -- a seat's contents in
+   chunks of 32; pass 2's best-first search grew without bound (147,061 heap entries after 3,000 pops on sinfonia C 4
+   bar 22): its bound was loose in the FIRST term alone (the checker's cost read lazily), so it had to enumerate every
+   path the bound under-priced, and with the rank below cost they are combinatorially many. Cure: every admitted
+   node read EXACTLY before the forward (one checker read a node; a node with a HARD fault leaves its bar), so the
+   first popped path is the optimum and a second is read only where the verify refuses -- peak 131 MB on the longest
+   piece.
+4. *An EMPTY episode the old engine walked* (fugue4 C 2 bar 10): the pessimistic spelling margin (Y1) read the
+   natural SIXTH as re-spellable in every key, so a landing's approach tone on E in a G-major slot "witnessed" the
+   walk's seat on E and refused all 400 landings. The ascending-sixth raise fires only in a minor key (in a major key
+   the raised seventh is the tonic): `weave_ep_nodes.respellable`, one helper both readers share.
+
+**The dry run** (`output/walk_time/construct/dry2`, the twelve captures, 12 workers, against S8.13.20's
+`gate/dry_c5b`): **104 of 104 episodes walk** (old 103: fugue4 C 4's dead episode now walks); **the verify's traced
+costs 166 -> 63** -- voice_crossing 37 -> 3, voice_unison 24 -> 3, exposed seconds 45 -> 2, metric parallels 30 -> 10,
+beat octaves 8 -> 9, parallel_perfect 22 -> 36 (the remainder: parallels inside run bars the uppers' optimum still
+pays, and a resting part's D013 link across the landing into the next span, traced as 8.14.4 states); no verify
+assertion; every episode the first walk and the first upper path (no path refused); the slowest episode 36 s (a
+9-bar sinfonia under 12-way load), the wall 170 s, the summed piece time 1,110 s against the old 710 s (registered
+"under 600 s": MISSED on the sum, met on the wall; under load a piece runs about 1.6x its time alone). Per piece, cost
+old -> new: fugue4 C 1-6 10->3, 10->9, 9->1, 24->5, 15->3, 20->3; sinfonia C 1-6 2->3, 34->8, 20->10, 12->15, 9->3, 1->0.
+
+**The four confirming composes** (`output/walk_time/construct/compose1`, the walk lit through the brief, four side
+by side; against S8.13.20's final lit composes): **0 checker ERRORS in every piece**.
+
+| | fugue4 C 1 | sinfonia C 2 | fugue4 Am 1 | sinfonia Am 1 |
+|---|---|---|---|---|
+| seconds, old -> new | 468 -> **120** | 301 -> 351 | 61 -> 80 | 80 -> **32** |
+| warnings, old -> new | 2 -> 10 (another subject plays) | 46 -> **19** | 15 -> **9** | 1 -> 5 |
+| the walk's own seconds | 66 | 164 | | |
+
+fugue4 C 1 loses no walked subject to R16 any more (five weaves refused, the sixth subject walked and accepted; the
+old engine discarded three walked subjects on R16): Q2 dissolves as registered -- the walk's register is its own line,
+no longer pushed a fourth under the uppers by ROOM and SPACING. Q1 dissolves: there is no budget. sinfonia C 2 is
+slower (its 12 episodes' walk 164 s against 99 s): the price of reading every admitted node exactly.
+
+#### 8.14.11 Bob, round 1 (blind, graded; one piece a genre) -- two BLOCKERs, one cause each, cured at the law
+
+**fugue4 C 1** (`construct/bob1/piece_A`): "the fugal plan is competent" -- one **BLOCKER, bar 15** (the bar-14
+episode's landing): the lander's A5 G#5 | G5 F5 | F5 E5 over the walk's E3 E4 G#3 B3 | E3 D3: on beat 2 the lander's
+G natural 5 is struck against the walk's G-sharp 3 -- "a plain wrong note" -- and its F5 over E3 "moves down to E5,
+but the bass has already moved to D3, so the 'resolution' is another ninth". FLAWs: entries landing on three-note
+clusters (17, 22, 27; the complex's own countersubjects, not the walk), bar 13's low entry, bars 23-24's rootless
+two-bass texture, bar 10's outer voices, bare two-part landing dissonances (21, 25, 29, 12, 32), bar 4, bar 26's
+octaves, held notes at 18 and 30, a false relation at 19, repeated-note scales in the episodes (8, 14, 15, 28, 29,
+32), the compass.
+
+**sinfonia C 2** (`construct/bob1/piece_B`): "competent music ... a real three-part fugue" -- one **BLOCKER, bar 67**
+(the bar-59 episode's landing, flute and bassoon alone): F5 over E3, then E5 over D3 -- parallel ninths -- then
+A5/B3 to G5/A3 -- parallel sevenths -- the G left by leap. FLAWs: the downbeat note-swap between the two upper parts
+(the runs' own material at its window's head: 5-8, 16-18, 25-26, 30-31, 34-35, 38-39, 42-47, 61-62), the flute
+sinking into the recorder's octave in seconds (46, 55, 59, 64, 66), the close's crossing (74-75, the final
+cadence's, not the walk's), few interior full cadences (the plan's), bar 33, bars 11 and 21.
+
+**The causes, read from the notes and the laws** (both BLOCKERs in a THINNED landing bar, two bare parts):
+1. **One mode a slot (fugue4 bar 15).** The slot at bar 15 beat 2 declares G raised (a forward-declared raise) with no
+   G-sharp in its chord. The lander's line spells G natural (the speller's descent exception); the walk is built
+   raised wherever the slot raises (`pitch_of`) and enters the speller already spelled, so the speller's ONE MODE A
+   SLOT suppression -- which would have lowered a drawn walk G to G natural beside the lander's -- never reaches it.
+   Spelled by the engine, the walk's G-sharp would MOVE: it is an unspelled note, and R3 (his ruling: the spelling
+   moves no note) is HARD. The old engine had the same hole (`unmoved` cannot see it: the walk is inert by
+   construction). **Cure** (`weave_ep_spelling.naturals`, the bitsets): a walk note sounding a raised natural refuses
+   every node sounding that natural, in any spelling, in its slot.
+2. **A resolution must resolve (both bars).** The treatment law (hard) exempts an upper non-chord tone that steps away
+   (an appoggiatura, a passing tone) and leaves the walk free off the beat on a chord tone -- so the step that
+   RESOLVES the dissonance can be struck against a new walk note a ninth or seventh from it. Three parts hide it; two
+   bare parts cannot. **Cure** (`weave_ep_sound`, the landing bar only, where S8.13.19 already sharpened the law): a
+   note stepping from a non-chord tone of its slot is judged against the walk note struck under it, on the beat or
+   off it -- a dissonance is treated only when it resolves onto a consonance.
+
+Fixtures (`tests/weave_ep_bits_test.py`): off the beat, `admit` refuses exactly the nodes whose resolution struck under
+the walk note is dissonant with it; a walk note sounding G-sharp over V refuses every landing sounding G natural
+there; `admit` on the beat is still the scalar treatment law plus the resolutions.
+
+**The FLAW causes logged, not this change** (way_of_working: a FLAW is fixed only as a cause recurring across
+seeds, and these are the material's or the plan's, not the walk's): the downbeat note-swap and the seconds between
+the upper parts are the certified complex's own windows at their heads (S8.13.2's runs, his ear approved the
+texture); the entries' clusters are the countersubjects'; the cadences are the plan's.
+
+**Measured after the two cures** (`construct/dry3`, the twelve captures; `construct/compose2`, the four composes):
+104 of 104 episodes walk, every one on its first walk and first upper path; the traced costs 166 (old) -> 63 (before)
+-> **74** (parallel_perfect 44, metric 12, beat octaves 9, unison 4, crossing 3, exposed 2: the two laws remove
+options, the optimum pays a little more); wall 156 s, summed 1,021 s. Composes, 0 checker ERRORS each: fugue4 C 1 113
+s (9 warnings), sinfonia C 2 330 s (20), fugue4 Am 1 74 s (10), sinfonia Am 1 29 s (5). Bob's two bars moved: fugue4
+bar 15's lander is D5 C5 | C5 B4 | B4 A4 | E4 over the same walk; sinfonia bar 67 is rebuilt.
+
+**Bob, round 2** (blind, fresh, the same two pieces composed after the cures, `construct/bob2`): **fugue4 C 1 -- PASS,
+no BLOCKER** ("competent music, and I would release it"); his top FLAW is the entries' unprepared clusters (the
+complex's countersubjects, bars 2-3, 5, 13, 17, 22, 27), then murky patches (9, 10, 23, 24, 28), the bald two-voice
+bars (8, 12, 15, 21, 25, 29, 32), hollow parallels (7, 31-33), middle-register crowding at entries (4, 30).
+**sinfonia C 2 -- PASS, no BLOCKER** ("competent music ... a properly built three-part fugue"); his top FLAW is the
+episodes' upper figure grinding in sevenths and ninths on the beat (the runs' own windows, as round 1 found), then the
+equally busy episode texture, few interior cadences (the plan's), the close's crossing (74-75), outer-voice passing
+parallels (35, 43), and a walk bar repeated verbatim in three episodes (14, 24, 47: the same harmony, the same best
+walk -- the walk reads no memory across episodes; logged as a FLAW cause to watch). **The change is released**; both
+pieces delivered to `d:\downloads\serenda\walk_construction_s814\` for his ear.
+
+**What remains for his word:** the walk stays DARK in the genres (lighting it is his call, on these times: fugue4 C 1
+113 s, sinfonia C 2 330 s lit); the S8.13 search engine is still in the tree behind `weave_walk_fill.CONSTRUCTION`
+-- its deletion is the next change, once he has heard these.
+
