@@ -23,7 +23,9 @@ Three row families:
                   `tHarmony` span's function and root degree.
   adagio_opening  one row per such Adagio's first `_OPENING_BARS` bars: harmony spans, struck chords per bar
                   and their sizes, support attacks per bar, runner onsets per bar, and the runner's gap
-                  above the support's top at every support attack (S6c.4 Q4: sounding = onset to MIDI gate).
+                  above the support's top at every support attack (S6c.4 Q4: sounding = onset to MIDI gate);
+                  and, by the study's `support` reading (toccata.md S6e), the inner parts' note value
+                  (`inner_value`) and the top line's arch (`runner_apex_at`, `runner_start_height`).
 
 The corpus stamp of the database read is written into the file (`corpus_stamp`), as every mined artefact
 carries one. Exit code 0 always.
@@ -36,6 +38,7 @@ import argparse
 import sqlite3
 import sys
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
@@ -43,7 +46,8 @@ import yaml
 from analysis.io.corpus_provenance import stamp_of, to_json
 from mine_cello_prelude_figures import load_sections, measure_section
 from toccata_measure import SECTIONS
-from toccata_t1_study import _CHORD_MIN, _DB, _OPENING_BARS, _cut, _movement_events, _tonic, passages
+from toccata_t1_study import (_CHORD_MIN, _DB, _OPENING_BARS, _cut, _movement_events, _tonic, inner_value, opening_notes,
+                              passages, runner_arch)
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OUT: Path = _REPO / "data" / "mined" / "toccata" / "t1.yaml"
@@ -118,6 +122,16 @@ def _per_bar(values: list[int], lo: int, hi: int) -> list[int]:
     return [counts[b] for b in range(lo, hi + 1)]
 
 
+def _texture(db: sqlite3.Connection, mid: int, lo: int, top: int, *, metre: str) -> dict:
+    """The support's inner-part value and the top line's arch (toccata.md S6e.4), by the study's own readings."""
+    num, den = (int(x) for x in metre.split("/"))
+    notes = opening_notes(db, mid, lo, top)
+    apex_at, start_height = runner_arch(notes, beat=Fraction(1, den), beats=num * (top - lo + 1))
+    value: Fraction = inner_value(notes)
+    return {"inner_value": f"{value.numerator}/{value.denominator}", "runner_apex_at": round(apex_at, 3),
+            "runner_start_height": round(start_height, 3)}
+
+
 def adagio_rows(db: sqlite3.Connection) -> list[dict]:
     rows: list[dict] = []
     for bwv, ordinal, lo, hi in _free_adagios():
@@ -143,7 +157,8 @@ def adagio_rows(db: sqlite3.Connection) -> list[dict]:
                      "struck_sizes": [len(e.pitches) for e in struck],
                      "support_attacks_per_bar": _per_bar([bar for _tick, bar in {(n[2], n[4]) for n in sup}], lo, top),
                      "runner_onsets_per_bar": _per_bar([n[4] for n in run], lo, top),
-                     "runner_gap": {"min": gaps[0], "median": gaps[len(gaps) // 2], "max": gaps[-1], "n": len(gaps)}})
+                     "runner_gap": {"min": gaps[0], "median": gaps[len(gaps) // 2], "max": gaps[-1], "n": len(gaps)},
+                     **_texture(db, mid, lo, top, metre=_metre_at(sections, lo))})
     return rows
 
 

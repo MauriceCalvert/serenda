@@ -10,14 +10,15 @@ from fractions import Fraction
 
 from common.artefact_gates import count, exact_keys
 from common.domain_sweep import LANDINGS, SWEEP_FAMILIES
-from planner.opening_witness_fields import parse_bars, parse_counts, parse_metre, parse_share
+from planner.opening_witness_fields import parse_bars, parse_counts, parse_metre, parse_share, parse_value
 
 _FREE_LINE_KEYS: frozenset[str] = frozenset({"work", "metre", "bars", "family", "currency", "compass", "apex_at",
                                              "nadir_at", "start_height", "end_height", "scale_runs", "harmony_spans"})
 _HANDOVER_KEYS: frozenset[str] = frozenset({"work", "metre", "at_bar", "into", "step", "start_function",
                                             "start_root_degree"})
 _ADAGIO_KEYS: frozenset[str] = frozenset({"work", "metre", "bars", "harmony_spans", "struck_per_bar", "struck_sizes",
-                                          "support_attacks_per_bar", "runner_onsets_per_bar", "runner_gap"})
+                                          "support_attacks_per_bar", "runner_onsets_per_bar", "runner_gap",
+                                          "inner_value", "runner_apex_at", "runner_start_height"})
 _FUNCTIONS: frozenset[str] = frozenset({"tonic", "predominant", "dominant"})
 _GAP_KEYS: frozenset[str] = frozenset({"min", "median", "max", "n"})
 _INTO_INNER: str = "inner"      # measured, never drawn: a landing on an inner member of the next chord
@@ -60,6 +61,9 @@ class AdagioRow:
     runner_onsets_per_bar: tuple[int, ...]
     runner_gap_min: int             # the runner's smallest gap above the support's sounding top (semitones)
     runner_gap_max: int             # ... and its largest
+    inner_value: Fraction           # the inner parts' median note value (S6e.4 item 4)
+    runner_apex_at: float           # the top line's apex, a share of the span
+    runner_start_height: float      # its first note's place in its compass
 
 
 def free_line_row(raw: object, *, source: str) -> FreeLineRow:
@@ -115,4 +119,8 @@ def adagio_row(raw: object, *, source: str) -> AdagioRow:
         f"{source}: the runner sounds above the support, so its gaps are positive and widen, got {gap_min}-{gap_max}")
     return AdagioRow(work=str(row["work"]), metre=parse_metre(row["metre"], source=f"{source}.metre"), bars=bars,
                      struck_per_bar=struck, struck_sizes=sizes,
-                     runner_onsets_per_bar=onsets, runner_gap_min=gap_min, runner_gap_max=gap_max)
+                     runner_onsets_per_bar=onsets, runner_gap_min=gap_min, runner_gap_max=gap_max,
+                     inner_value=parse_value(row["inner_value"], source=f"{source}.inner_value"),
+                     runner_apex_at=parse_share(row["runner_apex_at"], source=f"{source}.runner_apex_at"),
+                     runner_start_height=parse_share(row["runner_start_height"],
+                                                     source=f"{source}.runner_start_height"))

@@ -35,6 +35,7 @@ rebuilt. Exit code 0 always: a measurement.
 """
 
 import argparse
+import math
 import sqlite3
 import sys
 from collections import Counter, defaultdict
@@ -298,14 +299,123 @@ def adagio(db: sqlite3.Connection) -> None:
               f"in the first bars: {dict(counts)}")
 
 
+# The three Adagio openings that follow a FREE line (S6b): (BWV, movement, first bar).
+_AFTER_FREE: tuple[tuple[str, int, int], ...] = (("911", 1, 5), ("910", 1, 19), ("915", 1, 4))
+_GRAIN: Fraction = Fraction(1, 32)  # `support` samples the sounding stack every 32nd
+_STEP: int = 2                      # an inner part's move of at most this many semitones is a step
+_NOTES_SQL: str = ("SELECT n.actuator_ordinal, n.Offset, n.release_tick - n.onset_tick, n.midiNote, f.ppq "
+                   "FROM vNoteStrict n JOIN tMovement m ON m.ID = n.movement JOIN tFile f ON f.ID = m.file "
+                   "WHERE n.movement = ? AND n.bar BETWEEN ? AND ? AND n.junk_reason IS NULL ORDER BY n.onset_tick")
+# One sounding note of a texture: (onset, release, pitch, part), times in whole notes from the window's start.
+Sounding = tuple[Fraction, Fraction, int, int]
+
+
+def _support_profile(label: str, notes: list[Sounding], *, bar: Fraction, bars: int) -> None:
+    """The texture under the top line: how many notes sound, how many INNER notes (strictly between the lowest and
+    the highest), how often the parts below the top attack, how the inner parts move, and the gap from the top to
+    the next note down."""
+    samples: list[list[int]] = []
+    t: Fraction = Fraction(0)
+    while t < bars * bar:
+        samples.append(sorted({p for on, off, p, _a in notes if on <= t < off}))
+        t += _GRAIN
+    counts: Counter = Counter(min(max(len(s) - 2, 0), 3) for s in samples if s)
+    total: int = sum(counts.values())
+    gaps: list[int] = sorted(s[-1] - s[-2] for s in samples if len(s) >= 2)
+    below: list[Sounding] = [n for n in notes if any(m[0] <= n[0] < m[1] and m[2] > n[2] for m in notes)]
+    inner: list[Sounding] = [n for n in below if any(m[0] <= n[0] < m[1] and m[2] < n[2] for m in notes)]
+    moves: Counter = Counter()
+    for part in {n[3] for n in inner}:
+        line: list[int] = [n[2] for n in sorted(inner, key=lambda n: n[0]) if n[3] == part]
+        moves.update("held" if a == b else "step" if abs(a - b) <= _STEP else "leap" for a, b in zip(line, line[1:]))
+    lengths: list[Fraction] = sorted(n[1] - n[0] for n in inner)
+    print(f"{label}: sounding {sum(len(s) for s in samples) / max(len(samples), 1):.2f} notes on average; "
+          f"inner notes 0/1/2/3+ for {' / '.join(f'{counts[k] / total:.2f}' for k in range(4))} of the time; "
+          f"below-top attacks {len(below) / bars:.1f} a bar (inner {len(inner) / bars:.1f}); "
+          f"inner moves {dict(moves)}, median inner length {lengths[len(lengths) // 2] if lengths else '-'}; "
+          f"top-to-next gap median {gaps[len(gaps) // 2] if gaps else '-'} (range {gaps[0] if gaps else '-'}-"
+          f"{gaps[-1] if gaps else '-'})")
+
+
+def opening_notes(db: sqlite3.Connection, mid: int, first: int, last: int) -> list[Sounding]:
+    """The sounding notes of bars *first*..*last* of movement *mid*, times from the first note (onset to MIDI gate)."""
+    rows = db.execute(_NOTES_SQL, (mid, first, last)).fetchall()
+    origin: Fraction = Fraction(rows[0][1]).limit_denominator(1 << 12)
+    out: list[Sounding] = []
+    for actuator, offset, gate, pitch, ppq in rows:
+        on: Fraction = Fraction(offset).limit_denominator(1 << 12) - origin
+        out.append((on, on + Fraction(gate, 4 * ppq), pitch, actuator))
+    return out
+
+
+def inner_value(notes: list[Sounding]) -> Fraction:
+    """The INNER parts' note value: the median length of the notes attacked strictly between a lower and a higher
+    sounding note, as the power of two nearest it in log (toccata.md S6e.4 item 4)."""
+    inner: list[Fraction] = sorted(n[1] - n[0] for n in notes
+                                   if any(m[0] <= n[0] < m[1] and m[2] > n[2] for m in notes)
+                                   and any(m[0] <= n[0] < m[1] and m[2] < n[2] for m in notes))
+    assert inner, "the opening sounds no inner note: it has no support with inner parts to measure"
+    median: Fraction = inner[len(inner) // 2]
+    return min((Fraction(1, 2 ** k) for k in range(6)), key=lambda v: abs(math.log2(v / median)))
+
+
+def runner_arch(notes: list[Sounding], *, beat: Fraction, beats: int) -> tuple[float, float]:
+    """The top line's ARCH, read at every beat where at least two notes sound (a lone bass is no top line): where its
+    apex falls (share of the span, the first on a tie) and where its first note sits in its compass (0 at its lowest,
+    1 at its apex) -- the runner's planned contour (toccata.md S6e.4 item 5)."""
+    tops: list[tuple[int, int]] = []
+    for i in range(beats):
+        sounding: list[int] = [n[2] for n in notes if n[0] <= i * beat < n[1]]
+        if len(sounding) >= 2:
+            tops.append((i, max(sounding)))
+    assert len(tops) >= 2, "the opening's top line sounds over a support at fewer than two beats"
+    apex_beat, apex = max(tops, key=lambda t: (t[1], -t[0]))
+    low: int = min(p for _i, p in tops)
+    return apex_beat / beats, (tops[0][1] - low) / (apex - low) if apex > low else 0.0
+
+
+def support(db: sqlite3.Connection | None, *, note: Path | None, bars: tuple[int, int] | None) -> None:
+    """The three Adagio openings after a free line (`_AFTER_FREE`), their first `_OPENING_BARS` bars, measured by
+    `_support_profile`; with --note, the same measure of a composed piece's bars (--bars lo-hi)."""
+    if note is not None:
+        assert bars is not None, "--note needs --bars lo-hi, the composed piece's support bars"
+        rows = [line.split(",") for line in note.read_text(encoding="utf-8").splitlines()[1:] if line]
+        lo, hi = bars
+        start: Fraction = Fraction(lo - 1)  # a .note offset is in whole notes, and the composed piece is in 4/4
+        picked = [r for r in rows if lo <= int(r[4]) <= hi]
+        notes: list[Sounding] = [(Fraction(r[0]) - start, Fraction(r[0]) + Fraction(r[2]) - start, int(r[1]),
+                                  int(r[3])) for r in picked]
+        _support_profile(f"{note.name} b{lo}-{hi}", notes, bar=Fraction(1), bars=hi - lo + 1)
+        return
+    for bwv, ordinal, first in _AFTER_FREE:
+        mid, num, den = db.execute("SELECT ID, time_num, time_den FROM vMovement WHERE catalog_number = ? AND "
+                                   "ordinal = ?", (bwv, ordinal)).fetchone()
+        last: int = first + _OPENING_BARS - 1
+        notes = opening_notes(db, mid, first, last)
+        _support_profile(f"{bwv}/{ordinal} b{first}-{last} ({num}/{den})", notes, bar=Fraction(num, den),
+                         bars=_OPENING_BARS)
+        apex_at, start_height = runner_arch(notes, beat=Fraction(1, den), beats=num * _OPENING_BARS)
+        print(f"     inner value {inner_value(notes)}; the top line's apex at {apex_at:.2f} of the span, its first "
+              f"note at {start_height:.2f} of its compass")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("passages", "line", "chords", "adagio"))
+    parser.add_argument("report", choices=("passages", "line", "chords", "adagio", "support"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
+    parser.add_argument("--note", type=Path, default=None, help="support: a composed .note to measure instead")
+    parser.add_argument("--bars", type=str, default=None, help="support --note: the bars to read, lo-hi")
     args = parser.parse_args()
+    if args.report == "support" and args.note is not None:
+        lo, hi = (int(b) for b in args.bars.split("-"))
+        support(None, note=args.note, bars=(lo, hi))
+        return
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+    if args.report == "support":
+        support(db, note=None, bars=None)
+        return
     if args.report == "passages":
         for label, kind, organ, _mid, _key, section, lo, hi in passages(db):
             print(f"{label} {kind}{' ORGAN' if organ else ''} b{lo}-{hi} ({hi - lo + 1} bar(s), {section.num}/{section.den})")

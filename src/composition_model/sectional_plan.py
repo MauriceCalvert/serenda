@@ -33,6 +33,7 @@ from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, HarmonicSlo
 from common.domain_support import SupportDraw, SupportPlan
 from common.domain_sweep import LANDING_BASS, SweepDraw, SweepPlan
 from composition_model.device_schedule_sounding_roots import tail_roots
+from composition_model.sectional_inner import with_inner
 from planner.fixed_roots import FixedRoot
 from planner.half_bar_clock import half_bar_clock
 from planner.harmonic_grammar import OPEN_CLOSE
@@ -40,6 +41,7 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.opening_draw import draw_opening
 from planner.phrase_plan import plan_phrased_body
+from common.section_parts import section_parts
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
 from planner.support_plan import plan_support
@@ -130,8 +132,7 @@ def build_sections(
     total_bars: int, content_rng: RngSource, tracer: Tracer = NULL_TRACER,
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
     """The two section spans, stamped with their plans, and the grid over the whole piece."""
-    assert len(scoring.assignments) == 2, (
-        f"the free opening runs one line over a struck support: two parts, got {sorted(scoring.assignments)}")
+    roles = section_parts(scoring=scoring)
     sweep, support = opening_draws(brief=brief)
     body: int = min(c.bar - c.bars for c in cadences)
     assert body == sweep.bars + support.bars, (
@@ -142,8 +143,7 @@ def build_sections(
     groups: tuple[int, ...] = held_groups(bars=sweep.bars, spans=sweep.harmony_spans)
     roots = _roots(brief=brief, sweep=sweep, support=support, groups=groups, key_journey=key_journey,
                    cadences=cadences, content_rng=content_rng, tracer=tracer)
-    upper: int = max(scoring.assignments, key=lambda v: hand_range(scoring=scoring, voice=v)[1])
-    lower: int = next(v for v in scoring.assignments if v != upper)
+    upper, lower = roles.lead, roles.foundation
     first = FigurationSpec(start_bar=1, bars=sweep.bars, from_key=home, progression=roots[:sweep.bars],
                            figure_family=FIGURE_FAMILY_SWEEP)
     second = FigurationSpec(start_bar=sweep.bars + 1, bars=support.bars, from_key=home,
@@ -166,7 +166,10 @@ def build_sections(
         f"two-hand chord")
     plan: SupportPlan = plan_support(
         draw=support, grid=grid, start_bar=sweep.bars + 1, bar=bar, bass_floor=floor, bass_ceiling=hand[1] - reach,
-        reach=reach, max_simultaneous=scoring.voice_capability(lower).max_simultaneous, tonic_pc=parse_key(home)[0])
+        reach=reach, max_simultaneous=scoring.voice_capability(lower).max_simultaneous, tonic_pc=parse_key(home)[0],
+        with_members=not roles.inner)
+    plan = with_inner(plan=plan, roles=roles, grid=grid, brief=brief, scoring=scoring, end=body * bar, bar=bar,
+                      tracer=tracer)
     target: int = plan.strikes[0].bass
     tracer.trace_decision(
         f"L2s sections: sweep bars 1-{sweep.bars} ({sweep.witness}, {sweep.family}, held {groups}) -> support bars "

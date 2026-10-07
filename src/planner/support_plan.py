@@ -85,9 +85,10 @@ def _span_slots(*, grid: HarmonicGrid, start: Fraction, end: Fraction) -> list[H
 
 def plan_support(
     *, draw: SupportDraw, grid: HarmonicGrid, start_bar: int, bar: Fraction, bass_floor: int, bass_ceiling: int,
-    reach: int, max_simultaneous: int, tonic_pc: int,
+    reach: int, max_simultaneous: int, tonic_pc: int, with_members: bool,
 ) -> SupportPlan:
-    """The span's strikes and the runner's values (module docstring)."""
+    """The span's strikes and the runner's values (module docstring). *with_members* is False where the support has
+    inner parts (toccata.md S6e): the members are voices there (`planner.support_inner`), never notes in the bass's."""
     start: Fraction = (start_bar - 1) * bar
     end: Fraction = start + draw.bars * bar
     slots: list[HarmonicSlot] = _span_slots(grid=grid, start=start, end=end)
@@ -104,7 +105,7 @@ def plan_support(
         bass: int = bass_pitch(pc=pc, floor=bass_floor, ceiling=bass_ceiling,
                                near=strikes[-1].bass if strikes else None)
         members: tuple[int, ...] = ()
-        if chords_left[b]:
+        if chords_left[b] and with_members:
             size: int = sizes_by_bar[b][draw.struck_per_bar[b] - chords_left[b]]
             chords_left[b] -= 1
             before: tuple[int, ...] = next((s.members for s in reversed(strikes) if s.members), ())

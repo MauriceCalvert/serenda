@@ -13,7 +13,8 @@ from realizer.realize_support import certify
 
 _W = Fraction(1)
 _DRAW = SupportDraw(witness="W", bars=2, struck_per_bar=(2, 1), struck_sizes=(4, 4, 3),
-                    runner_onsets_per_bar=(4, 16), runner_gap_min=2, runner_gap_max=18)
+                    runner_onsets_per_bar=(4, 16), runner_gap_min=2, runner_gap_max=18,
+                    inner_value=Fraction(1, 8), runner_apex_at=0.44, runner_start_height=0.12)
 _I = dict(local_key="Cm", numeral="i", root_pc=0, chord_pcs=frozenset({0, 3, 7}))
 _V7 = dict(local_key="Cm", numeral="V7", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2, 5}),
            raised_natural_pcs=frozenset({10}))
@@ -29,7 +30,7 @@ def _grid():
 
 def _plan(**over):
     args = dict(draw=_DRAW, grid=_grid(), start_bar=1, bar=_W, bass_floor=41, bass_ceiling=55, reach=10,
-                max_simultaneous=3, tonic_pc=0)
+                max_simultaneous=3, tonic_pc=0, with_members=True)
     args.update(over)
     return plan_support(**args)
 
@@ -53,6 +54,12 @@ def check_chord_members_never_double_the_bass_and_stay_in_reach() -> None:
         assert len(strike.members) <= 2
 
 
+def check_a_support_with_inner_parts_strikes_no_members() -> None:
+    """S6e: where the support has inner parts its members are voices, never notes in the bass's voice."""
+    assert all(not s.members for s in _plan(with_members=False).strikes)
+    assert any(s.members for s in _plan().strikes)
+
+
 def check_the_third_comes_first() -> None:
     assert chord_members(slot=a_slot(**_I), bass=48, count=1, reach=10) == (51,)
 
@@ -71,7 +78,8 @@ def check_later_members_move_by_the_nearest_way() -> None:
 
 def _strikes() -> SupportPlan:
     return SupportPlan(draw=SupportDraw(witness="W", bars=1, struck_per_bar=(2,), struck_sizes=(4, 4),
-                                        runner_onsets_per_bar=(2,), runner_gap_min=2, runner_gap_max=18),
+                                        runner_onsets_per_bar=(2,), runner_gap_min=2, runner_gap_max=18,
+                                        inner_value=Fraction(1, 4), runner_apex_at=0.5, runner_start_height=0.0),
                        strikes=(Strike(onset=Fraction(0), duration=Fraction(1, 2), bass=48, members=(51, 55)),
                                 Strike(onset=Fraction(1, 2), duration=Fraction(1, 2), bass=43, members=(47, 53))),
                        values=(Fraction(1, 2),))

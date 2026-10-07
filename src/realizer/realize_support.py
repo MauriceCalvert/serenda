@@ -19,7 +19,9 @@ from fractions import Fraction
 from common.domain import FigurationSpec, HarmonicGrid, Scoring
 from common.domain_support import Strike, SupportPlan
 from emission.emit import RawVoices
+from common.section_parts import section_parts
 from realizer.line_steps import hand_range
+from realizer.realize_support_inner import realize_inner_support
 from realizer.realize_degree import degree_in_key
 from realizer.realize_ladder import degree_of_pos
 from realizer.support_runner import parallel_perfect, plan_runner
@@ -78,8 +80,10 @@ def realize_support(*, spec: FigurationSpec, grid: HarmonicGrid, scoring: Scorin
     assert plan is not None and spec.lead_part is not None, (
         f"the struck-support span at bar {spec.start_bar} carries no SupportPlan or runner part: the sectional plan "
         f"stamps both")
+    if plan.inner:
+        return realize_inner_support(spec=spec, grid=grid, scoring=scoring, metre=metre, tracer=tracer)
     runner_part: int = spec.lead_part
-    support_part: int = next(v for v in sorted(scoring.assignments) if v != runner_part)
+    support_part: int = section_parts(scoring=scoring).foundation
     bar: Fraction = bar_length(metre=metre)
     start: Fraction = (spec.start_bar - 1) * bar
     hand: tuple[int, int] = hand_range(scoring=scoring, voice=runner_part)

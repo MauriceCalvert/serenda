@@ -39,6 +39,9 @@ def check_a_bad_witness_path_is_refused(named: str) -> None:
     (lambda d: d["handover"][0].update(start_root_degree="b6"), "chromatic root"),
     (lambda d: d["handover"][0].update(step=0), "non-zero"),
     (lambda d: d["adagio_opening"][0].update(struck_sizes=[4]), "one size"),
+    (lambda d: d["adagio_opening"][0].update(inner_value="3/8"), "no note value"),
+    (lambda d: d["adagio_opening"][0].update(runner_apex_at=1.5), "share"),
+    (lambda d: d["adagio_opening"][0].pop("inner_value"), "keys"),
     (lambda d: d.update(extra=1), "keys"),
 ])
 def check_a_malformed_witness_file_is_refused(tmp_path: Path, mutate, match: str) -> None:

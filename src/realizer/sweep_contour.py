@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from common.domain import Scoring
 from common.domain_sweep import SweepPlan
+from common.section_parts import section_parts
 from realizer.line_steps import hand_range
 from tracer import NULL_TRACER, Tracer
 
@@ -39,8 +40,10 @@ def anchor(points: tuple[tuple[float, float], ...], share: float) -> float:
 
 
 def keyboard(*, scoring: Scoring) -> tuple[dict[int, tuple[int, int]], tuple[int, int]]:
-    """Each part's hand range (the hand rule reads it), and the tessitura band the contour is placed in."""
-    compasses = {voice: hand_range(scoring=scoring, voice=voice) for voice in sorted(scoring.assignments)}
+    """Each OUTER part's hand range (the hand rule reads it), and the tessitura band the contour is placed in. The
+    sweep runs in the two hand-bound outer parts only (toccata.md S6e.4 item 2): an inner part either hand may play
+    rides the whole keyboard and would take every run."""
+    compasses = {voice: hand_range(scoring=scoring, voice=voice) for voice in section_parts(scoring=scoring).outer}
     band: tuple[int, int] = (
         min(scoring.assignments[v].tessitura_low or compasses[v][0] for v in compasses),
         max(scoring.assignments[v].tessitura_high or compasses[v][1] for v in compasses))

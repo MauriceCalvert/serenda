@@ -1,0 +1,108 @@
+"""The toccata's support with inner parts under his 2026-10-07 rulings (docs/Tier3_Design/toccata.md S6e, S6f):
+the parts' roles (common.section_parts), the support's cost
+(realizer.support_cost) and the inner parts' costs and walk (planner.support_inner). Each rule ships the input it
+must refuse or price."""
+from __future__ import annotations
+
+from fractions import Fraction
+
+import pytest
+
+
+from common.domain_scoring import Scoring
+from common.domain_support import InnerLine, Strike
+from common.formation_load import load_formation
+from common.section_parts import section_parts
+from common.testing.dto_builders import a_instrument, a_slot
+from planner.support_inner import InnerRequest, head_cost, walk
+from playability.playability_body_reach import body_reach
+from playability.playability_hand_reach import ReachBody
+from realizer.support_cost import support_cost
+
+_W = Fraction(1)
+_H = Fraction(1, 2)
+_BODY = ReachBody(name="keyboard", voices=(0, 1, 2, 3), reach=body_reach(instrument="harpsichord", hand_span=12))
+_I = dict(local_key="D", numeral="I", root_pc=2, chord_pcs=frozenset({2, 6, 9}))
+_V = dict(local_key="Dm", numeral="V", function="D", root_pc=9, chord_pcs=frozenset({9, 1, 4}),
+          raised_natural_pcs=frozenset({0}))
+
+
+def check_the_roles_come_from_the_formation() -> None:
+    four = Scoring(assignments={i: a_instrument() for i in range(4)}, formation=load_formation("keyboard_4_hands"))
+    roles = section_parts(scoring=four)
+    assert (roles.lead, roles.inner, roles.foundation) == (0, (1, 2), 3) and roles.outer == (0, 3)
+    two = Scoring(assignments={i: a_instrument() for i in range(2)}, formation=load_formation("keyboard_2"))
+    assert section_parts(scoring=two).inner == ()
+
+
+def check_a_scoring_without_a_formation_is_refused() -> None:
+    with pytest.raises(AssertionError, match="formation"):
+        section_parts(scoring=Scoring(assignments={0: a_instrument(), 1: a_instrument()}))
+
+
+def _lines(*parts: list[tuple[Fraction, Fraction, int]]) -> dict[int, list[tuple[Fraction, Fraction, int]]]:
+    return dict(enumerate(parts))
+
+
+def check_parallels_are_a_cost_never_a_refusal() -> None:
+    """Parallel fifths between two parts (D4/G3 -> E4/A3) cost; they are never refused."""
+    fifths = _lines([(Fraction(0), _H, 62), (_H, _H, 64)], [(Fraction(0), _H, 55), (_H, _H, 57)])
+    contrary = _lines([(Fraction(0), _H, 62), (_H, _H, 64)], [(Fraction(0), _H, 55), (_H, _H, 52)])
+    assert support_cost(fifths, body=_BODY, metre=(4, 4)) >= 1
+    assert support_cost(contrary, body=_BODY, metre=(4, 4)) == 0
+
+
+def check_a_moment_the_hands_cannot_hold_fails_hard() -> None:
+    """Five notes spread over four octaves cannot be held by two hands of span 12: refused, not priced."""
+    wide = _lines([(Fraction(0), _W, 36)], [(Fraction(0), _W, 52)], [(Fraction(0), _W, 64)], [(Fraction(0), _W, 76)])
+    assert support_cost(wide, body=_BODY, metre=(4, 4)) is None
+    near = _lines([(Fraction(0), _W, 50)], [(Fraction(0), _W, 57)], [(Fraction(0), _W, 66)])
+    assert support_cost(near, body=_BODY, metre=(4, 4)) == 0
+    assert support_cost(near, body=_BODY, metre=(4, 4), held_with=[(Fraction(0), _W, 88)]) is None, (
+        "the runner's floor note is part of the reach (S6f.1)")
+
+
+def _request(*slots, bass: tuple[int, ...] = (50, 50)) -> InnerRequest:
+    strikes = tuple(Strike(onset=i * _W, duration=_W, bass=b, members=()) for i, b in enumerate(bass))
+    return InnerRequest(strikes=strikes, slots=tuple(a_slot(start=i * _W, end=(i + 1) * _W, **s)
+                                                     for i, s in enumerate(slots)),
+                        following=None, parts=(1, 2), homes=(66, 57), bass_part=3, value=Fraction(1, 8),
+                        runner_gap=3, bar=_W, key="D", body=_BODY, metre=(4, 4), witness="W")
+
+
+def check_a_complete_triad_in_order_costs_nothing() -> None:
+    assert head_cost(_request(_I, _I), k=0, h=(66, 57), prev=None) == 0       # F#4 over A3 over D3
+
+
+def check_crossing_a_missing_third_and_a_holding_leap_each_cost_one() -> None:
+    r = _request(_I, _I)
+    assert head_cost(r, k=0, h=(57, 62), prev=None) == 2, "alto under tenor (a crossing), no F# (the third missing)"
+    assert head_cost(r, k=1, h=(78, 57), prev=(66, 57)) == 1, "the alto leaps an octave (F#4-F#5): beyond a fourth"
+    assert head_cost(r, k=1, h=(69, 54), prev=(66, 57)) == 0, "a third is no leap; the tenor walks (never priced here)"
+
+
+def check_a_head_under_the_bass_costs_a_unit_a_beat() -> None:
+    """A tenor under the bass for a whole-bar strike is heard as the bass for four beats: four units (S6f.6)."""
+    r = _request(_I, _I)
+    assert head_cost(r, k=0, h=(66, 45), prev=None) == 4 + 0, "A2 under the D3 bass for a 4/4 bar"
+
+
+def check_the_raised_third_over_v_costs_in_an_inner_part() -> None:
+    """V in D minor: C# is the runner's -- an inner part may take it, at a cost."""
+    r = _request(_V, _V, bass=(45, 45))
+    assert head_cost(r, k=0, h=(61, 52), prev=None) == 1
+    assert head_cost(r, k=0, h=(64, 57), prev=None) == 0, "no third required where it is raised"
+
+
+def check_a_walk_never_restates_its_previous_slot() -> None:
+    """The walking part over two slots: refused only where every path restates the slot before (a literal repeat)."""
+    r = _request(_I, _I)
+    first = walk(r, k=0, head=57, nxt=57, below=50, above=66, before=())
+    assert first is not None and len(first[0]) == 8
+    again = walk(r, k=0, head=57, nxt=57, below=50, above=66, before=tuple(p for _o, _d, p in first[0]))
+    assert again is not None and again[0] != first[0]
+
+
+def check_an_inner_line_refuses_overlapping_notes() -> None:
+    with pytest.raises(AssertionError, match="overlap"):
+        InnerLine(part=1, notes=((Fraction(0), _W, 60), (_H, _H, 62)))

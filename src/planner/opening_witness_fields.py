@@ -4,6 +4,8 @@ share, a list of counts -- each validated, refused naming the row and the key. S
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from common.artefact_gates import count, number
 
 
@@ -23,6 +25,16 @@ def parse_bars(raw: object, *, source: str) -> int:
 def parse_share(raw: object, *, source: str) -> float:
     value: float = number(raw=raw, source=source)
     assert 0.0 <= value <= 1.0, f"{source}: a share in [0, 1], got {value}"
+    return value
+
+
+def parse_value(raw: object, *, source: str) -> Fraction:
+    """A note value written 'n/d' (a whole note is '1/1'), refused unless it is a power-of-two fraction of a whole."""
+    assert isinstance(raw, str) and raw.count("/") == 1 and all(x.isdigit() for x in raw.split("/")), (
+        f"{source}: a note value reads 'n/d', got {raw!r}")
+    value: Fraction = Fraction(raw)
+    assert value.numerator == 1 and value.denominator & (value.denominator - 1) == 0, (
+        f"{source}: {raw!r} is no note value (1/1, 1/2, 1/4, ...)")
     return value
 
 

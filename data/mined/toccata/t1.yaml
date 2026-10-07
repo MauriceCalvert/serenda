@@ -150,6 +150,9 @@ adagio_opening:
     median: 7
     max: 10
     n: 18
+  inner_value: 1/4
+  runner_apex_at: 0.5
+  runner_start_height: 0.0
 - work: BWV 911/1
   metre: 4/4
   bars:
@@ -179,6 +182,9 @@ adagio_opening:
     median: 11
     max: 18
     n: 26
+  inner_value: 1/8
+  runner_apex_at: 0.438
+  runner_start_height: 0.125
 - work: BWV 915/1
   metre: 3/2
   bars:
@@ -211,3 +217,6 @@ adagio_opening:
     median: 5
     max: 9
     n: 14
+  inner_value: 1/2
+  runner_apex_at: 0.083
+  runner_start_height: 1.0

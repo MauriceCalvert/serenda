@@ -967,6 +967,16 @@ against it, the gap either pins the runner in the tenor (crowding, noodling: rou
 two octaves clear of its chord (the hollow climax of round 1). Per `way_of_working.md` (one failed attempt at a wall:
 record it and move on) the lane stops here, the change unreleased: **no audition render was delivered**. **On the operator's request (2026-10-07, "render the current seeds anyway") the five seeds were rendered regardless, to `d:\downloads\serenda\toccata_{Cm_1000,Dm_1002,D_1004,Gm_1005,Am_1008}`, unreleased by Bob, for his ear.**
 
+**His ear on the five renders (2026-10-07):** *"they start with a solo riff, which works when it's fast enough, but
+the development afterwards is weak and lacks body. toccata_D_1004 is the best."* Read against the draws (traces):
+- **The free line passes when fast.** D/1004 and Dm/1002 drew 911's row: a scale sweep in 32nds, 4 bars. Cm/1000,
+  Gm/1005 and Am/1008 drew 913's: a broken-chord sweep in 16ths, 6 bars. The sweep is KEPT; whether the slower 16th
+  broken-chord line is what failed "fast enough" is read before the 913 row is drawn again.
+- **"Weak and lacks body" is the Adagio opening** after it: the structural wall of item 1, confirmed by ear. T1's
+  support is one left-hand voice in the bass; Bach's carries inner parts.
+- **D/1004 (911 sweep + 911 Adagio row, `--home-key D --affect Majestaet`) is his reference:** it is re-composed
+  and compared first, and its free line stays unchanged.
+
 **What T1 needs next (design work, not a patch):**
 1. **The Adagio's support with inner parts** -- Bach's opening support is two or three voices (S6d.4: 911's
    texture), not one hand; the runner's window is then measured against the inner part, as Bach's 58/58 is. This is
@@ -979,6 +989,497 @@ record it and move on) the lane stops here, the change unreleased: **no audition
    with it.
 4. **The close after a sectional body** -- the engine's retrieved final rendered per line under the toccata's drawn
    part homes collides and loses its bass; whether that is the toccata's homes or the engine's, it is read before T3.
+
+## 6e. The Adagio with body (2026-10-07): the support as voices, the runner above them
+
+**Verdict.** The operator's "weak and lacks body" is the support having no inner parts. Bach's three openings sound the
+bass plus one or two INNER PARTS that are lines, attacking 4-5 times a bar between them, with the runner above them.
+T1's support is a bass with occasional chord members in its own voice, attacking about once a bar, so the runner sits
+in the tenor over nothing (the wall of S6d.7). T1 therefore goes to four parts: runner, alto, tenor and bass. The
+members become voices, the runner is measured against the alto, and its beats land on chord tones under a planned apex.
+
+### 6e.1 The study (2026-10-07)
+
+Reproduce: `.venv\Scripts\python.exe tools\toccata_t1_study.py support --db <canonical.db>`. For a composed piece, add
+`--note <piece.note> --bars lo-hi`. It samples the sounding stack every 32nd (onset to MIDI gate) and counts:
+- the notes under the top;
+- the INNER notes, strictly between the lowest and the highest;
+- how the inner parts move;
+- the gap from the top to the next note down.
+
+| | 911/1 b5-8 | 910/1 b19-22 | 915/1 b4-7 (3/2) | T1 D/1004 b5-8 | T1 Dm/1002 b5-8 | T1 Cm/1000 b7-10 |
+|---|---|---|---|---|---|---|
+| attacks under the top, a bar (inner) | 11.0 (4.8) | 7.5 (3.8) | 5.8 (5.0) | 2.2 (1.0) | 2.5 (1.0) | 2.2 (0.8) |
+| inner moves: step / held / leap | 9 / 0 / 7 | 9 / 3 / 1 | 13 / 1 / 4 | 1 / 0 / 2 | 0 / 0 / 3 | 0 / 0 / 2 |
+| median inner note | 1/8 | 1/4 | 1/2 | 1 | 1/2 | 1/2 |
+| top to the next note down, median (range) | 9 (2-19) | 6 (2-15) | 5 (2-17) | 10 (3-17) | 13 (5-19) | 12 (5-19) |
+
+**The texture, read note by note** (`vNoteStrict`):
+- **911 b5-8:**
+  - the bass C3 is held a bar and a half;
+  - a tenor walks by step in eighths (D♯3 E3 F3 G♯3; G♯3 G3 F3);
+  - an alto holds (C4 for a half; D4 with B4 for a half);
+  - the runner moves above them;
+  - five-note strikes fall at b6 beat 3 and b8 beat 1.
+- **910 b19-22:**
+  - four parts move in quarters;
+  - an inner part re-strikes its common tone and steps (C♯4 C♯4 C♯4 C4 | B3 A♯3 B3 C♯4 | B3 A3 G♯3);
+  - the bass moves in halves and quarters;
+  - the top is a slow, ornamented line.
+- **915 b4-7:**
+  - a pedal G2 is held a bar;
+  - two inner parts hold halves and move by step at the harmony change (A♯3 held over E3, G3, F3);
+  - the runner sits a fourth to a sixth above them.
+
+The beat heads and the apex come from a beat-by-beat read of the top note against `tHarmony`.
+
+**The rules (n/n):**
+1. **The support is the bass plus one or two inner parts that are LINES** (3/3).
+2. **The inner parts hold or step.** Of 47 moves, 31 are steps, 4 are held and 12 are leaps.
+3. **They attack 3.8-5.0 times a bar between them** (3/3). T1's support attacks 0.8-1.0 times a bar.
+4. **The runner sits over the inner parts,** a median 5-9 semitones above the next note down (3/3). T1's runner sits
+   10-13 above a bare bass: in the tenor, because nothing sounds between.
+5. **The runner's beats are chord tones.** The top note at the beat belongs to the `tHarmony` chord at 30/38 beats
+   (911 10/13, 910 12/13, 915 8/12). Its apex falls near the middle of the four bars in the two 4/4 openings (911 at
+   0.44 of the span, 910 at 0.50) and at the start in 915 (0.08).
+
+### 6e.2 The design
+
+**Parts.** The genre goes to four parts on `harpsichord4_hands`. Its formation, `keyboard_4_hands`, puts the soprano on
+the right hand, the alto and the tenor on either hand and the bass on the left, with a hand span of 12. The parts are
+read in REGISTER ORDER, the consort's indices top first:
+- the first part is the runner (the lead);
+- the last part is the bass;
+- the parts between are the inner parts.
+
+The Form therefore works at any part count from 2 (no inner part, T1 as built), and the genre's `voice_count` decides.
+
+**The sweep is untouched.** It runs in the two outer parts, the hand-bound ones, as it does now, and
+`sweep_contour.keyboard` reads those two parts only. The inner parts rest through the sweep. They enter at the Adagio's
+first strike: Bach's support enters with the landing or half a beat after it (S6b rule 2).
+
+**The strikes** (plan time, `planner.support_plan`). There is one strike per harmony slot, and the bass is unchanged.
+Every strike sounds the inner parts with the bass. Their HEADS are chosen together, one strike at a time:
+- **Pitch classes.** The heads take the slot's triad: root, third and fifth. Three exclusions:
+  - never the slot's seventh: held unprepared it is round 2's fault, and suspensions are T2's (S6b rule 5);
+  - never a raised natural: the leading tone is the runner's to state and resolve;
+  - never the natural of a pitch class the next slot raises: that is the false relation of S6d.6.
+- **Doubling.** The root may double the bass's class: Bach doubles the root first (S6a). Two parts never take one key
+  (one key per pitch, `playability_hand_reach._one_key_twice`).
+- **Order and spacing.** Bass < tenor < alto. The alto sits at most 12 above the tenor. The tenor sits at most the
+  body's hand span (12) above the bass, so the left hand can hold the bass and the tenor.
+- **The first strike** is in close position above the bass: the member nearest above it, then the next, the third
+  first.
+- **Each later strike** takes the heads nearest the previous ones: the least total motion, keeping a common tone.
+  Two refusals apply:
+  - no parallel fifth or octave between any two of the three support parts;
+  - the triad stays complete among them unless its third is raised. V's third is the runner's (below).
+
+This is the member rule (`chord_members`) widened. A member was a candidate note in the bass's voice; it is now one note
+per inner part. The members-in-the-bass's-voice path retires, because its members are now voices. The certification of
+S6d.3 becomes the runner's floor (below), so a planned head is never dropped. An inner part that loses a note would rest.
+
+**Between strikes** (plan time). An inner part holds its head to the next strike. Where the next head is a third away
+(two scale steps), the part holds for all but the last INNER VALUE and passes through the scale step between them in
+that value: 911's tenor, 910's B3 A♯3 B3. A passing note that would make a parallel fifth or octave against another
+support part is not taken: the part holds and moves at the strike.
+
+The inner value is mined per Adagio row as `inner_value` (`tools/mine_toccata_openings.py`, by the study's `support`
+reading): the median inner note, a quarter in 910 and an eighth in 911.
+
+**The runner's window** (the wall, settled). The window is measured from the support's sounding TOP, which is now the
+alto, by the drawn row's gaps (910: 2-10; 911: 3-18), as Bach's are measured. Where the left hand cannot hold the bass
+to the alto (alto − bass > 12), the right hand holds the alto under the runner. There, the window's ceiling is at most
+alto + 12. The width rule of `SupportPlan.window` (widening over a lone bass) retires with the lone bass.
+
+**The runner** (S6d.7 item 2):
+- **Value.** It runs in the row's one value, unchanged.
+- **Beat heads.** Every BEAT's first note is a chord tone of its slot (rule 5). The notes between walk by step through
+  the slot's scale into the next beat's first note (`step_paths`, spare moves turned), as the slot paths walk now.
+  The path's unit becomes the beat instead of the slot.
+- **The dominant.** Over a slot whose third is raised (V in minor), the slot's first note is that third where the
+  window holds it, so the dominant sounds whole: the inner parts leave the third to the runner.
+- **An arch with a planned apex.** The beat heads aim at a contour:
+  - it starts in the lower third of the window at the first beat;
+  - it rises to the apex, at the drawn row's `runner_apex_at` share (mined: 911 0.44, 910 0.50), at the top of that
+    beat's window;
+  - it falls to the last window's middle, where the close is seated.
+
+  Each beat head is the chord tone nearest the contour, and never the previous beat head (rounds 3-4: "wriggles in
+  place").
+- **Refused**, as now and now against every support part: a parallel fifth or octave with the bass, tenor or alto on
+  any pair the checker reads; a false relation into the next strike.
+
+**The close.** The final is drawn at the scoring's voice count, now four (`final_cadence_request`). `seat_close` seats
+the inner parts toward their last heads beside the runner and the bass. The close stays an audition frame, and its
+faults are the engine's (inherited).
+
+**Not done here (named, not hidden):**
+- **The hand-over stutter** (S6d.7 item 3) is in D/1004's own hand change, at b2-3: the right hand plays C♯4 B3 A3 and
+  the left hand enters B3 C♯4 B3 A3. The operator keeps D/1004's line unchanged, and the fix moves it, so it waits on
+  his word.
+- **The 913 row and "fast enough".** The three seeds he did not single out drew 913's broken-chord line in 16ths. At
+  the genre's one tempo, that is half the note rate of 911's 32nds. Bach notates 913 in 16ths under its own tempo,
+  which the corpus does not record. Whether the 913 row should run at the 32nd is his ear's call; the seeds drawing it
+  are delivered as they are.
+- **Also not here:** the figure vocabulary (S6d.7 item 3), T2's suspensions, and 3/2 (915's row stays refused by
+  metre).
+
+### 6e.3 Prediction (D/1004 first, then the other four seeds)
+
+- **D/1004 bars 1-4 are identical to the delivered render,** note for note. The sweep's parts, compasses, band and draws
+  are unchanged. The four-part final can change only the tail roots, the last two bars of the support.
+- **The Adagio** is bars 5-8 on the 911 seeds and 7-10 on the 913 seeds:
+  - the bass is as before, except where the four-part final changes the tail prep (traced);
+  - the alto and the tenor strike with every bass strike, twice a bar, hold, and pass where a head moves a third;
+  - inner attacks run about 4-6 a bar, and attacks under the top about 6-8 (Bach 5.8-11, by the `support --note`
+    reading);
+  - the runner sits above the alto, its lowest note at least alto + `gap_min`, so its register rises by about a sixth
+    (D/1004: from A3-G♯4 to about E4-D6);
+  - every beat head is a chord tone, with one apex near 0.44 of the span.
+- **Checker errors 0.**
+- **Must NOT appear:**
+  - a parallel perfect between any two of the four parts in the Adagio;
+  - voice crossing, or one key struck for two parts;
+  - a hand-reach warning in the Adagio;
+  - an inner seventh or an inner raised natural;
+  - a runner note within a whole tone of the alto.
+- **What moves:** the Adagio (about 80 notes a seed) and the close; on D/1004, nothing of the sweep. A listener named
+  the fault, so E011's 2% bar does not apply.
+- **Hard stops** (`way_of_working.md`): a surprise, a follow-on fault, a second recompose of the same change.
+
+### 6e.4 The critique (one round, one critic: one FATAL, nine MAJORs), folded
+
+Where this section and 6e.2 differ, this section governs.
+
+**F1: the close seat does not exist at four parts.** `line_sources.yaml` renders a close of 3 or 4 lines per line
+(`actuator_voices`: `seat: per_line`, `floor_walk: false`). `cadence_gesture_render.render_retrieved` seats each line
+at the formation's drawn part HOME, and ignores `gather_target` (beyond requiring it to name every part) and
+`body_floor`. Folded:
+- At four parts the close is the engine's per-line close, seated at `keyboard_4_hands`'s homes as fugue4's is.
+- `seat_close` keeps its two-part seat for a `landing_frame` close, and states every part's target for the per-line
+  row.
+- The INNER parts are aimed at the same homes: the first strike seats the tenor and the alto nearest the tenor and alto
+  homes (56-61, 64-68), not in close position over the bass. The Adagio and the close then sit in one register, and the
+  low cluster over a D3 bass is gone (critique minor 11).
+
+**Majors, folded:**
+1. **Parts by the formation, never by pitch or index order.**
+   - The runner is the formation's first part.
+   - The bass is its foundation (`Formation.foundation()`).
+   - The inner parts are the rest of the body order.
+   - Every `next(v for v in ... if v != upper)` and the two-part assert in `sectional_plan`, `sectional_close` and
+     `realize_support` read these three roles.
+   - The bass's reach stays its own hand's (10, `_hand_reach` on the left-hand-bound bass), so the bass ceiling and
+     the landing target do not move.
+2. **The sweep reads the outer parts only** (`sweep_contour.keyboard` and `realize_sweep`). This is required, not
+   optional: a hand-free part's range is the union 29-89, which fits every run. The miner re-run must leave the
+   `free_line` and `handover` rows byte-identical; it is diffed before use.
+3. **The triad may be incomplete:** the root doubled and the fifth omitted, as 911 b5 doubles C. The heads must sound
+   the third unless it is raised (V's third is the runner's). The fifth is optional, so the inner pair is not
+   locked in thirds over a fifth.
+4. **911's texture: the TENOR WALKS, the ALTO HOLDS.**
+   - The alto holds its head through the slot. A common tone across a strike is TIED, not re-struck (round 3's
+     re-struck D5).
+   - The tenor moves at the row's `inner_value`. Each slot it plays `slot / inner_value` notes: the head, then a walk
+     by step into the next head, which is the chord tone about that many steps away. This is the runner's rule at the
+     tenor's rate: 911's tenor walks D♯3-E3-F3-G♯3 in eighths.
+   - Where the inner value is the slot or longer (915's halves), the tenor holds like the alto.
+   - *Corrected at the first compose (D/1004, 2026-10-07).* Built as "hold the head, pass at the slot's end", the
+     walk was bounded by the bass and the alto, and on whole-bar slots it held for most of the bar. The alto, tying
+     every common tone, sounded twice in four bars. The texture gave 4.25 attacks a bar under the runner, against the
+     predicted 10-12. Two rules replace that:
+     - **The tenor walks the whole slot.** It plays one note every inner value, by step and turning where it has notes
+       to spare (`scale_ways`, the runner's own path rule), from its head into the next head. It never restates the
+       previous slot's notes, which would be a literal repeat.
+     - **A holding part ties a common tone inside a bar and re-strikes it at the bar line.** Bach re-strikes 915's
+       pedal G2 every bar (4/4), and 910 re-strikes its inner C♯4.
+   - Predicted attacks under the top: bass 2 + tenor 8 + alto up to 2 for the 911 row (Bach 11.0); bass 2 + tenor 4 +
+     alto up to 2 for the 910 row (Bach 7.5).
+   - The tenor's passing notes are never a raised natural (a doubled leading tone against the runner): where a step
+     needs one, the tenor takes the next path.
+5. **Beat heads only where a beat has two or more runner notes;** otherwise the slot heads stand (910's quarters
+   would make every note a chord tone).
+   - A beat head is a TRIAD tone, never the seventh. A running line leaves every head by step, so no seventh is left
+     unresolved by a leap.
+   - Over a raised third (V in minor), the third at the slot head is REQUIRED, not "where the window holds it". Every
+     window is at least an octave wide (both rows' gap spans: 910's 2-10, 911's 3-18), so it holds one; an assert
+     states it.
+   - Each head is the chord tone nearest the arch's contour, and it is never the head before it nor the one before
+     that (the sweep's anti-rocking rule, S6d.6). *Corrected at the first compose (D/1004, 2026-10-07):* the fold had
+     let a head repeat where it was the nearest tone. The contour rises under a semitone a beat, so the same head
+     stood for whole bars, and the runner looped one beat's figure three times a bar (`literal_repeat`, b6-8). S6e.2's
+     original rule was right.
+6. **The runner plans its heads by bounded backtracking** over the span's heads (candidates in contour order, a
+   bounded number per head), so a dead end re-plans the head before it instead of asserting. The refusal, when every
+   branch fails, names every support part it was tested against.
+7. **One parallel authority.** The runner and the tenor test a candidate path with the checker's own predicates,
+   `find_pair_parallels` (D013), `find_pair_beat_octaves` and `find_pair_metric_parallels`, against every other part's
+   notes, never a private copy. `support_runner.parallel_perfect` stays for the two-part member certification it
+   serves.
+8. **One reach authority.** Every runner and tenor note is tested with the sounding support through
+   `playability_body_reach.body_can_hold` at `body_reach(harpsichord, hand_span)`, the predicate the checker's
+   `hand_reach` and the close seat read. The hand-written "alto + 12" ceiling and spacing limits are dropped. Order
+   (bass < tenor < alto < runner) and "one key, one part" stay as rules.
+9. **Additive.** The two-part path stays exactly as built:
+   - a Form with no inner part plans members in the bass's voice;
+   - they are certified (`certify`);
+   - the window widens over a lone bass.
+   So `struck_per_bar`, `struck_sizes` and `max_simultaneous` keep their reader. The inner-part path is NEW modules
+   beside it (`planner/support_inner.py`, `realizer/support_beats.py`), within M008's caps. With inner parts the
+   strikes carry no members, and nothing is planned to be dropped.
+
+**Minors, folded:** the runner's window floor is the alto's highest pitch across the strike. The arch's start is
+mined per row (`runner_start_height`, beside `runner_apex_at` and `inner_value`), never a literal. The inner parts rest
+through the sweep (the engraver writes the rests). `toccata_sweep_test`'s two-part fixtures stay, and a four-part
+fixture is added.
+
+**The prediction (6e.3) stands,** with the fold's numbers: on D/1004 bars 5-8, attacks under the top about 10-12 a
+bar. On the 910-row seeds about 6-8.
+
+### 6e.5 Verification (2026-10-07): two composes of D/1004, and the hard stop
+
+The build is in the worktree and uncommitted:
+- the parts' roles (`planner/section_parts.py`);
+- the inner parts (`planner/support_inner.py`, `support_inner_search.py`, `composition_model/sectional_inner.py`);
+- the runner over them (`realizer/support_beats.py`, `support_beats_search.py`, `realize_support_inner.py`);
+- the shared clean test (`realizer/support_clean.py`);
+- the mined `inner_value`, `runner_apex_at` and `runner_start_height`;
+- four parts in `toccata.yaml`.
+
+**Compose 1** (0 surprises in the sweep, two in the Adagio):
+- **The sweep is note-for-note the delivered D/1004.** The bass moved from part 1 to part 3, and its pitches and
+  times are unchanged, as predicted.
+- **The runner looped a beat** (3 `literal_repeat` errors, b6-8). The head rule let a head repeat; corrected in 6e.4
+  item 5 (S6e.2's own rule restored).
+- **The texture missed the prediction:** 4.25 attacks a bar under the runner against 10-12. The tenor held, then
+  passed only at the slot's end. The alto tied every common tone into two-bar notes. Corrected in 6e.4 item 4: the
+  tenor walks the whole slot, and a holding part re-strikes at the bar line.
+
+**Compose 2: refused at the runner.** No runner fitted, after 6,032 segments against a budget of 6,000. Read off the
+trace:
+- **The tenor now walks** (25 notes in four bars, 54-64), and the inner search succeeded.
+- **The alto leapt to buy a clean vertical.** It sounded 66 66 76 73. At b7 (V/V over E3) its near tones were both
+  refused:
+  - E4 (64) by the walking tenor, which reaches 64 there;
+  - B4 (71) by parallel fifths with the bass (F♯4/B2 → B4/E3).
+  The search took E5 (76), a leap of a seventh, because nothing bounds a holding part's move.
+- **The runner had no room.** Its window over b7 became 79-84, five semitones under the planning ceiling, with the
+  raised third (G♯5) required at the strike. The runner search ran out.
+
+**The hard stop** (`way_of_working.md`): the second recompose of this change, and a follow-on fault (the walking tenor
+crowded the alto upward). The attempt ends here; nothing was rendered or delivered.
+
+**What the analysis now says** (for the next attempt, not built):
+1. **Bound a holding part's move between heads,** measured from Bach's three openings. Their inner leaps are 12 of 47
+   moves; their sizes are not yet read. Over the bound the search backtracks to an earlier strike rather than leap.
+2. **Over a raised-third harmony, the inner parts have only the root and the fifth,** so the bass's root makes their
+   fifths and octaves likely. Bach's 911 tenor carries chromatic steps (D♯3 E3 F3 G♯3). Two options:
+   - let the walking part take the raised third as a passing note when the runner does not sound it then; or
+   - let the runner's strike head be the third only when it is not already in an inner part.
+3. **Keep the runner's window an octave or more:** the alto's register is bounded below the runner's ceiling less
+   the row's gap span, so the planner cannot seat the alto where the runner has no room.
+
+All three are design changes; none is a parameter.
+
+## 6f. S6e under his 2026-10-07 rulings: costs, not vetoes
+
+**Verdict.** S6e stopped because its searches treated warning-class faults as law: refused, the alto leapt a seventh
+and the runner starved (S6e.5). His rulings of the same day (CLAUDE.md § *Out of the rut*) settle all three of
+S6e.5's items without new rules: only checker ERRORS and playability are hard, and everything else is a COST the
+search ranks. S6e's design (the parts, the heads, the walking tenor, the runner's beats and arch) stands unchanged.
+What changes is how each search judges its candidates.
+
+**One cost unit.** Every checker WARNING a candidate adds costs 1. The kinds are read from the checker's own severity
+(`checker/fault_cost.py`: a kind in `PIECE_ERROR_KINDS` is hard, every other a cost), never from a module's list.
+Three musical rarities cost 1 each, in the same unit:
+- **an inner part leaping beyond a fourth.** Bach's inner parts in the three openings move within a fourth in 44 of
+  47 moves; the others are a tritone and two tenths (`tools/toccata_t1_study.py`'s readings). That is S6e.5 item 1:
+  the seventh the alto took now costs as much as the parallel fifth it fled, and the smaller motion wins the tie;
+- **a head off its preferred tone:** a missing third, a raised natural or a seventh in an inner part; at a V strike,
+  a runner head that is not the raised third. This is S6e.5 item 2: the inner parts may now take the raised third
+  over V, at a cost;
+- **a runner note above the planning ceiling (84).** The hard ceiling is the hand's range (89, the checker's
+  `range`). That is S6e.5 item 3: the window has room.
+
+**Hard** (an ERROR kind or playability): every note inside its range; two parts never on one key; every moment held by
+the body's hands; no part restating its previous beat's or slot's notes (`literal_repeat`, an ERROR). Crossing and
+the parts' order are costs (L004 as amended: *"cost and only for keyboards"*).
+
+**The searches rank instead of refusing.** At each strike (inner parts) and each head (runner):
+1. the candidates are scored;
+2. they are tried cheapest first, ties broken by S6e's preferences (least motion, the walking distance, the homes;
+   the runner's contour);
+3. the first whose hard checks pass is kept;
+4. backtracking happens only on a hard failure.
+
+So the search never starves on a warning. Where the hard checks themselves exhaust the budget, the best-ranked
+complete result found is returned, never one with an ERROR.
+
+**Prediction (D/1004 first, then four more seeds in parallel):**
+- The sweep is unchanged.
+- No search refusal.
+- The alto moves within a fourth at every strike, with no seventh.
+- Attacks under the runner come to about 10-12 a bar on the 911 rows and 6-8 on the 910 rows.
+- The runner sits above the alto with its apex near 0.44.
+- Checker ERRORS are 0. Warnings may appear and are reported with their count. Bob grades them under the rulings.
+
+**Hard stops** (`way_of_working.md`): a surprise; a follow-on fault; a second compose of the same change.
+
+### 6f.1 The first batch (five seeds in parallel, 2026-10-07)
+
+**D/1004: as predicted.**
+- The sweep is note-for-note the delivered line.
+- The alto strikes once a bar and moves within a fourth (F♯4 F♯4 E4 C♯4).
+- The tenor walks in eighths (23 steps, 3 leaps).
+- Attacks under the runner: 8.5 a bar (Bach 7.5-11).
+- The runner sits at A4-A5 above the alto, its apex mid-span.
+- 0 errors, 9 warnings (5 runner-tenor parallels, priced and not refused).
+
+Dm/1002: 0 errors, 9 warnings.
+
+**One cause, on 2 of 5 seeds (Gm/1005, Am/1008): the runner found no playable note.**
+- The inner search checked hand reach on the bass, tenor and alto alone. Over a low bass (G2, A2) the tenor stands
+  more than an octave up, so the right hand must take the tenor and the alto. With the runner always above the alto,
+  three parts and the runner fall to one hand, which no hand can hold.
+- **The fix, at its source:** the inner search's reach check includes the runner's lowest possible note at every
+  strike (the alto + the row's `runner_gap_min`). A head set that leaves the runner no playable floor fails hard
+  there, so the tenor is seated where the left hand can take it with the bass.
+- This is a cause across seeds, fixed once under ruling (c), not a single instance.
+
+**Inherited, not fixed here:** Cm/1000 has 1 ERROR (`unwarranted_chromatic`, b12) in the engine's retrieved
+four-voice close. Its final chord sounds a Picardy third (E♮ over C) that the close's i slot does not declare. The
+close is the engine's, shared with every genre that retrieves a final (S6d.7 item 4). Cm/1000 is not auditioned until
+it is error-free.
+
+### 6f.2 Bob, graded (D/1004 and Am/1008, 2026-10-07)
+
+**D/1004: no BLOCKER, released.** *"Competent but thin."* His FLAWs:
+- the free line circling B2 in bars 3-4: his reference line, kept by his ruling;
+- the cadence's leading tones leaping away, and tenor and bass sharing D3 for two bars: the engine's close, inherited;
+- the runner marking time inside A4-A5, each bar "a new shape, none carried into the next";
+- local rubs from the tenor (bar 5: a leap onto C♯4, a G3 against the bass F♯3);
+- tracks 1 and 2 never leading ("the normal idiom for figuration over chords").
+
+**Am/1008: refused on one BLOCKER, bar 8.** The tenor's C4-F3-C3-F3 put an unresolved F3 against the held E5 on
+beats 2 and 4 ("an oom-pah, not a line").
+- **The cause:** on the 910 row the tenor plays two notes a half bar. Where its next head lies further than two
+  steps, `scale_ways` widens the path to skips, so a non-chord tone lands on a beat and leaps away.
+- **The same cause** gave D/1004's rubs (FLAWs there).
+- **The fix, at the source:** every move of the walk is a step (`support_inner.walk`), so a non-chord tone is always a
+  passing or neighbour note. This follows his walking-bass ruling (S8.13.17): beat consonance and passing-tone
+  treatment stay hard.
+
+**Logged, not chased (single-seed FLAWs, ruling c):** the tenor shadowing the runner in octaves (Am/1008 b7, b9),
+and the static bars 9-10 of Am/1008.
+
+**Part of the same fix:** a step-only walk of `n` notes reaches only heads within `n` steps and of the same parity
+(910's two notes a half bar: 0 or 2 steps). The search ranked and truncated its head sets before knowing that, and
+Am/1008 refused at strike 5 with every priced set unwalkable. The walking part's next head is now filtered to the
+walkable before the ranking (`support_inner_search._steps_reach`).
+
+### 6f.3 Am/1008 stopped (2026-10-07): the step walk and the hands' reach meet on the 910 row
+
+With the walk step-only and its heads filtered to the walkable, Am/1008 still refuses at strike 5 of 6 (264 head
+sets, every one failing a hard check). D/1004, Dm/1002 and Gm/1005 compose error-free, and Cm/1000 carries only the
+inherited close error. **The attempt stops on this seed here; no further compose was run for it.**
+
+**The reading, on paper, to be measured before any change:**
+- On the 910 row the tenor plays two quarters a half bar, so it moves at most two steps between heads.
+- The reach check, carrying the runner's floor above the alto (S6f.1), keeps the tenor in the left hand beside the
+  bass, within the span.
+- Where the bass drops a fifth or more between strikes, the tenor cannot step down fast enough to stay within a hand
+  of it, and every set fails.
+
+Bach's 910 inner part re-strikes a common tone (C♯4 C♯4 C♯4) and moves by step at the harmony change. The likely cure
+is the TEMPO of the walk: on the 910 row the walking part re-strikes or holds where its next head is near, and walks
+only where it is a third or more away, as 910's inner part does. That is a design question for the next attempt,
+measured first. This is the "walk the whole slot" rule of S6e.4 meeting the quarter row.
+
+### 6f.4 Released, rendered, and the octave shadow (2026-10-07)
+
+**Bob, graded:** D/1004, Dm/1002 and Gm/1005 have no BLOCKER and are released, rendered to
+`d:\downloads\serenda\toccata_{D_1004,Dm_1002,Gm_1005}_body`. D/1004 is the plain composed MIDI, because the engraver
+refuses three voices native to its lower staff; the fix is a separate task. **His ear (2026-10-07):** *"toccata*_body
+all rather good for first attempts. fix the octave shadowing and carry on."*
+
+**The octave shadow** recurred as Bob's leading FLAW on all four reads: the walking tenor doubles the runner at the
+octave, so it adds little body there. Measured per beat (an inner part sounding the top's pitch class; a shadow is two
+such beats running, both parts moving):
+
+| | doubling beats | shadows |
+|---|---|---|
+| Bach 911 / 910 / 915 | 3/16, 0/16, 3/12 | 0, 0, 0 |
+| D/1004 | 11/16 | 7 |
+| Gm/1005 | 9/16 | 5 |
+| Dm/1002 | 3/16 | 0 |
+
+**The cause is a lookahead gap, not a missing rule.** The runner priced each segment's path but not the candidate head
+it lands on, which is the next segment's first note. An octave arriving on the beat (a `beat_octaves` or a parallel,
+already a cost) was therefore priced only once that head was fixed. The fix is that a candidate head is priced with
+its path (`support_beats_search`). **Prediction:** the shadows fall to about Bach's 0 and the doubling beats to about
+3-5 a phrase; only the runner moves; the sweep and the inner parts are unchanged.
+
+**Result:**
+- **Shadows** fell from 7 to 1 (D/1004) and from 5 to 2 (Gm/1005).
+- **Doubled beats** fell from 11 to 7 and from 9 to 8 of 16. A single doubled beat is no fault and is not priced.
+- **Warnings** fell from 13 to 3 on D/1004.
+- **Only the runner moved,** as predicted: 74, 2 and 32 lines; the sweep and the inner parts are byte-identical.
+
+### 6f.5 Am/1008: the walk may re-strike its head (2026-10-07)
+
+The refusal now names its cause, because `plan_inner` reports how the deepest strike's sets failed. At strike 5 of 6
+(basses A2, B2) **no head set was walkable at all**. The cause is neither reach nor a repeat:
+- On the 910 row the tenor plays two quarters a half bar.
+- A step-only walk of two moves reaches only a common tone or a third (parity).
+- This progression offers neither, and every walkable set upstream was spent.
+
+**The cure is Bach's 910 inner part** (C♯4 C♯4 C♯4 | B3 A♯3 B3): the walk may RE-STRIKE its head once at a slot's
+start, at one unit of cost, so motion is preferred. That frees the parity, and any head within `n` moves is walkable.
+This is S6f.3's predicted cure.
+
+**Result: a follow-on fault, so the change is REVERTED and Am/1008 is set aside.**
+- The re-strike changed the tenor's lines on every row (its paths are chosen from a wider set).
+- Cm/1000, Gm/1005 and Am/1008 then refused at the RUNNER: the re-struck tenor sits where the runner over it has no
+  playable room.
+- Gm/1005 composed before this change, so this is the hard stop of `way_of_working.md`. The code is reverted (the
+  diagnostic refusal message stays), and the tree reproduces the S6f.4 notes.
+
+**Analysis for the next attempt:** the walk's tempo on the 910 row (two notes a half bar) is the open question. Any
+cure must leave the 911 rows' tenor untouched, so it must be scoped to a row whose inner value leaves fewer than four
+notes a slot. It must also be measured against the runner's reach before it is built.
+
+### 6f.6 Bob on the shadow-fixed pieces (2026-10-07)
+
+**D/1004: no BLOCKER, released.** The octave shadow is gone from his list. What remains:
+- the close's hollow landing and the tenor merging into the bass (the engine's);
+- the runner changing its figure every bar;
+- the opening run (his kept line).
+
+**Dm/1002: one BLOCKER in bars 9-10, discounted as INHERITED.** The bass climbs over the tenor and shares its A3. That
+is the engine's retrieved close: only two runner notes moved here, both in bars 5-8. The same close notes passed his
+earlier read as a FLAW and are in the render he has heard. **It recurs across seeds** (D/1004's tenor is swallowed
+in its close too), so the four-part close is the next cause to work (S6d.7 item 4).
+
+**Gm/1005: one BLOCKER in bar 10, this change's to fix.** The tenor holds A2 for a whole bar UNDER the bass D3, so
+the dominant is heard over the wrong bass. The notes are unchanged by the shadow fix; his earlier read called it a
+FLAW.
+- **The cause:** a crossing cost one unit however long it lasted, so a whole bar under the bass priced the same as a
+  passing crossing.
+- **The fix:** a head under the bass costs one unit for each beat it sounds there. Crossings between inner parts stay
+  at one unit.
+- **Measured first:** inside the support only Gm/1005 b10 has an inner part under the bass (a whole note). Dm/1002's
+  b9-10 is the close. **Prediction:** only Gm/1005 moves, at b10 and what follows from it.
+
+**Result:**
+- Only Gm/1005 moved (64 lines). Its tenor sits on D4 above the D3 bass at b10.
+- Bob: no BLOCKER on Gm/1005. His FLAWs are mostly the engine's close, plus some octave doubling.
+- Rendered to `d:\downloads\serenda\toccata_{D_1004,Dm_1002,Gm_1005}_body2`.
+- **His ear (2026-10-07):** *"body2 are all good, the gm_1005 final major chord is a nice touch. fix the four-part
+  close and carry on."*
+- **Landed on master** as T1's four-part Adagio. Am/1008 refuses on the 910 row (S6f.5); Cm/1000 carries the engine
+  close's ERROR (S6f.1).
+- **Next:** the four-part close (S6d.7 item 4), the cause recurring across every seed's read.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

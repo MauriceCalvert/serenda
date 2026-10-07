@@ -1,6 +1,7 @@
 # The TOCCATA (docs/Tier3_Design/toccata.md), at stage T1: its FREE OPENING -- a free line across the whole keyboard,
-# both hands in turn, landing by a semitone into the first bars of an Adagio in which a running line sounds over a
-# left hand striking held chords -- then the engine's own close (an audition frame, not Bach's form: S6c.5).
+# both outer hands in turn, landing by a semitone into the first bars of an Adagio in which a running line sounds over
+# a support of three voices (the bass struck once a harmony, a holding alto, a walking tenor: S6e) -- then the
+# engine's own close (an audition frame, not Bach's form: S6c.5).
 #
 # Every musical number is drawn per piece from the mined witness rows of the `plan_models` slice (BWV 910, 911 and 913
 # in 4/4: data/mined/toccata/t1.yaml, tools/mine_toccata_openings.py), each row taken whole; nothing here tunes them.
@@ -11,8 +12,11 @@ form:                sectional
 plan_models:         toccata
 # 4/4 only at T1 (S6c): the witnesses' own metre. 915 (3/2) and 914 (3/4) are refused by the draw's metre gate.
 metre:               [4, 4]
-voice_count:         2
-consort:             harpsichord
+# Four parts on one keyboard (S6e): the runner (soprano, right hand), the alto and the tenor (either hand), the bass
+# (left hand). Bach's Adagio openings carry one or two inner parts under the runner (911, 910, 915: 3/3); the inner
+# parts rest through the free line.
+voice_count:         4
+consort:             harpsichord4_hands
 # The Adagio opening changes harmony 1.5-2.75 times a bar (S6b rule 4): the half-bar clock. The sweep's bars hold
 # their harmonies whatever the clock (the plan passes them as `walked`).
 harmonic_rhythm:     half_bar

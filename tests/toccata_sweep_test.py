@@ -8,16 +8,19 @@ import pytest
 from common.constants import FIGURE_FAMILY_SWEEP
 from common.domain import FigurationSpec
 from common.domain_sweep import LANDING_BASS, SWEEP_FAMILY_BROKEN_CHORD, SWEEP_FAMILY_SCALE, SweepDraw, SweepPlan
-from common.testing.dto_builders import a_grid, a_instrument, a_scoring, a_slot
+from common.domain_scoring import Scoring
+from common.formation_load import load_formation
+from common.testing.dto_builders import a_grid, a_instrument, a_slot
 from realizer.realize_sweep import assign_hands, realize_sweep
 from realizer.sweep_contour import planned_band
 
 _I = dict(local_key="Cm", numeral="i", root_pc=0, chord_pcs=frozenset({0, 3, 7}))
 _V = dict(local_key="Cm", numeral="V", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2}),
           raised_natural_pcs=frozenset({10}))
-_KEYBOARD = a_scoring(assignments={
+_KEYBOARD = Scoring(assignments={
     0: a_instrument(name="rh", sounding_low=53, sounding_high=89, tessitura_high=84),
-    1: a_instrument(name="lh", sounding_low=29, sounding_high=65, tessitura_low=41)})
+    1: a_instrument(name="lh", sounding_low=29, sounding_high=65, tessitura_low=41)},
+    formation=load_formation("keyboard_2"))
 
 
 def _draw(family: str, currency: Fraction, runs: tuple[int, ...]) -> SweepDraw:
