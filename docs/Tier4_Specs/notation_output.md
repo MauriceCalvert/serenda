@@ -421,12 +421,16 @@ reads the prior passes' output and never revises it.
 
 Per voice, two-stage register sweep (the hard part of #0064):
 
-1. Each voice has a HOME staff: its median register decides upper (treble) or
+1. Each voice has a HOME staff. A part whose body DECLARES `staff_of` is homed
+   on its declared staff, ahead of every rule below (`output.part_staff.declared_staff`,
+   nvoice_parts.md S10.6 item 90, 2026-10-07: only `keyboard_4_hands` declares one,
+   R18's {S, A} / {T, B}, so one player's four parts never put three natives on a
+   staff when the alto's median falls below middle C); its excursions are still
+   judged by register. Otherwise its median register decides upper (treble) or
    lower (bass); a median exactly on the split goes to the staff the part's BODY
    seats it on (`output.part_staff`, nvoice_parts.md S10.6 item 90, K9a: with the
-   body's `staff_of` empty, as every shipped formation has it, the body's first
-   part -- `BodySpec.order[0]` -- upper and every other part lower; a non-empty
-   `staff_of` is KB4's and refused until then). It replaced the scoring's rank
+   body's `staff_of` empty, the body's first
+   part -- `BodySpec.order[0]` -- upper and every other part lower). It replaced the scoring's rank
    register preference, value-identical. A texture
    preset's voice takes its PLANNED home instead -- the register frame's home
    centre against middle C (a centre exactly on it to the same body staff), a

@@ -1,10 +1,11 @@
 """The staff a part's body seats it on (docs/Tier3_Design/nvoice_parts.md S9.1 S90; S10.6 item 90; the parts core's K9a).
 
-Where a grand staff's register cannot say (a median exactly on the split, a voice that only rests), the FORMATION
-seats the part: with `staff_of` empty, the body's first part upper and every other part lower. It replaced the
-scoring's rank preference. The fixtures built past the loader reverse a body's order, so the test proves the rule
-reads `BodySpec.order`, not the part index. Must-rejects: a scoring with no formation, a voice the formation has no
-part for, and a body declaring `staff_of` (R18's four-voice allocation, read from KB4).
+A body that DECLARES `staff_of` seats each part on its declared staff (2026-10-07, R18's {S, A} / {T, B} at
+keyboard_4_hands). Otherwise, where a grand staff's register cannot say (a median exactly on the split, a voice that
+only rests), the body's first part goes upper and every other part lower. It replaced the scoring's rank preference.
+The fixtures built past the loader reverse a body's order, so the test proves the rule reads `BodySpec.order`, not
+the part index. Must-rejects: a scoring with no formation, a voice the formation has no part for, and a partial
+`staff_of` built past the loader.
 """
 from dataclasses import replace
 
@@ -12,7 +13,7 @@ import pytest
 
 from common.formation_load import load_formation
 from common.testing.dto_builders import a_scoring
-from output.part_staff import part_staff
+from output.part_staff import declared_staff, part_staff
 from tests.formed_scoring import formed, with_bodies_reversed
 
 
@@ -47,9 +48,22 @@ def check_a_voice_with_no_part_is_refused() -> None:
         part_staff(scoring=formed(a_scoring(), formation="keyboard_2"), voice=2)
 
 
-def check_a_body_declaring_staff_of_is_refused() -> None:
-    keyboard = load_formation("keyboard_2")
-    declared = replace(keyboard, bodies=tuple(replace(b, staff_of=(("upper", 1), ("lower", 2)))
-                                              for b in keyboard.bodies))
-    with pytest.raises(AssertionError, match="declares staff_of"):
-        part_staff(scoring=replace(a_scoring(), formation=declared), voice=0)
+def check_a_body_declaring_staff_of_seats_each_part_on_its_declared_staff() -> None:
+    """keyboard_4_hands declares R18's {S, A} / {T, B}: the alto is upper although it is not the body's first part
+    (by order alone it would be lower)."""
+    hands = replace(a_scoring(), formation=load_formation("keyboard_4_hands"))
+    assert [declared_staff(scoring=hands, voice=v) for v in range(4)] == [1, 1, 2, 2]
+    assert [part_staff(scoring=hands, voice=v) for v in range(4)] == [1, 1, 2, 2]
+
+
+def check_a_body_declaring_no_staff_of_declares_no_home() -> None:
+    scoring = replace(a_scoring(), formation=load_formation("keyboard_4_rh"))
+    assert [declared_staff(scoring=scoring, voice=v) for v in range(4)] == [None] * 4
+
+
+def check_a_partial_staff_of_built_past_the_loader_is_refused() -> None:
+    """The loader refuses a partial `staff_of`; a formation built past it is refused where it is read."""
+    hands = load_formation("keyboard_4_hands")
+    partial = replace(hands, bodies=tuple(replace(b, staff_of=b.staff_of[:2]) for b in hands.bodies))
+    with pytest.raises(AssertionError, match="declares no staff for part 'tenor'"):
+        declared_staff(scoring=replace(a_scoring(), formation=partial), voice=2)

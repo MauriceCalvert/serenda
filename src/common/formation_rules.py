@@ -6,9 +6,10 @@ has a must-reject fixture in `tests/formation_load_test.py`).
 """
 from common.constants_formation import (
     ACCOMPANY_KINDS, GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
-    HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_KINDS,
-    TACET_CAUSES,
+    HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_GRAND,
+    STAVES_KINDS, TACET_CAUSES,
 )
+from common.constants_notation import NOTATION_MAX_NATIVES, NOTATION_STAFF_LOWER, NOTATION_STAFF_UPPER
 from common.constants_texture import HANDOFF_MARK_ENTRY, HANDOFF_MARKS
 from common.domain_formation import BodySpec, Formation, GapSource, HomeSource
 
@@ -30,6 +31,7 @@ def validate(*, f: Formation, where: str) -> None:
         f"{where}: exactly one part must be the foundation (the root pin and the floors read it), got {foundations}")
     for body in f.bodies:
         _body(body=body, names=names, members=[p.name for p in f.parts if p.body == body.name], where=where)
+        _staff_of(body=body, only=len(f.bodies) == 1, here=f"{where}: body {body.name!r}")
     home = next(b for b in f.bodies if b.name == next(p.body for p in f.parts if p.name == foundations[0]))
     assert f.parts[-1].name == foundations[0] and home.order[-1] == foundations[0], (
         f"{where}: the foundation {foundations[0]!r} must be the LAST part, and the last of its body's order: a close "
@@ -90,12 +92,34 @@ def _body(*, body: BodySpec, names: list[str], members: list[str], where: str) -
     assert at == list(range(at[0], at[0] + len(at))), (
         f"{here}: its parts must be contiguous in part order (a brace spans a run of staves), got indices {at}")
     assert body.staves in STAVES_KINDS, f"{here}: staves {body.staves!r} not in {sorted(STAVES_KINDS)}"
-    keyed = [part for part, _ in body.staff_of]
-    assert set(keyed) <= set(members) and len(set(keyed)) == len(keyed) and all(s >= 1 for _, s in body.staff_of), (
-        f"{here}: staff_of keys must be its parts, once each, and staves >= 1, got {dict(body.staff_of)}")
     assert body.hand_span is None or (body.hand_span >= 1 and len(members) >= HAND_SPAN_MIN_PARTS), (
         f"{here}: a ruled hand_span belongs only to a body of {HAND_SPAN_MIN_PARTS}+ parts (R8), got "
         f"{body.hand_span} on {len(members)}")
+
+
+def _staff_of(*, body: BodySpec, only: bool, here: str) -> None:
+    """A declared `staff_of` is each part's HOME staff on a grand staff (nvoice_parts.md S10.6 item 90; read by
+    `output.part_staff.declared_staff`): empty, or every part of a grand body that is its formation's only body (a
+    grand staff engraves ONE body, `output.staff_layout.config_for`, so anywhere else it would never be read), on
+    staff 1 or 2, never climbing back up a staff down the body's order, at most NOTATION_MAX_NATIVES per staff."""
+    if not body.staff_of:
+        return
+    staves: dict[str, int] = dict(body.staff_of)
+    assert len(staves) == len(body.staff_of) and sorted(staves) == sorted(body.order), (
+        f"{here}: a declared staff_of names every part of its body {list(body.order)} once, got {staves}")
+    assert only and body.staves == STAVES_GRAND, (
+        f"{here}: staff_of is declared only on a formation's only body, on a grand staff (staves: {STAVES_GRAND}); "
+        f"this body has staves {body.staves!r}{'' if only else ' and is one of several bodies'} -- empty it")
+    assert all(s in (NOTATION_STAFF_UPPER, NOTATION_STAFF_LOWER) for s in staves.values()), (
+        f"{here}: each part's staff is staff {NOTATION_STAFF_UPPER} (upper) or {NOTATION_STAFF_LOWER} (lower) of the "
+        f"grand staff, got {staves}")
+    down: list[int] = [staves[p] for p in body.order]
+    assert down == sorted(down), (
+        f"{here}: staff_of never climbs back up a staff down the body's order {list(body.order)} (its parts top to "
+        f"bottom), got {down}")
+    assert all(down.count(s) <= NOTATION_MAX_NATIVES for s in set(down)), (
+        f"{here}: a staff holds at most {NOTATION_MAX_NATIVES} parts natively (R18; output.staff_assign._numbering), "
+        f"got {staves}")
 
 
 def _groups(*, f: Formation, where: str) -> None:

@@ -134,6 +134,73 @@ def check_a_foundation_not_last_in_its_body_s_order_is_refused(tmp_path: Path) -
         load_formation("fx", _write(tmp_path, _mutated(("bodies", "kb", "order"), ["b", "a"])))
 
 
+# ---- staff_of (nvoice_parts.md S10.6 item 90, 2026-10-07): a declared HOME staff per part of a one-body grand staff --
+
+def _home(position: list[float]) -> dict:
+    return {"kind": "bound", "position": position, "half_width": 5}
+
+
+# One player's four parts on one grand body, foundation last: keyboard_4_hands's shape, staff_of {S, A} / {T, B}.
+_ONE_BODY: dict = {
+    "schema": "formation", "name": "fx", "why": "a fixture",
+    "parts": [
+        {"name": "s", "body": "kb", "function": "line", "band": "body", "label": "soprano", "home": _home([0.7, 0.8])},
+        {"name": "a", "body": "kb", "function": "line", "band": "body", "label": "alto", "home": _home([0.6, 0.7])},
+        {"name": "t", "body": "kb", "function": "line", "band": "body", "label": "tenor", "home": _home([0.4, 0.5])},
+        {"name": "b", "body": "kb", "function": "foundation", "band": "body", "label": "bass",
+         "home": _home([0.3, 0.4])},
+    ],
+    "bodies": {"kb": {"order": ["s", "a", "t", "b"], "hand_span": 12, "staves": "grand",
+                      "staff_of": {"s": 1, "a": 1, "t": 2, "b": 2}}},
+    "home_groups": [], "eligible": ["s", "a", "t", "b"],
+    "presence": {"tacet_causes": ["solo"], "silent_bar_share": None},
+    "fusion_max_bars": 1, "collision_max_beats": 1,
+}
+
+
+def check_a_one_body_grand_staff_declaring_every_part_s_staff_loads(tmp_path: Path) -> None:
+    f = load_formation("fx", _write(tmp_path, _ONE_BODY))
+    assert f.bodies[0].staff_of == (("s", 1), ("a", 1), ("t", 2), ("b", 2))
+
+
+def check_keyboard_4_hands_declares_soprano_alto_upper_and_tenor_bass_lower() -> None:
+    """R18's {S, A} / {T, B}: the one shipped `staff_of`; every other formation's stays empty (byte-identical)."""
+    hands = load_formation("keyboard_4_hands")
+    assert hands.bodies[0].staff_of == (("soprano", 1), ("alto", 1), ("tenor", 2), ("bass", 2))
+    others = [p.stem for p in FORMATIONS_DIR.glob("*.yaml")
+              if not p.stem.startswith("_") and p.stem != hands.name]
+    assert others and all(not b.staff_of for stem in others for b in load_formation(stem).bodies)
+
+
+@pytest.mark.parametrize("staff_of, match", [
+    ({"s": 1, "a": 1, "t": 2, "x": 2}, "staff_of"),                    # names a part the body does not hold
+    ({"s": 0, "a": 1, "t": 2, "b": 2}, "staff 1 .upper. or 2"),        # a staff below 1
+    ({"s": 1, "a": 1, "t": 2, "b": 3}, "staff 1 .upper. or 2"),        # a third staff on a grand staff
+    ({"s": 1, "a": 1}, "names every part"),                             # partial
+    ({"s": 1, "a": 2, "t": 1, "b": 2}, "never climbs back up"),         # climbs back up a staff down the order
+    ({"s": 1, "a": 2, "t": 2, "b": 2}, "at most 2 parts"),              # three natives on the lower staff
+])
+def check_a_bad_staff_of_is_refused(tmp_path: Path, staff_of: dict, match: str) -> None:
+    data = copy.deepcopy(_ONE_BODY)
+    data["bodies"]["kb"]["staff_of"] = staff_of
+    with pytest.raises(AssertionError, match=match):
+        load_formation("fx", _write(tmp_path, data))
+
+
+def check_staff_of_on_a_one_staff_body_is_refused(tmp_path: Path) -> None:
+    data = copy.deepcopy(_ONE_BODY)
+    data["bodies"]["kb"]["staves"] = "one"
+    with pytest.raises(AssertionError, match="only body, on a grand staff"):
+        load_formation("fx", _write(tmp_path, data))
+
+
+def check_staff_of_on_one_body_of_several_is_refused(tmp_path: Path) -> None:
+    """_BASE's keyboard is one of three bodies: a grand staff engraves ONE body (`staff_layout.config_for`), so a
+    `staff_of` there would never be read."""
+    with pytest.raises(AssertionError, match="only body, on a grand staff"):
+        load_formation("fx", _write(tmp_path, _mutated(("bodies", "kb", "staff_of"), {"a": 1, "b": 2})))
+
+
 def _d_accompanied(kind: object) -> dict:
     """The fixture with part d (index 1) out of `eligible`, under a ruling, naming *kind* as its producer."""
     data = {**_mutated(("eligible",), ["a", "b", "c"]), "eligible_ruling": "operator 2026-01-01: d never leads"}

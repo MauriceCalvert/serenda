@@ -24,8 +24,12 @@ parts:
      home: {kind: bound, position: [0.450, 0.533], half_width: 5}, apex_above: 7}   # Bach tenor medians 56-61 on [29, 89]
   - {name: bass, body: keyboard, function: foundation, band: body, label: bass,
      home: {kind: bound, position: [0.333, 0.400], half_width: 5}, apex_above: 7}   # Bach bass medians 49-53 on [29, 89]
+# staff_of (2026-10-07, R18's {S, A} / {T, B}; nvoice_parts.md S10.6 item 90): each part's HOME staff on the grand
+# staff, ahead of its realised median. Homed by median, a low alto made alto, tenor and bass all native to the lower
+# staff, which the engraver refuses (toccata D/1004); excursions are still judged by register.
 bodies:
-  keyboard: {order: [soprano, alto, tenor, bass], hand_span: 12, staves: grand, staff_of: {}}
+  keyboard: {order: [soprano, alto, tenor, bass], hand_span: 12, staves: grand,
+             staff_of: {soprano: 1, alto: 1, tenor: 2, bass: 2}}
 home_groups: []
 eligible: [soprano, alto, tenor, bass]
 presence: {tacet_causes: [solo], silent_bar_share: null}

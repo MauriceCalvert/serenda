@@ -700,7 +700,9 @@ body            ::= order: [PART_NAME+]                   # exactly its parts, t
                                                           # contiguous in part order
                     hand_span: POS_INT | null             # a ruled span; only on a body of 3+ parts
                     staves: "grand" | "one"
-                    staff_of: {PART_NAME: POS_INT}        # its own parts only; may be empty
+                    staff_of: {PART_NAME: 1 | 2}          # empty, or EVERY part of a grand body that is
+                                                          # its formation's only body: each part's HOME
+                                                          # staff, non-decreasing down `order`, <= 2 per staff
 home_group      ::= members: [PART_NAME, PART_NAME+]      # distinct bodies; a part in one group at most
                     max_gap: {kind: "mined", artefact: STRING} | {kind: "bound", semitones: INT >= 0}
 TACET_CAUSE     ::= "solo" | "entry" | "breath"           # grows with its stage (nvoice_parts.md §4.5)

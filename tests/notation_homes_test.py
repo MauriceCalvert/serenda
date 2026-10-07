@@ -57,6 +57,61 @@ def check_a_voice_that_only_rests_is_homed_on_its_body_staff(formation: Formatio
     assert assignment.staff_index[1] == staff
 
 
+_LETTERS: tuple[tuple[str, int], ...] = (("C", 0), ("C", 1), ("D", 0), ("D", 1), ("E", 0), ("F", 0), ("F", 1),
+                                         ("G", 0), ("G", 1), ("A", 0), ("A", 1), ("B", 0))
+
+
+def _note(*, voice: int, midi: int, onset: Fraction = Fraction(0), duration: Fraction = Fraction(1)) -> NotatedNote:
+    """A sounding note at any pitch, spelt with sharps (`_n` spells every note C)."""
+    letter, alter = _LETTERS[midi % 12]
+    return NotatedNote(onset=onset, duration=duration, bar=int(onset) + 1, voice=voice, is_rest=False, midi=midi,
+                       letter=letter, alter=alter, octave=midi // 12 - 1, tie_start=False, tie_stop=False, degree=1)
+
+
+def _assign(notes: tuple, formation: str, planned_homes: dict[int, int] | None = None):
+    return assign_staves(notes=notes, scoring=replace(a_scoring(), formation=load_formation(formation)),
+                         policy="grand_staff", split=_CONFIG.split_point, hysteresis=_CONFIG.hysteresis,
+                         min_dwell=_CONFIG.min_dwell, ledger_limit=_CONFIG.ledger_limit, geometry=_GEOMETRY,
+                         planned_homes=planned_homes)
+
+
+# Four parts in one bar, the alto's median BELOW middle C (57): by median, alto, tenor and bass are all native to
+# the lower staff (toccata D/1004 on harpsichord4_hands, 2026-10-07).
+_LOW_ALTO: tuple = tuple(_note(voice=v, midi=m) for v, m in enumerate((76, 57, 52, 40)))
+
+
+def check_a_declared_staff_of_homes_each_part_on_its_staff() -> None:
+    """keyboard_4_hands declares {S, A} / {T, B}: the low alto is homed upper by its body, not lower by its median
+    (nvoice_parts.md S10.6 item 90), so each staff holds two natives."""
+    assignment = _assign(_LOW_ALTO, "keyboard_4_hands")
+    assert assignment.homes == {0: 1, 1: 1, 2: 2, 3: 2} and assignment.staff_index == [1, 1, 2, 2]
+
+
+def check_the_declared_home_wins_over_a_planned_home() -> None:
+    """A texture preset's planned home is a register fact; a declared `staff_of` is the body's, and wins."""
+    assert _assign(_LOW_ALTO, "keyboard_4_hands", planned_homes={0: 1, 1: 2, 2: 2, 3: 2}).homes == {
+        0: 1, 1: 1, 2: 2, 3: 2}
+
+
+def check_an_undeclared_body_still_homes_by_median_and_refuses_three_natives() -> None:
+    """Falsifiable: the same notes on keyboard_4_rh (staff_of empty) home by median, and three natives on the
+    lower staff are refused (rung 4) -- the declaration, not a changed median rule, is what seats the alto."""
+    with pytest.raises(AssertionError, match="3 voices are native to staff 2"):
+        _assign(_LOW_ALTO, "keyboard_4_rh")
+
+
+def check_a_declared_home_still_makes_excursions() -> None:
+    """The alto (declared upper) plays a sustained passage around A2 while the tenor and bass rest: the lower
+    staff is free, so the run migrates there -- its HOME stays the upper staff."""
+    quarter = Fraction(1, 4)
+    notes = ((_note(voice=0, midi=76, onset=Fraction(0), duration=Fraction(2)),)
+             + tuple(_note(voice=1, midi=45, onset=i * quarter, duration=quarter) for i in range(8))
+             + (_rest(voice=2, bar=1), _rest(voice=2, bar=2), _rest(voice=3, bar=1), _rest(voice=3, bar=2)))
+    assignment = _assign(notes, "keyboard_4_hands")
+    assert assignment.homes == {0: 1, 1: 1, 2: 2, 3: 2}
+    assert {assignment.staff_index[i] for i, n in enumerate(notes) if n.voice == 1} == {2}
+
+
 def _stream(notes: list) -> tuple:
     return build_score_source(notes=notes, grid=a_grid(slots=(a_slot(start=Fraction(0), end=Fraction(8)),)),
                               brief=a_brief(), scoring=formed(a_scoring(), formation="keyboard_2"), total_bars=2, tempo_bpm=96)

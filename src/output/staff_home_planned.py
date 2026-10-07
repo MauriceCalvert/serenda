@@ -13,17 +13,26 @@ and a missing one is never read off a rank order or the realised median. The ran
 A genre with no texture preset, or a layout with no grand staff, keeps the median (None). Engraving only: no
 note moves.
 
-N=4's {S, A} / {T, B} allocation is S5's (its build list): no four-voice texture preset exists at S1.0, and
-centres that would seat three natives on one staff are refused here, never mis-seated.
+A part whose body DECLARES `staff_of` (R18's {S, A} / {T, B}, `keyboard_4_hands` alone; nvoice_parts.md S10.6
+item 90, 2026-10-07) is planned on its declared staff, ahead of its frame centre (`part_staff.declared_staff`). No
+four-voice texture preset exists, and centres that would seat three natives on one staff are refused here, never
+mis-seated.
 """
 from common.constants import (NOTATION_MAX_NATIVES, NOTATION_POLICY_GRAND_STAFF, NOTATION_STAFF_LOWER,
                               NOTATION_STAFF_UPPER)
 from common.domain import FormalPlan, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
 from output.layout_types import LayoutConfig
-from output.part_staff import part_staff
+from output.part_staff import declared_staff, part_staff
 from output.staff_excursion import staff_of_centre
 
+
+def _planned(*, scoring: Scoring, voice: int, centre: float, split: int) -> int:
+    """*voice*'s planned home: the staff its body declares, else its frame centre against the split."""
+    declared: int | None = declared_staff(scoring=scoring, voice=voice)
+    if declared is not None:
+        return declared
+    return staff_of_centre(centre, split, part_staff(scoring=scoring, voice=voice))
 
 
 def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Scoring,
@@ -44,8 +53,8 @@ def planned_homes(*, plan: FormalPlan | None, brief: ResolvedBrief, scoring: Sco
     assert sorted(frame.home) == list(parts), (
         f"{brief.genre}: the register frame homes voices {sorted(frame.home)} but the scoring's parts are "
         f"{parts} -- the frame is drawn for the scoring's parts (register_frame_draw)")
-    homes: dict[int, int] = {v: staff_of_centre(frame.home[v].centre, config.split_point,
-                                                part_staff(scoring=scoring, voice=v))
+    homes: dict[int, int] = {v: _planned(scoring=scoring, voice=v, centre=frame.home[v].centre,
+                                         split=config.split_point)
                              for v in parts}
     for staff in (NOTATION_STAFF_UPPER, NOTATION_STAFF_LOWER):
         natives: list[int] = sorted(v for v, s in homes.items() if s == staff)

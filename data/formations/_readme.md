@@ -105,8 +105,13 @@ tracks are then SEATS, a (player, hand) each, while the `.note` stays per line).
 row}`, `{kind: mined, artefact, half_width}`, `{kind: bound, position: [lo, hi], half_width}` or `{kind:
 band_centre, half_width}`. A body's `order` is also the checker's crossing orientation (every pair of its parts,
 the earlier one upper; `checker/pair_scope.py`, K9a). `staves` is NOT read (nvoice_parts.md §10.6 item 90), and
-`staff_of` must be empty (the loader takes no key) until KB4: with it empty, a body's first part engraves on the
-upper staff and every other part on the lower where the register cannot say (`output/part_staff.py`, K9a).
+`staff_of` is empty or names EVERY part of the body: empty, a part is homed by its register, and where the register
+cannot say the body's first part engraves on the upper staff and every other part on the lower
+(`output/part_staff.py`, K9a); declared, each part is HOMED on its staff (1 upper, 2 lower), ahead of the register,
+its excursions still judged by pitch (2026-10-07, R18 without KB4). Only a `grand` body that is its formation's
+only body may declare one, its staves non-decreasing down `order`, at most two parts per staff. Only
+`keyboard_4_hands` declares one ({S, A} / {T, B}): one player's four parts homed by median put three on one staff
+whenever the alto sat low (toccata D/1004).
 The authored `half_width` and veto bounds go on D018's audit list
 (`planner_authority_specs.md` §16.2) when a stage first reads them: `fusion_max_bars` and `collision_max_beats` are
 there since K9d, whose checker kinds `part_fusion` and `part_collision` are their first reader
