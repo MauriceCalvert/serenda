@@ -5,9 +5,12 @@ build record S8.13.10, his rulings S8.13.17):
 
 - **HARD -- consonance on the beat** (``treated_ok``): a bass note on a beat is consonant with every upper CHORD tone
   sounding over it. An upper NON-chord tone carries its own dissonance against the bass, as in Bach (S8.13.10) -- its
-  treatment is the run's harmony term, R7, a cost since S8.13.18 (Bob's open BLOCKER at sinfonia C 2 bar 36 lives
-  here; a tightening was measured and refused, S8.13.18). The interval is read from the LOWER of the two notes:
-  crossing is a cost now, and a crossed fourth is a fourth above the true bass.
+  treatment is the run's harmony term, R7, a cost since S8.13.18 (a tightening everywhere was measured and refused,
+  S8.13.18) -- EXCEPT in the episode's LAST bar, the landing (S8.13.19, Bob's BLOCKER at sinfonia C 2 bar 36): there
+  an upper non-chord tone not left by step, or LEAPT INTO and left UPWARD by step, is UNTREATED and judged as a chord
+  tone. Passing tones, both neighbours, the appoggiatura resolving down and the prepared suspension keep the
+  exemption. The interval is read from the LOWER of the two notes: crossing is a cost now, and a crossed fourth is a
+  fourth above the true bass.
 - **HARD -- passing treatment**: off the beat a bass CHORD tone dissonant with an upper chord tone is arpeggiation and
   free (S8.13.10); a bass NON-chord tone so dissonant is a passing tone, entered and left by step.
 - **COST -- Bob's doubled leading tone** (``doubled_leading``, S8.13.15 (c)): a walk note on a raised pitch class an
@@ -34,13 +37,28 @@ def lowest_upper(uppers: Sequence[Note], t: Fraction) -> int | None:
     return min(pitches) if pitches else None
 
 
+def _untreated(fr: Frame, uppers: Sequence[Note], u: Note) -> bool:
+    """Upper note *u* is a LANDING tone whose figure does not treat it (module docstring, S8.13.19): not left by step,
+    or leapt into and left upward by step."""
+    if fr.bar_index(u.onset) != fr.ep.bars - 1:
+        return False
+    own: list[Note] = [m for m in uppers if m.voice == u.voice]
+    prev: Note | None = max((m for m in own if m.onset < u.onset), key=lambda m: m.onset, default=None)
+    nxt: Note | None = min((m for m in own if m.onset > u.onset), key=lambda m: m.onset, default=None)
+    if nxt is None or not 0 < abs(nxt.pitch - u.pitch) <= _STEP_MAX:
+        return True
+    return prev is not None and abs(u.pitch - prev.pitch) > _STEP_MAX and nxt.pitch > u.pitch
+
+
 def _treated(fr: Frame, bass: Sequence[Note], i: int, uppers: Sequence[Note]) -> bool:
     """Bass note *i* is consonant with, or lawfully dissonant against, every upper part (module docstring)."""
     n: Note = bass[i]
     chord: frozenset[int] = fr.slot(n.onset).chord_pcs
     for v in fr.run_parts:
         u: Note | None = sounding(uppers, v, n.onset)
-        if u is None or abs(u.pitch - n.pitch) % 12 in _CONSONANT or u.pitch % 12 not in chord:  # lawcheck: L028 interval and pitch classes
+        if u is None or abs(u.pitch - n.pitch) % 12 in _CONSONANT:  # lawcheck: L028 an interval
+            continue
+        if u.pitch % 12 not in chord and not _untreated(fr, uppers, u):  # lawcheck: L028 a pitch class
             continue
         if n.onset % fr.beat == 0:
             return False

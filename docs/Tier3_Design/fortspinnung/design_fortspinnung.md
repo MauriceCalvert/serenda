@@ -2326,6 +2326,89 @@ sinfonias' episodes went from ~200 s to ~2,300 s a piece. Two causes, both under
 NEIGHBOUR (stepped into downward, left upward), the commonest upper figure of the runs, which the old R7 text
 admits by name ("passing, neighbour, prepared suspension and appoggiatura alike"); and placed in the walk's hard law
 it refuses whole plans under every half bar, not only the landing. The tree is back on the measured build (the
-refactors byte-identical to `dry18/`, 104 of 104 episodes). **Bob's bar-36 BLOCKER is OPEN**: an upper non-chord tone
+refactors byte-identical to `dry18/`, 104 of 104 episodes). **Bob's bar-36 BLOCKER is OPEN** (CLOSED by S8.13.19): an upper non-chord tone
 LEAPT INTO and leaving UPWARD by step (an appoggiatura resolving up) over the bass, on the beat -- a narrower cure
 (refuse only that shape and a tone left by leap, at the LANDING where it arose) is the next attempt, his call.
+
+#### 8.13.19 Bob's bar-36 BLOCKER -- the narrow cure at the landing (2026-10-07)
+
+**The fault, read from the notes** (`engine3/sinfonia_C_2`, bar 36, the bar-28 episode's landing): the flute lands
+C5 D5 | B4 C5 | A4 B4 | E5 (the first-beat cell sequenced down a step a beat, then the approach tone) over the walk's
+A2 C2 B1 E2 | G#2 B1, the recorder resting (the thinned landing). Beat 3: A4 is no tone of V, LEAPT INTO from C5 and
+left UPWARD by step to B4, struck over G#2 -- the bare minor ninth. Beat 2 is the same shape (B4 leapt into from D5,
+left up to C5) over B1, an octave: Bob heard nothing there. So the fault is the SHAPE AND the bass under it, never the
+shape alone.
+
+**The choice: the walk's treatment law, for the LANDING bar's upper notes only** -- not a refusal inside the landing.
+The order of composition (S8.13.1) plans the uppers (runs, then the landing) BEFORE the walk and builds the walk
+against them fixed: when a landing candidate is drawn, no walk note exists under it. A landing-side refusal could only
+be bass-blind -- refuse the shape outright -- and that refuses beat 2 of Bob's own bar, which he passed, and every
+landing whose walk could sit consonant under the tone. In the walk's law the refusal is exact (the shape AND a
+dissonant bass on the beat), it lives in the one module holding the treatment law (L017), and it is cheap where the
+refuted fix was dear: the reachable set reads `treated_ok` per upper plan (S8.13.10), so a landing that leaves the
+bass no lawful note on that beat empties the set and the plan is refused before any walk is tried; the plans'
+enumeration draws the next landing (two landers, two seat octaves, the approach tones).
+
+**The law** (`weave_walk_against`): an upper non-chord tone sounding in the episode's LAST bar is UNTREATED when it is
+not left by step (left by leap, repeated, or not left at all), or when it is LEAPT INTO (more than a step) and left
+UPWARD by step. An untreated tone is judged as a chord tone: a bass note struck on the beat under it must be
+consonant with it, and an off-beat bass non-chord tone dissonant with it must pass by step. Every other upper
+non-chord tone keeps its exemption, in the landing as everywhere: the passing tone and both NEIGHBOURS (entered by
+step -- the lower neighbour the refuted fix killed), the appoggiatura resolving DOWN, the prepared suspension (entered
+by repetition) resolving by step. Outside the landing bar nothing changes. R7 (`_beat_ok`, a cost) is untouched: the
+shape is still admitted by the landing's own order; only its dissonance against the walk is refused.
+
+**Registered prediction:**
+- Fixtures: Bob's bar (A4 leapt from C5, left up to B4, over G#2 on the beat) REFUSED; the same bar with the walk on
+  E2 under A4 (a fourth) refused too, and on A2 (an octave) ADMITTED; the lower neighbour B4-A4-B4 over
+  G#2 at the landing ADMITTED; the same leapt shape outside the landing bar ADMITTED; a landing tone left by leap over
+  a dissonant bass REFUSED.
+- Dry run of the 12 captures against `dry18/`: episodes walking >= 102 of 104 (the floor: at most two lose their
+  walk); the episodes whose digest moves are a minority -- 3 to 15 -- and the sinfonia C 2 bar-28 episode is among
+  them; summed piece time within +25% of dry18's 1,083 s; no verify assertion.
+- Composes (fugue4 and sinfonia C 1-3, the walk on): 0 checker ERRORS in every seed; sinfonia C 2 no longer sounds an
+  upper non-chord tone of that shape over a dissonant walk note in any landing bar (bar 36 itself may move).
+- Bob (blind, sinfonia C 2 first, then fugue4): no BLOCKER the walk causes at a landing.
+- **Hard stops:** a verify assertion; an ERROR; more than two episodes losing their walk; a BLOCKER that recurs.
+
+No critique round: one predicate in one module, scoped to one bar of each episode (way_of_working § *Process weight*).
+
+**The dry run** (`output/fragen/walk_port/dry19/`, the 12 captures, budget 600, against `dry18/`): **104 of 104
+episodes walk** (floor held); summed piece time 1,083 -> 1,179 s (+9%); no verify assertion; cost 0 in 47 (was 58).
+**SURPRISE -- 47 episodes moved, against 3-15 registered.** Stopped and measured before composing
+(`dry19_direct.txt`: the dry run replayed under the OLD law reproduces `dry18/` in 104 of 104 digests, and each old
+result is read against the new law): **32 of the 104 old results carried Bob's shape** -- an untreated landing tone
+struck over a dissonant walk note, every one inside its landing bar. The fault was not one bar's: it was in a third of
+the episodes, and the cure moved every one of them. Of the 15 other movers, 14 follow a hit earlier in the same piece
+(the run memory and the spliced surface carry the change on), one (fugue4 C 6 bar 27) is the budget-bound search's
+trajectory. The 11 episodes that lost cost 0 had been free only because the fault went uncounted. The prediction's
+MECHANISM was wrong (the shape is common, not rare); its floor held. (One further read in the replay, fugue4 C 4 bar
+38 at 299/8, failed the OLD passing law: the replay's artefact, not the engine's -- that walk begins off the beat at
+299/8, stepping G2 from the foundation's own A2 at 149/4, which the search reads as its predecessor and the replay's
+whole-episode read did not. That episode did not move.)
+
+**The real path** (the walk switched on for the measurement only; fugue4 and sinfonia C 1-3 composed in parallel,
+`--walk-workers 1`, `output/fragen/walk_port/engine5/`): ALL SIX COMPOSE, **0 checker ERRORS**; fugue4 C 1-3 in 752 /
+146 / 71 s, sinfonia C 1-3 in 71 / 388 / 347 s (engine3: 1,249 / 155 / 65, 70 / 403 / 326); warnings 8, 10, 6 / 2,
+43, 18. Sinfonia C 2 bar 36 is rebuilt: the flute rests and the recorder lands, its beat-1 B3 held over from bar 35
+and resolving down (a prepared suspension), beat 3 G#3 over E2 -- the minor ninth is gone.
+
+**Bob, round 2** (graded, blind, `output/fragen/walk_port/bob19/`): sinfonia C 2 -- **PASS, no BLOCKER**, "competent
+three-part fugal writing"; his one BLOCKER-if (the flute's C4 at bar 70, below a traverso) is INHERITED (the same note
+in engine3) and inside the engine's own flute compass (`flute_concert.yaml`, C4-G6). FLAWs logged: the episodes
+looping at pitch (11-18, 30-35, 59-66), the bassoon tangling with the recorder at the close (74-75, also 58, 67-68),
+bar 4's stall, bar 26's hollow bridge, exposed rubs (40, 30/32/34, 52, 59-66). fugue4 C 1 (the walk's subject:
+draw_offset 10, `prize_C_1537_343`) -- one BLOCKER at **bar 9** (the inverted subject sliding in seconds against the
+countersubject), **INHERITED**: bar 9 is byte-identical with the same subject composed with the walk DARK
+(`dark19/`), as are bars 13, 18 and 30 (his held-pair FLAWs) -- the same entry fault round 1 found inherited in fugue4
+C 2. **No BLOCKER the walk causes: the fix is released.**
+
+**A FLAW cause recurring across seeds (the next item, not this change):** the thinned landing's TWO-PART bars put
+accented dissonances against the walk -- treated, but bare: fugue4 C 1 bar 12 (the lander's crotchet passing line A4
+G4 F#4 E4 over D3 and E2 on V/ii: a fourth and a ninth on beats 2 and 3), bars 8 and 29; round 1's fugue4 C 2 landings
+(8, 13, 18, 23, 27, 31, 34, 37); sinfonia C 2 bar 40. A design question (what Bach's two-part landing bars admit on
+the beat over a walking bass, read from the corpus), for his call.
+
+**HIS EAR (2026-10-07):** `d:\downloads\serenda\fragen_walk_s19` (sinfonia C 2 and fugue4 C 1, walked, each through
+its consort) -- *"lovely"*. The walk stays DARK: lighting it is his separate decision on compose time (71-752 s against
+his "tens of seconds").

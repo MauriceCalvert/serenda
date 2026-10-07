@@ -1,7 +1,8 @@
 """The walking bass's LAWS (design_fortspinnung.md S8.13.3, S8.13.10-S8.13.12, his rulings S8.13.17-S8.13.18): N4
 HARD; N1, N2, the circle, GS1-GS4 and R6 PREFERENCES, counted; N3 DELETED; against the fixed upper parts the HARD
 treatment -- consonance on the beat read from the lower note, the treated-dissonance exemption (an upper NON-chord tone
-carries its own dissonance), off-beat arpeggiation, passing treatment -- and the COSTS: crossing and parallels
+carries its own dissonance; in the landing bar not when leapt into and left upward, or left by leap: S8.13.19),
+off-beat arpeggiation, passing treatment -- and the COSTS: crossing and parallels
 (estimated for the order, read by the checker), Bob's doubled leading tone. Every law ships fixtures it must reject."""
 from dataclasses import replace
 from fractions import Fraction
@@ -135,6 +136,42 @@ def check_an_upper_non_chord_tone_carries_its_own_dissonance() -> None:
     fr = walk_frame()
     uppers = [note(0, 74, EP, F(1, 4)), note(0, 72, EP + F(1, 4), F(1, 4)), note(1, 64, EP, F(1, 4))]   # D5-C5 over E4
     assert treated_ok(fr, _bass(45), uppers)                           # A2 under D5: the suspension's own fourth
+
+
+LAND = F(3)        # the fixture episode's LANDING bar: [3, 7/2) iv (D F A), [7/2, 4) V (E G# B)
+
+
+def _flute(*pitches: int, at: Fraction = LAND) -> list:
+    """Part 0's quavers from *at*."""
+    return [note(0, p, at + i * Q, Q) for i, p in enumerate(pitches)]
+
+
+def check_bobs_landing_bar_untreated_tone_over_the_walk_is_refused() -> None:
+    """Bob's BLOCKER, sinfonia C 2 bar 36 (S8.13.19): the lander's C5 D5 | B4 C5 | A4 B4 | E5, beat 3's A4 LEAPT INTO
+    from C5 and left UP to B4, struck over the walk's G#2 on V -- a bare minor ninth."""
+    fr = walk_frame()
+    uppers = _flute(72, 74, 71, 72, 69, 71) + [note(0, 76, LAND + F(3, 4), F(1, 4))]
+    assert not treated_ok(fr, _bass(44, at=LAND + F(1, 2)), uppers)        # G#2: Bob's bar
+    assert not treated_ok(fr, _bass(40, at=LAND + F(1, 2)), uppers)        # E2: a fourth under it
+    assert treated_ok(fr, _bass(45, at=LAND + F(1, 2)), uppers)            # A2: an octave under it
+    assert treated_ok(fr, _bass(47, at=LAND + F(1, 4)), uppers)            # beat 2's B4 over B2: an octave, as Bob passed
+
+
+def check_a_landing_tone_left_by_leap_is_untreated() -> None:
+    fr = walk_frame()
+    uppers = _flute(72, 74, 72, 71, 69, 76)                                # beat 3's A4 stepped into, left by a fifth
+    assert not treated_ok(fr, _bass(44, at=LAND + F(1, 2)), uppers)
+
+
+def check_a_landing_neighbour_appoggiatura_down_and_any_shape_outside_the_landing_keep_their_exemption() -> None:
+    """The refuted fix (S8.13.18) killed the lower neighbour everywhere; S8.13.19 refuses only the landing's
+    untreated shapes."""
+    fr = walk_frame()
+    g_sharp = _bass(44, at=LAND + F(1, 2))
+    assert treated_ok(fr, g_sharp, _flute(72, 74, 72, 71, 69, 71, 76))                           # B4 A4 B4: lower neighbour
+    assert treated_ok(fr, g_sharp, _flute(72, 74, 71, 72, 69, 68, 76, 74))                       # C5 A4 G#4: resolving down
+    outside = _flute(74, 71, 72, at=EP + F(3, 8))                          # D5 B4 C5 over VI: B4 leapt into, left up
+    assert treated_ok(fr, _bass(41, at=EP + F(1, 2)), outside)             # F2 under B4: a tritone, the run's own
 
 
 def check_an_off_beat_bass_chord_tone_arpeggiates_freely() -> None:
