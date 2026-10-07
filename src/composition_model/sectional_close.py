@@ -4,7 +4,8 @@
 The final retrieved gesture is seated toward the register the plan leaves it in, read from the LAST span before the
 close (S6h.3): after a struck support, the runner's last window's middle above and the support's mean bass below; after
 the chordal body, each part's last pitch. It sits inside the body's FLOOR, the lowest bass any span sounded or the
-sweep's planned nadir, as a `register_slice` genre's frame seats it (`register_driver_step._stamp_close_handover`).
+sweep's planned nadir, as a `register_slice` genre's frame seats it (the register driver's close hand-over stamp; a
+renderer never names the script's modules, register_wiring_test).
 The cadences are re-stated through `PlanSpans.cadences`; a template final is floored by its own planner and left as it
 is.
 """
