@@ -29,6 +29,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from common.close_order import close_body_reach, close_compasses
+from common.constants import MIN_BODY_BARS
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -327,6 +328,13 @@ class CompositionModel(ABC):
         so a length can never be drawn that its own journey cannot then be allocated over."""
         _ = (brief, pair)
         return 0
+
+    def body_floor(self, *, brief: ResolvedBrief) -> int:
+        """The shortest body this Form may derive at all (`planner.formal_planner`'s assert): the shared floor
+        `MIN_BODY_BARS`, which guards a Form whose length is DRAWN against a degenerate draw. A Form whose body is
+        exactly its drawn sections states its own (the sectional Form)."""
+        _ = brief
+        return MIN_BODY_BARS
 
     def plan_spine(
         self,

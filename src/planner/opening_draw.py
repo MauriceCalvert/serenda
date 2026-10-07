@@ -13,6 +13,10 @@ Three draws, each on its own salt and each taking its row WHOLE, from the rows o
    one-hand support's runner no room.
 3. **The free line**: one free-line row whose LAST note sits low in its compass (`end_height` below the middle), so
    the contour it was measured with can land in the bass without being moved off the keyboard (the critique's M7).
+   It runs at the FASTEST note value its pool witnesses (911's 32nd), keeping its note count over proportionally
+   fewer bars (`_at_fastest`; his ruling 2026-10-07, "speed up": a piece has one tempo, slow enough for the Adagio, so
+   913's broken chords in 16ths played at half the 911 scale's note rate and were not "fast enough"; Bach notates
+   913 in 16ths under a free, fast tempo the corpus does not record, toccata.md S6d.7).
 
 The pools are stated n/n by `tools/mine_toccata_openings.py`'s rows; an empty pool is refused naming the metre and
 the file, never filled from another metre.
@@ -20,6 +24,7 @@ the file, never filled from another metre.
 from __future__ import annotations
 
 import random
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
@@ -54,6 +59,16 @@ def _pool(rows, *, metre: tuple[int, int], what: str, named: str) -> list:
     return pool
 
 
+def _at_fastest(*, line: FreeLineRow, pool: list[FreeLineRow]) -> tuple[Fraction, int]:
+    """*line*'s note value and bars at the pool's fastest note value, its note count kept (module docstring item 3)."""
+    fastest: Fraction = min(r.currency for r in pool)
+    bars: Fraction = line.bars * fastest / line.currency  # lawcheck: L028 bars scaled by a ratio of two note values
+    assert bars.denominator == 1 and bars >= 1, (
+        f"free line {line.work}: {line.bars} bars of {line.currency} do not fill whole bars at {fastest} -- the "
+        f"witness rows must keep the note count a whole number of bars at the pool's fastest value")
+    return fastest, int(bars)
+
+
 def draw_opening(*, named: str, genre: str, metre: tuple[int, int], seed: int) -> tuple[SweepDraw, SupportDraw]:
     """The piece's sweep draw and support draw (module docstring)."""
     w: OpeningWitnesses = witnesses_for(named=named, genre=genre)
@@ -61,11 +76,12 @@ def draw_opening(*, named: str, genre: str, metre: tuple[int, int], seed: int) -
         (h for h in w.handover if h.into == LANDING_BASS), metre=metre, what="bass hand-over", named=named))
     adagio: AdagioRow = random.Random(seed + _ADAGIO_SALT).choice(_pool(
         w.adagio_opening, metre=metre, what="Adagio-opening", named=named))
-    line: FreeLineRow = random.Random(seed + _LINE_SALT).choice(_pool(
-        (r for r in w.free_line if r.end_height < _COMPASS_MIDDLE), metre=metre, what="low-ending free-line",
-        named=named))
+    lines: list[FreeLineRow] = _pool((r for r in w.free_line if r.end_height < _COMPASS_MIDDLE), metre=metre,
+                                     what="low-ending free-line", named=named)
+    line: FreeLineRow = random.Random(seed + _LINE_SALT).choice(lines)
+    currency, bars = _at_fastest(line=line, pool=lines)
     sweep = SweepDraw(
-        witness=line.work, family=line.family, currency=line.currency, bars=line.bars, compass=line.compass,
+        witness=line.work, family=line.family, currency=currency, bars=bars, compass=line.compass,
         apex_at=line.apex_at, nadir_at=line.nadir_at, start_height=line.start_height, end_height=line.end_height,
         scale_runs=line.scale_runs, harmony_spans=line.harmony_spans, landing_witness=hand.work,
         landing=hand.into, landing_step=hand.step, next_root_degree=hand.start_root_degree,

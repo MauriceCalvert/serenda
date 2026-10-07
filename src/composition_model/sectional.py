@@ -75,6 +75,11 @@ class SectionalModel(CompositionModel):
         sweep, support = opening_draws(brief=brief)
         return sweep.bars + support.bars
 
+    def body_floor(self, *, brief: ResolvedBrief) -> int:
+        """The sections' own length: the body IS its drawn sections, each a whole Bach witness row, so the shared
+        floor guards nothing here (913's free line at the 32nd is three bars, toccata.md S6e.2)."""
+        return self.body_bars(brief=brief)
+
     def final_frame_authentic(self) -> bool:
         """False: the authentic-frame gate is scoped to the invention and the duetto (2026-09-29 ruling)."""
         return False

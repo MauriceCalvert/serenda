@@ -1117,11 +1117,27 @@ faults are the engine's (inherited).
 **Not done here (named, not hidden):**
 - **The hand-over stutter** (S6d.7 item 3) is in D/1004's own hand change, at b2-3: the right hand plays C♯4 B3 A3 and
   the left hand enters B3 C♯4 B3 A3. The operator keeps D/1004's line unchanged, and the fix moves it, so it waits on
-  his word.
+  his word. **His ruling (2026-10-07): "keep it."** The stutter stays, and is no longer an open item.
 - **The 913 row and "fast enough".** The three seeds he did not single out drew 913's broken-chord line in 16ths. At
   the genre's one tempo, that is half the note rate of 911's 32nds. Bach notates 913 in 16ths under its own tempo,
   which the corpus does not record. Whether the 913 row should run at the 32nd is his ear's call; the seeds drawing it
-  are delivered as they are.
+  are delivered as they are. **His ruling (2026-10-07): "speed up."** The drawn free line now runs at the fastest note
+  value its pool witnesses (911's 32nd), keeping its note count over proportionally fewer bars
+  (`planner/opening_draw._at_fastest`). 913's six bars of 16ths become three bars of 32nds. D/1004 and Dm/1002, which
+  drew 911's row, do not move.
+  - **His choice between two cures:** "(b) Bach's notes, 3 bars", over "6 bars, double notes".
+  - **What it moved in the engine:** the 913 pieces' bodies are now 7 bars (3 + 4). That was below three sanity floors
+    of 8 bars, and none had a stated reason:
+    - `MIN_BODY_BARS` is now read per Form (`CompositionModel.body_floor`); the sectional Form's floor is its
+      sections' own length;
+    - `MIN_ARC_BARS` and `MIN_JOURNEY_BARS` go to 7;
+    - the sectional registry rows go to 7 and (7, 8).
+    Every other Form keeps its own floor of 8 or more, so no other genre can get shorter.
+  - **Result (seeds composed one at a time; the machine was short of memory):**
+    - Gm/1005 and Am/1008 compose with 0 errors. Am/1008 refused before (S6f.5): the shorter opening redrew its
+      Adagio's walk.
+    - D/1004 and Dm/1002 are unchanged.
+    - Cm/1000 now refuses at the runner's hard checks; it was never deliverable (the Picardy ERROR). One seed, logged.
 - **Also not here:** the figure vocabulary (S6d.7 item 3), T2's suspensions, and 3/2 (915's row stays refused by
   metre).
 

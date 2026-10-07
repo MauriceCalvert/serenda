@@ -137,8 +137,8 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # the sizer.
     "solo_line": 8,
     # sectional self-sizes via body_bars: the sum of its drawn sections' own lengths (toccata.md S6d.2). This
-    # floor is the required registry entry, not the sizer.
-    "sectional": 8,
+    # floor is the required registry entry, not the sizer: 913's free line at the 32nd is 3 bars (S6e.2).
+    "sectional": 7,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -159,8 +159,8 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # retired weave's cello models (42 and 88 bars; cello_prelude_passage.md S5.5).
     "solo_line": (42, 88),
     # sectional authors body_bars from its drawn sections; this range is the required registry entry, not the
-    # sizer. Its values are T1's: a 4-6 bar free line plus a 4-bar Adagio opening (toccata.md S6d.2).
-    "sectional": (8, 10),
+    # sizer. Its values are T1's: a 3-4 bar free line (at the 32nd, S6e.2) plus a 4-bar Adagio opening (S6d.2).
+    "sectional": (7, 8),
 }
 
 
@@ -254,9 +254,9 @@ def _resolve_body_length(
     # Close-INDEPENDENT, so it stays here. The genre floor is a statement about the
     # length the PIECE will actually have, so it moves to the post-close gate (S4.3
     # step 6).
-    assert bars >= MIN_BODY_BARS, (
-        f"{genre}: {model.name} derived a body of {bars} bars, below "
-        f"MIN_BODY_BARS ({MIN_BODY_BARS})"
+    assert bars >= model.body_floor(brief=brief), (
+        f"{genre}: {model.name} derived a body of {bars} bars, below its body floor "
+        f"({model.body_floor(brief=brief)}; the shared MIN_BODY_BARS is {MIN_BODY_BARS})"
     )
     return bars
 

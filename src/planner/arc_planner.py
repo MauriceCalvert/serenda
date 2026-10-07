@@ -18,7 +18,10 @@ from common.domain import DramaturgicArc, Instrument, Scoring
 _logger: logging.Logger = logging.getLogger(__name__)
 
 TENSION_CURVES_PATH: Path = _ROOT / "data" / "rhetoric" / "tension_curves.yaml"
-MIN_ARC_BARS: int = 8
+# The shortest body an arc is planned over: the toccata's shortest drawn opening, 913's free line at the 32nd (3 bars)
+# and a 4-bar Adagio opening (toccata.md S6e.2, his "(b) Bach's notes, 3 bars", 2026-10-07). A sanity floor: every
+# other Form's own floor (MIN_BODY_BARS 8, its registry minimum) keeps it above this.
+MIN_ARC_BARS: int = 7
 MIN_REGISTER_WIDTH: int = 7
 
 # The dramaturgic register apex sits at this fraction of a voice's planning band

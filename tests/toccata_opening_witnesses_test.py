@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from fractions import Fraction
+
 import pytest
 import yaml
 
@@ -55,6 +57,17 @@ def check_the_draw_lands_in_the_bass_from_a_low_ending_line() -> None:
         sweep, support = draw_opening(named=_REAL, genre="toccata", metre=(4, 4), seed=seed)
         assert sweep.landing == "bass" and sweep.end_height < 0.5
         assert support.runner_gap_max == 18, "the runner's largest gap is the population's (58/58 attacks)"
+
+
+def check_every_free_line_runs_at_the_fastest_value_its_note_count_kept() -> None:
+    """His "speed up" (2026-10-07, toccata.md S6e.2): every drawn free line runs at its pool's fastest value, the 32nd,
+    over proportionally fewer bars -- 913's six bars of 16ths become three of 32nds, 911's four of 32nds stay."""
+    seen: dict[str, int] = {}
+    for seed in range(1000, 1030):
+        sweep, _support = draw_opening(named=_REAL, genre="toccata", metre=(4, 4), seed=seed)
+        assert sweep.currency == Fraction(1, 32)
+        seen[sweep.witness] = sweep.bars
+    assert seen.get("BWV 913/1") == 3 and seen.get("BWV 911/1") == 4, seen
 
 
 def check_a_metre_no_opening_was_measured_in_is_refused() -> None:
