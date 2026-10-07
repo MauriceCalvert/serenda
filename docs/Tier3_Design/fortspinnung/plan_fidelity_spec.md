@@ -1763,3 +1763,9 @@ at every entry -- the material's, the countersubject library's). Released.
 organ_trio C 5 and trio_sonata C 13 (S36's census), fugue4 C 6 (S38's) -- each with 0 checker errors and no BLOCKER
 in Bob's graded read, the FLAWs Bob named included. They are the woven genres' taste baseline from here
 (`d:\downloads\serenda\plan_fidelity_s36\`, README there): a FLAW of theirs is no target on its own.
+
+**His ruling, 2026-10-07: "wontfix all 4, hairsplitting."** The four items left open after S38 are closed, none to
+be re-proposed: the tonic-bound last third (S31's woven return design -- no finding filed); R2's short-delay
+strettos read as a stammer (no listen owed); the countersubject's head a step from the subject's first note at each
+entry (the library's); the episodes circling (the FRAGEN walk's). The plan-fidelity work on the woven genres is
+complete at S38 and his approved baseline.
