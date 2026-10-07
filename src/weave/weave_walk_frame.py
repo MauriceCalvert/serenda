@@ -9,7 +9,7 @@ episode is filled (an earlier filled episode included).
 """
 from bisect import bisect_right
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 from common.domain import FormalPlan, HarmonicSlot, Note
@@ -18,6 +18,7 @@ from common.episode_transposition import sequence_offset
 from weave.weave_complex import WeaveComplex
 from weave.weave_walk_faults import FaultReader
 from weave.weave_walk_idiom import WalkIdiom
+from weave.weave_walk_memo import WalkMemo
 
 DIATONIC: int = 7
 _FOLD: int = 3
@@ -58,6 +59,7 @@ class Frame:
     after: tuple[Note, ...]                 # the next span's first bar
     reader: FaultReader                     # the verified list over the station complex (memoised)
     _starts: tuple[Fraction, ...] = ()      # the grid's slot starts, for ``slot``
+    memo: WalkMemo = field(default_factory=WalkMemo)    # the frame's pure reads, memoised (S8.13.20 C2)
 
     @property
     def rest_mode(self) -> str:

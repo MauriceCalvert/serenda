@@ -1,7 +1,8 @@
 # lawcheck: M008 a measurement tool (analysis tool, operator ruling 2026-08-18): one capture, one per-episode read
 """The walking-bass episodes MEASURED on the engine (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.15).
 
-CAPTURE composes a piece in-process up to the walk -- the first subject the weave assembles -- and pickles the walk's
+CAPTURE composes a piece in-process, the walk lit through the brief (the genre's ``episode_idiom``, ``_IDIOM``), up to
+the walk -- the first subject the weave assembles -- and pickles the walk's
 inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned
 episode of each capture with the engine (``weave.weave_walk_episode``) under a node budget, splicing each filled one as
 the engine does, but -- unlike the engine, which refuses the subject at the first PLAN-EMPTY episode -- reading every
@@ -39,6 +40,9 @@ from weave.weave_walk_plans import WALK_NODE_BUDGET  # noqa: E402
 
 _STEP: int = 2
 _LEAP: int = 5
+# The episode idiom each walking genre names (its commented `episode_idiom:` line): CAPTURE lights the walk through the
+# brief, so a dark genre is measured as it would walk (S8.13.20).
+_IDIOM: dict[str, str] = {"fugue4": "wtc4", "sinfonia": "sinfonias"}
 
 
 def _walk_reads(walk: list[Placed]) -> dict:
@@ -111,10 +115,13 @@ def capture(genre: str, key: str, seed: int, out: Path) -> None:
     args = compose._build_parser().parse_args(
         ["--genre", genre, "--home-key", key, "--seed", str(seed), "--out", str(out.parent / f"{out.stem}_scratch")])
     args.annotate = compose_run._resolve_annotate(annotate=args.annotate, publish=args.publish)
-    task = compose_run._SeedTask(brief_dict=brief_dict_from_args(args), seed=seed, out=args.out, tempo=args.tempo,
+    brief: dict = brief_dict_from_args(args)
+    assert genre in _IDIOM, f"capture lights the walk for {sorted(_IDIOM)} only, got {genre!r}"
+    brief["episode_idiom"] = _IDIOM[genre]   # lit through the BRIEF, never by editing the genre yaml (S8.13.20)
+    task = compose_run._SeedTask(brief_dict=brief, seed=seed, out=args.out, tempo=args.tempo,
                                  bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf, walk_workers=1)
     compose_run._compose_seed(task)
-    assert False, f"{genre} {key} {seed}: the piece composed without reaching the walk -- its genre names no episode_idiom"
+    assert False, f"{genre} {key} {seed}: the piece composed without reaching the walk"
 
 
 def main() -> None:

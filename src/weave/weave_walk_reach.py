@@ -11,13 +11,15 @@ still be reached by figures obeying every history-free HARD law (``_figure_fits`
 and no repeated note into the next seat, the treatment against the fixed upper parts -- S8.13.17: the preferences and
 costs never empty it), computed backwards once per upper plan. An upper plan with an empty set anywhere the walk sounds
 is refused before any walk is tried, and the walk never steps outside it (S8.13.10: the walk had sunk out of reach of
-the aim; a landing could leave the bass no consonant arrival).
+the aim; a landing could leave the bass no consonant arrival). Each figure's verdict is memoised on the frame, keyed on
+everything it reads (``weave_walk_fits``, S8.13.20 C2): plans sharing a half bar's heard context share its verdicts.
 """
 from collections.abc import Sequence
 
 from common.domain import Note
 from weave.weave_walk_against import treated_ok
 from weave.weave_walk_contour import spelled_ok
+from weave.weave_walk_fits import memo_key, upper_context
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_idiom import Figure, figure_order
 from weave.weave_walk_seat import pitch_of, seats
@@ -69,13 +71,24 @@ def reachable(fr: Frame, uppers: Sequence[Note], through: int | None = None) -> 
     out: dict[int, set[int]] = {} if episode_end else {last_k + 1: {pos for _m, pos in seats(fr, last_k + 1)}}
     for k in range(last_k, -1, -1):
         keep: set[int] = set()
+        context: tuple = upper_context(fr, k, uppers)       # once per half bar, before the seat loop (S8.13.20 C2)
         for s in {pos for _m, pos in seats(fr, k)}:
             if k == last_k and episode_end:
-                if any(_figure_fits(fr, k, s, o, aim, True, uppers) for o in figures_for(fr, k, 0)):
+                if any(_fits(fr, k, s, o, aim, True, uppers, context) for o in figures_for(fr, k, 0)):
                     keep.add(s)
                 continue
-            if any(any(_figure_fits(fr, k, s, o, pitch_of(fr, n, fr.halves[k + 1]), False, uppers)
+            if any(any(_fits(fr, k, s, o, pitch_of(fr, n, fr.halves[k + 1]), False, uppers, context)
                        for o in figures_for(fr, k, n - s)) for n in out[k + 1]):
                 keep.add(s)
         out[k] = keep
     return out
+
+
+def _fits(fr: Frame, k: int, seat: int, offs: Figure, nxt: int | None, last: bool, uppers: Sequence[Note],
+          context: tuple) -> bool:
+    """``_figure_fits`` memoised on the frame, keyed on everything it reads (``weave_walk_fits``, S8.13.20 C2)."""
+    key: tuple = memo_key(k, seat, offs, nxt, last, context)
+    got: bool | None = fr.memo.fits.get(key)
+    if got is None:
+        got = fr.memo.fits[key] = _figure_fits(fr, k, seat, offs, nxt, last, uppers)
+    return got

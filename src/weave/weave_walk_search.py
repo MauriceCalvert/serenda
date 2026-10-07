@@ -8,7 +8,9 @@ preference breaches), lexicographic (his rulings S8.13.17: costs first, preferen
 score reaches the best complete walk's is cut; a walk that adds nothing to its starting score ends the search at once.
 Only HARD-dead states are memoised -- a subtree explored with no lawful completion and nothing cut (critique C4) -- on
 (half bar, next seat, the upper plan, the DP state). The LEAD-IN (the partial half bar before the first seat) is new
-material of its first half bar, checked with it -- never history (S8.13.15). Each half-bar candidate drawn spends one
+material of its first half bar, checked with it -- never history (S8.13.15); a (seat, lead-in) whose joins from the
+foundation's last note are unlawful yields nothing under any plan and is never enumerated (``weave_walk_start``,
+S8.13.20 C5), so a walk that cannot start returns at once, no node spent, nothing cut. Each half-bar candidate drawn spends one
 node of the episode's ``SearchBudget``; out of budget the best complete walk found stands (his ruling 2026-10-07).
 
 The PREFIX CHECK of the backjump (``stop`` a bar, ``weave_walk_plans``) asks only whether a lawful walk through bar
@@ -23,8 +25,10 @@ from weave.weave_run_place import heard
 from weave.weave_run_window import bar_halves
 from weave.weave_search_budget import SearchBudget
 from weave.weave_walk_frame import Frame
-from weave.weave_walk_half import arrival, half_options, lead_in
-from weave.weave_walk_seat import BassNote, pitch_of, seats
+from weave.weave_walk_half import arrival, half_options
+from weave.weave_walk_seat import BassNote, pitch_of
+from weave.weave_walk_spell import Raised, raised_runs
+from weave.weave_walk_start import Start, lawful_starts
 from weave.weave_walk_step import NEVER, Score, prev_bass, scored, state_key
 
 Walked = tuple[list[BassNote], int | None, Score]   # the line so far, the pending next seat, its score
@@ -48,13 +52,22 @@ class WalkSearch:
     done: bool = False
     floor: Score = (0, 0)
     before: list[BassNote] = field(default_factory=list)
+    opening: dict[int, list[Start]] = field(default_factory=dict)
+    raised: Raised | None = None
 
     def __post_init__(self) -> None:
         self.before = prev_bass(self.fr)
 
+    def _starts(self, k: int) -> list[Start]:
+        """Half bar *k*'s lawful starts (``weave_walk_start``, S8.13.20 C5), once per search."""
+        if k not in self.opening:
+            self.opening[k] = lawful_starts(self.fr, k, self.before)
+        return self.opening[k]
+
     def walk(self, runs: list[Placed], start: Score = (0, 0), bound: Score = NEVER) -> tuple[Score, list[BassNote]] | None:
         """The best walk under the fixed *runs* scoring below *bound* from *start* (the plan's own score), or None."""
         self.best, self.bound, self.floor, self.done, self.deepest = None, bound, start, False, -1
+        self.raised = raised_runs(self.fr, runs)     # this plan's runs' per-line raises (S8.13.20 C6)
         self._walk(runs, 0, [], None, start)
         return self.best
 
@@ -90,8 +103,8 @@ class WalkSearch:
             return
         k: int = ks[i]
         self.deepest = max(self.deepest, k)
-        starts = [(seat, [])] if seat is not None else [
-            (pos, li) for _m, pos in seats(fr, k) if pos in self.reach.get(k, set()) for li in lead_in(fr, k, pos)]
+        starts = [(seat, [])] if seat is not None else [(pos, li) for pos, li in self._starts(k)
+                                                        if pos in self.reach.get(k, set())]
         for s, li in starts:
             line: list[BassNote] = bass + li
             first: int = self.before[-1].pitch if self.before else pitch_of(fr, s, fr.halves[k])
@@ -104,7 +117,7 @@ class WalkSearch:
                 memo: tuple = (k, nxt, self.path) + state_key(self.before + line + notes)
                 got, cut = (None, False) if memo in self.failed else scored(
                     fr, self.before + bass, li + notes, arrival(fr, k, nxt), runs, uppers,
-                    (score[0] + own, score[1] + prefs), self.bound, spell=self.stop is None)
+                    (score[0] + own, score[1] + prefs), self.bound, spell=self.stop is None, raised=self.raised)
                 self.cuts += cut
                 if got is None:
                     continue

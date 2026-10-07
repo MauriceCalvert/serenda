@@ -20,7 +20,7 @@ from theory.grid_harmony import degree_of_pc
 from weave.weave_walk_contour import circles, shape, step_turns
 from weave.weave_walk_frame import Frame, fold
 from weave.weave_walk_laws import estimate, hard_ok, own_cost
-from weave.weave_walk_prefs import half_breaches
+from weave.weave_walk_prefs import Base, base_of, half_breaches
 from weave.weave_walk_reach import arrives, figures_for
 from weave.weave_walk_seat import BassNote, pitch_of, preferred, seats
 
@@ -30,6 +30,7 @@ _SPAN_REACH: int = 16           # the notes N5's span reads (four half bars)
 _PREV_FIGURE: int = 4
 
 Option = tuple[tuple, list[BassNote], int | None, int, int]     # key, notes, next seat, own cost, preference breaches
+Ranked = tuple[tuple, list[BassNote], list[BassNote], int | None, int]   # rank, notes, arrival, next seat, preferences
 
 
 def register_target(fr: Frame, k: int, first: int) -> float:
@@ -71,20 +72,18 @@ def arrival(fr: Frame, k: int, nxt: int | None) -> list[BassNote]:
     return [BassNote(nxt, pitch_of(fr, nxt, t), t, fr.quaver)]
 
 
-def half_options(fr: Frame, k: int, bass: Sequence[BassNote], seat: int, uppers: Sequence[Note], lap: tuple | None,
-                 reach: dict[int, set[int]], first_pitch: int, lead: Sequence[BassNote] = (),
-                 pending: bool = False) -> Iterator[Option]:
-    """Half bar *k*'s continuations from *seat* that pass the HARD laws, in the search's ORDER (S8.13.18): (its key,
-    its notes, the next seat's pos or None, its own cost, its preference breaches). The key is lexicographic -- the
-    estimated cost (``weave_walk_laws.estimate`` plus its own cost), the preferences, the rank. *lead* is the lead-in
-    before the seat: new notes to every law, as the half bar's own are. The preferences and the rank are read for every
-    candidate; the hard laws and the estimate only as the search draws (S8.13.16 F3): candidates estimated at no cost
-    are yielded at once in (preferences, rank) order, the others deferred and yielded after, by their key."""
+def _candidates(fr: Frame, k: int, bass: Sequence[BassNote], seat: int, uppers: Sequence[Note], lap: tuple | None,
+                reach: dict[int, set[int]], first_pitch: int, lead: Sequence[BassNote], pending: bool) -> list[Ranked]:
+    """Half bar *k*'s candidates from *seat* inside the compass, each with its rank and its preference breaches, in
+    enumeration order (``half_options`` sorts them); the preference count's base is read once for all of them
+    (``weave_walk_prefs.base_of``, S8.13.20 C1)."""
     last: bool = k == len(fr.halves) - 1
     breath: bool = last and fr.own_entry_next
     nexts = [("aim", None)] if last else [(m, n) for m, n in seats(fr, k + 1) if n in reach.get(k + 1, set())]
     lo, hi = fr.cx.compass[fr.foundation]
-    ranked: list[tuple[tuple, list[BassNote], list[BassNote], int | None, int]] = []
+    t: Fraction = fr.halves[k]
+    base: Base = base_of(fr, k, bass, lead, BassNote(seat, pitch_of(fr, seat, t), t, fr.quaver), pending, uppers)
+    ranked: list[Ranked] = []
     for member, nxt in nexts:
         for offs in figures_for(fr, k, 0 if nxt is None else nxt - seat):
             notes: list[BassNote] = _figure_notes(fr, k, seat, offs, breath)
@@ -97,9 +96,22 @@ def half_options(fr: Frame, k: int, bass: Sequence[BassNote], seat: int, uppers:
             rank: tuple = _rank(fr, k, list(bass) + list(lead), notes, tail, member, lapped)
             if tail:
                 rank = rank[:3] + (round(abs(tail[0].pitch - register_target(fr, k + 1, first_pitch))),) + rank[3:]
-            ranked.append((rank, notes, tail, nxt, half_breaches(fr, bass, lead, notes, tail, pending, lapped, uppers,
-                                                         arriving)))
-    ranked.sort(key=lambda o: (o[4], o[0]))
+            ranked.append((rank, notes, tail, nxt, half_breaches(fr, base, notes, tail, lapped, arriving)))
+    return ranked
+
+
+def half_options(fr: Frame, k: int, bass: Sequence[BassNote], seat: int, uppers: Sequence[Note], lap: tuple | None,
+                 reach: dict[int, set[int]], first_pitch: int, lead: Sequence[BassNote] = (),
+                 pending: bool = False) -> Iterator[Option]:
+    """Half bar *k*'s continuations from *seat* that pass the HARD laws, in the search's ORDER (S8.13.18): (its key,
+    its notes, the next seat's pos or None, its own cost, its preference breaches). The key is lexicographic -- the
+    estimated cost (``weave_walk_laws.estimate`` plus its own cost), the preferences, the rank. *lead* is the lead-in
+    before the seat: new notes to every law, as the half bar's own are. The preferences and the rank are read for every
+    candidate (``_candidates``); the hard laws and the estimate only as the search draws (S8.13.16 F3): candidates
+    estimated at no cost are yielded at once in (preferences, rank) order, the others deferred and yielded after, by
+    their key."""
+    ranked: list[Ranked] = sorted(_candidates(fr, k, bass, seat, uppers, lap, reach, first_pitch, lead, pending),
+                                  key=lambda o: (o[4], o[0]))
     deferred: list[Option] = []
     for rank, notes, tail, nxt, prefs in ranked:
         if not hard_ok(fr, bass, list(lead) + notes + tail, uppers):

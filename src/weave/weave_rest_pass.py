@@ -13,14 +13,17 @@ breath and CLEANLINESS disposes -- the gate AND the woven veto (``weave_veto``: 
 fused, colliding, struck or in moving octaves is refused, as the search refuses such a block; organ_trio G seed 1
 bar 14 raised in ``weave_realise`` before this); a clip is never made because a fault named a note, and it only
 ever shortens a tail. An interior cadence's own notes (``weave_stamp``, role "stamp") are context, never clipped: the
-cadence stage sounds them as planned.
+cadence stage sounds them as planned. The gate's verdict on a clip is read on the clip's WINDOW, never the whole piece
+(``weave_rest_window``, S8.13.20 C3): the parallels on the whole streams of the pairs holding the clipped voice, the
+other hard kinds over the clipped voice and two bars of every other part either side of the clipped note -- the same
+hard faults added as the whole-surface read, at a fraction of its cost; the veto stays whole-surface.
 """
 from dataclasses import replace
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_gate import fault_keys, standing_faults
 from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_rest_window import clip_faults
 from weave.weave_stamp import STAMP_ROLE
 from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles
 from weave.weave_veto import veto_faults
@@ -77,15 +80,22 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
 
 
 def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
-    standing: frozenset[tuple] = standing_faults(notes=to_notes(
-        surface_sorted(surface), cx.key), metre=cx.metre, compass=cx.compass)   # a clip adds no fault
+    """*surface* with the note at *key* clipped by the first breath that adds no hard fault (read on the clip's window,
+    ``weave_rest_window``) and no veto hit, else unchanged."""
+    held: list[Fraction] = [p.onset + p.duration for p in surface if (p.voice, p.onset) == key]
+    if not held:
+        return surface
+    span: tuple[Fraction, Fraction] = (key[1], max(held))
+    standing: frozenset[tuple] = clip_faults(notes=to_notes(surface_sorted(surface), cx.key), voice=key[0], span=span,
+                                             metre=cx.metre, compass=cx.compass)   # a clip adds no fault
     for clip in _CLIPS:
         trial: list[Placed] = [
             replace(p, duration=p.duration - clip, prov=p.prov + "+clip")
             if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
             for p in surface]
         notes = to_notes(surface_sorted(trial), cx.key)
-        if (trial != surface and not fault_keys(notes=notes, metre=cx.metre, compass=cx.compass) - standing
+        if (trial != surface and not clip_faults(notes=notes, voice=key[0], span=span, metre=cx.metre,
+                                                 compass=cx.compass) - standing
                 and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
             return trial
     return surface

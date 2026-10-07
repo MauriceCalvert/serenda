@@ -2792,3 +2792,133 @@ folded: the parallels read on the pair's whole streams by the checker's own pred
 windowed note included); C2 not refuted, three build details folded (the upper note's bar, monophony inherited,
 the sharing overstated); C1 not refuted, its one weak point closed (the eight-note floor was one note short in a
 shape only `hard_ok`'s join made unreachable; the suffix now always carries `prev_bass`, and the shape is a fixture).
+
+**Build record -- change 1 (C1, C2, C3, C5), 2026-10-07: SOUND; two registered magnitudes MISSED -- a hard stop, held
+for his word before the confirming composes.** Built in `walk-time` on the OLD engine `5cd335a05` (= master
+`bf9ce6a20` plus this section). Where it lives: C1 `weave_walk_prefs.Base`/`base_of`, `weave_walk_half._candidates`;
+C2 `weave_walk_memo.WalkMemo` (the frame's `memo`), `weave_walk_fits`, `weave_walk_reach._fits`, the `pitch_of`
+table; C5 `weave_walk_start.lawful_starts`, `WalkSearch._starts`; C3 `weave_rest_window.clip_faults`. `prev_bass` is
+kept in the suffix as a HEAD note (not by extending the cut back to it, which would read the whole line again); the
+junction it makes lies at least two bars and eight notes before any new note, so its artefacts cancel -- the
+differential is the proof. Every touched module under the M008 caps (`weave_walk_search` 77/80, `weave_walk_half`
+76/80, `_halves` 29/30). Fixtures: `tests/weave_walk_prefs_suffix_test.py`, `weave_walk_fits_test.py`,
+`weave_walk_start_test.py`, `weave_rest_window_test.py` (each must-differ / must-see fixture passes), with the walk and
+rest-pass tests: 79 green.
+
+- **The differential** (`_prompts/walk_time_tools/differential.py`, the twelve captures): 2,465,000 candidate counts
+  (suffix against whole line) and 1,108,000 figure verdicts (memoised against fresh) -- **no inequality**.
+- **The dry run** (old `gate/dry_old` against new `gate/dry_new`, 12 workers each): **104 of 104 episodes identical in
+  status, score, nodes and digest**; 1,957 s -> 997 s (51%); fugue4 C 4 905 -> 321 s, sinfonia C 3 245 -> 137 s.
+- **Node cost, new against old** (episodes of 100+ nodes): 2-3 bars median 78% (registered 60-80%: met); 4-6 bars
+  75%; 7-9 bars median 59% (registered 45-60%) **but three of eight above 60%** (sinfonia C 2 bar 59 61%, sinfonia C 4
+  bar 54 63%, **sinfonia C 4 bar 22 80%**) -- the registered hard stop fired.
+- **`half_breaches` per candidate: 3.03 -> 0.85 ms (28%)**, registered under a tenth -- the second stop fired.
+
+**What the two stops mean (diagnosis, profiled: sinfonia C 4 bar 22, old and new, `gate/prof/`).** Neither is a
+soundness failure; both are the design's own arithmetic. (1) The suffix starts at the bar line two bars before the new
+note's bar: two to three bars of quavers, 17-24 notes. On a 7-9-bar episode the walk so far averages 3.5-4.5 bars, so
+the suffix is about HALF the line, not a sixth; read once instead of twice, a candidate costs about a quarter -- 28%
+measured. A tenth was never in reach of a two-bar suffix (`gs3` also loops every half bar of the frame per call). (2)
+The node's residual is NOT what C1 touches where the bound does not cut: in bar 22, 599 of 600 nodes reach the checker
+(sinfonia C 2's profile, the design's source, read it on 833 of 6,237), and `checked` costs 55.6 s of the episode's 87 --
+**41 s of it `unmoved`**, which re-spells the runs plus the WHOLE walk so far (`weave_alteration.sounded`, 68 ms a
+call) on every node: the same O(walk) shape as C1's, one term further down. C1 halved `half_options` there (44 -> 22
+s) exactly as built. So the long-episode node lands at 59-80% where the bound rarely cuts, and the re-spelling is the
+next per-node cause (a candidate C6, not designed: the spelling of a half bar reads its slot's window, so the
+re-spelled span is bounded the way C1's suffix is -- a claim to prove with its own differential).
+
+**Not yet run (held at the stop):** the four confirming composes (fugue4 C 1, sinfonia C 2, fugue4 Am 1, sinfonia Am
+1; dark and lit, old and new, timed; C3's dual clip read on the new), and C4. **His word (2026-10-07): "next cure"** --
+C6 below, before the composes.
+
+**C6 -- the spelling check answered where the walk is INERT, the full re-spell kept for the rest (byte-identical by
+construction).** `weave_walk_step.unmoved` re-spells the episode's runs plus the whole walk so far on every node
+(`weave_alteration.sounded` -> `grid_harmony_spelling.spell_lines`: per-line passes, then a fixpoint of cross-line
+suppression whose witness search scans every line's notes for every raised note) -- 41 of sinfonia C 4 bar 22's 87 s.
+It is O(episode) and worse whatever the walk's progress, because the runs are the WHOLE episode's. **Why the walk is
+almost always inert there:** walk notes enter the speller already spelled (`weave_walk_seat.pitch_of` sounds each
+position with its slot's raise), so to `spell_lines` every walk note reads as a natural it did not raise. Read pass by
+pass:
+
+- `spell_line` pass 1 raises a note whose INPUT pitch class is in its slot's `raised_natural_pcs` (a drawn walk note
+  is that only where the station key's naturals and the slot's local key disagree); pass 2 raises a natural only
+  before a note pass 1 raised. So if `spell_line` over the walk line alone returns it unchanged, no walk note is ever
+  raised -- and suppression (it tests only raised notes) and `_revert_augmented_seconds` (only raised ones) never
+  touch the walk line: it stays as drawn, and it is settled in every sweep.
+- A run note moves from its runs-alone spelling only if the walk changes what a sweep reads. The only read that
+  crosses lines is `_sounds_natural`: a note of ANOTHER line sounding, in the same slot (`slot.start`), the run note's
+  INPUT pitch class in its natural form (`out == input`). An inert walk note always reads natural, so it is a WITNESS
+  iff (its slot's start, its pitch class) is (the slot's start, the input pitch class) of a run note that is RAISED at
+  that sweep. Raises only ever revert (suppression and the revert set `out` back to the input), so every run note
+  ever tested is in RAISED0 -- the run notes `spell_line`'s two passes raise over each run line alone. **If no walk
+  note matches a RAISED0 key, the walk witnesses nothing in any sweep**, every run line's sequence of mutations is the
+  runs-alone sequence (the extra line contributes no change and no witness; line order is irrelevant when it does
+  neither), and the fixpoint ends with every run note as the runs alone sound it.
+
+So `inert` -- (1) `spell_line` over the walk line is the identity, and (2) no walk note's (slot start, pitch class) lies
+in RAISED0 -- IMPLIES `unmoved` is True. C6: `checked` reads `inert(...) or unmoved(...)`: inert answers True at the
+cost of one per-line pass over the walk and a set lookup a note; anything else computes exactly today's `unmoved`. A
+sufficient condition with the exact fallback cannot change a verdict; RAISED0 is a pure function of the plan's runs,
+computed once per plan (`WalkSearch.walk`). Not touched: `compose_episode`'s verify (once an episode, the full
+re-spell) and the backjump's prefix check (`spell=False`, it never re-spells).
+
+**Its instrument:** the differential gains a third dual read -- for every `checked` call, `inert or unmoved` against
+`unmoved` alone, equality asserted, and the inert share counted; then the dry run against `gate/dry_old` (digests,
+scores, nodes identical). **Fixtures** (`tests/weave_walk_spell_test.py`): a walk note sounding the natural pitch class
+of a raised run note in its slot MUST NOT be inert (and `unmoved` there MUST be False -- the witness is real); the same
+pitch class one slot later MUST be inert; a walk note whose drawn pitch class the slot raises (a station-key /
+local-key disagreement) MUST NOT be inert.
+
+**Registered prediction (C6 on top of C1, C2, C3, C5):** every digest identical; the inert share of `checked` calls
+above 95% on the twelve captures (the fallback is the exception: a slot whose local key's raises the station key does
+not share); `unmoved` in sinfonia C 4 bar 22 from 41 s to under 3 s (profiled), so the episode at about half its old
+cost or less; a node in a 7-9-bar episode at 40-55% of its OLD cost in the dry run (was 43-80% after C1); the dry run
+total under 900 s (1,957 old, 997 after change 1). **Hard stops:** any differential inequality or moved digest; the
+inert share under 80% (the premise -- walk notes enter already spelled -- would be wrong).
+
+**C6 critique (one adversarial reader, told to refute): NOT REFUTED** -- the walk is its own line (the foundation's
+voice; run parts and landers exclude it), never mutates, never witnesses; line order and the first sweep's own-line
+read change nothing. Folded: a guard on the grid and an assert that no two run notes share a part and an onset
+(`unmoved` keys them so), both in `raised_runs`. Built as `weave_walk_spell` (`raised_runs`, `inert`, each walk
+note's verdict read from the engine's `spell_line` over the note and its next, memoised as `WalkMemo.spelt` -- a pair
+can over-report a raise, never hide one); `checked`/`scored` take `raised`, `WalkSearch.walk` computes it per plan.
+
+**Build record -- C6 and the confirming composes (2026-10-07).**
+
+- **Differential (C1, C2 and C6, the twelve captures):** 7,382 `checked` calls read both ways -- no inequality --
+  **7,380 of them inert (99.97%)**; the C1/C2 reads again equal. Dry run against `gate/dry_old`: **104 of 104
+  identical**; 1,957 s -> **944 s** (registered under 900: MISSED by 5%). Node cost against OLD: 2-3 bars median 75%,
+  4-6 bars 69%, **7-9 bars median 49% (39-59%)** -- registered 40-55%, met, none above 60%. Sinfonia C 4 bar 22
+  (profiled): `unmoved` 41 s -> 0.1 s (registered under 3 s: met); the episode 110 -> 87 (C1) -> 47 s.
+- **The dead episode** (fugue4 C 1 attempt 7 bar 19, unprofiled): 319 -> **102 s**, still BUDGET -- registered under
+  60 s: MISSED. Profiled (`gate/prof/f1_a7_bar19_new.prof`): the 101 dead walks still rank their candidates
+  (`half_options` 606 calls, 140 s of 340 profiled) because their seats' JOINS are lawful -- C5 does not reach them;
+  they die on figures that leap unspelled into the next seat, which is C4's defect, not the join -- and the 701
+  reachable sets still cost 170 ms each (119 s): every plan's landing changes the landing bar's context, so C2's memo
+  shares only the earlier half bars. The design's "C5 is the 101 walks" was wrong; C4 is.
+- **The four confirming composes** (`gate/compose/`, old `5cd335a05` against the new tree, side by side): **every
+  `.note` byte-identical, dark and lit, 0 errors**. Seconds, old -> new:
+
+| | fugue4 C 1 | sinfonia C 2 | fugue4 Am 1 | sinfonia Am 1 |
+|---|---|---|---|---|
+| lit | 861 -> **536** | 437 -> **319** | 86 -> **65** | 95 -> **84** |
+| dark | 103 -> 88 | 255 -> 220 | 33 -> 26 | 19 -> 17 |
+| the walk (lit's walk bucket) | 573 -> 286 | 179 -> 97 | 53 -> 39 | 29 -> 22 |
+| rest pass (lit) | 70 -> 30 | 65 -> 28 | 11 -> 4 | 8 -> 5 |
+| refused weaves + plans (lit) | 197 -> 200 | 163 -> 164 | 13 -> 13 | 42 -> 42 |
+
+  Against the registered table: fugue4 C 1 lit 536 (~360 predicted), sinfonia C 2 319 (~280), dark 88 and 220 (~72,
+  ~188) -- MISSED, because the rest pass fell to about 42% where a tenth was registered (the windowed read keeps the
+  clipped voice's WHOLE stream in `check_piece`, and a stream is a third of the piece), and the dead episode stayed
+  at 102 s. The minor seeds follow the majors' ratio (76% and 88% against 62% and 73%) with nothing minor-only:
+  sinfonia Am 1's time is its 17 drawn subjects' weaves and plans, not the walk.
+- **C3's dual read** (the same eight composes on the new tree, every `_clip` judged windowed AND whole-surface by the
+  old code, `timed_compose.py --dual-clip`): **1,076 clip verdicts, every one equal**, and every `.note` identical to
+  the timed run's.
+
+**Verdict on change 1 + C6: SOUND and released** (no note moves, so E011 and Bob have nothing to judge: every chosen
+walk, every dark and lit `.note` and every clip verdict is the old engine's). The walk's own time roughly halves (the
+increment, lit minus dark: fugue4 C 1 758 -> 448 s, sinfonia C 2 182 -> 99, fugue4 Am 1 54 -> 39, sinfonia Am 1 76
+-> 67). His "tens of seconds" is met as an increment on the two minor seeds and as a whole compose on none of the
+four: what remains is fugue4 C 1's discarded walks (R16, Q2, and the dead episode, C4), the budget (Q1), the rest pass
+at 42%, and the admission floor (another lane's). C4 next, on its own gate.

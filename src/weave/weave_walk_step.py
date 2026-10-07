@@ -20,6 +20,7 @@ from weave.weave_note import Placed
 from weave.weave_walk_faults import any_hard, cost_of
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_seat import POSITIONS, BassNote, as_notes, pitch_of
+from weave.weave_walk_spell import Raised, inert
 
 _STATE_NOTES: int = 5
 WALK_ROLE: str = "walk"
@@ -49,7 +50,8 @@ def unmoved(fr: Frame, runs: list[Placed], line: Sequence[BassNote], uppers: Seq
 
 
 def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: list[Placed],
-            uppers: Sequence[Note], arrival: Sequence[BassNote] = (), spell: bool = True) -> int | None:
+            uppers: Sequence[Note], arrival: Sequence[BassNote] = (), spell: bool = True,
+            raised: Raised | None = None) -> int | None:
     """*new* after *bass*: its COST on the verified list over the notes it touches, or None where a fault is HARD or
     the spelling moves a note (module docstring).
 
@@ -59,7 +61,9 @@ def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: 
     half bar's); in the last it is the next span's foundation notes, read whole, less the next span's own faults. The
     foundation's next-span notes are never CONTEXT: bridged to the walk-so-far across the hole they form phantom faults
     that mask the real one a later half bar adds at the same onset (sinfonia C 1 bar 14, the parallel into bar 15).
-    *spell* False (the backjump's check) leaves the spelling unread: runs not yet placed could re-spell."""
+    *spell* False (the backjump's check) leaves the spelling unread: runs not yet placed could re-spell. *raised* the
+    runs' per-line raises (``weave_walk_spell.raised_runs``): where the walk is INERT the spelling provably moves
+    nothing and the full re-spell is skipped (S8.13.20 C6); None reads it whole."""
     lo: Fraction = new[0].onset - fr.bar
     onward: list[Note] = [n for n in fr.after if n.voice == fr.foundation]
     rest: list[Note] = [n for n in fr.after if n.voice != fr.foundation]
@@ -70,19 +74,22 @@ def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: 
         faults = fr.reader.added(as_notes(fr, list(new) + list(arrival)), window + hist, arrival[0].onset)
     else:
         faults = fr.reader.added(as_notes(fr, new) + onward, window + hist) - fr.reader.read(list(fr.after))
-    if any_hard(faults) or spell and not unmoved(fr, runs, list(bass) + list(new), uppers):
+    line: list[BassNote] = list(bass) + list(new)
+    if any_hard(faults) or spell and not (raised is not None and inert(fr, line, raised) or unmoved(fr, runs, line,
+                                                                                                   uppers)):
         return None
     return cost_of(faults)
 
 
 def scored(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], arrival: Sequence[BassNote], runs: list[Placed],
-           uppers: Sequence[Note], known: Score, bound: Score, spell: bool) -> tuple[Score | None, bool]:
+           uppers: Sequence[Note], known: Score, bound: Score, spell: bool,
+           raised: Raised | None = None) -> tuple[Score | None, bool]:
     """A drawn half bar's SCORE -- its *known* part (own cost, preferences) plus the checker's cost (``checked``) --
     and whether it was CUT by the *bound* (S8.13.18; the checker unread where the known part already reaches it), or
     (None, False) where it is refused HARD: a cut subtree is not dead, a refused one is (the memo's soundness, C4)."""
     if known >= bound:
         return None, True
-    cost: int | None = checked(fr, bass, new, runs, uppers, arrival, spell=spell)
+    cost: int | None = checked(fr, bass, new, runs, uppers, arrival, spell=spell, raised=raised)
     if cost is None:
         return None, False
     got: Score = (known[0] + cost, known[1])

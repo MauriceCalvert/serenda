@@ -40,7 +40,15 @@ def _scale(key: str) -> tuple[int, tuple[int, ...]]:
 
 
 def pitch_of(fr: Frame, pos: int, t: Fraction) -> int:
-    """Position *pos* sounded at *t*: the natural scale, raised where the slot raises that pitch class."""
+    """Position *pos* sounded at *t*: the natural scale, raised where the slot raises that pitch class -- a pure
+    function of the frame, read from its table (``WalkMemo.pitches``, filled on first use; S8.13.20 C2)."""
+    got: int | None = fr.memo.pitches.get((pos, t))
+    if got is None:
+        got = fr.memo.pitches[(pos, t)] = _sounded(fr, pos, t)
+    return got
+
+
+def _sounded(fr: Frame, pos: int, t: Fraction) -> int:
     root_pc, scale = _scale(fr.cx.key)
     natural: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
     return natural + (1 if natural % 12 in fr.slot(t).raised_natural_pcs else 0)  # lawcheck: L028 a pitch class

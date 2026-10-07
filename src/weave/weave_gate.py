@@ -67,8 +67,9 @@ def fault_keys(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, 
 
 
 def standing_faults(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> frozenset[tuple]:
-    """The faults a whole-surface EDIT (a breath's clip, a demud lift) may leave standing -- the ones the weave's block
-    gate admitted off a cadence; it stays strict on what it ADDS."""
+    """The faults a whole-surface EDIT (a demud lift) may leave standing -- the ones the weave's block gate admitted off
+    a cadence; it stays strict on what it ADDS. (A breath's clip reads the same kinds on its window,
+    ``weave_rest_window``, S8.13.20 C3.)"""
     return fault_keys(notes=notes, metre=metre, compass=compass)
 
 
