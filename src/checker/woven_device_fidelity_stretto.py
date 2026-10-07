@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The STRETTO half of the device-fidelity family (output/fortspinnung/plan_fidelity_spec.md S6, checks E7, E8, E10)
+"""The STRETTO half of the device-fidelity family (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks E7, E8, E10)
 and the subject reads both halves share.
 
 A planned stretto or mirror stretto sounds the subject in its lead at the entry's bar line and again in its follower

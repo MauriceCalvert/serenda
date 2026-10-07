@@ -1,5 +1,5 @@
 # lawcheck: M008 analysis tool -- one function per statistic, read-then-report
-"""Mine Bach's KEY-AREA TRANSITIONS for the woven genres' journey draw (output/fortspinnung/plan_fidelity_spec.md S30).
+"""Mine Bach's KEY-AREA TRANSITIONS for the woven genres' journey draw (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S30).
 
     .venv\\Scripts\\python.exe tools\\mine_journey_transitions.py --db <main>\\corpus\\canonical.db
 
@@ -89,7 +89,7 @@ def main(argv: list[str]) -> int:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     lines: list[str] = [
         "# data/mined/woven/journey_transitions.yaml -- Bach's key-area transitions for the woven genres' journey draw",
-        "# (output/fortspinnung/plan_fidelity_spec.md S30). Regenerable: python tools/mine_journey_transitions.py --db",
+        "# (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S30). Regenerable: python tools/mine_journey_transitions.py --db",
         "# <main>/corpus/canonical.db. tKeyArea itineraries, run-collapsed, home-relative route labels",
         "# (planner.key_journey_resolver.ROMAN_OFFSETS); preferred sinfonias, fugues and trios of 3-4 actuators.",
         "schema: journey_transitions/1",

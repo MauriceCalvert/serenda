@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""H2, the plan-fidelity SPELLING check (output/fortspinnung/plan_fidelity_spec.md S6, row [27]): the raises the
+"""H2, the plan-fidelity SPELLING check (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, row [27]): the raises the
 plan's grid warrants (``HarmonicSlot.raised_natural_pcs``) sound on the final notes.
 
 It lives in ``weave/`` because L017 makes its survival half reuse the engine's own spelling function:

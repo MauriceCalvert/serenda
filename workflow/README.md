@@ -120,6 +120,10 @@ open --> implemented                     (closed by the fixing commit)
   doc that linked to its live path; `FindingStore` reads both directories, so
   nothing else notices — two links stayed dead across two sweeps before this
   check existed.
+- Nothing under the root `output/` is tracked (`tools/tracked_output.py`, 2026-10-07).
+  `output/` is gitignored scratch, but `git add -f` walks past the ignore rule: thirteen
+  design documents had been force-added there and cited from ~100 places before they
+  moved to `docs/Tier3_Design/`.
 
 The hook is not installed automatically. There is **one** pre-commit hook and it is
 `workflow/tools/lawcheck/pre-commit.sample`, which lints the staged `.py` files and then

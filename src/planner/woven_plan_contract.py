@@ -1,4 +1,4 @@
-"""The woven plan's PLAN-TIME CONTRACT (output/fortspinnung/plan_fidelity_spec.md S7 "Plan time"): what a woven plan
+"""The woven plan's PLAN-TIME CONTRACT (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7 "Plan time"): what a woven plan
 must hold before the weave lays a note, read off the plan and the brief alone, in REPORT mode (nothing asserts).
 
   R4  every field is read on the woven path, empty, or pending its ruling (``planner.woven_plan_fields``);

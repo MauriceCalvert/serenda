@@ -15,7 +15,7 @@ interior cadences (`continuous_flow: false`, `carry_interior_cadence: true`: the
 `body_bars // 14`), and the weave PLACES each one (`weave/weave_stamp.py`): it marches into the stamp, seats each
 stamp part at the octave nearest its own line, fills the cadence's chord in the parts the stamp leaves free
 (`weave/weave_stamp_chord.py`: never the leading tone in two parts at once -- the support takes V's third and leaves
-it where the clausula reaches it; fugue4 step 6, `output/cadences/design_stamp_support.md`), and the cadence stage
+it where the clausula reaches it; fugue4 step 6, `docs/Tier3_Design/cadences/design_stamp_support.md`), and the cadence stage
 stamps only the final. Bach: trio sonatas 0.57, organ trios 0.72 interior PACs per 10 bars. The woven
 SINFONIA stays continuous (its seams light until W8 §5). Record: `output/nvoice_parts/t2/design_interior_cadence.md`.
 

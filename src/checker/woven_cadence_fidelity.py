@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The CADENCE family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, rows C1-C3): does
+"""The CADENCE family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, rows C1-C3): does
 each planned cadence sound where and as the cadence stage renders it?
 
 The expected notes are the cadence stage's own rendering, recomputed independently of the weave

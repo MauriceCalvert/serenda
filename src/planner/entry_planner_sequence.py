@@ -120,7 +120,7 @@ def plan_entries(
     `woven`: the plan is realised by the weave, whose stretto has ONE geometry (the foundation leads), so under the
     `rotation` law a stretto event's lead is fixed to the foundation at source (T1d.2a, `entry_event_treatments`); and
     no entry is granted an overhang, so a woven plan carries no `start_offset`, `overhang` or `carry` (his R5,
-    output/fortspinnung/plan_fidelity_spec.md S26: the weave lays a stretto's whole follower and its late entries
+    docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S26: the weave lays a stretto's whole follower and its late entries
     itself)."""
     assert scoring.formation is not None, (
         "the imitative entries rotate through the formation's lead cycle (common.imitative_parts.lead_cycle), "

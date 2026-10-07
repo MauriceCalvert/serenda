@@ -1,5 +1,5 @@
 """The invertible countersubject's ANSWERING rhythm (`counterpoint.rhythm_answer`, design
-output/countersubject/design_cs_character.md): drawn beat by beat from Bach's mined figures against its subject,
+docs/Tier3_Design/countersubject/design_cs_character.md): drawn beat by beat from Bach's mined figures against its subject,
 never the subject's own beat pattern where the mine offers another, closing with the subject.
 
 Must-reject (E007): a rhythm that misses the downbeat, does not fill the frame, does not close with the subject's

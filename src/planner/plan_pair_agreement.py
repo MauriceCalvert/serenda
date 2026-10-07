@@ -1,4 +1,4 @@
-"""Does the plan still hold for the pair that PLAYED? (output/fortspinnung/plan_fidelity_spec.md S7 "Substitution time",
+"""Does the plan still hold for the pair that PLAYED? (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7 "Substitution time",
 check E12 plan_holds_for_played_pair), REPORT-ONLY.
 
 The plan is built on draw 0's pair; when the weave refuses it, ``driver_weave`` substitutes another pool pair and

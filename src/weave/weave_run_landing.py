@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The LANDING: an episode's last bar in the run parts (output/fortspinnung/design_fortspinnung.md S8.13.4, S8.13.9
+"""The LANDING: an episode's last bar in the run parts (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.4, S8.13.9
 R2, S8.13.12).
 
 Every run part that does not rest takes its last run's first-beat cell on beat 1 at the landing's level and on beats 2

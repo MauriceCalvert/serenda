@@ -1,4 +1,4 @@
-"""The weave's side of the realisation record (output/fortspinnung/plan_fidelity_spec.md S4; ``weave.weave_record``,
+"""The weave's side of the realisation record (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4; ``weave.weave_record``,
 ``weave.weave_record_entry``): owners from the accepted coordinate, the presence rests' and later stages' edits, and
 one entry row recording exactly the measured deltas from the plan. Each row type ships the input it must refuse."""
 from dataclasses import replace

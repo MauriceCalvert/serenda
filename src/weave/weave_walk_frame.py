@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The FRAME of one planned episode for the walking-bass texture (output/fortspinnung/design_fortspinnung.md S8.13,
+"""The FRAME of one planned episode for the walking-bass texture (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13,
 its binding fold S8.13.9): the station complex, the half-bar grid and its slots, the copy LEVEL OFFSETS (S8.13.1, the
 critique-B5 recurrence), the parts (the foundation that walks, the two run parts, a four-part weave's resting part),
 where each part's own previous material ends, the next span (an entry, a cadence or the body's end), its aims and the

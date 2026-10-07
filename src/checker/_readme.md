@@ -95,7 +95,7 @@ check that has never rejected anything is visibly untested.
 - *Retired 2026-09-15:* the plagiarism gate (`interval_ngram.py`, `figuration_whitelist.py`,
   `tools/plagiarism_scan.py`). It had no caller and could not run (operator ruling).
 
-**Plan fidelity** (`output/fortspinnung/plan_fidelity_spec.md`; REPORT mode until the operator rules R1-R23:
+**Plan fidelity** (`docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md`; REPORT mode until the operator rules R1-R23:
 every breach is traced as an `L2a Fidelity BREACH` line, report-only measures as `L2a Fidelity REPORT`, nothing asserts)
 
 - `subject_statement_scan.py` -- identity from PITCH (E0): `pitch_matches_label`, `diatonic_position` and

@@ -1,4 +1,4 @@
-"""The walking bass's CONTOUR laws, history-reading and pure (output/fortspinnung/design_fortspinnung.md S8.13.3 and
+"""The walking bass's CONTOUR laws, history-reading and pure (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 and
 its folds S8.13.8 M1, S8.13.9).
 
 - **N4 / the leap law** (``spelled_ok``): every interval is a step or a consonant leap within an octave as SPELLED --

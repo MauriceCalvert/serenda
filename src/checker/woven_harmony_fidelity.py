@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The HARMONY family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, checks H1, H3, H4,
+"""The HARMONY family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks H1, H3, H4,
 H5): the woven blocks sound in the keys and chords the plan's grid holds.
 
 - **H1 station_key_per_block.** The notes of each recorded entry's block (the body notes its ``EntryOwner`` /

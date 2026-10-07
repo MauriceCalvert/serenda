@@ -1,4 +1,4 @@
-"""Tier A for the REST family (output/fortspinnung/plan_fidelity_spec.md S6, checks R1-R3): each check rejects one
+"""Tier A for the REST family (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks R1-R3): each check rejects one
 mutation of the faithful hand-laid piece (``tests.woven_surface_fixture``) and admits the faithful piece or its lawful
 variant. Bar 3 (onset 2) sounds the subject in part 0 (C5 D5 E5 C5) over CS1 in part 1 (C4 B3 C4 E4), crotchets."""
 from dataclasses import replace

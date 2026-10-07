@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The plan-fidelity checks' ONE input for a woven piece's final surface (output/fortspinnung/plan_fidelity_spec.md S7),
+"""The plan-fidelity checks' ONE input for a woven piece's final surface (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7),
 built by the final-surface attestation (``driver_woven_attest``): the record's ficta, the lifts and every duration an
 edit left, the BREATH edits derived as a pure diff of the notes before and after ``apply_breaths`` keyed by (voice,
 onset) (a breath never moves an onset: it shortens a note, ``BREATH_SHORT``, or removes it, ``BREATH_DELETE``), and

@@ -363,7 +363,7 @@ Each card adds to the design's §10.2 row: **Tests** (targeted, at the gate), **
   part 1 but has always sounded on the foundation and the first part over part 1's dwell (reported to him). What W
   keeps: ONE parts resolver, `weave/weave_parts.py` (`WeaveParts(order, first, foundation)`, `weave_parts(scoring)`
   over `imitative_parts.vertical_order`), carried as the REQUIRED `WeaveComplex.parts`; the stretto's parts by
-  function in one rule for the station and the probe (superseded at the station by `output/fortspinnung/plan_fidelity_spec.md` S25, the plan's lead;
+  function in one rule for the station and the probe (superseded at the station by `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25, the plan's lead;
   `weave_stretto.stretto_parts`: the foundation leads, the
   first part follows, the part between them dwells); every side (`support_side`, the march's pair, the stretto's
   upper subject), the episode table's two seats, the support rotation's tessitura roles

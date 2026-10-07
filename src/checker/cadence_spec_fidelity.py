@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""Check C5 cadence_spec_sounds (output/fortspinnung/plan_fidelity_spec.md S6): does each planned cadence SOUND its
+"""Check C5 cadence_spec_sounds (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6): does each planned cadence SOUND its
 CadenceSpec -- its type, key, suspension and third -- read from the spec through theory primitives, never from the
 cadence stage's rendering? It is the CONTENT check behind the survival checks C1 and C3.
 

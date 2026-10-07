@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The VERIFIED LIST of a walking-bass episode (output/fortspinnung/design_fortspinnung.md S8.13.5, S8.13.9 R4), read
+"""The VERIFIED LIST of a walking-bass episode (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.5, S8.13.9 R4), read
 from ONE run of the piece checker: the weave gate's hard kinds (``weave_gate``: its cadence-scoped kinds relaxed off an
 interior cadence's span), every other kind the checker reports less the two the piece standard silences off a cadence
 (operator ruling 2026-08-24) and the WHOLE-PIECE kinds (read at piece level, never a local law), and the veto's hits.

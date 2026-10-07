@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""One planned episode composed as RUNS over a WALK (output/fortspinnung/design_fortspinnung.md S8.13, its binding fold
+"""One planned episode composed as RUNS over a WALK (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13, its binding fold
 S8.13.9): the search (``weave_walk_plans``), then VERIFY ONCE against both neighbours. Every kind of the verified list
 is a construction law, so a fault here -- or a walk note the engine's spelling moves (R3) -- is a construction defect
 and asserts (S8.13.5: re-analyse, never relax). The notes are owned by the episode (``EpisodeOwner``), drawn and as

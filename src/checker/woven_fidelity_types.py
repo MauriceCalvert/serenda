@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The plan-fidelity checks' shared types (output/fortspinnung/plan_fidelity_spec.md S2, S7): what a check reads
+"""The plan-fidelity checks' shared types (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S2, S7): what a check reads
 (``FidelityInput``) and what it reports (``FidelityBreach``).
 
 A check is a PURE rule over (plan, played pair, final notes, record): the EXPECTED value comes from a source

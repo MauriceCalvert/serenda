@@ -1,7 +1,7 @@
 # Duration convention: whole-note units; the draw works in 16th CELLS.
 
 """An invertible countersubject's RHYTHM, drawn as a line that ANSWERS its subject (design
-output/countersubject/design_cs_character.md, 2026-10-04).
+docs/Tier3_Design/countersubject/design_cs_character.md, 2026-10-04).
 
 The operator, by ear: "if i play the 2nd voice solo, there's no melody, no rhythm". The old draw took each note's
 value independently from a pooled note-value mix (`rhythm_draw.draw_closing_durations`), so a countersubject never

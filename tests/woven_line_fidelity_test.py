@@ -1,4 +1,4 @@
-"""E16, the line family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, S9 Tier A): the
+"""E16, the line family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, S9 Tier A): the
 countersubjects under every planned entry and the exposition recipe.
 
 Every must-reject is ONE mutation of the faithful hand-laid surface (``tests.woven_surface_fixture.faithful``: CS1 C B

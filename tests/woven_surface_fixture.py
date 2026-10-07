@@ -1,4 +1,4 @@
-"""Tier A fixtures for the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S9): a tiny woven plan, the
+"""Tier A fixtures for the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S9): a tiny woven plan, the
 default example pair, and a FAITHFUL hand-laid surface with its complete realisation record.
 
 Every pitch is laid by this module's own degree -> pitch map (``pitch_of``), never by the engine (E008: an admit

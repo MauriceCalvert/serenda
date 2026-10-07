@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The weave's side of the REALISATION RECORD (output/fortspinnung/plan_fidelity_spec.md S4): who owns each note, and
+"""The weave's side of the REALISATION RECORD (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4): who owns each note, and
 what each accepted block and each later stage did to the notes.
 
 The search accepts a block in ``weaver_search._try``; its notes are stamped with their OWNER there (``owned``: the

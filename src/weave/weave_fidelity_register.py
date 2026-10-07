@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""P1-P4, the plan-fidelity REGISTER checks (output/fortspinnung/plan_fidelity_spec.md S6, rows [33]-[36]): the
+"""P1-P4, the plan-fidelity REGISTER checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, rows [33]-[36]): the
 players' planned register -- the arc's apex, the formation's compass and veto, its pace, the drawn homes -- holds on
 the final notes. They live in ``weave/`` because L017 makes them read the engine's own register definitions
 (``planned_apex``, ``apex_perforations``, ``min_apex_excursion``, ``veto_faults``) on the piece's ``WeaveComplex``,

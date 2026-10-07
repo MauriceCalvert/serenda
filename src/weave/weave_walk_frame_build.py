@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
 """Builds one planned episode's walking-bass FRAME (``weave_walk_frame``) from the woven surface as it stands
-(output/fortspinnung/design_fortspinnung.md S8.13.1): the station complex of the episode's key, its half-bar grid,
+(docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.1): the station complex of the episode's key, its half-bar grid,
 which parts walk, run and rest, and the woven context on both sides.
 
 The parts (S8.13.1 item 1): the foundation walks; at three parts the other two carry the runs; at four, two of the

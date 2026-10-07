@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
 """A drawn part's HOME held (his R16, 2026-10-05: "a part's median held within a measured tolerance of its home";
-output/fortspinnung/plan_fidelity_spec.md S27).
+docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S27).
 
 A part's body median is the census's own home measure, the TIME-WEIGHTED median of what it sounds
 (`common.time_weighted`), and its tolerance is its drawn home WINDOW (`PartHome.window`, the centre +- the formation's

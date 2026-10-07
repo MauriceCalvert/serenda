@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The woven body's whole REALISATION RECORD (output/fortspinnung/plan_fidelity_spec.md S4), assembled once the rest
+"""The woven body's whole REALISATION RECORD (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4), assembled once the rest
 pass has breathed the surface (``weave_realise.realise_notes``): the search's rows, the demud's lifts and the rest
 pass's clips as edits, one row per planned episode, and the body itself as the record's notes.
 """

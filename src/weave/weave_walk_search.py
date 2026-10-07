@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The WALK under fixed upper parts (output/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R5): bar by
+"""The WALK under fixed upper parts (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R5): bar by
 bar, half bar by half bar, depth-first in the rank order of ``weave_walk_half``, each half bar verified WITH ITS
 ARRIVAL (``weave_walk_step.checked``, S8.13.16 F2: never the walk-so-far's end read as the end of the line), every failure memoised on (half bar, next seat, the upper plan, the DP state) -- so the
 first walk found is exactly the top-ranked lawful walk inside the reachable set, or there is none. The LEAD-IN (the

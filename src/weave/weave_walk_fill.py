@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The WALKING-BASS EPISODES of a woven body (output/fortspinnung/design_fortspinnung.md S8.13, approved by his ear
+"""The WALKING-BASS EPISODES of a woven body (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13, approved by his ear
 S8.13.14): on a plan whose genre names an ``episode_idiom:`` population (``FormalPlan.episode_idiom``), every PLANNED episode is
 refilled, in plan order, once the weave has placed the entries and interior cadences and the rest pass has breathed
 the surface -- two run parts playing sequenced runs of the certified complex over a constructed walking bass, with a

@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""Check C2 stamp_chord_filled_by_type (output/fortspinnung/plan_fidelity_spec.md S6): does an interior cadence's
+"""Check C2 stamp_chord_filled_by_type (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6): does an interior cadence's
 CHORD SUPPORT fill the cadence type's chords in its key, in every part the stamp leaves free?
 
 The record first, against the notes: every recorded support note sounds (or reaches what sounds through a recorded

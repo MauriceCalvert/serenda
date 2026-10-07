@@ -1,5 +1,5 @@
 """The ORDER of a woven journey's development areas: the one Bach's key-area transitions attest
-(output/fortspinnung/plan_fidelity_spec.md S30).
+(docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S30).
 
 `imitative_journey.draw_route` draws a SET of development areas from the inventions' mined alphabet and used to order
 it by dwell rank, so an area could follow one Bach never leaves for it -- iii -> v, V -> IV, V -> VI: Bob's "the key

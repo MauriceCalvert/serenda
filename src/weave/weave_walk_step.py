@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""One STEP of the walk's search (output/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R3-R5).
+"""One STEP of the walk's search (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R3-R5).
 
 - ``state_key``: the DP STATE -- everything a later law reads: the last notes (a half bar and its seat), the current
   bar's first seat (GS2), its step-step turns and circles (N1, the contour law), and whether it has its leap (N3). Two

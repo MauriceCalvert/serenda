@@ -666,7 +666,7 @@ a stage of this build** (decided under the delegation, §10.6 item 3).
 
 ### 3.4 The shared home is the planned crossing
 
-*(Since his R16, 2026-10-06, `output/fortspinnung/plan_fidelity_spec.md` S27: the homes are drawn once in
+*(Since his R16, 2026-10-06, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S27: the homes are drawn once in
 `formal_planner._finalize_plan` and stored on the plan, `FormalPlan.part_homes`, which every stage reads. As built at
 T1d.1, 2026-10-02: the woven homes are drawn once per piece in `driver_weave._weave_body_substituting`,
 on `brief.seed` before the substitution loop -- the one compose site holding both the scoring and the seed on the

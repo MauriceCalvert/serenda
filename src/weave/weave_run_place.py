@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A run line PLACED in its part (output/fortspinnung/design_fortspinnung.md S8.13.2): the weave's own placement
+"""A run line PLACED in its part (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2): the weave's own placement
 (``weave_place.realize_line``, the part's pace) at each lap's onset and level; the notes a part would sound before its
 own previous material ends are dropped (the lead-in, S8.13.1: each part begins where its own material ends). SEATS:
 the part's two seat octaves whose first note lies nearest its last pitch, the whole placed line inside its COMPASS (the

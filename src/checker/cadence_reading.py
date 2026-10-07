@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""How the cadence checks READ a cadence's sound (output/fortspinnung/plan_fidelity_spec.md S6: C1-C3, C5), shared by
+"""How the cadence checks READ a cadence's sound (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6: C1-C3, C5), shared by
 ``woven_cadence_fidelity`` and ``cadence_spec_fidelity`` so the two never disagree about what "the arrival" is.
 
 **The moments.** A cadence occupies [(bar - bars) * bar_length, bar * bar_length) -- its ``bars`` bars ending with its

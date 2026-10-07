@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The LINE family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, check E16): under every
+"""The LINE family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, check E16): under every
 planned entry each companion part sounds the countersubject its record names, from the PLAYED pair, read from PITCH.
 
 - A companion (CS1, CS2) sounds whole on its onset grid from the entry's onset plus its recorded displacement, at the

@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
 """The stretto STATION of a woven plan: a planned stretto or mirror stretto, as planned or not at all (his R19, R2
-and R3 on R1, 2026-10-05; output/fortspinnung/plan_fidelity_spec.md S25).
+and R3 on R1, 2026-10-05; docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S25).
 
 Every candidate is the plan's lead (``EntrySpec.lead_voice``), at the plan's certified delay (``EntrySpec.delay``,
 one of the subject's `stretto_offsets` or, for a mirror stretto, its `inversion_stretto_offsets`), the follower's

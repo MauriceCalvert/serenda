@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The woven body's REALISATION RECORD, block level (output/fortspinnung/plan_fidelity_spec.md S4).
+"""The woven body's REALISATION RECORD, block level (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4).
 
 One ``EntryRealisation`` per PLANNED entry (the exposition's included): what SOUNDED there -- its kind, parts, level,
 axis, delay, the follower's kept notes, each part's line -- and the measured deltas from the plan as ``Recorded``

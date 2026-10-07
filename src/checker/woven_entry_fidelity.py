@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The ENTRY family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, checks E1-E5): every
+"""The ENTRY family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks E1-E5): every
 planned entry states the PLAYED subject, in its planned part, whole on its onset grid, in its planned key at its
 planned level -- read from PITCH (``woven_line_read``), the record verified against the notes.
 

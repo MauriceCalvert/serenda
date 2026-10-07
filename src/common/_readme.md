@@ -113,7 +113,7 @@ direction the layering law enforces.
   ruling, Unlawful with its refusing producer, or Pending a ruling R1-R23), `domain_realisation.py` (the woven
   record's note level: owners, `EditKind`, `NoteEdit`, `BodyNote`, the material roles and `is_full_subject`) and
   `domain_realisation_entry.py` (its block level: entry, line, stamp, episode and spelling rows, `WovenRecord`) --
-  `output/fortspinnung/plan_fidelity_spec.md` S3-S4.
+  `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S3-S4.
 
 **Constants**
 

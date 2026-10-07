@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""One HALF BAR of the walk: its lawful continuations from the pending seat, RANKED (output/fortspinnung/
+"""One HALF BAR of the walk: its lawful continuations from the pending seat, RANKED (docs/Tier3_Design/fortspinnung/
 design_fortspinnung.md S8.13.3 with S8.13.9 R6), and the LEAD-IN before the first seat (S8.13.1).
 
 A continuation is the seat and three connector quavers (a figure of ``weave_walk_reach``), with the next half bar's

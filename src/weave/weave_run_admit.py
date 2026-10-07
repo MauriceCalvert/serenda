@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A run's (and the landing's) ADMISSION laws (output/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R7), and
+"""A run's (and the landing's) ADMISSION laws (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R7), and
 its COMPLEMENT with the bass (critique M7), the rank's measure of lockstep.
 
 - **Harmony on every beat** (R7): each run part's note sounding on a beat is a planned chord tone of its slot, or a

@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The woven body's REALISATION RECORD, note level (output/fortspinnung/plan_fidelity_spec.md S4).
+"""The woven body's REALISATION RECORD, note level (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4).
 
 The OWNER of a note is the planned fact that put it there -- an entry, an episode, an interior cadence's stamp, a
 four-part weave's free part under an entry, a march chunk -- minted where the note's block is accepted and carried on

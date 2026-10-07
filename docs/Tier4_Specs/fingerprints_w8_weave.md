@@ -136,7 +136,7 @@ the mined data reader; the four measurements; the E008 doc fix; the repro; tests
 - The downbeat-coincidence texture (22 of 28 downbeats attacked by all three) and ties over the bar
   line: MEASURED here (§2), designed later — a drawn per-bar decision needs the planner's RNG and a
   plan field; it is filed as its own finding from W8's numbers, not built.
-- (Superseded for planned strettos by his R19, `output/fortspinnung/plan_fidelity_spec.md` S25: the plan's lead, any follower.)
+- (Superseded for planned strettos by his R19, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25: the plan's lead, any follower.)
 - The stretto voice rule (`stretto_candidates` fixes bass-leads/treble-follows/inner-dwells
   regardless of `entry.lead_voice`): the reference's choice; changing it is an ear question, named
   in the finding. [2026-09-30, the parts core's W: the rule is stated once, by FUNCTION,

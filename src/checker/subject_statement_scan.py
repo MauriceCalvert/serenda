@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""IDENTITY FROM PITCH -- the shared matcher every plan-fidelity check reads (output/fortspinnung/plan_fidelity_spec.md
+"""IDENTITY FROM PITCH -- the shared matcher every plan-fidelity check reads (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md
 S5, check E0).
 
 ``Note.degree`` and ``Note.local_key`` are LABELS minted beside the pitch; they never reach the .note or the .mid. So

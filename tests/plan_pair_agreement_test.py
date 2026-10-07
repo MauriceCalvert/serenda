@@ -1,4 +1,4 @@
-"""E12 plan_holds_for_played_pair (planner.plan_pair_agreement; output/fortspinnung/plan_fidelity_spec.md S7
+"""E12 plan_holds_for_played_pair (planner.plan_pair_agreement; docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7
 "Substitution time"), REPORT-ONLY: every pair-derived plan field re-derived for the pair that PLAYED.
 
 Tier A: a plan whose exposition is keyed by the planner's own `exposition_key` for a TONAL pair (its answer split into

@@ -1,4 +1,4 @@
-"""E0 and the shared matcher (output/fortspinnung/plan_fidelity_spec.md S5): identity from PITCH. Each must-reject is
+"""E0 and the shared matcher (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S5): identity from PITCH. Each must-reject is
 one mutation of a hand-laid admit (pitches from the fixture's own map, never the engine)."""
 from fractions import Fraction
 

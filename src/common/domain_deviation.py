@@ -1,4 +1,4 @@
-"""The CLOSED vocabulary of plan-fidelity deviations (output/fortspinnung/plan_fidelity_spec.md S3, check K2).
+"""The CLOSED vocabulary of plan-fidelity deviations (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S3, check K2).
 
 Every difference between what a woven plan states and what its notes sound is either absent (the plan sounds), or one
 member of ``Deviation`` -- never free text. Each member has exactly one STATUS: ``Lawful`` (a ruling cites it, dated,
@@ -88,7 +88,7 @@ class Pending:
 
 
 Status = Lawful | Unlawful | Pending
-_R21: str = "; confirmed by his R21 2026-10-05, `output/fortspinnung/plan_fidelity_spec.md` S11"
+_R21: str = "; confirmed by his R21 2026-10-05, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S11"
 DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.TONAL_HEAD_REAL: Lawful("operator 2026-09-22, `docs/Tier3_Design/weaver_design/weaver_algorithm.md` "
                                       "S2.5.1 (the shelved tonal head)"),
@@ -117,7 +117,7 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.HEAD_STRETTO: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R3, 2026-10-05)"),
     Deviation.START_OFFSET_IGNORED: Unlawful("entry_planner_spans._append_development_entries (a woven plan carries no "
                                              "start_offset, overhang or carry: his R5, 2026-10-05)"),
-    Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `output/fortspinnung/plan_fidelity_spec.md` S11"),
+    Deviation.ABOVE_APEX_HOME: Lawful("operator 2026-10-05 R6 (apex_above is a soft guide), `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SUPPORT_REST: Pending("R7"),
     Deviation.THIRDLESS_I: Unlawful("weave_stamp.stamp_candidates (a PAC's I keeps its third: his R7, 2026-10-05)"),
     Deviation.LIFT_THEMATIC: Unlawful("weaver._demud (never a full subject or a stamp note: his R8, 2026-10-05)"),
@@ -129,7 +129,7 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.STRETTO_PARTS_FIXED: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R19, 2026-10-05)"),
     Deviation.FRAGEN_CUT: Pending("R20"),
     Deviation.INVERSION_UNCERTIFIED: Lawful("operator 2026-10-05 R22 (any axis that fits, the plain "
-                                            "countersubjects), `output/fortspinnung/plan_fidelity_spec.md` S11"),
+                                            "countersubjects), `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S11"),
     Deviation.SLOT_RAISE_DROPPED: Pending("R15"),   # every dropped raise but a minor dominant's leading tone
     Deviation.HOME_MEDIAN_OUTSIDE: Unlawful("weave_realise.realise_notes (a drawn part's body median stays inside its "
                                             "home window: his R16, 2026-10-05; weave_home_median)"),

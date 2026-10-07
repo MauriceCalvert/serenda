@@ -1,4 +1,4 @@
-"""The plan-fidelity checks' facade (output/fortspinnung/plan_fidelity_spec.md S7): the CHECKER families' breaches of
+"""The plan-fidelity checks' facade (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7): the CHECKER families' breaches of
 one woven piece, in family order, over a chosen ``scope``.
 
 The two families that must reuse the engine's own functions live in ``weave/`` (the spelling re-run, H2; the register

@@ -1,5 +1,5 @@
 # lawcheck: M008 a measurement tool (analysis tool, operator ruling 2026-08-18): one capture, one per-episode read
-"""The walking-bass episodes MEASURED on the engine (output/fortspinnung/design_fortspinnung.md S8.13.15).
+"""The walking-bass episodes MEASURED on the engine (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.15).
 
 CAPTURE composes a piece in-process up to the walk -- the first subject the weave assembles -- and pickles the walk's
 inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned

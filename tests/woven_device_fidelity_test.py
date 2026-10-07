@@ -1,4 +1,4 @@
-"""Tier A tests of the device-fidelity family (output/fortspinnung/plan_fidelity_spec.md S6, S9; checks E6-E10, E13).
+"""Tier A tests of the device-fidelity family (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, S9; checks E6-E10, E13).
 
 The shared faithful piece has no device, so each device fixture here re-plans its bar-3 entry (a stretto, a mirror
 stretto or an inversion, by ``a_entry_spec``) and re-lays that bar by the fixture's own ``lay`` -- never by the

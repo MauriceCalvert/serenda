@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A run's RANK and the piece's run MEMORY (output/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R1).
+"""A run's RANK and the piece's run MEMORY (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R1).
 
 Lexicographic: inside an episode, KIN to the previous bar's run -- it CONTINUES the pair (the next window in the lines'
 own order), else is its EXCHANGE (the other line above), else its INVERSION, else unrelated; an episode's first run is

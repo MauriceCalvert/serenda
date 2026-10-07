@@ -154,7 +154,7 @@ bass rule with a consonant-6/4 exemption; d5/A4 dissonant everywhere), masked re
 2nds/7ths over sustains, illegal leaps, compass, and literal/contour repetition. It returns a list of
 **faults**; `gate_faults` is `True`-if-any. The weaver treats a *hard-fault-clean* surface as clean.
 The gate is the **sole authority** — the tables only *propose*, the gate *disposes*.
-Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `output/rows/design_n4_admission.md`, for the four-voice fugue; the three-part weaves since 2026-10-06, `output/fortspinnung/plan_fidelity_spec.md` S20, on Bach's three-part sinfonias at 1.92 / 1.46 / 0.61 per 100 notes): its block and final gates admit the cadence-scoped kinds (masked resolution, unprepared dissonance, the exposed 2nd over a sustain -- silent or a warning on a piece off an authentic cadence; Bach's four-voice WTC fugues write them at 2.48 / 1.87 / 0.41 per 100 notes) OUTSIDE its interior cadences (`weave_gate.relaxed_kinds`), and its whole-surface edits (breath clips, demud lifts) stay strict on what they add (`weave_gate.standing_faults`).
+Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `docs/Tier3_Design/rows/design_n4_admission.md`, for the four-voice fugue; the three-part weaves since 2026-10-06, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S20, on Bach's three-part sinfonias at 1.92 / 1.46 / 0.61 per 100 notes): its block and final gates admit the cadence-scoped kinds (masked resolution, unprepared dissonance, the exposed 2nd over a sustain -- silent or a warning on a piece off an authentic cadence; Bach's four-voice WTC fugues write them at 2.48 / 1.87 / 0.41 per 100 notes) OUTSIDE its interior cadences (`weave_gate.relaxed_kinds`), and its whole-surface edits (breath clips, demud lifts) stay strict on what they add (`weave_gate.standing_faults`).
 
 ### 2.4 The two laws the build discovered
 
@@ -257,7 +257,7 @@ Every weave relaxes it off a cadence (fugue4 step 5, 2026-10-03, `output/rows/de
       the reach bound and so enumerates a superset of what any prefix admits — the proof stands.
     - A planned stretto whose supports hold no tone within reach of their lines is **not a stretto
       here** at that level and follower: the station skips it, and with no candidate left the weave
-      refuses the subject (his R1; since the stretto step, `output/fortspinnung/plan_fidelity_spec.md` S25, the station deploys the
+      refuses the subject (his R1; since the stretto step, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25, the station deploys the
       PLAN's delay, so no Stretto-table walk remains to cross-check).
     - What it does NOT reach is the seam *out* of a device's last dwell into the next block, whose
       register is the entry's. Measured after the change (sinfonia, seeds 1000–1011 × C/Am, 24
@@ -517,7 +517,7 @@ DeployedStretto:  bar (the planned entry's, 1-based), lead, follower (parts), de
 ```
 `DeployedStretto.__post_init__` asserts `bar >= 1`, two distinct parts `>= 0` and `delay > 0`. Why the
 record exists: only the search knows which follower a planned stretto station deployed on (§4.4; the lead is the
-plan's since `output/fortspinnung/plan_fidelity_spec.md` S25), and the notes carry no role
+plan's since `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25), and the notes carry no role
 (`to_notes`). The driver writes it onto the plan (`EntrySpec.sounding_parts`), which only the mix
 reads. (Since the parts core's WS, 2026-09-30, `nvoice_parts.md` S10.6 items 150-151; the search
 returned the bare surface.)
@@ -681,7 +681,7 @@ both read it, where they used to state it twice on indices, `(2, 0, 1)` and `(n 
 weave, §10). `stretto_notes` reads which subject sounds upper, and asserts that the dwell lies between
 the pair, from `cx.parts` (was the index comparison).
 
-**Since the stretto step (2026-10-06, his R19 / R2 / R3, `output/fortspinnung/plan_fidelity_spec.md` S25) a PLANNED stretto is built
+**Since the stretto step (2026-10-06, his R19 / R2 / R3, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25) a PLANNED stretto is built
 on the plan, not on this geometry**, which stays for the stretto table and the Example A demonstration.
 `weaver_station_stretto.planned_stretto_candidates` takes the plan's `lead_voice` and its certified
 `delay` (`EntrySpec.delay`; the subject library certifies it invertible-consonant, so any pair of parts is
@@ -832,7 +832,7 @@ statement station yields the plain statement:
 
 - If `treatment` is `'stretto'` or `'mirror_stretto'`: `planned_stretto_candidates` — the plan's lead at
   the plan's delay over the level ladder and the follower order, the follower whole, else nothing (§4.4,
-  `output/fortspinnung/plan_fidelity_spec.md` S25). The coordinate is `(treatment, level, delay, lead, follower)`.
+  `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25). The coordinate is `(treatment, level, delay, lead, follower)`.
 - If `treatment == 'inversion'`: `inversion_candidates` — the subject mirrored about each certified axis
   (`_INVERSION_AXES = 0..6`), seated against the plain countersubjects, else nothing.
 - At a statement station, `statement_candidates` — the plain full-complex statement (never a device's
@@ -907,7 +907,7 @@ exhaustion it backtracks to an earlier block. It never edits a note in place and
 pair gate's hard faults (`weave_gate`, the cadence-scoped kinds relaxed off the interior cadences, §2), the woven
 veto's hits (`weave_veto`) and, since 2026-10-06, every MINOR DOMINANT slot of the grid the window attacks that
 sounds its leading tone's natural and never the leading tone (`weave_leading_tone`; his R23, "a minor D slot sounds
-its leading tone", `output/fortspinnung/plan_fidelity_spec.md` S23). A block whose sounded spelling drops it is
+its leading tone", `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S23). A block whose sounded spelling drops it is
 refused like any other, so the search takes a candidate whose material lets the dominant lead.
 
 **Entry point.** `weave(cx, plan)` attaches the register plan (`_register_planned` → `planned_apex`),
@@ -950,7 +950,7 @@ place. The phases:
 **`_try(...)`** takes the first `(block, coord)` from the stream that (a) keeps the surface clean
 (`_clean_with`) and (b) lets the rest assemble (recursive `_assemble` with `used | {coord}`); else it
 advances. The node budget (`_NODE_CAP = 1000` since 2026-10-06, measured: successful assemblies spend a median of 47
-nodes, the largest 911; `output/fortspinnung/plan_fidelity_spec.md` S28) decrements per candidate and refuses on
+nodes, the largest 911; `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S28) decrements per candidate and refuses on
 exhaustion.
 
 **The stretto record (`weaver_search_steps.recorded`, since WS, S10.6 item 150).** A non-`None` result
@@ -1080,7 +1080,7 @@ Every one of these is a real defect the build hit; each is closed by a specific,
    that would overhang, so the block is bar-aligned and the fill tiles the grid with no leading pause.
    (The dovetail staggers the *attack*, never the *exit*.) A PLANNED stretto's follower no longer
    breathes (his R3): the gap fill starts the march where the other parts end and leaves the follower's
-   part to its subject (`weaver_search_steps.overhang`, `output/fortspinnung/plan_fidelity_spec.md` S25).
+   part to its subject (`weaver_search_steps.overhang`, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S25).
 4. **The muddy bass (a composed low-leap note in the sub-bass, e.g. B1).** A whole-line seat cannot move
    one note, and lifting the whole line over-corrects and cascades the search. Avoided by the per-note
    **de-mud** post-pass (§8): raise only the sub-E2 note an octave, gate-checked, after the search.
@@ -1133,7 +1133,7 @@ within a piece. The geometry is `voice_count`-general in principle:
   voice / subject-vs-subject).
 - **Episodes** (the march) fold to three and four parts: at three two voices weave and one dwells, at four two
   weave and two dwell (the N=4 fold, `weave_march`). The 2-voice fold is not built. (A SPUN episode, spinning the
-  complex's lines with no hold, was built and refused at Bob on 2026-10-05: output/fortspinnung/
+  complex's lines with no hold, was built and refused at Bob on 2026-10-05: docs/Tier3_Design/fortspinnung/
   design_fortspinnung.md S7, branch `s/fortspinnung-s1-record`.)
 - **Since the parts core's W** (2026-09-30, `nvoice_parts.md` S10.6 item 142) three more reads name the
   three-part case by assert, because the facts they read do: the stretto's lead, follower and ONE dwell

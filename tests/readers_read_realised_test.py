@@ -1,4 +1,4 @@
-"""E14 readers_read_realised (output/fortspinnung/plan_fidelity_spec.md S6): every reader of an entry's parts names the
+"""E14 readers_read_realised (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6): every reader of an entry's parts names the
 parts that SOUNDED it, never the planned ``lead_voice`` alone.
 
 The shape is fugue4 Dm 3's bar 28: a stretto planned on part 0 that the weave's fixed stretto geometry led from part 3

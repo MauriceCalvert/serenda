@@ -1,4 +1,4 @@
-"""F5a sequence_offset_table (output/fortspinnung/plan_fidelity_spec.md S6): `common.episode_transposition.
+"""F5a sequence_offset_table (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6): `common.episode_transposition.
 sequence_offset(step, unit)` against a table HAND-COMPUTED from the episode-transposition definition, so a fold bug
 fails here before F5 (laps at the sequence offset, S8.5) ever reads it.
 

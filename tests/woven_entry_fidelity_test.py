@@ -1,4 +1,4 @@
-"""E1-E5, the entry family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, S9 Tier A).
+"""E1-E5, the entry family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, S9 Tier A).
 
 Every must-reject is ONE mutation of the faithful hand-laid surface (``tests.woven_surface_fixture.faithful``), its
 pitches from the fixture's own map; every member the family reads is pinned both ways where it applies (unrecorded ->

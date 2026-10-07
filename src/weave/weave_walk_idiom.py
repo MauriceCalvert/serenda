@@ -1,4 +1,4 @@
-"""The mined EPISODE IDIOM a walking-bass episode reads (output/fortspinnung/design_fortspinnung.md S8.13.3; the table
+"""The mined EPISODE IDIOM a walking-bass episode reads (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3; the table
 data/mined/nvoice/episode_idiom/episode_idiom.yaml, mined by tools/fortspinnung/episode_idiom_mine.py).
 
 Per Bach POPULATION (`FormalPlan.episode_idiom`): the REST the next entry's part takes before its entry (`bar`, `beat`

@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The REST family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, checks R1-R3): the
+"""The REST family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks R1-R3): the
 plan's silences sound silent, and its material is never silent.
 
 - **R1 presence_rest_silent.** A planned presence rest (``FormalPlan.presence_rests``) is silent on the final notes:

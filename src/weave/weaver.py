@@ -51,7 +51,7 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     backtracking search, so the surface is byte-identical except the lifted notes (no cadence-search
     ripple, no regression -- the honest local fix a whole-line reseat cannot be). A note of a full SUBJECT
     statement or of an interior cadence's stamp is never lifted: it sounds as written (his R8, 2026-10-05,
-    output/fortspinnung/plan_fidelity_spec.md S11)."""
+    docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S11)."""
     out: list[Placed] = list(surface)
     standing: frozenset[tuple] | None = None   # the faults a lift may leave standing; read at the first floor note
     for i, note in enumerate(out):

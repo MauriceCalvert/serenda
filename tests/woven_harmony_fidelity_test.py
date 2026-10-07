@@ -1,4 +1,4 @@
-"""Tier A for the HARMONY family (output/fortspinnung/plan_fidelity_spec.md S6, checks H1, H3, H4, H5): each check
+"""Tier A for the HARMONY family (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks H1, H3, H4, H5): each check
 rejects one mutation of the faithful hand-laid piece (``tests.woven_surface_fixture``) and admits the faithful piece
 or its lawful variant. Bar 2 (onset 1) is the answer: the subject in G in part 1 (G4 A4 B4 G4) over CS1 in G in part 0
 (G5 F#5 G5 B5); bars 1 and 3 sound the subject in C, bar 3 over CS1 in C (C4 B3 C4 E4)."""

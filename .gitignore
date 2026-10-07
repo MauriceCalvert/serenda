@@ -41,6 +41,8 @@ htmlcov/
 
 # Generated artifacts live in the ROOT output/ dir only. Anchored: the
 # unanchored form silently swallowed src/output/ (the notation package).
+# SCRATCH ONLY: nothing here is ever committed, not even with `git add -f` --
+# kept material lives under docs/ (workflow/tools/tracked_output.py refuses it).
 /output/
 
 # Published bundles: the generated per-piece catalog under

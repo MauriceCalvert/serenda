@@ -192,6 +192,11 @@ Doc drift is a defect. Change behaviour → update every document stating the ol
 the same commit**. If you cannot, put it on the outstanding list and clear it at the next clean
 state (Work Tracking above) — never leave the disagreement silent.
 
+**`output\` is scratch** — gitignored, regenerable, never committed (ruling 2026-10-07). A design,
+a stage record or a measurement a design cites lives under `docs\` (a topic's working set under
+`docs\Tier3_Design\<topic>\`), never under `output\` — not even with `git add -f`;
+`workflow/tools/validate.py` refuses any tracked path there.
+
 ## Testing
 
 - Respect **E008** strictly (no comparison with past output; no golden files).

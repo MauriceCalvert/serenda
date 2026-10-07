@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walk's own LAWS on the line so far plus a candidate half bar (output/fortspinnung/design_fortspinnung.md
+"""The walk's own LAWS on the line so far plus a candidate half bar (docs/Tier3_Design/fortspinnung/design_fortspinnung.md
 S8.13.3, S8.13.9 R6, S8.13.11-S8.13.12): the cheap filters every candidate passes before the checker reads it.
 
 N4 and the leap law, N2, N1 (one step-step turn a bar, none in consecutive half bars), the CIRCLE (once a bar, never in

@@ -51,7 +51,7 @@ def load_cadence_template(
 ) -> CadenceTemplate:
     """Load one (template, metre) entry, validating it defensively. Memoised: the result is frozen and the file is
     data, so one process parses each entry once (a plan read it 14 times, ~40% of the plan's time; measured
-    2026-10-06, `output/fortspinnung/plan_fidelity_spec.md` S19)."""
+    2026-10-06, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S19)."""
     assert templates_path.exists(), f"Cadence templates not found: {templates_path}"
     with templates_path.open(encoding="ascii") as fh:
         data: dict = yaml.safe_load(fh)

@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""One episode bar's admissible RUNS, in rank order (output/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R1, R7).
+"""One episode bar's admissible RUNS, in rank order (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R1, R7).
 
 Every candidate -- window x ordered line pair x prime/inverted x level 0..6 x each run part's two nearest seats, the
 first run part's line above the second's -- is ranked (``weave_run_rank``) and then ADMITTED in that order by the

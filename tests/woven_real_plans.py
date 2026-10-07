@@ -1,4 +1,4 @@
-"""Tier C (output/fortspinnung/plan_fidelity_spec.md S9): REAL woven plans without composing, shared by the plan-time
+"""Tier C (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S9): REAL woven plans without composing, shared by the plan-time
 fidelity tests. NOT collected (no `_test` suffix).
 
 `woven_plan(genre, seed)` is the plan compose plays first on a woven piece: compose's prefix up to the plan

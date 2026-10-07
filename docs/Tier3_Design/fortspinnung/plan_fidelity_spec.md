@@ -773,7 +773,7 @@ plus invention C 1 as a non-woven control against master.
 **Measured.** organ_trio C 2 / C 5 / C 6 / C 1 refuse 66 / 61 / 27 / 9 subjects at the weave's gate in bars 2-3 (the
 exposition's second entry) and only ~10 later; every one of those is `masked_resolution`, most with
 `exposed_second_over_sustain`. The weave's block gate is the two-voice pair gate, strict everywhere -- the fugue4 root
-of 2026-10-03 (`output/rows/design_n4_admission.md`), whose cure (`weave_gate.relaxed_kinds`) was scoped to the
+of 2026-10-03 (`docs/Tier3_Design/rows/design_n4_admission.md`), whose cure (`weave_gate.relaxed_kinds`) was scoped to the
 four-voice (home-apex) weave. Bach, this same gate over his three-part sinfonias (canonical.db, 14 movements, 8,700
 notes): masked_resolution 1.92, unprepared_dissonance 1.46, exposed_second_over_sustain 0.61 per 100 notes, 22 masked
 resolutions in bars 1-4 -- every sinfonia refused many times over. (The organ trios BWV 525-530 read as five
@@ -841,7 +841,7 @@ writes no note. Hard stops: the control moving; an error; a compose over three m
 
 **First compose, a surprise.** fugue4 C 1 refused in 10 s: its new first subject (prize_C_1549_289) is one fugue4's
 development draw cannot place ("64 draws ... met none of the six conditions", the planner wall
-`output/rows/design_n4_admission.md` S2 records). R17 refused a SUBSTITUTE the planner refuses, but the DRAWN subject's
+`docs/Tier3_Design/rows/design_n4_admission.md` S2 records). R17 refused a SUBSTITUTE the planner refuses, but the DRAWN subject's
 planner refusal still ended the piece -- an asymmetry the spread exposed. **Amended:** a woven piece's drawn subject is
 substitute 0 (`driver_weave.first_plannable`): compose plans the first subject the planner can plan, its plan traced
 as before (recorded, replayed in order), and the weave walks on from that offset. Every other piece plans its drawn

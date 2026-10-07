@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walking bass's SEATS and SPELLING (output/fortspinnung/design_fortspinnung.md S8.13.3 W1, S8.13.9 R3).
+"""The walking bass's SEATS and SPELLING (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 W1, S8.13.9 R3).
 
 A bass note is a diatonic POSITION in the station key (``BassNote.pos``) sounded as the natural scale, RAISED where
 its slot raises that pitch class (``raised_natural_pcs``, no contextual exception), so the engine's own spelling never

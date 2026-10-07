@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The REALISATION RECORD of a body whose episodes WALK (``weave_walk_fill``; output/fortspinnung/plan_fidelity_spec.md
+"""The REALISATION RECORD of a body whose episodes WALK (``weave_walk_fill``; docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md
 S4): the march notes the walk replaced (by part and onset) leave the record with their edits and their spelling rows, and the walked
 episodes enter it -- each episode's notes as DRAWN one spelling row (the survival check re-spells them with the
 engine's own call), its notes owned by the episode (``EpisodeOwner``), the body the walked surface, every episode row

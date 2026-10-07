@@ -227,7 +227,7 @@ per-line direction while preserving the certified counterpoint.** State that mec
   old wider ban -- "the material is the certified complex, never free connective tissue" -- was ruled
   ERRONEOUS by the operator on 2026-10-04 (*"counterpoint without fortspinnung is like ice cream
   without chocolate"*): FREE material is allowed, gated by the same counterpoint laws
-  (output/fortspinnung/design_fortspinnung.md, whose spun episode still drew every note from the complex).
+  (docs/Tier3_Design/fortspinnung/design_fortspinnung.md, whose spun episode still drew every note from the complex).
 - **Tuning weights or resting notes to silence a specific reported fault** — refused; that yields a
   checker-clean corpse (see the LOOP output). Fixes must be structural and musical.
 - **A checker-clean surface presented as success** — the checker is a floor. The block and the loop

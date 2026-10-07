@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
 """One planned LINE read on one part of the final notes, for the entry and line fidelity checks
-(output/fortspinnung/plan_fidelity_spec.md S5, S6: E1-E5, E16).
+(docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S5, S6: E1-E5, E16).
 
 ``statement_at`` (the shared pitch matcher) says which of the line's owed notes are kept, missing, late, short or off
 their label; this read adds what those checks need beside it: the note at each owed onset, each such note's reference

@@ -92,7 +92,7 @@ def stamp_candidates(*, cx: WeaveComplex, stamp: WovenStamp, cursor: Fraction, l
     resolution, as heard, sounds no third of the tonic is not offered (his R7, 2026-10-05: a PAC's I keeps its third;
     `weave_stamp_chord.thirdless_arrival`) -- the support's leading tone may then drop to the third, as Bach's trio
     sonatas do at interior PACs: BWV 1079 Allegro bar 45, B4 to E-flat4 in C minor
-    (output/fortspinnung/plan_fidelity_spec.md S18)."""
+    (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S18)."""
     if cursor > stamp.start:
         return
     at: WeaveComplex = station_complex(cx=cx, grid=grid, onset=stamp.start)

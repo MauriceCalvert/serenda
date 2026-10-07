@@ -1,4 +1,4 @@
-"""Tier B of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S9): the REAL weave on hand-built
+"""Tier B of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S9): the REAL weave on hand-built
 itineraries over Example A (``weave_itinerary`` with a hand grid: no rest pass, demud or FRAGEN, so the rest, stage
 and FRAGEN families are out of scope here), its realisation record assembled as the woven path assembles it, read by
 the entry and device families. A statement, a stretto and a mirror stretto itinerary each show NO unrecorded breach:

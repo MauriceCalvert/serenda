@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walk's FIGURES and its REACHABLE SET (output/fortspinnung/design_fortspinnung.md S8.13.3 W3, S8.13.10).
+"""The walk's FIGURES and its REACHABLE SET (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 W3, S8.13.10).
 
 ``figures_for``: half bar *k*'s connector figures, Bach's own for its (root motion, seat interval) first, then the
 pooled order (``weave_walk_idiom``), the first ``FIGURES_TRIED`` of them: all 84 figures Bach wrote twice or more and

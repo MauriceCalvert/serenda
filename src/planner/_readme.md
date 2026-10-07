@@ -328,7 +328,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - (`figure_entry_plan.py`, the figure ENTRY programme, was DELETED at M1c: LINE's b0, `spun_runner_line.approved_line`,
   equalled it on all 201 voice-led rows and replaced it; `praeludium_figure_entry.md`.)
 
-**Plan fidelity, plan time** (`output/fortspinnung/plan_fidelity_spec.md` S7)
+**Plan fidelity, plan time** (`docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S7)
 
 - `woven_plan_fields.py` -- the woven plan's FIELD WHITELIST: every plan / arc / entry / episode / cadence / brief
   field is read on the woven path (its reader named), empty, or pending a named ruling.

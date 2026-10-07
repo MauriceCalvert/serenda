@@ -1,4 +1,4 @@
-"""The woven plan's FIELD WHITELIST (output/fortspinnung/plan_fidelity_spec.md S7, check R4 woven_plan_field_whitelist).
+"""The woven plan's FIELD WHITELIST (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7, check R4 woven_plan_field_whitelist).
 
 A woven piece is planned by the same planner as a block-rendered one, but the weave reads only some of what it plans.
 A plan field the woven path never reads is a planned fact that cannot sound. So every field of every FormalPlan,

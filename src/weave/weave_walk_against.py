@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walking bass AGAINST THE FIXED UPPER PARTS (output/fortspinnung/design_fortspinnung.md S8.13.3, as amended in
+"""The walking bass AGAINST THE FIXED UPPER PARTS (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3, as amended in
 its build record S8.13.10):
 
 - **No crossing, no meeting**: every bass note lies below the lowest upper note sounding at its onset.

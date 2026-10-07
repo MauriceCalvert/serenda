@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""One PLANNED entry's realisation row (output/fortspinnung/plan_fidelity_spec.md S4), written where the search accepts
+"""One PLANNED entry's realisation row (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S4), written where the search accepts
 the entry's block (``weaver_search_steps.recorded``).
 
 The accepted COORDINATE is the producer's own word on what it placed: an exposition step (``exp``), a plain

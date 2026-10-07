@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The woven piece's FINAL-SURFACE fidelity attestation (output/fortspinnung/plan_fidelity_spec.md S7), run by the
+"""The woven piece's FINAL-SURFACE fidelity attestation (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S7), run by the
 driver after the wind breaths (``apply_breaths``), on the notes the checker and the writers read.
 
 It builds the checks' one input (``driver_woven_input.fidelity_input``: the record, the breath's edits, the

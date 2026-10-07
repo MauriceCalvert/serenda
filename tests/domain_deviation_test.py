@@ -1,4 +1,4 @@
-"""K2 deviation_vocabulary_closed (output/fortspinnung/plan_fidelity_spec.md S3): every recorded difference is a member
+"""K2 deviation_vocabulary_closed (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S3): every recorded difference is a member
 of the closed ``Deviation`` vocabulary with exactly one ruled status; a lawful status cites a dated ruling and a path
 that exists; a pending status names a ruling the spec owes."""
 from pathlib import Path

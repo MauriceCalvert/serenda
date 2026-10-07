@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""An episode's UPPER PLANS and the walk under each (output/fortspinnung/design_fortspinnung.md S8.13.1, S8.13.9 R5,
+"""An episode's UPPER PLANS and the walk under each (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.1, S8.13.9 R5,
 S8.13.10 "search time", S8.13.16).
 
 The order of composition: the run parts' complete plans first -- a run each lapped bar (``weave_run_runs``), then the

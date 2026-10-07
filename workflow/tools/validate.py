@@ -1,9 +1,10 @@
-"""Validate workflow finding files; exit non-zero on any hard violation."""
+"""Validate workflow finding files, and that nothing under the scratch output/ is tracked; exit non-zero on any hard violation."""
 from __future__ import annotations
 import graphlib
 import sys
 from finding_links import broken_finding_links
 from findings_lib import ARCHIVE_SUBDIR, DISPOSITIONS, Finding, FindingStore, SEVERITIES
+from tracked_output import tracked_output_errors, tracked_paths
 
 IMPLEMENTED = "implemented"
 # workflow/README.md: cleanup.py moves every CLOSED finding out of findings/ "so the live
@@ -75,6 +76,7 @@ def main() -> int:
     errors.extend(_cycle_errors(findings, present))
     errors.extend(_unarchived_errors(store))
     errors.extend(broken_finding_links())
+    errors.extend(tracked_output_errors(tracked_paths()))
     if not errors:
         sys.stdout.write(f"OK: {len(findings)} findings valid\n")
         return 0

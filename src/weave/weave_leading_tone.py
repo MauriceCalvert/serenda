@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
 """A minor D slot's leading tone, and the slots a surface leaves without it (his R23, 2026-10-05: "MUST RAISE IT";
-output/fortspinnung/plan_fidelity_spec.md S23).
+docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S23).
 
 A MINOR D SLOT is a grid slot whose chord's leading tone (``grid_harmony_spelling.leading_tone_pc``) is a RAISED
 natural of its key (the natural one semitone below it is in ``raised_natural_pcs``) and whose target is minor: ``V``

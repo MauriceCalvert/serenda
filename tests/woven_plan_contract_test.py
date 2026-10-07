@@ -1,4 +1,4 @@
-"""The woven plan's plan-time contract (planner.woven_plan_contract, planner.woven_plan_fields; output/fortspinnung/
+"""The woven plan's plan-time contract (planner.woven_plan_contract, planner.woven_plan_fields; docs/Tier3_Design/fortspinnung/
 plan_fidelity_spec.md S7 "Plan time"): checks R4, H6, H7, Q1-Q4, E13's plan half, E15's plan half and the K1 census.
 
 Tier A: one hand-built woven-shaped plan (`_plan`: the surface fixture's three entries, one C-major episode over a

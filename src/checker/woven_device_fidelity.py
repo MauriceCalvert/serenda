@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""DEVICE FIDELITY: the woven plan's devices sound as planned (output/fortspinnung/plan_fidelity_spec.md S6, checks
+"""DEVICE FIDELITY: the woven plan's devices sound as planned (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks
 E6-E10 and E13; the stretto checks E7, E8, E10 live in ``woven_device_fidelity_stretto``).
 
 - **E6** each planned device entry (``GRAIL_DEVICE_TREATMENTS`` and the inversion) sounded as that device: the

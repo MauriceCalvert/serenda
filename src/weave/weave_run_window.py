@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A RUN's material: a half-bar WINDOW of two lines of the certified complex (output/fortspinnung/design_fortspinnung.md
+"""A RUN's material: a half-bar WINDOW of two lines of the certified complex (docs/Tier3_Design/fortspinnung/design_fortspinnung.md
 S8.13.2, S8.13.9 R1).
 
 A run plays one window of two of the complex's lines (S+CS1, S+CS2 or CS1+CS2, each pair certified invertible at the

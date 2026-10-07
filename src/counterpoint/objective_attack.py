@@ -38,7 +38,7 @@ W_STEP: tuple[int, int] = (40, 25)          # soprano: the retired SG's stepwise
 W_LEAP: tuple[int, int] = (10, 25)          # soprano: the retired SG's leap bonus; bass: == step
 W_REARTICULATION: tuple[int, int] = (25, 0)  # soprano prices a repeat; the bass may repeat freely
 W_RUN_CONTINUITY: int = 40                   # same-direction continuation across a held note (#0088)
-# The LIBRARY COUNTERSUBJECT's own step / leap pair and its peak (design output/countersubject/design_cs_character.md,
+# The LIBRARY COUNTERSUBJECT's own step / leap pair and its peak (design docs/Tier3_Design/countersubject/design_cs_character.md,
 # 2026-10-04). The operator, by ear: our countersubject played solo has "no melody, no rhythm"; J. S. Bach's
 # countersubjects (the mined windows, first bar) step at 0.79 of their moves and peak INSIDE the line 0.86 of the time,
 # ours at 0.60 and 0.52 under the bass pair above (which `objective_realised` keeps for the compose-time episodes).

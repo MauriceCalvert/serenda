@@ -1,4 +1,4 @@
-"""Tier A for the STAGE family (output/fortspinnung/plan_fidelity_spec.md S6, checks S1, S2, S3, S5): each check
+"""Tier A for the STAGE family (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks S1, S2, S3, S5): each check
 rejects one mutation of the faithful hand-laid piece (``tests.woven_surface_fixture``) and admits its lawful variant;
 each member it reads is pinned both ways. Bar 3 (onset 2) sounds the subject in part 0 (C5 D5 E5 C5, role S) over
 CS1 in part 1 (C4 B3 C4 E4, role CS1), crotchets."""

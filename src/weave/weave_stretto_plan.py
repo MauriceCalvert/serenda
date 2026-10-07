@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
 """The PLANNED stretto: the plan's lead part, the plan's certified delay, the follower's whole subject (his R19, R2 and
-R3, 2026-10-05; output/fortspinnung/plan_fidelity_spec.md S25).
+R3, 2026-10-05; docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S25).
 
 ``weave_stretto`` builds the one geometry its table certifies -- the foundation leads, the first part answers, the
 parts between them hold, the follower breathing at the bar -- and keeps it for the Example A demonstration. A planned

@@ -2,7 +2,7 @@
 
 A draw from the THREE-LINE frame -- the woven pieces: `min(thematic_voices, WEAVE_LINE_COUNT)` lines -- starts at the
 seed's golden-ratio stride, so neighbouring seeds begin far apart in the pool and do not walk into the same first
-admissible subject (his "spread them", 2026-10-06, `output/fortspinnung/plan_fidelity_spec.md` S21). Every two-line
+admissible subject (his "spread them", 2026-10-06, `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S21). Every two-line
 draw starts at the seed itself, as it always has.
 """
 from common.constants import WEAVE_LINE_COUNT

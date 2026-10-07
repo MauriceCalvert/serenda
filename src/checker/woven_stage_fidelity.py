@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The STAGE family of the plan-fidelity checks (output/fortspinnung/plan_fidelity_spec.md S6, checks S1, S2, S3,
+"""The STAGE family of the plan-fidelity checks (docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md S6, checks S1, S2, S3,
 S5): every stage after the search edits the woven body only as its record says, and the final surface is the body
 plus the final cadence, nothing else.
 

@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walk GOES SOMEWHERE (output/fortspinnung/design_fortspinnung.md S8.13.11-S8.13.12; Bob's "goes around, not
+"""The walk GOES SOMEWHERE (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.11-S8.13.12; Bob's "goes around, not
 somewhere", "noodles on a D chord", "pumps octaves"), each a LAW on the line so far:
 
 - **GS1**: no pitch recurs within a half bar and its arrival (its notes and the next half bar's seat, all distinct).
