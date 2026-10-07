@@ -1028,9 +1028,9 @@ they live in `common/`.
   - the runner's part of the breath from P (`planner/phrase_breath_runner.py`, dispatching per tier to
     `phrase_breath_comma`, `phrase_breath_thinning` and its plain gesture over `phrase_breath_approach`,
     `phrase_breath_clausula` and `phrase_breath_seat`): the slowed approach built toward its landing at the planned
-    seat's anchor, the comma's hold or 2 -> 7 -> 1 (the upper walk on ONE seat: the breath plan admits an upper
-    runner's comma only where the walk's opening at V's planned seat IS the leading tone at the tonic's,
-    `planner/phrase_breath_one_seat.py`, and `upper_into` asserts it, BR.1b), the landing held to the release (the
+    seat's anchor, the comma's hold or 2 -> 7 -> 1 (the upper walk ends on the leading tone at the tonic's planned
+    seat wherever V is seated: BR.1b's one-seat refusal was dropped by his answer 6, 2026-10-07), the landing held
+    to the release (the
     thinning comma's settle on W's third), the residual one-window landing at P;
   - a lower runner's hold written as its own earlier strike continued where that strike sounds the hold's pitch into
     P (`phrase_breath_held.continue_hold`);

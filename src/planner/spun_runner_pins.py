@@ -1,8 +1,8 @@
 """The bars where LINE admits SHIFT 0 ONLY (stage M1c, design A2 S3 R35 and S10's fold, builds M4 and M5): a bar
 whose figure moved off its trajectory octave would leave a planned fact behind.
 
-- every bar a COMMA touches (`comma` and `thinning`), from its approach P's bar to its own: BR.1b seats a comma's
-  approach and landing on one seat (`phrase_breath_one_seat`), so a shifted bar there breaks it (F_14 b10>11, F_2
+- every bar a COMMA touches (`comma` and `thinning`), from its approach P's bar to its own: the comma's walk is
+  built on the planned seats of its approach and landing, so a shifted bar there breaks it (F_14 b10>11, F_2
   b14>15);
 - every bar of a DEVELOP span: its window is one node marching (the rosalia), and its tail reads the earlier window
   unshifted (`spun_bar._refitted_tail`): Eb_5 b18, F_6 b3, C_12 b12, C_17 b8;

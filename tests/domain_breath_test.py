@@ -23,7 +23,6 @@ from common.constants_breath import (
 )
 from common.domain_breath import BreathSite, BreathTouch, PhraseBreath
 from common.domain_breath_plan import BreathPlan, PhraseEndVerdict
-from planner.phrase_breath_trace import _end_item
 from tests.phrase_breath_fixtures import a_site
 
 
@@ -120,21 +119,6 @@ def check_a_verdict_with_both_a_site_and_a_reason_is_refused() -> None:
     site = a_site()
     with pytest.raises(AssertionError, match="exactly one of a site"):
         PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=site, why="both", verdict="x")
-
-
-def check_a_refused_comma_reason_rides_only_a_plain_site_and_the_trace_prints_it() -> None:
-    """BR.1b: the reason a V -> I breathes plain (its comma's seats apart) rides a plain site and prints in the
-    `L2br Breath plan` item; must reject it on a comma site and on an unsuitable phrase end."""
-    site = a_site()
-    plain = PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=site, why=None, verdict="breathes",
-                             comma_why="seats apart")
-    assert _end_item(plain) == "b2 6.0 s kinds phrase chord I in C: plain (no comma: seats apart) -- breathes"
-    with pytest.raises(AssertionError, match="only a plain site carries the reason"):
-        PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="I in C", site=a_site(tier=BREATH_TIER_COMMA), why=None,
-                         verdict="breathes", comma_why="seats apart")
-    with pytest.raises(AssertionError, match="only a plain site carries the reason"):
-        PhraseEndVerdict(bar=site.bar, kinds=site.kinds, chord="vii in C", site=None, why="unstable",
-                         verdict="unsuitable", comma_why="seats apart")
 
 
 # ---- BreathTouch: fill 1's resolution (BR.1, the design's S4.3, S6) -------------------------------------------

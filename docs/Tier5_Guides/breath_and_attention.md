@@ -91,15 +91,16 @@ into larger units, and that organisation depends on boundaries.
   S1's trigger and S2's placement, before the runner (fill 1) is planned; the runner lands and releases at source and
   the second voice (fill 2) reads it. Design and its measured prediction: `output/nvoice_parts/br/` (working files).
   **Built: BR.0, the placement, planned and traced; BR.1, the notes** -- the gesture below, built at source by both
-  fills and asserted after fill 2; **BR.1b** the comma's approach on one seat, the arch one arc, and the review
-  fixes (`nvoice_parts.md` items 219-221).
+  fills; **BR.1b** the comma's approach on one seat, the arch one arc, and the review fixes (`nvoice_parts.md`
+  items 219-221) -- its one seat and its one arc reversed by his answer 6 (2026-10-07,
+  `workflow/survey_2026-10-07_constraints.md` S5), with the hand-over phrase end breathing plain.
 - **Where** (`planner/phrase_breath_ends.py`): the PHRASE ENDS the plan states. On the device walk (prelude,
   praeludium) every interior phrase close, every device-block seam where the key or the runner changes, and every
-  owner-turn hand-over (R-7, *"Yes, count them"*). **The arch states NONE: it is one arc**, as 846 and 850 are
-  (BR.1b, decided overnight 2026-10-01 on the session's recommendation, his veto stands): its spin carries no
-  planned arrival, so BR.1's breath at the circle's seam stopped on ii mid vi -> ii -> V and every arch breathed the
-  same breath (Bob, 1022 | 1016: "SAME"); a breath stamps no harmony (R-2), so the arch breathes only once the
-  variety stage plans an arrival there. Never a pedal span, a runner-alone span, or the body's last bar.
+  owner-turn hand-over (R-7, *"Yes, count them"*). **The arch** states its head's end, the circle's seams (where
+  its progression reaches ii, read off the progression, never a bar index) and the spin's end. BR.1b made it one arc
+  (2026-10-01: Bob heard 1022 | 1016 breathe the SAME breath, on ii mid vi -> ii -> V); his answer 6 (2026-10-07:
+  every plan over the 65 s ceiling was an arch) has it breathe again. Never a pedal span, a runner-alone span, or
+  the body's last bar.
 - **When** (`planner/phrase_breath_plan.py`, the walk): in TIME at the brief's tempo, through one declared clock
   (`theory/tempo_seconds.py`, the second sanctioned crossing of L028), in exact fractions. Once 30 s of motion have run
   since the piece's start or the last breath's barline, the first SUITABLE phrase end breathes -- unless a
@@ -107,8 +108,9 @@ into larger units, and that organisation depends on boundaries.
   restarts at the breath's barline. A phrase end the preference passes is never reconsidered. The look-ahead the critique proposed (a 40 s cap) was put to
   him and refused (R-8, *"No, keep 30 s rule"*): a stretch may overrun 30 s until a suitable phrase end comes.
 - **Suitable and its tier** (`planner/phrase_breath_suit.py`): a phrase end whose last chord window is at least a
-  felt beat, holds a perfect fifth (never a diminished chord), whose approach lies in the same runner's window, and
-  whose span and silence fit at the piece's tempo (else the walk moves on; no breath is sized off the rule).
+  felt beat, holds a perfect fifth (never a diminished chord), whose approach lies in the outgoing runner's window
+  (at a hand-over a plain landing moves a felt beat inside it, his answer 6; a one-felt-beat bar, 3/8, has no room
+  for it and stays unsuitable), and whose span and silence fit at the piece's tempo (else the walk moves on; no breath is sized off the rule).
   The **comma** where the plan's own harmony already goes V -> I into a tonic window of at most two felt beats (his
   exemplar's half bar): the bass holds the dominant, the upper part closes 2 -> 7 -> 1. The **thinning comma** into a
   longer tonic window: the bass lands at the arrival and holds while the upper part resolves and settles a felt beat
@@ -122,7 +124,7 @@ into larger units, and that organisation depends on boundaries.
   the leading tone's approach positions, the tiers and the phrase-end kinds.
 - **The trace** states it all (`planner/phrase_breath_trace.py`): one `L2br Breath plan` line per piece -- the clock,
   every phrase end in time order with its seconds, kinds, chord and verdict, and every stretch past 30 s -- and one
-  `L2br Breath` line per breath. The arch prints its (empty) plan line flat; the device walk's trace tree prints the
+  `L2br Breath` line per breath. The arch prints its plan line and breaths flat; the device walk's trace tree prints the
   plan line as a child of its root and each breath as a BREATH node under its device block. The line plan's trace
   marks each runner window holding an approach with its facts (`breath:<mode> rhythm:slowed|own open:<member>
   carrier:runner|principal`), its landing window `breath:land <tier> on:<member>`, and a principal window that
@@ -138,15 +140,12 @@ into larger units, and that organisation depends on boundaries.
     continuing its own strike where it already sounds it; the upper part moves over it, never on the held root, its
     last note the leading tone reached by a step or from the tonic's upper step a third above -- **2 -> 7 -> 1** --
     and rises a semitone to the tonic, both landing together. Whichever part moves carries the breath's ONE approach
-    rhythm. **The upper runner's approach stands on ONE seat (BR.1b):** the plan admits its comma only where the
-    walk's opening, V's third at its planned seat, IS the leading tone at the tonic's planned seat
-    (`planner/phrase_breath_one_seat.py`); where the plan seats V and W apart, the phrase end breathes plain on its
-    own chord and the plan line says why ("no comma: ..."), so the plan's register change stays at its chord change.
-    Both ways of joining two seats inside one harmony were heard and refused: BR.1 dropped a tenth one quaver before
-    the leading tone (`prelude_drawn_7` b10; Bach 0 of 2796 interior arrivals), and moving the drop to P (Eb5 -> D4)
-    Bob heard as "the figure trips and falls" (Bach's six genuine drops there are exact octaves at a chord change).
-    On the voice-led texture (the praeludium) fill 1 plans each bar's octave after the breath plan, so an upper
-    runner's V -> I there breathes plain. An upper runner's approach never leaps an octave its cell does not write.
+    rhythm. **The comma wherever the seats lie** (his answer 6, 2026-10-07, *"prefer the comma"*): BR.1b admitted an
+    upper runner's comma only where V's third at its planned seat IS the leading tone at the tonic's
+    (`phrase_breath_one_seat`, deleted), refusing 9 commas to plain. Where the plan seats V and W apart the walk
+    now ends on the leading tone at W's seat, and the register change falls inside the approach -- the shape Bob
+    heard at BR.1 (`prelude_drawn_7` b10, a tenth one quaver before the leading tone; Bach 0 of 2796 interior
+    arrivals). An upper runner's approach never leaps an octave its cell does not write.
   - **The thinning comma**: the bass lands on the tonic at the arrival and holds; the upper part resolves the leading
     tone there, carries on slowed toward its own landing on the THIRD a felt beat later (never the root while the
     seat keeps a third; never sounding the held tonic root), and both release together -- one arrival with a settle.

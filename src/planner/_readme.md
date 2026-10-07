@@ -110,13 +110,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `phrase_breath_parts.py`, ~20 asserts restating the source filters) was deleted 2026-10-07 (survey S4, his
     answer 8). Whether a planned breath is heard is the breath report's MISSED line (`checker/breath_report.py`).
   - `phrase_breath_ends.py` — the phrase ends the plan states: the device walk's interior closes, block seams at a
-    key or runner change and owner-turn hand-overs. The arch states none (BR.1b: one arc, until the variety stage
-    plans it an arrival).
-  - `phrase_breath_suit.py` — which phrase ends are suitable (a felt beat of W, a perfect fifth, the same runner's
-    approach) and their tier: the comma, the thinning comma, plain.
-  - `phrase_breath_one_seat.py` — the comma's ONE SEAT (BR.1b): an upper runner's V -> I is a comma only where the
-    comma walk's opening at V's planned seat IS the leading tone at W's (never on a voice-led texture); else plain,
-    the reason traced. Read at plan time by the suit, asserted by fill 1's `phrase_breath_comma.upper_into`.
+    key or runner change and owner-turn hand-overs; the arch's (`arch_phrase_ends`): its head's end, the circle's
+    seams (where its progression reaches ii) and the spin's end -- BR.1b's one arc reversed by his answer 6,
+    2026-10-07.
+  - `phrase_breath_suit.py` — which phrase ends are suitable (a felt beat of W, a perfect fifth, an approach in the
+    outgoing runner's window: at a hand-over a plain landing moves a felt beat inside it, his answer 6; never in a
+    one-felt-beat bar) and their tier: the comma, the thinning comma, plain.
   - `phrase_breath_geometry.py` — the geometry in felt beats and seconds: the span, the release, the landing, the
     arrival, the approach; `assert_span` / `assert_release` state S4.1's rule as checks.
   - `phrase_breath_plan.py` — the WALK (30 s of motion, then the first suitable phrase end, a comma within 10 s

@@ -102,8 +102,8 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
+from planner.phrase_breath_ends import arch_phrase_ends
 from planner.phrase_breath_plan import plan_breaths
-from planner.spun_runner_entry import texture_is_voice_led
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -400,13 +400,15 @@ class PreludeArchModel(CompositionModel):
         spans = plan_texture(figurations=stamp_peer_grammar(
             spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
-        # The PHRASE BREATHS (stage BR): the arch states NO phrase end -- one arc, as 846 and 850 (BR.1b, decided
-        # overnight 2026-10-01 on the session's recommendation, his veto stands; planner.phrase_breath_ends). Its
-        # empty breath plan is still traced as the flat `L2br` plan line (the arch has no plan tree).
+        # The PHRASE BREATHS (stage BR) over the arch's own phrase ends -- the head's end, the circle's seams, the
+        # spin's end (his answer 6, 2026-10-07 (survey_2026-10-07_constraints S5): the arch breathes;
+        # planner.phrase_breath_ends) -- walked in time at the brief's tempo before
+        # fill 1, which builds them at source; traced as the flat `L2br` lines (the arch has no plan tree).
         breath_plan = plan_breaths(
-            ends={},
+            ends=arch_phrase_ends(figurations=spans, head=next(fg for phase, fg in phases if phase == "HEAD"),
+                                  spin=tuple(fg for phase, fg in phases if phase == "SPIN")),
             figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm,
-            scoring=scoring, voice_led=texture_is_voice_led(texture=brief.texture), tracer=tracer)
+            tracer=tracer)
         # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,

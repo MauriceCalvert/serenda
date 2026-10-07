@@ -10,8 +10,8 @@ A device-schedule plan of five spans over twelve 4/4 bars (C to bar 4, G after):
 
 Written out by hand: bar 4 is an interior phrase close, a key-change block seam and a hand-over; bar 6 a runner-change
 block seam and a hand-over. Every other phrase end the plan states is refused, each by ONE rule shown to be the one
-that refuses it (the same phrase end, the rule lifted, is a phrase end). The arch states none (BR.1b; its must-reject
-is prelude_arch_test's). E008: no past output.
+that refuses it (the same phrase end, the rule lifted, is a phrase end). The arch's seams are read off the spin's
+own progression, never its bar index (the arch breathes again by his answer 6, 2026-10-07). E008: no past output.
 """
 from dataclasses import replace
 from fractions import Fraction
@@ -20,13 +20,17 @@ from common.constants import FIGURE_FAMILY_DIALOGUE
 from common.constants_breath import (
     BREATH_KIND_BLOCK_KEY,
     BREATH_KIND_BLOCK_TURN,
+    BREATH_KIND_HEAD,
     BREATH_KIND_PHRASE,
+    BREATH_KIND_SEAM,
+    BREATH_KIND_SPIN_END,
     BREATH_KIND_TURN,
 )
+from common.constants_phase_bank_arch import STATIONS_SPIN
 from common.constants_phrase_grammar import PHRASE_CLOSE_BY_FINAL_PREP, PHRASE_CLOSE_TERMINAL
 from common.domain import FigurationSpec, HarmonicGrid
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_scoring, a_slot, a_textured
-from planner.phrase_breath_ends import device_phrase_ends
+from planner.phrase_breath_ends import arch_phrase_ends, device_phrase_ends
 from planner.phrase_plan import Phrase
 
 _BAR = Fraction(1)                       # a 4/4 bar in whole notes
@@ -90,3 +94,37 @@ def check_a_pedal_span_is_refused() -> None:
 def check_the_bodys_last_bar_is_refused() -> None:
     assert 12 not in _ends([_phrase(12, _AUTHENTIC)])
     assert 11 in _ends([_phrase(11, _AUTHENTIC)])
+
+
+# ---- the arch -----------------------------------------------------------------------------------
+
+def _arch(spin_progressions: tuple[tuple[int, ...], ...]) -> dict[int, frozenset[str]]:
+    """HEAD bars 1-2 (part 0), the SPIN spans from bar 3 alternating parts 1 and 0, then a pedal GATHER."""
+    head = _span(start=1, bars=2, lead=0)
+    spin, start = [], 3
+    for i, progression in enumerate(spin_progressions):
+        spin.append(_span(start=start, bars=len(progression), lead=1 - i % 2, progression=progression))
+        start += len(progression)
+    gather = _span(start=start, bars=2, lead=0, spun=False)
+    return arch_phrase_ends(figurations=[head, *spin, gather], head=head, spin=spin)
+
+
+def check_the_arch_breathes_at_its_head_end_its_seams_and_its_spin_end() -> None:
+    assert STATIONS_SPIN == (4, 7, 3, 6, 2)
+    assert _arch((STATIONS_SPIN, STATIONS_SPIN)) == {
+        2: frozenset({BREATH_KIND_HEAD, BREATH_KIND_TURN}),
+        7: frozenset({BREATH_KIND_SEAM, BREATH_KIND_TURN}),
+        12: frozenset({BREATH_KIND_SEAM, BREATH_KIND_SPIN_END})}
+
+
+def check_a_hand_trade_alone_is_no_arch_phrase_end() -> None:
+    """The second spin span's hand-trade at bar 9 (part 1 to 0) falls mid-circle: no phrase end."""
+    ends = _arch(((4, 7, 3, 6, 2, 4, 7), (3, 6, 2)))
+    assert 9 not in ends and ends[7] == frozenset({BREATH_KIND_SEAM})
+
+
+def check_a_seam_read_off_a_bar_index_is_refused() -> None:
+    """A progression whose last station falls off the five-bar period: the seam is where ii IS (bar 5), never the
+    period's bar (bar 7, where only the hand-trade falls)."""
+    ends = _arch(((4, 7, 2, 6, 3), STATIONS_SPIN))
+    assert ends.get(5) == frozenset({BREATH_KIND_SEAM}) and 7 not in ends

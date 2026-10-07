@@ -6,8 +6,8 @@ V -> I of tests/breath_runner_fixture.py (bar 2: G major [1, 3/2), C major [3/2,
 - a runner ABOVE walks into the leading tone (W's tonic's step below at W's planned seat): it never opens on the held
   dominant root and never sounds it, its leading tone is LAST, reached by step or from the tonic's upper step a third
   above (2 -> 7 -> 1), and it lands on the tonic by step;
-- the upper walk stands on ONE seat (BR.1b): V's planned seat an octave above or below W's is refused (L030) -- the
-  plan admits the comma only where V's third IS W's leading tone (`planner.phrase_breath_one_seat`);
+- where V's planned seat lies an octave from W's the upper walk still ends on the leading tone at W's seat (BR.1b's
+  one-seat refusal was dropped by his answer 6, 2026-10-07: "prefer the comma");
 - `leading_tone_approach` must reject a leading tone reached by a tritone, an octave or a repeat (the previous note
   becomes the tonic's upper step), and keeps a step below, the tonic above and 2.
 The hold continuing its part's own earlier strike, and its must-reject re-strike, are phrase_breath_held_test's.
@@ -15,7 +15,6 @@ The hold continuing its part's own earlier strike, and its must-reject re-strike
 from dataclasses import replace
 from fractions import Fraction
 
-import pytest
 
 from common.constants_breath import BREATH_MEMBER_ROOT, BREATH_MODE_APPROACH, BREATH_MODE_HOLD
 from common.constants_figuration import FIGURE_FAMILY_PARALLEL
@@ -96,13 +95,15 @@ def check_a_leading_tone_reached_by_a_tritone_an_octave_or_a_repeat_is_refused_f
         assert [p for _o, _d, p in got[-2:]] == [tonic + 1, tonic - 1], prev
 
 
-def check_the_upper_walk_stands_on_one_seat() -> None:
-    """Must-reject (BR.1b, prelude_drawn_7 b10): on the fixture's agreeing seats the walk stays within an octave of
-    its leading tone; V's seat moved an octave up or down is refused, never walked across the octave."""
+def check_the_upper_walk_lands_on_w_s_leading_tone_wherever_v_is_seated() -> None:
+    """Must-reject BR.1b's one-seat refusal (prelude_drawn_7 b10; dropped by his answer 6): on the fixture's agreeing
+    seats the walk stays within an octave of its leading tone; V's seat moved an octave up or down is walked, never
+    refused, and still ends on the leading tone at W's seat, into the tonic."""
     frame = _frame(fx.SOPRANO)
     leading = frame.landing.frame.pos_midi(tonic_of(frame) - 1)
+    tonic = frame.landing.frame.pos_midi(tonic_of(frame))
     notes = full_comma(frame)[0]
     assert all(abs(m - leading) < PIECE_OCTAVE_SEMITONES for _o, _d, m, _g in notes), notes
     for octave in (-1, 1):
-        with pytest.raises(AssertionError, match="only where the two seats agree"):
-            full_comma(replace(frame, approach_shift=frame.approach_shift + octave))
+        moved = full_comma(replace(frame, approach_shift=frame.approach_shift + octave))[0]
+        assert [m for _o, _d, m, _g in moved[-2:]] == [leading, tonic], (octave, moved)

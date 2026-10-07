@@ -34,13 +34,18 @@ BREATH_TIER_THINNING: str = "thinning"
 BREATH_TIER_PLAIN: str = "plain"
 
 # The closed set of phrase-end kinds (design S3.1): a device schedule's interior phrase close, its block seams at a
-# key change or a runner change, its owner-turn hand-overs (R-7). The arch has none (BR.1b: one arc).
+# key change or a runner change, its owner-turn hand-overs (R-7); the arch's head end, circle seams and spin end (BR.0;
+# BR.1b's "one arc" reversed by his answer 6, 2026-10-07 (survey_2026-10-07_constraints S5): the arch breathes).
 BREATH_KIND_PHRASE: str = "phrase"
 BREATH_KIND_BLOCK_KEY: str = "block_key"
 BREATH_KIND_BLOCK_TURN: str = "block_turn"
 BREATH_KIND_TURN: str = "turn"
+BREATH_KIND_HEAD: str = "head"
+BREATH_KIND_SEAM: str = "seam"
+BREATH_KIND_SPIN_END: str = "spin_end"
 BREATH_KINDS: frozenset[str] = frozenset({
-    BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN})
+    BREATH_KIND_PHRASE, BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN, BREATH_KIND_TURN, BREATH_KIND_HEAD,
+    BREATH_KIND_SEAM, BREATH_KIND_SPIN_END})
 
 # How fill 1's RUNNER meets the breath (design S4.3; `common.domain_breath.BreathTouch`): it walks the slowed approach
 # into its landing, it HOLDS the dominant root (a runner below its principal at a comma), or its one approach note IS

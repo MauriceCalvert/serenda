@@ -20,14 +20,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import fields
-from functools import partial
 from fractions import Fraction
 
 from common.constants_breath import BREATH_AFTER_SECONDS, BREATH_TIER_PLAIN, COMMA_PREFERENCE_SECONDS
-from common.domain import FigurationSpec, HarmonicGrid, Scoring
+from common.domain import FigurationSpec, HarmonicGrid
 from common.domain_breath import BreathSite, PhraseBreath
 from common.domain_breath_plan import BreathPlan, PhraseEndVerdict
-from planner.phrase_breath_one_seat import comma_seat_refusal_at
 from planner.phrase_breath_suit import assess
 from planner.phrase_breath_trace import breath_line, plan_line
 from theory.metre import bar_length
@@ -40,24 +38,22 @@ _UNSUITABLE: str = "unsuitable"
 
 
 def plan_breaths(*, ends: Mapping[int, frozenset[str]], figurations: Sequence[FigurationSpec],
-                 harmonic_grid: HarmonicGrid, metre: tuple[int, int], tempo_bpm: int, scoring: Scoring,
-                 voice_led: bool, tracer: Tracer) -> BreathPlan:
-    """The piece's breath plan over its phrase *ends* (`planner.phrase_breath_ends`), traced and asserted; *scoring*
-    and *voice_led* (the texture plans its runner's octaves in fill 1) seat an upper runner's comma
-    (`planner.phrase_breath_one_seat`)."""
+                 harmonic_grid: HarmonicGrid, metre: tuple[int, int], tempo_bpm: int, tracer: Tracer) -> BreathPlan:
+    """The piece's breath plan over its phrase *ends* (`planner.phrase_breath_ends`), traced and asserted. (BR.1b's
+    one-seat refusal of an upper runner's comma was dropped by his answer 6, 2026-10-07,
+    survey_2026-10-07_constraints S5: "prefer the comma".)"""
     bar_len, felt = bar_length(metre=metre), felt_beat_length(metre)
     spans = {bar: f for f in figurations for bar in range(f.start_bar, f.start_bar + f.bars)}
-    refusal = partial(comma_seat_refusal_at, scoring=scoring, metre=metre, voice_led=voice_led)
     assessed = {bar: (kinds, *assess(bar=bar, kinds=kinds, spans=spans, harmonic_grid=harmonic_grid,
-                                     bar_length=bar_len, felt=felt, tempo_bpm=tempo_bpm, comma_refusal=refusal))
+                                     bar_length=bar_len, felt=felt, tempo_bpm=tempo_bpm))
                 for bar, kinds in sorted(ends.items())}
-    breaths = walk(sites=[site for _k, _c, site, _w, _n in assessed.values() if site is not None],
+    breaths = walk(sites=[site for _k, _c, site, _w in assessed.values() if site is not None],
                    tempo_bpm=tempo_bpm)
     plan = BreathPlan(
         tempo_bpm=tempo_bpm, metre=metre, felt=felt, motion_end=max(spans) * bar_len, breaths=breaths,
-        ends=tuple(PhraseEndVerdict(bar=bar, kinds=kinds, chord=chord, site=site, why=why, comma_why=comma_why,
+        ends=tuple(PhraseEndVerdict(bar=bar, kinds=kinds, chord=chord, site=site, why=why,
                                     verdict=verdict_of(site=site, breaths=breaths, tempo_bpm=tempo_bpm))
-                   for bar, (kinds, chord, site, why, comma_why) in assessed.items()))
+                   for bar, (kinds, chord, site, why) in assessed.items()))
     assert_placed(plan)
     tracer.trace_decision(plan_line(plan))
     for breath in plan.breaths:

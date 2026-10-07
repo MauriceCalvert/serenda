@@ -5,23 +5,29 @@ Let W be the phrase end's last chord window (it ends at the barline) and V the w
 
 - **Suitable** iff W is at least one felt beat; W's chord holds a perfect fifth (a diminished or half-diminished
   chord is unstable to land on); and an approach exists: the window the approach lies in (W itself where a plain
-  breath lands inside it, else V) is the same runner's spun window -- never another part's turn; and the geometry
+  breath lands inside it, else V) is the outgoing runner's spun window (a hand-over below); and the geometry
   serves it at the piece's tempo (the bar's second half under the span cap, a heard release in the span:
   `planner.phrase_breath_geometry`), else no breath is sized off the rule and the walk moves on.
 - **Comma-capable** iff W is its key's tonic triad (root the local tonic, function T) and V that key's dominant (root a
   fifth above, major or dom7, not a final-prep slot), both under the same runner: the plan's own V -> I (R-2: no
-  harmony is ever stamped to make one) -- and, for a runner ABOVE its principal, the plan seats V's third on W's
-  leading tone (`planner.phrase_breath_one_seat`, BR.1b): else it breathes plain, the reason traced.
+  harmony is ever stamped to make one). (BR.1b's one-seat test, an upper runner's comma refused where the plan seats
+  V's third away from W's leading tone, was dropped by his answer 6, 2026-10-07, survey_2026-10-07_constraints S5:
+  "prefer the comma".)
   - the **full comma** where W is at most two felt beats and the span cap long (his exemplar's half bar);
   - the **thinning comma** where W is longer, with a felt beat after the arrival;
-- **Plain** otherwise: the landing and release on W's own chord.
+- **Plain** otherwise: the landing and release on W's own chord. At a HAND-OVER (R-7) whose window before the
+  landing is another part's turn, the plain breath lands inside W -- its span at most W less one felt beat -- so the
+  OUTGOING runner, whose turn ends there, walks its own approach and lands (his answer 6, 2026-10-07; it was
+  "unsuitable: no approach"). Where W holds no such span -- a one-felt-beat bar, 3/8: every refused hand-over of the
+  2026-10-07 seed set -- it stays unsuitable: landing on W's start with no approach of its own was tried and stopped
+  at fill 1, whose approach holds at least one note (`phrase_breath_approach.tiled`), so it is design work.
 
 The phrase end's site (`common.domain_breath.BreathSite`) carries the geometry `planner.phrase_breath_geometry`
 sizes; an unsuitable one carries the reason the trace prints.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from fractions import Fraction
 
 from common.constants import HARMONIC_FUNCTION_TONIC, PIECE_THIRD_SEMITONE_CLASSES, SPUN_FIGURE_FAMILIES
@@ -38,7 +44,6 @@ from common.constants_breath import (
 from common.domain import FigurationSpec, HarmonicGrid, HarmonicSlot
 from common.domain_breath import BreathSite
 from planner.phrase_breath_geometry import approach_of, landing_of, release_of
-from planner.phrase_breath_one_seat import WindowAt
 from register.chord_window import ChordWindow, bar_windows
 from register.span_frame import texture_of
 from theory.chord_spelling import QUALITY_OFFSETS, identify_quality
@@ -48,20 +53,17 @@ from theory.tempo_seconds import seconds_of
 _PERFECT_FIFTH: int = 7                                    # semitones: the interval a stable landing chord holds
 _DOMINANT_QUALITIES: frozenset[str] = frozenset({"major", "dom7"})   # a dominant V is a major triad or a dom7
 _SHORT_WINDOW: str = "last window under a felt beat"
-_NO_APPROACH: str = "no approach: the window before the landing is another part's turn"
+_NO_APPROACH: str = ("no approach: the window before the landing is another part's turn, and the outgoing runner's own "
+                     "window holds no approach a felt beat in (a one-felt-beat bar: fill 1 walks an approach of at "
+                     "least one note)")
 _NO_SPAN: str = (f"no span: the least the rule allows (the bar's second half, or the last window where shorter) is "
                  f"over the {float(BREATH_SPAN_CAP_SECONDS):.2f} s cap at this tempo")
-# The seat test of a comma-capable V -> I: (V's runner window, W's) at plan time -> why it is no comma, or None.
-CommaRefusal = Callable[[WindowAt, WindowAt], str | None]
 _NO_RELEASE: str = "no release: no legal silence of a quarter second fits half the span at this tempo"
 
 
 def assess(*, bar: int, kinds: frozenset[str], spans: Mapping[int, FigurationSpec], harmonic_grid: HarmonicGrid,
-           bar_length: Fraction, felt: Fraction, tempo_bpm: int,
-           comma_refusal: CommaRefusal) -> tuple[str, BreathSite | None, str | None, str | None]:
-    """(W's chord, the phrase end's site or None, why it is unsuitable or None, why a V -> I the plan states breathes
-    plain and not as a comma or None) for the phrase end at *bar*; *comma_refusal* is the seat test of a comma-capable
-    V -> I (`planner.phrase_breath_one_seat.comma_seat_refusal_at` over the piece's scoring, metre and texture)."""
+           bar_length: Fraction, felt: Fraction, tempo_bpm: int) -> tuple[str, BreathSite | None, str | None]:
+    """(W's chord, the phrase end's site or None, why it is unsuitable or None) for the phrase end at *bar*."""
     windows = bar_windows(bar=bar, bar_length=bar_length, grid=harmonic_grid)
     last = windows[-1]
     before_bar = bar if len(windows) > 1 else bar - 1
@@ -71,31 +73,33 @@ def assess(*, bar: int, kinds: frozenset[str], spans: Mapping[int, FigurationSpe
     chord = f"{last.slot.numeral} in {last.slot.local_key}"
     why = _unstable(last=last, felt=felt)
     if why is not None:
-        return chord, None, why, None
+        return chord, None, why
     same_runner = _same_runner(before=spans.get(before_bar), spec=spans[bar])
     capable = same_runner and comma_capable(last=last.slot, before=before.slot)
-    refused = None if not capable else comma_refusal(
-        (spans[before_bar], before_bar, before_windows, before_windows.index(before)),
-        (spans[bar], bar, windows, len(windows) - 1))
     room = last.win_end - last.win_start
-    tier = tier_of(comma_capable=capable and refused is None, room=room, felt=felt, tempo_bpm=tempo_bpm)
-    comma_why = refused if tier_of(comma_capable=capable, room=room, felt=felt, tempo_bpm=tempo_bpm) != tier else None
+    tier = tier_of(comma_capable=capable, room=room, felt=felt, tempo_bpm=tempo_bpm)
     geometry = landing_of(tier=tier, window_start=last.win_start, barline=last.win_end, felt=felt,
                           bar_length=bar_length, tempo_bpm=tempo_bpm)
     if geometry is None:
-        return chord, None, _NO_SPAN, None
+        return chord, None, _NO_SPAN
     in_last = tier == BREATH_TIER_PLAIN and geometry[0] > last.win_start
     if not (in_last or before_bar == bar or same_runner):
-        return chord, None, _NO_APPROACH, None
+        # A hand-over (module docstring): the outgoing runner approaches and lands inside its own window, one felt
+        # beat in.
+        geometry = landing_of(tier=tier, window_start=last.win_start + felt, barline=last.win_end, felt=felt,
+                              bar_length=bar_length, tempo_bpm=tempo_bpm)
+        if geometry is None:
+            return chord, None, _NO_APPROACH
+        in_last = True
     crowded = _corun_crowded(bar=bar, approach_bar=bar if in_last else before_bar, spans=spans)
     if crowded is not None:
-        return chord, None, crowded, None
+        return chord, None, crowded
     release = release_of(span=geometry[2], tempo_bpm=tempo_bpm)
     if release is None:
-        return chord, None, _NO_RELEASE, None
+        return chord, None, _NO_RELEASE
     return chord, _site(bar=bar, kinds=kinds, tier=tier, last=last, approach_window=last if in_last else before,
                         geometry=(*geometry, release), felt=felt, tempo_bpm=tempo_bpm,
-                        dominant_root_pc=None if tier == BREATH_TIER_PLAIN else before.slot.root_pc), None, comma_why
+                        dominant_root_pc=None if tier == BREATH_TIER_PLAIN else before.slot.root_pc), None
 
 
 def _corun_crowded(*, bar: int, approach_bar: int, spans: Mapping[int, FigurationSpec]) -> str | None:
