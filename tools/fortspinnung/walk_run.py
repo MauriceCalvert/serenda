@@ -15,6 +15,7 @@ seconds, and the walk's P2 reads. ``walk_report.py`` prints the result.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pickle
 import sys
@@ -61,7 +62,9 @@ def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], node
     rec = {"bar": ep.start_bar, "bars": ep.bars, "key": ep.from_key, "step": ep.sequence_step,
            "progression": list(ep.harmonic_progression), "status": status, "nodes": nodes - budget.nodes,
            "seconds": round(time.time() - t0, 1), "trace": fill.trace if fill else "",
-           "walk": _walk_reads(walk) if walk else None}
+           "walk": _walk_reads(walk) if walk else None,
+           "digest": hashlib.sha1(repr(sorted((str(p.onset), p.voice, p.pitch) for p in fill.sounded)).encode()
+                                  ).hexdigest()[:12] if fill else None}
     if fill is None:
         return rec, memory, surface
     return rec, fill.memory, sorted(kept + list(fill.sounded), key=lambda p: (p.onset, p.voice, p.pitch))

@@ -57,15 +57,19 @@ def _figure_fits(fr: Frame, k: int, seat: int, offs: Figure, nxt: int | None, la
     return against_uppers(fr, line, uppers)
 
 
-def reachable(fr: Frame, uppers: Sequence[Note]) -> dict[int, set[int]]:
-    """Per half bar, the seat positions from which the episode's end is reachable (module docstring)."""
-    last_k: int = len(fr.halves) - 1
+def reachable(fr: Frame, uppers: Sequence[Note], through: int | None = None) -> dict[int, set[int]]:
+    """Per half bar, the seat positions from which the episode's end is reachable (module docstring). *through* an
+    episode bar: the PREFIX's set instead -- reaching that bar's end, every seat on the next bar's line open (the
+    backjump's check, ``weave_walk_plans``; a relaxation of the full set, as sharp inside the prefix)."""
+    episode_end: bool = through is None
+    last_k: int = len(fr.halves) - 1 if episode_end else max(k for k, t in enumerate(fr.halves)
+                                                              if fr.bar_index(t) == through)
     aim: int | None = fr.aim.get(fr.foundation) if not fr.own_entry_next else None
-    out: dict[int, set[int]] = {}
+    out: dict[int, set[int]] = {} if episode_end else {last_k + 1: {pos for _m, pos in seats(fr, last_k + 1, uppers)}}
     for k in range(last_k, -1, -1):
         keep: set[int] = set()
         for s in {pos for _m, pos in seats(fr, k, uppers)}:
-            if k == last_k:
+            if k == last_k and episode_end:
                 if any(_figure_fits(fr, k, s, o, aim, True, uppers) for o in figures_for(fr, k, 0)):
                     keep.add(s)
                 continue

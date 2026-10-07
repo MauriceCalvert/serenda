@@ -54,14 +54,29 @@ def unmoved(fr: Frame, runs: list[Placed], line: Sequence[BassNote], uppers: Seq
 
 
 def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: list[Placed],
-            uppers: Sequence[Note]) -> bool:
-    """*new* after *bass* passes the verified list on the notes it touches, and the spelling (module docstring)."""
+            uppers: Sequence[Note], arrival: Sequence[BassNote] = (), spell: bool = True) -> bool:
+    """*new* after *bass* passes the verified list on the notes it touches, and the spelling (module docstring).
+
+    Read WITH its *arrival* (S8.13.16 F2), never the end of the walk-so-far read as the end of the line (a second
+    "never resolved", a parallel paired across the unwalked hole with the next span): before the last half bar the
+    arrival is the next half bar's seat and only the faults stamped before it count (the arrival's own are the next
+    half bar's); in the last it is the next span's foundation notes, read whole, less the next span's own faults. The
+    foundation's next-span notes are never CONTEXT: bridged to the walk-so-far across the hole they form phantom faults
+    that mask the real one a later half bar adds at the same onset (sinfonia C 1 bar 14, the parallel into bar 15).
+    *spell* False (the backjump's check) leaves the spelling unread: runs not yet placed could re-spell."""
     lo: Fraction = new[0].onset - fr.bar
-    window: list[Note] = [n for n in list(fr.before) + list(uppers) + list(fr.after) if n.onset + n.duration > lo]
+    onward: list[Note] = [n for n in fr.after if n.voice == fr.foundation]
+    rest: list[Note] = [n for n in fr.after if n.voice != fr.foundation]
+    window: list[Note] = [n for n in list(fr.before) + list(uppers) + rest if n.onset + n.duration > lo]
     hist: list[Note] = [n for n in as_notes(fr, bass) if n.onset + n.duration > lo]
-    if fr.reader.added(as_notes(fr, new), window + hist):
+    faults: frozenset
+    if arrival:
+        faults = fr.reader.added(as_notes(fr, list(new) + list(arrival)), window + hist, arrival[0].onset)
+    else:
+        faults = fr.reader.added(as_notes(fr, new) + onward, window + hist) - fr.reader.read(list(fr.after))
+    if faults:
         return False
-    return unmoved(fr, runs, list(bass) + list(new), uppers)
+    return not spell or unmoved(fr, runs, list(bass) + list(new), uppers)
 
 
 def prev_bass(fr: Frame) -> list[BassNote]:

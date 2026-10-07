@@ -2009,3 +2009,167 @@ walk's.
 1) -- the laws' empty intersections are leap-driven; the LANDING when both run parts land (contrary motion, or one
 part holding); the LAST episode into the final close (Bob's bar 20-21); the doubled leading tone; long episodes
 (4-9 bars) and the search budget; fugue4's pool (2-3 weave-admissible subjects of 37 a seed leave the walk no room).
+
+#### 8.13.16 Search time -- where the budget goes, and the cure (2026-10-07; his item (2), "tens of seconds, not minutes")
+
+**Measured** (every fugue4 BUDGET episode of S8.13.15's dry run, the engine instrumented on its captures: plans tried,
+plans the reachable set refused, walk nodes per plan, the half bar each walk died in, the kinds refusing; a plan is a
+REPLAY when its walk died in a run bar whose runs an earlier dead plan already shared):
+
+| episode | plans | reach-refused | replays (their nodes) | refusing kinds |
+|---|---|---|---|---|
+| C 4 bar 6 x3 | 384 | 334 | 47 (257) | -- |
+| C 4 bar 10 x3 | 601 | 0 | 598 (598) | none: the first half bar admits nothing |
+| C 4 bar 14 x3 | 409 | 217 | 191 (382) | beat_octaves, parallel_perfect at half bar 0 |
+| C 4 bar 30 x4 | 95 | 48 | 45 (540) | -- |
+| C 2 bar 10 x4 | 9 | 0 | 7 (525) | parallel_perfect, half bars 0-1 |
+| C 2 bar 15 x4 | 10 | 0 | 8 (528) | parallel_perfect stamped AT THE EPISODE'S END (118 of 127) |
+| C 3 bar 21 x3 | 3 | 0 | 1 (159) | parallel_perfect, 93 of 254 at the end |
+| C 6 bar 6 x3 | 76 | 0 | 74 (592) | parallel_perfect, half bar 0 |
+| C 6 bar 27 x4 | 1 | 0 | 0 | exposed_second_over_sustain, half bars 4-5 (181 of 222) |
+| C 6 bar 32 x2 | 122 | 0 | 96 (290) | parallel_perfect (112 at the end) |
+| C 1 bar 31 x2 | 235 | 0 | 185 (275) | metric_parallels, parallel_perfect, half bar 0 |
+| C 3 bar 6 x3 | 5 | 0 | 5 x 129 nodes | exposed_second(s) in the LAST half bar, every history |
+
+**Three root causes, one per row class** (none is the figure width; ``FIGURES_TRIED`` only multiplies the cost of a
+node, below):
+
+1. **REPLAYS (about 4,100 of the 6,600 nodes).** The upper plans enumerate the landing fastest, and the walk's failure
+   memo is keyed by the WHOLE plan, so a walk that dies in bar 1 is re-proven under every landing and every later run.
+   fugue4 C 4 bar 10: the bass's last note is D4, and every seat a fourth below the first run lies beyond an octave
+   below it -- N4 refuses all 1,472 first-half candidates -- proven 600 times, once per landing.
+2. **PHANTOM REFUSALS: the checker reads the end of the walk-so-far as the end of the line.** ``checked`` judges a half
+   bar's four quavers with nothing after them but the hole the walk has not yet filled, and the next span beyond it.
+   The checker then pairs the last quaver ACROSS the hole with the next span's first bass note (D013's consecutive
+   common offsets: parallel_perfect stamped at the episode's end, fugue4 C 2 bar 15), and reads a second the last
+   quaver forms over a sustain as "the 2nd ends the line, never resolved" (exposed_second_over_sustain, fugue4 C 6 bar
+   27; and exposed_second's "not left by step"). A refusal no finished walk can have: lawful half bars refused. This
+   is a FILL-RATE cause, not only a time cause; it is in the approved prototype too.
+3. **The reachable set is blind to the verified list.** It reads ``against_uppers`` only, so a half bar every history
+   dies in (fugue4 C 3 bar 6: exposed seconds in the last half bar) is found by the forward search after it has
+   enumerated every history (129 nodes a plan).
+
+**And the cost of a node** (35-270 ms): ``half_options`` runs every law on every (next seat x 120 figures) candidate
+before ranking them, though the depth-first search mostly takes the first; and each ``checked`` refusal is a full
+checker run.
+
+**The cure** (fixes at source; the argmax over the admissible set is unchanged except by F2, which corrects it):
+
+- **F1 -- the FORWARD CHECK (cause 1; S8.13.9 R5's "a bar with no (run, walk) jumps back to the previous bar's next
+  run", without re-finding upper dead ends under every walk).** ``upper_plans`` admits bar u's run only if the walk has
+  a lawful prefix through bar u under the runs so far: every walk law and the verified list, with what is not yet
+  known unread -- the reachable set (it needs the landing), the next bar's runs, the spelling check R3 (the later runs
+  could re-spell) -- so the check is a RELAXATION and a run it refuses has no lawful plan. Its dead states are
+  inherited down the prefix and read by the full walk (a state with no lawful continuation through bar u has none
+  through the episode). Nodes are spent as the walk spends them.
+- **F2 -- the half bar judged WITH ITS ARRIVAL (cause 2).** ``checked`` reads the half bar's quavers together with the
+  pending next seat (the arrival its figure was chosen with), and counts only faults stamped BEFORE that arrival;
+  everything stamped at or after it is the next half bar's to judge, where the seat is new material with its own
+  continuation. The last half bar's arrival is the next span itself, read whole as now. Complete: every fault a
+  finished walk can carry is stamped before some half bar's arrival or in the last half bar; the verify-once still
+  asserts.
+- **F3 -- the laws in rank order (the cost of a node).** ``half_options`` ranks every candidate (the rank reads only
+  the notes) and runs the laws lazily in that order: the same sequence of lawful candidates, the laws run only on
+  what the search reaches.
+- **Cause 3 (the reachable set) waits on F1-F3's measurement:** strengthening it costs a checker read per figure; it is
+  built only if the remeasure leaves budget-bound episodes it explains.
+
+**Registered prediction** (before code; the dry run on the same captures, budget 600):
+- F1 + F3 alone: every OK episode BYTE-IDENTICAL (same trace, same notes); at least 8 of the 12 BUDGET episodes resolve
+  (OK or EMPTY) inside the budget; a run whose walk cannot start (C 4 bar 10's kind) costs under 20 nodes.
+- With F2: some OK episodes MOVE (a phantom-refused higher-ranked candidate becomes lawful) -- at most a third; no
+  verify assertion; fewer EMPTY; fugue4 complete episodes >= 75% (was 57%).
+- Time: an episode's median under 3 s, its max under 30 s; a fugue4 piece's episodes under 60 s together.
+- **Hard stops:** a verify assertion (F2's completeness refuted); an OK episode moved by F1 + F3 alone (a prune proved
+  unsound); a BUDGET episode whose nodes are still mostly replays.
+
+**F1 + F3 measured: REFUTED** (the six pieces, `output/fragen/walk_port/dryrun_f13/`). F3 held -- every episode whose
+chain was unchanged sounds identical, and a node costs about half (fugue4 C 6 bar 6: 601 nodes in 47 -> 19 s). F1 did
+not: 2 of the 12 BUDGET episodes resolved (C 2 bar 10, C 4 bar 10 -- the replay class) but FOUR OK episodes went to
+BUDGET (C 1 bar 6: 83 -> 602 nodes; C 2 bars 6 and 25, C 4 bar 20); every moved OK episode follows such a change in
+its own chain (no prune proved unsound). The cause: the check ran on EVERY admitted run, and without the reachable
+set -- so a run the full walk refused in a few nodes (the reach set cut its histories) cost an exhaustive enumeration
+of every history through its bar, and a run that walks paid its walk twice. **F1 REVISED -- the BACKJUMP:** a prefix is
+checked only after a plan's walk has FAILED with its deepest half bar's arrival inside a run bar u (not the landing):
+the walk through bar u under runs 1..u, against the PREFIX'S reachable set (computed backward from bar u+1's line, every
+seat there open -- a relaxation of the full set, as sharp as it inside the prefix), the spelling unread. None: every
+plan sharing the prefix is skipped (``upper_plans`` consults the refused prefixes before it descends or lands). One
+check per prefix; a plan whose walk succeeds pays nothing. Re-registered: no OK -> BUDGET transition; every OK episode
+whose chain is unchanged sounds identical; the replay-class BUDGET episodes (C 4 bar 10, C 1 bar 31, C 6 bar 6, C 4
+bar 14) resolve or spend under a tenth of their nodes on replays.
+
+**The backjump measured (`dryrun_f13b/`): sound, and not enough.** All 25 OK episodes identical, several far cheaper
+(C 6 bar 10: 542 -> 161 nodes; C 2 bar 25: 292 -> 77; C 3 bar 10: 426 -> 188); no OK -> BUDGET; but 0 of the 12 BUDGET
+episodes resolved. C 4 bar 10 says why: HUNDREDS of first-bar runs are dead at the walk's first half bar (the D4
+join), and the backjump still pays a whole plan for each -- a node, two reachable sets, a landing -- before refusing
+it; the first F1 had skipped each for no node at all, and failed only by checking without the reachable set. **F1
+FINAL -- the forward check per admitted run, against the PREFIX'S reachable set:** both measured failure modes
+answered -- a dead run costs no plan (its first half bar has no candidate), a failing check prunes as sharply as the
+full walk would (the prefix set is the full set's relaxation, built the same way), a passing check finds one path. The
+backjump is withdrawn (the check subsumes it). Registered as before: OK episodes identical, none to BUDGET, the
+replay-class BUDGET episodes resolve.
+
+**That measured (`dryrun_f13c/`): REFUTED, and it refuted the diagnosis above.** With the prefix's reachable set the
+check behaved almost exactly as without it -- the same four OK -> BUDGET (C 1 bar 6: 83 -> 602), the same two
+resolved (C 2 bar 10 OK at 315, C 4 bar 10 OK at 476). So the first check's cost was never its exhaustive failures: it
+is its PASSING checks. Every (run, run) prefix ranked ahead of the episode's plan pays a walk path, where the full
+reachable set -- which knows the landing and the aim -- refuses most of those plans for one node and no walk. A
+per-run check is dearer than the plans it would spare wherever the full set refuses cheaply, which is most OK
+episodes. **Decision: F1 is the BACKJUMP** (`dryrun_f13b/`), the one variant never worse on any episode -- every OK
+episode identical, its nodes equal or fewer -- though it resolves no BUDGET episode alone. The dead-start class (C 4
+bar 10: hundreds of first-bar runs no walk can start under, each still paying a plan) is recorded, not cured: the
+check that cures it at no cost is a START check (the first walking half bar under the first run, the join from the
+foundation's own last note), measured only inside the per-run check above.
+
+**F2 as first built: the verify ASSERTED (hard stop), and the completeness claim above was wrong.** sinfonia C 1 bar 14:
+the walked episode added parallel octaves at bar 15 (the episode's end) between the flute and the bass. The mechanism:
+``checked`` kept the next span's FOUNDATION notes in the context, bridged across the unwalked hole to the walk-so-far,
+and the checker read a phantom parallel along that bridge, stamped at the episode's end -- with the same key (kind,
+onset, parts) as the real parallel the last half bar then wrote, so ``added`` subtracted the real one as the
+context's. Before F2 the earlier half bar refused every walk that formed the bridge (the over-refusal F2 cures), so
+the mask never formed. **F2 CORRECTED:** the foundation's next-span notes are never context; before the last half bar
+the arrival is the next seat (faults stamped before it count), in the last it is those next-span notes themselves,
+read as new, less the next span's own faults read alone. A must-reject fixture holds the masked case.
+
+**F1 (backjump) + F2 (corrected) + F3 measured (`dryrun_f123/`, against `dryrun_f13b/`):** no assertion; every OK
+episode whose chain is unchanged identical; four OK episodes MOVED, each the first move in its chain (fugue4 C 1 bar
+19, C 3 bars 10 and 26, sinfonia C 1 bar 14: a phantom-refused higher-ranked candidate now lawful -- registered "at
+most a third", 4 of 25); fugue4 C 3 bar 21 resolved (601 -> 44 nodes). But 11 BUDGET episodes remain, EMPTY did not
+fall (6), fugue4 complete 23/37 = 62% (registered >= 75%), an episode's median 3.7 s and max 172 s (registered 3 s
+and 30 s). The phantoms were real refusals but not the binding limit where they were counted (C 2 bar 15, C 6 bars
+27 and 32 stay BUDGET).
+
+**The START check** (registered before the build): the backjump's prefix check run on each FIRST-BAR run before its
+first plan -- the bar where the walk's join from the foundation's own last note and its lead-in live, which the
+reachable set (history-free) cannot see. Prediction: the dead-start episodes (C 4 bar 10; C 1 bar 31, C 6 bar 6 and
+C 4 bar 14, whose walks died at half bar 0) resolve or spend under half their nodes on plans; OK episodes identical in
+notes, their nodes up by at most a few per first-bar run tried; no OK -> BUDGET. Refuted if any OK goes to BUDGET.
+
+**Measured (`dryrun_f1s/`): REFUTED, withdrawn.** C 4 bar 20 went OK -> BUDGET (253 -> 601: the passing checks again);
+none of the four predicted episodes resolved -- the start check made them far cheaper in TIME (C 6 bar 6: 52 -> 11 s,
+C 4 bar 10: 172 -> 92 s, C 4 bar 14: 79 -> 32 s) but each still spends its budget past the dead starts; C 4 bar 6
+resolved, unpredicted.
+
+**Verdict on his item (2) -- STOPPED at the hard stop, four F1 variants measured.** What lands (sound by measurement:
+every OK episode whose chain is unchanged sounds identical; no verify assertion): F1 the BACKJUMP, F2 CORRECTED, F3 the
+lazy laws. Against S8.13.15's engine on the six pieces: a node costs about half (F3); OK episodes cheaper (C 6 bar 10:
+542 -> 161 nodes; C 2 bar 25: 292 -> 77; C 3 bar 10: 426 -> 221); fugue4 C 3 bar 21 resolved (601 -> 44); four OK
+episodes better-ranked (F2: lawful candidates no longer refused). His "tens of seconds" is NOT met: 11 of 43 episodes
+still exhaust the budget (35-170 s each), fugue4 complete 23/37 = 62%, EMPTY unchanged. **What the measurements say
+the budget is now spent on** -- not search waste a pruning can recover: every variant that pruned harder paid it back
+in passing checks, and every variant that pruned softer left the same episodes at the budget. On 3-4-bar episodes
+the ADMISSIBLE set is thin and deep in rank order: hundreds of first-bar runs no walk can start under (the join from
+the foundation's last note -- C 4 bar 10), plans whose every walk dies at a half bar no reachable set foresees (C 6 bar
+27), landings the full reachable set refuses by the hundred (C 4 bars 6 and 14: 334 and 217 plans). That is the
+design's own question (S8.13.13 item 4, S8.13.15 "the next design must answer"): the walk's leap-driven laws and the
+runs chosen without the walk's join make lawful (runs, walk) pairs rare -- a CONSTRUCTION that chooses the first run
+with the bass's join in hand (or a stepwise walk whose laws intersect wider), not a faster search. The walk stays DARK.
+
+**The real engine path, walk switched on for the measurement only** (`output/fragen/walk_port/engine2/`, the genre
+lines commented again after): sinfonia C 1 COMPOSED fully walked in 97 s (S8.13.15: 126 s), 0 errors, 6 warnings, no
+verify assertion -- its `.note` byte-identical to the render Bob read in S8.13.15, so his read stands and nothing new
+needs his ear; fugue4 C 1 still FAILS (313 s, was 416 s): two subjects pass the weave and both meet bar 14 (2 bars, A
+minor) PLAN-EMPTY -- the fill-rate wall, not search time (the dry run reads that episode EMPTY in 14 nodes). The rule
+of his item (4) -- every fugue4 and sinfonia seed 1-6 composing within tens of seconds with 0 errors -- is not met:
+the walk stays dark, and the fill-rate causes (S8.13.15's list, now led by the first run chosen blind to the walk's
+join) are the next design round, not started here.

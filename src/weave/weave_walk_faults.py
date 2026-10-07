@@ -52,11 +52,20 @@ class FaultReader:
         out |= {("veto", repr(h)) for h in veto_faults(notes=ordered, metre=self.cx.metre, veto=self.cx.veto)}
         return frozenset(out)
 
-    def added(self, new: Sequence[Note], ctx: Sequence[Note]) -> frozenset:
-        """The faults *new* adds to *ctx* (the context's own read memoised)."""
+    def read(self, notes: Sequence[Note]) -> frozenset:
+        """``faults`` memoised by the notes."""
+        key: tuple = _key(notes)
+        if key not in self.memo:
+            self.memo[key] = self.faults(notes)
+        return self.memo[key]
+
+    def added(self, new: Sequence[Note], ctx: Sequence[Note], before: Fraction | None = None) -> frozenset:
+        """The faults *new* adds to *ctx* (the context's own read memoised); with *before*, only the checker's faults
+        stamped before it (the veto's hits, which carry no onset, all count) -- a walk's half bar read with its
+        arrival, whose own faults are the next half bar's (S8.13.16 F2)."""
         if not new:
             return frozenset()
-        key: tuple = _key(ctx)
-        if key not in self.memo:
-            self.memo[key] = self.faults(ctx)
-        return self.faults(list(ctx) + list(new)) - self.memo[key]
+        got: frozenset = self.faults(list(ctx) + list(new)) - self.read(ctx)
+        if before is None:
+            return got
+        return frozenset(f for f in got if f[0] == "veto" or f[1] < before)
