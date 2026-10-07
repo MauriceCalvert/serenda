@@ -1223,6 +1223,29 @@ were RATIFIED 2026-09-29, *Rulings, 2026-09-29* at the end of this section):
   (`d:\downloads\serenda\duetto_D_37\`; 47 bars, 792 notes, 0 errors): bar 24 now steps B4 into the countersubject's
   C5, bar 42 keeps its exchange (= master before the law), bar 16 is the recorded trade. His word, in chat:
   *"D/37 approved"*. The piece he approved on 2026-09-29 is superseded by this one as the taste baseline.
+- **His ear, 2026-10-06: the 2026-10-02 rulings version heard and kept** ("Heard, keep it"): it is the taste baseline.
+  On master `9c1b451c7` D/37 composes 47 bars, 787 notes, 0 errors, 15 warnings (M3's pin scope moved it, 2026-10-02).
+- **RULED 2026-10-06: bar 35 -- no double over a leap** (his answer to the registration question: "No double over a
+  leap"). Device D keeps a double only where its HEAD -- the real lower-line note it doubles, in its own part -- is
+  reached AND left by at most a step (a second, 2 semitones; a repeated pitch is no leap; a voice's first or last note
+  has no neighbour on that side). A fourth at-source gate in `episode.pseudo_third.doubled_notes`, after the binding
+  to the real attacks and before the parallel certification (so the parallel drop certifies the final set). Why both
+  sides: Bob named all three of bar 35's tenths, and its bass is A3 -> F#2 (a leap into the first), F#2 -> E2 -> C2
+  (a leap out of the second) -> C3; a gate on the motion between doubled notes alone keeps two of them.
+  - **Measured on master before the build** (scratch census of every two-notes-at-one-onset on a part): D/37 holds 3
+    doubles, all bar 35, all dropped; duetto C and Am seeds 1000-1009 hold 12, the gate keeps 6 (C/1008 4 of 4, C/1001
+    1 of 3, Am/1003 1 of 2; Am/1000 0 of 1, Am/1009 0 of 2). Device D survives where its lower line steps.
+  - **Prediction (one confirming compose, same checkout):** D/37 loses exactly its 3 doubles (A3, G3, E3 at bar 35
+    beats 3-4) and nothing else in its `.note` moves; its trace may change only in a part-top kind at bar 35 (the left
+    hand's top falls to the bass there); 0 errors. Of the 20 duetti, only C/1001, Am/1000, Am/1003 and Am/1009 move,
+    each by its dropped doubles alone (2, 1, 1, 2 notes); the other 16 are byte-identical. No other genre reads Device D.
+    A note moved outside a dropped double, a new error, or a surviving leapt double is a stop.
+  - **Bob:** D/37's AFTER alone, blind, the standard prompt; then the render for his ear (the baseline moves by his
+    ruling). E011 does not bind: a listener named the fault.
+  - **Not addressed:** the published 004 bundle's bar-22 doubles (4 of its 7 sit over a leap) -- its recompose refuses
+    on master (M3c.2's record), so republishing it is his call; duetto Am/1005's two `literal_repeat` errors on master
+    (bars 12-13, both voices loop a cell 4x) are not Device D's: they are the episode fall-through's, and a
+    restatement veto there was tried and reverted the same day (`counterpoint_solver_legal_set.md` S19, the wall).
 
 ### 4.8 The episode planner — device-driven choices (`episode_planner_build`, new `episode_planner_material.py`)
 

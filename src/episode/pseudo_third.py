@@ -15,7 +15,8 @@ the texture recedes to two lines. Cleanliness is CERTIFIED AT GENERATION (operat
 it (1) COINCIDES with a real attack in its own voice at that attack's duration, so it is a legal
 equal-duration double-stop the checker collapses to its head (theory.voice_line.voice_lines), never
 a stray note overlapping a sustained real note (D008); (2) does not overflow
-the leader's compass; and (3) forms no parallel perfect against a real voice. Where any fails, the
+the leader's compass; (3) forms no parallel perfect against a real voice; and (4) doubles a head reached and
+left by step -- no double over a leap (operator ruling 2026-10-06, `_drop_leapt`). Where any fails, the
 double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
 parallel authority the other generators call, so the piece checker's vertical checks (which read the
 head) never have to police the double. The two PART kinds are the exception (the parts core's K9d,
@@ -35,6 +36,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker_parallels import find_pair_parallels
+from common.constants_piece import PIECE_STEP_MAX_SEMITONES
 from common.domain import EpisodeSpec, HarmonicGrid, Note
 from episode.render_grids_pitch import _pl_to_midi
 from episode.render_raw_lines import episode_raw_lines, rep_base_pos
@@ -93,7 +95,30 @@ def doubled_notes(
     bound: list[Note] = _bind_to_real_attacks(
         candidates=candidates, real_notes=real_notes,
     )
-    return _drop_parallels(candidates=bound, real_notes=real_notes)
+    return _drop_parallels(candidates=_drop_leapt(candidates=bound, real_notes=real_notes), real_notes=real_notes)
+
+
+def _drop_leapt(*, candidates: list[Note], real_notes: list[Note]) -> list[Note]:
+    """Keep only doubles whose HEAD -- the real note they double, in their own voice -- is reached AND left by at most
+    a step (`PIECE_STEP_MAX_SEMITONES`; a voice's first or last note has no neighbour on that side): no double over a
+    leap (operator ruling 2026-10-06, D/37 bar 35, fingerprints_w1_form.md S4.7c). A double rides a hand that also
+    plays the line, so over a leaping line the hand would stretch a tenth while it jumps.
+
+    `real_notes` is the post-tie two-voice surface, monophonic per voice, and every candidate is already bound to a
+    real attack (`_bind_to_real_attacks`), so its head is the real note at its (voice, onset)."""
+    line: dict[int, list[Note]] = {}
+    for n in sorted(real_notes, key=lambda n: n.onset):
+        line.setdefault(n.voice, []).append(n)
+    at: dict[tuple[int, Fraction], int] = {(v, n.onset): i for v, notes in line.items() for i, n in enumerate(notes)}
+    assert len(at) == len(real_notes), (
+        "Device D's leap gate reads the real two-voice surface as one line per voice, but two real notes share a "
+        "(voice, onset): the doubles were appended before the gate ran (render_finalise appends them after it)")
+
+    def stepped(c: Note) -> bool:
+        notes, i = line[c.voice], at[(c.voice, c.onset)]
+        near = notes[max(i - 1, 0):i + 2]
+        return all(abs(b.pitch - a.pitch) <= PIECE_STEP_MAX_SEMITONES for a, b in zip(near, near[1:]))
+    return [c for c in candidates if stepped(c)]
 
 
 def _bind_to_real_attacks(

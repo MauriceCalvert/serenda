@@ -114,8 +114,8 @@ geometry, blind to the profile the sweep proved.
   `counterpoint.certify.exchange_shift`) is **dead on compose — called only from tests**
   (`counterpoint/episode_exchange.py:53-65`).
 - When no pair seats, `_certified_exchange_output` returns `None` **silently**
-  (`render_certified_exchange.py:244`) and `render_repetition.py:142-155` falls through to a plain
-  joint solve. No log, no counter, no record. Only a *success* logs.
+  (`render_certified_exchange.py:244`) and `render_repetition._render_repetition` falls through to a plain
+  joint solve (`render_repetition_solve._run_transform_loop`; the hybrid of `counterpoint_solver_legal_set.md` S19). No log, no counter, no record. Only a *success* logs.
 - The pair's DCP fields never even reach this layer: `EpisodeSpec` and `_EpisodeContext` carry no
   subject-pair/inversion member (`common/domain_plan.py:76-99`, `episode/render_types.py:57`).
 
@@ -557,6 +557,13 @@ it needs a keyboard hand: the episode planner admits it only where both exchangi
 notes at once (`episode.episode_pseudo_third.pseudo_third_admitted`, the parts' `max_simultaneous`). On
 the single-line consort duetti it wrote unplayable tenths (oboe_violone G/1000 b28-29, recorder_duo b20;
 Bob 2026-10-02); there the 10th exchange keeps its two lines.
+
+**No double over a leap (operator ruling 2026-10-06).** The hand that doubles also plays the line, so over a leaping
+line it stretches a tenth while it jumps (D/37 bar 35: F#2/A3, E2/G3, C2/E3, all three named by Bob). A double is kept
+only where its head -- the real note it doubles -- is reached AND left by at most a step (`PIECE_STEP_MAX_SEMITONES`;
+a repeated pitch is no leap; a voice's first or last note has no neighbour on that side): the fourth at-source gate,
+`episode.pseudo_third._drop_leapt`, run before the parallel certification. The tenth registration (2026-08-24) is
+unchanged. Measured on master: duetto C and Am seeds 1000-1009 keep 6 of their 12 doubles; D/37 keeps none of its 3.
 
 **Change.**
 - A `pseudo_third_voice` knob (default `False`; §1.2). When set, the 10th-exchange section

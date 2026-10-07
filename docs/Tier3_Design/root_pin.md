@@ -198,7 +198,8 @@ guarantees the pin:
    still anchor per bar (the honest ceiling in *The staged build*). The **episode / invention**
    path is the last live `chord_not_stated` class (its sub-bar slots leak the root where the chord-
    stating arpeggio falls through to the grid-blind figure solve) — designed in the companion
-   `episode_root_statement.md`; the throw flips for all genres only once that lands. **Finding
+   `episode_root_statement.md`; the throw flips for all genres only once that lands. [That design was RETIRED 2026-08-26 ("perfection is not
+   reachable"; `chord_not_stated` stays a warning) and the fall-through stands as the 2026-08-20 hybrid (`counterpoint_solver_legal_set.md` S19).] **Finding
    0332's `want` bias is retired here** (operator ruling 2026-08-26: the weave supersedes it —
    remove the peer/suspension/support `want` term as superseded).
 

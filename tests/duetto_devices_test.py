@@ -593,3 +593,28 @@ def check_pseudo_third_bind_keeps_a_matching_double_untouched() -> None:
     double = a_note(pitch=57, onset=_Q, duration=_Q, voice=1)
     bound = _bind_to_real_attacks(candidates=[double], real_notes=real)
     assert bound == [double], "a matching double was not passed through unchanged"
+
+
+def _bar_35() -> list:
+    """D/37 bar 35's left hand (the operator's ruling 2026-10-06): A3 -> F#2 -> E2 -> C2 -> C3 in sixteenths."""
+    return [a_note(pitch=p, onset=k * Fraction(1, 16), duration=Fraction(1, 16), voice=1)
+            for k, p in enumerate((57, 42, 40, 36, 48))]
+
+
+def check_pseudo_third_drops_every_double_over_a_leap() -> None:
+    """No double over a leap (must-reject): bar 35's tenths sit on F#2 (reached by a tenth), E2 (left by a third) and
+    C2 (reached by a third) -- all three dropped, though F#2 -> E2 alone is a step."""
+    from episode.pseudo_third import _drop_leapt
+    real = _bar_35()
+    doubles = [a_note(pitch=n.pitch + 15, onset=n.onset, duration=n.duration, voice=1) for n in real[1:4]]
+    assert _drop_leapt(candidates=doubles, real_notes=real) == []
+
+
+def check_pseudo_third_keeps_a_double_over_a_stepwise_line() -> None:
+    """A head reached and left by a step keeps its double; a voice's first and last notes have no neighbour on that
+    side, and a repeated pitch is no leap."""
+    from episode.pseudo_third import _drop_leapt
+    real = [a_note(pitch=p, onset=k * Fraction(1, 16), duration=Fraction(1, 16), voice=1)
+            for k, p in enumerate((45, 43, 43, 41))]
+    doubles = [a_note(pitch=n.pitch + 15, onset=n.onset, duration=n.duration, voice=1) for n in real]
+    assert _drop_leapt(candidates=doubles, real_notes=real) == doubles

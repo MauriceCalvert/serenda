@@ -1714,6 +1714,21 @@ unchanged. Laws.md **E010** updated to list them as cadence-scoped. The narrow f
 exemption (`_check_masked_resolutions(free_tail_spans=)`, finding 0314) stands alongside this and
 composes with it (free-tail removes the fault; cadence-scope tiers what remains).
 
+**The fall-through and restatement -- tried and reverted (2026-10-06).** Asked whether to abolish the hybrid's
+joint-solve fall-through ("fallbacks are illegal"), he kept it: abolishing it outright refuses 20 of 21 measured duetti
+(C and Am seeds 1000-1009 and D/37 hold 144 fall-through reps: 42 the dominant-prep pedal, which no carrier is offered
+by design; ~45 refused by a parallel into a rep seam, ~43 by seat faults, ~14 unspellable), and the plan-time
+forecast tried once halved duetto yield (`episode_planner_build.py`). He chose to fix the fault it let through --
+duetto Am/1005 bars 12-13 sound one half-bar four times running on the joint solve (`literal_repeat`, two E010
+errors) -- by the carriers' own rule: the back-off declines a transform pair whose finalised rep restates the previous
+rep. Built and composed once: **8 of the 21 refused** (L030). The dominant pedal's second rep holds the same note under
+the same figure in 5 of them (C/1002, C/1004, C/1008, Am/1009, D/37 -- a `.note` census had missed it: there the
+pedal is one long note); and where the rule was aimed (Am/1005 bar 12, Am/1008 bar 36, C/1003 bar 6) the back-off's
+second pair restated too, so the rep was refused rather than varied. **The wall:** over a static skeleton and harmony
+every transform pair sounds the same notes; a different rep needs different MATERIAL, a plan change -- the abolition
+design he did not take. **Reverted on his ruling ("Revert; record the wall"):** Am/1005 keeps its two errors and is
+not fit for audition. Do not re-propose a render-time restatement veto on this path.
+
 
 ---
 
