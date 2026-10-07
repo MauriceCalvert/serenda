@@ -1758,3 +1758,8 @@ shared machine) and composes clean alone. Bob, blind and graded: trio sonata C 3
 15-18 down to a FLAW ("brief collisions"), the one left the inherited bar-8 semitone of its inversion entry (named in
 the S37 read too); fugue4 C 6 BLOCKERs 0 (its main FLAW the countersubject's head a step from the subject's first note
 at every entry -- the material's, the countersubject library's). Released.
+
+**His ear, 2026-10-07: "plan_fidelity_s36 are all great for me."** All three delivered pieces approved --
+organ_trio C 5 and trio_sonata C 13 (S36's census), fugue4 C 6 (S38's) -- each with 0 checker errors and no BLOCKER
+in Bob's graded read, the FLAWs Bob named included. They are the woven genres' taste baseline from here
+(`d:\downloads\serenda\plan_fidelity_s36\`, README there): a FLAW of theirs is no target on its own.
