@@ -10,13 +10,16 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
+from planner.chordal_cost import _turn
 from planner.chordal_figure import generic, line_notes, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import part_line
 from planner.chordal_search import _priced
 from planner.chordal_strikes import plan_strikes
 from planner.chordal_suspend import head_sets, suspension_option
+from planner.idea_kinds import SPEEDS, kind_cells
 from planner.idea_plan import Role, plan_ideas, roles
+from planner.rhythm_devices import apply
 from playability.playability_body_reach import body_reach
 from playability.playability_hand_reach import ReachBody
 
@@ -27,9 +30,11 @@ _BODY = ReachBody(name="keyboard", voices=(0, 1, 2, 3), reach=body_reach(instrum
 _I = a_slot(start=Fraction(0), end=_H)                                                     # C E G
 _V = a_slot(start=_H, end=Fraction(1), numeral="V", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2}))
 _IV = a_slot(start=_H, end=Fraction(1), numeral="IV", function="PD", root_pc=5, chord_pcs=frozenset({5, 9, 0}))
-_HELD = CellRow(top=Line((Fraction(0),), (0,)), bass=Line((Fraction(0),), (0,)), inner=(), count=1, works=("W",))
+_NONE = Line((), ())
+_V0 = a_slot(start=Fraction(0), end=_H, numeral="V", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2}))
+_HELD = CellRow(top=Line((Fraction(0),), (0,)), bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1, works=("W",))
 _RUN = CellRow(top=Line((Fraction(0), _E, _Q, 3 * _E), (0, 4, -3, -2)), bass=Line((Fraction(0),), (0,)),
-               inner=(_Q,), count=3, works=("W",))
+               inner=Line((Fraction(0), _Q), (0, 2)), count=3, works=("W",))
 
 
 def _strikes(*, slots=(_I, _V)):
@@ -41,7 +46,8 @@ def _req(*, cells=(_HELD, _HELD), slots=(_I, _V), seams: frozenset[Fraction] = f
     return ChordalRequest(
         strikes=strikes, slots=slots, roles=tuple(Role(c, "cell") for c in cells),
         bass_notes=[(s.onset, s.duration, s.bass) for s in strikes], following=_I, parts=(0, 1, 2), homes=(67, 60),
-        top_range=(53, 89), arch=((0.0, 72.0), (1.0, 72.0)), bass_part=3, before=None, context={},
+        top_range=(53, 89), inner_ranges=((48, 79), (43, 72)), arch=((0.0, 72.0), (1.0, 72.0)), bass_part=3,
+        before=None, context={},
         rates=(1.0, 1.0, 1.0), bar=Fraction(1), beat=_Q, metre=(4, 4), body=_BODY, witness="test", seams=seams)
 
 
@@ -74,20 +80,94 @@ def check_the_answer_swaps_the_lines_and_inverts() -> None:
     assert _RUN.fragment().top == Line(_RUN.top.onsets[:2], _RUN.top.steps[:2])
 
 
-def check_ideas_are_new_and_remember() -> None:
-    other = CellRow(top=Line((Fraction(0), _Q), (0, 2)), bass=Line((Fraction(0), _E, _Q), (0, 2, 2)), inner=(),
-                    count=1, works=("W",))
-    ideas = plan_ideas(cells=(_RUN, other), start=9, bars=20, area_starts=(9, 18), seed=1)
-    assert [i.bars for i in ideas] == [9, 11] and ideas[0].cell.rhythm != ideas[1].cell.rhythm
+def _cell(*, top: tuple, bass: tuple) -> CellRow:
+    return CellRow(top=Line(tuple(Fraction(o) for o in top), (0,) * len(top)),
+                   bass=Line(tuple(Fraction(o) for o in bass), (0,) + (2,) * (len(bass) - 1)), inner=_NONE, count=1,
+                   works=("W",))
+
+
+_EIGHTHS = (_cell(top=("0", "1/8", "1/4", "3/8"), bass=("0",)), _cell(top=("0",), bass=("0", "1/4", "3/8")))
+_SIXTEENTHS = (_cell(top=("0", "1/16", "1/8", "3/16"), bass=("0",)), _cell(top=("0",), bass=("0", "1/16", "1/8")))
+_THIRTY_SECONDS = (_cell(top=tuple(str(Fraction(k, 32)) for k in range(16)), bass=("0",)),)
+_VOCABULARY = _EIGHTHS + _SIXTEENTHS + _THIRTY_SECONDS
+
+
+def check_the_body_is_a_chain_of_short_ideas_changing_speed() -> None:
+    """S6k.5: ideas of 1-3 bars, never across a key area's seam; each at another speed than the one before, its kind
+    none of the two before; a kind's return replays its first idea's cell (memory)."""
+    ideas = plan_ideas(cells=_VOCABULARY, start=9, bars=20, area_starts=(9, 18), seed=1)
+    assert sum(i.bars for i in ideas) == 20 and all(1 <= i.bars <= 3 for i in ideas)
+    assert all(not i.start_bar < 18 < i.start_bar + i.bars for i in ideas), "an idea crosses the seam at bar 18"
+    assert all(SPEEDS[a.kind] != SPEEDS[b.kind] for a, b in zip(ideas, ideas[1:]))
+    assert all(c.kind not in (a.kind, b.kind) for a, b, c in zip(ideas, ideas[1:], ideas[2:]))
+    for i in ideas:
+        first = next(f for f in ideas if f.kind == i.kind)
+        assert i.cell == first.cell, f"the {i.kind} at bar {i.start_bar} does not replay its first cell"
+    assert all(a.device != b.device or not [d for d in ("dotted", "lombard", "split", "displaced", "crossed",
+                                                        "broadened") if apply(d, b.cell) is not None]
+               for a, b in zip(ideas, ideas[1:])), "a device repeats where another applies"
     played = roles(ideas)
-    assert len(played) == 40 and [r.kind for r in played[16:18]] == ["fragment", "fragment"]
-    quoted = [r for r in played[18:] if r.kind == "quote"]
-    assert quoted and all(r.cell == ideas[0].cell for r in quoted)
+    assert len(played) == 40 and played[2 * ideas[0].bars - 1].kind in ("fragment", "broadened")
+    assert all(i.bars == 1 for i in ideas if i.kind == "heavy"), "struck chords interject, one bar at most"
 
 
-def check_a_body_needs_two_bars() -> None:
-    with pytest.raises(AssertionError, match="two or more"):
-        plan_ideas(cells=(_RUN,), start=1, bars=1, area_starts=(), seed=1)
+def check_a_detached_bar_is_light() -> None:
+    """S6k.6, his "lighter, less plodding": in a DETACHED half bar the upper parts sound an eighth, then rest; nothing
+    is tied out of it into the next strike."""
+    heavy = kind_cells(_VOCABULARY, "heavy")[0]
+    r = _req(cells=(heavy, _HELD))
+    steps = [Step(heads=(72, 67, 64), walker=1)]
+    assert part_line(r, steps, i=0) == [(Fraction(0), _E, 72), (_Q, _E, 72)]
+    assert part_line(r, steps, i=2) == [(Fraction(0), _E, 64)]
+    sets = head_sets(r, k=1, held_from=((72, _E), (67, _E), (60, _E)))
+    assert sets and not any(s.held for s in sets), "a detached note reaches no strike: no suspension"
+
+
+def check_the_kinds_take_their_speeds() -> None:
+    """SLOW, FIGURE and RUN take Bach's cells at their speed; RACE runs both outer lines, the bass contrary; HEAVY
+    strikes every part on each beat; a kind with no cell at its speed has none."""
+    assert kind_cells(_VOCABULARY, "slow") == _EIGHTHS and kind_cells(_VOCABULARY, "figure") == _SIXTEENTHS
+    race = kind_cells(_VOCABULARY, "race")[0]
+    assert race.bass == Line(race.top.onsets, tuple(-s for s in race.top.steps)) and race.speed == Fraction(1, 32)
+    heavy = kind_cells(_VOCABULARY, "heavy")[0]
+    assert heavy.top.onsets == (Fraction(0), _Q) and heavy.bass.onsets == (Fraction(0),) and heavy.detached == _E
+    assert kind_cells(_EIGHTHS, "run") == ()
+
+
+def _line(*onsets: str) -> Line:
+    return Line(tuple(Fraction(o) for o in onsets), (0,) + (2,) * (len(onsets) - 1))
+
+
+def check_the_rhythmic_devices() -> None:
+    """Each device re-times a line and keeps its pitches; each refuses a line it cannot serve; none writes a dotted
+    16th (his hold on 3/32)."""
+    eighths = _cell(top=("0", "1/8", "1/4", "3/8"), bass=("0",))
+    sixteenths = _cell(top=("0", "1/16", "1/8", "3/16"), bass=("0",))
+    assert apply("dotted", eighths).top.onsets == tuple(Fraction(o) for o in ("0", "3/16", "1/4", "7/16"))
+    assert apply("lombard", eighths).top.onsets == tuple(Fraction(o) for o in ("0", "1/16", "1/4", "5/16"))
+    assert apply("dotted", sixteenths) is None, "no pair of eighths: and a dotted 16th is held"
+    split = apply("split", sixteenths).top
+    assert split.onsets[:4] == tuple(Fraction(o) for o in ("0", "1/16", "3/32", "1/8")), "1/16, 1/32, 1/32, ..."
+    assert apply("crossed", eighths).top.onsets == (Fraction(0), Fraction(3, 16), Fraction(3, 8))
+    assert apply("crossed", sixteenths) is None, "only an eighth line regroups in threes"
+    assert apply("displaced", eighths).top.onsets == (Fraction(0), _Q, Fraction(3, 8))
+    assert apply("broadened", eighths).top.onsets == (Fraction(0), _Q)
+    assert apply("split", eighths) is None and apply("plain", eighths) == eighths
+    for device in ("dotted", "lombard", "split", "displaced", "crossed", "broadened"):
+        for c in _VOCABULARY:
+            done = apply(device, c)
+            assert done is None or Fraction(3, 32) not in done.top.lengths + done.bass.lengths, device
+
+
+def check_the_answer_keeps_the_inner_line_and_inversion_negates_it() -> None:
+    assert _RUN.answered(inverted=False).inner == _RUN.inner
+    assert _RUN.answered(inverted=True).inner == Line(_RUN.inner.onsets, (0, -2))
+    assert _RUN.fragment().inner == _RUN.inner and _RUN.rate == _E
+
+
+def check_a_body_needs_a_bar() -> None:
+    with pytest.raises(AssertionError, match="one or more"):
+        plan_ideas(cells=(_RUN,), start=1, bars=0, area_starts=(), seed=1)
 
 
 def check_a_suspension_holds_a_dissonance_and_resolves_down_by_step() -> None:
@@ -103,11 +183,34 @@ def check_a_suspension_is_refused_where_it_cannot_be_one() -> None:
     assert suspension_option(_req(seams=frozenset({_H})), k=1, prev=72, prev_len=_H) is None, "R016: no seam crossing"
 
 
+def check_a_suspension_is_prepared() -> None:
+    """C5 held into a V from a V: a dissonance where it sounded, so no preparation -- refused (S6j.5, F2)."""
+    assert suspension_option(_req(slots=(_V0, _V)), k=1, prev=72, prev_len=_H) is None
+
+
 def check_only_a_part_that_moves_not_may_suspend() -> None:
-    """Over a running top line the top never suspends; the held tenor may."""
+    """Over a running top line the top never suspends; an inner part may, but never the part that walks (S6j.5)."""
     r = _req(cells=(_HELD, _RUN))
-    sets = head_sets(r, k=1, held_from=((72, _H), (67, _H), (60, _H)))
-    assert not any(0 in s.held for s in sets) and any(2 in s.held for s in sets)
+    sets = head_sets(r, k=1, held_from=((72, _H), (60, _H), (48, _H)))
+    assert not any(0 in s.held for s in sets) and any(2 in s.held for s in sets) and any(1 in s.held for s in sets)
+    assert all(s.walker not in s.held for s in sets) and {s.walker for s in sets} == {None, 1, 2}
+
+
+def check_a_walk_takes_the_inner_line_from_its_head() -> None:
+    """E4 walks up a step at the quarter (the cell's inner line, its exact interval: F4), held to the half bar's end;
+    out of its part's range it may not walk (S6j.5, M2)."""
+    r = _req(cells=(_RUN, _RUN))
+    assert r.walk(k=0, head=64) == ([(Fraction(0), _Q, 64), (_Q, _Q, 65)], 0)
+    assert r.walkable(k=0, i=1, head=64) and not r.walkable(k=0, i=1, head=79), "G5 up a step leaves the alto's range"
+
+
+def check_the_walker_takes_turns() -> None:
+    """An inner line nobody walks costs one, and so does the same walker twice running (S6j.5, F2)."""
+    r = _req(cells=(_RUN, _RUN))
+    s = Step(heads=(72, 64, 55), walker=1)
+    assert _turn(r, k=1, step=s, before=Step(heads=(72, 64, 55), walker=1)) == 1
+    assert _turn(r, k=1, step=s, before=Step(heads=(72, 64, 55), walker=2)) == 0
+    assert _turn(r, k=1, step=Step(heads=(72, 64, 55)), before=None) == 1
 
 
 def check_a_suspension_is_prepared_tied_and_resolved() -> None:

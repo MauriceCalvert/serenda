@@ -8,7 +8,7 @@ from itertools import product
 
 from common.domain import HarmonicSlot
 from planner.chordal_figure import dissonant
-from planner.chordal_heads import ALTO, TOP, ChordalRequest, Step, options
+from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
 from theory.grid_harmony import natural_scale_pcs
 from theory.metre import VALID_DURATIONS
 
@@ -17,12 +17,15 @@ _STEP: frozenset[int] = frozenset({1, 2})       # a scale step down, in semitone
 _STEP_SEMITONES: int = 2                        # a resolution moves this far at most
 
 
-def free(r: ChordalRequest, *, k: int, i: int) -> bool:
-    """Whether part *i* MOVES NOT over strike *k* (module docstring), so it may suspend there."""
-    cell = r.roles[k].cell
+def free(r: ChordalRequest, *, k: int, i: int, walker: int | None) -> bool:
+    """Whether part *i* MOVES NOT over strike *k* (module docstring), so it may suspend there: the top on a single
+    struck note, an inner part that is not the *walker* (S6j.5); never after a DETACHED half bar, whose notes fall
+    silent before the strike and so have nothing to tie (S6k.6)."""
+    if k and r.roles[k - 1].cell.detached is not None:
+        return False
     if i == TOP:
-        return cell.top.onsets in ((), (Fraction(0),))
-    return i != ALTO or set(cell.inner) <= {Fraction(0)}
+        return r.roles[k].cell.top.onsets in ((), (Fraction(0),))
+    return i != walker
 
 
 def _diatonic(*, pitch: int, slot: HarmonicSlot) -> bool:
@@ -34,10 +37,13 @@ def _diatonic(*, pitch: int, slot: HarmonicSlot) -> bool:
 
 def suspension_option(r: ChordalRequest, *, k: int, prev: int, prev_len: Fraction) -> int | None:
     """The resolution of holding *prev* (sounded *prev_len* before strike *k*, re-struck on the beat before where
-    longer) over strike *k*'s first beat (module docstring), or None where the strike cannot carry a suspension."""
+    longer) over strike *k*'s first beat (module docstring), or None where the strike cannot carry a suspension: among
+    others where *prev* was itself a dissonance over the slot before, unprepared (S6j.5, F2)."""
     s, slot = r.strikes[k], r.slots[k]
     if k == 0 or not s.opens_slot or s.onset in r.seams or prev % _PITCH_CLASSES in slot.chord_pcs:  # lawcheck: L028
         return None
+    if dissonant(pitch=prev, slot=r.slots[k - 1]):
+        return None                             # PREPARED: the held note was a consonance where it sounded (S6j.5, F2)
     if s.duration <= r.beat or min(prev_len, r.beat) + r.beat not in VALID_DURATIONS:
         return None
     if not _diatonic(pitch=prev, slot=slot):
@@ -47,32 +53,42 @@ def suspension_option(r: ChordalRequest, *, k: int, prev: int, prev_len: Fractio
     return below[0] if below else None
 
 
-def _resolves(r: ChordalRequest, *, k: int, head: int, held_from: tuple[tuple[int, Fraction], ...]) -> bool:
-    """Whether the top's *head* at strike *k* resolves its line's last note before it, where that note is a dissonance
-    over its slot: by a step (S6i.5, Bob's BLOCKER on D/1004 b12-13, a seventh left by a leap). Hard, by S6f.2's ruling on
-    passing-tone treatment."""
+def _resolves(r: ChordalRequest, *, k: int, i: int, head: int, held_from: tuple[tuple[int, Fraction], ...]) -> bool:
+    """Whether part *i*'s *head* at strike *k* resolves its last note before it, where that note is a dissonance over its
+    slot: by a step (S6i.5, Bob's BLOCKER on D/1004 b12-13, a seventh left by a leap; S6j.5: every part, the walker's
+    walk ending off the chord among them). Hard, by S6f.2's ruling on passing-tone treatment."""
     if not held_from or k == 0:
         return True
-    last: int = held_from[TOP][0]
+    last: int = held_from[i][0]
     return not dissonant(pitch=last, slot=r.slots[k - 1]) or abs(head - last) <= _STEP_SEMITONES
 
 
-def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...]) -> list[Step]:
-    """Every choice at strike *k*: each part a plain head or, where it is `free` and `suspension_option` allows, its
-    held note; no two parts on one key, none on the bass's. *held_from* is each part's last sounding pitch and how long
-    it has sounded."""
-    bass: int = r.strikes[k].bass
-    per_part: list[list[tuple[int, int | None]]] = []
+def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
+              held_from: tuple[tuple[int, Fraction], ...]) -> list[list[tuple[int, int | None]]]:
+    """Each part's choices at strike *k* with *walker* walking: (head, resolution where it suspends)."""
+    out: list[list[tuple[int, int | None]]] = []
     for i in range(len(r.parts)):
-        plain: list[tuple[int, int | None]] = [(p, None) for p in options(r, k=k, i=i)
-                                               if i != TOP or _resolves(r, k=k, head=p, held_from=held_from)]
-        held: int | None = None if not held_from or not free(r, k=k, i=i) else suspension_option(
+        plain: list[tuple[int, int | None]] = [
+            (p, None) for p in options(r, k=k, i=i) if _resolves(r, k=k, i=i, head=p, held_from=held_from)
+            and (i != walker or r.walkable(k=k, i=i, head=p))]
+        held: int | None = None if not held_from or not free(r, k=k, i=i, walker=walker) else suspension_option(
             r, k=k, prev=held_from[i][0], prev_len=held_from[i][1])
-        per_part.append(plain + ([(held_from[i][0], held)] if held is not None else []))
+        out.append(plain + ([(held_from[i][0], held)] if held is not None else []))
+    return out
+
+
+def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...]) -> list[Step]:
+    """Every choice at strike *k*: the WALKER (either inner part where the cell has an inner line, or none: S6j.5), and
+    each part a plain head or, where it is `free` and `suspension_option` allows, its held note; no two parts on one key,
+    none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded."""
+    bass: int = r.strikes[k].bass
     out: list[Step] = []
-    for combo in product(*per_part):
-        pitches: tuple[int, ...] = tuple(p for p, _res in combo)
-        if len(set(pitches)) == len(pitches) and bass not in pitches:
-            out.append(Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
-                            resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None)))
+    for walker in ((None,) + INNER if r.walks(k) else (None,)):
+        for combo in product(*_per_part(r, k=k, walker=walker, held_from=held_from)):
+            pitches: tuple[int, ...] = tuple(p for p, _res in combo)
+            if len(set(pitches)) == len(pitches) and bass not in pitches:
+                out.append(Step(heads=pitches,
+                                held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
+                                resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
+                                walker=walker))
     return out

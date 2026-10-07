@@ -2,19 +2,22 @@
 by the search (`planner.chordal_search`) beside every checker warning the lines carry. Split out of
 `planner.chordal_heads` at the M008 gate.
 
-- a crossing, and each beat a head sounds under the bass; an inner head not between the bass line and the top line;
+- a crossing, and each beat a head sounds under the bass; an inner note (the walker's every note, the other's head) not
+  between the bass line and the top line;
+- a cell's inner line nobody walks, or walked by the part that walked the half bar before (S6j.5);
 - a head off the triad (a seventh); an inner part on a raised natural (the leading tone is the top's or the bass's); a
   false relation into the next slot; the chord's third (raised or not) sounding nowhere;
 - an inner part moving beyond a fourth from what it sounded last (Bach's inner parts: 44/47 within);
 - the top's head more than a third from its line's last note, or ON it (a re-strike: the stammer Bob named on D/1004 and
   Gm/1005, S6i.5): the next head CONTINUES the line (S6i.3, the critique's
   F2);
-- every note of the top's line reached or left by a skip that is no chord tone (`planner.chordal_figure`);
+- every note of the top's line, and of the walker's walk, reached or left by a skip that is no chord tone
+  (`planner.chordal_figure`);
 - a suspension whose resolution another part already sounds (the bass excepted: 9-8).
 """
 from __future__ import annotations
 
-from planner.chordal_heads import TOP, ChordalRequest, Step
+from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 
 _PITCH_CLASSES: int = 12
 _TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})
@@ -24,19 +27,32 @@ _CONTINUES: int = 4                             # the top's next head lies withi
 
 
 def _between_lines(r: ChordalRequest, *, k: int, step: Step) -> int:
-    """One unit for each inner head not strictly between the LINES around it over strike *k*: the bass line's highest
+    """One unit for each inner NOTE not strictly between the LINES around it over strike *k*: the bass line's highest
     note and the top line's lowest (S6i.3, after the first compose: the heads were ordered against the strike alone, so
     the bass's cell line climbed into the tenor and the top's descended through the alto -- 16 crossings and unisons,
-    and every hand-reach warning, two parts on one key)."""
+    and every hand-reach warning, two parts on one key). The inner notes are the walker's every note and the other's
+    head (S6j.5, F1)."""
     s = r.strikes[k]
     bass_hi: int = max(m for o, _d, m in r.bass_notes if s.onset <= o < s.onset + s.duration)
     top_lo: int = (step.heads[TOP] if TOP in step.held
                    else min(m for _o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]))
-    return sum(1 for i, p in enumerate(step.heads) if i != TOP and not bass_hi < p < top_lo)
+    inner: list[int] = [p for i in INNER for p in (
+        [m for _o, _d, m in r.walk(k=k, head=step.heads[i])[0]] if i == step.walker else [step.heads[i]])]
+    return sum(1 for p in inner if not bass_hi < p < top_lo)
 
 
-def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None) -> int:
-    """The units *step* costs at strike *k* (module docstring); *prev* is each part's last sounding pitch before it."""
+def _turn(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> int:
+    """One unit where the cell has an inner line and no part walks it, or the part that walked the half bar before
+    walks again (S6j.5, F2: every part gets its turn)."""
+    if not r.walks(k):
+        return 0
+    return 1 if step.walker is None or before is not None and step.walker == before.walker else 0
+
+
+def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None,
+              before: Step | None) -> int:
+    """The units *step* costs at strike *k* (module docstring); *prev* is each part's last sounding pitch before it,
+    *before* the step at the strike before (None at the first)."""
     slot, nxt = r.slots[k], r.after(k)
     raised = frozenset((pc + 1) % _PITCH_CLASSES for pc in slot.raised_natural_pcs)  # lawcheck: L028 pc
     clash: frozenset[int] = frozenset() if nxt is None else nxt.raised_natural_pcs - slot.raised_natural_pcs
@@ -54,7 +70,8 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
         1 for i, (a, b) in enumerate(zip(step.heads, prev)) if abs(a - b) > (_CONTINUES if i == TOP else _LEAP)) + (
         1 if prev is not None and TOP not in step.held and step.heads[TOP] == prev[TOP] else 0)
     line: int = 0 if TOP in step.held else r.top_line(k=k, head=step.heads[TOP])[1]
+    line += 0 if step.walker is None else r.walk(k=k, head=step.heads[step.walker])[1]
     crossed += _between_lines(r, k=k, step=step)
     doubled: int = sum(1 for _i, m in step.resolves for j, p in plain
                        if p % _PITCH_CLASSES == m % _PITCH_CLASSES)  # lawcheck: L028 pc
-    return off + missing + crossed + moves + line + doubled
+    return off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)

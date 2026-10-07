@@ -1,7 +1,8 @@
 """The Adagio BODY's plans (docs/Tier3_Design/toccata.md S6h.3, S6i.3): its chordal plan, and the approach after it.
 
-- **The body** (`plan_body`): a SEQUENCE OF IDEAS (`planner.idea_plan`, the operator's ruling of 2026-10-07), each a
-  Bach half-bar cell developed for about ten bars, over strikes one a half bar (`planner.chordal_strikes`); the bass
+- **The body** (`plan_body`): a CHAIN OF IDEAS (`planner.idea_plan`, the operator's rulings of 2026-10-07, S6k.5), each
+  1-3 bars of one KIND at its own speed (slow, figure, run, race, heavy) under a rhythmic DEVICE, over strikes one a
+  half bar (`planner.chordal_strikes`); the bass
   line planned first, from the strikes and the cells (`planner.chordal_bass`), starting nearest the opening's last;
   then the parts' heads, planned in one search across every key area (`planner.chordal_search`), each half bar moving
   as its cell says. The top's home is a BODY-WIDE ARCH: its home
@@ -96,9 +97,10 @@ def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: Re
         near=opening.strikes[-1].bass)
     for idea in ideas:
         tracer.trace_decision(
-            f"L2s idea bars {idea.start_bar}-{idea.start_bar + idea.bars - 1}: top {[str(o) for o in idea.cell.top.onsets]}"
-            f" {list(idea.cell.top.steps)}, bass {[str(o) for o in idea.cell.bass.onsets]} {list(idea.cell.bass.steps)}"
-            f", inner {[str(o) for o in idea.cell.inner]} ({', '.join(idea.cell.works)})")
+            f"L2s idea bars {idea.start_bar}-{idea.start_bar + idea.bars - 1}: {idea.kind.upper()} at "
+            f"{idea.cell.speed}, {idea.device}; top {[str(o) for o in idea.cell.top.onsets]}, bass "
+            f"{[str(o) for o in idea.cell.bass.onsets]}, inner {[str(o) for o in idea.cell.inner.onsets]} "
+            f"({', '.join(idea.cell.works)})")
     tracer.trace_decision(f"L2s half bars: {' '.join(r.kind[0] for r in plan_roles)}; the bass held its line at {held}")
     return strikes, plan_roles, bass
 
@@ -120,6 +122,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
         bass_notes=bass, following=next((s for s in grid.slots if s.start <= end < s.end), None),
         parts=(roles.lead,) + roles.inner, homes=tuple(homes[p] for p in roles.inner), top_range=hand,
+        inner_ranges=tuple(hand_range(scoring=scoring, voice=p) for p in roles.inner),
         arch=((0.0, top - _BAND + 2 * _BAND * row.runner_start_height), (row.runner_apex_at, float(top + _BAND)),
               (1.0, float(top))),
         bass_part=roles.foundation, before=(sum(last) // 2,) + tuple(line.notes[-1][2] for line in opening.inner),

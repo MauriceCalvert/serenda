@@ -1,16 +1,17 @@
 """The HEADS of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6i.3): at every strike -- one each half
 bar -- each part, the top (the formation's lead) and the inner parts top first, sounds a head, struck with the bass.
 Inside the half bar the parts then move as the half bar's CELL says (`planner.idea_plan.Role`): the top plays the
-cell's top line from its head, the alto re-strikes at its inner onsets, the tenor holds (`planner.chordal_lines`).
+cell's top line from its head; ONE inner part, the WALKER (a choice at the strike, or none), plays the cell's inner
+line from its head; the other holds (`planner.chordal_lines`; S6j.5).
 
 - **A head** is a tone of the slot's chord within `NEAR` of its part's home: the inner parts' drawn homes, and for the
-  top a BODY-WIDE ARCH (`ChordalRequest.arch`). No two parts take one key, nor the bass's. The top's line from it must
-  hold no WRONG NOTE (`chordal_figure.unresolved`, hard: S6i.5) and
-  stay inside the top's range (the checker's `range` is an ERROR).
+  top a BODY-WIDE ARCH (`ChordalRequest.arch`). No two parts take one key, nor the bass's. The top's line and the
+  walker's walk from it must hold no WRONG NOTE (`chordal_figure.unresolved`, hard: S6i.5), end on a note that can
+  resolve, and stay inside the part's range (the checker's `range` is an ERROR).
 - **A suspension** (Bach's durezze, S6h.1 rule 4). At the first strike of a slot a part that MOVES NOT in that half bar
-  (`free`: the top on a single struck note, the alto with no inner onset past the start, the tenor) may HOLD the pitch
-  it sounded last, where that pitch is no tone of the new chord and a chord tone lies a scale step below it
-  (`suspension_option`). It is PREPARED by re-striking that pitch on the beat before (916's re-prepared syncope, so the
+  (`free`: the top on a single struck note, an inner part that does not walk) may HOLD the pitch it sounded last, where
+  that pitch was a consonance where it sounded (PREPARED, S6j.5), is no tone of the new chord and a chord tone lies a
+  scale step below it (`suspension_option`). It is re-struck on the beat before (916's re-prepared syncope, so the
   tied note is a half at most, L006), held one beat over the strike and resolved down by the step. Never at a span's
   seam (a key area's first strike): a held note crossing a span's end is R016's ERROR.
 - **Costs:** `planner.chordal_cost.head_cost`.
@@ -22,6 +23,7 @@ from fractions import Fraction
 
 from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalStrike, Line
+from planner.cell_rows import Line as CellLine
 from planner.chordal_figure import Notes, line_notes, resolvable, unresolved
 from planner.idea_plan import Role
 from playability.playability_hand_reach import ReachBody
@@ -30,7 +32,7 @@ from realizer.sweep_contour import anchor
 _PITCH_CLASSES: int = 12
 NEAR: int = 12                                  # a head lies within an octave of its part's home
 TOP: int = 0                                    # the top part's index in `ChordalRequest.parts`
-ALTO: int = 1                                   # the inner part that re-strikes at the cell's inner onsets
+INNER: tuple[int, int] = (1, 2)                 # the two inner parts' indices: either may WALK (S6j.5, F2)
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,7 @@ class ChordalRequest:
     parts: tuple[int, ...]                      # the top, then the inner parts top first
     homes: tuple[int, ...]                      # the inner parts' drawn home centres, top first
     top_range: tuple[int, int]                  # the top part's compass: every note of its line inside it
+    inner_ranges: tuple[tuple[int, int], ...]   # each inner part's compass: every note of its walk inside it (S6j.5)
     arch: tuple[tuple[float, float], ...]       # the top's home: (share of the body, MIDI) waypoints
     bass_part: int
     before: tuple[int, ...] | None              # each part's last pitch before the body (the seam), parts' order
@@ -59,6 +62,9 @@ class ChordalRequest:
     def __post_init__(self) -> None:
         assert len(self.slots) == len(self.strikes) == len(self.roles) and len(self.homes) == len(self.parts) - 1 == \
             len(self.rates) - 1, f"chordal request {self.witness}: one slot and one role a strike, one home an inner part"
+        assert len(self.parts) == 1 + len(INNER) == 1 + len(self.inner_ranges), (
+            f"chordal request {self.witness}: the body is four parts, the top and two inner over the bass (S6j.5), got "
+            f"parts {self.parts} and inner ranges {self.inner_ranges}")
         object.__setattr__(self, "start", self.strikes[0].onset)
 
     def after(self, k: int) -> HarmonicSlot | None:
@@ -75,14 +81,35 @@ class ChordalRequest:
         """The top's notes over strike *k* from *head*, and their price (`planner.chordal_figure`)."""
         return line_notes(line=self.roles[k].cell.top, onset=self.strikes[k].onset, head=head, slot=self.slots[k])
 
+    def walks(self, k: int) -> bool:
+        """Whether strike *k*'s cell has an inner line to WALK: an inner attack after the half bar's start."""
+        return any(o > 0 for o in self.roles[k].cell.inner.onsets)
+
+    def walk(self, *, k: int, head: int) -> tuple[Notes, int]:
+        """An inner part's WALK over strike *k* from *head* (S6j.5, M2): the cell's inner line by its exact intervals
+        (`planner.chordal_figure`), its onsets after the start -- the head is the walker's note at the strike."""
+        inner = self.roles[k].cell.inner
+        moving = [(o, s) for o, s in zip(inner.onsets, inner.steps) if o > 0]
+        line = CellLine(tuple(o for o, _s in moving), tuple(s for _o, s in moving))
+        return line_notes(line=line, onset=self.strikes[k].onset, head=head, slot=self.slots[k])
+
+    def walkable(self, *, k: int, i: int, head: int) -> bool:
+        """Whether inner part *i* may walk from *head* at strike *k*: every note in its range, no wrong note, and a
+        last note that can resolve (S6i.5's hard rules, the top line's)."""
+        notes, _price = self.walk(k=k, head=head)
+        lo, hi = self.inner_ranges[i - 1]
+        return (all(lo <= p <= hi for _o, _d, p in notes) and not unresolved(notes=notes, head=head, slot=self.slots[k])
+                and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k)))
+
 
 @dataclass(frozen=True)
 class Step:
     """One strike's choice: each part's sounding pitch at the strike (a suspended part's is its HELD note), the parts
-    suspending, and where each resolves."""
+    suspending, where each resolves, and the inner part that WALKS (None: both hold)."""
     heads: tuple[int, ...]
     held: frozenset[int] = frozenset()
     resolves: tuple[tuple[int, int], ...] = ()  # (part index, resolution MIDI)
+    walker: int | None = None
 
     def resolution(self, i: int) -> int | None:
         return next((m for j, m in self.resolves if j == i), None)

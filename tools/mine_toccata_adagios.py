@@ -5,7 +5,8 @@
 
 Two families: the `adagio_body` rows below, and the `cells` VOCABULARY (`cell_rows`, S6i.3): every half bar of
 those rows' bodies whose top or bass line carries a figure, taken WHOLE -- the top's and the bass's onsets and
-steps from their heads, and the inner parts' onsets -- each distinct cell once, with how often and where.
+steps from their heads, and the INNER LINE's onsets and steps (S6j: one inner attack an onset, chained by pitch,
+`toccata_t2_study._inner_line`) -- each distinct cell once, with how often and where.
 
     .venv\\Scripts\\python.exe tools\\mine_toccata_adagios.py [--db <canonical.db>] [--out <yaml>]
 
@@ -51,7 +52,9 @@ _DIATONIC: frozenset[str] = frozenset({"i", "III", "iv", "v", "bVI", "VII"})   #
 _HOME: str = "i"                # every row's home is minor
 _MIN_AREA: int = 2              # an area away from home holds a phrase: two bars
 _PLACE: dict[str, str] = {"T": "top", "I": "inner", "B": "bass"}
-_GRID: Fraction = Fraction(1, 16)       # a cell's onsets fall on the 16th grid (the generator's lattice)
+_GRID: Fraction = Fraction(1, 32)       # a cell's onsets fall on the 32nd grid (S6k: Bach's 32nd runs; no 64ths)
+_HELD_VALUE: Fraction = Fraction(3, 32)  # the dotted 16th: no cell holds one (his hold, 2026-10-07)
+_HALF: Fraction = Fraction(1, 2)        # a cell's half bar of 4/4
 _FIGURED: int = 3                       # a line of this many notes in a half bar carries a figure
 _OCTAVE: int = 12                       # a cell's steps stay within an octave (the critique's M8: 914's 26-semitone bass)
 
@@ -125,8 +128,13 @@ def body_row(db: sqlite3.Connection, a: Adagio) -> dict | None:
             "runner_apex_at": round(apex_at, 3), "runner_start_height": round(start_height, 3)}
 
 
+def _dotted_sixteenth(onsets: tuple[Fraction, ...]) -> bool:
+    """Whether a line of a half bar (4/4) holds a dotted 16th: a 3/32 note, his *"hold off on 3/32 for now"* (S6k.6)."""
+    return _HELD_VALUE in [b - a for a, b in zip(onsets, onsets[1:] + (_HALF,))]
+
+
 def _on_grid(v: Fraction) -> bool:
-    """On the generator's grid: a multiple of `_GRID` (the critique's M8: no 32nd positions, no triplets)."""
+    """On the generator's grid: a multiple of `_GRID` (the critique's M8: no triplets; S6k: 32nds, never 64ths)."""
     return (v / _GRID).denominator == 1
 
 
@@ -147,14 +155,17 @@ def cell_rows(rows: list[dict], adagios_: list[Adagio]) -> list[dict]:
             ons = c.top_onsets + c.bass_onsets + c.inner_onsets
             if (max(len(c.top_onsets), len(c.bass_onsets)) < _FIGURED or not all(_on_grid(o) for o in ons)
                     or c.top_onsets == c.bass_onsets and c.top_steps == c.bass_steps
-                    or Fraction(0) not in ons or any(abs(s) > _OCTAVE for s in c.top_steps + c.bass_steps)):
+                    or Fraction(0) not in ons
+                    or any(abs(s) > _OCTAVE for s in c.top_steps + c.bass_steps + c.inner_steps)
+                    or any(_dotted_sixteenth(o) for o in (c.top_onsets, c.bass_onsets, c.inner_onsets) if o)):
                 continue
-            key = (c.top_onsets, c.top_steps, c.bass_onsets, c.bass_steps, c.inner_onsets)
+            key = (c.top_onsets, c.top_steps, c.bass_onsets, c.bass_steps, c.inner_onsets, c.inner_steps)
             row = seen.setdefault(key, {"top_onsets": [_fraction(o) if o else "0" for o in c.top_onsets],
                                         "top_steps": list(c.top_steps),
                                         "bass_onsets": [_fraction(o) if o else "0" for o in c.bass_onsets],
                                         "bass_steps": list(c.bass_steps),
                                         "inner_onsets": [_fraction(o) if o else "0" for o in c.inner_onsets],
+                                        "inner_steps": list(c.inner_steps),
                                         "count": 0, "works": []})
             row["count"] += 1
             row["works"] += [] if work in row["works"] else [work]

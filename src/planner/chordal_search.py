@@ -54,14 +54,17 @@ def _ranked(r: ChordalRequest, *, k: int, steps: list[Step], lines: dict[int, No
     sets = head_sets(r, k=k, held_from=held)
     # A suspension past its part's quota costs one, as any rarity does: held, a note dodges a parallel for free, and
     # the first compose held 27 in 15 bars against the row's 12 (toccata.md S6h.6).
-    return sorted(((head_cost(r, k=k, step=s, prev=prev) + len(s.held) - _wanted(r, k=k, steps=steps, step=s), s)
+    before: Step | None = steps[-1] if steps else None
+    return sorted(((head_cost(r, k=k, step=s, prev=prev, before=before) + len(s.held)
+                    - _wanted(r, k=k, steps=steps, step=s), s)
                    for s in sets), key=lambda t: (
         t[0], -_wanted(r, k=k, steps=steps, step=t[1]),
         0 if prev is None else sum(abs(a - b) for i, (a, b) in enumerate(zip(t[1].heads, prev)) if i != TOP),
         sum(abs(p - r.home(k=k, i=i)) for i, p in enumerate(t[1].heads)), t[1].heads))
 
 
-def _priced(r: ChordalRequest, *, k: int, steps: list[Step], greedy: bool, tried: list[int]) -> list[tuple[int, int, Step]]:
+def _priced(r: ChordalRequest, *, k: int, steps: list[Step], greedy: bool,
+            tried: list[int]) -> list[tuple[int, int, Step]]:
     """The choices at strike *k* that pass the hard checks, cheapest first by their whole cost (their own and the
     warnings their lines carry). Within the budget the first `BRANCH` ranked are priced; past it, ranked choices are
     priced until `BRANCH` pass, and only the cheapest is kept (S6i.6: greedy by the WHOLE cost, the checker's warnings
@@ -104,7 +107,7 @@ def _search(r: ChordalRequest) -> tuple[list[Step] | None, int, int, int | None]
 
 def _held(role: Role) -> Role:
     """*role* with its top and inner parts holding their heads: the struck chord alone (`plan_chordal` holds the bass)."""
-    return Role(replace(role.cell, top=Line((Fraction(0),), (0,)), inner=()), "held")
+    return Role(replace(role.cell, top=Line((Fraction(0),), (0,)), inner=Line((), ())), "held")
 
 
 def plan_chordal(r: ChordalRequest) -> ChordalPlan:
@@ -131,7 +134,7 @@ def _finish(r: ChordalRequest, found: list[Step], *, greedy_from: int | None, fa
     search went greedy and how many half bars fell back (traced)."""
     lines = build_lines(r, found)
     total: int = sum(head_cost(r, k=k, step=s, prev=tuple(m for m, _d in held_from(r, found[:k], build_lines(
-        r, found[:k]))) if k else r.before) for k, s in enumerate(found))
+        r, found[:k]))) if k else r.before, before=found[k - 1] if k else None) for k, s in enumerate(found))
     warn = _price(r, lines, since=r.start)
     assert warn is not None, f"chordal body {r.witness}: the finished plan fails a hard check it passed strike by strike"
     sus = tuple(Suspension(onset=r.strikes[k].onset, part=r.parts[i], held=s.heads[i], resolution=m)

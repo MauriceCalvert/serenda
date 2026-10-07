@@ -462,6 +462,7 @@ class Cell:
     bass_onsets: tuple[Fraction, ...]
     bass_steps: tuple[int, ...]
     inner_onsets: tuple[Fraction, ...]
+    inner_steps: tuple[int, ...]            # the INNER LINE's steps, one per inner onset (`_inner_line`, S6j)
 
 
 def _line_in(a: Adagio, *, h: Fraction, half: Fraction, lowest: bool) -> tuple[tuple[Fraction, ...], tuple[int, ...]]:
@@ -483,6 +484,29 @@ def _line_in(a: Adagio, *, h: Fraction, half: Fraction, lowest: bool) -> tuple[t
     return tuple(ons), tuple(steps)
 
 
+def _inner_line(a: Adagio, *, h: Fraction, half: Fraction) -> tuple[tuple[Fraction, ...], tuple[int, ...]]:
+    """The INNER LINE over [h, h + half) (toccata.md S6j, the critique's M2): one inner attack per inner onset, each the
+    one nearest the line's last pitch, with its step from it. The line's head is the inner note sounding at *h* nearest
+    the first inner attack after *h* (the part that moves); with none sounding, the first attack itself. Read by place
+    and pitch continuity, not by voice: the corpus does not separate voices (S8)."""
+    attacks: dict[Fraction, list[int]] = {}
+    for n in a.notes:
+        if h <= n.on < h + half and _place(a, n) == "I":
+            attacks.setdefault(n.on, []).append(n.pitch)
+    if not attacks:
+        return (), ()
+    ons = sorted(attacks)
+    target: int = attacks[next((o for o in ons if o > h), ons[0])][0]
+    sounding = [m.pitch for m in _sounding(a, h) if _place(a, m) == "I"]
+    pitch: int = min(sounding, key=lambda p: abs(p - target)) if sounding else attacks[ons[0]][0]
+    steps: list[int] = []
+    for o in ons:
+        nxt = min(attacks[o], key=lambda p: abs(p - pitch))
+        steps.append(nxt - pitch)
+        pitch = nxt
+    return tuple(o - h for o in ons), tuple(steps)
+
+
 def cells(a: Adagio, *, first: int, last: int) -> list[Cell]:
     """Every half bar of *first*..*last* as a `Cell`."""
     half = a.bar_len / 2
@@ -490,8 +514,8 @@ def cells(a: Adagio, *, first: int, last: int) -> list[Cell]:
     for b in range(first, last + 1):
         for h in (a.section.bar_start(b), a.section.bar_start(b) + half):
             top, bass = _line_in(a, h=h, half=half, lowest=False), _line_in(a, h=h, half=half, lowest=True)
-            inner = sorted({n.on - h for n in a.notes if h <= n.on < h + half and _place(a, n) == "I"})
-            out.append(Cell(b, top[0], top[1], bass[0], bass[1], tuple(inner)))
+            inner = _inner_line(a, h=h, half=half)
+            out.append(Cell(b, top[0], top[1], bass[0], bass[1], inner[0], inner[1]))
     return out
 
 
@@ -546,24 +570,181 @@ def rhythm(a: Adagio, *, first: int, last: int) -> str:
             f"{dict(movers)}, places moving alone in one half bar {dict(sorted(per_half.items()))}")
 
 
+def _figure(c: Cell) -> tuple[str, tuple[Fraction, ...]] | None:
+    """The half bar's FIGURED line (the busier of top and bass, the top on a tie, three notes or more): its place and
+    its onsets; None where neither line carries a figure."""
+    top, bass = len(c.top_onsets), len(c.bass_onsets)
+    if max(top, bass) < _FIGURED:
+        return None
+    return ("B", c.bass_onsets) if bass > top else ("T", c.top_onsets)
+
+
+def _rate(onsets: tuple[Fraction, ...], half: Fraction) -> Fraction:
+    """A figured line's fastest inter-onset value inside its half bar: its SURFACE RATE."""
+    return min(b - a for a, b in zip(onsets, onsets[1:] + (half,)))
+
+
+def idea_report(a: Adagio, *, first: int, last: int) -> str:
+    """The IDEAS of the body (toccata.md S6i.6, cause 1): runs of half bars whose figured line keeps one rhythm (its
+    onsets, whichever line carries it: an ANSWER moves it to the other line and keeps it), each with its place(s), its
+    note count and its surface rate; and, between consecutive runs of two half bars or more, what changed -- the rate,
+    the note count, the line."""
+    half = a.bar_len / 2
+    runs_: list[list] = []                                   # [first bar, half bars, onsets, places]
+    for c in cells(a, first=first, last=last):
+        f = _figure(c)
+        if f is not None and runs_ and runs_[-1][2] == f[1]:
+            runs_[-1][1] += 1
+            runs_[-1][3].add(f[0])
+            continue
+        runs_.append([c.bar, 1, f[1] if f else None, {f[0]} if f else set()])
+    ideas = [r for r in runs_ if r[2] is not None and r[1] >= 2]
+    text = [f"b{r[0]} {r[1]}hb {len(r[2])}n@{_rate(r[2], half)}{''.join(sorted(r[3]))}" for r in ideas]
+    changes = Counter()
+    for x, y in zip(ideas, ideas[1:]):
+        changes["rate" if _rate(x[2], half) != _rate(y[2], half) else "same rate"] += 1
+        changes["count" if len(x[2]) != len(y[2]) else "same count"] += 1
+    figured = sum(r[1] for r in runs_ if r[2] is not None)
+    return (f"{a.label} b{first}-{last}: {len(ideas)} ideas of 2+ half bars covering "
+            f"{sum(r[1] for r in ideas)}/{figured} figured half bars; between ideas {dict(changes)}\n   "
+            + " | ".join(text))
+
+
+def inner_report(a: Adagio, *, first: int, last: int) -> str:
+    """What the INNER notes (neither top nor bass at their onset) do (S6i.6, causes 2-3), over bars *first*..*last*:
+    - each inner attack's move from the nearest inner note sounding just before it: RE-STRIKE (the same pitch), STEP
+      (one or two semitones), LEAP (more), or NEW (no inner note before it);
+    - half bars with an inner LINE (three or more inner attacks);
+    - KEY: inner attacks on a pitch the top line attacks in the same half bar;
+    - OVER: inner attacks above the top line's lowest attacked note in the same half bar."""
+    half = a.bar_len / 2
+    line = top_line(a)
+    inner = [n for n in a.notes if first <= n.bar <= last and _place(a, n) == "I"]
+    moves: Counter = Counter()
+    for n in inner:
+        before = [m.pitch for m in a.notes if m.on < n.on <= m.off + _GRAIN and m is not n and _place(a, m) == "I"]
+        d = min((abs(n.pitch - p) for p in before), default=None)
+        where = "strike " if (n.on - a.section.bar_start(n.bar)) % half == 0 else "between "
+        moves[where + ("new" if d is None else "re-strike" if d == 0 else "step" if d <= 2 else "leap")] += 1
+    per_half = Counter(n.on // half for n in inner)
+    top_in = {}
+    for t in line:
+        top_in.setdefault(t.on // half, []).append(t.pitch)
+    key = sum(1 for n in inner if n.pitch in top_in.get(n.on // half, ()))
+    over = sum(1 for n in inner if top_in.get(n.on // half) and n.pitch > min(top_in[n.on // half]))
+    halves = 2 * (last - first + 1)
+    total = max(len(inner), 1)
+    lines = [c for c in cells(a, first=first, last=last) if len(c.inner_onsets) > 1]
+    between = Counter("0" if s == 0 else "1-2" if abs(s) <= 2 else "3-4" if abs(s) <= 4 else "5+"
+                      for c in lines for o, s in zip(c.inner_onsets, c.inner_steps) if o > 0)
+    spans = sorted(max(_walk(c.inner_steps)) - min(_walk(c.inner_steps)) for c in lines)
+    n_between = max(sum(between.values()), 1)
+    return (f"{a.label} b{first}-{last}: {len(inner)} inner attacks ({len(inner) / halves:.1f} a half bar); moves "
+            + ", ".join(f"{k} {v / total:.2f}" for k, v in sorted(moves.items()))
+            + f"; half bars with an inner line {sum(1 for v in per_half.values() if v >= _FIGURED)}/{halves}; "
+            f"on a top-line key {key / total:.2f}; above the top's lowest {over / total:.2f}\n   inner LINE between "
+            f"strikes ({len(lines)} half bars): steps " + ", ".join(f"{k} {v / n_between:.2f}" for k, v in
+                                                                 sorted(between.items()))
+            + f"; span semitones median {spans[len(spans) // 2] if spans else '-'}, max {spans[-1] if spans else '-'}")
+
+
+def _walk(steps: tuple[int, ...]) -> list[int]:
+    """A line's pitches relative to its head, from its steps."""
+    out, p = [0], 0
+    for s in steps:
+        p += s
+        out.append(p)
+    return out
+
+
+_SHOW_KINDS: frozenset[str] = frozenset({"FREE", "ADAGIO", "IMIT", "CONCERTO", "CLOSE", "FANTASIA"})
+# BWV 903's Fantasia (S6k): a played realisation, one stream, its key read C major from the MIDI -- it is D minor.
+_EXTRA: tuple[tuple[str, int, int, int, str], ...] = (("903", 1, 1, 80, "FANTASIA"),)
+_SHOW_KEY: dict[tuple[str, int], str] = {("903", 1): "D minor"}
+_ROLL: Fraction = Fraction(1, 64)       # attacks this close are one strike (a rolled chord in a played file)
+_HEAVY: int = 5                         # a strike of this many notes is a HEAVY chord
+_FEW: int = 6                           # ... in a bar of this many strikes or fewer
+_MANY: int = 8                          # a bar of this many strikes RUNS
+
+
+def show_spans(db: sqlite3.Connection) -> list[tuple[str, Adagio]]:
+    """Every non-fugue toccata section of S2.2, and 903's Fantasia, cut at its metre changes: (kind, span)."""
+    out: list[tuple[str, Adagio]] = []
+    for bwv, ordinal, lo, hi, kind in SECTIONS + _EXTRA:
+        if kind not in _SHOW_KINDS:
+            continue
+        mid = db.execute("SELECT ID FROM vMovement WHERE catalog_number = ? AND ordinal = ?", (bwv, ordinal)).fetchone()[0]
+        for s in load_sections(db, mid)[1]:
+            a, b = max(lo, s.bar_lo), min(hi, s.bar_hi)
+            if a <= b:
+                _ADAGIO_KEY.update(_SHOW_KEY)
+                out.append((kind, _load(db, bwv, ordinal, a, b, kind)))
+    return out
+
+
+def bar_texture(a: Adagio, b: int) -> tuple[str, Fraction, int]:
+    """A bar's TEXTURE (S6k), its surface RATE (the commonest gap between its strikes) and its thickest strike:
+    HEAVY (a strike of `_HEAVY` notes or more in a bar of `_FEW` strikes or fewer), SPRINT (`_MANY` strikes or more
+    over fewer than `_SUPPORT_SOUNDING` notes sounding: a line alone), RUN (as many over a support), CHORDAL (two
+    strikes of `_CHORD_MIN` notes or more), else SLOW."""
+    start, stop = a.section.bar_start(b), a.section.bar_start(b + 1)
+    strikes = Counter((n.on / _ROLL).__floor__() for n in a.notes if n.bar == b)
+    times = sorted(strikes)
+    gaps = Counter(y - x for x, y in zip(times, times[1:]))
+    rate = Fraction(gaps.most_common(1)[0][0]) * _ROLL if gaps else stop - start
+    thick = max(strikes.values(), default=0)
+    sounding = sum(len(_sounding(a, start + k * _GRAIN)) for k in range(int((stop - start) / _GRAIN))) / max(
+        int((stop - start) / _GRAIN), 1)
+    if thick >= _HEAVY and len(times) <= _FEW:
+        return "HEAVY", rate, thick
+    if len(times) >= _MANY:
+        return ("SPRINT" if sounding < _SUPPORT_SOUNDING else "RUN"), rate, thick
+    return ("CHORDAL" if sum(1 for v in strikes.values() if v >= _CHORD_MIN) >= _CHORDAL_STRUCK else "SLOW"), rate, thick
+
+
+def texture_report(kind: str, a: Adagio) -> str:
+    """VARIETY (S6k): the span's runs of one texture at one rate, in order, each with its bars; the distinct textures
+    and (texture, rate) pairs; the median run; and the share of run changes that change the rate."""
+    rows = [bar_texture(a, b) for b in range(a.lo, a.hi + 1)]
+    runs_: list[list] = []
+    for t, r, _thick in rows:
+        if runs_ and runs_[-1][0] == t and runs_[-1][1] == r:
+            runs_[-1][2] += 1
+            continue
+        runs_.append([t, r, 1])
+    lengths = sorted(n for _t, _r, n in runs_)
+    rate_changes = sum(1 for x, y in zip(runs_, runs_[1:]) if x[1] != y[1])
+    return (f"{kind:8s} {a.label} ({a.bar_len * 4:g} quarters a bar): {len(runs_)} runs over {len(rows)} bars, median "
+            f"{lengths[len(lengths) // 2]}, longest {lengths[-1]}; textures {len({t for t, _r, _n in runs_})}, pairs "
+            f"{len({(t, r) for t, r, _n in runs_})}; rate changes {rate_changes}/{max(len(runs_) - 1, 1)}\n   "
+            + " ".join(f"{t[:2]}@{r}x{n}" for t, r, n in runs_))
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells"))
+    parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells", "ideas", "inner", "textures"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     parser.add_argument("--note", type=Path, default=None, help="rhythm: a composed .note to read instead")
     parser.add_argument("--bars", type=str, default=None, help="rhythm --note: the body's bars, lo-hi")
     args = parser.parse_args()
+    reports = {"rhythm": rhythm, "cells": cell_report, "ideas": idea_report, "inner": inner_report}
     if args.note is not None:
         lo, hi = (int(b) for b in args.bars.split("-"))
-        print(rhythm(from_note(args.note, lo=lo, hi=hi), first=lo, last=hi))
+        piece = from_note(args.note, lo=lo, hi=hi)
+        print(texture_report("ours", piece) if args.report == "textures"
+              else reports.get(args.report, rhythm)(piece, first=lo, last=hi))
         return
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+    if args.report == "textures":
+        for kind, a in show_spans(db):
+            print(texture_report(kind, a))
+        return
     for a in adagios(db):
-        if args.report in ("rhythm", "cells"):
+        if args.report in reports:
             close = home_close(a)
-            print((rhythm if args.report == "rhythm" else cell_report)(a, first=a.lo + 4, last=close[0] if close else a.hi))
+            print(reports[args.report](a, first=a.lo + 4, last=close[0] if close else a.hi))
             continue
         (_print_bars if args.report == "bars" else _print_summary)(a)
 

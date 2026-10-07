@@ -37,6 +37,14 @@ def check_the_mined_rows_load_and_are_chordal_4_4() -> None:
     assert all(r.metre == (4, 4) and sum(b for _l, b in r.key_areas) == r.body_bars for r in w.adagio_body)
 
 
+def check_no_mined_cell_holds_a_dotted_sixteenth() -> None:
+    """His "hold off on 3/32 for now" (S6k.6): no line of any cell plays a dotted 16th, and the vocabulary keeps
+    Bach's 32nd runs (the RUN kind's)."""
+    cells = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test")).cells
+    assert not [c for c in cells for line in (c.top, c.bass, c.inner) if Fraction(3, 32) in line.lengths]
+    assert any(c.speed == Fraction(1, 32) for c in cells)
+
+
 @pytest.mark.parametrize("mutate,match", [
     (lambda d: d["adagio_body"][0].update(key_areas=[["II", 17]]), "key area"),
     (lambda d: d["adagio_body"][0].update(key_areas=[["i", 3]]), "sum to the body"),
@@ -46,7 +54,9 @@ def check_the_mined_rows_load_and_are_chordal_4_4() -> None:
     (lambda d: d["adagio_body"][0]["movers"].pop("bass"), "keys"),
     (lambda d: d["cells"][0].update(top_steps=[]), "one int of semitones"),
     (lambda d: d["cells"][0].update(top_onsets=["1/8"], bass_onsets=["1/4"], inner_onsets=[], top_steps=[1],
-                                    bass_steps=[1]), "strikes at the half bar"),
+                                    bass_steps=[1], inner_steps=[]), "strikes at the half bar"),
+    (lambda d: d["cells"][0].update(inner_onsets=["0", "1/4"], inner_steps=[0]), "one int of semitones"),
+    (lambda d: d["cells"][0].pop("inner_steps"), "keys"),
     (lambda d: d["cells"][0].update(inner_onsets=["1/2"]), "inside a half bar"),
     (lambda d: d.pop("cells"), "keys"),
     (lambda d: d["adagio_body"][0].update(inner_value="3/8"), "no note value"),

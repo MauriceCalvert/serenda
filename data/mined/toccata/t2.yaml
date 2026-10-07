@@ -211,6 +211,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 0
   count: 2
   works:
   - BWV 911/1
@@ -237,6 +240,11 @@ cells:
   - 3/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 0
+  - -9
+  - 9
   count: 2
   works:
   - BWV 913/3
@@ -257,6 +265,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 0
   count: 1
   works:
   - BWV 911/1
@@ -277,6 +288,9 @@ cells:
   inner_onsets:
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - -6
   count: 1
   works:
   - BWV 916/2
@@ -296,6 +310,8 @@ cells:
   - -2
   inner_onsets:
   - 1/4
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 916/2
@@ -316,6 +332,9 @@ cells:
   inner_onsets:
   - 1/4
   - 3/8
+  inner_steps:
+  - -1
+  - -6
   count: 1
   works:
   - BWV 916/2
@@ -337,6 +356,10 @@ cells:
   - '0'
   - 1/8
   - 1/4
+  inner_steps:
+  - 0
+  - 5
+  - 0
   count: 1
   works:
   - BWV 916/2
@@ -360,33 +383,15 @@ cells:
   - 1/8
   - 3/16
   - 1/4
+  inner_steps:
+  - -4
+  - 7
+  - -1
+  - -2
+  - -1
   count: 1
   works:
   - BWV 916/2
-- top_onsets:
-  - '0'
-  top_steps:
-  - 0
-  bass_onsets:
-  - '0'
-  - 1/8
-  - 1/4
-  - 3/8
-  - 7/16
-  bass_steps:
-  - 0
-  - -2
-  - -1
-  - 1
-  - 2
-  inner_onsets:
-  - '0'
-  - 1/8
-  - 1/4
-  - 3/8
-  count: 1
-  works:
-  - BWV 911/1
 - top_onsets:
   - '0'
   top_steps:
@@ -405,6 +410,8 @@ cells:
   - -4
   inner_onsets:
   - 1/4
+  inner_steps:
+  - -1
   count: 1
   works:
   - BWV 916/2
@@ -426,9 +433,71 @@ cells:
   - -3
   inner_onsets:
   - 1/4
+  inner_steps:
+  - -2
   count: 1
   works:
   - BWV 916/2
+- top_onsets:
+  - '0'
+  top_steps:
+  - 0
+  bass_onsets:
+  - 1/8
+  - 1/4
+  - 7/16
+  bass_steps:
+  - -7
+  - 2
+  - 1
+  inner_onsets:
+  - '0'
+  - 1/32
+  - 1/16
+  inner_steps:
+  - 0
+  - -2
+  - 2
+  count: 1
+  works:
+  - BWV 915/2
+- top_onsets:
+  - '0'
+  - 1/16
+  - 1/8
+  - 3/16
+  - 1/4
+  - 5/16
+  - 11/32
+  - 3/8
+  - 7/16
+  - 15/32
+  top_steps:
+  - 0
+  - -9
+  - 3
+  - -1
+  - -2
+  - 2
+  - -2
+  - -2
+  - 2
+  - -3
+  bass_onsets:
+  - '0'
+  - 5/16
+  - 3/8
+  - 7/16
+  bass_steps:
+  - 0
+  - -4
+  - 2
+  - 2
+  inner_onsets: []
+  inner_steps: []
+  count: 1
+  works:
+  - BWV 911/1
 - top_onsets:
   - '0'
   - 1/16
@@ -466,6 +535,7 @@ cells:
   - -1
   - -2
   inner_onsets: []
+  inner_steps: []
   count: 1
   works:
   - BWV 911/1
@@ -494,9 +564,101 @@ cells:
   - 3/16
   - 1/4
   - 7/16
+  inner_steps:
+  - 0
+  - 0
+  - 4
+  - -4
+  - -1
+  - 0
   count: 1
   works:
   - BWV 913/3
+- top_onsets:
+  - '0'
+  - 1/16
+  - 3/32
+  - 1/8
+  - 3/16
+  - 7/32
+  - 1/4
+  - 5/16
+  - 11/32
+  - 3/8
+  - 7/16
+  - 15/32
+  top_steps:
+  - 0
+  - 3
+  - -3
+  - -2
+  - 5
+  - -5
+  - -1
+  - 6
+  - -6
+  - -2
+  - 8
+  - -8
+  bass_onsets:
+  - '0'
+  - 1/8
+  - 1/4
+  - 3/8
+  bass_steps:
+  - 0
+  - -1
+  - -2
+  - -2
+  inner_onsets: []
+  inner_steps: []
+  count: 1
+  works:
+  - BWV 911/1
+- top_onsets:
+  - '0'
+  - 1/32
+  - 1/16
+  top_steps:
+  - 0
+  - -1
+  - 1
+  bass_onsets:
+  - '0'
+  bass_steps:
+  - 0
+  inner_onsets:
+  - '0'
+  - 1/4
+  inner_steps:
+  - 0
+  - -1
+  count: 1
+  works:
+  - BWV 910/1
+- top_onsets:
+  - '0'
+  - 1/32
+  - 1/16
+  - 1/8
+  - 1/4
+  - 3/8
+  top_steps:
+  - 0
+  - -1
+  - 1
+  - 6
+  - 3
+  - 6
+  bass_onsets:
+  - '0'
+  bass_steps:
+  - 0
+  inner_onsets: []
+  inner_steps: []
+  count: 1
+  works:
+  - BWV 915/2
 - top_onsets:
   - '0'
   - 1/4
@@ -514,6 +676,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - -1
   count: 1
   works:
   - BWV 910/1
@@ -534,6 +699,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 9
   count: 1
   works:
   - BWV 916/2
@@ -554,6 +722,9 @@ cells:
   inner_onsets:
   - '0'
   - 3/8
+  inner_steps:
+  - 0
+  - 5
   count: 1
   works:
   - BWV 916/2
@@ -577,6 +748,8 @@ cells:
   - -2
   inner_onsets:
   - 3/8
+  inner_steps:
+  - 3
   count: 1
   works:
   - BWV 911/1
@@ -600,6 +773,8 @@ cells:
   - -2
   inner_onsets:
   - 3/8
+  inner_steps:
+  - 4
   count: 1
   works:
   - BWV 911/1
@@ -627,9 +802,52 @@ cells:
   - 5/16
   - 3/8
   - 7/16
+  inner_steps:
+  - -1
+  - 1
+  - 2
+  - -2
+  - -1
   count: 1
   works:
   - BWV 911/1
+- top_onsets:
+  - '0'
+  - 1/4
+  top_steps:
+  - 0
+  - 0
+  bass_onsets:
+  - '0'
+  - 1/8
+  - 1/4
+  - 5/16
+  - 11/32
+  - 3/8
+  - 7/16
+  - 15/32
+  bass_steps:
+  - 0
+  - -2
+  - -1
+  - 3
+  - -2
+  - -1
+  - 1
+  - -3
+  inner_onsets:
+  - '0'
+  - 1/8
+  - 1/4
+  - 3/8
+  inner_steps:
+  - 0
+  - 3
+  - -1
+  - 1
+  count: 1
+  works:
+  - BWV 910/1
 - top_onsets:
   - '0'
   - 1/4
@@ -649,6 +867,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - -1
   count: 1
   works:
   - BWV 910/1
@@ -671,6 +892,11 @@ cells:
   - 1/8
   - 3/16
   - 1/4
+  inner_steps:
+  - 0
+  - 1
+  - -3
+  - -1
   count: 1
   works:
   - BWV 910/1
@@ -697,6 +923,13 @@ cells:
   - 3/16
   - 3/8
   - 7/16
+  inner_steps:
+  - -9
+  - 0
+  - 4
+  - -4
+  - -1
+  - 9
   count: 1
   works:
   - BWV 913/3
@@ -723,6 +956,11 @@ cells:
   - 1/8
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 2
+  - 0
+  - -2
   count: 1
   works:
   - BWV 911/1
@@ -742,6 +980,10 @@ cells:
   - '0'
   - 1/8
   - 3/16
+  inner_steps:
+  - 0
+  - -2
+  - -2
   count: 1
   works:
   - BWV 916/2
@@ -767,6 +1009,12 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 7
+  - -2
+  - -1
+  - 2
   count: 1
   works:
   - BWV 911/1
@@ -787,6 +1035,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 0
   count: 1
   works:
   - BWV 910/1
@@ -805,6 +1056,9 @@ cells:
   inner_onsets:
   - 1/8
   - 3/16
+  inner_steps:
+  - -3
+  - -2
   count: 1
   works:
   - BWV 915/2
@@ -835,9 +1089,43 @@ cells:
   - 3/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 0
+  - 0
+  - -4
+  - 0
+  - -3
   count: 1
   works:
   - BWV 913/3
+- top_onsets:
+  - '0'
+  - 1/4
+  - 5/16
+  - 3/8
+  - 7/16
+  - 15/32
+  top_steps:
+  - 0
+  - -2
+  - 4
+  - -2
+  - 2
+  - -4
+  bass_onsets: []
+  bass_steps: []
+  inner_onsets:
+  - '0'
+  - 1/8
+  - 1/4
+  inner_steps:
+  - 0
+  - -2
+  - 2
+  count: 1
+  works:
+  - BWV 910/1
 - top_onsets:
   - '0'
   - 1/8
@@ -857,6 +1145,11 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 4
+  - 2
+  - 1
   count: 1
   works:
   - BWV 910/1
@@ -881,6 +1174,15 @@ cells:
   - 5/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 9
+  - -11
+  - 9
+  - -10
+  - 8
+  - -10
+  - 9
   count: 1
   works:
   - BWV 911/1
@@ -907,6 +1209,15 @@ cells:
   - 5/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 3
+  - -7
+  - 5
+  - -7
+  - 6
+  - -8
+  - 9
   count: 1
   works:
   - BWV 911/1
@@ -926,6 +1237,8 @@ cells:
   - 0
   inner_onsets:
   - 1/4
+  inner_steps:
+  - -2
   count: 1
   works:
   - BWV 911/1
@@ -945,34 +1258,11 @@ cells:
   - 0
   inner_onsets:
   - 1/4
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 916/2
-- top_onsets:
-  - '0'
-  - 1/8
-  - 1/4
-  - 3/8
-  top_steps:
-  - 0
-  - 2
-  - 2
-  - 1
-  bass_onsets:
-  - '0'
-  - 1/4
-  - 3/8
-  bass_steps:
-  - 0
-  - 3
-  - 2
-  inner_onsets:
-  - '0'
-  - 1/8
-  - 3/8
-  count: 1
-  works:
-  - BWV 911/1
 - top_onsets:
   - '0'
   - 1/8
@@ -995,6 +1285,10 @@ cells:
   - '0'
   - 1/8
   - 3/8
+  inner_steps:
+  - 0
+  - 6
+  - -3
   count: 1
   works:
   - BWV 911/1
@@ -1022,6 +1316,10 @@ cells:
   - '0'
   - 1/8
   - 3/8
+  inner_steps:
+  - 0
+  - -2
+  - 6
   count: 1
   works:
   - BWV 911/1
@@ -1048,6 +1346,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 2
   count: 1
   works:
   - BWV 911/1
@@ -1076,6 +1377,9 @@ cells:
   inner_onsets:
   - 1/4
   - 3/8
+  inner_steps:
+  - -1
+  - -4
   count: 1
   works:
   - BWV 911/1
@@ -1106,6 +1410,11 @@ cells:
   - 1/8
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - -1
+  - 3
+  - -8
   count: 1
   works:
   - BWV 911/1
@@ -1136,6 +1445,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - 5
   count: 1
   works:
   - BWV 911/1
@@ -1167,32 +1479,67 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - -2
+  - -1
+  - 1
+  - 2
   count: 1
   works:
   - BWV 911/1
 - top_onsets:
   - '0'
   - 1/8
-  - 3/16
   - 1/4
+  - 9/32
+  - 5/16
+  - 3/8
   top_steps:
   - 0
+  - 4
+  - 5
+  - -2
   - 2
-  - -3
+  - 0
+  bass_onsets:
+  - '0'
+  - 3/8
+  bass_steps:
+  - 0
+  - 12
+  inner_onsets:
+  - 3/8
+  inner_steps:
+  - 0
+  count: 1
+  works:
+  - BWV 915/2
+- top_onsets:
+  - '0'
+  - 1/8
+  - 1/4
+  - 9/32
+  - 5/16
+  - 3/8
+  - 7/16
+  top_steps:
+  - 0
+  - 7
   - 1
+  - -1
+  - 1
+  - 2
+  - -5
   bass_onsets:
   - '0'
   bass_steps:
   - 0
-  inner_onsets:
-  - '0'
-  - 1/8
-  - 1/4
-  - 3/8
-  - 7/16
+  inner_onsets: []
+  inner_steps: []
   count: 1
   works:
-  - BWV 910/1
+  - BWV 915/2
 - top_onsets:
   - '0'
   - 1/8
@@ -1212,6 +1559,9 @@ cells:
   inner_onsets:
   - 1/4
   - 3/8
+  inner_steps:
+  - -1
+  - 8
   count: 1
   works:
   - BWV 916/2
@@ -1237,6 +1587,8 @@ cells:
   - 5
   inner_onsets:
   - 3/8
+  inner_steps:
+  - -2
   count: 1
   works:
   - BWV 916/2
@@ -1265,6 +1617,11 @@ cells:
   - 1/8
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - -7
+  - 2
+  - 2
   count: 1
   works:
   - BWV 911/1
@@ -1294,6 +1651,12 @@ cells:
   - 3/16
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - 2
+  - -9
+  - 0
+  - -1
   count: 1
   works:
   - BWV 916/2
@@ -1317,6 +1680,8 @@ cells:
   - 0
   inner_onsets:
   - '0'
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 915/2
@@ -1340,6 +1705,8 @@ cells:
   - 0
   inner_onsets:
   - '0'
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 915/2
@@ -1368,9 +1735,45 @@ cells:
   - 1/8
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - -4
+  - -2
+  - 1
   count: 1
   works:
   - BWV 911/1
+- top_onsets:
+  - '0'
+  - 1/8
+  - 3/16
+  - 7/32
+  - 1/4
+  - 5/16
+  - 3/8
+  - 7/16
+  top_steps:
+  - 0
+  - 2
+  - -2
+  - 2
+  - 1
+  - 4
+  - -2
+  - -5
+  bass_onsets:
+  - '0'
+  - 1/4
+  bass_steps:
+  - 0
+  - 1
+  inner_onsets:
+  - 1/4
+  inner_steps:
+  - 0
+  count: 1
+  works:
+  - BWV 916/2
 - top_onsets:
   - '0'
   - 1/8
@@ -1388,9 +1791,92 @@ cells:
   - 0
   - -3
   inner_onsets: []
+  inner_steps: []
   count: 1
   works:
   - BWV 910/1
+- top_onsets:
+  - '0'
+  - 1/8
+  - 5/16
+  - 3/8
+  - 7/16
+  top_steps:
+  - 0
+  - -2
+  - -1
+  - 1
+  - 2
+  bass_onsets:
+  - 1/4
+  bass_steps:
+  - -12
+  inner_onsets:
+  - '0'
+  - 1/16
+  - 3/32
+  - 1/8
+  - 3/16
+  - 1/4
+  - 3/8
+  inner_steps:
+  - 0
+  - -2
+  - 2
+  - -2
+  - -2
+  - -2
+  - -5
+  count: 1
+  works:
+  - BWV 911/1
+- top_onsets:
+  - '0'
+  - 1/8
+  - 5/32
+  - 3/16
+  - 7/32
+  - 1/4
+  - 5/16
+  - 3/8
+  - 7/16
+  top_steps:
+  - 0
+  - -5
+  - 2
+  - 2
+  - 2
+  - 1
+  - -5
+  - 7
+  - -7
+  bass_onsets:
+  - '0'
+  - 1/32
+  - 1/16
+  - 3/32
+  - 1/8
+  - 3/16
+  - 1/4
+  - 5/16
+  - 3/8
+  - 7/16
+  bass_steps:
+  - 0
+  - 5
+  - 2
+  - 1
+  - 2
+  - -10
+  - 8
+  - 2
+  - -2
+  - -1
+  inner_onsets: []
+  inner_steps: []
+  count: 1
+  works:
+  - BWV 911/1
 - top_onsets:
   - '0'
   - 3/16
@@ -1416,33 +1902,72 @@ cells:
   - 5/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 1
+  - -10
+  - 9
   count: 1
   works:
   - BWV 911/1
 - top_onsets:
   - '0'
+  - 3/16
+  - 1/4
+  - 5/16
   - 3/8
+  - 7/16
+  - 15/32
   top_steps:
   - 0
   - -2
+  - -2
+  - -1
+  - -2
+  - -2
+  - -1
   bass_onsets:
   - '0'
-  - 1/8
   - 1/4
-  - 3/8
   bass_steps:
   - 0
-  - 10
+  - -3
+  inner_onsets:
+  - '0'
+  - 3/8
+  inner_steps:
+  - 0
+  - -7
+  count: 1
+  works:
+  - BWV 910/1
+- top_onsets:
+  - '0'
+  - 3/16
+  - 7/32
+  - 1/4
+  - 9/32
+  top_steps:
+  - 0
   - 2
-  - -2
+  - 2
+  - 0
+  - -6
+  bass_onsets:
+  - '0'
+  bass_steps:
+  - 0
   inner_onsets:
   - '0'
   - 1/8
   - 1/4
-  - 3/8
+  inner_steps:
+  - 0
+  - -2
+  - -1
   count: 1
   works:
-  - BWV 911/1
+  - BWV 910/1
 - top_onsets:
   - '0'
   - 3/8
@@ -1458,6 +1983,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - -9
+  - 7
   count: 1
   works:
   - BWV 910/1
@@ -1480,6 +2008,11 @@ cells:
   - 1/8
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - 3
+  - -1
+  - -2
   count: 1
   works:
   - BWV 916/2
@@ -1498,6 +2031,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/8
+  inner_steps:
+  - 0
+  - -6
   count: 1
   works:
   - BWV 916/2
@@ -1518,6 +2054,11 @@ cells:
   - 1/8
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - 3
+  - -1
+  - -2
   count: 1
   works:
   - BWV 916/2
@@ -1541,6 +2082,12 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 1
+  - 2
+  - -2
+  - -1
   count: 1
   works:
   - BWV 911/1
@@ -1561,6 +2108,9 @@ cells:
   inner_onsets:
   - '0'
   - 3/8
+  inner_steps:
+  - 0
+  - 0
   count: 1
   works:
   - BWV 916/2
@@ -1580,6 +2130,8 @@ cells:
   - -1
   inner_onsets:
   - '0'
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 910/1
@@ -1603,6 +2155,8 @@ cells:
   - -3
   inner_onsets:
   - '0'
+  inner_steps:
+  - 0
   count: 1
   works:
   - BWV 916/2
@@ -1623,6 +2177,11 @@ cells:
   - 1/8
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - 11
+  - -2
+  - -2
   count: 1
   works:
   - BWV 911/1
@@ -1644,9 +2203,38 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 1
+  - -7
+  - -2
+  - -1
   count: 1
   works:
   - BWV 911/1
+- top_onsets:
+  - 1/8
+  - 1/4
+  - 3/8
+  top_steps:
+  - 9
+  - 2
+  - 1
+  bass_onsets:
+  - '0'
+  bass_steps:
+  - 0
+  inner_onsets:
+  - '0'
+  - 1/32
+  - 1/16
+  inner_steps:
+  - 0
+  - -1
+  - 1
+  count: 1
+  works:
+  - BWV 915/2
 - top_onsets:
   - 1/8
   - 1/4
@@ -1664,6 +2252,9 @@ cells:
   inner_onsets:
   - '0'
   - 1/4
+  inner_steps:
+  - 0
+  - -3
   count: 1
   works:
   - BWV 916/2
@@ -1688,6 +2279,13 @@ cells:
   - 3/16
   - 1/4
   - 3/8
+  inner_steps:
+  - 0
+  - -1
+  - 1
+  - -3
+  - 2
+  - -7
   count: 1
   works:
   - BWV 910/1
@@ -1709,6 +2307,12 @@ cells:
   - 5/16
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - -7
+  - 10
+  - -1
+  - -2
   count: 1
   works:
   - BWV 916/2
@@ -1730,6 +2334,51 @@ cells:
   - 1/4
   - 3/8
   - 7/16
+  inner_steps:
+  - 0
+  - 1
+  - 2
+  - -2
+  - -1
+  count: 1
+  works:
+  - BWV 911/1
+- top_onsets:
+  - 1/8
+  - 3/16
+  - 1/4
+  - 5/16
+  - 11/32
+  - 3/8
+  - 7/16
+  - 15/32
+  top_steps:
+  - -2
+  - -2
+  - 2
+  - 2
+  - 1
+  - -6
+  - 1
+  - -3
+  bass_onsets:
+  - '0'
+  - 3/8
+  bass_steps:
+  - 0
+  - -3
+  inner_onsets:
+  - '0'
+  - 1/8
+  - 3/16
+  - 1/4
+  - 3/8
+  inner_steps:
+  - 0
+  - -1
+  - -2
+  - 5
+  - -2
   count: 1
   works:
   - BWV 911/1
@@ -1752,6 +2401,11 @@ cells:
   - 3/16
   - 1/4
   - 7/16
+  inner_steps:
+  - 0
+  - -2
+  - -2
+  - -5
   count: 1
   works:
   - BWV 916/2

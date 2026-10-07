@@ -1,16 +1,20 @@
-"""The Adagio body's IDEAS (docs/Tier3_Design/toccata.md S6i.2-S6i.3; the operator, 2026-10-07: *"make an idea, develop
-it for maybe 10 bars. then a completely new idea. use memory to borrow snippets from previous ideas"*).
+"""The Adagio body's IDEAS (docs/Tier3_Design/toccata.md S6k.5; the operator, 2026-10-07: *"toccatas are for showing
+off ... rhythm should speed up and slow down at each idea"*, *"the most important thing is variety"*, *"in a toccata,
+anything goes, let rip"*; earlier the same day, *"use memory to borrow snippets from previous ideas"*).
 
-- **Ideas.** The body is cut into `max(2, round(bars / IDEA_BARS))` ideas of near-equal length, each boundary snapped to a
-  key area's first bar within `_SNAP` bars of it. Each idea takes one CELL whole (`planner.cell_rows`), drawn on its own
-  salt weighted by how often Bach writes it. A new idea is completely NEW: its rhythm (its two lines' onsets) is no
-  earlier idea's, and its figured line (top or bass) is the other one from the idea before, wherever the vocabulary
-  allows.
-- **Development** (half bar by half bar, never a literal restatement): a four-bar CYCLE (`_cycle`) of the cell, its
-  ANSWER (the top's line and the bass's swapped, 913 handing its figure to the bass), the answer INVERTED and the cell
-  FRAGMENTED, each bar ordering them anew; on the idea's last bar, cell and answer both fragmented.
-- **Memory.** In every idea after the first, an earlier idea's WHOLE cell takes the second half of the idea's third bar
-  and of the bar two before its end: the latest idea first, then the first.
+- **The chain.** The body is a chain of ideas of `_LENGTHS` bars each (a HEAVY one `_HEAVY_BARS`: S6k.6), drawn on its
+  own salt and cut at every key area's first bar: an idea never crosses an area's seam (Bach's stretch of one texture
+  and speed lasts 1-2 bars, S6k.1).
+- **The kind** (`planner.idea_kinds`): none of the last `_RECENT` kinds, and at another SPEED than the idea before
+  (Bach changes speed between stretches in 0.80-0.93, S6k.1 rule 1); the kinds weigh equal (*"anything goes"*); a kind
+  with no cell at its speed is never drawn.
+- **Memory.** A kind's RETURN replays its first idea's cell and variant (his *"borrow snippets"*).
+- **The device** (`planner.rhythm_devices`): one per idea, never the previous idea's, drawn among those that apply to
+  its cell. BROADENED broadens the idea's last half bar (a written-out ritardando); any other device re-times every
+  half bar of the idea where it applies.
+- **Development** (`_role`): a three-bar CYCLE -- the cell and its answer; the variant and its answer; the inverted
+  answer and the cell -- each half bar under the idea's device; the idea's last half bar FRAGMENTED (BROADENED where
+  that is the device).
 
 A pure function of the draw (A005): the plan reads it once.
 """
@@ -20,80 +24,99 @@ import random
 from dataclasses import dataclass
 
 from planner.cell_rows import CellRow
+from planner.idea_kinds import HEAVY, KINDS, SPEEDS, kind_cells
+from planner.rhythm_devices import BROADENED, DEVICES, PLAIN, apply
 
-IDEA_BARS: int = 10             # his "maybe 10 bars"
-_SNAP: int = 2                  # a boundary moves this far at most to meet a key area's first bar
 _IDEA_SALT: int = 0x1DEA        # the ideas' stream (separate from every other plan draw)
-_QUOTE_BAR: int = 2             # the idea's third bar (0-based) quotes the latest idea
-_QUOTE_FROM_END: int = 3        # ... and the bar two before its last quotes the first
+_LENGTHS: tuple[int, ...] = (1, 2, 3)   # an idea's bars: his "a few bars", Bach's 1-2 (S6k.1 rule 2)
+_HEAVY_BARS: int = 1            # struck chords interject, never settle: his "lighter, less plodding" (S6k.6)
+_RECENT: int = 2                # an idea's kind is none of this many before it
 
 
 @dataclass(frozen=True)
 class Idea:
     start_bar: int
     bars: int
+    kind: str                       # `planner.idea_kinds.KINDS`
+    device: str                     # `planner.rhythm_devices.DEVICES`
     cell: CellRow
+    variant: CellRow                # the cycle's second cell: the kind's speed, other figured onsets where any
 
 
 @dataclass(frozen=True)
 class Role:
     """What one half bar plays: its cell as sounded, and how it came to be (for the trace)."""
     cell: CellRow
-    kind: str                   # cell | answer | fragment | quote
+    kind: str                   # cell | answer | variant | fragment | broadened | held
 
 
-def _bounds(*, start: int, bars: int, area_starts: tuple[int, ...]) -> list[int]:
-    n: int = max(2, round(bars / IDEA_BARS))
-    out: list[int] = [start]
-    for i in range(1, n):
-        ideal: int = start + round(i * bars / n)
-        near = [a for a in area_starts if abs(a - ideal) <= _SNAP and out[-1] < a < start + bars]
-        out.append(min(near, key=lambda a: (abs(a - ideal), a)) if near else ideal)
-    return out + [start + bars]
+def _kind(*, cells: tuple[CellRow, ...], ideas: list[Idea], rng: random.Random) -> str:
+    recent = {i.kind for i in ideas[-_RECENT:]}
+    pool = [k for k in KINDS if k not in recent and kind_cells(cells, k)
+            and (not ideas or SPEEDS[k] != SPEEDS[ideas[-1].kind])]
+    assert pool, f"no idea kind is drawable after {[i.kind for i in ideas[-_RECENT:]]}: the vocabulary lacks speeds"
+    return rng.choice(pool)
 
 
-def _draw(*, cells: tuple[CellRow, ...], ideas: list[Idea], rng: random.Random) -> CellRow:
-    used = {i.cell.rhythm for i in ideas}
-    fresh = [c for c in cells if c.rhythm not in used] or list(cells)
-    other = [c for c in fresh if not ideas or c.figured != ideas[-1].cell.figured] or fresh
-    return rng.choices(other, weights=[c.count for c in other])[0]
+def _cells(*, cells: tuple[CellRow, ...], kind: str, ideas: list[Idea],
+           rng: random.Random) -> tuple[CellRow, CellRow]:
+    """The idea's cell and variant: its kind's first idea's where it returns (memory), else drawn by Bach's counts."""
+    first = next((i for i in ideas if i.kind == kind), None)
+    if first is not None:
+        return first.cell, first.variant
+    pool = kind_cells(cells, kind)
+    cell = rng.choices(pool, weights=[c.count for c in pool])[0]
+    others = [c for c in pool if c.figure_onsets != cell.figure_onsets] or [c for c in pool if c != cell] or [cell]
+    return cell, rng.choices(others, weights=[c.count for c in others])[0]
+
+
+def _device(*, cell: CellRow, ideas: list[Idea], rng: random.Random) -> str:
+    prev = ideas[-1].device if ideas else None
+    pool = [d for d in DEVICES if d != prev and apply(d, cell) is not None]
+    return rng.choice(pool or [PLAIN])
 
 
 def plan_ideas(*, cells: tuple[CellRow, ...], start: int, bars: int, area_starts: tuple[int, ...],
                seed: int) -> tuple[Idea, ...]:
     """The body's ideas over bars *start*.. (module docstring)."""
-    assert cells and bars >= 2, f"the body's {bars} bars need two or more, and the vocabulary cells"
+    assert cells and bars >= 1, f"the body's {bars} bars need one or more, and the vocabulary cells"
     rng = random.Random(seed + _IDEA_SALT)
-    bounds: list[int] = _bounds(start=start, bars=bars, area_starts=area_starts)
     ideas: list[Idea] = []
-    for a, b in zip(bounds, bounds[1:]):
-        ideas.append(Idea(start_bar=a, bars=b - a, cell=_draw(cells=cells, ideas=ideas, rng=rng)))
+    at: int = start
+    for seam in sorted({a for a in area_starts if start < a < start + bars} | {start + bars}):
+        while at < seam:
+            kind: str = _kind(cells=cells, ideas=ideas, rng=rng)
+            n: int = min(seam - at, _HEAVY_BARS if kind == HEAVY else rng.choice(_LENGTHS))
+            cell, variant = _cells(cells=cells, kind=kind, ideas=ideas, rng=rng)
+            ideas.append(Idea(start_bar=at, bars=n, kind=kind, device=_device(cell=cell, ideas=ideas, rng=rng),
+                              cell=cell, variant=variant))
+            at += n
     return tuple(ideas)
 
 
-def _cycle(cell: CellRow, *, bar: int, half: int) -> Role:
-    """The development's four-bar CYCLE (S6i.3, after the first compose: a cell and its answer every bar renewed the
-    top's rhythm in 0.46 of bars against Bach's 0.69-1.00): each bar orders the idea's material differently, so its
-    rhythm is new while its material is the idea's -- the cell and its answer; the inverted answer and the cell; the
-    cell and its fragment; the answer and its inversion."""
-    answer, inverted = cell.answered(inverted=False), cell.answered(inverted=True)
+def _cycle(idea: Idea, *, bar: int, half: int) -> Role:
+    """The development's three-bar CYCLE (module docstring)."""
+    cell = idea.cell
     order: tuple[tuple[Role, Role], ...] = (
-        (Role(cell, "cell"), Role(answer, "answer")), (Role(inverted, "answer"), Role(cell, "cell")),
-        (Role(cell, "cell"), Role(cell.fragment(), "fragment")), (Role(answer, "answer"), Role(inverted, "answer")))
+        (Role(cell, "cell"), Role(cell.answered(inverted=False), "answer")),
+        (Role(idea.variant, "variant"), Role(idea.variant.answered(inverted=False), "answer")),
+        (Role(cell.answered(inverted=True), "answer"), Role(cell, "cell")))
     return order[bar % len(order)][half]  # lawcheck: L028 the cycle's bar
 
 
-def _role(ideas: tuple[Idea, ...], *, k: int, j: int) -> Role:
-    idea: Idea = ideas[k]
+def _role(idea: Idea, *, j: int) -> Role:
     bar: int = j // 2  # lawcheck: L028 a half-bar index halved is its bar's index
     half: int = j % 2  # lawcheck: L028 a half bar's place in its bar
-    if bar == idea.bars - 1:
-        return Role(idea.cell.fragment() if half == 0 else idea.cell.answered(inverted=False).fragment(), "fragment")
-    if half and k and bar in (_QUOTE_BAR, idea.bars - _QUOTE_FROM_END):
-        return Role(ideas[k - 1].cell if bar == _QUOTE_BAR else ideas[0].cell, "quote")
-    return _cycle(idea.cell, bar=bar, half=half)
+    base: Role = _cycle(idea, bar=bar, half=half)
+    if j < 2 * idea.bars - 1:
+        done = None if idea.device == BROADENED else apply(idea.device, base.cell)
+        return Role(done or base.cell, base.kind)
+    broad = apply(BROADENED, base.cell) if idea.device == BROADENED else None
+    if broad is not None:
+        return Role(broad, "broadened")
+    return Role((apply(idea.device, base.cell) or base.cell).fragment(), "fragment")
 
 
 def roles(ideas: tuple[Idea, ...]) -> tuple[Role, ...]:
     """One role a half bar, in order over the ideas (module docstring)."""
-    return tuple(_role(ideas, k=k, j=j) for k, idea in enumerate(ideas) for j in range(2 * idea.bars))
+    return tuple(_role(idea, j=j) for idea in ideas for j in range(2 * idea.bars))

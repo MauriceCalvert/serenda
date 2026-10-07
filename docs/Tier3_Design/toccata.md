@@ -2238,6 +2238,448 @@ Gm/1005. Bob's one open question on Dm/1002 is whether the render cuts a held no
 Single-seed FLAWs logged, not chased: C/1000's opening arpeggio peaking on the leading note (b1); Gm/1005's dominant
 let down into iv at b25-26 (the approach into the close); Dm/1002's chorale caving in at b6-7 (the opening).
 
+## 6j. T2, the next round: ideas new in their rate, inner parts that walk (2026-10-07)
+
+His word: *"yes commit, then start the next round"*, the round S6i.6 names: causes 1-3.
+
+### 6j.1 The study
+
+Reproduce: `tools\toccata_t2_study.py ideas|inner --db <canonical.db>`, and `ideas|inner --note <piece.note> --bars
+lo-hi` for a composed body. The main checkout's `canonical.db` is older than the 915 fix, so this was read from
+`serenda-wt\toccata\corpus\canonical.db` (S6h.1).
+
+- **`ideas`:** runs of half bars whose FIGURED line (the busier of top and bass, three notes or more) keeps one rhythm,
+  in whichever line, so an answer continues a run. Each run carries its note count and its SURFACE RATE (the figured
+  line's fastest value).
+- **`inner`:** each INNER attack (neither top nor bass at its onset), read as a move from the nearest inner note
+  sounding just before it:
+  - RE-STRIKE (the same pitch), STEP (one or two semitones) or LEAP;
+  - half bars with an inner line (three or more inner attacks);
+  - inner attacks on a pitch the top line attacks in the same half bar (KEY), and above the top line's lowest note
+    there (OVER).
+
+| | longest one-rhythm run (half bars) | rate changes between runs | inner: re-strike / step / leap | KEY | OVER |
+|---|---|---|---|---|---|
+| 910/1 | -- (none of 2+) | -- | 0.13 / 0.66 / 0.16 | 0.03 | 0.03 |
+| 911/1 | 2 | 3/4 | 0.11 / 0.61 / 0.20 | 0.10 | 0.04 |
+| 913/3 | 4 | 1/1 | 0.28 / 0.18 / 0.17 (0.37 new) | 0.18 | 0.25 |
+| 914/3 | 7 | 0/4 (one rate; counts 5, 8, 8, 6, 6) | sparse (1.1 a half bar) | 0.12 | 0.49 |
+| 915/2 | 5 | 1/2 | 0.15 / 0.41 / 0.18 | 0.21 | 0.12 |
+| 916/2 | 2 | 2/2 | 0.02 / 0.66 / 0.25 | 0.01 | 0.01 |
+| ours, C/1000 | 5 | 1/4 | **0.74** / 0.15 / 0.09 | 0.02 | 0.00 |
+| ours, Dm/1002 | 7 | 2/4 | **0.63** / 0.18 / 0.17 | 0.13 | 0.00 |
+| ours, Gm/1005 | **12** | 0/3 | **0.44** / 0.29 / 0.25 | 0.00 | 0.00 |
+| ours, D/1004 | 5 | 0/5 | **0.47** / 0.37 / 0.14 | 0.14 | 0.00 |
+
+The vocabulary (`t2.yaml`, 67 cells) holds two rates: 32 cells at the eighth, 35 at the sixteenth.
+
+**Rules, n/n:**
+1. **Bach's inner parts STEP** (the chordal rows 910, 911, 916: step 0.61-0.66, re-strike 0.02-0.13, 3/3). Ours
+   re-strike: 0.44-0.74 of inner attacks. That is the alto pulsing a held key (S6i.3: *"the alto re-strikes at the
+   cell's inner onsets"*).
+2. **An inner note on a top-line key is Bach's too** (KEY 0.01-0.21 in 7/7; ours 0.00-0.14). So cause 3 is not that the
+   keys meet. It is that ours meet by HAMMERING: a re-struck alto holds the key for a whole half bar while the top
+   passes through it (D/1004 b23: D5 struck four times). A stepping inner part meets the top for an eighth.
+3. **Bach's surface rate changes from one figured stretch to the next in 7/13** (5/7 Adagios hold two rates or more:
+   911 eighths, sixteenths, 32nds; 913 eighths then sixteenths; 916 eighths, sixteenths, eighths), and the note count
+   in 9/13. One of the two changes in 10/13. Ours keep the eighth across both ideas in 3/4 bodies.
+4. **Bach holds one figured rhythm 2-7 half bars at most** (n/n where a run exists). Ours hold one for up to 12: the
+   cycle's cell, answer and inverted answer share their onsets (the answer swaps the LINES, not the rhythm).
+
+### 6j.2 The design
+
+**Ideas** (`planner/idea_plan.py`, `planner/cell_rows.py`), rules 3-4:
+- An idea is a cell and its RATE (the figured line's fastest value, `CellRow.rate`).
+- **A NEW idea:**
+  - its figured line's onsets are no earlier idea's, in EITHER line: new under the answer;
+  - its RATE differs from the idea before's, where the vocabulary allows (two rates: always).
+  - This replaces "the other figured line from the idea before", which the answer already plays.
+- **Development: a VARIANT.** Each idea draws a second cell on its own salt, at the idea's rate and with other figured
+  onsets: 914's one rate in counts 5, 8 and 6. The four-bar cycle becomes:
+  - cell and answer;
+  - inverted answer and cell;
+  - variant and the variant's answer;
+  - fragment and inverted answer.
+  This bounds one rhythm to 5 half bars (rule 4), against 7 in a cycle now. The idea's last bar (fragments) and the
+  memory quotes are unchanged.
+
+**Inner parts walk** (`planner/chordal_lines.py`, `planner/chordal_suspend.py`, `planner/chordal_heads.py`), rules
+1-2:
+- **The WALKER.** In each half bar ONE inner part plays the cell's inner onsets: the alto on even half bars, the
+  tenor on odd. The other inner part holds. Bach's inner parts are not separable in the corpus (S8: actuators are not
+  voices), so which part walks is not measured. Alternation gives each inner part a line (Bob: *"tracks 1 and 2 never
+  lead"*).
+- **The walk** is a LINE from the walker's head, realised like any cell line (`chordal_figure.line_notes`). It takes
+  one step (a diatonic second) at each inner onset, in one of three shapes:
+  - UP;
+  - DOWN;
+  - NEIGHBOUR: away and back, alternately.
+
+  The shape is a CHOICE at the strike, ranked by its cost, with the checker's warnings among them. So a walk that would
+  pass through the top line's key, or cross it, ranks below one that keeps clear, never vetoed (§ *Out of the rut*).
+- **The walk's hard rules** are the top line's (S6i.5):
+  - no wrong note: steps never trip `unresolved`;
+  - a dissonant LAST note must be `resolvable`, and the walker's next head is then held to a step from it (the top's
+    `_resolves`, made general to the part that walked);
+  - range, an ERROR, stays hard.
+- **A walker is not `free`.** It suspends only in a half bar where it does not walk. The holding inner part may suspend
+  as now.
+- **Costs unchanged.** The next head continuing the walk is the existing inner `moves` cost: its previous pitch is the
+  walk's last note.
+
+**Unchanged:**
+- T1's opening;
+- the key tour, the bass line, the top's line and its rules;
+- the suspension rule;
+- the approach and the close;
+- the search: greedy by whole cost past its budget (S6i.6).
+
+### 6j.3 What this does not address (named, not hidden)
+
+- Which inner part walks is an alternation, not a measurement.
+- The walk is stepwise only: Bach's inner leaps (0.16-0.25) are left to the heads.
+- 32nd-grid and triplet cells (915's 1/48), and 3/2.
+- D/1004's held fallbacks (5 half bars) and its slowness: a fallback re-runs the whole search.
+
+### 6j.4 Prediction (the same four, one compose: C/1000, D/1004 `--affect Majestaet`; Dm/1002, Gm/1005)
+
+- **Inner moves** (`inner --note`): re-strike at most 0.20 (now 0.44-0.74), step at least 0.50 (Bach 0.61-0.66).
+- **Ideas** (`ideas --note`):
+  - every body's two ideas at different rates (1/8 and 1/16);
+  - the longest one-rhythm run at most 7 half bars (Gm/1005 now 12);
+  - a rate change between runs in at least a third of transitions (Bach 7/13).
+- **The rhythm** (`rhythm --note`): TOGETHER and ALONE stay in S6i.4's bands; new top rhythm at least 0.7.
+- **Checker errors 0.** Warnings may rise or fall (a walking part meets more neighbours than a held one); they are
+  priced, and Bob grades what is heard.
+- **D/1004 b22-23:** the alto no longer hammers D5. Whether the top still dips under a walker is the search's ranking,
+  so this is not promised.
+- **Must not appear:**
+  - an inner note entered and left by skip as a dissonance;
+  - a held note across a span seam;
+  - a strike longer than a half bar.
+- **Hard stops** (`way_of_working.md`).
+
+### 6j.5 The critique (one round, one critic: two FATALs, six MAJORs), folded
+
+Where this section and 6j.2-6j.4 differ, this one governs.
+
+**The new readings it asked for** (`inner` now splits AT the strike from BETWEEN strikes, and reads each half bar's
+INNER LINE: one inner attack an onset, chained by pitch, `_inner_line`):
+
+| | between strikes: re-strike / step / leap | at the strike: re-strike | inner line between strikes: steps 0 / 1-2 / 3-4 / 5+ | span (median) |
+|---|---|---|---|---|
+| 910/1 | 0.08 / 0.44 / 0.12 | 0.04 | 0.05 / 0.65 / 0.14 / 0.17 | 4 |
+| 911/1 | 0.09 / 0.41 / 0.17 | 0.02 | 0.14 / 0.49 / 0.09 / 0.29 | 5 |
+| 916/2 | 0.02 / 0.38 / 0.21 | 0.01 | 0.06 / 0.56 / 0.21 / 0.17 | 4 |
+| 913/3 | 0.05 / 0.02 / 0.14 | 0.23 | 0.43 / 0.15 / 0.28 / 0.13 | 1 |
+| ours (4 bodies) | 0.31-0.65 / 0.00-0.12 / 0.00-0.02 | 0.09-0.18 | **0.71-0.99** / 0.00-0.12 / 0.00-0.15 / 0.00-0.07 | 0 |
+
+The cell vocabulary's rate read over ALL its onsets (the critique's M4: the inner onsets count) is 19 cells at the
+eighth and 48 at the sixteenth: still two rates.
+
+**F1 (cause 3 was re-defined, not fixed).** KEY counts a pitch the top attacks anywhere in the half bar, not two notes
+sounding at once, so it cannot see the fault. D/1004's BLOCKER is a CROSSING: the top's line dives under an inner part
+the ranking never compared with it. `_between_lines` and `crossed` read inner HEADS only, and only `_price` saw the
+lines, after the ranking had chosen which six to price. *Folded:*
+- `_between_lines` reads the inner LINES: the walker's every note and the holder's head. Each costs one where it lies
+  at or above the top line's lowest note in the half bar, or at or below the bass line's highest. A crossing is a
+  WARNING kind, so this stays a cost.
+- It is now in `head_cost`, so the RANKING sees a crossing before the six are priced.
+- *Prediction:* D/1004 b22-23's crossing goes. Refuted if the top still sounds under an inner part there.
+
+**F2 (alternation tied unprepared dissonances).** *Folded:*
+- **A suspension is PREPARED:** `suspension_option` holds `prev` only where it is a triad tone of slot k-1. This also
+  closes the latent case in the top, a `free` top after a line that ended on a dissonance.
+- **WHICH inner part walks is a CHOICE** carried in `Step` (`walker`), ranked. The same walker as the half bar before
+  costs one (*"every part gets its turn"*, Bob). Either inner part may then hold and suspend while the other walks.
+  This replaces 6j.2's unmeasured alternation.
+- *Prediction:* each seed's suspensions within ±2 of S6i.6's.
+
+**M1 (the ranking cannot see a walk).** *Folded:*
+- **Filtered before the ranking** in `head_sets`:
+  - the walk stays inside its part's range (`ChordalRequest.inner_ranges`, new);
+  - it holds no wrong note (`unresolved`);
+  - its last note is `resolvable`;
+  - the walker's next head is held to a step from a dissonant last note (`_resolves`, general to the part that walked).
+- **Costed in `head_cost`:** the walk's own line price (a skip onto a non-chord tone, `line_notes`) and F1's
+  line-aware crossing.
+- There are no three shapes, so a head set branches only by its walker (2), never 3 ways.
+
+**M2 (the shapes were invented).** *Folded:* the walk is BACH'S inner line, mined, not a shape.
+- `t2.yaml`'s cells carry `inner_steps` (the inner line's steps, one an inner onset; `mine_toccata_adagios.py`
+  re-run).
+- The walker realises them by their exact intervals from its head (`line_notes`), as the top and the bass are.
+- The answer keeps the inner line in place (only the outer lines swap). The inverted answer negates its steps, and
+  the fragment cuts it to its first two notes.
+- Re-mined: the rows are unchanged; 4 cells whose inner line leaps past an octave drop out, leaving 63.
+- The vocabulary's inner steps after the downbeat (weighted): 0 in 0.13, 1-2 in 0.46, 3-4 in 0.13, 5+ in 0.28.
+
+**M3 (rule 1 conflated two readings).** *Folded:* the prediction reads BETWEEN strikes, the walker's notes. The
+at-strike re-strike (common tones kept by `_ranked`'s least-motion tie-break) is not this round's: predicted
+unchanged.
+
+**M4 (the rate excluded the inner onsets).** *Folded:* `CellRow.rate` is the fastest inter-onset value over ALL the
+cell's onsets: top, bass and inner.
+
+**M5 (filler is half answered).** *Named:* the walker moves but never carries the figure. Bob may still say *"tracks 1
+and 2 never lead"*, and that is not a refutation. Handing an inner part the figure is a later round.
+
+**M6, the minors, folded:**
+- **The variant takes cycle bar 1**: (cell, answer), (variant, the variant's answer), (inverted answer, cell),
+  (fragment, inverted answer). The quote at bar 2's second half then replaces a `cell`, never the variant.
+- **The variant is new** against its own idea's cell and every earlier idea's.
+- **The walk's onsets exclude 0**: the head is the walker's note at the strike.
+- **Inner ranges** are in the request, filtered before the ranking.
+- **Exactly two inner parts** is asserted (`ChordalRequest`), and `ALTO` gives way to `walker`.
+- **The rate changing at every idea boundary** is the ruling's pick (*"a completely new idea"*), not Bach's ratio (his
+  7/13).
+- **Rule 4 against S6i.3's numbers:** S6i.3 counted a repeat in the top OR the bass (913: 8). 6j counts the FIGURED line
+  in either part (913: 4). Both are kept, each named by its reading.
+
+**The prediction, per seed (governs over 6j.4):**
+
+| | construction checks (must hold) | the claims (refutable) |
+|---|---|---|
+| all four | errors 0; two ideas at different rates; longest one-rhythm run ≤5 half bars; no `unresolved` inner note; no tie across a seam | between-strike inner steps: 0 ≤0.20, 1-2 ≥0.40 (Bach 0.05-0.14 / 0.49-0.65); at-strike re-strike unchanged (±0.05) |
+| C/1000 | -- | Bob: the middle no longer *"treads water"*; the alto's *"drumming"* (b15-23) gone |
+| Dm/1002 | -- | Bob: the b17-24 *"treadmill"* gone; no soprano on the alto's held key (b17, b20-23) |
+| Gm/1005 | the second idea new under the answer (no swapped cell) | Bob: no 12-half-bar plateau; the tenor no longer *"crowds the bass"* through held keys |
+| D/1004 | -- | b22-23: the top no longer under the alto (F1); released if no other BLOCKER |
+
+- **Counts:** fallbacks (half bars held) and `greedy_from` traced per seed; D/1004's 5 fallbacks may fall, since a
+  walker that cannot walk holds as now.
+- **Runtime:** each head set branches by walker (×2), so up to twice S6i.6's.
+- **Warnings:** may rise (a walking part meets more neighbours); they are priced.
+- **Bob may still say the inner parts never lead** (M5).
+
+### 6j.6 Stopped by his ear (2026-10-07)
+
+Two of the four S6j seeds composed (C/1000, Dm/1002: 0 errors, warnings 47 to 24 and 59 to 27). Then he stopped the
+round. His ear on the `_t2i` renders (S6i.6), the pieces S6j only refines:
+- *"nice dirges but poor toccatas, plodding after the intro. toccatas are for showing off. no really new ideas. rhythm
+  should speed up and slow down at each idea (a slow for a few bars, faster for a few, a few sudden unexpected heavy
+  chords, a light sprint, and so on)"*;
+- *"the most important thing is variety"*;
+- *"in a toccata, anything goes, let rip"*;
+- *"some sections should be ferociously difficult to play"*.
+
+S6j's build is kept: it becomes S6k's two chordal kinds. Its measured miss is recorded: between strikes the inner line
+repeats a note 0.47-0.50 of the time against the predicted ≤0.20, because the cells actually drawn carry Bach's own
+re-strikes (911/1's inner `[0, 0]`, 916/2's `[0]`), and suspension preparations add a few.
+
+## 6k. T2 shows off: the body as a chain of short ideas, each a new speed and texture (2026-10-07)
+
+His rulings above are the spec. Variety first; difficulty welcome; the floor is the checker's ERRORs and playability
+(§ *Out of the rut*), nothing else.
+
+### 6k.1 The study: what changes, and how often
+
+Reproduce: `tools\toccata_t2_study.py textures --db <canonical.db>` (every non-fugue section of S2.2 and 903's
+Fantasia, cut at metre changes), and `textures --note <piece.note> --bars lo-hi` for ours.
+
+**The reading.** Each bar is assigned a TEXTURE:
+- HEAVY: a strike of 5+ notes in a bar of 6 strikes or fewer;
+- SPRINT: 8+ strikes over fewer than 2.5 notes sounding, a line alone;
+- RUN: the same over a support;
+- CHORDAL: two strikes of 3+;
+- SLOW: anything else.
+
+Each bar also gets a RATE: the commonest gap between its strikes (attacks within a 64th merge, so a rolled chord in a
+played file is one strike). A RUN of bars is a stretch of one texture at one rate.
+
+| | runs / bars | median run (bars) | rate changes between runs | rates heard |
+|---|---|---|---|---|
+| 910/1 Adagio | 16 / 22 | 1 | 14/15 | 1/4, 1/8, 1/16, 1/32, 1/64 |
+| 911/1 Adagio | 14 / 29 | 2 | 10/13 | 1/8, 1/16, 1/32 |
+| 915/1 Adagio | 12 / 13 | 1 | 10/11 | 1/8, 1/16, 1/32 |
+| 916/2 Adagio | 12 / 24 | 1 | 10/11 | 1/8, 1/16 |
+| 916/1 concerto | 22 / 56 | 1 | 12/21 | 1/8, 1/16, 1/32, 1 |
+| 903/1 Fantasia | 26 / 80 | 2 | 20/25 | 1/16, 3/64, 1/32, 1/64 |
+| 913/3 Adagio | 6 / 25 | 1 | 1/5 | 1/16, 1/32 (one 18-bar RUN) |
+| ours, C/1000 (`_t2i`) | 5 / 27 | 4 | 3/4 | 1/32 (the sweep), then 1/16, 1/8 |
+| ours, Gm/1005 (`_t2i`) | 13 / 27 | 1 | 6/12 | 1/32, then 1/8, 1/16 |
+
+**Rules, n/n:**
+1. **Bach changes speed from one stretch to the next almost every time:** 10/11 to 14/15 in the free Adagios (910,
+   911, 915/1, 916/2), 20/25 in 903. 913/3 is the exception (one 18-bar run).
+2. **A stretch lasts 1-2 bars (median), 6/7.**
+3. **Four or five speeds per section,** from the quarter to the 64th. A flourish of one bar at 1/32 or 1/64 between
+   slower bars is 910's and 911's.
+4. **HEAVY chords are rare in his toccata sections** (one bar, 915/2's end). 903's chords are rolled, read as runs in
+   a played file. His "sudden heavy chords" is the operator's ask; the study gives no vocabulary for it, so it is
+   stage 2's design.
+
+Ours plods because the body is ONE texture: C/1000 holds 13 bars at the sixteenth, and the rate never leaves the eighth
+and sixteenth.
+
+### 6k.2 The design (stage 1: the kinds the engine already plays)
+
+**The body is a CHAIN OF IDEAS** after T1's opening, up to the approach and the close:
+- Each idea is 1-3 bars (rule 2; his *"a few bars"*), cut inside the key areas: an idea never crosses an area's seam.
+- Each idea is a KIND at its own SPEED.
+- Five kinds, each played by a span family that exists:
+
+| kind | family | speed | what it is |
+|---|---|---|---|
+| SLOW | CHORDAL (S6i, S6j) | cells at the 1/8 rate | chords, one part moving at a time, inner parts walking |
+| FIGURE | CHORDAL | cells at the 1/16 rate | the same, busier |
+| RUN | STRUCK_SUPPORT (T1, the approach's) | runner in 16ths | a line over struck chords |
+| RACE | STRUCK_SUPPORT | runner in 32nds | the ferocious one: 32 notes a bar over the chords |
+| SPRINT | SWEEP (T1's free line) | 32nds, 2+ bars | a line alone across the keyboard, landing in the next idea's bass |
+
+**The draw** (on its own salt, A005):
+- the next idea's kind differs from the last two kinds (variety);
+- its speed differs from the last idea's (rule 1);
+- lengths are drawn from 1-3 bars; a SPRINT takes 2+ (a sweep holds two harmonies or more);
+- the kinds are weighted equal: no corpus share is the target (*"anything goes"*).
+
+**The parts chain:** each idea's plan starts where the one before ends.
+- The chordal plans read `before` and `context` from the idea before.
+- The support plans read `near` and `before`/`context`, as the approach reads the body's end.
+- A SPRINT's landing target is the next idea's first bass, as the opening's sweep lands on the support's.
+
+**Unchanged:**
+- T1's opening;
+- the key tour (areas, journey, roots) and the harmony;
+- the approach and the close;
+- every hard rule of S6i.5, S6j.5 and the support's own.
+
+### 6k.3 Stage 2 (named, not built here)
+
+- **HEAVY:** sudden thick chords, both hands, 5-7 notes, struck with rests or held, on a surprising harmony.
+- **Two-hand ferocity:** both hands running in 32nds, in tenths or contrary motion.
+- **The 903 recitative:** a declamatory line with rests over sparse chords, chromatic harmony.
+
+### 6k.4 Prediction (stage 1; C/1000, D/1004 `--affect Majestaet`; Dm/1002, Gm/1005)
+
+- **`textures --note` on the body:**
+  - runs of median 1-2 bars;
+  - rate changes between runs ≥0.8;
+  - 3+ speeds per body (1/8, 1/16, 1/32);
+  - no run longer than 3 bars, a SPRINT's excepted.
+- **Checker errors 0.** Warnings may rise: more seams between plans.
+- **Bob:** no BLOCKER expected from the kinds themselves, each released before in its own place. The new risk is the
+  SEAMS between ideas (a part jumping where one plan hands to the next); a seam fault Bob names is a BLOCKER to fix by
+  its cause.
+- **Hard stops** (`way_of_working.md`).
+
+### 6k.5 The critique (one FATAL, eight MAJORs), his devices and rulings, and the design that governs
+
+**The critique** read 6k.2's chain of SPANS (sweeps, struck supports and chordal plans handing over mid-body):
+- **F1 (FATAL):** a mid-body SPRINT cannot land. The sweep's landing note must lie on its ladder a semitone under the
+  next idea's first bass, which only the opening's fixed V-then-I roots guarantee; a support after it strikes the HOME
+  tonic.
+- **M1:** stage 1 plays nothing the piece has not played.
+- **M2:** a 32nd runner over a support circles inside a sixth, and its search refuses past its budget.
+- **M3:** ideas of 1-3 bars collapse into fragments.
+- **M4:** seams into a sprint leave dissonances hanging.
+- **M5:** the approach reads the body as a `ChordalPlan`.
+- **M6:** his "borrow snippets" was dropped.
+- **M7:** a sprint cannot be taken whole.
+- **M8:** the prediction did not discriminate: Gm/1005 `_t2i` already passes most of it.
+
+Each is the span chain's own cost. *Folded by changing the architecture:* every kind is played INSIDE the one chordal
+plan, as a half bar's cell, so there are no seams, no mid-body landings, and the approach and the search stay as built.
+
+**His devices** (2026-10-07: *"cross-rhythm, metric displacement, written-out broadening, phrase extension and
+elision, dotted rhythms and notes inégales, Lombard rhythm"*) and **his rulings** the same day:
+- **No tempo change.** *"just shorter notes instead of changing tempo?"*: Bach changes tempo only between sections,
+  and inside one he writes speed out in note values (910's Adagio, five values).
+- **No 64ths:** 32nds are the limit.
+- **The dotted 16th (3/32):** *"hold off on 3/32 for now"*. It stays out of `VALID_DURATIONS`: admitted globally it
+  would move other genres (invention diminutions, breath releases, tie splits), and nothing in the toccata writes one.
+- **His figure:** *"bach often uses 1/16,1/32,1/32,1/16"*: SPLIT below.
+- **Next stage, not this one:** *"or faster tempo and play the intro with longer notes"*. Double the one tempo and
+  augment T1's opening, so the opening sounds as now and the body runs twice as fast.
+
+**The vocabulary**, re-mined on the 32nd grid: 83 cells. By the speed the ear hears (the figured line's COMMONEST gap):
+- 49 occurrences at the eighth;
+- 28 at the sixteenth;
+- 8 at the 32nd (910/1 and 911/1, top 3, bass 5).
+
+**The design (governs over 6k.2):**
+- **A chain of ideas, 1-3 bars each,** cut inside the key areas (`planner/idea_plan.py`, bounds drawn on its salt).
+- **Five KINDS,** each a way of filling a half bar's cell (`CellRow.speed`: the figured line's commonest gap):
+
+| kind | cells | speed |
+|---|---|---|
+| SLOW | cells at the eighth | 1/8 |
+| FIGURE | cells at the sixteenth | 1/16 |
+| RUN | Bach's 32nd cells, one line running | 1/32 |
+| RACE | a 32nd cell with the OTHER line running too, its steps negated: both hands at once, in contrary motion (the ferocious kind) | 1/32 |
+| HEAVY | every part struck on each beat, a block of chords (`_held`'s parts, re-struck at the quarter): his *"sudden heavy chords"*, at the quarter (910's slowest) | 1/4 |
+
+- **The chain's draw:**
+  - each idea's SPEED differs from the one before (6k.1 rule 1);
+  - its kind is none of the last two;
+  - the kinds weigh equal;
+  - a kind's RETURN replays its first idea's cell (his *"borrow snippets"*, M6).
+- **The DEVICE,** one per idea, drawn and never the previous idea's. It transforms the figured line's rhythm, keeping
+  its pitches (`planner/rhythm_devices.py`):
+
+| device | transform |
+|---|---|
+| PLAIN | as Bach wrote it |
+| DOTTED (inégales) | each pair of eighths → 3/16 + 1/16 |
+| LOMBARD | each pair of eighths → 1/16 + 3/16 |
+| SPLIT (his 1/16, 1/32, 1/32, 1/16) | in a line of 16ths, every other 16th split into two 32nds, the second a step toward the next note |
+| DISPLACED | every attack after the first a value later: the line straddles the beat |
+| CROSSED (3 against 2) | an eighth line re-timed 3/16, 3/16, 1/8: groups of three across the beat |
+| BROADENED | in the idea's last half bar, every value doubled: a written-out ritardando |
+
+No device writes a 3/32 (his hold, above).
+
+  A device applies only where every resulting value is valid and on the 32nd grid, never by snapping. Elsewhere that
+  idea draws another device; PLAIN is always valid. Phrase extension and elision are the chain's own: an idea's length
+  is drawn 1-3 bars, and BROADENED extends its close.
+- **A short idea's cycle** (M3): cell and answer; variant and its answer; inverted answer and cell. Only the idea's
+  last half bar fragments.
+
+**Prediction (C/1000, D/1004 `--affect Majestaet`; Dm/1002, Gm/1005):**
+- **Construction:** every seed composes; checker errors 0; each idea's kind, speed and device traced.
+- **The claim that discriminates** (`textures --note`, over the body): rate changes between runs ≥0.8. Gm/1005
+  `_t2i` has 0.50 and C/1000 0.75, against Bach's 0.80-0.93.
+- **Speeds per body:** 1/4, 1/8, 1/16 and 1/32 all present in 4/4 seeds.
+- **Bob:** RACE may draw *"unplayable"*; two hands at the 32nd in contrary motion is the operator's ask. The hard floor
+  is the hand-reach check. HEAVY may draw *"static"* or *"block chords"*: TASTE, his ruling.
+- **Ear-gated** (Bob cannot read it): whether it shows off. Delivered to him.
+
+### 6k.6 The first compose, Bob, his ear, and the detached chord (2026-10-07)
+
+**Composed** (`output\toccata\t2s6k`). C/1000 and Gm/1005 were still searching at 40 minutes and were stopped when his
+ear arrived.
+
+| | errors | warnings (S6i.6) | runs / body bars | rate changes | speeds | Bob |
+|---|---|---|---|---|---|---|
+| D/1004 | 0 | 31 (57) | 9 / 15 | 7/8 | 1/4, 1/8, 1/16, 1/32 | no BLOCKER (S6i.6's b22-23 BLOCKER gone) |
+| Dm/1002 | 0 | 30 (59) | 14 / 16 | 13/13 | 1/4, 1/8, 1/16, 1/32 | no BLOCKER |
+
+The prediction's discriminating claim held: rate changes ≥0.8, Bach 0.80-0.93.
+
+**Bob's FLAWs, by cause:**
+- *"stop-start patchwork ... chug, twiddle, chug"* (D/1004) and *"keeps tripping over its own chords"* (Dm/1002): the
+  HEAVY idea, every chord struck twice in quarters for 2-3 bars.
+- A 32nd figure re-striking its top note (D/1004 b15-18): 910/1's RUN cell, as mined.
+- RACE's mirror axis between A and B♭ grinding in Dm/1002 b10: contrary motion about a semitone axis.
+
+**His ear on D/1004 `_t2k`:** *"no the heavy chords in toccata_D_1004_t2k should be lighter, less plodding"*.
+
+**Fixed by its cause:** HEAVY was a block of sustained quarter chords. It is now DETACHED (`CellRow.detached`):
+- the upper parts strike on each beat, sound an eighth and fall silent while the bass sustains
+  (`chordal_lines.part_line`);
+- a HEAVY idea lasts one bar at most (`idea_plan._HEAVY_BARS`);
+- nothing is tied out of a detached half bar (`chordal_suspend.free`).
+
+**The dotted 16th leaked.** The 32nd-grid vocabulary carried Bach's own 3/32 notes: D/1004 sounded 15 in the
+`t2s6k2` compose, stopped before Bob. The two delivered `_t2k` pieces had none. *Fixed at the source:* the miner
+refuses a cell with a dotted 16th in any line (`mine_toccata_adagios._dotted_sixteenth`). That leaves 79 cells, 4 of
+them 32nd runs, and `toccata_body_test` holds the vocabulary to it.
+
+**Recomposed, all four at once** (`output\toccata\t2s6k3`, composed and rendered in one pass):
+- **D/1004:** 0 errors, 51 warnings, rate changes 9/9, no dotted 16th. Bob: no BLOCKER. His recurring FLAW is the inner
+  parts striking a key another part holds and crossing, the cause S6i.6 named.
+- **His ear:** *"toccata_D_1004_t2k approved"*. It is the taste baseline for the body.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
