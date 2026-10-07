@@ -1658,3 +1658,36 @@ is short (fugue4 median 3 refusals, baseline) and S33 runs it on the machine's w
 answered: keep them strict. (The block and final gates keep S20's relaxation off a cadence, which Bob has not
 named.) The survey's premise -- fugue4 weaving 2-3 of ~37 subjects -- is not this library's: in `base_cs` fugue4
 plays its drawn subject or one of the next three.
+
+## 36. A march never leaves every part silent (2026-10-07; Bob's BLOCKER "the whole texture stops dead")
+
+**Measured.** Bob graded a two-beat silence in every part a BLOCKER (seed 16, bar 28: "as if someone had cut the
+tape"); the S30 reads named the same class ("a halt, not a breath", organ trio C 2 bar 9). Whole-texture silences of
+at least a crotchet inside the body (scratch `holes.py`): `base_cs` 11 in 6 of 54 pieces (3/8 or 7/16 long), `s34b`
+11 in 10 -- an INHERITED, recurring cause, ruling (c)'s to fix. Probed (organ trio C 16): the silence is in the
+search's assembled body. The bar-27 entry's pedal ends a sixteenth past the barline (27 1/16, the others at 27);
+`weaver_search_steps._next_chunk` END-ANCHORS the march on the half-bar grid from the latest note-off, so the gap's
+sub-half-bar remainder (7/16) falls at its START, after the previous block, in every part at once. S25's `overhang`
+already starts the march where the others end when ONE part sounds past them -- but only for a planned stretto's
+whole follower.
+
+**S36 design.** `overhang` takes every single late part: the march starts where the others end, and the late part is
+BUSY (``march_candidates``: it holds nothing in the copies it still sounds over, its own note the copy's held voice).
+The texture thins by one part instead of halting (his ruling 2026-09-19: joints THIN, not halt). Two parts ending
+together, or one part alone, as before. A part ending exactly on the grid point is never busy, so only the marches
+that left a start remainder move.
+
+**Registered prediction (census against `s34b`'s baseline-equivalent, i.e. `base_cs` + S35).** Whole-texture
+silences >= a crotchet from 11 (6 pieces) to <= 3; pieces move only where a march followed a single late part; 0
+compose errors; refusals as before (the busy part must be a march support, so a few walks may lengthen, none past
+three minutes alone); invention identical. Bob reads seed 16 again (the BLOCKER bar). Hard stops: an error; a new
+BLOCKER class; silences not falling.
+
+**S36 results (as predicted, better).** Census `output/fragen/s36` (strict sub-gates, S35 and S36 on master's base):
+whole-texture silences >= a crotchet 11 in 6 pieces -> 0 in 0; 8 pieces moved (organ trio C 5, C 21; trio sonata C 1,
+C 6, C 9, C 13, C 22, C 24 -- the three S35 breath pieces among them); the walk unchanged (played offset median 8.5,
+the same refusals); 0 compose errors. Bob, blind and graded, on the two pieces that held holes in the baseline:
+organ trio C 5 BLOCKERs 0 (FLAWs 7: circling episodes, the countersubject's beat-2 clash, collisions -- inherited
+classes; "all three parts rest together" only after the cadences at bars 21 and 29, which he credits); trio sonata
+C 13 BLOCKERs 1, conditional and inherited (the subject's C4 if the flute is a one-keyed traverso, named in S30's
+reads too), FLAWs 8 of inherited classes. No hole named. Released.

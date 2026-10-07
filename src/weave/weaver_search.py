@@ -152,7 +152,7 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     last: dict[int, int] = last_pitches(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
     stamp: WovenStamp | None = pending_stamp(stamps, prefix, before=target)   # an interior cadence before it
-    chunk, busy = march_chunk(prefix, entries, target if stamp is None else stamp.start, half)   # S25's overhang
+    chunk, busy = march_chunk(prefix, target if stamp is None else stamp.start, half)   # S25 / S36's overhang
     if chunk is not None:
         onset, copies = chunk
         direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit

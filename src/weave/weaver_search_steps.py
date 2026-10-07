@@ -9,8 +9,6 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.domain import EntrySpec, HarmonicGrid
-from common.domain_plan import GRAIL_DEVICE_TREATMENTS
-from common.domain_realisation import SUBJECT_ROLE, EntryOwner
 from weave.weave_complex import WeaveComplex
 from weave.weave_deployed import WovenBody
 from weave.weave_note import Placed
@@ -41,12 +39,15 @@ def _end(placed: list[Placed]) -> Fraction:
     return max((p.off for p in placed), default=Fraction(0))
 
 
-def overhang(prefix: list[Placed], entries: list[EntrySpec]) -> tuple[Fraction, dict[int, Fraction]]:
-    """Where the next march may start, and the part still BUSY until when: a planned stretto's whole follower
-    (his R3; plan_fidelity_spec.md S25) ends ``delay`` after every other part, so when the single part sounding past
-    all the others ends a subject note OWNED by a planned stretto entry, the march starts where the others end and that
-    part joins it once its subject is done (``weaver_episode.march_candidates``' ``busy``). Every other prefix: the
-    latest note-off and no busy part -- the gap fill exactly as before."""
+def overhang(prefix: list[Placed]) -> tuple[Fraction, dict[int, Fraction]]:
+    """Where the next march may start, and the part still BUSY until when: when a SINGLE part sounds past all the
+    others, the march starts where the others end and that part joins it once its note is done
+    (``weaver_episode.march_candidates``' ``busy``). First a planned stretto's whole follower (his R3;
+    plan_fidelity_spec.md S25), which ends ``delay`` after every other part; since S36 every single late part: the
+    march is END-ANCHORED on the half-bar grid (``_next_chunk``), so a part ending a sixteenth past the bar used to
+    push its start to the next half bar and leave every part silent for seven sixteenths -- Bob's "the whole texture
+    stops dead" (organ trio C 16 bar 28), 11 such silences in 6 of 54 census pieces. Two or more parts ending
+    together, or one part alone: the latest note-off and no busy part, as before."""
     end: Fraction = _end(prefix)
     ends: dict[int, Fraction] = {}
     for p in prefix:
@@ -54,18 +55,14 @@ def overhang(prefix: list[Placed], entries: list[EntrySpec]) -> tuple[Fraction, 
     late: list[int] = [v for v, e in ends.items() if e == end]
     if len(late) != 1 or len(ends) < 2:
         return end, {}
-    tail: Placed = max((p for p in prefix if p.voice == late[0]), key=lambda p: p.off)
-    strettos: set[int] = {e.bar for e in entries if e.treatment in GRAIL_DEVICE_TREATMENTS}
-    if not (isinstance(tail.owner, EntryOwner) and tail.owner.bar in strettos and tail.role == SUBJECT_ROLE):
-        return end, {}
     return max(e for v, e in ends.items() if v != late[0]), {late[0]: end}
 
 
-def march_chunk(prefix: list[Placed], entries: list[EntrySpec], target: Fraction, half: Fraction
+def march_chunk(prefix: list[Placed], target: Fraction, half: Fraction
                 ) -> tuple[tuple[Fraction, int] | None, dict[int, Fraction]]:
-    """The next march chunk toward *target* (_next_chunk) from where the march may start, and the part still busy
-    with a planned stretto's whole follower (overhang)."""
-    start, busy = overhang(prefix, entries)
+    """The next march chunk toward *target* (_next_chunk) from where the march may start, and the single late part
+    still busy (overhang)."""
+    start, busy = overhang(prefix)
     return _next_chunk(start, target, half), busy
 
 

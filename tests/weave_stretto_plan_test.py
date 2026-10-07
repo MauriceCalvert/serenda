@@ -8,7 +8,6 @@ the others under a STATEMENT's ownership is no overhang; a busy part draws no ma
 from fractions import Fraction
 
 from common.domain_realisation import EntryOwner
-from common.testing.dto_builders import a_entry_spec
 from weave.weave_complex import example_a
 from weave.weave_dwell import dwell_candidates
 from weave.weave_march import copy_notes
@@ -44,13 +43,20 @@ def _note(voice: int, onset: Fraction, duration: Fraction, bar: int, role: str =
                   owner=EntryOwner(bar=bar))
 
 
-def check_a_stretto_followers_tail_is_read_as_an_overhang() -> None:
-    entries = [a_entry_spec(bar=4, treatment="stretto", delay=Q)]
+def check_a_single_late_part_is_read_as_an_overhang() -> None:
+    """A stretto follower's tail (S25) and, since S36, any one part sounding past the others: the march starts where
+    the others end, the late part busy until its note is done -- never every part silent until the next half bar."""
     prefix = [_note(0, Fraction(3), Fraction(1), 4), _note(1, Fraction(3), Fraction(1), 4, role="dwell"),
               _note(2, Fraction(3) + Q, Fraction(1), 4)]
-    assert overhang(prefix, entries) == (Fraction(4), {2: Fraction(4) + Q})
-    statement = [a_entry_spec(bar=4, treatment="statement")]
-    assert overhang(prefix, statement) == (Fraction(4) + Q, {}), "a statement's late part is no overhang"
+    assert overhang(prefix) == (Fraction(4), {2: Fraction(4) + Q})
+
+
+def check_two_late_parts_or_one_part_alone_are_no_overhang() -> None:
+    together = [_note(0, Fraction(3), Fraction(1), 4), _note(1, Fraction(3) + Q, Fraction(1), 4),
+                _note(2, Fraction(3) + Q, Fraction(1), 4)]
+    assert overhang(together) == (Fraction(4) + Q, {}), "two parts ending together: the latest note-off, none busy"
+    alone = [_note(0, Fraction(3), Fraction(1) + Q, 4)]
+    assert overhang(alone) == (Fraction(4) + Q, {}), "one part alone has no others to start with"
 
 
 def check_a_busy_support_draws_no_march_note() -> None:

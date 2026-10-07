@@ -110,7 +110,8 @@ def march_candidates(*, cx: WeaveComplex, onset: Fraction, copies: int, directio
     certified at THOSE copy levels are offered first, novel then repeated, and the parity table after them as the
     ranked backstop -- so a chunk never has fewer candidates than the parity march alone.
 
-    *busy* (``weaver_search_steps.overhang``): a part still sounding a planned stretto's whole follower, and until when.
+    *busy* (``weaver_search_steps.overhang``): the single part still sounding past the others (a planned stretto's
+    whole follower, or any one late part since S36), and until when.
     In every copy that starts before that, the part takes no march role -- its support sets are the only ones offered
     and it holds nothing (``weave_march.copy_notes``), its subject tail the copy's held voice -- and it joins the march
     at the first copy after its subject ends. Empty for every other chunk, which is unchanged."""
