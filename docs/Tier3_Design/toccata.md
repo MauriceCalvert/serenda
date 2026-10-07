@@ -965,7 +965,7 @@ wobble at the apex, a literal loop), and the Adagio texture met a STRUCTURAL WAL
 above a support that carries INNER PARTS (911's reaches G4); T1's support is one hand in the bass register. Measured
 against it, the gap either pins the runner in the tenor (crowding, noodling: rounds 3-4) or, uncapped, lets it float
 two octaves clear of its chord (the hollow climax of round 1). Per `way_of_working.md` (one failed attempt at a wall:
-record it and move on) the lane stops here, the change unreleased: **no audition render was delivered**.
+record it and move on) the lane stops here, the change unreleased: **no audition render was delivered**. **On the operator's request (2026-10-07, "render the current seeds anyway") the five seeds were rendered regardless, to `d:\downloads\serenda	occata_{Cm_1000,Dm_1002,D_1004,Gm_1005,Am_1008}`, unreleased by Bob, for his ear.**
 
 **What T1 needs next (design work, not a patch):**
 1. **The Adagio's support with inner parts** -- Bach's opening support is two or three voices (S6d.4: 911's
