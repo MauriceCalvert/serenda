@@ -66,14 +66,13 @@ def _apex_above(raw: object, home: HomeSource, where: str) -> int:
 
 
 def _part(raw: object, where: str) -> PartSpec:
-    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace", "apex_above", "accompany"}))
+    d = exact_keys(raw=raw, keys=_PART, source=where, optional=frozenset({"pace", "apex_above"}))
     home: HomeSource = _home(d["home"], f"{where} home")
     return PartSpec(name=str(d["name"]), body=str(d["body"]), function=str(d["function"]), band=str(d["band"]),
                     home=home, label=str(d["label"]),
                     pace=None if "pace" not in d else _pace(d["pace"], f"{where} pace"),
                     apex_above=None if "apex_above" not in d else _apex_above(d["apex_above"], home,
-                                                                             f"{where} apex_above"),
-                    accompany=None if "accompany" not in d else str(d["accompany"]))
+                                                                             f"{where} apex_above"))
 
 
 def _body(name: str, raw: object, where: str) -> BodySpec:
@@ -122,7 +121,7 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
     path = directory / f"{name}.yaml"
     assert path.is_file(), f"formation {name!r} not found at {path}; add the file or fix the name"
     d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)), keys=_TOP,
-                   source=str(path), optional=frozenset({"eligible_ruling", "tenure", "handoff_marks", "trades"}))
+                   source=str(path), optional=frozenset({"tenure", "handoff_marks", "trades"}))
     assert d["schema"] == FORMATION_SCHEMA and d["name"] == name and str(d["why"]).strip(), (
         f"{path}: `schema: {FORMATION_SCHEMA}`, `name: {name}` and a non-empty `why` are required")
     assert all(isinstance(d[k], list) for k in ("parts", "home_groups", "eligible")) and isinstance(d["bodies"], dict), (
@@ -141,8 +140,5 @@ def load_formation(name: str, directory: Path = FORMATIONS_DIR) -> Formation:
         tenure=None if "tenure" not in d else _tenure(d["tenure"], str(path)),
         handoff_marks=_marks(d.get("handoff_marks", {}), str(path)),
         trades=_trades(d.get("trades", []), str(path)))
-    assert set(f.eligible) == {p.name for p in f.parts} or str(d.get("eligible_ruling", "")).strip(), (
-        f"{path}: every part is eligible to lead (the parts ruling); a shorter `eligible` needs an "
-        f"`eligible_ruling` naming the operator's ruling")
     validate(f=f, where=str(path))
     return f

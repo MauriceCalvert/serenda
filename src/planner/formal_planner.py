@@ -92,8 +92,7 @@ GENRE_BARS_RANGE: dict[str, tuple[int, int]] = {
     "minuet":       (16, 16),
     # The duetto's (44, 50) LEFT this table 2026-10-03 for its genre file (`body_bars_range:`, read
     # through `ResolvedBrief.body_bars_range`): an authored length is genre DATA, and a genre that
-    # needs one -- trio_continuo, the duetto's exhibition on two leads -- states it there instead of
-    # adding an M010 entry here.
+    # needs one states it there instead of adding an M010 entry here.
 }
 
 # Models that do NOT yet derive their length from their spans (S4.2 case (b)). Each

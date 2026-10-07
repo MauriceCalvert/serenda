@@ -118,7 +118,7 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   against it, which is the only channel by which its accidentals can sound), and the `canon_engine`
   Form in `composition_model/canon_engine_model.py`. The bass's SOLVE is shared: `canon_free_line.py`
   (one free line against fixed lines on a rhythm grid its caller supplies -- the canon's `mixed_grid`, or
-  trio_continuo's walking bass and support in `src/accompany/`) over `canon_free_neighbours.py` (each fixed line
+  the partite's walking lines in `src/accompany/`) over `canon_free_neighbours.py` (each fixed line
   resampled onto that grid as a `FrozenNeighbour`, a chromatic pitch at its frame's nearest position).
 
 Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` / `canon_fifth` (Stage-3

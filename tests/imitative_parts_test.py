@@ -45,9 +45,6 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     "organ_4_woven": (3, 0, 0, 0),
     "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
     "keyboard_duo_4": (3, 0, 0, 0),     # two harpsichords (2026-10-03): two bodies, the foundation last
-    # Two leads over a continuo (2026-10-03, trio_continuo.md S3): only line_1 and line_2 are eligible, so the first
-    # part's companion is line_2 (the last eligible part), never the walking-bass foundation (part 3).
-    "trio_continuo": (1, 0),
 }
 
 # formation -> (episode lead with no previous entry, episode lead after each previous lead in part order).
@@ -67,11 +64,11 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "organ_4_woven": (3, (3, 3, 3, 0)),
     "keyboard_4_hands": (3, (3, 3, 3, 0)),
     "keyboard_duo_4": (3, (3, 3, 3, 0)),
-    "trio_continuo": (1, (1, 0)),
 }
 
-# Parts that accompany (outside `eligible`): never a lead, a previous lead or a companion.
-_ACCOMPANYING: dict[str, tuple[int, ...]] = {"trio_continuo": (2, 3)}
+# Two leads over two parts outside `eligible` (the shape trio_continuo shipped, trio_continuo.md S3; its stage was
+# deleted 2026-10-07 and no shipped formation leaves a part out, so the generic subset rules run on a hand-built one).
+_TWO_LEADS = replace(load_formation("consort_4"), eligible=("line_1", "line_2"))
 
 
 def check_the_tables_name_every_shipped_formation_but_the_one_part_one() -> None:
@@ -84,44 +81,39 @@ def check_the_tables_name_every_shipped_formation_but_the_one_part_one() -> None
 @pytest.mark.parametrize("name", sorted(_COMPANIONS))
 def check_every_lead_of_a_shipped_formation_has_its_companion(name: str) -> None:
     formation = load_formation(name)
-    thematic = [p for p in range(len(formation.parts)) if p not in _ACCOMPANYING.get(name, ())]
-    assert tuple(companion(formation, lead) for lead in thematic) == _COMPANIONS[name]
+    assert tuple(companion(formation, lead) for lead in range(len(formation.parts))) == _COMPANIONS[name]
 
 
 @pytest.mark.parametrize("name", sorted(_EPISODE_LEADS))
 def check_every_episode_of_a_shipped_formation_has_its_lead(name: str) -> None:
     formation = load_formation(name)
     first, after = _EPISODE_LEADS[name]
-    thematic = [p for p in range(len(formation.parts)) if p not in _ACCOMPANYING.get(name, ())]
     assert episode_lead(formation, None) == first
-    assert tuple(episode_lead(formation, previous) for previous in thematic) == after
+    assert tuple(episode_lead(formation, previous) for previous in range(len(formation.parts))) == after
 
 
 @pytest.mark.parametrize("name", sorted(_COMPANIONS))
-def check_a_shipped_formation_cycles_every_thematic_part_in_part_order(name: str) -> None:
-    """Every shipped formation of two or more parts makes every part eligible, in part order -- but trio_continuo,
-    whose accompanying parts sit outside the cycle."""
+def check_a_shipped_formation_cycles_every_part_in_part_order(name: str) -> None:
+    """Every shipped formation of two or more parts makes every part eligible, in part order."""
     formation = load_formation(name)
-    assert lead_cycle(formation) == tuple(p for p in range(len(formation.parts))
-                                          if p not in _ACCOMPANYING.get(name, ()))
+    assert lead_cycle(formation) == tuple(range(len(formation.parts)))
 
 
-@pytest.mark.parametrize("part", _ACCOMPANYING["trio_continuo"])
-def check_an_accompanying_part_never_leads_nor_follows(part: int) -> None:
-    """Must-reject: the walking bass and the support are refused as a lead and as a previous lead, by name."""
-    formation = load_formation("trio_continuo")
-    for call in (lambda: companion(formation, part), lambda: episode_lead(formation, part)):
-        with pytest.raises(AssertionError, match=r"is not eligible -- it accompanies"):
+def check_two_leads_pair_and_cycle_among_themselves() -> None:
+    """Only line_1 and line_2 are eligible, so the first part's companion is line_2 (the last eligible part), never
+    the foundation (part 3); the cycle and every episode lead stay in {0, 1}."""
+    assert _TWO_LEADS.foundation() == 3
+    assert lead_cycle(_TWO_LEADS) == (0, 1)
+    assert companion(_TWO_LEADS, 0) == 1 and companion(_TWO_LEADS, 1) == 0
+    assert {episode_lead(_TWO_LEADS, p) for p in (None, 0, 1)} <= {0, 1}
+
+
+@pytest.mark.parametrize("part", (2, 3))
+def check_a_part_outside_eligible_never_leads_nor_follows(part: int) -> None:
+    """Must-reject: a part outside `eligible` is refused as a lead and as a previous lead, by name."""
+    for call in (lambda: companion(_TWO_LEADS, part), lambda: episode_lead(_TWO_LEADS, part)):
+        with pytest.raises(AssertionError, match=r"is not eligible and never leads"):
             call()
-
-
-def check_the_first_part_never_takes_an_accompanying_foundation_as_companion() -> None:
-    """The foundation of trio_continuo (part 3, the walking bass) is not eligible: the first part's companion and
-    every episode lead come from the thematic set {0, 1}, never the foundation."""
-    formation = load_formation("trio_continuo")
-    assert formation.foundation() == 3
-    assert companion(formation, 0) != formation.foundation()
-    assert {episode_lead(formation, p) for p in (None, 0, 1)} <= {0, 1}
 
 
 def check_a_first_part_outside_the_eligible_set_is_refused() -> None:

@@ -2,7 +2,8 @@
 
 """The cantus variation Form's VOICES (docs/Tier3_Design/partite_genre.md S4, S11): the tune placed as given, the
 certified level line placed where its certificate seated it against the tune, and the walking line solved at
-compose time against everything already placed (`accompany.accompany_line.solve_line`, the trio continuo's walk).
+compose time against everything already placed (`accompany.accompany_line.solve_line`, the walk built for the
+trio continuo, whose stage was deleted 2026-10-07).
 
 REGISTER. The tune on top sits where the figured voice of Bach's Aria variata does (BWV 989 variations 1-9: top
 voice mean MIDI 71-75), the tune in the bass where its bass does (mean 52-57); each line takes the other side, in a

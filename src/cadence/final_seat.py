@@ -196,7 +196,7 @@ def _foundation_and_options(
     """The foundation's transpose and the upper lines' options over it. The foundation keeps its *ideal* seat wherever
     every upper line has a seat over it -- so a close that seats today does not move -- else its legal seat nearest
     the ideal (the lower on a tie) under which they all do: a bass whose compass-centred seat leaves an upper line no
-    room above it (a bass viol on C4 under a bass recorder, trio_continuo) DROPS an octave rather than the close
+    room above it (a bass viol on C4 under a bass recorder, the since-deleted trio_continuo) DROPS an octave rather than the close
     standing over a wrong bass. No seat of the foundation lets every upper line stand over it: the draw should never
     have taken this final (L030), and it throws."""
     bass_line: Line = lines[-1]

@@ -95,7 +95,7 @@ checker's own predicates and take veto-or-cost from the checker's SEVERITY table
 |---|---|---|---|
 | **L line kernel** | `planner/line_kernel_{solve,cures,edge,members,probe,segment,windows,view,assert,part_units}.py`, `spun_line_solve.py`, `spun_line_spelling.py`, Departure/Residual in `domain_line_plan.py` | ~1,300 | **1 departure in the whole Q1** (prelude_F_14 b9), far under E011's 2%; M1w's solve already prices the class |
 | **Breath audit asserts** | `phrase_breath_assert*.py`, `phrase_breath_parts.py` | ~450 | about 20 post-hoc asserts duplicating the source filters and `checker/breath_report` |
-| **trio_continuo stage** (parked) | `accompany/accompany_stage.py`, `accompany_producers.py`, `accompany_grids.support_grid`, the driver hookup, `formation_rules._accompany`; the genre, formation, consort and certificate data | ~190 + ~120 data | only reader is `driver.py:395`. **Keep** `accompany_frame`, `accompany_line` and `walk_grid`: partite reads them |
+| **trio_continuo stage** (parked; **DELETED 2026-10-07**, S7 item 4) | `accompany/accompany_stage.py`, `accompany_producers.py`, `accompany_grids.support_grid`, the driver hookup, `formation_rules._accompany`; the genre, formation, consort and certificate data | ~190 + ~120 data | only reader is `driver.py:395`. **Keep** `accompany_frame`, `accompany_line` and `walk_grid`: partite reads them |
 | **Toccata two-part members path** | `support_runner` (all but `runner_onsets`), the member planning, `certify`, the window widening | ~200 | dead once the toccata is four parts (it is the only `sectional` genre) |
 | **Weave veto families that copy checker kinds** | `accent_octaves`, `_octave_chains`, `octave_shadows`, `strong_strikes` | ~80 | they restate checker kinds; read the kinds instead once they are costs |
 | **Walk duplicate predicates** | `weave_walk_against._parallel`, `weave_walk_laws.metric_ok` | ~25 | the FaultReader reads them |
@@ -202,3 +202,11 @@ byte-identical; trio_continuo/1000 composes in 25 s on HEAD and on the branch.
 HEAD, trio_continuo C/1007 (the part-fault emit gate). It now composes with its bar-44 collision priced and traced, and
 shows 2 `range` errors in bars 15 and 19 that the refusal had hidden; not fit to audition, and the genre is item 4's.
 The other 47 are byte-identical. No live-genre note moved, so there is nothing new for Bob to grade.
+
+**Item 4** (delete the parked trio_continuo stage, approved S5 item 8): the stage, its producers, `support_grid`, the
+driver hook, the `accompany:` part key and `eligible_ruling`, the genre, formation, consort and certificate, the
+guide's rows, and the stage-only tests; `formation_rules` now refuses a part outside `eligible` (nothing would
+compose it). Kept for the partite: `accompany_frame`, `accompany_line`, `walk_grid`, the solver keywords and the
+`thematic_voices` plumbing; `free_repeats` is kept with no caller. The record is `trio_continuo.md` S11. Prediction:
+0 notes move. Measured: duetto D/37, Dm/1030, C/1018; invention E/1126, Am/1000; partite Scarborough/1000; organ_trio
+C/2, all byte-identical against the pre-item-1 baseline (trio_continuo no longer composes; it was the only reader).

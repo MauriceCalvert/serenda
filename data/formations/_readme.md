@@ -37,7 +37,6 @@ presence still later).
 | `consort_4` | four single-line players, the last the foundation; centre homes, no home group, the trio's hand-off marks | recorder_quartet (R4; composes the woven `fugue4` with `--consort recorder_quartet`) |
 | `keyboard_duo_4` | TWO keyboard players, two parts each, each high and low (soprano+tenor, alto+bass; part order S, T, A, B), keyboard_4_woven's homes and hand bindings; the lines TRADE between the players' like hands at entries (`trades`) | harpsichord_duo_4 (operator 2026-10-03: the four-voice fugue for two harpsichords) |
 | `keyboard_4_hands` | ONE harpsichordist, four parts on one body (`hand_span: 12`, Bach's p99 over the 19 four-voice WTC fugues): every vertical within two hands' reach, plan-hard in the weave's veto and in the close's seat (`playability_hand_reach`); soprano+alto planned on the right hand, tenor+bass on the left, every part `band: body`; Bach's homes on the body's compass | harpsichord4_hands (operator 2026-10-03: a fugue4 one player can play; `--consort harpsichord4_hands`) |
-| `trio_continuo` | four single-line players: two thematic leads (`eligible`) over a continuo -- the support (`accompany: support`) and the walking bass, the foundation (`accompany: walk`), neither ever leading; centre homes but the bass's `bound` (trio_sonata's Bach bass position, where the walk anchors and the close seats), no home group | florence_continuo (operator 2026-10-03; the `trio_continuo` genre, `docs/Tier3_Design/trio_continuo.md`) |
 
 The first eight files RESTATE today's scoring: no home group, and homes that restate today's draw (the last three
 are the new formations, below). The three
@@ -90,11 +89,10 @@ statement on that grid, `WeaveComplex.pace_for`, O.1b; only `organ_trio`'s pedal
 instrument keep their own registers, fugue4 W-3, Bach's four-voice WTC fugues reaching a median 7 above each voice's
 median at their p95; only the four-voice formations state it), `bodies` (each `{order,
 hand_span, staves: grand | one, staff_of}`), `home_groups` (each `{members, max_gap: {kind: mined | bound, ...}}`),
-`eligible` (every part; fewer only with an `eligible_ruling` naming the operator's ruling -- the imitative Form plans
-the eligible parts, the brief's `thematic_voices`, and its part rules never seat an accompanying part,
-`common/imitative_parts.py`), an optional per-part `accompany: support | walk` (REQUIRED exactly on a part outside
-`eligible`, refused on an eligible one: the producer the accompany stage composes it with, `src/accompany/`,
-`trio_continuo.md` S3), `presence:
+`eligible` (every part: a part outside it is refused, since nothing composes one -- the accompany stage and its
+per-part `accompany:` producer key were deleted with trio_continuo on 2026-10-07, `trio_continuo.md` S11; the
+imitative Form plans the eligible parts, the brief's `thematic_voices`, `common/imitative_parts.py`; the loader still
+reads `eligible_ruling`, which only a shorter list needed), `presence:
 {tacet_causes, silent_bar_share}`, `fusion_max_bars`, `collision_max_beats`, and optionally `tenure: [lo, hi]` and
 `handoff_marks: {mark: share}` (the hand-off mark shares a plan draws from, the rest seamless; only `trio_sonata`
 states them, ruled (B) 2026-10-02, `planner/handoff_mark_draw.py`; an `entry` share needs `entry` among the tacet

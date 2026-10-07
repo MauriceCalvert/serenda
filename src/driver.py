@@ -97,7 +97,6 @@ from driver_weave import Replan, _weave_body_substituting, first_plannable, soun
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
-from accompany.accompany_stage import accompany_parts
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -399,11 +398,6 @@ def compose(
     spans = plan_spans(plan=plan)
     # ...and the pair that PLAYED, which the weave's substitute-on-refuse can change.
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=played)
-    # The accompanied parts (docs/Tier3_Design/trio_continuo.md S3): every part outside the formation's `eligible`,
-    # composed once against the finished thematic core and its stamped close, before the breaths and the checker.
-    # Nothing on a formation that names none (every formation but trio_continuo's), so every other piece is unchanged.
-    all_notes.extend(accompany_parts(notes=all_notes, plan=plan, scoring=scoring, metre=brief.metre,
-                                     homes=plan.part_homes, tracer=tracer))
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the
     # render-mix lead timeline is resolved over (the performance render's

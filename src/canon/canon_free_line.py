@@ -3,9 +3,10 @@
 """ONE free line solved against fixed lines over the piece's harmonic grid: the episode `CounterpointSolver` on a
 rhythm grid its CALLER supplies (design section 5.1, R-5; docs/Tier3_Design/trio_continuo.md S3).
 
-Three producers share it, each owning only its grid, its anchor and its knots: the accompanied canon's free bass
-(`canon.canon_bass`, the alternating motivic/running grid of `canon_bass_plan.mixed_grid`), and trio_continuo's
-walking bass and support (`accompany.accompany_walk`, `accompany.accompany_support`). The solve itself -- neighbours
+Two producers share it, each owning only its grid, its anchor and its knots: the accompanied canon's free bass
+(`canon.canon_bass`, the alternating motivic/running grid of `canon_bass_plan.mixed_grid`), and the partite's walking
+lines (`accompany.accompany_line`; trio_continuo's walking bass and support were the third, deleted 2026-10-07). The
+solve itself -- neighbours
 resampled onto the grid, the grid's chord tones and leading tones as its pull, the declared raises spelled onto the
 sounding pitch (`spell_line`, the L025 raise component) -- is stated once, here.
 """

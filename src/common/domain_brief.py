@@ -30,8 +30,9 @@ class ResolvedBrief:
     metre:                  tuple[int, int]
     voice_count:            int              # the PART count: every part the scoring carries
     # The THEMATIC count: the parts that carry the subject (the formation's `eligible`, brief_voice_count.
-    # thematic_voices_of) -- what the imitative Form plans. Equal to voice_count but where a formation names
-    # accompanying parts (trio_continuo: 2 of 4). Recorded, never commanded (brief_keys.RECORDED_KEYS).
+    # thematic_voices_of) -- what the imitative Form plans. Equal to voice_count on every shipped formation (the one
+    # with accompanying parts, trio_continuo's 2 of 4, was deleted 2026-10-07). Recorded, never commanded
+    # (brief_keys.RECORDED_KEYS).
     thematic_voices:        int
     subject_length_bars:    int              # fixed subject length in bars
     inversion_distances:    list[int]

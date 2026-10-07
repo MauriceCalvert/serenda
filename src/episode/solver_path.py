@@ -321,7 +321,7 @@ def _find_path(
         chord_t: frozenset[int] | None = gp.chord_tones
         lt_deg: int | None = gp.leading_tone_degree
         # W4's beat octave in a single-line solve (`beat_octaves`): this position is a beat whose previous beat is two
-        # positions back, so the state's pp holds it. None everywhere but the accompany stage's walk: byte-identical.
+        # positions back, so the state's pp holds it. None everywhere but the accompanying walks: byte-identical.
         beat_pair: bool = beat_octaves is not None and beat_octaves[t] and t >= 2
         # Per-neighbour frozen values at this grid position, hoisted out of
         # the state/candidate loops (they do not depend on the solved voice).
@@ -932,13 +932,14 @@ def solve_episode_voice(
 
     `hard_chord_tones` (one flag per grid position) restricts each marked non-knot position to the degrees of its
     `chord_tones_per_beat` entry: a HARD chord tone, where the default prices a non-chord tone on a strong beat
-    only. The accompany stage marks the support everywhere and the walking bass at each harmony change
-    (docs/Tier3_Design/trio_continuo.md S3); None (every other caller) is byte-identical.
+    only. An accompanying walk (`accompany.accompany_grids.walk_grid`, the partite's) marks every beat and each
+    harmony change (docs/Tier3_Design/trio_continuo.md S3); None (every other caller) is byte-identical.
 
     `free_repeats` admits a repeated pitch ONCE as a COMMON TONE -- no suspension licence, no forced step down after
     it, but never a third strike of one pitch (HC1 is the anti-stasis rule of a melodic line; a chordal support keeps
-    its common tones, and Bob refused a support striking one pitch a whole bar). Only the accompany stage's support
-    sets it; False everywhere else, byte-identical.
+    its common tones, and Bob refused a support striking one pitch a whole bar). Only the trio continuo's support set
+    it, and its stage was deleted 2026-10-07: no caller sets it now (kept by the operator's deletion brief); False,
+    byte-identical.
 
     `forbidden_degrees` (one set per grid position) PRICES those degrees at each position (`forbidden_degree_cost`,
     above every other term), never filters them (operator ruling 2026-10-07): an accompanying line's caller forbids,
@@ -950,9 +951,9 @@ def solve_episode_voice(
     `beat_octaves` (one flag per grid position) marks a beat whose previous beat lies two positions back (an 8th grid
     in a quarter beat): there an octave/unison against a frozen neighbour that the previous beat also sounded, with
     either voice moved between them, pays `beat_octave_cost` -- the W4 fact the joint pair solve prices
-    (`solver_costs_beat`), which consecutive-position parallels cannot see across a passing 8th. The accompany stage's
-    walking bass sets it (Bob 2026-10-03: the bass recorder doubling the viol in octaves on the beat); None everywhere
-    else, byte-identical.
+    (`solver_costs_beat`), which consecutive-position parallels cannot see across a passing 8th. An accompanying walk
+    in 8ths sets it (`accompany_line`; Bob 2026-10-03: the bass recorder doubling the viol in octaves on the beat);
+    None everywhere else, byte-identical.
 
     The hard constraints always apply: the former `hard_constraints=False`
     leader-aware organum fallback mode is deleted (L030, no degrade-and-continue).

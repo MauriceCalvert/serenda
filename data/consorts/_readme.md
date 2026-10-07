@@ -106,7 +106,6 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `organ4_woven` (organ_4_woven: four one-part bodies on one two-manual organ with pedal, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `florence` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
-| `florence_continuo` (trio_continuo: florence's instruments, the soprano and alto recorders the leads, the bass recorder the support, the bass viol the walking bass, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harpsichord_duo_4` (keyboard_duo_4: TWO harpsichords, two parts each; keyboards only, so no accompanist, 2026-10-03) | -0.5 / -0.5 / +0.5 / +0.5 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harpsichord4_hands` (keyboard_4_hands: ONE harpsichordist, two hands, every vertical within reach; one keyboard body spread by register, S1; 2026-10-03) | +0.35 / +0.12 / -0.12 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |

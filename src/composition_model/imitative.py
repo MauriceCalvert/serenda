@@ -276,8 +276,9 @@ class ImitativeModel(CompositionModel):
         # The exposition states the formation's lead cycle once (plan_entries), while its LENGTH readers --
         # `dev_start` below, the journey reservation, the draw, the sounding split -- read `brief.thematic_voices`:
         # the reservation is inherited by both canon Forms, so it stays keyed on the brief (nvoice_parts.md S10.6
-        # item 124). The two must agree. Both are the THEMATIC count, never the part count: where a formation names
-        # accompanying parts (trio_continuo.md S3) the Form plans only the parts that carry the subject.
+        # item 124). The two must agree. Both are the THEMATIC count, never the part count: where a formation leaves
+        # parts out of `eligible` (trio_continuo.md S3; none ships since 2026-10-07) the Form plans only the parts that
+        # carry the subject.
         assert scoring.formation is not None and len(lead_cycle(scoring.formation)) == brief.thematic_voices, (
             f"the imitative exposition states the formation's lead cycle once, and its length readers read the "
             f"brief's thematic_voices {brief.thematic_voices}, but the scoring's formation "

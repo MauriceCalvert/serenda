@@ -39,8 +39,13 @@ def check_three_voice_texture_is_not_arpeggio_eligible() -> None:
 
 
 def check_the_gate_counts_the_thematic_parts_not_every_part() -> None:
-    """Four parts of which two are thematic (trio_continuo's two leads over a continuo the accompany stage adds) is a
-    two-line carrier texture; four thematic parts (florence) is not."""
+    """Four parts of which two are thematic (the shape of trio_continuo's two leads over a continuo, a stage deleted
+    2026-10-07: florence's formation cut to two eligible parts) is a two-line carrier texture; four thematic parts
+    (florence) is not."""
+    from dataclasses import replace
     from common.testing.scoring_builders import a_consort_scoring
-    assert carrier_texture(scoring=a_consort_scoring(consort="florence_continuo"))
-    assert not carrier_texture(scoring=a_consort_scoring(consort="florence"))
+    florence = a_consort_scoring(consort="florence")
+    assert florence.formation is not None
+    two_leads = replace(florence, formation=replace(florence.formation, eligible=florence.formation.eligible[:2]))
+    assert carrier_texture(scoring=two_leads)
+    assert not carrier_texture(scoring=florence)

@@ -1,5 +1,9 @@
 # trio_continuo -- two intertwined leads over a continuo (2026-10-03)
 
+**DELETED 2026-10-07 (the operator's approved deletion, `workflow/survey_2026-10-07_constraints.md` S4-S5): the genre,
+its formation, consort and temperament certificate, the accompany stage and its producers are gone (S11). This file is
+the record.**
+
 **PARKED by the operator 2026-10-04 ("park it"), after S10: the accompaniment cannot release the genre while the
 duetto core's faults stand (lead collisions, no breath, 8 of 16 seeds refused). Reopen only with the core: the two
 leads as a real pair first, then the walk's combined design (S10.2's diagnosis: Bach's frame + hard root + bass prices
@@ -383,3 +387,30 @@ master and untouched here: `development_ruler_test[fugue4]` (an entry fusion at 
 The balance (C 4 performed, `measure_consort_balance --consort florence_continuo`): the leads at -1.3 / 0.0 dB, the
 support -2.8, the walking bass -3.9 against the patch mean -- the leads forward of the continuo. The temperament
 certificate is written (`data/tuning/certificates/florence_continuo.yaml`).
+
+## 11. DELETED (2026-10-07)
+
+Parked by the operator 2026-10-04 and listed for deletion by the constraints survey (S4: "only reader is
+`driver.py`"); his approval is the survey's S5 item 8. Deleted on branch `s/episode-rut`:
+
+- **the stage:** `src/accompany/accompany_stage.py` (`accompany_parts`) and its hook in `driver.compose`;
+  `accompany_producers.py` (the walk and the support); `accompany_grids.support_grid`;
+- **the formation key:** a part's `accompany:` producer (`PartSpec.accompany`, `constants_formation.ACCOMPANY_*`,
+  `formation_rules._accompany`) and the `eligible_ruling` that let `eligible` be shorter. `formation_rules` now refuses
+  a part outside `eligible`, since nothing would compose it;
+- **the data:** `data/genres/trio_continuo.yaml`, `data/formations/trio_continuo.yaml`,
+  `data/consorts/florence_continuo.yaml` and its temperament certificate; the guide's rows
+  (`tools/composition_guide`, rebuilt);
+- **the tests** that exercised only the stage, the support or the key. The generic subset rules
+  (`common/imitative_parts`, `episode_planner_schedule.carrier_texture`) keep their tests on a hand-built formation
+  (`consort_4` / `florence` cut to two eligible parts).
+
+**Kept, because the partite reads them:** `accompany_frame.py`, `accompany_line.py`, `accompany_grids.walk_grid`
+(`composition_model/cantus_variation_render.py`, `cantus_joint`, `cantus_ties`, `cantus_answer_rhythm`), the solver
+keywords `beat_octaves`, `hard_chord_tones`, `forbidden_degrees`, `forbid_figure_loops`, and the `thematic_voices`
+brief plumbing (equal to `voice_count` on every shipped formation now). `free_repeats` is kept by the brief that
+ordered the deletion though it now has no caller (the support was its only one).
+
+Before deleting, the same day's ruling turned the stage's two refusal sites into costs (survey S7): on HEAD,
+trio_continuo C/1007 of seeds 1000-1015 was refused by the episode's part-fault emit gate; on the softened branch it
+composed, its collision priced and traced, and showed 2 `range` errors (bars 15, 19) the refusal had hidden.

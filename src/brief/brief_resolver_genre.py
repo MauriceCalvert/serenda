@@ -94,7 +94,8 @@ class GenreResolution:
     metre: list
     voice_count: int
     # The THEMATIC count (`brief_voice_count.thematic_voices_of`): the parts that carry the subject, the formation's
-    # `eligible`; equal to voice_count on every formation but one with accompanying parts (trio_continuo).
+    # `eligible`; equal to voice_count on every shipped formation (trio_continuo's accompanying parts were deleted
+    # 2026-10-07, and `formation_rules` refuses a part outside `eligible`).
     thematic_voices: int
     occasion: str
     idiom: str | None

@@ -684,8 +684,8 @@ formation       ::= schema: "formation"
                     parts: [part+]                        # part index = track, never a register rank
                     bodies: {BODY_ID: body}               # every body a part names
                     home_groups: [home_group*]
-                    eligible: [PART_NAME+]                # every part, unless eligible_ruling
-                    eligible_ruling: STRING               # optional; the operator ruling that shortens it
+                    eligible: [PART_NAME+]                # every part (nothing composes a part outside it since the
+                                                          # accompany stage's deletion, 2026-10-07)
                     presence: {tacet_causes: [TACET_CAUSE*], silent_bar_share: [FLOAT, FLOAT] | null}
                     fusion_max_bars: POS_INT
                     collision_max_beats: POS_INT

@@ -5,7 +5,7 @@ reaches the engine only valid. Each refusal names the formation, the offending f
 has a must-reject fixture in `tests/formation_load_test.py`).
 """
 from common.constants_formation import (
-    ACCOMPANY_KINDS, GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
+    GAP_BOUND, GAP_KINDS, GAP_MINED, HAND_SPAN_MIN_PARTS, HOME_ARTEFACT_ROW, HOME_BOUND, HOME_KINDS,
     HOME_KINDS_CENTRE_ONLY, HOME_MINED, PART_BANDS, PART_FUNCTION_FOUNDATION, PART_FUNCTIONS, STAVES_GRAND,
     STAVES_KINDS, TACET_CAUSES,
 )
@@ -40,7 +40,7 @@ def validate(*, f: Formation, where: str) -> None:
     _groups(f=f, where=where)
     _policy(f=f, names=names, where=where)
     _trades(f=f, names=names, where=where)
-    _accompany(f=f, where=where)
+    _every_part_thematic(f=f, where=where)
 
 
 def _trades(*, f: Formation, names: list[str], where: str) -> None:
@@ -59,16 +59,14 @@ def _trades(*, f: Formation, names: list[str], where: str) -> None:
             f"both left), so an exchange keeps each player a right-hand line over a left-hand line")
 
 
-def _accompany(*, f: Formation, where: str) -> None:
-    """A part outside `eligible` names what accompanies it; an eligible part names nothing (trio_continuo.md S3):
-    the thematic set is `eligible`, and every other part has exactly one producer."""
-    for p in f.parts:
-        thematic: bool = p.name in f.eligible
-        assert thematic == (p.accompany is None), (
-            f"{where}: part {p.name!r} is {'eligible (thematic) and names' if thematic else 'not eligible and names no'} "
-            f"`accompany`; a part outside `eligible` takes exactly one of {sorted(ACCOMPANY_KINDS)}, an eligible part none")
-        assert p.accompany is None or p.accompany in ACCOMPANY_KINDS, (
-            f"{where}: part {p.name!r} `accompany: {p.accompany}` is not one of {sorted(ACCOMPANY_KINDS)}")
+def _every_part_thematic(*, f: Formation, where: str) -> None:
+    """Every part is `eligible`: nothing composes a part outside it. The accompany stage that did (the trio
+    continuo's support and walking bass, trio_continuo.md S3) was deleted 2026-10-07, so a formation leaving a part
+    out would leave it silent."""
+    outside: list[str] = [p.name for p in f.parts if p.name not in f.eligible]
+    assert not outside, (
+        f"{where}: parts {outside} are outside `eligible`, and nothing composes such a part (the accompany stage was "
+        f"deleted 2026-10-07, trio_continuo.md S11); list every part in `eligible`")
 
 
 def _home(*, src: HomeSource, where: str) -> None:

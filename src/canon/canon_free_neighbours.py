@@ -3,7 +3,8 @@
 """The FIXED lines a free line is solved against, resampled onto its grid (`canon.canon_free_line`).
 
 Lifted out of `canon.canon_bass` when the free bass became one of three producers of a free line (the accompanied
-canon's bass, and trio_continuo's walking bass and support, docs/Tier3_Design/trio_continuo.md S3): each fixed line
+canon's bass, trio_continuo's walking bass and support -- deleted 2026-10-07 -- and now the partite's walks,
+docs/Tier3_Design/trio_continuo.md S3): each fixed line
 becomes a `FrozenNeighbour` -- its sounding diatonic position at each onset of the free grid, in the SOLVE's key
 frame.
 
@@ -56,8 +57,8 @@ def neighbours(
 ) -> tuple[FrozenNeighbour, ...]:
     """Each fixed voice resampled onto the free grid as a FrozenNeighbour (its sounding diatonic position at each
     onset; `reg_off` carries the true register gap to the free line's anchor *base0*). Every voice is ABOVE the free
-    line but the voices named in *below*: none under the accompanied canon's bass; trio_continuo's walking bass under
-    its support."""
+    line but the voices named in *below*: none under the accompanied canon's bass; the tune under a partite walk set
+    over it."""
     lines: dict[int, list[Placed]] = by_voice(fixed)
     out: list[FrozenNeighbour] = []
     for voice in sorted(lines):

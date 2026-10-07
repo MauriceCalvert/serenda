@@ -116,7 +116,7 @@ def make_brief(**overrides) -> ResolvedBrief:
         rhythmic_archetype="running",
     )
     defaults.update(overrides)
-    # Every formation but trio_continuo's makes every part thematic: the thematic count follows the voice count.
+    # Every shipped formation makes every part thematic: the thematic count follows the voice count.
     if "thematic_voices" not in overrides:
         defaults["thematic_voices"] = defaults["voice_count"]
     return ResolvedBrief(**defaults)

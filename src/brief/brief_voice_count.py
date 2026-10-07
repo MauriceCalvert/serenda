@@ -49,8 +49,9 @@ def voice_count_of(*, merged: dict) -> object:
 def thematic_voices_of(*, merged: dict, voice_count: int) -> int:
     """The piece's THEMATIC count: how many parts carry the subject -- its formation's `eligible` parts, the lead
     cycle the imitative Form plans (docs/Tier3_Design/trio_continuo.md S3). The PART count (`voice_count`) is every
-    part the scoring, the cadences, the checker and the render carry; the two differ only where a formation names
-    accompanying parts (trio_continuo: two leads over a support and a walking bass). Read off the consort's binding
+    part the scoring, the cadences, the checker and the render carry; the two differed only where a formation named
+    accompanying parts (trio_continuo: two leads over a support and a walking bass, deleted 2026-10-07), so on every
+    shipped formation they are equal. Read off the consort's binding
     (which refuses a genre voice_count other than its part count), or the default binding with no consort."""
     consort: object = merged.get("consort")
     # function-level, as brief_resolver_instrument reads mix

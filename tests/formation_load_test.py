@@ -201,35 +201,21 @@ def check_staff_of_on_one_body_of_several_is_refused(tmp_path: Path) -> None:
         load_formation("fx", _write(tmp_path, _mutated(("bodies", "kb", "staff_of"), {"a": 1, "b": 2})))
 
 
-def _d_accompanied(kind: object) -> dict:
-    """The fixture with part d (index 1) out of `eligible`, under a ruling, naming *kind* as its producer."""
-    data = {**_mutated(("eligible",), ["a", "b", "c"]), "eligible_ruling": "operator 2026-01-01: d never leads"}
-    data["parts"][1]["accompany"] = kind
-    return data
+def check_a_part_outside_eligible_is_refused(tmp_path: Path) -> None:
+    """Nothing composes a part outside `eligible` since the accompany stage's deletion (2026-10-07): part d left out
+    would be silent."""
+    with pytest.raises(AssertionError, match=r"parts \['d'\] are outside `eligible`"):
+        load_formation("fx", _write(tmp_path, _mutated(("eligible",), ["a", "b", "c"])))
 
 
-def check_a_shorter_eligible_list_needs_a_named_ruling(tmp_path: Path) -> None:
-    f = load_formation("fx", _write(tmp_path, _d_accompanied("support")))
-    assert f.eligible == ("a", "b", "c") and f.parts[1].accompany == "support"
-
-
-def check_a_part_outside_eligible_must_name_its_producer(tmp_path: Path) -> None:
-    data = _d_accompanied("support")
-    del data["parts"][1]["accompany"]
-    with pytest.raises(AssertionError, match="not eligible and names no"):
-        load_formation("fx", _write(tmp_path, data))
-
-
-def check_an_eligible_part_naming_a_producer_is_refused(tmp_path: Path) -> None:
+def check_the_retired_part_and_formation_keys_are_refused(tmp_path: Path) -> None:
+    """`accompany` (a part's producer) and `eligible_ruling` went with the accompany stage: either is an unknown key."""
     data = copy.deepcopy(_BASE)
-    data["parts"][0]["accompany"] = "walk"
-    with pytest.raises(AssertionError, match=r"eligible \(thematic\) and names"):
+    data["parts"][1]["accompany"] = "walk"
+    with pytest.raises(AssertionError):
         load_formation("fx", _write(tmp_path, data))
-
-
-def check_an_unknown_producer_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(AssertionError, match="is not one of"):
-        load_formation("fx", _write(tmp_path, _d_accompanied("drone")))
+    with pytest.raises(AssertionError):
+        load_formation("fx", _write(tmp_path, {**copy.deepcopy(_BASE), "eligible_ruling": "operator: d never leads"}))
 
 
 @pytest.mark.parametrize("stem", ["../fx", "a/b", "a\\b", "..", ".", ".hidden"])
@@ -247,11 +233,7 @@ def check_every_shipped_formation_loads(stem: str) -> None:
     groups = {g.members for g in f.home_groups}
     planned = {"trio_sonata": {("treble_1", "treble_2")}, "organ_trio": {("manual_1", "manual_2")}}
     assert f.name == stem and groups == planned.get(stem, set()), groups
-    # trio_continuo (2026-10-03, the operator: the bass recorder and bass viol never lead) is the one formation whose
-    # non-thematic parts sit outside `eligible`, each naming its producer.
-    accompanied = {"trio_continuo": {"line_3", "line_4"}}.get(stem, set())
-    assert set(f.eligible) == {p.name for p in f.parts} - accompanied
-    assert {p.name for p in f.parts if p.accompany is not None} == accompanied
+    assert set(f.eligible) == {p.name for p in f.parts}
 
 
 def check_the_keyboard_orders_its_hands_and_the_trio_does_not() -> None:

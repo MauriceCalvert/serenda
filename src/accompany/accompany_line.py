@@ -36,10 +36,10 @@ class Voicing:
     band: tuple[int, int]
     below: frozenset[int]
     third: bool
-    common_tones: bool = False   # a repeated pitch is a held common tone (the support), never on a walking line
+    common_tones: bool = False   # a repeated pitch is a held common tone (a chordal support), never on a walking line
     # Judge the false relation over each note's whole SLOT, not only while the other notes sound with it: the
     # cantus variation's walk under a tune that raises a degree mid-slot (Scarborough's B natural over V), where a
-    # B-flat a beat away is the clash Bob named. False keeps the trio continuo's walk exactly as it was.
+    # B-flat a beat away is the clash Bob named. False judges only while the other notes sound.
     slot_relations: bool = False
 
 

@@ -51,9 +51,9 @@ class FormationBinding:
     @property
     def thematic_line_stems(self) -> tuple[str, ...] | None:
         """`single_line_stems` cut to the THEMATIC parts (the formation's `eligible`, in part order): the players a
-        subject line can be seated on. The library draw's consort gates read it -- an accompanying part never states
-        the subject (docs/Tier3_Design/trio_continuo.md S3), so its compass must not narrow the pool. Equal to
-        `single_line_stems` on every formation whose parts are all eligible."""
+        subject line can be seated on. The library draw's consort gates read it -- a part outside `eligible` never
+        states the subject (docs/Tier3_Design/trio_continuo.md S3), so its compass must not narrow the pool. Equal to
+        `single_line_stems` on every formation whose parts are all eligible: every shipped one."""
         stems: tuple[str, ...] | None = self.single_line_stems
         if stems is None:
             return None

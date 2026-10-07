@@ -18,9 +18,10 @@ foundation name another part) and never an index literal. On every shipped forma
 dense-layout reads (the loader keeps the foundation the LAST part, item 62).
 
 The rules run over the THEMATIC parts, the formation's `eligible` (docs/Tier3_Design/trio_continuo.md S3): where the
-foundation only accompanies (trio_continuo's walking bass, `accompany: walk`) the part the first part pairs with is
-the last eligible part, and an accompanying part is refused as a lead. Every other shipped formation makes every part
-eligible, so there the thematic foundation IS the foundation and nothing moves.
+foundation is not eligible the part the first part pairs with is the last eligible part, and a part outside `eligible`
+is refused as a lead. Every shipped formation makes every part eligible (the trio continuo's accompanied parts were
+deleted with its stage, 2026-10-07, and `formation_rules` refuses a part outside `eligible`), so there the thematic
+foundation IS the foundation and nothing moves.
 """
 from collections.abc import Iterable
 
@@ -56,18 +57,17 @@ def _assert_part(formation: Formation, part: int, what: str) -> None:
 
 def _assert_thematic(formation: Formation, part: int, what: str) -> None:
     """*part* is a part of *formation* and one of its THEMATIC parts (`eligible`): only those lead, take a companion
-    or follow an episode -- an accompanying part (trio_continuo.md S3) does none of them."""
+    or follow an episode -- a part outside `eligible` (trio_continuo.md S3) does none of them."""
     _assert_part(formation, part, what)
     assert formation.parts[part].name in formation.eligible, (
-        f"formation {formation.name!r}: {what} {part} ({formation.parts[part].name!r}) is not eligible -- it "
-        f"accompanies (`accompany: {formation.parts[part].accompany}`) and never leads; only the parts "
-        f"{list(formation.eligible)} take part in the imitative rules")
+        f"formation {formation.name!r}: {what} {part} ({formation.parts[part].name!r}) is not eligible and never "
+        f"leads; only the parts {list(formation.eligible)} take part in the imitative rules")
 
 
 def _thematic_foundation(formation: Formation) -> int:
-    """The bass of the THEMATIC texture: the formation's foundation where it is eligible (every formation but
-    trio_continuo's), else the last eligible part in part order -- the lowest line that carries the subject when the
-    foundation only accompanies (trio_continuo.md S3: the walking bass never leads)."""
+    """The bass of the THEMATIC texture: the formation's foundation where it is eligible (every shipped formation),
+    else the last eligible part in part order -- the lowest line that carries the subject when the foundation is not
+    thematic (trio_continuo.md S3, its walking bass; the stage was deleted 2026-10-07)."""
     foundation: int = formation.foundation()
     if formation.parts[foundation].name in formation.eligible:
         return foundation
