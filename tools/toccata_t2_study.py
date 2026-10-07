@@ -31,7 +31,7 @@ import argparse
 import sqlite3
 import sys
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -720,10 +720,50 @@ def texture_report(kind: str, a: Adagio) -> str:
             + " ".join(f"{t[:2]}@{r}x{n}" for t, r, n in runs_))
 
 
+RECIT_BARS: tuple[tuple[int, int], ...] = ((49, 62), (69, 75))   # 903/1's Recitativ, its 32nd arpeggios (63-68) out
+_RECIT_GRID: Fraction = Fraction(1, 32)
+
+
+def recitative(db: sqlite3.Connection) -> Adagio:
+    """903/1's Recitativ (S6l) as an Adagio of bars 49-75, every onset read on the 32nd grid: a played file whose
+    chords are ROLLED, so a chord's notes, spread under a 32nd, strike together (`_RECIT_GRID`)."""
+    _ADAGIO_KEY.update(_SHOW_KEY)
+    a = _load(db, "903", 1, RECIT_BARS[0][0], RECIT_BARS[-1][1], "FANTASIA")
+    notes = tuple(replace(n, on=round(n.on / _RECIT_GRID) * _RECIT_GRID,
+                          off=max(round(n.off / _RECIT_GRID), round(n.on / _RECIT_GRID) + 1) * _RECIT_GRID)
+                  for n in a.notes)
+    return replace(a, notes=notes)
+
+
+def recit_bars(a: Adagio) -> list[int]:
+    return [b for lo, hi in RECIT_BARS for b in range(lo, hi + 1)]
+
+
+def recit_report(a: Adagio) -> str:
+    """The Recitativ (S6l): per bar, its strikes (rolled chords merged), their sizes, and the top line's moves; then the
+    totals -- single notes against chords, the chord sizes, the top's steps against its leaps."""
+    sizes_all: Counter = Counter()
+    moves: Counter = Counter()
+    lines: list[str] = []
+    for b in recit_bars(a):
+        strikes = Counter(n.on for n in a.notes if n.bar == b)
+        times = sorted(strikes)
+        tops = [max(n.pitch for n in a.notes if n.on == t) for t in times]
+        leaps = [y - x for x, y in zip(tops, tops[1:])]
+        sizes_all.update(strikes.values())
+        moves.update("step" if abs(d) <= 2 else "third" if abs(d) <= 4 else "leap" if abs(d) <= 12 else "jump"
+                     for d in leaps)
+        lines.append(f"   b{b}: {len(times)} strikes, sizes {[strikes[t] for t in times]}, top {leaps}")
+    total = sum(sizes_all.values())
+    return (f"903/1 Recitativ b49-62, 69-75: strikes by size {dict(sorted(sizes_all.items()))} ({total}); top moves "
+            f"{dict(moves)}\n" + "\n".join(lines))
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells", "ideas", "inner", "textures"))
+    parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells", "ideas", "inner", "textures",
+                                           "recit"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     parser.add_argument("--note", type=Path, default=None, help="rhythm: a composed .note to read instead")
     parser.add_argument("--bars", type=str, default=None, help="rhythm --note: the body's bars, lo-hi")
@@ -740,6 +780,11 @@ def main() -> None:
     if args.report == "textures":
         for kind, a in show_spans(db):
             print(texture_report(kind, a))
+        return
+    if args.report == "recit":
+        a = recitative(db)
+        print(recit_report(a))
+        print(cell_report(a, first=RECIT_BARS[0][0], last=RECIT_BARS[-1][1]))
         return
     for a in adagios(db):
         if args.report in reports:

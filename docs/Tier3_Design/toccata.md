@@ -2680,6 +2680,128 @@ them 32nd runs, and `toccata_body_test` holds the vocabulary to it.
   parts striking a key another part holds and crossing, the cause S6i.6 named.
 - **His ear:** *"toccata_D_1004_t2k approved"*. It is the taste baseline for the body.
 
+## 6l. The 903 recitative: a sixth kind (2026-10-07; his *"commit it, then do the 903 recitative"*)
+
+### 6l.1 The study
+
+Reproduce: `tools\toccata_t2_study.py recit --db <canonical.db>`.
+
+The file is a played realisation: one stream, its key read C major from the MIDI (it is D minor), chords ROLLED, 17%
+of the Recitativ's onsets off the 32nd grid. It is read on the 32nd grid (`recitative`), so a rolled chord strikes as
+one. The Recitativ is bars 49-62 and 69-75; bars 63-68 are its 32nd arpeggios, another texture.
+
+Over its 351 strikes:
+- **A lone line:** 232 single notes (0.66), 68 dyads (0.19), 41 chords of 3-4 notes, and 10 of 5-8 notes (one every
+  two bars). The thick chords are the "sudden heavy chords" of his ask.
+- **The line's moves:** steps 209 (0.60), thirds 73, leaps 36, jumps beyond an octave 12.
+- **Renewal:** 40 distinct rhythms in 51 figured half bars. The declamation hardly repeats.
+
+### 6l.2 The design
+
+**RECIT, a sixth kind** (`planner/idea_kinds.py`):
+- Its vocabulary is 903/1's own Recitativ half bars (`recit_cells` in `t2.yaml`), kept by the Adagio cells' filters:
+  the 32nd grid, steps within an octave, never a dotted 16th.
+- The played file releases the chords Bach HOLDS under the line, so a lone declamation is read as the line over its
+  held chord: the bass holds the half bar (`mine_toccata_adagios._over_held`).
+- That leaves 15 cells (the dotted-16th hold and the octave cap take the rest).
+
+**In the chain:**
+- Its speed is FREE, unlike every measured speed, so it may follow any kind but itself.
+- It draws a FRESH cell every half bar, never the same twice running, with no cycle and no fragment
+  (`idea_plan._sequence`).
+- A return replays its first half bars (memory).
+- Devices apply as to every kind.
+
+**Not here:** the rolled chord as a written arpeggio, and the Recitativ's chromatic harmony. The harmony stays the
+key walk's.
+
+### 6l.3 Prediction (the same four seeds)
+
+- RECIT appears in most bodies; its half bars change rhythm every half bar.
+- Errors 0. Rate changes ≥0.8 hold.
+- **Bob:** the recitative half bars read as a declamation over held chords. Their leaps are capped at the octave, and
+  wrong notes are hard (S6i.5). A dissonance the declamation leaves by leap is refused at the search, as in every
+  kind.
+
+### 6l.4 Bob on S6k3 and S6l, and the walker's doubling (2026-10-07)
+
+**S6k3** (`output\toccata\t2s6k3`, the committed S6k):
+- **C/1000: BLOCKER, b12.** A B♭ struck in two parts against a held A over F slides to B♮ instead of falling to A.
+  *"track 2 is just track 0's skeleton doubled"*: four consecutive octave pairs.
+- **Dm/1002:** no BLOCKER; released (`_t2k`). His FLAW: *"a mosaic of one- and two-bar cells"*, the variety he asked
+  for, so TASTE.
+- **Gm/1005:** still searching after 90 minutes; stopped.
+
+**S6l, D/1004 (RECIT ideas at b14 and b21-22):** no BLOCKER. Its fault 6 is the same cause: the alto doubles the
+treble an octave below on the main beats.
+
+**The cause, on 2/3 reads.** A cell's mined inner line moves WITH the top (Bach's inner attacks coincide with an outer
+line's in 41 of 67 cells). Realised from a head an octave below the top, it becomes a moving octave doubling. The
+checker prices the parallel octaves, but only `_price` sees them, after the ranking has picked the six to price.
+*Fix:* a walk note attacking with a top-line note on its pitch class costs one, in `head_cost`
+(`chordal_cost._doubling`), so the ranking sees it. It moves 6.2% of D/1004's notes.
+
+### 6l.5 The search bounded (2026-10-07)
+
+C/1000, Dm/1002 and Gm/1005 searched for over an hour in S6k3 and S6l. Each fallback (a half bar no choice can play,
+held instead) re-ran the whole search with a fresh 20,000-choice budget. A dead end past the budget also still
+backtracked through every earlier strike's alternatives.
+
+*Fix* (`chordal_search._search`, `plan_chordal`):
+- the budget is the BODY's, shared across attempts;
+- past it, a dead end ends the attempt at once, with no backtracking, as S6i.3's M6 states, and the dead strike falls
+  back.
+
+A plan that never falls back or goes greedy is unchanged: the approved D/1004 of S6k3 is one. Recomposed, all four:
+`output\toccata\t2s6l3`.
+
+### 6l.6 The bounded search's first batch, Bob, and three causes (2026-10-07)
+
+**`output\toccata\t2s6l3`:**
+- **D/1004:** identical to S6l2's, released (`_t2l`).
+- **Dm/1002:** refused at first. Past the budget a dead end fell on a strike already held: the dead end lay in the
+  greedy choices before it, which are no longer backtracked. *Fix:* the nearest earlier half bar still playing its
+  cell falls back instead (`plan_chordal`).
+
+**Bob's reads** (only the first is a BLOCKER):
+- **C/1000: BLOCKER, b14-15.** The alto's E4, held as a 9-8 over D, sounds a tritone against the top's B♭4 for a beat
+  and a half. The suspension rule never read the held note against the other parts. *Fix (a cost, by § Out of the
+  rut):* each part a tritone from a suspended note costs one (`chordal_cost._tritone_held`).
+- **Gm/1005:** no BLOCKER.
+- **Dm/1002:** no BLOCKER.
+- **The recurring FLAW (3/3): the stammer.** A 32nd landing on the next note's pitch, which is then struck again
+  (about 13 in Dm/1002). It is SPLIT's own: its 32nd stepped TOWARD the next note, and where that note was a step away
+  it WAS the next note. *Fix:* toward a step the 32nd turns away (the other neighbour); toward a skip it passes
+  (`rhythm_devices._split`).
+- **The other recurring FLAW (2/3):** the motion stops on a sustained chord (Gm b10, b19, b21; C/1000's *"static
+  bars"*). These are the held fallbacks, more numerous now that the search is bounded (4-6 a body against 0-2). Logged
+  for the next round: the price of the bound.
+
+Recomposed, all four: `output\toccata\t2s6l5`.
+
+### 6l.7 The release (2026-10-07)
+
+**`output\toccata\t2s6l5`**, all four composed and rendered, 0 errors, no dotted 16th:
+
+| | warnings | moved vs S6l3 | Bob | released |
+|---|---|---|---|---|
+| D/1004 | 58 | 4.8% | no BLOCKER | `_t2l` |
+| Dm/1002 | 35 | yes | no BLOCKER | `_t2l` |
+| Gm/1005 | 53 | byte-identical (read in S6l3) | no BLOCKER | `_t2l` |
+| C/1000 | 32 | yes | **BLOCKER** b8 (F♯ against F♮ within an eighth) and b14-15 (B♭ against E, unresolved) | no |
+
+**C/1000 is recorded, not released.** Its fallbacks spent the body's budget, so its last attempt ran GREEDY from the
+first strike (S6l.5). Both clashes are faults the checker prices (cross relation; an unresolved tritone), which the
+full search ranks away and the greedy one does not. S6l.6's tritone cost was the one attempt at b14-15, and it failed
+there. The wall is the bounded search's quality. Recorded, and moved on (`way_of_working.md`, Hard stops).
+
+**Recurring FLAWs carried to the next round:**
+1. The inner parts strike keys the other holds and cross (every read since S6i.6).
+2. The held fallbacks stall the motion (2/3 in S6l3).
+3. The top line re-strikes its notes (Dm/1002 about 10). With SPLIT fixed, these come from the mined cells
+   themselves: 911/1's repeat-and-leap figure, the Recitativ's repeated notes.
+4. Consecutive fifths and octaves (priced warnings).
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

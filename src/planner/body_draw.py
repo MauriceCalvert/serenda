@@ -35,3 +35,8 @@ def draw_body(*, named: str, genre: str, metre: tuple[int, int], seed: int) -> B
 def body_cells(*, named: str, genre: str) -> tuple[CellRow, ...]:
     """The cell vocabulary beside the rows (toccata.md S6i.3), read in 4/4 like the rows it was mined from."""
     return _witnesses(opening_witnesses_path(named=named, source=f"genre {genre!r}: plan_models")).cells
+
+
+def recit_cells(*, named: str, genre: str) -> tuple[CellRow, ...]:
+    """The RECIT kind's vocabulary (toccata.md S6l): 903/1's Recitativ half bars, in 4/4."""
+    return _witnesses(opening_witnesses_path(named=named, source=f"genre {genre!r}: plan_models")).recit_cells

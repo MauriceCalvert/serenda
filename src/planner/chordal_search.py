@@ -81,12 +81,14 @@ def _priced(r: ChordalRequest, *, k: int, steps: list[Step], greedy: bool,
     return ranked[:1] if greedy else ranked
 
 
-def _search(r: ChordalRequest) -> tuple[list[Step] | None, int, int, int | None]:
-    """The ranked depth-first search (module docstring): the steps found (None where none), the deepest strike reached,
-    the choices priced and the strike the search went greedy at (None where it never did)."""
-    tried: list[int] = [0]
+def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int, int | None]:
+    """The ranked depth-first search (module docstring): the steps found (None where none), the deepest strike reached
+    and the strike the search went greedy at (None where it never did). *tried* counts the choices priced across every
+    attempt of the body (S6l.5: one budget, not one an attempt). Past the budget a dead end ENDS the attempt -- no
+    backtracking (S6i.3, M6) -- and the dead strike falls back (`plan_chordal`)."""
     reached: list[int] = [0]
     greedy_from: list[int | None] = [None]
+    dead: list[bool] = [False]
 
     def search(steps: list[Step]) -> list[Step] | None:
         k: int = len(steps)
@@ -98,11 +100,12 @@ def _search(r: ChordalRequest) -> tuple[list[Step] | None, int, int, int | None]
             greedy_from[0] = k
         for _cost, _rank, step in _priced(r, k=k, steps=steps, greedy=greedy, tried=tried):
             found = search(steps + [step])
-            if found is not None:
+            if found is not None or dead[0]:
                 return found
+        dead[0] = greedy
         return None
 
-    return search([]), reached[0], tried[0], greedy_from[0]
+    return search([]), reached[0], greedy_from[0]
 
 
 def _held(role: Role) -> Role:
@@ -114,16 +117,22 @@ def plan_chordal(r: ChordalRequest) -> ChordalPlan:
     """The body's plan (module docstring). Where no choice at a strike passes the hard checks with its half bar's role,
     that role falls back to the struck chord held, its bass too (`_held`), and the search runs again: a cell is a preference, the
     hands and the ERROR kinds are the law (S6i.4, Dm/1003). The held chord is the half bar's LAST-RANKED choice, not a
-    substitute: the cell is preferred wherever any choice plays it. Refused only where the held chord fails too."""
+    substitute: the cell is preferred wherever any choice plays it. Where the dead strike is held already, the nearest
+    earlier half bar playing its cell falls back instead (S6l.5). Refused only where every half bar to the dead strike
+    is held."""
+    tried: list[int] = [0]
     for attempt in range(len(r.strikes) + 1):
-        found, reached, tried, greedy_from = _search(r)
+        found, reached, greedy_from = _search(r, tried=tried)
         if found is not None:
             return _finish(r, found, greedy_from=greedy_from, fallbacks=attempt)
-        assert r.roles[reached].kind != "held", (
+        # The dead strike, or -- where it is held already, so the dead end lies in the greedy choices before it, which
+        # past the budget are not backtracked (S6l.5) -- the nearest earlier half bar still playing its cell.
+        k: int = next((j for j in range(reached, -1, -1) if r.roles[j].kind != "held"), -1)
+        assert k >= 0, (
             f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) past "
-            f"strike {reached + 1} of {len(r.strikes)}, its chord held ({tried} choices priced, budget {BUDGET})")
-        s = r.strikes[reached]
-        r = replace(r, roles=r.roles[:reached] + (_held(r.roles[reached]),) + r.roles[reached + 1:],
+            f"strike {reached + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
+        s = r.strikes[k]
+        r = replace(r, roles=r.roles[:k] + (_held(r.roles[k]),) + r.roles[k + 1:],
                     bass_notes=sorted([n for n in r.bass_notes if not s.onset <= n[0] < s.onset + s.duration]
                                       + [(s.onset, s.duration, s.bass)]))
     raise AssertionError(f"chordal body {r.witness}: every role fell back and no plan passes")

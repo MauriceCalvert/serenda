@@ -35,6 +35,7 @@ stamp is written into the file. Exit code 0 always.
 import argparse
 import sqlite3
 import sys
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -42,8 +43,8 @@ import yaml
 
 from analysis.io.corpus_provenance import stamp_of, to_json
 from toccata_t1_study import _DB, _OPENING_BARS, inner_value, opening_notes, runner_arch
-from toccata_t2_study import (Adagio, _sounding, adagios, bar_keys, bars, cells, home_close, lone_movers,
-                               top_line)
+from toccata_t2_study import (Adagio, Cell, _sounding, adagios, bar_keys, bars, cells, home_close, lone_movers,
+                               recit_bars, recitative, top_line)
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OUT: Path = _REPO / "data" / "mined" / "toccata" / "t2.yaml"
@@ -152,24 +153,57 @@ def cell_rows(rows: list[dict], adagios_: list[Adagio]) -> list[dict]:
             continue
         close = home_close(a)
         for c in cells(a, first=a.lo + _OPENING_BARS, last=close[0]):
-            ons = c.top_onsets + c.bass_onsets + c.inner_onsets
-            if (max(len(c.top_onsets), len(c.bass_onsets)) < _FIGURED or not all(_on_grid(o) for o in ons)
-                    or c.top_onsets == c.bass_onsets and c.top_steps == c.bass_steps
-                    or Fraction(0) not in ons
-                    or any(abs(s) > _OCTAVE for s in c.top_steps + c.bass_steps + c.inner_steps)
-                    or any(_dotted_sixteenth(o) for o in (c.top_onsets, c.bass_onsets, c.inner_onsets) if o)):
-                continue
-            key = (c.top_onsets, c.top_steps, c.bass_onsets, c.bass_steps, c.inner_onsets, c.inner_steps)
-            row = seen.setdefault(key, {"top_onsets": [_fraction(o) if o else "0" for o in c.top_onsets],
-                                        "top_steps": list(c.top_steps),
-                                        "bass_onsets": [_fraction(o) if o else "0" for o in c.bass_onsets],
-                                        "bass_steps": list(c.bass_steps),
-                                        "inner_onsets": [_fraction(o) if o else "0" for o in c.inner_onsets],
-                                        "inner_steps": list(c.inner_steps),
-                                        "count": 0, "works": []})
-            row["count"] += 1
-            row["works"] += [] if work in row["works"] else [work]
+            _tally(seen, c, work)
+    return _sorted(seen)
+
+
+def _kept(c: Cell) -> bool:
+    """A cell the vocabulary keeps (`cell_rows`' docstring), never a dotted 16th (his hold)."""
+    ons = c.top_onsets + c.bass_onsets + c.inner_onsets
+    return not (max(len(c.top_onsets), len(c.bass_onsets)) < _FIGURED or not all(_on_grid(o) for o in ons)
+                or c.top_onsets == c.bass_onsets and c.top_steps == c.bass_steps
+                or Fraction(0) not in ons
+                or any(abs(s) > _OCTAVE for s in c.top_steps + c.bass_steps + c.inner_steps)
+                or any(_dotted_sixteenth(o) for o in (c.top_onsets, c.bass_onsets, c.inner_onsets) if o))
+
+
+def _tally(seen: dict[tuple, dict], c: Cell, work: str) -> None:
+    """Count *c* into *seen* where the vocabulary keeps it, each distinct cell once."""
+    if not _kept(c):
+        return
+    key = (c.top_onsets, c.top_steps, c.bass_onsets, c.bass_steps, c.inner_onsets, c.inner_steps)
+    row = seen.setdefault(key, {"top_onsets": [_fraction(o) if o else "0" for o in c.top_onsets],
+                                "top_steps": list(c.top_steps),
+                                "bass_onsets": [_fraction(o) if o else "0" for o in c.bass_onsets],
+                                "bass_steps": list(c.bass_steps),
+                                "inner_onsets": [_fraction(o) if o else "0" for o in c.inner_onsets],
+                                "inner_steps": list(c.inner_steps),
+                                "count": 0, "works": []})
+    row["count"] += 1
+    row["works"] += [] if work in row["works"] else [work]
+
+
+def _sorted(seen: dict[tuple, dict]) -> list[dict]:
     return sorted(seen.values(), key=lambda r: (-r["count"], r["top_onsets"], r["bass_onsets"], r["top_steps"]))
+
+
+def recit_cell_rows(db: sqlite3.Connection) -> list[dict]:
+    """The RECITATIVE vocabulary (toccata.md S6l): 903/1's Recitativ half bars (`toccata_t2_study.recitative`, its
+    rolled chords read as strikes, its 32nd arpeggios out), kept and counted as `cell_rows` keeps Bach's Adagio cells."""
+    a = recitative(db)
+    seen: dict[tuple, dict] = {}
+    for b in recit_bars(a):
+        for c in cells(a, first=b, last=b):
+            _tally(seen, _over_held(c), "BWV 903/1")
+    return _sorted(seen)
+
+
+def _over_held(c: Cell) -> Cell:
+    """A LONE declamation (top and bass the same notes) read as the line over its HELD chord: the played file
+    releases the chords Bach holds under the Recitativ's line, so its bass holds the half bar (S6l)."""
+    if c.top_onsets != c.bass_onsets or c.top_steps != c.bass_steps:
+        return c
+    return replace(c, bass_onsets=(Fraction(0),), bass_steps=(0,))
 
 
 def main() -> None:
@@ -183,11 +217,12 @@ def main() -> None:
     every = adagios(db)
     rows = [r for r in (body_row(db, a) for a in every) if r is not None]
     doc = {"corpus_stamp": to_json(stamp_of(db, str(args.db))), "schema": "witnesses", "slice": "toccata_adagios",
-           "tool": "tools/mine_toccata_adagios.py", "adagio_body": rows, "cells": cell_rows(rows, every)}
+           "tool": "tools/mine_toccata_adagios.py", "adagio_body": rows, "cells": cell_rows(rows, every),
+           "recit_cells": recit_cell_rows(db)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
     print(f"wrote {args.out}: {len(rows)} Adagio-body rows ({', '.join(r['work'] for r in rows)}), "
-          f"{len(doc['cells'])} cells")
+          f"{len(doc['cells'])} cells, {len(doc['recit_cells'])} recitative cells")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _turn
+from planner.chordal_cost import _doubling, _tritone_held, _turn
 from planner.chordal_figure import generic, line_notes, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import part_line
@@ -111,6 +111,27 @@ def check_the_body_is_a_chain_of_short_ideas_changing_speed() -> None:
     assert all(i.bars == 1 for i in ideas if i.kind == "heavy"), "struck chords interject, one bar at most"
 
 
+_RECIT_VOCABULARY = (_cell(top=("0", "1/16", "3/16", "1/4"), bass=("0",)),
+                     _cell(top=("0", "1/8", "5/32", "3/16", "3/8"), bass=("0",)),
+                     _cell(top=("0", "3/16", "1/4", "5/16"), bass=("0",)))
+
+
+def check_the_recitative_renews_every_half_bar() -> None:
+    """S6l: RECIT draws a fresh Recitativ cell each half bar, never the same twice running, with no fragment; its
+    speed is free; without its vocabulary it is never drawn."""
+    ideas = plan_ideas(cells=_VOCABULARY, recit=_RECIT_VOCABULARY, start=1, bars=40, area_starts=(), seed=5)
+    recits = [i for i in ideas if i.kind == "recit"]
+    assert recits, "no RECIT drawn in 40 bars"
+    assert all(len(i.sequence) == 2 * i.bars and all(a != b for a, b in zip(i.sequence, i.sequence[1:]))
+               for i in recits[:1])
+    assert all(i.sequence[:2] == recits[0].sequence[:2] for i in recits), "a return replays its first half bars"
+    played = roles(ideas)
+    assert all(r.kind != "fragment" for i, r in zip([i for i in ideas for _j in range(2 * i.bars)], played)
+               if i.kind == "recit")
+    assert not [i for i in plan_ideas(cells=_VOCABULARY, start=1, bars=40, area_starts=(), seed=5)
+                if i.kind == "recit"]
+
+
 def check_a_detached_bar_is_light() -> None:
     """S6k.6, his "lighter, less plodding": in a DETACHED half bar the upper parts sound an eighth, then rest; nothing
     is tied out of it into the next strike."""
@@ -148,6 +169,11 @@ def check_the_rhythmic_devices() -> None:
     assert apply("dotted", sixteenths) is None, "no pair of eighths: and a dotted 16th is held"
     split = apply("split", sixteenths).top
     assert split.onsets[:4] == tuple(Fraction(o) for o in ("0", "1/16", "3/32", "1/8")), "1/16, 1/32, 1/32, ..."
+    def scale(steps: tuple[int, ...]) -> Line:
+        return apply("split", CellRow(top=Line(sixteenths.top.onsets, steps), bass=sixteenths.bass, inner=_NONE,
+                                      count=1, works=("W",))).top
+    assert scale((0, 2, 2, 2)).steps[1:4] == (2, -2, 4), "toward a step it turns away, never the next note re-struck"
+    assert scale((0, 2, 5, 2)).steps[1:4] == (2, 2, 3), "toward a skip it passes"
     assert apply("crossed", eighths).top.onsets == (Fraction(0), Fraction(3, 16), Fraction(3, 8))
     assert apply("crossed", sixteenths) is None, "only an eighth line regroups in threes"
     assert apply("displaced", eighths).top.onsets == (Fraction(0), _Q, Fraction(3, 8))
@@ -202,6 +228,26 @@ def check_a_walk_takes_the_inner_line_from_its_head() -> None:
     r = _req(cells=(_RUN, _RUN))
     assert r.walk(k=0, head=64) == ([(Fraction(0), _Q, 64), (_Q, _Q, 65)], 0)
     assert r.walkable(k=0, i=1, head=64) and not r.walkable(k=0, i=1, head=79), "G5 up a step leaves the alto's range"
+
+
+def check_a_walk_doubling_the_top_costs() -> None:
+    """S6l.4 (Bob's BLOCKER, C/1000 b12): a walk note attacking with the top line on its pitch class costs one; the
+    same walk a third away costs nothing."""
+    both = CellRow(top=Line((Fraction(0), _Q), (0, 2)), bass=Line((Fraction(0),), (0,)),
+                   inner=Line((Fraction(0), _Q), (0, 2)), count=1, works=("W",))
+    r = _req(cells=(both, _HELD))
+    assert _doubling(r, k=0, step=Step(heads=(72, 60, 55), walker=1)) == 1, "C5-D5 over C4-D4: octaves"
+    assert _doubling(r, k=0, step=Step(heads=(72, 64, 55), walker=1)) == 0, "C5-D5 over E4-F4: thirds"
+
+
+def check_a_suspension_a_tritone_from_another_part_costs() -> None:
+    """S6l.6 (Bob's BLOCKER, C/1000 b14-15): a held note a tritone from another part's head costs one; a fourth does
+    not."""
+    r = _req()
+    assert _tritone_held(r, k=1, step=Step(heads=(70, 64, 59), held=frozenset({1}), resolves=((1, 62),))) == 1, \
+        "E4 held under B-flat4"
+    assert _tritone_held(r, k=1, step=Step(heads=(71, 64, 59), held=frozenset({1}), resolves=((1, 62),))) == 0, \
+        "E4 held under B4: a fifth"
 
 
 def check_the_walker_takes_turns() -> None:

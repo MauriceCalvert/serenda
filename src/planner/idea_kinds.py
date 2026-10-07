@@ -9,6 +9,8 @@ Each kind fills its half bars with cells at its own SPEED (`CellRow.speed`, the 
 - RUN: his cells at the 32nd (910/1, 911/1), one line running;
 - RACE: a RUN cell with the other outer line running too, its steps negated -- both hands at the 32nd in contrary
   motion, the ferocious kind (his ask; the hand-reach check is the floor);
+- RECIT: 903/1's Recitativ half bars (S6l): a declamatory line over its held chord, a fresh cell every half bar; its
+  speed FREE (`None`), unlike every measured speed;
 - HEAVY: `HEAVY_CELL`, chords struck on each beat and DETACHED -- the upper parts sound an eighth and fall silent while
   the bass sustains, one bar at most (`planner.idea_plan`): his *"lighter, less plodding"* (S6k.6) on the block of
   quarter chords he heard plod in D/1004 `_t2k`.
@@ -25,10 +27,11 @@ FIGURE: str = "figure"
 RUN: str = "run"
 RACE: str = "race"
 HEAVY: str = "heavy"
-KINDS: tuple[str, ...] = (SLOW, FIGURE, RUN, RACE, HEAVY)
+RECIT: str = "recit"
+KINDS: tuple[str, ...] = (SLOW, FIGURE, RUN, RACE, HEAVY, RECIT)
 _QUARTER: Fraction = Fraction(1, 4)
-SPEEDS: dict[str, Fraction] = {SLOW: Fraction(1, 8), FIGURE: Fraction(1, 16), RUN: Fraction(1, 32),
-                               RACE: Fraction(1, 32), HEAVY: _QUARTER}
+SPEEDS: dict[str, Fraction | None] = {SLOW: Fraction(1, 8), FIGURE: Fraction(1, 16), RUN: Fraction(1, 32),
+                                      RACE: Fraction(1, 32), HEAVY: _QUARTER, RECIT: None}
 _EIGHTH: Fraction = Fraction(1, 8)
 _STRUCK: Line = Line((Fraction(0), _QUARTER), (0, 0))
 HEAVY_CELL: CellRow = CellRow(top=_STRUCK, bass=Line((Fraction(0),), (0,)), inner=_STRUCK, count=1,
@@ -42,9 +45,12 @@ def raced(cell: CellRow) -> CellRow:
     return replace(cell, bass=Line(cell.top.onsets, tuple(-s for s in cell.top.steps)))
 
 
-def kind_cells(cells: tuple[CellRow, ...], kind: str) -> tuple[CellRow, ...]:
-    """The vocabulary's cells for *kind* (module docstring); empty where Bach wrote none at its speed."""
+def kind_cells(cells: tuple[CellRow, ...], kind: str, *, recit: tuple[CellRow, ...] = ()) -> tuple[CellRow, ...]:
+    """The cells for *kind* (module docstring): Bach's Adagio *cells* at its speed, or the Recitativ's *recit*; empty
+    where there are none."""
     if kind == HEAVY:
         return (HEAVY_CELL,)
+    if kind == RECIT:
+        return recit
     pool = tuple(c for c in cells if c.speed == SPEEDS[RUN if kind == RACE else kind])
     return tuple(raced(c) for c in pool) if kind == RACE else pool

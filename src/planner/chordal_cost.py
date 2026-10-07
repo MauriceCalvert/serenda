@@ -5,6 +5,8 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 - a crossing, and each beat a head sounds under the bass; an inner note (the walker's every note, the other's head) not
   between the bass line and the top line;
 - a cell's inner line nobody walks, or walked by the part that walked the half bar before (S6j.5);
+- each walk note doubling the top line in a unison or octave as both move (S6l.4);
+- each part a tritone from a suspended note (S6l.6);
 - a head off the triad (a seventh); an inner part on a raised natural (the leading tone is the top's or the bass's); a
   false relation into the next slot; the chord's third (raised or not) sounding nowhere;
 - an inner part moving beyond a fourth from what it sounded last (Bach's inner parts: 44/47 within);
@@ -24,6 +26,7 @@ _TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})
 _THIRD: frozenset[int] = frozenset({3, 4})
 _LEAP: int = 5                                  # an inner part's move beyond a fourth costs one
 _CONTINUES: int = 4                             # the top's next head lies within a third of its line's last note
+_TRITONE: int = 6                               # the augmented fourth, the diminished fifth
 
 
 def _between_lines(r: ChordalRequest, *, k: int, step: Step) -> int:
@@ -39,6 +42,27 @@ def _between_lines(r: ChordalRequest, *, k: int, step: Step) -> int:
     inner: list[int] = [p for i in INNER for p in (
         [m for _o, _d, m in r.walk(k=k, head=step.heads[i])[0]] if i == step.walker else [step.heads[i]])]
     return sum(1 for p in inner if not bass_hi < p < top_lo)
+
+
+def _doubling(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each walk note after the strike that attacks WITH a top-line note on its pitch class: the walker
+    doubling the moving line in unisons or octaves (S6l.4, Bob's BLOCKER on C/1000 b12 -- a passing B-flat doubled in
+    octaves against a held A -- and his hollow octave chords of b17-23). The ranking sees it, as it sees a crossing."""
+    if step.walker is None or TOP in step.held:
+        return 0
+    s = r.strikes[k]
+    top = {o: m % _PITCH_CLASSES for o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]}  # lawcheck: L028 pc
+    return sum(1 for o, _d, m in r.walk(k=k, head=step.heads[step.walker])[0]
+               if o > s.onset and top.get(o) == m % _PITCH_CLASSES)  # lawcheck: L028 pc
+
+
+def _tritone_held(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each part whose head at strike *k* lies a tritone from a SUSPENDED note (S6l.6, Bob's BLOCKER on
+    C/1000 b14-15: an alto E held as a 9-8 over D against the top's B-flat, sour for a beat and a half). The bass's
+    strike counts too."""
+    held = [step.heads[i] for i in step.held]
+    others = [r.strikes[k].bass] + [p for i, p in enumerate(step.heads) if i not in step.held]
+    return sum(1 for h in held for p in others if (h - p) % _PITCH_CLASSES == _TRITONE)  # lawcheck: L028 pc
 
 
 def _turn(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> int:
@@ -74,4 +98,5 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
     crossed += _between_lines(r, k=k, step=step)
     doubled: int = sum(1 for _i, m in step.resolves for j, p in plain
                        if p % _PITCH_CLASSES == m % _PITCH_CLASSES)  # lawcheck: L028 pc
-    return off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)
+    return (off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)
+            + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step))

@@ -21,7 +21,7 @@ from common.domain import FigurationSpec, ResolvedBrief
 from common.domain_support import SupportDraw
 from common.domain_sweep import SweepDraw
 from composition_model.sectional_body import APPROACH_BARS, BodyArea, approach_value, body_areas, body_journey
-from planner.body_draw import body_cells, draw_body
+from planner.body_draw import body_cells, draw_body, recit_cells
 from planner.body_witnesses import BodyRow
 from planner.cell_rows import CellRow
 from planner.opening_draw import draw_opening
@@ -42,6 +42,7 @@ class Layout:
     approach: Fraction | None               # the top's value in the approach; None where the body runs to the close
     journey: list[tuple[int, str]]          # the key journey, real bars
     cells: tuple[CellRow, ...]              # the body's cell vocabulary (S6i.3): its ideas draw from it
+    recit: tuple[CellRow, ...]              # the RECIT kind's vocabulary, 903/1's Recitativ (S6l)
 
     @property
     def body_start(self) -> int:
@@ -81,6 +82,7 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
         f"{row.work}: the last home area has {areas[-1].bars} bars, under the approach's {APPROACH_BARS}")
     cells: tuple[CellRow, ...] = body_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre)
     return Layout(sweep=sweep, opening=opening, row=row, areas=areas, approach=run, cells=cells,
+                  recit=recit_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre),
                   journey=body_journey(areas=areas, home=brief.home_key))
 
 

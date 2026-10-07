@@ -8,7 +8,8 @@ their pitches -- their steps, one an attack. The inner line is the walker's and 
 - PLAIN: as Bach wrote it.
 - DOTTED (inegales): each pair of eighths starting on a beat -> 3/16 + 1/16.
 - LOMBARD: each such pair -> 1/16 + 3/16.
-- SPLIT (his figure): in a line of 16ths, every other 16th split into two 32nds, the second a step toward the note after.
+- SPLIT (his figure): in a line of 16ths, every other 16th split into two 32nds, the second a step: toward the note
+  after where that is a skip away (passing), away from it where it is a step (a turn, never the next note re-struck).
 - DISPLACED: every attack after the first a value (the line's commonest gap) later: the line straddles the beat.
 - CROSSED (3 against 2): an eighth line re-timed 3/16, 3/16, 1/8 -- groups of three across the beat.
 - BROADENED: every gap doubled from the first attack: a written-out ritardando (the idea's last half bar).
@@ -83,7 +84,9 @@ def _split(line: Line) -> Line | None:
         if length != _SIXTEENTH or take:
             continue
         nxt: int = steps[i + 1] if i + 1 < len(steps) else -_SPLIT_STEP
-        d: int = _SPLIT_STEP if nxt > 0 else -_SPLIT_STEP
+        # Toward a skip it passes; toward a step it turns away (the neighbour on the other side), never landing on the
+        # next note's pitch to strike it again (S6l.6: Bob's stammer, 13 in Dm/1002).
+        d: int = (_SPLIT_STEP if nxt > 0 else -_SPLIT_STEP) * (1 if abs(nxt) > _SPLIT_STEP else -1)
         out_o.append(o + _THIRTY_SECOND)
         out_s.append(d)
         if i + 1 < len(steps):

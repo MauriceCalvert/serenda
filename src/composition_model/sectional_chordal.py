@@ -87,7 +87,8 @@ def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: Re
     slots = [s for s in grid.slots if s.start < end and s.end > start]
     strikes = plan_strikes(slots=slots, start=start, end=end, value=HALF, floor=window.floor, ceiling=window.ceiling,
                            near=opening.strikes[-1].bass)
-    ideas = plan_ideas(cells=layout.cells, start=layout.body_start, bars=layout.chordal_end - layout.body_start,
+    ideas = plan_ideas(cells=layout.cells, recit=layout.recit, start=layout.body_start,
+                       bars=layout.chordal_end - layout.body_start,
                        area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
     plan_roles: tuple[Role, ...] = idea_roles(ideas)
     assert len(plan_roles) == len(strikes), f"{len(plan_roles)} half-bar roles for {len(strikes)} half-bar strikes"

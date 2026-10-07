@@ -40,9 +40,11 @@ def check_the_mined_rows_load_and_are_chordal_4_4() -> None:
 def check_no_mined_cell_holds_a_dotted_sixteenth() -> None:
     """His "hold off on 3/32 for now" (S6k.6): no line of any cell plays a dotted 16th, and the vocabulary keeps
     Bach's 32nd runs (the RUN kind's)."""
-    cells = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test")).cells
-    assert not [c for c in cells for line in (c.top, c.bass, c.inner) if Fraction(3, 32) in line.lengths]
-    assert any(c.speed == Fraction(1, 32) for c in cells)
+    w = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test"))
+    for cells in (w.cells, w.recit_cells):
+        assert not [c for c in cells for line in (c.top, c.bass, c.inner) if Fraction(3, 32) in line.lengths]
+    assert any(c.speed == Fraction(1, 32) for c in w.cells)
+    assert w.recit_cells and all(c.works == ("BWV 903/1",) for c in w.recit_cells), "S6l: the Recitativ's own cells"
 
 
 @pytest.mark.parametrize("mutate,match", [
@@ -59,6 +61,8 @@ def check_no_mined_cell_holds_a_dotted_sixteenth() -> None:
     (lambda d: d["cells"][0].pop("inner_steps"), "keys"),
     (lambda d: d["cells"][0].update(inner_onsets=["1/2"]), "inside a half bar"),
     (lambda d: d.pop("cells"), "keys"),
+    (lambda d: d.pop("recit_cells"), "keys"),
+    (lambda d: d.update(recit_cells=[]), "non-empty lists"),
     (lambda d: d["adagio_body"][0].update(inner_value="3/8"), "no note value"),
     (lambda d: d["adagio_body"][0]["suspension_places"].pop("bass"), "keys"),
     (lambda d: d["adagio_body"][0].pop("top_onsets"), "keys"),
