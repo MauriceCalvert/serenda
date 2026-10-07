@@ -21,7 +21,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.constants import INSTRUMENTS_DIR
-from common.domain import HarmonicGrid, ResolvedBrief, Scoring
+from common.domain import HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.domain_support import SupportDraw, SupportPlan
 from common.section_parts import SectionParts, support_body
@@ -30,9 +30,10 @@ from composition_model.sectional_inner import with_inner
 from composition_model.sectional_layout import Layout
 from planner.cell_rows import HALF
 from planner.chordal_bass import plan_bass
-from planner.chordal_figure import Notes
+from planner.chordal_figure import Notes, playable_top
 from planner.chordal_heads import ChordalRequest
 from planner.chordal_search import plan_chordal
+from planner.chordal_why import why_held
 from planner.chordal_strikes import plan_strikes
 from planner.idea_plan import Role, plan_ideas
 from planner.idea_plan import roles as idea_roles
@@ -77,6 +78,21 @@ def _homes(*, scoring: Scoring, brief: ResolvedBrief, roles: SectionParts) -> di
     return homes
 
 
+def _playable(plan_roles: tuple[Role, ...], *, strikes: tuple[ChordalStrike, ...],
+              slots: tuple[HarmonicSlot, ...]) -> tuple[Role, ...]:
+    """Each half bar's role; where its cell's top cannot be played over its slot from any chord tone
+    (`planner.chordal_figure.playable_top`), the first of its kind's cells that can, YIELDED: a cell is a preference and
+    the held chord the last resort (S6i.4), so the kind's next cell comes before it (S6n.5: Bach's fugal half bars,
+    moulded onto one chord a half bar, often have a wrong note there)."""
+    out: list[Role] = []
+    for k, (role, s) in enumerate(zip(plan_roles, strikes)):
+        after = slots[k + 1] if k + 1 < len(slots) else None
+        fits = [c for c in (role.cell,) + role.alternates
+                if playable_top(line=c.top, onset=s.onset, slot=slots[k], after=after)][:1]
+        out.append(role if not fits or fits[0] == role.cell else Role(fits[0], "yielded"))
+    return tuple(out)
+
+
 def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
            opening: SupportPlan, window: BassWindow,
            tracer: Tracer) -> tuple[tuple[ChordalStrike, ...], tuple[Role, ...], Notes]:
@@ -87,11 +103,12 @@ def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: Re
     slots = [s for s in grid.slots if s.start < end and s.end > start]
     strikes = plan_strikes(slots=slots, start=start, end=end, value=HALF, floor=window.floor, ceiling=window.ceiling,
                            near=opening.strikes[-1].bass)
-    ideas = plan_ideas(cells=layout.cells, recit=layout.recit, start=layout.body_start,
+    ideas = plan_ideas(cells=layout.cells, recit=layout.recit, fast=layout.fast, start=layout.body_start,
                        bars=layout.chordal_end - layout.body_start,
                        area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
-    plan_roles: tuple[Role, ...] = idea_roles(ideas)
-    assert len(plan_roles) == len(strikes), f"{len(plan_roles)} half-bar roles for {len(strikes)} half-bar strikes"
+    assert sum(2 * i.bars for i in ideas) == len(strikes), f"{len(ideas)} ideas for {len(strikes)} half-bar strikes"
+    plan_roles: tuple[Role, ...] = _playable(idea_roles(ideas), strikes=strikes, slots=tuple(
+        slot_at(grid=grid, onset=s.onset) for s in strikes))
     strikes, bass, held = plan_bass(
         strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
         floor=window.floor, ceiling=window.ceiling, compass=hand_range(scoring=scoring, voice=roles.foundation),
@@ -119,7 +136,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
     last = opening.window(k=len(opening.strikes) - 1, hand=hand,
                           ceiling=scoring.assignments[roles.lead].tessitura_high or hand[1])
     seam: Fraction = opening.strikes[-1].onset
-    plan: ChordalPlan = plan_chordal(ChordalRequest(
+    request = ChordalRequest(
         strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
         bass_notes=bass, following=next((s for s in grid.slots if s.start <= end < s.end), None),
         parts=(roles.lead,) + roles.inner, homes=tuple(homes[p] for p in roles.inner), top_range=hand,
@@ -132,7 +149,10 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         rates=(row.rate("top"),) + (row.rate("inner") / len(roles.inner),) * len(roles.inner), bar=bar,
         beat=beat_length(metre=brief.metre), metre=tuple(brief.metre),
         body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), witness=row.work,
-        seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end)))
+        seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end))
+    plan: ChordalPlan = plan_chordal(request)
+    tracer.trace_decision("L2s held half bars, why: " + ("; ".join(why_held(request, k=k) for k in plan.fallbacks)
+                                                         or "none held"))
     tracer.trace_decision(
         f"L2s chordal body bars {layout.body_start}-{layout.chordal_end - 1} ({row.work}): {len(strikes)} strikes of "
         f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "

@@ -3081,6 +3081,28 @@ lines' own notes (`chordal_lines.strike_notes`). An inner note at or under the b
 
 D/1004, C/1000 and Gm/1005 are released `_t2l` from `t2s6l20`; Dm/1002's `t2s6l19` release is identical.
 
+### 6l.20 Parallels at the chord change, made visible to the ranking (2026-10-07)
+
+**The cause.** Bob named it on D/1004, Dm/1002 and Gm/1005: octaves and fifths where the chord changes. Examples are
+the inner parts moving F♯→G in octaves into a strike, and the lower three parts shifting as one block.
+- The ranking sees the top-bass parallels INSIDE a half bar (S6l.8, `_outer_parallels`).
+- From each part's last note into its next head, only the checker's pricing of the six ranked choices sees them.
+  Where the search runs greedy (Gm/1005 and Dm/1002 from strike 1), that pricing covers what the ranking chose.
+- Counted (`t2s6l20`), the checker's `parallel_perfect` warnings inside the body: C/1000 7, D/1004 5, Dm/1002 5,
+  Gm/1005 3.
+
+**Fix:** the same visibility repair as S6l.4 and S6l.8 (`chordal_cost._joins`). One unit for each pair of parts, the
+bass included, that moves from its last note into its head at strike *k*:
+- the same way;
+- from a perfect fifth or octave (any compound) into the same perfect interval.
+
+A held part (a suspension) does not move.
+
+**Prediction** (`output\toccata\t2s6l21`):
+- The body counts fall on every seed.
+- No BLOCKER appears.
+- Moves are ≥ 2% where a count falls.
+
 ## 6m. The body faster than the opening: a tempo change at the body (design, 2026-10-07)
 
 **His words:**
@@ -3139,6 +3161,200 @@ The design is buildable. Its MAJORs:
 - **(b) His single-tempo form:** one doubled tempo, and T1's opening re-laid at twice its length (the sweep's and the
   support's per-bar draws, and the opening's harmony per bar). The output plumbing is untouched; the approved opening
   is recomposed.
+
+## 6n. The body as intricate counterpoint (2026-10-07)
+
+**His rulings**, on the `_t2l` renders:
+- *"the t21 series are good but there are too many sedate sections, a toccata can have the odd slow passage but the
+  majority must be intense, intricate counterpoint"*;
+- *"intricate is the key idea"*;
+- *"hard to play"*.
+
+Asked where the counterpoint comes from, he chose **Bach's fast sections**, not animating the Adagio's cells.
+
+### 6n.1 The study (`toccata_t2_study.py intricate`)
+
+The unit is a half bar (a 3/4 bar is read whole). A PLACE (top, inner or bass, `_place`) **carries a figure** where
+it attacks three times or more.
+
+| span | half bars with 2+ figured places | one place attacking alone | speed |
+|---|---|---|---|
+| Bach's fast 4/4 sections (910/2, 911/2, 913/1-2, 914/2, 914/4, 915/2, 916/1) | 0.52-0.92, most 0.84-0.92 | 0.37-0.70 | the 16th |
+| Bach's Adagios | 0.19-0.84 | 0.44-0.92 | mixed |
+| **Ours** (`t2s6l20`, the four bodies) | **0.31-0.43** | 0.41-0.54 | the 16th, with quarter-note stretches |
+
+**The gap:**
+- In ours, SLOW, RECIT and HEAVY fill 6-8 of each body's 15-16 bars.
+- Even the fast kinds move one line over held chords. Bob says so on every read: *"tracks 1 and 2 never lead"*.
+
+### 6n.2 The design
+
+1. **The vocabulary: `fast_cells`** (`tools/mine_toccata_adagios.fast_cell_rows`).
+   - Read from the half bars of Bach's 4/4 IMIT, FUGUE and CONCERTO sections where two or more places carry a figure
+     at once: his intricate texture, selected by its own measure.
+   - Kept by the Adagio cells' rules: the 32nd grid, steps within an octave, no dotted 16th.
+   - 529 cells, 180 of them moving all three lines. By weight, 456 run at the 16th, 137 at the eighth and 16 at the
+     32nd.
+   - A check refuses a fast cell that moves one line (`toccata_body_test`).
+2. **The kind: COUNTER** (`planner.idea_kinds`).
+   - It plays the fast cells at the 16th, through the development cycle.
+   - The ANSWER swaps the top's and the bass's lines: invertible counterpoint, Bach's own technique.
+3. **The proportion** (`idea_kinds.draw_kind`):
+   - One SEDATE idea (SLOW, HEAVY or RECIT) a body at most: *"the odd slow passage"*.
+   - COUNTER weighs `_COUNTER_WEIGHT` (6). It is exempt from the no-recent-kind rule, but not from the speed change.
+   - So COUNTER (2-3 bars) alternates with one-bar 32nd sprints (RUN, RACE) or a 16th FIGURE. *"Hard to play"*: RACE
+     is both hands at the 32nd.
+   - A unit test refused the first weights (3, then 6 and 10 with 1-2 bar sprints). COUNTER held the bars' majority in
+     6, 11 and 13 of 20 bodies. With one-bar sprints and weight 6, the check holds, at 15 or more of 20.
+
+**What this does not address:**
+- The fast cells are realised by the chordal body's search, as the Adagio's are. Bach's lines are moulded onto our
+  harmony half bar by half bar (each line's steps, diatonic, from its head). Their imitation across half bars, which
+  is what makes a fugue a fugue, survives only through the development cycle (cell, answer, variant).
+- Lines that clash with each other but are each correct over the chord are priced, not refused (the checker's
+  warnings). A half bar no choice can play holds its chord, which is sedate. The held count is the risk to watch.
+
+**Landing with it:** S6l.20 (parallels into a strike), uncommitted when his ruling came. Its own counts are read
+beside S6n's.
+
+### 6n.3 Prediction (`output\toccata\t2s6l21`, the four seeds)
+
+- **Intricacy rises:** two or more figured places in 0.55 or more of each body's half bars, inside Bach's fast band.
+- **Sedate bars:** at most 2 a body.
+- **Held half bars:** at most the current 3-8. Fast cells in three moving parts may hold more. If they hold over 8,
+  the realisation is the wall, recorded.
+- **Bob:** no BLOCKER. New FLAWs are likely where lines collide.
+
+**Result** (`t2s6l21`): errors 0 on all four. **Refuted.**
+
+| | 2+ figured places | held half bars | bass held its line |
+|---|---|---|---|
+| D/1004 | 0.43 (was 0.43) | 5 | 17 of 30 strikes |
+| C/1000 | 0.41 (was 0.41) | 6 | 12 |
+| Dm/1002 | 0.56 (was 0.31) | 0 | 8 |
+| Gm/1005 | 0.38 (was 0.34) | 9 | 8 |
+
+- The plan drew COUNTER for most bars (D/1004: 9 of 15).
+- The realisation refused Bach's lines:
+  - The bass planner kept a fast cell's bass line in only 13-24 of 30-32 strikes.
+  - The heads' searches held up to 9 half bars.
+- Not released.
+
+### 6n.4 Why, and the transplant (2026-10-07)
+
+**The cause.**
+- A fugal half bar moves through Bach's own harmony, often a chord a beat. Ours carries one chord a half bar.
+- Each line was realised alone from a head drawn among our chord's tones, whatever its role.
+- So a line Bach starts on his third, realised from our root, puts its chord tones on our non-chord tones. The
+  wrong-note guards (`unresolved`, `_lands`, both sound, S6i.5) refuse it.
+
+**The measurement** (`toccata_t2_study.py transplant`):
+- Of the fast 4/4 sections' 1,179 figured half bars, Bach writes 292 over ONE chord. In 134 of those, the bass's head
+  is the root.
+
+**The design: transplant whole.**
+1. **The vocabulary** (`fast_cell_rows`): only a half bar over one chord (`tHarmony`), its bass's head on the root (the
+   body's strikes sound the slot's root), and its top's and inner line's heads on a triad tone. Each line's head ROLE
+   is recorded (0 the root, 2 the third, 4 the fifth; `CellRow.roles`).
+   - 30 cells survive Bach's own filters, 25 of them at the 16th.
+2. **The heads** (`ChordalRequest.in_role`): a fast cell's top, and its walker, take only a head of the same role in
+   our chord. The lines then keep their places in the harmony, as Bach wrote them.
+3. **The development** (`idea_plan._cycle`): the ANSWER's line swap would put the top's role in the bass. COUNTER
+   develops by SEQUENCE instead, as Bach's fugal episodes do: the cell twice, the variant twice, the cell and the
+   variant.
+4. **The memory:** a COUNTER return keeps the cell (the subject) and draws a fresh variant. Otherwise the majority kind
+   is two cells all through, which matters more with 25.
+
+**Prediction** (`output\toccata\t2s6l22`):
+- The bass keeps its line at 24 or more of 30-32 strikes.
+- Held half bars 5 or fewer.
+- Two or more figured places in 0.55 or more of the half bars.
+- No BLOCKER.
+
+**Result, D/1004 (diagnostic composes `t2s6n_diag*`), and the wall.** A new trace (`planner.chordal_why`) names why
+each half bar holds: the top's candidates filter by filter, then the head sets and those the held-key rule keeps.
+
+| step | bass held its line | held half bars | why |
+|---|---|---|---|
+| transplant (30 cells) | 6 of 30 (was 17) | 15 | 4 cells have no top head; the rest have playable choices alone, so the search's dead ends held them |
+| + lines ending on a chord tone (22 cells) | 5 | 9 | 3 intrinsic: a wrong note or an unresolvable end in OUR chord |
+| + a one-strike LOOKAHEAD past the budget (`chordal_search._open`) | 5 | 7 | the same 3, and dead ends |
+| + only triad chords (7 cells) | 6 | 12 | the wrong notes are gone: Bach's line takes the SEVENTH as a chord tone (dom7 and minor7 are the corpus's commonest qualities), our triad calls it wrong. The dead ends remain, and fragments end on passing notes |
+
+- Intricacy fell to 0.27 on the 7 cells. The transplant cannot hold the body's majority.
+- **Abandoned at the wall (§ Hard stops).** The chordal body's realisation cannot carry Bach's fugal half bars whole:
+  - one chord a half bar against his chord a beat, sevenths included;
+  - heads chosen independently;
+  - a ranked search whose budget is spent by the first strike.
+- **Reverted:** the roles, the transplant filters, the sequence cycle.
+- **Kept:**
+  - the why-trace;
+  - the greedy LOOKAHEAD: a dead end it avoids is a held bar saved anywhere;
+  - a COUNTER return draws a fresh variant;
+  - the study's `transplant` report, the measurement.
+
+**What would carry it** (his decision, a design of its own): COUNTER stretches rendered by the project's COUNTERPOINT
+engine, not the chordal search. The invention's and the sinfonia's machinery composes two or three lines against each
+other over a harmonic plan, which is what *"intense, intricate counterpoint"* is. It means a span realizer inside the
+body (the `sectional` Form's own seam contract, S6d), not a cell vocabulary.
+
+### 6n.5 The reverted form, and a cell that yields (2026-10-08)
+
+**`t2s6l23`** (S6n's first form, with the lookahead and the fresh COUNTER variant):
+
+| | 2+ figured places | units standing still | bass held its line |
+|---|---|---|---|
+| D/1004 | 0.53 (was 0.43) | 7 | 15 |
+| C/1000 | 0.31 (was 0.41) | 10 | 14 |
+| Dm/1002 | **0.59** (was 0.31) | 2 | 7 |
+| Gm/1005 | 0.38 (was 0.34) | 10 | 10 |
+
+- Dm/1002 sits inside Bach's fast band, with no half bar held, so the right cells work.
+- C/1000's holds are intrinsic: the drawn COUNTER cell's top, or its answer, has a wrong note in our chord from every
+  head (`chordal_why`: "no wrong note 0").
+
+**Fix: a cell that cannot be played YIELDS** (`sectional_chordal._playable`), before the bass is planned.
+- Where a half bar's top line has a wrong note or an unresolvable end from every chord tone (`chordal_figure.playable_top`,
+  octave-free), it takes the first of its kind's cells, by Bach's counts, that has none (`Role.alternates`).
+- The held chord stays the last resort (S6i.4).
+- Traced as role `yielded` (`y`).
+
+**Prediction** (`output\toccata\t2s6l24`):
+- C/1000's intrinsic holds go: 0.45 or more there.
+- No seed falls below its `t2s6l23` figure.
+- No BLOCKER.
+
+**Result** (`t2s6l24`, three seeds, Gm/1005 stopped):
+- C/1000: 0.47 (was 0.31), 1 held half bar (was 6), 5 units standing still (was 10). *As predicted.*
+- Dm/1002: 0.62, nothing held.
+- **Bob on C/1000: one BLOCKER, b17-18.** The top holds E5 over a B♭ chord, then leaps to B4.
+  - The cause is older than S6n. A top line that attacks at the strike sounds `head + its first step`
+    (`chordal_figure.line_notes`), never the head.
+  - The resolution rule (`chordal_suspend._resolves`) checked the head: E5 "resolved" the held E5 while B4 sounded.
+  - Fast cells, read where a held note is the highest at the half bar's start, often step at once, which is why it
+    surfaced here.
+  - *Fix:* the rule reads the part's first SOUNDED note. A fixture refuses the leap.
+  - **Refuted as THIS BLOCKER's cause:** `t2s6l25` composed C/1000 byte-identically. There B4 is the head itself. The
+    rule judged E5 CONSONANT over B♭: `chordal_figure.dissonant` read a quality-blind interval set (root, third,
+    fifth of any quality), so a tritone above a major root passed as a diminished fifth. That is an S6i.4 error.
+  - *Fix at source:* `dissonant` reads the slot's own chord, its seventh still a dissonance. Every wrong-note,
+    resolution and landing rule of the body reads it. A fixture: E over B♭ major is dissonant, F in B diminished is
+    not. The first-sounded-note fix stays: it is right, only rarer.
+
+**`t2s6l26`, all four** (S6n, S6n.5's yield, both resolution fixes, S6l.20): errors 0.
+
+| | 2+ figured places (`t2s6l20` → now) | held half bars | yielded | bass held its line | body parallels (`t2s6l20` → now) |
+|---|---|---|---|---|---|
+| D/1004 | 0.43 → **0.60** | 2 | 5 | 13 | 5 → 5 |
+| C/1000 | 0.41 → 0.38 | 1 | 7 | 14 | 7 → 3 |
+| Dm/1002 | 0.31 → **0.56** | 0 | 1 | 13 | 5 → 4 |
+| Gm/1005 | 0.34 → 0.44 | 5 (dead ends) | 2 | 11 | 3 → 4 |
+
+- Two seeds are inside Bach's fast band (0.52-0.92), two below it. The mean went from 0.37 to 0.50.
+- C/1000 b17-18 now resolves E5 to D5.
+- S6l.20's parallels: 20 → 16 over the four bodies.
+- **What remains:** the bass keeps a fast cell's line at only 17-19 of 30-32 strikes. COUNTER's realisation is the
+  chordal search's, which is the wall S6n.4 recorded. The counterpoint engine is the lever (S6n.4, his decision).
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

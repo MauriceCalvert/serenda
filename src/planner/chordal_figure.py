@@ -25,7 +25,8 @@ _GENERIC: tuple[int, ...] = (0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6)
 _OCTAVE_STEPS: int = 7
 _SKIP: int = 2                  # a move of this many scale steps or more is a skip
 _STEP_SEMITONES: int = 2        # a move of this many semitones or fewer is a step
-_TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})     # root, third, fifth (any quality) above the root
+_SEVENTHS: frozenset[int] = frozenset({9, 10, 11})   # a chord's seventh above its root (9: a diminished seventh)
+_PLAYABLE_OCTAVE: int = 60     # the octave `playable_top` tries its heads in: the reading is octave-free
 
 Notes = list[tuple[Fraction, Fraction, int]]
 
@@ -56,8 +57,11 @@ def line_notes(*, line: Line, onset: Fraction, head: int, slot: HarmonicSlot) ->
 
 
 def dissonant(*, pitch: int, slot: HarmonicSlot) -> bool:
-    """Whether *pitch* is no triad tone of *slot*: a non-chord tone, or the chord's seventh (S6i.4)."""
-    return (pitch - slot.root_pc) % _PITCH_CLASSES not in _TRIAD  # lawcheck: L028 interval class above the root
+    """Whether *pitch* is no triad tone of *slot*: a non-chord tone, or the chord's seventh (S6i.4). Read on the slot's
+    OWN chord: a quality-blind fifth let a tritone over a major root pass as one (S6n.5, Bob's BLOCKER on C/1000
+    b17-18: E5 held over B-flat major, left by a leap)."""
+    return (pitch % _PITCH_CLASSES not in slot.chord_pcs  # lawcheck: L028 pc
+            or (pitch - slot.root_pc) % _PITCH_CLASSES in _SEVENTHS)  # lawcheck: L028 interval class above the root
 
 
 def resolvable(*, last: int, slot: HarmonicSlot, after: HarmonicSlot | None) -> bool:
@@ -75,3 +79,12 @@ def unresolved(*, notes: Notes, head: int, slot: HarmonicSlot) -> bool:
     pitches: list[int] = [head] + [p for _o, _d, p in notes]
     return any(dissonant(pitch=b, slot=slot) and abs(b - a) > _STEP_SEMITONES and abs(c - b) > _STEP_SEMITONES
                for a, b, c in zip(pitches, pitches[1:], pitches[2:]))
+
+
+def playable_top(*, line: Line, onset: Fraction, slot: HarmonicSlot, after: HarmonicSlot | None) -> bool:
+    """Whether a cell's top *line* can be played over *slot* from SOME chord tone: no wrong note and an end that can
+    resolve into *after* -- both read by pitch class and interval, so one octave of heads decides (S6n.5: a cell that
+    cannot yields to its kind's next before the half bar holds its chord)."""
+    heads = [_PLAYABLE_OCTAVE + pc for pc in sorted(slot.chord_pcs)]
+    return any(not unresolved(notes=ns, head=h, slot=slot) and resolvable(last=ns[-1][2], slot=slot, after=after)
+               for h in heads for ns in [line_notes(line=line, onset=onset, head=h, slot=slot)[0]])

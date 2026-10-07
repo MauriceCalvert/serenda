@@ -67,18 +67,27 @@ def _priced(r: ChordalRequest, *, k: int, steps: list[Step], greedy: bool,
             tried: list[int]) -> list[tuple[int, int, Step]]:
     """The choices at strike *k* that pass the hard checks, cheapest first by their whole cost (their own and the
     warnings their lines carry). Within the budget the first `BRANCH` ranked are priced; past it, ranked choices are
-    priced until `BRANCH` pass, and only the cheapest is kept (S6i.6: greedy by the WHOLE cost, the checker's warnings
-    included -- the first passing choice by its own cost alone let a line sink under a held part, D/1004 b22-23)."""
+    priced until `BRANCH` pass -- and leave the next strike a head set (`_open`) -- and only the cheapest is kept
+    (S6i.6: greedy by the WHOLE cost, the checker's warnings included -- the first passing choice by its own cost
+    alone let a line sink under a held part, D/1004 b22-23)."""
     priced: list[tuple[int, int, Step]] = []
     for rank, (own, step) in enumerate(_ranked(r, k=k, steps=steps, lines=build_lines(r, steps))):
         if (len(priced) if greedy else rank) >= BRANCH:
             break
         tried[0] += 1
         warn = _price(r, build_lines(r, steps + [step]), since=r.strikes[max(k - 1, 0)].onset)
-        if warn is not None:
+        if warn is not None and (not greedy or _open(r, steps=steps + [step])):
             priced.append((own + warn, rank, step))
     ranked = sorted(priced, key=lambda t: (t[0], t[1]))
     return ranked[:1] if greedy else ranked
+
+
+def _open(r: ChordalRequest, *, steps: list[Step]) -> bool:
+    """Whether *steps* leave the next strike a head set: the greedy completion's one-strike LOOKAHEAD (S6n.4 -- without
+    it a choice whose line the next, role-bound head cannot answer was taken, and the dead end held D/1004's half bars
+    one after another)."""
+    return len(steps) == len(r.strikes) or bool(head_sets(r, k=len(steps), held_from=held_from(r, steps, build_lines(
+        r, steps))))
 
 
 def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int, int | None]:
@@ -106,6 +115,8 @@ def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, 
         return None
 
     return search([]), reached[0], greedy_from[0]
+
+
 
 
 def _held(role: Role) -> Role:

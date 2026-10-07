@@ -43,8 +43,8 @@ import yaml
 
 from analysis.io.corpus_provenance import stamp_of, to_json
 from toccata_t1_study import _DB, _OPENING_BARS, inner_value, opening_notes, runner_arch
-from toccata_t2_study import (Adagio, Cell, _sounding, adagios, bar_keys, bars, cells, home_close, lone_movers,
-                               recit_bars, recitative, top_line)
+from toccata_t2_study import (Adagio, Cell, _sounding, adagios, bar_keys, bars, cells, fast_spans, home_close,
+                               lone_movers, recit_bars, recitative, top_line)
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OUT: Path = _REPO / "data" / "mined" / "toccata" / "t2.yaml"
@@ -58,6 +58,8 @@ _HELD_VALUE: Fraction = Fraction(3, 32)  # the dotted 16th: no cell holds one (h
 _HALF: Fraction = Fraction(1, 2)        # a cell's half bar of 4/4
 _FIGURED: int = 3                       # a line of this many notes in a half bar carries a figure
 _OCTAVE: int = 12                       # a cell's steps stay within an octave (the critique's M8: 914's 26-semitone bass)
+_COMMON_TIME: tuple[int, int] = (4, 4)  # the fast cells come from 4/4 sections, as the body is (S6n)
+_INTRICATE: int = 2                     # a fast half bar this many figured lines at once is counterpoint (S6n)
 
 
 def _fraction(v: Fraction) -> str:
@@ -198,6 +200,22 @@ def recit_cell_rows(db: sqlite3.Connection) -> list[dict]:
     return _sorted(seen)
 
 
+def fast_cell_rows(db: sqlite3.Connection) -> list[dict]:
+    """The COUNTERPOINT vocabulary (toccata.md S6n; his 2026-10-07 *"the majority must be intense, intricate
+    counterpoint"*): the half bars of the 4/4 FAST sections (IMIT, FUGUE, CONCERTO, `toccata_t2_study.fast_spans`)
+    where two or more of the top, the bass and the inner line carry a figure at once, kept and counted as `cell_rows`
+    keeps Bach's Adagio cells. (S6n.4's transplant -- one-chord, role-bound, triad-only -- left 7 cells and still held
+    12 of D/1004's 30 half bars: refused, the study's `transplant` report keeps the measurement.)"""
+    seen: dict[tuple, dict] = {}
+    for _kind, a in fast_spans(db):
+        if (a.section.num, a.section.den) != _COMMON_TIME:
+            continue
+        for c in cells(a, first=a.lo, last=a.hi):
+            if sum(len(o) >= _FIGURED for o in (c.top_onsets, c.bass_onsets, c.inner_onsets)) >= _INTRICATE:
+                _tally(seen, c, f"BWV {a.label.split(' ')[0]}")
+    return _sorted(seen)
+
+
 def _over_held(c: Cell) -> Cell:
     """A LONE declamation read as the line over its HELD chord: the played file releases the chords Bach holds under
     the Recitativ's line, so the lowest sounding note IS the line, and its bass holds the half bar (S6l). The line is
@@ -222,11 +240,11 @@ def main() -> None:
     rows = [r for r in (body_row(db, a) for a in every) if r is not None]
     doc = {"corpus_stamp": to_json(stamp_of(db, str(args.db))), "schema": "witnesses", "slice": "toccata_adagios",
            "tool": "tools/mine_toccata_adagios.py", "adagio_body": rows, "cells": cell_rows(rows, every),
-           "recit_cells": recit_cell_rows(db)}
+           "recit_cells": recit_cell_rows(db), "fast_cells": fast_cell_rows(db)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
     print(f"wrote {args.out}: {len(rows)} Adagio-body rows ({', '.join(r['work'] for r in rows)}), "
-          f"{len(doc['cells'])} cells, {len(doc['recit_cells'])} recitative cells")
+          f"{len(doc['cells'])} cells, {len(doc['recit_cells'])} recitative cells, {len(doc['fast_cells'])} fast cells")
 
 
 if __name__ == "__main__":

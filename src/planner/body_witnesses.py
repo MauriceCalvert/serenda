@@ -5,7 +5,8 @@ A row is the measured facts of one Adagio from its first bar to its home close, 
 dwells in, its suspensions (a bar, by place), the top line's notes a bar over its chordal bars and in the two bars
 before the close, who moves alone over its body, the inner parts' value, the top's gaps above the next note down and
 its arch. The sectional Form draws one row whole (`planner.body_draw`). Beside the rows, the `cells` vocabulary
-(`planner.cell_rows`, S6i.3), and the `recit_cells` vocabulary read from 903/1's Recitativ (S6l).
+(`planner.cell_rows`, S6i.3), the `recit_cells` vocabulary read from 903/1's Recitativ (S6l), and the `fast_cells`
+vocabulary read from the fast sections' counterpoint (S6n).
 
 Absolutely defensive (CLAUDE.md): every level is validated by exact key-set equality and every value by type and range,
 so a malformed artefact throws naming the file, the row and the key.
@@ -23,7 +24,7 @@ from planner.opening_witness_fields import parse_bars, parse_counts, parse_metre
 
 _SCHEMA: str = "witnesses"
 _TOP_KEYS: frozenset[str] = frozenset({"corpus_stamp", "schema", "slice", "tool", "adagio_body", "cells",
-                                       "recit_cells"})
+                                       "recit_cells", "fast_cells"})
 _ROW_KEYS: frozenset[str] = frozenset({"work", "metre", "key", "bars", "body_bars", "key_areas", "suspensions_per_bar",
                                        "suspension_places", "top_onsets", "approach_onsets", "movers", "inner_value",
                                        "runner_gap", "runner_apex_at", "runner_start_height"})
@@ -64,6 +65,7 @@ class BodyWitnesses:
     adagio_body: tuple[BodyRow, ...]
     cells: tuple[CellRow, ...]                  # the half-bar cell vocabulary (S6i.3)
     recit_cells: tuple[CellRow, ...]            # 903/1's Recitativ half bars: the RECIT kind's vocabulary (S6l)
+    fast_cells: tuple[CellRow, ...]             # the fast sections' counterpoint half bars: the COUNTER kind's (S6n)
 
 
 def _areas(raw: object, *, body: int, source: str) -> tuple[tuple[str, int], ...]:
@@ -112,12 +114,13 @@ def load_body_witnesses(path: Path) -> BodyWitnesses:
     raw = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=source), keys=_TOP_KEYS,
                      source=source)
     assert raw["schema"] == _SCHEMA, f"{source}: schema {raw['schema']!r} is not {_SCHEMA!r}"
-    rows, cells, recit = raw["adagio_body"], raw["cells"], raw["recit_cells"]
-    assert all(isinstance(x, list) and x for x in (rows, cells, recit)), (
-        f"{source}: adagio_body, cells and recit_cells must be non-empty lists of rows")
+    rows, cells, recit, fast = raw["adagio_body"], raw["cells"], raw["recit_cells"], raw["fast_cells"]
+    assert all(isinstance(x, list) and x for x in (rows, cells, recit, fast)), (
+        f"{source}: adagio_body, cells, recit_cells and fast_cells must be non-empty lists of rows")
     return BodyWitnesses(
         corpus=parse_corpus_stamp(raw=raw["corpus_stamp"], source=f"{source}: corpus_stamp"),
         slice_name=str(raw["slice"]),
         adagio_body=tuple(body_row(r, source=f"{source}: adagio_body[{i}]") for i, r in enumerate(rows)),
         cells=tuple(cell_row(c, source=f"{source}: cells[{i}]") for i, c in enumerate(cells)),
-        recit_cells=tuple(cell_row(c, source=f"{source}: recit_cells[{i}]") for i, c in enumerate(recit)))
+        recit_cells=tuple(cell_row(c, source=f"{source}: recit_cells[{i}]") for i, c in enumerate(recit)),
+        fast_cells=tuple(cell_row(c, source=f"{source}: fast_cells[{i}]") for i, c in enumerate(fast)))

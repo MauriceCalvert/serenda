@@ -53,6 +53,21 @@ def _line_as_bass(c: CellRow) -> bool:
     return len(c.bass.onsets) >= 3 and c.bass.onsets[:3] == c.top.onsets[:3] and c.bass.steps[:3] == c.top.steps[:3]
 
 
+def _figured_lines(c: CellRow) -> int:
+    return sum(1 for line in (c.top, c.bass, c.inner) if len(line.onsets) >= 3)
+
+
+def check_every_fast_cell_is_counterpoint() -> None:
+    """S6n (his "intricate is the key idea"): every fast cell moves two lines or more at once, read from Bach's fast
+    sections; a cell moving one line over held chords is refused."""
+    one = CellRow(top=Line((Fraction(0), Fraction(1, 16), Fraction(1, 8)), (0, 2, 2)), bass=Line((Fraction(0),), (0,)),
+                  inner=Line((), ()), count=1, works=("BWV 911/2",))
+    assert _figured_lines(one) < 2, "the fixture must be refused"
+    w = load_body_witnesses(opening_witnesses_path(named=_REAL, source="test"))
+    assert w.fast_cells and all(_figured_lines(c) >= 2 for c in w.fast_cells)
+    assert all(not set(c.works) & {"BWV 903/1"} for c in w.fast_cells), "the Recitativ is not a fast section"
+
+
 def check_no_recit_cell_reads_its_lone_line_as_a_bass() -> None:
     """S6l.16 (Bob's BLOCKER on C/1000 b16): the played file releases the chords under 903's line, so the lowest note
     sounding is the line itself; read as a bass it doubled the run, realised in parallel twelfths."""

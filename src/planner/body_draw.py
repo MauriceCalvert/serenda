@@ -40,3 +40,8 @@ def body_cells(*, named: str, genre: str) -> tuple[CellRow, ...]:
 def recit_cells(*, named: str, genre: str) -> tuple[CellRow, ...]:
     """The RECIT kind's vocabulary (toccata.md S6l): 903/1's Recitativ half bars, in 4/4."""
     return _witnesses(opening_witnesses_path(named=named, source=f"genre {genre!r}: plan_models")).recit_cells
+
+
+def fast_cells(*, named: str, genre: str) -> tuple[CellRow, ...]:
+    """The COUNTER kind's vocabulary (toccata.md S6n): the fast sections' counterpoint half bars, in 4/4."""
+    return _witnesses(opening_witnesses_path(named=named, source=f"genre {genre!r}: plan_models")).fast_cells

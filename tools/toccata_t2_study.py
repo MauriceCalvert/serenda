@@ -469,7 +469,7 @@ def _line_in(a: Adagio, *, h: Fraction, half: Fraction, lowest: bool) -> tuple[t
     """One outer line over [h, h + half): its attacks' onsets and its steps from its head (module `Cell`)."""
     head = _sounding(a, h)
     if not head:
-        return (), ()
+        return (), (), None
     pitch = head[0].pitch if lowest else head[-1].pitch
     ons: list[Fraction] = []
     steps: list[int] = []
@@ -484,27 +484,41 @@ def _line_in(a: Adagio, *, h: Fraction, half: Fraction, lowest: bool) -> tuple[t
     return tuple(ons), tuple(steps)
 
 
-def _inner_line(a: Adagio, *, h: Fraction, half: Fraction) -> tuple[tuple[Fraction, ...], tuple[int, ...]]:
+def _inner_line(a: Adagio, *, h: Fraction, half: Fraction) -> tuple[tuple[Fraction, ...], tuple[int, ...], int | None]:
     """The INNER LINE over [h, h + half) (toccata.md S6j, the critique's M2): one inner attack per inner onset, each the
     one nearest the line's last pitch, with its step from it. The line's head is the inner note sounding at *h* nearest
     the first inner attack after *h* (the part that moves); with none sounding, the first attack itself. Read by place
-    and pitch continuity, not by voice: the corpus does not separate voices (S8)."""
+    and pitch continuity, not by voice: the corpus does not separate voices (S8). Third, the head's pitch (None: no line)."""
     attacks: dict[Fraction, list[int]] = {}
     for n in a.notes:
         if h <= n.on < h + half and _place(a, n) == "I":
             attacks.setdefault(n.on, []).append(n.pitch)
     if not attacks:
-        return (), ()
+        return (), (), None
     ons = sorted(attacks)
     target: int = attacks[next((o for o in ons if o > h), ons[0])][0]
     sounding = [m.pitch for m in _sounding(a, h) if _place(a, m) == "I"]
-    pitch: int = min(sounding, key=lambda p: abs(p - target)) if sounding else attacks[ons[0]][0]
+    head: int = min(sounding, key=lambda p: abs(p - target)) if sounding else attacks[ons[0]][0]
+    pitch: int = head
     steps: list[int] = []
     for o in ons:
         nxt = min(attacks[o], key=lambda p: abs(p - pitch))
         steps.append(nxt - pitch)
         pitch = nxt
-    return tuple(o - h for o in ons), tuple(steps)
+    return tuple(o - h for o in ons), tuple(steps), head
+
+
+def heads_at(a: Adagio, *, h: Fraction, half: Fraction) -> tuple[int, int | None] | None:
+    """The top's and the inner line's pitch sounding at *h* once its attacks there have struck (S6n.4): the notes a
+    transplanted cell's heads stand for; the inner None where the half bar has no inner line; None with nothing
+    sounding."""
+    stack = _sounding(a, h)
+    if not stack:
+        return None
+    ons, steps, head = _inner_line(a, h=h, half=half)
+    if head is None:
+        return stack[-1].pitch, None
+    return stack[-1].pitch, head + steps[0] if ons[0] == 0 else head
 
 
 def cells(a: Adagio, *, first: int, last: int) -> list[Cell]:
@@ -729,6 +743,87 @@ def hollow_report(a: Adagio, *, first: int, last: int) -> str:
     return f"{a.label} b{first}-{last}: {len(hollow)} of {len(strikes)} struck chords hold a pitch class three times"
 
 
+_FAST_KINDS: frozenset[str] = frozenset({"IMIT", "FUGUE", "CONCERTO"})
+
+
+def fast_spans(db: sqlite3.Connection) -> list[tuple[str, Adagio]]:
+    """Every FAST toccata section of S2.2 (IMIT, FUGUE, CONCERTO: his "intense, intricate counterpoint", 2026-10-07),
+    cut at its metre changes: (kind, span)."""
+    out: list[tuple[str, Adagio]] = []
+    for bwv, ordinal, lo, hi, kind in SECTIONS:
+        if kind not in _FAST_KINDS:
+            continue
+        mid = db.execute("SELECT ID FROM vMovement WHERE catalog_number = ? AND ordinal = ?", (bwv, ordinal)).fetchone()[0]
+        for s in load_sections(db, mid)[1]:
+            a, b = max(lo, s.bar_lo), min(hi, s.bar_hi)
+            if a <= b:
+                out.append((kind, _load(db, bwv, ordinal, a, b, kind)))
+    return out
+
+
+def intricacy(a: Adagio) -> list[tuple[int, float, Fraction]]:
+    """Per half bar (a bar of 3/4 or 3/8 read whole): how many of the three PLACES (top, inner, bass, `_place`) carry a
+    figure (`_FIGURED` attacks or more), the share of attack onsets where exactly ONE place attacks (interlocking
+    rhythm), and the commonest gap between attacks (its speed)."""
+    step = a.bar_len / 2 if a.section.num % 2 == 0 else a.bar_len  # lawcheck: L028 an even numerator halves its bar
+    out: list[tuple[int, float, Fraction]] = []
+    for b in range(a.lo, a.hi + 1):
+        for h in ([a.section.bar_start(b), a.section.bar_start(b) + step] if step < a.bar_len
+                  else [a.section.bar_start(b)]):
+            inside = [n for n in a.notes if h <= n.on < h + step]
+            places = Counter(_place(a, n) for n in inside)
+            ons = sorted({n.on for n in inside})
+            alone = sum(1 for o in ons if len({_place(a, n) for n in inside if n.on == o}) == 1)
+            gaps = Counter(y - x for x, y in zip(ons, ons[1:]))
+            out.append((sum(1 for c in places.values() if c >= _FIGURED), alone / max(len(ons), 1),
+                        gaps.most_common(1)[0][0] if gaps else step))
+    return out
+
+
+def one_chord(a: Adagio, *, h: Fraction, half: Fraction) -> tuple[int, str] | None:
+    """The harmony (root pc, quality) Bach writes over the WHOLE half bar from *h* (`tHarmony`), or None where it
+    changes inside it or is unread (S6n.4)."""
+    return next(((r, q) for o, s, r, q, _k in a.harmony if o <= h and h + half <= o + s), None)
+
+
+def head_role(*, pitch: int, root: int) -> int:
+    """A head's role in its chord: the semitones from the chord's root to it, an octave folded (0 the root, 3-4 the
+    third, 7 the fifth, 10-11 the seventh)."""
+    return (pitch - root) % _OCTAVE  # lawcheck: L028 a pitch class above the root
+
+
+def transplant_report(kind: str, a: Adagio) -> str:
+    """S6n.4: of the span's figured half bars (2+ places), how many Bach writes over ONE chord, and of those the
+    bass's head's role (0 the root)."""
+    half = a.bar_len / 2
+    figured = one = 0
+    roles: Counter = Counter()
+    for j, c in enumerate(cells(a, first=a.lo, last=a.hi)):
+        if sum(len(o) >= _FIGURED for o in (c.top_onsets, c.bass_onsets, c.inner_onsets)) < 2:
+            continue
+        figured += 1
+        h = a.section.bar_start(c.bar) + half * (j % 2)  # lawcheck: L028 cells come two a bar, in order
+        chord = one_chord(a, h=h, half=half)
+        stack = _sounding(a, h)
+        if chord is None or not stack:
+            continue
+        one += 1
+        roles[head_role(pitch=stack[0].pitch, root=chord[0])] += 1
+    return f"{kind:8s} {a.label}: {figured} figured half bars, {one} over one chord; bass head roles {dict(roles)}"
+
+
+def intricacy_report(kind: str, a: Adagio) -> str:
+    """INTRICACY (S6n): the span's half bars by how many places carry a figure at once (0-3), the mean share of
+    onsets where one place attacks alone, and its commonest speeds."""
+    rows = intricacy(a)
+    lines = Counter(n for n, _s, _g in rows)
+    speeds = Counter(g for _n, _s, g in rows).most_common(3)
+    return (f"{kind:8s} {a.label} {a.section.num}/{a.section.den}: {len(rows)} units; figured lines "
+            f"{dict(sorted(lines.items()))}, 2+ in {sum(c for n, c in lines.items() if n >= 2) / len(rows):.2f}; "
+            f"one place alone {sum(s for _n, s, _g in rows) / len(rows):.2f}; speeds "
+            + ", ".join(f"{g}x{c}" for g, c in speeds))
+
+
 RECIT_BARS: tuple[tuple[int, int], ...] = ((49, 62), (69, 75))   # 903/1's Recitativ, its 32nd arpeggios (63-68) out
 _RECIT_GRID: Fraction = Fraction(1, 32)
 
@@ -772,13 +867,13 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("report", choices=("bars", "summary", "rhythm", "cells", "ideas", "inner", "textures",
-                                           "recit", "hollow"))
+                                           "recit", "hollow", "intricate", "transplant"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     parser.add_argument("--note", type=Path, default=None, help="rhythm: a composed .note to read instead")
     parser.add_argument("--bars", type=str, default=None, help="rhythm --note: the body's bars, lo-hi")
     args = parser.parse_args()
     reports = {"rhythm": rhythm, "cells": cell_report, "ideas": idea_report, "inner": inner_report,
-               "hollow": hollow_report}
+               "hollow": hollow_report, "intricate": lambda piece, first, last: intricacy_report("ours", piece)}
     if args.note is not None:
         lo, hi = (int(b) for b in args.bars.split("-"))
         piece = from_note(args.note, lo=lo, hi=hi)
@@ -790,6 +885,15 @@ def main() -> None:
     if args.report == "textures":
         for kind, a in show_spans(db):
             print(texture_report(kind, a))
+        return
+    if args.report == "transplant":
+        for kind, a in fast_spans(db):
+            if (a.section.num, a.section.den) == (4, 4):
+                print(transplant_report(kind, a))
+        return
+    if args.report == "intricate":
+        for kind, a in fast_spans(db) + [("ADAGIO", a) for a in adagios(db)] + [("RECIT", recitative(db))]:
+            print(intricacy_report(kind, a))
         return
     if args.report == "recit":
         a = recitative(db)

@@ -57,11 +57,14 @@ def suspension_option(r: ChordalRequest, *, k: int, prev: int, prev_len: Fractio
 def _resolves(r: ChordalRequest, *, k: int, i: int, head: int, held_from: tuple[tuple[int, Fraction], ...]) -> bool:
     """Whether part *i*'s *head* at strike *k* resolves its last note before it, where that note is a dissonance over its
     slot: by a step (S6i.5, Bob's BLOCKER on D/1004 b12-13, a seventh left by a leap; S6j.5: every part, the walker's
-    walk ending off the chord among them). Hard, by S6f.2's ruling on passing-tone treatment."""
+    walk ending off the chord among them). Hard, by S6f.2's ruling on passing-tone treatment. Read on the part's FIRST
+    SOUNDED note: a top line attacking at the strike sounds its first step from the head, never the head (S6n.5, Bob's
+    BLOCKER on C/1000 b17-18: the head E5 "resolved" a held E5 while B4 sounded, a fourth below it)."""
     if not held_from or k == 0:
         return True
     last: int = held_from[i][0]
-    return not dissonant(pitch=last, slot=r.slots[k - 1]) or abs(head - last) <= _STEP_SEMITONES
+    first: int = r.top_line(k=k, head=head)[0][0][2] if i == TOP else head
+    return not dissonant(pitch=last, slot=r.slots[k - 1]) or abs(first - last) <= _STEP_SEMITONES
 
 
 def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
@@ -78,10 +81,12 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
     return out
 
 
-def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...]) -> list[Step]:
+def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...],
+              keys: bool = True) -> list[Step]:
     """Every choice at strike *k*: the WALKER (either inner part where the cell has an inner line, or none: S6j.5), and
     each part a plain head or, where it is `free` and `suspension_option` allows, its held note; no two parts on one key,
-    none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded."""
+    none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded; *keys* False skips
+    the held-key rule (the trace's count of what it refuses, S6n.4)."""
     bass: int = r.strikes[k].bass
     out: list[Step] = []
     for walker in ((None,) + INNER if r.walks(k) else (None,)):
@@ -92,6 +97,6 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
             step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
                         resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
                         walker=walker)
-            if not struck_held(r, k=k, step=step):     # a key is never struck while held (S6l.14, playability)
+            if not keys or not struck_held(r, k=k, step=step):   # never a key struck while held (S6l.14, playability)
                 out.append(step)
     return out

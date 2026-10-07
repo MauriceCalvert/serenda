@@ -7,7 +7,8 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 - a cell's inner line nobody walks, or walked by the part that walked the half bar before (S6j.5);
 - each walk note doubling the top line in a unison or octave as both move (S6l.4);
 - each part a tritone from a suspended note (S6l.6);
-- each consecutive parallel fifth or octave between the top line and the bass line (S6l.8);
+- each consecutive parallel fifth or octave between the top line and the bass line (S6l.8), and between any two parts,
+  the bass included, from their last notes into the strike's heads (S6l.20);
 - (an attack on a key another part sounds is HARD since S6l.14: `planner.chordal_keys`);
 - a pitch class struck three times or more, and a doubled leading tone (S6l.13);
 - a head off the triad (a seventh); an inner part on a raised natural (the leading tone is the top's or the bass's); a
@@ -88,6 +89,21 @@ def _outer_parallels(r: ChordalRequest, *, k: int, step: Step) -> int:
                and (c - a) * (d - b) > 0)
 
 
+def _joins(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None) -> int:
+    """One unit for each pair of parts, the bass included, moving the same way from their last notes (*prev*, the
+    bass's before strike *k*) into their heads at strike *k* from one perfect fifth or octave (any compound) into the
+    same (S6l.20, Bob's FLAW on three seeds: parallels where the chord changes). A held part does not move."""
+    s = r.strikes[k]
+    before = [m for o, _d, m in r.bass_notes if o < s.onset]
+    if prev is None or not before:
+        return 0
+    moves = [(before[-1], s.bass)] + [(a, b) for i, (a, b) in enumerate(zip(prev, step.heads)) if i not in step.held]
+    gap = [[(b - d) % _PITCH_CLASSES for _c, d in moves] for _a, b in moves]  # lawcheck: L028 pc
+    was = [[(a - c) % _PITCH_CLASSES for c, _d in moves] for a, _b in moves]  # lawcheck: L028 pc
+    return sum(1 for j, (a, b) in enumerate(moves) for n, (c, d) in enumerate(moves) if n > j
+               and was[j][n] == gap[j][n] and gap[j][n] in _PERFECT and (b - a) * (d - c) > 0)
+
+
 def _tritone_held(r: ChordalRequest, *, k: int, step: Step) -> int:
     """One unit for each part whose head at strike *k* lies a tritone from a SUSPENDED note (S6l.6, Bob's BLOCKER on
     C/1000 b14-15: an alto E held as a 9-8 over D against the top's B-flat, sour for a beat and a half). The bass's
@@ -132,5 +148,5 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
                        if p % _PITCH_CLASSES == m % _PITCH_CLASSES)  # lawcheck: L028 pc
     return (off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)
             + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step)
-            + _outer_parallels(r, k=k, step=step)
+            + _outer_parallels(r, k=k, step=step) + _joins(r, k=k, step=step, prev=prev)
             + _hollow(slot_key=slot.local_key, sounding=sounding))

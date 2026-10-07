@@ -11,14 +11,14 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _between_lines, _doubling, _hollow, _outer_parallels, _tritone_held, _turn
+from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
 from planner.chordal_keys import struck_held
-from planner.chordal_figure import generic, line_notes, resolvable, unresolved
+from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import part_line
 from planner.chordal_search import _priced
 from planner.chordal_strikes import plan_strikes
-from planner.chordal_suspend import head_sets, suspension_option
+from planner.chordal_suspend import _resolves, head_sets, suspension_option
 from planner.idea_kinds import SPEEDS, kind_cells
 from planner.idea_plan import Role, plan_ideas, roles
 from planner.rhythm_devices import apply
@@ -92,16 +92,19 @@ _EIGHTHS = (_cell(top=("0", "1/8", "1/4", "3/8"), bass=("0",)), _cell(top=("0",)
 _SIXTEENTHS = (_cell(top=("0", "1/16", "1/8", "3/16"), bass=("0",)), _cell(top=("0",), bass=("0", "1/16", "1/8")))
 _THIRTY_SECONDS = (_cell(top=tuple(str(Fraction(k, 32)) for k in range(16)), bass=("0",)),)
 _VOCABULARY = _EIGHTHS + _SIXTEENTHS + _THIRTY_SECONDS
+_FAST = (CellRow(top=Line((Fraction(0), _E / 2, _E, 3 * _E / 2), (0, 2, 2, 1)),
+                 bass=Line((Fraction(0), _E / 2, _E, 3 * _E / 2), (0, -2, -1, -2)), inner=_NONE, count=2,
+                 works=("BWV 911/2",)),)
 
 
 def check_the_body_is_a_chain_of_short_ideas_changing_speed() -> None:
-    """S6k.5: ideas of 1-3 bars, never across a key area's seam; each at another speed than the one before, its kind
-    none of the two before; a kind's return replays its first idea's cell (memory)."""
-    ideas = plan_ideas(cells=_VOCABULARY, start=9, bars=20, area_starts=(9, 18), seed=1)
+    """S6k.5, S6n: ideas of 1-3 bars, never across a key area's seam; each at another speed than the one before, its
+    kind none of the two before (COUNTER excepted); a kind's return replays its first idea's cell (memory)."""
+    ideas = plan_ideas(cells=_VOCABULARY, fast=_FAST, start=9, bars=20, area_starts=(9, 18), seed=1)
     assert sum(i.bars for i in ideas) == 20 and all(1 <= i.bars <= 3 for i in ideas)
     assert all(not i.start_bar < 18 < i.start_bar + i.bars for i in ideas), "an idea crosses the seam at bar 18"
     assert all(SPEEDS[a.kind] != SPEEDS[b.kind] for a, b in zip(ideas, ideas[1:]))
-    assert all(c.kind not in (a.kind, b.kind) for a, b, c in zip(ideas, ideas[1:], ideas[2:]))
+    assert all(c.kind not in (a.kind, b.kind) for a, b, c in zip(ideas, ideas[1:], ideas[2:]) if c.kind != "counter")
     for i in ideas:
         first = next(f for f in ideas if f.kind == i.kind)
         assert i.cell == first.cell, f"the {i.kind} at bar {i.start_bar} does not replay its first cell"
@@ -121,17 +124,60 @@ _RECIT_VOCABULARY = (_cell(top=("0", "1/16", "3/16", "1/4"), bass=("0",)),
 def check_the_recitative_renews_every_half_bar() -> None:
     """S6l: RECIT draws a fresh Recitativ cell each half bar, never the same twice running, with no fragment; its
     speed is free; without its vocabulary it is never drawn."""
-    ideas = plan_ideas(cells=_VOCABULARY, recit=_RECIT_VOCABULARY, start=1, bars=40, area_starts=(), seed=5)
+    drawn = (plan_ideas(cells=_VOCABULARY, recit=_RECIT_VOCABULARY, fast=_FAST, start=1, bars=40, area_starts=(),
+                        seed=seed) for seed in range(40))
+    ideas = next((i for i in drawn if any(x.kind == "recit" for x in i)), None)
+    assert ideas is not None, "no RECIT drawn in 40 bodies of 40 bars"
     recits = [i for i in ideas if i.kind == "recit"]
-    assert recits, "no RECIT drawn in 40 bars"
     assert all(len(i.sequence) == 2 * i.bars and all(a != b for a, b in zip(i.sequence, i.sequence[1:]))
                for i in recits[:1])
     assert all(i.sequence[:2] == recits[0].sequence[:2] for i in recits), "a return replays its first half bars"
     played = roles(ideas)
     assert all(r.kind != "fragment" for i, r in zip([i for i in ideas for _j in range(2 * i.bars)], played)
                if i.kind == "recit")
-    assert not [i for i in plan_ideas(cells=_VOCABULARY, start=1, bars=40, area_starts=(), seed=5)
+    assert not [i for i in plan_ideas(cells=_VOCABULARY, fast=_FAST, start=1, bars=40, area_starts=(), seed=5)
                 if i.kind == "recit"]
+
+
+def check_counterpoint_is_the_majority_and_a_slow_passage_rare() -> None:
+    """S6n, his "the odd slow passage but the majority must be intense, intricate counterpoint": over twenty bodies of
+    16 bars, one sedate idea at most, and COUNTER the bars' majority in most; without a fast vocabulary, no COUNTER cell."""
+    bodies = [plan_ideas(cells=_VOCABULARY, recit=_RECIT_VOCABULARY, fast=_FAST, start=1, bars=16, area_starts=(),
+                         seed=seed) for seed in range(20)]
+    assert all(sum(1 for i in b if i.kind in ("slow", "heavy", "recit")) <= 1 for b in bodies), "two slow passages"
+    majority = sum(1 for b in bodies if sum(i.bars for i in b if i.kind == "counter") > 8)
+    assert majority >= 15, f"COUNTER holds the majority of the bars in only {majority} of 20 bodies"
+    assert all(1 < i.bars for b in bodies for i in b if i.kind == "counter" and i.start_bar + i.bars <= 16)
+    assert kind_cells(_VOCABULARY, "counter") == () and kind_cells(_VOCABULARY, "counter", fast=_FAST) == _FAST
+
+
+def check_a_top_with_a_wrong_note_from_every_head_is_unplayable() -> None:
+    """S6n.5: a line leaping a fourth twice (C-F-B over C E G, and so from every chord tone) has a wrong note or ends
+    unresolved wherever it starts, so its half bar yields to the kind's next cell; an arpeggio is playable."""
+    leaps = Line((Fraction(0), _E, _Q), (0, 5, 5))
+    assert not playable_top(line=leaps, onset=Fraction(0), slot=_I, after=None)
+    assert playable_top(line=Line((Fraction(0), _E, _Q), (0, 4, 3)), onset=Fraction(0), slot=_I, after=None)
+
+
+def check_a_tritone_over_a_major_root_is_dissonant() -> None:
+    """S6n.5 (Bob's BLOCKER on C/1000 b17-18): E over B-flat major is a tritone, a dissonance owed a resolution; F in B
+    diminished is the chord's own fifth; the seventh stays a dissonance."""
+    b_flat = a_slot(start=Fraction(0), end=_H, numeral="IV", function="PD", root_pc=10, chord_pcs=frozenset({10, 2, 5}))
+    b_dim = a_slot(start=Fraction(0), end=_H, numeral="vii", function="D", root_pc=11, chord_pcs=frozenset({11, 2, 5}))
+    seventh = a_slot(start=Fraction(0), end=_H, numeral="V", function="D", root_pc=7, chord_pcs=frozenset({7, 11, 2, 5}))
+    assert dissonant(pitch=76, slot=b_flat) and not dissonant(pitch=65, slot=b_dim) and dissonant(pitch=65, slot=seventh)
+
+
+def check_a_dissonance_resolves_into_the_note_that_sounds() -> None:
+    """S6n.5 (Bob's BLOCKER on C/1000 b17-18): a held dissonance resolves by step into the top's first SOUNDED note; a
+    line attacking at the strike a fourth below its head does not resolve it, though its head would."""
+    fall = CellRow(top=Line((Fraction(0), _Q), (-5, 2)), bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1,
+                   works=("W",))
+    r = _req(cells=(_HELD, fall))
+    held = ((65, _H), (60, _H), (55, _H))           # F4 over C E G: a dissonance, a step above E
+    first = r.top_line(k=1, head=67)[0][0][2]
+    assert first != 67, f"the fixture's line must attack at the strike off its head, sounding {first}"
+    assert not _resolves(r, k=1, i=0, head=67, held_from=held), "G4's line sounds a fourth lower: F4 left by a leap"
 
 
 def check_a_detached_bar_is_light() -> None:
@@ -272,6 +318,18 @@ def check_an_attack_on_a_held_key_costs() -> None:
     assert struck_held(r, k=0, step=Step(heads=(72, 67, 55))) == 1, "C5 down a fourth to G4, on the alto's held G4"
     assert struck_held(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "the alto on E4: no key shared"
     assert all(not struck_held(r, k=0, step=s) for s in head_sets(r, k=0, held_from=())), "never offered (S6l.14)"
+
+
+def check_parallels_into_a_strike_cost() -> None:
+    """S6l.20 (Bob's FLAW on three seeds): two parts moving the same way from a fifth into a fifth at the strike cost
+    one; the alto a sixth under the top instead costs nothing for them; a suspension does not move."""
+    r = _req()
+    r = replace(r, bass_notes=[(Fraction(0), _H, r.strikes[1].bass - 3)] + r.bass_notes[1:])   # a third below
+    fifths = _joins(r, k=1, step=Step(heads=(74, 67, 59)), prev=(72, 65, 59))
+    sixth = _joins(r, k=1, step=Step(heads=(74, 65, 59)), prev=(72, 65, 59))
+    assert fifths - sixth == 1, f"C5/F4 -> D5/G4 in fifths: one unit, got {fifths} vs {sixth}"
+    held = Step(heads=(72, 67, 59), held=frozenset({0}), resolves=((0, 71),))
+    assert _joins(r, k=1, step=held, prev=(72, 65, 59)) <= sixth, "the held top does not move"
 
 
 def check_a_dive_under_a_held_inner_part_costs_by_its_notes() -> None:
