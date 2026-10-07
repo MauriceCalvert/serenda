@@ -200,6 +200,8 @@ a stage record or a measurement a design cites lives under `docs\` (a topic's wo
 ## Testing
 
 - Respect **E008** strictly (no comparison with past output; no golden files).
+- **A recompose is at most FOUR pieces, two major and two minor (E012)** -- the confirming compose, a batch after a
+  fix, a Bob spot-check set alike.
 - **Write** tests as you build; **run** them only at the gate — before an audition or a commit
   (E009). Never mid-flight, never the full suite.
 - pytest, `check_` functions and `Check*` classes per `pytest.ini`. Never invent a test runner.
