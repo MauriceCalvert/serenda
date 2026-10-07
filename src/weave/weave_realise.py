@@ -38,6 +38,7 @@ from weave.weave_rest_pass import grammar_rest_pass
 from weave.weave_stamp import WovenStamp, stamp_spans
 from weave.weaver import weave
 from weave.weave_veto import veto_faults
+from weave.weave_walk_faults import FaultReader, is_hard
 from weave.weave_walk_record import walked_body
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -61,6 +62,29 @@ def _warn_perforations(*, cx: WeaveComplex, plan: FormalPlan) -> None:
             "register: %s perforates the arch by +%d semitones in every voice (best position v%d, "
             "%s) -- a huge composed excursion; it will sound above the register plan (accepted, not "
             "a fault)", perf.line, perf.excess, perf.voice, cx.key)
+
+
+def _gate_woven(*, cx: WeaveComplex, woven: list, stamps: tuple[WovenStamp, ...]) -> None:
+    """The woven body's final gate (the march's): the block gate's hard kinds and the veto."""
+    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,   # the block gate's
+                         relaxed=relaxed_kinds(), cadences=stamp_spans(stamps))
+    assert not faults, (
+        f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
+    vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)
+    assert not vetoed, (
+        f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
+        f"search's gate admits no such block and neither the demud nor the rest pass keeps an edit that makes one "
+        f"(weave_veto, stage M4), so the window gate and the whole surface disagree (L030)")
+
+
+def _gate_walked(*, cx: WeaveComplex, woven: list, stamps: tuple[WovenStamp, ...]) -> None:
+    """A WALKED body's final gate (design_fortspinnung.md S8.13.18, his rulings 2026-10-07): only the HARD faults by the
+    checker's own verdict (``weave_walk_faults``, ``checker.fault_cost``; the veto's reach hits) -- the walked episodes
+    carry their costs, traced, never vetoed."""
+    hard = [f for f in FaultReader(cx=cx, spans=stamp_spans(stamps)).faults(to_notes(woven, cx.key)) if is_hard(f)]
+    assert not hard, (
+        f"walked sinfonia: a HARD fault after the rest pass: {sorted(hard, key=str)[:6]} -- every walked episode and "
+        f"every woven block is gated on it, so the window gates and the whole surface disagree (L030)")
 
 
 def realise_notes(
@@ -92,15 +116,9 @@ def realise_notes(
         if walked is None:  # an episode PLAN-EMPTY for this subject: the honest refuse (S8.13.5), the next subject drawn
             return None
         woven, record = walked
-    faults = gate_faults(notes=to_notes(woven, cx.key), metre=cx.metre, compass=cx.compass,   # the block gate's
-                         relaxed=relaxed_kinds(), cadences=stamp_spans(stamps))
-    assert not faults, (
-        f"woven sinfonia not clean after the rest pass: {[(f.kind, str(f.onset)) for f in faults]}")
-    vetoed = veto_faults(notes=to_notes(woven, cx.key), metre=cx.metre, veto=cx.veto)
-    assert not vetoed, (
-        f"woven sinfonia: a vetoed pair of players fuses or collides after the rest pass: {vetoed} -- the "
-        f"search's gate admits no such block and neither the demud nor the rest pass keeps an edit that makes one "
-        f"(weave_veto, stage M4), so the window gate and the whole surface disagree (L030)")
+        _gate_walked(cx=cx, woven=woven, stamps=stamps)
+    else:
+        _gate_woven(cx=cx, woven=woven, stamps=stamps)
     unled = dropped_slots(notes=to_notes(woven, cx.key), grid=plan.harmonic_grid)
     assert not unled, (
         f"woven sinfonia: a minor dominant sounds no leading tone after the rest pass: {sorted(unled)} -- the search's "

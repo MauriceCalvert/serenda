@@ -1,12 +1,13 @@
 """The walking bass's CONTOUR laws, history-reading and pure (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 and
 its folds S8.13.8 M1, S8.13.9).
 
-- **N4 / the leap law** (``spelled_ok``): every interval is a step or a consonant leap within an octave as SPELLED --
-  never a repeated note, never augmented or diminished.
+- **N4 / the leap law** (``spelled_ok``, HARD by his ruling of 2026-10-07): every interval is a step or a consonant
+  leap within an octave as SPELLED -- never a repeated note, never augmented or diminished.
 - **N1** (``step_turns``): where the line turns between two diatonic steps.
-- **N2** (``aba_ok``): no a-b-a-b; an a-b-a by step only as a neighbour left by a LEAP (a fourth or more).
+- **N2** (``aba_breaches``): no a-b-a-b; an a-b-a by step only as a neighbour left by a LEAP (a fourth or more).
 - **The CIRCLE** (``circles``, critique M1, Bob's ``E D C E``): a return to a pitch within five quavers with every note
-  between within a third of it. The per-bar and per-half-bar limits are ``weave_walk_laws``'.
+  between within a third of it.
+N1, N2 and the circle are PREFERENCES since S8.13.17; their per-bar limits are counted in ``weave_walk_prefs``.
 - ``shape``: a figure's interval family (step, third, leap), the rank's "a family unlike the previous half bar's".
 """
 from collections.abc import Sequence
@@ -41,16 +42,11 @@ def step_turns(pos: Sequence[int]) -> list[int]:
     return [i + 1 for i in range(len(ivs) - 1) if abs(ivs[i]) == 1 and abs(ivs[i + 1]) == 1 and ivs[i] * ivs[i + 1] < 0]
 
 
-def aba_ok(pos: Sequence[int]) -> bool:
-    """N2 (module docstring)."""
-    for i in range(len(pos) - 3):
-        if pos[i] == pos[i + 2] and pos[i + 1] == pos[i + 3]:
-            return False
-    for i in range(len(pos) - 2):
-        if pos[i] == pos[i + 2] and abs(pos[i + 1] - pos[i]) == 1 and i + 3 < len(pos) \
-                and abs(pos[i + 3] - pos[i + 2]) < LEAP_STEPS:
-            return False
-    return True
+def aba_breaches(pos: Sequence[int]) -> int:
+    """N2's breaches (module docstring): each a-b-a-b, and each step neighbour a-b-a not left by a leap."""
+    out: int = sum(1 for i in range(len(pos) - 3) if pos[i] == pos[i + 2] and pos[i + 1] == pos[i + 3])
+    return out + sum(1 for i in range(len(pos) - 3) if pos[i] == pos[i + 2] and abs(pos[i + 1] - pos[i]) == 1
+                     and abs(pos[i + 3] - pos[i + 2]) < LEAP_STEPS)
 
 
 def shape(pos: Sequence[int]) -> str:

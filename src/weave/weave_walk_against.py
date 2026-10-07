@@ -1,16 +1,19 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walking bass AGAINST THE FIXED UPPER PARTS (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3, as amended in
-its build record S8.13.10):
+"""The walking bass AGAINST THE FIXED UPPER PARTS (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3, its
+build record S8.13.10, his rulings S8.13.17):
 
-- **No crossing, no meeting**: every bass note lies below the lowest upper note sounding at its onset.
-- **Consonance on the beat**: a bass note on a beat is consonant with every upper CHORD tone sounding over it. An
-  upper NON-chord tone (a suspension, an appoggiatura, a passing tone -- admitted only where it resolves by step,
-  S8.13.9 R7) carries its own dissonance against the bass, as in Bach (S8.13.10, sinfonia C 1 bar 5: 0 of 1,979
-  seats were lawful before it).
-- **Off the beat**: a bass CHORD tone dissonant with an upper chord tone is ARPEGGIATION and free (S8.13.10, fugue4
-  bar 10); a bass NON-chord tone so dissonant is a passing tone, entered and left by step.
-- **No parallel perfects** with either upper part, note to note.
+- **HARD -- consonance on the beat** (``treated_ok``): a bass note on a beat is consonant with every upper CHORD tone
+  sounding over it. An upper NON-chord tone carries its own dissonance against the bass, as in Bach (S8.13.10) -- its
+  treatment is the run's harmony term, R7, a cost since S8.13.18 (Bob's open BLOCKER at sinfonia C 2 bar 36 lives
+  here; a tightening was measured and refused, S8.13.18). The interval is read from the LOWER of the two notes:
+  crossing is a cost now, and a crossed fourth is a fourth above the true bass.
+- **HARD -- passing treatment**: off the beat a bass CHORD tone dissonant with an upper chord tone is arpeggiation and
+  free (S8.13.10); a bass NON-chord tone so dissonant is a passing tone, entered and left by step.
+- **COST -- Bob's doubled leading tone** (``doubled_leading``, S8.13.15 (c)): a walk note on a raised pitch class an
+  upper part sounds at its onset.
+- Staying BELOW the uppers and the parallels with them are the checker's costs (voice_crossing, voice_unison,
+  parallel_perfect ...): read once, by the checker (L017). ``crossings`` only ESTIMATES them, for the search's order.
 """
 from collections.abc import Sequence
 from fractions import Fraction
@@ -18,8 +21,7 @@ from fractions import Fraction
 from common.domain import Note
 from weave.weave_walk_frame import Frame
 
-_CONSONANT: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})     # above the bass, mod 12 (a fourth is not)
-_PERFECT: frozenset[int] = frozenset({0, 7})
+_CONSONANT: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})     # above the lower note, mod 12 (a fourth is not)
 _STEP_MAX: int = 2              # semitones: a step
 
 
@@ -38,7 +40,7 @@ def _treated(fr: Frame, bass: Sequence[Note], i: int, uppers: Sequence[Note]) ->
     chord: frozenset[int] = fr.slot(n.onset).chord_pcs
     for v in fr.run_parts:
         u: Note | None = sounding(uppers, v, n.onset)
-        if u is None or (u.pitch - n.pitch) % 12 in _CONSONANT or u.pitch % 12 not in chord:  # lawcheck: L028 interval and pitch classes
+        if u is None or abs(u.pitch - n.pitch) % 12 in _CONSONANT or u.pitch % 12 not in chord:  # lawcheck: L028 interval and pitch classes
             continue
         if n.onset % fr.beat == 0:
             return False
@@ -50,23 +52,22 @@ def _treated(fr: Frame, bass: Sequence[Note], i: int, uppers: Sequence[Note]) ->
     return True
 
 
-def _parallel(fr: Frame, a: Note, b: Note, uppers: Sequence[Note]) -> bool:
-    for v in fr.run_parts:
-        ua, ub = sounding(uppers, v, a.onset), sounding(uppers, v, b.onset)
-        if ua is None or ub is None or ua.pitch == ub.pitch or a.pitch == b.pitch:
-            continue
-        ia, ib = (ua.pitch - a.pitch) % 12, (ub.pitch - b.pitch) % 12  # lawcheck: L028 interval classes
-        if ia == ib and ia in _PERFECT:
-            return True
-    return False
+def treated_ok(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> bool:
+    """Every note of *bass* treated against the fixed *uppers* (module docstring): the HARD law."""
+    return all(_treated(fr, bass, i, uppers) for i in range(len(bass)))
 
 
-def against_uppers(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> bool:
-    """The bass line *bass* obeys every law against the fixed *uppers* (module docstring)."""
+def crossings(bass: Sequence[Note], uppers: Sequence[Note]) -> int:
+    """The bass notes at or above the lowest upper note sounding at their onset (an ESTIMATE of the checker's cost)."""
+    return sum(1 for n in bass if (low := lowest_upper(uppers, n.onset)) is not None and n.pitch >= low)
+
+
+def doubled_leading(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> int:
+    """Bob's doubled leading tone (module docstring): its count over *bass*."""
+    out: int = 0
     for n in bass:
-        low: int | None = lowest_upper(uppers, n.onset)
-        if low is not None and n.pitch >= low:
-            return False
-    if not all(_treated(fr, bass, i, uppers) for i in range(len(bass))):
-        return False
-    return not any(_parallel(fr, a, b, uppers) for a, b in zip(bass, bass[1:]))
+        raised: set[int] = {(pc + 1) % 12 for pc in fr.slot(n.onset).raised_natural_pcs}  # lawcheck: L028 the raised pitch classes
+        if n.pitch % 12 in raised and any(u.pitch % 12 == n.pitch % 12 for u in uppers  # lawcheck: L028 a pitch class
+                                          if u.onset <= n.onset < u.onset + u.duration):
+            out += 1
+    return out

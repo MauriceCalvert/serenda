@@ -7,15 +7,16 @@ pooled order (``weave_walk_idiom``), the first ``FIGURES_TRIED`` of them: all 84
 the first singletons (177 pooled) -- the width the ear-approved prototype searched (S8.13.14).
 
 ``reachable``: C's REACHABLE SET (S8.5.3 item 4) per half bar -- the seat positions from which the episode's end can
-still be reached by figures obeying every HISTORY-FREE law (``_figure_fits``: the compass, lawful spelling, the arrival
-at the next seat or the AIM, every law against the fixed upper parts), computed backwards once per upper plan. An upper
-plan with an empty set anywhere the walk sounds is refused before any walk is tried, and the walk never steps outside
-it (S8.13.10: the walk had sunk out of reach of the aim; a landing could leave the bass no consonant arrival).
+still be reached by figures obeying every history-free HARD law (``_figure_fits``: the compass, N4's lawful spelling
+and no repeated note into the next seat, the treatment against the fixed upper parts -- S8.13.17: the preferences and
+costs never empty it), computed backwards once per upper plan. An upper plan with an empty set anywhere the walk sounds
+is refused before any walk is tried, and the walk never steps outside it (S8.13.10: the walk had sunk out of reach of
+the aim; a landing could leave the bass no consonant arrival).
 """
 from collections.abc import Sequence
 
 from common.domain import Note
-from weave.weave_walk_against import against_uppers
+from weave.weave_walk_against import treated_ok
 from weave.weave_walk_contour import spelled_ok
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_idiom import Figure, figure_order
@@ -50,11 +51,11 @@ def _figure_fits(fr: Frame, k: int, seat: int, offs: Figure, nxt: int | None, la
     line: list[Note] = [Note(pitch=p, onset=t + i * fr.quaver, duration=fr.quaver, voice=fr.foundation, degree=1)
                         for i, p in enumerate(pitches)]
     if nxt is not None:
-        if (last and not arrives(abs(nxt - pitches[-1]))) or nxt == pitches[-1]:
+        if nxt == pitches[-1]:
             return False
         if not last:
             line.append(Note(pitch=nxt, onset=t + fr.half, duration=fr.quaver, voice=fr.foundation, degree=1))
-    return against_uppers(fr, line, uppers)
+    return treated_ok(fr, line, uppers)
 
 
 def reachable(fr: Frame, uppers: Sequence[Note], through: int | None = None) -> dict[int, set[int]]:
@@ -65,10 +66,10 @@ def reachable(fr: Frame, uppers: Sequence[Note], through: int | None = None) -> 
     last_k: int = len(fr.halves) - 1 if episode_end else max(k for k, t in enumerate(fr.halves)
                                                               if fr.bar_index(t) == through)
     aim: int | None = fr.aim.get(fr.foundation) if not fr.own_entry_next else None
-    out: dict[int, set[int]] = {} if episode_end else {last_k + 1: {pos for _m, pos in seats(fr, last_k + 1, uppers)}}
+    out: dict[int, set[int]] = {} if episode_end else {last_k + 1: {pos for _m, pos in seats(fr, last_k + 1)}}
     for k in range(last_k, -1, -1):
         keep: set[int] = set()
-        for s in {pos for _m, pos in seats(fr, k, uppers)}:
+        for s in {pos for _m, pos in seats(fr, k)}:
             if k == last_k and episode_end:
                 if any(_figure_fits(fr, k, s, o, aim, True, uppers) for o in figures_for(fr, k, 0)):
                     keep.add(s)

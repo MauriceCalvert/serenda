@@ -4,12 +4,13 @@
 design_fortspinnung.md S8.13.3 with S8.13.9 R6), and the LEAD-IN before the first seat (S8.13.1).
 
 A continuation is the seat and three connector quavers (a figure of ``weave_walk_reach``), with the next half bar's
-seat chosen with them -- inside the reachable set -- or, in the episode's last half bar, an arrival at the AIM by step
-or a fourth or fifth; before the foundation's own entry it plays only seat and one quaver (its W5 breath). Each passes
-the walk's laws (``weave_walk_laws``) and is ranked TIME-LEXICOGRAPHICALLY: a figure that LAPS the run's first half
-(the whole texture sequences, critique M3) first; the seat table's member; the seat moving with the plan's root; the
-register line toward the aim; no step-step turn; no circle; a family unlike the previous half bar's; the widest
-recent span (N5); Bach's order breaking every tie.
+seat chosen with them -- inside the reachable set -- or, in the episode's last half bar, an arrival at the AIM
+(preferred by step or a fourth or fifth); before the foundation's own entry it plays only seat and one quaver (its W5
+breath). Each passes the walk's HARD laws (``weave_walk_laws``) and is ordered by its estimated COST, then its
+PREFERENCE breaches (``weave_walk_prefs``, spacing, the arrival -- S8.13.17-S8.13.18), then its RANK,
+TIME-LEXICOGRAPHIC: a figure that LAPS the run's first half (the whole texture sequences, critique M3) first; the seat
+table's member; the seat moving with the plan's root; the register line toward the aim; no step-step turn; no circle;
+a family unlike the previous half bar's; the widest recent span (N5); Bach's order breaking every tie.
 """
 from collections.abc import Iterator, Sequence
 from fractions import Fraction
@@ -18,7 +19,8 @@ from common.domain import Note
 from theory.grid_harmony import degree_of_pc
 from weave.weave_walk_contour import circles, shape, step_turns
 from weave.weave_walk_frame import Frame, fold
-from weave.weave_walk_laws import laws_ok
+from weave.weave_walk_laws import estimate, hard_ok, own_cost
+from weave.weave_walk_prefs import half_breaches
 from weave.weave_walk_reach import arrives, figures_for
 from weave.weave_walk_seat import BassNote, pitch_of, preferred, seats
 
@@ -26,6 +28,8 @@ _BREATH_NOTES: int = 2          # before its own entry the foundation plays seat
 _RANK_REACH: int = 6            # the notes the turn and circle rank terms read
 _SPAN_REACH: int = 16           # the notes N5's span reads (four half bars)
 _PREV_FIGURE: int = 4
+
+Option = tuple[tuple, list[BassNote], int | None, int, int]     # key, notes, next seat, own cost, preference breaches
 
 
 def register_target(fr: Frame, k: int, first: int) -> float:
@@ -68,34 +72,45 @@ def arrival(fr: Frame, k: int, nxt: int | None) -> list[BassNote]:
 
 
 def half_options(fr: Frame, k: int, bass: Sequence[BassNote], seat: int, uppers: Sequence[Note], lap: tuple | None,
-                 reach: dict[int, set[int]], first_pitch: int, lead: Sequence[BassNote] = ()
-                 ) -> Iterator[tuple[tuple, list[BassNote], int | None]]:
-    """Half bar *k*'s lawful continuations from *seat*, ranked: (rank, its notes, the next seat's pos or None). *lead*
-    is the lead-in before the seat: new notes to every law, as the half bar's own are. Every candidate is RANKED first
-    (the rank reads only its notes) and the laws run in rank order as the search draws (S8.13.16 F3): the sequence is
-    the ranked lawful set's, the laws spent only on what the search reaches."""
+                 reach: dict[int, set[int]], first_pitch: int, lead: Sequence[BassNote] = (),
+                 pending: bool = False) -> Iterator[Option]:
+    """Half bar *k*'s continuations from *seat* that pass the HARD laws, in the search's ORDER (S8.13.18): (its key,
+    its notes, the next seat's pos or None, its own cost, its preference breaches). The key is lexicographic -- the
+    estimated cost (``weave_walk_laws.estimate`` plus its own cost), the preferences, the rank. *lead* is the lead-in
+    before the seat: new notes to every law, as the half bar's own are. The preferences and the rank are read for every
+    candidate; the hard laws and the estimate only as the search draws (S8.13.16 F3): candidates estimated at no cost
+    are yielded at once in (preferences, rank) order, the others deferred and yielded after, by their key."""
     last: bool = k == len(fr.halves) - 1
     breath: bool = last and fr.own_entry_next
-    nexts = [("aim", None)] if last else [(m, n) for m, n in seats(fr, k + 1, uppers) if n in reach.get(k + 1, set())]
+    nexts = [("aim", None)] if last else [(m, n) for m, n in seats(fr, k + 1) if n in reach.get(k + 1, set())]
     lo, hi = fr.cx.compass[fr.foundation]
-    ranked: list[tuple[tuple, list[BassNote], list[BassNote], int | None, bool]] = []
+    ranked: list[tuple[tuple, list[BassNote], list[BassNote], int | None, int]] = []
     for member, nxt in nexts:
         for offs in figures_for(fr, k, 0 if nxt is None else nxt - seat):
             notes: list[BassNote] = _figure_notes(fr, k, seat, offs, breath)
             if any(not lo <= n.pitch <= hi for n in notes):
                 continue
             tail: list[BassNote] = arrival(fr, k, nxt)
-            if nxt is None and fr.foundation in fr.aim and not breath and not arrives(abs(fr.aim[fr.foundation] - notes[-1].pitch)):
-                continue
+            arriving: bool = nxt is not None or fr.foundation not in fr.aim or breath or arrives(
+                abs(fr.aim[fr.foundation] - notes[-1].pitch))
             lapped: bool = lap is not None and tuple(offs) == lap
             rank: tuple = _rank(fr, k, list(bass) + list(lead), notes, tail, member, lapped)
             if tail:
                 rank = rank[:3] + (round(abs(tail[0].pitch - register_target(fr, k + 1, first_pitch))),) + rank[3:]
-            ranked.append((rank, notes, tail, nxt, lapped))
-    ranked.sort(key=lambda o: o[0])
-    for rank, notes, tail, nxt, lapped in ranked:
-        if laws_ok(fr, bass, list(lead) + notes + tail, lapped, uppers):
-            yield rank, notes, nxt
+            ranked.append((rank, notes, tail, nxt, half_breaches(fr, bass, lead, notes, tail, pending, lapped, uppers,
+                                                         arriving)))
+    ranked.sort(key=lambda o: (o[4], o[0]))
+    deferred: list[Option] = []
+    for rank, notes, tail, nxt, prefs in ranked:
+        if not hard_ok(fr, bass, list(lead) + notes + tail, uppers):
+            continue
+        own: int = own_cost(fr, list(lead) + notes, uppers)
+        est: int = own + estimate(fr, bass, list(lead) + notes + tail, uppers)
+        if est == 0:
+            yield (0, prefs, rank), notes, nxt, own, prefs
+            continue
+        deferred.append(((est, prefs, rank), notes, nxt, own, prefs))
+    yield from sorted(deferred, key=lambda o: o[0])
 
 
 def lead_in(fr: Frame, k_first: int, seat: int) -> list[list[BassNote]]:

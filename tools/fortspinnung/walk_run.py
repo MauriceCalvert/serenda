@@ -5,7 +5,8 @@ CAPTURE composes a piece in-process up to the walk -- the first subject the weav
 inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned
 episode of each capture with the engine (``weave.weave_walk_episode``) under a node budget, splicing each filled one as
 the engine does, but -- unlike the engine, which refuses the subject at the first PLAN-EMPTY episode -- reading every
-episode: OK, EMPTY (no admissible runs, landing and walk) or BUDGET (the search spent the budget), its nodes and
+episode: OK (its best walk inside the budget), BEST (the best found when the budget ran out, S8.13.18), EMPTY (no
+complete episode) or BUDGET (none before the budget ran out), its score (cost, preference breaches), nodes and
 seconds, and the walk's P2 reads. ``walk_report.py`` prints the result.
 
   .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py capture <genre> <home key> <seed> <out.pkl>
@@ -57,12 +58,13 @@ def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], node
     budget = SearchBudget(nodes=nodes)
     t0 = time.time()
     fill = compose_episode(fr, memory, budget)
-    status = "OK" if fill is not None else "BUDGET" if budget.nodes < 0 else "EMPTY"
+    spent: bool = budget.nodes < 0
+    status = ("BEST" if spent else "OK") if fill is not None else "BUDGET" if spent else "EMPTY"
     walk = sorted((p for p in fill.sounded if p.voice == fr.foundation), key=lambda p: p.onset) if fill else []
     rec = {"bar": ep.start_bar, "bars": ep.bars, "key": ep.from_key, "step": ep.sequence_step,
            "progression": list(ep.harmonic_progression), "status": status, "nodes": nodes - budget.nodes,
            "seconds": round(time.time() - t0, 1), "trace": fill.trace if fill else "",
-           "walk": _walk_reads(walk) if walk else None,
+           "walk": _walk_reads(walk) if walk else None, "score": list(fill.score) if fill else None,
            "digest": hashlib.sha1(repr(sorted((str(p.onset), p.voice, p.pitch) for p in fill.sounded)).encode()
                                   ).hexdigest()[:12] if fill else None}
     if fill is None:

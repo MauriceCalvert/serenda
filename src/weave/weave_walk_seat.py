@@ -6,7 +6,8 @@ A bass note is a diatonic POSITION in the station key (``BassNote.pos``) sounded
 its slot raises that pitch class (``raised_natural_pcs``, no contextual exception), so the engine's own spelling never
 moves it (asserted after every half bar). The SEAT on each half-bar line is the planned chord's ROOT or THIRD, Bach's
 mined preferred member first (the idiom's seat table, by the root motion into the seat); a diminished triad seats its
-third only. Seats lie in the foundation's compass, a fourth or more below the lowest upper note (SPACING).
+third only. Seats lie in the foundation's compass; SPACING (a fourth or more below the lowest upper note) is a PREFERENCE
+since his ruling of 2026-10-07 (S8.13.17, ``weave_walk_half``), the seat's root or third (his Q5) stays hard.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -16,10 +17,8 @@ from functools import cache
 from common.domain import Note
 from theory.grid_harmony import degree_of_pc
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
-from weave.weave_walk_against import lowest_upper
 from weave.weave_walk_frame import Frame
 
-_FOURTH: int = 5                # semitones
 POSITIONS: int = 75            # diatonic positions searched for a seat: every MIDI pitch a compass can hold
 # root motion into a seat (semitones mod 12) -> the seat table's class; a step and a third are classed below
 _MOTION_CLASS: dict[int, str] = {0: "same_after_other", 5: "fifth_fall", 7: "fifth_rise", 6: "tritone"}
@@ -68,16 +67,15 @@ def _members(fr: Frame, k: int) -> list[tuple[str, int]]:
     return sorted([("root", slot.root_pc), ("third", third)], key=lambda m: m[0] != pref)
 
 
-def seats(fr: Frame, k: int, uppers: Sequence[Note]) -> list[tuple[str, int]]:
+def seats(fr: Frame, k: int) -> list[tuple[str, int]]:
     """(member, pos) seats at half bar *k*, in member order then upward (module docstring)."""
     t: Fraction = fr.halves[k]
     lo, hi = fr.cx.compass[fr.foundation]
-    low: int | None = lowest_upper(uppers, t)
     out: list[tuple[str, int]] = []
     for member, pc in _members(fr, k):
         for pos in range(POSITIONS):
             p: int = pitch_of(fr, pos, t)
-            if p % 12 == pc and lo <= p <= hi and (low is None or p <= low - _FOURTH):  # lawcheck: L028 a pitch class
+            if p % 12 == pc and lo <= p <= hi:  # lawcheck: L028 a pitch class
                 out.append((member, pos))
     return out
 

@@ -2,11 +2,12 @@
 
 """One STEP of the walk's search (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3 "the DP", S8.13.9 R3-R5).
 
-- ``state_key``: the DP STATE -- everything a later law reads: the last notes (a half bar and its seat), the current
-  bar's first seat (GS2), its step-step turns and circles (N1, the contour law), and whether it has its leap (N3). Two
-  paths in one state have the same future, so a dead end is explored once.
-- ``checked``: a half bar passes the VERIFIED LIST on the notes it touches (one bar back: every listed kind's reach),
-  and the engine's own spelling (``weave_alteration.sounded``) moves no note, the walk's or the runs' (R3).
+- ``state_key``: the DP STATE -- what a later HARD law reads: the last notes (a half bar and its seat). The search
+  memoises only HARD-dead states (no lawful completion at all, S8.13.18 C4): the preferences and costs never kill.
+- ``checked``: a half bar's COST -- the verified list on the notes it touches (one bar back: every listed kind's
+  reach), each fault hard or a cost by the checker's verdict (``weave_walk_faults``) -- or None where a fault is HARD
+  or the engine's own spelling (``weave_alteration.sounded``) moves a note, the walk's or the runs' (R3).
+- ``scored``: a drawn half bar's SCORE (cost, preferences) under the search's bound, or why it has none.
 - ``prev_bass``: the foundation's last note before the episode, the line's context (the join reads it).
 """
 from collections.abc import Sequence
@@ -16,25 +17,19 @@ from common.domain import Note
 from theory.grid_harmony import degree_of_pc
 from weave.weave_alteration import sounded
 from weave.weave_note import Placed
-from weave.weave_walk_contour import LEAP_STEPS, circles, step_turns
+from weave.weave_walk_faults import any_hard, cost_of
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_seat import POSITIONS, BassNote, as_notes, pitch_of
 
 _STATE_NOTES: int = 5
 WALK_ROLE: str = "walk"
+Score = tuple[int, int]                         # (cost, preference breaches), lexicographic (S8.13.18)
+NEVER: Score = (1 << 30, 1 << 30)
 
 
-def state_key(fr: Frame, line: Sequence[BassNote]) -> tuple:
+def state_key(line: Sequence[BassNote]) -> tuple:
     """The DP state of *line* (module docstring)."""
-    if not line:
-        return ()
-    u: int = fr.bar_index(line[-1].onset)
-    in_bar: list[BassNote] = [n for n in line if fr.bar_index(n.onset) == u]
-    first: int = len(line) - len(in_bar)
-    turns: int = sum(1 for i in step_turns([n.pos for n in line]) if i >= first)
-    circ: int = sum(1 for i in circles([n.pitch for n in line]) if i >= first)
-    leap: bool = any(abs(b.pos - a.pos) >= LEAP_STEPS for a, b in zip(line[max(0, first - 1):], line[first:]))
-    return tuple(n.pitch for n in line[-_STATE_NOTES:]), in_bar[0].pitch if in_bar else None, turns, circ, leap
+    return tuple(n.pitch for n in line[-_STATE_NOTES:])
 
 
 def as_placed(fr: Frame, line: Sequence[BassNote]) -> list[Placed]:
@@ -54,8 +49,9 @@ def unmoved(fr: Frame, runs: list[Placed], line: Sequence[BassNote], uppers: Seq
 
 
 def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: list[Placed],
-            uppers: Sequence[Note], arrival: Sequence[BassNote] = (), spell: bool = True) -> bool:
-    """*new* after *bass* passes the verified list on the notes it touches, and the spelling (module docstring).
+            uppers: Sequence[Note], arrival: Sequence[BassNote] = (), spell: bool = True) -> int | None:
+    """*new* after *bass*: its COST on the verified list over the notes it touches, or None where a fault is HARD or
+    the spelling moves a note (module docstring).
 
     Read WITH its *arrival* (S8.13.16 F2), never the end of the walk-so-far read as the end of the line (a second
     "never resolved", a parallel paired across the unwalked hole with the next span): before the last half bar the
@@ -74,9 +70,23 @@ def checked(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], runs: 
         faults = fr.reader.added(as_notes(fr, list(new) + list(arrival)), window + hist, arrival[0].onset)
     else:
         faults = fr.reader.added(as_notes(fr, new) + onward, window + hist) - fr.reader.read(list(fr.after))
-    if faults:
-        return False
-    return not spell or unmoved(fr, runs, list(bass) + list(new), uppers)
+    if any_hard(faults) or spell and not unmoved(fr, runs, list(bass) + list(new), uppers):
+        return None
+    return cost_of(faults)
+
+
+def scored(fr: Frame, bass: Sequence[BassNote], new: Sequence[BassNote], arrival: Sequence[BassNote], runs: list[Placed],
+           uppers: Sequence[Note], known: Score, bound: Score, spell: bool) -> tuple[Score | None, bool]:
+    """A drawn half bar's SCORE -- its *known* part (own cost, preferences) plus the checker's cost (``checked``) --
+    and whether it was CUT by the *bound* (S8.13.18; the checker unread where the known part already reaches it), or
+    (None, False) where it is refused HARD: a cut subtree is not dead, a refused one is (the memo's soundness, C4)."""
+    if known >= bound:
+        return None, True
+    cost: int | None = checked(fr, bass, new, runs, uppers, arrival, spell=spell)
+    if cost is None:
+        return None, False
+    got: Score = (known[0] + cost, known[1])
+    return (None, True) if got >= bound else (got, False)
 
 
 def prev_bass(fr: Frame) -> list[BassNote]:

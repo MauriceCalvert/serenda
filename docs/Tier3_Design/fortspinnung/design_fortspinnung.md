@@ -2010,22 +2010,6 @@ walk's.
 part holding); the LAST episode into the final close (Bob's bar 20-21); the doubled leading tone; long episodes
 (4-9 bars) and the search budget; fugue4's pool (2-3 weave-admissible subjects of 37 a seed leave the walk no room).
 
-#### 8.13.17 HIS RULINGS on the walk's laws (2026-10-07, after the constraints survey)
-
-The survey (`workflow/survey_2026-10-07_constraints.md`) put the walk's laws to him one by one. His answers, for the
-next build (the walk stays dark until it composes):
-- **Every checker WARNING kind in the verified list becomes a COST** (`weave_walk_faults.py`): the parallels
-  (parallel_perfect, metric_parallels, beat_octaves), crossing and unison, fusion and collision, exposed_second,
-  cross_relation, chord_not_stated, unrooted_arrival. *"i want them to all be costs."* The ERROR kinds stay hard.
-- **The walk's own melodic laws:** **N4** (a step or a consonant leap within an octave, nothing repeated, augmented or
-  diminished) STAYS HARD. **N1, N2, the circle, R6, GS1-GS4** become PREFERENCES in the ranking. **N3** (a leap every
-  bar) is DELETED: it suppressed the scale-wise walking Bob praised.
-- **Against the uppers:** **beat consonance** and **passing-tone treatment** STAY HARD. The bass staying below the
-  uppers, and parallels with them, become costs.
-- **The landing THINS:** one run part rests through it (Bach .25-.48), and its faults are costs.
-- **Out of budget** (`WALK_NODE_BUDGET`), an episode returns its best-ranked walk instead of PLAN-EMPTY (his general
-  ruling the same day).
-
 #### 8.13.16 Search time -- where the budget goes, and the cure (2026-10-07; his item (2), "tens of seconds, not minutes")
 
 **Measured** (every fugue4 BUDGET episode of S8.13.15's dry run, the engine instrumented on its captures: plans tried,
@@ -2189,3 +2173,159 @@ minor) PLAN-EMPTY -- the fill-rate wall, not search time (the dry run reads that
 of his item (4) -- every fugue4 and sinfonia seed 1-6 composing within tens of seconds with 0 errors -- is not met:
 the walk stays dark, and the fill-rate causes (S8.13.15's list, now led by the first run chosen blind to the walk's
 join) are the next design round, not started here.
+
+#### 8.13.17 HIS RULINGS on the walk's laws (2026-10-07, after the constraints survey)
+
+The survey (`workflow/survey_2026-10-07_constraints.md`) put the walk's laws to him one by one. His answers, for the
+next build (the walk stays dark until it composes):
+- **Every checker WARNING kind in the verified list becomes a COST** (`weave_walk_faults.py`): the parallels
+  (parallel_perfect, metric_parallels, beat_octaves), crossing and unison, fusion and collision, exposed_second,
+  cross_relation, chord_not_stated, unrooted_arrival. *"i want them to all be costs."* The ERROR kinds stay hard.
+- **The walk's own melodic laws:** **N4** (a step or a consonant leap within an octave, nothing repeated, augmented or
+  diminished) STAYS HARD. **N1, N2, the circle, R6, GS1-GS4** become PREFERENCES in the ranking. **N3** (a leap every
+  bar) is DELETED: it suppressed the scale-wise walking Bob praised.
+- **Against the uppers:** **beat consonance** and **passing-tone treatment** STAY HARD. The bass staying below the
+  uppers, and parallels with them, become costs.
+- **The landing THINS:** one run part rests through it (Bach .25-.48), and its faults are costs.
+- **Out of budget** (`WALK_NODE_BUDGET`), an episode returns its best-ranked walk instead of PLAN-EMPTY (his general
+  ruling the same day).
+
+#### 8.13.18 The rulings built -- the design (2026-10-07)
+
+**Baseline** (the S8.13.16 engine on the re-swept library, every episode of the captured first subject of fugue4 C 1-6
+and sinfonia C 1-4 classified by why it does not walk; `output/fragen/walk_port/why/`): fugue4 walks 19 of 44
+episodes (17 BUDGET, 8 EMPTY). The causes, in order of reach:
+1. **The LANDING's harmony law** -- the largest. Three EMPTY 2-bar episodes have NO plan at all (fugue4 C 1 bar 14, C 2
+   bars 22 and 36: every first run's landing refused on harmony), and the budget-bound ones lose most runs there (C 2
+   bar 6: 399 of 501 runs without a landing; C 5 bar 6: 612 of 801; sinfonia C 4 bar 5: 1,408 of 1,555). The cause is
+   the landing's construction: the last run's first-beat cell copied a diatonic step further on each of beats 1-3, under
+   a bar of two planned chords, cannot open on chord tones twice (two triad tones are never a step apart), so beat 2
+   opens on a non-chord tone that R7 admits only where the cell's next note resolves it by step.
+2. **The walk dies at its first walking half bar with no checker kind refusing** (C 2 bar 6 101 of 101 walks, C 4 bar
+   20 85/85, C 5 bar 6 188/189, sinfonia C 2 bar 24 55/55, sinfonia C 4 bar 5 80/80): the walk's own laws and the join
+   from the foundation's last note.
+3. **Checker WARNING kinds** at the run bars (parallel_perfect, voice_unison, exposed seconds), refusing whole bars.
+
+His rulings dissolve all three: (1) the landing thins and its faults cost; (2) N1-N3, GS1-GS4, R6, the circle and the
+spacing soften; (3) the warnings cost. **What stays HARD** (S8.13.17 and the general ruling): checker ERROR kinds
+(`PIECE_ERROR_KINDS`, read through the checker's own severity table -- one reader, L017, `checker/fault_cost.py` when it
+lands); a cadence-scoped kind inside an interior cadence's span; playability (the veto's reach hits); N4; beat
+consonance and passing-tone treatment against the uppers' chord tones; the seat on the chord's root or third (his Q5);
+the compass (`range` is an ERROR); the spelling that moves no note (R3: an unspelled note is a wrong note).
+
+**What becomes a COST** -- one unit per occurrence, every kind equal (a weight would be a knob): each checker WARNING
+fault the episode adds (and a cadence-scoped one off a cadence span); each beat a run or landing note breaks R7's
+harmony; each run note under ROOM; each walk note at or above the lowest upper note or within a fourth below it at a
+seat (SPACING; a crossing is the checker's `voice_crossing` as well); each parallel the walk's own pair predicates
+find. **What becomes a PREFERENCE** (one unit per breach, the same currency): N1, N2, the circle, R6, GS1-GS4, the
+cadential arrival into the aim. **Deleted:** N3.
+
+**The search** keeps its order and becomes BEST-FIRST BY COST: the upper plans and the walk are enumerated in their
+present rank order (so where the old laws held, the old walk is found first and its cost is 0 -- the approved renders
+reproduce); each candidate's cost is read as it is drawn (lazily: the laws in rank order, F3); a path whose cost
+reaches the best complete episode's is cut (branch and bound; costs only grow along a path); a complete episode of
+cost 0 returns at once; out of budget the best complete episode found returns, its costs traced in the trace line. Only
+an episode with NO complete episode inside the budget is PLAN-EMPTY (then only hard laws refuse it). The reachable set
+reads only the hard laws (N4, beat consonance, compass, seats), so it stays a relaxation of every walk.
+
+**The landing thins** (S8.13.17): one run part RESTS through the landing bar -- the next entry's part where it is a run
+part, else the run part whose last run note lies further from its aim (both ranked; the other second) -- and the other
+lands as built (the cell's three beats, the crotchet approach tone), its breaches costs. The fugue4 part resting
+through the episode is unchanged.
+
+**Verify** (S8.13.5) asserts the HARD list only; the costs the finished episode carries are traced, never asserted.
+
+**Registered prediction** (dry run of the 12 captures, budget 600, then composes of fugue4 and sinfonia C 1-3 in
+parallel):
+- Every episode returns a walk except where a hard law empties it: >= 95% of the 12 pieces' episodes walk; 0 EMPTY
+  from the landing.
+- Episodes whose S8.13.16 walk was found with cost 0 reproduce it note for note.
+- The costs traced: median 0 per episode, mostly parallel/unison/exposed kinds where the old laws refused.
+- Composes: every seed of fugue4 and sinfonia C 1-3 composes with 0 checker ERRORS; time per compose under 3 minutes
+  (an exhausted episode costs its budget, ~30-60 s).
+- Bob grades one piece per genre; a BLOCKER ends it, FLAWs are logged and grouped by cause across the seeds.
+- **Hard stops:** a verify assertion on a hard kind; an ERROR in a composed piece; a BLOCKER Bob names that recurs.
+
+**Critique round (one critic, build and music; 2 FATAL, 6 MAJOR, 2 MINOR -- folded; where this list and the text
+above differ, THIS LIST RULES):**
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| C2 | FATAL | the weave's final gate (`weave_realise`) still asserts on `parallel_perfect` and the veto's fusion/collision: a costed walk crashes the compose | a WALKED body's final gate reads the verdicts (`FaultReader`, `fault_cost.hard`, veto reach hard); R23 (his ruling, `dropped_slots`) stays hard and is checked on each complete episode inside the search too, so a thinned landing cannot drop a minor dominant's leading tone |
+| C3 | FATAL | "best-first" was depth-first in the OLD rank order: the first walk found carries every cost the old laws prevented, and the budget never revisits the early half bars | every candidate (half bar, run, landing) is ORDERED by (estimated cost, preferences, rank): the cost ESTIMATED cheaply from the checker's own at-source pair predicates (`find_pair_parallels`, beat octaves, metric parallels -- L017's at-source authority), the crossing/unison and R7; its TRUE cost read from the checker as it is drawn. The first complete episode is the cheap dive; branch and bound continues inside the budget; a complete episode is returned whenever one exists |
+| C1 | MAJOR | preferences in one currency with costs | LEXICOGRAPHIC: (cost, preferences), costs first; preferences rank below every cost |
+| C4 | MAJOR | the failure memo is unsound under a bound | the memo records only HARD-dead states (a subtree fully explored with no completion and no bound cut); every law counts only the breaches the NEW notes add |
+| C5 | MAJOR | one fault charged by the checker and again by the walk's own pair predicates | the checker is the one authority for cost (L017); the walk's predicates only ESTIMATE, for the order |
+| C6 | MAJOR | crossing soft breaks the hard consonance arithmetic | the consonance law reads the interval from the LOWER of the two notes; SPACING (a fourth below the uppers at a seat) is a PREFERENCE, seats any root or third in the compass (his Q5 stays hard) |
+| C7 | MAJOR | cadence-scoped hardness lost; veto reach indistinct | the reader passes the interior cadences as span context and marks each fault with the checker's verdict; veto reach hits hard, the rest costs; the two silenced kinds stay silent |
+| C8 | MAJOR | the prediction refuted by construction | re-registered below |
+| C9 | MAJOR | listener-named faults made cheaper | Bob's DOUBLED LEADING TONE (S8.13.15 (c)) is a cost: a walk note on a raised pitch class an upper part sounds. His last-episode block motion: the walk lapping with the run is Bach's (his bass laps .46-.53, S8.13.3 M3) -- logged, not costed; the dissonance-into-dissonance landing is rebuilt by the thinning |
+| C10 | MINOR | the rester choice backwards | both choices enumerated, ordered by the landing's cost; the entering part first on a tie |
+| C11/C12 | MINOR | the backjump under costs; N3's flag in the memo key | the backjump fires only on a hard-dead walk; the flag goes |
+
+**R7 and ROOM** (not named in his rulings; the general ruling decides): R7 (harmony on every beat -- a wrong note on
+the beat) is a COST; ROOM is a PREFERENCE.
+
+**Re-registered prediction** (dry run of the 12 captures, budget 600; then fugue4 and sinfonia C 1-3 composed in
+parallel):
+- >= 90% of episodes return a walk (baseline fugue4 19/44 = 43%); EMPTY only where a hard law empties an episode.
+- Cost 0 in >= 40% of episodes (the lawful ones of the baseline plus those the thinned landing and N3's deletion free);
+  a costed episode spends the budget (12-80 s) -- so a fugue4 compose may run 3-6 minutes: his "tens of seconds" is
+  NOT predicted met by this build and is reported as the next item.
+- Composes: 0 checker ERRORS in every seed that composes; fugue4 C 1-3 compose (baseline: none).
+- Refuted if any verify asserts, any composed piece carries an ERROR, or fewer than 80% of episodes walk.
+
+**Build record.** The FaultReader marks each fault with the checker's verdict (`checker.fault_cost.hard`, the stamps
+passed as cadence spans so the in-cadence kinds stay hard and the two silenced kinds stay silent; veto reach hits hard).
+N2 and GS1-GS4/R6 became breach COUNTS in their own modules (`weave_walk_contour.aba_breaches`,
+`weave_walk_somewhere`), summed in the new `weave_walk_prefs`; `weave_walk_against` keeps only the HARD treatment (the
+interval read from the lower note) and the doubled leading tone; `weave_walk_laws` the hard laws and the order's
+ESTIMATE; seats any root or third in the compass. Runs and landings are SCORED, the landing THINNED; the walk and the
+plans are branch and bound; the walked body's final gate (`weave_realise._gate_walked`) asserts only hard faults; the
+march's gate is unchanged (`_gate_woven`).
+
+**Surprise at the smoke run (sinfonia C 1), understood before going on:** every episode returned BEST at the budget
+with small preference scores, where the baseline walked four of them at no cost. The breach counted was GS1 (a pitch
+recurring within a half bar and its ARRIVAL): charged to the NEXT half bar, it was invisible to the order at the half
+bar that chose the arrival, so the search walked greedily into it and spent its budget backtracking -- the old law
+refused it there. Fixed at source: the walk's line ends on its PENDING arrival, each half bar charging its notes after
+its seat plus its own arrival (each breach once, where its choice is made); the arrival's spacing likewise.
+
+**The dry run** (`output/fragen/walk_port/dry18/`, the 12 captures on the re-swept library, budget 600, against the
+baseline `why/`): **104 of 104 episodes walk** (fugue4 baseline 19/44); **cost 0 in 58 (56%)**; scores (0, 0) in 22;
+costs, read at verify: voice_crossing 33, voice_unison 32, metric_parallels 29, parallel_perfect 19, exposed_second
+18, exposed_second_over_sustain 18, beat_octaves 8 -- a tail of ten episodes costs 6-16; no verify assertion; an
+episode's median 6.5 s, max 79 s; a piece's first-subject episodes 32-109 s (fugue4), 19-212 s (sinfonia). P2: steps
+.28 (Bach .33-.65), circles up to 6 a walk -- the preferences now trade against costs.
+
+**The real path** (the walk switched on for the measurement only; fugue4 and sinfonia C 1-3 composed in parallel,
+`output/fragen/walk_port/engine3/`): ALL SIX COMPOSE, 0 checker ERRORS (baseline: fugue4 C 1-3 could not compose);
+fugue4 C 1-3 in 1,249 / 155 / 65 s, sinfonia C 1-3 in 70 / 403 / 326 s; warnings 7, 10, 9 / 2, 43, 6. fugue4 C 1's
+time: two fully walked subjects refused afterwards by his R16 (the walking bass's body median 45 under its home window
+47-57) -- one seed, logged as a cause to watch (the walk does not read the part's home window), not fixed. The
+budget-bound sinfonia C 2 holds the run's worst episode (bar 59, 9 bars, 15 metric_parallels).
+
+**Bob, round 1** (graded, blind, one piece a genre chosen for risk): fugue4 C 2 -- "competent fugal craft", one
+BLOCKER at bar 9 (two low parts sliding in seconds: the inverted subject against the second countersubject) --
+INHERITED: bar 9 is byte-identical with the walk dark; FLAWs logged (the bare two-part landings at bars 8, 13, 18, 23,
+27, 31, 34, 37 carry exposed ninths and fourths; parts parked on one note at bars 16, 22, 36, 38; contrary fifths at
+11 and 26). sinfonia C 2 -- "competent three-part imitative writing", one BLOCKER at bar 36: a walked episode's
+landing, the flute's A4 leapt into from C5 and leaving UP to B4, struck on the beat over the walk's G#2 -- a bare minor
+ninth. The WALK'S: the treatment law exempted any upper non-chord tone that moves by step, in either direction (an
+exemption older than the rulings). FLAWs logged: the 9-bar episodes circling (29-35, 41-47, 59-66, "everyone chatters
+at once"), the final bass handed to the bassoon in the tenor, several two-part bars with exposed dissonance.
+
+**Fix (Bob's BLOCKER, his ruling keeps beat consonance and passing treatment hard):** an upper non-chord tone carries
+its own dissonance against the bass only where it is TREATED -- a passing tone continuing by step in one direction, or
+an appoggiatura or suspension resolving DOWN by step (`weave_walk_against.upper_treated`); any other is judged as a
+chord tone (refused on the beat). Must-reject fixture: Bob's own bar.
+
+**Measured (`dry18c/`): REFUTED, withdrawn -- HARD STOP (a follow-on fault).** Episodes walking fell 104 -> 83 of 104
+(21 out of budget with no walk: sinfonia C 3 lost ten, sinfonia C 2 five), cost 0 fell 56% -> 32%, and the long
+sinfonias' episodes went from ~200 s to ~2,300 s a piece. Two causes, both understood: the rule refused the LOWER
+NEIGHBOUR (stepped into downward, left upward), the commonest upper figure of the runs, which the old R7 text
+admits by name ("passing, neighbour, prepared suspension and appoggiatura alike"); and placed in the walk's hard law
+it refuses whole plans under every half bar, not only the landing. The tree is back on the measured build (the
+refactors byte-identical to `dry18/`, 104 of 104 episodes). **Bob's bar-36 BLOCKER is OPEN**: an upper non-chord tone
+LEAPT INTO and leaving UPWARD by step (an appoggiatura resolving up) over the bass, on the beat -- a narrower cure
+(refuse only that shape and a tone left by leap, at the LANDING where it arose) is the next attempt, his call.

@@ -1,7 +1,8 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A run's (and the landing's) ADMISSION laws (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9 R7), and
-its COMPLEMENT with the bass (critique M7), the rank's measure of lockstep.
+"""A run's (and the landing's) ADMISSION terms (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.2, S8.13.9
+R7), and its COMPLEMENT with the bass (critique M7), the rank's measure of lockstep. Neither is HARD since his rulings
+of 2026-10-07 (S8.13.17-S8.13.18): a beat off the harmony is a COST, a note under ROOM a PREFERENCE breach.
 
 - **Harmony on every beat** (R7): each run part's note sounding on a beat is a planned chord tone of its slot, or a
   non-chord tone that RESOLVES BY STEP to a chord tone on its next note (passing, neighbour, prepared suspension and
@@ -31,20 +32,20 @@ def _beat_ok(fr: Frame, line: list[Note], t: Fraction) -> bool:
         nxt.pitch % 12 in fr.slot(nxt.onset).chord_pcs  # lawcheck: L028 pitch class
 
 
-def harmony_ok(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fraction) -> bool:
-    """Harmony on every beat of [lo, hi) in each run part (module docstring)."""
+def harmony_breaches(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fraction) -> int:
+    """The beats of [lo, hi) a run part breaks harmony on (module docstring): each one a COST (S8.13.18)."""
     beats: list[Fraction] = [lo + i * fr.beat for i in range(int((hi - lo) / fr.beat))]
+    out: int = 0
     for v in fr.run_parts:
         line: list[Note] = sorted((n for n in notes if n.voice == v), key=lambda n: n.onset)
-        if not all(_beat_ok(fr, line, t) for t in beats):
-            return False
-    return True
+        out += sum(1 for t in beats if not _beat_ok(fr, line, t))
+    return out
 
 
-def room_ok(fr: Frame, notes: Sequence[Note]) -> bool:
-    """Room for the walk (module docstring)."""
+def room_breaches(fr: Frame, notes: Sequence[Note]) -> int:
+    """The run notes under ROOM (module docstring): each one a PREFERENCE breach (S8.13.18)."""
     floor: int = fr.cx.compass[fr.foundation][0] + ROOM
-    return all(n.pitch >= floor for n in notes if n.voice in fr.run_parts)
+    return sum(1 for n in notes if n.voice in fr.run_parts and n.pitch < floor)
 
 
 def complement(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fraction) -> tuple[float, float]:
