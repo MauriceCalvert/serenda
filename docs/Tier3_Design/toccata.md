@@ -3043,6 +3043,44 @@ graded, logged and left:
 
 None is a BLOCKER on any seed.
 
+### 6l.19 The top's dive under a held inner part, priced by what it does (2026-10-07)
+
+**The cause.** Bob named it on all four reads: the right hand's flourish drops under the held alto, so for a moment
+the inner note is the top of the texture.
+- Counted in the bodies (`t2s6l19`): D/1004 has 4 top notes under a sounding inner note (b14, b18, b20), and Gm/1005
+  has 11 (b15, b17, b22). C/1000's and Dm/1002's dips are in the close.
+- `chordal_cost._between_lines` charged one unit per inner note above the top's LOWEST note, wherever in the half bar
+  that note fell. A three-note dive under a held alto cost what a grazing one did, and the timing was ignored.
+
+**Fix:** one unit for each top note that attacks or sounds at or under an inner note sounding with it, read from the
+lines' own notes (`chordal_lines.strike_notes`). An inner note at or under the bass still costs one.
+
+**Prediction** (`output\toccata\t2s6l20`):
+- The body dip counts fall on D/1004 and Gm/1005.
+- C/1000 and Dm/1002 move little: they have none in the body.
+- No BLOCKER appears.
+
+**Result** (`t2s6l20`): errors 0 on all four.
+
+| | top notes under an inner note | moved | warnings |
+|---|---|---|---|
+| D/1004 | 4 → 2 (b14) | 11.0% | 32 → 33 |
+| Gm/1005 | 11 → 6 (b15, b17) | 4.6% | 31 → 31 |
+| C/1000 | 0 → 0 | 10.1% | 38 → 42 |
+| Dm/1002 | 0 → 0 | 0% (byte-identical) | 17 → 17 |
+
+- The dips fell where they were, as predicted.
+- *Refuted for C/1000:* it moved 10%. The per-pair reading no longer charges an inner note above a top note it never
+  sounds with, so C's ranking changed elsewhere: one more crossing, exposed second and metric parallel.
+
+**Bob:**
+- D/1004: no BLOCKER. The body dip he names is b14 only, against four places before.
+- Gm/1005: no BLOCKER. He names b15 and b17, against three bars before.
+- C/1000: no BLOCKER. Its new FLAW is the RECIT turn figure stammering (b11, b16, b23): a repeated note, then an inner
+  part re-striking its own held note. It recurs on one seed: logged.
+
+D/1004, C/1000 and Gm/1005 are released `_t2l` from `t2s6l20`; Dm/1002's `t2s6l19` release is identical.
+
 ## 6m. The body faster than the opening: a tempo change at the body (design, 2026-10-07)
 
 **His words:**

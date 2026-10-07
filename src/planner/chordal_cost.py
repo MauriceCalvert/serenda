@@ -2,8 +2,8 @@
 by the search (`planner.chordal_search`) beside every checker warning the lines carry. Split out of
 `planner.chordal_heads` at the M008 gate.
 
-- a crossing, and each beat a head sounds under the bass; an inner note (the walker's every note, the other's head) not
-  between the bass line and the top line;
+- a crossing, and each beat a head sounds under the bass; an inner note (the walker's every note, the other's head) at
+  or under the bass line, and each top-line note sounding at or under an inner note with it (S6l.19);
 - a cell's inner line nobody walks, or walked by the part that walked the half bar before (S6j.5);
 - each walk note doubling the top line in a unison or octave as both move (S6l.4);
 - each part a tritone from a suspended note (S6l.6);
@@ -22,7 +22,9 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 """
 from __future__ import annotations
 
+from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
+from planner.chordal_lines import strike_notes
 from theory.harmony import parse_key
 
 _PITCH_CLASSES: int = 12
@@ -37,18 +39,18 @@ _TRIPLED: int = 3                               # a pitch class this often at on
 
 
 def _between_lines(r: ChordalRequest, *, k: int, step: Step) -> int:
-    """One unit for each inner NOTE not strictly between the LINES around it over strike *k*: the bass line's highest
-    note and the top line's lowest (S6i.3, after the first compose: the heads were ordered against the strike alone, so
-    the bass's cell line climbed into the tenor and the top's descended through the alto -- 16 crossings and unisons,
-    and every hand-reach warning, two parts on one key). The inner notes are the walker's every note and the other's
-    head (S6j.5, F1)."""
+    """One unit for each inner NOTE at or under the bass line's highest note over strike *k*, and one for each pair of
+    a top-line note and an inner note SOUNDING TOGETHER with the top at or under it (S6i.3, after the first compose: the
+    heads were ordered against the strike alone, so the bass's cell line climbed into the tenor and the top's descended
+    through the alto). The notes are the lines' own (`chordal_lines.strike_notes`): the walker's walk, the other's
+    head, a suspension's resolution (S6j.5, F1). Per pair, not per inner note against the top's lowest note: a dive
+    under a held alto costs by how long it stays there (S6l.19, Bob's FLAW on every read)."""
     s = r.strikes[k]
     bass_hi: int = max(m for o, _d, m in r.bass_notes if s.onset <= o < s.onset + s.duration)
-    top_lo: int = (step.heads[TOP] if TOP in step.held
-                   else min(m for _o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]))
-    inner: list[int] = [p for i in INNER for p in (
-        [m for _o, _d, m in r.walk(k=k, head=step.heads[i])[0]] if i == step.walker else [step.heads[i]])]
-    return sum(1 for p in inner if not bass_hi < p < top_lo)
+    top: Notes = strike_notes(r, k=k, i=TOP, step=step)
+    inner: Notes = [n for i in INNER for n in strike_notes(r, k=k, i=i, step=step)]
+    return sum(1 for _o, _d, p in inner if p <= bass_hi) + sum(
+        1 for to, td, m in top for io, idur, p in inner if m <= p and to < io + idur and io < to + td)
 
 
 def _doubling(r: ChordalRequest, *, k: int, step: Step) -> int:

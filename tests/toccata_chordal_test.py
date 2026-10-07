@@ -11,7 +11,7 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _doubling, _hollow, _outer_parallels, _tritone_held, _turn
+from planner.chordal_cost import _between_lines, _doubling, _hollow, _outer_parallels, _tritone_held, _turn
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import generic, line_notes, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step
@@ -272,6 +272,17 @@ def check_an_attack_on_a_held_key_costs() -> None:
     assert struck_held(r, k=0, step=Step(heads=(72, 67, 55))) == 1, "C5 down a fourth to G4, on the alto's held G4"
     assert struck_held(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "the alto on E4: no key shared"
     assert all(not struck_held(r, k=0, step=s) for s in head_sets(r, k=0, held_from=())), "never offered (S6l.14)"
+
+
+def check_a_dive_under_a_held_inner_part_costs_by_its_notes() -> None:
+    """S6l.19 (Bob's FLAW on every read): the top's line diving, while it sounds, under the alto's held note costs one
+    for each such note; the same dive over an alto a fourth lower costs nothing for it."""
+    dip = CellRow(top=Line((Fraction(0), _Q), (0, -5)), bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1,
+                  works=("W",))
+    r = _req(cells=(dip, _HELD))
+    over = _between_lines(r, k=0, step=Step(heads=(72, 69, 55)))
+    clear = _between_lines(r, k=0, step=Step(heads=(72, 64, 55)))
+    assert over - clear == 1, f"C5 down a fourth to G4 under the alto's held A4: one unit, got {over} vs {clear}"
 
 
 def check_a_resolution_onto_a_held_key_is_refused() -> None:
