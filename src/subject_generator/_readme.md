@@ -9,7 +9,7 @@ holds only the bridge, the shared checkers/library, and a few keep-modules the b
 
 **The DCP bridge — brief → frame → composed subject → invertible pair**
 
-- `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_run.py`, `subject_dcp_search.py`,
+- `subject_dcp_bridge.py`, `subject_dcp_pool.py`, `subject_dcp_stream.py` (the streaming pool: a MemoryError-killed unit re-runs once; one killed twice is logged and the sweep completes), `subject_dcp_run.py`, `subject_dcp_search.py`,
   `subject_dcp_frame.py`, `subject_dcp_brief.py` — resolve a brief to a `counterpoint` frame and collect
   invertible-double-counterpoint pairs, which `subject_dcp_complex.py` builds (product B: composed subjects, each
   frozen against a solved countersubject, or on a LINE frame against countersubjects constructed by

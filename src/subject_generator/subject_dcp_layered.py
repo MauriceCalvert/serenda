@@ -21,11 +21,12 @@ from subject_generator.subject_dcp_frame import (
     frame_dirname,
 )
 from subject_generator.subject_dcp_output import clean_output_dir, rank_stems, write_top_n
-from subject_generator.subject_dcp_pool import configure_logging, layer_one, run_pool
+from subject_generator.subject_dcp_pool import configure_logging, layer_one
 from subject_generator.subject_dcp_provenance import assert_swept_at, read_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
+from subject_generator.subject_dcp_stream import run_pool, settle_failed_units
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
@@ -164,7 +165,7 @@ def run_layered_sweep(
                    harmonic_rhythm=harmonic_rhythm,
                    distances=LAYERED_DISTANCES, limit=LAYERED_DRAW_LIMIT,
                    restrike_max=restrike_max, price_shadow=True)
-    pairs_collected, ranked, completed_units, failed_units = run_pool(
+    pairs_collected, ranked, completed_units, failed_units, starved_units = run_pool(
         seeds=unit_seeds, unit_args=rows,
         unit_id=lambda s, ua: (ua["home_mode"], int(ua["subject_degrees"][0]), s),
         task=task, workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
@@ -181,9 +182,6 @@ def run_layered_sweep(
         "SINFONIA DONE: %d survivor(s) layered, %d candidate triple(s), %d ADMITTED, "
         "demos written to %s", len(rows), pairs_collected, len(ranked), frame_out,
     )
-    # A crashed layered unit is recorded (failed_units) with the partial results written, but
-    # the run is not complete -- fail non-zero (never swallowed), like the 2-voice sweep.
-    assert not failed_units, (
-        f"{len(failed_units)} layered unit(s) crashed: {sorted(failed_units)} -- see the "
-        f"manifest's failed_units. Re-run the sweep; the exit is non-zero."
-    )
+    # A crashed layered unit is recorded (failed_units) with the partial results written; one a
+    # MemoryError killed twice is logged, any other fails non-zero -- like the 2-voice sweep.
+    settle_failed_units(failed_units=failed_units, starved_units=starved_units, what="layered")

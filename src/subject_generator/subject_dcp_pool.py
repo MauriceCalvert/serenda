@@ -1,19 +1,14 @@
 """Process-pool executor for the DCP subject sweep (tools/dcp_subject_search.py).
 
-The per-unit task, the parallelism/logging setup, and the streaming pool loop
-that rewrites the manifest after every unit completes. Split out of the CLI
-facade under M008; the orchestrator (subject_dcp_run) and the thin tool import
-these. A008/A009: the imperative shell (process pool, file IO) lives here and
+The per-unit tasks and the logging setup. Split out of the CLI facade under
+M008; the streaming pool loop that runs them lives in subject_dcp_stream. The
+orchestrator (subject_dcp_run) and the thin tool import these. A008/A009: the
+imperative shell (process pool, file IO) lives here, in subject_dcp_stream and
 in subject_dcp_run, never in the pure search/certify core.
 """
 import logging
-from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from subject_generator.subject_dcp_progress import ProgressMeter
-from subject_generator.subject_dcp_report import write_dcp_manifest
-from subject_generator.subject_dcp_result_rank import rank_results
 from subject_generator.subject_dcp_search import (
     DcpSubjectResult,
     search_seed,
@@ -37,12 +32,6 @@ _QUIET_LOGGERS: tuple[str, ...] = (
 
 _UnitResult = tuple[int, list[DcpSubjectResult]]
 
-# The durable manifest is re-ranked and rewritten every this-many completed units, not
-# per unit: the accumulated survivor set grows to hundreds of rows, so a per-unit rank +
-# whole-file rewrite is quadratic in the unit count. The killed-run record a run keeps
-# survives at this granularity; the final rewrite always covers the full set.
-_REWRITE_EVERY: int = 25
-
 
 def configure_logging(*, log_file: Path | None) -> None:
     """Console INFO logging, optionally mirrored to *log_file* so a detached
@@ -58,13 +47,6 @@ def configure_logging(*, log_file: Path | None) -> None:
     handler: logging.FileHandler = logging.FileHandler(log_file, encoding="utf-8")
     handler.setFormatter(logging.Formatter(_LOG_FORMAT))
     logging.getLogger().addHandler(handler)
-
-
-def _worker_log_init(log_file: Path | None) -> None:
-    """Process-pool initializer: mirror the parent's logging config so worker
-    progress lines reach the console and the --log-file too. (Positional
-    parameter: ProcessPoolExecutor initargs is positional by mechanism.)"""
-    configure_logging(log_file=log_file)
 
 
 def search_one(
@@ -176,86 +158,3 @@ def capability_counts(results: list[DcpSubjectResult]) -> tuple[int, int, int]:
     stretto: int = sum(1 for r in results if r.stretto_offsets)
     return tenth, twelfth, stretto
 
-
-_Unit = tuple[str, int, int]   # (mode, opening_degree, seed): a sweep unit's identity
-
-
-def _absorb_unit(
-    *, future, unit: _Unit,
-) -> tuple[bool, int, list[DcpSubjectResult]]:
-    """Absorb one completed unit: return (failed, collected-pair count, its survivors). A
-    worker crash yields (True, 0, []) -- logged via future.exception() (no try/except, L001),
-    NEVER silently counted as a clean empty unit. The caller records the unit in
-    completed_units or failed_units and owns accumulation and the per-unit prize stream."""
-    failure: BaseException | None = future.exception()
-    if failure is not None:
-        _logger.error("unit %s FAILED (%s: %s); continuing",
-                      unit, type(failure).__name__, failure)
-        return True, 0, []
-    n_collected, results = future.result()
-    return False, n_collected, results
-
-
-def run_pool(
-    *, seeds: list[int],
-    unit_args: list[object],
-    unit_id: Callable[[int, object], _Unit],
-    task: Callable[..., _UnitResult], workers: int, log_file: Path | None,
-    rewrite_manifest: Callable[[list[DcpSubjectResult], int, list[_Unit], list[_Unit]], None],
-) -> tuple[int, list[DcpSubjectResult], list[_Unit], list[_Unit]]:
-    """Stream units on a process pool: as each completes its survivors are absorbed, then the
-    accumulated set re-ranked and *rewrite_manifest(ranked, pairs_collected, completed_units,
-    failed_units)* called, so output is durable and visible during the long run. Per-unit fault
-    isolation via future.exception() (L001) -- a crashed unit is recorded in *failed_units*, not
-    swallowed as a clean empty. *unit_id(seed, unit_arg)* names each unit as its (mode,
-    opening_degree, seed) identity for the truthful manifest header; a *unit_arg* is otherwise
-    opaque to the pool -- the (mode, opening_degree, skeleton) tuple of the 2-voice search
-    (search_one), or a committed survivor row of the 3-voice layered sweep (layer_one). Returns
-    (pairs_collected, ranked survivors, completed_units, failed_units)."""
-    accumulated: list[DcpSubjectResult] = []
-    pairs_collected: int = 0
-    completed_units: list[_Unit] = []
-    failed_units: list[_Unit] = []
-    total: int = len(seeds)
-    meter: ProgressMeter = ProgressMeter(total=total, desc="DCP sweep")
-    milestone: int = max(1, total // 20)   # ~5% steps for the detached --log-file view
-    # RECYCLE each worker after every unit (max_tasks_per_child=1): a unit's solves
-    # give it a heavy footprint (hundreds of pairs + cell tables) that
-    # Python does not return to the OS, so a PERSISTENT worker's RSS climbs unit
-    # after unit until 8 workers at their high-water mark exhaust RAM (the
-    # MemoryError + BrokenProcessPool cascade that halved a full sweep ~unit 33).
-    # A fresh process per unit resets RSS to baseline, so peak = workers x one
-    # unit, which fits. Requires Python 3.11+.
-    with ProcessPoolExecutor(
-        max_workers=max(1, workers),
-        initializer=_worker_log_init, initargs=(log_file,),
-        max_tasks_per_child=1,
-    ) as pool:
-        fut_to_unit: dict = {
-            pool.submit(task, s, ua): unit_id(s, ua) for s, ua in zip(seeds, unit_args)
-        }
-        # (invertible, tenth, twelfth, stretto) from the last rewrite -- the meter postfix
-        # and the milestone log carry these between rewrites (cosmetic; the final rewrite at
-        # done == total always refreshes them).
-        last_counts: tuple[int, int, int, int] = (0, 0, 0, 0)
-        for done, future in enumerate(as_completed(fut_to_unit), start=1):
-            unit: _Unit = fut_to_unit[future]
-            failed, n_collected, unit_results = _absorb_unit(future=future, unit=unit)
-            if failed:
-                failed_units.append(unit)
-            else:
-                pairs_collected += n_collected
-                accumulated.extend(unit_results)
-                completed_units.append(unit)
-            if done % _REWRITE_EVERY == 0 or done == total:
-                ranked: list[DcpSubjectResult] = rank_results(results=accumulated)
-                rewrite_manifest(ranked, pairs_collected, completed_units, failed_units)
-                last_counts = (len(ranked), *capability_counts(ranked))  # inv,10th,12th,str
-            meter.update(postfix="inv={} 10th={} 12th={} str={}".format(*last_counts))
-            # On a TTY the bar is the meter; detached, log a milestone every ~5% so a
-            # watched --log-file still shows progress without one line per unit.
-            if not meter.on and (done % milestone == 0 or done == total):
-                _logger.info("progress: %d/%d units done, %d invertible "
-                             "(%d @tenth, %d @twelfth, %d stretto)", done, total, *last_counts)
-    meter.close()
-    return pairs_collected, rank_results(results=accumulated), completed_units, failed_units

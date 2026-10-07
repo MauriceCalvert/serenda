@@ -4,7 +4,7 @@ Builds the sweep units (seeds or enumerated skeletons), runs the streaming
 pool with an incremental manifest rewrite (the durable record a killed run keeps),
 writes the top-N demo files, the final manifest and the `_readme.csv` index, and
 logs the capability summary. Split out of the CLI facade under M008; the pool
-executor lives in subject_dcp_pool.
+executor lives in subject_dcp_stream, the per-unit tasks in subject_dcp_pool.
 """
 import logging
 from functools import partial
@@ -17,7 +17,6 @@ from subject_generator.subject_dcp_pool import (
     capability_counts,
     configure_logging,
     enumerate_sweep_skeletons,
-    run_pool,
     search_one,
 )
 from subject_generator.subject_dcp_frame import PRIZES_MANIFEST
@@ -30,6 +29,7 @@ from subject_generator.subject_dcp_provenance import sweep_subject_source
 from subject_generator.subject_dcp_readme import write_frame_readme
 from subject_generator.subject_dcp_report import write_dcp_manifest
 from subject_generator.subject_dcp_search import DcpSubjectResult
+from subject_generator.subject_dcp_stream import run_pool, settle_failed_units
 
 _logger: logging.Logger = logging.getLogger("dcp_subject_search")
 
@@ -167,7 +167,7 @@ def run_search(
     task = partial(search_one, length_bars=length_bars, metre=metre,
                    harmonic_rhythm=harmonic_rhythm, invertible=invertible,
                    restrike_max=restrike_max)
-    pairs_collected, ranked, completed_units, failed_units = run_pool(
+    pairs_collected, ranked, completed_units, failed_units, starved_units = run_pool(
         seeds=unit_seeds, unit_args=unit_args,
         unit_id=lambda s, ua: (ua[0], ua[1], s),   # (mode, opening_degree, seed)
         task=task, workers=workers, log_file=log_file, rewrite_manifest=_rewrite,
@@ -189,10 +189,7 @@ def run_search(
         "demos written to %s",
         pairs_collected, len(ranked), tenth, twelfth, stretto, mirror, prizes, out,
     )
-    # A crashed unit is recorded (failed_units) and the partial results ARE written, but the
-    # run is not complete -- fail non-zero so a batch never mistakes a partial sweep for a
-    # finished one (never swallowed).
-    assert not failed_units, (
-        f"{len(failed_units)} sweep unit(s) crashed: {sorted(failed_units)} -- see the "
-        f"manifest's failed_units. Re-run the sweep (or those units); the exit is non-zero."
-    )
+    # A crashed unit is recorded (failed_units) and the partial results ARE written. One a
+    # MemoryError killed twice is logged and the sweep completes; any other crash fails non-zero
+    # so a batch never mistakes a faulted sweep for a finished one (never swallowed).
+    settle_failed_units(failed_units=failed_units, starved_units=starved_units, what="sweep")

@@ -5,7 +5,8 @@ spans (operator ruling 2026-09-01; the retired complete `subject_all.yaml` is go
 prize truncated out of the capped `subjects:` span is still layered. Promotion refuses an
 un-finalized manifest (a prize row with an empty stem, or a prize stem whose `.mid` is
 absent). And the pool's manifest-rewrite cadence (every `_REWRITE_EVERY` units, not per
-unit) leaves the SAME final ranking as a rewrite-every-unit run.
+unit) leaves the SAME final ranking as a rewrite-every-unit run; a unit a MemoryError killed is
+re-run once, and one killed twice is logged while the sweep completes.
 """
 from fractions import Fraction
 from pathlib import Path
@@ -136,7 +137,7 @@ def check_rewrite_cadence_leaves_the_same_final_ranking(monkeypatch) -> None:
     """The final manifest a killed-run cadence (rewrite every _REWRITE_EVERY units) writes is
     identical to a rewrite-every-unit run -- the final rewrite always covers the full
     accumulated set. Falsifier: a cadence that dropped late units from the final write."""
-    from subject_generator import subject_dcp_pool as pool
+    from subject_generator import subject_dcp_stream as pool
     seeds: list[int] = [0, 1, 2]
     units: list[object] = [("major", 1, None)] * 3
     last_ranked: dict[str, list[int]] = {}
@@ -149,11 +150,11 @@ def check_rewrite_cadence_leaves_the_same_final_ranking(monkeypatch) -> None:
 
     unit_id = lambda s, ua: (ua[0], ua[1], s)   # noqa: E731 (test-local)
     monkeypatch.setattr(pool, "_REWRITE_EVERY", 25)
-    _, ret_batched, done_b, failed_b = pool.run_pool(
+    _, ret_batched, done_b, failed_b, _ = pool.run_pool(
         seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, rewrite_manifest=_capture("batched"))
     monkeypatch.setattr(pool, "_REWRITE_EVERY", 1)
-    _, ret_every, done_e, failed_e = pool.run_pool(
+    _, ret_every, done_e, failed_e, _ = pool.run_pool(
         seeds=seeds, unit_args=units, unit_id=unit_id, task=_cadence_task, workers=1,
         log_file=None, rewrite_manifest=_capture("every"))
 
@@ -163,3 +164,73 @@ def check_rewrite_cadence_leaves_the_same_final_ranking(monkeypatch) -> None:
     assert not failed_b and not failed_e, "no unit crashed"
     assert sorted(done_b) == sorted(done_e) == [("major", 1, 0), ("major", 1, 1),
                                                 ("major", 1, 2)], "completed units recorded"
+
+
+# --- the pool: a MemoryError is re-run once; one killed twice completes the sweep ----------
+
+def _flaky_task(seed: int, unit: tuple[str, int, str, str]) -> tuple[int, list[DcpSubjectResult]]:
+    """A pool task whose unit_arg names its behaviour and a scratch dir counting its calls
+    across worker processes: "starve_once" dies of MemoryError on its first call only,
+    "starve_always" on every call, "fault" is a code fault (an AssertionError), "clean" succeeds."""
+    _, _, behaviour, scratch = unit
+    calls_file: Path = Path(scratch) / f"calls_{seed}"
+    calls: int = int(calls_file.read_text(encoding="ascii")) + 1 if calls_file.exists() else 1
+    calls_file.write_text(str(calls), encoding="ascii")
+    if behaviour == "starve_always" or (behaviour == "starve_once" and calls == 1):
+        raise MemoryError("bad allocation")
+    assert behaviour != "fault", "a fault in the unit, not a starved machine"
+    return 1, [_mk_result(seed)]
+
+
+def _run_flaky(tmp_path: Path, behaviours: list[str]) -> tuple:
+    from subject_generator import subject_dcp_stream as pool
+    seeds: list[int] = list(range(len(behaviours)))
+    units: list[object] = [("major", 1, b, str(tmp_path)) for b in behaviours]
+    rewrites: list[tuple[list, list]] = []
+
+    def _rw(ranked: list[DcpSubjectResult], pairs: int, completed: list, failed: list) -> None:
+        rewrites.append((sorted(completed), sorted(failed)))
+
+    result = pool.run_pool(
+        seeds=seeds, unit_args=units, unit_id=lambda s, ua: (ua[0], ua[1], s), task=_flaky_task,
+        workers=2, log_file=None, rewrite_manifest=_rw)
+    calls: dict[int, int] = {s: int((tmp_path / f"calls_{s}").read_text(encoding="ascii")) for s in seeds}
+    return (*result, rewrites, calls)
+
+
+def check_a_starved_unit_is_recovered_by_its_rerun(tmp_path: Path) -> None:
+    """A unit a MemoryError killed is re-run once after the pool drains; recovered, its survivors
+    join the ranking and the FINAL manifest rewrite records it completed. Falsifier: a pool that
+    records the starved unit failed, or leaves the last rewrite naming it failed."""
+    pairs, ranked, done, failed, starved, rewrites, calls = _run_flaky(tmp_path, ["clean", "starve_once"])
+    assert calls == {0: 1, 1: 2}, f"only the starved unit is re-run, once: {calls}"
+    assert sorted(done) == [("major", 1, 0), ("major", 1, 1)] and not failed and not starved
+    assert sorted(r.seed for r in ranked) == [0, 1] and pairs == 2, "the recovered survivors count"
+    assert rewrites[-1] == ([("major", 1, 0), ("major", 1, 1)], []), rewrites
+
+
+def check_a_fault_is_not_rerun_and_fails_the_sweep(tmp_path: Path) -> None:
+    """A non-memory crash is a fault in the unit: never re-run, and settle_failed_units refuses
+    it (the sweep's exit is non-zero). Falsifier: a retry of every failure, or a settle that
+    tolerates a fault."""
+    from subject_generator.subject_dcp_stream import settle_failed_units
+    _, _, done, failed, starved, _, calls = _run_flaky(tmp_path, ["fault", "clean"])
+    assert calls == {0: 1, 1: 1}, f"a fault is not re-run: {calls}"
+    assert failed == [("major", 1, 0)] and not starved and done == [("major", 1, 1)]
+    with pytest.raises(AssertionError, match="crashed"):
+        settle_failed_units(failed_units=failed, starved_units=starved, what="sweep")
+
+
+def check_a_unit_starved_twice_is_logged_and_the_sweep_completes(
+        tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    """A unit a MemoryError killed on both runs stays in failed_units (the manifest's truthful
+    record) but settle_failed_units logs it and lets the sweep complete (operator ruling
+    2026-10-07). Falsifier: a settle that raises on it, or one that drops it silently."""
+    from subject_generator.subject_dcp_stream import settle_failed_units
+    _, _, done, failed, starved, rewrites, calls = _run_flaky(tmp_path, ["starve_always", "clean"])
+    assert calls == {0: 2, 1: 1}, calls
+    assert failed == starved == [("major", 1, 0)] and done == [("major", 1, 1)]
+    assert rewrites[-1] == ([("major", 1, 1)], [("major", 1, 0)]), rewrites
+    with caplog.at_level("WARNING", logger="dcp_subject_search"):
+        settle_failed_units(failed_units=failed, starved_units=starved, what="sweep")
+    assert "MISSING" in caplog.text and "('major', 1, 0)" in caplog.text, caplog.text

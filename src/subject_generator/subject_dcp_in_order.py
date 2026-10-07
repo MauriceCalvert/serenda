@@ -2,7 +2,7 @@
 
 The `.mid` import's skeletons and its CS2 rows are independent solves, so they run on the
 operator's worker count; gathering them in index order makes the ranking byte-identical to the
-serial run whatever the count. Split from `subject_dcp_pool` (the sweep's streaming pool) under
+serial run whatever the count. Split from `subject_dcp_stream` (the sweep's streaming pool) under
 M008.
 """
 from collections.abc import Callable, Iterator
@@ -23,7 +23,7 @@ def in_order(*, task: Callable[[int], _T], count: int, workers: int) -> Iterator
     """task(0) .. task(count - 1), yielded in INDEX order whatever finishes first, so a caller
     gathering them reproduces its serial run. Independent tasks run on min(workers, count)
     processes, each recycled after one task (a solve's footprint is not returned to the OS, the
-    reason `subject_dcp_pool.run_pool` recycles too); one worker or one task runs in-process,
+    reason `subject_dcp_stream.run_pool` recycles too); one worker or one task runs in-process,
     where a test's monkeypatch still reaches it. *task* must pickle: a module-level function, or a
     functools.partial of one."""
     assert workers >= 1, f"workers must be a positive process count, got {workers}"
