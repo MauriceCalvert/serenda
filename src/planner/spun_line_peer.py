@@ -2,8 +2,9 @@
 figure_memory.md S4.3): the line kernel's adapter over the peer's per-onset functions, its order the solved note
 first.
 
-- **Candidates**: the peer's own (`spun_peer_rank.peer_candidates`) under the APEX CAP
-  (`spun_line_gates.capped_candidates`) -- one set for G and the solve.
+- **Candidates**: the peer's own (`spun_peer_rank.peer_candidates`, with a breath's long approach note kept to the
+  chord at a comma: `spun_line_gates.peer_band`) -- one set for G and the solve. The planned apex is the solve's
+  `apex` term (`spun_line_gates.above_apex`), a cost since the weighted sum, never a filter.
 - **Order** (`solved_order`): the span's solved note first; the rest by `local_key` under G's own previous note
   `(clear, rub, off-chord, tier, repeat, cons, step, seat)`. G's seeded D013 veto still walks past a solved note it
   refuses; at the gate the walk takes every solved note.
@@ -19,9 +20,9 @@ from functools import partial
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain_register import RegisterFrame
 from planner.spun_line_families import SpunAdapter
-from planner.spun_line_gates import capped_candidates
+from planner.spun_line_gates import above_apex, peer_band
 from planner.spun_line_profile import TURN_EVERY, LineProfile, no_contour
-from planner.spun_line_tiers import PEER_MAX_STEP
+from planner.spun_line_weights import PEER_MAX_STEP
 from realizer.spun_dialogue import _window_onsets
 from realizer.spun_peer_rank import PeerState, _peer_key
 from realizer.spun_request import SpunOnset, SpunWindow
@@ -47,9 +48,11 @@ def line_advance(state: LineState, onset: SpunOnset, pos: int) -> LineState:
 
 def pinned_pick(onset: SpunOnset, *, frame: RegisterFrame) -> int:
     """A pinned onset's note: today's pinned key read at the span-start reading (the seat as the previous note) --
-    the plan's root at the plan's octave, a pure function of the plan (C S2.1)."""
+    the plan's root at the plan's octave, a pure function of the plan (C S2.1) -- the planned apex kept first (its
+    `apex` term, a cost since the weighted sum)."""
     base: int = onset.window.seat.base_pos
-    return min(capped_candidates(onset, frame=frame), key=lambda p: _peer_key(pos=p, onset=onset, state=_FRESH, prev=base))
+    return min(peer_band(onset), key=lambda p: (above_apex(onset, p, frame=frame),
+                                                _peer_key(pos=p, onset=onset, state=_FRESH, prev=base)))
 
 
 def local_key(onset: SpunOnset, prev_pos: int | None, pos: int) -> tuple[int, ...]:
@@ -67,24 +70,24 @@ def local_key(onset: SpunOnset, prev_pos: int | None, pos: int) -> tuple[int, ..
 def solved_order(onset: SpunOnset, state: LineState, *, picks: Mapping[Fraction, int], frame: RegisterFrame) -> list[int]:
     """The solved note first, the rest by `local_key` (module docstring)."""
     planned: int = picks[onset.onset]
-    rest = sorted((p for p in capped_candidates(onset, frame=frame) if p != planned),
-                  key=lambda p: local_key(onset, state.prev_pos, p))
+    rest = sorted((p for p in peer_band(onset) if p != planned),
+                  key=lambda p: (above_apex(onset, p, frame=frame), local_key(onset, state.prev_pos, p)))
     return [planned, *rest]
 
 
 def peer_adapter(*, frame: RegisterFrame) -> SpunAdapter:
     """The moving peer's adapter before its span is solved: its order is bound per span (`with_picks`)."""
     return SpunAdapter(onsets_of=_window_onsets, onset_at=sustained_onset,
-                       cands=partial(capped_candidates, frame=frame), order=_unsolved, begin=line_start,
+                       cands=peer_band, order=_unsolved, begin=line_start,
                        step=line_advance, seeded=True, profile=peer_profile(frame=frame))
 
 
 def peer_profile(*, frame: RegisterFrame) -> LineProfile:
     """The solved peer's line profile: M1w's non-bass branch, restated (`planner.spun_line_profile`)."""
     return LineProfile(name="peer", pinned=partial(pinned_pick, frame=frame), drawn=no_contour,
-                       binder=partial(solved_order, frame=frame), max_step=PEER_MAX_STEP, compound=True, octave_carry=True, turn=TURN_EVERY,
+                       binder=partial(solved_order, frame=frame), max_step=PEER_MAX_STEP, turn=TURN_EVERY,
                        tritone_change=True, tritone_every=False, tritone_seam=True, floor=False, lane=True, attack=False,
-                       rocks=False, chordal_free=False)
+                       rocks=True, chordal_free=False, above_apex=partial(above_apex, frame=frame))
 
 
 def _unsolved(onset: SpunOnset, state: LineState) -> list[int]:

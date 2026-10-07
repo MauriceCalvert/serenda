@@ -1,12 +1,13 @@
 """One span's second-voice SOLVE, assembled (stage M1w, the design C3's S2-S6): the span's onsets ahead
 (`planner.spun_line_ahead`), their facts (`planner.spun_line_facts`), the candidates through the WRAPPED family (the
-breath's filtered sets, the apex cap), the pinned picks, the state-free costs, the first onset's seeded veto, and the
-close -- then the exact solve (`planner.spun_line_skeleton.solve_span`). The solved notes come back keyed by onset,
-the order G and L read first (`spun_line_peer.solved_order`, `spun_line_bass.bass_order`).
+breath's filtered sets), the pinned picks, the state-free costs (the first onset's seeded D013 its `d013` term), BR's
+roles at the first onset, and the close -- then the exact solve (`planner.spun_line_skeleton.solve_span`). The solved
+notes come back keyed by onset, the order G and L read first (`spun_line_peer.solved_order`,
+`spun_line_bass.bass_order`).
 
 The close (C3 S3): at a KNOWN successor (`seam`: a swap or an unpinned continuation, solved first) the part's next
-note and the other part's are known, D013 is hard across the seam and the class is read at its grid points; at a
-PINNED successor the next note is the plan's own pinned pick; elsewhere the close is open. A span whose last window
+note and the other part's are known, a parallel across the seam pays `d013` and the class is read at its grid points;
+at a PINNED successor the next note is the plan's own pinned pick; elsewhere the close is open. A span whose last window
 lands a breath released before the barline closes FREED (no melodic charge, C3 S5.3).
 """
 from __future__ import annotations
@@ -17,7 +18,6 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants_figuration import FIGURE_FAMILY_LEAPBASS
-from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_ahead import (SEAM_PINNED, SEAM_SWAP, ahead_windows, first_runner_note, lead_in, rock_seed,
@@ -33,10 +33,11 @@ from planner.spun_line_solve_types import Close, Problem, SeamCheck
 from planner.spun_line_span import Sounded
 from planner.spun_line_gates import breath_refused
 from planner.spun_line_tiers import free_cost, midis_of
+from planner.spun_line_weights import W
 from realizer.seam_carry import SeamCarry
 from realizer.spun_breath_veto import breath_vetoed
 from realizer.spun_request import SpunOnset, SpunWindow
-from realizer.spun_vertical import clears_the_figure, parallel_veto, veto_lines
+from realizer.spun_vertical import parallel_veto, veto_lines
 from register.span_frame import texture_of
 from theory.metre import beat_length
 from theory.metre_beats import subdivision_length
@@ -100,15 +101,19 @@ def _close(*, spec: FigurationSpec, nxt: FigurationSpec | None, ctx: dict[str, A
 
 
 def _first_ok(*, onset: SpunOnset, cands: tuple[int, ...], walk: BreathAdapter, seeded: bool) -> frozenset[int]:
-    """The first onset's positions the real seeded D013 veto and BR's own veto admit (the walk's own reads)."""
+    """The first onset's positions BR's own role rules admit (the walk's own read)."""
+    role = walk.role_of(onset=onset) if onset.window.breath is not None else None
+    return frozenset(q for q in cands if not (seeded and breath_vetoed(onset=onset, role=role, picks=(), pos=q)))
+
+
+def _first_parallel(*, onset: SpunOnset, cands: tuple[int, ...], seeded: bool) -> dict[int, int]:
+    """The first onset's `d013` charge per position: the real seeded D013 read (`parallel_veto` over the window's
+    figure and the two tails), a cost since the weighted sum."""
     figure, seed = veto_lines(window=onset.window, seeded=seeded)
     veto = parallel_veto(runner=figure, second=list(seed))
-    role = walk.role_of(onset=onset) if onset.window.breath is not None else None
     part: int = onset.window.part
-    keep = [q for q in cands if not veto(Note(pitch=onset.window.seat.pos_midi(q), onset=onset.onset,
-                                               duration=onset.end - onset.onset, voice=part, degree=0))
-            and not (seeded and breath_vetoed(onset=onset, role=role, picks=(), pos=q))]
-    return frozenset(keep)
+    return {q: int(veto(Note(pitch=onset.window.seat.pos_midi(q), onset=onset.onset, duration=onset.end - onset.onset,
+                             voice=part, degree=0))) * W["d013"] for q in cands}
 
 
 def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan, scoring: Scoring,
@@ -131,16 +136,14 @@ def solve(*, spec: FigurationSpec, nxt: FigurationSpec | None, plan: FormalPlan,
     midis = midis_of(onsets=onsets, cands=cands)
     entry: int | None = lead_in(sounded=sounded, part=texture.principal, bar=spec.start_bar)
     pins = [profile.pinned(n) if row == ROW_PINNED else None for n, row in zip(onsets, facts.rows)]
+    first: dict[int, int] = _first_parallel(onset=onsets[0], cands=cands[0], seeded=seeded)
     problem = Problem(
         facts=facts, cands=cands, midis=tuple(midis),
         free=tuple({q: free_cost(facts=facts, i=i, pos=q, midi=midis[i][q], pin=pins[i], walk=walk, profile=profile,
                                  struck=struck[i])
-                    + (entry_charge(lead_in=entry, midi=midis[i][q], profile=profile) if i == 0 else 0)
+                    + (entry_charge(lead_in=entry, midi=midis[i][q], profile=profile) + first[q] if i == 0 else 0)
                     for q in cands[i]} for i in range(len(onsets))),
-        lead=tuple({q: _lead(onset=n, pos=q, midi=midis[i][q], pin=pins[i]) for q in cands[i]}
-                   for i, n in enumerate(onsets)),
         first_ok=_first_ok(onset=onsets[0], cands=cands[0], walk=walk, seeded=seeded),
-        hard_class=tuple(_carried(walk=walk, onset=n) for n in onsets),
         close=_close(spec=spec, nxt=nxt, ctx=ctx, onsets=onsets, runs=runs, known=known, last=ahead[-1][0],
                      planned_next=planned_next),
         profile=profile, part=texture.principal, bar=spec.start_bar,
@@ -161,15 +164,3 @@ def _struck(*, onsets: tuple[SpunOnset, ...], run: RunnerLine) -> list[tuple[int
     attacked: frozenset[Fraction] = frozenset(run.offs)
     return [(run.at(n.onset), run.treated(n.onset)) if n.onset in attacked else None for n in onsets]
 
-
-def _lead(*, onset: SpunOnset, pos: int, midi: int, pin: int | None) -> tuple[int, int, int]:
-    """The three leading state-free tiers the pruning reads: (pinned, clear, rub)."""
-    window = onset.window
-    clear: int = int(not clears_the_figure(midi=midi, clear_midi=window.clear_midi, fig_is_upper=window.runner_above))
-    return int(pin is not None and pos != pin), clear, int(midi % PIECE_OCTAVE_SEMITONES in onset.rub_pcs)  # lawcheck: L028 midi -> pitch class
-
-
-def _carried(*, walk: BreathAdapter, onset: SpunOnset) -> bool:
-    """A carried breath principal's on-beat note: its metric member is BR's hard veto (C3 S5.1)."""
-    role = walk.role_of(onset=onset) if onset.window.breath is not None else None
-    return role is not None and role.chord

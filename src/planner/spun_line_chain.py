@@ -67,8 +67,9 @@ def solve_alone(*, spec: FigurationSpec, plan: FormalPlan, scoring: Scoring, met
 
 def bind_solved(*, walk: BreathAdapter, solved: Solved) -> BreathAdapter:
     """*walk* with its order the solved note first, by its line profile's binder: the peer's `solved_order`, the drawn
-    bass's `bass_order`, the co-run's `corun_order` (`planner.spun_line_profile`)."""
+    bass's `bass_order`, the co-run's `corun_order` (`planner.spun_line_profile`) -- and PRICED: the solve paid for
+    every fault it chose, so G's fault ranking never steps past the solved note (only BR's role rules veto it)."""
     profile = walk.profile
     assert profile is not None, f"the {walk.family} walk carries no line profile, so no solve bound it (L030)"
-    return replace(walk, order=partial(profile.binder, picks=solved.picks))
+    return replace(walk, order=partial(profile.binder, picks=solved.picks), priced=True)
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from planner.spun_line_tiers import W
+from planner.spun_line_weights import W
 
 # The ROCK state of the BASS's solve (design C, `output/nvoice_parts/bass/design_c.md` S3): the pitch classes of the
 # two previous notes and whether each was a RETURN (its pitch class the one two before, not the one just before);

@@ -8,9 +8,12 @@ every candidate is one of the family's own.
 - a comma's leading tone is within `LEADING_TONE_APPROACH` of the part's previous note -- G's pick in the window,
   else its seed, which must sound at one of those positions (by step, or from the tonic's upper step a third above:
   2 -> 7 -> 1);
-- the thinning comma's tonic at the arrival is a step from the leading tone (the resolution, LT -> T);
-- a carried principal's on-beat note never makes a METRIC-class pair with the runner against the grid point one beat
-  or one subdivision before (the checker's own `is_metric_parallel_pair`, read: one predicate, many consumers, L017).
+- the thinning comma's tonic at the arrival is a step from the leading tone (the resolution, LT -> T).
+
+`metric_member` reads, beside the veto, whether a carried principal's on-beat note makes a METRIC-class pair with the
+runner against the grid point one beat or one subdivision before (the checker's own `is_metric_parallel_pair`, read:
+one predicate, many consumers, L017) -- a checker WARNING kind, so a FAULT G ranks last and the solve's `class` term
+prices, never a veto (out of the rut, 2026-10-07).
 
 If every candidate is refused G refuses (`planner.line_kernel.greedy_line`, L030, #0278): a hard stop, no fallback.
 """
@@ -46,7 +49,7 @@ def breath_vetoed(*, onset: SpunOnset, role: BreathRole | None, picks: Sequence[
         return bool(window.prev_second) and all(
             window.seat.pos_midi(pos + d) != window.prev_second[-1].pitch for d in LEADING_TONE_APPROACH)
     if role.chord:
-        return _metric_member(onset=onset, mine=[(o, window.seat.pos_midi(p)) for o, p in mine], here=here)
+        return False
     prev: int | None = window.seat.pos_midi(mine[-1][1]) if mine else (
         window.prev_second[-1].pitch if window.prev_second else None)
     if role.kind == BREATH_ROLE_CARRY and role.first and role.segment.opens_on_tonic:
@@ -54,6 +57,17 @@ def breath_vetoed(*, onset: SpunOnset, role: BreathRole | None, picks: Sequence[
     if role.kind != BREATH_ROLE_LAND or prev is None:
         return False
     return not _step(a=here, b=prev) if role.segment.step_in else here == prev
+
+
+def metric_member(*, onset: SpunOnset, role: BreathRole | None, picks: Sequence[tuple[SpunOnset, int]],
+                  pos: int) -> bool:
+    """Whether *pos* at a CARRIED principal's on-beat onset makes a metric-class pair with the runner (module
+    docstring); False off such an onset."""
+    if role is None or not role.chord:
+        return False
+    window = onset.window
+    mine: list[tuple[Fraction, int]] = [(o.onset, window.seat.pos_midi(p)) for o, p in picks if o.window is window]
+    return _metric_member(onset=onset, mine=mine, here=window.seat.pos_midi(pos))
 
 
 def _step(*, a: int, b: int) -> bool:

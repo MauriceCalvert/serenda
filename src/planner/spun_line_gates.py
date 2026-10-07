@@ -1,12 +1,13 @@
-"""The second voice's candidate and breath GATES (stage M1w, the design C3's S2.2, S5.1, S5.2): the APEX CAP (an
-upper second voice never sounds above its part's planned apex, `RegisterFrame.breaks_apex`; G, the solve and L read
-the same filtered set; an emptied onset refuses, L030), BR's in-filter role preference (the solve's `role` tier), and
-BR's own veto made a hard transition of the solve."""
+"""The second voice's candidate and breath GATES (stage M1w, the design C3's S2.2, S5.1, S5.2): the APEX test (an
+upper second voice above its part's planned apex, `RegisterFrame.breaks_apex` -- the solve's `apex` term, a cost since
+the weighted sum, never a filter), a comma's long approach note kept to the chord, BR's in-filter role preference (the
+solve's `role` term), and BR's own role rules made a hard transition of the solve (the metric class at a carried note
+is the solve's `class` term, no rule of BR's since the weighted sum)."""
 from __future__ import annotations
 
 from dataclasses import replace
 
-from common.constants_breath import BREATH_MEMBER_ROOT, BREATH_MEMBER_THIRD, BREATH_ROLE_LAND
+from common.constants_breath import BREATH_MEMBER_ROOT, BREATH_MEMBER_THIRD, BREATH_ROLE_LAND, BREATH_TIER_COMMA
 from common.constants_figuration import DIATONIC_DEGREE_COUNT
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import Note
@@ -17,28 +18,33 @@ from realizer.spun_peer_rank import peer_candidates
 from realizer.spun_request import SpunOnset
 
 
-def capped_candidates(onset: SpunOnset, *, frame: RegisterFrame) -> list[int]:
-    """The peer's candidates (`peer_candidates`) under the apex cap (module docstring)."""
+def above_apex(onset: SpunOnset, pos: int, *, frame: RegisterFrame) -> bool:
+    """Whether *pos* puts an UPPER second voice above its part's planned apex (C3 S2.2, `RegisterFrame.breaks_apex`;
+    a lower one never is): the solve's `apex` term."""
     window = onset.window
-    cands: list[int] = approach_chord_tones(onset, list(peer_candidates(onset)))
     if window.runner_above:
-        return cands
+        return False
     bar: int = window.key[0]
     assert window.part in frame.apex.midi_by_voice, (
         f"the upper second voice v{window.part} at bar {bar} has no planned apex in the register frame "
         f"({sorted(frame.apex.midi_by_voice)}): the register plan seats every voice's apex (register_authority S4.1)")
-    keep: list[int] = [p for p in cands if not frame.breaks_apex(voice=window.part, bar=bar, hi=window.seat.pos_midi(p))]
-    assert keep, (f"the apex cap empties v{window.part}'s onset at {onset.onset} (bar {bar}): every candidate lies "
-                  f"above the planned apex {frame.apex.midi_by_voice[window.part]} (L030)")
-    return keep
+    return frame.breaks_apex(voice=window.part, bar=bar, hi=window.seat.pos_midi(pos))
+
+
+def peer_band(onset: SpunOnset) -> list[int]:
+    """The peer's candidates (`peer_candidates`), a comma's long approach note kept to the chord
+    (`approach_chord_tones`)."""
+    return approach_chord_tones(onset, list(peer_candidates(onset)))
 
 
 def approach_chord_tones(onset: SpunOnset, cands: list[int]) -> list[int]:
-    """BR S7.2 at source (C3 S17): over a phrase breath's approach [P, t) a second-voice note sounding a felt beat or
-    more is one of its window's chord tones -- BR's design: a long approach note off the triad that is dissonant and
-    unprepared is no slowing motion (prelude_drawn_7 b11 on BR.1b). An empty filter refuses (L030)."""
+    """BR S7.2 at source (C3 S17), at a full COMMA only (the out-of-the-rut survey S3 item 4): over the comma's
+    approach [P, t) a second-voice note sounding a felt beat or more is one of its window's chord tones -- the comma's
+    anatomy (2 -> 7 -> 1 over the held dominant) names every one of its notes; elsewhere a long approach note's
+    dissonance is the solve's `sits` and `diss` (prelude_drawn_7 b11 on BR.1b). An empty filter refuses (L030)."""
     touch = onset.window.breath
-    if touch is None or not touch.breath.approach <= onset.onset < touch.breath.landing:
+    if touch is None or touch.breath.tier != BREATH_TIER_COMMA or not (
+            touch.breath.approach <= onset.onset < touch.breath.landing):
         return cands
     if onset.end - onset.onset < touch.breath.felt:
         return cands
@@ -69,9 +75,9 @@ def role_rank(*, walk: BreathAdapter, onset: SpunOnset, pos: int) -> int:
 
 def breath_refused(*, walk: BreathAdapter, prev: SpunOnset, onset: SpunOnset, prev_midi: int, prev_pos: int,
                    pos: int) -> bool:
-    """C3 S5.1: BR's own veto (`breath_vetoed`) as a hard transition, its previous note the solve's: G's pick in the
-    window, or -- across a window seam -- the solve's previous note as the window's seed. A carried on-beat note's
-    metric member is the class tier's, made hard by the solve (it reads every grid point through the memo)."""
+    """C3 S5.1: BR's own role rules (`breath_vetoed`) as a hard transition, its previous note the solve's: G's pick in
+    the window, or -- across a window seam -- the solve's previous note as the window's seed. A carried on-beat note's
+    metric member is the `class` term (the memo reads every grid point), a cost like any other."""
     if onset.window.breath is None:
         return False
     role = walk.role_of(onset=onset)

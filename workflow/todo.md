@@ -17,9 +17,11 @@ file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-
 ## Gather the generators' COST terms into one unit (operator, 2026-10-07: "note this 'gathering' as a todo for later")
 
 Follows the out-of-the-rut rulings (CLAUDE.md § *Out of the rut*): every checker WARNING is a cost in a generator's
-search. Which faults are HARD is already one reader, `checker/fault_cost.py`. Each generator still prices its soft
+search. **First user built (2026-10-07):** the spun solve's weighted sum (`planner/spun_line_weights.py`) -- the unit
+"one warning", a checker-equivalent term at the unit, every other term at Bach's rate against a parallel perfect's
+(`tools/mine_spun_cost_rates.py`), plan facts at the unit's per-move rate. The shared module waits for the second. Which faults are HARD is already one reader, `checker/fault_cost.py`. Each generator still prices its soft
 terms in a scale of its own:
-- the spun solve's 65536^k tiers, which act like vetoes (survey_2026-10-07 § 3 item 4);
+- ~~the spun solve's 65536^k tiers~~ (converted 2026-10-07, above);
 - the weave's rank keys;
 - the toccata's units (`planner/support_inner.head_cost`, `realizer/support_beats`).
 So a parallel fifth weighs differently in each.

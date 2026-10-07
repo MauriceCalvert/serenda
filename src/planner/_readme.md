@@ -43,7 +43,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     - `spun_line_chain.py` — the chains of known successors, solved last-first; G's order bound per span
       (`bind_solved`).
     - `spun_line_problem.py` — one span's solve assembled: onsets, facts, candidates, pinned picks, the close.
-    - `spun_line_skeleton.py` — the exact lexicographic solve over one span (forward pass, close, backtrack, the
+    - `spun_line_skeleton.py` — the exact solve over one span, a weighted sum in checker warnings (forward pass, close, backtrack, the
       unpruned re-run, L030).
     - `spun_line_solve_types.py` — the solve as data: `Problem`, `Close`, the state.
     - `spun_line_ahead.py` — a span's windows and onsets AHEAD through the wrapped family; how its successor is known.
@@ -52,10 +52,13 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     - `spun_line_facts.py` — the pitch-independent facts per onset (row, level, D013 pair, grid pairs, drawn move).
     - `spun_line_runner.py` — the runner's planned notes as the solve reads them, written and sounding.
     - `spun_line_memo.py` — the class memo: the earlier notes a later grid pair reads, compressed exactly.
-    - `spun_line_tiers.py` — `TIERS`, their per-note costs and the exact integer encoding (`assert_encodable`).
     - `spun_line_rock.py` — the drawn BASS's rock (design C): the state that prices a pitch-class see-saw or pivot
       on the `seesaw` tier, unless the model rocks there itself; seeded across a seam by `spun_line_ahead.rock_seed`.
-    - `spun_line_gates.py` — the apex cap, BR's role preference and BR's veto as a hard transition.
+    - `spun_line_gates.py` — the apex test (the `apex` term), the comma's approach chord tones, BR's role preference and
+      BR's role rules as a hard transition.
+    - `spun_line_tiers.py` — the TERMS and their per-note and per-move charges: the catalogue.
+    - `spun_line_weights.py` — their WEIGHTS (the unit, Bach's rates, the plan's per-move rate, the ONE leap cost by
+      size), read from `data/mined/inventions/spun_cost_rates.yaml`, and the families' step caps.
     - `spun_line_moves.py` — what one move and the close cost.
     - `spun_line_peer.py` — the solved peer's adapter: the solved order, L's per-row prefix, the pinned pick.
     - `spun_line_bass.py` — the drawn leaping bass's adapter: candidates in the peer's band, its prefix (LIVE,

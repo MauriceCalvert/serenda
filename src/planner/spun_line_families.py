@@ -3,7 +3,8 @@
 Three families walk a line, each one `SpunAdapter` -- the line kernel's `LineAdapter` over the family's per-onset
 realizer functions (its onsets, its per-onset context, its candidates after its hard filters, its ranker under its
 state, its `start` and `advance`), handing the kernel its own D013 veto for G, seeded with the window's two tails at
-every spun window and span seam (S4.2 change 3): the moving PEER (`spun_dialogue`, `spun_peer`), the HELD support
+every spun window and span seam (S4.2 change 3) -- a FAULT G ranks last, never a veto, since 2026-10-07 -- : the
+moving PEER (`spun_dialogue`, `spun_peer`), the HELD support
 (`spun_support`) and the LEAPING bass (`spun_leapbass`). Since stage M1w (S4.2 "M1w") the peer's adapter is the SOLVED
 peer, built in `planner.spun_line_peer` and passed in (`families`' *peer*). The leaping bass is *drawn_bass*
 (`planner.spun_line_bass`, the bass under a drawn Bach bar) where the piece's leaping-bass spans carry one -- every
@@ -60,8 +61,10 @@ def window_place(*, window: SpunWindow, onset: Fraction, end: Fraction) -> Place
 @dataclass(frozen=True, eq=False)
 class SpunAdapter:
     """One spun family as the line kernel reads it (`planner.line_kernel.LineAdapter`). Its fields are the family's
-    per-onset functions; `seeded` is whether its veto reads the window's two tails (every family's does, S4.2 change
-    3); `profile` a SOLVED family's line profile (None for a family the solve never reads)."""
+    per-onset functions; `seeded` is whether its D013 read takes the window's two tails (every family's does, S4.2
+    change 3); `profile` a SOLVED family's line profile (None for a family the solve never reads); `priced` a walk
+    bound to its span's solve (`spun_line_chain.bind_solved`), which already priced every fault: G takes the solved
+    note."""
     onsets_of: Callable[[SpunWindow], list[Fraction]]
     onset_at: Callable[[SpunWindow, int, Sequence[Fraction]], SpunOnset]
     cands: Callable[[SpunOnset], list[int]]
@@ -70,6 +73,7 @@ class SpunAdapter:
     step: Callable[[Any, SpunOnset, int], Any]
     seeded: bool
     profile: LineProfile | None = field(default=None, kw_only=True)
+    priced: bool = field(default=False, kw_only=True)
 
     def onsets(self, *, window: SpunWindow) -> tuple[Fraction, ...]:
         return tuple(self.onsets_of(window))
@@ -96,8 +100,15 @@ class SpunAdapter:
         return self.step(state, onset, pos)
 
     def vetoed(self, *, onset: SpunOnset, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
-        """The family's own D013 veto (`spun_vertical.parallel_veto`) over the window's figure and the voice's notes
-        so far in the window, each seeded with the window's tail where the family is (`veto_lines`)."""
+        """A family has no hard veto of its own (the breath's roles are `BreathAdapter`'s)."""
+        return False
+
+    def faulted(self, *, onset: SpunOnset, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
+        """The family's own D013 read (`spun_vertical.parallel_veto`) over the window's figure and the voice's notes
+        so far in the window, each seeded with the window's tail where the family is (`veto_lines`); never on a priced
+        walk (its solve paid `d013` already)."""
+        if self.priced:
+            return False
         figure, seed = veto_lines(window=onset.window, seeded=self.seeded)
         sounded: list[Note] = [Note(pitch=self.midi(onset=o, pos=p), onset=o.onset, duration=o.end - o.onset,
                                     voice=o.window.part, degree=0) for o, p in picks if o.window is onset.window]

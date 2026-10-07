@@ -1,10 +1,13 @@
-"""The solve's tiers (stage M1w, design C3 S2, S2.2, S17; `planner.spun_line_tiers`).
+"""The solve's terms and their weights (stage M1w, design C3 S2, S2.2, S17; the weighted sum of 2026-10-07;
+`planner.spun_line_tiers`, `planner.spun_line_weights`).
 
-Must-rejects: an upper second-voice candidate above the planned apex; an apex filter that empties an onset answered by
-the unfiltered set instead of a refusal; a summed ordinal where one dissonant attack equals two perfect ones; a tier
-that carries into the next digit; a melodic tritone into a change onset left unpriced (today's peer rule, S17);
-one pitch class carried a second octave by two same-way octave moves left unpriced (B_006 bar 28); a bass see-saw
-or pivot left unpriced, an octave alternation priced, a model's own rocking priced, the peer rocking (design C S3).
+Must-rejects: a weight that is neither the unit nor Bach's measured rate (a `unit` term off the unit, a `bach` term
+off its rate, one above the unit's own `d013`); a rates table of another schema, or missing a term's rate, read
+instead of refused; an upper second voice above the planned apex left unpriced, or FILTERED out instead of priced; a
+lower one priced; a melodic tritone into a change onset left unpriced (today's peer rule, S17); the leap cost
+anything but ONE price graded by Bach's move sizes (his answer 7: no compound, no octave carry beside it), a hand-over
+priced as a line move, or two octaves carried priced below one; a see-saw or pivot left unpriced,
+an octave alternation priced, a model's own rocking priced; the peer carrying no rock (Bob's churn, C3 S17).
 """
 from fractions import Fraction
 from dataclasses import replace
@@ -16,10 +19,11 @@ from planner.spun_line_ahead import rock_seed
 from planner.spun_line_bass import BASS_PROFILE as _BASS
 from planner.spun_line_peer import peer_profile
 from planner.spun_line_facts import LEVEL_BEAT, LEVEL_SKELETON, ROW_CHANGE, ROW_STRONG
-from planner.spun_line_gates import capped_candidates, role_rank
+from planner.spun_line_gates import above_apex, peer_band, role_rank
 from planner.spun_line_rock import ROCK_START, drawn_rocks, rock_step
-from planner.spun_line_tiers import (
-    OCTAVE_MOVE, TIER_BASE, TIERS, W, assert_encodable, free_cost, move_cost, octave_move,
+from planner.spun_line_tiers import free_cost, move_cost
+from planner.spun_line_weights import (
+    BASIS, BASIS_BACH, BASIS_MOVE, BASIS_TIE, BASIS_UNIT, LEAP, RATES_PATH, UNIT, W, leap_weights, weights,
 )
 from tests.spun_window_fixture import a_spun_window, an_onset
 
@@ -61,8 +65,13 @@ def check_the_models_own_rocking_is_free_and_only_its_own() -> None:
     assert drawn_rocks((None, 7, -3, 3), 3) == (False, False)
 
 
-def check_the_peer_carries_no_rock() -> None:
+def check_a_family_without_a_rock_pays_none_and_the_peer_carries_one() -> None:
+    """The co-run carries no rock; the peer does since the weighted sum (Bob's churn, prelude 14 b2 A2-C3-A2-C3, is a
+    see-saw then a pivot: C3 S17's `persist` cure became `seesaw` when Bach's own reversal rate priced `persist`)."""
     assert rock_step(rock=(), midi=57, model_saw=False, model_pivot=False) == (0, ())
+    assert _PEER.rocks and _BASS.rocks
+    assert _rock((45, 48, 45, 48, 50, 48, 45)) == 2, "the churn: the see-saw, then the pivot"
+
 
 
 class _Frame:
@@ -81,38 +90,76 @@ def _upper_onset() -> object:
     return an_onset(window=window, fig_midi=60)
 
 
-def check_the_apex_cap_removes_every_candidate_above_the_planned_apex() -> None:
+def check_the_apex_prices_an_upper_voice_above_it_and_filters_nothing() -> None:
+    """C3 S2.2's apex, a COST since the weighted sum: an upper second voice above its part's planned apex pays the
+    `apex` term; every candidate stays (must reject the old filter)."""
+    from realizer.spun_peer_rank import peer_candidates
     onset = _upper_onset()
-    kept = capped_candidates(onset, frame=_Frame(apex=76))
-    assert kept and all(onset.window.seat.pos_midi(p) <= 76 for p in kept)
+    frame = _Frame(apex=76)
+    above = [p for p in peer_band(onset) if above_apex(onset, p, frame=frame)]
+    assert above and all(onset.window.seat.pos_midi(p) > 76 for p in above)
+    assert peer_band(onset) == list(peer_candidates(onset)), "no filter: the planned apex is priced, never cut"
 
 
-def check_the_apex_cap_leaves_a_lower_second_voice_alone() -> None:
+def check_a_lower_second_voice_never_breaks_the_apex() -> None:
     window = a_spun_window(runner_above=True)
     onset = an_onset(window=window, fig_midi=72)
-    from realizer.spun_peer_rank import peer_candidates
-    assert capped_candidates(onset, frame=_Frame(apex=0)) == list(peer_candidates(onset))
-
-
-def check_an_emptied_onset_refuses_never_the_unfiltered_set() -> None:
-    with pytest.raises(AssertionError, match="L030"):
-        capped_candidates(_upper_onset(), frame=_Frame(apex=10))
+    assert not any(above_apex(onset, p, frame=_Frame(apex=0)) for p in peer_band(onset))
 
 
 def check_a_voice_with_no_planned_apex_refuses() -> None:
+    onset = _upper_onset()
     with pytest.raises(AssertionError, match="no planned apex"):
-        capped_candidates(_upper_onset(), frame=_Frame(apex=76, voices=(0,)))
+        above_apex(onset, peer_band(onset)[0], frame=_Frame(apex=76, voices=(0,)))
 
 
-def check_one_dissonant_attack_outranks_any_count_of_perfect_ones() -> None:
-    assert W["diss"] > 1000 * W["perf"]
-    assert TIERS.index("diss") < TIERS.index("perf")
+def check_every_weight_is_the_unit_or_bachs_rate() -> None:
+    """The todo's guard: a `unit` term costs one warning; a `bach` term the unit x min(1, r(parallel_perfect) / r) of
+    the mined table; a `move` term the unit's own rate per opportunity; the `tie` term (M1w's last tie-break, the seat)
+    one point, a thousand of which never reach one point of a priced term (must reject the seat priced as a plan fact:
+    it drew every line onto its seat, Bob's circling, 2026-10-07); none above `d013`, the top cost."""
+    import yaml
+    raw = yaml.safe_load(RATES_PATH.read_text(encoding="utf-8"))
+    unit_rate = raw["unit"]["rate"]
+    assert set(W) == set(BASIS)
+    for name, basis in BASIS.items():
+        if basis == BASIS_UNIT:
+            assert W[name] == UNIT, name
+        if basis == BASIS_MOVE:
+            assert W[name] == round(UNIT * unit_rate), name
+        if basis == BASIS_TIE:
+            assert W[name] == 1 and 1000 * W[name] < min(w for n, w in W.items() if BASIS[n] != BASIS_TIE), name
+        if basis == BASIS_BACH:
+            rate = raw["terms"][name]["rate"]
+            assert W[name] == (UNIT if rate <= unit_rate else round(UNIT * unit_rate / rate)), name
+    assert max(W.values()) == W["d013"] == UNIT
+    assert W["persist"] < W["diss"] < W["perf"], "Bach reverses more often than he strikes a dissonance or a perfect"
 
 
-def check_the_encoding_refuses_a_span_that_could_carry_a_digit() -> None:
-    assert_encodable(onsets=200)
-    with pytest.raises(AssertionError, match="carry"):
-        assert_encodable(onsets=TIER_BASE)
+@pytest.mark.parametrize("broken", [
+    {"schema": "other/1"},
+    {"schema": "spun_cost_rates/1", "unit": {"rate": 0.004}, "terms": {}},
+    {"schema": "spun_cost_rates/1", "unit": {"rate": 2.0}, "terms": {}},
+], ids=["another schema", "a missing rate", "no rate at all"])
+def check_a_broken_rates_table_refuses(broken: dict, tmp_path) -> None:
+    import yaml
+    path = tmp_path / "rates.yaml"
+    path.write_text(yaml.safe_dump(broken), encoding="utf-8")
+    with pytest.raises(AssertionError):
+        weights(path=path)
+
+
+def check_a_parallel_second_or_seventh_is_read_and_nothing_else() -> None:
+    """`pdiss` (Bob's arch Bb_1021 b30: A2/G4 -> G2/F4): the same second / seventh class before and at the attack, both
+    voices moving. Must reject: a seventh then a sixth, an oblique pair (one voice held), a seventh then a second, a
+    parallel third."""
+    from planner.spun_line_moves import parallel_dissonance
+    assert parallel_dissonance(45, 67, 43, 65), "parallel sevenths"
+    assert parallel_dissonance(60, 62, 62, 64), "parallel seconds"
+    assert not parallel_dissonance(45, 67, 43, 64), "a seventh then a sixth"
+    assert not parallel_dissonance(45, 67, 45, 66), "the lower voice held"
+    assert not parallel_dissonance(45, 67, 43, 45), "a seventh then a second: no parallel"
+    assert not parallel_dissonance(60, 64, 62, 65), "parallel thirds are no dissonance"
 
 
 def check_role_is_zero_off_a_breath() -> None:
@@ -166,7 +213,6 @@ def check_the_corun_attack_prices_a_struck_dissonance_never_a_consonance() -> No
     assert _attack_cost(profile=_CORUN, struck=midi + 5)[0] - base == W["attack"], "a fourth above the lower part"
     assert _attack_cost(profile=_CORUN, struck=midi + 16)[0] == base, "a tenth is no dissonance"
     assert _attack_cost(profile=_PEER, struck=midi + 11)[0] == _attack_cost(profile=_PEER, struck=None)[0]
-    assert TIERS.index("sits") < TIERS.index("attack") < TIERS.index("contour")
 
 
 def check_the_corun_attack_reaches_every_common_attack() -> None:
@@ -225,31 +271,45 @@ def check_the_class_prices_an_oblique_beat_octave_on_the_beat_grid_only() -> Non
 
 def check_a_tritone_entry_is_priced_for_the_peer() -> None:
     """M1w.1 (the hand-over join): a span's first note a tritone from its part's last note pays `tritone`; a wide entry
-    pays `tier` (M1w.3: past the octave, `compound` too); no part note before the span, nothing."""
+    pays the leap cost as a hand-over (beyond an eleventh); no part note before the span, nothing."""
     from planner.spun_line_moves import entry_charge
     assert entry_charge(lead_in=71, midi=65, profile=_PEER) == W["tritone"]
     assert entry_charge(lead_in=71, midi=65, profile=_BASS) == 0
-    assert entry_charge(lead_in=60, midi=71, profile=_PEER) == W["tier"]
+    assert entry_charge(lead_in=60, midi=71, profile=_PEER) == 0, "a seventh at a hand-over is no leap"
+    assert entry_charge(lead_in=48, midi=71, profile=_PEER) == LEAP[13]
     assert entry_charge(lead_in=None, midi=65, profile=_PEER) == 0
     assert entry_charge(lead_in=67, midi=65, profile=_PEER) == 0
 
 
-def check_a_compound_leap_is_priced_for_the_peer_above_sits() -> None:
-    """M1w.3: the peer's line move beyond an octave pays `compound` (ranked under `class`, over `sits` and `repeat`)
-    as well as `tier`; an octave is no compound leap; a hand-over (a span's entry, a carrier-swap close) pays
-    `compound` only beyond an eleventh; the bass pays `tier` only, past its octave cap."""
-    from planner.spun_line_moves import entry_charge
+def check_one_leap_cost_graded_by_bachs_sizes() -> None:
+    """His answer 7: ONE leap cost. A move beyond its family's cap (the peer a sixth, the bass an octave; a hand-over an
+    eleventh) pays Bach's graded price for its size, rising with it; nothing at or under the cap."""
     from planner.spun_line_tiers import leap_cost
-    assert TIERS.index("class") < TIERS.index("compound") < TIERS.index("sits") < TIERS.index("repeat")
-    assert leap_cost(steps=8, profile=_PEER, hand_over=False) == W["tier"] + W["compound"]
-    assert leap_cost(steps=10, profile=_PEER, hand_over=True) == W["tier"]
-    assert leap_cost(steps=11, profile=_PEER, hand_over=True) == W["tier"] + W["compound"]
-    assert leap_cost(steps=7, profile=_PEER, hand_over=False) == W["tier"]
     assert leap_cost(steps=5, profile=_PEER, hand_over=False) == 0
-    assert leap_cost(steps=8, profile=_BASS, hand_over=False) == W["tier"]
-    assert leap_cost(steps=7, profile=_BASS, hand_over=False) == 0
-    assert entry_charge(lead_in=60, midi=77, profile=_PEER) == W["tier"]
-    assert entry_charge(lead_in=60, midi=84, profile=_PEER) == W["tier"] + W["compound"]
+    assert [leap_cost(steps=s, profile=_PEER, hand_over=False) for s in (6, 7, 8, 9)] == list(LEAP[6:10])
+    assert LEAP[6] < LEAP[7] < LEAP[8] < LEAP[9] <= UNIT, "a wider leap is rarer in Bach, so dearer"
+    assert leap_cost(steps=7, profile=_BASS, hand_over=False) == 0 and leap_cost(steps=8, profile=_BASS,
+                                                                                  hand_over=False) == LEAP[8]
+    assert leap_cost(steps=10, profile=_PEER, hand_over=True) == 0
+    assert leap_cost(steps=11, profile=_PEER, hand_over=True) == LEAP[11]
+    assert leap_cost(steps=40, profile=_PEER, hand_over=False) == LEAP[-1] == UNIT
+
+
+def check_two_octaves_carried_cost_more_than_one_turned_back() -> None:
+    """B_006 bar 28: C#3-C#2-C#3-C#4 pays three octave leaps; C#3-C#2-C#3-E3 two and a step (no separate carry term)."""
+    from planner.spun_line_tiers import leap_cost
+    octave = leap_cost(steps=7, profile=_PEER, hand_over=False)
+    assert octave == LEAP[7] > 0
+    assert 3 * octave > 2 * octave + leap_cost(steps=1, profile=_PEER, hand_over=False)
+
+
+def check_the_leap_table_refuses_a_rates_file_without_sizes(tmp_path) -> None:
+    import yaml
+    path = tmp_path / "rates.yaml"
+    path.write_text(yaml.safe_dump({"schema": "spun_cost_rates/1", "unit": {"rate": 0.004}, "terms": {}}),
+                    encoding="utf-8")
+    with pytest.raises(AssertionError, match="leap.survival"):
+        leap_weights(path=path)
 
 
 def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:
@@ -261,18 +321,6 @@ def check_the_lead_in_is_the_parts_last_note_before_the_span() -> None:
     assert lead_in(sounded=sounded, part=0, bar=5) is None
 
 
-def check_one_pitch_class_carried_a_second_octave_pays_compound_for_the_peer_only() -> None:
-    """B_006 bar 28: C#3-C#2-C#3-C#4. Bach's one-pitch-class octave bars turn back (12 of 12), so the third move -- a
-    second octave the same way -- pays `compound`; the turn back, a plain move and the bass family never do."""
-    _, down = octave_move(direction=0, prev_midi=49, midi=37, carry=True)
-    assert down == -OCTAVE_MOVE
-    back, up = octave_move(direction=down, prev_midi=37, midi=49, carry=True)
-    assert (back, up) == (0, OCTAVE_MOVE)
-    carried, _ = octave_move(direction=up, prev_midi=49, midi=61, carry=True)
-    assert carried == W["compound"]
-    assert octave_move(direction=up, prev_midi=49, midi=61, carry=False)[0] == 0, "the bass family keeps its octave leaps"
-    assert octave_move(direction=1, prev_midi=49, midi=61, carry=True) == (0, OCTAVE_MOVE), "after a plain rise"
-    assert octave_move(direction=OCTAVE_MOVE, prev_midi=49, midi=52, carry=True) == (0, 1), "a plain move"
 
 
 def _sounded(notes: dict[int, tuple[int, ...]]) -> dict:

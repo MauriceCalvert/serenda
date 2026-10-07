@@ -1057,8 +1057,9 @@ so the executor layer (the episode solver, the knot renderer) can call them (A00
   F (the figure runs, the co-runner walks) or C (the co-runner runs, the figure walks), at most two B bars running and
   no two C bars but at a turn's end where the member ends so: every F or C bar shares half the union's onsets at most.
   Its octave is the register plan's (`planner.register_corun_turns`: the head's reach, a directed home, turn prices);
-  its line is fill 2's, solved once over the turn (`planner.spun_corun_fill`), whose turn veto judges the solved
-  surface, its entry and barlines included (A3b.3 retired the register's seam veto: a solved line has no barline
+  its line is fill 2's, solved once over the turn (`planner.spun_corun_fill`), whose turn judgement reads the solved
+  surface, its entry and barlines included (since 2026-10-07 only its ORDER, his ruling 3, is hard; D013, unison and
+  fusion are traced costs, `spun_corun_tiers.judge`) (A3b.3 retired the register's seam veto: a solved line has no barline
   notes to judge in advance).
   A C bar's figure walk is known from the break plan before the grid, so the half-bar clock holds it on one chord
   (Bach's breath slows the harmony with it; `plan_harmonic_grid(walked=)`, design revision 3.6). **A3b.2 (revision
@@ -1072,9 +1073,10 @@ so the executor layer (the episode solver, the knot renderer) can call them (A00
   runner passing or neighbour note, a co-run non-chord tone (`sits`' to treat) and, in an outline, the chord's own
   dissonance. The family's TURN rule: the line pays `persist` only for a reversal by leap, the outline never.
 - The second co-run cause, `stretto` on the woven Form, is admitted only after A3b lands (T1).
-- **The fusion veto applies to EVERY co-run pair**, within one body or between players (§5.3). Within one body the
-  co-run also keeps its order row and the existing unison check (`voice_unison`, #0325). A3b's own co-onset band
-  (0.59-0.79) sits below the fused-bar threshold of 0.80 (NPC §4). The veto enforces that; it does not assume it.
+- **Fusion is read on EVERY co-run pair**, within one body or between players (§5.3) -- a traced COST since
+  2026-10-07 (a checker WARNING kind: out of the rut), no longer a veto. Within one body the co-run keeps its order
+  row HARD (his ruling 3); the unison (`voice_unison`, #0325) is a cost like fusion. A3b's own co-onset band
+  (0.59-0.79) sits below the fused-bar threshold of 0.80 (NPC §4); the judgement reports a turn past it.
 
 ### 4.7 Where TACET fits
 

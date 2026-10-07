@@ -10,8 +10,9 @@ window's chord tones. No contour is drawn (Bach's co-run seconds are never a mir
   excluded as the peer excludes it, but the seat's root itself (the pin states it even where the chord raises it). The
   root must be among them: the bar's first onset is pinned there (the root pin `BAR_START`; a breath's hold or landing
   onset too, `breath_onset`). An OUTLINE keeps only the window's chord tones (the root is one).
-- `exit_ok`: the last onset of the turn keeps only the notes whose close the following SHADOW opens against without a
-  D013 across the exit barline (`planner.spun_corun_successor.exit_parallel`; revision 4.1 N3).
+- `exit_ok`: whether a close at the turn's last onset opens the following SHADOW without a D013 across the exit
+  barline (`planner.spun_corun_successor.exit_parallel`; revision 4.1 N3) -- the solve's `d013` term at that onset
+  (`LineProfile.exits`), a cost since 2026-10-07, never a filter.
 - `corun_adapter`: the family as fill 2's walk reads it, its profile the co-run's (`planner.spun_line_profile`), its
   order bound once solved (`corun_order`, the solved note first).
 """
@@ -26,7 +27,7 @@ from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from planner.spun_line_families import SpunAdapter
 from planner.spun_line_peer import LineState, line_advance, line_start, local_key
 from planner.spun_line_profile import TURN_FREE, TURN_LEAP, LineProfile
-from planner.spun_line_tiers import PEER_MAX_STEP
+from planner.spun_line_weights import PEER_MAX_STEP
 from realizer.spun_request import SpunOnset, SpunWindow
 from realizer.spun_vertical import on_own_side, sustained_onset
 
@@ -61,12 +62,7 @@ def band_candidates(onset: SpunOnset, *, literal: CoRunLiteral) -> list[int]:
         f"{on_own_side(midi=root, clear_midi=window.clear_midi, fig_is_upper=window.runner_above)}; not to be raised "
         f"{sorted(window.chord.raised_pcs)}: {root % PIECE_OCTAVE_SEMITONES not in window.chord.raised_pcs}) "  # lawcheck: L028 midi -> pitch class
         f"(L030, revision 4.1 F4) -- the fix is the register's seat, never an unpinned opening")
-    if onset.onset != literal.last:
-        return band
-    kept: list[int] = [p for p in band if literal.exit_ok(onset, p)]
-    assert kept, (f"window {window.key}: every co-run close at {onset.onset} parallels the runner into the following "
-                  f"shadow's first note (D013 across the exit barline, L030, revision 4.1 N3)")
-    return kept
+    return band
 
 
 def _admitted(*, window: SpunWindow, pos: int, outline: bool) -> bool:
@@ -85,6 +81,11 @@ def _admitted(*, window: SpunWindow, pos: int, outline: bool) -> bool:
 def raised_or_off(*, window: SpunWindow, pc: int, outline: bool) -> bool:
     """A to-be-raised tone, or under *outline* a tone off the window's chord: never a co-run candidate but the root."""
     return pc in window.chord.raised_pcs or (outline and pc not in window.chord.chord_pcs)
+
+
+def _exits(onset: SpunOnset, pos: int, *, literal: CoRunLiteral) -> bool:
+    """A close at the turn's last onset that parallels the runner into the following shadow (`exit_ok` false)."""
+    return onset.onset == literal.last and not literal.exit_ok(onset, pos)
 
 
 def corun_pinned(onset: SpunOnset) -> int:
@@ -108,10 +109,10 @@ def corun_order(onset: SpunOnset, state: LineState, *, picks: Mapping[Fraction, 
 def corun_profile(*, literal: CoRunLiteral) -> LineProfile:
     """The co-run's line profile (`planner.spun_line_profile`'s table)."""
     return LineProfile(name="corun", pinned=corun_pinned, drawn=corun_drawn,
-                       binder=partial(corun_order, literal=literal), max_step=PEER_MAX_STEP, compound=True,
-                       octave_carry=True, turn=TURN_FREE if literal.outline else TURN_LEAP, tritone_change=False,
-                       tritone_every=True, tritone_seam=True, floor=False, lane=False, attack=True,
-                       rocks=False, chordal_free=literal.outline)
+                       binder=partial(corun_order, literal=literal), max_step=PEER_MAX_STEP,
+                       exits=partial(_exits, literal=literal), turn=TURN_FREE if literal.outline else TURN_LEAP,
+                       tritone_change=False, tritone_every=True, tritone_seam=True, floor=False, lane=False,
+                       attack=True, rocks=False, chordal_free=literal.outline)
 
 
 def corun_adapter(*, literal: CoRunLiteral) -> SpunAdapter:

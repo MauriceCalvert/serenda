@@ -11,7 +11,7 @@ Per candidate:
   pinned to the bar's root at the seat, so each inner close reads its successor's pinned root as a known successor
   (`Known(SEAM_PINNED)`); the turn's first span is seeded, the later ones unseeded (M1w's chain rule);
 - G walks each span with the solved note first (`span_line`, `bind_solved`), asserted to take every solved note;
-- the surface -- the bar before and the turn, both parts as planned -- is judged by `spun_corun_tiers.first_veto` (the
+- the surface -- the bar before and the turn, both parts as planned -- is judged by `spun_corun_tiers.judge` (the
   turn's ENTRY included: BR overnight ruling, scope of the seam veto, 2026-10-02), and the close against the following
   shadow's breath landing (`landing`, `spun_corun_successor.strikes_again`).
 

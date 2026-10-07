@@ -80,6 +80,7 @@ def check_the_veto_delegates_to_the_breaths() -> None:
     picks = ((before, 21),)
     assert not _TABLE[FIGURE_FAMILY_LEAPBASS].vetoed(onset=land, picks=picks, pos=21)
     assert _LEAP.vetoed(onset=land, picks=picks, pos=21) and not _LEAP.vetoed(onset=land, picks=picks, pos=14)
+    assert not _LEAP.faulted(onset=land, picks=picks, pos=21), "a re-strike is the breath's veto, no warning kind"
 
 
 def check_g_lands_the_bass_on_the_root() -> None:

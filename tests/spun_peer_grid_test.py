@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from common.constants_breath import BREATH_TIER_COMMA, BREATH_TIER_PLAIN
 from planner.spun_line_gates import approach_chord_tones
 from realizer.spun_peer_grid import figure_grid
 from tests.spun_window_fixture import a_spun_window, an_onset
@@ -47,8 +48,9 @@ def check_the_breath_approach_is_left_to_its_own_grid() -> None:
     assert figure_grid(window=_window(), onsets=onsets) == [Fraction(0), Fraction(1, 2)]
 
 
-def _approach_onset(*, chord: frozenset[int], felt: Fraction) -> object:
-    touch = SimpleNamespace(breath=SimpleNamespace(approach=Fraction(0), landing=Fraction(1), felt=felt, bar=1))
+def _approach_onset(*, chord: frozenset[int], felt: Fraction, tier: str = BREATH_TIER_COMMA) -> object:
+    touch = SimpleNamespace(breath=SimpleNamespace(approach=Fraction(0), landing=Fraction(1), felt=felt, bar=1,
+                                                   tier=tier))
     window = a_spun_window(chord_pcs=chord, breath=touch)
     return an_onset(window=window, fig_midi=72)
 
@@ -60,6 +62,8 @@ def check_a_felt_beat_approach_note_keeps_to_the_chord() -> None:
     assert kept and all(onset.window.seat.pos_midi(p) % 12 in {0, 4, 7} for p in kept)
     short = _approach_onset(chord=frozenset({0, 4, 7}), felt=Fraction(2))
     assert approach_chord_tones(short, cands) == cands, "a note shorter than a felt beat is not filtered"
+    plain = _approach_onset(chord=frozenset({0, 4, 7}), felt=Fraction(1, 4), tier=BREATH_TIER_PLAIN)
+    assert approach_chord_tones(plain, cands) == cands, "outside the comma the solve prices it (`sits`, `diss`)"
 
 
 def check_an_emptied_approach_filter_refuses() -> None:

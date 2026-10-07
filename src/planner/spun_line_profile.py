@@ -6,10 +6,13 @@ of the one `bass` flag M1w branched on.
 |---|---|---|---|
 | `pinned` -- a pinned onset's note | `pinned_pick` (the plan's root) | `bass_pinned` | the bar's root at the seat |
 | `drawn` -- each onset's contour move | none | its Bach model's (`drawn_move`) | its derivation's |
-| `max_step` / `compound` | a sixth / yes | an octave / no | a sixth / yes |
+| `max_step` -- the `leap` cost's cap | a sixth | an octave | a sixth |
 | `tritone_change` / `tritone_every` / `tritone_seam` | yes / no / yes | no / no / no | no / yes / yes |
 | `floor` / `lane` | no / yes | yes / no | no / no (its band is the register's reach) |
 | `attack` | no | no | yes |
+| `rocks` -- a rock state, the `seesaw` term | yes (since the weighted sum: Bob's churn) | yes | no |
+| `above_apex` -- the `apex` term | the planned apex of an UPPER part | never | never |
+| `exits` -- a `d013` across the turn's EXIT seam | never | never | into the following shadow (`exit_parallel`) |
 | `binder` -- the walk's order once solved | `solved_order` | `bass_order` | `corun_order` |
 
 The peer's and the drawn bass's rows restate M1w's two branches exactly, so every solve they make is unchanged.
@@ -19,7 +22,7 @@ as the peer excludes it (revision 4.2 N2), so every vertical read is in one pitc
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from realizer.spun_request import SpunOnset
 
@@ -41,8 +44,6 @@ class LineProfile:
     drawn: Callable[[SpunOnset], int | None]
     binder: Callable[..., list[int]]
     max_step: int
-    compound: bool
-    octave_carry: bool
     turn: str
     tritone_change: bool
     tritone_every: bool
@@ -50,8 +51,10 @@ class LineProfile:
     floor: bool
     lane: bool
     attack: bool
-    rocks: bool                     # the solve carries a ROCK state and prices `seesaw` (design C: the drawn bass)
+    rocks: bool                     # the solve carries a ROCK state and prices `seesaw` (the drawn bass, the peer)
     chordal_free: bool              # `attack` spares a dissonance between two chord tones (the outline)
+    above_apex: Callable[[SpunOnset, int], bool] = field(default=lambda onset, pos: False)  # the `apex` term
+    exits: Callable[[SpunOnset, int], bool] = field(default=lambda onset, pos: False)  # a `d013` at the exit seam
 
     def __post_init__(self) -> None:
         assert not (self.floor and self.lane), f"line profile {self.name!r}: a floor and a lane are two families' reads"

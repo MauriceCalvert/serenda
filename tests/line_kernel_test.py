@@ -50,11 +50,13 @@ class SynthOnset:
 
 
 class Synth:
-    """A synthetic line family. `vetoes` holds (bar, j, pos) that G's veto refuses; `starts` records every `start`
-    call's state."""
+    """A synthetic line family. `vetoes` holds (bar, j, pos) that G's veto refuses, `faults` those that write a
+    warning kind (ranked last, never refused); `starts` records every `start` call's state."""
 
-    def __init__(self, *, vetoes: frozenset[tuple[int, int, int]] = frozenset()) -> None:
+    def __init__(self, *, vetoes: frozenset[tuple[int, int, int]] = frozenset(),
+                 faults: frozenset[tuple[int, int, int]] = frozenset()) -> None:
         self.vetoes = vetoes
+        self.faults = faults
         self.starts: list[Hashable | None] = []
 
     def onsets(self, *, window: SynthWindow) -> tuple[Fraction, ...]:
@@ -88,6 +90,9 @@ class Synth:
     def vetoed(self, *, onset: SynthOnset, picks: tuple[tuple[SynthOnset, int], ...], pos: int) -> bool:
         return (onset.window.bar, onset.j, pos) in self.vetoes
 
+    def faulted(self, *, onset: SynthOnset, picks: tuple[tuple[SynthOnset, int], ...], pos: int) -> bool:
+        return (onset.window.bar, onset.j, pos) in self.faults
+
 
 def window(*, bar: int, part: int, start: Fraction, cands: tuple[tuple[int, ...], ...], w: int = 0,
            step: Fraction = Q) -> SynthWindow:
@@ -119,6 +124,15 @@ def check_g_resets_at_the_span_start_and_threads_window_to_window() -> None:
         window(bar=2, part=1, start=Fraction(1), cands=((64,),))])
     assert synth.starts == [None, ("prev", 62)]
     assert layers[2].state == ("prev", 62)
+
+
+def check_g_ranks_a_fault_last_and_never_refuses_on_it() -> None:
+    """Out of the rut (2026-10-07): a warning kind is a cost. Must reject a fault refused (every candidate faulted
+    takes the first unvetoed), and a fault taken ahead of a clean candidate."""
+    synth = Synth(faults=frozenset({(1, 0, 60), (1, 1, 64), (1, 1, 62), (1, 1, 65)}), vetoes=frozenset({(1, 1, 60)}))
+    layers = greedy_line(adapter=synth, windows=[window(bar=1, part=1, start=Fraction(0),
+                                                       cands=((60, 62), (60, 64, 62, 65)))])
+    assert [layer.pick for layer in layers] == [62, 64]
 
 
 def check_g_refuses_where_every_candidate_is_vetoed_naming_the_onset() -> None:

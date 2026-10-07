@@ -15,7 +15,7 @@ import pytest
 from realizer.spun_breath import BreathRole
 from common.constants_breath import BREATH_LAST_LEADING_TONE, BREATH_LAST_STEP, BREATH_ROLE_CARRY, BREATH_ROLE_LAND
 from realizer.spun_breath_segments import Segment
-from realizer.spun_breath_veto import breath_vetoed
+from realizer.spun_breath_veto import breath_vetoed, metric_member
 from realizer.spun_request import SpunOnset, SpunWindow
 from realizer.spun_vertical import spun_onset
 from tests.breath_window_fixture import C3, C5, COMMA, G5, HOLDS, PLAIN, THINNING, a_breath_window, a_note, a_touch
@@ -99,18 +99,26 @@ def _over(runner: tuple[tuple[Fraction, Fraction, int, int], ...]) -> SpunWindow
     return a_breath_window(touch=a_touch(kind=PLAIN), runner_above=False, base_pos=C5, runner_notes=runner)
 
 
-def check_an_on_beat_carried_note_never_makes_a_metric_member_with_the_runner() -> None:
-    """G4 over C4 then A4 over D4 a beat later: parallel fifths, both moved -- vetoed; C5 over D4 is a tenth. From the
-    seed alone the same pair is vetoed. An oblique octave re-voicing (C5 then C6 over a held C4) is no member."""
+def _member(window: SpunWindow, role: BreathRole | None, prev: int | None, pos: int) -> bool:
+    first, here = _onsets(window)
+    return metric_member(onset=here, role=role, picks=() if prev is None else ((first, prev),), pos=pos)
+
+
+def check_an_on_beat_carried_note_reads_its_metric_member_as_a_fault_never_a_veto() -> None:
+    """G4 over C4 then A4 over D4 a beat later: parallel fifths, both moved -- a member; C5 over D4 is a tenth. From the
+    seed alone the same pair is a member. An oblique octave re-voicing (C5 then C6 over a held C4) is no member. Must
+    reject the member VETOED (a warning kind, a cost since 2026-10-07)."""
     moving = _over(((_F(1), _F(1, 4), 60, 1), (_F(5, 4), _F(1, 4), 62, 2)))
     chord = _role(BREATH_ROLE_CARRY, chord=True)
-    assert _vetoed(moving, chord, prev=32, pos=33) and not _vetoed(moving, chord, prev=32, pos=35)
+    assert _member(moving, chord, prev=32, pos=33) and not _member(moving, chord, prev=32, pos=35)
+    assert not _vetoed(moving, chord, prev=32, pos=33)
     seeded = a_breath_window(touch=a_touch(kind=PLAIN), runner_above=False, base_pos=C5,
                              runner_notes=((_F(1), _F(1, 4), 60, 1), (_F(5, 4), _F(1, 4), 62, 2)),
                              prev_second=(a_note(onset=_F(1), pitch=67, duration=_F(1, 4)),))
-    assert _vetoed(seeded, chord, prev=None, pos=33)
+    assert _member(seeded, chord, prev=None, pos=33)
     held = _over(((_F(1), _F(1, 2), 60, 1),))
-    assert not _vetoed(held, chord, prev=35, pos=42)
+    assert not _member(held, chord, prev=35, pos=42)
+    assert not _member(moving, None, prev=32, pos=33), "off a carried note, no member is read"
 
 
 def check_an_onset_without_a_role_is_never_vetoed_by_the_breath() -> None:

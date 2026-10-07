@@ -81,7 +81,8 @@ def check_g_over_an_adapter_takes_the_first_unvetoed_candidate_at_every_onset(fa
         ranked = adapter.ordered(onset=lay.onset, state=lay.state)
         rank = ranked.index(lay.pick)
         assert not adapter.vetoed(onset=lay.onset, picks=picks, pos=lay.pick)
-        assert all(adapter.vetoed(onset=lay.onset, picks=picks, pos=pos) for pos in ranked[:rank]), (family, k)
+        assert all(adapter.vetoed(onset=lay.onset, picks=picks, pos=pos) or adapter.faulted(
+            onset=lay.onset, picks=picks, pos=pos) for pos in ranked[:rank]), (family, k)
 
 
 def _seam_window(*, seeded: bool) -> SpunWindow:
@@ -95,15 +96,19 @@ def _seam_window(*, seeded: bool) -> SpunWindow:
 
 
 @pytest.mark.parametrize("family", [FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_GESTURE, FIGURE_FAMILY_LEAPBASS])
-def check_every_familys_veto_reads_the_seam_seeds(family: str) -> None:
-    """The seam-straddling octave (C4) is vetoed and a clean sixth (A3) is not; must-reject: the same window with no
-    seeds lets the octave through, so the veto is the seeded one."""
+def check_every_familys_d013_reads_the_seam_seeds_as_a_fault(family: str) -> None:
+    """The seam-straddling octave (C4) is a fault G ranks last and a clean sixth (A3) is not; neither is vetoed (a
+    warning kind is never a veto, 2026-10-07); must-reject: the same window with no seeds lets the octave through, so
+    the read is the seeded one; a priced (solved) walk faults nothing."""
+    from dataclasses import replace
     adapter = fixture_families()[family]
     onset = an_onset(window=_seam_window(seeded=True), fig_midi=72)
-    assert adapter.vetoed(onset=onset, picks=(), pos=_pos(60))
-    assert not adapter.vetoed(onset=onset, picks=(), pos=_pos(57))
+    assert adapter.faulted(onset=onset, picks=(), pos=_pos(60))
+    assert not adapter.vetoed(onset=onset, picks=(), pos=_pos(60))
+    assert not adapter.faulted(onset=onset, picks=(), pos=_pos(57))
     bare = an_onset(window=_seam_window(seeded=False), fig_midi=72)
-    assert not adapter.vetoed(onset=bare, picks=(), pos=_pos(60))
+    assert not adapter.faulted(onset=bare, picks=(), pos=_pos(60))
+    assert not replace(adapter, priced=True).faulted(onset=onset, picks=(), pos=_pos(60))
 
 
 

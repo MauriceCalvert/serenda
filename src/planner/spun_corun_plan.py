@@ -5,9 +5,10 @@ the turn's pace. Bach's four co-run seconds are never a mirror (revision 5 S0), 
 no longer a co-run's.
 
 - `plan_corun_turn`: the member's shape is SOLVED by the caller over the turn (*build*: the head's rhythm, no drawn
-  contour, M1w's exact solve for the pitches at the register's seats, G's walk; `planner.spun_corun_fill`) and vetoed
-  on the solved surface (`spun_corun_tiers.first_veto`; `landing`). A vetoed shape is refused (L030) naming the part,
-  the turn and the veto: there is one shape, the member's, and no other to fall back on.
+  contour, M1w's exact solve for the pitches at the register's seats, G's walk; `planner.spun_corun_fill`) and judged
+  on the solved surface (`spun_corun_tiers.judge`): its ORDER broken (his ruling 3) or its close re-striking the
+  successor's breath landing (`landing`) is refused (L030) naming the part and the turn -- there is one shape, the
+  member's; its D013, unison and fusion are costs, traced on its windows (2026-10-07), never a refusal.
 - `turn_marks`: each co-run window's provenance for the plan trace (D003): the bar's class and the turn's shape, its
   window's first note.
 
@@ -21,7 +22,7 @@ from dataclasses import dataclass
 from common.domain_corun import CoRunMaterial, CoRunTurn
 from common.domain_line_plan import RawNote, RunnerPlan
 from common.pair_relations_load import PairRelations
-from planner.spun_corun_tiers import TurnSurface, first_veto
+from planner.spun_corun_tiers import Judgement, TurnSurface, judge
 from planner.spun_line_span import SpanLine
 
 
@@ -39,9 +40,11 @@ class CoRunBuild:
 
 @dataclass(frozen=True)
 class CoRunPlanned:
-    """The turn as fill 2 plans it: the shape (`CoRunTurn`) and its lines by start bar."""
+    """The turn as fill 2 plans it: the shape (`CoRunTurn`), its lines by start bar, and the costs its judgement
+    found (`spun_corun_tiers.Judgement.costs`)."""
     turn: CoRunTurn
     lines: Mapping[int, SpanLine]
+    costs: tuple[str, ...] = ()
 
 
 def plan_corun_turn(*, material: CoRunMaterial, build: Callable[[str], CoRunBuild], relations: PairRelations,
@@ -50,24 +53,25 @@ def plan_corun_turn(*, material: CoRunMaterial, build: Callable[[str], CoRunBuil
     tag: str = f"co-run v{part} b{turn[0]}-{turn[0] + turn[1] - 1} ({material.member}'s {material.shape})"
     assert len(material.pace) == turn[1], f"{tag}: the material's pace {material.pace} does not fit the turn"
     built: CoRunBuild = build(material.shape)
-    veto: str | None = "landing" if built.strikes_again else first_veto(
-        surface=built.surface, relations=relations, fusion_max_bars=fusion_max_bars)
-    assert veto is None, (f"{tag}: the solved co-run is vetoed ({veto}) (L030, design S3.4). The co-run opens on the "
-                          f"bar's root, so a d013 is most often the turn's ENTRY: the predecessor's close parallels "
-                          f"the runner into the co-run's first note -- the fix is the predecessor's seat or the panel, "
-                          f"never a re-seat of the co-run. A `landing` veto: the close makes the following shadow's "
-                          f"breath landing re-strike -- the fix is that phrase end or the shadow's seat")
-    return CoRunPlanned(turn=CoRunTurn(derivation=material.shape, windows=built.windows), lines=built.lines)
+    judged: Judgement = judge(surface=built.surface, relations=relations, fusion_max_bars=fusion_max_bars)
+    hard: str | None = "landing" if built.strikes_again else judged.hard
+    assert hard is None, (f"{tag}: the solved co-run breaks a hard rule ({hard}) (L030, design S3.4). `order`: the "
+                          f"co-runner sounds above its runner somewhere (his ruling 3) -- the fix is the register's "
+                          f"reach or the seat, never a re-seat of the co-run. `landing`: the close makes the following "
+                          f"shadow's breath landing re-strike -- the fix is that phrase end or the shadow's seat")
+    return CoRunPlanned(turn=CoRunTurn(derivation=material.shape, windows=built.windows), lines=built.lines,
+                        costs=judged.costs)
 
 
 def turn_marks(*, planned: CoRunPlanned, pace: tuple[str, ...]) -> dict[tuple[int, int], tuple[RunnerPlan, str]]:
-    """Each co-run window's provenance (module docstring): the bar's class and the turn's shape, and the window's
-    first note (the bar's first window: the pinned root at the seat). A solved line states no statement, so none is
-    recorded (D003)."""
+    """Each co-run window's provenance (module docstring): the bar's class and the turn's shape, the turn's costs where
+    it has any, and the window's first note (the bar's first window: the pinned root at the seat). A solved line states
+    no statement, so none is recorded (D003)."""
     turn = planned.turn
     bars: list[int] = sorted({bar for bar, _w in dict(turn.windows)})
     out: dict[tuple[int, int], tuple[RunnerPlan, str]] = {}
     for (bar, w), notes in turn.windows:
         mark = RunnerPlan(seat_midi=min(notes)[2], shift=0, opening=None, statements=())
-        out[(bar, w)] = (mark, f"{pace[bars.index(bar)]} {turn.derivation} solved")
+        costs: str = f" costs {','.join(planned.costs)}" if planned.costs else ""
+        out[(bar, w)] = (mark, f"{pace[bars.index(bar)]} {turn.derivation} solved{costs}")
     return out

@@ -22,7 +22,7 @@ from planner.spun_line_facts import ROW_WEAK, row_of
 from planner.spun_line_families import SpunAdapter
 from planner.spun_line_peer import local_key
 from planner.spun_line_profile import TURN_EVERY, LineProfile
-from planner.spun_line_tiers import BASS_MAX_STEP
+from planner.spun_line_weights import BASS_MAX_STEP
 from realizer.spun_leapbass import drawn_move, drawn_onset, drawn_onsets, leap_ordered
 from realizer.spun_peer_rank import peer_candidates
 from realizer.spun_request import SpunOnset
@@ -60,8 +60,9 @@ def bass_adapter() -> SpunAdapter:
 
 # The drawn bass's line profile: M1w's bass branch, restated (`planner.spun_line_profile`).
 BASS_PROFILE: LineProfile = LineProfile(
-    name="drawn_bass", pinned=bass_pinned, drawn=drawn_move, binder=bass_order, max_step=BASS_MAX_STEP, compound=False,
-    octave_carry=False, turn=TURN_EVERY, tritone_change=False, tritone_every=False, tritone_seam=False, floor=True, lane=False, attack=False, rocks=True, chordal_free=False)
+    name="drawn_bass", pinned=bass_pinned, drawn=drawn_move, binder=bass_order, max_step=BASS_MAX_STEP,
+    turn=TURN_EVERY, tritone_change=False, tritone_every=False, tritone_seam=False, floor=True, lane=False,
+    attack=False, rocks=True, chordal_free=False)
 
 
 def _unsolved(onset: SpunOnset, state: HeldState) -> list[int]:

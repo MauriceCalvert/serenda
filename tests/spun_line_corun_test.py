@@ -48,12 +48,18 @@ def check_a_seat_root_across_the_figure_is_an_l030() -> None:
         band_candidates(an_onset(window=window, fig_midi=40), literal=_literal())
 
 
-def check_the_last_onset_keeps_only_closes_the_exit_probe_admits() -> None:
+def check_the_exit_probe_is_a_d013_cost_at_the_last_onset_only() -> None:
+    """A close the exit probe refuses pays `d013` through the profile (`LineProfile.exits`) and stays a candidate; the
+    same position before the last onset pays nothing. Must reject the old filter (a refused close dropped, a turn whose
+    every close parallels refused)."""
     onset = _onset()
-    kept = band_candidates(onset, literal=_literal(last=onset.onset, exit_ok=lambda o, pos: pos != 23))
-    assert 23 not in kept and kept
-    with pytest.raises(AssertionError, match="every co-run close"):
-        band_candidates(onset, literal=_literal(last=onset.onset, exit_ok=lambda o, pos: False))
+    literal = _literal(last=onset.onset, exit_ok=lambda o, pos: pos != 23)
+    assert 23 in band_candidates(onset, literal=literal)
+    exits = corun_profile(literal=literal).exits
+    assert exits(onset, 23) and not exits(onset, 22)
+    early = corun_profile(literal=_literal(last=onset.onset + 1, exit_ok=lambda o, pos: False)).exits
+    assert not early(onset, 23)
+    assert band_candidates(onset, literal=_literal(last=onset.onset, exit_ok=lambda o, pos: False))
 
 
 def check_the_order_opens_on_the_solved_note_and_the_pin_is_the_seat_root() -> None:
@@ -66,7 +72,7 @@ def check_the_order_opens_on_the_solved_note_and_the_pin_is_the_seat_root() -> N
 def check_the_corun_profile_prices_its_own_rows() -> None:
     profile = corun_profile(literal=_literal())
     assert profile.attack and profile.tritone_every and profile.tritone_seam and not profile.tritone_change
-    assert not profile.lane and not profile.floor and profile.compound
+    assert not profile.lane and not profile.floor and profile.max_step == 5
     assert profile.turn == "leap" and not profile.chordal_free and profile.drawn(_onset()) is None
     outline = corun_profile(literal=_literal(outline=True))
     assert outline.turn == "free" and outline.chordal_free

@@ -3,10 +3,13 @@
 docs/Tier3_Design/figure_memory.md (FM) S4.1 "The kernel" and S4.2 (G). The kernel is PART-AGNOSTIC: it takes no
 FigurationSpec and imports no `realizer.spun_*` or `composition_model` module (tests/line_kernel_test.py holds it to
 that, with fixtures it must reject). A family reaches it only through its ADAPTER (`LineAdapter`): its
-pitch-independent onsets, its candidates after its hard filters, its ranker under a state, and its own D013 veto for G.
+pitch-independent onsets, its candidates after its hard filters, its ranker under a state, its hard veto and its
+FAULT test for G.
 
 G (`greedy_line`) is today's greedy choice restated: at each onset the first candidate in the family's order, under G's
-own state, that the family's veto passes. (L, the priced line solve over G that this kernel also served, was DELETED
+own state, that the family's veto passes and that writes no warning-kind fault (`faulted`: a D013, a metric member);
+where every unvetoed candidate writes one, the first of them (out of the rut, 2026-10-07: a checker WARNING is a cost,
+here a rank, never a refusal). (L, the priced line solve over G that this kernel also served, was DELETED
 2026-10-07 -- survey_2026-10-07_constraints S4, his answer 8: one departure in the whole Q1.)
 """
 from __future__ import annotations
@@ -48,7 +51,11 @@ class LineAdapter(Protocol):
         """The ranker state after *pos* sounds at the onset."""
 
     def vetoed(self, *, onset: Any, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
-        """G's veto, the family's own seeded D013; *picks* are the span's earlier (onset, position)."""
+        """G's HARD veto (a breath's role rules); *picks* are the span's earlier (onset, position)."""
+
+    def faulted(self, *, onset: Any, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
+        """Whether *pos* writes a checker WARNING kind the family reads (its own seeded D013, a carried breath note's
+        metric member): ranked after every clean candidate, never refused."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -71,8 +78,8 @@ def where(place: Place) -> str:
 
 def greedy_line(*, adapter: LineAdapter, windows: Sequence[Any]) -> tuple[Layer, ...]:
     """G over ONE span (FM S4.2): the ranker state resets at the span's first window and threads window to
-    window; at each onset G takes the first candidate in the family's order that the family's veto passes.
-    No clean candidate refuses (L030; today's #0278 assert), naming the onset."""
+    window; at each onset G takes the first candidate in the family's order that the family's veto passes and that
+    writes no fault, else the first the veto passes. A veto on every candidate refuses (L030), naming the onset."""
     assert windows, "greedy_line: a span with no chord window has no line to plan"
     layers: list[Layer] = []
     state: Hashable | None = None
@@ -85,10 +92,11 @@ def greedy_line(*, adapter: LineAdapter, windows: Sequence[Any]) -> tuple[Layer,
             place: Place = adapter.place(onset=onset)
             ranked: tuple[int, ...] = adapter.ordered(onset=onset, state=state)
             picks: tuple[tuple[Any, int], ...] = tuple((layer.onset, layer.pick) for layer in layers)
-            pos: int | None = next((p for p in ranked if not adapter.vetoed(onset=onset, picks=picks, pos=p)), None)
-            assert pos is not None, (
-                f"G: every one of the {len(ranked)} ranked candidates is vetoed at {where(place)} -- the window "
-                f"has no parallel-free choice; widen the family's candidates or re-seat it (L030, #0278)")
+            open_: list[int] = [p for p in ranked if not adapter.vetoed(onset=onset, picks=picks, pos=p)]
+            assert open_, (
+                f"G: every one of the {len(ranked)} ranked candidates is vetoed at {where(place)} -- the breath's "
+                f"roles leave the window no choice; widen the family's candidates or re-seat it (L030, #0278)")
+            pos: int = next((p for p in open_ if not adapter.faulted(onset=onset, picks=picks, pos=p)), open_[0])
             layers.append(Layer(adapter=adapter, window=window, onset=onset, place=place, pick=pos,
                                 midi=adapter.midi(onset=onset, pos=pos), state=state))
             state = adapter.advance(state=state, onset=onset, pos=pos)

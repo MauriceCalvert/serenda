@@ -10,7 +10,9 @@ table (`realizer.spun_breath.role_table`) as its CALLING family (the family of t
 - `candidates` / `ordered`: the family's own, the leading tone admitted at a comma's last carried onset, each kept to
   the role (`realizer.spun_breath_filter`; an empty filter refuses, L030) -- the same filter on both, so the order
   still ranks every candidate;
-- `vetoed`: the family's own D013 veto, then the breath's (`realizer.spun_breath_veto`).
+- `vetoed`: the breath's role rules (`realizer.spun_breath_veto`), hard;
+- `faulted`: the family's own D013 read, then a carried breath note's metric member (`metric_member`) -- warning
+  kinds, ranked by G, never refused (2026-10-07); never on a priced (solved) walk.
 
 On a window no breath touches every read is the family's own, unchanged. `breathing` wraps every adapter of a
 `families` table; the fixed families (the suspension, the shadow) read the breath in their own window steps.
@@ -25,7 +27,7 @@ from typing import Any
 from planner.spun_line_families import FixedStep, SpunAdapter
 from realizer.spun_breath import BreathRole, RoleTable, breath_onset, role_table
 from realizer.spun_breath_filter import admitting, filtered
-from realizer.spun_breath_veto import breath_vetoed
+from realizer.spun_breath_veto import breath_vetoed, metric_member
 from realizer.spun_request import SpunOnset, SpunWindow
 
 
@@ -63,8 +65,11 @@ class BreathAdapter(SpunAdapter):
         return tuple(filtered(window=onset.window, onset=onset.onset, role=role, prev_midi=None, positions=positions))
 
     def vetoed(self, *, onset: SpunOnset, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
-        return super().vetoed(onset=onset, picks=picks, pos=pos) or breath_vetoed(
-            onset=onset, role=self.role_of(onset=onset), picks=picks, pos=pos)
+        return breath_vetoed(onset=onset, role=self.role_of(onset=onset), picks=picks, pos=pos)
+
+    def faulted(self, *, onset: SpunOnset, picks: tuple[tuple[Any, int], ...], pos: int) -> bool:
+        return super().faulted(onset=onset, picks=picks, pos=pos) or (not self.priced and metric_member(
+            onset=onset, role=self.role_of(onset=onset), picks=picks, pos=pos))
 
 
 

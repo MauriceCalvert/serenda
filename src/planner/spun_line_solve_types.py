@@ -11,8 +11,8 @@ from planner.spun_line_profile import LineProfile
 from planner.spun_line_rock import Rock
 
 
-# A solve state: (position, previous direction -- its sign, times `spun_line_tiers.OCTAVE_MOVE` for an exact-octave
-# move --, NCT flag, seam memo positions, class memo, the bass's rock -- `()` for the peer, `spun_line_rock.Rock`).
+# A solve state: (position, previous direction -- its sign --, NCT flag, seam memo positions, class memo, the bass's
+# rock -- `()` for the peer, `spun_line_rock.Rock`).
 State = tuple[int, int, int, tuple[int, ...], Memo, Rock]
 
 
@@ -40,18 +40,15 @@ class Close:
 
 @dataclass(frozen=True)
 class Problem:
-    """One span's solve: its facts, each onset's candidates and their MIDI pitches, the state-free costs, the first
-    onset's admitted positions, the transition rule (None where hard-refused, else (cost, adjacent class member)),
-    the onsets whose class member is hard (a carried breath principal's on-beat note), the close, and the rock the
+    """One span's solve: its facts, each onset's candidates and their MIDI pitches, the state-free costs (the first
+    onset's seeded `d013` among them), the first onset's admitted positions (BR's roles), the close, and the rock the
     span opens on (the BASS's, seeded from its last notes before the span: `spun_line_ahead.rock_seed`; the peer's
     `()`, and a bass never `()`)."""
     facts: SpanFacts
     cands: tuple[tuple[int, ...], ...]
     midis: tuple[Mapping[int, int], ...]
     free: tuple[Mapping[int, int], ...]
-    lead: tuple[Mapping[int, tuple[int, int, int]], ...]
     first_ok: frozenset[int]
-    hard_class: tuple[bool, ...]
     close: Close
     profile: LineProfile
     part: int
@@ -60,6 +57,6 @@ class Problem:
 
     def __post_init__(self) -> None:
         assert bool(self.rock) == self.profile.rocks, (
-            f"v{self.part}'s span at bar {self.bar}: a rocking family (the drawn bass) carries a rock and every other "
-            f"none (rocks={self.profile.rocks}, "
+            f"v{self.part}'s span at bar {self.bar}: a rocking family (the drawn bass, the peer) carries a rock and "
+            f"every other none (rocks={self.profile.rocks}, "
             f"rock={self.rock!r}) -- seed the bass's with `spun_line_ahead.rock_seed`")

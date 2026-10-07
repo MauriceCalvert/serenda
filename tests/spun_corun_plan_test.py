@@ -5,9 +5,9 @@ The caller's `build` is hand-made here (two bars of crotchets in 4/4 under a ste
 material's shape, vetoes the solved surface and keeps its notes exactly.
 
 MUST REJECT: a build handed anything but the member's shape; (SYNTHETIC) a shape whose surface runs three fifths
-under the runner kept instead of refused (L030 naming the veto); a close that makes the successor's breath landing
-re-strike kept; a pace that does not fit the turn; an octave chosen in fill 2 (the plan's notes are the build's,
-exactly); a shape outside {line, outline} in the material.
+under the runner REFUSED (a parallel is a cost since 2026-10-07: kept, its `d013` traced on its windows); a close
+that makes the successor's breath landing re-strike kept; a pace that does not fit the turn; an octave chosen in fill 2
+(the plan's notes are the build's, exactly); a shape outside {line, outline} in the material.
 """
 from fractions import Fraction
 
@@ -63,14 +63,17 @@ def check_the_plan_states_the_builds_notes_exactly() -> None:
     assert planned.turn.windows == _build(_TENTHS)("line").windows, "fill 2 re-seats nothing: the build's windows"
 
 
-def check_a_vetoed_shape_is_an_l030_naming_the_veto() -> None:
-    with pytest.raises(AssertionError, match=r"BWV 868's line\): the solved co-run is vetoed \(d013\)"):
-        _plan(_build(_FIFTHS))
+def check_a_parallel_shape_is_kept_and_its_cost_traced() -> None:
+    from planner.spun_corun_plan import turn_marks
+    planned = _plan(_build(_FIFTHS))
+    assert planned.costs == ("d013",)
+    assert all(mark.endswith("solved costs d013") for _plan_mark, mark in turn_marks(planned=planned,
+                                                                                       pace=("C", "F")).values())
 
 
 def check_a_close_that_makes_the_successors_landing_restrike_is_refused() -> None:
     """Cure 1 (C_17 b16): a close that makes the following shadow's breath landing re-strike is vetoed `landing`."""
-    with pytest.raises(AssertionError, match=r"vetoed \(landing\)"):
+    with pytest.raises(AssertionError, match=r"breaks a hard rule \(landing\)"):
         _plan(_build(_TENTHS, restrikes=True))
 
 

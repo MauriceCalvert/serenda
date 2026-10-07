@@ -1,0 +1,177 @@
+schema: spun_cost_rates/1
+tool: tools/mine_spun_cost_rates.py
+population:
+  slice: inventions
+  bwv:
+  - 772
+  - 786
+  movements:
+  - BWV 772
+  - BWV 773
+  - BWV 774
+  - BWV 775
+  - BWV 776
+  - BWV 777
+  - BWV 778
+  - BWV 780
+  - BWV 781
+  - BWV 782
+  - BWV 783
+  - BWV 784
+  - BWV 785
+  - BWV 786
+  refused:
+    BWV 779: 'movement 1391: 1 moments where one actuator sounds up to 3 notes at
+      once. The engine''s `Note.voice` is a monophonic line (`_assert_voices_monophonic`
+      asserts it); an actuator is a hand and may double-stop. Neither splitting it
+      into sub-voices (an invented voice surface -- refused work) nor keeping the
+      top note (a reduction, not the music) would measure what R6 asks, so the movement
+      is refused whole.'
+corpus:
+- decorate@2.0.0@2026-09-29T22:20:21
+- inputs@1.1.0@2026-09-29T22:20:21
+- load@2.0.0@2026-09-29T22:20:21
+- pin@2.0.0@2026-09-29T22:20:21
+- quantise@2.0.0@2026-09-29T22:20:21
+- select@2.0.0@2026-09-29T22:20:21
+unit:
+  kind: parallel_perfect
+  count: 30
+  opportunities: 7972
+  per: n_moves
+  rate: 0.003763
+  definition: check_piece's parallel_perfect faults, charged once to each of the pair's
+    two lines
+terms:
+  repeat:
+    count: 136
+    opportunities: 7972
+    per: n_moves
+    rate: 0.01706
+    definition: a move onto the previous note's pitch
+  tritone:
+    count: 102
+    opportunities: 7972
+    per: n_moves
+    rate: 0.012795
+    definition: a melodic augmented fourth / diminished fifth (|move| mod 12 == 6)
+  persist:
+    count: 4285
+    opportunities: 7972
+    per: n_moves
+    rate: 0.537506
+    definition: a move reversing the previous move's direction (neither a repeat)
+  contrary:
+    count: 5676
+    opportunities: 7972
+    per: n_moves
+    rate: 0.711992
+    definition: a move NOT contrary to the other voice's motion over the same span
+      (it holds, or moves alike)
+  pdiss:
+    count: 17
+    opportunities: 7972
+    per: n_moves
+    rate: 0.002132
+    definition: 'a PARALLEL dissonance: the same second / seventh / ninth class at
+      the line''s previous onset and at this one against the other voice''s notes
+      SOUNDING there, both voices moving (arch Bb_1021 b30''s strand)'
+  seesaw:
+    count: 548
+    opportunities: 7972
+    per: n_moves
+    rate: 0.068741
+    definition: 'a ROCKING note: a return after a return (see-saw x-y-x-y) or two
+      back (pivot x-y-x-z-x), `rock_step`'
+  hidden:
+    count: 183
+    opportunities: 7428
+    per: n_vertical
+    rate: 0.024637
+    definition: a perfect vertical both voices ATTACK together, entered by similar
+      motion, not a parallel perfect
+  attack:
+    count: 309
+    opportunities: 7428
+    per: n_vertical
+    rate: 0.041599
+    definition: a dissonant vertical both voices attack together, neither note approached
+      and left by step
+  diss:
+    count: 1622
+    opportunities: 6401
+    per: n_chord_vertical
+    rate: 0.253398
+    definition: 'a CHORD-role note dissonant at its attack against the other voice
+      sounding (2nds, 4ths, tritone, 7ths): the solve prices `diss` on chord tones
+      only (an NCT''s dissonance is `sits`'' and `shape`'')'
+  perf:
+    count: 1244
+    opportunities: 6401
+    per: n_chord_vertical
+    rate: 0.194345
+    definition: a CHORD-role note perfect at its attack against the other voice (unison/octave,
+      fifth)
+  sits:
+    count: 324
+    opportunities: 8699
+    per: n_roled
+    rate: 0.037246
+    definition: a note the corpus labels an untreated NCT (appoggiatura, escape, anticipation)
+  shape:
+    count: 505
+    opportunities: 8699
+    per: n_roled
+    rate: 0.058053
+    definition: a note the corpus labels a lone NCT that is no passing note (neighbour,
+      escape, anticipation)
+  rub:
+    count: 399
+    opportunities: 7881
+    per: n_barred
+    rate: 0.050628
+    definition: a note held while the other voice sounds a pitch class a semitone
+      off it (`semitone_rub_pcs`)
+  clear:
+    count: 1910
+    opportunities: 7881
+    per: n_barred
+    rate: 0.242355
+    definition: a note inside the other voice's bar extreme by less than the ruled
+      clearance (`clears_the_figure`)
+leap:
+  definition: a move's diatonic size (semitones x 7/12, rounded); `survival[s]` the
+    share of moves of s or more (the last row, 14, every larger move)
+  counts:
+    0: 136
+    1: 4770
+    2: 1613
+    3: 462
+    4: 358
+    5: 265
+    6: 154
+    7: 177
+    8: 5
+    9: 13
+    10: 5
+    11: 7
+    12: 2
+    13: 2
+    14: 3
+  opportunities: 7972
+  survival:
+    0: 1.0
+    1: 0.98294
+    2: 0.384596
+    3: 0.182263
+    4: 0.12431
+    5: 0.079403
+    6: 0.046162
+    7: 0.026844
+    8: 0.004641
+    9: 0.004014
+    10: 0.002383
+    11: 0.001756
+    12: 0.000878
+    13: 0.000627
+    14: 0.000376

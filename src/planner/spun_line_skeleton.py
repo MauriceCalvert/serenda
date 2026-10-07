@@ -1,26 +1,26 @@
 """The second voice's EXACT SOLVE over one span (stage M1w, the design C's S2.3, C3's S2-S5; figure_memory.md S4.2 "G
 is a solve per span").
 
-One part against a fixed runner, one exact lexicographic solve per span -- the shape of L itself (FM S4.3 B3), never
+One part against a fixed runner, one exact solve per span, minimising a finite weighted sum in checker warnings
+(`planner.spun_line_tiers`, since 2026-10-07; it was lexicographic before) -- the shape of L itself (FM S4.3 B3), never
 the joint DP (`planner_authority_rejected.md` S4) nor a whole-surface solve (S8); no repair: the walk G takes the
 solved note first (`planner.spun_line_peer`, `planner.spun_line_bass`).
 
-- **State**: (position, the previous move's direction -- its sign, doubled for an exact-octave move
-  (`spun_line_tiers.octave_move`) --, a pending-NCT flag, the seam memo, the class memo, and the BASS's rock -- the
-  two previous pitch classes and their returns, `spun_line_rock.rock_step`; the peer's is `()`). The flag is
-  0, or +-1 for a fill NCT stepped into that must be stepped out of, or +-2 for a LONE subdivision NCT, which must
-  also continue its own way (a passing note). The seam memo holds the notes a known successor's class reads; the
-  class memo (`planner.spun_line_memo`) the earlier notes a later grid pair reads. Every tier reads at most these, so
-  the forward pass over (onset, state) is exact.
-- **Hard**: D013 (the checker's `is_parallel_perfect_pair` on the runner pair across each attack; the span's first
-  onset by the real seeded veto), BR's breath veto (`spun_line_tiers.breath_refused`), and at a carried breath
-  principal's on-beat note the metric class (BR's own veto, read through the memo).
-- **Pruning, exact**: each onset's candidates are cut to those minimal on the three leading state-free tiers
-  (`pinned`, `clear`, `rub`); where the hard rules then leave no path the solve re-runs unpruned, and where that
-  fails too it REFUSES (L030) naming the part, the bar and the seam.
+- **State**: (position, the previous move's direction -- its sign --, a pending-NCT flag, the seam memo, the class memo,
+  and the BASS's rock -- the two previous pitch classes and their returns, `spun_line_rock.rock_step`; the peer's is
+  `()`). The flag is 0, or +-1 for a fill NCT stepped into that must be stepped out of, or +-2 for a LONE
+  subdivision NCT, which must also continue its own way (a passing note). The seam memo holds the notes a known
+  successor's class reads; the class memo (`planner.spun_line_memo`) the earlier notes a later grid pair reads. Every
+  tier reads at most these, so the forward pass over (onset, state) is exact.
+- **Hard**: BR's breath role rules only (`spun_line_gates.breath_refused`). D013 (the checker's
+  `is_parallel_perfect_pair` on the runner pair across each attack, the span's first onset by the real seeded veto,
+  and across a known seam) is the `d013` term, the top cost; the metric class at a carried breath note is the
+  `class` term like any other (out of the rut, 2026-10-07: a warning kind is a cost, never a veto).
+- **No pruning**: the old cut to the leading lexicographic tiers was exact only under lexicographic order. Where BR's
+  rules leave no path the solve REFUSES (L030) naming the part, the bar and the seam.
 - **The close** (C3 S3): where the part's next planned note is known the span closes into it, charged on the melodic
-  tiers and the fill rule -- not across a breath's release (the join is freed, C3 S5.3); at a known successor D013
-  is hard across the seam and the class is read at the seam's grid points. No close is ever forced.
+  terms and the fill rule -- not across a breath's release (the join is freed, C3 S5.3); at a known successor a
+  parallel across the seam pays `d013` and the class is read at the seam's grid points. No close is ever forced.
 """
 from __future__ import annotations
 
@@ -30,7 +30,8 @@ from planner.spun_line_memo import Memo, advance, far_member
 from planner.spun_line_moves import close_cost, fill_flag, transition
 from planner.spun_line_solve_types import Layer, Problem, State
 from planner.spun_line_rock import drawn_rocks, rock_step
-from planner.spun_line_tiers import W, assert_encodable, octave_move, resolve, reversal, sign
+from planner.spun_line_tiers import resolve, reversal, sign
+from planner.spun_line_weights import W
 
 
 def _first(problem: Problem, cands: Sequence[int], seam_at: frozenset[int]) -> Layer:
@@ -59,18 +60,14 @@ def _step(problem: Problem, i: int, layer: Layer, cands: Sequence[int], seam_at:
                 continue
             step_cost, member = got
             member = member or far_member(facts=facts, midis=problem.midis, memo=memo, i=i, pos=q)
-            if member and problem.hard_class[i]:
-                continue
             move: int = q - pp
             nd: int = sign(move)
-            carried, nd_state = octave_move(direction=direction, prev_midi=problem.midis[i - 1][pp],
-                                            midi=problem.midis[i][q], carry=problem.profile.octave_carry)
             flag2, fill = fill_flag(problem, i, q, move)
             rocking, rock2 = rock_step(rock=rock, midi=problem.midis[i][q], model_saw=saw, model_pivot=pivot)
             total: int = (cost + step_cost + problem.free[i][q] + int(member) * W["class"] + fill + resolve(flag=flag, move=move)
-                          + reversal(direction=direction, move=nd, steps=abs(move), profile=problem.profile) + carried
+                          + reversal(direction=direction, move=nd, steps=abs(move), profile=problem.profile)
                           + rocking)
-            nxt: State = (q, nd_state, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
+            nxt: State = (q, nd, flag2, (*seam_memo, q) if i in seam_at else seam_memo,
                           advance(facts=facts, midi=problem.midis[i], memo=memo, i=i, pos=q), rock2)
             if nxt not in out or total < out[nxt][0]:
                 out[nxt] = (total, state)
@@ -88,9 +85,9 @@ def _solve(problem: Problem, cands: Sequence[Sequence[int]],
             return None
     best: tuple[int, State] | None = None
     for state, (cost, _back) in layers[-1].items():
-        extra = close_cost(problem, state, seam_list)
-        if extra is not None and (best is None or cost + extra < best[0]):
-            best = (cost + extra, state)
+        total: int = cost + close_cost(problem, state, seam_list)
+        if best is None or total < best[0]:
+            best = (total, state)
     if best is None:
         return None
     path: list[int] = [best[1][0]]
@@ -102,8 +99,7 @@ def _solve(problem: Problem, cands: Sequence[Sequence[int]],
 
 
 def solve_span(problem: Problem, refused: Callable[[int, int, int], bool]) -> tuple[list[int], int]:
-    """The span's line (module docstring): the pruned solve, else the unpruned one, else an L030 refusal."""
-    assert_encodable(onsets=len(problem.cands))
+    """The span's line (module docstring), or an L030 refusal where BR's role rules leave no path."""
     memo: dict[tuple[int, int, int], tuple[int, bool] | None] = {}
 
     def moves(i: int, pp: int, q: int) -> tuple[int, bool] | None:
@@ -111,13 +107,8 @@ def solve_span(problem: Problem, refused: Callable[[int, int, int], bool]) -> tu
         if key not in memo:
             memo[key] = transition(problem, i, pp, q, refused)
         return memo[key]
-    pruned: list[list[int]] = []
-    for lead in problem.lead:
-        low: tuple[int, int, int] = min(lead.values())
-        pruned.append([q for q, key in lead.items() if key == low])
-    got = _solve(problem, pruned, moves) or _solve(problem, problem.cands, moves)
+    got = _solve(problem, problem.cands, moves)
     assert got is not None, (
-        f"v{problem.part}'s span at bar {problem.bar} has no D013-clean line"
-        f"{' and seam-clean close' if problem.close.seam is not None else ''} that BR's breath admits (L030): the "
-        f"candidates the family's hard filters leave cannot carry it -- a planning defect upstream, never a forced note")
+        f"v{problem.part}'s span at bar {problem.bar} has no line BR's breath roles admit (L030): the candidates the "
+        f"family's hard filters leave cannot carry the breath -- a planning defect upstream, never a forced note")
     return got

@@ -1468,9 +1468,43 @@ drawn Bach bar (the last item): built but not enabled 2026-10-01, LIVE since des
 3/4 and 4/4 praeludium; a 6/8 praeludium keeps BWV 850's greedy bass. Since A3b.2 it also solves the swell's
 CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a LINE PROFILE
 (`planner.spun_line_profile`) in place of the one `bass` flag (the bass's rock and see-saw ride its `rocks`).
-- **The solve.** Each span is solved ONCE, exactly and lexicographically, before G walks it
+- **The weighted sum (2026-10-07, out of the rut; supersedes the lexicographic tiers below).** The solve minimises
+  ONE finite weighted sum in the unit "one checker warning" (`planner/spun_line_tiers.py` the terms, `spun_line_weights.py` the weights, their module tables the
+  catalogue): a term that IS a checker warning or its one cause costs the unit (`d013`, `class`, `pinned`, `role`,
+  `apex`); a term the checker does not report costs Bach's own rate of it against his rate of a parallel perfect,
+  read on the 2-part inventions (`unit x min(1, r(parallel_perfect) / r(term))`, `data/mined/inventions/
+  spun_cost_rates.yaml`, `tools/mine_spun_cost_rates.py`: 30 parallel line-charges over 7,972 moves); a plan fact
+  read at every opportunity (`lane`, `floor`, `contour`, `want`, `step`) the unit's own per-move rate; `seat`, M1w's
+  last tie-break, one point (a span's summed distance never outweighs a priced term). Measured weights, in warnings:
+  pdiss 1 (Bach 17 struck parallel seconds / sevenths in 7,972 moves, under his parallels), tritone .29, repeat .22,
+  hidden .15, sits .10, attack .09, rub .074, shape .065, seesaw .055, perf .019, clear .016, diss .015, persist
+  .007, contrary .005. **ONE leap cost** (his answer 7): a move wider than its family's cap (`LineProfile.max_step`,
+  a sixth; the bass an octave; a HAND-OVER join an eleventh) pays `unit x min(1, r(parallel_perfect) / S(s))`, S(s)
+  Bach's share of moves of s diatonic steps or more -- a seventh .08, an octave .14, a ninth .81, a tenth and beyond
+  a whole unit; it replaces `tier`'s cap, `compound` and `octave_carry` (an octave carried a second octave pays two
+  octave leaps). **No term is a veto**: D013 -- in every move, at the seeded first onset, across a known seam and at
+  the co-run's exit -- is the `d013` term, the top cost; the metric class at a carried breath note is `class` like
+  any other (the solve's old `hard_class` skip is gone); the apex is the `apex` term (no filter); the only hard
+  rules left are BR's breath ROLES (`spun_line_gates.breath_refused`), the family's candidates and the co-run's
+  ORDER (his ruling 3). Since `persist` became cheap (Bach reverses on 54% of his moves), Bob's churn (C3 S17,
+  prelude 14 b2 A2-C3-A2-C3, a see-saw then a pivot) is priced where it lives: the PEER carries the rock (`seesaw`)
+  as the drawn bass does. A pinned onset LEFT pays the skeleton's chord terms for the note it takes. G's walk ranks
+  a warning-kind fault last (`faulted`: its own seeded D013, a carried note's metric member) and never refuses on
+  one; a walk bound to its solve is PRICED (`bind_solved`) and takes every solved note. Three corrections came from
+  the confirming composes: `rub` and `clear`, first priced at the unit as if warnings, moved the pin off bar 1 of
+  four preludes (F_2 b1 D3 under F major), so both were re-based on Bach's rates; `seat`, first a `move` price,
+  bought circling (Bob on Bb_8), so it fell back to the tie-break; and the lexicographic `diss` had kept parallel
+  sevenths out by accident, so Bob refused arch Bb_1021 b30's strand of struck sevenths (a BLOCKER) until `pdiss`
+  priced it. Q1 sets N2+DA+S against the tree before: 673 of 9,124 notes moved (7.38%, every one in a solved span;
+  invention C/1000 and duetto D/37 byte-identical), 0 errors, 0 parallel_perfect; `metric_parallels` 36 -> 35;
+  `chord_not_stated` 25 -> 28 at unpinned mid-bar changes (Eb_5, Bb_8: the root of the new chord, which the solve
+  has never priced off a pin; the old tie-breaks stated it by accident) and a leap-isolated A3/G3 second in arch
+  Bb_1021 b13/b23 (`exposed_second` 0 -> 2, `exposed_second_over_sustain` 0 -> 2). Bob, blind: Eb_5, Bb_8 and
+  arch Bb_1021 carry no BLOCKER (the arch's FLAWs -- one key, a mosaic at the same pitch -- are its plan's).
+- **The solve.** Each span is solved ONCE, exactly, before G walks it
   (`planner/spun_line_skeleton.py`, assembled by `spun_line_problem.py`): one part against the fixed runner, the
-  shape of L itself, never the joint DP. The tiers are `spun_line_tiers.TIERS`, most significant first: `pinned`,
+  shape of L itself, never the joint DP. *(Until 2026-10-07 the terms were lexicographic tiers, `TIERS`, most
+  significant first:)* `pinned`,
   `role`, `clear`, `rub`, `tritone`, `class`, `compound`, `sits`, `attack`, `hidden`, `repeat`, `floor`, `seesaw`,
   `contour`, `tier`, `persist`, `shape`, `diss`, `perf`, `want`, `lane`, `step`, `contrary`, `seat` (`lane` the
   peer's only; `floor`, `seesaw` and `contour` the bass's only; `attack` -- a dissonance against a runner note struck
@@ -1485,9 +1519,11 @@ CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a 
   HAND-OVER -- a carrier-swap close into the part's own next runner note, or a span's entry -- pays `compound` only
   beyond an eleventh: a hand moving to a new role is not a leap in a line, and Bob heard Bb_1010 b25's two tritones
   against the figure, bought to shorten such a join, as worse than the ninth (and prelude_Bb_8 b12's rocking struck
-  ninth as worse than an eleventh), while two octaves at one (prelude_Bb_3 b10-11) were NOT FIT. Hard: D013 (the checker's `is_parallel_perfect_pair`; the span's first
-  onset by the real seeded veto) and BR's breath veto (`spun_breath_veto`, a transition it refuses is no transition).
-  An onset with no path re-runs unpruned, then refuses (L030).
+  ninth as worse than an eleventh), while two octaves at one (prelude_Bb_3 b10-11) were NOT FIT. Hard, until
+  2026-10-07: D013 (the checker's `is_parallel_perfect_pair`; the span's first onset by the real seeded veto) and
+  BR's breath veto (`spun_breath_veto`, a transition it refuses is no transition). Since then only BR's role rules
+  are hard (the weighted sum, above); the pruning to the leading tiers went with the lexicographic order, and an
+  onset with no path refuses (L030).
 - **The skeleton and its fill.** The SKELETON is the pinned, change and strong onsets (`spun_line_facts.row_of`);
   every other onset is FILL, licensed by census C's R1-R4 (`sits`, `shape`, `repeat`): a fill note off its chord is
   stepped into and out of and forms no bare fourth with the figure; a weak-beat fill note is a chord tone; a lone
@@ -1516,13 +1552,13 @@ CO-RUNNER (`planner.spun_line_corun`), and each solved family hands the solve a 
   seam's grid points, the melodic tiers). Before it such a close was open (Q1 against M1w.1: 35 files, 316 notes
   moved, R38 members introduced 0 / cured 6, hand-over joins introduced 0). A cadence seated above the span's
   figure clearance (B_006, bars 29-30: the cadence's bass at D4 over a span cleared below C♯4) still costs a leap;
-  `compound` (M1w.3, above) keeps that leap within an octave.
-- **The apex cap.** An UPPER second voice never sounds above its part's planned apex
-  (`RegisterFrame.breaks_apex`, `spun_line_gates.py`), at any onset: one filtered set for G, the solve and L.
+  the leap cost (M1w.3's `compound` until 2026-10-07, above) keeps that leap within an octave.
+- **The apex.** An UPPER second voice above its part's planned apex (`RegisterFrame.breaks_apex`,
+  `spun_line_gates.above_apex`) pays the `apex` term, one unit (a cap, a filter, until 2026-10-07).
 - **The breath.** The solve reads onsets, candidates and roles through BR's `BreathAdapter`; BR's in-filter role
-  preference is the `role` tier; the landing's octave is the solve's. Over a breath's approach a second-voice note
-  sounding a felt beat or more is a chord tone (`spun_line_gates.approach_chord_tones`: BR S7.2 at source, so BR's
-  gesture assert never refuses the solved line).
+  preference is the `role` term; the landing's octave is the solve's. Over a full COMMA's approach a second-voice
+  note sounding a felt beat or more is a chord tone (`spun_line_gates.approach_chord_tones`, BR S7.2 at source; at
+  every tier until 2026-10-07, now the comma's anatomy only: elsewhere `sits` and `diss` price it).
 - **The peer's grid** (`realizer/spun_peer_grid.py`, Bob's W3 "the left hand limps"). From the drawn slots the peer
   keeps no onset finer than the window's figure value, no off-beat note tied over the next beat, and -- one level
   down -- an onset off the beat's subdivision only inside a figure-speed run and never tied over the next
@@ -2928,10 +2964,11 @@ only; the runner is untouched. Its own prediction, Q1 read (BEFORE = M2's AFTER)
 log, commit.
 - **As built (2026-10-01; design of record `output/nvoice_parts/m1w/design_c3.md` over `design_c.md` S2-S5, critique 2's
   probes folded in C3 S17).** LIVE: fill 2's dialogue peer (the arches, the preludes, B_006) is SOLVED once per
-  span (S4.2 "M1w"): exact and lexicographic over a skeleton (pinned / change / strong
-  onsets) and its fill (R1-R4), chains of known successors last-first so a close reads its successor's first note
-  (D013 hard across the seam), the metric class read at every grid point through the memo, the apex cap on an upper
-  second voice, BR's breath veto hard and its role preference priced, no second-voice onset over a breath's approach
+  span (S4.2 "M1w"): exact and lexicographic (a weighted sum in checker warnings since 2026-10-07, S4.2) over a
+  skeleton (pinned / change / strong onsets) and its fill (R1-R4), chains of known successors last-first so a close
+  reads its successor's first note (D013 hard across the seam, a cost since 2026-10-07), the metric class read at
+  every grid point through the memo, the apex cap on an upper second voice (the `apex` term since 2026-10-07), BR's
+  breath veto hard and its role preference priced, no second-voice onset over a breath's approach
   finer than the approach rhythm, and the change onset's "no melodic tritone" kept as the `tritone` tier (C3 S17).
   G walks the solved note first; L protects relative to it with per-row prefixes (S4.3) and items 13-14. The peer's
   rhythm thresholds are the figure currency's profile (`peer_rhythm_grammar.md` S6, ruling 2's condition met).
