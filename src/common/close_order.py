@@ -7,6 +7,7 @@ order (L017). The loader keeps the foundation the formation's last part (`common
 compass is the foundation's (`cadence.final_seat.floored_compasses` floors it)."""
 from common.domain import Scoring
 from common.domain_formation import Formation
+from playability.playability_reach_model import InstrumentReach
 
 
 def close_order(formation: Formation) -> tuple[int, ...]:
@@ -23,6 +24,16 @@ def close_parts(*, scoring: Scoring) -> tuple[int, ...]:
         "a close's lines map onto the piece's parts in close order, but this scoring carries no formation; score "
         "the piece from its formation binding (driver_scoring.scoring_from_formation)")
     return tuple(p for p in close_order(scoring.formation) if p in scoring.assignments)
+
+
+def close_body_reach(*, scoring: Scoring) -> InstrumentReach | None:
+    """The hands of the ONE player who carries every seated close part -- the body of the formation that states a
+    hand span and seats them all (keyboard_3, keyboard_4_hands), at that span over the whole keyboard -- else None.
+    Its close keeps Bach's keyboard spacing as one body and is drawn only where these hands hold it (toccata.md S6g,
+    S6g.1); separate players seat each line in its own compass."""
+    from playability.playability_hand_reach import reach_bodies  # function-level: playability imports common
+    parts: set[int] = set(close_parts(scoring=scoring))
+    return next((body.reach for body in reach_bodies(scoring) if parts <= set(body.voices)), None)
 
 
 def close_compasses(*, scoring: Scoring) -> tuple[tuple[int, int], ...]:

@@ -24,6 +24,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from cadence.cadence_retrieval import _library, outer_frame_finals
+from common.constants import CLOSE_ROW_ACTUATOR_VOICES
 from cadence.cadence_retrieval_voices import voice_finals
 from checker.pair_scope import PAIR_DEFAULT
 from driver_capability import default_voice_ranges
@@ -60,7 +61,8 @@ def _pools() -> dict[int, dict[tuple, tuple[RetrievedFinal, str, tuple[int, int]
                 for count in (3, 4):
                     for third in (True, False):
                         for f in voice_finals(mode=mode, metre=metre, subdivision=sub, variant=0,
-                                              voice_count=count, require_third=third, widened=True):
+                                              voice_count=count, require_third=third, widened=True,
+                                              row=CLOSE_ROW_ACTUATOR_VOICES):
                             pools[count].setdefault((f.bwv, f.source_tonic_pc, mode, metre, f.lines),
                                                     (f, mode, metre))
     return pools

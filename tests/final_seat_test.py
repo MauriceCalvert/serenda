@@ -169,7 +169,7 @@ def check_every_drawn_final_sounds_inside_the_checker_s_compass(genre: str, scor
     for key in _KEYS:
         tonic_pc, mode = parse_key(key=key)
         for variant in range(0, 24, 5):
-            final = cr.draw_retrieved_final(
+            final = cr.draw_retrieved_final(one_body=None, 
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
                 voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             for note in render_retrieved(
@@ -202,7 +202,7 @@ def check_every_walk_start_renders(genre: str, scoring) -> None:
         # start is reached inside the largest pool (50 today); `CADENCE_VARIANT_MAX` is a million
         # and every value above the pool size repeats a start already walked.
         for variant in range(_WALK_STARTS):
-            final = cr.draw_retrieved_final(
+            final = cr.draw_retrieved_final(one_body=None, 
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant,
                 voice_count=len(compasses), tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             if (key, final.bwv) in seen:
@@ -235,7 +235,7 @@ def check_the_draw_refuses_the_final_that_cannot_be_seated() -> None:
     for key, bwv in unseatable:
         tonic_pc, mode = parse_key(key=key)
         for variant in range(0, 40, 3):
-            drawn = cr.draw_retrieved_final(
+            drawn = cr.draw_retrieved_final(one_body=None, 
                 mode=mode, metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
                 tonic_pc=tonic_pc, compasses=compasses, authentic_frame=False)
             assert drawn.bwv != bwv or cr.seatable_in(

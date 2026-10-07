@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from common.close_order import close_compasses
+from common.close_order import close_body_reach, close_compasses
 from common.domain import (
     CadenceSpec,
     DramaturgicArc,
@@ -295,6 +295,7 @@ class CompositionModel(ABC):
             # parts), and the compass the CHECKER gates on -- a retrieved final that cannot be seated inside it is
             # rejected at the draw rather than rendered out of range (#0481).
             compasses=close_compasses(scoring=scoring),
+            one_body=close_body_reach(scoring=scoring),
         )
 
     # --- Seam 2a: spine ------------------------------------------------------

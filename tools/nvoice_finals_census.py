@@ -183,7 +183,7 @@ SEATED_VOICE_COUNTS = (PRELUDE3_VOICES, PRELUDE4_VOICES)
 MODES = ("major", "minor")
 VARIANTS_SAMPLED = 41            # variants 0..40: the sec 3.4 method
 # Every home key a piece can close in, as its tonic pitch class. Since #0481 the draw is a function of the key
-# (`draw_retrieved_final(tonic_pc=...)`), so the census draws once per home tonic; a final's transposition delta
+# (`draw_retrieved_final(one_body=None, tonic_pc=...)`), so the census draws once per home tonic; a final's transposition delta
 # is DERIVED from the key it was drawn in (`key_delta`), never swept on its own.
 HOME_TONICS = tuple(range(nc.PITCH_CLASSES))
 ROUND_PLACES = 4                 # every share and draw fraction in the report is stated to this many places
@@ -465,7 +465,7 @@ def pool_size(cell: Cell) -> int:
     """The cell's appropriate pool, by its close's line-source row (S1.0 C15), over the WIDENED vocabulary (his ruling
     (a1)): a cell keyed by mode, metre and voices names no key or compass, so it cannot say whether a given key's draw
     reads the natives alone (`cadence_line_walks.widens`); the census's DRAWS (`draw_retrieved_final`) do, per key."""
-    if line_source(voice_count=cell.voices).row == CLOSE_ROW_LANDING_FRAME:
+    if line_source(voice_count=cell.voices, one_body=False).row == CLOSE_ROW_LANDING_FRAME:
         return len(_outer_frame_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, widened=True))
     return len(_voice_pool(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, voice_count=cell.voices,
                            widened=True))
@@ -493,7 +493,7 @@ def walk_finals(cell: Cell) -> Iterator[RetrievedFinal]:
     voices it is the require_third=False tier: every require_third=True final is also in it, so it holds a
     seatable final exactly when `draw_voices` finds one in either tier. The walk visits the whole pool from any
     start, so variant 0 decides it for every seed."""
-    return row_walk_finals(source=line_source(voice_count=cell.voices), mode=cell.mode, metre=cell.metre,
+    return row_walk_finals(source=line_source(voice_count=cell.voices, one_body=False), mode=cell.mode, metre=cell.metre,
                            subdivision=SUBDIVISION, variant=0, voice_count=cell.voices,
                            authentic_frame=AUTHENTIC_FRAME, widened=True)
 
@@ -531,7 +531,7 @@ def census_cell(cell: Cell, library: Sequence[Mapping[str, Any]],
     index_of: dict[RetrievedFinal, int] = {}
 
     def draw(variant: int, tonic: int, compasses: Compasses) -> int:
-        final = draw_retrieved_final(mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=variant,
+        final = draw_retrieved_final(one_body=None, mode=cell.mode, metre=cell.metre, subdivision=SUBDIVISION, variant=variant,
                                      voice_count=cell.voices, tonic_pc=tonic, compasses=compasses,
                                      authentic_frame=AUTHENTIC_FRAME)
         if final not in index_of:
@@ -1167,7 +1167,7 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
         "variants": {"sampled": f"0..{VARIANTS_SAMPLED - 1}", "all": "0..pool-1 (the walk reads variant mod pool)",
                      "keys": (f"every home tonic pc {HOME_TONICS[0]}..{HOME_TONICS[-1]}: since #0481 the draw is a "
                               "function of (cell, key, compasses), so each cell is drawn per home tonic with "
-                              "draw_retrieved_final(tonic_pc=tonic, compasses=draw_compasses) -- production's own "
+                              "draw_retrieved_final(one_body=None, tonic_pc=tonic, compasses=draw_compasses) -- production's own "
                               "compasses, the checker's body compass; a drawn final is seated under each compass "
                               "model at delta (tonic - source_tonic_pc) mod 12"),
                      "draw_compasses": {v: {model: [list(c) for c in cs] for model, cs in drawn_with[v].items()}

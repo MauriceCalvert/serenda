@@ -16,7 +16,18 @@ rows:
   actuator_voices:
     seat: per_line        # each line seated in its own compass
     floor_walk: false     # no floor: each line seats in the unfloored body compass
+  # The actuator voices' walk for a close ONE player's hands carry (a hand-spanned keyboard body): seated per line,
+  # independent octaves on one keyboard broke Bach's spacing -- tenor and bass on one key, crossed, or two octaves
+  # apart (toccata.md S6g) -- so the gesture moves as ONE body, Bach's own keyboard spacing, floored like the frame.
+  keyboard_voices:
+    seat: shared
+    floor_walk: true
 by_line_count:
   2: landing_frame
   3: actuator_voices
   4: actuator_voices
+# A close of these line counts whose parts are ONE hand-spanned body (FinalCadenceRequest.one_body) is drawn by this
+# row instead (toccata.md S6g); a count missing here keeps its by_line_count row.
+one_body_by_line_count:
+  3: keyboard_voices
+  4: keyboard_voices

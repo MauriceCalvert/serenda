@@ -33,7 +33,7 @@ def _draw_succeeds(*, mode: str, metre: tuple[int, int], voice_count: int, varia
                    authentic_frame: bool, subdivision: Fraction = _SIXTEENTH) -> bool:
     """Whether the real draw returns a final (it throws, by L030, when none fits)."""
     try:  # lawcheck: L001 the draw's no-fallback refusal IS the observable being compared
-        cr.draw_retrieved_final(
+        cr.draw_retrieved_final(one_body=None, 
             mode=mode, metre=metre, subdivision=subdivision, variant=variant,
             voice_count=voice_count, tonic_pc=_TONIC_PC,
             compasses=_unconstraining(voice_count), authentic_frame=authentic_frame)

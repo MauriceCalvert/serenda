@@ -7,14 +7,15 @@
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants_cadence import (CLOSE_MIN_LINES, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_LANDING_FRAME,
-                                      CLOSE_ROWS)
+from common.constants_cadence import (CLOSE_MIN_LINES, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_KEYBOARD_VOICES,
+                                      CLOSE_ROW_LANDING_FRAME, CLOSE_ROWS)
 
 # What each row's walk can structurally yield: the landing frame is its two landing voices, the actuator
 # voices a reduction to three or more. One entry per row in CLOSE_ROWS -- a new row states its own.
 _ROW_YIELDS = {
     CLOSE_ROW_LANDING_FRAME: lambda lines: lines == CLOSE_MIN_LINES,
     CLOSE_ROW_ACTUATOR_VOICES: lambda lines: lines > CLOSE_MIN_LINES,
+    CLOSE_ROW_KEYBOARD_VOICES: lambda lines: lines > CLOSE_MIN_LINES,
 }
 assert set(_ROW_YIELDS) == set(CLOSE_ROWS), f"row_yields states {sorted(_ROW_YIELDS)}, the close rows are {CLOSE_ROWS}"
 

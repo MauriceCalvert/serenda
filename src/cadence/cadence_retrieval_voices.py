@@ -20,11 +20,11 @@ from fractions import Fraction
 from functools import lru_cache
 
 from common.constants import (
-    CLOSE_ROW_ACTUATOR_VOICES,
     CADENCE_RETRIEVAL_MAX_SOPRANO_RANGE_SEMITONES,
     CADENCE_RETRIEVAL_MIN_DISTINCTNESS,
 )
 from common.domain import RetrievedFinal
+from playability.playability_reach_model import InstrumentReach
 
 from cadence.finals_clausula import tonic_triad_pcs
 from cadence.finals_surface import closes_a_matching_body, keeps_running
@@ -149,7 +149,8 @@ def _n_voice_appropriate(
 
 def draw_voices(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...], widened: bool,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], widened: bool, row: str,
+    reach: InstrumentReach | None = None,
 ) -> RetrievedFinal:
     """The N-voice draw (over the *widened* vocabulary or the natives): the true per-actuator voices of a final with AT LEAST ``voice_count``
     monophonic voices, reduced to the essential ``voice_count`` by register (`_reduce_to_n_voices`),
@@ -166,10 +167,10 @@ def draw_voices(
     here it is enough that no single line is stuck -- unlike the two-voice frame, which moves as one
     body and can be stuck with every line individually fine."""
     request: dict = dict(mode=mode, metre=metre, subdivision=subdivision, variant=variant,
-                         voice_count=voice_count, widened=widened)
+                         voice_count=voice_count, widened=widened, row=row)
 
     def _seatable(final: RetrievedFinal) -> bool:
-        return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses)
+        return seatable_in(final=final, tonic_pc=tonic_pc, compasses=compasses, reach=reach)
 
     drawn: RetrievedFinal | None = (
         next(filter(_seatable, voice_finals(**request, require_third=True)), None)
@@ -201,11 +202,12 @@ def _voice_pool(
 
 def voice_finals(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    require_third: bool, widened: bool,
+    require_third: bool, widened: bool, row: str,
 ) -> Iterator[RetrievedFinal]:
     """Every STAMPABLE, FIT, LANDING ``voice_count``-voice final (a full rooted triad, sounding its
     third when ``require_third``) in the seeded walk order: from the pool index ``variant`` selects,
-    round the whole pool once. Whether it is empty does not depend on ``variant``."""
+    round the whole pool once. Whether it is empty does not depend on ``variant``. Each is stamped with
+    *row*, the actuator voices or the keyboard voices (toccata.md S6g): one walk, two seats."""
     pool: tuple[dict, ...] = _voice_pool(
         mode=mode, metre=metre, subdivision=subdivision, voice_count=voice_count, widened=widened)
     count: int = len(pool)
@@ -221,4 +223,4 @@ def voice_finals(
                      or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):
             yield RetrievedFinal(bwv=cand["bwv"], source_tonic_pc=cand["tonic_pc"], bars=cand["bars"], lines=lines,
                                  rebarred_from=tuple(cand["rebarred_from"]) if "rebarred_from" in cand else None,
-                                 line_source=CLOSE_ROW_ACTUATOR_VOICES)
+                                 line_source=row)

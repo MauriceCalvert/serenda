@@ -57,7 +57,10 @@ CADENCE_LINE_SOURCES_PATH: Path = _ROOT / "data" / "cadences" / "line_sources.ya
 # line in its own compass.
 CLOSE_ROW_LANDING_FRAME: str = "landing_frame"
 CLOSE_ROW_ACTUATOR_VOICES: str = "actuator_voices"
-CLOSE_ROWS: tuple[str, ...] = (CLOSE_ROW_LANDING_FRAME, CLOSE_ROW_ACTUATOR_VOICES)
+# The actuator voices' walk SEATED AS ONE BODY: a close of 3+ lines that ONE player's hands carry (a hand-spanned
+# keyboard body) keeps Bach's own spacing under one whole-octave shift (toccata.md S6g).
+CLOSE_ROW_KEYBOARD_VOICES: str = "keyboard_voices"
+CLOSE_ROWS: tuple[str, ...] = (CLOSE_ROW_LANDING_FRAME, CLOSE_ROW_ACTUATOR_VOICES, CLOSE_ROW_KEYBOARD_VOICES)
 CLOSE_MIN_LINES: int = 2     # a close is at least a bass and a soprano -- the landing frame's two voices
 CLOSE_SEAT_SHARED: str = "shared"
 CLOSE_SEAT_PER_LINE: str = "per_line"

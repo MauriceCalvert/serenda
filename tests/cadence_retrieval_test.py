@@ -400,7 +400,7 @@ def check_draw_never_returns_a_non_arrival_final() -> None:
     for mode, metre in slices:
         for variant in range(0, 30, 7):
             try:
-                final = cr.draw_retrieved_final(
+                final = cr.draw_retrieved_final(one_body=None, 
                     mode=mode, metre=metre, subdivision=_SIXTEENTH, variant=variant, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
             except AssertionError:
@@ -412,7 +412,7 @@ def check_draw_never_returns_a_non_arrival_final() -> None:
 
 def check_draws_a_rooted_octave_major_final() -> None:
     """POSITIVE: a 4/4 major two-voice running draw ends BOTH voices on the tonic."""
-    final = cr.draw_retrieved_final(
+    final = cr.draw_retrieved_final(one_body=None, 
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
     assert final.bars in (2, 3)
@@ -422,10 +422,10 @@ def check_draws_a_rooted_octave_major_final() -> None:
 
 def check_draw_is_deterministic() -> None:
     """Same brief + variant -> same final (A005)."""
-    a = cr.draw_retrieved_final(
+    a = cr.draw_retrieved_final(one_body=None, 
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
-    b = cr.draw_retrieved_final(
+    b = cr.draw_retrieved_final(one_body=None, 
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=3, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
     assert a.bwv == b.bwv and a.lines == b.lines
@@ -434,7 +434,7 @@ def check_draw_is_deterministic() -> None:
 def check_no_fitting_final_throws() -> None:
     """No fallback (L030): an unsatisfiable request throws, never degrades."""
     with pytest.raises(AssertionError):
-        cr.draw_retrieved_final(
+        cr.draw_retrieved_final(one_body=None, 
             mode="major", metre=(5, 4), subdivision=_SIXTEENTH, variant=0, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
 
@@ -444,7 +444,7 @@ def check_draw_never_returns_offgrid_final() -> None:
     returns a final whose every onset and duration lands on the 1/32 grid, for every variant."""
     from common.constants_duration import LEGAL_GRID
     for variant in range(40):
-        final = cr.draw_retrieved_final(
+        final = cr.draw_retrieved_final(one_body=None, 
             mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=variant, voice_count=2,
             tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
         for onset, dur, _m in (*final.hi, *final.lo):
@@ -519,7 +519,7 @@ def check_close_must_root_on_the_tonic() -> None:
 def check_three_voice_draw_is_a_real_rooted_full_close() -> None:
     """POSITIVE over the real vocabulary: a 4/4 major three-voice draw returns three coherent voice
     lines whose bass resolves to the tonic with every voice sounding at the close."""
-    final = cr.draw_retrieved_final(
+    final = cr.draw_retrieved_final(one_body=None, 
         mode="major", metre=(4, 4), subdivision=_SIXTEENTH, variant=0, voice_count=3,
             tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     assert len(final.lines) == 3
@@ -527,10 +527,10 @@ def check_three_voice_draw_is_a_real_rooted_full_close() -> None:
 
 
 def check_three_voice_draw_is_deterministic() -> None:
-    a = cr.draw_retrieved_final(
+    a = cr.draw_retrieved_final(one_body=None, 
         mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
             tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
-    b = cr.draw_retrieved_final(
+    b = cr.draw_retrieved_final(one_body=None, 
         mode="minor", metre=(4, 4), subdivision=_SIXTEENTH, variant=5, voice_count=3,
             tonic_pc=_TONIC_PC, compasses=_compasses(3), authentic_frame=False)
     assert a.bwv == b.bwv and a.lines == b.lines
@@ -569,7 +569,7 @@ def check_a_rebarred_close_in_its_own_metre_is_refused(tmp_path) -> None:
 def _widens(*, mode: str, metre: tuple[int, int]) -> bool:
     from cadence.cadence_line_sources import line_source
     from cadence.cadence_line_walks import widens
-    return widens(source=line_source(voice_count=2), mode=mode, metre=metre, subdivision=_SIXTEENTH, voice_count=2,
+    return widens(source=line_source(voice_count=2, one_body=False), mode=mode, metre=metre, subdivision=_SIXTEENTH, voice_count=2,
                   tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False)
 
 
@@ -578,7 +578,7 @@ def check_a_slice_whose_natives_vary_never_reads_the_rebarred_closes() -> None:
     seatable natives, so it is not widened, and every seed draws exactly the natives-only draw."""
     assert not _widens(mode="major", metre=(6, 8))
     for variant in range(0, 12):
-        drawn = cr.draw_retrieved_final(mode="major", metre=(6, 8), subdivision=_SIXTEENTH, variant=variant,
+        drawn = cr.draw_retrieved_final(one_body=None, mode="major", metre=(6, 8), subdivision=_SIXTEENTH, variant=variant,
                                         voice_count=2, tonic_pc=_TONIC_PC, compasses=_compasses(2),
                                         authentic_frame=False)
         native = cr.draw_outer_frame(mode="major", metre=(6, 8), subdivision=_SIXTEENTH, variant=variant,
@@ -594,7 +594,7 @@ def check_a_slice_of_one_native_reads_the_rebarred_closes() -> None:
                                          authentic_frame=False, widened=False))
     assert len(natives) == 1, [f.bwv for f in natives]
     assert _widens(mode="minor", metre=(6, 8))
-    drawn = {cr.draw_retrieved_final(mode="minor", metre=(6, 8), subdivision=_SIXTEENTH, variant=v, voice_count=2,
+    drawn = {cr.draw_retrieved_final(one_body=None, mode="minor", metre=(6, 8), subdivision=_SIXTEENTH, variant=v, voice_count=2,
                                      tonic_pc=_TONIC_PC, compasses=_compasses(2), authentic_frame=False).bwv
              for v in range(0, 24)}
     assert len(drawn) >= 2, drawn

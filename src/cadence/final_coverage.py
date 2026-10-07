@@ -37,6 +37,7 @@ def final_drawable(
     assert voice_count >= CLOSE_MIN_LINES, (
         f"final_drawable: a close needs at least {CLOSE_MIN_LINES} lines, got {voice_count}")
     assert subdivision > 0, f"final_drawable: the running note value must be positive, got {subdivision}"
-    return next(walk_finals(source=line_source(voice_count=voice_count), mode=mode, metre=metre,
+    # The one-body row walks the same finals (toccata.md S6g), so drawability reads the line count's row.
+    return next(walk_finals(source=line_source(voice_count=voice_count, one_body=False), mode=mode, metre=metre,
                             subdivision=subdivision, variant=0, voice_count=voice_count,
                             authentic_frame=authentic_frame, widened=True), None) is not None

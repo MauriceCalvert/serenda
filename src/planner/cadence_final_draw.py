@@ -34,6 +34,7 @@ from common.constants import (
 )
 from cadence.final_seat import floored_compasses
 from common.domain import CadenceSpec, RetrievedFinal
+from playability.playability_reach_model import InstrumentReach
 from planner.key_planner import is_major
 from tracer import NULL_TRACER, Tracer
 from theory.harmony import parse_key
@@ -76,6 +77,11 @@ class FinalCadenceRequest:
     # draws a different final on a narrower instrument, and the span routes must see that too.
     compasses: tuple[tuple[int, int], ...] = ()
     force_template: str | None = None
+    # The hands of the ONE body that carries every close part (a hand-spanned keyboard body, `close_order.
+    # close_body_reach`), None for separate players: a 3-4-line close is then drawn and seated as one body, Bach's own
+    # spacing, and drawn only where those hands can hold it (toccata.md S6g, S6g.1). Part of the final's identity, as
+    # the compasses are: it decides the row, the seat and the hold the draw checks.
+    one_body: InstrumentReach | None = None
 
 
 @dataclass(frozen=True)
@@ -141,7 +147,7 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
             mode=mode, metre=request.metre, subdivision=request.running_subdivision,
             variant=variant, voice_count=request.voice_count,
             tonic_pc=key_tonic_pc(key=request.local_key), compasses=request.compasses,
-            authentic_frame=request.authentic_frame)
+            authentic_frame=request.authentic_frame, one_body=request.one_body)
         assert retrieved.bars in _RETRIEVED_SPANS, f"retrieved final spans {retrieved.bars} bars"
         return FinalCadence(bars=retrieved.bars, retrieved=retrieved, draw=None)
     draw: CadenceDraw = _template_draw(
@@ -178,7 +184,7 @@ def refloor_final(
     tonic_pc: int = key_tonic_pc(key=request.local_key)
     window: tuple[tuple[int, int], ...] = floored_compasses(
         compasses=request.compasses, body_floor=body_floor)
-    if seatable_in(final=drawn, tonic_pc=tonic_pc, compasses=window):
+    if seatable_in(final=drawn, tonic_pc=tonic_pc, compasses=window, reach=request.one_body):
         return drawn
     assert request.running_subdivision is not None, (
         "a retrieved final reached the floor walk without a running subdivision -- only a running "
@@ -191,8 +197,8 @@ def refloor_final(
             **walk, variant=final_variant(seed=request.seed),
             widened=widens(**walk, tonic_pc=tonic_pc, compasses=request.compasses))
         if f.bars == drawn.bars
-        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses)
-        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window)), None)
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=request.compasses, reach=request.one_body)
+        and seatable_in(final=f, tonic_pc=tonic_pc, compasses=window, reach=request.one_body)), None)
     assert walked is not None, (
         f"no {drawn.bars}-bar two-voice Bach final of this walk has a whole-octave seat above the "
         f"body's floor {body_floor} (window {window}; the drawn {drawn.name} had none): the body sits "

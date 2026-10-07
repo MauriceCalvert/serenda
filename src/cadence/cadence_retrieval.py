@@ -105,9 +105,11 @@ from common.constants import (
 )
 from common.constants_duration import LEGAL_GRID
 from common.domain import RetrievedFinal
+from playability.playability_reach_model import InstrumentReach
 from cadence.cadence_line_sources import line_source, row_source
 from cadence.finals_clausula import arrives_together, states_authentic_bass, states_leading_tone, tonic_triad_pcs
 from cadence.finals_geometry import landing_voice_lines, pair_distinctness
+from cadence.final_hold import holdable
 from cadence.final_seat import is_seatable
 from cadence.finals_surface import closes_a_matching_body, keeps_running
 from theory.grid_harmony_warrant import key_contract_licit
@@ -297,7 +299,7 @@ def _lands(lines: tuple, *, metre: tuple[int, int], subdivision: Fraction, bars:
 
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
-    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool,
+    tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool, one_body: InstrumentReach | None,
 ) -> RetrievedFinal:
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
@@ -317,13 +319,15 @@ def draw_retrieved_final(
     CHECKER gates on) are what make that decidable here, where another final can still be walked to,
     rather than at the render where it cannot."""
     from cadence.cadence_line_walks import draw_row_final  # function-level: breaks the import cycle
-    return draw_row_final(source=line_source(voice_count=voice_count), mode=mode, metre=metre, subdivision=subdivision,
+    return draw_row_final(source=line_source(voice_count=voice_count, one_body=one_body is not None), mode=mode,
+                          metre=metre, subdivision=subdivision, reach=one_body,
                       variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses,
                       authentic_frame=authentic_frame)
 
 
 def seatable_in(
     *, final: RetrievedFinal, tonic_pc: int, compasses: tuple[tuple[int, int], ...],
+    reach: InstrumentReach | None = None,
 ) -> bool:
     """Whether this final has a legal whole-octave seat in a piece whose tonic is ``tonic_pc``
     (#0481), by its own row's seat convention (`RetrievedFinal.line_source`, S1.0 C16). The key delta
@@ -332,7 +336,8 @@ def seatable_in(
     return is_seatable(
         lines=final.lines,
         delta_pc=(tonic_pc - final.source_tonic_pc) % 12,  # lawcheck: L028 pc minus pc, mod 12 = the transposing pc delta
-        compasses=compasses, shared=row_source(row=final.line_source).seat == CLOSE_SEAT_SHARED)
+        compasses=compasses, shared=row_source(row=final.line_source).seat == CLOSE_SEAT_SHARED) and (
+        reach is None or holdable(lines=final.lines, reach=reach))
 
 
 def draw_outer_frame(

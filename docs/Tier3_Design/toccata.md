@@ -1481,6 +1481,95 @@ FLAW.
   close's ERROR (S6f.1).
 - **Next:** the four-part close (S6d.7 item 4), the cause recurring across every seed's read.
 
+## 6g. The four-part close (2026-10-07; his "fix the four-part close and carry on")
+
+**The fault, across every read:**
+
+| seed | in the close |
+|---|---|
+| D/1004 | tenor and bass on one D3 for two bars; a two-octave hole; the leading tones left |
+| Dm/1002 | the bass climbing over the tenor onto its A3 |
+| Gm/1005 | the inner part diving onto the bass's D3 |
+| Am/1008 | tracks 2 and 3 colliding |
+
+**The cause is the close's SEAT, not the final.**
+- A retrieved final of 3-4 lines is drawn by the `actuator_voices` row: `seat: per_line`. Each line takes its OWN
+  whole-octave shift, centred on its part's drawn home (`cadence_gesture_render._seat_to_compass`).
+- `final_seat.seats_in_order` keeps only each upper line's LAST note at or above the foundation's.
+- Per-line seating suits separate players, each in their own instrument's band. On ONE keyboard it re-spaces Bach's
+  voices independently: lines a tenth apart can land a third apart, on one key, or crossed.
+- Bach's own final is keyboard writing, playable and spaced by him.
+
+**The design: a close ONE player's hands carry is seated as ONE BODY.**
+- **A new close row, `keyboard_voices`** (`data/cadences/line_sources.yaml`): the actuator voices' own walk (the
+  same finals), `seat: shared` (one whole-octave shift, Bach's spacing) and `floor_walk: true` (floored at the
+  body's register, as the two-voice frame is).
+- **When it applies:** a close of 3-4 lines takes it where every close part is one hand-spanned body
+  (`close_order.close_one_body`: keyboard_3, keyboard_4_hands; `FinalCadenceRequest.one_body`).
+- **Consistency:** the drawn final carries its row, so the draw's seat filter (`seatable_in`), the floor walk
+  (`refloor_final`) and the render all read the one convention (S1.0 C16).
+- **The render** seats the shared gesture toward the plan's targets (`sectional_close`: the runner's last window,
+  the support's bass, the inner parts' last notes) above the body's floor.
+- **Reach:** no shipped genre but the toccata binds a one-body formation of 3+ parts, so no other piece can move.
+
+**Prediction:**
+- No other genre moves (screened byte-identical).
+- On the toccata seeds only the close bars move: the same final if it seats as one body, else the next of its walk;
+  a different span would move the tail roots, traced.
+- In the close, no two parts on one key and no part under the bass.
+- Bob's close faults from the earlier reads do not recur: the tangle, the swallowed tenor and the hollow two-octave
+  arrival.
+- Cm/1000's Picardy ERROR is the final's own chromatic and is unaffected.
+
+### 6g.1 First batch, and the hold the design missed (2026-10-07)
+
+**As predicted:**
+- Only the close bars moved (D/1004 b9-10, Dm/1002 b9-10, Gm/1005 b11-12, Cm/1000 b12).
+- The invention C/1003 and the duetto D/37 composed byte-identically.
+- No two parts share a key and no part goes under the bass in the D/1004, Dm/1002 or Gm/1005 closes.
+- All 339 cadence and final tests passed.
+
+**Bob, graded:**
+- D/1004 has no BLOCKER (*"a clean landing on a full D chord"*).
+- Dm/1002 has no BLOCKER (the cadence is *"the best-written stretch... real counterpoint"*).
+- **Gm/1005 is refused on one BLOCKER: its close is unplayable by one player.** At b11 the right hand would need
+  A4-E♭6 and the left C3-A4.
+
+**The cause, the design's omission:** a final reduced to four voices from a richer Bach texture can spread wider than
+two hands, and the shared seat keeps its spacing exactly. Per-line seats had ranked their octaves by reach
+(`lines_unheld`); the one-body seat had nothing.
+
+**The fix (playability, hard by the ruling):** the draw takes only a final the body's hands can hold at every onset
+(`cadence/final_hold.holdable`, the checker's own `body_can_hold`). It applies wherever a one-body request checks a
+seat: the draw, the variety count (`widens`) and the floor walk (`refloor_final`). `FinalCadenceRequest.one_body`
+carries the body's hands (`close_order.close_body_reach`) instead of a flag.
+
+**Prediction:**
+- D/1004's and Dm/1002's finals are holdable (Bob found nothing to play), so they are unchanged.
+- Gm/1005 walks to the next holdable final. If that one's span differs, the tail roots move, traced.
+- No other genre moves.
+
+**Result:**
+- Dm/1002 is unchanged.
+- Gm/1005 took another final; only b11-12 moved.
+- The screen is byte-identical.
+- 333 tests pass (with `tests/final_hold_test.py`, its must-reject the Gm/1005 chord).
+- **D/1004 also moved (b9-10), against the prediction.** Its final asks a right hand for F♯4 with A5 at b9. Bob had
+  called that "playable by spreading", but it is past the body's 12-semitone span, so the hold refused it correctly,
+  and the prediction had equated a spread chord with a held one.
+- A `hand_reach` WARNING remains at b9 of both pieces, and it is the ONE-KEY rule, not the span:
+  - D/1004: Bach's own soprano/alto unison F♯4 in the close;
+  - Gm/1005: the tenor striking the alto's held A3 in the support.
+  The one-key rule is a checker warning (demoted when as a veto it left minor fugue4 uncomposable), so it is a cost.
+
+**Bob, graded, all three released:**
+- D/1004: *"the liveliest bar"* is b9's cadential 6/4 with a prepared 4-3.
+- Dm/1002: the cadence *"the best-written stretch"*.
+- Gm/1005: the cadence *"the best writing in the piece ... each dissonance prepared and resolved"*.
+The close faults of every earlier read (shared keys, a tenor under the bass, two-octave holes, an unplayable spread)
+are gone. His remaining FLAWs are the body's: a runner that changes figure every bar, the inner parts never leading,
+and the opening's low churn (his kept line on D/1004).
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
