@@ -96,7 +96,7 @@ def _carry_mark(*, key: tuple[int, int], part: int, window: PlannedWindow) -> li
     """`line b{bar} w{w} v{part} breath:carry` where the principal CARRIED the breath's approach rhythm in this window:
     its onsets over [P, the landing or the arrival) here are exactly that rhythm's, tiled from P -- the comma's moving
     upper part, the residual's principal, or fill 2's carry switch where a moving upper family's step into its landing
-    would last a felt beat (the BR design's S5.1, S8; the reading `planner.phrase_breath_assert` checks it by)."""
+    would last a felt beat (the BR design's S5.1, S8)."""
     touch = window.breath
     if touch is None:
         return []

@@ -108,13 +108,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `breathing`, the wrap `spun_lines._lines` applies to the families' table; the role table, its filters and veto
     are executor-layer geometry in `realizer/` (`spun_breath*.py`), which the fixed families read in their own
     window steps. `spun_line_span` hands each window the runner window's breath; `spun_lines._window` copies it.
-  - The gesture, ASSERTED after fill 2 (BR.1, the BR design's S7.2): `phrase_breath_assert.py` --
-    `assert_breathed` (the joint landing and release, the landings' members, no re-strike, the step in, motion over
-    P, no felt-beat approach note, no attributed approach dissonance, the carried principal's on-beat notes) --
-    over `phrase_breath_parts.py` (`BreathParts`: each breath's two parts as they SOUND, by each span's joint
-    spelling, and as the door holds them) and `phrase_breath_assert_seat.py` (the seat-recomputing must-rejects:
-    the runner's landing and hold at the planned seat's anchors, the opening rule, the shadow's own seat; the
-    comma's anatomy). Refuses (L030), never repairs.
+  - The gesture is built at source and NOT re-asserted after fill 2: the post-hoc audit (`phrase_breath_assert*.py`,
+    `phrase_breath_parts.py`, ~20 asserts restating the source filters) was deleted 2026-10-07 (survey S4, his
+    answer 8). Whether a planned breath is heard is the breath report's MISSED line (`checker/breath_report.py`).
   - `phrase_breath_ends.py` — the phrase ends the plan states: the device walk's interior closes, block seams at a
     key or runner change and owner-turn hand-overs. The arch states none (BR.1b: one arc, until the variety stage
     plans it an arrival).

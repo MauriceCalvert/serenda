@@ -19,8 +19,9 @@ The phrase breath (stage BR.1, the BR design's S5, S6): every adapter family is 
 (`planner.phrase_breath_line.breathing`), and each principal window carries the `BreathTouch` of fill 1's runner window
 at its key -- the one fact the trace, the gesture's assert and any later stage read; a window holding the landing
 lands there jointly (`PlannedWindow`'s invariant). A comma's lower principal's hold continues its own strike of the
-same pitch into P as one note (critique 2 music m1). The finished door is then refused (L030) wherever a breath's
-gesture breaks the design (`planner.phrase_breath_assert.assert_breathed`, the BR design's S7.2).
+same pitch into P as one note (critique 2 music m1). The gesture is built at source and audited by nothing after
+fill 2: the post-hoc breath asserts were deleted (survey 2026-10-07 S4, his answer 8); whether a planned breath is
+heard is the breath report's MISSED line (`checker.breath_report`).
 """
 from collections.abc import Mapping
 from dataclasses import replace
@@ -32,7 +33,6 @@ from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_breath import BreathTouch
 from common.domain_line_plan import Departure, LinePlan, LinePlanDoor, PlannedWindow, RawNote, Residual, RunnerPlan
-from planner.phrase_breath_assert import assert_breathed
 from planner.phrase_breath_held import continue_hold
 from planner.phrase_breath_line import breathing
 from planner.spun_line_bass import bass_adapter
@@ -179,7 +179,4 @@ def plan_spun_lines(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief)
     full = {part: {**door.get(part, {}), **principal.get(part, {})} for part in sorted(set(door) | set(principal))}
     assert_filled(door=full, figurations=plan.figurations, klass=SEAT_CLASS_PRINCIPAL, harmonic_grid=grid,
                   bar_length=bar_length)
-    stamped: list[FigurationSpec] = stamp_door(figurations=plan.figurations, door=full)
-    assert_breathed(door=full, breaths=() if plan.breath_plan is None else plan.breath_plan.breaths,
-                    figurations=stamped, harmonic_grid=grid, scoring=scoring, metre=brief.metre)
-    return replace(plan, figurations=stamped)
+    return replace(plan, figurations=stamp_door(figurations=plan.figurations, door=full))

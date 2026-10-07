@@ -142,8 +142,8 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   (V -> I into a longer tonic window: the bass lands on the tonic at the arrival and holds, the
   upper part resolves and settles into its own landing a felt beat later, both then release
   together -- one arrival with a settle, not Bach's running-on figure), and the **plain** landing
-  and release on the phrase end's own chord. Built at source by both fills (stage BR.1) and asserted after
-  fill 2 (`planner.phrase_breath_assert`). **Not** an **instrument breath**: `PresenceRest`'s
+  and release on the phrase end's own chord. Built at source by both fills (stage BR.1); its post-fill-2 assert
+  was deleted 2026-10-07, and the breath report's MISSED line says whether it is heard. **Not** an **instrument breath**: `PresenceRest`'s
   cause `breath` (`nvoice_parts.md` §4.7) is ONE part's planned silence for a wind or voice part to
   breathe, its rest the whole event. **Neither** is the relief bar's "the figure breathes"
   (`realizer.spun_elaboration`): an augmented bar in which the runner keeps sounding, slower; no

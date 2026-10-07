@@ -160,8 +160,9 @@ into larger units, and that organisation depends on boundaries.
     (`realizer/spun_approach_grid.py`). Not "the skeleton only": that would make an upper peer's step note a felt beat
     and fire the carry at every upper breath -- more parallel rhythm, not less.
   - Fill 1 builds the runner's part (`planner/phrase_breath_runner.py` and its siblings), fill 2 reads it off its
-    window and lands with it (`realizer/spun_breath.py`, `planner/phrase_breath_line.py`), and
-    `planner/phrase_breath_assert.py` asserts the finished gesture after fill 2 -- refusing (L030), never repairing.
+    window and lands with it (`realizer/spun_breath.py`, `planner/phrase_breath_line.py`). Nothing re-asserts the
+    finished gesture after fill 2 (the audit was deleted 2026-10-07: it restated the source filters); the breath
+    report below lists a planned breath the surface does not sound as MISSED.
 - **Every genre**: the report-mode measurement `checker/breath_report.py` (never a fault tier, never gating) prints
   each piece's longest stretch of continuous motion in seconds at the brief's tempo, every stretch past 30 s with its
   excess, "over 65 s" past the census's ceiling, and any planned breath it does not hear (one `Breath report` line in

@@ -35,9 +35,8 @@ def capped_candidates(onset: SpunOnset, *, frame: RegisterFrame) -> list[int]:
 
 def approach_chord_tones(onset: SpunOnset, cands: list[int]) -> list[int]:
     """BR S7.2 at source (C3 S17): over a phrase breath's approach [P, t) a second-voice note sounding a felt beat or
-    more is one of its window's chord tones -- BR's gesture assert refuses a long approach note off the triad that is
-    dissonant and unprepared (`phrase_breath_assert._approach`); the solve cannot see that judgement, so the long
-    approach note keeps to the chord (prelude_drawn_7 b11 on BR.1b). An empty filter refuses (L030)."""
+    more is one of its window's chord tones -- BR's design: a long approach note off the triad that is dissonant and
+    unprepared is no slowing motion (prelude_drawn_7 b11 on BR.1b). An empty filter refuses (L030)."""
     touch = onset.window.breath
     if touch is None or not touch.breath.approach <= onset.onset < touch.breath.landing:
         return cands

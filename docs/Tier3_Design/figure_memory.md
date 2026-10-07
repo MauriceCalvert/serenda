@@ -2000,19 +2000,11 @@ is bent toward or away from a pedal.
     `realizer/spun_parallel_seat.py`).
   - A comma's lower principal's hold continues its own same-pitch note into P as one note
     (`phrase_breath_held.continue_hold`, in `spun_lines._window`).
-  - After fill 2 the finished door's gesture is ASSERTED, never repaired (`planner/phrase_breath_assert.py`
-    `assert_breathed(*, door, breaths, figurations, harmonic_grid, scoring, metre)`, with
-    `phrase_breath_assert_seat.py` and `phrase_breath_parts.py`; the BR design's S7.2). It reads each breath's two
-    parts as they SOUND (each span's joint spelling, `spun_line_span.span_spelled`, A.0 R33) and as the door holds
-    them, and recomputes the planned seats itself from the figurations -- the runner windows' frames, the opening
-    rule, the shadow's support seat -- never from `BreathTouch`'s record: the joint landing and release, the
-    landings' members, no re-strike into a landing or a hold, the upper part stepping in, motion over P, no runner
-    approach note and no moving upper principal's step note of a felt beat, no attributed approach dissonance (off
-    the window's triad, dissonant from its onset a felt beat summed, unprepared), a carried principal's on-beat notes
-    off the runner's pitch class and its metric class, the runner's landing and hold at the planned seat's anchors,
-    its opening on the window's rule outside a comma, the shadow at its own seat, and the comma's anatomy
-    (2 -> 7 -> 1 over the held dominant root, the leading tone rising a semitone, no held tonic after a thinning
-    comma's arrival). Its call site is `spun_lines.plan_spun_lines`, after the principal door's `assert_filled`.
+  - After fill 2 the finished door's gesture is NOT re-asserted: the post-hoc audit (`phrase_breath_assert.py`,
+    `phrase_breath_assert_seat.py`, `phrase_breath_parts.py`, the BR design's S7.2, ~20 asserts restating the
+    source filters) was DELETED 2026-10-07 (survey_2026-10-07_constraints S4, his answer 8). The gesture is built
+    at source by the filters above; whether a planned breath is heard is the breath report's MISSED line
+    (`checker/breath_report.py`).
 
 ## 5 · Echo
 
