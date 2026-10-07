@@ -14,6 +14,33 @@ maintained. Re-run the sweep rather than trusting it once the tree has moved on.
 far: the six Tier-1 doc-status repairs (2026-09-14); the prune of 14 dead items and this
 file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-09-15).
 
+## Gather the generators' COST terms into one unit (operator, 2026-10-07: "note this 'gathering' as a todo for later")
+
+Follows the out-of-the-rut rulings (CLAUDE.md § *Out of the rut*): every checker WARNING is a cost in a generator's
+search. Which faults are HARD is already one reader, `checker/fault_cost.py`. Each generator still prices its soft
+terms in a scale of its own:
+- the spun solve's 65536^k tiers, which act like vetoes (survey_2026-10-07 § 3 item 4);
+- the weave's rank keys;
+- the toccata's units (`planner/support_inner.head_cost`, `realizer/support_beats`).
+So a parallel fifth weighs differently in each.
+
+**The proposal** (designed when the second generator converts -- the walk, then the weave -- so two real users
+shape it):
+- **one cost UNIT**, "one checker warning";
+- **one shared module beside `fault_cost`** for the terms more than one generator needs, each stating its corpus
+  basis:
+  - an inner part under the bass, one unit a beat (toccata S6f.6);
+  - an inner leap beyond a fourth (Bach 44/47 within it, S6f);
+  - a note above the planning ceiling;
+  - a crossing between one player's parts (L004 as amended);
+- **a catalogue** listing every cost term in the engine, with its weight, where it is used and its basis, so a term
+  added "because Bob named one bar" shows up on review.
+
+**Leave local** the technique-specific terms: the toccata runner's hollow dominant and the walk's re-strike.
+
+**The guard:** a weight is the unit or a corpus measurement, never tuned by ear to make one fault vanish. A central
+knob table is whack-a-mole by another name.
+
 ## FRAGEN episodes for the TWO-VOICE genres (inventions, duetto) -- a second integration (operator, 2026-10-05)
 
 The FRAGEN-chain episodes (prototype `serenda-wt\nvoice-remaining\output\fortspinnung\proto\fragen_proto*.py`; his
