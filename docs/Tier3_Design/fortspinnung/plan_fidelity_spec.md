@@ -1618,3 +1618,43 @@ C 24 moved by one breath each (the clipped note restored, the next carrier clipp
 pitch moved); sinfonia 1-8 compose clean; 0 compose errors; the pre-existing C 12 / C 20 seed refusals. An
 error-prevention fix (E010), not an improvement screened by E011: on the S34 surface it is the difference between
 an error and none. No Bob read: a breath moved by a note is no judgement for the ear.
+
+## 34b. The weave's sub-gates RANK at the block standard (2026-10-07; ruling (b), after S34's overshoot)
+
+**Design.** S34's mechanism, with the relaxed kinds a COST instead of free. `weave_gate.table_tier` gives an abstract
+table entry a tier -- 0 strict-clean, 1 clean only with the relaxed kinds admitted (the block standard off a
+cadence), None refused -- and every table lists tier 0 before tier 1 (orbit, dovetail, both march-model tables,
+stretto delays, transposition levels); the answer repair searches none / one-note at the strict standard before either
+at the block standard, so every level the strict table certified keeps the repair it had. `added_tier` does the same
+for an in-situ tone by the faults it ADDS to its block under the plan's cadences (`WeaveComplex.cadences`, from the
+stamps): `_lawful` yields its strict-clean dwells first and the costlier after; `weave_free._held` and
+`weave_stamp_chord._first_clean` return the first strict-clean tone, else the first costlier one. Material the strict
+gates chose is still chosen first; the relaxed kinds are the backstop that keeps a station placeable.
+
+**Registered prediction (the census against `base_cs`).** The walk stays short: Unplaceable proofs and refused
+substitutes well under the baseline's (proofs at most a quarter: <= 9 / 50 / 93 for fugue4 / organ trio / trio
+sonata). The relaxed kinds fall back from S34's: masked resolution per 100 notes under Bach's 1.92 in every genre,
+exposed 2nd over a sustain at most twice the baseline's (0.17 / 0.11 / 0.17). Invention byte-identical; 0 compose
+errors; the four FORM refusals and invention C 3 as before. Then Bob grades a few seeds (BLOCKER / FLAW / TASTE).
+Hard stops: an error; the masked rate over Bach's; a BLOCKER class absent from the baseline's reads.
+
+**S34b result: REFUTED by Bob; abandoned after the second attempt (way_of_working, Hard stops); code reverted.**
+Census (`output/fragen/s34b`): the walk stays collapsed (refused substitutes median 0, Unplaceable proofs 3 / 1 / 5,
+the drawn subject plays in 40 of 54), 0 compose errors, invention identical -- but ranking barely moved the relaxed
+kinds (masked 4.81 / 4.24 / 3.26 per 100 notes against S34's 5.50 / 4.44 / 3.65; exposed 2nd over a sustain 1.12 /
+1.26 / 1.03 against the baseline's 0.17 / 0.11 / 0.17). Ranking cannot steer where the material itself carries them:
+R4 holds a station to its one planned level, and a subject whose complex holds a masked resolution or exposed second
+at that level has no cleaner alternative there -- before S34 it was REFUSED and the walk drew the next subject.
+
+Bob, blind and graded, on the three riskiest (fugue4 C 6, organ trio C 16, trio sonata C 16 -- the last two one weave
+on two consorts): BLOCKERs 1 / 1 / 2. Two are NEW classes and S34's own: the flutes grinding in unprepared seconds
+struck together for three bars (trio sonata bars 17-19: the exposed seconds the relaxed sub-gates now admit), and an
+outer-voice augmented fifth held two beats and never resolved (fugue4 bar 23: an unprepared dissonance). The third,
+a two-beat silence in every part (bar 28 of seed 16), is INHERITED -- see S36.
+
+**What it established.** The weave's strict sub-gates are not a starvation to soften: they are the SELECTOR that
+keeps these BLOCKERs out, by refusing the subject that would write them. On the re-swept library the walk they cause
+is short (fugue4 median 3 refusals, baseline) and S33 runs it on the machine's workers, so the survey's S3 item 1 is
+answered: keep them strict. (The block and final gates keep S20's relaxation off a cadence, which Bob has not
+named.) The survey's premise -- fugue4 weaving 2-3 of ~37 subjects -- is not this library's: in `base_cs` fugue4
+plays its drawn subject or one of the next three.
