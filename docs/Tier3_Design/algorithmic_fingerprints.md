@@ -2597,8 +2597,8 @@ was published on 2026-09-20 with `deploy_exchange: []`. Two refusals stood betwe
   record of the pre-#0496 piece until item 33 lands, and republishing it then is the operator's call.
 
 **Cross-reference, 2026-10-02 -- item 33's key plan designed, measured and STOPPED for his decision** (lane D,
-`docs/Tier3_Design/key_plan.md`, two critique rounds; no engine code changed; the ruler is
-`tools/key_stays_ruler.py`).
+`docs/Tier3_Design/key_plan.md`, two critique rounds; no engine code changed; the ruler was
+`tools/key_stays_ruler.py`, deleted 2026-10-07 with the abandoned plan's other residue).
 - **The fault, on a stated ruler.** Our PLANNED development keys (`.trace` `L1 KeyJourney`, 12 inventions and 12
   duetti, seeds 1000-1011): interior areas p50 10 / 13 bars, max 14 / 19, two per piece. Bach's held key areas
   (`tKeyArea` read as `panel_layout` reads it) in his 4/4 inventions: p50 4, p90 8, three per movement. The

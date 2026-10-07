@@ -422,7 +422,8 @@ harness `dryrun_FX.py`; output `D:\q1\kp_fx\FX.tsv`.
   x3). Each was re-composed owing NO exchange and still refused, so the wall is not the exchange: it is the walk
   packed into Bach-length areas itself -- PK's own residue (the walk drawn before the packing), which FX left alone.
 - **Disposition:** the key plan is abandoned, not paused. Nothing of Root 1, Q2, A, A', PK or FX is in the engine;
-  the ruler (`tools/key_stays_ruler.py`) stays. The length gap (our development areas p50 10 / 13 bars against
+  the ruler (`tools/key_stays_ruler.py`) stayed until 2026-10-07, then was DELETED with his approval
+  (`workflow/survey_2026-10-07_constraints.md` § 4: no reader; git history keeps it). The length gap (our development areas p50 10 / 13 bars against
   Bach's 4) is the recorded residue; the corpus finding above (what a short Bach area holds) is where any future
   design would have to start, on a new basis only.
 
