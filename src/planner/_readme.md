@@ -36,13 +36,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   - `spun_lines.py` — FILL 2, the principal (`plan_spun_lines`), called by `driver.compose` right after
     `attach_register_plan`, by the plan mirror's `lines` stage and by the figure-memory reporter: G, today's
     ranker line restated at plan time per onset (`spun_line_span.py`, over the families' adapters
-    `spun_line_families.py`), then L, an exact solve that departs from G only to cure metric-parallel members
-    (`spun_line_solve.py`, judging the sounding surface with `spun_line_spelling.py`'s facts). It refuses a spun
+    `spun_line_families.py`). G's line is the principal (the L line kernel was DELETED 2026-10-07 (survey_2026-10-07_constraints S4, his answer 8): it made ONE departure in the whole Q1 (prelude_F_14 b9, curing one metric_parallels WARNING), far under E011's 2%). It refuses a spun
     span with no `root_pin` or no `spun_cell` (#0381's guard). Since stage M1w (figure_memory.md S4.2 "M1w") a
     dialogue span's peer is SOLVED once before G walks it, and G walks the solved note first (so is a leaping-bass
     span under a drawn Bach bar, design C, its `seesaw` tier pricing a rocking bass):
     - `spun_line_chain.py` — the chains of known successors, solved last-first; G's order bound per span
-      (`bind_solved`) and the layers marked for L's solved-line units (`mark_solved`).
+      (`bind_solved`).
     - `spun_line_problem.py` — one span's solve assembled: onsets, facts, candidates, pinned picks, the close.
     - `spun_line_skeleton.py` — the exact lexicographic solve over one span (forward pass, close, backtrack, the
       unpruned re-run, L030).
@@ -80,13 +79,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
     `plan_episode_lines` stores one door per episode (`FormalPlan.episode_lines`). It returns a WOVEN plan
     (`is_woven`) and a plan with no episode unchanged.
   - `spun_line_door.py` — the door's stamp and completeness, stated once for both fills.
-  - The LINE KERNEL, part-agnostic (no `FigurationSpec`, no `realizer.spun_*` import; M3 reuses it):
-    `line_kernel.py` (the family contract, G and the ordinal), `line_kernel_types.py` (the closed protection set,
-    `Place`, `Spelling`), `line_kernel_solve.py` (L's Viterbi) over its segment (`line_kernel_segment.py`,
-    `line_kernel_windows.py`, `line_kernel_view.py`, `line_kernel_edge.py`; one part's own units, items 10-12 and
-    M1w's `licence` and `apex_leap`, in `line_kernel_part_units.py`), the new predicates
-    (`line_kernel_predicates.py`), the members and provenance (`line_kernel_members.py`, `line_kernel_cures.py`,
-    `line_kernel_probe.py`) and the final assert (`line_kernel_assert.py`).
+  - The LINE KERNEL, part-agnostic (no `FigurationSpec`, no `realizer.spun_*` import): `line_kernel.py` (the
+    family contract and G's walk) and `line_kernel_types.py` (`Place`). L, its Viterbi and its ten modules, and
+    `spun_line_solve.py` / `spun_line_spelling.py` were deleted 2026-10-07 (survey S4, his answer 8).
   - `handoff_mark_draw.py` — the trio's hand-off marks drawn from its formation's Bach shares (ruling (B), T1d.2e):
     only `entry` is drawn on the woven Form, stamping the turn and planning a `PresenceRest` (the incoming owner
     silent the beat before its turn); `echo` is reported, `yield` not realisable at an entry turn.

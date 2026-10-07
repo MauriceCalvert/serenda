@@ -9,8 +9,8 @@ refuses one with a principal window in it: fill 2 runs once, on fill 1's door.
 
 The principal is planned in TIME ORDER, span by span over the whole piece (S4.2 "One chain in time"): G for every
 family first (`spun_line_span.span_line`), each span's seeds G's own previous close in natural pitches (`span_seeds`,
-S4.2 change 2), every family's D013 veto seeded across every spun seam (S4.2 change 3); then L, priced, one solve per
-segment (`spun_line_solve`), on each span's G surface as the render's speller sounds it (A.0 R33).
+S4.2 change 2), every family's D013 veto seeded across every spun seam (S4.2 change 3). (L, the priced solve over
+G's segments, was deleted 2026-10-07: survey_2026-10-07_constraints S4, his answer 8.)
 
 #0381's guard lives here (P7): a spun span with no `root_pin` or no `spun_cell` is refused (L030), because the
 per-window root pin (`spun_request.window_root_pin`) returns None on a None rule without a word.
@@ -32,11 +32,11 @@ from common.constants_figuration import (FIGURE_FAMILY_CORUN, FIGURE_FAMILY_DIAL
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER
 from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from common.domain_breath import BreathTouch
-from common.domain_line_plan import Departure, LinePlan, LinePlanDoor, PlannedWindow, RawNote, Residual, RunnerPlan
+from common.domain_line_plan import LinePlan, LinePlanDoor, PlannedWindow, RawNote, RunnerPlan
 from planner.phrase_breath_held import continue_hold
 from planner.phrase_breath_line import breathing
 from planner.spun_line_bass import bass_adapter
-from planner.spun_line_chain import bind_solved, mark_solved, solve_alone, solve_chain
+from planner.spun_line_chain import bind_solved, solve_alone, solve_chain
 from planner.spun_corun_fill import plan_turn
 from planner.spun_corun_plan import turn_marks
 from planner.spun_line_door import assert_filled, stamp_door
@@ -44,7 +44,6 @@ from planner.spun_line_families import families
 from planner.spun_line_peer import peer_adapter
 from planner.spun_line_planned import planned_successors
 from planner.spun_line_problem import Solved
-from planner.spun_line_solve import Planned, plan_segment, segments
 from planner.spun_line_span import Sounded, SpanLine, sounded_runners, span_line, span_seeds
 from register.span_frame import texture_of
 
@@ -72,10 +71,9 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
     span, its close open (`solve_alone`), opening on the rock its earlier notes leave (`spun_line_ahead.rock_seed`).
     A CO-RUN turn is SOLVED once, at its first span (`spun_corun_fill.plan_turn`: its member's shape solved over the
     whole turn, A3b.3), and every span of it reads its solved, L-fixed line (`_corun_line`)."""
-    grid = plan.harmonic_grid
     drawn: bool = any(f.leapbass_grammar is not None for f in plan.figurations)
-    walks = breathing(table=families(grid=grid, peer=peer_adapter(grid=grid, frame=plan.register_frame),
-                                     drawn_bass=bass_adapter(grid=grid) if drawn else None))
+    walks = breathing(table=families(peer=peer_adapter(frame=plan.register_frame),
+                                     drawn_bass=bass_adapter() if drawn else None))
     ordered: list[FigurationSpec] = sorted(plan.figurations, key=lambda f: f.start_bar)
     ctx = {"plan": plan, "scoring": scoring, "metre": metre, "sounded": sounded}
     lines: dict[int, SpanLine] = {}
@@ -97,9 +95,7 @@ def _lines(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int],
             solved[spec.start_bar] = solve_alone(spec=spec, seeds=seeds, walk=walk, **ctx)
         mine: Solved | None = solved.get(spec.start_bar)
         line = span_line(spec=spec, scoring=scoring, plan=plan, metre=metre, sounded=sounded, seeds=seeds,
-                                   walk=walk if mine is None else bind_solved(walk=walk, solved=mine))
-        if mine is not None:
-            line = mark_solved(line=line)
+                         walk=walk if mine is None else bind_solved(walk=walk, solved=mine))
         sounded.setdefault(line.part, {}).update(line.notes)
         lines[spec.start_bar] = line
     return lines
@@ -118,8 +114,7 @@ def _corun_line(*, ordered: list[FigurationSpec], k: int, done: dict[int, SpanLi
     return done[spec.start_bar]
 
 
-def _window(*, line: SpanLine, key: tuple[int, int], notes: tuple[RawNote, ...], departures: tuple[Departure, ...],
-            residuals: tuple[Residual, ...], breath: BreathTouch | None,
+def _window(*, line: SpanLine, key: tuple[int, int], notes: tuple[RawNote, ...], breath: BreathTouch | None,
             mark: tuple[RunnerPlan, str] | None) -> PlannedWindow:
     """The principal's window at *key*, carrying fill 1's *breath* there; at a comma the LOWER principal's hold,
     struck at P, continues its own note sounding the same pitch into P (`phrase_breath_held.continue_hold`)."""
@@ -130,31 +125,24 @@ def _window(*, line: SpanLine, key: tuple[int, int], notes: tuple[RawNote, ...],
         klass=SEAT_CLASS_PRINCIPAL, role=line.role, win_start=start, win_end=end,
         notes=continue_hold(ordered, breath.breath.approach) if holds else ordered, runner=None,
         line=LinePlan(family=line.family, solver="greedy" if line.fixed else "planned",
-                      departures=departures, residuals=residuals, statement=None if mark is None else mark[0],
-                      corun=None if mark is None else mark[1]), breath=breath)
+                      statement=None if mark is None else mark[0], corun=None if mark is None else mark[1]),
+        breath=breath)
 
 
 def _principals(*, plan: FormalPlan, scoring: Scoring, metre: tuple[int, int], door: LinePlanDoor,
                 planned: Mapping[int, Mapping[int, int]], seed: int) -> dict[int, dict[tuple[int, int], PlannedWindow]]:
-    """Every principal window: each segment's L over G (a fixed family's G stands)."""
+    """Every principal window: each span's G."""
     sounded = sounded_runners(door)
     marks: dict[tuple[int, int], tuple[RunnerPlan, str]] = {}
     lines: dict[int, SpanLine] = _lines(plan=plan, scoring=scoring, metre=metre, sounded=sounded, planned=planned,
                                         seed=seed, marks=marks)
-    planned: dict[int, Planned] = {bar: (dict(line.notes), {}, {}) for bar, line in lines.items()}
-    for run in segments(figurations=plan.figurations, lines=lines):
-        solved: list[Planned] = plan_segment(run=run, sounded=sounded, metre=metre, grid=plan.harmonic_grid)
-        planned.update((spec.start_bar, span) for (spec, _line), span in zip(run, solved))
     out: dict[int, dict[tuple[int, int], PlannedWindow]] = {}
-    for bar, (notes, departs, left) in planned.items():
-        line = lines[bar]
+    for line in lines.values():
         out.setdefault(line.part, {}).update({key: _window(line=line, key=key, notes=found,
-                                                           departures=departs.get(key, ()),
-                                                           residuals=left.get(key, ()),
                                                            breath=door[line.texture.runner][key].breath,
                                                            mark=marks.get(key) if line.family == FIGURE_FAMILY_CORUN
                                                            else None)
-                                              for key, found in notes.items()})
+                                              for key, found in line.notes.items()})
     return out
 
 

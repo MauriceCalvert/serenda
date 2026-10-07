@@ -67,7 +67,7 @@ def spun_span_notes(
         f"realize_plan.vm_figure_bars and realize_spun_delegate._LABELS have drifted -- "
         f"they must name the same set, or the VM claims a span it cannot render.")
     emit = render_spun_span(
-        spec=spec, scoring=scoring, metre=metre, harmonic_grid=harmonic_grid, tracer=tracer,
+        spec=spec, scoring=scoring, harmonic_grid=harmonic_grid, tracer=tracer,
         label=_RUNNER_ALONE_LABEL if spec.texture.runner_alone else _LABELS[family])
     return SpunEmit(notes=_keyed(spec=spec, notes=emit.notes), lines=emit.lines)
 

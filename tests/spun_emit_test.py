@@ -19,7 +19,7 @@ import pytest
 
 from common.constants_texture import SEAT_CLASS_PRINCIPAL, SEAT_CLASS_RUNNER, SEAT_ROLE_COMPANION, SEAT_ROLE_RUNNER
 from common.domain import FigurationSpec, GestureCell, Scoring
-from common.domain_line_plan import Departure, LinePlan, LinePlanDoor, MemberRef, PlannedWindow, RawNote, RunnerPlan
+from common.domain_line_plan import LinePlan, LinePlanDoor, PlannedWindow, RawNote, RunnerPlan
 from common.testing.dto_builders import a_figuration_spec, a_grid, a_slot, a_textured, a_variant
 from common.testing.scoring_builders import a_keyboard_scoring
 from realizer.realize_authored import authored_plan
@@ -44,10 +44,7 @@ _RUNNER_NOTES: dict[int, tuple[RawNote, ...]] = {
 _PRINCIPAL_NOTES: dict[int, tuple[RawNote, ...]] = {
     1: ((Fraction(0), _H, 48, 1), (_H, _H, 52, 3)),
     2: ((Fraction(1), _H, 55, 5), (Fraction(3, 2), _H, 48, 1))}
-_DEPARTED = LinePlan(family="spun_dialogue", solver="planned", residuals=(), departures=(Departure(
-    onset=_H, reference_midi=50, planned_midi=52,
-    cures=(MemberRef(onset=_H, voices=(0, 1), pitches=(74, 50, 76, 52)),)),))
-_STANDS = LinePlan(family="spun_dialogue", solver="planned", departures=(), residuals=())
+_PLANNED = LinePlan(family="spun_dialogue", solver="planned")
 
 
 def _runner(bar: int) -> PlannedWindow:
@@ -61,7 +58,7 @@ def _runner(bar: int) -> PlannedWindow:
 def _principal(bar: int) -> PlannedWindow:
     return PlannedWindow(klass=SEAT_CLASS_PRINCIPAL, role=SEAT_ROLE_COMPANION, win_start=Fraction(bar - 1),
                          win_end=Fraction(bar), notes=_PRINCIPAL_NOTES[bar], runner=None,
-                         line=_DEPARTED if bar == 1 else _STANDS)
+                         line=_PLANNED)
 
 
 def _door(*, alone: bool = False) -> dict[int, dict[tuple[int, int], PlannedWindow]]:
@@ -87,7 +84,7 @@ class _Lines(NullTracer):
 
 
 def _emit(spec: FigurationSpec, tracer: NullTracer | None = None):
-    return render_spun_span(spec=spec, scoring=_SCORING, metre=_METRE, harmonic_grid=_GRID, label="SpunDialogue",
+    return render_spun_span(spec=spec, scoring=_SCORING, harmonic_grid=_GRID, label="SpunDialogue",
                             tracer=tracer or NullTracer())
 
 
@@ -99,7 +96,7 @@ def check_the_render_sounds_its_spans_planned_windows_and_states_their_lines() -
                       for o, _d, m, _g in held[bar]), key=lambda n: (n[0], n[1]))
     assert [(n.onset, n.voice, n.pitch) for n in emit.notes] == planned, "the span's windows, bar 3's excluded"
     in_span = {part: {key: w for key, w in held.items() if key[0] < 3} for part, held in door.items()}
-    assert emit.lines == plan_lines(windows=in_span, metre=_METRE) and len(emit.lines) == 3, emit.lines
+    assert emit.lines == plan_lines(windows=in_span) and len(emit.lines) == 2, emit.lines
     assert len(tracer.lines) == 1 and tracer.lines[0].startswith("L2s SpunDialogue bars 1-2 in C: cell (1, 1, -1)")
     assert tracer.lines[0].endswith("figure v0 over v1)"), tracer.lines[0]
 

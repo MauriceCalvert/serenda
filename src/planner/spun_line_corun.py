@@ -23,9 +23,8 @@ from fractions import Fraction
 from functools import partial
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain import HarmonicGrid
 from planner.spun_line_families import SpunAdapter
-from planner.spun_line_peer import LineState, line_advance, line_start, local_key, solved_prefix
+from planner.spun_line_peer import LineState, line_advance, line_start, local_key
 from planner.spun_line_profile import TURN_FREE, TURN_LEAP, LineProfile
 from planner.spun_line_tiers import PEER_MAX_STEP
 from realizer.spun_request import SpunOnset, SpunWindow
@@ -115,12 +114,11 @@ def corun_profile(*, literal: CoRunLiteral) -> LineProfile:
                        rocks=False, chordal_free=literal.outline)
 
 
-def corun_adapter(*, grid: HarmonicGrid, literal: CoRunLiteral) -> SpunAdapter:
+def corun_adapter(*, literal: CoRunLiteral) -> SpunAdapter:
     """The co-run's adapter before its turn is solved: its order is bound per span (`spun_line_chain.bind_solved`)."""
     return SpunAdapter(onsets_of=partial(_window_onsets, literal=literal), onset_at=sustained_onset,
                        cands=partial(band_candidates, literal=literal), order=_unsolved, begin=line_start,
-                       step=line_advance, prefix=solved_prefix, neutral=LineState(prev_pos=None), seeded=True,
-                       grid=grid, profile=corun_profile(literal=literal))
+                       step=line_advance, seeded=True, profile=corun_profile(literal=literal))
 
 
 def _window_onsets(window: SpunWindow, *, literal: CoRunLiteral) -> list[Fraction]:

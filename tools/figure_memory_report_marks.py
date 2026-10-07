@@ -8,12 +8,11 @@ figure_memory.md S7.2, S7.4 item 10, S5, S4.3; A.0 R20, R27), read off the plan 
             the leaping bass has no approach key, so only the device-schedule preludes and 006 count any (S4.2).
   echo      each hand-off (an owner turn whose owner is not the previous turn's) and those marked `echo` (R27: cell
             identity, stamped by `planner.echo_stamp`; reported, never forced).
-  line      L's provenance per piece (S4.3, S7.5): principal windows by solver, departures, the members they cure,
-            and residuals by the protection that blocked their cure.
+
+(The `line` column, L's departures and residuals, went with L: deleted 2026-10-07.)
 """
 from __future__ import annotations
 
-from collections import Counter
 
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
@@ -49,12 +48,3 @@ def echo(ctx: PlanContext) -> dict[str, object]:
     marked = [t.start for t in handoffs if HANDOFF_MARK_ECHO in t.mark]
     return {"handoffs": len(handoffs), "echo": len(marked), "echo_bars": marked}
 
-
-def line(ctx: PlanContext) -> dict[str, object]:
-    """L's departures, cures and residuals over the door's principal windows."""
-    plans = [w.line for held in ctx.door.values() for w in held.values() if w.line is not None]
-    blocked = Counter(r.blocked_by for p in plans for r in p.residuals)
-    return {"windows": dict(sorted(Counter(p.solver for p in plans).items())),
-            "departures": sum(len(p.departures) for p in plans),
-            "cures": sum(len(d.cures) for p in plans for d in p.departures),
-            "residuals": sum(blocked.values()), "blocked_by": dict(sorted(blocked.items()))}

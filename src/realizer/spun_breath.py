@@ -16,7 +16,6 @@ first segment are kept; then each segment (`realizer.spun_breath_segments`) cont
 Each role records its place in its segment's onsets (first, last, the one before last: the segment spans windows, so
 these are the segment's, not the window's). `breath_onset` sets a role onset's context: it sounds to its role's end,
 the #0333 approach lean void (the breath wins the bar); a hold or a landing is strong and states the root below.
-`BreathRole.fixed` names the breath's fixed points L may not move (`planner.phrase_breath_held.held_layers`).
 """
 from __future__ import annotations
 
@@ -51,14 +50,6 @@ class BreathRole:
     last: bool
     penult: bool
     chord: bool
-
-    @property
-    def fixed(self) -> bool:
-        """A breath's fixed point, held for L: a landing, a hold, the thinning comma's resolution, a carry's last
-        onset where it must be the leading tone or a step into the landing, and the note before the leading tone."""
-        seg: Segment = self.segment
-        return self.kind != BREATH_ROLE_CARRY or (self.first and seg.opens_on_tonic) or (
-            self.last and seg.last is not None) or (self.penult and seg.last == BREATH_LAST_LEADING_TONE)
 
     @property
     def reaches_leading_tone(self) -> bool:

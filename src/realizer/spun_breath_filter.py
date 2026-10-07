@@ -1,6 +1,6 @@
 """The CANDIDATE FILTERS of a phrase breath's roles (stage BR, the BR design's S5.3): what a principal onset with a
 role (`realizer.spun_breath.BreathRole`) may sound, applied AT SOURCE to its family's own candidates and order -- the
-same filter on both, a stable selection keeping the family's order, so L's order invariant holds.
+same filter on both, a stable selection keeping the family's order.
 
 - a HOLD: the dominant's root;
 - a LANDING: its member -- the lower part the root; the upper the tonic at a full comma, W's third at the thinning

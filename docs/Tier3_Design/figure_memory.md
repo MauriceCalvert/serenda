@@ -1615,6 +1615,12 @@ the specification stays as the record.]
 
 ### 4.3 L, the planned line (peer, held support, leaping bass)
 
+> **DELETED 2026-10-07** (survey_2026-10-07_constraints S4, his answer 8): L made ONE departure in the whole Q1
+> (prelude_F_14 b9, curing one metric_parallels WARNING), far under E011's 2%. `planner/line_kernel_{solve,cures,edge,members,probe,segment,
+> windows,view,assert,part_units,predicates}.py`, `spun_line_solve.py`, `spun_line_spelling.py`, `Departure`,
+> `Residual` and `MemberRef` are gone, with the adapters' protection keys, the trace's departure lines and the
+> breath's held layers. G's line (S4.2) is the principal. This section is the design record of what L was.
+
 **Verdict.** L is one exact Viterbi per segment over G's shared onsets.
 - Its objective is lexicographic: class members, then departures from G, then the rankers' own order.
 - It may carry a fault instance only where G carries that same instance.

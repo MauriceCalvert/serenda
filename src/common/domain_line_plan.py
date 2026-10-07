@@ -9,9 +9,8 @@ part's memory is its own line in time order and follows it across a carrier swap
 stamps it and asserts each fill complete. `RawNote` has its one home here (L017). A window a phrase breath touches
 carries the breath's `BreathTouch` (stage BR.1, `common.domain_breath`) and, holding its landing, lands there jointly.
 
-The closed sets the types assert are cross-module vocabulary and live in `common.constants_texture`: the principal's
-solvers (`LINE_SOLVERS`) and what a residual's `blocked_by` names (`LINE_BLOCKS`: S4.3's protections bracketed by the
-kernel's own blockers).
+The closed set the types assert is cross-module vocabulary and lives in `common.constants_texture`: the principal's
+solvers (`LINE_SOLVERS`).
 """
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -21,7 +20,6 @@ from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_COR
 from common.constants_piece import MIDI_DATA_MAX, MIDI_DATA_MIN
 from common.domain_breath import BreathTouch
 from common.constants_texture import (
-    LINE_BLOCKS,
     LINE_SOLVERS,
     SEAT_CLASS_PRINCIPAL,
     SEAT_CLASS_RUNNER,
@@ -41,55 +39,12 @@ def _midi(*pitches: int) -> bool:
 
 
 @dataclass(frozen=True)
-class MemberRef:
-    """One `metric_parallels` member as plain data: the checker's address (the onset it is reported at, the voice
-    pair) and its four SOUNDING pitches `(a1, b1, a2, b2)`, the arguments of `is_metric_parallel_pair` -- L judges
-    the sounding surface (figure_memory.md A.0 R33), so they are the pitches the checker's FAULTS line spells."""
-    onset: Fraction
-    voices: tuple[int, int]
-    pitches: tuple[int, int, int, int]
-
-    def __post_init__(self) -> None:
-        assert len(self.voices) == 2 and len(set(self.voices)) == 2 and min(self.voices) >= 0 and len(
-            self.pitches) == 4 and _midi(*self.pitches), f"member {self}: two distinct voices and four MIDI pitches"
-
-
-@dataclass(frozen=True)
-class Residual:
-    """A member L left uncured, and the first protection, in `LINE_BLOCKS`' order (S4.3's, bracketed by the
-    kernel's own blockers), by which every cure is excluded."""
-    member: MemberRef
-    blocked_by: str
-
-    def __post_init__(self) -> None:
-        assert self.blocked_by in LINE_BLOCKS, (
-            f"residual {self.member}: blocked_by {self.blocked_by!r} is not one of {LINE_BLOCKS}")
-
-
-@dataclass(frozen=True)
-class Departure:
-    """One onset where L's note differs from G's, with the members its run of departures cures: G's note as it
-    sounds in G's span (`reference_midi`) and L's (`planned_midi`, the window's note, which a departure sounds
-    natural: it is spelling-neutral, figure_memory.md A.0 R33)."""
-    onset: Fraction
-    reference_midi: int
-    planned_midi: int
-    cures: tuple[MemberRef, ...]
-
-    def __post_init__(self) -> None:
-        assert _midi(self.reference_midi, self.planned_midi) and self.reference_midi != self.planned_midi, (
-            f"departure at {self.onset}: G {self.reference_midi} and L {self.planned_midi} are two distinct MIDI notes")
-
-
-@dataclass(frozen=True)
 class LinePlan:
-    """The principal's provenance: whose ranker G is, which solver, and L's departures and residuals; on a CO-RUN
-    window (A3b, design S3.8) its `statement` (its statements at the register seat, as a runner window records its own)
-    and `corun` (the bar's class and the turn's choice: its derivation, any tie drawn among, every veto)."""
+    """The principal's provenance: whose ranker G is and which solver; on a CO-RUN window (A3b, design S3.8) its
+    `statement` (its statements at the register seat, as a runner window records its own) and `corun` (the bar's class
+    and the turn's choice: its derivation, any tie drawn among, every veto)."""
     family: str
     solver: str
-    departures: tuple[Departure, ...]
-    residuals: tuple[Residual, ...]
     statement: "RunnerPlan | None" = None
     corun: str | None = None
 
@@ -97,8 +52,6 @@ class LinePlan:
         assert self.family in SPUN_FIGURE_FAMILIES and self.solver in LINE_SOLVERS, (
             f"line plan: family {self.family!r} / solver {self.solver!r} outside {sorted(SPUN_FIGURE_FAMILIES)} / "
             f"{sorted(LINE_SOLVERS)}")
-        assert self.solver == "planned" or not (self.departures or self.residuals), (
-            f"a greedy {self.family} window is G's own line: it has no departure and no residual")
         assert (self.statement is None) == (self.corun is None) == (self.family != FIGURE_FAMILY_CORUN), (
             f"line plan ({self.family}): a co-run window carries its statement and its choice, and no other does")
 
@@ -152,9 +105,6 @@ class PlannedWindow:
             n[0] for n in self.notes), f"{tag}: a positive window holding onset-ordered notes, got {self.notes}"
         assert all(self.win_start <= o < self.win_end and d > 0 and _midi(m) and 1 <= g <= DIATONIC_DEGREE_COUNT
                    for o, d, m, g in self.notes), f"{tag}: a note outside the window, or no note: {self.notes}"
-        sounding: dict[Fraction, int] = {o: m for o, _d, m, _g in self.notes}
-        assert self.line is None or all(sounding.get(d.onset) == d.planned_midi for d in self.line.departures), (
-            f"{tag}: a departure names no planned note of its window: {self.line}")
         assert self.breath is None or not self.win_start <= self.breath.breath.landing < self.win_end or (
             self.breath.landed(onset=self.notes[-1][0], end=self.notes[-1][0] + self.notes[-1][1],
                                held=self.role == SEAT_ROLE_HELD)), (

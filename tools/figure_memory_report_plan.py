@@ -77,7 +77,7 @@ def plan_context(c: Composed) -> PlanContext:
     off = {b: (t.family, family.get(b)) for b, t in c.probe.traced.items() if family.get(b) != t.family}
     assert not off, f"{c.folder}: traced families disagree with the plan's spans (bar: traced, plan): {off}"
     door = door_of(read.plan)
-    want, got = list(plan_lines(windows=door, metre=c.metre)), traced_door_lines(c.trace)
+    want, got = list(plan_lines(windows=door)), traced_door_lines(c.trace)
     assert want == got, (
         f"{c.folder}: the mirror's door states {len(want)} trace lines, the compose traced "
         f"{len(got)}; first difference {next((p for p in zip(want, got) if p[0] != p[1]), (want[len(got):], got[len(want):]))}"

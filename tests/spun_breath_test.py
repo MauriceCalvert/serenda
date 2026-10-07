@@ -5,7 +5,7 @@
   to the release; the family's onsets over P dropped;
 - a thinning comma's upper principal: the approach rhythm tiled from P, its last the leading tone, the one before it
   the leading tone's approach, the resolution at the arrival, the continuation, the landing -- the roles placed
-  per segment across the two windows, each a fixed point for L but the carry's middle notes;
+  per segment across the two windows;
 - a held family lands on its own last strike at or before the landing (W's start where it has none), its later
   strikes dropped;
 - a moving upper family: its own onsets with the last a carried step -- or, where that step would be a felt beat on a
@@ -61,8 +61,6 @@ def check_a_thinning_commas_upper_principal_carries_resolves_and_lands() -> None
     assert lt.last and lt.reaches_leading_tone and lt.end == _F(5, 4) and before_lt.penult and not middle.penult
     resolution, step, land = after.roles[_F(5, 4)], after.roles[_F(23, 16)], after.roles[_F(3, 2)]
     assert resolution.first and resolution.segment.opens_on_tonic and step.last and land.kind == BREATH_ROLE_LAND
-    assert [into.roles[o].fixed for o in into.onsets] == [False, False, True, True]
-    assert all(r.fixed for r in (resolution, step, land)) and not after.roles[_F(21, 16)].fixed
 
 
 def check_a_held_family_lands_on_its_own_last_strike_at_or_before_the_landing() -> None:
@@ -82,7 +80,7 @@ def check_a_moving_upper_family_steps_into_its_landing() -> None:
     got = role_table(window=w, base=[_F(1), _F(9, 8), _F(11, 8), _F(13, 8)], family=FIGURE_FAMILY_DIALOGUE)
     assert [(o, got.roles.get(o) and got.roles[o].kind) for o in got.onsets] == [
         (_F(1), None), (_F(9, 8), None), (_F(11, 8), BREATH_ROLE_CARRY), (_F(3, 2), BREATH_ROLE_LAND)]
-    assert got.roles[_F(11, 8)].last and got.roles[_F(11, 8)].fixed and got.roles[_F(11, 8)].end == _F(3, 2)
+    assert got.roles[_F(11, 8)].last and got.roles[_F(11, 8)].end == _F(3, 2)
 
 
 def check_a_step_note_of_a_felt_beat_on_the_beat_carries_the_approach_rhythm() -> None:
@@ -92,7 +90,7 @@ def check_a_step_note_of_a_felt_beat_on_the_beat_carries_the_approach_rhythm() -
     got = role_table(window=w, base=[_F(1), _F(5, 4)], family=FIGURE_FAMILY_DIALOGUE)
     assert got.onsets == (_F(1), _F(9, 8), _F(5, 4), _F(11, 8), _F(3, 2))
     assert [got.roles[o].chord for o in got.onsets[:4]] == [True, False, True, False]
-    assert all(got.roles[o].kind == BREATH_ROLE_CARRY for o in got.onsets[:4]) and got.roles[_F(11, 8)].fixed
+    assert all(got.roles[o].kind == BREATH_ROLE_CARRY for o in got.onsets[:4])
 
 
 def check_the_roles_read_the_calling_family() -> None:

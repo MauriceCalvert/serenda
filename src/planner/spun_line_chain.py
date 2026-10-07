@@ -15,18 +15,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from fractions import Fraction
 from functools import partial
 
-from common.constants_figuration import FIGURE_FAMILY_DIALOGUE
 from common.domain import FigurationSpec, FormalPlan, Scoring
 from planner.phrase_breath_line import BreathAdapter
 from planner.spun_line_ahead import CHAIN_LINKS, successor_kind
-from planner.line_kernel_predicates import apex
 from planner.spun_corun_known import corun_known
-from planner.spun_line_facts import ROW_WEAK, row_of
 from planner.spun_line_problem import Known, Solved, solve
-from planner.spun_line_span import SpanLine, Sounded
+from planner.spun_line_span import Sounded
 from realizer.seam_carry import SeamCarry, empty_carry
 
 
@@ -76,24 +72,3 @@ def bind_solved(*, walk: BreathAdapter, solved: Solved) -> BreathAdapter:
     assert profile is not None, f"the {walk.family} walk carries no line profile, so no solve bound it (L030)"
     return replace(walk, order=partial(profile.binder, picks=solved.picks))
 
-
-def _apexes(line: SpanLine) -> frozenset[Fraction]:
-    """G's window apex per window of *line* (`line_kernel_predicates.apex`: three notes or more), by onset."""
-    out: set[Fraction] = set()
-    for notes in line.notes.values():
-        ordered = sorted(notes)
-        peak = apex([m for _o, _d, m, _g in ordered])
-        if peak is not None:
-            out.add(ordered[peak[0]][0])
-    return frozenset(out)
-
-
-def mark_solved(*, line: SpanLine) -> SpanLine:
-    """*line*'s layers marked for L's solved-line units (`line_kernel_part_units`): a fill onset's chord tones and
-    figure note (`licence`), and -- on the peer -- G's window apex (`apex_leap`)."""
-    tops: frozenset[Fraction] = _apexes(line) if line.family == FIGURE_FAMILY_DIALOGUE else frozenset()
-    layers = tuple(replace(lay, place=replace(
-        lay.place, apex=lay.place.onset in tops,
-        fill=(lay.onset.window.chord.chord_pcs, lay.onset.fig_midi) if row_of(lay.onset) == ROW_WEAK else None))
-        for lay in line.layers)
-    return replace(line, layers=layers)

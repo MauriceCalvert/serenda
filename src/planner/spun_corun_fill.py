@@ -10,8 +10,7 @@ Per candidate:
   TIME order by M1w's exact solve (`planner.spun_line_problem.solve`): every span opens on a barline, its first onset
   pinned to the bar's root at the seat, so each inner close reads its successor's pinned root as a known successor
   (`Known(SEAM_PINNED)`); the turn's first span is seeded, the later ones unseeded (M1w's chain rule);
-- G walks each span with the solved note first (`span_line`, `bind_solved`), asserted to take every solved note; the
-  span is L-FIXED (`SpanLine.fixed`, every layer held), so L never re-plans what the turn's vetoes judged;
+- G walks each span with the solved note first (`span_line`, `bind_solved`), asserted to take every solved note;
 - the surface -- the bar before and the turn, both parts as planned -- is judged by `spun_corun_tiers.first_veto` (the
   turn's ENTRY included: BR overnight ruling, scope of the seam veto, 2026-10-02), and the close against the following
   shadow's breath landing (`landing`, `spun_corun_successor.strikes_again`).
@@ -20,12 +19,10 @@ The co-run's first note, the pin, is known before the turn is solved (`planner.s
 """
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
-from dataclasses import replace
 from fractions import Fraction
 
-from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_CORUN, FIGURE_RELIEF_AUGMENT
+from common.constants_figuration import DIATONIC_DEGREE_COUNT, FIGURE_FAMILY_CORUN
 from common.domain import FigurationSpec, FormalPlan, GestureCell, Note, Scoring
 from common.domain_corun import CORUN_FIGURE, CORUN_OUTLINE
 from common.domain_line_plan import RawNote
@@ -75,7 +72,7 @@ def plan_turn(*, ordered: list[FigurationSpec], k: int, plan: FormalPlan, scorin
     def build(shape: str) -> CoRunBuild:
         literal = _literal(cell=turn[0].spun_cell, outline=shape == CORUN_OUTLINE, turn=turn, reach=reach,
                            after=after, sounded=sounded, **ctx)
-        walk = breathing(table={FIGURE_FAMILY_CORUN: corun_adapter(grid=plan.harmonic_grid, literal=literal)})
+        walk = breathing(table={FIGURE_FAMILY_CORUN: corun_adapter(literal=literal)})
         return _solve_turn(turn=turn, before=ordered[k - 1] if k else None, after=after, walk=walk[FIGURE_FAMILY_CORUN],
                            sounded=sounded, planned=planned, **ctx)
     return plan_corun_turn(material=texture.corun, build=build, relations=load_pair_relations(),
@@ -139,10 +136,9 @@ def _solve_turn(*, turn: list[FigurationSpec], before: FigurationSpec | None, af
             f"predecessor's close read, corun_known; L030)")
         line = span_line(spec=spec, scoring=scoring, plan=plan, metre=metre, sounded=local, seeds=seeds,
                          walk=bind_solved(walk=walk, solved=solved))
-        missed = [lay.onset.onset for lay in line.layers if lay.onset is not None
-                  and lay.pick != solved.picks[lay.onset.onset]]
+        missed = [lay.onset.onset for lay in line.layers if lay.pick != solved.picks[lay.onset.onset]]
         assert not missed, f"co-run b{spec.start_bar}: G stepped past the solved note at {missed} (L030, revision 4.1 F3)"
-        lines[spec.start_bar] = replace(line, fixed=True, layers=tuple(replace(lay, held=True) for lay in line.layers))
+        lines[spec.start_bar] = line
         local.setdefault(line.part, {}).update(line.notes)
         cost += solved.cost
     windows = tuple((key, found) for start in sorted(lines) for key, found in sorted(lines[start].notes.items()))

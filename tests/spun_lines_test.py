@@ -168,7 +168,6 @@ def check_fill_2_plans_every_sounding_principal_once(prelude_8: tuple) -> None:
                  if w.klass == "principal"]
     assert {w.line.family for _p, _k, w in principal} == sounding and len(sounding) == 4, sounding
     assert all(w.line.solver == ("greedy" if w.line.family in _FIXED else "planned") for _p, _k, w in principal)
-    assert all(not w.line.departures and not w.line.residuals for _p, _k, w in principal if w.line.solver == "greedy")
     for fg in (fg for fg in spans if not texture_of(spec=fg).runner_alone):
         part = texture_of(spec=fg).principal
         bars = {bar for _p, (bar, _w), _win in principal if _p == part and fg.start_bar <= bar < fg.start_bar + fg.bars}
@@ -234,7 +233,7 @@ _HOLD: tuple[tuple[Fraction, Fraction, int, int], ...] = (
 
 def _written(*, line: SpanLine, key: tuple[int, int], notes: tuple, kind: str = COMMA,
              mode: str = BREATH_MODE_APPROACH) -> PlannedWindow:
-    return _window(line=line, key=key, notes=notes, departures=(), residuals=(), breath=a_touch(kind=kind, mode=mode),
+    return _window(line=line, key=key, notes=notes, breath=a_touch(kind=kind, mode=mode),
                    mark=None)
 
 

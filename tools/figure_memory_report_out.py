@@ -23,8 +23,7 @@ COLUMNS: tuple[tuple[str, Path_], ...] = (
     ("class", ("metric", "class")), ("reported", ("metric", "reported")), ("bl<=2", ("runner", "barline", "le2")), ("bl>=8", ("runner", "barline", "ge8")),
     ("bl read", ("runner", "barline", "read")), ("mono3", ("runner", "monotone", "ge3_monotone")),
     ("hand>8va", ("handover", "over_octave")), ("echo", ("echo", "echo")), ("hand-offs", ("echo", "handoffs")),
-    ("sp->ped", ("pedal_seams", "spun_pedal")), ("ped seam memb", ("pedal_seams", "members")),
-    ("L dep", ("line", "departures")), ("L res", ("line", "residuals")))
+    ("sp->ped", ("pedal_seams", "spun_pedal")), ("ped seam memb", ("pedal_seams", "members")))
 
 
 def numbers(row: Mapping[str, object], prefix: Path_ = ()) -> dict[Path_, float]:

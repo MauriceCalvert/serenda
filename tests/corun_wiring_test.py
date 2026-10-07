@@ -81,7 +81,7 @@ def check_fill_2_writes_the_corunner_at_the_pace() -> None:
     for bar in _C_BARS + _F_BARS:
         windows = [w for (b, _w), w in door.items() if b == bar]
         notes = [n for w in windows for n in w.notes]
-        assert windows and all(w.line.family == FIGURE_FAMILY_CORUN and w.line.solver == "greedy" for w in windows)
+        assert windows and all(w.line.family == FIGURE_FAMILY_CORUN and w.line.solver == "planned" for w in windows)
         unit = 2 * cell.durations[0] if bar in _F_BARS else cell.durations[0]
         assert all(d <= unit for _o, d, _m, _g in notes) and any(d == unit for _o, d, _m, _g in notes), (bar, notes)
     first = min(n for (b, _w), w in door.items() if b == _PANEL[0] for n in w.notes)
@@ -148,10 +148,10 @@ def check_each_corun_window_carries_its_provenance_and_the_trace_states_it() -> 
     window = door[1][(20, 0)]
     assert window.line.statement is not None and window.line.corun.startswith("C ")
     assert window.line.statement.seat_midi == window.notes[0][2], "every statement opens on its window's root"
-    lines = plan_lines(windows={1: {(20, 0): window}}, metre=_bb1().brief.metre)
+    lines = plan_lines(windows={1: {(20, 0): window}})
     assert lines[0].startswith("corun b20 w0 v1 C ") and " seat " in lines[0], lines
     with pytest.raises(AssertionError, match="a co-run window carries its statement and its choice"):
-        LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="greedy", departures=(), residuals=(),
+        LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="greedy",
                  statement=window.line.statement, corun="C outline solved")
     with pytest.raises(AssertionError, match="a co-run window carries its statement and its choice"):
-        LinePlan(family=FIGURE_FAMILY_CORUN, solver="greedy", departures=(), residuals=())
+        LinePlan(family=FIGURE_FAMILY_CORUN, solver="greedy")

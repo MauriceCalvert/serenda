@@ -4,11 +4,11 @@
   steps untouched;
 - on a window no breath touches every read is the family's own;
 - on a breath window: the onsets are the role table's, the onset context is re-timed by its role, the candidates and
-  the order are kept to the role -- the order a permutation of the candidates (L's order invariant) -- and `role_of`
+  the order are kept to the role -- the order a permutation of the candidates -- and `role_of`
   names each onset's role;
 - the veto delegates: a landing re-striking the pitch just played is vetoed although D013 passes it;
-- G over a plain breath window (the leaping bass under the runner) strikes on through P, lands on the root at the
-  landing sounding to the release, and the landing and the onset before it are held for L.
+- G over a plain breath window (the leaping bass under the runner) strikes on through P and lands on the root at the
+  landing sounding to the release.
 """
 from fractions import Fraction
 
@@ -20,7 +20,6 @@ from common.constants_figuration import (
     FIGURE_FAMILY_PARALLEL,
     FIGURE_FAMILY_SUSPENSION,
 )
-from common.testing.dto_builders import a_grid, a_slot
 from planner.line_kernel import greedy_line
 from planner.phrase_breath_line import BreathAdapter, breathing
 from planner.spun_line_families import SpunAdapter
@@ -29,11 +28,10 @@ from realizer.spun_support import HeldState
 from tests.breath_window_fixture import C3, PLAIN, a_breath_window, a_touch
 
 _F = Fraction
-_GRID = a_grid(slots=(a_slot(start=_F(0), end=_F(2)),))
 # The runner above, its approach quavers from P = 1 into its landing E5 at 3/2, held to the release.
 _RUNNER = ((_F(1), _F(1, 8), 79, 5), (_F(9, 8), _F(1, 8), 77, 4), (_F(5, 4), _F(1, 8), 76, 3),
            (_F(11, 8), _F(1, 8), 74, 2), (_F(3, 2), _F(3, 8), 76, 3))
-_TABLE = fixture_families(grid=_GRID)
+_TABLE = fixture_families()
 _LEAP: BreathAdapter = breathing(table=_TABLE)[FIGURE_FAMILY_LEAPBASS]
 _BREATH = a_breath_window(touch=a_touch(kind=PLAIN), runner_above=True, base_pos=C3, runner_notes=_RUNNER)
 _PLAIN = a_breath_window(touch=None, runner_above=True, base_pos=C3, runner_notes=_RUNNER)
@@ -84,9 +82,8 @@ def check_the_veto_delegates_to_the_breaths() -> None:
     assert _LEAP.vetoed(onset=land, picks=picks, pos=21) and not _LEAP.vetoed(onset=land, picks=picks, pos=14)
 
 
-def check_g_lands_the_bass_on_the_root_and_holds_the_breath_for_l() -> None:
-    layers = _LEAP.held(layers=greedy_line(adapter=_LEAP, windows=[_BREATH]))
+def check_g_lands_the_bass_on_the_root() -> None:
+    layers = greedy_line(adapter=_LEAP, windows=[_BREATH])
     assert [lay.place.onset for lay in layers] == [_F(1), _F(5, 4), _F(3, 2)]
     landing = layers[-1]
     assert landing.place.end == _F(15, 8) and (landing.pick - C3) % 7 == 0 and landing.midi != layers[-2].midi
-    assert [lay.held for lay in layers] == [False, True, True]

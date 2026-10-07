@@ -35,7 +35,7 @@ def _part_word(scoring: Scoring, voice: int) -> str:
 
 
 def render_spun_span(
-    *, spec: FigurationSpec, scoring: Scoring, metre: tuple[int, int], harmonic_grid: HarmonicGrid, label: str,
+    *, spec: FigurationSpec, scoring: Scoring, harmonic_grid: HarmonicGrid, label: str,
     tracer: Tracer,
 ) -> SpunEmit:
     """Emit one spun span from its LINE PLAN (module docstring): each sounding seat's planned windows for the span's
@@ -43,8 +43,7 @@ def render_spun_span(
 
     It refuses a span whose carrier holds no door, and a span bar at which a sounding seat holds no window (L031:
     there is no plan-less spun path; the fills assert the door complete, `planner.spun_line_door.assert_filled`). It
-    traces the span's `L2s` line under *label*, then builds the S7.5 lines from the windows' provenance; *metre*
-    places their addresses."""
+    traces the span's `L2s` line under *label*, then builds the S7.5 lines from the windows' provenance."""
     door = None if spec.gait_variant is None else spec.gait_variant.line_plan
     assert door is not None, (
         f"{label} span at bar {spec.start_bar} carries no line plan: fill 1 and fill 2 stamp the door on every "
@@ -71,4 +70,4 @@ def render_spun_span(
         + (f"alone (v{texture.principal} tacet))" if texture.runner_alone else f"over v{texture.principal})"))
     notes: list[Note] = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid)
     assert_in_range(notes=notes, scoring=scoring, where=f"{label} bars {bars.start}-{bars.stop - 1}")
-    return SpunEmit(notes=tuple(notes), lines=plan_lines(windows=windows, metre=metre))
+    return SpunEmit(notes=tuple(notes), lines=plan_lines(windows=windows))

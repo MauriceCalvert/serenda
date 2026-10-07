@@ -7,18 +7,15 @@ Each window is a `SpunWindow` built once (`realizer.spun_window.second_window`) 
 pitches: the previous window's inside the span (`_tails`), the previous spun span's close at the span's first
 window (`span_seeds`). A window's seeds include the principal's own previous window, which G has just planned, so
 the walk goes window by window: each window is one `greedy_line` call whose adapter RESUMES at the ranker state G
-left (`_Resumed`), and the span's layers are then one chain -- the family's adapter on every layer, the reset at the
-span's first onset only (S4.3 "The span start"). The fixed families take their own window step (S4.3 "Fixed
-layers"); their notes enter L's chain as one-candidate layers, a fixed layer's `pick` being its MIDI note (nothing
-ranks it).
+left (`_Resumed`). The fixed families take their own window step (S4.3 "Fixed layers") and record no layer.
 
 The span seam (S4.2): a span start reads the previous span's PLANNED notes in natural pitches, and only an ADJACENT
 spun span's: a pedal span's close reads EMPTY, and so does one across a gap between spans (S4.1).
 
 The phrase breath (stage BR.1, the BR design's S5): each window carries the breath of the door's RUNNER window at the
 same (bar, w) (`SpunWindow.breath`, fill 1's `BreathTouch`), which every family reads as the span's own, CALLING,
-family (`planner.phrase_breath_line` for the adapters, the fixed families in their own window steps); after G walks a
-window, the breath's fixed points are held for L (`BreathAdapter.held`). At a span seam the landing span's first
+family (`planner.phrase_breath_line` for the adapters, the fixed families in their own window steps). At a span
+seam the landing span's first
 window reads the previous span's planned notes through its seeds, so the breath's veto sees the approach span's last
 planned note.
 """
@@ -36,13 +33,12 @@ from common.constants_figuration import (
     SPUN_FIGURE_FAMILIES,
 )
 from common.constants_texture import SEAT_CLASS_PRINCIPAL
-from common.domain import FigurationSpec, FormalPlan, HarmonicGrid, Note, Scoring
+from common.domain import FigurationSpec, FormalPlan, Note, Scoring
 from common.domain_line_plan import LinePlanDoor, RawNote
 from common.domain_span_texture import SpanTexture
-from emission.emit import spell_and_emit
-from planner.line_kernel import Layer, fixed_layer, greedy_line
+from planner.line_kernel import Layer, greedy_line
 from planner.phrase_breath_line import BreathAdapter
-from planner.spun_line_families import FixedStep, SpunAdapter, window_place
+from planner.spun_line_families import FixedStep, SpunAdapter
 from realizer.seam_carry import SeamCarry, empty_carry, span_close
 from realizer.spun_dialogue import peer_window
 from realizer.spun_request import SpunWindow
@@ -54,8 +50,8 @@ from register.span_frame import texture_of
 @dataclass(frozen=True)
 class SpanLine:
     """One span's planned principal: its part, family and role, the span's planned texture (its runner and the side
-    between them), whether G is its whole line (`fixed`: the suspension, the shadow), its notes per (bar, w), and its
-    layers in time order (L's chain)."""
+    between them), whether G is its whole line (`fixed`: the suspension, the shadow), its notes per (bar, w), and an
+    adapter family's G layers in time order (the co-run reads them to assert G took every solved note)."""
     part: int
     family: str
     role: str
@@ -103,12 +99,6 @@ def span_raw(*, spec: FigurationSpec, sounded: Sounded) -> dict[int, list[RawNot
         (seats.runner, seats.principal, *(s.part for s in seats.seats)))}
 
 
-def span_spelled(*, spec: FigurationSpec, sounded: Sounded, grid: HarmonicGrid) -> list[Note]:
-    """*spec*'s planned surface as it SOUNDS: every part's planned notes over the span's bars, spelled jointly by the
-    render's own speller (`spell_and_emit`, exactly as `realizer.spun_gesture.render_spun_span` spells the span):
-    the surface L judges and its post-solve assert re-reads (A.0 R33)."""
-    return spell_and_emit(span_raw(spec=spec, sounded=sounded), grid)
-
 
 def span_seeds(*, before: FigurationSpec | None, spec: FigurationSpec, sounded: Sounded,
                plan: FormalPlan) -> SeamCarry:
@@ -145,20 +135,17 @@ def bind_window(*, window: SpunWindow, spec: FigurationSpec) -> SpunWindow:
                                             ends_bar=window.bounds[1] == window.bar_span[1]))
 
 
-def _step(*, walk: BreathAdapter | FixedStep, window: SpunWindow, prior: Any, plan: FormalPlan
+def _step(*, walk: BreathAdapter | FixedStep, window: SpunWindow, prior: Any
           ) -> tuple[list[RawNote], tuple[Layer, ...], Any]:
-    """One window of G -- an adapter's one-window `greedy_line` resumed at *prior*, the window's phrase-breath fixed
-    points held for L (`BreathAdapter.held`), or a fixed family's window step -- as its notes, its layers and the
-    state the next window resumes from."""
+    """One window of G -- an adapter's one-window `greedy_line` resumed at *prior*, or a fixed family's window step
+    (no layer) -- as its notes, its layers and the state the next window resumes from."""
     if isinstance(walk, BreathAdapter):
-        layers: tuple[Layer, ...] = walk.held(
-            layers=greedy_line(adapter=_Resumed(base=walk, prior=prior), windows=[window]))
+        layers: tuple[Layer, ...] = greedy_line(adapter=_Resumed(base=walk, prior=prior), windows=[window])
         notes = [(lay.place.onset, lay.place.end - lay.place.onset, lay.midi, lay.pick % DIATONIC_DEGREE_COUNT + 1)
                  for lay in layers]
         return notes, layers, walk.advance(state=layers[-1].state, onset=layers[-1].onset, pos=layers[-1].pick)
     fixed, last = walk(window, prior)
-    return fixed, tuple(fixed_layer(place=window_place(window=window, grid=plan.harmonic_grid, onset=o, end=o + d),
-                                    pick=m, midi=m) for o, d, m, _g in fixed), last
+    return fixed, (), last
 
 
 def span_line(*, spec: FigurationSpec, scoring: Scoring, plan: FormalPlan, metre: tuple[int, int],
@@ -182,11 +169,9 @@ def span_line(*, spec: FigurationSpec, scoring: Scoring, plan: FormalPlan, metre
             window: SpunWindow = bind_window(spec=spec, window=second_window(
                 frame=frame, bar=bar, bar_length=plan.bar_length, w=w, window=chord, runner_notes=figure,
                 base_pos=base, tails=tails, breath=door[runner][(bar, w)].breath))
-            here, more, prior = _step(walk=walk, window=window, prior=prior, plan=plan)
+            here, more, prior = _step(walk=walk, window=window, prior=prior)
             notes[(bar, w)], bounds[(bar, w)] = tuple(here), window.bounds
-            opens: bool = not layers
-            layers.extend(replace(lay, adapter=walk, resets=opens and i == 0) if isinstance(walk, BreathAdapter)
-                          else lay for i, lay in enumerate(more))
+            layers.extend(more)
             tails = (_tail(raw=figure, voice=runner), _tail(raw=here, voice=part))
     return SpanLine(part=part, family=spec.figure_family, role=next(
         s.role for s in texture.seats if s.klass == SEAT_CLASS_PRINCIPAL), texture=texture,

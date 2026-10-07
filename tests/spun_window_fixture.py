@@ -14,13 +14,12 @@ from fractions import Fraction
 from typing import Any
 
 from common.constants_figuration import DIATONIC_DEGREE_COUNT
-from common.domain import HarmonicGrid, Note, RootPin
+from common.domain import Note, RootPin
 from common.domain_breath import BreathTouch
 from common.domain_leapbass import BassOnset
 from common.domain_line_plan import RawNote
-from common.testing.dto_builders import a_slot
 from planner.line_kernel import greedy_line
-from planner.spun_line_families import SpunAdapter, _peer_prefix, families
+from planner.spun_line_families import SpunAdapter, families
 from realizer.spun_dialogue import _window_onsets
 from realizer.spun_peer import peer_advance, peer_start
 from register.skeleton import PosMidi, key_pos_midi
@@ -108,26 +107,23 @@ class _From:
         return self.base.begin(window, self.prev_pos) if state is None else self.base.start(window=window, state=state)
 
 
-def ranked_peer_adapter(*, grid: HarmonicGrid) -> SpunAdapter:
+def ranked_peer_adapter() -> SpunAdapter:
     """The moving peer walked by its per-onset RANKER (`spun_peer_rank.ranked_peer_positions`), unsolved: what a
     one-window unit test of the peer's ranking walks. Fill 2 walks the SOLVED peer (`planner.spun_line_peer`, stage
     M1w); this adapter exists for the ranker's own tests."""
     return SpunAdapter(onsets_of=_window_onsets, onset_at=sustained_onset, cands=peer_candidates,
-                       order=ranked_peer_positions, begin=peer_start, step=peer_advance, prefix=_peer_prefix,
-                       neutral=PeerState(prev_pos=None, prev_dir=0, want=frozenset()), seeded=True, grid=grid)
+                       order=ranked_peer_positions, begin=peer_start, step=peer_advance, seeded=True)
 
 
-def fixture_families(*, grid: HarmonicGrid) -> dict[str, object]:
+def fixture_families() -> dict[str, object]:
     """`spun_line_families.families` with the ranked peer and BWV 850's leaping bass."""
-    return families(grid=grid, peer=ranked_peer_adapter(grid=grid), drawn_bass=None)
+    return families(peer=ranked_peer_adapter(), drawn_bass=None)
 
 
 def g_window(*, family: str, window: SpunWindow, prev_pos: int | None) -> tuple[list[RawNote], int]:
     """G over one *window* of *family*'s second voice, its ranker resumed at *prev_pos*: the window's notes, as fill 2
-    writes them (onset, duration, MIDI, the position's degree), and its last position. The window's chord is a C-major
-    tonic over its bounds (the seventh the kernel reads names none)."""
-    grid = HarmonicGrid(slots=(a_slot(start=window.bounds[0], end=window.bounds[1]),))
-    adapter = fixture_families(grid=grid)[family]
+    writes them (onset, duration, MIDI, the position's degree), and its last position."""
+    adapter = fixture_families()[family]
     assert isinstance(adapter, SpunAdapter), f"{family} is a fixed family: its G is its own window step"
     layers = greedy_line(adapter=_From(base=adapter, prev_pos=prev_pos), windows=[window])
     return ([(lay.place.onset, lay.place.end - lay.place.onset, lay.midi, lay.pick % DIATONIC_DEGREE_COUNT + 1)

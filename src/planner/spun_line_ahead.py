@@ -104,7 +104,7 @@ def rock_seed(*, sounded: Sounded, part: int, bar: int) -> Rock:
     """The rock a drawn BASS's span opens on (design C S3, S8): `spun_line_rock.rock_step` folded over *part*'s last
     `ROCK_SEED_NOTES` planned notes attacked before *bar*, in time order (none: `ROCK_START`), so a see-saw straddling
     a span seam is priced. It reads G's surface: a run's earlier span is walked before this one (`spun_lines._lines`,
-    time order); L's later departures do not reach it, and L prices no rock."""
+    time order)."""
     earlier = sorted((n for (b, _w), notes in sounded.get(part, {}).items() if b < bar for n in notes),
                      key=lambda note: note[0])
     rock: Rock = ROCK_START

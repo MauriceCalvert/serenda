@@ -1345,8 +1345,8 @@ INFERENCE (revision 2 arithmetic, in seat geometry): at N=3, with runner seat S,
 *(The parts core's M1, 2026-10-01 (`figure_memory.md` S3.5, S6): on SPUN spans the per-window render below is
 replaced by PLANNING. Fill 1 plans the runner's every chord window and fill 2 the principal's, into the line plan
 (`GaitVariant.line_plan`), and `render_spun_span` only emits it: nothing in the spun render reads a realised note.
-The families became per-onset functions under the line kernel (G restates today's ranker line; L departs from it
-only to cure a metric-parallel member). The CompanionState (S1.5a) is DELETED: each part's seam context is its own
+The families became per-onset functions under the line kernel (G restates today's ranker line; L departed from it
+only to cure a metric-parallel member -- L was deleted 2026-10-07, one departure in the whole Q1). The CompanionState (S1.5a) is DELETED: each part's seam context is its own
 previous PLANNED notes, keyed by part, and every family's D013 veto is seeded with them at every spun seam. The
 seam carry keeps only its pedal LOG half (S1.5b R0). The pedal spans, the pedal walk's within-span `low_seat` and
 the solo's T seat are unchanged. The secondaries (N >= 3, KB3) become a third fill under the layering contract.)*

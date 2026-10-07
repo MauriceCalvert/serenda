@@ -12,24 +12,19 @@ Window by window, in (bar, window) order, the runner's window first (`<dot>` is 
   open:{member} carrier:runner|principal` (the approach slowed or the cell's own rhythm, the member the runner sounds
   at P, the part carrying the approach rhythm), and where it holds the landing, `breath:land comma|thinning|plain
   on:{member}`.
-- a PRINCIPAL window states, where it CARRIED a phrase breath's approach rhythm, `line b{bar} w{w} v{part}
-  breath:carry`; then each departure, `line {at} v{part} G {g} -> L {l} cures {member} <dot> ...`, then each member
-  left uncured, `line {member} uncured: {protection}`. A greedy window states only its carry.
+- a PRINCIPAL window states its co-run choice, where it is a co-run's, and, where it CARRIED a phrase breath's
+  approach rhythm, `line b{bar} w{w} v{part} breath:carry`. (L's departure and residual lines went with L, deleted
+  2026-10-07.)
 
-`{at}` is the checker's own address (`checker.piece_checker_render.at`: `bar 8 beat 3`, or `bar 8` on a downbeat), and
-a `{member}` is its kind, its `{at}` and its pitches in the checker's own pitch names (`midi`: `F5/A#2 -> E5/A2`), so a
-trace line and a FAULTS line name one place AND one pitch alike (S7.5). Every pitch is a SOUNDING one, because L
-judges the sounding surface (A.0 R33) and the plan carries what it judged: a member's four pitches as each span's
-joint spelling sounds them (a first vertical in the span before at that span's), G's note at a departure as G's span
-sounds it, and L's note at its natural pitch, which a departure sounds (it is spelling-neutral; fill 2 asserts it).
+Pitches are named in the checker's own pitch names (`checker.piece_checker_render.midi`), so a trace line and a FAULTS
+line name one pitch alike (S7.5).
 """
 from collections.abc import Mapping
 
-from checker.piece_checker_beat_octaves import METRIC_KIND
-from checker.piece_checker_render import at, midi
+from checker.piece_checker_render import midi
 from common.constants_texture import SEAT_CLASS_RUNNER
 from common.domain_breath import BreathTouch
-from common.domain_line_plan import MemberRef, PlannedWindow, RunnerPlan
+from common.domain_line_plan import PlannedWindow, RunnerPlan
 from realizer.spun_breath_segments import onsets_from
 
 # The statement separator, built from its code point (L026: code stays ASCII).
@@ -38,18 +33,17 @@ _DOT: str = " " + chr(0x00B7) + " "
 _MEMBER_WORDS: tuple[str, ...] = ("root", "second", "third", "fourth", "fifth", "sixth", "seventh")
 
 
-def plan_lines(*, windows: Mapping[int, Mapping[tuple[int, int], PlannedWindow]],
-               metre: tuple[int, int]) -> tuple[str, ...]:
+def plan_lines(*, windows: Mapping[int, Mapping[tuple[int, int], PlannedWindow]]) -> tuple[str, ...]:
     """The span's lines from its windows (part -> (bar, w) -> window): window by window, the runner's first."""
     lines: list[str] = []
     for key in sorted({key for held in windows.values() for key in held}):
         here = [(part, held[key]) for part, held in sorted(windows.items()) if key in held]
         for part, window in sorted(here, key=lambda pair: pair[1].klass != SEAT_CLASS_RUNNER):
-            lines.extend(_window_lines(key=key, part=part, window=window, metre=metre))
+            lines.extend(_window_lines(key=key, part=part, window=window))
     return tuple(lines)
 
 
-def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow, metre: tuple[int, int]) -> list[str]:
+def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow) -> list[str]:
     if window.runner is not None:
         return [_plan_line(key=key, plan=window.runner) + (
             "" if window.breath is None else _breath_marks(window.breath, window))]
@@ -57,10 +51,7 @@ def _window_lines(*, key: tuple[int, int], part: int, window: PlannedWindow, met
     assert line is not None, f"v{part} window {key}: a principal window carries its line plan (PlannedWindow)"
     corun: list[str] = [] if line.statement is None else [
         f"corun b{key[0]} w{key[1]} v{part} {line.corun} seat {midi(line.statement.seat_midi)}"]
-    return corun + _carry_mark(key=key, part=part, window=window) + [
-        f"line {at(onset=d.onset, metre=metre)} v{part} G {midi(d.reference_midi)} -> L {midi(d.planned_midi)} "
-            f"cures {_DOT.join(_member(m, metre=metre) for m in d.cures) or 'nothing'}" for d in line.departures] + [
-        f"line {_member(r.member, metre=metre)} uncured: {r.blocked_by}" for r in line.residuals]
+    return corun + _carry_mark(key=key, part=part, window=window)
 
 
 def _plan_line(*, key: tuple[int, int], plan: RunnerPlan) -> str:
@@ -106,7 +97,3 @@ def _carry_mark(*, key: tuple[int, int], part: int, window: PlannedWindow) -> li
     tiled = [o for o in onsets_from(start=b.approach, end=hi, rhythm=touch.approach_rhythm) if lo <= o]
     return [f"line b{key[0]} w{key[1]} v{part} breath:carry"] if mine and mine == tiled else []
 
-
-def _member(member: MemberRef, *, metre: tuple[int, int]) -> str:
-    a1, b1, a2, b2 = member.pitches
-    return f"{METRIC_KIND} {at(onset=member.onset, metre=metre)} {midi(a1, b1)} -> {midi(a2, b2)}"

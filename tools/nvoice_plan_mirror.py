@@ -10,9 +10,8 @@ the outputs; a refusal message carrying `WITNESS` is a transient witness firing.
 It reads ITS OWN tree (the population and the code). It brings under the repo the out-of-repo
 `serenda-wt\\_prompts\\nvoice_parts_tools\\mirror_run.py`, whose plan line it prints unchanged (stage history: identical
 at K3-K9d, 82 plans, 78 built, 4 refused), so that line diffs against a tree that has only that script. NEW:
-- per built plan, `  lines runner= principal= shifted= departures= residuals=`: the door's windows per class, the
-  runner windows on a non-zero octave shift (the rows A1's seat read can move), and the principal's departures and
-  residuals. A plan with no door (no spun span) counts zeros;
+- per built plan, `  lines runner= principal= shifted=`: the door's windows per class and the runner windows on a
+  non-zero octave shift (the rows A1's seat read can move). A plan with no door (no spun span) counts zeros;
 - a refusal at `lines` prints on the plan line like any stage's, and the closing `refusals` line counts them by stage.
 """
 from __future__ import annotations
@@ -45,8 +44,7 @@ def door_counts(plan: FormalPlan) -> str:
     # A window's provenance is its class's (PlannedWindow asserts it): `runner` iff runner, `line` iff principal.
     runners = [w.runner for held in door.values() for w in held.values() if w.runner is not None]
     lines = [w.line for held in door.values() for w in held.values() if w.line is not None]
-    return (f"runner={len(runners)} principal={len(lines)} shifted={sum(r.shift != 0 for r in runners)} "
-            f"departures={sum(len(p.departures) for p in lines)} residuals={sum(len(p.residuals) for p in lines)}")
+    return f"runner={len(runners)} principal={len(lines)} shifted={sum(r.shift != 0 for r in runners)}"
 
 
 def main() -> None:

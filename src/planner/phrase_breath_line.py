@@ -10,10 +10,7 @@ table (`realizer.spun_breath.role_table`) as its CALLING family (the family of t
 - `candidates` / `ordered`: the family's own, the leading tone admitted at a comma's last carried onset, each kept to
   the role (`realizer.spun_breath_filter`; an empty filter refuses, L030) -- the same filter on both, so the order
   still ranks every candidate;
-- `vetoed`: the family's own D013 veto, then the breath's (`realizer.spun_breath_veto`);
-- `held`: a window's G layers with the breath's fixed points HELD for L (`planner.phrase_breath_held.held_layers`):
-  every landing, hold, leading tone and the note before it, the resolution, the step into a landing, and a lower
-  part's onset before its plain landing.
+- `vetoed`: the family's own D013 veto, then the breath's (`realizer.spun_breath_veto`).
 
 On a window no breath touches every read is the family's own, unchanged. `breathing` wraps every adapter of a
 `families` table; the fixed families (the suspension, the shadow) read the breath in their own window steps.
@@ -25,12 +22,9 @@ from dataclasses import dataclass, fields
 from fractions import Fraction
 from typing import Any
 
-from planner.line_kernel import Layer
-from planner.phrase_breath_held import held_layers
 from planner.spun_line_families import FixedStep, SpunAdapter
 from realizer.spun_breath import BreathRole, RoleTable, breath_onset, role_table
 from realizer.spun_breath_filter import admitting, filtered
-from common.constants_breath import BREATH_ROLE_LAND
 from realizer.spun_breath_veto import breath_vetoed
 from realizer.spun_request import SpunOnset, SpunWindow
 
@@ -72,10 +66,6 @@ class BreathAdapter(SpunAdapter):
         return super().vetoed(onset=onset, picks=picks, pos=pos) or breath_vetoed(
             onset=onset, role=self.role_of(onset=onset), picks=picks, pos=pos)
 
-    def held(self, *, layers: Sequence[Layer]) -> tuple[Layer, ...]:
-        return held_layers(
-            layers=layers, fixed=lambda layer: (role := self.role_of(onset=layer.onset)) is not None and role.fixed,
-            lands=lambda layer: (role := self.role_of(onset=layer.onset)) is not None and role.kind == BREATH_ROLE_LAND)
 
 
 def breathing(*, table: Mapping[str, SpunAdapter | FixedStep]) -> dict[str, BreathAdapter | FixedStep]:

@@ -103,23 +103,10 @@ FIGURE_ENTRIES: frozenset[str] = frozenset({FIGURE_ENTRY_ROTATION, FIGURE_ENTRY_
 FIGURE_CARRY_LINE: str = "line"
 FIGURE_CARRY_ROTATION: str = "rotation"
 FIGURE_CARRIES: frozenset[str] = frozenset({FIGURE_CARRY_LINE, FIGURE_CARRY_ROTATION})
-# The principal line's SOLVER (figure_memory.md S4.1): G stands (`greedy`: the suspension and the shadow) or L plans
-# it (`planned`). Read by `common.domain_line_plan.LinePlan` and fill 2 (`planner.spun_lines`).
+# The principal line's SOLVER (figure_memory.md S4.1): a FIXED family's own window step (`greedy`: the suspension and
+# the shadow) or an adapter family's walk (`planned`: the solved peer, the drawn bass and the co-run walk their solved
+# line; the held support and BWV 850's bass their ranker). Read by `common.domain_line_plan.LinePlan` and fill 2 (`planner.spun_lines`).
 LINE_SOLVERS: frozenset[str] = frozenset({"greedy", "planned"})
-# The PROTECTIONS L keeps, in S4.3's order, the hard D013 first: the names a protection key (the line kernel's
-# `Mark`) carries (`planner.line_kernel_types`).
-LINE_PROTECTIONS: tuple[str, ...] = (
-    "d013", "attack", "held", "prefix", "lane", "root", "quality", "apex", "near", "direct", "xyxy", "circle",
-    "seventh", "licence", "apex_leap")
-# What a residual's `blocked_by` names (`common.domain_line_plan.Residual`), in the order a cure is excluded
-# (`planner.line_kernel_probe`, `planner.line_kernel_cures`): the member's line notes cannot move (`fixed`: a
-# suspension or shadow note, or the note a shadow's octave joins; `breath`: a phrase breath's fixed point L holds --
-# a landing, a hold, the comma's leading tone, its approach note and its resolution, a step into a landing, the
-# lower part's onset before its landing, stage BR's `planner.phrase_breath_held`), or no candidate the family's hard
-# filters admit removes it (`compass`), or every cure is a move the speller could re-spell around (`spelling`: no
-# departure, A.0 R33b); then S4.3's protections; then the domain D_d (A.0 R23); and last `trade`, where a cure passes
-# every protection and L's objective declines it (it costs a member elsewhere).
-LINE_BLOCKS: tuple[str, ...] = ("fixed", "breath", "compass", "spelling", *LINE_PROTECTIONS, "domain", "trade")
 
 # What a preset REFERENCES instead of restating (RQ2, ruled 2026-09-23; L017: one home per number).
 # At N=2 every value a preset needs already has a home the engine reads, so the preset names the home

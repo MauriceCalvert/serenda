@@ -23,7 +23,6 @@ columns:
   9 handover      hand-over approaches more than an octave from the planned entry (`figure_memory_report_marks`)
   10 echo         hand-offs and their echo marks (the same module)
   11 pedal_seams  seams by class and the members at pedal-entered seams (`figure_memory_report_vertical`)
-  12 line         L's departures, cures and residuals (`figure_memory_report_marks`)
 plus E010 (S8.4 step 5): each piece's error count from its trace. A refused compose is a row with its own message.
 It writes `figure_memory_report.yaml` and `.md` into --out (default: the batch folder itself), and never writes M1.0's
 data: an "ours" number stays the reporter's (R29).
@@ -43,7 +42,7 @@ from pathlib import Path
 import yaml
 
 from blas_caps import BLAS_THREAD_CAPS
-from figure_memory_report_marks import echo, handover, line
+from figure_memory_report_marks import echo, handover
 from figure_memory_report_open import openings
 from figure_memory_report_out import compare, markdown, pooled
 from figure_memory_report_plan import plan_context
@@ -67,7 +66,7 @@ def measure_piece(job: str) -> tuple[str, dict[str, object]]:
         "status": "composed", "folder": c.folder, "bars": c.probe.bars, "errors": c.probe.errors,
         "warnings": c.probe.warnings, "d013": d013(c, ctx), "openings": openings(c, rc), **probe_columns(c),
         "weak": weak_attacks(c), "metric": metric(c), "runner": door_columns(ctx, rc),
-        "pedal_seams": pedal_seams(c, ctx), "handover": handover(ctx), "echo": echo(ctx), "line": line(ctx)}
+        "pedal_seams": pedal_seams(c, ctx), "handover": handover(ctx), "echo": echo(ctx)}
     return c.stem, row
 
 

@@ -1,9 +1,8 @@
 """The line plan's types (docs/Tier3_Design/figure_memory.md S3.5): a valid runner window, a valid principal window,
 and the MUST-REJECT fixtures FM S6 names -- a class/provenance mismatch, a secondary, a T role, unsorted notes, an
-onset outside the window, an empty window, an opening without a statement and a statement without an opening, a
-`blocked_by` outside the kernel's names -- plus the shape rules each type states (a seat or shift that is no integer
-note, a statement's anchor that is no diatonic position, a departure that is no departure or names no planned note, a
-greedy line with provenance, a member that is no voice pair) -- and a window a phrase breath touches (stage BR):
+onset outside the window, an empty window, an opening without a statement and a statement without an opening --
+plus the shape rules each type states (a seat or shift that is no integer note, a statement's anchor that is no
+diatonic position, an unknown solver or family) -- and a window a phrase breath touches (stage BR):
 where it holds the landing, its last note sounds there, unbroken to the release and no further, attacked at the
 landing, at the thinning comma's arrival or on a held voice's own strike; must reject a part silent at the landing,
 a landing note broken before the release, a note sounding in the release, a moving part's landing struck early.
@@ -26,16 +25,14 @@ from common.constants_breath import (
     BREATH_TIER_THINNING,
 )
 from common.constants_figuration import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PARALLEL
-from common.constants_texture import LINE_BLOCKS, LINE_PROTECTIONS
 from common.domain_breath import BreathSite, BreathTouch, PhraseBreath
-from common.domain_line_plan import Departure, LinePlan, MemberRef, PlannedWindow, RawNote, Residual, RunnerPlan
+from common.domain_line_plan import LinePlan, PlannedWindow, RawNote, RunnerPlan
 from tests.phrase_breath_fixtures import a_site
 
 _START, _END = Fraction(1), Fraction(2)
 _EIGHTH = Fraction(1, 8)
 _NOTES: tuple[RawNote, ...] = ((Fraction(1), _EIGHTH, 64, 3), (Fraction(9, 8), _EIGHTH, 65, 4),
                                (Fraction(5, 4), _EIGHTH, 67, 5))
-_MEMBER = MemberRef(onset=Fraction(1), voices=(0, 1), pitches=(67, 48, 69, 50))
 
 
 def _runner(**changes: object) -> RunnerPlan:
@@ -44,9 +41,7 @@ def _runner(**changes: object) -> RunnerPlan:
 
 
 def _line(**changes: object) -> LinePlan:
-    plan = LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="planned",
-                    departures=(Departure(onset=Fraction(9, 8), reference_midi=62, planned_midi=65, cures=(_MEMBER,)),),
-                    residuals=(Residual(member=_MEMBER, blocked_by="lane"),))
+    plan = LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="planned")
     return replace(plan, **changes)
 
 
@@ -61,7 +56,7 @@ def _principal(**changes: object) -> PlannedWindow:
 
 
 def check_a_runner_window_and_a_principal_window_hold() -> None:
-    assert _window().runner.opening == 2 and _principal().line.departures[0].planned_midi == 65
+    assert _window().runner.opening == 2 and _principal().line.solver == "planned"
 
 
 def check_a_tail_window_has_no_statement_and_no_opening() -> None:
@@ -74,18 +69,8 @@ def check_a_window_records_each_starting_statements_anchor() -> None:
 
 
 def check_a_greedy_line_is_gs_own() -> None:
-    assert _line(family=FIGURE_FAMILY_PARALLEL, solver="greedy", departures=(), residuals=()).solver == "greedy"
+    assert _line(family=FIGURE_FAMILY_PARALLEL, solver="greedy").solver == "greedy"
 
-
-def check_every_protection_name_is_a_residuals() -> None:
-    assert [Residual(member=_MEMBER, blocked_by=name).blocked_by for name in LINE_PROTECTIONS] == list(LINE_PROTECTIONS)
-
-
-def check_a_residual_names_the_kernels_own_blockers_around_s4_3s_order() -> None:
-    """The cure is excluded first by an unmovable note, the hard filters or the spelling (A.0 R33: a move off or onto a
-    pitch class the slot raises is no departure), last by the domain or the objective."""
-    assert LINE_BLOCKS == ("fixed", "breath", "compass", "spelling", *LINE_PROTECTIONS, "domain", "trade")
-    assert [Residual(member=_MEMBER, blocked_by=name).blocked_by for name in LINE_BLOCKS] == list(LINE_BLOCKS)
 
 
 # ---- the joint landing (stage BR, the BR design's S6 as critique 2 build MAJOR 1 revised it) -------------------
@@ -169,21 +154,8 @@ _REJECTS: list[tuple[str, Callable[[], object], str]] = [
     ("a non-int anchor", lambda: _runner(statements=(16.0,)), "each statement's anchor is a diatonic position"),
     ("an anchor wrapped as the carry's statement", lambda: _runner(statements=((16,),)),
      "each statement's anchor is a diatonic position"),
-    ("a blocked_by outside the kernel's names", lambda: Residual(member=_MEMBER, blocked_by="rub"),
-     "blocked_by 'rub' is not one of"),
-    ("a departure that is G's note", lambda: Departure(onset=_START, reference_midi=64, planned_midi=64, cures=()),
-     "are two distinct MIDI notes"),
-    ("a departure naming no planned note",
-     lambda: _principal(line=_line(departures=(Departure(onset=_START, reference_midi=60, planned_midi=62,
-                                                          cures=()),))),
-     "a departure names no planned note of its window"),
-    ("a greedy line with departures", lambda: _line(solver="greedy"), "it has no departure and no residual"),
     ("an unknown solver", lambda: _line(solver="lookahead"), "solver 'lookahead'"),
     ("a family no spun span runs", lambda: _line(family="pedal"), "family 'pedal'"),
-    ("a member of one voice", lambda: MemberRef(onset=_START, voices=(1, 1), pitches=(67, 48, 69, 50)),
-     "two distinct voices and four MIDI pitches"),
-    ("a member of three pitches", lambda: MemberRef(onset=_START, voices=(0, 1), pitches=(67, 48, 69)),
-     "two distinct voices and four MIDI pitches"),
 ]
 
 

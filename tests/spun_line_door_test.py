@@ -68,8 +68,7 @@ def _window(*, key: tuple[int, int], klass: str = "runner", role: str | None = N
         klass=klass, role=role or ("R" if runner else "C"), win_start=start, win_end=end,
         notes=((start, end - start, 64, 3),),
         runner=RunnerPlan(seat_midi=60 + 12 * shift, shift=shift, opening=2, statements=(16,)) if runner else None,
-        line=None if runner else LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="planned", departures=(),
-                                          residuals=()))
+        line=None if runner else LinePlan(family=FIGURE_FAMILY_DIALOGUE, solver="planned"))
 
 
 def _door() -> dict[int, dict[tuple[int, int], PlannedWindow]]:

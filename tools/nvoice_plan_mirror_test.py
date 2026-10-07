@@ -20,12 +20,11 @@ from common.constants_texture import (  # noqa: E402
     SEAT_ROLE_COMPANION,
     SEAT_ROLE_RUNNER,
 )
-from common.domain_line_plan import Departure, LinePlan, MemberRef, PlannedWindow, Residual, RunnerPlan  # noqa: E402
+from common.domain_line_plan import LinePlan, PlannedWindow, RunnerPlan  # noqa: E402
 from common.testing.dto_builders import a_figuration_spec, a_plan, a_variant  # noqa: E402
 from nvoice_plan_read import DONE, PlanRead, Refusal  # noqa: E402
 
-_ZEROS = "  lines runner=0 principal=0 shifted=0 departures=0 residuals=0"
-_MEMBER = MemberRef(onset=Fraction(1, 2), voices=(0, 1), pitches=(74, 50, 76, 52))
+_ZEROS = "  lines runner=0 principal=0 shifted=0"
 
 
 def _read(*, plan, stage: str = DONE, refusal: Refusal | None = None) -> PlanRead:
@@ -52,16 +51,13 @@ def check_a_built_plan_prints_mirror_runs_line_and_zero_counts_without_a_door() 
 
 
 def check_a_door_is_counted_per_class() -> None:
-    """Two runner windows (one on an octave shift) and two principal windows (L's departure and residual)."""
-    departed = LinePlan(family="spun_dialogue", solver="planned", residuals=(), departures=(
-        Departure(onset=Fraction(1, 2), reference_midi=50, planned_midi=52, cures=(_MEMBER,)),))
-    left = LinePlan(family="spun_dialogue", solver="planned", departures=(),
-                    residuals=(Residual(member=_MEMBER, blocked_by="lane"), Residual(member=_MEMBER, blocked_by="apex")))
-    door = {0: {(1, 0): _runner(1, 0), (2, 0): _runner(2, -1)}, 1: {(1, 0): _principal(1, departed),
-                                                                    (2, 0): _principal(2, left)}}
+    """Two runner windows (one on an octave shift) and two principal windows."""
+    line = LinePlan(family="spun_dialogue", solver="planned")
+    door = {0: {(1, 0): _runner(1, 0), (2, 0): _runner(2, -1)}, 1: {(1, 0): _principal(1, line),
+                                                                    (2, 0): _principal(2, line)}}
     spec = a_figuration_spec(bars=2, gait_variant=replace(a_variant(), line_plan=door))
     got = mirror.plan_lines(_read(plan=a_plan(figurations=[spec, replace(spec, start_bar=3, gait_variant=None)])))
-    assert got[1] == "  lines runner=2 principal=2 shifted=1 departures=1 residuals=2"
+    assert got[1] == "  lines runner=2 principal=2 shifted=1"
 
 
 def check_a_refused_plan_prints_its_stage_and_no_counts() -> None:
