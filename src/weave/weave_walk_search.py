@@ -58,15 +58,15 @@ class WalkSearch:
     def __post_init__(self) -> None:
         self.before = prev_bass(self.fr)
 
-    def _starts(self, k: int) -> list[Start]:
-        """Half bar *k*'s lawful starts (``weave_walk_start``, S8.13.20 C5), once per search."""
+    def _starts(self, k: int, uppers: list[Note]) -> list[Start]:
+        """Half bar *k*'s lawful starts under the plan's *uppers* (``weave_walk_start``, S8.13.20 C5, C5b), once per plan."""
         if k not in self.opening:
-            self.opening[k] = lawful_starts(self.fr, k, self.before)
+            self.opening[k] = lawful_starts(self.fr, k, self.before, uppers)
         return self.opening[k]
 
     def walk(self, runs: list[Placed], start: Score = (0, 0), bound: Score = NEVER) -> tuple[Score, list[BassNote]] | None:
         """The best walk under the fixed *runs* scoring below *bound* from *start* (the plan's own score), or None."""
-        self.best, self.bound, self.floor, self.done, self.deepest = None, bound, start, False, -1
+        self.best, self.bound, self.floor, self.done, self.deepest, self.opening = None, bound, start, False, -1, {}
         self.raised = raised_runs(self.fr, runs)     # this plan's runs' per-line raises (S8.13.20 C6)
         self._walk(runs, 0, [], None, start)
         return self.best
@@ -103,7 +103,7 @@ class WalkSearch:
             return
         k: int = ks[i]
         self.deepest = max(self.deepest, k)
-        starts = [(seat, [])] if seat is not None else [(pos, li) for pos, li in self._starts(k)
+        starts = [(seat, [])] if seat is not None else [(pos, li) for pos, li in self._starts(k, uppers)
                                                         if pos in self.reach.get(k, set())]
         for s, li in starts:
             line: list[BassNote] = bass + li

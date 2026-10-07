@@ -2922,3 +2922,45 @@ increment, lit minus dark: fugue4 C 1 758 -> 448 s, sinfonia C 2 182 -> 99, fugu
 -> 67). His "tens of seconds" is met as an increment on the two minor seeds and as a whole compose on none of the
 four: what remains is fugue4 C 1's discarded walks (R16, Q2, and the dead episode, C4), the budget (Q1), the rest pass
 at 42%, and the admission floor (another lane's). C4 next, on its own gate.
+
+**Build record -- C4 (2026-10-07): sound, and it moved NOTHING -- a surprise, diagnosed.** `_figure_fits` takes the
+next seat's position and refuses a figure whose last quaver reaches it unspelled or by a repeat (fixtures:
+`tests/weave_walk_reach_join_test.py`). Its gate (dry run against C6's, `--correction`): **104 of 104 episodes
+identical** (no mover: nothing for Bob), 944 -> 950 s. The dead episode stays BUDGET, 102 -> 90 s, with the SAME
+shape: 101 walks, 606 `half_options`, zero nodes (probe `probe_start.py`, the first 40 plans: the set's first-half
+seats now include three whose joins are lawful -- 18, 20, 27 -- and every candidate still dies: 16,954 at a join or N4,
+4,536 at the treatment). **Why the prediction was wrong:** for a (seat, figure, next seat) the set certifies (C4), what
+`hard_ok` still reads that the set does not is the HISTORY at the first half bar -- the joins from the foundation's
+last note through the lead-in into the seat (C5 reads them) AND THE TREATMENT of that note and of the lead-in against
+the uppers (nobody reads it before the candidates are ranked). Those depend on the start and the plan, never on the
+figure.
+
+**C5b -- a start is lawful only where its history is treated (byte-identical by construction).** At the first walking
+half bar `hard_ok`'s treatment window is the whole line (`line[-max(6, len(new) + 1):]` with `bass` = the one note
+before the walk), and `_treated` of that note and of each lead-in note reads only its neighbours in the line --
+which, for every note before the seat, are the note before, the lead-in and the seat: never the figure. So a start
+whose earlier notes are untreated against the plan's uppers fails `hard_ok` under every figure and yields no
+candidate; `lawful_starts` also takes the uppers and drops it, per plan (`WalkSearch.walk` resets the cache). The
+seat's own treatment reads the figure's second note and stays with the candidates. **Prediction:** every digest
+identical; the dead episode's 101 walks and their prefix checks rank nothing (`half_options` calls there near zero),
+the episode under 50 s; fugue4 C 4 (332 s, the slowest piece) faster if its dead class is this one. **Instrument:**
+the dry run's identity, and a differential that, for every start C5b drops and C5 kept, runs `half_options` and
+asserts it yields nothing.
+
+**Build record -- C5b (2026-10-07): SOUND, and the largest single gain.** `weave_walk_start._opens`
+(`weave_walk_against.treated_before`), `lawful_starts` taking the plan's uppers, `WalkSearch` resetting its start cache
+per plan; fixture `check_a_lead_in_dissonant_on_the_beat_drops_its_start`. **Differential:** 2,649 starts C5b drops
+that C5 kept, each run through `half_options` against EVERY next seat (a superset of the search's) -- **none yields a
+candidate**; with it the C1/C2/C6 reads all equal again. **Dry run: 104 of 104 identical; 1,957 (old) -> 950 (C4) ->
+710 s**; fugue4 C 4 905 -> **122 s**, fugue4 C 2 100 -> 40 s; long-episode nodes 49% (39-58%). **The dead episode:
+319 -> 45 s** (registered under 50: met), still out of budget with no walk -- its subject is refused in 45 s, not
+5 minutes. **The four confirming composes, lit, recomposed** (`gate/compose/c5b_lit/`): every `.note` identical to
+C6's, 0 errors; fugue4 C 1 **462 s** (861 old), sinfonia C 2 **299** (437), fugue4 Am 1 **59** (86), sinfonia Am 1
+**78** (95). C4 moved no episode on the captures and no note in the composes: nothing for Bob.
+
+**Where the time stands, and what is his.** fugue4 C 1 lit: 462 s, of which about 200 s is the admission floor (21
+refused weaves and their plans, plan fidelity's lane) and most of the walk is still discarded on R16 (three of four
+walked subjects, Q2). sinfonia C 2: 299 s, of which 164 s is the admission floor and about 95 s the walk, 10 of 12
+episodes spending the whole budget (Q1). The two minor seeds: 59 and 78 s whole, the walk's increment 33 and 61 s.
+His "tens of seconds" is not met by any of the four as a whole compose; the byte-identical work in reach of this lane
+is done, and the rest is Q1, Q2 and the floor.

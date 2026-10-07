@@ -18,7 +18,7 @@ F = Fraction
 _K: int = 2                     # bar 4's first half bar, t = 3
 _SEAT: int = 17                 # D3
 _OFFS: tuple[int, ...] = (1, 2, 3)      # D3 E3 F3 G3
-_NEXT: int = 52                 # E3, V's seat at 7/2
+_NEXT: int = 18                 # E3 (its position), V's seat at 7/2
 
 
 def _uppers(e5_at: Fraction, then: int) -> list:

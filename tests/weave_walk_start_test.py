@@ -36,7 +36,7 @@ def _search(before: int) -> tuple[WalkSearch, SearchBudget]:
 
 def check_no_seat_starts_lawfully_from_e5() -> None:
     fr = _frame(76)
-    assert lawful_starts(fr, 0, prev_bass(fr)) == []
+    assert lawful_starts(fr, 0, prev_bass(fr), heard(fr, list(_RUN))) == []
 
 
 def check_a_walk_that_cannot_start_returns_at_once_nothing_cut_no_node_spent() -> None:
@@ -47,7 +47,31 @@ def check_a_walk_that_cannot_start_returns_at_once_nothing_cut_no_node_spent() -
 
 def check_a_walk_with_a_lawful_start_enumerates() -> None:
     fr = _frame(52)
-    assert lawful_starts(fr, 0, prev_bass(fr)), "from E3 a third and a fifth below are lawful"
+    assert lawful_starts(fr, 0, prev_bass(fr), heard(fr, list(_RUN))), "from E3 a third and a fifth below are lawful"
     search, budget = _search(52)
     search.walk(list(_RUN))
     assert budget.nodes < 600, "candidates were drawn"
+
+
+# --- C5b: the history's treatment ------------------------------------------------------------------------------------
+
+def _lead_frame():
+    """The foundation's E3 runs into the episode to 2 1/8, so the walk starts at VI's half bar (5/2) after a three-quaver
+    lead-in: from above B3 A3 G3 into F3, or from below C3 D3 E3."""
+    return walk_frame(notes=[n for n in walk_context() if n.voice != 2 or n.onset >= EP] + [note(2, 52, F(13, 8), F(1, 2))])
+
+
+_E4_ON_THE_BEAT: list[Placed] = [Placed(pitch=64, onset=F(9, 4), duration=F(1, 8), voice=0, degree=1, role="CS1",
+                                         prov="", local_key="Am")]
+
+
+def check_a_lead_in_dissonant_on_the_beat_drops_its_start() -> None:
+    """D3 (from below) sounds on the beat at 2 1/4 against the run's E4, a chord tone of i: untreated -- every
+    candidate after it fails ``hard_ok``. A3 (from above) is consonant with it and stays."""
+    fr = _lead_frame()
+    before = prev_bass(fr)
+    bare = lawful_starts(fr, 1, before, [])
+    under = lawful_starts(fr, 1, before, heard(fr, list(_E4_ON_THE_BEAT)))
+    f3 = [li for pos, li in bare if pos == 19]
+    assert [n.pitch for n in f3[0]] == [59, 57, 55] and [n.pitch for n in f3[1]] == [48, 50, 52]
+    assert [[n.pitch for n in li] for pos, li in under if pos == 19] == [[59, 57, 55]]

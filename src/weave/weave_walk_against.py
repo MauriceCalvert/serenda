@@ -75,6 +75,12 @@ def treated_ok(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> bool:
     return all(_treated(fr, bass, i, uppers) for i in range(len(bass)))
 
 
+def treated_before(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note], stop: int) -> bool:
+    """The notes of *bass* before index *stop* treated, each read with its neighbours in *bass* (``treated_ok``'s
+    own reading, S8.13.20 C5b: a walk's history before its first seat)."""
+    return all(_treated(fr, bass, i, uppers) for i in range(stop))
+
+
 def crossings(bass: Sequence[Note], uppers: Sequence[Note]) -> int:
     """The bass notes at or above the lowest upper note sounding at their onset (an ESTIMATE of the checker's cost)."""
     return sum(1 for n in bass if (low := lowest_upper(uppers, n.onset)) is not None and n.pitch >= low)

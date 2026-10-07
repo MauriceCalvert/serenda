@@ -8,7 +8,9 @@ the first singletons (177 pooled) -- the width the ear-approved prototype search
 
 ``reachable``: C's REACHABLE SET (S8.5.3 item 4) per half bar -- the seat positions from which the episode's end can
 still be reached by figures obeying every history-free HARD law (``_figure_fits``: the compass, N4's lawful spelling
-and no repeated note into the next seat, the treatment against the fixed upper parts -- S8.13.17: the preferences and
+inside the figure AND into the next seat, never a repeat -- S8.13.20 C4: until then the join into the next seat was
+read for a repeat only, so a seat reached only by an unspelled leap stayed in the set and a plan was admitted that no
+lawful walk could start; the treatment against the fixed upper parts -- S8.13.17: the preferences and
 costs never empty it), computed backwards once per upper plan. An upper plan with an empty set anywhere the walk sounds
 is refused before any walk is tried, and the walk never steps outside it (S8.13.10: the walk had sunk out of reach of
 the aim; a landing could leave the bass no consonant arrival). Each figure's verdict is memoised on the frame, keyed on
@@ -42,7 +44,10 @@ def arrives(move: int) -> bool:
 
 def _figure_fits(fr: Frame, k: int, seat: int, offs: Figure, nxt: int | None, last: bool,
                  uppers: Sequence[Note]) -> bool:
-    """A figure from *seat* obeys every history-free law (module docstring)."""
+    """A figure from *seat* obeys every history-free law (module docstring). *nxt* is the next half bar's seat
+    POSITION, reached from the figure's last quaver by N4 as spelled and never by a repeat -- ``hard_ok``'s own join,
+    so no seat stays in the set that no lawful figure reaches (S8.13.20 C4) -- or, in the LAST half bar, the aim's
+    pitch, never repeated (``hard_ok`` reads no join into the aim: the arrival there is a preference)."""
     t = fr.halves[k]
     pos: list[int] = [seat] + [seat + o for o in offs]
     pitches: list[int] = [pitch_of(fr, p, t + i * fr.quaver) for i, p in enumerate(pos)]
@@ -52,11 +57,14 @@ def _figure_fits(fr: Frame, k: int, seat: int, offs: Figure, nxt: int | None, la
         return False
     line: list[Note] = [Note(pitch=p, onset=t + i * fr.quaver, duration=fr.quaver, voice=fr.foundation, degree=1)
                         for i, p in enumerate(pitches)]
-    if nxt is not None:
-        if nxt == pitches[-1]:
-            return False
-        if not last:
-            line.append(Note(pitch=nxt, onset=t + fr.half, duration=fr.quaver, voice=fr.foundation, degree=1))
+    if nxt is None:
+        return treated_ok(fr, line, uppers)
+    if last:
+        return nxt != pitches[-1] and treated_ok(fr, line, uppers)
+    arrive: int = pitch_of(fr, nxt, t + fr.half)
+    if arrive == pitches[-1] or not spelled_ok(nxt - pos[-1], abs(arrive - pitches[-1])):
+        return False
+    line.append(Note(pitch=arrive, onset=t + fr.half, duration=fr.quaver, voice=fr.foundation, degree=1))
     return treated_ok(fr, line, uppers)
 
 
@@ -77,7 +85,7 @@ def reachable(fr: Frame, uppers: Sequence[Note], through: int | None = None) -> 
                 if any(_fits(fr, k, s, o, aim, True, uppers, context) for o in figures_for(fr, k, 0)):
                     keep.add(s)
                 continue
-            if any(any(_fits(fr, k, s, o, pitch_of(fr, n, fr.halves[k + 1]), False, uppers, context)
+            if any(any(_fits(fr, k, s, o, n, False, uppers, context)
                        for o in figures_for(fr, k, n - s)) for n in out[k + 1]):
                 keep.add(s)
         out[k] = keep
