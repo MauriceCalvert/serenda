@@ -10,9 +10,9 @@ subject:
   kopfmotiv_notes: 4
   fortspinnung_notes: 7
 counter_subject:
-  degrees: [3, 6, 1, 7, 6, 5, 3, 1]
-  durations: ['1/8', '1/8', '1/8', '1/4', '1/8', '1/16', '1/8', '1/16']
-  pitch_levels: [0, 3, 5, 4, 3, 2, 0, -2]
+  degrees: [2, 3, 2, 1, 7, 1, 2, 4, 7, 1]
+  durations: ['1/4', '1/16', '1/16', '1/8', '1/16', '1/16', '1/16', '3/16', '1/16', '1/16']
+  pitch_levels: [0, 1, 0, -1, -2, -1, 0, 2, -2, -1]
   rhythm: {changes: 5, dovetail: 5}
 
 answer:
@@ -27,6 +27,5 @@ inversion_shifts:
   - {distance: 8, diatonic_shift: 21}
   - {distance: 10, diatonic_shift: 23}
   - {distance: 12, diatonic_shift: 18}
-stretto_offsets:
-  - {offset: '3/8', quality: 0.85}
+stretto_offsets: []
 inversion_stretto_offsets: []

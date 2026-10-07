@@ -10,10 +10,11 @@ subject:
   kopfmotiv_notes: 5
   fortspinnung_notes: 8
 counter_subject:
-  degrees: [3, 1, 2, 1, 7, 6, 6, 1, 7, 6, 5]
-  durations: ['1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/8', '1/16', '1/16', '1/8', '1/8']
-  pitch_levels: [0, -2, -1, -2, -3, -4, -4, -2, -3, -4, -5]
-  rhythm: {changes: 3, dovetail: 3}
+  degrees: [3, 4, 3, 2, 3, 2, 1, 6, 7, 1]
+  durations: ['1/4', '1/16', '1/16', '1/16', '1/16', '1/8', '1/8', '1/16', '1/16', '1/8']
+  pitch_levels: [0, 1, 0, -1, 0, -1, -2, -4, -3, -2]
+  alteration: [0, 0, 0, 0, 0, 0, 0, 1, 1, 0]
+  rhythm: {changes: 4, dovetail: 4}
 
 answer:
   optimal: real

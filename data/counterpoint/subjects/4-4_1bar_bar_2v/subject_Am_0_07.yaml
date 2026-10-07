@@ -10,11 +10,11 @@ subject:
   kopfmotiv_notes: 4
   fortspinnung_notes: 8
 counter_subject:
-  degrees: [1, 7, 7, 6, 7, 1, 7]
-  durations: ['1/4', '1/8', '1/4', '1/8', '1/16', '1/16', '1/8']
-  pitch_levels: [0, -1, -1, -2, -1, 0, -1]
-  alteration: [0, 1, 0, 1, 1, 0, 1]
-  rhythm: {changes: 5, dovetail: 5}
+  degrees: [6, 5, 4, 6, 6, 7, 1, 7, 7, 6, 5]
+  durations: ['1/8', '1/8', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '1/16', '3/16', '1/8']
+  pitch_levels: [0, -1, -2, 0, 0, 1, 2, 1, 1, 0, -1]
+  alteration: [0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0]
+  rhythm: {changes: 3, dovetail: 7}
 
 answer:
   optimal: real
@@ -25,8 +25,8 @@ answer:
 harmonic_skeleton: ['i']
 invertible_at: [8, 10, 12]
 inversion_shifts:
-  - {distance: 8, diatonic_shift: 21}
+  - {distance: 8, diatonic_shift: 14}
   - {distance: 10, diatonic_shift: 16}
-  - {distance: 12, diatonic_shift: 18}
+  - {distance: 12, diatonic_shift: 11}
 stretto_offsets: []
 inversion_stretto_offsets: []

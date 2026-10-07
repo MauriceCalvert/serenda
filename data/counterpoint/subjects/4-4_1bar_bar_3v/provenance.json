@@ -1,6 +1,6 @@
 {
-  "source": "output\\shadow2\\3v\\4-4_1bar_bar_3v\\subject_prizes.yaml",
-  "git_rev": "a98012811fa37a3156ac784cf9823352db3e0eb1",
+  "source": "output\\resweep3\\4-4_1bar_bar_3v\\subject_prizes.yaml",
+  "git_rev": "950d82e5b092f650e026ed8523454a55f72f8688",
   "frame": {
     "metre": [
       4,
@@ -25,13 +25,13 @@
     "class_price": "lexicographic",
     "shadow_price": "lexicographic"
   },
-  "subjects": 347,
-  "minor": 169,
+  "subjects": 346,
+  "minor": 158,
   "sweep_counts": {
-    "pairs_collected": 6076,
-    "invertible_all_three": 316,
+    "pairs_collected": 5975,
+    "invertible_all_three": 306,
     "with_stretto": 71,
-    "prize_count": 52,
-    "listed_in_manifest": 347
+    "prize_count": 49,
+    "listed_in_manifest": 346
   }
 }

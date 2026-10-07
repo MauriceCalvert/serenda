@@ -1,6 +1,6 @@
 {
   "source": "output\\resweep3\\4-4_2bar_bar_3v\\subject_prizes.yaml",
-  "git_rev": "8f05bf1dfa9e665ddb28100ff34cf1aec213ed8f",
+  "git_rev": "950d82e5b092f650e026ed8523454a55f72f8688",
   "frame": {
     "metre": [
       4,
@@ -21,15 +21,17 @@
     "laying": "metric_grid",
     "unit_stream": "key_degree_seed",
     "endings": "bach_full",
-    "restrike_max": 1
+    "restrike_max": 1,
+    "class_price": "lexicographic",
+    "shadow_price": "lexicographic"
   },
-  "subjects": 187,
-  "minor": 83,
+  "subjects": 108,
+  "minor": 38,
   "sweep_counts": {
-    "pairs_collected": 3965,
-    "invertible_all_three": 179,
+    "pairs_collected": 5689,
+    "invertible_all_three": 87,
     "with_stretto": 0,
     "prize_count": 0,
-    "listed_in_manifest": 187
+    "listed_in_manifest": 108
   }
 }
