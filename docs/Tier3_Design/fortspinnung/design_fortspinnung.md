@@ -2412,3 +2412,383 @@ the beat over a walking bass, read from the corpus), for his call.
 **HIS EAR (2026-10-07):** `d:\downloads\serenda\fragen_walk_s19` (sinfonia C 2 and fugue4 C 1, walked, each through
 its consort) -- *"lovely"*. The walk stays DARK: lighting it is his separate decision on compose time (71-752 s against
 his "tens of seconds").
+
+#### 8.13.20 Compose time -- measured to the cause, four byte-identical cures, one correction, two questions for his word (2026-10-07)
+
+**His lighting condition:** every fugue4 and sinfonia seed composes in *"tens of seconds, not minutes"* with 0 checker
+errors. **Measured on master `49153ef04`** (the walk lit through the brief, `--walk-workers 1`, key C, seeds 1-3, six
+composes side by side; a second run reproduced every time within 2%; the instrumentation is an in-process compose
+with timestamped phase events and no engine change, `_prompts/walk_time_tools/timed_compose.py`):
+
+| seconds | fugue4 C 1 | C 2 | C 3 | sinfonia C 1 | C 2 | C 3 |
+|---|---|---|---|---|---|---|
+| walk ON | 864 | 160 | 73 | 76 | 429 | 355 |
+| walk OFF (the dark baseline) | 92 | 107 | 35 | 55 | 245 | 109 |
+
+Two problems: (I) the walk adds 40-770 s a seed; (II) three of six seeds take 92-245 s DARK. The walk alone cannot
+meet him: sinfonia C 2 is 245 s with no walk. **Where the lit seconds go** (the subject that plays was the 26th woven
+in fugue4 C 1, the 3rd, 1st, 13th, 25th and 3rd in the others):
+
+| bucket | f C 1 | f C 2 | f C 3 | s C 1 | s C 2 | s C 3 | six | share |
+|---|---|---|---|---|---|---|---|---|
+| walk of the subject that plays | 58 | 102 | 40 | 21 | 180 | 246 | 647 | 33% |
+| walk discarded by a later refusal (R16 x3, PLAN-EMPTY x1) | 522 | 0 | 0 | 0 | 0 | 0 | 522 | 27% |
+| weave of refused subjects | 156 | 14 | 0 | 23 | 86 | 0 | 279 | 14% |
+| rest pass, every woven subject | 71 | 14 | 12 | 5 | 64 | 67 | 233 | 12% |
+| planning, every subject | 25 | 6 | 3 | 10 | 58 | 10 | 112 | 6% |
+| weave of the subject that plays | 11 | 13 | 10 | 4 | 11 | 15 | 64 | 3% |
+| startup, output, engraving | 20 | 10 | 9 | 13 | 30 | 17 | 99 | 5% |
+
+**Cause I-a, the budget is always spent.** Of 87 episodes walked: 71 BEST (the 600 nodes run out, the best found
+stands), 15 OK, 1 BUDGET (nothing found). The first complete episode comes at node 5-25 in every episode but one
+(sinfonia C 3 bar 72: node 79); the final best by node 50 in 26 of 71, by 300 in 46, by 400 in 56. **What a smaller
+budget would have CHOSEN** (each BEST episode's best at the cut against its final; an episode with no complete walk by
+the cut is PLAN-EMPTY and refuses its subject):
+
+| budget | PLAN-EMPTY | same walk | worse walk | extra cost units (checker warnings) | extra preference breaches | BEST episodes' seconds |
+|---|---|---|---|---|---|---|
+| 50 | 1 | 26 | 44 | 37 | 39 | 66 of 793 |
+| 100 | 0 | 28 | 43 | 34 | 31 | 132 |
+| 200 | 0 | 35 | 36 | 21 | 30 | 264 |
+| 300 | 0 | 46 | 25 | 15 | 20 | 395 |
+| 400 | 0 | 56 | 15 | 10 | 9 | 527 |
+| 500 | 0 | 66 | 5 | 3 | 3 | 659 |
+
+The late improvements are real and small: 1-2 units, half of them COSTS (a checker warning fewer: fugue4 C 1 bar 28
+went (7, 0) -> (1, 1) between nodes 5 and 369). No stopping rule is principled in the PRESENT order: a path's score
+only grows, so the bound cuts, but a fresh plan starts from its own score and nothing bounds the preferences a
+remaining subtree can save, because the plans are enumerated in rank order, not score order -- drawn in score order
+there is one (Q1 (b)). The budget is a time/quality trade -- **his** (Q1).
+
+**Cause I-b, the per-node cost is the PREFERENCE COUNT.** A node costs 7-15 ms in 2-3-bar episodes and 34-75 ms in
+7-9-bar ones; the checker is not the scaling term. cProfile of sinfonia C 2 (12 episodes, 667 s in `search_episode`;
+pure-Python shares, indicative): `half_options` 77% (6,498 calls, 119,572 candidates, about 19 a node) -- of it
+`weave_walk_prefs.half_breaches` 54% (3 ms a candidate), inside that `weave_walk_somewhere.gs2` 25% (93 M
+`Fraction.__eq__` from `n.onset in fr.halves`); `hard_ok` 9%, `estimate` 8%, `_figure_notes` 3%; `checked` (the
+checker's window plus the spelling) 11% -- 833 reads for 6,237 scored nodes, the bound cuts most before the checker;
+`upper_plans` 10% (`runs_for` 59 s); `reachable` 2%. **The mechanism:** `half_breaches` calls `added`, which is
+`breaches(line + new) - breaches(line)`, and `breaches` recomputes EVERY preference law over the WHOLE walk so far --
+twice per candidate, for every candidate of the half bar before the sort, though `breaches(line)` is the same for all
+of them and every law is local (a half bar, a bar, or two adjacent). Per-candidate cost is O(walk length); that is the
+growth with episode length.
+
+**Cause I-c, walks discarded by a subject-level refusal (fugue4 C 1: 522 of 864 s).** Four fully walked subjects
+(attempts 6, 9, 11, 23: 44-50 s each) refused by **his R16** afterwards, every time the WALKING BASS (part 3) with a
+body median of 45 or 43 under its home window 47-57; and attempt 7 PLAN-EMPTY at bar 19 after 332 s, 319 s of it in
+that one episode (BUDGET: 601 nodes at 531 ms a node, no complete episode). **The R16 drift is SYSTEMATIC, not
+seed-specific** (the three walked fugue4 pieces that composed, each part's time-weighted body median against its drawn
+window, and inside the walked episodes' bars the foundation's notes below its window):
+
+| piece | p0 (window / median) | p1 | p2 | p3, the walk (window / body median) | walk notes in episodes below the window |
+|---|---|---|---|---|---|
+| fugue4 C 1 | 69-79 / 71 | 59-69 / 64 | 53-63 / 59 | 47-57 / **47** | 98 of 142 (69%), episode median 43 |
+| fugue4 C 2 | 69-79 / 72 | 60-70 / 64 | 54-64 / 57 | 45-55 / **45** | 109 of 174 (63%), episode median 42 |
+| fugue4 C 3 | 66-76 / 72 | 61-71 / 64 | 54-64 / 59 | 44-54 / 48 | 76 of 121 (63%), episode median 41 |
+
+The accepted pieces pass R16 by one semitone or none; the refused ones missed by two to four. The walk reads no home:
+its register rank runs a straight line from its first pitch to the aim (`register_target`), SPACING prefers a seat a
+fourth or more under the lowest upper note, the seats are enumerated upward from the compass floor, and ROOM holds the
+runs only 14 semitones over the foundation's floor -- so the walk sits a fourth under its home. The sinfonia formation
+draws no homes (R16 never fires there). Moving R16 before the walk is no shortcut (measured: the march surface fails
+where the walk passes, fugue4 C 2 attempt 3, and passes where the walk fails, C 1 attempts 9, 11, 23).
+
+**The 319 s episode, profiled in isolation** (`_prompts/walk_time_tools/prof_one_episode.py` on the captured attempt
+7, episodes 1-3 spliced first as the engine does; 1,221 s under cProfile): **it is not a search.** 601 upper plans
+drawn, one node each; 499 refused by the reachable set (`reachable` 701 calls at 0.88 s, 51% -- 44% of that
+`pitch_of`'s `fr.slot` bisect over `Fraction`s, 12.4 M calls, the rest `sounding`'s scan of the uppers); the 101
+plans that passed the set ALL died at their first walking half bar with NO lawful candidate -- zero nodes spent in
+any full walk -- each paying one `half_options` call that ranks about 570 candidates (`half_breaches` 69% of it,
+`lowest_upper` scanning every upper note per seat) before `hard_ok` refuses every one, then a backjump prefix check
+that dies the same way (1,010 `half_options` calls at 0.52 s, 43%); the plans themselves 5%. **Why they die, read
+candidate by candidate** (`probe_fits.py`, the first plan that passed the set): the reachable set is NOT the
+relaxation S8.13.10 and S8.13.18 claim. `weave_walk_reach._figure_fits` tests N4's spelling on the figure's three
+internal pairs and only "not the same pitch" into the NEXT SEAT, while `hard_ok` tests N4 on every join. At bar
+19's first walking half bar (V of E minor, D raised) the set's only reachable next seat is F#1 (pos 8, pitch 30): the
+three seats whose join from the foundation's last note (F#3, 54, a quaver before) is lawful -- B2, D#3, D#4 --
+reach it only by leaps of 15 to 24 semitones, unspelled; the two seats whose figures reach it lawfully, B1 and D#2,
+lie more than an octave under that last note, the join `hard_ok` reads and the history-free set cannot. So every
+plan is admitted by a set no lawful figure witnesses and refused at zero nodes -- the "dead-start class" of
+S8.13.16, half of it a predicate defect and half the join.
+
+**Cause II, the dark floor.** The REST PASS runs `_clip` once per division key: one whole-piece `standing_faults` and
+one or two whole-piece `fault_keys` (each a full `check_piece`), 179 clips in sinfonia C 2 for 64 s, on every subject
+that weaves and on march notes the walk then replaces (fugue4 C 1's captured surface: 35 of its 53 accepted clips sit
+on notes the walk deletes). The WEAVE of refused subjects and their PLANS are the admission rate: 13-25 subjects drawn
+before one weaves in the slow seeds (sinfonia C 2: 24 refused, 144 s, 59% of its dark time) -- plan fidelity's lane,
+named here because it sets the floor and this design cannot reach it.
+
+**The cures -- four that leave every chosen note byte-identical, built and gated FIRST:**
+
+- **C1 -- the preference count from the TAIL, the prefix counted once.** `breaches` is unchanged; `half_breaches`
+  evaluates both of `added`'s calls on the SAME SUFFIX of the line: every note from the bar line (`fr.bar_index`, the
+  episode's grid, negative in the woven bar before) two bars before the first NEW note (`lead[0]`, else `notes[0]`,
+  else `notes[1]` when the seat is pending), extended backward to at least the last eight notes of the line and
+  ALWAYS to include the foundation's note before the episode (`prev_bass`, at most one note, wherever it began), the
+  lapped-figure index rebased by the cut (every law's reach: circles four notes, N2 three, N1 two, GS4 one plus a half
+  bar, GS1/R6 the previous PRESENT half bar, GS2 the previous SEATED bar, GS3 two half bars, `spread`'s per-bar count
+  the whole bar -- the two-bar start is bar-aligned so no bar straddles it). The adversarial read found the one line
+  shape where eight notes are one short -- `prev_bass`, a three-quaver lead-in, one walked half bar and the pending
+  seat, `prev_bass` dropped by the bar rule, a circle at the first walked seat closing against it four notes back --
+  and found it unreachable only because `hard_ok` refuses the diminished join that shape needs; keeping `prev_bass`
+  in the suffix removes that dependency on another module's law, and the shape is a fixture. Why the difference is
+  exact: every breach is an event over a bounded
+  note window; an event touching no new note is counted identically in both calls and cancels; an event touching a
+  new note lies inside the suffix with every earlier event of its bar (`spread`'s "first in the bar" needs them) and
+  its full note window. And `breaches(line)` -- identical for every candidate of one `half_options` call (same
+  `bass`, same pending seat; `added`'s second call passes no `lapped_from`) -- is computed ONCE per call and passed
+  down. The ranking is the same tuple, so the same candidates are yielded in the same order. Per-candidate cost falls
+  from O(walk) to a constant; `gs2`'s `Fraction` membership runs over about twelve notes instead of seventy. The same
+  call computes SPACING's lowest upper note once per onset (the seat's and the arrival's are the same for every
+  candidate of the call) instead of scanning the uppers per candidate. **Where it lives:** `half_options` stands AT
+  the M008 function cap (30 statements, the module 71 of 80), so its candidate-building loop moves out as
+  `_candidates` (the ranked list) and `half_options` computes the base once and hands it to `half_breaches`; the
+  positional signature the lazy-order test calls is kept.
+- **C2 -- the reachable set memoised on what the law reads, and the pitch table.** Measured where it matters: the
+  set is 2% of sinfonia C 2's search but 51% of the dead episode (701 computations, 601 of them one per plan), and
+  S8.13.16's reach-refused class (334 of 384 plans, fugue4 C 4 bar 6) is the same shape. `_figure_fits` is a pure
+  function of (half bar, seat, figure, next seat, last) and the upper notes `treated_ok` reads: for each run part the
+  note sounding at each of the figure's five onsets -- its (pitch, onset) or None -- and, where the bass note lies in
+  the landing bar, that note's own previous and next in its voice (pitch or None each; `_untreated` reads the NOTE's
+  onset bar, so a tone held in from the bar before is never untreated, and the key says so by carrying the onset).
+  The context is built ONCE per half bar per `reachable` call, before the seat loop (not per figure: `sounding` is a
+  linear scan and would cost what the memo saves), and the memo -- `fits: dict[tuple, bool]` on the frozen `Frame`,
+  declared L022-exempt as the `FaultReader` is, built in `frame_for` -- is keyed on (k, seat, offs, next seat, last,
+  that context). Three details the adversarial read fixed before the build (it found no counterexample): the
+  landing-bar test is the UPPER note's bar, `fr.bar_index(u.onset) == fr.ep.bars - 1`, exactly as `_untreated` reads
+  it, and a resting part records None; the memo's soundness rests on the per-voice monophony `check_piece` asserts
+  on every run and landing before it is yielded (`voice_lines`), which `reachable` inherits and a new caller must
+  not void; and the sharing is less than "every plan sharing a bar's runs", because `heard` spells to a cross-voice
+  fixpoint and a slot window reaching across a bar line can re-spell a shared bar -- the key then differs, the
+  verdict stays right, the hit is lost. Every plan whose half bar sounds the same heard context as an earlier plan's
+  pays dictionary lookups for it; only the half bars whose context is new are evaluated. The sets computed are the
+  same sets. (A memo on the whole plan would never hit: the landing varies fastest.) **Its must-differ fixtures:** two upper contexts sharing every
+  sounding pitch at the half bar's five onsets but differing in a landing tone's next note (step down against leap)
+  MUST give different verdicts; the same pitch sounding at the landing's beat once struck in the landing bar and once
+  held in from the bar before MUST differ. And `pitch_of(fr, pos, t)` -- a pure function of the frame, 75 positions
+  by the episode's quaver grid -- is read from a table filled on first use instead of a `Fraction` bisect per call
+  (12.4 M calls in the dead episode, 44% of the set's time; it is also `_figure_notes`' and `seats`' cost).
+- **C5 -- a walk that cannot START is not enumerated.** `hard_ok`'s join from the foundation's last note
+  (`prev_bass`) through the lead-in to the seat depends on the frame alone, never on the plan: J, the seats at the
+  first walking half bar with some lead-in whose joins are lawful (N4 as spelled, no repeat -- `hard_ok`'s own pairs
+  up to the seat), is computed once per `WalkSearch`. A walk whose reachable seats at that half bar meet none of J
+  returns None at once with `deepest` at that half bar and nothing cut -- exactly what enumerating its candidates
+  produces today (`half_options` yields nothing, no node is spent, no memo entry is made), so the backjump and the
+  prefix check that follow run unchanged, and the prefix check (its own `WalkSearch`, its own relaxed set) takes the
+  same shortcut on the same J. Nothing is skipped that could have yielded a candidate. In the dead episode this is
+  the 101 walks and their 101 prefix checks (43%).
+- **C3 -- the rest pass judges a clip on its WINDOW, the parallels on the pair's whole streams.** As first written
+  ("every other part's notes sounding within two bars of the clipped note") this was REFUTED by the critique's
+  adversarial read with a concrete surface: D013's walk pairs CONSECUTIVE simultaneities of a voice pair with no
+  bound on their distance, so when the other voice RESTS at the clipped note's attack and re-enters inside its tail,
+  the clip deletes the tail's simultaneity and re-links the pair's previous one -- the last moment both sounded,
+  three bars back in the counterexample -- with the successor's; the whole-surface read finds a parallel fifth there
+  and refuses the 1/8 clip, a two-bar window never sees the earlier simultaneity and accepts it. The rest pass
+  manufactures exactly that shape (it opens rests in every voice, the bottom part first). **Corrected:** `_clip`
+  reads TWO things, the same way for the standing read and the trial. (a) `parallel_perfect` on the WHOLE STREAMS of
+  every pair that holds the clipped voice, by the checker's own at-source predicate `find_pair_parallels` (L017:
+  "identical to what check_piece reports for the same pair"; a pair of two other voices is untouched by the clip and
+  cancels) -- O(n) a pair, three pairs at most. (b) `check_piece` over the WINDOW for the five other kinds: the clipped
+  voice's whole stream (`literal_repeat` reads three copies of a cell, per voice) plus every other part's note
+  SOUNDING within two bars either side of the clipped NOTE'S SPAN (its onset to its unclipped end, not the clip
+  point), and for each such note its contiguous predecessor and successor in its own stream whatever their distance
+  (the second hole the read found: a note longer than two bars whose successor lies outside the window flips the
+  three neighbour-reading kinds); its `parallel_perfect` faults discarded in favour of (a). Why
+  `fault_keys(trial) - standing` is then unchanged: the five windowed kinds reach -- `range` the note;
+  `unprepared_dissonance` the strong-beat vertical, each voice's contiguous neighbour, and the chord-context read of
+  every voice sounding at that beat; `masked_resolution` the note, its contiguous successor and the other voices
+  sounding at its onset; `exposed_second_over_sustain` the vertical, the attacker's successor and the pedal
+  exemption's chain of same-pitch contiguous notes (a bar or more; exact at two bars). A truncation artefact at the
+  window's edge (another voice's pedal chain cut short, its literal repeat lost, a 2nd that "ends the line") is the
+  same in both reads and cancels; the beat grid is phased on the piece's bar lines (`beat_onsets_in_range`), so a
+  window starting mid-bar moves no strong beat; faults are keyed by voice index and absolute onset; `check_piece`
+  asserts nothing about continuity or a first note at zero. The window is fixed at two bars and never shrunk.
+  `veto_faults` stays whole-surface (free on the sinfonia: no vetoed pair, no reach body; measured on the fugue4
+  composes and windowed on the same notes if it shows). The final gates (`_gate_woven`, `_gate_walked`) still read
+  the whole surface once. The docstrings C3 falsifies move with it in the same commit: `weave_gate.standing_faults`
+  ("a whole-surface EDIT") and `weave_rest_pass`'s module docstring. The weaver's own demud and block gate
+  (`weaver._demud`, `weaver_search._window_faults`) are the same pattern and are NOT touched here (the weave lane's).
+- **Not proposed: skipping the march clips the walk will replace.** Not byte-identical -- each clip is judged on the
+  surface as the earlier clips left it, so skipping a march clip can change a later kept clip's verdict (the kept clip
+  was judged against a march the walk deletes either way) -- and after C3 a clip costs milliseconds, so there is
+  nothing left to save.
+
+**One cure that CORRECTS the search and is therefore not byte-identical, built second and gated on its own:**
+
+- **C4 -- the reachable set tests N4 into the next seat.** `_figure_fits` takes the next seat's POSITION and refuses a
+  figure whose last quaver reaches it by an unspelled interval or a repeat, exactly `hard_ok`'s join (the last half
+  bar is unchanged: `hard_ok` tests no pair into the aim; the arrival there is a preference). The set becomes the
+  relaxation the design states: every seat on any lawful walk is kept (a lawful transition witnesses its seat, by
+  induction from the episode's end), and no seat is kept that no lawful figure reaches. What changes: the search no
+  longer spends nodes walking into subtrees that cannot complete, so under the budget it reaches further. The
+  argmax over the admissible set is unchanged; the budget-bound result can only improve by the search's own measure.
+  **Its gate** (the twelve captures, old against new): every OK episode identical in digest, its nodes equal or fewer;
+  every BEST episode's score equal or lower, never higher; no EMPTY or BUDGET episode that was OK or BEST; the movers
+  counted and listed. A moved episode is a musical change: Bob blind on one composed piece a genre among the movers,
+  BLOCKER refuses; his ear on the same. In the dead episode C4 refuses every one of the 101 plans at the set, one
+  node each, and the episode is PLAN-EMPTY after about 600 memoised set computations instead of 319 s.
+
+**The gate for C1, C2, C3 and C5 (the determinism proof, before any time is claimed; every identity below is a ONE-OFF
+MEASUREMENT in `output/`, never a committed test -- E008's one carve-out is exclusive, and what is committed is the
+falsifiable fixtures):** (1) `walk_run.py capture` of fugue4 and sinfonia C 1-6 on the OLD engine -- the build's base
+commit, named in the dry-run output with the captures' sha; `capture` fixed to pass `walk_workers=1` (landing with
+this section) and lighting the walk through the BRIEF as `timed_compose.py` does, never by editing the genre yaml;
+(2) the DIFFERENTIAL, the instrument S8.13.19 used (`dry19_direct`): the new engine run in a dual-read mode over the
+twelve captures computing, for EVERY candidate of EVERY `half_options` call, both the whole-line count and the suffix
+count and asserting equality (C1), and for every `reachable` call both the memoised and the fresh verdict per figure
+(C2) -- a digest identity alone could pass a count that differs only on a candidate the search never draws; (3)
+`dryrun` old and new on the same twelve captures at 12 workers under the machine lock (one process per piece):
+every episode's status, score, nodes and digest identical, the end-to-end smoke; (4) C3's dual read on the SAME
+composes as (5): every `_clip` computes the whole-surface difference beside the windowed one and asserts equality,
+wrapped by the instrumentation (`timed_compose.py`, which emits each clip's key and verdict); (5) the confirming
+composes, FOUR by E012 -- two major, fugue4 C 1 and sinfonia C 2 (the slow ones), and two minor, fugue4 Am 1 and
+sinfonia Am 1 (the minor path runs R23 on every complete episode and the leading tone in `checked`'s spelling,
+which no C seed times) -- each dark old and new (`.note` byte-identical: C3 touches the dark path) and lit old and
+new, timed; (6) `pytest tests/weave_walk_*_test.py tests/weave_rest_pass_veto_test.py` plus the new fixtures -- a
+line where a circle, a turn and a bar-seat pair straddle a too-short suffix (the count MUST differ, proving the
+reach; the chosen suffix MUST agree), a `prev_bass` three bars back whose pitch equals the first seat (GS1 at the
+first half bar MUST count it), the nine-note shape above (a suffix of eight MUST lose the circle; the chosen suffix
+MUST keep it), the critique's own counterexample -- a voice resting from bar 1 to inside the clipped
+note's tail in bar 4, re-entering a fifth above the successor (the whole-stream parallels read MUST refuse the 1/8
+clip and take the 1/16; a two-bar window of notes alone MUST accept the 1/8, proving the reach), a clip whose only
+added fault is a parallel formed at the successor's attack across the opened rest (MUST be seen), a literal repeat
+a clip completes three bars back (the whole-voice read MUST see it), an other-voice note three bars long whose
+successor decides a masked resolution at a beat inside the clipped span (the neighbour rule MUST see it), C2's two
+must-differ contexts above, a frame whose first-half-bar seats all fail the join (C5 MUST
+return None with nothing cut and no node spent, and a frame with one lawful seat MUST enumerate), and for C4 the
+dead episode's own shape (a seat whose only reaching figures leap more than an octave into the next seat MUST leave
+the set; a seat with one spelled transition MUST stay). The dry run of twelve is a measurement (E012 exempts it)
+and keeps its size.
+
+**Registered prediction (C1, C2, C3, C5; the twelve captures and the four confirming composes, the same
+instrumentation):** every chosen walk, every dark `.note` and every clip verdict identical (above). Per bucket, from
+the profile's shares: `half_breaches` under a tenth of its cost per candidate (the suffix is a sixth of the line on a
+9-bar episode, and the base is read once); what C1 does not touch -- `checked` with its re-spelling, `hard_ok`,
+`estimate`, `_figure_notes`, the rank, `upper_plans` -- is about 46% of a node and stays, so a node in a 7-9-bar episode
+lands at 45-60% of its cost (15-45 ms, was 34-75) and in a 2-3-bar episode at 60-80% (5-12 ms, was 7-15); the walk
+buckets (647 + 522 s) under 650 s together; the rest pass under 25 s over the six (was 233); the PLAN-EMPTY attempt's
+bar-19 episode under 60 s (was 319; its 600 set computations remain, memoised, until C4 refuses the 101 at the set,
+and the plans' own cost -- `landings` and their checker reads, 5% -- is what is left). The per-node residual is
+re-profiled after C1 before anything further is claimed of it. Per compose, by bucket arithmetic (the dark row after
+C3 is today's dark minus nine tenths of its rest pass; the increment is what the WALK itself adds):
+
+| seconds | f C 1 | f C 2 | f C 3 | s C 1 | s C 2 | s C 3 |
+|---|---|---|---|---|---|---|
+| lit now | 864 | 160 | 73 | 76 | 429 | 355 |
+| lit, predicted after C1, C2, C3, C5 | ~360 | ~95 | ~45 | ~60 | ~280 | ~170 |
+| dark now | 92 | 107 | 35 | 55 | 245 | 109 |
+| dark, predicted after C3 | ~72 | ~76 | ~25 | ~50 | ~188 | ~49 |
+| the walk's own increment after the cures | ~290 | ~19 | ~20 | ~10 | ~92 | ~121 |
+| of which the admission floor (refused weaves + plans), both rows | 181 | 20 | 3 | 33 | 144 | 10 |
+
+The two minor confirming seeds (fugue4 Am 1, sinfonia Am 1) are not in the table: the only prediction this section
+can register for them is the majors' ratio (lit after the cures within a half of lit before), and a minor-only cost
+(R23 refusing complete episodes, the leading tone in the spelling) arriving as a surprise is a stop, not a number
+to fold. So the byte-identical cures alone meet "tens of seconds" as a whole compose on two seeds of six (fugue4
+C 3, sinfonia C 1) and as the walk's own increment on four. What remains is NOT search
+waste: it is the admission floor (f C 1, s C 2), the budget times the episode count (s C 3: 16 episodes, 14 at the
+budget; sixteen episodes at 600 nodes of 10 ms is two to three minutes whatever a node costs), and fugue4 C 1's
+discarded walks (R16, three of the four, about 190 s of its increment). Those are the two questions. And one
+structural fact on record: a walked piece's episodes are SERIAL by construction (each framed on the surface the
+previous episode's splice left, the run memory carried forward), so no in-process parallelism recovers wall-clock
+inside one compose without changing the frame. **Hard stops:** any digest, `.note` or clip verdict that moves under
+C1, C2, C3 or C5, or any differential inequality (a cure proved unsound); `half_breaches` not under a tenth of its
+per-candidate cost; a node in a 7-9-bar episode above 60% of its cost; a verify assertion; under C4, any OK episode
+moved or any BEST score higher.
+
+**THE LIGHTING QUESTION, in one line for his word:** the walk is lit on its own INCREMENT -- within his tens of
+seconds on four seeds of six after the cures (19, 20, 10 s and sinfonia C 2's 92 s against a dark floor of 188 that
+is plan fidelity's), not on fugue4 C 1 (R16, Q2) or sinfonia C 3 (the budget, Q1) -- or it stays dark until the
+floor and Q1/Q2 fall; the floor being another lane's (S21, S28), the increment is this one's number.
+
+**The two questions for his word -- each a MUSICAL change (the chosen walks move), each its own prediction, Bob
+blind on one piece a genre, and his ear; none built with C1, C2, C3 or C5:**
+
+- **Q1 -- what a node buys: the budget's size, its unit, or a principled stop.** Four options, each measured on the
+  twelve-capture dry run before his word, and put to him as NUMBERS -- never a listen of two budgets side by side
+  (E008; his 2026-09-19 ruling: he judges B alone):
+  (a) **a budget of 300.** The table above is the trade: 46 of 71 BEST episodes keep their walk, 25 take one that is
+  15 checker warnings (the dry18 mix: voice_crossing, voice_unison, metric_parallels, parallel_perfect) and 20
+  preference breaches worse in all, none newly PLAN-EMPTY (1 at 50, 0 from 100 up: registered 0), the BEST episodes'
+  time halves. The E011 screen passes by construction (25 of 71 episodes' walks move).
+  (b) **plans in own-score order, the bound as the stop -- a complete rule with no number in it.** A plan's own score
+  (its runs' and landing's) is a LOWER BOUND on any episode under it (costs and preferences only grow along a path),
+  and `search_episode` already skips a plan scoring at or above the best; drawn best-first by partial score (a
+  priority order over run prefixes, the landing last), the search ENDS the moment the next plan's score reaches the
+  best complete episode's -- the exhaustive optimum, found sooner, with a sound termination and no budget to spend.
+  Its cost is the enumeration: `runs_for` scores each bar's runs as drawn (59 s in sinfonia C 2) and a best-first
+  order wants each bar's candidates scored before the first descends, so the order is paid up front per bar; under a
+  budget it is still a different exploration, so a musical change wherever the budget binds.
+  (c) **a plateau stop**, N nodes without an improvement: keeps his best-ranked semantics, is the one lever that scales
+  with the episode count (sinfonia C 3's sixteen), and is a number.
+  (d) **the node's unit** (was Q3): `search_episode` spends one node per upper plan drawn, refused by the reachable set
+  or not; after C2 a refusal costs milliseconds, and after C4 more plans are refused there, correctly -- in the dead
+  episode all 600 nodes go to plans that never walk, and in the reach-refused class (S8.13.16: 334 of 384 plans in
+  fugue4 C 4 bar 6) the budget is spent on nothing walked. Charging only plans that WALK searches more plans in the
+  same budget: a change to what a node COUNTS, not to what the search can find.
+  **Prediction for the measurement** (the twelve captures, each option against the base): which episodes move, by
+  name, with their score before and after; (a) moves at most the 25 of the table and none to PLAN-EMPTY; (b) and (d)
+  move only BEST and BUDGET episodes and only to a lower score or from none to one; (c) moves BEST episodes only.
+  Faults that must not appear: a checker ERROR, an episode losing its walk. Hard stops: a verify assertion; any OK
+  episode moved by (b), (c) or (d); any episode newly PLAN-EMPTY. Then Bob blind on ONE piece a genre composed under
+  the option he picks, judged fresh, delivered alone to `d:\downloads\serenda\`; a BLOCKER inside a moved episode
+  refuses. The author's lean: (b) if its enumeration is affordable on the dry run, else (a).
+- **Q2 -- the walk reads its HOME (R16 at the walk, as a preference).** R16 is his ruling over a drawn part's
+  TIME-WEIGHTED BODY MEDIAN, hard at the body gate (`weave_realise`, `home_outliers`), and it stays exactly there.
+  What the walk gets is a PREFERENCE in SPACING's own unit: **each SEAT outside the foundation's drawn home window**
+  (`fr.plan.part_homes`; none where the formation draws no home) is one preference breach -- per seat, two a bar, as
+  SPACING charges, so the two trade one for one at the half bar where the register is chosen, and neither out-votes
+  the other by count; not per note (eight a bar would silence SPACING, and a bass whose quavers range past a tenth
+  is Bach's), not hard (the window is a tenth wide), not a cost (a register preference is not a fault). Considered and
+  rejected: charging the quantity R16 reads -- the running weighted median of the kept notes and the walk so far,
+  one breach per half bar that leaves it outside -- is INERT at the half bar: four quavers cannot move a body median
+  across a boundary, so every candidate of a half bar ties and the preference never chooses. **Registered: no
+  weighting follows.** A seed R16 still refuses after this is a WALL (one attempt, abandon, record, way_of_working
+  Hard stops), never a second unit a seat. **Prediction:** the walk's seats on fugue4 C 1-3 move into the window where
+  SPACING and the aim allow (their episode median rises from 41-43 toward 47-54; today 63-69% of the walk's notes lie
+  under it, so well over 2% move -- the screen passes by construction); fugue4 C 1's four R16 refusals fall to at
+  most one (about 190 s of its increment); the run parts, the landings and every sinfonia episode byte-identical (no
+  homes drawn; the runs are chosen before the walk). Faults that must not appear: a checker ERROR; a walk note at or
+  above the lowest upper where none was (SPACING is still charged); an episode losing its walk. Hard stops: a verify
+  assertion; the R16 refusals on fugue4 C 1 not falling to at most one; any OK episode gone to BUDGET; a sinfonia
+  digest moving. Then Bob blind on one fugue4 piece, judged fresh, and his ear. Also measured, not proposed: the
+  pre-walk necessary condition (the kept notes alone putting more than half the body's final weight outside the
+  window) would have saved only attempt 6.
+- **Q3 -- folded into Q1 (d).** One ruling on what a node buys.
+
+**What this design does not reach** (stated, way_of_working "what the goal requires"): the admission floor -- 13-25
+subjects drawn before one weaves in the slow seeds, each paying its plan (2.3 s) and its weave (3.6 s) -- is plan
+fidelity's (`plan_fidelity_spec.md` S21, S28), and sinfonia C 2 cannot reach "tens of seconds" without it whatever the
+walk does; and "more workers" is no answer -- the speculative substitute walk saves wall-clock, not CPU, and he judges
+a single compose.
+
+**Process.** Built in the `walk-time` worktree off master: C1, C2, C3 and C5 as one change with one gate (above),
+then the confirming composes; C4 second, on its own gate; targeted tests only; each touched module measured with the
+project's own counter (`workflow/tools/lawcheck/check_m008.py`) before the gate is trusted -- `half_options` is at
+the 30-statement cap today and `weave_walk_half` at 71 of 80, so the candidate loop moves out (C1); the memo and the
+pitch table are small modules of their own, never a statement over the cap. Measurement scripts beside the brief:
+`_prompts/walk_time_tools/` (`timed_compose.py`, `prof_one_episode.py`, `cut_table.py`, `walk_register.py`,
+`march_share.py`, `dead_start.py`, `probe_fits.py`).
+
+**Critique round (2026-10-07; two critics, build and music/gate; 0 FATAL, 10 MAJOR, 10 MINOR -- every one folded above;
+where this table and the text differ, the TEXT above rules, it is the fold):**
+
+| # | sev | finding | fold |
+|---|---|---|---|
+| G1 | MAJOR | a digest identity can pass a count that differs on a candidate the search never draws | the per-candidate DIFFERENTIAL over the twelve captures is the instrument; the digests the smoke; every identity a one-off measurement, never a committed test (E008) |
+| G2 | MAJOR | the confirming composes (six lit, twelve dark, all key C) breach E012 and time no minor seed | four confirming composes, two major two minor; the dry run of twelve is a measurement; the minor seeds registered as a ratio with a surprise as a stop |
+| G3 | MAJOR | Q1 offered as a 300-versus-600 listen (E008; "he judges B alone") with no hard stops | Q1 is numbers, Bob fresh on one piece a genre, hard stops written |
+| G4 | MAJOR | Q2's per-note breach generalises the ruling and out-votes SPACING by count (the knob path) | per SEAT, SPACING's own unit; the running-median variant examined and rejected as inert; "no weighting follows" registered |
+| G5 | MAJOR | Q2 and Q3 carried no prediction, no faults-that-must-not-appear, no hard stops | written for each; Q3 folded into Q1 as the node's unit |
+| G6 | MAJOR | the lighting decision had no number: no dark-after-C3 row, no increment | both rows added; the lighting question stated in one line |
+| B1 | MAJOR | `half_options` is AT the M008 function cap; C1's base count has no room | the candidate loop moves out as `_candidates`; re-measured with the counter |
+| B2 | MAJOR | C2 rested on an unmeasured cause (2% in the one profile) | the dead episode's profile landed: 51%; C2 gated on that class |
+| B3 | MAJOR | the node hard stop ("under half") was tighter than the profile's own 46% residual | re-registered per bucket; the node a range; the residual re-profiled after C1 |
+| B4 | MAJOR | no must-differ fixture for C2's hand-enumerated key | two fixtures and the key stated; the context built once per half bar |
+| G7, B5, B6, B7, B8, B9, B10, B11, G8, G9 | MINOR | the pending profile; C1's rebased index and bar grid; C3's two bounded reads and docstrings; `veto_faults` whole-surface; the clip log's mechanism; 3 of 16 workers; the memo on the frozen frame; the baseline unpinned; a principled stop beside the budget; Q3 as the node's unit | each folded in place |
+
+**Adversarial reads of the three byte-identity claims (the same round; one refuter each, told to refute):** C3's
+two-bar window REFUTED with a concrete surface (D013's unbounded walk between a pair's consecutive simultaneities;
+folded: the parallels read on the pair's whole streams by the checker's own predicate, the neighbours of every
+windowed note included); C2 not refuted, three build details folded (the upper note's bar, monophony inherited,
+the sharing overstated); C1 not refuted, its one weak point closed (the eight-note floor was one note short in a
+shape only `hard_ok`'s join made unreachable; the suffix now always carries `prev_bass`, and the shape is a fixture).

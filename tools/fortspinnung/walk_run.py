@@ -112,7 +112,7 @@ def capture(genre: str, key: str, seed: int, out: Path) -> None:
         ["--genre", genre, "--home-key", key, "--seed", str(seed), "--out", str(out.parent / f"{out.stem}_scratch")])
     args.annotate = compose_run._resolve_annotate(annotate=args.annotate, publish=args.publish)
     task = compose_run._SeedTask(brief_dict=brief_dict_from_args(args), seed=seed, out=args.out, tempo=args.tempo,
-                                 bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf)
+                                 bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf, walk_workers=1)
     compose_run._compose_seed(task)
     assert False, f"{genre} {key} {seed}: the piece composed without reaching the walk -- its genre names no episode_idiom"
 
