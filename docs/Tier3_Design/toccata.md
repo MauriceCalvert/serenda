@@ -3,9 +3,12 @@
 Status: T1 BUILT on the `sectional` Form (S6d-S6g). The four-part opening and close are on master; the opening's
 step walk still refuses some seeds (S6f.3-S6f.5).
 
-T2 BUILT 2026-10-07 (S6h): the rest of the Adagio, a chordal body across the related keys with durezze, and the run
-into the close. D/1004 and Am/1008 are released by Bob, with no BLOCKER, and rendered for the operator's ear. Their
-shared FLAW, a static body, is the next design round (S6h.7). Cm/1000, Dm/1002 and Gm/1005 refuse at T1's walk wall.
+T2 BUILT 2026-10-07 (S6h-S6n): the body after the opening, a chain of short ideas realised by the chordal search.
+T3a BUILT 2026-10-08 (S6o): the `toccata_fugue` assembly, the toccata then a `fugue4`, one work.
+
+**2026-10-08: his ear REFUSED the T2 body** (*"the intro is ok-ish but the rest isn't anything like bach's
+bwv910,11,12"*). The study over every keyboard toccata (S6p) finds the cause: Bach's sections are one idea carried by
+one process, ours a mosaic of one-bar cells. S6p.4 lists what a redesign must do; it waits for his word.
 
 Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
@@ -3537,6 +3540,162 @@ That judges the toccata's BODY (T2, bars 9-27), not the fugue. He asked for a st
 
 **Owed to `fugue4`'s lane** (the cause, not T3's): the stretto landing (Dm/1002 b35); dissonances against held notes;
 unison collisions; the one-player squeeze.
+
+## 6p. The study over every keyboard toccata: what comes after the opening (2026-10-08)
+
+**His ear** on `toccata_fugue_Gm_1005_t3` (2026-10-08):
+- *"stutter at end of bar 9, bars 9-13 don't work. bars 14-27 are a dirge"*;
+- then *"the intro is ok-ish but the rest isn't anything like bach's bwv910,11,12, etc"*;
+- then *"take the study from a fresh worktree. include all keyboard works"*.
+
+**Why a new kind of study.** S6h-S6n each matched a SURFACE statistic of Bach's sections (struck onsets, texture
+changes, speed changes, figured places) and closed its gap, and he still hears nothing like Bach. A statistic can be
+met by music that is not made the way his is. This study reads what each section IS: its material, what is done with
+it, its bass, its harmony, its joins.
+
+**The slice:** every keyboard toccata `canonical.db` holds, and their nearest kin.
+- Harpsichord: BWV 910-916 (912 at last: the corpus holds 111 of its bars), the Toccata of Partita 6 (830/1), the
+  "toccatinas" 844, 969, 970 (doubtful attributions, read as such).
+- The fantasias with fugue whose fantasias are free sections: 903, 904, 906, 944.
+- Organ (the later lane, read now so the forms are compared once): 538/1, 540/1, 564, 565, 566.
+
+**The method.**
+1. `tools/toccata_digest.py`: a bar-by-bar view of a movement off `canonical.db` (each part's attacks, the stated
+   chords, key areas, cadences and themes), and of one of OUR `.note` files in the same format (`--note`, the plan's
+   harmony from its `.trace`). Digests in `output\toccata_study\digest\` and `ours\`.
+2. Seven readers, one prompt (`output\toccata_study\reader_prompt.md`): six over Bach's works, one over ours (the four
+   T2 toccata halves of `output\t3b`, and two `fugue4`s), BLIND to whose it is. Each cuts its movements into sections
+   and answers, per section: speed, material (quoted), process, bass, harmony, texture, joins, what a listener
+   remembers.
+3. Not the analysis engine: it ran green over the 31 harpsichord movements, but its section layer is the template S2.1
+   records (26 of 31 movements "through-composed", no invariant cell), so it cannot cut a toccata, and its output was
+   not kept.
+
+The readings, kept whole: `docs/Tier3_Design/toccata/study_2026-10-08/` (R1-R6 Bach, R7 ours, and the prompt).
+
+### 6p.1 What Bach's sections are
+
+Counted over 17 works: the seven harpsichord toccatas (912 as stored), 830/1, the fantasias 903, 904, 906 and 944,
+and the organ's 538, 540, 564, 565 and 566. The "toccatinas" 844, 969 and 970 read unlike all of them (one tempo, no
+fugue, literal da capo or AABB repeats, galant) and are left out, as their doubtful attribution suggests.
+
+**Rules, n/n:**
+1. **A section is ONE idea, stated in its first bars and carried through the section by one process: 17/17.**
+   - The idea fills about 60-100% of the section's bars (R3: 75-100%; R1: 910's arioso and both 910/2 links 100%,
+     911's Adagio 60% plus lines derived from it).
+   - Every reader names the idea in a few notes:
+     - 910/1's arioso: a repeated note broken by a chromatic step down, `F♯4 F♯4 F♯4 | E♯4 E4`, in every bar;
+     - 911/1's Adagio: three rising eighths, two 16ths falling back, a long note, `G4 A♭4 B♭4 A♭4 G4 A♭4`, imitated in
+       every part about once a bar;
+     - 912/1's allegro: two rising sixths a step apart, tossed between the hands;
+     - 913/3: one sighing repeated-note motif;
+     - 916/2: a third up, steps down, in a suspension sequence.
+2. **The process is SEQUENCE, then IMITATION: 17/17.** A model of one or two bars is transposed through a key path,
+   often with the hands exchanged (invertible counterpoint), or a motif enters in each part in turn. Examples:
+   - 910/2 b61-82: ONE bar, sequenced through a dozen keys, then turned upside down (b68: the arpeggio to the bass,
+     the dotted figure to the top in thirds). 100% that bar.
+   - 911/1 b5: a turning fall in three-voice stretto at one beat over a tonic pedal.
+   - 538, 540: canons over pedal points, and falling chains of suspensions one step a bar.
+   - Literal repetition is rare. Where an idea returns, it returns in another key or another part.
+3. **A fast section that is not a fugue follows the opening in 6/7 harpsichord toccatas**, and it too is one idea:
+   - 911/1 b5-11: imitative figuration over pedals;
+   - 912/1 b11-63: a concerto allegro;
+   - 913/1 b7-14: chords over a pedal;
+   - 914/1-2: a sequence, then an imitative andante;
+   - 915/2: a concerto allegro;
+   - 916/1: the concerto.
+   - 910 goes from its run straight to the arioso.
+4. **The slow section is short (12-29 bars), its chords move a beat, and each of its parts has ONE character: 7/7
+   harpsichord toccatas.** (A slow section holds one part or two: 914/3 is 21 bars of recitative, then 8 of arioso.)
+   The characters:
+   - a chordal arioso on one sighing figure (910/1, 913/1 b15-32, 916/2);
+   - a motif imitated in four parts (911/1);
+   - one bar sequenced, then inverted (910/2);
+   - recitative: snaps, tremolos, runs over diminished chords (912/2, 914/3, 903 b50-80).
+   - Its harmony moves far, through sharp keys (910's arioso: C♯, F♯, G♯m, B, E, C♯m), with suspension chains,
+     chromatic bass lines, and diminished sevenths at the turns.
+5. **The fugue carries the work:** 910 112/193 bars, 911 133/176, 913 239/296, 916 98/178, 566 185/229. Its subject
+   is a small cell, sequenced. It runs in eighths and 16ths at a fast tempo (911/2, 913/4, 916/3), or 16ths
+   throughout (914/4, 944); a moderate fugue in eighths is the exception (913/2).
+6. **The opening plants the material the later sections use: 7 works.**
+   - 910's flourish holds fugue I's head (`C♯ D C♯ B A G♯`), and its arioso's repeated-note chromatic sigh becomes
+     fugue II's subject.
+   - 911's neighbour cell returns in the fugue's interlude and its close.
+   - A lower-neighbour cell runs through each of 913, 914 and 915; 913's last subject is the tail of its first.
+   - 830's fugue episodes reuse the toccata's figure; 566's second fugue is its first subject in 3/4.
+7. **Free runs break into the fugue and close it:** 910/3 b57, 911/2 b49 and b139, 944, 564/3, 566/4.
+   - Sections join on a half close or an open dominant, by overlapping a chord, or by a run landing on the next chord.
+   - The next section often begins with one voice alone.
+
+### 6p.2 What ours are (R7, read blind)
+
+- **One plan, four times.** Every toccata runs: a 3-4 bar run in 32nds; 4 bars at half the speed; a slow ornamented
+  body of about 15 bars at two chords a bar; a 4-5 bar climb; a fixed cadence formula.
+  - Whole sections are shared between works: D/1004's run is Dm/1002's in major, D's figuration is C's a step up,
+    C and D end alike. Body bars recur across works (C b11 = D b19).
+- **The bodies are mosaics, not developments.**
+  - A run of one-bar cells over a planned progression (shake, snap, dotted descent, pickup cell, Lombard tenths).
+  - The commonest cell covers a third to half the bars. Ideas return by REPETITION (Gm b14 = b20), never by
+    sequence or imitation.
+  - The inner parts sustain, and the soprano leads throughout: in R7's words, *"no idea governs the section"*.
+- **The 4-bar fast section has no idea either:** *"a new 16th line each bar, no sequence"*.
+- **The harmony stays near:** two chords a bar, near keys, no suspension chain, imperfect cadences inside.
+  - The planned natural VI and VII sound on the RAISED degree in three works (Gm F♯ under VII, Dm B♮ under iv and VI,
+    C's F♯ under VI in A minor).
+- **The fugues are one design twice.**
+  - 37-39 bars in eighths: a one-bar subject, five entries in five bars from the top down, an inversion, a middle in
+    F, a stretto over a held tonic.
+  - Each ends on the toccata's cadence formula dropped one or two octaves, and nothing but that formula binds the
+    toccata to its fugue.
+
+### 6p.3 The cause
+
+**Ours is built bottom-up; Bach's sections are built top-down.**
+- Ours: the body draws a CELL (an "idea kind" and a mined half-bar cell) for each bar or two, and realises it over a
+  progression by a chordal search. The commonest cell and the variety of rates were the targets (S6i-S6k).
+- Bach: a section has ONE idea, and a PROCESS (sequence, imitation, ritornello) carries it from its first bar to its
+  close, through keys.
+
+**S6k read the right numbers and took the wrong half as the spec.** Bach's Adagios do change speed every 1-2 bars
+(S6k.1), but the change is the SURFACE of one idea in one process. 910's arioso varies its rhythm while every bar
+sighs on the same repeated note. Building the variety and drawing a fresh cell per bar reproduced the surface and
+discarded the idea. No later round could recover it, because each round measured the surface again: S6i struck
+onsets, S6k speed changes, S6n figured places.
+
+**This is not the chordal search's wall (S6n.4) alone.** A perfect realisation of the same plan would still be a
+mosaic, because the plan holds no idea to carry.
+
+### 6p.4 What a redesign must do (for his word; not a design yet)
+
+1. **A section is planned as ONE idea plus ONE process,** over a key path, at Bach's grain: a chord a beat in the
+   slow section. The processes, in order of reach:
+   - (a) SEQUENCE of a one- or two-bar model, with the hands exchanged at a turn (910/2 b61-82, 916/2, the concerto
+     episodes);
+   - (b) IMITATION of a motif among the parts over a slow harmony or a pedal (911/1 b5-18);
+   - (c) RITORNELLO: a theme returning in keys between figuration (912/1, 916/1, 540).
+2. **The chain is Bach's:** the free opening (kept: his *"ok-ish"*); a fast section that is not a fugue (6/7); a short
+   slow section of one character; the fugue as the work's weight; free runs into and out of it.
+3. **The opening's cell is the work's material:** the fugue's subject and the slow section's idea derive from it
+   (7 works, 6p.1 rule 6).
+4. **What exists to build on:**
+   - the imitative engine (invention, sinfonia, `fugue4`): imitation and episodes, with sequence devices
+     (`D.sequence.up/down`);
+   - the walk;
+   - the `sectional` Form's spans (S6d).
+   - Missing: a slow section realised as a sequence of a four-part model at a chord a beat, and shape (B)'s seam (S5):
+     a span of the toccata rendered by another engine.
+5. **Not addressed by this list:**
+   - the fugue's length and speed, which is `fugue4`'s lane (S6o.3);
+   - the organ form;
+   - the S6m tempo question, which (2) may dissolve: the fast section is fast by its notes.
+
+**SOURCE notes** (the readers', against their memory of the scores; carried, not acted on):
+- **915's first stored movement holds 915/2 in its bars 22-82.** The main checkout's `canonical.db` dates from
+  2026-09-29. The 2026-10-06 segmentation fix (S8) is not in it: its rebuild is owed.
+- **Key headers:** 538/565 read "A minor" (both D minor, Dorian notation); 903/1 reads C major and 906/2 E♭ major (both
+  minor).
+- **Metres:** 916/3 and 906/1 group in compound time against their stated 3/4 and 4/4; 564/3 (6/8) is barred 4/4.
+- **906/2 breaks off at b48:** the fugue is unfinished, as published.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
