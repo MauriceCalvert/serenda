@@ -1,0 +1,2 @@
+"""The toccata fugue's subject + countersubject composer and its variation operator (docs/Tier3_Design/toccata/
+toccata_subject.md). Reads only the mined rules (data/mined/toccata/fugue_ideas.yaml), never a Bach piece (R10)."""

@@ -1,0 +1,437 @@
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-10-08T11:45:41
+  - inputs@1.1.0@2026-10-08T11:45:41
+  - load@2.0.0@2026-10-08T11:45:41
+  - pin@2.1.0@2026-10-08T11:45:41
+  - quantise@2.0.0@2026-10-08T11:45:41
+  - select@2.1.0@2026-10-08T11:45:41
+schema: toccata_fugue_ideas
+slice: toccata_fugues
+tool: tools/mine_toccata_ideas.py
+source: docs/Tier3_Design/toccata/toccata_fragments.md S6.2 (cuts) and S6.4 (variation)
+heads:
+  910/2:
+    metre: 4/4
+    start_in_bar: 3/8
+    first_degree: 5
+    last_degree: 5
+    values:
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    intervals:
+    - 1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    restated_after: null
+  910/3:
+    metre: 3/4
+    start_in_bar: 1/8
+    first_degree: 1
+    last_degree: 4
+    values:
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/8
+    - 1/16
+    intervals:
+    - 0
+    - -1
+    - 0
+    - 0
+    - -1
+    - 0
+    - 0
+    - -1
+    - -1
+    restated_after: 9/8
+  911/2:
+    metre: 4/4
+    start_in_bar: 3/8
+    first_degree: 5
+    last_degree: 1
+    values:
+    - 1/8
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/8
+    - 1/8
+    intervals:
+    - -2
+    - -2
+    - 1
+    - 1
+    - 2
+    - -2
+    - -2
+    restated_after: '1'
+  913/2:
+    metre: 4/4
+    start_in_bar: 3/8
+    first_degree: 1
+    last_degree: 1
+    values:
+    - 1/8
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/8
+    - 1/8
+    intervals:
+    - 1
+    - 1
+    - 1
+    - 1
+    - -1
+    - -1
+    - -2
+    restated_after: null
+  913/4:
+    metre: 3/4
+    start_in_bar: 1/8
+    first_degree: 5
+    last_degree: 1
+    values:
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/8
+    - 1/4
+    - 1/4
+    - 3/8
+    - 1/8
+    intervals:
+    - -1
+    - -1
+    - -2
+    - 7
+    - 0
+    - -1
+    - 0
+    - 1
+    restated_after: null
+  914/4:
+    metre: 4/4
+    start_in_bar: 1/16
+    first_degree: 5
+    last_degree: 6
+    values:
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    intervals:
+    - -1
+    - 1
+    - -2
+    - 1
+    - -2
+    - 1
+    - -2
+    - 7
+    - -3
+    - 3
+    - -5
+    - 2
+    - -4
+    - 5
+    restated_after: null
+  915/2:
+    metre: 4/4
+    start_in_bar: 1/8
+    first_degree: 1
+    last_degree: 6
+    values:
+    - 1/8
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/16
+    intervals:
+    - -1
+    - -1
+    - -1
+    - 1
+    - -1
+    - -1
+    - -1
+    - 1
+    - 1
+    - 1
+    restated_after: null
+  915/3:
+    metre: 4/4
+    start_in_bar: 5/12
+    first_degree: 5
+    last_degree: 6
+    values:
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    - 1/12
+    intervals:
+    - -4
+    - 0
+    - 3
+    - 0
+    - -2
+    - 0
+    - 3
+    - 0
+    - -2
+    - 0
+    - 3
+    - 0
+    - 0
+    restated_after: null
+  916/3:
+    metre: 3/4
+    start_in_bar: 5/8
+    first_degree: 5
+    last_degree: 4
+    values:
+    - 1/8
+    - 3/16
+    - 1/16
+    - 1/8
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    - 1/16
+    intervals:
+    - -2
+    - 1
+    - 1
+    - -4
+    - 7
+    - -1
+    - -1
+    - -1
+    - -1
+    restated_after: null
+cells:
+  910/3 S:
+    values:
+    - 1/8
+    - 1/8
+    intervals:
+    - 0
+    statements: 2
+    steps:
+    - -1
+    tail:
+      values:
+      - 1/8
+      - 1/8
+      - 1/8
+      - 1/8
+      - 1/16
+      intervals:
+      - -1
+      - 0
+      - 0
+      - -1
+      - -1
+      last_degree: 4
+  911/2 C:
+    values:
+    - 1/8
+    - 3/16
+    - 1/16
+    - 1/16
+    - 1/16
+    intervals:
+    - 0
+    - -1
+    - 1
+    - -2
+    statements: 2
+    steps:
+    - -1
+    tail:
+      values:
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      intervals:
+      - -1
+      - -1
+      - 1
+      - 1
+      - 1
+      - 1
+      - -2
+      - 3
+      - -6
+      - 1
+      - 1
+      - -4
+      - 5
+      - -1
+      - -1
+      last_degree: 1
+  914/4 B:
+    values:
+    - 1/16
+    - 1/16
+    intervals:
+    - 6
+    statements: 4
+    steps:
+    - 0
+    - 0
+    - 0
+    tail:
+      values:
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      - 1/16
+      intervals:
+      - 2
+      - 3
+      - -3
+      - -2
+      - 2
+      - 3
+      - -3
+      last_degree: 2
+  915/3 T:
+    values:
+    - 1/12
+    - 1/6
+    - 1/12
+    - 1/6
+    intervals:
+    - 1
+    - 1
+    - -1
+    statements: 3
+    steps:
+    - 0
+    - 0
+    tail:
+      values: []
+      intervals: []
+      last_degree: 7
+sizes:
+  R:
+    0: 14
+  S:
+    0: 2
+    1: 89
+  '3':
+    2: 23
+  '5':
+    3: 14
+    4: 7
+  W:
+    5: 3
+    6: 9
+    7: 5
+variation:
+  windows:
+    IDENTICAL: 141
+    BOTH-VARIED: 37
+    PITCH-VARIED: 89
+    RHYTHM-VARIED: 8
+  steps_kept:
+  - 258
+  - 318
+  leaps_changed:
+  - 151
+  - 233
+  changes:
+    S>S: 41
+    3>3: 39
+    3>W: 27
+    3>R: 20
+    3>S: 17
+    5>5: 17
+    3>5: 14
+    S>5: 11
+    S>W: 6
+    5>3: 6
+    5>S: 4
+    5>R: 3
+    W>S: 2
+    S>3: 2
+    R>S: 1
+    R>W: 1
+    W>R: 1
+    W>5: 1
+  direction_flips:
+  - 128
+  - 213
+  first_value_changed:
+  - 18
+  - 275
+  last_value_changed:
+  - 21
+  - 275
+  inner_values_changed:
+  - 17
+  - 1740

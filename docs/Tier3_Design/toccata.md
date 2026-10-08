@@ -15,6 +15,14 @@ carried by sequence through a path of local keys with the hands exchanged (`idio
 the S6h-S6n body). Errors 0 on the four seeds; Bob, blind, no BLOCKER on Gm/1005 and C/1000, both hearing one idea
 carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2).
 
+**2026-10-08, later: what that one process is, measured.** `toccata/toccata_fragments.md` records it (index:
+`toccata/_readme.md`): a fugue woven from two ideas that keep their rhythm and vary their pitches at the leaps,
+episodes that sequence one two-line bar in the running value, a fixed key order carried by subject entries, and where
+chords are struck. Companion studies `toccata/toccata_keys.md`, `toccata_chords.md`, `toccata_filler.md`; a first
+composer for the subject + countersubject (911's case) and a variation operator in `src/paired_ideas/`
+(`toccata/toccata_subject.md`). The next step, implementing it in the build, starts from the prompt
+`D:\projects\serenda-wt\_prompts\toccata_implement.md`.
+
 Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
 **R10 binds** (CLAUDE.md): study → rules → compose. Every number below is measured from `canonical.db`. The
@@ -119,7 +127,10 @@ at bar 6, and the line's compass is 13 semitones, against 31-46 for every free s
 3. **An ADAGIO precedes a fugue:** 6/6. It stands between two fugues in 2 cases (913, 915).
 4. **A second fugue is in triple time:** 3/3 (3/4, 3/4, 12/16). The single fugue is in triple time in
    1/3 (916).
-5. **The key stays home.** Every section is in the tonic.
+5. **The key stays home, with two exceptions.** Every section is in the tonic but two: 915/2 (bars 1-50) is in
+   B♭ major, the relative major, and 916's Adagio in E minor (corrected 2026-10-08, `toccata/toccata_keys.md`, which
+   also measures the journeys INSIDE the sections: the fugues move tonic and dominant, then the relative, then the flat
+   side, never more than four fifths from home).
 The archived exploratory grammar (`docs/archive/toccata_notes.md`, never measured) was
 `free strict (free strict)* free`, with no two strict panels adjacent. The measurement refutes both halves:
 
