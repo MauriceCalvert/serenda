@@ -41,7 +41,9 @@ def check_loads_the_mined_vocabulary() -> None:
     assert v.station_budget["predominant"].median > v.station_budget["dominant"].median
     assert 0.4 < v.station_budget["tonic"].median < 0.5
     assert "iv" in v.key_area_dwell and "V" in v.key_area_dwell
-    assert v.typical_bars_per_area == 2
+    # S4's confirmed key areas (dcml_programme.md S4: an area holds at least two bars and must sound its key)
+    # collapse the window flicker that gave 13 two-bar areas: the median prelude now dwells 6 bars an area.
+    assert v.typical_bars_per_area == 6
     assert any(b.tokens[0] in ("I", "i") and b.tokens[-1] in ("I", "i") for b in v.backbones)
 
 

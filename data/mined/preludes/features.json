@@ -48,53 +48,6 @@
  },
  {
   "num": 2,
-  "piece_id": 507,
-  "key": "G",
-  "mode": "minor",
-  "key_auth": "catalogue",
-  "metre": "3/8",
-  "tempo": 0,
-  "polyphony": 0,
-  "tracks": 4,
-  "total_notes": 128,
-  "bars_covered": 12,
-  "voices": 3,
-  "treble_onsets": 66,
-  "bass_onsets": 49,
-  "unnamed_onsets": 13,
-  "dur_profile": {
-   "16th": 0.531,
-   "dd-8th": 0.438,
-   "d-8th": 0.031
-  },
-  "fastest_currency": "16th",
-  "running_share": 0.531,
-  "homorhythm": 0.621,
-  "imitation_lag": 0.75,
-  "treble_axis_pitch": "A#4",
-  "treble_axis_share": 0.182,
-  "treble_max_pedal_run": 2,
-  "bass_max_pedal_run": 2,
-  "bass_step": 0.5,
-  "bass_leap": 0.438,
-  "bass_static": 0.062,
-  "treble_range": 16,
-  "bass_range": 31,
-  "head_pitches": "D5 D5 A#4 A#4 G4 A#4",
-  "head_intervals": "0 -4 0 -3 3",
-  "inner_streams": 1,
-  "inner_mean": 59.23,
-  "inner_range": 16,
-  "inner_treble_overlap": 0,
-  "inner_bass_overlap": 19,
-  "inner_running_share": 0.0,
-  "inner_fastest_currency": "dd-8th",
-  "inner_entry_bar": 3,
-  "inner_exit_bar": 7,
-  "inner_tacet_bars": 0
- },
- {
-  "num": 3,
   "piece_id": 849,
   "key": "F",
   "mode": "major",
@@ -143,7 +96,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 4,
+  "num": 3,
   "piece_id": 851,
   "key": "D",
   "mode": "minor",
@@ -202,7 +155,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 5,
+  "num": 4,
   "piece_id": 880,
   "key": "D#",
   "mode": "major",
@@ -248,7 +201,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 6,
+  "num": 5,
   "piece_id": 972,
   "key": "E",
   "mode": "minor",
@@ -299,7 +252,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 7,
+  "num": 6,
   "piece_id": 1109,
   "key": "E",
   "mode": "minor",
@@ -351,7 +304,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 8,
+  "num": 7,
   "piece_id": 1112,
   "key": "F",
   "mode": "major",
@@ -399,7 +352,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 9,
+  "num": 8,
   "piece_id": 1118,
   "key": "F#",
   "mode": "major",
@@ -450,7 +403,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 10,
+  "num": 9,
   "piece_id": 1124,
   "key": "G",
   "mode": "major",
@@ -496,7 +449,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 11,
+  "num": 10,
   "piece_id": 1127,
   "key": "G",
   "mode": "minor",
@@ -547,7 +500,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 12,
+  "num": 11,
   "piece_id": 1130,
   "key": "G#",
   "mode": "major",
@@ -595,7 +548,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 13,
+  "num": 12,
   "piece_id": 1133,
   "key": "G#",
   "mode": "minor",
@@ -647,7 +600,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 14,
+  "num": 13,
   "piece_id": 1136,
   "key": "A",
   "mode": "major",
@@ -697,7 +650,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 15,
+  "num": 14,
   "piece_id": 1139,
   "key": "C",
   "mode": "minor",
@@ -742,7 +695,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 16,
+  "num": 15,
   "piece_id": 1142,
   "key": "A",
   "mode": "minor",
@@ -790,7 +743,7 @@
   "inner_tacet_bars": 1
  },
  {
-  "num": 17,
+  "num": 16,
   "piece_id": 1145,
   "key": "A#",
   "mode": "major",
@@ -836,7 +789,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 18,
+  "num": 17,
   "piece_id": 1148,
   "key": "A#",
   "mode": "minor",
@@ -885,7 +838,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 19,
+  "num": 18,
   "piece_id": 1151,
   "key": "B",
   "mode": "major",
@@ -939,7 +892,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 20,
+  "num": 19,
   "piece_id": 1154,
   "key": "B",
   "mode": "minor",
@@ -989,7 +942,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 21,
+  "num": 20,
   "piece_id": 1160,
   "key": "C#",
   "mode": "minor",
@@ -1051,7 +1004,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 22,
+  "num": 21,
   "piece_id": 1166,
   "key": "D",
   "mode": "minor",
@@ -1098,7 +1051,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 23,
+  "num": 22,
   "piece_id": 1169,
   "key": "D#",
   "mode": "major",
@@ -1149,7 +1102,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 24,
+  "num": 23,
   "piece_id": 1175,
   "key": "E",
   "mode": "major",
@@ -1203,7 +1156,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 25,
+  "num": 24,
   "piece_id": 1178,
   "key": "C",
   "mode": "major",
@@ -1260,7 +1213,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 26,
+  "num": 25,
   "piece_id": 1195,
   "key": "G",
   "mode": "major",
@@ -1310,7 +1263,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 27,
+  "num": 26,
   "piece_id": 1198,
   "key": "G",
   "mode": "minor",
@@ -1365,7 +1318,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 28,
+  "num": 27,
   "piece_id": 1203,
   "key": "G#",
   "mode": "minor",
@@ -1413,7 +1366,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 29,
+  "num": 28,
   "piece_id": 1205,
   "key": "A",
   "mode": "major",
@@ -1464,7 +1417,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 30,
+  "num": 29,
   "piece_id": 1210,
   "key": "A",
   "mode": "minor",
@@ -1514,7 +1467,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 31,
+  "num": 30,
   "piece_id": 1214,
   "key": "A#",
   "mode": "minor",
@@ -1563,7 +1516,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 32,
+  "num": 31,
   "piece_id": 1216,
   "key": "B",
   "mode": "major",
@@ -1611,7 +1564,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 33,
+  "num": 32,
   "piece_id": 1218,
   "key": "B",
   "mode": "minor",
@@ -1660,7 +1613,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 34,
+  "num": 33,
   "piece_id": 1229,
   "key": "D",
   "mode": "minor",
@@ -1709,7 +1662,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 35,
+  "num": 34,
   "piece_id": 1232,
   "key": "D#",
   "mode": "major",
@@ -1759,7 +1712,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 36,
+  "num": 35,
   "piece_id": 1278,
   "key": "D",
   "mode": "minor",
@@ -1812,7 +1765,7 @@
   "inner_tacet_bars": 1
  },
  {
-  "num": 37,
+  "num": 36,
   "piece_id": 1456,
   "key": "A",
   "mode": "minor",
@@ -1863,7 +1816,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 38,
+  "num": 37,
   "piece_id": 1472,
   "key": "A#",
   "mode": "major",
@@ -1913,7 +1866,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 39,
+  "num": 38,
   "piece_id": 1483,
   "key": "F",
   "mode": "minor",
@@ -1964,7 +1917,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 40,
+  "num": 39,
   "piece_id": 1515,
   "key": "G",
   "mode": "major",
@@ -2010,7 +1963,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 41,
+  "num": 40,
   "piece_id": 1542,
   "key": "F",
   "mode": "major",
@@ -2074,7 +2027,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 42,
+  "num": 41,
   "piece_id": 1561,
   "key": "C",
   "mode": "major",
@@ -2121,7 +2074,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 43,
+  "num": 42,
   "piece_id": 1565,
   "key": "C#",
   "mode": "major",
@@ -2168,7 +2121,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 44,
+  "num": 43,
   "piece_id": 1569,
   "key": "D",
   "mode": "major",
@@ -2214,7 +2167,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 45,
+  "num": 44,
   "piece_id": 1575,
   "key": "D#",
   "mode": "minor",
@@ -2266,7 +2219,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 46,
+  "num": 45,
   "piece_id": 1583,
   "key": "F",
   "mode": "minor",
@@ -2324,7 +2277,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 47,
+  "num": 46,
   "piece_id": 1587,
   "key": "F#",
   "mode": "minor",
@@ -2371,7 +2324,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 48,
+  "num": 47,
   "piece_id": 1611,
   "key": "C",
   "mode": "minor",
@@ -2417,7 +2370,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 49,
+  "num": 48,
   "piece_id": 1613,
   "key": "C#",
   "mode": "major",
@@ -2465,7 +2418,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 50,
+  "num": 49,
   "piece_id": 1615,
   "key": "C#",
   "mode": "minor",
@@ -2520,7 +2473,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 51,
+  "num": 50,
   "piece_id": 1617,
   "key": "D",
   "mode": "major",
@@ -2568,7 +2521,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 52,
+  "num": 51,
   "piece_id": 1623,
   "key": "D#",
   "mode": "minor",
@@ -2619,7 +2572,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 53,
+  "num": 52,
   "piece_id": 1625,
   "key": "E",
   "mode": "major",
@@ -2672,7 +2625,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 54,
+  "num": 53,
   "piece_id": 1627,
   "key": "E",
   "mode": "minor",
@@ -2719,7 +2672,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 55,
+  "num": 54,
   "piece_id": 1631,
   "key": "F",
   "mode": "minor",
@@ -2768,7 +2721,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 56,
+  "num": 55,
   "piece_id": 1633,
   "key": "F#",
   "mode": "major",
@@ -2821,7 +2774,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 57,
+  "num": 56,
   "piece_id": 1635,
   "key": "F#",
   "mode": "minor",
@@ -2875,7 +2828,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 58,
+  "num": 57,
   "piece_id": 1641,
   "key": "G#",
   "mode": "major",
@@ -2926,7 +2879,7 @@
   "inner_tacet_bars": 1
  },
  {
-  "num": 59,
+  "num": 58,
   "piece_id": 1649,
   "key": "A#",
   "mode": "major",
@@ -2982,7 +2935,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 60,
+  "num": 59,
   "piece_id": 1657,
   "key": "A",
   "mode": "minor",
@@ -3030,7 +2983,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 61,
+  "num": 60,
   "piece_id": 1659,
   "key": "A",
   "mode": "minor",
@@ -3089,7 +3042,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 62,
+  "num": 61,
   "piece_id": 1661,
   "key": "A",
   "mode": "major",
@@ -3140,7 +3093,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 63,
+  "num": 62,
   "piece_id": 1668,
   "key": "E",
   "mode": "minor",
@@ -3187,7 +3140,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 64,
+  "num": 63,
   "piece_id": 1670,
   "key": "F",
   "mode": "major",
@@ -3240,7 +3193,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 65,
+  "num": 64,
   "piece_id": 1672,
   "key": "G",
   "mode": "major",
@@ -3303,7 +3256,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 66,
+  "num": 65,
   "piece_id": 1717,
   "key": "C",
   "mode": "major",
@@ -3353,7 +3306,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 67,
+  "num": 66,
   "piece_id": 1718,
   "key": "C",
   "mode": "major",
@@ -3399,7 +3352,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 68,
+  "num": 67,
   "piece_id": 1719,
   "key": "D",
   "mode": "major",
@@ -3450,7 +3403,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 69,
+  "num": 68,
   "piece_id": 1720,
   "key": "D",
   "mode": "minor",
@@ -3498,7 +3451,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 70,
+  "num": 69,
   "piece_id": 1722,
   "key": "F",
   "mode": "major",
@@ -3549,7 +3502,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 71,
+  "num": 70,
   "piece_id": 1724,
   "key": "G",
   "mode": "minor",
@@ -3603,7 +3556,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 72,
+  "num": 71,
   "piece_id": 1727,
   "key": "C",
   "mode": "major",
@@ -3654,7 +3607,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 73,
+  "num": 72,
   "piece_id": 1728,
   "key": "C",
   "mode": "minor",
@@ -3701,7 +3654,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 74,
+  "num": 73,
   "piece_id": 1729,
   "key": "D",
   "mode": "minor",
@@ -3749,7 +3702,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 75,
+  "num": 74,
   "piece_id": 1730,
   "key": "D",
   "mode": "major",
@@ -3800,7 +3753,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 76,
+  "num": 75,
   "piece_id": 1731,
   "key": "E",
   "mode": "major",
@@ -3846,7 +3799,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 77,
+  "num": 76,
   "piece_id": 1732,
   "key": "E",
   "mode": "minor",
@@ -3895,7 +3848,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 78,
+  "num": 77,
   "piece_id": 1733,
   "key": "C",
   "mode": "major",
@@ -3946,7 +3899,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 79,
+  "num": 78,
   "piece_id": 1734,
   "key": "D",
   "mode": "minor",
@@ -4004,7 +3957,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 80,
+  "num": 79,
   "piece_id": 1735,
   "key": "E",
   "mode": "minor",
@@ -4055,7 +4008,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 81,
+  "num": 80,
   "piece_id": 1736,
   "key": "A",
   "mode": "minor",
@@ -4103,7 +4056,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 82,
+  "num": 81,
   "piece_id": 1737,
   "key": "C",
   "mode": "major",
@@ -4153,7 +4106,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 83,
+  "num": 82,
   "piece_id": 1775,
   "key": "A",
   "mode": "minor",
@@ -4213,7 +4166,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 84,
+  "num": 83,
   "piece_id": 1906,
   "key": "G",
   "mode": "minor",
@@ -4268,7 +4221,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 85,
+  "num": 84,
   "piece_id": 1918,
   "key": "C",
   "mode": "minor",
@@ -4316,7 +4269,7 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 86,
+  "num": 85,
   "piece_id": 1926,
   "key": "C",
   "mode": "minor",
@@ -4363,8 +4316,8 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 87,
-  "piece_id": 1928,
+  "num": 86,
+  "piece_id": 1976,
   "key": "A",
   "mode": "major",
   "key_auth": "catalogue",
@@ -4375,33 +4328,33 @@
   "total_notes": 128,
   "bars_covered": 7,
   "voices": 2,
-  "treble_onsets": 53,
-  "bass_onsets": 75,
+  "treble_onsets": 83,
+  "bass_onsets": 45,
   "unnamed_onsets": 0,
   "dur_profile": {
-   "8th": 0.531,
+   "8th": 0.523,
    "16th": 0.344,
-   "quarter": 0.07,
-   "half": 0.023,
-   "0.6250": 0.016,
-   "0.0833": 0.008,
-   "d-quarter": 0.008
+   "quarter": 0.062,
+   "d-quarter": 0.023,
+   "0.6250": 0.023,
+   "0.0156": 0.016,
+   "d-8th": 0.008
   },
-  "fastest_currency": "16th",
-  "running_share": 0.344,
-  "homorhythm": 0.28,
+  "fastest_currency": "0.0156",
+  "running_share": 0.016,
+  "homorhythm": 0.253,
   "imitation_lag": null,
-  "treble_axis_pitch": "E5",
-  "treble_axis_share": 0.132,
-  "treble_max_pedal_run": 1,
-  "bass_max_pedal_run": 2,
-  "bass_step": 0.568,
-  "bass_leap": 0.419,
-  "bass_static": 0.014,
+  "treble_axis_pitch": "D5",
+  "treble_axis_share": 0.12,
+  "treble_max_pedal_run": 2,
+  "bass_max_pedal_run": 1,
+  "bass_step": 0.455,
+  "bass_leap": 0.545,
+  "bass_static": 0.0,
   "treble_range": 24,
-  "bass_range": 38,
-  "head_pitches": "A5 E5 C#5 A4 G#5 F#5",
-  "head_intervals": "-5 -3 -4 11 -2",
+  "bass_range": 31,
+  "head_pitches": "A4 G#4 F#4 E4 G#4 B4",
+  "head_intervals": "-1 -2 -2 4 3",
   "inner_streams": 0,
   "inner_mean": 0.0,
   "inner_range": 0,
@@ -4414,8 +4367,8 @@
   "inner_tacet_bars": 0
  },
  {
-  "num": 88,
-  "piece_id": 1938,
+  "num": 87,
+  "piece_id": 1986,
   "key": "A",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -4426,26 +4379,26 @@
   "total_notes": 128,
   "bars_covered": 8,
   "voices": 2,
-  "treble_onsets": 74,
-  "bass_onsets": 54,
+  "treble_onsets": 81,
+  "bass_onsets": 47,
   "unnamed_onsets": 0,
   "dur_profile": {
-   "16th": 0.711,
-   "8th": 0.289
+   "16th": 0.734,
+   "8th": 0.266
   },
   "fastest_currency": "16th",
-  "running_share": 0.711,
-  "homorhythm": 0.568,
-  "imitation_lag": 0.75,
+  "running_share": 0.734,
+  "homorhythm": 0.432,
+  "imitation_lag": 2.25,
   "treble_axis_pitch": "B4",
-  "treble_axis_share": 0.189,
+  "treble_axis_share": 0.173,
   "treble_max_pedal_run": 1,
   "bass_max_pedal_run": 1,
-  "bass_step": 0.245,
-  "bass_leap": 0.755,
+  "bass_step": 0.217,
+  "bass_leap": 0.783,
   "bass_static": 0.0,
-  "treble_range": 17,
-  "bass_range": 29,
+  "treble_range": 24,
+  "bass_range": 24,
   "head_pitches": "E5 A4 A5 G5 E5 F5",
   "head_intervals": "-7 12 -2 -3 1",
   "inner_streams": 0,
@@ -4460,40 +4413,85 @@
   "inner_tacet_bars": 0
  },
  {
+  "num": 88,
+  "piece_id": 1994,
+  "key": "G",
+  "mode": "minor",
+  "key_auth": "catalogue",
+  "metre": "3/8",
+  "tempo": 0,
+  "polyphony": 0,
+  "tracks": 2,
+  "total_notes": 128,
+  "bars_covered": 12,
+  "voices": 2,
+  "treble_onsets": 71,
+  "bass_onsets": 57,
+  "unnamed_onsets": 0,
+  "dur_profile": {
+   "16th": 0.562,
+   "8th": 0.406,
+   "quarter": 0.031
+  },
+  "fastest_currency": "16th",
+  "running_share": 0.562,
+  "homorhythm": 0.592,
+  "imitation_lag": null,
+  "treble_axis_pitch": "A#4",
+  "treble_axis_share": 0.183,
+  "treble_max_pedal_run": 2,
+  "bass_max_pedal_run": 3,
+  "bass_step": 0.393,
+  "bass_leap": 0.571,
+  "bass_static": 0.036,
+  "treble_range": 16,
+  "bass_range": 31,
+  "head_pitches": "D5 D5 A#4 A#4 G4 A#4",
+  "head_intervals": "0 -4 0 -3 3",
+  "inner_streams": 0,
+  "inner_mean": 0.0,
+  "inner_range": 0,
+  "inner_treble_overlap": 0,
+  "inner_bass_overlap": 0,
+  "inner_running_share": 0.0,
+  "inner_fastest_currency": "",
+  "inner_entry_bar": 0,
+  "inner_exit_bar": 0,
+  "inner_tacet_bars": 0
+ },
+ {
   "num": 89,
-  "piece_id": 1954,
+  "piece_id": 2002,
   "key": "F",
   "mode": "major",
   "key_auth": "catalogue",
-  "metre": "4/4",
+  "metre": "2/2",
   "tempo": 0,
   "polyphony": 0,
   "tracks": 2,
   "total_notes": 128,
   "bars_covered": 6,
   "voices": 2,
-  "treble_onsets": 75,
-  "bass_onsets": 53,
+  "treble_onsets": 77,
+  "bass_onsets": 51,
   "unnamed_onsets": 0,
   "dur_profile": {
-   "16th": 0.766,
-   "8th": 0.078,
-   "32nd": 0.07,
-   "0.1667": 0.055,
-   "dd-8th": 0.023,
+   "16th": 0.82,
+   "8th": 0.094,
+   "d-8th": 0.078,
    "0.3125": 0.008
   },
-  "fastest_currency": "32nd",
-  "running_share": 0.07,
-  "homorhythm": 0.507,
+  "fastest_currency": "16th",
+  "running_share": 0.82,
+  "homorhythm": 0.494,
   "imitation_lag": 1.0,
   "treble_axis_pitch": "F5",
-  "treble_axis_share": 0.173,
+  "treble_axis_share": 0.156,
   "treble_max_pedal_run": 3,
   "bass_max_pedal_run": 3,
-  "bass_step": 0.673,
-  "bass_leap": 0.192,
-  "bass_static": 0.135,
+  "bass_step": 0.58,
+  "bass_leap": 0.3,
+  "bass_static": 0.12,
   "treble_range": 21,
   "bass_range": 26,
   "head_pitches": "C4 D4 E4 F4 G4 A4",
@@ -4511,7 +4509,7 @@
  },
  {
   "num": 90,
-  "piece_id": 1961,
+  "piece_id": 2009,
   "key": "E",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -4522,27 +4520,27 @@
   "total_notes": 128,
   "bars_covered": 8,
   "voices": 2,
-  "treble_onsets": 101,
-  "bass_onsets": 27,
+  "treble_onsets": 113,
+  "bass_onsets": 15,
   "unnamed_onsets": 0,
   "dur_profile": {
-   "16th": 0.875,
-   "8th": 0.078,
-   "0.1667": 0.047
+   "16th": 0.898,
+   "8th": 0.062,
+   "d-8th": 0.039
   },
   "fastest_currency": "16th",
-  "running_share": 0.875,
-  "homorhythm": 0.218,
+  "running_share": 0.898,
+  "homorhythm": 0.124,
   "imitation_lag": 4.5,
   "treble_axis_pitch": "F#4",
-  "treble_axis_share": 0.119,
+  "treble_axis_share": 0.106,
   "treble_max_pedal_run": 2,
   "bass_max_pedal_run": 2,
-  "bass_step": 0.5,
-  "bass_leap": 0.462,
-  "bass_static": 0.038,
-  "treble_range": 25,
-  "bass_range": 15,
+  "bass_step": 0.143,
+  "bass_leap": 0.786,
+  "bass_static": 0.071,
+  "treble_range": 28,
+  "bass_range": 13,
   "head_pitches": "B4 B4 E4 C5 B4 C5",
   "head_intervals": "0 -7 8 -1 1",
   "inner_streams": 0,
@@ -4558,7 +4556,7 @@
  },
  {
   "num": 91,
-  "piece_id": 1968,
+  "piece_id": 2016,
   "key": "D",
   "mode": "minor",
   "key_auth": "catalogue",
@@ -4567,40 +4565,38 @@
   "polyphony": 0,
   "tracks": 2,
   "total_notes": 128,
-  "bars_covered": 7,
+  "bars_covered": 10,
   "voices": 2,
-  "treble_onsets": 93,
-  "bass_onsets": 35,
+  "treble_onsets": 76,
+  "bass_onsets": 52,
   "unnamed_onsets": 0,
   "dur_profile": {
-   "8th": 0.461,
-   "32nd": 0.258,
-   "0.0156": 0.109,
-   "0.3333": 0.055,
-   "d-8th": 0.031,
+   "8th": 0.656,
+   "0.0156": 0.102,
+   "d-quarter": 0.094,
+   "quarter": 0.047,
+   "half": 0.039,
    "16th": 0.023,
-   "half": 0.016,
-   "d-quarter": 0.016,
-   "0.6667": 0.008,
-   "whole": 0.008,
+   "1.1250": 0.016,
+   "d-half": 0.008,
    "0.4375": 0.008,
-   "quarter": 0.008
+   "2.3750": 0.008
   },
   "fastest_currency": "0.0156",
-  "running_share": 0.109,
-  "homorhythm": 0.28,
+  "running_share": 0.102,
+  "homorhythm": 0.289,
   "imitation_lag": null,
-  "treble_axis_pitch": "F5",
-  "treble_axis_share": 0.194,
-  "treble_max_pedal_run": 2,
-  "bass_max_pedal_run": 1,
-  "bass_step": 0.412,
-  "bass_leap": 0.588,
-  "bass_static": 0.0,
-  "treble_range": 18,
-  "bass_range": 15,
-  "head_pitches": "D4 D4 F4 F4 A4 C#4",
-  "head_intervals": "0 3 0 4 -8",
+  "treble_axis_pitch": "D4",
+  "treble_axis_share": 0.158,
+  "treble_max_pedal_run": 3,
+  "bass_max_pedal_run": 2,
+  "bass_step": 0.431,
+  "bass_leap": 0.529,
+  "bass_static": 0.039,
+  "treble_range": 23,
+  "bass_range": 22,
+  "head_pitches": "D4 D4 F4 A4 C#4 C#4",
+  "head_intervals": "0 3 4 -8 0",
   "inner_streams": 0,
   "inner_mean": 0.0,
   "inner_range": 0,

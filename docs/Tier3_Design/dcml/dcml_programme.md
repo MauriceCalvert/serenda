@@ -212,8 +212,8 @@ by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, c
 `data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
 slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
 piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
-BLOCKER), the `preludes` slice family (S1b decided below, refused at its own gate), the toccata witnesses (the
-toccata lane's). The Bach finals landed after, the same day: recitatives refused at the extractor and a reduced
+BLOCKER) and the toccata witnesses (the toccata lane's). The `preludes` slice family landed after, the same day, once
+the register frame's mode split refused a lone-outlier valley (`data/mined/_readme.md`). The Bach finals landed after, the same day: recitatives refused at the extractor and a reduced
 close whose voice is silent until its last downbeat refused at the draw (`cadence_retrieval._sounds_through`). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
 `close_shape.yaml` has no compose-time reader.
 **S1b -- decided (2026-10-09): one track per STAFF stays.** The question: a DCML transcription is written one
@@ -222,10 +222,11 @@ track per staff, so a suite movement reads as 2 actuators. Measured against the 
 per-staff voices are engraving layers, not contrapuntal voices (806's Prelude spreads over six), and the played
 sources are themselves mostly one track per hand. The staff is the corpus's own keyboard convention; nothing changes in
 S1. Of the 85 DCML movements, 56 had 2 actuators in their played file already; 29 change class.
-*What the decision released, and what it did not:* the re-mined `preludes` family was landed on it and fell at its own
-gate -- the re-mined `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`, homes near
-MIDI 60), and `solo_tacet` loses an admissible seat with it -- so the family stays HELD, now for that measured reason:
-the frame's population must refuse what the DCML staves admit, a register-frame design question. The finals extractor
+*What the decision released:* the re-mined `preludes` family. Its first landing fell at its own gate -- the re-mined
+`preludes/register_frame.yaml` let a lute-low home through (`register_frame_test`, homes near MIDI 60; `solo_tacet`
+lost a seat with it). The cause was not the staves: one new movement, BWV 924a (upper home 66.0), sat in the
+lute/harpsichord valley, and the frame's mode split then cut off BWV 847's lone high home instead. The split now
+needs a population on both sides of its valley (`register_frame_quantile`), and the family landed. The finals extractor
 now refuses recitatives (`extract_bach_finals.FINAL_SOURCES_SQL`, test `bach_finals_sources_test.py`): BWV 207/5,
 newly metred by S3, was the toccata G/1003 hole. The regenerated finals first gave the C-major four-voice running
 closes (fugue4 C/1, toccata C/1002) a sparse close: BWV 207/6's ritornello, reduced by register, hands a voice that

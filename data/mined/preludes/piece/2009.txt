@@ -1,0 +1,33 @@
+### BWV 810 Prelude  (id 2009)
+metre 6/8 | 156 bars | 3256 notes | 2 streams | durationDoubt 230
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1859 slots | 1850 filled | occupancy 0.9952 | longest gap 2 @ 0.1875
+
+STREAMS
+  8171       E3-C6    32st  1948 notes
+  8172       C#2-G4    30st  1308 notes
+
+CURRENCY
+  16th x2680 | 8th x425 | d-8th x89 | 32nd x40 | 0.0156 x12 | d-quarter x2 | 0.5625 x2 | quarter x2 | 0.3125 x2 | d-half x2
+
+TEXTURE
+  crossings 0 | dovetail 957
+  doubling  none
+
+LANDMARKS
+  climax  C6 b7 (8171)
+  nadir   C#2 b26 (8172)
+
+RECURRENCE (68 bar pairs)
+  literal    b3~b119[+0] b4~b120[+0] b5~b121[+0] b6~b122[+0] b7~b123[+0,+0] b8~b124[+0,+0] b9~b125[+0,+0] b10~b126[+0,+0] b11~b127[+0,+0] b12~b128[+0,+0] b13~b129[+0,+0] b14~b130[+0,+0]  (+25 more)
+  transposed b13~b26[+5,-7] b13~b142[+5,-7] b14~b27[+5,-7] b14~b143[+5,-7] b15~b28[+5,-7] b15~b144[+5,-7] b16~b29[+5,-7] b16~b145[+5,-7] b18~b78[+7,-5] b26~b129[-5,+7] b27~b130[-5,+7] b28~b131[-5,+7]  (+10 more)
+  exchanged  b8~b13[-29,+7] b8~b26[-36,+12] b8~b129[-29,+7] b8~b142[-36,+12] b13~b124[-7,+29] b26~b124[-12,+36] b56~b57[-19,+17] b124~b129[-29,+7] b124~b142[-36,+12]
+
+HYGIENE
+  rare duration '0.3125' (2x)
+  rare duration '0.5625' (2x)
+  rare duration 'd-half' (2x)
+  rare duration 'd-quarter' (2x)
+  rare duration 'quarter' (2x)

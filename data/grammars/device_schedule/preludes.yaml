@@ -13,134 +13,133 @@ meta:
   type: preludes
   slice: preludes
   genre: prelude
-  n_pieces: 96
-  modes: {major: 45, minor: 51}
+  n_pieces: 95
+  modes: {major: 43, minor: 52}
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: [decorate@2.0.0@2026-08-03T17:58:17, load@2.0.0@2026-08-03T17:58:17, pin@2.0.0@2026-08-03T17:58:17, quantise@2.0.0@2026-08-03T17:58:17, select@2.0.0@2026-08-03T17:58:17]
+    derivations: [decorate@2.1.0@2026-10-08T23:23:47, inputs@1.1.0@2026-10-08T23:23:47, load@2.4.0@2026-10-08T23:23:47, pin@2.2.0@2026-10-08T23:23:47, quantise@2.0.0@2026-10-08T23:23:47, select@2.2.0@2026-10-08T23:23:47]
 schedule:
   R: 0.90          # length knob (repeatability), operator-tuneable
-  start: {D.trade: 54, D.solo: 20, D.pedal: 12, D.sequence.down: 4, D.sequence.up: 3, D.imitate: 2, D.modulate: 1}
+  start: {D.trade: 54, D.solo: 18, D.pedal: 12, D.sequence.down: 4, D.sequence.up: 4, D.imitate: 2, D.modulate: 1}
   transitions:
-    D.close: {END: 94, D.solo: 2}
-    D.imitate: {D.sequence.down: 18, D.sequence.up: 5, D.close: 3, D.modulate: 2, D.trade: 2}
-    D.modulate: {D.close: 14, D.sequence.up: 8, D.sequence.down: 5, D.pedal: 2, D.solo: 2, D.trade: 1}
-    D.pedal: {D.close: 9, D.trade: 9, D.sequence.down: 6, D.modulate: 3, D.sequence.up: 2, D.solo: 2, D.imitate: 1}
-    D.sequence.down: {D.close: 23, D.sequence.up: 19, D.modulate: 9, D.trade: 7, D.pedal: 5, D.imitate: 3, D.solo: 3}
-    D.sequence.up: {D.close: 28, D.modulate: 7, D.sequence.down: 7, D.pedal: 5, D.solo: 4, D.trade: 4, D.imitate: 2}
-    D.solo: {D.trade: 13, D.close: 8, D.modulate: 3, D.pedal: 3, D.sequence.down: 3, D.sequence.up: 2, END: 2, D.imitate: 1}
-    D.trade: {D.sequence.down: 26, D.imitate: 21, D.sequence.up: 18, D.close: 11, D.modulate: 7, D.pedal: 5, D.solo: 2}
+    D.close: {END: 93, D.solo: 2}
+    D.imitate: {D.sequence.down: 17, D.sequence.up: 5, D.close: 3, D.modulate: 2, D.trade: 2}
+    D.modulate: {D.close: 13, D.sequence.up: 7, D.sequence.down: 6, D.solo: 3, D.pedal: 2, D.trade: 1}
+    D.pedal: {D.trade: 9, D.close: 8, D.sequence.down: 6, D.modulate: 3, D.sequence.up: 2, D.solo: 2, D.imitate: 1}
+    D.sequence.down: {D.close: 22, D.sequence.up: 20, D.modulate: 9, D.trade: 7, D.pedal: 5, D.imitate: 3, D.solo: 2}
+    D.sequence.up: {D.close: 30, D.modulate: 6, D.sequence.down: 6, D.pedal: 5, D.solo: 4, D.trade: 4, D.imitate: 2}
+    D.solo: {D.trade: 12, D.close: 8, D.sequence.down: 4, D.modulate: 3, D.pedal: 3, END: 2, D.imitate: 1, D.sequence.up: 1}
+    D.trade: {D.sequence.down: 25, D.imitate: 20, D.sequence.up: 18, D.close: 11, D.modulate: 8, D.pedal: 4, D.solo: 3}
 # span_bars -- how long each device RUNS, measured on this slice (extract_span_bars).
 # It OVERRIDES base_recipes.yaml for this slice only: those eight numbers are authored,
 # shared with every other device-schedule genre, and re-sizing them from one slice's
 # measurement would repeat the classifier's collision in a different column. A device
 # absent below is one this pass declined to mine, and keeps its authored base recipe.
-#   D.modulate          2   median of 60 episode runs (2..4 bars)
-#   D.pedal             2   median of 82 episode runs (2..12 bars)
-#   D.sequence.down     3   median of 169 episode runs (3..10 bars)
+#   D.modulate          2   median of 52 episode runs (2..4 bars)
+#   D.pedal             2   median of 71 episode runs (2..12 bars)
+#   D.sequence.down     3   median of 166 episode runs (3..10 bars)
 #   D.sequence.up       3   median of 97 episode runs (3..9 bars)
-#   D.solo              1   median of 101 episode runs (1..28 bars)
-#   D.trade            32   GROUND: median residual over 96/96 member paths (3..203 bars)
-#   D.close             -   NOT MINED: its detector reports a point, not a duration (all 96 runs are 1..2 bars by construction) -- base_recipes stands
-#   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 64 runs are 1..2 bars by construction) -- base_recipes stands
+#   D.solo              1   median of 95 episode runs (1..28 bars)
+#   D.trade            32   GROUND: median residual over 95/95 member paths (3..200 bars)
+#   D.close             -   NOT MINED: its detector reports a point, not a duration (all 95 runs are 1..2 bars by construction) -- base_recipes stands
+#   D.imitate           -   NOT MINED: its detector reports a point, not a duration (all 62 runs are 1..2 bars by construction) -- base_recipes stands
   span_bars: {D.trade: 32, D.sequence.down: 3, D.sequence.up: 3, D.modulate: 2, D.pedal: 2, D.solo: 1}
 # members[] -- each piece's device PATH, for the lambda fidelity dial
 # (lambda=0 rebuilds a member's degenerate schedule; lambda=1 = this aggregate).
 members:
-  - {piece_id: 95, mode: major, bars: 35, path: [D.pedal, D.sequence.down, D.close]}
-  - {piece_id: 442, mode: minor, bars: 213, path: [D.solo, D.trade, D.sequence.down, D.pedal, D.modulate, D.close]}
-  - {piece_id: 736, mode: major, bars: 138, path: [D.solo, D.trade, D.pedal, D.modulate, D.sequence.up, D.sequence.down, D.close]}
-  - {piece_id: 802, mode: major, bars: 15, path: [D.trade, D.close]}
-  - {piece_id: 804, mode: minor, bars: 27, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 833, mode: major, bars: 48, path: [D.pedal, D.trade, D.sequence.down, D.modulate, D.close]}
-  - {piece_id: 936, mode: minor, bars: 99, path: [D.solo, D.pedal, D.trade, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1073, mode: minor, bars: 41, path: [D.trade, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1076, mode: major, bars: 18, path: [D.trade, D.sequence.up, D.modulate, D.sequence.down, D.close]}
-  - {piece_id: 1082, mode: major, bars: 30, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1088, mode: major, bars: 19, path: [D.pedal, D.trade, D.sequence.down, D.close, D.solo]}
-  - {piece_id: 1091, mode: minor, bars: 19, path: [D.pedal, D.trade, D.imitate, D.sequence.down, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1094, mode: major, bars: 44, path: [D.imitate, D.sequence.down, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1097, mode: minor, bars: 29, path: [D.trade, D.imitate, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1100, mode: major, bars: 24, path: [D.trade, D.imitate, D.sequence.down, D.close]}
-  - {piece_id: 1103, mode: minor, bars: 39, path: [D.trade, D.sequence.down, D.sequence.up, D.solo, D.close]}
-  - {piece_id: 1106, mode: minor, bars: 28, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.pedal, D.close]}
-  - {piece_id: 1109, mode: major, bars: 20, path: [D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1112, mode: minor, bars: 24, path: [D.pedal, D.trade, D.modulate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1115, mode: major, bars: 19, path: [D.trade, D.close]}
-  - {piece_id: 1118, mode: minor, bars: 94, path: [D.trade, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1124, mode: minor, bars: 39, path: [D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1130, mode: minor, bars: 26, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1133, mode: major, bars: 70, path: [D.trade, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1139, mode: major, bars: 24, path: [D.trade, D.close]}
-  - {piece_id: 1142, mode: major, bars: 34, path: [D.solo, D.trade, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1159, mode: major, bars: 96, path: [D.trade, D.imitate, D.sequence.down, D.close]}
-  - {piece_id: 1162, mode: minor, bars: 21, path: [D.pedal, D.trade, D.modulate, D.close]}
-  - {piece_id: 1167, mode: minor, bars: 100, path: [D.trade, D.sequence.down, D.imitate, D.sequence.up, D.close]}
-  - {piece_id: 1169, mode: major, bars: 33, path: [D.trade, D.sequence.down, D.sequence.up, D.imitate, D.close]}
-  - {piece_id: 1174, mode: minor, bars: 64, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1178, mode: minor, bars: 83, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1180, mode: major, bars: 46, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1182, mode: minor, bars: 66, path: [D.trade, D.imitate, D.sequence.up, D.sequence.down, D.close]}
-  - {piece_id: 1193, mode: minor, bars: 61, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1196, mode: major, bars: 71, path: [D.pedal, D.sequence.down, D.trade, D.solo, D.close]}
-  - {piece_id: 1242, mode: minor, bars: 43, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1420, mode: minor, bars: 58, path: [D.solo, D.trade, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1436, mode: major, bars: 18, path: [D.trade, D.imitate, D.sequence.up, D.close]}
-  - {piece_id: 1447, mode: minor, bars: 57, path: [D.sequence.down, D.trade, D.close]}
-  - {piece_id: 1479, mode: major, bars: 95, path: [D.pedal, D.solo, D.sequence.down, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1506, mode: major, bars: 17, path: [D.solo, D.trade, D.close]}
-  - {piece_id: 1525, mode: major, bars: 35, path: [D.pedal, D.sequence.down, D.close]}
-  - {piece_id: 1529, mode: major, bars: 104, path: [D.imitate, D.sequence.down, D.sequence.up, D.solo, D.close]}
-  - {piece_id: 1533, mode: major, bars: 35, path: [D.trade, D.sequence.up, D.pedal, D.sequence.down, D.solo, D.close]}
-  - {piece_id: 1539, mode: minor, bars: 79, path: [D.sequence.up, D.trade, D.solo, D.modulate, D.close]}
-  - {piece_id: 1547, mode: minor, bars: 22, path: [D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1551, mode: minor, bars: 24, path: [D.trade, D.sequence.up, D.sequence.down, D.close]}
-  - {piece_id: 1575, mode: minor, bars: 28, path: [D.trade, D.sequence.down, D.modulate, D.close]}
-  - {piece_id: 1577, mode: major, bars: 34, path: [D.pedal, D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1579, mode: major, bars: 62, path: [D.trade, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1581, mode: major, bars: 56, path: [D.trade, D.pedal, D.sequence.down, D.imitate, D.close]}
-  - {piece_id: 1587, mode: minor, bars: 36, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1589, mode: major, bars: 54, path: [D.trade, D.imitate, D.sequence.up, D.pedal, D.sequence.down, D.close]}
-  - {piece_id: 1591, mode: minor, bars: 108, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1595, mode: minor, bars: 71, path: [D.sequence.down, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1597, mode: major, bars: 75, path: [D.trade, D.sequence.up, D.sequence.down, D.close]}
-  - {piece_id: 1599, mode: minor, bars: 43, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.solo, D.close]}
-  - {piece_id: 1605, mode: major, bars: 77, path: [D.sequence.down, D.imitate, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1613, mode: major, bars: 87, path: [D.trade, D.modulate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1621, mode: minor, bars: 98, path: [D.trade, D.sequence.up, D.sequence.down, D.modulate, D.solo, D.pedal, D.close]}
-  - {piece_id: 1623, mode: minor, bars: 13, path: [D.solo, D.trade, D.pedal, D.close]}
-  - {piece_id: 1625, mode: major, bars: 12, path: [D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1627, mode: minor, bars: 24, path: [D.solo, D.sequence.down, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1632, mode: minor, bars: 18, path: [D.trade, D.close]}
-  - {piece_id: 1634, mode: major, bars: 16, path: [D.trade, D.sequence.down, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1636, mode: major, bars: 56, path: [D.trade, D.imitate, D.modulate, D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1677, mode: minor, bars: 54, path: [D.solo, D.sequence.up, D.trade, D.sequence.down, D.modulate, D.close]}
-  - {piece_id: 1678, mode: minor, bars: 106, path: [D.solo, D.sequence.down, D.pedal, D.trade, D.modulate, D.close]}
-  - {piece_id: 1679, mode: minor, bars: 49, path: [D.solo, D.trade, D.sequence.up, D.sequence.down, D.close]}
-  - {piece_id: 1681, mode: major, bars: 18, path: [D.trade, D.sequence.up, D.sequence.down, D.solo, D.close]}
-  - {piece_id: 1682, mode: major, bars: 14, path: [D.trade, D.pedal, D.solo, D.close]}
-  - {piece_id: 1683, mode: major, bars: 18, path: [D.trade, D.close]}
-  - {piece_id: 1684, mode: minor, bars: 48, path: [D.trade, D.imitate, D.sequence.down, D.pedal, D.modulate, D.solo, D.close]}
-  - {piece_id: 1686, mode: major, bars: 24, path: [D.trade, D.close]}
-  - {piece_id: 1688, mode: minor, bars: 42, path: [D.solo, D.pedal, D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1691, mode: major, bars: 32, path: [D.trade, D.close]}
-  - {piece_id: 1692, mode: minor, bars: 40, path: [D.sequence.down, D.sequence.up, D.close]}
-  - {piece_id: 1693, mode: minor, bars: 48, path: [D.solo, D.imitate, D.sequence.down, D.trade, D.modulate, D.sequence.up, D.close]}
-  - {piece_id: 1694, mode: major, bars: 48, path: [D.trade, D.modulate, D.close]}
-  - {piece_id: 1695, mode: major, bars: 20, path: [D.trade, D.modulate, D.sequence.down, D.close]}
-  - {piece_id: 1696, mode: minor, bars: 48, path: [D.sequence.up, D.imitate, D.sequence.down, D.trade, D.close]}
-  - {piece_id: 1697, mode: major, bars: 16, path: [D.solo, D.trade, D.sequence.down, D.pedal, D.close]}
-  - {piece_id: 1698, mode: minor, bars: 10, path: [D.trade, D.close]}
-  - {piece_id: 1699, mode: minor, bars: 22, path: [D.pedal, D.imitate, D.trade, D.sequence.up, D.close]}
-  - {piece_id: 1700, mode: minor, bars: 17, path: [D.sequence.up, D.trade, D.imitate, D.close]}
-  - {piece_id: 1701, mode: major, bars: 58, path: [D.solo, D.trade, D.imitate, D.sequence.up, D.close]}
-  - {piece_id: 1739, mode: minor, bars: 17, path: [D.trade, D.pedal, D.close]}
-  - {piece_id: 1870, mode: minor, bars: 100, path: [D.pedal, D.sequence.up, D.solo, D.modulate, D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1882, mode: minor, bars: 56, path: [D.trade, D.sequence.down, D.modulate, D.close, D.solo]}
-  - {piece_id: 1890, mode: minor, bars: 43, path: [D.modulate, D.pedal, D.close]}
-  - {piece_id: 1892, mode: major, bars: 37, path: [D.solo, D.sequence.up, D.trade, D.sequence.down, D.close]}
-  - {piece_id: 1902, mode: minor, bars: 164, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.sequence.up, D.pedal, D.close]}
-  - {piece_id: 1918, mode: major, bars: 108, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.sequence.up, D.modulate, D.pedal, D.close]}
-  - {piece_id: 1925, mode: minor, bars: 156, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.pedal, D.sequence.up, D.modulate, D.close]}
-  - {piece_id: 1932, mode: minor, bars: 195, path: [D.trade, D.sequence.down, D.solo, D.modulate, D.sequence.up, D.pedal, D.close]}
+  - {piece_id: 168, mode: major, bars: 35, path: [D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 849, mode: major, bars: 15, path: [D.trade, D.close]}
+  - {piece_id: 851, mode: minor, bars: 27, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 880, mode: major, bars: 48, path: [D.pedal, D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 972, mode: minor, bars: 99, path: [D.solo, D.pedal, D.trade, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1109, mode: minor, bars: 41, path: [D.trade, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1112, mode: major, bars: 18, path: [D.trade, D.sequence.up, D.modulate, D.sequence.down, D.close]}
+  - {piece_id: 1118, mode: major, bars: 30, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1124, mode: major, bars: 19, path: [D.pedal, D.trade, D.sequence.down, D.close, D.solo]}
+  - {piece_id: 1127, mode: minor, bars: 19, path: [D.pedal, D.trade, D.imitate, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1130, mode: major, bars: 44, path: [D.imitate, D.sequence.down, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1133, mode: minor, bars: 29, path: [D.trade, D.imitate, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1136, mode: major, bars: 24, path: [D.trade, D.imitate, D.sequence.down, D.close]}
+  - {piece_id: 1139, mode: minor, bars: 39, path: [D.trade, D.sequence.down, D.sequence.up, D.solo, D.close]}
+  - {piece_id: 1142, mode: minor, bars: 28, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.pedal, D.close]}
+  - {piece_id: 1145, mode: major, bars: 20, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1148, mode: minor, bars: 24, path: [D.pedal, D.trade, D.modulate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1151, mode: major, bars: 19, path: [D.trade, D.close]}
+  - {piece_id: 1154, mode: minor, bars: 94, path: [D.trade, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 1160, mode: minor, bars: 39, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1166, mode: minor, bars: 26, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1169, mode: major, bars: 70, path: [D.trade, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1175, mode: major, bars: 24, path: [D.trade, D.close]}
+  - {piece_id: 1178, mode: major, bars: 34, path: [D.solo, D.trade, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 1195, mode: major, bars: 96, path: [D.trade, D.imitate, D.sequence.down, D.close]}
+  - {piece_id: 1198, mode: minor, bars: 21, path: [D.pedal, D.trade, D.modulate, D.close]}
+  - {piece_id: 1203, mode: minor, bars: 100, path: [D.trade, D.sequence.down, D.imitate, D.sequence.up, D.close]}
+  - {piece_id: 1205, mode: major, bars: 33, path: [D.trade, D.sequence.down, D.sequence.up, D.imitate, D.close]}
+  - {piece_id: 1210, mode: minor, bars: 64, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1214, mode: minor, bars: 83, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 1216, mode: major, bars: 46, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1218, mode: minor, bars: 66, path: [D.trade, D.imitate, D.sequence.up, D.sequence.down, D.close]}
+  - {piece_id: 1229, mode: minor, bars: 61, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1232, mode: major, bars: 71, path: [D.pedal, D.sequence.down, D.trade, D.solo, D.close]}
+  - {piece_id: 1278, mode: minor, bars: 43, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1456, mode: minor, bars: 58, path: [D.solo, D.trade, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1472, mode: major, bars: 18, path: [D.trade, D.imitate, D.sequence.up, D.close]}
+  - {piece_id: 1483, mode: minor, bars: 57, path: [D.sequence.down, D.trade, D.close]}
+  - {piece_id: 1515, mode: major, bars: 95, path: [D.pedal, D.solo, D.sequence.down, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1542, mode: major, bars: 17, path: [D.solo, D.trade, D.close]}
+  - {piece_id: 1561, mode: major, bars: 35, path: [D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 1565, mode: major, bars: 104, path: [D.imitate, D.sequence.down, D.sequence.up, D.solo, D.close]}
+  - {piece_id: 1569, mode: major, bars: 35, path: [D.trade, D.sequence.up, D.pedal, D.sequence.down, D.solo, D.close]}
+  - {piece_id: 1575, mode: minor, bars: 79, path: [D.sequence.up, D.trade, D.solo, D.modulate, D.close]}
+  - {piece_id: 1583, mode: minor, bars: 22, path: [D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1587, mode: minor, bars: 24, path: [D.trade, D.sequence.up, D.sequence.down, D.close]}
+  - {piece_id: 1611, mode: minor, bars: 28, path: [D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1613, mode: major, bars: 34, path: [D.pedal, D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1615, mode: minor, bars: 62, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1617, mode: major, bars: 56, path: [D.trade, D.pedal, D.sequence.down, D.imitate, D.close]}
+  - {piece_id: 1623, mode: minor, bars: 36, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1625, mode: major, bars: 54, path: [D.trade, D.imitate, D.sequence.up, D.pedal, D.sequence.down, D.close]}
+  - {piece_id: 1627, mode: minor, bars: 108, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1631, mode: minor, bars: 71, path: [D.sequence.down, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1633, mode: major, bars: 75, path: [D.trade, D.sequence.up, D.sequence.down, D.close]}
+  - {piece_id: 1635, mode: minor, bars: 43, path: [D.trade, D.imitate, D.sequence.down, D.sequence.up, D.solo, D.close]}
+  - {piece_id: 1641, mode: major, bars: 77, path: [D.sequence.down, D.imitate, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1649, mode: major, bars: 87, path: [D.trade, D.modulate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1657, mode: minor, bars: 98, path: [D.trade, D.sequence.up, D.sequence.down, D.modulate, D.solo, D.pedal, D.close]}
+  - {piece_id: 1659, mode: minor, bars: 13, path: [D.solo, D.trade, D.pedal, D.close]}
+  - {piece_id: 1661, mode: major, bars: 12, path: [D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1663, mode: minor, bars: 24, path: [D.solo, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1668, mode: minor, bars: 18, path: [D.trade, D.close]}
+  - {piece_id: 1670, mode: major, bars: 16, path: [D.trade, D.sequence.down, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1672, mode: major, bars: 56, path: [D.trade, D.imitate, D.modulate, D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1713, mode: minor, bars: 54, path: [D.solo, D.sequence.up, D.trade, D.sequence.down, D.modulate, D.close]}
+  - {piece_id: 1714, mode: minor, bars: 106, path: [D.solo, D.sequence.down, D.pedal, D.trade, D.modulate, D.close]}
+  - {piece_id: 1715, mode: minor, bars: 49, path: [D.solo, D.trade, D.sequence.up, D.sequence.down, D.close]}
+  - {piece_id: 1717, mode: major, bars: 18, path: [D.trade, D.sequence.up, D.sequence.down, D.solo, D.close]}
+  - {piece_id: 1718, mode: major, bars: 14, path: [D.trade, D.pedal, D.solo, D.close]}
+  - {piece_id: 1719, mode: major, bars: 18, path: [D.trade, D.close]}
+  - {piece_id: 1720, mode: minor, bars: 48, path: [D.trade, D.imitate, D.sequence.down, D.pedal, D.modulate, D.solo, D.close]}
+  - {piece_id: 1722, mode: major, bars: 24, path: [D.trade, D.close]}
+  - {piece_id: 1724, mode: minor, bars: 42, path: [D.solo, D.pedal, D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1727, mode: major, bars: 32, path: [D.trade, D.close]}
+  - {piece_id: 1728, mode: minor, bars: 40, path: [D.sequence.down, D.sequence.up, D.close]}
+  - {piece_id: 1729, mode: minor, bars: 48, path: [D.solo, D.imitate, D.sequence.down, D.trade, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 1730, mode: major, bars: 48, path: [D.trade, D.modulate, D.close]}
+  - {piece_id: 1731, mode: major, bars: 20, path: [D.trade, D.modulate, D.sequence.down, D.close]}
+  - {piece_id: 1732, mode: minor, bars: 48, path: [D.sequence.up, D.imitate, D.sequence.down, D.trade, D.close]}
+  - {piece_id: 1733, mode: major, bars: 16, path: [D.solo, D.trade, D.sequence.down, D.pedal, D.close]}
+  - {piece_id: 1734, mode: minor, bars: 10, path: [D.trade, D.close]}
+  - {piece_id: 1735, mode: minor, bars: 22, path: [D.pedal, D.imitate, D.trade, D.sequence.up, D.close]}
+  - {piece_id: 1736, mode: minor, bars: 17, path: [D.sequence.up, D.trade, D.imitate, D.close]}
+  - {piece_id: 1737, mode: major, bars: 58, path: [D.solo, D.trade, D.imitate, D.sequence.up, D.close]}
+  - {piece_id: 1775, mode: minor, bars: 17, path: [D.trade, D.pedal, D.close]}
+  - {piece_id: 1906, mode: minor, bars: 100, path: [D.pedal, D.sequence.up, D.solo, D.modulate, D.trade, D.sequence.down, D.close]}
+  - {piece_id: 1918, mode: minor, bars: 56, path: [D.trade, D.sequence.down, D.modulate, D.close, D.solo]}
+  - {piece_id: 1926, mode: minor, bars: 43, path: [D.modulate, D.pedal, D.close]}
+  - {piece_id: 1976, mode: major, bars: 37, path: [D.sequence.up, D.trade, D.modulate, D.solo, D.sequence.down, D.close]}
+  - {piece_id: 1986, mode: minor, bars: 164, path: [D.solo, D.trade, D.sequence.down, D.sequence.up, D.pedal, D.modulate, D.close]}
+  - {piece_id: 1994, mode: minor, bars: 213, path: [D.solo, D.trade, D.sequence.down, D.pedal, D.modulate, D.sequence.up, D.close]}
+  - {piece_id: 2002, mode: major, bars: 108, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.sequence.up, D.modulate, D.pedal, D.close]}
+  - {piece_id: 2009, mode: minor, bars: 156, path: [D.solo, D.trade, D.imitate, D.sequence.down, D.pedal, D.sequence.up, D.modulate, D.close]}
+  - {piece_id: 2016, mode: minor, bars: 195, path: [D.trade, D.solo, D.modulate, D.sequence.down, D.sequence.up, D.pedal, D.close]}

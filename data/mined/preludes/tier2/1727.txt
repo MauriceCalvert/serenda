@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1727
-KEY AREAS (5): b1-3 C major [detected 0.07] -> b4-10 G major [detected 0.11] -> b11-11 C major [detected 0.07] -> b12-18 G major [detected 0.21] -> b19-32 C major [detected 0.18]
+KEY AREAS (3): b1-3 C major [detected 0.07] -> b4-18 G major [detected 0.11] -> b19-32 C major [detected 0.18]
 CADENCES (5): b8 PAC str5 in G major [degree-arrival 0.90] | b16 PAC str5 in G major [degree-arrival 0.90] | b24 PAC str5 in C major [degree-arrival 0.90] | b32 PAC str5 in C major [degree-arrival 0.90] | b32 IAC str4 FINAL in C major [degree-arrival 0.75]
 SECTIONS (3): exordium b1-3 (C major) [degree-arrival 0.40] | body b4-18 (modulating) [degree-arrival 0.40] | conclusion b19-32 (C major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

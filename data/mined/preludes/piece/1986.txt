@@ -1,0 +1,32 @@
+### BWV 807 Prelude  (id 1986)
+metre 3/4 | 164 bars | 3075 notes | 2 streams | durationDoubt 197
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1955 slots | 1897 filled | occupancy 0.9703 | longest gap 5 @ 80.5625
+
+STREAMS
+  8125       E3-C6    32st  1793 notes
+  8126       C2-F4    29st  1282 notes
+
+CURRENCY
+  16th x2361 | 8th x653 | quarter x32 | 0.0156 x13 | d-8th x12 | d-quarter x2 | d-half x2
+
+TEXTURE
+  crossings 0 | dovetail 1172
+  doubling  none
+
+LANDMARKS
+  climax  C6 b35 (8125)
+  nadir   C2 b14 (8126)
+
+RECURRENCE (80 bar pairs)
+  literal    b2~b111[+0] b3~b112[+0,+0] b4~b113[+0,+0] b5~b114[+0,+0] b6~b115[+0,+0] b7~b116[+0,+0] b8~b117[+0,+0] b9~b118[+0,+0] b10~b119[+0,+0] b11~b120[+0,+0] b12~b121[+0,+0] b13~b122[+0,+0]  (+41 more)
+  transposed b3~b61[-5,-5] b52~b92[-5,+7] b53~b93[-5,+7] b61~b112[+5,+5] b71~b100[-7,-7] b72~b101[-7,-7] b73~b102[-7,-7] b74~b103[-7,-7] b75~b104[-7,-7] b76~b105[-7,-7] b92~b161[+5,-7] b93~b162[+5,-7]
+  loose      b6~b7[-19,+17] b6~b8[+10,+10] b6~b116[-19,+17] b6~b117[+10,+10] b7~b8[-7,+29] b7~b115[-17,+19] b7~b117[-7,+29] b8~b115[-10,-10] b8~b116[-29,+7] b51~b91[-5,-5] b70~b99[-7,+5] b91~b160[+5,+5]  (+3 more)
+
+HYGIENE
+  rare duration 'd-half' (2x)
+  rare duration 'd-quarter' (2x)
+  stranded onset at 80.5 (4 grid units clear)
+  stranded onset at 80.875 (6 grid units clear)

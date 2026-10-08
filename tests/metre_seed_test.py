@@ -16,7 +16,7 @@ Reject fixtures -- each FAILS on the pre-change behaviour or a wrong shortcut:
   * `check_profiled_metres_excludes_8_4` fails if `profiled_metres` returned every metre named in
     the artefact (8/4 appears in its density rows) rather than only the PROFILED ones.
   * `check_a_minor_piece_is_offered_only_metres_it_can_close_in` fails on the mode-blind palette
-    that crashed the Em seed-34 prelude: it offers 9/8, where no minor two-voice close exists.
+    that crashed the Em seed-34 prelude: at three voices it offers 2/2, where only a major close exists.
   * `check_the_close_filter_follows_the_voice_count` fails on a palette judged at two voices only.
   * `check_a_declared_metre_with_no_close_is_refused_at_resolve` fails on a resolver that passes a
     declared metre through unexamined and leaves the final to throw mid-plan.
@@ -114,21 +114,23 @@ def check_a_major_piece_is_offered_the_whole_prelude_pool() -> None:
 
 
 def check_a_minor_piece_is_offered_only_metres_it_can_close_in() -> None:
-    """THE REJECT FIXTURE for the close (the Em seed-34 crash). No minor two-voice 9/8 close exists,
-    so a minor prelude is never offered 9/8 -- a mode-blind palette offers it and the final throws.
-    Every other prelude metre closes in minor, 2/4 (the seed-34 metre) among them."""
-    assert _palette(_MOTION, mode="minor") == ((2, 2), (2, 4), (3, 4), (3, 8), (4, 4), (6, 8))
-    drawn = {_draw(_MOTION, s, mode="minor") for s in range(1000, 1200)}
-    assert (9, 8) not in drawn
-    assert (2, 4) in drawn
+    """THE REJECT FIXTURE for the close (the Em seed-34 crash). At two voices every prelude metre now
+    closes in minor (the 2026-10-09 finals pool holds a minor 9/8 close), 2/4 (the seed-34 metre) among
+    them; the mode asymmetry stands at three voices: 2/2 closes in major, never in minor, so a minor
+    three-voice prelude is never offered 2/2 -- a mode-blind palette offers it and the final throws."""
+    assert _palette(_MOTION, mode="minor") == _ALL_PRELUDE_METRES
+    assert (2, 2) in _palette(_MOTION, mode="major", voices=3)
+    assert (2, 2) not in _palette(_MOTION, mode="minor", voices=3)
+    drawn = {_draw(_MOTION, s, mode="minor", voices=3) for s in range(1000, 1200)}
+    assert (2, 2) not in drawn
+    assert (2, 4) in {_draw(_MOTION, s, mode="minor") for s in range(1000, 1200)}
 
 
 def check_the_close_filter_follows_the_voice_count() -> None:
-    """REJECT: the vocabulary thins with voices -- at three voices there is no minor 2/2, 2/4 or 9/8
-    close, so a three-voice minor prelude is offered {3/4, 3/8, 4/4, 6/8}. 6/8 is in it only through the
-    compound closes re-barred into it (his ruling (a1), 2026-10-02: a 12/8 close's last bar is a 6/8
-    close) -- no native three-voice minor 6/8 close exists."""
-    assert _palette(_MOTION, mode="minor", voices=3) == ((3, 4), (3, 8), (4, 4), (6, 8))
+    """REJECT: the vocabulary thins with voices -- every prelude metre closes in minor at two voices,
+    but at three there is no minor 2/2 or 9/8 close, so a three-voice minor prelude is offered
+    {2/4, 3/4, 3/8, 4/4, 6/8}."""
+    assert _palette(_MOTION, mode="minor", voices=3) == ((2, 4), (3, 4), (3, 8), (4, 4), (6, 8))
 
 
 def check_a_form_with_no_retrieved_close_is_not_narrowed() -> None:
@@ -166,12 +168,12 @@ def check_a_brief_stated_metre_is_pinned() -> None:
 
 def check_a_brief_metre_outside_the_palette_is_refused() -> None:
     """THE REJECT FIXTURE for the pin. 8/4 is attested by the corpus-wide pool and dropped by the
-    peer-rhythm profile; 9/8 is a pool metre with no minor two-voice close. Neither may be served
+    peer-rhythm profile; 9/8 is a pool metre with no minor three-voice close. Neither may be served
     by falling back to the draw -- a stated metre is pinned or refused (L021)."""
     with pytest.raises(AssertionError, match="cannot compose in"):
         _draw(_CORPUS_WIDE, 1000, surface=None, brief={"metre": [8, 4]})
     with pytest.raises(AssertionError, match="cannot compose in"):
-        _draw(_MOTION, 1000, mode="minor", brief={"metre": [9, 8]})
+        _draw(_MOTION, 1000, mode="minor", voices=3, brief={"metre": [9, 8]})
 
 
 def check_a_dance_keeps_its_declared_metre() -> None:

@@ -14,41 +14,42 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+  derivations: [decorate@2.1.0@2026-10-08T23:23:47, inputs@1.1.0@2026-10-08T23:23:47, load@2.4.0@2026-10-08T23:23:47, pin@2.2.0@2026-10-08T23:23:47, quantise@2.0.0@2026-10-08T23:23:47, select@2.2.0@2026-10-08T23:23:47]
 population:
   slice:            preludes
-  works_in_slice:   96
-  mined:            91
-  skipped:          5
+  works_in_slice:   95
+  mined:            89
+  skipped:          6
 skipped_movements:
   - {work: "BWV 996", reason: "single-stream opening window: no two-voice contract"}
   - {work: "BWV 897", reason: "single-stream opening window: no two-voice contract"}
   - {work: "BWV 921", reason: "single-stream opening window: no two-voice contract"}
   - {work: "BWV 922", reason: "single-stream opening window: no two-voice contract"}
   - {work: "BWV 923", reason: "single-stream opening window: no two-voice contract"}
+  - {work: "BWV 810", reason: "single-stream opening window: no two-voice contract"}
 # pooled rates per population; 'motion_only' drops the flagged members.
 rates:
   all:
-    pieces:            91
+    pieces:            89
     too_short:         0
-    events_per_piece:  {0: 18, 1: 28, 2: 22, 3: 18, 4: 4, 5: 1}
-    event_pieces:      {swell: 49, migration: 45, loosening: 17, seam: 9, staircase: 27, flat: 18}
-    crest_at_far_point: {with_event: 73, at_far_point: 25}
-    crest_fraction:    {swell: {p10: 0.17, median: 0.54, p90: 0.85, n: 49}, migration: {p10: 0.10, median: 0.28, p90: 0.58, n: 45}, staircase: {p10: 0.22, median: 0.63, p90: 0.84, n: 27}, seam: {p10: 0.77, median: 0.89, p90: 0.95, n: 9}, loosening: {p10: 0.09, median: 0.62, p90: 0.84, n: 17}}
-    contract:          {swap_dialogue: 51, fixed_leaping_bass: 3, interlocked_bass_engine: 22, slow_bass: 15}
-    clock:             {bar: 30, half_bar: 61}
-    contract_x_clock:  {"fixed_leaping_bass/bar": 3, "interlocked_bass_engine/bar": 5, "interlocked_bass_engine/half_bar": 17, "slow_bass/bar": 6, "slow_bass/half_bar": 9, "swap_dialogue/bar": 16, "swap_dialogue/half_bar": 35}
+    events_per_piece:  {0: 17, 1: 29, 2: 23, 3: 15, 4: 4, 5: 1}
+    event_pieces:      {swell: 46, migration: 44, loosening: 17, seam: 9, staircase: 25, flat: 17}
+    crest_at_far_point: {with_event: 72, at_far_point: 32}
+    crest_fraction:    {swell: {p10: 0.24, median: 0.54, p90: 0.85, n: 46}, staircase: {p10: 0.22, median: 0.58, p90: 0.88, n: 25}, migration: {p10: 0.10, median: 0.27, p90: 0.58, n: 44}, seam: {p10: 0.77, median: 0.89, p90: 0.95, n: 9}, loosening: {p10: 0.09, median: 0.62, p90: 0.84, n: 17}}
+    contract:          {swap_dialogue: 50, fixed_leaping_bass: 3, interlocked_bass_engine: 21, slow_bass: 15}
+    clock:             {bar: 28, half_bar: 61}
+    contract_x_clock:  {"fixed_leaping_bass/bar": 3, "interlocked_bass_engine/bar": 5, "interlocked_bass_engine/half_bar": 16, "slow_bass/bar": 6, "slow_bass/half_bar": 9, "swap_dialogue/bar": 14, "swap_dialogue/half_bar": 36}
     busy_share:
-      pooled:          {upper: 0.6011, lower: 0.2980, equal: 0.1009}
-      lower_per_piece: {p10: 0.0000, median: 0.2647, p90: 0.5455}
-      overdispersion:  {lower: 7.95, equal: 5.13}
+      pooled:          {upper: 0.6052, lower: 0.3026, equal: 0.0922}
+      lower_per_piece: {p10: 0.0000, median: 0.2727, p90: 0.5455}
+      overdispersion:  {lower: 7.77, equal: 4.97}
   motion_only:
     pieces:            75
     too_short:         0
-    events_per_piece:  {0: 16, 1: 24, 2: 19, 3: 12, 4: 3, 5: 1}
-    event_pieces:      {swell: 35, migration: 36, loosening: 14, seam: 7, staircase: 23, flat: 16}
-    crest_at_far_point: {with_event: 59, at_far_point: 23}
-    crest_fraction:    {swell: {p10: 0.26, median: 0.55, p90: 0.85, n: 35}, staircase: {p10: 0.22, median: 0.63, p90: 0.88, n: 23}, migration: {p10: 0.10, median: 0.30, p90: 0.68, n: 36}, seam: {p10: 0.77, median: 0.89, p90: 0.95, n: 7}, loosening: {p10: 0.09, median: 0.62, p90: 0.84, n: 14}}
+    events_per_piece:  {0: 15, 1: 25, 2: 20, 3: 11, 4: 3, 5: 1}
+    event_pieces:      {swell: 35, migration: 36, loosening: 14, seam: 7, staircase: 23, flat: 15}
+    crest_at_far_point: {with_event: 60, at_far_point: 29}
+    crest_fraction:    {swell: {p10: 0.26, median: 0.55, p90: 0.85, n: 35}, staircase: {p10: 0.22, median: 0.60, p90: 0.88, n: 23}, migration: {p10: 0.10, median: 0.30, p90: 0.68, n: 36}, seam: {p10: 0.77, median: 0.89, p90: 0.95, n: 7}, loosening: {p10: 0.09, median: 0.62, p90: 0.84, n: 14}}
     contract:          {swap_dialogue: 42, fixed_leaping_bass: 2, interlocked_bass_engine: 19, slow_bass: 12}
     clock:             {bar: 22, half_bar: 53}
     contract_x_clock:  {"fixed_leaping_bass/bar": 2, "interlocked_bass_engine/bar": 5, "interlocked_bass_engine/half_bar": 14, "slow_bass/bar": 4, "slow_bass/half_bar": 8, "swap_dialogue/bar": 11, "swap_dialogue/half_bar": 31}
@@ -58,140 +59,118 @@ rates:
       overdispersion:  {lower: 6.93, equal: 4.88}
 # every mined prelude, in its own numbers.
 preludes:
-  "BWV 1006":
-    movement: 770   # home "E major", 3/4, 138 bars, 4 streams
-    flag:     lute
-    bars:     138
-    contract: swap_dialogue
-    opening:  {treble: 32, bass: 6, bass_leap: 0.0, bass_running: 1.0}
-    busy:     {upper: 1, lower: 0, equal: 0}
-    clock:    {rows_per_bar: 1.01, class: bar}
-    far_point: {key: "D# minor", bars: [41, 41], distance: 5}
-    windows:  [[1, 4, 9.5, 32, 6, 0.0, 16th], [5, 8, 12.0, 24, 18, 0.0, 16th], [9, 12, 12.0, 14, 20, 0.0, 16th], [13, 16, 12.0, 24, 24, 0.0, 16th], [17, 20, 12.0, 24, 12, 0.0, 16th], [21, 24, 12.0, 24, 12, 0.0, 16th], [25, 28, 12.0, 24, 12, 0.0, 16th], [29, 32, 12.0, 48, 0, 0.0, 16th], [33, 36, 12.0, 48, 0, 0.0, 16th], [37, 40, 12.0, 48, 0, 0.0, 16th], [41, 44, 12.0, 30, 18, 0.0, 16th], [45, 48, 12.0, 24, 24, 0.0, 16th], [49, 52, 12.0, 36, 12, 0.0, 16th], [53, 56, 12.0, 36, 12, 0.0, 16th], [57, 60, 12.0, 28, 20, 0.0, 16th], [61, 64, 12.0, 26, 22, 0.0, 16th], [65, 68, 12.0, 24, 6, 0.0, 16th], [69, 72, 12.0, 24, 12, 0.0, 16th], [73, 76, 12.0, 24, 12, 0.0, 16th], [77, 80, 12.0, 6, 6, 0.0, 16th], [81, 84, 12.0, 48, 0, 0.0, 16th], [85, 88, 12.0, 48, 0, 0.0, 16th], [89, 92, 12.0, 48, 0, 0.0, 16th], [93, 96, 12.0, 48, 0, 0.0, 16th], [97, 100, 12.0, 36, 12, 0.0, 16th], [101, 104, 12.0, 48, 0, 0.0, 16th], [105, 108, 12.0, 44, 4, 0.0, 16th], [109, 112, 12.0, 22, 26, 0.0, 16th], [113, 116, 12.0, 36, 12, 0.0, 16th], [117, 120, 12.0, 42, 6, 0.0, 16th], [121, 124, 12.0, 48, 0, 0.0, 16th], [125, 128, 12.0, 48, 0, 0.0, 16th], [129, 132, 12.0, 32, 16, 0.0, 16th], [133, 136, 10.0, 17, 1, 0.176, 16th], [137, 138, 10.5, 4, 16, 0.0, 16th]]
-    events:   [{kind: swell, bars: [5, 8], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: false}]
   "BWV 539":
-    movement: 1279   # home "D minor", 4/4, 43 bars, 3 streams
+    movement: 1278   # home "D minor", 4/4, 43 bars, 3 streams
     flag:     motion
     bars:     43
     contract: interlocked_bass_engine
     opening:  {treble: 15, bass: 17, bass_leap: 0.062, bass_running: 0.765}
     busy:     {upper: 16, lower: 21, equal: 6}
     clock:    {rows_per_bar: 1.91, class: half_bar}
-    far_point: {key: "B minor", bars: [13, 13], distance: 3}
+    far_point: {key: "C major", bars: [28, 31], distance: 2}
     windows:  [[1, 4, 9.75, 15, 17, 0.294, 8th], [5, 8, 11.0, 16, 17, 0.529, 8th], [9, 12, 11.5, 21, 17, 0.429, 8th], [13, 16, 10.75, 8, 23, 0.391, 8th], [17, 20, 12.75, 18, 20, 0.75, 8th], [21, 24, 16.25, 27, 23, 0.37, 32nd], [25, 28, 9.5, 14, 18, 0.222, 8th], [29, 32, 12.75, 11, 26, 0.577, 8th], [33, 36, 10.5, 10, 21, 0.476, 8th], [37, 40, 11.5, 23, 18, 0.522, 8th], [41, 43, 14.67, 26, 6, 0.346, 32nd]]
     events:   [{kind: swell, bars: [21, 24], at_far_point: false}]
   "BWV 806":
-    movement: 1929   # home "A major", 12/8, 37 bars, 2 streams
+    movement: 1976   # home "A major", 12/8, 37 bars, 2 streams
     flag:     suite
     bars:     37
-    contract: interlocked_bass_engine
-    opening:  {treble: 28, bass: 54, bass_leap: 0.377, bass_running: 0.963}
-    busy:     {upper: 21, lower: 9, equal: 4}
-    clock:    {rows_per_bar: 2.51, class: half_bar}
-    far_point: {key: "F# minor", bars: [14, 14], distance: 3}
-    windows:  [[1, 4, 20.5, 28, 54, 0.111, 16th], [5, 8, 20.75, 42, 41, 0.762, 8th], [9, 12, 22.75, 49, 42, 0.735, 8th], [13, 16, 21.25, 44, 41, 0.614, 8th], [17, 20, 17.75, 53, 18, 0.377, 8th], [21, 24, 24.5, 56, 42, 0.839, 8th], [25, 28, 20.5, 48, 34, 0.688, 8th], [29, 32, 26.25, 47, 58, 0.569, 32nd], [33, 36, 22.25, 68, 21, 0.309, 8th], [37, 37, 16.0, 15, 1, 0.267, 8th]]
-    events:   [{kind: swell, bars: [29, 32], at_far_point: false}]
+    contract: swap_dialogue
+    opening:  {treble: 57, bass: 24, bass_leap: 0.565, bass_running: 0.625}
+    busy:     {upper: 24, lower: 7, equal: 5}
+    clock:    {rows_per_bar: 4.92, class: half_bar}
+    far_point: {key: "F# minor", bars: [13, 17], distance: 3}
+    windows:  [[1, 4, 20.25, 57, 24, 0.07, 16th], [5, 8, 21.0, 43, 41, 0.767, 8th], [9, 12, 23.0, 49, 43, 0.755, 8th], [13, 16, 20.25, 39, 42, 0.69, 8th], [17, 20, 17.75, 53, 18, 0.377, 8th], [21, 24, 23.75, 52, 43, 0.904, 8th], [25, 28, 20.75, 49, 34, 0.694, 8th], [29, 32, 21.0, 49, 35, 0.694, 8th], [33, 36, 22.5, 57, 33, 0.632, 8th], [37, 37, 12.0, 7, 5, 0.429, 8th]]
+    events:   [{kind: migration, bars: [13, 16], at_far_point: true}]
   "BWV 807":
-    movement: 1939   # home "A minor", 3/4, 164 bars, 2 streams
+    movement: 1986   # home "A minor", 3/4, 164 bars, 2 streams
     flag:     suite
     bars:     164
     contract: swap_dialogue
-    opening:  {treble: 43, bass: 21, bass_leap: 0.75, bass_running: 0.381}
-    busy:     {upper: 132, lower: 12, equal: 11}
-    clock:    {rows_per_bar: 2.01, class: half_bar}
-    far_point: {key: "C major", bars: [120, 121], distance: 3}
-    windows:  [[1, 4, 16.0, 43, 21, 0.488, 16th], [5, 8, 18.0, 36, 36, 0.667, 16th], [9, 12, 18.5, 48, 26, 0.542, 16th], [13, 16, 18.5, 48, 26, 0.542, 16th], [17, 20, 19.25, 55, 22, 0.4, 16th], [21, 24, 19.5, 46, 32, 0.652, 16th], [25, 28, 17.0, 47, 21, 0.426, 16th], [29, 32, 18.75, 45, 30, 0.6, 16th], [33, 36, 19.5, 50, 28, 0.6, 16th], [37, 40, 18.5, 48, 26, 0.542, 16th], [41, 44, 17.5, 12, 58, 0.207, 16th], [45, 48, 14.75, 26, 33, 0.333, 16th], [49, 52, 22.5, 52, 38, 0.654, 16th], [53, 56, 21.25, 49, 36, 0.755, 16th], [57, 60, 20.75, 47, 36, 0.745, 16th], [61, 64, 20.25, 50, 31, 0.68, 16th], [65, 68, 20.5, 52, 30, 0.654, 16th], [69, 72, 19.25, 50, 27, 0.58, 16th], [73, 76, 19.0, 48, 28, 0.583, 16th], [77, 80, 20.25, 48, 33, 0.688, 16th], [81, 84, 18.0, 50, 22, 0.48, 16th], [85, 88, 16.5, 44, 22, 0.341, 16th], [89, 92, 22.75, 48, 43, 0.625, 16th], [93, 96, 22.5, 54, 36, 0.741, 16th], [97, 100, 20.25, 51, 30, 0.647, 16th], [101, 104, 19.0, 48, 28, 0.583, 16th], [105, 108, 15.5, 41, 21, 0.512, 16th], [109, 112, 16.5, 47, 19, 0.383, 32nd], [113, 116, 18.5, 36, 38, 0.684, 16th], [117, 120, 18.5, 48, 26, 0.542, 16th], [121, 124, 18.5, 48, 26, 0.542, 16th], [125, 128, 18.75, 55, 20, 0.364, 16th], [129, 132, 19.25, 48, 29, 0.604, 16th], [133, 136, 18.5, 48, 26, 0.542, 16th], [137, 140, 19.25, 45, 32, 0.644, 16th], [141, 144, 18.5, 50, 24, 0.52, 16th], [145, 148, 18.0, 48, 24, 0.5, 16th], [149, 152, 19.25, 24, 53, 0.377, 16th], [153, 156, 13.0, 11, 41, 0.146, 16th], [157, 160, 21.25, 52, 33, 0.519, 16th], [161, 164, 17.75, 38, 33, 0.895, 16th]]
-    events:   [{kind: swell, bars: [89, 92], at_far_point: false}, {kind: migration, bars: [41, 44], at_far_point: false}, {kind: loosening, bars: [153, 156], at_far_point: false}]
+    opening:  {treble: 50, bass: 14, bass_leap: 0.846, bass_running: 0.286}
+    busy:     {upper: 109, lower: 14, equal: 12}
+    clock:    {rows_per_bar: 3.37, class: half_bar}
+    far_point: {key: "C major", bars: [97, 109], distance: 3}
+    windows:  [[1, 4, 16.0, 50, 14, 0.28, 16th], [5, 8, 18.0, 36, 36, 0.667, 16th], [9, 12, 18.5, 48, 26, 0.542, 16th], [13, 16, 18.5, 48, 26, 0.542, 16th], [17, 20, 19.25, 44, 33, 0.659, 16th], [21, 24, 19.5, 48, 30, 0.625, 16th], [25, 28, 17.25, 48, 21, 0.438, 16th], [29, 32, 19.0, 8, 68, 0.088, 16th], [33, 36, 19.75, 66, 13, 0.197, 16th], [37, 40, 18.5, 68, 6, 0.088, 16th], [41, 44, 17.5, 12, 58, 0.207, 16th], [45, 48, 15.0, 22, 38, 0.316, 16th], [49, 52, 22.75, 57, 34, 0.684, 16th], [53, 56, 21.5, 49, 37, 0.755, 16th], [57, 60, 20.75, 47, 36, 0.745, 16th], [61, 64, 20.25, 33, 48, 0.812, 16th], [65, 68, 20.5, 45, 37, 0.689, 16th], [69, 72, 19.25, 50, 27, 0.58, 16th], [73, 76, 19.0, 48, 28, 0.583, 16th], [77, 80, 20.25, 48, 33, 0.688, 16th], [81, 84, 18.0, 50, 22, 0.48, 16th], [85, 88, 16.5, 44, 22, 0.341, 16th], [89, 92, 22.75, 48, 43, 0.625, 16th], [93, 96, 21.75, 51, 36, 0.784, 16th], [97, 100, 20.25, 51, 30, 0.647, 16th], [101, 104, 19.0, 48, 28, 0.583, 16th], [105, 108, 15.0, 39, 21, 0.538, 16th], [109, 112, 14.25, 45, 12, 0.244, 16th], [113, 116, 18.5, 36, 38, 0.684, 16th], [117, 120, 18.5, 48, 26, 0.542, 16th], [121, 124, 18.5, 48, 26, 0.542, 16th], [125, 128, 18.75, 44, 31, 0.614, 16th], [129, 132, 19.25, 48, 29, 0.604, 16th], [133, 136, 18.5, 48, 26, 0.542, 16th], [137, 140, 19.25, 20, 57, 0.175, 16th], [141, 144, 19.0, 48, 28, 0.271, 16th], [145, 148, 18.0, 72, 0, 0.0, 16th], [149, 152, 19.25, 26, 51, 0.353, 16th], [153, 156, 13.0, 7, 45, 0.133, 16th], [157, 160, 22.0, 60, 28, 0.583, 16th], [161, 164, 17.75, 37, 34, 0.892, 16th]]
+    events:   [{kind: swell, bars: [49, 52], at_far_point: false}, {kind: migration, bars: [29, 32], at_far_point: false}, {kind: loosening, bars: [145, 148], at_far_point: false}]
   "BWV 808":
-    movement: 476   # home "G minor", 3/8, 213 bars, 4 streams
+    movement: 1994   # home "G minor", 3/8, 213 bars, 2 streams
     flag:     suite
     bars:     213
     contract: swap_dialogue
-    opening:  {treble: 19, bass: 7, bass_leap: 0.667, bass_running: 0.0}
-    busy:     {upper: 12, lower: 0, equal: 0}
-    clock:    {rows_per_bar: 1.4, class: bar}
-    far_point: {key: "G# major", bars: [165, 167], distance: 5}
-    windows:  [[1, 4, 8.0, 19, 7, 0.316, 16th], [5, 8, 13.75, 25, 23, 0.52, 16th], [9, 12, 13.0, 28, 24, 1.0, 16th], [13, 16, 12.25, 22, 21, 1.0, 16th], [17, 20, 9.5, 2, 12, 0.5, 16th], [21, 24, 13.25, 28, 19, 0.857, 32nd], [25, 28, 15.75, 41, 22, 1.0, 16th], [29, 32, 12.5, 25, 20, 0.76, 32nd], [33, 36, 7.75, 18, 13, 0.333, 16th], [37, 40, 9.5, 24, 14, 0.5, 32nd], [41, 44, 10.5, 24, 18, 0.667, 16th], [45, 48, 9.5, 24, 7, 0.5, 16th], [49, 52, 9.25, 24, 7, 0.5, 16th], [53, 56, 10.25, 20, 14, 0.7, 16th], [57, 60, 9.25, 24, 7, 0.5, 16th], [61, 64, 10.25, 21, 17, 0.714, 16th], [65, 68, 9.0, 21, 10, 0.429, 32nd], [69, 72, 13.75, 24, 14, 0.5, 16th], [73, 76, 12.0, 26, 21, 0.769, 16th], [77, 80, 13.0, 26, 24, 1.0, 16th], [81, 84, 10.25, 2, 15, 0.625, 16th], [85, 88, 11.25, 14, 7, 0.542, 32nd], [89, 92, 13.0, 27, 23, 1.0, 16th], [93, 96, 12.25, 2, 23, 1.0, 16th], [97, 100, 12.0, 27, 12, 0.519, 32nd], [101, 104, 9.0, 18, 18, 0.667, 16th], [105, 108, 9.0, 12, 24, 0.5, 16th], [109, 112, 11.25, 20, 19, 0.55, 16th], [113, 116, 13.5, 7, 23, 0.5, 16th], [117, 120, 12.25, 23, 24, 0.875, 16th], [121, 124, 11.75, 26, 18, 0.731, 32nd], [125, 128, 7.75, 17, 13, 0.294, 16th], [129, 132, 9.5, 24, 14, 0.5, 32nd], [133, 136, 9.0, 24, 12, 0.5, 16th], [137, 140, 12.25, 30, 2, 0.733, 16th], [141, 144, 9.25, 24, 3, 0.5, 16th], [145, 148, 9.5, 20, 17, 0.7, 16th], [149, 152, 9.5, 25, 3, 0.52, 16th], [153, 156, 9.25, 24, 3, 0.5, 16th], [157, 160, 12.75, 19, 21, 0.571, 32nd], [161, 164, 13.5, 32, 22, 0.594, 32nd], [165, 168, 13.75, 33, 22, 0.576, 32nd], [169, 172, 14.0, 34, 22, 0.559, 32nd], [173, 176, 8.75, 24, 11, 0.458, 16th], [177, 180, 8.5, 21, 13, 0.476, 16th], [181, 184, 9.5, 15, 23, 0.609, 16th], [185, 188, 12.25, 25, 24, 0.52, 16th], [189, 192, 13.0, 18, 24, 0.75, 16th], [193, 196, 12.25, 18, 21, 0.714, 16th], [197, 200, 9.5, 2, 12, 0.5, 16th], [201, 204, 14.25, 37, 19, 0.703, 32nd], [205, 208, 15.75, 41, 22, 1.0, 16th], [209, 212, 13.0, 25, 20, 0.72, 32nd], [213, 213, 2.0, 1, 1, 1.0, 8th]]
-    events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [17, 20], at_far_point: false}, {kind: staircase, bars: [157, 160], at_far_point: false}]
+    opening:  {treble: 22, bass: 10, bass_leap: 0.778, bass_running: 0.0}
+    busy:     {upper: 151, lower: 43, equal: 9}
+    clock:    {rows_per_bar: 1.64, class: half_bar}
+    far_point: {key: "D# major", bars: [147, 169], distance: 4}
+    windows:  [[1, 4, 8.0, 22, 10, 0.318, 16th], [5, 8, 13.0, 25, 27, 0.889, 16th], [9, 12, 13.0, 28, 24, 1.0, 16th], [13, 16, 12.25, 28, 21, 0.893, 16th], [17, 20, 9.5, 26, 12, 0.538, 16th], [21, 24, 11.5, 27, 19, 0.815, 16th], [25, 28, 15.75, 41, 22, 1.0, 16th], [29, 32, 11.75, 27, 20, 0.926, 16th], [33, 36, 7.75, 18, 13, 0.389, 16th], [37, 40, 8.75, 21, 14, 0.524, 16th], [41, 44, 10.5, 24, 18, 0.667, 16th], [45, 48, 9.5, 31, 7, 0.29, 16th], [49, 52, 9.25, 29, 8, 0.31, 16th], [53, 56, 10.25, 26, 15, 0.462, 16th], [57, 60, 9.25, 30, 7, 0.267, 16th], [61, 64, 10.25, 24, 17, 0.667, 16th], [65, 68, 8.0, 22, 10, 0.591, 16th], [69, 72, 13.75, 27, 28, 1.0, 16th], [73, 76, 12.0, 27, 21, 0.778, 16th], [77, 80, 13.0, 28, 24, 1.0, 16th], [81, 84, 10.5, 27, 15, 0.667, 16th], [85, 88, 8.5, 27, 7, 0.333, 16th], [89, 92, 12.5, 27, 23, 1.0, 16th], [93, 96, 13.25, 30, 23, 1.0, 16th], [97, 100, 10.75, 31, 12, 0.581, 16th], [101, 104, 9.0, 18, 18, 0.667, 16th], [105, 108, 9.0, 12, 24, 0.5, 16th], [109, 112, 11.25, 24, 21, 0.542, 16th], [113, 116, 13.25, 31, 22, 0.226, 16th], [117, 120, 12.25, 25, 24, 1.0, 16th], [121, 124, 10.5, 24, 18, 0.875, 16th], [125, 128, 8.0, 19, 13, 0.368, 16th], [129, 132, 8.75, 21, 14, 0.524, 16th], [133, 136, 9.0, 24, 12, 0.5, 16th], [137, 140, 12.25, 30, 19, 0.733, 16th], [141, 144, 9.25, 24, 13, 0.5, 16th], [145, 148, 9.75, 20, 19, 0.7, 16th], [149, 152, 9.5, 25, 13, 0.52, 16th], [153, 156, 9.25, 24, 13, 0.5, 16th], [157, 160, 11.5, 25, 21, 0.92, 16th], [161, 164, 8.0, 10, 22, 0.364, 16th], [165, 168, 8.0, 10, 22, 0.364, 16th], [169, 172, 8.25, 11, 22, 0.364, 16th], [173, 176, 8.75, 24, 11, 0.458, 16th], [177, 180, 8.5, 21, 13, 0.476, 16th], [181, 184, 10.25, 15, 26, 0.654, 16th], [185, 188, 13.0, 25, 27, 0.889, 16th], [189, 192, 13.0, 28, 24, 1.0, 16th], [193, 196, 12.25, 28, 21, 0.893, 16th], [197, 200, 9.5, 26, 12, 0.538, 16th], [201, 204, 11.5, 27, 19, 0.815, 16th], [205, 208, 15.75, 41, 22, 1.0, 16th], [209, 212, 11.75, 27, 20, 0.926, 16th], [213, 213, 3.0, 2, 1, 1.0, 32nd]]
+    events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}]
   "BWV 809":
-    movement: 1955   # home "F major", 4/4, 108 bars, 2 streams
+    movement: 2002   # home "F major", 2/2, 108 bars, 2 streams
     flag:     suite
     bars:     108
     contract: swap_dialogue
-    opening:  {treble: 58, bass: 37, bass_leap: 0.222, bass_running: 0.703}
-    busy:     {upper: 71, lower: 29, equal: 7}
-    clock:    {rows_per_bar: 2.75, class: half_bar}
-    far_point: {key: "A minor", bars: [46, 57], distance: 4}
-    windows:  [[1, 4, 23.75, 58, 37, 0.448, 16th], [5, 8, 25.0, 43, 57, 0.579, 16th], [9, 12, 27.0, 67, 41, 0.567, 16th], [13, 16, 30.0, 62, 58, 0.823, 16th], [17, 20, 27.5, 60, 50, 0.733, 16th], [21, 24, 27.0, 63, 45, 0.54, 16th], [25, 28, 32.25, 79, 50, 0.823, 16th], [29, 32, 29.25, 61, 56, 0.82, 16th], [33, 36, 25.5, 62, 40, 0.532, 16th], [37, 40, 28.75, 66, 49, 0.606, 16th], [41, 44, 29.5, 70, 48, 0.557, 16th], [45, 48, 22.0, 61, 27, 0.377, 16th], [49, 52, 21.75, 49, 38, 0.469, 16th], [53, 56, 29.0, 73, 43, 0.699, 16th], [57, 60, 32.25, 83, 46, 0.759, 16th], [61, 64, 28.75, 60, 55, 0.667, 16th], [65, 68, 30.75, 59, 64, 0.609, 16th], [69, 72, 31.75, 67, 60, 0.97, 16th], [73, 76, 25.75, 59, 44, 0.559, 16th], [77, 80, 32.25, 65, 64, 1.0, 16th], [81, 84, 26.0, 53, 51, 0.774, 16th], [85, 88, 20.75, 49, 34, 0.408, 16th], [89, 92, 23.75, 60, 35, 0.45, 16th], [93, 96, 25.0, 43, 57, 0.579, 16th], [97, 100, 27.25, 68, 41, 0.574, 16th], [101, 104, 30.0, 62, 58, 0.823, 16th], [105, 108, 22.75, 49, 42, 0.796, 16th]]
+    opening:  {treble: 55, bass: 31, bass_leap: 0.333, bass_running: 0.677}
+    busy:     {upper: 70, lower: 26, equal: 11}
+    clock:    {rows_per_bar: 4.42, class: half_bar}
+    far_point: {key: "A minor", bars: [46, 55], distance: 4}
+    windows:  [[1, 4, 21.5, 55, 31, 0.418, 16th], [5, 8, 25.0, 42, 58, 0.586, 16th], [9, 12, 24.5, 60, 38, 0.6, 16th], [13, 16, 28.0, 60, 52, 0.8, 16th], [17, 20, 27.5, 61, 49, 0.738, 16th], [21, 24, 26.5, 61, 45, 0.541, 16th], [25, 28, 32.25, 79, 50, 0.823, 16th], [29, 32, 29.25, 61, 56, 0.82, 16th], [33, 36, 25.25, 61, 40, 0.541, 16th], [37, 40, 28.75, 66, 49, 0.606, 16th], [41, 44, 28.75, 68, 47, 0.544, 16th], [45, 48, 23.25, 67, 26, 0.403, 16th], [49, 52, 21.75, 49, 38, 0.469, 16th], [53, 56, 29.25, 74, 43, 0.703, 16th], [57, 60, 32.25, 83, 46, 0.759, 16th], [61, 64, 28.25, 60, 53, 0.667, 16th], [65, 68, 30.75, 59, 64, 0.609, 16th], [69, 72, 31.75, 67, 60, 0.97, 16th], [73, 76, 25.5, 58, 44, 0.569, 16th], [77, 80, 32.25, 65, 64, 1.0, 16th], [81, 84, 26.0, 53, 51, 0.774, 16th], [85, 88, 20.75, 49, 34, 0.408, 16th], [89, 92, 22.25, 57, 32, 0.439, 16th], [93, 96, 25.0, 42, 58, 0.586, 16th], [97, 100, 24.5, 60, 38, 0.6, 16th], [101, 104, 28.0, 60, 52, 0.8, 16th], [105, 108, 22.75, 50, 41, 0.8, 16th]]
     events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}]
-  "BWV 810":
-    movement: 1962   # home "E minor", 6/8, 156 bars, 2 streams
-    flag:     suite
-    bars:     156
-    contract: swap_dialogue
-    opening:  {treble: 42, bass: 12, bass_leap: 0.091, bass_running: 1.0}
-    busy:     {upper: 79, lower: 20, equal: 42}
-    clock:    {rows_per_bar: 2.03, class: half_bar}
-    far_point: {key: "C# minor", bars: [79, 79], distance: 3}
-    windows:  [[1, 4, 13.5, 42, 12, 0.19, 16th], [5, 8, 20.75, 64, 19, 0.281, 16th], [9, 12, 24.5, 50, 48, 1.0, 16th], [13, 16, 21.0, 42, 42, 0.667, 16th], [17, 20, 24.25, 49, 48, 1.0, 16th], [21, 24, 24.0, 48, 48, 0.917, 16th], [25, 28, 21.75, 51, 36, 0.706, 16th], [29, 32, 22.5, 48, 42, 0.875, 16th], [33, 36, 17.5, 49, 21, 0.347, 16th], [37, 40, 21.75, 53, 34, 0.585, 32nd], [41, 44, 19.75, 42, 37, 0.571, 16th], [45, 48, 20.5, 43, 39, 0.581, 16th], [49, 52, 23.0, 51, 41, 0.471, 16th], [53, 56, 21.25, 47, 38, 0.787, 16th], [57, 60, 20.0, 50, 30, 0.52, 16th], [61, 64, 18.75, 75, 0, 0.0, 16th], [65, 68, 20.5, 55, 27, 0.491, 16th], [69, 72, 24.5, 64, 34, 0.578, 32nd], [73, 76, 20.25, 53, 28, 0.566, 16th], [77, 80, 23.75, 47, 48, 0.875, 16th], [81, 84, 19.5, 41, 37, 0.561, 16th], [85, 88, 21.0, 47, 37, 0.617, 16th], [89, 92, 23.75, 47, 48, 0.917, 16th], [93, 96, 20.0, 42, 38, 0.762, 16th], [97, 100, 19.0, 40, 36, 0.7, 16th], [101, 104, 21.75, 54, 33, 0.648, 32nd], [105, 108, 23.0, 52, 40, 0.692, 32nd], [109, 112, 21.0, 54, 30, 0.444, 16th], [113, 116, 19.5, 48, 30, 0.625, 16th], [117, 120, 19.5, 45, 33, 0.511, 16th], [121, 124, 19.75, 64, 15, 0.281, 16th], [125, 128, 24.5, 50, 48, 1.0, 16th], [129, 132, 21.0, 46, 38, 0.609, 16th], [133, 136, 24.25, 49, 48, 1.0, 16th], [137, 140, 24.0, 48, 48, 0.917, 16th], [141, 144, 21.75, 51, 36, 0.706, 16th], [145, 148, 22.75, 49, 42, 0.878, 16th], [149, 152, 17.5, 49, 21, 0.347, 16th], [153, 156, 18.0, 42, 30, 0.69, 32nd]]
-    events:   [{kind: swell, bars: [9, 12], at_far_point: false}, {kind: migration, bars: [77, 80], at_far_point: true}, {kind: staircase, bars: [101, 104], at_far_point: false}]
   "BWV 811":
-    movement: 1969   # home "D minor", 9/8, 195 bars, 2 streams
+    movement: 2016   # home "D minor", 9/8, 195 bars, 2 streams
     flag:     suite
     bars:     195
     contract: swap_dialogue
-    opening:  {treble: 43, bass: 15, bass_leap: 0.5, bass_running: 0.467}
-    busy:     {upper: 127, lower: 46, equal: 15}
-    clock:    {rows_per_bar: 2.87, class: half_bar}
-    far_point: {key: "A# major", bars: [124, 128], distance: 4}
-    windows:  [[1, 4, 14.5, 43, 15, 0.256, 32nd], [5, 8, 30.25, 91, 30, 0.275, 32nd], [9, 12, 11.5, 24, 22, 0.333, 8th], [13, 16, 11.5, 29, 17, 0.31, 8th], [17, 20, 13.25, 35, 18, 0.143, 32nd], [21, 24, 16.25, 41, 24, 0.293, 32nd], [25, 28, 33.25, 98, 35, 0.286, 32nd], [29, 32, 14.25, 35, 22, 0.6, 8th], [33, 36, 20.75, 63, 20, 0.175, 32nd], [37, 40, 20.5, 54, 28, 0.204, 32nd], [41, 44, 21.25, 65, 20, 0.231, 16th], [45, 48, 24.75, 54, 45, 0.5, 16th], [49, 52, 23.25, 47, 46, 0.489, 16th], [53, 56, 27.5, 72, 38, 0.486, 16th], [57, 60, 22.5, 54, 36, 0.463, 16th], [61, 64, 26.25, 66, 39, 0.5, 16th], [65, 68, 24.75, 75, 24, 0.16, 16th], [69, 72, 24.0, 62, 34, 0.387, 16th], [73, 76, 26.25, 66, 39, 0.5, 16th], [77, 80, 28.5, 63, 51, 0.619, 16th], [81, 84, 26.75, 58, 49, 0.517, 16th], [85, 88, 24.0, 67, 29, 0.463, 16th], [89, 92, 26.5, 51, 55, 0.618, 16th], [93, 96, 27.0, 72, 36, 0.5, 16th], [97, 100, 23.0, 52, 40, 0.327, 16th], [101, 104, 24.75, 33, 66, 0.303, 16th], [105, 108, 27.0, 41, 67, 0.313, 16th], [109, 112, 28.25, 61, 52, 0.754, 16th], [113, 116, 30.25, 65, 56, 0.723, 16th], [117, 120, 24.25, 63, 34, 0.556, 16th], [121, 124, 28.25, 56, 57, 0.632, 16th], [125, 128, 29.75, 71, 48, 0.634, 16th], [129, 132, 28.5, 65, 49, 0.646, 16th], [133, 136, 27.75, 51, 60, 0.65, 16th], [137, 140, 26.0, 54, 50, 0.593, 16th], [141, 144, 24.25, 53, 44, 0.415, 16th], [145, 148, 20.0, 46, 34, 0.326, 16th], [149, 152, 20.75, 54, 29, 0.241, 16th], [153, 156, 24.5, 62, 36, 0.419, 16th], [157, 160, 24.25, 46, 51, 0.608, 16th], [161, 164, 26.25, 69, 36, 0.478, 16th], [165, 168, 24.0, 57, 39, 0.456, 16th], [169, 172, 26.0, 69, 35, 0.493, 16th], [173, 176, 24.0, 60, 36, 0.3, 16th], [177, 180, 23.5, 72, 22, 0.181, 16th], [181, 184, 26.75, 65, 42, 0.538, 16th], [185, 188, 27.75, 72, 39, 0.542, 16th], [189, 192, 27.5, 54, 56, 0.679, 16th], [193, 195, 19.0, 32, 25, 0.5, 16th]]
-    events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [89, 92], at_far_point: false}, {kind: staircase, bars: [33, 36], at_far_point: false}]
+    opening:  {treble: 42, bass: 17, bass_leap: 0.5, bass_running: 0.471}
+    busy:     {upper: 123, lower: 53, equal: 11}
+    clock:    {rows_per_bar: 3.01, class: half_bar}
+    far_point: {key: "A# major", bars: [121, 129], distance: 4}
+    windows:  [[1, 4, 14.75, 42, 17, 0.286, 32nd], [5, 8, 12.0, 19, 29, 0.207, 8th], [9, 12, 11.5, 27, 19, 0.296, 8th], [13, 16, 11.5, 29, 17, 0.31, 8th], [17, 20, 13.25, 35, 18, 0.143, 32nd], [21, 24, 14.0, 34, 22, 0.324, 32nd], [25, 28, 15.25, 16, 45, 0.2, 16th], [29, 32, 14.25, 35, 22, 0.6, 8th], [33, 36, 11.5, 26, 20, 0.231, 16th], [37, 40, 16.0, 35, 29, 0.343, 16th], [41, 44, 21.25, 59, 26, 0.237, 16th], [45, 48, 25.0, 56, 44, 0.571, 16th], [49, 52, 23.0, 45, 47, 0.553, 16th], [53, 56, 27.5, 72, 38, 0.486, 16th], [57, 60, 22.5, 54, 36, 0.463, 16th], [61, 64, 26.25, 66, 39, 0.5, 16th], [65, 68, 24.75, 81, 18, 0.086, 16th], [69, 72, 24.0, 62, 34, 0.387, 16th], [73, 76, 26.25, 66, 39, 0.5, 16th], [77, 80, 27.75, 63, 48, 0.619, 16th], [81, 84, 26.0, 58, 46, 0.517, 16th], [85, 88, 24.0, 67, 29, 0.463, 16th], [89, 92, 26.75, 52, 55, 0.618, 16th], [93, 96, 27.0, 72, 36, 0.5, 16th], [97, 100, 23.0, 52, 40, 0.327, 16th], [101, 104, 24.25, 32, 65, 0.277, 16th], [105, 108, 27.0, 35, 73, 0.205, 16th], [109, 112, 28.25, 64, 49, 0.734, 16th], [113, 116, 30.25, 65, 56, 0.723, 16th], [117, 120, 24.25, 63, 34, 0.556, 16th], [121, 124, 28.25, 56, 57, 0.632, 16th], [125, 128, 29.0, 71, 45, 0.62, 16th], [129, 132, 28.5, 65, 49, 0.646, 16th], [133, 136, 27.75, 51, 60, 0.65, 16th], [137, 140, 26.0, 54, 50, 0.593, 16th], [141, 144, 24.25, 60, 37, 0.483, 16th], [145, 148, 20.0, 46, 34, 0.326, 16th], [149, 152, 21.0, 54, 30, 0.259, 16th], [153, 156, 23.5, 59, 35, 0.441, 16th], [157, 160, 23.5, 44, 50, 0.52, 16th], [161, 164, 26.5, 69, 37, 0.478, 16th], [165, 168, 24.0, 57, 39, 0.456, 16th], [169, 172, 26.0, 69, 35, 0.493, 16th], [173, 176, 24.0, 66, 30, 0.197, 16th], [177, 180, 23.5, 72, 22, 0.181, 16th], [181, 184, 26.75, 65, 42, 0.538, 16th], [185, 188, 27.75, 72, 39, 0.542, 16th], [189, 192, 26.0, 54, 50, 0.593, 16th], [193, 195, 19.0, 32, 25, 0.5, 16th]]
+    events:   [{kind: swell, bars: [113, 116], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [33, 36], at_far_point: false}]
   "BWV 818a":
-    movement: 1457   # home "A minor", 2/2, 58 bars, 2 streams
+    movement: 1456   # home "A minor", 2/2, 58 bars, 2 streams
     flag:     suite
     bars:     58
     contract: swap_dialogue
     opening:  {treble: 33, bass: 16, bass_leap: 0.067, bass_running: 1.0}
     busy:     {upper: 30, lower: 15, equal: 6}
     clock:    {rows_per_bar: 1.16, class: bar}
-    far_point: {key: "C major", bars: [34, 36], distance: 3}
+    far_point: {key: "C major", bars: [34, 37], distance: 3}
     windows:  [[1, 4, 12.25, 33, 16, 0.03, 32nd], [5, 8, 16.0, 28, 36, 0.111, 16th], [9, 12, 20.0, 52, 28, 0.538, 16th], [13, 16, 22.0, 54, 34, 0.407, 16th], [17, 20, 22.0, 53, 35, 0.491, 16th], [21, 24, 24.0, 64, 32, 0.5, 16th], [25, 28, 14.75, 38, 21, 0.263, 16th], [29, 32, 13.0, 28, 24, 0.071, 16th], [33, 36, 17.0, 39, 29, 0.282, 16th], [37, 40, 18.5, 43, 31, 0.233, 16th], [41, 44, 17.0, 36, 32, 0.361, 16th], [45, 48, 22.0, 54, 34, 0.407, 16th], [49, 52, 13.75, 29, 26, 0.31, 16th], [53, 56, 11.5, 35, 11, 0.114, 16th], [57, 58, 6.0, 9, 3, 1.0, 8th]]
     events:   [{kind: swell, bars: [21, 24], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}]
   "BWV 821":
-    movement: 1473   # home "A# major", 4/4, 18 bars, 4 streams
+    movement: 1472   # home "A# major", 4/4, 18 bars, 4 streams
     flag:     suite
     bars:     18
     contract: interlocked_bass_engine
     opening:  {treble: 10, bass: 28, bass_leap: 0.148, bass_running: 0.75}
     busy:     {upper: 2, lower: 0, equal: 0}
     clock:    {rows_per_bar: 2.0, class: half_bar}
-    far_point: {key: "F major", bars: [17, 18], distance: 1}
+    far_point: {key: "F major", bars: [4, 12], distance: 1}
     windows:  [[1, 4, 17.25, 10, 28, 0.452, 16th], [5, 8, 24.75, 41, 31, 0.561, 16th], [9, 12, 28.25, 44, 31, 0.773, 16th], [13, 16, 27.75, 37, 1, 0.711, 16th], [17, 18, 20.5, 18, 1, 0.278, 16th]]
-    events:   [{kind: swell, bars: [9, 12], at_far_point: false}]
+    events:   [{kind: swell, bars: [9, 12], at_far_point: true}]
   "BWV 823":
-    movement: 1484   # home "F minor", 3/8, 57 bars, 3 streams
+    movement: 1483   # home "F minor", 3/8, 57 bars, 3 streams
     flag:     suite
     bars:     57
     contract: swap_dialogue
     opening:  {treble: 29, bass: 12, bass_leap: 0.182, bass_running: 0.0}
     busy:     {upper: 32, lower: 13, equal: 2}
     clock:    {rows_per_bar: 0.89, class: bar}
-    far_point: {key: "G# major", bars: [2, 2], distance: 3}
+    far_point: none
     windows:  [[1, 4, 10.25, 29, 12, 0.379, 32nd], [5, 8, 10.25, 29, 12, 0.414, 32nd], [9, 12, 11.5, 8, 24, 0.625, 16th], [13, 16, 11.75, 9, 22, 0.864, 16th], [17, 20, 10.75, 30, 12, 0.4, 32nd], [21, 24, 10.25, 29, 12, 0.414, 32nd], [25, 28, 11.5, 29, 7, 0.517, 32nd], [29, 32, 11.25, 28, 16, 0.571, 32nd], [33, 36, 10.75, 28, 12, 0.357, 32nd], [37, 40, 10.25, 29, 12, 0.414, 32nd], [41, 44, 19.0, 48, 28, 0.583, 32nd], [45, 48, 18.0, 34, 38, 0.684, 32nd], [49, 52, 11.25, 33, 12, 0.364, 32nd], [53, 56, 10.25, 29, 12, 0.414, 32nd], [57, 57, 5.0, 4, 1, 0.25, 32nd]]
     events:   [{kind: swell, bars: [41, 44], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: false}, {kind: staircase, bars: [17, 20], at_far_point: false}]
   "BWV 829":
-    movement: 1516   # home "G major", 3/4, 95 bars, 2 streams
+    movement: 1515   # home "G major", 3/4, 95 bars, 2 streams
     flag:     partita
     bars:     95
     contract: slow_bass
     opening:  {treble: 29, bass: 7, bass_leap: 0.5, bass_running: 0.0}
     busy:     {upper: 51, lower: 17, equal: 7}
     clock:    {rows_per_bar: 1.21, class: bar}
-    far_point: {key: "B minor", bars: [47, 47], distance: 4}
+    far_point: {key: "E minor", bars: [40, 51], distance: 3}
     windows:  [[1, 4, 9.0, 29, 7, 0.414, 16th], [5, 8, 12.0, 48, 0, 0.0, 16th], [9, 12, 12.0, 48, 0, 0.0, 16th], [13, 16, 12.0, 48, 0, 0.0, 16th], [17, 20, 9.0, 29, 7, 0.414, 16th], [21, 24, 17.75, 47, 24, 0.489, 16th], [25, 28, 18.75, 27, 48, 0.562, 16th], [29, 32, 16.75, 44, 23, 0.432, 16th], [33, 36, 13.5, 38, 16, 0.0, 16th], [37, 40, 12.75, 23, 28, 0.286, 16th], [41, 44, 9.75, 30, 9, 0.467, 16th], [45, 48, 12.0, 48, 0, 0.0, 16th], [49, 52, 18.5, 40, 34, 0.65, 16th], [53, 56, 13.25, 27, 26, 0.185, 16th], [57, 60, 17.75, 47, 24, 0.489, 16th], [61, 64, 21.25, 38, 47, 0.787, 16th], [65, 68, 9.25, 29, 8, 0.448, 16th], [69, 72, 17.25, 33, 36, 0.583, 16th], [73, 76, 15.75, 37, 26, 0.216, 16th], [77, 80, 19.25, 31, 46, 0.609, 16th], [81, 84, 18.0, 48, 24, 0.5, 16th], [85, 88, 15.25, 40, 21, 0.4, 16th], [89, 92, 22.25, 48, 41, 0.854, 16th], [93, 95, 11.33, 21, 13, 0.429, 16th]]
     events:   [{kind: swell, bars: [89, 92], at_far_point: false}, {kind: migration, bars: [25, 28], at_far_point: false}, {kind: loosening, bars: [5, 8], at_far_point: false}, {kind: seam, bars: [89, 92], at_far_point: false}]
   "BWV 833":
-    movement: 1543   # home "F major", 3/2, 17 bars, 4 streams
+    movement: 1542   # home "F major", 3/2, 17 bars, 4 streams
     flag:     motion
     bars:     17
     contract: interlocked_bass_engine
@@ -202,40 +181,40 @@ preludes:
     windows:  [[1, 4, 21.75, 10, 11, 0.0, 32nd], [5, 8, 26.75, 3, 19, 0.0, 32nd], [9, 12, 28.25, 62, 26, 0.0, 32nd], [13, 16, 29.25, 60, 13, 0.0, 32nd], [17, 17, 26.0, 16, 4, 0.0, 32nd]]
     events:   [{kind: swell, bars: [13, 16], at_far_point: false}]
   "BWV 846":
-    movement: 1562   # home "C major", 4/4, 35 bars, 3 streams
+    movement: 1561   # home "C major", 4/4, 35 bars, 3 streams
     flag:     motion
     bars:     35
     contract: slow_bass
     opening:  {treble: 48, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 35, lower: 0, equal: 0}
     clock:    {rows_per_bar: 1.0, class: bar}
-    far_point: {key: "D minor", bars: [12, 12], distance: 2}
+    far_point: {key: "D minor", bars: [12, 16], distance: 2}
     windows:  [[1, 4, 16.0, 48, 8, 0.0, 16th], [5, 8, 16.0, 48, 8, 0.0, 16th], [9, 12, 16.0, 48, 8, 0.0, 16th], [13, 16, 16.0, 48, 8, 0.0, 16th], [17, 20, 16.0, 48, 8, 0.0, 16th], [21, 24, 16.0, 48, 8, 0.0, 16th], [25, 28, 16.0, 48, 8, 0.0, 16th], [29, 32, 16.0, 48, 8, 0.0, 16th], [33, 35, 12.33, 31, 3, 0.0, 16th]]
     events:   []
   "BWV 846a":
-    movement: 95   # home "C major", 4/4, 35 bars, 3 streams
+    movement: 168   # home "C major", 4/4, 35 bars, 3 streams
     flag:     motion
     bars:     35
     contract: slow_bass
     opening:  {treble: 48, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 34, lower: 1, equal: 0}
     clock:    {rows_per_bar: 1.0, class: bar}
-    far_point: {key: "D minor", bars: [12, 12], distance: 2}
+    far_point: {key: "D minor", bars: [12, 16], distance: 2}
     windows:  [[1, 4, 16.0, 48, 8, 0.0, 16th], [5, 8, 16.0, 48, 8, 0.0, 16th], [9, 12, 16.0, 48, 8, 0.0, 16th], [13, 16, 16.0, 48, 8, 0.0, 16th], [17, 20, 16.0, 48, 8, 0.0, 16th], [21, 24, 16.0, 48, 8, 0.0, 16th], [25, 28, 16.0, 48, 8, 0.0, 16th], [29, 32, 16.0, 48, 8, 0.0, 16th], [33, 35, 12.33, 29, 5, 0.034, 16th]]
     events:   []
   "BWV 847":
-    movement: 1140   # home "C minor", 4/4, 39 bars, 2 streams
+    movement: 1139   # home "C minor", 4/4, 39 bars, 2 streams
     flag:     motion
     bars:     39
     contract: interlocked_bass_engine
     opening:  {treble: 64, bass: 64, bass_leap: 0.492, bass_running: 1.0}
     busy:     {upper: 2, lower: 0, equal: 28}
     clock:    {rows_per_bar: 1.72, class: half_bar}
-    far_point: {key: "D# major", bars: [11, 13], distance: 3}
+    far_point: {key: "D# major", bars: [11, 14], distance: 3}
     windows:  [[1, 4, 32.0, 64, 64, 1.0, 16th], [5, 8, 32.0, 64, 64, 1.0, 16th], [9, 12, 32.0, 64, 64, 1.0, 16th], [13, 16, 32.0, 64, 64, 1.0, 16th], [17, 20, 32.0, 64, 64, 1.0, 16th], [21, 24, 32.0, 64, 64, 1.0, 16th], [25, 28, 16.0, 15, 49, 0.0, 16th], [29, 32, 31.75, 64, 63, 0.984, 16th], [33, 36, 21.5, 16, 70, 0.229, 32nd], [37, 39, 15.0, 45, 0, 0.0, 16th]]
     events:   [{kind: loosening, bars: [25, 28], at_far_point: false}]
   "BWV 848":
-    movement: 1566   # home "C# major", 3/8, 104 bars, 2 streams
+    movement: 1565   # home "C# major", 3/8, 104 bars, 2 streams
     flag:     motion
     bars:     104
     contract: fixed_leaping_bass
@@ -246,18 +225,18 @@ preludes:
     windows:  [[1, 4, 8.0, 24, 8, 0.333, 16th], [5, 8, 8.5, 24, 10, 0.417, 16th], [9, 12, 8.0, 8, 24, 0.333, 16th], [13, 16, 8.5, 10, 24, 0.417, 16th], [17, 20, 8.0, 24, 8, 0.333, 16th], [21, 24, 8.5, 24, 10, 0.417, 16th], [25, 28, 8.0, 8, 24, 0.333, 16th], [29, 32, 8.0, 8, 24, 0.333, 16th], [33, 36, 8.5, 17, 17, 0.588, 16th], [37, 40, 8.5, 17, 17, 0.588, 16th], [41, 44, 8.5, 17, 17, 0.588, 16th], [45, 48, 8.25, 16, 17, 0.529, 16th], [49, 52, 8.0, 8, 24, 0.333, 16th], [53, 56, 8.5, 18, 16, 0.556, 16th], [57, 60, 8.0, 24, 8, 0.333, 16th], [61, 64, 7.75, 20, 11, 0.35, 16th], [65, 68, 7.0, 16, 12, 0.25, 16th], [69, 72, 7.0, 16, 12, 0.25, 16th], [73, 76, 6.75, 15, 12, 0.2, 16th], [77, 80, 7.75, 19, 12, 0.368, 16th], [81, 84, 7.75, 19, 12, 0.368, 16th], [85, 88, 6.5, 14, 12, 0.143, 16th], [89, 92, 7.0, 16, 12, 0.25, 16th], [93, 96, 7.0, 16, 12, 0.25, 16th], [97, 100, 6.25, 24, 1, 0.042, 16th], [101, 104, 8.0, 29, 3, 0.207, 16th]]
     events:   [{kind: migration, bars: [9, 12], at_far_point: false}, {kind: loosening, bars: [97, 100], at_far_point: false}]
   "BWV 849":
-    movement: 1161   # home "C# minor", 6/4, 39 bars, 4 streams
+    movement: 1160   # home "C# minor", 6/4, 39 bars, 4 streams
     flag:     motion
     bars:     39
     contract: slow_bass
     opening:  {treble: 27, bass: 4, bass_leap: 0.333, bass_running: 0.0}
     busy:     {upper: 24, lower: 11, equal: 1}
     clock:    {rows_per_bar: 3.08, class: half_bar}
-    far_point: {key: "D# minor", bars: [31, 31], distance: 2}
+    far_point: {key: "B major", bars: [17, 18], distance: 2}
     windows:  [[1, 4, 17.0, 27, 4, 0.333, 32nd], [5, 8, 16.5, 41, 4, 0.146, 32nd], [9, 12, 20.0, 30, 23, 0.433, 8th], [13, 16, 19.5, 28, 17, 0.3, 32nd], [17, 20, 17.5, 30, 19, 0.6, 8th], [21, 24, 21.5, 44, 18, 0.455, 32nd], [25, 28, 17.5, 20, 32, 0.5, 8th], [29, 32, 21.75, 48, 36, 0.542, 32nd], [33, 36, 20.5, 22, 28, 0.857, 8th], [37, 39, 18.0, 10, 13, 0.538, 8th]]
-    events:   [{kind: swell, bars: [29, 32], at_far_point: true}, {kind: migration, bars: [25, 28], at_far_point: false}, {kind: staircase, bars: [29, 32], at_far_point: true}]
+    events:   [{kind: swell, bars: [29, 32], at_far_point: false}, {kind: migration, bars: [25, 28], at_far_point: false}]
   "BWV 850":
-    movement: 1570   # home "D major", 4/4, 35 bars, 2 streams
+    movement: 1569   # home "D major", 4/4, 35 bars, 2 streams
     flag:     motion
     bars:     35
     contract: fixed_leaping_bass
@@ -268,7 +247,7 @@ preludes:
     windows:  [[1, 4, 19.75, 63, 16, 0.238, 16th], [5, 8, 20.0, 64, 16, 0.25, 16th], [9, 12, 20.0, 64, 16, 0.25, 16th], [13, 16, 20.0, 64, 16, 0.25, 16th], [17, 20, 20.0, 64, 16, 0.25, 16th], [21, 24, 20.0, 64, 16, 0.25, 16th], [25, 28, 20.0, 64, 16, 0.25, 16th], [29, 32, 24.0, 64, 32, 0.5, 16th], [33, 35, 21.0, 54, 9, 0.0, 32nd]]
     events:   [{kind: seam, bars: [29, 32], at_far_point: false}]
   "BWV 851":
-    movement: 1167   # home "D minor", 4/4, 26 bars, 4 streams
+    movement: 1166   # home "D minor", 4/4, 26 bars, 4 streams
     flag:     motion
     bars:     26
     contract: swap_dialogue
@@ -279,84 +258,84 @@ preludes:
     windows:  [[1, 4, 30.75, 91, 32, 0.33, 16th_triplet], [5, 8, 31.0, 96, 28, 0.292, 16th_triplet], [9, 12, 31.5, 96, 30, 0.312, 16th_triplet], [13, 16, 30.25, 91, 30, 0.275, 16th_triplet], [17, 20, 32.25, 96, 29, 0.333, 16th_triplet], [21, 24, 31.25, 88, 12, 0.261, 16th_triplet], [25, 26, 19.0, 16, 4, 0.188, 16th_triplet]]
     events:   []
   "BWV 852":
-    movement: 1170   # home "D# major", 4/4, 70 bars, 4 streams
+    movement: 1169   # home "D# major", 4/4, 70 bars, 4 streams
     flag:     motion
     bars:     70
     contract: slow_bass
     opening:  {treble: 25, bass: 1, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 26, lower: 24, equal: 10}
     clock:    {rows_per_bar: 2.46, class: half_bar}
-    far_point: {key: "G minor", bars: [32, 33], distance: 4}
+    far_point: {key: "C minor", bars: [50, 53], distance: 3}
     windows:  [[1, 4, 17.0, 25, 1, 0.0, 16th], [5, 8, 27.0, 2, 2, 0.397, 32nd], [9, 12, 11.75, 24, 7, 0.167, 32nd], [13, 16, 10.75, 12, 10, 0.833, 8th], [17, 20, 13.75, 11, 11, 0.778, 8th], [21, 24, 12.5, 10, 15, 0.75, 16th], [25, 28, 21.75, 31, 24, 0.548, 16th], [29, 32, 26.5, 24, 34, 0.676, 16th], [33, 36, 21.75, 16, 21, 0.387, 16th], [37, 40, 21.5, 28, 14, 0.29, 16th], [41, 44, 21.75, 31, 26, 0.419, 16th], [45, 48, 26.75, 23, 28, 0.486, 16th], [49, 52, 22.75, 22, 32, 0.471, 16th], [53, 56, 24.25, 38, 25, 0.605, 16th], [57, 60, 23.5, 29, 13, 0.486, 16th], [61, 64, 27.25, 32, 16, 0.615, 16th], [65, 68, 20.5, 11, 25, 0.24, 16th], [69, 70, 12.0, 9, 3, 0.333, 16th]]
     events:   [{kind: swell, bars: [61, 64], at_far_point: false}, {kind: migration, bars: [21, 24], at_far_point: false}, {kind: seam, bars: [65, 68], at_far_point: false}, {kind: staircase, bars: [21, 24], at_far_point: false}]
   "BWV 853":
-    movement: 1576   # home "D# minor", 3/4, 79 bars, 3 streams
+    movement: 1575   # home "D# minor", 3/4, 79 bars, 3 streams
     flag:     motion
     bars:     79
     contract: interlocked_bass_engine
     opening:  {treble: 8, bass: 14, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 14, lower: 14, equal: 1}
     clock:    {rows_per_bar: 0.9, class: bar}
-    far_point: {key: "B major", bars: [51, 51], distance: 4}
+    far_point: {key: "G# minor", bars: [62, 69], distance: 1}
     windows:  [[1, 4, 5.5, 8, 14, 0.643, 8th], [5, 8, 9.0, 20, 3, 0.15, 32nd], [9, 12, 8.75, 9, 4, 0.227, 16th_triplet], [13, 16, 9.5, 13, 22, 0.227, 32nd], [17, 20, 10.75, 19, 3, 0.286, 32nd], [21, 24, 13.0, 30, 22, 0.333, 32nd], [25, 28, 11.5, 28, 18, 0.214, 32nd], [29, 32, 10.75, 25, 3, 0.24, 16th_triplet], [33, 36, 9.25, 18, 19, 0.158, 16th], [37, 40, 9.0, 20, 13, 0.45, 32nd], [41, 44, 7.0, 15, 13, 0.8, 16th], [45, 48, 9.25, 21, 4, 0.476, 32nd], [49, 52, 10.75, 28, 15, 0.357, 16th_triplet], [53, 56, 8.0, 20, 12, 0.3, 32nd], [57, 60, 11.75, 6, 15, 0.192, 32nd], [61, 64, 9.0, 16, 14, 0.812, 16th_triplet], [65, 68, 10.0, 18, 22, 0.182, 16th_triplet], [69, 72, 10.25, 26, 11, 0.154, 16th_triplet], [73, 76, 10.0, 22, 6, 0.182, 16th_triplet], [77, 79, 6.0, 4, 6, 0.125, 16th]]
     events:   [{kind: swell, bars: [21, 24], at_far_point: false}, {kind: loosening, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [53, 56], at_far_point: false}]
   "BWV 854":
-    movement: 1176   # home "E major", 12/8, 24 bars, 4 streams
+    movement: 1175   # home "E major", 12/8, 24 bars, 4 streams
     flag:     motion
     bars:     24
     contract: slow_bass
     opening:  {treble: 64, bass: 16, bass_leap: 0.6, bass_running: 0.0}
     busy:     {upper: 20, lower: 3, equal: 1}
     clock:    {rows_per_bar: 4.38, class: half_bar}
-    far_point: {key: "F# minor", bars: [11, 12], distance: 2}
+    far_point: {key: "F# minor", bars: [11, 17], distance: 2}
     windows:  [[1, 4, 23.25, 64, 16, 0.312, 32nd], [5, 8, 18.5, 42, 18, 0.429, 8th], [9, 12, 19.25, 31, 13, 0.419, 8th], [13, 16, 23.0, 53, 28, 0.396, 16th], [17, 20, 16.75, 38, 19, 0.474, 8th], [21, 24, 15.5, 21, 11, 0.591, 8th]]
-    events:   []
+    events:   [{kind: staircase, bars: [13, 16], at_far_point: true}]
   "BWV 855":
-    movement: 1110   # home "E minor", 4/4, 41 bars, 4 streams
+    movement: 1109   # home "E minor", 4/4, 41 bars, 4 streams
     flag:     motion
     bars:     41
     contract: interlocked_bass_engine
     opening:  {treble: 31, bass: 64, bass_leap: 0.238, bass_running: 0.0}
     busy:     {upper: 3, lower: 1, equal: 0}
     clock:    {rows_per_bar: 1.59, class: half_bar}
-    far_point: {key: "C major", bars: [13, 13], distance: 4}
+    far_point: {key: "G major", bars: [7, 9], distance: 3}
     windows:  [[1, 4, 27.75, 31, 64, 0.422, 32nd], [5, 8, 28.5, 34, 64, 0.469, 32nd], [9, 12, 38.25, 73, 64, 0.521, 32nd], [13, 16, 27.25, 29, 64, 0.469, 16th], [17, 20, 29.0, 36, 64, 0.406, 32nd], [21, 24, 25.75, 30, 64, 0.516, 16th], [25, 28, 32.0, 64, 64, 1.0, 16th], [29, 32, 30.0, 56, 64, 0.875, 16th], [33, 36, 28.25, 47, 49, 1.0, 16th], [37, 40, 30.75, 35, 36, 1.0, 16th], [41, 41, 17.0, 6, 3, 0.5, 16th]]
-    events:   [{kind: swell, bars: [9, 12], at_far_point: false}]
+    events:   [{kind: swell, bars: [9, 12], at_far_point: true}]
   "BWV 856":
-    movement: 1113   # home "F major", 12/8, 18 bars, 2 streams
+    movement: 1112   # home "F major", 12/8, 18 bars, 2 streams
     flag:     motion
     bars:     18
     contract: swap_dialogue
     opening:  {treble: 108, bass: 80, bass_leap: 0.418, bass_running: 0.75}
     busy:     {upper: 9, lower: 3, equal: 6}
     clock:    {rows_per_bar: 5.5, class: half_bar}
-    far_point: {key: "A minor", bars: [11, 11], distance: 4}
+    far_point: {key: "D minor", bars: [4, 11], distance: 3}
     windows:  [[1, 4, 47.0, 108, 80, 0.407, 16th_triplet], [5, 8, 35.5, 78, 64, 0.59, 16th], [9, 12, 51.0, 114, 90, 0.421, 16th_triplet], [13, 16, 53.5, 112, 102, 0.518, 16th_triplet], [17, 18, 39.5, 39, 40, 0.575, 16th_triplet]]
     events:   [{kind: staircase, bars: [9, 12], at_far_point: true}]
   "BWV 857":
-    movement: 1584   # home "F minor", 4/4, 22 bars, 4 streams
+    movement: 1583   # home "F minor", 4/4, 22 bars, 4 streams
     flag:     motion
     bars:     22
     contract: slow_bass
     opening:  {treble: 60, bass: 11, bass_leap: 0.4, bass_running: 0.0}
     busy:     {upper: 16, lower: 2, equal: 1}
     clock:    {rows_per_bar: 2.73, class: half_bar}
-    far_point: {key: "G# major", bars: [8, 8], distance: 3}
+    far_point: {key: "C major", bars: [11, 14], distance: 1}
     windows:  [[1, 4, 29.25, 60, 11, 0.15, 32nd], [5, 8, 29.25, 42, 16, 0.071, 32nd], [9, 12, 26.0, 46, 21, 0.174, 32nd], [13, 16, 25.5, 39, 22, 0.051, 16th_triplet], [17, 20, 22.0, 44, 1, 0.0, 16th_triplet], [21, 22, 12.5, 4, 5, 0.0, 16th]]
     events:   []
   "BWV 858":
-    movement: 1119   # home "F# major", 12/16, 30 bars, 2 streams
+    movement: 1118   # home "F# major", 12/16, 30 bars, 2 streams
     flag:     motion
     bars:     30
     contract: swap_dialogue
     opening:  {treble: 33, bass: 18, bass_leap: 0.412, bass_running: 0.333}
     busy:     {upper: 26, lower: 4, equal: 0}
     clock:    {rows_per_bar: 2.0, class: half_bar}
-    far_point: {key: "A# minor", bars: [12, 15], distance: 4}
+    far_point: {key: "A# minor", bars: [12, 16], distance: 4}
     windows:  [[1, 4, 12.75, 33, 18, 0.091, 16th], [5, 8, 17.75, 52, 19, 0.192, 32nd], [9, 12, 21.5, 51, 35, 0.294, 32nd], [13, 16, 20.25, 54, 27, 0.352, 32nd], [17, 20, 18.5, 50, 24, 0.26, 32nd], [21, 24, 12.5, 30, 20, 0.067, 16th], [25, 28, 13.25, 35, 18, 0.143, 16th], [29, 30, 13.5, 20, 7, 0.2, 16th]]
     events:   [{kind: swell, bars: [9, 12], at_far_point: true}, {kind: staircase, bars: [5, 8], at_far_point: false}]
   "BWV 859":
-    movement: 1588   # home "F# minor", 4/4, 24 bars, 3 streams
+    movement: 1587   # home "F# minor", 4/4, 24 bars, 3 streams
     flag:     motion
     bars:     24
     contract: swap_dialogue
@@ -367,18 +346,18 @@ preludes:
     windows:  [[1, 4, 24.25, 49, 43, 0.673, 16th], [5, 8, 26.75, 52, 55, 0.782, 16th], [9, 12, 24.5, 56, 37, 0.571, 16th], [13, 16, 26.5, 41, 44, 0.682, 16th], [17, 20, 29.0, 54, 56, 0.768, 16th], [21, 24, 23.75, 39, 35, 0.641, 16th]]
     events:   [{kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 860":
-    movement: 1125   # home "G major", 4/4, 19 bars, 2 streams
+    movement: 1124   # home "G major", 4/4, 19 bars, 2 streams
     flag:     motion
     bars:     19
     contract: swap_dialogue
     opening:  {treble: 86, bass: 34, bass_leap: 0.758, bass_running: 0.353}
     busy:     {upper: 9, lower: 8, equal: 1}
     clock:    {rows_per_bar: 2.47, class: half_bar}
-    far_point: {key: "E major", bars: [8, 8], distance: 3}
+    far_point: {key: "E major", bars: [8, 9], distance: 3}
     windows:  [[1, 4, 30.0, 86, 34, 0.279, 16th_triplet], [5, 8, 31.0, 64, 60, 0.438, 16th_triplet], [9, 12, 31.75, 63, 64, 0.484, 16th_triplet], [13, 16, 38.75, 70, 85, 0.694, 16th_triplet], [17, 19, 27.33, 52, 30, 0.577, 16th_triplet]]
-    events:   [{kind: swell, bars: [13, 16], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: false}]
+    events:   [{kind: swell, bars: [13, 16], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: true}]
   "BWV 861":
-    movement: 1128   # home "G minor", 4/4, 19 bars, 4 streams
+    movement: 1127   # home "G minor", 4/4, 19 bars, 4 streams
     flag:     motion
     bars:     19
     contract: slow_bass
@@ -389,7 +368,7 @@ preludes:
     windows:  [[1, 4, 48.5, 131, 22, 0.366, 32nd], [5, 8, 40.25, 58, 73, 0.411, 32nd], [9, 12, 40.75, 48, 76, 0.461, 32nd], [13, 16, 31.75, 26, 49, 0.442, 32nd], [17, 19, 30.0, 27, 9, 0.179, 32nd]]
     events:   [{kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 862":
-    movement: 1131   # home "G# major", 3/4, 44 bars, 3 streams
+    movement: 1130   # home "G# major", 3/4, 44 bars, 3 streams
     flag:     motion
     bars:     44
     contract: interlocked_bass_engine
@@ -400,7 +379,7 @@ preludes:
     windows:  [[1, 4, 10.5, 6, 18, 0.222, 16th], [5, 8, 11.25, 21, 16, 0.571, 16th], [9, 12, 17.0, 40, 27, 0.55, 16th], [13, 16, 18.75, 48, 27, 0.562, 16th], [17, 20, 14.25, 23, 24, 0.542, 16th], [21, 24, 15.5, 27, 35, 0.571, 16th], [25, 28, 17.0, 33, 35, 0.629, 16th], [29, 32, 19.0, 28, 48, 0.583, 16th], [33, 36, 14.5, 28, 27, 0.5, 32nd], [37, 40, 18.0, 39, 32, 0.744, 16th], [41, 44, 12.5, 21, 23, 0.652, 16th]]
     events:   [{kind: swell, bars: [29, 32], at_far_point: false}]
   "BWV 863":
-    movement: 1134   # home "G# minor", 6/8, 29 bars, 4 streams
+    movement: 1133   # home "G# minor", 6/8, 29 bars, 4 streams
     flag:     motion
     bars:     29
     contract: swap_dialogue
@@ -411,73 +390,73 @@ preludes:
     windows:  [[1, 4, 18.0, 38, 18, 0.605, 16th], [5, 8, 22.0, 33, 25, 0.697, 16th], [9, 12, 18.25, 21, 34, 0.618, 16th], [13, 16, 20.25, 34, 30, 0.735, 16th], [17, 20, 21.0, 20, 45, 0.667, 16th], [21, 24, 22.75, 33, 48, 0.75, 16th], [25, 28, 17.25, 19, 20, 0.407, 16th], [29, 29, 3.0, 1, 1, 1.0, 8th]]
     events:   [{kind: swell, bars: [21, 24], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: false}]
   "BWV 864":
-    movement: 1137   # home "A major", 4/4, 24 bars, 3 streams
+    movement: 1136   # home "A major", 4/4, 24 bars, 3 streams
     flag:     motion
     bars:     24
     contract: swap_dialogue
     opening:  {treble: 58, bass: 26, bass_leap: 0.4, bass_running: 0.346}
     busy:     {upper: 10, lower: 13, equal: 1}
     clock:    {rows_per_bar: 2.17, class: half_bar}
-    far_point: {key: "F# minor", bars: [9, 15], distance: 3}
+    far_point: {key: "F# minor", bars: [9, 17], distance: 3}
     windows:  [[1, 4, 24.75, 58, 26, 0.552, 16th], [5, 8, 27.25, 26, 60, 0.517, 16th], [9, 12, 23.75, 24, 22, 0.49, 16th], [13, 16, 23.5, 36, 24, 0.722, 16th], [17, 20, 28.0, 39, 57, 0.667, 16th], [21, 24, 26.0, 51, 21, 0.804, 16th]]
-    events:   [{kind: migration, bars: [5, 8], at_far_point: false}, {kind: seam, bars: [17, 20], at_far_point: false}]
+    events:   [{kind: migration, bars: [5, 8], at_far_point: false}, {kind: seam, bars: [17, 20], at_far_point: true}]
   "BWV 865":
-    movement: 1143   # home "A minor", 9/8, 28 bars, 3 streams
+    movement: 1142   # home "A minor", 9/8, 28 bars, 3 streams
     flag:     motion
     bars:     28
     contract: interlocked_bass_engine
     opening:  {treble: 36, bass: 36, bass_leap: 0.486, bass_running: 0.889}
     busy:     {upper: 13, lower: 5, equal: 5}
     clock:    {rows_per_bar: 2.46, class: half_bar}
-    far_point: {key: "C major", bars: [11, 15], distance: 3}
+    far_point: {key: "C major", bars: [11, 17], distance: 3}
     windows:  [[1, 4, 18.0, 36, 36, 0.611, 16th], [5, 8, 21.25, 34, 36, 0.556, 16th], [9, 12, 24.75, 60, 39, 0.55, 16th], [13, 16, 22.25, 31, 39, 0.538, 16th], [17, 20, 24.5, 20, 31, 0.298, 16th], [21, 24, 24.0, 57, 39, 0.526, 16th], [25, 28, 20.75, 51, 13, 0.431, 16th]]
-    events:   [{kind: swell, bars: [9, 12], at_far_point: true}, {kind: loosening, bars: [17, 20], at_far_point: false}]
+    events:   [{kind: swell, bars: [9, 12], at_far_point: true}, {kind: loosening, bars: [17, 20], at_far_point: true}]
   "BWV 866":
-    movement: 1146   # home "A# major", 4/4, 20 bars, 3 streams
+    movement: 1145   # home "A# major", 4/4, 20 bars, 3 streams
     flag:     motion
     bars:     20
     contract: swap_dialogue
     opening:  {treble: 86, bass: 42, bass_leap: 0.366, bass_running: 0.429}
     busy:     {upper: 15, lower: 3, equal: 2}
     clock:    {rows_per_bar: 1.85, class: half_bar}
-    far_point: {key: "D minor", bars: [9, 10], distance: 4}
+    far_point: {key: "D minor", bars: [3, 12], distance: 4}
     windows:  [[1, 4, 32.0, 86, 42, 0.0, 32nd], [5, 8, 32.0, 84, 44, 0.0, 32nd], [9, 12, 32.0, 83, 45, 0.157, 32nd], [13, 16, 32.0, 70, 58, 0.457, 32nd], [17, 20, 30.5, 74, 44, 0.108, 32nd]]
     events:   []
   "BWV 867":
-    movement: 1149   # home "A# minor", 4/4, 24 bars, 4 streams
+    movement: 1148   # home "A# minor", 4/4, 24 bars, 4 streams
     flag:     motion
     bars:     24
     contract: swap_dialogue
     opening:  {treble: 55, bass: 36, bass_leap: 0.0, bass_running: 1.0}
     busy:     {upper: 13, lower: 5, equal: 5}
     clock:    {rows_per_bar: 2.62, class: half_bar}
-    far_point: {key: "F minor", bars: [14, 14], distance: 1}
+    far_point: {key: "F minor", bars: [8, 14], distance: 1}
     windows:  [[1, 4, 32.0, 55, 36, 0.818, 16th], [5, 8, 27.0, 27, 30, 0.967, 16th], [9, 12, 33.25, 30, 34, 0.949, 16th], [13, 16, 30.0, 30, 25, 0.707, 16th], [17, 20, 37.25, 48, 40, 0.917, 16th], [21, 24, 35.5, 41, 27, 0.976, 16th]]
-    events:   [{kind: migration, bars: [5, 8], at_far_point: false}]
+    events:   [{kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 868":
-    movement: 1152   # home "B major", 4/4, 19 bars, 4 streams
+    movement: 1151   # home "B major", 4/4, 19 bars, 4 streams
     flag:     motion
     bars:     19
     contract: swap_dialogue
     opening:  {treble: 39, bass: 20, bass_leap: 0.474, bass_running: 0.75}
     busy:     {upper: 1, lower: 1, equal: 0}
     clock:    {rows_per_bar: 3.16, class: half_bar}
-    far_point: {key: "D# minor", bars: [6, 6], distance: 4}
+    far_point: {key: "G# minor", bars: [7, 12], distance: 3}
     windows:  [[1, 4, 19.0, 39, 20, 0.179, 16th], [5, 8, 22.0, 28, 33, 0.485, 16th], [9, 12, 25.25, 26, 49, 0.653, 16th], [13, 16, 20.75, 35, 29, 0.2, 16th], [17, 19, 23.0, 21, 12, 0.28, 16th]]
-    events:   [{kind: swell, bars: [9, 12], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: true}]
+    events:   [{kind: swell, bars: [9, 12], at_far_point: true}, {kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 869":
-    movement: 1155   # home "B minor", 4/4, 94 bars, 3 streams
+    movement: 1154   # home "B minor", 4/4, 94 bars, 3 streams
     flag:     motion
     bars:     94
     contract: interlocked_bass_engine
     opening:  {treble: 12, bass: 32, bass_leap: 0.161, bass_running: 1.0}
     busy:     {upper: 4, lower: 86, equal: 2}
     clock:    {rows_per_bar: 2.69, class: half_bar}
-    far_point: {key: "D major", bars: [86, 86], distance: 3}
+    far_point: {key: "D major", bars: [66, 68], distance: 3}
     windows:  [[1, 4, 14.25, 12, 32, 0.625, 8th], [5, 8, 14.0, 15, 32, 0.531, 8th], [9, 12, 13.75, 12, 32, 0.5, 8th], [13, 16, 21.0, 17, 50, 0.46, 32nd], [17, 20, 14.0, 17, 25, 0.68, 8th], [21, 24, 14.0, 15, 32, 0.531, 8th], [25, 28, 13.75, 12, 32, 0.5, 8th], [29, 32, 15.5, 14, 32, 0.625, 8th], [33, 36, 20.5, 21, 43, 0.512, 32nd], [37, 40, 17.0, 18, 32, 0.938, 8th], [41, 44, 16.0, 16, 32, 0.781, 8th], [45, 48, 19.0, 23, 32, 0.875, 8th], [49, 52, 16.75, 16, 30, 0.967, 8th], [53, 56, 16.25, 17, 32, 0.875, 8th], [57, 60, 14.5, 14, 28, 0.75, 8th], [61, 64, 13.5, 18, 21, 0.762, 8th], [65, 68, 16.5, 16, 32, 0.875, 8th], [69, 72, 16.25, 16, 32, 0.875, 8th], [73, 76, 17.75, 20, 32, 0.812, 8th], [77, 80, 18.0, 22, 30, 0.933, 8th], [81, 84, 17.5, 16, 32, 1.0, 8th], [85, 88, 15.0, 15, 32, 0.75, 8th], [89, 92, 14.75, 16, 28, 0.786, 8th], [93, 94, 11.0, 8, 5, 0.667, 8th]]
     events:   [{kind: swell, bars: [13, 16], at_far_point: false}]
   "BWV 870":
-    movement: 1179   # home "C major", 4/4, 34 bars, 4 streams
+    movement: 1178   # home "C major", 4/4, 34 bars, 4 streams
     flag:     motion
     bars:     34
     contract: swap_dialogue
@@ -488,29 +467,29 @@ preludes:
     windows:  [[1, 4, 19.5, 44, 18, 0.045, 32nd], [5, 8, 22.75, 25, 33, 0.545, 16th], [9, 12, 24.0, 41, 22, 0.488, 16th], [13, 16, 28.0, 31, 26, 0.71, 16th], [17, 20, 29.5, 27, 24, 0.892, 16th], [21, 24, 24.25, 35, 32, 0.514, 32nd], [25, 28, 25.75, 36, 18, 0.556, 16th], [29, 32, 26.0, 29, 24, 0.759, 16th], [33, 34, 17.5, 10, 15, 1.0, 16th]]
     events:   [{kind: swell, bars: [17, 20], at_far_point: true}, {kind: migration, bars: [5, 8], at_far_point: false}]
   "BWV 871":
-    movement: 1612   # home "C minor", 4/4, 28 bars, 2 streams
+    movement: 1611   # home "C minor", 4/4, 28 bars, 2 streams
     flag:     motion
     bars:     28
     contract: swap_dialogue
     opening:  {treble: 55, bass: 40, bass_leap: 0.538, bass_running: 0.4}
     busy:     {upper: 21, lower: 6, equal: 1}
     clock:    {rows_per_bar: 2.54, class: half_bar}
-    far_point: {key: "D# major", bars: [25, 25], distance: 3}
+    far_point: {key: "D# major", bars: [25, 28], distance: 3}
     windows:  [[1, 4, 23.75, 55, 40, 0.564, 16th], [5, 8, 27.25, 58, 51, 0.707, 16th], [9, 12, 23.5, 54, 40, 0.574, 16th], [13, 16, 26.75, 59, 48, 0.593, 32nd], [17, 20, 26.0, 64, 40, 0.625, 16th], [21, 24, 23.0, 50, 42, 0.56, 16th], [25, 28, 25.5, 58, 44, 0.707, 16th]]
     events:   []
   "BWV 872":
-    movement: 1614   # home "C# major", 4/4, 34 bars, 4 streams
+    movement: 1613   # home "C# major", 4/4, 34 bars, 4 streams
     flag:     motion
     bars:     34
     contract: slow_bass
     opening:  {treble: 24, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 28, lower: 5, equal: 0}
     clock:    {rows_per_bar: 2.41, class: half_bar}
-    far_point: {key: "F minor", bars: [9, 9], distance: 4}
+    far_point: {key: "A# minor", bars: [10, 12], distance: 3}
     windows:  [[1, 4, 24.0, 24, 8, 1.0, 16th], [5, 8, 24.0, 24, 8, 1.0, 16th], [9, 12, 24.0, 24, 8, 1.0, 16th], [13, 16, 24.0, 24, 8, 1.0, 16th], [17, 20, 24.0, 24, 8, 1.0, 16th], [21, 24, 24.0, 24, 8, 1.0, 16th], [25, 28, 22.0, 44, 17, 0.432, 32nd], [29, 32, 26.5, 29, 48, 0.708, 16th], [33, 34, 21.0, 11, 20, 0.7, 16th]]
     events:   [{kind: migration, bars: [29, 32], at_far_point: false}, {kind: loosening, bars: [25, 28], at_far_point: false}, {kind: seam, bars: [29, 32], at_far_point: false}]
   "BWV 873":
-    movement: 1616   # home "C# minor", 9/8, 62 bars, 3 streams
+    movement: 1615   # home "C# minor", 9/8, 62 bars, 3 streams
     flag:     motion
     bars:     62
     contract: swap_dialogue
@@ -521,29 +500,29 @@ preludes:
     windows:  [[1, 4, 17.0, 30, 21, 0.367, 32nd], [5, 8, 20.0, 23, 41, 0.537, 32nd], [9, 12, 21.5, 29, 37, 0.676, 32nd], [13, 16, 23.25, 34, 39, 0.308, 32nd], [17, 20, 19.5, 14, 43, 0.256, 32nd], [21, 24, 19.0, 19, 33, 0.606, 32nd], [25, 28, 22.5, 46, 30, 0.457, 32nd], [29, 32, 25.5, 41, 39, 0.463, 32nd], [33, 36, 19.0, 31, 25, 0.645, 16th], [37, 40, 22.75, 21, 50, 0.4, 32nd], [41, 44, 18.75, 24, 34, 0.559, 16th], [45, 48, 21.5, 18, 41, 0.732, 16th], [49, 52, 24.75, 33, 38, 0.605, 16th], [53, 56, 28.0, 42, 51, 0.569, 32nd], [57, 60, 22.0, 18, 44, 0.273, 32nd], [61, 62, 13.5, 12, 7, 0.417, 32nd]]
     events:   [{kind: swell, bars: [53, 56], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [53, 56], at_far_point: false}]
   "BWV 874":
-    movement: 1618   # home "D major", 12/8, 56 bars, 3 streams
+    movement: 1617   # home "D major", 12/8, 56 bars, 3 streams
     flag:     motion
     bars:     56
     contract: swap_dialogue
     opening:  {treble: 25, bass: 9, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 21, lower: 30, equal: 4}
     clock:    {rows_per_bar: 3.95, class: half_bar}
-    far_point: {key: "F# minor", bars: [29, 29], distance: 4}
+    far_point: {key: "B minor", bars: [26, 47], distance: 3}
     windows:  [[1, 4, 14.75, 25, 9, 0.44, 16th], [5, 8, 27.25, 45, 44, 0.556, 16th], [9, 12, 24.0, 30, 23, 0.442, 16th], [13, 16, 27.25, 47, 51, 0.569, 16th], [17, 20, 31.75, 86, 23, 0.279, 16th_triplet], [21, 24, 28.0, 31, 52, 0.769, 16th], [25, 28, 33.25, 63, 48, 0.587, 16th], [29, 32, 28.75, 52, 41, 0.692, 16th], [33, 36, 33.75, 28, 71, 0.549, 16th], [37, 40, 33.5, 33, 68, 0.397, 16th], [41, 44, 18.25, 25, 23, 0.44, 16th], [45, 48, 28.25, 24, 44, 0.556, 16th], [49, 52, 26.5, 31, 43, 0.605, 16th], [53, 56, 28.0, 41, 42, 0.714, 16th]]
-    events:   [{kind: swell, bars: [33, 36], at_far_point: false}, {kind: migration, bars: [13, 16], at_far_point: false}]
+    events:   [{kind: swell, bars: [33, 36], at_far_point: true}, {kind: migration, bars: [13, 16], at_far_point: false}]
   "BWV 875":
-    movement: 1230   # home "D minor", 3/4, 61 bars, 2 streams
+    movement: 1229   # home "D minor", 3/4, 61 bars, 2 streams
     flag:     motion
     bars:     61
     contract: swap_dialogue
     opening:  {treble: 47, bass: 17, bass_leap: 0.812, bass_running: 0.118}
     busy:     {upper: 35, lower: 23, equal: 3}
     clock:    {rows_per_bar: 1.48, class: bar}
-    far_point: {key: "F major", bars: [39, 39], distance: 3}
+    far_point: {key: "G minor", bars: [51, 53], distance: 1}
     windows:  [[1, 4, 16.0, 47, 17, 0.319, 16th], [5, 8, 15.5, 18, 44, 0.318, 16th], [9, 12, 21.0, 41, 43, 0.837, 16th], [13, 16, 19.0, 38, 38, 0.737, 16th], [17, 20, 18.25, 48, 25, 0.521, 16th], [21, 24, 19.0, 52, 24, 0.462, 32nd], [25, 28, 15.75, 25, 38, 0.395, 16th], [29, 32, 17.5, 40, 30, 0.575, 16th], [33, 36, 16.5, 36, 30, 0.5, 16th], [37, 40, 20.75, 35, 48, 0.729, 16th], [41, 44, 17.75, 31, 40, 0.575, 16th], [45, 48, 20.25, 38, 43, 0.767, 16th], [49, 52, 19.75, 44, 35, 0.705, 16th], [53, 56, 14.25, 35, 22, 0.257, 16th], [57, 60, 18.0, 48, 24, 0.5, 16th], [61, 61, 4.0, 2, 2, 1.0, 8th]]
     events:   [{kind: swell, bars: [9, 12], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}]
   "BWV 876":
-    movement: 1233   # home "D# major", 9/8, 71 bars, 3 streams
+    movement: 1232   # home "D# major", 9/8, 71 bars, 3 streams
     flag:     motion
     bars:     71
     contract: interlocked_bass_engine
@@ -554,7 +533,7 @@ preludes:
     windows:  [[1, 4, 11.75, 19, 21, 0.143, 8th], [5, 8, 17.25, 36, 12, 0.583, 8th], [9, 12, 13.0, 19, 25, 0.44, 8th], [13, 16, 20.75, 36, 12, 0.972, 8th], [17, 20, 13.75, 17, 25, 0.2, 8th], [21, 24, 10.75, 28, 15, 0.25, 8th], [25, 28, 10.0, 24, 12, 0.167, 8th], [29, 32, 10.25, 28, 13, 0.179, 8th], [33, 36, 16.0, 35, 29, 0.8, 8th], [37, 40, 13.0, 34, 18, 0.471, 8th], [41, 44, 14.5, 32, 26, 0.688, 8th], [45, 48, 12.0, 35, 13, 0.314, 8th], [49, 52, 10.25, 24, 15, 0.208, 8th], [53, 56, 12.75, 30, 21, 0.433, 8th], [57, 60, 10.25, 20, 5, 0.0, 8th], [61, 64, 13.0, 4, 24, 0.5, 8th], [65, 68, 16.0, 4, 25, 0.629, 8th], [69, 71, 7.67, 10, 10, 0.2, 8th]]
     events:   [{kind: swell, bars: [13, 16], at_far_point: false}]
   "BWV 877":
-    movement: 1624   # home "D# minor", 4/4, 36 bars, 2 streams
+    movement: 1623   # home "D# minor", 4/4, 36 bars, 2 streams
     flag:     motion
     bars:     36
     contract: swap_dialogue
@@ -565,7 +544,7 @@ preludes:
     windows:  [[1, 4, 24.75, 55, 44, 0.4, 32nd], [5, 8, 24.25, 63, 34, 0.46, 16th], [9, 12, 26.0, 56, 48, 0.661, 16th], [13, 16, 30.25, 74, 47, 0.635, 32nd], [17, 20, 31.0, 66, 58, 0.727, 32nd], [21, 24, 26.0, 56, 48, 0.536, 32nd], [25, 28, 25.0, 60, 40, 0.583, 16th], [29, 32, 28.5, 62, 52, 0.742, 16th], [33, 36, 31.0, 72, 52, 0.556, 32nd]]
     events:   [{kind: swell, bars: [17, 20], at_far_point: false}, {kind: staircase, bars: [13, 16], at_far_point: false}]
   "BWV 878":
-    movement: 1626   # home "E major", 3/4, 54 bars, 3 streams
+    movement: 1625   # home "E major", 3/4, 54 bars, 3 streams
     flag:     motion
     bars:     54
     contract: swap_dialogue
@@ -576,62 +555,62 @@ preludes:
     windows:  [[1, 4, 12.25, 21, 14, 0.143, 16th], [5, 8, 11.25, 15, 12, 0.0, 16th], [9, 12, 17.75, 29, 22, 0.621, 16th], [13, 16, 17.25, 25, 21, 0.52, 16th], [17, 20, 18.5, 29, 22, 0.586, 16th], [21, 24, 19.25, 21, 39, 0.538, 16th], [25, 28, 18.75, 18, 35, 0.514, 32nd], [29, 32, 19.75, 28, 16, 0.686, 16th], [33, 36, 21.5, 40, 24, 0.45, 16th], [37, 40, 16.25, 24, 36, 0.361, 16th], [41, 44, 20.0, 25, 34, 0.588, 32nd], [45, 48, 18.25, 22, 26, 0.885, 16th], [49, 52, 15.75, 28, 15, 0.464, 16th], [53, 54, 12.5, 15, 10, 0.267, 32nd]]
     events:   [{kind: swell, bars: [33, 36], at_far_point: false}, {kind: migration, bars: [21, 24], at_far_point: false}]
   "BWV 879":
-    movement: 1628   # home "E minor", 3/8, 108 bars, 2 streams
+    movement: 1627   # home "E minor", 3/8, 108 bars, 2 streams
     flag:     motion
     bars:     108
     contract: swap_dialogue
     opening:  {treble: 19, bass: 13, bass_leap: 0.417, bass_running: 0.846}
     busy:     {upper: 49, lower: 37, equal: 21}
     clock:    {rows_per_bar: 1.18, class: bar}
-    far_point: {key: "C major", bars: [96, 96], distance: 4}
+    far_point: {key: "C major", bars: [61, 66], distance: 4}
     windows:  [[1, 4, 8.0, 19, 13, 0.316, 32nd], [5, 8, 9.5, 23, 15, 0.609, 16th], [9, 12, 10.0, 22, 18, 0.682, 16th], [13, 16, 9.5, 23, 15, 0.609, 16th], [17, 20, 12.5, 26, 24, 0.846, 16th], [21, 24, 10.5, 20, 22, 0.773, 16th], [25, 28, 10.0, 20, 20, 0.8, 16th], [29, 32, 20.75, 23, 60, 0.333, 32nd], [33, 36, 22.25, 66, 23, 0.333, 32nd], [37, 40, 7.0, 13, 15, 0.267, 16th], [41, 44, 8.25, 13, 20, 0.45, 16th], [45, 48, 7.5, 20, 10, 0.5, 32nd], [49, 52, 9.75, 16, 23, 0.478, 32nd], [53, 56, 9.25, 23, 14, 0.565, 16th], [57, 60, 9.0, 18, 18, 0.667, 16th], [61, 64, 8.75, 15, 20, 0.55, 16th], [65, 68, 10.5, 21, 21, 0.857, 16th], [69, 72, 9.75, 20, 19, 0.65, 32nd], [73, 76, 9.5, 23, 15, 0.609, 16th], [77, 80, 12.0, 25, 23, 0.64, 32nd], [81, 84, 10.5, 20, 22, 0.818, 16th], [85, 88, 17.25, 24, 45, 0.4, 32nd], [89, 92, 18.0, 49, 23, 0.347, 32nd], [93, 96, 7.75, 15, 16, 0.438, 16th], [97, 100, 10.25, 17, 24, 0.542, 32nd], [101, 104, 10.75, 25, 18, 0.72, 32nd], [105, 108, 7.5, 20, 10, 0.5, 32nd]]
     events:   [{kind: swell, bars: [33, 36], at_far_point: false}, {kind: migration, bars: [21, 24], at_far_point: false}, {kind: staircase, bars: [97, 100], at_far_point: false}]
   "BWV 881":
-    movement: 1632   # home "F minor", 2/4, 71 bars, 3 streams
+    movement: 1631   # home "F minor", 2/4, 71 bars, 3 streams
     flag:     motion
     bars:     71
     contract: swap_dialogue
     opening:  {treble: 16, bass: 7, bass_leap: 0.833, bass_running: 0.0}
     busy:     {upper: 46, lower: 14, equal: 5}
     clock:    {rows_per_bar: 1.35, class: bar}
-    far_point: {key: "G# major", bars: [45, 45], distance: 3}
+    far_point: {key: "D# minor", bars: [32, 35], distance: 2}
     windows:  [[1, 4, 8.25, 16, 7, 0.625, 32nd], [5, 8, 8.25, 23, 1, 0.087, 16th], [9, 12, 7.75, 13, 7, 0.769, 8th], [13, 16, 9.5, 18, 8, 0.667, 32nd], [17, 20, 8.25, 23, 1, 0.087, 16th], [21, 24, 11.5, 31, 7, 0.452, 16th], [25, 28, 10.75, 27, 7, 0.407, 16th], [29, 32, 7.75, 13, 8, 0.846, 8th], [33, 36, 9.5, 9, 22, 0.091, 16th], [37, 40, 13.25, 19, 29, 0.724, 16th], [41, 44, 13.25, 24, 27, 0.63, 16th], [45, 48, 13.5, 28, 26, 0.643, 16th], [49, 52, 12.75, 32, 11, 0.375, 16th], [53, 56, 11.0, 14, 20, 0.35, 16th], [57, 60, 9.5, 19, 11, 0.579, 16th], [61, 64, 12.5, 32, 15, 0.531, 16th], [65, 68, 12.0, 29, 12, 0.448, 16th], [69, 71, 10.0, 14, 9, 0.429, 32nd]]
-    events:   [{kind: swell, bars: [45, 48], at_far_point: true}, {kind: migration, bars: [33, 36], at_far_point: false}, {kind: loosening, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [33, 36], at_far_point: false}]
+    events:   [{kind: swell, bars: [45, 48], at_far_point: false}, {kind: migration, bars: [33, 36], at_far_point: true}, {kind: loosening, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [33, 36], at_far_point: true}]
   "BWV 882":
-    movement: 1634   # home "F# major", 3/4, 75 bars, 2 streams
+    movement: 1633   # home "F# major", 3/4, 75 bars, 2 streams
     flag:     motion
     bars:     75
     contract: swap_dialogue
     opening:  {treble: 30, bass: 24, bass_leap: 0.478, bass_running: 0.5}
     busy:     {upper: 49, lower: 17, equal: 9}
     clock:    {rows_per_bar: 1.44, class: bar}
-    far_point: {key: "A# major", bars: [39, 39], distance: 4}
+    far_point: {key: "D# major", bars: [47, 48], distance: 3}
     windows:  [[1, 4, 13.5, 30, 24, 0.333, 16th], [5, 8, 17.5, 48, 22, 0.208, 16th_triplet], [9, 12, 16.25, 42, 23, 0.19, 32nd], [13, 16, 16.25, 31, 34, 0.265, 32nd], [17, 20, 18.5, 42, 32, 0.262, 32nd], [21, 24, 18.5, 38, 36, 0.342, 16th], [25, 28, 27.25, 67, 42, 0.328, 32nd], [29, 32, 26.0, 52, 52, 0.308, 32nd], [33, 36, 18.25, 43, 30, 0.302, 16th_triplet], [37, 40, 22.5, 48, 42, 0.438, 32nd], [41, 44, 19.0, 38, 38, 0.368, 32nd], [45, 48, 18.0, 48, 24, 0.25, 16th_triplet], [49, 52, 21.5, 38, 48, 0.292, 32nd], [53, 56, 24.0, 48, 48, 0.521, 32nd], [57, 60, 14.25, 32, 25, 0.312, 32nd], [61, 64, 17.0, 48, 20, 0.167, 16th_triplet], [65, 68, 16.25, 38, 27, 0.184, 32nd], [69, 72, 18.0, 48, 24, 0.25, 16th_triplet], [73, 75, 14.0, 27, 15, 0.111, 32nd]]
     events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [13, 16], at_far_point: false}, {kind: staircase, bars: [49, 52], at_far_point: false}]
   "BWV 883":
-    movement: 1636   # home "F# minor", 3/4, 43 bars, 3 streams
+    movement: 1635   # home "F# minor", 3/4, 43 bars, 3 streams
     flag:     motion
     bars:     43
     contract: slow_bass
     opening:  {treble: 48, bass: 13, bass_leap: 0.167, bass_running: 0.077}
     busy:     {upper: 40, lower: 2, equal: 0}
     clock:    {rows_per_bar: 1.42, class: bar}
-    far_point: {key: "A major", bars: [22, 22], distance: 3}
+    far_point: {key: "A major", bars: [16, 20], distance: 3}
     windows:  [[1, 4, 21.75, 48, 13, 0.542, 16th_triplet], [5, 8, 21.5, 55, 11, 0.345, 16th_triplet], [9, 12, 19.25, 48, 15, 0.438, 16th_triplet], [13, 16, 20.75, 52, 17, 0.442, 16th_triplet], [17, 20, 19.0, 40, 16, 0.6, 16th], [21, 24, 20.0, 42, 24, 0.476, 16th], [25, 28, 20.25, 45, 14, 0.556, 16th], [29, 32, 20.0, 37, 21, 0.622, 16th_triplet], [33, 36, 22.0, 51, 20, 0.294, 16th_triplet], [37, 40, 24.75, 50, 19, 0.34, 16th_triplet], [41, 43, 17.33, 28, 8, 0.393, 16th_triplet]]
     events:   [{kind: staircase, bars: [29, 32], at_far_point: false}]
   "BWV 884":
-    movement: 1196   # home "G major", 3/4, 96 bars, 3 streams
+    movement: 1195   # home "G major", 3/4, 96 bars, 3 streams
     flag:     motion
     bars:     96
     contract: swap_dialogue
     opening:  {treble: 36, bass: 13, bass_leap: 0.833, bass_running: 0.923}
     busy:     {upper: 46, lower: 24, equal: 12}
     clock:    {rows_per_bar: 2.06, class: half_bar}
-    far_point: {key: "E minor", bars: [88, 88], distance: 3}
+    far_point: {key: "E minor", bars: [71, 79], distance: 3}
     windows:  [[1, 4, 18.25, 36, 13, 0.5, 16th], [5, 8, 19.75, 17, 48, 0.625, 16th], [9, 12, 19.5, 48, 30, 0.625, 16th], [13, 16, 17.0, 37, 31, 0.649, 16th], [17, 20, 18.25, 36, 13, 0.5, 16th], [21, 24, 19.75, 17, 48, 0.625, 16th], [25, 28, 19.5, 48, 30, 0.625, 16th], [29, 32, 17.0, 37, 31, 0.649, 16th], [33, 36, 19.0, 45, 13, 0.556, 16th], [37, 40, 19.0, 36, 40, 0.7, 16th], [41, 44, 20.5, 40, 42, 0.69, 32nd], [45, 48, 17.0, 28, 40, 0.475, 16th], [49, 52, 18.0, 43, 29, 0.512, 16th], [53, 56, 23.0, 44, 48, 0.896, 16th], [57, 60, 18.25, 41, 32, 0.61, 16th_triplet], [61, 64, 16.75, 40, 27, 0.575, 16th_triplet], [65, 68, 19.0, 45, 13, 0.556, 16th], [69, 72, 19.0, 36, 40, 0.7, 16th], [73, 76, 20.5, 40, 42, 0.69, 32nd], [77, 80, 17.0, 28, 40, 0.475, 16th], [81, 84, 18.0, 43, 29, 0.512, 16th], [85, 88, 23.0, 44, 48, 0.896, 16th], [89, 92, 18.25, 41, 32, 0.61, 16th_triplet], [93, 96, 16.75, 40, 27, 0.575, 16th_triplet]]
     events:   [{kind: swell, bars: [53, 56], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [89, 92], at_far_point: false}]
   "BWV 885":
-    movement: 1199   # home "G minor", 4/4, 21 bars, 4 streams
+    movement: 1198   # home "G minor", 4/4, 21 bars, 4 streams
     flag:     motion
     bars:     21
     contract: swap_dialogue
@@ -642,62 +621,62 @@ preludes:
     windows:  [[1, 4, 23.75, 11, 8, 0.185, 32nd], [5, 8, 23.0, 22, 17, 0.393, 32nd], [9, 12, 26.25, 35, 20, 0.4, 32nd], [13, 16, 26.75, 35, 21, 0.714, 32nd], [17, 20, 24.25, 32, 16, 0.594, 32nd], [21, 21, 22.0, 7, 8, 0.875, 32nd]]
     events:   []
   "BWV 886":
-    movement: 1642   # home "G# major", 3/4, 77 bars, 4 streams
+    movement: 1641   # home "G# major", 3/4, 77 bars, 4 streams
     flag:     motion
     bars:     77
     contract: swap_dialogue
     opening:  {treble: 32, bass: 20, bass_leap: 0.474, bass_running: 0.6}
     busy:     {upper: 42, lower: 28, equal: 7}
     clock:    {rows_per_bar: 1.43, class: bar}
-    far_point: {key: "C minor", bars: [25, 25], distance: 4}
+    far_point: {key: "F minor", bars: [26, 40], distance: 3}
     windows:  [[1, 4, 17.0, 32, 20, 0.25, 32nd], [5, 8, 20.25, 42, 39, 0.643, 32nd], [9, 12, 19.5, 40, 34, 0.4, 32nd], [13, 16, 20.25, 49, 32, 0.367, 32nd], [17, 20, 17.0, 32, 20, 0.25, 32nd], [21, 24, 22.75, 47, 44, 0.723, 32nd], [25, 28, 23.0, 44, 48, 0.417, 32nd], [29, 32, 20.0, 44, 36, 0.364, 32nd], [33, 36, 19.0, 31, 27, 0.29, 32nd], [37, 40, 19.25, 45, 32, 0.556, 16th], [41, 44, 20.25, 47, 34, 0.468, 32nd], [45, 48, 21.5, 46, 40, 0.348, 32nd], [49, 52, 19.75, 37, 29, 0.351, 32nd], [53, 56, 25.5, 40, 52, 0.385, 32nd], [57, 60, 25.0, 6, 51, 0.294, 32nd], [61, 64, 19.75, 43, 36, 0.419, 32nd], [65, 68, 22.0, 44, 44, 0.5, 32nd], [69, 72, 22.5, 44, 46, 0.478, 32nd], [73, 76, 20.25, 48, 27, 0.521, 32nd], [77, 77, 4.0, 1, 1, 1.0, 8th]]
     events:   [{kind: swell, bars: [53, 56], at_far_point: false}, {kind: migration, bars: [25, 28], at_far_point: true}, {kind: staircase, bars: [41, 44], at_far_point: false}]
   "BWV 887":
-    movement: 1204   # home "G# minor", 4/4, 100 bars, 3 streams
+    movement: 1203   # home "G# minor", 4/4, 100 bars, 3 streams
     flag:     motion
     bars:     100
     contract: interlocked_bass_engine
     opening:  {treble: 38, bass: 42, bass_leap: 0.805, bass_running: 0.905}
     busy:     {upper: 42, lower: 54, equal: 4}
     clock:    {rows_per_bar: 2.3, class: half_bar}
-    far_point: {key: "E major", bars: [79, 79], distance: 4}
+    far_point: {key: "C# minor", bars: [95, 97], distance: 1}
     windows:  [[1, 4, 25.0, 38, 42, 0.381, 16th], [5, 8, 27.5, 33, 58, 0.466, 16th], [9, 12, 23.5, 58, 36, 0.517, 16th], [13, 16, 24.25, 4, 40, 0.528, 16th], [17, 20, 28.75, 29, 64, 0.578, 16th], [21, 24, 27.75, 23, 58, 0.517, 16th], [25, 28, 25.0, 38, 42, 0.381, 16th], [29, 32, 27.5, 33, 58, 0.466, 16th], [33, 36, 23.5, 58, 36, 0.517, 16th], [37, 40, 24.25, 4, 40, 0.528, 16th], [41, 44, 28.75, 29, 64, 0.578, 16th], [45, 48, 27.75, 23, 58, 0.517, 16th], [49, 52, 24.0, 64, 32, 0.5, 16th], [53, 56, 27.25, 45, 52, 0.635, 16th], [57, 60, 25.25, 49, 44, 0.592, 16th], [61, 64, 23.75, 34, 58, 0.483, 16th], [65, 68, 27.5, 34, 61, 0.492, 16th], [69, 72, 28.75, 50, 44, 0.56, 16th], [73, 76, 25.25, 56, 33, 0.536, 16th], [77, 80, 25.0, 64, 36, 0.562, 16th], [81, 84, 28.0, 36, 56, 0.5, 16th], [85, 88, 23.0, 46, 46, 0.609, 16th], [89, 92, 25.75, 33, 61, 0.492, 16th], [93, 96, 28.5, 33, 60, 0.483, 16th], [97, 100, 27.5, 56, 33, 0.5, 16th]]
     events:   []
   "BWV 888":
-    movement: 1206   # home "A major", 12/8, 33 bars, 3 streams
+    movement: 1205   # home "A major", 12/8, 33 bars, 3 streams
     flag:     motion
     bars:     33
     contract: interlocked_bass_engine
     opening:  {treble: 31, bass: 34, bass_leap: 0.333, bass_running: 0.647}
     busy:     {upper: 8, lower: 17, equal: 6}
     clock:    {rows_per_bar: 6.42, class: half_bar}
-    far_point: {key: "C# minor", bars: [11, 13], distance: 4}
+    far_point: {key: "F# minor", bars: [14, 22], distance: 3}
     windows:  [[1, 4, 21.0, 31, 34, 1.0, 8th], [5, 8, 22.75, 32, 33, 0.939, 8th], [9, 12, 21.75, 30, 32, 0.938, 8th], [13, 16, 17.0, 27, 21, 0.407, 8th], [17, 20, 21.75, 25, 34, 0.794, 8th], [21, 24, 21.25, 24, 36, 0.917, 8th], [25, 28, 21.5, 28, 29, 1.0, 8th], [29, 32, 20.75, 32, 17, 0.706, 8th], [33, 33, 16.0, 4, 4, 0.25, 8th]]
     events:   [{kind: loosening, bars: [13, 16], at_far_point: true}]
   "BWV 889":
-    movement: 1211   # home "A minor", 4/4, 64 bars, 2 streams
+    movement: 1210   # home "A minor", 4/4, 64 bars, 2 streams
     flag:     motion
     bars:     64
     contract: swap_dialogue
     opening:  {treble: 52, bass: 39, bass_leap: 0.263, bass_running: 0.333}
     busy:     {upper: 30, lower: 30, equal: 4}
     clock:    {rows_per_bar: 3.2, class: half_bar}
-    far_point: {key: "C major", bars: [54, 55], distance: 3}
+    far_point: {key: "E minor", bars: [21, 29], distance: 1}
     windows:  [[1, 4, 22.75, 52, 39, 0.365, 32nd], [5, 8, 23.5, 41, 53, 0.396, 32nd], [9, 12, 22.75, 46, 45, 0.391, 32nd], [13, 16, 26.75, 48, 59, 0.373, 32nd], [17, 20, 22.75, 52, 39, 0.365, 32nd], [21, 24, 23.5, 41, 53, 0.396, 32nd], [25, 28, 22.75, 46, 45, 0.391, 32nd], [29, 32, 26.75, 48, 59, 0.373, 32nd], [33, 36, 25.25, 51, 50, 0.49, 32nd], [37, 40, 25.25, 49, 52, 0.5, 32nd], [41, 44, 22.75, 52, 39, 0.346, 32nd], [45, 48, 26.5, 58, 48, 0.379, 32nd], [49, 52, 25.25, 51, 50, 0.49, 32nd], [53, 56, 25.25, 49, 52, 0.5, 32nd], [57, 60, 22.75, 52, 39, 0.346, 32nd], [61, 64, 26.5, 58, 48, 0.379, 32nd]]
     events:   [{kind: migration, bars: [5, 8], at_far_point: false}]
   "BWV 890":
-    movement: 1650   # home "A# major", 6/8, 87 bars, 3 streams
+    movement: 1649   # home "A# major", 6/8, 87 bars, 3 streams
     flag:     motion
     bars:     87
     contract: swap_dialogue
     opening:  {treble: 31, bass: 24, bass_leap: 0.261, bass_running: 0.708}
     busy:     {upper: 36, lower: 35, equal: 16}
     clock:    {rows_per_bar: 2.62, class: half_bar}
-    far_point: {key: "D minor", bars: [24, 25], distance: 4}
+    far_point: {key: "G minor", bars: [60, 76], distance: 3}
     windows:  [[1, 4, 19.75, 31, 24, 0.613, 16th], [5, 8, 17.75, 31, 25, 0.452, 16th], [9, 12, 22.75, 46, 45, 0.935, 16th], [13, 16, 15.75, 33, 30, 0.455, 16th], [17, 20, 17.25, 31, 24, 0.581, 16th], [21, 24, 22.25, 39, 30, 0.897, 16th], [25, 28, 21.0, 29, 37, 0.784, 16th], [29, 32, 21.25, 46, 39, 0.848, 16th], [33, 36, 23.5, 46, 48, 0.958, 16th], [37, 40, 16.0, 34, 30, 0.471, 16th], [41, 44, 18.5, 32, 34, 0.735, 16th], [45, 48, 24.25, 43, 19, 1.0, 16th], [49, 52, 20.0, 26, 29, 0.759, 16th], [53, 56, 23.5, 46, 48, 0.958, 16th], [57, 60, 16.5, 15, 36, 0.333, 16th], [61, 64, 20.5, 21, 41, 0.78, 16th], [65, 68, 18.5, 20, 28, 0.821, 16th], [69, 72, 19.5, 18, 40, 0.575, 16th], [73, 76, 16.75, 17, 28, 0.857, 16th], [77, 80, 24.0, 48, 48, 1.0, 16th], [81, 84, 20.5, 36, 42, 0.81, 16th], [85, 87, 21.0, 34, 29, 0.853, 16th]]
-    events:   [{kind: migration, bars: [25, 28], at_far_point: true}, {kind: loosening, bars: [57, 60], at_far_point: false}]
+    events:   [{kind: migration, bars: [25, 28], at_far_point: false}, {kind: loosening, bars: [57, 60], at_far_point: true}]
   "BWV 891":
-    movement: 1215   # home "A# minor", 2/2, 83 bars, 3 streams
+    movement: 1214   # home "A# minor", 2/2, 83 bars, 3 streams
     flag:     motion
     bars:     83
     contract: interlocked_bass_engine
@@ -708,18 +687,18 @@ preludes:
     windows:  [[1, 4, 12.5, 12, 19, 0.895, 8th], [5, 8, 14.5, 15, 22, 0.864, 8th], [9, 12, 16.0, 18, 26, 0.769, 8th], [13, 16, 14.0, 14, 20, 0.636, 8th], [17, 20, 14.5, 20, 22, 0.682, 8th], [21, 24, 13.75, 20, 22, 0.727, 8th], [25, 28, 14.75, 22, 19, 0.818, 8th], [29, 32, 14.5, 18, 19, 0.762, 8th], [33, 36, 16.25, 21, 24, 0.833, 8th], [37, 40, 13.5, 9, 32, 0.594, 8th], [41, 44, 14.25, 17, 22, 0.773, 8th], [45, 48, 15.0, 10, 30, 0.633, 8th], [49, 52, 13.5, 12, 32, 0.562, 8th], [53, 56, 12.5, 24, 16, 0.833, 8th], [57, 60, 16.5, 20, 28, 0.821, 8th], [61, 64, 14.25, 19, 22, 0.727, 8th], [65, 68, 15.75, 23, 22, 0.783, 8th], [69, 72, 14.0, 15, 28, 0.679, 8th], [73, 76, 15.0, 31, 2, 0.839, 8th], [77, 80, 14.0, 5, 31, 0.71, 8th], [81, 83, 11.67, 12, 17, 0.647, 8th]]
     events:   [{kind: swell, bars: [57, 60], at_far_point: false}, {kind: loosening, bars: [49, 52], at_far_point: true}]
   "BWV 892":
-    movement: 1217   # home "B major", 4/4, 46 bars, 3 streams
+    movement: 1216   # home "B major", 4/4, 46 bars, 3 streams
     flag:     motion
     bars:     46
     contract: swap_dialogue
     opening:  {treble: 66, bass: 43, bass_leap: 0.381, bass_running: 0.558}
     busy:     {upper: 31, lower: 11, equal: 4}
     clock:    {rows_per_bar: 2.13, class: half_bar}
-    far_point: {key: "D# minor", bars: [39, 39], distance: 4}
+    far_point: {key: "D# minor", bars: [25, 40], distance: 4}
     windows:  [[1, 4, 27.25, 66, 43, 0.485, 32nd], [5, 8, 24.0, 64, 32, 0.5, 16th], [9, 12, 24.5, 47, 48, 0.604, 16th], [13, 16, 24.25, 13, 48, 0.667, 16th], [17, 20, 17.0, 16, 28, 0.143, 16th], [21, 24, 23.0, 10, 42, 0.524, 16th], [25, 28, 30.25, 42, 56, 0.714, 32nd], [29, 32, 18.25, 43, 11, 0.116, 16th], [33, 36, 25.75, 58, 33, 0.5, 16th], [37, 40, 27.25, 55, 54, 0.673, 32nd], [41, 44, 24.0, 62, 34, 0.516, 16th], [45, 46, 14.5, 18, 10, 0.556, 16th]]
-    events:   [{kind: migration, bars: [9, 12], at_far_point: false}, {kind: loosening, bars: [29, 32], at_far_point: false}, {kind: staircase, bars: [37, 40], at_far_point: true}]
+    events:   [{kind: migration, bars: [9, 12], at_far_point: false}, {kind: loosening, bars: [29, 32], at_far_point: true}, {kind: staircase, bars: [37, 40], at_far_point: true}]
   "BWV 893":
-    movement: 1219   # home "B minor", 2/2, 66 bars, 2 streams
+    movement: 1218   # home "B minor", 2/2, 66 bars, 2 streams
     flag:     motion
     bars:     66
     contract: swap_dialogue
@@ -730,7 +709,7 @@ preludes:
     windows:  [[1, 4, 13.0, 31, 21, 0.452, 16th], [5, 8, 13.0, 20, 32, 0.406, 16th], [9, 12, 11.5, 30, 16, 0.2, 16th], [13, 16, 13.0, 36, 16, 0.222, 16th], [17, 20, 13.0, 31, 21, 0.452, 16th], [21, 24, 15.5, 28, 34, 0.529, 16th], [25, 28, 15.75, 32, 31, 0.75, 16th], [29, 32, 13.5, 32, 22, 0.406, 16th], [33, 36, 17.0, 38, 30, 0.474, 32nd], [37, 40, 9.5, 20, 18, 0.3, 8th], [41, 44, 13.5, 26, 28, 0.571, 16th], [45, 48, 11.5, 30, 16, 0.2, 16th], [49, 52, 13.0, 36, 16, 0.222, 16th], [53, 56, 15.25, 33, 28, 0.667, 16th], [57, 60, 13.5, 30, 24, 0.467, 16th], [61, 64, 14.75, 32, 27, 0.781, 16th], [65, 66, 9.5, 14, 5, 0.571, 16th]]
     events:   [{kind: swell, bars: [33, 36], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}, {kind: loosening, bars: [9, 12], at_far_point: false}, {kind: staircase, bars: [41, 44], at_far_point: false}]
   "BWV 894":
-    movement: 1658   # home "A minor", 4/4, 98 bars, 3 streams
+    movement: 1657   # home "A minor", 4/4, 98 bars, 3 streams
     flag:     motion
     bars:     98
     contract: slow_bass
@@ -741,7 +720,7 @@ preludes:
     windows:  [[1, 4, 36.25, 89, 26, 0.393, 16th_triplet], [5, 8, 40.5, 84, 76, 0.857, 16th_triplet], [9, 12, 37.75, 103, 44, 0.32, 16th_triplet], [13, 16, 40.0, 85, 64, 0.612, 16th_triplet], [17, 20, 29.75, 62, 36, 0.403, 16th_triplet], [21, 24, 33.0, 84, 48, 0.333, 16th_triplet], [25, 28, 39.25, 87, 70, 0.759, 16th_triplet], [29, 32, 46.5, 96, 90, 0.896, 16th_triplet], [33, 36, 46.75, 9, 90, 0.789, 16th_triplet], [37, 40, 33.25, 51, 81, 0.506, 16th_triplet], [41, 44, 38.75, 77, 59, 0.662, 16th_triplet], [45, 48, 30.75, 65, 43, 0.492, 16th_triplet], [49, 52, 41.75, 81, 86, 0.663, 16th_triplet], [53, 56, 31.0, 84, 28, 0.179, 32nd], [57, 60, 31.25, 20, 44, 0.295, 32nd], [61, 64, 32.25, 17, 35, 0.182, 32nd], [65, 68, 24.5, 48, 38, 0.271, 16th_triplet], [69, 72, 34.0, 77, 46, 0.442, 16th_triplet], [73, 76, 53.75, 123, 92, 0.691, 32nd], [77, 80, 34.0, 60, 76, 0.158, 32nd], [81, 84, 32.0, 64, 64, 0.0, 32nd], [85, 88, 32.0, 62, 1, 0.354, 32nd], [89, 92, 40.5, 77, 15, 0.494, 16th_triplet], [93, 96, 43.75, 1, 80, 0.862, 16th_triplet], [97, 98, 22.5, 26, 14, 0.615, 32nd]]
     events:   [{kind: swell, bars: [73, 76], at_far_point: false}, {kind: migration, bars: [33, 36], at_far_point: false}, {kind: loosening, bars: [81, 84], at_far_point: false}, {kind: seam, bars: [93, 96], at_far_point: false}, {kind: staircase, bars: [73, 76], at_far_point: false}]
   "BWV 895":
-    movement: 1660   # home "A minor", 4/4, 13 bars, 4 streams
+    movement: 1659   # home "A minor", 4/4, 13 bars, 4 streams
     flag:     motion
     bars:     13
     contract: interlocked_bass_engine
@@ -752,7 +731,7 @@ preludes:
     windows:  [[1, 4, 23.75, 21, 30, 0.0, 32nd], [5, 8, 26.0, 44, 13, 0.0, 32nd], [9, 12, 22.25, 21, 9, 0.043, 32nd], [13, 13, 5.0, 1, 1, 0.0, 32nd]]
     events:   []
   "BWV 896":
-    movement: 1662   # home "A major", 4/4, 12 bars, 3 streams
+    movement: 1661   # home "A major", 4/4, 12 bars, 3 streams
     flag:     motion
     bars:     12
     contract: swap_dialogue
@@ -763,73 +742,73 @@ preludes:
     windows:  [[1, 4, 18.0, 32, 15, 0.5, 16th], [5, 8, 17.5, 32, 11, 0.5, 16th], [9, 12, 17.5, 30, 18, 0.533, 16th]]
     events:   []
   "BWV 899":
-    movement: 839   # home "D minor", 3/4, 27 bars, 4 streams
+    movement: 851   # home "D minor", 3/4, 27 bars, 4 streams
     flag:     motion
     bars:     27
     contract: slow_bass
     opening:  {treble: 23, bass: 1, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 11, lower: 4, equal: 2}
     clock:    {rows_per_bar: 1.44, class: bar}
-    far_point: {key: "E minor", bars: [17, 17], distance: 2}
+    far_point: {key: "A minor", bars: [18, 20], distance: 1}
     windows:  [[1, 4, 13.25, 23, 1, 0.217, 16th], [5, 8, 17.25, 16, 1, 0.654, 16th], [9, 12, 22.25, 39, 25, 0.308, 32nd], [13, 16, 18.5, 20, 8, 0.643, 16th], [17, 20, 18.5, 16, 10, 0.708, 16th], [21, 24, 19.5, 26, 2, 0.577, 16th], [25, 27, 12.0, 9, 6, 0.5, 16th]]
     events:   [{kind: swell, bars: [9, 12], at_far_point: false}]
   "BWV 900":
-    movement: 1669   # home "E minor", 4/4, 18 bars, 3 streams
+    movement: 1668   # home "E minor", 4/4, 18 bars, 3 streams
     flag:     motion
     bars:     18
     contract: swap_dialogue
     opening:  {treble: 50, bass: 39, bass_leap: 0.553, bass_running: 0.41}
     busy:     {upper: 7, lower: 7, equal: 3}
     clock:    {rows_per_bar: 3.22, class: half_bar}
-    far_point: {key: "D major", bars: [14, 14], distance: 2}
+    far_point: {key: "B minor", bars: [7, 14], distance: 1}
     windows:  [[1, 4, 25.25, 50, 39, 0.5, 16th], [5, 8, 31.0, 78, 46, 0.5, 32nd], [9, 12, 30.5, 35, 66, 0.515, 32nd], [13, 16, 31.0, 58, 59, 0.644, 32nd], [17, 18, 30.5, 1, 27, 0.606, 32nd]]
-    events:   [{kind: migration, bars: [9, 12], at_far_point: false}, {kind: staircase, bars: [5, 8], at_far_point: false}]
+    events:   [{kind: migration, bars: [9, 12], at_far_point: true}, {kind: staircase, bars: [5, 8], at_far_point: true}]
   "BWV 901":
-    movement: 1671   # home "F major", 12/8, 16 bars, 3 streams
+    movement: 1670   # home "F major", 12/8, 16 bars, 3 streams
     flag:     motion
     bars:     16
     contract: swap_dialogue
     opening:  {treble: 59, bass: 28, bass_leap: 0.148, bass_running: 0.214}
     busy:     {upper: 10, lower: 4, equal: 2}
     clock:    {rows_per_bar: 5.94, class: half_bar}
-    far_point: {key: "A minor", bars: [11, 11], distance: 4}
+    far_point: {key: "D minor", bars: [8, 12], distance: 3}
     windows:  [[1, 4, 28.25, 59, 28, 0.22, 16th], [5, 8, 33.5, 50, 61, 0.623, 16th], [9, 12, 34.5, 76, 48, 0.421, 16th], [13, 16, 27.5, 45, 34, 0.489, 16th]]
-    events:   [{kind: migration, bars: [5, 8], at_far_point: false}]
+    events:   [{kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 902":
-    movement: 1673   # home "G major", 4/4, 56 bars, 4 streams
+    movement: 1672   # home "G major", 4/4, 56 bars, 4 streams
     flag:     motion
     bars:     56
     contract: swap_dialogue
     opening:  {treble: 31, bass: 17, bass_leap: 0.438, bass_running: 0.353}
     busy:     {upper: 9, lower: 5, equal: 0}
     clock:    {rows_per_bar: 2.79, class: half_bar}
-    far_point: {key: "B minor", bars: [17, 17], distance: 4}
+    far_point: {key: "E minor", bars: [34, 38], distance: 3}
     windows:  [[1, 4, 17.5, 31, 17, 0.032, 16th_triplet], [5, 8, 24.75, 15, 60, 0.033, 16th], [9, 12, 17.75, 2, 16, 0.0, 16th_triplet], [13, 16, 28.0, 39, 44, 0.136, 16th_triplet], [17, 20, 24.0, 17, 32, 0.0, 16th_triplet], [21, 24, 21.5, 57, 29, 0.0, 16th_triplet], [25, 28, 19.75, 53, 26, 0.0, 16th_triplet], [29, 32, 24.75, 53, 46, 0.0, 32nd], [33, 36, 26.75, 63, 41, 0.0, 32nd], [37, 40, 27.25, 62, 35, 0.016, 32nd], [41, 44, 17.0, 29, 12, 0.0, 16th_triplet], [45, 48, 27.0, 24, 9, 0.15, 16th_triplet], [49, 52, 23.5, 57, 37, 0.035, 16th_triplet], [53, 56, 20.25, 53, 28, 0.0, 16th_triplet]]
     events:   [{kind: swell, bars: [13, 16], at_far_point: false}, {kind: migration, bars: [5, 8], at_far_point: false}, {kind: staircase, bars: [29, 32], at_far_point: false}]
   "BWV 924":
-    movement: 1718   # home "C major", 4/4, 18 bars, 2 streams
+    movement: 1717   # home "C major", 4/4, 18 bars, 2 streams
     flag:     motion
     bars:     18
     contract: swap_dialogue
     opening:  {treble: 48, bass: 42, bass_leap: 0.293, bass_running: 0.667}
     busy:     {upper: 8, lower: 3, equal: 0}
     clock:    {rows_per_bar: 2.11, class: half_bar}
-    far_point: {key: "G major", bars: [7, 15], distance: 1}
+    far_point: none
     windows:  [[1, 4, 22.5, 48, 42, 0.125, 32nd], [5, 8, 21.5, 48, 38, 0.104, 32nd], [9, 12, 15.75, 58, 5, 0.034, 16th], [13, 16, 16.5, 66, 0, 0.0, 16th], [17, 18, 10.5, 19, 2, 0.0, 32nd]]
     events:   []
   "BWV 924a":
-    movement: 1719   # home "C major", 4/4, 14 bars, 2 streams
+    movement: 1718   # home "C major", 4/4, 14 bars, 2 streams
     flag:     motion
     bars:     14
     contract: slow_bass
     opening:  {treble: 48, bass: 16, bass_leap: 0.6, bass_running: 0.0}
     busy:     {upper: 13, lower: 0, equal: 0}
     clock:    {rows_per_bar: 2.86, class: half_bar}
-    far_point: {key: "E minor", bars: [3, 3], distance: 4}
+    far_point: {key: "A minor", bars: [4, 5], distance: 3}
     windows:  [[1, 4, 16.0, 48, 16, 0.0, 16th], [5, 8, 16.0, 48, 16, 0.0, 16th], [9, 12, 18.75, 63, 12, 0.048, 32nd], [13, 14, 12.5, 21, 4, 0.19, 16th]]
     events:   []
   "BWV 925":
-    movement: 1720   # home "D major", 4/4, 18 bars, 3 streams
+    movement: 1719   # home "D major", 4/4, 18 bars, 3 streams
     flag:     motion
     bars:     18
     contract: swap_dialogue
@@ -840,18 +819,18 @@ preludes:
     windows:  [[1, 4, 24.75, 42, 40, 0.595, 16th], [5, 8, 24.5, 43, 33, 0.535, 16th], [9, 12, 23.5, 25, 48, 0.521, 16th], [13, 16, 26.0, 31, 41, 0.78, 16th], [17, 18, 22.0, 9, 21, 0.524, 16th]]
     events:   [{kind: migration, bars: [9, 12], at_far_point: false}]
   "BWV 926":
-    movement: 1721   # home "D minor", 3/4, 48 bars, 2 streams
+    movement: 1720   # home "D minor", 3/4, 48 bars, 2 streams
     flag:     motion
     bars:     48
     contract: swap_dialogue
     opening:  {treble: 24, bass: 8, bass_leap: 0.429, bass_running: 0.5}
     busy:     {upper: 39, lower: 2, equal: 4}
     clock:    {rows_per_bar: 0.85, class: bar}
-    far_point: {key: "A# major", bars: [27, 27], distance: 4}
+    far_point: {key: "A major", bars: [35, 38], distance: 1}
     windows:  [[1, 4, 8.0, 24, 8, 0.167, 16th_triplet], [5, 8, 10.0, 24, 16, 0.583, 8th], [9, 12, 9.0, 20, 16, 0.4, 16th_triplet], [13, 16, 9.5, 26, 12, 0.308, 16th_triplet], [17, 20, 11.0, 24, 20, 0.583, 16th_triplet], [21, 24, 9.75, 27, 12, 0.481, 16th_triplet], [25, 28, 8.0, 24, 8, 0.333, 8th], [29, 32, 8.0, 24, 8, 0.333, 8th], [33, 36, 8.0, 24, 8, 0.333, 8th], [37, 40, 10.25, 36, 5, 0.139, 16th], [41, 44, 13.0, 40, 12, 0.25, 16th], [45, 48, 7.75, 23, 8, 0.304, 32nd]]
-    events:   [{kind: swell, bars: [41, 44], at_far_point: false}, {kind: staircase, bars: [37, 40], at_far_point: false}]
+    events:   [{kind: swell, bars: [41, 44], at_far_point: false}, {kind: staircase, bars: [37, 40], at_far_point: true}]
   "BWV 927":
-    movement: 837   # home "F major", 4/4, 15 bars, 2 streams
+    movement: 849   # home "F major", 4/4, 15 bars, 2 streams
     flag:     motion
     bars:     15
     contract: interlocked_bass_engine
@@ -862,7 +841,7 @@ preludes:
     windows:  [[1, 4, 26.5, 49, 57, 0.526, 16th], [5, 8, 24.75, 63, 36, 0.556, 16th], [9, 12, 23.5, 60, 34, 0.5, 16th], [13, 15, 18.33, 43, 12, 0.372, 16th]]
     events:   []
   "BWV 928":
-    movement: 1723   # home "F major", 4/4, 24 bars, 3 streams
+    movement: 1722   # home "F major", 4/4, 24 bars, 3 streams
     flag:     motion
     bars:     24
     contract: swap_dialogue
@@ -873,73 +852,73 @@ preludes:
     windows:  [[1, 4, 28.5, 48, 35, 0.458, 16th], [5, 8, 29.5, 52, 31, 0.538, 16th], [9, 12, 26.75, 51, 42, 0.569, 16th], [13, 16, 25.0, 52, 28, 0.365, 16th], [17, 20, 30.5, 36, 45, 0.8, 16th], [21, 24, 25.25, 42, 37, 0.643, 16th]]
     events:   [{kind: migration, bars: [17, 20], at_far_point: true}]
   "BWV 930":
-    movement: 1725   # home "G minor", 3/4, 42 bars, 4 streams
+    movement: 1724   # home "G minor", 3/4, 42 bars, 4 streams
     flag:     motion
     bars:     42
     contract: swap_dialogue
     opening:  {treble: 17, bass: 13, bass_leap: 1.0, bass_running: 0.692}
     busy:     {upper: 27, lower: 3, equal: 6}
     clock:    {rows_per_bar: 1.36, class: bar}
-    far_point: {key: "A# major", bars: [32, 32], distance: 3}
+    far_point: {key: "A# major", bars: [32, 34], distance: 3}
     windows:  [[1, 4, 7.5, 17, 13, 0.412, 8th], [5, 8, 10.0, 24, 16, 0.667, 8th], [9, 12, 11.25, 26, 10, 0.5, 16th_triplet], [13, 16, 9.25, 7, 2, 0.312, 16th_triplet], [17, 20, 9.75, 21, 18, 0.524, 16th_triplet], [21, 24, 10.25, 24, 17, 0.625, 8th], [25, 28, 9.75, 21, 18, 0.429, 16th_triplet], [29, 32, 13.0, 37, 15, 0.27, 16th_triplet], [33, 36, 9.5, 26, 7, 0.462, 8th], [37, 40, 12.25, 1, 18, 0.593, 16th_triplet], [41, 42, 8.0, 6, 1, 0.167, 32nd]]
     events:   [{kind: swell, bars: [29, 32], at_far_point: true}, {kind: migration, bars: [37, 40], at_far_point: false}, {kind: staircase, bars: [25, 28], at_far_point: false}]
   "BWV 933":
-    movement: 1728   # home "C major", 4/4, 32 bars, 3 streams
+    movement: 1727   # home "C major", 4/4, 32 bars, 3 streams
     flag:     motion
     bars:     32
     contract: interlocked_bass_engine
     opening:  {treble: 38, bass: 43, bass_leap: 0.738, bass_running: 0.0}
     busy:     {upper: 18, lower: 14, equal: 0}
     clock:    {rows_per_bar: 2.91, class: half_bar}
-    far_point: {key: "G major", bars: [12, 18], distance: 1}
+    far_point: {key: "G major", bars: [4, 18], distance: 1}
     windows:  [[1, 4, 26.25, 38, 43, 0.326, 32nd], [5, 8, 22.0, 57, 31, 0.509, 16th], [9, 12, 26.25, 38, 43, 0.326, 32nd], [13, 16, 22.0, 57, 31, 0.509, 16th], [17, 20, 26.75, 29, 51, 0.353, 32nd], [21, 24, 22.0, 58, 30, 0.5, 16th], [25, 28, 26.75, 29, 51, 0.353, 32nd], [29, 32, 22.0, 58, 30, 0.5, 16th]]
     events:   [{kind: staircase, bars: [17, 20], at_far_point: true}]
   "BWV 934":
-    movement: 1729   # home "C minor", 3/4, 40 bars, 2 streams
+    movement: 1728   # home "C minor", 3/4, 40 bars, 2 streams
     flag:     motion
     bars:     40
     contract: swap_dialogue
     opening:  {treble: 26, bass: 10, bass_leap: 0.889, bass_running: 0.0}
     busy:     {upper: 34, lower: 4, equal: 2}
     clock:    {rows_per_bar: 1.62, class: half_bar}
-    far_point: {key: "D# major", bars: [8, 22], distance: 3}
+    far_point: {key: "D# major", bars: [8, 26], distance: 3}
     windows:  [[1, 4, 9.0, 26, 10, 0.385, 16th], [5, 8, 9.0, 24, 12, 0.5, 8th], [9, 12, 9.0, 24, 12, 0.5, 8th], [13, 16, 9.0, 21, 15, 0.571, 8th], [17, 20, 7.5, 12, 18, 0.389, 8th], [21, 24, 9.0, 24, 12, 0.5, 8th], [25, 28, 9.0, 24, 12, 0.5, 8th], [29, 32, 9.25, 22, 15, 0.5, 8th], [33, 36, 8.75, 23, 12, 0.478, 8th], [37, 40, 8.25, 21, 12, 0.476, 8th]]
     events:   [{kind: migration, bars: [17, 20], at_far_point: true}]
   "BWV 935":
-    movement: 1730   # home "D minor", 3/8, 48 bars, 2 streams
+    movement: 1729   # home "D minor", 3/8, 48 bars, 2 streams
     flag:     motion
     bars:     48
     contract: swap_dialogue
     opening:  {treble: 27, bass: 12, bass_leap: 0.545, bass_running: 1.0}
     busy:     {upper: 24, lower: 16, equal: 6}
     clock:    {rows_per_bar: 1.33, class: bar}
-    far_point: {key: "A# major", bars: [13, 13], distance: 4}
+    far_point: {key: "A# major", bars: [13, 17], distance: 4}
     windows:  [[1, 4, 9.75, 27, 12, 0.296, 32nd], [5, 8, 8.25, 24, 9, 0.375, 16th], [9, 12, 9.0, 24, 12, 0.5, 16th], [13, 16, 9.0, 12, 24, 0.5, 16th], [17, 20, 9.0, 24, 12, 0.5, 16th], [21, 24, 9.25, 14, 23, 0.565, 16th], [25, 28, 9.0, 24, 12, 0.5, 16th], [29, 32, 11.0, 20, 24, 0.833, 16th], [33, 36, 9.0, 24, 12, 0.5, 16th], [37, 40, 10.0, 19, 21, 0.762, 16th], [41, 44, 7.75, 10, 21, 0.333, 16th], [45, 48, 8.75, 15, 20, 0.6, 16th]]
     events:   [{kind: migration, bars: [13, 16], at_far_point: true}, {kind: seam, bars: [41, 44], at_far_point: false}]
   "BWV 936":
-    movement: 1731   # home "D major", 2/4, 48 bars, 3 streams
+    movement: 1730   # home "D major", 2/4, 48 bars, 3 streams
     flag:     motion
     bars:     48
     contract: interlocked_bass_engine
     opening:  {treble: 12, bass: 16, bass_leap: 0.267, bass_running: 1.0}
     busy:     {upper: 21, lower: 20, equal: 4}
     clock:    {rows_per_bar: 1.31, class: bar}
-    far_point: {key: "B minor", bars: [14, 14], distance: 3}
+    far_point: {key: "E minor", bars: [26, 36], distance: 2}
     windows:  [[1, 4, 8.0, 12, 16, 0.875, 8th], [5, 8, 8.75, 15, 16, 0.938, 16th], [9, 12, 11.75, 31, 16, 0.516, 16th], [13, 16, 12.0, 32, 16, 0.5, 16th], [17, 20, 8.5, 13, 15, 0.733, 16th], [21, 24, 8.25, 9, 16, 0.625, 16th], [25, 28, 9.5, 15, 16, 0.875, 16th], [29, 32, 11.5, 16, 16, 1.0, 16th], [33, 36, 12.0, 14, 25, 0.56, 16th], [37, 40, 7.75, 8, 14, 0.643, 16th], [41, 44, 12.0, 32, 16, 0.5, 16th], [45, 48, 8.5, 13, 15, 0.733, 16th]]
-    events:   [{kind: swell, bars: [13, 16], at_far_point: true}, {kind: loosening, bars: [13, 16], at_far_point: true}, {kind: staircase, bars: [5, 8], at_far_point: false}]
+    events:   [{kind: swell, bars: [13, 16], at_far_point: false}, {kind: loosening, bars: [13, 16], at_far_point: false}, {kind: staircase, bars: [5, 8], at_far_point: false}]
   "BWV 937":
-    movement: 1732   # home "E major", 4/4, 20 bars, 2 streams
+    movement: 1731   # home "E major", 4/4, 20 bars, 2 streams
     flag:     motion
     bars:     20
     contract: interlocked_bass_engine
     opening:  {treble: 48, bass: 49, bass_leap: 0.542, bass_running: 0.694}
     busy:     {upper: 8, lower: 12, equal: 0}
     clock:    {rows_per_bar: 3.2, class: half_bar}
-    far_point: {key: "F# major", bars: [16, 16], distance: 2}
+    far_point: {key: "F# minor", bars: [13, 17], distance: 2}
     windows:  [[1, 4, 24.25, 48, 49, 0.673, 16th], [5, 8, 24.25, 41, 56, 0.589, 16th], [9, 12, 23.25, 49, 44, 0.612, 16th], [13, 16, 23.75, 39, 56, 0.554, 16th], [17, 20, 24.25, 54, 43, 0.648, 16th]]
     events:   []
   "BWV 938":
-    movement: 1733   # home "E minor", 3/8, 48 bars, 2 streams
+    movement: 1732   # home "E minor", 3/8, 48 bars, 2 streams
     flag:     motion
     bars:     48
     contract: interlocked_bass_engine
@@ -950,7 +929,7 @@ preludes:
     windows:  [[1, 4, 8.75, 17, 18, 0.389, 32nd], [5, 8, 9.0, 24, 12, 0.5, 16th], [9, 12, 10.0, 16, 24, 0.417, 32nd], [13, 16, 10.0, 16, 24, 0.5, 32nd], [17, 20, 9.25, 19, 18, 0.737, 16th], [21, 24, 9.5, 20, 18, 0.3, 32nd], [25, 28, 10.0, 16, 24, 0.667, 16th], [29, 32, 8.75, 20, 15, 0.45, 16th], [33, 36, 8.75, 23, 12, 0.478, 16th], [37, 40, 9.25, 24, 13, 0.542, 16th], [41, 44, 10.0, 24, 16, 0.5, 32nd], [45, 48, 8.5, 19, 15, 0.684, 16th]]
     events:   [{kind: staircase, bars: [9, 12], at_far_point: false}]
   "BWV 939":
-    movement: 1734   # home "C major", 4/4, 16 bars, 2 streams
+    movement: 1733   # home "C major", 4/4, 16 bars, 2 streams
     flag:     motion
     bars:     16
     contract: swap_dialogue
@@ -961,18 +940,18 @@ preludes:
     windows:  [[1, 4, 9.5, 29, 9, 0.103, 8th], [5, 8, 11.75, 27, 20, 0.593, 8th], [9, 12, 13.0, 28, 24, 0.571, 8th], [13, 16, 11.5, 31, 15, 0.484, 16th]]
     events:   [{kind: swell, bars: [9, 12], at_far_point: true}, {kind: seam, bars: [9, 12], at_far_point: true}]
   "BWV 940":
-    movement: 1735   # home "D minor", 4/4, 10 bars, 4 streams
+    movement: 1734   # home "D minor", 4/4, 10 bars, 4 streams
     flag:     motion
     bars:     10
     contract: interlocked_bass_engine
     opening:  {treble: 25, bass: 32, bass_leap: 0.097, bass_running: 0.781}
     busy:     {upper: 4, lower: 4, equal: 1}
     clock:    {rows_per_bar: 2.4, class: half_bar}
-    far_point: {key: "A major", bars: [6, 6], distance: 1}
+    far_point: {key: "A minor", bars: [4, 6], distance: 1}
     windows:  [[1, 4, 22.25, 25, 32, 0.344, 32nd], [5, 8, 21.5, 22, 28, 0.321, 16th], [9, 10, 11.5, 6, 3, 0.222, 16th]]
     events:   []
   "BWV 941":
-    movement: 1736   # home "E minor", 3/4, 22 bars, 3 streams
+    movement: 1735   # home "E minor", 3/4, 22 bars, 3 streams
     flag:     motion
     bars:     22
     contract: swap_dialogue
@@ -983,7 +962,7 @@ preludes:
     windows:  [[1, 4, 9.0, 16, 13, 0.438, 8th], [5, 8, 9.75, 7, 24, 0.417, 8th], [9, 12, 10.25, 16, 19, 0.789, 8th], [13, 16, 8.5, 17, 17, 0.588, 8th], [17, 20, 11.0, 21, 20, 0.81, 8th], [21, 22, 10.0, 6, 8, 0.625, 16th]]
     events:   [{kind: migration, bars: [5, 8], at_far_point: true}]
   "BWV 942":
-    movement: 1737   # home "A minor", 9/8, 17 bars, 2 streams
+    movement: 1736   # home "A minor", 9/8, 17 bars, 2 streams
     flag:     motion
     bars:     17
     contract: swap_dialogue
@@ -994,18 +973,18 @@ preludes:
     windows:  [[1, 4, 16.0, 39, 25, 0.641, 16th], [5, 8, 17.25, 40, 29, 0.725, 16th], [9, 12, 16.25, 45, 20, 0.311, 16th], [13, 16, 18.5, 51, 23, 0.412, 16th], [17, 17, 13.0, 12, 1, 0.083, 16th]]
     events:   [{kind: loosening, bars: [9, 12], at_far_point: false}]
   "BWV 943":
-    movement: 1738   # home "C major", 3/4, 58 bars, 3 streams
+    movement: 1737   # home "C major", 3/4, 58 bars, 3 streams
     flag:     motion
     bars:     58
     contract: swap_dialogue
     opening:  {treble: 20, bass: 11, bass_leap: 0.2, bass_running: 1.0}
     busy:     {upper: 11, lower: 35, equal: 5}
     clock:    {rows_per_bar: 1.59, class: half_bar}
-    far_point: {key: "B minor", bars: [10, 10], distance: 5}
+    far_point: {key: "D major", bars: [20, 24], distance: 2}
     windows:  [[1, 4, 7.75, 20, 11, 0.35, 8th], [5, 8, 9.75, 21, 18, 0.667, 8th], [9, 12, 10.75, 10, 19, 1.0, 8th], [13, 16, 11.25, 14, 15, 0.625, 8th], [17, 20, 11.75, 12, 22, 0.864, 8th], [21, 24, 10.75, 14, 22, 0.818, 8th], [25, 28, 13.0, 18, 20, 1.0, 8th], [29, 32, 10.75, 12, 24, 0.792, 8th], [33, 36, 9.5, 7, 21, 0.619, 8th], [37, 40, 11.25, 13, 21, 0.905, 8th], [41, 44, 10.5, 16, 17, 0.941, 8th], [45, 48, 9.5, 4, 12, 0.545, 8th], [49, 52, 11.75, 21, 19, 0.667, 8th], [53, 56, 9.5, 21, 2, 0.667, 8th], [57, 58, 6.5, 11, 1, 0.182, 8th]]
-    events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: true}]
+    events:   [{kind: swell, bars: [25, 28], at_far_point: false}, {kind: migration, bars: [9, 12], at_far_point: false}]
   "BWV 966":
-    movement: 1776   # home "A minor", 4/4, 17 bars, 3 streams
+    movement: 1775   # home "A minor", 4/4, 17 bars, 3 streams
     flag:     sonata
     bars:     17
     contract: interlocked_bass_engine
@@ -1016,46 +995,46 @@ preludes:
     windows:  [[1, 4, 25.5, 33, 42, 0.548, 32nd], [5, 8, 31.5, 57, 22, 0.088, 32nd], [9, 12, 30.0, 57, 17, 0.193, 32nd], [13, 16, 32.0, 57, 45, 0.175, 32nd], [17, 17, 5.0, 2, 1, 1.0, 8th]]
     events:   [{kind: swell, bars: [13, 16], at_far_point: true}, {kind: loosening, bars: [5, 8], at_far_point: false}, {kind: seam, bars: [13, 16], at_far_point: true}]
   "BWV 995":
-    movement: 1907   # home "G minor", 2/2, 100 bars, 2 streams
+    movement: 1906   # home "G minor", 2/2, 100 bars, 2 streams
     flag:     lute
     bars:     100
     contract: swap_dialogue
     opening:  {treble: 33, bass: 10, bass_leap: 0.444, bass_running: 0.3}
     busy:     {upper: 84, lower: 4, equal: 0}
     clock:    {rows_per_bar: 1.21, class: bar}
-    far_point: {key: "A# major", bars: [43, 48], distance: 3}
+    far_point: {key: "A# major", bars: [41, 48], distance: 3}
     windows:  [[1, 4, 10.75, 33, 10, 0.121, 32nd], [5, 8, 10.25, 34, 7, 0.029, 32nd], [9, 12, 11.75, 40, 7, 0.0, 32nd], [13, 16, 10.75, 37, 6, 0.0, 32nd], [17, 20, 11.25, 39, 6, 0.0, 32nd], [21, 24, 16.25, 61, 4, 0.0, 16th], [25, 28, 12.0, 42, 6, 0.024, 32nd], [29, 32, 17.0, 56, 12, 0.25, 16th], [33, 36, 17.0, 43, 25, 0.279, 16th], [37, 40, 22.0, 68, 20, 0.324, 16th], [41, 44, 18.5, 61, 13, 0.213, 16th], [45, 48, 17.25, 58, 11, 0.172, 16th], [49, 52, 16.25, 52, 13, 0.019, 16th], [53, 56, 14.75, 50, 9, 0.06, 16th], [57, 60, 19.5, 60, 18, 0.25, 16th], [61, 64, 16.5, 40, 26, 0.05, 16th], [65, 68, 21.75, 65, 22, 0.415, 16th], [69, 72, 20.5, 64, 18, 0.297, 16th], [73, 76, 18.5, 51, 23, 0.235, 16th], [77, 80, 20.5, 64, 18, 0.281, 16th], [81, 84, 18.75, 60, 15, 0.35, 16th], [85, 88, 18.75, 61, 14, 0.197, 16th], [89, 92, 15.0, 41, 19, 0.073, 16th], [93, 96, 17.5, 59, 11, 0.136, 16th], [97, 100, 15.25, 52, 9, 0.231, 16th]]
     events:   [{kind: swell, bars: [37, 40], at_far_point: false}]
   "BWV 997":
-    movement: 1919   # home "C minor", 4/4, 56 bars, 2 streams
+    movement: 1918   # home "C minor", 4/4, 56 bars, 2 streams
     flag:     lute
     bars:     56
     contract: slow_bass
     opening:  {treble: 34, bass: 8, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 55, lower: 0, equal: 0}
     clock:    {rows_per_bar: 2.0, class: half_bar}
-    far_point: {key: "D# major", bars: [45, 45], distance: 3}
+    far_point: {key: "D# major", bars: [42, 46], distance: 3}
     windows:  [[1, 4, 10.5, 34, 8, 0.029, 16th], [5, 8, 19.0, 60, 16, 0.233, 16th], [9, 12, 17.25, 53, 16, 0.208, 16th], [13, 16, 18.5, 48, 26, 0.458, 16th], [17, 20, 10.5, 34, 8, 0.029, 16th], [21, 24, 19.0, 60, 16, 0.233, 16th], [25, 28, 22.0, 64, 24, 0.375, 16th], [29, 32, 19.5, 60, 18, 0.283, 16th], [33, 36, 16.0, 48, 16, 0.208, 16th], [37, 40, 21.75, 64, 23, 0.359, 16th], [41, 44, 19.0, 64, 12, 0.188, 16th], [45, 48, 17.25, 53, 16, 0.208, 16th], [49, 52, 18.5, 54, 20, 0.296, 16th], [53, 56, 13.75, 44, 11, 0.159, 32nd]]
     events:   [{kind: swell, bars: [25, 28], at_far_point: false}]
   "BWV 998":
-    movement: 868   # home "D# major", 12/8, 48 bars, 4 streams
+    movement: 880   # home "D# major", 12/8, 48 bars, 4 streams
     flag:     lute
     bars:     48
     contract: slow_bass
     opening:  {treble: 45, bass: 5, bass_leap: 0.0, bass_running: 0.0}
     busy:     {upper: 2, lower: 3, equal: 3}
     clock:    {rows_per_bar: 0.48, class: bar}
-    far_point: {key: "G minor", bars: [17, 21], distance: 4}
+    far_point: {key: "G minor", bars: [17, 22], distance: 4}
     windows:  [[1, 4, 12.5, 45, 5, 0.044, 8th], [5, 8, 13.0, 46, 5, 0.065, 8th], [9, 12, 15.0, 48, 12, 0.25, 8th], [13, 16, 13.25, 46, 7, 0.109, 8th], [17, 20, 14.0, 48, 8, 0.167, 8th], [21, 24, 13.75, 47, 8, 0.149, 8th], [25, 28, 12.75, 46, 5, 0.065, 8th], [29, 32, 15.5, 48, 14, 0.292, 8th], [33, 36, 14.75, 7, 5, 0.213, 8th], [37, 40, 15.5, 8, 6, 0.213, 8th], [41, 44, 13.5, 46, 8, 0.13, 8th], [45, 48, 13.75, 38, 11, 0.289, 8th]]
     events:   []
   "BWV 999":
-    movement: 1927   # home "C minor", 3/4, 43 bars, 2 streams
+    movement: 1926   # home "C minor", 3/4, 43 bars, 2 streams
     flag:     lute
     bars:     43
     contract: fixed_leaping_bass
     opening:  {treble: 36, bass: 12, bass_leap: 1.0, bass_running: 0.0}
     busy:     {upper: 43, lower: 0, equal: 0}
     clock:    {rows_per_bar: 1.07, class: bar}
-    far_point: {key: "D major", bars: [30, 31], distance: 2}
+    far_point: {key: "D minor", bars: [26, 28], distance: 2}
     windows:  [[1, 4, 12.0, 36, 12, 0.0, 16th], [5, 8, 12.0, 36, 12, 0.0, 16th], [9, 12, 12.0, 36, 12, 0.0, 16th], [13, 16, 12.0, 36, 12, 0.0, 16th], [17, 20, 12.0, 36, 12, 0.0, 16th], [21, 24, 12.0, 36, 12, 0.0, 16th], [25, 28, 12.0, 36, 12, 0.0, 16th], [29, 32, 12.0, 36, 12, 0.0, 16th], [33, 36, 12.0, 36, 12, 0.0, 16th], [37, 40, 12.0, 36, 12, 0.0, 16th], [41, 43, 9.33, 23, 5, 0.0, 16th]]
     events:   []

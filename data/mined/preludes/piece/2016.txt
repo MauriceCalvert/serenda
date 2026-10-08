@@ -1,0 +1,33 @@
+### BWV 811 Prelude  (id 2016)
+metre 9/8 | 195 bars | 4454 notes | 2 streams | durationDoubt 392
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 3493 slots | 3001 filled | occupancy 0.8591 | longest gap 9 @ 40.9375
+
+STREAMS
+  8186       C#2-A4    32st  1856 notes
+  8185       B2-C6    37st  2598 notes
+
+CURRENCY
+  16th x2691 | 8th x1416 | d-quarter x127 | quarter x82 | 0.0156 x56 | 0.4375 x31 | half x14 | 32nd x10 | 0.6250 x9 | d-half x8 | 0.2812 x4 | 1.1250 x2 | 1.2500 x2 | 2.3750 x1 | 0.3125 x1
+
+TEXTURE
+  crossings 0 | dovetail 3113
+  doubling  none
+
+LANDMARKS
+  climax  C6 b9 (8185)
+  nadir   C#2 b75 (8186)
+
+RECURRENCE (53 bar pairs)
+  literal    b39~b148[+0,+0] b40~b149[+0,+0] b41~b150[+0,+0] b42~b151[+0,+0] b43~b152[+0,+0] b44~b153[+0,+0] b45~b154[+0,+0] b46~b155[+0,+0] b47~b156[+0,+0] b48~b157[+0,+0] b49~b158[+0,+0] b50~b159[+0,+0]  (+35 more)
+  transposed b82~b139[+5] b83~b140[+5,+5] b84~b141[+5,+5] b139~b191[-5] b140~b192[-5,-5] b141~b193[-5,-5]
+
+HYGIENE
+  rare duration '0.3125' (1x)
+  rare duration '1.1250' (2x)
+  rare duration '1.2500' (2x)
+  rare duration '2.3750' (1x)
+  stranded onset at 40.75 (4 grid units clear)
+  stranded onset at 41.5 (10 grid units clear)

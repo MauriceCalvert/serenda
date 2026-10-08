@@ -9,7 +9,10 @@ for the home marginal. `voice_planning_band` cannot separate the prelude hull's 
 (RH [53,84]) contain both modes -- so `band_nearest_mode` splits the marginal at its valley and
 keeps the mode nearest the composing instrument's per-voice band CENTRE (the design S4.1/S6.9
 keyboard-vs-consort band fix inside one slice). A unimodal marginal (the invention slice) is
-returned whole -- the split is a no-op.
+returned whole -- the split is a no-op. The valley is the widest gap that leaves a POPULATION on
+both sides: a gap isolating one movement marks an outlier, never a register world (the 2026-10-09
+re-mine: BWV 924a's upper home 66.0 narrowed the lute valley to 3.73 st, BWV 847's lone 76.7 sat
+3.84 st above the rest, and the widest-gap split cut 847 off and kept the lutes).
 """
 import random
 from statistics import median
@@ -26,6 +29,8 @@ _MODE_SPLIT_MIN_ST: float = 2.0
 # ...and the gap must also exceed this multiple of the median adjacent gap, so small-sample
 # noise in a genuinely unimodal marginal (the n=15 inventions) never spuriously splits.
 _MODE_SPLIT_GAP_RATIO: float = 3.0
+# The fewest movements a side of the split must keep to be a mode: one movement is that movement.
+_MODE_MIN_MEMBERS: int = 2
 
 
 def band_nearest_mode(*, values: list[float], band_centre: float) -> list[float]:
@@ -36,8 +41,12 @@ def band_nearest_mode(*, values: list[float], band_centre: float) -> list[float]
     if len(ordered) < 3:
         return ordered
     gaps = [(ordered[i + 1] - ordered[i], i) for i in range(len(ordered) - 1)]
-    widest, cut = max(gaps)
     med = median(g for g, _ in gaps) or 0.0
+    valleys = [(g, i) for g, i in gaps
+               if i + 1 >= _MODE_MIN_MEMBERS and len(ordered) - (i + 1) >= _MODE_MIN_MEMBERS]
+    if not valleys:
+        return ordered
+    widest, cut = max(valleys)
     if widest < _MODE_SPLIT_MIN_ST or widest < _MODE_SPLIT_GAP_RATIO * med:
         return ordered
     low, high = ordered[:cut + 1], ordered[cut + 1:]

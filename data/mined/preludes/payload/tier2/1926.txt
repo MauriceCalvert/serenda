@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1926
-KEY AREAS (9): b1-11 C minor [detected 0.16] -> b12-16 G minor [detected 0.30] -> b17-18 D minor [detected 0.03] -> b19-25 D major [detected 0.06] -> b26-26 D minor [detected 0.04] -> b27-28 D major [detected 0.08] -> b29-29 G minor [detected 0.00] -> b30-31 D major [detected 0.10] -> b32-43 G major [detected 0.12]
+KEY AREAS (6): b1-11 C minor [detected 0.16] -> b12-18 G minor [detected 0.30] -> b19-25 D major [detected 0.06] -> b26-28 D minor [detected 0.04] -> b29-31 G minor [detected 0.00] -> b32-43 G major [detected 0.12]
 CADENCES (2): b13 PAC str5 in G minor [degree-arrival 0.90] | b41 IAC str4 FINAL in C minor [degree-arrival 0.75]
 SECTIONS (3): exordium b1-11 (C minor) [degree-arrival 0.40] | body b12-31 (modulating) [degree-arrival 0.40] | conclusion b32-43 (G major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

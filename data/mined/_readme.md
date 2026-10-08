@@ -510,17 +510,21 @@ toccata Dm/1000's one checker error gone; the moved endings (fugue4 C/1, trio so
 prelude Am/1004, only their last bars) passed by Bob, no BLOCKER; the bowed preludes unmoved. Four tests pinned to
 the old pool's contents re-pinned on the new one (`final_coverage`, `final_floor_walk`, `finals_clausula`).
 
+**Landed after, the same day: the `preludes` slice** and its live tables (`_corpus/chord_quality.yaml`,
+`preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`, the side files), re-mined on S1b's
+decision. Its first landing fell at `register_frame_test`: not the staves, but one new movement -- BWV 924a, upper home
+66.0, in the lute/harpsichord valley -- left BWV 847's lone 76.7 the widest gap, and the frame's mode split cut 847
+off and kept the lute homes. `planner/register_frame_quantile.band_nearest_mode` now splits only at a gap that
+leaves two or more movements on each side (no-op on every frame live before it; `register_frame_quantile_test`).
+Pieces: praeludium G/1002 6% and toccata Dm/1000 8% moved, both checker-clean and passed by Bob; the other 14
+unmoved. The preludes journey's median dwell is 6 bars an area (13 two-bar areas before S4).
+
 **Held on their stamps, each with its cause (owed):**
 - `inventions/entry_spacing.yaml` -- its re-mine moves the station shares (exposition 0.137 -> 0.198, return
   0.209 -> 0.25, S4's key areas) and with them the woven development: fugue4 seed 2 can no longer seat a
   development walk (`woven_plan_contract`), and trio sonata Gm/1002 drew a BLOCKER at bars 33-34 (Bob). Its
   re-mine is a design question for the woven development under the S4 key areas.
-- the `preludes` slice and everything read from it (`_corpus/chord_quality.yaml`, `_corpus/half_bar_clock.yaml`,
-  `preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`) -- re-mined on S1b's decision (one
-  track per staff, measured: the played sources' own convention) and refused by its own gate: the re-mined
-  `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`) and costs `solo_tacet` an
-  admissible seat. The frame's population must refuse what DCML's staves admit -- a register-frame design question.
-- `_corpus/half_bar_clock.yaml` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
+- `_corpus/half_bar_clock.yaml` (re-mined over the preludes slice) sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
   parts") -- the toccata lane's, already failing G/1001 before any re-mine. **The search's dead end is fixed at its
   cause** (`docs/Tier3_Design/toccata/toccata_implement.md` S4h, 2026-10-09: the walking part may skip a third between
   tones of its chord, Bach's, as the last preference; G/1001, D/1006 and D minor/1002 now plan, every support that

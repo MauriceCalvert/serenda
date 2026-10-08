@@ -5,23 +5,23 @@
 # yet consumed: GestureCell carries intervals + durations only.
 meta:
   slice: preludes
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-10-08T23:23:47", "inputs@1.1.0@2026-10-08T23:23:47", "load@2.4.0@2026-10-08T23:23:47", "pin@2.2.0@2026-10-08T23:23:47", "quantise@2.0.0@2026-10-08T23:23:47", "select@2.2.0@2026-10-08T23:23:47"]}
   excluded: {'no admissible figure bars': 6, 'no invariant cell (through-composed)': 69}
 cells:
   - source: {catalog_number: '807', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/4'}
-    evidence: {bars: 17, coverage: 0.104, anchor_degrees: {1: 2, 2: 1, 3: 3, 4: 2, 5: 2, 6: 1, 7: 6}}
+    evidence: {bars: 11, coverage: 0.067, anchor_degrees: {1: 2, 2: 1, 3: 1, 5: 2, 6: 1, 7: 4}}
     intervals: [-1, 1, 2]
     durations: [1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '808', ordinal: 1, title: 'Prelude', mode: minor, metre: '3/8'}
-    evidence: {bars: 22, coverage: 0.103, anchor_degrees: {1: 5, 2: 3, 3: 3, 4: 4, 5: 2, 6: 3, 7: 2}}
-    intervals: [2, -4, 4, -5, 4]
+    evidence: {bars: 15, coverage: 0.07, anchor_degrees: {1: 2, 2: 2, 4: 2, 5: 6, 6: 1, 7: 2}}
+    intervals: [-1, 1, 1, 1, -2]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '810', ordinal: 1, title: 'Prelude', mode: minor, metre: '6/8'}
-    evidence: {bars: 14, coverage: 0.09, anchor_degrees: {1: 3, 3: 1, 4: 2, 5: 1, 6: 3, 7: 4}}
+    evidence: {bars: 13, coverage: 0.083, anchor_degrees: {1: 2, 3: 1, 4: 2, 5: 1, 6: 3, 7: 4}}
     intervals: [-1, 1, 1, 1, -2, -2, 1, -1, -1, -1, 2]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '811', ordinal: 1, title: 'Prelude', mode: minor, metre: '9/8'}
-    evidence: {bars: 9, coverage: 0.046, anchor_degrees: {3: 3, 5: 2, 6: 2, 7: 2}}
+    evidence: {bars: 10, coverage: 0.051, anchor_degrees: {3: 4, 5: 2, 6: 2, 7: 2}}
     intervals: [-2, -1, -1, 1, 1]
     durations: [1/16, 1/16, 1/16, 1/16, 1/16, 1/16]
   - source: {catalog_number: '846', ordinal: 1, title: 'Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)', mode: major, metre: '4/4'}

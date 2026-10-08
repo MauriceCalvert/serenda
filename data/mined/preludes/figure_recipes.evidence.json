@@ -8,7 +8,7 @@
    "V.neighbour": 7,
    "F.trill": 3,
    "F.hold": 2,
-   "V.turn": 1,
+   "V.turn": 0,
    "F.suspension": 0
   }
  },
@@ -19,7 +19,7 @@
    "V.neighbour": 10,
    "F.osc_axis": 6,
    "F.arpeggio": 5,
-   "F.trill": 5,
+   "F.trill": 4,
    "F.hold": 2,
    "V.turn": 1,
    "F.suspension": 0
@@ -27,11 +27,11 @@
  },
  "F.trill": {
   "confusion": {
-   "F.trill": 46,
+   "F.trill": 45,
    "unclaimed": 28,
    "F.scale": 10,
-   "V.neighbour": 5,
    "F.hold": 5,
+   "V.neighbour": 5,
    "F.arpeggio": 3,
    "F.osc_axis": 2,
    "F.suspension": 1,
@@ -40,12 +40,12 @@
  },
  "F.osc_axis": {
   "confusion": {
-   "F.osc_axis": 55,
+   "F.osc_axis": 54,
    "unclaimed": 22,
    "F.scale": 9,
-   "F.arpeggio": 8,
+   "F.arpeggio": 9,
    "V.neighbour": 3,
-   "F.hold": 1,
+   "F.hold": 2,
    "F.trill": 1,
    "V.turn": 0,
    "F.suspension": 0
@@ -54,25 +54,25 @@
  "V.turn": {
   "confusion": {
    "V.turn": 43,
-   "unclaimed": 23,
+   "unclaimed": 25,
    "F.scale": 15,
    "V.neighbour": 7,
    "F.trill": 4,
-   "F.arpeggio": 3,
    "F.hold": 3,
-   "F.osc_axis": 2,
+   "F.arpeggio": 2,
+   "F.osc_axis": 1,
    "F.suspension": 0
   }
  },
  "V.neighbour": {
   "confusion": {
-   "V.neighbour": 33,
+   "V.neighbour": 32,
    "unclaimed": 30,
    "F.scale": 20,
    "F.arpeggio": 6,
    "F.hold": 3,
-   "F.trill": 3,
    "F.osc_axis": 3,
+   "F.trill": 3,
    "V.turn": 1,
    "F.suspension": 1
   }
@@ -80,8 +80,8 @@
  "F.hold": {
   "confusion": {
    "F.hold": 37,
-   "unclaimed": 26,
-   "F.scale": 11,
+   "unclaimed": 27,
+   "F.scale": 12,
    "V.neighbour": 9,
    "F.trill": 6,
    "F.arpeggio": 4,
@@ -98,8 +98,8 @@
    "F.scale": 12,
    "F.trill": 10,
    "F.hold": 8,
+   "F.osc_axis": 5,
    "F.arpeggio": 4,
-   "F.osc_axis": 4,
    "V.turn": 1
   }
  },
@@ -108,7 +108,7 @@
  },
  "_global": {
   "coverage": {
-   "covered_cells": 15817,
+   "covered_cells": 15841,
    "residue_cells": 0,
    "coverage_pct": 100,
    "residue_figures": {}

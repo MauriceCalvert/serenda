@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1583
-KEY AREAS (10): b1-3 F minor [detected 0.24] -> b4-5 A# minor [detected 0.14] -> b6-7 C minor [detected 0.02] -> b8-8 G# major [detected 0.01] -> b9-10 C minor [detected 0.12] -> b11-14 C major [detected 0.06] -> b15-15 F minor [detected 0.00] -> b16-16 C major [detected 0.02] -> b17-21 F minor [detected 0.12] -> b22-22 F major [detected 0.06]
-CADENCES (9): b1 IAC str4 in F minor [degree-arrival 0.75] | b9 deceptive str3 in C minor [degree-arrival 0.55] | b12 HC str2 in C major [degree-arrival 0.60] | b12 PAC str5 in C major [degree-arrival 0.90] | b14 plagal str3 in C major [degree-arrival 0.60] | b16 plagal str3 in C major [degree-arrival 0.60] | b16 IAC str4 in C major [degree-arrival 0.75] | b21 Phrygian str2 in F minor [degree-arrival 0.60] | b22 PAC str5 FINAL in F minor [degree-arrival 0.90]
-SECTIONS (3): exordium b1-3 (F minor) [degree-arrival 0.40] | body b4-21 (modulating) [degree-arrival 0.40] | conclusion b22-22 (F major) [degree-arrival 0.40]
+KEY AREAS (5): b1-3 F minor [detected 0.24] -> b4-8 A# minor [detected 0.14] -> b9-10 C minor [detected 0.12] -> b11-14 C major [detected 0.06] -> b15-22 F minor [detected 0.00]
+CADENCES (8): b1 IAC str4 in F minor [degree-arrival 0.75] | b12 HC str2 in C major [degree-arrival 0.60] | b12 PAC str5 in C major [degree-arrival 0.90] | b14 plagal str3 in C major [degree-arrival 0.60] | b16 HC str2 in F minor [degree-arrival 0.60] | b16 deceptive str3 in F minor [degree-arrival 0.55] | b21 Phrygian str2 in F minor [degree-arrival 0.60] | b22 PAC str5 FINAL in F minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-3 (F minor) [degree-arrival 0.40] | body b4-14 (modulating) [degree-arrival 0.40] | conclusion b15-22 (F minor) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES (2): answer x1 spans 14.8-15.8 (head 0-2.5) [head-restatement 0.50-0.50] | head x1 spans 0-2.5 (head 0-2.5) [head-restatement 0.90-0.90]
   entry offsets (whole notes, subject/answer/head): 0, 14.8

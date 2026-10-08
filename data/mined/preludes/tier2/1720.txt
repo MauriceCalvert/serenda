@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1720
-KEY AREAS (13): b1-9 D minor [detected 0.18] -> b10-12 A minor [detected 0.15] -> b13-13 C major [detected 0.05] -> b14-14 G minor [detected 0.12] -> b15-19 D minor [detected 0.11] -> b20-24 A major [detected 0.07] -> b25-26 D minor [detected 0.07] -> b27-27 A# major [detected 0.02] -> b28-33 G minor [detected 0.21] -> b34-34 A minor [detected 0.01] -> b35-38 A major [detected 0.12] -> b39-45 D minor [detected 0.20] -> b46-48 D major [detected 0.05]
+KEY AREAS (7): b1-9 D minor [detected 0.18] -> b10-14 A minor [detected 0.15] -> b15-27 D minor [detected 0.11] -> b28-34 G minor [detected 0.21] -> b35-38 A major [detected 0.12] -> b39-45 D minor [detected 0.20] -> b46-48 D major [detected 0.05]
 CADENCES (2): b45 PAC str5 in D minor [degree-arrival 0.90] | b48 IAC str4 FINAL in D minor [degree-arrival 0.75]
 SECTIONS (3): exordium b1-9 (D minor) [degree-arrival 0.40] | body b10-45 (modulating) [degree-arrival 0.40] | conclusion b46-48 (D major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

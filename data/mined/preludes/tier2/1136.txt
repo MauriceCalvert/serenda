@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1136
-KEY AREAS (6): b1-3 A major [detected 0.09] -> b4-5 E major [detected 0.07] -> b6-8 A major [detected 0.11] -> b9-15 F# minor [detected 0.17] -> b16-17 E major [detected 0.02] -> b18-24 A major [detected 0.13]
+KEY AREAS (5): b1-3 A major [detected 0.09] -> b4-5 E major [detected 0.07] -> b6-8 A major [detected 0.11] -> b9-17 F# minor [detected 0.17] -> b18-24 A major [detected 0.13]
 CADENCES (3): b8 IAC str4 in A major [degree-arrival 0.75] | b21 PAC str5 in A major [degree-arrival 0.90] | b24 PAC str5 FINAL in A major [degree-arrival 0.90]
 SECTIONS (3): exordium b1-3 (A major) [degree-arrival 0.40] | body b4-17 (modulating) [degree-arrival 0.40] | conclusion b18-24 (A major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1456
-KEY AREAS (11): b1-7 A minor [detected 0.20] -> b8-12 G major [detected 0.04] -> b13-18 C major [detected 0.08] -> b19-19 E minor [detected 0.06] -> b20-23 A minor [detected 0.15] -> b24-24 B major [detected 0.05] -> b25-33 E minor [detected 0.14] -> b34-36 C major [detected 0.03] -> b37-37 A minor [detected 0.01] -> b38-41 D minor [detected 0.15] -> b42-58 A minor [detected 0.23]
-CADENCES (6): b18 PAC str5 in C major [degree-arrival 0.90] | b27 PAC str5 in E minor [degree-arrival 0.90] | b50 PAC str5 in A minor [degree-arrival 0.90] | b57 HC str2 in A minor [degree-arrival 0.60] | b57 HC str2 in A minor [degree-arrival 0.60] | b58 PAC str5 FINAL in A minor [degree-arrival 0.90]
-SECTIONS (3): exordium b1-7 (A minor) [degree-arrival 0.40] | body b8-41 (modulating) [degree-arrival 0.40] | conclusion b42-58 (A minor) [degree-arrival 0.40]
+KEY AREAS (5): b1-24 A minor [detected 0.20] -> b25-33 E minor [detected 0.14] -> b34-37 C major [detected 0.03] -> b38-41 D minor [detected 0.15] -> b42-58 A minor [detected 0.23]
+CADENCES (5): b27 PAC str5 in E minor [degree-arrival 0.90] | b50 PAC str5 in A minor [degree-arrival 0.90] | b57 HC str2 in A minor [degree-arrival 0.60] | b57 HC str2 in A minor [degree-arrival 0.60] | b58 PAC str5 FINAL in A minor [degree-arrival 0.90]
+SECTIONS (3): exordium b1-24 (A minor) [degree-arrival 0.40] | body b25-41 (modulating) [degree-arrival 0.40] | conclusion b42-58 (A minor) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES: none stated -- the corpus found no recurring head in this movement
 CLASS: form through_composed [0.50] | idiom cantabile_melodic [0.45] | texture homophonic [0.70] | method authored-heuristic

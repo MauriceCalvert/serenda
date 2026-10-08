@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1198
-KEY AREAS (6): b1-2 G minor [detected 0.06] -> b3-5 G major [detected 0.08] -> b6-6 C major [detected 0.02] -> b7-10 D minor [detected 0.16] -> b11-19 G minor [detected 0.14] -> b20-21 G major [detected 0.07]
+KEY AREAS (5): b1-2 G minor [detected 0.06] -> b3-6 G major [detected 0.08] -> b7-10 D minor [detected 0.16] -> b11-19 G minor [detected 0.14] -> b20-21 G major [detected 0.07]
 CADENCES (9): b1 IAC str4 in G minor [degree-arrival 0.75] | b2 IAC str4 in G minor [degree-arrival 0.75] | b3 HC str2 in G major [degree-arrival 0.60] | b8 Phrygian str2 in D minor [degree-arrival 0.60] | b9 IAC str4 in D minor [degree-arrival 0.75] | b12 IAC str4 in G minor [degree-arrival 0.75] | b15 IAC str4 in G minor [degree-arrival 0.75] | b19 Phrygian str2 in G minor [degree-arrival 0.60] | b20 PAC str5 FINAL in G minor [degree-arrival 0.90]
 SECTIONS (3): exordium b1-2 (G minor) [degree-arrival 0.40] | body b3-19 (modulating) [degree-arrival 0.40] | conclusion b20-21 (G major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

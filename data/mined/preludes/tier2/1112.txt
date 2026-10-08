@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1112
-KEY AREAS (4): b1-3 F major [detected 0.14] -> b4-10 D minor [detected 0.16] -> b11-11 A minor [detected 0.03] -> b12-18 F major [detected 0.13]
+KEY AREAS (3): b1-3 F major [detected 0.14] -> b4-11 D minor [detected 0.16] -> b12-18 F major [detected 0.13]
 CADENCES (3): b13 PAC str5 in F major [degree-arrival 0.90] | b18 PAC str5 in F major [degree-arrival 0.90] | b18 PAC str5 FINAL in F major [degree-arrival 0.90]
 SECTIONS (3): exordium b1-3 (F major) [degree-arrival 0.40] | body b4-11 (modulating) [degree-arrival 0.40] | conclusion b12-18 (F major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

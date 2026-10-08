@@ -1,0 +1,31 @@
+### BWV 808 Prelude  (id 1994)
+metre 3/8 | 213 bars | 2257 notes | 2 streams | durationDoubt 135
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.0625 wn | 1271 slots | 1241 filled | occupancy 0.9764 | longest gap 1 @ 0.1875
+
+STREAMS
+  8141       F#3-C6    30st  1314 notes
+  8142       A1-C5    39st  943 notes
+
+CURRENCY
+  16th x1351 | 8th x829 | quarter x26 | d-8th x26 | 0.0156 x10 | 32nd x10 | d-quarter x2 | 0.8125 x2 | d-half x1
+
+TEXTURE
+  crossings 0 | dovetail 1141
+  doubling  none
+
+LANDMARKS
+  climax  C6 b55 (8141)
+  nadir   A1 b115 (8142)
+
+RECURRENCE (97 bar pairs)
+  literal    b5~b185[+0,+0] b6~b186[+0,+0] b7~b187[+0,+0] b8~b188[+0,+0] b9~b79[+0,+0] b9~b189[+0,+0] b10~b190[+0,+0] b11~b191[+0,+0] b12~b192[+0,+0] b13~b193[+0,+0] b14~b194[+0,+0] b15~b195[+0,+0]  (+20 more)
+  transposed b4~b112[-5,-5] b5~b113[-5,-5] b7~b73[+3,+3] b9~b117[+7,+7] b11~b119[+7,-5] b24~b26[+2,+2] b24~b206[+2,+2] b26~b204[-2,-2] b33~b125[-5] b35~b127[-5] b36~b106[-19] b36~b108[-12]  (+51 more)
+  loose      b10~b80[+0,+0] b80~b190[+0,+0]
+
+HYGIENE
+  rare duration '0.8125' (2x)
+  rare duration 'd-half' (1x)
+  rare duration 'd-quarter' (2x)

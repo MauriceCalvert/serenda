@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1124
-KEY AREAS (8): b1-3 G major [detected 0.23] -> b4-4 D major [detected 0.07] -> b5-6 A major [detected 0.21] -> b7-7 A minor [detected 0.02] -> b8-8 E major [detected 0.03] -> b9-9 A major [detected 0.11] -> b10-16 D major [detected 0.20] -> b17-19 G major [detected 0.30]
+KEY AREAS (5): b1-4 G major [detected 0.23] -> b5-7 A major [detected 0.21] -> b8-9 E major [detected 0.03] -> b10-16 D major [detected 0.20] -> b17-19 G major [detected 0.30]
 CADENCES (1): b18 IAC str4 FINAL in G major [degree-arrival 0.75]
-SECTIONS (3): exordium b1-3 (G major) [degree-arrival 0.40] | body b4-16 (modulating) [degree-arrival 0.40] | conclusion b17-19 (G major) [degree-arrival 0.40]
+SECTIONS (3): exordium b1-4 (G major) [degree-arrival 0.40] | body b5-16 (modulating) [degree-arrival 0.40] | conclusion b17-19 (G major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES (60): answer x1 spans 2.5-2.71 (head 0-0.208) [head-restatement 0.50-0.50] | episode x21 spans 0.208-15.4 (head 0-0.208) [head-restatement 0.40-0.40] | head x1 spans 0-0.208 (head 0-0.208) [head-restatement 0.90-0.90] | subject x37 spans 0.5-18 (head 0-0.208) [head-restatement 0.50-0.85]
   entry offsets (whole notes, subject/answer/head): 0, 0.5, 1, 1.5, 2, 2.5, 4, 5, 5.5, 6, 6.5, 7, +27 more

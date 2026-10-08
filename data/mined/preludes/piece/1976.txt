@@ -1,0 +1,29 @@
+### BWV 806 Prelude  (id 1976)
+metre 12/8 | 37 bars | 773 notes | 2 streams | durationDoubt 109
+  (bars derived from offset + the INITIAL metre; metre changes are unrecorded)
+
+SURFACE
+  grid 0.125 wn | 439 slots | 439 filled | occupancy 1.0 | longest gap 0 @ 0
+
+STREAMS
+  8106       C#2-E5    39st  318 notes
+  8105       G#3-C6    28st  455 notes
+
+CURRENCY
+  8th x634 | 16th x44 | quarter x41 | d-quarter x24 | 0.0156 x11 | 0.6250 x7 | d-half x5 | half x3 | 0.8750 x2 | d-8th x1 | 1.2500 x1
+
+TEXTURE
+  crossings 0 | dovetail 297
+  doubling  none
+
+LANDMARKS
+  climax  C6 b20 (8105)
+  nadir   C#2 b14 (8106)
+
+RECURRENCE (1 bar pairs)
+  transposed b24~b25[+5,+5]
+
+HYGIENE
+  rare duration '0.8750' (2x)
+  rare duration '1.2500' (1x)
+  rare duration 'd-8th' (1x)

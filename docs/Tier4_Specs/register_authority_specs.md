@@ -919,7 +919,11 @@ same commit — done inline where cheap, flagged where structural).
    world" feasibility bound, D018-legal) AND ≥ `HOME_MODE_SPLIT_GAP_RATIO` (3×) the median
    adjacent gap; else the marginal is unimodal and used whole (the invention slice, n=15, is
    unimodal → no-op). No per-work hardcoding — the design §4.1/§6.9 keyboard-vs-consort band
-   fix realised inside one slice.
+   fix realised inside one slice. *(Since 2026-10-09 the "largest adjacent gap" is the largest that
+   leaves at least `_MODE_MIN_MEMBERS` (2) movements on each side: a gap isolating one movement is an
+   outlier, not a register world. The DCML re-mine's BWV 924a (upper home 66.0) narrowed the lute
+   valley to 3.73 st under BWV 847's lone 76.7 (3.84 st above the rest), and the unguarded split cut
+   847 off and drew lute homes for the harpsichord. A no-op on every frame live before it.)*
 
 4. **[operator rulings 2026-08-27, Q2/Q3] E010 gate + ear budget.** Q2: the per-stage audition
    gate consults `expected_faults.yaml`; classes a later stage owns pass, all others still

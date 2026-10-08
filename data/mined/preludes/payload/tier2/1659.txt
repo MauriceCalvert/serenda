@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1659
-KEY AREAS (4): b1-9 A minor [detected 0.12] -> b10-10 A major [detected 0.02] -> b11-11 A minor [detected 0.01] -> b12-13 A major [detected 0.03]
+KEY AREAS (2): b1-11 A minor [detected 0.12] -> b12-13 A major [detected 0.03]
 CADENCES (2): b3 PAC str5 in A minor [degree-arrival 0.90] | b13 IAC str4 FINAL in A minor [degree-arrival 0.75]
-SECTIONS (3): exordium b1-9 (A minor) [degree-arrival 0.40] | body b10-11 (modulating) [degree-arrival 0.40] | conclusion b12-13 (A major) [degree-arrival 0.40]
+SECTIONS (2): exordium b1-11 (A minor) [degree-arrival 0.40] | conclusion b12-13 (A major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES: none stated -- the corpus found no recurring head in this movement
 CLASS: form through_composed [0.50] | idiom mixed [0.43] | texture homophonic [0.70] | method authored-heuristic
