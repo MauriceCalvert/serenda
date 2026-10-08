@@ -161,17 +161,20 @@ def compose_suite(
     humanise_profile: str | None = HUMANISATION_DEFAULT_STYLE,
     trace: bool = True,
     seeds: tuple[int | None, ...] | None = None,
+    consorts: tuple[str | None, ...] | None = None,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
     movement is a full compose() in its own subfolder (when output_dir is given),
     at a per-movement seed, scored for the suite's shared consort
     and with its per-movement tempo + brief overrides applied. Returns the ordered
-    movements. *seeds*, one entry a movement, names a movement's seed outright where an
-    entry is not None (the caller's explicit choice, e.g. a fugue whose salted seed its planner
-    refuses: toccata.md S6o.1); every other movement takes the salted seed."""
-    assert seeds is None or len(seeds) == len(_load_suite_plan(occasion).movements), (
-        f"assembly {occasion!r}: {len(seeds or ())} explicit seeds for its movements -- one entry a movement")
+    movements. *seeds* and *consorts*, one entry a movement, name a movement's seed or
+    consort outright where an entry is not None (the caller's explicit choice: a fugue whose
+    salted seed its planner refuses, or a fugue for four players on the one harpsichord,
+    toccata.md S6o.2-S6o.3); every other movement takes the salted seed and the suite's consort."""
     plan: _SuitePlan = _load_suite_plan(occasion)
+    for named, per in (("seeds", seeds), ("consorts", consorts)):
+        assert per is None or len(per) == len(plan.movements), (
+            f"assembly {occasion!r}: {len(per or ())} explicit {named} for its movements -- one entry a movement")
     # PARKED suites refuse here, before any movement composes (operator ruling 2026-09-15, #0375).
     assert_movements_composable(genres=tuple(m.genre for m in plan.movements), occasion=occasion,
                                 genres_dir=GENRES_DIR)
@@ -189,6 +192,8 @@ def compose_suite(
         # The suite's ONE consort binds every movement (compass clamp + GM programs).
         if plan.consort is not None:
             brief_dict["consort"] = plan.consort
+        if consorts is not None and consorts[i] is not None:
+            brief_dict["consort"] = consorts[i]
         # A per-movement tempo overrides the global suite tempo (which itself
         # overrides the genre's own); None falls through to the genre default.
         movement_tempo: int | None = mvt.tempo if mvt.tempo is not None else tempo_bpm

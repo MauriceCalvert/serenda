@@ -64,11 +64,15 @@ def main() -> int:
     parser.add_argument("--seed", type=int, required=True, help="the work's seed (the toccata's)")
     parser.add_argument("--fugue-seed", type=int, default=None,
                         help="the fugue's seed outright (default: the suite's salted seed)")
+    parser.add_argument("--fugue-consort", default=None,
+                        help="the fugue's consort outright (default: the suite's one player); harpsichord4_woven "
+                             "is four players on the one harpsichord, S6o.3")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")
     args = parser.parse_args()
     suite = compose_suite(occasion=_OCCASION, home_key=args.home_key, seed=args.seed,
-                          output_dir=args.out / "_sections", seeds=(None, args.fugue_seed))
+                          output_dir=args.out / "_sections", seeds=(None, args.fugue_seed),
+                          consorts=(None, args.fugue_consort))
     toccata, fugue = (m.result for m in suite.movements)
     work = args.out / f"toccata_fugue_{args.home_key}_{args.seed}"
     bars = _join(toccata, fugue, work=work)

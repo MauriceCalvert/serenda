@@ -83,6 +83,13 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     with pytest.raises(AssertionError, match="one entry a movement"):
         compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)
+    briefs.clear()
+    compose_suite(occasion="toccata_fugue", home_key="C", seed=1000, consorts=(None, "harpsichord4_woven"),
+                  trace=False, humanise_profile=None)
+    assert [b["consort"] for b in briefs] == ["harpsichord4_hands", "harpsichord4_woven"], "S6o.3: a woven fugue"
+    with pytest.raises(AssertionError, match="explicit consorts"):
+        compose_suite(occasion="toccata_fugue", home_key="C", seed=1000, consorts=("x", "y", "z"), trace=False,
+                      humanise_profile=None)
 
 
 def check_every_shipped_suite_loads_its_consort() -> None:

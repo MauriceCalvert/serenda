@@ -3502,6 +3502,34 @@ drawn from the toccata, one score's engraving.
 - By bars, the work is about half intricate counterpoint (Bob on Dm/1002), against a sedate third before.
 - The fugue is *"busy, not fierce"*: an eighth-note motor where Bach's toccata fugues run 16ths.
 
+### 6o.3 The woven fugue (2026-10-08)
+
+**The measurement** (`output\t3woven`): the four refused fugues composed on `fugue4`'s own consort,
+`harpsichord4_woven` (four one-part players on one harpsichord; Bach's WTC homes; no one-player reach veto).
+- All compose, errors 0, with fewer warnings (Dm/1002: 10 against 24 one-player). 45-58% of their notes move.
+- **Bob, C/1000: no BLOCKER.** The b31 collision is now a FLAW (two inner parts tangle for half a bar). His recurring
+  causes are fugue4's own: dissonances checked against moving notes, never held ones; unisons; register hops.
+- **Bob, Dm/1002: BLOCKER at fugue b35**, the stretto's landing (a B-C-D cluster, unresolved). It is the SAME spot as
+  the one-player b63 (63 - 28). That fault is the stretto's, not the consort's.
+- **So the one-player squeeze accounts for some of the BLOCKERs, not all.**
+
+**Built:** `compose_suite(consorts=)` and `tools/toccata_fugue.py --fugue-consort`: the fugue for four players on the
+one harpsichord, the toccata kept the one player's. Delivered for his ear, labelled. Whether one player must play
+the fugue is his call; the toccata's own formation stays one player.
+
+**The woven works** (`output\t3c`, all errors 0):
+
+| work | woven fugue seed | Bob on the fugue | released |
+|---|---|---|---|
+| C/1000 | 1000 | no BLOCKER | `toccata_fugue_C_1000_t3w` |
+| Dm/1002 | 1001 | no BLOCKER (b34's stretto "close to a BLOCKER" at a slow tempo) | `toccata_fugue_Dm_1002_t3w` |
+| D/1004 | 1006 | BLOCKER b28: the bass's E♯ against the tenor's held F♯ for a beat | -- |
+
+With Gm/1005 (`_t3`, the one-player fugue), three of the four keys are delivered.
+
+**Owed to `fugue4`'s lane** (the cause, not T3's): the stretto landing (Dm/1002 b35); dissonances against held notes;
+unison collisions; the one-player squeeze.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
