@@ -10362,6 +10362,7 @@
   - ordinal: 9
     title: Bourree II
     genre: bourree
+    key: A minor
   - ordinal: 10
     title: Gigue
     genre: gigue
@@ -10401,6 +10402,7 @@
   - ordinal: 7
     title: Bourree II
     genre: bourree
+    key: A major
   - ordinal: 8
     title: Gigue
     genre: gigue
@@ -10433,6 +10435,7 @@
   - ordinal: 7
     title: Gavotte II (La Musette)
     genre: gavotte
+    key: G major
   - ordinal: 8
     title: Gigue
     genre: gigue
@@ -10462,6 +10465,7 @@
   - ordinal: 6
     title: Menuet II
     genre: menuet
+    key: D minor
   - ordinal: 7
     title: Gigue
     genre: gigue
@@ -10491,6 +10495,7 @@
   - ordinal: 6
     title: Passepied II
     genre: passepied
+    key: E major
   - ordinal: 7
     title: Gigue
     genre: gigue
@@ -10523,6 +10528,7 @@
   - ordinal: 7
     title: Gavotte II (Musette)
     genre: gavotte
+    key: D major
   - ordinal: 8
     title: Gigue
     genre: gigue

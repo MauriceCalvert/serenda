@@ -12,12 +12,15 @@ That is the same unreliability the retired `InferPitch` had.
 
 Since 2026-08-01 there is a THIRD field, `vMovement.key` with `key_authority` beside it
 (finding 0241) -- the catalogue-first ranking `metre_authority` already gives the metre.
-This module still reads `tWork.work_key`, deliberately: across the single-movement works
-the degree layer covers, the two agree by construction, so repointing would change no
-value while moving a Tier-1 read onto a field one release old. `key` IS the better source
-for a DIVIDED work, where the catalogue states a key per movement and `work_key` can only
-offer the work's -- which is the approximation `home_key` makes below. Repoint when the
-degree layer is extended past single-movement works, not before.
+REPOINTED 2026-10-08 (dcml_programme.md S2): where `key_authority` is `catalogue`, the home key
+is that movement's own catalogue key; otherwise it is still `tWork.work_key`. The work key was an
+approximation for a DIVIDED work, whose movements need not share its key, and this docstring
+named the condition for retiring it -- the layers it feeds reaching past single-movement works.
+They had: Tier 2 anchors every movement's opening key area on `home_key`. The DCML expert scores
+measured the cost -- the six English-suite second dances (806/9 Bourree II in A minor, 809/6
+Menuet II in D minor, ...) were anchored to their SUITE's key, as were 13 preferred movements
+whose catalogue record states another (1001/3 in B-flat major under a G-minor sonata, 1007/6
+Menuet II in G minor under a G-major suite).
 
 Coverage, measured on the built corpus: 1019 of 1226 movements (83.1%) carry a clean
 major/minor catalogue key; 200 carry none; 7 are ambiguous (`E major / C major`). The
@@ -32,6 +35,7 @@ import re
 import sqlite3
 
 from common.constants import KEY_PC
+from corpus.tools.canonical.canonical_constants import KEY_AUTHORITY_CATALOGUE
 
 _SHARP = "\u266f"     # MUSIC SHARP SIGN, as engraved in the catalogue (L019: escape,
 _FLAT = "\u266d"      #   never the literal glyph -- code stays ASCII)
@@ -65,8 +69,10 @@ def home_key(conn: sqlite3.Connection, movement: int) -> tuple[int, str] | None:
     unambiguously. The caller withholds the degree layer rather than substituting C major.
     """
     row = conn.execute(
-        "SELECT w.work_key FROM vMovement m JOIN tWork w ON w.ID = m.work "
+        "SELECT w.work_key, m.key, m.key_authority FROM vMovement m JOIN tWork w ON w.ID = m.work "
         "WHERE m.ID = :movement", {"movement": movement}).fetchone()
     assert row is not None, (
         f"movement {movement}: no vMovement row, so no work to take a key from.")
-    return parse_key(row[0])
+    work_key, key, authority = row
+    own = parse_key(key) if authority == KEY_AUTHORITY_CATALOGUE else None
+    return own if own is not None else parse_key(work_key)

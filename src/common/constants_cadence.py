@@ -127,8 +127,9 @@ CADENCE_TYPES: frozenset[str] = frozenset({"PAC", "IAC", "DC", "HC", "PHRYGIAN"}
 # (Moved from `analysis.harmony.cadence_mine`, where the mine reads it, because the planner's W3
 # seam-grade table reads it too and may not import `analysis` (A009). Named CORPUS_ because
 # CADENCE_TYPES above is a DIFFERENT closed set -- the types a CadenceSpec renders, spelt apart.)
+# `evaded` (DCML's EC) is named only by an expert score's labels (dcml_programme.md S2).
 CORPUS_CADENCE_TYPES: tuple[str, ...] = (
-    "PAC", "IAC", "HC", "Phrygian", "deceptive", "plagal", "unknown",
+    "PAC", "IAC", "HC", "Phrygian", "deceptive", "evaded", "plagal", "unknown",
 )
 CADENCE_SUSPENSION_TYPES: frozenset[str] = frozenset({"4-3", "7-6", "9-8"})
 

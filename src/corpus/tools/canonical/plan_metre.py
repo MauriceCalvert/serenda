@@ -191,9 +191,16 @@ def plan_metre(*, time_sigs: tuple[TimeSigRow, ...], key_sigs: tuple[KeySigRow, 
     real = [r for r in time_sigs if r.num >= METRE_MIN_NUMERATOR]
     keys = [k for k in key_sigs if not k.key.startswith(_KEY_RESET) or k.at_tick <= tick_lo]
     key_row = _in_force(keys, tick_lo=tick_lo)
-    start = _in_force(real, tick_lo=tick_lo)
+    # The movement's metre is the one in force at its NOTATED ORIGIN (dcml_programme.md S3,
+    # 2026-10-08), which lies AFTER the window start wherever `music_origin` skipped a leading bar
+    # that sounds nothing. Read at the window start instead, a file stating only an anacrusis
+    # marker there carried no metre at all (14 preferred movements), and one stating a
+    # sequencer's default 4/4 ahead of its real metre carried 4/4 as its header (BWV 78/1,
+    # 248/4, 1060/2, 661/1). Where the origin is at or before the window start, nothing moves.
+    anchor = max(tick_lo, origin)
+    start = _in_force(real, tick_lo=anchor)
     inside = sorted({(r.at_tick, r.num, r.den) for r in real
-                     if tick_lo < r.at_tick < tick_hi})
+                     if anchor < r.at_tick < tick_hi})
     changes: list[tuple[int, int, int]] = []
     current = (start.num, start.den) if start is not None else None
     for at_tick, num, den in inside:

@@ -49,6 +49,9 @@ _TABLE: str = "interior_cadence.yaml"
 _GRADE_OF_TYPE: dict[str, str] = {
     "PAC": "approach", "IAC": "light", "plagal": "light",
     "HC": "dwell", "Phrygian": "dwell", "deceptive": "deceptive",
+    # An EVADED close (DCML's EC, only an expert score names one) withholds its arrival as the
+    # deceptive close does: the same grade.
+    "evaded": "deceptive",
 }
 _FLOOR: dict[str, int] = {"light": 1}     # an empty station: the ruled floor, the plain pivot
 # What an imitative EPISODE seam stamps of each drawn grade (D7): the arrival is an entry's tonic

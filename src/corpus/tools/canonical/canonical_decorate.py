@@ -46,7 +46,7 @@ DECORATE_PASS = "decorate"
 # was not about their values: it was that a DB decorated at 1.0.0 carried views that no longer
 # answered the questions `decorate_read` asks, and the version is what makes that a REPORTED
 # staleness rather than a "no such column" surprise at the first read.
-DECORATE_VERSION = "2.0.0"
+DECORATE_VERSION = "2.1.0"   # 2.1: home key is the movement's own catalogue key (dcml_programme.md S2)
 
 
 def decorate_all(conn: sqlite3.Connection, *, ran_at: str) -> int:

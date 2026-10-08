@@ -15,10 +15,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 UNKNOWN = "unknown"
-_STRENGTH = {"PAC": 5, "IAC": 4, "plagal": 3, "deceptive": 3, "HC": 2, "Phrygian": 2,
-             UNKNOWN: 0}
+# `evaded` -- an authentic close that sets up its arrival and withholds it (DCML's EC) -- is
+# never CLASSIFIED here: only an expert score's labels name it (interpret_score_labels,
+# dcml_programme.md S2). Its strength is the deceptive close's, the other interrupted authentic.
+_STRENGTH = {"PAC": 5, "IAC": 4, "plagal": 3, "deceptive": 3, "evaded": 3, "HC": 2,
+             "Phrygian": 2, UNKNOWN: 0}
 TYPES: frozenset[str] = frozenset(_STRENGTH)   # the vocabulary, from the strength table
-_CONF = {"PAC": 0.9, "IAC": 0.75, "plagal": 0.6, "deceptive": 0.55, "HC": 0.6,
+_CONF = {"PAC": 0.9, "IAC": 0.75, "plagal": 0.6, "deceptive": 0.55, "evaded": 0.55, "HC": 0.6,
          "Phrygian": 0.6, UNKNOWN: 0.0}
 
 

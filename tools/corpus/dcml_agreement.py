@@ -36,9 +36,12 @@ _DCML_TRIAD: dict[str, str] = {
     "o7": "o", "%7": "o", "+7": "+", "+M7": "+", "It": "aug6", "Ger": "aug6", "Fr": "aug6"}
 _OUR_QUALITY: dict[str, tuple[str, str]] = {          # ours -> (DCML chord_type, triad family)
     "major": ("M", "M"), "minor": ("m", "m"), "diminished": ("o", "o"), "dom7": ("Mm7", "M"),
-    "major7": ("MM7", "M"), "minor7": ("mm7", "m"), "halfdim7": ("%7", "o"), "dim7": ("o7", "o")}
+    "major7": ("MM7", "M"), "minor7": ("mm7", "m"), "halfdim7": ("%7", "o"), "dim7": ("o7", "o"),
+    # the identifier's augmented template, and the qualities only an expert names (R4)
+    "augmented": ("+", "+"), "minmaj7": ("mM7", "m"), "augmaj7": ("+M7", "+"),
+    "italian6": ("It", "aug6")}
 OUR_CADENCE: dict[str, str] = {
-    "PAC": "PAC", "IAC": "IAC", "HC": "HC", "Phrygian": "HC", "deceptive": "DC", "plagal": "PC",
+    "PAC": "PAC", "IAC": "IAC", "HC": "HC", "Phrygian": "HC", "deceptive": "DC", "evaded": "EC", "plagal": "PC",
     "unknown": "?"}
 CONFIDENCE_BANDS: tuple[tuple[str, float], ...] = (
     ("<0.5", 0.5), ("0.5-0.75", 0.75), ("0.75-1", 1.0), ("=1", float("inf")))

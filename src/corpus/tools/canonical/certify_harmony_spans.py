@@ -10,6 +10,11 @@ reject, and the reject fixture for four of them IS the retired build -- median s
 sixteenth, 8.37 spans/bar on BWV 846/1, 43.6% of rows on the bare-dyad 0.667 signature,
 nothing withheld). A DB interpreted by the old pass does not certify under this gate; re-run
 `canonical_interpret` over it.
+
+The beat floor and the root coalescence govern the IDENTIFIER, so they read only its rows: a
+movement whose harmony is TRANSCRIBED from an expert score (method `dcml`, dcml_programme.md S2,
+ruling R3) names chords where the annotator heard them -- a passing chord inside a beat, an
+inversion change on one root -- and neither is the defect these gates exist to catch.
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ from fractions import Fraction
 from corpus.tools.canonical.certify_types import INTERPRETATION_INVARIANT, Violation
 from corpus.tools.canonical.decorate_rows import movement_metre
 from corpus.tools.canonical.interpret_read import notes
+from corpus.tools.canonical.interpret_score_labels import METHOD as SCORE_METHOD
 from corpus.tools.canonical.interpret_windows import beat_windows
 from corpus.tools.canonical.quantise_rebar import bar_and_beat
 
@@ -75,7 +81,8 @@ def _check_span_beat_floor(conn: sqlite3.Connection) -> list[Violation]:
     was bypassed."""
     found = []
     for movement, shortest, spans in conn.execute(
-            "SELECT movement, MIN(span), COUNT(*) FROM tHarmony GROUP BY movement"):
+            "SELECT movement, MIN(span), COUNT(*) FROM tHarmony WHERE method <> ? GROUP BY movement",
+            (SCORE_METHOD,)):
         metre = movement_metre(conn, int(movement))
         if not metre.usable:
             found.append(Violation(invariant=INTERPRETATION_INVARIANT,
@@ -107,8 +114,8 @@ def _check_root_runs_coalesced(conn: sqlite3.Connection) -> list[Violation]:
     found = []
     for movement, pairs in conn.execute(
             "SELECT movement, COUNT(*) FROM (SELECT movement, root_pc, LAG(root_pc) OVER "
-            "(PARTITION BY movement ORDER BY onset) AS prev FROM tHarmony) "
-            "WHERE root_pc = prev GROUP BY movement"):
+            "(PARTITION BY movement ORDER BY onset) AS prev FROM tHarmony WHERE method <> ?) "
+            "WHERE root_pc = prev GROUP BY movement", (SCORE_METHOD,)):
         found.append(Violation(invariant=INTERPRETATION_INVARIANT,
                                subject=f"movement {movement}", message=(
             f"holds {pairs} adjacent chord-span pair(s) sharing one root. Spans coalesce on "

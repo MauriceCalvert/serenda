@@ -26,6 +26,7 @@ from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
 from corpus.tools.canonical.file_writer import write_file, write_reject
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.score_annotation_load import write_score_facts
 from corpus.tools.canonical.source_identity import (SourceIdentity, assert_roster_real,
                                                     reidentify)
 from corpus.tools.canonical.source_names import (MovementRules, SourceName,
@@ -37,7 +38,7 @@ from corpus.tools.canonical.work_identify import (catalogue_movements,
 logger = logging.getLogger("load_pass")
 
 LOAD_PASS = "load"
-LOAD_VERSION = "2.1.0"          # 2.x: the merged pass (E17); 2.1: the DCML score family
+LOAD_VERSION = "2.3.0"          # 2.x: the merged pass (E17); 2.1: the DCML score family; 2.2: its annotations; 2.3: metre at the origin
 
 _BWV_STYLE = re.compile(r"^bwv\d", re.IGNORECASE)
 _FOREIGN_MINTED = ("Wq", "H", "F")
@@ -150,9 +151,18 @@ def load_paths(conn: sqlite3.Connection, *, sources: dict[str, str], ran_at: str
 
 def _write(conn: sqlite3.Connection, *, plan: FilePlan, parse, imported: str,
            derivation: int, roster: dict[str, int]) -> None:
-    write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
-               midi_format=parse.midi_format, imported=imported,
-               derivation=derivation, instruments=roster)
+    file_id = write_file(conn, plan=plan, sha256=parse.sha256, ppq=parse.ppq,
+                         midi_format=parse.midi_format, imported=imported,
+                         derivation=derivation, instruments=roster)
+    if plan.source != FILE_SOURCE_DCML:
+        return
+    # A DCML score's annotations are facts of its file (dcml_programme.md S2); the file is one
+    # movement, its ordinal stated by its name, so they belong to that movement whole.
+    movements = [int(r[0]) for r in conn.execute("SELECT ID FROM tMovement WHERE file = ?",
+                                                 (file_id,))]
+    assert len(movements) == 1, (
+        f"{plan.path}: a DCML source is one movement, but it planned {len(movements)}")
+    write_score_facts(conn, movement_id=movements[0], parse=parse)
 
 
 def _report(conn: sqlite3.Connection, *, derivation: int, rejects: tuple[str, ...],

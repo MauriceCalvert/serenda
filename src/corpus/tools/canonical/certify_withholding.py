@@ -12,7 +12,7 @@ import sqlite3
 
 from corpus.tools.canonical.certify_types import (DECORATION_INVARIANT,
                                                   Violation, scalar)
-from corpus.tools.canonical.decorate_key import parse_key
+from corpus.tools.canonical.decorate_key import home_key
 
 
 # `mel_interval` is the interval to the next note IN THE STREAM, so it is absent exactly on
@@ -84,12 +84,12 @@ def _check_metric_withholding(conn: sqlite3.Connection) -> list[Violation]:
 def _check_degree_withholding(conn: sqlite3.Connection) -> list[Violation]:
     """The degree layer is withheld EXACTLY where the catalogue states no clean key.
 
-    The reason is read back through the pass's own predicate (`parse_key` over
-    `tWork.work_key`): what is being verified is not the parse but that the withholding
-    honoured it. A guessed tonic mislabels every degree in the movement, and a degree layer
-    silently present on a keyless work is exactly what that looks like."""
-    keyed = {int(m): parse_key(k) is not None for m, k in conn.execute(
-        "SELECT m.ID, w.work_key FROM vMovement m JOIN tWork w ON w.ID = m.work")}
+    The reason is read back through the pass's own predicate (`home_key`: the movement's own
+    catalogue key, else its work's): what is being verified is not the parse but that the
+    withholding honoured it. A guessed tonic mislabels every degree in the movement, and a degree
+    layer silently present on a keyless work is exactly what that looks like."""
+    keyed = {int(m): home_key(conn, int(m)) is not None
+             for (m,) in conn.execute("SELECT ID FROM vMovement").fetchall()}
     found: list[Violation] = []
     for movement, notes, degrees, inflections in conn.execute(
             "SELECT movement, COUNT(*), COUNT(degree), COUNT(inflection) "

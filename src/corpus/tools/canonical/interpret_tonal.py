@@ -30,7 +30,8 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from corpus.tools.canonical import interpret_chords, interpret_harmony, interpret_read
+from corpus.tools.canonical import (interpret_chords, interpret_harmony, interpret_read,
+                                    interpret_score_labels)
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
 from corpus.tools.canonical.decorate_read import DecoNote
@@ -53,14 +54,18 @@ _HARMONY_INSERT = ("INSERT INTO tHarmony (movement, onset, span, local_key, root
 def build_key_areas(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
     """Populate `tKeyArea`; returns {'movements','areas','anchored','no_bars','no_key'}."""
     report = {"movements": 0, "areas": 0, "anchored": 0, "no_bars": 0, "no_key": 0}
+    labelled = interpret_score_labels.labelled_movements(conn)
     for ref in interpret_read.movements(conn):
         rows = interpret_read.notes(conn, ref.movement)
-        if interpret_read.bar_range(rows) is None:
+        bars = interpret_read.bar_range(rows)
+        if bars is None:
             report["no_bars"] += 1
             continue
         home = home_key(conn, ref.movement)
         report["no_key"] += int(home is None)
-        areas = _areas_for(rows, home)
+        areas = (interpret_score_labels.key_areas(
+                     interpret_score_labels.labels(conn, ref.movement), last_bar=bars[1])
+                 if ref.movement in labelled else _areas_for(rows, home))
         if not areas:
             continue
         conn.executemany(_KEYAREA_INSERT, [
@@ -90,11 +95,17 @@ def build_harmony(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
     coverage the certify gate bands per movement. `quality_ties` counts runs whose quality
     fell to declared template order because no window ever stated a third."""
     report = {"movements": 0, "spans": 0, "no_keyarea": 0, "unplaced": 0,
-              "windows": 0, "named": 0, "absorbed": 0, "quality_ties": 0}
+              "windows": 0, "named": 0, "absorbed": 0, "quality_ties": 0, "transcribed": 0}
+    labelled = interpret_score_labels.labelled_movements(conn)
     for ref in interpret_read.movements(conn):
         areas = _stored_areas(conn, ref.movement)
         if not areas:
             report["no_keyarea"] += 1
+            continue
+        if ref.movement in labelled:
+            conn.executemany(_HARMONY_INSERT, interpret_score_labels.harmony_inserts(
+                conn, ref.movement, run_date))
+            report["transcribed"] += 1
             continue
         written, unplaced, reading = _harmonise(conn, ref.movement, areas, run_date)
         report["spans"] += written

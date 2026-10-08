@@ -21,7 +21,7 @@ import logging
 import sqlite3
 
 from corpus.tools.canonical import (interpret_cadence, interpret_cadence_scan,
-                                    interpret_read, interpret_section)
+                                    interpret_read, interpret_score_labels, interpret_section)
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_read import DecoNote
 from corpus.tools.canonical.interpret_keyprofiles import key_name
@@ -38,7 +38,8 @@ _SECTION_INSERT = ("INSERT INTO tSection (movement, phase, bar_lo, bar_hi, kind,
 def build_cadences(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:
     """Populate `tCadence` + `tSection`; returns counts including every skip reason."""
     report = {"movements": 0, "cadences": 0, "interior": 0, "final_unknown": 0,
-              "sections": 0, "no_bars": 0, "no_key": 0, "no_bass": 0}
+              "sections": 0, "no_bars": 0, "no_key": 0, "no_bass": 0, "transcribed": 0}
+    labelled = interpret_score_labels.labelled_movements(conn)
     for ref in interpret_read.movements(conn):
         rows = interpret_read.notes(conn, ref.movement)
         span = interpret_read.bar_range(rows)
@@ -49,7 +50,8 @@ def build_cadences(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]
         if home is None:
             report["no_key"] += 1
             continue
-        _movement(conn, ref.movement, rows, span, home, run_date, report)
+        _movement(conn, ref.movement, rows, span, home, run_date, report,
+                  transcribed=ref.movement in labelled)
     conn.commit()
     logger.info("T4 cadences: %s", report)
     return report
@@ -57,11 +59,13 @@ def build_cadences(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]
 
 def _movement(conn: sqlite3.Connection, movement: int, rows: list[DecoNote],
               span: tuple[int, int], home: tuple[str, str], run_date: str,
-              report: dict) -> None:
+              report: dict, *, transcribed: bool) -> None:
     mode, home_label = home
     areas = _areas(conn, movement)
     local = _local_degrees(conn, movement)
-    cadences, unknown = _cadence_rows(rows, mode, home_label, areas, local, movement, run_date)
+    cadences, unknown = (_transcribed_rows(conn, movement, run_date) if transcribed else
+                         _cadence_rows(rows, mode, home_label, areas, local, movement, run_date))
+    report["transcribed"] += int(transcribed)
     if cadences is None:
         report["no_bass"] += 1
         return
@@ -99,6 +103,19 @@ def _cadence_rows(rows: list[DecoNote], mode: str, home_label: str, areas: list[
                         interpret_cadence.make(arrival.bar, arrival.onset, itype, False),
                         _area_key(arrival.bar, areas, home_label), run_date))
     return out, int(ctype == interpret_cadence.UNKNOWN)
+
+
+def _transcribed_rows(conn: sqlite3.Connection, movement: int,
+                      run_date: str) -> tuple[list[tuple], int]:
+    """An expert score's cadences (`interpret_score_labels`, dcml_programme.md S2), at the
+    strength the type carries and the transcription's confidence."""
+    out = []
+    for bar, onset, ctype, key, is_final in interpret_score_labels.cadence_rows(
+            interpret_score_labels.labels(conn, movement)):
+        cadence = interpret_cadence.make(bar, onset, ctype, bool(is_final))
+        out.append((movement, bar, onset, ctype, cadence.strength, is_final, key,
+                    interpret_score_labels.METHOD, interpret_score_labels.CONFIDENCE, run_date))
+    return out, 0
 
 
 def _row(movement: int, cadence: interpret_cadence.Cadence, key: str,

@@ -40,7 +40,8 @@ def _corpus(path: Path, work_key: str | None = "G major") -> str:
         CREATE TABLE tWork (ID INTEGER PRIMARY KEY, work_key TEXT);
         CREATE TABLE tFile (ID INTEGER PRIMARY KEY, work INT, ppq INT);
         CREATE TABLE tMovement (ID INTEGER PRIMARY KEY, file INT, ordinal INT,
-            time_num INT, time_den INT, origin_tick INT NOT NULL DEFAULT 0);
+            time_num INT, time_den INT, origin_tick INT NOT NULL DEFAULT 0,
+            key TEXT, key_authority TEXT NOT NULL DEFAULT 'none');
         CREATE TABLE tMovementMetre (movement INT, at_tick INT, num INT, den INT);
         CREATE TABLE tActuator (ID INTEGER PRIMARY KEY, movement INT, ordinal INT);
         CREATE TABLE tNote (ID INTEGER PRIMARY KEY, actuator INT, midiNote INT,
@@ -51,8 +52,8 @@ def _corpus(path: Path, work_key: str | None = "G major") -> str:
         INSERT INTO tMovement (ID, file, ordinal, time_num, time_den)
             VALUES (1, 7, 1, 4, 4);
         INSERT INTO tActuator VALUES (1, 1, 1), (2, 1, 2);
-        CREATE VIEW vMovement AS SELECT m.ID AS ID, f.work AS work
-            FROM tMovement m JOIN tFile f ON f.ID = m.file;
+        CREATE VIEW vMovement AS SELECT m.ID AS ID, f.work AS work, m.key AS key,
+            m.key_authority AS key_authority FROM tMovement m JOIN tFile f ON f.ID = m.file;
     """)
     conn.execute("INSERT INTO tWork VALUES (1, ?)", (work_key,))
     # Offset mirrors rawOffset here: these fixtures are already on the grid, so the

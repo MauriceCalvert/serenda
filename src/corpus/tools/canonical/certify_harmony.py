@@ -13,8 +13,9 @@ from __future__ import annotations
 import sqlite3
 
 from corpus.tools.canonical.certify_types import INTERPRETATION_INVARIANT, Violation
-from corpus.tools.canonical.decorate_key import parse_key
+from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
+from corpus.tools.canonical.interpret_keyprofiles import key_name
 from corpus.tools.canonical.interpret_chords import chord_pcs
 
 
@@ -25,14 +26,14 @@ def _check_home_anchor(conn: sqlite3.Connection) -> list[Violation]:
             "SELECT m.ID, w.work_key, "
             "(SELECT k.key FROM tKeyArea k WHERE k.movement = m.ID ORDER BY k.bar_lo LIMIT 1), "
             "(SELECT k.mode FROM tKeyArea k WHERE k.movement = m.ID ORDER BY k.bar_lo LIMIT 1) "
-            "FROM vMovement m JOIN tWork w ON w.ID = m.work"):
-        catalogue = parse_key(work_key)
+            "FROM vMovement m JOIN tWork w ON w.ID = m.work").fetchall():
+        catalogue = home_key(conn, int(movement))   # the movement's own catalogue key, else the work's
         if catalogue is None or key is None:
             continue                     # no catalogue key, or the layer was withheld: both legal
         if name_to_pc(str(key).split()[0]) != catalogue[0] or str(mode) != catalogue[1]:
             found.append(Violation(invariant=INTERPRETATION_INVARIANT, subject=f"movement {movement}",
                                    message=(
-                f"opens in key area {key!r} but its catalogue key is {work_key!r}. The home key "
+                f"opens in key area {key!r} but its catalogue key is {key_name(*catalogue)!r}. The home key "
                 f"is TAKEN from the catalogue, not detected (operator ruling 2026-07-22), so a "
                 f"disagreement means the anchoring did not run -- the detector is grading "
                 f"itself")))

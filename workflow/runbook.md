@@ -69,6 +69,16 @@ Certify is the mandatory final gate and runs on every invocation.
 tools\corpus\build_canonical.cmd E:\Music\midi\Bach
 ```
 
+**A third root: the DCML scores** (dcml_programme.md S1, 2026-10-08). The build's optional
+second argument (default `d:\downloads\serenda\sources\dcml\canonical`) is the folder of
+expert-annotated scores transcribed to MIDI; selection prefers them over every played file of
+the same movement (BWV 806-817, 1013). It lies OUTSIDE the repository (CC BY-NC-SA 4.0) and is
+written, deterministically, from the DCML corpora before the first build on a machine:
+
+```bash
+.venv\Scripts\python.exe tools\corpus\dcml_to_midi.py --dcml d:\downloads\DCML --out d:\downloads\serenda\sources\dcml
+```
+
 **Two source roots** (violin_prelude.md §5.4, operator ruling 2026-09-23). The argument is the
 PLAYED roster; the second root is the checkout's own **`corpus\sources\bach\`**, which is
 COMMITTED (tracked in git, in every checkout) and is the source of truth for BWV 1001-1012 —

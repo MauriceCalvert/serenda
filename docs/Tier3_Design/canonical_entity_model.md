@@ -154,6 +154,15 @@ Optional facts stay **relations, not nullable columns**, per the standing ruling
 us `tNoteJunk` and `tNoteReleaseDoubt`. `tActuatorInstrument` is one: "no instrument was
 assigned" must stay distinguishable from "assigned instrument 0".
 
+A DCML **score source** (`tFile.source = 'dcml'`, dcml_programme.md S1-S2, 2026-10-08) is an
+expert-annotated edition transcribed to MIDI; its annotations are given facts of its file,
+stored as three more relations keyed by the movement: `tScoreMeasure(movement, part, mc,
+at_tick, next)` -- each written measure and the repeat map; `tScoreChord(movement, at_tick,
+seq, key_pc, key_minor, root_pc, bass_pc, chord_type, label)` -- each chord label; and
+`tScoreMark(movement, at_tick, seq, kind, value, key_pc, key_minor, label)` -- each cadence or
+phrase mark. A file of any other family has none. Tier 2 TRANSCRIBES them (method `dcml`)
+where they exist and infers everywhere else.
+
 ---
 
 ## 3. The loader's contract

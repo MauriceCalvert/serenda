@@ -71,7 +71,7 @@ INTERPRET_PASS = "interpret"
 # and an under-determined window is WITHHELD. tHarmony moves wholesale (BWV 846/1: 8.37
 # spans/bar -> ~1/bar) and every T3 role judged against it moves with it -- the labels'
 # largest deliberate migration since the layer existed, which is what the major bump marks.
-INTERPRET_VERSION = "3.0.0"
+INTERPRET_VERSION = "3.1.0"   # 3.1: an expert score's labels transcribed (dcml_programme.md S2)
 
 
 def interpret_all(conn: sqlite3.Connection, *,

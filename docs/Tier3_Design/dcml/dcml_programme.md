@@ -100,22 +100,38 @@ DCML files; 813/5 is omitted (DCML holds Menuet I only).
 other movement's preferred source unchanged.
 
 **S2 — expert labels as the Tier-2 authority where they exist.** The load pass stores a DCML file's annotations as
-GIVEN facts in two new relations (`score_annotation_load`): `tScoreMeasure` (each written measure's tick and its
-`next` — the repeat map) and `tScoreLabel` (each label: local key, root, bass, DCML type, cadence, phrase mark, the
-label as written). The interpret pass, per movement, TRANSCRIBES them instead of inferring
+GIVEN facts in three new relations (`score_annotation_load`): `tScoreMeasure` (each written measure's tick and its
+`next` — the repeat map), `tScoreChord` (each chord label: local key, root, bass, DCML type, the label as written)
+and `tScoreMark` (each cadence or phrase mark, with its local key). The interpret pass, per movement, TRANSCRIBES them instead of inferring
 (`interpret_score_labels`): `tKeyArea` from runs of one local key, `tHarmony` from chord labels (consecutive
 identical chords merged), `tCadence` from cadence labels (DC → `deceptive`, PC → `plagal`, EC → a new type
 `evaded`, the last one final), all with method `dcml` and confidence 1. `tSection` and `tNoteRole` are still
 derived, over the expert layers. Same pass, same run_date (inv 14's snapshot holds). Certify learns `dcml` per rule
 (§7 R3): the beat-floor and root-coalescence span checks govern the beat-window identifier and skip `dcml` rows.
-Phrase marks stay a column of `tScoreLabel` (no separate `tPhrase`).
+Phrase marks are rows of `tScoreMark` (no separate `tPhrase`); the given facts are relations without nullable
+columns (`tScoreChord`, `tScoreMark`), the corpus's standing rule for optional facts — a cadence may stand on a
+label of its own (`|PAC`, 10 cases), so a mark carries its own local key.
+*Found by the first S2 rehearsal (certify inv 14, 6 violations):* the home key was the WORK's for every movement
+(`decorate_key.home_key` read `tWork.work_key`), so the English suites' second dances, written in their suite's
+parallel or relative key, were anchored to the suite's tonic -- and so, in today's corpus, are 13 preferred
+movements whose catalogue record states a key of their own (1001/3 in B-flat under G minor, 1007/6 Menuet II in G
+minor under G major, ...). *Fixed at source:* the home key is the movement's own catalogue key where the catalogue
+states one (`tMovement.key`, authority `catalogue`), else the work's -- the repoint `decorate_key`'s own docstring
+named the condition for; the six second dances gained their movement keys in `bach_catalogue.yaml`, read from the
+scores. Certify's anchor and degree-withholding checks read the same `home_key` (A007). decorate 2.1.0.
 *Prediction:* agreement on 806-817 reads 100% by construction; every movement without DCML labels byte-identical.
 
-**S3 — the metre fix** (Tier 1, `plan_metre`): a numerator-1 marker at the origin is a pickup, and the first real
-signature after it is the movement's metre; a sequencer's short bar before a repeat is a pickup/elision, not a metre
-change. *Prediction:* `metre_authority='none'` falls from 81 to the movements that truly state nothing; DCML-covered
-ones are already fixed by S1, so the gain is measured on the other ~54. Full rebuild; every id re-stamped
-(2026-09-29 procedure).
+**S3 — the metre fix** (Tier 1, `plan_metre`). *Measured 2026-10-08 on main's corpus:* outside the DCML works, 54
+preferred movements carry no metre; 40 state a real signature after the window start; 14 of those state it exactly
+AT the notated origin (`music_origin` has skipped an empty anacrusis or count-in bar), and 25 a genuine short pickup
+before it. Separately, 4 preferred movements carry a sequencer's default 4/4 as their header while their real metre
+starts at the origin (BWV 78/1 3/4, 248/4 3/8, 1060/2 12/8, 661/1 2/4) -- their bar grid is right, their header wrong.
+*The rule built:* a movement's metre is the one in force at its NOTATED ORIGIN, not at its window start. It fixes the
+14 and the 4. *Deferred, with reason:* the 25 genuine pickups need an origin a pickup BEFORE tick 0, which breaches
+`origin_tick >= 0` (schema CHECK and certify inv 11) -- an entity-model invariant changed for cantata, passion and
+orchestral-suite movements that no mining slice reads; recorded, not attempted.
+*Prediction:* 14 movements gain a metre (and bars, and every tonal layer); 4 headers change; every other movement
+byte-identical.
 
 **S4 — inference corrections, judged against DCML.** Key areas: a new area must persist (hysteresis / minimum span)
 and a one-bar excursion is a tonicisation, not a modulation. Cadences: classify interior arrivals in the LOCAL mode;
@@ -135,7 +151,10 @@ order, each live artefact a hard stop: compose a few seeds before/after per affe
 **S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
 Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard
 #0200), composer Scarlatti, catalogue `K`, from the 69 DCML sonatas only, Tier 2 from the expert labels (S2), our
-inference runnable beside it for S4's held-out test. Readers: `build_samples` takes the canonical path on its own
+inference runnable beside it for S4's held-out test. Its catalogue is `docs/Tier6_Reference/scarlatti_catalogue.yaml`,
+written by `tools/corpus/dcml_catalogue.py` from DCML's metadata (facts only: number, title, key, metre, date). The
+build takes a PROFILE -- catalogue, exclusions and roots as parameters, Bach's the default -- so one chain builds both
+databases; Scarlatti's has no played and no committed root, only its DCML root. Readers: `build_samples` takes the canonical path on its own
 (`vMovement`); `subject_geometry.yaml` stays frozen (already irreproducible: 80 of its 121 Scarlatti subjects come
 from pieces the current DB does not hold) and says so. ~20 doc sentences describing Scarlatti as legacy MIDI are
 rewritten in the same commit (list in the S7 record).

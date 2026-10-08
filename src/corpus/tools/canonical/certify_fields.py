@@ -30,15 +30,17 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 
+from corpus.tools.canonical.canonical_constants import FILE_SOURCE_DCML
 from corpus.tools.canonical.certify_types import Violation
 from corpus.tools.canonical.decorate_schema import DECO_TABLES, present_tables
 from corpus.tools.canonical.interpret_cadence import TYPES as _CADENCE_TYPES
-from corpus.tools.canonical.interpret_chords import QUALITIES as _CHORD_QUALITIES
+from theory.chord_spelling import CORPUS_QUALITIES as _CHORD_QUALITIES
 from corpus.tools.canonical.interpret_class import (FORM_VOCABULARY, IDIOM_VOCABULARY,
                                                     TEXTURE_VOCABULARY)
 from corpus.tools.canonical.interpret_chords import FUNCTIONS as _FUNCTIONS
 from corpus.tools.canonical.interpret_nct import ROLES as _ROLES
 from corpus.tools.canonical.interpret_schema import INTERPRET_TABLES
+from corpus.tools.canonical.interpret_score_labels import METHOD as SCORE_METHOD
 from corpus.tools.canonical.interpret_schema import present_tables as interpret_present
 from corpus.tools.canonical.interpret_theme import MOVEMENT_ROLES as _MOVEMENT_ROLES
 from corpus.tools.canonical.interpret_theme import THEME_ROLES as _THEME_ROLES
@@ -79,6 +81,10 @@ NOT EXISTS (SELECT 1 FROM tNote n2 JOIN tActuator a2 ON a2.ID = n2.actuator
 """
 _UNMEASURED = "1 = 1"        # legitimately unknown: catalogue gaps, unmeasurable facts
 _TEXT_NONEMPTY = "x.\"{c}\" <> ''"
+_PITCH_CLASS = "x.\"{c}\" BETWEEN 0 AND 11"
+# A score annotation lives only on a movement whose file is a DCML score (dcml_programme.md S2).
+_DCML_MOVEMENT = ("EXISTS (SELECT 1 FROM tMovement m JOIN tFile f ON f.ID = m.file "
+                  f"WHERE m.ID = x.movement AND f.source = '{FILE_SOURCE_DCML}')")
 
 # The movement's NOTATED start in FILE ticks (#0225), and -- the half this rule was missing
 # -- proof that quantise actually MEASURED FROM IT.
@@ -332,6 +338,31 @@ RULES: tuple[FieldRule, ...] = (
     _r("tNoteReleaseDoubt", "note",
        domain="EXISTS (SELECT 1 FROM tNote n WHERE n.ID = x.note)"),
     _r("tNoteReleaseDoubt", "doubt", domain=_TEXT_NONEMPTY.format(c="doubt")),
+
+    # ---- a DCML score source's annotations (dcml_programme.md S2): given facts of the file,
+    # only ever on a movement whose file is in the DCML family.
+    _r("tScoreMeasure", "movement", domain=_DCML_MOVEMENT),
+    _r("tScoreMeasure", "part", domain="x.part >= 1"),
+    _r("tScoreMeasure", "mc", domain="x.mc >= 1"),
+    _r("tScoreMeasure", "at_tick", domain="x.at_tick >= 0"),
+    _r("tScoreMeasure", "next", domain=_TEXT_NONEMPTY.format(c="next")),
+    _r("tScoreChord", "movement", domain=_DCML_MOVEMENT),
+    _r("tScoreChord", "at_tick", domain="x.at_tick >= 0"),
+    _r("tScoreChord", "seq", domain="x.seq >= 0"),
+    _r("tScoreChord", "key_pc", domain=_PITCH_CLASS.format(c="key_pc")),
+    _r("tScoreChord", "key_minor", domain="x.key_minor IN (0,1)"),
+    _r("tScoreChord", "root_pc", domain=_PITCH_CLASS.format(c="root_pc")),
+    _r("tScoreChord", "bass_pc", domain=_PITCH_CLASS.format(c="bass_pc")),
+    _r("tScoreChord", "chord_type", domain=_TEXT_NONEMPTY.format(c="chord_type")),
+    _r("tScoreChord", "label", domain=_TEXT_NONEMPTY.format(c="label")),
+    _r("tScoreMark", "movement", domain=_DCML_MOVEMENT),
+    _r("tScoreMark", "at_tick", domain="x.at_tick >= 0"),
+    _r("tScoreMark", "seq", domain="x.seq >= 0"),
+    _r("tScoreMark", "kind", domain="x.kind IN ('cadence', 'phrase')"),
+    _r("tScoreMark", "value", domain=_TEXT_NONEMPTY.format(c="value")),
+    _r("tScoreMark", "key_pc", domain=_PITCH_CLASS.format(c="key_pc")),
+    _r("tScoreMark", "key_minor", domain="x.key_minor IN (0,1)"),
+    _r("tScoreMark", "label", domain=_TEXT_NONEMPTY.format(c="label")),
 )
 
 # ---- the decoration layer (phase 8) ------------------------------------------------
@@ -505,7 +536,8 @@ INTERPRET_RULES: tuple[FieldRule, ...] = (
     _r("tKeyArea", "bar_hi", domain="x.bar_hi >= 1"),
     _r("tKeyArea", "key", domain=_NONEMPTY.format(c="key")),
     _r("tKeyArea", "mode", domain=_in("mode", ("major", "minor"))),
-    _r("tKeyArea", "method", domain=_in("method", ("detected", "anchored"))),
+    # `dcml`: transcribed from an expert score's labels (dcml_programme.md S2, ruling R3).
+    _r("tKeyArea", "method", domain=_in("method", ("detected", "anchored", SCORE_METHOD))),
     _r("tKeyArea", "confidence", domain="x.confidence >= 0"),
     _r("tKeyArea", "run_date", domain=_NONEMPTY.format(c="run_date")),
     # ---- T2 harmony

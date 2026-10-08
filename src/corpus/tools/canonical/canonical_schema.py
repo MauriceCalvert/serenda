@@ -29,6 +29,10 @@ to:
                          start is on tMovement itself.
   tNoteJunk           -- a note that should not sound.
   tNoteReleaseDoubt   -- a real note whose GATE is unreliable.
+  tScoreMeasure       -- a DCML score source's written measures and repeat map
+  tScoreChord            (dcml_programme.md S2): GIVEN facts of the file, as its notes are,
+  tScoreMark             stored by `score_annotation_load` and transcribed into Tier 2 by
+                         `interpret_score_labels`. A file outside the DCML family has none.
 
 The last two were 99.89% and 99.54% NULL as columns. Their old companion CHECK
 (never both) cannot be a CHECK across two tables, so certify gates it; every other
@@ -261,6 +265,45 @@ CREATE TABLE tNoteReleaseDoubt (
     note  INTEGER PRIMARY KEY REFERENCES tNote(ID),
     doubt TEXT    NOT NULL,
     CHECK (doubt <> '')
+) STRICT;
+
+CREATE TABLE tScoreMeasure (
+    movement INTEGER NOT NULL REFERENCES tMovement(ID),
+    part     INTEGER NOT NULL,
+    mc       INTEGER NOT NULL,
+    at_tick  INTEGER NOT NULL,
+    next     TEXT    NOT NULL,
+    PRIMARY KEY (movement, part, mc),
+    CHECK (part >= 1 AND mc >= 1 AND next <> '')
+) STRICT;
+
+CREATE TABLE tScoreChord (
+    movement   INTEGER NOT NULL REFERENCES tMovement(ID),
+    at_tick    INTEGER NOT NULL,
+    seq        INTEGER NOT NULL,
+    key_pc     INTEGER NOT NULL,
+    key_minor  INTEGER NOT NULL,
+    root_pc    INTEGER NOT NULL,
+    bass_pc    INTEGER NOT NULL,
+    chord_type TEXT    NOT NULL,
+    label      TEXT    NOT NULL,
+    PRIMARY KEY (movement, at_tick, seq),
+    CHECK (key_pc BETWEEN 0 AND 11 AND key_minor IN (0, 1)),
+    CHECK (root_pc BETWEEN 0 AND 11 AND bass_pc BETWEEN 0 AND 11)
+) STRICT;
+
+CREATE TABLE tScoreMark (
+    movement  INTEGER NOT NULL REFERENCES tMovement(ID),
+    at_tick   INTEGER NOT NULL,
+    seq       INTEGER NOT NULL,
+    kind      TEXT    NOT NULL,
+    value     TEXT    NOT NULL,
+    key_pc    INTEGER NOT NULL,
+    key_minor INTEGER NOT NULL,
+    label     TEXT    NOT NULL,
+    PRIMARY KEY (movement, at_tick, seq, kind),
+    CHECK (kind IN ('cadence', 'phrase') AND value <> ''),
+    CHECK (key_pc BETWEEN 0 AND 11 AND key_minor IN (0, 1))
 ) STRICT;
 
 CREATE INDEX iWork_catalog      ON tWork      (catalog);
