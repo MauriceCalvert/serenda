@@ -41,6 +41,8 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "dialogue",           # carrier-swap / answer
     "batterie",           # broken-octave hammering
     "sequence",           # the sectional Form's body as ONE model carried by sequence (toccata.md S6q.2)
+    "imitation",          # the sectional Form's body as the suite's next movement, an imitative slow section
+                          # (toccata/toccata_implement.md S4e)
 })
 
 # Idioms that FLOW continuously (D017): the imitative `dialogue` surface (the invention,

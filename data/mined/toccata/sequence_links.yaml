@@ -1,0 +1,75 @@
+corpus_stamp:
+  schema: canonical
+  db_label: canonical.db
+  derivations:
+  - decorate@2.0.0@2026-10-08T11:45:41
+  - inputs@1.1.0@2026-10-08T11:45:41
+  - load@2.0.0@2026-10-08T11:45:41
+  - pin@2.1.0@2026-10-08T11:45:41
+  - quantise@2.0.0@2026-10-08T11:45:41
+  - select@2.1.0@2026-10-08T11:45:41
+schema: toccata_sequence_links
+slice: toccata_fugues
+tool: tools/toccata_links.py
+mode: joint
+source: docs/Tier3_Design/toccata/toccata_implement.md S4c (the nine fugues' gaps and the sequence sections, pooled)
+by_link:
+  '2':
+    exact: 51
+    resume: 8
+    rhythm: 23
+    step: 4
+    varied: 14
+  '3':
+    exact: 22
+    exchange: 1
+    resume: 2
+    rhythm: 16
+    varied: 15
+  4+:
+    exact: 28
+    exchange: 2
+    resume: 10
+    rhythm: 19
+    step: 12
+    varied: 31
+strikes_changed:
+  1: 39
+  2: 31
+  3: 14
+join_only:
+- 27
+- 84
+after_varied:
+  kept: 29
+  restored: 4
+breaks:
+  rhythm: 35
+  end:free: 32
+  varied: 28
+  end:entry: 19
+  resume: 13
+  step: 8
+  end:range end: 4
+  exchange: 2
+  end:held: 1
+exact_runs:
+  1: 96
+  2: 35
+  3: 6
+  4: 3
+  5: 1
+  6: 1
+excursions:
+  gap 1: 15
+  gap 2: 5
+returns:
+- 5
+- 9
+returning:
+- 911/2
+- 913/4
+- 914/4
+- 915/2
+- 915/3
+return_gap_bars: 4

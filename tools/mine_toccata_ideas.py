@@ -18,6 +18,12 @@ the same doc (`toccata_variation`). Sections written:
   variation   the restatement counts pooled over the non-uniform ideas (toccata_fragments.md S6.4): windows by kind,
               steps kept, leaps changed, the unsigned class -> class changes, direction flips, and how often the
               first and the last inter-onset value change.
+  countersubject  per fugue, LOCKED (the countersubject, exact or a variant, against at least half the middle
+              entries) or NOT_KEPT (`toccata_countersubject.kept_policies`), and the locked count over the fugues
+              (toccata_implement.md S4c item 3).
+  entry_pairs per fugue and pooled, (middle entries followed at once by an entry in the same key, middle entries)
+              (`toccata_entry_pairs.pairs`; S4c item 7).
+  key_changes (key changes coming out of an episode, key changes) (`toccata_keys.episode_changes`; S4c item 4).
 
 Exit code 0 always: a measurement written to a file.
 """
@@ -35,7 +41,9 @@ from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.corpus_provenance import stamp_of, to_json
 from toccata_fragments import _MOVEMENT_SQL, Entry, _lines, _notes, _step_class
 from toccata_ideas import Template, _chosen, _cut, _sign
-from toccata_keys import _SECTION_HOME
+from toccata_countersubject import LOCKED, kept_policies
+from toccata_entry_pairs import pairs as entry_pairs
+from toccata_keys import _SECTION_HOME, episode_changes
 from toccata_t1_study import _DB
 from toccata_variation import _IDEAS, _resemblances
 
@@ -189,12 +197,19 @@ def main() -> None:
             if len(set(t.rhythm)) > 1:
                 variation_rows.append((t, [w for n, ln in lines.items()
                                            for w in _resemblances(t, ln, n, grid, ppq, last_bar or 10 ** 6)]))
+    policies: dict[str, str] = kept_policies(db)
+    paired: dict[str, tuple[int, int]] = entry_pairs(db)
     doc = {"corpus_stamp": to_json(stamp_of(db, str(args.db))), "schema": "toccata_fugue_ideas",
            "slice": "toccata_fugues", "tool": "tools/mine_toccata_ideas.py",
            "source": "docs/Tier3_Design/toccata/toccata_fragments.md S6.2 (cuts) and S6.4 (variation)",
            "heads": heads, "cells": cells,
            "sizes": {c: dict(sorted(n.items())) for c, n in sizes.items()},
-           "variation": _variation(variation_rows)}
+           "variation": _variation(variation_rows),
+           "countersubject": {"fugues": policies,
+                              "locked": [sum(1 for p in policies.values() if p == LOCKED), len(policies)]},
+           "entry_pairs": {"fugues": {k: list(v) for k, v in paired.items()},
+                           "paired": [sum(p for p, _m in paired.values()), sum(m for _p, m in paired.values())]},
+           "key_changes": {"from_episode": list(episode_changes(db))}}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(yaml.safe_dump(doc, sort_keys=False, allow_unicode=True, width=110), encoding="utf-8")
 

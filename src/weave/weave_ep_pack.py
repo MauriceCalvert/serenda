@@ -3,19 +3,21 @@ the per-term sums compared lexicographically, each term a fixed-width field of o
 the higher bits -- so adding packed vectors adds the terms, and comparing the key triples compares the vectors
 lexicographically. A packing, not a weighting: every field is wide enough for its largest episode sum, asserted.
 
-The terms, in order: COST; PREFERENCES; kin (the next run's relation to the last, summed); the memory -- NEW before
+The terms, in order: COST; PREFERENCES; the AUTHORED plan (the episode's planned varied lap and its planned return,
+toccata_implement.md S4c items 2 and 5: each bar's node that departs from them; 0 wherever the plan asks neither, so
+every other genre's order is unchanged); kin (the next run's relation to the last, summed); the memory -- NEW before
 RETURN, the plays, the recency (the first bar only); the material; prime first; the sustain and oblique complements
 (stored as 100 less the percentage, so lower is better); the planned band; the join (semitones); the landing by the
 entering part; the landing's approach leap.
 """
 from collections.abc import Sequence
 
-TERMS: tuple[str, ...] = ("cost", "prefs", "kin", "mem_new", "mem_plays", "mem_recent", "material", "inv", "sustain",
-                          "oblique", "band", "join", "land_entering", "land_move")
+TERMS: tuple[str, ...] = ("cost", "prefs", "authored", "kin", "mem_new", "mem_plays", "mem_recent", "material", "inv",
+                          "sustain", "oblique", "band", "join", "land_entering", "land_move")
 _WIDTHS: tuple[tuple[tuple[str, int], ...], ...] = (
-    (("cost", 18), ("prefs", 14), ("kin", 10), ("mem_new", 7), ("mem_plays", 14)),
-    (("mem_recent", 11), ("material", 8), ("inv", 7), ("sustain", 13), ("oblique", 13)),
-    (("band", 12), ("join", 13), ("land_entering", 7), ("land_move", 10)),
+    (("cost", 18), ("prefs", 14), ("authored", 8), ("kin", 10), ("mem_new", 7)),
+    (("mem_plays", 14), ("mem_recent", 11), ("material", 8), ("inv", 7), ("sustain", 13)),
+    (("oblique", 13), ("band", 12), ("join", 13), ("land_entering", 7), ("land_move", 10)),
 )
 _HEADROOM: int = 6              # bits above each term's largest value: room for its sum over 64 node and pair terms
 Packed = tuple[int, int, int]

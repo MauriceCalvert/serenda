@@ -1,0 +1,49 @@
+"""A varied statement's candidate stream (`weave.weaver_station.statement_candidates`; toccata_implement.md S4c item 0
+and its remedy (a)): the best-ranked variants that pass the complex's own screen (`level_feasible`), at most
+`_VARIANTS_OFFERED`, in their rank, each tagged with its rank and seated at the STATION's own level only, then the
+plain complex. REJECT: a variant the screen refuses, a fifth screen-clean variant, a variant at a substitute level, a
+variant after a plain candidate, a variant's tag out of rank."""
+from dataclasses import replace
+from fractions import Fraction
+from itertools import islice
+
+from common.domain import EntrySpec
+from weave.weave_complex import example_a
+from weave.weave_entry import level_feasible
+from weave.weave_line import relevelled
+from weave.weaver_key import level_for_key
+from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, statement_candidates
+
+_CX = example_a()
+_PLAIN = tuple(ln.pitch_levels for ln in _CX.lines)
+_S, _CS1, _CS2 = _PLAIN
+_VARIANTS = (((0, 5, 3, 7, 5, 4, 3, 1), _CS1, _CS2), (_S, (0, 1, 2, 3, 2, 1, 0), _CS2),
+             ((0, 5, 3, 7, 5, 4, 2, 2), _CS1, _CS2), (_S, (0, 1, 2, 3, 2, 3, 2), _CS2),
+             (_S, _CS1, (0, -3, -2, -3)), ((0, 4, 3, 7, 5, 4, 3, 2), _CS1, _CS2),
+             (_S, (0, 2, 2, 3, 2, 1, 2), _CS2), (_S, _CS1, (0, -1, -2, -1)))
+_ENTRY = EntrySpec(bar=4, local_key="Am", lead_voice=0, treatment="statement", register={}, delay=None, entry_bars=1,
+                   octaves={}, varied=_VARIANTS)
+_TAKE: int = 3000
+
+
+def _coords(entry: EntrySpec) -> list[tuple]:
+    return [c for _b, c in islice(statement_candidates(cx=_CX, entry=entry, onset=Fraction(3), used=frozenset(),
+                                                       last={}), _TAKE)]
+
+
+def check_only_the_best_ranked_screen_clean_variants_come_first_at_the_station_level_then_the_plain() -> None:
+    want = level_for_key(_CX.key, _ENTRY.local_key)
+    clean = [k for k, v in enumerate(_VARIANTS)
+             if level_feasible(replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v))), want)]
+    coords = _coords(_ENTRY)
+    tags = [c[-1] if VARIED_TAG in c else None for c in coords]
+    ranks = [t for t in tags if t is not None]
+    assert set(ranks) <= set(clean[:_VARIANTS_OFFERED]), "a screen-refused or a fifth clean variant was offered"
+    assert ranks == sorted(ranks) and all(c[1] == want for c in coords if VARIED_TAG in c)
+    first_plain = tags.index(None) if None in tags else len(tags)
+    assert all(t is None for t in tags[first_plain:]), "no variant after a plain candidate"
+    assert None in tags, "the plain complex follows the variants"
+
+
+def check_a_plain_entry_yields_no_varied_coordinate() -> None:
+    assert not any(VARIED_TAG in c for c in _coords(replace(_ENTRY, varied=None)))

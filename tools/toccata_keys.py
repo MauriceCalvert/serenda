@@ -574,6 +574,20 @@ def _exposition(s: Section, stations: list[Station], found: list[SubjectEntry]) 
     return out
 
 
+def episode_changes(db: sqlite3.Connection) -> tuple[int, int]:
+    """(key changes that come out of an episode -- no entry in the `_EPISODE` bars before -- , key changes), mode
+    flips left out, pooled over the fugues (S3 rule 12; `tools/mine_toccata_ideas.py` writes it as `key_changes`)."""
+    episode: int = 0
+    changes: int = 0
+    for s in _fugues(db):
+        lines: Lines = _read_lines(db, s)
+        arrivals: list[Arrival] = [a for a in _arrivals(s, _stations(_areas(db, s)), _cadences(db, s),
+                                                        _entries(s, lines), lines) if not a.mode_only]
+        episode += sum(1 for a in arrivals if a.episode)
+        changes += len(arrivals)
+    return episode, changes
+
+
 def summary(db: sqlite3.Connection) -> None:
     fugues: list[Section] = _fugues(db)
     print(f"# {len(fugues)} fugues")

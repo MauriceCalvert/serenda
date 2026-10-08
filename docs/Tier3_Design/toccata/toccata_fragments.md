@@ -284,6 +284,10 @@ trust there.
    cell recurs seven times at 96% and the leap `-W -S -S +W` twelve times at 100%. 911 is the third: its 16th
    companion returns with the subject three times at 78%. In 910/2, 913/2 and 916/3 the countersubject is not
    kept (1-7 exact returns); there the weave is the subject against free running lines built from scale cells.
+   **Corrected 2026-10-08** (`tools/toccata_countersubject.py`, every middle entry's companion graded;
+   toccata_implement.md S4c): LOCKED in 4 (913/4, 915/2, and 910/2 and 915/3 pitch-varied: 910/2 keeps its falling
+   16th pairs at b18, 22, 27, 48, 53), NOT KEPT in 5 (910/3, 911/2, 913/2, 914/4, 916/3). 911's operator-cut C never
+   returns against a middle entry: what returns is a NEW 16th companion (the 78% run above).
 4. **Episodes restate one cell three or four times, and the whole sequence returns.** 910/2 bars 67-76 restate a
    one-bar two-line cell through ten bars (40-100% lockstep); 913/4 bars 63-65 say one bar three times (100%), and
    its three-bar sequence at bar 20 returns at bar 110; 913/2's five-note cell said three times at bar 43 returns
@@ -562,4 +566,7 @@ All but `toccata_subject_ends` and the two writers also read one of OUR 4/4 `.no
 | `tools/toccata_chords.py` | the struck chords | `summary\|fugue\|strikes --section 913/3` |
 | `tools/toccata_filler.py` | the filler, its labels and the episode detector | (about two minutes for all nine) |
 | `tools/mine_toccata_ideas.py` | writes `data/mined/toccata/fugue_ideas.yaml`, the composer's rules | `[--out ...]` |
+| `tools/toccata_countersubject.py` | each fugue's countersubject against its middle entries: LOCKED or NOT KEPT | `[--db ...]` |
+| `tools/toccata_links.py` | how sequence chains restate, vary and break; whole sequences returning; writes `data/mined/toccata/sequence_links.yaml` | `[--chains] [--out ...]` |
+| `tools/toccata_entry_pairs.py` | middle entries followed at once by an entry in the same key | `[--db ...]` |
 | `tools/paired_ideas_demo.py` | composes subject + countersubject lines and their variations to `.mid`/`.note` | `--key Cm --seeds 1 2 3 [--variations 3]` |

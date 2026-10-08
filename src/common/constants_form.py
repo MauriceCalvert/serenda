@@ -131,6 +131,10 @@ SEED_HANDOFF_MARK_SALT: int = 797  # the hand-off mark draw (T1d.2e, planner.han
 #   every derived per-part salt (PER_PART_SALT_BASES + 2*voice; 773 was SEED_PART_HOME_SALT 769 + 2*2, part 2's home stream)
 SEED_FORM_LEAD_SALT: int = 409  # the Form's lead-rotation draw: woven (Phase 4), imitative (T1b), spun (KB3.2)
 SEED_RESTATEMENT_SALT: int = 863  # the woven middle statements' variations (planner.entry_variation): its own stream
+SEED_EPISODE_VARIATION_SALT: int = 877  # the walked episodes' material, laps and return (planner.episode_variation)
+SEED_ENTRY_PAIR_SALT: int = 881  # the middle entries paired in their key (planner.entry_pairs)
+SEED_LINK_VARIATION_SALT: int = 883  # the toccata body's links varied and broken (planner.sequence_link_variation)
+SEED_KEY_ARRIVAL_SALT: int = 887  # the arrivals moved back into the episode before them (planner.key_arrivals)
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
                                  # genre's available mined metres (brief_resolver_metre). Distinct
                                  # from every other stream read against one seed, per the note above.

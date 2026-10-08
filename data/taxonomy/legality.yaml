@@ -99,10 +99,12 @@ forms:
     legal_idioms: []
   # The sectional Form (docs/Tier3_Design/toccata.md S5 B, S6d): one plan owning a chain of contrasting sections,
   # each rendered by its own span realizer. Its idiom names the BODY's process (S6q.2): the chordal body (S6h-S6n)
-  # or ONE model carried by sequence (S6q); the opening, the approach and the close keep their own realizers. A genre
-  # pins it (toccata: sequence); `--idiom chordal` composes the other.
+  # or ONE model carried by sequence (S6q), or IMITATION (toccata/toccata_implement.md S4e: the body is the suite's next
+  # movement, a slow imitative section, and the toccata's own body shrinks to the home tonic before its approach); the
+  # opening, the approach and the close keep their own realizers. A genre pins it (toccata: sequence); a suite movement
+  # or `--idiom` names another.
   sectional:
-    legal_idioms: [chordal, sequence]
+    legal_idioms: [chordal, sequence, imitation]
   # The WTC 846 phase-bank Form (vm_migration.md S5.6). Like device_schedule it admits no idiom
   # axis: its surface is intrinsic -- the invariant cell spun through HEAD/SPIN and F.arpeggio over
   # the pedals -- and the broken-chord CONTOUR is requested at the cell draw, not declared as a

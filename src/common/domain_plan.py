@@ -146,10 +146,11 @@ class EntrySpec:
     # and exempts these parts over the entry's sounding window, item 165). None = `lead_voice` alone.
     sounding_parts: tuple[int, ...] | None = None
     # A VARIED statement (docs/Tier3_Design/toccata/toccata_implement.md S4a, V; his "the next bar is a variation, not
-    # a simple transposition"): the pitch levels each line of the complex (subject, CS1, CS2) sounds here, each line's
-    # rhythm and first level kept, drawn at plan time (`planner.entry_variation`). The weave seats these lines first
-    # and the plain complex after them (`weaver_station.statement_candidates`). None = the plain complex.
-    varied:      tuple[tuple[int, ...], ...] | None = None
+    # a simple transposition"): its VARIANTS, ranked, each the pitch levels every line of the complex (subject, CS1,
+    # CS2) sounds, each line's rhythm and first level kept, drawn at plan time (`planner.entry_variation`, S4c item 0).
+    # The weave seats the variants in rank order, then the plain complex (`weaver_station.statement_candidates`); the
+    # record names the one that sounded (`EntryRealisation.variant`). None = the plain complex.
+    varied:      tuple[tuple[tuple[int, ...], ...], ...] | None = None
 
 @dataclass(frozen=True)
 class EpisodeSpec:
@@ -225,6 +226,14 @@ class EpisodeSpec:
     # its root). None
     # only on a bare test DTO, which owes no root and renders as before.
     root_pin:               "RootPinRule | None" = None
+    # The walked episode's AUTHORED variation (docs/Tier3_Design/toccata/toccata_implement.md S4c; drawn at plan time by
+    # `planner.episode_variation`, the toccata's fugue alone; empty = the walk as before): `material`, the complex's
+    # lines varied, the runs' windows cut from them first (item 6, filler of the ideas' KIND); `laps`, per bar, the
+    # second lap's (strikes changed, at the join), (0, False) plain (item 2, the little excursions); `returns`, the plan
+    # index of an earlier episode whose runs this one restates (item 5).
+    material:               tuple[tuple[int, ...], ...] | None = None
+    laps:                   tuple[tuple[int, bool], ...] = ()
+    returns:                int | None = None
 
     def __post_init__(self) -> None:
         assert self.follower_voice != self.lead_voice, (

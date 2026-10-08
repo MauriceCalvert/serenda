@@ -24,6 +24,7 @@ from planner.sequence_plan import figure_part, model_parts, plan_sequence_body
 from planner.sequence_witnesses import load_sequence_witnesses
 from common.testing.dto_builders import a_slot
 from common.domain import HarmonicGrid, ResolvedBrief
+from common.domain_woven_idioms import WovenIdioms
 
 _REAL: str = "toccata/seq.yaml"
 _BAR: Fraction = Fraction(1)
@@ -167,6 +168,8 @@ def check_the_plan_on_the_four_hand_harpsichord_chains_every_link() -> None:
     brief = ResolvedBrief.__new__(ResolvedBrief)
     object.__setattr__(brief, "metre", (4, 4))
     object.__setattr__(brief, "home_key", "Dm")
+    object.__setattr__(brief, "seed", 1)
+    object.__setattr__(brief, "woven_idioms", WovenIdioms())   # no restatement slice: S6q's links, unvaried
     row = _row()
     plan = plan_sequence_body(row=row, links=12, start_bar=9, roles=roles, brief=brief, scoring=scoring)
     assert plan.keys == link_keys(row=row, links=12, home="Dm") and plan.keys[0] == plan.keys[-1] == "Dm"

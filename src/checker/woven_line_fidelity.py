@@ -41,12 +41,13 @@ def _source(inp: FidelityInput, line: str) -> Source | None:
     return None if pair.cs2_degrees is None else (pair.cs2_durations, pair.cs2_pitch_levels, pair.cs2_degrees[0])
 
 
-def _varied(inp: FidelityInput, line: str, bar: int) -> Sequence[int] | None:
-    """The varied levels the entry at *bar* plans for *line* (``EntrySpec.varied``: toccata_implement.md S4a, V),
-    None where it plans the plain line."""
-    entry = next((e for e in inp.plan.entries if e.bar == bar), None)
+def _varied(inp: FidelityInput, line: str, row: EntryRealisation) -> Sequence[int] | None:
+    """The levels *line* sounds in the variant *row* records (``EntrySpec.varied``, ``EntryRealisation.variant``:
+    toccata_implement.md S4a V, S4c item 0), None where the row sounded the plain complex."""
+    entry = next((e for e in inp.plan.entries if e.bar == row.bar), None)
     index: int = _RECIPE.index(line)
-    return None if entry is None or entry.varied is None or index >= len(entry.varied) else entry.varied[index]
+    return None if entry is None or not entry.varied or row.variant is None or index >= len(
+        entry.varied[row.variant]) else entry.varied[row.variant][index]
 
 
 def _verdict(read: LineRead, i: int, rested: bool) -> tuple[Deviation | None, str]:
@@ -97,7 +98,7 @@ def _companion(inp: FidelityInput, row: EntryRealisation, ln: LineRealisation) -
         return _paced(inp, row, ln, src, onset, range(head, len(durations) - tail))
     # A varied entry sounds its varied line, or the plain one where the weave seated the plain complex: the shape the
     # notes bend from least is the one stated.
-    shapes = [s for s in (_varied(inp, ln.line, row.bar), levels) if s is not None]
+    shapes = [s for s in (_varied(inp, ln.line, row), levels) if s is not None]
     read: LineRead = min((read_line(inp, part=ln.part, onset=onset, durations=durations, levels=s, inverted=False)
                           for s in shapes), key=lambda r: len(r.bent))
     groups: dict[Deviation | None, list[str]] = {}

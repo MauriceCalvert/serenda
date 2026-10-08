@@ -435,3 +435,53 @@ variation:
   inner_values_changed:
   - 17
   - 1740
+countersubject:
+  fugues:
+    910/2: LOCKED
+    910/3: NOT_KEPT
+    911/2: NOT_KEPT
+    913/2: NOT_KEPT
+    913/4: LOCKED
+    914/4: NOT_KEPT
+    915/2: LOCKED
+    915/3: LOCKED
+    916/3: NOT_KEPT
+  locked:
+  - 4
+  - 9
+entry_pairs:
+  fugues:
+    910/2:
+    - 0
+    - 8
+    910/3:
+    - 1
+    - 7
+    911/2:
+    - 10
+    - 22
+    913/2:
+    - 6
+    - 28
+    913/4:
+    - 3
+    - 8
+    914/4:
+    - 0
+    - 8
+    915/2:
+    - 4
+    - 13
+    915/3:
+    - 0
+    - 7
+    916/3:
+    - 2
+    - 19
+  paired:
+  - 26
+  - 120
+key_changes:
+  from_episode:
+  - 45
+  - 106

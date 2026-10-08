@@ -59,10 +59,12 @@ def _rows(inp: FidelityInput) -> tuple[list[FidelityBreach], list[Planned]]:
 
 def _carrier(inp: FidelityInput, row: EntryRealisation, entry: EntrySpec) -> tuple[int, LineRead] | None:
     """The part sounding the subject (prime, or inverted on an inversion row) from the onset: the row's lead first. A
-    VARIED entry (``EntrySpec.varied``) is read as its varied subject first, then as the plain one the weave seats where
-    no varied seat gates clean (``weaver_station.statement_candidates``)."""
+    VARIED entry (``EntrySpec.varied``) is read as the subject of the variant its row says sounded
+    (``EntryRealisation.variant``), the plain subject where the row names none (``weaver_station.statement_candidates``
+    seats the plain complex where no variant gates clean)."""
     pair = inp.pair
-    shapes = ([entry.varied[0]] if entry.varied is not None else []) + [pair.subject_pitch_levels]
+    shapes = ([entry.varied[row.variant][0]] if entry.varied and row.variant is not None
+              else [pair.subject_pitch_levels])
     for levels in shapes:
         for part in [row.lead] + [p for p in range(inp.plan.voice_count) if p != row.lead]:
             read: LineRead = read_line(inp, part=part, onset=(row.bar - 1) * inp.bar, durations=pair.subject_durations,

@@ -3979,6 +3979,13 @@ The record is `toccata/toccata_implement.md`. In brief:
   - one cell repeated over one harmony.
 
   They are the override's precedent, site by site.
+- **Since built** (`toccata_implement.md` S4a-S4c): the walk lit (D1), the middle statements varied (V), and the
+  omissions (S4c): ranked variants, countersubjects LOCKED or NOT KEPT, entries paired, episodes that modulate, varied
+  laps, the walk's material varied, a returning sequence, the opening's cell ranking the fugue's subject draw, and
+  **S6q's body as short chains of changing models** (`planner.sequence_link_variation`, `sequence_figure`, S4d: the
+  figure turned, thinned or varied every 1-3 links at the toccatas' mined odds; the suite's toccata movement names the
+  slice, `toccata.yaml` keeps S6q's unvaried body). Measured weak (S4d): the accompaniment's V7 -> I engine still
+  restates every bar.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

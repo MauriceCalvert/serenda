@@ -34,6 +34,8 @@ if TYPE_CHECKING:   # the stretto station reads this module back (its StrettoCoo
 
 _SUBSTITUTE_DELTAS: tuple[int, ...] = (0, 1, -1, 2, -2, 3, -3)   # table-entry (level) fixed order
 _INVERSION_AXES: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6)         # inversion mirror axes, fixed order
+VARIED_TAG: str = "var"         # a varied statement's coordinate tag, followed by its variant's rank
+_VARIANTS_OFFERED: int = 4      # the screen-clean variants a station offers before the plain complex (a search breadth)
 Ficta = dict[int, dict[int, int]]
 Displace = dict[int, Fraction]
 
@@ -105,16 +107,25 @@ def _levels(cx: WeaveComplex, want: int) -> list[int]:
 
 def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
-    """The full-complex statement: a VARIED entry's lines first (``EntrySpec.varied``, drawn at plan time:
-    toccata_implement.md S4a, V), each line ``relevelled``, then the plain complex -- a ranked stream, the varied
-    statement preferred and the plain one the search's next-best where no varied seat gates clean (a statement stated
-    whole is Bach's in 141 of 275 restatements). The varied coordinates carry a ``"var"`` tag so the novelty rule
-    tells them from the plain."""
-    if entry.varied is not None:
-        assert len(entry.varied) == len(cx.lines), (
-            f"bar {entry.bar}: {len(entry.varied)} varied lines for a {len(cx.lines)}-line complex")
-        varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, entry.varied)))
-        yield from _statement(cx=varied, entry=entry, onset=onset, used=used, last=last, tag=("var",))
+    """The full-complex statement: a VARIED entry's variants first, in their rank (``EntrySpec.varied``, drawn at plan
+    time: toccata_implement.md S4a V, S4c item 0), each line ``relevelled``, then the plain complex -- a ranked
+    stream, the varied statements preferred and the plain one the search's next-best where no varied seat gates clean
+    (a statement stated whole is Bach's in 141 of 275 restatements). A variant sounds at the STATION's own level only:
+    it is the planned statement re-pitched, and the level substitutes are the plain complex's. Variant *k*'s
+    coordinates carry ``(VARIED_TAG, k)`` so the novelty rule tells them apart and the record names the one that
+    sounded (``weave_record_entry``). Only the best-ranked ``_VARIANTS_OFFERED`` variants that pass the complex's own
+    counterpoint screen at that level (``level_feasible``: its lines against each other, S4c remedy (a)) are offered:
+    a variant whose own lines clash yields no seat, and costs the search nothing."""
+    offered: int = 0
+    want: int = level_for_key(cx.key, entry.local_key)
+    for k, variant in enumerate(entry.varied or ()):
+        assert len(variant) == len(cx.lines), (
+            f"bar {entry.bar}: {len(variant)} varied lines for a {len(cx.lines)}-line complex")
+        varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant)))
+        if offered == _VARIANTS_OFFERED or not level_feasible(varied, want):
+            continue
+        offered += 1
+        yield from _statement(cx=varied, entry=entry, onset=onset, used=used, last=last, tag=(VARIED_TAG, k))
     yield from _statement(cx=cx, entry=entry, onset=onset, used=used, last=last, tag=())
 
 
@@ -125,8 +136,9 @@ def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: fro
     four-part weave's) is supported from ``last``, its own last pitch (``weave_free``)."""
     lead: int = entry.lead_voice
     home: tuple[int, ...] = home_order(cx)
+    want: int = level_for_key(cx.key, entry.local_key)
     for prefer_novel in (True, False):   # novel coordinate first (the novelty rule as a preference),
-        for level in _levels(cx, level_for_key(cx.key, entry.local_key)):   # then a repeat as backstop
+        for level in (lv for lv in _levels(cx, want) if lv == want or not tag):   # then a repeat as backstop
             ficta: Ficta = tonal_answer_ficta(cx, level)
             order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
             for breaths in entry_breaths(order0, lead):

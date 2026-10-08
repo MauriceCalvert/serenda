@@ -33,7 +33,8 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "tempo_term", "intricacy", "schedule_type", "realizer", "register_slice", "body_max_root_run",
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
-    "draw_chord_quality", "episode_sequences", "episode_idiom", "restatement_variation",
+    "draw_chord_quality", "episode_sequences", "episode_idiom", "restatement_variation", "opening_cell",
+    "development_keys", "avoid_subjects",
     "contract", "subject_length_source", "plan_models", "device_grammar", "cadence_vocabulary",
     "texture", "line_engine", "walk_grammar", "body_bars_range",
 })

@@ -8,12 +8,15 @@ mapping's exact keys (the retired `instrumentation:` list refused). The key-unit
 fault-clean and contrast checks come back when a suite is rebuilt on live presets.
 """
 
+from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 
 from assembly import suite_composer
+from common.domain import Note
 from assembly.assembly_presets import assert_movements_composable
 from assembly.suite_composer import _movement_genres, compose_suite
 from driver_scoring import GENRES_DIR
@@ -75,18 +78,20 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     refused before anything composes."""
     assert all((GENRES_DIR / f"{g}.yaml").is_file() for g in _movement_genres("toccata_fugue"))
     briefs: list[dict] = []
-    monkeypatch.setattr(suite_composer, "compose", lambda brief_dict, **_kw: briefs.append(brief_dict))
+    monkeypatch.setattr(suite_composer, "compose", lambda brief_dict, **_kw: briefs.append(brief_dict) or _composed())
     compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(None, 1002), trace=False,
                   humanise_profile=None)
+    assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the toccata's opening cell"
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
         ("toccata", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
     # toccata_implement.md D1: the fugue's episodes walk in THIS suite only; the toccata carries no walk, and the
     # genre preset itself keeps the march (its own lane untouched).
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
     assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
-    # S4a, V: its middle statements varied in this suite only.
-    assert [b.get("restatement_variation") for b in briefs] == [None, "toccata_fugues"]
-    assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
+    # S4a V and S4c: the fugue's middle statements varied, and the toccata body's links (item 9), in this suite only.
+    assert [b.get("restatement_variation") for b in briefs] == ["toccata_fugues", "toccata_fugues"]
+    for genre in ("fugue4", "toccata"):
+        assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / f"{genre}.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
         compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)
@@ -97,6 +102,29 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     with pytest.raises(AssertionError, match="explicit consorts"):
         compose_suite(occasion="toccata_fugue", home_key="C", seed=1000, consorts=("x", "y", "z"), trace=False,
                       humanise_profile=None)
+
+
+def _composed(stem: str | None = None) -> SimpleNamespace:
+    """A movement as composed: its opening (D F A in 16ths) is what `head_from: opening` reads (S4c item 8)."""
+    opening = [Note(pitch=p, onset=Fraction(i, 16), duration=Fraction(1, 16), voice=0, degree=1, local_key="Dm")
+               for i, p in enumerate((62, 65, 69, 65))]
+    return SimpleNamespace(notes=opening, brief=SimpleNamespace(metre=(4, 4)), drawn_subject=stem)
+
+
+def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_own_subject(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    """toccata_implement.md S4e: the toccata's body is the `imitation` idiom; the slow section is short (its bars range,
+    one development key), marched (no walk), at its own tempo; the fugue avoids the subject the slow section played."""
+    briefs: list[dict] = []
+    stems = iter((None, "prize_slow", "prize_fugue"))
+    monkeypatch.setattr(suite_composer, "compose",
+                        lambda brief_dict, **_kw: briefs.append(brief_dict) or _composed(next(stems)))
+    compose_suite(occasion="toccata_imitation_fugue", home_key="Dm", seed=1002, seeds=(None, None, 1002),
+                  trace=False, humanise_profile=None)
+    assert [b["genre"] for b in briefs] == ["toccata", "fugue4", "fugue4"] and briefs[0]["idiom"] == "imitation"
+    assert (briefs[1]["development_keys"], briefs[1]["body_bars_range"]) == (1, [18, 26])
+    assert [b.get("episode_idiom") for b in briefs] == [None, None, "wtc4"], "the slow section marches"
+    assert [b.get("avoid_subjects") for b in briefs] == [None, [], ["prize_slow"]], "each its own subject"
 
 
 def check_every_shipped_suite_loads_its_consort() -> None:

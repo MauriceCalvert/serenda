@@ -20,11 +20,13 @@ suite re-renders identically.
 """
 
 from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 
 import yaml
 
 from assembly.assembly_presets import assert_movements_composable
+from assembly.opening_cell import opening_cell
 from common.constants import HUMANISATION_DEFAULT_STYLE, TAXONOMY_DIR
 from driver import ComposeResult, compose
 from driver_scoring import GENRES_DIR
@@ -37,7 +39,10 @@ _SEED_MOVEMENT_SALT: int = 1009
 # and `tempo` is threaded through compose()'s tempo_bpm param. Everything else in a
 # movement mapping is overlaid onto the movement's brief (opening_octave,
 # harmonic_rhythm, scope, ...).
-_MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo"})
+_MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo", "head_from"})
+# A movement's `head_from: opening` hands it the work's OPENING CELL, read off the first movement as composed
+# (`assembly.opening_cell`), as its brief's `opening_cell` (toccata_implement.md S4c item 8).
+_HEAD_FROM_OPENING: str = "opening"
 # The keys a suite MAPPING may carry: a stale one is refused, never silently ignored (L021).
 _SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "movements"})
 
@@ -69,6 +74,7 @@ class _MovementSpec:
     genre: str
     tempo: int | None = None
     overrides: dict = field(default_factory=dict)
+    head_from: object = None        # `head_from:` as written (None: the movement draws its subject as before)
 
 
 @dataclass(frozen=True)
@@ -96,7 +102,7 @@ def _parse_movement(entry: object, occasion: str) -> _MovementSpec:
     )
     overrides: dict = {k: v for k, v in entry.items() if k not in _MOVEMENT_RESERVED}
     return _MovementSpec(
-        genre=str(entry["genre"]), tempo=tempo_raw, overrides=overrides,
+        genre=str(entry["genre"]), tempo=tempo_raw, overrides=overrides, head_from=entry.get("head_from"),
     )
 
 
@@ -189,6 +195,16 @@ def compose_suite(
             "seed": seed + i * _SEED_MOVEMENT_SALT if seeds is None or seeds[i] is None else seeds[i],
             **mvt.overrides,
         }
+        assert mvt.head_from in (None, _HEAD_FROM_OPENING) and (mvt.head_from is None or movements), (
+            f"{_SUITES_PATH.name}: {occasion!r} movement {mvt.genre!r} head_from {mvt.head_from!r}: the one source "
+            f"is {_HEAD_FROM_OPENING!r}, read off a movement composed before it")
+        if mvt.head_from is not None:
+            first: ComposeResult = movements[0].result
+            assert first.brief is not None, f"{occasion!r}: the first movement's brief is needed for its metre"
+            brief_dict["opening_cell"] = list(opening_cell(first.notes, home_key=home_key,
+                                                           beat=Fraction(1, first.brief.metre[1])))
+            # ... and the subjects the earlier movements played, so each states its own (toccata_implement.md S4e).
+            brief_dict["avoid_subjects"] = [m.result.drawn_subject for m in movements if m.result.drawn_subject]
         # The suite's ONE consort binds every movement (compass clamp + GM programs).
         if plan.consort is not None:
             brief_dict["consort"] = plan.consort

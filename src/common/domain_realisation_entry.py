@@ -58,6 +58,9 @@ class EntryRealisation:
     kept: int | None
     lines: tuple[LineRealisation, ...]
     deviations: tuple[Recorded, ...]
+    # The rank of the VARIANT that sounded (`EntrySpec.varied`; toccata_implement.md S4c item 0), None for the plain
+    # complex or any other kind.
+    variant: int | None = None
 
 
 @dataclass(frozen=True)
@@ -101,6 +104,7 @@ class WovenRecord:
     edits: tuple[NoteEdit, ...]
     spellings: tuple[BlockSpelling, ...]
     body: tuple[BodyNote, ...]
+    variations: tuple[str, ...] = ()     # the varied entries' trace lines (`weave.weave_search_budget`)
 
     def __post_init__(self) -> None:
         bars: list[int] = [e.bar for e in self.entries]

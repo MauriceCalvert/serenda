@@ -34,14 +34,14 @@ from weave.weave_leading_tone import dropped_slots
 from weave.weave_march_plan import planned_levels
 from weave.weave_note import Placed, last_pitches, overlaps, surface_sorted, to_notes
 from weave.weave_record import owned
-from weave.weave_search_budget import SearchBudget
+from weave.weave_search_budget import SearchBudget, variation_report
 from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
 from weave.weave_station_key import station_at_key, station_complex
 from weave.weaver_episode import march_candidates
 from weave.weaver_exposition import exposition_candidates
 from weave.weaver_search_steps import Unplaceable, _end, march_chunk, recorded, stretto_room
 from weave.weaver_station_stretto import StrettoRoom
-from weave.weaver_station import entry_candidates
+from weave.weaver_station import VARIED_TAG, entry_candidates
 from weave.weave_veto import veto_faults
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -204,7 +204,8 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
         if budget.spent():
             return None
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
-        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid)):
+        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid),
+                          varied=VARIED_TAG in coord):
             continue
         done = _assemble(cx, entries, body_bars, prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
                          next_k, used | {coord}, budget, grid, stamps)
@@ -254,4 +255,5 @@ def weave_itinerary(
             f"the {_NODE_CAP}-node search budget ran out" if budget.nodes < 0 else "every candidate path was exhausted",
             budget.report(cx.metre))
         return None
-    return replace(body, surface=surface_sorted(body.surface))
+    return replace(body, surface=surface_sorted(body.surface),
+                   variations=variation_report(budget, entries, body.entries, cx.metre))

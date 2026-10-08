@@ -58,7 +58,11 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_rotation_turns import entry_rotation_turns
-from planner.entry_variation import variation_line, vary_statements
+from brief.brief_resolver_episode import resolve_development_keys
+from planner.entry_pairs import pair_entries
+from planner.key_arrivals import harmonic_journey
+from planner.entry_variation import vary_statements
+from planner.episode_variation import vary_episodes
 from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
@@ -187,7 +191,8 @@ class ImitativeModel(CompositionModel):
         # route under the placement `plan_spine` will give it: the genre's grammar slice's
         # station shares (ruling (b), `planner.journey_station_shape`). A LONG subject walks ONE
         # development key (operator 2026-10-05, "shorter journey instead";
-        # long_subject_invention_form.md S7.3).
+        # long_subject_invention_form.md S7.3). So does a brief asking ONE development key (`development_keys: 1`, the
+        # toccata's short slow imitative section, toccata_implement.md S4e).
         return draw_route(
             dwell=invention_dwell(),
             home_mode=mode_key,
@@ -196,12 +201,14 @@ class ImitativeModel(CompositionModel):
             seed=seed,
             salt=SEED_FORM_JOURNEY_SALT,
             route_lengths=(LONG_SUBJECT_ROUTE_LENGTHS if is_long_subject(merged=merged)
-                           else ROUTE_LENGTHS),
+                           or resolve_development_keys(merged) else ROUTE_LENGTHS),
             shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
             # The woven genres (a three-line frame) order their route by Bach's key-area transitions (S30): no
             # iii -> v, no V -> IV; every two-line genre keeps the dwell order.
             transitions=woven_transitions()[mode_key] if thematic_voices_of(
                 merged=merged, voice_count=voice_count_of(merged=merged)) >= WEAVE_LINE_COUNT else None,
+            # A one-key development asked by the brief leaves the exposition's dominant (S4e: else it often stays).
+            exclude=frozenset({dominant_label}) if resolve_development_keys(merged) else frozenset(),
         )
 
     def emit_warnings(
@@ -338,24 +345,34 @@ class ImitativeModel(CompositionModel):
             answer_runs=answer_step_runs(pair),
             woven=is_woven(brief=brief, pair=pair),
         )
-        # Each middle statement VARIED at plan time where the genre names a restatement slice (toccata_implement.md
-        # S4a, V); "" keeps every statement plain, byte-identical.
-        entries = vary_statements(entries=entries, pair=pair, slice_name=brief.woven_idioms.restatement_variation,
-                                  seed=brief.seed)
-        for varied in (e for e in entries if e.varied is not None):
-            tracer.trace_decision(variation_line(varied, pair))
+        # Where the genre names a restatement slice (the toccata's fugue; "" keeps the plan byte-identical): middle
+        # entries PAIRED in their key (toccata_implement.md S4c item 7, `planner.entry_pairs`), then each middle
+        # statement VARIED at plan time (S4a V, S4c items 0 and 3).
+        entries = vary_statements(entries=pair_entries(
+            entries=entries, cadences=cadences, total_bars=total_bars, formation=scoring.formation,
+            slice_name=brief.woven_idioms.restatement_variation, seed=brief.seed, tracer=tracer),
+            pair=pair, slice_name=brief.woven_idioms.restatement_variation, seed=brief.seed, tracer=tracer)
+        # The HARMONIC journey the episodes, their progressions and the grid read: the key journey, with the drawn
+        # arrivals a bar early inside the episode before their entry (S4c item 4, `planner.key_arrivals`); the plan's
+        # areas and its invariants keep `key_journey`. "" or a march (its frame cannot cross keys): the key journey.
+        harmonic: list[tuple[int, str]] = harmonic_journey(
+            key_journey=key_journey, entries=entries, cadences=cadences,
+            slice_name=brief.woven_idioms.restatement_variation if brief.woven_idioms.episode_idiom else "",
+            seed=brief.seed, tracer=tracer)
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across
         # the bar (operator ruling 2026-08-21). Wrapped around plan_episodes -- above both the
         # planner and episode layers -- so it can call the mined grammar walker the episode layer
         # must not import (planner already imports episode).
-        episodes: list[EpisodeSpec] = assign_episode_progressions(
+        # The toccata fugue's WALKED episodes then draw their material, varied laps and return (toccata_implement.md
+        # S4c items 2, 5, 6; `planner.episode_variation`); "" or a march (no episode idiom) plans them as before.
+        episodes: list[EpisodeSpec] = vary_episodes(episodes=assign_episode_progressions(
             # voice_count gates the diminished-degree withholding: a two-voice episode
             # cannot state a root-position diminished triad, so the walk never plans one.
             plan_episodes(
                 entries=entries,
                 cadences=cadences,
-                key_journey=key_journey,
+                key_journey=harmonic,
                 pair=pair,
                 voice_count=brief.thematic_voices,
                 total_bars=total_bars,
@@ -374,10 +391,11 @@ class ImitativeModel(CompositionModel):
             slice_name=brief.device_grammar,
             metre=pair.metre,
             # A same-key link closes on its key's dominant, preparing the statement it hands to.
-            key_journey=key_journey,
+            key_journey=harmonic,
             # A woven genre's episodes each draw their sequence step (`planner.episode_sequence_draw`); "" none.
             episode_slice=brief.episode_sequences,
-        )
+        ), pair=pair, slice_name=brief.woven_idioms.restatement_variation if brief.woven_idioms.episode_idiom else "",
+            seed=brief.seed, tracer=tracer)
         # The exchanges are the last combinations placed, so the ledger is complete only here.
         ledger = mark_exchanges(ledger=ledger, episodes=episodes)
         tracer.trace_decision(
@@ -401,7 +419,7 @@ class ImitativeModel(CompositionModel):
         owners, rests = draw_entry_rests(schedule=owners, formation=scoring.formation, seed=brief.seed,
                                          metre=brief.metre, tracer=tracer)
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
-            key_journey=key_journey,
+            key_journey=harmonic,
             cadences=cadences,
             entries=entries,
             episodes=episodes,
@@ -425,7 +443,7 @@ class ImitativeModel(CompositionModel):
             # an episode seam without one, and a genre that confirms none draws nothing. The woven
             # sinfonia stamps every seam light until W8 S5 (charter S5.1 item 18).
             seam_grades=draw_seam_grades(
-                slice_name=brief.cadence_vocabulary, key_journey=key_journey, seed=brief.seed,
+                slice_name=brief.cadence_vocabulary, key_journey=harmonic, seed=brief.seed,
                 woven=is_woven(brief=brief, pair=pair),
                 tracer=tracer) if brief.confirm_key_seams else None,
             # The mined chord-quality draw, as the prelude takes it (#0384): opt-in per genre, off in every

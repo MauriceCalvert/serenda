@@ -9,7 +9,8 @@ the part's compass (the join to the previous bar is a pairwise term, X3), the fi
 and no literal repeat of the piece's memory (as S8.13 built them). Per node, once: its notes as the plan spells them
 alone (``weave_run_place.heard``); R7 read inside it (``weave_run_admit.harmony_inside``: a beat whose note is its line's
 last waits for the next node); and its unary RANK: the memory (NEW before RETURN, the first bar only), the material,
-prime first, the complement with the bass, the planned band. A seat octave transposes a part by twelve semitones,
+prime first, the complement with the bass, the planned band, and how far it departs from the AUTHORED plan (a bar
+whose second lap the plan varies is offered varied and plain; a planned return; ``weave_ep_authored``). A seat octave transposes a part by twelve semitones,
 which the spelling (pitch-class reads only) and R7 (chord pitch classes and step sizes) leave as they were: each run
 is placed, spelled and read ONCE, and its other seatings are those notes transposed.
 """
@@ -18,6 +19,7 @@ from fractions import Fraction
 from itertools import permutations, product
 
 from common.domain import Note
+from weave.weave_ep_authored import Lap, authored, bar_laps, lapped, returning
 from weave.weave_note import Placed
 from weave.weave_run_admit import complement, harmony_inside
 from weave.weave_run_place import heard, place
@@ -101,15 +103,17 @@ def run_nodes(fr: Frame, u: int, memory: RunMemory) -> list[Node]:
         for level in range(DIATONIC):
             spec = RunSpec(w, lines, inv, level)
             if literal(fr, spec) not in memory.literal:
-                out += _seated(fr, u, spec, memory, ks)
+                out += [n for lap in bar_laps(fr, u) for n in _seated(fr, u, spec, memory, ks, lap)]
     return out
 
 
-def _seated(fr: Frame, u: int, spec: RunSpec, memory: RunMemory, ks: list[int]) -> list[Node]:
-    """One run's nodes, one per lawful pair of seat octaves (module docstring)."""
+def _seated(fr: Frame, u: int, spec: RunSpec, memory: RunMemory, ks: list[int], lap: Lap | None) -> list[Node]:
+    """One run's nodes, one per lawful pair of seat octaves (module docstring); its first line's second lap varied by
+    *lap* (``weave_ep_authored``)."""
     wl = window_lines(fr, spec, fr.half)
     onsets = [(fr.halves[k], spec.level + fr.offsets[k] - fr.offsets[ks[0]]) for k in ks]
-    base: list[list[Placed]] = [place(fr, wl[i], part, 0, onsets, f"run{u}") for i, part in enumerate(fr.run_parts)]
+    base: list[list[Placed]] = [place(fr, wl[i], part, 0, onsets, f"run{u}", lap2=lapped(wl[i], lap) if lap and not i
+                                      else None) for i, part in enumerate(fr.run_parts)]
     options: list[list[int]] = [shifts(fr, part, base[i]) for i, part in enumerate(fr.run_parts)]
     if not all(options):
         return []
@@ -119,7 +123,8 @@ def _seated(fr: Frame, u: int, spec: RunSpec, memory: RunMemory, ks: list[int]) 
     lo, hi = bar_span(fr, u)
     r7, open_beats = harmony_inside(fr, list(notes), lo, hi)
     sustain, oblique = complement(fr, list(notes), lo, hi)
-    head: tuple = memory_rank(fr, spec, memory) if u == 0 else (False, 0, -1)
+    head: tuple = memory_rank(fr, spec, memory) if u == 0 and not returning(fr) else (False, 0, -1)
+    plan: int = authored(fr, u, spec, memory, lap)
     raised: frozenset[tuple[Fraction, int]] = witnessed(fr, list(first))
     unraised: frozenset[tuple[Fraction, int]] = naturals(fr, list(notes))
     seat: Seating = seating(fr, first, notes, tuple(open_beats))
@@ -131,7 +136,7 @@ def _seated(fr: Frame, u: int, spec: RunSpec, memory: RunMemory, ks: list[int]) 
             continue
         by: dict[int, int] = {a: da, b: db}
         rank = (int(head[0]), head[1], head[2], MATERIAL[spec.window], int(spec.inv), -round(sustain * _PERCENT),
-                -round(oblique * _PERCENT), _band(fr, first, by))
+                -round(oblique * _PERCENT), _band(fr, first, by), plan)
         out.append(Node(u, spec, None, seat, ((a, da), (b, db)), r7, rank, raised, unraised))
     return out
 

@@ -72,6 +72,12 @@ def body_areas(*, row: BodyRow, home: str, start_bar: int) -> tuple[BodyArea, ..
     return tuple(out)
 
 
+def tonic_area(*, home: str, start_bar: int) -> tuple[BodyArea, ...]:
+    """The body of a toccata whose body's process is the suite's NEXT movement (the `imitation` idiom,
+    toccata_implement.md S4e): the home tonic heard, then the approach -- the appended home area's `_HOME_BARS`."""
+    return (BodyArea(key=home, start_bar=start_bar, bars=_HOME_BARS),)
+
+
 def approach_value(*, row: BodyRow, bar: Fraction) -> Fraction | None:
     """The top's value in the approach, where it runs faster than over the body (module docstring); else None."""
     body: Fraction = runner_value(onsets=row.top_onsets, bar=bar)

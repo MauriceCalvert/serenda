@@ -538,6 +538,8 @@ retired (below).
 | `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
 | `walking_bass` | Stepwise running lead line | [live] |
 | `batterie` | Broken-octave hammering | [live] |
+| `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
+| `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 
 **What makes an idiom live is a Form that admits it**, and the `forms:` rosters in
 `legality.yaml` are the only authority on that — `IDIOM_FIGURE_FAMILY`, which this
@@ -545,7 +547,7 @@ paragraph used to name, was excised with the figuration Form at T10. No Form dis
 its render on an idiom name: where one is admitted it sets the `continuous_flow` default
 and prints in the header. Every value above is on a roster (`dialogue` on imitative /
 canon / canon_engine; `chordal` / `broken_chord` / `walking_bass` / `batterie` on
-periodic). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
+periodic; `chordal` / `sequence` / `imitation` on sectional, where the idiom DOES name the body's process). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
 `scalar`, `pedal`, `suspension_chain`, `bariolage` and `arioso`, which no live Form
 admitted, left `VALID_IDIOMS`. A brief, genre file or `--idiom` naming one is refused with
 the reason (`vector_resolver._RETIRED_IDIOMS`), never silently resolved. To restore one,

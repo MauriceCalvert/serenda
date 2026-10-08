@@ -4,7 +4,8 @@
 the entry's block (``weaver_search_steps.recorded``).
 
 The accepted COORDINATE is the producer's own word on what it placed: an exposition step (``exp``), a plain
-statement (``stmt``: level, seat order, breaths, dovetail), an inversion (``inv``: level, axis, order, dovetail) or a
+statement (``stmt``: level, seat order, breaths, dovetail; a varied one then ``VARIED_TAG`` and the variant's
+rank, recorded as the row's ``variant``), an inversion (``inv``: level, axis, order, dovetail) or a
 stretto / mirror stretto (``StrettoCoord``: level, delay, lead, follower). The row states what SOUNDED and records,
 from the closed vocabulary, only the measured deltas from the plan: a device the plan scheduled that sounded as a
 statement, a level other than the station's, a stretto delay other than the plan's, a follower kept short of the
@@ -21,6 +22,7 @@ from common.domain_realisation import SUBJECT_ROLE, is_full_subject
 from common.domain_realisation_entry import EntryRealisation, LineRealisation, Recorded
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed
+from weave.weaver_station import VARIED_TAG
 
 _DEVICES: frozenset[str] = frozenset({"stretto", "inversion", "mirror_stretto"})
 _KIND: dict[str, str] = {"stmt": "statement", "inv": "inversion"}
@@ -105,4 +107,5 @@ def entry_row(coord: tuple, *, entry: EntrySpec, heard: Sequence[Placed], want: 
         bar=entry.bar, planned_treatment=entry.treatment, kind=kind, lead=lead, follower=follower, level=level,
         want=want, axis=axis, delay=delay, kept=kept, lines=lines,
         deviations=_deviations(entry, kind, level, want, delay, kept, len(cx.lines[0].durations), coord[0] == "exp")
-        + _free_rests(cx, entry, heard, lines))
+        + _free_rests(cx, entry, heard, lines),
+        variant=coord[-1] if coord[0] == "stmt" and VARIED_TAG in coord else None)

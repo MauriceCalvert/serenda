@@ -20,6 +20,7 @@ from common.domain import FormalPlan, Note
 from common.ticks import Ticks
 from theory.metre import bar_length
 from weave.weave_complex import WeaveComplex
+from weave.weave_line import relevelled
 from weave.weave_station_key import station_at_key
 from weave.weave_walk_faults import FaultReader
 from weave.weave_walk_frame import Frame, aims, copy_offsets, episode_window
@@ -45,11 +46,15 @@ def _resting(cx: WeaveComplex, entering: int | None, free_at: dict[int, Fraction
 
 
 def frame_for(*, plan: FormalPlan, index: int, home: WeaveComplex, notes: list[Note],
-              spans: tuple[tuple[Fraction, Fraction], ...]) -> Frame:
+              spans: tuple[tuple[Fraction, Fraction], ...], varied: bool = False) -> Frame:
     """Episode *index*'s frame over the woven *notes* -- the surface WITHOUT the march notes the episode replaces --
-    and *spans*, the interior cadences' (module docstring)."""
+    and *spans*, the interior cadences' (module docstring). *varied*: the complex's lines are the episode's planned
+    MATERIAL (``EpisodeSpec.material``, toccata_implement.md S4c item 6), each relevelled, so its runs cut their
+    windows from the varied lines: filler of the ideas' kind, not their cells."""
     ep = plan.episodes[index]
+    assert not varied or ep.material is not None, f"episode bar {ep.start_bar}: a varied frame needs planned material"
     cx: WeaveComplex = station_at_key(cx=home, key=ep.from_key)
+    cx = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, ep.material))) if varied else cx
     bar: Ticks = bar_length(metre=cx.metre)
     half, beat = bar / 2, Ticks(1, cx.metre[1])
     assert half == _QUAVERS_A_HALF * beat / 2, (

@@ -25,6 +25,9 @@ class RunMemory:
     last: Mapping[Cell, int] = field(default_factory=dict)
     literal: frozenset[tuple] = frozenset()
     walked: frozenset[int] = frozenset()   # the walk's full bars already heard (``weave_ep_trans.bar_code``, S8.14.12)
+    # Each walked episode's run per bar (None on its landing), by plan index: what a planned RETURN restates
+    # (``EpisodeSpec.returns``; toccata_implement.md S4c item 5).
+    episodes: Mapping[int, tuple[RunSpec | None, ...]] = field(default_factory=dict)
 
 
 def literal(fr: Frame, spec: RunSpec) -> tuple:

@@ -21,6 +21,7 @@ from common.domain_chordal import Line
 from common.domain_sequence import SequenceModel, SequencePlan, SequenceRow
 from common.section_parts import SectionParts
 from planner.sequence_keys import link_keys
+from planner.sequence_link_variation import vary_body
 from planner.sequence_lines import joined, link_line
 from planner.sequence_path import link_layouts
 from planner.sequence_pitch import fold, link_offsets, octave_shift
@@ -127,8 +128,13 @@ def plan_sequence_body(*, row: SequenceRow, links: int, start_bar: int, roles: S
     layouts: tuple[str, ...] = link_layouts(row, links=links)
     every: tuple[int, ...] = (roles.lead,) + roles.inner + (roles.foundation,)
     ranges: dict[int, tuple[int, int]] = {p: hand_range(scoring=scoring, voice=p) for p in every}
-    raw: list[dict[int, Line]] = _raw_links(row=row, keys=keys, layouts=layouts, roles=roles, start_bar=start_bar,
-                                            bar=bar)
+    figures: list[int] = [figure_part(row.models[lay], roles=roles) for lay in layouts]
+    # The links varied and broken where the brief names a restatement slice (toccata_implement.md S4c item 9); "" the
+    # model restated whole, as S6q built it.
+    raw: list[dict[int, Line]] = vary_body(
+        _raw_links(row=row, keys=keys, layouts=layouts, roles=roles, start_bar=start_bar, bar=bar), figures=figures,
+        layouts=layouts, slice_name=brief.woven_idioms.restatement_variation, seed=brief.seed, start_bar=start_bar,
+        bar=bar, tracer=tracer)
     shift: int = octave_shift(pitches={p: [m for link in raw for _o, _d, m in link.get(p, ())] for p in every},
                               ranges=ranges)
     bodies: tuple[ReachBody, ...] = reach_bodies(scoring)
@@ -140,7 +146,6 @@ def plan_sequence_body(*, row: SequenceRow, links: int, start_bar: int, roles: S
                               where=f"sequence {row.work} link {i + 1} (bar {start_bar + i}, {keys[i]})")
         folded.extend(f"b{start_bar + i} {f}" for f in folds)
         fitted.append(link)
-    figures: list[int] = [figure_part(row.models[lay], roles=roles) for lay in layouts]
     for link in _joined(fitted, figures=figures, start_bar=start_bar, bar=bar, bodies=bodies):
         for p, ln in link.items():
             lines[p].extend(ln)

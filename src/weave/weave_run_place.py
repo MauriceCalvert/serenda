@@ -21,12 +21,14 @@ _SEAT_OCTAVES: int = 11         # every octave a MIDI compass can seat a line's 
 
 
 def place(fr: Frame, line: WeaveLine, part: int, seat: int, onsets: Sequence[tuple[Fraction, int]],
-          tag: str) -> list[Placed]:
-    """*line* in *part* at seat octave *seat*, once per (onset, level) of *onsets*, from the part's own end."""
+          tag: str, lap2: WeaveLine | None = None) -> list[Placed]:
+    """*line* in *part* at seat octave *seat*, once per (onset, level) of *onsets*, from the part's own end; the
+    second lap sounds *lap2* where given (a varied lap, ``weave_ep_authored``)."""
     out: list[Placed] = []
     for i, (t, level) in enumerate(onsets):
-        out += [p for p in realize_line(line=line, key=fr.cx.key, seat_octave=seat, level=level, voice=part, onset=t,
-                                        role=line.name, prov=f"{tag}.c{i}", pace=fr.cx.pace_for(part, line.name))
+        ln: WeaveLine = lap2 if i == 1 and lap2 is not None else line
+        out += [p for p in realize_line(line=ln, key=fr.cx.key, seat_octave=seat, level=level, voice=part, onset=t,
+                                        role=ln.name, prov=f"{tag}.c{i}", pace=fr.cx.pace_for(part, ln.name))
                 if p.onset >= fr.free_at[part]]
     return out
 

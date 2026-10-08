@@ -49,9 +49,9 @@ def unary(fr: Frame, node: Node, walk: Sequence[Note], context: Sequence[Note]) 
     terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, notes),
                              "prefs": sum(1 for s, low in zip(seats, lows) if low is not None and s.pitch > low - _FOURTH)}
     if node.spec is not None:
-        new, plays, recent, material, inv, sustain, oblique, band = node.rank
+        new, plays, recent, material, inv, sustain, oblique, band, plan = node.rank
         terms |= {"mem_new": new, "mem_plays": plays, "mem_recent": recent + 1, "material": material, "inv": inv,
-                  "sustain": _PERCENT + sustain, "oblique": _PERCENT + oblique, "band": band}
+                  "sustain": _PERCENT + sustain, "oblique": _PERCENT + oblique, "band": band, "authored": plan}
     else:
         terms |= {"land_entering": node.rank[0], "land_move": node.rank[1]}
     return pack(terms)

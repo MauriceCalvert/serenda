@@ -3138,6 +3138,7 @@ bars, a last tie-break reading sixteen notes) is DROPPED (X7(c)).
 | the node's faults with the walk's bar and the context (every WARNING kind), R7, the doubled leading tone | COST | 2 | the node, the walk's bar (one checker read) |
 | parallels / beat octaves / metric parallels across the bar line; R7's last-beat resolution | COST | 2 | consecutive nodes, by the exact keys of X4 |
 | SPACING (a walk seat a fourth below the node's lowest upper note) | PREF | 2 | the node, the walk |
+| AUTHORED (2026-10-08, toccata_implement.md S4c items 2 and 5: a plain second lap where the plan varies it; a run other than the planned return's), first of the pass-2 ranks; 0 wherever the plan asks neither, so every other genre's order is unchanged | RANK | 2 | the node, the plan's laps and return, the memory's runs per episode |
 | memory, material, prime first, complement, band; kin, join, the landing's kin | RANK | 2 | the node; kin and join pairwise |
 | a fault whose reading crosses a bar line otherwise (an exposed second resolved in the next bar, a cross relation across it, a fusion run) | traced | verify | the whole episode |
 

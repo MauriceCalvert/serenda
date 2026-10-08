@@ -142,6 +142,7 @@ def draw_route(
     route_lengths: tuple[int, ...] = ROUTE_LENGTHS,
     shape: JourneyShape = HISTORICAL_SHAPE,
     transitions: Transitions | None = None,
+    exclude: frozenset[str] = frozenset(),
 ) -> list[str]:
     """The full Roman-numeral journey `exposition + development + closing tonic`, its development
     areas dwell-weighted-drawn from the mined alphabet and its home mode kept dominant.
@@ -152,11 +153,14 @@ def draw_route(
     `shape` is the placement the executor will give the journey, so the guard measures the bars
     the piece will actually spend in each mode. `transitions` (the woven genres', S30): each drawn set is ordered by
     Bach's key-area transitions instead of by dwell rank, and a set no order of which they attest is no route
-    (`imitative_journey_order.attested_order`); None keeps the dwell order (every two-line genre)."""
+    (`imitative_journey_order.attested_order`); None keeps the dwell order (every two-line genre). `exclude`: areas no
+    development may visit (a one-key development that must leave the exposition's dominant, toccata_implement.md
+    S4e)."""
     assert home_mode in _MODES, f"home_mode must be one of {_MODES}; got {home_mode!r}"
     assert route_lengths and all(size in _LENGTH_PRIOR for size in route_lengths), (
         f"route lengths {route_lengths} must each carry a length prior {sorted(_LENGTH_PRIOR)}")
-    alphabet: dict[str, float] = _resolvable_alphabet(dwell_mode=dwell[home_mode])
+    alphabet: dict[str, float] = {t: w for t, w in _resolvable_alphabet(dwell_mode=dwell[home_mode]).items()
+                                  if t not in exclude}
     assert len(alphabet) >= max(route_lengths), (
         f"mined {home_mode} alphabet has {len(alphabet)} resolvable non-tonic areas, "
         f"fewer than the route length {max(route_lengths)}: {sorted(alphabet)}")

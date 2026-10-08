@@ -17,12 +17,13 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP,
-                              SECTIONAL_IDIOM_SEQUENCE, SECTIONAL_IDIOMS)
+                              SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_SEQUENCE, SECTIONAL_IDIOMS)
 from common.domain import FigurationSpec, ResolvedBrief
 from common.domain_sequence import SequenceRow
 from common.domain_support import SupportDraw
 from common.domain_sweep import SweepDraw
-from composition_model.sectional_body import APPROACH_BARS, BodyArea, approach_value, body_areas, body_journey
+from composition_model.sectional_body import (APPROACH_BARS, BodyArea, approach_value, body_areas, body_journey,
+                                             tonic_area)
 from composition_model.sectional_sequence import home_area, sequence_specs
 from planner.body_draw import body_cells, draw_body, fast_cells, recit_cells
 from planner.body_witnesses import BodyRow
@@ -96,7 +97,10 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
         named=f"{_slice(brief)}/{_SEQUENCE_FILE}", genre=brief.genre, metre=tuple(brief.metre),
         seed=brief.seed) if brief.idiom == SECTIONAL_IDIOM_SEQUENCE else None
     start: int = sweep.bars + opening.bars + 1
+    # The IMITATION idiom's body is the suite's next movement (toccata_implement.md S4e): its own, the tonic and the
+    # approach.
     areas = (home_area(row=row, home=brief.home_key, start_bar=start) if sequence is not None
+             else tonic_area(home=brief.home_key, start_bar=start) if brief.idiom == SECTIONAL_IDIOM_IMITATION
              else body_areas(row=row, home=brief.home_key, start_bar=start))
     run: Fraction | None = approach_value(row=row, bar=bar_length(metre=brief.metre))
     assert run is None or areas[-1].bars >= APPROACH_BARS, (

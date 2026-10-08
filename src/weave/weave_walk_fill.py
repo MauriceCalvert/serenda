@@ -51,6 +51,19 @@ def replaced_march(p: Placed, window: Window) -> bool:
     return isinstance(p.owner, MarchOwner) and window[0] <= p.onset < window[1]
 
 
+def _composed(plan: FormalPlan, index: int, cx: WeaveComplex, notes: list[Note], spans: tuple[Window, ...],
+              memory: RunMemory) -> EpisodeFill | None:
+    """Episode *index* composed on its planned MATERIAL first (``EpisodeSpec.material``, toccata_implement.md S4c
+    item 6), then on the plain complex -- a ranked pair, as a varied statement is (``weaver_station``)."""
+    for varied in ((True, False) if plan.episodes[index].material is not None else (False,)):
+        fill = compose_episode(frame_for(plan=plan, index=index, home=cx, notes=notes, spans=spans, varied=varied),
+                               memory)
+        if fill is not None:
+            _logger.info("weave: episode %d walked on its %s material", index, "varied" if varied else "plain")
+            return fill
+    return None
+
+
 def walk_episodes(*, cx: WeaveComplex, plan: FormalPlan, surface: list[Placed], spans: tuple[Window, ...],
                   close: tuple[Note, ...] = ()) -> WalkFill | None:
     """Every planned episode of *plan* walked over the rested *surface* (module docstring), or None (PLAN-EMPTY). The
@@ -63,8 +76,7 @@ def walk_episodes(*, cx: WeaveComplex, plan: FormalPlan, surface: list[Placed], 
     for index, ep in enumerate(plan.episodes):
         window: Window = episode_window(ep, bar)
         kept: list[Placed] = [p for p in surface if not replaced_march(p, window)]
-        fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(close), spans=spans)
-        fill: EpisodeFill | None = compose_episode(fr, memory)
+        fill: EpisodeFill | None = _composed(plan, index, cx, to_notes(kept, cx.key) + list(close), spans, memory)
         if fill is None:
             _logger.info("weave: walking-bass episode bar %d x%d (%s) is PLAN-EMPTY for this subject -- refused",
                          ep.start_bar, ep.bars, ep.from_key)

@@ -133,13 +133,15 @@ def _traced(woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord], 
             tracer: Tracer,
             ) -> tuple[tuple[DeployedStretto, ...], WovenRecord]:
     """*woven*'s notes added to *all_notes*, its strettos and record returned -- each deployed stretto traced
-    as one ``L2w Stretto`` line."""
+    as one ``L2w Stretto`` line, each varied entry as its ``L2w Variation`` line (``WovenRecord.variations``)."""
     notes, strettos, record = woven
     all_notes.extend(notes)
     for s in strettos:
         tracer.trace_decision(
             f"L2w Stretto bar {s.bar}: the subject sounded in v{s.lead} and, {s.delay} later, in "
             f"v{s.follower}")
+    for line in record.variations:
+        tracer.trace_decision(line)
     return strettos, record
 
 

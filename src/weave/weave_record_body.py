@@ -31,4 +31,4 @@ def woven_record(*, body: WovenBody, rested: list[Placed], plan: FormalPlan, bar
     """The record of *body* once the rest pass left it *rested* (module docstring)."""
     return WovenRecord(entries=body.entries, stamps=body.stamps, episodes=episode_rows(plan, rested, bar),
                        edits=body.edits + stage_edits(body.surface, rested, EditKind.CLIP), spellings=body.spellings,
-                       body=tuple(body_note(p) for p in rested))
+                       body=tuple(body_note(p) for p in rested), variations=body.variations)

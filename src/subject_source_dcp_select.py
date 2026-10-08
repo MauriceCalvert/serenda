@@ -40,7 +40,7 @@ from planner.key_planner import dominant
 from subject_source_admits import consort_admits
 from subject_source_exposition_seats import exposition_seats
 from subject_source_register_admits import register_admits
-from subject_source_walk import walk_start
+from subject_head_rank import ranked_walk
 
 # Double counterpoint at BOTH the tenth and the twelfth -- the `rich` rung's requirement.
 _RICH_DISTANCES: frozenset[int] = frozenset({10, 12})
@@ -278,7 +278,10 @@ def _select_row(
     )
     # The consort gates (`_consort_pool`): playability, then the register arch on the apex-seating
     # weave path -- both BEFORE the seed index.
-    pool = _consort_pool(pool=pool, brief=brief, frame=frame, frame_dir=frame_dir, manifest_path=manifest_path)
+    # ... then, where the brief carries the work's opening cell, the pool RANKED by it and walked from its head
+    # (`subject_head_rank`, toccata_implement.md S4c item 8); else the seed index, byte-identical.
+    pool, start = ranked_walk(_consort_pool(pool=pool, brief=brief, frame=frame, frame_dir=frame_dir,
+                                            manifest_path=manifest_path), brief=brief)
     # When the exposition sounds a countersubject against the ANSWER, the drawn pair must be
     # answer-clean or the recipe throws (exordium_recipe_material) -- a NECESSARY draw property, like
     # the consort/register gates. Walk forward from the seed index (substitute-on-refuse) to the
@@ -288,7 +291,7 @@ def _select_row(
     seats: Callable[[dict], bool] = _seat_check(brief=brief, frame=frame, manifest_path=manifest_path)
     n: int = len(pool)
     for k in range(n):
-        index: int = (walk_start(brief=brief, n=n) + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
+        index: int = (start + brief.draw_offset + k) % n  # lawcheck: L028 deterministic pool index (frame/mode/intricacy/seed + substitute-on-refuse offset), not a musical quantity
         row: dict = pool[index]
         if _states_its_tonic(row) and (not require_answer_clean or _row_answer_clean(row, frame)) and seats(row):
             return row

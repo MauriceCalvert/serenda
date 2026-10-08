@@ -56,6 +56,8 @@ WOVEN_READERS: dict[str, str] = {
     "EpisodeSpec.from_key": "weave.weave_record_body", "EpisodeSpec.to_key": "planner.woven_plan_contract",
     "EpisodeSpec.start_offset": "weave.weave_march_plan", "EpisodeSpec.sequence_step": "weave.weave_march_plan",
     "EpisodeSpec.harmonic_progression": "planner.harmonic_planner_lines",
+    "EpisodeSpec.material": "weave.weave_walk_frame_build", "EpisodeSpec.laps": "weave.weave_ep_authored",
+    "EpisodeSpec.returns": "weave.weave_ep_authored",
     "CadenceSpec.bar": "cadence.cadence_render_pipeline", "CadenceSpec.cadence_type": "cadence.cadence_template",
     "CadenceSpec.local_key": "cadence.cadence_render_pipeline", "CadenceSpec.suspension": "cadence.cadence_voice_geometry",
     "CadenceSpec.bars": "cadence.cadence_render_pipeline", "CadenceSpec.octaves": "cadence.cadence_renderer",

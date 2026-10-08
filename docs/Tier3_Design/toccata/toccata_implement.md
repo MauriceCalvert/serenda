@@ -672,6 +672,338 @@ fugue). But only about HALF sound varied:
   - offer several drawn variants per entry, ranked, before the plain one;
   - log which gate kind refuses each varied seat, to tell the two causes apart.
 
+## 4c. The omissions built: V's next step and items 2-9 (2026-10-08; his "ensure that points 1 to 9 above are implemented. then i audition")
+
+Branch `s/toccata-omissions`. Every change is keyed to the toccata suite alone: the slice `restatement_variation:
+toccata_fugues`, which `suites.yaml` now names on BOTH movements, and the fugue's `head_from: opening`. `fugue4.yaml` and
+`toccata.yaml` are untouched; with the slice "" every planner below returns its input object, byte-identical
+(`tests/assembly_test.py`, `tests/toccata_omissions_test.py`). Each item was MEASURED first; every number the composer
+reads is mined into a file (R10), never typed.
+
+**The measurements** (all over `canonical.db`, read-only; commands in each tool's docstring):
+
+| item | tool, written to | Bach |
+|---|---|---|
+| 3 | `tools/toccata_countersubject.py` -> `fugue_ideas.yaml` `countersubject` | the countersubject against the middle entries: LOCKED (exact or a variant against half or more) in 910/2, 913/4, 915/2, 915/3; NOT KEPT in 910/3, 911/2, 913/2, 914/4, 916/3: **4 of 9** (not S6.3's 3/3/3: 910/2 keeps its C pitch-varied at b18, 22, 27, 48, 53; 911's C never returns against a middle entry, a NEW 16th companion does) |
+| 3 | (the same, the companions) | where C is not kept the companion is a free running line, its rhythm NOT kept (median 5 values changed); "fresh intervals on C's rhythm" is Bach's in 8 of 120 middle entries only, all where C is one running value |
+| 2, 5, 9 | `tools/toccata_links.py` -> `data/mined/toccata/sequence_links.yaml` | 116 chains, 374 links over the nine fugues' gaps and the sequence sections. Exact runs are short (1 link 96, 2 links 35, 3+ 11). A link 2 is exact 51, varied 14, an excursion 8; link 3: 22, 15, 2; link 4+: 28, 31, 10. A varied link moves 1 strike (39), 2 (31), 3+ (14); 27 of 84 at the join only. After a varied link the varied form is kept 29 times, the old model restored 4. Excursions: 1 unit 15, 2 units 5 |
+| 5 | (the same, `returns`) | a whole sequence returns 4+ bars later in **5 of 9**: 911/2 (b56 at b68 and b92, the study's stock episode), 913/4, 914/4, 915/2, 915/3 |
+| 7 | `tools/toccata_entry_pairs.py` -> `fugue_ideas.yaml` `entry_pairs` | **26 of 120** middle entries are followed at once by an entry in the same key (911/2 10 of 22, 913/2 6 of 28, 910/2 and 914/4 none) |
+| 4 | `toccata_keys.episode_changes` -> `fugue_ideas.yaml` `key_changes` | **45 of 106** key changes come out of an episode (reproduces S3 rule 12) |
+
+**What each item builds** (one module each, its docstring the design):
+
+0. **V's next step** (`planner/entry_variation.py`, `weave/weaver_station.py`, `weave/weave_search_budget.py`): a
+   middle statement decides per line whole or varied at the mined odds, then draws its varied lines FOUR times; the
+   distinct variants are ranked fewest notes moved ON A BEAT first (the plan's harmony is the plain subject's), then
+   fewest moved. The weave seats them in rank, each at the station's own level only (the level substitutes stay the
+   plain complex's: it bounds the search), then the plain complex. `EntrySpec.varied` holds the ranked variants;
+   `EntryRealisation.variant` records the one that sounded, and E1/E3/E16 read exactly that one. The trace states,
+   per varied entry, `L2w Variation bar N: sounded variant k of n` (or the plain complex) with the hard-fault kinds
+   that refused its varied seats and how many gated clean.
+2. **Little excursions** (`planner/episode_variation.py` `_laps`, `weave/weave_ep_authored.py`): measured, Bach's
+   chains break inside the unit and at the join far more than by free bars (bar-level resumptions 3 in six works). Our
+   walk lays each run TWICE a bar (two laps): a two-unit chain, link 2. So each run bar's second lap is drawn at the
+   link-2 odds (exact 51 : varied 14); a varied lap moves the drawn strikes of the first run line (the join's, at the
+   mined share, else the middle's), each to the nearest other level its window sounds and never a neighbour's. The
+   walk offers that bar's nodes twice, varied and plain, and its new rank term `authored` (after cost and preference,
+   `weave_ep_pack`) prefers the varied: a cost still wins. The excursion KIND proper (free units, then the model) has
+   no room in a two-unit chain: it is the toccata body's (item 9).
+3. **A countersubject LOCKED or NOT KEPT** (`planner/entry_variation.py`): per piece, LOCKED at 4 of 9 (V as built),
+   else NOT KEPT: the middle statements' countersubjects never whole, EVERY interval redrawn on their rhythm. Bach's
+   NOT KEPT companions also change rhythm; the weave holds a companion to its certified onsets, so fresh intervals on
+   the rhythm is the nearest it can build -- recorded, not hidden. Traced `L2 Countersubject: ...`.
+4. **Episodes that MODULATE** (`planner/key_arrivals.py`): ours never could: every area opens on an entry. Each interior
+   arrival but the return, whose entry follows an episode of 3+ free bars, moves ONE BAR BACK into that episode at 45
+   of 106. The episode planner already splits a gap at an arrival (`split_gaps_at_journeys`), so the episode becomes
+   two, each in ONE key (H7 holds; the walk's frame keys stay single). Only the episodes, their progressions, the grid
+   and the seams read this HARMONIC journey; the plan's key journey, its areas and the invariants are unchanged.
+5. **A whole sequence RETURNING** (`episode_variation._returning`, `weave_ep_authored.authored`): at 5 of 9 the last
+   development episode of 3+ bars restates the first one ending 4+ bars before it. The memory now keeps each walked
+   episode's runs per bar (`RunMemory.episodes`); in the returning episode a node whose window, lines and inversion
+   differ from the earlier episode's at that bar departs (`authored`), its level free (the return is transposed), and
+   the memory's NEW-first is not read there.
+6. **Filler of the ideas' KIND** (`episode_variation._material`, `weave_walk_frame_build.frame_for(varied=)`,
+   `weave_walk_fill._composed`): each episode draws `EpisodeSpec.material`, every line of the complex varied (rhythm
+   kept, intervals at the mined odds); the walk cuts its windows from those lines first and from the plain complex
+   only where they walk nothing (a ranked pair, as a varied statement is). Filler S7 rule 10: the same rhythm and
+   interval mix, not the cells' order.
+7. **Middle entries in PAIRS** (`planner/entry_pairs.py`): an `arrival` or ground (`trade`) statement with room for
+   a partner and a 2-bar episode after it draws, at 26 of 120, a partner the next bar in the same key, led by its
+   companion part, caused `pair` (a new `ENTRY_CAUSES` member). V varies the partner like any middle statement: the
+   next bar a variation of the first, his own sentence.
+8. **The opening's cell as the work's material** (`assembly/opening_cell.py`, `assembly/suite_composer.py`,
+   `subject_head_rank.py`): the suite reads the toccata's opening cell (the first beat of its first-sounding part, as
+   signed diatonic intervals) and hands it to the fugue's brief (`opening_cell`, written flat to the `.brief`, so a
+   re-compose of that brief draws the same). The subject draw orders its pool by each head's likeness (per interval:
+   direction, then size class), the seed's walk breaking ties, and walks from the head: a rank, never a screen; a
+   weave substitution takes the next most alike.
+9. **The toccata body's links varied and broken** (`planner/sequence_link_variation.py`): each link of S6q's body is
+   drawn by its place in its layout's chain at the mined odds: EXACT (the model as it stands), VARIED (the drawn
+   strikes of the figure moved to the nearest other pitch it strikes in that half bar; the variation kept as the model
+   at 29 of 33), or an EXCURSION (the figure's pitches backwards in each half bar, the rhythm and chord kept, for 1 or
+   2 links, then the model). Traced `L2s links from bar N: E V1j E X ...`.
+
+**Prediction (written before the compose; the four works, `output\toccata\omissions`, BEFORE `output\toccata\base`):**
+- **Every fugue moves nearly whole.** The opening cell re-ranks the draw, so 3 or 4 of the 4 fugues play another
+  subject; the plans change (pairs, moved arrivals). Above 90% of each fugue's notes move. E011 proves nothing; the ear
+  decides.
+- **The toccata halves:** the opening, the approach and the close byte-identical; the body's link bars move where a
+  link is varied or turned: about 40-60% of the link bars, 15-30% of the half's notes.
+- **The traces show:** one `L2 Countersubject` line a fugue (LOCKED in about 2 of 4); 0-2 `L2 Pair` lines a fugue; 0-2
+  `L2 Modulating episode` lines; one `L2 Episode` line per episode, about a fifth of the run bars' second laps varied;
+  a `RETURNS` in 1-3 of the 4; `L2w Variation` lines naming the sounded variant, varied in 3 of 4 or more of the
+  planned middle statements (S4b's half).
+- **The rulers:** statement against statement (`consecutive_variation.py`) exact falls from 47% toward Bach's 34%; the
+  toccata half's bars restating the bar before (`predictability.py`) fall from 33-41% to under 25%; the fugue half
+  from 14-23% to under 15%.
+- **Faults that must NOT appear:** checker ERRORS; a PLAN-EMPTY refusal that exhausts the draw (a fugue that no longer
+  composes); a plan invariant assertion (a pair or a moved arrival breaking the tiling).
+- **Hard stops:** a fugue that no longer composes; a surprise in the traces (a planned pair or moved arrival missing
+  from the played plan); a second compose.
+
+**Composed once** (`output\toccata\omissions`, the four in parallel under one machine-lock job; BEFORE
+`output\toccata\base`, V as committed, composed in this checkout). **0 checker errors in all four.** Delivered for his
+ear as `d:\downloads\serenda\toccata_fugue_{C_1000,D_1004,Dm_1002,Gm_1005}_omissions\` (no Bob: his *"no bob, let me
+audition"*).
+
+| work | countersubject | variants sounded (planned varied) | pairs | modulating episodes | return | body links | subject |
+|---|---|---|---|---|---|---|---|
+| C/1000 | NOT KEPT | 1 of 5 | 0 | 1 (bars 6-8 C -> G) | yes | `E E E X V2j V1 E E E E V2 X V3j V1j E V1` | the same (now the first draw) |
+| D/1004 | LOCKED | 4 of 5 | 0 | 0 | yes | `E E E V3 V2 V1j E E V1j E E E E E E` | another (`prize_C_1537_343`) |
+| Dm/1002 | LOCKED | 3 of 4 | 0 | 0 | yes | `E E E E V2 X E E E V1 V2j V3 V3 E E E` | another (draw offset 9) |
+| Gm/1005 | NOT KEPT | 1 of 7 | 1 (bar 6) | 0 | no | `E E E E V1j V2 E E E E V3j X X V2 E E` | the same (offset 4 for 6) |
+
+| ruler | before | after | prediction |
+|---|---|---|---|
+| E011, toccata halves' notes moved | -- | 5.4, 2.1, 4.8, 4.8% | 15-30%: WRONG (below) |
+| E011, fugues' notes moved | -- | 42, 81, 46, 48% | above 90%: WRONG (below) |
+| toccata half, bars restating the bar before (`predictability.py`) | 41, 33, 36, 37%; longest chains 6, 5, 6, 6 | 22, 26, 21, 30%; longest 3, 3, 3, 4 | under 25%: met in 2 of 4 |
+| fugue half, the same | 15, 11, 10, 17% | 9, 13, 8, 17% | under 15%: met in 3 of 4 |
+| statement against the one before, exact (`consecutive_variation.py`, Bach 34%) | 47% | 49% | toward 34%: WRONG (no change) |
+
+**Four surprises: the one rule stops the stage here** (understood, not tuned; no second compose without his word).
+1. **The moved arrival did not split its episode** (item 4). C's episode 6-8 is planned ONE episode `C -> G`: the walk
+   runs in C's frame over a grid whose bar 8 is in G (the slots' raises sound F#; clean here, and on the flat side the
+   naturals would be the frame's). Cause: `split_gaps_at_journeys` cuts only where BOTH sides keep `MIN_EPISODE_BARS`
+   (2), the march's joint-solver floor, and a move of one bar into a three-bar episode leaves one. My design assumed
+   the cut. The arrival moved only once in four works (the free-episode condition is rare: most arrivals follow a
+   cadence or a short gap).
+2. **The NOT KEPT countersubjects starve the variants** (items 0 and 3). In C and Gm, 4 of 5 and 6 of 7 varied
+   statements put NO varied seat to the gate (`varied seats {}`). Cause: `weave_entry.level_feasible` screens each
+   candidate COMPLEX for its own counterpoint (`_stmt_clean`: the three lines against each other) before any seat is
+   tried, and a countersubject with every interval redrawn nearly always clashes with the subject (parallels). Where
+   the countersubjects are LOCKED (D, Dm) the variants sound 7 of 9: item 0's ranked variants work. S4b's "two causes"
+   are answered: the shortfall was the complex's OWN counterpoint, before the surface.
+3. **The toccata halves moved 2-5% of their notes** (item 9), not 15-30%: Bach's unit of variation is 1-3 strikes in
+   a link of ~44 notes, so a faithful rate moves few notes. My prediction scaled links to notes wrongly. The rulers
+   did move: the longest exact chain fell from 5-6 bars to 3-4.
+4. **Statement against statement stayed at 49% exact** (items 0, 3, 7): the two NOT KEPT works sounded nearly every
+   statement plain (surprise 2), and the ruler reads only the outer lines, where most of D's and Dm's varied lines
+   (inner parts) are not seen.
+
+**The remedies, for his word** (each needs a second compose):
+- (a) **Variants drawn counterpoint-clean** (surprise 2): draw more variants at plan time and keep, ranked, only those
+  whose three lines pass the weave's own complex screen (`_stmt_clean` at the station level), so NOT KEPT yields
+  playable fresh countersubjects. The screen lives in the weave; the planner would call it through a small seam.
+- (b) **Modulating episodes that split** (surprise 1): move the arrival TWO bars back into an episode of four bars or
+  more (both halves keep the floor), or let a walked episode of one bar stand (the walk lands a one-bar episode; the
+  floor is the march's). (b) changes how often the item fires; (a) changes whether NOT KEPT can sound at all.
+- (c) **Accept item 9's rate** (surprise 3): it is Bach's measured rate; a stronger break would be a design of its own.
+
+**His word: "a b and c, then recompose"** (2026-10-08). Built:
+- **(a)** A varied statement now draws its varied lines 24 times (`entry_variation._DRAWS`), the distinct variants
+  ranked as before; the station offers the best-ranked FOUR that pass the complex's own screen
+  (`weaver_station._VARIANTS_OFFERED`, `level_feasible` at the station's level), then the plain complex. A variant the
+  screen refuses yields no seat, so it costs the search no node. The screen stays in the weave (it needs the woven
+  complex's seating, which the planner does not hold).
+- **(b)** (built, then ABANDONED at a structural wall: see "Recomposed" below) The moved arrival was to split its
+  episode: `split_gaps_at_journeys` given a one-bar floor on the walked toccata fugue, on the premise that the walk
+  lands a one-bar episode. Moving two bars back into four-bar episodes was the alternative; measured on the four plans
+  it could never fire (the first arrival follows a 2- or 3-bar episode, every later one a cadence).
+- **(c)** Item 9's rate is Bach's and stands.
+
+**Prediction for the recompose** (`output\toccata\omissions2`; BEFORE `output\toccata\omissions`, the same checkout):
+- The toccata halves are byte-identical to `omissions` (nothing in (a)-(c) reaches them).
+- In the LOCKED works (D, Dm, if the policy draw is unchanged: it is, its stream is untouched) the variants sound as
+  before or more (7 of 9 or better); the varied lines DIFFER (24 draws re-rank them), so their fugues move.
+- In the NOT KEPT works (C, Gm) more than 1 in 6 statements sound a variant; how many depends on how often a fresh
+  countersubject pair passes the screen in 24 draws, which only the compose can say.
+- C's moved arrival (G at bar 8) splits: the trace shows episodes `6-7 C -> C` and `8-8 G -> G`, the second walked
+  as a one-bar landing. Gm's first arrival follows a two-bar episode (7-8), too short to move (3 free bars needed).
+- 0 checker errors; no fugue fails to compose.
+- **Hard stops:** a PLAN-EMPTY one-bar episode refusing a subject the plan needed; a fugue that no longer composes; a
+  third compose.
+
+**Recomposed** (`output\toccata\omissions2`). D, Dm and Gm composed, 0 errors. **C CRASHED** (`IndexError` in
+`weave_ep_land.direction`): the walk's landing reads the run bar BEFORE it (`bars - 2`), so the walk cannot land a
+one-bar episode. My premise for (b) was false. A structural wall, found on the first attempt: **(b) is ABANDONED**
+(way_of_working, Hard stops), its code removed (the splitter, the planner and `constants_form` as they were), and item
+4 stays as first built: the moved arrival's episode is ONE episode across the key change (C's 6-8 `C -> G`, clean).
+C alone was then composed on that state (0 errors), completing the set; it is the same build as D, Dm and Gm, less
+the abandoned (b). Delivered as `d:\downloads\serenda\toccata_fugue_*_omissions2\`.
+- **As predicted:** the toccata halves byte-identical to `omissions`; 0 errors; the LOCKED works' variants sound
+  (D 3 of 4, Dm 3 of 4); the varied lines differ, so the fugues move (C 39%, D 39%, Dm 16%, Gm 32% of their notes).
+- **(a) works:** the NOT KEPT works now sound their variants, **C 3 of 5 and Gm 5 of 7** (before 1 of 5 and 1 of 7):
+  14 of 20 planned middle statements varied across the four, against 9 of 21. Statement against the one before
+  (`consecutive_variation.py`, outer lines): exact 49% -> **45%** (Bach 34%); D 25%, Gm 33%; C 67% and Dm 71%, whose
+  varied lines lie mostly in the inner parts the ruler does not read.
+
+## 4d. The toccata body redesigned: short chains of changing models (2026-10-08; his "yes, design and implement")
+
+**His ear on `_omissions2`:** *"all 4 are same as before: variations are all simple transpositions"*, then *"ah, i see
+now, the variations seem to kick in after bar 30"*: the fugue's middle entries vary; before bar 30 (the toccata) they
+do not. The cause, measured: S6q's body is ONE model carried through 16 keys, and item 9 varied it at 1-3 strikes a
+link (2-5% of the half's notes), which leaves every bar heard as the last one transposed.
+
+**The rule, measured** (`tools/toccata_links.py` over the toccatas' sequences and the fugues' gaps, mined into
+`sequence_links.yaml`): Bach's runs of exact links are SHORT -- 1 link 96, 2 links 35, 3 or more 11 (`exact_runs`) --
+and what breaks a run (`breaks`) is, of the kinds the body can build, a change of RHYTHM 35, a VARIED unit 28, an
+EXCURSION that returns 13, or the chain ENDING into new material 56 (free 32, an entry 19, held 1, the range's end 4);
+a changed step (8) and a hand exchange (2) are left out (the path draws the steps; the layouts are 910/2's groups).
+So a model is stated, restated once (rarely twice or more), then CHANGED; his "a single repeat at the start is
+permissible occasionally. the next bar is a variation".
+
+**The design** (`planner/sequence_link_variation.py`, replacing item 9's per-link draw; S6q's layouts, path, joins,
+register and the other parts unchanged; with no slice the body is S6q's, byte-identical):
+- The body is cut into CHAINS inside each layout group (910/2's plain / exchanged / plain). A chain is its model's
+  first link and a drawn run of exact links (`exact_runs`); then a break, drawn from `breaks`, changes the model for
+  the next chain:
+  - RHYTHM: the figure's second half bar THINNED or restored (every other 16th of its broken chord kept, each kept note
+    held to the next: the 16ths become 8ths), a new model;
+  - VARIED: 1-3 strikes of the figure moved to the nearest other pitch it strikes in that half bar (as item 9, at the
+    join at the mined share), kept as the model;
+  - ENDING (new material): the figure TURNED back (its pitches in each half bar backwards, its rhythm kept), or turned
+    forward again, a new model;
+  - EXCURSION: the figure turned for 1-2 links (`excursions`), then the model resumes unchanged.
+- A layout group's first link starts the plain model again (the exchanged group is 910/2's own new material).
+- The changes compose: a model can be turned AND thinned AND carry a varied strike; each is the figure's own notes,
+  so every half bar keeps its chord.
+
+**Prediction** (the four works, `output\toccata\body`; BEFORE `output\toccata\omissions2`, the same checkout):
+- The fugue halves byte-identical (nothing here reaches them); in the toccata halves the opening, the approach and the
+  close byte-identical; the body's link bars move wherever a model has changed: about 50-80% of the link bars, the
+  figure's notes there (about 10-20 a bar), so about 15-30% of the half's notes.
+- The traces show, per body, 5-8 chains of 1-3 links, about a third of the breaks turning the figure, a quarter
+  thinning it, a fifth varying it, one excursion or none.
+- The rulers: the toccata half's longest exact chain (`predictability.py`) 3-4 -> at most 3 and mostly 2; its bars
+  restating the bar before 21-30% -> at most about 25% (a model is still restated once: his "a single repeat").
+- Faults that must NOT appear: checker ERRORS; `hand_reach` refusals at the plan (a thinned or turned link is the same
+  notes, so the hold check passes as before); `unwarranted_chromatic` (every moved note is the figure's own pitch).
+- Hard stops: a body the planner refuses; a fugue half that moves; a second compose.
+
+**Composed once** (`output\toccata\body`; delivered `d:\downloads\serenda\toccata_fugue_*_body\`). 0 errors; the fugue
+halves byte-identical, as predicted. The chains are as designed (C: `. . . | r r | x | . . | h h h | rh rh | h | . .`).
+**But the body moved only 4-7% of its notes (predicted 15-30%), and its bars restating the bar before went 22 -> 33%
+(C), 26 -> 19 (D), 21 -> 29 (Dm), 30 -> 22 (Gm); the longest chain 2, 2, 4, 2.** A surprise; the stage stops here.
+- **The cause, read off the notes** (C bars 10-13): a link has FOUR parts, and the chains change only one, the top's
+  figure. The other three restate exactly every bar: the bass climbing 5-6-7-1 of the link's key, the alto above it
+  in tenths, the tenor's held fifth -- 910/2's V7 -> I engine, one cadence in a new key per bar (Bob's "sixteen one-bar
+  cadences", S6q.6). That accompaniment is what the ear follows; the figure over it changes a few notes (turning a
+  broken chord back moves few of its pitches; thinning keeps the ruler's 60%).
+- **What the goal requires that this design did not address:** the model is the WHOLE link, harmony included. A
+  chain break must change the accompaniment and its harmonic rhythm, not only the figure: 910/2's other model (the
+  hands exchanged: the figure in the bass, the climb on top) at chain ends, the accompaniment's rhythm changed (held
+  chords against the climb), or a different link harmony (not every bar V7 -> I). Bach's toccata halves restate 0%
+  of their bars because they are not one-bar sequences at all (S6p.1): the deeper cure is S6p.4's other processes
+  (imitation, ritornello) and its chain order, which is design work beyond this stage.
+
+## 4e. The toccata leaves the one-bar sequence: an IMITATIVE slow section (2026-10-08; his "2, design and implement")
+
+**His choice** (S4d's option 2): not a varied sequence, but Bach's other process. S6p.1: a section is one idea carried
+by one process (17/17); the processes are sequence, IMITATION (a motif entering in each part over a slow harmony,
+911/1 b12-29: motif X "imitated in every part, about once a bar", G minor -> E-flat -> G minor, suspensions, an open
+close) and ritornello; Bach's toccata halves restate 0% of their bars because they are not one-bar sequences. S6p.4
+item 4 named what exists to build on (the imitative engine, the walk) and what is missing (shape B's seam: a span of
+the toccata rendered by another engine). Shape A (S5, the assembly and a join) already renders the fugue that way.
+
+**The design (stage 1: imitation; ritornello and the fast non-fugal section are later stages, named below).**
+1. **The chain becomes FREE -> IMITATIVE SLOW SECTION -> FUGUE**, three movements of the `toccata_fugue` suite joined
+   into one work (`tools/toccata_fugue.py` joins N movements, as it joined two):
+   - **the toccata movement** keeps its free opening (the sweep, his "ok-ish"), its Adagio opening and half close, the
+     approach and the close; its BODY shrinks to the home tonic before the approach (a new sectional idiom
+     `imitation`: the body's process is the next movement's; `sectional_body.tonic_area`, `_HOME_BARS`, the chordal
+     path over one bar). `sequence` (S6q) and `chordal` stay selectable;
+   - **the slow section** is the woven imitative engine (`fugue4`: four parts, the same woven formation and tracks as
+     the fugue, the walk lit) at an Adagio tempo, its subject a MOTIF drawn closest to the opening's cell
+     (`head_from: opening`, item 8: the opening plants the slow section's idea, S6p.1 rule 6), its middle statements
+     varied (V), its episodes walked with varied laps and material, a returning sequence: one idea passed among the
+     parts through local keys, Bach's process (b);
+   - **the fugue** as now.
+2. **Short, as Bach's slow sections are (12-29 bars, S6p.1 rule 4):** a new brief knob `development_keys` (in
+   `WovenIdioms`, written flat to the `.brief`) sets the imitative route's development to that many keys; the slow
+   section takes ONE (the engine's long-subject route, `LONG_SUBJECT_ROUTE_LENGTHS`). Default 0: the genre's own draw.
+3. **The tempo** of the slow section is the toccata's Adagio's (the suite's per-movement `tempo:`), an authored value
+   for his ear (tempo is not in the corpus).
+
+**What this does not address (named, not hidden):** the fast non-fugal section after the opening (S6p.1 rule 3, 6/7
+toccatas); free runs breaking into and out of the fugue (rule 7); ritornello (c); a half close into the slow section
+(the toccata movement closes on the tonic, as S6o.1 found Bach's Adagios do); a slow section in four parts that is a
+FUGATO (subject, exposition, episodes) where 911's Adagio is chordal imitation of a motif over suspensions -- the
+nearest the engine builds.
+
+**Prediction** (the four works, `output\toccata\imitative`; BEFORE `output\toccata\body`):
+- The toccata half shrinks from 27-28 bars to about 12-14 (sweep, Adagio opening, one tonic bar, approach, close); its
+  opening bars byte-identical to before, its body bars gone.
+- A slow section of about 18-28 bars follows: a four-part exposition (4 bars), ONE development key, the return; its
+  subject another library row than the fugue's (its own seed, the same opening-cell rank); 0 errors.
+- The fugue byte-identical to `body`'s (its seed, consort and opening cell unchanged).
+- The rulers: the toccata half has no sequence left (`predictability.py`: restating bars 0-10%); the slow section's
+  bars restate like a fugue's (8-17%).
+- Hard stops: the toccata movement refuses a one-bar body; the slow fugue4 refuses within the draw; a fugue that
+  moves; a second compose.
+
+**The critique (one round, one critic, build and music): 1 FATAL, 4 MAJOR, 3 MINOR, folded; where it and the above
+differ, THIS RULES.**
+- **F1 (length):** an imitative piece's length is DRAWN from its bars range (30-40, `formal_planner`), the route only
+  raises its floor, so one development key alone left the slow section as long as the fugue. *Fold:* the slow
+  movement names `body_bars_range: [18, 26]`, the reservation's floor binds; predict "at the floor", about 20-28 bars.
+- **M1 (one subject twice):** both woven movements rank the same pool by the same cell from index 0, so a unique best
+  row went to both. *Fold:* the suite hands each later movement the stems the earlier ones PLAYED
+  (`WovenIdioms.avoid_subjects`, from `ComposeResult.drawn_subject`), which its draw leaves out
+  (`subject_head_rank.ranked_walk`).
+- **M2 (one key, often no new key):** one development key drew the exposition's dominant again in 32% (minor) and 60%
+  (major) of seeds; Gm's slow seed never left v. *Fold:* a brief asking `development_keys: 1` excludes the dominant
+  label from the development (`draw_route(exclude=...)`).
+- **M3 (tempo is playback):** `tempo` never reaches composition, so the slow section is the fast engine's surface
+  played slower. *Fold, said plainly:* the slow section composes on the MARCH (no `episode_idiom`): a half-bar cell
+  handed from part to part over held tones -- nearer 911's Adagio (a motif passed among parts over sustained harmony)
+  than the walk, and audibly unlike the fugue's walked episodes. The walk-only draws (laps, material, return) and the
+  moved arrivals (item 4, which needs one key per frame) apply only where the plan is walked.
+- **M4 (the chain):** editing `toccata_fugue` in place made its old chain unselectable. *Fold:* a new occasion,
+  `toccata_imitation_fugue`; `toccata_fugue` is restored; the tool takes `--occasion` and joins N movements, a later
+  movement of the one-tempo render entering after the joined movements' last event.
+- **Minor:** the toccata's roots do not collide with one tonic area (no pivots; the body bars walked); the opening's
+  walked bars may move because the walk spans one more virtual bar (checked at the compose); `tonic_area` was missing
+  mid-build (fixed).
+- **Music, recorded:** a four-part fugato is a stage-1 stand-in for 911's Adagio (no chord a beat, no suspension
+  chains, no far harmony, a tonic close); two fugal movements in a row risk sounding as one fugue twice -- answered by
+  a distinct subject, a non-dominant key, the march's texture and the tempo, and left to his ear.
+
+**Prediction, revised** (`output\toccata\imitative`, the four works `--occasion toccata_imitation_fugue`; BEFORE
+`output\toccata\body`):
+- The toccata half: about 12-14 bars; its sweep and opening near-identical to before (the walked bars may move).
+- The slow section: about 20-28 bars at 59; a four-part exposition, ONE development key that is not the dominant, the
+  return; marched episodes; its subject another stem than the fugue's; 0 errors.
+- The fugue: byte-identical to `body`'s unless its first-ranked subject is the one the slow section took.
+- Hard stops: a movement that refuses; a fugue that moves without its subject having been taken; a second compose.
+
+**Composed once** (`output\toccata\imitative`, the four in parallel). **C, D and Gm compose, 0 errors**; delivered
+`d:\downloads\serenda\toccata_imitation_fugue_{C_1000,D_1004,Gm_1005}_imitative\`.
+
+| work | toccata | slow section (bars, route, subject, countersubject) | fugue |
+|---|---|---|---|
+| C/1000 | bars 1-12 | bars 13-37: 25 bars, C G **Am** C, `prize_C_1499_202` (the fugue's before), LOCKED | from bar 38; another subject (`prize_C_1536_237`): the slow section took its old one, as predicted |
+| D/1004 | bars 1-13 | bars 14-38: 25 bars, D A **Bm** D, `prize_C_1539_289`, NOT KEPT | from bar 39; byte-identical to `body`'s |
+| Gm/1005 | bars 1-12 | bars 13-40: 28 bars, Gm Dm **F** Gm, `prize_Am_1363_261`, NOT KEPT | from bar 41; another subject (`prize_Am_1548_215`): one stem left out of its pool shifts its substitution walk (not predicted; understood) |
+| Dm/1002 | **REFUSED** | -- | -- |
+
+- **Dm/1002's toccata movement refuses** (a registered hard stop): the approach's struck support (`BWV 910/1`'s row)
+  finds no inner parts that pass its HARD checks at its last strike (7 of 7, 951 head sets) over basses 45-50, after the
+  one-bar tonic body. The same row and seed composed with a 16-link body before it, whose last pitches the approach's
+  inner parts start from; the one-bar body leaves them where no step path reaches. A wall of the struck-support search on
+  this seed, at the first attempt: recorded, not retried (no second compose); E012's second minor work is owed.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

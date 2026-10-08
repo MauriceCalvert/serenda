@@ -58,6 +58,14 @@ class PairedRules:
     cells: tuple[Cell, ...]
     sizes: dict[str, dict[int, int]]       # class R S 3 5 W -> unsigned diatonic size -> count
     variation: Variation
+    # (fugues whose countersubject is LOCKED against the middle entries, of all), the rest NOT KEPT
+    # (tools/toccata_countersubject.py; toccata_implement.md S4c item 3)
+    countersubject_locked: tuple[int, int]
+    # (middle entries followed at once by an entry in the same key, middle entries) (tools/toccata_entry_pairs.py; S4c
+    # item 7)
+    entry_pairs: tuple[int, int]
+    # (key changes coming out of an episode, key changes) (tools/toccata_keys.py episode_changes; S4c item 4)
+    key_changes_from_episode: tuple[int, int]
 
 
 def _values(raw: list, where: str) -> tuple[Fraction, ...]:
@@ -114,9 +122,15 @@ def load_rules(path: Path = RULES_PATH) -> PairedRules:
     assert path.is_file(), f"{path} not found; {_REGENERATE}"
     doc: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
     assert doc.get("schema") == "toccata_fugue_ideas", f"{path}: not a toccata_fugue_ideas file; {_REGENERATE}"
+    assert {"countersubject", "entry_pairs", "key_changes"} <= set(doc), (
+        f"{path}: a countersubject, entry_pairs or key_changes section is missing (mined since 2026-10-08); "
+        f"{_REGENERATE}")
     rules = PairedRules(heads=tuple(_head(k, v) for k, v in doc["heads"].items()),
                          cells=tuple(_cell(k, v) for k, v in doc["cells"].items()),
                          sizes={k: _counts(v, f"sizes {k}") for k, v in doc["sizes"].items()},
-                         variation=_variation(doc["variation"]))
+                         variation=_variation(doc["variation"]),
+                         countersubject_locked=_pair(doc["countersubject"]["locked"], "countersubject locked"),
+                         entry_pairs=_pair(doc["entry_pairs"]["paired"], "entry_pairs paired"),
+                         key_changes_from_episode=_pair(doc["key_changes"]["from_episode"], "key_changes"))
     assert rules.heads and rules.cells, f"{path}: no heads or no cells; {_REGENERATE}"
     return rules

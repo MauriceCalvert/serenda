@@ -128,7 +128,7 @@ def _fill(fr: Frame, memory: RunMemory, vec, best, bass: list[BassNote], found: 
     terms, path = unpack(best[0]), best[1]
     drawn: list[Placed] = [replace(p, owner=EpisodeOwner(index=fr.index)) for p in found["runs"] + as_placed(fr, bass)]
     heard: list[Placed] = [replace(p, owner=EpisodeOwner(index=fr.index)) for p in found["heard"]]
-    after: RunMemory = memory
+    after: RunMemory = replace(memory, episodes={**memory.episodes, fr.index: tuple(n.spec for n in path)})
     for n in path:
         after = after if n.spec is None else remember(after, fr, n.spec)
     costs = Counter(x[0] for x in sorted(found["faults"], key=lambda x: x[0]))   # a set, read in kind order: the trace never follows hash order
