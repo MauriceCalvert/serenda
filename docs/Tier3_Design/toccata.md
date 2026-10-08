@@ -3527,6 +3527,14 @@ the fugue is his call; the toccata's own formation stays one player.
 
 With Gm/1005 (`_t3`, the one-player fugue), three of the four keys are delivered.
 
+**His ear on `toccata_fugue_Gm_1005_t3`** (2026-10-08, relayed by the session he started):
+- *"stutter at end of bar 9, bars 9-13 don't work, bars 14-27 are a dirge"*;
+- then *"the intro is ok-ish but the rest isn't anything like bach's bwv910,11,12, etc"*.
+
+That judges the toccata's BODY (T2, bars 9-27), not the fugue. He asked for a study of all Bach's keyboard toccatas
+(what the sections after the opening are, musically), taken in its own worktree (`serenda-wt\toccata-study`,
+`s/toccata-study`). It will land here as its own section. T2's body stands refused by his ear until then.
+
 **Owed to `fugue4`'s lane** (the cause, not T3's): the stretto landing (Dm/1002 b35); dissonances against held notes;
 unison collisions; the one-player squeeze.
 
