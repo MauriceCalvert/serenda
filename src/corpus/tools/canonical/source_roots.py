@@ -58,7 +58,10 @@ class SourceRoots:
 
 
 def checkout_roots(*, sources_dir: str, committed_dir: str, dcml_dir: str = "") -> SourceRoots:
-    """The roots of a real build: the committed root must be the RUNNING checkout's own."""
+    """The roots of a real build: the committed root must be the RUNNING checkout's own. A corpus
+    with no committed root (`canonical_profile.SCARLATTI`) passes '' and keeps ''."""
+    if not committed_dir:
+        return SourceRoots(sources_dir=sources_dir, committed_dir="", dcml_dir=dcml_dir)
     given = os.path.normcase(os.path.abspath(committed_dir))
     assert given == os.path.normcase(COMMITTED_DIR), (
         f"--committed {committed_dir!r} is not this checkout's committed root "
@@ -80,6 +83,11 @@ def midi_names(directory: str) -> list[str]:
     return sorted(n for n in os.listdir(directory) if n.lower().endswith(_MIDI_SUFFIX))
 
 
+def _names(directory: str) -> list[str]:
+    """A root's `.mid` names; '' is a root the corpus does not have (dcml_programme.md S7)."""
+    return midi_names(directory) if directory else []
+
+
 def offered_sources(roots: SourceRoots, *, excluded: frozenset[str]) -> dict[str, str]:
     """Stored path -> file on disk, for every source any root offers the build.
 
@@ -87,9 +95,9 @@ def offered_sources(roots: SourceRoots, *, excluded: frozenset[str]) -> dict[str
     an exclusion naming one is a contradiction, not a choice. A basename in both roots is
     refused too -- invariant 1, the identity roster and the filename parser all key on it."""
     played = {source_path(roots.sources_dir, n): source_path(roots.sources_dir, n)
-              for n in midi_names(roots.sources_dir) if n not in excluded}
+              for n in _names(roots.sources_dir) if n not in excluded}
     committed = {COMMITTED_TOKEN + n: os.path.join(roots.committed_dir, n)
-                 for n in midi_names(roots.committed_dir)}
+                 for n in _names(roots.committed_dir)}
     names = {os.path.basename(p) for p in committed}
     both = sorted(names & ({os.path.basename(p) for p in played} | excluded))
     assert not both, (

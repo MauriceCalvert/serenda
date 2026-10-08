@@ -79,6 +79,18 @@ written, deterministically, from the DCML corpora before the first build on a ma
 .venv\Scripts\python.exe tools\corpus\dcml_to_midi.py --dcml d:\downloads\DCML --out d:\downloads\serenda\sources\dcml
 ```
 
+**The Scarlatti corpus** (dcml_programme.md S7, 2026-10-08): `corpus\scarlatti.db`, the canonical
+schema built by the same chain under the `scarlatti` profile from the 69 DCML sonatas (the same
+converter writes its root, `...\dcml\scarlatti`). Same rules: main checkout, certify last.
+
+```bash
+tools\corpus\build_scarlatti.cmd
+```
+
+Its catalogue, `docs\Tier6_Reference\scarlatti_catalogue.yaml`, is GENERATED from DCML's metadata
+(`tools\corpus\dcml_catalogue.py --dcml d:\downloads\DCML --corpus scarlatti_sonatas --catalog K
+--out docs\Tier6_Reference\scarlatti_catalogue.yaml`); regenerate it, never edit it.
+
 **Two source roots** (violin_prelude.md §5.4, operator ruling 2026-09-23). The argument is the
 PLAYED roster; the second root is the checkout's own **`corpus\sources\bach\`**, which is
 COMMITTED (tracked in git, in every checkout) and is the source of truth for BWV 1001-1012 —

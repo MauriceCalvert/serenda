@@ -154,7 +154,13 @@ Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the 
 inference runnable beside it for S4's held-out test. Its catalogue is `docs/Tier6_Reference/scarlatti_catalogue.yaml`,
 written by `tools/corpus/dcml_catalogue.py` from DCML's metadata (facts only: number, title, key, metre, date). The
 build takes a PROFILE -- catalogue, exclusions and roots as parameters, Bach's the default -- so one chain builds both
-databases; Scarlatti's has no played and no committed root, only its DCML root. Readers: `build_samples` takes the canonical path on its own
+databases; Scarlatti's has no played and no committed root, only its DCML root.
+*As built:* `canonical_profile` (BACH, SCARLATTI: catalogue, exclusions, manifest, identities paths); every entry
+point -- input fingerprint, currency plan, full build, certify -- takes it, BACH the default; a root a profile
+lacks is '' in `SourceRoots`, and invariant 19 has nothing to hold without one. `K` is Domenico Scarlatti's
+catalogue, reached only through a DCML name (`dcml_k096_01.mid`). `tools\corpus\build_scarlatti.cmd`. First
+rehearsal: 69 movements, every one metred, harmony and cadences transcribed for all 69 (260 key areas, 809
+cadences), non-chord-tone roles derived over the expert harmony (63,979 notes) -- certify GREEN at the first run. Readers: `build_samples` takes the canonical path on its own
 (`vMovement`); `subject_geometry.yaml` stays frozen (already irreproducible: 80 of its 121 Scarlatti subjects come
 from pieces the current DB does not hold) and says so. ~20 doc sentences describing Scarlatti as legacy MIDI are
 rewritten in the same commit (list in the S7 record).

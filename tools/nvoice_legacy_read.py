@@ -1,6 +1,6 @@
 """Reading a LEGACY corpus piece (tPiece / tTrack / tNote) into the shape `nvoice_stream_read` reads.
 
-The legacy DBs (corelli, handel, pachelbel, purcell, rameau, scarlatti, telemann, vivaldi) hold whole
+The legacy DBs (corelli, handel, pachelbel, purcell, rameau, telemann, vivaldi -- scarlatti.db is canonical-schema since 2026-10-08) hold whole
 pieces, one per MIDI file, with no catalogue, no channel and instruments as General MIDI programs only
 (CLAUDE.md, Musical Analysis). Three facts shape this reader:
 

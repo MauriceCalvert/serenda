@@ -26,7 +26,8 @@ src/corpus/
 ├── corpus/                  # gitignored binaries
 │   ├── barok.sql            # schema reference
 │   ├── bach.db              # the mining corpus (1,883 pieces)
-│   └── scarlatti / handel / vivaldi / telemann / purcell / pachelbel / corelli / rameau .db
+│   ├── scarlatti.db         # CANONICAL schema: 69 DCML expert-annotated sonatas (dcml_programme.md S7)
+│   └── handel / vivaldi / telemann / purcell / pachelbel / corelli / rameau .db
 │                            # Baroque baseline (Bach's contemporaries; Handel..Rameau
 │                            # lifted from all.db via tools/build_baroque.py)
 └── vocab/                   # the MINED per-composer head pools (the LIVE vocabulary, 2026-06-29)

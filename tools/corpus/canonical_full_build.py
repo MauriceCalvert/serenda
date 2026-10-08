@@ -29,9 +29,8 @@ import os
 
 from corpus.tools.canonical import canonical_dbio, canonical_schema, canonical_views
 from corpus.tools.canonical.canonical_decorate import decorate_all
-from corpus.tools.canonical.canonical_inputs import (CATALOGUE_PATH, EXCLUSIONS_PATH,
-                                                     PACKAGE_DIR, excluded_names,
-                                                     stamp_inputs)
+from corpus.tools.canonical.canonical_inputs import PACKAGE_DIR, excluded_names, stamp_inputs
+from corpus.tools.canonical.canonical_profile import BACH, CorpusProfile
 from corpus.tools.canonical.canonical_interpret import interpret_all
 from corpus.tools.canonical.canonical_quantise import quantise_all
 from corpus.tools.canonical.canonical_select import select_preferred
@@ -63,7 +62,7 @@ def source_roster(*, roots: SourceRoots, exclusions_path: str) -> dict[str, str]
     path under its root token, so it does not depend on which checkout ran the build.
     """
     excluded = excluded_names(exclusions_path)
-    missing = excluded - set(midi_names(roots.sources_dir))
+    missing = excluded - set(midi_names(roots.sources_dir) if roots.sources_dir else [])
     assert not missing, (
         f"{exclusions_path} excludes files absent from {roots.sources_dir}: "
         f"{sorted(missing)} -- fix the roster, it must mirror reality.")
@@ -84,24 +83,24 @@ def _report_load(report) -> None:
             logger.info("  %s: %s", label, entry)
 
 
-def build(*, roots: SourceRoots, db_path: str) -> None:
+def build(*, roots: SourceRoots, db_path: str, profile: CorpusProfile = BACH) -> None:
     ran_at = datetime.datetime.now().isoformat(timespec="seconds")
-    sources = source_roster(roots=roots, exclusions_path=EXCLUSIONS_PATH)
-    logger.info("load: %d sources (%d from the committed root %s), catalogue %s",
-                len(sources), sum(p.startswith(COMMITTED_TOKEN) for p in sources),
-                roots.committed_dir, CATALOGUE_PATH)
+    sources = source_roster(roots=roots, exclusions_path=profile.exclusions_path)
+    logger.info("load [%s]: %d sources (%d from the committed root %s), catalogue %s",
+                profile.name, len(sources), sum(p.startswith(COMMITTED_TOKEN) for p in sources),
+                roots.committed_dir or "-", profile.catalogue_path)
     conn = canonical_dbio.create_db(db_path=db_path)
     canonical_schema.create_schema(conn)
     # BEFORE the load, not after: the stamp says what this build is about to read, and a
     # build that died mid-load must not leave a corpus claiming inputs it never finished
     # reading. It is written first so a half-built DB is refused by the fingerprint too.
-    stamp_inputs(conn, ran_at=ran_at)
+    stamp_inputs(conn, ran_at=ran_at, profile=profile)
     report = load_paths(
         conn, sources=sources, ran_at=ran_at,
         rules=load_movement_rules(os.path.join(PACKAGE_DIR, "movement_rules.yaml")),
         instruments=load_instrument_map(os.path.join(PACKAGE_DIR, "gm_instruments.yaml")),
-        catalogue_path=CATALOGUE_PATH,
-        identities=load_identities(os.path.join(PACKAGE_DIR, "source_identity.yaml")))
+        catalogue_path=profile.catalogue_path,
+        identities=load_identities(profile.identities_path) if profile.identities_path else {})
     _report_load(report)
     conn.commit()
     logger.info("quantise")

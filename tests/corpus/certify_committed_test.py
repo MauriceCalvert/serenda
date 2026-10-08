@@ -319,7 +319,7 @@ def check_the_build_inputs_do_not_depend_on_the_checkout(tmp_path, monkeypatch) 
         with open(path, "rb") as source, open(copies[name], "wb") as copy:
             copy.write(_flipped(source.read()))
         assert digest_of(copies[name]) != digest_of(path), f"{name}: the flip moved no byte"
-    monkeypatch.setattr(canonical_inputs, "input_paths", lambda: copies)
+    monkeypatch.setattr(canonical_inputs, "input_paths", lambda profile=None: copies)
     conn = sqlite3.connect(db_path)
     assert input_differences(conn, roots=roots, excluded=excluded_names(exclusions)) == ()
     with open(copies[MANIFEST_NAME], "r+b") as copy:                # reject: one changed byte

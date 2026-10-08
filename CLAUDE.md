@@ -60,8 +60,14 @@ never analysed. Full schema in `canonical_entity_model.md`; the load-bearing fac
   read unit inside a movement is the `(track, channel)` stream — type-0 files separate parts by
   channel, type-1 by track.
 
-**Legacy DBs** (`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `telemann`,
-`vivaldi`): `tPiece` / `tTrack` / `tNote` / `tMeta`, surfaced through `vPiece`. Order by
+**Scarlatti = `corpus/scarlatti.db`** (2026-10-08, `docs/Tier3_Design/dcml/dcml_programme.md` S7): the
+CANONICAL schema, built by the same chain (`build_canonical.cmd`'s `--profile scarlatti`) from the
+69 DCML expert-annotated sonatas (K 1-100 subset), catalogue `K`. Its Tier 2 is TRANSCRIBED from
+the experts' labels (`method = 'dcml'`), not inferred. The 553 performance-MIDI sonatas of the
+retired legacy DB are gone; their MIDI stays on E:.
+
+**Legacy DBs** (`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `telemann`, `vivaldi`):
+`tPiece` / `tTrack` / `tNote` / `tMeta`, surfaced through `vPiece`. Order by
 **`rawOffset`** (`Offset` is quantised). They hold full pieces — no extraction step.
 
 All DBs live in `corpus/`, gitignored, **main checkout only** (a worktree may rehearse a build

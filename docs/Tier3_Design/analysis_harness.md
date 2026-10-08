@@ -48,8 +48,9 @@ incompatible states, and the **grammar data** it yields has no shared schema:
    filling in a schema.
 
 This spec makes the harness a package (**A–D**) and gives the grammar a named,
-validated, engine-backed schema (**E**), so the other seven composer DBs
-(`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `scarlatti`, `vivaldi`) and the
+validated, engine-backed schema (**E**), so the other composer DBs
+(`corelli`, `handel`, `pachelbel`, `purcell`, `rameau`, `vivaldi`, and since 2026-10-08 the
+canonical-schema `scarlatti` -- dcml_programme.md S7) and the
 34 genres stop being one-offs.
 
 This is not an abstract tidy-up: it is the substrate for **`banalyser`** — a single

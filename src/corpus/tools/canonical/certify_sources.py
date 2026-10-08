@@ -80,7 +80,10 @@ def check_roster(conn: sqlite3.Connection, *, roots: SourceRoots,
 
 def check_committed(conn: sqlite3.Connection, *, roots: SourceRoots,
                     exclusions_path: str) -> list[Violation]:
-    """Inv 19 -- the committed root is what the corpus holds for every work it claims."""
+    """Inv 19 -- the committed root is what the corpus holds for every work it claims. A corpus
+    with no committed root (`canonical_profile.SCARLATTI`, dcml_programme.md S7) has none to hold."""
+    if not roots.committed_dir:
+        return []
     manifest = read_manifest(roots.committed_dir)
     found = _listing(manifest, roots=roots, exclusions_path=exclusions_path)
     found += _foreign(conn, manifest)

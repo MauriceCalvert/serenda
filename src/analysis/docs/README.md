@@ -104,8 +104,10 @@ generated), λ=1 = full slice variety. See `docs/Tier3_Design/grammar_yaml_schem
    `tools\analyse.cmd`, and the slice is addressed by catalogue rather than by a work-set file.
 4. **Re-run discovery with a rule-SCOPE question** — the catalogue's rules were provisionally all
    `global`; some are phase/device-local (Picardy, suspension-chain).
-5. **Widen genres** — run on Scarlatti sonatas, Corelli allegros, etc. (one YAML each). Blocked:
-   the engine's selection reads `vMovement`, which only `canonical.db` has.
+5. **Widen genres** — run on Scarlatti sonatas, Corelli allegros, etc. (one YAML each). Scarlatti is
+   UNBLOCKED (2026-10-08): `scarlatti.db` is built in the canonical schema and exposes `vMovement`
+   (dcml_programme.md S7) -- pass `--db scarlatti.db`. Corelli and the rest stay blocked on the same
+   cause: the engine's selection reads `vMovement`, which their legacy DBs do not have.
 
 **0. Re-measure everything against `canonical.db`** — it precedes all of the above. Nothing in
 this document is a live number until it does.

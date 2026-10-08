@@ -38,6 +38,9 @@ _COMPOSER_OF = {
     "F": "W. F. Bach",
     "Wq": "C. P. E. Bach",
     "H": "C. P. E. Bach",
+    # Kirkpatrick: Domenico Scarlatti's sonatas, built into scarlatti.db from the DCML scores
+    # (dcml_programme.md S7). Reached only through a DCML source's name.
+    "K": "Domenico Scarlatti",
 }
 
 

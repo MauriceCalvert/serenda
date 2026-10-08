@@ -96,6 +96,10 @@ deleted with the corpus rebuild, so the gate has **no current score** until a gr
 re-established over `canonical.db`.
 
 ## 7. Scarlatti scale (the payoff, a follow-on run)
+
+> 2026-10-08: the 555-sonata MIDI corpus this section planned for is RETIRED. `scarlatti.db` now holds
+> the 69 DCML expert-annotated sonatas in the canonical schema (dcml_programme.md S7), with their
+> harmony transcribed rather than detected -- the scale problem below no longer arises.
 Not 555 model agents. `cluster` pieces by a cheap texture/feature signature → model-discover a
 **saturating SAMPLE** per cluster (loop-until-dry: keep sampling until K rounds add no new vocab)
 → **author a detector per new recurring primitive (an explicit manual step, not automatic

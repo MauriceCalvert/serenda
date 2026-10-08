@@ -25,6 +25,9 @@ from corpus.tools.canonical.ordinal_names import (descriptive_ordinal,
                                                   names_several_movements)
 
 _BWV_FILE = re.compile(r"^bwv(\d+)([a-z]?)(?:_(\d+))?$", re.IGNORECASE)
+# A DCML Scarlatti transcription's stem behind its prefix: Kirkpatrick number, ordinal (S7).
+_K_FILE = re.compile(r"k(\d{3})_(\d{2})")
+_K = "K"
 _PARENS = re.compile(r"\([^)]*\)")
 # A collection range is written TIGHT ('BWV772-786'); the spaced form 'BWV877 - 1'
 # is a work token followed by the " - N." movement separator, and must not be eaten.
@@ -88,15 +91,23 @@ class SourceName:
 def parse_source_name(path: str, *, rules: MovementRules) -> SourceName:
     """Parse one source path into its work key and movement claim.
 
-    A DCML score's transcription (`dcml_bwv0806_01.mid`) names its identity in the bwv style
-    behind its family prefix: the prefix marks the FAMILY (`load_pass._family`), the rest is
-    parsed as any bwv-style name, and it must be one -- the converter writes nothing else."""
+    A DCML score's transcription (`dcml_bwv0806_01.mid`, `dcml_k096_01.mid`) names its identity
+    behind its family prefix: the prefix marks the FAMILY (`load_pass._family`), the rest is a
+    bwv-style name or a Kirkpatrick one (dcml_programme.md S7), and it must be one of the two --
+    the converter writes nothing else. Only a DCML name may claim the K catalogue."""
     stem = os.path.splitext(os.path.basename(path))[0]
     if stem.startswith(DCML_FILE_PREFIX):
         stem = stem[len(DCML_FILE_PREFIX):]
+        kirkpatrick = _K_FILE.fullmatch(stem)
+        if kirkpatrick is not None:
+            return SourceName(path=path, catalog=_K, number=str(int(kirkpatrick.group(1))),
+                              letter="", ordinal=int(kirkpatrick.group(2)), authority="filename",
+                              confidence=rules.confidence["filename_suffix"], title="",
+                              shift_group="")
         assert _BWV_FILE.match(stem), (
-            f"{path}: a DCML source must be named {DCML_FILE_PREFIX}bwvNNNN_NN.mid "
-            f"(tools/corpus/dcml_sources.yaml); its identity is not readable from {stem!r}")
+            f"{path}: a DCML source must be named {DCML_FILE_PREFIX}bwvNNNN_NN.mid or "
+            f"{DCML_FILE_PREFIX}kNNN_NN.mid (tools/corpus/dcml_sources.yaml); its identity is not "
+            f"readable from {stem!r}")
     bwv = _BWV_FILE.match(stem)
     if bwv is not None:
         return _parse_bwv_style(path=path, stem=stem, match=bwv, rules=rules)

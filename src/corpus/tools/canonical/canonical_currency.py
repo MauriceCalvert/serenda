@@ -34,13 +34,14 @@ import sqlite3
 from dataclasses import dataclass
 
 from corpus.tools.canonical.canonical_decorate import DECORATE_PASS, DECORATE_VERSION
-from corpus.tools.canonical.canonical_inputs import (EXCLUSIONS_PATH, INPUTS_PASS,
+from corpus.tools.canonical.canonical_inputs import (INPUTS_PASS,
                                                      INPUTS_VERSION, excluded_names,
                                                      input_differences)
 from corpus.tools.canonical.canonical_interpret import INTERPRET_PASS, INTERPRET_VERSION
 from corpus.tools.canonical.canonical_quantise import QUANTISE_PASS, QUANTISE_VERSION
 from corpus.tools.canonical.canonical_select import SELECT_PASS, SELECT_VERSION
 from corpus.tools.canonical.load_pass import LOAD_PASS, LOAD_VERSION
+from corpus.tools.canonical.canonical_profile import BACH, CorpusProfile
 from corpus.tools.canonical.source_roots import SourceRoots
 
 REBUILD = "rebuild"
@@ -67,7 +68,8 @@ def latest_stamp(conn: sqlite3.Connection, pass_name: str) -> str | None:
     return None if row is None else str(row[0])
 
 
-def build_plan(conn: sqlite3.Connection, *, roots: SourceRoots) -> BuildPlan:
+def build_plan(conn: sqlite3.Connection, *, roots: SourceRoots,
+               profile: CorpusProfile = BACH) -> BuildPlan:
     """Compare every pass's stamp against its code version AND every input against disk.
 
     `roots` is not optional and has no default: a plan computed without the roster -- either
@@ -84,7 +86,8 @@ def build_plan(conn: sqlite3.Connection, *, roots: SourceRoots) -> BuildPlan:
             f"the input fingerprint is stamped {stamped_inputs or 'NEVER'} against code "
             f"{INPUTS_VERSION}: this corpus cannot say which catalogue and rule files it "
             f"was built from (#0473), so its currency cannot be judged and it is rebuilt"))
-    changed = input_differences(conn, roots=roots, excluded=excluded_names(EXCLUSIONS_PATH))
+    changed = input_differences(conn, roots=roots, excluded=excluded_names(profile.exclusions_path),
+                                profile=profile)
     if changed:
         return BuildPlan(REBUILD, (
             f"{len(changed)} build input(s) moved under the corpus: {'; '.join(changed[:3])}"

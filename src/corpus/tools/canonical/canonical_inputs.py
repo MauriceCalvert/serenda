@@ -55,9 +55,9 @@ import sqlite3
 import yaml
 
 from corpus.tools.canonical.canonical_dbio import mint_derivation
+from corpus.tools.canonical.canonical_profile import BACH, PACKAGE_DIR, CorpusProfile
 from corpus.tools.canonical.certify_types import INPUTS_INVARIANT, Violation
-from corpus.tools.canonical.source_roots import (COMMITTED_DIR, MANIFEST_NAME, REPO_ROOT,
-                                                 SourceRoots, offered_sources)
+from corpus.tools.canonical.source_roots import MANIFEST_NAME, SourceRoots, offered_sources
 
 # The fingerprint is stamped as a PASS so the ordinary staleness machinery covers it: a
 # corpus that predates it carries no stamp, `build_plan` reads that exactly as it reads a
@@ -69,13 +69,13 @@ from corpus.tools.canonical.source_roots import (COMMITTED_DIR, MANIFEST_NAME, R
 INPUTS_PASS = "inputs"
 INPUTS_VERSION = "1.1.0"
 
-PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 # The catalogue sits under docs/ and the manifest under corpus/sources/bach/. Both are read
 # off the INSTALLED package's checkout, never off a script's location, for the same reason
-# the rule YAMLs are.
-CATALOGUE_PATH = os.path.join(REPO_ROOT, "docs", "Tier6_Reference", "bach_catalogue.yaml")
-MANIFEST_PATH = os.path.join(COMMITTED_DIR, MANIFEST_NAME)
-EXCLUSIONS_PATH = os.path.join(PACKAGE_DIR, "source_exclusions.yaml")
+# the rule YAMLs are. They are the BACH profile's (`canonical_profile`, dcml_programme.md S7);
+# every function below takes a profile and defaults to Bach's.
+CATALOGUE_PATH = BACH.catalogue_path
+MANIFEST_PATH = BACH.manifest_path
+EXCLUSIONS_PATH = BACH.exclusions_path
 
 # Why a played source is kept off the roster. The first two are the strict-unreadable files
 # (measured 2026-07-28); the third is a file whose music the committed root now owns, named
@@ -107,11 +107,13 @@ _SHOWN = 5                        # differences named in a message; the count ca
 TEXT_SUFFIXES: tuple[str, ...] = (".yaml", ".json")
 
 
-def input_paths() -> dict[str, str]:
-    """Basename -> absolute path, for every input `tBuildInput` fingerprints."""
+def input_paths(profile: CorpusProfile = BACH) -> dict[str, str]:
+    """Basename -> absolute path, for every input `tBuildInput` fingerprints: the rule YAMLs,
+    the profile's catalogue, and its committed manifest where the corpus has a committed root."""
     paths = {name: os.path.join(PACKAGE_DIR, name) for name in RULE_FILES}
-    paths[os.path.basename(CATALOGUE_PATH)] = CATALOGUE_PATH
-    paths[MANIFEST_NAME] = MANIFEST_PATH
+    paths[os.path.basename(profile.catalogue_path)] = profile.catalogue_path
+    if profile.manifest_path:
+        paths[MANIFEST_NAME] = profile.manifest_path
     return paths
 
 
@@ -139,9 +141,9 @@ def text_digest_of(path: str) -> str:
     return hashlib.sha256(_read_input(path).replace(b"\r\n", b"\n")).hexdigest()
 
 
-def disk_digests() -> dict[str, str]:
+def disk_digests(profile: CorpusProfile = BACH) -> dict[str, str]:
     """What the catalogue, the rule YAMLs and the manifest hash to RIGHT NOW, as text."""
-    return {name: text_digest_of(path) for name, path in input_paths().items()}
+    return {name: text_digest_of(path) for name, path in input_paths(profile).items()}
 
 
 def exclusion_reasons(path: str) -> dict[str, str]:
@@ -165,17 +167,18 @@ def exclusion_reasons(path: str) -> dict[str, str]:
 
 
 def excluded_names(path: str) -> frozenset[str]:
-    """The names `source_exclusions.yaml` keeps off the played roster, whatever the reason."""
-    return frozenset(exclusion_reasons(path))
+    """The names `source_exclusions.yaml` keeps off the played roster, whatever the reason.
+    '' -- a corpus with no played roster (`CorpusProfile.exclusions_path`) -- excludes nothing."""
+    return frozenset(exclusion_reasons(path)) if path else frozenset()
 
 
-def stamp_inputs(conn: sqlite3.Connection, *, ran_at: str) -> None:
+def stamp_inputs(conn: sqlite3.Connection, *, ran_at: str, profile: CorpusProfile = BACH) -> None:
     """Record what this build read. Once per from-scratch build, beside the load pass."""
     derivation = mint_derivation(conn, pass_name=INPUTS_PASS, version=INPUTS_VERSION,
                                  ran_at=ran_at)
     conn.executemany(
         "INSERT INTO tBuildInput (name, sha256, derivation) VALUES (?, ?, ?)",
-        [(name, digest, derivation) for name, digest in sorted(disk_digests().items())])
+        [(name, digest, derivation) for name, digest in sorted(disk_digests(profile).items())])
 
 
 def roster_on_disk(*, roots: SourceRoots, excluded: frozenset[str]) -> dict[str, str]:
@@ -207,7 +210,7 @@ def _differences(disk: dict[str, str], stamped: dict[str, str], *, noun: str) ->
     return out
 
 
-def rule_differences(conn: sqlite3.Connection) -> list[str]:
+def rule_differences(conn: sqlite3.Connection, profile: CorpusProfile = BACH) -> list[str]:
     """The catalogue and rule YAMLs, against the digests the build stamped."""
     present = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' "
                            "AND name = 'tBuildInput'").fetchone()
@@ -217,19 +220,19 @@ def rule_differences(conn: sqlite3.Connection) -> list[str]:
                 "judged at all and it must be rebuilt"]
     stamped = {str(n): str(d) for n, d in conn.execute(
         "SELECT name, sha256 FROM tBuildInput")}
-    return _differences(disk_digests(), stamped, noun="tBuildInput")
+    return _differences(disk_digests(profile), stamped, noun="tBuildInput")
 
 
 def input_differences(conn: sqlite3.Connection, *, roots: SourceRoots,
-                      excluded: frozenset[str]) -> tuple[str, ...]:
+                      excluded: frozenset[str], profile: CorpusProfile = BACH) -> tuple[str, ...]:
     """Every way this corpus's inputs differ from the ones on disk now. Empty means current."""
     roster = _differences(roster_on_disk(roots=roots, excluded=excluded),
                           roster_in_db(conn), noun="roster")
-    return tuple(roster + rule_differences(conn))
+    return tuple(roster + rule_differences(conn, profile))
 
 
 def check_inputs(conn: sqlite3.Connection, *, roots: SourceRoots,
-                 excluded: frozenset[str], **_) -> list[Violation]:
+                 excluded: frozenset[str], profile: CorpusProfile = BACH, **_) -> list[Violation]:
     """Invariant 17 -- the corpus's inputs are still the ones it was built from.
 
     STRONGER than invariant 1 and deliberately overlapping it: invariant 1 asks whether
@@ -237,7 +240,7 @@ def check_inputs(conn: sqlite3.Connection, *, roots: SourceRoots,
     bytes that are there now. A source edited in place, a catalogue edit, a rule-YAML edit
     and a re-spelled source path are all invisible to the first question.
     """
-    found = input_differences(conn, roots=roots, excluded=excluded)
+    found = input_differences(conn, roots=roots, excluded=excluded, profile=profile)
     if not found:
         return []
     tail = "" if len(found) <= _SHOWN else f", and {len(found) - _SHOWN} more"

@@ -94,6 +94,9 @@ Rows are ordered by onset, then top pitch first at a tie.
   --samples <this dir>` (run `tools/ensure_vpiece.py` first so every DB has `vPiece`).
   The ≤128 opening depth of the samples here is set by `build_samples --limit`; the
   baroque corpus DBs themselves now hold full pieces (`build_baroque`, like
-  bach/scarlatti), so `--full` on-demand extraction works for them too.
+  bach), so `--full` on-demand extraction works for them too. `scarlatti.db` is canonical-schema
+  since 2026-10-08 (69 DCML sonatas, dcml_programme.md S7): `build_samples` reads it through
+  `vMovement`, and the `scarlatti/` samples here still come from the retired 1,048-piece MIDI corpus
+  until they are regenerated.
 
 *This directory is gitignored except this README; the `.note`/`.mid` are generated, not tracked.*

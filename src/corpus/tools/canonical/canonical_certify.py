@@ -86,6 +86,7 @@ from corpus.tools.canonical.certify_register import displaced_readings
 from corpus.tools.canonical.certify_sources import check_committed, check_roster
 from corpus.tools.canonical.certify_types import CertifyResult, Violation
 from corpus.tools.canonical.midi_load.source_reader import read_source
+from corpus.tools.canonical.canonical_profile import BACH, CorpusProfile
 from corpus.tools.canonical.source_roots import SourceRoots, on_disk
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -93,7 +94,7 @@ logger = logging.getLogger("canonical_certify")
 
 
 def certify(*, db_path: str, roots: SourceRoots, exclusions_path: str,
-            catalogue_path: str) -> CertifyResult:
+            catalogue_path: str, profile: CorpusProfile = BACH) -> CertifyResult:
     conn = connect_ro(db_path)
     excluded = excluded_names(exclusions_path)
     violations: list[Violation] = []
@@ -101,7 +102,7 @@ def certify(*, db_path: str, roots: SourceRoots, exclusions_path: str,
                   _inv4_no_unit_metre, _inv5_one_preferred_per_set,
                   _inv6_preferred_not_junk, _inv7_no_empty_parents, _inv8_stamped,
                   _inv9_refusals_named, _inv10_no_vpiece, check_inputs):
-        violations += check(conn, roots=roots, excluded=excluded)
+        violations += check(conn, roots=roots, excluded=excluded, profile=profile)
     # Not in the loop: it reads the exclusion REASONS, not only the names, because the
     # manifest's `supersedes` list must equal the roster's superseded_by_committed set.
     violations += check_committed(conn, roots=roots, exclusions_path=exclusions_path)
