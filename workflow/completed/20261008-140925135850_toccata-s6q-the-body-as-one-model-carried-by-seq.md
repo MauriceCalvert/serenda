@@ -1,0 +1,9 @@
+## 2026-10-08 (14:09) — toccata S6q: the body as ONE model carried by sequence (910/2) -- released Gm/1005, C/1000
+
+His "1. yes" to S6p.4. The corpus rebuild (2026-10-08 11:45, certify GREEN) closed S6p's 915 SOURCE note: 915's preferred first movement is bwv0915_01.mid alone.
+
+Study (toccata.md S6q.1): tools/toccata_seq_study.py reads S6p's 24 sequence sections bar by bar off canonical.db (and our .note, --note). 910/2 b61-81 is the one four-part slow sequence: a one-bar V7 -> x model, 18 of 22 bars links, steps mostly seconds with fourths at the turns, the hands exchanged at b67-68 for 12 links. tools/mine_toccata_sequences.py writes data/mined/toccata/seq.yaml (910/2 in 4/4; 913/4 in 3/4, never drawn).
+
+Build (S6q.2, critique folded S6q.5): the sectional Form's idiom names the body's process (legality.yaml sectional: [chordal, sequence]; toccata pins sequence). planner.sequence_* (witnesses, draw, path, keys, pitch, lines, plan), realizer.realize_sequence, composition_model.sectional_sequence; the link bars re-slotted V7 -> x after the grid, their roots spliced after the walk. First compose: 10 unwarranted_chromatic (the minor raise applied in major links) and octave jumps at the links: fixed at root (raise in minor only; links chained by the signed step). Second: unisons/hand_reach from held halves: the witness now states Bach's written values.
+
+Composes output/toccata/s6q: C/1000, D/1004, Dm/1002, Gm/1005 all errors 0, 28-34 warnings, 61-84% of notes moved. Bob blind on Gm/1005 and C/1000: no BLOCKER, both hear one idea carried; their shared FLAW (a key order with no audible pattern, verbatim returns) is 910/2's own path, logged not fixed. Delivered toccata_Gm_1005_s6q and toccata_C_1000_s6q to d:\downloads\serenda for his ear. Next: the chain's order (S6p.4 item 2).

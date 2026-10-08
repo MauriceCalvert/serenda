@@ -163,7 +163,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
 
 
 def plan_approach(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
-                  body: ChordalPlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> SupportPlan:
+                  body: ChordalPlan | SequencePlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> SupportPlan:
     """The approach's support, inner parts and runner seam (module docstring)."""
     row, bar = layout.row, bar_length(metre=brief.metre)
     draw = SupportDraw(

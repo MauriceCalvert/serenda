@@ -8,7 +8,12 @@ T3a BUILT 2026-10-08 (S6o): the `toccata_fugue` assembly, the toccata then a `fu
 
 **2026-10-08: his ear REFUSED the T2 body** (*"the intro is ok-ish but the rest isn't anything like bach's
 bwv910,11,12"*). The study over every keyboard toccata (S6p) finds the cause: Bach's sections are one idea carried by
-one process, ours a mosaic of one-bar cells. S6p.4 lists what a redesign must do; it waits for his word.
+one process, ours a mosaic of one-bar cells. S6p.4 lists what a redesign must do.
+
+**S6q BUILT 2026-10-08** (his *"1. yes"*): the body after the opening is ONE model, 910/2's sequential Adagio bar,
+carried by sequence through a path of local keys with the hands exchanged (`idiom: sequence`; `--idiom chordal` keeps
+the S6h-S6n body). Errors 0 on the four seeds; Bob, blind, no BLOCKER on Gm/1005 and C/1000, both hearing one idea
+carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2).
 
 Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
@@ -3696,6 +3701,236 @@ mosaic, because the plan holds no idea to carry.
   minor).
 - **Metres:** 916/3 and 906/1 group in compound time against their stated 3/4 and 4/4; 564/3 (6/8) is barred 4/4.
 - **906/2 breaks off at b48:** the fugue is unfinished, as published.
+
+## 6q. The slow section as ONE idea carried by SEQUENCE (design, 2026-10-08; his *"1. yes"* to S6p.4)
+
+**His word** (2026-10-08, on S6p.4's three asks): *"1. yes"* to the redesign, *"2. yes"* to the commit, *"3. give me
+the cli"* for the corpus rebuild. The rebuild ran GREEN at 11:45 (certify, 0 violations): 915's preferred first
+movement is now `bwv0915_01.mid` alone, 16 bars of 3/2, its second and third their own movements, so S6p's SOURCE note
+on 915 is closed.
+
+**The stage.** S6p.4 names three processes in order of reach and a chain to restore. This stage builds the first: the
+body after the opening becomes ONE model carried by SEQUENCE through a path of local keys, with the hands exchanged at
+a turn -- Bach's 910/2 b61-82, the one four-part slow sequence among the 17 works. The opening (his *"ok-ish"*), the
+approach and the close stand; the fugue stays T3a's assembly. The chain's reorder (a fast section before the slow one;
+the fugue as the work's weight), imitation (b), ritornello (c) and the opening's cell as the work's material (S6p.4
+item 3) are later stages, named in 6q.3.
+
+### 6q.1 The study: what a sequence section is, measured
+
+`tools/toccata_seq_study.py` reads every section S6p's readers called a sequence (24, `SECTIONS`) bar by bar off
+`canonical.db`. A bar RESTATES an earlier bar when, pairing its parts with the earlier bar's, at least 0.6 of its
+attacks lie in pairs of the same rhythm and the same intervals diatonically (each within a semitone, in the same
+direction; one interval in eight free, because the figure's last two notes turn into the NEXT link: 910/2 b62's `A G`
+against b63's `A G♯`). The step is the pairs' median move; an EXCHANGE is a restatement whose pairs cross parts. The
+corpus's `tHarmony` withholds its chords over 20 of the 24 sections, so the harmony is read off the notes: the bass's
+first attack (the FRAME), its last (the ARRIVAL) and the pitch classes attacked in the second half.
+
+| section | bars | parts | links | model | steps (semitones) | runs | exchange |
+|---|---|---|---|---|---|---|---|
+| 910/2 b61-82 sequential Adagio | 22 | 4, then 3 | 18 | 1 bar | -2 -4 +2 +2 +5 -2 / -3 -2 -5 -2 +5 / +2 +2 +1 +2 +2 | -2 +3 -5 +6 | b67: the figure to the bass, the climb to the top in thirds, the tenor silent from b68; the layout back at b80 |
+| 912/1 b11-17 concerto (a) | 7 | 2-3 | 4 | 1 | +7 -2 -2 | +1 -2 | b15: the theme swaps hands |
+| 912/1 b18-32 concerto (b) | 15 | 2 | 8 | 2 | +8 0 -3 +7 +7 | | b20-22: eighths and 16ths change hands |
+| 913/2 b18-21 episode in thirds | 4 | 2 | 2 | 1 | +2 | | |
+| 913/2 b63-66 tenor scale sequence | 4 | 3 | 2 | 1 | -4 | | |
+| 913/4 b63-67 suspension sequence (3/4) | 5 | 3 | 5 | 1 | -2 -2 -2 -1 | -4 | |
+| 914/1 b1-5 solo run (3/4) | 5 | 1 | 3 | 1-2 | +5 +3 | +2 | |
+| 904/1 b20-29 (m) alternating (2/2) | 10 | 3-4 | 7 | 1 | 0 +1 +1 +1 -1 | +3 | b24-27: the motif alternates between two parts every bar |
+| 904/1 b13-19 (m) passed down (2/2) | 7 | 3-4 | 3 | 1-2 | -5 -6 | -2 | b14, b16 |
+| 916/2 b7-21 suspension chain | 15 | 4 | 2 | | | | the motif passes part to part, never a bar transposed whole: IMITATION (b), not sequence |
+| 944/2 b46-52, 911/2 b95-119, 916/1's episodes | | | 0 | | | | restated over two bars or by key, not bar for bar: two-bar links and ritornello episodes the one-bar read misses |
+
+**Rules (n/n over the sections that sequence bar for bar):**
+1. **The model is ONE bar** (7/8; 912/1's (b) is two), and its restatements fill the section: 910/2 18 of 22 bars,
+   913/4 5/5, 904/1 7/10.
+2. **The step is a second, mostly.** In degrees of the home key 910/2's nineteen steps read
+   `-1 -2 +1 +1 +3 +1 | -1 -1 -2 -1 +3 -1 | +3 +1 +1 +1 +1 +1 | -3`: twelve seconds, three thirds, four fourths. The
+   fourths and the last third are the TURNS: a run of seconds in one direction (2-6 links) ends with a leap the other
+   way. 913/4 falls by seconds four times, 904/1 rises by seconds three times.
+3. **A link is V7 -> x, a chord a half bar, x its local tonic** (910/2, all 18 links: the bass climbs 5-6-7-1 of x
+   under the alto's 7-1-2-1 in tenths, the tenor holds 5, the top holds V7's seventh then breaks x's chord in 16ths;
+   944/2's four links are the same V7-I over two bars). x takes the mode of its degree's diatonic triad in the home
+   key: F♯ minor's VI and VII are D and E major, its iv B minor, its v the natural minor's C♯ MINOR (b67:
+   `{C♯ E G♯ B}`); ii, the one diminished degree, is G♯ MINOR (b61), so a diminished degree sounds as a minor key.
+4. **Every link's leading tone is chromatic to the home key** where x's dominant needs it (S6p.1's "every bar has a
+   chromatic leading note": F𝄪, E♯, B♯), and the bass's climb takes x's raised 6 and 7, the ascending melodic minor:
+   `C♯ D♯ E♯ F♯` under F♯ minor.
+5. **The join.** The figure's last two 32nds turn into the next link's first note: its upper neighbour, then the
+   semitone below it (b61-62 `B A♯ | B`, b63-64 `A G♯ | A`, b64-65 `B A♯ | B`, b66-67 `F♯ F | F♯`; b62-63 and
+   b65-66 take the note itself for the second). One interval of the model is therefore the link's, not the model's.
+6. **The hands exchange at a turn** (910/2 b67 after six links; 912/1 and 904/1 every bar): the figure goes to the
+   bass an octave down, the dotted climb to the top doubled a third below, the tenor's held fifth to the alto an
+   octave up, and the tenor falls silent: four parts become three for the twelve exchanged links. The plain layout
+   returns for the last three (b80-82).
+7. **The section is 22 bars in three groups, 6 plain, 12 exchanged, 3 plain.** It starts on ii (G♯ minor, after a
+   close in the tonic major) and ends by a third down onto the tonic.
+
+**What the one-bar read misses** (carried, not acted on): 916/2's chain is imitation over a bass falling in fifths
+(process b); 944/2's suspension sequence is a two-bar link; 916/1's episodes restate by KEY (D, E minor, B minor), six
+bars each, the ritornello's (c). None is this stage's.
+
+### 6q.2 The design
+
+**The witness** (`data/mined/toccata/seq.yaml`, `tools/mine_toccata_sequences.py`, loaded by
+`planner.sequence_witnesses`): one `sequence` row per section that sequences bar for bar in a one-bar model with three
+or more links, measured by `toccata_seq_study`'s own functions (A007): its work, metre, home key and bars; its
+`start_degree` (the first link's tonic as a degree of the home key); its `steps` in degrees, in order; its `groups`
+(`[layout, links]` in order; 910/2: plain 6, exchanged 12, plain 3); and its MODELS, the first bar of each layout's
+group, one line per part in register order (highest first attack first), each a list of attacks `[onset, [[pos,
+raise], ...]]`: the onset inside the bar, and each note as its diatonic POSITION in the link's key
+(`theory.harmony_scale.diatonic_pos_of_midi` on the key's natural scale) with `raise` 1 where the pitch is the natural
+a semitone below, raised (the sharp-only reading, #0360: E♯ is E raised, D♯ is D raised). The figure's JOIN, its
+attacks in the bar's last 16th, is counted (`join`) and never stored: it is the next link's (rule 5). A row of another
+metre is never drawn (S6d.2's F1). The 4/4 pool is 910/2, and the design says so rather than pad it: the two- and
+three-part sequences (912/1, 913/2, 911/2) are the fast music's, and join the pool when that stage reads them.
+
+**The draw** (`planner.sequence_draw`, its own salt, A005): one row, taken whole, from the piece's metre.
+
+**The layout** (`composition_model.sectional_layout`, `sectional_sequence`): the sectional Form's IDIOM names the
+body's process (`legality.yaml` `forms: sectional`, `legal_idioms: [chordal, sequence]`), and the toccata genre
+pins `idiom: sequence`; `--idiom chordal` composes S6h-S6n's body (6q.5 M0: the brief may not grow a field). Under it the body is ONE home area, the key journey the home key
+alone: the sequence IS the journey. Its length and the approach are the drawn `adagio_body` row's, as before. The
+body's bars before the approach are the LINKS: `n` = `chordal_end - body_start`, 10-20 on the five rows.
+
+**The path** (`planner.sequence_path`): the links' tonics as degrees of the home key. Link 1 is HOME (6q.5 M5);
+link `i` adds the row's step `i-1`, in order, taken whole; the LAST link is the tonic whatever the
+row's step would give (Bach's own last step is the one that lands home). The groups are the row's, the last stretched
+or cut so the plain layout plays the last links: plain 6, exchanged `n - 9`, plain 3 for `n` of 10 or more; plain
+throughout under that. A row shorter than `n - 1` steps refuses, naming the row and the body (910/2's 19 steps cover
+20 links, the longest body).
+
+**The link's harmony** (`planner.sequence_keys`): a link's key is `key_planner.degree_key(home, degree)`, and MINOR
+where that is None (the diminished degree, rule 3). After the grid is planned (`plan_harmonic_grid`, the link bars
+passed as `authored` and `walked`, so no prep, pivot or clock touches them), each link bar's slots are REPLACED by
+two (the precedent: `_hold_groups`, S6d.2 M4): `[bar, half)` the dominant seventh of x -- `local_key` x's key,
+numeral `V7`, function `D`, the root a fifth above x, `chord_pcs` the four, `raised_natural_pcs` the chord's pcs
+outside x's natural scale read as raised naturals (a minor x's leading tone); `[half, bar)` x's triad, numeral `I`
+or `i`, function `T`. The spelling then follows the link's key (`output.spelling` reads each note's own degree and
+key), so D major's link carries F♯ and C♯ and F♯ minor's dominant E♯, as Bach writes them. `_keys_agree` checks a
+SEQUENCE span's slots against its links' keys, not one `from_key`.
+
+**The lines** (`planner.sequence_lines`, `planner.sequence_pitch`): for each link, each part's attacks from its
+layout's model: pitch = `diatonic_pos_to_midi(pos, root of x, natural scale of x's mode)` plus the raise. The
+register: one OCTAVE SHIFT for the whole section, the one that keeps most of the first link's notes inside their hands'
+ranges (the model's voicing kept whole); then, per link, a part whose line would leave its hand's range (`hand_range`)
+is folded an octave toward it, traced. Every attack's sounding stack must be holdable (`body_can_hold` over the
+formation's reach bodies); where a fold breaks that the other fold is taken, and a link neither fold holds refuses,
+naming the bar (playability is the one hard floor, § *Out of the rut*). The JOIN (rule 5, as folded in 6q.5 M2): the figure line's
+last two 32nds are the next link's first figure note itself, then the semitone below it, written once the links are
+seated and only where the next figure lies in the same part. A part with no line in its layout
+(the exchanged tenor) is silent. A two-note attack (the exchanged top's thirds) is two notes at one onset in one part,
+as the struck support's members are.
+
+**The plan** (`planner.sequence_plan.plan_sequence_body`, `common.domain_sequence.SequencePlan`): the whole body's
+lines per part and the links' keys, planned once at plan time and emitted span by span (`realizer.realize_sequence`,
+one SEQUENCE span per group, the new family `FIGURE_FAMILY_SEQUENCE` in `sectional.py`'s realizer registry). The
+approach reads the body's last pitches as it reads the chordal plan's (`last`, `lines`), so `plan_approach` takes
+either plan.
+
+**Unchanged:** T1's opening and its half close; the approach; the close; the chordal body (`body_process: chordal`
+composes it as before, and the Form's other spans are byte-identical); T3a's assembly.
+
+**Code.** New: `common/domain_sequence.py`, `planner/sequence_witnesses.py`, `sequence_draw.py`, `sequence_path.py`,
+`sequence_keys.py`, `sequence_pitch.py`, `sequence_lines.py`, `sequence_plan.py`, `realizer/realize_sequence.py`,
+`tools/mine_toccata_sequences.py`, `data/mined/toccata/seq.yaml`, `tests/toccata_sequence_test.py`. Changed:
+`constants_sweep.py` and `constants.py` (the family), `sectional.py`, `sectional_layout.py`, `sectional_body.py`,
+`sectional_sections.py`, `sectional_plan.py`, `sectional_chordal.py` (the approach's plan type), `brief_keys.py`,
+`domain_brief.py`, `brief_resolver.py`, `toccata.yaml`. Each new module under M008.
+
+### 6q.3 What this stage does not address (named, not hidden)
+
+- The chain's ORDER (S6p.4 item 2): a fast section before the slow one, and the fugue's weight. The toccata still
+  runs opening -> slow body -> approach -> close (-> fugue by assembly).
+- Imitation (b) and ritornello (c); the two- and three-part sequences of the fast music (912/1, 913/2, 911/2) stay
+  unread by the composer.
+- The opening's cell as the work's material (item 3).
+- The pool of one 4/4 row: every piece carries 910/2's model, varied by key, by path length and by the register
+  folds. More models come with the fast section's study.
+- A chord a BEAT (6p.1 rule 4): a link is a chord a half bar, the bass's climb making the beats.
+- The seam into the first link: the opening's half close (V) into V7 of ii. Bach's 910 enters its sequence from a
+  tonic close; Bob reads whether V -> V7/ii -> ii sounds as an entry or a jolt.
+- 2/2 and 3/4 rows (904/1, 913/4, 914/1): measured, never drawn.
+
+### 6q.4 Prediction (the four seeds, E012: C/1000, D/1004 `--affect Majestaet`, Dm/1002, Gm/1005; `output\toccata\s6q`)
+
+The BEFORE pieces are composed in this checkout (`output\toccata\s6q_before`: E011's patch recipe, the same seeds
+before and after).
+- The body bars move entirely: every body note differs, above 95% of the body's notes and above 60% of the piece's.
+  The opening (bars 1-8), the approach and the close are byte-identical.
+- One figure in every link bar: the top (plain links) or the bass (exchanged links) attacks 11 times a bar in 16ths,
+  the other parts 4-5 times, the tenor silent in the exchanged links. `toccata_seq_study` on our `.note` reads 14 or
+  more of 16 links as restatements of the bar before (the first link of each layout and the last are not).
+- Errors 0: no `literal_repeat` (no two links are identical), `range` kept by the folds, `hand_reach` by the hold
+  check. Warnings: `unwarranted_chromatic` on a join's lower neighbour where the figural warrant does not reach it
+  (expected 0), parallels at the folds (a few).
+- Bob, blind, on Gm/1005 and C/1000: hears ONE idea carried through the body by sequence, names the hand exchange,
+  and no BLOCKER in the body. His likely faults: the seam from the opening's V into V7/ii (6q.3), and the register
+  where a run of six rising links lifts the figure.
+- Hard stops: a follow-on fault, a second recompose, a surprise.
+
+### 6q.5 The critique (one round, one critic: no FATAL, six MAJORs), folded, and two causes the first compose found
+
+The critique, folded (6q.2 above is amended where it disagreed; each line names the build):
+- **M0 (the build's own, at M008):** `ResolvedBrief` sits at its statement cap, so the body's process is the Form's
+  IDIOM, the taxonomy's own surface axis (`legality.yaml`, `VALID_IDIOMS` gains `sequence`), not a new brief field.
+- **M1, the row:** the miner reads `groups` from the figure's part (the busiest line, the top in plain links, the bass
+  in exchanged), and the models from the first LINKED bar of each layout (b61, b68): 910/2 is plain 6, exchanged 13,
+  plain 2 over b61-81, 20 steps; b82 is the close (both thirds), no link. A link is a bar whose first half spells one
+  dominant seventh whole and whose second half sounds one third of x (`mine_toccata_sequences.link_tonic`).
+- **M2, the join:** the next figure's first note, then the semitone below (11 of Bach's 19), never its upper neighbour
+  (the step chromatic at iv -> v: an `unwarranted_chromatic`, an ERROR kind, not the warning 6q.4 named).
+- **M3, the close:** `sectional_close` reads a SEQUENCE plan's last pitches and its bass for the floor.
+- **M4, a major home:** its diminished vii is no key, so a step landing there goes one degree further the same way
+  (`sequence_path._next`); a minor home's diminished ii sounds minor, as 910/2's G# minor.
+- **M5, the entry:** link 1 is the TONIC, so the opening's half close (V) is answered by V7 -> i: an entry, not two
+  dominants a tone apart.
+- **M6, the register:** one shift over EVERY link's notes, and a link that leaves a hand folds WHOLE; a part alone
+  last. The exchanged bass figure climbs past the left hand (to F#4 and its join), so a three-line model fills the
+  parts from the TOP: the foundation rests, the figure rides the last inner part (either hand).
+- **Minor, folded:** the study reads our `.note` (`toccata_seq_study.py --note --range`); the walk never covers the
+  link bars (their roots are the path's, spliced after the walk: walking them as one home area refused C/1000); a
+  path whose next-to-last link would already be home takes the row's next step (D/1004 ended `A D D`).
+
+**The first compose (Dm/1002) and its two causes.** 10 errors, all `unwarranted_chromatic`: the witness's raise was
+applied in MAJOR links (C major's A# and G#). The raise is the ascending melodic minor's sixth and seventh, so it
+sounds in a minor link only, and the loader refuses a raise off those degrees. And the links jumped an octave where a
+key's root lies above the previous one's (positions count from each key's own root): each link now follows the one
+before by the path's SIGNED step (`sequence_pitch.link_offsets`). The second compose: errors 0, and 18 `voice_unison`
+with 18 `hand_reach` where the alto HELD a half under the top's 16ths: values were read as the gap, where Bach's alto
+ends on a quarter. The witness now states each attack's WRITTEN value (the gap to the next attack; a line's last
+attack, its gate rounded up to a plain value), as Bach notates b61-81.
+
+### 6q.6 The composes (`output\toccata\s6q`, the four seeds; before: `output\toccata\s6q_before`)
+
+| piece | links (from bar) | path | errors | warnings | moved | links restating the bar before |
+|---|---|---|---|---|---|---|
+| C/1000 | 16 (8) | C Am F G Am Dm Em Am G Em Dm Am G C Dm C | 0 | 34 | 0.77 | 12/16 |
+| D/1004 Majestaet | 15 (9) | D Bm G A Bm Em F#m Bm A F#m Em Bm A Bm D | 0 | 33 | 0.61 | 11/15 |
+| Dm/1002 | 16 (9) | Dm C Am Bb C F Gm C Bb Gm F C Bb Em F Dm | 0 | 28 | 0.69 | 12/16 |
+| Gm/1005 | 16 (8) | Gm F Dm Eb F Bb Cm F Eb Cm Bb F Eb Am Bb Gm | 0 | 31 | 0.84 | 12/16 |
+
+- Every link inside a layout restates the bar before. The chain breaks only where the design breaks it: at each
+  layout seam the figure changes hands without a join, and each layout's first link starts it again (6q.4 predicted
+  14 of 16 before the seam rule was folded).
+- The warnings are the model's own: `voice_unison` and `hand_reach` where the top's 16th touches the alto's eighth
+  (910/2 b62 beat 2.75 writes the same: a2 G#4 at 2.5, a1 G#4 at 2.75), `parallel_perfect` in the climb's tenths
+  with the tenor's held fifth at the half bar.
+
+**Bob, blind** (Gm/1005, C/1000; `output\toccata\s6q\bob`): **no BLOCKER on either: RELEASED**, delivered for his ear
+as `toccata_Gm_1005_s6q` and `toccata_C_1000_s6q`.
+- Both hear ONE idea carried from bar 8, the thing S6p found missing. Gm: *"a held seventh, two parts rising in
+  parallel tenths in a dotted rhythm, a resolution on beat 3, then a broken-chord 16th-note tail ... each bar a
+  dominant-to-tonic cadence in a new key"*; both name the exchange at bar 14 (*"genuine invertible counterpoint,
+  entered and left as a marked event"*).
+- **Their shared main FLAW:** sixteen one-bar cadences through a key order with no pattern they can hear, and links
+  returning verbatim where the path revisits a key (C: b12 = b9; Gm: b12 = b9, b19 = b15). It is the cause both reads
+  share. The path is 910/2's own degree path, and Bach's 910/2 revisits F# minor the same way (b62, b64-65), so the
+  fault is Bach's (the override, way_of_working.md): logged, not fixed. What Bach has that ours lacks may be the
+  LENGTH: his 22 bars sit between a fugue and a close, ours is the whole body after the opening. That is the chain's
+  order (6q.3, S6p.4 item 2), the next stage.
+- **Other FLAWs, each once:** the key-change jolts at the turns (Gm b20-22: Eb to E7 over D, A minor to F7); the alto
+  never leads (Bach's alto does not either); the top's 16th strikes the alto's held key at beat 2.75 (910/2 b62 the
+  same); the exchanged links float, with no root position for eight bars (Bach's 4/2 -> 6 chain, the same).
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

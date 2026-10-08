@@ -16,21 +16,26 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
-from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
+from common.constants import (FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP,
+                              SECTIONAL_IDIOM_SEQUENCE, SECTIONAL_IDIOMS)
 from common.domain import FigurationSpec, ResolvedBrief
+from common.domain_sequence import SequenceRow
 from common.domain_support import SupportDraw
 from common.domain_sweep import SweepDraw
 from composition_model.sectional_body import APPROACH_BARS, BodyArea, approach_value, body_areas, body_journey
+from composition_model.sectional_sequence import home_area, sequence_specs
 from planner.body_draw import body_cells, draw_body, fast_cells, recit_cells
 from planner.body_witnesses import BodyRow
 from planner.cell_rows import CellRow
 from planner.opening_draw import draw_opening
+from planner.sequence_draw import draw_sequence
 from theory.metre import bar_length
 
 # The slice's witness files under data/mined/<plan_models>/: the free opening's (tools/mine_toccata_openings.py) and
 # the Adagio body's (tools/mine_toccata_adagios.py).
 _OPENING_FILE: str = "t1.yaml"
 _BODY_FILE: str = "t2.yaml"
+_SEQUENCE_FILE: str = "seq.yaml"        # the sequence body's (tools/mine_toccata_sequences.py, S6q.2)
 
 
 @dataclass(frozen=True)
@@ -44,6 +49,7 @@ class Layout:
     cells: tuple[CellRow, ...]              # the body's cell vocabulary (S6i.3): its ideas draw from it
     recit: tuple[CellRow, ...]              # the RECIT kind's vocabulary, 903/1's Recitativ (S6l)
     fast: tuple[CellRow, ...]               # the COUNTER kind's vocabulary, the fast sections' counterpoint (S6n)
+    sequence: SequenceRow | None = None     # the SEQUENCE body's row (S6q.2); None on a chordal body
 
     @property
     def body_start(self) -> int:
@@ -57,6 +63,12 @@ class Layout:
     def chordal_end(self) -> int:
         """The first bar after the chordal body: the approach's first, else the close's."""
         return self.body_bars + 1 - (APPROACH_BARS if self.approach is not None else 0)
+
+    @property
+    def links(self) -> int:
+        """The sequence body's links: its bars before the approach (S6q.2)."""
+        assert self.sequence is not None, "the links are a sequence body's; this body is chordal"
+        return self.chordal_end - self.body_start
 
 
 def _slice(brief: ResolvedBrief) -> str:
@@ -77,7 +89,15 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
     sweep, opening = opening_draws(brief=brief)
     row: BodyRow = draw_body(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre, metre=tuple(brief.metre),
                              seed=brief.seed)
-    areas = body_areas(row=row, home=brief.home_key, start_bar=sweep.bars + opening.bars + 1)
+    assert brief.idiom in SECTIONAL_IDIOMS, (
+        f"genre {brief.genre!r}: the sectional Form's idiom names the body's process, one of "
+        f"{sorted(SECTIONAL_IDIOMS)}, got {brief.idiom!r} (the genre file's `idiom:` or --idiom)")
+    sequence: SequenceRow | None = draw_sequence(
+        named=f"{_slice(brief)}/{_SEQUENCE_FILE}", genre=brief.genre, metre=tuple(brief.metre),
+        seed=brief.seed) if brief.idiom == SECTIONAL_IDIOM_SEQUENCE else None
+    start: int = sweep.bars + opening.bars + 1
+    areas = (home_area(row=row, home=brief.home_key, start_bar=start) if sequence is not None
+             else body_areas(row=row, home=brief.home_key, start_bar=start))
     run: Fraction | None = approach_value(row=row, bar=bar_length(metre=brief.metre))
     assert run is None or areas[-1].bars >= APPROACH_BARS, (
         f"{row.work}: the last home area has {areas[-1].bars} bars, under the approach's {APPROACH_BARS}")
@@ -85,7 +105,7 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
     return Layout(sweep=sweep, opening=opening, row=row, areas=areas, approach=run, cells=cells,
                   recit=recit_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre),
                   fast=fast_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre),
-                  journey=body_journey(areas=areas, home=brief.home_key))
+                  journey=body_journey(areas=areas, home=brief.home_key), sequence=sequence)
 
 
 def section_specs(*, layout: Layout, roots: tuple[int, ...], home: str, lead: int) -> list[FigurationSpec]:
@@ -95,7 +115,10 @@ def section_specs(*, layout: Layout, roots: tuple[int, ...], home: str, lead: in
         FigurationSpec(start_bar=1, bars=s, from_key=home, progression=roots[:s], figure_family=FIGURE_FAMILY_SWEEP),
         FigurationSpec(start_bar=s + 1, bars=o, from_key=home, progression=roots[s:s + o],
                        figure_family=FIGURE_FAMILY_STRUCK_SUPPORT, lead_part=lead)]
-    for a in layout.areas:
+    if layout.sequence is not None:
+        out.extend(sequence_specs(row=layout.sequence, start_bar=layout.body_start, links=layout.links, roots=roots,
+                                  home=home, lead=lead))
+    for a in ([] if layout.sequence is not None else layout.areas):
         bars: int = min(a.bars, layout.chordal_end - a.start_bar)
         if bars > 0:
             out.append(FigurationSpec(start_bar=a.start_bar, bars=bars, from_key=a.key,

@@ -16,3 +16,12 @@ FIGURE_FAMILY_STRUCK_SUPPORT: str = "struck_support"
 # The Adagio's CHORDAL body (toccata.md S6h.3): four parts struck together, every part a voice, planned once across
 # the body's key areas (`planner.chordal_search`) and emitted span by span (`realizer.realize_chordal`).
 FIGURE_FAMILY_CHORDAL: str = "chordal"
+# The Adagio's SEQUENCE body (toccata.md S6q.2): one model bar carried through a path of local keys, planned once
+# (`planner.sequence_plan`) and emitted span by span (`realizer.realize_sequence`), one span per layout run.
+FIGURE_FAMILY_SEQUENCE: str = "sequence"
+# The sectional Form's IDIOMS (toccata.md S6q.2; `data/taxonomy/legality.yaml` `forms: sectional`): which process
+# the Adagio BODY after the opening is built by -- the CHORDAL body (S6h-S6n) or the SEQUENCE (S6q). The brief's
+# `idiom` carries it (the taxonomy's own surface axis, axes.md), pinned by the genre file or `--idiom`.
+SECTIONAL_IDIOM_CHORDAL: str = "chordal"
+SECTIONAL_IDIOM_SEQUENCE: str = "sequence"
+SECTIONAL_IDIOMS: frozenset[str] = frozenset({SECTIONAL_IDIOM_CHORDAL, SECTIONAL_IDIOM_SEQUENCE})

@@ -27,12 +27,13 @@ from __future__ import annotations
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import FIGURE_FAMILY_CHORDAL
+from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_SEQUENCE
 from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.section_parts import section_parts
 from composition_model.device_schedule_sounding_roots import tail_roots
 from composition_model.sectional_layout import Layout, piece_layout, section_specs
 from composition_model.sectional_sections import stamp_plans
+from composition_model.sectional_sequence import link_bars
 from planner.fixed_roots import FixedRoot
 from planner.half_bar_clock import half_bar_clock
 from planner.harmonic_grammar import OPEN_CLOSE
@@ -43,6 +44,8 @@ from planner.key_planner import dominant, key_at_bar
 from planner.phrase_plan import plan_phrased_body
 from planner.plan_invariants import validate_figuration_invariants
 from planner.quality_source import quality_context
+from planner.sequence_keys import author_links, link_keys
+from planner.sequence_path import link_degrees
 from rng import RngSource
 from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
@@ -74,11 +77,15 @@ def _pivots(*, layout: Layout, offset: int, owned: set[int]) -> dict[int, FixedR
 
 def _roots(*, brief: ResolvedBrief, layout: Layout, groups: tuple[int, ...], cadences: list[CadenceSpec],
            content_rng: RngSource, tracer: Tracer) -> tuple[int, ...]:
-    """One root degree per REAL body bar, walked over the virtual bars (module docstring item 2)."""
+    """One root degree per REAL body bar, walked over the virtual bars (module docstring item 2). A SEQUENCE body's
+    links are not the walk's (S6q.2): their roots are the path's degrees, spliced in after the walk, which runs over
+    the opening and the approach alone (the links' grid is re-slotted by `author_links` in any case)."""
     home: str = brief.home_key
     h: int = len(groups)
     offset: int = layout.sweep.bars - h         # real bar = virtual bar + offset, past the sweep
-    virtual: int = layout.body_bars - offset
+    spliced: tuple[int, ...] = () if layout.sequence is None else link_degrees(layout.sequence, links=layout.links,
+                                                                              home=home)
+    virtual: int = layout.body_bars - offset - len(spliced)
     journey: list[tuple[int, str]] = [(1, home)] + [(b - offset, k) for b, k in layout.journey[1:]]
     final: CadenceSpec = max(cadences, key=lambda c: c.bar)
     # The body ends on the TONIC (S6l.10): the close drawn from Bach's finals opens on its own pre-dominant, so the
@@ -102,7 +109,8 @@ def _roots(*, brief: ResolvedBrief, layout: Layout, groups: tuple[int, ...], cad
         tracer.trace_decision(f"L2h Phrase (virtual bars {p.start_bar}-{p.start_bar + p.bars - 1}): {p.key} "
                               f"close {p.close_name} {p.close}")
     held: list[int] = [roots[g] for g, n in enumerate(groups) for _ in range(n)]
-    return tuple(held) + tuple(roots[h:])
+    cut: int = h + layout.opening.bars
+    return tuple(held) + tuple(roots[h:cut]) + spliced + tuple(roots[cut:])
 
 
 def _secondaries(*, layout: Layout, cadences: list[CadenceSpec], home: str) -> dict[int, tuple[str, str]] | None:
@@ -136,6 +144,8 @@ def _keys_agree(*, specs: list[FigurationSpec], grid: HarmonicGrid, bar: Fractio
     """Every span's slots carry its `from_key`: the grid keys a slot from the journey, never from the span (critique
     14), so the two are asserted to agree."""
     for f in specs:
+        if f.figure_family == FIGURE_FAMILY_SEQUENCE:
+            continue        # its slots carry the links' own keys (`author_links`, S6q.2)
         start, end = (f.start_bar - 1) * bar, (f.start_bar - 1 + f.bars) * bar
         keys = {s.local_key for s in grid.slots if start <= s.start < end}
         assert keys <= {f.from_key}, (
@@ -160,20 +170,26 @@ def build_sections(
                    tracer=tracer)
     specs: list[FigurationSpec] = section_specs(layout=layout, roots=roots, home=home, lead=roles.lead)
     validate_figuration_invariants(figurations=specs, cadences=cadences, total_bars=total_bars)
+    links: frozenset[int] = (frozenset() if layout.sequence is None
+                             else link_bars(start_bar=layout.body_start, links=layout.links))
     grid: HarmonicGrid = plan_harmonic_grid(
         key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,
         metre=brief.metre, figurations=specs, tracer=tracer, applied_dominants=False, pivot_seams=True,
         quality=quality_context(seed=brief.seed, raised_sixth_rises=True),   # S6l.11
         clock=half_bar_clock(harmonic_rhythm=brief.harmonic_rhythm, seed=brief.seed),
         secondaries=_secondaries(layout=layout, cadences=cadences, home=home),
-        authored=frozenset({layout.body_bars - 1, layout.body_bars}),   # no prep over the tonic tail (S6l.10)
-        walked=frozenset(range(1, layout.sweep.bars + 1)))
+        authored=frozenset({layout.body_bars - 1, layout.body_bars}) | links,   # no prep over the tonic tail (S6l.10)
+        walked=frozenset(range(1, layout.sweep.bars + 1)) | links)     # the links are re-slotted below (S6q.2)
     grid = _hold_groups(grid=grid, groups=groups, bar=bar)
+    if layout.sequence is not None:
+        grid = author_links(grid=grid, start_bar=layout.body_start, bar=bar,
+                            keys=link_keys(row=layout.sequence, links=layout.links, home=home))
     _keys_agree(specs=specs, grid=grid, bar=bar)
     tracer.trace_decision(
         f"L2s sections: sweep bars 1-{layout.sweep.bars} ({layout.sweep.witness}, held {groups}), opening "
         f"({layout.opening.witness}), body ({layout.row.work}: "
-        f"{' '.join(f'{a.key}x{a.bars}' for a in layout.areas)}), approach "
+        f"{' '.join(f'{a.key}x{a.bars}' for a in layout.areas)}"
+        f"{'' if layout.sequence is None else ', sequence ' + layout.sequence.work}), approach "
         f"{'in ' + str(layout.approach) if layout.approach is not None else 'none'}")
     return stamp_plans(specs=specs, layout=layout, groups=groups, roles=roles, grid=grid, brief=brief,
                        scoring=scoring, tracer=tracer), grid

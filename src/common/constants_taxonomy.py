@@ -40,6 +40,7 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "chordal",            # homophonic block harmony
     "dialogue",           # carrier-swap / answer
     "batterie",           # broken-octave hammering
+    "sequence",           # the sectional Form's body as ONE model carried by sequence (toccata.md S6q.2)
 })
 
 # Idioms that FLOW continuously (D017): the imitative `dialogue` surface (the invention,

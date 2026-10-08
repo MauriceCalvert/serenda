@@ -321,8 +321,12 @@ from common.constants_figuration import (
 
 from common.constants_sweep import (
     FIGURE_FAMILY_CHORDAL,
+    FIGURE_FAMILY_SEQUENCE,
     FIGURE_FAMILY_STRUCK_SUPPORT,
     FIGURE_FAMILY_SWEEP,
+    SECTIONAL_IDIOM_CHORDAL,
+    SECTIONAL_IDIOM_SEQUENCE,
+    SECTIONAL_IDIOMS,
 )
 from common.constants_subject_library import (
     HEAD_START_BEAT,
