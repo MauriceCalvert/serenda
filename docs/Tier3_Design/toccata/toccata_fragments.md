@@ -541,12 +541,15 @@ He pointed to it on 2026-10-08. What it is, and what of it serves here:
 - **The composer is narrow and unheard** (S9): three head rhythms, one countersubject cell; the countersubject not
   certified against an answer; the double-fugue case (subject and countersubject sounding together) not built.
 - **The weave's grammar** (S10's Sequitur over idea labels) is not measured.
-- **How to implement all of this in the toccata build** is the next session's question: the continuation prompt
-  is `D:\projects\serenda-wt\_prompts\toccata_implement.md`.
+- **How to implement all of this in the toccata build:** `toccata_implement.md` (2026-10-08) measures our fugue with
+  these tools, maps each finding to the engine and stages the changes, for his word.
 
 ## 14. Tools: every number above is one of these
 
 All run with the checkout's `.venv\Scripts\python.exe` and read `D:\projects\serenda\corpus\canonical.db` read-only.
+All but `toccata_subject_ends` and the two writers also read one of OUR 4/4 `.note` files with the same eyes
+(`--note`, or `ours` in `toccata_keys` and `toccata_chords`; `tools/note_movement.py`, `tools/note_plan.py`;
+`toccata_implement.md` S1).
 
 | tool | what it prints | the command |
 |---|---|---|

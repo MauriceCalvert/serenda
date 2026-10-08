@@ -6,6 +6,10 @@
     .venv\\Scripts\\python.exe tools\\toccata_fragments.py [--bwv 911] [--match generic|semitone]
                                                               [--min-len 4] [--max-len 64] [--min-count 3]
                                                               [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_fragments.py --note <ours.note> [--bars LO HI] [...]
+
+`--note` reads one of OUR 4/4 `.note` files instead (`note_source`, via `note_movement`: a note sounds for its
+written value), with the same eyes (docs/Tier3_Design/toccata/toccata_implement.md S1).
 
 The operator's observation (2026-10-08): Bach builds the toccata from small, often scalar or near-scalar runs,
 rather like a subject and countersubject; the subject is restated with transposition, the countersubject too, in
@@ -40,6 +44,7 @@ from pathlib import Path
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.corpus_reader import pitch_name
+import note_movement
 from toccata_t1_study import _DB
 
 _GRAIN_PER_WHOLE: int = 32             # rhythm is keyed in 32nds
@@ -83,6 +88,13 @@ def _notes(db: sqlite3.Connection, movement: int, ppq: int) -> list[Note]:
         out.append(Note(on=int(on), off=max(int(release), int(on) + ioi_ticks), pitch=int(pitch)))
     assert out, f"movement {movement}: no notes"
     return out
+
+
+def note_source(path: Path, *, bars: list[int] | None = None) -> tuple[MovementGrid, list[Note], int]:
+    """One of OUR `.note` files as a movement (`note_movement`): its grid, its sounding notes, its ppq."""
+    rows = note_movement.read_rows(path, bars=(bars[0], bars[1]) if bars else None)
+    return (note_movement.grid(), [Note(on=on, off=off, pitch=pitch) for on, off, pitch in note_movement.sounding(rows)],
+            note_movement.PPQ)
 
 
 def _lines(notes: list[Note]) -> tuple[list[Entry], list[Entry]]:
@@ -236,18 +248,25 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
     parser.add_argument("--dump", type=int, nargs=2, metavar=("BAR_LO", "BAR_HI"),
                         help="instead of mining, print the two lines' entries over these bars (1-based, inclusive)")
+    parser.add_argument("--note", type=Path, default=None, help="one of OUR 4/4 .note files instead of the corpus")
+    parser.add_argument("--bars", type=int, nargs=2, metavar=("LO", "HI"), help="with --note: these bars only")
     args = parser.parse_args()
-    assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     assert 2 <= args.min_len <= args.max_len, f"--min-len {args.min_len} must be 2..--max-len {args.max_len}"
-    db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
-    movements = db.execute(_MOVEMENT_SQL, (args.bwv,)).fetchall()
-    assert movements, f"BWV {args.bwv}: no preferred movement in {args.db}"
-    print(f"# BWV {args.bwv} fragments: match={args.match}, windows {args.min_len}-{args.max_len} entries, "
-          f"min count {args.min_count}")
-    for movement, ordinal, notes, ppq in movements:
-        grid: MovementGrid = movement_grid(db, movement)
-        top, bottom = _lines(_notes(db, movement, ppq))
-        print(f"\n## movement {ordinal} (id {movement}): {notes} notes, {len(top)} top strikes, "
+    if args.note:
+        grid, sounding, ppq = note_source(args.note, bars=args.bars)
+        sources = [(args.note.name, len(sounding), grid, sounding, ppq)]
+    else:
+        assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
+        db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+        movements = db.execute(_MOVEMENT_SQL, (args.bwv,)).fetchall()
+        assert movements, f"BWV {args.bwv}: no preferred movement in {args.db}"
+        sources = [(f"{ordinal} (id {movement})", count, movement_grid(db, movement), _notes(db, movement, ppq), ppq)
+                   for movement, ordinal, count, ppq in movements]
+    print(f"# {args.note.name if args.note else 'BWV ' + args.bwv} fragments: match={args.match}, windows "
+          f"{args.min_len}-{args.max_len} entries, min count {args.min_count}")
+    for label, notes, grid, sounding, ppq in sources:
+        top, bottom = _lines(sounding)
+        print(f"\n## movement {label}: {notes} notes, {len(top)} top strikes, "
               f"{len(bottom)} bottom strikes")
         if args.dump:
             _dump("TOP", top, grid, lo=args.dump[0], hi=args.dump[1])

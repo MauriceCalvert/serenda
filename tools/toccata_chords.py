@@ -4,6 +4,10 @@
 """How, why and when Bach's keyboard toccatas BWV 910-916 strike chords (docs/Tier3_Design/toccata/toccata_chords.md).
 
     .venv\\Scripts\\python.exe tools\\toccata_chords.py summary|fugue|strikes [--section 911/2] [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_chords.py ours --note <a.note> <b.note> --trace <a.trace> <b.trace>
+
+`ours` reads OUR fugues as `fugue` reads Bach's (`_ours`: our notes, and the plan's cadences, entries and episodes in
+place of `tCadence` and `tTheme`; docs/Tier3_Design/toccata/toccata_implement.md S1).
 
 Every section of S2.2 (`toccata_measure.SECTIONS`) is read, and 912's two stored movements beside them as their own
 rows (stored incomplete: never pooled into a kind). A movement is read whole (`toccata_t2_study._load`, bars 1 to its
@@ -60,6 +64,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.corpus_reader import pitch_name
+import note_movement
+import note_plan
 from mine_cello_prelude_figures import Section
 from toccata_measure import _CLOSE_BARS, SECTIONS
 from toccata_t1_study import _DB, _MEMBER, _tonic
@@ -588,7 +594,37 @@ def _thick(r: Reading) -> bool:
 
 
 def fugue(db: sqlite3.Connection) -> None:
-    rows, readings = _all(db)
+    _fugue_report(*_all(db))
+
+
+def _ours(note: Path, trace: Path) -> Movement:
+    """One of OUR fugues as a Movement: its notes (`note_movement`, each track a part), and in place of `tCadence`
+    and `tTheme` the PLAN's cadences (arriving on their bar's downbeat), entries (a subject's bar, our subjects being
+    one bar long) and episodes (`note_plan`). No `tHarmony`: our strikes read no chord (`_harm` None)."""
+    rows = note_movement.read_rows(note)
+    bars: int = rows[-1].bar
+    notes = tuple(Note(i, r.on, r.on + r.value, r.midi, r.bar, r.track) for i, r in enumerate(rows))
+    section = Section(0, 1, bars, 4, 4, Fraction(0), ())
+    reach: list[Fraction] = []
+    for n in notes:
+        reach.append(max(n.off, reach[-1]) if reach else n.off)
+    plan = note_plan.read_plan(trace)
+    themes = tuple(sorted([(section.bar_start(e.bar), section.bar_start(e.bar + 1), "subject", e.voice)
+                           for e in plan.entries]
+                          + [(section.bar_start(p.lo), section.bar_start(p.hi + 1), "episode", None)
+                             for p in plan.episodes]))
+    return Movement(note.name, 0, section, notes, tuple(n.on for n in notes), tuple(reach),
+                    max(n.off - n.on for n in notes), _gather(notes), (),
+                    tuple((section.bar_start(c.bar), c.bar, c.kind, c.key) for c in plan.cadences), themes)
+
+
+def ours(notes: list[Path], traces: list[Path]) -> None:
+    """`fugue`'s report over OUR fugues (`_ours`)."""
+    rows = [(m.label, "FUGUE", m, 1, m.section.bar_hi) for m in (_ours(n, t) for n, t in zip(notes, traces))]
+    _fugue_report(rows, [r for label, kind, m, lo, hi in rows for r in read_section(m, label, kind, lo, hi)])
+
+
+def _fugue_report(rows: list[tuple[str, str, Movement, int, int]], readings: list[Reading]) -> None:
     print("== FUGUE: where its struck chords fall, and are they only cadential (END, ARRIVAL, APPROACH)?")
     totals: Counter = Counter()
     for label, kind, m, lo, hi in rows:
@@ -644,10 +680,16 @@ def strikes(db: sqlite3.Connection, section: str) -> None:
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("summary", "fugue", "strikes"))
+    parser.add_argument("report", choices=("summary", "fugue", "strikes", "ours"))
     parser.add_argument("--section", type=str, default="911/2", help="strikes: the section, e.g. 911/2 or 911/1:5")
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
+    parser.add_argument("--note", type=Path, nargs="*", default=[], help="ours: OUR fugues' 4/4 .note files")
+    parser.add_argument("--trace", type=Path, nargs="*", default=[], help="ours: their .trace files, in order")
     args = parser.parse_args()
+    if args.report == "ours":
+        assert args.note and len(args.note) == len(args.trace), "ours needs --note files and as many --trace files"
+        ours(args.note, args.trace)
+        return
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
     (other,) = db.execute(_PPQ_SQL, (_PPQ,)).fetchone()

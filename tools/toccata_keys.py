@@ -5,6 +5,8 @@
 (docs/Tier3_Design/toccata/toccata_keys.md).
 
     .venv\\Scripts\\python.exe tools\\toccata_keys.py journey|fugues|entries|moves|summary [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_keys.py ours --note <ours.note> --trace <ours.trace> --home "G minor"
+                                                       --subject TOP 1.1 1.4
 
 Every section of toccata.md S2.2's hand cuts (`toccata_measure.SECTIONS`) is read, and 912's two stored movements
 whole, apart (stored incomplete, never pooled). Nothing tonal is re-derived: the key areas are `tKeyArea`'s (a
@@ -53,7 +55,10 @@ from analysis.harmony.journey_mine import parse_key, roman
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from corpus.tools.canonical.quantise_rebar import bar_and_beat
 from theory.fifths import fifths_distance_pc
-from toccata_fragments import Entry, _key, _lines, _notes
+import note_movement
+import note_plan
+from corpus.tools.canonical.decorate_music import name_to_pc
+from toccata_fragments import Entry, _key, _lines, _notes, note_source
 from toccata_ideas import Hit, _cut, _scan
 from toccata_measure import SECTIONS, _movement
 from toccata_t1_study import _DB, _DEGREE
@@ -274,8 +279,8 @@ def _transposition(played: list[int], original: list[int]) -> tuple[int, float]:
     return best, counts[best] / len(diffs)
 
 
-def _entries(s: Section, lines: Lines) -> list[SubjectEntry]:
-    side, start, end = _SUBJECTS[(s.bwv, s.ordinal)]
+def _entries(s: Section, lines: Lines, cut: tuple[str, str, str] | None = None) -> list[SubjectEntry]:
+    side, start, end = cut or _SUBJECTS[(s.bwv, s.ordinal)]
     by_name: dict[str, list[Entry]] = {"TOP": lines.top, "BOTTOM": lines.bottom}
     template = _cut(by_name[side], lines.grid, start=start, end=end, ppq=lines.ppq, name=f"S {side} {start}-{end}",
                     letter="S")
@@ -627,12 +632,56 @@ def summary(db: sqlite3.Connection) -> None:
     print(f"key changes pooled: {dict(hows)}")
 
 
+def _plan_key(token: str) -> tuple[int, str]:
+    """A plan's key token ('F#m', 'Bb') as (tonic pitch class, mode)."""
+    minor: bool = token.endswith("m")
+    return name_to_pc(token[:-1] if minor else token), "minor" if minor else "major"
+
+
+def ours(note: Path, trace: Path, home: str, cut: tuple[str, str, str]) -> None:
+    """One of OUR fugues read as `journey`, `entries` and `moves` read Bach's: the key areas by the corpus's own
+    detector over our notes (`note_movement.areas`), the subject entries by the same matcher off our subject *cut*,
+    and the cadences the PLAN stamped (`note_plan`; Bach's are `tCadence`'s detector's, a different ruler)."""
+    rows = note_movement.read_rows(note)
+    bars: int = rows[-1].bar
+    s = Section("ours", 0, 1, bars, "FUGUE", 0, parse_key(key=home), parse_key(key=home))
+    areas: list[Area] = [Area(a.bar_lo, a.bar_hi, a.bar_hi - a.bar_lo + 1, *parse_key(key=a.key), a.method,
+                              a.confidence) for a in note_movement.areas(rows, home=(*s.home, home))]
+    stations: list[Station] = _stations(areas)
+    grid, sounding, ppq = note_source(note)
+    top, bottom = _lines(sounding)
+    lines = Lines(grid, ppq, top, bottom)
+    found: list[SubjectEntry] = _entries(s, lines, cut)
+    plan = note_plan.read_plan(trace)
+    last: int = max(c.bar for c in plan.cadences)
+    cads: list[Cadence] = [Cadence(c.bar, c.kind, *_plan_key(c.key), c.bar == last) for c in plan.cadences]
+    print(f"## {note.name} ({bars} bars), home {_spell(*s.home, s.home)}; plan journey "
+          + " ".join(f"{_roman(*_plan_key(k), s.home)}@{b}" for k, b in plan.journey))
+    print("areas: " + ", ".join(f"{_roman(a.pc, a.mode, s.home)} b{a.lo}-{a.hi}" for a in areas))
+    print("stations: " + " -> ".join(_station_text(st, s) for st in stations))
+    print(f"entries ({len(found)}): " + ", ".join(
+        f"b{e.bar} {e.line} +{e.trans} {_form(e, areas, s.home)[0]}" for e in found))
+    print("| arrival | move | what stands there |")
+    print("|---|---|---|")
+    for a in _arrivals(s, stations, cads, found, lines):
+        print(_arrival_text(a, s))
+    print(_return_text(s, stations, cads, found, lines))
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("report", choices=("journey", "fugues", "entries", "moves", "summary"))
+    parser.add_argument("report", choices=("journey", "fugues", "entries", "moves", "summary", "ours"))
     parser.add_argument("--db", type=Path, default=_DB, help="canonical.db to read (default: the main checkout's)")
+    parser.add_argument("--note", type=Path, help="ours: one of OUR fugues' 4/4 .note")
+    parser.add_argument("--trace", type=Path, help="ours: its .trace (the plan's cadences and journey)")
+    parser.add_argument("--home", help="ours: its key, e.g. 'G minor'")
+    parser.add_argument("--subject", nargs=3, metavar=("LINE", "START", "END"), help="ours: the subject cut")
     args = parser.parse_args()
+    if args.report == "ours":
+        assert args.note and args.trace and args.home and args.subject, "ours needs --note, --trace, --home, --subject"
+        ours(args.note, args.trace, args.home, (args.subject[0], args.subject[1], args.subject[2]))
+        return
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
     {"journey": journey, "fugues": fugues, "entries": entries, "moves": moves, "summary": summary}[args.report](db)

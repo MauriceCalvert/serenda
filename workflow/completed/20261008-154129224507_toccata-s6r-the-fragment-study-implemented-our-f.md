@@ -1,0 +1,9 @@
+## 2026-10-08 (15:41) — toccata S6r: the fragment study implemented -- our fugue measured with Bach's rulers, the engine mapped, a staged plan
+
+Branch s/toccata-implement. docs/Tier3_Design/toccata/toccata_implement.md (toccata.md S6r): the fragment study's findings measured on OUR toccata fugue with Bach's own study tools, mapped to the engine, staged.
+
+Code (the only code this stage): tools/note_movement.py and tools/note_plan.py read a .note (and its .trace) as a movement; --note / ours branches in toccata_fragments, _ideas, _variation, _siatec, _keys, _chords, _filler; tests/note_movement_test.py (15). Bach's path reproduces (911 84/83%, S/C 21/10 8/4, variation 141/89/8/37, keys 58/106, filler control as recorded).
+
+Baseline (E012: C/1000, D/1004, Dm/1002, Gm/1005 via tools/toccata_fugue.py, woven fugue, 0 errors): closest in filler share (70-79% vs 61-85%); farthest in the motor (5.4-7.6 top-line strikes a bar vs 7.0-13.1), episodes (GGL 0-8% of bars vs 11-71%; SEQUENCE filler 0-2% vs 6-29%; HELD 17-40% vs 1-18%), exposition chords (1.7/bar vs 0.25: the certified triple shares a downbeat and grid), planned key order (relative first 1/4 vs 8/9), literal restatement (pitch-varied 17% vs 32%). The S6q toccata body now repeats more than Bach's free/Adagio sections (76-87% vs 28-69%).
+
+Plan, smallest reach first, each keyed to the toccata's fugue via suites.yaml overrides: D1 light the walk (data), E0 measure the library, R0 room in ResolvedBrief, E1 rank the draw (complementary rhythm, 16th motor), C1 relative-first rank. One critique round (build 1 FATAL 5 MAJOR; music 2 FATAL 4 MAJOR), folded: D2 (a restated bar) withdrawn as a stage -- the walk's node is a half bar, so holding it is Bob's "one machine"; B1 gated on a measurement. Six decisions for the operator (S6). Nothing committed; awaiting his word.

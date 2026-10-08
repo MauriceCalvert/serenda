@@ -20,8 +20,9 @@ carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2).
 episodes that sequence one two-line bar in the running value, a fixed key order carried by subject entries, and where
 chords are struck. Companion studies `toccata/toccata_keys.md`, `toccata_chords.md`, `toccata_filler.md`; a first
 composer for the subject + countersubject (911's case) and a variation operator in `src/paired_ideas/`
-(`toccata/toccata_subject.md`). The next step, implementing it in the build, starts from the prompt
-`D:\projects\serenda-wt\_prompts\toccata_implement.md`.
+(`toccata/toccata_subject.md`). The next step, implementing it in the build, started from the prompt
+`D:\projects\serenda-wt\_prompts\toccata_implement.md`: **S6r** (`toccata/toccata_implement.md`) measures our fugue with
+Bach's rulers, maps each finding to the engine and stages five changes, for his word.
 
 Opened on the operator's word on 2026-10-06 (*"toccata, go"*), while the subject resweep blocks the imitative lanes.
 
@@ -3942,6 +3943,34 @@ as `toccata_Gm_1005_s6q` and `toccata_C_1000_s6q`.
 - **Other FLAWs, each once:** the key-change jolts at the turns (Gm b20-22: Eb to E7 over D, A minor to F7); the alto
   never leads (Bach's alto does not either); the top's 16th strikes the alto's held key at beat 2.75 (910/2 b62 the
   same); the exchanged links float, with no root position for eight bars (Bach's 4/2 -> 6 chain, the same).
+
+## 6r. The fragment study implemented: the gap measured, the engine mapped, a staged plan (2026-10-08; for his word)
+
+The record is `toccata/toccata_implement.md`. In brief:
+- **Measured with Bach's own rulers** (the study tools given a `.note` reader, `tools/note_movement.py`,
+  `tools/note_plan.py`), our toccata's fugue is closest to Bach's in its filler share.
+- **It is farthest in five places:**
+  - its motor is slow (5.4-7.6 top-line strikes a bar against 7.0-13.1; Bob's *"eighth-note motor"*, S6o.2);
+  - its episodes are no sequences (Bach's detector labels 11-71% of his fugues' bars, 0-8% of ours: the march hands
+    a half-bar cell from part to part over held tones);
+  - its exposition strikes chords (1.7 a bar against 0.25: the three certified lines share one downbeat and grid);
+  - its planned key order is the inventions' (relative first in 1 of 4, against 8/9);
+  - its restatements are literal (pitch-varied 17% against 32%).
+- **The toccata half** (S6q) now repeats more than Bach's free sections and Adagios (76-87% against 28-69%); that is
+  this section's chain-order stage, not 6r's.
+- **Staged, smallest reach first, each keyed to the toccata's fugue alone** (a `suites.yaml` per-movement override and
+  a brief field, so `fugue4` stays byte-identical):
+  - D1, light the walk (his approved episode texture, built and dark);
+  - E0, measure the library's coincident attacks and 16th share;
+  - R0, room in `ResolvedBrief`;
+  - E1, rank the toccata's subject draw (complementary rhythm, a 16th motor);
+  - C1, relative first and the flat side after, as a rank over the existing route draw.
+- **Not staged until he decides:**
+  - a restated BAR in the walk (its node is a half bar; holding it is Bob's "one machine");
+  - a varied entry (after a measurement of where Bach's variation lives);
+  - the fugue's length and voice count;
+  - the subject's route.
+- Nothing is built (`toccata_implement.md` S6).
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

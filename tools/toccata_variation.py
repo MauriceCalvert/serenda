@@ -4,6 +4,7 @@
 """Toccata fugues: what varies when Bach restates a subject or countersubject, the pitches or the rhythm.
 
     .venv\\Scripts\\python.exe tools\\toccata_variation.py [--fugue 911/2 ...] [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_variation.py --note <ours.note> --idea S TOP 1.1 1.4.5 [--idea ...]
 
 The operator (2026-10-08): *"i get the impression that the pitches can vary but the rhythm can't"*. The test is
 symmetric. For every idea of every fugue (`_IDEAS`, the cuts of docs/Tier3_Design/toccata/toccata_fragments.md
@@ -37,7 +38,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
-from toccata_fragments import _GRAIN_PER_WHOLE, _MOVEMENT_SQL, Entry, _lines, _notes, _step_class
+from toccata_fragments import (_GRAIN_PER_WHOLE, _MOVEMENT_SQL, Entry, Note, _lines, _notes, _step_class,
+                               note_source)
 from toccata_ideas import Template, _classes_text, _cut, _share, _sign
 from toccata_t1_study import _DB
 
@@ -181,23 +183,35 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--fugue", nargs="*", default=sorted(_IDEAS), help="bwv/ordinal keys of _IDEAS")
     parser.add_argument("--db", type=Path, default=_DB)
+    parser.add_argument("--note", type=Path, default=None, help="one of OUR 4/4 .note files instead of the corpus, "
+                        "its ideas given by --idea")
+    parser.add_argument("--idea", nargs=4, action="append", metavar=("LETTER", "LINE", "START", "END"),
+                        help="with --note: an idea cut, as toccata_ideas.py takes it; repeatable")
     args = parser.parse_args()
-    assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
-    unknown: list[str] = [f for f in args.fugue if f not in _IDEAS]
-    assert not unknown, f"--fugue {unknown}: not in _IDEAS; choose from {sorted(_IDEAS)}"
-    db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+    assert bool(args.note) == bool(args.idea), "--note and --idea go together: our cuts are not in _IDEAS"
     totals: Counter = Counter()
+    # (label, grid, sounding notes, ppq, last fugue bar or None, idea cuts) per fugue read
+    sources: list[tuple[str, MovementGrid, list[Note], int, int | None, list[tuple[str, str, str, str]]]] = []
+    if args.note:
+        grid, sounding, ppq = note_source(args.note)
+        sources.append((args.note.name, grid, sounding, ppq, None, [tuple(i) for i in args.idea]))
+    else:
+        assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
+        unknown: list[str] = [f for f in args.fugue if f not in _IDEAS]
+        assert not unknown, f"--fugue {unknown}: not in _IDEAS; choose from {sorted(_IDEAS)}"
+        db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+        for key in args.fugue:
+            bwv, ordinal = key.split("/")
+            rows = [r for r in db.execute(_MOVEMENT_SQL, (bwv,)) if r[1] == int(ordinal)]
+            assert rows, f"BWV {key}: no preferred movement"
+            movement, _, _, ppq = rows[0]
+            sources.append((f"{key} (movement {movement})", movement_grid(db, movement), _notes(db, movement, ppq),
+                            ppq, *_IDEAS[key]))
     print(f"# Toccata fugues: what varies on restatement (resemble: mean >= {_RESEMBLE}, floor {_FLOOR})")
-    for key in args.fugue:
-        bwv, ordinal = key.split("/")
-        last_bar, ideas = _IDEAS[key]
-        rows = [r for r in db.execute(_MOVEMENT_SQL, (bwv,)) if r[1] == int(ordinal)]
-        assert rows, f"BWV {key}: no preferred movement"
-        movement, _, _, ppq = rows[0]
-        grid: MovementGrid = movement_grid(db, movement)
-        top, bottom = _lines(_notes(db, movement, ppq))
+    for label, grid, sounding, ppq, last_bar, ideas in sources:
+        top, bottom = _lines(sounding)
         lines: dict[str, list[Entry]] = {"TOP": top, "BOTTOM": bottom}
-        print(f"\n## {key} (movement {movement})")
+        print(f"\n## {label}")
         for letter, side, start, end in ideas:
             t: Template = _cut(lines[side], grid, start=start, end=end, ppq=ppq, name=f"{letter} {side} {start}-{end}",
                                letter=letter)

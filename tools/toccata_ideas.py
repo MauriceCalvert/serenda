@@ -6,6 +6,8 @@
     .venv\\Scripts\\python.exe tools\\toccata_ideas.py [--bwv 911] [--ordinal 2]
                                                           [--idea S TOP 1.2.5 2.1.5] [--idea C TOP 4.1 5.4.75] ...
                                                           [--rhythm 0.85] [--pitch 0.6] [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_ideas.py --note <ours.note> --idea S TOP 1.1 1.4.5 --idea C TOP 2.1 2.4.5
+                                                       (one of OUR 4/4 .note files; its cuts given outright)
 
 The operator's reading (2026-10-08): *"the first 8 notes are the subject. the cs starts with g4 in bar 4 to the end
 of bar 5. from then on, it's eternal weaving of those 2 ideas"*, and *"lh in bars 12 and 13 are a variation on
@@ -40,7 +42,7 @@ from pathlib import Path
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.corpus_reader import pitch_name
-from toccata_fragments import _GRAIN_PER_WHOLE, _MOVEMENT_SQL, Entry, _lines, _notes, _step_class
+from toccata_fragments import _GRAIN_PER_WHOLE, _MOVEMENT_SQL, Entry, _lines, _notes, _step_class, note_source
 from toccata_t1_study import _DB
 
 _CLASS_NAMES: dict[int, str] = {0: "R", 1: "S", 2: "3", 3: "5", 4: "W"}
@@ -197,23 +199,31 @@ def main() -> None:
     parser.add_argument("--pitch", type=float, default=0.6, help="least share of equal step classes for a VARIANT")
     parser.add_argument("--last-bar", type=int, help="the fugue's last bar, where a close follows it (default: all)")
     parser.add_argument("--db", type=Path, default=_DB)
+    parser.add_argument("--note", type=Path, default=None, help="one of OUR 4/4 .note files instead of the corpus "
+                        "(its --idea cuts given outright)")
     args = parser.parse_args()
-    assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
     ideas: list[list[str]] = args.idea or [["S", "TOP", "1.2.5", "2.1.5"], ["C", "TOP", "4.1", "5.4.75"]]
+    assert not args.note or args.idea, "--note needs its own --idea cuts; the default cuts are 911's"
     assert all(len(i[0]) == 1 and i[0].isupper() for i in ideas), f"--idea LETTER must be one capital letter: {ideas}"
     assert all(i[1] in ("TOP", "BOTTOM") for i in ideas), f"--idea LINE must be TOP or BOTTOM: {ideas}"
-    db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
-    rows = [r for r in db.execute(_MOVEMENT_SQL, (args.bwv,)) if r[1] == args.ordinal]
-    assert rows, f"BWV {args.bwv} ordinal {args.ordinal}: no preferred movement in {args.db}"
-    movement, _, notes, ppq = rows[0]
-    grid: MovementGrid = movement_grid(db, movement)
-    top, bottom = _lines(_notes(db, movement, ppq))
+    if args.note:
+        grid, sounding, ppq = note_source(args.note)
+        movement, notes = args.note.name, len(sounding)
+    else:
+        assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
+        db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+        rows = [r for r in db.execute(_MOVEMENT_SQL, (args.bwv,)) if r[1] == args.ordinal]
+        assert rows, f"BWV {args.bwv} ordinal {args.ordinal}: no preferred movement in {args.db}"
+        movement, _, notes, ppq = rows[0]
+        grid, sounding = movement_grid(db, movement), _notes(db, movement, ppq)
+    top, bottom = _lines(sounding)
     bars: int = grid.bar_beat(onset_tick=max(e.tick for e in top))[0]
     lines: dict[str, list[Entry]] = {"TOP": top, "BOTTOM": bottom}
     templates: list[Template] = [_cut(lines[side], grid, start=start, end=end, ppq=ppq,
                                       name=f"{letter} {side} {start}-{end}", letter=letter)
                                  for letter, side, start, end in ideas]
-    print(f"# BWV {args.bwv}/{args.ordinal}: the ideas woven (movement {movement}, {notes} notes, {bars} bars; "
+    label: str = "ours" if args.note else f"BWV {args.bwv}/{args.ordinal}"
+    print(f"# {label}: the ideas woven (movement {movement}, {notes} notes, {bars} bars; "
           f"rhythm >= {args.rhythm}, pitch >= {args.pitch})")
     for t in templates:
         print(f"- {t.name}: {t.length} strikes, `{_classes_text(t.classes)}`, "

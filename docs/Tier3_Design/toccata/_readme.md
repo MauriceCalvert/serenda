@@ -1,7 +1,9 @@
 # docs/Tier3_Design/toccata
 
 The working set of the toccata lane beside `../toccata.md` (the design and its stage record). Every study here reads
-`canonical.db` through a tool under `tools/`, and its numbers are that tool's output.
+`canonical.db` through a tool under `tools/`, and its numbers are that tool's output. The tools read one of OUR `.note`
+files with the same eyes through `tools/note_movement.py` (`--note`, or the `ours` report of `toccata_keys` and
+`toccata_chords`).
 
 | file | what it is | tool |
 |---|---|---|
@@ -10,4 +12,5 @@ The working set of the toccata lane beside `../toccata.md` (the design and its s
 | `toccata_chords.md` | how, why and when chords are struck | `toccata_chords.py` |
 | `toccata_filler.md` | the fugues' material that is neither subject nor countersubject; episodes as harmonic sequences | `toccata_filler.py` |
 | `toccata_subject.md` | the paired-ideas composer (subject + countersubject, 911's case) and its variation operator, built on the above | `mine_toccata_ideas.py`, `paired_ideas_demo.py`; code `src/paired_ideas/` |
+| `toccata_implement.md` | the study implemented: OUR fugue measured with the tools above (each given a `.note` reader), each finding mapped to the engine, a staged plan (`../toccata.md` S6r) | `note_movement.py`, `note_plan.py` and the `--note` / `ours` branches of the tools above |
 | `study_2026-10-08/` | the seven musical readings behind `../toccata.md` S6p | `toccata_digest.py` |

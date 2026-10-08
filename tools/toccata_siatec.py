@@ -5,6 +5,7 @@
 
     .venv\\Scripts\\python.exe tools\\toccata_siatec.py [--fugue 911/2 ...] [--pitch diatonic|semitone]
                                                        [--min-size 6] [--cover-min 0.05] [--db <canonical.db>]
+    .venv\\Scripts\\python.exe tools\\toccata_siatec.py --note <ours.note> --key "G minor" [...]
 
 Why: the outer-line reads (toccata_fragments.md) cannot see an inner voice. SIATEC (Meredith, Lemstrom & Wiggins
 2002) needs no voices: every note is a POINT (onset, pitch), and a pattern is a set of points that recurs under one
@@ -43,7 +44,7 @@ import numpy as np
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from mine_toccata_ideas import _DEGREE_OF, _key
-from toccata_fragments import _MOVEMENT_SQL
+from toccata_fragments import _MOVEMENT_SQL, note_source
 from toccata_keys import _SECTION_HOME
 from toccata_t1_study import _DB
 from toccata_variation import _IDEAS
@@ -80,12 +81,13 @@ def _pitch(midi: int, tonic: int, mode: str, mode_kind: str) -> int:
     return 7 * (rel // 12) + _DEGREE_OF[mode][pc] - 1
 
 
-def _points(db: sqlite3.Connection, movement: int, grid: MovementGrid, last_bar: int, key_text: str,
+def _points(onsets: list[tuple[int, int]], grid: MovementGrid, last_bar: int, key_text: str,
             mode_kind: str) -> np.ndarray:
-    """The fugue's notes as unique (onset unit, pitch) points, sorted, up to its last bar."""
+    """The fugue's notes, `(onset tick, MIDI pitch)`, as unique (onset unit, pitch) points, sorted, up to its last
+    bar."""
     tonic, mode = _key(key_text)
     pts: set[tuple[int, int]] = set()
-    for tick, midi in db.execute(_NOTE_SQL, (movement,)):
+    for tick, midi in onsets:
         if grid.bar_beat(onset_tick=int(tick))[0] > last_bar:
             continue
         units: Fraction = Fraction(grid.offset(onset_tick=int(tick))) * _UNITS_PER_WHOLE
@@ -229,19 +231,30 @@ def main() -> None:
     parser.add_argument("--min-size", type=int, default=6)
     parser.add_argument("--cover-min", type=float, default=0.05)
     parser.add_argument("--db", type=Path, default=_DB)
+    parser.add_argument("--note", type=Path, default=None, help="one of OUR 4/4 .note files instead of the corpus")
+    parser.add_argument("--key", default=None, help="with --note: its key, e.g. 'G minor', 'Bb major'")
     args = parser.parse_args()
-    assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
-    db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+    assert bool(args.note) == bool(args.key), "--note and --key go together"
     print(f"# Toccata fugues, SIATEC cover: pitch {args.pitch}, min size {args.min_size}, cover-ratio floor "
           f"{args.cover_min}, MTPs cut at gaps over {_GAP}/{_UNITS_PER_WHOLE} of a whole")
-    for key in args.fugue:
-        bwv, ordinal = key.split("/")
-        last_bar, _ = _IDEAS[key]
-        movement, _, _, _ = [r for r in db.execute(_MOVEMENT_SQL, (bwv,)) if r[1] == int(ordinal)][0]
-        key_text: str = _SECTION_HOME.get((bwv, int(ordinal), 1), db.execute(_KEY_SQL, (movement,)).fetchone()[0])
-        grid: MovementGrid = movement_grid(db, movement)
-        num, den = db.execute("SELECT time_num, time_den FROM vMovement WHERE ID = ?", (movement,)).fetchone()
-        pts: np.ndarray = _points(db, movement, grid, last_bar or 10 ** 6, key_text, args.pitch)
+    # (label, grid, (onset tick, MIDI pitch) per note, last fugue bar or None, key, metre) per fugue read
+    sources: list[tuple[str, MovementGrid, list[tuple[int, int]], int | None, str, tuple[int, int]]] = []
+    if args.note:
+        grid, sounding, _ppq = note_source(args.note)
+        sources.append((args.note.name, grid, [(n.on, n.pitch) for n in sounding], None, args.key, (4, 4)))
+    else:
+        assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
+        db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+        for key in args.fugue:
+            bwv, ordinal = key.split("/")
+            movement, _, _, _ = [r for r in db.execute(_MOVEMENT_SQL, (bwv,)) if r[1] == int(ordinal)][0]
+            num, den = db.execute("SELECT time_num, time_den FROM vMovement WHERE ID = ?", (movement,)).fetchone()
+            sources.append((key, movement_grid(db, movement), db.execute(_NOTE_SQL, (movement,)).fetchall(),
+                            _IDEAS[key][0], _SECTION_HOME.get((bwv, int(ordinal), 1),
+                                                             db.execute(_KEY_SQL, (movement,)).fetchone()[0]),
+                            (int(num), int(den))))
+    for key, grid, onsets, last_bar, key_text, (num, den) in sources:
+        pts: np.ndarray = _points(onsets, grid, last_bar or 10 ** 6, key_text, args.pitch)
         candidates: list[np.ndarray] = _sia(pts, args.min_size)
         patterns: list[Pattern] = _patterns(pts, candidates)
         _report(key, pts, len(patterns), _cover(patterns, len(pts), args.cover_min), (int(num), int(den)))

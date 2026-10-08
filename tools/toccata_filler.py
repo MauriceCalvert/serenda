@@ -4,6 +4,7 @@
 """The nine toccata fugues: what the FILLER is -- every outer-line strike that is not the subject or countersubject.
 
     .venv\\Scripts\\python.exe tools\\toccata_filler.py [--fugue 911/2 ...] [--no-miner] [--db <canonical.db>]
+                                                        [--note <ours.note> ... --idea S TOP 1.1 1.4 ... [--ours-only]]
 
 The ideas are toccata_fragments.md S6.2's cuts (911 plus its middle cell M, 914/4 plus its bariolage B, 915/3 plus
 its oscillation T), traced over the TOP and BOTTOM lines (`toccata_fragments._lines`) by `toccata_ideas._scan`
@@ -53,7 +54,8 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
-from toccata_fragments import _GRAIN_PER_WHOLE, Entry, _fragments, _key, _lines, _notes, _step_class
+from toccata_fragments import (_GRAIN_PER_WHOLE, Entry, Note, _fragments, _key, _lines, _notes, _step_class,
+                               note_source)
 from toccata_ideas import Hit, Template, _classes_text, _cut, _scan
 from toccata_t1_study import _DB
 
@@ -86,6 +88,7 @@ _ROLE_SQL: str = ("SELECT n.onset_tick, n.midiNote, r.role FROM tNote n JOIN tAc
                   "WHERE a.movement = ? AND j.note IS NULL ORDER BY n.onset_tick, -n.midiNote")
 _HARMONY_SQL: str = "SELECT onset, span FROM tHarmony WHERE movement = ? ORDER BY onset"
 _LINES: tuple[str, str] = ("TOP", "BOTTOM")
+_OURS: str = "ours"                 # the `bwv` of one of OUR fugues (`--note`): never in a control
 
 
 @dataclass(frozen=True)
@@ -290,8 +293,24 @@ def _read(db: sqlite3.Connection, fugue: Fugue) -> Read:
         f"{fugue.label}: vMovement gives {row}, expected movement {fugue.movement}; the corpus was rebuilt, "
         f"update _FUGUES")
     movement, num, den, ppq = (int(x) for x in row)
-    grid: MovementGrid = movement_grid(db, movement)
-    notes = [n for n in _notes(db, movement, ppq) if grid.bar_beat(onset_tick=n.on)[0] <= fugue.last_bar]
+    return _build(fugue, movement_grid(db, movement), _notes(db, movement, ppq), ppq, (num, den),
+                  {(int(t), int(p)): r for t, p, r in db.execute(_ROLE_SQL, (movement,))},
+                  [(Fraction(o), Fraction(o) + Fraction(s)) for o, s in db.execute(_HARMONY_SQL, (movement,))])
+
+
+def _read_note(path: Path, ideas: list[list[str]]) -> Read:
+    """One of OUR 4/4 fugues (`note_movement`), its idea cuts given: no `tNoteRole`, no `tHarmony` (SURFACE's harmonic
+    roles read nothing for it)."""
+    grid, sounding, ppq = note_source(path)
+    last_bar: int = grid.bar_beat(onset_tick=max(n.on for n in sounding))[0]
+    fugue = Fugue(path.stem, _OURS, 0, 0, last_bar, tuple((i[0], i[1], i[2], i[3]) for i in ideas))
+    return _build(fugue, grid, sounding, ppq, (4, 4), {}, [])
+
+
+def _build(fugue: Fugue, grid: MovementGrid, sounding: list[Note], ppq: int, metre: tuple[int, int],
+           roles: dict[tuple[int, int], str], harmony: list[tuple[Fraction, Fraction]]) -> Read:
+    num, den = metre
+    notes = [n for n in sounding if grid.bar_beat(onset_tick=n.on)[0] <= fugue.last_bar]
     full: dict[str, list[Entry]] = dict(zip(_LINES, _lines(notes)))
     grain: Fraction = Fraction(ppq * 4, _GRAIN_PER_WHOLE)
     templates: list[Template] = [_cut(full[side], grid, start=start, end=end, ppq=ppq, letter=letter,
@@ -316,9 +335,7 @@ def _read(db: sqlite3.Connection, fugue: Fugue) -> Read:
     read = Read(fugue=fugue, ppq=ppq, grid=grid, bar_ticks=int(bar_whole * 4 * ppq),
                 beat32=beat_whole * _GRAIN_PER_WHOLE, lines={}, templates=templates, cells=cells, hits=hits,
                 idea_spans=_merge(spans), end_tick=max(n.off for n in notes), notes_all=len(notes), notes_outer=0,
-                roles={(int(t), int(p)): r for t, p, r in db.execute(_ROLE_SQL, (movement,))},
-                harmony=[(Fraction(o), Fraction(o) + Fraction(s)) for o, s in db.execute(_HARMONY_SQL, (movement,))],
-                offs={})
+                roles=roles, harmony=harmony, offs={})
     for n in notes:
         read.offs[(n.on, n.pitch)] = max(n.off, read.offs.get((n.on, n.pitch), n.off))
     for name in _LINES:
@@ -552,8 +569,8 @@ def _report_derivation(reads: list[Read], *, miner: bool) -> None:
             rotated.append(sum(1 for ln, k in filler if k in covered_rot[ln.name]) / len(filler))
         control: list[tuple[float, str]] = []
         for other in reads:
-            if other is r:
-                continue
+            if other is r or other.fugue.bwv == _OURS:
+                continue    # the control is BACH's other fugues, for his rows and ours alike
             covered: dict[str, dict[int, str]] = {name: _derived(ln, other.cells) for name, ln in r.lines.items()}
             hit: int = sum(1 for ln, k in filler if k in covered[ln.name])
             control.append((hit / len(filler), other.fugue.label))
@@ -686,11 +703,20 @@ def main() -> None:
                         help="a fugue to read (repeatable; default all nine); the control needs two or more")
     parser.add_argument("--no-miner", action="store_true", help="skip the repeated-fragment share (the slow part)")
     parser.add_argument("--db", type=Path, default=_DB)
+    parser.add_argument("--note", type=Path, action="append", default=[],
+                        help="one of OUR 4/4 fugues' .note, read as one more fugue (repeatable; its cuts by --idea)")
+    parser.add_argument("--idea", nargs=4, action="append", default=[], metavar=("LETTER", "LINE", "START", "END"),
+                        help="with --note: the idea cuts, as toccata_ideas.py takes them, the same for every --note")
+    parser.add_argument("--ours-only", action="store_true", help="with --note: read none of Bach's fugues")
     args = parser.parse_args()
-    assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
-    db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
-    chosen: list[Fugue] = [f for f in _FUGUES if not args.fugue or f.label in args.fugue]
-    reads: list[Read] = [_read(db, f) for f in chosen]
+    assert bool(args.note) == bool(args.idea), "--note and --idea go together: our cuts are not in _FUGUES"
+    assert not args.ours_only or args.note, "--ours-only needs --note"
+    chosen: list[Fugue] = [f for f in _FUGUES if (not args.fugue or f.label in args.fugue) and not args.ours_only]
+    reads: list[Read] = [_read_note(n, args.idea) for n in args.note]
+    if chosen:
+        assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"
+        db = sqlite3.connect(f"file:{args.db.as_posix()}?mode=ro", uri=True)
+        reads = [_read(db, f) for f in chosen] + reads
     print(f"# Toccata fugue filler: {len(reads)} fugues; ideas by toccata_ideas (rhythm >= {_RHYTHM_MIN}, "
           f"pitch >= {_PITCH_MIN}), EXACT and VARIANT hits")
     for r in reads:
