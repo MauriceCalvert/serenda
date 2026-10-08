@@ -16,6 +16,8 @@ kinds fire, so the linear-scan equality covers it too. A beat where one voice re
 """
 from fractions import Fraction
 
+import pytest
+
 from checker import piece_checker_timeline as timeline
 
 from tests.scoring_free_faults import scoring_free_faults
@@ -103,14 +105,17 @@ def check_the_walk_names_the_note_the_linear_scan_names() -> None:
 def check_the_integer_walk_agrees_across_mixed_denominators() -> None:
     """MUST REJECT a comparison that is not exact: triplets against sixteenths, an int onset, a gap, and every
     position at an onset, at an end (a note ending exactly there is past), between, before the first and after the
-    last. The walk compares unreduced (numerator, denominator) products; an off-by-one (< for <=) or a lost
-    denominator names another note at one of these."""
+    last. The walk compares raw tick ints, and the positions may still arrive as Fractions (the metre grid's,
+    until `theory.metre` lands on Ticks): an off-by-one (< for <=) or a position landed off the grid names
+    another note at one of these. A position the grid cannot carry (1/7) is REFUSED, never rounded."""
     third, sixth = Fraction(1, 3), Fraction(1, 6)
     vnotes = [_n(60, 0, third, 0), _n(62, third, sixth, 0), _n(64, _H, _E / 2, 0), _n(65, _H + _Q, sixth, 0),
               _n(67, Fraction(5, 4) - Fraction(1, 12), Fraction(1, 12), 0)]
-    edges = {t for n in vnotes for t in (n.onset, n.onset + n.duration, n.onset + n.duration / 3)}
-    instants = sorted(edges | {Fraction(-1, 7), Fraction(7, 12), Fraction(2)})
+    edges = {Fraction(t) for n in vnotes for t in (n.onset, n.onset + n.duration, n.onset + n.duration / 2)}
+    instants = sorted(edges | {Fraction(-1, 5), Fraction(7, 12), Fraction(2)})
     assert _sounding_index_walk(vnotes=vnotes, positions=instants) == _linear_walk(vnotes, instants)
+    with pytest.raises(AssertionError, match="off the 3840-tick grid"):
+        _sounding_index_walk(vnotes=vnotes, positions=[Fraction(1, 7)])
 
 
 def check_pair_vertical_indices_are_the_common_offsets_with_their_notes() -> None:

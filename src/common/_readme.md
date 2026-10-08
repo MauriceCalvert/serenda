@@ -124,7 +124,10 @@ direction the layering law enforces.
   `docs/Tier3_Design/ticks_duration.md`). Its operators live in `ticks_arith.py` (mixed-operand and
   cold: `**`, `round(x, n)`, `limit_denominator`, format specs) and `ticks_order.py` (`< <= > >=`);
   `ticks_identity.py` holds the three identities (`fraction_hash`, `fraction_str`, `ticks_of` -- the one
-  conversion onto the grid, which REFUSES an off-grid value rather than round it).
+  conversion onto the grid, which REFUSES an off-grid value rather than round it). The slot `ticks` is
+  PUBLIC and read raw by the hot loops (`TICKS_KEY` is the C-speed sort key); `Note.onset` and
+  `Note.duration` are Ticks since 2026-10-08, `domain_note.Note.__post_init__` being the migration seam
+  that lands a producer's Fraction on the grid once, at construction.
 
 **Constants**
 

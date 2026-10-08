@@ -10,11 +10,13 @@ The contract, operator by operator:
     ``limit_denominator``, ``format``: the Fraction's answer, to the bit.
   * ``+ - * // % divmod **`` and the six comparisons against a Ticks, a Fraction, an int or a
     float, on EITHER side: the answer the two Fractions give; a Fraction-valued answer comes
-    back as a ``Ticks`` when it sits on the grid and is REFUSED (AssertionError) when it does not.
-  * ``/``: time / time is a dimensionless ratio and comes back as a ``Fraction``; time / number
-    stays ``Ticks`` (grid or refused); number / time is a ``Fraction``.
+    back as a ``Ticks`` when it sits on the grid and as that ``Fraction`` when it does not.
+    Arithmetic never refuses.
+  * ``/``: time / int count is time (a Ticks, or the exact Fraction when the count does not
+    divide it); time / Ticks and time / Fraction are a dimensionless ratio and always a
+    ``Fraction``; number / time is a ``Fraction``.
   * a zero divisor raises ZeroDivisionError, as for Fraction; a value off the grid at
-    construction is an AssertionError, a garbage string a ValueError (Fraction's own).
+    CONSTRUCTION is an AssertionError, a garbage string a ValueError (Fraction's own).
 
 The falsifiable half (E007): the refusal fixtures at the end are inputs the type MUST reject.
 """
@@ -58,9 +60,9 @@ def _ticks_or_refusal(fn: Callable[[], object]) -> object:
 
 def _expect(value: object) -> object:
     """The Fraction-side answer, folded onto the Ticks contract: a Fraction on the grid IS a
-    Ticks; a Fraction off the grid is a refusal; anything else is itself."""
+    Ticks; a Fraction off the grid stays that Fraction (never a refusal); anything else is itself."""
     if type(value) is Fraction:
-        return Ticks(value) if (value.numerator * TICKS_PER_WHOLE) % value.denominator == 0 else AssertionError
+        return Ticks(value) if (value.numerator * TICKS_PER_WHOLE) % value.denominator == 0 else value
     if type(value) is tuple:
         return tuple(_expect(part) for part in value)
     return value
@@ -105,10 +107,8 @@ def _check_pair(name: str, a: Fraction, b: Fraction, left: object, right: object
     """``left op right`` (Ticks/Fraction/int operands) answers what ``a op b`` (Fractions) does."""
     op = _BINARY[name]
     expected = _expect(_fraction_answer(op, a, b))
-    if name == "truediv" and type(left) is Ticks and type(right) is Ticks and expected is not ZeroDivisionError:
-        expected = Fraction(a / b)                       # time / time: a dimensionless ratio
-    if name == "truediv" and type(left) is not Ticks and expected is not ZeroDivisionError:
-        expected = Fraction(a / b)                       # number / time
+    if name == "truediv" and type(right) is not int and expected is not ZeroDivisionError:
+        expected = Fraction(a / b)                       # a ratio unless the divisor is an int COUNT
     actual = _ticks_answer(op, left, right)
     assert _same(actual, expected), f"{left!r} {name} {right!r}: got {actual!r}, Fraction says {expected!r}"
 
@@ -149,11 +149,10 @@ class CheckTicksConstruction:
             assert Fraction(Ticks(value), 3) == value / 3
             assert Fraction(Ticks(value)).numerator == Ticks(value).numerator
 
-    def check_no_dict_and_no_public_mutation(self) -> None:
+    def check_no_dict_and_a_raw_public_slot(self) -> None:
         t = Ticks(1, 4)
         assert not hasattr(t, "__dict__")
-        with pytest.raises(AttributeError):
-            t.ticks = 5  # type: ignore[misc]
+        assert t.ticks == TICKS_PER_WHOLE // 4 and type(t.ticks) is int
         with pytest.raises(AttributeError):
             t.other = 5  # type: ignore[attr-defined]
 
@@ -311,17 +310,25 @@ class CheckTicksRefusals:
         with pytest.raises(AssertionError, match="off the 3840-tick grid"):
             Ticks(value)
 
-    def check_off_grid_results_are_refused(self) -> None:
+    def check_off_grid_results_leave_the_grid_as_fractions(self) -> None:
+        """Arithmetic never refuses: an off-grid result is the exact Fraction, and it comes back
+        onto the grid as a Ticks the moment a result lands there again."""
+        seventh = Ticks(1, 4) * Fraction(1, 7)
+        assert type(seventh) is Fraction and seventh == Fraction(1, 28)
+        assert type(Ticks(1, 4) / 7) is Fraction and Ticks(1, 4) / 7 == Fraction(1, 28)
+        assert type(Ticks(1, 4) / 2) is Ticks and Ticks(1, 4) / 2 == Fraction(1, 8)
+        assert type(Ticks(1, 4) / Fraction(7)) is Fraction and Ticks(1, 4) / Fraction(7) == Fraction(1, 28)
+        assert Ticks(1, 8) / Fraction(7, 8) == Fraction(1, 7)      # an onset over a 7/8 bar: a ratio
+        assert type(Ticks(1, 3) ** 3) is Fraction and Ticks(1, 3) ** 3 == Fraction(1, 27)
+        assert type(Ticks(1, 4) + Fraction(1, 7)) is Fraction and Ticks(1, 4) + Fraction(1, 7) == Fraction(11, 28)
+        assert type(Ticks(1, 4) - Fraction(1, 7)) is Fraction and Fraction(1, 7) - Ticks(1, 4) == Fraction(-3, 28)
+        assert Ticks(1, 4) < Fraction(2, 7) and Fraction(2, 7) > Ticks(1, 4) and Ticks(1, 4) != Fraction(2, 7)
+        back = seventh * 7
+        assert type(back) is Fraction and back == Fraction(1, 4)   # a Fraction's own product stays a Fraction ...
+        assert type(Ticks(1, 4) * Fraction(7, 7)) is Ticks            # ... a Ticks's lands back on the grid
+        assert type(Ticks(1, 4).limit_denominator(7)) is Ticks        # 1/4 survives the cap
         with pytest.raises(AssertionError, match="off the 3840-tick grid"):
-            Ticks(1, 4) * Fraction(1, 7)
-        with pytest.raises(AssertionError, match="off the 3840-tick grid"):
-            Ticks(1, 4) / 7
-        with pytest.raises(AssertionError, match="off the 3840-tick grid"):
-            Ticks(1, 4) / Fraction(7)
-        with pytest.raises(AssertionError, match="off the 3840-tick grid"):
-            Ticks(1, 3) ** 3
-        with pytest.raises(AssertionError, match="off the 3840-tick grid"):
-            Ticks(1, 4).limit_denominator(7) + Ticks(1, 7 * 3)  # 1/4 survives the cap; 1/21 never existed
+            Ticks(seventh)                                          # only CONSTRUCTING a time off the grid refuses
 
     def check_zero_divisor_and_garbage_match_fraction(self) -> None:
         with pytest.raises(ZeroDivisionError):

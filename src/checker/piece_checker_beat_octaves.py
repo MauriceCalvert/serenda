@@ -123,7 +123,7 @@ def _sorted_pair(a_notes: list[Note], b_notes: list[Note], *, who: str) -> tuple
     assert all(n.duration > 0 for n in a_notes + b_notes), (
         f"{who}: a note with no duration sounds on no grid point -- fix the producer (D008), the "
         f"detector does not repair it")
-    return sorted(a_notes, key=lambda n: n.onset), sorted(b_notes, key=lambda n: n.onset)
+    return sorted(a_notes, key=lambda n: n.onset.ticks), sorted(b_notes, key=lambda n: n.onset.ticks)
 
 
 def find_pair_beat_octaves(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int, int],

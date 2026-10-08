@@ -35,15 +35,29 @@ A `Ticks` and the equal `Fraction` are indistinguishable wherever they meet:
 - `repr` is honest (`Ticks(3, 8)`), the one visible difference; nothing in the engine's output
   writes a repr.
 
-Two departures, by design:
+Two departures, by design (both settled at step 1 below, when the first strict rule refused a
+weave site that divides a cell by its piece count -- a geometric target that may leave the grid):
 
-1. **Off the grid is refused, never rounded.** `Ticks(1, 7)`, `Ticks(0.1)`, `Ticks(1, 4) / 7` raise
-   (`ticks_identity.ticks_of`). A time value the grid cannot carry is a bug at its source; this is
-   the "on any doubt, throw" rule, and it is what the migration uses to find a `Fraction` that was
-   never time (a ratio, a weight, a seconds value) -- those stay `Fraction`.
-2. **Time / time is a ratio.** `Ticks / Ticks` returns a dimensionless `Fraction` (L028: a
-   coordinate conversion within one unit), `Ticks / number` stays `Ticks`, `number / Ticks` is a
-   `Fraction`. `//` is an int and `%` a `Ticks` for either divisor, as for `Fraction`.
+1. **Constructing a time off the grid is refused, never rounded; arithmetic never refuses.**
+   `Ticks(1, 7)`, `Ticks(0.1)`, a Note whose onset is 1/7, raise (`ticks_identity.ticks_of`): a
+   note's time off the grid is a bug at its source, the "on any doubt, throw" rule, and it is what
+   the migration uses to find a `Fraction` that was never time. But an INTERMEDIATE result may
+   leave the grid and come back: `Ticks(1, 4) * Fraction(1, 7)` is the exact `Fraction(1, 28)`,
+   `span / 7` the exact seventh, `start + Fraction(1, 7)` a Fraction, and a result that lands on
+   the grid again is a `Ticks`. Every value is the two Fractions' own; the type says whether it is
+   on the grid. A hot loop that reads `.ticks` of a result it wrongly assumed on-grid fails loudly
+   there, which is the right place.
+2. **Division follows the unit rule** (L028). `Ticks / int` is time over a COUNT: `duration / 2`
+   is a `Ticks`, a count that does not divide it gives the exact `Fraction`. `Ticks / Ticks`,
+   `Ticks / Fraction` and `Ticks / <any other Rational>` are a dimensionless ratio and always the
+   `Fraction` the two Fractions give: a Fraction divisor cannot say whether it is a bar length
+   (`onset / bar_length` in 9/8 is 1/9 of a bar) or a share. `number / Ticks` is a `Fraction`.
+   `//` is an int and `%` a `Ticks` for either divisor, as for `Fraction`.
+
+The slot is PUBLIC: `ticks` is the one attribute, read raw by the hot loops (operator
+2026-10-08: *"compare and add the raw .ticks ints rather than Ticks objects"*), an int attribute
+read rather than a property call; `common.ticks.TICKS_KEY` (`attrgetter("ticks")`) is the sort
+key that makes `sorted` compare ints in C.
 
 `tests/ticks_identity_test.py` pins every line above against `Fraction` itself: every constructor
 form, the whole grid vocabulary (every denominator dividing 3840, numerators -9..9), a seeded
@@ -96,12 +110,38 @@ duetto D 1000 composed before and after, patch-reverted in the same checkout): b
 files bit-identical, as predicted -- the sites were order-independent reductions or already
 re-sorted downstream, and the rule is there so no future result can depend on hash order.
 
-## S6 Migration (not started; the type is unused by the engine as of this commit)
+## S6 Migration: profile-led, one step at a time (operator 2026-10-08)
 
-738 modules name `Fraction`. The order that pays first: `common.domain_*` field types (the
-`Note`, the plan spans), then the realizer / weave / walk hot loops, then the checker; the
-analysis tree stays `Fraction` (it reads floats off the corpus and converts by
-`limit_denominator`, and its grids include the 23040 corpus lattice). The strict constructor is
-the migration's instrument: convert a module, run its tests, and every `Fraction` that was a
-ratio or a weight announces itself by refusing. Each step is screened by the E011 recipe and must
-leave every `.note` bit-identical, since the type changes no value.
+*"Migrate profile-led, not all 738 modules at once."* The walk session's profiles
+(`serenda-wt\walk-time\output\walk_time\slotat\prof_{fugue4_C_1,sinfonia_C_2}.txt`, the walk
+alone, in-process): `fractions.py` own time 39-41% of the walk plus `isinstance` machinery
+15-17%; the hottest site `checker.piece_checker_timeline` (`_sounding_index_walk`, `_onset_end`,
+under the checker reads), then the walk's pass 0/1 (`weave.weave_ep_*`, `weave_walk_faults`),
+whose cost is `sorted` and `bisect` over Fraction onsets (10M and 5M `__lt__` calls) and
+`theory.metre` grid arithmetic. Each step: convert the modules, read raw `.ticks` ints in the
+hottest loops, screen by E011 (every `.note` bit-identical), commit.
+
+**Step 1 -- the Note and the checker timeline (this commit).** `Note.onset` / `Note.duration`
+are `Ticks`; `Note.__post_init__` is the migration seam (a producer's Fraction lands on the grid
+once, at construction, refused if off it; `replace()` pays two type checks). The timeline walks
+compare raw ints (`_onset_end` is two attribute reads and one add, where it was four Fraction
+property calls and two multiplies); `_position_ticks` is the second seam, landing a grid
+position still built by `theory.metre` on Fraction. The checker reads sort by `TICKS_KEY` /
+`.ticks` (`piece_checker_applicator`, `theory.voice_line`, `piece_checker_beat_octaves`); the
+three `isinstance(x, Fraction)` gates on note times accept Ticks (`breath_report`, `brief_dump`,
+`mined_report`), and `theory.tempo_seconds` takes the product as a Fraction (seconds are not grid
+time). The strict arithmetic rule fell here: `weave_rest_pass` divides a cell by its piece count
+for a nearest-note target, a seventh of a span, and the first screen refused it -- hence S2's
+"arithmetic never refuses". Screen: fugue4 C 1, sinfonia C 2, invention C 1000, duetto D 1000
+composed before and after by the patch recipe, every `.note` and every other output bit-identical
+(pdf timestamps aside). Timing: the walk session's in-process walk harness is not a committed
+tool, so this step carries no walk-seconds number; the four composes' wall clock (run in
+parallel) did not move, as expected for a site that was ~10% of the walk.
+
+**Step 2 (next): `theory.metre` / `metre_beats` grids on Ticks** -- removes `_position_ticks`
+and the Fraction `__eq__`/`_add` traffic from `bar_length`, `is_strong_beat_onset`,
+`grid_onset` (1M+ calls each in the profile). **Step 3: the walk's pass 0/1** (`weave_ep_uppers`,
+`weave_walk_faults`, `weave_ep_sets`, `weave_ep_walk`, `weave_walk_frame.slot`/`bar_in`,
+`grid_harmony.slot_at`): the `sorted` and `bisect` over onsets keyed on `.ticks`, the window
+arithmetic on raw ints. The analysis tree stays `Fraction` (it reads floats off the corpus and
+converts by `limit_denominator`, and its grids include the 23040 corpus lattice).

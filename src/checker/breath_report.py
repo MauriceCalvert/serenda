@@ -18,6 +18,7 @@ between its landing and its barline is reported MISSED. No genre is labelled one
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from common.ticks import Ticks
 
 from checker.breath_report_arrival import Sounding
 from checker.breath_report_stops import Interval, interruptions
@@ -67,7 +68,7 @@ def measure_breath(*, surface: Mapping[int, Sequence[Sounding]], metre: tuple[in
                    runner_by_bar: Mapping[int, int] | None, planned: Sequence[Planned]) -> BreathReport:
     """The breath report of *surface* (`surface_of`) at *tempo_bpm*: *runner_by_bar* is the plan's runner per bar
     (None where the plan seats none), *planned* the plan's phrase breaths."""
-    assert surface and all(notes and all(isinstance(o, Fraction) and isinstance(d, Fraction) and d > 0
+    assert surface and all(notes and all(isinstance(o, (Fraction, Ticks)) and isinstance(d, (Fraction, Ticks)) and d > 0
                                          for o, d, _p in notes) for notes in surface.values()), (
         "measure_breath: every voice of the surface needs notes with exact Fraction onsets and positive Fraction "
         "durations (whole notes): build it with `surface_of` from the piece's notes, or from a .note's exact columns")

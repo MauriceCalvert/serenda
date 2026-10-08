@@ -21,6 +21,7 @@ a new non-YAML field surfaces loudly instead of crashing yaml.safe_dump.
 
 import dataclasses
 from fractions import Fraction
+from common.ticks import Ticks
 from pathlib import Path
 
 import yaml
@@ -34,7 +35,7 @@ def _yamlify(obj: object) -> object:
     """Recursively coerce an asdict tree into YAML-safe scalars/containers."""
     if obj is None or isinstance(obj, _SCALAR_TYPES):
         return obj
-    if isinstance(obj, Fraction):
+    if isinstance(obj, (Fraction, Ticks)):
         return str(obj)                      # "1/8"; round-trips via Fraction(str)
     if isinstance(obj, dict):
         return {k: _yamlify(v) for k, v in obj.items()}

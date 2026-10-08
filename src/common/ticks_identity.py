@@ -54,12 +54,14 @@ def ticks_of(numerator: int, denominator: int) -> int:
 
 
 def operand_ticks(other: object) -> int | None:
-    """The exact ticks of an int or Rational operand, else None (a float is inexact; anything
-    else is foreign, and the operator returns NotImplemented for it)."""
+    """The ticks of an int or an ON-GRID Rational operand, else None: an off-grid Rational (a ratio,
+    a seventh of a span) is computed in Fraction by the caller, never refused; a float is inexact;
+    anything else is foreign, and the operator returns NotImplemented for it."""
     if type(other) is int:
         return other * TICKS_PER_WHOLE
     if isinstance(other, Rational):
-        return ticks_of(other.numerator, other.denominator)
+        quotient, remainder = divmod(other.numerator * TICKS_PER_WHOLE, other.denominator)
+        return quotient if remainder == 0 else None
     return None
 
 

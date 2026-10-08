@@ -11,11 +11,18 @@ A check that visits many instants walks them ONCE (`_sounding_index_walk`,
 (`_is_pedal_index`), instead of rescanning the voice per instant with
 `_note_sounding_at` / `_note_index_at` -- those rescans made the checker
 O(n^2) in the notes it gates (finding #0376).
+
+Every time here is a `Ticks` (a Note's onset and duration are), and the walks compare and add
+the raw `.ticks` ints: the checker's innermost loop was 40% of a fugue4 compose on Fraction
+arithmetic (2026-10-03), then on Fraction's numerator/denominator reads (the walk session's
+profile, 2026-10-08); on ints it is the loop and nothing else.
 """
 
 from fractions import Fraction
 
 from common.domain import Note
+from common.ticks import TICKS_KEY, Ticks
+from common.ticks_identity import ticks_of
 from theory.voice_line import voice_lines
 
 
@@ -32,36 +39,44 @@ def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
     return voice_lines(notes=notes)
 
 
+def _position_ticks(position: Ticks | Fraction) -> int:
+    """*position* in ticks. The migration seam: a grid position still built by `theory.metre` on
+    Fraction lands on the grid here (or is refused); a Ticks is read raw. Goes when metre lands."""
+    return position.ticks if type(position) is Ticks else ticks_of(position.numerator, position.denominator)
+
+
 def _note_sounding_at(
     vnotes: list[Note],
-    position: Fraction,
+    position: Ticks | Fraction,
 ) -> Note | None:
     """The note of one voice sounding at *position*, or None (rest)."""
+    t: int = _position_ticks(position)
     for n in vnotes:
-        if n.onset <= position < n.onset + n.duration:
+        if n.onset.ticks <= t < n.onset.ticks + n.duration.ticks:
             return n
-        if n.onset > position:
+        if n.onset.ticks > t:
             return None
     return None
 
 
 def _note_index_at(
     vnotes: list[Note],
-    position: Fraction,
+    position: Ticks | Fraction,
 ) -> int | None:
     """Index of the note sounding at *position*, or None."""
+    t: int = _position_ticks(position)
     for i, n in enumerate(vnotes):
-        if n.onset <= position < n.onset + n.duration:
+        if n.onset.ticks <= t < n.onset.ticks + n.duration.ticks:
             return i
-        if n.onset > position:
+        if n.onset.ticks > t:
             return None
     return None
 
 
 def _is_pedal_at(
     vnotes: list[Note],
-    position: Fraction,
-    bl: Fraction,
+    position: Ticks | Fraction,
+    bl: Ticks | Fraction,
 ) -> bool:
     """True if the note sounding at *position* belongs to a pedal
     point: one pitch sounding continuously (held or re-struck without
@@ -71,33 +86,31 @@ def _is_pedal_at(
     return idx is not None and _is_pedal_index(vnotes=vnotes, idx=idx, bl=bl)
 
 
-def _is_pedal_index(vnotes: list[Note], idx: int, bl: Fraction) -> bool:
+def _is_pedal_index(vnotes: list[Note], idx: int, bl: Ticks | Fraction) -> bool:
     """`_is_pedal_at` for the note at *idx* -- the caller's walk already knows which note sounds."""
     pitch: int = vnotes[idx].pitch
     start: int = idx
     while (
         start > 0
         and vnotes[start - 1].pitch == pitch
-        and vnotes[start - 1].onset + vnotes[start - 1].duration
-        == vnotes[start].onset
+        and vnotes[start - 1].onset.ticks + vnotes[start - 1].duration.ticks
+        == vnotes[start].onset.ticks
     ):
         start -= 1
     end: int = idx
     while (
         end + 1 < len(vnotes)
         and vnotes[end + 1].pitch == pitch
-        and vnotes[end].onset + vnotes[end].duration == vnotes[end + 1].onset
+        and vnotes[end].onset.ticks + vnotes[end].duration.ticks == vnotes[end + 1].onset.ticks
     ):
         end += 1
-    span: Fraction = (
-        vnotes[end].onset + vnotes[end].duration - vnotes[start].onset
-    )
-    return span >= bl
+    span: int = vnotes[end].onset.ticks + vnotes[end].duration.ticks - vnotes[start].onset.ticks
+    return span >= _position_ticks(bl)
 
 
 def _sounding_index_walk(
     vnotes: list[Note],
-    positions: list[Fraction],
+    positions: list[Ticks] | list[Fraction],
 ) -> list[int | None]:
     """The index in *vnotes* of the note sounding at each of *positions*, or None per rest.
 
@@ -108,38 +121,33 @@ def _sounding_index_walk(
     `onset <= t < onset + duration`, so a note ending exactly at *t* is past), and on an
     onset-sorted list that is the first note that can contain *t* -- the one the scan finds.
 
-    The comparisons are EXACT integer cross-products of the rationals' (numerator, denominator)
-    pairs, every denominator positive (a <= b iff a.num * b.den <= b.num * a.den), and the pointer's
-    note is read once, as it is reached, into its onset and end pairs: the same answers as Fraction
-    arithmetic, without its per-operation normalisation and ABC dispatch -- the walk is the
-    checker's innermost loop (40% of a fugue4 compose, 2026-10-03)."""
+    The comparisons are on raw tick ints: the pointer's note is read once, as it is reached, into
+    its onset and end ticks (`_onset_end`), and each position once into its ticks."""
     out: list[int | None] = []
     i: int = 0
     n: int = len(vnotes)
-    on_n = on_d = end_n = end_d = 0
+    on = end = 0
     if n:
-        on_n, on_d, end_n, end_d = _onset_end(vnotes[0])
-    for t in positions:
-        tn, td = t.numerator, t.denominator
-        while i < n and end_n * td <= tn * end_d:
+        on, end = _onset_end(vnotes[0])
+    for position in positions:
+        t: int = _position_ticks(position)
+        while i < n and end <= t:
             i += 1
             if i < n:
-                on_n, on_d, end_n, end_d = _onset_end(vnotes[i])
-        out.append(i if i < n and on_n * td <= tn * on_d else None)
+                on, end = _onset_end(vnotes[i])
+        out.append(i if i < n and on <= t else None)
     return out
 
 
-def _onset_end(note: Note) -> tuple[int, int, int, int]:
-    """*note*'s onset and end (onset + duration) as unreduced (numerator, denominator) pairs, denominators
-    positive -- the exact integer form `_sounding_index_walk` compares by cross-multiplication."""
-    on, du = note.onset, note.duration
-    return (on.numerator, on.denominator, on.numerator * du.denominator + du.numerator * on.denominator,
-            on.denominator * du.denominator)
+def _onset_end(note: Note) -> tuple[int, int]:
+    """*note*'s onset and end (onset + duration) in raw ticks -- the ints `_sounding_index_walk` compares."""
+    on: int = note.onset.ticks
+    return on, on + note.duration.ticks
 
 
 def _sounding_walk(
     vnotes: list[Note],
-    positions: list[Fraction],
+    positions: list[Ticks] | list[Fraction],
 ) -> list[Note | None]:
     """The note of *vnotes* sounding at each of *positions*, or None per rest: the note
     `_note_sounding_at` names at each, found by one `_sounding_index_walk` (same
@@ -153,15 +161,15 @@ def _sounding_walk(
 def _pair_vertical_indices(
     a_notes: list[Note],
     b_notes: list[Note],
-) -> list[tuple[Fraction, int, int]]:
+) -> list[tuple[Ticks, int, int]]:
     """Every common offset of a voice pair, with the index of each voice's sounding note there.
 
     D013: the offsets are the attack onsets of either voice where both voices are sounding --
     when one voice sustains while the other attacks, they share an offset that is not an attack
     of the sustaining voice. Checking attacks alone misses these cases. The indices let a rule
     read a note's neighbours directly."""
-    attacks: list[Fraction] = sorted(
-        {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    attacks: list[Ticks] = sorted(
+        {n.onset for n in a_notes} | {n.onset for n in b_notes}, key=TICKS_KEY,
     )
     a_at: list[int | None] = _sounding_index_walk(vnotes=a_notes, positions=attacks)
     b_at: list[int | None] = _sounding_index_walk(vnotes=b_notes, positions=attacks)
@@ -174,7 +182,8 @@ def _pair_vertical_indices(
 def _pair_common_offsets(
     a_notes: list[Note],
     b_notes: list[Note],
-) -> list[Fraction]:
+) -> list[Ticks]:
     """All attack onsets of either voice where both voices are sounding (D013; the
     offsets of `_pair_vertical_indices`, which also names the sounding notes)."""
     return [t for t, _ia, _ib in _pair_vertical_indices(a_notes=a_notes, b_notes=b_notes)]
+

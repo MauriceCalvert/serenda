@@ -17,8 +17,6 @@ one instant in one voice (finding #0378). It lives in `theory` because the detec
 `checker` (A009) and may not import it.
 """
 
-from fractions import Fraction
-
 from common.domain import Note
 
 
@@ -28,8 +26,8 @@ def _chord_head(*, group: list[Note], voice: int) -> Note:
 
     A genuine chord is co-onset AND equal-duration. A co-onset group of UNEQUAL durations is a
     partial overlap -- the D008 renderer bug -- not a chord, and it stays loud."""
-    dur: Fraction = group[0].duration
-    assert all(n.duration == dur for n in group), (
+    dur: int = group[0].duration.ticks
+    assert all(n.duration.ticks == dur for n in group), (
         f"voice {voice} has co-onset notes of unequal duration at onset {group[0].onset} -- that "
         f"is a partial overlap, not a chord; a voice is monophonic apart from an equal-duration "
         f"double-stop; fix the renderer (D008)"
@@ -44,12 +42,12 @@ def _line(*, voice: int, vnotes: list[Note]) -> list[Note]:
     i: int = 0
     while i < len(vnotes):
         j: int = i
-        while j < len(vnotes) and vnotes[j].onset == vnotes[i].onset:
+        while j < len(vnotes) and vnotes[j].onset.ticks == vnotes[i].onset.ticks:
             j += 1
         heads.append(_chord_head(group=vnotes[i:j], voice=voice))
         i = j
     for prev, nxt in zip(heads, heads[1:]):
-        assert prev.onset + prev.duration <= nxt.onset, (
+        assert prev.onset.ticks + prev.duration.ticks <= nxt.onset.ticks, (
             f"overlapping notes in voice {voice} at onsets {prev.onset} and {nxt.onset} -- a "
             f"voice is monophonic apart from an equal-duration double-stop; fix the renderer (D008)"
         )
@@ -67,6 +65,6 @@ def voice_lines(*, notes: list[Note]) -> dict[int, list[Note]]:
     for n in notes:
         grouped.setdefault(n.voice, []).append(n)
     return {
-        voice: _line(voice=voice, vnotes=sorted(vnotes, key=lambda n: (n.onset, n.pitch)))
+        voice: _line(voice=voice, vnotes=sorted(vnotes, key=lambda n: (n.onset.ticks, n.pitch)))
         for voice, vnotes in grouped.items()
     }

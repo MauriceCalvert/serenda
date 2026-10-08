@@ -57,13 +57,19 @@ held by `common.ticks.Ticks` instead of `Fraction`: one int, the value's count o
 to the equal `Fraction`: the same `==`, `hash`, `str`, `float` and the same answer from every
 operator, in either direction when the two meet, so the two types mix in a set, a dict key or an
 expression without a seam (`tests/ticks_identity_test.py` pins each identity against `Fraction`
-itself). Two things differ by design: a value the grid cannot carry (1/7, 1/9, 0.1 as a float) is
-**refused** at construction, never rounded, since every legal duration, every triplet and
+itself). Two things differ by design. CONSTRUCTING a time value the grid cannot carry (1/7, 1/9,
+0.1 as a float) is **refused**, never rounded, since every legal duration, every triplet and
 quintuplet subdivision of one, the cadence retrieval grid (1/192) and the subject lattice (1/16)
-sit on the grid and an off-grid value is a bug at its source; and time divided by TIME comes back
-as a dimensionless `Fraction` (L028), where time divided by a number stays `Ticks`. The grid is
-the engine's arithmetic grid, not the MIDI writer's PPQ (480) and not the corpus lattice
-(`GRID_FINE`, 23040), which are IO resolutions. Design: `docs/Tier3_Design/ticks_duration.md`.
+sit on the grid and a note whose time is off it is a bug at its source; ARITHMETIC never refuses:
+a result off the grid (a seventh of a span, a quarter times a seventh) is the exact `Fraction`,
+and a result back on the grid is a `Ticks` again. Division follows the unit rule (L028): time over
+an int COUNT is time (`duration / 2` is a `Ticks`; a count that does not divide it gives the exact
+`Fraction`), time over a `Ticks`, a `Fraction` or any other Rational is a dimensionless ratio and
+always a `Fraction`, since a Fraction divisor cannot say whether it is a bar length or a share.
+The grid is the engine's
+arithmetic grid, not the MIDI writer's PPQ (480) and not the corpus lattice (`GRID_FINE`,
+23040), which are IO resolutions. A `Note`'s `onset` and `duration` ARE `Ticks` (2026-10-08);
+a hot loop over notes reads the raw `.ticks` int. Design: `docs/Tier3_Design/ticks_duration.md`.
 
 ### 1.2 What is not the unit
 

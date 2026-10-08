@@ -5,9 +5,9 @@ piece_checker (M008); re-exported from checker.piece_checker.
 """
 
 from collections.abc import Callable
-from fractions import Fraction
 
 from common.domain import Note
+from common.ticks import TICKS_KEY, Ticks
 
 from checker.piece_checker_faults import PieceFault, VerticalPair
 from checker.piece_checker_timeline import _sounding_walk
@@ -39,8 +39,8 @@ def verticals_for_pair(
     # together (the old form recomputed `_note_sounding_at` here for offsets
     # `_pair_common_offsets` had already probed): O(n), not O(n2), and
     # byte-identical -- same offsets, same notes, same order.
-    attacks: list[Fraction] = sorted(
-        {n.onset for n in a_notes} | {n.onset for n in b_notes}
+    attacks: list[Ticks] = sorted(
+        {n.onset for n in a_notes} | {n.onset for n in b_notes}, key=TICKS_KEY,
     )
     a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=attacks)
     b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=attacks)

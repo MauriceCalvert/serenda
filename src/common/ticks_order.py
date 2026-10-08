@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import operator
 from fractions import Fraction
+from numbers import Rational
 from typing import Callable
 
 from common.constants_ticks import TICKS_PER_WHOLE
@@ -16,16 +17,16 @@ _Order = Callable[[object, object], bool]
 
 
 class TicksOrder:
-    """Mixin: ``<``, ``<=``, ``>``, ``>=`` in terms of ``_ticks``; the class supplies the slot."""
+    """Mixin: ``<``, ``<=``, ``>``, ``>=`` in terms of ``ticks``; the class supplies the slot."""
     __slots__ = ()
-    _ticks: int
+    ticks: int
 
     def _compare(self, other: object, op: _Order) -> object:
-        ticks = other._ticks if type(other) is type(self) else operand_ticks(other)
+        ticks = other.ticks if type(other) is type(self) else operand_ticks(other)
         if ticks is not None:
-            return op(self._ticks, ticks)
-        if type(other) is float:
-            return op(Fraction(self._ticks, TICKS_PER_WHOLE), other)
+            return op(self.ticks, ticks)
+        if type(other) is float or isinstance(other, Rational):   # inexact, or a Rational off the grid
+            return op(Fraction(self.ticks, TICKS_PER_WHOLE), other)
         return NotImplemented
 
     def __lt__(self, other: object) -> object: return self._compare(other, operator.lt)

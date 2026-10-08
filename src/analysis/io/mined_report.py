@@ -18,6 +18,7 @@ quoting says so; a reader takes them back with `Fraction(text)`.
 from __future__ import annotations
 
 from fractions import Fraction
+from common.ticks import Ticks
 
 from analysis.io.corpus_provenance import CorpusStamp
 
@@ -39,7 +40,7 @@ def render_scalar(value: object) -> str:
         return "null"
     if isinstance(value, bool):                       # before int: bool IS an int
         return "true" if value else "false"
-    if isinstance(value, Fraction):
+    if isinstance(value, (Fraction, Ticks)):
         return f'"{value.numerator}/{value.denominator}"'
     if isinstance(value, int):
         return str(value)
