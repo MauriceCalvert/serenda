@@ -212,16 +212,24 @@ by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, c
 `data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
 slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
 piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
-BLOCKER), the `preludes` slice family and the Bach finals (owed to **S1b**, below), the toccata witnesses (the
+BLOCKER), the `preludes` slice family and the Bach finals (S1b decided below, each refused at its own gate), the toccata witnesses (the
 toccata lane's). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
 `close_shape.yaml` has no compose-time reader.
-**S1b (owed, a design question):** a DCML transcription is written one track per STAFF, so its actuators are not its
-voices: every suite movement reads as 2 actuators, joins the `actuators = 2` strict-two-voice populations and counts
-2 voices in the finals. The answer is not yet known -- a track per notated voice (MuseScore's per-staff layers are
-not contrapuntal voices), or the readers keyed on actuator count refusing a DCML file -- and every actuator-count
-reader moves with it. The `preludes` family and the finals wait on it. *Measured 2026-10-09:* of the 85 DCML
-movements, the played MIDI already had 2 actuators for 56 (the classification is unchanged for them); 26 had 3 or 4
-and 3 came from 12-actuator files -- those 29 are what S1b decides.
+**S1b -- decided (2026-10-09): one track per STAFF stays.** The question: a DCML transcription is written one
+track per staff, so a suite movement reads as 2 actuators. Measured against the played MIDI's own actuators over the
+88 suite files: one track per staff agrees in 67, one track per notated (staff, voice) pair in 16 -- MuseScore's
+per-staff voices are engraving layers, not contrapuntal voices (806's Prelude spreads over six), and the played
+sources are themselves mostly one track per hand. The staff is the corpus's own keyboard convention; nothing changes in
+S1. Of the 85 DCML movements, 56 had 2 actuators in their played file already; 29 change class.
+*What the decision released, and what it did not:* the re-mined `preludes` family was landed on it and fell at its own
+gate -- the re-mined `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`, homes near
+MIDI 60), and `solo_tacet` loses an admissible seat with it -- so the family stays HELD, now for that measured reason:
+the frame's population must refuse what the DCML staves admit, a register-frame design question. The finals extractor
+now refuses recitatives (`extract_bach_finals.FINAL_SOURCES_SQL`, test `bach_finals_sources_test.py`): BWV 207/5,
+newly metred by S3, was the toccata G/1003 hole. The regenerated finals still give the C-major four-voice running
+closes (fugue4 C/1, toccata C/1002) a sparse close -- the suite closes now count two voices, so the seeded draw lands
+on a thin four-voice entry -- and a sparseness gate on the pool would be a new selection rule nobody has measured; the
+finals JSON stays HELD.
 
 **S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
 Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard

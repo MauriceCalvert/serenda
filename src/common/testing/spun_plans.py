@@ -71,9 +71,12 @@ class DrawnPrefix:
     pair: GeneratedSubjectPair | None
 
 
-def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> DrawnPrefix:
-    """compose's prefix for *genre* at *seed* up to the plan, with *tracer* wired through the pair draw."""
+def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER, home_key: str | None = None) -> DrawnPrefix:
+    """compose's prefix for *genre* at *seed* up to the plan, with *tracer* wired through the pair draw; *home_key*
+    is compose's `--home-key` (None: the seed draws it)."""
     brief_dict: dict[str, object] = {"genre": genre, "seed": seed}
+    if home_key is not None:
+        brief_dict["home_key"] = home_key
     brief: ResolvedBrief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     scoring: Scoring = _resolve_scoring(brief=brief, humanise_profile=None)[0]
@@ -83,9 +86,9 @@ def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> Draw
                        curve=curve, pair=pair)
 
 
-def plan_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER) -> SpunPlan:
+def plan_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER, home_key: str | None = None) -> SpunPlan:
     """compose's plan prefix for *genre* at *seed*, with *tracer* wired through the pair draw and the plan."""
-    drawn: DrawnPrefix = drawn_prefix(genre=genre, seed=seed, tracer=tracer)
+    drawn: DrawnPrefix = drawn_prefix(genre=genre, seed=seed, tracer=tracer, home_key=home_key)
     plan: FormalPlan = formal_planner.plan(brief=drawn.brief, pair=drawn.pair, scoring=drawn.scoring,
                                            tension_curve=drawn.curve, tracer=tracer, model=drawn.model)
     return SpunPlan(brief=drawn.brief, scoring=drawn.scoring, plan=plan)

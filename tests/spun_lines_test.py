@@ -130,7 +130,8 @@ _FIXED: frozenset[str] = frozenset({FIGURE_FAMILY_SUSPENSION, FIGURE_FAMILY_PARA
 
 
 # The seed the real-plan checks read: one whose device-schedule plans breathe (BR.1's Q1: both roster genres do).
-_SEED: int = 8
+# Seed 8 sounded all four spun families until the 2026-10-09 re-mine (DCML S6) redrew its plan; 7 does now.
+_SEED: int = 7
 
 
 def _breathes(planned: FormalPlan) -> bool:
@@ -139,7 +140,7 @@ def _breathes(planned: FormalPlan) -> bool:
 
 
 @pytest.fixture(scope="module")
-def prelude_8() -> tuple[FormalPlan, FormalPlan, object, object]:
+def spun_fixture() -> tuple[FormalPlan, FormalPlan, object, object]:
     """Of the live device-schedule genres of the roster (M010: never a named genre), the plan at `_SEED` that breathes
     and sounds the most spun principal families (the roster's order breaking a tie), so neither the family checks nor
     the breath checks below are vacuous."""
@@ -158,8 +159,8 @@ def _planned(genre: str) -> tuple[FormalPlan, FormalPlan, object, object]:
     return plan, plan_spun_lines(plan=plan, scoring=scoring, brief=brief), scoring, brief
 
 
-def check_fill_2_plans_every_sounding_principal_once(prelude_8: tuple) -> None:
-    _plan, planned, _scoring, _brief = prelude_8
+def check_fill_2_plans_every_sounding_principal_once(spun_fixture: tuple) -> None:
+    _plan, planned, _scoring, _brief = spun_fixture
     door = planned.figurations[0].gait_variant.line_plan
     assert all(fg.gait_variant.line_plan is door for fg in planned.figurations)
     spans = [fg for fg in planned.figurations if fg.figure_family in SPUN_FIGURE_FAMILIES]
@@ -174,8 +175,8 @@ def check_fill_2_plans_every_sounding_principal_once(prelude_8: tuple) -> None:
         assert bars == set(range(fg.start_bar, fg.start_bar + fg.bars))
 
 
-def check_fill_2_runs_once(prelude_8: tuple) -> None:
-    _plan, planned, scoring, brief = prelude_8
+def check_fill_2_runs_once(spun_fixture: tuple) -> None:
+    _plan, planned, scoring, brief = spun_fixture
     with pytest.raises(AssertionError, match="fill 2 runs once, on fill 1's runner door"):
         plan_spun_lines(plan=planned, scoring=scoring, brief=brief)
 
@@ -201,19 +202,19 @@ def check_the_driver_plans_the_lines_right_after_the_register_plan() -> None:
     assert not _comments_only(_between(gated))
 
 
-def check_the_door_note_is_natural(prelude_8: tuple) -> None:
-    _plan, planned, _scoring, _brief = prelude_8
+def check_the_door_note_is_natural(spun_fixture: tuple) -> None:
+    _plan, planned, _scoring, _brief = spun_fixture
     door = planned.figurations[0].gait_variant.line_plan
     assert all(type(m) is int for windows in door.values() for w in windows.values() for _o, _d, m, _g in w.notes)
 
 
 # ---- the phrase breath (stage BR.1) -------------------------------------------------------------------------------
 
-def check_every_principal_window_carries_the_runners_breath_at_its_key(prelude_8: tuple) -> None:
+def check_every_principal_window_carries_the_runners_breath_at_its_key(spun_fixture: tuple) -> None:
     """Fill 2 copies fill 1's `BreathTouch` onto the principal's window at the same key, so both parts of every
     window a breath touches carry the one fact (and the principal's landing window lands jointly, asserted by
     `PlannedWindow`)."""
-    _plan, planned, _scoring, _brief = prelude_8
+    _plan, planned, _scoring, _brief = spun_fixture
     door = planned.figurations[0].gait_variant.line_plan
     by_key: dict[tuple[int, int], list] = {}
     for windows in door.values():

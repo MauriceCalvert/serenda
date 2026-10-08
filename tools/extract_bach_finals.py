@@ -67,11 +67,15 @@ _NOTE_SQL = (
 # The movements the vocabulary is mined FROM: every `is_final` cadence of a keyed movement with at
 # least two actuators. Stated once, because a reader resolving an entry back to its live source
 # (`nvoice_finals_census.resolve_entry`) must search exactly this population and no wider -- a
-# keyed movement outside it was never read, and may not even carry a bar grid.
+# keyed movement outside it was never read, and may not even carry a bar grid. A RECITATIVE is refused (its
+# catalogue title names it, written out or as `Recit.`): a secco close is a declamatory cadence over a held continuo, not a running final,
+# and drawn as one it leaves a piece a hole where its close should be (dcml_programme.md S6: BWV 207/5, newly
+# metred by S3, gave toccata G/1003 four stray treble notes for an ending).
 FINAL_SOURCES_SQL: str = (
     "select c.movement, m.catalog_number, m.key, m.actuators "
     "from tCadence c join vMovement m on m.ID = c.movement "
-    "where c.is_final = 1 and m.key is not null and m.actuators >= 2")
+    "where c.is_final = 1 and m.key is not null and m.actuators >= 2 "
+    "and m.movement_title not like '%Recit%'")
 # Fewer notes than this is a fragment, not a cadence: the outer frame needs two lines to read.
 _MIN_MOVEMENT_NOTES: int = 4
 _ONSET_TICK: int = 4    # the onset_tick column's position in _NOTE_SQL's row

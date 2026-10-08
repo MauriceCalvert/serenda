@@ -43,6 +43,7 @@ from tests.scoring_free_faults import scoring_free_faults
 # pytest collects check_* names.
 _check_piece = scoring_free_faults
 from common.domain import Note
+from common.ticks import Ticks
 from common.formation_load import load_formation
 from common.testing.scoring_builders import a_lines_scoring
 from theory.metre import bar_length
@@ -106,7 +107,7 @@ def _segments(conn: sqlite3.Connection, movement: int) -> list[tuple[list[Note],
             end = onsets[k + 1] if k + 1 < len(onsets) else (hi if hi is not None else onset + last[onset])
             notes.extend(Note(pitch=p, onset=onset - lo, duration=end - onset, voice=0, degree=1)
                          for p in sorted(pitches[onset]))
-        assert all(isinstance(n.onset, Fraction) and isinstance(n.duration, Fraction) for n in notes)
+        assert all(isinstance(n.onset, Ticks) and isinstance(n.duration, Ticks) for n in notes)  # exact, never float
         out.append((notes, (segment.num, segment.den), segment.bars_before))
     return out
 

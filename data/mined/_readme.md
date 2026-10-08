@@ -506,13 +506,19 @@ prelude Am/1004 64%, every one checker-error-free and passed by Bob.
   development walk (`woven_plan_contract`), and trio sonata Gm/1002 drew a BLOCKER at bars 33-34 (Bob). Its
   re-mine is a design question for the woven development under the S4 key areas.
 - the `preludes` slice and everything read from it (`_corpus/chord_quality.yaml`, `_corpus/half_bar_clock.yaml`,
-  `preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`) and `data/cadences/bach_finals*.json`
-  -- S1 transcribes a DCML score ONE TRACK PER STAFF, so every suite movement now has 2 actuators: it joins the
-  `actuators = 2` strict-two-voice populations whatever its real voice count, and its finals count 2 voices
-  where the played MIDI gave 3-4. And S3's newly metred cantata movements (BWV 207, 245) join the finals pool: a
-  recitative close drawn as a running final left toccata G/1003 a hole at its end (Bob BLOCKER, bisected to the
-  finals). `half_bar_clock` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
+  `preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`) -- re-mined on S1b's decision (one
+  track per staff, measured: the played sources' own convention) and refused by its own gate: the re-mined
+  `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`) and costs `solo_tacet` an
+  admissible seat. The frame's population must refuse what DCML's staves admit -- a register-frame design question.
+- `data/cadences/bach_finals*.json` -- the extractor now refuses recitatives (BWV 207/5 was toccata G/1003's hole),
+  but the regenerated pool still gives the C-major four-voice running closes (fugue4 C/1, toccata C/1002) a sparse
+  close: the suite closes count two voices now, and the seeded draw lands on a thin four-voice entry.
+- `_corpus/half_bar_clock.yaml` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
   parts") -- the toccata lane's, already failing G/1001 before any re-mine.
+- **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell
+  pool, has drifted from the vocabulary it was promoted from: 30 of its 37 cells are not rows of today's staged
+  `preludes/cell_vocabulary.yaml` (2026-08-03 pool, 2026-09-29 slice), and `prelude_cell_pool_test` fails on master
+  for it. Re-promoting it moves every prelude and praeludium: the prelude lane's, ear-gated.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
   owner re-mines.
 

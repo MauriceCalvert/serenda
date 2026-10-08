@@ -87,7 +87,11 @@ def _literal(*, cell: GestureCell, outline: bool, turn: list[FigurationSpec], re
     shape is the solve's -- a stepwise line, or under *outline* the window's chord tones only."""
     spec_of = {b: s for s in turn for b in range(s.start_bar, s.start_bar + s.bars)}
     pace = texture_of(spec=turn[0]).corun.pace
-    walks = frozenset(b for b, c in zip(sorted(spec_of), pace) if c == CORUN_FIGURE)
+    # The relief pace walks only a bar ONE chord holds: under a mid-bar change its slower attacks can leave a chord
+    # window unstated, where the co-runner must attack at every change (prelude Am/1001 bars 16 and 19, beat 2).
+    walks = frozenset(b for b, c in zip(sorted(spec_of), pace)
+                      if c == CORUN_FIGURE and len(bar_windows(bar=b, bar_length=plan.bar_length,
+                                                               grid=plan.harmonic_grid)) == 1)
     onsets: dict[Key, tuple[Fraction, ...]] = {}
     for bar, spec in sorted(spec_of.items()):
         frame = span_frame(spec=spec, scoring=scoring, metre=metre, opens_on_root=False)
