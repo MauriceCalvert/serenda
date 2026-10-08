@@ -3407,3 +3407,48 @@ memory, splice, record and spelling checks). **Proof that nothing moved:** the t
 identical in every one of 104 episode digests to `dry4`, and the four confirming composes (`construct/compose5`)
 byte-identical `.note`s to `compose4`, 0 errors.
 
+
+#### 8.14.14 Compose time -- what was measured, what was refused, and the one cure built (2026-10-08, his "we need ... a vastly more efficient walk")
+
+**Where the time goes** (the four confirming composes' events, lit): a piece's time is the subjects the weave refuses
+BEFORE the walk (sinfonia C 2: 24 of them, ~150 s, the walk not yet run) plus the walk itself, about 2.5-3 s a walked
+bar. Per episode, timed in one process (`_prompts/walk_time_tools/ep_preselect.py`): pass 0 30% / 48%, pass 1 18% / 22%,
+pass 2 51% / 30% (fugue4 C 1 / sinfonia C 2).
+
+**Measured and refused** (each read-only, on fugue4 C 1 and sinfonia C 2, every episode the engine's own by digest):
+1. *A pre-select of each bar's runs* (`ep_preselect.py`). Keeping only the runs that are some content pair's cheapest
+   (cheapest clean, any spaced) leaves pass 1 exact and cuts pass 2's reads to 10-16% -- but the chosen run survives in
+   7 of 18 and 32 of 58 bars, the episode in 1 of 7 and 1 of 12 (adding the five R7-cheapest of every material class:
+   1 of 7, 4 of 12). The chosen run is R7-clean in 70 of 76 bars, among hundreds tied there; the walk-dependent faults,
+   the memory and the join decide it, which no walk-blind cut sees. And the cut is computed FROM pass 0, so it saves
+   none of pass 0. REFUSED: it changes nearly every episode for about 2x.
+2. *Choosing the walk blind, then fitting the uppers* is the engine already (pass 1, then pass 2); the bitsets' AND is
+   a part of pass 1's 18-22%. Dropping it saves at most that and brings back X1/X2. REFUSED.
+3. *A model bar copied across the episode*: Bach's runs are two laps at a constant step (73-75%, 85-90%), three or more
+   only 6-11% (S1); copying a bar across a longer episode is Bob's "one machine". REFUSED. (The walk's no-repeat laws
+   forbid only LITERAL repetition, D019; a transposed copy passes, and the laws cost nothing measurable.)
+4. *The run tables' symmetries* (`ep_symmetry.py`). Octave: 34,123 nodes are 4,143 pitch-class nodes in fugue4 C 1
+   (8.2x), 2.8x in sinfonia C 2 (narrower compass) -- pass 0 already spells a run once and transposes its seatings.
+   Transposition: 0% (fugue4 C 1) and 35% (sinfonia C 2) of a bar's pitch-class nodes held by an earlier bar with the
+   same root-relative harmony -- dropped. The checker read's split: of the eight kinds pass 2 prices, only beat octaves
+   is octave-invariant; the parallels vary with the octave in 3-21% of groups (crossing the bass turns a fifth into a
+   fourth); crossing, unison, the exposed seconds and range are register kinds. A split read is possible but a second
+   reader of the checker (F4) -- not built.
+
+**Built: `slot_at` bisects** (`theory.grid_harmony.slot_at`, `HarmonicGrid.starts`). Pass 0's profile
+(`ep_pass0_prof.py`): `slot_at` -- a front-to-back scan of the whole piece's slots, comparing Fractions, 727,173 calls
+from the spelling -- held 68% of sinfonia C 2's pass 0 and 39% of fugue4 C 1's. The grid's slots ascend without
+overlap (its contract, now asserted at construction), so a bisection of their starts returns the same slot; every one
+of its 79 callers gains. Fixture `tests/grid_slot_at_test.py` (the scan's answer at every 1/24 onset of an uneven,
+gapped, triplet-bounded grid; uncovered onsets refused; overlapping, descending and empty slots refused at
+construction). **Proof that nothing moved:** the twelve captures (re-pickled with the index, `cap_upgrade.py`) dry-run
+identical in all 104 episode digests to `dry5`; the four confirming composes' `.note`s byte-identical to `compose5`, 0
+errors. **Time:** sinfonia C 2's walk 142 -> 103 s (the compose 321 -> 289 s), the other long sinfonias 19-29% faster,
+the fugues 3-9%; the twelve captures' summed episode time 1,012 -> 843 s.
+
+**Next: Fraction itself.** Re-profiled after the cure (`ep_walk_profile.py`): own time inside `fractions.py` 39-41% of
+the walk, its `isinstance` machinery a further 15-17%; the hottest site the checker's timeline
+(`piece_checker_timeline._sounding_index_walk`, `_onset_end`) under pass 2's reads. The integer carrier is
+`docs/Tier3_Design/ticks_duration.md` (another session, `92abae3d4`): its own measurement is 2-4x a hot operator; the
+order of magnitude needs the hot loops over raw tick ints, profile-led -- the checker's timeline first, then the walk's
+passes 0 and 1.

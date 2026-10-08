@@ -9,6 +9,7 @@ executor (entry/cadence/episode) and checker may read them without an
 executor->planner edge (A009). planner.harmonic_planner keeps the GRID BUILDER
 (plan_harmonic_grid) and imports these back for its own use.
 """
+from bisect import bisect_right
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, HarmonicSlot
@@ -113,14 +114,14 @@ def alterations_from_chord(
 
 
 def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
-    """The slot sounding at *onset*. Asserts coverage."""
-    for s in grid.slots:
-        if s.start <= onset < s.end:
-            return s
-    assert False, (
+    """The slot sounding at *onset* -- a bisection of the grid's ascending starts. Asserts coverage."""
+    i: int = bisect_right(grid.starts, onset) - 1
+    s: HarmonicSlot | None = grid.slots[i] if i >= 0 else None
+    assert s is not None and onset < s.end, (
         f"onset {onset} not covered by the harmonic grid "
         f"[{grid.slots[0].start}, {grid.slots[-1].end})"
     )
+    return s
 
 
 def chord_degrees_in_frame(

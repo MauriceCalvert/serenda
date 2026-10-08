@@ -4,7 +4,7 @@
 
 """Functional-harmony grid dataclasses (see common.domain facade)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 
 from common.constants import ROOT_PIN_WINDOW_RULES
@@ -45,6 +45,15 @@ class HarmonicSlot:
 class HarmonicGrid:
     """Contiguous functional-harmony slots covering the whole piece."""
     slots: tuple[HarmonicSlot, ...]     # ascending, contiguous, cover [0, piece_end)
+    # Each slot's start, in order: the index ``theory.grid_harmony.slot_at`` bisects (derived, never passed).
+    starts: tuple[Fraction, ...] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        for a, b in zip(self.slots, self.slots[1:]):
+            assert a.start < a.end <= b.start, (
+                f"harmonic grid slots must ascend without overlap: [{a.start}, {a.end}) then [{b.start}, {b.end}) "
+                f"-- the grid builder emitted them out of order")
+        object.__setattr__(self, "starts", tuple(s.start for s in self.slots))
 
 
 @dataclass(frozen=True)
