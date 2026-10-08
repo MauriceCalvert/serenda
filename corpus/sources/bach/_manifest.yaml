@@ -2,14 +2,16 @@ manifest: corpus/sources/bach/_manifest.yaml -- the committed source of BWV 1001
 written_by: tools/corpus/solo_strings_commit.py (do not edit by hand; edit the commit table and re-run)
 commit_table:
   path: tools/corpus/solo_strings_commit.yaml
-  sha256: 37eb3b8670f57facd678f3db09499a70f16bbb478059aa69b03d3450f48bf893
+  sha256: ea97caf1c589bee96b2ccf8475d7f91b1f35d5b42f6ca84cf76ba2fe1f35db98
 version: 1
 date: '2026-09-23'
 root: corpus/sources/bach
 authority: 'the NBA (Neue Bach-Ausgabe VI/1, the critical edition from the autograph P 967) for BWV 1001-1006: where
   it reads with the comparator edition or gives its own reading, the MIDI is repaired to it; where it reads with
-  the MIDI (or both), the MIDI stands. No cello edition is on disk: the cello text is the #0461/#0474 re-split,
-  its disputed bars left open'
+  the MIDI (or both), the MIDI stands. The cello text is the #0461/#0474 re-split; its comparator is the DCML score
+  (bach_solo, edition unnamed; ruling R2: a witness, not the authority), which decided its 52 open bars (dcml_programme.md
+  S5): a reading DCML shares with the older sequence repairs the split, a reading it shares with the split closes
+  the item, a played-out trill is reduced to DCML''s written notes'
 rulings:
   date: '2026-09-23'
   by: operator
@@ -6625,10 +6627,10 @@ movements:
     number: '1007'
     ordinal: 1
   title: Prelude
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_01.mid
-    sha256: 497d8dec6eb269710b4dd15fe54d0fe40c4e97d5df0fcf153d29d1662fa4115c
+    sha256: 7b3cd14782113b4b82761c879c9204907af456ce3445d34d8d1981ad42a6bec5
     notes: 656
     ppq: 384
   original:
@@ -6668,7 +6670,26 @@ movements:
     pickup_quarters: '0'
     bar_quarters: '4'
     pickup: none (table pickup 0 ticks; padded bar 1, first onset at 0 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: replace_pitch
+    stream:
+    - 1
+    - 0
+    tick: 39264
+    from: 58
+    to: 59
+    class: wrong_pitch
+    what: 'bar 26 at 9/4: A#3(58) -> B3(59)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) read B3'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - A#3(58) 39264-39360 v127 s[1, 0]
+      after:
+      - B3(59) 39264-39360 v127 s[1, 0]
   layers_removed: []
   ornaments:
     reduced: []
@@ -6726,32 +6747,46 @@ movements:
     state: none
     reason: '- 42 (re-split grid); no repeats (through-composed)'
     sections: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 33
+  - 34
+  - 35
+  - 36
   verdict_before: open
   key: G major
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 12 (beats 1 and 3): split C3, older sequence C#3 -- split favoured (C#3 clashes with the C4 of the same
-    figure)'
+    figure) => DCML reads with the split -- closed, the split confirmed (DCML bach_solo (edition unnamed; ruling
+    R2: a witness, not the authority)); DCML bar: 0:C3(48) 1/4:E3(52) 1/2:A3(57) 3/4:B3(59) 1:C4(60) 5/4:A3(57)
+    3/2:E3(52) 7/4:D3(50) 2:C3(48) 9/4:E3(52) 5/2:A3(57) 11/4:B3(59) 3:C4(60) 13/4:A3(57) 7/2:F#3(54) 15/4:E3(52)'
   - 'bar 20: split C#2 A2 E3 F#3 G3 E3 F#3 G3 (x2), older sequence C#2 A2 C3 D3 E3 C3 D3 E3 -- split favoured (C3
-    against the C#2 bass)'
-  - 'bar 24 at 15/4: split C3, older sequence C#3 (the note leading into the D pedal of bar 25) -- undecided'
-  - 'bar 26 at 9/4: split A#3, older sequence B3 -- undecided'
+    against the C#2 bass) => DCML reads with the split -- closed, the split confirmed (DCML bach_solo (edition unnamed;
+    ruling R2: a witness, not the authority)); DCML bar: 0:C#2(37) 1/4:A2(45) 1/2:E3(52) 3/4:F#3(54) 1:G3(55) 5/4:E3(52)
+    3/2:F#3(54) 7/4:G3(55) 2:C#2(37) 9/4:A2(45) 5/2:E3(52) 11/4:F#3(54) 3:G3(55) 13/4:E3(52) 7/2:F#3(54) 15/4:G3(55)'
+  - 'bar 24 at 15/4: split C3, older sequence C#3 (the note leading into the D pedal of bar 25) -- undecided =>
+    DCML reads with the split -- closed, the split confirmed (DCML bach_solo (edition unnamed; ruling R2: a witness,
+    not the authority)); DCML bar: 0:D#4(63) 1/4:D4(62) 1/2:C#4(61) 3/4:D4(62) 1:D4(62) 5/4:C4(60) 3/2:B3(59) 7/4:C4(60)
+    2:C4(60) 9/4:A3(57) 5/2:F#3(54) 11/4:E3(52) 3:D3(50) 13/4:A2(45) 7/2:B2(47) 15/4:C3(48)'
+  - 'bar 26 at 9/4: split A#3, older sequence B3 -- undecided => repaired to B3 (two witnesses against the split:
+    the older independent sequence and DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority))'
   identity_fixes:
   - the metre-less 1007 Prelude source (Cello Suite No.1 in G_BWV1007 - 1.Prelude.mid, no time signature) and the
     marker-segmented whole suite were moved to E:\Music\midi\Bach_removed_arrangements on 2026-09-17; the corpus
     reads only the split, which states 4/4 at tick 0
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
     ordinal: 2
   title: Allemande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_02.mid
-    sha256: 98bf55bf8c18e38024daa1ed22662b251200e10157ffbe262d6e3fde4235091d
+    sha256: a7f1feb80096c9c8299945e5d254e1e98b4544d8d1a279846c244e523673fa98
     notes: 493
     ppq: 384
   original:
@@ -6792,11 +6827,81 @@ movements:
     committed_bars: 33
     first_onset:
       bar: 1
-      at: 7/2
-    pickup_quarters: 1/2
+      at: 15/4
+    pickup_quarters: 1/4
     bar_quarters: '4'
     pickup: 1/2 quarter (a quaver) (table pickup 192 ticks; padded bar 1, first onset at 7/2 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: retime
+    stream:
+    - 1
+    - 0
+    pitch: 59
+    from:
+    - 1344
+    - 1527
+    to:
+    - 1440
+    - 1532
+    class: rhythm
+    what: 'bar 1: the A upbeat B3 a semiquaver (was a quaver a quaver before the downbeat)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) write a SEMIQUAVER upbeat and a 15/16 last bar to A'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - B3(59) 1344-1527 v127 s[1, 0]
+      after:
+      - B3(59) 1440-1532 v127 s[1, 0]
+  - id: D2
+    op: retime
+    stream:
+    - 1
+    - 0
+    pitch: 38
+    from:
+    - 25728
+    - 25920
+    to:
+    - 25728
+    - 26002
+    class: rhythm
+    what: 'bar 17 at 3: D2 a dotted quaver, the gate of its twin at the end of pass 2 (the #0474 truncation 274
+      -> 192 undone)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) write a SEMIQUAVER upbeat and a 15/16 last bar to A'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - D2(38) 25728-25920 v127 s[1, 0]
+      after:
+      - D2(38) 25728-26002 v127 s[1, 0]
+  - id: D3
+    op: retime
+    stream:
+    - 1
+    - 0
+    pitch: 59
+    from:
+    - 25920
+    - 26103
+    to:
+    - 26016
+    - 26108
+    class: rhythm
+    what: 'bar 17 at 15/4: the repeat''s upbeat B3 a semiquaver'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) write a SEMIQUAVER upbeat and a 15/16 last bar to A'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - B3(59) 25920-26103 v127 s[1, 0]
+      after:
+      - B3(59) 26016-26108 v127 s[1, 0]
   layers_removed: []
   ornaments:
     reduced: []
@@ -6822,22 +6927,21 @@ movements:
       B: bars 33-48 x2, lag 24576 ticks]; corpus file today reads A 16 x2 + - 1 + B 16 x2'
     sections:
     - label: A
-      played_start: 1344
+      played_start: 1440
       lag: 24576
       notes_per_pass: 249
-      committed_start: 1344
-      pass2_performance:
-      - offset: 24384
-        pitch: 38
-        gate: 274
-        velocity: 127
+      committed_start: 1440
+      pass2_performance: []
     - label: B
-      played_start: 50496
+      played_start: 50592
       lag: 24576
       notes_per_pass: 244
-      committed_start: 25920
+      committed_start: 26016
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 6
+  - 9
+  - 13
   verdict_before: open
   key: G major
   resplit_0474:
@@ -6847,15 +6951,26 @@ movements:
     + 96 after A1''s (late by a semiquaver), but B1''s downbeat is exactly 16 bars after A2''s -- B''s upbeat is
     ONE semiquaver (A3), not A''s quaver'
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bars 1 and 17 (the A upbeat): this source plays the upbeat B3 as a QUAVER a quaver before the downbeat; the
     older sequence has a SEMIQUAVER a semiquaver before it (the B upbeat is a semiquaver A3 in BOTH). Decides pickup
-    192 vs 96 and whether the D2 before each A upbeat is a quaver (the #0474 truncation 274->192) or a dotted quaver'
-  - 'bars 36 and 52 near beat 1: split F#3 (with a slide), older sequence a trill on F3 (natural)'
-  - 'bars 47 and 63 at 15/4: split C4, older sequence B3'
-  - 'bars 6 and 22 at 15/8: split B3 (a demisemiquaver before D#3), older sequence E3 -- ornament-level'
+    192 vs 96 and whether the D2 before each A upbeat is a quaver (the #0474 truncation 274->192) or a dotted quaver
+    => repaired to a SEMIQUAVER upbeat, the D2 before the repeat''s upbeat a dotted quaver (D1-D3; pickup 1/4, fold
+    starts A 1440 and B 50592 -- B''s start was 96 ticks of silence before its own upbeat) (two witnesses against
+    the split: the older independent sequence and DCML bach_solo (edition unnamed; ruling R2: a witness, not the
+    authority))'
+  - 'bars 36 and 52 near beat 1: split F#3 (with a slide), older sequence a trill on F3 (natural) => DCML writes
+    a trill on E3 whose diatonic upper note is the split''s F#3 -- the split confirmed, the older sequence''s F
+    natural the outlier (DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority))'
+  - 'bars 47 and 63 at 15/4: split C4, older sequence B3 => DCML reads with the split -- closed, the split confirmed
+    (DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority)) (C4)'
+  - 'bars 6 and 22 at 15/8: split B3 (a demisemiquaver before D#3), older sequence E3 -- ornament-level => DCML
+    writes neither: a plain D#3 with no note before it -- no two witnesses agree, the split stands (an expected
+    disagreement; R2)'
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
@@ -6939,24 +7054,26 @@ movements:
       notes_per_pass: 241
       committed_start: 21696
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 27
   verdict_before: clean
   key: G major
   resplit_0474: []
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
     ordinal: 4
   title: Sarabande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_04.mid
-    sha256: a675ed4ef09f1e29220e91c2edbfff0a928ea2783c5670272225aed5e231071e
-    notes: 206
+    sha256: eb2685704b1d6530d3ae42d9de8f02abf9fa287e28a5de357460ca04a928c890
+    notes: 197
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1007.mid
@@ -6999,11 +7116,203 @@ movements:
     pickup_quarters: '0'
     bar_quarters: '3'
     pickup: none (table pickup 0 ticks; padded bar 1, first onset at 0 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 19968
+    release: 20256
+    pitch: 45
+    velocity: 127
+    sounding_with:
+    - 51
+    class: dropped_note
+    what: 'bar 18 at 1: add A2(45)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound A2 under the trilled D#3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - A2(45) 19968-20256 v127 s[1, 0]
+  - id: D2
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 29184
+    release: 29472
+    pitch: 45
+    velocity: 127
+    sounding_with:
+    - 51
+    class: dropped_note
+    what: 'bar 26 at 1: add A2(45)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound A2 under the trilled D#3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - A2(45) 29184-29472 v127 s[1, 0]
+  - id: D3
+    op: retime
+    stream:
+    - 1
+    - 0
+    pitch: 43
+    from:
+    - 26928
+    - 27293
+    to:
+    - 27264
+    - 27648
+    class: rhythm
+    what: 'bar 24: G2(43) from 9/8 to 2'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) place G2 on beat 3'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - G2(43) 26928-27293 v127 s[1, 0]
+      after:
+      - G2(43) 27264-27648 v127 s[1, 0]
+  - id: D4
+    op: retime
+    stream:
+    - 1
+    - 0
+    pitch: 43
+    from:
+    - 36144
+    - 36509
+    to:
+    - 36480
+    - 36864
+    class: rhythm
+    what: 'bar 32: G2(43) from 9/8 to 2'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) place G2 on beat 3'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - G2(43) 36144-36509 v127 s[1, 0]
+      after:
+      - G2(43) 36480-36864 v127 s[1, 0]
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR5
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 19968
+      - 20352
+      written:
+      - - 19968
+        - 20256
+        - 45
+      - - 19968
+        - 20256
+        - 51
+      - - 20256
+        - 20352
+        - 52
+      played_bar: 18
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59) 1/4:F#3(54) 1/2:G3(55) 3/4:E3(52) 1:A2(45) 1:D#3(51)~ 7/4:E3(52)
+        2:F#3(54) 9/4:G3(55) 5/2:A3(57) 11/4:B3(59) in this bar (q:pitch, ~ ornamented) -- the written notes in
+        [1, 2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR5
+        kind: trill
+        played:
+        - D#3(51) 19968-20014 v127 s[1, 0]
+        - D#3(51) 20016-20064 v127 s[1, 0]
+        - E3(52) 20016-20040 v127 s[1, 0]
+        - E3(52) 20064-20088 v127 s[1, 0]
+        - D#3(51) 20088-20112 v127 s[1, 0]
+        - E3(52) 20112-20136 v127 s[1, 0]
+        - D#3(51) 20136-20160 v127 s[1, 0]
+        - E3(52) 20160-20184 v127 s[1, 0]
+        - D#3(51) 20184-20208 v127 s[1, 0]
+        - E3(52) 20208-20232 v127 s[1, 0]
+        - D#3(51) 20232-20256 v127 s[1, 0]
+        - E3(52) 20256-20348 v127 s[1, 0]
+        - A2(45) 19968-20256 v127 s[1, 0]
+        written:
+        - A2(45) 19968-20256 v127 s[1, 0]
+        - D#3(51) 19968-20256 v127 s[1, 0]
+        - E3(52) 20256-20352 v127 s[1, 0]
+    - id: DR6
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 29184
+      - 29568
+      written:
+      - - 29184
+        - 29472
+        - 45
+      - - 29184
+        - 29472
+        - 51
+      - - 29472
+        - 29568
+        - 52
+      played_bar: 26
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59) 1/4:F#3(54) 1/2:G3(55) 3/4:E3(52) 1:A2(45) 1:D#3(51)~ 7/4:E3(52)
+        2:F#3(54) 9/4:G3(55) 5/2:A3(57) 11/4:B3(59) in this bar (q:pitch, ~ ornamented) -- the written notes in
+        [1, 2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR6
+        kind: trill
+        played:
+        - D#3(51) 29184-29230 v127 s[1, 0]
+        - D#3(51) 29232-29280 v127 s[1, 0]
+        - E3(52) 29232-29256 v127 s[1, 0]
+        - E3(52) 29280-29304 v127 s[1, 0]
+        - D#3(51) 29304-29328 v127 s[1, 0]
+        - E3(52) 29328-29352 v127 s[1, 0]
+        - D#3(51) 29352-29376 v127 s[1, 0]
+        - E3(52) 29376-29400 v127 s[1, 0]
+        - D#3(51) 29400-29424 v127 s[1, 0]
+        - E3(52) 29424-29448 v127 s[1, 0]
+        - D#3(51) 29448-29472 v127 s[1, 0]
+        - E3(52) 29472-29564 v127 s[1, 0]
+        - A2(45) 29184-29472 v127 s[1, 0]
+        written:
+        - A2(45) 29184-29472 v127 s[1, 0]
+        - D#3(51) 29184-29472 v127 s[1, 0]
+        - E3(52) 29472-29568 v127 s[1, 0]
+    marks:
+    - id: DM5
+      op: mark
+      tick: 19968
+      pitch: 51
+      kind: trill
+      played_bar: 18
+      played_at: '1'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 10752
+      bar: 10
+      at: '1'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 318 notes; stream (2, 1) strands 94 notes; classes
       [''strands'']; range C2(36)-D4(62); all velocities 127 | merge: union of 2 streams onto ONE actuator, by onset:
@@ -7011,10 +7320,10 @@ movements:
       sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are cut at
       the later onset'
     streams_in:
-      track 1 channel 0: 318
+      track 1 channel 0: 300
       track 2 channel 1: 94
-    notes_in: 412
-    notes_out: 412
+    notes_in: 394
+    notes_out: 394
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -7033,10 +7342,11 @@ movements:
     - label: B
       played_start: 18432
       lag: 9216
-      notes_per_pass: 98
+      notes_per_pass: 89
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 3
   verdict_before: open
   key: G major
   resplit_0474:
@@ -7046,30 +7356,41 @@ movements:
     3/4 less 336 ticks, its cadence chord falling on beat 2 of the last bar and the repeat entering after 2 1/8
     beats, though this Sarabande has no upbeat to shorten against'
   applied_at_split_0461: []
-  open:
-  - 'bars 21 and 29 at 2: split G3, older sequence G#3 (F#3 [G3|G#3] A3 B3 C4 over a C-major chord)'
+  open: []
+  dcml_decided:
+  - 'bars 21 and 29 at 2: split G3, older sequence G#3 (F#3 [G3|G#3] A3 B3 C4 over a C-major chord) => DCML reads
+    with the split -- closed, the split confirmed (DCML bach_solo (edition unnamed; ruling R2: a witness, not the
+    authority)); DCML bar 21: 0:B2(47) 0:D3(50) 3/4:E3(52) 7/8:F3(53) 1:C2(36) 1:G2(43) 1:E3(52) 7/4:F#3(54) 2:G3(55)
+    9/4:A3(57) 5/2:B3(59) 11/4:C4(60)'
   - 'bars 4 and 12 beat 2: the older sequence sounds D2+A2 under the trilled F#3; the split has the bare trill (chord
-    basses dropped under a trill)'
-  - 'bars 18 and 26 beat 2: the older sequence sounds A2 under the trilled D#3; the split has the bare trill'
+    basses dropped under a trill) => DCML reads with the split -- closed, the split confirmed (DCML bach_solo (edition
+    unnamed; ruling R2: a witness, not the authority)); DCML bar 4: 0:F#3(54) 1/4:C4(60) 1/2:B3(59) 3/4:G3(55) 1:F#3(54)~
+    2:E3(52) 5/2:D3(50)'
+  - 'bars 18 and 26 beat 2: the older sequence sounds A2 under the trilled D#3; the split has the bare trill =>
+    A2 added under the trill, bars 18 and 26 (two witnesses against the split: the older independent sequence and
+    DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority))'
   - 'bars 24 and 32 (last bar of each B pass): split G3 on beat 2 with G2 a demisemiquaver later; older sequence
     G2 on beat 3. The #0474 +336 seam puts B2 on the bar line either way (verified against the older sequence);
-    a G2 on beat 3 would also explain the 336-tick short bar'
+    a G2 on beat 3 would also explain the 336-tick short bar => G2 moved to beat 3, bars 24 and 32 (two witnesses
+    against the split: the older independent sequence and DCML bach_solo (edition unnamed; ruling R2: a witness,
+    not the authority))'
   - 'bar 18 at 9/8: a trill PLAYED OUT by the sequencer (D#3 / E3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR5), marked (DM5)'
   - 'bar 26 at 9/8: a trill PLAYED OUT by the sequencer (D#3 / E3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR6), DCML prints no ornament here'
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
     ordinal: 5
   title: Menuet I
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_05.mid
-    sha256: 257de7f0e03a03776f545bdb46086afc146a66df5225f3fb49439d399dd315ac
-    notes: 145
+    sha256: 1dac7d741b090b2d8d15b3dd468256b7d770cb652a2f18a030e407aa33b6a07c
+    notes: 136
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1007.mid
@@ -7112,20 +7433,164 @@ movements:
     pickup_quarters: '0'
     bar_quarters: '3'
     pickup: none (table pickup 0 ticks; padded bar 1, first onset at 0 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 3456
+    release: 4224
+    pitch: 43
+    velocity: 127
+    sounding_with:
+    - 59
+    class: dropped_note
+    what: 'bar 4 at 0: add G2(43)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound G2 under the trilled D3+B3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - G2(43) 3456-4224 v127 s[1, 0]
+  - id: D2
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 12672
+    release: 13440
+    pitch: 43
+    velocity: 127
+    sounding_with:
+    - 59
+    class: dropped_note
+    what: 'bar 12 at 0: add G2(43)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound G2 under the trilled D3+B3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - G2(43) 12672-13440 v127 s[1, 0]
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR3
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 3456
+      - 4032
+      written:
+      - - 3456
+        - 4032
+        - 43
+      - - 3456
+        - 4032
+        - 50
+      - - 3456
+        - 4032
+        - 59
+      played_bar: 4
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59)~ 2:A3(57)~ 2:B3(59)~ 2:D3(50) 2:A3(57) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [0, 3/2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR3
+        kind: trill
+        played:
+        - B3(59) 3456-3548 v127 s[1, 0]
+        - D3(50) 3552-3600 v127 s[1, 0]
+        - B3(59) 3552-3648 v127 s[1, 0]
+        - C4(60) 3552-3600 v127 s[1, 0]
+        - C4(60) 3648-3696 v127 s[1, 0]
+        - B3(59) 3696-3744 v127 s[1, 0]
+        - C4(60) 3744-3792 v127 s[1, 0]
+        - B3(59) 3792-3840 v127 s[1, 0]
+        - C4(60) 3840-3888 v127 s[1, 0]
+        - B3(59) 3888-3936 v127 s[1, 0]
+        - C4(60) 3936-3984 v127 s[1, 0]
+        - B3(59) 3984-4032 v127 s[1, 0]
+        - G2(43) 3456-4224 v127 s[1, 0]
+        written:
+        - G2(43) 3456-4032 v127 s[1, 0]
+        - D3(50) 3456-4032 v127 s[1, 0]
+        - B3(59) 3456-4032 v127 s[1, 0]
+    - id: DR4
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 12672
+      - 13248
+      written:
+      - - 12672
+        - 13248
+        - 43
+      - - 12672
+        - 13248
+        - 50
+      - - 12672
+        - 13248
+        - 59
+      played_bar: 12
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59)~ 2:A3(57)~ 2:B3(59)~ 2:D3(50) 2:A3(57) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [0, 3/2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR4
+        kind: trill
+        played:
+        - B3(59) 12672-12764 v127 s[1, 0]
+        - D3(50) 12768-12816 v127 s[1, 0]
+        - B3(59) 12768-12864 v127 s[1, 0]
+        - C4(60) 12768-12816 v127 s[1, 0]
+        - C4(60) 12864-12912 v127 s[1, 0]
+        - B3(59) 12912-12960 v127 s[1, 0]
+        - C4(60) 12960-13008 v127 s[1, 0]
+        - B3(59) 13008-13056 v127 s[1, 0]
+        - C4(60) 13056-13104 v127 s[1, 0]
+        - B3(59) 13104-13152 v127 s[1, 0]
+        - C4(60) 13152-13200 v127 s[1, 0]
+        - B3(59) 13200-13248 v127 s[1, 0]
+        - G2(43) 12672-13440 v127 s[1, 0]
+        written:
+        - G2(43) 12672-13248 v127 s[1, 0]
+        - D3(50) 12672-13248 v127 s[1, 0]
+        - B3(59) 12672-13248 v127 s[1, 0]
+    marks:
+    - id: DM3
+      op: mark
+      tick: 3456
+      pitch: 59
+      kind: trill
+      played_bar: 4
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 3456
+      bar: 4
+      at: '0'
   encoding:
     note: '1 stream(s), 1 corpus actuator(s): stream (1, 0) single 290 notes; classes [''single'']; range C2(36)-E4(64);
       all velocities 127 | merge: the line stream is the actuator as it stands; 0 unison twins collapse to one sounding
       note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are cut at the later
       onset'
     streams_in:
-      track 1 channel 0: 290
-    notes_in: 290
-    notes_out: 290
+      track 1 channel 0: 272
+    notes_in: 272
+    notes_out: 272
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -7138,7 +7603,7 @@ movements:
     - label: A
       played_start: 0
       lag: 9216
-      notes_per_pass: 56
+      notes_per_pass: 47
       committed_start: 0
       pass2_performance: []
     - label: B
@@ -7147,27 +7612,32 @@ movements:
       notes_per_pass: 89
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 2
   verdict_before: open
   key: G major
   resplit_0474: []
   applied_at_split_0461:
   - 'APPLIED AT SPLIT (#0461): source ticks 305184-314112 removed -- a G2 stub and a third playing of the Sarabande''s
     B between Menuet I''s two A sections'
-  open:
+  open: []
+  dcml_decided:
   - 'bars 4 and 12 beat 1: the older sequence sounds G2 (arpeggiated from below) under the trilled D3+B3; the split
-    has B3, then D3+B3+C4 a semiquaver later, and no G2'
+    has B3, then D3+B3+C4 a semiquaver later, and no G2 => G2 added on the beat (two witnesses against the split:
+    the older independent sequence and DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority));
+    the trill figure reduced to DCML''s text below'
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
     ordinal: 6
   title: Menuet II
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_06.mid
-    sha256: 4272cc39fbfec822caf4b7b24109d936ecb3c7988c504b34605de628867aba92
+    sha256: 4d470d34aea6ace1a089257ab03d7a2d63c49a0062d03d884312ef35825e172f
     notes: 126
     ppq: 384
   original:
@@ -7207,7 +7677,45 @@ movements:
     pickup_quarters: '0'
     bar_quarters: '3'
     pickup: none (table pickup 0 ticks; padded bar 1, first onset at 0 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: replace_pitch
+    stream:
+    - 1
+    - 0
+    tick: 3264
+    from: 40
+    to: 39
+    class: wrong_pitch
+    what: 'bar 3 at 5/2: E2(40) -> D#2(39)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) read Eb2 (D#2)'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - E2(40) 3264-3447 v127 s[1, 0]
+      after:
+      - D#2(39) 3264-3447 v127 s[1, 0]
+  - id: D2
+    op: replace_pitch
+    stream:
+    - 1
+    - 0
+    tick: 12480
+    from: 40
+    to: 39
+    class: wrong_pitch
+    what: 'bar 11 at 5/2: E2(40) -> D#2(39)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) read Eb2 (D#2)'
+    applied:
+      removed: 1
+      added: 1
+      before:
+      - E2(40) 12480-12663 v127 s[1, 0]
+      after:
+      - D#2(39) 12480-12663 v127 s[1, 0]
   layers_removed: []
   ornaments:
     reduced: []
@@ -7242,27 +7750,34 @@ movements:
       notes_per_pass: 87
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 7
   verdict_before: open
   key: G minor
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bars 3 and 11 at 5/2: split E2, older sequence D#2 (Eb2) before the half close on D (the older sequence has
-    E2 only at the bar-7 cadence)'
-  - 'bars 19 and 35 at 1/2: split E3, older sequence D#3 (Eb3): C-E-G-Bb vs C-Eb-G-Bb'
+    E2 only at the bar-7 cadence) => repaired to Eb2 (D#2) in bars 3 and 11 (two witnesses against the split: the
+    older independent sequence and DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority)); bar
+    7''s E2 stands (the split and the older sequence agree; DCML''s Eb2 there is a single witness)'
+  - 'bars 19 and 35 at 1/2: split E3, older sequence D#3 (Eb3): C-E-G-Bb vs C-Eb-G-Bb => DCML reads with the split
+    -- closed, the split confirmed (DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority));
+    DCML bar 19: 0:C3(48) 1/2:E3(52) 1:G3(55) 3/2:A#3(58) 2:D4(62) 5/2:C4(60)'
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1007'
     ordinal: 7
   title: Gigue
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1007_07.mid
-    sha256: fdeebedd3df9c2da7b2c51815c1db4e52546a0d98332ed007f00b7b8ba989c1b
-    notes: 222
+    sha256: fbe0fc99c7649e3f059621243184ac3cbce97ab960af74abc91249947167bbf3
+    notes: 213
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1007.mid
@@ -7301,20 +7816,164 @@ movements:
     pickup_quarters: 1/2
     bar_quarters: '3'
     pickup: 1/2 quarter (a quaver) (table pickup 192 ticks; padded bar 1, first onset at 5/2 quarters)
-  repairs: []
+  repairs:
+  - id: D1
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 4608
+    release: 5184
+    pitch: 43
+    velocity: 127
+    sounding_with:
+    - 59
+    class: dropped_note
+    what: 'bar 5 at 0: add G2(43)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound G2 under the trilled D3+B3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - G2(43) 4608-5184 v127 s[1, 0]
+  - id: D2
+    op: add_note
+    stream:
+    - 1
+    - 0
+    tick: 18432
+    release: 19008
+    pitch: 43
+    velocity: 127
+    sounding_with:
+    - 59
+    class: dropped_note
+    what: 'bar 17 at 0: add G2(43)'
+    evidence: 'two witnesses against the split: the older independent sequence and DCML bach_solo (edition unnamed;
+      ruling R2: a witness, not the authority) sound G2 under the trilled D3+B3'
+    applied:
+      removed: 0
+      added: 1
+      before: []
+      after:
+      - G2(43) 18432-19008 v127 s[1, 0]
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR3
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 4608
+      - 5184
+      written:
+      - - 4608
+        - 5184
+        - 43
+      - - 4608
+        - 5184
+        - 50
+      - - 4608
+        - 5184
+        - 59
+      played_bar: 5
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59)~ 3/2:D3(50) 3/2:A3(57) 5/2:A3(57) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [0, 3/2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR3
+        kind: trill
+        played:
+        - B3(59) 4608-4700 v127 s[1, 0]
+        - D3(50) 4704-4752 v127 s[1, 0]
+        - B3(59) 4704-4800 v127 s[1, 0]
+        - C4(60) 4704-4752 v127 s[1, 0]
+        - C4(60) 4800-4848 v127 s[1, 0]
+        - B3(59) 4848-4896 v127 s[1, 0]
+        - C4(60) 4896-4944 v127 s[1, 0]
+        - B3(59) 4944-4992 v127 s[1, 0]
+        - C4(60) 4992-5040 v127 s[1, 0]
+        - B3(59) 5040-5088 v127 s[1, 0]
+        - C4(60) 5088-5136 v127 s[1, 0]
+        - B3(59) 5136-5184 v127 s[1, 0]
+        - G2(43) 4608-5184 v127 s[1, 0]
+        written:
+        - G2(43) 4608-5184 v127 s[1, 0]
+        - D3(50) 4608-5184 v127 s[1, 0]
+        - B3(59) 4608-5184 v127 s[1, 0]
+    - id: DR4
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 18432
+      - 19008
+      written:
+      - - 18432
+        - 19008
+        - 43
+      - - 18432
+        - 19008
+        - 50
+      - - 18432
+        - 19008
+        - 59
+      played_bar: 17
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:D3(50) 0:B3(59)~ 3/2:D3(50) 3/2:A3(57) 5/2:A3(57) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [0, 3/2) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR4
+        kind: trill
+        played:
+        - B3(59) 18432-18524 v127 s[1, 0]
+        - D3(50) 18528-18576 v127 s[1, 0]
+        - B3(59) 18528-18624 v127 s[1, 0]
+        - C4(60) 18528-18576 v127 s[1, 0]
+        - C4(60) 18624-18672 v127 s[1, 0]
+        - B3(59) 18672-18720 v127 s[1, 0]
+        - C4(60) 18720-18768 v127 s[1, 0]
+        - B3(59) 18768-18816 v127 s[1, 0]
+        - C4(60) 18816-18864 v127 s[1, 0]
+        - B3(59) 18864-18912 v127 s[1, 0]
+        - C4(60) 18912-18960 v127 s[1, 0]
+        - B3(59) 18960-19008 v127 s[1, 0]
+        - G2(43) 18432-19008 v127 s[1, 0]
+        written:
+        - G2(43) 18432-19008 v127 s[1, 0]
+        - D3(50) 18432-19008 v127 s[1, 0]
+        - B3(59) 18432-19008 v127 s[1, 0]
+    marks:
+    - id: DM3
+      op: mark
+      tick: 4608
+      pitch: 59
+      kind: trill
+      played_bar: 5
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 4608
+      bar: 5
+      at: '0'
   encoding:
     note: '1 stream(s), 1 corpus actuator(s): stream (1, 0) single 444 notes; classes [''single'']; range D2(38)-E4(64);
       all velocities 127 | merge: the line stream is the actuator as it stands; 0 unison twins collapse to one sounding
       note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are cut at the later
       onset'
     streams_in:
-      track 1 channel 0: 444
-    notes_in: 444
-    notes_out: 444
+      track 1 channel 0: 426
+    notes_in: 426
+    notes_out: 426
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -7327,7 +7986,7 @@ movements:
     - label: A
       played_start: 960
       lag: 13824
-      notes_per_pass: 81
+      notes_per_pass: 72
       committed_start: 960
       pass2_performance: []
     - label: B
@@ -7341,15 +8000,19 @@ movements:
   key: G major
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bars 5 and 17 beat 1: the older sequence sounds G2 under the trilled D3+B3 (the same figure as Menuet I bar
-    4); the split has no G2'
+    4); the split has no G2 => G2 added on the beat (two witnesses against the split: the older independent sequence
+    and DCML bach_solo (edition unnamed; ruling R2: a witness, not the authority)); the trill figure reduced to
+    DCML''s text below'
   - 'bar 5 at 1/2: a trill PLAYED OUT by the sequencer (B3 / C4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced with the bar''s G2 item (above)'
   - 'bar 17 at 1/2: a trill PLAYED OUT by the sequencer (B3 / C4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced with the bar''s G2 item (above)'
   identity_fixes: []
-  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements)'
+  text_witness: 'partial: two older independent 1007 sequences (E:/Music/midi/Bach_removed_arrangements); DCML bach_solo
+    (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
@@ -7430,17 +8093,17 @@ movements:
   identity_fixes:
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
     ordinal: 2
   title: Allemande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1008_02.mid
-    sha256: 5cbfbf87a5bce4afd6e8ffee4d4138112b29b2a86d7d62c1264ce3a944e6c479
-    notes: 412
+    sha256: 8f2ab4134c9db0cf29365ee88afb0b2fa6b4073a40741933e08b3cab80658e20
+    notes: 382
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1008.mid
@@ -7485,8 +8148,270 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 13056
+      - 13440
+      written:
+      - - 13056
+        - 13344
+        - 56
+      - - 13344
+        - 13440
+        - 57
+      played_bar: 9
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C4(60) 1/4:A3(57) 1/2:F3(53) 3/4:E3(52) 1:D3(50) 5/4:F3(53) 3/2:E3(52) 7/4:D3(50)
+        2:G#3(56)~ 11/4:A3(57) 3:B3(59) 13/4:D4(62) 7/2:E3(52) 15/4:D3(50) in this bar (q:pitch, ~ ornamented) --
+        the written notes in [2, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - G#3(56) 13056-13102 v127 s[2, 1]
+        - A3(57) 13104-13128 v127 s[2, 1]
+        - G#3(56) 13128-13152 v127 s[2, 1]
+        - A3(57) 13152-13176 v127 s[2, 1]
+        - G#3(56) 13176-13200 v127 s[2, 1]
+        - A3(57) 13200-13224 v127 s[2, 1]
+        - G#3(56) 13224-13248 v127 s[2, 1]
+        - A3(57) 13248-13272 v127 s[2, 1]
+        - G#3(56) 13272-13296 v127 s[2, 1]
+        - A3(57) 13296-13320 v127 s[2, 1]
+        - G#3(56) 13320-13344 v127 s[2, 1]
+        - A3(57) 13344-13436 v127 s[2, 1]
+        written:
+        - G#3(56) 13056-13344 v127 s[2, 1]
+        - A3(57) 13344-13440 v127 s[2, 1]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 14208
+      - 14592
+      written:
+      - - 14208
+        - 14592
+        - 52
+      played_bar: 10
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 1/4:E3(52) 1/2:A3(57) 3/4:D4(62) 1:B3(59)~ 1:E3(52) 7/4:A3(57) 2:D#3(51)
+        2:A3(57) 21/8:E3(52) 11/4:F#3(54) 23/8:G#3(56) 3:A3(57) 25/8:B3(59) 13/4:C4(60) 27/8:D4(62) 7/2:C4(60) 29/8:B3(59)
+        15/4:C4(60) 31/8:A3(57) in this bar (q:pitch, ~ ornamented) -- the written notes in [1, 2) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - E3(52) 14208-14254 v127 s[2, 1]
+        - F3(53) 14256-14280 v127 s[2, 1]
+        - E3(52) 14280-14304 v127 s[2, 1]
+        - F3(53) 14304-14328 v127 s[2, 1]
+        - E3(52) 14328-14352 v127 s[2, 1]
+        - F3(53) 14352-14376 v127 s[2, 1]
+        - E3(52) 14376-14400 v127 s[2, 1]
+        - F3(53) 14400-14424 v127 s[2, 1]
+        - E3(52) 14424-14448 v127 s[2, 1]
+        - F3(53) 14448-14472 v127 s[2, 1]
+        - E3(52) 14472-14496 v127 s[2, 1]
+        - F3(53) 14496-14520 v127 s[2, 1]
+        - E3(52) 14520-14544 v127 s[2, 1]
+        - F3(53) 14544-14568 v127 s[2, 1]
+        - E3(52) 14568-14592 v127 s[2, 1]
+        written:
+        - E3(52) 14208-14592 v127 s[2, 1]
+    - id: DR3
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 31488
+      - 31872
+      written:
+      - - 31488
+        - 31776
+        - 56
+      - - 31776
+        - 31872
+        - 57
+      played_bar: 21
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C4(60) 1/4:A3(57) 1/2:F3(53) 3/4:E3(52) 1:D3(50) 5/4:F3(53) 3/2:E3(52) 7/4:D3(50)
+        2:G#3(56)~ 11/4:A3(57) 3:B3(59) 13/4:D4(62) 7/2:E3(52) 15/4:D3(50) in this bar (q:pitch, ~ ornamented) --
+        the written notes in [2, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR3
+        kind: trill
+        played:
+        - G#3(56) 31488-31534 v127 s[2, 1]
+        - A3(57) 31536-31560 v127 s[2, 1]
+        - G#3(56) 31560-31584 v127 s[2, 1]
+        - A3(57) 31584-31608 v127 s[2, 1]
+        - G#3(56) 31608-31632 v127 s[2, 1]
+        - A3(57) 31632-31656 v127 s[2, 1]
+        - G#3(56) 31656-31680 v127 s[2, 1]
+        - A3(57) 31680-31704 v127 s[2, 1]
+        - G#3(56) 31704-31728 v127 s[2, 1]
+        - A3(57) 31728-31752 v127 s[2, 1]
+        - G#3(56) 31752-31776 v127 s[2, 1]
+        - A3(57) 31776-31868 v127 s[2, 1]
+        written:
+        - G#3(56) 31488-31776 v127 s[2, 1]
+        - A3(57) 31776-31872 v127 s[2, 1]
+    - id: DR4
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 32640
+      - 33024
+      written:
+      - - 32640
+        - 33024
+        - 52
+      played_bar: 22
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 1/4:E3(52) 1/2:A3(57) 3/4:D4(62) 1:B3(59)~ 1:E3(52) 7/4:A3(57) 2:D#3(51)
+        2:A3(57) 21/8:E3(52) 11/4:F#3(54) 23/8:G#3(56) 3:A3(57) 25/8:B3(59) 13/4:C4(60) 27/8:D4(62) 7/2:C4(60) 29/8:B3(59)
+        15/4:C4(60) 31/8:A3(57) in this bar (q:pitch, ~ ornamented) -- the written notes in [1, 2) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR4
+        kind: trill
+        played:
+        - E3(52) 32640-32686 v127 s[2, 1]
+        - F3(53) 32688-32712 v127 s[2, 1]
+        - E3(52) 32712-32736 v127 s[2, 1]
+        - F3(53) 32736-32760 v127 s[2, 1]
+        - E3(52) 32760-32784 v127 s[2, 1]
+        - F3(53) 32784-32808 v127 s[2, 1]
+        - E3(52) 32808-32832 v127 s[2, 1]
+        - F3(53) 32832-32856 v127 s[2, 1]
+        - E3(52) 32856-32880 v127 s[2, 1]
+        - F3(53) 32880-32904 v127 s[2, 1]
+        - E3(52) 32904-32928 v127 s[2, 1]
+        - F3(53) 32928-32952 v127 s[2, 1]
+        - E3(52) 32952-32976 v127 s[2, 1]
+        - F3(53) 32976-33000 v127 s[2, 1]
+        - E3(52) 33000-33024 v127 s[2, 1]
+        written:
+        - E3(52) 32640-33024 v127 s[2, 1]
+    - id: DR5
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 45312
+      - 45600
+      written:
+      - - 45312
+        - 45504
+        - 54
+      - - 45504
+        - 45600
+        - 55
+      played_bar: 30
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 1/4:A#2(46) 1/2:C3(48) 3/4:A#3(58) 1:A3(57) 5/4:C4(60) 3/2:D#4(63) 7/4:G3(55)
+        2:C3(48) 2:F#3(54)~ 5/2:G3(55) 11/4:A3(57) 3:D3(50) 7/2:D#3(51) 15/4:C3(48) in this bar (q:pitch, ~ ornamented)
+        -- the written notes in [2, 11/4) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR5
+        kind: trill
+        played:
+        - F#3(54) 45312-45358 v127 s[1, 0]
+        - F#3(54) 45360-45408 v127 s[1, 0]
+        - G3(55) 45360-45384 v127 s[1, 0]
+        - G3(55) 45408-45432 v127 s[1, 0]
+        - F#3(54) 45432-45456 v127 s[1, 0]
+        - G3(55) 45456-45480 v127 s[1, 0]
+        - F#3(54) 45480-45504 v127 s[1, 0]
+        - G3(55) 45504-45596 v127 s[1, 0]
+        written:
+        - F#3(54) 45312-45504 v127 s[1, 0]
+        - G3(55) 45504-45600 v127 s[1, 0]
+    - id: DR6
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 63744
+      - 64032
+      written:
+      - - 63744
+        - 63936
+        - 54
+      - - 63936
+        - 64032
+        - 55
+      played_bar: 42
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 1/4:A#2(46) 1/2:C3(48) 3/4:A#3(58) 1:A3(57) 5/4:C4(60) 3/2:D#4(63) 7/4:G3(55)
+        2:C3(48) 2:F#3(54)~ 5/2:G3(55) 11/4:A3(57) 3:D3(50) 7/2:D#3(51) 15/4:C3(48) in this bar (q:pitch, ~ ornamented)
+        -- the written notes in [2, 11/4) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR6
+        kind: trill
+        played:
+        - F#3(54) 63744-63790 v127 s[1, 0]
+        - F#3(54) 63792-63840 v127 s[1, 0]
+        - G3(55) 63792-63816 v127 s[1, 0]
+        - G3(55) 63840-63864 v127 s[1, 0]
+        - F#3(54) 63864-63888 v127 s[1, 0]
+        - G3(55) 63888-63912 v127 s[1, 0]
+        - F#3(54) 63912-63936 v127 s[1, 0]
+        - G3(55) 63936-64028 v127 s[1, 0]
+        written:
+        - F#3(54) 63744-63936 v127 s[1, 0]
+        - G3(55) 63936-64032 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 13056
+      pitch: 56
+      kind: trill
+      played_bar: 9
+      played_at: '2'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 13056
+      bar: 9
+      at: '2'
+    - id: DM5
+      op: mark
+      tick: 45312
+      pitch: 54
+      kind: trill
+      played_bar: 30
+      played_at: '2'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 26880
+      bar: 18
+      at: '2'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 628 notes; stream (2, 1) strands 196 notes;
       classes [''strands'']; range D2(38)-F4(65); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -7494,10 +8419,10 @@ movements:
       to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are
       cut at the later onset'
     streams_in:
-      track 1 channel 0: 628
-      track 2 channel 1: 196
-    notes_in: 824
-    notes_out: 824
+      track 1 channel 0: 616
+      track 2 channel 1: 148
+    notes_in: 764
+    notes_out: 764
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -7510,16 +8435,21 @@ movements:
     - label: A
       played_start: 1440
       lag: 18432
-      notes_per_pass: 218
+      notes_per_pass: 194
       committed_start: 1440
       pass2_performance: []
     - label: B
       played_start: 38304
       lag: 18432
-      notes_per_pass: 194
+      notes_per_pass: 188
       committed_start: 19872
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 7
+  - 10
+  - 14
+  - 18
+  - 21
   verdict_before: needs-repair
   key: D minor
   resplit_0474:
@@ -7528,21 +8458,22 @@ movements:
     194} ticks); repair text: moved the entry of B2 (source 127776) 96 ticks later: the B section runs 12 bars of
     4/4 less one sixteenth, its last bar shortened by the upbeat twice over'
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 9 at 2: a trill PLAYED OUT by the sequencer (A3 / G#3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 10 at 1: a trill PLAYED OUT by the sequencer (E3 / F3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   - 'bar 21 at 2: a trill PLAYED OUT by the sequencer (A3 / G#3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR3), DCML prints no ornament here'
   - 'bar 22 at 1: a trill PLAYED OUT by the sequencer (E3 / F3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR4), DCML prints no ornament here'
   - 'bar 30 at 17/8: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR5), marked (DM5)'
   - 'bar 42 at 17/8: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR6), DCML prints no ornament here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
@@ -7634,24 +8565,26 @@ movements:
       notes_per_pass: 186
       committed_start: 19488
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 22
+  - 23
   verdict_before: clean
   key: D minor
   resplit_0474: []
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
     ordinal: 4
   title: Sarabande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1008_04.mid
-    sha256: a941c914f97d2cb7a3016736e93dd8071e68d9fd02fe17e08948626fda90cd5a
-    notes: 340
+    sha256: 58bc0ca005714ec1103f7418706b5573e54aa4765454f624e868db810381a58e
+    notes: 318
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1008.mid
@@ -7696,8 +8629,124 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 28032
+      - 28800
+      written:
+      - - 28032
+        - 28608
+        - 57
+      - - 28608
+        - 28800
+        - 58
+      played_bar: 25
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:F3(53) 0:A3(57) 1/2:D#3(51) 1:D#3(51) 1:A3(57)~ 5/2:A#3(58) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [1, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - A3(57) 28032-28078 v127 s[1, 0]
+        - A#3(58) 28080-28104 v127 s[1, 0]
+        - A3(57) 28104-28128 v127 s[1, 0]
+        - A#3(58) 28128-28152 v127 s[1, 0]
+        - A3(57) 28152-28176 v127 s[1, 0]
+        - A#3(58) 28176-28200 v127 s[1, 0]
+        - A3(57) 28200-28224 v127 s[1, 0]
+        - A#3(58) 28224-28248 v127 s[1, 0]
+        - A3(57) 28248-28272 v127 s[1, 0]
+        - A#3(58) 28272-28296 v127 s[1, 0]
+        - A3(57) 28296-28320 v127 s[1, 0]
+        - A#3(58) 28320-28344 v127 s[1, 0]
+        - A3(57) 28344-28368 v127 s[1, 0]
+        - A#3(58) 28368-28392 v127 s[1, 0]
+        - A3(57) 28392-28416 v127 s[1, 0]
+        - A#3(58) 28416-28440 v127 s[1, 0]
+        - A3(57) 28440-28464 v127 s[1, 0]
+        - A#3(58) 28464-28488 v127 s[1, 0]
+        - A3(57) 28488-28512 v127 s[1, 0]
+        - A#3(58) 28512-28536 v127 s[1, 0]
+        - A3(57) 28536-28560 v127 s[1, 0]
+        - A#3(58) 28560-28584 v127 s[1, 0]
+        - A3(57) 28584-28608 v127 s[1, 0]
+        - A#3(58) 28608-28791 v127 s[1, 0]
+        written:
+        - A3(57) 28032-28608 v127 s[1, 0]
+        - A#3(58) 28608-28800 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 46464
+      - 47232
+      written:
+      - - 46464
+        - 47040
+        - 57
+      - - 47040
+        - 47232
+        - 58
+      played_bar: 41
+      played_at: '1'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:F3(53) 0:A3(57) 1/2:D#3(51) 1:D#3(51) 1:A3(57)~ 5/2:A#3(58) in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [1, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - A3(57) 46464-46510 v127 s[1, 0]
+        - A#3(58) 46512-46536 v127 s[1, 0]
+        - A3(57) 46536-46560 v127 s[1, 0]
+        - A#3(58) 46560-46584 v127 s[1, 0]
+        - A3(57) 46584-46608 v127 s[1, 0]
+        - A#3(58) 46608-46632 v127 s[1, 0]
+        - A3(57) 46632-46656 v127 s[1, 0]
+        - A#3(58) 46656-46680 v127 s[1, 0]
+        - A3(57) 46680-46704 v127 s[1, 0]
+        - A#3(58) 46704-46728 v127 s[1, 0]
+        - A3(57) 46728-46752 v127 s[1, 0]
+        - A#3(58) 46752-46776 v127 s[1, 0]
+        - A3(57) 46776-46800 v127 s[1, 0]
+        - A#3(58) 46800-46824 v127 s[1, 0]
+        - A3(57) 46824-46848 v127 s[1, 0]
+        - A#3(58) 46848-46872 v127 s[1, 0]
+        - A3(57) 46872-46896 v127 s[1, 0]
+        - A#3(58) 46896-46920 v127 s[1, 0]
+        - A3(57) 46920-46944 v127 s[1, 0]
+        - A#3(58) 46944-46968 v127 s[1, 0]
+        - A3(57) 46968-46992 v127 s[1, 0]
+        - A#3(58) 46992-47016 v127 s[1, 0]
+        - A3(57) 47016-47040 v127 s[1, 0]
+        - A#3(58) 47040-47223 v127 s[1, 0]
+        written:
+        - A3(57) 46464-47040 v127 s[1, 0]
+        - A#3(58) 47040-47232 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 28032
+      pitch: 57
+      kind: trill
+      played_bar: 25
+      played_at: '1'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 14208
+      bar: 13
+      at: '1'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) voices 540 notes; stream (2, 1) voices 142 notes; classes
       [''voices'']; 2 unison twins (bars [1, 13]); range C2(36)-F4(65); all velocities 127 | merge: union of 2 streams
@@ -7705,10 +8754,10 @@ movements:
       collapse to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams
       are cut at the later onset'
     streams_in:
-      track 1 channel 0: 540
+      track 1 channel 0: 496
       track 2 channel 1: 142
-    notes_in: 682
-    notes_out: 680
+    notes_in: 638
+    notes_out: 636
     unison_twins:
     - tick: 0
       pitch: D3(50)
@@ -7741,32 +8790,36 @@ movements:
     - label: B
       played_start: 27648
       lag: 18432
-      notes_per_pass: 172
+      notes_per_pass: 150
       committed_start: 13824
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 1
+  - 16
   verdict_before: clean
   key: D minor
   resplit_0474: []
   applied_at_split_0461:
   - 'APPLIED AT SPLIT (#0461): source ticks 265920-293568 removed -- the source played A A B A A B'
-  open:
+  open: []
+  dcml_decided:
   - 'bar 25 at 1: a trill PLAYED OUT by the sequencer (A#3 / A3, over [''D#3'']); no cello edition to reduce it
-    against its written note -- left as played'
+    against its written note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 41 at 1: a trill PLAYED OUT by the sequencer (A#3 / A3, over [''D#3'']); no cello edition to reduce it
-    against its written note -- left as played'
+    against its written note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament
+    here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
     ordinal: 5
   title: Menuet I
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1008_05.mid
-    sha256: 1f12bab126b09a12ffba099c6882ce8dd60c0fd1e769272f568ec4c227b64a0f
-    notes: 205
+    sha256: a41aaf006bd22adac6d5796241d086a11ef5007f1cfbf80d7825a3ce5374007f
+    notes: 161
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1008.mid
@@ -7808,8 +8861,230 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 27648
+      - 28800
+      written:
+      - - 27648
+        - 28416
+        - 57
+      - - 28416
+        - 28800
+        - 58
+      played_bar: 25
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:F#3(54) 0:A3(57)~ 2:A#3(58) in this bar (q:pitch, ~ ornamented) -- the written notes
+        in [0, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - A3(57) 27648-27694 v127 s[1, 0]
+        - A#3(58) 27696-27720 v127 s[1, 0]
+        - A3(57) 27720-27744 v127 s[1, 0]
+        - A#3(58) 27744-27768 v127 s[1, 0]
+        - A3(57) 27768-27792 v127 s[1, 0]
+        - A#3(58) 27792-27816 v127 s[1, 0]
+        - A3(57) 27816-27840 v127 s[1, 0]
+        - A#3(58) 27840-27864 v127 s[1, 0]
+        - A3(57) 27864-27888 v127 s[1, 0]
+        - A#3(58) 27888-27912 v127 s[1, 0]
+        - A3(57) 27912-27936 v127 s[1, 0]
+        - A#3(58) 27936-27960 v127 s[1, 0]
+        - A3(57) 27960-27984 v127 s[1, 0]
+        - A#3(58) 27984-28008 v127 s[1, 0]
+        - A3(57) 28008-28032 v127 s[1, 0]
+        - A#3(58) 28032-28056 v127 s[1, 0]
+        - A3(57) 28056-28080 v127 s[1, 0]
+        - A#3(58) 28080-28104 v127 s[1, 0]
+        - A3(57) 28104-28128 v127 s[1, 0]
+        - A#3(58) 28128-28152 v127 s[1, 0]
+        - A3(57) 28152-28176 v127 s[1, 0]
+        - A#3(58) 28176-28200 v127 s[1, 0]
+        - A3(57) 28200-28224 v127 s[1, 0]
+        - A#3(58) 28224-28248 v127 s[1, 0]
+        - A3(57) 28248-28272 v127 s[1, 0]
+        - A#3(58) 28272-28296 v127 s[1, 0]
+        - A3(57) 28296-28320 v127 s[1, 0]
+        - A#3(58) 28320-28344 v127 s[1, 0]
+        - A3(57) 28344-28368 v127 s[1, 0]
+        - A#3(58) 28368-28392 v127 s[1, 0]
+        - A3(57) 28392-28416 v127 s[1, 0]
+        - A#3(58) 28416-28781 v127 s[1, 0]
+        written:
+        - A3(57) 27648-28416 v127 s[1, 0]
+        - A#3(58) 28416-28800 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 29568
+      - 29952
+      written:
+      - - 29568
+        - 29952
+        - 54
+      played_bar: 26
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:D#3(51) 0:C4(60) 1/2:A#3(58) 1:C4(60) 3/2:A3(57) 2:F#3(54)~ in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [2, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - F#3(54) 29568-29614 v127 s[1, 0]
+        - G3(55) 29616-29640 v127 s[1, 0]
+        - F#3(54) 29640-29664 v127 s[1, 0]
+        - G3(55) 29664-29688 v127 s[1, 0]
+        - F#3(54) 29688-29712 v127 s[1, 0]
+        - G3(55) 29712-29736 v127 s[1, 0]
+        - F#3(54) 29736-29760 v127 s[1, 0]
+        - G3(55) 29760-29784 v127 s[1, 0]
+        - F#3(54) 29784-29808 v127 s[1, 0]
+        - G3(55) 29808-29832 v127 s[1, 0]
+        - F#3(54) 29832-29856 v127 s[1, 0]
+        - G3(55) 29856-29880 v127 s[1, 0]
+        - F#3(54) 29880-29904 v127 s[1, 0]
+        - G3(55) 29904-29928 v127 s[1, 0]
+        - F#3(54) 29928-29952 v127 s[1, 0]
+        written:
+        - F#3(54) 29568-29952 v127 s[1, 0]
+    - id: DR3
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 46080
+      - 47232
+      written:
+      - - 46080
+        - 46848
+        - 57
+      - - 46848
+        - 47232
+        - 58
+      played_bar: 41
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:F#3(54) 0:A3(57)~ 2:A#3(58) in this bar (q:pitch, ~ ornamented) -- the written notes
+        in [0, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR3
+        kind: trill
+        played:
+        - A3(57) 46080-46126 v127 s[1, 0]
+        - A#3(58) 46128-46152 v127 s[1, 0]
+        - A3(57) 46152-46176 v127 s[1, 0]
+        - A#3(58) 46176-46200 v127 s[1, 0]
+        - A3(57) 46200-46224 v127 s[1, 0]
+        - A#3(58) 46224-46248 v127 s[1, 0]
+        - A3(57) 46248-46272 v127 s[1, 0]
+        - A#3(58) 46272-46296 v127 s[1, 0]
+        - A3(57) 46296-46320 v127 s[1, 0]
+        - A#3(58) 46320-46344 v127 s[1, 0]
+        - A3(57) 46344-46368 v127 s[1, 0]
+        - A#3(58) 46368-46392 v127 s[1, 0]
+        - A3(57) 46392-46416 v127 s[1, 0]
+        - A#3(58) 46416-46440 v127 s[1, 0]
+        - A3(57) 46440-46464 v127 s[1, 0]
+        - A#3(58) 46464-46488 v127 s[1, 0]
+        - A3(57) 46488-46512 v127 s[1, 0]
+        - A#3(58) 46512-46536 v127 s[1, 0]
+        - A3(57) 46536-46560 v127 s[1, 0]
+        - A#3(58) 46560-46584 v127 s[1, 0]
+        - A3(57) 46584-46608 v127 s[1, 0]
+        - A#3(58) 46608-46632 v127 s[1, 0]
+        - A3(57) 46632-46656 v127 s[1, 0]
+        - A#3(58) 46656-46680 v127 s[1, 0]
+        - A3(57) 46680-46704 v127 s[1, 0]
+        - A#3(58) 46704-46728 v127 s[1, 0]
+        - A3(57) 46728-46752 v127 s[1, 0]
+        - A#3(58) 46752-46776 v127 s[1, 0]
+        - A3(57) 46776-46800 v127 s[1, 0]
+        - A#3(58) 46800-46824 v127 s[1, 0]
+        - A3(57) 46824-46848 v127 s[1, 0]
+        - A#3(58) 46848-47213 v127 s[1, 0]
+        written:
+        - A3(57) 46080-46848 v127 s[1, 0]
+        - A#3(58) 46848-47232 v127 s[1, 0]
+    - id: DR4
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 48000
+      - 48384
+      written:
+      - - 48000
+        - 48384
+        - 54
+      played_bar: 42
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:D#3(51) 0:C4(60) 1/2:A#3(58) 1:C4(60) 3/2:A3(57) 2:F#3(54)~ in this bar (q:pitch,
+        ~ ornamented) -- the written notes in [2, 3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR4
+        kind: trill
+        played:
+        - F#3(54) 48000-48046 v127 s[1, 0]
+        - G3(55) 48048-48072 v127 s[1, 0]
+        - F#3(54) 48072-48096 v127 s[1, 0]
+        - G3(55) 48096-48120 v127 s[1, 0]
+        - F#3(54) 48120-48144 v127 s[1, 0]
+        - G3(55) 48144-48168 v127 s[1, 0]
+        - F#3(54) 48168-48192 v127 s[1, 0]
+        - G3(55) 48192-48216 v127 s[1, 0]
+        - F#3(54) 48216-48240 v127 s[1, 0]
+        - G3(55) 48240-48264 v127 s[1, 0]
+        - F#3(54) 48264-48288 v127 s[1, 0]
+        - G3(55) 48288-48312 v127 s[1, 0]
+        - F#3(54) 48312-48336 v127 s[1, 0]
+        - G3(55) 48336-48360 v127 s[1, 0]
+        - F#3(54) 48360-48384 v127 s[1, 0]
+        written:
+        - F#3(54) 48000-48384 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 27648
+      pitch: 57
+      kind: trill
+      played_bar: 25
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 18432
+      bar: 17
+      at: '0'
+    - id: DM2
+      op: mark
+      tick: 29568
+      pitch: 54
+      kind: trill
+      played_bar: 26
+      played_at: '2'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 20352
+      bar: 18
+      at: '2'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 294 notes; stream (2, 1) strands 116 notes;
       classes [''strands'']; range D2(38)-G4(67); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -7817,10 +9092,10 @@ movements:
       to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are
       cut at the later onset'
     streams_in:
-      track 1 channel 0: 294
+      track 1 channel 0: 206
       track 2 channel 1: 116
-    notes_in: 410
-    notes_out: 410
+    notes_in: 322
+    notes_out: 322
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -7839,25 +9114,27 @@ movements:
     - label: B
       played_start: 18432
       lag: 18432
-      notes_per_pass: 161
+      notes_per_pass: 117
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 23
   verdict_before: clean
   key: D minor
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 25 at 0: a trill PLAYED OUT by the sequencer (A#3 / A3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 26 at 2: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), marked (DM2)'
   - 'bar 41 at 0: a trill PLAYED OUT by the sequencer (A#3 / A3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR3), DCML prints no ornament here'
   - 'bar 42 at 2: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR4), DCML prints no ornament here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
@@ -7943,14 +9220,15 @@ movements:
       notes_per_pass: 96
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 9
   verdict_before: clean
   key: D major
   resplit_0474: []
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1008'
@@ -8044,17 +9322,17 @@ movements:
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
     ordinal: 1
   title: Prelude
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1009_01.mid
-    sha256: bc3bc5fa0cf42434df68e1dd4a14c6a75fe67546023bfd4d017c4615d811d7cd
-    notes: 1033
+    sha256: 73d2cd977fb0d6c880551efd807d395e85741ca05dc2d73bc32fd24c7cca7b7e
+    notes: 1011
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1009.mid
@@ -8096,8 +9374,67 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 97920
+      - 99072
+      written:
+      - - 97920
+        - 99072
+        - 59
+      played_bar: 86
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:D3(50) 0:B3(59)~ in this bar (q:pitch, ~ ornamented) -- the written notes in [0,
+        3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - B3(59) 97920-98012 v127 s[2, 1]
+        - B3(59) 98016-98112 v127 s[2, 1]
+        - C4(60) 98016-98064 v127 s[2, 1]
+        - C4(60) 98112-98160 v127 s[2, 1]
+        - B3(59) 98160-98208 v127 s[2, 1]
+        - C4(60) 98208-98256 v127 s[2, 1]
+        - B3(59) 98256-98304 v127 s[2, 1]
+        - C4(60) 98304-98352 v127 s[2, 1]
+        - B3(59) 98352-98400 v127 s[2, 1]
+        - C4(60) 98400-98448 v127 s[2, 1]
+        - B3(59) 98448-98496 v127 s[2, 1]
+        - C4(60) 98496-98544 v127 s[2, 1]
+        - B3(59) 98544-98592 v127 s[2, 1]
+        - C4(60) 98592-98640 v127 s[2, 1]
+        - B3(59) 98640-98688 v127 s[2, 1]
+        - C4(60) 98688-98736 v127 s[2, 1]
+        - B3(59) 98736-98784 v127 s[2, 1]
+        - C4(60) 98784-98832 v127 s[2, 1]
+        - B3(59) 98832-98880 v127 s[2, 1]
+        - C4(60) 98880-98928 v127 s[2, 1]
+        - B3(59) 98928-98976 v127 s[2, 1]
+        - C4(60) 98976-99024 v127 s[2, 1]
+        - B3(59) 99024-99072 v127 s[2, 1]
+        written:
+        - B3(59) 97920-99072 v127 s[2, 1]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 97920
+      pitch: 59
+      kind: trill
+      played_bar: 86
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 97920
+      bar: 86
+      at: '0'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 945 notes; stream (2, 1) strands 88 notes; classes
       [''strands'']; range C2(36)-G4(67); all velocities 127 | merge: union of 2 streams onto ONE actuator, by onset:
@@ -8106,9 +9443,9 @@ movements:
       the later onset'
     streams_in:
       track 1 channel 0: 945
-      track 2 channel 1: 88
-    notes_in: 1033
-    notes_out: 1033
+      track 2 channel 1: 66
+    notes_in: 1011
+    notes_out: 1011
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -8116,16 +9453,22 @@ movements:
     state: none
     reason: '- 88 (re-split grid); no repeats (through-composed)'
     sections: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 82
+  - 83
+  - 84
+  - 85
+  - 86
   verdict_before: clean
   key: C major
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 86 at 1/2: a trill PLAYED OUT by the sequencer (B3 / C4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8215,7 +9558,8 @@ movements:
       notes_per_pass: 246
       committed_start: 19680
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 3
   verdict_before: needs-repair
   key: C major
   resplit_0474:
@@ -8227,7 +9571,7 @@ movements:
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8318,7 +9662,7 @@ movements:
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8404,7 +9748,8 @@ movements:
       notes_per_pass: 149
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 7
   verdict_before: clean
   key: C major
   resplit_0474: []
@@ -8413,7 +9758,7 @@ movements:
   identity_fixes:
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8508,7 +9853,7 @@ movements:
   identity_fixes:
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8610,7 +9955,7 @@ movements:
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1009'
@@ -8711,24 +10056,26 @@ movements:
       notes_per_pass: 305
       committed_start: 28032
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 32
+  - 41
   verdict_before: clean
   key: C major
   resplit_0474: []
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
     ordinal: 1
   title: Prelude
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1010_01.mid
-    sha256: 6ae5bb6161668c0600a71908b0f9431f817d41cd53e4ad29555085cf3ace042d
-    notes: 860
+    sha256: 427c954b2b772cdfbf868ce9d5395c2a77292ef0ed47a08fcfe7ecbf980e88cd
+    notes: 836
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1010.mid
@@ -8770,8 +10117,101 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 92928
+      - 93696
+      written:
+      - - 92928
+        - 93504
+        - 54
+      - - 93504
+        - 93696
+        - 55
+      played_bar: 61
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G3(55) 0:D3(50) 0:A3(57) 3/4:A3(57) 1:G3(55) 5/4:F#3(54) 3/2:G3(55) 7/4:E3(52) 2:F#3(54)~
+        7/2:G3(55) in this bar (q:pitch, ~ ornamented) -- the written notes in [2, 4) stand, the ornament a mark
+        (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - F#3(54) 92928-93020 v127 s[2, 1]
+        - G3(55) 93024-93072 v127 s[2, 1]
+        - F#3(54) 93072-93120 v127 s[2, 1]
+        - G3(55) 93120-93168 v127 s[2, 1]
+        - F#3(54) 93168-93216 v127 s[2, 1]
+        - G3(55) 93216-93264 v127 s[2, 1]
+        - F#3(54) 93264-93312 v127 s[2, 1]
+        - G3(55) 93312-93360 v127 s[2, 1]
+        - F#3(54) 93360-93408 v127 s[2, 1]
+        - G3(55) 93408-93456 v127 s[2, 1]
+        - F#3(54) 93456-93504 v127 s[2, 1]
+        - G3(55) 93504-93687 v127 s[2, 1]
+        written:
+        - F#3(54) 92928-93504 v127 s[2, 1]
+        - G3(55) 93504-93696 v127 s[2, 1]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 123648
+      - 124416
+      written:
+      - - 123648
+        - 124416
+        - 46
+      played_bar: 81
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G#3(56) 1/4:F#3(54) 1/2:G#3(56) 3/4:F#3(54) 1:E3(52) 5/4:D#3(51) 3/2:D3(50) 7/4:D#3(51)
+        2:D3(50) 2:A#2(46) 7/2:D#3(51) in this bar (q:pitch, ~ ornamented) -- the written notes in [2, 4) stand,
+        the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - A#2(46) 123648-123740 v127 s[2, 1]
+        - C3(48) 123744-123792 v127 s[2, 1]
+        - A#2(46) 123792-123840 v127 s[2, 1]
+        - C3(48) 123840-123888 v127 s[2, 1]
+        - A#2(46) 123888-123936 v127 s[2, 1]
+        - C3(48) 123936-123984 v127 s[2, 1]
+        - A#2(46) 123984-124032 v127 s[2, 1]
+        - C3(48) 124032-124080 v127 s[2, 1]
+        - A#2(46) 124080-124128 v127 s[2, 1]
+        - C3(48) 124128-124176 v127 s[2, 1]
+        - A#2(46) 124176-124224 v127 s[2, 1]
+        - C3(48) 124224-124272 v127 s[2, 1]
+        - A#2(46) 124272-124320 v127 s[2, 1]
+        - C3(48) 124320-124368 v127 s[2, 1]
+        - A#2(46) 124368-124416 v127 s[2, 1]
+        written:
+        - A#2(46) 123648-124416 v127 s[2, 1]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 92928
+      pitch: 54
+      kind: trill
+      played_bar: 61
+      played_at: '2'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 92928
+      bar: 61
+      at: '2'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 786 notes; stream (2, 1) strands 74 notes; classes
       [''strands'']; 1 same-pitch overlaps across streams (bars [61]); range C2(36)-F4(65); all velocities 127 |
@@ -8780,9 +10220,9 @@ movements:
       twice); 1 same-pitch overlaps across streams are cut at the later onset'
     streams_in:
       track 1 channel 0: 786
-      track 2 channel 1: 74
-    notes_in: 860
-    notes_out: 860
+      track 2 channel 1: 50
+    notes_in: 836
+    notes_out: 836
     unison_twins: []
     same_pitch_overlaps_cut:
     - tick: 92448
@@ -8793,18 +10233,21 @@ movements:
     state: none
     reason: '- 91 (re-split grid); no repeats (through-composed)'
     sections: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 59
+  - 80
   verdict_before: clean
   key: E♭ major
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 61 at 9/4: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 81 at 9/4: a trill PLAYED OUT by the sequencer (A#2 / C3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
@@ -8892,7 +10335,9 @@ movements:
       notes_per_pass: 327
       committed_start: 25920
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 7
+  - 23
   verdict_before: clean
   key: E♭ major
   resplit_0474: []
@@ -8901,17 +10346,17 @@ movements:
     the Courante''s two A sections)'
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
     ordinal: 3
   title: Courante
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1010_03.mid
-    sha256: 30e5b129b7ccbdb095ee0355426d9d702f7f26a61c24a33070276d12f4e152c6
-    notes: 505
+    sha256: caf022af2e9286dc25f3ff33521d436f1cee3be6251e7902a94ef64e54c7689c
+    notes: 499
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1010.mid
@@ -8957,8 +10402,100 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 94464
+      - 95104
+      written:
+      - - 94464
+        - 94848
+        - 46
+      - - 94464
+        - 94976
+        - 50
+      - - 94976
+        - 95104
+        - 46
+      played_bar: 83
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A#2(46) 0:D3(50)~ 4/3:A#2(46) 5/3:C3(48) 2:D3(50) 7/3:D#3(51) 8/3:F3(53) in this
+        bar (q:pitch, ~ ornamented) -- the written notes in [0, 5/3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - D3(50) 94464-94556 v127 s[1, 0]
+        - D#3(51) 94560-94608 v127 s[1, 0]
+        - D3(50) 94608-94656 v127 s[1, 0]
+        - D#3(51) 94656-94704 v127 s[1, 0]
+        - D3(50) 94704-94752 v127 s[1, 0]
+        - D#3(51) 94752-94800 v127 s[1, 0]
+        - D3(50) 94800-94970 v127 s[1, 0]
+        - A#2(46) 94976-95098 v127 s[1, 0]
+        written:
+        - A#2(46) 94464-94848 v127 s[1, 0]
+        - D3(50) 94464-94976 v127 s[1, 0]
+        - A#2(46) 94976-95104 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 138240
+      - 138880
+      written:
+      - - 138240
+        - 138624
+        - 46
+      - - 138240
+        - 138752
+        - 50
+      - - 138752
+        - 138880
+        - 46
+      played_bar: 121
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A#2(46) 0:D3(50)~ 4/3:A#2(46) 5/3:C3(48) 2:D3(50) 7/3:D#3(51) 8/3:F3(53) in this
+        bar (q:pitch, ~ ornamented) -- the written notes in [0, 5/3) stand, the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - D3(50) 138240-138332 v127 s[1, 0]
+        - D#3(51) 138336-138384 v127 s[1, 0]
+        - D3(50) 138384-138432 v127 s[1, 0]
+        - D#3(51) 138432-138480 v127 s[1, 0]
+        - D3(50) 138480-138528 v127 s[1, 0]
+        - D#3(51) 138528-138576 v127 s[1, 0]
+        - D3(50) 138576-138746 v127 s[1, 0]
+        - A#2(46) 138752-138874 v127 s[1, 0]
+        written:
+        - A#2(46) 138240-138624 v127 s[1, 0]
+        - D3(50) 138240-138752 v127 s[1, 0]
+        - A#2(46) 138752-138880 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 94464
+      pitch: 50
+      kind: trill
+      played_bar: 83
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 64512
+      bar: 57
+      at: '0'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 904 notes; stream (2, 1) strands 106 notes;
       classes [''strands'']; range C2(36)-G4(67); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -8966,11 +10503,25 @@ movements:
       to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are
       cut at the later onset'
     streams_in:
-      track 1 channel 0: 904
+      track 1 channel 0: 894
       track 2 channel 1: 106
-    notes_in: 1010
-    notes_out: 1010
-    unison_twins: []
+    notes_in: 1000
+    notes_out: 998
+    unison_twins:
+    - tick: 94464
+      pitch: A#2(46)
+      streams:
+      - - 1
+        - 0
+      - - 2
+        - 1
+    - tick: 138240
+      pitch: A#2(46)
+      streams:
+      - - 1
+        - 0
+      - - 2
+        - 1
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
   fold:
@@ -8988,33 +10539,38 @@ movements:
     - label: B
       played_start: 60864
       lag: 43776
-      notes_per_pass: 314
+      notes_per_pass: 308
       committed_start: 30912
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 58
+  - 59
+  - 61
   verdict_before: clean
   key: E♭ major
   resplit_0474: []
   applied_at_split_0461:
   - 'APPLIED AT SPLIT (#0461): source ticks 255744-292608 (the Allemande''s B2, with a stray 4/4) removed from between
     the Courante''s two A sections'
-  open:
+  open: []
+  dcml_decided:
   - 'bar 83 at 1/4: a trill PLAYED OUT by the sequencer (D#3 / D3, over [''A#2'']); no cello edition to reduce it
-    against its written note -- left as played'
+    against its written note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 121 at 1/4: a trill PLAYED OUT by the sequencer (D#3 / D3, over [''A#2'']); no cello edition to reduce
-    it against its written note -- left as played'
+    it against its written note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament
+    here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
     ordinal: 4
   title: Sarabande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1010_04.mid
-    sha256: f4a39e85d53ef0230572e1b917a73d271e50a760c65c3d59cc9e21a309ef3fd6
-    notes: 240
+    sha256: 70dc6d4e62fb19330c03002ae5f72230708032e86c57168aa524bcc7d696966a
+    notes: 218
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1010.mid
@@ -9056,8 +10612,114 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 12672
+      - 13824
+      written:
+      - - 12672
+        - 13824
+        - 46
+      played_bar: 12
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A#2(46)~ in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 3) stand,
+        the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - A#2(46) 12672-12764 v127 s[1, 0]
+        - C3(48) 12768-12816 v127 s[1, 0]
+        - A#2(46) 12816-12864 v127 s[1, 0]
+        - C3(48) 12864-12912 v127 s[1, 0]
+        - A#2(46) 12912-12960 v127 s[1, 0]
+        - C3(48) 12960-13008 v127 s[1, 0]
+        - A#2(46) 13008-13056 v127 s[1, 0]
+        - C3(48) 13056-13104 v127 s[1, 0]
+        - A#2(46) 13104-13152 v127 s[1, 0]
+        - C3(48) 13152-13200 v127 s[1, 0]
+        - A#2(46) 13200-13248 v127 s[1, 0]
+        - C3(48) 13248-13296 v127 s[1, 0]
+        - A#2(46) 13296-13344 v127 s[1, 0]
+        - C3(48) 13344-13392 v127 s[1, 0]
+        - A#2(46) 13392-13440 v127 s[1, 0]
+        - C3(48) 13440-13488 v127 s[1, 0]
+        - A#2(46) 13488-13536 v127 s[1, 0]
+        - C3(48) 13536-13584 v127 s[1, 0]
+        - A#2(46) 13584-13632 v127 s[1, 0]
+        - C3(48) 13632-13680 v127 s[1, 0]
+        - A#2(46) 13680-13728 v127 s[1, 0]
+        - C3(48) 13728-13776 v127 s[1, 0]
+        - A#2(46) 13776-13824 v127 s[1, 0]
+        written:
+        - A#2(46) 12672-13824 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 26496
+      - 27648
+      written:
+      - - 26496
+        - 27648
+        - 46
+      played_bar: 24
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A#2(46)~ in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 3) stand,
+        the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - A#2(46) 26496-26588 v127 s[1, 0]
+        - C3(48) 26592-26640 v127 s[1, 0]
+        - A#2(46) 26640-26688 v127 s[1, 0]
+        - C3(48) 26688-26736 v127 s[1, 0]
+        - A#2(46) 26736-26784 v127 s[1, 0]
+        - C3(48) 26784-26832 v127 s[1, 0]
+        - A#2(46) 26832-26880 v127 s[1, 0]
+        - C3(48) 26880-26928 v127 s[1, 0]
+        - A#2(46) 26928-26976 v127 s[1, 0]
+        - C3(48) 26976-27024 v127 s[1, 0]
+        - A#2(46) 27024-27072 v127 s[1, 0]
+        - C3(48) 27072-27120 v127 s[1, 0]
+        - A#2(46) 27120-27168 v127 s[1, 0]
+        - C3(48) 27168-27216 v127 s[1, 0]
+        - A#2(46) 27216-27264 v127 s[1, 0]
+        - C3(48) 27264-27312 v127 s[1, 0]
+        - A#2(46) 27312-27360 v127 s[1, 0]
+        - C3(48) 27360-27408 v127 s[1, 0]
+        - A#2(46) 27408-27456 v127 s[1, 0]
+        - C3(48) 27456-27504 v127 s[1, 0]
+        - A#2(46) 27504-27552 v127 s[1, 0]
+        - C3(48) 27552-27600 v127 s[1, 0]
+        - A#2(46) 27600-27648 v127 s[1, 0]
+        written:
+        - A#2(46) 26496-27648 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 12672
+      pitch: 46
+      kind: trill
+      played_bar: 12
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 12672
+      bar: 12
+      at: '0'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) single 324 notes; stream (2, 1) voices 156 notes; classes
       [''single'', ''voices'']; range C2(36)-G4(67); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -9065,10 +10727,10 @@ movements:
       notes; 0 unison twins collapse to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch
       overlaps across streams are cut at the later onset'
     streams_in:
-      track 1 channel 0: 324
+      track 1 channel 0: 280
       track 2 channel 1: 156
-    notes_in: 480
-    notes_out: 480
+    notes_in: 436
+    notes_out: 436
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -9081,7 +10743,7 @@ movements:
     - label: A
       played_start: 0
       lag: 13824
-      notes_per_pass: 91
+      notes_per_pass: 69
       committed_start: 0
       pass2_performance: []
     - label: B
@@ -9090,18 +10752,30 @@ movements:
       notes_per_pass: 149
       committed_start: 13824
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 2
+  - 4
+  - 5
+  - 6
+  - 11
+  - 14
+  - 16
+  - 17
+  - 19
+  - 22
+  - 23
   verdict_before: clean
   key: E♭ major
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 12 at 1/4: a trill PLAYED OUT by the sequencer (A#2 / C3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 24 at 1/4: a trill PLAYED OUT by the sequencer (A#2 / C3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
@@ -9192,7 +10866,7 @@ movements:
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
@@ -9287,7 +10961,7 @@ movements:
   identity_fixes:
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1010'
@@ -9371,20 +11045,21 @@ movements:
       notes_per_pass: 371
       committed_start: 25152
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 25
   verdict_before: clean
   key: E♭ major
   resplit_0474: []
   applied_at_split_0461: []
   open: []
   identity_fixes: []
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
     ordinal: 1
   title: Prelude
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1011_01.mid
     sha256: 56e8240506a22462b3f84fac1339f64b8752e1be099ceff0ed424c32b0a855a0
@@ -9459,30 +11134,53 @@ movements:
     state: none
     reason: '- 223 (re-split grid); no repeats (through-composed)'
     sections: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 1
+  - 2
+  - 4
+  - 6
+  - 7
+  - 9
+  - 10
+  - 13
+  - 14
+  - 16
+  - 17
+  - 19
+  - 21
+  - 22
+  - 170
+  - 193
+  - 219
   verdict_before: open
   key: C minor
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 43: cello D3 D#3 F3, lute D3 E3 F3 -- a plain accidental disagreement (weak witness: a transcription of
-    unknown provenance)'
+    unknown provenance) => DCML reads with the split -- closed, the split confirmed (DCML bach_solo (edition unnamed;
+    ruling R2: a witness, not the authority)); DCML bar 43: 0:D3(50) 1/4:C3(48) 1/2:F3(53) 3/4:D#3(51) 1:D3(50)
+    5/4:C3(48) 3/2:A#2(46) 7/4:A2(45) 2:D#3(51) 9/4:D3(50) 5/2:C3(48) 11/4:A#2(46) 3:A#3(58) 7/2:C4(60)'
   - 'witness not examined: BWV 995/1 disagrees in 13 further bars called ''mostly arrangement rewrites'': 79, 88,
-    94, 102, 120, 149, 170, 177, 193, 218, 219, 222, 223'
+    94, 102, 120, 149, 170, 177, 193, 218, 219, 222, 223 => DCML, a third witness, reads with the cello text in
+    10 of the 13 bars; in 170, 193 and 219 it reads otherwise and the cello text stands (expected disagreements;
+    R2)'
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: 'partial: BWV 995/1 (lute arrangement)'
+  text_witness: 'partial: BWV 995/1 (lute arrangement); DCML bach_solo (edition unnamed; ruling R2: a witness),
+    every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
     ordinal: 2
   title: Allemande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1011_02.mid
-    sha256: 9355ef5040874543950c150d3b19bd661ed3913ce3a4e8a213f4e8d389d952b3
-    notes: 464
+    sha256: eca56f212e2b5d969313b5d96fbc4e7ab25fcbeb23ddcebbc46c5b3473f71293
+    notes: 454
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1011.mid
@@ -9536,8 +11234,102 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 82176
+      - 82944
+      written:
+      - - 82176
+        - 82752
+        - 59
+      - - 82752
+        - 82944
+        - 60
+      played_bar: 54
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:G3(55) 3/4:D#4(63) 1:D4(62) 5/4:D#4(63) 3/2:F4(65) 7/4:D4(62) 2:B3(59)~
+        2:D3(50) 7/2:C4(60) in this bar (q:pitch, ~ ornamented) -- the written notes in [2, 4) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - B3(59) 82176-82268 v127 s[1, 0]
+        - C4(60) 82272-82320 v127 s[1, 0]
+        - B3(59) 82320-82368 v127 s[1, 0]
+        - C4(60) 82368-82416 v127 s[1, 0]
+        - B3(59) 82416-82464 v127 s[1, 0]
+        - C4(60) 82464-82512 v127 s[1, 0]
+        - B3(59) 82512-82560 v127 s[1, 0]
+        - C4(60) 82560-82608 v127 s[1, 0]
+        - B3(59) 82608-82656 v127 s[1, 0]
+        - C4(60) 82656-82704 v127 s[1, 0]
+        - B3(59) 82704-82752 v127 s[1, 0]
+        - C4(60) 82752-82935 v127 s[1, 0]
+        written:
+        - B3(59) 82176-82752 v127 s[1, 0]
+        - C4(60) 82752-82944 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 109824
+      - 110592
+      written:
+      - - 109824
+        - 110400
+        - 59
+      - - 110400
+        - 110592
+        - 60
+      played_bar: 72
+      played_at: '2'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:G3(55) 3/4:D#4(63) 1:D4(62) 5/4:D#4(63) 3/2:F4(65) 7/4:D4(62) 2:B3(59)~
+        2:D3(50) 7/2:C4(60) in this bar (q:pitch, ~ ornamented) -- the written notes in [2, 4) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - B3(59) 109824-109916 v127 s[1, 0]
+        - C4(60) 109920-109968 v127 s[1, 0]
+        - B3(59) 109968-110016 v127 s[1, 0]
+        - C4(60) 110016-110064 v127 s[1, 0]
+        - B3(59) 110064-110112 v127 s[1, 0]
+        - C4(60) 110112-110160 v127 s[1, 0]
+        - B3(59) 110160-110208 v127 s[1, 0]
+        - C4(60) 110208-110256 v127 s[1, 0]
+        - B3(59) 110256-110304 v127 s[1, 0]
+        - C4(60) 110304-110352 v127 s[1, 0]
+        - B3(59) 110352-110400 v127 s[1, 0]
+        - C4(60) 110400-110583 v127 s[1, 0]
+        written:
+        - B3(59) 109824-110400 v127 s[1, 0]
+        - C4(60) 110400-110592 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 82176
+      pitch: 59
+      kind: trill
+      played_bar: 54
+      played_at: '2'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 54528
+      bar: 36
+      at: '2'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 584 notes; stream (2, 1) strands 344 notes;
       classes [''strands'']; range C2(36)-F4(65); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -9545,10 +11337,10 @@ movements:
       to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are
       cut at the later onset'
     streams_in:
-      track 1 channel 0: 584
+      track 1 channel 0: 564
       track 2 channel 1: 344
-    notes_in: 928
-    notes_out: 928
+    notes_in: 908
+    notes_out: 908
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -9567,10 +11359,30 @@ movements:
     - label: B
       played_start: 56736
       lag: 27648
-      notes_per_pass: 233
+      notes_per_pass: 223
       committed_start: 29088
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 2
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 12
+  - 13
+  - 16
+  - 18
+  - 20
+  - 23
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 32
   verdict_before: needs-repair
   key: C minor
   resplit_0474:
@@ -9582,25 +11394,27 @@ movements:
     later, each section running 18 bars of 4/4 less one sixteenth, its last bar shortened by the upbeat twice over'
   applied_at_split_0461:
   - 'APPLIED AT SPLIT (#0461): source ticks 236064-291168 removed -- the source played A A B A A B'
-  open:
+  open: []
+  dcml_decided:
   - 'bar 54 at 9/4: a trill PLAYED OUT by the sequencer (B3 / C4, over [''D3'']); no cello edition to reduce it
-    against its written note -- left as played'
+    against its written note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 72 at 9/4: a trill PLAYED OUT by the sequencer (B3 / C4, over [''D3'']); no cello edition to reduce it
-    against its written note -- left as played'
+    against its written note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament
+    here'
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
     ordinal: 3
   title: Courante
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1011_03.mid
-    sha256: f3cab18862f6ccfe760de69b08cf1127d5dc7561e25bd7b316e205196ceb9086
-    notes: 332
+    sha256: af1a2a4d5360fe219321bc4012631d4bdc04e83252c310571a10bb77578c8d1c
+    notes: 312
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1011.mid
@@ -9643,8 +11457,194 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
-    marks: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 24576
+      - 25344
+      written:
+      - - 24576
+        - 25152
+        - 54
+      - - 25152
+        - 25344
+        - 55
+      played_bar: 11
+      played_at: '4'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 0:G3(55) 0:D#4(63) 3/2:D4(62) 2:C4(60) 5/2:A#3(58) 3:A3(57) 7/2:A#3(58) 4:F#3(54)~
+        11/2:G3(55) in this bar (q:pitch, ~ ornamented) -- the written notes in [4, 6) stand, the ornament a mark
+        (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - F#3(54) 24576-24668 v127 s[2, 1]
+        - G3(55) 24672-24720 v127 s[2, 1]
+        - F#3(54) 24720-24768 v127 s[2, 1]
+        - G3(55) 24768-24816 v127 s[2, 1]
+        - F#3(54) 24816-24864 v127 s[2, 1]
+        - G3(55) 24864-24912 v127 s[2, 1]
+        - F#3(54) 24912-24960 v127 s[2, 1]
+        - G3(55) 24960-25008 v127 s[2, 1]
+        - F#3(54) 25008-25056 v127 s[2, 1]
+        - G3(55) 25056-25104 v127 s[2, 1]
+        - F#3(54) 25104-25152 v127 s[2, 1]
+        - G3(55) 25152-25335 v127 s[2, 1]
+        written:
+        - F#3(54) 24576-25152 v127 s[2, 1]
+        - G3(55) 25152-25344 v127 s[2, 1]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 2
+      - 1
+      span:
+      - 52224
+      - 52992
+      written:
+      - - 52224
+        - 52800
+        - 54
+      - - 52800
+        - 52992
+        - 55
+      played_bar: 23
+      played_at: '4'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:C3(48) 0:G3(55) 0:D#4(63) 3/2:D4(62) 2:C4(60) 5/2:A#3(58) 3:A3(57) 7/2:A#3(58) 4:F#3(54)~
+        11/2:G3(55) in this bar (q:pitch, ~ ornamented) -- the written notes in [4, 6) stand, the ornament a mark
+        (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - F#3(54) 52224-52316 v127 s[2, 1]
+        - G3(55) 52320-52368 v127 s[2, 1]
+        - F#3(54) 52368-52416 v127 s[2, 1]
+        - G3(55) 52416-52464 v127 s[2, 1]
+        - F#3(54) 52464-52512 v127 s[2, 1]
+        - G3(55) 52512-52560 v127 s[2, 1]
+        - F#3(54) 52560-52608 v127 s[2, 1]
+        - G3(55) 52608-52656 v127 s[2, 1]
+        - F#3(54) 52656-52704 v127 s[2, 1]
+        - G3(55) 52704-52752 v127 s[2, 1]
+        - F#3(54) 52752-52800 v127 s[2, 1]
+        - G3(55) 52800-52983 v127 s[2, 1]
+        written:
+        - F#3(54) 52224-52800 v127 s[2, 1]
+        - G3(55) 52800-52992 v127 s[2, 1]
+    - id: DR3
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 64512
+      - 66432
+      written:
+      - - 64512
+        - 65088
+        - 52
+      - - 65088
+        - 65280
+        - 53
+      played_bar: 29
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:E3(52)~ 3/2:F3(53) 2:G3(55) 5/2:G#3(56) 3:A#3(58) 7/2:C4(60) 4:C#4(61)
+        5:E3(52) 5:C4(60) in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 5) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR3
+        kind: trill
+        played:
+        - E3(52) 64512-64604 v127 s[1, 0]
+        - E3(52) 64608-64704 v127 s[1, 0]
+        - F3(53) 64608-64656 v127 s[1, 0]
+        - F3(53) 64704-64752 v127 s[1, 0]
+        - E3(52) 64752-64800 v127 s[1, 0]
+        - F3(53) 64800-64848 v127 s[1, 0]
+        - E3(52) 64848-64896 v127 s[1, 0]
+        - F3(53) 64896-64944 v127 s[1, 0]
+        - E3(52) 64944-64992 v127 s[1, 0]
+        - F3(53) 64992-65040 v127 s[1, 0]
+        - E3(52) 65040-65088 v127 s[1, 0]
+        written:
+        - E3(52) 64512-65088 v127 s[1, 0]
+        - F3(53) 65088-65280 v127 s[1, 0]
+    - id: DR4
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 92160
+      - 94080
+      written:
+      - - 92160
+        - 92736
+        - 52
+      - - 92736
+        - 92928
+        - 53
+      played_bar: 41
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:G2(43) 0:E3(52)~ 3/2:F3(53) 2:G3(55) 5/2:G#3(56) 3:A#3(58) 7/2:C4(60) 4:C#4(61)
+        5:E3(52) 5:C4(60) in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 5) stand, the ornament
+        a mark (ruling: ornaments)'
+      applied:
+        id: DR4
+        kind: trill
+        played:
+        - E3(52) 92160-92252 v127 s[1, 0]
+        - E3(52) 92256-92352 v127 s[1, 0]
+        - F3(53) 92256-92304 v127 s[1, 0]
+        - F3(53) 92352-92400 v127 s[1, 0]
+        - E3(52) 92400-92448 v127 s[1, 0]
+        - F3(53) 92448-92496 v127 s[1, 0]
+        - E3(52) 92496-92544 v127 s[1, 0]
+        - F3(53) 92544-92592 v127 s[1, 0]
+        - E3(52) 92592-92640 v127 s[1, 0]
+        - F3(53) 92640-92688 v127 s[1, 0]
+        - E3(52) 92688-92736 v127 s[1, 0]
+        written:
+        - E3(52) 92160-92736 v127 s[1, 0]
+        - F3(53) 92736-92928 v127 s[1, 0]
+    marks:
+    - id: DM1
+      op: mark
+      tick: 24576
+      pitch: 54
+      kind: trill
+      played_bar: 11
+      played_at: '4'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 24576
+      bar: 11
+      at: '4'
+    - id: DM3
+      op: mark
+      tick: 64512
+      pitch: 52
+      kind: trill
+      played_bar: 29
+      played_at: '0'
+      evidence: DCML prints ornamentTrill over the principal
+      witness: DCML
+      committed_tick: 36864
+      bar: 17
+      at: '0'
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 246 notes; stream (2, 1) strands 418 notes;
       classes [''strands'']; range C2(36)-F4(65); all velocities 127 | merge: union of 2 streams onto ONE actuator,
@@ -9652,11 +11652,25 @@ movements:
       to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are
       cut at the later onset'
     streams_in:
-      track 1 channel 0: 246
-      track 2 channel 1: 418
-    notes_in: 664
-    notes_out: 664
-    unison_twins: []
+      track 1 channel 0: 228
+      track 2 channel 1: 398
+    notes_in: 626
+    notes_out: 624
+    unison_twins:
+    - tick: 65088
+      pitch: F3(53)
+      streams:
+      - - 1
+        - 0
+      - - 2
+        - 1
+    - tick: 92736
+      pitch: F3(53)
+      streams:
+      - - 1
+        - 0
+      - - 2
+        - 1
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
   fold:
@@ -9668,33 +11682,43 @@ movements:
     - label: A
       played_start: 2112
       lag: 27648
-      notes_per_pass: 149
+      notes_per_pass: 139
       committed_start: 2112
       pass2_performance: []
     - label: B
       played_start: 57408
       lag: 27648
-      notes_per_pass: 183
+      notes_per_pass: 173
       committed_start: 29760
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 5
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 19
   verdict_before: clean
   key: C minor
   resplit_0474: []
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'bar 11 at 17/4: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), marked (DM1)'
   - 'bar 23 at 17/4: a trill PLAYED OUT by the sequencer (F#3 / G3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   - 'bar 29 at 1/2: a trill PLAYED OUT by the sequencer (E3 / F3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR3), marked (DM3)'
   - 'bar 41 at 1/2: a trill PLAYED OUT by the sequencer (E3 / F3); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR4), DCML prints no ornament here'
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: 'partial: BWV 995/3'
+  text_witness: 'partial: BWV 995/3; DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared
+    (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
@@ -9779,7 +11803,8 @@ movements:
       notes_per_pass: 68
       committed_start: 9216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 5
   verdict_before: clean
   key: C minor
   resplit_0474: []
@@ -9788,7 +11813,7 @@ movements:
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
@@ -9875,7 +11900,15 @@ movements:
       notes_per_pass: 208
       committed_start: 19200
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 1
+  - 5
+  - 9
+  - 12
+  - 16
+  - 21
+  - 33
+  - 34
   verdict_before: clean
   key: C minor
   resplit_0474: []
@@ -9886,7 +11919,7 @@ movements:
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
@@ -9977,7 +12010,9 @@ movements:
       notes_per_pass: 199
       committed_start: 6912
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 9
+  - 13
   verdict_before: needs-repair
   key: C minor
   resplit_0474:
@@ -9991,17 +12026,17 @@ movements:
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1011'
     ordinal: 7
   title: Gigue
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1011_07.mid
-    sha256: 752aff4657807cfc24addf7bacbbddc1d46ab4027bb47f90db5774574cf71322
-    notes: 243
+    sha256: 5502a2474c07f1b10a2f2a10ec1e43f83edacfd376eb94e640aeea27ecd63463
+    notes: 233
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1011.mid
@@ -10047,7 +12082,77 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 46080
+      - 46656
+      written:
+      - - 46080
+        - 46656
+        - 64
+      played_bar: 81
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:E4(64) in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 3/2) stand,
+        the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - E4(64) 46080-46172 v127 s[1, 0]
+        - F4(65) 46176-46224 v127 s[1, 0]
+        - E4(64) 46224-46272 v127 s[1, 0]
+        - F4(65) 46272-46320 v127 s[1, 0]
+        - E4(64) 46320-46368 v127 s[1, 0]
+        - F4(65) 46368-46416 v127 s[1, 0]
+        - E4(64) 46416-46464 v127 s[1, 0]
+        - F4(65) 46464-46512 v127 s[1, 0]
+        - E4(64) 46512-46560 v127 s[1, 0]
+        - F4(65) 46560-46608 v127 s[1, 0]
+        - E4(64) 46608-46656 v127 s[1, 0]
+        written:
+        - E4(64) 46080-46656 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 73728
+      - 74304
+      written:
+      - - 73728
+        - 74304
+        - 64
+      played_bar: 129
+      played_at: '0'
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:E4(64) in this bar (q:pitch, ~ ornamented) -- the written notes in [0, 3/2) stand,
+        the ornament a mark (ruling: ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - E4(64) 73728-73820 v127 s[1, 0]
+        - F4(65) 73824-73872 v127 s[1, 0]
+        - E4(64) 73872-73920 v127 s[1, 0]
+        - F4(65) 73920-73968 v127 s[1, 0]
+        - E4(64) 73968-74016 v127 s[1, 0]
+        - F4(65) 74016-74064 v127 s[1, 0]
+        - E4(64) 74064-74112 v127 s[1, 0]
+        - F4(65) 74112-74160 v127 s[1, 0]
+        - E4(64) 74160-74208 v127 s[1, 0]
+        - F4(65) 74208-74256 v127 s[1, 0]
+        - E4(64) 74256-74304 v127 s[1, 0]
+        written:
+        - E4(64) 73728-74304 v127 s[1, 0]
     marks: []
   encoding:
     note: '1 stream(s), 1 corpus actuator(s): stream (1, 0) single 486 notes; classes [''single'']; range C2(36)-F4(65);
@@ -10055,9 +12160,9 @@ movements:
       note (the doubling is recorded, not struck twice); 0 same-pitch overlaps across streams are cut at the later
       onset'
     streams_in:
-      track 1 channel 0: 486
-    notes_in: 486
-    notes_out: 486
+      track 1 channel 0: 466
+    notes_in: 466
+    notes_out: 466
     unison_twins: []
     same_pitch_overlaps_cut: []
     source_orphan_note_offs: 0
@@ -10076,14 +12181,20 @@ movements:
     - label: B
       played_start: 28032
       lag: 27648
-      notes_per_pass: 170
+      notes_per_pass: 160
       committed_start: 14208
       pass2_performance:
       - offset: 27264
         pitch: 36
         gate: 548
         velocity: 127
-  expected_disagreements: []
+  expected_disagreements:
+  - 17
+  - 23
+  - 41
+  - 48
+  - 56
+  - 61
   verdict_before: open
   key: C minor
   resplit_0474:
@@ -10093,17 +12204,21 @@ movements:
     ticks earlier: the B section runs 48 bars of 3/8 plus one eighth, its last bar not shortened against the eighth-note
     upbeat at all'
   applied_at_split_0461: []
-  open:
+  open: []
+  dcml_decided:
   - 'witness not examined: BWV 995/6 disagrees in 8 bar pairs never examined: 17/41, 52-55/100-103, 80-81/128-129,
-    91/139 (80-81/128-129 hold the cello''s written-out E4/F4 trill, the class that settled 1011/3)'
+    91/139 (80-81/128-129 hold the cello''s written-out E4/F4 trill, the class that settled 1011/3) => DCML, a third
+    witness, reads with the cello text in every pair but 17/41 (C#4 for D4 at 3/4), where the cello text stands
+    (an expected disagreement; R2)'
   - 'bar 81 at 1/4: a trill PLAYED OUT by the sequencer (E4 / F4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), DCML prints no ornament here'
   - 'bar 129 at 1/4: a trill PLAYED OUT by the sequencer (E4 / F4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   identity_fixes:
   - 'scordatura cello (A string to G: C2 G2 D3 G3), MIDI in sounding pitch (register miner''s top-string test);
     NOT flagged -- scoring ''Vc'', actuators ''cello'''
-  text_witness: 'partial: BWV 995/6'
+  text_witness: 'partial: BWV 995/6; DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared
+    (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -10582,7 +12697,30 @@ movements:
     state: none
     reason: '- 104 (re-split grid); no repeats (through-composed)'
     sections: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 47
+  - 54
+  - 55
+  - 90
+  - 91
+  - 92
+  - 93
+  - 95
+  - 103
   verdict_before: clean
   key: D major
   resplit_0474: []
@@ -10592,17 +12730,17 @@ movements:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches G5(79)): NOT flagged where the build reads --
     catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
     ordinal: 2
   title: Allemande
-  status: open items remain (see open)
+  status: settled
   committed:
     file: bwv1012_02.mid
-    sha256: f4de2f9835e46f2c3f8bb0262d7d486548a4877ee79297d277b9700317b960d6
-    notes: 590
+    sha256: 3019406b9f1ecc661ac9e1b45423343f63997d79507a35ff8bf17234e11cc01f
+    notes: 586
     ppq: 384
   original:
     whole_suite: E:\Music\midi\Bach_removed_arrangements\bwv1012.mid
@@ -10648,7 +12786,91 @@ movements:
   repairs: []
   layers_removed: []
   ornaments:
-    reduced: []
+    reduced:
+    - id: DR1
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 34368
+      - 34704
+      written:
+      - - 34368
+        - 34512
+        - 65
+      - - 34512
+        - 34560
+        - 66
+      - - 34560
+        - 34704
+        - 66
+      played_bar: 23
+      played_at: 3/2
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A2(45) 1/8:F#4(66) 1/4:G#4(68) 3/8:A4(69) 1/2:B3(59) 5/8:A4(69) 3/4:G#4(68) 7/8:B4(71)
+        1:C#4(61) 1:F#4(66) 3/2:F4(65) 15/8:F#4(66) 2:F#4(66) 19/8:C#4(61) 5/2:F#4(66) 21/8:G#4(68) 11/4:A4(69)
+        23/8:G#4(68) 3:A4(69) 25/8:B4(71) 13/4:C5(72) 27/8:A4(69) 7/2:D#4(63) 29/8:E4(64) 15/4:D#4(63) 31/8:E4(64)
+        in this bar (q:pitch, ~ ornamented) -- the written notes in [3/2, 19/8) stand, the ornament a mark (ruling:
+        ornaments)'
+      applied:
+        id: DR1
+        kind: trill
+        played:
+        - F4(65) 34368-34414 v127 s[1, 0]
+        - F#4(66) 34416-34440 v127 s[1, 0]
+        - F4(65) 34440-34464 v127 s[1, 0]
+        - F#4(66) 34464-34488 v127 s[1, 0]
+        - F4(65) 34488-34512 v127 s[1, 0]
+        - F#4(66) 34512-34558 v127 s[1, 0]
+        - F#4(66) 34560-34697 v127 s[1, 0]
+        written:
+        - F4(65) 34368-34512 v127 s[1, 0]
+        - F#4(66) 34512-34560 v127 s[1, 0]
+        - F#4(66) 34560-34704 v127 s[1, 0]
+    - id: DR2
+      op: reduce_ornament
+      kind: trill
+      stream:
+      - 1
+      - 0
+      span:
+      - 52800
+      - 53136
+      written:
+      - - 52800
+        - 52944
+        - 65
+      - - 52944
+        - 52992
+        - 66
+      - - 52992
+        - 53136
+        - 66
+      played_bar: 35
+      played_at: 3/2
+      evidence: 'a trill played out by the sequencer; DCML bach_solo (edition unnamed; ruling R2: a witness, not
+        the authority) writes 0:A2(45) 1/8:F#4(66) 1/4:G#4(68) 3/8:A4(69) 1/2:B3(59) 5/8:A4(69) 3/4:G#4(68) 7/8:B4(71)
+        1:C#4(61) 1:F#4(66) 3/2:F4(65) 15/8:F#4(66) 2:F#4(66) 19/8:C#4(61) 5/2:F#4(66) 21/8:G#4(68) 11/4:A4(69)
+        23/8:G#4(68) 3:A4(69) 25/8:B4(71) 13/4:C5(72) 27/8:A4(69) 7/2:D#4(63) 29/8:E4(64) 15/4:D#4(63) 31/8:E4(64)
+        in this bar (q:pitch, ~ ornamented) -- the written notes in [3/2, 19/8) stand, the ornament a mark (ruling:
+        ornaments)'
+      applied:
+        id: DR2
+        kind: trill
+        played:
+        - F4(65) 52800-52846 v127 s[1, 0]
+        - F#4(66) 52848-52872 v127 s[1, 0]
+        - F4(65) 52872-52896 v127 s[1, 0]
+        - F#4(66) 52896-52920 v127 s[1, 0]
+        - F4(65) 52920-52944 v127 s[1, 0]
+        - F#4(66) 52944-52990 v127 s[1, 0]
+        - F#4(66) 52992-53129 v127 s[1, 0]
+        written:
+        - F4(65) 52800-52944 v127 s[1, 0]
+        - F#4(66) 52944-52992 v127 s[1, 0]
+        - F#4(66) 52992-53136 v127 s[1, 0]
     marks: []
   encoding:
     note: '2 stream(s), 2 corpus actuator(s): stream (1, 0) strands 978 notes; stream (2, 1) strands 204 notes;
@@ -10657,10 +12879,10 @@ movements:
       together); 2 unison twins collapse to one sounding note (the doubling is recorded, not struck twice); 0 same-pitch
       overlaps across streams are cut at the later onset'
     streams_in:
-      track 1 channel 0: 978
+      track 1 channel 0: 970
       track 2 channel 1: 204
-    notes_in: 1182
-    notes_out: 1180
+    notes_in: 1174
+    notes_out: 1172
     unison_twins:
     - tick: 12288
       pitch: A3(57)
@@ -10693,25 +12915,32 @@ movements:
     - label: B
       played_start: 26016
       lag: 18432
-      notes_per_pass: 355
+      notes_per_pass: 351
       committed_start: 13728
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 7
+  - 8
+  - 9
+  - 12
+  - 13
+  - 20
   verdict_before: clean
   key: D major
   resplit_0474: []
   applied_at_split_0461:
   - 'APPLIED AT SPLIT (#0461): source ticks 282624-307200 removed -- the source played A A B A A B'
-  open:
+  open: []
+  dcml_decided:
   - 'bar 23 at 3/2: a trill PLAYED OUT by the sequencer (F#4 / F4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR1), DCML prints no ornament here'
   - 'bar 35 at 3/2: a trill PLAYED OUT by the sequencer (F#4 / F4); no cello edition to reduce it against its written
-    note -- left as played'
+    note -- left as played => reduced to DCML''s written notes (DR2), DCML prints no ornament here'
   identity_fixes:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches D5(74)): NOT flagged where the build reads --
     catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -10806,7 +13035,7 @@ movements:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches B4(71)): NOT flagged where the build reads --
     catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -10893,7 +13122,9 @@ movements:
       notes_per_pass: 242
       committed_start: 18432
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 9
+  - 16
   verdict_before: clean
   key: D major
   resplit_0474: []
@@ -10903,7 +13134,7 @@ movements:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches C5(72)): NOT flagged where the build reads --
     catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -11046,7 +13277,11 @@ movements:
       notes_per_pass: 183
       committed_start: 13056
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 6
+  - 7
+  - 8
+  - 27
   verdict_before: clean
   key: D major
   resplit_0474: []
@@ -11058,7 +13293,7 @@ movements:
     it. Manifest must state it (S5.1: instrument-free facts only)'
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -11145,7 +13380,10 @@ movements:
       notes_per_pass: 183
       committed_start: 6912
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 11
+  - 15
+  - 19
   verdict_before: clean
   key: D major
   resplit_0474: []
@@ -11157,7 +13395,7 @@ movements:
     it. Manifest must state it (S5.1: instrument-free facts only)'
   - data/cadences/bach_finals.json cites this movement by stored movement_id; re-key by catalogue triple before
     the committed-folder roster change moves ids (#0523)
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 - triple:
     catalog: BWV
     number: '1012'
@@ -11265,7 +13503,8 @@ movements:
       notes_per_pass: 379
       committed_start: 33216
       pass2_performance: []
-  expected_disagreements: []
+  expected_disagreements:
+  - 49
   verdict_before: needs-repair
   key: D major
   resplit_0474:
@@ -11280,7 +13519,7 @@ movements:
   - 'five-string instrument (C2 G2 D3 A3 E4; this movement reaches D5(74)): NOT flagged where the build reads --
     catalogue/tWork scoring ''Vc'', every actuator ''cello''; only tools/mine_cello_prelude_register.py hard-codes
     it. Manifest must state it (S5.1: instrument-free facts only)'
-  text_witness: NONE -- no cello edition on disk; text unverified beyond structure
+  text_witness: 'DCML bach_solo (edition unnamed; ruling R2: a witness), every bar compared (dcml_programme.md S5)'
 supersedes:
 - path: E:\Music\midi\Bach\Sonata No.1 for Solo Violin in G_BWV1001 - 1.Adagio.mid
   sha256: dccf72f93ca9c023bedd5dcfefa19f2b12a035ab41a43346ba873d831231a040

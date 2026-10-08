@@ -1,6 +1,6 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
-Status: S0-S4 and S7 BUILT and on master; S5, S6, S8 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
+Status: S0-S5 and S7 BUILT and on master; S8 studied and designed (`scarlatti_genre.md`, build waits on R7); S6 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
 operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
 unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
 of canonical.db"*, *"the idea is to create a sonata genre using scarlatti data"*, *"let's call the genre scarlatti"*,
@@ -178,6 +178,31 @@ stood on, so every played movement keeps its id.
 (its edition is unnamed: a witness, never the authority the NBA is for the violin). Each of the 52 OPEN items gets
 DCML's reading and a decision in `solo_strings_commit.yaml`; four checked today: two confirm the favoured reading, two
 settle undecided ones (1007/1 bar 24 → C3, bar 26 → B3).
+*As built:* `tools/corpus/solo_strings_audit_dcml.py` reads a DCML movement into the violin reader's own
+`ComparatorScore`, and `solo_strings_commit_check --dcml` audits every cello row against it. TEXT AGAINST TEXT: DCML's
+repeat marks are too unreliable to expand by (1009/5 Bourrée I marks one repeat over the whole movement and none at the
+end of A, so `next` plays A B A B against the source's A A B B -- 1,081 disagreeing bars that way, every one from the
+first repeat on), and placing measures by the S1 alignment fails where a lone pickup cannot anchor; the committed cello
+file is FOLDED, i.e. the notated text, so it is compared with DCML in `mc` order on its own bar grid -- 190 disagreeing
+bars before any decision. A cello row's `expect_disagreements` are therefore COMMITTED bars.
+*The decisions (all 52 closed):* a reading DCML shares with the older independent sequence repairs the split (two
+witnesses, P3): 1007/1 bar 26 A♯3 → B3; 1007/6 bars 3/11 E2 → E♭2 (bar 7's E2 stands: split and older sequence agree);
+1007/4 an A2 under the trilled D♯3 (bars 18/26) and G2 on beat 3 (bars 24/32); 1007/5 and 1007/7 a G2 under the trilled
+D3+B3 on the beat; 1007/2 a SEMIQUAVER upbeat with the D2 before the repeat's upbeat a dotted quaver (pickup ½ → ¼, the
+fold's A section from 1440, B from 50592 -- B's start was 96 ticks of silence before its own upbeat). A reading DCML
+shares with the split closes the item (1007/1 bars 12, 20, 24; 1007/2 bars 47 and 36, the latter a trill on E3 whose
+upper note is the split's F♯3; 1007/4 bars 21, 4; 1007/6 bar 19; 1011/1 bar 43). Each played-out trill is reduced to
+DCML's written notes in its span, on the pitches its stream plays, the written note ending where the next played note
+begins, with a `mark` (witness DCML) on pass 1 where DCML prints the ornament -- the operator's ornament ruling, which
+had no edition to apply it against: 35 reductions, 15 marks, every one accepted by the commit tool's own refusals (a
+written pitch the span does not play, or a played one more than a whole tone from a written one, is refused). Where
+no two witnesses agree (1007/2 bar 6) and in every bar no item named, DCML alone reads otherwise and the cello text
+stands (R2): 151 bars, the rows' expected disagreements. Some are DCML's notation, not a reading -- 1012/1 bars 19-29
+an octave above the MIDI throughout, 1011's scordatura -- and are recorded the same way. `solo_strings_commit_check`:
+73/73 with `--dcml`; 17 committed cello files change (manifest regenerated).
+*What it moves:* the cello movements' notes in those 17 files (same ids: the committed root loads first). The
+`cello_preludes` slice reads 1009/1 (bar 86's trill) and 1010/1 (bars 61, 81) and feeds `bowed_prelude/walk_free` --
+S6's ear-gated re-mine, §5.1.
 
 **S6 — rebuild and re-mine.** One main-checkout rebuild carrying S1-S5, certify green, then §5's map in dependency
 order, each live artefact a hard stop: compose a few seeds before/after per affected genre (E012: ≤ 4 pieces), diff
@@ -208,6 +233,10 @@ form (halves, key scheme, the correspondence of the two halves' endings), cadenc
 - **repeats**: A004 forbids rendered repeats until repeat barlines are engraved — Scarlatti's form IS its repeats;
 - **keyboard texture**: melody over figuration/chords; the surface algebra is built and dormant, and `todo.md` ties
   its revival to unshelving the dance family.
+*Study done (2026-10-08), the design written:* `scarlatti_genre.md` -- 68 of 69 two repeated halves, A 40-54% of
+the length; major A closes in V (31/32), minor in v 13, ♭III 10, a half close on V of i 9 (the "i (13)" of §2.4
+settled); the end-aligned rhyme strong in 9, absent in 19 (a lower bound, an early sample); phrases of 4/3/2 bars
+commonest; HC 250 of 809 cadences. Its build stages G1-G4 wait on R7.
 
 ## 5. The re-mine map (from the 2026-10-08 dependency survey)
 

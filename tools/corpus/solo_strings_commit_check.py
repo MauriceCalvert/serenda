@@ -1,7 +1,7 @@
 r"""Validate the committed BWV 1001-1012 sources by re-running the Stage 0 audit against them.
 
     .venv\Scripts\python.exe tools\corpus\solo_strings_commit_check.py --db <canonical.db>
-        --comparator <Bach Violin Dataset scores root> [--out report.json]
+        --comparator <Bach Violin Dataset scores root> [--dcml <DCML bach_solo root>] [--out report.json]
 
 violin_prelude.md S5. For every row of `corpus/sources/bach/_manifest.yaml`:
 
@@ -15,6 +15,11 @@ violin_prelude.md S5. For every row of `corpus/sources/bach/_manifest.yaml`:
    be exactly the manifest's `expected_disagreements` -- the MIDI readings the NBA backs -- plus bars
    the audit excuses as ornaments and bars whose only difference is a unison twin the merge sounded
    once. An unexpected disagreement, or an expected one that no longer disagrees, is a failure.
+5. the CELLO (`--dcml`; dcml_programme.md S5, ruling R2: the DCML score is its comparator, a witness):
+   the committed file -- FOLDED, so the notated text -- against DCML's in notated order
+   (`solo_strings_audit_dcml`: DCML's repeat marks are too unreliable to expand by), bar by bar on the
+   committed file's own grid, under the same rule as 4; a cello row's `expected_disagreements` are
+   therefore COMMITTED bars, the readings the commit table keeps against DCML.
 
 Read-only: the DB is opened read-only, nothing is written but --out. Exit 1 when anything fails.
 """
@@ -27,13 +32,16 @@ import json
 import os
 import sqlite3
 import sys
+from pathlib import Path
 
 import yaml
 
 import solo_strings_audit as audit_tool
 from solo_strings_audit_corpus import Triple, corpus_facts, open_corpus
+from solo_strings_audit_compare import comparator_report
 from solo_strings_audit_midi import BarGrid, SourceNote, locate, read_midi
 from solo_strings_audit_names import at_text
+from solo_strings_audit_dcml import dcml_name, read_dcml_comparator
 from solo_strings_audit_score import read_comparator
 from solo_strings_commit_fold import unfold
 from solo_strings_commit_merge import merge_streams
@@ -79,12 +87,13 @@ def _audit(conn: sqlite3.Connection, plan: MovementPlan, row: dict, unfolded: tu
                              os.path.join(_FOLDER, plan.file), row["committed"]["sha256"], data, plan.metre,
                              unfolded, plan.instrument)
     source = dataclasses.replace(read_midi(data), notes=unfolded)
-    files = audit_tool.comparator_files(audit_tool._TABLE, facts.triple) if comparator else []
+    files = audit_tool.comparator_files(audit_tool._TABLE, facts.triple) if comparator and not _cello(plan) else []
     score = read_comparator([os.path.join(comparator, f) for f in files], files) if files else None
     return audit_tool.audit_source(facts, row["committed"]["sha256"], source, score), grid
 
 
-def check_row(conn: sqlite3.Connection, plan: MovementPlan, row: dict, cello: dict, comparator: str | None) -> dict:
+def check_row(conn: sqlite3.Connection, plan: MovementPlan, row: dict, cello: dict, comparator: str | None,
+              dcml: str | None = None) -> dict:
     with open(os.path.join(_FOLDER, plan.file), "rb") as handle:
         data = handle.read()
     sha_ok = hashlib.sha256(data).hexdigest() == row["committed"]["sha256"]
@@ -104,7 +113,16 @@ def check_row(conn: sqlite3.Connection, plan: MovementPlan, row: dict, cello: di
               "repeats": report["repeats"]["summary"]}
     if report["comparator"] is not None:
         result["comparator"] = _comparator_check(report, row, grid)
+    if _cello(plan) and dcml:
+        score = read_dcml_comparator(Path(dcml), dcml_name(Path(dcml), plan.number, plan.ordinal))
+        result["comparator"] = _comparator_check({"comparator": comparator_report(committed.notes, grid, score)},
+                                                 row, grid)
     return result
+
+
+def _cello(plan: MovementPlan) -> bool:
+    """A cello row: its played source is cut from a whole-suite file."""
+    return "suite" in plan.source
 
 
 def passed(result: dict) -> bool:
@@ -118,6 +136,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Validate the committed BWV 1001-1012 sources (violin_prelude.md S5).")
     parser.add_argument("--db", required=True, help="the canonical corpus DB, opened read-only")
     parser.add_argument("--comparator", default=None, help="the comparator edition's scores root")
+    parser.add_argument("--dcml", default=None, help="the DCML bach_solo corpus root: the cello's comparator")
     parser.add_argument("--table", default=os.path.join(_HERE, "solo_strings_commit.yaml"))
     parser.add_argument("--out", default=None, help="write the JSON report here")
     args = parser.parse_args(argv)
@@ -127,7 +146,7 @@ def main(argv: list[str]) -> int:
     assert set(rows) == {p.file for p in plans}, "the manifest and the commit table name different files"
     cello = {"suites": header["cello"]["suites"], "split_table": os.path.join(_REPO, header["cello"]["split_table"])}
     conn = open_corpus(args.db)
-    results = [check_row(conn, p, rows[p.file], cello, args.comparator) for p in plans]
+    results = [check_row(conn, p, rows[p.file], cello, args.comparator, args.dcml) for p in plans]
     failed = [r["triple"] for r in results if not passed(r)]
     text = json.dumps({"movements": len(results), "failed": failed, "results": results}, indent=1)
     if args.out:

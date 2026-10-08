@@ -67,14 +67,18 @@ fold leaving a repeat, and no copy of a claimed work from another root (violin_p
   repaired to the NBA's dotted 16th + 64th-note triplet (operator ruling 2026-09-23). Every
   repair names the notes it expects, so a repair the source does not match is refused.
 - **Cello** — re-split from the whole-suite files by `cello_suite_split.yaml` (#0461, #0474),
-  with the 1007/2 B1 seam removed. No cello edition is on disk: the disputed bars, and the trills
-  the sequencer plays out, stay as played and are listed OPEN in the manifest.
+  with the 1007/2 B1 seam removed. Its comparator is the DCML score (bach_solo, edition unnamed:
+  a witness, never the authority -- ruling R2, `docs/Tier3_Design/dcml/dcml_programme.md` S5), which
+  decided the 52 bars left open: a reading DCML shares with the older independent sequence repairs
+  the split (1007/1, 1007/2's upbeat, 1007/4-7), one it shares with the split closes the item, and a
+  trill the sequencer plays out is reduced to DCML's written notes. Where DCML alone reads
+  otherwise (151 bars) the cello text stands, and the manifest lists those bars as expected.
 - **Merge** — each movement's streams are one actuator: a unison the text writes in two voices
   sounds once (recorded), a same-pitch overlap is cut at the later onset (recorded).
 - **Ornaments** — the files hold the written notes; the ornaments the text prints are
   `ornaments.marks` in the manifest, over principal notes the file holds (`witness: NBA` where
-  an NBA reader confirmed the sign). No source plays an ornament out that an edition could
-  reduce (the cello's realised trills are open).
+  an NBA reader confirmed the sign; `witness: DCML` on the cello). The cello's played-out trills
+  are reduced to the DCML score's written notes; no violin source plays an ornament out.
 - **Witnesses** — a second witness (an independent sequencing, a Bach arrangement; policy P3) is
   cited by catalogue triple and its file name under `E:\Music\midi\Bach`, never by a stored
   movement id: every build renumbers the ids.
@@ -82,7 +86,7 @@ fold leaving a repeat, and no copy of a claimed work from another root (violin_p
 ## Validation
 
 ```
-.venv\Scripts\python.exe tools\corpus\solo_strings_commit_check.py --db <canonical.db> --comparator d:\downloads\serenda\sources\comparator\bach-violin\scores
+.venv\Scripts\python.exe tools\corpus\solo_strings_commit_check.py --db <canonical.db> --comparator d:\downloads\serenda\sources\comparator\bach-violin\scores --dcml d:\downloads\DCML\bach_solo-main
 ```
 
 re-runs the Stage 0 audit on every committed file: the sha matches the manifest, the fold map
