@@ -219,7 +219,9 @@ toccata lane's). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read liv
 voices: every suite movement reads as 2 actuators, joins the `actuators = 2` strict-two-voice populations and counts
 2 voices in the finals. The answer is not yet known -- a track per notated voice (MuseScore's per-staff layers are
 not contrapuntal voices), or the readers keyed on actuator count refusing a DCML file -- and every actuator-count
-reader moves with it. The `preludes` family and the finals wait on it.
+reader moves with it. The `preludes` family and the finals wait on it. *Measured 2026-10-09:* of the 85 DCML
+movements, the played MIDI already had 2 actuators for 56 (the classification is unchanged for them); 26 had 3 or 4
+and 3 came from 12-actuator files -- those 29 are what S1b decides.
 
 **S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
 Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard
