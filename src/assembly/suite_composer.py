@@ -160,12 +160,17 @@ def compose_suite(
     tempo_bpm: int | None = None,
     humanise_profile: str | None = HUMANISATION_DEFAULT_STYLE,
     trace: bool = True,
+    seeds: tuple[int | None, ...] | None = None,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
     movement is a full compose() in its own subfolder (when output_dir is given),
     at a per-movement seed, scored for the suite's shared consort
     and with its per-movement tempo + brief overrides applied. Returns the ordered
-    movements."""
+    movements. *seeds*, one entry a movement, names a movement's seed outright where an
+    entry is not None (the caller's explicit choice, e.g. a fugue whose salted seed its planner
+    refuses: toccata.md S6o.1); every other movement takes the salted seed."""
+    assert seeds is None or len(seeds) == len(_load_suite_plan(occasion).movements), (
+        f"assembly {occasion!r}: {len(seeds or ())} explicit seeds for its movements -- one entry a movement")
     plan: _SuitePlan = _load_suite_plan(occasion)
     # PARKED suites refuse here, before any movement composes (operator ruling 2026-09-15, #0375).
     assert_movements_composable(genres=tuple(m.genre for m in plan.movements), occasion=occasion,
@@ -178,7 +183,7 @@ def compose_suite(
         brief_dict: dict = {
             "genre": mvt.genre,
             "home_key": home_key,
-            "seed": seed + i * _SEED_MOVEMENT_SALT,
+            "seed": seed + i * _SEED_MOVEMENT_SALT if seeds is None or seeds[i] is None else seeds[i],
             **mvt.overrides,
         }
         # The suite's ONE consort binds every movement (compass clamp + GM programs).

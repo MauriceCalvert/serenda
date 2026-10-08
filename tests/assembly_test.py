@@ -69,6 +69,22 @@ def check_a_suite_mapping_carrying_instrumentation_is_refused(
         suite_composer._load_suite_plan("fixture")
 
 
+def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """toccata.md S6o.1: the toccata, then its fugue, one consort; an explicit seed names a movement's draw outright
+    (a fugue whose salted seed its planner refuses), the other keeps the salt; a seed list of the wrong length is
+    refused before anything composes."""
+    assert all((GENRES_DIR / f"{g}.yaml").is_file() for g in _movement_genres("toccata_fugue"))
+    briefs: list[dict] = []
+    monkeypatch.setattr(suite_composer, "compose", lambda brief_dict, **_kw: briefs.append(brief_dict))
+    compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(None, 1002), trace=False,
+                  humanise_profile=None)
+    assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
+        ("toccata", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
+    with pytest.raises(AssertionError, match="one entry a movement"):
+        compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
+                      humanise_profile=None)
+
+
 def check_every_shipped_suite_loads_its_consort() -> None:
     """CONTROL: the exact-keys refusal keeps every shipped suite loadable, and a mapping's consort is the one its
     data names (read from the suites file, never copied from it)."""

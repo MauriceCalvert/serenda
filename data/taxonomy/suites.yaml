@@ -14,7 +14,7 @@
 # whole set and tunes each movement's performance without editing the shared genre
 # presets. Each movement names a genre preset (data/genres/<movement>.yaml).
 #
-# PARKED (operator ruling 2026-09-15, finding #0375): every suite below names dance presets culled
+# PARKED (operator ruling 2026-09-15, finding #0375): the three DANCE suites below name presets culled
 # at ca21c0b0 (allemande, courante, gavotte, sicilienne, gigue), so compose_suite refuses all three
 # before composing, naming the missing presets. Rebuild a movement list on live presets to un-park it.
 
@@ -48,3 +48,11 @@ suites:
       - {genre: sarabande,  tempo: 100}
       - {genre: sicilienne, tempo: 104, harmonic_rhythm: bar}
       - {genre: gigue,      tempo: 168, harmonic_rhythm: half_bar, seed: 5}
+  # toccata_fugue (toccata.md S6o.1; his "Harpsichord, fugue inside", 2026-10-08): Bach's manualiter form
+  # (BWV 910-916) -- the toccata (free opening, Adagio, its tonic close), then a fugue in its key, ONE work for one
+  # player (tools/toccata_fugue.py joins the two). Each keeps its genre's own tempo and affect.
+  toccata_fugue:
+    consort: harpsichord4_hands
+    movements:
+      - {genre: toccata}
+      - {genre: fugue4}

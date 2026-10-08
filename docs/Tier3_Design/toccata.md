@@ -257,6 +257,9 @@ There are two shapes:
   the name carries over.
 - **Recommendation: B**, designed at T3 against `planner_authority.md`. T1 and T2 do not depend on it:
   each composes a self-contained section.
+- **Superseded at T3 (S6o.1):** the study found no seam for a plan to decide. Bach's Adagios close on the tonic and
+  his fugues open with the subject alone, and ours already does both. So T3a is shape (A), the `toccata_fugue`
+  assembly. (B) stays the route for a half close into the fugue, a subject from the toccata, and one score.
 
 ## 6. Stages
 
@@ -264,7 +267,7 @@ There are two shapes:
 |---|---|---|---|
 | **T1 Opening** | keyboard passaggio + the chord technique: a free line across the keyboard (a scale or broken-chord sweep, S6a) landing by step into the Adagio's opening chords | nothing | a standalone opening of a few bars plus the Adagio's first bars |
 | T2 Adagio (BUILT, S6h) | the rest of the Adagio: free-voiced chords, durezze, recitative runs, its close | T1's chords | the opening and its whole Adagio |
-| T3 First toccata | the chain (S5 B) · FREE → ADAGIO → FUGUE → CLOSE (the 911/914 shape), fugue on `fugue4`/sinfonia | the resweep's promotion | one piece |
+| T3 First toccata | T3a (S6o.1, BUILT): the `toccata_fugue` assembly (shape A) -- FREE → ADAGIO → FUGUE (the 911 shape; the CLOSE after it not yet), fugue on `fugue4`, one player | -- | one piece |
 | T4 | second fugue in triple time on a transformed subject (910/913/915 shape); concerto opening; organ | T3 | — |
 
 **T1's study, before its design:**
@@ -3355,6 +3358,149 @@ body (the `sectional` Form's own seam contract, S6d), not a cell vocabulary.
 - S6l.20's parallels: 20 → 16 over the four bodies.
 - **What remains:** the bass keeps a fast cell's line at only 17-19 of 30-32 strikes. COUNTER's realisation is the
   chordal search's, which is the wall S6n.4 recorded. The counterpoint engine is the lever (S6n.4, his decision).
+
+## 6o. T3: the fugue (study, 2026-10-08)
+
+**His ruling** (2026-10-08), in three steps:
+- *"bach's famous toccata and fugue in d minor is 2 pieces, usually played one after the other"*;
+- then *"i think the confusion is between harpsichord and organ"*;
+- asked which, he chose ***"Harpsichord, fugue inside"***.
+
+So T3 is the manualiter form (910-916): ONE work, free opening, Adagio, then the fugue as its last section, played
+straight through. The two-piece "Toccata and Fugue" (565, 538, 540) is the organ form.
+
+**His choice** (2026-10-08): asked where the intense, intricate counterpoint should come from, he chose *"Add the
+fugue (T3)"* over counterpoint inside the Adagio. Then he asked *"why do you want to join toccata and fugue?"*.
+
+**The study, Bach** (`tools/toccata_measure.py`, S2.2-S2.5):
+- **The fugue is most of the work.** After the Adagio, the 4/4 fugues run 65 (914/4), 88 (910/2) and 143 (911/2)
+  bars, against Adagios of 22-29.
+- **The seam is a tonic close, or none stated:**
+  - 910/1 IAC, 914/3 PAC, 915/1 the one HC;
+  - 911/1 and 913/3 none stated.
+  - The fugue then opens with its subject alone (S2.2).
+- **Three voices, not four.** The fugues sound 4 notes at 0-16% of their onsets, and 3 at 23-69%.
+- **The close after the fugue** is a free line and chords in 3 of 6 works (7-9 bars). 911 and 913 end with the
+  fugue.
+
+**The study, the engine** (a survey of `src/`):
+- `fugue4` and the sinfonia are `ImitativeModel` (`composition_model/imitative.py`). The weave (`weave_realise`)
+  renders them only for an `imitative` brief.
+- No mechanism renders one section of a piece with another Form's engine. The `sectional` Form's realizers take
+  `(spec, grid, scoring, metre)`; a fugue needs a subject pair, entries, episodes and cadences.
+- One piece has one metre and one tempo (`ResolvedBrief.metre`, `FormalPlan.bar_length`). A key journey is supported.
+- `fugue4` draws 30-40 body bars (32-41 in practice), from the `4-4_1bar_bar_3v` subject frame.
+
+**The probe** (`fugue4`, consort `harpsichord4_hands`, one player):
+- Dm/1002 composes: 38 bars, errors 0.
+- D/1004 refuses: the planner rejected the first 8 subjects for that seed.
+
+**The forms T3 can take (his word first):**
+1. **One piece, the chain by assembly (shape A):**
+   - the toccata as now (FREE, then ADAGIO with its tonic close);
+   - then a `fugue4` in the same key and formation, its own tempo, spliced after it;
+   - the fugue then about 60% of the piece.
+   - The seam needs no plan authority, because both sides already do what Bach's do. One `.note`, one render.
+2. **One piece, one plan (shape B, S5):** the `sectional` Form owns a FUGUE span rendered by the weave. This is
+   several sessions of engine surgery: an imitative span inside a non-imitative brief, and a tempo change in one
+   score (S6m).
+3. **Two pieces:** the toccata and a fugue in its key, delivered side by side. No join at all.
+
+**Not addressed by any of them yet:** a second fugue in triple time (T4); the fugue's length (Bach's 65-143 against
+our 32-41); a fugue subject drawn from the toccata's own material.
+
+The organ form (a 565-style pair) comes later, his word.
+
+### 6o.1 T3a: the fugue inside, by assembly (design, 2026-10-08)
+
+**Shape (A), not (B).** S5 recommended one plan (B) because the chain might need the Adagio to close on 5 into the
+fugue. The study refutes the need:
+- Bach's Adagios close on the tonic, or leave the close unstated; 915's half close is the one exception.
+- His fugues open with the subject alone in the tonic.
+- Ours already does both: the toccata ends on its four-part tonic close (S6g), and `fugue4`'s four-part exposition
+  opens with the subject alone.
+
+So no plan has a seam to decide. (B) stays the route for what (A) cannot do: a half close into the fugue, a subject
+drawn from the toccata, one score's engraving.
+
+**The build:**
+1. **`src/assembly/section_join.py`** (pure, tested):
+   - `join_notes(first, second, *, bars)`: the second section's `.note` rows after the first's, offsets moved by
+     the first's length and bars renumbered.
+   - `join_midi(first, second, *, ticks)`: the second's events moved by the first's length in ticks, track by
+     track. Its tempo (and its other track-0 metas) enter at the seam, so each section keeps its own tempo. The
+     Adagio's 62 and the fugue's 93 are Bach's practice: an Adagio and an Allegro, two sections. S6m's recorded
+     ruling is on tempo INSIDE the body; this is between sections.
+   - Refused unless both use the same ticks per beat and track count, and the first ends on a bar line.
+2. **`tools/toccata_fugue.py`** (the CLI), one key and seed:
+   - compose the toccata (genre `toccata`);
+   - compose a `fugue4` in the same key for the same one-player formation (consort `harpsichord4_hands`, tracks in
+     the same order), at the suite's salted seed or `--fugue-seed` outright (a refused seed fails the run, M4);
+   - **under the MACHINE LOCK** (`tools/machine_lock.py run`, his word): a fugue's weave opens a worker pool, and four
+     at once crashed his app;
+   - join the `.note`, `.mid` and `.human.mid`;
+   - run `check_piece_cli` over the joined `.note`, so the seam is checked too;
+   - render the joined `.human.mid` (`reaper_render.py --consort harpsichord4_hands`);
+   - trace both sources and the seam into one `.trace`.
+
+**Prediction** (four pieces, E012: C/1000, D/1004, Dm/1002, Gm/1005):
+- About 64-69 bars each: the toccata's 27-28 and the fugue's 37-42.
+- The fugue is about 60% of the piece: his *"the majority must be intense, intricate counterpoint"* met by Bach's own
+  form.
+- Errors 0 over the joined `.note`.
+- Bob hears the seam as a section break: a full close, then the subject alone. No BLOCKER there.
+- The fugue's own faults are `fugue4`'s known ones (S38, the CS head's step; the last third replaying the opening),
+  not T3's.
+
+**The critique** (one round, one critic: one FATAL, five MAJORs), folded:
+- **F1, FATAL, confirmed:** REAPER reads one tempo (`reaper_render._tempo_bpm`). The first join rendered the fugue at
+  the Adagio's 59: Dm/1002's FLAC lasted 272 s against the 212 s of its two tempos.
+  - *Fold:* the rendered `.human.mid` carries ONE tempo, the fugue's ticks rescaled by its tempo over the toccata's
+    (`join_midi(one_tempo=True)`, S6m.1's flattening).
+  - The grid `.mid` keeps both tempos.
+- **M1:** the humanised toccata releases past its bar line (Dm/1002: ticks 54076-54146 against 53760). *Fold:* the
+  rendered fugue enters after the toccata's last event.
+- **M2:** the seam evidence was overstated. §2.3 reads 911/1 and 913/3 as UNREAD, not open, and 910/1's tonic seam is
+  an IAC where ours is an emphatic final close. *Fold:* the claim now rests on 910/1, 914/3 and 915/1 as read.
+  Bob judges whether our close sounds like a section break or an end. The cadence pass over the two unread seams
+  stays owed (S2.3).
+- **M3:** a new CLI would duplicate `assembly.suite_composer`. *Fold:* the pair is DATA, `toccata_fugue` in
+  `data/taxonomy/suites.yaml` (one consort, the toccata then `fugue4`), composed by `compose_suite`. The tool keeps
+  only the join, the check and the render.
+- **M4:** no seed retry behind his back. *Fold:* the fugue's seed is the suite's (`seed + 1009`). A fugue the planner
+  refuses fails the run, naming it.
+- **M5:** the join refused too little. *Fold:* one tempo per section is asserted, and the second section must start
+  at offset 0, bar 1. The metre is the genres' own (both 4/4 only).
+- **Minor, folded:**
+  - The joined trace is the two traces, labelled, the fugue's bar offset stated.
+  - The checker run over the joined `.note` is a smoke test only: each movement was gated by its own compose.
+  - Engraving one score waits for shape (B).
+- **Minor, not addressed:**
+  - The CLOSE after the fugue, which Bach writes in 3 of 6 works.
+  - Pairing the affects: the toccata draws its own; the fugue is `fugue4`'s Freude at 93.
+
+### 6o.2 The first works, and Bob (2026-10-08)
+
+`output\t3b`, `tools/toccata_fugue.py`. All errors 0, each rendered at about 215 s (the fugue at its own tempo):
+
+| work | fugue seed | Bob | the seam |
+|---|---|---|---|
+| Gm/1005 | 1005 | **no BLOCKER: RELEASED** `toccata_fugue_Gm_1005_t3` | "works" |
+| Dm/1002 | 1002 | BLOCKER b63 (fugue): a stretto minor ninth over B♮, unresolved | "properly made" |
+| Dm/1002 | 1003 | -- (the fugue planner refuses the seed) | -- |
+| Dm/1002 | 1001 | BLOCKER b30-32 (fugue): the exposition a tangle, four voices in an octave and a half | FLAW: no breath |
+| C/1000 | 1000 | BLOCKER b31 (fugue): CS1 and CS2 a third apart share keys | FLAW: "stumbles" |
+| D/1004 | 1006 | BLOCKER b38 (fugue): the tenor on the bass's subject head, then a struck semitone | "works and is clean" |
+
+- **The seam holds** (S6o.1's prediction): no BLOCKER at any join. Two of five reads want a breath before the subject
+  re-strikes the toccata's last note.
+- **Four of five fugues are refused, and in the fugue.** The faults differ, but they share a likely cause: the
+  ONE-PLAYER `fugue4`. `harpsichord4_hands` squeezes four voices into one player's register (Bob: *"two manuals would
+  separate t1 from t0"*). `fugue4.yaml`'s own consort is `harpsichord4_woven`, and the one-harpsichordist fugue4 is
+  recorded dark.
+- *Next:* measure the same fugues on `harpsichord4_woven`.
+- By bars, the work is about half intricate counterpoint (Bob on Dm/1002), against a sedate third before.
+- The fugue is *"busy, not fierce"*: an eighth-note motor where Bach's toccata fugues run 16ths.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
