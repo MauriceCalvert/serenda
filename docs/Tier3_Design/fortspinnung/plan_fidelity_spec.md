@@ -439,7 +439,7 @@ cure lands), an "allow" answer makes it LAWFUL citing this paragraph.
 | R10 | BACH'S WAY | no hard per-turn owner, no every-part tenure guarantee (Bach leaves a part untenured in 3 of 8) |
 | R11 | GIVE IT A JOB | `arc.climax_bar` gets a consumer (the piece's apex placed at it): design work |
 | R12 | REMOVE IT -- BUILT 2026-10-06 | removed from the four woven genres; the plan's exposition label becomes tonic-dominant (journey C-C-G.. -> C-G-G..), the development route unchanged, every screen note byte-identical (the weave already answered at the dominant); Q3 gone; `ResolvedBrief.answer_interval` read by the contract |
-| R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home -- BUILT 2026-10-06 (S27) |
+| R16 | STORE, TOLERANCE | `PartHomes` stored on the plan; a part's median held within a measured tolerance of its home -- BUILT 2026-10-06 (S27); a WALKED body judged outside its episodes, his "b1" 2026-10-08 (S27, last paragraph) |
 | R17 | RE-PLAN | a substitute's pair-derived plan facts are recomputed for it (the form stays) |
 | R19 | THE PLAN'S PART | the stretto is built on `EntrySpec.lead_voice`, or refused -- BUILT 2026-10-06 (S25) |
 | R21 | CONFIRM ALL | rest-pass CLIP on companions, ENTRY_BREATH, DISPLACEMENT, TONAL_ANSWER_FICTA, PACE, BREATH_SHORT (and FREE_REST): LAWFUL, R21 cited (BUILT) |
@@ -1282,6 +1282,15 @@ refusing. The same happens with NO R16 refusal on organ_trio C 11, C 15 and trio
 finished in the baseline census either (their logs: a dozen fast `Unplaceable` refusals, then one subject grinding).
 R16 is correct as built; the walk's cost is the node budget's, and it is the next step (S28): his standing rulings are
 the three-minute rule and "independent search attempts run on the 16 workers".
+
+**A WALKED body is judged outside its episodes** (his "b1", 2026-10-08; `docs/Tier3_Design/toccata/toccata_implement.md`
+D1). With the walking-bass episodes lit (`episode_idiom`), the toccata's fugue Gm/1005 refused all 15 subjects the walk
+reached, each on R16: part 2's whole-body median 62-63 against its window 51-61. Measured on the same subject and
+homes, march against walk, the walk lifts the inner parts' whole-body medians by 3-7 semitones, while outside the
+episodes every part sits within 4 of its centre. Built: `weave_home_median.body_outliers`, the one entry the R16
+refusal (`weave_realise`) and P4 (`weave_fidelity_register`) both call, leaves out the notes attacking inside a planned
+episode (`weave_walk_frame.episode_window`) where the plan's episodes walk. A marched body is judged whole, as before
+(`tests/weave_home_median_test.py`, including the walked body whose entries leave home, still refused).
 
 ## 28. The weave's node budget, measured (2026-10-06, night; the three-minute rule)
 

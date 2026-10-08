@@ -18,8 +18,9 @@ may not import planner/, so both arrive as arguments).
 - **P3 paced material on the pace grid.** Every body note of a paced part whose role is not a full subject (``S``,
   ``Sinv*``) nor a stamp attacks on that part's pace grid; the close is exempt.
 - **P4 drawn-home median (his R16).** Each drawn part's TIME-WEIGHTED body median lies inside its drawn home
-  window (``weave_home_median``, the census's own home measure); outside it is HOME_MEDIAN_OUTSIDE, unlawful -- the
-  weave refuses such a body at source (``weave_realise``).
+  window (``weave_home_median``, the census's own home measure; a walked body judged outside its episodes, his "b1"
+  2026-10-08); outside it is HOME_MEDIAN_OUTSIDE, unlawful -- the weave refuses such a body at source
+  (``weave_realise``).
 """
 from fractions import Fraction
 
@@ -30,7 +31,7 @@ from common.domain_part_homes import PartHomes
 from common.domain_realisation import STAMP_ROLE, SUBJECT_ROLE, BodyNote, EntryOwner, is_full_subject
 from common.domain_realisation_entry import EntryRealisation, LineRealisation
 from weave.weave_complex import WeaveComplex
-from weave.weave_home_median import home_outliers
+from weave.weave_home_median import body_outliers
 from weave.weave_line import WeaveLine, inverted
 from weave.weave_place import min_apex_excursion
 from weave.weave_register import planned_apex
@@ -129,7 +130,7 @@ def home_breaches(inp: FidelityInput, homes: PartHomes) -> list[FidelityBreach |
     """P4 (module docstring): each drawn part's time-weighted body median against its drawn window."""
     return [classify(fact="P4", bar=1, part=part, member=Deviation.HOME_MEDIAN_OUTSIDE, detail=(
                 f"part {part} time-weighted body median {median} outside its home window {window[0]}-{window[1]}"))
-            for part, median, window in home_outliers(notes=inp.notes, homes=homes, end=inp.plan.body_bars * inp.bar)]
+            for part, median, window in body_outliers(notes=inp.notes, plan=inp.plan, homes=homes, bar=inp.bar)]
 
 
 def register_breaches(inp: FidelityInput, *, cx: WeaveComplex, homes: PartHomes) -> list[FidelityBreach]:

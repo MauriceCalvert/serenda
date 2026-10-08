@@ -80,6 +80,10 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
                   humanise_profile=None)
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
         ("toccata", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
+    # toccata_implement.md D1: the fugue's episodes walk in THIS suite only; the toccata carries no walk, and the
+    # genre preset itself keeps the march (its own lane untouched).
+    assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
+    assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
         compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)

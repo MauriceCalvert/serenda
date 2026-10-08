@@ -412,6 +412,76 @@ depends on it. Which goes first is his call (S6, item 1).
   two-voice landings) do not refuse. Delivered for his ear: he approved the texture, but has not heard it in this
   fugue.
 
+**D1, composed (2026-10-08; `output\toccata\d1`, the same seeds and fugue seeds; two stops, recorded).**
+- **Gm/1005 REFUSES** (the registered hard stop): *"weave: no subject in the frame's pool admits its own plan for
+  seed 1005 within 256 substitutions"*. The march found one at draw offset 6. Not retried on another seed (M4; a
+  second compose is a hard stop). The walk's own record names the same wall (S8.13.15: fugue4 seeds 1-3 found no
+  walkable subject). The minor pool is 18 grail rows.
+- **C, D and Dm compose, 0 errors.**
+  - The toccata halves are byte-identical, as predicted.
+  - The fugues move 65.5% of their notes (E011: proves nothing; the ear decides).
+  - C and D keep their subjects; Dm needs another (draw offset 10, against 8).
+
+| metric (S1) | Bach | before (C, D, Dm) | D1 (C, D, Dm) | prediction |
+|---|---|---|---|---|
+| HELD filler | 1-18% | 23, 17, 29% | 16, 7, 9% | under 18%: met |
+| SEQUENCE filler | 6-29% | 0, 2, 0% | 10, 12, 11% | under 6%: WRONG (inside Bach's range) |
+| GGL bars labelled | 11-71% | 0, 1, 0% | 36, 52, 46% (94-97% of it in the gaps) | under 11%: WRONG (inside Bach's range) |
+| filler's commonest value | 16th 6/9 | 16th, 16th, 8th | 8th 51, 66, 49% | the 8th: met |
+| filler share | 61-85% | 70, 74, 79% | 80, 85, 88% | -- |
+| outer-line coverage (generic, top/bottom) | 77-91 / 72-92% | 77/57, 79/64, 52/51% | 72/68, 72/76, 69/69% | -- |
+| SIATEC cover | 18-46% | 63, 45, 59% | 46, 61, 41% | -- |
+| struck chords a bar | median 1.45 | 2.05, 2.24, 2.14 | 2.57, 3.93, 3.14 (4+ notes: 16 in all, against 91) | -- |
+
+**Why SEQUENCE and GGL rose: the surprise, read.** The prediction counted only bar to bar ("the walk changes its run
+every bar"). It missed what happens inside the bar.
+- A walk run plays its half-bar window TWICE in its bar (two laps), and the bass may lap with it (S8.13.3 mode).
+- GGL counts a half-bar period repeated two or more times in both outer lines, and the SEQUENCE label a cell stated
+  three times back to back. Both see the laps.
+- So the walk supplies the within-bar half of Bach's episode. What it cannot supply is a bar restated across bars
+  (D2).
+- The surprise is understood, not tuned. By the one rule it still stops the stage for his word.
+
+**Not yet run:** Bob, and the delivery to his ear. A stop fired first.
+
+**Why Gm/1005 refuses: read, not guessed** (his *"2"*). The method: the fugue composed alone, the walk lit, every
+substitute's reason logged (`output\toccata\d1_diag\log.txt`, `tools/compose.py` on a four-line brief). Of the 256
+draws, 93 are distinct subjects; the rest repeat one already refused.
+- **78 are refused by the weave BEFORE any episode is walked.** No candidate seats the grail ledger's device entries:
+  - the mirror stretto 39;
+  - the inversion 15;
+  - a statement 8;
+  - no gate-clean assembly 17.
+
+  These refusals do not depend on the walk; the march meets them too.
+- **15 reach the walk, and the walk fills every one of their episodes.** No episode is PLAN-EMPTY.
+- **All 15 are then refused by his R16** (`weave_realise.py:126-129`, `home_outliers`). Part 2's body median is 62-63
+  (D4-Eb4), against the home window 51-61 drawn for this seed. It is too high by one or two semitones, every time,
+  for no other part.
+- **The cause is two register authorities that disagree.**
+  - The walk ranks a run node's register against the plan's episode BAND (`weave_ep_nodes._band`, the last rank
+    term).
+  - R16 judges the whole body's median against the part's drawn HOME window (`plan_fidelity_spec.md` S27).
+  - The walk cannot see the window it is then refused by. Its episodes lift the tenor, and with this seed's low tenor
+    window (centre 56) the median crosses the line.
+  - Under the march the dwells stay at their seats, and the subject at draw offset 6 passes.
+- **The remedy, for his word** (none built):
+  - **(a)** the walk reads the drawn home window, so the register it ranks is the register R16 judges. That is one
+    authority: the walk prices a run part's notes outside the home window, in place of or before the band. The walk
+    is lit only in the toccata's fugue, so nothing else moves. The prediction is that Gm/1005 then composes with one
+    of the 15 subjects. The uncertainty: whether a rank alone keeps the median inside, or the window must be a law in
+    pass 2.
+  - **(b)** a tolerance on R16 for walked bodies: his ruling, and the "measured tolerance" S27 names is his to set.
+  - **(c)** accept the refusal and name another seed.
+
+**His word: "b1"** (R16 judges a walked body outside its episodes). Built (`weave_home_median.body_outliers`,
+`plan_fidelity_spec.md` S27). Composed once (`output\toccata\d1b`):
+- **As predicted:** C, D and Dm are byte-identical to their D1 composes. Gm/1005 composes, 0 errors, on the subject
+  the march drew (`prize_Am_1531_334`, draw offset 6), one of the 15 R16 had refused.
+- **Gm/1005's fugue:** HELD 14%, SEQUENCE 3%, GGL 52% of its bars; the filler is 8th-led (57%); 2.51 chords a bar.
+- **No Bob** (his *"no bob, let me audition"*). Rendered and delivered for his ear:
+  `d:\downloads\serenda\toccata_fugue_{C_1000,D_1004,Dm_1002,Gm_1005}_d1\`.
+
 ### E0. The library, measured (read-only)
 
 - **Change:** a tool over the frame's grail rows (34 major, 18 minor). Per row, at home: the onsets where all three
@@ -464,6 +534,75 @@ depends on it. Which goes first is his call (S6, item 1).
 - three voices against four;
 - the last chord spread;
 - the provisional non-911 cuts.
+
+## 4a. His ear on D1, and the audit it forced (2026-10-08)
+
+**His ear on the `_d1` works:** *"much better, subject and cs work well together. one problem, once a section has
+played its first bar, it's perfectly predictable"*; then *"we repeat simply by transposition -- predictable. bach
+changes either the pitches or the rhythm slightly every bar or 2"*; *"a single repeat at the start is permissible
+occasionally. the next bar is a variation, not a simple transposition, of the 1st bar"*; *"bach also inserts little
+excursions to break monotony"*; *"paired_ideas was exactly that"*; *"that was a silly omission, make sure you didn't
+forget others"*.
+
+**Measured: each statement of S or C against the PREVIOUS statement in its line** (`consecutive_variation.py`,
+scratch, over toccata_variation's windows):
+
+| | exact | pitch-varied | rhythm-varied | both |
+|---|---|---|---|---|
+| Bach, nine fugues (252 pairs) | 34% | 41% | 4% | 22% |
+| ours, four fugues (40 pairs) | 50% | 22% | 5% | 22% |
+
+- Two in three of Bach's statements differ from the one before, mostly in pitch with the rhythm kept, by 1-5 places
+  (911: 2).
+- Ours that differ are devices, not the habit: the inversion, and a breath clipping a note.
+- **Bar-to-bar restatement over whole movements** (`predictability.py`, scratch, `toccata_seq_study`'s ruler):
+  - Bach's movements restate the bar before in 0-23% of their bars, nearly always one link and then a change. The
+    only long chains are 910/2's Adagio (11 and 5) and 913/4 (3 and 4). His toccata halves: 0% (910/1, 911/1,
+    913/1, 914/3, 915/1).
+  - Ours: the toccata half 33-41%, in exact chains of 4-6 (S6q copied 910/2, the one outlier, as the whole body);
+    the fugue half 14-23%, chains of 2-4.
+
+**The omission.** `paired_vary.vary` was built the same day, from these counts, for exactly this. S2.B ranked it
+LAST, gated on a measurement, and limited it to middle entries. The audit below reads every rule of the study against
+the plan. Each rule is BUILT (in the engine today), STAGED (a stage of S4 builds it), or MISSED (no stage and not
+named, the omissions).
+
+| study rule | where | status | note |
+|---|---|---|---|
+| each restatement varies from the one before (pitches at the leaps, rhythm kept) | fragments S6.4, S12.3; `paired_vary` | **MISSED** (B1 last, entries only) | his ear's first fault; for S AND the countersubjects, in entries AND episodes |
+| a single exact repeat at the start, occasionally (911's head said twice) | fragments S3.1, S6.3.2 | MISSED | allowed, not required |
+| "little excursions" breaking a sequence | his word | **MISSED, unmeasured** | to be measured on 910/2, 913/4 |
+| the subject a repetition itself (head twice, a sequenced cell) | S6.3.2, S12.1; `paired_ideas` composer | named only (a decision) | `paired_compose` exists |
+| a countersubject LOCKED (913/4, 915/2, 911's companion) or NOT KEPT (910/2, 913/2, 916/3) | S6.3.3, S12.2 | **MISSED** | ours keeps CS1 and CS2 with every entry, the most locked case; nothing lets a fugue drop them |
+| diminution, augmentation (911's middle cell x33, 910/2) | S6.4 | named, not staged | |
+| subject entries carry the modulations; middle entries in pairs or chains (911: 1+1 a key) | keys S3 rules 8, 10, 12 | half: entries open areas (BUILT); pairs MISSED | |
+| episodes MODULATE (45 of 106 key changes come out of an episode, 29 by a three-fold sequence) | keys S3 rule 12 | **MISSED** | every episode of ours is planned in one key (`C -> C`, `G -> G`) |
+| relative first, flat side after, within four fifths | keys S3 rules 2, 3, 5 | STAGED (C1) | |
+| the return late, unannounced | keys S3 rule 14 | BUILT | |
+| episodes: one two-line bar restated 3-4 times, then the whole sequence RETURNS later | S6.3.4, S12.5 | half: the walk (D1); the return MISSED | |
+| filler in the running value, 16ths | filler S7 rule 4 | STAGED (E1 via the draw) | |
+| filler is the ideas' KIND, not their literal cells (5/9) | filler S7 rule 10 | **MISSED** | ours derive literally in 4/4 (the walk's runs are windows of the complex) |
+| filler stands far from a concurrent idea (median 15-19 st) | filler S7 rule 8 | MISSED (unmeasured since D1) | ours 14-26 before D1 |
+| the commonest fragment: a 3-4 note scale run in the running value | S6.3.5 | MISSED | |
+| no chords in the exposition | chords Rule 5 | STAGED (E0/E1) | |
+| cadence arrivals struck (fugue PAC 28/35) | chords Rule 2 | unmeasured on ours | |
+| the last chord spread | chords Rule 8 | named (render) | |
+| the opening's cell as the work's material (the fugue's subject, the slow section's idea) | toccata.md S6p.4 item 3, S6p.1 rule 6 | **MISSED in this plan** | S6q lists it as later |
+| free runs break into the fugue and close it; a CLOSE after the fugue (3/6) | S6p.1 rule 7, S6o | S6q's chain stage | |
+| a slow section of one idea VARIED, not one model copied (S6q's body) | this audit's measurement | **MISSED** | S6q's 16 exact links: S6q's own next step must include it |
+
+**The plan, re-ranked by his ear** (each still keyed to the toccata's fugue or the toccata body alone):
+1. **V, the restatement varied.** Each statement (S, CS1, CS2) is drawn at PLAN time as `vary` of the PREVIOUS
+   statement of that line, chained, at Bach's measured odds. That is about two in three varied, by 1-5 places,
+   rhythm kept; an exact repeat is allowed at the start.
+   - It is carried on the `EntrySpec`, so the harmony (`_entry_lead_degrees`), the weave's candidate stream and the
+     fidelity checks read one line.
+   - It is seated and gated as the inversion is.
+   - Then the walk's runs, windows of the PREVIOUS statements, so episodes vary too.
+   - This is S2.B's B1 widened, on the build critique's terms (M4, M5).
+2. D1 (lit), then E0/E1 and C1 as staged.
+3. **Measured before designed:** the excursions; CS kept or dropped; episodes that modulate; the sequence that
+   returns; filler of the ideas' kind.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
