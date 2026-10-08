@@ -31,6 +31,7 @@ from cadence.finals_surface import closes_a_matching_body, keeps_running
 from cadence.cadence_retrieval import (
     _composable_on_grid,
     _lands,
+    _sounds_through,
     vocabulary,
     _lines_fit,
     _voices_frac,
@@ -218,6 +219,7 @@ def voice_finals(
                 and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lines_fit(lines)
                 and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])
+                and _sounds_through(lines, metre=metre, bars=cand["bars"])
                 and keeps_running(lines, subdivision=subdivision)
                 and (not require_third
                      or _sounds_a_third(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"]))):

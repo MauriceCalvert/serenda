@@ -148,14 +148,15 @@ def check_the_authentic_walk_is_the_plain_walk_less_every_frame_with_no_v_i(mode
     assert gated, f"the gate refuses every {mode} 4/4 frame -- the imitative Form could not close"
 
 
-def check_bwv_1002_and_839_are_walked_past_in_minor_three_four() -> None:
-    """The final the Scarborough partite drew (minor, 3/4, a quaver surface): in the plain walk, never in the
-    authentic one -- and the authentic one is not left empty."""
+def check_bwv_839_is_walked_past_in_minor_three_four() -> None:
+    """Minor, 3/4, a quaver surface, the request the Scarborough partite made: BWV 839 is in the plain walk, never in
+    the authentic one -- and the authentic one is not left empty. BWV 1002, the close it drew, left the pool when the
+    committed solo text became one actuator (dcml_programme.md S6; the extractor reads two or more)."""
     def walk(authentic: bool) -> set[str]:
         return {str(f.bwv) for f in cr.outer_frame_finals(mode="minor", metre=(3, 4), subdivision=Fraction(1, 8),
                                                           variant=0, authentic_frame=authentic, widened=False)}
-    assert "1002" in walk(False)
-    assert "1002" not in walk(True) and walk(True)
+    assert "1002" not in walk(False), "a solo violin movement is one actuator: it closes no two-voice frame"
+    assert walk(True)
     assert "839" in walk(False) and "839" not in walk(True), "BWV 839 holds its dominant under the final"
 
 

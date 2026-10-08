@@ -20,12 +20,13 @@ from common.constants_cadence import CADENCE_TEMPLATES_PATH
 
 # The keyboard's two hands, top to bottom, as the checker gates on them (their one body's union).
 _COMPASSES: tuple[tuple[int, int], ...] = ((29, 89), (29, 89))
-# Invention C/1006 under the parked LS11 plan: its body floor 43 left the drawn final no seat. Drawn on the
-# PLAIN frame it drew then (the invention's authentic frame came later, 2026-09-29): these checks are the walk's
-# mechanics, and `check_the_floor_walk_keeps_the_authentic_frame` below holds the walk to the gate.
+# A C-major two-voice draw whose final (BWV 595) has no seat above a body floor of 43 -- first found as invention
+# C/1006 under the parked LS11 plan, re-pinned to seed 1016 when the finals pool was regenerated (dcml_programme.md
+# S6). Drawn on the PLAIN frame: these checks are the walk's mechanics, and
+# `check_the_floor_walk_keeps_the_authentic_frame` below holds the walk to the gate.
 _REQUEST: FinalCadenceRequest = FinalCadenceRequest(
     local_key="C", metre=(4, 4), voice_count=2, final_family="authentic",
-    running_subdivision=Fraction(1, 16), seed=1006, authentic_frame=False, compasses=_COMPASSES)
+    running_subdivision=Fraction(1, 16), seed=1016, authentic_frame=False, compasses=_COMPASSES)
 
 
 def _drawn():
@@ -41,13 +42,13 @@ def check_a_final_the_floor_admits_is_kept() -> None:
 
 
 def check_a_final_the_floor_rules_out_walks_to_the_next_of_its_span() -> None:
-    """C/1006: the drawn final has no seat above the floor 43; the walk takes the next final of
+    """Seed 1016: the drawn final has no seat above the floor 43; the walk takes the next final of
     the same draw and the same span that has one -- never a squeezed or a longer gesture."""
     drawn = _drawn()
     window = floored_compasses(compasses=_COMPASSES, body_floor=43)
     tonic = key_tonic_pc(key="C")
     assert not seatable_in(final=drawn, tonic_pc=tonic, compasses=window), (
-        "the fixture no longer reproduces C/1006's unseatable final")
+        "the fixture no longer reproduces seed 1016's unseatable final")
     walked = refloor_final(request=_REQUEST, drawn=drawn, body_floor=43)
     assert walked.bwv != drawn.bwv and walked.bars == drawn.bars
     assert seatable_in(final=walked, tonic_pc=tonic, compasses=window)

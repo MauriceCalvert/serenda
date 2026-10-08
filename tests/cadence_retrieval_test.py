@@ -294,6 +294,32 @@ def check_a_final_held_just_over_the_surface_lands() -> None:
     assert cr._lands(_lines2(eighth), metre=(4, 4), subdivision=_SIXTEENTH, bars=2)
 
 
+
+def check_a_close_whose_voices_sound_through_passes() -> None:
+    """POSITIVE: the baseline close has both voices sounding from the window's first bar."""
+    assert cr._sounds_through(_lines2(_entry()), metre=(4, 4), bars=2)
+
+
+def check_a_voice_silent_until_the_last_downbeat_is_refused() -> None:
+    """A treble that first strikes AT the last downbeat (1.0 of a 2-bar 4/4 window) arrives from nowhere onto the
+    closing chord -- the BWV 207/6 ritornello's sparse close (dcml_programme.md S6) -- refused."""
+    late = (((Fraction(1), Fraction(1), 72),), ((Fraction(0), Fraction(2), 48),))
+    assert not cr._sounds_through(late, metre=(4, 4), bars=2)
+
+
+def check_a_voice_entering_just_before_the_last_downbeat_passes() -> None:
+    """The line is STRICT: a pickup one sixteenth before the last downbeat already sounds through."""
+    pickup = (((Fraction(15, 16), Fraction(1, 16), 71), (Fraction(1), Fraction(1), 72)),
+              ((Fraction(0), Fraction(2), 48),))
+    assert cr._sounds_through(pickup, metre=(4, 4), bars=2)
+
+
+def check_a_one_bar_window_always_sounds_through() -> None:
+    """A one-bar window has no earlier bar to sound in: it passes whatever its onsets."""
+    one = (((Fraction(1, 2), Fraction(1, 2), 72),), ((Fraction(0), Fraction(1), 48),))
+    assert cr._sounds_through(one, metre=(4, 4), bars=1)
+
+
 # --- the two-voice PAIR (#0394), falsified ----------------------------------
 
 

@@ -212,8 +212,9 @@ by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, c
 `data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
 slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
 piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
-BLOCKER), the `preludes` slice family and the Bach finals (S1b decided below, each refused at its own gate), the toccata witnesses (the
-toccata lane's). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
+BLOCKER), the `preludes` slice family (S1b decided below, refused at its own gate), the toccata witnesses (the
+toccata lane's). The Bach finals landed after, the same day: recitatives refused at the extractor and a reduced
+close whose voice is silent until its last downbeat refused at the draw (`cadence_retrieval._sounds_through`). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
 `close_shape.yaml` has no compose-time reader.
 **S1b -- decided (2026-10-09): one track per STAFF stays.** The question: a DCML transcription is written one
 track per staff, so a suite movement reads as 2 actuators. Measured against the played MIDI's own actuators over the
@@ -226,10 +227,10 @@ gate -- the re-mined `preludes/register_frame.yaml` lets a lute-low home through
 MIDI 60), and `solo_tacet` loses an admissible seat with it -- so the family stays HELD, now for that measured reason:
 the frame's population must refuse what the DCML staves admit, a register-frame design question. The finals extractor
 now refuses recitatives (`extract_bach_finals.FINAL_SOURCES_SQL`, test `bach_finals_sources_test.py`): BWV 207/5,
-newly metred by S3, was the toccata G/1003 hole. The regenerated finals still give the C-major four-voice running
-closes (fugue4 C/1, toccata C/1002) a sparse close -- the suite closes now count two voices, so the seeded draw lands
-on a thin four-voice entry -- and a sparseness gate on the pool would be a new selection rule nobody has measured; the
-finals JSON stays HELD.
+newly metred by S3, was the toccata G/1003 hole. The regenerated finals first gave the C-major four-voice running
+closes (fugue4 C/1, toccata C/1002) a sparse close: BWV 207/6's ritornello, reduced by register, hands a voice that
+only strikes the closing chord. That is a draw-time gate's to refuse, not the pool's: `_sounds_through` asks every
+reduced line to sound before the window's last downbeat, and the finals landed on it (`data/mined/_readme.md`).
 
 **S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
 Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard

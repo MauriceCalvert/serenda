@@ -452,7 +452,7 @@ of every table is identical, ids included: decoration and Tier 2 read the WORK k
 | `extract_countersubject_io.read_movements` | `_corpus/tonal_answer.yaml` | BWV 883's and 893's fugue degrees, a third up (the mode picks the tonic letter) | re-mined |
 | the same | `_corpus/countersubject_figures.yaml` | nothing: the key only transposes, and a key and its relative major transpose by the same semitones | re-stamped |
 | the same | `_corpus/countersubject_span.yaml` | nothing (measured) | left on its 2026-08-03 stamp, a #0523 hard stop for other reasons |
-| `extract_bach_finals.FINAL_SOURCES_SQL` | `data/cadences/bach_finals.json` | 5 finals ADDED (879/2, 881/2, 883/2, 893/1, 893/2 gain a key, or now arrive on it); no entry changes | NOT regenerated: read at compose time, so its owner's ear-gated act |
+| `extract_bach_finals.FINAL_SOURCES_SQL` | `data/cadences/bach_finals.json` | 5 finals ADDED (879/2, 881/2, 883/2, 893/1, 893/2 gain a key, or now arrive on it); no entry changes | regenerated 2026-10-09 with the DCML re-mine (§ *The 2026-10-09 re-mine*) |
 | `sample_read_canonical.load_meta` | `corpus/samples/bach/*.note` (gitignored) | 9 headers' `inferpitch` / `infermode` | regenerated with the swap |
 
 The analysis pipeline reads a home key through `corpus_key.stated_key`, i.e. the work key, so the
@@ -500,6 +500,16 @@ unchanged, measured). Pieces: the bowed preludes and the toccata 0% moved; inven
 moves came from the held `entry_spacing`); fugue4 C/1 41%, trio sonata Gm/1002 71%, praeludium G/1002 79%,
 prelude Am/1004 64%, every one checker-error-free and passed by Bob.
 
+**Landed after, the same day: `data/cadences/bach_finals*.json`** (458 finals, from 405). The extractor refuses
+a movement titled a recitative (BWV 207/5, newly metred by S3, was toccata G/1003's hole), and the solo BWV
+1001-1012 movements left the pool -- their committed text is one actuator and the extractor reads two or more. The
+sparse closes the regenerated pool first gave the C-major four-voice running pieces (BWV 207/6's ritornello: three
+treble notes over one held bass) are refused at the draw by `cadence_retrieval._sounds_through`: every reduced line
+must sound before the window's last downbeat, as `_lines_fit` asks of a close. Pieces: toccata C/1002 restored,
+toccata Dm/1000's one checker error gone; the moved endings (fugue4 C/1, trio sonata Gm/1002, praeludium G/1002,
+prelude Am/1004, only their last bars) passed by Bob, no BLOCKER; the bowed preludes unmoved. Four tests pinned to
+the old pool's contents re-pinned on the new one (`final_coverage`, `final_floor_walk`, `finals_clausula`).
+
 **Held on their stamps, each with its cause (owed):**
 - `inventions/entry_spacing.yaml` -- its re-mine moves the station shares (exposition 0.137 -> 0.198, return
   0.209 -> 0.25, S4's key areas) and with them the woven development: fugue4 seed 2 can no longer seat a
@@ -510,9 +520,6 @@ prelude Am/1004 64%, every one checker-error-free and passed by Bob.
   track per staff, measured: the played sources' own convention) and refused by its own gate: the re-mined
   `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`) and costs `solo_tacet` an
   admissible seat. The frame's population must refuse what DCML's staves admit -- a register-frame design question.
-- `data/cadences/bach_finals*.json` -- the extractor now refuses recitatives (BWV 207/5 was toccata G/1003's hole),
-  but the regenerated pool still gives the C-major four-voice running closes (fugue4 C/1, toccata C/1002) a sparse
-  close: the suite closes count two voices now, and the seeded draw lands on a thin four-voice entry.
 - `_corpus/half_bar_clock.yaml` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
   parts") -- the toccata lane's, already failing G/1001 before any re-mine.
 - **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell

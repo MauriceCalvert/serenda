@@ -53,16 +53,16 @@ def check_a_metre_with_no_final_is_not_drawable() -> None:
 
 
 def check_a_real_minor_gap_is_not_drawable() -> None:
-    """REJECT, the mode asymmetry the metre draw exists to see: Bach's 9/8 closes after a 16th body
+    """REJECT, the mode asymmetry the metre draw exists to see: Bach's 6/4 closes after a 16th body
     that the draw can stamp are major; there is no minor one at two voices."""
-    assert final_drawable(mode="major", metre=(9, 8), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
-    assert not final_drawable(mode="minor", metre=(9, 8), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
+    assert final_drawable(mode="major", metre=(6, 4), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
+    assert not final_drawable(mode="minor", metre=(6, 4), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
 
 
 def check_voice_count_narrows_the_closes() -> None:
-    """REJECT, the voice-count asymmetry: minor 2/4 closes at two voices, not at three."""
-    assert final_drawable(mode="minor", metre=(2, 4), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
-    assert not final_drawable(mode="minor", metre=(2, 4), subdivision=_SIXTEENTH, voice_count=3, authentic_frame=False)
+    """REJECT, the voice-count asymmetry: minor 2/2 closes at two voices, not at three."""
+    assert final_drawable(mode="minor", metre=(2, 2), subdivision=_SIXTEENTH, voice_count=2, authentic_frame=False)
+    assert not final_drawable(mode="minor", metre=(2, 2), subdivision=_SIXTEENTH, voice_count=3, authentic_frame=False)
 
 
 def check_the_seed_34_crash_request_is_now_drawable() -> None:

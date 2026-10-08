@@ -24,7 +24,8 @@ into notes. Policy is data: the templates live in `data/cadences/templates.yaml`
   `data/cadences/bach_finals.json` -- and, where a slice's natives cannot vary its close, the re-barred
   compound closes beside it (`bach_finals_rebarred.json`, his ruling (a1)).
 - `cadence_retrieval_voices.py` — the three-or-more-voice walk (`voice_finals`), reducing Bach's
-  richer closes to the piece's voice count.
+  richer closes to the piece's voice count; a reduced line silent until the last downbeat is refused
+  (`cadence_retrieval._sounds_through`).
 - `cadence_line_sources.py` — the close's LINE-SOURCE rows (`data/cadences/line_sources.yaml`, S1.0 C15):
   which row draws a close of N lines (the landing frame at two, the actuator voices at three and four)
   and the seat convention and body-floor walk its consumers read; `row_source` reads a drawn final's row
