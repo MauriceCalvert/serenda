@@ -1530,6 +1530,96 @@ this subject), a surprise, a second compose.
   accepted at draw 1); the weave walked to a substitute subject, as woven fugues do. Delivered:
   `d:\downloads\serenda\toccata_work_D_1004_c\`.
 
+## 4h. The struck support's walk may skip a third (2026-10-09; the open item of S4e and S4g.2, and DCML S6's handoff)
+
+**The handoff** (the DCML programme, `data/mined/_readme.md` § *The 2026-10-09 re-mine*): three toccata-read tables are
+held for this lane -- `_corpus/half_bar_clock.yaml` (its re-mine sends Gm/1005 into the support search's assertion,
+*"support BWV 911/1: no inner parts"*, which already fails G/1001 on today's tables), `toccata/` t1, t2, seq (t2's
+BWV 911 tour moves, v 7 -> 11 bars, pinned by `toccata_body_test`), and `data/cadences/bach_finals*.json` (a sparse
+four-voice close on C/1002). The support search's refusal is the cause they share with this lane's open item, now on
+FOUR seeds: D/1006 (its opening, S4g.2), D minor/1002 (S4e), G/1001, Gm/1005 under the re-mined clock.
+
+**Measured** (the refused request captured and searched EXHAUSTIVELY -- the same ranking and hard checks, no `BRANCH`
+cut, no budget): **no hard-legal support exists** for D/1006, G/1001 or D minor/1002, so the cut is not the cause. In
+every case each passing prefix forces the WALKING part onto ONE pitch at the strike before the dead one, and from
+there no tone of the next chord lies a walk away:
+- D/1006 (910/1's row, two quarters a half bar): D-F#-A to C#-E-G shares no tone, so the walk of two steps lands the
+  tenor A3 -> C#4; over B minor next, two steps from C#4 reach A3, C#4, E4 -- none in the chord;
+- G/1001 (911/1's row, four eighths a half bar) and D minor/1002 (910/1's) the same: the walker forced (B2; E3), the
+  next chord no even number of steps away.
+**The cause** is the step-only walk (S6f.2): every move a step, so a walk of `n` moves reaches only heads `n` or fewer
+steps away of the same parity. S6f.5 met it on Am/1008 and set the seed aside after a re-strike cure moved every row.
+
+**The corpus** (`canonical.db`, the rows' own bars): Bach's walking support part steps, and skips A THIRD BETWEEN TWO
+TONES OF ITS CHORD -- 911/1 b5, the tenor G3 F3 E-flat3 F3 D3 E-flat3 E3 F3 A-flat3 (F3-A-flat3 inside the diminished
+seventh); 910/1 b22, the quarters B3-G#3. Such a skip lands no non-chord tone: the ruling S6f.2 implements (S8.13.17:
+beat consonance and passing-tone treatment hard) holds, so step-only refuses legal music.
+
+**The fix, at the source** (`realizer.support_walk_skips`, new; `planner.support_inner.walk`;
+`planner.support_inner_rank`, the ranking split out at the M008 gate; `planner.support_inner_search`):
+1. A walk may skip a third ONCE a slot, between two tones of the slot's chord (the arrival may be the next head);
+   every other move a step, so every non-chord tone stays passing or neighbour. Its unit is added to the price.
+2. **The skip is the last preference.** A support is planned by steps alone wherever it can be, exactly as before;
+   only a support no step-only walk can plan is searched again with the skip allowed. There a step path wins each slot
+   where one passes, and at each strike the head sets reached by steps are exhausted before those reached only with
+   the skip. *Measured first, and why:* a flat one-unit cost instead moved all four baseline toccatas' 911/1 openings
+   (C/1000 12 %, Gm/1005 9 %, D/1004 19 %, D minor/1009 5 % of notes), his *"excellent"* arioso2 among them -- S6f.5's
+   warning (*"any cure must leave the 911 rows' tenor untouched"*) measured again.
+
+**Prediction** (toccata MOVEMENTS, before = master and after, composed at once): the four baselines (C/1000 and
+Gm/1005 arioso, D/1004 chordal, D minor/1009 sequence) BYTE-IDENTICAL; D/1006 chordal, G/1001 (`toccata_fugue`'s
+toccata) and D minor/1002 imitation COMPOSE, their supports planned in the second pass with a skip at the strike that
+was dead, errors 0. **Hard stops:** a baseline moving; a refusal at the RUNNER (S6f.5's follow-on); a surprise.
+
+**Composed** (toccata movements, `harpsichord4_hands`, before and after at once): **as predicted.** The four baselines
+byte-identical to master; D/1006 chordal (15 warnings), G/1001 (41) and D minor/1002 imitation (11) compose with 0
+errors and no refusal anywhere downstream. D/1006's walking tenor at b5: A3 F#3 | E3 G3 -> F#3 over B minor -- a third
+inside D major, a third inside C#-E-G, once a slot, every other move a step. Tests: `tests/toccata_walk_skip_test.py`
+(the step walk refuses the parity, the skip a third between chord tones, a skip onto a non-chord tone refused, one skip
+a slot, a support that plans by steps takes none, the miniature dead strike refused without the skip and planned with
+it). Gm/1005 under the re-mined `half_bar_clock` is not composed here: that table is mined over the preludes slice's
+break grammar, which the DCML programme holds for the prelude lane's register-frame question; the DCML session re-tests
+it.
+
+### 4h.1 The toccata tables re-mined (t1, t2, seq; DCML S6's handoff, item 2)
+
+`tools/mine_toccata_{openings,adagios,sequences}.py --db canonical.db` (the S1-S5 corpus): **t1 and seq change their
+stamps only. t2's Adagio-body key areas move** (S4's key areas): BWV 911/1 i8 III3 v7 i4 -> i8 III3 **v11** (the body
+ends in the dominant; `sectional_body.body_areas` appends the home area its close is in, `_HOME_BARS`); BWV 913/3
+i1 III2 i1 bVI3 i2 iv2 i7 -> iv2 i2 bVI4 i1 iv3 i6; BWV 910/1 VII 2 -> 3, i 11 -> 10; 915/2 and 916/2 unchanged.
+`tests/toccata_body_test.py` re-pins 911's tour.
+
+**Prediction** (the E012 four, the toccata movements, against the tree with S4h's walk and the old tables): C/1000
+arioso (913/3) and D/1004 chordal (910/1) MOVE from their bodies, errors 0; Gm/1005 arioso (916/2) and D minor/1009
+sequence (one tonic area of 17 bars: the tour is not read) byte-identical.
+
+**Composed:** Gm/1005 and D minor/1009 byte-identical; D/1004 moves from b12 only (its body's F#m area now 3 bars, 45 %
+of notes), errors 0; **C/1000 a surprise: 76 % of notes, from b2** -- the sweep's bar 2 and the opening (b4-7) too.
+Understood: the body's first area is now F where it was A minor, and the toccata's harmony is planned over the whole
+journey -- the opening's phrase now heads into F (*"seam bar 7 C -> F"*), so its bar 2 is iii where it was ii and the
+opening's support plans toward the new seam. A data change cascading through a global plan, not a defect; errors 0.
+
+**Bob** (blind, spot-checked for risk: the two re-mine moves and the new skip gesture; graded per `workflow/bob.md`):
+- **C/1000 (re-mined): 0 BLOCKERS.** *"Competent and playable"*; its FLAWs are the arioso's own -- the one falling sigh
+  traded bar by bar with no cadence through b8-23, V-IV twice, the inner parts never leading, voice-order dips.
+- **D/1004 (re-mined): 0 BLOCKERS.** *"A competent, playable D-major harpsichord toccata"*; FLAWs: the second climb
+  re-walks the first (b19-22 against b12-16), the inner parts filler, a few struck-held keys and passing fifths.
+- **D/1006 (S4h's skip): 0 BLOCKERS.** *"Competent keyboard writing in the small"*; FLAWs: the body recycles its cells
+  into the same cadence, the inner parts never lead, local parallels and crossings. Nothing named at the walk (b5-8).
+Recurring FLAW across all three: the inner parts never lead -- the support's role (S6e: the inner parts hold and walk),
+logged, not this change's. Released for his ear.
+
+**Delivered** (whole works, `--fugue-consort harpsichord4_woven`, composed at once, errors 0 each, rendered):
+`d:\downloads\serenda\toccata_arioso_fugue_C_1000_h\` (the re-mined arioso, fugue seed 1000 from b28),
+`toccata_work_D_1004_h\` (the re-mined fast body, fugue 2006 from b28), `toccata_work_D_1006_h\` (the work S4g.2's
+audition could not compose: its opening now plans with the skip; fugue 2011 from b23).
+
+**The handoff's third item, not taken here:** `data/cadences/bach_finals*.json` is the close engine's, shared by fugue4
+C/1 and toccata C/1002. The DCML programme landed it meanwhile (`21366d7ef`: recitatives refused, a reduced close whose
+voice sounds only from the last downbeat refused at the draw; C/1002 restored, four moved endings Bob-passed). The three
+works above were composed on the tree before it landed, so their closes are the old pool's; their supports and bodies
+are this section's. The gate tests pass on the rebased tree.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

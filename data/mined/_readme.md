@@ -521,11 +521,15 @@ the old pool's contents re-pinned on the new one (`final_coverage`, `final_floor
   `preludes/register_frame.yaml` lets a lute-low home through (`register_frame_test`) and costs `solo_tacet` an
   admissible seat. The frame's population must refuse what DCML's staves admit -- a register-frame design question.
 - `_corpus/half_bar_clock.yaml` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
-  parts") -- the toccata lane's, already failing G/1001 before any re-mine.
+  parts") -- the toccata lane's, already failing G/1001 before any re-mine. **The search's dead end is fixed at its
+  cause** (`docs/Tier3_Design/toccata/toccata_implement.md` S4h, 2026-10-09: the walking part may skip a third between
+  tones of its chord, Bach's, as the last preference; G/1001, D/1006 and D minor/1002 now plan, every support that
+  planned before byte-identical); Gm/1005 under the re-mined clock is still to be re-tested with the slice's chain.
 - **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell
   pool, has drifted from the vocabulary it was promoted from: 30 of its 37 cells are not rows of today's staged
   `preludes/cell_vocabulary.yaml` (2026-08-03 pool, 2026-09-29 slice), and `prelude_cell_pool_test` fails on master
   for it. Re-promoting it moves every prelude and praeludium: the prelude lane's, ear-gated.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
-  owner re-mines.
+  owner re-mines. **Re-mined by the toccata lane** (`toccata_implement.md` S4h.1, 2026-10-09): t1 and seq stamps only;
+  t2's 911, 913/3 and 910/1 tours moved, the moved pieces gated as that section records.
 

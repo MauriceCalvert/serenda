@@ -2,12 +2,12 @@ corpus_stamp:
   schema: canonical
   db_label: canonical.db
   derivations:
-  - decorate@2.0.0@2026-10-08T11:45:41
-  - inputs@1.1.0@2026-10-08T11:45:41
-  - load@2.0.0@2026-10-08T11:45:41
-  - pin@2.1.0@2026-10-08T11:45:41
-  - quantise@2.0.0@2026-10-08T11:45:41
-  - select@2.1.0@2026-10-08T11:45:41
+  - decorate@2.1.0@2026-10-08T23:23:47
+  - inputs@1.1.0@2026-10-08T23:23:47
+  - load@2.4.0@2026-10-08T23:23:47
+  - pin@2.2.0@2026-10-08T23:23:47
+  - quantise@2.0.0@2026-10-08T23:23:47
+  - select@2.2.0@2026-10-08T23:23:47
 schema: witnesses
 slice: toccata_sequences
 tool: tools/mine_toccata_sequences.py

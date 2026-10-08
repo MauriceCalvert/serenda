@@ -1412,7 +1412,9 @@ beats 2 and 4 ("an oom-pah, not a line").
 - **The same cause** gave D/1004's rubs (FLAWs there).
 - **The fix, at the source:** every move of the walk is a step (`support_inner.walk`), so a non-chord tone is always a
   passing or neighbour note. This follows his walking-bass ruling (S8.13.17): beat consonance and passing-tone
-  treatment stay hard.
+  treatment stay hard. *(2026-10-09, `toccata_implement.md` S4h: a support no step-only walk can plan may skip a third
+  once a slot between two tones of its chord -- Bach's, and inside the same ruling; every step-plannable support is
+  unchanged.)*
 
 **Logged, not chased (single-seed FLAWs, ruling c):** the tenor shadowing the runner in octaves (Am/1008 b7, b9),
 and the static bars 9-10 of Am/1008.

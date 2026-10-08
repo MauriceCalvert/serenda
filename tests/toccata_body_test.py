@@ -122,10 +122,11 @@ def check_areas_too_short_for_a_phrase_are_refused() -> None:
 
 
 def check_the_areas_keep_bachs_order_and_bars() -> None:
-    """911 tours i III v and comes home; in C minor that is Cm Eb Gm Cm, its own bars."""
+    """911 tours i III v, its own bars, and its body ENDS in v (the 2026-10-09 re-mine's key areas, DCML S4): in C minor
+    that is Cm Eb Gm, and the body gains the appended home area its close is in."""
     areas = body_areas(row=_row("BWV 911/1"), home="Cm", start_bar=9)
-    assert [(a.key, a.bars) for a in areas] == [("Cm", 8), ("Eb", 3), ("Gm", 7), ("Cm", 4)]
-    assert body_journey(areas=areas, home="Cm") == [(1, "Cm"), (17, "Eb"), (20, "Gm"), (27, "Cm")]
+    assert [(a.key, a.bars) for a in areas] == [("Cm", 8), ("Eb", 3), ("Gm", 11), ("Cm", 3)]
+    assert body_journey(areas=areas, home="Cm") == [(1, "Cm"), (17, "Eb"), (20, "Gm"), (31, "Cm")]
 
 
 def check_a_body_ending_away_gains_a_home_area() -> None:

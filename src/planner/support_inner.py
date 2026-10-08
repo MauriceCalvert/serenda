@@ -18,10 +18,12 @@ The highest parts HOLD their heads: a common tone across a strike is tied inside
 (915's pedal, re-struck every bar). The LOWEST inner part WALKS (911's tenor): one note every inner value, by step
 through the slot's scale from its head into the next head, turning where it has notes to spare (`scale_ways`, the
 runner's path rule), the next head about `n // 2 + 1` steps away for `n` values a slot. Every move of a walk is a
-STEP, so its non-chord tones are passing or neighbour notes entered and left by step (S6f.2: his walking-bass ruling
-keeps beat consonance and passing-tone treatment hard; a skip put an unresolved F against a held E, Bob's BLOCKER on
+STEP, or -- in a support no step-only walk can plan -- once a slot a SKIP OF A THIRD between two tones of its chord
+(Bach's, `realizer.support_walk_skips`, S4h), so
+its non-chord tones are passing or neighbour notes entered and left by step (S6f.2: his walking-bass ruling keeps beat
+consonance and passing-tone treatment hard; a skip off the chord put an unresolved F against a held E, Bob's BLOCKER on
 Am/1008). A walk never restates its previous slot's notes (a literal repeat, an ERROR); a passing note on a raised
-natural or outside the parts around it costs one.
+natural or outside the parts around it costs one, and so does the skip.
 """
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ from common.domain_support import Strike
 from playability.playability_hand_reach import ReachBody
 from realizer.line_steps import pos_sounding, sounding
 from realizer.support_paths import scale_ways
+from realizer.support_walk_skips import skip_paths
 from register.skeleton import PosMidi, key_pos_midi
 from theory.metre import beat_length
 
@@ -107,11 +110,12 @@ def head_cost(r: InnerRequest, *, k: int, h: tuple[int, ...], prev: tuple[int, .
 
 
 def walk(r: InnerRequest, *, k: int, head: int, nxt: int | None, below: int, above: int,
-         before: tuple[int, ...]) -> tuple[Walk, int] | None:
+         before: tuple[int, ...], skip: bool = False) -> tuple[Walk, int] | None:
     """The walking part's notes over strike *k* and their cost: one every inner value from *head* into *nxt*
     (`scale_ways`), the cheapest path (a passing note on a raised natural, or outside *below*..*above*, costs one) that
-    does not restate *before* (the previous slot's pitches: a literal repeat); None where every path does. The span's
-    last strike, or a slot shorter than two values, holds its head."""
+    does not restate *before* (the previous slot's pitches: a literal repeat); None where every path does. With *skip*
+    (the search's second pass, S4h) a path may skip a third once between tones of the chord, where no step path
+    passes. The span's last strike, or a slot shorter than two values, holds its head."""
     s: Strike = r.strikes[k]
     n: int = int(s.duration / r.value)
     if nxt is None or n < 2:
@@ -119,18 +123,21 @@ def walk(r: InnerRequest, *, k: int, head: int, nxt: int | None, below: int, abo
     pm: PosMidi = key_pos_midi(key=r.key)
     slot: HarmonicSlot = r.slots[k]
     p0, p1 = pos_sounding(pm=pm, slot=slot, midi=head), pos_sounding(pm=pm, slot=r.slots[k + 1], midi=nxt)
-    best: tuple[int, tuple[int, ...]] | None = None
-    for path in scale_ways(pm=pm, slot=slot, start=p0, target=p1, n=n + 1):
-        if any(abs(b - a) != 1 for a, b in zip(path, path[1:])):
-            continue                            # a skip lands a non-chord tone on a beat, unresolved (S6f.2)
+    best: tuple[int, int, tuple[int, ...]] | None = None
+    # The step paths, in their own order, then the paths with one consonant skip (S4h): a step path wins wherever one
+    # passes, the skip's unit added to the price it is sold at.
+    for path, skips in [(p, 0) for p in scale_ways(pm=pm, slot=slot, start=p0, target=p1, n=n + 1)] + [
+            (p, 1) for p in (skip_paths(pm=pm, slot=slot, start=p0, target=p1, n=n + 1) if skip else ())]:
+        if not skips and any(abs(b - a) != 1 for a, b in zip(path, path[1:])):
+            continue                            # a skip off the chord lands a non-chord tone on a beat (S6f.2)
         pitches: tuple[int, ...] = tuple(sounding(pos=q, pm=pm, slot=slot) for q in path[:-1])
-        price: int = sum(1 for q in path[1:-1] if sounding(pos=q, pm=pm, slot=slot) != pm(q)) + sum(
+        price: int = skips + sum(1 for q in path[1:-1] if sounding(pos=q, pm=pm, slot=slot) != pm(q)) + sum(
             1 for p in pitches[1:] if not below < p < above)
-        if pitches != before and (best is None or price < best[0]):
-            best = (price, pitches)
+        if pitches != before and (best is None or (skips, price) < best[:2]):
+            best = (skips, price, pitches)
     if best is None:
         return None
-    return [(s.onset + i * r.value, r.value, p) for i, p in enumerate(best[1])], best[0]
+    return [(s.onset + i * r.value, r.value, p) for i, p in enumerate(best[2])], best[1]
 
 
 def want(r: InnerRequest, *, k: int) -> int:
