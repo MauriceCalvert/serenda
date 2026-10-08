@@ -76,7 +76,7 @@ left as specified.
 - **Deleted.** `development_walk.tile_development`, `pile_seats`, `blocks_fit` and
   `_rotate_panel_off_far_point`; `development_tiler._devices_per_segment`, `_admits` and
   `_fill`; `development_placer._blocks`. `development_walk` keeps `draw_walk`, `has_ground`,
-  `exchange_panels`, `tileable_bars`, `affordable_devices` and `WALK_ATTEMPTS_MAX = 64`;
+  `exchange_panels`, `tileable_bars`, `affordable_devices` and `WALK_ATTEMPTS_MAX = 64` (since S4g.2 in `common/constants_form.py`, shared with the key journey's conditioned arrival draw);
   `development_tiler` keeps `segments_of` and `ground_of`.
 - **The conditioned draw** is `development_draw.draw_development(*, brief, entry_bars,
   key_journey, dev_start, recap_bar, ledger, cadence_bars) -> DevelopmentDraw` (§4.5's

@@ -48,8 +48,12 @@ Calls sub-planners in this fixed order:
    plus the carried interior cadence's bars since `d57a6b338` (#0490) —
    and the fourth from the PAIR: the far point's area also holds the
    pile its exhibition ledger owes there (the O3 fix, 2026-09-23;
-   `composition_model/imitative_reservation.py`). `_resolve_body_length`
-   floors the body by the same bounds (`minimum_body_bars(brief, pair)`).
+   `composition_model/imitative_reservation.py`). A fifth,
+   `any_area_extra_bars`, conditions the draw rather than the clamp: SOME
+   area must hold the walk's shortest sequence panel past its own bound,
+   the jitter drawn again on its stream until one does (toccata_implement.md
+   S4g.2). `_resolve_body_length` floors the body by the same bounds
+   (`minimum_body_bars(brief, pair)`).
 3. `arc = arc_planner.plan_arc(total_bars, tension_curve, scoring)`
 4. `cadences = cadence_planner.plan_cadences(key_journey, arc, total_bars, brief.metre, scoring, templates_path, brief.inversion_distances[0])`
 5. `entries, ledger = entry_planner.plan_entries(key_journey, cadences, arc, pair, voice_count, total_bars, scoring, development, ledger, ...)`

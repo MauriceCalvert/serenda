@@ -39,6 +39,10 @@ from device_schedule.device_schedule_grammar_load import ScheduleGrammar
 _MINED: Path = _ROOT / "data" / "mined"
 _TABLE: str = "panel_layout.yaml"
 
+# The SEQUENCE panels: the spread's home-area transition (fact 3) and the panel the journey reserves
+# one area's room for (`shortest_sequence_panel`, S4g.2).
+SEQUENCE_DEVICES: frozenset[str] = frozenset({"D.sequence.down", "D.sequence.up"})
+
 
 @dataclass(frozen=True)
 class PanelCorpus:
@@ -108,6 +112,16 @@ def load_panel_corpus(
             f"{grammar.span_bars.get(device)} -- the two artefacts describe one population, so "
             f"re-mine both from the same corpus build; never override either")
     return corpus
+
+
+def shortest_sequence_panel(*, corpus: PanelCorpus, entry_bars: int, floor: int) -> int:
+    """The bars of the SHORTEST sequence panel `draw_panel_bars` can draw: its departing statement
+    plus the shortest mined sequence run at or above *floor* -- 0 when the slice mines no
+    sequence (a walk that never sequences reserves no room for one). The inventions: 1 + 3."""
+    runs: list[int] = [
+        n for device in sorted(SEQUENCE_DEVICES & set(corpus.span_runs))
+        for n in corpus.span_runs[device] if n >= floor]
+    return entry_bars + min(runs) if runs else 0
 
 
 def draw_panel_bars(

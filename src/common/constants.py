@@ -115,6 +115,7 @@ from common.constants_form import (
     SEED_FORM_METRE_SALT,
     SEED_SUBJECT_LENGTH_SALT,
     SEED_FORM_VARIES_EXORDIUM,
+    WALK_ATTEMPTS_MAX,
     WEAVE_LINE_COUNT,
 )
 

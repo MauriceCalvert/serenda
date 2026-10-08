@@ -20,17 +20,31 @@ must hold beyond `min_area_bars`, keyed by the journey index of the arrival that
 imitative far point's area owes the pile the exhibition ledger stacks there, which the uniform
 bound never paid for; a body at the uniform floor clamped that area to the uniform minimum and the
 development draw refused every walk.
+
+And a bound can name NO area (`any_area_extra_bars`, toccata_implement.md S4g.2, 2026-10-08): bars
+SOME area must hold beyond its own bound, wherever the draw puts them. The imitative development
+walks a sequence panel in every draw of the inventions grammar, and a sequence needs, in one key
+area, its departing statement and its shortest mined run past that area's opening ground; a journey
+whose jitter spread the development evenly left no area that big, and the fugue planner refused a
+quarter of all seeds (S4g.1). So the draw is CONDITIONED: where no area holds the bound, the jitter
+is drawn again on the same stream, up to `WALK_ATTEMPTS_MAX`, then refused naming the areas. The
+first draw is the unconditioned arithmetic, so a journey that already holds it is bar-for-bar the
+same.
 """
 
+import logging
 from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TypedDict
 
+from common.constants import WALK_ATTEMPTS_MAX
 from rng import RngSource
 
 MIN_KEY_AREA_BARS: int = 3
 ARRIVAL_JITTER_MAX: int = 2
 NO_AREA_EXTRAS: Mapping[int, int] = MappingProxyType({})
+
+_logger: logging.Logger = logging.getLogger(__name__)
 
 
 class JourneyBounds(TypedDict, total=False):
@@ -43,6 +57,7 @@ class JourneyBounds(TypedDict, total=False):
     last_area_min_bars: int
     first_arrival_min_bar: int
     area_extra_bars: Mapping[int, int]
+    any_area_extra_bars: int
 
 
 def _assert_area_extras(*, area_extra_bars: Mapping[int, int], arrivals: int) -> None:
@@ -62,6 +77,7 @@ def minimum_total_bars(
     last_area_min_bars: int = MIN_KEY_AREA_BARS,
     first_arrival_min_bar: int = 1,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
+    any_area_extra_bars: int = 0,
 ) -> int:
     """The shortest body `jittered_journey` can clamp *arrivals* arrivals into.
 
@@ -71,11 +87,16 @@ def minimum_total_bars(
     journey exactly when that window is non-empty at the FIRST arrival, and the later ones follow
     because each is clamped against its predecessor. So this is one inequality solved for
     `total_bars` -- the same four bounds, read the other way round, which is why it takes the
-    caller's bounds by the same keywords and cannot drift from them.
+    caller's bounds by the same keywords and cannot drift from them. `any_area_extra_bars` is added
+    ONCE where there are arrivals: the bars some area must hold past its own bound, so a body this
+    long admits a draw that holds them (S4g.2).
 
     `arrivals` is counted AFTER the duplicate merge (`key_planner.arrival_count`): the opening
     tonic is not an arrival, and an octave-answer exposition that repeats it does not add one."""
     assert arrivals >= 0, f"a journey cannot have {arrivals} arrivals"
+    assert any_area_extra_bars >= 0, (
+        f"any_area_extra_bars {any_area_extra_bars} must be a non-negative bar count -- fix the "
+        f"model's journey_bounds")
     _assert_area_extras(area_extra_bars=area_extra_bars, arrivals=arrivals)
     if arrivals == 0:
         return first_arrival_min_bar - 1 + last_area_min_bars
@@ -83,7 +104,35 @@ def minimum_total_bars(
         first_arrival_min_bar - 1
         + min_area_bars * (arrivals - 1)
         + last_area_min_bars
-        + sum(area_extra_bars.values()))
+        + sum(area_extra_bars.values())
+        + any_area_extra_bars)
+
+
+def area_rooms(
+    *,
+    journey: list[tuple[int, str]],
+    total_bars: int,
+    min_area_bars: int = MIN_KEY_AREA_BARS,
+    last_area_min_bars: int = MIN_KEY_AREA_BARS,
+    first_arrival_min_bar: int = 1,
+    area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
+) -> list[int]:
+    """Each key area's ROOM: the bars it holds beyond its own bound in the clamp -- the opening
+    area past the first arrival's floor, a middle area past `min_area_bars` and its own extra, the
+    last area past `last_area_min_bars` and its own extra. One entry per area, journey order.
+
+    The last area counts: the imitative development runs on past the tonic return to the recap
+    (`entry_planner_spans._recap_bar`), and the room it leaves there past the return's own bound is
+    exactly the head the development tiles (measured over the S4g.2 census: four of the seeds that
+    plan today seat their sequence there)."""
+    assert len(journey) >= 2, f"a journey of {len(journey)} area(s) has no arrival to room"
+    bars: list[int] = [b for b, _k in journey]
+    last: int = len(bars) - 1
+    rooms: list[int] = [bars[1] - max(1 + min_area_bars, first_arrival_min_bar)]
+    for idx in range(1, last):
+        rooms.append(bars[idx + 1] - bars[idx] - min_area_bars - area_extra_bars.get(idx, 0))
+    rooms.append(total_bars + 1 - bars[last] - last_area_min_bars - area_extra_bars.get(last, 0))
+    return rooms
 
 
 def jittered_journey(
@@ -95,6 +144,7 @@ def jittered_journey(
     last_area_min_bars: int = MIN_KEY_AREA_BARS,
     first_arrival_min_bar: int = 1,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
+    any_area_extra_bars: int = 0,
 ) -> list[tuple[int, str]]:
     """Return *journey* with every arrival after the first jittered and re-clamped.
 
@@ -103,17 +153,58 @@ def jittered_journey(
     what *area_extra_bars* reserves for a named one -- starts no earlier than
     *first_arrival_min_bar*, and leaves *last_area_min_bars* after the last arrival. The extras
     move only the clamp, never the draw: one `randint` per arrival either way, so a journey whose
-    areas already hold them comes out bar-for-bar the same."""
+    areas already hold them comes out bar-for-bar the same.
+
+    Where *any_area_extra_bars* is set and no area's room (`area_rooms`) holds it, the jitter is
+    drawn AGAIN on the same stream, up to `WALK_ATTEMPTS_MAX` draws, and past them the journey is
+    refused naming its areas -- never an arrival moved to make room (D008). The first draw is the
+    unconditioned one, so a journey whose first draw holds the bound is unchanged."""
     assert min_area_bars >= 1 and last_area_min_bars >= 1, (
         f"key-area bounds must be at least a bar, got min {min_area_bars} / "
         f"last {last_area_min_bars}")
     _assert_area_extras(area_extra_bars=area_extra_bars, arrivals=len(journey) - 1)
-    jittered: list[tuple[int, str]] = [journey[0]]
-    for b, k in journey[1:]:
-        jittered.append((
-            b + jitter_rng.randint(-ARRIVAL_JITTER_MAX, ARRIVAL_JITTER_MAX),
-            k,
-        ))
+    rooms: list[int] = []
+    clamped: list[tuple[int, str]] = journey
+    for draw in range(1, WALK_ATTEMPTS_MAX + 1):
+        clamped = _clamped(
+            jittered=[journey[0], *(
+                (b + jitter_rng.randint(-ARRIVAL_JITTER_MAX, ARRIVAL_JITTER_MAX), k)
+                for b, k in journey[1:])],
+            journey=journey, total_bars=total_bars, min_area_bars=min_area_bars,
+            last_area_min_bars=last_area_min_bars, first_arrival_min_bar=first_arrival_min_bar,
+            area_extra_bars=area_extra_bars)
+        if any_area_extra_bars == 0:
+            return clamped
+        rooms = area_rooms(
+            journey=clamped, total_bars=total_bars, min_area_bars=min_area_bars,
+            last_area_min_bars=last_area_min_bars, first_arrival_min_bar=first_arrival_min_bar,
+            area_extra_bars=area_extra_bars)
+        if max(rooms) >= any_area_extra_bars:
+            if draw > 1:
+                _logger.info(
+                    "key journey drawn %d times until an area holds %d bars past its bound: %s, "
+                    "rooms %s", draw, any_area_extra_bars, clamped, rooms)
+            return clamped
+    assert False, (
+        f"the {[k for _b, k in journey]} journey over {total_bars} body bars: in "
+        f"{WALK_ATTEMPTS_MAX} draws of its arrivals no key area held {any_area_extra_bars} bars "
+        f"past its own bound (the room the model reserves for one panel, `any_area_extra_bars`); "
+        f"the last draw {clamped} left the areas rooms {rooms}. The body is floored by "
+        f"`minimum_total_bars` over these same bounds, so a draw exists only at more slack -- "
+        f"lengthen the body or shorten the key path")
+
+
+def _clamped(
+    *,
+    jittered: list[tuple[int, str]],
+    journey: list[tuple[int, str]],
+    total_bars: int,
+    min_area_bars: int,
+    last_area_min_bars: int,
+    first_arrival_min_bar: int,
+    area_extra_bars: Mapping[int, int],
+) -> list[tuple[int, str]]:
+    """*jittered* re-clamped arrival by arrival (the docstring of `jittered_journey`)."""
     clamped: list[tuple[int, str]] = [jittered[0]]
     for idx, (b, k) in enumerate(jittered[1:], start=1):
         remaining: int = len(jittered) - 1 - idx

@@ -126,7 +126,9 @@ def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan:
             return pair, plan, offset
     assert False, (
         f"weave: the planner refuses the first {_PLAN_WALK_CAP} subjects for seed {brief.seed} -- a seed whose FORM "
-        f"cannot be planned (its key areas hold no development), whatever the subject: choose another seed")
+        f"cannot be planned whatever the subject: its key areas seat no development walk the grammar draws. The "
+        f"planner's own reasons (each subject's development draw refusal: the areas and the rejected conditions) are "
+        f"logged above by driver_weave_attempt; choose another seed")
 
 
 def _traced(woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord], all_notes: list[Note],

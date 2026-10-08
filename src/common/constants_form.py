@@ -48,6 +48,15 @@ SEAM_GRADES: tuple[str, ...] = ("light", "approach", "dwell", "deceptive")
 # made that grid a clock.
 MIN_EPISODE_BARS: int = 2
 
+# The search cap of the form's conditioned draws: the development's walk (planner.development_draw) and the key
+# journey's arrival redraw (planner.key_planner_arrival_jitter, toccata_implement.md S4g.2). A design bound, not a
+# musical number. Five conditions are imposed on each development draw; the exchange one alone is met by about half
+# of all walks on the promoted inventions grammar (2.88 per walk at 45 target bars against a duetto's 3), so a
+# generous cap makes a refusal a real impossibility rather than an unlucky seed. The attempt count is traced
+# (`L1 Development: attempts=`), and in the layout settle's paper model raising the cap to 256 rescued none of the
+# settle's refusals: every one is geometric.
+WALK_ATTEMPTS_MAX: int = 64
+
 # ---------------------------------------------------------------------------
 # Seed-aware form (v1_3_plan items 1-2, OD-1 tier 1 / OD-2)
 # ---------------------------------------------------------------------------

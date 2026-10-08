@@ -1423,7 +1423,7 @@ divides the middle span EQUALLY (only the first area and the tonic return are pr
 Bach's measured far-point share is small (0.0826 of the bars against 0.5717 for the middle stations, the inventions'
 `entry_spacing.yaml`), so (A) reserves where Bach's bars are fewest. Put to him; his word: *"go ahead with C"*.
 
-### 4g.2 The conditioned arrival draw (C) -- designed, not yet built
+### 4g.2 The conditioned arrival draw (C) (his "go ahead with C")
 
 **The design.**
 1. **A new journey bound, `any_area_extra_bars`** (`planner.key_planner_arrival_jitter.JourneyBounds`, passed through
@@ -1451,6 +1451,84 @@ Bach's measured far-point share is small (0.0826 of the bars against 0.5717 for 
 - tests: the first draw unchanged where it seats; a redraw where it does not; the floor's term only with arrivals; the
   refusal past the cap.
 - **Hard stops:** a planned seed moving that is not under the new floor; a surprise; a second census on the change.
+
+**The design measured before it was built** (the census on the unchanged tree, each area's room as item 1 counts it
+printed beside the tiler's segments; `tools/fugue_plan_census.py` now prints both): the refusals reproduce exactly
+(D 11/40, D minor 8/40), and item 1 as written would REJECT the first draw of five seeds that plan today (D 2003,
+2015, 2028; D minor 2003, 2028). Two causes:
+- **The tonic return IS a development area** (item 1 said it is not). The development runs to the RECAP, and
+  `entry_planner_spans._recap_bar` puts it at `max(tonic return, final start - entry - 2)`, so where the return arrives
+  early the development continues inside the return area, and the tiler seats panels in that head: D and D minor 2003
+  and 2028 seat their sequence there. Its room past the return's own bound, `length - last_area_min_bars`, is exactly
+  the head's room past its opener (the head is `length - entry - 2` bars, its opener `entry + 2`, and
+  `last_area_min_bars = 2 entry + 2 + 2`). **Folded:** every area counts, the last by its own bound
+  (`key_planner_arrival_jitter.area_rooms`).
+- **The reservation charges every area the carried cadence's bar** (`min_area_bars` includes it), but only `body // 14`
+  interior cadences survive the budget (two in every census seed). An area whose closing cadence was demoted has one
+  bar more than item 1 counts. Item 1 is kept as designed (the reservation cannot see which cadences survive: the budget
+  demotes by arc tension after the journey is drawn), and its one collateral is predicted: **D 2015**, whose sequence
+  sits in a 7-bar area whose cadence was demoted (its rooms by item 1: 0, 3, 0, 3 and the return 3), is drawn again.
+
+**Prediction, as built** (registered before the census):
+- every refused seed is drawn again until an area holds 4 bars of room, and plans; one that still refuses is named;
+- D 2015 is redrawn (its body bars unchanged, its areas and walk new), named;
+- every other planned seed is identical (body, areas, walk, the draw accepted). No planned body is drawn under the new
+  floor: every planned body is at or above the old floor plus 4 (the closest, D 2007 and D 2023, sit exactly on it).
+
+**Built:** `JourneyBounds.any_area_extra_bars`, `area_rooms` and the conditioned redraw in
+`planner.key_planner_arrival_jitter` (through `key_planner.allocate_key_bars`); the floor's term in `minimum_total_bars`;
+`composition_model.imitative_reservation` sets it to `development_panels.shortest_sequence_panel` (the shared
+`SEQUENCE_DEVICES`, which `development_spread` now reads too) where the journey has an arrival; the cap is the
+development draw's own `WALK_ATTEMPTS_MAX`, moved to `common.constants`; `driver_weave.first_plannable`'s message; tests
+`tests/key_planner_arrival_redraw_test.py` (the rooms by hand, the first draw unchanged where it holds, the redraw the
+same stream's next holding draw, the floor's term only with arrivals, the refusal past the cap, the reservation 2 + 3
+and 0 for a home-only journey) and `tests/planner_body_floor_test.py` (its O3 arithmetic read off the clamp's bounds,
+the model's floor stated with the new term, one bar under it refused).
+
+**The census** (AFTER: `docs/Tier3_Design/toccata/fugue_plan_census_after.txt`): **D 11/40 refused -> 4/40, D minor
+8/40 -> 1/40.** 59 of 80 seeds identical.
+- **Refused, now planned** (each drawn again until an area holds 4 bars): D 2006, 2009, 2011, 2012, 2026, 2032, 2035;
+  D minor 2006, 2009, 2011, 2012, 2026, 2032, 2035.
+- **Still refused, named:** D 2010, 2024, 2025, 2034; D minor 2024. Each accepted journey's only area with the room is
+  the tonic return's head (D 2034's first draw already had it, 5 bars, and refused unchanged). The head is the LAST
+  area, so a sequence there must be the walk's last panel (the pointer rule, `development_spread.slices`), and these
+  walks carry a panel after it: the room is necessary, not sufficient. Not pursued (the gate's allowance; apportion-by-
+  room, the open item, does not reach it either).
+- **D 2015 redrawn, as predicted** (body 39 unchanged; a new journey, its walk trade, sequence, imitate, sequence).
+- **THE SURPRISE: D minor 2008 and 2025 moved**, their first draws holding the room. Understood and measured (the census
+  now prints the subjects refused before the plan): both now plan their DRAWN subject (0 refused before it), which the
+  planner refused before the change, so a substitute planned instead (its far point's pile different: opener 4 where
+  the drawn subject's is 7). The change's rescue reached them one level down, in `first_plannable`'s subject walk; the
+  prediction missed that walk. D minor 2025's body is 34, the drawn subject's own floor (its pile's extra 4, the room 4),
+  where the substitute's was drawn at 33. No journey that planned was disturbed; R17 (the drawn subject first) is what
+  moved them.
+- Tests: the gate (toccata_*, assembly, vector_resolver_idiom: 218) and every plan-level imitative test touched
+  (development, pile, ledger, driver_weave, imitative, journey, plan invariants, key planner: 444) green.
+
+**The audition of `toccata_work`** (his ear; one major, one minor, different seeds and chains, composed at once under
+one machine-lock job, `output\toccata\work_c`, `--fugue-consort harpsichord4_woven`). **Prediction** (the chains computed
+by `assembly.suite_plan.drawn_chain` first): **D/1006 `fast`** -- the toccata (its body chordal, seed 1006), then the
+fugue on seed 2011, one the planner refused before this change; **D minor/1009 `sequence`** -- the toccata (its body
+910/2's sequential Adagio, seed 1009), then the fugue on seed 2009, refused before too. Each about 60-80 bars, errors 0,
+every chordal search complete with nothing greedy, each in a few minutes. **Hard stops:** a fugue refused (the work's
+fugue ranks against the opening cell, so its subject may differ from the census's, and the census planned the FORM, not
+this subject), a surprise, a second compose.
+
+**Composed** (`output\toccata\work_c`):
+- **D minor/1009 as predicted** (`sequence`, 60 bars, errors 0, rendered): the toccata b1-27 (its body 910/2's
+  sequential Adagio), the fugue on seed 2009 from b28 -- its plan the census's line for D minor 2009 exactly (31 body
+  bars, Dm-Am-F-Dm, trade then the sequence down in the far point's 8 bars, accepted at draw 3). Delivered:
+  `d:\downloads\serenda\toccata_work_Dm_1009_c\`.
+- **D/1006 REFUSED in its toccata OPENING** (a registered hard stop, outside this change: the sectional model reads no
+  journey bound): `support_inner_search` finds no inner parts around homes (68, 60) passing the HARD checks at strike 3
+  of 6 over basses C#3-B2 (BWV 910/1's struck-support row, 12 head sets, none walkable). The wall S4e recorded on
+  D minor/1002's approach, now on a second seed at the opening: **open item**, a cause recurring across two seeds in the
+  struck-support search, not pursued here.
+- **D/1004 in its place** (the next major seed drawing `fast`, its toccata composed in S4g; fugue seed 2006, refused
+  before this change): 60 bars, errors 0, rendered: the toccata b1-27 (the chordal body), the fugue from b28, its plan
+  the census's D 2006 line (31 body bars -- the new floor, the length draw gave 30 -- trade then the sequence down,
+  accepted at draw 1); the weave walked to a substitute subject, as woven fugues do. Delivered:
+  `d:\downloads\serenda\toccata_work_D_1004_c\`.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 

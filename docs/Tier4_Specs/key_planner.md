@@ -38,7 +38,7 @@ the same shape, through the same function.
 These arrival bars are a **proportional centre, not a final stamp**, and the jitter draws around
 that centre. A composition_model may BOUND the draw through its `journey_bounds` hook
 (`composition_model/base.journey_bounds(brief, pair)`, a `JourneyBounds` splatted into
-`allocate_key_bars`), which hands `key_planner_arrival_jitter.jittered_journey` four keywords:
+`allocate_key_bars`), which hands `key_planner_arrival_jitter.jittered_journey` five keywords:
 
 - `min_area_bars` -- every later arrival at least this far from the previous;
 - `last_area_min_bars` -- bars reserved after the last arrival;
@@ -46,7 +46,16 @@ that centre. A composition_model may BOUND the draw through its `journey_bounds`
 - `area_extra_bars` -- bars a NAMED area must hold beyond `min_area_bars`, keyed by the journey
   index of the arrival that opens it (default none). Only the clamp reads it, never the draw: one
   jitter draw per arrival either way, so a journey whose areas already hold the extras is
-  bar-for-bar unchanged.
+  bar-for-bar unchanged;
+- `any_area_extra_bars` -- bars SOME area must hold past its own bound (`area_rooms`: the opening
+  area past `first_arrival_min_bar`, a middle area past `min_area_bars` and its extra, the last past
+  `last_area_min_bars` and its extra), default 0. It CONDITIONS the draw: where no area holds it the
+  jitter is drawn again on the same stream, up to `WALK_ATTEMPTS_MAX` draws, then refused naming the
+  areas. The first draw is the unconditioned one, so a journey that already holds it is unchanged.
+  The imitative reservation sets it to the walk's shortest SEQUENCE panel (`entry_bars` plus the
+  slice's shortest mined sequence run at or above `MIN_EPISODE_BARS`; 1 + 3 in the inventions) where
+  the journey has an arrival (toccata_implement.md S4g.2: the fugue planner refused a quarter of all
+  seeds whose journeys left no area room for one).
 
 The imitative `min_area_bars` also pays for the CARRIED interior cadence, which resolves at the
 next arrival minus one and so takes the area's last bar (#0490; `cadence_interior_span`). It is 0
@@ -61,8 +70,9 @@ is the PAIR's (its certified strettos), which is why `journey_bounds` and `plan_
 pair. Sinfonia C/1 is the case: its 21-bar body sat on the uniform floor, the Em far point got 3
 bars against a 4-bar pile opener, and the development draw refused every walk; the floor is now 22.
 
-`minimum_total_bars` (same module, same four keywords, same defaults) is that clamp solved for
-`total_bars`: the shortest body a given arrival count fits in. `formal_planner` floors the length
+`minimum_total_bars` (same module, same five keywords, same defaults) is that clamp solved for
+`total_bars`, plus `any_area_extra_bars` once where there are arrivals: the shortest body a given
+arrival count fits in. `formal_planner` floors the length
 draw by it through `CompositionModel.minimum_body_bars`, so a body can never be drawn that its own
 journey cannot then be allocated over (the imported 4-bar subject, 2026-09-19). `merged_keys` and
 `arrival_count` are the one place consecutive duplicates are collapsed -- the opening tonic is not

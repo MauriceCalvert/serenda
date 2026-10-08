@@ -20,19 +20,12 @@ from __future__ import annotations
 import random
 from typing import Callable
 
+from common.constants import WALK_ATTEMPTS_MAX
 from common.domain import EXCHANGE_DEVICES, GROUND_DEVICE
 from planner.development_tiler import segments_of
 from device_schedule.device_schedule_grammar_load import ScheduleGrammar
 from device_schedule.device_schedule_walk import MAX_DEVICES, walk_schedule
 from planner.development_grammar import forbidden_openers
-
-# The conditioned draw's search cap. A design bound, not a musical number. Five conditions are
-# imposed on each draw (planner.development_draw); the exchange one alone is met by about half of
-# all walks on the promoted inventions grammar (2.88 per walk at 45 target bars against a duetto's
-# 3), so a generous cap makes a refusal a real impossibility rather than an unlucky seed. The
-# attempt count is traced (`L1 Development: attempts=`), and in the layout settle's paper model
-# raising the cap to 256 rescued none of the settle's refusals: every one is geometric.
-WALK_ATTEMPTS_MAX: int = 64
 
 _CLOSE: str = "D.close"
 

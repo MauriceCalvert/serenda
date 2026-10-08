@@ -18,6 +18,11 @@ The rule: the journey reserves, for EACH key area, exactly what the development 
     walks were refused).
   * The first arrival sits a full uniform area past the exposition; the LAST area carries the
     return statement, its link, the peroration and the dominant preparation of the close.
+  * SOME area -- whichever the jitter makes room in -- holds the walk's shortest SEQUENCE panel past
+    its own bound (`any_area_extra_bars`, toccata_implement.md S4g.2): every walk of the inventions
+    grammar carries a sequence, and a journey that spread its development evenly left no area that
+    could seat one, so the fugue planner refused a quarter of all seeds whatever the subject
+    (S4g.1). The arrival draw is conditioned on it, never an arrival moved afterwards.
 
 `brief.subject_length_bars` is the frame the subject library is INDEXED by, so it is the
 statement's length; `ImitativeModel.build_spans` asserts the identity against the drawn pair. The
@@ -33,9 +38,11 @@ from common.constants import CADENCE_TEMPLATES_PATH, DOMINANT_PREP_BARS_FINAL, M
 from common.domain import GeneratedSubjectPair, ResolvedBrief
 from cadence.cadence_interior_span import interior_arrival_bars
 from planner.development_draw import pile_opener
+from planner.development_grammar import development_grammar
+from planner.development_panels import load_panel_corpus, shortest_sequence_panel
 from planner.development_stations import far_point_index
 from planner.exhibition_ledger import ledger_for
-from planner.key_planner import merged_keys
+from planner.key_planner import arrival_count, merged_keys
 from planner.key_planner_arrival_jitter import JourneyBounds
 from planner.pile_waves import pile_waves
 
@@ -43,8 +50,9 @@ from planner.pile_waves import pile_waves
 def imitative_journey_bounds(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
 ) -> JourneyBounds:
-    """The four bounds the imitative journey's arrival draw is clamped by, as `allocate_key_bars`
-    keywords: the uniform area, the last area, the first arrival, and the far point's extra."""
+    """The five bounds the imitative journey's arrival draw is held to, as `allocate_key_bars`
+    keywords: the uniform area, the last area, the first arrival, the far point's extra, and the
+    room one area must hold for a sequence panel (the draw conditioned on it, S4g.2)."""
     entry_bars: int = brief.subject_length_bars
     min_area: int = entry_bars + MIN_EPISODE_BARS + interior_arrival_bars(
         brief=brief, templates_path=CADENCE_TEMPLATES_PATH)
@@ -62,6 +70,14 @@ def imitative_journey_bounds(
         # the pile is sized (`development_cells.pile_size_for`), never here.
         area_extra_bars={} if far is None else {
             far: _pile_extra(brief=brief, pair=pair, entry_bars=entry_bars)},
+        # SOME area holds the walk's shortest sequence panel past its own ground (S4g.2): a journey
+        # with an arrival has a development, and every walk of the inventions grammar carries a
+        # sequence. A home-only journey (every canon) has no development and reserves none.
+        any_area_extra_bars=0 if arrival_count(keys=brief.subject_key_path) == 0 else (
+            shortest_sequence_panel(
+                corpus=load_panel_corpus(
+                    slice_name=brief.device_grammar, grammar=development_grammar(brief=brief)),
+                entry_bars=entry_bars, floor=MIN_EPISODE_BARS)),
     )
 
 

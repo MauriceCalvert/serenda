@@ -27,11 +27,10 @@ from bisect import bisect_left, bisect_right
 from fractions import Fraction
 
 from common.domain import GROUND_DEVICES
-from planner.development_panels import PanelCorpus
+from planner.development_panels import SEQUENCE_DEVICES, PanelCorpus
 
-# The devices fact 3's home-area transition is: a floor-3 SEQUENCE run crossing into the first
+# The devices fact 3's home-area transition is (`SEQUENCE_DEVICES`): a floor-3 SEQUENCE run crossing into the first
 # arrival. A modulate, pedal or solo there is a device the home key holds of its own (0 of 8).
-_SEQUENCES: frozenset[str] = frozenset({"D.sequence.down", "D.sequence.up"})
 
 
 def panel_caps(
@@ -41,7 +40,7 @@ def panel_caps(
     """How many panels each key area may hold. *pile_opener* is the far point's opening ground
     when the ledger owes a pile there (its floor of entries plus an episode), else `minimum`."""
     panels: list[str] = [d for d in devices if d not in GROUND_DEVICES]
-    home_takes: int = corpus.home_max if panels and panels[0] in _SEQUENCES else 0
+    home_takes: int = corpus.home_max if panels and panels[0] in SEQUENCE_DEVICES else 0
     out: list[int] = []
     for index, segment in enumerate(segments):
         opener: int = pile_opener if segment.start == far_point else minimum

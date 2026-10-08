@@ -59,6 +59,7 @@ def allocate_key_bars(
     first_arrival_min_bar: int = 1,
     shape: JourneyShape = HISTORICAL_SHAPE,
     area_extra_bars: Mapping[int, int] = NO_AREA_EXTRAS,
+    any_area_extra_bars: int = 0,
 ) -> list[tuple[int, str]]:
     """Anchor a key list to bars: (bar, key) pairs, sorted, first = (1, keys[0]).
 
@@ -80,7 +81,9 @@ def allocate_key_bars(
     statement preceded by an episode, the tonic return to hold the
     return statement, its link, the peroration and the dominant
     preparation, and the far point's area to hold the pile the
-    exhibition ledger owes there (`area_extra_bars`, the O3 fix). Their
+    exhibition ledger owes there (`area_extra_bars`, the O3 fix), and
+    SOME area the room of the walk's shortest sequence panel, the draw
+    repeated until one does (`any_area_extra_bars`, S4g.2). Their
     defaults are the historical behaviour, so every other model's
     journey is unchanged.
     """
@@ -103,6 +106,7 @@ def allocate_key_bars(
             min_area_bars=min_area_bars, last_area_min_bars=last_area_min_bars,
             first_arrival_min_bar=first_arrival_min_bar,
             area_extra_bars=area_extra_bars,
+            any_area_extra_bars=any_area_extra_bars,
         )
 
     for (b1, _), (b2, _) in zip(journey, journey[1:]):

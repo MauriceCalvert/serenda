@@ -164,8 +164,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   allocation for the key journey, proportional placement (`JourneyShape`; `HISTORICAL_SHAPE`
   35 % / 80 % by default), and arrival jitter with re-clamp. The clamp's bounds are the model's
   (`JourneyBounds`): a uniform area, the last area, the first arrival, and per-area extras
-  (`area_extra_bars`) -- the imitative far point's pile; `minimum_total_bars` solves the same
-  bounds for the body's length floor.
+  (`area_extra_bars`) -- the imitative far point's pile -- and the room SOME area must hold
+  (`any_area_extra_bars`, the imitative walk's shortest sequence panel), on which the draw is
+  conditioned: drawn again on its own stream until an area holds it (S4g.2); `minimum_total_bars`
+  solves the same bounds for the body's length floor.
 - `journey_station_shape.py` — ruling (b): the `JourneyShape` a `device_grammar` slice measures
   (its `entry_spacing.yaml` station shares), and `journey_shape_for`, the one choice the executor
   and the route guard both read.

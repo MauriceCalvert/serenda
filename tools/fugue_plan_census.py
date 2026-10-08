@@ -33,7 +33,25 @@ def _areas(dd, kw: dict) -> str:
     far_i = next((i for i, s in enumerate(segs) if s.start == far), None)
     opener = dd.pile_opener(waves=kw["waves"], entry_bars=kw["entry_bars"])
     return (f"areas {[len(s) for s in segs]} far area #{far_i} "
-            f"({len(segs[far_i]) if far_i is not None else '-'} bars, opener {opener})")
+            f"({len(segs[far_i]) if far_i is not None else '-'} bars, opener {opener}) "
+            f"rooms {_rooms(kw=kw, far=far, opener=opener)} cadence bars {sorted(kw['cadence_bars'])}")
+
+
+def _rooms(*, kw: dict, far: int | None, opener: int) -> list[int]:
+    """Each development key area's ROOM as the journey reservation counts it (S4g.2): area 0's tail past
+    `first_arrival_min_bar`, every middle area's length less `min_area_bars` and its own extra (the far point's
+    pile). The reservation's bounds are rebuilt from the brief exactly as `imitative_reservation` does."""
+    from cadence.cadence_interior_span import interior_arrival_bars
+    from common.constants import CADENCE_TEMPLATES_PATH, MIN_EPISODE_BARS
+    entry: int = kw["entry_bars"]
+    min_area: int = entry + MIN_EPISODE_BARS + interior_arrival_bars(
+        brief=kw["brief"], templates_path=CADENCE_TEMPLATES_PATH)
+    bars: list[int] = [b for b, _k in kw["key_journey"]]
+    rooms: list[int] = [bars[1] - (kw["dev_start"] + min_area)]
+    for start, end in zip(bars[1:-1], bars[2:]):
+        extra: int = opener - (entry + MIN_EPISODE_BARS) if start == far else 0
+        rooms.append(end - start - min_area - extra)
+    return rooms
 
 
 def _instrument(seen: list[str]) -> io.StringIO:
@@ -74,7 +92,8 @@ def one(job: tuple[str, int]) -> tuple[str, int, str]:
                 humanise_profile=None)
         return key, seed, "composed?"
     except _Planned as p:
-        return key, seed, f"plans ({p})"
+        refused: int = sum(1 for ln in log.getvalue().splitlines() if "the planner refused the subject" in ln)
+        return key, seed, f"plans ({p}; {refused} subject(s) refused before it)"
     except AssertionError as e:
         if "planner refuses the first" not in str(e):
             return key, seed, "other: " + str(e)[:120]

@@ -44,6 +44,16 @@ _FOUR_BAR: dict = dict(
 # A pair certifying no stretto: its ledger owes the far point nothing, so the reservation is the
 # uniform one and every number the 4-bar fixtures state is the pre-O3 arithmetic, unchanged.
 _NO_PILE: GeneratedSubjectPair = a_pair()
+# The room one area must hold for the walk's shortest sequence panel (S4g.2): the 4-bar statement and
+# the inventions slice's shortest sequence run at or above the episode floor, 3.
+_SEQUENCE_PANEL_FOUR_BAR: int = 4 + 3
+_SEQUENCE_PANEL_ONE_BAR: int = 1 + 3
+
+
+def _without_room(bounds: dict) -> dict:
+    """The CLAMP's bounds: the model's less the room the conditioned draw reserves (S4g.2), which
+    moves no arrival and is tested on its own (`key_planner_arrival_redraw_test`)."""
+    return {key: value for key, value in bounds.items() if key != "any_area_extra_bars"}
 
 
 def check_the_no_pile_pair_owes_the_far_point_nothing() -> None:
@@ -56,28 +66,37 @@ def check_the_floor_reserves_exposition_every_area_and_the_tonic_return() -> Non
     code. Dm-Am-F-Dm over a 4-bar subject in two voices: the exposition states it twice (8), the
     development then needs a statement and an episode before the first arrival (6) and one for
     each of Am and F (6+6), and the tonic return carries its statement, its link, the peroration
-    and the dominant preparation (4+2+4+2)."""
+    and the dominant preparation (4+2+4+2) -- and, once, the room one area holds for the shortest
+    sequence panel past its ground (S4g.2: the statement and the inventions' shortest run, 4+3)."""
     brief = make_brief(**_FOUR_BAR)
     assert ImitativeModel().minimum_body_bars(brief=brief, pair=_NO_PILE) == (
         (2 * 4)
         + 3 * (4 + MIN_EPISODE_BARS)
-        + (2 * 4) + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL)
+        + (2 * 4) + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL
+        + _SEQUENCE_PANEL_FOUR_BAR)
 
 
 def check_the_floor_is_the_bounds_the_journey_is_actually_clamped_by() -> None:
-    """The floor and the arrival clamp are the same inequality, so a body AT the floor allocates
-    and a body one bar under it refuses -- the falsifier the whole change rests on."""
+    """The floor and the arrival clamp are the same inequality, so a body AT the clamp's floor
+    allocates and a body one bar under it refuses -- the falsifier the whole change rests on. The
+    clamp's floor is the model's less the room the conditioned draw adds (S4g.2), which is held to
+    its own inequality: one bar under the model's floor, no draw leaves an area the room."""
     brief = make_brief(**_FOUR_BAR)
     model = ImitativeModel()
-    floor: int = model.minimum_body_bars(brief=brief, pair=_NO_PILE)
+    bounds: dict = model.journey_bounds(brief=brief, pair=_NO_PILE)
+    floor: int = model.minimum_body_bars(brief=brief, pair=_NO_PILE) - _SEQUENCE_PANEL_FOUR_BAR
     journey = allocate_key_bars(
         keys=brief.subject_key_path, total_bars=floor, jitter_rng=random.Random(1),
-        **model.journey_bounds(brief=brief, pair=_NO_PILE))
+        **_without_room(bounds))
     assert [bar for bar, _key in journey] == [1, 15, 21, 27]
     with pytest.raises(AssertionError, match="no legal arrival bar"):
         allocate_key_bars(
             keys=brief.subject_key_path, total_bars=floor - 1, jitter_rng=random.Random(1),
-            **model.journey_bounds(brief=brief, pair=_NO_PILE))
+            **_without_room(bounds))
+    with pytest.raises(AssertionError, match="no key area held 7 bars past its own bound"):
+        allocate_key_bars(
+            keys=brief.subject_key_path, total_bars=floor + _SEQUENCE_PANEL_FOUR_BAR - 1,
+            jitter_rng=random.Random(1), **bounds)
 
 
 def check_at_the_floor_every_development_segment_can_state_the_subject() -> None:
@@ -212,11 +231,13 @@ def check_the_far_point_area_holds_the_pile_the_ledger_owes() -> None:
         waves=pile_waves(ledger=ledger_for(brief=brief, pair=pair), pair=pair, entry_bars=1),
         entry_bars=1)
     assert opener == 2 * 1 + MIN_EPISODE_BARS
-    floor: int = model.minimum_body_bars(brief=brief, pair=pair)
+    bounds = _without_room(model.journey_bounds(brief=brief, pair=pair))
+    floor: int = minimum_total_bars(arrivals=4, **bounds)
     assert floor == (
         3 * 1 + 3 * (1 + MIN_EPISODE_BARS) + opener
         + (2 * 1 + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL)) == _UNIFORM_BODY + 1
-    bounds = model.journey_bounds(brief=brief, pair=pair)
+    # The model's floor adds, once, the room one area holds for the shortest sequence panel (S4g.2).
+    assert model.minimum_body_bars(brief=brief, pair=pair) == floor + _SEQUENCE_PANEL_ONE_BAR
     for seed in range(8):
         journey = _allocate(brief=brief, body=floor, bounds=bounds, seed=seed)
         assert journey == [(1, "C"), (7, "G"), (10, "Am"), (13, "Em"), (17, "C")]
@@ -236,7 +257,8 @@ def check_a_uniform_reservation_is_refused() -> None:
     brief = make_brief(**_SINFONIA)
     pair: GeneratedSubjectPair = _piling_pair()
     bounds = ImitativeModel().journey_bounds(brief=brief, pair=pair)
-    uniform: dict = {key: value for key, value in bounds.items() if key != "area_extra_bars"}
+    uniform: dict = {key: value for key, value in _without_room(bounds).items()
+                     if key != "area_extra_bars"}
     assert minimum_total_bars(arrivals=4, **uniform) == _UNIFORM_BODY
     journey = _allocate(brief=brief, body=_UNIFORM_BODY, bounds=uniform, seed=1)
     assert [bar for bar, _key in journey] == [1, 7, 10, 13, 16]
@@ -287,10 +309,9 @@ def check_the_floored_journey_is_drawable() -> None:
     point -- is one the conditioned draw accepts, with the pile the ledger owes seated there."""
     brief = make_brief(**_SINFONIA)
     pair: GeneratedSubjectPair = _piling_pair()
-    model = ImitativeModel()
-    body: int = model.minimum_body_bars(brief=brief, pair=pair)
-    journey = _allocate(
-        brief=brief, body=body, bounds=model.journey_bounds(brief=brief, pair=pair), seed=brief.seed)
+    bounds: dict = _without_room(ImitativeModel().journey_bounds(brief=brief, pair=pair))
+    body: int = minimum_total_bars(arrivals=4, **bounds)
+    journey = _allocate(brief=brief, body=body, bounds=bounds, seed=brief.seed)
     areas, far, recap = _development(brief=brief, journey=journey, body=body)
     assert [len(area) for area in areas] == [3, 3, 3, 4, 3] and far == 13
     ledger = ledger_for(brief=brief, pair=pair)
