@@ -2,7 +2,7 @@
 r"""Measure `canonical.db`'s derived harmony, keys and cadences against a DCML expert-annotated corpus.
 
     tools\corpus\dcml_agreement.cmd --dcml <DCML corpus root> [--corpus <dir>] [--db canonical.db]
-        [--floor 0.8]
+        [--floor 0.8] [--keys stored|inferred]
 
 The DCML corpora (github.com/DCMLab/dcml_corpora; first measured: `bach_en_fr_suites`, BWV 806-817,
 CC BY-NC-SA 4.0, kept OUTSIDE the repository like the solo-strings comparator) label every chord,
@@ -16,6 +16,11 @@ best (`dcml_align`): pairing by ordinal is wrong in the measured corpus (BWV 812
 DCML's). A pair that places under `--floor` of the score's sounding measures on our axis is
 UNALIGNED and reported, never measured. An aligned movement with no usable metre carries no
 derived layer (the withholding cascade) and is reported as WITHHELD.
+
+A DCML movement names its work: `BWV806_01_Prelude` (catalogue BWV) or `K001` (catalogue K,
+Scarlatti, read against `scarlatti.db`). `--keys inferred` measures the key-area DETECTOR on our
+notes instead of the stored `tKeyArea` -- the S4 benchmark (dcml_programme.md), since a movement
+whose areas are transcribed from these very labels agrees with them by construction.
 
 READ-ONLY on both sides. A measurement, not a gate: exit 0 whatever it finds.
 """
@@ -32,10 +37,9 @@ from analysis.io.selection import default_corpus
 from dcml_agreement import (CONFIDENCE_BANDS, cadence_pairs, chord_tally, key_tally)
 from dcml_align import Alignment, align
 from dcml_movement_read import DcmlMovement, read_movement
-from dcml_ours_read import OurMovement, open_corpus, preferred_movements
+from dcml_ours_read import OurMovement, open_corpus, preferred_movements, with_inferred_keys
 
-_NAME = re.compile(r"BWV(?P<number>\d{3,4})_\d{2}a?_\S+")
-_CATALOG = "BWV"
+_NAME = re.compile(r"(?P<catalog>BWV|K)(?P<number>\d{3,4})(?:_\d{2}a?_\S+)?")
 _KEY_CLASSES = ("same", "parallel", "relative", "fifth", "other", "none")
 
 
@@ -55,6 +59,8 @@ def main() -> None:
     for name in names:
         dcml = read_movement(root, name)
         ours, al = _pair(conn, dcml)
+        if ours is not None and args.keys == "inferred":
+            ours = with_inferred_keys(conn, ours)
         verdict = _verdict(ours, al, args.floor)
         status[verdict] += 1
         if verdict != "measured":
@@ -82,6 +88,8 @@ def _parse() -> argparse.Namespace:
     ap.add_argument("--db", default="canonical.db")
     ap.add_argument("--floor", type=float, default=0.8,
                     help="least share of the score's measures placed for a pair to be measured")
+    ap.add_argument("--keys", choices=("stored", "inferred"), default="stored",
+                    help="key areas from tKeyArea, or re-read by the detector (the S4 benchmark)")
     return ap.parse_args()
 
 
@@ -97,8 +105,9 @@ def _pair(conn: sqlite3.Connection,
           dcml: DcmlMovement) -> tuple[OurMovement | None, Alignment | None]:
     """Our preferred movement of the same work that the score fits best, and that fit."""
     match = _NAME.fullmatch(dcml.name)
-    assert match, f"DCML movement {dcml.name!r} does not follow BWVnnn_NN[a]_Title naming"
-    candidates = [m for m in _work(conn, match["number"]) if m.notes]
+    assert match, (f"DCML movement {dcml.name!r} follows neither BWVnnn_NN[a]_Title nor Knnn "
+                   f"naming")
+    candidates = [m for m in _work(conn, match["catalog"], str(int(match["number"]))) if m.notes]
     fits = [(align(dcml, m.notes), m) for m in candidates]
     if not fits:
         return None, None
@@ -106,13 +115,13 @@ def _pair(conn: sqlite3.Connection,
     return ours, al
 
 
-_WORKS: dict[str, list[OurMovement]] = {}
+_WORKS: dict[tuple[str, str], list[OurMovement]] = {}
 
 
-def _work(conn: sqlite3.Connection, number: str) -> list[OurMovement]:
-    if number not in _WORKS:
-        _WORKS[number] = preferred_movements(conn, _CATALOG, number)
-    return _WORKS[number]
+def _work(conn: sqlite3.Connection, catalog: str, number: str) -> list[OurMovement]:
+    if (catalog, number) not in _WORKS:
+        _WORKS[catalog, number] = preferred_movements(conn, catalog, number)
+    return _WORKS[catalog, number]
 
 
 def _verdict(ours: OurMovement | None, al: Alignment | None, floor: float) -> str:
@@ -145,7 +154,13 @@ def _summary(status: Counter[str], chords: Counter[str], keys: Counter[str],
               f"  ({_pct(chords['covered' + band], chords['covered'])} of covered)")
     print(f"\nKEYS (duration-weighted)")
     for kind in _KEY_CLASSES:
-        print(f"  {kind:<10} {_pct(keys[kind], keys['total'])}")
+        share = 100 * keys[kind] / keys["total"] if keys["total"] else 0.0
+        print(f"  {kind:<10} {share:5.1f}%")
+    for side in ("home", "away"):
+        whole = keys[side + "_total"]
+        share = 100 * keys[side + "_same"] / whole if whole else 0.0
+        print(f"  same, experts' {side} stretches  {share:5.1f}%  "
+              f"({_pct(whole, keys['total'])} of labelled time)")
     _cadence_summary(cadences)
 
 

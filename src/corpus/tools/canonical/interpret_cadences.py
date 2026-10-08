@@ -1,7 +1,9 @@
 """T4: cadences + the coarse rhetorical phase map (`tCadence`, `tSection`).
 
 Replaces the retired `cadence_build.py`. The final cadence is classified in the HOME key from the
-Tier-1 degree; interior cadences in the LOCAL key from the T3 degree, at a rhythmic arrest OR at
+Tier-1 degree; interior cadences in the LOCAL key -- its degrees from T3 and its MODE from the
+key area the arrival lands in (dcml_programme.md S4: the home mode called a minor area's
+Phrygian close a plain HC and a major area's 6 -> 5 bass Phrygian) -- at a rhythmic arrest OR at
 an elided authentic close the arrest arm cannot see (#0326 -- see `interpret_cadence_scan`).
 
 Two things the re-key settles:
@@ -95,13 +97,16 @@ def _cadence_rows(rows: list[DecoNote], mode: str, home_label: str, areas: list[
                 home_label, run_date)]
     for arrival in interpret_cadence_scan.interior_arrivals(rows, bass, median, final.onset,
                                                             local):
+        if arrival.bar is None:
+            continue
+        key = _area_key(arrival.bar, areas, home_label)
         itype = interpret_cadence.classify(arrival.approach_deg, arrival.arrival_deg,
-                                           arrival.soprano_deg, mode)
-        if itype == interpret_cadence.UNKNOWN or arrival.bar is None:
+                                           arrival.soprano_deg, key.split()[1])
+        if itype == interpret_cadence.UNKNOWN:
             continue
         out.append(_row(movement,
                         interpret_cadence.make(arrival.bar, arrival.onset, itype, False),
-                        _area_key(arrival.bar, areas, home_label), run_date))
+                        key, run_date))
     return out, int(ctype == interpret_cadence.UNKNOWN)
 
 

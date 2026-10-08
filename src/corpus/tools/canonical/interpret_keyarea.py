@@ -3,6 +3,8 @@
 Ported from the retired `analysis/interpret/keyarea.py`, reading `DecoNote` rows instead of the
 excised `NoteRow`. Per-bar duration-weighted pitch-class profiles are smoothed over a bar
 window, each bar is assigned its best key, and consecutive same-key bars coalesce into regions.
+These are the WINDOW'S areas: `interpret_keyarea_detect.key_areas` keeps only those that sound
+their key and last two bars (dcml_programme.md S4) -- the detector the corpus is built with.
 The home area is anchored to the CATALOGUE key -- that anchoring is what keeps the tonal spine
 tied to an external fact rather than to its own detector.
 
@@ -36,7 +38,8 @@ class KeyArea:
     method: str = "detected"       # "detected" | "anchored" (home forced to catalogue)
 
 
-def _bar_weights(notes: list[DecoNote]) -> dict[int, list[float]]:
+def bar_weights(notes: list[DecoNote]) -> dict[int, list[float]]:
+    """Per bar, each pitch class's sounding duration (a note with no bar weighs nowhere)."""
     weights: dict[int, list[float]] = {}
     for n in notes:
         if n.bar is None:
@@ -55,9 +58,9 @@ def _bar_key(bar: int, weights: dict[int, list[float]]) -> tuple[int, str, float
     return best_key(window)
 
 
-def key_areas(notes: list[DecoNote]) -> list[KeyArea]:
-    """Coalesce per-bar key assignments into key areas (deterministic)."""
-    weights = _bar_weights(notes)
+def window_areas(notes: list[DecoNote]) -> list[KeyArea]:
+    """Coalesce per-bar key assignments into key areas (deterministic), unconfirmed."""
+    weights = bar_weights(notes)
     if not weights:
         return []
     bars = sorted(weights)
@@ -108,7 +111,7 @@ def whole_movement_key(notes: list[DecoNote]) -> tuple[int, str, float]:
     catalogue).
     """
     total = [0.0] * 12
-    for vec in _bar_weights(notes).values():
+    for vec in bar_weights(notes).values():
         for pc in range(12):
             total[pc] += vec[pc]
     return best_key(total)

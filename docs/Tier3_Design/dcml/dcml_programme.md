@@ -1,6 +1,6 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
-Status: DESIGN, awaiting the operator's rulings (§7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
+Status: S0-S4 and S7 BUILT and on master; S5, S6, S8 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
 operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
 unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
 of canonical.db"*, *"the idea is to create a sonata genre using scarlatti data"*, *"let's call the genre scarlatti"*,
@@ -138,6 +138,41 @@ and a one-bar excursion is a tonicisation, not a modulation. Cadences: classify 
 widen the arrest arm for HC/IAC. Each rule change is measured on the suites (development set) and held out on the
 solo works and Scarlatti (test set — a different style, so an over-fit shows). The harmony margin remains the
 operator's to rule by ear (2026-08-03). *Gate:* no regression on any held-out layer; reported per layer.
+*The instrument:* `dcml_agreement --keys inferred` re-reads a movement's key areas through the build's own detector
+(`interpret_tonal.inferred_key_areas`), so a rule is judged without a rebuild; the key report splits agreement by the
+EXPERTS' home and away (modulated) stretches, and K names read `scarlatti.db`. The split is the gate, not the total:
+*"home key throughout" scores 71.9% on the suites and 69.7% on the solo works, above every detector setting*, so a
+rule that merely suppresses modulation would climb the total (a minimum span of 6 bars does: total up, away down 13
+points). Cadences are measured on BENCH copies of the rehearsal DBs with the expert labels removed and Tier 2
+re-interpreted, base vs change.
+*As built (interpret 3.2.0):* (1) a detected area is KEPT only if it sounds its key -- the pitch classes its key adds
+over the key in force (a minor key counting its raised sixth and seventh) carry at least 3% of the area's duration, or,
+where it adds none (a minor key's relative major), the old key's own fall below 3%; otherwise it folds into the key in
+force. (2) A non-opening area shorter than 2 bars folds into its predecessor. (3) Interior cadences are classified in
+their key area's mode. Our areas per movement were 13.9 (suites) and 22.0 (Scarlatti) against the experts' 3.5 and
+3.8; 38-43% lasted one bar.
+*Measured (keys, same as the experts, home / away stretches):*
+
+| set | base | fifth-only rule, θ 3% | every move, θ 3% | + 2-bar floor (built) |
+|---|---|---|---|---|
+| suites (dev) | 52.4 / 66.6 | 54.9 / 69.2 | 58.6 / 70.9 | 59.4 / 71.4 |
+| solo works (held out) | 49.3 / 60.7 | 53.6 / 65.3 | 58.6 / 64.0 | 59.1 / 64.1 |
+| Scarlatti (held out) | 62.6 / 59.3 | 67.0 / 64.0 | 72.7 / 67.8 | 73.1 / 68.4 |
+
+θ: flat on the suites from 2% to 8%; 5% trades away-stretch for home-stretch agreement, so 3% stands. A 3-bar floor
+costs the suites' away stretches 1.0 point and is refused. Chords are untouched (roots do not read keys). Cadences
+move slightly up everywhere (suites PAC 161 -> 164, HC 10 -> 11, IAC 12 -> 13, our unmatched 174 -> 158; Scarlatti
+unmatched 333 -> 331); the local-mode classification relabels HC/Phrygian only (Scarlatti: Phrygian 1 -> 5) and
+moves no agreement count, since DCML files a Phrygian close as an HC.
+*Refused at a structural wall: widening the arrest arm for HC/IAC.* On the suites the bass at the experts' cadences
+is no longer than any other strong-beat bass note (median 2x the movement median and 1.0-1.3x the previous four, in
+both populations); the best duration rule for an HC arrival on degree 5 reaches 12% precision (21 of 169 selected,
+recall 21 of 118). Bach's continuous bass does not repose at a half close, so no rhythmic threshold finds one; an HC
+is a PHRASE fact, and our inference has no phrase layer. Recorded, not attempted.
+*Found on the way, fixed (load 2.4.0):* sources loaded in the sort order of their ABSOLUTE PATHS, so a DCML root
+spelled `D:` loaded before an `E:` played roster and one spelled `d:` after it -- the rehearsal and main builds of the
+same tree minted different ids for 1,902 movements. Roots now load by rank (committed, played, DCML), the order main
+stood on, so every played movement keeps its id.
 
 **S5 — cello sources.** DCML's cello text as the cello COMPARATOR in `solo_strings_audit` / `solo_strings_commit_check`
 (its edition is unnamed: a witness, never the authority the NBA is for the violin). Each of the 52 OPEN items gets

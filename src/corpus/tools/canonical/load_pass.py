@@ -27,6 +27,7 @@ from corpus.tools.canonical.file_writer import write_file, write_reject
 from corpus.tools.canonical.instrument_map import InstrumentMap
 from corpus.tools.canonical.midi_load.source_reader import read_source
 from corpus.tools.canonical.score_annotation_load import write_score_facts
+from corpus.tools.canonical.source_roots import COMMITTED_TOKEN
 from corpus.tools.canonical.source_identity import (SourceIdentity, assert_roster_real,
                                                     reidentify)
 from corpus.tools.canonical.source_names import (MovementRules, SourceName,
@@ -38,7 +39,7 @@ from corpus.tools.canonical.work_identify import (catalogue_movements,
 logger = logging.getLogger("load_pass")
 
 LOAD_PASS = "load"
-LOAD_VERSION = "2.3.0"          # 2.x: the merged pass (E17); 2.1: the DCML score family; 2.2: its annotations; 2.3: metre at the origin
+LOAD_VERSION = "2.4.0"          # 2.x: the merged pass (E17); 2.1: the DCML score family; 2.2: its annotations; 2.3: metre at the origin; 2.4: roots load in rank order
 
 _BWV_STYLE = re.compile(r"^bwv\d", re.IGNORECASE)
 _FOREIGN_MINTED = ("Wq", "H", "F")
@@ -75,6 +76,19 @@ def _family(path: str) -> str:
     if stem.startswith(DCML_FILE_PREFIX):
         return FILE_SOURCE_DCML
     return FILE_SOURCE_BWV if _BWV_STYLE.match(stem) else FILE_SOURCE_NAMED
+
+
+def _load_order(path: str) -> tuple[int, str]:
+    """Committed root first, then the played roster, then the DCML scores; each root by path.
+
+    Ids are minted in load order, so the order is the roots' RANK, never the sort of their
+    absolute paths: that put a DCML root spelled `D:` before an `E:` roster and one spelled `d:`
+    after it, renumbering every played movement on a drive letter's case (dcml_programme.md S4).
+    The rank is the one the corpus already stood on: committed first (2026-09-23), the DCML
+    family appended (S1), so a played movement keeps its id across both."""
+    if path.startswith(COMMITTED_TOKEN):
+        return 0, path
+    return (2 if _family(path) == FILE_SOURCE_DCML else 1), path
 
 
 def _work_of(conn: sqlite3.Connection, name: SourceName):
@@ -115,7 +129,7 @@ def load_paths(conn: sqlite3.Connection, *, sources: dict[str, str], ran_at: str
                            (str(c), str(n)) for c, n in conn.execute(
                                "SELECT catalog, catalog_number FROM tWork")))
     parsed = {path: reidentify(parse_source_name(path, rules=rules),
-                               identities=identities) for path in sorted(sources)}
+                               identities=identities) for path in sorted(sources, key=_load_order)}
     names = {path: name for path, (name, _note) in parsed.items()}
     notes_reported += [note for _name, note in parsed.values() if note]
     shifted = _shift_groups(names.values())

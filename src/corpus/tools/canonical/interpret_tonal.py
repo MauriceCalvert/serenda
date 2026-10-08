@@ -34,10 +34,8 @@ from corpus.tools.canonical import (interpret_chords, interpret_harmony, interpr
                                     interpret_score_labels)
 from corpus.tools.canonical.decorate_key import home_key
 from corpus.tools.canonical.decorate_music import name_to_pc
-from corpus.tools.canonical.decorate_read import DecoNote
 from corpus.tools.canonical.decorate_rows import movement_metre
-from corpus.tools.canonical.interpret_keyarea import KeyArea, anchor_home, key_areas
-from corpus.tools.canonical.interpret_keyprofiles import key_name
+from corpus.tools.canonical.interpret_keyarea_detect import detected_areas
 
 logger = logging.getLogger("interpret_tonal")
 
@@ -65,7 +63,7 @@ def build_key_areas(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int
         report["no_key"] += int(home is None)
         areas = (interpret_score_labels.key_areas(
                      interpret_score_labels.labels(conn, ref.movement), last_bar=bars[1])
-                 if ref.movement in labelled else _areas_for(rows, home))
+                 if ref.movement in labelled else detected_areas(rows, home))
         if not areas:
             continue
         conn.executemany(_KEYAREA_INSERT, [
@@ -77,14 +75,6 @@ def build_key_areas(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int
     conn.commit()
     logger.info("T1 key areas: %s", report)
     return report
-
-
-def _areas_for(rows: list[DecoNote], home: tuple[int, str] | None) -> list[KeyArea]:
-    detected = key_areas(rows)
-    if home is None:
-        return detected
-    tonic, mode = home
-    return anchor_home(detected, tonic, mode, key_name(tonic, mode))
 
 
 def build_harmony(conn: sqlite3.Connection, *, run_date: str) -> dict[str, int]:

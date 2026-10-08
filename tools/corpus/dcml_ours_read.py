@@ -12,11 +12,12 @@ count it rather than lose it.
 from __future__ import annotations
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from corpus.tools.canonical.decorate_music import name_to_pc
 from corpus.tools.canonical.decorate_rows import movement_metre
+from corpus.tools.canonical.interpret_keyarea_detect import inferred_key_areas
 from corpus.tools.canonical.quantise_rebar import MetreMap, bar_and_beat
 from dcml_key_spell import Key
 
@@ -63,6 +64,17 @@ def open_corpus(path: str) -> sqlite3.Connection:
 def preferred_movements(conn: sqlite3.Connection, catalog: str, number: str) -> list[OurMovement]:
     return [_movement(conn, mid, ordinal, title)
             for mid, ordinal, title in conn.execute(_MOVEMENTS_SQL, (catalog, number)).fetchall()]
+
+
+def with_inferred_keys(conn: sqlite3.Connection, ours: OurMovement) -> OurMovement:
+    """`ours` with its key areas re-read by the DETECTOR, not from `tKeyArea` (dcml_programme.md S4).
+
+    A movement whose stored areas are transcribed from the experts (method `dcml`) agrees with them
+    by construction; this measures the inference on its notes instead, through the build's own path
+    (`interpret_keyarea_detect.inferred_key_areas`), so a rule change is judged without a rebuild."""
+    areas = tuple((a.bar_lo, a.bar_hi, (name_to_pc(a.key.split()[0]), a.mode == "minor"))
+                  for a in inferred_key_areas(conn, ours.movement))
+    return replace(ours, key_areas=areas)
 
 
 def key_at(ours: OurMovement, at: Fraction) -> Key | None:

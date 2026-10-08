@@ -17,6 +17,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "corpus"))
 from dcml_agreement import _key_class, measure_stretches  # noqa: E402
+from dcml_agreement_cli import _NAME  # noqa: E402
 from dcml_align import align  # noqa: E402
 from dcml_key_spell import fifths_to_pc, global_key, local_key  # noqa: E402
 from dcml_movement_read import (DcmlEvent, DcmlLabel, DcmlMeasure, DcmlMovement,  # noqa: E402
@@ -140,3 +141,11 @@ class CheckKeyClass:
     def check_classes(self, theirs: tuple[int, bool], mine: tuple[int, bool] | None,
                       kind: str) -> None:
         assert _key_class(theirs, mine) == kind
+
+
+def check_a_dcml_name_names_its_catalogue_and_work() -> None:
+    bwv, k = _NAME.fullmatch("BWV806_01_Prelude"), _NAME.fullmatch("K001")
+    assert (bwv["catalog"], bwv["number"]) == ("BWV", "806")
+    assert (k["catalog"], str(int(k["number"]))) == ("K", "1")
+    # refused: no catalogue, or a title with no movement number
+    assert _NAME.fullmatch("Hob001") is None and _NAME.fullmatch("BWV806_Prelude") is None

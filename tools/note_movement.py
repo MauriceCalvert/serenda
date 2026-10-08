@@ -5,7 +5,7 @@ The tools read a movement as its sounding notes (onset tick, end of sounding, pi
 bar grid (`MovementGrid`). A `.note` gives the same: offsets and WRITTEN values in whole notes, so a note sounds from
 its offset for its value (Bach's `off` is the later of his MIDI gate and the inter-onset interval; ours has no gate,
 and the written value is what the realiser holds). The grid is 4/4 from offset 0 (the tools' `.note` reads are 4/4
-only, as `toccata_seq_study.read_note` is). The key areas are the corpus's own detector (`interpret_keyarea.key_areas`,
+only, as `toccata_seq_study.read_note` is). The key areas are the corpus's own detector (`interpret_keyarea_detect.key_areas`,
 the 5-bar profile window `tKeyArea` was built with) run over our notes and anchored to the home key as `tKeyArea`'s are,
 so Bach's journey and ours are one reading.
 
@@ -20,7 +20,8 @@ from pathlib import Path
 
 from analysis.io.canonical_grid import MovementGrid
 from corpus.tools.canonical.decorate_read import DecoNote
-from corpus.tools.canonical.interpret_keyarea import KeyArea, anchor_home, key_areas
+from corpus.tools.canonical.interpret_keyarea import KeyArea, anchor_home
+from corpus.tools.canonical.interpret_keyarea_detect import key_areas
 from corpus.tools.canonical.quantise_rebar import build_metre_map
 
 PPQ: int = 480                       # ticks a quarter: the ppq of every file of Bach's slice

@@ -26,7 +26,7 @@ from collections import Counter
 from fractions import Fraction
 
 from dcml_align import Alignment
-from dcml_key_spell import Key, pc_up
+from dcml_key_spell import Key, global_key, pc_up
 from dcml_movement_read import DcmlLabel, DcmlMovement
 from dcml_ours_read import OurMovement, OurSpan, key_at
 
@@ -105,10 +105,17 @@ def _score_span(tally: Counter[str], label: DcmlLabel, span: OurSpan, w: float) 
 
 
 def key_tally(dcml: DcmlMovement, al: Alignment, ours: OurMovement) -> Counter[str]:
+    """Labelled time by key class; `home_*` / `away_*` split it by whether the EXPERTS' local key
+    is the movement's global key, so a detector that never modulates shows as `away_same` 0."""
     tally: Counter[str] = Counter()
+    home = global_key(dcml.global_key)
     for lo, hi, label in placed_stretches(dcml, al):
-        tally["total"] += float(hi - lo)
-        tally[_key_class(label.key, key_at(ours, lo))] += float(hi - lo)
+        span, kind = float(hi - lo), _key_class(label.key, key_at(ours, lo))
+        side = "home" if label.key == home else "away"
+        tally["total"] += span
+        tally[kind] += span
+        tally[side + "_total"] += span
+        tally[side + "_same"] += span * (kind == "same")
     return tally
 
 
