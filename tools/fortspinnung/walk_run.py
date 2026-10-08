@@ -3,13 +3,10 @@
 
 CAPTURE composes a piece in-process, the walk lit through the brief (the genre's ``episode_idiom``, ``_IDIOM``), up to
 the walk -- the first subject the weave assembles -- and pickles the walk's
-inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned
-episode of each capture with the engine (``weave.weave_walk_episode``) under a node budget, splicing each filled one as
-the engine does, but -- unlike the engine, which refuses the subject at the first PLAN-EMPTY episode -- reading every
-episode: OK (its best walk inside the budget), BEST (the best found when the budget ran out, S8.13.18), EMPTY (no
-complete episode) or BUDGET (none before the budget ran out), its score (cost, preference breaches), nodes and
-seconds, and the walk's P2 reads. ``walk_report.py`` prints the result. ``--budget 0`` runs the CONSTRUCTION engine
-(``weave.weave_ep_episode``, design S8.14), which has no budget: OK (an episode) or EMPTY (PLAN-EMPTY).
+inputs (the home complex, the plan, the rested woven surface, the interior cadence spans, the final close). DRYRUN fills every planned episode of each capture with the engine (``weave.weave_ep_episode``, design S8.14: by
+construction, no budget), splicing each filled one as the engine does, but -- unlike the engine, which refuses the
+subject at the first PLAN-EMPTY episode -- reading every episode: OK (its episode) or EMPTY (none), its score, seconds,
+its trace (the objective and the costs the verify reads) and the walk's P2 reads. ``walk_report.py`` prints the result.
 
   .venv\\Scripts\\python.exe tools\\fortspinnung\\walk_run.py capture <genre> <home key> <seed> <out.pkl>
   .venv\\Scripts\\python.exe tools\\machine_lock.py run --label "walk dryrun" -- ^
@@ -31,14 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from weave import weave_realise  # noqa: E402
 from weave.weave_note import Placed, to_notes  # noqa: E402
 from weave.weave_run_rank import RunMemory  # noqa: E402
-from weave.weave_search_budget import SearchBudget  # noqa: E402
 from weave.weave_walk_contour import circles  # noqa: E402
-from weave.weave_ep_episode import compose_episode as construct  # noqa: E402
-from weave.weave_walk_episode import compose_episode  # noqa: E402
+from weave.weave_ep_episode import compose_episode  # noqa: E402
 from weave.weave_walk_fill import replaced_march  # noqa: E402
 from weave.weave_walk_frame import episode_window  # noqa: E402
 from weave.weave_walk_frame_build import frame_for  # noqa: E402
-from weave.weave_walk_plans import WALK_NODE_BUDGET  # noqa: E402
 
 _STEP: int = 2
 _LEAP: int = 5
@@ -56,19 +50,17 @@ def _walk_reads(walk: list[Placed]) -> dict:
                                                                          max(n.pitch for n in walk))}
 
 
-def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], nodes: int):
+def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed]):
     cx, plan = d["cx"], d["plan"]
     ep = plan.episodes[index]
     kept = [p for p in surface if not replaced_march(p, episode_window(ep, Fraction(cx.metre[0], cx.metre[1])))]
     fr = frame_for(plan=plan, index=index, home=cx, notes=to_notes(kept, cx.key) + list(d["close"]), spans=d["spans"])
-    budget = SearchBudget(nodes=nodes)
     t0 = time.time()
-    fill = construct(fr, memory) if nodes == 0 else compose_episode(fr, memory, budget)
-    spent: bool = budget.nodes < 0 and nodes > 0
-    status = ("BEST" if spent else "OK") if fill is not None else "BUDGET" if spent else "EMPTY"
+    fill = compose_episode(fr, memory)
+    status = "OK" if fill is not None else "EMPTY"
     walk = sorted((p for p in fill.sounded if p.voice == fr.foundation), key=lambda p: p.onset) if fill else []
     rec = {"bar": ep.start_bar, "bars": ep.bars, "key": ep.from_key, "step": ep.sequence_step,
-           "progression": list(ep.harmonic_progression), "status": status, "nodes": nodes - budget.nodes,
+           "progression": list(ep.harmonic_progression), "status": status,
            "seconds": round(time.time() - t0, 1), "trace": fill.trace if fill else "",
            "walk": _walk_reads(walk) if walk else None, "score": list(fill.score) if fill else None,
            "digest": hashlib.sha1(repr(sorted((str(p.onset), p.voice, p.pitch) for p in fill.sounded)).encode()
@@ -78,27 +70,26 @@ def _episode(d: dict, index: int, memory: RunMemory, surface: list[Placed], node
     return rec, fill.memory, sorted(kept + list(fill.sounded), key=lambda p: (p.onset, p.voice, p.pitch))
 
 
-def dry_piece(args: tuple[str, int]) -> dict:
-    path, nodes = args
+def dry_piece(path: str) -> dict:
     d = pickle.loads(Path(path).read_bytes())
     memory, surface, recs = RunMemory(), list(d["surface"]), []
     t0 = time.time()
     for i in range(len(d["plan"].episodes)):
-        rec, memory, surface = _episode(d, i, memory, surface, nodes)
+        rec, memory, surface = _episode(d, i, memory, surface)
         recs.append(rec)
     return {"piece": Path(path).stem, "seconds": round(time.time() - t0, 1), "episodes": recs}
 
 
-def dryrun(capture: Path, out: Path, workers: int, nodes: int) -> None:
+def dryrun(capture: Path, out: Path, workers: int) -> None:
     """Every capture's episodes, one JSON per piece in *out* written as the piece completes (a worker that dies loses
     only its piece), skipping a piece already there (a rerun resumes)."""
     out.mkdir(parents=True, exist_ok=True)
-    todo = [(str(p), nodes) for p in sorted(capture.glob("*.pkl")) if not (out / f"{p.stem}.json").exists()]
+    todo = [str(p) for p in sorted(capture.glob("*.pkl")) if not (out / f"{p.stem}.json").exists()]
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1) as pool:   # a fresh process per piece
         for done in as_completed([pool.submit(dry_piece, job) for job in todo]):
             piece = done.result()
-            (out / f"{piece['piece']}.json").write_text(json.dumps(dict(piece, budget=nodes), indent=1))
+            (out / f"{piece['piece']}.json").write_text(json.dumps(piece, indent=1))
             print(f"{piece['piece']}: {piece['seconds']} s", flush=True)
     print(f"{len(todo)} pieces in {time.time() - t0:.0f}s -> {out}")
 
@@ -138,12 +129,11 @@ def main() -> None:
     dr.add_argument("capture", type=Path)
     dr.add_argument("out", type=Path)
     dr.add_argument("--workers", type=int, default=16)
-    dr.add_argument("--budget", type=int, default=WALK_NODE_BUDGET)
     a = ap.parse_args()
     if a.mode == "capture":
         capture(a.genre, a.key, a.seed, a.out)
     else:
-        dryrun(a.capture, a.out, a.workers, a.budget)
+        dryrun(a.capture, a.out, a.workers)
 
 
 if __name__ == "__main__":

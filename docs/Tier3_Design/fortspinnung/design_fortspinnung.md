@@ -3388,3 +3388,22 @@ landing judges (S8.13.19) -- occurs 326 times over the twelve captures (44 in th
 upper notes) and Bob named one, once; refusing it everywhere is the tightening S8.13.18 measured and refused. Left
 for his ear; the piece is re-delivered with the moved bars.
 
+#### 8.14.13 The S8.13 search DELETED (2026-10-08, as 8.14.7 registered: "the old engine deleted in the same change that switches the constant for good, once the gate passes")
+
+The gate passed (Bob, two pieces, no BLOCKER the construction introduced). Deleted: `weave_walk_plans`,
+`weave_walk_search`, `weave_walk_start`, `weave_walk_laws`, `weave_walk_fits`, `weave_walk_prefs`,
+`weave_walk_episode` (`EpisodeFill` moved to `weave_ep_episode`), `weave_run_runs`, and the search-only parts of the
+modules the construction still reads -- `weave_walk_half` (the candidates and their rank; kept: the arrival, the
+lead-in, the register line), `weave_walk_reach` (the reachable set; kept: the figures, the arrival test),
+`weave_walk_step` (the DP state, the checked and scored half bar; kept: as-placed, `unmoved`, the note before the
+walk), `weave_walk_spell` (`inert`; kept: the runs' raises), `weave_walk_against` (the crossings estimate and the
+history treatment; kept: the treatment law and the doubled leading tone), `weave_walk_memo` (kept: the pitch table),
+`weave_run_landing` (kept: the approach tone), `weave_run_admit` (ROOM and the old harmony count; kept: R7 inside a
+node, the resolution, the complement), `weave_run_rank` (the old rank; kept: the memory, kin, the memory rank), the
+`weave_walk_fill.CONSTRUCTION` switch, and `walk_run.py`'s `--budget`. The whole-line preference count, the
+specification the walk's transitions are held to, moved to `weave_ep_events.whole_line`. Tests of the deleted
+search went with it; `tests/weave_walk_episode_test.py` is ported to the construction (its R7, landing, episode,
+memory, splice, record and spelling checks). **Proof that nothing moved:** the twelve-capture dry run (`construct/dry5`)
+identical in every one of 104 episode digests to `dry4`, and the four confirming composes (`construct/compose5`)
+byte-identical `.note`s to `compose4`, 0 errors.
+

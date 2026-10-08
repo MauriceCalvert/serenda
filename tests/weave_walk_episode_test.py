@@ -1,28 +1,25 @@
-"""A walking-bass EPISODE end to end (design_fortspinnung.md S8.13, S8.13.18): the run terms (harmony on every beat with
-the R7 resolution rule and room for the walk, each a breach counted; the complement measure), the THINNED LANDING (one
-run part rests, the entering part's idiom rest, the crotchet approach tone, never a parked half note), the composed
-episode (a quaver walk throughout, every note the episode's, no HARD fault added, the memory refusing a literal
-repeat), PLAN-EMPTY, and the splice into a woven surface with its record (only march notes replaced; their edits and
-spelling rows leave; the walk's rows enter)."""
+"""A walking-bass EPISODE end to end, by construction (design_fortspinnung.md S8.14; the texture S8.13): R7 read inside a
+node and its last beat left to the next node, the complement measure; the THINNED LANDING (one run part rests, the
+entering part's idiom rest, the crotchet approach tone, never a parked half note); the composed episode (a quaver walk
+throughout, every note the episode's, no HARD fault added, the memory refusing a literal repeat); and the splice into
+a woven surface with its record (only march notes replaced; their edits and spelling rows leave; the walk's rows
+enter)."""
 from dataclasses import replace
 from fractions import Fraction
-from itertools import islice
 
 from common.domain_realisation import EditKind, EntryOwner, EpisodeOwner, MarchOwner, NoteEdit
 from common.domain_realisation_entry import BlockSpelling, WovenRecord
 from tests.weave_walk_fixture import KEY, note, walk_complex, walk_context, walk_frame, walk_plan
 from weave.weave_alteration import sounded
+from weave.weave_ep_episode import compose_episode
+from weave.weave_ep_land import landing_nodes
+from weave.weave_ep_nodes import run_nodes
 from weave.weave_note import Placed, to_notes
 from weave.weave_record import body_note
-from weave.weave_run_admit import ROOM, complement, harmony_breaches, room_breaches
-from weave.weave_run_landing import landings
+from weave.weave_run_admit import complement, harmony_inside
 from weave.weave_run_rank import RunMemory, literal
-from weave.weave_run_runs import runs_for
-from weave.weave_search_budget import SearchBudget
-from weave.weave_walk_episode import compose_episode
 from weave.weave_walk_faults import any_hard
 from weave.weave_walk_fill import replaced_march, walk_episodes
-from weave.weave_walk_laws import estimate, hard_ok
 from weave.weave_walk_record import walked_record
 from weave.weave_walk_seat import BassNote
 from weave.weave_walk_step import unmoved
@@ -32,26 +29,21 @@ Q = F(1, 8)
 V_HALF = F(7, 2)        # the fixture's last half bar: V (E G# B)
 
 
-# --- run admission ---------------------------------------------------------------------------------------------------
+# --- R7 and the complement -------------------------------------------------------------------------------------------
 
-def check_harmony_admits_chord_tones_and_non_chord_tones_resolving_by_step() -> None:
+def check_r7_admits_chord_tones_and_non_chord_tones_resolving_by_step() -> None:
     fr = walk_frame()
-    assert harmony_breaches(fr, [note(0, 71, V_HALF, F(1, 2)), note(1, 68, V_HALF, F(1, 2))], V_HALF, F(4)) == 0
-    assert harmony_breaches(fr, [note(0, 69, V_HALF, F(1, 4)), note(0, 68, V_HALF + F(1, 4), F(1, 4))], V_HALF, F(4)) == 0
+    assert harmony_inside(fr, [note(0, 71, V_HALF, F(1, 2)), note(1, 68, V_HALF, F(1, 2))], V_HALF, F(4))[0] == 0
+    inside = [note(0, 69, V_HALF, F(1, 4)), note(0, 68, V_HALF + F(1, 4), F(1, 4))]
+    assert harmony_inside(fr, inside, V_HALF, F(4))[0] == 0
 
 
-def check_harmony_counts_a_non_chord_tone_left_by_leap_or_into_another() -> None:
+def check_r7_counts_a_leap_away_and_leaves_a_line_end_to_the_next_node() -> None:
     fr = walk_frame()
-    assert harmony_breaches(fr, [note(0, 69, V_HALF, F(1, 4)), note(0, 64, V_HALF + F(1, 4), F(1, 4))], V_HALF, F(4)) == 1
-    # A4 into G natural (no tone of V) and G on beat 4 itself: two beats broken
-    assert harmony_breaches(fr, [note(0, 69, V_HALF, F(1, 4)), note(0, 67, V_HALF + F(1, 4), F(1, 4))], V_HALF, F(4)) == 2
-
-
-def check_room_counts_every_run_note_under_a_tenth_above_the_foundation_floor() -> None:
-    fr = walk_frame()
-    floor = fr.cx.compass[fr.foundation][0] + ROOM
-    assert room_breaches(fr, [note(1, floor - 1, F(2), Q), note(0, floor - 2, F(2), Q)]) == 2
-    assert room_breaches(fr, [note(1, floor, F(2), Q), note(2, floor - 20, F(2), Q)]) == 0
+    assert harmony_inside(fr, [note(0, 69, V_HALF, F(1, 4)), note(0, 64, V_HALF + F(1, 4), F(1, 4))], V_HALF, F(4))[0] == 1
+    count, open_beats = harmony_inside(fr, [note(0, 64, V_HALF, F(1, 4)), note(0, 67, V_HALF + F(1, 4), F(1, 4))],
+                                       V_HALF, F(4))
+    assert count == 0 and [t for _v, t, _n in open_beats] == [V_HALF + F(1, 4)]     # G on beat 4: the next node's
 
 
 def check_complement_measures_lockstep() -> None:
@@ -64,30 +56,31 @@ def check_complement_measures_lockstep() -> None:
 
 # --- the landing -----------------------------------------------------------------------------------------------------
 
-def _landings(idiom: str) -> list[list[Placed]]:
-    fr = walk_frame(plan=walk_plan(idiom=idiom))
-    run = next(iter(runs_for(fr, 0, [], None, RunMemory(), dict(fr.last_pitch))))
-    got = [placed for placed, _score in landings(fr, run, list(run.placed))]
-    assert got, f"the fixture's first run admits no landing under the {idiom} idiom"
+def _landings(idiom: str):
+    got = landing_nodes(walk_frame(plan=walk_plan(idiom=idiom)))
+    assert got, f"the fixture admits no landing under the {idiom} idiom"
     return got
 
 
 def check_the_landing_thins_one_run_part_rests_through_it() -> None:
     """His ruling (S8.13.17): one run part rests through the landing, the other lands."""
-    for landing in _landings("sinfonias"):
-        assert len({p.voice for p in landing}) == 1, landing
+    for node in _landings("sinfonias"):
+        assert len({p.voice for p in node.placed}) == 1, node.cell
 
 
-def check_the_entering_part_rests_first_and_the_lander_approaches_by_crotchet() -> None:
-    landing = _landings("sinfonias")[0]
-    assert landing and not [p for p in landing if p.voice == 0]          # part 0 enters next: it rests
-    tone = [p for p in landing if p.voice == 1 and p.onset == F(15, 4)]
-    assert len(tone) == 1 and tone[0].duration == F(1, 4) and tone[0].role == "landing"
-    assert all(p.duration <= F(1, 4) for p in landing)                  # never a parked half note
+def check_the_entering_part_lands_last_and_the_lander_approaches_by_crotchet() -> None:
+    nodes = _landings("sinfonias")
+    assert nodes[0].cell[0] == 1                                          # part 0 enters next: the other lands first
+    for node in nodes:
+        if node.cell[0] != 1:
+            continue
+        tone = [p for p in node.placed if p.onset == F(15, 4)]
+        assert len(tone) == 1 and tone[0].duration == F(1, 4) and tone[0].role == "landing"
+        assert all(p.duration <= F(1, 4) for p in node.placed)            # never a parked half note
 
 
 def check_an_episode_rest_never_lands_the_entering_part() -> None:
-    assert not [p for landing in _landings("wtc4") for p in landing if p.voice == 0]
+    assert not [n for n in _landings("wtc4") if n.cell[0] == 0]
 
 
 # --- the episode -----------------------------------------------------------------------------------------------------
@@ -101,25 +94,21 @@ def check_the_episode_walks_quavers_under_two_run_parts_adding_no_hard_fault() -
     assert {p.voice for p in fill.sounded} == {0, 1, 2} and all(p.owner == EpisodeOwner(index=0) for p in fill.sounded)
     assert not any_hard(fr.reader.added(to_notes(list(fill.sounded), KEY), list(fr.before) + list(fr.after)))
     assert {p.voice for p in fill.drawn} == {0, 1, 2} and fill.trace.startswith("walk episode bar 3 x2")
-    assert "score" in fill.trace and fill.score[0] >= 0 and fill.score[1] >= 0
+    assert "by construction" in fill.trace and fill.score[0] >= 0 and fill.score[1] >= 0
 
 
 def check_the_memory_refuses_a_literal_repeat() -> None:
     fr = walk_frame()
     first = compose_episode(fr, RunMemory())
-    assert first is not None and len(first.memory.literal) == 1
+    assert first is not None and len(first.memory.literal) == 1 and first.memory.walked
     (played,) = first.memory.literal
-    again = [run for run in islice(runs_for(fr, 0, [], None, first.memory, dict(fr.last_pitch)), 200)]
-    assert again and all(literal(fr, run.spec) != played for run in again)
+    again = run_nodes(fr, 0, first.memory)
+    assert again and all(literal(fr, n.spec) != played for n in again)
 
 
-def check_an_episode_the_old_laws_emptied_returns_its_best_walk() -> None:
+def check_an_episode_the_old_laws_emptied_composes() -> None:
     """His ruling (S8.13.17): the progression whose landing the old harmony law refused now walks, its breaches costed."""
     assert compose_episode(walk_frame(plan=walk_plan(progression=(1, 4, 7, 3))), RunMemory()) is not None
-
-
-def check_an_episode_with_no_complete_walk_inside_the_budget_is_plan_empty() -> None:
-    assert compose_episode(walk_frame(), RunMemory(), SearchBudget(nodes=0)) is None
 
 
 # --- the splice and the record ---------------------------------------------------------------------------------------
@@ -166,20 +155,10 @@ def check_the_fault_reader_reports_what_a_block_adds() -> None:
     assert not fr.reader.added([], list(fr.before))
 
 
-# --- the lead-in and the spelling (S8.13.15) ----------------------------------------------------------------------------
+# --- the spelling (R3) -----------------------------------------------------------------------------------------------
 
 def _run(voice: int, pitch: int, onset: Fraction, duration: Fraction) -> Placed:
     return Placed(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=1, role="CS1", prov="", local_key=KEY)
-
-
-def check_a_lead_in_is_new_material_and_its_octaves_are_costed() -> None:
-    fr = walk_frame()
-    uppers = [note(0, 76, F(2), Q), note(0, 74, F(2) + Q, Q), note(1, 60, F(2), F(1, 4))]   # E5 D5 over C4
-    lead = [BassNote(18, 52, F(2), Q), BassNote(17, 50, F(2) + Q, Q)]        # E3 D3 under E5 D5: octaves
-    seat = [BassNote(16, 48, F(9, 4), Q), BassNote(18, 52, F(9, 4) + Q, Q)]  # C3 E3 (A minor positions)
-    clean = [BassNote(18, 52, F(2), Q), BassNote(19, 53, F(2) + Q, Q)]       # E3 F3 under E5 D5: no octaves
-    assert hard_ok(fr, [], lead + seat, uppers)                              # octaves cost, never refuse
-    assert estimate(fr, [], lead + seat, uppers) > estimate(fr, [], clean + seat, uppers)   # the lead-in read as new
 
 
 def check_the_spelling_may_move_no_note_of_the_walk_or_the_runs() -> None:

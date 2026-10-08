@@ -1,22 +1,18 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The walking bass AGAINST THE FIXED UPPER PARTS (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.13.3, its
-build record S8.13.10, his rulings S8.13.17):
+"""The walking bass AGAINST THE UPPER PARTS -- the treatment law (docs/Tier3_Design/fortspinnung/
+design_fortspinnung.md S8.13.3, its build record S8.13.10, his rulings S8.13.17, S8.13.19, S8.14.11):
 
 - **HARD -- consonance on the beat** (``treated_ok``): a bass note on a beat is consonant with every upper CHORD tone
-  sounding over it. An upper NON-chord tone carries its own dissonance against the bass, as in Bach (S8.13.10) -- its
-  treatment is the run's harmony term, R7, a cost since S8.13.18 (a tightening everywhere was measured and refused,
-  S8.13.18) -- EXCEPT in the episode's LAST bar, the landing (S8.13.19, Bob's BLOCKER at sinfonia C 2 bar 36): there
-  an upper non-chord tone not left by step, or LEAPT INTO and left UPWARD by step, is UNTREATED and judged as a chord
-  tone. Passing tones, both neighbours, the appoggiatura resolving down and the prepared suspension keep the
-  exemption. The interval is read from the LOWER of the two notes: crossing is a cost now, and a crossed fourth is a
-  fourth above the true bass.
+  sounding over it. An upper NON-chord tone carries its own dissonance against the bass, as in Bach (S8.13.10) --
+  EXCEPT in the episode's LAST bar, the landing (S8.13.19): there an upper non-chord tone not left by step, or LEAPT
+  INTO and left UPWARD by step, is UNTREATED and judged as a chord tone. The interval is read from the LOWER of the two
+  notes. The construction engine reads this law per node into its bitsets (``weave_ep_sound``, ``weave_ep_bits``,
+  which add the landing's resolutions, S8.14.11); the scalar form here is what its fixtures hold them to.
 - **HARD -- passing treatment**: off the beat a bass CHORD tone dissonant with an upper chord tone is arpeggiation and
   free (S8.13.10); a bass NON-chord tone so dissonant is a passing tone, entered and left by step.
 - **COST -- Bob's doubled leading tone** (``doubled_leading``, S8.13.15 (c)): a walk note on a raised pitch class an
   upper part sounds at its onset.
-- Staying BELOW the uppers and the parallels with them are the checker's costs (voice_crossing, voice_unison,
-  parallel_perfect ...): read once, by the checker (L017). ``crossings`` only ESTIMATES them, for the search's order.
 """
 from collections.abc import Sequence
 from fractions import Fraction
@@ -30,11 +26,6 @@ _STEP_MAX: int = 2              # semitones: a step
 
 def sounding(notes: Sequence[Note], voice: int, t: Fraction) -> Note | None:
     return next((n for n in notes if n.voice == voice and n.onset <= t < n.onset + n.duration), None)
-
-
-def lowest_upper(uppers: Sequence[Note], t: Fraction) -> int | None:
-    pitches: list[int] = [n.pitch for n in uppers if n.onset <= t < n.onset + n.duration]
-    return min(pitches) if pitches else None
 
 
 def _untreated(fr: Frame, uppers: Sequence[Note], u: Note) -> bool:
@@ -73,17 +64,6 @@ def _treated(fr: Frame, bass: Sequence[Note], i: int, uppers: Sequence[Note]) ->
 def treated_ok(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> bool:
     """Every note of *bass* treated against the fixed *uppers* (module docstring): the HARD law."""
     return all(_treated(fr, bass, i, uppers) for i in range(len(bass)))
-
-
-def treated_before(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note], stop: int) -> bool:
-    """The notes of *bass* before index *stop* treated, each read with its neighbours in *bass* (``treated_ok``'s
-    own reading, S8.13.20 C5b: a walk's history before its first seat)."""
-    return all(_treated(fr, bass, i, uppers) for i in range(stop))
-
-
-def crossings(bass: Sequence[Note], uppers: Sequence[Note]) -> int:
-    """The bass notes at or above the lowest upper note sounding at their onset (an ESTIMATE of the checker's cost)."""
-    return sum(1 for n in bass if (low := lowest_upper(uppers, n.onset)) is not None and n.pitch >= low)
 
 
 def doubled_leading(fr: Frame, bass: Sequence[Note], uppers: Sequence[Note]) -> int:

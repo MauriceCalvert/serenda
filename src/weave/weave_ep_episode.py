@@ -15,7 +15,7 @@ tried. The node budget is gone: nothing here counts toward a stop.
 """
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from checker.repetition import find_loops
 from common.domain import Note
@@ -33,11 +33,19 @@ from weave.weave_ep_walk_paths import paths as walk_paths
 from weave.weave_note import Placed, to_notes
 from weave.weave_run_place import heard as heard_runs
 from weave.weave_run_rank import RunMemory, remember
-from weave.weave_walk_episode import EpisodeFill
 from weave.weave_walk_faults import any_hard, cost_of
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_seat import BassNote, as_notes
 from weave.weave_walk_step import as_placed, prev_bass, unmoved
+
+
+@dataclass(frozen=True)
+class EpisodeFill:
+    drawn: tuple[Placed, ...]       # runs, landing and walk as drawn, before the slots' raises
+    sounded: tuple[Placed, ...]     # as the plan sounds them
+    memory: RunMemory               # the piece's memory with this episode's runs and walk heard
+    trace: str
+    score: tuple[int, int] = (0, 0)     # (cost, preference breaches) as the verify and the walk read them
 
 
 def _own(fr: Frame):

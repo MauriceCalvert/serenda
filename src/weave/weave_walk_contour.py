@@ -7,7 +7,7 @@ its folds S8.13.8 M1, S8.13.9).
 - **N2** (``aba_breaches``): no a-b-a-b; an a-b-a by step only as a neighbour left by a LEAP (a fourth or more).
 - **The CIRCLE** (``circles``, critique M1, Bob's ``E D C E``): a return to a pitch within five quavers with every note
   between within a third of it.
-N1, N2 and the circle are PREFERENCES since S8.13.17; their per-bar limits are counted in ``weave_walk_prefs``.
+N1, N2 and the circle are PREFERENCES since S8.13.17; their per-bar limits are counted in ``weave_ep_events``.
 - ``shape``: a figure's interval family (step, third, leap), the rank's "a family unlike the previous half bar's".
 """
 from collections.abc import Sequence

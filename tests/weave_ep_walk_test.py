@@ -2,7 +2,7 @@
 is EXACT -- on the synthetic episode (``tests.weave_walk_fixture``: bars 3-4, A minor) with Bach's figures cut to the
 first three of each key so every walk can be enumerated, and every run node admitted at no cost (a stub of the sets):
 - the scalar transition (``weave_ep_trans``) charges each walk exactly the whole-line preference count
-  (``weave_walk_prefs.breaches``, the lapped circles, the arrival into the aim);
+  (``weave_ep_events.whole_line``, the lapped circles, the arrival into the aim);
 - the batch's best-first walks come in the enumeration's sorted order, the best equal to its minimum.
 Two frames: the foundation free at the episode's start, and free a quaver after its second half bar (a lead-in, the
 first walking half bar closing its bar alone, Y5).
@@ -19,7 +19,7 @@ from weave.weave_ep_trans import add, arrival_pref, bar_code, first, step
 from weave.weave_ep_walk import forward
 from weave.weave_ep_walk_paths import paths
 from weave.weave_walk_contour import circles
-from weave.weave_walk_prefs import breaches
+from weave.weave_ep_events import whole_line
 from weave.weave_walk_somewhere import half_of
 from weave.weave_walk_step import prev_bass
 
@@ -76,7 +76,7 @@ def _reference(fr, before, path) -> int:
     lapped = sum(sum(1 for j in circles([n.pitch for n in line]) if half_of(fr, line[j]) == c.k)
                  for p, c in zip(path, path[1:])
                  if fr.bar_index(fr.halves[p.k]) == fr.bar_index(fr.halves[c.k]) and p.offs == c.offs)
-    return breaches(fr, line) + lapped + arrival_pref(fr, path[-1])
+    return whole_line(fr, line) + lapped + arrival_pref(fr, path[-1])
 
 
 @pytest.fixture(autouse=True)

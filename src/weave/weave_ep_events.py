@@ -1,7 +1,7 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
 """The walk's PREFERENCES as transition terms of pass 1 (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.14.4):
-the laws of ``weave_walk_prefs`` (N1, N2, the circle, R6, GS1-GS4; each breach one unit) charged where the content
+the walk's preference laws (N1, N2, the circle, R6, GS1-GS4; each breach one unit; ``whole_line``) charged where the content
 that completes them is chosen, so their sum over a walk is the walk's count.
 
 An EVENT (a step-step turn, a circle, an octave leap; ``weave_walk_contour``, ``weave_walk_somewhere.gs4``) is detected
@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from weave.weave_walk_contour import aba_breaches, circles, step_turns
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_seat import BassNote
-from weave.weave_walk_somewhere import gs1_r6, gs2, gs3, half_of
+from weave.weave_walk_somewhere import gs1_r6, gs2, gs3, gs4, half_of, spread
 
 _LAWS: int = 3                  # turns, circles, octave leaps -- the ``spread`` laws
 _OCTAVE: int = 12
@@ -86,3 +86,13 @@ def first_other(fr: Frame, line: Sequence[BassNote], k: int) -> int:
     the figure, the arrival); GS3 only on the pairs that end at half bar *k* or before (a later pair is charged
     whole by the next content)."""
     return gs1_r6(fr, line) + gs2(fr, line) + sum(gs3_pair(fr, line, j) for j in range(1, k + 1))
+
+
+def whole_line(fr: Frame, line: Sequence[BassNote]) -> int:
+    """Every preference breach over a whole walk *line*, read at once: the SPECIFICATION the transitions charge in
+    pieces (``weave_ep_trans``, held equal to it by ``tests/weave_ep_walk_test.py``) -- the spread laws (N1's
+    turns, the circles, GS4's octave leaps), N2, GS1 with R6, GS2, GS3."""
+    pos: list[int] = [n.pos for n in line]
+    out: int = spread(fr, line, step_turns(pos)) + spread(fr, line, circles([n.pitch for n in line])) + aba_breaches(pos)
+    return out + gs1_r6(fr, line) + gs2(fr, line) + gs3(fr, line) + gs4(fr, line)
+

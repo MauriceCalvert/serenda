@@ -577,10 +577,13 @@ tables:   weaver_tables (orbit, admissible) · weave_entry (transposition, tonal
 deploy:   weave_march (copy_notes, episode_notes, march_notes — a model marched into notes, and WHO holds)
 seating:  weave_place (realized_midis, realize_line, seat_octave_for, seat_to_apex, min_apex_excursion)
 keys:     weaver_key (level_for_key, entry_orders, entry_breaths)
-walk:     weave_walk_fill (the pass, the splice) · weave_walk_record (the record) · weave_walk_episode (verify once)
-          · weave_walk_plans (upper plans, the node budget) · weave_walk_search (the walk) · weave_walk_frame(_build)
-          · weave_walk_half / _reach / _laws / _somewhere / _contour / _against / _seat / _step / _faults / _idiom
-          · weave_run_runs / _rank / _admit / _place / _window / _landing (the two run parts; sec 6.4)
+walk:     weave_walk_fill (the pass, the splice) · weave_walk_record (the record) · weave_walk_frame(_build)
+          · weave_ep_episode (by construction: the passes, the verify; design_fortspinnung S8.14)
+          · pass 0 weave_ep_nodes / _land / _spelling / _sound / _bits / _sets (run nodes and their bitsets)
+          · pass 1 weave_ep_content / _events / _trans / _layer / _pairs / _walk / _walk_paths (the walk)
+          · pass 2 weave_ep_feats / _join / _pack / _uppers / _upper_paths (the two run parts)
+          · weave_walk_half / _reach / _somewhere / _contour / _against / _seat / _step / _spell / _faults / _idiom
+          · weave_run_rank / _admit / _place / _window / _landing (the runs' material, memory and terms; sec 6.4)
 support:  weave_dwell (dwell_candidates, dwell_lane, support_side — its side by cx.parts)
           weave_support (support_order — WHICH tessitura role holds; the march maps it onto its part)
           weave_note (last_pitches — each voice's reach into its own line)
@@ -887,11 +890,13 @@ prime or inverted, two laps a bar at the plan's copy levels, kin bar to bar, NEW
 -- with a composed LANDING (the last run's first-beat cell fragmented over three beats, a crotchet approach tone; the
 next entry's part rests as the idiom says), over a constructed WALK in the foundation: a seat on the planned root or
 third each half bar and three of Bach's mined connector quavers, under the walk laws (N1-N4, the circle, GS1-GS4,
-against the fixed uppers), found depth-first in rank order inside C's reachable set and verified once against both
-neighbours (a fault there asserts: every verified kind is a construction law). A four-part weave rests its third upper
+against the uppers), built by CONSTRUCTION (design_fortspinnung S8.14): the walk by an exact dynamic program over half
+bars that knows, per bar, which runs it admits and their cheapest cost, the runs and landing by an exact dynamic
+program over bars with the walk fixed, both enumerated best-first and verified once against both neighbours (a hard
+fault there refuses that candidate for the next). A four-part weave rests its third upper
 part through the episode. The record (`weave_walk_record`) drops the replaced march notes' edits and spelling rows and
-records each episode's notes, owned by `EpisodeOwner`. An episode with no admissible runs, landing and walk, or whose
-search spends `WALK_NODE_BUDGET` nodes, is PLAN-EMPTY: `realise_notes` returns None and the driver substitutes the next
+records each episode's notes, owned by `EpisodeOwner`. An episode with no lawful walk and uppers is PLAN-EMPTY (there is no
+budget): `realise_notes` returns None and the driver substitutes the next
 pool subject, as for any refusal -- the march is never kept (his "fallbacks are illegal", 2026-10-05).
 
 ---
