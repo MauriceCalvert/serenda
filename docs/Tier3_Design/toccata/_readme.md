@@ -13,4 +13,5 @@ files with the same eyes through `tools/note_movement.py` (`--note`, or the `our
 | `toccata_filler.md` | the fugues' material that is neither subject nor countersubject; episodes as harmonic sequences | `toccata_filler.py` |
 | `toccata_subject.md` | the paired-ideas composer (subject + countersubject, 911's case) and its variation operator, built on the above | `mine_toccata_ideas.py`, `paired_ideas_demo.py`; code `src/paired_ideas/` |
 | `toccata_implement.md` | the study implemented: OUR fugue measured with the tools above (each given a `.note` reader), each finding mapped to the engine, a staged plan (`../toccata.md` S6r) | `note_movement.py`, `note_plan.py` and the `--note` / `ours` branches of the tools above |
+| `toccata_bob_bach.md` | Bob, blind, on six of Bach's harpsichord toccatas (910, 911, 913-916): his verdicts, what he faults in Bach by kind, and what that means for our gates (the override's precedent) | a scratch sheet script (recipe in its S5); the runbook's multi-part blind protocol |
 | `study_2026-10-08/` | the seven musical readings behind `../toccata.md` S6p | `toccata_digest.py` |

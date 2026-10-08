@@ -520,7 +520,9 @@ depends on it. Which goes first is his call (S6, item 1).
      Form, and his ear approved the walk in it. That is a one-line option in `suites.yaml`, as data.
    - Both can be keyed to the toccata's fugue alone.
 4. **D2, the restated bar:** whether to design a bar-length unit for the walk (S2.D's requirements), accepting the
-   risk of Bob's "one machine" and the Bach precedent measured first.
+   risk of Bob's "one machine" and the Bach precedent measured first. Bob, blind on six of Bach's toccatas
+   (`toccata_bob_bach.md`), faults Bach's own one-cell episodes and long sequences in every work, as FLAW or TASTE,
+   never as a BLOCKER: the precedent exists, site by site.
 5. **The subject (A, and the levers for F and E), which route, if any:**
    - (a) a two-bar frame whose subject is said twice, against his 2026-09-29 ruling on sequenced subjects;
    - (b) `paired_ideas` as the subject source, which needs a certified companion and a CS2 to stay woven;

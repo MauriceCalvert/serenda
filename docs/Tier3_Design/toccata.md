@@ -3971,6 +3971,14 @@ The record is `toccata/toccata_implement.md`. In brief:
   - the fugue's length and voice count;
   - the subject's route.
 - Nothing is built (`toccata_implement.md` S6).
+- **Bob, blind, on six of Bach's harpsichord toccatas** (`toccata/toccata_bob_bach.md`, his request the same day):
+  all six "competent", one BLOCKER in about 1,180 bars, which is Bach's own (911's suspension chain struck through by
+  the soprano, verified in the stored gates). The FLAWs he names in Bach are the kinds he names in ours:
+  - a key struck while another part holds it;
+  - brief crossings;
+  - one cell repeated over one harmony.
+
+  They are the override's precedent, site by site.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
