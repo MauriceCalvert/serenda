@@ -97,7 +97,12 @@ if __name__ == "__main__":
     # from nowhere, because the exclusions retire their played copies.
     parser.add_argument("--committed", required=True,
                         help="this checkout's committed source root (corpus/sources/bach)")
+    # The DCML score root (dcml_programme.md S1). Required for the reason --committed is: a
+    # build that could skip it would silently prefer the played files of 806-817 and 1013.
+    parser.add_argument("--dcml", required=True,
+                        help="the DCML score root (tools/corpus/dcml_to_midi.py --out <dir>/canonical)")
     parser.add_argument("--db", required=True, help="target canonical.db path")
     args = parser.parse_args()
-    converge(roots=checkout_roots(sources_dir=args.sources, committed_dir=args.committed),
+    converge(roots=checkout_roots(sources_dir=args.sources, committed_dir=args.committed,
+                                  dcml_dir=args.dcml),
              db_path=args.db)

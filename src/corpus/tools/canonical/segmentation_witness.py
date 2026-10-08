@@ -47,7 +47,7 @@ import collections
 import itertools
 import sqlite3
 
-from corpus.tools.canonical.canonical_constants import UNATTESTED_ORDINAL
+from corpus.tools.canonical.canonical_constants import FILE_SOURCE_DCML, UNATTESTED_ORDINAL
 
 _RUN = 12
 _STATED = """
@@ -66,8 +66,12 @@ def barred_movements(conn: sqlite3.Connection) -> dict[int, str]:
     barred: dict[int, str] = {}
     for _work, rows in itertools.groupby(conn.execute(_STATED, (UNATTESTED_ORDINAL,)),
                                          key=lambda r: int(r[0])):
+        # A DCML score's ordinal is the CATALOGUE's, authored in dcml_sources.yaml and checked
+        # against the music (dcml_programme.md S1): it cannot be mis-cut, so it neither witnesses
+        # nor is witnessed. Counting it would make a third family wherever the played files already
+        # disagree (807, 808, 810) and stop the rule, which reads two segmentations.
         movements = [(str(label), str(family), int(mid), int(ordinal))
-                     for _w, label, family, mid, ordinal in rows]
+                     for _w, label, family, mid, ordinal in rows if family != FILE_SOURCE_DCML]
         if len({m[1] for m in movements}) > 1:
             barred.update(_witnessed(conn, movements))
     return barred

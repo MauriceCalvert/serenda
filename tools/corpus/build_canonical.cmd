@@ -51,6 +51,11 @@ setlocal
 set PYTHONUTF8=1
 set SOURCES=%1
 if "%SOURCES%"=="" set SOURCES=E:\Music\midi\Bach
+REM The DCML score root (dcml_programme.md S1): expert-annotated scores transcribed to MIDI by
+REM tools\corpus\dcml_to_midi.py --out d:\downloads\serenda\sources\dcml. External, like the
+REM played roster (CC BY-NC-SA 4.0); selection prefers its files (operator ruling R1).
+set DCML=%2
+if "%DCML%"=="" set DCML=d:\downloads\serenda\sources\dcml\canonical
 set ROOT=%~dp0..\..
 set DB=%ROOT%\corpus\canonical.db
 set PY=%ROOT%\.venv\Scripts\python.exe
@@ -67,11 +72,11 @@ if not exist "%PY%" (
 )
 
 echo === converge: redo only the stale suffix of load..quantise..select..decorate..interpret ===
-"%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --committed "%COMMITTED%" --db "%DB%"
+"%PY%" "%~dp0canonical_build.py" --sources "%SOURCES%" --committed "%COMMITTED%" --dcml "%DCML%" --db "%DB%"
 if errorlevel 1 goto :failed
 
 echo === certify (MANDATORY gate -- runs LAST, read-only) ===
-"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --committed "%COMMITTED%" --exclusions "%RULES%" --catalogue "%CATALOGUE%"
+"%PY%" "%~dp0canonical_certify_cli.py" --db "%DB%" --sources "%SOURCES%" --committed "%COMMITTED%" --dcml "%DCML%" --exclusions "%RULES%" --catalogue "%CATALOGUE%"
 if errorlevel 1 goto :failed
 
 echo BUILD GREEN: %DB%

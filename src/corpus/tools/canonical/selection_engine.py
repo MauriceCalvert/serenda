@@ -2,7 +2,7 @@
 
 Loads selection_rules.yaml into frozen rule objects and applies them in order to a
 (work, ordinal) set's candidate movements -- the set E18 makes a QUERY rather
-than a stored fusion. The engine knows five KINDS, each a small pure function; adding a
+than a stored fusion. The engine knows six KINDS, each a small pure function; adding a
 criterion means adding a rule to the YAML, never an elif here.
 
 The `most_voices` kind is GONE with the voice excision (SPEC section 4, 2026-07-29). It
@@ -24,6 +24,8 @@ from typing import Callable
 
 import yaml
 
+from corpus.tools.canonical.canonical_constants import DCML_FILE_PREFIX
+
 # Columns that grow with the amount of music; ranking on them raw would prefer a
 # written-out repeat, which is not modelled. Admitted only as ratios over `notes`.
 _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
@@ -41,7 +43,7 @@ _COUNT_COLUMNS = frozenset({"notes", "junk_notes", "duration_doubt",
 RANKABLE = frozenset({"grid_class", "onsets_displaced", "duration_doubt",
                       "metre_reliable", "onset_dispersion", "nonbinary_durations",
                       "notes", "actuators", "is_junk", "ordinal_stated", "substantial"})
-_KINDS = ("operator", "only_file", "ranked", "named_source",
+_KINDS = ("operator", "score_source", "only_file", "ranked", "named_source",
           "fallback_lowest_file_id")
 _BWV_PREFIX = "bwv"          # the bare-catalogue filename family (POP section 1b)
 
@@ -124,6 +126,14 @@ def _ranked(candidates: list[dict], *, keys: tuple[RankKey, ...]) -> list[dict]:
             if tuple(_sort_value(candidate=c, key=k) for k in keys) == best]
 
 
+def _score_source(candidates: list[dict]) -> list[dict]:
+    """An edited SCORE's transcription over any performance of the same movement (operator ruling
+    R1, 2026-10-08, dcml_programme.md): its notes, durations, metre and repeats are the text,
+    and its harmony is an expert's. Narrows to the score files; leaves the pool alone where none."""
+    return [c for c in candidates
+            if os.path.basename(str(c["path"])).startswith(DCML_FILE_PREFIX)]
+
+
 def _named_source(candidates: list[dict]) -> list[dict]:
     named = [c for c in candidates
              if not os.path.basename(str(c["path"])).lower().startswith(_BWV_PREFIX)]
@@ -132,6 +142,7 @@ def _named_source(candidates: list[dict]) -> list[dict]:
 
 _APPLIERS: dict[str, Callable[[list[dict], Rule], list[dict]]] = {
     "operator": lambda cands, rule: [c for c in cands if c.get("pinned")],
+    "score_source": lambda cands, rule: _score_source(cands),
     "only_file": lambda cands, rule: cands if len(cands) == 1 else [],
     "ranked": lambda cands, rule: _ranked(cands, keys=rule.keys),
     "named_source": lambda cands, rule: _named_source(cands),

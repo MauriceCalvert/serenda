@@ -42,6 +42,22 @@ QUALITIES: frozenset[str] = frozenset(QUALITY_OFFSETS)
 SEVENTH_QUALITIES: frozenset[str] = frozenset(
     q for q, offs in QUALITY_TEMPLATES if offs & frozenset({9, 10, 11})
 )
+# Qualities only an EXPERT's annotation names (operator ruling R4, 2026-10-08, dcml_programme.md):
+# DCML labels them, the corpus stores them where it transcribes those labels (method `dcml`), and
+# nothing else may produce one. They are deliberately NOT templates: the identifier scores
+# QUALITY_TEMPLATES, so a template added here would move every inferred chord in the corpus; and
+# the planner draws from QUALITIES, which stays the identifier's vocabulary. The Italian sixth is
+# spelled from DCML's root, the raised fourth (in C: F#, then A-flat a major second up and C a
+# tritone up -- measured on K 51 and K 56).
+ANNOTATED_QUALITY_OFFSETS: dict[str, frozenset[int]] = {
+    "minmaj7": frozenset({0, 3, 7, 11}),
+    "augmaj7": frozenset({0, 4, 8, 11}),
+    "italian6": frozenset({0, 2, 6}),
+}
+# Every quality a corpus row may carry: the identifier's and the annotations'. The certify field
+# rule for tHarmony.quality is built from this.
+CORPUS_QUALITIES: frozenset[str] = QUALITIES | frozenset(ANNOTATED_QUALITY_OFFSETS)
+_ALL_OFFSETS: dict[str, frozenset[int]] = {**QUALITY_OFFSETS, **ANNOTATED_QUALITY_OFFSETS}
 
 
 def identify_quality(*, root_pc: int, pcs: frozenset[int]) -> str | None:
@@ -82,11 +98,12 @@ def quality_tone_pcs(*, chord_pcs: frozenset[int], root_pc: int) -> frozenset[in
 
 
 def quality_pcs(*, root_pc: int, quality: str) -> frozenset[int]:
-    """The pitch classes of a `quality` chord rooted at `root_pc`."""
-    assert quality in QUALITY_OFFSETS, (
+    """The pitch classes of a `quality` chord rooted at `root_pc` -- any CORPUS quality, so a
+    reader of an annotated movement's tHarmony can spell its chords too."""
+    assert quality in _ALL_OFFSETS, (
         f"unknown chord quality {quality!r}; the vocabulary is "
-        f"{sorted(QUALITY_OFFSETS)}")
+        f"{sorted(_ALL_OFFSETS)}")
     assert 0 <= root_pc <= 11, f"root_pc {root_pc} is not a pitch class"
     # lawcheck: L028 pitch-class arithmetic, as above -- semitone offset plus pitch class,
     # folded mod 12. A coordinate conversion, not a quantity derived across two units.
-    return frozenset((p + root_pc) % 12 for p in QUALITY_OFFSETS[quality])  # lawcheck: L028 as above -- coordinate fold, not a cross-unit derivation
+    return frozenset((p + root_pc) % 12 for p in _ALL_OFFSETS[quality])  # lawcheck: L028 as above -- coordinate fold, not a cross-unit derivation

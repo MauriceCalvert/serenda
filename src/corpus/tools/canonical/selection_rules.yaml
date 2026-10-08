@@ -15,6 +15,12 @@ rules:
   - reason: operator
     kind: operator
 
+  # An edited SCORE over any performance of the same movement (operator ruling R1, 2026-10-08,
+  # dcml_programme.md S1): its notes, durations, metre and repeats are the text and its harmony an
+  # expert's. A DCML transcription (dcml_*.mid) wins wherever one exists; the played files stay.
+  - reason: score_source
+    kind: score_source
+
   # Nothing to choose between.
   - reason: only_file
     kind: only_file

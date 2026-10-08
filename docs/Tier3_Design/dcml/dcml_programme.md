@@ -84,21 +84,31 @@ lands only on the operator's approval. Predictions are written before each build
 
 **S0 — the agreement tool** (built, 24 tests, lawcheck clean). Commit.
 
-**S1 — DCML score as a build source** (`src/corpus/tools/canonical/`). A third root, `--dcml <root>`, read by a
-score loader beside the MIDI loader: notes from `notes.tsv` (onset ticks at a fixed ppq from whole-note positions;
-written durations, so no `durationDoubt`), metre and changes from `measures.tsv` → `tMovementMetre`, one actuator per
-staff, identity from the file name (BWV/K + ordinal) checked against the catalogue. Repeats stored AS WRITTEN with a
-new relation `tMovementRepeat` (the `next` map) and DCML phrase marks as `tPhrase` — new relations, not columns (ENT
-§E-rules; entity model updated in the same commit). Selection prefers a DCML file over MIDI for the same movement
-(a `preference_reason`), MIDI kept.
+**S1 — DCML score as a build source.** *As built:* a score enters as a MIDI FILE, so the build's whole chain stays
+one path (A007). `tools/corpus/dcml_to_midi.py` transcribes every row of `tools/corpus/dcml_sources.yaml` into
+`d:\downloads\serenda\sources\dcml\<db>\dcml_*.mid` (outside the repository, like the corpora): ppq 1440 (every
+DCML position and duration is a whole tick at it — measured), one track and channel per staff, written durations,
+each measure placed by DCML's `mc_offset` so the bar grid holds (`dcml_place`; five suite movements need it), and
+the annotations as `dcml:` text events. The build reads it as a THIRD root (`--dcml`), a third file family
+(`dcml`, the filename prefix), and selection's new first rule after `operator` is `score_source` (R1). The family
+neither witnesses nor is witnessed in `segmentation_witness` (its ordinal is the catalogue's). Verified: the
+transcription is byte-deterministic and all 158 files parse through the build's own reader with note counts equal
+to DCML's onsets (815 same-pitch overlaps between voices of one staff are cut at the later onset and recorded, the
+corpus's standing rule). The table maps DCML's files onto the catalogue's movements: 812/4, 814/5 and 817/5 join two
+DCML files; 813/5 is omitted (DCML holds Menuet I only).
 *Prediction:* 806-817 gain a preferred score file each; the 27 metre-less movements become fully layered; every
-other movement byte-identical.
+other movement's preferred source unchanged.
 
-**S2 — expert labels as the Tier-2 authority where they exist.** The interpret pass, per movement, TRANSCRIBES the
-preferred file's DCML labels instead of inferring: `tKeyArea` from `localkey` runs (method `dcml`), `tHarmony` from
-chord labels (method `dcml`), `tCadence` from `cadence` (EC → a new type `evaded`), `tSection` from phrase marks;
-`tNoteRole` is still inferred, over the expert harmony. Same pass, same run_date (inv 14's snapshot holds). Certify
-learns `dcml` per rule (§7 R3).
+**S2 — expert labels as the Tier-2 authority where they exist.** The load pass stores a DCML file's annotations as
+GIVEN facts in two new relations (`score_annotation_load`): `tScoreMeasure` (each written measure's tick and its
+`next` — the repeat map) and `tScoreLabel` (each label: local key, root, bass, DCML type, cadence, phrase mark, the
+label as written). The interpret pass, per movement, TRANSCRIBES them instead of inferring
+(`interpret_score_labels`): `tKeyArea` from runs of one local key, `tHarmony` from chord labels (consecutive
+identical chords merged), `tCadence` from cadence labels (DC → `deceptive`, PC → `plagal`, EC → a new type
+`evaded`, the last one final), all with method `dcml` and confidence 1. `tSection` and `tNoteRole` are still
+derived, over the expert layers. Same pass, same run_date (inv 14's snapshot holds). Certify learns `dcml` per rule
+(§7 R3): the beat-floor and root-coalescence span checks govern the beat-window identifier and skip `dcml` rows.
+Phrase marks stay a column of `tScoreLabel` (no separate `tPhrase`).
 *Prediction:* agreement on 806-817 reads 100% by construction; every movement without DCML labels byte-identical.
 
 **S3 — the metre fix** (Tier 1, `plan_metre`): a numerator-1 marker at the origin is a pickup, and the first real

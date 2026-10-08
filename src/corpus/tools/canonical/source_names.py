@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass
 
 
+from corpus.tools.canonical.canonical_constants import DCML_FILE_PREFIX
 from corpus.tools.canonical.foreign_names import foreign_key, foreign_number
 from corpus.tools.canonical.ordinal_names import (descriptive_ordinal,
                                                   names_several_movements)
@@ -85,8 +86,17 @@ class SourceName:
 
 
 def parse_source_name(path: str, *, rules: MovementRules) -> SourceName:
-    """Parse one source path into its work key and movement claim."""
+    """Parse one source path into its work key and movement claim.
+
+    A DCML score's transcription (`dcml_bwv0806_01.mid`) names its identity in the bwv style
+    behind its family prefix: the prefix marks the FAMILY (`load_pass._family`), the rest is
+    parsed as any bwv-style name, and it must be one -- the converter writes nothing else."""
     stem = os.path.splitext(os.path.basename(path))[0]
+    if stem.startswith(DCML_FILE_PREFIX):
+        stem = stem[len(DCML_FILE_PREFIX):]
+        assert _BWV_FILE.match(stem), (
+            f"{path}: a DCML source must be named {DCML_FILE_PREFIX}bwvNNNN_NN.mid "
+            f"(tools/corpus/dcml_sources.yaml); its identity is not readable from {stem!r}")
     bwv = _BWV_FILE.match(stem)
     if bwv is not None:
         return _parse_bwv_style(path=path, stem=stem, match=bwv, rules=rules)

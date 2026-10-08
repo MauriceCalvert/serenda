@@ -19,7 +19,8 @@ import re
 import sqlite3
 from dataclasses import dataclass
 
-from corpus.tools.canonical.canonical_constants import FILE_SOURCE_BWV, FILE_SOURCE_NAMED
+from corpus.tools.canonical.canonical_constants import (DCML_FILE_PREFIX, FILE_SOURCE_BWV,
+                                                        FILE_SOURCE_DCML, FILE_SOURCE_NAMED)
 from corpus.tools.canonical.canonical_dbio import mint_derivation
 from corpus.tools.canonical.file_plan import FilePlan, FileReject, plan_file
 from corpus.tools.canonical.file_writer import write_file, write_reject
@@ -36,7 +37,7 @@ from corpus.tools.canonical.work_identify import (catalogue_movements,
 logger = logging.getLogger("load_pass")
 
 LOAD_PASS = "load"
-LOAD_VERSION = "2.0.0"          # 2.x: the merged pass (E17)
+LOAD_VERSION = "2.1.0"          # 2.x: the merged pass (E17); 2.1: the DCML score family
 
 _BWV_STYLE = re.compile(r"^bwv\d", re.IGNORECASE)
 _FOREIGN_MINTED = ("Wq", "H", "F")
@@ -70,6 +71,8 @@ def _shift_groups(names) -> frozenset[str]:
 
 def _family(path: str) -> str:
     stem = os.path.splitext(os.path.basename(path))[0]
+    if stem.startswith(DCML_FILE_PREFIX):
+        return FILE_SOURCE_DCML
     return FILE_SOURCE_BWV if _BWV_STYLE.match(stem) else FILE_SOURCE_NAMED
 
 

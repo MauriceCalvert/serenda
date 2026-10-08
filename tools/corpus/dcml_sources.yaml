@@ -1,0 +1,177 @@
+# Which DCML scores become which corpus movements (tools/corpus/dcml_to_midi.py; dcml_programme.md S1, S7).
+#
+# The DCML corpora (github.com/DCMLab/dcml_corpora) are EXTERNAL (CC BY-NC-SA 4.0) and never committed: the
+# converter is given their root. Each row is ONE movement of the corpus it is built into (`db`), written as one
+# MIDI file `file` into that database's DCML source root. `parts` are DCML movements, laid one after another:
+# where the catalogue holds as ONE movement what DCML writes as two files (812/4 Menuet I and II, 814/5 Menuet
+# and Trio, 817/5 Polonaise and Menuet), the row names both, in the catalogue's order.
+#
+# Identity is the CATALOGUE's, never DCML's numbering: DCML numbers the agrements of 807/808 `04a`, and files
+# 817's Menuett eighth. Every row was checked against the catalogue's movement list and against the music
+# itself (`dcml_agreement`: each part's measures place on the same movement of the MIDI corpus, 2026-10-08).
+# 814/4 is the catalogue's Anglaise and DCML's Gavotte: the same music (all its measures place), two titles.
+#
+# Operator rulings 2026-10-08: the suites (R1) are imported, preferred over the MIDI; the cello and violin are
+# NOT (R2: DCML is their comparator, the committed NBA-repaired sources stay); the flute partita has no
+# committed source and is imported like the suites. `program` is the GM program (6 harpsichord, 73 flute).
+
+movements:
+  - {file: dcml_bwv0806_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 1, program: 6, parts: [BWV806_01_Prelude]}
+  - {file: dcml_bwv0806_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 2, program: 6, parts: [BWV806_02_Allemande]}
+  - {file: dcml_bwv0806_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 3, program: 6, parts: [BWV806_03_Courante_I]}
+  - {file: dcml_bwv0806_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 4, program: 6, parts: [BWV806_04_Courante_II]}
+  - {file: dcml_bwv0806_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 5, program: 6, parts: [BWV806_05_Double_I]}
+  - {file: dcml_bwv0806_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 6, program: 6, parts: [BWV806_06_Double_II]}
+  - {file: dcml_bwv0806_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 7, program: 6, parts: [BWV806_07_Sarabande]}
+  - {file: dcml_bwv0806_08.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 8, program: 6, parts: [BWV806_08_Bouree_I]}
+  - {file: dcml_bwv0806_09.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 9, program: 6, parts: [BWV806_09_Bouree_II]}
+  - {file: dcml_bwv0806_10.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '806', ordinal: 10, program: 6, parts: [BWV806_10_Gigue]}
+  - {file: dcml_bwv0807_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 1, program: 6, parts: [BWV807_01_Prelude]}
+  - {file: dcml_bwv0807_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 2, program: 6, parts: [BWV807_02_Allemande]}
+  - {file: dcml_bwv0807_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 3, program: 6, parts: [BWV807_03_Courante]}
+  - {file: dcml_bwv0807_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 4, program: 6, parts: [BWV807_04_Sarabande]}
+  - {file: dcml_bwv0807_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 5, program: 6, parts: [BWV807_04a_Agrements_de_la_Sarabande]}
+  - {file: dcml_bwv0807_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 6, program: 6, parts: [BWV807_05_Bourree_I]}
+  - {file: dcml_bwv0807_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 7, program: 6, parts: [BWV807_06_Bourree_II]}
+  - {file: dcml_bwv0807_08.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '807', ordinal: 8, program: 6, parts: [BWV807_07_Gigue]}
+  - {file: dcml_bwv0808_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 1, program: 6, parts: [BWV808_01_Prelude]}
+  - {file: dcml_bwv0808_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 2, program: 6, parts: [BWV808_02_Allemande]}
+  - {file: dcml_bwv0808_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 3, program: 6, parts: [BWV808_03_Courante]}
+  - {file: dcml_bwv0808_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 4, program: 6, parts: [BWV808_04_Sarabande]}
+  - {file: dcml_bwv0808_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 5, program: 6, parts: [BWV808_04a_Agrements_de_la_Sarabande]}
+  - {file: dcml_bwv0808_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 6, program: 6, parts: [BWV808_05_Gavotte_I]}
+  - {file: dcml_bwv0808_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 7, program: 6, parts: [BWV808_06_Gavotte_II]}
+  - {file: dcml_bwv0808_08.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '808', ordinal: 8, program: 6, parts: [BWV808_07_Gigue]}
+  - {file: dcml_bwv0809_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 1, program: 6, parts: [BWV809_01_Prelude]}
+  - {file: dcml_bwv0809_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 2, program: 6, parts: [BWV809_02_Allemande]}
+  - {file: dcml_bwv0809_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 3, program: 6, parts: [BWV809_03_Courante]}
+  - {file: dcml_bwv0809_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 4, program: 6, parts: [BWV809_04_Sarabande]}
+  - {file: dcml_bwv0809_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 5, program: 6, parts: [BWV809_05_Menuett_I]}
+  - {file: dcml_bwv0809_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 6, program: 6, parts: [BWV809_06_Menuett_II]}
+  - {file: dcml_bwv0809_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '809', ordinal: 7, program: 6, parts: [BWV809_07_Gigue]}
+  - {file: dcml_bwv0810_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 1, program: 6, parts: [BWV810_01_Prelude]}
+  - {file: dcml_bwv0810_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 2, program: 6, parts: [BWV810_02_Allemande]}
+  - {file: dcml_bwv0810_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 3, program: 6, parts: [BWV810_03_Courante]}
+  - {file: dcml_bwv0810_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 4, program: 6, parts: [BWV810_04_Sarabande]}
+  - {file: dcml_bwv0810_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 5, program: 6, parts: [BWV810_05_Passepied_I]}
+  - {file: dcml_bwv0810_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 6, program: 6, parts: [BWV810_06_Passepied_II]}
+  - {file: dcml_bwv0810_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '810', ordinal: 7, program: 6, parts: [BWV810_07_Gigue]}
+  - {file: dcml_bwv0811_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 1, program: 6, parts: [BWV811_01_Prelude]}
+  - {file: dcml_bwv0811_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 2, program: 6, parts: [BWV811_02_Allemande]}
+  - {file: dcml_bwv0811_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 3, program: 6, parts: [BWV811_03_Courante]}
+  - {file: dcml_bwv0811_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 4, program: 6, parts: [BWV811_04_Sarabande]}
+  - {file: dcml_bwv0811_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 5, program: 6, parts: [BWV811_05_Double]}
+  - {file: dcml_bwv0811_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 6, program: 6, parts: [BWV811_06_Gavotte_I]}
+  - {file: dcml_bwv0811_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 7, program: 6, parts: [BWV811_07_Gavotte_II]}
+  - {file: dcml_bwv0811_08.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '811', ordinal: 8, program: 6, parts: [BWV811_08_Gigue]}
+  - {file: dcml_bwv0812_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '812', ordinal: 1, program: 6, parts: [BWV812_01_Allemande]}
+  - {file: dcml_bwv0812_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '812', ordinal: 2, program: 6, parts: [BWV812_02_Courante]}
+  - {file: dcml_bwv0812_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '812', ordinal: 3, program: 6, parts: [BWV812_03_Sarabande]}
+  - {file: dcml_bwv0812_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '812', ordinal: 4, program: 6, parts: [BWV812_04_Menuett_I, BWV812_05_Menuett_II]}
+  - {file: dcml_bwv0812_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '812', ordinal: 5, program: 6, parts: [BWV812_06_Gigue]}
+  - {file: dcml_bwv0813_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '813', ordinal: 1, program: 6, parts: [BWV813_01_Allemande]}
+  - {file: dcml_bwv0813_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '813', ordinal: 2, program: 6, parts: [BWV813_02_Courante]}
+  - {file: dcml_bwv0813_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '813', ordinal: 3, program: 6, parts: [BWV813_03_Sarabande]}
+  - {file: dcml_bwv0813_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '813', ordinal: 4, program: 6, parts: [BWV813_04_Air]}
+  # BWV 813/5 (Menuet I and II): DCML holds Menuet I only (BWV813_05_Menuett); a part cannot stand for the movement, so the MIDI stays its only source.
+  - {file: dcml_bwv0813_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '813', ordinal: 6, program: 6, parts: [BWV813_06_Gigue]}
+  - {file: dcml_bwv0814_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 1, program: 6, parts: [BWV814_01_Allemande]}
+  - {file: dcml_bwv0814_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 2, program: 6, parts: [BWV814_02_Courante]}
+  - {file: dcml_bwv0814_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 3, program: 6, parts: [BWV814_03_Sarabande]}
+  - {file: dcml_bwv0814_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 4, program: 6, parts: [BWV814_04_Gavotte]}
+  - {file: dcml_bwv0814_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 5, program: 6, parts: [BWV814_05_Menuett, BWV814_06_Trio]}
+  - {file: dcml_bwv0814_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '814', ordinal: 6, program: 6, parts: [BWV814_07_Gigue]}
+  - {file: dcml_bwv0815_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 1, program: 6, parts: [BWV815_01_Allemande]}
+  - {file: dcml_bwv0815_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 2, program: 6, parts: [BWV815_02_Courante]}
+  - {file: dcml_bwv0815_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 3, program: 6, parts: [BWV815_03_Sarabande]}
+  - {file: dcml_bwv0815_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 4, program: 6, parts: [BWV815_04_Gavotte]}
+  - {file: dcml_bwv0815_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 5, program: 6, parts: [BWV815_05_Air]}
+  - {file: dcml_bwv0815_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 6, program: 6, parts: [BWV815_06_Menuett]}
+  - {file: dcml_bwv0815_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '815', ordinal: 7, program: 6, parts: [BWV815_07_Gigue]}
+  - {file: dcml_bwv0816_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 1, program: 6, parts: [BWV816_01_Allemande]}
+  - {file: dcml_bwv0816_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 2, program: 6, parts: [BWV816_02_Courante]}
+  - {file: dcml_bwv0816_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 3, program: 6, parts: [BWV816_03_Sarabande]}
+  - {file: dcml_bwv0816_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 4, program: 6, parts: [BWV816_04_Gavotte]}
+  - {file: dcml_bwv0816_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 5, program: 6, parts: [BWV816_05_Bourree]}
+  - {file: dcml_bwv0816_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 6, program: 6, parts: [BWV816_06_Loure]}
+  - {file: dcml_bwv0816_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '816', ordinal: 7, program: 6, parts: [BWV816_07_Gigue]}
+  - {file: dcml_bwv0817_01.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 1, program: 6, parts: [BWV817_01_Allemande]}
+  - {file: dcml_bwv0817_02.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 2, program: 6, parts: [BWV817_02_Courante]}
+  - {file: dcml_bwv0817_03.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 3, program: 6, parts: [BWV817_03_Sarabande]}
+  - {file: dcml_bwv0817_04.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 4, program: 6, parts: [BWV817_04_Gavotte]}
+  - {file: dcml_bwv0817_05.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 5, program: 6, parts: [BWV817_05_Polonaise, BWV817_08_Menuett]}
+  - {file: dcml_bwv0817_06.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 6, program: 6, parts: [BWV817_06_Bourree]}
+  - {file: dcml_bwv0817_07.mid, db: canonical, corpus: bach_en_fr_suites, catalog: BWV, number: '817', ordinal: 7, program: 6, parts: [BWV817_07_Gigue]}
+  - {file: dcml_bwv1013_01.mid, db: canonical, corpus: bach_solo, catalog: BWV, number: '1013', ordinal: 1, program: 73, parts: [BWV1013_01_Allemande]}
+  - {file: dcml_bwv1013_02.mid, db: canonical, corpus: bach_solo, catalog: BWV, number: '1013', ordinal: 2, program: 73, parts: [BWV1013_02_Corrente]}
+  - {file: dcml_bwv1013_03.mid, db: canonical, corpus: bach_solo, catalog: BWV, number: '1013', ordinal: 3, program: 73, parts: [BWV1013_03_Sarabande]}
+  - {file: dcml_bwv1013_04.mid, db: canonical, corpus: bach_solo, catalog: BWV, number: '1013', ordinal: 4, program: 73, parts: [BWV1013_04_BourreeAnglaise]}
+  - {file: dcml_k001_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '1', ordinal: 1, program: 6, parts: [K001]}
+  - {file: dcml_k002_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '2', ordinal: 1, program: 6, parts: [K002]}
+  - {file: dcml_k003_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '3', ordinal: 1, program: 6, parts: [K003]}
+  - {file: dcml_k004_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '4', ordinal: 1, program: 6, parts: [K004]}
+  - {file: dcml_k005_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '5', ordinal: 1, program: 6, parts: [K005]}
+  - {file: dcml_k006_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '6', ordinal: 1, program: 6, parts: [K006]}
+  - {file: dcml_k007_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '7', ordinal: 1, program: 6, parts: [K007]}
+  - {file: dcml_k008_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '8', ordinal: 1, program: 6, parts: [K008]}
+  - {file: dcml_k009_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '9', ordinal: 1, program: 6, parts: [K009]}
+  - {file: dcml_k010_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '10', ordinal: 1, program: 6, parts: [K010]}
+  - {file: dcml_k011_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '11', ordinal: 1, program: 6, parts: [K011]}
+  - {file: dcml_k012_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '12', ordinal: 1, program: 6, parts: [K012]}
+  - {file: dcml_k013_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '13', ordinal: 1, program: 6, parts: [K013]}
+  - {file: dcml_k014_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '14', ordinal: 1, program: 6, parts: [K014]}
+  - {file: dcml_k017_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '17', ordinal: 1, program: 6, parts: [K017]}
+  - {file: dcml_k018_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '18', ordinal: 1, program: 6, parts: [K018]}
+  - {file: dcml_k019_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '19', ordinal: 1, program: 6, parts: [K019]}
+  - {file: dcml_k020_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '20', ordinal: 1, program: 6, parts: [K020]}
+  - {file: dcml_k021_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '21', ordinal: 1, program: 6, parts: [K021]}
+  - {file: dcml_k022_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '22', ordinal: 1, program: 6, parts: [K022]}
+  - {file: dcml_k023_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '23', ordinal: 1, program: 6, parts: [K023]}
+  - {file: dcml_k025_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '25', ordinal: 1, program: 6, parts: [K025]}
+  - {file: dcml_k027_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '27', ordinal: 1, program: 6, parts: [K027]}
+  - {file: dcml_k031_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '31', ordinal: 1, program: 6, parts: [K031]}
+  - {file: dcml_k032_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '32', ordinal: 1, program: 6, parts: [K032]}
+  - {file: dcml_k033_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '33', ordinal: 1, program: 6, parts: [K033]}
+  - {file: dcml_k034_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '34', ordinal: 1, program: 6, parts: [K034]}
+  - {file: dcml_k035_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '35', ordinal: 1, program: 6, parts: [K035]}
+  - {file: dcml_k036_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '36', ordinal: 1, program: 6, parts: [K036]}
+  - {file: dcml_k037_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '37', ordinal: 1, program: 6, parts: [K037]}
+  - {file: dcml_k039_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '39', ordinal: 1, program: 6, parts: [K039]}
+  - {file: dcml_k040_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '40', ordinal: 1, program: 6, parts: [K040]}
+  - {file: dcml_k044_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '44', ordinal: 1, program: 6, parts: [K044]}
+  - {file: dcml_k046_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '46', ordinal: 1, program: 6, parts: [K046]}
+  - {file: dcml_k047_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '47', ordinal: 1, program: 6, parts: [K047]}
+  - {file: dcml_k048_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '48', ordinal: 1, program: 6, parts: [K048]}
+  - {file: dcml_k049_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '49', ordinal: 1, program: 6, parts: [K049]}
+  - {file: dcml_k050_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '50', ordinal: 1, program: 6, parts: [K050]}
+  - {file: dcml_k051_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '51', ordinal: 1, program: 6, parts: [K051]}
+  - {file: dcml_k052_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '52', ordinal: 1, program: 6, parts: [K052]}
+  - {file: dcml_k053_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '53', ordinal: 1, program: 6, parts: [K053]}
+  - {file: dcml_k054_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '54', ordinal: 1, program: 6, parts: [K054]}
+  - {file: dcml_k055_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '55', ordinal: 1, program: 6, parts: [K055]}
+  - {file: dcml_k056_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '56', ordinal: 1, program: 6, parts: [K056]}
+  - {file: dcml_k057_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '57', ordinal: 1, program: 6, parts: [K057]}
+  - {file: dcml_k059_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '59', ordinal: 1, program: 6, parts: [K059]}
+  - {file: dcml_k061_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '61', ordinal: 1, program: 6, parts: [K061]}
+  - {file: dcml_k062_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '62', ordinal: 1, program: 6, parts: [K062]}
+  - {file: dcml_k063_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '63', ordinal: 1, program: 6, parts: [K063]}
+  - {file: dcml_k064_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '64', ordinal: 1, program: 6, parts: [K064]}
+  - {file: dcml_k065_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '65', ordinal: 1, program: 6, parts: [K065]}
+  - {file: dcml_k066_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '66', ordinal: 1, program: 6, parts: [K066]}
+  - {file: dcml_k067_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '67', ordinal: 1, program: 6, parts: [K067]}
+  - {file: dcml_k068_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '68', ordinal: 1, program: 6, parts: [K068]}
+  - {file: dcml_k069_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '69', ordinal: 1, program: 6, parts: [K069]}
+  - {file: dcml_k071_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '71', ordinal: 1, program: 6, parts: [K071]}
+  - {file: dcml_k072_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '72', ordinal: 1, program: 6, parts: [K072]}
+  - {file: dcml_k074_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '74', ordinal: 1, program: 6, parts: [K074]}
+  - {file: dcml_k075_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '75', ordinal: 1, program: 6, parts: [K075]}
+  - {file: dcml_k076_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '76', ordinal: 1, program: 6, parts: [K076]}
+  - {file: dcml_k087_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '87', ordinal: 1, program: 6, parts: [K087]}
+  - {file: dcml_k092_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '92', ordinal: 1, program: 6, parts: [K092]}
+  - {file: dcml_k094_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '94', ordinal: 1, program: 6, parts: [K094]}
+  - {file: dcml_k095_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '95', ordinal: 1, program: 6, parts: [K095]}
+  - {file: dcml_k096_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '96', ordinal: 1, program: 6, parts: [K096]}
+  - {file: dcml_k097_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '97', ordinal: 1, program: 6, parts: [K097]}
+  - {file: dcml_k098_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '98', ordinal: 1, program: 6, parts: [K098]}
+  - {file: dcml_k099_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '99', ordinal: 1, program: 6, parts: [K099]}
+  - {file: dcml_k100_01.mid, db: scarlatti, corpus: scarlatti_sonatas, catalog: K, number: '100', ordinal: 1, program: 6, parts: [K100]}

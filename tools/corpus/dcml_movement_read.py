@@ -20,9 +20,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from dcml_key_spell import Key, fifths_to_pc, local_key
+from dcml_note_read import DcmlEvent, onset_notes  # noqa: F401  (DcmlEvent is re-exported)
 
 _END = -1                       # the `next` value that ends the piece
-_ONSET_TIES = ("", "1")         # `tied`: empty = untied, 1 = a tie starts; 0 / -1 continue one
 
 
 @dataclass(frozen=True)
@@ -31,13 +31,8 @@ class DcmlMeasure:
     act_dur: Fraction           # whole notes actually held
     bar_len: Fraction           # the time signature's nominal bar
     next: tuple[int, ...]       # successors in played order; -1 ends the piece
-
-
-@dataclass(frozen=True)
-class DcmlEvent:
-    mc: int
-    onset: Fraction             # whole notes from the measure's start
-    midi: int                   # a note's pitch; -1 on a label
+    offset: Fraction = Fraction(0)  # where in its notated bar the measure starts (a pickup's > 0)
+    metre: tuple[int, int] = (0, 0)  # the written signature: 3/4 and 6/8 share a bar_len
 
 
 @dataclass(frozen=True)
@@ -48,6 +43,8 @@ class DcmlLabel:
     bass_pc: int | None
     chord_type: str             # DCML: M m o + Mm7 mm7 MM7 mM7 o7 %7 ...
     cadence: str                # PAC IAC HC DC EC PC, or ''
+    phrase: str = ""            # DCML `phraseend`: '{' opens a phrase, '}' closes, '}{' both
+    label: str = ""             # the annotator's label as written, for provenance
 
 
 @dataclass(frozen=True)
@@ -56,16 +53,17 @@ class DcmlMovement:
     measures: dict[int, DcmlMeasure]
     notes: tuple[DcmlEvent, ...]
     labels: tuple[DcmlLabel, ...]
+    global_key: str = ""        # DCML `globalkey` as written: `A`, `c#`, `Eb`
 
 
 def read_movement(root: Path, name: str) -> DcmlMovement:
     """The movement `name` (e.g. `BWV806_01_Prelude`) of the corpus at `root`."""
     measures = {m.mc: m for m in map(_measure, _rows(root / "measures" / f"{name}.measures.tsv"))}
-    notes = tuple(_note(r) for r in _rows(root / "notes" / f"{name}.notes.tsv")
-                  if r["tied"] in _ONSET_TIES and not r.get("gracenote"))
-    labels = tuple(map(_label, _rows(root / "harmonies" / f"{name}.harmonies.tsv")))
-    assert measures and notes and labels, f"{name}: a DCML table is empty under {root}"
-    return DcmlMovement(name=name, measures=measures, notes=notes, labels=labels)
+    notes = onset_notes(_rows(root / "notes" / f"{name}.notes.tsv"))
+    rows = _rows(root / "harmonies" / f"{name}.harmonies.tsv")
+    assert measures and notes and rows, f"{name}: a DCML table is empty under {root}"
+    return DcmlMovement(name=name, measures=measures, notes=notes,
+                        labels=tuple(map(_label, rows)), global_key=rows[0]["globalkey"])
 
 
 def played_order(measures: dict[int, DcmlMeasure]) -> list[int]:
@@ -94,11 +92,15 @@ def _measure(row: dict[str, str]) -> DcmlMeasure:
     successors = tuple(int(s) for s in row["next"].split(",") if s.strip())
     assert successors, f"DCML measure {row['mc']} has no `next`: the repeat structure is unreadable"
     return DcmlMeasure(mc=int(row["mc"]), act_dur=Fraction(row["act_dur"]),
-                       bar_len=Fraction(row["timesig"]), next=successors)
+                       bar_len=Fraction(row["timesig"]), next=successors,
+                       offset=Fraction(row["mc_offset"] or "0"),
+                       metre=_metre(row["timesig"]))
 
 
-def _note(row: dict[str, str]) -> DcmlEvent:
-    return DcmlEvent(mc=int(row["mc"]), onset=Fraction(row["mc_onset"]), midi=int(row["midi"]))
+def _metre(text: str) -> tuple[int, int]:
+    num, _slash, den = text.partition("/")
+    assert num.isdigit() and den.isdigit(), f"DCML time signature {text!r} is not N/D"
+    return int(num), int(den)
 
 
 def _label(row: dict[str, str]) -> DcmlLabel:
@@ -108,4 +110,5 @@ def _label(row: dict[str, str]) -> DcmlLabel:
         at=DcmlEvent(mc=int(row["mc"]), onset=Fraction(row["mc_onset"]), midi=-1), key=key,
         root_pc=fifths_to_pc(key[0], int(row["root"])) if chorded else None,
         bass_pc=fifths_to_pc(key[0], int(row["bass_note"])) if chorded else None,
-        chord_type=row["chord_type"] if chorded else "", cadence=row["cadence"])
+        chord_type=row["chord_type"] if chorded else "", cadence=row["cadence"],
+        phrase=row.get("phraseend", ""), label=row["label"])

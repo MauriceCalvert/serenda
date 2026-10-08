@@ -45,7 +45,7 @@ from corpus.tools.canonical.selection_engine import choose, load_rules
 logger = logging.getLogger("canonical_select")
 
 SELECT_PASS = "select"
-SELECT_VERSION = "2.1.0"          # 2.x: the verdict is on tMovement (E14/E18); 2.1: segmentation witnesses barred
+SELECT_VERSION = "2.2.0"          # 2.x: the verdict is on tMovement (E14/E18); 2.1: segmentation witnesses barred; 2.2: score_source
 PIN_PASS = "pin"
 PIN_REASON = "operator"
 

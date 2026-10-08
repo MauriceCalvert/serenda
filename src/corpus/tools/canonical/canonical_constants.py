@@ -36,7 +36,12 @@ FILE_REJECTS = (FILE_UNIDENTIFIED, FILE_MULTI_WORK, FILE_UNPOSITIONED)
 # dump of the same music.
 FILE_SOURCE_BWV = "bwv"              # bwv0846_01.mid
 FILE_SOURCE_NAMED = "named"          # 'Well_tempered Clavier ... BWV877 - 1.Prelude.mid'
-FILE_SOURCES = (FILE_SOURCE_BWV, FILE_SOURCE_NAMED)
+# A DCML expert-annotated SCORE, transcribed to MIDI by tools/corpus/dcml_to_midi.py
+# (dcml_programme.md S1): dcml_bwv0806_01.mid. The family is the filename's prefix, and
+# selection's `score_source` rule prefers it (operator ruling R1, 2026-10-08).
+FILE_SOURCE_DCML = "dcml"
+DCML_FILE_PREFIX = "dcml_"
+FILE_SOURCES = (FILE_SOURCE_BWV, FILE_SOURCE_NAMED, FILE_SOURCE_DCML)
 
 # Where a movement's ORDINAL came from -- its position in the work (E2). #0217 was an
 # ordinal nobody could audit; recording the witness makes a wrong one one file's
@@ -85,7 +90,7 @@ KEY_AUTHORITIES = (KEY_AUTHORITY_CATALOGUE, KEY_AUTHORITY_MIDI, KEY_AUTHORITY_NO
 # Why one movement of a (work, ordinal) set is the preferred reading (E14). Ordered as
 # selection applies them; `path_order` writes its own reason rather than borrowing
 # `quantise_quality`, which would claim quality decided a tie quality did not break.
-PREFERENCE_REASONS = ("operator", "only_file", "stated_ordinal", "substantial",
+PREFERENCE_REASONS = ("operator", "score_source", "only_file", "stated_ordinal", "substantial",
                       "quantise_quality", "named_source", "path_order")
 
 # IDENTITY BEFORE QUALITY, second half (#0253/#0254). `stated_ordinal` asks whether a
