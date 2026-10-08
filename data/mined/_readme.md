@@ -401,8 +401,9 @@ regenerating it is its owner's act, not a refresh:
   folder*). Each was mined over its slice's population as it stood, so the `preludes/` ones
   (`break_grammar`, `prelude_journey`, `figure_inventory`, `interior_cadence`, `sequence_spans`,
   `subject_length`, `beat_verticals`) still count 1006/1, and every raw id in any of them predates
-  Stage 0. Two are read at compose time: `interior_cadence.yaml` (`planner/seam_grade_draw.py`)
-  and `preludes/prelude_journey.yaml` (`planner/journey_vocabulary.py`).
+  Stage 0. One is read at compose time: `interior_cadence.yaml` (`planner/seam_grade_draw.py`). The
+  live prelude journey is `motion_preludes/prelude_journey.yaml` (`planner/journey_vocabulary.py`, through
+  the genres' `schedule_type`); the `preludes/` copy is read by no genre (corrected 2026-10-09).
 - **Live-read tables, ear-gated and owned by their genres:** `motion_preludes/break_grammar.yaml`
   and `prelude_journey.yaml` (above), `_corpus/chord_quality.yaml`, `_corpus/half_bar_clock.yaml`
   and `data/cadences/bach_finals.json`.
@@ -479,3 +480,39 @@ re-stamped frame files, and the prose two tools generate, which now names
 **Left on their own stamps:** every side file in the six folders that was already on an older stamp
 (no side miner reads a movement key, and Tier 2 is identical), and the tables the 2026-09-23 re-mine
 already left behind.
+
+## The 2026-10-09 re-mine (DCML S1-S5; `docs/Tier3_Design/dcml/dcml_programme.md` S6)
+
+The corpus that S1-S5 built (the DCML scores preferred for BWV 806-817 and 1013, Tier 2 transcribed for them and
+re-inferred under S4 for the rest, the metre at the origin, the DCML-decided cello text) is a ROSTER change: 89
+movements appended, every older id kept (roots load by rank, load 2.4.0). Every artefact's stamp is stale; the
+interpret pass moved every Tier-2 label outside the DCML movements. Worked by hand in dependency order (the map in
+the programme's section 5), each live table a hard stop: four pieces per family composed before (old data) and
+after, the `.note` diffed, Bob on the moved pieces, a table that refuses a piece held.
+
+**Re-mined and landed:** the pipeline slices `inventions`, `duetti`, `sinfonias`, `motion_preludes`, `canon2v`
+(phases 1-12; `canon2v` stops at 10b as always); `inventions/` interior_cadence, panel_layout, invention_journey,
+register_frame (the 2026-08-27 floor exception kept), spun_cost_rates; `sinfonias/interior_cadence.yaml`;
+`motion_preludes/` break_grammar and prelude_journey (`swell_corun.yaml` re-mined byte-identical);
+`woven/journey_transitions.yaml`; `nvoice/episode_sequences/` (values unchanged, stamp only); the
+`cello_preludes/` chain, and `data/grammars/bowed_prelude/walk_free.yaml` re-stamped (every promoted value
+unchanged, measured). Pieces: the bowed preludes and the toccata 0% moved; invention and sinfonia 0% (their
+moves came from the held `entry_spacing`); fugue4 C/1 41%, trio sonata Gm/1002 71%, praeludium G/1002 79%,
+prelude Am/1004 64%, every one checker-error-free and passed by Bob.
+
+**Held on their stamps, each with its cause (owed):**
+- `inventions/entry_spacing.yaml` -- its re-mine moves the station shares (exposition 0.137 -> 0.198, return
+  0.209 -> 0.25, S4's key areas) and with them the woven development: fugue4 seed 2 can no longer seat a
+  development walk (`woven_plan_contract`), and trio sonata Gm/1002 drew a BLOCKER at bars 33-34 (Bob). Its
+  re-mine is a design question for the woven development under the S4 key areas.
+- the `preludes` slice and everything read from it (`_corpus/chord_quality.yaml`, `_corpus/half_bar_clock.yaml`,
+  `preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`) and `data/cadences/bach_finals*.json`
+  -- S1 transcribes a DCML score ONE TRACK PER STAFF, so every suite movement now has 2 actuators: it joins the
+  `actuators = 2` strict-two-voice populations whatever its real voice count, and its finals count 2 voices
+  where the played MIDI gave 3-4. And S3's newly metred cantata movements (BWV 207, 245) join the finals pool: a
+  recitative close drawn as a running final left toccata G/1003 a hole at its end (Bob BLOCKER, bisected to the
+  finals). `half_bar_clock` also sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
+  parts") -- the toccata lane's, already failing G/1001 before any re-mine.
+- `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
+  owner re-mines.
+

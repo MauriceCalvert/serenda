@@ -207,6 +207,19 @@ S6's ear-gated re-mine, §5.1.
 **S6 — rebuild and re-mine.** One main-checkout rebuild carrying S1-S5, certify green, then §5's map in dependency
 order, each live artefact a hard stop: compose a few seeds before/after per affected genre (E012: ≤ 4 pieces), diff
 `.note`, Bob gates, the operator's ear on delivery. Stale constants (§5.3) re-measured in the same pass.
+*As built (2026-10-09):* main's `canonical.db` carries S1-S5, certify GREEN (the worktree's certified build installed
+by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, cause by cause, are recorded in
+`data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
+slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
+piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
+BLOCKER), the `preludes` slice family and the Bach finals (owed to **S1b**, below), the toccata witnesses (the
+toccata lane's). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
+`close_shape.yaml` has no compose-time reader.
+**S1b (owed, a design question):** a DCML transcription is written one track per STAFF, so its actuators are not its
+voices: every suite movement reads as 2 actuators, joins the `actuators = 2` strict-two-voice populations and counts
+2 voices in the finals. The answer is not yet known -- a track per notated voice (MuseScore's per-staff layers are
+not contrapuntal voices), or the readers keyed on actuator count refusing a DCML file -- and every actuator-count
+reader moves with it. The `preludes` family and the finals wait on it.
 
 **S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
 Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard

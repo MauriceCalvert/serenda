@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 1613
-KEY AREAS (13): b1-4 C# major [detected 0.21] -> b5-8 G# major [detected 0.08] -> b9-9 F minor [detected 0.01] -> b10-11 A# minor [detected 0.03] -> b12-12 C# major [detected 0.04] -> b13-13 D# minor [detected 0.07] -> b14-14 G# minor [detected 0.01] -> b15-17 D# minor [detected 0.02] -> b18-19 C# major [detected 0.09] -> b20-22 G# major [detected 0.09] -> b23-23 G# minor [detected 0.03] -> b24-25 G# major [detected 0.13] -> b26-34 C# major [detected 0.15]
+KEY AREAS (8): b1-4 C# major [detected 0.21] -> b5-9 G# major [detected 0.08] -> b10-12 A# minor [detected 0.03] -> b13-17 D# minor [detected 0.07] -> b18-19 C# major [detected 0.09] -> b20-22 G# major [detected 0.09] -> b23-25 G# minor [detected 0.03] -> b26-34 C# major [detected 0.15]
 CADENCES (2): b6 PAC str5 in G# major [degree-arrival 0.90] | b34 PAC str5 FINAL in C# major [degree-arrival 0.90]
 SECTIONS (3): exordium b1-4 (C# major) [degree-arrival 0.40] | body b5-25 (modulating) [degree-arrival 0.40] | conclusion b26-34 (C# major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

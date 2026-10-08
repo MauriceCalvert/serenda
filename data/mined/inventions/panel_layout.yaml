@@ -9,7 +9,7 @@
 corpus:
   schema:      canonical
   db_label:    canonical.db
-  derivations: [decorate@2.0.0@2026-09-21T16:14:30, load@2.0.0@2026-09-21T16:14:30, pin@2.0.0@2026-09-21T16:14:30, quantise@2.0.0@2026-09-21T16:14:30, select@2.0.0@2026-09-21T16:14:30]
+  derivations: [decorate@2.1.0@2026-10-08T23:23:47, inputs@1.1.0@2026-10-08T23:23:47, load@2.4.0@2026-10-08T23:23:47, pin@2.2.0@2026-10-08T23:23:47, quantise@2.0.0@2026-10-08T23:23:47, select@2.2.0@2026-10-08T23:23:47]
 population:
   slice: inventions
   works_in_slice: 15
@@ -17,13 +17,13 @@ population:
   refused: []
   bars: 508
   works_with_subject_length: 13
-  raw_key_areas: 145
-  raw_one_bar_areas: 55
+  raw_key_areas: 77
+  raw_one_bar_areas: 2
   held_min_bars: 2
   sequence_floor: 3
 caveats:
   - "Key areas are tKeyArea read HELD: an arrival is the onset of an area of 2 or more bars in a key other than the previous held key. The raw reading is stated beside it in population."
-  - "The reading is coarse: tKeyArea is read per bar at low confidence and 55 of 145 raw areas are one bar long."
+  - "The reading is coarse: tKeyArea is read per bar at low confidence and 2 of 77 raw areas are one bar long."
   - "Every sequence count is a LOWER BOUND: the detector reads one root per bar, needs a constant step and its floor is 3 bars."
 span_runs:
   D.modulate: {2: 2, 4: 1}
@@ -32,26 +32,26 @@ span_runs:
   D.sequence.up: {3: 9, 4: 3}
   D.solo: {1: 6, 2: 3}
 held_areas:
-  interior: {areas: 57, sequences_per_area: {0: 36, 1: 20, 2: 1}}
+  interior: {areas: 46, sequences_per_area: {0: 28, 1: 16, 2: 2}}
   opening_home: {transition: 5, under_exposition: 3, home_only: 0, transitions_per_work_max: 1}
 spread:
-  run_starts_by_third: [10, 8, 7]
+  run_starts_by_third: [7, 9, 4]
   first_area_runs: 8
-  interior_runs: 22
-  first_area_bar_share: "4/13"
+  interior_runs: 20
+  first_area_bar_share: "23/53"
 per_work:
-  BWV 772: {held_areas: [[1, 2], [3, 9], [10, 16], [17, 18], [19, 22]], interior_runs: [1, 0, 0], opening: [], thirds: [1, 0, 0]}
+  BWV 772: {held_areas: [[1, 2], [3, 9], [10, 11], [12, 16], [17, 18], [19, 22]], interior_runs: [1, 0, 0, 0], opening: [], thirds: [1, 0, 0]}
   BWV 773: {held_areas: [[1, 4], [5, 9], [10, 15], [16, 21], [22, 27]], interior_runs: [0, 1, 0], opening: [], thirds: [0, 1, 0]}
-  BWV 774: {held_areas: [[1, 4], [5, 14], [15, 17], [18, 28], [29, 33], [34, 38], [39, 60]], interior_runs: [1, 0, 1, 1, 0], opening: [], thirds: [1, 1, 1]}
-  BWV 775: {held_areas: [[1, 9], [10, 11], [12, 16], [17, 25], [26, 30], [31, 32], [33, 41], [42, 43], [44, 52]], interior_runs: [0, 1, 0, 1, 0, 0, 0], opening: [], thirds: [1, 1, 0]}
-  BWV 776: {held_areas: [[1, 10], [11, 13], [14, 17], [18, 20], [21, 24], [25, 26], [27, 32]], interior_runs: [0, 0, 1, 0, 0], opening: [[3, under_exposition], [8, transition]], thirds: [1, 0, 1]}
-  BWV 777: {held_areas: [[1, 11], [12, 13], [14, 15], [16, 27], [28, 44], [45, 55], [56, 57], [58, 62]], interior_runs: [0, 0, 0, 1, 1, 0], opening: [[3, under_exposition], [10, transition]], thirds: [1, 1, 1]}
+  BWV 774: {held_areas: [[1, 4], [5, 14], [15, 17], [18, 26], [27, 28], [29, 33], [34, 38], [39, 60]], interior_runs: [1, 0, 1, 0, 1, 0], opening: [], thirds: [1, 1, 1]}
+  BWV 775: {held_areas: [[1, 11], [12, 25], [26, 41], [42, 43], [44, 52]], interior_runs: [1, 1, 0], opening: [], thirds: [1, 1, 0]}
+  BWV 776: {held_areas: [[1, 10], [11, 13], [14, 17], [18, 20], [21, 32]], interior_runs: [0, 0, 1], opening: [[3, under_exposition], [8, transition]], thirds: [0, 1, 0]}
+  BWV 777: {held_areas: [[1, 11], [12, 27], [28, 33], [34, 39], [40, 44], [45, 62]], interior_runs: [0, 1, 0, 0], opening: [[3, under_exposition], [10, transition]], thirds: [0, 1, 0]}
   BWV 778: {held_areas: [[1, 4], [5, 6], [7, 10], [11, 15], [16, 23]], interior_runs: [0, 0, 1], opening: [[3, transition]], thirds: [0, 1, 0]}
   BWV 779: {held_areas: [[1, 7], [8, 15], [16, 19], [20, 26], [27, 29], [30, 34]], interior_runs: [0, 0, 0, 1], opening: [[5, transition]], thirds: [0, 0, 1]}
-  BWV 780: {held_areas: [[1, 9], [10, 20], [21, 23], [24, 25], [26, 34]], interior_runs: [2, 0, 0], opening: [[1, under_exposition]], thirds: [1, 1, 0]}
-  BWV 781: {held_areas: [[1, 9], [10, 16], [17, 25], [26, 28], [29, 32]], interior_runs: [1, 1, 0], opening: [[5, transition]], thirds: [2, 1, 0]}
+  BWV 780: {held_areas: [[1, 9], [10, 23], [24, 25], [26, 34]], interior_runs: [2, 0], opening: [[1, under_exposition]], thirds: [1, 1, 0]}
+  BWV 781: {held_areas: [[1, 7], [8, 16], [17, 32]], interior_runs: [1], opening: [[5, transition]], thirds: [1, 0, 0]}
   BWV 782: {held_areas: [[1, 3], [4, 12], [13, 15], [16, 23]], interior_runs: [1, 0], opening: [], thirds: [1, 0, 0]}
-  BWV 783: {held_areas: [[1, 3], [4, 7], [8, 12], [13, 21]], interior_runs: [1, 0], opening: [], thirds: [1, 0, 0]}
-  BWV 784: {held_areas: [[1, 8], [9, 16], [17, 25]], interior_runs: [1], opening: [], thirds: [0, 0, 1]}
-  BWV 785: {held_areas: [[1, 6], [7, 15], [16, 18], [19, 21], [22, 23], [24, 26], [27, 29], [30, 34], [35, 36], [37, 39]], interior_runs: [0, 0, 0, 0, 1, 1, 0, 0], opening: [], thirds: [0, 1, 1]}
+  BWV 783: {held_areas: [[1, 1], [2, 7], [8, 12], [13, 21]], interior_runs: [1, 0], opening: [], thirds: [1, 0, 0]}
+  BWV 784: {held_areas: [[1, 4], [5, 8], [9, 16], [17, 25]], interior_runs: [0, 1], opening: [], thirds: [0, 0, 1]}
+  BWV 785: {held_areas: [[1, 15], [16, 18], [19, 21], [22, 29], [30, 34], [35, 36], [37, 39]], interior_runs: [0, 0, 2, 0, 0], opening: [], thirds: [0, 2, 0]}
   BWV 786: {held_areas: [[1, 7], [8, 12], [13, 16], [17, 22]], interior_runs: [0, 1], opening: [], thirds: [0, 0, 1]}

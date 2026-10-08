@@ -18,12 +18,12 @@ meta:
     preferred: 1
     query: SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND w.catalog
       = ? AND m.ordinal = ? AND w.catalog_number = ?
-  movement_ids: {BWV 1007: 368, BWV 1008: 375, BWV 1009: 382, BWV 1010: 389, BWV 1011: 396, BWV 1012: 403, BWV 1006: 770}
+  movement_ids: {BWV 1007: 32, BWV 1008: 39, BWV 1009: 46, BWV 1010: 53, BWV 1011: 60, BWV 1012: 67, BWV 1006: 26}
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-      'select@2.0.0@2026-09-17T15:23:02']
+    derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47',
+      'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
   inputs: {implied_harmony: data/mined/cello_preludes/implied_harmony.yaml (stamp asserted equal), figures: data/mined/cello_preludes/figures.yaml (stamp
       asserted equal)}
   parameters:
@@ -71,34 +71,34 @@ validation:
       bars_differing_from_full_all_bars: {BWV 1007: 0, BWV 1008: 0, BWV 1009: 0, BWV 1010: 0, BWV 1011 intro: 0, BWV 1011 fugue: 0, BWV 1012: 0, BWV 1006: 0}
     no_tonic_centrality:
       bars: 343
-      agree: 301
-      share: 0.878
-      per_part: {BWV 1007: 28/30, BWV 1008: 49/54, BWV 1009: 64/67, BWV 1010: 53/80, BWV 1011 intro: 19/20, BWV 1012: 88/92}
-      bars_differing_from_full_all_bars: {BWV 1007: 1, BWV 1008: 2, BWV 1009: 3, BWV 1010: 11, BWV 1011 intro: 0, BWV 1011 fugue: 12, BWV 1012: 1, BWV 1006: 1}
+      agree: 310
+      share: 0.904
+      per_part: {BWV 1007: 28/30, BWV 1008: 49/54, BWV 1009: 64/67, BWV 1010: 62/80, BWV 1011 intro: 19/20, BWV 1012: 88/92}
+      bars_differing_from_full_all_bars: {BWV 1007: 1, BWV 1008: 2, BWV 1009: 3, BWV 1010: 1, BWV 1011 intro: 0, BWV 1011 fugue: 16, BWV 1012: 1, BWV 1006: 1}
     no_note_evidence:
       bars: 343
-      agree: 312
-      share: 0.91
-      per_part: {BWV 1007: 29/30, BWV 1008: 47/54, BWV 1009: 66/67, BWV 1010: 63/80, BWV 1011 intro: 19/20, BWV 1012: 88/92}
-      bars_differing_from_full_all_bars: {BWV 1007: 0, BWV 1008: 0, BWV 1009: 0, BWV 1010: 0, BWV 1011 intro: 4, BWV 1011 fugue: 10, BWV 1012: 0, BWV 1006: 2}
+      agree: 313
+      share: 0.913
+      per_part: {BWV 1007: 29/30, BWV 1008: 47/54, BWV 1009: 66/67, BWV 1010: 64/80, BWV 1011 intro: 19/20, BWV 1012: 88/92}
+      bars_differing_from_full_all_bars: {BWV 1007: 0, BWV 1008: 0, BWV 1009: 0, BWV 1010: 1, BWV 1011 intro: 4, BWV 1011 fugue: 9, BWV 1012: 0, BWV 1006: 2}
     chords_and_cadences_only:
       bars: 343
-      agree: 291
-      share: 0.848
-      per_part: {BWV 1007: 28/30, BWV 1008: 49/54, BWV 1009: 58/67, BWV 1010: 61/80, BWV 1011 intro: 19/20, BWV 1012: 76/92}
-      bars_differing_from_full_all_bars: {BWV 1007: 1, BWV 1008: 2, BWV 1009: 9, BWV 1010: 2, BWV 1011 intro: 4, BWV 1011 fugue: 20, BWV 1012: 14, BWV 1006: 7}
+      agree: 287
+      share: 0.837
+      per_part: {BWV 1007: 28/30, BWV 1008: 49/54, BWV 1009: 58/67, BWV 1010: 57/80, BWV 1011 intro: 19/20, BWV 1012: 76/92}
+      bars_differing_from_full_all_bars: {BWV 1007: 1, BWV 1008: 2, BWV 1009: 9, BWV 1010: 8, BWV 1011 intro: 4, BWV 1011 fugue: 23, BWV 1012: 14, BWV 1006: 7}
     no_cadence_bonus:
       bars: 343
       agree: 301
       share: 0.878
       per_part: {BWV 1007: 25/30, BWV 1008: 39/54, BWV 1009: 66/67, BWV 1010: 66/80, BWV 1011 intro: 17/20, BWV 1012: 88/92}
-      bars_differing_from_full_all_bars: {BWV 1007: 8, BWV 1008: 10, BWV 1009: 0, BWV 1010: 8, BWV 1011 intro: 2, BWV 1011 fugue: 33, BWV 1012: 0, BWV 1006: 0}
+      bars_differing_from_full_all_bars: {BWV 1007: 8, BWV 1008: 10, BWV 1009: 0, BWV 1010: 8, BWV 1011 intro: 2, BWV 1011 fugue: 16, BWV 1012: 0, BWV 1006: 0}
     tkeyarea:
       bars: 343
-      agree: 260
-      share: 0.758
-      per_part: {BWV 1007: 11/30, BWV 1008: 44/54, BWV 1009: 48/67, BWV 1010: 69/80, BWV 1011 intro: 17/20, BWV 1012: 71/92}
-      bars_differing_from_full_all_bars: {BWV 1007: 32, BWV 1008: 24, BWV 1009: 37, BWV 1010: 39, BWV 1011 intro: 4, BWV 1011 fugue: 69, BWV 1012: 36, BWV 1006: 42}
+      agree: 290
+      share: 0.845
+      per_part: {BWV 1007: 11/30, BWV 1008: 49/54, BWV 1009: 60/67, BWV 1010: 71/80, BWV 1011 intro: 16/20, BWV 1012: 83/92}
+      bars_differing_from_full_all_bars: {BWV 1007: 32, BWV 1008: 14, BWV 1009: 18, BWV 1010: 28, BWV 1011 intro: 4, BWV 1011 fugue: 47, BWV 1012: 18, BWV 1006: 38}
   hand_read_arrivals:
     arrivals: 26
     found_any_grade: 23
@@ -156,7 +156,7 @@ claims:
       any_grade_arrivals_inside: []
       home_region_returns_inside: []
       interior_home_cadences: []
-      home_returns_after_first_departure: [36 at 0.385 (5.0 bars), 81 at 0.879 (9.75 bars)]
+      home_returns_after_first_departure: [36 at 0.385 (5.0 bars), 82 at 0.89 (9.25 bars)]
     BWV 1011 intro:
       graded_cadences_inside: []
       any_grade_arrivals_inside: []
@@ -271,15 +271,15 @@ summary:
     BWV 1012: [1, 104]
     BWV 1006: [1, 138]
   backbone: {BWV 1007: I -> V -> ii -> I, BWV 1008: i -> III -> iv -> v -> iv -> i, BWV 1009: I -> V -> vi -> I, BWV 1010: I -> IV -> vi -> ii -> I -> iii
-      -> ii -> V -> i -> I, BWV 1011 intro: i -> v -> iv -> III -> v, BWV 1011 fugue: i -> VII -> v -> iv -> III -> i -> VII -> v -> III -> i -> III ->
-      VII -> V -> iv -> i -> iv -> i, BWV 1012: I -> V -> ii -> vi -> IV -> I, BWV 1006: I -> ii -> vi -> V -> IV -> v -> ii -> I}
+      -> ii -> V -> i -> I, BWV 1011 intro: i -> v -> iv -> III -> v, BWV 1011 fugue: i -> VII -> v -> iv -> III -> i -> v -> III -> i -> III -> VII ->
+      v -> iv -> i -> iv -> i, BWV 1012: I -> V -> ii -> vi -> IV -> I, BWV 1006: I -> ii -> vi -> V -> IV -> v -> ii -> I}
   opening_tonic_pedal: {BWV 1007: '1-5 (pedal), ends 0.119', BWV 1008: null, BWV 1009: null, BWV 1010: '1-9 (pedal), ends 0.099', BWV 1011 intro: '1-3 (pedal),
       ends 0.115', BWV 1011 fugue: null, BWV 1012: '1-4 (pedal), ends 0.038', BWV 1006: null}
   first_departure: {BWV 1007: V at bar 5 (0.095), BWV 1008: III at bar 6 (0.079), BWV 1009: V at bar 8 (0.08), BWV 1010: IV at bar 17 (0.176), BWV 1011 intro: v
       at bar 10 (0.346), BWV 1011 fugue: VII at bar 36 (0.046), BWV 1012: V at bar 6 (0.048), BWV 1006: ii at bar 31 (0.217)}
   far_point_signature: {BWV 1007: D major (V) bars 5-10 at 0.095-0.238 d=1 confirmed, BWV 1008: A minor (v) bars 16-24 at 0.238-0.381 d=1 confirmed, BWV 1009: G
       major (V) bars 8-13 at 0.08-0.148 d=1 confirmed, BWV 1010: D# minor (i) bars 72-81 at 0.78-0.89 d=3 established, BWV 1011 intro: G minor (v) bars
-      18-26 at 0.654-1.0 d=1 confirmed, BWV 1011 fugue: G major (V) bars 104-110 at 0.391-0.426 d=4 confirmed, BWV 1012: E minor (ii) bars 18-30 at 0.163-0.288
+      18-26 at 0.654-1.0 d=1 confirmed, BWV 1011 fugue: F minor (iv) bars 120-137 at 0.472-0.563 d=1 confirmed, BWV 1012: E minor (ii) bars 18-30 at 0.163-0.288
       d=1 established, BWV 1006: B minor (v) bars 81-84 at 0.58-0.609 d=2 confirmed}
   far_point_fifths_mode_blind: {BWV 1007: A minor (ii) bars 11-12 at 0.238-0.286 d=2 confirmed, BWV 1008: F major (III) bars 6-13 at 0.079-0.206 d=3 confirmed,
     BWV 1009: A minor (vi) bars 14-28 at 0.148-0.318 d=3 established, BWV 1010: G minor (iii) bars 41-63 at 0.44-0.692 d=4 confirmed, BWV 1011 intro: D#
@@ -287,21 +287,21 @@ summary:
       bars 31-49 at 0.288-0.471 d=3 confirmed, BWV 1006: C# minor (vi) bars 37-52 at 0.261-0.377 d=3 established}
   far_point_weber: {BWV 1007: A minor (ii) bars 11-12 at 0.238-0.286 d=2 confirmed, BWV 1008: A minor (v) bars 16-24 at 0.238-0.381 d=1 confirmed, BWV 1009: A
       minor (vi) bars 14-28 at 0.148-0.318 d=1 established, BWV 1010: G minor (iii) bars 41-63 at 0.44-0.692 d=2 confirmed, BWV 1011 intro: G minor (v)
-      bars 18-26 at 0.654-1.0 d=1 confirmed, BWV 1011 fugue: G major (V) bars 104-110 at 0.391-0.426 d=2 confirmed, BWV 1012: E minor (ii) bars 18-30 at
-      0.163-0.288 d=2 established, BWV 1006: F# minor (ii) bars 87-108 at 0.623-0.783 d=2 confirmed}
+      bars 18-26 at 0.654-1.0 d=1 confirmed, BWV 1011 fugue: A# major (VII) bars 102-103 at 0.381-0.391 d=2 confirmed, BWV 1012: E minor (ii) bars 18-30
+      at 0.163-0.288 d=2 established, BWV 1006: F# minor (ii) bars 87-108 at 0.623-0.783 d=2 confirmed}
   far_point_keyboard_rule_on_tkeyarea:
     BWV 1007:
       key: E minor
-      bars: [18, 19]
+      bars: [18, 39]
       at: 0.405
-      centre_at: 0.44
+      centre_at: 0.679
       distance: 3
     BWV 1008:
-      key: C# minor
-      bars: [46, 46]
-      at: 0.714
-      centre_at: 0.73
-      distance: 5
+      key: F major
+      bars: [5, 10]
+      at: 0.063
+      centre_at: 0.119
+      distance: 3
     BWV 1009:
       key: E minor
       bars: [39, 40]
@@ -309,35 +309,35 @@ summary:
       centre_at: 0.449
       distance: 4
     BWV 1010:
-      key: D major
-      bars: [50, 54]
-      at: 0.538
-      centre_at: 0.571
-      distance: 5
+      key: G minor
+      bars: [44, 64]
+      at: 0.473
+      centre_at: 0.593
+      distance: 4
     BWV 1011 intro:
       key: D# major
-      bars: [16, 17]
+      bars: [16, 18]
       at: 0.577
-      centre_at: 0.635
+      centre_at: 0.654
       distance: 3
     BWV 1011 fugue:
-      key: B minor
-      bars: [116, 116]
-      at: 0.452
-      centre_at: 0.457
-      distance: 5
+      key: D# major
+      bars: [66, 82]
+      at: 0.198
+      centre_at: 0.244
+      distance: 3
     BWV 1012:
-      key: F# minor
-      bars: [65, 65]
-      at: 0.615
-      centre_at: 0.625
-      distance: 4
+      key: B minor
+      bars: [34, 51]
+      at: 0.317
+      centre_at: 0.409
+      distance: 3
     BWV 1006:
-      key: D# minor
-      bars: [41, 41]
-      at: 0.29
-      centre_at: 0.297
-      distance: 5
+      key: C# major
+      bars: [100, 105]
+      at: 0.717
+      centre_at: 0.743
+      distance: 3
   interior_home_cadences:
     BWV 1007: [14 (cadence) at 0.31]
     BWV 1008: [31 (cadence) at 0.476, 41 (cadence) at 0.635, 55 (cadence) at 0.857]
@@ -354,10 +354,9 @@ summary:
     BWV 1010: [19 IV (strong) at 0.198, 27 vi (cadence) at 0.286, 45 iii (strong) at 0.484, 62 iii (strong) at 0.67, 70 V (cadence) at 0.758]
     BWV 1011 intro: [15 iv (cadence) at 0.538, 17 III (cadence) at 0.615, 21 v (cadence) at 0.769, 25 v (cadence) at 0.923]
     BWV 1011 fugue: [37 VII (cadence) at 0.051, 42 v (cadence) at 0.076, 45 iv (cadence) at 0.091, 47 III (cadence) at 0.102, 49 III (cadence) at 0.112,
-      57 VII (strong) at 0.152, 62 v (cadence) at 0.178, 101 III (cadence) at 0.376, 103 VII (cadence) at 0.386, 109 V (cadence) at 0.416, 113 iv (cadence)
-        at 0.437, 131 VI (cadence) at 0.528, 136 iv (cadence) at 0.553, 220 V (cadence) at 0.98]
-    BWV 1012: [8 V (cadence) at 0.067, 33 vi (cadence) at 0.308, 36 vi (cadence) at 0.337, 39 vi (cadence) at 0.365, 60 IV (cadence) at 0.567, 90 V (cadence)
-        at 0.856]
+      62 v (cadence) at 0.178, 101 III (cadence) at 0.376, 103 VII (cadence) at 0.386, 109 v (cadence) at 0.416, 113 iv (cadence) at 0.437, 131 VI (cadence)
+        at 0.528, 136 iv (cadence) at 0.553, 220 V (cadence) at 0.98]
+    BWV 1012: [8 V (cadence) at 0.067, 33 vi (cadence) at 0.308, 36 vi (cadence) at 0.337, 39 vi (cadence) at 0.365, 60 IV (cadence) at 0.567]
     BWV 1006: [10 IV (cadence) at 0.065, 60 bVII (cadence) at 0.428, 79 IV (cadence) at 0.565, 83 v (cadence) at 0.594, 88 ii (cadence) at 0.63, 99 ii (cadence)
         at 0.71, 101 ii (cadence) at 0.725, 113 V (cadence) at 0.812, 123 V (cadence) at 0.884, 131 IV (cadence) at 0.942, 137 IV (cadence) at 0.986]
   half_cadences:
@@ -417,7 +416,7 @@ summary:
     BWV 1010: [tonic_pedal_head 1-14, sequence 15-26, modulating_spin 27-38, sequence 39-44, sequence 45-51, spin_in_iii 52-62, sequence 63-69, modulating_spin
         70-81, tonic_pedal_close 82-91]
     BWV 1011 intro: [tonic_pedal_head 1-4, pedal_on_I 5-9, dominant_pedal 10-14, modulating_spin 15-20, close 21-26]
-    BWV 1011 fugue: [opening_statement 27-41, modulating_spin 42-56, modulating_spin 57-82, modulating_spin 83-95, modulating_spin 96-108, sequence 109-126,
+    BWV 1011 fugue: [opening_statement 27-41, modulating_spin 42-61, modulating_spin 62-82, modulating_spin 83-95, modulating_spin 96-108, sequence 109-126,
       modulating_spin 127-140, home_spin 141-154, sequence 155-170, home_spin 171-186, home_spin 187-208, close 209-223]
     BWV 1012: [opening_statement 1-9, opening_transposed 10-20, pedal_on_I_of_ii 21-29, modulating_spin 30-38, modulating_spin 39-53, modulating_spin 54-67,
       dominant_pedal 68-74, home_spin 75-82, home_spin 83-89, opening_return 90-97, close 98-104]
@@ -474,19 +473,19 @@ keyboard_reference:
         -> v -> II -> v -> ii -> VII -> i -> #vi -> v -> II -> ii -> i -> iv -> i -> VII -> vii -> III -> VI -> #I -> VI -> III -> #I -> VI -> iv -> IV
         -> iv -> i -> v -> V -> i -> V -> i -> V -> i -> v -> III -> i -> III -> i -> V -> i'}
     key_area_dwell_bars:
-      i: {bars: 1251, share: 0.2492}
-      I: {bars: 967, share: 0.1926}
+      i: {bars: 1259, share: 0.2508}
+      I: {bars: 959, share: 0.191}
       V: {bars: 723, share: 0.144}
       v: {bars: 491, share: 0.0978}
-      III: {bars: 292, share: 0.0582}
+      III: {bars: 299, share: 0.0596}
       iv: {bars: 260, share: 0.0518}
       IV: {bars: 204, share: 0.0406}
       vi: {bars: 203, share: 0.0404}
-      VII: {bars: 195, share: 0.0388}
+      VII: {bars: 201, share: 0.04}
       ii: {bars: 156, share: 0.0311}
 parts:
   BWV 1007:
-    movement: 368
+    movement: 32
     family: true
     metre: 4/4
     bars: [1, 42]
@@ -566,9 +565,9 @@ parts:
       tonicisation_far_point_signature: null
     far_point_keyboard_rule:
       key: E minor
-      bars: [18, 19]
+      bars: [18, 39]
       at: 0.405
-      centre_at: 0.44
+      centre_at: 0.679
       distance: 3
     key_reader_sensitivity:
       switch_2.0: {regions: 4, passing: 0, backbone: I -> V -> ii -> I, far_point_signature: D major 5-10 at 0.095}
@@ -726,7 +725,7 @@ parts:
         part_end: true
       local_key_at_arrival: G major
     tonicisations: ['2:1 IV (C major) from 1:1 I', '4:1 I (G major) from 3:1 viio', '17:1 IV (C major) from 16:1 I7', '19:1 I (G major) from 18:1 ivo',
-      '28:1 V (D major) from 27:1 II7', '37:1 V (D major) from 36:1 II7', '37:3 i (G minor) from 37:1 V']
+      '28:1 V (D major) from 27:1 II7', '37:3 i (G minor) from 37:1 V']
     half_cadences:
     - bar: 37
       at: 0.857
@@ -867,7 +866,7 @@ parts:
       degree_home: II
       local_key_at_start: G major
       degree_local: II
-      chords_above: [V, v7, bVII, II7]
+      chords_above: [V, V7, viio, ii7]
       distinct_roots: 3
       chord_time_not_containing_pedal: 0.0
     - pitch: D3
@@ -882,7 +881,7 @@ parts:
       degree_home: V
       local_key_at_start: G major
       degree_local: V
-      chords_above: [V, v7]
+      chords_above: [V, V7]
       distinct_roots: 1
       chord_time_not_containing_pedal: 0.0
     - pitch: D3
@@ -1125,7 +1124,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.0
       figure_classes: {arpeggio: 4, alternation: 1, mixed: 1}
-      multistop_onsets: 5
+      multistop_onsets: 0
       onsets: 96
       silences: []
       lo: A2
@@ -1168,28 +1167,28 @@ parts:
     close:
     - bar: 35
       at: 0.81
-      chords: ['bVII (F major, bass G)']
+      chords: ['viio (F# diminished, bass G)']
       local_key: G major
       lowest: G3
       first_onset: C4
       lo: G3
       hi: C4
       onsets: 16
-      multistops: 2
+      multistops: 0
       modal_ioi: 1/16
       figure_class: mixed
       silence: []
       pedals: [A3 upper]
     - bar: 36
       at: 0.833
-      chords: ['II7 (A dom7, bass E)']
+      chords: ['ii7 (A minor7, bass E)']
       local_key: G major
       lowest: E3
       first_onset: A3
       lo: E3
       hi: A3
       onsets: 16
-      multistops: 2
+      multistops: 0
       modal_ioi: 1/16
       figure_class: arpeggio
       silence: []
@@ -1279,7 +1278,7 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 42, exact: 10, same_tonic: 10, same_signature: 12, exact_share: 0.238, same_signature_share: 0.286}
+      tkeyarea: {bars: 42, exact: 10, same_tonic: 10, same_signature: 32, exact_share: 0.238, same_signature_share: 0.762}
       tcadence:
         rows: 1
         matched: 1
@@ -1388,7 +1387,7 @@ parts:
       phase_names: [tonic_pedal_head 1-5, spin_in_V 6-9, modulating_spin 10-15, pedal_on_I 16-18, home_spin 19-24, home_spin 25-30, upper_reiterated_pedal_on_II
           31-36, dominant_pedal_to_close 37-42]
   BWV 1008:
-    movement: 375
+    movement: 39
     family: true
     metre: 3/4
     bars: [1, 63]
@@ -1489,11 +1488,11 @@ parts:
         status: confirmed
       tonicisation_far_point_signature: null
     far_point_keyboard_rule:
-      key: C# minor
-      bars: [46, 46]
-      at: 0.714
-      centre_at: 0.73
-      distance: 5
+      key: F major
+      bars: [5, 10]
+      at: 0.063
+      centre_at: 0.119
+      distance: 3
     key_reader_sensitivity:
       switch_2.0: {regions: 6, passing: 0, backbone: i -> III -> iv -> v -> iv -> i, far_point_signature: A minor 16-24 at 0.238}
       switch_3.0: {regions: 6, passing: 0, backbone: i -> III -> iv -> v -> iv -> i, far_point_signature: A minor 16-24 at 0.238}
@@ -2378,19 +2377,55 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 63, exact: 39, same_tonic: 40, same_signature: 41, exact_share: 0.619, same_signature_share: 0.651}
+      tkeyarea: {bars: 63, exact: 49, same_tonic: 49, same_signature: 51, exact_share: 0.778, same_signature_share: 0.81}
       tcadence:
-        rows: 1
-        matched: 1
+        rows: 7
+        matched: 7
         detail:
-        - bar: 54
-          type: unknown
+        - bar: 59
+          type: HC
+          key: D minor
+          is_final: false
+          confidence: 0.6
+          matched_by: [60 D minor tonicisation]
+        - bar: 60
+          type: HC
+          key: D minor
+          is_final: false
+          confidence: 0.6
+          matched_by: [60 D minor tonicisation]
+        - bar: 60
+          type: IAC
+          key: D minor
+          is_final: false
+          confidence: 0.75
+          matched_by: [60 D minor tonicisation]
+        - bar: 61
+          type: HC
+          key: D minor
+          is_final: false
+          confidence: 0.6
+          matched_by: [60 D minor tonicisation]
+        - bar: 61
+          type: IAC
+          key: D minor
+          is_final: false
+          confidence: 0.75
+          matched_by: [60 D minor tonicisation]
+        - bar: 62
+          type: HC
+          key: D minor
+          is_final: false
+          confidence: 0.6
+          matched_by: [63 D minor strong]
+        - bar: 63
+          type: IAC
           key: D minor
           is_final: true
-          confidence: 0.0
-          matched_by: [55 D minor cadence]
+          confidence: 0.75
+          matched_by: [63 D minor strong]
       tsection:
-        tsection: [exordium 1-3 D minor, body 4-62 modulating, conclusion 63-63 A major]
+        tsection: [exordium 1-4 D minor, body 5-54 modulating, conclusion 55-63 D minor]
         first_phase: [1, 4]
         last_phase: [59, 63]
       m2_pedals:
@@ -2490,7 +2525,7 @@ parts:
       phase_names: [opening_statement 1-4, modulating_spin 5-9, modulating_spin 10-14, modulating_spin 15-19, pedal_on_IV_of_v 20-23, modulating_spin 24-30,
         home_spin 31-35, home_spin 36-42, dominant_pedal 43-46, home_spin 47-54, home_spin 55-58, dominant_pedal_to_close 59-63]
   BWV 1009:
-    movement: 382
+    movement: 46
     family: true
     metre: 3/4
     bars: [1, 88]
@@ -2701,7 +2736,7 @@ parts:
       local_key_at_arrival: C major
     tonicisations: ['4:1 I (C major) from 3:1 V', '6:1 I (C major) from 5:1 V', '16:1 ii (D minor) from 15:1 VI7', '18:1 vi (A minor) from 17:1 III7', '27:1
         vi (A minor) from 26:1 bvio7', '31:1 I (C major) from 30:1 V7', '35:1 IV (F major) from 34:1 I', '43:1 IV (F major) from 42:1 I', '46:1 I (C major)
-        from 45:1 V7', '48:1 V (G major) from 47:1 II7', '49:1 I (C major) from 48:1 V', '56:1 I (C major) from 55:1 V7', '58:1 i (C minor) from 57:1 V7',
+        from 45:1 V7', '47:1 IV (F major) from 46:1 I', '49:1 I (C major) from 48:1 V', '56:1 I (C major) from 55:1 V7', '58:1 i (C minor) from 57:1 V7',
       '61:1 V (G major) from 60:1 #ivh7', '63:1 ii (D minor) from 62:1 VI7', '69:1 IV (F major) from 68:1 I7', '74:1 I (C major) from 73:1 viih7', '81:1
         I (C major) from 80:1 V7', '84:1 IV (F major) from 83:1 I7']
     half_cadences:
@@ -2992,7 +3027,7 @@ parts:
       degree_home: V
       local_key_at_start: C major
       degree_local: V
-      chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+      chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
       distinct_roots: 8
       chord_time_not_containing_pedal: 0.353
     - pitch: F3
@@ -3094,7 +3129,7 @@ parts:
         at: 0.5
         end_at: 0.693
         harmony: pedal
-        chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         apex_bars_inside: [48]
         apex_first_bar_inside: true
         apex_band_bars_inside: [45, 48, 50]
@@ -3105,7 +3140,7 @@ parts:
         at: 0.5
         end_at: 0.693
         harmony: pedal
-        chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         apex_bars_inside: [48]
         apex_first_bar_inside: true
         apex_band_bars_inside: [45, 48, 50]
@@ -3116,7 +3151,7 @@ parts:
         at: 0.5
         end_at: 0.693
         harmony: pedal
-        chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         apex_bars_inside: [48]
         apex_first_bar_inside: true
         apex_band_bars_inside: [45, 48, 50]
@@ -3134,7 +3169,7 @@ parts:
       nadir_band_bars: [2, 37, 39, 70, 71, 80, 81, 82, 83, 84, 85, 88]
     silences: ['78: 0.512 whole notes', '80: 0.512 whole notes', '81: 0.512 whole notes']
     stream_breaks: ['1: ioi 1/8', '2: ioi 5/16', '77: ioi 3/4', '79: ioi 3/4', '80: ioi 3/4', '81: ioi 1/4', '81: ioi 1/4', '81: ioi 1/4', '82: ioi 1/4',
-      '83: ioi 1/4', '84: ioi 1/4', '85: ioi 1/4', '87: ioi 1/8']
+      '83: ioi 1/4', '84: ioi 1/4', '85: ioi 1/4', '86: ioi 3/4', '87: ioi 1/8']
     phases:
     - phase: 1
       name: opening_statement
@@ -3367,9 +3402,9 @@ parts:
       upper_pedal_cover: 0.0
       sequence_cover: 0.0
       opening_return_cover: 0.0
-      figure_classes: {scale: 3, arpeggio: 2, mixed: 2, held: 1}
-      multistop_onsets: 16
-      onsets: 73
+      figure_classes: {arpeggio: 2, held: 2, mixed: 2, scale: 2}
+      multistop_onsets: 15
+      onsets: 52
       silences: ['81']
       lo: C2
       hi: D4
@@ -3381,7 +3416,7 @@ parts:
         pedal_on_I 34-36, sequence 37-44, dominant_pedal 45-61, inner_reiterated_pedal_on_IV 62-64, inner_reiterated_pedal_on_I 65-67, pedal_on_III 68-70,
         sequence 71-77, home_spin 78-80, tonic_pedal_close 81-85, close 86-88]
       flat_3_whole_notes: [opening_statement 1-6, sequence 7-10, sequence 11-14, sequence 15-21, pedal_on_V_of_vi 22-26, sequence 27-30, home_spin 31-36,
-        sequence 37-44, dominant_pedal 45-61, sequence 62-67, home_spin 68-80, tonic_pedal_close 81-84, close 85-88]
+        sequence 37-44, dominant_pedal 45-61, sequence 62-67, home_spin 68-80, tonic_pedal_close 81-88]
       3_whole_or_a_12th_of_the_part: [opening_statement 1-8, sequence 9-21, modulating_spin 22-36, sequence 37-44, dominant_pedal 45-61, sequence 62-69,
         home_spin 70-80, tonic_pedal_close 81-88]
     close:
@@ -3457,16 +3492,16 @@ parts:
       pedals: [C2 bass]
     - bar: 86
       at: 0.966
-      chords: ['IM7 (C major7, bass B)']
+      chords: [unexplained, unexplained, unexplained]
       local_key: C major
       lowest: B3
       first_onset: B3
       lo: B3
-      hi: C4
-      onsets: 22
-      multistops: 1
-      modal_ioi: 1/32
-      figure_class: scale
+      hi: B3
+      onsets: 1
+      multistops: 0
+      modal_ioi: null
+      figure_class: held
       silence: []
       pedals: []
     - bar: 87
@@ -3498,7 +3533,7 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 88, exact: 51, same_tonic: 51, same_signature: 57, exact_share: 0.58, same_signature_share: 0.648}
+      tkeyarea: {bars: 88, exact: 70, same_tonic: 70, same_signature: 80, exact_share: 0.795, same_signature_share: 0.909}
       tcadence:
         rows: 2
         matched: 0
@@ -3509,14 +3544,14 @@ parts:
           is_final: false
           confidence: 0.9
           matched_by: []
-        - bar: 85
+        - bar: 88
           type: IAC
           key: C major
           is_final: true
           confidence: 0.75
           matched_by: []
       tsection:
-        tsection: [exordium 1-6 C major, body 7-79 modulating, conclusion 80-88 C major]
+        tsection: [exordium 1-7 C major, body 8-72 modulating, conclusion 73-88 C major]
         first_phase: [1, 6]
         last_phase: [81, 88]
       m2_pedals:
@@ -3567,7 +3602,7 @@ parts:
         at: 0.5
         end_at: 0.693
         harmony: pedal
-        chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         apex_bars_inside: [48]
         apex_first_bar_inside: true
         apex_band_bars_inside: [45, 48, 50]
@@ -3578,7 +3613,7 @@ parts:
         at: 0.5
         end_at: 0.693
         harmony: pedal
-        chords_above: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords_above: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         apex_bars_inside: [48]
         apex_first_bar_inside: true
         apex_band_bars_inside: [45, 48, 50]
@@ -3610,7 +3645,7 @@ parts:
       phase_names: [opening_statement 1-6, sequence 7-12, sequence 13-21, modulating_spin 22-30, home_spin 31-36, sequence 37-44, dominant_pedal 45-61,
         sequence 62-67, home_spin 68-80, tonic_pedal_close 81-88]
   BWV 1010:
-    movement: 389
+    movement: 53
     family: true
     metre: 4/4
     bars: [1, 91]
@@ -3710,7 +3745,7 @@ parts:
       relation: i
       bars: [72, 81]
       beat_lo: 1
-      length_bars: 9.5
+      length_bars: 10.0
       at: 0.78
       end_at: 0.89
       status: established
@@ -3719,14 +3754,14 @@ parts:
       distance: {signature: 3, fifths_mode_blind: 0, weber: 1}
     - key: D# major
       relation: I
-      bars: [81, 91]
-      beat_lo: 3
-      length_bars: 9.75
-      at: 0.879
+      bars: [82, 91]
+      beat_lo: 1
+      length_bars: 9.25
+      at: 0.89
       end_at: 1.0
       status: home
       cadences_inside: []
-      entry: [direct]
+      entry: [applied_dominant]
       distance: {signature: 0, fifths_mode_blind: 0, weber: 0}
     far_points:
       signature:
@@ -3755,11 +3790,11 @@ parts:
         status: confirmed
       tonicisation_far_point_signature: null
     far_point_keyboard_rule:
-      key: D major
-      bars: [50, 54]
-      at: 0.538
-      centre_at: 0.571
-      distance: 5
+      key: G minor
+      bars: [44, 64]
+      at: 0.473
+      centre_at: 0.593
+      distance: 4
     key_reader_sensitivity:
       switch_2.0: {regions: 11, passing: 2, backbone: I -> IV -> vi -> ii -> I -> iii -> ii -> V -> i -> iii -> I, far_point_signature: D# minor 72-75 at
           0.78}
@@ -3905,7 +3940,7 @@ parts:
       sequence_interior: false
       context:
         silence_before_or_in_bar: []
-        stream_break_in_bar_or_before: []
+        stream_break_in_bar_or_before: ['61']
         figure_class: alternation
         figure_class_before: scale
         figure_change: true
@@ -3948,7 +3983,7 @@ parts:
       local_key_at_arrival: A# major
     tonicisations: ['5:1 IV (G# major) from 4:1 I7', '9:1 I (D# major) from 8:1 V7', '15:1 V (A# major) from 14:1 II7', '31:1 ii (F minor) from 30:1 VI7',
       '35:1 ii (F minor) from 34:1 biio7', '54:1 iii (G minor) from 53:1 VII7', '61:1 VII (D major) from 60:1 iiio', '66:1 ii (F minor) from 65:1 biio7',
-      '73:1 i (D# minor) from 72:1 V7', '86:1 IV (G# major) from 85:1 I7', '89:1 I (D# major) from 88:1 V7']
+      '73:1 i (D# minor) from 72:1 V7', '82:1 I (D# major) from 81:1 V7', '86:1 IV (G# major) from 85:1 I7', '89:1 I (D# major) from 88:1 V7']
     half_cadences:
     - bar: 15
       at: 0.154
@@ -4258,7 +4293,7 @@ parts:
       nadir_first_at: 0.11
       nadir_band_bars: [10, 11, 23, 24, 27, 28, 37, 38, 48, 49, 52, 53, 54, 55, 56, 59, 60, 76]
     silences: ['49: 0.387 whole notes']
-    stream_breaks: ['49: ioi 5/8', '59: ioi 1/4', '80: ioi 1/4', '88: ioi 5/16']
+    stream_breaks: ['49: ioi 5/8', '59: ioi 1/4', '61: ioi 3/8', '80: ioi 1/4', '81: ioi 3/8', '88: ioi 5/16']
     phases:
     - phase: 1
       name: tonic_pedal_head
@@ -4397,7 +4432,7 @@ parts:
       opening_return_cover: 0.0
       figure_classes: {alternation: 3, mixed: 3, scale: 3, arpeggio: 2}
       multistop_onsets: 4
-      onsets: 131
+      onsets: 121
       silences: []
       lo: D2
       hi: D#4
@@ -4435,7 +4470,7 @@ parts:
       at: 0.758
       end_at: 0.89
       opened_by: [cadence (cadence) into A# major (V)]
-      keys: [A# major 67-71 (confirmed), D# minor 72-81 (established), D# major 81-91 (home)]
+      keys: [A# major 67-71 (confirmed), D# minor 72-81 (established)]
       key_at_start: A# major
       key_at_end: D# minor
       bass_pedal_cover: 0.0
@@ -4444,8 +4479,8 @@ parts:
       sequence_cover: 0.25
       opening_return_cover: 0.0
       figure_classes: {arpeggio: 5, scale: 5, mixed: 2}
-      multistop_onsets: 3
-      onsets: 136
+      multistop_onsets: 2
+      onsets: 123
       silences: []
       lo: C2
       hi: D#4
@@ -4459,7 +4494,7 @@ parts:
       at: 0.89
       end_at: 1.0
       opened_by: [bass pedal D#2 starts, return of the opening passage (shift +0), figure family stepwise -> leaping]
-      keys: [D# major 81-91 (home)]
+      keys: [D# major 82-91 (home)]
       key_at_start: D# major
       key_at_end: D# major
       bass_pedal_cover: 0.6
@@ -4479,8 +4514,7 @@ parts:
     phase_sensitivity:
       flat_2_whole_notes: [tonic_pedal_head 1-9, sequence 10-14, sequence 15-18, sequence 19-26, modulating_spin 27-38, sequence 39-44, sequence 45-48,
         spin_in_iii 49-51, pedal_on_V_of_iii 52-56, spin_in_iii 57-58, pedal_on_V_of_iii 59-60, sequence 61-62, pedal_on_I_of_iii 63-65, sequence 66-69,
-        sequence 70-73, spin_in_i 74-76, inner_reiterated_pedal_on_bIII 77-79, modulating_spin 80-81, tonic_pedal_close 82-87, dominant_pedal 88-89, close
-          90-91]
+        sequence 70-73, spin_in_i 74-76, inner_reiterated_pedal_on_bIII 77-79, spin_in_i 80-81, tonic_pedal_close 82-87, dominant_pedal 88-89, close 90-91]
       flat_3_whole_notes: [tonic_pedal_head 1-9, sequence 10-14, sequence 15-18, sequence 19-26, modulating_spin 27-38, sequence 39-44, sequence 45-48,
         spin_in_iii 49-51, pedal_on_V_of_iii 52-56, spin_in_iii 57-62, pedal_on_I_of_iii 63-65, sequence 66-69, sequence 70-73, spin_in_i 74-76, inner_reiterated_pedal_on_bIII
           77-81, tonic_pedal_close 82-87, close 88-91]
@@ -4600,19 +4634,19 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 91, exact: 52, same_tonic: 53, same_signature: 55, exact_share: 0.571, same_signature_share: 0.604}
+      tkeyarea: {bars: 91, exact: 63, same_tonic: 63, same_signature: 74, exact_share: 0.692, same_signature_share: 0.813}
       tcadence:
         rows: 1
         matched: 0
         detail:
-        - bar: 84
-          type: PAC
+        - bar: 91
+          type: IAC
           key: D# major
           is_final: true
-          confidence: 0.9
+          confidence: 0.75
           matched_by: []
       tsection:
-        tsection: [exordium 1-5 D# major, body 6-88 modulating, conclusion 89-91 D# major]
+        tsection: [exordium 1-11 D# major, body 12-81 modulating, conclusion 82-91 D# major]
         first_phase: [1, 14]
         last_phase: [82, 91]
       m2_pedals:
@@ -4685,10 +4719,10 @@ parts:
         apex_band_bars_inside: [89]
       home_dominant_pedal_blocks: []
       local_dominant_pedal_blocks: [D2 52-56 V of G minor at 0.56]
-      home_returns_after_first_departure: [36 at 0.385 (5.0 bars), 81 at 0.879 (9.75 bars)]
-      final_home_return: {bar: 81, at: 0.879}
+      home_returns_after_first_departure: [36 at 0.385 (5.0 bars), 82 at 0.89 (9.25 bars)]
+      final_home_return: {bar: 82, at: 0.89}
       home_share_of_bars: 0.341
-      home_arrivals_any_grade: [9 (tonicisation) at 0.088, 39 (cadence) at 0.418, 89 (tonicisation) at 0.967]
+      home_arrivals_any_grade: [9 (tonicisation) at 0.088, 39 (cadence) at 0.418, 82 (tonicisation) at 0.89, 89 (tonicisation) at 0.967]
       apex:
         pitch: F4
         bars: [31]
@@ -4704,7 +4738,7 @@ parts:
       phase_names: [tonic_pedal_head 1-14, sequence 15-26, modulating_spin 27-38, sequence 39-44, sequence 45-51, spin_in_iii 52-62, sequence 63-69, modulating_spin
           70-81, tonic_pedal_close 82-91]
   BWV 1011 intro:
-    movement: 396
+    movement: 60
     family: true
     metre: 4/4
     bars: [1, 26]
@@ -4795,9 +4829,9 @@ parts:
       tonicisation_far_point_signature: null
     far_point_keyboard_rule:
       key: D# major
-      bars: [16, 17]
+      bars: [16, 18]
       at: 0.577
-      centre_at: 0.635
+      centre_at: 0.654
       distance: 3
     key_reader_sensitivity:
       switch_2.0: {regions: 5, passing: 0, backbone: i -> v -> iv -> III -> v, far_point_signature: G minor 18-26 at 0.654}
@@ -5148,7 +5182,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.0
       figure_classes: {scale: 4, mixed: 2}
-      multistop_onsets: 5
+      multistop_onsets: 4
       onsets: 61
       silences: []
       lo: C2
@@ -5299,16 +5333,34 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 26, exact: 22, same_tonic: 22, same_signature: 23, exact_share: 0.846, same_signature_share: 0.885}
+      tkeyarea: {bars: 26, exact: 22, same_tonic: 22, same_signature: 22, exact_share: 0.846, same_signature_share: 0.846}
       tcadence:
-        rows: 3
-        matched: 0
+        rows: 7
+        matched: 1
         detail:
+        - bar: 2
+          type: IAC
+          key: C minor
+          is_final: false
+          confidence: 0.75
+          matched_by: []
         - bar: 3
           type: IAC
           key: C minor
           is_final: false
           confidence: 0.75
+          matched_by: []
+        - bar: 5
+          type: IAC
+          key: F minor
+          is_final: false
+          confidence: 0.75
+          matched_by: []
+        - bar: 5
+          type: HC
+          key: F minor
+          is_final: false
+          confidence: 0.6
           matched_by: []
         - bar: 11
           type: IAC
@@ -5322,8 +5374,14 @@ parts:
           is_final: false
           confidence: 0.75
           matched_by: []
+        - bar: 25
+          type: HC
+          key: G minor
+          is_final: false
+          confidence: 0.6
+          matched_by: [25 G minor cadence]
       tsection:
-        tsection: [exordium 1-5 C minor, body 6-220 modulating, conclusion 221-223 C major]
+        tsection: [exordium 1-4 C minor, body 5-220 modulating, conclusion 221-223 C major]
         first_phase: [1, 4]
         last_phase: [21, 26]
       m2_pedals:
@@ -5419,13 +5477,13 @@ parts:
       final_sonority: G3
       phase_names: [tonic_pedal_head 1-4, pedal_on_I 5-9, dominant_pedal 10-14, modulating_spin 15-20, close 21-26]
   BWV 1011 fugue:
-    movement: 396
+    movement: 60
     family: false
     metre: 3/8
     bars: [27, 223]
     length_bars: 197
     home_key: C minor
-    backbone: i -> VII -> v -> iv -> III -> i -> VII -> v -> III -> i -> III -> VII -> V -> iv -> i -> iv -> i
+    backbone: i -> VII -> v -> iv -> III -> i -> v -> III -> i -> III -> VII -> v -> iv -> i -> iv -> i
     regions:
     - key: C minor
       relation: i
@@ -5493,23 +5551,12 @@ parts:
       cadences_inside: [54 cadence]
       entry: [pivot]
       distance: {signature: 0, fifths_mode_blind: 0, weber: 0}
-    - key: A# major
-      relation: VII
-      bars: [55, 57]
-      beat_lo: 1
-      length_bars: 3.0
-      at: 0.142
-      end_at: 0.157
-      status: confirmed
-      cadences_inside: [57 strong]
-      entry: [applied_dominant, pivot]
-      distance: {signature: 1, fifths_mode_blind: 2, weber: 2}
     - key: G minor
       relation: v
-      bars: [58, 63]
+      bars: [55, 63]
       beat_lo: 1
-      length_bars: 6.0
-      at: 0.157
+      length_bars: 9.0
+      at: 0.142
       end_at: 0.188
       status: confirmed
       cadences_inside: [62 cadence]
@@ -5528,25 +5575,25 @@ parts:
       distance: {signature: 0, fifths_mode_blind: 3, weber: 1}
     - key: C minor
       relation: i
-      bars: [86, 95]
+      bars: [86, 97]
       beat_lo: 1
-      length_bars: 10.0
+      length_bars: 12.0
       at: 0.299
-      end_at: 0.35
+      end_at: 0.36
       status: home
       cadences_inside: [94 cadence]
       entry: [pivot]
       distance: {signature: 0, fifths_mode_blind: 0, weber: 0}
     - key: D# major
       relation: III
-      bars: [96, 101]
+      bars: [98, 101]
       beat_lo: 1
-      length_bars: 6.0
-      at: 0.35
+      length_bars: 4.0
+      at: 0.36
       end_at: 0.381
       status: confirmed
       cadences_inside: [101 cadence]
-      entry: [direct]
+      entry: [sequence]
       distance: {signature: 0, fifths_mode_blind: 3, weber: 1}
     - key: A# major
       relation: VII
@@ -5559,23 +5606,23 @@ parts:
       cadences_inside: [103 cadence]
       entry: [applied_dominant, pivot]
       distance: {signature: 1, fifths_mode_blind: 2, weber: 2}
-    - key: G major
-      relation: V
-      bars: [104, 110]
+    - key: G minor
+      relation: v
+      bars: [104, 111]
       beat_lo: 1
-      length_bars: 7.0
+      length_bars: 8.0
       at: 0.391
-      end_at: 0.426
+      end_at: 0.431
       status: confirmed
       cadences_inside: [109 cadence]
-      entry: [direct]
-      distance: {signature: 4, fifths_mode_blind: 1, weber: 2}
+      entry: [pivot]
+      distance: {signature: 1, fifths_mode_blind: 1, weber: 1}
     - key: F minor
       relation: iv
-      bars: [111, 113]
+      bars: [112, 113]
       beat_lo: 1
-      length_bars: 3.0
-      at: 0.426
+      length_bars: 2.0
+      at: 0.431
       end_at: 0.442
       status: confirmed
       cadences_inside: [113 cadence]
@@ -5627,12 +5674,12 @@ parts:
       distance: {signature: 3, fifths_mode_blind: 0, weber: 1}
     far_points:
       signature:
-        key: G major
-        relation: V
-        bars: [104, 110]
-        at: 0.391
-        end_at: 0.426
-        distance: 4
+        key: F minor
+        relation: iv
+        bars: [120, 137]
+        at: 0.472
+        end_at: 0.563
+        distance: 1
         status: confirmed
       fifths_mode_blind:
         key: D# major
@@ -5643,11 +5690,11 @@ parts:
         distance: 3
         status: established
       weber:
-        key: G major
-        relation: V
-        bars: [104, 110]
-        at: 0.391
-        end_at: 0.426
+        key: A# major
+        relation: VII
+        bars: [102, 103]
+        at: 0.381
+        end_at: 0.391
         distance: 2
         status: confirmed
       tonicisation_far_point_signature:
@@ -5657,17 +5704,17 @@ parts:
         at: 0.99
         distance: 3
     far_point_keyboard_rule:
-      key: B minor
-      bars: [116, 116]
-      at: 0.452
-      centre_at: 0.457
-      distance: 5
+      key: D# major
+      bars: [66, 82]
+      at: 0.198
+      centre_at: 0.244
+      distance: 3
     key_reader_sensitivity:
-      switch_2.0: {regions: 21, passing: 1, backbone: i -> VII -> v -> iv -> III -> i -> VII -> v -> III -> i -> III -> VII -> V -> iv -> i -> iv -> III
-          -> i -> iv -> i -> V, far_point_signature: G major 104-110 at 0.391}
-      switch_3.0: {regions: 17, passing: 1, backbone: i -> VII -> v -> iv -> III -> i -> VII -> v -> III -> i -> III -> VII -> V -> iv -> i -> iv -> i,
-        far_point_signature: G major 104-110 at 0.391}
-      switch_5.0: {regions: 10, passing: 0, backbone: i -> v -> III -> i -> v -> III -> V -> i -> iv -> i, far_point_signature: G major 104-110 at 0.391}
+      switch_2.0: {regions: 20, passing: 2, backbone: i -> VII -> v -> iv -> III -> i -> v -> III -> i -> III -> VII -> v -> iv -> i -> iv -> III -> i ->
+          iv -> i -> V, far_point_signature: G major 219-223 at 0.975}
+      switch_3.0: {regions: 16, passing: 1, backbone: i -> VII -> v -> iv -> III -> i -> v -> III -> i -> III -> VII -> v -> iv -> i -> iv -> i, far_point_signature: F
+          minor 120-137 at 0.472}
+      switch_5.0: {regions: 10, passing: 0, backbone: i -> v -> III -> i -> v -> III -> v -> i -> iv -> i, far_point_signature: F minor 120-137 at 0.472}
     cadences:
     - bar: 37
       beat: 1
@@ -5849,36 +5896,6 @@ parts:
         in_nadir_band: false
         part_end: false
       local_key_at_arrival: C minor
-    - bar: 57
-      beat: 1
-      at: 0.152
-      key: A# major
-      relation: VII
-      grade: strong
-      dominant: '56:1 #vih7'
-      tonic: VII
-      tonic_extra_tone: false
-      predominant_before: true
-      dominant_root_in_bass: true
-      dominant_leading_tone_in_bass: false
-      first_beat_bass: [F, A#]
-      tonic_root_in_bass: true
-      bass_moves: true
-      downbeat: true
-      sequence_interior: false
-      context:
-        silence_before_or_in_bar: []
-        stream_break_in_bar_or_before: ['56', '56', '57']
-        figure_class: mixed
-        figure_class_before: scale
-        figure_change: true
-        multistop_on_first_onset: false
-        bar_lo: A#2
-        bar_hi: A#3
-        in_apex_band: false
-        in_nadir_band: false
-        part_end: false
-      local_key_at_arrival: A# major
     - bar: 62
       beat: 1
       at: 0.178
@@ -6002,11 +6019,11 @@ parts:
     - bar: 109
       beat: 1
       at: 0.416
-      key: G major
-      relation: V
+      key: G minor
+      relation: v
       grade: cadence
       dominant: 108:3 II
-      tonic: V
+      tonic: v
       tonic_extra_tone: false
       predominant_before: false
       dominant_root_in_bass: true
@@ -6028,7 +6045,7 @@ parts:
         in_apex_band: false
         in_nadir_band: false
         part_end: false
-      local_key_at_arrival: G major
+      local_key_at_arrival: G minor
     - bar: 113
       beat: 1
       at: 0.437
@@ -6210,10 +6227,11 @@ parts:
         part_end: false
       local_key_at_arrival: C minor
     tonicisations: ['29:1 III (D# major) from 28:1 iih7', '67:1 III (D# major) from 66:1 VII', '68:1 VI (G# major) from 67:1 III', '74:1 iv (F minor) from
-        73:1 I7', '89:1 III (D# major) from 88:1 iih7', '108:1 v (G minor) from 107:1 #ivo', '111:1 v (G minor) from 110:1 II', '151:1 III (D# major) from
-        150:1 iih7', '155:1 i (C minor) from 154:1 V', '161:1 VII (A# major) from 160:1 IV7', '163:1 III (D# major) from 162:1 VII7', '174:1 i (C minor)
-        from 173:1 V7', '177:1 III (D# major) from 176:1 iih7', '185:1 iv (F minor) from 184:1 #iiio', '190:1 i (C minor) from 189:1 V7', '200:1 III (D#
-        major) from 199:1 iih7', '212:1 iv (F minor) from 211:1 I7', '214:1 iv (F minor) from 213:1 I7']
+        73:1 I7', '89:1 III (D# major) from 88:1 iih7', '98:1 i (C minor) from 97:1 V7', '108:1 v (G minor) from 107:1 #ivo', '111:1 v (G minor) from 110:1
+        II7', '151:1 III (D# major) from 150:1 iih7', '155:1 i (C minor) from 154:1 V', '161:1 VII (A# major) from 160:1 IV7', '163:1 III (D# major) from
+        162:1 VII7', '172:1 i (C minor) from 171:1 V7', '174:1 i (C minor) from 173:1 V7', '177:1 III (D# major) from 176:1 iih7', '185:1 iv (F minor) from
+        184:1 #iiio', '190:1 i (C minor) from 189:1 V7', '200:1 III (D# major) from 199:1 iih7', '212:1 iv (F minor) from 211:1 I7', '214:1 iv (F minor)
+        from 213:1 I7']
     half_cadences:
     - bar: 220
       at: 0.98
@@ -6406,9 +6424,9 @@ parts:
       kind_bass: true
       harmony: pedal
       degree_home: II
-      local_key_at_start: D# major
-      degree_local: VII
-      chords_above: [VII7, v7]
+      local_key_at_start: C minor
+      degree_local: II
+      chords_above: [VII7, V7]
       distinct_roots: 2
       chord_time_not_containing_pedal: 0.0
     - pitch: D#3
@@ -6573,7 +6591,7 @@ parts:
       degree_home: VI
       local_key_at_start: C minor
       degree_local: VI
-      chords_above: [VIM7, VII7]
+      chords_above: [VIM7, vii7]
       distinct_roots: 2
       chord_time_not_containing_pedal: 0.0
     - pitch: G2
@@ -6693,7 +6711,7 @@ parts:
       degree_home: V
       local_key_at_start: C minor
       degree_local: V
-      chords_above: [v7, i, V7, i]
+      chords_above: [V7, i, V7, i]
       distinct_roots: 2
       chord_time_not_containing_pedal: 0.0
     - pitch: G3
@@ -6747,7 +6765,7 @@ parts:
         at: 0.731
         end_at: 0.751
         harmony: pedal
-        chords_above: [v7, i, V7, i]
+        chords_above: [V7, i, V7, i]
         apex_bars_inside: []
         apex_first_bar_inside: false
         apex_band_bars_inside: []
@@ -6758,7 +6776,7 @@ parts:
         at: 0.731
         end_at: 0.751
         harmony: pedal
-        chords_above: [v7, i, V7, i]
+        chords_above: [V7, i, V7, i]
         apex_bars_inside: []
         apex_first_bar_inside: false
         apex_band_bars_inside: []
@@ -6814,46 +6832,46 @@ parts:
       ends_with_cadence: [42 G minor cadence]
     - phase: 2
       name: modulating_spin
-      bars: [42, 56]
-      length_bars: 15
+      bars: [42, 61]
+      length_bars: 20
       at: 0.076
-      end_at: 0.152
+      end_at: 0.178
       opened_by: [cadence (cadence) into G minor (v)]
-      keys: [G minor 38-43 (confirmed), F minor 44-45 (confirmed), D# major 46-49 (confirmed), C minor 50-54 (home), A# major 55-57 (confirmed)]
+      keys: [G minor 38-43 (confirmed), F minor 44-45 (confirmed), D# major 46-49 (confirmed), C minor 50-54 (home), G minor 55-63 (confirmed)]
       key_at_start: G minor
-      key_at_end: A# major
+      key_at_end: G minor
       bass_pedal_cover: 0.0
       bass_pedal: null
       upper_pedal_cover: 0.0
       sequence_cover: 0.0
       opening_return_cover: 0.0
-      figure_classes: {scale: 8, mixed: 4, arpeggio: 3}
+      figure_classes: {scale: 11, mixed: 6, arpeggio: 3}
       multistop_onsets: 4
-      onsets: 80
+      onsets: 106
       silences: []
       lo: C2
       hi: C4
       holds_apex: false
       holds_nadir: true
-      ends_with_cadence: [57 A# major strong]
+      ends_with_cadence: [62 G minor cadence]
     - phase: 3
       name: modulating_spin
-      bars: [57, 82]
-      length_bars: 26
-      at: 0.152
+      bars: [62, 82]
+      length_bars: 21
+      at: 0.178
       end_at: 0.284
-      opened_by: [cadence (strong) into A# major (VII)]
-      keys: [A# major 55-57 (confirmed), G minor 58-63 (confirmed), D# major 64-85 (established)]
-      key_at_start: A# major
+      opened_by: [cadence (cadence) into G minor (v)]
+      keys: [G minor 55-63 (confirmed), D# major 64-85 (established)]
+      key_at_start: G minor
       key_at_end: D# major
       bass_pedal_cover: 0.0
       bass_pedal: null
       upper_pedal_cover: 0.0
-      sequence_cover: 0.35
+      sequence_cover: 0.43
       opening_return_cover: 0.0
-      figure_classes: {scale: 19, mixed: 3, alternation: 2, arpeggio: 2}
+      figure_classes: {scale: 16, alternation: 2, arpeggio: 2, mixed: 1}
       multistop_onsets: 5
-      onsets: 147
+      onsets: 121
       silences: []
       lo: D#2
       hi: D#4
@@ -6867,7 +6885,7 @@ parts:
       at: 0.284
       end_at: 0.35
       opened_by: [bass pedal G3 starts]
-      keys: [D# major 64-85 (established), C minor 86-95 (home)]
+      keys: [D# major 64-85 (established), C minor 86-97 (home)]
       key_at_start: D# major
       key_at_end: C minor
       bass_pedal_cover: 0.15
@@ -6891,9 +6909,9 @@ parts:
       at: 0.35
       end_at: 0.416
       opened_by: [bass pedal D3 starts]
-      keys: [D# major 96-101 (confirmed), A# major 102-103 (confirmed), G major 104-110 (confirmed)]
-      key_at_start: D# major
-      key_at_end: G major
+      keys: [C minor 86-97 (home), D# major 98-101 (confirmed), A# major 102-103 (confirmed), G minor 104-111 (confirmed)]
+      key_at_start: C minor
+      key_at_end: G minor
       bass_pedal_cover: 0.15
       bass_pedal: D3 96-97 (II)
       upper_pedal_cover: 0.0
@@ -6907,16 +6925,16 @@ parts:
       hi: D#4
       holds_apex: true
       holds_nadir: false
-      ends_with_cadence: [109 G major cadence]
+      ends_with_cadence: [109 G minor cadence]
     - phase: 6
       name: sequence
       bars: [109, 126]
       length_bars: 18
       at: 0.416
       end_at: 0.508
-      opened_by: [cadence (cadence) into G major (V)]
-      keys: [G major 104-110 (confirmed), F minor 111-113 (confirmed), C minor 114-119 (home), F minor 120-137 (confirmed)]
-      key_at_start: G major
+      opened_by: [cadence (cadence) into G minor (v)]
+      keys: [G minor 104-111 (confirmed), F minor 112-113 (confirmed), C minor 114-119 (home), F minor 120-137 (confirmed)]
+      key_at_start: G minor
       key_at_end: F minor
       bass_pedal_cover: 0.0
       bass_pedal: null
@@ -7077,15 +7095,15 @@ parts:
       holds_nadir: true
       ends_with_cadence: []
     phase_sensitivity:
-      flat_2_whole_notes: [opening_statement 27-35, opening_transposed 36-41, modulating_spin 42-48, modulating_spin 49-56, sequence 57-66, spin_in_III
-          67-82, modulating_spin 83-93, sequence 94-100, modulating_spin 101-108, sequence 109-114, sequence 115-126, spin_in_iv 127-135, modulating_spin
+      flat_2_whole_notes: [opening_statement 27-35, opening_transposed 36-41, modulating_spin 42-48, modulating_spin 49-61, sequence 62-68, spin_in_III
+          69-82, modulating_spin 83-93, sequence 94-100, modulating_spin 101-108, sequence 109-114, sequence 115-126, spin_in_iv 127-135, modulating_spin
           136-142, home_spin 143-154, sequence 155-163, sequence 164-170, home_spin 171-179, home_spin 180-186, home_spin 187-202, home_spin 203-208, tonic_pedal_close
           209-214, close 215-223]
-      flat_3_whole_notes: [opening_statement 27-35, modulating_spin 36-44, modulating_spin 45-56, sequence 57-66, spin_in_III 67-82, modulating_spin 83-93,
-        sequence 94-102, modulating_spin 103-112, sequence 113-126, spin_in_iv 127-135, modulating_spin 136-144, home_spin 145-154, sequence 155-170, home_spin
-          171-186, home_spin 187-208, close 209-223]
-      3_whole_or_a_12th_of_the_part: [opening_statement 27-56, modulating_spin 57-82, modulating_spin 83-100, modulating_spin 101-126, modulating_spin 127-154,
-        sequence 155-175, home_spin 176-202, close 203-223]
+      flat_3_whole_notes: [opening_statement 27-35, modulating_spin 36-44, modulating_spin 45-53, modulating_spin 54-61, modulating_spin 62-82, modulating_spin
+          83-93, sequence 94-102, modulating_spin 103-112, sequence 113-126, spin_in_iv 127-135, modulating_spin 136-144, home_spin 145-154, sequence 155-170,
+        home_spin 171-186, home_spin 187-208, close 209-223]
+      3_whole_or_a_12th_of_the_part: [opening_statement 27-44, modulating_spin 45-61, modulating_spin 62-82, modulating_spin 83-100, modulating_spin 101-126,
+        modulating_spin 127-154, sequence 155-175, home_spin 176-202, close 203-223]
     close:
     - bar: 216
       at: 0.959
@@ -7200,23 +7218,11 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 197, exact: 128, same_tonic: 137, same_signature: 147, exact_share: 0.65, same_signature_share: 0.746}
+      tkeyarea: {bars: 197, exact: 150, same_tonic: 151, same_signature: 164, exact_share: 0.761, same_signature_share: 0.832}
       tcadence:
-        rows: 3
-        matched: 1
+        rows: 1
+        matched: 0
         detail:
-        - bar: 59
-          type: PAC
-          key: G minor
-          is_final: false
-          confidence: 0.9
-          matched_by: []
-        - bar: 110
-          type: HC
-          key: G minor
-          is_final: false
-          confidence: 0.6
-          matched_by: [109 G major cadence, 111 G minor tonicisation]
         - bar: 223
           type: IAC
           key: C minor
@@ -7224,7 +7230,7 @@ parts:
           confidence: 0.75
           matched_by: []
       tsection:
-        tsection: [exordium 1-5 C minor, body 6-220 modulating, conclusion 221-223 C major]
+        tsection: [exordium 1-4 C minor, body 5-220 modulating, conclusion 221-223 C major]
         first_phase: [27, 41]
         last_phase: [209, 223]
       m2_pedals:
@@ -7242,12 +7248,12 @@ parts:
         at: 0.046
         entry: [applied_dominant, pivot]
       far_point_signature:
-        key: G major
-        relation: V
-        bars: [104, 110]
-        at: 0.391
-        end_at: 0.426
-        distance: 4
+        key: F minor
+        relation: iv
+        bars: [120, 137]
+        at: 0.472
+        end_at: 0.563
+        distance: 1
         status: confirmed
       far_point_fifths_mode_blind:
         key: D# major
@@ -7258,18 +7264,18 @@ parts:
         distance: 3
         status: established
       far_point_weber:
-        key: G major
-        relation: V
-        bars: [104, 110]
-        at: 0.391
-        end_at: 0.426
+        key: A# major
+        relation: VII
+        bars: [102, 103]
+        at: 0.381
+        end_at: 0.391
         distance: 2
         status: confirmed
       interior_home_cadences: [54 (cadence) at 0.137, 94 (cadence) at 0.34, 187 (cadence) at 0.812]
       final_home_cadence: {bar: 216, at: 0.959}
       cadences_in_other_keys: [37 VII (cadence) at 0.051, 42 v (cadence) at 0.076, 45 iv (cadence) at 0.091, 47 III (cadence) at 0.102, 49 III (cadence)
-          at 0.112, 57 VII (strong) at 0.152, 62 v (cadence) at 0.178, 101 III (cadence) at 0.376, 103 VII (cadence) at 0.386, 109 V (cadence) at 0.416,
-        113 iv (cadence) at 0.437, 131 VI (cadence) at 0.528, 136 iv (cadence) at 0.553, 220 V (cadence) at 0.98]
+          at 0.112, 62 v (cadence) at 0.178, 101 III (cadence) at 0.376, 103 VII (cadence) at 0.386, 109 v (cadence) at 0.416, 113 iv (cadence) at 0.437,
+        131 VI (cadence) at 0.528, 136 iv (cadence) at 0.553, 220 V (cadence) at 0.98]
       half_cadences: [220 i at 0.98]
       home_dominant_pedal_last:
         pitch: G3
@@ -7289,7 +7295,7 @@ parts:
         at: 0.731
         end_at: 0.751
         harmony: pedal
-        chords_above: [v7, i, V7, i]
+        chords_above: [V7, i, V7, i]
         apex_bars_inside: []
         apex_first_bar_inside: false
         apex_band_bars_inside: []
@@ -7300,11 +7306,11 @@ parts:
         end_at: 0.751
         apex_bars_inside: []
       local_dominant_pedal_blocks: []
-      home_returns_after_first_departure: [50 at 0.117 (5.0 bars), 86 at 0.299 (10.0 bars), 114 at 0.442 (6.0 bars), 138 at 0.563 (82.667 bars)]
+      home_returns_after_first_departure: [50 at 0.117 (5.0 bars), 86 at 0.299 (12.0 bars), 114 at 0.442 (6.0 bars), 138 at 0.563 (82.667 bars)]
       final_home_return: {bar: 138, at: 0.563}
-      home_share_of_bars: 0.579
-      home_arrivals_any_grade: [54 (cadence) at 0.137, 94 (cadence) at 0.34, 155 (tonicisation) at 0.65, 174 (tonicisation) at 0.746, 187 (cadence) at 0.812,
-        190 (tonicisation) at 0.827, 216 (cadence) at 0.959]
+      home_share_of_bars: 0.589
+      home_arrivals_any_grade: [54 (cadence) at 0.137, 94 (cadence) at 0.34, 98 (tonicisation) at 0.36, 155 (tonicisation) at 0.65, 172 (tonicisation) at
+          0.736, 174 (tonicisation) at 0.746, 187 (cadence) at 0.812, 190 (tonicisation) at 0.827, 216 (cadence) at 0.959]
       apex:
         pitch: D#4
         bars: [36, 40, 41, 64, 84, 89, 102, 151, 164, 166, 167, 168, 169, 170, 182, 194, 220]
@@ -7317,10 +7323,10 @@ parts:
       opening_returns: [36-39 (shift +7) at 0.046, 176-179 (shift +0) at 0.756]
       late_tonic_bass_pedals: [C2 209-214 (pedal) at 0.924]
       final_sonority: C2+G2+E3+C4
-      phase_names: [opening_statement 27-41, modulating_spin 42-56, modulating_spin 57-82, modulating_spin 83-95, modulating_spin 96-108, sequence 109-126,
+      phase_names: [opening_statement 27-41, modulating_spin 42-61, modulating_spin 62-82, modulating_spin 83-95, modulating_spin 96-108, sequence 109-126,
         modulating_spin 127-140, home_spin 141-154, sequence 155-170, home_spin 171-186, home_spin 187-208, close 209-223]
   BWV 1012:
-    movement: 403
+    movement: 67
     family: true
     metre: 12/8
     bars: [1, 104]
@@ -7421,13 +7427,13 @@ parts:
         status: established
       tonicisation_far_point_signature: null
     far_point_keyboard_rule:
-      key: F# minor
-      bars: [65, 65]
-      at: 0.615
-      centre_at: 0.625
-      distance: 4
+      key: B minor
+      bars: [34, 51]
+      at: 0.317
+      centre_at: 0.409
+      distance: 3
     key_reader_sensitivity:
-      switch_2.0: {regions: 9, passing: 0, backbone: I -> V -> ii -> vi -> I -> IV -> I -> V -> I, far_point_signature: E minor 18-30 at 0.163}
+      switch_2.0: {regions: 7, passing: 0, backbone: I -> V -> ii -> vi -> I -> IV -> I, far_point_signature: E minor 18-30 at 0.163}
       switch_3.0: {regions: 6, passing: 0, backbone: I -> V -> ii -> vi -> IV -> I, far_point_signature: E minor 18-30 at 0.163}
       switch_5.0: {regions: 6, passing: 0, backbone: I -> V -> ii -> vi -> IV -> I, far_point_signature: E minor 18-30 at 0.163}
     cadences:
@@ -7611,36 +7617,6 @@ parts:
         in_nadir_band: false
         part_end: false
       local_key_at_arrival: D major
-    - bar: 90
-      beat: 1
-      at: 0.856
-      key: A major
-      relation: V
-      grade: cadence
-      dominant: '89:1 #ivo7'
-      tonic: V
-      tonic_extra_tone: false
-      predominant_before: true
-      dominant_root_in_bass: false
-      dominant_leading_tone_in_bass: false
-      first_beat_bass: [D, A]
-      tonic_root_in_bass: true
-      bass_moves: true
-      downbeat: true
-      sequence_interior: false
-      context:
-        silence_before_or_in_bar: []
-        stream_break_in_bar_or_before: []
-        figure_class: arpeggio
-        figure_class_before: scale
-        figure_change: true
-        multistop_on_first_onset: false
-        bar_lo: A3
-        bar_hi: A4
-        in_apex_band: false
-        in_nadir_band: false
-        part_end: false
-      local_key_at_arrival: D major
     - bar: 92
       beat: 1
       at: 0.875
@@ -7704,8 +7680,8 @@ parts:
     tonicisations: ['3:1 IV (G major) from 2:1 I', '4:1 IV (G major) from 3:3 I', '5:1 IV (G major) from 4:3 I', '14:1 I (D major) from 13:1 V', '15:1 I
         (D major) from 14:3 V', '16:1 I (D major) from 15:3 V', '19:1 ii (E minor) from 18:1 biio7', '45:3 vi (B minor) from 45:1 III7', '50:1 I (D major)
         from 49:1 V7', '52:1 IV (G major) from 51:1 I7', '56:1 bVII (C major) from 55:1 IV', '57:1 bVII (C major) from 56:3 IV', '70:1 I (D major) from
-        69:1 V', '72:1 I (D major) from 71:1 V7', '82:2 I (D major) from 82:1 viio', '84:1 I (D major) from 83:1 V7', '87:1 I (D major) from 86:1 V7', '97:1
-        I (D major) from 96:3 V7', '101:1 IV (G major) from 100:1 I7']
+        69:1 V', '72:1 I (D major) from 71:1 V7', '82:2 I (D major) from 82:1 viio', '84:1 I (D major) from 83:1 V7', '87:1 I (D major) from 86:1 V7', '90:1
+        V (A major) from 89:1 #ivo7', '97:1 I (D major) from 96:3 V7', '101:1 IV (G major) from 100:1 I7']
     half_cadences:
     - bar: 62
       at: 0.587
@@ -8264,7 +8240,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.0
       figure_classes: {arpeggio: 7, mixed: 2}
-      multistop_onsets: 8
+      multistop_onsets: 0
       onsets: 108
       silences: []
       lo: G#2
@@ -8288,7 +8264,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.55
       figure_classes: {arpeggio: 9, mixed: 2}
-      multistop_onsets: 8
+      multistop_onsets: 0
       onsets: 132
       silences: []
       lo: B2
@@ -8312,7 +8288,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.0
       figure_classes: {mixed: 4, arpeggio: 3, scale: 2}
-      multistop_onsets: 28
+      multistop_onsets: 12
       onsets: 108
       silences: []
       lo: D#3
@@ -8336,7 +8312,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.0
       figure_classes: {arpeggio: 6, scale: 2, mixed: 1}
-      multistop_onsets: 10
+      multistop_onsets: 8
       onsets: 108
       silences: []
       lo: E3
@@ -8384,7 +8360,7 @@ parts:
       sequence_cover: 0.21
       opening_return_cover: 0.29
       figure_classes: {mixed: 7, arpeggio: 5, scale: 2}
-      multistop_onsets: 8
+      multistop_onsets: 0
       onsets: 168
       silences: []
       lo: D2
@@ -8463,14 +8439,14 @@ parts:
       hi: C#5
       holds_apex: false
       holds_nadir: true
-      ends_with_cadence: [90 A major cadence]
+      ends_with_cadence: []
     - phase: 10
       name: opening_return
       bars: [90, 97]
       length_bars: 8
       at: 0.856
       end_at: 0.933
-      opened_by: [return of the opening passage (shift +7), half cadence in D major, cadence (cadence) into A major (V), figure family stepwise -> leaping]
+      opened_by: [return of the opening passage (shift +7), half cadence in D major, figure family stepwise -> leaping]
       keys: [D major 62-104 (home)]
       key_at_start: D major
       key_at_end: D major
@@ -8480,7 +8456,7 @@ parts:
       sequence_cover: 0.0
       opening_return_cover: 0.5
       figure_classes: {arpeggio: 7, scale: 1}
-      multistop_onsets: 16
+      multistop_onsets: 0
       onsets: 120
       silences: []
       lo: D3
@@ -8641,17 +8617,17 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 104, exact: 68, same_tonic: 68, same_signature: 68, exact_share: 0.654, same_signature_share: 0.654}
+      tkeyarea: {bars: 104, exact: 86, same_tonic: 86, same_signature: 86, exact_share: 0.827, same_signature_share: 0.827}
       tcadence:
         rows: 1
         matched: 1
         detail:
-        - bar: 93
+        - bar: 104
           type: IAC
           key: D major
           is_final: true
           confidence: 0.75
-          matched_by: [92 D major strong]
+          matched_by: [103 D major cadence]
       tsection:
         tsection: [exordium 1-6 D major, body 7-97 modulating, conclusion 98-104 D major]
         first_phase: [1, 9]
@@ -8701,7 +8677,7 @@ parts:
       interior_home_cadences: [64 (strong) at 0.606, 92 (strong) at 0.875]
       final_home_cadence: {bar: 103, at: 0.981}
       cadences_in_other_keys: [8 V (cadence) at 0.067, 33 vi (cadence) at 0.308, 36 vi (cadence) at 0.337, 39 vi (cadence) at 0.365, 60 IV (cadence) at
-          0.567, 90 V (cadence) at 0.856]
+          0.567]
       half_cadences: [62 I at 0.587, 68 I at 0.644, 90 I at 0.856]
       home_dominant_pedal_last:
         pitch: A3
@@ -8758,7 +8734,7 @@ parts:
       phase_names: [opening_statement 1-9, opening_transposed 10-20, pedal_on_I_of_ii 21-29, modulating_spin 30-38, modulating_spin 39-53, modulating_spin
           54-67, dominant_pedal 68-74, home_spin 75-82, home_spin 83-89, opening_return 90-97, close 98-104]
   BWV 1006:
-    movement: 770
+    movement: 26
     family: false
     metre: 3/4
     bars: [1, 138]
@@ -8897,11 +8873,11 @@ parts:
         at: 0.609
         distance: 0
     far_point_keyboard_rule:
-      key: D# minor
-      bars: [41, 41]
-      at: 0.29
-      centre_at: 0.297
-      distance: 5
+      key: C# major
+      bars: [100, 105]
+      at: 0.717
+      centre_at: 0.743
+      distance: 3
     key_reader_sensitivity:
       switch_2.0: {regions: 15, passing: 1, backbone: I -> ii -> vi -> V -> IV -> v -> ii -> I -> V -> I -> V -> I -> IV -> I -> IV, far_point_signature: B
           minor 81-84 at 0.58}
@@ -9259,8 +9235,8 @@ parts:
         silence_before_or_in_bar: []
         stream_break_in_bar_or_before: []
         figure_class: arpeggio
-        figure_class_before: mixed
-        figure_change: true
+        figure_class_before: arpeggio
+        figure_change: false
         multistop_on_first_onset: false
         bar_lo: B4
         bar_hi: E6
@@ -9940,7 +9916,7 @@ parts:
       degree_home: VI
       local_key_at_start: E major
       degree_local: VI
-      chords_above: [vi, viih7]
+      chords_above: [vi, ii7]
       distinct_roots: 2
       chord_time_not_containing_pedal: 0.0
     - pitch: B3
@@ -10310,7 +10286,7 @@ parts:
       upper_pedal_cover: 0.0
       sequence_cover: 0.0
       opening_return_cover: 0.0
-      figure_classes: {mixed: 6, arpeggio: 3}
+      figure_classes: {mixed: 5, arpeggio: 4}
       multistop_onsets: 0
       onsets: 108
       silences: []
@@ -10325,7 +10301,7 @@ parts:
       length_bars: 10
       at: 0.928
       end_at: 1.0
-      opened_by: [cadence (cadence) into E major (I), figure family mixed -> leaping]
+      opened_by: [cadence (cadence) into E major (I)]
       keys: [E major 109-138 (home)]
       key_at_start: E major
       key_at_end: E major
@@ -10469,19 +10445,25 @@ parts:
       silence: []
       pedals: []
     crosscheck:
-      tkeyarea: {bars: 138, exact: 96, same_tonic: 97, same_signature: 96, exact_share: 0.696, same_signature_share: 0.696}
+      tkeyarea: {bars: 138, exact: 100, same_tonic: 101, same_signature: 100, exact_share: 0.725, same_signature_share: 0.725}
       tcadence:
-        rows: 1
+        rows: 2
         matched: 0
         detail:
         - bar: 134
           type: HC
           key: E major
-          is_final: true
+          is_final: false
           confidence: 0.6
           matched_by: []
+        - bar: 138
+          type: IAC
+          key: E major
+          is_final: true
+          confidence: 0.75
+          matched_by: []
       tsection:
-        tsection: [exordium 1-2 E major, body 3-126 modulating, conclusion 127-138 E major]
+        tsection: [exordium 1-32 E major, body 33-126 modulating, conclusion 127-138 E major]
         first_phase: [1, 11]
         last_phase: [129, 138]
       m2_pedals:

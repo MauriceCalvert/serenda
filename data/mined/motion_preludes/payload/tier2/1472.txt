@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1472
-KEY AREAS (6): b1-3 A# major [detected 0.17] -> b4-12 F major [detected 0.12] -> b13-13 A# major [detected 0.09] -> b14-14 F major [detected 0.08] -> b15-16 A# major [detected 0.04] -> b17-18 F major [detected 0.03]
+KEY AREAS (3): b1-3 A# major [detected 0.17] -> b4-12 F major [detected 0.12] -> b13-18 A# major [detected 0.09]
 CADENCES (1): b18 PAC str5 FINAL in A# major [degree-arrival 0.90]
-SECTIONS (3): exordium b1-3 (A# major) [degree-arrival 0.40] | body b4-16 (modulating) [degree-arrival 0.40] | conclusion b17-18 (F major) [degree-arrival 0.40]
+SECTIONS (3): exordium b1-3 (A# major) [degree-arrival 0.40] | body b4-12 (modulating) [degree-arrival 0.40] | conclusion b13-18 (A# major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES: none stated -- the corpus found no recurring head in this movement
 CLASS: form through_composed [0.50] | idiom walking [0.68] | texture fortspinnung [0.75] | method authored-heuristic

@@ -19,15 +19,15 @@ meta:
     preferred: 1
     query: SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND
       w.catalog = ? AND m.ordinal = ? AND w.catalog_number = ?
-  movements: {BWV 1007: 368, BWV 1008: 375, BWV 1009: 382, BWV 1010: 389, BWV 1011: 396, BWV 1012: 403}
-  comparator: {BWV 1006: 770}
-  reader_check: {BWV 846: 1562}
+  movements: {BWV 1007: 32, BWV 1008: 39, BWV 1009: 46, BWV 1010: 53, BWV 1011: 60, BWV 1012: 67}
+  comparator: {BWV 1006: 26}
+  reader_check: {BWV 846: 1561}
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-21T16:14:30', 'load@2.0.0@2026-09-21T16:14:30', 'pin@2.0.0@2026-09-21T16:14:30', 'quantise@2.0.0@2026-09-21T16:14:30',
-      'select@2.0.0@2026-09-21T16:14:30']
-  interpret_version: 3.0.0
+    derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47',
+      'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
+  interpret_version: 3.2.0
   parameters: {precision_floor: 0.5, ambiguity_margin: 0.05, neighbour_groups: 2, passing_run: true, pedal_exempt: true, pedal_min_bars: 2, pedal_share: 0.333,
     extra_tone_min_share: 0.15, split_gain: null}
 validation:
@@ -1751,15 +1751,15 @@ validation:
 summary_by_metre:
   4/4:
     BWV 1007: {one: 0.902, two: 0.098, three_plus: 0.0, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.378}
-    BWV 1010: {one: 0.978, two: 0.022, three_plus: 0.0, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1010: {one: 0.989, two: 0.011, three_plus: 0.0, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.298}
     BWV 1011 intro: {one: 0.88, two: 0.12, three_plus: 0.0, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
   3/4:
     BWV 1008: {one: 0.905, two: 0.095, three_plus: 0.0, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.266}
-    BWV 1009: {one: 0.977, two: 0.023, three_plus: 0.0, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.457}
+    BWV 1009: {one: 0.977, two: 0.023, three_plus: 0.0, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.463}
   3/8:
-    BWV 1011 fugue: {one: 0.99, two: 0.01, three_plus: 0.0, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.199}
+    BWV 1011 fugue: {one: 0.99, two: 0.01, three_plus: 0.0, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.193}
   12/8:
-    BWV 1012: {one: 0.779, two: 0.212, three_plus: 0.01, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.309}
+    BWV 1012: {one: 0.779, two: 0.212, three_plus: 0.01, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.312}
 keyboard_reference:
   source: data/mined/_corpus/half_bar_clock.yaml (91 keyboard preludes, tHarmony beat reading, frozen 2026-08-03 corpus; read, not re-mined)
   all:
@@ -1782,86 +1782,86 @@ sensitivity:
   default:
     BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.378}
     BWV 1008: {one: 0.905, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.266}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.457}
-    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.463}
+    BWV 1010: {one: 0.989, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.298}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.199}
-    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.309}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.193}
+    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.312}
   floor_0.40:
     BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.378}
     BWV 1008: {one: 0.905, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.266}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.457}
-    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.463}
+    BWV 1010: {one: 0.989, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.298}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.199}
-    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.309}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.193}
+    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.312}
   floor_0.65:
-    BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.324}
+    BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.333}
     BWV 1008: {one: 0.889, mean: 1.111, unexplained_bars: 0, falling_fifth_share: 0.277}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.444}
-    BWV 1010: {one: 0.956, mean: 1.044, unexplained_bars: 0, falling_fifth_share: 0.276}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.45}
+    BWV 1010: {one: 0.967, mean: 1.033, unexplained_bars: 0, falling_fifth_share: 0.295}
     BWV 1011 intro: {one: 0.88, mean: 1.16, unexplained_bars: 1, falling_fifth_share: 0.385}
-    BWV 1011 fugue: {one: 0.985, mean: 1.015, unexplained_bars: 0, falling_fifth_share: 0.179}
-    BWV 1012: {one: 0.76, mean: 1.25, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1011 fugue: {one: 0.97, mean: 1.03, unexplained_bars: 0, falling_fifth_share: 0.163}
+    BWV 1012: {one: 0.76, mean: 1.25, unexplained_bars: 0, falling_fifth_share: 0.278}
   neighbour_1_group:
-    BWV 1007: {one: 0.846, mean: 1.231, unexplained_bars: 3, falling_fifth_share: 0.366}
+    BWV 1007: {one: 0.846, mean: 1.231, unexplained_bars: 3, falling_fifth_share: 0.375}
     BWV 1008: {one: 0.873, mean: 1.127, unexplained_bars: 0, falling_fifth_share: 0.303}
-    BWV 1009: {one: 0.92, mean: 1.08, unexplained_bars: 0, falling_fifth_share: 0.384}
-    BWV 1010: {one: 0.967, mean: 1.033, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1009: {one: 0.92, mean: 1.08, unexplained_bars: 1, falling_fifth_share: 0.388}
+    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.298}
     BWV 1011 intro: {one: 0.84, mean: 1.16, unexplained_bars: 1, falling_fifth_share: 0.462}
-    BWV 1011 fugue: {one: 0.924, mean: 1.076, unexplained_bars: 0, falling_fifth_share: 0.181}
-    BWV 1012: {one: 0.718, mean: 1.32, unexplained_bars: 1, falling_fifth_share: 0.282}
+    BWV 1011 fugue: {one: 0.924, mean: 1.076, unexplained_bars: 0, falling_fifth_share: 0.166}
+    BWV 1012: {one: 0.718, mean: 1.32, unexplained_bars: 1, falling_fifth_share: 0.279}
   no_passing_run:
     BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.324}
     BWV 1008: {one: 0.889, mean: 1.111, unexplained_bars: 0, falling_fifth_share: 0.231}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.415}
-    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.291}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.42}
+    BWV 1010: {one: 0.989, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.309}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.199}
-    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.255}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.193}
+    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.253}
   no_pedal_exemption:
     BWV 1007: {one: 0.854, mean: 1.244, unexplained_bars: 1, falling_fifth_share: 0.262}
     BWV 1008: {one: 0.905, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.254}
-    BWV 1009: {one: 0.976, mean: 1.024, unexplained_bars: 3, falling_fifth_share: 0.421}
-    BWV 1010: {one: 0.945, mean: 1.055, unexplained_bars: 0, falling_fifth_share: 0.283}
+    BWV 1009: {one: 0.976, mean: 1.024, unexplained_bars: 4, falling_fifth_share: 0.427}
+    BWV 1010: {one: 0.956, mean: 1.044, unexplained_bars: 0, falling_fifth_share: 0.3}
     BWV 1011 intro: {one: 0.84, mean: 1.16, unexplained_bars: 1, falling_fifth_share: 0.478}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.199}
-    BWV 1012: {one: 0.777, mean: 1.233, unexplained_bars: 1, falling_fifth_share: 0.298}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.193}
+    BWV 1012: {one: 0.777, mean: 1.233, unexplained_bars: 1, falling_fifth_share: 0.302}
   extra_tone_share_0:
-    BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.324}
+    BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.297}
     BWV 1008: {one: 0.905, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.234}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.444}
-    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.281}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.425}
+    BWV 1010: {one: 0.989, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.293}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.48}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.174}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.168}
     BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.21}
   extra_tone_share_0.25:
     BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.324}
     BWV 1008: {one: 0.905, mean: 1.095, unexplained_bars: 0, falling_fifth_share: 0.2}
-    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 0, falling_fifth_share: 0.468}
-    BWV 1010: {one: 0.978, mean: 1.022, unexplained_bars: 0, falling_fifth_share: 0.271}
+    BWV 1009: {one: 0.977, mean: 1.023, unexplained_bars: 1, falling_fifth_share: 0.474}
+    BWV 1010: {one: 0.989, mean: 1.011, unexplained_bars: 0, falling_fifth_share: 0.288}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
-    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.15}
-    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.309}
+    BWV 1011 fugue: {one: 0.99, mean: 1.01, unexplained_bars: 0, falling_fifth_share: 0.144}
+    BWV 1012: {one: 0.779, mean: 1.231, unexplained_bars: 0, falling_fifth_share: 0.312}
   split_gain_0.05:
-    BWV 1007: {one: 0.829, mean: 1.195, unexplained_bars: 1, falling_fifth_share: 0.357}
+    BWV 1007: {one: 0.829, mean: 1.171, unexplained_bars: 1, falling_fifth_share: 0.366}
     BWV 1008: {one: 0.825, mean: 1.19, unexplained_bars: 0, falling_fifth_share: 0.271}
-    BWV 1009: {one: 0.83, mean: 1.17, unexplained_bars: 0, falling_fifth_share: 0.376}
-    BWV 1010: {one: 0.934, mean: 1.077, unexplained_bars: 0, falling_fifth_share: 0.254}
+    BWV 1009: {one: 0.839, mean: 1.161, unexplained_bars: 1, falling_fifth_share: 0.378}
+    BWV 1010: {one: 0.945, mean: 1.066, unexplained_bars: 0, falling_fifth_share: 0.27}
     BWV 1011 intro: {one: 0.88, mean: 1.16, unexplained_bars: 1, falling_fifth_share: 0.385}
-    BWV 1011 fugue: {one: 0.822, mean: 1.183, unexplained_bars: 0, falling_fifth_share: 0.158}
-    BWV 1012: {one: 0.683, mean: 1.385, unexplained_bars: 0, falling_fifth_share: 0.278}
+    BWV 1011 fugue: {one: 0.817, mean: 1.183, unexplained_bars: 0, falling_fifth_share: 0.152}
+    BWV 1012: {one: 0.683, mean: 1.385, unexplained_bars: 0, falling_fifth_share: 0.276}
   split_gain_0.10:
     BWV 1007: {one: 0.902, mean: 1.098, unexplained_bars: 1, falling_fifth_share: 0.378}
     BWV 1008: {one: 0.889, mean: 1.111, unexplained_bars: 0, falling_fifth_share: 0.262}
-    BWV 1009: {one: 0.92, mean: 1.08, unexplained_bars: 0, falling_fifth_share: 0.471}
-    BWV 1010: {one: 0.956, mean: 1.044, unexplained_bars: 0, falling_fifth_share: 0.276}
+    BWV 1009: {one: 0.931, mean: 1.069, unexplained_bars: 1, falling_fifth_share: 0.476}
+    BWV 1010: {one: 0.967, mean: 1.033, unexplained_bars: 0, falling_fifth_share: 0.293}
     BWV 1011 intro: {one: 0.88, mean: 1.12, unexplained_bars: 1, falling_fifth_share: 0.4}
-    BWV 1011 fugue: {one: 0.898, mean: 1.102, unexplained_bars: 0, falling_fifth_share: 0.175}
-    BWV 1012: {one: 0.721, mean: 1.308, unexplained_bars: 0, falling_fifth_share: 0.286}
+    BWV 1011 fugue: {one: 0.883, mean: 1.117, unexplained_bars: 0, falling_fifth_share: 0.161}
+    BWV 1012: {one: 0.721, mean: 1.308, unexplained_bars: 0, falling_fifth_share: 0.283}
 parts:
   BWV 1007:
-    movement: 368
+    movement: 32
     metre: 4/4
     bars: [1, 42]
     home_key: G major
@@ -1892,7 +1892,7 @@ parts:
         beat_lo: 1
         bars: 4.0
         root: D
-        qualities: [major, minor7]
+        qualities: [dom7, major]
       - bar_lo: 21
         beat_lo: 1
         bars: 3.0
@@ -1918,25 +1918,25 @@ parts:
     held_across_barline: {bar_lines_read: 40, chord_held_over: 7, share: 0.175}
     quality:
       spans: 47
-      count: {dim7: 1, diminished: 3, dom7: 13, major: 16, major7: 3, minor: 6, minor7: 5}
-      time_share: {dim7: 0.024, diminished: 0.072, dom7: 0.289, major: 0.361, major7: 0.072, minor: 0.102, minor7: 0.078}
+      count: {dim7: 1, diminished: 4, dom7: 13, major: 15, major7: 3, minor: 6, minor7: 5}
+      time_share: {dim7: 0.024, diminished: 0.096, dom7: 0.289, major: 0.337, major7: 0.072, minor: 0.102, minor7: 0.078}
       seventh_time_share: 0.464
       dim7_spans: 1
       weak_root_seventh_spans: 1
       weak_root_seventh_time_share: 0.018
     applied:
       home:
-        classes: {applied_chromatic: 7, chromatic_unresolved: 2, diatonic_resolution: 1, to_tonic: 4}
-        applied_target_degrees: {V: 5, II: 1, IV: 1}
-        applied_by_family: {dominant_type: 6, leading_tone_type: 1}
+        classes: {applied_chromatic: 6, chromatic_unresolved: 2, diatonic_resolution: 1, to_tonic: 4}
+        applied_target_degrees: {V: 4, II: 1, IV: 1}
+        applied_by_family: {dominant_type: 5, leading_tone_type: 1}
       local:
-        classes: {applied_chromatic: 3, chromatic_unresolved: 3, diatonic_resolution: 2, to_tonic: 7}
-        applied_target_degrees: {V: 3}
-        applied_by_family: {dominant_type: 2, leading_tone_type: 1}
+        classes: {applied_chromatic: 5, chromatic_unresolved: 2, diatonic_resolution: 2, to_tonic: 4}
+        applied_target_degrees: {V: 3, VII: 2}
+        applied_by_family: {dominant_type: 4, leading_tone_type: 1}
     degrees:
-      root_degree_time_share: {V: 0.349, I: 0.193, II: 0.157, IV: 0.096, VI: 0.066, VII: 0.036, bVI: 0.03, bII: 0.024, III: 0.024, bVII: 0.024}
-      label_count_top: {V: 8, V7: 6, I: 5, II7: 5, IV: 2, IM7: 2, vi: 2, ii7: 2, viio: 1, biio7: 1, ii: 1, bvio: 1}
-      chord_time_diatonic_share: {diatonic_to_home: 0.699, diatonic_to_tkeyarea: 0.693}
+      root_degree_time_share: {V: 0.349, I: 0.193, II: 0.157, IV: 0.096, VI: 0.066, VII: 0.06, bVI: 0.03, bII: 0.024, III: 0.024}
+      label_count_top: {V: 8, V7: 7, I: 5, II7: 4, ii7: 3, IV: 2, viio: 2, IM7: 2, vi: 2, biio7: 1, ii: 1, bvio: 1}
+      chord_time_diatonic_share: {diatonic_to_home: 0.771, diatonic_to_tkeyarea: 0.771}
     pedals:
       stretches:
       - pitch: G2
@@ -1985,7 +1985,7 @@ parts:
         at: 0.476
         kind: bass
         pedal_degree_home: IV
-        pedal_degree_tkeyarea: bVII
+        pedal_degree_tkeyarea: VI
         chords: [V7]
         distinct_roots: 1
         chord_time_not_containing_pedal: 0.0
@@ -1995,7 +1995,7 @@ parts:
         at: 0.571
         kind: bass
         pedal_degree_home: V
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: VII
         chords: [iii7, I, vii]
         distinct_roots: 3
         chord_time_not_containing_pedal: 0.25
@@ -2005,8 +2005,8 @@ parts:
         at: 0.714
         kind: reiterated
         pedal_degree_home: II
-        pedal_degree_tkeyarea: I
-        chords: [V, bVII, II7]
+        pedal_degree_tkeyarea: IV
+        chords: [V, viio, ii7]
         distinct_roots: 3
         chord_time_not_containing_pedal: 0.0
       - pitch: D3
@@ -2015,7 +2015,7 @@ parts:
         at: 0.857
         kind: reiterated
         pedal_degree_home: V
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: VII
         chords: [V, i, vi7, v]
         distinct_roots: 3
         chord_time_not_containing_pedal: 0.0
@@ -2025,7 +2025,7 @@ parts:
         at: 0.905
         kind: reiterated
         pedal_degree_home: I
-        pedal_degree_tkeyarea: IV
+        pedal_degree_tkeyarea: III
         chords: [I, ii7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -2055,7 +2055,7 @@ parts:
       - {bar: 32, tharmony: 'A:dom7', reader: 'D:major'}
       - {bar: 33, tharmony: 'F#:minor7', reader: 'D:major'}
       - {bar: 33, tharmony: 'B:minor7', reader: 'D:major'}
-      - {bar: 34, tharmony: 'B:minor7', reader: 'D:minor7'}
+      - {bar: 34, tharmony: 'B:minor7', reader: 'D:dom7'}
       - {bar: 37, tharmony: 'A#:major7', reader: 'G:minor'}
     grid_columns: [bar, beat_lo, beats, whole_notes, root_pc, root, quality, bass_pc, bass, tkeyarea_key, degree_tkeyarea, degree_home, inversion,
       score, flags]
@@ -2079,30 +2079,30 @@ parts:
     - [17, 1, 4, 1.0, 0, C, major, 7, G2, C major, I, IV, 2, 0.919, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;pedal:G2']
     - [18, 1, 4, 1.0, 0, C, diminished, 7, G2, E minor, vio, ivo, null, 0.591, 'tie:template_order;rivals:C:diminished|F#:diminished;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7;pedal:G2;bass_not_chord_tone']
     - [19, 1, 4, 1.0, 7, G, major, 2, D2, E minor, III, I, 2, 0.683, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
-    - [20, 1, 4, 1.0, 9, A, dom7, 1, C#2, D major, V7, II7, 1, 0.805, 'tie:score;rivals:A:dom7|F#:minor7;decoration_not_chord_tone:D:major7|D#:halfdim7']
-    - [21, 1, 4, 1.0, 2, D, dom7, 0, C2, D major, I7, V7, 3, 0.805, 'tie:template_order;rivals:D:dom7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F:major7|F#:dim7|A:minor7|A:dim7|B:minor7;pedal:C2']
-    - [22, 1, 4, 1.0, 2, D, dom7, 0, C2, D major, I7, V7, 3, 0.812, 'decoration_not_chord_tone:D:major7|B:minor7;pedal:C2']
-    - [23, 1, 4, 1.0, 2, D, dom7, 2, D3, D major, I7, V7, 0, 0.797, 'decoration_not_chord_tone:C:dim7|D#:dim7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:dim7;bass_not_on_onset']
-    - [24, 1, 1, 0.25, 3, D#, dom7, 1, C#4, D major, bII7, bVI7, 3, 0.365, 'tie:template_order;rivals:D#:major7|D#:dom7|D#:minor7|D#:halfdim7;bass_not_on_onset']
-    - [24, 2, 3, 0.75, 2, D, dom7, 9, A2, D major, I7, V7, 2, 0.779, bass_not_on_onset]
-    - [25, 1, 4, 1.0, 11, B, minor7, 2, D2, D major, vi7, iii7, 1, 0.821, 'pedal:D2']
-    - [26, 1, 2, 0.5, 7, G, major, 2, D2, D major, IV, I, 2, 0.922, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;pedal:D2']
-    - [26, 3, 2, 0.5, 6, F#, minor, 8, G#3, D major, iii, vii, null, 0.362, 'tie:template_order;rivals:F#:major|G:diminished|A#:minor|A#:diminished|F#:minor|A:major;decoration_not_chord_tone:C#:dim7|D:major7|D#:minor7|D#:halfdim7|E:dim7|F#:dom7|F#:minor7|F#:major7|G:halfdim7|G:dim7|A:dom7|A:major7|A#:minor7|A#:halfdim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [27, 1, 4, 1.0, 9, A, dom7, 9, A2, D major, V7, II7, 0, 0.846, bass_not_on_onset]
-    - [28, 1, 4, 1.0, 2, D, major, 4, E2, D major, I, V, null, 0.78, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset;bass_not_chord_tone']
-    - [29, 1, 4, 1.0, 2, D, major, 2, D2, D major, I, V, 0, 0.63, 'tie:bass_root;rivals:D:major|G:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|E:minor7|G:dom7|G:major7|G#:halfdim7|B:minor7']
-    - [30, 1, 4, 1.0, 0, C, major7, 11, B2, D major, bVIIM7, IVM7, 3, 0.683, bass_not_on_onset]
-    - [31, 1, 4, 1.0, 2, D, major, 9, A2, A major, IV, V, 2, 0.659, 'tie:score;rivals:D:major|F#:minor7|F#:halfdim7;decoration_not_chord_tone:D:dom7|D:major7|B:minor7']
-    - [32, 1, 4, 1.0, 2, D, major, 2, D3, A major, IV, V, 0, 0.724, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
-    - [33, 1, 4, 1.0, 2, D, major, 2, D3, A major, IV, V, 0, 0.727, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
-    - [34, 1, 4, 1.0, 2, D, minor7, 2, D3, A minor, iv7, v7, 0, 0.573, 'tie:key;rivals:D:dom7|D:minor7;bass_not_on_onset']
-    - [35, 1, 4, 1.0, 5, F, major, 7, G3, A major, bVI, bVII, null, 0.471, 'tie:template_order;rivals:F:major|F#:diminished|A:minor|A:diminished;decoration_not_chord_tone:C:dim7|D:minor7|D#:dim7|F:dom7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [36, 1, 4, 1.0, 9, A, dom7, 4, E3, D major, V7, II7, 2, 0.671, 'tie:key;rivals:A:dom7|A:minor7;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
-    - [37, 1, 2, 0.5, 2, D, major, 2, D3, D major, I, V, 0, 0.766, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
-    - [37, 3, 2, 0.5, 7, G, minor, 2, D3, D major, iv, i, 2, 0.712, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
-    - [38, 1, 3, 0.75, 4, E, minor7, 2, D3, D major, ii7, vi7, 3, 0.5, 'tie:key;rivals:E:dom7|E:minor7;weak_root_seventh;bass_not_on_onset']
-    - [38, 4, 1, 0.25, 2, D, minor, 2, D3, D major, i, v, 0, 0.494, 'tie:template_order;rivals:D:minor|D:diminished|A#:major|B:diminished;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;bass_not_on_onset']
-    - [39, 1, 4, 1.0, 7, G, major, 2, D3, D major, IV, I, 2, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
+    - [20, 1, 4, 1.0, 9, A, dom7, 1, C#2, E minor, IV7, II7, 1, 0.805, 'tie:score;rivals:A:dom7|F#:minor7;decoration_not_chord_tone:D:major7|D#:halfdim7']
+    - [21, 1, 4, 1.0, 2, D, dom7, 0, C2, E minor, VII7, V7, 3, 0.805, 'tie:template_order;rivals:D:dom7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F:major7|F#:dim7|A:minor7|A:dim7|B:minor7;pedal:C2']
+    - [22, 1, 4, 1.0, 2, D, dom7, 0, C2, E minor, VII7, V7, 3, 0.812, 'decoration_not_chord_tone:D:major7|B:minor7;pedal:C2']
+    - [23, 1, 4, 1.0, 2, D, dom7, 2, D3, E minor, VII7, V7, 0, 0.797, 'decoration_not_chord_tone:C:dim7|D#:dim7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:dim7;bass_not_on_onset']
+    - [24, 1, 1, 0.25, 3, D#, dom7, 1, C#4, E minor, '#VII7', bVI7, 3, 0.365, 'tie:template_order;rivals:D#:major7|D#:dom7|D#:minor7|D#:halfdim7;bass_not_on_onset']
+    - [24, 2, 3, 0.75, 2, D, dom7, 9, A2, E minor, VII7, V7, 2, 0.779, bass_not_on_onset]
+    - [25, 1, 4, 1.0, 11, B, minor7, 2, D2, E minor, v7, iii7, 1, 0.821, 'pedal:D2']
+    - [26, 1, 2, 0.5, 7, G, major, 2, D2, E minor, III, I, 2, 0.922, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;pedal:D2']
+    - [26, 3, 2, 0.5, 6, F#, minor, 8, G#3, E minor, ii, vii, null, 0.362, 'tie:template_order;rivals:F#:minor|A:major|F#:major|G:diminished|A#:minor|A#:diminished;decoration_not_chord_tone:C#:dim7|D:major7|D#:minor7|D#:halfdim7|E:dim7|F#:dom7|F#:minor7|F#:major7|G:halfdim7|G:dim7|A:dom7|A:major7|A#:minor7|A#:halfdim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [27, 1, 4, 1.0, 9, A, dom7, 9, A2, E minor, IV7, II7, 0, 0.846, bass_not_on_onset]
+    - [28, 1, 4, 1.0, 2, D, major, 4, E2, E minor, VII, V, null, 0.78, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset;bass_not_chord_tone']
+    - [29, 1, 4, 1.0, 2, D, major, 2, D2, E minor, VII, V, 0, 0.63, 'tie:bass_root;rivals:D:major|G:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|E:minor7|G:dom7|G:major7|G#:halfdim7|B:minor7']
+    - [30, 1, 4, 1.0, 0, C, major7, 11, B2, E minor, VIM7, IVM7, 3, 0.683, bass_not_on_onset]
+    - [31, 1, 4, 1.0, 2, D, major, 9, A2, E minor, VII, V, 2, 0.659, 'tie:score;rivals:D:major|F#:minor7|F#:halfdim7;decoration_not_chord_tone:D:dom7|D:major7|B:minor7']
+    - [32, 1, 4, 1.0, 2, D, major, 2, D3, E minor, VII, V, 0, 0.724, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
+    - [33, 1, 4, 1.0, 2, D, major, 2, D3, E minor, VII, V, 0, 0.715, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
+    - [34, 1, 4, 1.0, 2, D, dom7, 2, D3, E minor, VII7, V7, 0, 0.573, 'tie:key;rivals:D:dom7|D:minor7;bass_not_on_onset']
+    - [35, 1, 4, 1.0, 6, F#, diminished, 7, G3, E minor, iio, viio, null, 0.455, 'tie:template_order;rivals:F:major|F#:diminished|A:minor|A:diminished;decoration_not_chord_tone:C:dim7|D:minor7|D#:dim7|F:dom7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [36, 1, 4, 1.0, 9, A, minor7, 4, E3, E minor, iv7, ii7, 2, 0.665, 'tie:key;rivals:A:dom7|A:minor7;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
+    - [37, 1, 2, 0.5, 2, D, major, 2, D3, E minor, VII, V, 0, 0.766, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
+    - [37, 3, 2, 0.5, 7, G, minor, 2, D3, E minor, iii, i, 2, 0.712, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
+    - [38, 1, 3, 0.75, 4, E, minor7, 2, D3, E minor, i7, vi7, 3, 0.5, 'tie:key;rivals:E:dom7|E:minor7;weak_root_seventh;bass_not_on_onset']
+    - [38, 4, 1, 0.25, 2, D, minor, 2, D3, E minor, vii, v, 0, 0.494, 'tie:template_order;rivals:D:minor|D:diminished|A#:major|B:diminished;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;bass_not_on_onset']
+    - [39, 1, 4, 1.0, 7, G, major, 2, D3, E minor, III, I, 2, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [40, 1, 1, 0.25, null, null, null, 2, D3, G major, null, null, null, null, unexplained;bass_not_on_onset]
     - [40, 2, 1, 0.25, 9, A, minor7, 9, A3, G major, ii7, ii7, 0, 0.5, 'tie:key;rivals:A:dom7|A:minor7|A:halfdim7;bass_not_on_onset']
     - [40, 3, 1, 0.25, null, null, null, 2, D3, G major, null, null, null, null, unexplained;bass_not_on_onset]
@@ -2110,7 +2110,7 @@ parts:
     - [41, 1, 4, 1.0, 2, D, dom7, 2, D3, G major, V7, V7, 0, 0.75, bass_not_on_onset]
     - [42, 1, 4, 1.0, 7, G, major, 7, G2, G major, I, I, 0, 0.667, 'tie:bass_root;rivals:E:minor|G:major;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7']
   BWV 1008:
-    movement: 375
+    movement: 39
     metre: 3/4
     bars: [1, 63]
     home_key: D minor
@@ -2179,14 +2179,14 @@ parts:
         applied_target_degrees: {IV: 2, V: 2, VI: 1}
         applied_by_family: {dominant_type: 3, leading_tone_type: 2}
       local:
-        classes: {applied_chromatic: 4, chromatic_unresolved: 5, diatonic_resolution: 1, to_tonic: 9}
-        applied_target_degrees: {IV: 2, V: 1, VII: 1}
+        classes: {applied_chromatic: 4, chromatic_unresolved: 3, diatonic_resolution: 1, to_tonic: 9}
+        applied_target_degrees: {IV: 2, VII: 1, bII: 1}
         applied_by_family: {dominant_type: 3, leading_tone_type: 1}
     degrees:
       root_degree_time_share: {I: 0.257, V: 0.219, IV: 0.096, VI: 0.091, II: 0.086, III: 0.07, bII: 0.064, '#VII': 0.048, VII: 0.037, '#IV': 0.016,
         '#III': 0.016}
       label_count_top: {i: 14, VIM7: 5, V7: 5, ivo: 4, III: 4, V: 4, VII7: 3, II7: 3, bIIM7: 3, v7: 2, I7: 2, iv: 2}
-      chord_time_diatonic_share: {diatonic_to_home: 0.77, diatonic_to_tkeyarea: 0.706}
+      chord_time_diatonic_share: {diatonic_to_home: 0.77, diatonic_to_tkeyarea: 0.765}
     pedals:
       stretches:
       - pitch: A2
@@ -2249,7 +2249,7 @@ parts:
     - [1, 1, 3, 0.75, 2, D, minor, 2, D3, D minor, i, i, 0, 0.942, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
     - [2, 1, 3, 0.75, 7, G, diminished, 1, C#3, D minor, ivo, ivo, 2, 0.808, 'decoration_not_chord_tone:C#:dim7|D#:minor7|E:dim7|F#:major7|G:halfdim7|G:dim7|A#:minor7|A#:halfdim7|A#:dim7']
     - [3, 1, 3, 0.75, 4, E, dim7, 4, E3, D minor, iio7, iio7, 0, 0.828, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7']
-    - [4, 1, 3, 0.75, 10, A#, major7, 9, A2, A# major, IM7, VIM7, 3, 0.819, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7|G:minor7|A#:dom7|B:halfdim7;bass_not_on_onset']
+    - [4, 1, 3, 0.75, 10, A#, major7, 9, A2, D minor, VIM7, VIM7, 3, 0.819, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7|G:minor7|A#:dom7|B:halfdim7;bass_not_on_onset']
     - [5, 1, 3, 0.75, 10, A#, major7, 10, A#2, F major, IVM7, VIM7, 0, 0.879, '']
     - [6, 1, 3, 0.75, 0, C, dom7, 10, A#2, F major, V7, VII7, 3, 0.78, 'decoration_not_chord_tone:C:major7|A:minor7;bass_not_on_onset']
     - [7, 1, 3, 0.75, 9, A, minor7, 9, A2, F major, iii7, v7, 0, 0.879, '']
@@ -2260,8 +2260,8 @@ parts:
     - [11, 1, 3, 0.75, 10, A#, major7, 9, A2, C major, bVIIM7, VIM7, 3, 0.78, 'tie:bass_in_chord;rivals:A#:major7|G:minor;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
     - [12, 1, 3, 0.75, 0, C, dom7, 7, G2, C major, I7, VII7, 2, 0.89, bass_not_on_onset]
     - [13, 1, 3, 0.75, 5, F, major, 5, F2, D minor, III, III, 0, 0.917, 'decoration_not_chord_tone:C#:major7|D:minor7|D:halfdim7|F:dom7|F:minor7|F:major7|A#:major7|B:halfdim7']
-    - [14, 1, 3, 0.75, 2, D, dom7, 2, D2, C major, II7, I7, 0, 0.791, 'decoration_not_chord_tone:D:major7|B:minor7;bass_not_on_onset']
-    - [15, 1, 3, 0.75, 7, G, minor, 7, G2, F major, ii, iv, 0, 0.856, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7;bass_not_on_onset']
+    - [14, 1, 3, 0.75, 2, D, dom7, 2, D2, D minor, I7, I7, 0, 0.791, 'decoration_not_chord_tone:D:major7|B:minor7;bass_not_on_onset']
+    - [15, 1, 3, 0.75, 7, G, minor, 7, G2, D minor, iv, iv, 0, 0.856, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7;bass_not_on_onset']
     - [16, 1, 3, 0.75, 4, E, dom7, 4, E2, D minor, II7, II7, 0, 0.791, 'decoration_not_chord_tone:C#:minor7|E:major7;bass_not_on_onset']
     - [17, 1, 3, 0.75, 5, F, major, 9, A2, A minor, VI, III, 1, 0.758, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7;bass_not_on_onset']
     - [18, 1, 3, 0.75, 8, G#, diminished, 11, B2, A minor, '#viio', '#ivo', 1, 0.848, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
@@ -2273,8 +2273,8 @@ parts:
     - [23, 1, 3, 0.75, 4, E, dom7, 8, G#2, A minor, V7, II7, 1, 0.813, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:major7|F:halfdim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
     - [24, 1, 3, 0.75, 9, A, minor, 7, G2, A minor, i, v, null, 0.835, 'decoration_not_chord_tone:F:major7|F#:halfdim7|A:minor7;bass_not_on_onset;bass_not_chord_tone']
     - [25, 1, 3, 0.75, 6, F#, dim7, 6, F#2, A minor, '#vio7', '#iiio7', 0, 0.848, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;decoration_not_chord_tone:F#:halfdim7']
-    - [26, 1, 2, 0.5, 7, G, minor, 7, G2, F major, ii, iv, 0, 0.734, 'tie:bass_root;rivals:D#:major|G:minor;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
-    - [26, 3, 1, 0.25, 5, F, dom7, 9, A2, F major, I7, III7, 1, 0.611, 'decoration_not_chord_tone:C:dim7|D:minor7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:dim7|A#:major7|B:halfdim7']
+    - [26, 1, 2, 0.5, 7, G, minor, 7, G2, A minor, vii, iv, 0, 0.734, 'tie:bass_root;rivals:D#:major|G:minor;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
+    - [26, 3, 1, 0.25, 5, F, dom7, 9, A2, A minor, VI7, III7, 1, 0.611, 'decoration_not_chord_tone:C:dim7|D:minor7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:dim7|A#:major7|B:halfdim7']
     - [27, 1, 2, 0.5, 10, A#, major, 10, A#2, D minor, VI, VI, 0, 0.734, 'tie:bass_root;rivals:G:minor|A#:major;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7;bass_not_on_onset']
     - [27, 3, 1, 0.25, 7, G, diminished, 1, C#3, D minor, ivo, ivo, 2, 0.741, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|D:major7|D#:minor7|D#:halfdim7|E:dim7|F#:dom7|F#:minor7|F#:major7|G:halfdim7|G:dim7|A:major7|A#:minor7|A#:halfdim7|A#:dim7']
     - [28, 1, 2, 0.5, 2, D, minor, 2, D3, D minor, i, i, 0, 0.734, 'tie:bass_root;rivals:D:minor|A#:major;decoration_not_chord_tone:D:minor7|G:minor7|A#:dom7|A#:major7|B:halfdim7;bass_not_on_onset']
@@ -2289,34 +2289,34 @@ parts:
     - [35, 1, 3, 0.75, 9, A, dom7, 9, A2, D minor, V7, V7, 0, 0.868, bass_not_on_onset]
     - [36, 1, 3, 0.75, 2, D, minor, 2, D3, D minor, i, i, 0, 0.813, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
     - [37, 1, 3, 0.75, 3, D#, major, 2, D3, D minor, bII, bII, null, 0.78, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;bass_not_on_onset;bass_not_chord_tone']
-    - [38, 1, 3, 0.75, 2, D, minor, 1, C#3, G minor, v, i, null, 0.78, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset;bass_not_chord_tone']
+    - [38, 1, 3, 0.75, 2, D, minor, 1, C#3, D minor, i, i, null, 0.78, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset;bass_not_chord_tone']
     - [39, 1, 3, 0.75, 1, C#, dim7, 9, A2, D minor, '#viio7', '#viio7', null, 0.725, 'tie:template_order;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [40, 1, 3, 0.75, 7, G, diminished, 1, C#2, D minor, ivo, ivo, 2, 0.826, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:halfdim7|G:dim7|A:major7|A#:dim7']
     - [41, 1, 3, 0.75, 2, D, minor, 2, D3, D minor, i, i, 0, 0.89, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
     - [42, 1, 3, 0.75, 2, D, diminished, 8, G#2, D minor, io, io, 2, 0.942, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7']
     - [43, 1, 3, 0.75, 9, A, major, 9, A3, D minor, V, V, 0, 0.736, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
     - [44, 1, 3, 0.75, 9, A, dom7, 9, A3, D minor, V7, V7, 0, 0.89, bass_not_on_onset]
-    - [45, 1, 3, 0.75, 2, D, minor, 9, A3, A major, iv, i, 2, 0.758, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
-    - [46, 1, 3, 0.75, 9, A, major, 9, A3, C# minor, VI, V, 0, 0.758, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|C#:dim7|E:dom7|E:minor7|E:dim7|E:major7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7;bass_not_on_onset']
-    - [47, 1, 3, 0.75, 5, F, dim7, 5, F3, G major, bviio7, iiio7, 0, 0.813, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
-    - [48, 1, 1, 0.25, 1, C#, diminished, 7, G2, G major, '#ivo', '#viio', 2, 1.0, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7']
-    - [49, 1, 3, 0.75, 3, D#, major7, 2, D3, G major, bVIM7, bIIM7, 3, 0.923, 'decoration_not_chord_tone:C:minor7|D#:dom7;bass_not_on_onset']
+    - [45, 1, 3, 0.75, 2, D, minor, 9, A3, D minor, i, i, 2, 0.758, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
+    - [46, 1, 3, 0.75, 9, A, major, 9, A3, D minor, V, V, 0, 0.758, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|C#:dim7|E:dom7|E:minor7|E:dim7|E:major7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7;bass_not_on_onset']
+    - [47, 1, 3, 0.75, 5, F, dim7, 5, F3, D minor, iiio7, iiio7, 0, 0.813, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [48, 1, 1, 0.25, 1, C#, diminished, 7, G2, D minor, '#viio', '#viio', 2, 1.0, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7']
+    - [49, 1, 3, 0.75, 3, D#, major7, 2, D3, D minor, bIIM7, bIIM7, 3, 0.923, 'decoration_not_chord_tone:C:minor7|D#:dom7;bass_not_on_onset']
     - [50, 1, 3, 0.75, 1, C#, dim7, 1, C#3, G minor, '#ivo7', '#viio7', 0, 0.848, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;decoration_not_chord_tone:C#:halfdim7|D#:minor7|F#:major7|G:halfdim7']
     - [51, 1, 3, 0.75, 10, A#, major7, 1, C#3, G minor, IIIM7, VIM7, null, 0.681, 'decoration_not_chord_tone:D:minor7|B:halfdim7;weak_root_seventh;bass_not_on_onset;bass_not_chord_tone']
     - [52, 1, 3, 0.75, 2, D, dom7, 6, F#2, G minor, V7, I7, 1, 0.758, 'decoration_not_chord_tone:D:major7|B:minor7;bass_not_on_onset']
     - [53, 1, 3, 0.75, 3, D#, major7, 2, D2, G minor, VIM7, bIIM7, 3, 0.923, 'decoration_not_chord_tone:C:minor7|D#:dom7;bass_not_on_onset']
-    - [54, 1, 3, 0.75, 7, G, diminished, 1, C#2, G minor, io, ivo, 2, 0.832, 'decoration_not_chord_tone:C#:dim7|E:dim7|F#:major7|G:halfdim7|G:dim7|A#:minor7|A#:dim7']
+    - [54, 1, 3, 0.75, 7, G, diminished, 1, C#2, G minor, io, ivo, 2, 0.803, 'decoration_not_chord_tone:C#:dim7|E:dim7|F#:major7|G:halfdim7|G:dim7|A#:minor7|A#:dim7']
     - [55, 1, 3, 0.75, 2, D, minor, 2, D2, D minor, i, i, 0, 0.648, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
     - [56, 1, 3, 0.75, 9, A, dom7, 4, E2, D minor, V7, V7, 2, 0.835, 'decoration_not_chord_tone:F#:minor7|A:major7']
-    - [57, 1, 3, 0.75, 2, D, minor, 5, F2, D major, i, i, 1, 0.868, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
+    - [57, 1, 3, 0.75, 2, D, minor, 5, F2, D minor, i, i, 1, 0.868, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
     - [58, 1, 3, 0.75, 3, D#, major7, 7, G2, D minor, bIIM7, bIIM7, 1, 0.868, 'decoration_not_chord_tone:E:halfdim7|G:minor7']
     - [59, 1, 3, 0.75, 9, A, dom7, 9, A2, D minor, V7, V7, 0, 0.75, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:halfdim7|G:dim7|A:major7|A#:dim7;pedal:A2']
-    - [60, 1, 3, 0.75, 2, D, minor, 9, A2, A major, iv, i, 2, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:halfdim7|D:dim7|D:major7|F:dom7|F:dim7|F:major7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:minor7|B:halfdim7|B:dim7;pedal:A2']
+    - [60, 1, 3, 0.75, 2, D, minor, 9, A2, D minor, i, i, 2, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:halfdim7|D:dim7|D:major7|F:dom7|F:dim7|F:major7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:minor7|B:halfdim7|B:dim7;pedal:A2']
     - [61, 1, 3, 0.75, 4, E, halfdim7, 9, A2, D minor, iih7, iih7, null, 0.5, 'tie:key;rivals:E:dom7|E:minor7|E:halfdim7;decoration_not_chord_tone:D:dom7|D:minor7|D:major7|F:major7|F#:minor7|F#:halfdim7|A:dom7|A:minor7|A:major7|A#:major7|B:minor7|B:halfdim7;pedal:A2;bass_not_chord_tone']
     - [62, 1, 3, 0.75, 9, A, major, 9, A2, D minor, V, V, 0, 1.0, 'decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F:major7|F#:minor7|F#:halfdim7|G:dim7|A:dom7|A:minor7|A:major7|A#:halfdim7|A#:dim7;pedal:A2']
-    - [63, 1, 3, 0.75, 2, D, minor, 2, D2, A major, iv, i, 0, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:major7|A#:major7|B:minor7|B:halfdim7']
+    - [63, 1, 3, 0.75, 2, D, minor, 2, D2, D minor, i, i, 0, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:major7|A#:major7|B:minor7|B:halfdim7']
   BWV 1009:
-    movement: 382
+    movement: 46
     metre: 3/4
     bars: [1, 88]
     home_key: C major
@@ -2324,8 +2324,8 @@ parts:
       metre: 3/4
       beat_unit_whole: 1/4
       bars: 88
-      explained_bars: 88
-      unexplained_bars: 0
+      explained_bars: 87
+      unexplained_bars: 1
       one: 0.977
       two: 0.023
       three_plus: 0.0
@@ -2333,13 +2333,13 @@ parts:
       second_chord_beat: {3: 2}
       split_ambiguous_bars: 0
     motion:
-      moves: 81
-      counts: {fifth_down: 37, fifth_up: 7, step_down: 8, step_up: 13, third_down: 10, third_up: 3, tritone: 3}
-      shares: {fifth_down: 0.457, fifth_up: 0.086, step_down: 0.099, step_up: 0.16, third_down: 0.123, third_up: 0.037, tritone: 0.037}
-      falling_fifth_share: 0.457
+      moves: 80
+      counts: {fifth_down: 37, fifth_up: 7, step_down: 8, step_up: 13, third_down: 9, third_up: 3, tritone: 3}
+      shares: {fifth_down: 0.463, fifth_up: 0.087, step_down: 0.1, step_up: 0.163, third_down: 0.113, third_up: 0.037, tritone: 0.037}
+      falling_fifth_share: 0.463
     hold:
       falling_fifth: {bars: 35, one: 1.0}
-      other: {bars: 52, one: 0.962}
+      other: {bars: 50, one: 0.96}
     runs:
       runs: 82
       longest:
@@ -2348,11 +2348,6 @@ parts:
         bars: 3.0
         root: C
         qualities: [dom7, major]
-      - bar_lo: 86
-        beat_lo: 1
-        bars: 2.333
-        root: C
-        qualities: [major, major7]
       - bar_lo: 1
         beat_lo: 1
         bars: 2.0
@@ -2368,30 +2363,35 @@ parts:
         bars: 2.0
         root: G
         qualities: [dom7, major]
-      time_share_in_runs_of_at_least: {1_bars: 0.969, 2_bars: 0.133, 4_bars: 0.0}
+      - bar_lo: 76
+        beat_lo: 1
+        bars: 1.333
+        root: G
+        qualities: [dom7]
+      time_share_in_runs_of_at_least: {1_bars: 0.968, 2_bars: 0.107, 4_bars: 0.0}
       median_run_bars: 1.0
-    held_across_barline: {bar_lines_read: 87, chord_held_over: 8, share: 0.092}
+    held_across_barline: {bar_lines_read: 85, chord_held_over: 7, share: 0.082}
     quality:
-      spans: 90
-      count: {dim7: 1, diminished: 1, dom7: 25, halfdim7: 8, major: 26, major7: 6, minor: 17, minor7: 6}
-      time_share: {dim7: 0.012, diminished: 0.012, dom7: 0.27, halfdim7: 0.082, major: 0.293, major7: 0.07, minor: 0.191, minor7: 0.07}
-      seventh_time_share: 0.504
+      spans: 89
+      count: {dim7: 1, diminished: 1, dom7: 24, halfdim7: 8, major: 26, major7: 5, minor: 17, minor7: 7}
+      time_share: {dim7: 0.012, diminished: 0.012, dom7: 0.261, halfdim7: 0.083, major: 0.296, major7: 0.059, minor: 0.194, minor7: 0.083}
+      seventh_time_share: 0.498
       dim7_spans: 1
-      weak_root_seventh_spans: 15
-      weak_root_seventh_time_share: 0.172
+      weak_root_seventh_spans: 16
+      weak_root_seventh_time_share: 0.186
     applied:
       home:
-        classes: {applied_chromatic: 9, chromatic_unresolved: 10, diatonic_resolution: 1, to_tonic: 12}
-        applied_target_degrees: {V: 3, II: 2, VI: 2, IV: 2}
-        applied_by_family: {dominant_type: 8, leading_tone_type: 1}
+        classes: {applied_chromatic: 8, chromatic_unresolved: 10, diatonic_resolution: 1, to_tonic: 12}
+        applied_target_degrees: {V: 2, II: 2, VI: 2, IV: 2}
+        applied_by_family: {dominant_type: 7, leading_tone_type: 1}
       local:
-        classes: {applied_chromatic: 6, chromatic_unresolved: 5, diatonic_resolution: 2, to_tonic: 14}
-        applied_target_degrees: {V: 4, IV: 2}
-        applied_by_family: {dominant_type: 6}
+        classes: {applied_chromatic: 5, chromatic_unresolved: 5, diatonic_resolution: 2, to_tonic: 14}
+        applied_target_degrees: {V: 2, IV: 2, VII: 1}
+        applied_by_family: {dominant_type: 5}
     degrees:
-      root_degree_time_share: {I: 0.27, V: 0.156, II: 0.152, VI: 0.109, VII: 0.102, III: 0.094, IV: 0.082, '#IV': 0.023, bVI: 0.012}
-      label_count_top: {I: 17, V7: 10, V: 5, vi: 5, viih7: 5, ii: 5, II7: 4, III7: 4, iii: 3, IVM7: 3, ii7: 3, IV: 3}
-      chord_time_diatonic_share: {diatonic_to_home: 0.734, diatonic_to_tkeyarea: 0.777}
+      root_degree_time_share: {I: 0.261, V: 0.158, II: 0.154, VI: 0.111, VII: 0.103, III: 0.095, IV: 0.083, '#IV': 0.024, bVI: 0.012}
+      label_count_top: {I: 17, V7: 10, V: 5, vi: 5, viih7: 5, ii: 5, III7: 4, ii7: 4, II7: 3, iii: 3, IVM7: 3, IV: 3}
+      chord_time_diatonic_share: {diatonic_to_home: 0.743, diatonic_to_tkeyarea: 0.838}
     pedals:
       stretches:
       - pitch: A3
@@ -2420,7 +2420,7 @@ parts:
         at: 0.341
         kind: reiterated
         pedal_degree_home: III
-        pedal_degree_tkeyarea: VI
+        pedal_degree_tkeyarea: III
         chords: [I, v, I]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.167
@@ -2460,7 +2460,7 @@ parts:
         at: 0.466
         kind: mixed
         pedal_degree_home: I
-        pedal_degree_tkeyarea: IV
+        pedal_degree_tkeyarea: I
         chords: [I, IV]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -2471,7 +2471,7 @@ parts:
         kind: bass
         pedal_degree_home: V
         pedal_degree_tkeyarea: V
-        chords: [V7, I, II7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
+        chords: [V7, I, ii7, V, IM7, IV, viih7, iii, vi7, ii, V7, I, V7, i, II7, '#ivh7', iii7]
         distinct_roots: 8
         chord_time_not_containing_pedal: 0.353
       - pitch: F3
@@ -2528,9 +2528,9 @@ parts:
       mean_chords_per_bar_inside_pedals: 1.049
       mean_chords_per_bar_outside_pedals: 1.0
     tharmony_crosscheck:
-      tharmony_spans: 82
-      root_agree: 54
-      root_and_quality_agree: 40
+      tharmony_spans: 80
+      root_agree: 53
+      root_and_quality_agree: 39
       root_disagreements:
       - {bar: 7, tharmony: 'A:minor7', reader: 'C:major'}
       - {bar: 9, tharmony: 'G:major7', reader: 'B:minor'}
@@ -2558,7 +2558,6 @@ parts:
       - {bar: 74, tharmony: 'E:minor', reader: 'C:major7'}
       - {bar: 75, tharmony: 'F:major', reader: 'D:minor7'}
       - {bar: 78, tharmony: 'A:minor', reader: 'C:major'}
-      - {bar: 81, tharmony: 'G:major', reader: 'C:major'}
       - {bar: 85, tharmony: 'G#:diminished', reader: 'E:dom7'}
     grid_columns: [bar, beat_lo, beats, whole_notes, root_pc, root, quality, bass_pc, bass, tkeyarea_key, degree_tkeyarea, degree_home, inversion,
       score, flags]
@@ -2569,15 +2568,15 @@ parts:
     - [4, 1, 3, 0.75, 0, C, major, 0, C3, C major, I, I, 0, 0.648, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|E:minor7|F:major7|F#:halfdim7|A:minor7;bass_not_on_onset']
     - [5, 1, 3, 0.75, 7, G, major, 7, G3, C major, V, V, 0, 0.648, 'tie:bass_in_chord;rivals:G:major|B:diminished;decoration_not_chord_tone:D:minor7|D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|A#:major7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [6, 1, 3, 0.75, 0, C, major, 2, D3, C major, I, I, null, 0.648, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|E:minor7|F:major7|F#:halfdim7|A:minor7;bass_not_on_onset;bass_not_chord_tone']
-    - [7, 1, 3, 0.75, 0, C, major, 0, C3, G major, IV, I, 0, 0.67, 'tie:bass_root;rivals:A:minor|C:major;decoration_not_chord_tone:C:dom7|C:minor7|C:dim7|C:major7|D:minor7|D#:dim7|F:dom7|F:major7|F#:halfdim7|F#:dim7|G#:major7|A:minor7|A:halfdim7|A:dim7']
+    - [7, 1, 3, 0.75, 0, C, major, 0, C3, C major, I, I, 0, 0.67, 'tie:bass_root;rivals:A:minor|C:major;decoration_not_chord_tone:C:dom7|C:minor7|C:dim7|C:major7|D:minor7|D#:dim7|F:dom7|F:major7|F#:halfdim7|F#:dim7|G#:major7|A:minor7|A:halfdim7|A:dim7']
     - [8, 1, 3, 0.75, 2, D, dom7, 0, C3, E minor, VII7, II7, 3, 0.78, 'decoration_not_chord_tone:C:halfdim7|C:dim7|D:major7|D#:dim7|F#:halfdim7|F#:dim7|G:major7|G#:halfdim7|A:dim7|B:minor7;bass_not_on_onset']
     - [9, 1, 3, 0.75, 11, B, minor, 11, B2, E minor, v, vii, 0, 0.67, 'tie:bass_root;rivals:G:major|B:minor;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7|G#:minor7|G#:halfdim7|B:dom7|B:minor7|B:major7']
-    - [10, 1, 3, 0.75, 4, E, minor, 11, B2, D major, ii, iii, 2, 0.67, 'tie:bass_in_chord;rivals:C:major|E:minor;decoration_not_chord_tone:C:dom7|C:major7|C#:minor7|C#:halfdim7|E:dom7|E:minor7|E:major7|F:major7|F#:halfdim7|A:minor7;bass_not_on_onset']
-    - [11, 1, 3, 0.75, 9, A, minor, 9, A2, D major, v, vi, 0, 0.67, 'tie:bass_root;rivals:F#:diminished|A:minor;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F:major7|F#:minor7|F#:halfdim7|F#:dim7|A:dom7|A:minor7|A:dim7|A:major7|B:minor7']
-    - [12, 1, 3, 0.75, 2, D, major, 9, A2, G major, V, II, 2, 0.67, 'tie:bass_in_chord;rivals:B:minor|D:major;decoration_not_chord_tone:D:dom7|D:minor7|D:dim7|D:major7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|A#:major7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
-    - [13, 1, 3, 0.75, 7, G, major, 7, G2, G major, I, V, 0, 0.648, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7|A:minor7']
-    - [14, 1, 3, 0.75, 11, B, halfdim7, 5, F3, G major, iiih7, viih7, 2, 0.736, 'decoration_not_chord_tone:C:major7|C#:halfdim7|D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
-    - [15, 1, 3, 0.75, 9, A, dom7, 9, A2, G major, II7, VI7, 0, 0.835, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|C#:dim7|E:dom7|E:minor7|E:dim7|E:major7|F#:minor7|G:dim7|A:major7|A#:halfdim7|A#:dim7;bass_not_on_onset']
+    - [10, 1, 3, 0.75, 4, E, minor, 11, B2, E minor, i, iii, 2, 0.67, 'tie:bass_in_chord;rivals:C:major|E:minor;decoration_not_chord_tone:C:dom7|C:major7|C#:minor7|C#:halfdim7|E:dom7|E:minor7|E:major7|F:major7|F#:halfdim7|A:minor7;bass_not_on_onset']
+    - [11, 1, 3, 0.75, 9, A, minor, 9, A2, E minor, iv, vi, 0, 0.67, 'tie:bass_root;rivals:F#:diminished|A:minor;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F:major7|F#:minor7|F#:halfdim7|F#:dim7|A:dom7|A:minor7|A:dim7|A:major7|B:minor7']
+    - [12, 1, 3, 0.75, 2, D, major, 9, A2, E minor, VII, II, 2, 0.67, 'tie:bass_in_chord;rivals:B:minor|D:major;decoration_not_chord_tone:D:dom7|D:minor7|D:dim7|D:major7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|A#:major7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
+    - [13, 1, 3, 0.75, 7, G, major, 7, G2, E minor, III, V, 0, 0.648, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7|A:minor7']
+    - [14, 1, 3, 0.75, 11, B, halfdim7, 5, F3, E minor, vh7, viih7, 2, 0.736, 'decoration_not_chord_tone:C:major7|C#:halfdim7|D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [15, 1, 3, 0.75, 9, A, dom7, 9, A2, E minor, IV7, VI7, 0, 0.835, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|C#:dim7|E:dom7|E:minor7|E:dim7|E:major7|F#:minor7|G:dim7|A:major7|A#:halfdim7|A#:dim7;bass_not_on_onset']
     - [16, 1, 3, 0.75, 2, D, minor, 2, D3, A minor, iv, ii, 0, 0.758, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
     - [17, 1, 3, 0.75, 4, E, dom7, 4, E3, A minor, V7, III7, 0, 0.835, 'decoration_not_chord_tone:D:dim7|F:dim7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:dim7;bass_not_on_onset']
     - [18, 1, 3, 0.75, 9, A, minor, 7, G2, A minor, i, vi, null, 0.67, 'tie:score;rivals:A:minor|F:major;decoration_not_chord_tone:D:minor7|F:dom7|F:major7|F#:halfdim7|A:minor7;bass_not_on_onset;bass_not_chord_tone']
@@ -2593,34 +2592,34 @@ parts:
     - [28, 1, 3, 0.75, 5, F, major7, 9, A2, A minor, VIM7, IVM7, 1, 1.0, weak_root_seventh;bass_not_on_onset]
     - [29, 1, 3, 0.75, 7, G, major, 11, B2, C major, V, V, 1, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [30, 1, 3, 0.75, 7, G, dom7, 11, B2, C major, V7, V7, 1, 1.0, bass_not_on_onset]
-    - [31, 1, 2, 0.5, 0, C, major, 0, C3, G major, IV, I, 0, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
-    - [31, 3, 1, 0.25, 7, G, minor, 7, G3, G major, i, v, 0, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
+    - [31, 1, 2, 0.5, 0, C, major, 0, C3, C major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
+    - [31, 3, 1, 0.25, 7, G, minor, 7, G3, C major, v, v, 0, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
     - [32, 1, 3, 0.75, 0, C, major, 0, C3, C major, I, I, 0, 0.868, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
     - [33, 1, 3, 0.75, 2, D, minor, 2, D3, C major, ii, ii, 0, 0.681, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
     - [34, 1, 3, 0.75, 0, C, major, 0, C3, C major, I, I, 0, 0.681, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
     - [35, 1, 3, 0.75, 2, D, minor7, 0, C3, C major, ii7, ii7, 3, 0.626, 'tie:key;rivals:D:minor7|D:halfdim7;weak_root_seventh;bass_not_on_onset']
     - [36, 1, 2, 0.5, 11, B, halfdim7, 9, A2, C major, viih7, viih7, 3, 0.633, weak_root_seventh;bass_not_on_onset]
     - [36, 3, 1, 0.25, 7, G, dom7, 7, G2, C major, V7, V7, 0, 0.5, 'tie:key;rivals:G:dom7|G:minor7|G:halfdim7;bass_not_on_onset']
-    - [37, 1, 3, 0.75, 0, C, major, 0, C2, F major, V, I, 0, 0.89, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
+    - [37, 1, 3, 0.75, 0, C, major, 0, C2, C major, I, I, 0, 0.89, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
     - [38, 1, 3, 0.75, 9, A, minor, 9, A2, C major, vi, vi, 0, 0.868, 'decoration_not_chord_tone:F:major7|F#:halfdim7|A:minor7']
     - [39, 1, 3, 0.75, 2, D, minor, 2, D2, E minor, vii, ii, 0, 0.89, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;bass_not_on_onset']
     - [40, 1, 3, 0.75, 11, B, minor, 11, B2, E minor, v, vii, 0, 0.868, 'decoration_not_chord_tone:G:major7|G#:halfdim7|B:minor7']
     - [41, 1, 3, 0.75, 4, E, minor, 4, E2, C major, iii, iii, 0, 0.89, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;bass_not_on_onset']
-    - [42, 1, 3, 0.75, 0, C, major, 0, C3, G major, IV, I, 0, 0.868, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
+    - [42, 1, 3, 0.75, 0, C, major, 0, C3, C major, I, I, 0, 0.868, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
     - [43, 1, 3, 0.75, 5, F, major, 5, F2, C major, IV, IV, 0, 0.89, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7;bass_not_on_onset']
     - [44, 1, 3, 0.75, 2, D, minor, 2, D3, C major, ii, ii, 0, 0.868, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7']
     - [45, 1, 3, 0.75, 7, G, dom7, 7, G2, C major, V7, V7, 0, 0.75, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
-    - [46, 1, 3, 0.75, 0, C, major, 7, G2, G major, IV, I, 2, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;pedal:G2']
-    - [47, 1, 3, 0.75, 2, D, dom7, 7, G2, G major, V7, II7, null, 0.603, 'tie:key;rivals:D:dom7|D:minor7;pedal:G2;bass_not_chord_tone']
-    - [48, 1, 3, 0.75, 7, G, major, 7, G2, G major, I, V, 0, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;pedal:G2']
-    - [49, 1, 3, 0.75, 0, C, major7, 7, G2, G major, IVM7, IM7, 2, 0.668, 'weak_root_seventh;pedal:G2']
-    - [50, 1, 3, 0.75, 5, F, major, 7, G2, G major, bVII, IV, null, 1.0, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7;pedal:G2;bass_not_chord_tone']
-    - [51, 1, 3, 0.75, 11, B, halfdim7, 7, G2, G major, iiih7, viih7, null, 0.603, 'weak_root_seventh;pedal:G2;bass_not_chord_tone']
-    - [52, 1, 3, 0.75, 4, E, minor, 7, G2, G major, vi, iii, 1, 1.0, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;pedal:G2']
-    - [53, 1, 3, 0.75, 9, A, minor7, 7, G2, G major, ii7, vi7, 3, 0.668, 'tie:key;rivals:A:dom7|A:minor7;weak_root_seventh;pedal:G2']
+    - [46, 1, 3, 0.75, 0, C, major, 7, G2, C major, I, I, 2, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;pedal:G2']
+    - [47, 1, 3, 0.75, 2, D, minor7, 7, G2, C major, ii7, ii7, null, 0.603, 'tie:key;rivals:D:dom7|D:minor7;weak_root_seventh;pedal:G2;bass_not_chord_tone']
+    - [48, 1, 3, 0.75, 7, G, major, 7, G2, C major, V, V, 0, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;pedal:G2']
+    - [49, 1, 3, 0.75, 0, C, major7, 7, G2, C major, IM7, IM7, 2, 0.668, 'weak_root_seventh;pedal:G2']
+    - [50, 1, 3, 0.75, 5, F, major, 7, G2, C major, IV, IV, null, 1.0, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7;pedal:G2;bass_not_chord_tone']
+    - [51, 1, 3, 0.75, 11, B, halfdim7, 7, G2, C major, viih7, viih7, null, 0.603, 'weak_root_seventh;pedal:G2;bass_not_chord_tone']
+    - [52, 1, 3, 0.75, 4, E, minor, 7, G2, C major, iii, iii, 1, 1.0, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;pedal:G2']
+    - [53, 1, 3, 0.75, 9, A, minor7, 7, G2, C major, vi7, vi7, 3, 0.668, 'tie:key;rivals:A:dom7|A:minor7;weak_root_seventh;pedal:G2']
     - [54, 1, 3, 0.75, 2, D, minor, 7, G2, C major, ii, ii, null, 1.0, 'decoration_not_chord_tone:D:minor7|A#:major7|B:halfdim7;pedal:G2;bass_not_chord_tone']
-    - [55, 1, 3, 0.75, 7, G, dom7, 7, G2, F major, II7, V7, 0, 1.0, 'tie:bass_in_chord;rivals:G:dom7|B:diminished;decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
-    - [56, 1, 3, 0.75, 0, C, major, 7, G2, F major, V, I, 2, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;pedal:G2']
+    - [55, 1, 3, 0.75, 7, G, dom7, 7, G2, C major, V7, V7, 0, 1.0, 'tie:bass_in_chord;rivals:G:dom7|B:diminished;decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
+    - [56, 1, 3, 0.75, 0, C, major, 7, G2, C major, I, I, 2, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;pedal:G2']
     - [57, 1, 3, 0.75, 7, G, dom7, 7, G2, C major, V7, V7, 0, 1.0, 'tie:bass_in_chord;rivals:G:dom7|B:diminished;decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
     - [58, 1, 3, 0.75, 0, C, minor, 7, G2, C major, i, i, 2, 1.0, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;pedal:G2']
     - [59, 1, 3, 0.75, 2, D, dom7, 7, G2, G major, V7, II7, null, 0.603, 'pedal:G2;bass_not_chord_tone']
@@ -2632,29 +2631,31 @@ parts:
     - [65, 1, 3, 0.75, 9, A, minor7, 7, G2, C major, vi7, vi7, 3, 0.835, 'decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7;weak_root_seventh;bass_not_on_onset']
     - [66, 1, 3, 0.75, 2, D, dom7, 6, F#2, C major, II7, II7, 1, 0.75, 'decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [67, 1, 3, 0.75, 7, G, dom7, 5, F2, C major, V7, V7, 3, 1.0, bass_not_on_onset]
-    - [68, 1, 3, 0.75, 0, C, dom7, 4, E2, F major, V7, I7, 1, 0.75, 'decoration_not_chord_tone:C#:dim7|E:halfdim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7;bass_not_on_onset']
+    - [68, 1, 3, 0.75, 0, C, dom7, 4, E2, C major, I7, I7, 1, 0.75, 'decoration_not_chord_tone:C#:dim7|E:halfdim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7;bass_not_on_onset']
     - [69, 1, 3, 0.75, 5, F, major7, 4, E2, A minor, VIM7, IVM7, 3, 1.0, weak_root_seventh;bass_not_on_onset]
     - [70, 1, 3, 0.75, 11, B, diminished, 2, D2, A minor, iio, viio, 1, 1.0, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [71, 1, 3, 0.75, 5, F, major7, 0, C2, A minor, VIM7, IVM7, 2, 0.758, 'decoration_not_chord_tone:C:dom7|C:major7|F#:halfdim7|A:minor7;bass_not_on_onset']
-    - [72, 1, 3, 0.75, 0, C, dom7, 0, C3, G major, IV7, I7, 0, 0.78, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:dim7|A#:dim7;bass_not_on_onset']
+    - [72, 1, 3, 0.75, 0, C, dom7, 0, C3, A minor, III7, I7, 0, 0.78, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:dim7|A#:dim7;bass_not_on_onset']
     - [73, 1, 3, 0.75, 11, B, halfdim7, 2, D3, C major, viih7, viih7, 1, 0.703, 'tie:bass_in_chord;rivals:F:major|B:halfdim7;decoration_not_chord_tone:D:minor7|F:dom7|F:major7|F#:halfdim7|A:minor7;weak_root_seventh;bass_not_on_onset']
-    - [74, 1, 3, 0.75, 0, C, major7, 4, E3, A minor, IIIM7, IM7, 1, 0.703, 'tie:bass_in_chord;rivals:C:major7|G:major;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:dim7|B:halfdim7|B:dim7;weak_root_seventh;bass_not_on_onset']
-    - [75, 1, 3, 0.75, 2, D, minor7, 5, F3, G major, v7, ii7, 1, 0.703, 'tie:bass_in_chord;rivals:D:minor7|A:minor;decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;weak_root_seventh;bass_not_on_onset']
-    - [76, 1, 3, 0.75, 7, G, dom7, 7, G2, G major, I7, V7, 0, 0.835, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|D:dim7|E:major7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
-    - [77, 1, 1, 0.25, 7, G, dom7, 5, F2, G major, I7, V7, 3, 1.0, 'decoration_not_chord_tone:D#:major7|E:minor7|E:halfdim7|G:major7']
-    - [78, 1, 3, 0.75, 0, C, major, 4, E2, G major, IV, I, 1, 0.758, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
-    - [79, 1, 1, 0.25, 9, A, halfdim7, 3, D#2, G major, iih7, vih7, 2, 0.75, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7']
+    - [74, 1, 3, 0.75, 0, C, major7, 4, E3, C major, IM7, IM7, 1, 0.703, 'tie:bass_in_chord;rivals:C:major7|G:major;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:dim7|B:halfdim7|B:dim7;weak_root_seventh;bass_not_on_onset']
+    - [75, 1, 3, 0.75, 2, D, minor7, 5, F3, C major, ii7, ii7, 1, 0.703, 'tie:bass_in_chord;rivals:D:minor7|A:minor;decoration_not_chord_tone:C:dom7|C:major7|F:major7|F#:halfdim7|A:minor7;weak_root_seventh;bass_not_on_onset']
+    - [76, 1, 3, 0.75, 7, G, dom7, 7, G2, C major, V7, V7, 0, 0.835, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|D:dim7|E:major7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
+    - [77, 1, 1, 0.25, 7, G, dom7, 5, F2, C major, V7, V7, 3, 1.0, 'decoration_not_chord_tone:D#:major7|E:minor7|E:halfdim7|G:major7']
+    - [78, 1, 3, 0.75, 0, C, major, 4, E2, C major, I, I, 1, 0.758, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
+    - [79, 1, 1, 0.25, 9, A, halfdim7, 3, D#2, C major, vih7, vih7, 2, 0.75, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7']
     - [80, 1, 1, 0.25, 7, G, dom7, 2, D2, C major, V7, V7, 2, 1.0, 'decoration_not_chord_tone:C:major7|C#:halfdim7|D#:major7|E:minor7|E:halfdim7|G:major7']
-    - [81, 1, 3, 0.75, 0, C, major, 0, C2, C major, I, I, 0, 0.786, 'decoration_not_chord_tone:C:dom7|C:minor7|C:major7|C#:halfdim7|C#:dim7|D#:major7|E:minor7|E:halfdim7|E:dim7|G:dom7|G:minor7|G:dim7|G:major7|G#:major7|A:minor7|A:halfdim7|A#:dim7;pedal:C2']
+    - [81, 1, 3, 0.75, 0, C, major, 0, C2, C major, I, I, 0, 0.833, 'decoration_not_chord_tone:C:dom7|C:minor7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dom7|G:dim7|G:major7|G#:major7|A:minor7|A:halfdim7|A#:dim7;pedal:C2']
     - [82, 1, 3, 0.75, 0, C, major, 0, C2, C major, I, I, 0, 0.973, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;pedal:C2']
     - [83, 1, 3, 0.75, 0, C, dom7, 0, C2, C major, I7, I7, 0, 1.0, 'tie:bass_in_chord;rivals:C:dom7|E:diminished;decoration_not_chord_tone:C#:dim7|E:halfdim7|E:dim7|G:dim7|A#:dim7;pedal:C2']
     - [84, 1, 3, 0.75, 5, F, major, 0, C2, C major, IV, IV, 2, 0.963, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7|A#:major7|B:halfdim7;pedal:C2']
     - [85, 1, 3, 0.75, 4, E, dom7, 0, C2, C major, III7, III7, null, 0.943, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:major7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;pedal:C2;bass_not_chord_tone']
-    - [86, 1, 3, 0.75, 0, C, major7, 11, B3, C major, IM7, IM7, 3, 0.5, '']
+    - [86, 1, 1, 0.25, null, null, null, 11, B3, C major, null, null, null, null, unexplained]
+    - [86, 2, 1, 0.25, null, null, null, 11, B3, C major, null, null, null, null, unexplained]
+    - [86, 3, 1, 0.25, null, null, null, 11, B3, C major, null, null, null, null, unexplained]
     - [87, 1, 3, 0.75, 0, C, major, 4, E2, C major, I, I, 1, 0.792, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7;bass_not_on_onset']
     - [88, 1, 1, 0.25, 0, C, major, 0, C2, C major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
   BWV 1010:
-    movement: 389
+    movement: 53
     metre: 4/4
     bars: [1, 91]
     home_key: D# major
@@ -2664,28 +2665,23 @@ parts:
       bars: 91
       explained_bars: 91
       unexplained_bars: 0
-      one: 0.978
-      two: 0.022
+      one: 0.989
+      two: 0.011
       three_plus: 0.0
-      mean_chords_per_bar: 1.022
-      second_chord_beat: {3: 2}
+      mean_chords_per_bar: 1.011
+      second_chord_beat: {3: 1}
       split_ambiguous_bars: 0
     motion:
       moves: 57
-      counts: {fifth_down: 16, fifth_up: 5, step_down: 2, step_up: 8, third_down: 12, third_up: 9, tritone: 5}
-      shares: {fifth_down: 0.281, fifth_up: 0.088, step_down: 0.035, step_up: 0.14, third_down: 0.211, third_up: 0.158, tritone: 0.088}
-      falling_fifth_share: 0.281
+      counts: {fifth_down: 17, fifth_up: 4, step_down: 2, step_up: 8, third_down: 12, third_up: 8, tritone: 6}
+      shares: {fifth_down: 0.298, fifth_up: 0.07, step_down: 0.035, step_up: 0.14, third_down: 0.211, third_up: 0.14, tritone: 0.105}
+      falling_fifth_share: 0.298
     hold:
-      falling_fifth: {bars: 17, one: 0.941}
-      other: {bars: 73, one: 0.986}
+      falling_fifth: {bars: 18, one: 0.944}
+      other: {bars: 72, one: 1.0}
     runs:
       runs: 58
       longest:
-      - bar_lo: 81
-        beat_lo: 3
-        bars: 4.5
-        root: D#
-        qualities: [dom7, major, major7]
       - bar_lo: 1
         beat_lo: 1
         bars: 4.0
@@ -2696,6 +2692,11 @@ parts:
         bars: 4.0
         root: C
         qualities: [dom7, minor]
+      - bar_lo: 82
+        beat_lo: 1
+        bars: 4.0
+        root: D#
+        qualities: [dom7, major]
       - bar_lo: 62
         beat_lo: 1
         bars: 3.0
@@ -2706,31 +2707,31 @@ parts:
         bars: 3.0
         root: D#
         qualities: [dim7, minor]
-      time_share_in_runs_of_at_least: {1_bars: 0.983, 2_bars: 0.651, 4_bars: 0.139}
+      time_share_in_runs_of_at_least: {1_bars: 0.989, 2_bars: 0.645, 4_bars: 0.133}
       median_run_bars: 1.0
-    held_across_barline: {bar_lines_read: 90, chord_held_over: 35, share: 0.389}
+    held_across_barline: {bar_lines_read: 90, chord_held_over: 34, share: 0.378}
     quality:
-      spans: 93
-      count: {dim7: 14, diminished: 4, dom7: 21, halfdim7: 4, major: 18, major7: 7, minor: 19, minor7: 6}
-      time_share: {dim7: 0.15, diminished: 0.044, dom7: 0.227, halfdim7: 0.039, major: 0.191, major7: 0.072, minor: 0.211, minor7: 0.066}
+      spans: 92
+      count: {dim7: 14, diminished: 4, dom7: 22, halfdim7: 3, major: 18, major7: 6, minor: 19, minor7: 6}
+      time_share: {dim7: 0.15, diminished: 0.044, dom7: 0.238, halfdim7: 0.033, major: 0.191, major7: 0.066, minor: 0.211, minor7: 0.066}
       seventh_time_share: 0.554
       dim7_spans: 14
-      weak_root_seventh_spans: 3
-      weak_root_seventh_time_share: 0.028
+      weak_root_seventh_spans: 2
+      weak_root_seventh_time_share: 0.022
     applied:
       home:
-        classes: {applied_chromatic: 12, chromatic_unresolved: 6, to_tonic: 5}
+        classes: {applied_chromatic: 12, chromatic_unresolved: 6, to_tonic: 6}
         applied_target_degrees: {IV: 3, II: 3, III: 3, V: 2, VI: 1}
         applied_by_family: {dominant_type: 8, leading_tone_type: 4}
       local:
-        classes: {applied_chromatic: 9, chromatic_unresolved: 8, diatonic_resolution: 2, to_tonic: 6}
-        applied_target_degrees: {IV: 6, VII: 2, V: 1}
-        applied_by_family: {dominant_type: 9}
+        classes: {applied_chromatic: 7, chromatic_unresolved: 7, diatonic_resolution: 1, to_tonic: 10}
+        applied_target_degrees: {IV: 5, VII: 2}
+        applied_by_family: {dominant_type: 6, leading_tone_type: 1}
     degrees:
-      root_degree_time_share: {I: 0.252, II: 0.122, III: 0.116, VI: 0.111, V: 0.1, IV: 0.083, VII: 0.066, bII: 0.055, bIII: 0.044, '#IV': 0.022,
+      root_degree_time_share: {I: 0.247, II: 0.122, III: 0.116, V: 0.111, VI: 0.111, IV: 0.078, VII: 0.066, bII: 0.055, bIII: 0.044, '#IV': 0.022,
         bVI: 0.017, bVII: 0.011}
-      label_count_top: {I: 9, V7: 7, I7: 6, iii: 6, IV: 5, IM7: 5, ii: 5, vi: 4, biio7: 3, VII7: 3, i: 3, II7: 2}
-      chord_time_diatonic_share: {diatonic_to_home: 0.529, diatonic_to_tkeyarea: 0.596}
+      label_count_top: {I: 9, V7: 8, I7: 6, iii: 6, IV: 5, ii: 5, IM7: 4, vi: 4, biio7: 3, VII7: 3, i: 3, II7: 2}
+      chord_time_diatonic_share: {diatonic_to_home: 0.535, diatonic_to_tkeyarea: 0.657}
     pedals:
       stretches:
       - pitch: D#2
@@ -2769,7 +2770,7 @@ parts:
         at: 0.56
         kind: bass
         pedal_degree_home: VII
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: V
         chords: [VII7, iii, bIII]
         distinct_roots: 3
         chord_time_not_containing_pedal: 0.2
@@ -2825,7 +2826,7 @@ parts:
         chord_time_not_containing_pedal: 0.0
       stretches_with_harmonic_motion: 5
       mean_chords_per_bar_inside_pedals: 1.0
-      mean_chords_per_bar_outside_pedals: 1.034
+      mean_chords_per_bar_outside_pedals: 1.017
     tharmony_crosscheck:
       tharmony_spans: 51
       root_agree: 34
@@ -2856,26 +2857,26 @@ parts:
     - [3, 1, 4, 1.0, 3, D#, dom7, 3, D#2, D# major, I7, I7, 0, 1.0, 'pedal:D#2']
     - [4, 1, 4, 1.0, 3, D#, dom7, 3, D#2, D# major, I7, I7, 0, 1.0, 'pedal:D#2']
     - [5, 1, 4, 1.0, 8, G#, major, 3, D#2, D# major, IV, IV, 2, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;pedal:D#2']
-    - [6, 1, 4, 1.0, 8, G#, major, 3, D#2, G# major, I, IV, 2, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;pedal:D#2']
-    - [7, 1, 4, 1.0, 10, A#, dom7, 3, D#2, G# major, II7, V7, null, 1.0, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7;pedal:D#2;bass_not_chord_tone']
+    - [6, 1, 4, 1.0, 8, G#, major, 3, D#2, D# major, IV, IV, 2, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;pedal:D#2']
+    - [7, 1, 4, 1.0, 10, A#, dom7, 3, D#2, D# major, V7, V7, null, 1.0, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7;pedal:D#2;bass_not_chord_tone']
     - [8, 1, 4, 1.0, 10, A#, dom7, 3, D#2, D# major, V7, V7, null, 1.0, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7;pedal:D#2;bass_not_chord_tone']
     - [9, 1, 4, 1.0, 3, D#, major, 3, D#2, D# major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;pedal:D#2']
     - [10, 1, 4, 1.0, 3, D#, major7, 2, D2, D# major, IM7, IM7, 3, 1.0, '']
     - [11, 1, 4, 1.0, 0, C, minor, 0, C2, D# major, vi, vi, 0, 1.0, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7']
     - [12, 1, 4, 1.0, 0, C, minor7, 10, A#2, C minor, i7, vi7, 3, 1.0, '']
     - [13, 1, 4, 1.0, 5, F, dom7, 9, A2, C minor, IV7, II7, 1, 1.0, '']
-    - [14, 1, 4, 1.0, 5, F, dom7, 5, F2, A# major, V7, II7, 0, 1.0, '']
-    - [15, 1, 4, 1.0, 10, A#, major, 10, A#2, A# major, I, V, 0, 1.0, 'decoration_not_chord_tone:G:minor7|A#:dom7|A#:major7']
-    - [16, 1, 4, 1.0, 10, A#, dom7, 8, G#2, A# major, I7, V7, 3, 1.0, '']
+    - [14, 1, 4, 1.0, 5, F, dom7, 5, F2, C minor, IV7, II7, 0, 1.0, '']
+    - [15, 1, 4, 1.0, 10, A#, major, 10, A#2, C minor, VII, V, 0, 1.0, 'decoration_not_chord_tone:G:minor7|A#:dom7|A#:major7']
+    - [16, 1, 4, 1.0, 10, A#, dom7, 8, G#2, C minor, VII7, V7, 3, 1.0, '']
     - [17, 1, 4, 1.0, 3, D#, dom7, 7, G2, D# major, I7, I7, 1, 1.0, '']
     - [18, 1, 4, 1.0, 3, D#, dom7, 3, D#2, D# major, I7, I7, 0, 1.0, '']
     - [19, 1, 4, 1.0, 8, G#, major, 8, G#2, D# major, IV, IV, 0, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7']
-    - [20, 1, 4, 1.0, 8, G#, major7, 7, G2, G# major, IM7, IVM7, 3, 1.0, '']
-    - [21, 1, 4, 1.0, 5, F, dim7, 5, F2, G# major, vio7, iio7, 0, 1.0, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
-    - [22, 1, 4, 1.0, 5, F, minor7, 3, D#2, F minor, i7, ii7, 3, 1.0, '']
-    - [23, 1, 4, 1.0, 2, D, dim7, 2, D2, F minor, '#vio7', viio7, 0, 0.916, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
-    - [24, 1, 4, 1.0, 5, F, minor, 0, C2, F minor, i, ii, 2, 1.0, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7']
-    - [25, 1, 4, 1.0, 11, B, dim7, 11, B2, F minor, '#ivo7', bvio7, 0, 1.0, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
+    - [20, 1, 4, 1.0, 8, G#, major7, 7, G2, D# major, IVM7, IVM7, 3, 1.0, '']
+    - [21, 1, 4, 1.0, 5, F, dim7, 5, F2, D# major, iio7, iio7, 0, 1.0, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
+    - [22, 1, 4, 1.0, 5, F, minor7, 3, D#2, D# major, ii7, ii7, 3, 1.0, '']
+    - [23, 1, 4, 1.0, 2, D, dim7, 2, D2, D# major, viio7, viio7, 0, 0.916, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
+    - [24, 1, 4, 1.0, 5, F, minor, 0, C2, D# major, ii, ii, 2, 1.0, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7']
+    - [25, 1, 4, 1.0, 11, B, dim7, 11, B2, D# major, bvio7, bvio7, 0, 1.0, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
     - [26, 1, 2, 0.5, 7, G, dom7, 7, G2, C minor, V7, III7, 0, 1.0, '']
     - [26, 3, 2, 0.5, 11, B, dim7, 11, B2, C minor, '#viio7', bvio7, 0, 1.0, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
     - [27, 1, 4, 1.0, 0, C, minor, 0, C2, C minor, i, vi, 0, 1.0, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;pedal:C2']
@@ -2890,41 +2891,41 @@ parts:
     - [36, 1, 4, 1.0, 5, F, minor7, 3, D#2, F minor, i7, ii7, 3, 1.0, '']
     - [37, 1, 4, 1.0, 10, A#, dom7, 2, D2, F minor, IV7, V7, 1, 1.0, '']
     - [38, 1, 4, 1.0, 10, A#, dom7, 2, D2, D# major, V7, V7, 1, 1.0, bass_not_on_onset]
-    - [39, 1, 4, 1.0, 3, D#, major, 3, D#2, A# major, IV, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
+    - [39, 1, 4, 1.0, 3, D#, major, 3, D#2, D# major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
     - [40, 1, 4, 1.0, 3, D#, major, 7, G2, D# major, I, I, 1, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
     - [41, 1, 4, 1.0, 6, F#, diminished, 9, A2, C minor, '#ivo', biiio, 1, 1.0, 'decoration_not_chord_tone:C:dim7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [42, 1, 4, 1.0, 0, C, minor, 7, G2, C minor, i, vi, 2, 1.0, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
-    - [43, 1, 4, 1.0, 6, F#, dim7, 6, F#2, C major, '#ivo7', biiio7, 0, 1.0, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;bass_not_on_onset']
+    - [43, 1, 4, 1.0, 6, F#, dim7, 6, F#2, C minor, '#ivo7', biiio7, 0, 1.0, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [44, 1, 4, 1.0, 2, D, dom7, 2, D3, G minor, V7, VII7, 0, 1.0, 'decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
     - [45, 1, 4, 1.0, 7, G, minor, 7, G2, G minor, i, iii, 0, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7']
     - [46, 1, 4, 1.0, 7, G, minor7, 5, F2, G minor, i7, iii7, 3, 1.0, '']
     - [47, 1, 4, 1.0, 3, D#, major7, 3, D#2, G minor, VIM7, IM7, 0, 1.0, '']
     - [48, 1, 4, 1.0, 7, G, minor, 2, D2, G minor, i, iii, 2, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7']
     - [49, 1, 4, 1.0, 1, C#, diminished, 1, C#2, G minor, '#ivo', bviio, 0, 0.874, 'tie:bass_root;rivals:C#:diminished|A:major;decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|D:major7|D#:minor7|D#:halfdim7|E:dim7|F#:dom7|F#:minor7|F#:major7|G:halfdim7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7']
-    - [50, 1, 4, 1.0, 4, E, diminished, 1, C#3, D major, iio, biio, null, 0.659, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:dim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [51, 1, 4, 1.0, 0, C, halfdim7, 6, F#3, D major, bviih7, vih7, 2, 0.618, 'tie:bass_in_chord;rivals:C:minor7|C:halfdim7;weak_root_seventh;bass_not_on_onset']
-    - [52, 1, 4, 1.0, 2, D, dom7, 2, D2, D major, I7, VII7, 0, 1.0, 'pedal:D2']
-    - [53, 1, 4, 1.0, 2, D, dom7, 2, D2, D major, I7, VII7, 0, 1.0, 'pedal:D2']
-    - [54, 1, 4, 1.0, 7, G, minor, 2, D2, D major, iv, iii, 2, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;pedal:D2']
+    - [50, 1, 4, 1.0, 4, E, diminished, 1, C#3, G minor, '#vio', biio, null, 0.659, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:dim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [51, 1, 4, 1.0, 0, C, halfdim7, 6, F#3, G minor, ivh7, vih7, 2, 0.618, 'tie:bass_in_chord;rivals:C:minor7|C:halfdim7;weak_root_seventh;bass_not_on_onset']
+    - [52, 1, 4, 1.0, 2, D, dom7, 2, D2, G minor, V7, VII7, 0, 1.0, 'pedal:D2']
+    - [53, 1, 4, 1.0, 2, D, dom7, 2, D2, G minor, V7, VII7, 0, 1.0, 'pedal:D2']
+    - [54, 1, 4, 1.0, 7, G, minor, 2, D2, G minor, i, iii, 2, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;pedal:D2']
     - [55, 1, 4, 1.0, 7, G, minor, 2, D2, G minor, i, iii, 2, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;pedal:D2']
     - [56, 1, 4, 1.0, 6, F#, major, 2, D2, G minor, '#VII', bIII, null, 0.537, 'tie:template_order;rivals:F#:major|G:diminished|A#:minor|A#:diminished;decoration_not_chord_tone:C#:dim7|D#:minor7|E:dim7|F#:dom7|F#:major7|G:halfdim7|G:dim7|A#:minor7|A#:halfdim7|A#:dim7;pedal:D2;bass_not_chord_tone']
     - [57, 1, 4, 1.0, 3, D#, major, 6, F#3, G minor, VI, I, null, 0.558, 'tie:template_order;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [58, 1, 4, 1.0, 6, F#, minor7, 4, E2, G minor, '#vii7', biii7, 3, 0.837, bass_not_on_onset]
     - [59, 1, 4, 1.0, 0, C, dim7, 2, D2, G minor, ivo7, vio7, null, 0.887, 'tie:template_order;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;decoration_not_chord_tone:D:dom7|D:major7|B:minor7;pedal:D2;bass_not_chord_tone']
-    - [60, 1, 4, 1.0, 7, G, diminished, 2, D2, G minor, io, iiio, null, 0.822, 'decoration_not_chord_tone:C#:dim7|E:dim7|G:halfdim7|G:dim7|A#:dim7;pedal:D2;bass_not_chord_tone']
-    - [61, 1, 4, 1.0, 2, D, major, 2, D3, G minor, V, VII, 0, 0.635, 'decoration_not_chord_tone:D:dom7|D:major7|D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7|B:minor7']
+    - [60, 1, 4, 1.0, 7, G, diminished, 2, D2, G minor, io, iiio, null, 0.789, 'decoration_not_chord_tone:C#:dim7|E:dim7|G:halfdim7|G:dim7|A#:dim7;pedal:D2;bass_not_chord_tone']
+    - [61, 1, 4, 1.0, 2, D, major, 2, D3, G minor, V, VII, 0, 0.696, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7']
     - [62, 1, 4, 1.0, 7, G, minor, 7, G2, G minor, i, iii, 0, 0.916, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;pedal:G2']
     - [63, 1, 4, 1.0, 7, G, minor7, 7, G2, G minor, i7, iii7, 0, 1.0, 'decoration_not_chord_tone:D#:major7|E:halfdim7;pedal:G2']
     - [64, 1, 4, 1.0, 7, G, dim7, 7, G2, G minor, io7, iiio7, 0, 1.0, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;pedal:G2']
     - [65, 1, 4, 1.0, 4, E, dim7, 7, G2, F minor, '#viio7', biio7, 1, 1.0, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;dim7_rerooted;bass_not_on_onset']
     - [66, 1, 4, 1.0, 5, F, minor, 8, G#2, F minor, i, ii, 1, 1.0, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7']
     - [67, 1, 4, 1.0, 2, D, halfdim7, 0, C3, F minor, '#vih7', viih7, 3, 1.0, 'decoration_not_chord_tone:C#:major7|F:minor7']
-    - [68, 1, 4, 1.0, 9, A, dim7, 9, A2, F major, iiio7, '#ivo7', 0, 1.0, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7']
+    - [68, 1, 4, 1.0, 9, A, dim7, 9, A2, F minor, '#iiio7', '#ivo7', 0, 1.0, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7']
     - [69, 1, 4, 1.0, 9, A, dim7, 9, A2, C minor, '#vio7', '#ivo7', 0, 1.0, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;bass_not_on_onset']
-    - [70, 1, 4, 1.0, 10, A#, major7, 10, A#2, D# major, VM7, VM7, 0, 0.654, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7']
+    - [70, 1, 4, 1.0, 10, A#, major7, 10, A#2, C minor, VIIM7, VM7, 0, 0.654, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7']
     - [71, 1, 4, 1.0, 7, G, minor, 7, G3, D# minor, '#iii', iii, 0, 0.376, 'tie:template_order;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;bass_not_on_onset']
     - [72, 1, 4, 1.0, 10, A#, dom7, 5, F3, D# minor, V7, V7, 2, 0.558, 'tie:template_order;rivals:A#:dom7|A#:minor7;decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
-    - [73, 1, 4, 1.0, 3, D#, minor, 2, D3, G# minor, v, i, null, 0.462, 'tie:template_order;rivals:C:diminished|D#:minor|D#:diminished|B:major;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:minor7|D#:halfdim7|D#:dim7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;bass_not_on_onset;bass_not_chord_tone']
+    - [73, 1, 4, 1.0, 3, D#, minor, 2, D3, D# minor, i, i, null, 0.462, 'tie:template_order;rivals:C:diminished|D#:minor|D#:diminished|B:major;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:minor7|D#:halfdim7|D#:dim7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;bass_not_on_onset;bass_not_chord_tone']
     - [74, 1, 4, 1.0, 8, G#, minor, 11, B2, D# minor, iv, iv, 1, 1.0, 'decoration_not_chord_tone:E:major7|F:halfdim7|G#:minor7;bass_not_on_onset']
     - [75, 1, 4, 1.0, 5, F, halfdim7, 8, G#2, D# minor, iih7, iih7, 1, 1.0, bass_not_on_onset]
     - [76, 1, 4, 1.0, 0, C, dim7, 0, C2, D# minor, '#vio7', vio7, 0, 0.837, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;decoration_not_chord_tone:C:halfdim7']
@@ -2932,20 +2933,19 @@ parts:
     - [78, 1, 4, 1.0, 3, D#, minor, 10, A#2, D# minor, i, i, 2, 1.0, 'decoration_not_chord_tone:C:halfdim7|D#:minor7|B:major7;bass_not_on_onset']
     - [79, 1, 4, 1.0, 3, D#, minor, 10, A#2, D# minor, i, i, 2, 1.0, 'decoration_not_chord_tone:C:halfdim7|D#:minor7|B:major7;bass_not_on_onset']
     - [80, 1, 4, 1.0, 4, E, major, 8, G#2, D# minor, bII, bII, 1, 0.908, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7']
-    - [81, 1, 2, 0.5, 8, G#, halfdim7, 2, D3, D# major, ivh7, ivh7, 2, 0.516, 'tie:bass_in_chord;rivals:E:major7|G#:dom7|G#:minor7|G#:halfdim7;decoration_not_chord_tone:C#:minor7|D:halfdim7|D:dim7|E:dom7|F:minor7|F:halfdim7|F:dim7|G#:dim7|G#:major7|A:major7|A#:halfdim7|B:dim7;bass_not_on_onset']
-    - [81, 3, 2, 0.5, 3, D#, major7, 10, A#2, D# major, IM7, IM7, 2, 0.644, weak_root_seventh]
+    - [81, 1, 4, 1.0, 10, A#, dom7, 10, A#2, D# minor, V7, V7, 0, 0.622, bass_not_on_onset]
     - [82, 1, 4, 1.0, 3, D#, major, 3, D#2, D# major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;pedal:D#2']
     - [83, 1, 4, 1.0, 3, D#, major, 3, D#2, D# major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;pedal:D#2']
     - [84, 1, 4, 1.0, 3, D#, dom7, 3, D#2, D# major, I7, I7, 0, 1.0, 'pedal:D#2']
     - [85, 1, 4, 1.0, 3, D#, dom7, 3, D#2, D# major, I7, I7, 0, 1.0, 'pedal:D#2']
     - [86, 1, 4, 1.0, 8, G#, major, 3, D#2, D# major, IV, IV, 2, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;pedal:D#2']
     - [87, 1, 4, 1.0, 8, G#, major, 3, D#2, D# major, IV, IV, 2, 1.0, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;pedal:D#2']
-    - [88, 1, 4, 1.0, 10, A#, dom7, 10, A#2, C minor, VII7, V7, 0, 0.827, 'tie:bass_in_chord;rivals:A#:dom7|D:diminished;decoration_not_chord_tone:D:halfdim7|D:dim7|D#:major7|E:minor7|E:halfdim7|F:dim7|G:dom7|G:minor7|G:major7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [88, 1, 4, 1.0, 10, A#, dom7, 10, A#2, D# major, V7, V7, 0, 0.827, 'tie:bass_in_chord;rivals:A#:dom7|D:diminished;decoration_not_chord_tone:D:halfdim7|D:dim7|D#:major7|E:minor7|E:halfdim7|F:dim7|G:dom7|G:minor7|G:major7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
     - [89, 1, 4, 1.0, 3, D#, major7, 10, A#2, D# major, IM7, IM7, 2, 0.699, 'decoration_not_chord_tone:E:halfdim7|G:minor7|A#:dom7|A#:major7;weak_root_seventh;bass_not_on_onset']
     - [90, 1, 4, 1.0, 3, D#, major7, 5, F2, D# major, IM7, IM7, null, 0.685, 'decoration_not_chord_tone:D:halfdim7|D:dim7|E:halfdim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [91, 1, 1, 0.25, 3, D#, major, 3, D#2, D# major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
   BWV 1011 intro:
-    movement: 396
+    movement: 60
     metre: 4/4
     bars: [1, 26]
     home_key: C minor
@@ -3014,7 +3014,7 @@ parts:
         applied_target_degrees: {V: 3, IV: 1}
         applied_by_family: {dominant_type: 4}
       local:
-        classes: {applied_chromatic: 1, to_tonic: 6}
+        classes: {applied_chromatic: 1, chromatic_unresolved: 1, to_tonic: 6}
         applied_target_degrees: {IV: 1}
         applied_by_family: {dominant_type: 1}
     degrees:
@@ -3062,11 +3062,11 @@ parts:
     grid:
     - [1, 1, 4, 1.0, 0, C, minor, 0, C2, C minor, i, i, 0, 0.89, 'tie:bass_root;rivals:F:dom7|A:diminished|C:minor;decoration_not_chord_tone:C:minor7|C:dim7|D#:dim7|F#:dim7|G#:major7|A:halfdim7|A:dim7;pedal:C2']
     - [2, 1, 4, 1.0, 8, G#, minor, 0, C2, C minor, vi, vi, null, 0.857, 'tie:score;rivals:G#:minor|F:diminished;decoration_not_chord_tone:D:dim7|E:major7|F:halfdim7|F:dim7|G#:minor7|G#:dim7|B:dim7;pedal:C2;bass_not_chord_tone']
-    - [3, 1, 4, 1.0, 0, C, minor, 0, C2, C minor, i, i, 0, 0.654, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [4, 1, 4, 1.0, 4, E, dom7, 7, G2, C minor, '#III7', '#III7', null, 0.814, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:major7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [5, 1, 4, 1.0, 5, F, minor, 0, C2, C minor, iv, iv, 2, 1.0, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;bass_not_on_onset']
+    - [3, 1, 4, 1.0, 0, C, minor, 0, C2, C minor, i, i, 0, 0.651, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
+    - [4, 1, 4, 1.0, 4, E, dom7, 7, G2, C minor, '#III7', '#III7', null, 0.796, 'decoration_not_chord_tone:D:dim7|D#:major7|E:halfdim7|F:dim7|G:minor7|G#:halfdim7|G#:dim7|A#:dom7|A#:major7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [5, 1, 4, 1.0, 5, F, minor, 0, C2, F minor, i, iv, 2, 1.0, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;bass_not_on_onset']
     - [6, 1, 1, 0.25, null, null, null, 0, C2, F minor, null, null, null, null, unexplained]
-    - [6, 2, 3, 0.75, 0, C, dom7, 4, E3, F minor, V7, I7, 1, 0.797, bass_not_on_onset]
+    - [6, 2, 3, 0.75, 0, C, dom7, 4, E3, F minor, V7, I7, 1, 0.777, bass_not_on_onset]
     - [7, 1, 4, 1.0, 5, F, minor, 0, C2, F minor, i, iv, 2, 0.976, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;bass_not_on_onset']
     - [8, 1, 4, 1.0, 7, G, dom7, 11, B2, C minor, V7, V7, 1, 0.896, 'decoration_not_chord_tone:C:major7|C#:halfdim7|D:dim7|E:minor7|F:dim7|G:major7|G#:dim7|B:halfdim7|B:dim7']
     - [9, 1, 4, 1.0, 0, C, minor, 0, C2, C minor, i, i, 0, 0.877, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7']
@@ -3077,10 +3077,10 @@ parts:
     - [13, 1, 2, 0.5, 2, D, dom7, 7, G2, G minor, V7, II7, null, 0.73, 'tie:template_order;rivals:D:dom7|D:minor7;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;pedal:G2;bass_not_chord_tone']
     - [13, 3, 2, 0.5, 10, A#, minor, 5, F3, G minor, iii, vii, 2, 0.941, 'tie:bass_in_chord;rivals:G:diminished|A#:minor;decoration_not_chord_tone:C#:dim7|D#:minor7|E:dim7|F#:dom7|F#:major7|G:halfdim7|G:dim7|A#:minor7|A#:halfdim7|A#:dim7;bass_not_on_onset']
     - [14, 1, 4, 1.0, 1, C#, diminished, 7, G2, F minor, vio, biio, 2, 0.852, 'decoration_not_chord_tone:C:dom7|C:major7|C#:minor7|C#:halfdim7|C#:dim7|E:dim7|G:dim7|A:minor7|A:major7|A#:halfdim7|A#:dim7;pedal:G2']
-    - [15, 1, 4, 1.0, 5, F, minor, 3, D#2, G minor, vii, iv, null, 0.946, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [15, 1, 4, 1.0, 5, F, minor, 3, D#2, F minor, i, iv, null, 0.946, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [16, 1, 4, 1.0, 10, A#, dom7, 2, D2, D# major, V7, VII7, 1, 0.713, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:major7']
     - [17, 1, 4, 1.0, 3, D#, major, 3, D#2, D# major, I, III, 0, 0.902, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
-    - [18, 1, 4, 1.0, 9, A, diminished, 0, C2, A# major, viio, '#vio', 1, 0.902, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
+    - [18, 1, 4, 1.0, 9, A, diminished, 0, C2, D# major, '#ivo', '#vio', 1, 0.925, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [19, 1, 2, 0.5, 2, D, major, 9, A2, G minor, V, II, 2, 0.936, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
     - [19, 3, 2, 0.5, 7, G, minor, 7, G2, G minor, i, v, 0, 0.431, 'tie:key;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;bass_not_on_onset']
     - [20, 1, 4, 1.0, 2, D, dom7, 6, F#2, G minor, V7, II7, 1, 0.676, '']
@@ -3091,7 +3091,7 @@ parts:
     - [25, 1, 4, 1.0, 7, G, minor, 10, A#2, G minor, i, v, 1, 0.795, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7']
     - [26, 1, 4, 1.0, 7, G, minor, 0, C3, G minor, i, v, null, 0.902, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset;bass_not_chord_tone']
   BWV 1011 fugue:
-    movement: 396
+    movement: 60
     metre: 3/8
     bars: [27, 223]
     home_key: C minor
@@ -3109,12 +3109,12 @@ parts:
       split_ambiguous_bars: 0
     motion:
       moves: 176
-      counts: {fifth_down: 35, fifth_up: 18, step_down: 14, step_up: 47, third_down: 35, third_up: 14, tritone: 13}
-      shares: {fifth_down: 0.199, fifth_up: 0.102, step_down: 0.08, step_up: 0.267, third_down: 0.199, third_up: 0.08, tritone: 0.074}
-      falling_fifth_share: 0.199
+      counts: {fifth_down: 34, fifth_up: 19, step_down: 14, step_up: 47, third_down: 34, third_up: 14, tritone: 14}
+      shares: {fifth_down: 0.193, fifth_up: 0.108, step_down: 0.08, step_up: 0.267, third_down: 0.193, third_up: 0.08, tritone: 0.08}
+      falling_fifth_share: 0.193
     hold:
-      falling_fifth: {bars: 34, one: 1.0}
-      other: {bars: 162, one: 0.988}
+      falling_fifth: {bars: 33, one: 1.0}
+      other: {bars: 163, one: 0.988}
     runs:
       runs: 177
       longest:
@@ -3148,26 +3148,26 @@ parts:
     held_across_barline: {bar_lines_read: 196, chord_held_over: 22, share: 0.112}
     quality:
       spans: 200
-      count: {diminished: 27, dom7: 29, halfdim7: 24, major: 40, major7: 10, minor: 52, minor7: 18}
-      time_share: {diminished: 0.131, dom7: 0.145, halfdim7: 0.123, major: 0.201, major7: 0.051, minor: 0.257, minor7: 0.092}
+      count: {diminished: 26, dom7: 32, halfdim7: 23, major: 38, major7: 10, minor: 55, minor7: 16}
+      time_share: {diminished: 0.126, dom7: 0.16, halfdim7: 0.118, major: 0.191, major7: 0.051, minor: 0.273, minor7: 0.082}
       seventh_time_share: 0.411
       dim7_spans: 0
       weak_root_seventh_spans: 6
       weak_root_seventh_time_share: 0.031
     applied:
       home:
-        classes: {applied_chromatic: 21, chromatic_major_unresolved: 1, chromatic_unresolved: 15, diatonic_resolution: 12, to_tonic: 11}
-        applied_target_degrees: {V: 8, IV: 7, VII: 6}
-        applied_by_family: {dominant_type: 10, leading_tone_type: 11}
+        classes: {applied_chromatic: 20, chromatic_major_unresolved: 1, chromatic_unresolved: 16, diatonic_resolution: 12, to_tonic: 13}
+        applied_target_degrees: {V: 8, IV: 7, VII: 5}
+        applied_by_family: {dominant_type: 10, leading_tone_type: 10}
       local:
-        classes: {applied_chromatic: 9, chromatic_unresolved: 15, diatonic_resolution: 16, to_tonic: 19}
-        applied_target_degrees: {IV: 4, VII: 2, V: 2, II: 1}
-        applied_by_family: {dominant_type: 7, leading_tone_type: 2}
+        classes: {applied_chromatic: 8, chromatic_unresolved: 16, diatonic_resolution: 13, to_tonic: 24}
+        applied_target_degrees: {VII: 5, IV: 2, II: 1}
+        applied_by_family: {dominant_type: 7, leading_tone_type: 1}
     degrees:
-      root_degree_time_share: {I: 0.191, V: 0.167, IV: 0.133, II: 0.094, III: 0.087, '#VII': 0.077, VII: 0.077, VI: 0.046, '#III': 0.046, '#IV': 0.037,
+      root_degree_time_share: {I: 0.196, V: 0.167, IV: 0.133, II: 0.089, III: 0.087, '#VII': 0.077, VII: 0.077, VI: 0.046, '#III': 0.046, '#IV': 0.037,
         '#VI': 0.031, bII: 0.015}
-      label_count_top: {i: 23, III: 14, iv: 12, V: 11, v: 10, I7: 8, VII7: 8, iih7: 7, '#viio': 7, iio: 6, iv7: 6, IV7: 6}
-      chord_time_diatonic_share: {diatonic_to_home: 0.685, diatonic_to_tkeyarea: 0.739}
+      label_count_top: {i: 24, III: 14, iv: 12, v: 11, V: 10, I7: 8, iih7: 7, VII7: 7, V7: 7, iio: 6, iv7: 6, '#viio': 6}
+      chord_time_diatonic_share: {diatonic_to_home: 0.68, diatonic_to_tkeyarea: 0.748}
     pedals:
       stretches:
       - pitch: D#3
@@ -3176,7 +3176,7 @@ parts:
         at: 0.036
         kind: bass
         pedal_degree_home: III
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: III
         chords: [iio, i]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.5
@@ -3186,7 +3186,7 @@ parts:
         at: 0.36
         kind: bass
         pedal_degree_home: III
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: III
         chords: [i7, IV7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -3306,7 +3306,7 @@ parts:
         at: 0.584
         kind: reiterated
         pedal_degree_home: I
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: V
         chords: [i, VIM7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -3316,7 +3316,7 @@ parts:
         at: 0.584
         kind: reiterated
         pedal_degree_home: III
-        pedal_degree_tkeyarea: III
+        pedal_degree_tkeyarea: VII
         chords: [i, VIM7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -3326,8 +3326,8 @@ parts:
         at: 0.589
         kind: bass
         pedal_degree_home: VI
-        pedal_degree_tkeyarea: VI
-        chords: [VIM7, VII7]
+        pedal_degree_tkeyarea: III
+        chords: [VIM7, vii7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
       - pitch: F3
@@ -3406,8 +3406,8 @@ parts:
         at: 0.731
         kind: bass
         pedal_degree_home: V
-        pedal_degree_tkeyarea: I
-        chords: [v7, i, V7, i]
+        pedal_degree_tkeyarea: V
+        chords: [V7, i, V7, i]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
       - pitch: C2
@@ -3424,19 +3424,16 @@ parts:
       mean_chords_per_bar_inside_pedals: 1.0
       mean_chords_per_bar_outside_pedals: 1.014
     tharmony_crosscheck:
-      tharmony_spans: 45
-      root_agree: 17
-      root_and_quality_agree: 7
+      tharmony_spans: 38
+      root_agree: 15
+      root_and_quality_agree: 5
       root_disagreements:
       - {bar: 42, tharmony: 'C:dom7', reader: 'G:minor'}
       - {bar: 42, tharmony: 'A#:major7', reader: 'G:minor'}
-      - {bar: 42, tharmony: 'D:dom7', reader: 'G:minor'}
       - {bar: 54, tharmony: 'F:dom7', reader: 'C:minor'}
       - {bar: 54, tharmony: 'D#:major7', reader: 'C:minor'}
-      - {bar: 54, tharmony: 'G:dom7', reader: 'C:minor'}
       - {bar: 62, tharmony: 'C:dom7', reader: 'G:minor'}
       - {bar: 62, tharmony: 'A#:major7', reader: 'G:minor'}
-      - {bar: 62, tharmony: 'D:dom7', reader: 'G:minor'}
       - {bar: 75, tharmony: 'G#:major', reader: 'D#:major'}
       - {bar: 78, tharmony: 'G:minor7', reader: 'D#:major'}
       - {bar: 87, tharmony: 'C:major', reader: 'G:major'}
@@ -3451,22 +3448,20 @@ parts:
       - {bar: 156, tharmony: 'C:major', reader: 'F:minor'}
       - {bar: 156, tharmony: 'G:major', reader: 'F:minor'}
       - {bar: 165, tharmony: 'C:major', reader: 'G#:major7'}
-      - {bar: 171, tharmony: 'G:dom7', reader: 'C:minor'}
       - {bar: 182, tharmony: 'D#:major7', reader: 'C:minor'}
       - {bar: 195, tharmony: 'G:major', reader: 'C:minor'}
-      - {bar: 209, tharmony: 'C:dom7', reader: 'F:minor'}
       - {bar: 221, tharmony: 'G:dom7', reader: 'C:major7'}
     grid_columns: [bar, beat_lo, beats, whole_notes, root_pc, root, quality, bass_pc, bass, tkeyarea_key, degree_tkeyarea, degree_home, inversion,
       score, flags]
     grid:
     - [27, 1, 3, 0.375, 7, G, minor, 7, G2, G minor, i, v, 0, 0.667, 'tie:key;rivals:G:major|G:minor;decoration_not_chord_tone:D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7']
     - [28, 1, 3, 0.375, 2, D, halfdim7, 0, C3, G minor, vh7, iih7, 3, 0.75, 'decoration_not_chord_tone:C#:major7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
-    - [29, 1, 3, 0.375, 3, D#, major, 3, D#3, G major, bVI, III, 0, 0.604, 'tie:bass_root;rivals:C:minor|D#:major;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
+    - [29, 1, 3, 0.375, 3, D#, major, 3, D#3, G minor, VI, III, 0, 0.604, 'tie:bass_root;rivals:C:minor|D#:major;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
     - [30, 1, 3, 0.375, 11, B, halfdim7, 9, A2, C minor, '#viih7', '#viih7', 3, 0.75, 'decoration_not_chord_tone:D:minor7|D:dim7|F:dom7|F:halfdim7|F:dim7|F:major7|G#:dim7|A#:major7|B:dim7;bass_not_on_onset']
     - [31, 1, 3, 0.375, 0, C, minor, 0, C3, C minor, i, i, 0, 0.604, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7']
     - [32, 1, 3, 0.375, 2, D, diminished, 2, D3, C minor, iio, iio, 0, 0.781, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
     - [33, 1, 3, 0.375, 7, G, major, 7, G2, C minor, V, V, 0, 0.658, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
-    - [34, 1, 3, 0.375, 2, D, diminished, 3, D#3, D# major, viio, iio, null, 0.667, 'tie:template_order;rivals:D:minor|D:diminished|A#:major|B:diminished;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;pedal:D#3;bass_not_chord_tone']
+    - [34, 1, 3, 0.375, 2, D, diminished, 3, D#3, C minor, iio, iio, null, 0.667, 'tie:template_order;rivals:D:minor|D:diminished|A#:major|B:diminished;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;pedal:D#3;bass_not_chord_tone']
     - [35, 1, 3, 0.375, 0, C, minor, 3, D#3, G minor, iv, i, 1, 0.77, 'decoration_not_chord_tone:C:minor7|D#:dom7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7|G#:major7|A:halfdim7;pedal:D#3']
     - [36, 1, 3, 0.375, 9, A, halfdim7, 7, G3, G minor, iih7, '#vih7', 3, 0.75, 'decoration_not_chord_tone:C:minor7|C:dim7|D#:dom7|D#:halfdim7|D#:dim7|D#:major7|F#:dim7|G#:major7|A:dim7;bass_not_on_onset']
     - [37, 1, 3, 0.375, 10, A#, major, 10, A#3, G minor, III, VII, 0, 0.604, 'tie:bass_root;rivals:G:minor|A#:major;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7']
@@ -3474,7 +3469,7 @@ parts:
     - [39, 1, 3, 0.375, 7, G, minor, 7, G3, G minor, i, v, 0, 0.604, 'tie:key;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
     - [40, 1, 3, 0.375, 9, A, halfdim7, 7, G3, G minor, iih7, '#vih7', 3, 0.77, 'decoration_not_chord_tone:C:dim7|D#:dim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [41, 1, 3, 0.375, 6, F#, diminished, 6, F#3, G minor, '#viio', '#ivo', 0, 0.557, 'tie:bass_root;rivals:D:major|D#:minor|C:diminished|F#:diminished;decoration_not_chord_tone:C:halfdim7|C:dim7|D:dom7|D:major7|D#:minor7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7|B:minor7|B:major7']
-    - [42, 1, 3, 0.375, 7, G, minor, 2, D3, G minor, i, v, 2, 0.759, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
+    - [42, 1, 3, 0.375, 7, G, minor, 2, D3, G minor, i, v, 2, 0.626, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
     - [43, 1, 3, 0.375, 7, G, minor7, 2, D3, G minor, i7, v7, 2, 0.885, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|E:halfdim7|A#:dom7|A#:major7;weak_root_seventh;bass_not_on_onset']
     - [44, 1, 3, 0.375, 0, C, dom7, 4, E3, G minor, IV7, I7, 1, 0.885, 'decoration_not_chord_tone:C:major7|A:minor7']
     - [45, 1, 3, 0.375, 5, F, minor7, 0, C3, C minor, iv7, iv7, 2, 0.885, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7;weak_root_seventh;bass_not_on_onset']
@@ -3486,15 +3481,15 @@ parts:
     - [51, 1, 3, 0.375, 0, C, minor, 0, C2, C minor, i, i, 0, 0.604, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [52, 1, 3, 0.375, 2, D, diminished, 2, D2, C minor, iio, iio, 0, 0.77, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G#:dim7|A#:major7|B:halfdim7|B:dim7']
     - [53, 1, 3, 0.375, 11, B, diminished, 11, B2, C minor, '#viio', '#viio', 0, 0.77, 'decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:halfdim7|B:dim7']
-    - [54, 1, 3, 0.375, 0, C, minor, 7, G2, G minor, iv, i, 2, 0.759, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
-    - [55, 1, 3, 0.375, 5, F, dom7, 0, C3, G minor, VII7, IV7, 2, 0.578, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [56, 1, 3, 0.375, 9, A, halfdim7, 5, F3, G minor, iih7, '#vih7', null, 0.448, 'tie:key;rivals:A:dom7|A:minor7|A:halfdim7;bass_not_on_onset;bass_not_chord_tone']
+    - [54, 1, 3, 0.375, 0, C, minor, 7, G2, C minor, i, i, 2, 0.626, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
+    - [55, 1, 3, 0.375, 5, F, dom7, 0, C3, C minor, IV7, IV7, 2, 0.578, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
+    - [56, 1, 3, 0.375, 9, A, dom7, 5, F3, C minor, '#VI7', '#VI7', null, 0.448, 'tie:template_order;rivals:A:dom7|A:minor7|A:halfdim7;bass_not_on_onset;bass_not_chord_tone']
     - [57, 1, 3, 0.375, 10, A#, major, 10, A#2, G minor, III, VII, 0, 0.604, 'tie:bass_root;rivals:G:minor|A#:major;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7;bass_not_on_onset']
     - [58, 1, 3, 0.375, 6, F#, halfdim7, 0, C3, G minor, '#viih7', '#ivh7', 2, 0.672, 'decoration_not_chord_tone:C:dom7|C:halfdim7|C:dim7|C:major7|D#:dim7|F:major7|F#:dim7|A:minor7|A:dim7']
     - [59, 1, 3, 0.375, 7, G, minor, 7, G2, G minor, i, v, 0, 0.604, 'tie:key;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;bass_not_on_onset']
     - [60, 1, 3, 0.375, 9, A, diminished, 9, A2, G minor, iio, '#vio', 0, 0.77, 'decoration_not_chord_tone:C:dim7|D#:dim7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7']
     - [61, 1, 3, 0.375, 6, F#, diminished, 6, F#3, G minor, '#viio', '#ivo', 0, 0.77, 'decoration_not_chord_tone:C:dim7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7']
-    - [62, 1, 3, 0.375, 7, G, minor, 2, D3, G minor, i, v, 2, 0.759, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
+    - [62, 1, 3, 0.375, 7, G, minor, 2, D3, G minor, i, v, 2, 0.626, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7;bass_not_on_onset']
     - [63, 1, 3, 0.375, 7, G, minor, 7, G2, G minor, i, v, 0, 0.802, 'decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7']
     - [64, 1, 3, 0.375, 0, C, minor, 0, C3, G minor, iv, i, 0, 0.672, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dom7|D#:dim7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [65, 1, 3, 0.375, 5, F, minor, 5, F3, G minor, vii, iv, 0, 0.672, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dom7|G#:dim7|B:dim7;bass_not_on_onset']
@@ -3502,17 +3497,17 @@ parts:
     - [67, 1, 3, 0.375, 3, D#, major, 3, D#3, D# major, I, III, 0, 0.672, 'decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:dim7|A:halfdim7|A#:dim7;bass_not_on_onset']
     - [68, 1, 3, 0.375, 8, G#, major, 3, D#3, D# major, IV, VI, 2, 0.607, 'tie:bass_in_chord;rivals:F:minor|G#:major;decoration_not_chord_tone:C:minor7|C#:major7|D:halfdim7|F:minor7|G#:dom7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [69, 1, 3, 0.375, 5, F, minor, 0, C3, D# major, ii, iv, 2, 0.607, 'tie:bass_in_chord;rivals:D:diminished|F:minor;decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
-    - [70, 1, 3, 0.375, 2, D, minor, 9, A2, C minor, ii, ii, 2, 0.607, 'tie:bass_in_chord;rivals:A#:major|D:minor;decoration_not_chord_tone:D:minor7|F:dom7|F:major7|G:minor7|A#:dom7|A#:major7|B:halfdim7;bass_not_on_onset']
+    - [70, 1, 3, 0.375, 2, D, minor, 9, A2, D# major, vii, ii, 2, 0.607, 'tie:bass_in_chord;rivals:A#:major|D:minor;decoration_not_chord_tone:D:minor7|F:dom7|F:major7|G:minor7|A#:dom7|A#:major7|B:halfdim7;bass_not_on_onset']
     - [71, 1, 3, 0.375, 0, C, minor7, 10, A#2, D# major, vi7, i7, 3, 0.668, 'tie:key;rivals:C:minor7|C:halfdim7;decoration_not_chord_tone:D#:dom7|D#:minor7|D#:major7|B:major7;bass_not_on_onset']
     - [72, 1, 3, 0.375, 0, C, minor, 3, D#3, D# major, vi, i, 1, 0.77, 'tie:template_order;rivals:C:minor|F:minor|G#:major;decoration_not_chord_tone:C:minor7|C#:major7|D:minor7|D:halfdim7|F:minor7|F:major7|G#:dom7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [73, 1, 3, 0.375, 0, C, dom7, 7, G3, D# major, VI7, I7, 2, 0.664, 'decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
-    - [74, 1, 3, 0.375, 5, F, minor, 0, C3, C minor, iv, iv, 2, 0.77, 'tie:template_order;rivals:D:diminished|F:minor|G#:major;decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
-    - [75, 1, 3, 0.375, 3, D#, major, 3, D#3, C minor, III, III, 0, 0.514, 'tie:bass_root;rivals:C:minor|D#:major|F:minor7|F:halfdim7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
+    - [74, 1, 3, 0.375, 5, F, minor, 0, C3, D# major, ii, iv, 2, 0.77, 'tie:template_order;rivals:D:diminished|F:minor|G#:major;decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
+    - [75, 1, 3, 0.375, 3, D#, major, 3, D#3, D# major, I, III, 0, 0.514, 'tie:bass_root;rivals:C:minor|D#:major|F:minor7|F:halfdim7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
     - [76, 1, 3, 0.375, 5, F, minor, 5, F3, D# major, ii, iv, 0, 0.781, 'decoration_not_chord_tone:C#:major7|D:minor7|D:halfdim7|F:dom7|F:minor7|F:major7']
     - [77, 1, 3, 0.375, 3, D#, major7, 10, A#2, D# major, IM7, IIIM7, 2, 0.504, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [78, 1, 3, 0.375, 3, D#, major, 10, A#2, A# major, IV, III, 2, 0.774, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;bass_not_on_onset']
-    - [79, 1, 3, 0.375, 3, D#, major, 3, D#2, A# major, IV, III, 0, 0.955, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
-    - [80, 1, 3, 0.375, 4, E, halfdim7, 2, D3, A# major, '#ivh7', '#iiih7', 3, 0.75, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:dim7|G:minor7|G:dim7|A#:dom7|A#:halfdim7|A#:dim7|A#:major7;bass_not_on_onset']
+    - [78, 1, 3, 0.375, 3, D#, major, 10, A#2, D# major, I, III, 2, 0.674, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;bass_not_on_onset']
+    - [79, 1, 3, 0.375, 3, D#, major, 3, D#2, D# major, I, III, 0, 0.955, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
+    - [80, 1, 3, 0.375, 4, E, halfdim7, 2, D3, D# major, biih7, '#iiih7', 3, 0.75, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:dim7|G:minor7|G:dim7|A#:dom7|A#:halfdim7|A#:dim7|A#:major7;bass_not_on_onset']
     - [81, 1, 3, 0.375, 10, A#, dom7, 5, F3, D# major, V7, VII7, 2, 0.664, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7']
     - [82, 1, 3, 0.375, 5, F, minor7, 3, D#3, D# major, ii7, iv7, 3, 0.75, 'tie:key;rivals:F:dom7|F:minor7;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|C#:major7|D:minor7|D:halfdim7|D#:dim7|F:major7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [83, 1, 3, 0.375, 0, C, dom7, 7, G3, C minor, I7, I7, 2, 0.664, 'decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
@@ -3523,16 +3518,16 @@ parts:
     - [88, 1, 3, 0.375, 2, D, halfdim7, 8, G#3, C minor, iih7, iih7, 2, 0.672, 'decoration_not_chord_tone:C#:major7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7']
     - [89, 1, 3, 0.375, 3, D#, major, 3, D#3, C minor, III, III, 0, 0.514, 'tie:bass_root;rivals:C:minor|D#:major|F:minor7|F:halfdim7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [90, 1, 3, 0.375, 7, G, dom7, 5, F3, C minor, V7, V7, 3, 0.627, 'tie:key;rivals:B:halfdim7|G:dom7;decoration_not_chord_tone:D:minor7|D:dim7|F:dom7|F:halfdim7|F:dim7|F:major7|G#:dim7|A#:major7|B:dim7']
-    - [91, 1, 3, 0.375, 5, F, dom7, 0, C3, F major, I7, IV7, 2, 0.664, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [92, 1, 3, 0.375, 11, B, diminished, 11, B2, F major, '#ivo', '#viio', 0, 0.77, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|E:minor7|F:dim7|G:minor7|G:major7|G#:halfdim7|G#:dim7|A#:dom7|A#:major7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
+    - [91, 1, 3, 0.375, 5, F, dom7, 0, C3, C minor, IV7, IV7, 2, 0.664, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
+    - [92, 1, 3, 0.375, 11, B, diminished, 11, B2, C minor, '#viio', '#viio', 0, 0.77, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|E:minor7|F:dim7|G:minor7|G:major7|G#:halfdim7|G#:dim7|A#:dom7|A#:major7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [93, 1, 3, 0.375, 11, B, diminished, 5, F2, C minor, '#viio', '#viio', 2, 0.721, 'tie:bass_in_chord;rivals:G:major|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:halfdim7|B:dim7;bass_not_on_onset']
-    - [94, 1, 3, 0.375, 0, C, minor, 3, D#2, F major, v, i, 1, 0.77, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7']
-    - [95, 1, 3, 0.375, 5, F, major, 9, A2, F major, I, IV, 1, 0.77, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7']
+    - [94, 1, 3, 0.375, 0, C, minor, 3, D#2, C minor, i, i, 1, 0.77, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7']
+    - [95, 1, 3, 0.375, 5, F, major, 9, A2, C minor, IV, IV, 1, 0.77, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7']
     - [96, 1, 3, 0.375, 10, A#, dom7, 2, D3, C minor, VII7, VII7, 1, 0.885, 'decoration_not_chord_tone:G:minor7|A#:major7']
-    - [97, 1, 3, 0.375, 7, G, minor7, 2, D3, D# major, iii7, v7, 2, 0.627, 'tie:key;rivals:G:dom7|G:minor7;weak_root_seventh;bass_not_on_onset']
-    - [98, 1, 3, 0.375, 0, C, minor7, 3, D#3, D# major, vi7, i7, 1, 1.0, 'decoration_not_chord_tone:C:major7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|G#:major7|A:minor7|A:halfdim7|A#:dim7;weak_root_seventh;pedal:D#3']
-    - [99, 1, 3, 0.375, 5, F, dom7, 3, D#3, D# major, II7, IV7, 3, 0.75, 'decoration_not_chord_tone:C:dim7|D:minor7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:halfdim7|A:dim7|A#:major7|B:halfdim7;pedal:D#3']
-    - [100, 1, 3, 0.375, 10, A#, dom7, 2, D3, D# major, V7, VII7, 1, 0.75, 'decoration_not_chord_tone:D:halfdim7|D:dim7|D#:major7|E:halfdim7|F:dim7|G:minor7|G#:halfdim7|G#:dim7|A#:major7|B:dim7']
+    - [97, 1, 3, 0.375, 7, G, dom7, 2, D3, C minor, V7, V7, 2, 0.627, 'tie:template_order;rivals:G:dom7|G:minor7;bass_not_on_onset']
+    - [98, 1, 3, 0.375, 0, C, minor7, 3, D#3, C minor, i7, i7, 1, 1.0, 'decoration_not_chord_tone:C:major7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|G#:major7|A:minor7|A:halfdim7|A#:dim7;weak_root_seventh;pedal:D#3']
+    - [99, 1, 3, 0.375, 5, F, dom7, 3, D#3, C minor, IV7, IV7, 3, 0.75, 'decoration_not_chord_tone:C:dim7|D:minor7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:halfdim7|A:dim7|A#:major7|B:halfdim7;pedal:D#3']
+    - [100, 1, 3, 0.375, 10, A#, dom7, 2, D3, C minor, VII7, VII7, 1, 0.75, 'decoration_not_chord_tone:D:halfdim7|D:dim7|D#:major7|E:halfdim7|F:dim7|G:minor7|G#:halfdim7|G#:dim7|A#:major7|B:dim7']
     - [101, 1, 3, 0.375, 3, D#, major, 3, D#3, G minor, VI, III, 0, 0.77, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7']
     - [102, 1, 3, 0.375, 9, A, halfdim7, 7, G2, G minor, iih7, '#vih7', 3, 0.75, 'decoration_not_chord_tone:C:minor7|C:dim7|D#:dom7|D#:halfdim7|D#:dim7|D#:major7|F#:dim7|G#:major7|A:dim7;bass_not_on_onset']
     - [103, 1, 3, 0.375, 10, A#, major, 10, A#2, G minor, III, VII, 0, 0.604, 'tie:bass_root;rivals:G:minor|A#:major;decoration_not_chord_tone:D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7']
@@ -3540,16 +3535,16 @@ parts:
     - [105, 1, 3, 0.375, 7, G, minor, 7, G2, G minor, i, v, 0, 0.604, 'tie:key;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
     - [106, 1, 3, 0.375, 6, F#, diminished, 6, F#3, G minor, '#viio', '#ivo', 0, 0.77, 'decoration_not_chord_tone:C:dim7|D:minor7|D:major7|D#:halfdim7|D#:dim7|F:dom7|F:major7|F#:minor7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7|B:minor7;bass_not_on_onset']
     - [107, 1, 3, 0.375, 6, F#, diminished, 0, C3, G minor, '#viio', '#ivo', 2, 0.721, 'tie:bass_in_chord;rivals:D:major|F#:diminished;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
-    - [108, 1, 2, 0.25, 7, G, minor, 10, A#2, D major, iv, v, 1, 0.841, 'decoration_not_chord_tone:C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
-    - [108, 3, 1, 0.125, 2, D, major, 2, D3, D major, I, II, 0, 0.667, 'tie:bass_root;rivals:D:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7|B:minor7']
-    - [109, 1, 3, 0.375, 7, G, major, 7, G2, D major, IV, V, 0, 0.667, 'tie:key;rivals:G:major|G:minor;decoration_not_chord_tone:D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7']
-    - [110, 1, 3, 0.375, 2, D, major, 9, A2, G minor, V, II, 2, 0.55, 'tie:template_order;rivals:D:major|D:minor|G:minor|A#:major;decoration_not_chord_tone:D:dom7|D:minor7|D:major7|D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7|B:minor7|B:halfdim7;bass_not_on_onset']
+    - [108, 1, 2, 0.25, 7, G, minor, 10, A#2, G minor, i, v, 1, 0.841, 'decoration_not_chord_tone:C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
+    - [108, 3, 1, 0.125, 2, D, major, 2, D3, G minor, V, II, 0, 0.667, 'tie:bass_root;rivals:D:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7|B:minor7']
+    - [109, 1, 3, 0.375, 7, G, minor, 7, G2, G minor, i, v, 0, 0.667, 'tie:key;rivals:G:major|G:minor;decoration_not_chord_tone:D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7']
+    - [110, 1, 3, 0.375, 2, D, dom7, 9, A2, G minor, V7, II7, 2, 0.679, 'tie:template_order;rivals:D:dom7|D:minor7;decoration_not_chord_tone:D:major7|D#:major7|E:halfdim7|G:minor7|A#:dom7|A#:major7|B:minor7|B:halfdim7;bass_not_on_onset']
     - [111, 1, 3, 0.375, 7, G, minor7, 10, A#2, G minor, i7, v7, 1, 0.885, 'decoration_not_chord_tone:C#:dim7|D#:major7|E:halfdim7|E:dim7|G:dim7|A#:dom7|A#:dim7|A#:major7']
-    - [112, 1, 3, 0.375, 0, C, dom7, 7, G2, D minor, VII7, I7, 2, 0.885, 'decoration_not_chord_tone:C#:dim7|E:halfdim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7;bass_not_on_onset']
-    - [113, 1, 3, 0.375, 5, F, minor7, 8, G#2, A# major, v7, iv7, 1, 0.885, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7']
-    - [114, 1, 3, 0.375, 11, B, diminished, 11, B2, C minor, '#viio', '#viio', 0, 0.606, 'tie:key;rivals:G:major|G#:diminished|B:minor|B:diminished|G#:minor|B:major;decoration_not_chord_tone:D:dim7|E:minor7|E:major7|F:halfdim7|F:dim7|G:dom7|G:major7|G#:minor7|G#:halfdim7|G#:dim7|B:dom7|B:minor7|B:halfdim7|B:dim7|B:major7']
+    - [112, 1, 3, 0.375, 0, C, dom7, 7, G2, G minor, IV7, I7, 2, 0.885, 'decoration_not_chord_tone:C#:dim7|E:halfdim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7;bass_not_on_onset']
+    - [113, 1, 3, 0.375, 5, F, minor7, 8, G#2, G minor, vii7, iv7, 1, 0.885, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7']
+    - [114, 1, 3, 0.375, 11, B, minor, 11, B2, G minor, '#iii', '#vii', 0, 0.541, 'tie:template_order;rivals:G:major|G#:diminished|B:minor|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|E:major7|F:halfdim7|F:dim7|G:dom7|G:major7|G#:minor7|G#:halfdim7|G#:dim7|B:dom7|B:minor7|B:halfdim7|B:dim7|B:major7']
     - [115, 1, 3, 0.375, 5, F, minor, 5, F3, C minor, iv, iv, 0, 0.514, 'tie:template_order;rivals:C#:major|D:diminished|F:minor|F:diminished;decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7']
-    - [116, 1, 3, 0.375, 7, G, dom7, 5, F3, B minor, VI7, V7, 3, 0.885, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
+    - [116, 1, 3, 0.375, 7, G, dom7, 5, F3, C minor, V7, V7, 3, 0.885, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [117, 1, 3, 0.375, 3, D#, major7, 2, D3, C minor, IIIM7, IIIM7, 3, 0.627, 'decoration_not_chord_tone:C:minor7|D#:dom7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [118, 1, 3, 0.375, 11, B, major, 11, B2, C minor, '#VII', '#VII', 0, 0.404, 'tie:bass_root;rivals:G#:minor|B:major|C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|E:major7|F:minor7|F:halfdim7|F#:dim7|G#:dom7|G#:minor7|G#:major7|A:halfdim7|A:dim7|B:dom7|B:major7;bass_not_on_onset']
     - [119, 1, 3, 0.375, 2, D, halfdim7, 0, C3, C minor, iih7, iih7, 3, 0.578, 'tie:score;rivals:D:minor7|D:halfdim7|F:dom7|F:minor7;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7']
@@ -3559,7 +3554,7 @@ parts:
     - [123, 1, 3, 0.375, 1, C#, major, 8, G#2, F minor, VI, bII, 2, 0.514, 'tie:template_order;rivals:C#:major|D:diminished|F:minor|F:diminished;decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7']
     - [124, 1, 3, 0.375, 4, E, minor7, 2, D2, F minor, '#vii7', '#iii7', 3, 0.627, 'tie:template_order;rivals:E:minor7|E:halfdim7|G:dom7|G:minor7;decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|D#:major7|E:dim7|G:dim7|G:major7|A:minor7|A#:dim7;weak_root_seventh;bass_not_on_onset']
     - [125, 1, 3, 0.375, 4, E, diminished, 4, E2, F minor, '#viio', '#iiio', 0, 0.77, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7']
-    - [126, 1, 3, 0.375, 10, A#, dom7, 7, G2, G minor, III7, VII7, null, 0.541, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [126, 1, 3, 0.375, 10, A#, dom7, 7, G2, F minor, IV7, VII7, null, 0.541, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [127, 1, 3, 0.375, 4, E, diminished, 4, E3, F minor, '#viio', '#iiio', 0, 0.77, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7']
     - [128, 1, 3, 0.375, 1, C#, major, 4, E3, F minor, VI, bII, null, 0.437, 'tie:template_order;rivals:C#:major|D:diminished|F:minor|F:diminished;decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [129, 1, 3, 0.375, 10, A#, minor7, 8, G#3, F minor, iv7, vii7, 3, 0.541, 'tie:template_order;rivals:A#:minor7|A#:halfdim7;decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7|G#:dom7|G#:major7']
@@ -3574,10 +3569,10 @@ parts:
     - [138, 1, 3, 0.375, 2, D, diminished, 2, D3, F minor, '#vio', iio, 0, 1.0, 'decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
     - [139, 1, 3, 0.375, 10, A#, dom7, 10, A#2, F minor, IV7, VII7, 0, 1.0, 'tie:bass_in_chord;rivals:D:diminished|A#:dom7;decoration_not_chord_tone:D:halfdim7|D:dim7|F:dim7|G#:dim7|B:dim7;pedal:A#2']
     - [140, 1, 3, 0.375, 0, C, dom7, 10, A#2, F minor, V7, I7, 3, 0.578, 'tie:template_order;rivals:C:dom7|C:minor7;decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;pedal:A#2']
-    - [141, 1, 3, 0.375, 3, D#, major, 3, D#3, C minor, III, III, 0, 0.404, 'tie:bass_root;rivals:C:minor|D#:major|G:dom7|G:minor7|G:halfdim7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7;bass_not_on_onset']
-    - [142, 1, 3, 0.375, 0, C, minor, 0, C3, C minor, i, i, 0, 1.0, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
-    - [143, 1, 3, 0.375, 8, G#, major7, 8, G#2, C minor, VIM7, VIM7, 0, 1.0, 'tie:bass_in_chord;rivals:C:minor|G#:major7;decoration_not_chord_tone:C:minor7|A:halfdim7;pedal:G#2']
-    - [144, 1, 3, 0.375, 10, A#, dom7, 8, G#2, C minor, VII7, VII7, 3, 0.578, 'tie:key;rivals:A#:dom7|A#:minor7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;pedal:G#2']
+    - [141, 1, 3, 0.375, 3, D#, major, 3, D#3, F minor, VII, III, 0, 0.404, 'tie:bass_root;rivals:C:minor|D#:major|G:dom7|G:minor7|G:halfdim7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7;bass_not_on_onset']
+    - [142, 1, 3, 0.375, 0, C, minor, 0, C3, F minor, v, i, 0, 1.0, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
+    - [143, 1, 3, 0.375, 8, G#, major7, 8, G#2, F minor, IIIM7, VIM7, 0, 1.0, 'tie:bass_in_chord;rivals:C:minor|G#:major7;decoration_not_chord_tone:C:minor7|A:halfdim7;pedal:G#2']
+    - [144, 1, 3, 0.375, 10, A#, minor7, 8, G#2, F minor, iv7, vii7, 3, 0.578, 'tie:key;rivals:A#:dom7|A#:minor7;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7;weak_root_seventh;pedal:G#2']
     - [145, 1, 3, 0.375, 7, G, dom7, 2, D3, F minor, II7, V7, 2, 0.541, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G:minor7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [146, 1, 3, 0.375, 11, B, diminished, 5, F3, D minor, '#vio', '#viio', 2, 1.0, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:dim7|B:halfdim7|B:dim7']
     - [147, 1, 3, 0.375, 7, G, major, 11, B2, D minor, IV, V, 1, 0.885, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
@@ -3587,7 +3582,7 @@ parts:
     - [151, 1, 3, 0.375, 3, D#, major, 3, D#2, C minor, III, III, 0, 0.604, 'tie:bass_root;rivals:C:minor|D#:major;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [152, 1, 3, 0.375, 11, B, halfdim7, 5, F2, C minor, '#viih7', '#viih7', 2, 0.75, 'decoration_not_chord_tone:D:minor7|D:dim7|F:dom7|F:halfdim7|F:dim7|F:major7|G#:dim7|A#:major7|B:dim7']
     - [153, 1, 3, 0.375, 0, C, minor, 0, C2, C minor, i, i, 0, 0.604, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [154, 1, 3, 0.375, 7, G, major, 2, D2, C major, V, V, 2, 0.656, 'tie:score;rivals:G:major|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:dim7|B:dim7']
+    - [154, 1, 3, 0.375, 7, G, major, 2, D2, C minor, V, V, 2, 0.656, 'tie:score;rivals:G:major|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:dim7|B:dim7']
     - [155, 1, 3, 0.375, 0, C, minor, 2, D3, C minor, i, i, null, 0.607, 'tie:key;rivals:A:diminished|C:minor;decoration_not_chord_tone:C:minor7|C:dim7|D#:dim7|F#:dim7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [156, 1, 3, 0.375, 5, F, minor, 2, D3, C minor, iv, iv, null, 0.607, 'tie:score;rivals:F:minor|G#:major7;decoration_not_chord_tone:C:dom7|C:minor7|C:major7|C#:major7|D:halfdim7|F:minor7|A:minor7|A:halfdim7;bass_not_on_onset;bass_not_chord_tone']
     - [157, 1, 3, 0.375, 5, F, dom7, 0, C3, C minor, IV7, IV7, 2, 0.541, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
@@ -3603,11 +3598,11 @@ parts:
     - [167, 1, 3, 0.375, 7, G, major, 7, G3, C minor, V, V, 0, 0.721, 'decoration_not_chord_tone:C:minor7|D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7|G#:major7|A:halfdim7']
     - [168, 1, 3, 0.375, 8, G#, diminished, 8, G#3, G major, biio, vio, 0, 0.721, 'decoration_not_chord_tone:D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7']
     - [169, 1, 3, 0.375, 11, B, minor, 6, F#3, G major, iii, '#vii', 2, 0.721, 'decoration_not_chord_tone:C:halfdim7|C:dim7|D:major7|D#:dim7|F#:dim7|G:major7|G#:halfdim7|A:dim7|B:minor7']
-    - [170, 1, 3, 0.375, 7, G, major, 7, G3, G major, I, V, 0, 0.721, 'decoration_not_chord_tone:C:minor7|D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7|G#:major7|A:halfdim7']
-    - [171, 1, 3, 0.375, 7, G, minor7, 7, G2, G minor, i7, v7, 0, 0.716, 'tie:key;rivals:G:dom7|G:minor7;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;pedal:G2']
-    - [172, 1, 3, 0.375, 0, C, minor, 7, G2, G minor, iv, i, 2, 0.901, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;pedal:G2']
-    - [173, 1, 3, 0.375, 7, G, dom7, 7, G2, G minor, I7, V7, 0, 0.931, 'decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:major7|G#:halfdim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
-    - [174, 1, 3, 0.375, 0, C, minor, 7, G2, C minor, i, i, 2, 0.901, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;pedal:G2']
+    - [170, 1, 3, 0.375, 7, G, major, 7, G3, C minor, V, V, 0, 0.721, 'decoration_not_chord_tone:C:minor7|D#:major7|E:minor7|E:halfdim7|G:dom7|G:minor7|G:major7|G#:major7|A:halfdim7']
+    - [171, 1, 3, 0.375, 7, G, dom7, 7, G2, C minor, V7, V7, 0, 0.679, 'tie:template_order;rivals:G:dom7|G:minor7;decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7;pedal:G2']
+    - [172, 1, 3, 0.375, 0, C, minor, 7, G2, C minor, i, i, 2, 0.877, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;pedal:G2']
+    - [173, 1, 3, 0.375, 7, G, dom7, 7, G2, C minor, V7, V7, 0, 0.914, 'decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:major7|G#:halfdim7|G#:dim7|B:halfdim7|B:dim7;pedal:G2']
+    - [174, 1, 3, 0.375, 0, C, minor, 7, G2, C minor, i, i, 2, 0.877, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;pedal:G2']
     - [175, 1, 3, 0.375, 7, G, major, 2, D3, C minor, V, V, 2, 0.891, 'decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:halfdim7|B:dim7']
     - [176, 1, 3, 0.375, 2, D, halfdim7, 0, C3, C minor, iih7, iih7, 3, 0.75, 'decoration_not_chord_tone:C#:major7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:halfdim7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
     - [177, 1, 3, 0.375, 3, D#, major, 3, D#3, C minor, III, III, 0, 0.604, 'tie:bass_root;rivals:C:minor|D#:major;decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
@@ -3615,7 +3610,7 @@ parts:
     - [179, 1, 3, 0.375, 0, C, minor, 0, C3, C minor, i, i, 0, 0.604, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7']
     - [180, 1, 3, 0.375, 2, D, diminished, 2, D3, C minor, iio, iio, 0, 0.77, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G#:dim7|A#:major7|B:halfdim7|B:dim7']
     - [181, 1, 3, 0.375, 0, C, major7, 7, G3, C minor, IM7, IM7, 2, 0.627, 'decoration_not_chord_tone:C:dom7|C:minor7|C:dim7|D:minor7|D#:dim7|F:dom7|F:major7|F#:halfdim7|F#:dim7|G#:major7|A:minor7|A:halfdim7|A:dim7;bass_not_on_onset']
-    - [182, 1, 3, 0.375, 0, C, minor, 7, G3, C minor, i, i, 2, 0.774, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
+    - [182, 1, 3, 0.375, 0, C, minor, 7, G3, C minor, i, i, 2, 0.674, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
     - [183, 1, 3, 0.375, 5, F, minor, 5, F3, C minor, iv, iv, 0, 0.77, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7|G#:dom7|G#:major7;bass_not_on_onset']
     - [184, 1, 3, 0.375, 4, E, diminished, 4, E3, C minor, '#iiio', '#iiio', 0, 0.557, 'tie:bass_root;rivals:C:major|C#:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:major7|C#:minor7|C#:dim7|E:halfdim7|E:dim7|G:dim7|A:minor7|A:major7|A#:halfdim7|A#:dim7']
     - [185, 1, 3, 0.375, 5, F, minor7, 0, C3, C minor, iv7, iv7, 2, 0.77, 'decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7;bass_not_on_onset']
@@ -3629,8 +3624,8 @@ parts:
     - [193, 1, 1, 0.125, 0, C, diminished, 0, C3, C minor, io, io, 0, 0.667, 'tie:bass_root;rivals:C:diminished|F#:diminished;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [193, 2, 1, 0.125, 0, C, minor, 7, G2, C minor, i, i, 2, 0.667, 'tie:key;rivals:C:major|C:minor;decoration_not_chord_tone:C:dom7|C:minor7|C:major7|G#:major7|A:minor7|A:halfdim7']
     - [193, 3, 1, 0.125, 6, F#, minor, 6, F#3, C minor, '#iv', '#iv', 0, 0.667, 'tie:template_order;rivals:D:major|D#:diminished|F#:minor|F#:diminished;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7']
-    - [194, 1, 3, 0.375, 2, D, minor7, 11, B3, C major, ii7, ii7, null, 0.421, 'tie:key;rivals:C:minor|C:diminished|G#:major|A:diminished|D:dom7|D:minor7|D:halfdim7;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [195, 1, 3, 0.375, 7, G, major, 7, G2, C major, V, V, 0, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
+    - [194, 1, 3, 0.375, 0, C, minor, 11, B3, C minor, i, i, null, 0.439, 'tie:template_order;rivals:C:minor|C:diminished|G#:major|A:diminished|D:dom7|D:minor7|D:halfdim7;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [195, 1, 3, 0.375, 7, G, major, 7, G2, C minor, V, V, 0, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [196, 1, 3, 0.375, 5, F, major, 5, F2, C minor, IV, IV, 0, 0.811, 'decoration_not_chord_tone:D:minor7|F:dom7|F:major7|A#:major7|B:halfdim7']
     - [197, 1, 3, 0.375, 5, F, minor7, 3, D#2, C minor, iv7, iv7, 3, 0.75, 'tie:key;rivals:F:dom7|F:minor7;decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|C#:major7|D:minor7|D:halfdim7|D#:dim7|F:major7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [198, 1, 3, 0.375, 7, G, minor, 7, G2, C minor, v, v, 0, 0.604, 'tie:key;rivals:D#:major|E:diminished|G:minor|G:diminished;decoration_not_chord_tone:C:minor7|C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7']
@@ -3644,23 +3639,23 @@ parts:
     - [206, 1, 3, 0.375, 2, D, dom7, 6, F#2, C minor, II7, II7, 1, 0.77, 'decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F#:halfdim7|F#:dim7|G:major7|G#:halfdim7|A:dim7|B:minor7']
     - [207, 1, 3, 0.375, 5, F, dom7, 0, C3, C minor, IV7, IV7, 2, 0.578, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:dom7|G#:major7|A:halfdim7|A:dim7;bass_not_on_onset']
     - [208, 1, 3, 0.375, 0, C, minor, 7, G2, C minor, i, i, 2, 0.77, 'decoration_not_chord_tone:C:minor7|G#:major7|A:halfdim7;bass_not_on_onset']
-    - [209, 1, 3, 0.375, 0, C, minor7, 0, C2, C minor, i7, i7, 0, 0.716, 'tie:key;rivals:C:dom7|C:minor7;decoration_not_chord_tone:C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;pedal:C2']
-    - [210, 1, 3, 0.375, 5, F, minor, 0, C2, C minor, iv, iv, 2, 0.901, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;pedal:C2']
-    - [211, 1, 3, 0.375, 0, C, dom7, 0, C2, C minor, I7, I7, 0, 0.931, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:C2']
-    - [212, 1, 3, 0.375, 5, F, minor, 0, C2, C minor, iv, iv, 2, 0.901, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7;pedal:C2']
-    - [213, 1, 3, 0.375, 0, C, dom7, 0, C2, C minor, I7, I7, 0, 0.931, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:C2']
-    - [214, 1, 3, 0.375, 5, F, minor, 0, C2, C minor, iv, iv, 2, 0.832, 'tie:template_order;rivals:F:minor|G#:major;decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7;pedal:C2']
-    - [215, 1, 3, 0.375, 7, G, major, 2, D2, C minor, V, V, 2, 0.528, 'tie:template_order;rivals:G:major|G#:diminished|B:minor|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:halfdim7|B:dim7']
-    - [216, 1, 3, 0.375, 0, C, minor, 3, D#2, C minor, i, i, 1, 0.802, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
+    - [209, 1, 3, 0.375, 0, C, minor7, 0, C2, C minor, i7, i7, 0, 0.679, 'tie:key;rivals:C:dom7|C:minor7;decoration_not_chord_tone:C#:dim7|D#:dom7|D#:major7|E:halfdim7|E:dim7|G:minor7|G:halfdim7|G:dim7|A#:dim7;pedal:C2']
+    - [210, 1, 3, 0.375, 5, F, minor, 0, C2, C minor, iv, iv, 2, 0.877, 'decoration_not_chord_tone:C#:major7|D:halfdim7|F:minor7;pedal:C2']
+    - [211, 1, 3, 0.375, 0, C, dom7, 0, C2, F minor, V7, I7, 0, 0.914, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:C2']
+    - [212, 1, 3, 0.375, 5, F, minor, 0, C2, F minor, i, iv, 2, 0.877, 'decoration_not_chord_tone:C#:dom7|C#:major7|D:halfdim7|D:dim7|F:minor7|F:halfdim7|F:dim7|G#:dim7|A#:minor7|B:dim7;pedal:C2']
+    - [213, 1, 3, 0.375, 0, C, dom7, 0, C2, C minor, I7, I7, 0, 0.914, 'decoration_not_chord_tone:C:major7|C#:halfdim7|C#:dim7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:C2']
+    - [214, 1, 3, 0.375, 5, F, minor, 0, C2, C minor, iv, iv, 2, 0.79, 'tie:template_order;rivals:F:minor|G#:major;decoration_not_chord_tone:C#:major7|D:halfdim7|D:dim7|F:minor7|F:dim7|G#:dom7|G#:dim7|G#:major7|B:dim7;pedal:C2']
+    - [215, 1, 3, 0.375, 7, G, major, 2, D2, C minor, V, V, 2, 0.494, 'tie:template_order;rivals:G:major|G#:diminished|B:minor|B:diminished;decoration_not_chord_tone:D:dim7|E:minor7|F:dim7|G:dom7|G:major7|G#:halfdim7|G#:dim7|B:minor7|B:halfdim7|B:dim7']
+    - [216, 1, 3, 0.375, 0, C, minor, 3, D#2, C minor, i, i, 1, 0.753, 'decoration_not_chord_tone:C:minor7|D#:dom7|D#:major7|G#:major7|A:halfdim7']
     - [217, 1, 1, 0.125, 0, C, dom7, 4, E2, C minor, I7, I7, 1, 1.0, 'decoration_not_chord_tone:C:major7|F:major7|F#:halfdim7|G#:major7|A:minor7|A:halfdim7']
     - [218, 1, 3, 0.375, 2, D, minor, 5, F2, C minor, ii, ii, 1, 0.672, 'decoration_not_chord_tone:D:minor7|D:halfdim7|D:dim7|F:dim7|G#:dim7|A#:dom7|A#:major7|B:halfdim7|B:dim7']
     - [219, 1, 1, 0.125, 0, C, diminished, 6, F#2, C minor, io, io, 2, 1.0, 'decoration_not_chord_tone:C:minor7|C:halfdim7|C:dim7|D#:dim7|F:minor7|F#:dim7|G#:major7|A:halfdim7|A:dim7']
-    - [220, 1, 3, 0.375, 7, G, major, 7, G2, G major, I, V, 0, 0.721, 'tie:bass_root;rivals:C:minor|G:major;decoration_not_chord_tone:C:minor7|E:minor7|G:dom7|G:major7|G#:major7|A:halfdim7']
+    - [220, 1, 3, 0.375, 7, G, major, 7, G2, C minor, V, V, 0, 0.721, 'tie:bass_root;rivals:C:minor|G:major;decoration_not_chord_tone:C:minor7|E:minor7|G:dom7|G:major7|G#:major7|A:halfdim7']
     - [221, 1, 3, 0.375, 8, G#, minor, 11, B2, C major, bvi, vi, 1, 0.607, 'decoration_not_chord_tone:E:major7|F:halfdim7|G#:minor7;bass_not_on_onset']
     - [222, 1, 3, 0.375, 0, C, major7, 6, F#2, C major, IM7, IM7, null, 0.561, 'decoration_not_chord_tone:C:dom7|C:minor7|G#:major7|A:minor7|A:halfdim7;bass_not_on_onset;bass_not_chord_tone']
     - [223, 1, 3, 0.375, 0, C, major, 0, C2, C major, I, I, 0, 1.0, 'decoration_not_chord_tone:C:dom7|C:major7|A:minor7']
   BWV 1012:
-    movement: 403
+    movement: 67
     metre: 12/8
     bars: [1, 104]
     home_key: D major
@@ -3677,15 +3672,15 @@ parts:
       second_chord_beat: {3: 20, 4: 2}
       split_ambiguous_bars: 0
     motion:
-      moves: 94
-      counts: {fifth_down: 29, fifth_up: 12, step_down: 13, step_up: 19, third_down: 13, third_up: 6, tritone: 2}
-      shares: {fifth_down: 0.309, fifth_up: 0.128, step_down: 0.138, step_up: 0.202, third_down: 0.138, third_up: 0.064, tritone: 0.021}
-      falling_fifth_share: 0.309
+      moves: 96
+      counts: {fifth_down: 30, fifth_up: 11, step_down: 14, step_up: 19, third_down: 13, third_up: 7, tritone: 2}
+      shares: {fifth_down: 0.312, fifth_up: 0.115, step_down: 0.146, step_up: 0.198, third_down: 0.135, third_up: 0.073, tritone: 0.021}
+      falling_fifth_share: 0.312
     hold:
-      falling_fifth: {bars: 24, one: 0.875}
-      other: {bars: 79, one: 0.747}
+      falling_fifth: {bars: 25, one: 0.88}
+      other: {bars: 78, one: 0.744}
     runs:
-      runs: 95
+      runs: 97
       longest:
       - bar_lo: 19
         beat_lo: 1
@@ -3712,13 +3707,13 @@ parts:
         bars: 2.5
         root: B
         qualities: [minor, minor7]
-      time_share_in_runs_of_at_least: {1_bars: 0.796, 2_bars: 0.464, 4_bars: 0.163}
+      time_share_in_runs_of_at_least: {1_bars: 0.791, 2_bars: 0.445, 4_bars: 0.163}
       median_run_bars: 1.0
-    held_across_barline: {bar_lines_read: 103, chord_held_over: 33, share: 0.32}
+    held_across_barline: {bar_lines_read: 103, chord_held_over: 31, share: 0.301}
     quality:
       spans: 128
-      count: {dim7: 2, diminished: 6, dom7: 22, halfdim7: 6, major: 45, major7: 9, minor: 22, minor7: 16}
-      time_share: {dim7: 0.019, diminished: 0.038, dom7: 0.183, halfdim7: 0.046, major: 0.358, major7: 0.065, minor: 0.185, minor7: 0.106}
+      count: {dim7: 2, diminished: 7, dom7: 22, halfdim7: 6, major: 44, major7: 9, minor: 22, minor7: 16}
+      time_share: {dim7: 0.019, diminished: 0.043, dom7: 0.183, halfdim7: 0.046, major: 0.353, major7: 0.065, minor: 0.185, minor7: 0.106}
       seventh_time_share: 0.418
       dim7_spans: 2
       weak_root_seventh_spans: 11
@@ -3729,14 +3724,14 @@ parts:
         applied_target_degrees: {V: 3, VI: 3, IV: 2, II: 1}
         applied_by_family: {dominant_type: 6, leading_tone_type: 3}
       local:
-        classes: {applied_chromatic: 5, chromatic_unresolved: 9, diatonic_resolution: 13, to_tonic: 7}
-        applied_target_degrees: {V: 2, VI: 1, bVII: 1, IV: 1}
-        applied_by_family: {dominant_type: 4, leading_tone_type: 1}
+        classes: {applied_chromatic: 4, chromatic_unresolved: 8, diatonic_resolution: 11, to_tonic: 10}
+        applied_target_degrees: {V: 3, VI: 1}
+        applied_by_family: {dominant_type: 2, leading_tone_type: 2}
     degrees:
-      root_degree_time_share: {V: 0.219, I: 0.209, II: 0.18, VI: 0.111, IV: 0.096, III: 0.084, VII: 0.05, bVII: 0.019, '#IV': 0.017, bII: 0.01,
+      root_degree_time_share: {V: 0.214, I: 0.209, II: 0.19, VI: 0.101, IV: 0.096, III: 0.084, VII: 0.055, bVII: 0.019, '#IV': 0.017, bII: 0.01,
         bVI: 0.005}
-      label_count_top: {I: 18, V: 14, ii: 13, V7: 10, IV: 9, vi: 7, iii7: 5, vi7: 5, viih7: 5, III7: 5, ii7: 5, IM7: 4}
-      chord_time_diatonic_share: {diatonic_to_home: 0.786, diatonic_to_tkeyarea: 0.805}
+      label_count_top: {I: 18, ii: 14, V: 13, V7: 10, IV: 9, vi: 6, iii7: 5, vi7: 5, viih7: 5, III7: 5, ii7: 5, IM7: 4}
+      chord_time_diatonic_share: {diatonic_to_home: 0.786, diatonic_to_tkeyarea: 0.856}
     pedals:
       stretches:
       - pitch: D3
@@ -3835,7 +3830,7 @@ parts:
         at: 0.567
         kind: reiterated
         pedal_degree_home: VI
-        pedal_degree_tkeyarea: VI
+        pedal_degree_tkeyarea: III
         chords: [IV, ii7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -3865,7 +3860,7 @@ parts:
         at: 0.856
         kind: bass
         pedal_degree_home: V
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: V
         chords: [V]
         distinct_roots: 1
         chord_time_not_containing_pedal: 0.0
@@ -3946,16 +3941,16 @@ parts:
     - [20, 1, 4, 1.5, 4, E, minor, 11, B2, E minor, i, ii, 2, 0.748, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;bass_not_on_onset']
     - [21, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.874, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;bass_not_on_onset']
     - [22, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.874, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;pedal:E3']
-    - [23, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.532, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:minor7|C:halfdim7|C:dim7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:minor7|D#:halfdim7|D#:dim7|D#:major7|E:minor7|E:halfdim7|E:dim7|F#:dim7|G:dim7|G#:minor7|G#:major7|A:minor7|A:halfdim7|A:dim7|A#:dim7|B:dom7|B:major7;pedal:E3']
-    - [24, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.532, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:minor7|C:halfdim7|C:dim7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:minor7|D#:halfdim7|D#:dim7|D#:major7|E:minor7|E:halfdim7|E:dim7|F#:dim7|G:dim7|G#:minor7|G#:major7|A:minor7|A:halfdim7|A:dim7|A#:dim7|B:dom7|B:major7;pedal:E3']
-    - [25, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.504, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished|C:minor|D#:major;decoration_not_chord_tone:C:dom7|C:minor7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:major7|E:minor7|E:halfdim7|E:dim7|G:dim7|G#:major7|A:minor7|A:halfdim7|A#:dim7;pedal:E3']
-    - [26, 1, 4, 1.5, 9, A, dom7, 4, E3, E minor, IV7, V7, 2, 0.642, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:E3']
+    - [23, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.498, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished|C:minor|D#:major;decoration_not_chord_tone:C:dom7|C:minor7|C:halfdim7|C:dim7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:minor7|D#:halfdim7|D#:dim7|D#:major7|E:minor7|E:halfdim7|E:dim7|F#:dim7|G:dim7|G#:minor7|G#:major7|A:minor7|A:halfdim7|A:dim7|A#:dim7|B:dom7|B:major7;pedal:E3']
+    - [24, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.498, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished|C:minor|D#:major;decoration_not_chord_tone:C:dom7|C:minor7|C:halfdim7|C:dim7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:minor7|D#:halfdim7|D#:dim7|D#:major7|E:minor7|E:halfdim7|E:dim7|F#:dim7|G:dim7|G#:minor7|G#:major7|A:minor7|A:halfdim7|A:dim7|A#:dim7|B:dom7|B:major7;pedal:E3']
+    - [25, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.462, 'tie:key;rivals:C:minor|D#:major|C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:minor7|C:major7|C#:halfdim7|C#:dim7|D#:dom7|D#:major7|E:minor7|E:halfdim7|E:dim7|G:dim7|G#:major7|A:minor7|A:halfdim7|A#:dim7;pedal:E3']
+    - [26, 1, 4, 1.5, 9, A, dom7, 4, E3, E minor, IV7, V7, 2, 0.615, 'decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;pedal:E3']
     - [27, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.831, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7;pedal:E3']
     - [28, 1, 4, 1.5, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.831, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7;pedal:E3']
     - [29, 1, 3, 1.125, 4, E, minor, 4, E3, E minor, i, ii, 0, 0.871, 'decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7;pedal:E3']
     - [29, 4, 1, 0.375, 6, F#, halfdim7, 4, E3, E minor, iih7, iiih7, 3, 0.75, 'tie:key;rivals:F#:minor7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:dom7|A:minor7|A:dim7|A:major7|B:minor7;pedal:E3']
-    - [30, 1, 4, 1.5, 0, C, major, 3, D#4, E minor, VI, bVII, null, 0.53, 'tie:template_order;rivals:C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
-    - [31, 1, 4, 1.5, 1, C#, halfdim7, 11, B3, E minor, '#vih7', viih7, 3, 0.855, bass_not_on_onset]
+    - [30, 1, 4, 1.5, 0, C, major, 3, D#4, E minor, VI, bVII, null, 0.517, 'tie:template_order;rivals:C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [31, 1, 4, 1.5, 1, C#, halfdim7, 11, B3, E minor, '#vih7', viih7, 3, 0.836, bass_not_on_onset]
     - [32, 1, 4, 1.5, 6, F#, dom7, 6, F#3, E minor, II7, III7, 0, 0.901, bass_not_on_onset]
     - [33, 1, 4, 1.5, 11, B, minor, 11, B3, E minor, v, vi, 0, 0.874, 'decoration_not_chord_tone:G:major7|G#:halfdim7|B:minor7;bass_not_on_onset']
     - [34, 1, 2, 0.75, 7, G, major7, 7, G3, B minor, VIM7, IVM7, 0, 0.879, '']
@@ -3976,10 +3971,10 @@ parts:
     - [45, 3, 2, 0.75, 11, B, minor, 2, D3, B minor, i, vi, 1, 0.868, 'decoration_not_chord_tone:G:major7|G#:halfdim7|B:minor7']
     - [46, 1, 4, 1.5, 11, B, minor, 11, B2, B minor, i, vi, 0, 0.874, 'decoration_not_chord_tone:G:major7|G#:halfdim7|B:minor7;bass_not_on_onset']
     - [47, 1, 4, 1.5, 11, B, minor7, 11, B2, B minor, i7, vi7, 0, 0.874, 'tie:bass_root;rivals:G#:halfdim7|B:minor7;bass_not_on_onset']
-    - [48, 1, 4, 1.5, 9, A, major, 9, A2, F# minor, III, V, 0, 0.874, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
-    - [49, 1, 4, 1.5, 9, A, dom7, 9, A2, A major, I7, V7, 0, 0.874, 'tie:bass_in_chord;rivals:C#:halfdim7|A:dom7;bass_not_on_onset']
-    - [50, 1, 4, 1.5, 2, D, major, 2, D3, A major, IV, I, 0, 0.748, 'decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
-    - [51, 1, 4, 1.5, 2, D, dom7, 2, D3, D major, I7, I7, 0, 0.811, 'tie:bass_in_chord;rivals:D:dom7|F#:halfdim7;bass_not_on_onset']
+    - [48, 1, 4, 1.5, 9, A, major, 9, A2, B minor, VII, V, 0, 0.874, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
+    - [49, 1, 4, 1.5, 9, A, dom7, 9, A2, B minor, VII7, V7, 0, 0.874, 'tie:bass_in_chord;rivals:C#:halfdim7|A:dom7;bass_not_on_onset']
+    - [50, 1, 4, 1.5, 2, D, major, 2, D3, B minor, III, I, 0, 0.748, 'decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
+    - [51, 1, 4, 1.5, 2, D, dom7, 2, D3, B minor, III7, I7, 0, 0.811, 'tie:bass_in_chord;rivals:D:dom7|F#:halfdim7;bass_not_on_onset']
     - [52, 1, 4, 1.5, 7, G, major, 7, G3, G major, I, IV, 0, 0.811, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [53, 1, 4, 1.5, 7, G, major, 2, D3, G major, I, IV, 2, 0.874, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [54, 1, 4, 1.5, 7, G, major, 7, G2, G major, I, IV, 0, 1.0, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;pedal:G2']
@@ -3990,43 +3985,43 @@ parts:
     - [57, 3, 2, 0.75, 7, G, major, 7, G2, G major, I, IV, 0, 0.868, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
     - [58, 1, 4, 1.5, 6, F#, diminished, 6, F#2, G major, viio, iiio, 0, 0.811, 'decoration_not_chord_tone:C:dim7|D#:dim7|F#:halfdim7|F#:dim7|A:dim7;bass_not_on_onset']
     - [59, 1, 4, 1.5, 2, D, dom7, 2, D2, G major, V7, I7, 0, 1.0, 'decoration_not_chord_tone:D:major7|B:minor7']
-    - [60, 1, 4, 1.5, 7, G, major, 7, G2, D major, IV, IV, 0, 0.748, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
-    - [61, 1, 4, 1.5, 4, E, minor7, 7, G2, D major, ii7, ii7, 1, 0.811, weak_root_seventh;bass_not_on_onset]
+    - [60, 1, 4, 1.5, 7, G, major, 7, G2, G major, I, IV, 0, 0.748, 'decoration_not_chord_tone:E:minor7|G:dom7|G:major7;bass_not_on_onset']
+    - [61, 1, 4, 1.5, 4, E, minor7, 7, G2, G major, vi7, ii7, 1, 0.811, weak_root_seventh;bass_not_on_onset]
     - [62, 1, 4, 1.5, 9, A, dom7, 9, A2, A major, I7, V7, 0, 0.748, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7;bass_not_on_onset']
     - [63, 1, 4, 1.5, 9, A, major, 9, A2, A major, I, V, 0, 0.613, 'tie:bass_in_chord;rivals:C#:diminished|A:major;decoration_not_chord_tone:C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:dim7;bass_not_on_onset']
     - [64, 1, 4, 1.5, 2, D, major, 2, D3, A major, IV, I, 0, 0.748, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
-    - [65, 1, 4, 1.5, 11, B, minor7, 2, D3, F# minor, iv7, vi7, 1, 0.811, weak_root_seventh;bass_not_on_onset]
-    - [66, 1, 4, 1.5, 4, E, dom7, 4, E3, E major, I7, II7, 0, 0.748, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
-    - [67, 1, 4, 1.5, 4, E, major, 4, E3, E major, I, II, 0, 0.613, 'tie:bass_in_chord;rivals:G#:diminished|E:major;decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:dim7|G#:halfdim7|G#:dim7|A:major7|A#:halfdim7|B:dim7;bass_not_on_onset']
+    - [65, 1, 4, 1.5, 11, B, minor7, 2, D3, A major, ii7, vi7, 1, 0.811, weak_root_seventh;bass_not_on_onset]
+    - [66, 1, 4, 1.5, 4, E, dom7, 4, E3, A major, V7, II7, 0, 0.748, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [67, 1, 4, 1.5, 4, E, major, 4, E3, A major, V, II, 0, 0.613, 'tie:bass_in_chord;rivals:G#:diminished|E:major;decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:dim7|G#:halfdim7|G#:dim7|A:major7|A#:halfdim7|B:dim7;bass_not_on_onset']
     - [68, 1, 4, 1.5, 9, A, dom7, 9, A3, A major, I7, V7, 0, 0.748, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7;bass_not_on_onset']
     - [69, 1, 4, 1.5, 9, A, major, 9, A3, A major, I, V, 0, 0.613, 'tie:bass_in_chord;rivals:C#:diminished|A:major;decoration_not_chord_tone:C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:dim7;bass_not_on_onset']
     - [70, 1, 4, 1.5, 2, D, major, 9, A3, A major, IV, I, 2, 0.874, 'decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7|B:minor7;pedal:A3']
     - [71, 1, 4, 1.5, 9, A, dom7, 9, A3, D major, V7, V7, 0, 0.655, 'tie:key;rivals:A:dom7|A:minor7;decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A#:dim7;pedal:A3']
     - [72, 1, 4, 1.5, 2, D, major, 9, A3, D major, I, I, 2, 0.583, 'tie:template_order;rivals:D:major|D#:diminished|F#:minor|F#:diminished;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;pedal:A3']
-    - [73, 1, 4, 1.5, 4, E, minor, 9, A3, E minor, i, ii, null, 0.564, 'tie:template_order;rivals:E:minor|G:major;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7;pedal:A3;bass_not_chord_tone']
+    - [73, 1, 4, 1.5, 4, E, minor, 9, A3, D major, ii, ii, null, 0.564, 'tie:template_order;rivals:E:minor|G:major;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:dom7|G:major7;pedal:A3;bass_not_chord_tone']
     - [74, 1, 4, 1.5, 2, D, major7, 9, A3, D major, IM7, IM7, 2, 0.748, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|D#:minor7|D#:halfdim7|E:dim7|F#:dom7|F#:minor7|F#:major7|G:dim7|A:dom7|A:major7|A#:dim7;pedal:A3']
     - [75, 1, 2, 0.75, 6, F#, minor, 6, F#4, D major, iii, iii, 0, 0.506, 'tie:key;rivals:D:major|D#:diminished|F#:minor|F#:diminished;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
     - [75, 3, 2, 0.75, 4, E, minor, 4, E4, D major, ii, ii, 0, 0.491, 'tie:key;rivals:C:major|C#:diminished|E:minor|E:diminished;decoration_not_chord_tone:C:dom7|C:major7|C#:halfdim7|C#:dim7|E:minor7|E:halfdim7|E:dim7|G:dim7|A:minor7|A#:dim7;bass_not_on_onset']
-    - [76, 1, 2, 0.75, 2, D, major, 2, D4, A major, IV, I, 0, 0.506, 'tie:bass_root;rivals:D:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7|B:minor7;bass_not_on_onset']
-    - [76, 3, 2, 0.75, 6, F#, minor7, 4, E4, A major, vi7, iii7, 3, 0.868, weak_root_seventh]
+    - [76, 1, 2, 0.75, 2, D, major, 2, D4, D major, I, I, 0, 0.506, 'tie:bass_root;rivals:D:major|B:minor;decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7|B:minor7;bass_not_on_onset']
+    - [76, 3, 2, 0.75, 6, F#, minor7, 4, E4, D major, iii7, iii7, 3, 0.868, weak_root_seventh]
     - [77, 1, 2, 0.75, 4, E, minor7, 2, D4, D major, ii7, ii7, 3, 0.879, weak_root_seventh]
     - [77, 3, 2, 0.75, 2, D, major7, 1, C#4, D major, IM7, IM7, 3, 0.868, weak_root_seventh]
     - [78, 1, 4, 1.5, 1, C#, halfdim7, 9, A3, D major, viih7, viih7, null, 0.719, weak_root_seventh;bass_not_on_onset;bass_not_chord_tone]
-    - [79, 1, 4, 1.5, 6, F#, minor7, 7, G3, A major, vi7, iii7, null, 0.645, bass_not_on_onset;bass_not_chord_tone]
-    - [80, 1, 4, 1.5, 2, D, major7, 4, E3, A major, IVM7, IM7, null, 0.645, bass_not_on_onset;bass_not_chord_tone]
-    - [81, 1, 2, 0.75, 4, E, minor7, 1, C#3, A major, v7, ii7, null, 0.759, bass_not_on_onset;bass_not_chord_tone]
-    - [81, 3, 2, 0.75, 1, C#, halfdim7, 9, A2, A major, iiih7, viih7, null, 0.736, bass_not_on_onset;bass_not_chord_tone]
-    - [82, 1, 1, 0.375, 1, C#, diminished, 7, G2, A major, iiio, viio, 2, 1.0, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:halfdim7|G:dim7|A#:dim7']
-    - [82, 2, 1, 0.375, 2, D, major, 6, F#2, A major, IV, I, 1, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:major7|A#:major7|B:minor7|B:halfdim7;bass_not_on_onset']
-    - [82, 3, 2, 0.75, 9, A, major, 4, E2, A major, I, V, 2, 0.736, 'tie:key;rivals:C#:diminished|A:major;decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:dim7']
-    - [83, 1, 4, 1.5, 9, A, dom7, 7, G3, A major, I7, V7, 3, 0.949, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7']
-    - [84, 1, 4, 1.5, 2, D, major, 2, D3, A major, IV, I, 0, 0.561, 'tie:bass_in_chord;rivals:D:major|F#:minor7;decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
-    - [85, 1, 4, 1.5, 9, A, major, 9, A2, A major, I, V, 0, 1.0, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
-    - [86, 1, 4, 1.5, 9, A, dom7, 7, G2, A major, I7, V7, 3, 1.0, '']
-    - [87, 1, 4, 1.5, 11, B, minor7, 2, D2, A major, ii7, vi7, 1, 0.883, 'decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7;weak_root_seventh;bass_not_on_onset']
-    - [88, 1, 4, 1.5, 11, B, minor, 9, A2, A major, ii, vi, null, 0.515, 'tie:key;rivals:E:minor|B:minor;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:major7|G#:halfdim7|B:minor7;bass_not_on_onset;bass_not_chord_tone']
-    - [89, 1, 4, 1.5, 8, G#, dim7, 8, G#2, A major, viio7, '#ivo7', 0, 0.696, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
-    - [90, 1, 4, 1.5, 9, A, major, 9, A3, A major, I, V, 0, 1.0, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;pedal:A3']
+    - [79, 1, 4, 1.5, 6, F#, minor7, 7, G3, D major, iii7, iii7, null, 0.645, bass_not_on_onset;bass_not_chord_tone]
+    - [80, 1, 4, 1.5, 2, D, major7, 4, E3, D major, IM7, IM7, null, 0.645, bass_not_on_onset;bass_not_chord_tone]
+    - [81, 1, 2, 0.75, 4, E, minor7, 1, C#3, D major, ii7, ii7, null, 0.759, bass_not_on_onset;bass_not_chord_tone]
+    - [81, 3, 2, 0.75, 1, C#, halfdim7, 9, A2, D major, viih7, viih7, null, 0.736, bass_not_on_onset;bass_not_chord_tone]
+    - [82, 1, 1, 0.375, 1, C#, diminished, 7, G2, D major, viio, viio, 2, 1.0, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:halfdim7|G:dim7|A#:dim7']
+    - [82, 2, 1, 0.375, 2, D, major, 6, F#2, D major, I, I, 1, 1.0, 'decoration_not_chord_tone:D:dom7|D:minor7|D:major7|A#:major7|B:minor7|B:halfdim7;bass_not_on_onset']
+    - [82, 3, 2, 0.75, 1, C#, diminished, 4, E2, D major, viio, viio, 1, 0.736, 'tie:template_order;rivals:C#:diminished|A:major;decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:dim7']
+    - [83, 1, 4, 1.5, 9, A, dom7, 7, G3, D major, V7, V7, 3, 0.949, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7']
+    - [84, 1, 4, 1.5, 2, D, major, 2, D3, D major, I, I, 0, 0.561, 'tie:bass_in_chord;rivals:D:major|F#:minor7;decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
+    - [85, 1, 4, 1.5, 9, A, major, 9, A2, D major, V, V, 0, 1.0, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
+    - [86, 1, 4, 1.5, 9, A, dom7, 7, G2, D major, V7, V7, 3, 1.0, '']
+    - [87, 1, 4, 1.5, 11, B, minor7, 2, D2, D major, vi7, vi7, 1, 0.883, 'decoration_not_chord_tone:D:dom7|D:major7|G:major7|G#:halfdim7;weak_root_seventh;bass_not_on_onset']
+    - [88, 1, 4, 1.5, 4, E, minor, 9, A2, D major, ii, ii, null, 0.532, 'tie:score;rivals:E:minor|B:minor;decoration_not_chord_tone:C:major7|C#:halfdim7|E:minor7|G:major7|G#:halfdim7|B:minor7;bass_not_on_onset;bass_not_chord_tone']
+    - [89, 1, 4, 1.5, 8, G#, dim7, 8, G#2, D major, '#ivo7', '#ivo7', 0, 0.696, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [90, 1, 4, 1.5, 9, A, major, 9, A3, D major, V, V, 0, 1.0, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;pedal:A3']
     - [91, 1, 4, 1.5, 9, A, major, 9, A3, D major, V, V, 0, 1.0, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;pedal:A3']
     - [92, 1, 4, 1.5, 2, D, major, 2, D3, D major, I, I, 0, 1.0, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;pedal:D3']
     - [93, 1, 4, 1.5, 2, D, major, 2, D3, D major, I, I, 0, 1.0, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;pedal:D3']
@@ -4045,7 +4040,7 @@ parts:
     - [104, 1, 4, 1.5, 2, D, major, 2, D2, D major, I, I, 0, 1.0, 'decoration_not_chord_tone:D:dom7|D:major7|B:minor7;bass_not_on_onset']
 comparator:
   BWV 1006:
-    movement: 770
+    movement: 26
     metre: 3/4
     bars: [1, 138]
     home_key: E major
@@ -4063,12 +4058,12 @@ comparator:
       split_ambiguous_bars: 3
     motion:
       moves: 111
-      counts: {fifth_down: 34, fifth_up: 9, step_down: 16, step_up: 26, third_down: 17, third_up: 8, tritone: 1}
-      shares: {fifth_down: 0.306, fifth_up: 0.081, step_down: 0.144, step_up: 0.234, third_down: 0.153, third_up: 0.072, tritone: 0.009}
-      falling_fifth_share: 0.306
+      counts: {fifth_down: 36, fifth_up: 9, step_down: 16, step_up: 25, third_down: 16, third_up: 8, tritone: 1}
+      shares: {fifth_down: 0.324, fifth_up: 0.081, step_down: 0.144, step_up: 0.225, third_down: 0.144, third_up: 0.072, tritone: 0.009}
+      falling_fifth_share: 0.324
     hold:
-      falling_fifth: {bars: 32, one: 1.0}
-      other: {bars: 101, one: 0.95}
+      falling_fifth: {bars: 34, one: 1.0}
+      other: {bars: 99, one: 0.949}
     runs:
       runs: 114
       longest:
@@ -4102,8 +4097,8 @@ comparator:
     held_across_barline: {bar_lines_read: 133, chord_held_over: 27, share: 0.203}
     quality:
       spans: 141
-      count: {dim7: 5, diminished: 17, dom7: 26, halfdim7: 2, major: 41, major7: 14, minor: 16, minor7: 20}
-      time_share: {dim7: 0.034, diminished: 0.118, dom7: 0.189, halfdim7: 0.015, major: 0.297, major7: 0.1, minor: 0.108, minor7: 0.14}
+      count: {dim7: 5, diminished: 17, dom7: 26, halfdim7: 1, major: 41, major7: 14, minor: 16, minor7: 21}
+      time_share: {dim7: 0.034, diminished: 0.118, dom7: 0.189, halfdim7: 0.007, major: 0.297, major7: 0.1, minor: 0.108, minor7: 0.147}
       seventh_time_share: 0.478
       dim7_spans: 5
       weak_root_seventh_spans: 9
@@ -4114,14 +4109,14 @@ comparator:
         applied_target_degrees: {VI: 5, II: 5, V: 4, IV: 3, bVII: 1}
         applied_by_family: {dominant_type: 12, leading_tone_type: 6}
       local:
-        classes: {applied_chromatic: 9, chromatic_major_unresolved: 1, chromatic_unresolved: 12, diatonic_resolution: 6, to_tonic: 14}
-        applied_target_degrees: {IV: 6, V: 3}
-        applied_by_family: {dominant_type: 7, leading_tone_type: 2}
+        classes: {applied_chromatic: 10, chromatic_major_unresolved: 1, chromatic_unresolved: 8, diatonic_resolution: 6, to_tonic: 13}
+        applied_target_degrees: {IV: 5, VII: 3, II: 1, V: 1}
+        applied_by_family: {dominant_type: 7, leading_tone_type: 3}
     degrees:
-      root_degree_time_share: {I: 0.199, VI: 0.176, V: 0.142, IV: 0.13, II: 0.125, III: 0.083, bVII: 0.044, VII: 0.029, '#IV': 0.029, bVI: 0.022,
+      root_degree_time_share: {I: 0.199, VI: 0.176, V: 0.142, II: 0.132, IV: 0.13, III: 0.083, bVII: 0.044, '#IV': 0.029, VII: 0.022, bVI: 0.022,
         bII: 0.02}
-      label_count_top: {I: 16, ii7: 10, IV: 9, IVM7: 7, vi: 7, ii: 7, I7: 6, VI: 6, VI7: 6, V7: 6, IM7: 5, V: 5}
-      chord_time_diatonic_share: {diatonic_to_home: 0.578, diatonic_to_tkeyarea: 0.735}
+      label_count_top: {I: 16, ii7: 11, IV: 9, IVM7: 7, vi: 7, ii: 7, I7: 6, VI: 6, VI7: 6, V7: 6, IM7: 5, V: 5}
+      chord_time_diatonic_share: {diatonic_to_home: 0.578, diatonic_to_tkeyarea: 0.787}
     pedals:
       stretches:
       - pitch: E4
@@ -4130,7 +4125,7 @@ comparator:
         at: 0.014
         kind: bass
         pedal_degree_home: I
-        pedal_degree_tkeyarea: IV
+        pedal_degree_tkeyarea: I
         chords: [I, ii7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -4210,7 +4205,7 @@ comparator:
         at: 0.304
         kind: bass
         pedal_degree_home: III
-        pedal_degree_tkeyarea: II
+        pedal_degree_tkeyarea: V
         chords: [III7, vi, III7, vi, III]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.25
@@ -4240,7 +4235,7 @@ comparator:
         at: 0.377
         kind: bass
         pedal_degree_home: '#IV'
-        pedal_degree_tkeyarea: III
+        pedal_degree_tkeyarea: '#VI'
         chords: [II7]
         distinct_roots: 1
         chord_time_not_containing_pedal: 0.0
@@ -4250,7 +4245,7 @@ comparator:
         at: 0.377
         kind: reiterated
         pedal_degree_home: II
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: IV
         chords: [II7]
         distinct_roots: 1
         chord_time_not_containing_pedal: 0.0
@@ -4260,7 +4255,7 @@ comparator:
         at: 0.406
         kind: reiterated
         pedal_degree_home: bVII
-        pedal_degree_tkeyarea: bVII
+        pedal_degree_tkeyarea: III
         chords: [I7]
         distinct_roots: 1
         chord_time_not_containing_pedal: 0.0
@@ -4360,7 +4355,7 @@ comparator:
         at: 0.797
         kind: reiterated
         pedal_degree_home: I
-        pedal_degree_tkeyarea: V
+        pedal_degree_tkeyarea: VII
         chords: [vi7, '#ivo']
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -4409,8 +4404,8 @@ comparator:
       mean_chords_per_bar_outside_pedals: 1.059
     tharmony_crosscheck:
       tharmony_spans: 139
-      root_agree: 88
-      root_and_quality_agree: 70
+      root_agree: 89
+      root_and_quality_agree: 71
       root_disagreements:
       - {bar: 3, tharmony: 'G#:minor7', reader: 'E:major'}
       - {bar: 9, tharmony: 'G#:minor7', reader: 'E:major'}
@@ -4445,7 +4440,7 @@ comparator:
       - {bar: 108, tharmony: 'B:dom7', reader: 'D:major7'}
       - {bar: 108, tharmony: 'C#:major', reader: 'D:major7'}
       - {bar: 114, tharmony: 'G#:minor7', reader: 'E:dom7'}
-      - {bar: 116, tharmony: 'F#:minor7', reader: 'D#:halfdim7'}
+      - {bar: 116, tharmony: 'D#:halfdim7', reader: 'F#:minor7'}
       - {bar: 118, tharmony: 'E:dom7', reader: 'A:major7'}
       - {bar: 118, tharmony: 'C#:minor7', reader: 'A:major7'}
       - {bar: 118, tharmony: 'A:major7', reader: 'F#:minor7'}
@@ -4459,7 +4454,6 @@ comparator:
       - {bar: 126, tharmony: 'D#:minor7', reader: 'B:dom7'}
       - {bar: 127, tharmony: 'C#:minor7', reader: 'A:major7'}
       - {bar: 128, tharmony: 'D#:halfdim7', reader: 'B:dom7'}
-      - {bar: 128, tharmony: 'G#:minor7', reader: 'B:dom7'}
       - {bar: 129, tharmony: 'B:major', reader: 'E:major'}
       - {bar: 131, tharmony: 'C#:minor7', reader: 'A:major'}
       - {bar: 134, tharmony: 'E:major', reader: 'B:dom7'}
@@ -4468,11 +4462,11 @@ comparator:
     grid:
     - [1, 1, 3, 0.75, 4, E, major, 8, G#5, E major, I, I, 1, 0.938, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset']
     - [2, 1, 3, 0.75, 4, E, major, 8, G#4, E major, I, I, 1, 0.905, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset']
-    - [3, 1, 3, 0.75, 4, E, major, 4, E4, B major, IV, I, 0, 0.769, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:halfdim7|F:dim7|G#:dim7|B:dim7;pedal:E4']
-    - [4, 1, 3, 0.75, 4, E, major7, 4, E4, B major, IVM7, IM7, 0, 0.78, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|E:dom7|E:minor7;pedal:E4']
-    - [5, 1, 3, 0.75, 4, E, major, 4, E4, B major, IV, I, 0, 0.769, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:halfdim7|F:dim7|G#:dim7|B:dim7;pedal:E4']
+    - [3, 1, 3, 0.75, 4, E, major, 4, E4, E major, I, I, 0, 0.769, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:halfdim7|F:dim7|G#:dim7|B:dim7;pedal:E4']
+    - [4, 1, 3, 0.75, 4, E, major7, 4, E4, E major, IM7, IM7, 0, 0.78, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|E:dom7|E:minor7;pedal:E4']
+    - [5, 1, 3, 0.75, 4, E, major, 4, E4, E major, I, I, 0, 0.769, 'decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:halfdim7|F:dim7|G#:dim7|B:dim7;pedal:E4']
     - [6, 1, 3, 0.75, 4, E, major7, 4, E4, E major, IM7, IM7, 0, 0.78, 'decoration_not_chord_tone:C:major7|C#:minor7|C#:halfdim7|E:dom7|E:minor7;pedal:E4']
-    - [7, 1, 3, 0.75, 6, F#, minor7, 4, E4, B major, v7, ii7, 3, 0.681, 'decoration_not_chord_tone:C:dim7|C#:minor7|D:major7|D#:halfdim7|D#:dim7|E:dom7|E:major7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;pedal:E4']
+    - [7, 1, 3, 0.75, 6, F#, minor7, 4, E4, E major, ii7, ii7, 3, 0.681, 'decoration_not_chord_tone:C:dim7|C#:minor7|D:major7|D#:halfdim7|D#:dim7|E:dom7|E:major7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;pedal:E4']
     - [8, 1, 3, 0.75, 4, E, major, 4, E5, E major, I, I, 0, 0.593, 'tie:bass_in_chord;rivals:G#:minor|E:major;decoration_not_chord_tone:C#:minor7|E:dom7|E:major7|F:halfdim7|G#:minor7;bass_not_on_onset']
     - [9, 1, 3, 0.75, 4, E, major, 6, F#5, E major, I, I, null, 0.769, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset;bass_not_chord_tone']
     - [10, 1, 3, 0.75, 9, A, major, 4, E5, E major, IV, IV, 2, 0.703, 'decoration_not_chord_tone:C:major7|E:dom7|E:minor7|E:major7|F#:minor7|A:dom7|A:major7']
@@ -4499,7 +4493,7 @@ comparator:
     - [29, 1, 3, 0.75, 4, E, major, 4, E4, E major, I, I, 0, 0.78, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7']
     - [30, 1, 3, 0.75, 4, E, major, 8, G#4, E major, I, I, 1, 0.78, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7']
     - [31, 1, 3, 0.75, 8, G#, diminished, 11, B4, E major, iiio, iiio, 1, 0.78, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
-    - [32, 1, 3, 0.75, 4, E, dom7, 11, B3, C# minor, III7, I7, 2, 0.945, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
+    - [32, 1, 3, 0.75, 4, E, dom7, 11, B3, E major, I7, I7, 2, 0.945, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;bass_not_on_onset']
     - [33, 1, 3, 0.75, 1, C#, major, 1, C#4, C# major, I, VI, 0, 0.78, 'decoration_not_chord_tone:C#:dom7|C#:major7|A#:minor7']
     - [34, 1, 3, 0.75, 1, C#, major, 5, F4, C# major, I, VI, 1, 0.78, 'decoration_not_chord_tone:C#:dom7|C#:major7|A#:minor7']
     - [35, 1, 3, 0.75, 5, F, diminished, 8, G#4, C# major, iiio, biio, 1, 0.78, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:dim7']
@@ -4508,9 +4502,9 @@ comparator:
     - [38, 1, 3, 0.75, 1, C#, minor, 1, C#4, C# minor, i, vi, 0, 1.0, 'decoration_not_chord_tone:C#:minor7|A:major7|A#:halfdim7;bass_not_on_onset']
     - [39, 1, 3, 0.75, 8, G#, major, 8, G#4, C# minor, V, III, 0, 0.758, 'decoration_not_chord_tone:F:minor7|G#:dom7|G#:major7;bass_not_on_onset']
     - [40, 1, 3, 0.75, 8, G#, dom7, 8, G#4, C# minor, V7, III7, 0, 0.758, bass_not_on_onset]
-    - [41, 1, 3, 0.75, 9, A, diminished, 1, C#4, D# minor, '#ivo', ivo, null, 0.703, 'tie:score;rivals:A:diminished|A:minor;decoration_not_chord_tone:C:dim7|D#:dim7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
+    - [41, 1, 3, 0.75, 9, A, diminished, 1, C#4, C# minor, vio, ivo, null, 0.703, 'tie:score;rivals:A:diminished|A:minor;decoration_not_chord_tone:C:dim7|D#:dim7|F:major7|F#:halfdim7|F#:dim7|A:minor7|A:halfdim7|A:dim7;bass_not_on_onset;bass_not_chord_tone']
     - [42, 1, 3, 0.75, 0, C, diminished, 0, C4, C# minor, '#viio', bvio, 0, 0.846, 'decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:dim7|A:dim7']
-    - [43, 1, 3, 0.75, 8, G#, dom7, 8, G#3, F# major, II7, III7, 0, 1.0, 'tie:bass_in_chord;rivals:C:diminished|G#:dom7;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:dim7|A:dim7;pedal:G#3']
+    - [43, 1, 3, 0.75, 8, G#, dom7, 8, G#3, C# minor, V7, III7, 0, 1.0, 'tie:bass_in_chord;rivals:C:diminished|G#:dom7;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:dim7|A:dim7;pedal:G#3']
     - [44, 1, 3, 0.75, 1, C#, minor, 8, G#3, C# minor, i, vi, 2, 1.0, 'decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7;pedal:G#3']
     - [45, 1, 3, 0.75, 8, G#, dom7, 8, G#3, C# minor, V7, III7, 0, 1.0, 'tie:bass_in_chord;rivals:C:diminished|G#:dom7;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:dim7|A:dim7;pedal:G#3']
     - [46, 1, 3, 0.75, 1, C#, minor, 8, G#3, C# minor, i, vi, 2, 1.0, 'decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7;pedal:G#3']
@@ -4519,12 +4513,12 @@ comparator:
     - [49, 1, 3, 0.75, 8, G#, major, 8, G#3, C# minor, V, III, 0, 0.513, 'tie:template_order;rivals:C#:major|C#:minor|G#:major|G#:minor;decoration_not_chord_tone:C#:dom7|C#:minor7|C#:major7|E:major7|F:minor7|F:halfdim7|G#:dom7|G#:minor7|G#:major7|A:major7|A#:minor7|A#:halfdim7;pedal:G#3']
     - [50, 1, 3, 0.75, 8, G#, dom7, 8, G#3, C# minor, V7, III7, 0, 1.0, 'tie:bass_in_chord;rivals:C:diminished|G#:dom7;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:dim7|F#:dim7|A:dim7;pedal:G#3']
     - [51, 1, 3, 0.75, 1, C#, minor, 1, C#4, C# minor, i, vi, 0, 0.758, 'decoration_not_chord_tone:C#:minor7|A:major7|A#:halfdim7;pedal:C#4']
-    - [52, 1, 3, 0.75, 1, C#, minor, 1, C#4, F# major, v, vi, 0, 0.835, 'decoration_not_chord_tone:C#:minor7|A:major7|A#:halfdim7;pedal:C#4']
-    - [53, 1, 3, 0.75, 6, F#, dom7, 10, A#3, F# major, I7, II7, 1, 1.0, 'pedal:A#3']
-    - [54, 1, 3, 0.75, 6, F#, dom7, 10, A#3, F# major, I7, II7, 1, 1.0, 'pedal:A#3']
-    - [55, 1, 3, 0.75, 11, B, major, 11, B3, B major, I, V, 0, 0.758, 'decoration_not_chord_tone:G#:minor7|B:dom7|B:major7']
+    - [52, 1, 3, 0.75, 1, C#, minor, 1, C#4, C# minor, i, vi, 0, 0.835, 'decoration_not_chord_tone:C#:minor7|A:major7|A#:halfdim7;pedal:C#4']
+    - [53, 1, 3, 0.75, 6, F#, dom7, 10, A#3, C# minor, IV7, II7, 1, 1.0, 'pedal:A#3']
+    - [54, 1, 3, 0.75, 6, F#, dom7, 10, A#3, C# minor, IV7, II7, 1, 1.0, 'pedal:A#3']
+    - [55, 1, 3, 0.75, 11, B, major, 11, B3, C# minor, VII, V, 0, 0.758, 'decoration_not_chord_tone:G#:minor7|B:dom7|B:major7']
     - [56, 1, 3, 0.75, 11, B, major, 9, A4, B minor, I, V, null, 0.835, 'decoration_not_chord_tone:G#:minor7|B:dom7|B:major7;bass_not_on_onset;bass_not_chord_tone']
-    - [57, 1, 3, 0.75, 4, E, dom7, 8, G#4, E major, I7, I7, 1, 1.0, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
+    - [57, 1, 3, 0.75, 4, E, dom7, 8, G#4, B minor, IV7, I7, 1, 1.0, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
     - [58, 1, 3, 0.75, 4, E, dom7, 4, E4, A major, V7, I7, 0, 0.692, bass_not_on_onset]
     - [59, 1, 3, 0.75, 9, A, major, 11, B4, A major, I, IV, null, 0.791, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset;bass_not_chord_tone']
     - [60, 1, 3, 0.75, 2, D, major, 9, A4, A major, IV, bVII, 2, 0.703, 'decoration_not_chord_tone:D:dom7|D:major7|F:major7|A:dom7|A:minor7|A:major7|B:minor7']
@@ -4551,22 +4545,22 @@ comparator:
     - [79, 1, 3, 0.75, 9, A, major, 9, A3, A major, I, IV, 0, 0.78, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7']
     - [80, 1, 3, 0.75, 9, A, major, 1, C#4, A major, I, IV, 1, 0.78, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7']
     - [81, 1, 3, 0.75, 1, C#, diminished, 4, E4, A major, iiio, vio, 1, 0.78, 'decoration_not_chord_tone:C#:halfdim7|C#:dim7|E:dim7|G:dim7|A#:dim7']
-    - [82, 1, 3, 0.75, 10, A#, dim7, 4, E4, B minor, '#viio7', '#ivo7', 2, 0.813, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;dim7_rerooted;bass_not_on_onset']
+    - [82, 1, 3, 0.75, 10, A#, dim7, 4, E4, A major, biio7, '#ivo7', 2, 0.813, 'tie:bass_root;rivals:C#:dim7|E:dim7|G:dim7|A#:dim7;dim7_rerooted;bass_not_on_onset']
     - [83, 1, 3, 0.75, 11, B, minor, 11, B3, F# minor, iv, v, 0, 0.78, 'decoration_not_chord_tone:D:dom7|G:major7|G#:halfdim7|B:minor7;bass_not_on_onset']
     - [84, 1, 3, 0.75, 11, B, minor, 2, D4, F# minor, iv, v, 1, 0.78, 'decoration_not_chord_tone:G:major7|G#:halfdim7|B:minor7']
     - [85, 1, 3, 0.75, 3, D#, diminished, 6, F#4, F# minor, '#vio', viio, 1, 0.78, 'decoration_not_chord_tone:C:dim7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7']
     - [86, 1, 3, 0.75, 0, C, dim7, 6, F#4, F# minor, '#ivo7', bvio7, 2, 0.813, 'tie:bass_root;rivals:C:dim7|D#:dim7|F#:dim7|A:dim7;dim7_rerooted;bass_not_on_onset']
     - [87, 1, 3, 0.75, 1, C#, dom7, 5, F4, F# minor, V7, VI7, 1, 0.89, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:dim7']
-    - [88, 1, 3, 0.75, 6, F#, minor, 9, A4, C# major, iv, ii, 1, 0.813, 'decoration_not_chord_tone:D:major7|D#:halfdim7|F#:minor7']
-    - [89, 1, 3, 0.75, 11, B, dim7, 11, B4, C# major, bviio7, vo7, 0, 0.89, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
+    - [88, 1, 3, 0.75, 6, F#, minor, 9, A4, F# minor, i, ii, 1, 0.813, 'decoration_not_chord_tone:D:major7|D#:halfdim7|F#:minor7']
+    - [89, 1, 3, 0.75, 11, B, dim7, 11, B4, F# minor, ivo7, vo7, 0, 0.89, 'tie:bass_root;rivals:D:dim7|F:dim7|G#:dim7|B:dim7']
     - [90, 1, 3, 0.75, 1, C#, major, 1, C#5, F# minor, V, VI, 0, 0.78, 'decoration_not_chord_tone:C#:dom7|C#:major7|A#:minor7']
-    - [91, 1, 3, 0.75, 5, F, diminished, 5, F5, G# minor, '#vio', biio, 0, 0.78, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:dim7']
-    - [92, 1, 3, 0.75, 8, G#, diminished, 8, G#5, G# minor, io, iiio, 0, 0.78, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
+    - [91, 1, 3, 0.75, 5, F, diminished, 5, F5, F# minor, '#viio', biio, 0, 0.78, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:dim7']
+    - [92, 1, 3, 0.75, 8, G#, diminished, 8, G#5, F# minor, iio, iiio, 0, 0.78, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7']
     - [93, 1, 1, 0.25, 8, G#, diminished, 8, G#5, F# minor, iio, iiio, 0, 1.0, 'decoration_not_chord_tone:D:dim7|F:dim7|G#:halfdim7|G#:dim7|B:dim7;split_ambiguous:alt_cut_at_beats_2;bass_not_on_onset']
     - [93, 2, 2, 0.5, 1, C#, dom7, 1, C#5, F# minor, V7, VI7, 0, 0.87, 'split_ambiguous:alt_cut_at_beats_2;bass_not_on_onset']
     - [94, 1, 2, 0.5, 11, B, minor7, 11, B4, F# minor, iv7, v7, 0, 0.609, 'tie:key;rivals:G#:minor7|G#:halfdim7|B:dom7|B:minor7;decoration_not_chord_tone:G:major7|B:major7;split_ambiguous:alt_cut_at_beats_1;bass_not_on_onset']
     - [94, 3, 1, 0.25, 1, C#, major, 1, C#5, F# minor, V, VI, 0, 0.741, 'decoration_not_chord_tone:C#:dom7|C#:minor7|C#:major7|D:major7|D#:minor7|D#:halfdim7|F#:dom7|F#:minor7|G:halfdim7|A:major7|A#:minor7|A#:halfdim7;split_ambiguous:alt_cut_at_beats_1']
-    - [95, 1, 3, 0.75, 10, A#, dom7, 8, G#4, B minor, '#VII7', '#IV7', 3, 0.47, bass_not_on_onset]
+    - [95, 1, 3, 0.75, 10, A#, dom7, 8, G#4, F# minor, '#III7', '#IV7', 3, 0.47, bass_not_on_onset]
     - [96, 1, 2, 0.5, 11, B, diminished, 5, F4, F# minor, ivo, vo, 2, 0.812, 'decoration_not_chord_tone:D:dim7|F:halfdim7|F:dim7|G#:dim7|B:halfdim7|B:dim7;bass_not_on_onset']
     - [96, 3, 1, 0.25, 6, F#, minor, 6, F#4, F# minor, i, ii, 0, 0.741, 'decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:minor7|D#:halfdim7|D#:dim7|F#:dom7|F#:minor7|F#:halfdim7|F#:dim7|F#:major7|G:major7|G#:minor7|G#:halfdim7|A:dim7|B:major7']
     - [97, 1, 3, 0.75, 8, G#, halfdim7, 6, F#4, F# minor, iih7, iiih7, 3, 0.61, 'tie:key;rivals:G#:minor7|G#:halfdim7;decoration_not_chord_tone:C#:minor7|D:dim7|E:dom7|E:major7|F:halfdim7|F:dim7|G#:dim7|B:dim7;bass_not_on_onset']
@@ -4583,39 +4577,39 @@ comparator:
     - [107, 3, 1, 0.25, 6, F#, minor, 9, A3, F# minor, i, ii, 1, 0.815, 'decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:minor7|F#:halfdim7|F#:dim7|A:dom7|A:dim7|B:minor7']
     - [108, 1, 3, 0.75, 2, D, major7, 1, C#4, F# minor, VIM7, bVIIM7, 3, 0.791, 'decoration_not_chord_tone:D#:halfdim7|F#:minor7;weak_root_seventh;bass_not_on_onset']
     - [109, 1, 3, 0.75, 6, F#, minor7, 4, E4, F# minor, i7, ii7, 3, 0.635, 'tie:key;rivals:F#:minor7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7|B:minor7;bass_not_on_onset']
-    - [110, 1, 3, 0.75, 3, D#, diminished, 3, D#4, A major, '#ivo', viio, 0, 0.846, 'decoration_not_chord_tone:C:dim7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7']
-    - [111, 1, 3, 0.75, 1, C#, minor7, 4, E4, A major, iii7, vi7, 1, 0.813, 'decoration_not_chord_tone:E:dom7|E:major7|A:major7|A#:halfdim7;bass_not_on_onset']
-    - [112, 1, 3, 0.75, 10, A#, diminished, 10, A#4, E major, '#ivo', '#ivo', 0, 0.846, 'decoration_not_chord_tone:C#:dim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7']
-    - [113, 1, 3, 0.75, 11, B, major, 11, B4, E major, V, V, 0, 0.648, 'tie:bass_in_chord;rivals:B:major|D#:diminished;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:minor7|D#:halfdim7|D#:dim7|E:major7|F:halfdim7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;bass_not_on_onset']
-    - [114, 1, 3, 0.75, 4, E, dom7, 2, D4, E major, I7, I7, 3, 0.846, 'tie:score;rivals:E:dom7|G#:halfdim7;decoration_not_chord_tone:C#:minor7|D:dim7|E:major7|F:dim7|G:major7|G#:dim7|B:minor7|B:dim7;bass_not_on_onset']
-    - [115, 1, 3, 0.75, 1, C#, minor, 1, C#4, E major, vi, vi, 0, 0.648, 'tie:bass_root;rivals:C#:minor|A:major;decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7']
-    - [116, 1, 3, 0.75, 3, D#, halfdim7, 1, C#4, E major, viih7, viih7, 3, 0.846, 'tie:score;rivals:D#:halfdim7|F#:minor7;decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F#:dim7|A:dom7|A:dim7|A:major7;bass_not_on_onset']
-    - [117, 1, 3, 0.75, 11, B, major, 11, B3, A major, II, V, 0, 0.648, 'tie:bass_root;rivals:B:major|G#:minor;decoration_not_chord_tone:C#:minor7|E:dom7|E:major7|F:halfdim7|G#:minor7|B:dom7|B:major7']
-    - [118, 1, 3, 0.75, 9, A, major7, 8, G#3, A major, IM7, IVM7, 3, 0.846, 'tie:score;rivals:A:major7|C#:minor7;decoration_not_chord_tone:E:dom7|E:major7|A#:halfdim7;bass_not_on_onset']
+    - [110, 1, 3, 0.75, 3, D#, diminished, 3, D#4, F# minor, '#vio', viio, 0, 0.846, 'decoration_not_chord_tone:C:dim7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7']
+    - [111, 1, 3, 0.75, 1, C#, minor7, 4, E4, F# minor, v7, vi7, 1, 0.813, 'decoration_not_chord_tone:E:dom7|E:major7|A:major7|A#:halfdim7;bass_not_on_onset']
+    - [112, 1, 3, 0.75, 10, A#, diminished, 10, A#4, F# minor, '#iiio', '#ivo', 0, 0.846, 'decoration_not_chord_tone:C#:dim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7']
+    - [113, 1, 3, 0.75, 11, B, major, 11, B4, F# minor, IV, V, 0, 0.648, 'tie:bass_in_chord;rivals:B:major|D#:diminished;decoration_not_chord_tone:C:halfdim7|C:dim7|D#:minor7|D#:halfdim7|D#:dim7|E:major7|F:halfdim7|F#:dim7|G#:minor7|A:dim7|B:dom7|B:major7;bass_not_on_onset']
+    - [114, 1, 3, 0.75, 4, E, dom7, 2, D4, F# minor, VII7, I7, 3, 0.846, 'tie:score;rivals:E:dom7|G#:halfdim7;decoration_not_chord_tone:C#:minor7|D:dim7|E:major7|F:dim7|G:major7|G#:dim7|B:minor7|B:dim7;bass_not_on_onset']
+    - [115, 1, 3, 0.75, 1, C#, minor, 1, C#4, F# minor, v, vi, 0, 0.648, 'tie:bass_root;rivals:C#:minor|A:major;decoration_not_chord_tone:C#:minor7|C#:halfdim7|C#:dim7|D:major7|D#:halfdim7|E:dim7|F#:minor7|G:dim7|A:dom7|A:major7|A#:halfdim7|A#:dim7']
+    - [116, 1, 3, 0.75, 6, F#, minor7, 1, C#4, F# minor, i7, ii7, 2, 0.813, 'tie:key;rivals:D#:halfdim7|F#:minor7;decoration_not_chord_tone:C:dim7|D:major7|D#:dim7|F#:dim7|A:dom7|A:dim7|A:major7;bass_not_on_onset']
+    - [117, 1, 3, 0.75, 11, B, major, 11, B3, F# minor, IV, V, 0, 0.648, 'tie:bass_root;rivals:B:major|G#:minor;decoration_not_chord_tone:C#:minor7|E:dom7|E:major7|F:halfdim7|G#:minor7|B:dom7|B:major7']
+    - [118, 1, 3, 0.75, 9, A, major7, 8, G#3, F# minor, IIIM7, IVM7, 3, 0.846, 'tie:score;rivals:A:major7|C#:minor7;decoration_not_chord_tone:E:dom7|E:major7|A#:halfdim7;bass_not_on_onset']
     - [119, 1, 3, 0.75, 6, F#, minor7, 9, A3, E major, ii7, ii7, 1, 0.89, 'decoration_not_chord_tone:A:dom7|A:major7;weak_root_seventh']
     - [120, 1, 3, 0.75, 11, B, dom7, 11, B3, E major, V7, V7, 0, 0.89, 'tie:bass_in_chord;rivals:B:dom7|D#:diminished;decoration_not_chord_tone:C:dim7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7;pedal:B3']
     - [121, 1, 3, 0.75, 4, E, major, 11, B3, E major, I, I, 2, 0.89, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;pedal:B3']
     - [122, 1, 3, 0.75, 10, A#, diminished, 11, B3, B major, viio, '#ivo', null, 0.859, 'decoration_not_chord_tone:C#:dim7|E:dim7|G:dim7|A#:halfdim7|A#:dim7;pedal:B3;bass_not_chord_tone']
-    - [123, 1, 3, 0.75, 11, B, major, 1, C#5, E major, V, V, null, 0.758, 'decoration_not_chord_tone:G#:minor7|B:dom7|B:major7;bass_not_on_onset;bass_not_chord_tone']
+    - [123, 1, 3, 0.75, 11, B, major, 1, C#5, B major, I, V, null, 0.758, 'decoration_not_chord_tone:G#:minor7|B:dom7|B:major7;bass_not_on_onset;bass_not_chord_tone']
     - [124, 1, 3, 0.75, 11, B, dom7, 11, B4, B major, I7, V7, 0, 0.835, 'pedal:B4']
     - [125, 1, 3, 0.75, 9, A, major7, 11, B4, B major, bVIIM7, IVM7, null, 0.848, 'weak_root_seventh;pedal:B4;bass_not_chord_tone']
-    - [126, 1, 3, 0.75, 11, B, dom7, 9, A4, F# minor, IV7, V7, 3, 0.835, '']
+    - [126, 1, 3, 0.75, 11, B, dom7, 9, A4, B major, I7, V7, 3, 0.835, '']
     - [127, 1, 2, 0.5, 9, A, major7, 8, G#4, E major, IVM7, IVM7, 3, 0.922, 'split_ambiguous:alt_cut_at_beats_1']
     - [127, 3, 1, 0.25, 6, F#, minor7, 4, E4, E major, ii7, ii7, 3, 0.75, 'tie:key;rivals:F#:minor7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D:dom7|D:major7|D#:halfdim7|D#:dim7|F#:dim7|A:dim7|B:minor7;split_ambiguous:alt_cut_at_beats_1;bass_not_on_onset']
-    - [128, 1, 3, 0.75, 11, B, dom7, 3, D#4, E major, V7, V7, 1, 0.835, '']
+    - [128, 1, 3, 0.75, 11, B, dom7, 3, D#4, E major, V7, V7, 1, 0.89, '']
     - [129, 1, 3, 0.75, 4, E, major, 11, B4, E major, I, I, 2, 0.89, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset']
     - [130, 1, 3, 0.75, 4, E, dom7, 11, B4, E major, I7, I7, 2, 0.923, bass_not_on_onset]
     - [131, 1, 3, 0.75, 9, A, major, 9, A4, E major, IV, IV, 0, 0.923, 'decoration_not_chord_tone:F#:minor7|A:dom7|A:major7;bass_not_on_onset']
     - [132, 1, 3, 0.75, 4, E, major, 8, G#4, E major, I, I, 1, 0.923, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset']
     - [133, 1, 3, 0.75, 6, F#, minor7, 9, A4, E major, ii7, ii7, 1, 0.61, 'tie:key;rivals:F#:minor7|F#:halfdim7;decoration_not_chord_tone:C:dim7|D#:halfdim7|D#:dim7|F:major7|F#:dim7|A:dom7|A:minor7|A:dim7']
     - [134, 1, 3, 0.75, 11, B, dom7, 11, B3, E major, V7, V7, 0, 0.87, 'decoration_not_chord_tone:B:major7']
-    - [135, 1, 3, 0.75, 11, B, dom7, 9, A3, E major, V7, V7, 3, 0.667, 'tie:key;rivals:B:dom7|B:minor7']
+    - [135, 1, 3, 0.75, 11, B, dom7, 9, A3, E major, V7, V7, 3, 0.658, 'tie:key;rivals:B:dom7|B:minor7']
     - [136, 1, 3, 0.75, 4, E, major, 4, E5, E major, I, I, 0, 0.714, 'tie:bass_root;rivals:A:major7|E:major|F#:minor7;decoration_not_chord_tone:C#:minor7|E:dom7|E:major7']
     - [137, 1, 3, 0.75, 6, F#, minor7, 6, F#4, E major, ii7, ii7, 0, 0.703, 'tie:bass_in_chord;rivals:A:major7|E:major|F#:minor7;decoration_not_chord_tone:C#:minor7|E:dom7|E:major7;bass_not_on_onset']
     - [138, 1, 3, 0.75, 4, E, major, 4, E4, E major, I, I, 0, 0.881, 'decoration_not_chord_tone:C#:minor7|E:dom7|E:major7']
 reader_check:
   BWV 846:
-    movement: 1562
+    movement: 1561
     metre: 4/4
     bars: [1, 35]
     home_key: C major
@@ -4684,13 +4678,13 @@ reader_check:
         applied_target_degrees: {V: 2, II: 1}
         applied_by_family: {dominant_type: 2, leading_tone_type: 1}
       local:
-        classes: {applied_chromatic: 2, chromatic_unresolved: 3, diatonic_resolution: 1, to_tonic: 9}
-        applied_target_degrees: {V: 2}
-        applied_by_family: {dominant_type: 1, leading_tone_type: 1}
+        classes: {applied_chromatic: 3, chromatic_unresolved: 2, diatonic_resolution: 2, to_tonic: 7}
+        applied_target_degrees: {V: 2, VII: 1}
+        applied_by_family: {dominant_type: 2, leading_tone_type: 1}
     degrees:
       root_degree_time_share: {I: 0.341, V: 0.235, II: 0.212, VI: 0.061, IV: 0.061, bII: 0.03, VII: 0.03, '#IV': 0.03}
       label_count_top: {I: 8, V7: 6, ii7: 3, II7: 2, V: 2, IM7: 2, IVM7: 2, vi: 1, vi7: 1, biio7: 1, ii: 1, viio7: 1}
-      chord_time_diatonic_share: {diatonic_to_home: 0.758, diatonic_to_tkeyarea: 0.758}
+      chord_time_diatonic_share: {diatonic_to_home: 0.758, diatonic_to_tkeyarea: 0.788}
     pedals:
       stretches:
       - pitch: C4
@@ -4729,7 +4723,7 @@ reader_check:
         at: 0.286
         kind: bass
         pedal_degree_home: V
-        pedal_degree_tkeyarea: I
+        pedal_degree_tkeyarea: V
         chords: [V, biio7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -4739,7 +4733,7 @@ reader_check:
         at: 0.343
         kind: bass
         pedal_degree_home: IV
-        pedal_degree_tkeyarea: bVII
+        pedal_degree_tkeyarea: III
         chords: [ii, viio7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0
@@ -4749,7 +4743,7 @@ reader_check:
         at: 0.4
         kind: bass
         pedal_degree_home: III
-        pedal_degree_tkeyarea: VII
+        pedal_degree_tkeyarea: II
         chords: [I, IVM7]
         distinct_roots: 2
         chord_time_not_containing_pedal: 0.0

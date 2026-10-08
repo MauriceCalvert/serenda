@@ -36,50 +36,50 @@
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.715,
+      "seconds": 0.983,
       "report": {
         "db": "canonical.db",
         "stamp": {
           "schema": "canonical",
           "db_label": "canonical.db",
           "derivations": [
-            "decorate@2.0.0@2026-09-29T22:20:21",
-            "inputs@1.1.0@2026-09-29T22:20:21",
-            "load@2.0.0@2026-09-29T22:20:21",
-            "pin@2.0.0@2026-09-29T22:20:21",
-            "quantise@2.0.0@2026-09-29T22:20:21",
-            "select@2.0.0@2026-09-29T22:20:21"
+            "decorate@2.1.0@2026-10-08T23:23:47",
+            "inputs@1.1.0@2026-10-08T23:23:47",
+            "load@2.4.0@2026-10-08T23:23:47",
+            "pin@2.2.0@2026-10-08T23:23:47",
+            "quantise@2.0.0@2026-10-08T23:23:47",
+            "select@2.2.0@2026-10-08T23:23:47"
           ]
         },
         "interpret": [
-          "3.0.0@2026-09-29"
+          "3.2.0@2026-10-08"
         ],
         "layers": {
-          "tCadence": 6595,
-          "tCell": 16226,
-          "tCellOccurrence": 1488742,
-          "tDurHist": 53213,
-          "tFigureShape": 554609,
-          "tHarmony": 161635,
-          "tKeyArea": 26611,
-          "tMotion": 4454316,
+          "tCadence": 6938,
+          "tCell": 16194,
+          "tCellOccurrence": 1465406,
+          "tDurHist": 52087,
+          "tFigureShape": 545174,
+          "tHarmony": 166975,
+          "tKeyArea": 11634,
+          "tMotion": 4421912,
           "tMovementClass": 1351,
           "tMovementMetric": 1351,
-          "tNoteDeco": 2226448,
-          "tNoteRole": 1999809,
-          "tSection": 3765,
-          "tSequenceCand": 16604,
-          "tSlice": 1167483,
-          "tStreamSpan": 5542,
-          "tTheme": 57759,
-          "tVertical": 7343562
+          "tNoteDeco": 2188700,
+          "tNoteRole": 2012814,
+          "tSection": 3852,
+          "tSequenceCand": 16324,
+          "tSlice": 1131754,
+          "tStreamSpan": 5513,
+          "tTheme": 56845,
+          "tVertical": 7302317
         }
       }
     },
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.995,
+      "seconds": 1.271,
       "report": {
         "movements": 20,
         "selected": 20,
@@ -91,7 +91,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 1.1,
+      "seconds": 0.959,
       "report": {
         "digests": 20
       }
@@ -99,16 +99,16 @@
     {
       "number": 4,
       "name": "features",
-      "seconds": 0.22,
+      "seconds": 0.2,
       "report": {
         "rows": 20,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\features.json"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\features.json"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 0.264,
+      "seconds": 0.238,
       "report": {
         "digests": 20
       }
@@ -124,32 +124,32 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 0.911,
+      "seconds": 0.829,
       "report": {
         "pieces": 20,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\detected_raw.json"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\detected_raw.json"
       }
     },
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.118,
+      "seconds": 0.1,
       "report": {
         "vectors": 7,
         "dimensions": 29,
         "scaled": 7,
         "grammar_pieces": 7,
-        "grammar": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\gesture_grammar.yaml",
+        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\gesture_grammar.yaml",
         "mined_from": 20
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 1.584,
+      "seconds": 1.311,
       "report": {
         "pieces": 20,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\args.json",
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -157,20 +157,20 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 0.759,
+      "seconds": 0.65,
       "report": {
         "pieces": 20,
-        "dir": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\decorated"
+        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 0.991,
+      "seconds": 2.4,
       "report": {
         "pieces": 20,
-        "relations": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\grammars",
+        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\grammars",
         "types": [
           "  motion_preludes        20 pieces -> data\\mined\\motion_preludes\\grammars\\motion_preludes.yaml",
           "D.modulate          2   median of  7 episode runs (2..2 bars)",
@@ -187,7 +187,7 @@
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.154,
+      "seconds": 0.106,
       "report": {
         "decorated": 20,
         "figures": 9,
@@ -199,7 +199,7 @@
     {
       "number": 12,
       "name": "cells",
-      "seconds": 0.17,
+      "seconds": 0.122,
       "report": {
         "pieces": 20,
         "cells": 4,
@@ -207,7 +207,7 @@
           "no admissible figure bars": 1,
           "no invariant cell (through-composed)": 15
         },
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\motion_preludes\\cell_vocabulary.yaml"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\motion_preludes\\cell_vocabulary.yaml"
       }
     }
   ]

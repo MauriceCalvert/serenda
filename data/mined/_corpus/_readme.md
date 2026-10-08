@@ -684,7 +684,9 @@ halves serve 2/4).
 The piece-CLOSE grammar (how many bars the close runs, and its two-voice final interval).
 Read by **`close/close_shape.py`** — whose live path is `data/grammars/close_shape.yaml`; the
 `_corpus` copy here is the STAGED mine (its header says so). Regenerable:
-`tools/mine_close_shape.py`. Moves the close of every piece, so promotion is deliberate.
+`tools/mine_close_shape.py`. No compose path calls `load_close_shape` today (measured 2026-10-09: only
+`tests/close_engine_test.py` loads it, and nothing calls `close_length.plan_close_length`), so a promotion
+moves no piece until a caller is wired; promotion stays deliberate all the same.
 
 **Still on the 2026-08-03 stamp: a #0523 HARD STOP, see the top of this file.** A re-mine
 today reads 441 movements and 71 nameable two-voice closes against the staged 433 / 68 --

@@ -21,13 +21,13 @@ meta:
       w.catalog = ? AND m.ordinal = ? AND w.catalog_number = ?
     g5_g6_parts: ['1007', '1008', '1009', '1012']
     family: ['1007', '1008', '1009']
-  movement_ids: {BWV 1007: 368, BWV 1008: 375, BWV 1009: 382, BWV 1010: 389, BWV 1012: 403}
+  movement_ids: {BWV 1007: 32, BWV 1008: 39, BWV 1009: 46, BWV 1010: 53, BWV 1012: 67}
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-      'select@2.0.0@2026-09-17T15:23:02']
-  interpret_version: 3.0.0
+    derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47',
+      'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
+  interpret_version: 3.2.0
   inputs: {implied_harmony.yaml: corpus stamp and movement ids asserted equal, figures.yaml: corpus stamp and movement ids asserted equal, register.yaml: corpus
       stamp and movement ids asserted equal, arc.yaml: corpus stamp and movement ids asserted equal, strands.yaml: corpus stamp and movement ids
       asserted equal}
@@ -245,8 +245,8 @@ validation:
       measured: [D2, B3]
       agree: true
   first_beat_bass_vs_arc_cadences:
-    cadences: 27
-    agree: 27
+    cadences: 26
+    agree: 26
     disagreements: []
   window_lowest_notes_vs_strands:
     BWV 1007:
@@ -258,12 +258,12 @@ validation:
       agree: 69
       differ: []
     BWV 1009:
-      windows: 90
+      windows: 92
       agree: 90
-      differ: []
+      differ: [86.2 strands B3 struck None, 86.3 strands B3 struck None]
     BWV 1010:
-      windows: 93
-      agree: 93
+      windows: 92
+      agree: 92
       differ: []
     BWV 1012:
       windows: 128
@@ -294,7 +294,7 @@ negative_results:
   bar_lows_leaps_not_more_often_on_form_events_than_all_moves: []
   bar_lows_direction_persistence_not_above_chance: ['BWV 1007: 0.412 (n 17) vs chance 0.52', 'BWV 1008: 0.488 (n 41) vs chance 0.501']
   window_lowest_leaps_not_more_often_on_form_events_than_all_moves: ['BWV 1008: leaps 0.536 (n 28) vs all moves 0.552 (n 67)']
-  window_lowest_direction_persistence_not_above_chance: ['BWV 1007: 0.435 (n 23) vs chance 0.513', 'BWV 1009: 0.511 (n 45) vs chance 0.526']
+  window_lowest_direction_persistence_not_above_chance: ['BWV 1007: 0.435 (n 23) vs chance 0.513', 'BWV 1009: 0.523 (n 44) vs chance 0.526']
   apex_reached_without_a_rising_step_chain: [BWV 1009, BWV 1012]
   no_retreat_beyond_the_band_width_1: [BWV 1007]
   openings_without_a_bass_pedal: [BWV 1008, BWV 1009]
@@ -327,7 +327,7 @@ g6_pull_top_decile_next_bar_lower:
     next_equal: 2
     next_moves_further: 0
     share_back: 0.833
-    baseline_all_bar_pairs: {pairs: 87, moves_back: 33, share: 0.379}
+    baseline_all_bar_pairs: {pairs: 87, moves_back: 34, share: 0.391}
     baseline_random_order_expectation: 0.913
     selected_bars: ['5:F4->F4', '6:F4->E4', '7:E4->A3', '42:E4->A3', '44:F4->F4', '45:F4->E4', '46:E4->D4', '48:G4->C4', '50:F4->B3', '52:E4->A3',
       '56:E4->D4', '75:E4->B3']
@@ -342,7 +342,7 @@ g6_pull_top_decile_next_bar_lower:
     baseline_random_order_expectation: 0.94
     selected_bars: ['34:D5->C#5', '69:E5->D5', '70:D5->E5', '71:E5->F#5', '72:F#5->G5', '73:G5->G5', '74:G5->F#5', '75:F#5->D5', '76:D5->B4',
       '102:D5->D5', '103:D5->D4']
-  family_pooled_1007_1008_1009: {bars_selected: 23, next_lower: 16, share: 0.696, baseline_all_pairs_share: 0.4, baseline_random_order_expectation: 0.917}
+  family_pooled_1007_1008_1009: {bars_selected: 23, next_lower: 16, share: 0.696, baseline_all_pairs_share: 0.405, baseline_random_order_expectation: 0.917}
 g5_bass:
   BWV 1007:
     windows: 49
@@ -423,13 +423,13 @@ g5_bass:
       leaps:
         arrival_tags_by_move_group:
           all: {n: 48, on_any_form_event: 25, on_any_form_event_share: 0.521, bar_after_bass_pedal: 8, bass_pedal_first_bar: 7, graded_cadence_arrival: 5,
-            half_cadence: 1, key_region_start: 3, phase_start: 7, tonicisation_arrival: 7, root_change: 37}
+            half_cadence: 1, key_region_start: 3, phase_start: 7, tonicisation_arrival: 6, root_change: 37}
           leap: {n: 22, on_any_form_event: 13, on_any_form_event_share: 0.591, bar_after_bass_pedal: 7, bass_pedal_first_bar: 4, graded_cadence_arrival: 3,
             half_cadence: 0, key_region_start: 1, phase_start: 4, tonicisation_arrival: 2, root_change: 17}
           octave: {n: 0, on_any_form_event: 0, on_any_form_event_share: null, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 0, phase_start: 0, tonicisation_arrival: 0, root_change: 0}
           step: {n: 9, on_any_form_event: 6, on_any_form_event_share: 0.667, bar_after_bass_pedal: 1, bass_pedal_first_bar: 3, graded_cadence_arrival: 2,
-            half_cadence: 1, key_region_start: 0, phase_start: 3, tonicisation_arrival: 1, root_change: 8}
+            half_cadence: 1, key_region_start: 0, phase_start: 3, tonicisation_arrival: 0, root_change: 8}
           same: {n: 17, on_any_form_event: 6, on_any_form_event_share: 0.353, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 2, phase_start: 0, tonicisation_arrival: 4, root_change: 12}
         leap_sizes: {down_fifth: 4, down_seventh: 2, up_seventh: 2, down_fourth: 2, up_beyond_octave: 2, up_fourth: 2, up_fifth: 2, up_tritone: 1,
@@ -584,8 +584,9 @@ g5_bass:
         phase: upper_reiterated_pedal_on_II
         entry: {window: '31.1', gap_whole_notes: '0', chord: 'D:major', degree_home: V, lowest: A2, lowest_slot: 0, first_beat_bass: A2, last_beat_bass: E3,
           lowest_move: 5, lowest_move_class: up_fourth, first_beat_move: 5, first_beat_move_class: up_fourth, last_beat_move: -2, last_beat_move_class: down_step}
-        exit: {window: '35.1', gap_whole_notes: '0', chord: 'F:major', degree_home: bVII, lowest: G3, lowest_slot: 14, first_beat_bass: A3, last_beat_bass: G3,
-          lowest_move: 5, lowest_move_class: up_fourth, first_beat_move: 7, first_beat_move_class: up_fifth, last_beat_move: 5, last_beat_move_class: up_fourth}
+        exit: {window: '35.1', gap_whole_notes: '0', chord: 'F#:diminished', degree_home: viio, lowest: G3, lowest_slot: 14, first_beat_bass: A3,
+          last_beat_bass: G3, lowest_move: 5, lowest_move_class: up_fourth, first_beat_move: 7, first_beat_move_class: up_fifth, last_beat_move: 5,
+          last_beat_move_class: up_fourth}
         notes_at_entry: G3 A3 E3 A3 | F#3 A3 D3 A3
         notes_at_exit: D4 A3 B3 A3 | C4 A3 B3 A3
       - pitch: D3
@@ -600,7 +601,7 @@ g5_bass:
         dominant: true
         first_strike: {bar: 37, slot: 2}
         phase: dominant_pedal_to_close
-        entry: {window: '36.1', gap_whole_notes: '0', chord: 'A:dom7', degree_home: II7, lowest: E3, lowest_slot: 14, first_beat_bass: G3, last_beat_bass: E3,
+        entry: {window: '36.1', gap_whole_notes: '0', chord: 'A:minor7', degree_home: ii7, lowest: E3, lowest_slot: 14, first_beat_bass: G3, last_beat_bass: E3,
           lowest_move: -2, lowest_move_class: down_step, first_beat_move: -5, first_beat_move_class: down_fourth, last_beat_move: -2, last_beat_move_class: down_step}
         exit: {window: '42.1', gap_whole_notes: '0', chord: 'G:major', degree_home: I, lowest: G2, lowest_slot: 0, first_beat_bass: G2, last_beat_bass: null,
           lowest_move: -7, lowest_move_class: down_fifth, first_beat_move: -7, first_beat_move_class: down_fifth, last_beat_move: null, last_beat_move_class: null}
@@ -737,20 +738,10 @@ g5_bass:
         key: G major
         label: V (opens bass pedal D3 37-41)
         arrival: {window: '37.1', chord: 'D:major', first_beat_bass: D3, first_beat_degree: '5', lowest: D3, lowest_degree: '5', lowest_slot: 2}
-        previous: {window: '36.1', gap_whole_notes: '0', chord: 'A:dom7', first_beat_bass: G3, first_beat_degree: '1', lowest: E3, lowest_degree: '6',
+        previous: {window: '36.1', gap_whole_notes: '0', chord: 'A:minor7', first_beat_bass: G3, first_beat_degree: '1', lowest: E3, lowest_degree: '6',
           last_beat_bass: E3, last_beat_degree: '6'}
         structural_move: {semitones: -5, class: down_fourth, degrees: 1->5}
         melodic_move: {semitones: -2, class: down_step, degrees: 6->5}
-      - kind: tonicisation
-        at_bar_beat: '37:1'
-        at: 0.857
-        key: D major
-        label: V from 36:1 II7
-        arrival: {window: '37.1', chord: 'D:major', first_beat_bass: D3, first_beat_degree: '1', lowest: D3, lowest_degree: '1', lowest_slot: 2}
-        previous: {window: '36.1', gap_whole_notes: '0', chord: 'A:dom7', first_beat_bass: G3, first_beat_degree: '4', lowest: E3, lowest_degree: '2',
-          last_beat_bass: E3, last_beat_degree: '2'}
-        structural_move: {semitones: -5, class: down_fourth, degrees: 4->1}
-        melodic_move: {semitones: -2, class: down_step, degrees: 2->1}
       - kind: tonicisation
         at_bar_beat: '37:3'
         at: 0.857
@@ -794,19 +785,19 @@ g5_bass:
           melodic_coarse: {step: 1}
           melodic_classes: {down_step: 1}
         tonicisation:
-          n: 7
-          arrival_first_beat_degree: {'5': 3, '1': 3, '2': 1}
-          structural_degrees: {5->5: 3, 1->1: 2, 3->2: 1, 4->1: 1}
-          structural_coarse: {leap: 1, same: 5, step: 1}
-          melodic_coarse: {leap: 5, same: 1, step: 1}
-          melodic_classes: {down_seventh: 2, down_fifth: 1, down_third: 1, down_fourth: 1, down_step: 1, same: 1}
+          n: 6
+          arrival_first_beat_degree: {'5': 3, '1': 2, '2': 1}
+          structural_degrees: {5->5: 3, 1->1: 2, 3->2: 1}
+          structural_coarse: {same: 5, step: 1}
+          melodic_coarse: {leap: 5, same: 1}
+          melodic_classes: {down_seventh: 2, down_fifth: 1, down_third: 1, down_fourth: 1, same: 1}
         all:
-          n: 13
-          arrival_first_beat_degree: {'1': 5, '5': 4, '3': 1, b3: 1, '6': 1, '2': 1}
-          structural_degrees: {5->5: 3, 1->1: 2, 7->3: 1, 2->1: 1, 4->b3: 1, b6->6: 1, 3->2: 1, 1->5: 1, 4->1: 1, 5->1: 1}
-          structural_coarse: {leap: 5, same: 5, step: 3}
-          melodic_coarse: {leap: 7, same: 1, step: 5}
-          melodic_classes: {down_step: 5, down_seventh: 2, down_fourth: 2, down_fifth: 1, down_third: 1, same: 1, down_beyond_octave: 1}
+          n: 12
+          arrival_first_beat_degree: {'5': 4, '1': 4, '3': 1, b3: 1, '6': 1, '2': 1}
+          structural_degrees: {5->5: 3, 1->1: 2, 7->3: 1, 2->1: 1, 4->b3: 1, b6->6: 1, 3->2: 1, 1->5: 1, 5->1: 1}
+          structural_coarse: {leap: 4, same: 5, step: 3}
+          melodic_coarse: {leap: 7, same: 1, step: 4}
+          melodic_classes: {down_step: 4, down_seventh: 2, down_fourth: 2, down_fifth: 1, down_third: 1, same: 1, down_beyond_octave: 1}
     low_curve:
       windows_4_bar_low: [1-4 G2 at 0.0, 5-8 E2 at 0.095, 9-12 E2 at 0.19, 13-16 F#2 at 0.286, 17-20 C#2 at 0.381, 21-24 C2 at 0.476, 25-28 D2
           at 0.571, 29-32 D2 at 0.667, 33-36 D3 at 0.762, 37-40 D3 at 0.857, 41-42 G2 at 0.952]
@@ -1445,7 +1436,7 @@ g5_bass:
         baseline_random_order_expectation: 0.929
         selected_bars: ['14:D2->G2', '16:E2->A2', '40:C#2->D3', '53:D2->C#2', '54:C#2->D2', '55:D2->E2', '56:E2->F2']
   BWV 1009:
-    windows: 90
+    windows: 92
     bar_lows:
       moves:
         moves: 87
@@ -1483,9 +1474,9 @@ g5_bass:
       leaps:
         arrival_tags_by_move_group:
           all: {n: 87, on_any_form_event: 40, on_any_form_event_share: 0.46, bar_after_bass_pedal: 11, bass_pedal_first_bar: 11, graded_cadence_arrival: 4,
-            half_cadence: 2, key_region_start: 3, phase_start: 9, tonicisation_arrival: 19, root_change: 79}
+            half_cadence: 2, key_region_start: 3, phase_start: 9, tonicisation_arrival: 19, root_change: 78}
           leap: {n: 27, on_any_form_event: 13, on_any_form_event_share: 0.481, bar_after_bass_pedal: 3, bass_pedal_first_bar: 2, graded_cadence_arrival: 2,
-            half_cadence: 1, key_region_start: 1, phase_start: 3, tonicisation_arrival: 6, root_change: 24}
+            half_cadence: 1, key_region_start: 1, phase_start: 3, tonicisation_arrival: 6, root_change: 23}
           octave: {n: 1, on_any_form_event: 0, on_any_form_event_share: 0.0, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 0, phase_start: 0, tonicisation_arrival: 0, root_change: 1}
           step: {n: 29, on_any_form_event: 16, on_any_form_event_share: 0.552, bar_after_bass_pedal: 8, bass_pedal_first_bar: 9, graded_cadence_arrival: 2,
@@ -1504,19 +1495,19 @@ g5_bass:
             0.466 [root_change]', '42->43 -7 C3->F2 at 0.477 [tonicisation_arrival, root_change]', '43->44 +9 F2->D3 at 0.489 [root_change]',
           '44->45 -7 D3->G2 at 0.5 [bass_pedal_first_bar, half_cadence, phase_start, root_change]', '61->62 +6 G2->C#3 at 0.693 [bar_after_bass_pedal,
             phase_start, root_change]', '64->65 -4 B2->G2 at 0.727 [graded_cadence_arrival, root_change]', '71->72 +12 C2->C3 at 0.807 [root_change]',
-          '75->76 -10 F3->G2 at 0.852 [root_change]', '85->86 +23 C2->B3 at 0.966 [bar_after_bass_pedal, root_change]', '86->87 -19 B3->E2 at
-            0.977 []', '87->88 -4 E2->C2 at 0.989 []']
+          '75->76 -10 F3->G2 at 0.852 [root_change]', '85->86 +23 C2->B3 at 0.966 [bar_after_bass_pedal]', '86->87 -19 B3->E2 at 0.977 []', '87->88
+            -4 E2->C2 at 0.989 []']
     window_lowest:
       moves:
-        moves: 86
+        moves: 88
         up: 22
         down: 35
-        same: 29
-        coarse: {leap: 29, octave: 1, same: 29, step: 27}
-        classes: {same: 29, down_step: 19, up_step: 8, down_fifth: 6, down_third: 4, up_sixth: 4, up_fifth: 3, up_fourth: 2, down_fourth: 2, up_seventh: 2,
+        same: 31
+        coarse: {leap: 29, octave: 1, same: 31, step: 27}
+        classes: {same: 31, down_step: 19, up_step: 8, down_fifth: 6, down_third: 4, up_sixth: 4, up_fifth: 3, up_fourth: 2, down_fourth: 2, up_seventh: 2,
           down_sixth: 2, up_tritone: 1, up_octave: 1, down_seventh: 1, up_beyond_octave: 1, down_beyond_octave: 1}
-        direction_persistence: {pairs: 45, same_sign: 23, share: 0.511, chance: 0.526}
-        step_persistence: {steps_followed: 25, same_direction_step_next: 8, share: 0.32, chance: 0.183}
+        direction_persistence: {pairs: 44, same_sign: 23, share: 0.523, chance: 0.526}
+        step_persistence: {steps_followed: 25, same_direction_step_next: 8, share: 0.32, chance: 0.179}
         between_points_whose_lowest_is_struck_at_slot_0:
           moves: 26
           coarse: {leap: 2, same: 20, step: 4}
@@ -1543,15 +1534,15 @@ g5_bass:
           - {from: '72.1', to: '75.1', moves: 3, semitones: 5, path: C3 D3 E3 F3, at: 0.807, end_at: 0.841, phase: home_spin}
       leaps:
         arrival_tags_by_move_group:
-          all: {n: 86, on_any_form_event: 38, on_any_form_event_share: 0.442, bar_after_bass_pedal: 11, bass_pedal_first_bar: 10, graded_cadence_arrival: 3,
-            half_cadence: 2, key_region_start: 3, phase_start: 8, tonicisation_arrival: 18, root_change: 78}
+          all: {n: 88, on_any_form_event: 38, on_any_form_event_share: 0.432, bar_after_bass_pedal: 11, bass_pedal_first_bar: 10, graded_cadence_arrival: 3,
+            half_cadence: 2, key_region_start: 3, phase_start: 8, tonicisation_arrival: 18, root_change: 77}
           leap: {n: 29, on_any_form_event: 13, on_any_form_event_share: 0.448, bar_after_bass_pedal: 3, bass_pedal_first_bar: 2, graded_cadence_arrival: 2,
-            half_cadence: 1, key_region_start: 1, phase_start: 3, tonicisation_arrival: 6, root_change: 26}
+            half_cadence: 1, key_region_start: 1, phase_start: 3, tonicisation_arrival: 6, root_change: 25}
           octave: {n: 1, on_any_form_event: 0, on_any_form_event_share: 0.0, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 0, phase_start: 0, tonicisation_arrival: 0, root_change: 1}
           step: {n: 27, on_any_form_event: 14, on_any_form_event_share: 0.519, bar_after_bass_pedal: 8, bass_pedal_first_bar: 8, graded_cadence_arrival: 1,
             half_cadence: 0, key_region_start: 1, phase_start: 5, tonicisation_arrival: 3, root_change: 25}
-          same: {n: 29, on_any_form_event: 11, on_any_form_event_share: 0.379, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
+          same: {n: 31, on_any_form_event: 11, on_any_form_event_share: 0.355, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 1, key_region_start: 1, phase_start: 0, tonicisation_arrival: 9, root_change: 26}
         leap_sizes: {down_fifth: 6, down_third: 4, up_sixth: 4, up_fifth: 3, up_fourth: 2, down_fourth: 2, up_seventh: 2, down_sixth: 2, up_tritone: 1,
           up_octave: 1, down_seventh: 1, up_beyond_octave: 1, down_beyond_octave: 1}
@@ -1569,19 +1560,19 @@ g5_bass:
           '44.1->45.1 -7 D3->G2 slots 0/0 at 0.5 [bass_pedal_first_bar, half_cadence, phase_start, root_change]', '61.1->62.1 +6 G2->C#3 slots
             0/1 at 0.693 [bar_after_bass_pedal, phase_start, root_change]', '64.1->65.1 -4 B2->G2 slots 1/11 at 0.727 [graded_cadence_arrival,
             root_change]', '71.1->72.1 +12 C2->C3 slots 1/2 at 0.807 [root_change]', '75.1->76.1 -10 F3->G2 slots 2/11 at 0.852 [root_change]',
-          '85.1->86.1 +23 C2->B3 slots 0/0 at 0.966 [bar_after_bass_pedal, root_change]', '86.1->87.1 -19 B3->E2 slots 0/10 at 0.977 []', '87.1->88.1
-            -4 E2->C2 slots 10/0 at 0.989 []']
+          '85.1->86.1 +23 C2->B3 slots 0/0 at 0.966 [bar_after_bass_pedal]', '86.3->87.1 -19 B3->E2 slots None/10 at 0.977 []', '87.1->88.1 -4
+            E2->C2 slots 10/0 at 0.989 []']
     window_first_beat_bass:
       moves:
-        moves: 86
+        moves: 85
         up: 32
-        down: 29
+        down: 28
         same: 25
-        coarse: {leap: 42, octave: 1, same: 25, step: 18}
-        classes: {same: 25, up_step: 11, up_third: 7, down_step: 7, down_fifth: 6, down_beyond_octave: 5, up_sixth: 5, down_third: 5, down_fourth: 4,
+        coarse: {leap: 42, octave: 1, same: 25, step: 17}
+        classes: {same: 25, up_step: 11, up_third: 7, down_step: 6, down_fifth: 6, down_beyond_octave: 5, up_sixth: 5, down_third: 5, down_fourth: 4,
           up_fourth: 2, up_fifth: 2, up_beyond_octave: 2, down_seventh: 1, up_seventh: 1, up_tritone: 1, down_tritone: 1, up_octave: 1}
-        direction_persistence: {pairs: 53, same_sign: 19, share: 0.358, chance: 0.501}
-        step_persistence: {steps_followed: 17, same_direction_step_next: 4, share: 0.235, chance: 0.11}
+        direction_persistence: {pairs: 51, same_sign: 18, share: 0.353, chance: 0.502}
+        step_persistence: {steps_followed: 16, same_direction_step_next: 4, share: 0.25, chance: 0.109}
     pedal_edges:
       pedals:
       - pitch: C3
@@ -1781,11 +1772,11 @@ g5_bass:
         phase: tonic_pedal_close
         entry: {window: '80.1', gap_whole_notes: 1/2, chord: 'G:dom7', degree_home: V7, lowest: D2, lowest_slot: 0, first_beat_bass: D2, last_beat_bass: D2,
           lowest_move: -2, lowest_move_class: down_step, first_beat_move: -2, first_beat_move_class: down_step, last_beat_move: -2, last_beat_move_class: down_step}
-        exit: {window: '86.1', gap_whole_notes: '0', chord: 'C:major7', degree_home: IM7, lowest: B3, lowest_slot: 0, first_beat_bass: B3, last_beat_bass: B3,
+        exit: {window: '86.1', gap_whole_notes: '0', chord: none, degree_home: null, lowest: B3, lowest_slot: 0, first_beat_bass: B3, last_beat_bass: B3,
           lowest_move: 23, lowest_move_class: up_beyond_octave, first_beat_move: 23, first_beat_move_class: up_beyond_octave, last_beat_move: 23,
           last_beat_move_class: up_beyond_octave}
         notes_at_entry: E2 G2 D#2+G2+G3+A3 D2+G2+F3+B3 | C2+G2+E3+C4 G2+D3+C4 B3 C2+G2+E3+C4
-        notes_at_exit: D3+B3 E3+C4 D3+B3 E3+C4 | B3 B3+C4 C4 B3
+        notes_at_exit: D3+B3 E3+C4 D3+B3 E3+C4 | B3 C4 B3 A3
       summary:
         blocks:
           n: 3
@@ -1952,15 +1943,15 @@ g5_bass:
         structural_move: {semitones: 0, class: same, degrees: 5->5}
         melodic_move: {semitones: 0, class: same, degrees: 5->5}
       - kind: tonicisation
-        at_bar_beat: '48:1'
-        at: 0.534
-        key: G major
-        label: V from 47:1 II7
-        arrival: {window: '48.1', chord: 'G:major', first_beat_bass: G2, first_beat_degree: '1', lowest: G2, lowest_degree: '1', lowest_slot: 0}
-        previous: {window: '47.1', gap_whole_notes: '0', chord: 'D:dom7', first_beat_bass: G2, first_beat_degree: '1', lowest: G2, lowest_degree: '1',
-          last_beat_bass: G2, last_beat_degree: '1'}
-        structural_move: {semitones: 0, class: same, degrees: 1->1}
-        melodic_move: {semitones: 0, class: same, degrees: 1->1}
+        at_bar_beat: '47:1'
+        at: 0.523
+        key: F major
+        label: IV from 46:1 I
+        arrival: {window: '47.1', chord: 'D:minor7', first_beat_bass: G2, first_beat_degree: '2', lowest: G2, lowest_degree: '2', lowest_slot: 0}
+        previous: {window: '46.1', gap_whole_notes: '0', chord: 'C:major', first_beat_bass: G2, first_beat_degree: '2', lowest: G2, lowest_degree: '2',
+          last_beat_bass: G2, last_beat_degree: '2'}
+        structural_move: {semitones: 0, class: same, degrees: 2->2}
+        melodic_move: {semitones: 0, class: same, degrees: 2->2}
       - kind: tonicisation
         at_bar_beat: '49:1'
         at: 0.545
@@ -2095,15 +2086,16 @@ g5_bass:
           melodic_classes: {same: 1, down_fifth: 1}
         tonicisation:
           n: 19
-          arrival_first_beat_degree: {'1': 8, '5': 5, '2': 3, b3: 1, '6': 1, '3': 1}
-          structural_degrees: {5->5: 5, 7->1: 3, 6->2: 2, 1->1: 2, 7->b3: 1, 7->2: 1, 4->1: 1, 6->6: 1, 5->1: 1, 2->3: 1, 2->1: 1}
+          arrival_first_beat_degree: {'1': 7, '5': 5, '2': 4, b3: 1, '6': 1, '3': 1}
+          structural_degrees: {5->5: 5, 7->1: 3, 6->2: 2, 7->b3: 1, 7->2: 1, 4->1: 1, 6->6: 1, 5->1: 1, 2->2: 1, 1->1: 1, 2->3: 1, 2->1: 1}
           structural_coarse: {leap: 6, same: 8, step: 5}
           melodic_coarse: {leap: 5, same: 9, step: 5}
           melodic_classes: {same: 9, up_step: 4, down_fourth: 3, down_fifth: 1, down_step: 1, down_beyond_octave: 1}
         all:
           n: 25
-          arrival_first_beat_degree: {'1': 11, '5': 7, '2': 3, '3': 2, b3: 1, '6': 1}
-          structural_degrees: {5->5: 6, 7->1: 4, 6->2: 2, 4->1: 2, 5->1: 2, 1->1: 2, 7->b3: 1, 7->2: 1, 6->6: 1, 2->5: 1, 2->3: 1, 4->3: 1, 2->1: 1}
+          arrival_first_beat_degree: {'1': 10, '5': 7, '2': 4, '3': 2, b3: 1, '6': 1}
+          structural_degrees: {5->5: 6, 7->1: 4, 6->2: 2, 4->1: 2, 5->1: 2, 7->b3: 1, 7->2: 1, 6->6: 1, 2->5: 1, 2->2: 1, 1->1: 1, 2->3: 1, 4->3: 1,
+            2->1: 1}
           structural_coarse: {leap: 9, same: 9, step: 7}
           melodic_coarse: {leap: 7, same: 10, step: 8}
           melodic_classes: {same: 10, up_step: 5, down_step: 3, down_fourth: 3, down_fifth: 3, down_beyond_octave: 1}
@@ -2199,10 +2191,10 @@ g5_bass:
           runs_of_3_plus_moves: []
       leaps:
         arrival_tags_by_move_group:
-          all: {n: 103, on_any_form_event: 53, on_any_form_event_share: 0.515, bar_after_bass_pedal: 21, bass_pedal_first_bar: 20, graded_cadence_arrival: 9,
-            half_cadence: 3, key_region_start: 5, phase_start: 10, tonicisation_arrival: 19, root_change: 70}
-          leap: {n: 45, on_any_form_event: 30, on_any_form_event_share: 0.667, bar_after_bass_pedal: 14, bass_pedal_first_bar: 14, graded_cadence_arrival: 7,
-            half_cadence: 2, key_region_start: 2, phase_start: 10, tonicisation_arrival: 8, root_change: 34}
+          all: {n: 103, on_any_form_event: 53, on_any_form_event_share: 0.515, bar_after_bass_pedal: 21, bass_pedal_first_bar: 20, graded_cadence_arrival: 8,
+            half_cadence: 3, key_region_start: 5, phase_start: 10, tonicisation_arrival: 20, root_change: 72}
+          leap: {n: 45, on_any_form_event: 30, on_any_form_event_share: 0.667, bar_after_bass_pedal: 14, bass_pedal_first_bar: 14, graded_cadence_arrival: 6,
+            half_cadence: 2, key_region_start: 2, phase_start: 10, tonicisation_arrival: 9, root_change: 36}
           octave: {n: 0, on_any_form_event: 0, on_any_form_event_share: null, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 0, phase_start: 0, tonicisation_arrival: 0, root_change: 0}
           step: {n: 22, on_any_form_event: 12, on_any_form_event_share: 0.545, bar_after_bass_pedal: 7, bass_pedal_first_bar: 6, graded_cadence_arrival: 2,
@@ -2226,13 +2218,14 @@ g5_bass:
             root_change]', '67->68 +5 E3->A3 at 0.644 [bar_after_bass_pedal, bass_pedal_first_bar, half_cadence, phase_start, root_change]', '74->75
             +7 A3->E4 at 0.712 [bar_after_bass_pedal, bass_pedal_first_bar, phase_start, root_change]', '77->78 -4 C#4->A3 at 0.74 [bar_after_bass_pedal,
             bass_pedal_first_bar, root_change]', '79->80 -3 G3->E3 at 0.76 [bar_after_bass_pedal, root_change]', '80->81 -7 E3->A2 at 0.769 [root_change]',
-          '81->82 -5 A2->E2 at 0.779 [tonicisation_arrival]', '82->83 +15 E2->G3 at 0.788 [phase_start]', '83->84 -5 G3->D3 at 0.798 [tonicisation_arrival,
-            root_change]', '84->85 -5 D3->A2 at 0.808 [root_change]', '86->87 -5 G2->D2 at 0.827 [tonicisation_arrival, root_change]', '87->88
-            +7 D2->A2 at 0.837 []', '89->90 +13 G#2->A3 at 0.856 [bass_pedal_first_bar, graded_cadence_arrival, half_cadence, phase_start, root_change]',
-          '91->92 -7 A3->D3 at 0.875 [bar_after_bass_pedal, bass_pedal_first_bar, graded_cadence_arrival, root_change]', '93->94 +6 D3->G#3 at
-            0.894 [bar_after_bass_pedal, root_change]', '95->96 -3 G3->E3 at 0.913 [root_change]', '97->98 -4 D3->A#2 at 0.933 [phase_start, root_change]',
-          '99->100 +6 G#2->D3 at 0.952 [bass_pedal_first_bar]', '101->102 +11 D3->C#4 at 0.971 [bar_after_bass_pedal, root_change]', '102->103
-            -7 C#4->F#3 at 0.981 [graded_cadence_arrival, root_change]', '103->104 -16 F#3->D2 at 0.99 []']
+          '81->82 -5 A2->E2 at 0.779 [tonicisation_arrival]', '82->83 +15 E2->G3 at 0.788 [phase_start, root_change]', '83->84 -5 G3->D3 at 0.798
+            [tonicisation_arrival, root_change]', '84->85 -5 D3->A2 at 0.808 [root_change]', '86->87 -5 G2->D2 at 0.827 [tonicisation_arrival,
+            root_change]', '87->88 +7 D2->A2 at 0.837 [root_change]', '89->90 +13 G#2->A3 at 0.856 [bass_pedal_first_bar, half_cadence, phase_start,
+            tonicisation_arrival, root_change]', '91->92 -7 A3->D3 at 0.875 [bar_after_bass_pedal, bass_pedal_first_bar, graded_cadence_arrival,
+            root_change]', '93->94 +6 D3->G#3 at 0.894 [bar_after_bass_pedal, root_change]', '95->96 -3 G3->E3 at 0.913 [root_change]', '97->98
+            -4 D3->A#2 at 0.933 [phase_start, root_change]', '99->100 +6 G#2->D3 at 0.952 [bass_pedal_first_bar]', '101->102 +11 D3->C#4 at 0.971
+            [bar_after_bass_pedal, root_change]', '102->103 -7 C#4->F#3 at 0.981 [graded_cadence_arrival, root_change]', '103->104 -16 F#3->D2
+            at 0.99 []']
     window_lowest:
       moves:
         moves: 127
@@ -2272,10 +2265,10 @@ g5_bass:
           - {from: '94.1', to: '97.1', moves: 4, semitones: -6, path: G#3 G3 F#3 E3 D3, at: 0.894, end_at: 0.923, phase: opening_return}
       leaps:
         arrival_tags_by_move_group:
-          all: {n: 127, on_any_form_event: 53, on_any_form_event_share: 0.417, bar_after_bass_pedal: 21, bass_pedal_first_bar: 20, graded_cadence_arrival: 9,
-            half_cadence: 3, key_region_start: 5, phase_start: 10, tonicisation_arrival: 19, root_change: 94}
-          leap: {n: 50, on_any_form_event: 28, on_any_form_event_share: 0.56, bar_after_bass_pedal: 12, bass_pedal_first_bar: 13, graded_cadence_arrival: 7,
-            half_cadence: 2, key_region_start: 3, phase_start: 10, tonicisation_arrival: 4, root_change: 39}
+          all: {n: 127, on_any_form_event: 53, on_any_form_event_share: 0.417, bar_after_bass_pedal: 21, bass_pedal_first_bar: 20, graded_cadence_arrival: 8,
+            half_cadence: 3, key_region_start: 5, phase_start: 10, tonicisation_arrival: 20, root_change: 96}
+          leap: {n: 50, on_any_form_event: 28, on_any_form_event_share: 0.56, bar_after_bass_pedal: 12, bass_pedal_first_bar: 13, graded_cadence_arrival: 6,
+            half_cadence: 2, key_region_start: 3, phase_start: 10, tonicisation_arrival: 5, root_change: 41}
           octave: {n: 0, on_any_form_event: 0, on_any_form_event_share: null, bar_after_bass_pedal: 0, bass_pedal_first_bar: 0, graded_cadence_arrival: 0,
             half_cadence: 0, key_region_start: 0, phase_start: 0, tonicisation_arrival: 0, root_change: 0}
           step: {n: 32, on_any_form_event: 13, on_any_form_event_share: 0.406, bar_after_bass_pedal: 7, bass_pedal_first_bar: 5, graded_cadence_arrival: 2,
@@ -2304,14 +2297,14 @@ g5_bass:
             0/5 at 0.712 [bar_after_bass_pedal, bass_pedal_first_bar, phase_start, root_change]', '77.2->78.1 -4 C#4->A3 slots 0/6 at 0.74 [bar_after_bass_pedal,
             bass_pedal_first_bar, root_change]', '79.1->80.1 -3 G3->E3 slots 6/6 at 0.76 [bar_after_bass_pedal, root_change]', '80.1->81.1 -3
             E3->C#3 slots 6/4 at 0.769 [root_change]', '81.1->81.2 -4 C#3->A2 slots 4/4 at 0.769 [root_change]', '82.3->83.1 +15 E2->G3 slots
-            0/0 at 0.788 [phase_start]', '83.1->84.1 -5 G3->D3 slots 0/23/2 at 0.798 [tonicisation_arrival, root_change]', '84.1->85.1 -5 D3->A2
-            slots 23/2/11/2 at 0.808 [root_change]', '86.1->87.1 -5 G2->D2 slots 0/3 at 0.827 [tonicisation_arrival, root_change]', '87.1->88.1
-            +7 D2->A2 slots 3/23/2 at 0.837 []', '89.1->90.1 +13 G#2->A3 slots 3/0 at 0.856 [bass_pedal_first_bar, graded_cadence_arrival, half_cadence,
-            phase_start, root_change]', '91.1->92.1 -7 A3->D3 slots 0/0 at 0.875 [bar_after_bass_pedal, bass_pedal_first_bar, graded_cadence_arrival,
-            root_change]', '93.1->94.1 +6 D3->G#3 slots 0/0 at 0.894 [bar_after_bass_pedal, root_change]', '97.1->97.2 +14 D3->E4 slots 0/4 at
-            0.923 [root_change]', '97.2->98.1 -18 E4->A#2 slots 4/9 at 0.933 [phase_start, root_change]', '99.1->100.1 +6 G#2->D3 slots 3/0 at
-            0.952 [bass_pedal_first_bar]', '101.1->102.1 +11 D3->C#4 slots 0/0 at 0.971 [bar_after_bass_pedal, root_change]', '102.1->103.1 -7
-            C#4->F#3 slots 0/11 at 0.981 [graded_cadence_arrival, root_change]', '103.1->104.1 -16 F#3->D2 slots 11/6 at 0.99 []']
+            0/0 at 0.788 [phase_start, root_change]', '83.1->84.1 -5 G3->D3 slots 0/23/2 at 0.798 [tonicisation_arrival, root_change]', '84.1->85.1
+            -5 D3->A2 slots 23/2/11/2 at 0.808 [root_change]', '86.1->87.1 -5 G2->D2 slots 0/3 at 0.827 [tonicisation_arrival, root_change]',
+          '87.1->88.1 +7 D2->A2 slots 3/23/2 at 0.837 [root_change]', '89.1->90.1 +13 G#2->A3 slots 3/0 at 0.856 [bass_pedal_first_bar, half_cadence,
+            phase_start, tonicisation_arrival, root_change]', '91.1->92.1 -7 A3->D3 slots 0/0 at 0.875 [bar_after_bass_pedal, bass_pedal_first_bar,
+            graded_cadence_arrival, root_change]', '93.1->94.1 +6 D3->G#3 slots 0/0 at 0.894 [bar_after_bass_pedal, root_change]', '97.1->97.2
+            +14 D3->E4 slots 0/4 at 0.923 [root_change]', '97.2->98.1 -18 E4->A#2 slots 4/9 at 0.933 [phase_start, root_change]', '99.1->100.1
+            +6 G#2->D3 slots 3/0 at 0.952 [bass_pedal_first_bar]', '101.1->102.1 +11 D3->C#4 slots 0/0 at 0.971 [bar_after_bass_pedal, root_change]',
+          '102.1->103.1 -7 C#4->F#3 slots 0/11 at 0.981 [graded_cadence_arrival, root_change]', '103.1->104.1 -16 F#3->D2 slots 11/6 at 0.99 []']
     window_first_beat_bass:
       moves:
         moves: 127
@@ -2996,16 +2989,6 @@ g5_bass:
           last_beat_bass: A2, last_beat_degree: '5'}
         structural_move: {semitones: -1, class: down_step, degrees: 4->3}
         melodic_move: {semitones: -3, class: down_third, degrees: 5->3}
-      - kind: cadence_cadence
-        at_bar_beat: '90:1'
-        at: 0.856
-        key: A major
-        label: 'V from 89:1 #ivo7'
-        arrival: {window: '90.1', chord: 'A:major', first_beat_bass: A3, first_beat_degree: '1', lowest: A3, lowest_degree: '1', lowest_slot: 0}
-        previous: {window: '89.1', gap_whole_notes: '0', chord: 'G#:dim7', first_beat_bass: D3, first_beat_degree: '4', lowest: G#2, lowest_degree: '7',
-          last_beat_bass: D3, last_beat_degree: '4'}
-        structural_move: {semitones: 7, class: up_fifth, degrees: 4->1}
-        melodic_move: {semitones: 7, class: up_fifth, degrees: 4->1}
       - kind: half_cadence
         at_bar_beat: '90:1'
         at: 0.856
@@ -3016,6 +2999,16 @@ g5_bass:
           last_beat_bass: D3, last_beat_degree: '1'}
         structural_move: {semitones: 7, class: up_fifth, degrees: 1->5}
         melodic_move: {semitones: 7, class: up_fifth, degrees: 1->5}
+      - kind: tonicisation
+        at_bar_beat: '90:1'
+        at: 0.856
+        key: A major
+        label: 'V from 89:1 #ivo7'
+        arrival: {window: '90.1', chord: 'A:major', first_beat_bass: A3, first_beat_degree: '1', lowest: A3, lowest_degree: '1', lowest_slot: 0}
+        previous: {window: '89.1', gap_whole_notes: '0', chord: 'G#:dim7', first_beat_bass: D3, first_beat_degree: '4', lowest: G#2, lowest_degree: '7',
+          last_beat_bass: D3, last_beat_degree: '4'}
+        structural_move: {semitones: 7, class: up_fifth, degrees: 4->1}
+        melodic_move: {semitones: 7, class: up_fifth, degrees: 4->1}
       - kind: cadence_strong
         at_bar_beat: '92:1'
         at: 0.875
@@ -3058,12 +3051,12 @@ g5_bass:
         melodic_move: {semitones: -5, class: down_fourth, degrees: 6->3}
       summary:
         cadence_cadence:
-          n: 7
-          arrival_first_beat_degree: {'1': 4, b3: 2, '3': 1}
-          structural_degrees: {7->1: 2, 4->b3: 1, 2->b3: 1, 5->1: 1, 4->1: 1, 7->3: 1}
-          structural_coarse: {leap: 4, step: 3}
-          melodic_coarse: {leap: 3, step: 4}
-          melodic_classes: {down_step: 3, down_fourth: 2, up_step: 1, up_fifth: 1}
+          n: 6
+          arrival_first_beat_degree: {'1': 3, b3: 2, '3': 1}
+          structural_degrees: {7->1: 2, 4->b3: 1, 2->b3: 1, 5->1: 1, 7->3: 1}
+          structural_coarse: {leap: 3, step: 3}
+          melodic_coarse: {leap: 2, step: 4}
+          melodic_classes: {down_step: 3, down_fourth: 2, up_step: 1}
         cadence_strong:
           n: 2
           arrival_first_beat_degree: {'1': 2}
@@ -3079,17 +3072,17 @@ g5_bass:
           melodic_coarse: {leap: 2, step: 1}
           melodic_classes: {down_step: 1, down_seventh: 1, up_fifth: 1}
         tonicisation:
-          n: 19
-          arrival_first_beat_degree: {'5': 9, '1': 3, '3': 3, '6': 2, b3: 1, '7': 1}
-          structural_degrees: {5->5: 9, 5->6: 2, 4->3: 2, 7->1: 1, 5->b3: 1, 7->3: 1, 1->1: 1, 4->7: 1, 2->1: 1}
-          structural_coarse: {leap: 3, same: 10, step: 6}
-          melodic_coarse: {leap: 12, same: 3, step: 4}
-          melodic_classes: {down_fifth: 5, same: 3, down_fourth: 3, down_third: 3, up_step: 2, down_step: 2, down_beyond_octave: 1}
+          n: 20
+          arrival_first_beat_degree: {'5': 9, '1': 4, '3': 3, '6': 2, b3: 1, '7': 1}
+          structural_degrees: {5->5: 9, 5->6: 2, 4->3: 2, 7->1: 1, 5->b3: 1, 7->3: 1, 1->1: 1, 4->7: 1, 4->1: 1, 2->1: 1}
+          structural_coarse: {leap: 4, same: 10, step: 6}
+          melodic_coarse: {leap: 13, same: 3, step: 4}
+          melodic_classes: {down_fifth: 5, same: 3, down_fourth: 3, down_third: 3, up_step: 2, down_step: 2, down_beyond_octave: 1, up_fifth: 1}
         all:
           n: 31
           arrival_first_beat_degree: {'5': 12, '1': 9, '3': 4, b3: 3, '6': 2, '7': 1}
           structural_degrees: {5->5: 9, 7->1: 3, 5->1: 3, 5->6: 2, 7->3: 2, 4->3: 2, 4->b3: 1, 2->b3: 1, 5->b3: 1, 1->1: 1, 4->5: 1, 2->5: 1,
-            4->7: 1, 4->1: 1, 1->5: 1, 2->1: 1}
+            4->7: 1, 1->5: 1, 4->1: 1, 2->1: 1}
           structural_coarse: {leap: 11, same: 10, step: 10}
           melodic_coarse: {leap: 19, same: 3, step: 9}
           melodic_classes: {down_fifth: 6, down_step: 6, down_fourth: 5, same: 3, up_step: 3, down_third: 3, down_seventh: 2, up_fifth: 2, down_beyond_octave: 1}
@@ -4099,7 +4092,7 @@ g9_openings:
     - bar: 4
       key_region: D minor
       phase: opening_statement
-      chords: ['4.1 A#:major7 VIM7 (tKeyArea A# major)']
+      chords: ['4.1 A#:major7 VIM7 (tKeyArea D minor)']
       lowest: [4.1 A2 slot 10]
       first_beat_bass: [F3]
       bar_lo: A2
@@ -4233,7 +4226,7 @@ g9_openings:
     - bar: 7
       key_region: C major
       phase: sequence
-      chords: ['7.1 C:major I (tKeyArea G major)']
+      chords: ['7.1 C:major I (tKeyArea C major)']
       lowest: [7.1 C3 slot 0]
       first_beat_bass: [C3]
       bar_lo: C3
@@ -4327,7 +4320,7 @@ g9_openings:
     - bar: 6
       key_region: D# major
       phase: tonic_pedal_head
-      chords: ['6.1 G#:major IV (tKeyArea G# major)']
+      chords: ['6.1 G#:major IV (tKeyArea D# major)']
       lowest: [6.1 D#2 slot 0]
       first_beat_bass: [D#2]
       bar_lo: D#2
@@ -4337,7 +4330,7 @@ g9_openings:
     - bar: 7
       key_region: D# major
       phase: tonic_pedal_head
-      chords: ['7.1 A#:dom7 V7 (tKeyArea G# major)']
+      chords: ['7.1 A#:dom7 V7 (tKeyArea D# major)']
       lowest: [7.1 D#2 slot 0]
       first_beat_bass: [D#2]
       bar_lo: D#2

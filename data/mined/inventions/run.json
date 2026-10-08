@@ -15,50 +15,50 @@
     {
       "number": 1,
       "name": "corpus",
-      "seconds": 0.666,
+      "seconds": 0.949,
       "report": {
         "db": "canonical.db",
         "stamp": {
           "schema": "canonical",
           "db_label": "canonical.db",
           "derivations": [
-            "decorate@2.0.0@2026-09-29T22:20:21",
-            "inputs@1.1.0@2026-09-29T22:20:21",
-            "load@2.0.0@2026-09-29T22:20:21",
-            "pin@2.0.0@2026-09-29T22:20:21",
-            "quantise@2.0.0@2026-09-29T22:20:21",
-            "select@2.0.0@2026-09-29T22:20:21"
+            "decorate@2.1.0@2026-10-08T23:23:47",
+            "inputs@1.1.0@2026-10-08T23:23:47",
+            "load@2.4.0@2026-10-08T23:23:47",
+            "pin@2.2.0@2026-10-08T23:23:47",
+            "quantise@2.0.0@2026-10-08T23:23:47",
+            "select@2.2.0@2026-10-08T23:23:47"
           ]
         },
         "interpret": [
-          "3.0.0@2026-09-29"
+          "3.2.0@2026-10-08"
         ],
         "layers": {
-          "tCadence": 6595,
-          "tCell": 16226,
-          "tCellOccurrence": 1488742,
-          "tDurHist": 53213,
-          "tFigureShape": 554609,
-          "tHarmony": 161635,
-          "tKeyArea": 26611,
-          "tMotion": 4454316,
+          "tCadence": 6938,
+          "tCell": 16194,
+          "tCellOccurrence": 1465406,
+          "tDurHist": 52087,
+          "tFigureShape": 545174,
+          "tHarmony": 166975,
+          "tKeyArea": 11634,
+          "tMotion": 4421912,
           "tMovementClass": 1351,
           "tMovementMetric": 1351,
-          "tNoteDeco": 2226448,
-          "tNoteRole": 1999809,
-          "tSection": 3765,
-          "tSequenceCand": 16604,
-          "tSlice": 1167483,
-          "tStreamSpan": 5542,
-          "tTheme": 57759,
-          "tVertical": 7343562
+          "tNoteDeco": 2188700,
+          "tNoteRole": 2012814,
+          "tSection": 3852,
+          "tSequenceCand": 16324,
+          "tSlice": 1131754,
+          "tStreamSpan": 5513,
+          "tTheme": 56845,
+          "tVertical": 7302317
         }
       }
     },
     {
       "number": 2,
       "name": "selection",
-      "seconds": 0.973,
+      "seconds": 1.205,
       "report": {
         "movements": 15,
         "selected": 15,
@@ -70,7 +70,7 @@
     {
       "number": 3,
       "name": "piece",
-      "seconds": 0.788,
+      "seconds": 0.68,
       "report": {
         "digests": 15
       }
@@ -78,16 +78,16 @@
     {
       "number": 4,
       "name": "features",
-      "seconds": 0.169,
+      "seconds": 0.15,
       "report": {
         "rows": 15,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\features.json"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\features.json"
       }
     },
     {
       "number": 5,
       "name": "form",
-      "seconds": 0.219,
+      "seconds": 0.177,
       "report": {
         "digests": 15
       }
@@ -95,7 +95,7 @@
     {
       "number": 5,
       "name": "tier2",
-      "seconds": 0.015,
+      "seconds": 0.014,
       "report": {
         "reports": 15
       }
@@ -103,32 +103,32 @@
     {
       "number": 6,
       "name": "device",
-      "seconds": 0.827,
+      "seconds": 0.698,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\detected_raw.json"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\detected_raw.json"
       }
     },
     {
       "number": 7,
       "name": "gesture",
-      "seconds": 0.215,
+      "seconds": 0.172,
       "report": {
         "vectors": 15,
         "dimensions": 29,
         "scaled": 15,
         "grammar_pieces": 15,
-        "grammar": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\gesture_grammar.yaml",
+        "grammar": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\gesture_grammar.yaml",
         "mined_from": 15
       }
     },
     {
       "number": 8,
       "name": "payload",
-      "seconds": 1.422,
+      "seconds": 1.297,
       "report": {
         "pieces": 15,
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\args.json",
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\args.json",
         "sampled": 15,
         "note_lines": 20
       }
@@ -136,20 +136,20 @@
     {
       "number": 9,
       "name": "decorate",
-      "seconds": 0.652,
+      "seconds": 0.522,
       "report": {
         "pieces": 15,
-        "dir": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\decorated"
+        "dir": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\decorated"
       }
     },
     {
       "number": 10,
       "name": "grammar",
-      "seconds": 1.709,
+      "seconds": 2.448,
       "report": {
         "pieces": 15,
-        "relations": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\grammar.json",
-        "grammars": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\grammars",
+        "relations": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\grammar.json",
+        "grammars": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\grammars",
         "types": [
           "  inventions             15 pieces -> data\\mined\\inventions\\grammars\\inventions.yaml",
           "D.modulate          2   median of  3 episode runs (2..4 bars)",
@@ -166,7 +166,7 @@
     {
       "number": 11,
       "name": "figure",
-      "seconds": 0.115,
+      "seconds": 0.084,
       "report": {
         "decorated": 15,
         "figures": 9,
@@ -178,14 +178,14 @@
     {
       "number": 12,
       "name": "cells",
-      "seconds": 0.15,
+      "seconds": 0.099,
       "report": {
         "pieces": 15,
         "cells": 3,
         "excluded": {
           "no invariant cell (through-composed)": 12
         },
-        "path": "D:\\projects\\serenda-wt\\wtc-keys-rebuild\\data\\mined\\inventions\\cell_vocabulary.yaml"
+        "path": "D:\\projects\\serenda-wt\\dcml-validate\\data\\mined\\inventions\\cell_vocabulary.yaml"
       }
     }
   ]

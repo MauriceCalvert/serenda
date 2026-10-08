@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1611
-KEY AREAS (6): b1-5 C minor [detected 0.20] -> b6-14 D# major [detected 0.15] -> b15-17 C minor [detected 0.13] -> b18-24 F minor [detected 0.20] -> b25-25 D# major [detected 0.04] -> b26-28 C minor [detected 0.24]
+KEY AREAS (5): b1-5 C minor [detected 0.20] -> b6-14 D# major [detected 0.15] -> b15-17 C minor [detected 0.13] -> b18-24 F minor [detected 0.20] -> b25-28 D# major [detected 0.04]
 CADENCES (2): b9 PAC str5 in D# major [degree-arrival 0.90] | b28 PAC str5 FINAL in C minor [degree-arrival 0.90]
-SECTIONS (3): exordium b1-5 (C minor) [degree-arrival 0.40] | body b6-25 (modulating) [degree-arrival 0.40] | conclusion b26-28 (C minor) [degree-arrival 0.40]
+SECTIONS (3): exordium b1-5 (C minor) [degree-arrival 0.40] | body b6-24 (modulating) [degree-arrival 0.40] | conclusion b25-28 (D# major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES (61): answer x1 spans 1-1.62 (head 0-0.625) [head-restatement 0.50-0.50] | episode x3 spans 11.6-27.8 (head 0-0.625) [head-restatement 0.40-0.40] | head x1 spans 0-0.625 (head 0-0.625) [head-restatement 0.90-0.90] | subject x56 spans 0.25-24.8 (head 0-0.625) [head-restatement 0.50-0.50]
   entry offsets (whole notes, subject/answer/head): 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.94, 2.12, 2.38, 2.62, 2.88, +46 more

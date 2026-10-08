@@ -12,9 +12,9 @@ reads: [census.yaml]
 
 corpus:
   preludes: [BWV 1007, BWV 1008, BWV 1009]
-  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.0.0@2026-09-17T15:23:02',
-        'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02',
-        'select@2.0.0@2026-09-17T15:23:02']}, source: [census.yaml, meta, corpus]}
+  stamp: {value: {schema: canonical, db_label: canonical.db, derivations: ['decorate@2.1.0@2026-10-08T23:23:47',
+        'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47',
+        'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']}, source: [census.yaml, meta, corpus]}
 
 # ----------------------------------------------- the walk's own grammar: free moves and free holds
 free_grammar:

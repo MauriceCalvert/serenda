@@ -1,5 +1,5 @@
 ### Tier-2 layers, movement 91
-KEY AREAS (6): b1-9 F minor [detected 0.27] -> b10-19 C minor [detected 0.26] -> b20-20 F major [detected 0.08] -> b21-23 D# major [detected 0.05] -> b24-25 G# major [detected 0.03] -> b26-34 F minor [detected 0.11]
+KEY AREAS (4): b1-9 F minor [detected 0.27] -> b10-23 C minor [detected 0.26] -> b24-25 G# major [detected 0.03] -> b26-34 F minor [detected 0.11]
 CADENCES (1): b34 PAC str5 FINAL in F minor [degree-arrival 0.90]
 SECTIONS (3): exordium b1-9 (F minor) [degree-arrival 0.40] | body b10-25 (modulating) [degree-arrival 0.40] | conclusion b26-34 (F minor) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)

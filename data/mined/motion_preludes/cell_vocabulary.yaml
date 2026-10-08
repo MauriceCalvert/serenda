@@ -5,7 +5,7 @@
 # yet consumed: GestureCell carries intervals + durations only.
 meta:
   slice: motion_preludes
-  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.0.0@2026-09-29T22:20:21", "inputs@1.1.0@2026-09-29T22:20:21", "load@2.0.0@2026-09-29T22:20:21", "pin@2.0.0@2026-09-29T22:20:21", "quantise@2.0.0@2026-09-29T22:20:21", "select@2.0.0@2026-09-29T22:20:21"]}
+  corpus: {"schema": "canonical", "db_label": "canonical.db", "derivations": ["decorate@2.1.0@2026-10-08T23:23:47", "inputs@1.1.0@2026-10-08T23:23:47", "load@2.4.0@2026-10-08T23:23:47", "pin@2.2.0@2026-10-08T23:23:47", "quantise@2.0.0@2026-10-08T23:23:47", "select@2.2.0@2026-10-08T23:23:47"]}
   excluded: {'no admissible figure bars': 1, 'no invariant cell (through-composed)': 15}
 cells:
   - source: {catalog_number: '846', ordinal: 1, title: 'Notebook A. M. Bach (1725) No. 29 Prelude (short version of WTC I No. 1/1)', mode: major, metre: '4/4'}

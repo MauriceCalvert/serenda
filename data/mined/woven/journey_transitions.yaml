@@ -6,22 +6,22 @@ schema: journey_transitions/1
 movements: 54
 transitions:
   major:
-    I: {IV: 10, V: 52, ii: 4, iii: 6, vi: 14}
-    IV: {I: 11, ii: 1}
-    V: {I: 52, ii: 3, iii: 9, vi: 14}
-    VI: {ii: 1, iii: 2, vi: 1}
-    ii: {I: 5, IV: 1, V: 1, VI: 1, iii: 1, vi: 7}
-    iii: {I: 7, V: 8, ii: 1, vi: 8}
-    vi: {I: 13, IV: 1, V: 17, VI: 3, ii: 4, iii: 8}
+    I: {IV: 1, V: 17, ii: 2, iii: 4, vi: 16}
+    IV: {I: 4}
+    V: {I: 16, ii: 2, iii: 2, vi: 3}
+    VI: {iii: 1}
+    ii: {I: 2, IV: 1, V: 1, vi: 5}
+    iii: {I: 4, V: 2, ii: 3, vi: 2}
+    vi: {I: 15, IV: 2, V: 3, VI: 1, ii: 2, iii: 3}
   minor:
-    I: {IV: 2, V: 6, VII: 2, i: 18, ii: 2, iv: 7, v: 9}
-    III: {IV: 1, VII: 42, bVI: 9, i: 31, iv: 8, v: 10}
-    IV: {I: 3, V: 1, VII: 9, i: 16, ii: 3, iv: 6, v: 4}
-    V: {I: 8, i: 18, ii: 2, v: 8, vi: 1}
-    VII: {I: 1, III: 32, IV: 10, i: 21, ii: 5, iv: 10, v: 14, vi: 1}
-    bVI: {III: 13, i: 4, iv: 5}
-    i: {I: 32, III: 36, IV: 12, V: 11, VII: 18, bVI: 6, ii: 8, iv: 27, v: 70, vi: 1}
-    ii: {I: 3, III: 1, IV: 5, V: 1, VII: 2, i: 8, iv: 1, v: 6, vi: 1}
-    iv: {I: 5, III: 11, IV: 5, VII: 1, bVI: 6, i: 38, v: 3}
-    v: {I: 9, III: 8, IV: 7, V: 16, VII: 20, bVI: 1, i: 55, ii: 8, iv: 3}
-    vi: {I: 1, IV: 1, ii: 1, iii: 1, v: 1}
+    I: {IV: 1, i: 8, iv: 2, v: 4, vi: 1}
+    III: {VII: 12, bVI: 3, i: 17, iv: 7, v: 5}
+    IV: {I: 1, i: 3, iv: 1}
+    V: {I: 3, i: 4}
+    VII: {III: 9, IV: 1, i: 7, ii: 2, v: 9}
+    bVI: {III: 3, i: 2, iv: 1}
+    i: {I: 11, III: 18, IV: 1, V: 4, VII: 6, bVI: 3, ii: 1, iii: 1, iv: 20, v: 51}
+    ii: {IV: 1, V: 1, i: 5, v: 3, vi: 1}
+    iv: {I: 2, III: 6, IV: 1, VII: 1, bVI: 1, i: 22, ii: 1, v: 1}
+    v: {I: 5, III: 9, V: 2, VII: 9, i: 41, ii: 4, iv: 4}
+    vi: {ii: 2}

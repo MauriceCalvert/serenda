@@ -1,6 +1,6 @@
 ### Tier-2 layers, movement 105
-KEY AREAS (13): b1-2 D major [detected 0.12] -> b3-8 A major [detected 0.08] -> b9-10 E major [detected 0.02] -> b11-11 B minor [detected 0.04] -> b12-12 F# minor [detected 0.11] -> b13-13 B minor [detected 0.01] -> b14-14 B major [detected 0.02] -> b15-15 F# minor [detected 0.09] -> b16-16 D major [detected 0.02] -> b17-18 G major [detected 0.03] -> b19-19 D major [detected 0.08] -> b20-20 G major [detected 0.00] -> b21-25 D major [detected 0.20]
-CADENCES (2): b18 HC str2 in G major [degree-arrival 0.60] | b25 PAC str5 FINAL in D major [degree-arrival 0.90]
+KEY AREAS (5): b1-2 D major [detected 0.12] -> b3-10 A major [detected 0.08] -> b11-16 B minor [detected 0.04] -> b17-20 G major [detected 0.03] -> b21-25 D major [detected 0.20]
+CADENCES (3): b12 IAC str4 in B minor [degree-arrival 0.75] | b18 HC str2 in G major [degree-arrival 0.60] | b25 PAC str5 FINAL in D major [degree-arrival 0.90]
 SECTIONS (3): exordium b1-2 (D major) [degree-arrival 0.40] | body b3-20 (modulating) [degree-arrival 0.40] | conclusion b21-25 (D major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES (3): head x1 spans 0-1.38 (head 0-1.38) [head-restatement 0.90-0.90] | subject x2 spans 0.5-1.88 (head 0-1.38) [head-restatement 0.50-0.50]

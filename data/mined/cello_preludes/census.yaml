@@ -18,18 +18,19 @@ meta:
     preferred: true
     query: SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND w.catalog = ? AND
       m.ordinal = ? AND w.catalog_number = ?
-  movement_ids: {'1007': 368, '1008': 375, '1009': 382}
+  movement_ids: {'1007': 32, '1008': 39, '1009': 46}
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-17T15:23:02', 'load@2.0.0@2026-09-17T15:23:02', 'pin@2.0.0@2026-09-17T15:23:02', 'quantise@2.0.0@2026-09-17T15:23:02', 'select@2.0.0@2026-09-17T15:23:02']
-  interpret_version: 3.0.0
+    derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47', 'quantise@2.0.0@2026-10-08T23:23:47',
+      'select@2.2.0@2026-10-08T23:23:47']
+  interpret_version: 3.2.0
   inputs:
-    arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 9aaedecd145fc363eeadfc8133fdecf11561691827b98c3a76031e2b95e08942, stamp: asserted equal}
-    chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 2e6cb968dcd40147504792aba2f09f1ab25518c281eee48f4577690013ebba66, stamp: asserted equal}
-    implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 9af7d6b4cd39e0fff15ccf6fb1764e2b08c573408fdf27c9dbc8132051b12ac5, stamp: asserted
+    arc: {path: data/mined/cello_preludes/arc.yaml, sha256: 6de39b5d89f8b336acc13254ee59c45a55f18d5a8ba53eda050a9accc6b25405, stamp: asserted equal}
+    chains: {path: data/mined/cello_preludes/chains.yaml, sha256: 4dc1221fce98ffce1e0b95d6ce477034c26b5f96dbc2fcb4aee060db7970511e, stamp: asserted equal}
+    implied_harmony: {path: data/mined/cello_preludes/implied_harmony.yaml, sha256: 5120745dde68b7b945ce285aa6878fc32b6ecb115b4193770d8df2696fb9c0ac, stamp: asserted
         equal}
-    plan: {path: data/mined/cello_preludes/plan.yaml, sha256: 9b38dacfc14b81afca51813da2931074633b142948b5c9ff45c75c6086de5763, stamp: asserted equal}
+    plan: {path: data/mined/cello_preludes/plan.yaml, sha256: 380da387ab00fea509d7d49c4094ab7601a0e98b93bf8a9424fd6a43a262ecf5, stamp: asserted equal}
   harmonic_authority: the hand root grid _HAND_ROOTS in tools/mine_cello_prelude_chains.py, imported, never copied; the reader is scored, never trusted
   parameters:
     member_min_weight_share: 0.1
@@ -215,12 +216,12 @@ validation:
 family:
   preludes: 3
   hand_spans: 176
-  member_sounds_weighted: {root: 152, third: 163, fifth: 126, seventh: 87, ninth: 49, fourth: 30, sixth: 33}
-  member_share_weighted: {root: 0.864, third: 0.926, fifth: 0.716, seventh: 0.494, ninth: 0.278, fourth: 0.17, sixth: 0.188}
+  member_sounds_weighted: {root: 152, third: 163, fifth: 126, seventh: 88, ninth: 48, fourth: 30, sixth: 33}
+  member_share_weighted: {root: 0.864, third: 0.926, fifth: 0.716, seventh: 0.5, ninth: 0.273, fourth: 0.17, sixth: 0.188}
   third_never_sounds: 7
   root_never_sounds: 9
   triad_complete_in_first_figure_window: 54
-  quality_counts: {diminished: 1, dom7: 57, halfdim7: 1, major: 42, major7: 4, minor: 43, minor7: 13, minor_major7: 2, sus4: 1, undecidable_third_missing: 12}
+  quality_counts: {diminished: 1, dom7: 57, halfdim7: 1, major: 41, major7: 5, minor: 43, minor7: 13, minor_major7: 2, sus4: 1, undecidable_third_missing: 12}
   undecidable: 12
   lowest_degree_counts: {root: 81, third: 32, fifth: 33, seventh: 18, non_chord: 12}
   bars_with_an_in_bar_change: 9
@@ -299,11 +300,11 @@ family:
       sizes: {3: 1, 5: 1, 6: 2, 7: 9, 8: 16, 9: 10, 10: 12, 11: 2, 12: 29, 13: 3, 14: 3, 15: 25, 16: 18, 17: 12, 18: 8, 19: 6, 20: 5, 21: 8, 22: 6, 23: 1, 24: 1,
         26: 1}
       band: [3, 26]
-  sevenths: {spans_with_a_seventh: 87, prepared: 54, resolves_down: 76, prepared_and_resolves: 48, next_root_differs: 86, minor_seventh: 80, major_seventh: 7}
+  sevenths: {spans_with_a_seventh: 88, prepared: 55, resolves_down: 76, prepared_and_resolves: 48, next_root_differs: 86, minor_seventh: 80, major_seventh: 8}
   reader: {reader_has_a_chord: 175, root_agree: 130, quality_scored_where_roots_agree: 121, quality_agree: 101, root_and_quality_agree: 101}
 preludes:
   BWV 1007:
-    movement: 368
+    movement: 32
     bars: [1, 42]
     metre: 4/4
     home_key: G major
@@ -352,8 +353,8 @@ preludes:
       of_those_complete_in_the_first_figure_window: 14
       complete_in_first_window_share_of_complete: 0.667
       member_sounds_at_all: {root: 30, third: 31, fifth: 24, seventh: 24, ninth: 20, fourth: 17, sixth: 16}
-      member_sounds_weighted: {root: 27, third: 31, fifth: 19, seventh: 14, ninth: 7, fourth: 8, sixth: 3}
-      member_share_weighted: {root: 0.818, third: 0.939, fifth: 0.576, seventh: 0.424, ninth: 0.212, fourth: 0.242, sixth: 0.091}
+      member_sounds_weighted: {root: 27, third: 31, fifth: 19, seventh: 14, ninth: 6, fourth: 8, sixth: 3}
+      member_share_weighted: {root: 0.818, third: 0.939, fifth: 0.576, seventh: 0.424, ninth: 0.182, fourth: 0.242, sixth: 0.091}
       third_never_sounds: 2
       root_never_sounds: 3
       third_under_the_weight_floor: 2
@@ -409,7 +410,7 @@ preludes:
       quality_error_classes: {reader_adds_a_seventh: 1, reader_drops_a_seventh: 1}
       rows: ['3.1 hand D:dom7 reader F#:diminished', '4.1 hand G:major reader G:major7', '11.1 hand E:dom7 reader G#:dim7', '13.1 hand B:dom7 reader D#:diminished',
         '14.1 hand E:minor reader G:major7', '18.1 hand D:dom7 reader C:diminished', '25.3 hand G:major reader B:minor7', '28.1 hand D:dom7 reader D:major', '30.3
-          hand G:major reader C:major7', '35.1 hand A:minor reader F:major', '37.1 hand D:major reader E:minor7']
+          hand G:major reader C:major7', '35.1 hand A:minor reader F#:diminished', '37.1 hand D:major reader E:minor7']
     in_bar_changes:
       bars: 42
       bars_with_an_in_bar_change: 3
@@ -2077,8 +2078,8 @@ preludes:
           strikes: 4
           weight: 0.078
           weight_share: 0.137
-          interval_shares: {'1': 0.11, '2': 0.027}
-          pitches: [B2, A#3]
+          interval_shares: {'1': 0.082, '2': 0.055}
+          pitches: [B2, A#3, B3]
         fourth:
           intervals: [5]
           first_slot: 22
@@ -2095,7 +2096,7 @@ preludes:
           weight_share: 0.038
           interval_shares: {'9': 0.038}
           pitches: [F#3]
-      sounding_weighted: [0, 1, 4, 10]
+      sounding_weighted: [0, 4, 10]
       sounding_all: [0, 1, 2, 4, 5, 7, 9, 10, 11]
       quality:
         name: dom7
@@ -2422,7 +2423,7 @@ preludes:
       fourth_resolves_to_third: null
       triad_in_first_figure_window: false
       seventh: null
-      reader: {chord: 'F:major', windows_overlapped: 1, root_agrees: false}
+      reader: {chord: 'F#:diminished', windows_overlapped: 1, root_agrees: false}
     - where: '36.1'
       bars: '36'
       at: 0.833
@@ -2487,7 +2488,7 @@ preludes:
         resolves_any: true
         root_changes: true
         weight_share: 0.1
-      reader: {chord: 'A:dom7', windows_overlapped: 1, root_agrees: true}
+      reader: {chord: 'A:minor7', windows_overlapped: 1, root_agrees: true}
     - where: '37.1'
       bars: 37-38
       at: 0.857
@@ -2762,7 +2763,7 @@ preludes:
       seventh: null
       reader: {chord: 'G:major', windows_overlapped: 1, root_agrees: true}
   BWV 1008:
-    movement: 375
+    movement: 39
     bars: [1, 63]
     metre: 3/4
     home_key: D minor
@@ -7688,7 +7689,7 @@ preludes:
       seventh: null
       reader: {chord: 'D:minor', windows_overlapped: 1, root_agrees: true}
   BWV 1009:
-    movement: 382
+    movement: 46
     bars: [1, 88]
     metre: 3/4
     home_key: C major
@@ -7702,7 +7703,7 @@ preludes:
           spans: 76
           slot_0: 20
           slot_0_share: 0.263
-          slots: {'0': 20, '1': 14, '2': 16, '3': 8, '4': 7, '5': 2, '6': 4, '7': 1, '8': 3, '11': 1}
+          slots: {'0': 20, '1': 13, '2': 16, '3': 8, '4': 7, '5': 2, '6': 4, '7': 1, '8': 3, '11': 1, '12': 1}
         third:
           spans: 73
           slot_0: 28
@@ -7737,13 +7738,13 @@ preludes:
       of_those_complete_in_the_first_figure_window: 25
       complete_in_first_window_share_of_complete: 0.403
       member_sounds_at_all: {root: 76, third: 73, fifth: 68, seventh: 68, ninth: 42, fourth: 28, sixth: 40}
-      member_sounds_weighted: {root: 68, third: 69, fifth: 58, seventh: 38, ninth: 17, fourth: 15, sixth: 14}
-      member_share_weighted: {root: 0.872, third: 0.885, fifth: 0.744, seventh: 0.487, ninth: 0.218, fourth: 0.192, sixth: 0.179}
+      member_sounds_weighted: {root: 68, third: 69, fifth: 58, seventh: 39, ninth: 17, fourth: 15, sixth: 14}
+      member_share_weighted: {root: 0.872, third: 0.885, fifth: 0.744, seventh: 0.5, ninth: 0.218, fourth: 0.192, sixth: 0.179}
       third_never_sounds: 5
       root_never_sounds: 2
       third_under_the_weight_floor: 9
       root_under_the_weight_floor: 10
-      seventh_sounds_weighted: 38
+      seventh_sounds_weighted: 39
       triad_complete_in_first_figure_window: 25
       triad_complete_share: 0.321
     rootless_and_thirdless:
@@ -7760,7 +7761,7 @@ preludes:
       non_chord_rows: [47.1 G2 interval 5, 50.1 G2 interval 2, 51.1 G2 interval 8, 54.1 G2 interval 5, 59.1 G2 interval 5, 60.1 G2 interval 5, 85.1 C2 interval 8]
     quality:
       spans: 78
-      quality_counts: {major: 23, minor: 15, dom7: 22, minor7: 6, halfdim7: 1, major7: 1, minor_major7: 1, undecidable_third_missing: 9}
+      quality_counts: {major: 22, minor: 15, dom7: 22, minor7: 6, halfdim7: 1, major7: 2, minor_major7: 1, undecidable_third_missing: 9}
       other_counts: {}
       undecidable: 9
       undecidable_share: 0.115
@@ -7768,17 +7769,17 @@ preludes:
       missing_member_counts: {third: 9, fifth: 20, root: 10}
       flag_counts: {third_never_sounds: 9, fourth_and_third_both_sound: 14, cadential_64: 2, rootless: 10, both_thirds_sound: 1}
       ambiguous_without_the_fifth: 4
-      quality_changes_without_the_weight_floor: 32
+      quality_changes_without_the_weight_floor: 31
     quality_weight_floor_sensitivity:
       '0.05':
         undecidable: 5
-        counts: {dom7: 33, halfdim7: 1, major: 6, major7: 11, minor: 6, minor7: 15, minor_major7: 1, undecidable_third_missing: 5}
+        counts: {dom7: 33, halfdim7: 1, major: 5, major7: 12, minor: 6, minor7: 15, minor_major7: 1, undecidable_third_missing: 5}
       '0.1':
         undecidable: 9
-        counts: {dom7: 22, halfdim7: 1, major: 23, major7: 1, minor: 15, minor7: 6, minor_major7: 1, undecidable_third_missing: 9}
+        counts: {dom7: 22, halfdim7: 1, major: 22, major7: 2, minor: 15, minor7: 6, minor_major7: 1, undecidable_third_missing: 9}
       '0.15':
         undecidable: 16
-        counts: {diminished: 1, dom7: 16, major: 25, major7: 1, minor: 17, minor7: 2, undecidable_third_missing: 16}
+        counts: {diminished: 1, dom7: 16, major: 24, major7: 2, minor: 17, minor7: 2, undecidable_third_missing: 16}
     reader_disagreement:
       spans: 78
       reader_has_a_chord: 78
@@ -7791,30 +7792,30 @@ preludes:
       quality_disagreement_rate: 0.19
       root_and_quality_agree: 47
       joint_disagreement_rate: 0.319
-      quality_error_classes: {reader_adds_a_seventh: 5, reader_drops_a_seventh: 6}
+      quality_error_classes: {reader_adds_a_seventh: 4, reader_drops_a_seventh: 7}
       rows: ['8.1 hand D:major reader D:dom7', '9.1 hand B:minor7 reader B:minor', '10.1 hand E:minor7 reader E:minor', '11.1 hand A:minor7 reader A:minor', '12.1
           hand D:dom7 reader D:major', '14.1 hand G:major reader B:halfdim7', '24.1 hand A:minor_major7 reader F#:halfdim7', '26.1 hand E:dom7 reader G#:dim7', '28.1
           hand A:minor reader F:major7', '29.1 hand G:dom7 reader G:major', '31.1 hand C:dom7 reader C:major', '35.1 hand D:minor reader D:minor7', '60.1 hand D:dom7
           reader F#:halfdim7', '65.1 hand C:major reader A:minor7', '67.1 hand G:major reader G:dom7', '69.1 hand F:major reader F:major7', '70.1 hand G:dom7 reader
           B:diminished', '71.1 hand C:major reader F:major7', '73.1 hand D:minor7 reader B:halfdim7', '74.1 hand E:minor7 reader C:major7', '75.1 hand F:major7 reader
-          D:minor7', '86.1 hand C:major reader C:major7']
+          D:minor7', '86.1 hand C:major7 reader C:major']
     in_bar_changes:
       bars: 88
       bars_with_an_in_bar_change: 0
       share: 0.0
       rows: []
     sevenths:
-      spans_with_a_seventh: 38
-      prepared: 22
+      spans_with_a_seventh: 39
+      prepared: 23
       resolves_down: 29
       prepared_and_resolves: 16
-      prepared_any_pitch: 23
+      prepared_any_pitch: 24
       resolves_any_pitch: 31
       next_root_differs: 37
       prepared_when_the_root_then_changes: 21
       resolves_when_the_root_then_changes: 29
       minor_seventh: 35
-      major_seventh: 3
+      major_seventh: 4
       rows: [9.1 B A3 prepared resolves, 10.1 E D3 unprepared unresolved, 11.1 A G3 prepared resolves, 12.1 D C3 unprepared unresolved, 15.1 A G3 prepared resolves,
         17.1 E D4 prepared resolves, 19.1 B A3 prepared resolves, 20.1 E D3 prepared unresolved, 21.1 B A3 prepared unresolved, 23.1 E D4 unprepared resolves, 24.1
           A G#3 prepared unresolved, 25.1 F D#3 unprepared resolves, 26.1 E D3 unprepared resolves, 29.1 G F3 prepared resolves, 31.1 C A#3 unprepared resolves, 36.1
@@ -7822,7 +7823,7 @@ preludes:
           unresolved, 55.1 G F3 prepared resolves, 57.1 G F3 unprepared resolves, 59.1 D C4 prepared unresolved, 60.1 D C4 prepared resolves, 62.1 A G3 prepared resolves,
         63.1 D C3 unprepared resolves, 64.1 G F3 prepared resolves, 66.1 D C3 prepared resolves, 68.1 C A#2 unprepared resolves, 70.1 G F3 unprepared resolves, 73.1
           D C4 unprepared resolves, 74.1 E D4 unprepared resolves, 75.1 F E4 unprepared unresolved, 76.1 G F2 unprepared resolves, 79.1 A G2 prepared unresolved,
-        80.1 G F3 unprepared resolves, 85.1 E D3 unprepared resolves]
+        80.1 G F3 unprepared resolves, 85.1 E D3 unprepared resolves, 86.1 C B3 prepared unresolved]
     downbeats:
       bars: 88
       grid: 1:C/I 2:C/I 3:G/V 4:C/I 5:G/V 6:C/I 7:C/I 8:D/V 9:B/III 10:E/VI 11:A/II 12:D/V 13:G/I 14:G/VII 15:A/I 16:D/IV 17:E/V 18:A/I 19:B/II 20:E/V 21:B/II 22:A/I
@@ -7882,8 +7883,8 @@ preludes:
         57:G2/root/pedal 58:G2/fifth/pedal 59:G2/non_chord/pedal 60:G2/non_chord/pedal 61:G2/root/pedal 62:C#3/third/device 63:C3/seventh/device 64:B2/third/device
         65:G2/fifth/device 66:F#2/third/device 67:G2/root/device 68:E2/third/pedal 69:E2/non_chord/pedal 70:D2/fifth/free 71:C2/root/device 72:C3/root/device 73:D3/root/device
         74:E3/root/device 75:F3/root/device 76:G2/root/device 77:F2/seventh/run 78:E2/third/run 79:D#2/fifth/run 80:D2/fifth/run 81:C2/root/close 82:C2/root/close
-        83:C2/root/close 84:C2/fifth/close 85:C2/non_chord/close 86:C4/root/close 87:E2/third/close 88:C2/root/close
-      anchor_is_the_bar_low: {bars: 52, 'yes': 47}
+        83:C2/root/close 84:C2/fifth/close 85:C2/non_chord/close 86:B3/seventh/close 87:E2/third/close 88:C2/root/close
+      anchor_is_the_bar_low: {bars: 52, 'yes': 48}
       runs:
       - bars: [76, 81]
         direction: down
@@ -7901,7 +7902,7 @@ preludes:
       sizes: {1: 7, 2: 11, 3: 2, 4: 3, 5: 4, 7: 8, 8: 1, 9: 3, 10: 2, 11: 1, 12: 2}
       band: [C2, G3]
       strikes_per_bar:
-        free: {'1': 33, '2': 10, '3': 9}
+        free: {'1': 34, '2': 9, '3': 9}
         pedal: {'1': 11, '2': 7, '3': 18}
       blocks:
       - pitch: E3
@@ -7925,7 +7926,7 @@ preludes:
         40:D4/third 41:G3/third 42:E4/third 43:A3/third 44:F4/third 45:F4/seventh 46:E4/third 47:D4/root 48:G4/root 49:C4/root 50:F4/root 51:B3/root 52:E4/root 53:A3/root
         54:D4/root 55:D4/fifth 56:E4/third 57:D4/fifth 58:D#4/third 59:C4/seventh 60:C4/seventh 61:B3/third 62:A3/root 63:A3/fifth 64:G3/root 65:G3/fifth 66:D3/root
         67:D3/fifth 68:C3/root 69:C3/fifth 70:F3/seventh 71:F3/non_chord 72:A#3/non_chord 73:C4/seventh 74:D4/seventh 75:E4/seventh 76:B3/third 77:B3/third 78:C4/root
-        79:A3/root 80:B3/third 81:C4/root 82:D4/non_chord 83:C4/root 84:A3/third 85:C4/non_chord 86:C4/root 87:B3/non_chord 88:C4/root
+        79:A3/root 80:B3/third 81:C4/root 82:D4/non_chord 83:C4/root 84:A3/third 85:C4/non_chord 86:B3/seventh 87:C4/root 88:C4/root
       body_bars: 80
       members: {root: 24, third: 24, fifth: 13, seventh: 11, non_chord: 8}
       into_free:
@@ -11026,7 +11027,7 @@ preludes:
         resolves_any: true
         root_changes: true
         weight_share: 0.031
-      reader: {chord: 'D:dom7', windows_overlapped: 1, root_agrees: true}
+      reader: {chord: 'D:minor7', windows_overlapped: 1, root_agrees: true}
     - where: '48.1'
       bars: '48'
       at: 0.534
@@ -13246,40 +13247,40 @@ preludes:
       alternative_root: null
       local_key: C major
       beats: '9'
-      notes: 18
-      weight: 3.562
+      notes: 16
+      weight: 4.081
       members:
         root:
           intervals: [0]
-          first_slot: 1
-          strikes: 5
-          weight: 1.809
-          weight_share: 0.508
-          interval_shares: {'0': 0.508}
+          first_slot: 12
+          strikes: 4
+          weight: 1.656
+          weight_share: 0.406
+          interval_shares: {'0': 0.406}
           pitches: [C2, C3, C4]
         third:
           intervals: [4]
           first_slot: 18
           strikes: 3
           weight: 0.794
-          weight_share: 0.223
-          interval_shares: {'4': 0.223}
+          weight_share: 0.194
+          interval_shares: {'4': 0.194}
           pitches: [E2, E3]
         fifth:
           intervals: [7]
           first_slot: 16
           strikes: 4
           weight: 0.812
-          weight_share: 0.228
-          interval_shares: {'7': 0.228}
+          weight_share: 0.199
+          interval_shares: {'7': 0.199}
           pitches: [G2, G3]
         seventh:
           intervals: [11]
           first_slot: 0
-          strikes: 3
-          weight: 0.1
-          weight_share: 0.028
-          interval_shares: {'11': 0.028}
+          strikes: 2
+          weight: 0.772
+          weight_share: 0.189
+          interval_shares: {'11': 0.189}
           pitches: [B3]
         ninth:
           intervals: [2]
@@ -13305,10 +13306,10 @@ preludes:
           weight_share: 0.004
           interval_shares: {'9': 0.004}
           pitches: [A3]
-      sounding_weighted: [0, 4, 7]
+      sounding_weighted: [0, 4, 7, 11]
       sounding_all: [0, 2, 4, 5, 7, 9, 11]
       quality:
-        name: major
+        name: major7
         missing: []
         decidable: true
         alternative: null
@@ -13317,5 +13318,14 @@ preludes:
       flags: []
       fourth_resolves_to_third: null
       triad_in_first_figure_window: false
-      seventh: null
-      reader: {chord: 'C:major7', windows_overlapped: 3, root_agrees: true}
+      seventh:
+        interval: 11
+        pitches: [B3]
+        principal: B3
+        prepared: true
+        resolves_down_in_register: false
+        prepared_any: true
+        resolves_any: false
+        root_changes: false
+        weight_share: 0.772
+      reader: {chord: 'C:major', windows_overlapped: 5, root_agrees: true}

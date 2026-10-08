@@ -1,7 +1,7 @@
 ### Tier-2 layers, movement 1569
-KEY AREAS (10): b1-3 D major [detected 0.22] -> b4-5 A major [detected 0.10] -> b6-11 F# minor [detected 0.18] -> b12-14 D major [detected 0.13] -> b15-19 B minor [detected 0.09] -> b20-22 G major [detected 0.16] -> b23-28 D major [detected 0.16] -> b29-31 E major [detected 0.01] -> b32-32 A major [detected 0.12] -> b33-35 D major [detected 0.16]
+KEY AREAS (9): b1-3 D major [detected 0.22] -> b4-5 A major [detected 0.10] -> b6-11 F# minor [detected 0.18] -> b12-14 D major [detected 0.13] -> b15-19 B minor [detected 0.09] -> b20-22 G major [detected 0.16] -> b23-28 D major [detected 0.16] -> b29-31 E major [detected 0.01] -> b32-35 A major [detected 0.12]
 CADENCES (1): b33 IAC str4 FINAL in D major [degree-arrival 0.75]
-SECTIONS (3): exordium b1-3 (D major) [degree-arrival 0.40] | body b4-32 (modulating) [degree-arrival 0.40] | conclusion b33-35 (D major) [degree-arrival 0.40]
+SECTIONS (3): exordium b1-3 (D major) [degree-arrival 0.40] | body b4-31 (modulating) [degree-arrival 0.40] | conclusion b32-35 (A major) [degree-arrival 0.40]
   (TEMPLATE -- 1,210 of 1,230 movements carry this identical exordium/body/conclusion at this confidence. It is the shape of the template, NOT this movement's form; do not report it as a finding.)
 THEMES (51): answer x1 spans 31.1-31.4 (head 0-1.25) [head-restatement 0.50-0.50] | episode x3 spans 15.2-34 (head 0-1.25) [head-restatement 0.40-0.40] | head x1 spans 0-1.25 (head 0-1.25) [head-restatement 0.90-0.90] | subject x46 spans 0.5-28.1 (head 0-1.25) [head-restatement 0.50-0.85]
   entry offsets (whole notes, subject/answer/head): 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, +36 more

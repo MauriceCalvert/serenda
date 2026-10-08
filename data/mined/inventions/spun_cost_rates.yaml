@@ -28,12 +28,12 @@ population:
       top note (a reduction, not the music) would measure what R6 asks, so the movement
       is refused whole.'
 corpus:
-- decorate@2.0.0@2026-09-29T22:20:21
-- inputs@1.1.0@2026-09-29T22:20:21
-- load@2.0.0@2026-09-29T22:20:21
-- pin@2.0.0@2026-09-29T22:20:21
-- quantise@2.0.0@2026-09-29T22:20:21
-- select@2.0.0@2026-09-29T22:20:21
+- decorate@2.1.0@2026-10-08T23:23:47
+- inputs@1.1.0@2026-10-08T23:23:47
+- load@2.4.0@2026-10-08T23:23:47
+- pin@2.2.0@2026-10-08T23:23:47
+- quantise@2.0.0@2026-10-08T23:23:47
+- select@2.2.0@2026-10-08T23:23:47
 unit:
   kind: parallel_perfect
   count: 30

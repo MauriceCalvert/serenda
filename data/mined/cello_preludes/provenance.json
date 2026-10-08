@@ -15,34 +15,35 @@
     "query": "SELECT m.ID, w.catalog_number FROM tMovement m JOIN tFile f ON f.ID = m.file JOIN tWork w ON w.ID = f.work WHERE m.preferred = 1 AND w.catalog = ? AND m.ordinal = ? AND w.catalog_number = ?"
   },
   "movements": [
-    368,
-    375,
-    382,
-    389,
-    396,
-    403
+    32,
+    39,
+    46,
+    53,
+    60,
+    67
   ],
   "movement_by_work": {
-    "BWV 1007": 368,
-    "BWV 1008": 375,
-    "BWV 1009": 382,
-    "BWV 1010": 389,
-    "BWV 1011": 396,
-    "BWV 1012": 403
+    "BWV 1007": 32,
+    "BWV 1008": 39,
+    "BWV 1009": 46,
+    "BWV 1010": 53,
+    "BWV 1011": 60,
+    "BWV 1012": 67
   },
   "comparators": {
-    "BWV 1006": 770
+    "BWV 1006": 26
   },
   "corpus": {
     "schema": "canonical",
     "db_label": "canonical.db",
     "derivations": [
-      "decorate@2.0.0@2026-09-21T16:14:30",
-      "load@2.0.0@2026-09-21T16:14:30",
-      "pin@2.0.0@2026-09-21T16:14:30",
-      "quantise@2.0.0@2026-09-21T16:14:30",
-      "select@2.0.0@2026-09-21T16:14:30"
+      "decorate@2.1.0@2026-10-08T23:23:47",
+      "inputs@1.1.0@2026-10-08T23:23:47",
+      "load@2.4.0@2026-10-08T23:23:47",
+      "pin@2.2.0@2026-10-08T23:23:47",
+      "quantise@2.0.0@2026-10-08T23:23:47",
+      "select@2.2.0@2026-10-08T23:23:47"
     ]
   },
-  "interpret_version": "3.0.0"
+  "interpret_version": "3.2.0"
 }
