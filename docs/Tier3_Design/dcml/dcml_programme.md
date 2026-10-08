@@ -1,0 +1,186 @@
+# DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
+
+Status: DESIGN, awaiting the operator's rulings (§7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
+operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
+unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
+of canonical.db"*, *"the idea is to create a sonata genre using scarlatti data"*, *"let's call the genre scarlatti"*,
+*"the idea is to load bach suites as well"*.
+
+## 1. The material
+
+The DCML corpus initiative (github.com/DCMLab/dcml_corpora) publishes edited MuseScore scores with every chord, local
+key, cadence and phrase boundary labelled by hand under a published standard (2.3.0), each reviewed. Extracted TSVs
+(notes, measures, harmonies) sit beside each score. Licence CC BY-NC-SA 4.0: EXTERNAL, never committed, passed by
+root (`--dcml`), the way `solo_strings_audit` takes its comparator. Three corpora are on disk under
+`d:\downloads\DCML\`:
+
+| corpus | movements | ours today |
+|---|---|---|
+| `bach_en_fr_suites` | 89 (BWV 806-817) | MIDI, `canonical.db`; 27 English-suite movements carry NO tonal layer (§2.3) |
+| `bach_solo` | 68 (BWV 1001-1013; lacks 1004/3-5, 1005/1,3,4, 1006/1-3,7) | committed NBA-repaired MIDI, `corpus/sources/bach/`; the cello's 52 OPEN items wait on an edition |
+| `scarlatti_sonatas` | 69 (from K 1-100; 12,490 labels, 5,560 bars, two staves) | legacy `scarlatti.db`: 553 performance-MIDI sonatas, no metre for 516, no tonal layer, no build in this repo |
+
+## 2. What was measured (2026-10-08)
+
+### 2.1 Our tonal layers against the experts (`tools/corpus/dcml_agreement.cmd`)
+
+Each score measure is placed on our MIDI's axis by its own notes (`dcml_align`); all 89 suite and 68 solo movements
+align. Suites, 62 measured movements:
+
+| layer | agreement |
+|---|---|
+| tHarmony coverage of labelled time | 68% |
+| root / root+triad / root+quality / bass (of covered) | 65% / 61% / 42% / 63% |
+| root by our confidence 0.5-0.75 / 0.75-1 / =1 | 49% / 66% / 74% — confidence is a usable signal |
+| tKeyArea same / fifth-related / relative / parallel / other | 54% / 28% / 7% / 4% / 7% |
+| cadences found within half a bar: PAC / HC / IAC / DC / EC | 48% / 9% / 5% / 29% / 0% |
+
+Misses are real, not offset: found cadences sit at distance 0 (133 PACs), misses ≥ 3 bars away. Solo works (66
+measured): coverage 47%, root 61%, key 52%, PAC 24% (DCML's 1001-1008 carry no cadence labels).
+
+### 2.2 Causes, read from the code
+
+- **Key areas drift to the dominant**: Krumhansl-Schmuckler over a 5-bar window; ANY change of per-bar argmax opens a
+  new area, with no persistence or tonicisation test (`interpret_keyarea.py:58`). `detect_modulate.py:23-26` already
+  blamed "tKeyArea's profile window drifting onto the dominant"; 38.4% of areas last one bar.
+- **HC/IAC are nearly invisible**: only the arrest arm can yield them, and it needs a bass note on a strong beat
+  lasting ≥ 5x the movement's median duration (`interpret_cadence_scan.py:45,118-120`); the interior classify call
+  passes the HOME mode, not the local one (`interpret_cadences.py:94`).
+
+### 2.3 The 27 "metre-less" English-suite movements are a build bug, not missing data
+
+Their files open with a numerator-1 pickup marker at tick 0 and state the real signature after it (tick 60-480 at
+ppq 240), with short sequencer bars before repeats. `plan_metre` takes the metre in force AT the movement start, finds
+none, and withholds the whole movement (metre → bars → keys → harmony → roles → cadences). Corpus-wide 81 movements
+have `metre_authority='none'`; the same pattern ("37 of the 45 header-less movements declare theirs after
+origin_tick", `planner_authority_measurements.md:452`) is already on record.
+
+### 2.4 Scarlatti's binary form, from the DCML labels
+
+66 of 69 are two-repeat binary; major sonatas close the first half in V (31 of 32); minor in v (13), III (10), or
+— to be checked before it is believed — i (13). 62 of 69 first halves close on a PAC; the first half is a median 47%
+of the length (17-63%).
+
+## 3. Constraints this design obeys
+
+- **Only `src/corpus/tools/canonical/` writes `canonical.db`**, by the full chain, from the main checkout, certify last
+  (CLAUDE.md; runbook §0a). A DCML score therefore enters as a BUILD INPUT, never by a side writer.
+- **D021**: no predictive or learned harmonic model. DCML is a BENCHMARK and an AUTHORITY, never training data: our
+  inference is corrected by measured rule changes, judged against the experts.
+- **Certify as it stands refuses an external authority** (inv 11: `tKeyArea.method` ∈ {detected, anchored}; cadence
+  types closed; inv 14: one run_date per table, ≥ 1 beat per span, no adjacent same-root spans). Each is changed by
+  name in §4, never bypassed.
+- **Additive** (way_of_working): a DCML score is one more FILE of a movement; the MIDI stays, non-preferred.
+- **Mines are regenerated, never repointed; every live-read table is a hard stop gated by Bob** (#0523;
+  `data/mined/_readme.md` 2026-09-21 ruling). The interpret pass is excluded from the corpus stamp
+  (`corpus_provenance.py:101`): nothing will LOOK stale, so §5's map is worked by hand.
+- **M009/M010**: `scarlatti` is a genre, so no source module is named for it; the importer is named for what it reads.
+- **R10**, extended: study → rules → compose; composing never reads a named Scarlatti sonata.
+
+## 4. Stages
+
+Each stage changes one thing, is measured on a rehearsal build in this worktree (`dcml_agreement` before/after), and
+lands only on the operator's approval. Predictions are written before each build.
+
+**S0 — the agreement tool** (built, 24 tests, lawcheck clean). Commit.
+
+**S1 — DCML score as a build source** (`src/corpus/tools/canonical/`). A third root, `--dcml <root>`, read by a
+score loader beside the MIDI loader: notes from `notes.tsv` (onset ticks at a fixed ppq from whole-note positions;
+written durations, so no `durationDoubt`), metre and changes from `measures.tsv` → `tMovementMetre`, one actuator per
+staff, identity from the file name (BWV/K + ordinal) checked against the catalogue. Repeats stored AS WRITTEN with a
+new relation `tMovementRepeat` (the `next` map) and DCML phrase marks as `tPhrase` — new relations, not columns (ENT
+§E-rules; entity model updated in the same commit). Selection prefers a DCML file over MIDI for the same movement
+(a `preference_reason`), MIDI kept.
+*Prediction:* 806-817 gain a preferred score file each; the 27 metre-less movements become fully layered; every
+other movement byte-identical.
+
+**S2 — expert labels as the Tier-2 authority where they exist.** The interpret pass, per movement, TRANSCRIBES the
+preferred file's DCML labels instead of inferring: `tKeyArea` from `localkey` runs (method `dcml`), `tHarmony` from
+chord labels (method `dcml`), `tCadence` from `cadence` (EC → a new type `evaded`), `tSection` from phrase marks;
+`tNoteRole` is still inferred, over the expert harmony. Same pass, same run_date (inv 14's snapshot holds). Certify
+learns `dcml` per rule (§7 R3).
+*Prediction:* agreement on 806-817 reads 100% by construction; every movement without DCML labels byte-identical.
+
+**S3 — the metre fix** (Tier 1, `plan_metre`): a numerator-1 marker at the origin is a pickup, and the first real
+signature after it is the movement's metre; a sequencer's short bar before a repeat is a pickup/elision, not a metre
+change. *Prediction:* `metre_authority='none'` falls from 81 to the movements that truly state nothing; DCML-covered
+ones are already fixed by S1, so the gain is measured on the other ~54. Full rebuild; every id re-stamped
+(2026-09-29 procedure).
+
+**S4 — inference corrections, judged against DCML.** Key areas: a new area must persist (hysteresis / minimum span)
+and a one-bar excursion is a tonicisation, not a modulation. Cadences: classify interior arrivals in the LOCAL mode;
+widen the arrest arm for HC/IAC. Each rule change is measured on the suites (development set) and held out on the
+solo works and Scarlatti (test set — a different style, so an over-fit shows). The harmony margin remains the
+operator's to rule by ear (2026-08-03). *Gate:* no regression on any held-out layer; reported per layer.
+
+**S5 — cello sources.** DCML's cello text as the cello COMPARATOR in `solo_strings_audit` / `solo_strings_commit_check`
+(its edition is unnamed: a witness, never the authority the NBA is for the violin). Each of the 52 OPEN items gets
+DCML's reading and a decision in `solo_strings_commit.yaml`; four checked today: two confirm the favoured reading, two
+settle undecided ones (1007/1 bar 24 → C3, bar 26 → B3).
+
+**S6 — rebuild and re-mine.** One main-checkout rebuild carrying S1-S5, certify green, then §5's map in dependency
+order, each live artefact a hard stop: compose a few seeds before/after per affected genre (E012: ≤ 4 pieces), diff
+`.note`, Bob gates, the operator's ear on delivery. Stale constants (§5.3) re-measured in the same pass.
+
+**S7 — `scarlatti.db`.** Retire the legacy file (renamed, then deleted once nothing reads it; its MIDI stays on E:).
+Build a new `scarlatti.db` with the SAME code and schema as `canonical.db` (the schema DDL, not a file copy — hazard
+#0200), composer Scarlatti, catalogue `K`, from the 69 DCML sonatas only, Tier 2 from the expert labels (S2), our
+inference runnable beside it for S4's held-out test. Readers: `build_samples` takes the canonical path on its own
+(`vMovement`); `subject_geometry.yaml` stays frozen (already irreproducible: 80 of its 121 Scarlatti subjects come
+from pieces the current DB does not hold) and says so. ~20 doc sentences describing Scarlatti as legacy MIDI are
+rewritten in the same commit (list in the S7 record).
+
+**S8 — the `scarlatti` genre** (its own design doc, `docs/Tier3_Design/scarlatti_genre.md`, after S7). Study first:
+form (halves, key scheme, the correspondence of the two halves' endings), cadence architecture, phrase lengths from
+`tPhrase`, harmonic rhythm, sequences, texture of the two hands, length. Then the engine gaps, each a ruling:
+- **binary form with a real modulation**: the only binary Form (`periodic`) is shelved with the dances, its medial key
+  is a 2-bar gesture and always the dominant (no relative-major path);
+- **repeats**: A004 forbids rendered repeats until repeat barlines are engraved — Scarlatti's form IS its repeats;
+- **keyboard texture**: melody over figuration/chords; the surface algebra is built and dormant, and `todo.md` ties
+  its revival to unshelving the dance family.
+
+## 5. The re-mine map (from the 2026-10-08 dependency survey)
+
+### 5.1 Live-read, regenerated in S6, each a hard stop
+
+interior_cadence (inventions, sinfonias) · entry_spacing, panel_layout, invention_journey (inventions) ·
+prelude_journey, break_grammar (preludes, motion_preludes) · register_frame (preludes, inventions; preludes_3v to be
+verified) · spun_cost_rates · `_corpus/chord_quality`, `half_bar_clock` · `data/grammars/close_shape.yaml` (promoted)
+· `woven/journey_transitions` · `data/cadences/bach_finals*.json` (already owed since 2026-09-29) ·
+`nvoice/episode_sequences`, `episode_idiom` · `toccata/t1, t2, seq` · `cello_preludes/*` → `bowed_prelude/walk_free`
+· `data/grammars/device_schedule/preludes.yaml` (key fallback, id 1575).
+The `preludes` slice CONTAINS BWV 806-811/1 and `cello_preludes` is BWV 1007-1012/1: S1/S2/S5 move them directly.
+
+### 5.2 Not affected
+Notes-, metre- or catalogue-only artefacts (`_corpus/` peer_*, canon_*, countersubject_*, subject_*, tonal_answer,
+genre_length, final_sonority; weave_grammar; sequence_spans; swell_corun; nvoice weave_support_4v, parts_census,
+part_homes, ...) — but S3's full rebuild re-stamps every id-carrying file (2026-09-29 procedure).
+
+### 5.3 Constants measured from the tonal layers (stale after S3/S4)
+`constants_harmonic_grammar` (root motion, circle runs, dominant qualities), `constants_phrase_grammar`
+(PHRASE_CLOSES, authentic share), `detect_modulate.MODULATE_MIN_BARS` evidence, `journey_mode_balance`,
+`journey_planner` excursion tables, `CORPUS_CADENCE_TYPES` (gains `evaded` in S2).
+
+## 6. Hard stops
+
+The general ones (way_of_working), plus: a certify failure on a rebuild; an S1/S2 prediction of "byte-identical
+elsewhere" that fails; an S4 rule that regresses a held-out layer; any live-read table moving where §5 says it
+should not.
+
+## 7. Rulings
+
+Ruled by the operator 2026-10-08:
+
+- **R1 — BWV 806-817 prefer the DCML score**; the MIDI stays, non-preferred.
+- **R2 — cello: DCML is the COMPARATOR** closing the OPEN items; the committed sources stay the cello's text.
+- **R4 — chord vocabulary is EXTENDED** (augmented, minor-major 7, augmented sixths) rather than mapped down; the
+  quality readers (`quality_draw`, `quality_invariants`, ...) learn the new members.
+- **R6 — DCML-derived STATISTICS may be committed** under `data/mined/`; DCML scores and TSVs stay external.
+
+Following from R1, proceeding unless vetoed:
+
+- **R3 — expert authority in Tier 2**: certify accepts `method = dcml` rows, a cadence type `evaded`, sub-beat spans
+  and same-root neighbours that differ in bass (inversion) for that method only.
+- **R5 — new relations** `tMovementRepeat` and `tPhrase` in the entity model.
+
+Owed at S8: **R7** — lift A004 for genres whose form is repeated halves, with repeat barlines engraved.
