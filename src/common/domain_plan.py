@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 # FigurationSpec lives in its own module now (M008 / finding #0250); re-exported here
 # so importers are unchanged.
 from common.domain_plan_figuration import FigurationSpec as FigurationSpec
+from common.domain_lead import LeadSchedule as LeadSchedule
 # PairedSkeleton likewise (W6 section 3.1: this module was at the M008 cap and EpisodeSpec
 # gained `sequence_step`); re-exported so importers are unchanged.
 from common.domain_skeleton import PairedSkeleton as PairedSkeleton
@@ -144,34 +145,11 @@ class EntrySpec:
     # the renderer answers on (item 164). Read ONLY by the mix (`mix_resolve_timeline`, which asserts its shape
     # and exempts these parts over the entry's sounding window, item 165). None = `lead_voice` alone.
     sounding_parts: tuple[int, ...] | None = None
-
-@dataclass(frozen=True)
-class LeadSchedule:
-    """The Form-axis lead-rotation schedule (Phase 4,
-    voice_instrument_model.md S2): which voice is melodically primary at
-    each *rotating* entry (the development/peroration entries -- the
-    exposition states each part once in the formation's lead cycle,
-    `common.imitative_parts.lead_cycle`, and is not rotated). `order` is the cycle of lead voices; `lead_for` indexes it by
-    the rotating-entry index (D009: phrase_index-driven). Drawn once in the
-    planner from the seed (A005) and replayed in the executor, so the
-    schedule is deterministic per piece.
-
-    The entry-grid lead view: the executor reads the lead here, and the
-    render-mix lead timeline projects it onto the phrase grid (the performance
-    render foregrounds whoever last took the subject)."""
-    strategy: str
-    order:    tuple[int, ...]   # the lead-voice cycle; never empty
-
-    def __post_init__(self) -> None:
-        assert self.order, "LeadSchedule.order must be non-empty"
-
-    def lead_for(self, index: int) -> int:
-        """The lead voice for the index-th rotating entry.
-
-        The modulus is a cyclic index into the lead-voice rotation -- an identity
-        (like degree % 7), not a bar-clock deriving a quantity in the wrong unit.
-        """
-        return self.order[index % len(self.order)]  # lawcheck: L028 cyclic index into the voice rotation, not cross-unit arithmetic
+    # A VARIED statement (docs/Tier3_Design/toccata/toccata_implement.md S4a, V; his "the next bar is a variation, not
+    # a simple transposition"): the pitch levels each line of the complex (subject, CS1, CS2) sounds here, each line's
+    # rhythm and first level kept, drawn at plan time (`planner.entry_variation`). The weave seats these lines first
+    # and the plain complex after them (`weaver_station.statement_candidates`). None = the plain complex.
+    varied:      tuple[tuple[int, ...], ...] | None = None
 
 @dataclass(frozen=True)
 class EpisodeSpec:

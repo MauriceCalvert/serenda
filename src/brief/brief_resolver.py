@@ -23,7 +23,7 @@ from common.constants import (
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
 )
-from brief.brief_resolver_episode import resolve_episode_idiom, resolve_episode_sequences
+from brief.brief_resolver_episode import resolve_episode_sequences, resolve_woven_idioms
 from brief.brief_mined_gate import assert_mined_or_borrowed
 from brief.brief_recorded import assert_recorded_agree
 from brief.brief_slice import slice_name
@@ -390,7 +390,7 @@ def resolve(
         carry_interior_cadence=carry_interior_cadence,
         draw_chord_quality=_resolve_draw_chord_quality(merged),
         episode_sequences=resolve_episode_sequences(merged),
-        episode_idiom=resolve_episode_idiom(merged),
+        woven_idioms=resolve_woven_idioms(merged),
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         consort=instrument.consort,

@@ -56,14 +56,16 @@ def _rhythm(idea: Idea, rules: PairedRules, rng: random.Random) -> tuple[tuple[F
 
 
 def vary(idea: Idea, rules: PairedRules, first_degree: int, key: str, metre: tuple[int, int],
-         rng: random.Random) -> Idea | None:
+         rng: random.Random, *, keep_rhythm: bool = False) -> Idea | None:
     """A variation of *idea*: inner rhythm kept, intervals redrawn at the measured odds, legal from *first_degree*
-    in *key*; it starts on the idea's own first level. None when every draw is refused."""
+    in *key*; it starts on the idea's own first level. None when every draw is refused. *keep_rhythm* keeps the
+    first value too (no lead drawn): a caller whose line has no lead -- a woven statement, its countersubjects held to
+    the subject's onsets (docs/Tier3_Design/toccata/toccata_implement.md S4a, V)."""
     for _ in range(_TRIES):
         levels: list[int] = [idea.levels[0]]
         for interval in _intervals(idea, rules, rng):
             levels.append(levels[-1] + interval)
-        values, lead = _rhythm(idea, rules, rng)
+        values, lead = (idea.values, idea.lead) if keep_rhythm else _rhythm(idea, rules, rng)
         varied = Idea(levels=tuple(levels), values=values, lead=lead)
         if varied.levels != idea.levels and legal(varied, first_degree, key, metre):
             return varied

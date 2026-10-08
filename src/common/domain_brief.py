@@ -17,6 +17,7 @@ from common.constants import (
 )
 from common.domain_canon import CanonLock, CanonSpec
 from common.domain_surface import SurfaceRecipe
+from common.domain_woven_idioms import WovenIdioms
 
 @dataclass(frozen=True)
 class ResolvedBrief:
@@ -192,10 +193,11 @@ class ResolvedBrief:
     # data/mined/nvoice/episode_sequences each episode's step is drawn from, no two adjacent alike, the weave's march
     # following the planned roots. Read from the genre YAML `episode_sequences:`. "": no draw, byte-identical.
     episode_sequences:      str = ""
-    # The Bach POPULATION whose episode idiom the FRAGEN episodes follow (design_fortspinnung.md S8.5.2): a block of
-    # data/mined/nvoice/episode_idiom/episode_idiom.yaml, read from the genre YAML `episode_idiom:`. "": none -- the
-    # march. Routed to `FormalPlan.episode_idiom`, where it switches the walking-bass episodes on (weave_walk_fill).
-    episode_idiom:          str = ""
+    # The woven IDIOMS (`common.domain_woven_idioms`): the episode population the FRAGEN episodes follow
+    # (`episode_idiom:`, the walking-bass switch) and the restatement slice the middle statements are varied by
+    # (`restatement_variation:`, toccata_implement.md S4a, V). Read flat from the genre or suite YAML, written flat to
+    # the `.brief`. Empty: the march, every statement plain -- byte-identical.
+    woven_idioms:           WovenIdioms = WovenIdioms()
 
     # --- Device-schedule model (operator 2026-07-14) -------------------------------
     # The SLICE selecting the mined device grammar.yaml

@@ -27,4 +27,4 @@ def check_a_woven_genre_routes_its_idiom_block_onto_its_plan(genre: str) -> None
     found = woven_plan(genre, 1)
     if found is None:
         pytest.skip(f"{genre} is not woven")
-    assert found.spun.plan.episode_idiom == found.spun.brief.episode_idiom
+    assert found.spun.plan.episode_idiom == found.spun.brief.woven_idioms.episode_idiom

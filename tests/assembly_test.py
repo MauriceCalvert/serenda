@@ -84,6 +84,9 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     # genre preset itself keeps the march (its own lane untouched).
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
     assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
+    # S4a, V: its middle statements varied in this suite only.
+    assert [b.get("restatement_variation") for b in briefs] == [None, "toccata_fugues"]
+    assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
         compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)

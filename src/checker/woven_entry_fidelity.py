@@ -57,14 +57,18 @@ def _rows(inp: FidelityInput) -> tuple[list[FidelityBreach], list[Planned]]:
     return out, [(k, e, by_bar[e.bar]) for k, e in enumerate(inp.plan.entries) if e.bar in by_bar]
 
 
-def _carrier(inp: FidelityInput, row: EntryRealisation) -> tuple[int, LineRead] | None:
-    """The part sounding the subject (prime, or inverted on an inversion row) from the onset: the row's lead first."""
+def _carrier(inp: FidelityInput, row: EntryRealisation, entry: EntrySpec) -> tuple[int, LineRead] | None:
+    """The part sounding the subject (prime, or inverted on an inversion row) from the onset: the row's lead first. A
+    VARIED entry (``EntrySpec.varied``) is read as its varied subject first, then as the plain one the weave seats where
+    no varied seat gates clean (``weaver_station.statement_candidates``)."""
     pair = inp.pair
-    for part in [row.lead] + [p for p in range(inp.plan.voice_count) if p != row.lead]:
-        read: LineRead = read_line(inp, part=part, onset=(row.bar - 1) * inp.bar, durations=pair.subject_durations,
-                                   levels=pair.subject_pitch_levels, inverted=row.kind == _INVERSION)
-        if read.found:
-            return part, read
+    shapes = ([entry.varied[0]] if entry.varied is not None else []) + [pair.subject_pitch_levels]
+    for levels in shapes:
+        for part in [row.lead] + [p for p in range(inp.plan.voice_count) if p != row.lead]:
+            read: LineRead = read_line(inp, part=part, onset=(row.bar - 1) * inp.bar, durations=pair.subject_durations,
+                                       levels=levels, inverted=row.kind == _INVERSION)
+            if read.found:
+                return part, read
     return None
 
 
@@ -136,7 +140,7 @@ def entry_breaches(inp: FidelityInput) -> list[FidelityBreach]:
     """Every E1-E5 breach of *inp* (module docstring)."""
     out, planned = _rows(inp)
     for k, entry, row in planned:
-        found = _carrier(inp, row)
+        found = _carrier(inp, row, entry)
         if found is None:
             out += _breach("E1", row.bar, row.lead, f"no {row.kind} subject at the onset in any part")
             continue

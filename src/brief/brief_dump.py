@@ -29,6 +29,8 @@ import yaml
 from common.subject_stem import stem_names
 
 _SCALAR_TYPES: tuple[type, ...] = (str, int, float, bool)
+# Brief fields that GROUP flat input keys (`common.domain_woven_idioms`): written back flat.
+_FLAT: frozenset[str] = frozenset({"woven_idioms"})
 
 
 def _yamlify(obj: object) -> object:
@@ -56,15 +58,22 @@ def brief_mapping(brief: object) -> dict:
     dumper writes a file that is READ AS INPUT, so it speaks the input vocabulary -- before #0506 it
     wrote `composition_model:` and every `.brief` this system produced was refused on its own first
     field. One mapping, because `brief_recorded` compares a re-resolved brief against a written one
-    and the two must be the same projection (A007)."""
+    and the two must be the same projection (A007). The GROUPED fields (`_FLAT`: a sub-record the brief
+    holds under M008, its keys read flat from the YAML) are written flat, under their input names."""
     assert dataclasses.is_dataclass(brief), (
         f"brief_mapping expects a ResolvedBrief dataclass, got {type(brief).__name__}")
     data: object = _yamlify(dataclasses.asdict(brief))
     assert isinstance(data, dict) and "form" not in data, (
         "a ResolvedBrief field is already called `form`, so the Form axis can no longer be written "
         "under that name without colliding -- rename one of them")
-    out: dict = {
-        ("form" if key == "composition_model" else key): value for key, value in data.items()}
+    out: dict = {}
+    for key, value in data.items():
+        if key in _FLAT:
+            assert isinstance(value, dict) and not set(value) & set(data), (
+                f"the grouped field {key} must be a record whose keys no other brief field takes: {value}")
+            out.update(value)
+            continue
+        out["form" if key == "composition_model" else key] = value
     return out
 
 

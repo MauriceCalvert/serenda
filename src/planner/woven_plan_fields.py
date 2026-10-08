@@ -51,7 +51,7 @@ WOVEN_READERS: dict[str, str] = {
     "EntrySpec.delay": "weave.weaver_station_stretto", "EntrySpec.entry_bars": "common.entry_window",
     "EntrySpec.octaves": "common.imitative_parts", "EntrySpec.key_windows": "weave.weave_record_entry",
     "EntrySpec.cause": "mix.duo_trades_plan", "EntrySpec.combination": "checker.woven_device_fidelity",
-    "EntrySpec.sounding_parts": "mix.mix_resolve_timeline",
+    "EntrySpec.sounding_parts": "mix.mix_resolve_timeline", "EntrySpec.varied": "weave.weaver_station",
     "EpisodeSpec.start_bar": "weave.weave_march_plan", "EpisodeSpec.bars": "weave.weave_march_plan",
     "EpisodeSpec.from_key": "weave.weave_record_body", "EpisodeSpec.to_key": "planner.woven_plan_contract",
     "EpisodeSpec.start_offset": "weave.weave_march_plan", "EpisodeSpec.sequence_step": "weave.weave_march_plan",
@@ -79,7 +79,7 @@ WOVEN_READERS: dict[str, str] = {
     "ResolvedBrief.continuous_flow": "cadence.cadence_interior_span",
     "ResolvedBrief.confirm_key_seams": "composition_model.imitative",
     "ResolvedBrief.carry_interior_cadence": "cadence.cadence_interior_span",
-    "ResolvedBrief.episode_sequences": "composition_model.imitative", "ResolvedBrief.episode_idiom": "composition_model.imitative",
+    "ResolvedBrief.episode_sequences": "composition_model.imitative", "ResolvedBrief.woven_idioms": "composition_model.imitative",
     "ResolvedBrief.device_grammar": "planner.exhibition_ledger",
     "ResolvedBrief.body_bars_range": "planner.formal_planner",
     # his R12 (2026-10-05): the woven genres name no answer_interval (the default 5); the planner reads the genre's

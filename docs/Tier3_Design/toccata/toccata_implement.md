@@ -604,6 +604,74 @@ named, the omissions).
 3. **Measured before designed:** the excursions; CS kept or dropped; episodes that modulate; the sequence that
    returns; filler of the ideas' kind.
 
+## 4b. V built: each middle statement varied (2026-10-08; his "commit. then ensure that points 1 to 9 above are implemented")
+
+**The draw** (`planner/entry_variation.py`, called by `ImitativeModel` right after the entries are planned).
+- A middle statement is a `statement` outside the exposition. The exposition states the complex whole, as Bach's does,
+  and a device entry is the certified device.
+- For each line of the complex (subject, CS1, CS2), on its own:
+  - **whole** at the mined `kept_whole` odds (IDENTICAL 141 of 275 windows, fragments S6.4);
+  - else `paired_vary.vary` of the line: its rhythm and first level kept (`keep_rhythm`, new), intervals redrawn at the
+    mined step and leap odds, legal from its first degree in the entry's key;
+  - a line no draw makes legal stays whole.
+- Seeded on the piece (`SEED_RESTATEMENT_SALT`). Each varied entry is traced as `L2 Variation bar N KEY: notes moved
+  S x, CS1 y, CS2 z`.
+- **Independent variants of the idea, not a chain.** They reproduce both of Bach's numbers: statements against the
+  first, 51% whole; statements against the one before, two in three different. A chain would drift.
+
+**The weave** (`weaver_station.statement_candidates`).
+- A varied entry's lines are seated first (`weave_line.relevelled`: new levels, the degrees following, the name and
+  so the role kept).
+- Then the plain complex: a ranked stream, the plain statement the search's next-best where no varied seat gates
+  clean. Their coordinates carry a `"var"` tag.
+- The plan's harmony is still built from the plain subject (`plan_harmonic_grid(pair=...)`); a varied seat that
+  clashes with it fails the gate and yields to the plain one.
+
+**The checks:**
+- E1/E3 (`woven_entry_fidelity._carrier`) read the varied subject first, then the plain.
+- E16 (`woven_line_fidelity._companion`) reads each countersubject as the shape the notes bend from least, varied or
+  plain.
+
+**The data and the brief.**
+- `PairedRules.variation.kept_whole` is read from the mined `windows`.
+- The slice is named by `restatement_variation: toccata_fugues` on the toccata suite's fugue (`suites.yaml`);
+  `fugue4.yaml` is untouched (`tests/assembly_test.py`).
+- **Room, M008 (the R0 the plan foresaw):** `ResolvedBrief` and `domain_plan.py` stood at their 80-statement cap.
+  - `episode_idiom` and the new slice now ride one record, `ResolvedBrief.woven_idioms`
+    (`common/domain_woven_idioms.py`), resolved by `brief_resolver_episode.resolve_woven_idioms`. They are written
+    FLAT to the `.brief` (`brief_dump._FLAT`), so a brief file is unchanged.
+  - `LeadSchedule` moved verbatim to `common/domain_lead.py`, re-exported.
+
+**Tests:** `tests/entry_variation_test.py`, 10 checks, each with the case it must refuse. All of these pass, with
+the brief, woven-contract, woven-fidelity, weave and assembly suites (597 passed).
+
+**Composed once** (`output\toccata\v1`, the four works in PARALLEL under one machine-lock job). Results:
+- 0 checker errors; the toccata halves are byte-identical; the same subjects as D1.
+- The fugues move 10.9% of their notes (E011: proves nothing; the ear decides).
+- Delivered as `d:\downloads\serenda\toccata_fugue_*_v1\`.
+
+**Against the prediction, a shortfall (not a fault).** Most middle entries plan a variation, as predicted (4-6 a
+fugue). But only about HALF sound varied:
+
+| work | entries planned varied | bars that moved | sounded varied |
+|---|---|---|---|
+| C | 5, 13, 18, 24, 29 | 5, 13-16 | 2 of 5 |
+| D | 5, 16, 21, 26, 31, 34 | 9, 16, 31-33 | 2-3 of 6 |
+| Dm | 5, 17, 25, 30 | 4-8 | 1 of 4 |
+| Gm | 5, 15, 17, 22, 27 | 3, 5-8, 19-25 | 2-3 of 5 |
+
+- The rest yield to the plain statement: no varied seat gates clean.
+- So statement against statement, exact repeats fall only from 50% to 47%, against Bach's 34%.
+- A varied line moves 1-9 of its notes: a changed interval moves every note after it, as Bach's turned-over thirds
+  do.
+- **The likely causes, unmeasured:**
+  - ONE variant is offered an entry, so a clash leaves nothing but the plain line;
+  - the plan's harmony is built from the plain subject, so a varied note on a strong beat can be a dissonance the
+    gate refuses.
+- **The next step:**
+  - offer several drawn variants per entry, ranked, before the plain one;
+  - log which gate kind refuses each varied seat, to tell the two causes apart.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

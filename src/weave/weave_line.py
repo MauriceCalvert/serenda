@@ -85,6 +85,17 @@ def breathe_tail(line: WeaveLine, delta: Fraction) -> int:
     return len(line.durations) - max(1, kept)   # never drop the head (the overlap the delay makes)
 
 
+def relevelled(line: WeaveLine, levels: tuple[int, ...]) -> WeaveLine:
+    """*line* sounding *levels* (a varied statement, `EntrySpec.varied`): its rhythm and first degree kept, each
+    degree the first moved by its level (the line's defining identity). Its NAME is its source's: a varied subject is
+    the subject still, and its notes take the subject's role."""
+    assert len(levels) == len(line.degrees) and levels[0] == 0, (
+        f"{line.name}: a varied line needs one level per note, opening on 0; got {levels}")
+    first: int = line.degrees[0]
+    degrees: tuple[int, ...] = tuple((first - 1 + pl) % 7 + 1 for pl in levels)  # lawcheck: L028 diatonic-degree wrap (an identity)
+    return WeaveLine(degrees, line.durations, levels, line.name, line.sounding)
+
+
 def inverted(line: WeaveLine, axis: int) -> WeaveLine:
     """The diatonic mirror about ``axis``: degree ``d`` -> ``((axis - (d-1)) % 7) + 1`` and every
     pitch-level negated. The contour turns upside down (the certified inversion deployment); the

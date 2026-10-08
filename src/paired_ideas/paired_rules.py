@@ -42,12 +42,14 @@ class Cell:
 
 @dataclass(frozen=True)
 class Variation:
-    """Restatement counts as (hits, of): steps kept, leaps changed, the first value changed; and the unsigned
-    class -> class changes (R S 3 5 W)."""
+    """Restatement counts as (hits, of): steps kept, leaps changed, the first value changed, a restatement kept WHOLE
+    (IDENTICAL among every window that resembles its idea, toccata_fragments.md S6.4); and the unsigned class ->
+    class changes (R S 3 5 W)."""
     steps_kept: tuple[int, int]
     leaps_changed: tuple[int, int]
     first_value_changed: tuple[int, int]
     changes: dict[tuple[str, str], int]
+    kept_whole: tuple[int, int]
 
 
 @dataclass(frozen=True)
@@ -100,9 +102,11 @@ def _pair(raw: list, where: str) -> tuple[int, int]:
 def _variation(raw: dict) -> Variation:
     changes: dict[tuple[str, str], int] = {tuple(k.split(">")): int(v) for k, v in raw["changes"].items()}
     assert all(len(k) == 2 and v > 0 for k, v in changes.items()), f"variation changes malformed; {_REGENERATE}"
+    windows: dict[str, int] = {str(k): int(v) for k, v in raw["windows"].items()}
     return Variation(steps_kept=_pair(raw["steps_kept"], "steps_kept"),
                      leaps_changed=_pair(raw["leaps_changed"], "leaps_changed"),
-                     first_value_changed=_pair(raw["first_value_changed"], "first_value_changed"), changes=changes)
+                     first_value_changed=_pair(raw["first_value_changed"], "first_value_changed"), changes=changes,
+                     kept_whole=_pair([windows["IDENTICAL"], sum(windows.values())], "windows"))
 
 
 def load_rules(path: Path = RULES_PATH) -> PairedRules:

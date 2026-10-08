@@ -58,6 +58,7 @@ from entry.entry_renderer import render_entry
 from planner import entry_planner
 from planner.development_placer import plan_development
 from planner.entry_rotation_turns import entry_rotation_turns
+from planner.entry_variation import variation_line, vary_statements
 from planner.handoff_mark_draw import draw_entry_rests
 from planner.entry_planner_spans import _entry_bars, _recap_bar
 from planner.exhibition_ledger import exhibition_line, ledger_for, mark_exchanges
@@ -337,6 +338,12 @@ class ImitativeModel(CompositionModel):
             answer_runs=answer_step_runs(pair),
             woven=is_woven(brief=brief, pair=pair),
         )
+        # Each middle statement VARIED at plan time where the genre names a restatement slice (toccata_implement.md
+        # S4a, V); "" keeps every statement plain, byte-identical.
+        entries = vary_statements(entries=entries, pair=pair, slice_name=brief.woven_idioms.restatement_variation,
+                                  seed=brief.seed)
+        for varied in (e for e in entries if e.varied is not None):
+            tracer.trace_decision(variation_line(varied, pair))
         # assign_episode_progressions gives every episode a moving-bass harmony (one root per
         # half-bar) so its tiling chord-tone figure stops re-stating a single held chord across
         # the bar (operator ruling 2026-08-21). Wrapped around plan_episodes -- above both the
@@ -435,7 +442,7 @@ class ImitativeModel(CompositionModel):
             presence_rests=rests,
             rotation_owners=tuple(enumerate(owners.lead_by_bar(), start=owners.first_bar))
             if brief.lead_strategy in ROTATION_LEAD_STRATEGIES else (),
-            march_follows_plan=bool(brief.episode_sequences), episode_idiom=brief.episode_idiom,
+            march_follows_plan=bool(brief.episode_sequences), episode_idiom=brief.woven_idioms.episode_idiom,
         )
 
     # --- Seam 3b: render -----------------------------------------------------
