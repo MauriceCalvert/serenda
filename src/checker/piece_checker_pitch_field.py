@@ -31,8 +31,8 @@ def check_pitch_field(*, notes: list[Note], metre: tuple[int, int]) -> list[Piec
     """One piece-level fault if a >= ``_MIN_BARS``-bar movement sounds < ``_MIN_DISTINCT_PCS``
     distinct pitch classes. Empty for a shorter movement (length conditioning) or a richer one."""
     assert notes, "check_pitch_field: empty note list"
-    span_end: Fraction = max(n.onset + n.duration for n in notes)
-    bars: int = int(-(-span_end // bar_length(metre=metre)))  # ceil of the fraction division
+    span_end: int = max(n.onset.ticks + n.duration.ticks for n in notes)
+    bars: int = -(-span_end // bar_length(metre=metre).ticks)  # ceil of the division, on raw ticks
     if bars < _MIN_BARS:
         return []
     pcs: frozenset[int] = frozenset(n.pitch % 12 for n in notes)

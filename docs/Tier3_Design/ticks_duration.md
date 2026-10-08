@@ -169,9 +169,24 @@ ship) is bit-identical too. Two pre-existing test defects the sweep surfaced wer
 passing: the walk fixture's trailing slots overlapped a six-half-bar episode, and the
 chord-quality test built a grid of one slot twice.
 
-**Step 4 (next): the checker under the walk.** The walk-session profile already said it:
-`weave_walk_faults.added` is 97 of the 175 cumulative seconds, and it is `check_piece`
-(`piece_checker_final`, `_pitch_field`, `_proximity`, `_beat_octaves`, `_dissonance`,
-`_exposed_*`) comparing `Ticks` objects where step 1 gave only the timeline raw ints. The analysis
-tree stays `Fraction` (it reads floats off the corpus and converts by `limit_denominator`, and
-its grids include the 23040 corpus lattice).
+**Step 4 -- the checker under the walk (this commit).** The step-3 profile (the walk alone,
+in-process, fugue4 C 1: 73.7 s under cProfile) put `check_piece` at half of what remained, called
+6588 times by `weave_walk_faults.added`, and inside it the two walks over every voice pair. Now:
+`piece_checker_timeline._walk_ticks` is the int-native core (positions already raw ticks; the
+Ticks-taking `_sounding_index_walk` wraps it), and `_pair_vertical_indices`, the applicator's
+`verticals_for_pair` and `piece_checker_beat_octaves.grid_verticals_for_pair` build their
+positions as int sets and walk on them, boxing only the verticals they return; `metric_members`
+keys and orders by `.ticks`; `piece_checker_final._final_pitches` and
+`piece_checker_pitch_field` take their `max` over ints. Two more Ticks-level costs the same
+profile showed: `3 * beat` reached the mixin's generic reflected multiply (964k calls), so
+`Ticks.__rmul__` is the class's int fast path now; and `weave_ep_content._figure` builds its
+bass notes on ints. Measured on the walk alone: fugue4 C 1 30.2 s -> 27.6 s, sinfonia C 2
+58.2 s -> 53.3 s, every episode identical. Over steps 1-4 the walk is 42.3 -> 27.6 s and 96.0 ->
+53.3 s (-35% and -44%).
+
+**What the profile says is left**, in order: `weave_ep_nodes.moved` (11 of 74 s: one
+`dataclasses.replace` per note per seat octave, 1.3M copies -- a structural cost, not a time
+type); `_sounding_index_walk`'s own loop (4.6 s, 550k calls of a few positions each: the call
+count, not the arithmetic); `weave_ep_bits._treated` (1.4M calls). `Fraction` is off the top of
+the profile. The analysis tree stays `Fraction` (it reads floats off the corpus and converts by
+`limit_denominator`, and its grids include the 23040 corpus lattice).

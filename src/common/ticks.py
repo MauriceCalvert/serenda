@@ -73,6 +73,8 @@ class Ticks(TicksArith, TicksOrder):
     def __mul__(self, other: object) -> object:
         return of_ticks(self.ticks * other) if type(other) is int else TicksArith.__mul__(self, other)
 
+    __rmul__ = __mul__          # `3 * beat` reaches the same int fast path as `beat * 3`
+
     def __truediv__(self, other: object) -> object:
         """Time over an int COUNT is time: ``duration / 2`` is a Ticks, and a count that does not
         divide it gives the exact Fraction (a seventh of a span). Time over anything else -- a Ticks,

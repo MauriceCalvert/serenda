@@ -38,6 +38,7 @@ from fractions import Fraction
 
 from common.constants_piece import PIECE_OCTAVE_CLASS, PIECE_OCTAVE_SEMITONES
 from common.domain import Note
+from common.ticks import Ticks, of_ticks
 from theory.metre import beat_length
 from theory.metre_beats import grid_onsets_in_range, subdivision_length
 
@@ -45,7 +46,7 @@ from checker.piece_checker_applicator import _all_voice_pairs, verticals_for_pai
 from checker.piece_checker_faults import MetricMember, PieceFault, VerticalPair
 from checker.piece_checker_parallels import _pair_parallels_from_verticals, is_parallel_perfect_pair
 from checker.piece_checker_render import midi
-from checker.piece_checker_timeline import _sounding_walk
+from checker.piece_checker_timeline import _walk_ticks
 
 KIND: str = "beat_octaves"
 METRIC_KIND: str = "metric_parallels"
@@ -93,13 +94,14 @@ def grid_verticals_for_pair(*, va: int, vb: int, a_notes: list[Note], b_notes: l
     piece's bar lines, so a fragment starting off the grid is read on the piece's grid, not its own
     -- one `_sounding_walk` per voice over them, and a VerticalPair only where BOTH voices sound.
     Each list non-empty and sorted by onset (the walk's precondition)."""
-    start: Fraction = min(a_notes[0].onset, b_notes[0].onset)
-    end: Fraction = max(n.onset + n.duration for n in a_notes + b_notes)
-    points: list[Fraction] = grid_onsets_in_range(start=start, end=end, metre=metre, step=step)
-    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=points)
-    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=points)
-    return [VerticalPair(va=va, vb=vb, t=t, na=na, nb=nb)
-            for t, na, nb in zip(points, a_sound, b_sound) if na is not None and nb is not None]
+    start: Ticks = of_ticks(min(a_notes[0].onset.ticks, b_notes[0].onset.ticks))
+    end: Ticks = of_ticks(max(n.onset.ticks + n.duration.ticks for n in a_notes + b_notes))
+    points: list[Ticks] = grid_onsets_in_range(start=start, end=end, metre=metre, step=step)
+    ticks: list[int] = [t.ticks for t in points]
+    a_at: list[int | None] = _walk_ticks(a_notes, ticks)
+    b_at: list[int | None] = _walk_ticks(b_notes, ticks)
+    return [VerticalPair(va=va, vb=vb, t=t, na=a_notes[ia], nb=b_notes[ib])
+            for t, ia, ib in zip(points, a_at, b_at) if ia is not None and ib is not None]
 
 
 def _pair_beat_octaves(verticals: list[VerticalPair], *, beat: Fraction) -> list[PieceFault]:
@@ -171,8 +173,8 @@ def metric_members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int
         va=va, vb=vb, a_notes=a_sorted, b_notes=b_sorted, metre=metre, step=step)
         for name, step in grids.items()}
     # The notes sounding at a time are one pair whichever walk sampled it, so one map serves both.
-    sounding: dict[Fraction, tuple[Note, Note]] = {v.t: (v.na, v.nb) for v in common + walks["beat"]}
-    reported: set[tuple[Note, Note]] = {sounding[f.onset] for f in _pair_parallels_from_verticals(common)
+    sounding: dict[int, tuple[Note, Note]] = {v.t.ticks: (v.na, v.nb) for v in common + walks["beat"]}
+    reported: set[tuple[Note, Note]] = {sounding[f.onset.ticks] for f in _pair_parallels_from_verticals(common)
                                         + _pair_beat_octaves(walks["beat"], beat=grids["beat"])}
     members: dict[tuple[Note, Note], MetricMember] = {}
     for name, step in grids.items():
@@ -184,8 +186,8 @@ def metric_members(a_notes: list[Note], b_notes: list[Note], *, metre: tuple[int
                 t1=prev.t, t2=cur.t, grid=name, step=step, va=cur.va, vb=cur.vb, a1=prev.na, b1=prev.nb,
                 a2=cur.na, b2=cur.nb, reported=(cur.na, cur.nb) in reported)
             # min keeps the member already held on a tie, and the beat grid is walked first.
-            members[(cur.na, cur.nb)] = min(members.get((cur.na, cur.nb), member), member, key=lambda m: m.t2)
-    return sorted(members.values(), key=lambda m: m.t2)
+            members[(cur.na, cur.nb)] = min(members.get((cur.na, cur.nb), member), member, key=lambda m: m.t2.ticks)
+    return sorted(members.values(), key=lambda m: m.t2.ticks)
 
 
 def metric_fault(member: MetricMember) -> PieceFault:

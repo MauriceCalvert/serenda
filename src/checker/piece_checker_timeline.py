@@ -21,7 +21,7 @@ profile, 2026-10-08); on ints it is the loop and nothing else.
 from fractions import Fraction
 
 from common.domain import Note
-from common.ticks import TICKS_KEY, Ticks, time_ticks
+from common.ticks import Ticks, of_ticks, time_ticks
 from theory.voice_line import voice_lines
 
 
@@ -117,14 +117,19 @@ def _sounding_index_walk(
     The comparisons are on raw tick ints: the pointer's note is read once, as it is reached, into
     its onset and end ticks (`_onset_end`), and each position once into its ticks (`time_ticks`, the
     seam for a position a not-yet-migrated producer still hands over as a Fraction)."""
+    return _walk_ticks(vnotes, [time_ticks(position) for position in positions])
+
+
+def _walk_ticks(vnotes: list[Note], ticks: list[int]) -> list[int | None]:
+    """`_sounding_index_walk` with the positions already raw ticks (same preconditions): the core the
+    applicator and the grid walks call directly, so a position is never boxed on the way in."""
     out: list[int | None] = []
     i: int = 0
     n: int = len(vnotes)
     on = end = 0
     if n:
         on, end = _onset_end(vnotes[0])
-    for position in positions:
-        t: int = time_ticks(position)
+    for t in ticks:
         while i < n and end <= t:
             i += 1
             if i < n:
@@ -162,13 +167,11 @@ def _pair_vertical_indices(
     when one voice sustains while the other attacks, they share an offset that is not an attack
     of the sustaining voice. Checking attacks alone misses these cases. The indices let a rule
     read a note's neighbours directly."""
-    attacks: list[Ticks] = sorted(
-        {n.onset for n in a_notes} | {n.onset for n in b_notes}, key=TICKS_KEY,
-    )
-    a_at: list[int | None] = _sounding_index_walk(vnotes=a_notes, positions=attacks)
-    b_at: list[int | None] = _sounding_index_walk(vnotes=b_notes, positions=attacks)
+    attacks: list[int] = sorted({n.onset.ticks for n in a_notes} | {n.onset.ticks for n in b_notes})
+    a_at: list[int | None] = _walk_ticks(a_notes, attacks)
+    b_at: list[int | None] = _walk_ticks(b_notes, attacks)
     return [
-        (t, ia, ib) for t, ia, ib in zip(attacks, a_at, b_at)
+        (of_ticks(t), ia, ib) for t, ia, ib in zip(attacks, a_at, b_at)
         if ia is not None and ib is not None
     ]
 

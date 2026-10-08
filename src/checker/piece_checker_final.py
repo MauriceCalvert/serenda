@@ -43,6 +43,7 @@ from fractions import Fraction
 from checker.piece_checker_faults import PieceFault
 from common.constants import PIECE_FINAL_SONORITY_CLASSES
 from common.domain import Note
+from common.ticks import Ticks, of_ticks
 
 _KIND: str = "final_sonority"
 _SEMITONES: int = 12
@@ -52,16 +53,16 @@ _INTERVAL_NAMES: tuple[str, ...] = (
     "tritone", "perfect 5th", "minor 6th", "major 6th", "minor 7th", "major 7th")
 
 
-def _final_pitches(notes: list[Note]) -> tuple[Fraction, dict[int, int]]:
+def _final_pitches(notes: list[Note]) -> tuple[Ticks, dict[int, int]]:
     """The piece's latest onset, and `{pitch -> the voice sounding it}` for every pitch sounding
     ACROSS that onset (held notes included). A pitch doubled between voices keeps the lowest
     voice index -- it is one chord member, and which voice is named only steers the diagnosis."""
-    final: Fraction = max(n.onset for n in notes)
+    final: int = max(n.onset.ticks for n in notes)
     sounding: dict[int, int] = {}
     for note in sorted(notes, key=lambda n: (n.pitch, n.voice)):
-        if note.onset <= final < note.onset + note.duration:
+        if note.onset.ticks <= final < note.onset.ticks + note.duration.ticks:
             sounding.setdefault(note.pitch, note.voice)
-    return final, sounding
+    return of_ticks(final), sounding
 
 
 def check_final_sonority(*, notes: list[Note]) -> list[PieceFault]:

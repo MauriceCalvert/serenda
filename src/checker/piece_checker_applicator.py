@@ -7,10 +7,10 @@ piece_checker (M008); re-exported from checker.piece_checker.
 from collections.abc import Callable
 
 from common.domain import Note
-from common.ticks import TICKS_KEY, Ticks
+from common.ticks import of_ticks
 
 from checker.piece_checker_faults import PieceFault, VerticalPair
-from checker.piece_checker_timeline import _sounding_walk
+from checker.piece_checker_timeline import _walk_ticks
 
 
 def _all_voice_pairs(voices: list[int]) -> list[tuple[int, int]]:
@@ -39,17 +39,11 @@ def verticals_for_pair(
     # together (the old form recomputed `_note_sounding_at` here for offsets
     # `_pair_common_offsets` had already probed): O(n), not O(n2), and
     # byte-identical -- same offsets, same notes, same order.
-    attacks: list[Ticks] = sorted(
-        {n.onset for n in a_notes} | {n.onset for n in b_notes}, key=TICKS_KEY,
-    )
-    a_sound: list[Note | None] = _sounding_walk(vnotes=a_notes, positions=attacks)
-    b_sound: list[Note | None] = _sounding_walk(vnotes=b_notes, positions=attacks)
-    verticals: list[VerticalPair] = []
-    for t, na, nb in zip(attacks, a_sound, b_sound):
-        if na is None or nb is None:
-            continue
-        verticals.append(VerticalPair(va=va, vb=vb, t=t, na=na, nb=nb))
-    return verticals
+    attacks: list[int] = sorted({n.onset.ticks for n in a_notes} | {n.onset.ticks for n in b_notes})
+    a_at: list[int | None] = _walk_ticks(a_notes, attacks)
+    b_at: list[int | None] = _walk_ticks(b_notes, attacks)
+    return [VerticalPair(va=va, vb=vb, t=of_ticks(t), na=a_notes[ia], nb=b_notes[ib])
+            for t, ia, ib in zip(attacks, a_at, b_at) if ia is not None and ib is not None]
 
 
 def for_simultaneous_pairs(

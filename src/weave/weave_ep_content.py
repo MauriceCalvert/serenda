@@ -16,6 +16,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.ticks import of_ticks
+
 from weave.weave_walk_contour import spelled_ok
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_half import arrival, lead_in
@@ -55,9 +57,9 @@ def walking(fr: Frame) -> list[int]:
 
 
 def _figure(fr: Frame, k: int, seat: int, offs: Figure, breath: bool) -> tuple[BassNote, ...]:
-    t: Fraction = fr.halves[k]
+    t, q = fr.halves[k].ticks, fr.quaver.ticks
     pos: list[int] = [seat] + [seat + o for o in offs]
-    notes = [BassNote(p, pitch_of(fr, p, t + i * fr.quaver), t + i * fr.quaver, fr.quaver) for i, p in enumerate(pos)]
+    notes = [BassNote(p, pitch_of(fr, p, of_ticks(t + i * q)), of_ticks(t + i * q), fr.quaver) for i, p in enumerate(pos)]
     return tuple(notes[:_BREATH_NOTES] if breath else notes)
 
 
