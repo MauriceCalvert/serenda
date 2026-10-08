@@ -34,6 +34,7 @@ class Sets:
     fr: Frame
     bars: list[BarBits]
     before: list[BassNote]
+    walked: frozenset[int] = frozenset()         # the bars earlier episodes walked (S8.14.12)
     memo: dict[Content, dict[int, Bits3]] = field(default_factory=dict)
 
     def of(self, c: Content) -> dict[int, Bits3]:
@@ -55,7 +56,7 @@ def episode_sets(fr: Frame, memory: RunMemory, before: list[BassNote]) -> Sets:
     context: list = list(fr.before) + list(fr.after)
     bars: list[BarBits] = [bar_bits(fr, u, run_nodes(fr, u, memory) if u < fr.ep.bars - 1 else landing_nodes(fr),
                                     context) for u in range(fr.ep.bars)]
-    return Sets(fr, bars, before)
+    return Sets(fr, bars, before, memory.walked)
 
 
 def constrained(fr: Frame, n: BassNote, prev: BassNote | None, nxt: BassNote | None) -> bool:

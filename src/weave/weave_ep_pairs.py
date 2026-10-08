@@ -19,7 +19,7 @@ import numpy as np
 
 from weave.weave_ep_layer import NOTES, Layer
 from weave.weave_ep_sets import Sets
-from weave.weave_ep_trans import WIDTH
+from weave.weave_ep_trans import BAR_QUAVERS, PITCH_BITS, WIDTH
 from weave.weave_walk_frame import Frame
 
 _CIRCLE_SPAN: int = 4
@@ -75,6 +75,12 @@ def _gs3(L: np.ndarray) -> np.ndarray:
     return ((d > 0) & real).any(axis=2) & ((d < 0) & real).any(axis=2)
 
 
+def _repeats(L: np.ndarray, full: np.ndarray, walked: frozenset[int]) -> np.ndarray:
+    """A full bar (the previous content's four notes and this one's) repeating a bar an earlier episode walked."""
+    code: np.ndarray = sum(L[..., i] << (PITCH_BITS * i) for i in range(BAR_QUAVERS))
+    return (np.isin(code, np.array(sorted(walked), dtype=np.int64)) & full).astype(np.int64)
+
+
 def pairs(fr: Frame, sets: Sets, prev: Layer, cur: Layer, ps: np.ndarray, cs: np.ndarray, le: list[np.ndarray]
           ) -> Pairs:
     """The pair terms of contents *ps* of *prev* against *cs* of *cur* (module docstring); *le* the closing bar's R7
@@ -94,6 +100,8 @@ def pairs(fr: Frame, sets: Sets, prev: Layer, cur: Layer, ps: np.ndarray, cs: np
         prefs += _gs3(L)
     lapped: np.ndarray = (prev.offs[ps][:, None] == cur.offs[cs][None, :]) & same
     prefs += np.where(lapped, counts[..., 1], 0)
+    if same and sets.walked:
+        prefs += _repeats(L, prev.four[ps][:, None] & cur.four[cs][None, :], sets.walked)
     fam = np.where(cur.arrives[cs][None, :], prev.fam_full[ps][:, None], prev.fam_short[ps][:, None])
     vec: np.ndarray = np.zeros(L.shape[:2] + (WIDTH,), dtype=np.int64)
     vec[..., 1] = prefs

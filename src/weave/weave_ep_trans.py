@@ -30,6 +30,8 @@ WIDTH: int = 8                  # cost, preferences, six rank terms
 _PERIODS: tuple[int, ...] = (3, 4)
 _OSCILLATION: int = 2           # a cell of two pitches only is spared (``repetition_scan``'s hard rule)
 _COPIES_AFTER_FIRST: int = 2    # a third copy: two cells' worth of matches after the first
+PITCH_BITS: int = 7            # a MIDI pitch
+BAR_QUAVERS: int = 8           # a full walked bar: two half bars of four quavers
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,11 @@ def arrival_pref(fr: Frame, c: Content) -> int:
     return int(not arrives(abs(fr.aim[fr.foundation] - c.notes[-1].pitch)))
 
 
+def bar_code(pitches: Sequence[int]) -> int:
+    """A walked bar's eight pitches as one integer (seven bits a MIDI pitch): the walk's memory (S8.14.12)."""
+    return sum(p << (PITCH_BITS * i) for i, p in enumerate(pitches))
+
+
 def first(fr: Frame, c: Content, before: Sequence[BassNote], first_pitch: int) -> tuple[Vec, State] | None:
     """The first walking content's vector and state; *before* the foundation's note before the walk (or nothing)."""
     matches = _repeats(list(before[-1:]), c.lead + c.notes, (0,) * len(_PERIODS))
@@ -91,8 +98,10 @@ def first(fr: Frame, c: Content, before: Sequence[BassNote], first_pitch: int) -
     return (0, prefs) + rank_of(fr, None, c, first_pitch, lapped), State(run, matches)
 
 
-def step(fr: Frame, p: Content, ps: State, c: Content, first_pitch: int) -> tuple[Vec, State] | None:
-    """*c* after *p* (in state *ps*): its vector and state, or None (a literal repeat)."""
+def step(fr: Frame, p: Content, ps: State, c: Content, first_pitch: int, walked: frozenset[int] = frozenset()
+         ) -> tuple[Vec, State] | None:
+    """*c* after *p* (in state *ps*): its vector and state, or None (a literal repeat). *walked*: the bars earlier
+    episodes walked -- a full bar repeating one is a breach (S8.14.12, his "memory must be implemented")."""
     matches = _repeats(list(p.lead + p.notes)[-max(_PERIODS):], c.notes, ps.matches)
     if matches is None:
         return None
@@ -108,6 +117,8 @@ def step(fr: Frame, p: Content, ps: State, c: Content, first_pitch: int) -> tupl
     if c.arrival:
         prefs += int(len({n.pitch for n in c.notes + c.arrival}) < len(c.notes) + 1)
         prefs += gs2(fr, [p.notes[0], c.arrival[0]])
+    bar_notes: list[int] = [n.pitch for n in p.notes + c.notes]
+    prefs += int(same_bar and len(bar_notes) == BAR_QUAVERS and bar_code(bar_notes) in walked)
     if lapped:
         prefs += sum(1 for j in circles([n.pitch for n in line]) if half_of(fr, line[j]) == c.k)
     return (0, prefs) + rank_of(fr, p, c, first_pitch, int(same_bar and not lapped)), State(run, matches)

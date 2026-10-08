@@ -24,6 +24,7 @@ from weave.weave_alteration import sounded
 from weave.weave_ep_content import Content
 from weave.weave_ep_nodes import Node
 from weave.weave_ep_pack import unpack
+from weave.weave_ep_trans import BAR_QUAVERS, bar_code
 from weave.weave_ep_sets import Sets, episode_sets
 from weave.weave_ep_upper_paths import paths as upper_paths
 from weave.weave_ep_uppers import uppers
@@ -104,8 +105,15 @@ def compose_episode(fr: Frame, memory: RunMemory) -> EpisodeFill | None:
         up = uppers(fr, as_notes(fr, bass), admitted(fr, sets, walk))
         best = None if up is None else next(upper_paths(up, _accept(fr, bass, found)), None)
         if best is not None:
-            return _fill(fr, memory, vec, best, bass, found, walks)
+            return _fill(fr, _walked(fr, memory, walk), vec, best, bass, found, walks)
     return None
+
+
+def _walked(fr: Frame, memory: RunMemory, walk: Sequence[Content]) -> RunMemory:
+    """*memory* with the walk's full bars heard (S8.14.12)."""
+    bars = {bar_code([n.pitch for n in p.notes + c.notes]) for p, c in zip(walk, walk[1:])
+            if fr.bar_index(fr.halves[p.k]) == fr.bar_index(fr.halves[c.k]) and len(p.notes + c.notes) == BAR_QUAVERS}
+    return replace(memory, walked=memory.walked | frozenset(bars))
 
 
 def _fill(fr: Frame, memory: RunMemory, vec, best, bass: list[BassNote], found: dict, walks: int) -> EpisodeFill:

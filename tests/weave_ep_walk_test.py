@@ -15,7 +15,7 @@ import pytest
 import weave.weave_ep_content as content_mod
 from tests.weave_walk_fixture import note, walk_context, walk_frame
 from weave.weave_ep_content import contents, walking
-from weave.weave_ep_trans import add, arrival_pref, first, step
+from weave.weave_ep_trans import add, arrival_pref, bar_code, first, step
 from weave.weave_ep_walk import forward
 from weave.weave_ep_walk_paths import paths
 from weave.weave_walk_contour import circles
@@ -30,7 +30,8 @@ _FIGURES: int = 3
 class _Open:
     """Every bar admits its one node, clean and spaced, at no cost."""
 
-    def __init__(self, fr) -> None:
+    def __init__(self, fr, walked: frozenset = frozenset()) -> None:
+        self.walked = walked
         self.bars = [SimpleNamespace(nodes=[0], le=[1]) for _ in range(fr.ep.bars)]
         self.fr = fr
 
@@ -49,7 +50,7 @@ def _frames():
     return [walk_frame(), walk_frame(notes=late)]
 
 
-def _enumerate(fr):
+def _enumerate(fr, walked: frozenset = frozenset()):
     before = prev_bass(fr)
     pitch = before[-1].pitch
     ks = walking(fr)
@@ -65,7 +66,7 @@ def _enumerate(fr):
             continue
         for c in layers[len(path)]:
             if c.seat == path[-1].nxt:
-                nxt = step(fr, path[-1], got[1], c, pitch)
+                nxt = step(fr, path[-1], got[1], c, pitch, walked)
                 stack.append((None if nxt is None else (add(got[0], nxt[0]), nxt[1]), path + [c]))
     return before, out
 
@@ -105,3 +106,23 @@ def check_the_batch_walks_come_in_the_enumerations_order(which: int) -> None:
         if len(got) == 40:
             break
     assert got == sorted(vec for vec, _path in walks)[:40]
+
+
+def check_the_walks_memory_charges_a_bar_heard_before_in_both_forms() -> None:
+    fr = _frames()[0]
+    before, walks = _enumerate(fr)
+    best = min(walks, key=lambda w: w[0])[1]
+    heard = frozenset(bar_code([n.pitch for n in p.notes + c.notes]) for p, c in zip(best, best[1:])
+                      if fr.bar_index(fr.halves[p.k]) == fr.bar_index(fr.halves[c.k]))
+    assert heard, "the best walk holds full bars"
+    _before, remembered = _enumerate(fr, heard)
+    again = next(vec for vec, path in remembered if path == best)
+    assert again[1] == min(walks)[0][1] + len(heard), "each remembered bar is one preference breach"
+    sets = _Open(fr, heard)
+    got = []
+    for vec, _path in paths(fr, sets, forward(fr, sets, lambda c: 0, before, before[-1].pitch)):
+        got.append(vec)
+        if len(got) == 40:
+            break
+    assert got == sorted(vec for vec, _path in remembered)[:40]
+

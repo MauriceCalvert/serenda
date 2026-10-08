@@ -3362,3 +3362,29 @@ pieces delivered to `d:\downloads\serenda\walk_construction_s814\` for his ear.
 113 s, sinfonia C 2 330 s lit); the S8.13 search engine is still in the tree behind `weave_walk_fill.CONSTRUCTION`
 -- its deletion is the next change, once he has heard these.
 
+#### 8.14.12 The walk's MEMORY -- a bar heard before (2026-10-08; Bob's round-2 FLAW, his "memory must be implemented")
+
+**The fault** (Bob, sinfonia C 2 round 2): "the bassoon plays the same bar, G2 B1 C2 E2 C3 E2 F#2 A2, verbatim in bars
+14, 24 and 47". **Measured** across the twelve captures (`_prompts/walk_time_tools/ep_repeat_bars.py`): 7 of 308 full
+walked bars recur verbatim, all in the two long sinfonias (C 2: 3 bars, C 4: 4), none in fugue4. **The cause:** the walk
+reads no memory across episodes, and the same chords in the same context give the same optimal bar.
+**The cure:** a PREFERENCE, one unit for a full walked bar repeating, pitch for pitch, a bar an earlier episode walked
+-- the run memory's sibling (`RunMemory.walked`, each bar packed as one integer, `weave_ep_trans.bar_code`), read by
+pass 1 at the transition that closes the bar (the scalar `step` and the batch `weave_ep_pairs` alike; fixture:
+the batch's best-first order equals the scalar enumeration's under a planted memory, and the old best is charged
+its repeats). **Registered:** the ten pieces with no recurrence byte-identical; only the episodes holding a repeat
+move; the recurrences fall to about none. **Measured** (`construct/dry4` against `dry3`): exactly as registered --
+the ten byte-identical, sinfonia C 2's episodes 24, 42, 59 and C 4's 22, 38, 66 moved, nothing else; recurrences 7 ->
+2, the two left repeating INSIDE one long episode (C 2 bars 13/17, C 4 bars 15/19: a memory across episodes cannot
+see them -- recorded); traced costs 74 -> 76 (C 4 +2). The four composes: 0 errors, three byte-identical, sinfonia
+C 2 moved from bar 24.
+
+**Bob on the moved sinfonia C 2** (blind, fresh, `construct/bob3`): "competent three-part fugal writing"; the
+runs' semitone swap between the upper parts the recurring FLAW (as before); one **BLOCKER "only just", medium
+confidence, bar 6** (recorder B3 over the walk's C3, then E4 over F3: two major sevenths, the B left by leap). **Not
+this change's:** bar 6 is byte-identical to the round-2 piece he passed (the memory moved bars 24 on). **Not a cause:**
+the shape -- an upper non-chord tone left by leap over a walk note dissonant with it, in a run bar, which only the
+landing judges (S8.13.19) -- occurs 326 times over the twelve captures (44 in this piece, about 6% of the run bars'
+upper notes) and Bob named one, once; refusing it everywhere is the tightening S8.13.18 measured and refused. Left
+for his ear; the piece is re-delivered with the moved bars.
+

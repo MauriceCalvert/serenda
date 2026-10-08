@@ -22,10 +22,12 @@ Cell = tuple[int, int, bool]
 
 @dataclass(frozen=True)
 class RunMemory:
-    """The cells played in this piece (count and the last episode each was played in) and the literal runs."""
+    """The cells played in this piece (count and the last episode each was played in), the literal runs, and the
+    walk's bars already heard."""
     plays: Mapping[Cell, int] = field(default_factory=dict)
     last: Mapping[Cell, int] = field(default_factory=dict)
     literal: frozenset[tuple] = frozenset()
+    walked: frozenset[int] = frozenset()   # the walk's full bars already heard (``weave_ep_trans.bar_code``, S8.14.12)
 
 
 def literal(fr: Frame, spec: RunSpec) -> tuple:
