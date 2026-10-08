@@ -15,8 +15,8 @@ a content pair's bitsets; ``unspaced`` its spacing preference.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from fractions import Fraction
 
+from common.ticks import time_ticks
 from weave.weave_ep_bits import BarBits, bar_bits
 from weave.weave_ep_content import Content, walking
 from weave.weave_ep_land import landing_nodes
@@ -61,7 +61,7 @@ def episode_sets(fr: Frame, memory: RunMemory, before: list[BassNote]) -> Sets:
 
 def constrained(fr: Frame, n: BassNote, prev: BassNote | None, nxt: BassNote | None) -> bool:
     """The treatment law reads *n* against the uppers' chord tones (``weave_walk_against._treated``)."""
-    if n.onset % fr.beat == 0:
+    if n.onset.ticks % fr.beat.ticks == 0:
         return True
     if n.pitch % 12 in fr.slot(n.onset).chord_pcs:  # lawcheck: L028 a pitch class
         return False
@@ -72,7 +72,8 @@ def _content_bits(sets: Sets, c: Content) -> dict[int, Bits3]:
     fr = sets.fr
     head: list[BassNote] = list(sets.before[-1:]) if c.k == walking(fr)[0] else []
     line: list[BassNote] = head + list(c.line)
-    judged: list[int] = [i for i, n in enumerate(line) if n not in c.arrival and n.onset >= fr.start]
+    start: int = fr.start.ticks
+    judged: list[int] = [i for i, n in enumerate(line) if n not in c.arrival and n.onset.ticks >= start]
     out: dict[int, list[int]] = {}
     for i in judged:
         n: BassNote = line[i]
@@ -86,7 +87,7 @@ def _content_bits(sets: Sets, c: Content) -> dict[int, Bits3]:
         if natural in slot.raised_natural_pcs:
             bits[0] &= ~bb.naturals.get((slot.start, natural), 0)
         bits[1] &= bb.clean(n.onset, n.pitch)
-        if n.onset in fr.halves:
+        if n.onset.ticks in fr.half_set:
             bits[2] &= bb.spaced(n.onset, n.pitch)
     for u, bits in out.items():
         bits[0] &= _leading(fr, sets.bars[u], [line[i] for i in judged])
@@ -97,8 +98,8 @@ def _leading(fr: Frame, bb: BarBits, walk: Sequence[BassNote]) -> int:
     """His R23 in bar *bb*: the nodes admitted in each minor dominant slot the walk sounds in without its raise."""
     out: int = bb.full
     for start, (nat, ok) in bb.r23.items():
-        end: Fraction = fr.slot(start).end
-        inside: list[BassNote] = [n for n in walk if start <= n.onset < end]
+        lo, hi = time_ticks(start), time_ticks(fr.slot(start).end)
+        inside: list[BassNote] = [n for n in walk if lo <= n.onset.ticks < hi]
         if inside and not any(n.pitch % 12 == (nat + 1) % 12 for n in inside):  # lawcheck: L028 the raise
             out &= ok
     return out

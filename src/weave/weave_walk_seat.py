@@ -15,6 +15,7 @@ from fractions import Fraction
 from functools import cache
 
 from common.domain import Note
+from common.ticks import Ticks
 from theory.grid_harmony import degree_of_pc
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 from weave.weave_walk_frame import Frame
@@ -29,8 +30,8 @@ _STEPS: frozenset[int] = frozenset({1, 2, 10, 11})
 class BassNote:
     pos: int                    # diatonic position in the station key
     pitch: int
-    onset: Fraction
-    duration: Fraction
+    onset: Ticks
+    duration: Ticks
 
 
 @cache
@@ -39,16 +40,17 @@ def _scale(key: str) -> tuple[int, tuple[int, ...]]:
     return root_pc, MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
 
 
-def pitch_of(fr: Frame, pos: int, t: Fraction) -> int:
+def pitch_of(fr: Frame, pos: int, t: Ticks) -> int:
     """Position *pos* sounded at *t*: the natural scale, raised where the slot raises that pitch class -- a pure
     function of the frame, read from its table (``WalkMemo.pitches``, filled on first use; S8.13.20 C2)."""
-    got: int | None = fr.memo.pitches.get((pos, t))
+    key: tuple[int, int] = (pos, t.ticks)
+    got: int | None = fr.memo.pitches.get(key)
     if got is None:
-        got = fr.memo.pitches[(pos, t)] = _sounded(fr, pos, t)
+        got = fr.memo.pitches[key] = _sounded(fr, pos, t)
     return got
 
 
-def _sounded(fr: Frame, pos: int, t: Fraction) -> int:
+def _sounded(fr: Frame, pos: int, t: Ticks) -> int:
     root_pc, scale = _scale(fr.cx.key)
     natural: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
     return natural + (1 if natural % 12 in fr.slot(t).raised_natural_pcs else 0)  # lawcheck: L028 a pitch class

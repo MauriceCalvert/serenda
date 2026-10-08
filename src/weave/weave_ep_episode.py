@@ -131,7 +131,7 @@ def _fill(fr: Frame, memory: RunMemory, vec, best, bass: list[BassNote], found: 
     after: RunMemory = memory
     for n in path:
         after = after if n.spec is None else remember(after, fr, n.spec)
-    costs = Counter(x[0] for x in found["faults"])
+    costs = Counter(x[0] for x in sorted(found["faults"], key=lambda x: x[0]))   # a set, read in kind order: the trace never follows hash order
     said = [(str(n.spec.window), n.spec.lines, "inv" if n.spec.inv else "prime", n.spec.level) if n.spec is not None
             else ("land",) + tuple(n.cell[:5]) for n in path]
     trace: str = (f"walk episode bar {fr.ep.start_bar} x{fr.ep.bars} ({fr.ep.from_key}) by construction: runs {said}; "

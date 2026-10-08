@@ -56,6 +56,7 @@ def check_every_builder_constructs_its_declared_dto() -> None:
         (db.a_pair(), GeneratedSubjectPair),
         (db.a_brief(), ResolvedBrief),
         (db.a_plan(), FormalPlan),
+        (db.a_per_voice_reach(bounds={"lo": 40, "hi": 80}), dict),
         (sb.a_figure(), Figure),
         (sb.a_solver_config(), SolverConfig),
         (sb.a_solver_result(), SolverResult),

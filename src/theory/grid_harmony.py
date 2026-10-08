@@ -13,6 +13,7 @@ from bisect import bisect_right
 from fractions import Fraction
 
 from common.domain import HarmonicGrid, HarmonicSlot
+from common.ticks import Ticks, time_ticks
 from theory.harmony import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
 
@@ -113,15 +114,15 @@ def alterations_from_chord(
     return frozenset(raised)
 
 
-def slot_at(grid: HarmonicGrid, onset: Fraction) -> HarmonicSlot:
-    """The slot sounding at *onset* -- a bisection of the grid's ascending starts. Asserts coverage."""
-    i: int = bisect_right(grid.starts, onset) - 1
-    s: HarmonicSlot | None = grid.slots[i] if i >= 0 else None
-    assert s is not None and onset < s.end, (
+def slot_at(grid: HarmonicGrid, onset: Fraction | Ticks) -> HarmonicSlot:
+    """The slot sounding at *onset* -- a bisection of the grid's ascending starts, on raw ticks. Asserts coverage."""
+    t: int = time_ticks(onset)
+    i: int = bisect_right(grid.start_ticks, t) - 1
+    assert i >= 0 and t < grid.end_ticks[i], (
         f"onset {onset} not covered by the harmonic grid "
         f"[{grid.slots[0].start}, {grid.slots[-1].end})"
     )
-    return s
+    return grid.slots[i]
 
 
 def chord_degrees_in_frame(

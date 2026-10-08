@@ -6,9 +6,8 @@ onset (``weave_walk_seat.pitch_of``), a pure function of the frame's key and slo
 episode (``weave_walk_frame_build.frame_for``), so the memo never outlives the frame whose reads it holds.
 """
 from dataclasses import dataclass, field
-from fractions import Fraction
 
 
 @dataclass  # L022-exempt: the memo of one episode's pure reads, local to its frame (as ``FaultReader`` is)
 class WalkMemo:
-    pitches: dict[tuple[int, Fraction], int] = field(default_factory=dict)
+    pitches: dict[tuple[int, int], int] = field(default_factory=dict)      # (position, onset ticks) -> pitch

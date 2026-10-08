@@ -22,6 +22,7 @@ from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceSpan
 from common.constants_piece import PIECE_CADENCE_SPAN_PREFIX
 from common.domain import Note
+from common.ticks import Ticks, of_ticks
 from playability.playability_hand_reach import reach_faults
 from weave.weave_complex import WeaveComplex
 from weave.weave_veto import veto_faults
@@ -32,7 +33,7 @@ _WINDOW: str = "walk window"
 
 
 def _key(notes: Sequence[Note]) -> tuple:
-    return tuple(sorted((n.onset, n.voice, n.pitch, n.duration) for n in notes))
+    return tuple(sorted((n.onset.ticks, n.voice, n.pitch, n.duration.ticks) for n in notes))
 
 
 def is_hard(fault: tuple) -> bool:
@@ -57,8 +58,8 @@ class FaultReader:
     memo: dict[tuple, frozenset] = field(default_factory=dict)
 
     def _span_context(self, notes: Sequence[Note]) -> list[PieceSpan]:
-        lo: Fraction = min(n.onset for n in notes)
-        hi: Fraction = max(n.onset + n.duration for n in notes)
+        lo: Ticks = of_ticks(min(n.onset.ticks for n in notes))
+        hi: Ticks = of_ticks(max(n.onset.ticks + n.duration.ticks for n in notes))
         return [PieceSpan(name=_WINDOW, start=lo, end=hi)] + [
             PieceSpan(name=f"{PIECE_CADENCE_SPAN_PREFIX} {i}", start=a, end=b) for i, (a, b) in enumerate(self.spans)]
 
@@ -66,7 +67,7 @@ class FaultReader:
         """The verified list over *notes*, each keyed with its verdict (module docstring)."""
         if not notes:
             return frozenset()
-        ordered: list[Note] = sorted(notes, key=lambda n: (n.onset, n.voice, n.pitch))
+        ordered: list[Note] = sorted(notes, key=lambda n: (n.onset.ticks, n.voice, n.pitch))
         found = [f for f in check_piece(notes=ordered, metre=self.cx.metre, spans=self._span_context(ordered),
                                         voice_ranges=self.cx.compass, check_span_boundary=False, pairs=PAIR_DEFAULT)
                  if f.kind not in WHOLE_PIECE]

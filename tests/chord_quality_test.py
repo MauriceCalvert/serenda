@@ -16,6 +16,7 @@ information. What is here covers exactly the plan, and says so.
 """
 
 import random
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -136,7 +137,7 @@ def check_q3_ignores_a_chord_matching_no_template() -> None:
         root_pc=0, chord_pcs=frozenset({0, 1, 2, 6}),   # matches no template
         raised_natural_pcs=frozenset(), is_dominant_prep=False,
     )
-    grid = HarmonicGrid(slots=(odd, odd))
+    grid = HarmonicGrid(slots=(odd, replace(odd, start=Fraction(1), end=Fraction(2))))   # two in a row, contiguous
     assert quality_invariants.check_no_repeated_quality(grid=grid, drawn=_all_drawn(grid)) == []
 
 

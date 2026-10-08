@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from common.domain import FormalPlan, HarmonicSlot, Note
+from common.ticks import Ticks, time_ticks
 from common.domain_plan import EpisodeSpec
 from common.episode_transposition import sequence_offset
 from weave.weave_complex import WeaveComplex
@@ -39,27 +40,31 @@ class Frame:
     index: int                              # the episode's index in plan order
     cx: WeaveComplex                        # the station complex (ep.from_key)
     idiom: WalkIdiom
-    bar: Fraction
-    half: Fraction
-    beat: Fraction
-    quaver: Fraction
-    start: Fraction                         # the episode's own start (start_offset included)
-    end: Fraction
-    halves: tuple[Fraction, ...]
+    bar: Ticks
+    half: Ticks
+    beat: Ticks
+    quaver: Ticks
+    start: Ticks                            # the episode's own start (start_offset included)
+    end: Ticks
+    halves: tuple[Ticks, ...]
     offsets: tuple[int, ...]
     slots: tuple[HarmonicSlot, ...]
     foundation: int
     run_parts: tuple[int, ...]              # the two parts carrying the runs
     resting: int | None                     # a four-part weave's part resting through the episode
-    free_at: Mapping[int, Fraction]         # where each part's own previous material ends (never before start)
+    free_at: Mapping[int, Ticks]            # where each part's own previous material ends (never before start)
     last_pitch: Mapping[int, int]           # each part's last pitch before the episode
     aim: Mapping[int, int]                  # each part's first pitch in the next span, where it sounds there
     entering: int | None                    # the next entry's part; None before a cadence or the body's end
     before: tuple[Note, ...]                # the woven bar before the episode (each part kept whole)
     after: tuple[Note, ...]                 # the next span's first bar
     reader: FaultReader                     # the verified list over the station complex (memoised)
-    _starts: tuple[Fraction, ...] = ()      # the grid's slot starts, for ``slot``
     memo: WalkMemo = field(default_factory=WalkMemo)    # the frame's pure reads, memoised (S8.13.20 C2)
+    # ``halves`` as raw ticks, the hot loops' seat test (derived, never passed; ``replace`` rebuilds it).
+    half_set: frozenset[int] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "half_set", frozenset(h.ticks for h in self.halves))
 
     @property
     def rest_mode(self) -> str:
@@ -70,16 +75,17 @@ class Frame:
         """The foundation states the next entry (its W5 breath before it)."""
         return self.entering == self.foundation
 
-    def slot(self, t: Fraction) -> HarmonicSlot:
-        """The planned slot sounding at *t*."""
+    def slot(self, t: Ticks | Fraction) -> HarmonicSlot:
+        """The planned slot sounding at *t*: a bisection of the grid's starts on raw ticks."""
         grid = self.plan.harmonic_grid
-        s: HarmonicSlot = grid.slots[bisect_right(self._starts, t) - 1]
-        assert s.start <= t < s.end, f"onset {t} not covered by the harmonic grid"
-        return s
+        tt: int = time_ticks(t)
+        i: int = bisect_right(grid.start_ticks, tt) - 1
+        assert i >= 0 and tt < grid.end_ticks[i], f"onset {t} not covered by the harmonic grid"
+        return grid.slots[i]
 
-    def bar_index(self, t: Fraction) -> int:
+    def bar_index(self, t: Ticks | Fraction) -> int:
         """The 0-based episode bar holding *t*."""
-        return int((t - (self.ep.start_bar - 1) * self.bar) // self.bar)
+        return (time_ticks(t) - (self.ep.start_bar - 1) * self.bar.ticks) // self.bar.ticks
 
 
 def copy_offsets(ep: EpisodeSpec, halves_from: int) -> tuple[int, ...]:
@@ -99,12 +105,12 @@ def copy_offsets(ep: EpisodeSpec, halves_from: int) -> tuple[int, ...]:
     return tuple(out[halves_from:])
 
 
-def episode_window(ep: EpisodeSpec, bar: Fraction) -> tuple[Fraction, Fraction]:
+def episode_window(ep: EpisodeSpec, bar: Ticks) -> tuple[Ticks, Ticks]:
     """The episode's [start, end): its own start (start_offset included) to the bar line ending its last bar."""
     return (ep.start_bar - 1) * bar + ep.start_offset, (ep.start_bar - 1 + ep.bars) * bar
 
 
-def aims(after: list[Note], parts: tuple[int, ...], end: Fraction, beat: Fraction) -> dict[int, int]:
+def aims(after: list[Note], parts: tuple[int, ...], end: Ticks, beat: Ticks) -> dict[int, int]:
     """Each part's first pitch in the next span, where the part sounds within its first two beats."""
     return {v: min((n for n in after if n.voice == v), key=lambda n: n.onset).pitch
             for v in parts if any(n.voice == v and n.onset < end + _AIM_BEATS * beat for n in after)}

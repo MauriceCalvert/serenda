@@ -20,6 +20,7 @@ inside the node is at most v -- the cheapest admitted node's cost is the least v
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from common.ticks import Ticks
 from weave.weave_ep_nodes import Node
 from weave.weave_ep_spelling import spellings
 from weave.weave_ep_sound import Reading, readings
@@ -40,37 +41,37 @@ class BarBits:
     witness: dict[tuple[Fraction, int], int] = field(default_factory=dict)
     naturals: dict[tuple[Fraction, int], int] = field(default_factory=dict)  # (slot start, natural pc) -> the nodes
     r23: dict[Fraction, tuple[int, int]] = field(default_factory=dict)    # slot start -> (natural pc, nodes ok)
-    groups: dict[Fraction, dict[Reading, int]] = field(default_factory=dict)
+    groups: dict[int, dict[Reading, int]] = field(default_factory=dict)       # keyed by the walk onset's ticks
     memo: dict[tuple, int] = field(default_factory=dict)
 
-    def _readings(self, t: Fraction) -> dict[Reading, int]:
-        if t not in self.groups:
+    def _readings(self, t: Ticks) -> dict[Reading, int]:
+        if t.ticks not in self.groups:
             got: dict[Reading, int] = {}
             for i, node in enumerate(self.nodes):
                 r: Reading = readings(self.fr, node, [t])[t]
                 got[r] = got.get(r, 0) | (1 << i)
-            self.groups[t] = got
-        return self.groups[t]
+            self.groups[t.ticks] = got
+        return self.groups[t.ticks]
 
-    def admit(self, t: Fraction, p: int, constrained: bool) -> int:
-        key: tuple = ("a", t, p, constrained)
+    def admit(self, t: Ticks, p: int, constrained: bool) -> int:
+        key: tuple = ("a", t.ticks, p, constrained)
         if key not in self.memo:
             self.memo[key] = _or(bits for r, bits in self._readings(t).items()
                                  if all(_treated(sound, res, p, constrained) for sound, res in r))
         return self.memo[key]
 
-    def above(self, t: Fraction, p: int, gap: int) -> int:
+    def above(self, t: Ticks, p: int, gap: int) -> int:
         """The nodes whose every spelling sounding at *t* lies more than *gap* - 1 semitones above *p*."""
-        key: tuple = ("b", t, p, gap)
+        key: tuple = ("b", t.ticks, p, gap)
         if key not in self.memo:
             self.memo[key] = _or(bits for r, bits in self._readings(t).items() if all(
                 sound is None or all(q - p >= gap for q, _j in sound) for sound, _res in r))
         return self.memo[key]
 
-    def clean(self, t: Fraction, p: int) -> int:
+    def clean(self, t: Ticks, p: int) -> int:
         return self.above(t, p, 1)
 
-    def spaced(self, t: Fraction, p: int) -> int:
+    def spaced(self, t: Ticks, p: int) -> int:
         return self.above(t, p, _FOURTH)
 
 
@@ -94,10 +95,10 @@ def bar_bits(fr: Frame, u: int, nodes: list[Node], context: list) -> BarBits:
     bb = BarBits(fr, u, nodes, full=(1 << len(nodes)) - 1)
     worst: int = max((n.r7 for n in nodes), default=0)
     bb.le = [_or(1 << i for i, n in enumerate(nodes) if n.r7 <= v) for v in range(worst + 1)]
-    lo: Fraction = (fr.ep.start_bar - 1 + u) * fr.bar
-    hi: Fraction = lo + fr.bar
-    grid: list[Fraction] = [lo + j * fr.quaver for j in range(int(fr.bar / fr.quaver))]
-    bb.groups = {t: {} for t in grid}
+    lo: Ticks = (fr.ep.start_bar - 1 + u) * fr.bar
+    hi: Ticks = lo + fr.bar
+    grid: list[Ticks] = [lo + j * fr.quaver for j in range(fr.bar.ticks // fr.quaver.ticks)]
+    bb.groups = {t.ticks: {} for t in grid}
     cache: dict = {}
     for i, n in enumerate(nodes):
         for key in n.raised:
@@ -105,7 +106,7 @@ def bar_bits(fr: Frame, u: int, nodes: list[Node], context: list) -> BarBits:
         for key in n.naturals:
             bb.naturals[key] = bb.naturals.get(key, 0) | (1 << i)
         for t, r in readings(fr, n, grid, cache).items():
-            bb.groups[t][r] = bb.groups[t].get(r, 0) | (1 << i)
+            bb.groups[t.ticks][r] = bb.groups[t.ticks].get(r, 0) | (1 << i)
     for slot in fr.plan.harmonic_grid.slots:
         nat: int | None = minor_dominant_natural(slot)
         if nat is not None and fr.start <= slot.start < fr.end and lo <= slot.start < hi:

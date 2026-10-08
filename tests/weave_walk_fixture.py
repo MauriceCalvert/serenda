@@ -20,9 +20,11 @@ PROGRESSION: tuple[int, ...] = (1, 6, 4, 5)
 
 
 def walk_slots(progression: tuple[int, ...] = PROGRESSION) -> tuple[HarmonicSlot, ...]:
-    """Bar 1 on i, bar 2 on V, the episode's half bars on *progression*, bar 5 on i, bar 6 on V."""
+    """Bar 1 on i, bar 2 on V, the episode's half bars on *progression*, then one bar on i and one on V -- after the
+    episode's LAST half bar, whatever its length (a six-half-bar progression ends at bar 5, not bar 4)."""
+    end: Fraction = F(2) + F(len(progression), 2)
     spans = [(F(0), F(1), 1), (F(1), F(2), 5)] + [(F(2) + F(i, 2), F(2) + F(i + 1, 2), d)
-                                                  for i, d in enumerate(progression)] + [(F(4), F(5), 1), (F(5), F(6), 5)]
+                                                  for i, d in enumerate(progression)] + [(end, end + 1, 1), (end + 1, end + 2, 5)]
     out = []
     for s, e, d in spans:
         num, root, chord, raised = _TRIADS[d]

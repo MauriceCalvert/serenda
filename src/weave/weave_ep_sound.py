@@ -18,9 +18,8 @@ bare parts cannot let a resolution land on a new ninth or seventh).
 from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import replace
-from fractions import Fraction
-
 from common.domain import Note
+from common.ticks import Ticks
 from weave.weave_ep_nodes import Node
 from weave.weave_ep_spelling import EDGE, spellings
 from weave.weave_walk_frame import Frame
@@ -46,7 +45,7 @@ def untreated(fr: Frame, line: Sequence[Note], i: int, landing: bool) -> bool:
 
 def lines(fr: Frame, node: Node) -> list[list[Note]]:
     """The node's notes per run part, in onset order."""
-    return [sorted((n for n in node.notes if n.voice == v), key=lambda n: n.onset) for v in fr.run_parts]
+    return [sorted((n for n in node.notes if n.voice == v), key=lambda n: n.onset.ticks) for v in fr.run_parts]
 
 
 def resolves(fr: Frame, line: Sequence[Note], i: int) -> bool:
@@ -57,17 +56,19 @@ def resolves(fr: Frame, line: Sequence[Note], i: int) -> bool:
     return prev.pitch % 12 not in fr.slot(prev.onset).chord_pcs and 0 < abs(line[i].pitch - prev.pitch) <= _STEP_MAX  # lawcheck: L028 a pitch class
 
 
-def _line_readings(fr: Frame, line: list[Note], onsets: Sequence[Fraction], landing: bool) -> list[Part]:
+def _line_readings(fr: Frame, line: list[Note], onsets: Sequence[Ticks], landing: bool) -> list[Part]:
     """One part's readings at *onsets*: its sounding note's (pitch, judged) per spelling (or None), and in the
-    landing bar the resolutions struck in the quaver from each onset."""
-    starts: list[Fraction] = [n.onset for n in line]
+    landing bar the resolutions struck in the quaver from each onset. Bisected and compared on raw ticks."""
+    starts: list[int] = [n.onset.ticks for n in line]
+    quaver: int = fr.quaver.ticks
     out: list[Part] = []
     for t in onsets:
-        res: tuple[int, ...] = tuple(q for i, n in enumerate(line) if landing and t <= n.onset < t + fr.quaver
+        tt: int = t.ticks
+        res: tuple[int, ...] = tuple(q for i, n in enumerate(line) if landing and tt <= n.onset.ticks < tt + quaver
                                      and resolves(fr, line, i)
                                      for q in spellings(fr, n, i < EDGE or i >= len(line) - EDGE))
-        i: int = bisect_right(starts, t) - 1
-        if i < 0 or t >= line[i].onset + line[i].duration:
+        i: int = bisect_right(starts, tt) - 1
+        if i < 0 or tt >= line[i].onset.ticks + line[i].duration.ticks:
             out.append((None, res))
             continue
         chord: frozenset[int] = fr.slot(t).chord_pcs
@@ -77,7 +78,7 @@ def _line_readings(fr: Frame, line: list[Note], onsets: Sequence[Fraction], land
     return out
 
 
-def readings(fr: Frame, node: Node, onsets: Sequence[Fraction], cache: dict | None = None) -> dict[Fraction, Reading]:
+def readings(fr: Frame, node: Node, onsets: Sequence[Ticks], cache: dict | None = None) -> dict[Ticks, Reading]:
     """Per walk onset, per run part, the node's sounding note as each spelling, judged or not (module docstring).
     A part's readings move with its octave (pitch classes and step sizes alone are read), so *cache* keeps them per
     part line an octave apart once."""
@@ -85,7 +86,7 @@ def readings(fr: Frame, node: Node, onsets: Sequence[Fraction], cache: dict | No
     per_part: list[list] = []
     for line in lines(fr, node):
         base: int = (min(n.pitch for n in line) // _OCTAVE) * _OCTAVE if line else 0
-        key: tuple = (landing, tuple((n.pitch - base, n.onset, n.duration) for n in line))
+        key: tuple = (landing, tuple((n.pitch - base, n.onset.ticks, n.duration.ticks) for n in line))
         if cache is None or key not in cache:
             shifted = [replace(n, pitch=n.pitch - base) for n in line]
             got = _line_readings(fr, shifted, onsets, landing)

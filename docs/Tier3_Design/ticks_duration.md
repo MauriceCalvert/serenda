@@ -148,8 +148,30 @@ replaced the timeline's own `_position_ticks`. `metre.py` stays at its grandfath
 statements. Two more `isinstance(x, Fraction)` gates fell to a `Ticks` reaching them through the
 bar grid: `counterpoint.subject_endings` (the close values) and `planner.woven_plan_contract`
 (an unset test that would have read `Ticks(0)` as unset). Screen: the same four seeds, every
-output bit-identical. **Step 3: the walk's pass 0/1** (`weave_ep_uppers`,
-`weave_walk_faults`, `weave_ep_sets`, `weave_ep_walk`, `weave_walk_frame.slot`/`bar_in`,
-`grid_harmony.slot_at`): the `sorted` and `bisect` over onsets keyed on `.ticks`, the window
-arithmetic on raw ints. The analysis tree stays `Fraction` (it reads floats off the corpus and
-converts by `limit_denominator`, and its grids include the 23040 corpus lattice).
+output bit-identical.
+
+**Step 3 -- the walk's passes on raw ints (this commit).** The frame is on Ticks (`bar`, `half`,
+`beat`, `quaver`, `start`, `end`, `halves`, `free_at`), with `half_set` (the halves as ticks,
+derived in `__post_init__`) for the seat test; `Frame.slot` and `grid_harmony.slot_at` bisect
+`HarmonicGrid.start_ticks` / `end_ticks` (two int tuples derived on the grid) with `time_ticks`;
+`Frame.bar_index` is int arithmetic. The hot loops read `.ticks`: `weave_ep_feats.pitch_at` and
+`tail`, `weave_ep_sound.lines` and `_line_readings` (and the readings cache keyed on ticks),
+`weave_ep_bits` (the admit/above memo and the groups keyed on ticks), `weave_walk_faults._key`
+and the checker call's sort, `weave_walk_seat.pitch_of`'s memo, `weave_ep_sets.constrained` /
+`_content_bits` / `_leading`, `weave_ep_uppers.unary`, `weave_run_admit`. One more
+hash-order read fell: `weave_ep_episode` built its trace's costs summary by iterating the fault
+set, so the trace text could follow hash order; it reads the set in kind order now.
+**Measured on the walk alone** (`tools/fortspinnung/walk_run.py capture` with the current tree,
+then `dryrun` on the reverted and the patched tree, 2 workers, this machine): fugue4 C 1 seven
+episodes 42.3 s -> 30.4 s, sinfonia C 2 twelve episodes 96.0 s -> 58.3 s, every episode's status,
+notes digest and trace identical. The four-seed compose screen (the walk dark, as the genre yamls
+ship) is bit-identical too. Two pre-existing test defects the sweep surfaced were fixed in
+passing: the walk fixture's trailing slots overlapped a six-half-bar episode, and the
+chord-quality test built a grid of one slot twice.
+
+**Step 4 (next): the checker under the walk.** The walk-session profile already said it:
+`weave_walk_faults.added` is 97 of the 175 cumulative seconds, and it is `check_piece`
+(`piece_checker_final`, `_pitch_field`, `_proximity`, `_beat_octaves`, `_dissonance`,
+`_exposed_*`) comparing `Ticks` objects where step 1 gave only the timeline raw ints. The analysis
+tree stays `Fraction` (it reads floats off the corpus and converts by `limit_denominator`, and
+its grids include the 23040 corpus lattice).

@@ -34,16 +34,17 @@ _CHUNK: int = 256               # the forward's columns at a time (memory: three
 def unary(fr: Frame, node: Node, walk: Sequence[Note], context: Sequence[Note]) -> Packed | None:
     """*node*'s exact unary terms under the fixed *walk* and the planned *context* (module docstring), or None where
     the checker finds it adding a HARD fault."""
-    lo, hi = bar_span(fr, node.bar)
-    mine: list[Note] = [n for n in walk if lo <= n.onset < hi]
-    ctx: list[Note] = [n for n in list(walk) + list(context) if n.onset < hi and n.onset + n.duration > lo]
+    lo, hi = (t.ticks for t in bar_span(fr, node.bar))
+    mine: list[Note] = [n for n in walk if lo <= n.onset.ticks < hi]
+    ctx: list[Note] = [n for n in list(walk) + list(context) if n.onset.ticks < hi and n.onset.ticks + n.duration.ticks > lo]
     ctx += [n for n in fr.before if n not in ctx] if node.bar == 0 else []
     ctx += list(fr.after) if node.bar == fr.ep.bars - 1 else []
     faults = fr.reader.added(list(node.notes), ctx)
     if any_hard(faults):
         return None
-    seats: list[Note] = [n for n in mine if n.onset in fr.halves]
-    lows = [min((u.pitch for u in node.notes if u.onset <= s.onset < u.onset + u.duration), default=None) for s in seats]
+    seats: list[Note] = [n for n in mine if n.onset.ticks in fr.half_set]
+    lows = [min((u.pitch for u in node.notes if u.onset.ticks <= s.onset.ticks < u.onset.ticks + u.duration.ticks),
+                default=None) for s in seats]
     terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, list(node.notes)),
                              "prefs": sum(1 for s, low in zip(seats, lows) if low is not None and s.pitch > low - _FOURTH)}
     if node.spec is not None:

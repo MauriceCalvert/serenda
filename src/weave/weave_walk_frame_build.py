@@ -17,6 +17,8 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import FormalPlan, Note
+from common.ticks import Ticks
+from theory.metre import bar_length
 from weave.weave_complex import WeaveComplex
 from weave.weave_station_key import station_at_key
 from weave.weave_walk_faults import FaultReader
@@ -48,8 +50,8 @@ def frame_for(*, plan: FormalPlan, index: int, home: WeaveComplex, notes: list[N
     and *spans*, the interior cadences' (module docstring)."""
     ep = plan.episodes[index]
     cx: WeaveComplex = station_at_key(cx=home, key=ep.from_key)
-    bar = Fraction(cx.metre[0], cx.metre[1])
-    half, beat = bar / 2, Fraction(1, cx.metre[1])
+    bar: Ticks = bar_length(metre=cx.metre)
+    half, beat = bar / 2, Ticks(1, cx.metre[1])
     assert half == _QUAVERS_A_HALF * beat / 2, (
         f"episode bar {ep.start_bar}: the walk's figures fill a half bar of four quavers, the metre {cx.metre} does not")
     first_bar: Fraction = (ep.start_bar - 1) * bar
@@ -72,6 +74,5 @@ def frame_for(*, plan: FormalPlan, index: int, home: WeaveComplex, notes: list[N
                   slots=(), foundation=cx.parts.foundation, run_parts=runs, resting=resting, free_at=free_at,
                   last_pitch=last_pitch, aim=aims(after, cx.parts.order, end, beat), entering=entering,
                   before=tuple(n for n in prior if n.onset + n.duration > start - bar), after=tuple(after),
-                  reader=FaultReader(cx=cx, spans=spans),
-                  _starts=tuple(s.start for s in grid.slots))
+                  reader=FaultReader(cx=cx, spans=spans))
     return replace(frame, slots=tuple(frame.slot(t) for t in halves))
