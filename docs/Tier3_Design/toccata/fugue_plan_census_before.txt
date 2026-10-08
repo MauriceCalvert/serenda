@@ -1,0 +1,82 @@
+D: 11/40 refused
+    seed 2006: REFUSED areas [4, 4, 4, 4, 5] far area #2 (4 bars, opener 4); rejected {'the key areas cannot seat this walk': 43, 'a key area cannot hold its slice': 17, 'no ground block': 4}
+    seed 2009: REFUSED areas [4, 6, 7, 5] far area #2 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 56, 'no ground block': 8}
+    seed 2010: REFUSED areas [4, 4, 5, 3, 5, 5] far area #2 (5 bars, opener 4); rejected {'the key areas cannot seat this walk': 56, 'no ground block': 8}
+    seed 2011: REFUSED areas [4, 5, 7, 6] far area #2 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 60, 'no ground block': 4}
+    seed 2012: REFUSED areas [4, 4, 4, 4, 5] far area #2 (4 bars, opener 4); rejected {'a key area cannot hold its slice': 11, 'the key areas cannot seat this walk': 47, 'no ground block': 6}
+    seed 2024: REFUSED areas [4, 4, 5, 7, 6] far area #3 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 56, 'no ground block': 8}
+    seed 2025: REFUSED areas [4, 4, 5, 3, 5, 3] far area #2 (5 bars, opener 4); rejected {'the key areas cannot seat this walk': 49, 'no ground block': 6, 'a key area cannot hold its slice': 9}
+    seed 2026: REFUSED areas [4, 4, 4, 4, 6] far area #2 (4 bars, opener 4); rejected {'the key areas cannot seat this walk': 46, 'a key area cannot hold its slice': 17, 'no ground block': 1}
+    seed 2032: REFUSED areas [4, 4, 4, 6, 3] far area #2 (4 bars, opener 4); rejected {'a key area cannot hold its slice': 59, 'no ground block': 5}
+    seed 2034: REFUSED areas [4, 6, 5, 7, 8] far area #3 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 49, 'the key areas cannot seat this walk': 8, 'no ground block': 7}
+    seed 2035: REFUSED areas [4, 4, 5, 6, 4] far area #3 (6 bars, opener 4); rejected {'a key area cannot hold its slice': 10, 'the key areas cannot seat this walk': 49, 'no ground block': 5}
+    planned 2000: plans (35 body bars; areas [4, 5, 12, 5] far area #2 (12 bars, opener 4) draw 2)
+    planned 2001: plans (34 body bars; areas [4, 4, 5, 8, 4] far area #3 (8 bars, opener 4) draw 1)
+    planned 2002: plans (31 body bars; areas [4, 7, 8, 3] far area #2 (8 bars, opener 7) draw 2)
+    planned 2003: plans (32 body bars; areas [4, 6, 6, 7] far area #2 (6 bars, opener 4) draw 1)
+    planned 2004: plans (32 body bars; areas [4, 7, 6, 6] far area #2 (6 bars, opener 4) draw 1)
+    planned 2005: plans (36 body bars; areas [4, 4, 5, 9, 5] far area #2 (5 bars, opener 4) draw 22)
+    planned 2007: plans (34 body bars; areas [4, 4, 7, 7, 3] far area #3 (7 bars, opener 7) draw 4)
+    planned 2008: plans (36 body bars; areas [4, 4, 5, 8, 6] far area #3 (8 bars, opener 4) draw 2)
+    planned 2013: plans (33 body bars; areas [4, 4, 13, 3] far area #2 (13 bars, opener 4) draw 2)
+    planned 2014: plans (35 body bars; areas [4, 7, 8, 7] far area #2 (8 bars, opener 4) draw 3)
+    planned 2015: plans (39 body bars; areas [4, 7, 7, 6, 6] far area #2 (7 bars, opener 7) draw 6)
+    planned 2016: plans (33 body bars; areas [4, 6, 9, 5] far area #2 (9 bars, opener 4) draw 1)
+    planned 2017: plans (36 body bars; areas [4, 7, 10, 6] far area #2 (10 bars, opener 4) draw 1)
+    planned 2018: plans (32 body bars; areas [4, 7, 7, 5] far area #2 (7 bars, opener 7) draw 2)
+    planned 2019: plans (39 body bars; areas [4, 8, 11, 7] far area #2 (11 bars, opener 4) draw 2)
+    planned 2020: plans (32 body bars; areas [4, 4, 9, 6] far area #2 (9 bars, opener 4) draw 1)
+    planned 2021: plans (36 body bars; areas [4, 7, 12, 4] far area #2 (12 bars, opener 4) draw 2)
+    planned 2022: plans (36 body bars; areas [4, 5, 10, 8] far area #2 (10 bars, opener 4) draw 1)
+    planned 2023: plans (30 body bars; areas [4, 3, 11, 3] far area #2 (11 bars, opener 7) draw 2)
+    planned 2027: plans (31 body bars; areas [4, 3, 10, 5] far area #2 (10 bars, opener 4) draw 1)
+    planned 2028: plans (32 body bars; areas [4, 4, 3, 5, 7] far area #3 (5 bars, opener 4) draw 5)
+    planned 2029: plans (33 body bars; areas [4, 6, 11, 3] far area #2 (11 bars, opener 4) draw 1)
+    planned 2030: plans (40 body bars; areas [4, 10, 13, 4] far area #2 (13 bars, opener 4) draw 2)
+    planned 2031: plans (37 body bars; areas [4, 9, 9, 6] far area #2 (9 bars, opener 7) draw 1)
+    planned 2033: plans (37 body bars; areas [4, 5, 12, 7] far area #2 (12 bars, opener 4) draw 4)
+    planned 2036: plans (39 body bars; areas [4, 4, 5, 7, 4, 6] far area #2 (5 bars, opener 4) draw 1)
+    planned 2037: plans (39 body bars; areas [4, 4, 6, 11, 5] far area #3 (11 bars, opener 4) draw 39)
+    planned 2038: plans (40 body bars; areas [4, 8, 14, 5] far area #2 (14 bars, opener 4) draw 1)
+    planned 2039: plans (39 body bars; areas [4, 6, 7, 7, 6] far area #2 (7 bars, opener 7) draw 1)
+Dm: 8/40 refused
+    seed 2006: REFUSED areas [4, 4, 7, 6] far area #2 (7 bars, opener 5); rejected {'a key area cannot hold its slice': 60, 'no ground block': 4}
+    seed 2009: REFUSED areas [4, 6, 7, 5] far area #2 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 56, 'no ground block': 8}
+    seed 2011: REFUSED areas [4, 4, 3, 6, 5] far area #3 (6 bars, opener 4); rejected {'the key areas cannot seat this walk': 46, 'a key area cannot hold its slice': 14, 'no ground block': 4}
+    seed 2012: REFUSED areas [4, 4, 3, 7, 3] far area #3 (7 bars, opener 7); rejected {'a key area cannot hold its slice': 11, 'the key areas cannot seat this walk': 47, 'no ground block': 6}
+    seed 2024: REFUSED areas [4, 4, 5, 7, 6] far area #3 (7 bars, opener 4); rejected {'a key area cannot hold its slice': 56, 'no ground block': 8}
+    seed 2026: REFUSED areas [4, 4, 4, 4, 6] far area #3 (4 bars, opener 4); rejected {'a key area cannot hold its slice': 62, 'the key areas cannot seat this walk': 1, 'no ground block': 1}
+    seed 2032: REFUSED areas [4, 4, 4, 6, 3] far area #3 (6 bars, opener 4); rejected {'the key areas cannot seat this walk': 48, 'a key area cannot hold its slice': 11, 'no ground block': 5}
+    seed 2035: REFUSED areas [4, 4, 5, 6, 4] far area #2 (5 bars, opener 4); rejected {'a key area cannot hold its slice': 59, 'no ground block': 5}
+    planned 2000: plans (35 body bars; areas [4, 5, 12, 5] far area #2 (12 bars, opener 4) draw 2)
+    planned 2001: plans (34 body bars; areas [4, 4, 5, 8, 4] far area #3 (8 bars, opener 4) draw 1)
+    planned 2002: plans (31 body bars; areas [4, 7, 8, 3] far area #2 (8 bars, opener 4) draw 7)
+    planned 2003: plans (32 body bars; areas [4, 6, 6, 7] far area #2 (6 bars, opener 4) draw 1)
+    planned 2004: plans (32 body bars; areas [4, 7, 6, 6] far area #2 (6 bars, opener 4) draw 1)
+    planned 2005: plans (36 body bars; areas [4, 4, 5, 9, 5] far area #3 (9 bars, opener 4) draw 1)
+    planned 2007: plans (34 body bars; areas [4, 4, 8, 6, 3] far area #2 (8 bars, opener 4) draw 4)
+    planned 2008: plans (36 body bars; areas [4, 4, 5, 8, 6] far area #3 (8 bars, opener 4) draw 2)
+    planned 2010: plans (35 body bars; areas [4, 5, 3, 9, 5] far area #3 (9 bars, opener 5) draw 7)
+    planned 2013: plans (33 body bars; areas [4, 4, 13, 3] far area #2 (13 bars, opener 4) draw 2)
+    planned 2014: plans (35 body bars; areas [4, 7, 8, 7] far area #2 (8 bars, opener 4) draw 3)
+    planned 2015: plans (39 body bars; areas [4, 7, 3, 10, 6] far area #3 (10 bars, opener 4) draw 1)
+    planned 2016: plans (33 body bars; areas [4, 6, 9, 5] far area #2 (9 bars, opener 4) draw 1)
+    planned 2017: plans (36 body bars; areas [4, 7, 10, 6] far area #2 (10 bars, opener 4) draw 1)
+    planned 2018: plans (32 body bars; areas [4, 7, 6, 6] far area #2 (6 bars, opener 4) draw 2)
+    planned 2019: plans (39 body bars; areas [4, 8, 11, 7] far area #2 (11 bars, opener 5) draw 2)
+    planned 2020: plans (32 body bars; areas [4, 4, 9, 6] far area #2 (9 bars, opener 4) draw 1)
+    planned 2021: plans (36 body bars; areas [4, 4, 8, 5, 6] far area #3 (5 bars, opener 4) draw 1)
+    planned 2022: plans (36 body bars; areas [4, 5, 10, 8] far area #2 (10 bars, opener 4) draw 1)
+    planned 2023: plans (30 body bars; areas [4, 3, 11, 3] far area #2 (11 bars, opener 4) draw 2)
+    planned 2025: plans (33 body bars; areas [4, 4, 7, 4, 5] far area #3 (4 bars, opener 4) draw 1)
+    planned 2027: plans (31 body bars; areas [4, 3, 10, 5] far area #2 (10 bars, opener 5) draw 1)
+    planned 2028: plans (32 body bars; areas [4, 4, 4, 4, 7] far area #2 (4 bars, opener 4) draw 5)
+    planned 2029: plans (33 body bars; areas [4, 6, 11, 3] far area #2 (11 bars, opener 4) draw 1)
+    planned 2030: plans (40 body bars; areas [4, 10, 13, 4] far area #2 (13 bars, opener 4) draw 2)
+    planned 2031: plans (37 body bars; areas [4, 6, 5, 8, 5] far area #3 (8 bars, opener 4) draw 2)
+    planned 2033: plans (37 body bars; areas [4, 5, 12, 7] far area #2 (12 bars, opener 4) draw 4)
+    planned 2034: plans (39 body bars; areas [4, 9, 10, 7] far area #2 (10 bars, opener 4) draw 1)
+    planned 2036: plans (39 body bars; areas [4, 4, 7, 11, 4] far area #3 (11 bars, opener 5) draw 1)
+    planned 2037: plans (39 body bars; areas [4, 6, 12, 8] far area #2 (12 bars, opener 4) draw 2)
+    planned 2038: plans (40 body bars; areas [4, 4, 10, 6, 7] far area #3 (6 bars, opener 4) draw 2)
+    planned 2039: plans (39 body bars; areas [4, 6, 7, 7, 6] far area #3 (7 bars, opener 4) draw 17)

@@ -298,9 +298,11 @@ Don't show changes, make them.
   generator's search, never a veto, filter or assert. A rule added for a fault a listener named is a cost too, unless
   it is an ERROR kind, playability, or an explicit operator ruling. Veto-or-cost is read from the checker's own
   severity, never from a per-module list.
-- **A search that runs out of budget returns its best-ranked result**, its costs traced; a checker ERROR is never
-  accepted. *"Fallbacks are illegal"* (2026-10-05) governs a substitute construction (the march backstop), not a
-  ranked search's best.
+- **A search never completes GREEDILY past a budget** (operator 2026-10-08: *"greedy is a fallback, which is illegal
+  ... remove greedy completion"*). A dead end is root-caused and fixed where it arises -- a cut that drops a hard-legal
+  choice, a rule that refuses legal music (toccata_implement.md S4f.2: 20,000 choices and 11 minutes for a dead end two
+  such cuts made). A search may return the best COMPLETE result it found, its costs traced, never one with a checker
+  ERROR. *"Fallbacks are illegal"* (2026-10-05) governs a substitute construction too (the march backstop).
 - **Fix causes, not instances.** A change is judged by composing a FEW seeds at once and grouping their faults by
   cause: one fix per cause that recurs across seeds, or per BLOCKER. A FLAW on one seed is logged and left.
 

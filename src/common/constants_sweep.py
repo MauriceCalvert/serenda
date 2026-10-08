@@ -22,10 +22,12 @@ FIGURE_FAMILY_SEQUENCE: str = "sequence"
 # The sectional Form's IDIOMS (toccata.md S6q.2; `data/taxonomy/legality.yaml` `forms: sectional`): which process
 # the Adagio BODY after the opening is built by -- the CHORDAL body (S6h-S6n), the SEQUENCE (S6q), or IMITATION
 # (toccata_implement.md S4e: the body is the suite's NEXT movement, an imitative slow section, and the toccata's own
-# body shrinks to the home tonic before its approach). The brief's `idiom` carries it (the taxonomy's own surface axis,
-# axes.md), pinned by the genre file, a suite movement or `--idiom`.
+# body shrinks to the home tonic before its approach), or the ARIOSO (toccata_implement.md S4f: the chordal body
+# carrying ONE sigh, ornamented in 32nds, its key arrivals struck with the bass in octaves). The brief's `idiom`
+# carries it (the taxonomy's own surface axis, axes.md), pinned by the genre file, a suite movement or `--idiom`.
 SECTIONAL_IDIOM_CHORDAL: str = "chordal"
 SECTIONAL_IDIOM_SEQUENCE: str = "sequence"
 SECTIONAL_IDIOM_IMITATION: str = "imitation"
+SECTIONAL_IDIOM_ARIOSO: str = "arioso"
 SECTIONAL_IDIOMS: frozenset[str] = frozenset({SECTIONAL_IDIOM_CHORDAL, SECTIONAL_IDIOM_SEQUENCE,
-                                              SECTIONAL_IDIOM_IMITATION})
+                                              SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_ARIOSO})

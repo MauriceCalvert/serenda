@@ -17,7 +17,7 @@ from types import SimpleNamespace
 import pytest
 
 from assembly.opening_cell import opening_cell
-from assembly.suite_composer import _parse_movement
+from assembly.suite_plan import _parse_movement
 from brief.brief_resolver_episode import resolve_development_keys, resolve_opening_cell
 from composition_model.sectional_body import APPROACH_BARS, BodyArea, tonic_area
 from imitative.imitative_journey import draw_route, invention_dwell

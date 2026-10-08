@@ -53,6 +53,8 @@ techniques:
     justification: >-
       A cantabile lyric surface. Declared `idiom: arioso` by 3 genres before the roster cull, so
       cross-genre by the criterion; the idiom itself was retired 2026-09-15 (#0375), while the
-      surface modules stay. Not a genre-file stem today, so the `arioso_*` modules #0281 examined and
-      cleared are not candidates anyway; listed to keep them legal if `arioso` ever gains a
-      genre file, and as the record that they were classified, not missed.
+      surface modules stay, and restored 2026-10-08 as an idiom of the sectional Form (the toccata's
+      body as one sigh: planner.arioso_plan, planner.arioso_struck; toccata_implement.md S4f) -- a
+      technique any sectional genre may take. Not a genre-file stem today, so the `arioso_*` modules
+      are not candidates anyway; listed to keep them legal if `arioso` ever gains a genre file, and
+      as the record that they were classified, not missed.

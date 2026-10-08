@@ -72,8 +72,12 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
     """Each part's choices at strike *k* with *walker* walking: (head, resolution where it suspends)."""
     out: list[list[tuple[int, int | None]]] = []
     for i in range(len(r.parts)):
+        # A part whose last note is a dissonance is offered the heads that resolve it, wherever they lie (S4f.2).
+        toward: int | None = (held_from[i][0] if held_from and k and dissonant(pitch=held_from[i][0],
+                                                                               slot=r.slots[k - 1]) else None)
         plain: list[tuple[int, int | None]] = [
-            (p, None) for p in options(r, k=k, i=i) if _resolves(r, k=k, i=i, head=p, held_from=held_from)
+            (p, None) for p in options(r, k=k, i=i, toward=toward) if _resolves(r, k=k, i=i, head=p,
+                                                                                held_from=held_from)
             and (i != walker or r.walkable(k=k, i=i, head=p))]
         held: int | None = None if not held_from or not free(r, k=k, i=i, walker=walker) else suspension_option(
             r, k=k, prev=held_from[i][0], prev_len=held_from[i][1])

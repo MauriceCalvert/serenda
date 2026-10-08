@@ -54,7 +54,8 @@ def seat_close(*, cadences: list[CadenceSpec], figurations: list[FigurationSpec]
     # support's alone floored the close above the line and pushed its bass into the right hand).
     lower: int = section_parts(scoring=scoring).foundation
     basses: list[int] = [s.bass for f in figurations if f.support is not None for s in f.support.strikes] + [
-        m for f in figurations if f.chordal is not None for _o, _d, m in f.chordal.lines[lower]] + [
+        m for f in figurations if f.chordal is not None
+        for _o, _d, m in f.chordal.lines[lower] + f.chordal.struck.get(lower, ())] + [
         m for f in figurations if f.sequence is not None for _o, _d, m in f.sequence.lines[lower]]
     sweep = next(f for f in figurations if f.sweep is not None)
     floor: int = min(basses + [planned_band(plan=sweep.sweep, scoring=scoring)[0]])

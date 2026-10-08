@@ -1004,6 +1004,454 @@ differ, THIS RULES.**
   inner parts start from; the one-bar body leaves them where no step path reaches. A wall of the struck-support search on
   this seed, at the first attempt: recorded, not retried (no second compose); E012's second minor work is owed.
 
+## 4f. The ARIOSO: a slow section of one sigh, with 32nds and struck chords (2026-10-08; his "yes, do the arioso")
+
+**His ear on `_imitative`** (2026-10-08), as three questions:
+- *"which bach toccatas have a slow section after the solo intro?"* Two of seven, read off the study
+  (`study_2026-10-08/`): **910** (run b1-18, then the chordal arioso b19-40) and **915** (run b1-8, then an adagio of
+  rolled chords and trills over pedals b9-21). 913 puts 8 bars of chords over a pedal between them (b7-14, then slow
+  suspensions b15-32). 911, 912 and 914 put a fast section first, and 916 has no solo opening. In neither 910 nor 915
+  is the slow section imitative: our FREE -> FUGATO -> FUGUE chain (S4e) has no model, and the only imitative Adagio
+  (911's) follows a fast section.
+- *"bach uses 1/32 to add rhythmic variety, we have none"*. Ours write 32nds in the sweep alone (bars 1-3 or 1-4) and
+  none after: not in the toccata's later bars, the slow section or the fugue. Bach's live mostly in his slow sections.
+- *"i hear no struck chords"*. Each of ours strikes one bar of chords (two half-note chords: C b8, D b9, Gm b8); the
+  rest is a runner over moving inner parts.
+
+Then *"yes, do the arioso. for auditions, just one major and one minor piece, each with a different seed"*, and
+*"different seeds should produce toccatas with different structures"* (S4g, the next stage).
+
+**The study** (`tools/toccata_arioso_study.py`, over 6p.1 rule 4's chordal ariosos, and `--span` for others; `--note`
+reads ours):
+
+| span | bars with a 32nd figure | parts on beat 1 / 3 | widest stack a bar |
+|---|---|---|---|
+| 910/1 b19-40, arioso | 14/22 | 2.59 / 2.73 | 3-4 |
+| 913/1 b15-32, trilled suspensions | 13/18 | 2.44 / 2.61 | 2-4 |
+| 916/2 b1-21, arioso and chain | 3/21 | 2.62 / 2.62 | 2-5 |
+| **pooled** | **30/61 (0.49)** | | |
+| 910/1 b1-18, 911/1 b1-11, 913/1 b1-14, 915/1 b1-16 (openings) | 5/18, 10/11, 3/14, 13/16 | 1.2-2.9 | 1-3, then **5** at 911 b6 and b8, 913 b8, 915 b5 (rolled) |
+| 911/1 b30-33, 913/3 b1-3 (joins) | 4/4, 1/3 | 1.3-1.8 | **5** (911 b30), **6** (913/3 b1) |
+| ours, C/1000 and Gm/1005 `_imitative` b1-12 | 3/12 (the sweep) | 3.1 / 2.4-2.7 | 1, then 4 every bar |
+
+Rules, n/n:
+1. **The 32nds are ornaments on the sigh** (3/3 ariosos): a written trill on the dissonant or arrival note
+   (910 b23, b26: `F#4/32 E#4/64 ...` onto the held E#; 913/1 every half bar: `A#4/8` trilled, resolving to `G#4/16`),
+   a 32nd mordent (910 b22 `F#4/32 F4/32 F#4/4`), short slides and runs in the bass (910 b21, b24). In about half the
+   bars (0.14-0.72; pooled 0.49), mostly in the top (910: 62 of 93 such notes). Bach's trills are 64ths; ours stop at
+   the 32nd (his ruling, S6k.5).
+2. **A struck chord is a STACK at a join, not more parts on every beat.** Inside an arioso Bach strikes 3-4 notes,
+   2-3 parts a beat (ours already strike 4). What he strikes thick, 5-6 notes, is where a section begins or a run
+   lands (913/3 b1, 911 b30, 913 b8, 915 b5), and the bass is struck in octaves (913/1 b9-11 `D3+D2`). Ours never
+   stack 5.
+3. **One sigh, its rhythm renewed** (6p.1 rules 1 and 4; 6k.1): 910's repeated note falling a semitone sounds in every
+   bar while the arioso changes its surface rate 14 times in 15 stretches. The sigh is the constant; the speed is not.
+
+**What the engine has** (the code map, this session): the `chordal` idiom's body is a chain of IDEAS (`idea_plan`),
+each a KIND at its own speed whose half bars play Bach's mined CELLS (`t2.yaml` `cells`) under a rhythmic DEVICE
+(`rhythm_devices`), realised by the chordal search one strike a half bar. Its vocabulary holds **12 sigh cells at the
+eighth** (the top's last step a fall of one or two semitones), one of them 910/1's own (`0 1/4 3/8`, steps `0 0 -1`: a
+note repeated, then a semitone down). No ornament is written anywhere in the chordal path (the cadence's trill is a
+sign, realised in the `.mid` only). A beat-clock body is the wall S6n.4 recorded (half-bar cells, strikes and
+suspensions throughout).
+
+**The design** (an idiom of the sectional Form, beside `chordal`, `sequence` and `imitation`, none of which changes):
+1. **`arioso`, restored as an idiom.** It was retired with no consumer (#0375, `vector_resolver._RETIRED_IDIOMS`); the
+   sectional Form is its consumer now (`VALID_IDIOMS`, `SECTIONAL_IDIOMS`, `legality.yaml`). The periodic Form's old
+   arioso engine stays deleted. Its body is the CHORDAL plan (the key areas, strikes, bass, search, suspensions and the
+   approach as the `chordal` idiom's), with its ideas planned by `planner.arioso_plan` in place of `idea_plan`'s chain.
+2. **One sigh** (`arioso_plan`, its own salt): one SIGH cell drawn by Bach's counts, played through the whole body. The
+   body is cut into STRETCHES of 1-2 bars (6k.1 rule 2), never across a key area's seam. Each stretch is an `Idea` of
+   the sigh under its own DEVICE (`rhythm_devices`), never the previous stretch's: the rate renews, the sigh stays
+   (rule 3). Inside a stretch the development cycle is `idea_plan`'s (the cell; its ANSWER, the sigh in the bass; the
+   inverted answer), the variant being the sigh itself; the stretch's last half bar fragments, or broadens.
+3. **Its ornaments** (`planner.ornament_devices`, new): a stretch is ORNAMENTED at Bach's pooled share (rule 1: 30 of
+   61 bars), drawn per stretch. In an ornamented stretch every half bar's top takes a TRILL or a TURN (one drawn for
+   the stretch) on its longest note of an eighth or more that moves on by a step (Bach's appoggiatura, trilled, then
+   resolved):
+   - TRILL: the note held, then its last eighth as four 32nds, upper neighbour first (`+1 -1 +1 -1` scale steps);
+   - TURN: the note held, then upper neighbour, note, lower neighbour, note in 32nds.
+   The note's hold is its length less an eighth, so every value is legal (`0, 1/16, 1/8, 1/4, 3/8`): no 3/32, no
+   5/32, no 64th. A half bar with no such note keeps the sigh plain.
+4. **Yield.** Where the ornamented or re-timed sigh cannot be played over its slot (`chordal_figure.playable_top`), the
+   half bar plays the PLAIN sigh, and then the held chord, never another cell: one idea.
+5. **Struck arrivals** (`planner.arioso_struck`, new; rule 2): at the arioso's first strike, where the opening's runner
+   lands, and at each key area's first strike, the bass part strikes its note in OCTAVES (the root an octave below,
+   inside its hand's compass and holdable with what sounds; else not doubled, traced): five notes struck at the join.
+   Carried on `ChordalPlan.struck` (a part's extra notes at an onset) and emitted with the bass by `realize_chordal`.
+6. **The work: `toccata_arioso_fugue`** (`suites.yaml`): the toccata with idiom `arioso`, then the fugue as in
+   `toccata_fugue` (910's and 915's chain: run, arioso, fugue). `toccata_fugue` and `toccata_imitation_fugue` stand.
+
+**What this does not address (named, not hidden):**
+- a chord a BEAT (910's, 913/1's): the arioso keeps the half-bar strike, the wall S6n.4 recorded (913/3B and 916/2
+  change their chords a half bar);
+- FAR keys (910's C#, F#, G#m, B, E): the arioso takes the drawn row's own areas (S6h.3), the near ones;
+- the sigh passing to an INNER part (913/1's tenor, 910's alto): the cycle moves it between the top and the bass only;
+- a half close into the fugue (the toccata movement closes on the tonic, S4e);
+- the work's structure drawn per seed: S4g, next;
+- the fast non-fugal section, free runs into the fugue, ritornello (S4e's list), and Dm/1002's refusal (S4e).
+
+**The critique (one round, one critic, build and music): 1 FATAL, 5 MAJOR, 5 MINOR, folded; where it and the above
+differ, THIS RULES.** The critic ran the pure plan for both seeds (read-only) before any compose.
+- **F1 (not one sigh; the 32nd prediction fails on both seeds).** The "last step falls" filter admitted 12 cells,
+  mostly 911/1's arpeggios: C/1000 drew `0 7 5 -2` (a fifth, a fourth, then a step down), whose bass leap kept its
+  answer in place (`answered`), whose CROSSED and DISPLACED devices dropped the fall past the half bar, and whose last
+  half bar fragmented the fall away: 0 of 16 bars with a 32nd. *Fold:*
+  - the sigh by its SHAPE (`arioso_plan.sighs`): at the eighth, the top never leaping past a major third, its last
+    step a fall of 1-2 semitones from a note of an eighth or more. Five cells pass, each a Bach arioso idea (910/1's
+    `0 0 -1`; 916/2's third up and steps down, twice; two of 911/1's stepwise falls), and every one's answer moves it
+    to the bass;
+  - only devices that KEEP every attack of the sigh and of its answer (PLAIN, DOTTED, LOMBARD on these five);
+  - no fragment: every half bar plays the whole sigh (Bach sighs in every bar); BROADENED, where drawn, re-times the
+    stretch's last half bar alone;
+  - the sigh's CARRIER per stretch, the top and the bass in turn (913/3: the motif changes part every bar or two), so
+    the answer is the bass's stretch, never a half bar's flicker;
+  - the ornament on the carrier's line, the bass included (915/1 b20, 913/1's tenor, 910/1 b21 and b24), on the
+    LATEST note that can carry it.
+- **M2 (pitch faults in the ornament).** (a) Unheld, on a note reached by a step down, the trill's first 32nd struck
+  the note before again (S6l.6's stammer): such a note never carries one. (b) A raised natural beside its neighbour
+  made an augmented second (F-G#-F over V in minor), which the checker does not read: `ornament_devices.clean` refuses,
+  over the slot and from every chord-tone head, a line moving into or out of a 32nd by three semitones; the half bar
+  yields to its cell unornamented. *And* (minor 2) the ornament follows the note: a TRILL where it falls on, a TURN
+  where it rises.
+- **M3 (no process: the dirge risk).** S6p.1 rule 2 names sequence and imitation; the critic asks for a sequenced
+  model. *Answered from the corpus, not folded:* 910/1's arioso is neither (R1: *"No theme is imitated. The progression
+  is continuous ... sigh figures pass between parts. About 100% one texture"*), and 913/3B's is a motif passed part
+  to part over struck long-short chords; ours is that process -- one sigh passing between the top and the bass over
+  the walked progression. The risk is his: a slow body heard alone as "nice dirges but poor toccatas" (S6j.6) now sits
+  between a free opening and a fugue, as Bach's do. *Folded:* the discriminating measures below.
+- **M4 (the struck octave).** Its duration is the bass note's own (`voice_line._chord_head` asserts equal lengths in
+  one voice's chord; `ChordalPlan` asserts it too); every body holds it over its whole length; the close's floor reads
+  it (`sectional_close`).
+- **M5 (struck arrivals misread rule 2).** Bach's thick chords are at JOINS, not at every key area. *Fold:* the
+  arioso's FIRST strike only, where the opening's runner lands (`sectional_arioso.arioso_entry`).
+- **M6 (the prediction's counts).** `body_areas` gives C/1000 (913/3) Am b8 (4 bars), Dm b12 (3), C b15 (2), F b17
+  (2), C b19 (7), and Gm/1005 (916/2) B-flat b8 (5), Gm b13 (13): both 18 bars, so the arioso is 16 bars, b8-23, the
+  approach b24-25. *Fold:* the prediction below, with the plan's own counts.
+- **Minor, folded:** the inverted answer and the variant are gone with the stretch's own cycle (minor 1); stale
+  texts after the restore (`technique_names.yaml`, `legality.yaml`'s periodic note, `vector_resolver_idiom_test`'s
+  "seven"); the arioso's module split (`composition_model/sectional_arioso.py`) keeps `sectional_chordal` under M008.
+  **Not folded, named:** a bass sigh `plan_bass` cannot play holds its root, counted in the trace's "the bass held its
+  line" (minor 3); 32nds in the fugue and the approach, and the arioso's sigh as the fugue's material (6p.1 rule 6),
+  are not this stage's (minor 5).
+
+**Prediction, revised** (`output\toccata\arioso`, `--occasion toccata_arioso_fugue`, C/1000 fugue seed 1000 and
+Gm/1005 fugue seed 1005, composed at once; the references are the `_body` set's toccata opening and fugue, the same
+seeds):
+- **The toccata movement:** sweep and opening bars 1-7; the ARIOSO b8-23 (16 bars); the approach b24-25; the close.
+- **The plan, as computed** (`plan_arioso`, the pure function):
+  - C/1000: the sigh 911/1 `0 1/8 1/4 3/8` steps `0 -2 -1 -2` (a falling scale in eighths); 12 stretches, the carrier
+    top/bass in turn, devices LOMBARD DOTTED LOMBARD PLAIN LOMBARD PLAIN DOTTED PLAIN DOTTED PLAIN LOMBARD DOTTED;
+    ornamented half bars 12/32, bars with a 32nd 6/16 (b12, 13, 15, 17, 18, 21) before any yield;
+  - Gm/1005: the sigh 916/2 `1/8 1/4 3/8` steps `3 -1 -2` (a third up, steps down); 11 stretches; ornamented half
+    bars 18/32, bars with a 32nd 9/16 (b10, 11, 15-20, 23) before any yield.
+- **On the notes** (`toccata_arioso_study --note --bars 8-23`): bars with a 32nd figure C 0.25-0.40, Gm 0.40-0.60
+  (yields only lower them; Bach 0.14-0.72); every 32nd group four notes on the 32nd grid, no 64th, no 3/32.
+- **Struck:** the widest stack 5 at bar 8 (the entry) on both, or the trace names why not; 4 at most elsewhere in the
+  arioso.
+- **The process, discriminating:** a falling step (1-2 semitones) in the top or the bass in every arioso bar but a held
+  one; the sigh's carrier changing every 1-2 bars (trace).
+- **The fugue:** `_body`'s for both (no slow fugato takes its subject now): C/1000's subject `prize_C_1499_202`, as
+  S4e records; Gm/1005's its first-ranked, not S4e's substitute `prize_Am_1548_215`. (The delivered `_body` files are
+  no longer in `d:\downloads\serenda\`, so the check is by the subject drawn, not a byte compare.)
+- **Errors 0.** Warnings: the chordal body's costs (parallels, unisons, crossings), about as many as S6k-S6n's.
+- **Must NOT appear:** another cell than the sigh (roles cell/answer, yielded to the sigh, or held); an ornament with an
+  augmented second or a re-struck first note; a hand-reach failure; a refusal.
+- **Hard stops:** a refusal, a surprise, a second compose.
+
+**Composed once** (`output\toccata\arioso`, the two at once, 8 min in all; not rendered).
+
+| | C/1000 (913/3 row, sigh 911/1 `0 -2 -1 -2`) | Gm/1005 (916/2 row, sigh 916/2 `3 -1 -2`) |
+|---|---|---|
+| errors / warnings (whole work) | 0 / 85 (11 in the arioso) | 0 |
+| bars with a 32nd (b8-23) | **6/16 (0.38)**, the planned bars | **7/16 (0.44)** |
+| struck entry | **5 notes** at b8 (F#2 + F#1) | not struck: the hands cannot hold the octave (traced) |
+| half bars held / bass held its line | 0 / 0 | **6 / 14** |
+| the chordal search | within budget, 7 s | **greedy from strike 1**, 6 min 50 s |
+| the fugue's subject | `prize_C_1499_202`, as predicted | `prize_Am_1531_334` after four weave substitutes (not checkable against `_body`) |
+
+- **C/1000 is as predicted:** one sigh (a falling scale in eighths) every half bar, in the top or the bass by stretch,
+  under Lombard, dotted and plain rhythms, its 32nd trills opening the bass statements (b12-18) and on the top (b21),
+  the other parts holding half-note chords. One inherited fault seen: b11's falling scale sounds G#5-F5, an augmented
+  second in eighths, the chordal path's raised naturals (`sounding`), not this stage's.
+- **Gm/1005 is a SURPRISE, and the stage stops here** (`way_of_working.md`): its BASS-carried stretches did not sound.
+  916/2's sigh rises a third and falls back to its first note, so in the bass it ends on its own root, never leading
+  to the next strike's (`chordal_bass._lands`): the bass held its root at 14 of 32 strikes. In those half bars the top
+  plays Bach's bass line (a held note, then a semitone up), which no chord tone resolves (`chordal_why`: "resolvable
+  0"): 6 half bars fell back to the held chord, and the search spent its whole budget at its first strike. The critic
+  named this case a minor (minor 3); on this seed it is the main fault.
+- **What the goal requires that the design did not address:** the sigh's CARRIER must be one whose line can be played
+  there. A sigh goes to the bass only where it lands as a bass line (into the next root), and the top's line in a bass
+  stretch must resolve; otherwise the stretch keeps the sigh in the top. That is decided per stretch over its slots,
+  at plan time, by the same tests the bass and the top are realised by.
+
+**His ear** (2026-10-08, on `toccata_arioso_fugue_{C_1000,Gm_1005}_arioso`): *"both are quite good. fix the bass
+carrier, then do S4g"*.
+
+### 4f.1 The bass carrier (his "fix the bass carrier")
+
+**The fix** (`composition_model.sectional_arioso`): a stretch drawn for the bass keeps the sigh there only where EVERY
+half bar plays so -- the bass by `chordal_bass.bass_plays` (the test `plan_bass` realises it by, now one function both
+call: an octave of the strike's root from which the line stays in range, holds no wrong note and lands), the top's
+line there by `playable_top` and `clean`. Otherwise the stretch carries the sigh in the TOP, traced `(drawn bass)`.
+`plan_bass` is refactored onto the shared test, its behaviour unchanged.
+
+**Prediction** (`output\toccata\arioso2`, the same two, at once; BEFORE `output\toccata\arioso`):
+- **C/1000 byte-identical** (toccata and fugue): its bass stretches all played (the bass held its line at 0).
+- **Gm/1005:** the opening (b1-7) byte-identical; in the arioso every stretch whose bass failed now carries the top;
+  the bass held its line at 3 strikes or fewer (Bach's own bass figure in a top stretch may still hold), held half
+  bars 2 or fewer, the search within its budget (no `greedy from strike 1`) and its toccata composed in about a
+  minute; bars with a 32nd 0.35-0.65; the fugue byte-identical to `arioso`'s (the opening, so its cell, unchanged).
+- **Errors 0.** Hard stops: a surprise, a refusal, a second compose.
+
+**Composed** (`output\toccata\arioso2`): C/1000 byte-identical, as predicted, in 15 s. Gm/1005: the three failing
+bass stretches carried the top (traced `(drawn bass)`), held half bars 6 -> 1; but the bass held its line at 19
+strikes (predicted 3 or fewer: Bach's bass figure under a top sigh fails to land too), and the search went greedy from
+strike 1 again, 11 minutes (he stopped it). A surprise: the stage stops, and S4f.2 finds why.
+
+### 4f.2 Why nothing fitted, and the search without greedy (his "root cause why nothing playable fits", "remove greedy completion")
+
+**Measured** (the search instrumented, a budget of 100 for the diagnosis alone): Gm/1005's two dead strikes are the
+two half bars of b13, the bass-carried stretch.
+- **Strike 11 (b13, beat 1), over ii° (A C E-flat) on a low A2:** all six ranked choices failed the HANDS -- each put
+  the alto and tenor on C4 and E-flat4 and the top at E-flat5 or above, wider than either hand over A2. Playable
+  voicings existed further down the ranking (top E-flat5, alto E-flat4, tenor A3: A2-A3 and E-flat4-E-flat5), never
+  priced: the ranking (cost, motion, homes) is blind to reach, and the cut to `BRANCH` came before the hard check.
+- **Strike 12 (b13, beat 3), over V (D F# A) into i:** NO head set. The bass stretch hands Bach's bass figure (hold,
+  then up a semitone) to the top, so strike 11's top rose A4 -> B-flat4, a dissonance; strike 12's top must start a
+  step from it (`_resolves`): A4 alone. A4's own figure rises to B-flat4 again, over V a dissonance -- and the next
+  chord, i, holds B-flat itself. An ANTICIPATION, Bach's commonest; but `resolvable` accepted only a step AWAY, never
+  the note the next chord takes. The other heads (D5) lie four semitones from B-flat4.
+- **The search then unwound through every strike before b13** (none of which caused it): 20,000 choices, each
+  rebuilding and re-pricing every line, then finished greedily.
+
+**The fixes, at their sources** (`planner.chordal_search`, `planner.chordal_figure`; every chordal body):
+1. **The hands before the cut** (`_holds`): a choice whose struck chord the hands cannot hold is skipped before
+   pricing; the search prices the best `BRANCH` PLAYABLE choices.
+2. **The anticipation** (`resolvable`): a dissonance resolves a step away into the next chord or AT a tone of it.
+3. **No budget, no greedy completion** (his ruling; `CLAUDE.md` and `way_of_working.md` restated): a dead end unwinds
+   ONE strike (the strike before tries its other choices; a dead end two strikes on is not the earlier choices'), and a
+   strike no choice passes is held, as before, traced. `ChordalPlan.greedy_from` becomes `tried` (choices priced).
+
+**Prediction** (`output\toccata\arioso3`, the same two, at once):
+- **Gm/1005:** no dead end at b13 (strikes 11-12 play their roles); held half bars 0-1; no greedy (none exists); its
+  toccata composed in under a minute, choices priced well under 1,000; bars with a 32nd 0.35-0.65; errors 0.
+- **C/1000:** its arioso may MOVE where an anticipation now ranks first, or where a voicing the hands could not hold
+  was among its six priced (its plan never dead-ended, so its search cannot have needed the old budget); its sigh,
+  carriers, ornaments and struck entry as before; errors 0; composed in seconds.
+- **The fugues** byte-identical to `arioso`'s (nothing here reaches `fugue4`).
+- **Hard stops:** a refusal (a strike no choice can pass even held), a surprise, a second compose.
+
+**Composed** (`output\toccata\arioso3`, both works in 1 min 35 s, fugues included): **Gm/1005 as predicted** -- no
+dead end at b13, its bass stretches now playing the sigh in the bass (the anticipation lets the top's figure resolve,
+so the carrier test passes), 0 half bars held, 327 choices priced, its toccata in 14 s, errors 0, the fugue
+byte-identical. **C/1000 a surprise:** errors 0, the fugue byte-identical, but 4 half bars HELD (strikes 8, 9, 14, 15)
+where it held none. Instrumented: its dead strikes (b12, b15, b22, beat 1) are each the first half bar where the sigh
+passes from the top to the bass; the top's falling sigh had ended on a dissonance (B3) below its window, and the
+resolution (B-flat3, a chord tone a step away) lay under home -/+ 12: no head both resolved and sat in the window. The
+old search escaped by unwinding 2-3 strikes to a higher top; one strike could not.
+
+**His word:** *"now that the backtrack is quick, unwinding 2-3 strikes shouldn't be a problem?"* Both, then:
+4. **Unwind up to `UNWIND` = 3 strikes** (`chordal_search`): at most `BRANCH`^3 paths a dead end, seconds now that a
+   choice costs about 30 ms and an unholdable one is never priced.
+5. **The resolution outside the window** (`chordal_heads.options(toward=...)`, `chordal_suspend._per_part`): a part
+   whose last note is a dissonance is offered the chord tones within a third of it, inside its range, wherever its
+   home lies; `_resolves` still decides.
+
+**Prediction** (`output\toccata\arioso4`, the same two, at once): C/1000 holds 0-1 half bars (its b12, b15, b22 play
+their roles), Gm/1005 still 0; both toccatas under a minute; errors 0; the fugues byte-identical; 32nd bars inside
+0.30-0.65. Hard stops as before.
+
+**Composed** (`output\toccata\arioso4`, both works in 1 min 33 s): **as predicted.** C/1000 0 half bars held (was 4),
+221 choices priced, 32nd bars 6/16; Gm/1005 0 held, 327 priced, 32nd bars 8/16; errors 0 on both; the fugues
+byte-identical; the struck entry at C's b8 (5 notes), Gm's not holdable (traced). Delivered for his ear:
+`d:\downloads\serenda\toccata_arioso_fugue_{C_1000,Gm_1005}_arioso2\`.
+
+**His ear** (2026-10-08): *"both arioso2 are excellent."* They are the arioso's taste baseline.
+
+## 4g. The work's structure drawn per seed (2026-10-08; his "different seeds should produce toccatas with different structures"; next)
+
+**The study** (S6p's readings, `study_2026-10-08/`): Bach's seven chains differ in the section after the opening and
+in their fugues.
+
+| BWV | after the opening | then |
+|---|---|---|
+| 910 | ARIOSO (b19-40) | fugue I; a link, the SEQUENTIAL Adagio (910/2 b61-82), a close; fugue II |
+| 911 | fast imitative figuration, then the imitative Adagio | fugue; a free interlude (runs); the fugue resumed; a free close |
+| 912 | concerto ALLEGRO | a close; the Adagio recitative; imitation |
+| 913 | chords over a pedal, then slow SUSPENSIONS | fugue I; the Adagio (recitative, a dotted motif); fugue II |
+| 914 | a sequence, then an imitative andante | the Adagio recitative; the fugue |
+| 915 | adagio over pedals | concerto allegro; recitative; the gigue fugue; the opening's reprise |
+| 916 | (no free opening) the concerto | the Adagio; the fugue |
+
+Two shapes, then: ONE fugue after one or two sections (911, 914, 916; 912 as stored), or TWO fugues with a second
+slow section between them that begins FREE (910's link and run into the sequential Adagio, 911's interlude of runs,
+913's recitative opening its Adagio).
+
+**What the engine plays** (each a movement the suite composes): the TOCCATA movement -- its free opening (the sweep
+and the Adagio opening), a BODY by its idiom, its approach and close -- with the body
+- `arioso`: the slow chordal sigh (S4f);
+- `sequence`: 910/2's sequential Adagio (S6q), its links varied and broken (S4d, `restatement_variation`);
+- `chordal`: S6k-S6n's chain of short ideas, mostly COUNTER, the fast sections' intricate counterpoint (his
+  *"intense, intricate counterpoint"*): the fast section that is not a fugue (6p.1 rule 3);
+
+and the FUGUE (`fugue4`, woven, walked). A second TOCCATA movement between two fugues is Bach's free second section:
+its sweep is the run that breaks out of fugue I (rule 7: 910/3 b57, 911/2 b49), its body the second slow section,
+its close the half close into fugue II -- so the two-fugue shape needs nothing new.
+
+**The design.**
+1. **The work's CHAINS** (`suites.yaml` `toccata_work`, a mapping `{consort, chains}`: a chain is a named movement
+   list, each movement as in `movements`), each Bach's, read off the table:
+
+   | chain | movements | Bach's |
+   |---|---|---|
+   | `arioso` | toccata (arioso), fugue | 910 b1-40 + fugue I; 915's adagio; 913's suspensions |
+   | `sequence` | toccata (sequence), fugue | 910/2's sequential Adagio into the fugue |
+   | `fast` | toccata (chordal), fugue | 912, 914, 916: a fast section, then (the Adagio,) the fugue |
+   | `arioso_twice_fugued` | toccata (arioso), fugue, toccata (sequence), fugue | 910 whole |
+   | `fast_twice_fugued` | toccata (chordal), fugue, toccata (arioso), fugue | 911 and 913: fast, fugue, a free run into the Adagio, fugue |
+
+   S4e's imitative slow section is not drawn: no Bach toccata goes from its free opening to an imitative fugato (S4f).
+2. **The draw** (`assembly.suite_composer`): a suite with `chains` takes ONE per work, by the work's seed on its own
+   salt, each chain weighed equal (his *"different seeds should produce toccatas with different structures"*; no
+   share of Bach's is the target, seven works being no distribution), traced; `movements` and `chains` are exclusive,
+   either required. The movement seeds are as now (`seed + index * salt`), so a later movement's seed is its place's.
+3. **The tool** (`tools/toccata_fugue.py --occasion toccata_work`): the consort per movement by its GENRE (a `fugue4`
+   on `--fugue-consort`, a `toccata` on the suite's), and `--fugue-seed` names the LAST fugue's seed (as now); an
+   earlier fugue takes its salted seed. It prints the chain drawn and each movement's first bar.
+4. **The subjects:** each fugue after the first avoids the subjects played before it (`avoid_subjects`, S4e), and
+   every fugue ranks against the work's opening cell (`head_from: opening`).
+
+**What this does not address (named):** the concerto allegro (912, 915, 916's ritornello, process (c)); the free runs
+INSIDE a fugue (911's interlude, 910/3 b57: ours break out only between fugues); a fugue in 3/4 (910/3, 913/4: the
+toccata engine is 4/4 only); the recitative Adagio (912/2, 914/3); the opening's reprise (915); a chain drawn
+toward the opening's own material (6p.1 rule 6).
+
+**Prediction** (`output\toccata\work`, `--occasion toccata_work`, one major and one minor on different seeds, chosen
+so the two draw different chains; their chains computed by the draw before the compose):
+- each work's chain as drawn; a two-fugue chain's movements in order, its second toccata a new sweep and body (its
+  own seed), its second fugue a subject unlike the first's; errors 0 on each whole work;
+- the one-fugue chains' movements byte-identical to the same idiom's suite on the same seeds (`toccata_arioso_fugue`,
+  `toccata_fugue`), the draw only choosing them;
+- every movement's chordal search with nothing greedy (S4f.2), each work composed in a few minutes at most.
+- **Hard stops:** a refusal (an earlier fugue's salted seed the fugue planner refuses is a refusal, named, never
+  re-seeded behind his back), a surprise, a second compose.
+
+**Built:** the suite's plan split out of `assembly.suite_composer` at the M008 gate into `assembly.suite_plan` (the
+forms, `_drawn`, `load_suite_plan(seed=, path=)`, `movement_genres`, `drawn_chain`); `suites.yaml` `toccata_work`;
+`tools/toccata_fugue.py` (consort by genre, the last fugue's seed, the chain printed); `tests/assembly_test.py` (the draw
+deterministic, every chain reachable over seeds 1000-1059, the malformed forms refused).
+
+**The draw over the usual seeds:** C/1000 `arioso`, G/1001 `arioso_twice_fugued`, Dm/1002 `arioso_twice_fugued`, F/1003
+`sequence`, D/1004 `fast_twice_fugued`, Gm/1005 `sequence`, Cm/1006 `fast`, Am/1007 `arioso_twice_fugued`, Bb/1008
+`arioso_twice_fugued`, Em/1009 `fast_twice_fugued`: all five chains, six of ten works with two fugues.
+
+**Prediction, the seeds** (`output\toccata\work`, at once): **D/1004** `fast_twice_fugued` -- toccata (chordal, seed
+1004), fugue I (seed 2013, salted), toccata (arioso, seed 3022), fugue II (`--fugue-seed 1006`); **Dm/1002**
+`arioso_twice_fugued` -- toccata (arioso, 1002), fugue I (2011), toccata (sequence, 3020), fugue II (1001). Each about
+90-110 bars; fugue II's subject another than fugue I's; errors 0; every chordal search complete, none held but a
+half bar no choice can play; each work in a few minutes.
+
+**Composed** (`output\toccata\work`, both at once, 2 min 45 s):
+- **D/1004 as predicted** (`fast_twice_fugued`, 131 bars, errors 0, rendered): fast counterpoint b1-27 (the 910/1
+  row, 214 choices, nothing held), fugue I b28-62 (seed 2013, `prize_C_1537_343`), a free run into the arioso b63-89
+  (seed 3022, the 916/2 row, 221 choices, nothing held), fugue II b90-131 (seed 1006, `prize_C_1539_289`: another
+  subject). Delivered: `d:\downloads\serenda\toccata_work_D_1004_work\`.
+- **Dm/1002 REFUSED at fugue I** (a registered hard stop): its salted seed 2011 is one whose fugue FORM the planner
+  cannot plan (*"the planner refuses the first 8 subjects for seed 2011 -- its key areas hold no development ...
+  choose another seed"*, `driver_weave.first_plannable`). The toccata movement before it composed.
+- **The cause:** a two-fugue chain gives its first fugue a seed nobody chose. The tool's standing rule is that a fugue
+  the planner refuses fails the run and no other seed is tried behind his back, so the one-fugue works' fugue seeds
+  were always chosen (`--fugue-seed`); the salted first fugue escapes that choice. Not retried (no second compose).
+
+**His ear on D/1004** (2026-10-08): *"i get the impression that toccata_work_D_1004_work is the same thing twice"*.
+Measured on the notes: b63-89 restart a whole toccata (a new sweep, the 4-bar runner over its support, a slow body,
+the approach, the close), then a second fugue of the same engine and settings -- the first half's kind again. Bach's
+second parts are other kinds: 910's 4-bar imitative link into the sequential Adagio, 913/3's 3-bar recitative opening
+its Adagio, 911's 5 bars of free runs breaking INTO the fugue and resuming it; 910's and 913's second fugues are in
+3/4. A two-fugue chain needs a second part of its own (a short free link straight into the slow body, no second full
+opening; a contrasting second fugue). Proposed: the two two-fugue chains leave the draw until it exists. His word:
+*"finish the planner analysis first"* (S4g.1).
+
+### 4g.1 The fugue planner's refusal: analysis (his "design it", then "finish the planner analysis first")
+
+**The measurement** (`fugue4`, woven, the toccata work's overrides; composed to the plan and stopped before any weave;
+40 seeds a key): the planner refuses **11 of 40 seeds in D, 8 of 40 in D minor** -- a quarter, structural, not a
+corner. Every refusal owes 0 exchange panels; its 64 development draws fail "a key area cannot hold its slice" or "the
+key areas cannot seat this walk". The tool's message (*"its key areas hold no development"*) is wrong: the planner's
+own (`development_draw._refusal`) names the conditions.
+
+**The cause, exact over all 40 D-minor seeds** (`development_tiler.lay_out`, `development_spread.panel_caps`; the
+inventions slice's `panel_layout.yaml`):
+- Every walk the inventions grammar draws carries a SEQUENCE panel (`D.trade, D.sequence...` in every accepted draw).
+- A panel needs, in ONE key area beyond that area's opening ground, its departing statement plus its span drawn from
+  Bach's runs: the sequences run 3-5 bars (`D.sequence.down {3: 17, 4: 2, 5: 2}`, `up {3: 9, 4: 3}`), so a sequence
+  needs **4 bars of ROOM** (1 + 3) beyond the opener: 3 bars in an ordinary area (a statement and the shortest
+  episode), the far point's pile opener (4-7 bars) there.
+- **Every refused seed has no development area with 4 bars of room** (their best: 3, 3, 2, 1, 3, 3, 2, 3); **every
+  planned seed has at least one.** The rule separates the 40 seeds without exception.
+- **The reservation** (`composition_model.imitative_reservation`) guarantees each area only its OPENING ground (a
+  statement, the shortest episode, the carried interior cadence: 4 bars at a one-bar subject) and the far point its
+  pile -- never the room of the panel every walk carries. A journey whose proportions and arrival jitter spread the
+  development evenly (4, 6, 7, 5) leaves no area that big, and no subject can change it: the same form is drawn for each.
+- **A secondary defect** (`development_spread.apportion`): the divisor rule ranks areas by LENGTH, not by room, and
+  breaks a tie toward the later area -- so a sequence can be sent to the far point, where the pile eats the room, while
+  an equal area beside it has the room (D-minor 2039: areas 4 6 7 7 6, the sequence sent to the far point's 7 bars,
+  3 of room; it planned only at draw 17, through a two-panel walk whose first panel the pointer rule seated earlier).
+
+**What the fix must do:** guarantee, at the arrival draw (where the module's bounds already act, D008: never a repair
+afterwards), one development area the room of the walk's shortest sequence panel. Three ways:
+- **(A) A named area's extra, the far point's** (the existing `area_extra_bars`, beside its pile): simplest; but 8 of
+  the 32 planned D-minor seeds seat their sequence ELSEWHERE while their far area lacks the room, so their journeys
+  would change too.
+- **(B) The area the journey's PROPORTIONS make largest** (fixed before the jitter, a function of the key path): Bach's
+  *"sequences fall where the bars are"* (`panel_layout.yaml` fact 1); the clamp moves only where that area falls
+  short, so every seed whose largest area already has the room is bar-for-bar the same. Its collateral (planned seeds
+  whose largest area is short while a jittered neighbour hosted) is measured by the same census before and after.
+- **(C) A conditioned jitter** (redraw the arrivals until some area seats a sequence): byte-identical for every seed
+  that plans today, but it can still fail and needs a floor to guarantee a draw exists -- which is (A) or (B) again.
+- And, separately, **apportion by room** (length less the area's opener): its own small change to the spread, the
+  2039 tie, which moves planned seeds where a tie or a rank differs.
+
+**Recommended:** (B), with the census as its gate (refused seeds plan; planned seeds unmoved except where measured and
+named); apportion-by-room as a second, separate step only if (B)'s census shows sequences still sent to a pile.
+
+**His word:** *"go ahead with B, and remove the two-fugue chains"*. The two two-fugue chains left `toccata_work`
+(`suites.yaml`; three chains remain: `arioso`, `sequence`, `fast`). Then (B) was found not to exist: `base_journey`
+divides the middle span EQUALLY (only the first area and the tonic return are proportioned,
+`key_planner_journey_shape`), so no area is "made largest by the proportions" -- a tie, broken only by the jitter; and
+Bach's measured far-point share is small (0.0826 of the bars against 0.5717 for the middle stations, the inventions'
+`entry_spacing.yaml`), so (A) reserves where Bach's bars are fewest. Put to him; his word: *"go ahead with C"*.
+
+### 4g.2 The conditioned arrival draw (C) -- designed, not yet built
+
+**The design.**
+1. **A new journey bound, `any_area_extra_bars`** (`planner.key_planner_arrival_jitter.JourneyBounds`, passed through
+   `key_planner.allocate_key_bars`): the bars ONE development area must hold beyond its own bound. The development
+   areas are area 0's tail after the exposition (its room: `first_arrival - first_arrival_min_bar`) and every middle
+   area `i` (its room: its length less `min_area_bars` and its own `area_extra_bars`); the tonic return is not one.
+2. **The imitative reservation sets it** (`composition_model.imitative_reservation`): the walk's shortest SEQUENCE panel
+   -- `entry_bars` plus the shortest mined run of `D.sequence.down`/`D.sequence.up` at or above `MIN_EPISODE_BARS`
+   (`development_panels.load_panel_corpus` over the brief's `device_grammar`; the inventions: 1 + 3 = 4). Only where
+   the journey has an arrival: a home-only journey (every canon) reserves none.
+3. **The draw** (`jittered_journey`): the jitter and the clamp exactly as now; where the bound is set and no
+   development area holds it, the jitter is DRAWN AGAIN on the same stream (`SEED_FORM_JITTER_SALT`, read by nothing
+   else), up to a cap (64, the development draw's own), and past it the planner refuses naming the areas. The first
+   draw is today's arithmetic, so every journey that already seats a sequence is bar-for-bar the same.
+4. **The floor** (`minimum_total_bars`): the bound added once, where there are arrivals, so an acceptable draw can
+   exist. Only a body drawn under the new floor changes length.
+5. **The message** (`driver_weave.first_plannable`): *"its key areas hold no development"* is wrong (S4g.1); it says
+   no development area seats the walk, and that the planner's reasons are logged.
+
+**Prediction** (the census, `tools/fugue_plan_census.py D,Dm 2000 2040`; BEFORE
+`docs/Tier3_Design/toccata/fugue_plan_census_before.txt`: D 11/40 refused, D minor 8/40):
+- every refused seed plans (or each that still refuses is named, with its areas and rejections);
+- every planned seed's plan is identical -- its body bars, its areas, its walk, the draw accepted -- except a body drawn
+  under the raised floor, each named;
+- tests: the first draw unchanged where it seats; a redraw where it does not; the floor's term only with arrivals; the
+  refusal past the cap.
+- **Hard stops:** a planned seed moving that is not under the new floor; a surprise; a second census on the change.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

@@ -42,11 +42,11 @@ _SEED_IDIOM_SALT: int = 90210
 # Idioms retired from VALID_IDIOMS 2026-09-15 (operator ruling, #0375), each admitted by no live Form.
 # A brief, a genre file or --idiom naming one is REFUSED with the reason, never reported as a bare
 # unknown name -- the treatment brief_resolver_genre._RETIRED_KNOBS gives a retired knob. Idiom ->
-# where it went. Restoring one is constants_taxonomy.VALID_IDIOMS's recipe (a consumer first).
+# where it went. Restoring one is constants_taxonomy.VALID_IDIOMS's recipe (a consumer first): `arioso`
+# was restored so on 2026-10-08, the sectional Form its consumer (toccata/toccata_implement.md S4f).
 _RETIRED_IDIOMS: dict[str, str] = {
     "fortspinnung": "its engine, the self-sizing tower, was excised (#0280) and it left every Form's "
                     "roster at T1 (eef62753)",
-    "arioso": "its engine was deleted at T1 (eef62753) and it left the periodic roster with it",
     "chromatic": "the figuration and variation Forms that rendered it were excised (T10 ea2e17f3, "
                  "T1 eef62753)",
     "scalar": "it left device_schedule's roster at #0306 (the device ISA owns that surface), and the "

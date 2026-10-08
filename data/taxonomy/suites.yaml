@@ -65,6 +65,33 @@ suites:
     movements:
       - {genre: toccata, restatement_variation: toccata_fugues}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+  # toccata_arioso_fugue (toccata_implement.md S4f, his "yes, do the arioso"): BWV 910's and 915's chain -- the free
+  # run, a slow ARIOSO (the toccata's body as ONE sigh through the chordal plan, its rhythm renewed every stretch,
+  # ornamented in 32nds, its entry struck with the bass in octaves), then the fugue as in toccata_fugue.
+  toccata_arioso_fugue:
+    consort: harpsichord4_hands
+    movements:
+      - {genre: toccata, idiom: arioso}
+      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+  # toccata_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
+  # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
+  # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; sequence: 910/2's sequential Adagio,
+  # S6q, its links varied, S4d; chordal: the fast intricate counterpoint, S6n), an approach and a close; then the fugue,
+  # ranking against the opening cell. The TWO-FUGUE chains (910, 911, 913) left the draw on his ear (S4g: *"the same
+  # thing twice"* -- a second whole toccata and a second fugue of the same kind); they return with a second part of its
+  # own kind (a short free link into the slow body, a contrasting second fugue).
+  toccata_work:
+    consort: harpsichord4_hands
+    chains:
+      arioso:                 # 910 b1-40 and fugue I; 915's adagio; 913's suspensions
+        - {genre: toccata, idiom: arioso}
+        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      sequence:               # 910/2's sequential Adagio into the fugue
+        - {genre: toccata, idiom: sequence, restatement_variation: toccata_fugues}
+        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      fast:                   # 912, 914, 916: a fast section that is no fugue, then the fugue
+        - {genre: toccata, idiom: chordal}
+        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # toccata_imitation_fugue (toccata_implement.md S4e, his "2, design and implement"): FREE -> IMITATIVE SLOW SECTION ->
   # FUGUE. The toccata's body is the `imitation` idiom (its own body only the tonic before the approach); the slow
   # section is the woven imitative engine on the MARCH (a cell handed from part to part over held tones: no walk), at

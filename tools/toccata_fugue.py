@@ -1,7 +1,8 @@
 """Compose a TOCCATA WITH ITS FUGUE INSIDE, one work (docs/Tier3_Design/toccata.md S6o.1; his "Harpsichord, fugue
-inside", BWV 910-916): the `toccata_fugue` assembly (data/taxonomy/suites.yaml: the toccata, a slow imitative
-section, then a `fugue4` in its key; toccata_implement.md S4e), its movements joined in order (`assembly.section_join`),
-checked whole and rendered.
+inside", BWV 910-916): the `toccata_fugue` assembly (data/taxonomy/suites.yaml: the toccata, then a `fugue4` in its
+key), or another toccata suite (`--occasion`: `toccata_imitation_fugue` puts a slow imitative section between them,
+toccata_implement.md S4e; `toccata_arioso_fugue` makes the toccata's body an arioso, S4f), its movements joined in
+order (`assembly.section_join`), checked whole and rendered.
 
     .venv\\Scripts\\python.exe tools\\toccata_fugue.py --home-key Dm --seed 1002 --fugue-seed 1002 --out output\\t3
 
@@ -26,13 +27,15 @@ from pathlib import Path
 import mido
 
 from assembly.section_join import join_midi, join_notes
-from assembly.suite_composer import _movement_genres, compose_suite
+from assembly.suite_composer import compose_suite
+from assembly.suite_plan import movement_genres as _movement_genres
 from driver import ComposeResult
 from publisher.render import render_flac
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OCCASION: str = "toccata_fugue"           # the default suite; --occasion names another (S4e)
 _CONSORT: str = "harpsichord4_hands"       # the suite's one consort (suites.yaml), read by the render
+_FUGUE: str = "fugue4"                     # the woven movements' genre (the fugues, S4e's slow imitative section)
 _METRE: str = "4/4"                        # both movements compose in 4/4 only
 _BAR: Fraction = Fraction(1)               # a 4/4 bar in whole notes
 _BEATS: int = 4                            # quarter notes a 4/4 bar
@@ -80,19 +83,24 @@ def main() -> int:
                         help="the fugue's consort outright (default: the suite's one player); harpsichord4_woven "
                              "is four players on the one harpsichord, S6o.3")
     parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): toccata_fugue, "
-                        "or toccata_imitation_fugue (toccata_implement.md S4e)")
+                        "toccata_imitation_fugue (toccata_implement.md S4e), toccata_arioso_fugue (S4f) or "
+                        "toccata_work (S4g: one of Bach's chains drawn by the seed)")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")
     args = parser.parse_args()
-    # The fugue is the LAST movement; every movement after the toccata is woven, so the fugue's consort names theirs too
-    # (the slow imitative section of toccata_implement.md S4e is a woven fugue4 on the same four players).
-    n: int = len(_movement_genres(args.occasion))
+    # Every fugue4 movement is woven (the fugues, and the slow imitative section of toccata_implement.md S4e), so the
+    # fugue's consort names each one's; a toccata movement keeps the suite's. --fugue-seed names the LAST fugue's seed;
+    # an earlier fugue (toccata_work's two-fugue chains, S4g) takes its salted seed.
+    genres: list[str] = _movement_genres(args.occasion, seed=args.seed)
+    last: int = max(i for i, g in enumerate(genres) if g == _FUGUE)
     suite = compose_suite(occasion=args.occasion, home_key=args.home_key, seed=args.seed,
-                          output_dir=args.out / "_sections", seeds=(None,) * (n - 1) + (args.fugue_seed,),
-                          consorts=(None,) + (args.fugue_consort,) * (n - 1))
+                          output_dir=args.out / "_sections",
+                          seeds=tuple(args.fugue_seed if i == last else None for i in range(len(genres))),
+                          consorts=tuple(args.fugue_consort if g == _FUGUE else None for g in genres))
     results = [m.result for m in suite.movements]
     work = args.out / f"{args.occasion}_{args.home_key}_{args.seed}"
     starts = _join(results, work=work)
+    print(f"{work.name}: the chain {suite.chain or '(one list)'}: {' | '.join(genres)}")
     check = subprocess.run([sys.executable, str(_REPO / "tools" / "check_piece_cli.py"), "--metre", _METRE,
                             str(work.with_suffix(".note"))], capture_output=True, text=True, check=False, cwd=_REPO)
     print(check.stdout[-2000:] + check.stderr[-2000:])

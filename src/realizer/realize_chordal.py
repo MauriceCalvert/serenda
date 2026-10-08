@@ -24,10 +24,13 @@ def realize_chordal(*, spec: FigurationSpec, grid: HarmonicGrid, scoring: Scorin
     bar: Fraction = bar_length(metre=metre)
     start: Fraction = (spec.start_bar - 1) * bar
     raw: RawVoices = {}
-    for part, line in plan.notes_in(start=start, end=start + spec.bars * bar).items():
+    end: Fraction = start + spec.bars * bar
+    struck = plan.struck_in(start=start, end=end)
+    for part, line in plan.notes_in(start=start, end=end).items():
         assert part in scoring.assignments, f"the chordal plan names part {part}, which the scoring does not seat"
+        # A part's struck notes sound with its own (the arioso's bass in octaves, S4f): two notes at one onset.
         raw[part] = [(o, d, m, degree_in_key(pitch=m, local_key=slot_at(grid=grid, onset=o).local_key))
-                     for o, d, m in line]
+                     for o, d, m in sorted(line + struck.get(part, ()))]
     held = [s for s in plan.suspensions if start <= s.onset < start + spec.bars * bar]
     tracer.trace_decision(
         f"L2v chordal bars {spec.start_bar}-{spec.start_bar + spec.bars - 1} in {spec.from_key} ({plan.witness}): "

@@ -1,0 +1,147 @@
+"""The ARIOSO (docs/Tier3_Design/toccata/toccata_implement.md S4f): its ornaments (planner.ornament_devices), its plan
+of one sigh (planner.arioso_plan) and its struck entry (planner.arioso_struck), each rule with fixtures it must
+reject."""
+from __future__ import annotations
+
+from fractions import Fraction
+
+import pytest
+
+from common.constants_duration import VALID_DURATIONS
+from common.domain_chordal import ChordalPlan, ChordalStrike
+from planner.arioso_plan import ARIOSO, BASS, TOP, arioso_roles, carried, plan_arioso, sighs
+from planner.arioso_struck import struck_arrivals
+from planner.body_witnesses import load_body_witnesses
+from planner.cell_rows import HALF, CellRow, Line
+from planner.chordal_figure import generic
+from planner.opening_witnesses import opening_witnesses_path
+from planner.ornament_devices import TRILL, TURN, ornamented
+from planner.rhythm_devices import BROADENED, apply
+
+_F = Fraction
+_EMPTY: Line = Line((), ())
+# 910/1's sigh as mined: a quarter, then the note repeated, then a semitone down (`0 1/4 3/8`, steps `0 0 -1`).
+_SIGH: CellRow = CellRow(top=Line((_F(0), _F(1, 4), _F(3, 8)), (0, 0, -1)), bass=Line((_F(0), _F(1, 4)), (0, 2)),
+                         inner=_EMPTY, count=1, works=("test",))
+
+
+def _cell(top: Line) -> CellRow:
+    return CellRow(top=top, bass=_EMPTY, inner=_EMPTY, count=1, works=("t",))
+
+
+def _scale(line: Line) -> list[int]:
+    """The line's notes as scale positions from its head (the way `chordal_figure.line_notes` reads its steps)."""
+    out = [0]
+    for s in line.steps:
+        out.append(out[-1] + generic(s))
+    return out[1:]
+
+
+def _cells() -> tuple[CellRow, ...]:
+    return load_body_witnesses(opening_witnesses_path(named="toccata/t2.yaml", source="test")).cells
+
+
+def check_a_trill_takes_the_note_that_falls_on_by_a_step() -> None:
+    done = ornamented(_SIGH)
+    assert done is not None and done[1] == TRILL
+    # The repeated note at 1/4 (an eighth, then a semitone down) takes it: four 32nds from 1/4, the fall at 3/8 kept.
+    assert done[0].top.onsets == (_F(0), _F(1, 4), _F(9, 32), _F(5, 16), _F(11, 32), _F(3, 8))
+    assert _scale(done[0].top) == [0, 1, 0, 1, 0, -1]
+
+
+def check_a_turn_takes_a_note_that_rises_on_and_keeps_its_hold() -> None:
+    done = ornamented(_cell(Line((_F(0), _F(1, 4)), (0, 2))))
+    assert done is not None and done[1] == TURN
+    assert done[0].top.onsets == (_F(0), _F(1, 8), _F(5, 32), _F(3, 16), _F(7, 32), _F(1, 4))
+    assert _scale(done[0].top) == [0, 1, 0, -1, 0, 1]
+    assert all(v in VALID_DURATIONS for v in done[0].top.lengths)
+
+
+def check_no_ornament_writes_an_illegal_value() -> None:
+    """The values an ornament ADDS are legal (a mined cell's own values are Bach's, untouched)."""
+    for cell in _cells():
+        done = ornamented(cell)
+        assert done is None or set(done[0].top.lengths) - set(cell.top.lengths) <= VALID_DURATIONS, cell
+
+
+@pytest.mark.parametrize("top", [
+    Line((_F(0), _F(1, 8), _F(1, 4), _F(3, 8)), (0, 0, 0, 0)),        # nothing moves on by a step
+    Line((_F(0), _F(1, 16), _F(1, 8)), (0, -1, -2)),                   # no note of an eighth moves on
+    Line((_F(0), _F(1, 4)), (0, 5)),                                    # the note moves on by a leap
+    Line((_F(0), _F(7, 32)), (0, -1)),                                  # its hold would be a dotted 16th (3/32)
+    Line((_F(0), _F(1, 16), _F(3, 16)), (0, -2, -1)),                   # unheld, reached by a step down: the trill
+])                                                                      # would strike the note before again
+def check_an_ornament_refuses_where_it_does_not_apply(top: Line) -> None:
+    assert ornamented(_cell(top)) is None
+
+
+def check_the_sighs_are_bachs_arioso_shapes_only() -> None:
+    pool = sighs(_cells())
+    assert pool and all(c.speed == _F(1, 8) and -2 <= c.top.steps[-1] <= -1 and c.top.lengths[-2] >= _F(1, 8)
+                        and all(abs(s) <= 4 for s in c.top.steps[1:]) for c in pool)
+    assert any(c.top.steps == (0, 0, -1) for c in pool), "910/1's own sigh is in the pool"
+    for refused in (Line((_F(0), _F(1, 4)), (0, 2)),                    # rises: no sigh
+                    Line((_F(0), _F(1, 8), _F(1, 4), _F(3, 8)), (0, 7, 5, -2)),   # 911's arpeggio: leaps a fifth
+                    Line((_F(0), _F(3, 8), _F(7, 16)), (0, 2, -1))):   # falls from a 16th
+        assert not sighs((_cell(refused),)), refused
+
+
+def check_the_arioso_is_one_sigh_passed_in_turn_its_rhythm_renewed() -> None:
+    for seed in range(40):
+        stretches = plan_arioso(cells=_cells(), start=8, bars=16, area_starts=(8, 12, 15, 17, 19), seed=seed)
+        assert sum(s.idea.bars for s in stretches) == 16
+        assert len({s.idea.cell for s in stretches}) == 1 and all(s.idea.kind == ARIOSO for s in stretches)
+        assert all(1 <= s.idea.bars <= 2 for s in stretches)
+        assert all(not (s.idea.start_bar < a < s.idea.start_bar + s.idea.bars) for s in stretches for a in (12, 15))
+        assert all(a.idea.device != b.idea.device for a, b in zip(stretches, stretches[1:]))
+        assert [s.carrier for s in stretches] == [(TOP, BASS)[k % 2] for k in range(len(stretches))]
+
+
+def check_every_device_keeps_the_sighs_every_attack() -> None:
+    for seed in range(40):
+        for s in plan_arioso(cells=_cells(), start=8, bars=16, area_starts=(8,), seed=seed):
+            for where in (TOP, BASS):
+                plain = carried(s.idea.cell, where)
+                done = apply(s.idea.device, plain)
+                assert done is not None and len(done.top.onsets) >= len(plain.top.onsets), (s.idea.device, plain)
+
+
+def check_every_half_bar_plays_the_sigh_in_its_carrier_never_fragmented() -> None:
+    stretches = plan_arioso(cells=_cells(), start=8, bars=16, area_starts=(8,), seed=3)
+    half_bars = arioso_roles(stretches)
+    assert len(half_bars) == 32
+    k = 0
+    for s in stretches:
+        plain = carried(s.idea.cell, s.carrier)
+        for j in range(2 * s.idea.bars):
+            role = half_bars[k]
+            assert role.alternates[-1] == plain and len(role.alternates) <= 2
+            assert role.kind == ("cell" if s.carrier == TOP else "answer")
+            line = role.cell.top if s.carrier == TOP else role.cell.bass
+            assert len(line.onsets) >= len(plain.top.onsets if s.carrier == TOP else plain.bass.onsets)
+            assert s.idea.device != BROADENED or j == 2 * s.idea.bars - 1 or role.alternates[-1] == role.cell
+            assert all(o < HALF for o in role.cell.top.onsets)
+            k += 1
+
+
+def check_an_arioso_without_a_sigh_is_refused() -> None:
+    with pytest.raises(AssertionError, match="sigh cell"):
+        plan_arioso(cells=(_cell(Line((_F(0), _F(1, 8)), (0, 2))),), start=8, bars=4, area_starts=(8,), seed=1)
+
+
+def _plan(bass: int, top: int) -> ChordalPlan:
+    return ChordalPlan(witness="t", strikes=(ChordalStrike(onset=_F(0), duration=HALF, bass=bass, opens_slot=True),),
+                       lines={0: ((_F(0), HALF, top),), 3: ((_F(0), HALF, bass),)}, suspensions=(), cost=0,
+                       tried=1, fallbacks=())
+
+
+def check_the_entry_doubles_the_bass_an_octave_below_for_as_long() -> None:
+    struck, why = struck_arrivals(plan=_plan(48, 72), onsets=(_F(0),), part=3, floor=29, bodies=())
+    assert struck == {3: ((_F(0), HALF, 36),)} and not why
+
+
+def check_the_entry_is_not_doubled_under_the_compass_and_a_plan_refuses_a_stray_struck_note() -> None:
+    struck, why = struck_arrivals(plan=_plan(40, 72), onsets=(_F(0),), part=3, floor=29, bodies=())
+    assert struck == {3: ()} and why
+    with pytest.raises(AssertionError, match="struck notes"):
+        ChordalPlan(**{**_plan(48, 72).__dict__, "struck": {3: ((_F(0), _F(1, 4), 36),)}})

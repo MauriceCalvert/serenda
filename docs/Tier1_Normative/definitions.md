@@ -547,12 +547,14 @@ paragraph used to name, was excised with the figuration Form at T10. No Form dis
 its render on an idiom name: where one is admitted it sets the `continuous_flow` default
 and prints in the header. Every value above is on a roster (`dialogue` on imitative /
 canon / canon_engine; `chordal` / `broken_chord` / `walking_bass` / `batterie` on
-periodic; `chordal` / `sequence` / `imitation` on sectional, where the idiom DOES name the body's process). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
-`scalar`, `pedal`, `suspension_chain`, `bariolage` and `arioso`, which no live Form
+periodic; `chordal` / `sequence` / `imitation` / `arioso` on sectional, where the idiom DOES name the body's process). **Retired 2026-09-15 (operator ruling, #0375):** `fortspinnung`, `chromatic`,
+`scalar`, `pedal`, `suspension_chain` and `bariolage`, which no live Form
 admitted, left `VALID_IDIOMS`. A brief, genre file or `--idiom` naming one is refused with
 the reason (`vector_resolver._RETIRED_IDIOMS`), never silently resolved. To restore one,
 give a live Form a consumer for it first (#0306), then add it back to `VALID_IDIOMS` and
-that Form's `legal_idioms`.
+that Form's `legal_idioms`. `arioso`, retired with them, was restored so on 2026-10-08: the
+sectional Form's body as one sigh (`toccata/toccata_implement.md` S4f); the periodic Form's
+old arioso engine stays deleted.
 
 ## Instrumentation & Consort
 

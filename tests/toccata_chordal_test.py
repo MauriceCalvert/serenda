@@ -14,9 +14,9 @@ from planner.cell_rows import CellRow, Line
 from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
-from planner.chordal_heads import ChordalRequest, Step
+from planner.chordal_heads import ChordalRequest, Step, options
 from planner.chordal_lines import part_line
-from planner.chordal_search import _priced
+from planner.chordal_search import _holds, _priced
 from planner.chordal_strikes import plan_strikes
 from planner.chordal_suspend import _resolves, head_sets, suspension_option
 from planner.idea_kinds import SPEEDS, kind_cells
@@ -384,10 +384,30 @@ def check_a_wrong_note_is_refused_and_a_dissonance_must_resolve() -> None:
     assert resolvable(last=76, slot=_I, after=None), "a consonance needs no resolution"
 
 
-def check_past_its_budget_the_search_keeps_the_cheapest_by_whole_cost() -> None:
-    """Greedy (S6i.6) keeps ONE choice, and none of the choices priced within the budget is cheaper by its whole cost
-    (its own and its lines' warnings): never merely the first that passes."""
+def check_a_dissonance_may_resolve_by_anticipation() -> None:
+    """S4f.2: a line's last dissonance resolves a step away into the next chord or AT a tone of it (an anticipation:
+    Gm/1005 b13, B-flat over V into i); one with no next-chord tone within a step is refused."""
+    assert resolvable(last=77, slot=_I, after=_IV), "F over C E G, held into F A C: an anticipation"
+    assert resolvable(last=77, slot=_I, after=_V), "F over C E G, a step from E or G of G B D: resolved"
+    anticipated = a_slot(start=_H, end=Fraction(1), numeral="i", root_pc=7, chord_pcs=frozenset({7, 10, 2}))
+    assert resolvable(last=70, slot=_V0, after=anticipated), "Gm/1005 b13: B-flat over V(G B D) held into G B-flat D"
+    assert not resolvable(last=70, slot=_V0, after=None), "a dissonance with no chord after it never resolves"
+
+
+def check_a_resolution_outside_the_home_window_is_offered() -> None:
+    """S4f.2: a part must resolve its last dissonance, so the chord tones within a third of it are heads wherever they
+    lie (C/1000: the top's B3 resolved to B-flat3 under its window); without one to resolve, the window alone."""
     r = _req()
-    within = _priced(r, k=0, steps=[], greedy=False, tried=[0])
-    past = _priced(r, k=0, steps=[], greedy=True, tried=[0])
-    assert within and len(past) == 1 and past[0][0] <= min(c for c, _r, _s in within)
+    assert 55 not in options(r, k=1, i=0), "G3 lies under the top's window (home 72 +/- 12)"
+    assert 55 in options(r, k=1, i=0, toward=57), "G3 resolves the top's A3 by a step"
+    assert 52 not in options(r, k=1, i=0, toward=53), "never under the top's range (53)"
+
+
+def check_the_search_prices_only_choices_the_hands_hold() -> None:
+    """S4f.2: a choice the hands cannot hold is skipped BEFORE the cut to BRANCH (never priced, never counted), so the
+    choices priced are the best PLAYABLE ones; a stack wider than both hands is refused."""
+    r = _req()
+    tried = [0]
+    priced = _priced(r, k=0, steps=[], tried=tried)
+    assert priced and all(_holds(r, k=0, step=s) for _c, _r, s in priced) and tried[0] >= len(priced)
+    assert not _holds(r, k=0, step=Step(heads=(96, 84, 72))), "a chord spanning four octaves over the bass"

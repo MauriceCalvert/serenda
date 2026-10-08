@@ -28,12 +28,12 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # Exactly the idioms some live Form's `legal_idioms` roster admits (data/taxonomy/legality.yaml).
 #
 # RETIRED 2026-09-15 (operator ruling, #0375): fortspinnung, chromatic, scalar, pedal,
-# suspension_chain, bariolage and arioso. No live Form admitted any of them, so each was vocabulary
-# no piece could select. A brief, genre file or --idiom naming one is refused with its reason
-# (vector_resolver._RETIRED_IDIOMS). To restore one, give a live Form a consumer for it FIRST (the
-# #0306 rule: an idiom nothing reads is silently different music), then add it back here and to
-# that Form's `legal_idioms`. FORTSPINNUNG_IDIOM and PEDAL_IDIOM, read by nothing but the
-# common.constants re-export, went with them.
+# suspension_chain and bariolage (and arioso, RESTORED 2026-10-08 below). No live Form admitted any
+# of them, so each was vocabulary no piece could select. A brief, genre file or --idiom naming one is
+# refused with its reason (vector_resolver._RETIRED_IDIOMS). To restore one, give a live Form a
+# consumer for it FIRST (the #0306 rule: an idiom nothing reads is silently different music), then add
+# it back here and to that Form's `legal_idioms`. FORTSPINNUNG_IDIOM and PEDAL_IDIOM, read by nothing
+# but the common.constants re-export, went with them.
 VALID_IDIOMS: frozenset[str] = frozenset({
     "broken_chord",       # arpeggiated chord tones (brise)
     "walking_bass",       # a stepwise running lead line
@@ -43,6 +43,9 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "sequence",           # the sectional Form's body as ONE model carried by sequence (toccata.md S6q.2)
     "imitation",          # the sectional Form's body as the suite's next movement, an imitative slow section
                           # (toccata/toccata_implement.md S4e)
+    "arioso",             # RESTORED 2026-10-08 with the sectional Form as its consumer: the body as ONE sigh
+                          # through the chordal plan (toccata/toccata_implement.md S4f); the periodic Form's old
+                          # arioso engine stays deleted
 })
 
 # Idioms that FLOW continuously (D017): the imitative `dialogue` surface (the invention,

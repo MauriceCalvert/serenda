@@ -4,12 +4,16 @@ strikes, RANKED, one search across every key area of the body.
 At each strike the choices (`planner.chordal_heads.head_sets`) are ordered by their own cost (`head_cost`), then by the
 quota's wish (a choice holding a suspension first while its part is under its rate: durezze are SOUGHT, never forced;
 past its rate a suspension costs one),
-then by least motion and the homes (the top's arch). The first `BRANCH` are priced in full: the lines so far
+then by least motion and the homes (the top's arch). A choice the hands cannot hold is skipped BEFORE the cut
+(`_holds`, toccata_implement.md S4f.2), and the first `BRANCH` that remain are priced in full: the lines so far
 (`planner.chordal_lines`), with the notes before the body (the seam), carry every checker warning `support_cost` reads,
 one unit each. HARD, the only refusals: a moment the hands cannot hold, an ERROR kind, and a `literal_repeat` (the
-checker's own loop reader). A dead end backtracks. Past its budget the search COMPLETES GREEDILY (S6i.3, the
-critique's M6; S6i.6): the cheapest by its WHOLE cost of the first `BRANCH` ranked choices that pass the hard checks,
-no alternatives kept; it refuses only where no choice at a strike passes them.
+checker's own loop reader).
+
+A dead end unwinds at most `UNWIND` strikes (`_search`), and a strike no choice can pass falls back to its struck chord held
+(`plan_chordal`), traced. There is NO budget and NO greedy completion (the operator, 2026-10-08: *"greedy is a
+fallback, which is illegal ... remove greedy completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes
+to reach a dead end two cuts had made: S4f.2).
 """
 from __future__ import annotations
 
@@ -24,10 +28,11 @@ from planner.chordal_heads import TOP, ChordalRequest, Step
 from planner.chordal_suspend import head_sets
 from planner.idea_plan import Role
 from planner.chordal_lines import Notes, build_lines, held_from
+from playability.playability_body_reach import body_can_hold
 from realizer.support_cost import as_notes, support_cost
 
 BRANCH: int = 6                 # choices priced at each strike
-BUDGET: int = 20000             # choices priced in all
+UNWIND: int = 3                 # strikes a dead end unwinds, at most (BRANCH ** 3 paths: seconds, S4f.2)
 
 
 def _price(r: ChordalRequest, lines: dict[int, Notes], *, since: Fraction) -> int | None:
@@ -63,60 +68,52 @@ def _ranked(r: ChordalRequest, *, k: int, steps: list[Step], lines: dict[int, No
         sum(abs(p - r.home(k=k, i=i)) for i, p in enumerate(t[1].heads)), t[1].heads))
 
 
-def _priced(r: ChordalRequest, *, k: int, steps: list[Step], greedy: bool,
-            tried: list[int]) -> list[tuple[int, int, Step]]:
-    """The choices at strike *k* that pass the hard checks, cheapest first by their whole cost (their own and the
-    warnings their lines carry). Within the budget the first `BRANCH` ranked are priced; past it, ranked choices are
-    priced until `BRANCH` pass -- and leave the next strike a head set (`_open`) -- and only the cheapest is kept
-    (S6i.6: greedy by the WHOLE cost, the checker's warnings included -- the first passing choice by its own cost
-    alone let a line sink under a held part, D/1004 b22-23)."""
+def _holds(r: ChordalRequest, *, k: int, step: Step) -> bool:
+    """Whether the hands hold strike *k*'s struck chord, its heads over its bass: the cheap HARD check, read before the
+    cut to `BRANCH` (toccata_implement.md S4f.2: ranked without it, Gm/1005 b13's six best voicings all spanned past both
+    hands over a low A2 while playable ones ranked lower, and the strike read as a dead end)."""
+    return body_can_hold(tuple(sorted(step.heads + (r.strikes[k].bass,))), r.body.reach)
+
+
+def _priced(r: ChordalRequest, *, k: int, steps: list[Step], tried: list[int]) -> list[tuple[int, int, Step]]:
+    """The first `BRANCH` ranked choices at strike *k* that pass the hard checks, cheapest first by their whole cost
+    (their own and the warnings their lines carry): a choice the hands cannot hold is skipped before it is priced, and
+    the ranking walks on until `BRANCH` pass or none is left."""
     priced: list[tuple[int, int, Step]] = []
     for rank, (own, step) in enumerate(_ranked(r, k=k, steps=steps, lines=build_lines(r, steps))):
-        if (len(priced) if greedy else rank) >= BRANCH:
+        if len(priced) >= BRANCH:
             break
+        if not _holds(r, k=k, step=step):
+            continue
         tried[0] += 1
         warn = _price(r, build_lines(r, steps + [step]), since=r.strikes[max(k - 1, 0)].onset)
-        if warn is not None and (not greedy or _open(r, steps=steps + [step])):
+        if warn is not None:
             priced.append((own + warn, rank, step))
-    ranked = sorted(priced, key=lambda t: (t[0], t[1]))
-    return ranked[:1] if greedy else ranked
+    return sorted(priced, key=lambda t: (t[0], t[1]))
 
 
-def _open(r: ChordalRequest, *, steps: list[Step]) -> bool:
-    """Whether *steps* leave the next strike a head set: the greedy completion's one-strike LOOKAHEAD (S6n.4 -- without
-    it a choice whose line the next, role-bound head cannot answer was taken, and the dead end held D/1004's half bars
-    one after another)."""
-    return len(steps) == len(r.strikes) or bool(head_sets(r, k=len(steps), held_from=held_from(r, steps, build_lines(
-        r, steps))))
-
-
-def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int, int | None]:
-    """The ranked depth-first search (module docstring): the steps found (None where none), the deepest strike reached
-    and the strike the search went greedy at (None where it never did). *tried* counts the choices priced across every
-    attempt of the body (S6l.5: one budget, not one an attempt). Past the budget a dead end ENDS the attempt -- no
-    backtracking (S6i.3, M6) -- and the dead strike falls back (`plan_chordal`)."""
-    reached: list[int] = [0]
-    greedy_from: list[int | None] = [None]
-    dead: list[bool] = [False]
+def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int]:
+    """The ranked depth-first search (module docstring): the steps found (None where none) and the DEAD strike (the
+    last where no choice passed). A dead end unwinds at most `UNWIND` strikes: those before it try their other choices,
+    and where none reaches past it the search ends there (S4f.2: unwound through every strike before it, Gm/1005's cost
+    20,000 choices and 11 minutes, then finished greedily; one strike was too shallow for C/1000, whose top's register two
+    strikes back decided a resolution). *tried* counts the choices priced, traced."""
+    dead: list[int] = [-1]
 
     def search(steps: list[Step]) -> list[Step] | None:
         k: int = len(steps)
         if k == len(r.strikes):
             return steps
-        reached[0] = max(reached[0], k)
-        greedy: bool = tried[0] > BUDGET
-        if greedy and greedy_from[0] is None:
-            greedy_from[0] = k
-        for _cost, _rank, step in _priced(r, k=k, steps=steps, greedy=greedy, tried=tried):
+        choices = _priced(r, k=k, steps=steps, tried=tried)
+        if not choices:
+            dead[0] = k
+        for _cost, _rank, step in choices:
             found = search(steps + [step])
-            if found is not None or dead[0]:
+            if found is not None or dead[0] > k + UNWIND:
                 return found
-        dead[0] = greedy
         return None
 
-    return search([]), reached[0], greedy_from[0]
-
-
+    return search([]), dead[0]
 
 
 def _held(role: Role) -> Role:
@@ -126,27 +123,26 @@ def _held(role: Role) -> Role:
 
 def plan_chordal(r: ChordalRequest) -> ChordalPlan:
     """The body's plan (module docstring). Where no choice at a strike passes the hard checks with its half bar's role,
-    that role falls back to the struck chord held, its bass too (`_held`), and the search runs again: a cell is a preference, the
-    hands and the ERROR kinds are the law (S6i.4, Dm/1003). The held chord is the half bar's LAST-RANKED choice, not a
-    substitute: the cell is preferred wherever any choice plays it. Where the dead strike is held already, the nearest
-    earlier half bar playing its cell falls back instead (S6l.5). Refused only where every half bar to the dead strike
-    is held. A half bar no head set can play even ALONE (no context: its own range, wrong-note and walk rules) is held
-    before the search (S6l.8): found by a failed search it spent the body's budget, and the plan went greedy."""
+    that role falls back to the struck chord held, its bass too (`_held`), and the search runs again: a cell is a
+    preference, the hands and the ERROR kinds are the law (S6i.4, Dm/1003). The held chord is the half bar's
+    LAST-RANKED choice, not a substitute: the cell is preferred wherever any choice plays it. Where the dead strike is
+    held already, the nearest earlier half bar playing its cell falls back instead (S6l.5). Refused only where every
+    half bar to the dead strike is held. A half bar no head set can play even ALONE (no context: its own range,
+    wrong-note and walk rules) is held before the search (S6l.8)."""
     tried: list[int] = [0]
     held: list[int] = [k for k in range(len(r.strikes))
                        if r.roles[k].kind != "held" and not head_sets(r, k=k, held_from=())]
     for k in held:
         r = _hold(r, k)
     for _attempt in range(len(r.strikes) + 1):
-        found, reached, greedy_from = _search(r, tried=tried)
+        found, dead = _search(r, tried=tried)
         if found is not None:
-            return _finish(r, found, greedy_from=greedy_from, fallbacks=tuple(sorted(held)))
-        # The dead strike, or -- where it is held already, so the dead end lies in the greedy choices before it, which
-        # past the budget are not backtracked (S6l.5) -- the nearest earlier half bar still playing its cell.
-        k: int = next((j for j in range(reached, -1, -1) if r.roles[j].kind != "held"), -1)
+            return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)))
+        # The dead strike, or -- where it is held already -- the nearest earlier half bar still playing its cell.
+        k: int = next((j for j in range(dead, -1, -1) if r.roles[j].kind != "held"), -1)
         assert k >= 0, (
-            f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) past "
-            f"strike {reached + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
+            f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) at "
+            f"strike {dead + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
         held.append(k)
         r = _hold(r, k)
     raise AssertionError(f"chordal body {r.witness}: every role fell back and no plan passes")
@@ -160,10 +156,9 @@ def _hold(r: ChordalRequest, k: int) -> ChordalRequest:
                                      + [(s.onset, s.duration, s.bass)]))
 
 
-def _finish(r: ChordalRequest, found: list[Step], *, greedy_from: int | None,
-            fallbacks: tuple[int, ...]) -> ChordalPlan:
-    """The plan of the chosen steps: its lines, its suspensions and what it costs, re-priced whole, with where the
-    search went greedy and how many half bars fell back (traced)."""
+def _finish(r: ChordalRequest, found: list[Step], *, tried: int, fallbacks: tuple[int, ...]) -> ChordalPlan:
+    """The plan of the chosen steps: its lines, its suspensions and what it costs, re-priced whole, with how many
+    choices were priced and how many half bars fell back (traced)."""
     lines = build_lines(r, found)
     total: int = sum(head_cost(r, k=k, step=s, prev=tuple(m for m, _d in held_from(r, found[:k], build_lines(
         r, found[:k]))) if k else r.before, before=found[k - 1] if k else None) for k, s in enumerate(found))
@@ -172,4 +167,4 @@ def _finish(r: ChordalRequest, found: list[Step], *, greedy_from: int | None,
     sus = tuple(Suspension(onset=r.strikes[k].onset, part=r.parts[i], held=s.heads[i], resolution=m)
                 for k, s in enumerate(found) for i, m in s.resolves)
     return ChordalPlan(witness=r.witness, strikes=r.strikes, lines={p: tuple(line) for p, line in lines.items()},
-                       suspensions=sus, cost=total + warn, greedy_from=greedy_from, fallbacks=fallbacks)
+                       suspensions=sus, cost=total + warn, tried=tried, fallbacks=fallbacks)

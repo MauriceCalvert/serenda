@@ -85,8 +85,9 @@ end it:
 1. **Bob grades** every fault BLOCKER, FLAW or TASTE (`workflow/bob.md`). Only a BLOCKER refuses. A FLAW is logged,
    and fixed only as a cause recurring across a few seeds. TASTE goes to the operator.
 2. **Generators are hard only on checker ERROR kinds and playability.** Every checker WARNING kind is a COST in the
-   search, ranked, never a veto, filter or assert. A search out of budget returns its best-ranked result with its
-   costs traced, never one with a checker ERROR. Veto-or-cost is read from the checker's own verdict
+   search, ranked, never a veto, filter or assert. A search never completes greedily past a budget (operator
+   2026-10-08: greedy completion is a fallback, illegal): a dead end is root-caused and fixed at its cause, and a search
+   returns only a COMPLETE result it found, its costs traced, never one with a checker ERROR. Veto-or-cost is read from the checker's own verdict
    (`checker/fault_cost.py`: `hard`/`cost` over `check_piece`'s faults, `is_hard_kind` over a raw predicate's), one
    authority (L017), never re-listed per module. A rule a listener named is a cost unless it is an ERROR kind,
    playability, or an explicit operator ruling.

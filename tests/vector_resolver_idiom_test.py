@@ -14,7 +14,8 @@ The counter-fixtures are the two ways this can regress: refusing the inherited
 default (which would make the invention uncomposable), and silently accepting the
 request (which is the inert axis #0306 closed).
 
-A RETIRED idiom (#0375, operator ruling 2026-09-15: the seven no live Form admitted) is
+A RETIRED idiom (#0375, operator ruling 2026-09-15: the seven no live Form admitted, six since
+`arioso` returned on the sectional Form 2026-10-08) is
 refused with its reason wherever it is requested -- an inline --idiom above all -- never
 reported as a bare unknown name and never resolved.
 """

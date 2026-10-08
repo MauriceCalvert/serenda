@@ -15,10 +15,11 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from assembly import suite_composer
+from assembly import suite_composer, suite_plan
 from common.domain import Note
 from assembly.assembly_presets import assert_movements_composable
-from assembly.suite_composer import _movement_genres, compose_suite
+from assembly.suite_composer import compose_suite
+from assembly.suite_plan import movement_genres as _movement_genres
 from driver_scoring import GENRES_DIR
 from tests.genre_fixture import a_composable_genre
 
@@ -59,17 +60,44 @@ def check_unknown_assembly_rejected() -> None:
         _movement_genres("nonesuch")
 
 
-def check_a_suite_mapping_carrying_instrumentation_is_refused(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """REJECT (L021; nvoice_parts.md S10.6 item 158): a suite mapping names only its consort and movements; the
-    retired `instrumentation:` list is refused naming the key, never silently ignored."""
+def check_a_suite_mapping_carrying_instrumentation_is_refused(tmp_path: Path) -> None:
+    """REJECT (L021; nvoice_parts.md S10.6 item 158): a suite mapping names only its consort and movements (or
+    chains); the retired `instrumentation:` list is refused naming the key, never silently ignored."""
     suites: Path = tmp_path / "suites.yaml"
     suites.write_text(yaml.safe_dump({"suites": {"fixture": {
         "instrumentation": ["recorder_alto", "viol_bass"], "movements": [a_composable_genre()]}}}),
         encoding="utf-8")
-    monkeypatch.setattr(suite_composer, "_SUITES_PATH", suites)
     with pytest.raises(AssertionError, match=r"sets key\(s\) \['instrumentation'\]"):
-        suite_composer._load_suite_plan("fixture")
+        suite_plan.load_suite_plan("fixture", path=suites)
+
+
+def check_a_suite_of_chains_draws_one_per_work_and_every_chain_is_reachable() -> None:
+    """toccata_implement.md S4g: `toccata_work` draws ONE named chain by the work's seed, the same for the same seed,
+    and over seeds every chain (his "different seeds should produce toccatas with different structures")."""
+    chains: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))["suites"]["toccata_work"]["chains"]
+    assert {suite_plan.drawn_chain("toccata_work", seed=s) for s in range(1000, 1060)} == set(chains)
+    assert suite_plan.drawn_chain("toccata_work", seed=1004) == suite_plan.drawn_chain("toccata_work", seed=1004)
+    assert suite_plan.drawn_chain("toccata_fugue", seed=1004) is None, "a suite of one list draws nothing"
+    for name, movements in chains.items():
+        genres = [m["genre"] for m in movements]
+        assert genres[0] == "toccata" and genres[-1] == "fugue4" and genres.count("fugue4") in (1, 2), name
+
+
+@pytest.mark.parametrize("spec, match", [
+    ({"movements": ["x"], "chains": {"a": ["x"]}}, "exactly one"),
+    ({"consort": "harpsichord4_hands"}, "exactly one"),
+    ({"chains": {}}, "non-empty mapping"),
+])
+def check_a_malformed_suite_of_chains_is_refused(spec: dict, match: str, tmp_path: Path) -> None:
+    suites: Path = tmp_path / "suites.yaml"
+    suites.write_text(yaml.safe_dump({"suites": {"fixture": spec}}), encoding="utf-8")
+    with pytest.raises(AssertionError, match=match):
+        suite_plan.load_suite_plan("fixture", seed=1, path=suites)
+
+
+def check_a_suite_of_chains_needs_the_works_seed() -> None:
+    with pytest.raises(AssertionError, match="seed is needed"):
+        suite_plan.load_suite_plan("toccata_work")
 
 
 def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -130,10 +158,10 @@ def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_ow
 def check_every_shipped_suite_loads_its_consort() -> None:
     """CONTROL: the exact-keys refusal keeps every shipped suite loadable, and a mapping's consort is the one its
     data names (read from the suites file, never copied from it)."""
-    data: dict = yaml.safe_load(suite_composer._SUITES_PATH.read_text(encoding="utf-8"))
+    data: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))
     suites: dict = data["suites"]
     assert any(isinstance(spec, dict) for spec in suites.values()), (
         "no shipped suite is a mapping -- the control never reaches the exact-keys refusal")
     for occasion, spec in suites.items():
         expected: object = spec.get("consort") if isinstance(spec, dict) else None
-        assert suite_composer._load_suite_plan(occasion).consort == expected, occasion
+        assert suite_plan.load_suite_plan(occasion, seed=1).consort == expected, occasion

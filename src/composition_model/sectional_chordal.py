@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.constants import INSTRUMENTS_DIR
+from common.constants import INSTRUMENTS_DIR, SECTIONAL_IDIOM_ARIOSO
 from common.domain import HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.domain_support import SupportDraw, SupportPlan
@@ -35,7 +35,8 @@ from planner.chordal_heads import ChordalRequest
 from planner.chordal_search import plan_chordal
 from planner.chordal_why import why_held
 from planner.chordal_strikes import plan_strikes
-from planner.idea_plan import Role, plan_ideas
+from composition_model.sectional_arioso import BassRoom, arioso_entry, arioso_ideas
+from planner.idea_plan import Idea, Role, plan_ideas
 from planner.idea_plan import roles as idea_roles
 from planner.part_home_draw import draw_part_homes
 from planner.support_plan import plan_support
@@ -93,6 +94,20 @@ def _playable(plan_roles: tuple[Role, ...], *, strikes: tuple[ChordalStrike, ...
     return tuple(out)
 
 
+def _planned_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[ChordalStrike, ...],
+                   slots: tuple[HarmonicSlot, ...], bass: BassRoom,
+                   tracer: Tracer) -> tuple[tuple[Idea, ...], tuple[Role, ...]]:
+    """The body's ideas and their half bars' playable roles: the ARIOSO's stretches of one sigh
+    (`composition_model.sectional_arioso`, toccata_implement.md S4f), or the chain of ideas (S6k.5)."""
+    if brief.idiom == SECTIONAL_IDIOM_ARIOSO:
+        return arioso_ideas(layout=layout, brief=brief, strikes=strikes, slots=slots, bass=bass, tracer=tracer)
+    ideas = plan_ideas(cells=layout.cells, recit=layout.recit, fast=layout.fast, start=layout.body_start,
+                       bars=layout.chordal_end - layout.body_start,
+                       area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
+    assert sum(2 * i.bars for i in ideas) == len(strikes), f"{len(ideas)} ideas for {len(strikes)} half-bar strikes"
+    return ideas, _playable(idea_roles(ideas), strikes=strikes, slots=slots)
+
+
 def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
            opening: SupportPlan, window: BassWindow,
            tracer: Tracer) -> tuple[tuple[ChordalStrike, ...], tuple[Role, ...], Notes]:
@@ -103,12 +118,11 @@ def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: Re
     slots = [s for s in grid.slots if s.start < end and s.end > start]
     strikes = plan_strikes(slots=slots, start=start, end=end, value=HALF, floor=window.floor, ceiling=window.ceiling,
                            near=opening.strikes[-1].bass)
-    ideas = plan_ideas(cells=layout.cells, recit=layout.recit, fast=layout.fast, start=layout.body_start,
-                       bars=layout.chordal_end - layout.body_start,
-                       area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
-    assert sum(2 * i.bars for i in ideas) == len(strikes), f"{len(ideas)} ideas for {len(strikes)} half-bar strikes"
-    plan_roles: tuple[Role, ...] = _playable(idea_roles(ideas), strikes=strikes, slots=tuple(
-        slot_at(grid=grid, onset=s.onset) for s in strikes))
+    ideas, plan_roles = _planned_ideas(
+        layout=layout, brief=brief, strikes=strikes, tracer=tracer, slots=tuple(slot_at(grid=grid, onset=s.onset)
+                                                                               for s in strikes),
+        bass=BassRoom(floor=window.floor, ceiling=window.ceiling,
+                      compass=hand_range(scoring=scoring, voice=roles.foundation)))
     strikes, bass, held = plan_bass(
         strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
         floor=window.floor, ceiling=window.ceiling, compass=hand_range(scoring=scoring, voice=roles.foundation),
@@ -151,14 +165,15 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), witness=row.work,
         seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end))
     plan: ChordalPlan = plan_chordal(request)
+    if brief.idiom == SECTIONAL_IDIOM_ARIOSO:
+        plan = arioso_entry(plan, layout=layout, scoring=scoring, roles=roles, bar=bar, tracer=tracer)
     tracer.trace_decision("L2s held half bars, why: " + ("; ".join(why_held(request, k=k) for k in plan.fallbacks)
                                                          or "none held"))
     tracer.trace_decision(
         f"L2s chordal body bars {layout.body_start}-{layout.chordal_end - 1} ({row.work}): {len(strikes)} strikes of "
         f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "
         f"({', '.join(f'v{s.part}@{s.onset}' for s in plan.suspensions) or 'none'}), cost {plan.cost}, "
-        f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, greedy from "
-        f"{'never' if plan.greedy_from is None else f'strike {plan.greedy_from + 1}'}")
+        f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, {plan.tried} choices priced")
     return plan
 
 

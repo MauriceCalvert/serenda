@@ -66,11 +66,13 @@ def dissonant(*, pitch: int, slot: HarmonicSlot) -> bool:
 
 def resolvable(*, last: int, slot: HarmonicSlot, after: HarmonicSlot | None) -> bool:
     """Whether a line ending on *last* can resolve: a consonance, or a dissonance with a tone of the next slot's chord a
-    step away (S6i.5: the next head is then held to that step, `chordal_suspend._resolves`)."""
+    step away (S6i.5: the next head is then held to that step, `chordal_suspend._resolves`) or AT it -- an ANTICIPATION,
+    the dissonance a tone of the chord that arrives (toccata_implement.md S4f.2: Gm/1005 b13, B-flat4 over V into i,
+    refused as unresolvable, left the arioso's strike no head and the search 20,000 choices to find it)."""
     if not dissonant(pitch=last, slot=slot):
         return True
     return after is not None and any((last + d) % _PITCH_CLASSES in after.chord_pcs  # lawcheck: L028 pc
-                                     for d in range(-_STEP_SEMITONES, _STEP_SEMITONES + 1) if d)
+                                     for d in range(-_STEP_SEMITONES, _STEP_SEMITONES + 1))
 
 
 def unresolved(*, notes: Notes, head: int, slot: HarmonicSlot) -> bool:
