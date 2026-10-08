@@ -1,7 +1,16 @@
-"""Metre, beat, duration, and onset helpers."""
+"""Metre, beat, duration, and onset helpers.
+
+Every length and onset this module returns is a `common.ticks.Ticks` (the bar, the beat, the
+grid points), bit-identical to the Fraction it replaces; an onset handed in may still be a
+Fraction from a not-yet-migrated producer and is read through `time_ticks`. The strong-beat and
+pulse predicates run on raw tick ints: they were a million Fraction `__eq__` / `_add` calls per
+walk in the walk session's profile (2026-10-08, `docs/Tier3_Design/ticks_duration.md` S6).
+"""
 
 from fractions import Fraction
 
+from common.ticks import Ticks, time_ticks
+from common.ticks_identity import ticks_of
 from theory.sg_constants import (
     VALID_DURATIONS,
 )
@@ -32,16 +41,16 @@ def slots_per_bar(harmonic_rhythm: str, metre: tuple[int, int]) -> int:
     assert False, f"Unknown harmonic_rhythm: {harmonic_rhythm!r}; expected bar|half_bar|beat"
 
 
-def bar_length(metre: tuple[int, int]) -> Fraction:
+def bar_length(metre: tuple[int, int]) -> Ticks:
     """Return bar duration in whole-note units."""
-    return Fraction(metre[0], metre[1])
+    return Ticks(metre[0], metre[1])
 
 
-def beat_length(metre: tuple[int, int]) -> Fraction:
+def beat_length(metre: tuple[int, int]) -> Ticks:
     """The NOTATED BEAT in whole-note units: a dotted unit in a compound metre, the denominator unit
     otherwise. It is the unit a felt beat occupies, which is why a figure that spins one cell per beat
     reads the same length in 4/4 and in 3/4 (docs/Tier3_Design/cello_prelude.md section 11)."""
-    return Fraction(3 if is_compound_metre(metre=metre) else 1, metre[1])
+    return Ticks(3 if is_compound_metre(metre=metre) else 1, metre[1])
 
 
 def beat_ceiling(*, offset: Fraction, metre: tuple[int, int]) -> Fraction:
@@ -67,8 +76,8 @@ def bar_and_beat(onset: Fraction, metre: tuple[int, int]) -> tuple[int, Fraction
     different inputs and cannot share an implementation.
     """
     assert onset >= 0, f"bar_and_beat: negative onset {onset}"
-    bl: Fraction = bar_length(metre=metre)
-    beat_unit: Fraction = Fraction(1, metre[1])
+    bl: Ticks = bar_length(metre=metre)
+    beat_unit: Ticks = Ticks(1, metre[1])
     return int(onset // bl) + 1, (onset % bl) / beat_unit + 1
 
 
@@ -110,14 +119,21 @@ def is_pulse_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
     gait's melody of anchors until its bass could not harmonise it, which is how the conflation
     surfaced. The gait, the continuo and the arioso accompaniment all read this; every one of
     them already called the result `pulses`."""
-    beat_pos: Fraction = (onset % bar_length(metre=metre)) / Fraction(1, metre[1])
-    if beat_pos != int(beat_pos):
+    beat_pos, off_beat = _beat_position(onset=onset, metre=metre)
+    if off_beat:
         return False
     if is_compound_metre(metre=metre):
-        return int(beat_pos) % 3 == 0  # lawcheck: L028 a compound bar IS groups of three beats; the modulus is that grouping, not a clock
+        return beat_pos % 3 == 0  # lawcheck: L028 a compound bar IS groups of three beats; the modulus is that grouping, not a clock
     if metre[0] % 2:  # lawcheck: L028 an odd beat count is the definition of a triple/irregular bar, not a period
         return True
-    return int(beat_pos) % 2 == 0  # lawcheck: L028 a duple bar IS groups of two beats; the same grouping identity is_strong_beat_onset reads
+    return beat_pos % 2 == 0  # lawcheck: L028 a duple bar IS groups of two beats; the same grouping identity is_strong_beat_onset reads
+
+
+def _beat_position(*, onset: Ticks | Fraction, metre: tuple[int, int]) -> tuple[int, int]:
+    """(the 0-based denominator-unit beat *onset* falls on within its bar, the ticks past that beat):
+    the one bar-relative reading the pulse and accent predicates share, on raw ints."""
+    bar: int = ticks_of(metre[0], metre[1])
+    return divmod(time_ticks(onset) % bar, ticks_of(1, metre[1]))  # lawcheck: L028 a time's place in its bar: onset // bar, the same-unit coordinate conversion L028 names legal
 
 
 def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
@@ -146,16 +162,13 @@ def is_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> bool:
     This is the METRICAL hierarchy, not a genre's agogic accent. A sarabande
     leans on beat 2; that is a style fact for the genre to place, and it does not
     make beat 2 metrically strong."""
-    bl: Fraction = bar_length(metre=metre)
-    beat_unit: Fraction = Fraction(1, metre[1])
-    bar_offset: Fraction = onset % bl
-    beat_pos: Fraction = bar_offset / beat_unit
-    if beat_pos != int(beat_pos):
+    beat_pos, off_beat = _beat_position(onset=onset, metre=metre)
+    if off_beat:
         return False
     group: int = 3 if is_compound_metre(metre=metre) else 2
     if metre[0] % group:
-        return int(beat_pos) == 0
-    return int(beat_pos) % group == 0
+        return beat_pos == 0
+    return beat_pos % group == 0
 
 
 def strong_beat_onsets_in_range(
@@ -169,9 +182,9 @@ def strong_beat_onsets_in_range(
     line, which is the alternation `is_strong_beat_onset` retired for an ODD simple bar: in 3/4
     and 3/8 it claimed beat 3, the upbeat, so a held second voice re-struck its chord there
     (`realizer.spun_request.window_strikes`)."""
-    unit: Fraction = Fraction(1, metre[1])
-    t: Fraction = -((-start) // unit) * unit          # the first unit onset at or after start
-    result: list[Fraction] = []
+    unit: Ticks = Ticks(1, metre[1])
+    t: Ticks = -((-start) // unit) * unit          # the first unit onset at or after start
+    result: list[Ticks] = []
     while t < end:
         if is_strong_beat_onset(t, metre):
             result.append(t)

@@ -32,7 +32,7 @@ from operator import attrgetter
 
 from common.constants_ticks import TICKS_PER_WHOLE
 from common.ticks_arith import TicksArith
-from common.ticks_identity import fraction_hash, fraction_str, parse_ticks, ticks_of
+from common.ticks_identity import fraction_hash, fraction_str, operand_ticks, parse_ticks, ticks_of
 from common.ticks_order import TicksOrder
 
 
@@ -113,6 +113,18 @@ def of_ticks(ticks: int) -> Ticks:
     out = object.__new__(Ticks)
     out.ticks = ticks
     return out
+
+
+def time_ticks(value: object) -> int:
+    """The raw ticks of a time value however it is still carried: a ``Ticks`` read raw, an int or
+    an on-grid Rational (a Fraction a not-yet-migrated producer built) landed on the grid, an
+    off-grid one refused with ``ticks_of``'s message. The one seam a hot loop reads a position
+    through until every producer hands it a ``Ticks``."""
+    if type(value) is Ticks:
+        return value.ticks
+    ticks = operand_ticks(value)
+    assert ticks is not None or isinstance(value, Rational), f"{value!r} is not a time value (a Ticks, an int or a Rational)"
+    return ticks if ticks is not None else ticks_of(value.numerator, value.denominator)  # type: ignore[attr-defined]
 
 
 # The sort key for a list of Ticks: ints compared in C, not Ticks objects in Python.

@@ -19,6 +19,7 @@ the draw's own lawful set, public).
 """
 from dataclasses import MISSING, Field, fields
 from fractions import Fraction
+from common.ticks import Ticks
 
 from checker.woven_fidelity_types import BreachStatus, FidelityBreach, classify, report
 from common.constants import ROTATION_LEAD_STRATEGIES
@@ -95,7 +96,7 @@ def _empty(field: Field, value: object) -> bool:
         return value == field.default
     if field.default_factory is not MISSING:
         return value == field.default_factory()
-    return value is None or value is False or (not isinstance(value, (int, Fraction)) and not value)
+    return value is None or value is False or (not isinstance(value, (int, Fraction, Ticks)) and not value)
 
 
 def _h6_h7(plan: FormalPlan) -> list[FidelityBreach]:

@@ -40,10 +40,11 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from common.ticks import Ticks, of_ticks, time_ticks
 from theory.metre import bar_length, beat_length, is_compound_metre, is_strong_beat_onset
 
 
-def subdivision_length(*, metre: tuple[int, int]) -> Fraction:
+def subdivision_length(*, metre: tuple[int, int]) -> Ticks:
     """The beat's FIRST SUBDIVISION in whole-note units. A compound beat is a dotted unit, three of
     the metre's denominator units (`theory.metre.beat_length`), so its first subdivision is that
     denominator unit. A simple beat IS the denominator unit, and its first subdivision is its half:
@@ -51,44 +52,40 @@ def subdivision_length(*, metre: tuple[int, int]) -> Fraction:
     delegated ruling of 2026-09-25, docs/Tier4_Specs/metric_parallels.md S1.1). 3/8 is simple
     (#0476): its eighth beat subdivides into sixteenths."""
     if is_compound_metre(metre=metre):
-        return Fraction(1, metre[1])
+        return Ticks(1, metre[1])
     return beat_length(metre=metre) / 2  # lawcheck: L028 the binary division of a simple beat (metric_parallels.md S1.1): one time halved, one unit, no clock
 
 
-def grid_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int],
-                         step: Fraction) -> list[Fraction]:
+def grid_onsets_in_range(*, start: Ticks | Fraction, end: Ticks | Fraction, metre: tuple[int, int],
+                         step: Ticks | Fraction) -> list[Ticks]:
     """Every onset of the grid spaced by *step* in [start, end), absolute whole-note units from the
     piece's start and phased on its bar lines. *step* must tile the bar: a grid that did not would
-    drift off the bar lines it is phased on."""
+    drift off the bar lines it is phased on. Walked on raw ticks: the points are a `range`."""
     assert start < end, f"grid_onsets_in_range: [{start}, {end}) is not a range"
-    bl: Fraction = bar_length(metre=metre)
-    assert step > 0 and bl % step == 0, (
-        f"grid_onsets_in_range: step {step} does not tile the {metre[0]}/{metre[1]} bar ({bl}) -- "
-        f"pass a whole-number division of the bar (the beat, or `subdivision_length`)")
-    onset: Fraction = bl * (start // bl)        # the first bar line at or before `start` (a floor, so
-                                                # a negative start is phased too, never truncated)
-    out: list[Fraction] = []
-    while onset < end:
-        if onset >= start:
-            out.append(onset)
-        onset += step
-    return out
+    bl: int = bar_length(metre=metre).ticks
+    lo, hi, by = time_ticks(start), time_ticks(end), time_ticks(step)
+    assert by > 0 and bl % by == 0, (
+        f"grid_onsets_in_range: step {step} does not tile the {metre[0]}/{metre[1]} bar ({bar_length(metre=metre)}) "
+        f"-- pass a whole-number division of the bar (the beat, or `subdivision_length`)")
+    first: int = bl * (lo // bl)        # the first bar line at or before `start` (a floor, so a
+                                        # negative start is phased too, never truncated)
+    return [of_ticks(t) for t in range(first, hi, by) if t >= lo]
 
 
-def beat_onsets_in_range(*, start: Fraction, end: Fraction, metre: tuple[int, int]) -> list[Fraction]:
+def beat_onsets_in_range(*, start: Ticks | Fraction, end: Ticks | Fraction, metre: tuple[int, int]) -> list[Ticks]:
     """Every beat onset in [start, end), absolute whole-note units from the piece's start: the
     grid stepped by the beat, which always tiles the bar (every bar is a whole number of beats)."""
     return grid_onsets_in_range(start=start, end=end, metre=metre, step=beat_length(metre=metre))
 
 
-def is_beat_onset(*, onset: Fraction, metre: tuple[int, int]) -> bool:
+def is_beat_onset(*, onset: Ticks | Fraction, metre: tuple[int, int]) -> bool:
     """True when *onset* (absolute whole-note units from the piece's bar-1 downbeat) falls on a
     beat of *metre* -- exactly the onsets `beat_onsets_in_range` yields. No bar-relative step is
     needed: every bar is a whole number of beats, so a beat of the piece is a beat of its bar."""
-    return onset % beat_length(metre=metre) == 0
+    return time_ticks(onset) % beat_length(metre=metre).ticks == 0
 
 
-def next_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> Fraction:
+def next_strong_beat_onset(onset: Ticks | Fraction, metre: tuple[int, int]) -> Ticks:
     """The first metrical strong beat strictly AFTER *onset*: the accent by which a dissonance
     held into a strong beat must be gone -- a suspension resolves before the next accent, which
     Bach does in all 53 of the inventions' and duetti's two-voice suspensions
@@ -97,8 +94,8 @@ def next_strong_beat_onset(onset: Fraction, metre: tuple[int, int]) -> Fraction:
     Read off `is_strong_beat_onset`, the one statement of where the accents fall, walking the
     metre's own beat unit, so a compound or odd bar answers exactly as that predicate does.
     Every downbeat is strong, so the walk ends within one bar."""
-    unit: Fraction = Fraction(1, metre[1])
-    t: Fraction = (onset // unit + 1) * unit
+    unit: Ticks = Ticks(1, metre[1])
+    t: Ticks = (onset // unit + 1) * unit
     while not is_strong_beat_onset(t, metre):
         t += unit
     return t

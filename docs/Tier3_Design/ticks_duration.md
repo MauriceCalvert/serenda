@@ -138,9 +138,17 @@ composed before and after by the patch recipe, every `.note` and every other out
 tool, so this step carries no walk-seconds number; the four composes' wall clock (run in
 parallel) did not move, as expected for a site that was ~10% of the walk.
 
-**Step 2 (next): `theory.metre` / `metre_beats` grids on Ticks** -- removes `_position_ticks`
-and the Fraction `__eq__`/`_add` traffic from `bar_length`, `is_strong_beat_onset`,
-`grid_onset` (1M+ calls each in the profile). **Step 3: the walk's pass 0/1** (`weave_ep_uppers`,
+**Step 2 -- `theory.metre` / `metre_beats` on Ticks (this commit).** `bar_length`, `beat_length`,
+`subdivision_length`, every grid point (`grid_onsets_in_range` is now a `range` over raw ticks),
+`strong_beat_onsets_in_range` and `next_strong_beat_onset` return `Ticks`; the pulse and accent
+predicates read one bar-relative `divmod` on ints (`_beat_position`), where each was a Fraction
+`%`, `/`, `!=`, `int` chain (a million `__eq__` / `_add` calls per walk in the profile). An onset
+still handed in as a Fraction is read through `common.ticks.time_ticks`, the one seam, which also
+replaced the timeline's own `_position_ticks`. `metre.py` stays at its grandfathered 89
+statements. Two more `isinstance(x, Fraction)` gates fell to a `Ticks` reaching them through the
+bar grid: `counterpoint.subject_endings` (the close values) and `planner.woven_plan_contract`
+(an unset test that would have read `Ticks(0)` as unset). Screen: the same four seeds, every
+output bit-identical. **Step 3: the walk's pass 0/1** (`weave_ep_uppers`,
 `weave_walk_faults`, `weave_ep_sets`, `weave_ep_walk`, `weave_walk_frame.slot`/`bar_in`,
 `grid_harmony.slot_at`): the `sorted` and `bisect` over onsets keyed on `.ticks`, the window
 arithmetic on raw ints. The analysis tree stays `Fraction` (it reads floats off the corpus and

@@ -35,6 +35,7 @@ import re
 from collections.abc import Callable, Hashable, Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from common.ticks import Ticks
 from functools import lru_cache
 from pathlib import Path
 
@@ -71,7 +72,7 @@ class CloseTable:
         """Bach's (lead value, final value) pairs whose BOTH values are *admissible*, counts above zero, in
         value order; never the irregular bucket. Empty when Bach closed with none of them."""
         allowed: frozenset[Fraction] = frozenset(admissible)
-        assert allowed and all(isinstance(v, Fraction) and v > 0 for v in allowed), (
+        assert allowed and all(isinstance(v, (Fraction, Ticks)) and v > 0 for v in allowed), (
             f"admissible close values {sorted(map(repr, allowed))} must be a non-empty set of positive whole-note "
             f"Fractions: pass the values the metric state admits at the lead's and the final's onsets")
         pairs: dict[tuple[Fraction, Fraction], int] = {

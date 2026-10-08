@@ -21,8 +21,7 @@ profile, 2026-10-08); on ints it is the loop and nothing else.
 from fractions import Fraction
 
 from common.domain import Note
-from common.ticks import TICKS_KEY, Ticks
-from common.ticks_identity import ticks_of
+from common.ticks import TICKS_KEY, Ticks, time_ticks
 from theory.voice_line import voice_lines
 
 
@@ -39,18 +38,12 @@ def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
     return voice_lines(notes=notes)
 
 
-def _position_ticks(position: Ticks | Fraction) -> int:
-    """*position* in ticks. The migration seam: a grid position still built by `theory.metre` on
-    Fraction lands on the grid here (or is refused); a Ticks is read raw. Goes when metre lands."""
-    return position.ticks if type(position) is Ticks else ticks_of(position.numerator, position.denominator)
-
-
 def _note_sounding_at(
     vnotes: list[Note],
     position: Ticks | Fraction,
 ) -> Note | None:
     """The note of one voice sounding at *position*, or None (rest)."""
-    t: int = _position_ticks(position)
+    t: int = time_ticks(position)
     for n in vnotes:
         if n.onset.ticks <= t < n.onset.ticks + n.duration.ticks:
             return n
@@ -64,7 +57,7 @@ def _note_index_at(
     position: Ticks | Fraction,
 ) -> int | None:
     """Index of the note sounding at *position*, or None."""
-    t: int = _position_ticks(position)
+    t: int = time_ticks(position)
     for i, n in enumerate(vnotes):
         if n.onset.ticks <= t < n.onset.ticks + n.duration.ticks:
             return i
@@ -105,7 +98,7 @@ def _is_pedal_index(vnotes: list[Note], idx: int, bl: Ticks | Fraction) -> bool:
     ):
         end += 1
     span: int = vnotes[end].onset.ticks + vnotes[end].duration.ticks - vnotes[start].onset.ticks
-    return span >= _position_ticks(bl)
+    return span >= time_ticks(bl)
 
 
 def _sounding_index_walk(
@@ -122,7 +115,8 @@ def _sounding_index_walk(
     onset-sorted list that is the first note that can contain *t* -- the one the scan finds.
 
     The comparisons are on raw tick ints: the pointer's note is read once, as it is reached, into
-    its onset and end ticks (`_onset_end`), and each position once into its ticks."""
+    its onset and end ticks (`_onset_end`), and each position once into its ticks (`time_ticks`, the
+    seam for a position a not-yet-migrated producer still hands over as a Fraction)."""
     out: list[int | None] = []
     i: int = 0
     n: int = len(vnotes)
@@ -130,7 +124,7 @@ def _sounding_index_walk(
     if n:
         on, end = _onset_end(vnotes[0])
     for position in positions:
-        t: int = _position_ticks(position)
+        t: int = time_ticks(position)
         while i < n and end <= t:
             i += 1
             if i < n:
