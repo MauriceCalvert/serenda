@@ -90,6 +90,6 @@ def dovetail(rows: list[Row]) -> int:
                 continue
             total += sum(1 for r in peer
                          if any(lo < r.offset < hi for lo, hi in held))
-            total += sum(1 for o in onsets
+            total += sum(1 for o in sorted(onsets)
                          if any(r.offset < o < r.offset + r.duration for r in peer))
     return total

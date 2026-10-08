@@ -67,7 +67,7 @@ def staggered_attack_share(a: tuple[NoteRow, ...], b: tuple[NoteRow, ...]) -> fl
     onsets_b: set[Fraction] = {r.onset for r in b}
     union: set[Fraction] = onsets_a | onsets_b
     assert union, "staggered_attack_share needs at least one attack; both voices are empty"
-    return sum(1 for t in union if (t in onsets_a) != (t in onsets_b)) / len(union)
+    return sum(1 for t in sorted(union) if (t in onsets_a) != (t in onsets_b)) / len(union)
 
 
 def _sounding_at(rows: tuple[NoteRow, ...], t: Fraction) -> NoteRow | None:

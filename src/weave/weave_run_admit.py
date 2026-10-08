@@ -61,4 +61,4 @@ def complement(fr: Frame, notes: Sequence[Note], lo: Fraction, hi: Fraction) -> 
     points: list[Fraction] = [lo + i * fr.quaver for i in range(int((hi - lo) / fr.quaver))]
     sustain: float = sum(1 for t in points if t not in a or t not in b) / len(points)
     union: set[Fraction] = a | b
-    return sustain, sum(1 for t in union if (t in a) != (t in b)) / max(1, len(union))
+    return sustain, sum(1 for t in sorted(union) if (t in a) != (t in b)) / max(1, len(union))

@@ -99,7 +99,7 @@ def peer_slots(
     slots = int(span)
     start = _bar_start([n for ns in bar_notes.values() for n in ns], den)
     out: set[int] = set()
-    for offset in {n.offset for n in bar_notes[peer_act]}:
+    for offset in sorted({n.offset for n in bar_notes[peer_act]}):
         idx = (offset - start) / _SLOT
         if idx.denominator == 1 and 0 <= int(idx) < slots:
             out.add(int(idx))

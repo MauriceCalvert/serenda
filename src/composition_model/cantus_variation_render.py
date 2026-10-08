@@ -148,7 +148,7 @@ def walk(*, fixed: list[Placed], grid: HarmonicGrid, metre: tuple[int, int], sta
     chunks: list[tuple[Fraction, Fraction]] = _chunks(start=start, end=end, bar=Fraction(*metre), attacks=attacks)
     anchors: list[int] = []
     for k, (chunk_start, _) in enumerate(chunks):
-        fresh: bool = k == 0 or any(chunks[k - 1][0] < p <= chunk_start for p in phrases)
+        fresh: bool = k == 0 or any(chunks[k - 1][0] < p <= chunk_start for p in sorted(phrases))
         anchors.append(v0.anchor if fresh else max(anchors[-1] - _FALL, band[0] + _FALL))
     double: int | None = joint_double(others=others, end=end, close=close)
 

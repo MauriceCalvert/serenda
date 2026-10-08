@@ -53,6 +53,6 @@ def dovetail_score(
     ]
     hold: int = sum(
         1 for co, ce in cs_intervals
-        if any(co < fo < ce for fo in fixed_onsets)
+        if any(co < fo < ce for fo in sorted(fixed_onsets))
     )
     return fill + hold

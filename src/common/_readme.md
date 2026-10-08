@@ -115,10 +115,22 @@ direction the layering law enforces.
   `domain_realisation_entry.py` (its block level: entry, line, stamp, episode and spelling rows, `WovenRecord`) --
   `docs/Tier3_Design/fortspinnung/plan_fidelity_spec.md` S3-S4.
 
+**Time type**
+
+- `ticks.py` — `Ticks`, a whole-note-unit duration / onset / offset as ONE int on the 3840-per-whole
+  tick grid (`constants_ticks.py`), bit-identical to the equal `Fraction` (`==`, `hash`, `str`,
+  `float`, every operator; `tests/ticks_identity_test.py` pins each against `Fraction` itself) and
+  2-4x faster on the hot ops; the drop-in that replaces `Fraction` for time (design
+  `docs/Tier3_Design/ticks_duration.md`). Its operators live in `ticks_arith.py` (mixed-operand and
+  cold: `**`, `round(x, n)`, `limit_denominator`, format specs) and `ticks_order.py` (`< <= > >=`);
+  `ticks_identity.py` holds the three identities (`fraction_hash`, `fraction_str`, `ticks_of` -- the one
+  conversion onto the grid, which REFUSES an off-grid value rather than round it).
+
 **Constants**
 
 - `constants.py` — the facade, split by reach into `constants_cadence.py`,
-  `constants_duration.py` (the note values output may use), `constants_figuration.py` (since
+  `constants_duration.py` (the note values output may use), `constants_ticks.py` (the tick grid
+  `Ticks` lives on and the hash constants that make it hash as a `Fraction`), `constants_figuration.py` (since
   2026-09-29 also the subject library's operator-ruled line bounds `LIBRARY_LINE_RESTRIKE_MAX` and
   `SEQUENCE_STATEMENTS_MAX`, the spin operation names `SPIN_OPERATIONS` / `SPIN_RESTATEMENT_OPERATIONS`, the head
   selections `HEAD_SELECTIONS` / `LIBRARY_HEAD_SELECTIONS` and `NOTE_VALUE_IRREGULAR`, each bound with its

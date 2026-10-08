@@ -87,7 +87,7 @@ LEGAL_GRID: Fraction = min(VALID_DURATIONS)
 # Every duration here lands on the subject lattice; that is the invariant, and it is asserted
 # where the lattice is defined (`theory.sg_constants_tables`) rather than restated here.
 GENERATOR_DURATIONS: frozenset[Fraction] = frozenset(
-    d for d in VALID_DURATIONS if d >= Fraction(1, 16)
+    d for d in sorted(VALID_DURATIONS) if d >= Fraction(1, 16)
 )
 
 # The generator's finest note: nothing it CONSTRUCTS is shorter, and every constructed onset and

@@ -113,7 +113,7 @@ def _phrase_bounds(
     bounds.append(total_whole)
     spans: list[tuple[Fraction, Fraction, bool]] = []
     for lo, hi in zip(bounds, bounds[1:]):
-        is_cadential: bool = any(lo <= cs < hi for cs in cadence_starts)
+        is_cadential: bool = any(lo <= cs < hi for cs in sorted(cadence_starts))
         spans.append((lo, hi, is_cadential))
     if not spans:
         return [(Fraction(0), total_whole, True)]

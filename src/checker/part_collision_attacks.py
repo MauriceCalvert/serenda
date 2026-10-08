@@ -78,7 +78,7 @@ def joint_attacks(la: TopLine, lb: TopLine, tol: Fraction) -> tuple[JointAttack,
     """The pair's joint attacks in time order, paired one-to-one (module docstring)."""
     common = set(la.onsets) & set(lb.onsets)
     near = _near([t for t in la.onsets if t not in common], [u for u in lb.onsets if u not in common], tol)
-    paired = sorted([(t, t) for t in common] + near, key=lambda tu: (min(tu), tu[0]))
+    paired = sorted([(t, t) for t in sorted(common)] + near, key=lambda tu: (min(tu), tu[0]))
     return tuple(JointAttack(time=min(t, u), a_onset=t, b_onset=u, a_top=la.tops[la.at(t)], b_top=lb.tops[lb.at(u)])
                  for t, u in paired)
 

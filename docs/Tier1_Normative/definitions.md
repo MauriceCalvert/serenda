@@ -50,6 +50,21 @@ are fractions of a whole note.
 Any duration not in this table is illegal (L006, `VALID_DURATIONS`).
 Triplet durations and the breve are out of scope.
 
+**The integer carrier.** A whole-note-unit time value (a duration, an onset, an offset) may be
+held by `common.ticks.Ticks` instead of `Fraction`: one int, the value's count on a grid of
+**3840 ticks per whole note** (960 per crotchet, `common.constants_ticks`). The unit is unchanged
+-- `Ticks(1, 4)` is the crotchet and `Ticks(1)` the whole note -- and a `Ticks` is **bit-identical**
+to the equal `Fraction`: the same `==`, `hash`, `str`, `float` and the same answer from every
+operator, in either direction when the two meet, so the two types mix in a set, a dict key or an
+expression without a seam (`tests/ticks_identity_test.py` pins each identity against `Fraction`
+itself). Two things differ by design: a value the grid cannot carry (1/7, 1/9, 0.1 as a float) is
+**refused** at construction, never rounded, since every legal duration, every triplet and
+quintuplet subdivision of one, the cadence retrieval grid (1/192) and the subject lattice (1/16)
+sit on the grid and an off-grid value is a bug at its source; and time divided by TIME comes back
+as a dimensionless `Fraction` (L028), where time divided by a number stays `Ticks`. The grid is
+the engine's arithmetic grid, not the MIDI writer's PPQ (480) and not the corpus lattice
+(`GRID_FINE`, 23040), which are IO resolutions. Design: `docs/Tier3_Design/ticks_duration.md`.
+
 ### 1.2 What is not the unit
 
 A crotchet is **not** 1. A beat is **not** 1. These conventions appear
