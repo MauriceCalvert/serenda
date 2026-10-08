@@ -43,11 +43,6 @@ def untreated(fr: Frame, line: Sequence[Note], i: int, landing: bool) -> bool:
     return leapt and nxt.pitch > n.pitch
 
 
-def lines(fr: Frame, node: Node) -> list[list[Note]]:
-    """The node's notes per run part, in onset order."""
-    return [sorted((n for n in node.notes if n.voice == v), key=lambda n: n.onset.ticks) for v in fr.run_parts]
-
-
 def resolves(fr: Frame, line: Sequence[Note], i: int) -> bool:
     """Line note *i* steps from a non-chord tone of its slot (module docstring)."""
     if i == 0:
@@ -83,18 +78,19 @@ def readings(fr: Frame, node: Node, onsets: Sequence[Ticks], cache: dict | None 
     A part's readings move with its octave (pitch classes and step sizes alone are read), so *cache* keeps them per
     part line an octave apart once."""
     landing: bool = node.bar == fr.ep.bars - 1
+    by: dict[int, int] = dict(node.by)
     per_part: list[list] = []
-    for line in lines(fr, node):
+    for v, line in zip(fr.run_parts, node.base.lines):     # the seating's line; the node's lies by[v] (octaves) away
         base: int = (min(n.pitch for n in line) // _OCTAVE) * _OCTAVE if line else 0
         key: tuple = (landing, tuple((n.pitch - base, n.onset.ticks, n.duration.ticks) for n in line))
         if cache is None or key not in cache:
             shifted = [replace(n, pitch=n.pitch - base) for n in line]
             got = _line_readings(fr, shifted, onsets, landing)
             if cache is None:
-                per_part.append(_moved(got, base))
+                per_part.append(_moved(got, base + by.get(v, 0)))
                 continue
             cache[key] = got
-        per_part.append(_moved(cache[key], base))
+        per_part.append(_moved(cache[key], base + by.get(v, 0)))
     return {t: tuple(part[i] for part in per_part) for i, t in enumerate(onsets)}
 
 

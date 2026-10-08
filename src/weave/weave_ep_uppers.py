@@ -39,13 +39,14 @@ def unary(fr: Frame, node: Node, walk: Sequence[Note], context: Sequence[Note]) 
     ctx: list[Note] = [n for n in list(walk) + list(context) if n.onset.ticks < hi and n.onset.ticks + n.duration.ticks > lo]
     ctx += [n for n in fr.before if n not in ctx] if node.bar == 0 else []
     ctx += list(fr.after) if node.bar == fr.ep.bars - 1 else []
-    faults = fr.reader.added(list(node.notes), ctx)
+    notes: list[Note] = list(node.notes)          # built once: the node's seating moved by its octaves
+    faults = fr.reader.added(notes, ctx)
     if any_hard(faults):
         return None
     seats: list[Note] = [n for n in mine if n.onset.ticks in fr.half_set]
-    lows = [min((u.pitch for u in node.notes if u.onset.ticks <= s.onset.ticks < u.onset.ticks + u.duration.ticks),
+    lows = [min((u.pitch for u in notes if u.onset.ticks <= s.onset.ticks < u.onset.ticks + u.duration.ticks),
                 default=None) for s in seats]
-    terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, list(node.notes)),
+    terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, notes),
                              "prefs": sum(1 for s, low in zip(seats, lows) if low is not None and s.pitch > low - _FOURTH)}
     if node.spec is not None:
         new, plays, recent, material, inv, sustain, oblique, band = node.rank

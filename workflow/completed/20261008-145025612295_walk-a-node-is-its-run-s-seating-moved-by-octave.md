@@ -1,0 +1,5 @@
+## 2026-10-08 (14:50) — walk: a node is its run's seating moved by octaves -- copies built only where read, walk 7% faster, every note unchanged
+
+The ticks migration's profile left weave_ep_nodes.moved on top: one dataclasses.replace per note per seat octave (1.3M copies on fugue4 C 1). A node is now its run's Seating (notes at one reference seating, shared by every seat octave) moved by whole octaves per part (Node.by); placed / notes / open_beats are built only where read (the verify, pass 2's admitted nodes). The bitsets read the seating (readings keyed an octave apart and moved by the node's octave; R23 on pitch classes; voice order and band as moved sums and bounds).
+
+Proof: twelve fresh captures (the old ones held Fraction notes) dry-run with all 104 episode digests and traces identical, master's code against this; four confirming composes' .note byte-identical, 0 errors. Summed episode time 413 -> 384 s (fugues 9-12%, sinfonias 3-5%; predicted 10-15%). Over the day: sinfonia C 2 compose 321 -> 175 s (walk 142 -> 50 s), fugue4 C 1 111 -> 57 s. design_fortspinnung.md S8.14.14.

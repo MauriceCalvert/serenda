@@ -16,7 +16,7 @@ from dataclasses import replace
 from fractions import Fraction
 from itertools import product
 
-from weave.weave_ep_nodes import Node, bar_span, moved, shifts
+from weave.weave_ep_nodes import Node, bar_span, moved, seating, shifts
 from weave.weave_ep_spelling import naturals, witnessed
 from weave.weave_line import inverted
 from weave.weave_note import Placed
@@ -69,15 +69,15 @@ def _toned(fr: Frame, u: int, part: int, cell: tuple, shrink: list[Placed], memo
         placed: list[Placed] = shrink + ([tone] if tone is not None else [])
         base: int = (min(p.pitch for p in placed) // _OCTAVE) * _OCTAVE
         key: tuple = tuple((p.pitch - base, p.onset) for p in placed)
+        placed0: tuple[Placed, ...] = moved(tuple(placed), {part: -base})
         if key not in memo:
-            notes0 = heard(fr, list(moved(tuple(placed), {part: -base})))
-            memo[key] = (notes0, harmony_inside(fr, notes0, lo, hi), witnessed(fr, list(moved(tuple(placed), {part: -base}))),
+            notes0 = heard(fr, list(placed0))
+            r7_open = harmony_inside(fr, notes0, lo, hi)
+            memo[key] = (seating(fr, (), tuple(notes0), tuple(r7_open[1])), r7_open[0], witnessed(fr, list(placed0)),
                          naturals(fr, notes0))
-        notes0, (r7, open0), raised, unraised = memo[key]
-        notes = list(moved(tuple(notes0), {part: base}))
-        open_beats = [(v, t, replace(n, pitch=n.pitch + base)) for v, t, n in open0]
+        seat, r7, raised, unraised = memo[key]
         move: int = 0 if tone is None or abs(tone.pitch - shrink[-1].pitch) <= _STEP_MAX else abs(
             tone.pitch - shrink[-1].pitch)
-        out.append(Node(u, None, cell + (None if tone is None else tone.pitch,), tuple(placed), tuple(notes), r7,
-                        tuple(open_beats), (int(entering), move), raised, unraised))
+        out.append(Node(u, None, cell + (None if tone is None else tone.pitch,), replace(seat, placed=placed0),
+                        ((part, base),), r7, (int(entering), move), raised, unraised))
     return out

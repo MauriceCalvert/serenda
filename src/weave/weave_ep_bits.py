@@ -121,7 +121,8 @@ def _r23_ok(fr: Frame, nodes: list[Node], slot, nat: int, context: list) -> int:
     ctx_raise: bool = any(n.pitch % 12 == (nat + 1) % 12 for n in inside)  # lawcheck: L028 the raise
     out: int = 0
     for i, node in enumerate(nodes):
-        attacks = [n for n in node.notes if slot.start <= n.onset < slot.end]
+        # the seating: R23 reads pitch classes, which the node's octave leaves as they are
+        attacks = [n for n in node.base.notes if slot.start <= n.onset < slot.end]
         forms = [{q % 12 for q in spellings(fr, n, True)} for n in attacks]  # lawcheck: L028 pitch classes
         maybe_nat: bool = ctx_nat or any(nat in f for f in forms)
         sure_raise: bool = ctx_raise or any(f == {(nat + 1) % 12} for f in forms)  # lawcheck: L028 the raise

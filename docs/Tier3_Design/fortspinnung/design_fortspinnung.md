@@ -3452,3 +3452,16 @@ the walk, its `isinstance` machinery a further 15-17%; the hottest site the chec
 `docs/Tier3_Design/ticks_duration.md` (another session, `92abae3d4`): its own measurement is 2-4x a hot operator; the
 order of magnitude needs the hot loops over raw tick ints, profile-led -- the checker's timeline first, then the walk's
 passes 0 and 1.
+
+**Then (same day).** The ticks migration landed (`ticks_duration.md` S6, `8ea59fa70`..`51df35f52`: the walk 35-44%
+faster, every episode identical). Its profile's top remaining cost was ours: `weave_ep_nodes.moved`, one
+`dataclasses.replace` per note per seat octave (1.3M copies on fugue4 C 1). **Built:** a node is its run's `Seating`
+(the placed and heard notes, the open beats and the per-part lines at ONE reference seating, shared by every seat
+octave of the run) moved by whole octaves per part (`Node.by`); `placed`, `notes` and `open_beats` are built only
+where read -- the path's verify and pass 2's admitted nodes. The bitsets read the seating: the readings key on the
+line an octave apart and move by the node's octave (as before), R23 reads pitch classes, the voice order and the band
+are sums and bounds moved by the octave. **Proof:** twelve fresh captures (`cap3`, on the Ticks tree) dry-run with
+all 104 episode digests and traces identical, master's code against this; the four confirming composes' `.note`s
+byte-identical, 0 errors. **Time:** the twelve's summed episode time 413 -> 384 s (fugues 9-12%, sinfonias 3-5%);
+fugue4 C 1's compose 60 -> 57 s, sinfonia C 2's 179 -> 175 s. Over the day: sinfonia C 2's compose 321 -> 175 s, its
+walk 142 -> 50 s; fugue4 C 1's compose 111 -> 57 s.
