@@ -10,6 +10,7 @@ their pitches -- their steps, one an attack. The inner line is the walker's and 
 - LOMBARD: each such pair -> 1/16 + 3/16.
 - SPLIT (his figure): in a line of 16ths, every other 16th split into two 32nds, the second a step: toward the note
   after where that is a skip away (passing), away from it where it is a step (a turn, never the next note re-struck).
+  In ONE outer line only, the busier (S4q): the other keeps its plain rhythm.
 - DISPLACED: every attack after the first a value (the line's commonest gap) later: the line straddles the beat.
 - CROSSED (3 against 2): an eighth line re-timed 3/16, 3/16, 1/8 -- groups of three across the beat.
 - BROADENED: every gap doubled from the first attack: a written-out ritardando (the idea's last half bar).
@@ -125,7 +126,12 @@ def apply(device: str, cell: CellRow) -> CellRow | None:
     if device == PLAIN:
         return cell
     lines: dict[str, Line] = {}
-    for name in ("top", "bass"):
+    # Both outer lines, except SPLIT, which ornaments ONE -- the busier, the top on a tie (toccata_implement.md S4q):
+    # split in both at once, every note became note, neighbour, note in the top and the bass alike, and where the lines
+    # step together under it the two ran one decorated figure a twelfth apart (capriccio Dm/1000 b22, Bob's BLOCKER:
+    # "one line with a hollow shadow"); Bach decorates one part against a plainer one.
+    for name in ((("bass",) if len(cell.bass.onsets) > len(cell.top.onsets) else ("top",)) if device == SPLIT
+                 else ("top", "bass")):
         line: Line = getattr(cell, name)
         if len(line.onsets) < _MIN_ATTACKS:
             continue

@@ -2231,6 +2231,16 @@ CS1 entering at beat 1.75 and CS2 at beat 2; b30's CS2 enters on F5 at beat 2 in
 order"*); his one BLOCKER is b23, the capriccio movement this change does not touch (`workflow/todo.md`). Delivered
 `d:\downloads\serenda\capriccio_fugue_Dm_1000_cshead\`.
 
+## 4q. The split ornament in one part only (2026-10-09; Dm/1000 b22)
+
+The rhythm device SPLIT (`planner.rhythm_devices`) re-timed both outer lines alike, so where they stepped together the top
+and bass ran one decorated figure a twelfth apart (Dm/1000 b22: six parallel fifths; Bob BLOCKER in four reads). Now it
+ornaments ONE outer line, the busier (the top on a tie); the other keeps its plain rhythm; other devices unchanged.
+Composed (capriccio C/1002, Dm/1000, D/1004, Cm/1006, before and after): C/1002 byte-identical, D/1004 1.0 %, Dm/1000
+8.5 % (b15, b21-25), Cm/1006 15.9 % (b13-20); errors unchanged (Cm/1006's one error pre-existing). Bob: Dm b22 no
+longer a BLOCKER; Cm/1006 no BLOCKER in the moved bars (its b9 inherited). Still open: Dm b23, the held E6 over F (the top's
+figure, a separate cause). Delivered `d:\downloads\serenda\capriccio_fugue_Dm_1000_split\`.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

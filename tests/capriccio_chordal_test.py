@@ -229,6 +229,11 @@ def check_the_rhythmic_devices() -> None:
     assert apply("displaced", eighths).top.onsets == (Fraction(0), _Q, Fraction(3, 8))
     assert apply("broadened", eighths).top.onsets == (Fraction(0), _Q)
     assert apply("split", eighths) is None and apply("plain", eighths) == eighths
+    both = _cell(top=("0", "1/16", "1/8", "3/16"), bass=("0", "1/16", "1/8", "3/16"))
+    split_both = apply("split", both)
+    assert split_both.top != both.top and split_both.bass == both.bass, "SPLIT ornaments ONE line, the top on a tie (S4q)"
+    busier_bass = _cell(top=("0", "1/8", "1/4", "3/8"), bass=("0", "1/16", "1/8", "3/16", "1/4"))
+    assert apply("split", busier_bass).top == busier_bass.top, "the busier line takes the ornament, the other stays plain"
     for device in ("dotted", "lombard", "split", "displaced", "crossed", "broadened"):
         for c in _VOCABULARY:
             done = apply(device, c)
