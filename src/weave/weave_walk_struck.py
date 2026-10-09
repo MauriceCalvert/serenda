@@ -1,0 +1,25 @@
+"""COST -- Bob's GRIND (docs/Tier3_Design/fortspinnung/design_fortspinnung.md S8.14.16): an upper note STRUCK with a walk
+SEAT (the half-bar line, the chord's root or third) a second, seventh or ninth from it.
+
+Bob, on three rounds of the walked sinfonia C 2 (S8.14.11-12): "the episodes' upper figure grinding in sevenths and
+ninths on the beat". The treatment law admits the shape (an appoggiatura or accented passing tone resolves it, R015 the
+same), and in Bach it is rare where the bass is struck too: of the upper-part-against-bass pairs on a strong beat of his
+episodes, the dissonance struck together with the bass is 1.1% in the WTC four-voice fugues and 0.3% in the sinfonias;
+his strong-beat dissonance is HELD into the beat, the suspension (13-15%). Ours before: 25% and 16%
+(`tools/fortspinnung/bach_episodes.py` `beat_grind`, the same read on both). A held upper note is not counted: that is
+Bach's shape. A cost, one unit a struck pair, never a veto (CLAUDE.md, out of the rut: a listener's fault is a cost).
+"""
+from collections.abc import Sequence
+
+from common.domain import Note
+
+_GRIND: frozenset[int] = frozenset({1, 2, 10, 11})     # semitones apart, mod 12: a second, a seventh, a ninth
+
+
+def struck_on_seats(seats: Sequence[Note], uppers: Sequence[Note]) -> int:
+    """The upper notes of *uppers* attacked with a walk seat of *seats* and a second, seventh or ninth from it."""
+    at: dict[int, list[int]] = {}
+    for s in seats:
+        at.setdefault(s.onset.ticks, []).append(s.pitch)
+    return sum(1 for u in uppers for p in at.get(u.onset.ticks, ())
+               if abs(u.pitch - p) % 12 in _GRIND)  # lawcheck: L028 an interval class

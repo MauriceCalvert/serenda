@@ -95,6 +95,7 @@ def measure_file(path: Path, label: str) -> dict:
             "suspensions": {o: susp.get(o, 0) for o in lines},
             "harmony": {"steps": [], "key_from": None, "key_to": None},
             "thinning": be.thinning(lines, lo, hi, beat),
+            "beat_grind": dict(be.beat_grind(lines, lo, hi, beat, bar / 2 if num % 2 == 0 else bar)),  # lawcheck: L028 a metre numerator's parity picks the strong-beat grid, as be.strong_beats
         })
     return {"movement": path.stem, "bwv": path.stem, "title": "", "pop": label, "metre": f"{num}/{den}",
             "parts": len(lines), "subject_notes": len(subject), "subject_length_bars": float(length / bar),

@@ -403,6 +403,34 @@ def part_stats(line: Line, lo: Fraction, hi: Fraction, beat: Fraction, mat: list
 
 # ---------------------------------------------------------------- driver
 
+def beat_grind(lines: dict[int, Line], lo: Fraction, hi: Fraction, beat: Fraction, strong: Fraction) -> Counter:
+    """Every BEAT of the episode, every pair of UPPER parts sounding there (the lowest sounding part left out): the
+    pair's interval class (`dis_semitone` 1/11, `dis_tone` 2/10, else `cons`), split by how it arrives -- `struck`
+    (both attacked on the beat) or `held` (one sounding from before it, a suspension's shape). Bob's FLAW on the walked
+    episodes (design_fortspinnung.md S8.14.11-12): the upper figure grinding in sevenths and ninths on the beat."""
+    c: Counter = Counter()
+    t = math.ceil(lo / beat) * beat
+    while t < hi:
+        sounding = [n for n in (sounding_at(ln, t) for ln in lines.values()) if n is not None]
+        strength = "strong" if t % strong == 0 else "weak"
+        if len(sounding) >= 3:
+            bass, *uppers = sorted(sounding, key=lambda n: n.midi)
+            for i, a in enumerate(uppers):
+                for b in uppers[i + 1:]:
+                    ic = abs(a.midi - b.midi) % 12
+                    cls = "dis_semitone" if ic in (1, 11) else "dis_tone" if ic in (2, 10) else "cons"
+                    how = "struck" if a.onset == t and b.onset == t else "held"
+                    c[f"{cls}_{how}"] += 1
+                # The upper part against the BASS: 2nd/7th/9th, by which of the two arrives on the beat.
+                ic = (a.midi - bass.midi) % 12
+                cls = "dis" if ic in (1, 2, 10, 11) else "cons"
+                how = ("struck" if a.onset == t and bass.onset == t else "upper_held" if bass.onset == t
+                       else "bass_held" if a.onset == t else "both_held")
+                c[f"bass_{strength}_{cls}_{how}"] += 1
+        t += beat
+    return c
+
+
 def measure(conn, row, pop: str, debug: bool) -> dict:
     mid, catalog, number, title, num, den, origin, ppq, key, work_key, changes = row
     base = {"movement": mid, "bwv": number, "title": title, "pop": pop}
@@ -473,6 +501,7 @@ def measure(conn, row, pop: str, debug: bool) -> dict:
             "suspensions": {o: susp.get(o, 0) for o in lines},
             "harmony": harmony(conn, int(mid), lo, hi, bar / 2),
             "thinning": thinning(lines, lo, hi, beat),
+            "beat_grind": dict(beat_grind(lines, lo, hi, beat, bar / 2 if int(num) % 2 == 0 else bar)),  # lawcheck: L028 a metre numerator's parity picks the strong-beat grid, as strong_beats
         })
     out = {**base, "metre": f"{num}/{den}", "parts": len(lines), "subject_notes": len(subject),
            "subject_length_bars": float(length / bar), "entries": [(float(o / bar) + 1, p) for o, p in found],

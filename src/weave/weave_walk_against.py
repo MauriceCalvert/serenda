@@ -13,6 +13,8 @@ design_fortspinnung.md S8.13.3, its build record S8.13.10, his rulings S8.13.17,
   free (S8.13.10); a bass NON-chord tone so dissonant is a passing tone, entered and left by step.
 - **COST -- Bob's doubled leading tone** (``doubled_leading``, S8.13.15 (c)): a walk note on a raised pitch class an
   upper part sounds at its onset.
+- **COST -- Bob's grind** (``weave_walk_struck``, S8.14.16): an upper note STRUCK with a walk seat a second, seventh
+  or ninth from it -- admitted by the law above, but Bach's strong-beat dissonance against the bass is held, not struck.
 """
 from collections.abc import Sequence
 from fractions import Fraction

@@ -3477,3 +3477,48 @@ sinfonia C 2 with it), and he lit the walk on these times. `data/genres/fugue4.y
 `wtc4`. **Registered:** the four confirming composes lit by the yaml byte-identical to the same tree lit by the brief,
 0 errors. **Measured:** identical `.note`s, 0 errors; fugue4 C 1 63 s, sinfonia C 2 144 s, fugue4 Am 1 41 s, sinfonia
 Am 1 22 s (four side by side). Fixtures: `tests/assembly_test.py` (the preset walks; the slow section names the march).
+
+#### 8.14.16 Bob's GRIND -- an upper note struck with the walk's seat a second, seventh or ninth from it (2026-10-09, his "beat grind")
+
+**The fault** (Bob, sinfonia C 2, rounds 1-3, S8.14.11-12): "the episodes' upper figure grinding in sevenths and
+ninths on the beat". Logged then as the runs' own windows; **measured now, it is the run AGAINST THE WALK.** One read
+on both sides (`tools/fortspinnung/bach_episodes.py` `beat_grind`, `our_episodes.py` the same over `.note`s): every
+beat of every episode, every upper part against the lowest sounding part, split by beat (the half-bar line strong) and
+by which note arrives on it. Bach (coda left out) -- a strong-beat 2nd/7th/9th against the bass STRUCK with it: WTC
+four-voice 1.1%, sinfonias 0.3% (organ trios 3.4%, WTC three-voice 1.9%); HELD into the beat over a struck bass, the
+suspension: 12.9% and 15.4%. Ours, the four confirming composes lit: struck **25.3%** (fugue4) and **16.0%**
+(sinfonia), held 0.0% and 0.5%. Between the upper parts the same holds (struck on any beat: Bach 2.5% / 1.1%, ours
+7.2% / 5.6%). The weak beats are not the fault (Bach 4.4% / 3.9% struck, ours 3.1% / 7.1%).
+
+**The cause.** Every one of the 54 instances is an upper note on the half-bar line -- most LEAPT INTO and left by step,
+an appoggiatura (fugue4 C 1 bar 6: A4 D6 C6 over C3) -- struck with the walk's SEAT (the chord's root or third). R7
+and the treatment law admit it (an upper non-chord tone carries its own dissonance where it is treated, S8.13.10;
+R015 justifies an attacked note resolving down by step whatever its approach, and off a cadence the checker drops
+`unprepared_dissonance`), so pass 2 paid nothing for it. Bach's strong-beat dissonance against the bass is prepared.
+
+**The cure: a COST** (`weave_walk_struck.struck_on_seats`, in pass 2's unary `cost` beside Bob's doubled leading
+tone): one unit for each upper note attacked with a walk seat a second, seventh or ninth from it. A held upper note
+is not counted (Bach's shape); no veto (CLAUDE.md, out of the rut -- S8.13.18's HARD treatment law starved the walk
+and is not re-proposed). Pass 1 is untouched. Fixture `tests/weave_walk_struck_test.py` (a struck ninth and seventh
+cost one each; a held dissonance, a consonance and an off-seat clash cost nothing).
+
+**Registered:** the walks unchanged; only the walked episodes' upper notes move; the strong-beat struck grind under
+5%; 0 errors; warnings may rise a little. **Measured** (the four composes, against the lit compose before): 0 errors
+each; strong-beat struck grind **25.3% -> 4.0%** (fugue4), **16.0% -> 4.4%** (sinfonia); between the uppers 7.2% ->
+0.6% and 5.6% -> 2.2%; warnings 11 -> 12, 9 -> 13, 13 -> 16, 8 -> 10 (fugue4 C 1, sinfonia C 2, fugue4 Am 1,
+sinfonia Am 1); notes moved 114/706, 673/2072, 164/663, 12/489, every moved bar inside a walked episode; the walk
+unchanged but for one bar's connectors in sinfonia C 2 (bar 52: pass 1 reads the material sounding into its episode,
+whose uppers moved -- the seats the same); times 56 / 136 / 36 / 20 s. The capriccio fugues walk on the same engine:
+their episodes' uppers move with it (not composed here, E012).
+
+**Bob** (blind, graded, one piece a genre: the two pieces most moved). **sinfonia C 2 -- PASS, no BLOCKER**
+("competent three-part fugal writing"); the grind of three earlier rounds is no longer named, nor the bar-6 borderline
+(bar 6 moved). His top FLAW: every block's joint thins to one bare line on beat 4 (eleven times; the plan's rests);
+then the bars 17-24 episode circling without arrival, passing outer parallels (21, 26, 37, 38, 54), bar 71's closing
+stretto rubbing in sevenths and ninths (subject against subject: inherited, not a walked episode). **fugue4 Am 1 --
+PASS, no BLOCKER**; top FLAW: hollow octave episodes, three parts landing in octaves on the beat (6, 19-20, 27-28).
+**Read against the notes:** partly THIS change's -- the moved bars' semiquaver points with three parts on one pitch
+class went 2 -> 11 in this piece (bar 6 0 -> 4; 19, 20, 24 0 -> 2 each), the optimum paying an octave where it paid a
+grind; 27-28 and the two-part shadowing in 19-20 were there before. One seed of three (fugue4 C 1 9 -> 9, sinfonia C 2
+0 -> 0): a FLAW, logged as a cause to watch, not chased (out of the rut, rule 3). **Released**; both pieces delivered
+to `d:\downloads\serenda\walk_grind_s81416\` for his ear -- **APPROVED** by his ear 2026-10-09 ("approved. land it").
