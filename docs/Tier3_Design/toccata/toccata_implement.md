@@ -2413,6 +2413,10 @@ b22-25; Gm/1005 b26-30; D/1010 b30; errors 0; warnings C 100 -> 99, the rest unc
 clear. **Bob** (blind, C/1002's fugue): no BLOCKER in a moved bar; his one BLOCKER is b18 (the upper pair's parallel
 seconds), unmoved and inherited -- the arioso lane's checker kind (S4x there). Released.
 
+**A side effect on the default consort's b24** (S4w's read): recomposed on this master, b24 sounds variant 3 of 18 (was
+10), its top part ABOVE the subject's tail (B4, A5, F5, G5 over D4, C4) where it sank into it; no second struck, no key
+shared. Read from the notes, not by Bob (the consort is not delivered).
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a
