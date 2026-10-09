@@ -5407,6 +5407,10 @@ E011's 2% floor does not apply.
   rides it in parallel fourths and then parallel ninths (E5/D4 into D5/C4). The kind reports those ninths: it agrees
   with the ear, but its cost found no better line at that bar. The cause he names is the bassoon's register, which is
   the woven sinfonia's lane and not this kind's. One read on one seed: logged.
+- **Re-taken on master `6ab7bf291` (S4s.1):** the same eight sinfonias move, exits are identical, errors are 0.
+- **Not this kind's shape:** C/1002's fugue b6 on the default consort (work b34; a peer's Bob BLOCKER). There, tracks 0
+  and 2 braid by oblique motion: F5 sounds under a held G5, then F5/E5 is struck, with one voice holding its pitch
+  between common attacks. The kind measures only motion in step. It stays open until it is measured on Bach.
 - Tests: `piece_checker_parallel_seconds_test` covers must-reject (b58's shape, sevenths, compound seconds) and
   must-pass (contrary, oblique, consonant, a retrieved span).
 
