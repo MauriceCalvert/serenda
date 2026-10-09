@@ -870,3 +870,19 @@ offsets going stale, this is about an offset that was wrong when it was certifie
 
 Worth the operator's ruling on whether it earns an id, since the re-sweep it implies is the
 ear-gated one that is already owed.
+
+## Two Bob BLOCKERs on capriccio_fugue Dm/1000 handed to the lanes that own them (2026-10-09)
+
+Recorded in `docs/Tier3_Design/toccata/toccata_implement.md` S4l ("The remaining BLOCKERs, weighed"). Both lie in bars
+the operator auditioned and approved ("both approved", `capriccio_fugue_Dm_1000_chordal`), so neither is owed against
+his ear; each is a cause its own lane may want. Compose: `tools\capriccio_fugue.py --home-key Dm --seed 1000
+--fugue-seed 1000 --fugue-consort harpsichord4_woven`.
+
+- **The capriccio's chordal body (capriccio lane, S4k/S4n): Dm/1000 b22-23**, named by Bob in three blind reads. b22
+  beats 1-2.75: track 0 (C6 D6 C6 Bb5 ...) and track 3 (F3 G3 F3 E3 ...) in identical rhythm a twelfth apart, twelve
+  notes of outer-voice parallel twelfths over held C4/A3. b23 beats 3.25-4: E6 held a major seventh over bare F2/F3/F5,
+  left by a tritone. A note to the capriccio-cleanup session expired undelivered (its permission mode differs).
+- **The subject library (counterpoint lane): the woven complex's CS2 head.** In this fugue CS2 opens on a struck
+  dissonance against the subject's first note, held a crotchet (b30 E5 a ninth over the subject's D3; b40, fugue b13,
+  B2 under A3 with CS1's C5 above). Bob hears it at every CS2 entry (b30, 31, 32, 36, 45) and calls b40 a BLOCKER in
+  three reads. The library certifies such a head; a change there redraws every fugue's subject.
