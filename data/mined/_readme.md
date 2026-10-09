@@ -519,16 +519,19 @@ leaves two or more movements on each side (no-op on every frame live before it; 
 Pieces: praeludium G/1002 6% and toccata Dm/1000 8% moved, both checker-clean and passed by Bob; the other 14
 unmoved. The preludes journey's median dwell is 6 bars an area (13 two-bar areas before S4).
 
+**Landed last, the same day: `_corpus/half_bar_clock.yaml`**, re-mined over the landed preludes slice. It had sent
+toccata Gm/1005 into its support search's "no inner parts" assertion; the toccata lane fixed that search at its cause
+(`docs/Tier3_Design/toccata/toccata_implement.md` S4h: the walking part may skip a third between tones of its chord),
+and under the re-mined clock Gm/1005 plans. Pieces: toccata Gm/1005 10% moved, its arioso idiom from bar 9, prelude
+C/1000 5%, toccata C/1002 1%; every one checker-clean, the three over 2% passed by Bob. The whole
+`toccata_arioso_fugue` Gm/1005 went to his ear (it replaces his "excellent" arioso2 baseline, toccata_implement.md
+S4f.2).
+
 **Held on their stamps, each with its cause (owed):**
 - `inventions/entry_spacing.yaml` -- its re-mine moves the station shares (exposition 0.137 -> 0.198, return
   0.209 -> 0.25, S4's key areas) and with them the woven development: fugue4 seed 2 can no longer seat a
   development walk (`woven_plan_contract`), and trio sonata Gm/1002 drew a BLOCKER at bars 33-34 (Bob). Its
   re-mine is a design question for the woven development under the S4 key areas.
-- `_corpus/half_bar_clock.yaml` (re-mined over the preludes slice) sends toccata Gm/1005 into its support search's assertion (BWV 911/1, "no inner
-  parts") -- the toccata lane's, already failing G/1001 before any re-mine. **The search's dead end is fixed at its
-  cause** (`docs/Tier3_Design/toccata/toccata_implement.md` S4h, 2026-10-09: the walking part may skip a third between
-  tones of its chord, Bach's, as the last preference; G/1001, D/1006 and D minor/1002 now plan, every support that
-  planned before byte-identical); Gm/1005 under the re-mined clock is still to be re-tested with the slice's chain.
 - **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell
   pool, has drifted from the vocabulary it was promoted from: 30 of its 37 cells are not rows of today's staged
   `preludes/cell_vocabulary.yaml` (2026-08-03 pool, 2026-09-29 slice), and `prelude_cell_pool_test` fails on master

@@ -18,22 +18,22 @@ meta:
   corpus:
     schema: canonical
     db_label: canonical.db
-    derivations: ['decorate@2.0.0@2026-09-21T16:14:30', 'load@2.0.0@2026-09-21T16:14:30', 'pin@2.0.0@2026-09-21T16:14:30',
-      'quantise@2.0.0@2026-09-21T16:14:30', 'select@2.0.0@2026-09-21T16:14:30']
+    derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47',
+      'pin@2.2.0@2026-10-08T23:23:47', 'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
   slice: preludes
-  members: 91
+  members: 89
   skipped: {}
   duple_metres: [4/4, 2/4, 2/2]
 all:
   clock:
     4/4:
-      bars: 1515
-      named: 716
-      named_share: 0.473
-      one: 0.226
-      two: 0.321
-      three_plus: 0.453
-      second_chord_beat: {2: 50, 3: 67, 4: 113}
+      bars: 1407
+      named: 661
+      named_share: 0.47
+      one: 0.242
+      two: 0.312
+      three_plus: 0.446
+      second_chord_beat: {2: 47, 3: 58, 4: 101}
     2/4:
       bars: 119
       named: 81
@@ -43,73 +43,73 @@ all:
       three_plus: 0.0
       second_chord_beat: {2: 55}
     2/2:
-      bars: 307
-      named: 174
-      named_share: 0.567
-      one: 0.305
-      two: 0.695
+      bars: 415
+      named: 281
+      named_share: 0.677
+      one: 0.249
+      two: 0.751
       three_plus: 0.0
-      second_chord_beat: {2: 121}
+      second_chord_beat: {2: 211}
     6/8:
-      bars: 272
-      named: 37
-      named_share: 0.136
-      one: 0.351
-      two: 0.135
-      three_plus: 0.514
-      second_chord_beat: {4: 2, 6: 3}
+      bars: 116
+      named: 15
+      named_share: 0.129
+      one: 0.133
+      two: 0.067
+      three_plus: 0.8
+      second_chord_beat: {6: 1}
     12/8:
       bars: 232
-      named: 22
-      named_share: 0.095
-      one: 0.227
-      two: 0.136
-      three_plus: 0.636
-      second_chord_beat: {5: 1, 12: 2}
+      named: 58
+      named_share: 0.25
+      one: 0.172
+      two: 0.155
+      three_plus: 0.672
+      second_chord_beat: {5: 1, 7: 2, 10: 1, 12: 5}
     3/4:
-      bars: 1206
-      named: 598
-      named_share: 0.496
-      one: 0.51
-      two: 0.254
-      three_plus: 0.236
-      second_chord_beat: {2: 66, 3: 86}
+      bars: 1068
+      named: 620
+      named_share: 0.581
+      one: 0.497
+      two: 0.294
+      three_plus: 0.21
+      second_chord_beat: {2: 80, 3: 102}
     3/8:
       bars: 578
-      named: 190
-      named_share: 0.329
-      one: 0.505
-      two: 0.274
-      three_plus: 0.221
-      second_chord_beat: {2: 15, 3: 37}
+      named: 312
+      named_share: 0.54
+      one: 0.619
+      two: 0.266
+      three_plus: 0.115
+      second_chord_beat: {2: 23, 3: 60}
     9/8:
       bars: 373
-      named: 17
-      named_share: 0.046
-      one: 0.412
-      two: 0.0
-      three_plus: 0.588
-      second_chord_beat: {}
+      named: 201
+      named_share: 0.539
+      one: 0.129
+      two: 0.269
+      three_plus: 0.602
+      second_chord_beat: {4: 7, 5: 1, 7: 46}
   hold:
-    falling_fifth: {bars: 119, one: 0.597}
-    other: {bars: 439, one: 0.21}
-  within_bar: {-5: 15, -4: 9, -3: 20, -2: 12, -1: 5, 1: 3, 2: 13, 3: 6, 4: 5, 5: 47, 6: 9}
-  landing: {-5: 5, -4: 6, -3: 11, -2: 10, -1: 6, 0: 13, 1: 9, 2: 20, 4: 1, 5: 55, 6: 8}
+    falling_fifth: {bars: 126, one: 0.595}
+    other: {bars: 512, one: 0.205}
+  within_bar: {-5: 31, -4: 9, -3: 21, -2: 36, -1: 8, 1: 6, 2: 28, 3: 8, 4: 6, 5: 61, 6: 12}
+  landing: {-5: 24, -4: 7, -3: 12, -2: 25, -1: 11, 0: 20, 1: 15, 2: 32, 3: 1, 4: 2, 5: 68, 6: 9}
   figure_at_half:
-    one: {bars: 128, first_note_in_chord_at_half: 0.914, halves_same_rhythm: 0.648, same_contour_given_rhythm: 0.892,
-      same_intervals_given_rhythm: 0.759, rhythm_pairs: 83}
-    two: {bars: 48, first_note_in_chord_at_half: 0.938, halves_same_rhythm: 0.562, same_contour_given_rhythm: 0.778,
-      same_intervals_given_rhythm: 0.074, rhythm_pairs: 27}
+    one: {bars: 126, first_note_in_chord_at_half: 0.913, halves_same_rhythm: 0.651, same_contour_given_rhythm: 0.89,
+      same_intervals_given_rhythm: 0.768, rhythm_pairs: 82}
+    two: {bars: 39, first_note_in_chord_at_half: 0.949, halves_same_rhythm: 0.564, same_contour_given_rhythm: 0.727,
+      same_intervals_given_rhythm: 0.045, rhythm_pairs: 22}
 swap_dialogue:
   clock:
     4/4:
-      bars: 655
-      named: 342
-      named_share: 0.522
-      one: 0.129
-      two: 0.365
-      three_plus: 0.506
-      second_chord_beat: {2: 29, 3: 38, 4: 58}
+      bars: 547
+      named: 287
+      named_share: 0.525
+      one: 0.146
+      two: 0.352
+      three_plus: 0.502
+      second_chord_beat: {2: 26, 3: 29, 4: 46}
     2/4:
       bars: 71
       named: 47
@@ -119,150 +119,148 @@ swap_dialogue:
       three_plus: 0.0
       second_chord_beat: {2: 32}
     2/2:
-      bars: 224
-      named: 133
-      named_share: 0.594
-      one: 0.353
-      two: 0.647
+      bars: 332
+      named: 240
+      named_share: 0.723
+      one: 0.267
+      two: 0.733
       three_plus: 0.0
-      second_chord_beat: {2: 86}
+      second_chord_beat: {2: 176}
     6/8:
-      bars: 272
-      named: 37
-      named_share: 0.136
-      one: 0.351
-      two: 0.135
-      three_plus: 0.514
-      second_chord_beat: {4: 2, 6: 3}
+      bars: 116
+      named: 15
+      named_share: 0.129
+      one: 0.133
+      two: 0.067
+      three_plus: 0.8
+      second_chord_beat: {6: 1}
     12/8:
-      bars: 90
-      named: 14
-      named_share: 0.156
-      one: 0.0
-      two: 0.143
-      three_plus: 0.857
-      second_chord_beat: {12: 2}
+      bars: 127
+      named: 51
+      named_share: 0.402
+      one: 0.118
+      two: 0.157
+      three_plus: 0.725
+      second_chord_beat: {7: 2, 10: 1, 12: 5}
     3/4:
-      bars: 875
-      named: 442
-      named_share: 0.505
-      one: 0.475
-      two: 0.253
-      three_plus: 0.271
-      second_chord_beat: {2: 50, 3: 62}
+      bars: 737
+      named: 464
+      named_share: 0.63
+      one: 0.459
+      two: 0.306
+      three_plus: 0.235
+      second_chord_beat: {2: 64, 3: 78}
     3/8:
       bars: 426
-      named: 131
-      named_share: 0.308
-      one: 0.458
-      two: 0.328
-      three_plus: 0.214
-      second_chord_beat: {2: 13, 3: 30}
+      named: 253
+      named_share: 0.594
+      one: 0.621
+      two: 0.292
+      three_plus: 0.087
+      second_chord_beat: {2: 21, 3: 53}
     9/8:
       bars: 274
-      named: 14
-      named_share: 0.051
-      one: 0.357
-      two: 0.0
-      three_plus: 0.643
-      second_chord_beat: {}
+      named: 198
+      named_share: 0.723
+      one: 0.121
+      two: 0.273
+      three_plus: 0.606
+      second_chord_beat: {4: 7, 5: 1, 7: 46}
   hold:
-    falling_fifth: {bars: 54, one: 0.519}
-    other: {bars: 247, one: 0.158}
-  within_bar: {-5: 9, -4: 8, -3: 15, -2: 7, -1: 4, 2: 7, 3: 3, 4: 3, 5: 27, 6: 7}
-  landing: {-5: 4, -4: 4, -3: 8, -2: 9, -1: 5, 0: 6, 1: 6, 2: 6, 4: 1, 5: 36, 6: 5}
+    falling_fifth: {bars: 61, one: 0.525}
+    other: {bars: 320, one: 0.163}
+  within_bar: {-5: 25, -4: 8, -3: 16, -2: 31, -1: 7, 1: 3, 2: 22, 3: 5, 4: 4, 5: 41, 6: 10}
+  landing: {-5: 23, -4: 5, -3: 9, -2: 24, -1: 10, 0: 13, 1: 12, 2: 18, 3: 1, 4: 2, 5: 49, 6: 6}
   figure_at_half:
-    one: {bars: 36, first_note_in_chord_at_half: 0.944, halves_same_rhythm: 0.444, same_contour_given_rhythm: 0.75,
-      same_intervals_given_rhythm: 0.375, rhythm_pairs: 16}
-    two: {bars: 32, first_note_in_chord_at_half: 0.969, halves_same_rhythm: 0.562, same_contour_given_rhythm: 1.0,
-      same_intervals_given_rhythm: 0.111, rhythm_pairs: 18}
+    one: {bars: 34, first_note_in_chord_at_half: 0.941, halves_same_rhythm: 0.441, same_contour_given_rhythm: 0.733,
+      same_intervals_given_rhythm: 0.4, rhythm_pairs: 15}
+    two: {bars: 23, first_note_in_chord_at_half: 1.0, halves_same_rhythm: 0.565, same_contour_given_rhythm: 1.0,
+      same_intervals_given_rhythm: 0.077, rhythm_pairs: 13}
 per_piece:
-  BWV 1006: {movement: 770, metre: 3/4, contract: swap_dialogue, named_bars: 58, one: 0.72}
-  BWV 539: {movement: 1279, metre: 4/4, contract: interlocked_bass_engine, named_bars: 22, one: 0.23}
-  BWV 806: {movement: 1929, metre: 12/8, contract: interlocked_bass_engine, named_bars: 1, one: 1.0}
-  BWV 807: {movement: 1939, metre: 3/4, contract: swap_dialogue, named_bars: 83, one: 0.45}
-  BWV 808: {movement: 476, metre: 3/8, contract: swap_dialogue, named_bars: 90, one: 0.49}
-  BWV 809: {movement: 1955, metre: 4/4, contract: swap_dialogue, named_bars: 55, one: 0.04}
-  BWV 810: {movement: 1962, metre: 6/8, contract: swap_dialogue, named_bars: 22, one: 0.5}
-  BWV 811: {movement: 1969, metre: 9/8, contract: swap_dialogue, named_bars: 10, one: 0.4}
-  BWV 818a: {movement: 1457, metre: 2/2, contract: swap_dialogue, named_bars: 33, one: 0.36}
-  BWV 821: {movement: 1473, metre: 4/4, contract: interlocked_bass_engine, named_bars: 5, one: 0.4}
-  BWV 823: {movement: 1484, metre: 3/8, contract: swap_dialogue, named_bars: 9, one: 0.0}
-  BWV 829: {movement: 1516, metre: 3/4, contract: slow_bass, named_bars: 27, one: 0.48}
-  BWV 833: {movement: 1543, metre: 3/2, contract: interlocked_bass_engine, named_bars: 10, one: 0.2}
-  BWV 846: {movement: 1562, metre: 4/4, contract: slow_bass, named_bars: 30, one: 0.93}
-  BWV 846a: {movement: 95, metre: 4/4, contract: slow_bass, named_bars: 31, one: 0.94}
-  BWV 847: {movement: 1140, metre: 4/4, contract: interlocked_bass_engine, named_bars: 20, one: 0.45}
-  BWV 848: {movement: 1566, metre: 3/8, contract: fixed_leaping_bass, named_bars: 39, one: 0.62}
-  BWV 849: {movement: 1161, metre: 6/4, contract: slow_bass, named_bars: 14, one: 0.14}
-  BWV 850: {movement: 1570, metre: 4/4, contract: fixed_leaping_bass, named_bars: 3, one: 0.67}
-  BWV 851: {movement: 1167, metre: 4/4, contract: swap_dialogue, named_bars: 16, one: 0.25}
-  BWV 852: {movement: 1170, metre: 4/4, contract: slow_bass, named_bars: 22, one: 0.14}
-  BWV 853: {movement: 1576, metre: 3/4, contract: interlocked_bass_engine, named_bars: 48, one: 0.62}
-  BWV 854: {movement: 1176, metre: 12/8, contract: slow_bass, named_bars: 1, one: 1.0}
-  BWV 855: {movement: 1110, metre: 4/4, contract: interlocked_bass_engine, named_bars: 11, one: 0.45}
-  BWV 857: {movement: 1584, metre: 4/4, contract: slow_bass, named_bars: 14, one: 0.29}
-  BWV 858: {movement: 1119, metre: 12/16, contract: swap_dialogue, named_bars: 1, one: 1.0}
-  BWV 859: {movement: 1588, metre: 4/4, contract: swap_dialogue, named_bars: 11, one: 0.0}
-  BWV 860: {movement: 1125, metre: 4/4, contract: swap_dialogue, named_bars: 11, one: 0.18}
-  BWV 861: {movement: 1128, metre: 4/4, contract: slow_bass, named_bars: 5, one: 0.0}
-  BWV 862: {movement: 1131, metre: 3/4, contract: interlocked_bass_engine, named_bars: 19, one: 0.42}
-  BWV 863: {movement: 1134, metre: 6/8, contract: swap_dialogue, named_bars: 7, one: 0.29}
-  BWV 864: {movement: 1137, metre: 4/4, contract: swap_dialogue, named_bars: 8, one: 0.25}
-  BWV 865: {movement: 1143, metre: 9/8, contract: interlocked_bass_engine, named_bars: 1, one: 0.0}
-  BWV 866: {movement: 1146, metre: 4/4, contract: swap_dialogue, named_bars: 6, one: 0.33}
-  BWV 867: {movement: 1149, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
-  BWV 868: {movement: 1152, metre: 4/4, contract: swap_dialogue, named_bars: 15, one: 0.2}
-  BWV 869: {movement: 1155, metre: 4/4, contract: interlocked_bass_engine, named_bars: 38, one: 0.05}
-  BWV 870: {movement: 1179, metre: 4/4, contract: swap_dialogue, named_bars: 15, one: 0.13}
-  BWV 871: {movement: 1612, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.0}
-  BWV 872: {movement: 1614, metre: 4/4, contract: slow_bass, named_bars: 22, one: 0.18}
-  BWV 873: {movement: 1616, metre: 9/8, contract: swap_dialogue, named_bars: 4, one: 0.25}
-  BWV 874: {movement: 1618, metre: 12/8, contract: swap_dialogue, named_bars: 12, one: 0.0}
-  BWV 875: {movement: 1230, metre: 3/4, contract: swap_dialogue, named_bars: 41, one: 0.54}
-  BWV 876: {movement: 1233, metre: 9/8, contract: interlocked_bass_engine, named_bars: 2, one: 1.0}
-  BWV 877: {movement: 1624, metre: 4/4, contract: swap_dialogue, named_bars: 12, one: 0.25}
-  BWV 878: {movement: 1626, metre: 3/4, contract: swap_dialogue, named_bars: 27, one: 0.37}
-  BWV 879: {movement: 1628, metre: 3/8, contract: swap_dialogue, named_bars: 24, one: 0.58}
-  BWV 881: {movement: 1632, metre: 2/4, contract: swap_dialogue, named_bars: 47, one: 0.32}
-  BWV 882: {movement: 1634, metre: 3/4, contract: swap_dialogue, named_bars: 46, one: 0.41}
-  BWV 883: {movement: 1636, metre: 3/4, contract: slow_bass, named_bars: 22, one: 0.5}
-  BWV 884: {movement: 1196, metre: 3/4, contract: swap_dialogue, named_bars: 64, one: 0.34}
-  BWV 885: {movement: 1199, metre: 4/4, contract: swap_dialogue, named_bars: 16, one: 0.12}
-  BWV 886: {movement: 1642, metre: 3/4, contract: swap_dialogue, named_bars: 36, one: 0.44}
-  BWV 887: {movement: 1204, metre: 4/4, contract: interlocked_bass_engine, named_bars: 22, one: 0.0}
-  BWV 888: {movement: 1206, metre: 12/8, contract: interlocked_bass_engine, named_bars: 3, one: 0.0}
-  BWV 889: {movement: 1211, metre: 4/4, contract: swap_dialogue, named_bars: 36, one: 0.03}
-  BWV 890: {movement: 1650, metre: 6/8, contract: swap_dialogue, named_bars: 8, one: 0.0}
-  BWV 891: {movement: 1215, metre: 2/2, contract: interlocked_bass_engine, named_bars: 41, one: 0.15}
-  BWV 892: {movement: 1217, metre: 4/4, contract: swap_dialogue, named_bars: 17, one: 0.35}
-  BWV 893: {movement: 1219, metre: 2/2, contract: swap_dialogue, named_bars: 49, one: 0.55}
-  BWV 894: {movement: 1658, metre: 4/4, contract: slow_bass, named_bars: 38, one: 0.32}
-  BWV 895: {movement: 1660, metre: 4/4, contract: interlocked_bass_engine, named_bars: 8, one: 0.25}
-  BWV 896: {movement: 1662, metre: 4/4, contract: swap_dialogue, named_bars: 7, one: 0.0}
-  BWV 899: {movement: 839, metre: 3/4, contract: slow_bass, named_bars: 18, one: 0.67}
-  BWV 900: {movement: 1669, metre: 4/4, contract: swap_dialogue, named_bars: 9, one: 0.0}
-  BWV 901: {movement: 1671, metre: 12/8, contract: swap_dialogue, named_bars: 2, one: 0.0}
-  BWV 902: {movement: 1673, metre: 4/4, contract: swap_dialogue, named_bars: 41, one: 0.07}
-  BWV 924: {movement: 1718, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
-  BWV 924a: {movement: 1719, metre: 4/4, contract: slow_bass, named_bars: 11, one: 0.36}
-  BWV 925: {movement: 1720, metre: 4/4, contract: swap_dialogue, named_bars: 7, one: 0.0}
-  BWV 926: {movement: 1721, metre: 3/4, contract: swap_dialogue, named_bars: 15, one: 0.87}
-  BWV 927: {movement: 837, metre: 4/4, contract: interlocked_bass_engine, named_bars: 12, one: 0.0}
-  BWV 928: {movement: 1723, metre: 4/4, contract: swap_dialogue, named_bars: 17, one: 0.18}
-  BWV 930: {movement: 1725, metre: 3/4, contract: swap_dialogue, named_bars: 30, one: 0.63}
-  BWV 933: {movement: 1728, metre: 4/4, contract: interlocked_bass_engine, named_bars: 13, one: 0.15}
-  BWV 934: {movement: 1729, metre: 3/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
-  BWV 935: {movement: 1730, metre: 3/8, contract: swap_dialogue, named_bars: 8, one: 0.25}
-  BWV 936: {movement: 1731, metre: 2/4, contract: interlocked_bass_engine, named_bars: 34, one: 0.32}
-  BWV 937: {movement: 1732, metre: 4/4, contract: interlocked_bass_engine, named_bars: 14, one: 0.0}
-  BWV 938: {movement: 1733, metre: 3/8, contract: interlocked_bass_engine, named_bars: 20, one: 0.6}
-  BWV 939: {movement: 1734, metre: 4/4, contract: swap_dialogue, named_bars: 4, one: 0.75}
-  BWV 940: {movement: 1735, metre: 4/4, contract: interlocked_bass_engine, named_bars: 5, one: 0.2}
-  BWV 941: {movement: 1736, metre: 3/4, contract: swap_dialogue, named_bars: 8, one: 0.12}
-  BWV 943: {movement: 1738, metre: 3/4, contract: swap_dialogue, named_bars: 21, one: 0.29}
-  BWV 966: {movement: 1776, metre: 4/4, contract: interlocked_bass_engine, named_bars: 8, one: 0.25}
-  BWV 995: {movement: 1907, metre: 2/2, contract: swap_dialogue, named_bars: 51, one: 0.16}
-  BWV 997: {movement: 1919, metre: 4/4, contract: slow_bass, named_bars: 20, one: 0.1}
-  BWV 998: {movement: 868, metre: 12/8, contract: slow_bass, named_bars: 3, one: 1.0}
-  BWV 999: {movement: 1927, metre: 3/4, contract: fixed_leaping_bass, named_bars: 22, one: 0.95}
+  BWV 539: {movement: 1278, metre: 4/4, contract: interlocked_bass_engine, named_bars: 22, one: 0.23}
+  BWV 806: {movement: 1976, metre: 12/8, contract: swap_dialogue, named_bars: 37, one: 0.16}
+  BWV 807: {movement: 1986, metre: 3/4, contract: swap_dialogue, named_bars: 163, one: 0.5}
+  BWV 808: {movement: 1994, metre: 3/8, contract: swap_dialogue, named_bars: 212, one: 0.67}
+  BWV 809: {movement: 2002, metre: 2/2, contract: swap_dialogue, named_bars: 107, one: 0.16}
+  BWV 811: {movement: 2016, metre: 9/8, contract: swap_dialogue, named_bars: 194, one: 0.12}
+  BWV 818a: {movement: 1456, metre: 2/2, contract: swap_dialogue, named_bars: 33, one: 0.36}
+  BWV 821: {movement: 1472, metre: 4/4, contract: interlocked_bass_engine, named_bars: 5, one: 0.4}
+  BWV 823: {movement: 1483, metre: 3/8, contract: swap_dialogue, named_bars: 9, one: 0.0}
+  BWV 829: {movement: 1515, metre: 3/4, contract: slow_bass, named_bars: 27, one: 0.48}
+  BWV 833: {movement: 1542, metre: 3/2, contract: interlocked_bass_engine, named_bars: 10, one: 0.2}
+  BWV 846: {movement: 1561, metre: 4/4, contract: slow_bass, named_bars: 30, one: 0.93}
+  BWV 846a: {movement: 168, metre: 4/4, contract: slow_bass, named_bars: 31, one: 0.94}
+  BWV 847: {movement: 1139, metre: 4/4, contract: interlocked_bass_engine, named_bars: 20, one: 0.45}
+  BWV 848: {movement: 1565, metre: 3/8, contract: fixed_leaping_bass, named_bars: 39, one: 0.62}
+  BWV 849: {movement: 1160, metre: 6/4, contract: slow_bass, named_bars: 14, one: 0.14}
+  BWV 850: {movement: 1569, metre: 4/4, contract: fixed_leaping_bass, named_bars: 3, one: 0.67}
+  BWV 851: {movement: 1166, metre: 4/4, contract: swap_dialogue, named_bars: 16, one: 0.25}
+  BWV 852: {movement: 1169, metre: 4/4, contract: slow_bass, named_bars: 22, one: 0.14}
+  BWV 853: {movement: 1575, metre: 3/4, contract: interlocked_bass_engine, named_bars: 48, one: 0.62}
+  BWV 854: {movement: 1175, metre: 12/8, contract: slow_bass, named_bars: 1, one: 1.0}
+  BWV 855: {movement: 1109, metre: 4/4, contract: interlocked_bass_engine, named_bars: 11, one: 0.45}
+  BWV 857: {movement: 1583, metre: 4/4, contract: slow_bass, named_bars: 14, one: 0.29}
+  BWV 858: {movement: 1118, metre: 12/16, contract: swap_dialogue, named_bars: 1, one: 1.0}
+  BWV 859: {movement: 1587, metre: 4/4, contract: swap_dialogue, named_bars: 11, one: 0.0}
+  BWV 860: {movement: 1124, metre: 4/4, contract: swap_dialogue, named_bars: 11, one: 0.18}
+  BWV 861: {movement: 1127, metre: 4/4, contract: slow_bass, named_bars: 5, one: 0.0}
+  BWV 862: {movement: 1130, metre: 3/4, contract: interlocked_bass_engine, named_bars: 19, one: 0.42}
+  BWV 863: {movement: 1133, metre: 6/8, contract: swap_dialogue, named_bars: 7, one: 0.29}
+  BWV 864: {movement: 1136, metre: 4/4, contract: swap_dialogue, named_bars: 8, one: 0.25}
+  BWV 865: {movement: 1142, metre: 9/8, contract: interlocked_bass_engine, named_bars: 1, one: 0.0}
+  BWV 866: {movement: 1145, metre: 4/4, contract: swap_dialogue, named_bars: 6, one: 0.33}
+  BWV 867: {movement: 1148, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
+  BWV 868: {movement: 1151, metre: 4/4, contract: swap_dialogue, named_bars: 15, one: 0.2}
+  BWV 869: {movement: 1154, metre: 4/4, contract: interlocked_bass_engine, named_bars: 38, one: 0.05}
+  BWV 870: {movement: 1178, metre: 4/4, contract: swap_dialogue, named_bars: 15, one: 0.13}
+  BWV 871: {movement: 1611, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.0}
+  BWV 872: {movement: 1613, metre: 4/4, contract: slow_bass, named_bars: 22, one: 0.18}
+  BWV 873: {movement: 1615, metre: 9/8, contract: swap_dialogue, named_bars: 4, one: 0.25}
+  BWV 874: {movement: 1617, metre: 12/8, contract: swap_dialogue, named_bars: 12, one: 0.0}
+  BWV 875: {movement: 1229, metre: 3/4, contract: swap_dialogue, named_bars: 41, one: 0.54}
+  BWV 876: {movement: 1232, metre: 9/8, contract: interlocked_bass_engine, named_bars: 2, one: 1.0}
+  BWV 877: {movement: 1623, metre: 4/4, contract: swap_dialogue, named_bars: 12, one: 0.25}
+  BWV 878: {movement: 1625, metre: 3/4, contract: swap_dialogue, named_bars: 27, one: 0.37}
+  BWV 879: {movement: 1627, metre: 3/8, contract: swap_dialogue, named_bars: 24, one: 0.58}
+  BWV 881: {movement: 1631, metre: 2/4, contract: swap_dialogue, named_bars: 47, one: 0.32}
+  BWV 882: {movement: 1633, metre: 3/4, contract: swap_dialogue, named_bars: 46, one: 0.41}
+  BWV 883: {movement: 1635, metre: 3/4, contract: slow_bass, named_bars: 22, one: 0.5}
+  BWV 884: {movement: 1195, metre: 3/4, contract: swap_dialogue, named_bars: 64, one: 0.34}
+  BWV 885: {movement: 1198, metre: 4/4, contract: swap_dialogue, named_bars: 16, one: 0.12}
+  BWV 886: {movement: 1641, metre: 3/4, contract: swap_dialogue, named_bars: 36, one: 0.44}
+  BWV 887: {movement: 1203, metre: 4/4, contract: interlocked_bass_engine, named_bars: 22, one: 0.0}
+  BWV 888: {movement: 1205, metre: 12/8, contract: interlocked_bass_engine, named_bars: 3, one: 0.0}
+  BWV 889: {movement: 1210, metre: 4/4, contract: swap_dialogue, named_bars: 36, one: 0.03}
+  BWV 890: {movement: 1649, metre: 6/8, contract: swap_dialogue, named_bars: 8, one: 0.0}
+  BWV 891: {movement: 1214, metre: 2/2, contract: interlocked_bass_engine, named_bars: 41, one: 0.15}
+  BWV 892: {movement: 1216, metre: 4/4, contract: swap_dialogue, named_bars: 17, one: 0.35}
+  BWV 893: {movement: 1218, metre: 2/2, contract: swap_dialogue, named_bars: 49, one: 0.55}
+  BWV 894: {movement: 1657, metre: 4/4, contract: slow_bass, named_bars: 38, one: 0.32}
+  BWV 895: {movement: 1659, metre: 4/4, contract: interlocked_bass_engine, named_bars: 8, one: 0.25}
+  BWV 896: {movement: 1661, metre: 4/4, contract: swap_dialogue, named_bars: 7, one: 0.0}
+  BWV 899: {movement: 851, metre: 3/4, contract: slow_bass, named_bars: 18, one: 0.67}
+  BWV 900: {movement: 1668, metre: 4/4, contract: swap_dialogue, named_bars: 9, one: 0.0}
+  BWV 901: {movement: 1670, metre: 12/8, contract: swap_dialogue, named_bars: 2, one: 0.0}
+  BWV 902: {movement: 1672, metre: 4/4, contract: swap_dialogue, named_bars: 41, one: 0.07}
+  BWV 924: {movement: 1717, metre: 4/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
+  BWV 924a: {movement: 1718, metre: 4/4, contract: slow_bass, named_bars: 11, one: 0.36}
+  BWV 925: {movement: 1719, metre: 4/4, contract: swap_dialogue, named_bars: 7, one: 0.0}
+  BWV 926: {movement: 1720, metre: 3/4, contract: swap_dialogue, named_bars: 15, one: 0.87}
+  BWV 927: {movement: 849, metre: 4/4, contract: interlocked_bass_engine, named_bars: 12, one: 0.0}
+  BWV 928: {movement: 1722, metre: 4/4, contract: swap_dialogue, named_bars: 17, one: 0.18}
+  BWV 930: {movement: 1724, metre: 3/4, contract: swap_dialogue, named_bars: 30, one: 0.63}
+  BWV 933: {movement: 1727, metre: 4/4, contract: interlocked_bass_engine, named_bars: 13, one: 0.15}
+  BWV 934: {movement: 1728, metre: 3/4, contract: swap_dialogue, named_bars: 13, one: 0.23}
+  BWV 935: {movement: 1729, metre: 3/8, contract: swap_dialogue, named_bars: 8, one: 0.25}
+  BWV 936: {movement: 1730, metre: 2/4, contract: interlocked_bass_engine, named_bars: 34, one: 0.32}
+  BWV 937: {movement: 1731, metre: 4/4, contract: interlocked_bass_engine, named_bars: 14, one: 0.0}
+  BWV 938: {movement: 1732, metre: 3/8, contract: interlocked_bass_engine, named_bars: 20, one: 0.6}
+  BWV 939: {movement: 1733, metre: 4/4, contract: swap_dialogue, named_bars: 4, one: 0.75}
+  BWV 940: {movement: 1734, metre: 4/4, contract: interlocked_bass_engine, named_bars: 5, one: 0.2}
+  BWV 941: {movement: 1735, metre: 3/4, contract: swap_dialogue, named_bars: 8, one: 0.12}
+  BWV 943: {movement: 1737, metre: 3/4, contract: swap_dialogue, named_bars: 21, one: 0.29}
+  BWV 966: {movement: 1775, metre: 4/4, contract: interlocked_bass_engine, named_bars: 8, one: 0.25}
+  BWV 995: {movement: 1906, metre: 2/2, contract: swap_dialogue, named_bars: 51, one: 0.16}
+  BWV 997: {movement: 1918, metre: 4/4, contract: slow_bass, named_bars: 20, one: 0.1}
+  BWV 998: {movement: 880, metre: 12/8, contract: slow_bass, named_bars: 3, one: 1.0}
+  BWV 999: {movement: 1926, metre: 3/4, contract: fixed_leaping_bass, named_bars: 22, one: 0.95}
