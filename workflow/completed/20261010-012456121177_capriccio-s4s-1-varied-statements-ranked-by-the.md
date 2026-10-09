@@ -1,0 +1,3 @@
+## 2026-10-10 (01:24) — capriccio S4s.1: varied statements ranked by the warnings where they are placed
+
+toccata_implement.md S4s.1. S4s ranked a station's varied statements by warnings on the certified seating, not the seating deployed. Now each clean variant's first deployed statement is built and the variants are offered by its warnings (weave_variant_rank.deployed_first, weave_entry.block_warnings; split at M008). Four woven works: capriccios identical, fugues move only from varied statements, Gm b60 still clear, errors 0. Bob on C/1002's fugue: no BLOCKER in moved bars (b18 inherited, the parallel-seconds lane).

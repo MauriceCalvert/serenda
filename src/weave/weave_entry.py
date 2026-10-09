@@ -95,7 +95,13 @@ def stmt_warnings(cx: WeaveComplex, level: int) -> int:
     2026-10-07)."""
     placed = entry_notes(cx=certify_complex(cx), order=_home(cx), level=level, onset=Fraction(0), prov="c",
                          ficta_by_line=None)
-    return cost(check_piece(notes=to_notes(surface_sorted(placed), cx.key), metre=cx.metre, voice_ranges=_UNBOUNDED,
+    return block_warnings(placed, cx)
+
+
+def block_warnings(block: list[Placed], cx: WeaveComplex) -> int:
+    """The WARNINGS a placed *block* carries, its parts against each other (`checker.fault_cost.cost`): read on the
+    seating the station DEPLOYS, not the certified one (toccata_implement.md S4s.1)."""
+    return cost(check_piece(notes=to_notes(surface_sorted(block), cx.key), metre=cx.metre, voice_ranges=_UNBOUNDED,
                             pairs=PAIR_DEFAULT))
 
 

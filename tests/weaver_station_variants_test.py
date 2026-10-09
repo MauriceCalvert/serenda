@@ -9,10 +9,10 @@ from itertools import islice
 
 from common.domain import EntrySpec
 from weave.weave_complex import example_a
-from weave.weave_entry import level_feasible, stmt_warnings
+from weave.weave_entry import block_warnings, level_feasible
 from weave.weave_line import relevelled
 from weave.weaver_key import level_for_key
-from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, statement_candidates
+from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, _statement, statement_candidates
 
 _CX = example_a()
 _PLAIN = tuple(ln.pitch_levels for ln in _CX.lines)
@@ -36,8 +36,11 @@ def check_only_the_best_ranked_screen_clean_variants_come_first_at_the_station_l
     complexes = {k: replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v)))
                  for k, v in enumerate(_VARIANTS)}
     clean = [k for k, c in complexes.items() if level_feasible(c, want)]
-    # Offered: the clean variants with the fewest warnings among their own lines, then by rank (S4s).
-    best = sorted(clean, key=lambda k: (stmt_warnings(complexes[k], want), k))[:_VARIANTS_OFFERED]
+    # Offered: the clean variants whose FIRST DEPLOYED statement carries the fewest warnings, then by rank (S4s.1).
+    firsts = {k: next(_statement(cx=complexes[k], entry=_ENTRY, onset=Fraction(3), used=frozenset(), last={},
+                                 tag=(VARIED_TAG, k)), None) for k in clean}
+    best = sorted((k for k in clean if firsts[k] is not None),
+                  key=lambda k: (block_warnings(firsts[k][0], complexes[k]), k))[:_VARIANTS_OFFERED]
     coords = _coords(_ENTRY)
     tags = [c[-1] if VARIED_TAG in c else None for c in coords]
     ranks = list(dict.fromkeys(t for t in tags if t is not None))

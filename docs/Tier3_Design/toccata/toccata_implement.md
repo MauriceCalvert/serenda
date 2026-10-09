@@ -2396,6 +2396,23 @@ one-player line-by-line seat, whose first preference JOINS the part's last pitch
 that design: S4s ranks the variants by warnings at the CERTIFIED seating (`stmt_warnings`, band-cleared), not the
 seating the station then deploys, so a variant clean there can collide where it is placed.
 
+### 4s.1 The variants ranked where they are placed (2026-10-10; the gap S4w's b24 read named)
+
+S4s ranked a station's screen-clean variants by the warnings of the CERTIFIED statement (band-cleared, unbounded), but
+the station deploys each at its own seat -- other octaves, other breaths -- so the warnings ranked were not the
+warnings heard. **Fix** (`weave_variant_rank.deployed_first`, `weave_entry.block_warnings`): each clean variant's FIRST
+deployed statement is built, and the variants are offered by the warnings it carries, then by rank; the stream is
+otherwise unchanged. **Prediction** (four woven works at once against master: C/1002, Dm/1000, Gm/1005 and D/1010
+`capriccio_work`): capriccios byte-identical; a fugue moves only from a varied statement whose deployed ranking
+differs; Gm/1005 b60's second stays gone; errors 0. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in
+moved bars.
+
+**Composed: as predicted.** Capriccios byte-identical; the fugues move only from a varied statement whose deployed
+ranking differs: C/1002 b3-5 (the trade statement's lead-in), 23-24, 29 (variants at b5 1 -> 2, b24 10 -> 3); Dm/1000
+b22-25; Gm/1005 b26-30; D/1010 b30; errors 0; warnings C 100 -> 99, the rest unchanged; Gm b26 (work b60) still
+clear. **Bob** (blind, C/1002's fugue): no BLOCKER in a moved bar; his one BLOCKER is b18 (the upper pair's parallel
+seconds), unmoved and inherited -- the arioso lane's checker kind (S4x there). Released.
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a

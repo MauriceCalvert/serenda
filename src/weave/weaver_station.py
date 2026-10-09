@@ -21,10 +21,11 @@ from typing import TYPE_CHECKING, NamedTuple
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
-from weave.weave_entry import entry_notes, level_feasible, stmt_warnings, tonal_answer_ficta
+from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
+from weave.weave_variant_rank import deployed_first
 from weave.weave_place import can_seat
 from weave.weaver_key import clashing_heads, entry_breaths, level_for_key
 from weave.weaver_tables import orbit_for_lead
@@ -115,8 +116,8 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
     coordinates carry ``(VARIED_TAG, k)`` so the novelty rule tells them apart and the record names the one that
     sounded (``weave_record_entry``). Of the variants that pass the complex's own counterpoint screen at that level
     (``level_feasible``: its lines against each other, S4c remedy (a)), the ``_VARIANTS_OFFERED`` with the fewest
-    WARNINGS among their own lines are offered (``stmt_warnings``, then the rank: toccata_implement.md S4s): a variant
-    whose own lines clash yields no seat, and costs the search nothing."""
+    WARNINGS in their first DEPLOYED statement are offered (``block_warnings``, then the rank: toccata_implement.md S4s,
+    S4s.1): a variant whose own lines clash yields no seat, and costs the search nothing."""
     want: int = level_for_key(cx.key, entry.local_key)
     clean: list[tuple[int, WeaveComplex]] = []
     for k, variant in enumerate(entry.varied or ()):
@@ -125,10 +126,10 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
         varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant)))
         if level_feasible(varied, want):
             clean.append((k, varied))
-    # The screen-clean variants by the warnings their own lines carry (a cost, never a veto: toccata_implement.md S4s,
-    # Gm/1005 b60's exposed second), then by their rank (fewest notes moved).
-    for k, varied in sorted(clean, key=lambda kv: (stmt_warnings(kv[1], want), kv[0]))[:_VARIANTS_OFFERED]:
-        yield from _statement(cx=varied, entry=entry, onset=onset, used=used, last=last, tag=(VARIED_TAG, k))
+    # The screen-clean variants by the warnings their FIRST DEPLOYED statement carries (a cost, never a veto:
+    # toccata_implement.md S4s, S4s.1 -- read where the station seats it, not on the certified seating), then by rank.
+    yield from deployed_first(clean, lambda k, varied: _statement(
+        cx=varied, entry=entry, onset=onset, used=used, last=last, tag=(VARIED_TAG, k)), _VARIANTS_OFFERED)
     yield from _statement(cx=cx, entry=entry, onset=onset, used=used, last=last, tag=())
 
 
