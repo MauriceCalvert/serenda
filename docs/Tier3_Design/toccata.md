@@ -4973,6 +4973,37 @@ veto: the ranking takes another head for the walker, or none. The arioso's two c
 What is left is the arioso's SHAPE (C/1000: *"the climax falls in the first quarter ... never answered"*). That is the
 register path, the top's arch, and a stage of its own.
 
+**Landed:** `e66467f10`. On the merged tree D, C and Dm are byte-identical to `after2`. Gm/1005 moves b8-18, from
+master's S4q (SPLIT ornaments one outer line) in its fast section, not this stage's; errors 0. The delivery is
+re-rendered from master.
+
+## 6w. The arioso's register path: studied, not changed (2026-10-09)
+
+**The question:** Bob on C/1000 (S6v): *"the climax falls in the first quarter of the piece and is never answered ...
+bars 10-24 sit in the F4-E5 band"*. Each bar's highest note over the slow section:
+
+| span | apex (share of the span) | climb from the first bars' top | range of tops | mean move bar to bar |
+|---|---|---|---|---|
+| 910/1 b19-40 | 83 (0.67) | +15 | 17 | 2.6 |
+| 913/1 b15-32 | 79 (0.94) | +3 | 16 | 3.9 |
+| 916/2 b1-21 | 83 (0.25) | +4 | 14 | 4.3 |
+| 911/1 b12-29 | 84 (0.35) | +12 | 17 | 2.9 |
+| ours D/1010 b15-37 | 88 (0.64) | +7 | 20 | 5.6 |
+| ours Gm/1005 b15-30 | 87 (0.27) | +6 | 17 | 3.5 |
+| ours C/1000 b8-23 | 77 (0.40) | +1 | 12 | 5.0 |
+| ours Dm/1002 b9-24 | 79 (0.20) | +2 | 14 | 5.0 |
+
+- **The apex and the climb do not separate ours from Bach's.** His apexes fall anywhere from a quarter of the way in to
+  the end, and his climbs run +3 to +15; ours lie inside that band. C/1000's is the lowest (range 12, climb +1), at
+  913/1's and 916/2's edge.
+- **What does separate is the move from bar to bar:** 5.0-5.6 semitones on three seeds, against Bach's 2.6-4.3 (Gm/1005,
+  3.5, inside). The top zigzags. A likely cause is the carrier passing to the bass every other stretch, which leaves
+  the top on chord heads at its arch home. That is a hypothesis, not yet a root.
+- **Not acted on, by the rules.** Bob named the shape on ONE seed (C/1000); on D/1010 he hears the arioso *"busy and
+  pleasant, but formulaic"*, and on Gm/1005 it is not among his faults. A FLAW on one seed is logged and left (CLAUDE.md:
+  fix causes recurring across seeds), and the zigzag is a measured gap no listener has named. Recorded as the arioso's
+  next candidate, should his ear name it.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
