@@ -2,7 +2,9 @@
 between its parts -- D013, metric parallels, beat octaves, raw predicates read by kind, each a cost of one
 (`checker.fault_cost.is_hard_kind`) -- or None where it
 is unplayable: a moment the body's two hands cannot hold (`body_can_hold`, the checker's `hand_reach` reading) or a
-fault of an ERROR kind. The one reading the inner parts' search and the runner over them share.
+fault of an ERROR kind, the struck second neither voice resolves among them (`unresolved_struck_second`, S6s.9: run
+here since that stage, judged only where the lines given decide it). The one reading the inner parts' search, the
+runner over them and the chordal body's search share.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ from itertools import combinations
 from checker.fault_cost import is_hard_kind
 from checker.piece_checker_beat_octaves import find_pair_beat_octaves, find_pair_metric_parallels
 from checker.piece_checker_parallels import find_pair_parallels
+from checker.piece_checker_struck_second import unresolved_struck_second
 from common.domain import Note
 from playability.playability_body_reach import body_can_hold
 from playability.playability_hand_reach import ReachBody
@@ -40,6 +43,11 @@ def support_cost(lines: dict[int, Line], *, body: ReachBody, metre: tuple[int, i
                                + find_pair_beat_octaves(notes[a], notes[b], metre=metre, va=a, vb=b)
                                + find_pair_metric_parallels(notes[a], notes[b], metre=metre, va=a, vb=b))
                    if since is None or f.onset >= since]
+    # The struck second neither voice resolves (an ERROR kind, toccata.md S6s.9): judged once DECIDED by the lines given,
+    # so a note at the search's frontier is never misread as unresolved.
+    faults += [f for f in unresolved_struck_second([n for line in notes.values() for n in line],
+                                                   decided_from=since if since is not None else Fraction(0))
+               if against is None or against in f.voices]
     sounding: list[Line] = [*lines.values(), list(held_with)]
     onsets = sorted({o for line in sounding for o, _d, _m in line if since is None or o >= since})
     held: bool = all(body_can_hold(tuple(sorted(m for line in sounding for o, d, m in line if o <= t < o + d)),

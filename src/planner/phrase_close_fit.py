@@ -3,7 +3,8 @@
 A close is appended verbatim, so the walk cannot repair it: where a phrase has no free bar (a key region
 shorter than its close -- 32 of the phrases in the 60 measured plans) its close abuts the bar before it,
 and where a later pass fixes the bars after it (the final prep, a seam pivot on its own last bar) the
-close abuts those. Measured on master, two tails sounded one root twice that way (F/6, F/17: a region's
+close abuts those; and where a FIXED root stands on the bar before a close inside a longer phrase, the close abuts
+that (toccata.md S6s.5). Measured on master, two tails sounded one root twice that way (F/6, F/17: a region's
 close landing on the prep's V/V root). So a phrase draws only from the menu rows whose SOUNDING form --
 fixed roots applied -- is legal inside the run of stated bars it joins (`fixed_roots.legal_after`): the
 support is conditioned, never reweighted (L021; `phrase_plan._weighted` still refuses an empty one).
@@ -28,13 +29,14 @@ def fitting_closes(
     stated: Mapping[int, FixedRoot], fixed: Mapping[int, FixedRoot], max_root_run: int,
 ) -> tuple[tuple[tuple[str, tuple[int, ...]], int], ...]:
     """The rows of *closes* a phrase of *bars* bars at *start* in *key* may draw: those whose sounding
-    close is legal after the roots *stated* immediately before it (only where the phrase has no free
-    bar -- otherwise the walk's lookahead owns that junction) and before the *fixed* roots immediately
-    after it."""
+    close is legal after the roots *stated* immediately before its first sounding bar (where that bar is
+    FREE the walk's lookahead owns the junction; where it is stated -- the bar before a phrase with no
+    free bar, or a FIXED root inside the phrase, toccata.md S6s.5: C/1000's close I on the bar after the
+    opening's fixed I -- no walk can repair it) and before the *fixed* roots immediately after it."""
     return tuple(
         ((name, degrees), weight) for (name, degrees), weight in closes
         if legal_after(history=(), run=[
-            *_stated_before(start=start, stated=stated, abuts=bars <= len(degrees)),
+            *_stated_before(bar=start + max(0, bars - len(degrees)) - 1, stated=stated),
             *_sounding_close(degrees=degrees, start=start, bars=bars, key=key, fixed=fixed),
             *_fixed_after(bar=start + bars, fixed=fixed)], max_root_run=max_root_run))
 
@@ -69,11 +71,10 @@ def _sounding_close(
     return [fixed.get(first + i, FixedRoot(key=key, degree=d)) for i, d in enumerate(kept)]
 
 
-def _stated_before(*, start: int, stated: Mapping[int, FixedRoot], abuts: bool) -> list[FixedRoot]:
-    """The run of stated roots ending on the bar before *start*, when the close abuts it."""
+def _stated_before(*, bar: int, stated: Mapping[int, FixedRoot]) -> list[FixedRoot]:
+    """The run of stated roots ending on *bar* (empty where *bar* is free)."""
     run: list[FixedRoot] = []
-    bar: int = start - 1
-    while abuts and bar in stated:
+    while bar in stated:
         run.insert(0, stated[bar])
         bar -= 1
     return run

@@ -6,7 +6,9 @@ journey) and `build_spans` (the spans).
   genre slice's `t1.yaml`; the Adagio body's one (`planner.body_draw`) from its `t2.yaml`.
 - **Sections.** The sweep over the free line's bars; the Adagio opening over its row's; the BODY's key areas
   (`composition_model.sectional_body`), the last home area ending in the APPROACH where the drawn row's top runs faster
-  into the close. The body is their sum, and the base spine appends the engine's close after it.
+  into the close. The body is their sum, and the base spine appends the engine's close after it. The `fast_arioso`
+  idiom's body opens with a FAST area in the home key (`planner.fast_plan.fast_bars`, toccata.md S6s.2), the arioso's
+  areas after it from `slow_start`.
 - **Spans** (`section_specs`): the sweep and the opening as T1 built them; one CHORDAL span per key area (the approach's
   bars cut from the last); the approach, a struck support. Each span's `from_key` is its area's key; the grid keys its
   slots from the key journey, and the plan asserts the two agree.
@@ -17,7 +19,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.constants import (FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP,
-                              SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_SEQUENCE, SECTIONAL_IDIOMS)
+                              SECTIONAL_IDIOM_FAST_ARIOSO, SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_SEQUENCE,
+                              SECTIONAL_IDIOMS)
 from common.domain import FigurationSpec, ResolvedBrief
 from common.domain_sequence import SequenceRow
 from common.domain_support import SupportDraw
@@ -27,6 +30,7 @@ from composition_model.sectional_body import (APPROACH_BARS, BodyArea, approach_
 from composition_model.sectional_sequence import home_area, sequence_specs
 from planner.body_draw import body_cells, draw_body, fast_cells, recit_cells
 from planner.body_witnesses import BodyRow
+from planner.fast_plan import fast_bars
 from planner.cell_rows import CellRow
 from planner.opening_draw import draw_opening
 from planner.sequence_draw import draw_sequence
@@ -51,10 +55,16 @@ class Layout:
     recit: tuple[CellRow, ...]              # the RECIT kind's vocabulary, 903/1's Recitativ (S6l)
     fast: tuple[CellRow, ...]               # the COUNTER kind's vocabulary, the fast sections' counterpoint (S6n)
     sequence: SequenceRow | None = None     # the SEQUENCE body's row (S6q.2); None on a chordal body
+    slow_start: int | None = None           # the arioso's first bar after a FAST section (S6s.2); None without one
 
     @property
     def body_start(self) -> int:
         return self.sweep.bars + self.opening.bars + 1
+
+    @property
+    def arioso_start(self) -> int:
+        """The arioso's first bar: after the fast section where there is one (S6s.2), else the body's."""
+        return self.body_start if self.slow_start is None else self.slow_start
 
     @property
     def body_bars(self) -> int:
@@ -99,9 +109,13 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
     start: int = sweep.bars + opening.bars + 1
     # The IMITATION idiom's body is the suite's next movement (toccata_implement.md S4e): its own, the tonic and the
     # approach.
+    # The FAST_ARIOSO idiom's body (toccata.md S6s.2 item 1): a fast section in the home key, then the arioso's areas.
+    lead_bars: int = fast_bars(seed=brief.seed) if brief.idiom == SECTIONAL_IDIOM_FAST_ARIOSO else 0
+    lead_in: tuple[BodyArea, ...] = (
+        (BodyArea(key=brief.home_key, start_bar=start, bars=lead_bars),) if lead_bars else ())
     areas = (home_area(row=row, home=brief.home_key, start_bar=start) if sequence is not None
              else tonic_area(home=brief.home_key, start_bar=start) if brief.idiom == SECTIONAL_IDIOM_IMITATION
-             else body_areas(row=row, home=brief.home_key, start_bar=start))
+             else lead_in + body_areas(row=row, home=brief.home_key, start_bar=start + lead_bars))
     run: Fraction | None = approach_value(row=row, bar=bar_length(metre=brief.metre))
     assert run is None or areas[-1].bars >= APPROACH_BARS, (
         f"{row.work}: the last home area has {areas[-1].bars} bars, under the approach's {APPROACH_BARS}")
@@ -109,7 +123,8 @@ def piece_layout(*, brief: ResolvedBrief) -> Layout:
     return Layout(sweep=sweep, opening=opening, row=row, areas=areas, approach=run, cells=cells,
                   recit=recit_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre),
                   fast=fast_cells(named=f"{_slice(brief)}/{_BODY_FILE}", genre=brief.genre),
-                  journey=body_journey(areas=areas, home=brief.home_key), sequence=sequence)
+                  journey=body_journey(areas=areas, home=brief.home_key), sequence=sequence,
+                  slow_start=start + lead_bars if lead_bars else None)
 
 
 def section_specs(*, layout: Layout, roots: tuple[int, ...], home: str, lead: int) -> list[FigurationSpec]:

@@ -22,6 +22,14 @@ on his ear (`toccata/toccata_implement.md` S4i: the one-bar V7 -> I through the 
 its links vary): the genre's idiom is `chordal`, `capriccio_work` no longer draws the `sequence` chain;
 `--idiom sequence` still composes it.
 
+**S6s LANDED 2026-10-09** (the chain's order, S6p.4 item 2; his *"capriccio_work_Gm_1005 approved, land it"*): the
+`fast_arioso` idiom puts a short FAST section (one COUNTER subject in its four forms, 7-8 bars, home key, on the
+arioso's carrier rules) before the arioso, inside the first movement, Bach's 911/913 order; suites
+`capriccio_fast_arioso_fugue` and `capriccio_work`'s third chain. On the way (S6s.5-S6s.9): the phrase-length draw
+conditioned on every phrase having a legal close, and the struck second neither voice resolves caught by the checker
+(a repeat is no resolution) and refused by the capriccio searches. Open: the fast section's rate (3.3-3.4 onsets a beat
+against Bach's 4.1-5.3), D/1010's long arioso (his "ugly").
+
 **2026-10-08, later: what that one process is, measured.** `toccata/toccata_fragments.md` records it (index:
 `toccata/_readme.md`): a fugue woven from two ideas that keep their rhythm and vary their pitches at the leaps,
 episodes that sequence one two-line bar in the running value, a fixed key order carried by subject entries, and where
@@ -3995,6 +4003,451 @@ The record is `toccata/toccata_implement.md`. In brief:
   figure turned, thinned or varied every 1-3 links at the toccatas' mined odds; the suite's toccata movement names the
   slice, `toccata.yaml` keeps S6q's unvaried body). Measured weak (S4d): the accompaniment's V7 -> I engine still
   restates every bar.
+
+## 6s. The chain's order: a FAST section, then the slow section, then the fugue (2026-10-09; S6p.4 item 2)
+
+**Numbering.** The brief for this stage named it S6r; S6r was taken the same day by the fragment study's pointer (above),
+so the chain's order is S6s.
+
+**What changed under the brief** (read in `workflow/completed/` before designing, as the brief asked): his ear retired
+the SEQUENCE body (2026-10-09, `toccata/toccata_implement.md` S4i: *"retire sequence"*), so the S6q body is not the
+slow section here and does not shrink; the ARIOSO (S4f, *"both arioso2 are excellent"*) is the approved slow section,
+the CHORDAL body (S6n, *"both approved"*, S4i) the approved fast counterpoint; the genre is the CAPRICCIO (S4h's rename);
+`capriccio_work` draws `arioso` or `fast` per seed (S4g, S4i). What does not exist is Bach's ORDER: every capriccio has
+ONE body after its opening, slow or fast, never a fast section and THEN the slow one (6/7 of his harpsichord toccatas).
+
+### 6s.1 The study: Bach's fast sections that are not fugues
+
+Measured off `canonical.db` (`tools/toccata_seq_study.py --section`, `tools/toccata_digest.py --bars`), each section the
+S6p readers' (R1-R3).
+
+| section | bars | keys | restated bars (S6q ruler) | parts | speed | bass | ends | then |
+|---|---|---|---|---|---|---|---|---|
+| 911/1 b5-11 | 7 | C minor throughout (IAC b10) | **0/7** | 3-4 | 16ths, 32nds | struck tonic C3 (b5 whole), pedal figures on G2 | **HC**, G2 whole (b11) | Adagio, 18 bars, opening on a deceptive cadence |
+| 913/1 b7-14 | 8 | D minor throughout | **0/8** | 3 | 8ths, 16ths | `D3+D2` struck on beats 1 and 3 (b9-11) | **on V** (A, b15 beat 1) | suspensions, 18 bars, opening on a rolled A chord |
+| 914/1 b6-13 (3/4) | 8 | E minor -> E major | 2/8 | 1-3 | 16ths | B pedal (b9) | PAC, E major held | the imitative andante (28) |
+| 912/1 b11-63 | 53 | D Bm A E Bm A D F#m Bm D | 19/53 | 2 | 8ths, 16ths | struck under the theme, walking under (b) | PAC + a 4-bar close | the Adagio recitative (12) |
+| 915/2 b1-50 | 50 | Bb F Bb Gm Dm Gm Bb | 8/50 | 2-4 | 8ths, 16ths | the dactyls or the leaps | turned aside onto D7 | the Adagio recitative (16) |
+| 916/1 b1-39 (+ b40-56) | 56 | G D G Em Bm (circle) G | 2/39 | 3 | 16ths | struck in the tutti | a bare tonic | the Adagio (24) |
+
+Rules, n/n:
+1. **Two kinds, by length.** SHORT (911, 913, 914: 7-8 bars, inside the first movement) and the CONCERTO allegro
+   (912, 915, 916: 50-56 bars, a ritornello through 5-10 keys, a movement's weight of its own).
+2. **The short kind stays in the home key (3/3), over the tonic struck as a pedal (2/2 4/4), and ends on V or the tonic
+   with a close (911 HC, 913 on V, 914 PAC)**; the slow section then starts, often off the key (911's deceptive
+   cadence) and with a thick chord (913/1 b15's rolled A).
+3. **It is not a sequence: 0 of 7 and 0 of 8 bars restate by the ruler that finds 910/2's sequence (21 of 22).** It is
+   one figure developed among the parts: 911's falling turn (a) in three-voice stretto at a beat, then its pedal figure
+   (b) imitated bass -> tenor -> top (b8-9); 913's inner cell under a treble climbing in eighths. Every bar differs.
+4. **The first movement's proportions** (run, fast, slow, close): 911/1 4 + 7 + 18 + 4 = 33 bars; 913/1 6 + 8 + 18 =
+   32. Ours (the `arioso` capriccio, BEFORE below) is 27-28: the sweep and opening 7-8, the arioso 15-16, the close.
+   Adding a short fast section of 7-8 bars gives 34-36, Bach's first movement.
+
+The CONCERTO kind is S6p.4's process (c), ritornello: not this stage (named below).
+
+### 6s.2 The design
+
+A new sectional idiom, **`fast_arioso`**: the capriccio's body is TWO sections in Bach's order, one chordal plan
+across both (one search, one bass walk, so the join is a seam of the plan, not of two engines).
+1. **The layout** (`composition_model.sectional_layout`): the body's key areas are a FAST area, the home key for
+   `FAST_BARS` drawn on its own salt from Bach's three short fast sections (7, 8, 8: 911/1 b5-11, 913/1 b7-14, 914/1
+   b6-13), then the arioso's areas exactly as the `arioso` idiom draws them (`body_areas` of the seed's `t2` row),
+   starting after it. `Layout.slow_start` names the arioso's first bar (None on every other idiom).
+2. **The fast section is ONE COUNTER idea** (`planner.fast_plan`, `composition_model.sectional_fast`): the chordal body's
+   approved kind (S6n, the fast sections' counterpoint at the 16th, `fast_cells`), but ONE idea over the whole section,
+   not the chain's mosaic: its SUBJECT (a fast cell) developed by `idea_plan`'s cycle -- the subject, then its ANSWER
+   (the top's and the bass's lines exchanged: the figure in the bass, Bach's invertible counterpoint, 912/1 and 916/1
+   swap their figures between the hands); the VARIANT and its answer; the inverted answer and the subject -- three
+   bars a turn, so no bar restates the one before or the one before that (rule 3); one rhythmic device for the
+   idea; its last half bar fragmented onto the half close. The subject and the variant are drawn in Bach's-count order
+   (weighted, on the section's own salt), the first whose half bars all PLAY over this section's harmony
+   (`chordal_figure.playable_top`, the test `_playable` realises them by), else the one playing the most; a half bar
+   that cannot play yields as every chordal body's does (S6n.5), traced.
+   *Superseded by the critique's F1, M1 and M2 (S6s.3): the fold below rules.*
+3. **The half close** (`composition_model.sectional_plan._roots`): the fast section's last two bars are fixed as the
+   opening's are (`tail_roots`: the final prep's V/V then V where the close takes one, its applied V/V placed by
+   `_secondaries`), so the fast section ends on V as 911 and 913 do. Bars elsewhere are walked as now. *Folded (M3):*
+   its first bar is fixed on the TONIC, which the opening's half close resolves to (911/1 b5, 913/1 b7-9).
+4. **The join** (`composition_model.sectional_arioso.arioso_entry`): the arioso's struck entry (its bass in octaves
+   where the hands hold it, S4f item 5) moves from the body's first strike to the arioso's first, the slow section's
+   join (913/1 b15, 911/1 b30): on the `arioso` idiom the two are the same bar, so it is unchanged there.
+5. **The arioso** is S4f's, over its own bars (`arioso_ideas` takes its start and bars, not the body's).
+6. **The work.** `suites.yaml`: a fixed occasion `capriccio_fast_arioso_fugue` (the capriccio `fast_arioso`, then the
+   fugue as in `capriccio_fugue`), and a third chain `fast_arioso` in `capriccio_work` (911's, 913's and 914's order),
+   each chain still weighed equal (his *"different seeds should produce toccatas with different structures"*).
+   `arioso`, `chordal`, `sequence`, `imitation` and every suite stand unchanged.
+
+**What the goal requires that this does not address (named, not hidden):**
+- the PEDAL: Bach's short fast sections strike the tonic under changing chords (913/1 b9-11, 911/1 b5); our bass
+  strikes each half bar's root (the chordal plan's contract), so the fast section walks its bass;
+- 911's STRETTO at one beat: the cycle passes the figure at the half bar, top and bass only (the inner parts walk);
+- the CONCERTO allegro (912, 915, 916): ritornello, process (c);
+- the fugue as the work's WEIGHT: ours is 31-42 bars against a first movement of 34-36 (Bach's 911: 143 against 33),
+  the fugue's length being `fugue4`'s lane and his decision (`toccata_implement.md` S6 item 3);
+- the opening's cell as the fast section's material (S6p.4 item 3): the fugue's draw already ranks against it
+  (`head_from: opening`); the fast subject is drawn by Bach's counts;
+- free runs into and out of the fugue (6p.1 rule 7).
+
+### 6s.3 The critique (one round, one critic, build and music): 1 FATAL, 5 MAJOR, 4 MINOR, folded; where it and S6s.2 differ, THIS RULES
+
+- **F1 (the cycle wraps).** `idea_plan._cycle` is three bars (`order[bar % 3]`); COUNTER ideas were 2-3 bars, so in an
+  approved body it never wrapped. Over 7-8 bars bars 3-5 replay bars 0-2 role for role -- the A-B-A-B Bob heard in
+  S4i -- and the S6q ruler (lags 1-2) would pass it by construction. *Fold* (`planner.fast_plan`): TWO TURNS and a
+  LIQUIDATION. Turn 1 is the cycle (S|AS, I|AI, AI|S); turn 2, under another device where one applies, three OTHER
+  pairings (S|AI, AS|S, AI|I), so no bar repeats a pairing of the three bars before it, nor that pairing with the hands
+  exchanged (the ruler pairs parts across); the last 1-2 bars hand the forms' fragments bass to top into the half close
+  (fAS|fS, fAI|fI: 911/1 b8-10's figure climbing through the parts). A test refuses a lag-1-3 repeat.
+- **M1 (the variant is no variation).** A second cell of another rhythm is a second idea. *Fold:* ONE subject, its four
+  forms: S, I (S inverted in place, `CellRow.mirrored`), and their answers AS, AI (the figure in the bass).
+- **M2 (the answer often exchanges nothing).** `CellRow.answered` keeps a leaping bass in its part: 162 of the 413
+  COUNTER cells. *Fold:* the subjects are the cells whose answer exchanges (`CellRow.exchanges`, the rule `answered`
+  already used, now one property).
+- **M3 (no tonic arrival; two identical half closes).** *Fold:* the fast section's first bar fixed on the tonic (S6s.2
+  item 3).
+- **M4 (fast against slow at one tempo).** The capriccio is one tempo (59); the arioso carries 32nd ornaments in about
+  half its stretches. *Folded as a prediction:* the fast section's attacks a beat at least 1.5 times the arioso's. The
+  tempo change (S6m) stays unaddressed, named.
+- **M5 (the prediction's refuting measures).** *Folded* into S6s.4: the bass's line kept, yields, no cell but the
+  subject's forms, lags 1-3, the first bar's tonic, the arioso's held half bars against BEFORE's.
+- **Minor, folded:** (m1) the yield rule stated as built -- a half bar that cannot play yields to another form of the
+  subject, never to another cell (`sectional_fast`); (m2) the arioso's plan fields that must match BEFORE are the
+  sigh, its stretch cuts, devices and ornament flags, shifted; its CARRIERS and register may move (`_carried` and the
+  arch read the new harmony and length); (m3) the subject's last half bar is tested against the arioso's first slot;
+  (m4) the third chain moves four seeds of 1000-1011 -- **1003 and 1010 from `arioso`, 1005 and 1009 from `fast`** --
+  every other keeps its chain.
+- **Build checks that pass (the critic's):** prepending the home area leaves `merged_areas`, the journey, `_keys_agree`
+  and the approach intact; the arioso's first bar becomes a seam (no note held across the join); `_pivots` skips the
+  fixed half close; neither `plan_bass` nor the search branches on the idea kind. Where the close takes no dominant
+  prep, `tail_roots` gives the terminal contract and the fast section ends on I, not 911's half close (per seed, below).
+
+### 6s.4 Prediction (`output\s6s\after`, the four E012 seeds, the capriccio movement alone, `--idiom fast_arioso`; BEFORE `output\s6s\before`, the same seeds `--idiom arioso`)
+
+**This rules over the first prediction kept below it** (S6s.3's folds), additions marked:
+- the fast section: ONE subject (trace), its forms in the order S6s.3 F1 gives, no other cell; its first bar on the
+  tonic; held half bars 0-2 and yields at most 2 a piece; the bass's line kept at 9 or more of its 14-16 strikes
+  (the chordal search's bass, S6n.5: 13-19 of 30); its attacks a beat at least 1.5 times the arioso's;
+- the ruler (`toccata_seq_study.py --note --range`, lags 1-2) 0 restated bars in the fast section, and by eye no bar a
+  repeat of one of the three before;
+- the arioso: sigh, cuts, devices, ornament flags BEFORE's shifted; held half bars no more than BEFORE's (C/1000 1,
+  the others 0) plus one.
+
+### 6s.4a The first prediction (S6s.2 as first written)
+
+BEFORE (composed first, 0 errors): C/1000 27 bars (sweep 1-3, opening, arioso b8-23 on 913/3's areas), D/1004 27
+(`--affect Majestaet`; arioso b9-23, 910/1), Dm/1002 28 (arioso b9-24, 916/2), Gm/1005 27 (arioso b8-23, 916/2).
+- **Lengths:** each 7 or 8 bars longer (34-36), the fast section in the body's first bars (C and Gm from b8, D and Dm
+  from b9), the arioso after it with the same areas, stretches, devices and ornaments as BEFORE, shifted (the same
+  sigh: `plan_arioso`'s draw reads only its seed and its seams).
+- **The fast section:** one subject and one variant (trace), the cycle's roles `c a v a a c` per three bars, the bass
+  carrying the figure every other half bar; two or more figured places in 0.5 or more of its half bars
+  (`toccata_t2_study`'s measure, Bach's fast band 0.52-0.92); held half bars 0-2 a piece; its last bar on V (or the
+  terminal contract, as the opening's).
+- **The ruler** (`toccata_seq_study.py --note --range` over the fast section): 0-1 restated bars (Bach 0/7, 0/8).
+- **The join:** the arioso's first strike struck in octaves where the hands hold it (BEFORE: only Dm/1002 held it).
+- **Moved notes:** everything after the opening moves by construction (a new section; the walk's later bars); the
+  sweep and the opening may move only where their roots are walked, not fixed. The E011 screen cannot refute an added
+  section, so it is reported, not used.
+- **Errors 0** on all four. Warnings about BEFORE's plus the fast section's (the chordal body's costs).
+- **Must NOT appear:** a body bar restating the one before in the fast section; a key other than home in the fast
+  section; an arioso that differs from BEFORE's plan (sigh, stretches) other than by its shift.
+- **Hard stops:** a refusal, a surprise, a second compose of the set.
+
+Then the work: one major and one minor seed that DRAW `fast_arioso` in `capriccio_work`, composed with their fugues
+(`--fugue-consort harpsichord4_woven`), Bob blind on both (`tools/bob_sheet.py`), delivered to `d:\downloads\serenda\`.
+
+### 6s.5 The confirming compose: a refusal and a surprise; the stage STOPS (2026-10-09)
+
+Composed once (`output\s6s\after`, the four at once; BEFORE `output\s6s\before`).
+
+| | bars (BEFORE) | errors / warnings | fast section | subject (top onsets; bass; inner) | held / yields in it | restated (ruler) | onsets a beat, fast : arioso |
+|---|---|---|---|---|---|---|---|
+| D/1004 `Majestaet` | 35 (27) | 0 / 14 (11) | b9-16 | 911/2: `1/8 3/16 1/4`; held; 5 | 2 / 0 | 0/8 | 2.53 : 2.23 (1.13) |
+| Dm/1002 | 36 (28) | 0 / 18 (14) | b9-16 | 914/2: `0 3/8 7/16`; held; 3 | 0 / 0 | 0/8 | 1.81 : 2.31 (0.78) |
+| Gm/1005 | 34 (27) | 0 / 27 (23) | b8-14 | 913/2: `1/4 5/16 3/8 7/16`; held; 4 | 0 / 0 | 0/7 | 1.82 : 2.91 (0.63) |
+| C/1000 | **REFUSED** in the root walk | | | | | | |
+
+**As predicted:** the lengths (+8, +8, +7); one subject a piece, every half bar playing (16/16, 16/16, 14/14); the
+role order folded in S6s.3 (`c a v a a c | c a a c a v | f f ...`); held half bars 0-2; no bar restating by the ruler
+(Bach 0/7, 0/8); the fast section's first bar on the tonic; each arioso's sigh, stretch cuts, devices and ornament
+flags BEFORE's exactly, shifted; errors 0 on three; D's and Dm's sweep and opening byte-identical, Gm's moved 41% in
+its walked roots (allowed). The arioso's struck entry: D yes, Dm and Gm not holdable (traced).
+
+**Missed, partly:** the last bar is V on its first half only; the half-bar clock draws a second chord (D iii, Dm i,
+Gm i), so the section closes V -> I inside the bar (914/1's PAC) where 911/1 b11 holds V. Inherited from the tail the
+opening shares; recorded, not pursued.
+
+**SURPRISE 1 -- the fast section is not fast** (the critique's M4 prediction, 1.5 times the arioso, refuted on all
+three). Bach's own ruler (onsets a beat, every part, `toccata_digest` read whole): his short fast sections run **5.29**
+(911/1 b5-11) and **4.09** (913/1 b7-14), his ariosos 2.91 (910/1 b19-40) and 2.45 (916/2 b1-21), 911's Adagio 2.93.
+Ours: ariosos 2.23-2.91, in his band; fast sections 1.81-2.53, half his fast rate. **The cause, read off the subjects:**
+all three have a HELD bass (one attack) and their figure in the INNER line (3-5 attacks), the top sparse (3-4). The
+subject is the first in the draw order whose every half bar PLAYS, and a sparse top plays easily (m3's warning); the
+answer exchanges top and bass, so it passed a sparse top and a held note back and forth while the figure stayed inside,
+in the walker the chordal search moulds. `subjects` asked only that the answer exchange, not that what it exchanges be
+the figure. **The correction (a design fact, not a knob):** a fast subject's figure is an OUTER line running at the
+16th (`CellRow.figured`, the busier outer line, attacking 6 or more times a half bar: Bach's 911/1 b7 a1 and 913/1
+b13 run 16ths through the half bar). The pool holds 194 such subjects (weight 209; 120 run all eight 16ths).
+
+**SURPRISE 2 -- C/1000 refused in the root walk** (*"no root of C may stand on body bar 1"*), a registered hard stop.
+Measured (the walk's inputs dumped, then the pure walk re-run): the walk is feasible with these fixed roots under
+another draw, and REFUSES under C/1000's own `content_rng` even with the fast section's tonic and half close removed.
+The phrase plan cuts the now-long home region (virtual bars 1-15) 6 + 9 and draws the first phrase's close (I, V) on
+bars 5-6; the opening's fixed V/V overrides bar 6, its I stands on bar 5 after the opening's fixed I on bar 4 -- a
+repeated root under `max_root_run` 1, which no walk can undo. **The cause is latent, not S6s's:**
+`phrase_close_fit.fitting_closes` checks the roots stated before a close only when the close fills its phrase
+(*"otherwise the walk's lookahead owns that junction"*), but here the bar before the close is FIXED, not free. The fix
+at source: check the stated run ending on the bar before the close's first sounding bar whenever that bar is stated.
+It filters only closes no walk could complete, so every piece that composes today composes byte-identically (its
+draw is reached only where the walk would have refused). A home region this long first exists with the fast section.
+
+**Stopped** (`way_of_working.md`, Hard stops: a surprise, a refusal; a second compose would be the change's second).
+Nothing delivered, nothing auditioned. For his word: (1) the subject pool corrected to a running OUTER figure, (2) the
+phrase-close fit fixed at source, then ONE recompose of the four with this stage's prediction re-registered (the fast
+section's onsets a beat inside Bach's 4.1-5.3 or at least 1.5 times the arioso's).
+
+### 6s.6 The two fixes, and the recompose (2026-10-09; his *"apply both fixes, then recompose the four seeds"*)
+
+**Built.**
+1. **The fast subject's figure runs in an OUTER line** (`planner.fast_plan.subjects`: `_RUNNING`, six or more attacks a
+   half bar in the top or the bass, beside `exchanges`): 194 subjects of 251. A test refuses S6s.5's inner-figure
+   shape and admits the same figure in the top.
+2. **The close after a fixed root** (`planner.phrase_close_fit.fitting_closes`): the stated run ending on the bar
+   before the close's first SOUNDING bar is read whenever that bar is stated -- the bar before a zero-free phrase, as
+   before, or a fixed root inside a longer phrase (new). `tests/phrase_close_fit_test.py`: such a close repeating the
+   fixed I is dropped; the same root a free bar earlier drops nothing (the existing free-bar check stands).
+
+**Prediction** (`output\s6s\after2`, the four at once; against `output\s6s\after`):
+- **C/1000 composes:** its first phrase draws another close than (I, V) on bars 5-6; 0 errors; 35-36 bars.
+- **D, Dm, Gm:** the phrase plans and every root identical to `after` (fix 2 drops only closes no walk completes, and
+  these walked), so the sweep, the opening and the harmony are unmoved; a new subject in each fast section (its figure
+  in an outer line, the trace's top or bass onsets 6-8); the arioso's plan unchanged (sigh, cuts, devices, ornaments),
+  its notes free to move where the one search carries the new fast section's last strikes into it.
+- **The fast section's onsets a beat at least 1.5 times its arioso's** (D 3.35+, Dm 3.47+, Gm 4.37+) or inside Bach's
+  4.1-5.3; still 0 restated bars by the ruler; held half bars 0-3 and yields 0-2 in it (a running figure plays less
+  easily than a sparse one); the role order as before.
+- **Errors 0** on all four. **Hard stops:** a refusal, a surprise, a third compose.
+
+**Composed** (`output\s6s\after2`): D, Dm, Gm 0 errors; the harmony, the sweep and the opening byte-identical to
+`after` (fix 2 moved nothing that walked, as predicted); new subjects whose figure runs in an outer line (8, 6, 8
+attacks). **Refuted twice:** fast : arioso onsets a beat D 2.34 : 2.23, Dm 2.66 : 2.31, Gm 2.71 : 2.91; and **C/1000
+refused again**, now at the close draw (*"a weighted draw was offered no reachable option"*). His word: *"this is
+whack-a-mole. do root cause and then continue"*.
+
+### 6s.7 The root causes (2026-10-09)
+
+**The fast section, measured on the notes already composed** (the carrier's attacks a half bar as realised: the top
+for S and I, the bass for AS and AI; `output\s6s\after2`):
+
+| | turn 1 | turn 2 | liquidation | onsets a beat |
+|---|---|---|---|---|
+| D/1004 (devices DISPLACED, PLAIN) | c7 **a1** v7 **a1** **a1** c7 | c1 **a1** **a1** c8 **a1** v8 | f2 f2 f2 f2 | 2.34 |
+| Dm/1002 (DOTTED, DISPLACED) | c6 a1 v6 a6 a6 c6 | c5 a1 a5 c5 a5 v5 | f3 f2 f3 f2 | 2.66 |
+| Gm/1005 (PLAIN, **BROADENED**) | c8 a8 v8 a8 a1 c8 | **c4 a4 a4 c4 a4 v4** | f2 f2 | **4.00 in b8-9**, 2.00 in b11-13, 1.00 in b14 |
+
+Where every carrier runs (Gm b8-9) the section is at **4.00 onsets a beat, inside Bach's fast band** (913/1 4.09). The
+rate is lost in three places, each a rule the ARIOSO already carries and the fast plan, built beside the arioso's
+carrier machinery instead of on it, left out:
+1. **Devices that drop attacks.** The arioso draws only devices that keep every attack of its idea in both carriers
+   (`arioso_plan._keeps`) and broadens only its last half bar; `fast_plan.devices` drew any device that applies:
+   BROADENED doubled Gm's turn-2 gaps (8 -> 4), DISPLACED pushes attacks past the half bar.
+2. **The bass handed a figure it cannot play.** The arioso hands its idea to the bass only where `chordal_bass.
+   bass_plays` passes at every half bar, else the top carries it (`sectional_arioso._carried`, S4f.1, his *"fix the
+   bass carrier"*); `sectional_fast` scored the TOP's playability alone, so D's every answer held its root (a1).
+3. **A liquidation that fragments.** `CellRow.fragment` (two notes, the last held) is the chordal body's idea-END
+   gesture; the arioso never fragments its idea. 911/1 b8-10 hands its figure up the parts still in 16ths.
+The subject (S6s.5's fix 1) and the vocabulary were never the cause: every subject drawn after them was halved by the
+same three rules.
+
+**The limit that stays** (S6n.4's wall, not reached for): the chordal search moves the inner parts as walkers at
+about half a note a beat, where Bach's fast sections move three or four parts at once (911/1 b5's stretto: 5.29). With
+the figure running in its carrier every half bar the section sits near 4 onsets a beat, the bottom of his band; more
+needs the counterpoint engine for the fast section, a design of its own.
+
+**C/1000's refusal, one root.** The phrase LENGTH draw (`phrase_plan._fit_lengths`) is blind to the fixed roots: it
+cut the home region 6 + 9, so the first phrase ends ON the opening's fixed V/V, splitting V/V -> V. Its close's first
+bar then needs a root the V/V's approach admits (iii or vi) and that is not the fixed I before it -- no close in the
+menu starts there. Before S6s the home region was one phrase ending on that V. S6s.6's fix 2 was right (a close after a
+fixed root is now read) but only moved the refusal from the walk to the close draw. **The fix at the cause:** a
+region's phrase lengths are drawn on the condition that every phrase has a legal close (`fitting_closes` non-empty),
+drawn again on the same stream where one has none -- S4g.2's conditioned draw (his *"go ahead with C"*): the first
+draw is today's, so every piece that plans today plans byte-identically, and only a tiling no close can end is
+redrawn; past `WALK_ATTEMPTS_MAX` draws it refuses naming the phrase.
+
+**The fast section rebuilt ON the arioso's rules** (`planner.fast_plan`, `composition_model.sectional_fast`):
+- the turns' devices are the arioso's keepers (`arioso_plan.keeps`) in both carriers, never BROADENED; the section's
+  LAST half bar alone broadens onto the half close where BROADENED applies (911/1 b11's eighths), as the arioso's
+  stretch does;
+- every half bar is judged, and yields, by the arioso's own test (`sectional_arioso.plays`): S and I in the top, AS and
+  AI in the bass by `bass_plays`; a bass half bar that cannot play yields to a top form of the same subject; the
+  subject is the first in the draw order whose half bars all play IN THEIR CARRIERS, else the most;
+- the liquidation keeps the forms whole: AI|S then AS|I (the figure handed from the bass up, 911/1 b8-10), the two
+  pairings no bar of the three before it uses, exchanged or not.
+
+**Prediction** (`output\s6s\after3`, the four at once; against `after2`; registered before the code):
+- **C/1000 composes**, its first region drawn again once or more (traced); 0 errors.
+- **D, Dm, Gm:** harmony, sweep and opening byte-identical to `after2` (the length draw's first tiling planned); the
+  fast section's carrier attacks 5-8 in every half bar of the turns and the liquidation (no a1, no c4 from a device,
+  no f2), the last half bar broadened; fast onsets a beat **3.6-4.5** on every seed (4.00 where the carriers run,
+  SPLIT's 32nds above it), so at least 1.25 times the arioso (2.2-2.9); 0 restated bars; held half bars 0-2; the
+  arioso's plan unchanged.
+- **Errors 0.** A seed missing the band is reported against this table, not tuned. **Hard stops:** a refusal, a
+  surprise.
+
+**Composed** (`output\s6s\after3`, the four at once):
+
+| | C/1000 | D/1004 | Dm/1002 | Gm/1005 |
+|---|---|---|---|---|
+| bars, errors / warnings (BEFORE's warnings) | 35, 0 / 31 (19) | 35, 0 / 24 (11) | 36, 0 / 34 (14) | 34, 0 / 38 (23) |
+| subject (outer attacks), plays in carriers | 911/2 (6), 16/16 | 911/2 (6), 16/16 | 910/2 (6), 16/16 | 910/2 (6), 12/14 (2 yielded to the top) |
+| carrier attacks a half bar | 6 throughout, last a1 (broadened) | 6, last a3 | 6 (one a1: held strike 2), last a1 | 6, last a1 |
+| fast : arioso onsets a beat | 3.34 : 2.50 (1.34) | 3.38 : 2.23 (1.52) | 3.25 : 2.31 (1.41) | 3.43 : 2.91 (1.18) |
+| restated bars (ruler) | 0/8 | 0/8 | 0/8 | 0/7 |
+
+- **As predicted:** C/1000 composes (its home region drawn again: 8 + 7); D, Dm, Gm harmony, sweep and opening
+  byte-identical to `after2`; every carrier plays its figure (no a1 from a held bass but Dm's one held strike, no c4
+  from a device, no fragment); 0 restated bars; held half bars 0-2; the arioso's plan unchanged; errors 0.
+- **Missed: the rate, 3.25-3.43 against the predicted 3.6-4.5** (Bach 4.1-5.3). Understood, not tuned: every subject
+  chosen runs SIX attacks a half bar, not eight -- the carrier test admits the fewest notes `_RUNNING` allows, and the
+  prediction extrapolated Gm b8-9's eight-attack subject (4.00). The rate doubled from S6s.5 (1.81-2.53) and the fast
+  section now runs 1.2-1.5 times its arioso; raising `_RUNNING` to eight would be a knob reached for a number, so the
+  gap to Bach's band is recorded with the limit above (the inner parts' walkers) and left to his ear.
+- **Warnings rose** (11-23 -> 24-38): the fast section's figure against the walked inner parts, the chordal body's
+  WARNING kinds (parallels, crossings), costs in its search; not gates.
+
+### 6s.8 The audition (one major, one minor, `capriccio_work`, his rule: different seeds)
+
+`capriccio_work` draws `fast_arioso` for 1003, 1005, 1009 and 1010 (S6s.3 m4). **D/1010** (major; fugue seed 2000, a
+D seed the S4g.2 census planned) and **Gm/1005** (minor; fugue seed 1005, S4f's), `--fugue-consort
+harpsichord4_woven`, at once. **Prediction:** each prints the chain `fast_arioso`; the capriccio 34-36 bars (sweep,
+opening, fast section, arioso, approach, close), Gm/1005's capriccio byte-identical to `after3`'s; the fugue after it
+(31-42 bars), its subject ranked against the opening cell; errors 0 on each whole work. **Hard stops:** a refusal
+(a fugue the planner refuses fails the run, never re-seeded), a surprise.
+
+**Composed** (`output\s6s\works`, at once, rendered): both drew `fast_arioso`; errors 0 on both whole works.
+- **D/1010:** 78 bars, the capriccio b1-41 (fast section b8-14, 14/14 half bars in their carriers), the fugue from b42
+  (`fugue4_D_2000`). The capriccio is longer than predicted (34-36): this seed's `t2` row is 911/1's, whose arioso is
+  25 bars (D 8, Bm 3, A 11, D 3), inside Bach's 12-29 -- the prediction read only the four E012 seeds' rows.
+- **Gm/1005:** 73 bars, the capriccio b1-34 byte-identical to `after3`'s, the fugue from b35.
+
+**Bob, blind** (`tools/bob_sheet.py`, both):
+- **D/1010: no BLOCKER.** His most serious FLAW is the ARIOSO, b15-37: *"a single four-note trill-turn cell turns over
+  about thirty times on top of inert half-note chords ... the section treads water"*; then the fugue's close (b75-78),
+  collisions between players in the fugue, crossings within the one player. **Delivered:**
+  `d:\downloads\serenda\capriccio_work_D_1010_s6s\`.
+- **Gm/1005: one BLOCKER,** b16 beat 4: tenor E-flat3 and bass D3 struck together for a quarter, the E-flat leaving by a
+  tritone (the checker's `exposed_second`, a WARNING the chordal search priced and took). His FLAWs: the arioso's
+  middle, b17-31, *"goes round in circles"*; the fugue's collisions. Of the new section: *"the sequence in bars 8-14
+  moves"*. **Not delivered.**
+- **The arioso FLAW recurs on both seeds** (one cell restated over half-note chords): the S4f arioso's own (his
+  *"excellent"*), not this stage's, logged as a cause for the arioso's lane.
+- **The BLOCKER's cause.** `exposed_second` across the four E012 capriccios: 3 before S6s (all Gm/1005's arioso, b17,
+  b19, b23: tenor against bass), 15 after (C 6, D 5, Dm 2 in the FAST sections, b8-16; Gm 2 in its arioso, b16, b24).
+  Gm's is the arioso's own kind on this seed, its notes moved by the re-walked harmony; the fast sections' thirteen are
+  new, S6s's figure running against the walked inner parts, none named by Bob. The search prices the kind as a WARNING
+  (CLAUDE.md: a cost, never a veto); raising its price to remove this instance is the knob the hard stops forbid, and
+  a Bach precedent must be SHOWN from the corpus (actuators are not voices, so not by a quick query). For his word:
+  the minor audition (another minor seed that draws `fast_arioso`, Em/1009; or Gm/1005 heard despite Bob; or the
+  precedent measured first).
+
+**His word** (2026-10-09): *"capriccio_work_D_1010 'treads water' is correct, it's ugly. audition Gm/1005"*.
+- **D/1010's arioso refused by his ear**, agreeing with Bob's FLAW: b15-37, one four-note trill-turn cell over
+  half-note chords for 23 bars. It is the ARIOSO's (S4f) on a row it had not been heard on: 911/1's, the longest (25
+  bars), its cell turning in the bass in 10 of the bars. His approval of the arioso (C/1000, Gm/1005: 16 bars) did not
+  cover this length. Recorded; not acted on without his word (the arioso's lane, S4f).
+- **Gm/1005 delivered** for his ear over Bob's one BLOCKER (b16):
+  `d:\downloads\serenda\capriccio_work_Gm_1005_s6s\`.
+
+### 6s.9 Gm/1005 bar 16: the root cause (his *"the dissonance at bar 16 is very audible. root cause it"*)
+
+**What sounds.** Bar 16, beat 4, over ii of B-flat (C E-flat G), next bar iii (D F A): the bass strikes D3 (C3 -> D3)
+and the tenor E-flat3 (G3 -> E-flat3) together, a minor second for a quarter, low in the left hand; the E-flat leaves by
+a tritone to A3, the D3 is struck again on bar 17's downbeat.
+
+**The chain, each link measured:**
+1. **The cell moves two lines together at the beat.** Gm/1005's arioso plays 916/2's sigh (`t2.yaml`: top
+   `1/8 1/4 3/8` steps `3 -1 -2`; bass `0 1/4` steps `0 +1`; inner `0 1/4` steps `0 -3`): at the half bar's midpoint
+   the bass rises a semitone and the inner line falls three. In 916/2 that is a CHORD CHANGE at the beat (6p.1 rule 4:
+   the slow section's chords move a beat): wherever 916/2's bass steps a semitone at that onset the other parts land
+   consonant with it (b20: C-sharp3 under F-sharp3 and A4; b21: D-sharp3 under B3, F-sharp4, B4, B major over its
+   third).
+2. **Ours carries one chord a HALF bar** (the arioso's half-bar strike, the wall S4f named: *"a chord a BEAT ... the
+   arioso keeps the half-bar strike"*), so both moves land inside ONE chord, ii.
+3. **Each line is moulded and admitted alone against that chord** (`chordal_figure.line_notes`, diatonic from its own
+   head): the bass's +1 becomes C -> D (+2), the inner's -3 becomes G -> E-flat (-4); the fifth they started from closes
+   by six semitones, to a second. The bass's D is a non-chord tone ADMITTED as an anticipation of bar 17's root (S4f.2's
+   rule: a dissonance resolves *"AT a tone of"* the next chord); the tenor's E-flat is a chord tone. Their interval to
+   EACH OTHER is never a condition -- only `exposed_second`'s WARNING cost, which the search paid.
+4. **The ERROR check excuses it.** `checker.piece_checker_struck_second` (`unresolved_struck_second`, landed
+   2026-10-09) passes a struck second where either voice "continues within a step", and a REPEATED note (D3 -> D3, 0
+   semitones) counts: the anticipation's re-strike reads as a resolution while the tenor leaps away.
+
+**It is systematic on this sigh, and the arioso's, not S6s's.** Tenor and bass struck together INSIDE a half bar, and
+how many at a second or seventh (`output\s6s`): Gm/1005's arioso **8 of 8** before S6s (b10, 11, 13, 17, 18, 19, 21,
+23), 4 of 5 after (b16, 17, 24, 29); C/1000, D/1004, Dm/1002, whose sighs keep the bass through the half bar (911/1's
+cells: bass `0` or none), 0-1 of 1-5. S6s's re-walked harmony moved one onto bar 16, where IV -> ii put a fifth
+under the step. His earlier *"excellent"* on Gm/1005's arioso heard the same mechanism at other bars.
+
+**Where the fix belongs (for his word; nothing changed):**
+- (a) **The harmony at the beat where the cell moves at the beat:** an arioso half bar whose cell moves its bass
+  inside the half bar takes a second chord at that onset (Bach's chord a beat) -- the root, and the wall S4f named; a
+  design of its own (the strikes, the grid's half-bar clock, the search).
+- (b) **The lines' joint move judged together:** a cell's half bar plays (`sectional_arioso.plays`) only where the
+  lines it moves at one onset land consonant WITH EACH OTHER over the slot (an interval check on the cell's own steps
+  from the chord's heads, the test the arioso already runs per line); where not, it yields to the sigh plain (its bass
+  held, as the other seeds' sighs are). Within reach; keeps the half-bar strike.
+- (c) **The checker's gap:** a repeated note is no resolution of a struck second; `unresolved_struck_second` should
+  require the dissonant voice to step (1-2 semitones) -- measured first on Bach (the inventions and sinfonias: 0
+  today) so the ERROR still refuses none of his, and on the toccata ariosos, where anticipations are his.
+(b) removes the cause on this sigh at the level the arioso already judges; (c) makes the checker see it everywhere;
+(a) is Bach's own answer and the larger stage.
+
+**His word:** *"surely the error checker should catch it and force something else?"* -- yes, and it could do neither:
+- **The checker missed it** (link 4): a repeated note counted as the resolving step.
+- **The search could not have been forced by it anyway.** The chordal search prices a choice by `realizer.support_cost`,
+  which runs three of the checker's predicates (parallels, beat octaves, metric parallels), the hands and loops; its
+  docstring promises "an ERROR kind" is hard, but `unresolved_struck_second` (an ERROR kind since 2026-10-09) is never
+  run there. Every capriccio search (the body, the opening's inner parts, the struck beats) was blind to it.
+
+**Measured before building:**
+- **Bach, the strict rule** (a voice treats the second only by MOVING 1-2 semitones; the engine's reading,
+  `analysis.proof.corpus_check`): the inventions and sinfonias 0 -> 0 (28 movements), the toccatas' readable movements
+  (913/2, 914/2, 916/3) 0 -> 0. The ariosos double-stop, so the engine's reader refuses them whole (unmeasured).
+- **Collateral, the strict rule over today's Q1 set** (`D:\q1\g3d_b1_after`, 160 pieces, every genre, re-checked
+  without composing): ONE piece gains the fault, a capriccio (C/1001, chordal); no invention, sinfonia, duetto,
+  prelude, canon or sonata moves. The checker change reaches only this lane's search.
+
+**The fix, at both causes:**
+1. `checker.piece_checker_struck_second`: a voice treats the struck second only by MOVING a step (1-2 semitones); a
+   repeated or held note does not. A test must reject bar 16's shape (one voice re-struck, the other leaping).
+2. `realizer.support_cost` runs the predicate too, read hard by its kind (`fault_cost.is_hard_kind`), as the ERROR the
+   docstring promised -- judged only once DECIDED: a clash whose voices both have their next note in the lines priced,
+   at the strike whose notes settle it (`decided_from`), so a note at the search's frontier is never misread as
+   unresolved. The body's search, the opening's inner parts and the struck beats all read it (one authority).
+
+**Prediction** (`output\s6s\after4`, the four capriccios alone at once; against `after3`; then the Gm/1005 work):
+- **No `unresolved_struck_second`** in any capriccio; Gm/1005's b16 beat 4 and b24 (tenor against bass, both literal
+  seconds) take another choice -- the tenor stepping on, or another head -- and the harmony, the sweep's plan and every
+  root are unchanged (the search chooses heads, not roots).
+- Notes move only where a choice carried such a clash and the search's path after it: Gm/1005 from b16; C, D, Dm where
+  their fast sections struck one (their 13 `exposed_second`s, a wider kind, mostly not this one), else byte-identical.
+- Errors 0; no refusal (a strike no choice passes holds its chord, traced, as before). **Hard stops:** a refusal, a
+  surprise.
+
+**Composed** (`output\s6s\after4`, the four at once): errors 0 on all four; no `unresolved_struck_second`; the harmony
+identical to `after3` on all four (the search chooses heads, not roots); no new held half bar.
+- **Gm/1005: 3 of 783 notes moved, all in b16** -- the tenor holds G3 through the half bar, so beat 4 sounds D3 under
+  G3 (a fourth) where it struck D3 against E-flat3. Nothing after it moved.
+- **C/1000: 52 of 756 notes moved, b14-23** (its fast section's end and the arioso's entry carried such a clash and the
+  search's path after it); **D/1004 and Dm/1002 byte-identical** (none).
+- **Missed, understood:** Gm's b24 did not move. Its tenor E3 and bass D3 are a double neighbour (G-E-G over C-D-C), the
+  bass STEPPING back to C3 -- treated, not this ERROR kind; the prediction read it off `exposed_second`, a wider WARNING.
+- Tests: the struck-second, inner-support, weave and every checker test file (252 + 34) green.
+
+**The Gm/1005 work recomposed** (`output\s6s\works2`): its capriccio `after4`'s, its fugue byte-identical to the one
+first delivered; 0 errors; redelivered `d:\downloads\serenda\capriccio_work_Gm_1005_s6s\`. **His ear** (2026-10-09):
+*"capriccio_work_Gm_1005 approved, land it"*. Landed: the `fast_arioso` chain, the fast section on the arioso's rules,
+the conditioned phrase-length draw, the struck-second fix in the checker and the capriccio searches. Open, his: D/1010's
+arioso on 911/1's 25-bar row ("ugly", S6s.8); the fast section's rate below Bach's band (S6s.7).
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

@@ -29,5 +29,9 @@ SECTIONAL_IDIOM_CHORDAL: str = "chordal"
 SECTIONAL_IDIOM_SEQUENCE: str = "sequence"
 SECTIONAL_IDIOM_IMITATION: str = "imitation"
 SECTIONAL_IDIOM_ARIOSO: str = "arioso"
+# FAST_ARIOSO (toccata.md S6s): Bach's order inside the first movement -- a short FAST section in the home key (one
+# COUNTER idea, `planner.fast_plan`) ending on a half close, then the ARIOSO -- one chordal plan across both.
+SECTIONAL_IDIOM_FAST_ARIOSO: str = "fast_arioso"
 SECTIONAL_IDIOMS: frozenset[str] = frozenset({SECTIONAL_IDIOM_CHORDAL, SECTIONAL_IDIOM_SEQUENCE,
-                                              SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_ARIOSO})
+                                              SECTIONAL_IDIOM_IMITATION, SECTIONAL_IDIOM_ARIOSO,
+                                              SECTIONAL_IDIOM_FAST_ARIOSO})

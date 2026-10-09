@@ -70,16 +70,25 @@ class CellRow:
         ons = sorted(set(self.top.onsets) | set(self.bass.onsets) | set(self.inner.onsets))
         return min(b - a for a, b in zip(ons, ons[1:] + [HALF]))
 
+    @property
+    def exchanges(self) -> bool:
+        """Whether its ANSWER exchanges the outer lines: not where the bass leaps a sixth or more (`answered`)."""
+        return not any(abs(s) >= _BASS_LEAP for s in self.bass.steps)
+
+    def mirrored(self) -> "CellRow":
+        """The cell INVERTED in place: every line's steps negated, each line in its own part (toccata.md S6s.2)."""
+        return replace(self, top=Line(self.top.onsets, tuple(-s for s in self.top.steps)),
+                       bass=Line(self.bass.onsets, tuple(-s for s in self.bass.steps)),
+                       inner=Line(self.inner.onsets, tuple(-s for s in self.inner.steps)))
+
     def answered(self, *, inverted: bool) -> "CellRow":
         """The ANSWER: the top's line in the bass and the bass's in the top, its steps negated where *inverted*; the
         inner line stays in place, negated where inverted (S6j.5, M2). A bass line that leaps a sixth or more is a BASS
         idiom (913's octave leaps), not a figure the top imitates: then each line stays in its part, inverted (S6i.4:
         handed to the top it left the hands no playable head, Dm/1003)."""
         flip = -1 if inverted else 1
-        if any(abs(s) >= _BASS_LEAP for s in self.bass.steps):
-            return replace(self, top=Line(self.top.onsets, tuple(-s for s in self.top.steps)),
-                           bass=Line(self.bass.onsets, tuple(-s for s in self.bass.steps)),
-                           inner=Line(self.inner.onsets, tuple(-s for s in self.inner.steps)))
+        if not self.exchanges:
+            return self.mirrored()
         return replace(self, top=Line(self.bass.onsets, tuple(flip * s for s in self.bass.steps)),
                        bass=Line(self.top.onsets, tuple(flip * s for s in self.top.steps)),
                        inner=Line(self.inner.onsets, tuple(flip * s for s in self.inner.steps)))

@@ -95,6 +95,13 @@ def _roots(*, brief: ResolvedBrief, layout: Layout, groups: tuple[int, ...], cad
     # The opening phrase ends on a HALF CLOSE (S6i.4): its last two bars sound the final prep's V/V then V, the harmony
     # T1 built and verified its opening's inner parts on (910 closes its opening phrase HC at b23, 911 at b11).
     fixed.update(tail_roots(last=h + layout.opening.bars, final=final, home=home, key_journey=journey, gather=None))
+    # A FAST section opens on the tonic the opening's half close resolves to (911/1 b5, 913/1 b7-9: the tonic struck;
+    # the critique's M3) and ends the same way as the opening, on the half close before the arioso (toccata.md S6s.2
+    # item 3: 911/1 b11, 913/1 b15).
+    if layout.slow_start is not None:
+        fixed.update({layout.body_start - offset: FixedRoot(key=home, degree=_TONIC),
+                      **tail_roots(last=layout.slow_start - 1 - offset, final=final, home=home, key_journey=journey,
+                                   gather=None)})
     opening: dict[int, FixedRoot] = {1: FixedRoot(key=home, degree=_TONIC), h: FixedRoot(key=home, degree=_DOMINANT),
                                      h + 1: FixedRoot(key=home, degree=layout.sweep.next_root_degree)}
     pivots: dict[int, FixedRoot] = _pivots(layout=layout, offset=offset, owned=set(fixed))
@@ -120,8 +127,8 @@ def _secondaries(*, layout: Layout, cadences: list[CadenceSpec], home: str) -> d
     out: dict[int, tuple[str, str]] = {}
     if layout.sweep.next_applied:
         out[layout.sweep.bars + 1] = (dominant(home), _V_OF_V)
-    if takes_dominant_prep(cadence=max(cadences, key=lambda c: c.bar)):
-        out[layout.body_start - 2] = (dominant(home), _V_OF_V)
+    if takes_dominant_prep(cadence=max(cadences, key=lambda c: c.bar)):   # and a FAST section's (S6s.2 item 3)
+        out.update({b - 2: (dominant(home), _V_OF_V) for b in (layout.body_start, layout.slow_start) if b is not None})
     return out or None
 
 

@@ -33,6 +33,23 @@ def check_one_voice_stepping_on_treats_the_second() -> None:
     assert unresolved_struck_second(_clash(next_top=76, next_low=67)) == []
 
 
+def check_a_repeated_note_does_not_resolve_the_second() -> None:
+    """MUST REJECT (toccata.md S6s.9, capriccio Gm/1005 b16): the lower voice RE-STRIKES its note (A4 -> A4) while the
+    upper leaps away (B4 -> E5): a repetition is no step, so neither treats the clash."""
+    assert [f.kind for f in unresolved_struck_second(_clash(next_top=76, next_low=69))] == [KIND]
+
+
+def check_a_search_reads_only_the_clashes_its_notes_decide() -> None:
+    """With `decided_from` (a search over lines still being written), a clash whose voices lack their next note is
+    undecided; once both next notes are there it is judged at the onset that decides it, and not before."""
+    open_end = [_n(71, Fraction(0), Q, 0), _n(69, Fraction(0), Q, 1)]
+    assert unresolved_struck_second(open_end, decided_from=Fraction(0)) == []
+    assert len(unresolved_struck_second(open_end)) == 1                      # the whole piece: an end is unresolved
+    whole = _clash(next_top=76, next_low=65)
+    assert len(unresolved_struck_second(whole, decided_from=Q)) == 1
+    assert unresolved_struck_second(whole, decided_from=Q * 2) == []         # decided by an earlier strike's notes
+
+
 def check_a_second_against_a_held_note_is_not_this_kind() -> None:
     """Only a second struck by BOTH at once: one held into the onset is exposed_second_over_sustain's."""
     notes = [_n(69, Fraction(0), Q * 2, 1), _n(71, Q, Q, 0), _n(76, Q * 2, Q, 0)]

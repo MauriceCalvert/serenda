@@ -101,7 +101,8 @@ def main() -> int:
                         help="the fugue's consort outright (default: the suite's one player); harpsichord4_woven "
                              "is four players on the one harpsichord, S6o.3")
     parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): capriccio_fugue, "
-                        "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f) or "
+                        "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f), "
+                        "capriccio_fast_arioso_fugue (toccata.md S6s) or "
                         "capriccio_work (S4g: one of Bach's chains drawn by the seed)")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")

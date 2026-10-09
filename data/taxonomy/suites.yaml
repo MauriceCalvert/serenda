@@ -79,7 +79,8 @@ suites:
   # capriccio_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
   # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
   # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; chordal: the fast intricate
-  # counterpoint, S6n), an approach and a close; then the fugue, ranking against the opening cell. The TWO-FUGUE chains
+  # counterpoint, S6n; fast_arioso: a short fast section then the arioso, toccata.md S6s), an approach and a close;
+  # then the fugue, ranking against the opening cell. The TWO-FUGUE chains
   # (910, 911, 913) left the draw on his ear (S4g: *"the same thing twice"* -- a second whole capriccio and a second
   # fugue of the same kind); they return with a second part of its own kind (a short free link into the slow body, a
   # contrasting second fugue). The `sequence` chain (910/2's sequential Adagio) left it on his ear too (S4i: the
@@ -93,6 +94,18 @@ suites:
       fast:                   # 912, 914, 916: a fast section that is no fugue, then the fugue
         - {genre: capriccio, idiom: chordal}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+      fast_arioso:            # 911, 913, 914 (toccata.md S6s): the run, a short fast section, the slow one, the fugue
+        - {genre: capriccio, idiom: fast_arioso}
+        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+  # capriccio_fast_arioso_fugue (toccata.md S6s, the chain's order): Bach's order inside the first movement -- the free
+  # run and opening, a SHORT FAST section in the home key (one COUNTER idea developed among the parts, 7-8 bars, its
+  # half close; 911/1 b5-11, 913/1 b7-14), the ARIOSO (S4f) struck in at the join, the close -- then the fugue as in
+  # capriccio_fugue.
+  capriccio_fast_arioso_fugue:
+    consort: harpsichord4_hands
+    movements:
+      - {genre: capriccio, idiom: fast_arioso}
+      - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_imitation_fugue (toccata_implement.md S4e, his "2, design and implement"): FREE -> IMITATIVE SLOW SECTION ->
   # FUGUE. The capriccio's body is the `imitation` idiom (its own body only the tonic before the approach); the slow
   # section is the woven imitative engine on the MARCH (a cell handed from part to part over held tones: no walk), at

@@ -2,7 +2,8 @@
 
 - **The body** (`plan_body`): a CHAIN OF IDEAS (`planner.idea_plan`, the operator's rulings of 2026-10-07, S6k.5), each
   1-3 bars of one KIND at its own speed (slow, figure, run, race, heavy) under a rhythmic DEVICE, over strikes one a
-  half bar (`planner.chordal_strikes`); the bass
+  half bar (`planner.chordal_strikes`) -- or the ARIOSO's one sigh, or (`fast_arioso`, toccata.md S6s) ONE COUNTER idea
+  over a fast section and then the arioso (`composition_model.sectional_fast`); the bass
   line planned first, from the strikes and the cells (`planner.chordal_bass`), starting nearest the opening's last;
   then the parts' heads, planned in one search across every key area (`planner.chordal_search`), each half bar moving
   as its cell says. The top's home is a BODY-WIDE ARCH: its home
@@ -20,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from common.constants import INSTRUMENTS_DIR, SECTIONAL_IDIOM_ARIOSO
+from common.constants import INSTRUMENTS_DIR, SECTIONAL_IDIOM_ARIOSO, SECTIONAL_IDIOM_FAST_ARIOSO
 from common.domain import HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.domain_support import SupportDraw, SupportPlan
@@ -36,6 +37,7 @@ from planner.chordal_search import plan_chordal
 from planner.chordal_why import why_held
 from planner.chordal_strikes import plan_strikes
 from composition_model.sectional_arioso import BassRoom, arioso_entry, arioso_ideas
+from composition_model.sectional_fast import fast_ideas
 from planner.idea_plan import Idea, Role, plan_ideas
 from planner.idea_plan import roles as idea_roles
 from planner.part_home_draw import draw_part_homes
@@ -101,6 +103,13 @@ def _planned_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[Chord
     (`composition_model.sectional_arioso`, toccata_implement.md S4f), or the chain of ideas (S6k.5)."""
     if brief.idiom == SECTIONAL_IDIOM_ARIOSO:
         return arioso_ideas(layout=layout, brief=brief, strikes=strikes, slots=slots, bass=bass, tracer=tracer)
+    if brief.idiom == SECTIONAL_IDIOM_FAST_ARIOSO:     # the fast section, then the arioso (toccata.md S6s.2)
+        n: int = 2 * (layout.arioso_start - layout.body_start)
+        fast, fast_roles = fast_ideas(layout=layout, brief=brief, strikes=strikes, slots=slots, bass=bass,
+                                      tracer=tracer)
+        slow, slow_roles = arioso_ideas(layout=layout, brief=brief, strikes=strikes[n:], slots=slots[n:], bass=bass,
+                                        tracer=tracer)
+        return fast + slow, fast_roles + slow_roles
     ideas = plan_ideas(cells=layout.cells, recit=layout.recit, fast=layout.fast, start=layout.body_start,
                        bars=layout.chordal_end - layout.body_start,
                        area_starts=tuple(a.start_bar for a in layout.areas), seed=brief.seed)
@@ -165,7 +174,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), witness=row.work,
         seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end))
     plan: ChordalPlan = plan_chordal(request)
-    if brief.idiom == SECTIONAL_IDIOM_ARIOSO:
+    if brief.idiom in (SECTIONAL_IDIOM_ARIOSO, SECTIONAL_IDIOM_FAST_ARIOSO):
         plan = arioso_entry(plan, layout=layout, scoring=scoring, roles=roles, bar=bar, tracer=tracer)
     tracer.trace_decision("L2s held half bars, why: " + ("; ".join(why_held(request, k=k) for k in plan.fallbacks)
                                                          or "none held"))

@@ -75,6 +75,17 @@ def check_a_phrase_with_free_bars_is_not_conditioned_backwards() -> None:
     assert _dropped(bars=_ALL_CLOSE, stated=before), "the same history must drop a row from a zero-free phrase"
 
 
+def check_a_close_after_a_fixed_root_inside_its_phrase_is_conditioned() -> None:
+    """toccata.md S6s.5 (C/1000): a phrase with free bars whose close follows a FIXED root on the bar before it
+    (the opening's I) -- no walk can repair that junction, so a close opening on I (1, 5) is dropped, as it
+    is after the same root abutting a zero-free phrase; the same root two bars earlier, a free bar between,
+    drops nothing."""
+    close_first: int = _START + _WITH_FREE_BAR - _ALL_CLOSE
+    tight: dict[int, FixedRoot] = {close_first - 1: _in_c(_TONIC)}
+    assert (1, 5) in _dropped(bars=_WITH_FREE_BAR, stated=tight)
+    assert _dropped(bars=_WITH_FREE_BAR, stated={close_first - 2: _in_c(_TONIC)}) == frozenset()
+
+
 def check_a_pivot_on_the_close_last_bar_drops_the_supertonic_openings() -> None:
     """A voiced seam's pivot sounds the outgoing supertonic on the close's last bar whatever the close
     states there, so a close opening on the supertonic -- (2, 1) and (2, 5) -- sounds it twice."""

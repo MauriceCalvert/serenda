@@ -66,63 +66,24 @@ Determinism (A005): every draw comes from the injected planner `RngSource`, and 
 four methods that Protocol declares.
 """
 
-from dataclasses import dataclass
 from typing import Mapping
 
 from common.constants_phrase_grammar import (
-    PHRASE_CLOSE_BY_FINAL_PREP,
     PHRASE_CLOSE_TERMINAL,
     PHRASE_CLOSES,
-    PHRASE_LENGTHS_DIFFER,
-    PHRASE_LENGTH_WEIGHTS,
-    PHRASE_MIN_BARS,
 )
 from planner.fixed_roots import FixedRoot
-from planner.harmonic_grammar import OPEN_CLOSE, PhraseSpan, plan_phrased_progression
-from planner.phrase_close_fit import close_bars, closed_by_fixed, fitting_closes
+from planner.harmonic_grammar import PhraseSpan, plan_phrased_progression
 from planner.key_planner import key_at_bar
+from planner.phrase_region import Phrase, Region, region_phrases
 from rng import RngSource
 
-# Probability draws are integer tickets out of the weight total, because `RngSource` deliberately
-# does not expose `random()`. Mirrors `harmonic_grammar._weighted_pick`; the weights here are raw
-# event counts rather than probabilities, so the total is their sum and needs no resolution knob.
 # The body's last phrase is named PHRASE_CLOSE_TERMINAL, and a phrase the fixed roots after it close
 # (`phrase_close_fit.closed_by_fixed`) PHRASE_CLOSE_BY_FINAL_PREP: it draws no close. Both names live in
-# common.constants_phrase_grammar, read by the phrase breath too (L017).
-
-
-@dataclass(frozen=True)
-class Phrase:
-    """One phrase: where it starts, how long it runs, the key it closes in, and how.
-
-    `close` is the root-degree pair appended at the phrase's end; `close_name` is the menu row it
-    was drawn from (or `terminal` for the body's last phrase, which states its caller's contract
-    rather than drawing, or `closed_by_final_prep` for a phrase the final prep closes, #0527).
-    Carried so the trace can say what the plan decided -- an arrival the listener is meant to hear
-    should be visible in the run's own explanation (D003)."""
-
-    start_bar: int
-    bars: int
-    key: str
-    close_name: str
-    close: tuple[int, ...]
-
-
-def _weighted(*, options: tuple[tuple[object, int], ...], rng: RngSource) -> object:
-    """One option drawn in proportion to its integer weight. Deterministic given *rng*."""
-    total: int = sum(w for _o, w in options)
-    assert total > 0, (
-        f"a weighted draw was offered no reachable option: {options}. Every phrase must have at "
-        f"least one legal length and one legal close, so an empty support means the menu was "
-        f"over-filtered upstream, not that the draw should degrade (L021)."
-    )
-    ticket: int = rng.randrange(total)
-    seen: int = 0
-    for option, weight in options:
-        seen += weight
-        if ticket < seen:
-            return option
-    return options[-1][0]
+# common.constants_phrase_grammar, read by the phrase breath too (L017). `Phrase`, the length draw and
+# the close draw live in `planner.phrase_region` (split at the M008 gate, S6s.7); `Phrase` is
+# re-exported here for its readers.
+__all__ = ["Phrase", "plan_phrased_body", "plan_phrases"]
 
 
 def _legal_closes(*, avoid: frozenset[int]) -> tuple[tuple[tuple[str, tuple[int, ...]], int], ...]:
@@ -139,42 +100,6 @@ def _legal_closes(*, avoid: frozenset[int]) -> tuple[tuple[tuple[str, tuple[int,
         if not (set(degrees) & avoid)
     )
 
-
-def _fit_lengths(*, bars: int, rng: RngSource) -> list[int]:
-    """Phrase lengths tiling exactly *bars*, drawn from the authored menu.
-
-    Consecutive draws DIFFER (`PHRASE_LENGTHS_DIFFER`): equal phrases over an invariant cell are a
-    loop with extra steps, and "no movement in the slice has all its gaps equal" is the one thing
-    the corpus says robustly about spacing (constants_phrase_grammar section 2). The constraint
-    binds the DRAW; the final phrase absorbs whatever remains, so a region's last two phrases can
-    still match by arithmetic. That is a fitting necessity rather than a drawn repeat, and it is
-    the honest place to spend the remainder -- the alternative is a runt phrase that is all close.
-
-    A region too short for one full phrase is one phrase of whatever length it has."""
-    if bars < PHRASE_MIN_BARS:
-        return [bars]
-    lengths: list[int] = []
-    remaining: int = bars
-    while remaining >= PHRASE_MIN_BARS:
-        menu: tuple[tuple[object, int], ...] = tuple(
-            (n, w) for n, w in PHRASE_LENGTH_WEIGHTS
-            if n <= remaining and not (PHRASE_LENGTHS_DIFFER and lengths and n == lengths[-1])
-        )
-        if not menu:
-            break
-        drawn = _weighted(options=menu, rng=rng)
-        assert isinstance(drawn, int)
-        # Never leave a runt: a remainder below the minimum is absorbed here rather than becoming
-        # a phrase that is all punctuation.
-        take: int = drawn if remaining - drawn >= PHRASE_MIN_BARS or remaining - drawn == 0 \
-            else remaining
-        lengths.append(take)
-        remaining -= take
-    if remaining:
-        if not lengths:
-            return [bars]
-        lengths[-1] += remaining
-    return lengths
 
 
 def _key_regions(
@@ -223,37 +148,16 @@ def plan_phrases(
     for region_start, region_bars, key in _key_regions(
         start_bar=start_bar, bars=bars, key_journey=key_journey,
     ):
-        bar: int = region_start
-        for length in _fit_lengths(bars=region_bars, rng=rng):
-            name, degrees = _drawn_close(
-                closes=closes, start=bar, bars=length, key=key, stated=stated, fixed=fixed,
-                max_root_run=max_root_run, rng=rng, conditioned=bar + length < start_bar + bars)
-            out.append(Phrase(start_bar=bar, bars=length, key=key, close_name=name, close=degrees))
-            stated.update(close_bars(degrees=degrees, start=bar, bars=length, key=key, fixed=fixed))
-            bar += length
+        region = Region(start=region_start, bars=region_bars, key=key, end=start_bar + bars)
+        phrases, stated = region_phrases(region=region, closes=closes, stated=stated, fixed=fixed,
+                                          max_root_run=max_root_run, rng=rng)
+        out.extend(phrases)
     last: Phrase = out[-1]
     out[-1] = Phrase(
         start_bar=last.start_bar, bars=last.bars, key=last.key,
         close_name=PHRASE_CLOSE_TERMINAL, close=terminal_close)
     return tuple(out)
 
-
-def _drawn_close(
-    *, closes: tuple[tuple[tuple[str, tuple[int, ...]], int], ...], start: int, bars: int, key: str,
-    stated: Mapping[int, FixedRoot], fixed: Mapping[int, FixedRoot], max_root_run: int,
-    rng: RngSource, conditioned: bool,
-) -> tuple[str, tuple[int, ...]]:
-    """One phrase's (close name, close degrees): none where the fixed roots after it close it, else a
-    draw from the rows that fit the roots stated around it (every row for the terminal phrase, whose
-    drawn close its caller's contract replaces)."""
-    if conditioned and closed_by_fixed(start=start, bars=bars, key=key, fixed=fixed):
-        return PHRASE_CLOSE_BY_FINAL_PREP, OPEN_CLOSE
-    menu = closes if not conditioned else fitting_closes(
-        closes=closes, start=start, bars=bars, key=key, stated=stated, fixed=fixed,
-        max_root_run=max_root_run)
-    drawn = _weighted(options=menu, rng=rng)
-    assert isinstance(drawn, tuple)
-    return drawn
 
 
 def plan_phrased_body(

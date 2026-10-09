@@ -320,7 +320,10 @@ are follower-transform values; the rest are voice-configuration presets.
 - **toccata** — reserved for **Bach's** works and their measurement (operator ruling 2026-10-09: *"to me, toccata is
   an organ work"*). Our harpsichord genre of a free opening, a slow body and a fugue is the **capriccio**
   (`data/genres/capriccio.yaml`; suites `capriccio_fugue`, `capriccio_work`, `capriccio_arioso_fugue`,
-  `capriccio_imitation_fugue`; `tools/capriccio_fugue.py`), modelled on Bach's manualiter toccatas BWV 910-916. The
+  `capriccio_fast_arioso_fugue`, `capriccio_imitation_fugue`; `tools/capriccio_fugue.py`), modelled on Bach's
+  manualiter toccatas BWV 910-916. Its body's sections, in Bach's order where it has several: the **fast section** (a
+  short one in the home key, not a fugue: 911/1 b5-11, 913/1 b7-14), the **slow section** (the arioso), then the
+  fugue (`idiom: fast_arioso`, toccata.md S6s). The
   corpus side keeps his title: the corpus form label and `occasion: toccata`, the slices `plan_models: toccata` and
   `toccata_fugues` (`data/mined/toccata/`), the studies and miners (`tools/toccata_*_study.py`,
   `tools/mine_toccata_*.py`). The design records (`docs/Tier3_Design/toccata.md`, `toccata/`) keep their names and text

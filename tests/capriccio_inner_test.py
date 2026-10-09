@@ -52,6 +52,23 @@ def check_parallels_are_a_cost_never_a_refusal() -> None:
     assert support_cost(contrary, body=_BODY, metre=(4, 4)) == 0
 
 
+_Q = Fraction(1, 4)
+
+
+def check_a_struck_second_neither_part_resolves_fails_hard_once_decided() -> None:
+    """toccata.md S6s.9 (capriccio Gm/1005 b16): tenor E-flat3 and bass D3 struck together, the bass re-struck, the tenor
+    leaping a tritone -- an ERROR kind, refused; the same clash with the tenor stepping to D3 or F3 is priced; and at
+    the lines' frontier (no next note yet) it is undecided, never refused."""
+    bass = [(Fraction(0), _Q, 50), (_Q, _Q, 50)]
+    leaps = _lines([(Fraction(0), _Q, 51), (_Q, _Q, 57)], bass)
+    steps = _lines([(Fraction(0), _Q, 51), (_Q, _Q, 53)], bass)
+    frontier = _lines([(Fraction(0), _Q, 51)], [(Fraction(0), _Q, 50)])
+    assert support_cost(leaps, body=_BODY, metre=(4, 4)) is None
+    assert support_cost(leaps, body=_BODY, metre=(4, 4), since=_Q) is None      # decided at the strike that adds it
+    assert support_cost(steps, body=_BODY, metre=(4, 4)) is not None
+    assert support_cost(frontier, body=_BODY, metre=(4, 4)) is not None
+
+
 def check_a_moment_the_hands_cannot_hold_fails_hard() -> None:
     """Five notes spread over four octaves cannot be held by two hands of span 12: refused, not priced."""
     wide = _lines([(Fraction(0), _W, 36)], [(Fraction(0), _W, 52)], [(Fraction(0), _W, 64)], [(Fraction(0), _W, 76)])

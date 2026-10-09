@@ -64,7 +64,7 @@ def carried(sigh: CellRow, carrier: str) -> CellRow:
     return sigh if carrier == TOP else sigh.answered(inverted=False)
 
 
-def _keeps(device: str, cell: CellRow) -> bool:
+def keeps(device: str, cell: CellRow) -> bool:
     """Whether *device* applies to *cell* and keeps every attack of both its outer lines."""
     done = apply(device, cell)
     return done is not None and len(done.top.onsets) >= len(cell.top.onsets) and len(done.bass.onsets) >= len(
@@ -72,7 +72,7 @@ def _keeps(device: str, cell: CellRow) -> bool:
 
 
 def _device(sigh: CellRow, *, before: str | None, rng: random.Random) -> str:
-    pool = [d for d in DEVICES if d != before and all(_keeps(d, carried(sigh, c)) for c in (TOP, BASS))]
+    pool = [d for d in DEVICES if d != before and all(keeps(d, carried(sigh, c)) for c in (TOP, BASS))]
     return rng.choice(pool or [PLAIN])
 
 

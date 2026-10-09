@@ -46,6 +46,8 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "arioso",             # RESTORED 2026-10-08 with the sectional Form as its consumer: the body as ONE sigh
                           # through the chordal plan (toccata/toccata_implement.md S4f); the periodic Form's old
                           # arioso engine stays deleted
+    "fast_arioso",        # the sectional Form's body in Bach's order: a short fast section, then the arioso
+                          # (toccata.md S6s)
 })
 
 # Idioms that FLOW continuously (D017): the imitative `dialogue` surface (the invention,
