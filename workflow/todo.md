@@ -885,3 +885,9 @@ S4p.)
   both BLOCKERs confirmed. **Bob's remedy, in his own words:** b22 *"Put the left hand in tenths"* (contrary or
   tenths, not the top's figure a twelfth down); b23 the E6 prepared and resolved by step, not held over bare Fs and left
   by a tritone. Two cross-session notes to the capriccio sessions were held undelivered (permission modes differ).
+  **Narrowed further:** not the answer role (`CellRow.answered` is Bach's exchange) but the idea's rhythm DEVICE,
+  `split` (`planner.rhythm_devices`, applied by `idea_plan` to every half bar of the idea): it re-times BOTH outer lines
+  alike -- every note becomes note, upper neighbour, note in the top and the bass (C6 D6 C6 over F3 G3 F3) -- so where
+  the two lines step in parallel underneath, the device makes identical decorated runs a twelfth apart. The design
+  question is the lane's: a device decorating one part against the other's plain line (Bach's diminution against a
+  plainer counterpart), never both at once.
