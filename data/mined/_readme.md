@@ -582,7 +582,17 @@ S4f.2).
   934-936, 938, 939, 943, 999; "no invariant cell (through-composed)" 50 -> 73), one gained (1010). Re-promoting
   today (`tools/corpus/build_prelude_cells.py --slice preludes`) yields 8 cells -- under the test's own floor of 30,
   the thin pool he ruled against (2026-08-19) -- and moves every prelude 82-100%, so the operator-heard pool is kept.
-  The question is the cell extractor's invariance on the rebuilt corpus, the prelude lane's.
+  The question is the cell extractor's invariance on the rebuilt corpus, the prelude lane's. *Measured further
+  (2026-10-09), against the 2026-08-16 cells in git* (no pre-rebuild canonical corpus survives;
+  `canonical.db.prev-20260923` was built 2026-09-21, after): (1) a SPARSE top actuator -- BWV 923's highest voice
+  sounds in 3 bars, so the soprano-only rule reads a fragment; the highest actuator sounding in `MIN_CELL_BARS` bars
+  recovers it (25 bars, the old cell) and changes no other movement: 21 admitted. (2) HAND separation -- the rebuild
+  split some preludes into hands, so a LEFT-hand figure (855's running semiquavers, the old cell) is no longer the
+  soprano's; the BUSIEST actuator instead (still 922's right hand, the ruling's own case) admits 23 (855, 923, 943 back).
+  (3) The rest: in every voice the lost preludes' best figure now recurs 2-7 times where the old reading counted 10-25
+  (829 13 -> 7, 877 10 -> 7, 889 10 -> 6) -- the rebuild changed the note-level reading itself, the largest cause and
+  the one not yet found. Readings (1) and (2) bend his soprano-only ruling (2026-08-16) and recover 3 of 25; neither is
+  applied.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
   owner re-mines. **Re-mined by the toccata lane** (`toccata_implement.md` S4h.1, 2026-10-09): t1 and seq stamps only;
   t2's 911, 913/3 and 910/1 tours moved, the moved pieces gated as that section records.
