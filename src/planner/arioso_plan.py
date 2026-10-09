@@ -70,8 +70,11 @@ def sighs(cells: tuple[CellRow, ...]) -> tuple[CellRow, ...]:
 
 
 def carried(sigh: CellRow, carrier: str) -> CellRow:
-    """The sigh in its carrier: as mined in the top, its ANSWER in the bass."""
-    return sigh if carrier == TOP else sigh.answered(inverted=False)
+    """The sigh in its carrier: as mined in the top; its ANSWER in the bass, the top HOLDING its head there (toccata.md
+    S6y). The answer handed the top the sigh's own mined bass line, 916/2's a held note and a semitone up; over a chord
+    held across the bar the next head was the same note, and the top rocked on two notes (Gm/1005 b18, 22, 28: 31% of its
+    beats; Bach's ariosos 0). Where the motif is in the bass, the bass leads and the top sustains (913/3, 910/1 b24)."""
+    return sigh if carrier == TOP else replace(sigh.answered(inverted=False), top=Line((), ()))
 
 
 def keeps(device: str, cell: CellRow) -> bool:

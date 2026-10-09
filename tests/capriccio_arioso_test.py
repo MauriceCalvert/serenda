@@ -146,6 +146,14 @@ def check_every_half_bar_plays_the_sigh_in_its_carrier_never_fragmented() -> Non
 _FALLING: Line = Line((_F(0), _F(1, 8), _F(1, 4), _F(3, 8)), (0, -2, -1, -2))
 
 
+def check_in_the_bass_the_sigh_leads_and_the_top_holds() -> None:
+    """S6y: the answer once handed the top the sigh's own bass line (910/1's: held, then a step up), and over one chord
+    the top rocked on two notes; now the sigh sounds in the bass and the top holds its head."""
+    answer = carried(_SIGH, BASS)
+    assert answer.bass == _SIGH.top and answer.top == _EMPTY
+    assert carried(_SIGH, TOP) == _SIGH
+
+
 def check_the_quarter_is_the_sighs_fall_alone() -> None:
     # In the top, the appoggiatura: a step above the head on the beat, falling onto the head (S6t.4).
     done = at_rate(_cell(_FALLING), QUARTER, part="top")

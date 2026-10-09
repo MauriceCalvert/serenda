@@ -5072,6 +5072,56 @@ left (CLAUDE.md). Delivered:
 - `d:\downloads\serenda\capriccio_work_D_1010_s6x\`
 - `d:\downloads\serenda\capriccio_work_Gm_1005_s6x\`
 
+## 6y. The top rocking on two notes in the bass stretches (2026-10-09)
+
+**The listener's words, across seeds:**
+- Bob, Gm/1005 (S6t, S6x): *"rocks back and forth on two notes"* (b16, 18, 22, 26, 28; then b18, 22, 28);
+- Bob, D/1010 (S6v): *"the top seesaws E5/G#5 in minims for two bars"* (b26-27).
+
+**The study** (the top part at every quarter beat; a run of four beats or more alternating two pitches, x y x y;
+master `a95777c47`, `output\s6y\before`):
+
+| span | rocking runs | beats in them |
+|---|---|---|
+| 910/1, 913/1, 916/2, 911/1 | 0, 0, 0, 0 | 0 of 312 |
+| ours Gm/1005 b15-30 | **5** | **20 of 64 (0.31)** |
+| ours C/1000 b8-23 | 1 | 4 of 63 |
+| ours D/1010, Dm/1002 | 0, 0 | 0 |
+
+**The cause:** Gm's runs are b17-18, b22-23 and b28, its BASS stretches.
+- The sigh's ANSWER (`arioso_plan.carried`, `CellRow.answered`) exchanges the lines: the sigh goes to the bass, and the
+  sigh's own mined bass line goes to the top.
+- 916/2's sigh's bass line is a held note, then a semitone up at the beat (`0 1/4`, `0 +1`). Over a chord held across
+  the bar the next head is the same note again, so the top plays A5 A#5 | A5 A#5.
+- D/1010's sigh (911/1's) has no bass line, so its top already held in the bass stretches, and it never rocks.
+- S4f met the same line from the other side: *"the top plays Bach's bass line (a held note, then a semitone up), which no
+  chord tone resolves"*.
+
+**The change** (`planner.arioso_plan.carried`): in the bass, the sigh leads and the TOP HOLDS its head. That is the
+motif passing between the parts, as 913/3 and 910/1 b24 pass it, the part without it sustaining. The top's line in a
+top stretch, the bass's planned line, the rates and the accompaniment are unchanged.
+
+**Prediction** (`output\s6y\after`, the four at once):
+- **D/1010 byte-identical**: its answer's top was already empty.
+- **Gm/1005, C/1000, Dm/1002:** move from their first bass stretch on. The device draw reads the answer too (`keeps`),
+  so a stretch's device may differ where it did not apply before.
+- **Rocking runs: 0 on every seed.** Held half bars within one; errors 0.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER in the arioso.
+
+**Composed** (`output\s6y\after`): errors 0; held half bars unchanged on all four.
+- **Gm/1005: rocking 5 runs -> 0.** It moves b17-31 only.
+- **D/1010: byte-identical**, as predicted.
+- **Misread, not a surprise: C/1000 and Dm/1002 are byte-identical too.** Both draw 911/1's sighs (the sigh is drawn
+  from the vocabulary, not the row: S6v.1), whose answers' tops already held. C keeps one 4-beat run, in a top stretch,
+  which the answer does not reach.
+
+**Bob, blind (Gm/1005): no BLOCKER, and the arioso is praised for the first time in this lane:** *"Bars 15-34: the best
+stretch. The four parts move in crotchets, there are real held-over dissonances that resolve down a step (bars 15, 22,
+27), and it closes properly"*.
+- His FLAWs now lie elsewhere: the fast section (b8-14, *"a stutter ... the same half-bar cell repeats for seven bars"*),
+  and the fugue's middle (b41-68: collisions, octaves, augmented triads), which is byte-identical to master's.
+- Delivered: `d:\downloads\serenda\capriccio_work_Gm_1005_s6y\`. D/1010 is byte-identical to S6x's delivery.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
