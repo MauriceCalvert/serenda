@@ -1,6 +1,8 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
-Status: S0-S5 and S7 BUILT and on master; S8 studied and designed (`scarlatti_genre.md`; R7 decided 2026-10-09, A004 kept, G1-G3 open); S6 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
+Status (2026-10-09): S0-S7 BUILT and on master -- S6 landed but for `inventions/entry_spacing.yaml`, held for the woven
+development's apportioning (§S6, `data/mined/_readme.md`); S8 G1 BUILT (`scarlatti_genre.md`; R7 decided, A004 kept),
+G3 parked behind the dances by his #0372 ruling, G2 after G3. Branch `s/dcml-validate`. Opened 2026-10-08 on the
 operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
 unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
 of canonical.db"*, *"the idea is to create a sonata genre using scarlatti data"*, *"let's call the genre scarlatti"*,
@@ -17,7 +19,7 @@ root (`--dcml`), the way `solo_strings_audit` takes its comparator. Three corpor
 | corpus | movements | ours today |
 |---|---|---|
 | `bach_en_fr_suites` | 89 (BWV 806-817) | MIDI, `canonical.db`; 27 English-suite movements carry NO tonal layer (§2.3) |
-| `bach_solo` | 68 (BWV 1001-1013; lacks 1004/3-5, 1005/1,3,4, 1006/1-3,7) | committed NBA-repaired MIDI, `corpus/sources/bach/`; the cello's 52 OPEN items wait on an edition |
+| `bach_solo` | 68 (BWV 1001-1013; lacks 1004/3-5, 1005/1,3,4, 1006/1-3,7) | committed NBA-repaired MIDI, `corpus/sources/bach/`; the cello's 52 OPEN items were closed at S5 with DCML as the comparator |
 | `scarlatti_sonatas` | 69 (from K 1-100; 12,490 labels, 5,560 bars, two staves) | legacy `scarlatti.db`: 553 performance-MIDI sonatas, no metre for 516, no tonal layer, no build in this repo |
 
 ## 2. What was measured (2026-10-08)
