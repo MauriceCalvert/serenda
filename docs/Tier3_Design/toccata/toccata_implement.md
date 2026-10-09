@@ -2354,6 +2354,8 @@ seat (pass 1), a larger design. **Bob** (blind, D/1010's fugue): no BLOCKER. Bar
 (B3 for G4). One NEW near-BLOCKER FLAW in a moved bar: b34's downbeat inner part now A3 over the bass's G#3 (a
 semitone), where it was B3. Released by the rule (only a BLOCKER refuses), the semitone recorded for the next walk
 change.
+**The residue is inside Bach's range:** after S4t every fugue's hollow-downbeat share (C 3.1 %, Dm 6.2 %, Gm 7.9 %,
+D 8.3 %) lies under his maximum (9.4 %), so what the cost cannot reach is precedent, not pursued further.
 
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
