@@ -33,7 +33,7 @@ _VI = dict(local_key="D", numeral="vi", root_pc=11, chord_pcs=frozenset({11, 2, 
 
 def _request(*slots: dict, bass: tuple[int, ...], durations: tuple[Fraction, ...]) -> InnerRequest:
     onsets = [sum(durations[:i], Fraction(0)) for i in range(len(durations))]
-    strikes = tuple(Strike(onset=o, duration=d, bass=b, members=()) for o, d, b in zip(onsets, durations, bass))
+    strikes = tuple(Strike(onset=o, duration=d, bass=b) for o, d, b in zip(onsets, durations, bass))
     return InnerRequest(strikes=strikes, slots=tuple(a_slot(start=o, end=o + d, **s)
                                                      for o, d, s in zip(onsets, durations, slots)),
                         following=None, parts=(1, 2), homes=(68, 60), bass_part=3, value=_Q, runner_gap=3,

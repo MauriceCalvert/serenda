@@ -58,8 +58,7 @@ _CELL_METRE: tuple[int, int] = (4, 4)   # the cells were read in 4/4 half bars
 @dataclass(frozen=True)
 class BassWindow:
     floor: int                  # the bass part's planning floor (its tessitura_low)
-    ceiling: int                # its hand's top less the hand's reach: a chord above it still fits
-    reach: int                  # the bass hand's span
+    ceiling: int                # its hand's top less the hand's span: the parts above it still fit
 
 
 def bass_window(*, scoring: Scoring, roles: SectionParts) -> BassWindow:
@@ -70,7 +69,7 @@ def bass_window(*, scoring: Scoring, roles: SectionParts) -> BassWindow:
     hand = next((a for a in reach.actuators if (a.lo, a.hi) == compass), None)
     assert hand is not None and hand.span is not None, (
         f"{inst.stem}: no hand actuator has the bass's range {compass}; a struck support needs its hand's reach")
-    return BassWindow(floor=inst.tessitura_low or compass[0], ceiling=compass[1] - hand.span, reach=hand.span)
+    return BassWindow(floor=inst.tessitura_low or compass[0], ceiling=compass[1] - hand.span)
 
 
 def _homes(*, scoring: Scoring, brief: ResolvedBrief, roles: SectionParts) -> dict[int, int]:
@@ -198,9 +197,8 @@ def plan_approach(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, br
         runner_start_height=row.runner_start_height)
     plan: SupportPlan = plan_support(
         draw=draw, grid=grid, start_bar=layout.chordal_end, bar=bar, bass_floor=window.floor,
-        bass_ceiling=window.ceiling, reach=window.reach,
-        max_simultaneous=scoring.voice_capability(roles.foundation).max_simultaneous,
-        tonic_pc=parse_key(brief.home_key)[0], with_members=False, landing=False, near=body.last(roles.foundation))
+        bass_ceiling=window.ceiling, tonic_pc=parse_key(brief.home_key)[0], landing=False,
+        near=body.last(roles.foundation))
     plan = with_inner(plan=plan, roles=roles, grid=grid, brief=brief, scoring=scoring, end=layout.body_bars * bar,
                       bar=bar, key=brief.home_key, before=tuple(body.last(p) for p in roles.inner),
                       context={p: list(body.lines[p][-1:]) for p in roles.inner + (roles.foundation,)},

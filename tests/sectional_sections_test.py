@@ -152,3 +152,13 @@ def check_a_support_span_without_its_plan_is_refused(planned: Planned) -> None:
     with pytest.raises(AssertionError, match="carries no SupportPlan"):
         realize_support(spec=replace(opening, support=None), grid=plan.harmonic_grid, scoring=scoring,
                         metre=brief.metre)
+
+
+def check_a_support_without_inner_parts_is_refused(planned: Planned) -> None:
+    """REJECT: a support sounds its inner parts as voices (S6e); the two-part support is gone, so a plan without them
+    is refused rather than rendered as a lone bass."""
+    brief, scoring, plan = planned
+    opening = _spans(plan, FIGURE_FAMILY_STRUCK_SUPPORT)[0]
+    with pytest.raises(AssertionError, match="has no inner parts"):
+        realize_support(spec=replace(opening, support=replace(opening.support, inner=())), grid=plan.harmonic_grid,
+                        scoring=scoring, metre=brief.metre)

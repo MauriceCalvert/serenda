@@ -80,7 +80,7 @@ def check_a_moment_the_hands_cannot_hold_fails_hard() -> None:
 
 
 def _request(*slots, bass: tuple[int, ...] = (50, 50)) -> InnerRequest:
-    strikes = tuple(Strike(onset=i * _W, duration=_W, bass=b, members=()) for i, b in enumerate(bass))
+    strikes = tuple(Strike(onset=i * _W, duration=_W, bass=b) for i, b in enumerate(bass))
     return InnerRequest(strikes=strikes, slots=tuple(a_slot(start=i * _W, end=(i + 1) * _W, **s)
                                                      for i, s in enumerate(slots)),
                         following=None, parts=(1, 2), homes=(66, 57), bass_part=3, value=Fraction(1, 8),

@@ -34,9 +34,7 @@ def _opening(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: 
     """The Adagio opening's support and inner parts, as T1 built them."""
     plan: SupportPlan = plan_support(
         draw=layout.opening, grid=grid, start_bar=layout.sweep.bars + 1, bar=bar, bass_floor=window.floor,
-        bass_ceiling=window.ceiling, reach=window.reach,
-        max_simultaneous=scoring.voice_capability(roles.foundation).max_simultaneous,
-        tonic_pc=parse_key(brief.home_key)[0], with_members=not roles.inner)
+        bass_ceiling=window.ceiling, tonic_pc=parse_key(brief.home_key)[0])
     return with_inner(plan=plan, roles=roles, grid=grid, brief=brief, scoring=scoring,
                       end=(layout.body_start - 1) * bar, bar=bar, key=brief.home_key, tracer=tracer)
 
