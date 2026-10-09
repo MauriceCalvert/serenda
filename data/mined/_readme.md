@@ -551,7 +551,13 @@ S4f.2).
   WARNINGS (`unprepared_dissonance` on the beat, two `masked_resolution`s after it), and a warning is a cost the
   weave may pay, never a veto (operator ruling 2026-10-07) -- so the weave paid it. The table stays held behind that:
   a struck unresolved second Bob hears as a BLOCKER priced as a warning, the weave's collision cause he names as
-  recurring (three of four trio pieces).
+  recurring (three of four trio pieces). *Not a cost-weight question* (measured 2026-10-09): the shared cost unit
+  (workflow/todo.md, "Gather the generators' COST terms") prices a warning at Bach's rate against his parallel
+  perfect's, and on the checker's own Bach calibration (`checker_bach_calibration.md` S1, the 15 inventions) Bach
+  commits `unprepared_dissonance` 37 times and `masked_resolution` 26 against 16 `parallel_perfect` -- so that
+  design would price this clash at ~1 unit instead of 3, CHEAPER. The cause is the checker's: R015 classes Bach's
+  treated accented dissonances and a second struck together that NEITHER voice resolves (both leave by leap) as one
+  warning kind. Separating the second (a kind of its own, its severity his ruling, D012) is the checker lane's design.
   *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
   development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
   short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key
