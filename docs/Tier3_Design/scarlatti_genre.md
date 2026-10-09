@@ -159,12 +159,13 @@ bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_bi
    that needs it): a right-hand line over a left-hand accompaniment at §2.5's density ratio.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
-*Order after G1 (2026-10-09):* **G3 before G2**, and G3 waits on his ruling. G3's texture is the surface algebra, and
-its revival owes one decision first -- where a periodic piece's LEAD LINE comes from (`workflow/todo.md`, the
-dance-family trigger; finding #0372, `assignee: operator`): `voice_led_cantabile` sings a head no periodic planner
-draws, and the designed `sequence_head` deployment was never registered. G2's phrase cadences, built on the gait G3
-replaces, would add stop-start joints to a texture that already never breathes (Bob, G1: two one-bar rhythms over
-a drum bass) -- the toccata body's one-bar cadence chain was refused for exactly that -- so G2 follows G3.
+*Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling.** G3's texture is the surface
+algebra, which he ruled (2026-09-21, finding #0372, closed wontfix) is revived only in the same breath as the
+dances -- and its revival owes one decision first, where a periodic piece's LEAD LINE comes from
+(`voice_led_cantabile` sings a head no periodic planner draws; the designed `sequence_head` was never registered).
+A non-dance periodic genre needing it is his call to make, not a session's. G2's phrase cadences, built on the gait
+G3 replaces, would add stop-start joints to a texture that already never breathes (Bob, G1: two one-bar rhythms
+over a drum bass) -- the toccata body's one-bar cadence chain was refused for exactly that -- so G2 follows G3.
 
 ## 5. Rulings
 
