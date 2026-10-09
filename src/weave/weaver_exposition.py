@@ -22,14 +22,20 @@ from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
 from weave.weave_expo_seat import joint_applies, joint_seats
 from weave.weave_line import WeaveLine
+from weave.weaver_key import clashing_heads
 from weave.weave_note import Placed
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_place import can_seat, realize_line, seat
 
 
-def _exp_breaths(trailing: list[int]):
+def _exp_breaths(trailing: list[int], clashing: frozenset[int] = frozenset()):
     """The exposition-step breath candidates in fixed order: no breath, then a head-rest on each
-    trailing countersubject (it enters after the subject -- the staggered dovetail), then all."""
+    trailing countersubject (it enters after the subject -- the staggered dovetail), then all. Where a trailing
+    countersubject's head clashes with the subject's (``weaver_key.clashing_heads``: line ``i`` trails in
+    ``trailing[i - 1]``), its head-rest comes FIRST (toccata_implement.md S4p)."""
+    rested: dict[int, tuple[int, int]] = {v: (1, 0) for i, v in enumerate(trailing, start=1) if i in clashing}
+    if rested:
+        yield rested
     yield {}
     for voice in trailing:
         yield {voice: (1, 0)}
@@ -72,6 +78,7 @@ def exposition_candidates(*, cx: WeaveComplex, entries: list[EntrySpec], k: int,
     countersubjects, gate-repaired like every other block. Empty if no line seats (an unviable
     consort draw the caller refuses)."""
     trailing: list[int] = [entries[k - i].lead_voice for i in range(1, min(k + 1, len(cx.lines)))]
-    stepped = [(breaths, _exp_step(cx, entries, k, onset, breaths, last)) for breaths in _exp_breaths(trailing)]
+    stepped = [(breaths, _exp_step(cx, entries, k, onset, breaths, last))
+               for breaths in _exp_breaths(trailing, clashing_heads(cx.lines))]
     for breaths, block in fewest_collisions_first(cx, [s for s in stepped if s[1] is not None]):   # W-9
         yield block, ("exp", k, tuple(sorted(breaths.items())))

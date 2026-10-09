@@ -26,7 +26,7 @@ from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
 from weave.weave_place import can_seat
-from weave.weaver_key import entry_breaths, level_for_key
+from weave.weaver_key import clashing_heads, entry_breaths, level_for_key
 from weave.weaver_tables import orbit_for_lead
 
 if TYPE_CHECKING:   # the stretto station reads this module back (its StrettoCoord, _levels)
@@ -141,7 +141,7 @@ def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: fro
         for level in (lv for lv in _levels(cx, want) if lv == want or not tag):   # then a repeat as backstop
             ficta: Ficta = tonal_answer_ficta(cx, level)
             order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
-            for breaths in entry_breaths(order0, lead):
+            for breaths in entry_breaths(order0, lead, heads_clash=bool(clashing_heads(cx.lines))):
                 seats = [(order, displace, coord) for order, displace in _seat_candidates(cx, lead, level)
                          if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace)) + tag) in used)
                          != prefer_novel]

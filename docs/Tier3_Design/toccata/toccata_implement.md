@@ -2172,6 +2172,36 @@ nearness to home. So wherever the exposition's joint seat leaves a part, the lat
 bar 6 that keeps track 2 a second under the top. Any next design for one player's hands has to cover the join-first
 seat of the steps after the exposition, not the exposition alone.
 
+## 4p. A countersubject whose head clashes enters after the subject's (2026-10-09; Dm/1000 b40, S4l's last BLOCKER)
+
+**The fault** (Bob, blind, three reads plus a focused one, BLOCKER): Dm/1000 b40, the fugue's middle entry -- CS2's head
+B2 struck under the subject's A3 and CS1's C5, an unprepared seventh and ninth held a crotchet; the same CS2 head at
+every entry (b30, 31, 32, 36, 45, graded TASTE to FLAW). **The cause** (S4l): the complex's CS2 opens a second from the
+subject's head; no seat removes a pitch-class clash, and the entry tries its breath candidates in a fixed order --
+none, then a head-rest dovetailing the countersubjects in after the subject (`weaver_key.entry_breaths`) -- taking the
+first the gate passes, which is the plain entry, the clash a warning.
+
+**The fix** (`weaver_key.clashing_heads`, `entry_breaths`; `weaver_station._statement`, `weaver_exposition._exp_breaths`):
+where a countersubject's FIRST note forms a second or a seventh with the subject's first (diatonic steps 1 or 6 mod 7),
+the head-rest comes first -- the countersubjects enter after the subject's head, as Bach's commonly do -- and the plain
+entry follows it; in the exposition only the clashing countersubject's own part rests first. Nothing new is admitted:
+the head-rest was always a candidate, and the gate still disposes. Tests: `tests/weave_cs_head_rest_test.py`.
+
+**Prediction** (capriccio_fugue C/1002 and Dm/1000, `trio_sonata` A/12, `sinfonia` Dm/1001; master and after at once):
+the capriccio movements byte-identical; Dm's fugue moves from its exposition (b29: CS2's first trailing step) through
+every entry, each CS2 (and in middle entries CS1) entering a step after the subject's head where the gate accepts it;
+a piece whose complex has no clashing head byte-identical; errors 0; Bob no BLOCKER at Dm b40. **Hard stops:** a
+refusal, an error, a surprise.
+
+**Composed** (`output\s4o`, both sets at once): **as predicted.** Errors 0 on all four; C/1002, the trio sonata A/12
+and the sinfonia Dm/1001 byte-identical (no clashing head in their complexes); the capriccio movements byte-identical;
+Dm/1000's fugue moved at its entries (b29-32, 36-40, 45-46, 54), 7.9 % of the work's notes, its fidelity breaches
+fewer (CLIP_THEMATIC 10 -> 9, UNRECORDED 5 -> 4 per trace). b40 now opens on the subject's A3 over the free part's E4,
+CS1 entering at beat 1.75 and CS2 at beat 2; b30's CS2 enters on F5 at beat 2 instead of the clashing E5.
+**Bob** (blind, the whole work): **no BLOCKER in the fugue**, b40 no longer named (*"the four players keep strict pitch
+order"*); his one BLOCKER is b23, the capriccio movement this change does not touch (`workflow/todo.md`). Delivered
+`d:\downloads\serenda\capriccio_fugue_Dm_1000_cshead\`.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

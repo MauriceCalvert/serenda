@@ -12,6 +12,8 @@ from itertools import permutations
 
 from common.constants import NOTE_LETTERS
 
+_CLASHING_STEPS: frozenset[int] = frozenset({1, 6})   # diatonic steps mod 7: a second or a seventh (a ninth...)
+
 
 def level_for_key(home_key: str, local_key: str) -> int:
     """The diatonic step between two key roots' letters, folded to ``[-3, 3]`` (octave-equivalent --
@@ -37,9 +39,21 @@ def entry_orders(lead_voice: int, n: int) -> list[tuple[int, ...]]:
     return out
 
 
-def entry_breaths(order: tuple[int, ...], lead_voice: int) -> list[dict[int, tuple[int, int]]]:
+def clashing_heads(lines: tuple) -> frozenset[int]:
+    """The countersubjects (line indices) whose FIRST note forms a second or a seventh with the subject's first
+    (toccata_implement.md S4p): struck together, the CS enters on an unprepared dissonance (capriccio Dm/1000's CS2,
+    a ninth or a seventh against the subject's head at every entry; Bob's BLOCKER at b40)."""
+    head: int = lines[0].degrees[0]
+    return frozenset(i for i, ln in enumerate(lines) if i and (ln.degrees[0] - head) % 7 in _CLASHING_STEPS)  # lawcheck: L028 diatonic step difference mod 7, one unit
+
+
+def entry_breaths(order: tuple[int, ...], lead_voice: int, *, heads_clash: bool = False
+                  ) -> list[dict[int, tuple[int, int]]]:
     """The grammar-legal breath candidates for an entry, in escalating order: none, then a head-rest
     on the accompaniment voices (dovetail the countersubjects in after the subject), then a tail-rest
-    on them (resolve them early). The subject voice is never breathed -- it must sing whole."""
+    on them (resolve them early). The subject voice is never breathed -- it must sing whole. Where a
+    countersubject's head clashes with the subject's (``clashing_heads``), the head-rest comes FIRST: the
+    countersubjects enter after the subject's head, as Bach's commonly do, and the plain entry follows."""
     others: list[int] = [v for v in range(len(order)) if v != lead_voice]
-    return [{}, {v: (1, 0) for v in others}, {v: (0, 1) for v in others}]
+    head_rest: dict[int, tuple[int, int]] = {v: (1, 0) for v in others}
+    return [head_rest, {}, {v: (0, 1) for v in others}] if heads_clash else [{}, head_rest, {v: (0, 1) for v in others}]
