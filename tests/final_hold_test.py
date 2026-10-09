@@ -36,3 +36,15 @@ def check_the_answer_holds_at_any_seat() -> None:
     lines = (_line(72, 71), _line(67, 67), _line(64, 62), _line(48, 55))
     shifted = tuple(tuple((o, d, m + 12) for o, d, m in line) for line in lines)
     assert holdable(lines=shifted, reach=_KEYBOARD) == holdable(lines=lines, reach=_KEYBOARD)
+
+
+def check_a_key_struck_while_another_part_holds_it_is_refused() -> None:
+    """Capriccio D/1010 b40 (toccata.md S6cc): the alto holds F#4 and the top's run strikes it inside the hold --
+    spans alone read [45, 52, 66, 66] as holdable; a unison struck together is one key, and passes."""
+    alto = ((Fraction(0), Fraction(5, 16), 66),)
+    top = ((Fraction(0), Fraction(1, 8), 62), (Fraction(1, 8), Fraction(1, 8), 66), (Fraction(1, 4), Fraction(1, 4), 69))
+    low = ((Fraction(0), Fraction(1, 2), 52),)
+    bass = ((Fraction(0), Fraction(1, 2), 45),)
+    assert not holdable(lines=(top, alto, low, bass), reach=_KEYBOARD)
+    unison = ((Fraction(0), Fraction(1, 2), 66),)
+    assert holdable(lines=(unison, alto, low, bass), reach=_KEYBOARD), "struck together: one key"

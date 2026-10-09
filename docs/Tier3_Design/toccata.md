@@ -5376,6 +5376,28 @@ drafted and NOT landed: a new kind re-ranks every woven genre, and the fugue lan
 meanwhile, where Bob's fresh read grades it a FLAW. With no listener's BLOCKER left, it is a measured gap nobody
 hears, and that does not pay for the churn. It returns if a listener names it again.
 
+**D/1010's CLOSE b40: a key struck while held, the close draw's gap.** Bob's blind read of the work on master
+(`f8bad0a07`) named a BLOCKER in the capriccio's close: *"track 0 strikes F#4 at 39.625 while track 1 is still holding
+F#4 ... one player cannot strike a key that is already held down"*. An earlier read had graded the same spot a FLAW, and
+the checker files it as `hand_reach` ([45, 52, 66, 66] at b40 beat 3.5).
+- **The cause:** the close is a Bach final drawn and seated as ONE body (`close_order.close_body_reach`), refused where
+  the hands cannot hold it (`cadence.final_hold.holdable`, S6g.1). Holdability reads the pitches sounding at each
+  onset by span alone (`body_can_hold`), so one key in two parts read as two notes a hand spans.
+- The chordal body had made the same case hard (`planner.chordal_keys`, S6l.14); the close never had the rule.
+- **The fix:** `final_hold.holdable` also refuses a final in which a part STRIKES a key another part is still holding
+  (`_struck_held`). A unison struck together is one key, and passes. The draw then walks to the next Bach final, as
+  for any unholdable one.
+- **The blast radius, screened:** a full Q1, every set before and after (`tools/q1.py`). 2,070 files are
+  byte-identical; only the 75 `_compose_stderr.txt` differ, by their output path. The exit codes are identical (11
+  pre-existing exit-1s). No close in any set carried the collision.
+- **D/1010:** b40-41 alone move, to another final; the `hand_reach` warning is gone; errors 0.
+- Tests: `final_hold_test` with a must-reject fixture (b40's shape) and a must-pass (a struck unison); the cadence and
+  close suites green (196).
+- **Bob, blind, the recomposed work:** the close draws no fault (*"the runs in bars 38-41 drive properly to the
+  cadence"*). His two BLOCKERs are the fugue's b46 and b71, the chromatic subject head against a held natural, which
+  the fugue lane showed within Bach's rate (toccata_implement.md S4r): overridden. Delivered:
+  `d:\downloads\serenda\capriccio_work_D_1010_master\`.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
