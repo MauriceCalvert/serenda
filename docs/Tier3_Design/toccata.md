@@ -5410,7 +5410,16 @@ E011's 2% floor does not apply.
 - **Re-taken on master `6ab7bf291` (S4s.1):** the same eight sinfonias move, exits are identical, errors are 0.
 - **Not this kind's shape:** C/1002's fugue b6 on the default consort (work b34; a peer's Bob BLOCKER). There, tracks 0
   and 2 braid by oblique motion: F5 sounds under a held G5, then F5/E5 is struck, with one voice holding its pitch
-  between common attacks. The kind measures only motion in step. It stays open until it is measured on Bach.
+  between common attacks. The kind measures only motion in step.
+- **Measured on Bach, and no kind:** a "braid" here is two voices sounding a second or seventh at two or more
+  consecutive attack points of the pair, at least one of them struck together.
+  - Bach's 19 four-voice WTC fugues: median 0.85 per 100 notes, at most 2.94 (BWV 868), every fugue has some.
+  - C/1002's fugue: 2.31 per 100, inside Bach's range.
+  - The longer runs are rarer in Bach (three or more points, two struck together: median 0, at most 0.13). The fugue has
+    none at b6.
+  - What Bob hears is density: 4 braids in b34-35 (8 per 100 there). A piece-rate kind would not see that.
+  - Nothing to build: Bach's precedent covers the shape. The local cluster is the fugue lane's, if a listener names it
+    on another seed.
 - Tests: `piece_checker_parallel_seconds_test` covers must-reject (b58's shape, sevenths, compound seconds) and
   must-pass (contrary, oblique, consonant, a retrieved span).
 
