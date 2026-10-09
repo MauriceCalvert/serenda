@@ -27,7 +27,7 @@ _RUN: Line = Line(tuple(_F(k, 16) for k in range(8)), (0, 2, 2, 1, -1, -2, -2, 3
 
 
 def _witnesses():
-    return load_body_witnesses(opening_witnesses_path(named="toccata/t2.yaml", source="test"))
+    return load_body_witnesses(opening_witnesses_path(named="manualiter_toccata/t2.yaml", source="test"))
 
 
 def _subjects() -> tuple[CellRow, ...]:
@@ -38,7 +38,7 @@ def _subjects() -> tuple[CellRow, ...]:
 def _brief(*, idiom: str, seed: int, home: str = "Gm") -> ResolvedBrief:
     brief = ResolvedBrief.__new__(ResolvedBrief)
     for k, v in {"metre": (4, 4), "home_key": home, "seed": seed, "idiom": idiom, "genre": "capriccio",
-                 "plan_models": "toccata"}.items():
+                 "plan_models": "manualiter_toccata"}.items():
         object.__setattr__(brief, k, v)
     return brief
 
@@ -156,7 +156,7 @@ def check_the_fast_arioso_body_is_a_home_fast_section_then_the_ariosos_areas(see
     assert fast.slow_start == fast.body_start + n and fast.arioso_start == fast.slow_start
     assert slow.slow_start is None and slow.arioso_start == slow.body_start
     assert fast.areas[0].key == "Gm" and fast.areas[0].start_bar == fast.body_start and fast.areas[0].bars == n
-    row = draw_body(named="toccata/t2.yaml", genre="capriccio", metre=(4, 4), seed=seed)
+    row = draw_body(named="manualiter_toccata/t2.yaml", genre="capriccio", metre=(4, 4), seed=seed)
     assert fast.areas[1:] == body_areas(row=row, home="Gm", start_bar=fast.slow_start)
     assert fast.body_bars == slow.body_bars + n and fast.chordal_end == slow.chordal_end + n
 
