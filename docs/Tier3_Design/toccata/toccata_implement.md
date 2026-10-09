@@ -2357,6 +2357,18 @@ change.
 **The residue is inside Bach's range:** after S4t every fugue's hollow-downbeat share (C 3.1 %, Dm 6.2 %, Gm 7.9 %,
 D 8.3 %) lies under his maximum (9.4 %), so what the cost cannot reach is precedent, not pursued further.
 
+## 4v. The exposition's joint seat scoped to separate players (2026-10-10; S4o's refusal, a third design)
+
+S4o's two attempts tried to make the joint seat (S4j) read one player's hands; both stopped (S4o). The third design is
+the smallest: S4j was built and heard for SEPARATE players (Bob's "three players packed into one octave" on the woven
+consort), and before it the one-player default consort composed C/1002. So `weave_expo_seat.joint_applies` declines
+on a hand-spanned body (`WeaveVeto.reach`): one player's exposition keeps the line-by-line seat it had before S4j.
+**Composed** (four at once against master): C/1002 on the default consort composes (it refused), errors 0; Dm/1000 on
+the default consort composes, its fugue moved (its pre-S4j seating back); both woven pieces byte-identical (S4j
+untouched there). **Bob** (blind, C/1002's default-consort fugue): one BLOCKER, b9 (the lower pair fused in one
+octave) -- its notes identical to the pre-S4j fugue's, where earlier reads named it: inherited, not this change's.
+Landed for the refusal it removes; the piece is not delivered (b9 stands, a weave seat fault of its own).
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a

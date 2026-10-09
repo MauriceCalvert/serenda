@@ -1,0 +1,3 @@
+## 2026-10-10 (00:48) — capriccio S4v: the exposition's joint seat scoped to separate players -- the default consort composes again
+
+toccata_implement.md S4v. S4o's third design: the exposition's joint seat (S4j) is scoped to separate players; on a hand-spanned body (one player) joint_applies declines and the exposition keeps its pre-S4j line-by-line seat. C/1002 on the default consort composes again (it refused since S4j), errors 0; both woven pieces byte-identical; default-consort Dm/1000's fugue moved back toward its pre-S4j seating. Bob on default-consort C/1002: one BLOCKER at b9 (lower pair fused), its notes identical to the pre-S4j fugue: inherited. Landed for the refusal it removes; not delivered.

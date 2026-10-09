@@ -42,7 +42,12 @@ def home_octaves(*, line: WeaveLine, key: str, level: int, compass: Band, centre
 
 
 def joint_applies(*, cx: WeaveComplex, voices: list[int]) -> bool:
-    """Whether every part of the step seats by its home (module docstring)."""
+    """Whether every part of the step seats by its home (module docstring) on SEPARATE players: a hand-spanned body
+    (one player's two hands, `WeaveVeto.reach`) keeps the line-by-line seat, as before S4j -- the joint seat was built
+    and heard for players packed into one octave, and on one player's hands its Bach-wide spread left C/1002's fugue
+    no subject the hands could hold (toccata_implement.md S4o, S4v)."""
+    if cx.veto is not None and cx.veto.reach:
+        return False
     return cx.apex is not None and bool(voices) and all(v in cx.home_apex for v in voices)
 
 
