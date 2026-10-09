@@ -564,9 +564,10 @@ S4f.2).
   So what releases the table is either his promotion of the kind to an ERROR (generators are hard on errors) or a
   construction that cannot strike it. *The ERROR route tried (2026-10-09, branch, not landed):* promoted, the kind is
   NOT avoided -- the generators still write it, and six of eight woven pieces (both tables) then carry a checker error,
-  unfit to audition. The clash is laid where the walked `dominant_prep` episode (bars 32-33) meets the tail of the
-  peroration statement and its stretto (bar 31): the walk's construction (design_fortspinnung.md S8.14) does not read
-  that vertical. Only a construction change releases the table -- the walk lane's.
+  unfit to audition. The clash is laid where the woven `dominant_prep` episode (bars 32-33) meets the tail of the
+  peroration stretto (bar 31: the subject in v2, then v0 half a bar later) -- the WEAVE's own episode construction (the
+  walk is still dark: `episode_idiom:` commented out), which does not read that vertical. Only a construction change
+  in the weave releases the table.
   *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
   development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
   short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key
