@@ -535,7 +535,7 @@ S4f.2).
   re-mine is a design question for the woven development under the S4 key areas.
   *Second attempt, 2026-10-09, measured:* re-mined on the landed tables, every imitative piece of the set composes
   checker-clean and every one moves (48-82%: the shares place the whole
-  journey), but the planner REFUSES 9 of 64 woven plans (seeds 1-16 of fugue4, organ trio, sinfonia, trio sonata;
+  journey); Bob passed all four blind (no BLOCKER; the trio's bars 33-34 the nearest, a swerve off the dominant), but the planner REFUSES 9 of 64 woven plans (seeds 1-16 of fugue4, organ trio, sinfonia, trio sonata;
   `woven_plan`, plan only) against 2 of 64 on its stamp: fugue4 2, 6, 12; organ trio 6, 12; sinfonia 11, 12; trio
   sonata 6, 12. The longer exposition and return stations leave the development's key areas 4-7 bars, and the far
   point's pile (7 bars) and an exchange panel (6) no longer fit one (`a key area cannot hold its slice`, 50-59 of 64
