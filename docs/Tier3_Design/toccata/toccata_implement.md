@@ -2528,6 +2528,16 @@ Bach's rate (a drawn share, or ranked against keeping both run parts) rather tha
    every entry; (c) a two-lander landing compounds the landing's harmony law, the largest cause of episodes failing to
    walk (S8.13.18); and his ear approved this texture (S8.13.14). Bob grades it a FLAW. Reopen with one word if the
    excess over Bach matters to the ear more than the breath.
+9. **The four-part woven fugue's scattered BLOCKERs** (2026-10-10). After S4r-S4w and the arioso lane's
+   `parallel_seconds`, every fresh blind read of a four-part capriccio fugue still names a BLOCKER, a DIFFERENT one
+   each seed and each read: D/1010 fugue b27 (two parts dropping under the bass), Gm/1005 b12 (a stray high ping) and
+   b34-35 (a doubled leading note left unresolved), each one bar on one seed. Chasing them bar by bar is the compose ->
+   one fault -> fix loop his 2026-10-07 rulings end (way_of_working, Out of the rut); no single cause recurs. The
+   structural evidence points at the TEXTURE: Bach's toccata fugues sound three voices at 23-69 % of onsets and four
+   at 0-16 % (S6 item 3), and the arioso lane's three-part fugue (S6aa, `capriccio_work_three`) drew NO BLOCKER on
+   D/1010 where the four-part one had three. **Decided, under his /goal: the per-bar fugue fixes stop here.** **His
+   decision:** whether the capriccio's fugue goes three-part by default (the S6aa renders in `d:\downloads\serenda\`
+   are the comparison).
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for
