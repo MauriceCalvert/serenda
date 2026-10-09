@@ -1966,6 +1966,12 @@ wrong bass note"*) and names the C-against-B rub as SYSTEMATIC (b39, b40, b42: t
 another part passes through B) -- the complex's material, as located above. Weighed again: a change to the weave's
 search order would re-rank every entry's candidates in every woven genre for one subject's material, broad unasked
 churn, and the cause stays the library's. Both handed to their lanes (`workflow/todo.md`, 2026-10-09).
+*Why no seat ranking can reach b40* (checked before any code): the statement's seats are ranked by `collision_cost`
+(`weave_free`: struck unisons, then struck seconds within the octave, `_RUB` -- calibrated so against Bach's 2.38 % and
+3.33 %). b40's clash is the complex's own PITCH CLASSES -- CS2's head B against CS1's C over the subject's A -- and every
+seat the ranking orders only re-registers the lines (a second, a ninth, a sixteenth), so the B-C rub sounds in all of
+them. Only the complex's material (the library) or CS2's head RESTED (a breath, a different stream of candidates the
+statement walks in order) removes it; the second needs the search order changed for every entry of every woven genre.
 
 ## 4m. The rest pass breathing a subject: measured, refuted by E011 (2026-10-09; S4l's follow-on, its cause)
 
