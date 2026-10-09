@@ -1,0 +1,3 @@
+## 2026-10-09 (18:23) — Rest pass breathing a subject: measured, refuted by E011, not landed (S4m)
+
+S4l's follow-on, its cause measured: the woven grammar-rest pass breathes an entry's subject mid-statement (CLIP_THEMATIC, an unlawful fidelity breach) 5-10 times a piece. Tried: rest pass never clips a note is_full_subject names. Composed capriccio_fugue C/1002 and Dm/1000, trio_sonata A/12, sinfonia Dm/1001 before and after: errors 0, CLIP_THEMATIC to 0 on all four, every other breach kind unchanged -- but only 0.3-1.6 % of notes moved (breaths), and no listener named the clipped notes. E011 refutes it: reverted, not landed. Record: toccata_implement.md S4m.

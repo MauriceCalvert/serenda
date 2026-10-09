@@ -1942,6 +1942,31 @@ BLOCKER in the bars this change moved** (b45-52, FLAWs). His Dm BLOCKERs lie in 
 capriccio, byte-identical to the version his ear approved) and b37-38 (the fugue's episode, read harder than before).
 Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_stretto\`.
 
+## 4m. The rest pass breathing a subject: measured, refuted by E011 (2026-10-09; S4l's follow-on, its cause)
+
+**The fault** (the fidelity record, S4l): the grammar-rest pass (`weave_rest_pass`) divides an over-long cell by a
+breath clipped off the note nearest each division point, whatever that note is -- including an entry's SUBJECT
+mid-statement, which the fidelity checker classes CLIP_THEMATIC, UNLAWFUL. On master four in each of capriccio C/1002's
+and Dm/1000's fugues (statements, a stretto, a mirror stretto); S4l's re-struck support let a fifth through.
+
+**Tried** (`weave_rest_pass._division_keys`, not landed): a note `is_full_subject` names -- the authority the
+fidelity checker reads (L017) -- is not clippable, as an interior cadence's stamp is not. A division point nearest a
+subject note falls on the cell's nearest other note; a cell only the subject could breathe is left whole (the breath
+report, never gating, names a long stretch), with a test (`weave_rest_pass_subject_test`) reverted with it.
+
+**Prediction** (every woven genre's breaths; E012: capriccio_fugue C/1002 and Dm/1000, `trio_sonata` A/12, `sinfonia`
+Dm/1001; master and after at once): CLIP_THEMATIC breaches 0 on all four; every other breach kind no more than before;
+the notes that move are breaths (a clip moved off a subject note onto a countersubject or free note, or dropped), a few
+percent of each piece, and whatever the weave's later blocks redraw from them; errors 0. **Hard stops:** a refusal, an
+error, a new breach kind, a surprise.
+
+**Composed** (`output\s4m`, both sets at once): **as predicted**, errors 0 on all four, CLIP_THEMATIC 10 -> 0 per
+piece's trace (5 in each fugue, 5 in the trio sonata, 10 in the sinfonia), every other breach kind exactly as before.
+**But the notes moved are 0.3-1.6 %** (C/1002 0.5 %, Dm/1000 0.3 %, trio sonata A/12 1.6 %, sinfonia Dm/1001 1.1 %):
+breaths alone, a quaver's silence moved off a subject note. **E011 refutes it** -- under 2 % moved, and no listener named
+the clipped subject notes (Bob, reading these fugues six times, never did). **Not landed**; the rest pass keeps its
+licence, measured here: it breathes an entry's subject 5-10 times a piece, each a quaver or a sixteenth off a tail.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
