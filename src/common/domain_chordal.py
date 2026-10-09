@@ -45,6 +45,7 @@ class ChordalPlan:
     # A part's notes struck WITH its line at one of its onsets, for as long: the arioso's bass in octaves at its arrivals
     # (toccata/toccata_implement.md S4f item 5, `planner.arioso_struck`); empty for every other body.
     struck: dict[int, Line] = field(default_factory=dict)
+    yielded: tuple[int, ...] = ()  # strikes (0-based) whose cell gave way to its kind's next (toccata_implement S4k.2)
 
     def __post_init__(self) -> None:
         assert self.strikes and all(a.onset + a.duration <= b.onset for a, b in zip(self.strikes, self.strikes[1:])), (

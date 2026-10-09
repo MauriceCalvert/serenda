@@ -17,16 +17,14 @@ to reach a dead end two cuts had made: S4f.2).
 """
 from __future__ import annotations
 
-from dataclasses import replace
 from fractions import Fraction
 
 from checker.repetition import find_loops_in_notes
 from common.domain_chordal import ChordalPlan, Suspension
-from planner.cell_rows import Line
 from planner.chordal_cost import head_cost
 from planner.chordal_heads import TOP, ChordalRequest, Step
 from planner.chordal_suspend import head_sets
-from planner.idea_plan import Role
+from planner.chordal_give_way import give_way
 from planner.chordal_lines import Notes, build_lines, held_from
 from playability.playability_body_reach import body_can_hold
 from realizer.support_cost import as_notes, support_cost
@@ -116,47 +114,37 @@ def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, 
     return search([]), dead[0]
 
 
-def _held(role: Role) -> Role:
-    """*role* with its top and inner parts holding their heads: the struck chord alone (`plan_chordal` holds the bass)."""
-    return Role(replace(role.cell, top=Line((Fraction(0),), (0,)), inner=Line((), ())), "held")
-
-
 def plan_chordal(r: ChordalRequest) -> ChordalPlan:
     """The body's plan (module docstring). Where no choice at a strike passes the hard checks with its half bar's role,
-    that role falls back to the struck chord held, its bass too (`_held`), and the search runs again: a cell is a
+    that role GIVES WAY (`chordal_give_way.give_way`: its kind's next cell, else the struck chord held, its bass too)
+    and the search runs again (S4k.2): a cell is a
     preference, the hands and the ERROR kinds are the law (S6i.4, Dm/1003). The held chord is the half bar's
     LAST-RANKED choice, not a substitute: the cell is preferred wherever any choice plays it. Where the dead strike is
     held already, the nearest earlier half bar playing its cell falls back instead (S6l.5). Refused only where every
     half bar to the dead strike is held. A half bar no head set can play even ALONE (no context: its own range,
     wrong-note and walk rules) is held before the search (S6l.8)."""
     tried: list[int] = [0]
-    held: list[int] = [k for k in range(len(r.strikes))
-                       if r.roles[k].kind != "held" and not head_sets(r, k=k, held_from=())]
-    for k in held:
-        r = _hold(r, k)
-    for _attempt in range(len(r.strikes) + 1):
+    held: list[int] = []
+    yielded: list[int] = []
+    for k in range(len(r.strikes)):
+        while r.roles[k].kind != "held" and not head_sets(r, k=k, held_from=()):
+            r = give_way(r, k, held=held, yielded=yielded)
+    for _attempt in range(len(r.strikes) * (1 + max(len(role.alternates) for role in r.roles)) + 1):
         found, dead = _search(r, tried=tried)
         if found is not None:
-            return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)))
+            return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)),
+                           yielded=tuple(sorted(set(yielded))))
         # The dead strike, or -- where it is held already -- the nearest earlier half bar still playing its cell.
         k: int = next((j for j in range(dead, -1, -1) if r.roles[j].kind != "held"), -1)
         assert k >= 0, (
             f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) at "
             f"strike {dead + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
-        held.append(k)
-        r = _hold(r, k)
+        r = give_way(r, k, held=held, yielded=yielded)
     raise AssertionError(f"chordal body {r.witness}: every role fell back and no plan passes")
 
 
-def _hold(r: ChordalRequest, k: int) -> ChordalRequest:
-    """*r* with strike *k*'s role the struck chord held, its bass too (`_held`)."""
-    s = r.strikes[k]
-    return replace(r, roles=r.roles[:k] + (_held(r.roles[k]),) + r.roles[k + 1:],
-                   bass_notes=sorted([n for n in r.bass_notes if not s.onset <= n[0] < s.onset + s.duration]
-                                     + [(s.onset, s.duration, s.bass)]))
-
-
-def _finish(r: ChordalRequest, found: list[Step], *, tried: int, fallbacks: tuple[int, ...]) -> ChordalPlan:
+def _finish(r: ChordalRequest, found: list[Step], *, tried: int, fallbacks: tuple[int, ...],
+            yielded: tuple[int, ...]) -> ChordalPlan:
     """The plan of the chosen steps: its lines, its suspensions and what it costs, re-priced whole, with how many
     choices were priced and how many half bars fell back (traced)."""
     lines = build_lines(r, found)
@@ -167,4 +155,4 @@ def _finish(r: ChordalRequest, found: list[Step], *, tried: int, fallbacks: tupl
     sus = tuple(Suspension(onset=r.strikes[k].onset, part=r.parts[i], held=s.heads[i], resolution=m)
                 for k, s in enumerate(found) for i, m in s.resolves)
     return ChordalPlan(witness=r.witness, strikes=r.strikes, lines={p: tuple(line) for p, line in lines.items()},
-                       suspensions=sus, cost=total + warn, tried=tried, fallbacks=fallbacks)
+                       suspensions=sus, cost=total + warn, tried=tried, fallbacks=fallbacks, yielded=yielded)

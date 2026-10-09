@@ -1,0 +1,3 @@
+## 2026-10-09 (23:17) — capriccio S4k.2: a dead half bar yields to its kind's next cell -- holds 77 to 42
+
+toccata_implement.md S4k.2: S6 item 7 decided under his /goal. A dead half bar gives way to its kind's next cell (Role.alternates, the S6n.5 order) before its chord is held, before the search and at a dead strike (planner/chordal_give_way.py, split at M008; ChordalPlan.yielded, traced). Sweep, 144 plans against master's own: holds 77 in 53 plans -> 42 in 27, 72 yields, no refusal, errors 0. Landing four: three byte-identical, Dm/1000 b14-15 moved (strike 15 yields), fugues identical, errors 0. Bob: no BLOCKER; one FLAW in the moved bars (b14's displaced mirror figure). Released. Tests: tests/capriccio_give_way_test.py with its must-reject.

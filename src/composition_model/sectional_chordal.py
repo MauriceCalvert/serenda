@@ -192,7 +192,8 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         f"L2s chordal body bars {layout.body_start}-{layout.chordal_end - 1} ({row.work}): {len(strikes)} strikes of "
         f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "
         f"({', '.join(f'v{s.part}@{s.onset}' for s in plan.suspensions) or 'none'}), cost {plan.cost}, "
-        f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, {plan.tried} choices priced")
+        f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, yielded at {[k + 1 for k in plan.yielded]}, "
+        f"{plan.tried} choices priced")
     return plan
 
 

@@ -1934,6 +1934,33 @@ left hand sits inside the bass's run, and one above the run lies more than a han
 bass's range there, so no voicing exists. **REACH is the S4k wall again** -- the half bars' cells are fixed before the
 head search -- not a cause apart. The hold stays, traced; the question is S6 item 7's.
 
+### 4k.2 S6 item 7 decided: a dead half bar gives way to its kind's next cell before it holds
+
+**The decision** (taken in his absence under his /goal, 2026-10-09: *"make sensible decisions yourself"*; he had ruled
+the hold an illegal fallback). S6 item 7 asked whether a half bar's cell may change inside the search. The answer is
+yes, bounded and additive, by the rule the body already keeps before the search: S6n.5 yields a cell no head can play
+alone to *"the first of its kind's cells that can"* (`Role.alternates`, its kind's cells by Bach's counts), because
+*"a cell is a preference and the held chord the last resort"*. `plan_chordal` now applies that same order wherever
+it would hold, before the search (S6l.8) and at a dead strike (S6i.4, S6l.5). The half bar gives way to its role's
+next alternate cell and the search runs again. Only a role with no alternate left holds its chord
+(`planner.chordal_give_way`). A yielded half bar keeps its planned bass line where the new cell's bass line is the same;
+otherwise the bass strikes its planned root and holds, as `plan_bass` does where a line cannot fit. Traced: "yielded
+at [...]" beside "held at [...]"; `ChordalPlan.yielded`.
+
+**Prediction** (S4k's 144-plan sweep against master's own: 77 holds in 53 plans): holds fall well below 77, since
+most dead strikes' roles carry alternates; yields appear where holds were; no new refusal (a yield only adds choices,
+and the hold remains last). Then the landing four at once against master: works with no hold and no dead end stay
+byte-identical, and any work that held moves from its first dead strike on; errors 0; fugues byte-identical. Bob
+reads one moved work. **Hard stops:** a refusal, a surprise, Bob naming a BLOCKER in moved bars.
+
+**Measured, as predicted.** The sweep (144 plans, errors 0, no refusal): 77 holds in 53 plans -> **42 in 27**, with
+72 yields. The chordal idiom fell from 36 holds to 5; arioso and fast_arioso hold 19 and 18, their remaining dead
+strikes having no alternate left. The landing four on master `735fc0720`: C/1002, Gm/1005 and D/1004
+byte-identical; Dm/1000's capriccio moves in b14-15 alone (5 note lines), where strike 15 now YIELDS instead of
+holding; every fugue byte-identical; errors 0. **Bob** (blind, Dm/1000's capriccio): no BLOCKER. In the moved bars he
+names one FLAW (b14's mirror figure, displaced a 32nd: "a twisting smear"). A FLAW refuses nothing, so the change is
+released. The remaining holds are the wall's cases with no alternate cell left.
+
 ## 4l. A planned stretto's supports re-struck where their hold would clash (2026-10-09; Bob's remaining BLOCKER)
 
 **The fault** (Bob, blind, on capriccio C/1002 after S4j, BLOCKER; flagged FLAW to BLOCKER in each earlier read of the
@@ -2311,7 +2338,8 @@ figure, a separate cause). Delivered `d:\downloads\serenda\capriccio_fugue_Dm_10
    - (d) an off-beat subject start: a new frame and a resweep, the real cure for the exposition's chords;
    - (e) none: keep the WTC complex and rank its draw (E1).
 6. **B1:** whether a varied subject entry is wanted, once B0 shows where Bach's variation lives.
-7. **The chordal body's holds (S4k):** 109 half bars held in 57 of 144 plans, at a wall -- the cells are fixed before
+7. **The chordal body's holds (S4k): DECIDED in S4k.2** (a dead half bar yields to its kind's next cell; 77 -> 42
+   holds). Was: 109 half bars held in 57 of 144 plans, at a wall -- the cells are fixed before
    the head search. Whether the idea plan's cells may yield to the top's chain (a cell a choice of the search), or the
    held chord stays the traced exit.
 
