@@ -5122,6 +5122,63 @@ stretch. The four parts move in crotchets, there are real held-over dissonances 
   and the fugue's middle (b41-68: collisions, octaves, augmented triads), which is byte-identical to master's.
 - Delivered: `d:\downloads\serenda\capriccio_work_Gm_1005_s6y\`. D/1010 is byte-identical to S6x's delivery.
 
+## 6z. The fast section's inner parts walk (2026-10-09; S6s open item 2, the rate, without the counterpoint engine)
+
+**S6s.7's limit, measured part by part** (attacks a beat, parts top first; `output\s6z\before`, master `0469dda71`; C and
+Dm `--idiom fast_arioso`):
+
+| span | per part (top, inner, inner, bass) | distinct onsets a beat |
+|---|---|---|
+| 911/1 b5-11 | 3.25 1.64 1.36 1.50 | 5.29 |
+| 913/1 b7-14 | 1.78 2.44 1.19 (three parts) | 4.09 |
+| ours C/1000 b8-15 | 2.62 **1.00 0.91** 2.25 | 3.34 |
+| ours Dm/1002 b9-16 | 2.69 **0.50 0.53** 1.91 | 3.25 |
+| ours D/1010 b8-14 | 2.29 **0.71 0.68** 1.57 | 3.11 |
+| ours Gm/1005 b8-14 | 3.14 **0.57 0.54** 2.64 | 4.00 |
+
+- **The outer lines already run at Bach's rate; the inner parts do not.** S6s.7 read it as the chordal search's walkers
+  (*"inner parts walk at about half a note a beat"*) and set it beside the counterpoint engine (S6n.4's wall).
+- **S6v found the cause in the arioso, and it is the same here.** The walker plays the subject's mined inner line.
+  - Dm's and Gm's subjects carry NONE: no inner part ever walks there.
+  - C's and D's carry two moves a half bar.
+- **Bach's fast cells hold the accompaniment** (`t2.yaml` `fast_cells` at the 16th): 122 playable inner lines, 165 by
+  count, mostly running eighths (`0 1/8 1/4 3/8`: repeated notes, then a step), Bach's own inner parts.
+
+**The change** (`composition_model.sectional_fast`, the arioso's rule from S6v):
+- Where the subject's own inner line does not play, each of the section's three groups (the two turns, the liquidation)
+  carries an inner line drawn from the fast cells' playable ones, by count, on its own stream. The walker plays it.
+- The walker-and-top cost (`parallel_seconds`, S6v.1) now reads from the BODY's first strike in both arioso idioms
+  (`paired_from`), so the fast section is guarded as the arioso is. The other arioso-only rules stay at `vary_from`.
+
+**Prediction** (`output\s6z\after`, the four at once):
+- **Dm/1002 and Gm/1005:** inner parts in the fast section 0.50-0.57 -> 1.0-1.6 attacks a beat; distinct onsets a beat
+  up toward 4.0+. The fast section and what follows move, the arioso by its context. Before the fast section,
+  byte-identical.
+- **C/1000 and D/1010:** their subjects' inner lines play, so nothing is drawn. Their fast sections move only where
+  `parallel_seconds` now re-ranks a walker there (perhaps not at all).
+- **Fixed:** the harmony identical; the fugues byte-identical; errors 0; held half bars within one.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER in the fast section.
+
+**Composed** (`output\s6z\after`): errors 0, the harmony identical; C/1000 byte-identical.
+
+| | inner parts (attacks a beat) | outer parts | distinct onsets a beat | held |
+|---|---|---|---|---|
+| Dm/1002 | 0.50 0.53 -> 0.84 0.84 | 2.69 1.91 -> 2.53 1.75 | 3.25 -> **3.06** | 2 -> 3 |
+| Gm/1005 | 0.57 0.54 -> 0.96 0.64 | unchanged | 4.00 -> 4.07 | 0 -> 0 |
+| D/1010 | 0.71 0.68 -> 1.07 0.64 | unchanged | 3.11 -> **2.96** | 3 -> 3 |
+
+**Missed, and a structural wall: abandoned.**
+- The inner parts gained only 0.3-0.4 attacks a beat, against the predicted 1.0-1.6. The texture's rate did not rise:
+  distinct onsets fell on D and Dm.
+- The drawn eighths fall on onsets the outer lines already sound. The walker's added notes load the hands, so on Dm the
+  carriers yield and a half bar holds.
+- Bach's fast sections run 4-5 distinct onsets a beat because their parts ENTER on their own onsets: a stretto at the
+  beat, figures overlapping (911/1 b5). That is the counterpoint the chordal search does not write, S6s.7's and S6n.4's
+  wall.
+- This was the one attempt at it from the chordal side. By the way of working (*"after one failed attempt against a
+  structural wall, abandon it"*), the code is reverted, nothing lands but this record, and the fast section's rate stays
+  the counterpoint engine's, a design of its own.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
