@@ -2416,6 +2416,11 @@ seconds), unmoved and inherited -- the arioso lane's checker kind (S4x there). R
 **A side effect on the default consort's b24** (S4w's read): recomposed on this master, b24 sounds variant 3 of 18 (was
 10), its top part ABOVE the subject's tail (B4, A5, F5, G5 over D4, C4) where it sank into it; no second struck, no key
 shared. Read from the notes, not by Bob (the consort is not delivered).
+**Bob** (blind, the default consort's fugue on this master) confirms b24 clear: no longer named. He names one NEW
+BLOCKER, b6: tracks 0 and 2 braid a second apart, seconds struck as both step the same way -- PARALLEL SECONDS, after
+S4s.1 sounded another variant at the b5 trade statement. Kept: the default consort is not delivered, the woven one
+gained, and the class is the one the arioso lane's `parallel_seconds` WARNING kind makes a cost -- which S4s.1's
+deployed ranking will then read, so this variant ranks after a clean one. Sent there as a third test case.
 
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
