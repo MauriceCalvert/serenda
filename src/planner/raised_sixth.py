@@ -4,7 +4,7 @@ Minor's palette unions its three scale forms (#0360), so a drawn quality may sou
 melodic minor's raised sixth: the Dorian ii (E-G-B in D minor), the melodic IV (G-B-D) or
 sharp-vi-diminished (B-D-F). Bach writes that sixth rising to the leading tone, inside an
 approach to the dominant. Drawn anywhere, it lands between natural sixths, a false relation:
-Bob's BLOCKER on the toccata's Dm/1002 b22 (a B-natural downbeat between two bars of B-flat)
+Bob's BLOCKER on the capriccio's Dm/1002 b22 (a B-natural downbeat between two bars of B-flat)
 and his FLAW at b14-15. A slot whose NEXT slot is no dominant forbids every quality whose
 chord would sound the raised sixth; the natural forms (ii-diminished, iv, VI) remain.
 """

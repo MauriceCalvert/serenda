@@ -1,4 +1,4 @@
-"""The SECTIONAL Form's section families (docs/Tier3_Design/toccata.md S6d): the free line a toccata opens on and
+"""The SECTIONAL Form's section families (docs/Tier3_Design/toccata.md S6d): the free line a capriccio opens on and
 the running line over a struck support that follows it, and the Adagio's chordal body (S6h).
 
 A SWEEP span is ONE running line carried by both keyboard parts in turn, travelling across most of the keyboard and
@@ -21,7 +21,7 @@ FIGURE_FAMILY_CHORDAL: str = "chordal"
 FIGURE_FAMILY_SEQUENCE: str = "sequence"
 # The sectional Form's IDIOMS (toccata.md S6q.2; `data/taxonomy/legality.yaml` `forms: sectional`): which process
 # the Adagio BODY after the opening is built by -- the CHORDAL body (S6h-S6n), the SEQUENCE (S6q), or IMITATION
-# (toccata_implement.md S4e: the body is the suite's NEXT movement, an imitative slow section, and the toccata's own
+# (toccata_implement.md S4e: the body is the suite's NEXT movement, an imitative slow section, and the capriccio's own
 # body shrinks to the home tonic before its approach), or the ARIOSO (toccata_implement.md S4f: the chordal body
 # carrying ONE sigh, ornamented in 32nds, its key arrivals struck with the bass in octaves). The brief's `idiom`
 # carries it (the taxonomy's own surface axis, axes.md), pinned by the genre file, a suite movement or `--idiom`.

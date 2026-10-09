@@ -317,6 +317,14 @@ are follower-transform values; the rest are voice-configuration presets.
   piece) is a **span**, never a "section" (operator ruling 2026-07-22; the code uses
   `build_spans` / `PieceSpan` / `span_boundary`). See `definitions.md` §17.
 - **range** — avoid in normative text; say compass / ambitus / tessitura (§6).
+- **toccata** — reserved for **Bach's** works and their measurement (operator ruling 2026-10-09: *"to me, toccata is
+  an organ work"*). Our harpsichord genre of a free opening, a slow body and a fugue is the **capriccio**
+  (`data/genres/capriccio.yaml`; suites `capriccio_fugue`, `capriccio_work`, `capriccio_arioso_fugue`,
+  `capriccio_imitation_fugue`; `tools/capriccio_fugue.py`), modelled on Bach's manualiter toccatas BWV 910-916. The
+  corpus side keeps his title: the corpus form label and `occasion: toccata`, the slices `plan_models: toccata` and
+  `toccata_fugues` (`data/mined/toccata/`), the studies and miners (`tools/toccata_*_study.py`,
+  `tools/mine_toccata_*.py`). The design records (`docs/Tier3_Design/toccata.md`, `toccata/`) keep their names and text
+  as written.
 
 ## 9 · Build states — dark · audible  [canonical]
 

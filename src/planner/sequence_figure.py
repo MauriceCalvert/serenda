@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""A toccata body link's FIGURE as its chain's MODEL makes it (docs/Tier3_Design/toccata/toccata_implement.md S4d; the
+"""A capriccio body link's FIGURE as its chain's MODEL makes it (docs/Tier3_Design/toccata/toccata_implement.md S4d; the
 chains are drawn by `planner.sequence_link_variation`, split from it under M008).
 
 A model is the figure's own notes changed: its varied strikes moved, each to the nearest other pitch the figure strikes

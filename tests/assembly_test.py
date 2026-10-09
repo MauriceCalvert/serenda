@@ -72,15 +72,15 @@ def check_a_suite_mapping_carrying_instrumentation_is_refused(tmp_path: Path) ->
 
 
 def check_a_suite_of_chains_draws_one_per_work_and_every_chain_is_reachable() -> None:
-    """toccata_implement.md S4g: `toccata_work` draws ONE named chain by the work's seed, the same for the same seed,
+    """toccata_implement.md S4g: `capriccio_work` draws ONE named chain by the work's seed, the same for the same seed,
     and over seeds every chain (his "different seeds should produce toccatas with different structures")."""
-    chains: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))["suites"]["toccata_work"]["chains"]
-    assert {suite_plan.drawn_chain("toccata_work", seed=s) for s in range(1000, 1060)} == set(chains)
-    assert suite_plan.drawn_chain("toccata_work", seed=1004) == suite_plan.drawn_chain("toccata_work", seed=1004)
-    assert suite_plan.drawn_chain("toccata_fugue", seed=1004) is None, "a suite of one list draws nothing"
+    chains: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))["suites"]["capriccio_work"]["chains"]
+    assert {suite_plan.drawn_chain("capriccio_work", seed=s) for s in range(1000, 1060)} == set(chains)
+    assert suite_plan.drawn_chain("capriccio_work", seed=1004) == suite_plan.drawn_chain("capriccio_work", seed=1004)
+    assert suite_plan.drawn_chain("capriccio_fugue", seed=1004) is None, "a suite of one list draws nothing"
     for name, movements in chains.items():
         genres = [m["genre"] for m in movements]
-        assert genres[0] == "toccata" and genres[-1] == "fugue4" and genres.count("fugue4") in (1, 2), name
+        assert genres[0] == "capriccio" and genres[-1] == "fugue4" and genres.count("fugue4") in (1, 2), name
 
 
 @pytest.mark.parametrize("spec, match", [
@@ -97,38 +97,38 @@ def check_a_malformed_suite_of_chains_is_refused(spec: dict, match: str, tmp_pat
 
 def check_a_suite_of_chains_needs_the_works_seed() -> None:
     with pytest.raises(AssertionError, match="seed is needed"):
-        suite_plan.load_suite_plan("toccata_work")
+        suite_plan.load_suite_plan("capriccio_work")
 
 
 def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch: pytest.MonkeyPatch) -> None:
-    """toccata.md S6o.1: the toccata, then its fugue, one consort; an explicit seed names a movement's draw outright
+    """toccata.md S6o.1: the capriccio, then its fugue, one consort; an explicit seed names a movement's draw outright
     (a fugue whose salted seed its planner refuses), the other keeps the salt; a seed list of the wrong length is
     refused before anything composes."""
-    assert all((GENRES_DIR / f"{g}.yaml").is_file() for g in _movement_genres("toccata_fugue"))
+    assert all((GENRES_DIR / f"{g}.yaml").is_file() for g in _movement_genres("capriccio_fugue"))
     briefs: list[dict] = []
     monkeypatch.setattr(suite_composer, "compose", lambda brief_dict, **_kw: briefs.append(brief_dict) or _composed())
-    compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(None, 1002), trace=False,
+    compose_suite(occasion="capriccio_fugue", home_key="Dm", seed=1002, seeds=(None, 1002), trace=False,
                   humanise_profile=None)
-    assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the toccata's opening cell"
+    assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the capriccio's opening cell"
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
-        ("toccata", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
-    # toccata_implement.md D1: the fugue's episodes walk in THIS suite only; the toccata carries no walk, and the
+        ("capriccio", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
+    # toccata_implement.md D1: the fugue's episodes walk in THIS suite only; the capriccio carries no walk, and the
     # genre preset itself keeps the march (its own lane untouched).
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
     assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
-    # S4a V and S4c: the fugue's middle statements varied, and the toccata body's links (item 9), in this suite only.
+    # S4a V and S4c: the fugue's middle statements varied, and the capriccio body's links (item 9), in this suite only.
     assert [b.get("restatement_variation") for b in briefs] == ["toccata_fugues", "toccata_fugues"]
-    for genre in ("fugue4", "toccata"):
+    for genre in ("fugue4", "capriccio"):
         assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / f"{genre}.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
-        compose_suite(occasion="toccata_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
+        compose_suite(occasion="capriccio_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)
     briefs.clear()
-    compose_suite(occasion="toccata_fugue", home_key="C", seed=1000, consorts=(None, "harpsichord4_woven"),
+    compose_suite(occasion="capriccio_fugue", home_key="C", seed=1000, consorts=(None, "harpsichord4_woven"),
                   trace=False, humanise_profile=None)
     assert [b["consort"] for b in briefs] == ["harpsichord4_hands", "harpsichord4_woven"], "S6o.3: a woven fugue"
     with pytest.raises(AssertionError, match="explicit consorts"):
-        compose_suite(occasion="toccata_fugue", home_key="C", seed=1000, consorts=("x", "y", "z"), trace=False,
+        compose_suite(occasion="capriccio_fugue", home_key="C", seed=1000, consorts=("x", "y", "z"), trace=False,
                       humanise_profile=None)
 
 
@@ -141,15 +141,15 @@ def _composed(stem: str | None = None) -> SimpleNamespace:
 
 def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_own_subject(
         monkeypatch: pytest.MonkeyPatch) -> None:
-    """toccata_implement.md S4e: the toccata's body is the `imitation` idiom; the slow section is short (its bars range,
+    """toccata_implement.md S4e: the capriccio's body is the `imitation` idiom; the slow section is short (its bars range,
     one development key), marched (no walk), at its own tempo; the fugue avoids the subject the slow section played."""
     briefs: list[dict] = []
     stems = iter((None, "prize_slow", "prize_fugue"))
     monkeypatch.setattr(suite_composer, "compose",
                         lambda brief_dict, **_kw: briefs.append(brief_dict) or _composed(next(stems)))
-    compose_suite(occasion="toccata_imitation_fugue", home_key="Dm", seed=1002, seeds=(None, None, 1002),
+    compose_suite(occasion="capriccio_imitation_fugue", home_key="Dm", seed=1002, seeds=(None, None, 1002),
                   trace=False, humanise_profile=None)
-    assert [b["genre"] for b in briefs] == ["toccata", "fugue4", "fugue4"] and briefs[0]["idiom"] == "imitation"
+    assert [b["genre"] for b in briefs] == ["capriccio", "fugue4", "fugue4"] and briefs[0]["idiom"] == "imitation"
     assert (briefs[1]["development_keys"], briefs[1]["body_bars_range"]) == (1, [18, 26])
     assert [b.get("episode_idiom") for b in briefs] == [None, None, "wtc4"], "the slow section marches"
     assert [b.get("avoid_subjects") for b in briefs] == [None, [], ["prize_slow"]], "each its own subject"

@@ -1,4 +1,4 @@
-"""The SWEEP span realizer (docs/Tier3_Design/toccata.md S6c.3, S6d.3, S6d.6): the free line a toccata opens on.
+"""The SWEEP span realizer (docs/Tier3_Design/toccata.md S6c.3, S6d.3, S6d.6): the free line a capriccio opens on.
 
 ONE line, never two notes at once, carried by both keyboard parts in turn across most of the keyboard, over the
 span's HELD harmonies, landing a semitone from the next section's first support note. Every decision is the plan's

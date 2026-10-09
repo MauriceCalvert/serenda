@@ -1,5 +1,9 @@
 # Implementing the fragment study in the build: the gap measured, the engine mapped, a staged plan (2026-10-08)
 
+**Renamed 2026-10-09:** the genre this record designs is now the **capriccio** (operator: *"to me, toccata is an organ
+work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
+piece, and as Bach's where it names BWV 910-916.
+
 `../toccata.md` S6r points here. The prompt: `D:\projects\serenda-wt\_prompts\toccata_implement.md` (his *"write a
 prompt to continue the toccata work, starting by analysing how we can implement what we've discovered"*). Branch
 `s/toccata-implement`. **No engine code in this stage**: the only code is a `.note` reader for the study tools, with
@@ -1612,7 +1616,7 @@ logged, not this change's. Released for his ear.
 **Delivered** (whole works, `--fugue-consort harpsichord4_woven`, composed at once, errors 0 each, rendered):
 `d:\downloads\serenda\toccata_arioso_fugue_C_1000_h\` (the re-mined arioso, fugue seed 1000 from b28),
 `toccata_work_D_1004_h\` (the re-mined fast body, fugue 2006 from b28), `toccata_work_D_1006_h\` (the work S4g.2's
-audition could not compose: its opening now plans with the skip; fugue 2011 from b23).
+audition could not compose: its opening now plans with the skip; fugue 2011 from b23). **His ear** (2026-10-09): *"yesterday's 3 works all approved."*
 
 **The handoff's third item, not taken here:** `data/cadences/bach_finals*.json` is the close engine's, shared by fugue4
 C/1 and toccata C/1002. The DCML programme landed it meanwhile (`21366d7ef`: recitatives refused, a reduced close whose

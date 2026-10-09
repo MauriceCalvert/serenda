@@ -24,7 +24,7 @@ ENTRY_CAUSES: frozenset[str] = frozenset({
     "panel_end",     # ... and LANDS on one
     "peroration",    # the tonic return's climactic entry
     "pair",          # the PARTNER stating the subject again at once in the key of the middle entry before it
-                     # (planner.entry_pairs, the toccata's fugue; toccata_implement.md S4c item 7)
+                     # (planner.entry_pairs, the capriccio's fugue; toccata_implement.md S4c item 7)
 })
 
 # Ground-class blocks -- the imitative fabric, realised by trade cells. `D.imitate` IS a subject

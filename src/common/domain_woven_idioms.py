@@ -11,7 +11,7 @@ to the `.brief` (`brief.brief_dump`), so a brief file is unchanged by the groupi
   the suite: toccata_implement.md S4c item 8), which the subject draw ranks its rows' heads against
   (`subject_head_rank`). (): the draw as before.
 - ``development_keys`` -- how many keys the imitative route's development visits (toccata_implement.md S4e: the
-  toccata's slow imitative section takes one, as a long subject's route does). 0: the genre's own draw.
+  capriccio's slow imitative section takes one, as a long subject's route does). 0: the genre's own draw.
 - ``avoid_subjects`` -- the library stems the suite's earlier movements PLAYED (`ComposeResult.drawn_subject`, handed
   on with the opening cell): the subject draw leaves them out, so each woven movement states its own subject (S4e).
 """

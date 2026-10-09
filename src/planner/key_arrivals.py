@@ -3,7 +3,7 @@ key changes in the nine toccata fugues come out of an episode, no entry in the t
 `toccata_keys.episode_changes` into the toccata fugue ideas file's `key_changes`). Ours all came with an entry: every
 planned area opens on one (`development_tiler`), so every episode was planned in one key.
 
-Where the genre names a restatement slice (the toccata's fugue alone; "" keeps the journey), each interior arrival but
+Where the genre names a restatement slice (the capriccio's fugue alone; "" keeps the journey), each interior arrival but
 the return (the last, which the plan approaches by its own cadence and preparation) whose entry is preceded by an
 episode of three bars or more MOVES ONE BAR BACK into that episode, at the mined odds: the harmony reaches the new key
 a bar before its entry. The episode planner splits a gap at an arrival inside it only where both sides keep

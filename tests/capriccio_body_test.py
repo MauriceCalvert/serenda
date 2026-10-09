@@ -104,10 +104,10 @@ def check_a_malformed_body_file_is_refused(tmp_path: Path, mutate, match: str) -
 
 
 def check_the_draw_is_whole_and_metre_gated() -> None:
-    drawn = {draw_body(named=_REAL, genre="toccata", metre=(4, 4), seed=s).work for s in range(1000, 1040)}
+    drawn = {draw_body(named=_REAL, genre="capriccio", metre=(4, 4), seed=s).work for s in range(1000, 1040)}
     assert len(drawn) >= 3, f"forty seeds drew {drawn}: the pool is five rows"
     with pytest.raises(AssertionError, match="no adagio_body row in 3/2"):
-        draw_body(named=_REAL, genre="toccata", metre=(3, 2), seed=1)
+        draw_body(named=_REAL, genre="capriccio", metre=(3, 2), seed=1)
 
 
 def check_a_short_area_joins_its_neighbour() -> None:

@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The toccata subject's COUNTERSUBJECT: a cell sequenced by step, then a run to a cadence degree.
+"""The capriccio subject's COUNTERSUBJECT: a cell sequenced by step, then a run to a cadence degree.
 
 docs/Tier3_Design/toccata/toccata_subject.md S2. The operator read BWV 911's fugue as two ideas in one voice, the
 subject and then the countersubject (2026-10-08); the mined sequenced ideas (fugue_ideas.yaml `cells`) give the

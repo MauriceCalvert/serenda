@@ -204,7 +204,7 @@ def check_a_spun_path_genre_naming_another_contracts_preset_is_refused(stem: str
 def check_a_spun_path_genre_naming_another_forms_preset_is_refused(stem: str, tmp_path: Path) -> None:
     """A preset that agrees on voice count AND contract but runs another Form's tenure law is refused at
     the brief, naming both laws. Where no shipped preset is such a one for this genre, there is nothing to
-    refuse (the device walk's toccata has no even_split twin); the sweep must find at least one overall."""
+    refuse (the device walk's capriccio has no even_split twin); the sweep must find at least one overall."""
     shipped: ResolvedBrief = _shipped(stem)
     laws: frozenset[str] = MODELS[shipped.composition_model].tenure_laws
     foreign: list[TexturePreset] = [

@@ -6,7 +6,7 @@ asks the two corpus questions that ruling is about, both in `common.currency` cl
 
   * BODY  -- did Bach write this close for a body running in the piece's currency? A close taken
              from a chorale, an aria or a tutti (an 8th body) is out; so is one from a 32nd
-             toccata, whose run into the cadence belongs to a faster piece. A property of the
+             capriccio, whose run into the cadence belongs to a faster piece. A property of the
              SOURCE movement, stored by the miner (`body_currency`) and read with the other stored
              descriptors (`closes_a_matching_body`).
   * CLOSE -- do the lines the piece will actually STAMP still run at least that fast

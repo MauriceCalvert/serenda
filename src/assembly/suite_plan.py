@@ -4,7 +4,7 @@ split out of `assembly.suite_composer` at the M008 gate.
 A suite entry is EITHER a bare list of genre-preset names (the classic form) OR a mapping ``{consort, movements}``
 where a movement is ``{genre, tempo?, ... per-movement brief overrides}``; the bare list is the degenerate mapping: no
 consort, no overrides. A mapping may name ``chains`` instead of ``movements``: named movement lists, ONE drawn per work
-by its seed (`_drawn`; the toccata work's structure, docs/Tier3_Design/toccata/toccata_implement.md S4g, the
+by its seed (`_drawn`; the capriccio work's structure, docs/Tier3_Design/toccata/toccata_implement.md S4g, the
 operator's *"different seeds should produce toccatas with different structures"*). Defensive: external data is faulty
 until proven otherwise; every refusal names the file, the suite and the key.
 """

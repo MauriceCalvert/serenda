@@ -3,7 +3,7 @@
 A body that DECLARES `staff_of` (R18's {S, A} / {T, B}; only `keyboard_4_hands` today) seats each part on its
 declared staff, and that staff is the part's HOME on the grand staff (`declared_staff`): `staff_assign._grand_staff`
 and `staff_home_planned` read it before the realised median and before a texture preset's planned centre, so one
-player's four parts never put three natives on one staff when the alto's median falls below middle C (toccata
+player's four parts never put three natives on one staff when the alto's median falls below middle C (capriccio
 D/1004, 2026-10-07). Its excursions are still judged by register. The loader guarantees a declared `staff_of`
 names every part of a grand body that is its formation's only body (`common.formation_rules`).
 

@@ -54,7 +54,7 @@ def check_a_malformed_witness_file_is_refused(tmp_path: Path, mutate, match: str
 def check_the_draw_lands_in_the_bass_from_a_low_ending_line() -> None:
     """T1 strikes one-hand chords, so it draws bass landings only (a top landing's chord is two hands wide)."""
     for seed in range(1000, 1030):
-        sweep, support = draw_opening(named=_REAL, genre="toccata", metre=(4, 4), seed=seed)
+        sweep, support = draw_opening(named=_REAL, genre="capriccio", metre=(4, 4), seed=seed)
         assert sweep.landing == "bass" and sweep.end_height < 0.5
         assert support.runner_gap_max == 18, "the runner's largest gap is the population's (58/58 attacks)"
 
@@ -64,7 +64,7 @@ def check_every_free_line_runs_at_the_fastest_value_its_note_count_kept() -> Non
     over proportionally fewer bars -- 913's six bars of 16ths become three of 32nds, 911's four of 32nds stay."""
     seen: dict[str, int] = {}
     for seed in range(1000, 1030):
-        sweep, _support = draw_opening(named=_REAL, genre="toccata", metre=(4, 4), seed=seed)
+        sweep, _support = draw_opening(named=_REAL, genre="capriccio", metre=(4, 4), seed=seed)
         assert sweep.currency == Fraction(1, 32)
         seen[sweep.witness] = sweep.bars
     assert seen.get("BWV 913/1") == 3 and seen.get("BWV 911/1") == 4, seen
@@ -72,4 +72,4 @@ def check_every_free_line_runs_at_the_fastest_value_its_note_count_kept() -> Non
 
 def check_a_metre_no_opening_was_measured_in_is_refused() -> None:
     with pytest.raises(AssertionError, match="metre"):
-        draw_opening(named=_REAL, genre="toccata", metre=(6, 8), seed=1000)
+        draw_opening(named=_REAL, genre="capriccio", metre=(6, 8), seed=1000)

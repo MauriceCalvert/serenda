@@ -1,4 +1,4 @@
-"""The toccata's support with inner parts under his 2026-10-07 rulings (docs/Tier3_Design/toccata.md S6e, S6f):
+"""The capriccio's support with inner parts under his 2026-10-07 rulings (docs/Tier3_Design/toccata.md S6e, S6f):
 the parts' roles (common.section_parts), the support's cost
 (realizer.support_cost) and the inner parts' costs and walk (planner.support_inner). Each rule ships the input it
 must refuse or price."""

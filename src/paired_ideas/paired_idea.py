@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The toccata subject composer's line: an idea as diatonic levels and note values, and the draws every part shares.
+"""The capriccio subject composer's line: an idea as diatonic levels and note values, and the draws every part shares.
 
 An `Idea` is key-free: LEVELS count diatonic steps (7 a octave) and the key and first degree are applied only when
 it is realised and judged, through the subject composers' own single-line legality (`counterpoint.gesture_legal`).

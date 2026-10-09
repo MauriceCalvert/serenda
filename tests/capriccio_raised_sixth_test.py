@@ -1,5 +1,5 @@
 """The minor key's raised sixth drawn only where it rises (docs/Tier3_Design/toccata.md S6l.11, planner.raised_sixth):
-Bob's BLOCKER on the toccata's Dm/1002 b22, a sharp-vi-diminished downbeat between two bars of B-flat."""
+Bob's BLOCKER on the capriccio's Dm/1002 b22, a sharp-vi-diminished downbeat between two bars of B-flat."""
 from __future__ import annotations
 
 from fractions import Fraction

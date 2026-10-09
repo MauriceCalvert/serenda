@@ -70,7 +70,7 @@ def final_approach(*, home: str) -> Approach:
     """The approach to the final prep's V/V (#0527 Q1, prelude_break_plan.md S5.3). Bach's twenty motion
     preludes approach it from IV/iv with 4 -> #4 IN THE BASS, i, VI or vi -- never V, never vii, never the
     V/V's root across a barline; the prep sounds a root-position V/V, so a chord holding the natural of a
-    pitch it raises is a cross-relation (blind Bob on toccata G/1: C -> C#). Leaves I, iii, vi (major) and
+    pitch it raises is a cross-relation (blind Bob on capriccio G/1: C -> C#). Leaves I, iii, vi (major) and
     i, III (minor)."""
     naturals: tuple[int, ...] = natural_scale_pcs(key=home)
     raised: frozenset[int] = dominant_triad_pcs(key=dominant(key=home)) - frozenset(naturals)

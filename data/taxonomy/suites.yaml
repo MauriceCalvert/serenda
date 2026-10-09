@@ -48,60 +48,60 @@ suites:
       - {genre: sarabande,  tempo: 100}
       - {genre: sicilienne, tempo: 104, harmonic_rhythm: bar}
       - {genre: gigue,      tempo: 168, harmonic_rhythm: half_bar, seed: 5}
-  # toccata_fugue (toccata.md S6o.1; his "Harpsichord, fugue inside", 2026-10-08): Bach's manualiter form
+  # capriccio_fugue (toccata.md S6o.1; his "Harpsichord, fugue inside", 2026-10-08): Bach's manualiter form
   # (BWV 910-916) -- the toccata (free opening, Adagio, its tonic close), then a fugue in its key, ONE work for one
-  # player (tools/toccata_fugue.py joins the two). Each keeps its genre's own tempo and affect.
+  # player (tools/capriccio_fugue.py joins the two). Each keeps its genre's own tempo and affect.
   # The fugue's episodes WALK (toccata/toccata_implement.md D1, 2026-10-08): the walking bass under a two-line run of
-  # the certified complex, his approved episode texture (design_fortspinnung.md S8.13.14), lit here for the toccata's
-  # fugue alone -- fugue4.yaml keeps the march. Composed on harpsichord4_woven (`toccata_fugue.py --fugue-consort`).
+  # the certified complex, his approved episode texture (design_fortspinnung.md S8.13.14), lit here for the capriccio's
+  # fugue alone -- fugue4.yaml keeps the march. Composed on harpsichord4_woven (`capriccio_fugue.py --fugue-consort`).
   # Its middle statements are VARIED (toccata_implement.md S4a, V; his "the next bar is a variation, not a simple
   # transposition"): each line of the complex whole at Bach's odds, else varied at the leaps, its rhythm kept.
   # The same slice names, for the fugue, the toccata omissions (toccata_implement.md S4c): ranked variants, the
   # countersubjects LOCKED or NOT KEPT, entries paired in their key, episodes that modulate, varied laps, the walk's
-  # material varied, a sequence that returns; and, for the toccata, its body's links varied and broken (item 9).
-  # `head_from: opening` hands the fugue the toccata's opening cell, which its subject draw ranks against (item 8).
-  toccata_fugue:
+  # material varied, a sequence that returns; and, for the capriccio, its body's links varied and broken (item 9).
+  # `head_from: opening` hands the fugue the capriccio's opening cell, which its subject draw ranks against (item 8).
+  capriccio_fugue:
     consort: harpsichord4_hands
     movements:
-      - {genre: toccata, restatement_variation: toccata_fugues}
+      - {genre: capriccio, restatement_variation: toccata_fugues}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-  # toccata_arioso_fugue (toccata_implement.md S4f, his "yes, do the arioso"): BWV 910's and 915's chain -- the free
-  # run, a slow ARIOSO (the toccata's body as ONE sigh through the chordal plan, its rhythm renewed every stretch,
-  # ornamented in 32nds, its entry struck with the bass in octaves), then the fugue as in toccata_fugue.
-  toccata_arioso_fugue:
+  # capriccio_arioso_fugue (toccata_implement.md S4f, his "yes, do the arioso"): BWV 910's and 915's chain -- the free
+  # run, a slow ARIOSO (the capriccio's body as ONE sigh through the chordal plan, its rhythm renewed every stretch,
+  # ornamented in 32nds, its entry struck with the bass in octaves), then the fugue as in capriccio_fugue.
+  capriccio_arioso_fugue:
     consort: harpsichord4_hands
     movements:
-      - {genre: toccata, idiom: arioso}
+      - {genre: capriccio, idiom: arioso}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-  # toccata_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
+  # capriccio_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
   # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
   # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; sequence: 910/2's sequential Adagio,
   # S6q, its links varied, S4d; chordal: the fast intricate counterpoint, S6n), an approach and a close; then the fugue,
   # ranking against the opening cell. The TWO-FUGUE chains (910, 911, 913) left the draw on his ear (S4g: *"the same
-  # thing twice"* -- a second whole toccata and a second fugue of the same kind); they return with a second part of its
+  # thing twice"* -- a second whole capriccio and a second fugue of the same kind); they return with a second part of its
   # own kind (a short free link into the slow body, a contrasting second fugue).
-  toccata_work:
+  capriccio_work:
     consort: harpsichord4_hands
     chains:
       arioso:                 # 910 b1-40 and fugue I; 915's adagio; 913's suspensions
-        - {genre: toccata, idiom: arioso}
+        - {genre: capriccio, idiom: arioso}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
       sequence:               # 910/2's sequential Adagio into the fugue
-        - {genre: toccata, idiom: sequence, restatement_variation: toccata_fugues}
+        - {genre: capriccio, idiom: sequence, restatement_variation: toccata_fugues}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
       fast:                   # 912, 914, 916: a fast section that is no fugue, then the fugue
-        - {genre: toccata, idiom: chordal}
+        - {genre: capriccio, idiom: chordal}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-  # toccata_imitation_fugue (toccata_implement.md S4e, his "2, design and implement"): FREE -> IMITATIVE SLOW SECTION ->
-  # FUGUE. The toccata's body is the `imitation` idiom (its own body only the tonic before the approach); the slow
+  # capriccio_imitation_fugue (toccata_implement.md S4e, his "2, design and implement"): FREE -> IMITATIVE SLOW SECTION ->
+  # FUGUE. The capriccio's body is the `imitation` idiom (its own body only the tonic before the approach); the slow
   # section is the woven imitative engine on the MARCH (a cell handed from part to part over held tones: no walk), at
   # the toccata's Adagio tempo (59, an authored value for his ear: tempo is playback, not composition), SHORT as Bach's
   # are (12-29 bars: `body_bars_range`, and ONE development key that leaves the exposition's dominant), its subject drawn
-  # closest to the opening's cell and never the one an earlier movement played; then the fugue as in toccata_fugue.
-  toccata_imitation_fugue:
+  # closest to the opening's cell and never the one an earlier movement played; then the fugue as in capriccio_fugue.
+  capriccio_imitation_fugue:
     consort: harpsichord4_hands
     movements:
-      - {genre: toccata, idiom: imitation}
+      - {genre: capriccio, idiom: imitation}
       - {genre: fugue4, tempo: 59, body_bars_range: [18, 26], development_keys: 1,
          restatement_variation: toccata_fugues, head_from: opening}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}

@@ -192,7 +192,7 @@ class ImitativeModel(CompositionModel):
         # station shares (ruling (b), `planner.journey_station_shape`). A LONG subject walks ONE
         # development key (operator 2026-10-05, "shorter journey instead";
         # long_subject_invention_form.md S7.3). So does a brief asking ONE development key (`development_keys: 1`, the
-        # toccata's short slow imitative section, toccata_implement.md S4e). A brief asking TWO (`development_keys: 2`)
+        # capriccio's short slow imitative section, toccata_implement.md S4e). A brief asking TWO (`development_keys: 2`)
         # walks the one-shorter route: the woven development's conditioned route (`driver_route`).
         keys: int = resolve_development_keys(merged)
         return draw_route(
@@ -347,7 +347,7 @@ class ImitativeModel(CompositionModel):
             answer_runs=answer_step_runs(pair),
             woven=is_woven(brief=brief, pair=pair),
         )
-        # Where the genre names a restatement slice (the toccata's fugue; "" keeps the plan byte-identical): middle
+        # Where the genre names a restatement slice (the capriccio's fugue; "" keeps the plan byte-identical): middle
         # entries PAIRED in their key (toccata_implement.md S4c item 7, `planner.entry_pairs`), then each middle
         # statement VARIED at plan time (S4a V, S4c items 0 and 3).
         entries = vary_statements(entries=pair_entries(
@@ -366,7 +366,7 @@ class ImitativeModel(CompositionModel):
         # the bar (operator ruling 2026-08-21). Wrapped around plan_episodes -- above both the
         # planner and episode layers -- so it can call the mined grammar walker the episode layer
         # must not import (planner already imports episode).
-        # The toccata fugue's WALKED episodes then draw their material, varied laps and return (toccata_implement.md
+        # The capriccio fugue's WALKED episodes then draw their material, varied laps and return (toccata_implement.md
         # S4c items 2, 5, 6; `planner.episode_variation`); "" or a march (no episode idiom) plans them as before.
         episodes: list[EpisodeSpec] = vary_episodes(episodes=assign_episode_progressions(
             # voice_count gates the diminished-degree withholding: a two-voice episode

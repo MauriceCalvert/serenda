@@ -6,7 +6,7 @@ Three draws, each on its own salt and each taking its row WHOLE, from the rows o
 1. **The landing**: one hand-over row landing in the BASS. A landing into a chord's TOP is measured (910: C#4 -> B#3)
    and not drawn at T1: its chord is struck by both hands (G#2 D#3 G#3 B#3, 16 semitones, wider than a hand's
    reach of 10), and T1 strikes one-hand chords only (S6c.5); the one-hand dyad that stood in for it landed low and
-   read as a wrong turning (Bob, toccata Cm/1000, 2026-10-07).
+   read as a wrong turning (Bob, capriccio Cm/1000, 2026-10-07).
 2. **The Adagio opening**: one Adagio-opening row, for its RATES only (strikes, chord sizes, runner values, its
    smallest runner gap). The runner's LARGEST gap above the support is the population's, over every row whatever its
    metre (18 semitones, 58/58 attacks): it is a vertical fact, not a per-bar rate, and a single row's (910: 10) left a

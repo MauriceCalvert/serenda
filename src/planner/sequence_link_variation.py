@@ -1,6 +1,6 @@
 # Duration convention: whole-note units (Fraction(1,4) = crotchet).
 
-"""The toccata body as SHORT CHAINS OF CHANGING MODELS (docs/Tier3_Design/toccata/toccata_implement.md S4d; S6q
+"""The capriccio body as SHORT CHAINS OF CHANGING MODELS (docs/Tier3_Design/toccata/toccata_implement.md S4d; S6q
 carried 910/2's ONE model through 16 keys, and his ear: "variations are all simple transpositions", "the next bar is a
 variation, not a simple transposition").
 

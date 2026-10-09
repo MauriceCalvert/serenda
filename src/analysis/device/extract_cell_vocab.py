@@ -162,7 +162,7 @@ def slice_rows(
         # vocabulary is the FIGURE voice's cell, and on a keyboard slice the figure is the top
         # hand. Reading every actuator harvested accompaniment as if it were the figure -- BWV
         # 922's left-hand broken octave `[-7, 7, -7]` won its movement's modal vote because a
-        # real toccata's right hand varies bar to bar while the bass oscillation is dead-regular.
+        # real capriccio's right hand varies bar to bar while the bass oscillation is dead-regular.
         # The row read is restricted to the highest-mean-pitch actuator (tActuator.ordinal is
         # MIDI order, NOT register -- CLAUDE.md -- so the pitch mean is the register signal). Done
         # in SQL so `mine_cells` stays a PURE reducer over the rows it is given.

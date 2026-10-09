@@ -73,7 +73,7 @@ def body_areas(*, row: BodyRow, home: str, start_bar: int) -> tuple[BodyArea, ..
 
 
 def tonic_area(*, home: str, start_bar: int) -> tuple[BodyArea, ...]:
-    """The body of a toccata whose body's process is the suite's NEXT movement (the `imitation` idiom,
+    """The body of a capriccio whose body's process is the suite's NEXT movement (the `imitation` idiom,
     toccata_implement.md S4e): the home tonic heard, then the approach -- the appended home area's `_HOME_BARS`."""
     return (BodyArea(key=home, start_bar=start_bar, bars=_HOME_BARS),)
 

@@ -2,10 +2,10 @@
 
 """Middle entries in PAIRS, one key at a time (docs/Tier3_Design/toccata/toccata_implement.md S4c item 7; keys S3 rule
 10: 911 states two entries in each key). Measured over the nine toccata fugues (`tools/toccata_entry_pairs.py`, the
-`entry_pairs` block of the toccata fugue ideas file): 26 of 120 middle entries are followed AT ONCE by another entry in
+`entry_pairs` block of the capriccio fugue ideas file): 26 of 120 middle entries are followed AT ONCE by another entry in
 the same key.
 
-So, where the genre names a restatement slice (the toccata's fugue alone; "" plans every entry as before), each middle
+So, where the genre names a restatement slice (the capriccio's fugue alone; "" plans every entry as before), each middle
 STATEMENT the development placed as an arrival or in the ground (`arrival`, `trade`: never a panel's, the pile's or the
 peroration, whose spans their devices own) draws, at those odds, a PARTNER: the subject again in the same key, in the
 next bar, led by the entry's companion part (`common.imitative_parts.companion`), caused `pair`. It needs the bars after

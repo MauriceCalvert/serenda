@@ -76,7 +76,7 @@ def _assign(notes: tuple, formation: str, planned_homes: dict[int, int] | None =
 
 
 # Four parts in one bar, the alto's median BELOW middle C (57): by median, alto, tenor and bass are all native to
-# the lower staff (toccata D/1004 on harpsichord4_hands, 2026-10-07).
+# the lower staff (capriccio D/1004 on harpsichord4_hands, 2026-10-07).
 _LOW_ALTO: tuple = tuple(_note(voice=v, midi=m) for v, m in enumerate((76, 57, 52, 40)))
 
 

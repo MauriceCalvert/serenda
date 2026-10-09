@@ -291,7 +291,7 @@ def resolve(
     #
     # Why it exists: `prelude_fortspinnung` carries Stolz, whose Allegro derives 130 in 4/4 at
     # this density, and the ear ruled that too fast at ~116 (operator, 2026-08-02). Retuning
-    # Stolz itself would have moved canzona, toccata, rigaudon, fortspinnung and
+    # Stolz itself would have moved canzona, capriccio, rigaudon, fortspinnung and
     # fortspinnung_form, none of which were auditioned; redefining Allegretto would have been a
     # claim about the word rather than about this piece.
     tempo_term: str | None = merged.get("tempo_term") or affect.tempo_term

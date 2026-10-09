@@ -26,7 +26,7 @@ _PERFECT_FIFTH: int = 7
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
-# The shortest body a key journey is allocated over: as MIN_ARC_BARS (the toccata's 3 + 4 bars, toccata.md S6e.2); a
+# The shortest body a key journey is allocated over: as MIN_ARC_BARS (the capriccio's 3 + 4 bars, toccata.md S6e.2); a
 # sanity floor, every other Form's own floor keeps it above this.
 MIN_JOURNEY_BARS: int = 7
 

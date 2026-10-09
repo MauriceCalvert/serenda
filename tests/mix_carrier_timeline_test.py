@@ -38,7 +38,7 @@ def _leader_at(timeline: list[tuple[Fraction, Fraction, int]], bar: int) -> int:
 
 
 def check_a_carrier_swap_hands_the_lead_over() -> None:
-    # The shape of the toccata the operator auditioned: soprano-led, then a bass-led turn, then
+    # The shape of the capriccio the operator auditioned: soprano-led, then a bass-led turn, then
     # back. Before #0483 the resolver read no entries and led with voice 0 for all of it.
     timeline = carrier_timeline(
         [_span(1, 10, _SOPRANO), _span(11, 4, _BASS), _span(15, 7, _SOPRANO)],

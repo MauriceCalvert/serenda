@@ -63,7 +63,7 @@ branch in the pipeline.
   print their marks.
 - `sectional.py` — `SectionalModel`: the sectional Form (`docs/Tier3_Design/toccata.md` S5 B, S6d), one plan
   owning a chain of contrasting sections, each rendered by its own span realizer and spelled once per span; the
-  base spine appends the engine's close. At T1 the chain is the toccata's free opening: a SWEEP (the free line,
+  base spine appends the engine's close. At T1 the chain is the capriccio's free opening: a SWEEP (the free line,
   `realizer.realize_sweep`) landing by a semitone into a running line over a STRUCK SUPPORT
   (`realizer.realize_support`). `sectional_plan.py` plans it: the seeded draws (`planner.opening_draw`, the
   witness rows of the genre's `plan_models:` slice), the sections' lengths (the body is their sum), the roots (the phrased walk

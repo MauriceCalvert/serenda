@@ -1,4 +1,4 @@
-"""The section join (docs/Tier3_Design/toccata.md S6o.1): the toccata, then its fugue, one piece. Each rule ships the
+"""The section join (docs/Tier3_Design/toccata.md S6o.1): the capriccio, then its fugue, one piece. Each rule ships the
 input it must refuse."""
 from __future__ import annotations
 

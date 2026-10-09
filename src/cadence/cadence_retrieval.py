@@ -301,7 +301,7 @@ def _sounds_through(lines: tuple, *, metre: tuple[int, int], bars: int) -> bool:
     """False for a drawn close whose voice is SILENT until its last downbeat: every line must sound before the
     window's final bar, as `_lines_fit` asks a close's voices to sound through the cadence. A many-actuator
     final reduced by register can hand a voice that only strikes the closing chord -- BWV 207/6's ritornello
-    gave fugue4 C/1 and toccata C/1002 three treble notes over one held bass for an ending (dcml_programme.md
+    gave fugue4 C/1 and capriccio C/1002 three treble notes over one held bass for an ending (dcml_programme.md
     S6). A one-bar window has no earlier bar, and passes. A draw-time reject like `_lands`."""
     last_downbeat: Fraction = bar_length(metre=metre) * (bars - 1)
     return all(line and line[0][0] < last_downbeat for line in lines) if bars > 1 else True

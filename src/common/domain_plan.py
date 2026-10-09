@@ -227,7 +227,7 @@ class EpisodeSpec:
     # only on a bare test DTO, which owes no root and renders as before.
     root_pin:               "RootPinRule | None" = None
     # The walked episode's AUTHORED variation (docs/Tier3_Design/toccata/toccata_implement.md S4c; drawn at plan time by
-    # `planner.episode_variation`, the toccata's fugue alone; empty = the walk as before): `material`, the complex's
+    # `planner.episode_variation`, the capriccio's fugue alone; empty = the walk as before): `material`, the complex's
     # lines varied, the runs' windows cut from them first (item 6, filler of the ideas' KIND); `laps`, per bar, the
     # second lap's (strikes changed, at the join), (0, False) plain (item 2, the little excursions); `returns`, the plan
     # index of an earlier episode whose runs this one restates (item 5).

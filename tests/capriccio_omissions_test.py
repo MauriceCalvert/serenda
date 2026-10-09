@@ -1,6 +1,6 @@
 """The toccata omissions (docs/Tier3_Design/toccata/toccata_implement.md S4c): the mined link rules, the walked
 episodes' material, laps and return (items 2, 5, 6), the paired entries (item 7), the modulating episodes (item 4),
-the toccata body's links (item 9), the opening cell and the subject draw's rank (item 8).
+the capriccio body's links (item 9), the opening cell and the subject draw's rank (item 8).
 
 Each property ships the case it must REJECT: no slice changes nothing; a malformed rules file is refused; a lap never
 moves its first note nor makes a repeat; a return needs an earlier episode far enough before it; a pair needs room and
@@ -207,7 +207,7 @@ def check_no_arrival_moves_at_zero_odds_or_without_a_slice(monkeypatch: pytest.M
                             tracer=_Lines()) is journey
 
 
-# --- the toccata body: short chains of changing models (item 9, S4d) -------------------------------------------
+# --- the capriccio body: short chains of changing models (item 9, S4d) -------------------------------------------
 
 _HALF: F = F(1, 2)
 _FIGURE = tuple((F(i, 16), F(1, 16), p) for i, p in enumerate([60, 64, 67, 72, 67, 64, 60, 59,
@@ -338,5 +338,5 @@ def check_the_imitation_idioms_toccata_body_is_the_tonic_and_the_approach() -> N
 
 
 def check_a_movement_names_where_its_head_comes_from_apart_from_its_brief() -> None:
-    spec = _parse_movement({"genre": "fugue4", "head_from": "opening", "episode_idiom": "wtc4"}, "toccata_fugue")
+    spec = _parse_movement({"genre": "fugue4", "head_from": "opening", "episode_idiom": "wtc4"}, "capriccio_fugue")
     assert spec.head_from == "opening" and "head_from" not in spec.overrides

@@ -105,7 +105,7 @@ def check_a_close_written_for_a_slower_body_is_rejected() -> None:
 
 
 def check_a_close_written_for_a_faster_body_is_rejected() -> None:
-    """A close from a 32nd toccata belongs to a faster piece: its body is not the piece's."""
+    """A close from a 32nd capriccio belongs to a faster piece: its body is not the piece's."""
     assert not cr._appropriate(
         _entry(body_currency="32nd"), mode="major", metre=(4, 4), subdivision=_SIXTEENTH)
 

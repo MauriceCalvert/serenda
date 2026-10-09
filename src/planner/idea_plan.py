@@ -1,5 +1,5 @@
 """The Adagio body's IDEAS (docs/Tier3_Design/toccata.md S6k.5; the operator, 2026-10-07: *"toccatas are for showing
-off ... rhythm should speed up and slow down at each idea"*, *"the most important thing is variety"*, *"in a toccata,
+off ... rhythm should speed up and slow down at each idea"*, *"the most important thing is variety"*, *"in a capriccio,
 anything goes, let rip"*; earlier the same day, *"use memory to borrow snippets from previous ideas"*).
 
 - **The chain.** The body is a chain of ideas, each its kind's bars (`planner.idea_kinds.kind_bars`), drawn on its

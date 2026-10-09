@@ -243,7 +243,7 @@ const reuse = await agent(
   `You map this analysis onto EXISTING Serenda composition machinery to find the MINIMAL new code. Read these source files, then answer.\n\n` +
   `Composition models: ${SRC}/composition_model/base.py + imitative.py, figuration.py, periodic.py, sectional.py, variation.py, ritornello.py\n` +
   `Legality: ${DATA}/taxonomy/legality.yaml ; figuration families: list ${SRC}/figuration/\n` +
-  `Example genres: ${DATA}/genres/fantasia.yaml, minuet.yaml, invention.yaml, toccata.yaml\n\n` +
+  `Example genres: ${DATA}/genres/fantasia.yaml, minuet.yaml, invention.yaml, capriccio.yaml\n\n` +
   `The 3 archetype picks: ${JSON.stringify(taxonomy.three_picks)}\n\n` +
   `For EACH pick map: archetype -> composition_model (imitative/figuration/periodic/variation/sectional/ritornello) -> idiom(s) -> machinery reused VERBATIM -> the minimal NEW code (prefer a genre YAML + a legality entry only; at most ONE small idiom render family; avoid new model code) -> a SLOC estimate -> risks. State where an existing idiom already produces the texture and where it FALLS SHORT. The three picks should use THREE DIFFERENT composition_models if the data allows. Give shared_notes on cross-cutting concerns (metre, instrument profile, plagiarism gate).`,
   { label: 'reuse', phase: 'Reuse', schema: REUSE_SCHEMA },

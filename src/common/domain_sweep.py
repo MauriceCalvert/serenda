@@ -1,4 +1,4 @@
-"""The SWEEP's per-piece draw and plan (docs/Tier3_Design/toccata.md S6c.3, S6d): the free line a toccata opens on,
+"""The SWEEP's per-piece draw and plan (docs/Tier3_Design/toccata.md S6c.3, S6d): the free line a capriccio opens on,
 decided at plan time from the seed so the render stays deterministic (CLAUDE.md: no RNG through the engraved music).
 
 One draw is ONE witness row of the mined free lines (`data/mined/toccata/t1.yaml` `free_line`), taken whole, so the

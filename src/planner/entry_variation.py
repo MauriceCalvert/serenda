@@ -119,7 +119,7 @@ def vary_statements(*, entries: list[EntrySpec], pair: GeneratedSubjectPair, sli
     lines: list[Line] = complex_lines(pair)
     by_line: tuple[PairedRules, ...] = (rules,) + ((rules if policy == LOCKED else fresh(rules)),) * (len(lines) - 1)
     tracer.trace_decision(f"L2 Countersubject: {policy} (locked in {rules.countersubject_locked[0]} of "
-                          f"{rules.countersubject_locked[1]} toccata fugues)")
+                          f"{rules.countersubject_locked[1]} capriccio fugues)")
     out: list[EntrySpec] = []
     for entry in entries:
         drawn = (() if entry.treatment != _STATEMENT or entry.cause == _EXPOSITION

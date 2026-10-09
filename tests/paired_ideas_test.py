@@ -1,4 +1,4 @@
-"""The toccata subject composer and its variation operator (src/paired_ideas; docs/Tier3_Design/toccata/
+"""The capriccio subject composer and its variation operator (src/paired_ideas; docs/Tier3_Design/toccata/
 toccata_subject.md). Every fixture that must be REFUSED is here beside the ones that must pass (E007)."""
 from __future__ import annotations
 

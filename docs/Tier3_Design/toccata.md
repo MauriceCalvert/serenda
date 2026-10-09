@@ -1,5 +1,9 @@
 # Tier3_Design — The Toccata
 
+**Renamed 2026-10-09:** the genre this record designs is now the **capriccio** (operator: *"to me, toccata is an organ
+work"*; `vocabulary.md` §8). The text below is kept as written; read "toccata" as "capriccio" wherever it names our
+piece, and as Bach's where it names BWV 910-916.
+
 Status: T1 BUILT on the `sectional` Form (S6d-S6g). The four-part opening and close are on master; the opening's
 step walk still refuses some seeds (S6f.3-S6f.5).
 

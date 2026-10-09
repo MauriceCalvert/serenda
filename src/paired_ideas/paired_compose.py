@@ -78,6 +78,6 @@ def compose_paired_subject(rules: PairedRules, key: str, metre: tuple[int, int],
         if found is not None:
             break
     assert found is not None, (
-        f"toccata subject refused: seed {seed} in {key} {metre[0]}/{metre[1]} found no legal head + countersubject "
+        f"capriccio subject refused: seed {seed} in {key} {metre[0]}/{metre[1]} found no legal head + countersubject "
         f"in {_ATTEMPTS} attempts; try another seed, or check the mined rules")
     return found

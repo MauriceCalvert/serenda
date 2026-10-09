@@ -1,7 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
 """The walked episodes' AUTHORED variation, drawn at plan time (docs/Tier3_Design/toccata/toccata_implement.md S4c
-items 2, 5 and 6; the toccata's fugue alone, where its brief names a restatement slice; "" plans the walk as before):
+items 2, 5 and 6; the capriccio's fugue alone, where its brief names a restatement slice; "" plans the walk as before):
 
 - MATERIAL (item 6; filler S7 rule 10: in 5 of the nine fugues the filler shares the ideas' rhythm and interval mix,
   not their order): every line of the complex VARIED (`paired_vary.vary`, rhythm kept, intervals at the mined odds),
@@ -9,7 +9,7 @@ items 2, 5 and 6; the toccata's fugue alone, where its brief names a restatement
 - LAPS (item 2, "little excursions"): each run bar's second lap is the chain's second unit, varied at Bach's link-2
   odds (`link_rules`, exact 51 : varied 14 over the gaps and sequences of the toccatas), by the mined count of
   strikes, at the join at the mined share. A lapped bar is a two-unit chain, so the excursion kind (free units, then
-  the model again) has no room here: it is the toccata body's (`sequence_link_variation`).
+  the model again) has no room here: it is the capriccio body's (`sequence_link_variation`).
 - RETURN (item 5; 5 of the nine fugues bring a whole sequence back, `link_rules.returns`): at those odds the last
   development episode of three bars or more restates the first such episode ending `return_gap_bars` or more before
   it (the walk ranks the earlier episode's runs first, transposed: `weave_ep_authored`).

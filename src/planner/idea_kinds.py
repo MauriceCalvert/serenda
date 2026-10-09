@@ -1,7 +1,7 @@
 """The KINDS of an Adagio body's idea (docs/Tier3_Design/toccata.md S6k.5, S6n; the operator, 2026-10-07: *"rhythm should
 speed up and slow down at each idea (a slow for a few bars, faster for a few, a few sudden unexpected heavy chords, a
 light sprint, and so on)"*, *"the most important thing is variety"*, *"some sections should be ferociously difficult to
-play"*; then, on the `_t2l` renders, *"a toccata can have the odd slow passage but the majority must be intense,
+play"*; then, on the `_t2l` renders, *"a capriccio can have the odd slow passage but the majority must be intense,
 intricate counterpoint"*, *"intricate is the key idea"*, *"hard to play"*).
 
 Each kind fills its half bars with cells at its own SPEED (`CellRow.speed`, the figured line's commonest gap):

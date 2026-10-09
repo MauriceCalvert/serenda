@@ -1,7 +1,7 @@
 """The SECTIONAL Form (docs/Tier3_Design/toccata.md S5 shape B, S6d): one plan owns a chain of contrasting
 sections and hands each section's body to the span realizer that renders it.
 
-At T1 the chain is the toccata's free opening -- the SWEEP, a free line across the keyboard carried by both hands in
+At T1 the chain is the capriccio's free opening -- the SWEEP, a free line across the keyboard carried by both hands in
 turn (`realizer.realize_sweep`), landing by a semitone into a running line over a STRUCK SUPPORT
 (`realizer.realize_support`) -- and the engine's own close, which the base spine appends (`final_cadence_request`).
 At T2 the Adagio goes on: its CHORDAL body across the related keys (`realizer.realize_chordal`, toccata.md S6h), and
@@ -64,7 +64,7 @@ class SectionalModel(CompositionModel):
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        """One key: every toccata section is in the tonic (toccata.md S2.2 rule 5)."""
+        """One key: every capriccio section is in the tonic (toccata.md S2.2 rule 5)."""
         return [tonic]
 
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:

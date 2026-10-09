@@ -1,13 +1,13 @@
 """Compose a TOCCATA WITH ITS FUGUE INSIDE, one work (docs/Tier3_Design/toccata.md S6o.1; his "Harpsichord, fugue
-inside", BWV 910-916): the `toccata_fugue` assembly (data/taxonomy/suites.yaml: the toccata, then a `fugue4` in its
-key), or another toccata suite (`--occasion`: `toccata_imitation_fugue` puts a slow imitative section between them,
-toccata_implement.md S4e; `toccata_arioso_fugue` makes the toccata's body an arioso, S4f), its movements joined in
+inside", BWV 910-916): the `capriccio_fugue` assembly (data/taxonomy/suites.yaml: the toccata, then a `fugue4` in its
+key), or another toccata suite (`--occasion`: `capriccio_imitation_fugue` puts a slow imitative section between them,
+toccata_implement.md S4e; `capriccio_arioso_fugue` makes the capriccio's body an arioso, S4f), its movements joined in
 order (`assembly.section_join`), checked whole and rendered.
 
-    .venv\\Scripts\\python.exe tools\\toccata_fugue.py --home-key Dm --seed 1002 --fugue-seed 1002 --out output\\t3
+    .venv\\Scripts\\python.exe tools\\capriccio_fugue.py --home-key Dm --seed 1002 --fugue-seed 1002 --out output\\t3
 
 The movements compose one after the other in this process (`assembly.suite_composer`), each at its suite seed (the
-fugue's is the toccata's plus the suite salt, or `--fugue-seed` outright), so a fugue the planner refuses fails the
+fugue's is the capriccio's plus the suite salt, or `--fugue-seed` outright), so a fugue the planner refuses fails the
 run, naming it -- no other seed is tried behind his back. Writes `<out>/toccata_fugue_<key>_<seed>.*` (`.note`,
 `.mid`, `.human.mid`, `.formation`, `.trace`, `.flac`), the movements' own runs under `<out>/_sections/`:
 - the `.note` and the `.mid`: the sections on one grid, the `.mid` with each section's tempo;
@@ -33,7 +33,7 @@ from driver import ComposeResult
 from publisher.render import render_flac
 
 _REPO: Path = Path(__file__).resolve().parents[1]
-_OCCASION: str = "toccata_fugue"           # the default suite; --occasion names another (S4e)
+_OCCASION: str = "capriccio_fugue"           # the default suite; --occasion names another (S4e)
 _CONSORT: str = "harpsichord4_hands"       # the suite's one consort (suites.yaml), read by the render
 _FUGUE: str = "fugue4"                     # the woven movements' genre (the fugues, S4e's slow imitative section)
 _METRE: str = "4/4"                        # both movements compose in 4/4 only
@@ -76,21 +76,21 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--home-key", required=True, help="the work's key, e.g. D or Dm")
-    parser.add_argument("--seed", type=int, required=True, help="the work's seed (the toccata's)")
+    parser.add_argument("--seed", type=int, required=True, help="the work's seed (the capriccio's)")
     parser.add_argument("--fugue-seed", type=int, default=None,
                         help="the fugue's seed outright (default: the suite's salted seed)")
     parser.add_argument("--fugue-consort", default=None,
                         help="the fugue's consort outright (default: the suite's one player); harpsichord4_woven "
                              "is four players on the one harpsichord, S6o.3")
-    parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): toccata_fugue, "
-                        "toccata_imitation_fugue (toccata_implement.md S4e), toccata_arioso_fugue (S4f) or "
-                        "toccata_work (S4g: one of Bach's chains drawn by the seed)")
+    parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): capriccio_fugue, "
+                        "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f) or "
+                        "capriccio_work (S4g: one of Bach's chains drawn by the seed)")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")
     args = parser.parse_args()
     # Every fugue4 movement is woven (the fugues, and the slow imitative section of toccata_implement.md S4e), so the
-    # fugue's consort names each one's; a toccata movement keeps the suite's. --fugue-seed names the LAST fugue's seed;
-    # an earlier fugue (toccata_work's two-fugue chains, S4g) takes its salted seed.
+    # fugue's consort names each one's; a capriccio movement keeps the suite's. --fugue-seed names the LAST fugue's seed;
+    # an earlier fugue (capriccio_work's two-fugue chains, S4g) takes its salted seed.
     genres: list[str] = _movement_genres(args.occasion, seed=args.seed)
     last: int = max(i for i, g in enumerate(genres) if g == _FUGUE)
     suite = compose_suite(occasion=args.occasion, home_key=args.home_key, seed=args.seed,
