@@ -20,7 +20,8 @@
 # them went every occasion whose legal_forms they exhausted (toccata, fantasia,
 # overture, rondeau, and the four ground occasions), since the resolver requires a
 # non-empty list. vm_migration.md S5.6 records what restores each. `toccata` is back
-# (2026-10-07) on a NEW `sectional` Form (toccata.md S6d), not the deleted one.
+# (2026-10-07) on a NEW `sectional` Form (toccata.md S6d), not the deleted one -- named `capriccio` since
+# 2026-10-09, our harpsichord genre's occasion (vocabulary.md: `toccata` is left to the organ's).
 #
 # Retired 2026-09-15 (operator ruling, finding #0375): the fifteen occasions whose preset the M010
 # roster cull deleted (ca21c0b0) and nothing rebuilt. A row with no preset only resolved to a
@@ -138,7 +139,7 @@ occasions:
   # The toccata (docs/Tier3_Design/toccata.md), restored 2026-10-07 on the NEW `sectional` Form (S6d) -- not the
   # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
   # landing and the first bars of the Adagio, then the engine's close.
-  toccata:   {group: free, default_form: sectional, legal_forms: [sectional]}
+  capriccio: {group: free, default_form: sectional, legal_forms: [sectional]}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named for its corpus,
   # scarlatti.db. The periodic Form with the measured binary key plan its preset names (`binary_plan:`).
   scarlatti: {group: free, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}

@@ -1,5 +1,5 @@
 """The sequence LINK rules: how Bach's sequences restate, vary and break their units
-(data/mined/toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
+(data/mined/manualiter_toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
 toccata_implement.md S4c items 2 and 5 -- item 9's reader, the capriccio's sequence body, was deleted 2026-10-09),
 loaded and checked. A slice's links sit beside its mined ideas (`links_path`).
 
@@ -17,9 +17,9 @@ import yaml
 from paired_ideas.paired_slices import slice_path
 
 _LINKS_FILE: str = "sequence_links.yaml"
-LINKS_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "mined" / "toccata" / _LINKS_FILE
+LINKS_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "mined" / "manualiter_toccata" / _LINKS_FILE
 _REGENERATE: str = (r"regenerate it: .venv\Scripts\python.exe tools\toccata_links.py --out "
-                    r"data\mined\toccata\sequence_links.yaml")
+                    r"data\mined\manualiter_toccata\sequence_links.yaml")
 POSITIONS: tuple[str, ...] = ("2", "3", "4+")
 EXACT: str = "exact"
 VARIED: str = "varied"

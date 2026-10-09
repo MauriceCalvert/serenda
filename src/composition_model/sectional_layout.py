@@ -73,7 +73,7 @@ class Layout:
 def _slice(brief: ResolvedBrief) -> str:
     assert brief.plan_models, (
         f"genre {brief.genre!r} names no `plan_models:`; the sectional Form draws its sections from a mined witness "
-        f"slice (e.g. toccata: data/mined/toccata/t1.yaml, t2.yaml)")
+        f"slice (e.g. manualiter_toccata: data/mined/manualiter_toccata/t1.yaml, t2.yaml)")
     return brief.plan_models
 
 

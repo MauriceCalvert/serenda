@@ -4,7 +4,8 @@ The capriccio fugue's subject + countersubject, composed the way the operator re
 ideas in one voice, the subject and then the countersubject, woven through the fugue thereafter. The design, the
 corpus facts it stands on and the prediction it was built against are `docs/Tier3_Design/toccata/toccata_subject.md`.
 
-It reads ONLY the mined rules `data/mined/toccata/fugue_ideas.yaml` (written by `tools/mine_toccata_ideas.py` from
+It reads ONLY the mined rules `data/mined/manualiter_toccata/fugue_ideas.yaml` (written by
+`tools/mine_toccata_ideas.py` from
 `canonical.db` through the toccata study tools), never a Bach piece (R10). It is additive: it touches no other package
 and the DCP subject library is untouched. Its single-line legality is the subject composers' own
 (`counterpoint.gesture_legal`), and its weighted draw theirs (`counterpoint.gesture_spin.weighted_key`).

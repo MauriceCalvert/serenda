@@ -7,13 +7,14 @@
 # engine's own close (an audition frame, not Bach's form: S6c.5).
 #
 # Every musical number is drawn per piece from the mined witness rows of the `plan_models` slice (in 4/4: the free
-# openings of BWV 910, 911 and 913, data/mined/toccata/t1.yaml, tools/mine_toccata_openings.py; the Adagio bodies of
-# 910, 911, 913, 915 and 916, t2.yaml, tools/mine_toccata_adagios.py), each row taken whole; nothing here tunes them.
-occasion:            toccata
+# openings of BWV 910, 911 and 913, data/mined/manualiter_toccata/t1.yaml, tools/mine_toccata_openings.py; the
+# Adagio bodies of 910, 911, 913, 915 and 916, t2.yaml, tools/mine_toccata_adagios.py), each row taken whole; nothing
+# here tunes them.
+occasion:            capriccio
 form:                sectional
-# The slice the sections draw their witness rows from (S6d.2, S6h.3): data/mined/toccata/t1.yaml -- the free
+# The slice the sections draw their witness rows from (S6d.2, S6h.3): data/mined/manualiter_toccata/t1.yaml -- the free
 # lines, the hand-overs and the Adagio openings -- and t2.yaml, the Adagio bodies.
-plan_models:         toccata
+plan_models:         manualiter_toccata
 # The sectional Form's idiom is the BODY's process (S6q.2): `chordal`, S6h-S6n's chain of short ideas, the fast
 # intricate counterpoint his ear approved (toccata_implement.md S4g, S4h.1). The `sequence` body -- ONE model carried
 # through a path of local keys (Bach's 910/2 b61-81) -- was retired on his ear (S4i: "the repetition only by

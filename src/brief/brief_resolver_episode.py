@@ -45,7 +45,7 @@ def resolve_episode_idiom(merged: dict) -> str:
 def resolve_restatement_variation(merged: dict) -> str:
     """The ``restatement_variation:`` slice (module docstring)."""
     return _named(merged=merged, key="restatement_variation",
-                  where="the slice of a data/mined/toccata/fugue_ideas.yaml-style restatement file")
+                  where="the slice of a data/mined/manualiter_toccata/fugue_ideas.yaml-style restatement file")
 
 
 def resolve_woven_idioms(merged: dict) -> WovenIdioms:

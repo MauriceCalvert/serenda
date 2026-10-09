@@ -12,7 +12,7 @@ import yaml
 from planner.opening_draw import draw_opening
 from planner.opening_witnesses import load_opening_witnesses, opening_witnesses_path
 
-_REAL: str = "toccata/t1.yaml"
+_REAL: str = "manualiter_toccata/t1.yaml"
 
 
 def _write(tmp_path: Path, mutate) -> Path:
@@ -29,7 +29,8 @@ def check_the_mined_witnesses_load() -> None:
     assert all(h.into in ("bass", "top") for h in w.handover), "an inner landing is measured, never drawn"
 
 
-@pytest.mark.parametrize("named", ["../toccata/t1.yaml", "toccata\\t1.yaml", "toccata//t1.yaml", "toccata/none.yaml"])
+@pytest.mark.parametrize("named", ["../manualiter_toccata/t1.yaml", "manualiter_toccata\\t1.yaml",
+                                   "manualiter_toccata//t1.yaml", "manualiter_toccata/none.yaml"])
 def check_a_bad_witness_path_is_refused(named: str) -> None:
     with pytest.raises(AssertionError):
         opening_witnesses_path(named=named, source="test")

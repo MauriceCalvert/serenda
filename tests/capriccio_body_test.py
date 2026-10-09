@@ -16,7 +16,7 @@ from planner.body_witnesses import BodyRow, load_body_witnesses
 from planner.cell_rows import CellRow, Line
 from planner.opening_witnesses import opening_witnesses_path
 
-_REAL: str = "toccata/t2.yaml"
+_REAL: str = "manualiter_toccata/t2.yaml"
 _BAR: Fraction = Fraction(1)
 
 

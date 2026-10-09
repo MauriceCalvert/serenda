@@ -100,7 +100,7 @@ def check_a_suite_of_chains_needs_the_works_seed() -> None:
         suite_plan.load_suite_plan("capriccio_work")
 
 
-def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch: pytest.MonkeyPatch) -> None:
+def check_the_capriccio_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch: pytest.MonkeyPatch) -> None:
     """toccata.md S6o.1: the capriccio, then its fugue, one consort; an explicit seed names a movement's draw outright
     (a fugue whose salted seed its planner refuses), the other keeps the salt; a seed list of the wrong length is
     refused before anything composes."""

@@ -323,9 +323,11 @@ are follower-transform values; the rest are voice-configuration presets.
   `capriccio_fast_arioso_fugue`, `capriccio_imitation_fugue`; `tools/capriccio_fugue.py`), modelled on Bach's
   manualiter toccatas BWV 910-916. Its body's sections, in Bach's order where it has several: the **fast section** (a
   short one in the home key, not a fugue: 911/1 b5-11, 913/1 b7-14), the **slow section** (the arioso), then the
-  fugue (`idiom: fast_arioso`, toccata.md S6s). The
-  corpus side keeps his title: the corpus form label and `occasion: toccata`, the slices `plan_models: toccata` and
-  `toccata_fugues` (`data/mined/toccata/`), the studies and miners (`tools/toccata_*_study.py`,
+  fugue (`idiom: fast_arioso`, toccata.md S6s). Its occasion is `capriccio` and the slice it reads
+  `plan_models: manualiter_toccata` (`data/mined/manualiter_toccata/`): renamed from `toccata` 2026-10-09 (his
+  *"rename both"*), so the organ genre takes `toccata` whole. The corpus side keeps his title: the corpus form
+  label, the labels the miners write inside the mined files (`toccata_openings`, `toccata_adagios`, `toccata_fugues`,
+  the last also the fugue's `restatement_variation`), the studies and miners (`tools/toccata_*_study.py`,
   `tools/mine_toccata_*.py`). The design records (`docs/Tier3_Design/toccata.md`, `toccata/`) keep their names and text
   as written.
 

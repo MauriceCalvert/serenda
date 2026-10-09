@@ -23,12 +23,12 @@ def _movement(tmp_path: Path, name: str, line: str) -> SimpleNamespace:
 
 
 def check_shared_line_kept(tmp_path: Path) -> None:
-    results = [_movement(tmp_path, "toccata", _ONE), _movement(tmp_path, "fugue", _ONE)]
+    results = [_movement(tmp_path, "capriccio", _ONE), _movement(tmp_path, "fugue", _ONE)]
     assert _formation(results, starts=[1, 28], last_bar=64) == _ONE
 
 
 def check_each_movement_named_with_its_bars(tmp_path: Path) -> None:
-    results = [_movement(tmp_path, "toccata", _ONE), _movement(tmp_path, "fugue", _WOVEN)]
+    results = [_movement(tmp_path, "capriccio", _ONE), _movement(tmp_path, "fugue", _WOVEN)]
     line = _formation(results, starts=[1, 28], last_bar=64)
     assert line == (f"formation: bars 1-27: {_ONE[len('formation: '):]}; "
                     f"bars 28-64: {_WOVEN[len('formation: '):]}")
@@ -36,6 +36,6 @@ def check_each_movement_named_with_its_bars(tmp_path: Path) -> None:
 
 
 def check_malformed_sidecar_refused(tmp_path: Path) -> None:
-    results = [_movement(tmp_path, "toccata", _ONE), _movement(tmp_path, "fugue", "tracks 0-3 harpsichord")]
+    results = [_movement(tmp_path, "capriccio", _ONE), _movement(tmp_path, "fugue", "tracks 0-3 harpsichord")]
     with pytest.raises(AssertionError, match="not a FORMATION sidecar"):
         _formation(results, starts=[1, 28], last_bar=64)

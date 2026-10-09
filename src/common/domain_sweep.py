@@ -1,7 +1,8 @@
 """The SWEEP's per-piece draw and plan (docs/Tier3_Design/toccata.md S6c.3, S6d): the free line a capriccio opens on,
 decided at plan time from the seed so the render stays deterministic (CLAUDE.md: no RNG through the engraved music).
 
-One draw is ONE witness row of the mined free lines (`data/mined/toccata/t1.yaml` `free_line`), taken whole, so the
+One draw is ONE witness row of the mined free lines (`data/mined/manualiter_toccata/t1.yaml` `free_line`), taken
+whole, so the
 gesture a piece plays is one Bach passage's measurements rather than a mixture of fields from several, plus ONE
 hand-over row (`handover`) for the landing. The span's length is the witness's own length: the per-piece length
 draw and the gesture draw are one decision.

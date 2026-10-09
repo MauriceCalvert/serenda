@@ -38,7 +38,7 @@ def _scale(line: Line) -> list[int]:
 
 
 def _cells() -> tuple[CellRow, ...]:
-    return load_body_witnesses(opening_witnesses_path(named="toccata/t2.yaml", source="test")).cells
+    return load_body_witnesses(opening_witnesses_path(named="manualiter_toccata/t2.yaml", source="test")).cells
 
 
 def check_a_trill_takes_the_note_that_falls_on_by_a_step() -> None:

@@ -2,9 +2,9 @@
 passages, the hand-overs into the next section and the Adagio openings, mined into a `data/mined/<slice>/` file by
 `tools/mine_toccata_openings.py`.
 
-A sectional genre names the SLICE its sections draw from with `plan_models:` (e.g. `toccata`), and the Form reads the
-slice's witness file under `data/mined/` (`toccata/t1.yaml`), so the measurements travel with the genre that reads
-them (`opening_witnesses_path` validates the path).
+A sectional genre names the SLICE its sections draw from with `plan_models:` (e.g. `manualiter_toccata`), and the
+Form reads the slice's witness file under `data/mined/` (`manualiter_toccata/t1.yaml`), so the measurements travel with
+the genre that reads them (`opening_witnesses_path` validates the path).
 
 Every row carries the METRE it was read in: a per-bar rate is a fact of its bar, so a draw takes only the rows of
 the piece's own metre (`planner.opening_draw`; toccata.md S6d.2, the critique's F1: 915 is in 3/2, 914 in 3/4).

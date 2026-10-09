@@ -6,8 +6,8 @@
 break monotony").
 
 With ``--out`` the pooled tally (the nine fugues' gaps plus the sequence sections) is written as the composer's rules,
-`data/mined/toccata/sequence_links.yaml` (`_mined`): read by `planner.link_variation` (R10: the composer reads this,
-never a Bach piece).
+`data/mined/manualiter_toccata/sequence_links.yaml` (`_mined`): read by `planner.link_rules` (R10: the composer reads
+this, never a Bach piece).
 
 Reuses toccata_filler (the Read of a movement: outer lines TOP/BOTTOM, idea spans, GGL `_ggl_line`) and
 toccata_seq_study.SECTIONS. Read-only on canonical.db.
@@ -459,7 +459,7 @@ def main() -> None:
     ap.add_argument("--chains", action="store_true")
     ap.add_argument("--mode", choices=("joint", "line"), default="joint")
     ap.add_argument("--octave-strict", action="store_true", help="an octave-displaced strike counts as changed")
-    ap.add_argument("--out", type=Path, default=None, help="write the pooled rules (data/mined/toccata/"
+    ap.add_argument("--out", type=Path, default=None, help="write the pooled rules (data/mined/manualiter_toccata/"
                     "sequence_links.yaml)")
     a = ap.parse_args()
     MODE = a.mode

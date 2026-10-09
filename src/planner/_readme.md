@@ -400,7 +400,7 @@ and the woven fugue's variation hooks (S4c):
   (docs/Tier3_Design/toccata/toccata_implement.md S4c items 2, 5 and 6; the capriccio's fugue alone, where its brief
   names a restatement slice; "" plans the walk as before).
 - `link_rules.py` — The sequence LINK rules: how Bach's sequences restate, vary and break their units
-  (data/mined/toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
+  (data/mined/manualiter_toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
   toccata_implement.md S4c items 2 and 5 -- item 9's reader, the capriccio's ...
 
 ## Outputs

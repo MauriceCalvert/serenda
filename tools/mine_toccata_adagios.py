@@ -1,7 +1,7 @@
 # lawcheck: M008 an analysis/reporting CLI -- a flat list of independent measurements written as one
 # artefact; cutting it at a statement count would scatter them away from the artefact they build.
 
-"""Mine T2's measurements of the toccata Adagios into data/mined/toccata/t2.yaml (toccata.md S6h, S6i).
+"""Mine T2's measurements of the toccata Adagios into data/mined/manualiter_toccata/t2.yaml (toccata.md S6h, S6i).
 
 Two families: the `adagio_body` rows below, and the `cells` VOCABULARY (`cell_rows`, S6i.3): every half bar of
 those rows' bodies whose top or bass line carries a figure, taken WHOLE -- the top's and the bass's onsets and
@@ -47,7 +47,7 @@ from toccata_t2_study import (Adagio, Cell, _sounding, adagios, bar_keys, bars, 
                                lone_movers, recit_bars, recitative, top_line)
 
 _REPO: Path = Path(__file__).resolve().parents[1]
-_OUT: Path = _REPO / "data" / "mined" / "toccata" / "t2.yaml"
+_OUT: Path = _REPO / "data" / "mined" / "manualiter_toccata" / "t2.yaml"
 _CHORDAL_MIN: int = 5           # an Adagio with this many CHORDAL bars is a chordal Adagio
 _DIATONIC: frozenset[str] = frozenset({"i", "III", "iv", "v", "bVI", "VII"})   # a minor home's diatonic keys
 _HOME: str = "i"                # every row's home is minor

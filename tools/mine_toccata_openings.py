@@ -1,7 +1,7 @@
 # lawcheck: M008 an analysis/reporting CLI -- a flat list of independent measurements written as one
 # artefact; cutting it at a statement count would scatter them away from the artefact they build.
 
-"""Mine T1's measurements of the toccata openings into data/mined/toccata/t1.yaml (toccata.md S6c.2 layer 1).
+"""Mine T1's measurements of the toccata openings into data/mined/manualiter_toccata/t1.yaml (toccata.md S6c.2 layer 1).
 
     .venv\\Scripts\\python.exe tools\\mine_toccata_openings.py [--db <canonical.db>] [--out <yaml>]
 
@@ -50,7 +50,7 @@ from toccata_t1_study import (_CHORD_MIN, _DB, _OPENING_BARS, _cut, _movement_ev
                               passages, runner_arch)
 
 _REPO: Path = Path(__file__).resolve().parents[1]
-_OUT: Path = _REPO / "data" / "mined" / "toccata" / "t1.yaml"
+_OUT: Path = _REPO / "data" / "mined" / "manualiter_toccata" / "t1.yaml"
 _SCALE_SHARE: float = 0.5      # a passage is a SCALE sweep when its stepwise bar-family share reaches this
 _DEGREE: tuple[str, ...] = ("1", "b2", "2", "b3", "3", "4", "#4", "5", "b6", "6", "b7", "7")
 _OCTAVE: int = 12

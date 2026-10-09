@@ -3,7 +3,8 @@
 
 """Mine the toccata fugues' ideas into the rules the toccata subject composer draws (src/paired_ideas).
 
-    .venv\\Scripts\\python.exe tools\\mine_toccata_ideas.py [--out data/mined/toccata/fugue_ideas.yaml] [--db ...]
+    .venv\\Scripts\\python.exe tools\\mine_toccata_ideas.py [--db ...]
+        [--out data/mined/manualiter_toccata/fugue_ideas.yaml]
 
 Every value is read off `canonical.db` through the study tools, never typed in (R10: study -> rules -> compose;
 the composer reads this file, never a Bach piece). Sources: the idea cuts of
@@ -161,7 +162,7 @@ def _variation(rows: list[tuple[Template, list]]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=Path("data/mined/toccata/fugue_ideas.yaml"))
+    parser.add_argument("--out", type=Path, default=Path("data/mined/manualiter_toccata/fugue_ideas.yaml"))
     parser.add_argument("--db", type=Path, default=_DB)
     args = parser.parse_args()
     assert args.db.is_file(), f"canonical.db not found at {args.db}; the DBs live in the main checkout's corpus/"

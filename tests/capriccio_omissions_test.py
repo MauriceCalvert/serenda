@@ -265,7 +265,7 @@ def check_a_one_key_development_leaves_the_expositions_dominant() -> None:
     assert any(development(s, frozenset()) == "v" for s in range(40))
 
 
-def check_the_imitation_idioms_toccata_body_is_the_tonic_and_the_approach() -> None:
+def check_the_imitation_idioms_capriccio_body_is_the_tonic_and_the_approach() -> None:
     assert tonic_area(home="Dm", start_bar=9) == (BodyArea(key="Dm", start_bar=9, bars=3),)
     assert tonic_area(home="Dm", start_bar=9)[-1].bars >= APPROACH_BARS + 1, "a tonic bar before the approach"
 
