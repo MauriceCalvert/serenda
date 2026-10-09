@@ -1699,6 +1699,91 @@ against E-natural, medium confidence; FLAW in his S4h.2 read), is in unmoved bar
 the close *"earned ... a real ending"*. Delivered: `d:\downloads\serenda\capriccio_fugue_C_1002_close\`,
 `capriccio_fugue_Dm_1000_close\` (beside S4h.2's `_finals`, the same works before it).
 
+## 4i. The sequence body's links change WHOLE (2026-10-09; his "the repetition only by transposition problem in the first half, where are the variations? the closes are fine")
+
+**His ear** on `capriccio_fugue_C_1002_close` and `_Dm_1000_close`: the closes fine (S4h.3); the first half's body
+(C b9-24, Dm b8-23, the `sequence` idiom: 910/2's sequential Adagio, S6q) still heard as one bar transposed.
+
+**The cause** (S4d's own, measured there and not built): a link has four parts and S4d's chains change only the top
+figure; the bass's 5-6-7-1 climb, the alto's tenths and the tenor's held fifth restate exactly every bar, and that
+V7 -> I engine is what the ear follows. Bach's 910/2 is itself near-exact (b61-66 one model in each key, every part;
+`tools/toccata_digest.py --bwv 910 --ordinal 2`), its one change the hands' exchange at b67 -- but the BREAKS the chains
+draw (`sequence_links.yaml`, 142 over the toccatas' sequences and the fugues' gaps) are mined over WHOLE units, every
+voice of an episode: a rhythm break or an ending into new material changes the whole unit, not one part of it.
+
+**The design** (`planner.sequence_link_variation`, `sequence_figure`, `sequence_plan`; the path, keys, joins, register
+and reach S6q's):
+- the chains draw each link's LAYOUT as well as its model (`plan_links`); the body starts on the base's first layout
+  and keeps the base's LAST group as its return (910/2's plain b80-82);
+- an ENDING (56 of the breaks) EXCHANGES THE HANDS -- the row's next layout, fresh: the figure to the bass, the climb on
+  top in thirds, the tenor silent (910/2 b67; 904/1 and 912/1 exchange every bar) -- where S4d turned the figure (a
+  row of one layout still turns it);
+- a RHYTHM break (35) thins the figure AND HOLDS THE ACCOMPANIMENT: each accompanying line strikes its half bar's first
+  sonority once and holds it (`held_line`), the dotted climb against held V7 and I;
+- VARIED (28) and EXCURSION (13) as S4d's. So about three breaks in four change the whole link.
+
+**Prediction** (capriccio_fugue C/1002 and Dm/1000, `--fugue-consort harpsichord4_woven`, master and after, at once):
+- the fugue movements byte-identical (the opening cell they read is untouched); the capriccio's opening byte-identical;
+  its approach and close moving only if the return's last link changed;
+- the body bars move heavily (about 60-90 % of their notes); the trace's chain line shows the layout changing every
+  2-4 links and held chains among them; no link restated more than twice running;
+- errors 0. **Hard stops:** a refusal (a held link the hands cannot hold), a fugue moving, a surprise.
+
+**Composed** (`output\s4i`, both pairs at once): errors 0, no refusal; the fugues byte-identical, the capriccio's opening,
+approach and close too; the body moved (C b10-22, 44 % of the movement's notes; Dm b10-21, 29 %: Dm's old body already
+held 910/2's exchanged group, and several drawn links fell on it). Chains: C `. . | [e]. [e]. | [e]h [e]h | [e]hv1
+[e]hv1 | [e]hv2 [e]hv2 | . . | xr | . . .`, Dm `. . . | [e]. [e]. | [e]xr [e]xr | [e]. [e]. | [e]h [e]h [e]h | . . . .`
+-- every chain's first link RESTATED. Measured by the ear's ruler (a bar the same rhythm and the same melodic
+direction in every part as the bar before, b9-24 / b8-23): C 5 -> 6 of 15 restated, longest run 3 -> 2; Dm 4 -> 5,
+2 -> 2. **The design missed half his rule.** S4d's chain is "a first link and a drawn run of exact links", `1 +
+exact_runs`, so EVERY chain restates its link at least once; Bach's second links are exact 51 times in 100 (`by_link`),
+and his ruling is *"a single repeat at the start is permissible occasionally. the next bar is a variation"*.
+**Completed:** a chain's first link is restated at those odds (`restated`), the run drawn only then
+(`check_a_link_is_restated_only_at_bachs_odds`). A second compose on this change, taken because the first confirmed
+every predicted move and showed the one rule the design had not carried, not a new fault.
+
+**Prediction, the completion** (after only; master's `before` stands): the restated bars fall to about half (C and Dm
+each 2-4 of 15), the chains mostly one link; the fugues, the opening, the approach and the close as the first compose;
+errors 0.
+
+**Composed** (`output\s4i\after2_*`, rendered): as predicted -- errors 0, the fugues byte-identical; restated bars C
+4 of 15 (longest run 2), Dm 2 of 15 (1); chains C `. . | [e]. [e]. | [e]v1 [e]v1 | . . . | h h h | . . . | r`, Dm
+`. . | [e]. | [e]h [e]h [e]h | . . | xr | . . | [e]. [e]. [e]. | . .`; the held links read as designed (C b18-20: the
+three lower parts in half notes under the thinned figure).
+
+**Bob** (blind, both): **the body is still heard as one engine.** C: *"bars 9-24 are a stuck record ... every bar is a
+dominant seventh that lands on beat 3 ... sixteen full cadences"* (the exchange heard only as "track 3 drops out");
+Dm: *"the toccata's middle turns like a wheel ... two bar-types laid out A-B-A-B-A"*. His BLOCKERs are the fugues'
+(C b48-49, Dm b29-31), byte-identical to master, inherited. **A verification failure of the design, after two
+composes: a hard stop.** Read off the notes: plain, exchanged and held are three TEXTURES of ONE harmonic process --
+a V7 -> I cadence into a new key every bar -- so the ear meets a small set of bar types cycling over the same cadence,
+whichever is drawn. That is the process S4d named as the deeper cause (*"a different link harmony (not every bar V7 ->
+I)"*, *"Bach's toccata halves restate 0 % of their bars because they are not one-bar sequences at all"*), and it is
+the sequence idiom's architecture -- 910/2's own process, near-exact for 18 bars -- not a surface the chains can vary:
+a structural wall (way_of_working, Hard stops). **Not landed** (branch `s/capriccio-variation`); the renders went to his
+ear (`d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_s4i\`) with the question his to answer: whether the
+`sequence` idiom stays a body at all (the `capriccio_fugue` suite and `capriccio_work`'s `sequence` chain draw it;
+the `arioso` and `chordal` bodies are the ones his ear approved), or the sequence's HARMONY is redesigned (two-bar
+links, 944/2's V-I over two bars; links that are not dominant-to-tonic; 916/1's restatement by key).
+
+**His word** (2026-10-09): *"retire sequence"*. **Built** (data only; S4i's chain code above not landed, S4d's kept):
+`capriccio_fugue`'s capriccio is `idiom: chordal` (the `fast` chain's movement, the body his ear approved on D/1004
+and D/1006); `capriccio_work` draws `arioso` or `fast` (the draw `choice(sorted(chains))` over two: of seeds 1000-1011
+only the four that drew `sequence` move -- 1003 and 1010 to `arioso`, 1005 and 1009 to `fast` -- every other keeps its
+chain); the genre's default idiom is `chordal` (`--idiom sequence` still composes 910/2's body; the code stays).
+`assembly_test` re-pinned (the capriccio's brief `idiom: chordal`, no restatement slice).
+
+**Prediction** (`capriccio_fugue` C/1002, Dm/1000 against `output\s4i\before_*`): the capriccio's body becomes the
+chordal chain of short ideas (S6n) from b9 / b8 -- no one-bar V7 -> I through the keys; by the ear's ruler at most 2
+of 15 bars restated; the approach and close move with it; the opening may move (the harmony is planned over the whole
+journey, S4h.1); the fugue byte-identical where the opening cell is (`head_from: opening`); errors 0, every chordal
+search complete. **Hard stops:** a refusal, a fugue moving while the opening cell holds, a surprise.
+
+**Composed: as predicted** (`output\s4i\chordal_*`, at once, rendered). Errors 0; no body bar restated (0 of 15 on
+both, from 5 and 4); the capriccio moved from b5 (C, 71 % of its notes) and b2 (Dm, 83 %), the opening with the
+journey; the fugues byte-identical. Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_chordal\`
+(he auditioned himself; no Bob). **His ear** (2026-10-09): *"both approved."*
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

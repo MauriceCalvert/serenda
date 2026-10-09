@@ -17,7 +17,10 @@ one process, ours a mosaic of one-bar cells. S6p.4 lists what a redesign must do
 **S6q BUILT 2026-10-08** (his *"1. yes"*): the body after the opening is ONE model, 910/2's sequential Adagio bar,
 carried by sequence through a path of local keys with the hands exchanged (`idiom: sequence`; `--idiom chordal` keeps
 the S6h-S6n body). Errors 0 on the four seeds; Bob, blind, no BLOCKER on Gm/1005 and C/1000, both hearing one idea
-carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2).
+carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2). **Retired as the default 2026-10-09**
+on his ear (`toccata/toccata_implement.md` S4i: the one-bar V7 -> I through the keys heard as transposition however
+its links vary): the genre's idiom is `chordal`, `capriccio_work` no longer draws the `sequence` chain;
+`--idiom sequence` still composes it.
 
 **2026-10-08, later: what that one process is, measured.** `toccata/toccata_fragments.md` records it (index:
 `toccata/_readme.md`): a fugue woven from two ideas that keep their rhythm and vary their pitches at the leaps,
@@ -3806,7 +3809,7 @@ three-part sequences (912/1, 913/2, 911/2) are the fast music's, and join the po
 
 **The layout** (`composition_model.sectional_layout`, `sectional_sequence`): the sectional Form's IDIOM names the
 body's process (`legality.yaml` `forms: sectional`, `legal_idioms: [chordal, sequence]`), and the toccata genre
-pins `idiom: sequence`; `--idiom chordal` composes S6h-S6n's body (6q.5 M0: the brief may not grow a field). Under it the body is ONE home area, the key journey the home key
+pins `idiom: sequence` (until 2026-10-09: `chordal` since, toccata_implement.md S4i); `--idiom chordal` composes S6h-S6n's body (6q.5 M0: the brief may not grow a field). Under it the body is ONE home area, the key journey the home key
 alone: the sequence IS the journey. Its length and the approach are the drawn `adagio_body` row's, as before. The
 body's bars before the approach are the LINKS: `n` = `chordal_end - body_start`, 10-20 on the five rows.
 

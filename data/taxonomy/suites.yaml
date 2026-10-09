@@ -58,12 +58,15 @@ suites:
   # transposition"): each line of the complex whole at Bach's odds, else varied at the leaps, its rhythm kept.
   # The same slice names, for the fugue, the toccata omissions (toccata_implement.md S4c): ranked variants, the
   # countersubjects LOCKED or NOT KEPT, entries paired in their key, episodes that modulate, varied laps, the walk's
-  # material varied, a sequence that returns; and, for the capriccio, its body's links varied and broken (item 9).
+  # material varied, a sequence that returns (the capriccio's sequence body, whose links item 9 varied, is retired).
   # `head_from: opening` hands the fugue the capriccio's opening cell, which its subject draw ranks against (item 8).
+  # The capriccio's body is the CHORDAL one (the fast intricate counterpoint, S6n; `capriccio_work`'s `fast` chain): the
+  # SEQUENCE body (910/2's one-bar V7 -> I through the keys) is retired on his ear (toccata_implement.md S4i: "the
+  # repetition only by transposition problem ... where are the variations?", then "retire sequence").
   capriccio_fugue:
     consort: harpsichord4_hands
     movements:
-      - {genre: capriccio, restatement_variation: toccata_fugues}
+      - {genre: capriccio, idiom: chordal}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_arioso_fugue (toccata_implement.md S4f, his "yes, do the arioso"): BWV 910's and 915's chain -- the free
   # run, a slow ARIOSO (the capriccio's body as ONE sigh through the chordal plan, its rhythm renewed every stretch,
@@ -75,19 +78,17 @@ suites:
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
   # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
-  # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; sequence: 910/2's sequential Adagio,
-  # S6q, its links varied, S4d; chordal: the fast intricate counterpoint, S6n), an approach and a close; then the fugue,
-  # ranking against the opening cell. The TWO-FUGUE chains (910, 911, 913) left the draw on his ear (S4g: *"the same
-  # thing twice"* -- a second whole capriccio and a second fugue of the same kind); they return with a second part of its
-  # own kind (a short free link into the slow body, a contrasting second fugue).
+  # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; chordal: the fast intricate
+  # counterpoint, S6n), an approach and a close; then the fugue, ranking against the opening cell. The TWO-FUGUE chains
+  # (910, 911, 913) left the draw on his ear (S4g: *"the same thing twice"* -- a second whole capriccio and a second
+  # fugue of the same kind); they return with a second part of its own kind (a short free link into the slow body, a
+  # contrasting second fugue). The `sequence` chain (910/2's sequential Adagio) left it on his ear too (S4i: the
+  # one-bar V7 -> I through the keys heard as transposition however its links vary; "retire sequence").
   capriccio_work:
     consort: harpsichord4_hands
     chains:
       arioso:                 # 910 b1-40 and fugue I; 915's adagio; 913's suspensions
         - {genre: capriccio, idiom: arioso}
-        - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-      sequence:               # 910/2's sequential Adagio into the fugue
-        - {genre: capriccio, idiom: sequence, restatement_variation: toccata_fugues}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
       fast:                   # 912, 914, 916: a fast section that is no fugue, then the fugue
         - {genre: capriccio, idiom: chordal}

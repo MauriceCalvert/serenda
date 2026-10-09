@@ -116,8 +116,10 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     # genre preset itself keeps the march (its own lane untouched).
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
     assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
-    # S4a V and S4c: the fugue's middle statements varied, and the capriccio body's links (item 9), in this suite only.
-    assert [b.get("restatement_variation") for b in briefs] == ["toccata_fugues", "toccata_fugues"]
+    # S4a V and S4c: the fugue's middle statements varied, in this suite only; the capriccio's body is the chordal one
+    # (S4i: the sequence body, whose links that slice varied, retired on his ear).
+    assert [b.get("restatement_variation") for b in briefs] == [None, "toccata_fugues"]
+    assert [b.get("idiom") for b in briefs] == ["chordal", None]
     for genre in ("fugue4", "capriccio"):
         assert "restatement_variation" not in yaml.safe_load((GENRES_DIR / f"{genre}.yaml").read_text(encoding="utf-8"))
     with pytest.raises(AssertionError, match="one entry a movement"):
