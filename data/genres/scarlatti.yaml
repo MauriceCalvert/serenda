@@ -1,0 +1,21 @@
+# The `scarlatti` genre (docs/Tier3_Design/scarlatti_genre.md; his words 2026-10-08: "create a sonata genre using
+# scarlatti data", "let's call the genre scarlatti"): a keyboard sonata in two halves, each written out once (R7:
+# A004 kept). Named for its CORPUS, scarlatti.db (DCML, K 1-100); composing never reads a named sonata (R10).
+# G1 (the form plan): the periodic Form with the measured binary key plan -- the medial key, where the first half
+# settles in it, where the second half regains home -- drawn from the `plan_models:` table below. G2 (phrases) and G3 (the
+# keyboard texture) are not built: the body renders through periodic's gait, a melody over a light bass.
+occasion:            scarlatti
+form:                periodic
+idiom:               chordal
+plan_models:         scarlatti_binary
+# 3/4 (9 of 69 sonatas; scarlatti_genre.md S2.1). The corpus's commonest metre, 3/8 (23), waits for G3: the periodic
+# gait's 3/8 bar holds two events and loops its motif (the checker's literal_repeat), and G3's texture replaces it.
+metre:               [3, 4]
+voice_count:         2
+harmonic_rhythm:     bar
+scope:               medium
+opening_octave:      4
+# The measured length, lower quartile to median (46 / 70 bars; S2.1). A BODY range: the final close appends.
+body_bars_range:     [46, 70]
+default_affect:      Freude
+consort:             harpsichord

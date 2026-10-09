@@ -56,6 +56,9 @@ exactly which tables the engine reads and why the others are deliberately not re
 ## Measurement
 
 - `features/` — per-voice and per-piece feature records.
+- `binary_journey.py` — the key journey inside two repeated halves, read from EXPERT local keys and the repeat
+  map (`tScoreChord`, `tScoreMeasure`; scarlatti_genre.md S2.6): the medial, the settle and regain fractions, and
+  the table `tools/mine_binary_plan.py` writes.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

@@ -189,6 +189,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   context and the admitted draw (prelude break plan B3; the pivot and no-repeat rules are the B3
   refit, applied in `harmonic_planner_clock.py`).
 - `progression_planner.py` — composed functional progressions.
+- `binary_plan.py`, `binary_plan_load.py` — the periodic Form's measured BINARY PLAN (scarlatti_genre.md S4 G1):
+  the loader validates `data/mined/<slice>/binary_plan.yaml`; the draw takes the medial (a key, or a half close at
+  home), the double bar, where the first half settles in the medial key and where the second regains home, each
+  from the measured sample truncated to what the form admits. `periodic.plan_spine` reads it when a genre names
+  its table as `plan_models:`, and its invariant re-derives the same pure plan.
 - `fixed_roots.py`, `phrase_close_fit.py` — the roots a body walk does not DRAW (`FixedRoot`: the
   final prep's V/V and V, a seam pivot, the gather's arc) and the one law binding them to the bars it
   does, over pitch-class root sets (`legal_after`, the final approach); and the phrase-close draw

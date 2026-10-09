@@ -1,6 +1,6 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
-Status: S0-S5 and S7 BUILT and on master; S8 studied and designed (`scarlatti_genre.md`, build waits on R7); S6 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
+Status: S0-S5 and S7 BUILT and on master; S8 studied and designed (`scarlatti_genre.md`; R7 decided 2026-10-09, A004 kept, G1-G3 open); S6 open (rulings §7). Branch `s/dcml-validate`. Opened 2026-10-08 on the
 operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
 unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
 of canonical.db"*, *"the idea is to create a sonata genre using scarlatti data"*, *"let's call the genre scarlatti"*,
@@ -212,7 +212,8 @@ by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, c
 `data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
 slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
 piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
-BLOCKER) and the toccata witnesses (the toccata lane's). The `preludes` slice family landed after, the same day, once
+BLOCKER) alone. The toccata witnesses landed in the toccata lane (`16b779d00`, toccata_implement.md S4h.1), and
+`_corpus/half_bar_clock.yaml` after them, once that lane's support-search fix let toccata Gm/1005 plan. The `preludes` slice family landed after, the same day, once
 the register frame's mode split refused a lone-outlier valley (`data/mined/_readme.md`). The Bach finals landed after, the same day: recitatives refused at the extractor and a reduced
 close whose voice is silent until its last downbeat refused at the draw (`cadence_retrieval._sounds_through`). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
 `close_shape.yaml` has no compose-time reader.
@@ -261,7 +262,9 @@ form (halves, key scheme, the correspondence of the two halves' endings), cadenc
 *Study done (2026-10-08), the design written:* `scarlatti_genre.md` -- 68 of 69 two repeated halves, A 40-54% of
 the length; major A closes in V (31/32), minor in v 13, ♭III 10, a half close on V of i 9 (the "i (13)" of §2.4
 settled); the end-aligned rhyme strong in 9, absent in 19 (a lower bound, an early sample); phrases of 4/3/2 bars
-commonest; HC 250 of 809 cadences. Its build stages G1-G4 wait on R7.
+commonest; HC 250 of 809 cadences. R7 decided 2026-10-09 (`scarlatti_genre.md` §5): A004 kept, the halves
+written out once; G1-G3 open, G4 (engraved repeats) after his ear on G1-G3. **G1 built 2026-10-09** (the
+measured binary plan on `periodic`; `scarlatti_genre.md` S4 G1 *As built*).
 
 ## 5. The re-mine map (from the 2026-10-08 dependency survey)
 
@@ -307,4 +310,5 @@ Following from R1, proceeding unless vetoed:
   and same-root neighbours that differ in bass (inversion) for that method only.
 - **R5 — new relations** `tMovementRepeat` and `tPhrase` in the entity model.
 
-Owed at S8: **R7** — lift A004 for genres whose form is repeated halves, with repeat barlines engraved.
+S8's **R7** — lift A004 for genres whose form is repeated halves, with repeat barlines engraved — was decided
+2026-10-09 without the lift: A004 kept, G4 built only after his ear (`scarlatti_genre.md` §5).

@@ -445,6 +445,7 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 | Value | Group | Default Form | Status |
 |---|---|---|---|
 | `prelude` | free | device_schedule | [live] |
+| `scarlatti` | free | periodic | [live] (the keyboard sonata in two halves, `scarlatti_genre.md`) |
 | `invention` | imitative | imitative | [live] |
 | `duetto` | imitative | imitative | [live] |
 | `canon` | imitative | canon | [live] |
@@ -487,7 +488,7 @@ set are data (`data/taxonomy/legality.yaml`).
 |---|---|---|
 | `imitative` | Subject / answer imitative grammar (inventions, fugues, the freely-composed duetto) | [live] |
 | `canon` | Strict imitation at a fixed distance / interval — the comes is *derived* from the dux, never composed (#0136) | [live] |
-| `periodic` | Antecedent / consequent periodic grammar (dances, aria) | [live] |
+| `periodic` | Antecedent / consequent periodic grammar (the dances; the `scarlatti` sonata, whose preset's `plan_models:` names a measured binary key plan, `planner/binary_plan.py`) | [live] |
 | `device_schedule` | Mined per-type device Markov schedule walked over the VM; owns its surface, so it admits no idiom (preludes, inventions) | [live] |
 | `prelude_arch` | The WTC 846 phase-bank arch — HEAD → SPIN → GATHER → PEDAL → terminal cadence, over the VM | [live] |
 | `canon_engine` | The general canon engine: one generator composed by a cell search, its images minted (`canon_engine.md`) | [live] |

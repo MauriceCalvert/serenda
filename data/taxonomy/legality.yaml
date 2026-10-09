@@ -138,6 +138,9 @@ occasions:
   # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
   # landing and the first bars of the Adagio, then the engine's close.
   toccata:   {group: free, default_form: sectional, legal_forms: [sectional]}
+  # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named for its corpus,
+  # scarlatti.db. The periodic Form with the measured binary key plan its preset names (`binary_plan:`).
+  scarlatti: {group: free, default_form: periodic, legal_forms: [periodic], default_idiom: chordal}
   # The `concerto` occasion (default_form: ritornello, preset: bwv1054) was removed with the
   # ritornello Form (rename_hygiene.md Phase 3, 2026-09-02). Its design survives in
   # bwv1054_genre.md / bwv1054_grammar.md; re-add it when that genre is rebuilt on a live Form.

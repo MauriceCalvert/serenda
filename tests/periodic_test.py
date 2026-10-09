@@ -65,7 +65,17 @@ def check_periodic_invariants_accept_binary_plan():
     figs = _full_coverage_figs(16, cads)
     validate_periodic_invariants(
         figurations=figs, cadences=cads, total_bars=16,
-        home_key="C", dominant_key="G",
+        home_key="C", medial_key="G", medial_bars=(7, 9),
+    )
+
+
+def check_periodic_invariants_accept_a_planned_medial_in_the_relative_major():
+    """A binary plan's medial in bIII of a minor home, at its own double bar (scarlatti_genre.md S4 G1)."""
+    cads = [_cad(13, "C"), _cad(30, "Am")]
+    figs = _full_coverage_figs(30, cads)
+    validate_periodic_invariants(
+        figurations=figs, cadences=cads, total_bars=30,
+        home_key="Am", medial_key="C", medial_bars=(13, 13),
     )
 
 
@@ -74,10 +84,10 @@ def check_periodic_invariants_reject_medial_not_in_dominant():
     half-close -- must be rejected."""
     cads = [_cad(8, "C"), _cad(16, "C")]
     figs = _full_coverage_figs(16, cads)
-    with pytest.raises(ValueError, match="tonicise the dominant"):
+    with pytest.raises(ValueError, match="planned medial key"):
         validate_periodic_invariants(
             figurations=figs, cadences=cads, total_bars=16,
-            home_key="C", dominant_key="G",
+            home_key="C", medial_key="G", medial_bars=(7, 9),
         )
 
 
@@ -86,10 +96,10 @@ def check_periodic_invariants_reject_asymmetric_halves():
     contract -- must be rejected."""
     cads = [_cad(4, "G"), _cad(16, "C")]
     figs = _full_coverage_figs(16, cads)
-    with pytest.raises(ValueError, match="not at the binary midpoint"):
+    with pytest.raises(ValueError, match="not at the planned double bar"):
         validate_periodic_invariants(
             figurations=figs, cadences=cads, total_bars=16,
-            home_key="C", dominant_key="G",
+            home_key="C", medial_key="G", medial_bars=(7, 9),
         )
 
 
@@ -100,7 +110,7 @@ def check_periodic_invariants_reject_single_cadence():
     with pytest.raises(ValueError, match="medial and a final"):
         validate_periodic_invariants(
             figurations=figs, cadences=cads, total_bars=16,
-            home_key="C", dominant_key="G",
+            home_key="C", medial_key="G", medial_bars=(7, 9),
         )
 
 

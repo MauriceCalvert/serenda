@@ -181,15 +181,17 @@ def validate_periodic_invariants(
     cadences: list[CadenceSpec],
     total_bars: int,
     home_key: str,
-    dominant_key: str,
+    medial_key: str,
+    medial_bars: tuple[int, int],
 ) -> None:
-    """The periodic (dance) model's invariant set (genre_pluralism.md S4,
+    """The periodic model's invariant set (genre_pluralism.md S4,
     design doc retired at 6d27e2b8):
     the figuration coverage set PLUS the binary-form contract -- two
-    symmetric halves divided by a structural MEDIAL cadence that tonicises
-    the dominant (I->V), and a final PAC back in the tonic (V->I). This is
-    what makes a dance a dance rather than a through-composed prelude, so
-    it is the invariant the figuration set lacks."""
+    halves divided by a structural MEDIAL cadence in the planned medial key
+    at the planned bar, and a final PAC back in the tonic. A dance's medial
+    tonicises the dominant within a bar of the midpoint; a measured binary
+    plan (planner.binary_plan) names its own key -- V, v, bIII, or home for
+    a half close -- and its own double bar (*medial_bars*, inclusive)."""
     validate_figuration_invariants(
         figurations=figurations, cadences=cadences, total_bars=total_bars,
     )
@@ -206,16 +208,15 @@ def validate_periodic_invariants(
             f"periodic final cadence must close in the tonic {home_key!r}, "
             f"got {final.local_key!r}"
         )
-    if medial.local_key != dominant_key:
+    if medial.local_key != medial_key:
         raise ValueError(
-            f"periodic medial cadence must tonicise the dominant "
-            f"{dominant_key!r} (the I->V half-close), got {medial.local_key!r}"
+            f"periodic medial cadence must sound in the planned medial key "
+            f"{medial_key!r}, got {medial.local_key!r}"
         )
-    midpoint: int = total_bars // 2
-    if abs(medial.bar - midpoint) > 1:
+    if not medial_bars[0] <= medial.bar <= medial_bars[1]:
         raise ValueError(
             f"periodic medial cadence at bar {medial.bar} is not at the "
-            f"binary midpoint {midpoint}: the two halves are not symmetric"
+            f"planned double bar {medial_bars}: the halves are not the plan's"
         )
 
 

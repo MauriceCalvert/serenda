@@ -51,6 +51,7 @@ from gait.gait_parts import gait_parts
 from gait.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.cadence_final_draw import FinalCadenceRequest
+from planner.binary_plan import plan_for_piece
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
@@ -84,6 +85,19 @@ def _binary_cadence(
         templates_path=templates_path, final=final,
         inversion_interval=inversion_interval, cadence_rng=cadence_rng,
     )
+
+
+def _medial_contract(
+    *, brief: ResolvedBrief, cadences: list[CadenceSpec], total_bars: int,
+) -> tuple[str, tuple[int, int]]:
+    """(the medial's key, the bars it may close on): a dance's dominant within a bar of the midpoint, or the binary
+    plan's own medial at its double bar -- re-derived by the same pure call the spine drew it with."""
+    if not brief.plan_models:
+        return dominant(brief.home_key), (total_bars // 2 - 1, total_bars // 2 + 1)  # lawcheck: L028 a bar count halved, then widened by one bar either side
+    final_bars: int = next(c.bars for c in cadences if c.slot == CADENCE_SLOT_FINAL)
+    plan = plan_for_piece(slice_name=brief.plan_models, home_key=brief.home_key, body_bars=total_bars - final_bars,
+                          piece_bars=total_bars, medial_span_max=max(_MEDIAL_CADENCE_SPANS), seed=brief.seed)
+    return plan.medial_key, (plan.double_bar, plan.double_bar)
 
 
 def _drone_pitch(
@@ -207,7 +221,8 @@ class PeriodicModel(CompositionModel):
             inversion_interval=inversion_interval, cadence_rng=cadence_rng,
             final=self.final_cadence_request(brief=brief, scoring=scoring))
         appended: list[CadenceSpec] = append_final_cadence(cadences=[final], body_bars=body_bars)
-        midpoint: int = piece_total_bars(body_bars=body_bars, cadences=appended) // 2
+        piece_bars: int = piece_total_bars(body_bars=body_bars, cadences=appended)
+        midpoint: int = piece_bars // 2
 
         # The key journey: tonic, tonicise the dominant only across the medial
         # cadence, then straight back to tonic -- the dominant region is the 2-bar
@@ -219,12 +234,21 @@ class PeriodicModel(CompositionModel):
             (midpoint - 1, dom_key),
             (midpoint + 1, home_key),
         ]
+        medial_bar, medial_key, medial_slot = midpoint, dom_key, CADENCE_SLOT_DOUBLE_BAR
+        # A genre naming a measured BINARY PLAN as its `plan_models:` (scarlatti_genre.md S4 G1) draws its medial (a key or a half close at
+        # home), its double bar and its key journey instead -- a real modulation in each half, not the dance's
+        # two-bar tonicisation at the midpoint. Every dance names none and is byte-identical.
+        if brief.plan_models:
+            plan = plan_for_piece(slice_name=brief.plan_models, home_key=home_key, body_bars=body_bars,
+                                  piece_bars=piece_bars, medial_span_max=max(_MEDIAL_CADENCE_SPANS), seed=brief.seed)
+            key_journey = list(plan.key_journey)
+            medial_bar, medial_key, medial_slot = plan.double_bar, plan.medial_key, plan.medial_slot
 
         # The medial is the binary DOUBLE-BAR slot, drawn as a LIGHT interior gesture (a comma
         # marking the I->V modulation, D017); the close is the FINAL slot, drawn as the genre's
         # final_family (authentic by default).
         cadences: list[CadenceSpec] = [_binary_cadence(
-            bar=midpoint, slot=CADENCE_SLOT_DOUBLE_BAR, local_key=dom_key, arc=arc,
+            bar=medial_bar, slot=medial_slot, local_key=medial_key, arc=arc,
             scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
             inversion_interval=inversion_interval, cadence_rng=cadence_rng, final=None), *appended]
         for c in cadences:
@@ -293,16 +317,20 @@ class PeriodicModel(CompositionModel):
                 # GAIT_PROGRESSION_CYCLES drawn per piece -- was the minuet's harmonic-variety
                 # lever; the walk varies by seed on its own AND varies within the piece, which
                 # a per-piece cycle never could. The endpoint contract is unchanged.
+                # The span's OWN key (the planner's contract, `plan_figuration_progression`): a binary plan's spans
+                # sound in the medial key, whose mode may differ (bIII of a minor home); a dance's dominant keeps
+                # the home mode, so its degree classes -- and every dance -- are unchanged.
                 progression=plan_figuration_progression(
-                    span_bars=fg.bars, cycle=cycle, rng=content_rng, key=brief.home_key,
+                    span_bars=fg.bars, cycle=cycle, rng=content_rng, key=fg.from_key,
                 ),
                 drone_pitch=drone_pitch,
             )
             for fg in figurations
         ]
+        medial_key, medial_bars = _medial_contract(brief=brief, cadences=cadences, total_bars=total_bars)
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,
-            home_key=brief.home_key, dominant_key=dominant(brief.home_key),
+            home_key=brief.home_key, medial_key=medial_key, medial_bars=medial_bars,
         )
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey,

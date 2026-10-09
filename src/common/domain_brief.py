@@ -235,7 +235,9 @@ class ResolvedBrief:
     # The slice a Form plans from, named by the genre YAML's `plan_models:` (M010: membership is
     # DATA, never a genre name in code): a solo line's rule files, `data/grammars/<slice>/` (the passage engine's
     # `frame.yaml` and `passages.yaml`); the sectional Form's mined witness rows, `data/mined/<slice>/t1.yaml`
-    # (docs/Tier3_Design/toccata.md S6d). The key keeps its name from the weave's model files, which left
+    # (docs/Tier3_Design/toccata.md S6d); the periodic Form's measured binary plan, `data/mined/<slice>/
+    # binary_plan.yaml` (planner.binary_plan, scarlatti_genre.md S4 G1) -- "" (every dance) keeps the dominant at
+    # the midpoint. The key keeps its name from the weave's model files, which left
     # with the weave (cello_prelude_passage.md S5.5).
     plan_models:            str = ""
     # Which LINE ENGINE plans and draws a solo line (`composition_model.solo_line_engines`: registry

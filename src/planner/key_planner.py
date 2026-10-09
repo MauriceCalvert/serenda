@@ -142,6 +142,11 @@ def _name_for(pc: int, minor: bool) -> str:
     return f"{name}m" if minor else name
 
 
+def key_above(*, key: str, interval: int, minor: bool) -> str:
+    """The key whose tonic lies *interval* semitones above *key*'s, in the mode *minor* names."""
+    return _name_for(pc=parse_key(key=key)[0] + interval, minor=minor)
+
+
 def is_major(key: str) -> bool:
     """True if the key is major."""
     return parse_key(key=key)[1] == "major"

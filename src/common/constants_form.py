@@ -144,6 +144,14 @@ SEED_EPISODE_VARIATION_SALT: int = 877  # the walked episodes' material, laps an
 SEED_ENTRY_PAIR_SALT: int = 881  # the middle entries paired in their key (planner.entry_pairs)
 SEED_LINK_VARIATION_SALT: int = 883  # the toccata body's links varied and broken (planner.sequence_link_variation)
 SEED_KEY_ARRIVAL_SALT: int = 887  # the arrivals moved back into the episode before them (planner.key_arrivals)
+
+# The interval classes above a home tonic, named as degrees: the binary plan's medial relations (scarlatti_genre.md
+# S2.6; mined by analysis.binary_journey, drawn by planner.binary_plan). Upper case a major key, all lower case minor.
+DEGREE_NAMES_BY_SEMITONE: tuple[str, ...] = (
+    "I", "bII", "II", "bIII", "III", "IV", "#IV", "V", "bVI", "VI", "bVII", "VII")
+# The medials of a first half that ends in its home key: on the dominant (a half close) or on the tonic.
+BINARY_MEDIAL_HALF: str = "half"
+BINARY_MEDIAL_HOME: str = "home"
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
                                  # genre's available mined metres (brief_resolver_metre). Distinct
                                  # from every other stream read against one seed, per the note above.
