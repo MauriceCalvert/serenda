@@ -5364,6 +5364,18 @@ nothing leads"*.
 - One read on one seed: logged, not acted on (CLAUDE.md). The arioso's next candidates, should a listener name them on
   more seeds: the carrier held over two stretches; the top's register path (S6w's zigzag).
 
+**D/1010's fugue b58 (work bar; fugue b17), measured and left to the fugue lane.** Bob named it a BLOCKER twice
+(*"parallel seconds ... a smear"*). The measure: two voices attacking together twice in a row, a second or seventh
+apart both times, moving the same way.
+- Bach's 19 four-voice WTC fugues: median 0 per 100 notes, 13 with none, at most 0.68 (BWV 862).
+- That fugue: 0.79. No precedent.
+
+The cause: the weave ranks an episode's lines by the checker's verdict (`checker.fault_cost`), which has no such kind.
+The canonical fix is a WARNING kind (a predicate on the rule above, registered in `PIECE_WARNING_KINDS`). It was
+drafted and NOT landed: a new kind re-ranks every woven genre, and the fugue lane's S4t (`f8bad0a07`) moved b58
+meanwhile, where Bob's fresh read grades it a FLAW. With no listener's BLOCKER left, it is a measured gap nobody
+hears, and that does not pay for the churn. It returns if a listener names it again.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
