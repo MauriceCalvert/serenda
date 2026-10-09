@@ -11,6 +11,9 @@ recipe); register fit is a deployment concern gated on the assembled surface.
 """
 from fractions import Fraction
 
+from checker.fault_cost import cost
+from checker.pair_scope import PAIR_DEFAULT
+from checker.piece_checker import check_piece
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex, home_order
 from weave.weave_gate import gate_faults
@@ -83,6 +86,17 @@ def _stmt_clean(cx: WeaveComplex, level: int, ficta_by_line: FictaByLine | None)
                          ficta_by_line=ficta_by_line)
     return not gate_faults(notes=to_notes(surface_sorted(placed), cx.key),
                            metre=cx.metre, compass=_UNBOUNDED)
+
+
+def stmt_warnings(cx: WeaveComplex, level: int) -> int:
+    """The WARNINGS the home-order statement at ``level`` carries, its lines against each other (every checker fault
+    not of an error kind, `checker.fault_cost.cost`), realised as `_stmt_clean` realises it: the rank a station orders
+    its screen-clean varied statements by, a cost and never a veto (toccata_implement.md S4s; operator ruling
+    2026-10-07)."""
+    placed = entry_notes(cx=certify_complex(cx), order=_home(cx), level=level, onset=Fraction(0), prov="c",
+                         ficta_by_line=None)
+    return cost(check_piece(notes=to_notes(surface_sorted(placed), cx.key), metre=cx.metre, voice_ranges=_UNBOUNDED,
+                            pairs=PAIR_DEFAULT))
 
 
 def transposition_levels(cx: WeaveComplex, lo: int = -3, hi: int = 4) -> tuple[int, ...]:

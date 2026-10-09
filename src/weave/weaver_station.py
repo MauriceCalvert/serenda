@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
-from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
+from weave.weave_entry import entry_notes, level_feasible, stmt_warnings, tonal_answer_ficta
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
@@ -113,18 +113,21 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
     (a statement stated whole is Bach's in 141 of 275 restatements). A variant sounds at the STATION's own level only:
     it is the planned statement re-pitched, and the level substitutes are the plain complex's. Variant *k*'s
     coordinates carry ``(VARIED_TAG, k)`` so the novelty rule tells them apart and the record names the one that
-    sounded (``weave_record_entry``). Only the best-ranked ``_VARIANTS_OFFERED`` variants that pass the complex's own
-    counterpoint screen at that level (``level_feasible``: its lines against each other, S4c remedy (a)) are offered:
-    a variant whose own lines clash yields no seat, and costs the search nothing."""
-    offered: int = 0
+    sounded (``weave_record_entry``). Of the variants that pass the complex's own counterpoint screen at that level
+    (``level_feasible``: its lines against each other, S4c remedy (a)), the ``_VARIANTS_OFFERED`` with the fewest
+    WARNINGS among their own lines are offered (``stmt_warnings``, then the rank: toccata_implement.md S4s): a variant
+    whose own lines clash yields no seat, and costs the search nothing."""
     want: int = level_for_key(cx.key, entry.local_key)
+    clean: list[tuple[int, WeaveComplex]] = []
     for k, variant in enumerate(entry.varied or ()):
         assert len(variant) == len(cx.lines), (
             f"bar {entry.bar}: {len(variant)} varied lines for a {len(cx.lines)}-line complex")
         varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant)))
-        if offered == _VARIANTS_OFFERED or not level_feasible(varied, want):
-            continue
-        offered += 1
+        if level_feasible(varied, want):
+            clean.append((k, varied))
+    # The screen-clean variants by the warnings their own lines carry (a cost, never a veto: toccata_implement.md S4s,
+    # Gm/1005 b60's exposed second), then by their rank (fewest notes moved).
+    for k, varied in sorted(clean, key=lambda kv: (stmt_warnings(kv[1], want), kv[0]))[:_VARIANTS_OFFERED]:
         yield from _statement(cx=varied, entry=entry, onset=onset, used=used, last=last, tag=(VARIED_TAG, k))
     yield from _statement(cx=cx, entry=entry, onset=onset, used=used, last=last, tag=())
 

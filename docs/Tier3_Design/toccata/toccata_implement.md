@@ -2296,7 +2296,34 @@ only other sounding part: Bach's 45 WTC fugues, median 0.00 per 100 notes, p90 0
 Gm/1005's fugue 0.26, both hits in its b26 (work b60, Bob's bar); D/1010's 0.00. Bach almost never writes it, and
 ours sits at his extreme, so Bob's BLOCKER stands. Its cause is the countersubject's head against the entry (Bob: *"the
 countersubject first clashes with the entry and then swallows its arrival"*), the class S4p treats. It is the fugue
-lane's, handed over with this measurement.
+lane's, handed over with this measurement. (No live fugue-lane session remained, so it was taken here: S4s.)
+
+## 4s. A varied statement chosen by the warnings its own lines carry (2026-10-10; Gm/1005 b60, S4r)
+
+**The cause** (the trace and the checker, Gm/1005's fugue b26 = work b60): the arrival's return statement is VARIED
+(S4b V; "24 variants" planned, the weave "sounded variant 2 of 18"). Its subject is in track 2 (D4 -> F4), its varied
+countersubject in track 0 (D4 -> E-flat4 -> F4): the checker files `exposed_second` (D#4 against D4, beat 3.5), then
+the two meet in a unison on the arrival. The station offers its variants in their plan rank, the fewest notes moved
+first, taking those that pass the complex's own screen (`level_feasible`, hard faults only). So a variant whose own
+lines carry WARNINGS wins over a clean one that moves a note more. Not the head (S4p's case: a countersubject's first
+note against the subject's first); this is mid-line, chosen by the variant rank.
+
+**Fix** (`weave_entry.stmt_warnings`, `weaver_station.statement_candidates`): of the screen-clean variants, the station
+offers the `_VARIANTS_OFFERED` with the FEWEST WARNINGS among their own lines (every checker fault not of an error kind,
+`fault_cost.cost`, realised as the screen realises it), then by rank. A cost in the rank, never a veto (his 2026-10-07
+ruling); the plain complex still follows. `weaver_station_variants_test` re-pinned to the new order.
+
+**Prediction** (four woven works at once against master: `capriccio_fugue` C/1002, Dm/1000; `capriccio_work` Gm/1005
+fugue seed 1005, D/1010 fugue seed 2000): every capriccio movement byte-identical; each fugue moves only from its first
+varied statement where a warning-lighter clean variant exists; Gm/1005 b60's exposed second gone; errors 0. **Hard
+stops:** a refusal, a new checker error, a surprise, Bob naming a BLOCKER in moved bars.
+
+**Composed: as predicted.** Every capriccio movement byte-identical. The fugues move only from a varied statement:
+C/1002 b22-24, 29 (36 of 667 note lines); Dm/1000 b22-25 (32 of 644); Gm/1005 b26-30 (94 of 773); D/1010 unchanged.
+Gm/1005 b26's `exposed_second` is gone; errors 0 on all four; whole-work warnings Gm 130 -> 127, C 90 -> 92, the
+others unchanged. **Bob** (blind, the Gm/1005 and C/1002 fugues): **no BLOCKER in either**. Gm b26 (work b60) is no
+longer named; in the moved bars he names FLAWs only (Gm: hollow downbeats b27-28, a circling part b29; C: hollow
+octaves b24, a unison rub b29). Released. Delivered `d:\downloads\serenda\capriccio_work_Gm_1005_s4s\`.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 

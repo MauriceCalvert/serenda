@@ -9,7 +9,7 @@ from itertools import islice
 
 from common.domain import EntrySpec
 from weave.weave_complex import example_a
-from weave.weave_entry import level_feasible
+from weave.weave_entry import level_feasible, stmt_warnings
 from weave.weave_line import relevelled
 from weave.weaver_key import level_for_key
 from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, statement_candidates
@@ -33,13 +33,16 @@ def _coords(entry: EntrySpec) -> list[tuple]:
 
 def check_only_the_best_ranked_screen_clean_variants_come_first_at_the_station_level_then_the_plain() -> None:
     want = level_for_key(_CX.key, _ENTRY.local_key)
-    clean = [k for k, v in enumerate(_VARIANTS)
-             if level_feasible(replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v))), want)]
+    complexes = {k: replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v)))
+                 for k, v in enumerate(_VARIANTS)}
+    clean = [k for k, c in complexes.items() if level_feasible(c, want)]
+    # Offered: the clean variants with the fewest warnings among their own lines, then by rank (S4s).
+    best = sorted(clean, key=lambda k: (stmt_warnings(complexes[k], want), k))[:_VARIANTS_OFFERED]
     coords = _coords(_ENTRY)
     tags = [c[-1] if VARIED_TAG in c else None for c in coords]
-    ranks = [t for t in tags if t is not None]
-    assert set(ranks) <= set(clean[:_VARIANTS_OFFERED]), "a screen-refused or a fifth clean variant was offered"
-    assert ranks == sorted(ranks) and all(c[1] == want for c in coords if VARIED_TAG in c)
+    ranks = list(dict.fromkeys(t for t in tags if t is not None))
+    assert set(ranks) <= set(best), "a screen-refused, a warning-heavier or a fifth clean variant was offered"
+    assert ranks == [k for k in best if k in ranks] and all(c[1] == want for c in coords if VARIED_TAG in c)
     first_plain = tags.index(None) if None in tags else len(tags)
     assert all(t is None for t in tags[first_plain:]), "no variant after a plain candidate"
     assert None in tags, "the plain complex follows the variants"
