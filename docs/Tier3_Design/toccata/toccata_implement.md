@@ -1843,6 +1843,64 @@ cleanly"*). Each names one BLOCKER in bars this change does not move (C b47, the
 chord, flagged in his earlier reads; Dm b22, the capriccio's parallel twelfths, byte-identical to the version his ear
 approved): inherited. Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_exposition\`.
 
+## 4k. The chordal body's held half bars, root-caused (2026-10-09; his "Yes, root-cause it")
+
+`planner.chordal_search.plan_chordal` holds a half bar's chord (`_hold`, `ChordalPlan.fallbacks`, traced "half bars
+held at strikes [...]") where the search dead-ends at a strike (S6i.4, S6l.5) or no head set plays the cell even alone
+(S6l.8). He ruled it the illegal fallback kind: find why those strikes have no passing choice and fix it at the cause.
+
+**Measured** (analysis only, no compose: the capriccio's plan through the driver's chain, `sectional_sections_test`'s
+`_plan`, the search instrumented at every strike where no choice passes; seeds 1000-1011 x C, Dm, G, Gm x `chordal`,
+`arioso`, `fast_arioso` = 144 plans, 143 finished -- arioso Gm/1001 searched past 25 minutes). **109 half bars held in
+57 plans** (chordal 35, arioso 28, fast_arioso 46). The earlier reading of Dm/1000's strike 15 ("choices existed, so it
+died on a hard check in `_price`") was WRONG: `chordal_why` counts head sets with no context (81, 70 playable), but in
+the search, after strike 14's lines, strike 15 has **no head set at all**; `_price` never runs. By cause, each hold read
+at its own dead strike:
+
+| cause | holds | what happens |
+|---|---|---|
+| TOP | 54 | the top's line at strike k-1 ended on a dissonance; at strike k no top head sounds its first note within a step of it |
+| COLLIDE | 25 | each part has heads, but a dissonant part's ONE resolving head is the strike's bass key (5,379 of the 9,620 refused combinations), another part's (3,043) or a held key (1,198) |
+| (moved) | 17 | the dead strike was held already, so the nearest earlier half bar was held instead (S6l.5); no dead event of its own |
+| REACH | 6 | sets existed; every one priced failed the hands inside the half bar |
+| PRE | 4 | no head set even alone (S6l.8) |
+| literal repeat | 3 | sets existed; every one priced repeated a span literally |
+
+The search also ran long where it dead-ended: arioso Gm/1001 searched 25+ minutes (5 holds), every other plan in
+seconds to a few minutes.
+
+**TOP and COLLIDE (79 of 109) look alike: a dissonance at strike k-1's end forces strike k's head.** Where a part's
+half bar ends on a dissonance, `chordal_suspend._resolves` offers strike k only the heads within a step of it (one or
+two). The top then plays strike k's CELL from that forced head, and where that line has a wrong note, leaves the range
+or ends on a dissonance strike k+1 cannot resolve in turn (`chordal_heads.options`), no top head is left (TOP); where
+the forced head is the strike's bass key or another forced part's, no combination is left (COLLIDE). Dm/1000 strike 15:
+every path the search tried reached strike 14's end on D5, a dissonance, and strike 15's cell from C5 or E-flat5 fails
+the top's filters. The mined cells do not shift the head: of the 628 rows of `manualiter_toccata/t2.yaml`, the 537
+whose top attacks at the strike all start with step 0, so the first sounded note IS the head.
+
+**Attempt (reverted): the promise reads the demand.** A part's half bar could end on a dissonance only where that part
+has a head at the next strike resolving it (its own `options` there, toward the dissonance, not the strike's bass),
+recursing through the following strikes' options, memoised; exact pruning (a choice it removes has no completion for
+that part). Prediction: holds 109 -> ~30. **Measured on the same 144 (refuted):** the plain holds went, but the
+recursion, read before the search by S6l.8's "no head set even alone", found whole runs of strikes unplayable alone --
+arioso C/1001 strikes 1-28, C/1003 1-9 -- and held them all: 237 pre-search holds where there had been 4. Where it did
+not cascade, the hold MOVED rather than went: Dm/1000 strike 15 -> strike 11, C/1000 the same. The pruning is exact,
+so this measures the ROLE plan, not the search: from strike 11 on, no top line through the planned cells reaches past
+strike 15 without a hold. Holding a later strike re-opens the earlier ones, so read back to front the cascade would
+shrink to one hold per break -- the same holds the search makes, moved earlier.
+
+**The wall** (way_of_working.md, Hard stops: one failed attempt, recorded, abandoned): the half bars' CELLS are fixed
+before the head search (`planner.idea_plan`, the chain of ideas S6n; `chordal_figure.playable_top` checks each cell
+alone, S6n.5), and the head search can leave a cell sequence the top cannot chain only by holding a half bar. A cure
+removes holds only if the cell itself can yield at the dead strike: the ideas' cells chosen WITH the top's chain
+(a cell a choice of the search, or the idea plan reading where its tops can connect). That re-designs the S6n idea
+plan's authority over the body, the operator's call (S6 item 7). Not done here; the hold stays as before, traced.
+
+Out of scope, noticed in the sweep: G/1006 refuses in all three idioms before the chordal body -- the OPENING's
+support (`support_inner_search`, BWV 910/1 at G): "no inner parts (1, 2) around homes (68, 60) pass the HARD checks
+past strike 3 of 6 (214 head sets tried)". A refusal of another search, not a hold.
+
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
@@ -1908,6 +1966,9 @@ approved): inherited. Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm
    - (d) an off-beat subject start: a new frame and a resweep, the real cure for the exposition's chords;
    - (e) none: keep the WTC complex and rank its draw (E1).
 6. **B1:** whether a varied subject entry is wanted, once B0 shows where Bach's variation lives.
+7. **The chordal body's holds (S4k):** 109 half bars held in 57 of 144 plans, at a wall -- the cells are fixed before
+   the head search. Whether the idea plan's cells may yield to the top's chain (a cell a choice of the search), or the
+   held chord stays the traced exit.
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for
