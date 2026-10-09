@@ -458,3 +458,16 @@ def check_the_walker_and_the_top_falling_together_in_sevenths_costs_in_the_arios
     assert parallel_seconds(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "no walker, no joint move"
     assert parallel_seconds(replace(r, vary_from=None), k=0, step=Step(heads=(72, 64, 55), walker=1)) == 0, (
         "outside the arioso nothing changes")
+
+
+def check_an_inner_part_holds_its_common_tone_over_the_bars_second_strike_in_the_arioso() -> None:
+    """S6x: E4 in the alto at both strikes of a bar over C E G is one note, never struck again; the top is struck."""
+    r = replace(_req(cells=(_HELD, _HELD), slots=(_I, _I2)), vary_from=Fraction(0))
+    steps = [Step(heads=(72, 64, 55)), Step(heads=(72, 64, 52))]
+    assert part_line(r, steps, i=1) == [(Fraction(0), Fraction(1), 64)], "the alto's E4 held through the bar"
+    assert part_line(r, steps, i=2) == [(Fraction(0), _H, 55), (_H, _H, 52)], "the tenor moves: struck"
+    assert len(part_line(r, steps, i=0)) == 2, "the top is struck at every strike"
+    assert part_line(replace(r, vary_from=None), steps, i=1) == [(Fraction(0), _H, 64), (_H, _H, 64)], (
+        "outside the arioso nothing changes")
+    assert part_line(replace(r, seams=frozenset({_H})), steps, i=1) == [(Fraction(0), _H, 64), (_H, _H, 64)], (
+        "never across a span's seam (R016)")

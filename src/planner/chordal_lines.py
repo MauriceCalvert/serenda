@@ -6,6 +6,8 @@ half bar's cell and the heads chosen so far (`planner.chordal_heads.Step`).
   (`planner.chordal_figure`); the WALKER (`Step.walker`, either inner part or none) plays the cell's inner line from
   its head, by its exact intervals (S6j.5); the other inner part holds; the bass is its planned line
   (`planner.chordal_bass`). In a DETACHED cell (S6k.6) every upper part's note is cut to the cell's value, then silent.
+- **A common tone held** (the arioso, toccata.md S6x): inside the bar, an inner part whose note at the half bar's second
+  strike is the one it already sounds holds it over the strike, one note, rather than striking it again.
 - **A suspension** re-strikes the part's previous note on the beat before the strike where that note is longer (the
   PREPARATION: 916's re-prepared syncope, so the tied note is a half at most, L006), extends it one beat over the strike
   -- tied, across the bar line where the strike is a downbeat -- and the resolution sounds out the half bar.
@@ -50,6 +52,17 @@ def strike_notes(r: ChordalRequest, *, k: int, i: int, step: Step) -> Notes:
     return notes if cut is None else [(o, min(d, cut), m) for o, d, m in notes]
 
 
+def _holds_over(r: ChordalRequest, line: Notes, notes: Notes, *, k: int, i: int) -> bool:
+    """Whether inner part *i* HOLDS its note over strike *k* rather than strike it again (toccata.md S6x): in the
+    arioso (from `vary_from`), at a strike inside the bar (the half bar's second, never across a bar line or a span's
+    seam), where the part's first note there is the pitch it sounds up to the strike. Bach's ariosos strike 2.6-3.2 parts
+    at a half bar's start, ours struck every part every time (3.8-4.0): an inner part re-struck its common tone."""
+    s = r.strikes[k]
+    return (i != TOP and r.vary_from is not None and s.onset >= r.vary_from and s.onset % r.bar != 0
+            and s.onset not in r.seams and bool(line) and bool(notes) and line[-1][2] == notes[0][2]
+            and line[-1][0] + line[-1][1] == s.onset and notes[0][0] == s.onset)
+
+
 def part_line(r: ChordalRequest, steps: list[Step], *, i: int) -> Notes:
     """Part *i*'s notes over the strikes *steps* covers (module docstring)."""
     line: Notes = []
@@ -57,7 +70,12 @@ def part_line(r: ChordalRequest, steps: list[Step], *, i: int) -> Notes:
         if i in step.held:
             _suspend(r, line, k=k, i=i, step=step)
             continue
-        line += strike_notes(r, k=k, i=i, step=step)
+        notes = strike_notes(r, k=k, i=i, step=step)
+        if _holds_over(r, line, notes, k=k, i=i):
+            on, d, m = line[-1]
+            line[-1] = (on, d + notes[0][1], m)
+            notes = notes[1:]
+        line += notes
     return line
 
 

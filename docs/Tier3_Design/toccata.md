@@ -5004,6 +5004,74 @@ bars 10-24 sit in the F4-E5 band"*. Each bar's highest note over the slow sectio
   fix causes recurring across seeds), and the zigzag is a measured gap no listener has named. Recorded as the arioso's
   next candidate, should his ear name it.
 
+## 6x. The arioso's strikes: a common tone held, not struck again (2026-10-09)
+
+**The listener's words, across seeds:**
+- Bob, S6u, Gm/1005: *"all four parts are stamped bar after bar from one rhythmic template"*;
+- Bob, S6t and S6u, D/1010: *"three lower parts striking in half notes"*;
+- Bob, S6v, D/1010: *"the two middle parts sit there holding chord notes"*.
+
+**The study** (`output\s6x\before`, master `801d383fc`; at each half-bar strike, how many parts attack, and how many
+re-strike the pitch they sounded just before):
+
+| span | parts attacking a strike | re-struck pitch |
+|---|---|---|
+| 910/1 b19-40 | 2.79 | 0.20 |
+| 913/1 b15-32 | 2.56 | 0.23 |
+| 916/2 b1-21 | 2.67 | 0.04 |
+| 911/1 b12-29 | 3.19 | 0.03 |
+| ours D/1010 b15-37 | **3.98** | 0.13 |
+| ours Gm/1005 b15-30 | **4.00** | 0.20 |
+| ours C/1000 b8-23 | **3.81** | 0.16 |
+| ours Dm/1002 b9-24 | **3.84** | 0.16 |
+
+**What separates ours from Bach's, on every seed:** Bach's parts sit out about one strike in three or four. They hold,
+tie or move off the strike. Ours strike every part at every half bar (S4f's *"the arioso keeps the half-bar strike"*).
+- Of our attacks at a strike, 13-20% strike AGAIN the pitch the part already sounds: a common tone, which Bach would
+  hold over (910/1 a2 b35, B4 for a whole bar; a3 b33 E4/2).
+- Two other readings were measured and do NOT separate: the top's floor (Bach's 913/1 dips to 57, under its own bass)
+  and the inner part under the bass (D 4, C 1, Dm 1, Gm 0 strong beats in the arioso; Bach's actuators are not voices
+  to compare).
+
+**The change** (`planner.chordal_lines`; the arioso only, from `vary_from`):
+- Inside the bar, an inner part whose note at the half bar's second strike is the pitch it already sounds HOLDS it over
+  the strike: one note, never struck again.
+- Never across a bar line (Bach re-strikes too: 3-23%) and never across a span's seam (R016).
+- The top and the bass strike as before. The walker, S6v's, still walks, so one inner part holds where the other moves:
+  Bach's texture. The held note is a multiple of the grid (a whole note at most, as the opening's support holds).
+
+**Prediction** (`output\s6x\after`, the four at once):
+- **Parts attacking a strike:** down from 3.8-4.0 to 3.4-3.7 on every seed (about half the re-strikes fall inside a bar).
+- **Moves:** from each arioso's first held common tone on. The prices see the held note (a key held is not struck by
+  another part, `chordal_keys`), so heads may re-rank after it. Before the arioso, and the fugues, byte-identical; the
+  harmony identical.
+- Held half bars within one; errors 0. The accompaniment's attacks a beat may dip a little (fewer re-strikes): about
+  0.62-0.70.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER in the arioso.
+
+**Composed** (`output\s6x\after`): errors 0. The harmony is identical; held half bars are unchanged on all four.
+
+| | notes moved | parts attacking a strike | re-struck pitch | accompaniment a beat a part |
+|---|---|---|---|---|
+| D/1010 | 21 of 793 (b18-36) | 3.98 -> 3.83 | 0.13 -> 0.09 | 0.68 |
+| Gm/1005 | 21 of 712 (b20-30) | 4.00 -> 3.78 | 0.20 -> 0.16 | 0.70 |
+| C/1000 | 12 of 582 (b13-22) | 3.81 -> 3.69 | 0.16 -> 0.13 | 0.67 |
+| Dm/1002 | 30 of 502 (b9-18) | 3.84 -> 3.53 | 0.16 -> 0.09 | 0.69 |
+
+- **As predicted:**
+  - only the held common tones moved: no head re-ranked, nothing before the arioso moved, the fugues are untouched;
+  - every seed strikes fewer parts.
+- **Missed by a little, understood:** D 3.83 and Gm 3.78 against 3.4-3.7. Fewer of the re-strikes fall inside the bar
+  than the estimate's half: the rest sit at the bar line, where Bach re-strikes too. The gap to Bach's 2.6-3.2 that is
+  left is the half-bar strike itself (S4f's wall): Bach's parts also enter off the strike, where ours always strike.
+
+**Bob, blind (Gm/1005, the work he called "stamped"): no BLOCKER,** the fugue included. *"Stamped bar after bar"* is
+gone from his read. In the arioso he names a FLAW: the top *"rocks between two notes"* at b18, 22 and 28 (the quarter
+appoggiatura twice over one chord, at another pitch than S6u's literal return). That is one seed's FLAW: logged and
+left (CLAUDE.md). Delivered:
+- `d:\downloads\serenda\capriccio_work_D_1010_s6x\`
+- `d:\downloads\serenda\capriccio_work_Gm_1005_s6x\`
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
