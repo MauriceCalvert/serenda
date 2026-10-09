@@ -20,6 +20,8 @@ and 4, S6k.1; R1's reading of 910/1 b19-40: "no theme is imitated ... sigh figur
 - **The ornaments** (`planner.ornament_devices`). A stretch is ORNAMENTED at `ORNAMENTED_SHARE`, the bars of Bach's
   chordal ariosos carrying a 32nd figure (`tools/toccata_arioso_study.py`: 30 of 61, 910/1, 913/1 and 916/2): every
   half bar's sigh, in its carrier, takes its trill or turn where one applies.
+- **The accompaniment** (`planner.arioso_accompaniment`, toccata.md S6v): where the sigh's own inner line is none an
+  inner part plays, each stretch's half bars carry an inner line drawn from Bach's, which the walker plays.
 - **One idea when a half bar cannot play.** A half bar's alternates are its own cell unornamented, then the sigh plain
   at the eighth in its carrier (`composition_model.sectional_arioso`): never another cell; the held chord stays the
   last resort.
@@ -29,10 +31,11 @@ A pure function of the draw (A005).
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from planner.cell_rows import CellRow
+from planner.arioso_accompaniment import accompaniments
+from planner.cell_rows import CellRow, Line
 from planner.idea_plan import Idea, Role
 from planner.ornament_devices import ornamented
 from planner.rhythm_devices import BROADENED, DEVICES, PLAIN, apply
@@ -56,6 +59,7 @@ class Stretch:
     carrier: str                            # TOP or BASS: the part the sigh sounds in
     ornamented: bool
     rate: str = EIGHTH                      # `planner.sigh_rates.RATES`: the sigh's speed in this stretch
+    inner: Line | None = None               # the drawn accompaniment, where the sigh's own inner line does not play
 
 
 def sighs(cells: tuple[CellRow, ...]) -> tuple[CellRow, ...]:
@@ -117,13 +121,15 @@ def plan_arioso(*, cells: tuple[CellRow, ...], start: int, bars: int, area_start
                                          pool=(sigh,)), carrier=(TOP, BASS)[len(out) % 2],  # lawcheck: L028 in turn
                                ornamented=rng.random() < ORNAMENTED_SHARE, rate=rate))
             at += n
-    return tuple(out)
+    inner = accompaniments(sigh, cells=cells, stretches=len(out), seed=seed)
+    return tuple(replace(s, inner=line) for s, line in zip(out, inner))
 
 
 def _half_bar(s: Stretch, *, last: bool) -> Role:
     """One half bar of stretch *s*: the sigh in its carrier at its rate, under the device at the eighth, ornamented
     where the stretch is."""
     plain: CellRow = carried(s.idea.cell, s.carrier)
+    plain = plain if s.inner is None else replace(plain, inner=s.inner)
     kind: str = "cell" if s.carrier == TOP else "answer"
     device: str = s.idea.device if s.idea.device != BROADENED or last else PLAIN
     rated = at_rate(plain, s.rate, part=s.carrier)

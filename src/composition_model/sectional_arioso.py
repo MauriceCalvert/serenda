@@ -102,7 +102,9 @@ def arioso_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[Chordal
                       for j, r in enumerate(arioso_roles((s,)))])
     tracer.trace_decision("L2s arioso stretches: " + "; ".join(
         f"b{s.idea.start_bar}+{s.idea.bars} {s.carrier}{'' if s.carrier == d.carrier else ' (drawn bass)'} "
-        f"{s.rate} {s.idea.device}{' ornamented' if s.ornamented else ''}" for s, d in zip(stretches, drawn)))
+        f"{s.rate} {s.idea.device}{' ornamented' if s.ornamented else ''}"
+        f"{'' if s.inner is None else f' inner {[str(o) for o in s.inner.onsets]} {list(s.inner.steps)}'}"
+        for s, d in zip(stretches, drawn)))
     return tuple(s.idea for s in stretches), tuple(roles)
 
 

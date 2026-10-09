@@ -3,6 +3,7 @@ of one sigh (planner.arioso_plan) and its struck entry (planner.arioso_struck), 
 reject."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from common.constants_duration import VALID_DURATIONS
 from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalPlan, ChordalStrike
+from planner.arioso_accompaniment import accompaniments, plays, pool
 from planner.arioso_plan import ARIOSO, BASS, TOP, arioso_roles, carried, plan_arioso, sighs
 from planner.arioso_struck import struck_arrivals
 from planner.body_witnesses import load_body_witnesses
@@ -127,6 +129,7 @@ def check_every_half_bar_plays_the_sigh_in_its_carrier_never_fragmented() -> Non
     k = 0
     for s in stretches:
         plain = carried(s.idea.cell, s.carrier)
+        plain = plain if s.inner is None else replace(plain, inner=s.inner)
         for j in range(2 * s.idea.bars):
             role = half_bars[k]
             assert role.alternates[-1] == plain and len(role.alternates) <= 2
@@ -187,6 +190,24 @@ def check_the_sixteenths_are_read_for_an_augmented_second_where_asked() -> None:
     third = Line((_F(0), _F(1, 16), _F(1, 8)), (0, -4, 4))
     assert clean(line=third, onset=_F(0), slot=v, quick=_F(1, 16), by_step=True)
     assert not clean(line=third, onset=_F(0), slot=v, quick=_F(1, 16))
+
+
+def check_an_inner_line_plays_only_where_every_move_is_a_third_or_less() -> None:
+    assert plays(Line((_F(0), _F(1, 4)), (0, 0)))                        # the re-strike at the beat (Bach's commonest)
+    assert plays(Line((_F(0), _F(1, 4)), (0, -2)))                       # a step down there
+    assert not plays(Line((_F(0), _F(1, 16), _F(1, 8)), (0, 9, -11)))    # 911/1's sigh's: a sixth, then a seventh
+    assert not plays(Line((_F(0),), (0,)))                               # held: no move after the strike
+    lines = pool(_cells(), speed=_F(1, 8))
+    assert len(lines) >= 2 and all(plays(line) for line, _n in lines)
+
+
+def check_the_accompaniment_is_drawn_only_where_the_sighs_inner_line_does_not_play() -> None:
+    walking = CellRow(top=_FALLING, bass=_EMPTY, inner=Line((_F(0), _F(1, 4)), (0, -3)), count=1, works=("t",))
+    assert accompaniments(walking, cells=_cells(), stretches=6, seed=1) == (None,) * 6
+    leaping = replace(walking, inner=Line((_F(0), _F(1, 16), _F(1, 8)), (0, 9, -11)))
+    drawn = accompaniments(leaping, cells=_cells(), stretches=12, seed=1)
+    assert all(line is not None and plays(line) for line in drawn)
+    assert all(a != b for a, b in zip(drawn, drawn[1:])), "never the stretch before's"
 
 
 def check_an_arioso_without_a_sigh_is_refused() -> None:

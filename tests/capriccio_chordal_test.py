@@ -12,8 +12,8 @@ import pytest
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
 from planner.chordal_bass import plan_bass
-from planner.chordal_cost import (_between_lines, _doubling, _hollow, _joins, _outer_parallels, _returns, _tritone_held,
-                                  _turn)
+from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
+from planner.chordal_cost_arioso import parallel_seconds, returns as _returns
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
@@ -446,3 +446,15 @@ def check_the_bass_ranks_its_figures_literal_return_last_in_the_arioso() -> None
     assert [s.bass for s in plan_bass(**plan, vary_from=0)[0]] == [48, 36], "the return ranks last: C2 G1"
     held = dict(plan, roles=(Role(_HELD, "cell"), Role(_HELD, "cell")))
     assert [s.bass for s in plan_bass(**held, vary_from=0)[0]] == [48, 48], "a struck root is no figure: held as it lies"
+
+
+def check_the_walker_and_the_top_falling_together_in_sevenths_costs_in_the_arioso() -> None:
+    """Bob's BLOCKER on C/1000 b11 (S6v): the quarter appoggiatura D5-C5 over a walker E4-D4, a seventh into a seventh."""
+    walking = CellRow(top=Line((Fraction(0), _Q), (2, -2)), bass=_NONE, inner=Line((Fraction(0), _Q), (0, -2)),
+                      count=1, works=("W",))
+    r = replace(_req(cells=(walking, walking), slots=(_I, _I2)), vary_from=Fraction(0))
+    assert parallel_seconds(r, k=0, step=Step(heads=(72, 64, 55), walker=1)) == 1, "D5/E4 to C5/D4"
+    assert parallel_seconds(r, k=0, step=Step(heads=(72, 67, 55), walker=1)) == 0, "D5/G4 to C5/F4: fifths, not sevenths"
+    assert parallel_seconds(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "no walker, no joint move"
+    assert parallel_seconds(replace(r, vary_from=None), k=0, step=Step(heads=(72, 64, 55), walker=1)) == 0, (
+        "outside the arioso nothing changes")

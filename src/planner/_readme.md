@@ -336,6 +336,8 @@ and the woven fugue's variation hooks (S4c):
 - `arioso_plan.py` — The ARIOSO's plan (docs/Tier3_Design/toccata/toccata_implement.md S4f; the operator, 2026-10-08:
   *"yes, do the arioso"*): ONE SIGH carried through the whole body and passed between the top and the bass, its rhythm
   renewed every stretch, ornamented in 32nds at ...
+- `arioso_accompaniment.py` — The arioso's ACCOMPANIMENT (docs/Tier3_Design/toccata.md S6v): the inner line one inner
+  part walks under the sigh, drawn from Bach's where the sigh's own inner line is none an inner part plays.
 - `arioso_struck.py` — The ARIOSO's STRUCK ARRIVALS (docs/Tier3_Design/toccata/toccata_implement.md S4f item 5; the
   operator, 2026-10-08: *"i hear no struck chords"*).
 - `body_draw.py` — The Adagio body's per-piece draw (docs/Tier3_Design/toccata.md S6h.2): which of Bach's chordal
@@ -350,6 +352,8 @@ and the woven fugue's variation hooks (S4c):
   M10): planned before the heads, from the strikes and each half bar's cell.
 - `chordal_cost.py` — The COSTS of a chordal body's choice at a strike (docs/Tier3_Design/toccata.md S6h.3, S6i.3,
   S6f), one unit each, read by the search (`planner.chordal_search`) beside every checker warning the lines carry.
+- `chordal_cost_arioso.py` — The ARIOSO's own costs of a chordal choice (docs/Tier3_Design/toccata.md S6u, S6v): a
+  literal return of the top's half bar, and the walker and the top moving together in seconds or sevenths.
 - `chordal_figure.py` — A cell's LINE realised from a part's head (docs/Tier3_Design/toccata.md S6i.3, the critique's
   F2): one half bar of an idea in the top or the bass.
 - `chordal_heads.py` — The HEADS of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6i.3): at every

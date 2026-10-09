@@ -4849,6 +4849,130 @@ its own (the strikes, the half-bar clock, the search), and his choice. Delivered
 - `d:\downloads\serenda\capriccio_work_D_1010_s6u\`
 - `d:\downloads\serenda\capriccio_work_Gm_1005_s6u\`
 
+## 6v. The arioso's accompaniment: an inner part that walks (2026-10-09; S6t.1 cause C, taken unattended)
+
+**The study** (each accompanying part, half bar by half bar: does it attack at the half bar's second beat, and how does
+it move from its note at the strike):
+
+| span | attacks at beat 2 | its moves: step / repeat / third / leap | other onsets |
+|---|---|---|---|
+| 910/1 b19-40 | 0.67 | 39 / 14 / 9 / 5 | 38 |
+| 913/1 b15-32 | 0.62 | 43 / 10 / 7 / 3 | 91 |
+| 916/2 b1-21 | 0.52 | 38 / 0 / 7 / 15 | 50 |
+| 911/1 b12-29 | 0.51 | 19 / 4 / 16 / 14 | 124 |
+| **ours D/1010 (S6u)** | **0.09** | 6 / 6 / 0 / 0 | 0 |
+| ours Gm/1005 (S6u) | 0.47 | 22 / 2 / 21 / 0 | 0 |
+
+**The cause is not the half-bar strike for D.** Gm already moves at beat 2 about as often as 916/2. D, and C/1000, which
+share 911/1's sigh, barely move.
+- The arioso's inner line is its SIGH CELL's mined inner line, walked by one inner part (the WALKER, `chordal_heads`).
+- 911/1's sigh cell's inner line is a 16th figure leaping a sixth and a seventh in turn (`0 +9 -11 +9 -10 +8 -10 +9`):
+  two parts read as one, or a broken figure. Every one of its notes off the chord is entered and left by a skip, so it
+  is never `walkable`, and both inner parts hold half notes for the whole arioso.
+- 916/2's two sigh cells carry inner lines an inner part plays: a re-strike, or a third, at the beat.
+
+**The vocabulary has Bach's accompaniment** (`t2.yaml` `cells` at the eighth): 17 inner lines in which every move is a
+third or less, 23 by count. The commonest is the re-strike at the second beat (`1/4`, `0`: 5), then a step down there
+(4); the rest are steps and turns at the eighth, Bach's own (910/1, 911/1, 916/2, 915/2).
+
+**The change** (`planner.arioso_plan`; the arioso only):
+- Where the sigh's own inner line is no line an inner part plays (a move beyond a major third), each stretch draws an
+  ACCOMPANIMENT from the vocabulary's playable inner lines at the eighth, by Bach's counts, never the stretch before's.
+  Its half bars carry it as their inner line, and the walker plays it as it plays any cell's.
+- The draw is on its own stream (a new salt), so the stretch plan (rates, devices, carriers, ornaments) is unchanged.
+- Where the sigh's inner line plays (916/2's, Gm/1005's and Dm/1002's), nothing changes: their pieces are byte-identical.
+
+**Prediction** (`output\s6v\after`, the four at once; BEFORE master `1b88e3f47`, `output\s6v\before`):
+- **Gm/1005 and Dm/1002:** byte-identical.
+- **D/1010 and C/1000:**
+  - the arioso's inner parts attack at beat 2 in 0.35-0.60 of part-half-bars (from 0.09); attacks a beat a part rise from
+    about 0.52 to 0.65-0.85;
+  - the stretch plan and the sigh's notes are unchanged where the search keeps its heads. The heads may move, since a
+    walker now walks;
+  - before the arioso, and the fugues, byte-identical; the harmony identical; held half bars within one of the BEFORE;
+    errors 0.
+- **Hard stops:** a refusal; a surprise; a follow-on fault Bob names that the BEFORE does not carry.
+
+**Composed** (`output\s6v\after`, the four at once). Errors 0; harmony identical on all four; the fugues byte-identical.
+
+| | moved | attacks at beat 2 | other onsets | accompaniment a beat a part | literal returns | held |
+|---|---|---|---|---|---|---|
+| D/1010 | b17-37 | 0.09 -> 0.16 | 0 -> 32 | 0.52 -> 0.69 | 8 -> 7 | 2 -> 3 |
+| C/1000 | b8-24 | 0.12 -> 0.32 | 0 -> 12 | 0.53 -> 0.70 | 1 -> 0 | 0 -> 2 |
+| Dm/1002 | b9-26 | 0.15 -> 0.21 | 0 -> 20 | 0.54 -> 0.68 | 6 -> 5 | 0 -> 0 |
+| Gm/1005 | none | 0.47 | 0 | 0.72 | 4 | 0 |
+
+- **As predicted:**
+  - Gm/1005 byte-identical; its sigh's own inner line plays;
+  - the accompaniment rises into 0.65-0.85 attacks a beat a part on every seed it touches (Bach 0.79-1.26);
+  - before the arioso unchanged; errors 0.
+- **Misread, not a surprise: Dm/1002 moved.** The prediction took Dm's sigh for 916/2's because its row is 916/2's. The
+  sigh is drawn from the whole vocabulary, not the row (S4f): Dm's is 911/1's second sigh, whose inner line leaps an
+  octave (`0 +11 -2 -2`), so the change acts there exactly as designed.
+- **Missed: attacks at beat 2,** 0.16-0.32 against 0.35-0.60. Bach's lines in the pool move on the eighth and the 16th as
+  often as on the beat (`3/8`, `1/16 3/16 ...`), so the motion lands off the beat ("other onsets" 0 -> 12-32). The
+  total, attacks a beat, is the measure the goal named, and it rose as predicted.
+- **Missed: C/1000 holds two half bars** (strikes 30-31, the arioso's last bar before the approach), against within one.
+  Choices passed there (884 playable sets), so the search met a dead end downstream, not a refusal. It is read by Bob
+  below.
+
+### 6v.1 Bob, and the follow-on fault (the stage's hard stop, root-caused)
+
+**D/1010 (blind): no BLOCKER in the capriccio.** His arioso sentence moved from *"inert half-note chords"* (S6u) to
+*"busy and pleasant, but formulaic"*. His one BLOCKER is the fugue's b58 (byte-identical to master's, inherited).
+
+**C/1000 (blind): a BLOCKER in the arioso, b10-11, that the BEFORE does not carry:** the top and t1 (the walker) fall
+together a seventh apart, A4/B3 to G4/A3 to F4/G3.
+- In b10-11 the top plays the QUARTER appoggiatura (B4 A4 | G4 F4, then A4 G4 | F4 E4), and the drawn accompaniment is
+  a step down at the beat (`1/4`, `-1`).
+- At each strike the walker's head is a chord tone a seventh under the appoggiatura, and both lines step down at the
+  beat.
+- **The cause** is S6s.9's: each line is admitted ALONE against the chord (`walkable`, `playable_top`), and their
+  interval to each other is never read. Before S6v no walker walked in this arioso, so the pair never arose.
+
+**The fix at that cause** (`planner.chordal_cost_arioso.parallel_seconds`; the arioso's strikes only): one unit for each
+onset where the walker and the top move TOGETHER the same way from a second or seventh into another. A cost, never a
+veto: the ranking takes another head for the walker, or none. The arioso's two costs move out of `chordal_cost` into
+`chordal_cost_arioso` (the M008 gate).
+
+**Prediction** (`output\s6v\after2`, the four at once, against `after`):
+- C/1000's b10-11 take another walker head, or none: no walker-and-top pair moving from a second or seventh into another
+  in any arioso;
+- notes move only where the ranking changes, from the first such pair on each seed. Gm/1005 may move as well, since its
+  sigh's own walker is read now too;
+- the accompaniment stays in 0.65-0.85 attacks a beat a part; held half bars within one of `after`; errors 0.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER in the arioso.
+
+**Composed** (`output\s6v\after2`; errors 0 on all four):
+- **Moves:** D b36-39, Gm b21-32, C b10-24, Dm b20-26; the openings, fast sections and fugues unchanged.
+- **Accompaniment:** 0.68-0.70 attacks a beat a part on all four.
+- **Held half bars:** D 3, Gm 0, C 0 (was 2 in `after`), Dm 0.
+- **The pairs** (`par2`: top and walker, from a second or seventh into another, read wherever both attack, across
+  strikes too): D 3 -> 2, Gm 1 -> 1, C 6 -> 1, Dm 3 -> 2. That is back to the S6u BEFORE's 2, 1, 1, 2, and C's b10-11
+  are gone.
+- **Missed, by the ruler's reach:** "no pair in any arioso". The ruler also reads the move from one strike's heads to the
+  next, which no single strike's cost can see. The pairs left are those, at the BEFORE's count: inherited, not this
+  stage's.
+
+**Bob, blind:**
+- **C/1000: no BLOCKER.** His faults are FLAWs: direction lost after b9, the inner part crossing under the bass, filler
+  inner parts.
+- **Gm/1005: no BLOCKER.** The arioso is no longer among his faults. His top items are the fugue's (b40, b60, b65, b70:
+  F# beside F, augmented triads), byte-identical to master's and inherited.
+
+**Delivered** (errors 0, no BLOCKER in the change):
+- `d:\downloads\serenda\capriccio_work_D_1010_s6v\`
+- `d:\downloads\serenda\capriccio_work_Gm_1005_s6v\`
+
+**Where the arioso stands after S6t-S6v.** Bob's sentence moved:
+- S6s: *"a single cell turns over thirty times on inert half-note chords"*;
+- S6t: *"round the B4-E5 fifth, repeating itself literally"*, *"rocks back and forth"*;
+- S6u: *"competent and inert"*;
+- S6v: *"busy and pleasant, but formulaic"* (D), and not among Gm's faults.
+
+What is left is the arioso's SHAPE (C/1000: *"the climax falls in the first quarter ... never answered"*). That is the
+register path, the top's arch, and a stage of its own.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
