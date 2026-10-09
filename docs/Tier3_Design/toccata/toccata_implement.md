@@ -2390,6 +2390,12 @@ no longer a fusion -- the default consort's BLOCKER and the woven's near-BLOCKER
 bar this change does not move (woven b18, an upper pair's seconds; default b24, the top sinking into the subject's
 tail): inherited, recorded for the weave's next seat change. Released.
 
+**The default consort's b24, read** (not built): a VARIED statement ("sounded variant 10 of 18"). Its varied
+countersubject (track 0) is seated into the subject's octave (C4 D4 C4 B3 against the subject's C4 B3 C4 D4) by the
+one-player line-by-line seat, whose first preference JOINS the part's last pitch (S4o's next design). One gap for
+that design: S4s ranks the variants by warnings at the CERTIFIED seating (`stmt_warnings`, band-cleared), not the
+seating the station then deploys, so a variant clean there can collide where it is placed.
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a
