@@ -30,6 +30,9 @@ def render() -> str:
 
 
 def main() -> None:
+    # The log carries non-ASCII (the engraved glyphs, set symbols): a console whose stdout is not UTF-8 (cp1252 on a
+    # Windows tool shell) cannot encode them, so the view is written as UTF-8 wherever it goes.
+    sys.stdout.reconfigure(encoding="utf-8")
     sys.stdout.write(render())
 
 
