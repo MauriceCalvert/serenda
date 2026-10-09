@@ -2422,6 +2422,13 @@ S4s.1 sounded another variant at the b5 trade statement. Kept: the default conso
 gained, and the class is the one the arioso lane's `parallel_seconds` WARNING kind makes a cost -- which S4s.1's
 deployed ranking will then read, so this variant ranks after a clean one. Sent there as a third test case.
 
+**After the arioso lane's `parallel_seconds` kind** (master adf58788f, its S6cc): the woven C/1002 fugue's b18 is
+byte-identical -- its upper pair BRAIDS (one holds while the other strikes a second, some pairs struck together), not
+the in-step motion the kind counts. That lane measured the braid on Bach: the 19 four-voice WTC fugues, a median 0.85
+per 100 notes (max 2.94), this fugue inside it -- precedent at the piece rate, its fault local density. Bob's latest
+blind read grades b18 a FLAW. So the woven C/1002 is re-delivered whole on the current master:
+`d:\downloads\serenda\capriccio_fugue_C_1002_current\` (it supersedes `_s4l`).
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a
