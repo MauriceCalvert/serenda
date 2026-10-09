@@ -1,0 +1,3 @@
+## 2026-10-10 (01:02) — capriccio S4w: the inversion entry's seats ranked by collisions -- C/1002 b9's fusion cleared
+
+toccata_implement.md S4w. C/1002 fugue b9's inversion entry fused its lower pair on struck unisons: the inversion device's seats were offered in fixed order, while a statement's are ranked fewest collisions first (weave_free.fewest_collisions_first, W-9). The inversion's seats now take the same ranking. Capriccios byte-identical; fugues move at the inversion entry and its episode; errors 0. Bob: b9 a collision FLAW in both consorts (default BLOCKER and woven near-BLOCKER gone); the BLOCKERs named (woven b18, default b24) are in unmoved bars, inherited.

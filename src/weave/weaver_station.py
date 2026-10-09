@@ -159,18 +159,20 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
     """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
     seated in its lead position against the plain countersubjects -- deployed if an axis seats and
-    certifies, else nothing (the weave refuses the subject: R1)."""
+    certifies, else nothing (the weave refuses the subject: R1). Each axis's seats are tried fewest COLLISIONS first
+    (``fewest_collisions_first``, W-9: struck unisons, then struck seconds), as a statement's are (toccata_implement.md
+    S4w: C/1002 b9's inversion fused its lower pair on struck unisons in fixed order)."""
     lead: int = entry.lead_voice
     for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
         for axis in _INVERSION_AXES:
             inv_cx: WeaveComplex = replace(cx, lines=(inverted(cx.lines[0], axis),) + cx.lines[1:])
-            for order, displace in _seat_candidates(inv_cx, lead, level):
-                coord: tuple = ("inv", level, axis, order, _dkey(displace))
-                if coord in used:
-                    continue
-                yield supported(cx=inv_cx, block=entry_notes(
-                    cx=inv_cx, order=order, level=level, onset=onset, prov=f"inv{axis}.b{entry.bar}",
-                    displace=displace, last=last), order=order, onset=onset, last=last, prov=f"inv{axis}.b{entry.bar}"), coord
+            prov: str = f"inv{axis}.b{entry.bar}"
+            seats = [(order, coord, entry_notes(cx=inv_cx, order=order, level=level, onset=onset, prov=prov,
+                                                displace=displace, last=last))
+                     for order, displace in _seat_candidates(inv_cx, lead, level)
+                     if (coord := ("inv", level, axis, order, _dkey(displace))) not in used]
+            for order, coord, block in fewest_collisions_first(inv_cx, seats):
+                yield supported(cx=inv_cx, block=block, order=order, onset=onset, last=last, prov=prov), coord
 
 
 def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,

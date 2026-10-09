@@ -2369,6 +2369,27 @@ untouched there). **Bob** (blind, C/1002's default-consort fugue): one BLOCKER, 
 octave) -- its notes identical to the pre-S4j fugue's, where earlier reads named it: inherited, not this change's.
 Landed for the refusal it removes; the piece is not delivered (b9 stands, a weave seat fault of its own).
 
+## 4w. The inversion device's seats ranked by collisions, as a statement's are (2026-10-10; C/1002 b9)
+
+**The cause** (S4v's inherited BLOCKER, the woven C/1002's near-BLOCKER FLAW at the same bar): fugue b9 is the
+INVERSION entry. Its lower pair -- the countersubject and the running figure -- fused in C3-B3, struck unisons on E3
+twice, struck seconds (Bob, three reads). A statement's seats are tried fewest COLLISIONS first
+(`weave_free.fewest_collisions_first`, W-9: struck unisons, then struck seconds); the inversion device's seats were
+not -- `weaver_station.inversion_candidates` yielded them in the fixed seat order. **Fix:** each axis's seats are
+ranked by the same collision cost before they are offered. Nothing is admitted or refused anew.
+
+**Prediction** (four at once against master: `capriccio_fugue` C/1002 default and woven, `capriccio_work` Gm/1005
+and D/1010 woven): capriccios byte-identical; each fugue moves only at an inversion entry where a lower-collision seat
+exists, and from there on; C/1002 b9's struck unisons gone; errors 0. **Hard stops:** a refusal, a new error, a
+surprise, a BLOCKER in moved bars.
+
+**Composed: as predicted.** Capriccios byte-identical; D/1010 unchanged (its inversion already seated cheapest); the
+fugues move at the inversion entry and the episode landing into it: C/1002 woven b9-13, default b6-13, Gm/1005 b9-10,
+15; errors 0. **Bob** (blind, both C/1002 fugues): b9 is now a brief collision FLAW in both (two parts meeting on E3),
+no longer a fusion -- the default consort's BLOCKER and the woven's near-BLOCKER gone. Each read names one BLOCKER in a
+bar this change does not move (woven b18, an upper pair's seconds; default b24, the top sinking into the subject's
+tail): inherited, recorded for the weave's next seat change. Released.
+
 ## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
 
 Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a
