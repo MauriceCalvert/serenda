@@ -2289,7 +2289,14 @@ The detector finds Bob's two D/1010 bars exactly, and our rate lies inside Bach'
 D/1010 BLOCKERs are overridden (fault by fault, universal). A narrower question -- whether Bach puts it on a SUBJECT
 entry as ours does -- needs spelled sources the corpus lacks; the measurement does not separate it. **Gm/1005 b60 is
 another class:** in G minor D# is E-flat, a scale degree, so it is a bare DIATONIC minor second struck between two
-parts (then a unison), not this clash; not measured here, it stays with the fugue lane.
+parts (then a unison), not this clash.
+
+**Gm/1005 b60, measured too: no precedent.** A bare minor second, a note attacked a semitone (same octave) from the
+only other sounding part: Bach's 45 WTC fugues, median 0.00 per 100 notes, p90 0.08, max 0.27 (pooled 0.02). Ours:
+Gm/1005's fugue 0.26, both hits in its b26 (work b60, Bob's bar); D/1010's 0.00. Bach almost never writes it, and
+ours sits at his extreme, so Bob's BLOCKER stands. Its cause is the countersubject's head against the entry (Bob: *"the
+countersubject first clashes with the entry and then swallows its arrival"*), the class S4p treats. It is the fugue
+lane's, handed over with this measurement.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
