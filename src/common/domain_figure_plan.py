@@ -1,0 +1,44 @@
+# Duration convention: whole-note units.
+
+"""The FIGURE PLAN -- the right hand's bar-by-bar figure schedule, carried on FigurationSpec.
+
+Drawn ONCE per piece in the periodic planner (`planner.figure_plan`, A005) from the measured table
+(scarlatti_genre.md S2.7) and read by the surface's `figure_cells` rhythm and `sequence_head` deployment, so the
+executor stays RNG-free. Indexed by the ABSOLUTE bar of the piece (0-based), the convention of
+GaitVariant.register_targets: a span reads bar `spec.start_bar - 1 + i`.
+"""
+from dataclasses import dataclass
+from fractions import Fraction
+
+# A bar STATES the head from its goal, RESTATES the bar before (its rhythm, its figure moved by `shift`), or is
+# FREE (a connective walk to the next goal). A closed set: an unknown role is refused at construction.
+FIGURE_STATE: str = "state"
+FIGURE_RESTATE: str = "restate"
+FIGURE_FREE: str = "free"
+FIGURE_ROLES: frozenset[str] = frozenset({FIGURE_STATE, FIGURE_RESTATE, FIGURE_FREE})
+
+
+@dataclass(frozen=True)
+class FigurePlan:
+    """Per piece-bar: the role, the right hand's rhythm cell (durations summing to the bar) and, for a restated bar,
+    its diatonic shift from the bar before (0 elsewhere). A restated bar repeats the previous bar's cell, and the
+    piece's first bar cannot restate (there is nothing before it)."""
+    roles:  tuple[str, ...]
+    cells:  tuple[tuple[Fraction, ...], ...]
+    shifts: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        n: int = len(self.roles)
+        assert n and len(self.cells) == n and len(self.shifts) == n, (
+            f"a figure plan needs one role, cell and shift per bar; got {n} roles, {len(self.cells)} cells, "
+            f"{len(self.shifts)} shifts")
+        unknown: set[str] = set(self.roles) - FIGURE_ROLES
+        assert not unknown, f"unknown figure role(s) {sorted(unknown)}; the roles are {sorted(FIGURE_ROLES)}"
+        assert self.roles[0] != FIGURE_RESTATE, "the piece's first bar has no bar before it to restate"
+        bar: Fraction = sum(self.cells[0], Fraction(0))
+        for i, (role, cell, shift) in enumerate(zip(self.roles, self.cells, self.shifts)):
+            assert cell and all(d > 0 for d in cell) and sum(cell, Fraction(0)) == bar, (
+                f"figure plan bar {i}: cell {cell} is not a positive bar of {bar}")
+            assert role == FIGURE_RESTATE or shift == 0, f"figure plan bar {i}: a {role} bar carries shift {shift}"
+            assert role != FIGURE_RESTATE or cell == self.cells[i - 1], (
+                f"figure plan bar {i}: a restated bar repeats the previous bar's rhythm {self.cells[i - 1]}, got {cell}")

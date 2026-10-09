@@ -194,6 +194,10 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   home), the double bar, where the first half settles in the medial key and where the second regains home, each
   from the measured sample truncated to what the form admits. `periodic.plan_spine` reads it when a genre names
   its table as `plan_models:`, and its invariant re-derives the same pure plan.
+- `figure_plan.py`, `figure_plan_load.py` — the right hand's measured FIGURE PLAN (scarlatti_genre.md S2.7, S4
+  G3): the loader validates `data/mined/<slice>/figure_plan.yaml` for the piece's metre; the draw gives every bar a
+  role (state the head, restate the bar before, or walk free), a rhythm cell and a restatement shift, each at its
+  measured rate. `periodic.build_spans` stamps it on the spans of a genre whose surface sings a head.
 - `fixed_roots.py`, `phrase_close_fit.py` — the roots a body walk does not DRAW (`FixedRoot`: the
   final prep's V/V and V, a seam pivot, the gather's arc) and the one law binding them to the bars it
   does, over pitch-class root sets (`legal_after`, the final approach); and the phrase-close draw

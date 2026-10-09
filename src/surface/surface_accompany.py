@@ -22,6 +22,7 @@ from surface.arioso_accompaniment import pulse_accompaniment
 from surface.arioso_voicing import candidate_voicings
 from surface.melody_fill import RawNote as MelodyRawNote
 
+from surface.surface_beat_bass import beat_bass
 from surface.surface_continuo import continuo_realize, root_bass_pulses
 from surface.surface_types import Accompany, RawNote, RawVoices, SurfaceFrame
 
@@ -66,4 +67,5 @@ ACCOMPANY: dict[str, Accompany] = {
     "pulsing_triad": pulsing_triad,
     "bass_line": bass_line,
     "continuo_realize": continuo_realize,
+    "beat_bass": beat_bass,      # the moving left hand (surface_beat_bass; scarlatti_genre.md S4 G3)
 }

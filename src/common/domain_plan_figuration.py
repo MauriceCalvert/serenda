@@ -116,6 +116,11 @@ class FigurationSpec:
     # they are byte-identical; render_arioso asserts it is present (A005: the planner
     # must have drawn and carried it).
     arioso_plan:  "AriosoPlan | None" = None
+    # The right hand's per-bar figure schedule (the scarlatti genre's keyboard texture, scarlatti_genre.md S4 G3):
+    # role, rhythm cell and restatement shift per piece-bar, drawn in the planner (planner.figure_plan) and read by
+    # the surface's `figure_cells` rhythm and `sequence_head` deployment, which refuse a span without it. None for
+    # every other genre, which never sets it -- so they are byte-identical.
+    figure_plan:  "FigurePlan | None" = None
     # Developing-variation ON for this spun span (elaboration_rhetoric.md #1/#4): the figure
     # BREATHES -- augmented relief bars break the uniform running-note ribbon so the surface
     # develops instead of tiling one rhythm. False (the default) for every genre that has not

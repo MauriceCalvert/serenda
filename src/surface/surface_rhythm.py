@@ -18,6 +18,7 @@ from fractions import Fraction
 from common.domain import AriosoPlan, FigurationSpec
 
 from surface.surface_dance import DANCE_RHYTHMS
+from surface.surface_figure import figure_cells
 from surface.surface_types import Rhythm, SurfaceFrame
 from surface.arioso_rhythm import arioso_rhythm
 
@@ -94,4 +95,5 @@ RHYTHM: dict[str, Rhythm] = {
     "cantabile": cantabile,
     "dotted_compound": dotted_compound,
     **DANCE_RHYTHMS,      # bourree / gavotte / sarabande -- more melody-led sub-genres, rhythm-only (S7.2)
+    "figure_cells": figure_cells,   # the planned right-hand cells (surface_figure; scarlatti_genre.md S4 G3)
 }

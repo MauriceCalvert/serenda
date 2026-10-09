@@ -52,6 +52,8 @@ from gait.gait_renderer import render_gait
 from planner import arc_planner, cadence_planner
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.binary_plan import plan_for_piece
+from planner.figure_plan import figure_plan_for_piece
+from common.domain_figure_plan import FigurePlan
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
 from planner.plan_invariants import validate_periodic_invariants
@@ -122,6 +124,48 @@ def _drone_pitch(
     )
 
 
+def _sings_head(*, brief: ResolvedBrief) -> bool:
+    """Whether the genre's surface deployment sings a planner-drawn head (surface_deploy.HEAD_DEPLOYMENTS)."""
+    if brief.surface is None:
+        return False
+    from surface.surface_deploy import HEAD_DEPLOYMENTS
+    return brief.surface.deployment in HEAD_DEPLOYMENTS
+
+
+def _surface_variant(
+    *, variant: GaitVariant, pair: GeneratedSubjectPair, scoring: Scoring, total_bars: int,
+) -> GaitVariant:
+    """The variant a head-singing surface reads: the subject's Kopfmotiv as the head (its signed diatonic intervals
+    and their durations, D020), and the register targets every bar of the piece -- the gait's own seat targets
+    (`gait_parts`), so the surface seats where the gait did; the arch rides the goals (surface_figure)."""
+    end: int = pair.zones.kopfmotiv_end
+    levels: list[int] = pair.subject_pitch_levels[:end]
+    assert len(levels) >= 2, (
+        f"the subject's Kopfmotiv holds {len(levels)} note(s); a head is a shape of two or more (zones {pair.zones})")
+    melody, bass = gait_parts(scoring=scoring)
+    return replace(
+        variant, head_name="kopfmotiv", head_intervals=tuple(b - a for a, b in zip(levels, levels[1:])),
+        head_durations=tuple(pair.subject_durations[:end]),
+        register_targets=(melody.seat_midi,) * total_bars, bass_targets=(bass.seat_midi,) * total_bars)
+
+
+def _departure(
+    *, fg: FigurationSpec, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring, bar_length: Fraction,
+    lead_part: int,
+) -> int | None:
+    """The first lead pitch of the cadence stamp that begins where the span ends, as the cadence stage will sound
+    it (`driver_pipeline.cadence_notes`, the one home of a cadence's sound; plan-time facts only), or None when no
+    stamp begins there."""
+    from driver_pipeline import cadence_notes
+    end: Fraction = (fg.start_bar - 1 + fg.bars) * bar_length
+    for c in plan.cadences:
+        notes: list[Note] = [n for n in cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring)
+                             if n.voice == lead_part]
+        if notes and min(n.onset for n in notes) == end:
+            return min(notes, key=lambda n: n.onset).pitch
+    return None
+
+
 class PeriodicModel(CompositionModel):
     name = "periodic"
 
@@ -169,10 +213,14 @@ class PeriodicModel(CompositionModel):
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
-        # A periodic genre states no subject: the dance's identity is its gait, not
-        # a stated theme. (The arioso idiom drew a subject-generator head here; its
-        # engine was deleted under D3, no genre having declared `idiom: arioso`.)
-        return None
+        # A dance states no subject: its identity is its gait, not a stated theme. A genre whose SURFACE
+        # deployment sings a head (the scarlatti genre's `sequence_head`, scarlatti_genre.md S4 G3) draws one
+        # here, from the subject source (D020) -- composed on demand, as the committed library holds 4/4 frames
+        # only -- and its Kopfmotiv becomes the head (build_spans). Lazy imports: the gait path warms neither.
+        if not _sings_head(brief=brief):
+            return None
+        from subject_source_dcp import DcpSubjectSource, pair_from_subject
+        return pair_from_subject(DcpSubjectSource().generate_subject(brief=brief))
 
     # --- Seam 2 (pre): the final's motion policy (#0346) ------------------------
 
@@ -309,6 +357,19 @@ class PeriodicModel(CompositionModel):
         # SAME home-tonic pitch (a bagpipe drone) under the moving harmony, not the
         # per-bar chord root. None when the genre declares no drone (byte-identical).
         drone_pitch: int | None = _drone_pitch(brief=brief, scoring=scoring)
+        # A head-singing SURFACE (scarlatti_genre.md S4 G3) reads the drawn head and the piece's figure plan; every
+        # dance draws neither and is byte-identical. The figure plan is the genre's measured table for its metre,
+        # in the slice it plans from (`plan_models:`), drawn on its own stream.
+        figure_plan: FigurePlan | None = None
+        if _sings_head(brief=brief):
+            assert pair is not None, "a head-singing surface draws its subject in generate_pair (D020)"
+            assert brief.plan_models, (
+                "a head-singing surface draws its figure plan from the slice the genre plans from; declare "
+                "`plan_models:` in the genre YAML")
+            variant = _surface_variant(variant=variant, pair=pair, scoring=scoring, total_bars=total_bars)
+            tracer.trace_decision(f"L1 Head: the subject's Kopfmotiv, intervals {list(variant.head_intervals)}")
+            figure_plan = figure_plan_for_piece(slice_name=brief.plan_models, metre=brief.metre,
+                                                total_bars=total_bars, seed=brief.seed)
         figurations = [
             replace(
                 fg,
@@ -324,6 +385,7 @@ class PeriodicModel(CompositionModel):
                     span_bars=fg.bars, cycle=cycle, rng=content_rng, key=fg.from_key,
                 ),
                 drone_pitch=drone_pitch,
+                figure_plan=figure_plan,
             )
             for fg in figurations
         ]
@@ -382,9 +444,13 @@ class PeriodicModel(CompositionModel):
                 # producer can veto its first note against the previous span's tail across the stateless
                 # per-span seam (#0122; continuo_realization.md S2.3). Ignored by the melody-first
                 # producers; the continuo companion consumes it.
+                # `departure`: the first lead pitch of the cadence stamp the span runs into, so a deployment can
+                # arrive at it (scarlatti_genre.md S4 G3: the gait leapt a major seventh into each leading note).
                 surface_notes: list[Note] = render_surface(
                     recipe=brief.surface, spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=notes,
+                    departure=_departure(fg=fg, plan=plan, brief=brief, scoring=scoring, bar_length=bar_length,
+                                         lead_part=melody.part),
                 )
                 notes.extend(surface_notes)
                 tracer.trace_render_span(spec=fg, notes=surface_notes, plan=plan)

@@ -118,7 +118,8 @@ def _bass_beats(
     strong_offsets: list[Fraction],
     mel_bar: list[tuple[Fraction, Fraction, int, int]],
     mel_events: list[tuple[Fraction, Fraction, int, int]],
-    bass_base_pos: int, bass: GaitPart, pos_midi: PosMidi,
+    bass_base_pos: int, target_midi: int, inst_low: int, inst_high: int, pos_midi: PosMidi,
+    prefer_motion: bool = False,
 ) -> list[GaitBassBeat]:
     """One bar's strong-beat bass slots: a chord tone on each strong beat, held to
     the next strong beat, consonant below the melody there and parallel-clean. The
@@ -137,8 +138,10 @@ def _bass_beats(
     imperfect force is a dodge against a parallel into a PRECEDING stamp, and the
     piece opening has none -- so there it yields to `require_root`.
 
-    Every slot carries the *bass* part's compass and its seat target (the line's
-    search target where no previous bass sounds; item 135)."""
+    Every slot carries the bass part's compass (*inst_low*/*inst_high*) and its
+    seat target (*target_midi*, the line's search target where no previous bass
+    sounds; item 135). *prefer_motion* marks a MOVING bass (``GaitBassBeat``): the
+    surface's ``beat_bass`` sets it, the gait never does."""
     bass_onsets: list[Fraction] = [bar_start + o for o in strong_offsets]
     beats: list[GaitBassBeat] = []
     for j, onset in enumerate(bass_onsets):
@@ -158,10 +161,11 @@ def _bass_beats(
         beats.append(GaitBassBeat(
             onset=onset, duration=end - onset,
             prev_mel_midi=_mel_pitch_just_before(mel_events=mel_events, when=onset),
-            mel_midi=mel_now, bass_base_pos=bass_base_pos, target_midi=bass.seat_midi,
-            inst_low=bass.instrument.sounding_low, inst_high=bass.instrument.sounding_high,
+            mel_midi=mel_now, bass_base_pos=bass_base_pos, target_midi=target_midi,
+            inst_low=inst_low, inst_high=inst_high,
             seam_mel_midi=seam_mel, pos_midi=pos_midi,
             require_root=bar_start == 0 and j == 0,
+            prefer_motion=prefer_motion, downbeat=j == 0,
         ))
     return beats
 
@@ -233,7 +237,8 @@ def _emit_gait_bars(
             i=i, n=n, bar_start=bar_start, bar_end=bar_end,
             strong_offsets=strong_offsets, mel_bar=mel_bar,
             mel_events=raw[melody.part], bass_base_pos=bass_base[i],
-            bass=bass, pos_midi=pos_midi,
+            target_midi=bass.seat_midi, inst_low=bass.instrument.sounding_low,
+            inst_high=bass.instrument.sounding_high, pos_midi=pos_midi,
         ))
     raw[bass.part].extend(_bass_entries(beats=beats, drone_pitch=drone_pitch))
     return raw

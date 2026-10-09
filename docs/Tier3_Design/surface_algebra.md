@@ -24,6 +24,17 @@
 > (`goals: list[GoalNote]` comes from the deleted melody-core arch planner). A default head is a fallback
 > and is refused.
 
+> **REVIVED 2026-10-09 for the `scarlatti` genre (operator ruling; the dances stay shelved).** It declares the first
+> live `surface:` block -- `two_voice` / `figure_cells` / `sequence_head` / `beat_bass` / `voice_led_veto`
+> (`docs/Tier3_Design/scarlatti_genre.md` S4 G3) -- and answers #0372's open question for that genre: the lead line
+> is HEAD-DERIVED (the subject generator's Kopfmotiv, D020) and `sequence_head` is registered, `melody_fill.fill_line`
+> rebuilt around a measured figure plan (state / restate / free per bar) with the gait's arch anchors as its goals.
+> **Interface change (E002):** every DEPLOY entry takes `departure` -- the first lead pitch of the cadence stamp that
+> follows the span (`render_surface(departure=...)`, computed by the periodic Form from `driver_pipeline.cadence_notes`)
+> -- so a line can arrive at its cadence. New entries: RHYTHM `figure_cells`, DEPLOY `sequence_head`, ACCOMPANY
+> `beat_bass` (the gait's bass-line search with a moving preference). The §8 "minutes" test is still not the measure
+> this revival was built to: it took a corpus study, two primitives and a deployment.
+
 Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN
 (E001 — full design before code); it has since been implemented.
 Thesis: **a new sub-genre must be a DECLARATION over reusable note-making primitives,

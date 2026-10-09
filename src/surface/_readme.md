@@ -30,7 +30,17 @@ Five families compose to make a surface: rhythm, deployment, accompaniment, voic
 - `surface_continuo.py`, `surface_companion.py` — continuo realization: the accompany producer
   for the three-voice continuo texture and its single monophonic arpeggiated inner voice.
 
+- `surface_figure.py` — the head-derived right hand (the `scarlatti` genre's keyboard texture,
+  scarlatti_genre.md S4 G3): the `figure_cells` rhythm and the `sequence_head` deployment, both read off the
+  piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`.
+- `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES on every pulse: the gait's legal bass-line search
+  with its moving preference (`GaitBassBeat.prefer_motion`).
+
 Continuo is the one sanctioned exception to the standing two-voice rule.
+
+**Live user (2026-10-09):** the `scarlatti` genre declares the first live `surface:` block (operator ruling
+2026-10-09: the surface algebra revived for this genre; the dances stay shelved). Every deployment takes
+`departure`, the first lead pitch of the cadence stamp that follows the span, from `render_surface`.
 
 ## Outputs
 

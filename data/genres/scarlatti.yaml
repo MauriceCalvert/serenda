@@ -2,15 +2,17 @@
 # scarlatti data", "let's call the genre scarlatti"): a keyboard sonata in two halves, each written out once (R7:
 # A004 kept). Named for its CORPUS, scarlatti.db (DCML, K 1-100); composing never reads a named sonata (R10).
 # G1 (the form plan): the periodic Form with the measured binary key plan -- the medial key, where the first half
-# settles in it, where the second half regains home -- drawn from the `plan_models:` table below. G2 (phrases) and G3 (the
-# keyboard texture) are not built: the body renders through periodic's gait, a melody over a light bass.
+# settles in it, where the second half regains home -- drawn from the `plan_models:` table below. G3 (the keyboard
+# texture, S4 G3): the surface algebra, revived for this genre by his ruling of 2026-10-09 (the dances stay shelved) --
+# a head-derived right hand over a left hand that moves on the beat. G2 (phrases) is not built.
 occasion:            scarlatti
 form:                periodic
 idiom:               chordal
+# The slice the Form plans from: the binary key plan (G1) and the right hand's figure plan (G3), both mined from it.
 plan_models:         scarlatti_binary
-# 3/4 (9 of 69 sonatas; scarlatti_genre.md S2.1). The corpus's commonest metre, 3/8 (23), waits for G3: the periodic
-# gait's 3/8 bar holds two events and loops its motif (the checker's literal_repeat), and G3's texture replaces it.
-metre:               [3, 4]
+# 3/8, the corpus's commonest metre (23 of 69 sonatas; S2.1). G1 composed in 3/4 because the gait could not play it;
+# G3's texture replaces the gait.
+metre:               [3, 8]
 voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
@@ -19,3 +21,13 @@ opening_octave:      4
 body_bars_range:     [46, 70]
 default_affect:      Freude
 consort:             harpsichord
+# The subject the head is drawn from (D020; composed on demand): two 3/8 bars, so its Kopfmotiv is a shape and not
+# a single 8th-note step (a one-bar 3/8 subject is six 16ths).
+subject_length_bars: 2
+# The keyboard texture (surface_algebra.md S4; scarlatti_genre.md S4 G3).
+surface:
+  register:       two_voice
+  rhythm:         figure_cells
+  deployment:     sequence_head
+  accompaniment:  beat_bass
+  voicing:        voice_led_veto

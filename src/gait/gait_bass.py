@@ -60,6 +60,11 @@ class GaitBassBeat:
     seam_mel_midi: int | None
     pos_midi: PosMidi
     require_root: bool
+    # The MOVING bass (the scarlatti keyboard texture's `beat_bass`, scarlatti_genre.md S4 G3): the bar's first pulse
+    # prefers the root, every pulse prefers a pitch other than the bass before it, nearest first. False -- the gait's
+    # light bass, which ranks the root first on every beat -- leaves every gait span byte-identical.
+    prefer_motion: bool = False
+    downbeat: bool = True
 
 
 def _gait_bass_candidates(
@@ -71,7 +76,14 @@ def _gait_bass_candidates(
     with the melody's move from the previous bass (D013). Preference: the root,
     then the nearest to the previous bass (the bass part's seat target,
     *beat.target_midi*, when none sounds yet; stepwise), then an imperfect
-    interval.
+    interval. A MOVING bass (*beat.prefer_motion*) ranks a re-strike of the bass
+    before it last, and prefers the root only on the bar's first pulse: a line
+    that walks instead of drumming. Off the downbeat its consonance under the
+    melody is a COST, ranked first, not a veto: under a running right hand a
+    pulse may fall on a passing tone no chord-tone bass is consonant under (F
+    over a C triad), and a weak-beat passing dissonance is no checker error (R015
+    judges the accent; a struck 2nd is an error only when neither voice steps on).
+    Generators are hard only on ERROR kinds (operator ruling 2026-10-07).
 
     The bass sounds BELOW the melody (``m >= beat.mel_midi`` refused, and its
     seam twin ``m >= beat.seam_mel_midi``), UNCONDITIONALLY: this is the gait's
@@ -90,6 +102,12 @@ def _gait_bass_candidates(
     complete a parallel perfect into the abutting cadence stamp. It is ALSO forced
     consonant there, which refuses the fourth -- measured stricter than Bach and
     NOT relaxed, because relaxing it alone widens the outer gap (finding 0398).
+    A MOVING bass (*beat.prefer_motion*) keeps the imperfect force and drops the
+    consonant one: under a running right hand the seam pitch is a weak passing
+    note (a 16th stepping into the cadence) sounding over the held last pulse, and
+    a step pair over one bass cannot be consonant and imperfect at once under a
+    triad (C-B over any C-chord tone) -- the line died there. A weak passing
+    dissonance is no checker error; the parallel-perfect guard is the rule's point.
 
     When *beat.require_root* is set the candidates narrow to the chord ROOT: the
     piece's FIRST sonority is a structural arrival that must plant the root in
@@ -107,7 +125,7 @@ def _gait_bass_candidates(
             if m < beat.inst_low or m > beat.inst_high or m >= beat.mel_midi:
                 continue
             iv: int = (beat.mel_midi - m) % 12
-            if iv not in _CONSONANT_ABOVE_BASS:
+            if iv not in _CONSONANT_ABOVE_BASS and not (beat.prefer_motion and not beat.downbeat):
                 continue
             if beat.seam_mel_midi is not None:
                 # Imperfect AND consonant under the pitch sounding at the seam,
@@ -115,7 +133,8 @@ def _gait_bass_candidates(
                 if m >= beat.seam_mel_midi:
                     continue
                 seam_iv: int = (beat.seam_mel_midi - m) % 12
-                if seam_iv in PIECE_PERFECT_SEMITONE_CLASSES or seam_iv not in _CONSONANT_ABOVE_BASS:
+                if seam_iv in PIECE_PERFECT_SEMITONE_CLASSES or (
+                        not beat.prefer_motion and seam_iv not in _CONSONANT_ABOVE_BASS):
                     continue
             if (
                 prev_pos is not None and prev_bass_midi is not None
@@ -128,7 +147,9 @@ def _gait_bass_candidates(
     ranked: list[tuple[int, int, int]] = sorted(
         legal,
         key=lambda t: (
-            0 if t[2] == 0 else 1,
+            (beat.mel_midi - t[1]) % 12 not in _CONSONANT_ABOVE_BASS,  # lawcheck: L028 pitch-class wrap of a vertical interval, an identity not a clock
+            beat.prefer_motion and t[1] == prev_bass_midi,
+            0 if t[2] == 0 or (beat.prefer_motion and not beat.downbeat) else 1,
             abs(t[1] - target),
             0 if (beat.mel_midi - t[1]) % 12 not in PIECE_PERFECT_SEMITONE_CLASSES else 1,  # lawcheck: L028 pitch-class wrap of a vertical interval, an identity not a clock
         ),
@@ -198,7 +219,22 @@ def _gait_bass_line(*, beats: list[GaitBassBeat]) -> list[int]:
     line: list[int] = []
     for k in range(len(beats)):
         prev_pos: int | None = line[-1] if line else None
-        line.append(next(
-            p for p in _line_candidates(beats=beats, k=k, prev_pos=prev_pos) if p in can_finish[k + 1]
-        ))
+        cands: list[int] = _line_candidates(beats=beats, k=k, prev_pos=prev_pos)
+        if beats[k].prefer_motion and len(line) >= 2:
+            cands = _swept(beats=beats, k=k, cands=cands, prev=beats[k - 1].pos_midi(line[-1]),
+                           two_back=beats[k - 2].pos_midi(line[-2]))
+        line.append(next(p for p in cands if p in can_finish[k + 1]))
     return line
+
+
+def _swept(*, beats: list[GaitBassBeat], k: int, cands: list[int], prev: int, two_back: int) -> list[int]:
+    """A MOVING bass's candidates at beat *k*, a return to the pitch two pulses back ranked after every other move of
+    the same consonance: nearest-other alone ping-pongs two chord tones (G B G B G B under a held chord), which three
+    bars of one harmony make the checker's literal_repeat, an ERROR. The legality is untouched -- the forward pass
+    only re-ranks what can still finish -- so the line sweeps the chord instead. A stable sort: every other key of
+    ``_gait_bass_candidates`` keeps its order."""
+    beat: GaitBassBeat = beats[k]
+    return sorted(cands, key=lambda p: (
+        (beat.mel_midi - beat.pos_midi(p)) % 12 not in _CONSONANT_ABOVE_BASS,  # lawcheck: L028 pitch-class wrap of a vertical interval, an identity not a clock
+        beat.pos_midi(p) == prev,
+        beat.pos_midi(p) == two_back))

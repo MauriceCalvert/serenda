@@ -67,11 +67,13 @@ def _head_seed(*, variant: GaitVariant | None) -> GestureSeed | None:
 def render_surface(
     *, recipe: SurfaceRecipe, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, tracer: Tracer = NULL_TRACER,
-    placed: list[Note] = (),
+    placed: list[Note] = (), departure: int | None = None,
 ) -> list[Note]:
     """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note].
     `placed` is the piece rendered before this span (the seam context, S4.4): a producer may veto its
-    first note against the previous span's tail (#0122). The melody-first producers ignore it."""
+    first note against the previous span's tail (#0122). The melody-first producers ignore it.
+    `departure` is the first lead pitch of the cadence stamp that follows the span (a plan-time fact; None
+    where none follows): the deployment may aim its last bar at it (`sequence_head` does)."""
     # The head and the AriosoPlan are the inputs only SOME families read (#0372): register,
     # accompaniment and voicing read neither, and four of the five rhythms read no plan. So the
     # dispatch requires NEITHER -- it passes what the planner drew, and each consuming primitive
@@ -87,6 +89,7 @@ def render_surface(
     )
     lead = _select(table=DEPLOY, key=recipe.deployment, family="deployment")(
         cell=head, frame=frame, rhythm=rhythm, grid=harmonic_grid, span=spec, plan=plan, metre=metre,
+        departure=departure,
     )
     voicer = _select(table=VOICER, key=recipe.voicing, family="voicing")
     lower: RawVoices = _select(table=ACCOMPANY, key=recipe.accompaniment, family="accompaniment")(

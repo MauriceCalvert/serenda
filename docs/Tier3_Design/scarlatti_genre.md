@@ -1,7 +1,8 @@
 # The `scarlatti` genre — a keyboard sonata in two repeated halves
 
-Status: STUDY DONE (first and second pass, 2026-10-08); R7 decided 2026-10-09 (§5: A004 kept, halves written
-once), so G1-G3 are open to build and G4 waits on his ear. Programme:
+Status: STUDY DONE (first and second pass, 2026-10-08; fourth pass, the right hand's figure, 2026-10-09); R7 decided
+2026-10-09 (§5: A004 kept, halves written once). G1 (the form plan) and G3 (the keyboard texture, on the revived
+surface algebra) BUILT 2026-10-09; G2 next; G4 waits on his ear. Programme:
 `docs/Tier3_Design/dcml/dcml_programme.md` S8. The operator's words (2026-10-08): *"the idea is to create a sonata
 genre using scarlatti data"*, *"let's call the genre scarlatti"*.
 
@@ -86,6 +87,56 @@ bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_bi
   B's chords are in the home key. Where it opens home it mostly stays home (one key run in 21 of 31). A minor B
   touches iv in about a quarter of sonatas -- a partner, not the spine, and not built at G1.
 
+### 2.7 The right hand's figure: restated, and what restates it (fourth pass, 2026-10-09)
+
+The question G3's lead line turns on (finding #0372's, for this genre): is the right hand a motif restated at once --
+a head the line can be DERIVED from -- or a line no head explains? Read from `scarlatti.db` (69 sonatas), the upper
+staff's top note per onset grouped by notated bar, each bar compared with the bar before (`tools/mine_keyboard_texture.py`
+writes it, `analysis/keyboard_texture.py`). A bar RESTATES its predecessor when it has the same onsets and the same
+pitches (*exact*), the same intervals (*transposed*), intervals within a semitone and the same direction (*diatonic*,
+a sequence in the scale), or the same directions alone (*contour*). Contrast: Bach's 15 two-part inventions and 48 WTC
+preludes from `canonical.db`, read the same way. 4,951 Scarlatti bar pairs (463 more hold one note), 466 and 2,131
+Bach.
+
+| bar against the bar before | Scarlatti | inventions | WTC preludes |
+|---|---|---|---|
+| exact | **4.4%** | 0.9% | 0.8% |
+| transposed or diatonic | 7.2% | 8.6% | 8.1% |
+| contour | 13.0% | 4.7% | 8.3% |
+| **restated (all four)** | **24.6%** | 14.2% | 17.2% |
+| same rhythm, other shape | 23.3% | 14.6% | 10.8% |
+| new | 52.1% | 71.2% | 72.1% |
+
+- **Restatement is high, and its kind is Scarlatti's own.** Counting every period -- the half bar (beat against beat
+  in a triple bar), the bar, two bars against the two before -- **49%** of Scarlatti's bars restate (sub-bar 30%, bar
+  25%, two-bar 14%), against 29-30% of Bach's. **41% of his restatements are exact** (shift 0; Bach 9-14%), then a step
+  down (-2: 8%, -1: 7%) and a third down (6%); Bach's are sequences (a step down 41-46%). Two-bar units restated at once
+  -- the Scarlatti "say it twice" -- are 7% of bars exact-or-sequenced against 2%.
+- **Runs are short.** A restatement is followed by another in 28% of cases (run of one 72%, two 21%, three 4%) -- in
+  Bach the same (70% / 21-27%). The figure is said, said again, and left.
+- **The piece is a few figures.** A bar's figure (rhythm and contour) recurs somewhere earlier in the piece in 64% of
+  bars (adjacent 23%, earlier 41%) against 43% in the inventions; the median sonata's distinct figures are 37% of its
+  bars, the median invention's 60%.
+- **Per metre** (restated at sub-bar / bar / two-bar): 3/8 27 / 27 / 21%, 3/4 31 / 21 / 8%, 4/4 28 / 14 / 2%, 2/4 41 /
+  28 / 11%. The rhythm alone persists from bar to bar in 50% of 3/8 bars and 58% of 3/4 (Bach 3/4: 19-26%).
+- **The right hand's bar rhythms**, commonest first: 3/8 (2,670 bars) six 16ths 28%, three 8ths 25%, one held bar 6%,
+  16th triplets 4%, 8th + 8th 3%, 8th-16th-16th-8th 3%; 3/4 (484) six 8ths 22%, twelve 16ths 19%, dotted 8th-16th per
+  beat 15%, 4/4 (741) sixteen 16ths 29%, eight 8ths 11%. Two rhythms carry half the 3/8 bars -- a motor, varied by
+  holds and the occasional dotted or broken bar.
+- **The left hand moves on the beat.** 3/8: three 8ths 38%, one held bar 23%, six 16ths 14%, quarter + 8th 13%; its
+  successive notes repeat a pitch 10%, step 32%, a third 17%, leap 33%, octave 8%; a bar of one repeated pitch 14%
+  (3/4: 8%). The right hand plays 1.65 of its onsets per left-hand onset (3/8; 3/4 1.72). One in five left-hand
+  onsets is a chord or octave.
+- **The minor home is stated by its leading tone:** 55% of the bars the experts label in the home minor key sound the
+  raised seventh (926 of 1,697).
+
+**Verdict: restatement is high -- head-derived (#0372 option 1) proceeds.** Half the bars restate a figure at once,
+twice Bach's rate, a third of it literally; and the material is a few figures returning. That is a head stated,
+said again (exactly, or a step or third lower), and left for connective bars, with the head returning later -- not
+a line no head explains. What the head-derived deployment must therefore NOT do is restate in every bar (the old
+`fill_line` sequences the head through every bar but the last): measured, three bars in four are not a restatement
+of the bar before.
+
 ## 3. What the engine has, and the gaps
 
 - **Binary form with a real modulation.** The only binary Form is `periodic`, used by the shelved dances (minuet,
@@ -154,12 +205,105 @@ bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_bi
    under-stated (the gait's natural-minor harmony, 1/1 minor seeds). The prediction held for the plan; the form is
    clear exactly where the harmony states its keys.
 2. **G2 -- phrase grammar.** Phrases drawn from §2.4's distribution, HC and PAC as phrase ends at their measured
-   rates; no 4+4 template.
+   rates; no 4+4 template. *Carried from G3 (2026-10-09):* the minor home's harmony -- the dominant on 30% of
+   home-minor chords (the shared walk gives 15%) and the raised ascending seventh -- so the leading tone sounds in
+   about half the home bars, as in the corpus (S2.7, G3's *As built*).
 3. **G3 -- the keyboard texture**, on the surface algebra (the todo.md trigger: it revives with the first genre
    that needs it): a right-hand line over a left-hand accompaniment at §2.5's density ratio.
+   *Operator ruling 2026-10-09:* the surface algebra is REVIVED for this genre, the dances stay shelved
+   (`SHELVED_PRESETS` untouched); the lead line is HEAD-DERIVED (#0372 option 1), conditional on §2.7 -- which
+   supports it. *Designed 2026-10-09 (every number from §2.7's table, `data/mined/scarlatti_binary/figure_plan.yaml`):*
+   - **The recipe** (`surface:` in `data/genres/scarlatti.yaml`): `register: two_voice`, `rhythm: figure_cells`,
+     `deployment: sequence_head`, `accompaniment: beat_bass`, `voicing: voice_led_veto`; metre **3/8** (23 of 69, the
+     gait could not play it). Two new primitives and one new deployment; register and voicing reused.
+   - **The head** (D020): `PeriodicModel.generate_pair` draws a subject from the subject source -- composed on demand
+     (`DcpSubjectSource.generate_subject`; the committed library is 4/4 only) -- when the genre's surface deployment
+     sings a head; the gait path draws none, so every dance is unchanged. The head is the subject's Kopfmotiv, its
+     signed diatonic intervals, carried on the `GaitVariant` (`head_*`). Its rhythm is not sung: the bar's rhythm is
+     the figure plan's (below), the head gives the SHAPE. Subject length 2 bars (a 1-bar 3/8 subject is six 16ths).
+   - **The figure plan** (`planner/figure_plan.py`, drawn once per piece, A005; `FigurationSpec.figure_plan`, per
+     absolute bar): each bar is STATE (the head from the bar's goal), RESTATE (the previous bar's figure again, its
+     rhythm copied and its pitch moved by a drawn diatonic shift) or FREE (a connective walk to the next goal). Mined,
+     not authored: P(restate | the previous bar restated) and P(restate | it did not) from §2.7's bar-pair chain; a
+     non-restated bar is STATE in the measured share of figures that recur from earlier in the piece, else FREE; the
+     shift from the measured restatement shifts (diatonic steps; 0 the mode); the bar rhythm from the measured
+     right-hand bar rhythms of the metre (dyadic cells starting on the downbeat), a FREE bar keeping the previous
+     bar's rhythm at the measured rate.
+   - **`sequence_head`** (rebuilds `melody_fill.fill_line`, which had no caller): the goals are the gait's arch
+     anchors (`_melodic_anchors`: the chord tone nearest the bar's seated root plus the arch offset -- the G1 register
+     behaviour, the seat targets the gait's own). A STATE bar tiles the head's intervals from the goal, restarting at
+     the goal when the head runs out (the sub-bar restatement); RESTATE tiles from the previous anchor plus the shift
+     (a shift that would leave the compass is refused there and the restatement is exact, shift 0, the commonest);
+     FREE walks to the next goal (`_walk_melody_pitches`). A tiled note on a PULSE (where the left hand strikes) is
+     snapped to the nearest chord tone; the rest keep the head's intervals -- not the old every-skip snap the operator
+     removed from the spun figure (2026-07-13, `realizer/spun_cell.py`). **The span's last bar walks to the DEPARTURE**
+     -- the first lead note of the cadence stamp that follows (`driver_pipeline.cadence_notes`, a plan-time fact,
+     handed to `render_surface` as `departure`): the cure for the major-seventh leap into each cadence's leading note,
+     whose cause was a last bar aimed at its own goal.
+   - **`beat_bass`**: one chord tone per pulse (3/8: three 8ths, the commonest left-hand bar, 38%), laid as ONE
+     legal line over the span by the gait's own search (`_gait_bass_line`: consonant below the lead, parallel-clean,
+     seam-imperfect, rooted opening) with a MOTION preference: the bar's first pulse prefers the root, every pulse
+     prefers a pitch other than the one before, nearest first. The gait ranks the root first on every pulse -- the
+     one-pitch drum Bob named; measured, a left-hand bar of one repeated pitch is 14%. `bass_line` (the root re-struck
+     on each pulse) is that drum by construction and is not used.
+   - **What G3 does not address** (CLAUDE.md, Designing): left-hand rhythm variety (every pulse struck; §2.7's held
+     and running bars are not drawn), hand crossing, chords and octaves in either hand, a second figure (one head per
+     piece; Scarlatti's sonatas have several), the rhyme, phrase lengths (G2), repeats (G4).
+   - **Prediction:** four pieces (C, G major; Am, Dm minor; 3/8) compose with zero checker errors (a hard stop if
+     not: the first follow-on fault). Every right-hand bar plays one of the mined cells -- six 16ths or three 8ths in
+     about half -- and about a quarter of bars restate the bar before, a third of those literally; the head recurs
+     through the piece; no span reaches its cadence by a leap over a sixth. The left hand strikes three 8ths a bar and
+     repeats a pitch in under a fifth of bar-pairs; one-pitch bars well under a quarter. Minor home bars sound the
+     raised seventh far more than G1's ~9% (the moving bass sounds the dominant's third; target the corpus's 55%,
+     measured not tuned). Bob will hear figures, not a tune: a FLAW (one figure for 50-70 bars) is expected, a BLOCKER
+     would be a clash at a pulse or a vanishing part.
+
+   *As built (2026-10-09):* the miner (`tools/mine_keyboard_texture.py`, `analysis/keyboard_texture{,_table}.py`), the
+   table (`data/mined/scarlatti_binary/figure_plan.yaml`), the plan (`common/domain_figure_plan.py`,
+   `planner/figure_plan{,_load}.py`, `FigurationSpec.figure_plan`), the primitives (`surface/surface_figure.py`,
+   `surface/surface_beat_bass.py`, `melody_fill.fill_line` rebuilt), the head and the departure
+   (`composition_model/periodic.py`), the moving preference (`gait/gait_bass.py`, opt-in, every gait span unchanged);
+   tests `keyboard_texture_test`, `figure_plan_test`, `surface_figure_test`. Three causes met on the way, each fixed at
+   its cause before the confirming compose:
+   - **The snap collapse.** Snapping every PULSE note of the tiled head to the nearest chord tone -- in 3/8 every 8th
+     is a pulse -- pulled a stepwise head back onto one pitch (C5 C5 C5, E5 E5 E5): the operator's 2026-07-13 finding
+     on the spun figure, met again. Only the bar's metrical accent is snapped now; between accents the head keeps its
+     intervals.
+   - **The bass's consonance veto.** The gait's bass must be consonant under the melody at every strike and, at a
+     span seam, both consonant and imperfect under the last melody note -- impossible under a passing 16th (C-B over
+     any C-chord tone) or a passing F over a C triad, so the line search died. A weak-pulse passing dissonance is no
+     checker error (R015 judges the accent; a struck 2nd only when neither voice steps on), and generators are hard
+     only on ERROR kinds (2026-10-07): for the MOVING bass, consonance off the downbeat is a ranked cost and the seam
+     keeps its imperfect (anti-parallel) force only. The gait keeps both vetoes.
+   - **Literal triples** (the checker's `literal_repeat`, an ERROR): three identical right-hand bars over one harmony
+     (a statement and two exact restatements), and the moving bass ping-ponging two chord tones (G B G B G B). The
+     line refuses a third literal bar (it walks on to the next goal); the bass ranks a return to the pitch two pulses
+     back after every other move of the same consonance (a sweep, not a ping-pong) -- the forward pass of the same
+     legal search, so no legality changed.
+   **The confirming compose** (C/1, G/2, Am/2, Dm/4; 3/8; 52-70 bars) -- composed twice, the second after the bass
+   ping-pong (G/2's one ERROR) was fixed: all four checker-clean. Against the prediction: the right hand plays the
+   mined cells (six 16ths and three 8ths the commonest in every piece); 17-48% of bars restate the bar before (the
+   corpus 25%), 2-5% literally (the corpus 4.4%); every span reaches its cadence by a step, a third or a repeated note
+   (G1: a major seventh, every time); the left hand strikes three 8ths a bar, never repeats a pitch and has no
+   one-pitch bar (the corpus: 10% and 14%); right-hand leaps over a sixth 1.2-3.4% of moves (Scarlatti 8.7%: well
+   inside him). **Missed:** the minor home's leading tone -- Am/2 sounds it in 3 of 70 bars, Dm/4 in 6 of 66 (the
+   corpus 55% of home-minor bars). Its cause is the HARMONY, not the texture (Bob's G1 attribution to the gait was
+   wrong: the gait never chose a chord): the shared Bach-measured grammar walk puts the dominant on 15% of home-minor
+   bars (6/41, 10/66) where Scarlatti's experts label 30% (1,186 of 3,999 chords), and the line raises no ascending
+   seventh outside a dominant. That is G2's: the genre's harmonic grammar -- a Scarlatti-measured walk, the melodic
+   minor's raised ascent -- belongs with its phrase and cadence rates, not in the texture.
+   **Bob** (blind, G/2 and Am/2): no BLOCKER in either -- G3 passes the gate; delivered to
+   `d:\downloads\serenda\scarlatti_g3\`. His FLAWs by cause: **the right hand spins in place** (2/2, the dominant
+   fault: one turning figure on a reciting pitch, "a chord chart with a shiver on top") -- the tiled head restarts at
+   its goal, so a bar never travels; **peaks reached by a jump and left by a fall** (2/2: a 19-20 semitone drop at
+   bar 16 -> 17) -- a STATE bar starts at its arch goal wherever the bar before ended; the left hand's one rhythm
+   (2/2, not addressed by design); downbeat octaves and twelfths between the hands, a few weak-beat 4ths and 7ths
+   left by leap (local); the minor home's leading tone (1/1 minor, G2's, above). The two recurring causes are the
+   deployment's own and are worked next (G3b).
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
-*Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling.** G3's texture is the surface
+*Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled
+the surface algebra revived for this genre, head-derived conditional on §2.7 (G3 above). G3's texture is the surface
 algebra, which he ruled (2026-09-21, finding #0372, closed wontfix) is revived only in the same breath as the
 dances -- and its revival owes one decision first, where a periodic piece's LEAD LINE comes from
 (`voice_led_cantabile` sings a head no periodic planner draws; the designed `sequence_head` was never registered).

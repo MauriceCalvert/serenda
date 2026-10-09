@@ -129,6 +129,12 @@ designed deployment (`sequence_head`, wrapping the callerless `melody_fill.fill_
 registered. So the unshelving owes a decision — where a dance's lead line comes from — before the
 `surface:` block on ONE dance and its audition. #0372 carries it, `assignee: operator`.
 
+**Revived WITHOUT the dances (operator ruling 2026-10-09):** the `scarlatti` genre is the algebra's first live user
+(`docs/Tier3_Design/scarlatti_genre.md` S4 G3) -- `SHELVED_PRESETS` untouched. The tune-source question is answered
+for that genre (HEAD-DERIVED: the subject generator's Kopfmotiv, `sequence_head` registered over a measured figure
+plan), which leaves the dances a deployment they can use; their own `surface:` block and audition still wait on the
+unshelving.
+
 **Also parked on the unshelving (operator ruling 2026-09-15):** the unified close's block-genre ear
 gate (does a 16-bar dance period read better than the 18/19 bars the appended close gives,
 `unified_close.md`), and realising the hemiola cadence tell, which is planned, stamped and traced

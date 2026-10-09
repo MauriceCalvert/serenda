@@ -59,6 +59,10 @@ exactly which tables the engine reads and why the others are deliberately not re
 - `binary_journey.py` — the key journey inside two repeated halves, read from EXPERT local keys and the repeat
   map (`tScoreChord`, `tScoreMeasure`; scarlatti_genre.md S2.6): the medial, the settle and regain fractions, and
   the table `tools/mine_binary_plan.py` writes.
+- `keyboard_texture.py`, `keyboard_texture_table.py` — the right hand's FIGURE bar by bar (scarlatti_genre.md
+  S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
+  restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table
+  `tools/mine_keyboard_texture.py` writes.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

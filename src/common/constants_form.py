@@ -152,6 +152,10 @@ DEGREE_NAMES_BY_SEMITONE: tuple[str, ...] = (
 # The medials of a first half that ends in its home key: on the dominant (a half close) or on the tonic.
 BINARY_MEDIAL_HALF: str = "half"
 BINARY_MEDIAL_HOME: str = "home"
+# How a bar's right-hand figure stands to the bar before (scarlatti_genre.md S2.7; mined by analysis.keyboard_texture,
+# read by planner.figure_plan_load): the four tiers that RESTATE it, closest first, then the two that do not.
+FIGURE_RESTATED_TIERS: tuple[str, ...] = ("exact", "transposed", "diatonic", "contour")
+FIGURE_TIERS: tuple[str, ...] = (*FIGURE_RESTATED_TIERS, "rhythm", "new")
 SEED_FORM_METRE_SALT: int = 421  # the composing-metre draw: the seed picks a metre from the
                                  # genre's available mined metres (brief_resolver_metre). Distinct
                                  # from every other stream read against one seed, per the note above.

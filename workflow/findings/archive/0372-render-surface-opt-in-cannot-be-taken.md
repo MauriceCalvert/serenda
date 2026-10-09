@@ -176,3 +176,7 @@ keep-or-delete call once.
 
 **Re-open this only in the same breath as the dances.** The tune-source question re-asks itself
 then, with the design doc beside it.
+
+## The question answered for one genre (operator ruling, 2026-10-09)
+
+The surface algebra was revived for the `scarlatti` genre without unshelving the dances (`docs/Tier3_Design/scarlatti_genre.md` S4 G3). For that genre the lead line is HEAD-DERIVED (option 1 above): `PeriodicModel.generate_pair` draws a subject from the subject source when the genre's surface deployment sings a head (D020), its Kopfmotiv rides the `GaitVariant`, and `sequence_head` is registered -- `melody_fill.fill_line` rebuilt around a measured figure plan (`planner.figure_plan`), its goals the gait's arch anchors. Measured first (S2.7): the right hand restates a figure at once in half its bars, twice Bach's rate. The finding stays closed; a dance's own `surface:` block still waits on the unshelving.

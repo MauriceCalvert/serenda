@@ -7,16 +7,19 @@ count (the melisma branch adapts), so the SAME deployment served the arioso's 4/
 siciliano's 6/8 lilt -- the reuse the minutes-proof rested on. S7.3 planned to register the realizer's
 run figures (`broken_chord`/`scale`/`osc_axis`) here as runner-side entries when a figuration genre
 migrated. None did: T10 excised the figuration Form and the VM's `realize_span` realises those
-figures itself, so `voice_led_cantabile` is the only entry. The family is DORMANT -- the arioso and
-siciliano genres are gone and no live genre declares a `surface:` block (surface_algebra.md). It is
-also the ONLY family that reads the head or the AriosoPlan, so it carries their preconditions itself
-(#0372): a genre opting in with this deployment still needs a planner that draws both, and the dance's
-own designed deployment (`sequence_head`, wrapping `melody_fill.fill_line`) was never registered.
+figures itself. The family is the ONLY one that reads the head, so each entry carries its own
+preconditions (#0372).
+
+`sequence_head` (registered 2026-10-09, the scarlatti genre's G3, the family's live user) is the
+designed head-derived deployment, `melody_fill.fill_line` rebuilt around the piece's figure plan
+(`surface_figure`). Every deployment takes `departure`, the first lead pitch of the cadence stamp that
+follows the span (None where none follows), which `sequence_head` walks its last bar to.
 """
 from __future__ import annotations
 
 from common.domain import AriosoPlan, FigurationSpec, HarmonicGrid
 from surface.arioso_fill import arioso_fill
+from surface.surface_figure import sequence_head
 from theory.gestures import GestureSeed
 
 from surface.surface_types import Deploy, RawNote, SurfaceFrame
@@ -24,12 +27,13 @@ from surface.surface_types import Deploy, RawNote, SurfaceFrame
 
 def voice_led_cantabile(
     *, cell: GestureSeed | None, frame: SurfaceFrame, rhythm: list[list], grid: HarmonicGrid,
-    span: FigurationSpec, plan: AriosoPlan | None, metre: tuple[int, int],
+    span: FigurationSpec, plan: AriosoPlan | None, metre: tuple[int, int], departure: int | None = None,
 ) -> list[RawNote]:
     """The singing line: the arioso's class-driven pitch fill over the given rhythm, converted to the
     surface tuple form. `cell` is the subject-generator head; `plan` the AriosoPlan (its per-bar class
     drives the pitch shape; the melisma branch matches any rhythm's onset count). This entry REQUIRES
-    both and asserts them HERE, not at the dispatch (#0372) -- no other family reads either."""
+    both and asserts them HERE, not at the dispatch (#0372). `departure` (the next cadence's first lead
+    pitch) is not read: the arioso's last bar lands on its own class."""
     assert cell is not None, (
         "voice_led_cantabile SINGS a head -- arioso_fill sprays the head's signed intervals -- and the "
         "span's GaitVariant names none, so the planner drew no head. Draw one from the subject generator "
@@ -47,4 +51,9 @@ def voice_led_cantabile(
 
 DEPLOY: dict[str, Deploy] = {
     "voice_led_cantabile": voice_led_cantabile,
+    "sequence_head": sequence_head,      # the head-derived right hand (surface_figure; scarlatti_genre.md S4 G3)
 }
+
+# The deployments that SING a planner-drawn head: a periodic genre naming one draws its head from the subject
+# generator (PeriodicModel.generate_pair, D020); every other periodic genre draws none.
+HEAD_DEPLOYMENTS: frozenset[str] = frozenset({"voice_led_cantabile", "sequence_head"})
