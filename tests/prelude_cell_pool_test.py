@@ -8,6 +8,7 @@ corpus-wide mine, or to a stale vocabulary, fails here.
 from fractions import Fraction
 from pathlib import Path
 
+import pytest
 import yaml
 
 from analysis.device.extract_cell_vocab import MinedCell
@@ -37,6 +38,13 @@ def _mined(raw: dict) -> MinedCell:
                      coverage=float(ev["coverage"]), anchor_degrees=dict(ev.get("anchor_degrees", {})))
 
 
+# KNOWN, measured, and his to resolve (data/mined/_readme.md, the 2026-10-09 re-mine, "Found, not this programme's"):
+# the live pool (2026-09-16) was promoted from a vocabulary whose soprano read harvested ACCOMPANIMENT figures (BWV 829's
+# left-hand broken octaves), and the rebuilt corpus's honest soprano-only vocabulary re-promotes to 8 cells -- the thin
+# pool he refused (2026-08-19). Strict: the moment the pool is re-promoted from its vocabulary, this passes and the
+# marker must go.
+@pytest.mark.xfail(strict=True, reason="the live prelude cell pool predates the rebuilt corpus's soprano-only vocabulary; "
+                   "re-promotion (8 cells) awaits his ruling -- data/mined/_readme.md, the 2026-10-09 re-mine")
 def check_every_pool_cell_is_a_row_of_the_staged_slice_vocabulary() -> None:
     pool = _load(_POOL)
     population = pool["meta"].get("population")

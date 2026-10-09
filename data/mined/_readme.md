@@ -607,6 +607,9 @@ S4f.2).
   is the thin pool he refused on 2026-08-19 -- two of his rulings meet, and which yields is his: the thin
   soprano-only pool, a wider figure voice (the busiest-actuator reading admits 23), or the drifted pool kept with its
   test marked. Ornament-collapsed streams (`canonical_stream`, #0235) recover one more cell (881), no more.
+  *Decided unattended (2026-10-09, his "make sensible decisions yourself"):* the heard pool is KEPT, and
+  `prelude_cell_pool_test`'s vocabulary check is a STRICT expected failure naming this record -- no music moves, neither
+  ruling is overridden, and the marker fails the moment the pool is re-promoted, so it cannot outlive his choice.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
   owner re-mines. **Re-mined by the toccata lane** (`toccata_implement.md` S4h.1, 2026-10-09): t1 and seq stamps only;
   t2's 911, 913/3 and 910/1 tours moved, the moved pieces gated as that section records.
