@@ -2293,7 +2293,12 @@ figure, a separate cause). Delivered `d:\downloads\serenda\capriccio_fugue_Dm_10
 3. **The toccata fugue's shape:**
    - its LENGTH: Bach's 4/4 fugues run 50-143 bars, ours 37-42, and D2 needs longer episodes;
    - THREE voices or four: Bach sounds 3 at 23-69% of onsets and 4 at 0-16%. The sinfonia is the three-part woven
-     Form, and his ear approved the walk in it. That is a one-line option in `suites.yaml`, as data.
+     Form, and his ear approved the walk in it. *Corrected 2026-10-09 (toccata.md S6z's session, a trial not
+     landed):* it is NOT a one-line option in `suites.yaml` alone. The work driver `tools/capriccio_fugue.py` finds
+     the fugue by the genre `fugue4` (`_FUGUE`, for its seed and its consort), so a suite naming the sinfonia refuses
+     there (*"max() iterable argument is empty"*). The option needs the driver to take a three-part woven fugue as
+     well: a small change in the fugue lane. Bob's fugue FLAWs on every audition (collisions, bare octaves, players
+     crowding: toccata.md S6t-S6y) are the four-part texture's, which this would test.
    - Both can be keyed to the toccata's fugue alone.
 4. **D2, the restated bar:** whether to design a bar-length unit for the walk (S2.D's requirements), accepting the
    risk of Bob's "one machine" and the Bach precedent measured first. Bob, blind on six of Bach's toccatas
