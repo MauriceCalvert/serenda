@@ -122,7 +122,7 @@ def dwell_lane(*, band: Band, apex: int | None, upper: int, lower: int,
     return max(band[0], floor), ceiling
 
 
-def _consonant(midi: int, harmony: list[int], fourths: Fourths) -> bool:
+def consonant(midi: int, harmony: list[int], fourths: Fourths) -> bool:
     """Whether ``midi`` is consonant with every pitch of ``harmony`` under the ``fourths`` rule (``Fourths``): the
     lowest sounding pitch -- ``midi`` itself when it lies under the harmony -- never admits a fourth."""
     lowest: int = min(harmony + [midi])
@@ -137,7 +137,7 @@ def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | No
     not doubling the lowest harmony pitch class (the dwell law forbids the doubled root) -- unless the
     support is ``as_bass``, a planned stretto's support BELOW both subjects (plan_fidelity_spec.md S25): there
     it IS the bass, and the subjects' head is its root to stand on, the fourth still barred above it
-    (``_consonant`` reads the lowest pitch) -- and within
+    (``consonant`` reads the lowest pitch) -- and within
     an octave of ``prev`` -- the DWELL VOICE'S OWN PREVIOUS NOTE: the device's previous dwell, or,
     for a device's first copy, the voice's last sounding pitch on the surface before it (#0430).
     Ordered nearest ``prev`` first (a stepwise connection), lowest first when there is none. Empty
@@ -149,7 +149,7 @@ def dwell_candidates(*, key: str, lane: Band, harmony: list[int], prev: int | No
         midi for midi in _scale_pitches(key, lane)
         if (as_bass or midi % 12 != bass_pc)  # lawcheck: L028 pitch-class arithmetic mod 12 (MIDI reduced to a pc / interval class), one unit
         and (prev is None or abs(midi - prev) <= _REACH_SEMITONES)
-        and _consonant(midi, harmony, fourths)]
+        and consonant(midi, harmony, fourths)]
     candidates.sort(key=lambda m: (abs(m - prev) if prev is not None else 0, m))
     return candidates
 

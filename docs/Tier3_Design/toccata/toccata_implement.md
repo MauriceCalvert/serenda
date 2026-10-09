@@ -1901,6 +1901,47 @@ support (`support_inner_search`, BWV 910/1 at G): "no inner parts (1, 2) around 
 past strike 3 of 6 (214 head sets tried)". A refusal of another search, not a hold.
 
 
+## 4l. A planned stretto's supports re-struck where their hold would clash (2026-10-09; Bob's remaining BLOCKER)
+
+**The fault** (Bob, blind, on capriccio C/1002 after S4j, BLOCKER; flagged FLAW to BLOCKER in each earlier read of the
+same bars): *"bar 47, where a held B-flat chord sits over a bass subject that settles on E natural, and a listener hears
+that as a plain mistake"*. Fugue b19 is the plan's MIRROR STRETTO at the far point (`L1 Exhibition: mirror_stretto@3/8
+bar 19`): the subject in the bass, its inversion in the soprano 3/8 later, and the two parts between them each HOLD one
+tone for the whole bar -- B-flat4 and F4, drawn consonant with the subjects' first notes (D3, D5). The subject's E3, a
+crotchet on beat 3, then stands a tritone and a minor ninth under the hold. S6o.3 already listed "dissonances against
+held notes" as owed to `fugue4`'s lane.
+
+**The cause** (`weave.weave_stretto_plan.planned_stretto_notes` -> `weave_dwell.dwell_pair`): the supports' hold is
+the subject's whole span and its consonance is judged only at the first attack. Over D then E in the bass no tone is
+consonant with both (a step apart over the bass), so no whole-bar hold can fit; the gate, hard only on ERRORS, lets the
+warning through. The dwell law was mined from Bach's held inner voices of a dotted crotchet or longer (`weave_dwell`):
+a half bar is inside it.
+
+**The fix** (`weave.weave_stretto_hold`, new; the planned stretto's pair goes through it): the supports hold for the
+span where the held pair stays consonant with the subjects' sounding notes at each half-bar strong beat; else they are
+RE-STRUCK at each half bar, each half drawn by the same dwell law against that half's own attacks; else the whole hold
+stands (a warning, ranked, never a veto); None only where no tone is lawful, the refusal as before. The certified
+stretto TABLE (`weave_stretto`) is untouched. Tests: `tests/weave_stretto_hold_test.py`.
+
+**Prediction** (capriccio_fugue C/1002 and Dm/1000, master and after at once): the capriccio movements byte-identical;
+each fugue identical up to its first planned stretto whose whole hold clashes (C fugue b19), its supports there half
+notes consonant with each half's subject notes; the fugue after it free to move (later blocks join its last pitches);
+errors 0; Bob no longer naming C b47. **Hard stops:** a refusal, an error, a capriccio moving, a surprise.
+
+**Composed** (`output\s4k`, both pairs at once; after rendered). Errors 0, no refusal, the capriccio movements
+byte-identical. C's fugue moved at b19 (its supports now B-flat4/F4 for beats 1-2, then C5/G3 over the subject's E3:
+a sixth and a third) and b34-36 (its second planned stretto), 4.9 % of its notes; Dm's at b18-25 (its stretto at b22
+and the blocks after it), 11.4 %. **A follow-on, understood:** C b19's subject E3 is now CLIPPED a quaver by the rest
+pass (`weave_rest_pass`: an over-long cell divided by a breath clipped off the note nearest each division point, kept
+where the gate accepts it). The pass already clipped subject notes in both fugues (four CLIP_THEMATIC breaches each on
+master); the re-struck G3 lets the gate accept the clip the old held F4 refused. Net +1 such breach in each fugue (C
+4 -> 5, Dm 4 -> 5; Dm's others moved: one LEVEL_SUBSTITUTED gone, one breath report new). The cause is the rest pass's
+licence to breathe a subject mid-statement -- a separate change (every woven genre's breaths), not taken here.
+**Bob** (blind, both): **C no BLOCKER** (b47 now only a beat's unison, a FLAW; the clipped E3 not named); **Dm no
+BLOCKER in the bars this change moved** (b45-52, FLAWs). His Dm BLOCKERs lie in unmoved bars, inherited: b22-23 (the
+capriccio, byte-identical to the version his ear approved) and b37-38 (the fugue's episode, read harder than before).
+Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_stretto\`.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

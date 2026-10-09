@@ -22,7 +22,8 @@ this module builds the surface and the search's gate certifies it.
 from fractions import Fraction
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import dwell_lane, dwell_note, dwell_pair, support_side
+from weave.weave_dwell import dwell_lane, dwell_note, support_side
+from weave.weave_stretto_hold import stretto_hold
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed, surface_sorted
 from weave.weave_parts import WeaveParts
@@ -72,9 +73,10 @@ def planned_stretto_notes(
             prev=last.get(supports[0]), onset=onset, duration=subject.total, voice=supports[0], prov=f"{prov}.dwell",
             as_bass=sides[0] == "below")
         return None if held is None else surface_sorted(subjects + [held])
-    pair: list[Placed] | None = dwell_pair(
-        key=cx.key, metre=cx.metre, surface=subjects, lanes=(lanes[0], lanes[1]), harmony=[upper, lower],
+    # The pair holds for the lead's span where it stays consonant through it, else is re-struck each half bar
+    # (weave_stretto_hold, toccata_implement.md S4l).
+    pair: list[Placed] | None = stretto_hold(
+        key=cx.key, metre=cx.metre, subjects=subjects, lanes=(lanes[0], lanes[1]), harmony=[upper, lower],
         prevs=(last.get(supports[0]), last.get(supports[1])), onset=onset, duration=subject.total,
-        voices=(supports[0], supports[1]), prov=f"{prov}.dwell", fourths="over_bass",
-        lower_as_bass=sides[1] == "below")
+        voices=(supports[0], supports[1]), prov=f"{prov}.dwell", lower_as_bass=sides[1] == "below")
     return None if pair is None else surface_sorted(subjects + pair)
