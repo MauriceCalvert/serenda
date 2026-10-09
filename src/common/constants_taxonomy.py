@@ -40,7 +40,6 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "chordal",            # homophonic block harmony
     "dialogue",           # carrier-swap / answer
     "batterie",           # broken-octave hammering
-    "sequence",           # the sectional Form's body as ONE model carried by sequence (toccata.md S6q.2)
     "imitation",          # the sectional Form's body as the suite's next movement, an imitative slow section
                           # (toccata/toccata_implement.md S4e)
     "arioso",             # RESTORED 2026-10-08 with the sectional Form as its consumer: the body as ONE sigh

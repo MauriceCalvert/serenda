@@ -1,4 +1,5 @@
-# The TOCCATA (docs/Tier3_Design/toccata.md), at stage T2: its FREE OPENING -- a free line across the whole keyboard,
+# The CAPRICCIO, our harpsichord genre after Bach's manualiter toccatas BWV 910-916 (docs/Tier3_Design/toccata.md; named
+# capriccio 2026-10-09, "toccata" left to the organ's): its FREE OPENING -- a free line across the whole keyboard,
 # both outer hands in turn, landing by a semitone into the first bars of an Adagio in which a running line sounds over
 # a support of three voices (the bass struck once a harmony, a holding alto, a walking tenor: S6e) -- then the REST OF
 # THE ADAGIO (S6h): a chordal body of four parts struck together across the related keys, with suspensions in the top
@@ -14,9 +15,9 @@ form:                sectional
 # lines, the hand-overs and the Adagio openings -- and t2.yaml, the Adagio bodies.
 plan_models:         toccata
 # The sectional Form's idiom is the BODY's process (S6q.2): `chordal`, S6h-S6n's chain of short ideas, the fast
-# intricate counterpoint his ear approved (toccata_implement.md S4g, S4h.1). `sequence` -- ONE model carried through a
-# path of local keys (Bach's 910/2 b61-81, seq.yaml) -- is retired as the default on his ear (S4i: "the repetition only
-# by transposition problem ... where are the variations?", then "retire sequence"); `--idiom sequence` still composes it.
+# intricate counterpoint his ear approved (toccata_implement.md S4g, S4h.1). The `sequence` body -- ONE model carried
+# through a path of local keys (Bach's 910/2 b61-81) -- was retired on his ear (S4i: "the repetition only by
+# transposition problem ... where are the variations?", then "retire sequence") and its code deleted.
 idiom:               chordal
 # 4/4 only (S6c, S7 ruling 4): the witnesses' own metre. 915/1 (3/2) and 914 (3/4) are refused by the metre gates.
 metre:               [4, 4]

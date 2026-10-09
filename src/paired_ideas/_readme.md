@@ -1,6 +1,6 @@
 # paired_ideas
 
-The toccata fugue's subject + countersubject, composed the way the operator read BWV 911's fugue on 2026-10-08: two
+The capriccio fugue's subject + countersubject, composed the way the operator read BWV 911's fugue on 2026-10-08: two
 ideas in one voice, the subject and then the countersubject, woven through the fugue thereafter. The design, the
 corpus facts it stands on and the prediction it was built against are `docs/Tier3_Design/toccata/toccata_subject.md`.
 
@@ -20,3 +20,7 @@ and the DCP subject library is untouched. Its single-line legality is the subjec
 
 Demo: `.venv\Scripts\python.exe tools\paired_ideas_demo.py --key Cm --seeds 1 2 3` writes a `.mid` and a `.note`
 per seed: the line, then variations of the head and of the countersubject.
+
+- `paired_slices.py` — The mined SLICES a brief may name for the woven fugue's variation hooks
+  (`restatement_variation`, read by `planner.entry_variation`, `entry_pairs`, `key_arrivals` and `episode_variation`):
+  each `data/mined/<folder>/fugue_ideas.yaml` names its own slice in its ...

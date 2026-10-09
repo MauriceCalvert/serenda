@@ -128,6 +128,24 @@ the render EMITS it. The modules below are pure executor-layer note geometry the
   helper.
 - `realize_parallel_filter.py` — the companion's one hard candidate filter: widen or throw.
 
+The sectional Form's struck support and chordal body (docs/Tier3_Design/toccata.md S6e-S6h):
+
+- `realize_chordal.py` — The CHORDAL BODY span realizer (docs/Tier3_Design/toccata.md S6h.3): one key area's share of
+  the body's plan.
+- `realize_support_inner.py` — The STRUCK SUPPORT with INNER PARTS (docs/Tier3_Design/toccata.md S6e, S6e.4): the bass
+  struck once per harmony slot, the inner parts as the plan wrote them (`planner.support_inner`), and the runner above
+  them (`realizer.support_beats`).
+- `support_beats.py` — The RUNNER over a support with INNER PARTS (docs/Tier3_Design/toccata.md S6e.2, S6e.4 items
+  5-8, S6f): the line half of `realizer.realize_support` where the support's members are voices.
+- `support_beats_search.py` — The SEARCH that plans the runner over a support with inner parts
+  (docs/Tier3_Design/toccata.md S6e.4 item 6, S6f): depth-first over the heads (`realizer.support_beats`), RANKED. At
+  each head the candidate segments -- each candidate next head (never the ...
+- `support_cost.py` — What a support texture COSTS (docs/Tier3_Design/toccata.md S6f): the parallels the checker's own
+  predicates find between its parts -- D013, metric parallels, beat octaves, raw predicates read by kind, each a cost
+  of one (`checker.fault_cost.is_hard_kind`) -- ...
+- `support_walk_skips.py` — The walking support part's CONSONANT SKIP (toccata_implement.md S4h): a walk of `n` notes
+  over a struck support's slot moves by STEP, and may once SKIP A THIRD between two tones of its chord.
+
 ## Outputs
 
 The realised notes of a span — the concrete surface a mined recipe describes.

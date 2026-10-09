@@ -12,8 +12,10 @@ import yaml
 from paired_ideas.paired_compose import compose_paired_subject
 from paired_ideas.paired_cs import cell_templates
 from paired_ideas.paired_head import binary, head_templates, join_of, joins_of
+from paired_ideas import paired_rules, paired_slices
 from paired_ideas.paired_idea import Idea, degree_at, legal, size_class
 from paired_ideas.paired_rules import RULES_PATH, load_rules
+from paired_ideas.paired_slices import slice_folders, slice_path
 from paired_ideas.paired_vary import vary
 
 _RULES = load_rules()
@@ -54,6 +56,36 @@ def check_rules_refuse_another_schema(tmp_path: Path) -> None:
     path = _broken(tmp_path, lambda d: d.__setitem__("schema", "witnesses"))
     with pytest.raises(AssertionError, match="not a toccata_fugue_ideas file"):
         load_rules(path)
+
+
+# --- the slices a brief may name (`restatement_variation`) --------------------------------------------------------
+
+def check_a_slice_is_found_by_the_name_its_mined_file_gives() -> None:
+    """The committed ideas file is found by its own `slice:`; a name no mined file gives is REFUSED, naming those
+    there are."""
+    name: str = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))["slice"]
+    assert slice_path(name) == RULES_PATH
+    with pytest.raises(AssertionError, match="names no mined slice; one of"):
+        slice_path(name + "_unmined")
+
+
+@pytest.fixture(name="uncached")
+def _uncached():
+    """The slice roster read afresh, and read afresh again after: a check that points it elsewhere leaves no trace."""
+    slice_folders.cache_clear()
+    yield
+    slice_folders.cache_clear()
+
+
+def check_two_folders_naming_one_slice_are_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                  uncached: None) -> None:
+    """REJECT: two mined folders whose ideas files give one slice name -- a brief's name would read either."""
+    for folder in ("a", "b"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / paired_rules.RULES_FILE).write_text("slice: twice\n", encoding="utf-8")
+    monkeypatch.setattr(paired_slices, "_MINED", tmp_path)
+    with pytest.raises(AssertionError, match="both name the slice 'twice'"):
+        slice_folders()
 
 
 # --- the shared pieces --------------------------------------------------------------------------------------------

@@ -20,6 +20,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
+from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
 from common.domain import HarmonicSlot
 from common.domain_support import SupportPlan
 from playability.playability_hand_reach import ReachBody
@@ -28,8 +30,6 @@ from realizer.sweep_contour import anchor
 from register.skeleton import PosMidi
 
 _PITCH_CLASSES: int = 12
-_TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})
-_THIRD: frozenset[int] = frozenset({3, 4})
 _BEAT_HEADS_FROM: int = 2       # a beat of this many runner notes or more has its own head
 SHAPES: int = 3                 # step shapes priced between two heads
 BRANCH: int = 4                 # head candidates priced at each head

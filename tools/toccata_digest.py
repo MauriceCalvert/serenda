@@ -36,8 +36,9 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.corpus_reader import pitch_name
+from main_corpus import CANONICAL_DB
 
-_DB: Path = Path(__file__).resolve().parents[1].parent.parent / "serenda" / "corpus" / "canonical.db"
+_DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
 _PC: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _GRID: int = 64              # a stated onset is placed on the 64th grid
 # The note values a length is rounded to, in quarters: whole to 64th, each plain and dotted.

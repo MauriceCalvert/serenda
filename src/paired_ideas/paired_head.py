@@ -1,6 +1,6 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The capriccio subject's HEAD: a short line of mixed values, drawn interval by interval from the capriccio fugues.
+"""The capriccio subject's HEAD: a short line of mixed values, drawn interval by interval from Bach's toccata fugues.
 
 docs/Tier3_Design/toccata/toccata_subject.md S2. The RHYTHM and the start in the bar are one mined head's, drawn among
 the heads of the metre with at least two values; the first and last DEGREES are drawn from every head's (the last

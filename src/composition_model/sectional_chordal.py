@@ -22,11 +22,11 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.constants import INSTRUMENTS_DIR, SECTIONAL_IDIOM_ARIOSO, SECTIONAL_IDIOM_FAST_ARIOSO
+from common.constants_sweep import APPROACH_BARS
 from common.domain import HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.domain_support import SupportDraw, SupportPlan
 from common.section_parts import SectionParts, support_body
-from composition_model.sectional_body import APPROACH_BARS
 from composition_model.sectional_inner import with_inner
 from composition_model.sectional_layout import Layout
 from planner.cell_rows import HALF
@@ -187,7 +187,7 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
 
 
 def plan_approach(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
-                  body: ChordalPlan | SequencePlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> SupportPlan:
+                  body: ChordalPlan, window: BassWindow, tracer: Tracer = NULL_TRACER) -> SupportPlan:
     """The approach's support, inner parts and runner seam (module docstring)."""
     row, bar = layout.row, bar_length(metre=brief.metre)
     draw = SupportDraw(

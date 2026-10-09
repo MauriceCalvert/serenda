@@ -44,10 +44,11 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.corpus_reader import pitch_name
+from main_corpus import CANONICAL_DB
 from mine_cello_prelude_figures import Event, Section, load_sections, measure_section
 from toccata_measure import SECTIONS
 
-_DB: Path = Path(__file__).resolve().parents[1].parent.parent / "serenda" / "corpus" / "canonical.db"
+_DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
 _TOCCATAS: tuple[str, ...] = ("910", "911", "912", "913", "914", "915", "916")
 _FANTASIAS: tuple[str, ...] = ("903", "904", "906")
 _ORGAN: tuple[str, ...] = ("538", "540", "564", "565", "566")

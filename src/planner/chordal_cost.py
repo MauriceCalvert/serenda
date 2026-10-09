@@ -23,15 +23,15 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 """
 from __future__ import annotations
 
+from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
+from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
+from common.constants_sweep import INNER_LEAP_MAX as _LEAP
 from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 from planner.chordal_lines import strike_notes
 from theory.harmony import parse_key
 
 _PITCH_CLASSES: int = 12
-_TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})
-_THIRD: frozenset[int] = frozenset({3, 4})
-_LEAP: int = 5                                  # an inner part's move beyond a fourth costs one
 _CONTINUES: int = 4                             # the top's next head lies within a third of its line's last note
 _TRITONE: int = 6                               # the augmented fourth, the diminished fifth
 _PERFECT: frozenset[int] = frozenset({0, 7})     # the unison, octave and fifth, any compound, as pitch classes

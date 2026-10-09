@@ -19,8 +19,8 @@ carried by sequence through a path of local keys with the hands exchanged (`idio
 the S6h-S6n body). Errors 0 on the four seeds; Bob, blind, no BLOCKER on Gm/1005 and C/1000, both hearing one idea
 carried; delivered `_s6q` for his ear. Next: the chain's order (S6p.4 item 2). **Retired as the default 2026-10-09**
 on his ear (`toccata/toccata_implement.md` S4i: the one-bar V7 -> I through the keys heard as transposition however
-its links vary): the genre's idiom is `chordal`, `capriccio_work` no longer draws the `sequence` chain;
-`--idiom sequence` still composes it.
+its links vary): the genre's idiom is `chordal`, `capriccio_work` no longer draws the `sequence` chain. **Its code
+deleted** the same day (S4i's last paragraph): `--idiom sequence` is refused; this section stays as the record.
 
 **S6s LANDED 2026-10-09** (the chain's order, S6p.4 item 2; his *"capriccio_work_Gm_1005 approved, land it"*): the
 `fast_arioso` idiom puts a short FAST section (one COUNTER subject in its four forms, 7-8 bars, home key, on the

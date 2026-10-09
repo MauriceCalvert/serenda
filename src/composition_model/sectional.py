@@ -18,8 +18,7 @@ from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 
-from common.constants import (FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_SEQUENCE, FIGURE_FAMILY_STRUCK_SUPPORT,
-                              FIGURE_FAMILY_SWEEP)
+from common.constants import FIGURE_FAMILY_CHORDAL, FIGURE_FAMILY_STRUCK_SUPPORT, FIGURE_FAMILY_SWEEP
 from common.domain import (CadenceSpec, DramaturgicArc, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief,
                            Scoring)
 from common.domain_register import RegisterFrame
@@ -30,7 +29,6 @@ from composition_model.sectional_layout import piece_layout
 from composition_model.sectional_plan import build_sections
 from emission.emit import RawVoices, spell_and_emit
 from realizer.realize_chordal import realize_chordal
-from realizer.realize_sequence import realize_sequence
 from realizer.realize_support import realize_support
 from realizer.realize_sweep import realize_sweep
 from rng import RngSource
@@ -40,7 +38,7 @@ from tracer import NULL_TRACER, Tracer
 _INERT_INVERSION: int = 7
 # Which realizer renders a span of each section family (registry dispatch, A001).
 _REALIZERS = {FIGURE_FAMILY_SWEEP: realize_sweep, FIGURE_FAMILY_STRUCK_SUPPORT: realize_support,
-              FIGURE_FAMILY_CHORDAL: realize_chordal, FIGURE_FAMILY_SEQUENCE: realize_sequence}
+              FIGURE_FAMILY_CHORDAL: realize_chordal}
 
 
 class SectionalModel(CompositionModel):

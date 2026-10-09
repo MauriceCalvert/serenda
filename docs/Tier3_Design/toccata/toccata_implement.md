@@ -1784,6 +1784,19 @@ both, from 5 and 4); the capriccio moved from b5 (C, 71 % of its notes) and b2 (
 journey; the fugues byte-identical. Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_chordal\`
 (he auditioned himself; no Bob). **His ear** (2026-10-09): *"both approved."*
 
+**Deleted** (2026-10-09, the capriccio cleanup at his word, *"do the cleanups"*): the `sequence` idiom's code --
+`planner.sequence_{draw,witnesses,path,keys,pitch,lines,figure,link_variation,plan}`, `realizer.realize_sequence`,
+`common.domain_sequence`, `composition_model.sectional_sequence`, its branches through the sectional Form (the layout's
+row and links, the spliced link roots and re-slotted link grid, its plan's stamp and the close's read of it), the
+`FigurationSpec.sequence` door, the idiom in `legality.yaml`, `data/mined/toccata/seq.yaml` and its miner
+`tools/mine_toccata_sequences.py`, with their tests. `--idiom sequence` is refused now. What it was and why it does not
+land stays on the record: toccata.md S6q, and S4d and S4i here -- one model carried through the keys is ONE harmonic
+process, a V7 -> I into a new key every bar, which no variation of its surface hides (the wall above). Kept, being
+read elsewhere: `planner.link_rules` and `sequence_links.yaml` (the fugue's episode variation, S4c items 2, 5 and 9),
+`tools/toccata_seq_study.py` (Bach's sequences measured; `toccata_links` reads its sections) and
+`planner.sequence_progression` (the woven Forms', unrelated). Every other capriccio piece composes byte-identical
+(the log entry).
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

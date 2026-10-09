@@ -27,7 +27,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-_DB: Path = Path(__file__).resolve().parents[1].parent.parent / "serenda" / "corpus" / "canonical.db"
+from main_corpus import CANONICAL_DB
+
+_DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
 _CLOSE_BARS: int = 2         # a section's close: its last bar and the one before
 _CHORD_MIN: int = 3          # a slice sounding this many notes is a chord
 _FULL_MIN: int = 4           # ... and this many, a full chord

@@ -1,4 +1,5 @@
-"""The toccata fugue ideas the toccata subject composer draws: data/mined/toccata/fugue_ideas.yaml, loaded and checked.
+"""Bach's toccata fugue ideas the capriccio's subject composer draws: data/mined/toccata/fugue_ideas.yaml, loaded and
+checked. Each mined slice's ideas file names its own slice (`paired_ideas.paired_slices`).
 
 The file is MINED (`tools/mine_toccata_ideas.py`, from canonical.db through the toccata study tools); nothing in it is
 typed by hand, and the composer reads only this, never a Bach piece (R10). Every section is checked on load and a
@@ -12,7 +13,9 @@ from pathlib import Path
 
 import yaml
 
-RULES_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "mined" / "toccata" / "fugue_ideas.yaml"
+MINED_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
+RULES_FILE: str = "fugue_ideas.yaml"        # a slice's mined ideas, in its own folder under data/mined/
+RULES_PATH: Path = MINED_DIR / "toccata" / RULES_FILE   # the toccata slice's: the composer's and the demo's default
 _REGENERATE: str = r"regenerate it: .venv\Scripts\python.exe tools\mine_toccata_ideas.py"
 _DEGREES: range = range(1, 8)
 

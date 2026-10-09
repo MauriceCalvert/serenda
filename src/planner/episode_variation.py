@@ -9,7 +9,7 @@ items 2, 5 and 6; the capriccio's fugue alone, where its brief names a restateme
 - LAPS (item 2, "little excursions"): each run bar's second lap is the chain's second unit, varied at Bach's link-2
   odds (`link_rules`, exact 51 : varied 14 over the gaps and sequences of the toccatas), by the mined count of
   strikes, at the join at the mined share. A lapped bar is a two-unit chain, so the excursion kind (free units, then
-  the model again) has no room here: it is the capriccio body's (`sequence_link_variation`).
+  the model again) has no room here (it was the capriccio's sequence body's, deleted 2026-10-09).
 - RETURN (item 5; 5 of the nine fugues bring a whole sequence back, `link_rules.returns`): at those odds the last
   development episode of three bars or more restates the first such episode ending `return_gap_bars` or more before
   it (the walk ranks the earlier episode's runs first, transposed: `weave_ep_authored`).
@@ -24,8 +24,9 @@ from common.domain import EpisodeSpec, GeneratedSubjectPair
 from common.domain_development import PREP_DEVICE
 from paired_ideas.paired_idea import chance, draw
 from paired_ideas.paired_rules import PairedRules, load_rules
-from planner.entry_variation import SLICES, complex_lines, drawn_levels
-from planner.link_rules import EXACT, VARIED, LinkRules, load_links, position
+from paired_ideas.paired_slices import slice_path
+from planner.entry_variation import complex_lines, drawn_levels
+from planner.link_rules import EXACT, VARIED, LinkRules, links_path, load_links, position
 from tracer import Tracer
 
 _RETURN_MIN_BARS: int = 3       # a sequence that can return: two lapped bars and the landing
@@ -66,9 +67,8 @@ def vary_episodes(*, episodes: list[EpisodeSpec], pair: GeneratedSubjectPair, sl
     """*episodes* with their drawn material, laps and return (module docstring); unchanged when *slice_name* is ""."""
     if not slice_name:
         return episodes
-    assert slice_name in SLICES, f"restatement_variation {slice_name!r} names no mined slice; one of {sorted(SLICES)}"
-    rules: PairedRules = load_rules(SLICES[slice_name])
-    links: LinkRules = load_links()
+    rules: PairedRules = load_rules(slice_path(slice_name))
+    links: LinkRules = load_links(links_path(slice_name))
     rng: random.Random = random.Random(seed + SEED_EPISODE_VARIATION_SALT)
     out: list[EpisodeSpec] = [replace(ep, material=_material(ep, pair, rules, rng), laps=_laps(ep, links, rng))
                               for ep in episodes]

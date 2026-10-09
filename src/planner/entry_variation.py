@@ -32,17 +32,15 @@ import random
 from dataclasses import replace
 from fractions import Fraction
 from itertools import accumulate
-from pathlib import Path
 
 from common.constants_form import SEED_RESTATEMENT_SALT
 from common.domain import EntrySpec, GeneratedSubjectPair
 from paired_ideas.paired_idea import Idea, chance
-from paired_ideas.paired_rules import RULES_PATH, PairedRules, load_rules
+from paired_ideas.paired_rules import PairedRules, load_rules
+from paired_ideas.paired_slices import slice_path
 from paired_ideas.paired_vary import vary
 from tracer import Tracer
 
-# The slices a brief may name, each the mined file it reads (the file's own `slice`).
-SLICES: dict[str, Path] = {"toccata_fugues": RULES_PATH}
 _STATEMENT: str = "statement"
 _EXPOSITION: str = "exposition"
 _DRAWS: int = 24                # draws per varied statement (a search breadth, not a musical value): ranked, distinct
@@ -112,8 +110,7 @@ def vary_statements(*, entries: list[EntrySpec], pair: GeneratedSubjectPair, sli
     *slice_name* is "" (the genre names none)."""
     if not slice_name:
         return entries
-    assert slice_name in SLICES, f"restatement_variation {slice_name!r} names no mined slice; one of {sorted(SLICES)}"
-    rules: PairedRules = load_rules(SLICES[slice_name])
+    rules: PairedRules = load_rules(slice_path(slice_name))
     rng: random.Random = random.Random(seed + SEED_RESTATEMENT_SALT)
     policy: str = LOCKED if chance(rules.countersubject_locked, rng) else NOT_KEPT
     lines: list[Line] = complex_lines(pair)

@@ -1,5 +1,5 @@
-"""JOIN two composed sections into one piece (docs/Tier3_Design/toccata.md S6o.1): the toccata, then its fugue, one
-work played straight through (his "Harpsichord, fugue inside", BWV 910-916).
+"""JOIN two composed sections into one piece (docs/Tier3_Design/toccata.md S6o.1): the capriccio, then its fugue, one
+work played straight through (his "Harpsichord, fugue inside", after BWV 910-916).
 
 Each section is composed whole by its own engine; the join moves the second after the first and touches nothing else.
 - `join_notes`: the second's `.note` rows after the first's, offsets moved by the first's bars, bars renumbered.

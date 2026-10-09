@@ -22,7 +22,7 @@ from common.constants_form import SEED_KEY_ARRIVAL_SALT
 from common.domain import CadenceSpec, EntrySpec
 from paired_ideas.paired_idea import chance
 from paired_ideas.paired_rules import PairedRules, load_rules
-from planner.entry_variation import SLICES
+from paired_ideas.paired_slices import slice_path
 from tracer import Tracer
 
 _MIN_EPISODE_BARS: int = 3      # the episode keeps two bars of its own key, then gives one to the new
@@ -33,8 +33,7 @@ def harmonic_journey(*, key_journey: list[tuple[int, str]], entries: list[EntryS
     """*key_journey* with the drawn arrivals moved a bar back into their episodes (module docstring)."""
     if not slice_name:
         return key_journey
-    assert slice_name in SLICES, f"restatement_variation {slice_name!r} names no mined slice; one of {sorted(SLICES)}"
-    rules: PairedRules = load_rules(SLICES[slice_name])
+    rules: PairedRules = load_rules(slice_path(slice_name))
     rng: random.Random = random.Random(seed + SEED_KEY_ARRIVAL_SALT)
     taken: set[int] = ({b for e in entries for b in range(e.bar, e.bar + e.entry_bars)}
                        | {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)})

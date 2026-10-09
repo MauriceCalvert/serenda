@@ -31,6 +31,9 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from itertools import product
 
+from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
+from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
+from common.constants_sweep import INNER_LEAP_MAX as _INNER_LEAP
 from common.domain import HarmonicSlot
 from common.domain_support import Strike
 from playability.playability_hand_reach import ReachBody
@@ -41,10 +44,7 @@ from register.skeleton import PosMidi, key_pos_midi
 from theory.metre import beat_length
 
 _PITCH_CLASSES: int = 12
-_TRIAD: frozenset[int] = frozenset({0, 3, 4, 6, 7, 8})     # root, third, fifth (any quality) above the root
-_THIRD: frozenset[int] = frozenset({3, 4})
 _NEAR_HOME: int = 12            # a head lies within an octave of its part's drawn home
-_INNER_LEAP: int = 5            # an inner part's move beyond a fourth costs one (Bach 44/47 within it)
 BRANCH: int = 6                 # head sets tried at each strike
 BUDGET: int = 4000              # head sets tried in all
 

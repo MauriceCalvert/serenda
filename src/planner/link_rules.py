@@ -1,6 +1,7 @@
 """The sequence LINK rules: how Bach's sequences restate, vary and break their units
 (data/mined/toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
-toccata_implement.md S4c items 2, 5 and 9), loaded and checked.
+toccata_implement.md S4c items 2 and 5 -- item 9's reader, the capriccio's sequence body, was deleted 2026-10-09),
+loaded and checked. A slice's links sit beside its mined ideas (`links_path`).
 
 The file is MINED; nothing in it is typed by hand, and the composer reads only this, never a Bach piece (R10). A
 fault names the regenerate command: external data is assumed faulty (CLAUDE.md, Coding).
@@ -13,7 +14,10 @@ from pathlib import Path
 
 import yaml
 
-LINKS_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "mined" / "toccata" / "sequence_links.yaml"
+from paired_ideas.paired_slices import slice_path
+
+_LINKS_FILE: str = "sequence_links.yaml"
+LINKS_PATH: Path = Path(__file__).resolve().parents[2] / "data" / "mined" / "toccata" / _LINKS_FILE
 _REGENERATE: str = (r"regenerate it: .venv\Scripts\python.exe tools\toccata_links.py --out "
                     r"data\mined\toccata\sequence_links.yaml")
 POSITIONS: tuple[str, ...] = ("2", "3", "4+")
@@ -69,6 +73,11 @@ def load_links(path: Path = LINKS_PATH) -> LinkRules:
                      returns=_pair(doc["returns"], "returns"), return_gap_bars=int(doc["return_gap_bars"]),
                      exact_runs=_counts(doc["exact_runs"], "exact_runs"),
                      breaks={str(k): int(v) for k, v in doc["breaks"].items()})
+
+
+def links_path(slice_name: str) -> Path:
+    """The link rules of the slice a brief names: the mined file beside its ideas (`paired_slices.slice_path`)."""
+    return slice_path(slice_name).parent / _LINKS_FILE
 
 
 def position(link: int) -> str:

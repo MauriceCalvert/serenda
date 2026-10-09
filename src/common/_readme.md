@@ -207,6 +207,22 @@ direction the layering law enforces.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 
+The sectional Form's constants and plan types (docs/Tier3_Design/toccata.md S6d-S6h):
+
+- `constants_sweep.py` — The SECTIONAL Form's section families (docs/Tier3_Design/toccata.md S6d): the free line a
+  capriccio opens on and the running line over a struck support that follows it, and the Adagio's chordal body (S6h).
+- `domain_chordal.py` — The CHORDAL BODY of an Adagio (docs/Tier3_Design/toccata.md S6h.3): four parts struck
+  together, every part a voice, the top passing where it moves a third and any part but the bass suspending (Bach's
+  durezze).
+- `domain_support.py` — The STRUCK SUPPORT under a running line (docs/Tier3_Design/toccata.md S6d.2 item 5, S6d.3):
+  the Adagio opening's texture, and the chord technique's producer (S4).
+- `domain_sweep.py` — The SWEEP's per-piece draw and plan (docs/Tier3_Design/toccata.md S6c.3, S6d): the free line a
+  capriccio opens on, decided at plan time from the seed so the render stays deterministic (CLAUDE.md: no RNG through
+  the engraved music).
+- `section_parts.py` — The ROLES of a sectional piece's parts (docs/Tier3_Design/toccata.md S6e.4 item 1): the LEAD
+  (the formation's first part: the sweep's upper hand, the Adagio's runner), the FOUNDATION (the bass: the sweep's
+  lower hand, the support's bass) and the INNER parts ...
+
 ## Outputs
 
 None — this is a library. It produces the typed values everything else is built from.

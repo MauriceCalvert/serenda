@@ -6,7 +6,8 @@ row tours after the opening, their bars, whether the top runs into the close, an
   A body not ending home gains a home area of `_HOME_BARS`, so the tonic is heard before the close.
 - **Keys.** A minor home takes the labels as they are (every row's Adagio is minor); a major home maps each by its
   FUNCTION (`_MAJOR_OF`: the relative to the relative, the subdominant to the subdominant, ...).
-- **The approach.** The last `APPROACH_BARS` of the final home area, where the row's top runs FASTER into the close
+- **The approach.** The last `APPROACH_BARS` (`common.constants_sweep`) of the final home area, where the row's top
+  runs FASTER into the close
   than over its body (S6h.1 rule 5: 4/6); `None` where it does not (915/2 slows into its close).
 - **Journey.** `(1, home)`, then each area's first bar where its key changes: the sweep and the opening are home.
 
@@ -21,7 +22,6 @@ from planner.body_witnesses import BodyRow
 from planner.key_journey_resolver import resolve_journey
 from planner.support_plan import runner_value
 
-APPROACH_BARS: int = 2          # the top runs into the home close over the body's last two bars (S6h.1 rule 5)
 _MIN_AREA_BARS: int = 2         # a key region holds a phrase: two bars at least
 _HOME_BARS: int = 3             # an appended home area: the tonic heard, then the approach's two bars (critique 15)
 _TONIC: str = "i"

@@ -1,7 +1,7 @@
 """The shared span-render loop: a spun-path Form's figuration spans rendered in bar order through
 the VM, threading the seam state between them (prelude_voices.md S4.7, S10 S1.0 C1).
 
-Both spun-path Forms render their body HERE -- `device_schedule` (the prelude and the capriccio)
+Both spun-path Forms render their body HERE -- `device_schedule` (the prelude and the praeludium)
 and `prelude_arch` -- so the per-span state they thread is one piece of code (A007, L017), where
 it had been two copies of one loop. That state is the SEAM CARRY (`seam_carry.SeamCarry`, S10 S1.5b R0): every
 span's close per voice index, built HERE (`span_close`) from the notes the span RENDERED -- the surface the checker

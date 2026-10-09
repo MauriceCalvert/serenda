@@ -1,14 +1,14 @@
 """The toccata omissions (docs/Tier3_Design/toccata/toccata_implement.md S4c): the mined link rules, the walked
 episodes' material, laps and return (items 2, 5, 6), the paired entries (item 7), the modulating episodes (item 4),
-the capriccio body's links (item 9), the opening cell and the subject draw's rank (item 8).
+the opening cell and the subject draw's rank (item 8). Item 9, the capriccio body's links, went with the sequence body
+(deleted 2026-10-09, toccata_implement.md S4i).
 
 Each property ships the case it must REJECT: no slice changes nothing; a malformed rules file is refused; a lap never
 moves its first note nor makes a repeat; a return needs an earlier episode far enough before it; a pair needs room and
-an arrival or ground entry; an arrival moves back only into a free episode of three bars, never the return; a varied
-link keeps its half bar's pitches; a chromatic note has no place in the opening cell; a head unlike the cell ranks
+an arrival or ground entry; an arrival moves back only into a free episode of three bars, never the return; a chromatic
+note has no place in the opening cell; a head unlike the cell ranks
 after a like one; an opening cell of non-integers is refused.
 """
-import random
 from dataclasses import replace
 from fractions import Fraction as F
 from pathlib import Path
@@ -19,7 +19,8 @@ import pytest
 from assembly.opening_cell import opening_cell
 from assembly.suite_plan import _parse_movement
 from brief.brief_resolver_episode import resolve_development_keys, resolve_opening_cell
-from composition_model.sectional_body import APPROACH_BARS, BodyArea, tonic_area
+from common.constants_sweep import APPROACH_BARS
+from composition_model.sectional_body import BodyArea, tonic_area
 from imitative.imitative_journey import draw_route, invention_dwell
 from imitative.imitative_journey_order import woven_transitions
 from common.domain import Note
@@ -32,9 +33,7 @@ from planner import entry_pairs, episode_variation, key_arrivals
 from planner.entry_pairs import pair_entries
 from planner.episode_variation import vary_episodes
 from planner.key_arrivals import harmonic_journey
-from planner.link_rules import EXACT, EXCURSION, VARIED, load_links, position
-from planner.sequence_figure import Model, moved as _moved, realised, thinned as _thinned, turned as _turned
-from planner.sequence_link_variation import built_breaks, models_line, plan_models, vary_body
+from planner.link_rules import EXACT, load_links, position
 from subject_head_rank import head_ranked, likeness, ranked_walk
 from weave.weave_ep_authored import authored, bar_laps, lapped
 from weave.weave_line import WeaveLine
@@ -111,7 +110,7 @@ def check_the_material_varies_the_lines_keeping_their_length_and_first_level() -
 
 def _returns_forced(monkeypatch: pytest.MonkeyPatch) -> None:
     links = load_links()
-    monkeypatch.setattr(episode_variation, "load_links", lambda: replace(links, returns=(1, 1)))
+    monkeypatch.setattr(episode_variation, "load_links", lambda _path: replace(links, returns=(1, 1)))
 
 
 def check_a_return_restates_the_first_long_episode_far_enough_before(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -205,72 +204,6 @@ def check_no_arrival_moves_at_zero_odds_or_without_a_slice(monkeypatch: pytest.M
     assert _journey(monkeypatch, (0, 1)) == [(1, "C"), (9, "G"), (18, "Em"), (20, "C")]
     assert harmonic_journey(key_journey=journey, entries=_ENTRIES, cadences=_CADENCES, slice_name="", seed=1,
                             tracer=_Lines()) is journey
-
-
-# --- the capriccio body: short chains of changing models (item 9, S4d) -------------------------------------------
-
-_HALF: F = F(1, 2)
-_FIGURE = tuple((F(i, 16), F(1, 16), p) for i, p in enumerate([60, 64, 67, 72, 67, 64, 60, 59,
-                                                               62, 65, 69, 74, 69, 65, 62, 60]))
-
-
-_LAYOUTS: tuple[str, ...] = ("plain",) * 6 + ("exchanged",) * 8
-
-
-def check_each_layout_group_starts_plain_and_its_models_change_in_short_chains() -> None:
-    runs: list[int] = []
-    kinds: set[str] = set()
-    for s in range(40):
-        models = plan_models(_LAYOUTS, load_links(), random.Random(s))
-        assert len(models) == len(_LAYOUTS) and models[0] == Model() and models[6] == Model()
-        run = 1
-        for a, b in zip(models, models[1:]):
-            run = run + 1 if a == b else (runs.append(run) or 1)
-        kinds |= {k for m in models for k, on in (("r", m.turned and not m.away), ("h", m.thin), ("v", m.varied),
-                                                   ("x", m.away)) if on}
-    assert sum(runs) / len(runs) < 3, "a model is stated, restated once or twice, then changed"
-    assert kinds == {"r", "h", "v", "x"}, "every break kind the body builds is drawn"
-
-
-def check_the_mined_breaks_must_hold_every_built_kind() -> None:
-    """REJECT: a rules file whose breaks lack a kind the body builds."""
-    rules = load_links()
-    with pytest.raises(AssertionError, match="lack a kind the body builds"):
-        built_breaks(replace(rules, breaks={k: v for k, v in rules.breaks.items() if k != "rhythm"}))
-
-
-def check_a_thinned_half_keeps_every_other_note_held_to_the_next() -> None:
-    thinned = _thinned(_FIGURE, F(0), _HALF)
-    assert [(o, d, p) for o, d, p in thinned[:4]] == [(F(i, 8), F(1, 8), p) for i, p in enumerate([60, 67, 67, 60])]
-    assert thinned[4:] == _FIGURE[8:], "only the busiest half bar is thinned"
-
-
-def check_a_model_turned_and_thinned_keeps_each_half_bars_pitches() -> None:
-    out = realised(_FIGURE, Model(turned=True, thin=True, varied=((1, True),)), F(0), _HALF)
-    assert len(out) == 12 and {p for o, _d, p in out if o < _HALF} <= {60, 64, 67, 72, 59}
-    assert {p for o, _d, p in out if o >= _HALF} <= {62, 65, 69, 74, 60}
-
-
-def check_a_varied_link_keeps_its_half_bars_pitches_and_makes_no_repeat() -> None:
-    moved = _moved(_FIGURE, {7, 9}, F(0), _HALF)
-    assert moved[0] == _FIGURE[0] and moved[7][2] in {60, 64, 67, 72} and moved[9][2] in {62, 65, 69, 74, 60}
-    assert all(a[2] != b[2] for a, b in zip(moved, moved[1:]))
-
-
-def check_an_excursion_turns_each_half_bar_back_keeping_the_rhythm() -> None:
-    turned = _turned(_FIGURE, F(0), _HALF)
-    assert [p for _o, _d, p in turned[:8]] == [59, 60, 64, 67, 72, 67, 64, 60]
-    assert [(o, d) for o, d, _p in turned] == [(o, d) for o, d, _p in _FIGURE]
-
-
-def check_the_body_is_the_models_own_without_a_slice() -> None:
-    links = [{0: _FIGURE}]
-    assert vary_body(links, figures=[0], layouts=("plain",), slice_name="", seed=1, start_bar=1, bar=F(1),
-                     tracer=_Lines()) is links
-
-
-def check_the_trace_marks_each_new_model() -> None:
-    assert models_line((Model(), Model(), Model(turned=True), Model(turned=True, away=True))) == ". . | r | xr"
 
 
 # --- the opening cell and the subject draw (item 8) -------------------------------------------------------------

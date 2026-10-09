@@ -1,6 +1,7 @@
-"""Compose a TOCCATA WITH ITS FUGUE INSIDE, one work (docs/Tier3_Design/toccata.md S6o.1; his "Harpsichord, fugue
-inside", BWV 910-916): the `capriccio_fugue` assembly (data/taxonomy/suites.yaml: the toccata, then a `fugue4` in its
-key), or another toccata suite (`--occasion`: `capriccio_imitation_fugue` puts a slow imitative section between them,
+"""Compose a CAPRICCIO WITH ITS FUGUE INSIDE, one work (docs/Tier3_Design/toccata.md S6o.1; his "Harpsichord, fugue
+inside", after Bach's manualiter toccatas BWV 910-916): the `capriccio_fugue` assembly (data/taxonomy/suites.yaml: the
+capriccio, then a `fugue4` in its key), or another capriccio suite (`--occasion`: `capriccio_imitation_fugue` puts a
+slow imitative section between them,
 toccata_implement.md S4e; `capriccio_arioso_fugue` makes the capriccio's body an arioso, S4f), its movements joined in
 order (`assembly.section_join`), checked whole and rendered.
 
@@ -8,7 +9,7 @@ order (`assembly.section_join`), checked whole and rendered.
 
 The movements compose one after the other in this process (`assembly.suite_composer`), each at its suite seed (the
 fugue's is the capriccio's plus the suite salt, or `--fugue-seed` outright), so a fugue the planner refuses fails the
-run, naming it -- no other seed is tried behind his back. Writes `<out>/toccata_fugue_<key>_<seed>.*` (`.note`,
+run, naming it -- no other seed is tried behind his back. Writes `<out>/<occasion>_<key>_<seed>.*` (`.note`,
 `.mid`, `.human.mid`, `.formation`, `.trace`, `.flac`), the movements' own runs under `<out>/_sections/`:
 - the `.note` and the `.mid`: the sections on one grid, the `.mid` with each section's tempo;
 - the `.human.mid`: ONE tempo, each later section's ticks rescaled to its own speed (REAPER reads one tempo, S6o.1's

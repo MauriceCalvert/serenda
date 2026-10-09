@@ -39,7 +39,8 @@ from common.constants_taxonomy import SHELVED_PRESETS
 # Decorrelates the idiom draw from the form/cadence/content streams (A005).
 _SEED_IDIOM_SALT: int = 90210
 
-# Idioms retired from VALID_IDIOMS 2026-09-15 (operator ruling, #0375), each admitted by no live Form.
+# Idioms retired from VALID_IDIOMS 2026-09-15 (operator ruling, #0375), each admitted by no live Form, and `sequence`
+# 2026-10-09 (the sectional Form's sequence body, deleted on his ear).
 # A brief, a genre file or --idiom naming one is REFUSED with the reason, never reported as a bare
 # unknown name -- the treatment brief_resolver_genre._RETIRED_KNOBS gives a retired knob. Idiom ->
 # where it went. Restoring one is constants_taxonomy.VALID_IDIOMS's recipe (a consumer first): `arioso`
@@ -57,6 +58,8 @@ _RETIRED_IDIOMS: dict[str, str] = {
                         "ea2e17f3, T1 eef62753)",
     "bariolage": "the figuration and sectional Forms that rendered it were excised (T10 ea2e17f3, "
                  "T1 eef62753)",
+    "sequence": "the sectional Form's sequence body was retired on his ear and deleted 2026-10-09 "
+                "(toccata_implement.md S4i: one model through the keys is one V7 -> I every bar)",
 }
 
 
@@ -199,7 +202,7 @@ def _resolve_idiom(
 
     if explicit is not None:
         assert explicit not in _RETIRED_IDIOMS, (
-            f"idiom {explicit!r} is RETIRED (#0375, operator ruling 2026-09-15): "
+            f"idiom {explicit!r} is RETIRED (operator rulings: #0375 2026-09-15, the sequence body 2026-10-09): "
             f"{_RETIRED_IDIOMS[explicit]}. Drop the `idiom:` key or --idiom, or choose one Form "
             f"{form!r} admits: {sorted(legal_idioms)}."
         )

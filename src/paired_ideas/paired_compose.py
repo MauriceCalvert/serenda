@@ -1,6 +1,7 @@
 # Degree convention: 1-based (tonic=1). Duration convention: whole-note units.
 
-"""The toccata subject + countersubject, as BWV 911's fugue lays them out (docs/Tier3_Design/toccata/toccata_subject.md).
+"""The capriccio fugue's subject + countersubject, as BWV 911's fugue lays them out
+(docs/Tier3_Design/toccata/toccata_subject.md).
 
 One voice, alone: the HEAD, the head again a bar later at pitch, then the COUNTERSUBJECT (a cell sequenced by step and
 a run) from the first beat of the cell's grid after the second head. The second head's last note is held up to it.

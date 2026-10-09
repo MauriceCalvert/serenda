@@ -9,7 +9,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from composition_model.sectional_body import APPROACH_BARS, approach_value, body_areas, body_journey, merged_areas
+from common.constants_sweep import APPROACH_BARS
+from composition_model.sectional_body import approach_value, body_areas, body_journey, merged_areas
 from planner.body_draw import draw_body
 from planner.body_witnesses import BodyRow, load_body_witnesses
 from planner.cell_rows import CellRow, Line

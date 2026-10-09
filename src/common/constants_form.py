@@ -142,7 +142,6 @@ SEED_FORM_LEAD_SALT: int = 409  # the Form's lead-rotation draw: woven (Phase 4)
 SEED_RESTATEMENT_SALT: int = 863  # the woven middle statements' variations (planner.entry_variation): its own stream
 SEED_EPISODE_VARIATION_SALT: int = 877  # the walked episodes' material, laps and return (planner.episode_variation)
 SEED_ENTRY_PAIR_SALT: int = 881  # the middle entries paired in their key (planner.entry_pairs)
-SEED_LINK_VARIATION_SALT: int = 883  # the capriccio body's links varied and broken (planner.sequence_link_variation)
 SEED_KEY_ARRIVAL_SALT: int = 887  # the arrivals moved back into the episode before them (planner.key_arrivals)
 
 # The interval classes above a home tonic, named as degrees: the binary plan's medial relations (scarlatti_genre.md

@@ -3,7 +3,7 @@
 A figure-cell vocabulary is the figure voice's cell. `slice_rows` restricts the row read to
 the highest-mean-pitch actuator, in SQL, so the pure `mine_cells` reducer never sees the
 accompaniment -- BWV 922's left-hand broken octave `[-7, 7, -7]` won its movement's modal vote
-under the old all-voice read because a capriccio's right hand varies bar to bar while the bass
+under the old all-voice read because a toccata's right hand varies bar to bar while the bass
 oscillation is dead-regular.
 
 The row read is a SQL subquery inside `slice_rows` (which `mine_slice_cells` calls); this

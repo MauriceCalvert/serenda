@@ -24,7 +24,7 @@ from common.domain_formation import Formation
 from common.imitative_parts import companion
 from paired_ideas.paired_idea import chance
 from paired_ideas.paired_rules import PairedRules, load_rules
-from planner.entry_variation import SLICES
+from paired_ideas.paired_slices import slice_path
 from tracer import Tracer
 
 PAIR_CAUSE: str = "pair"
@@ -52,8 +52,7 @@ def pair_entries(*, entries: list[EntrySpec], cadences: list[CadenceSpec], total
     """*entries* with each drawn partner after its entry (module docstring); unchanged when *slice_name* is ""."""
     if not slice_name:
         return entries
-    assert slice_name in SLICES, f"restatement_variation {slice_name!r} names no mined slice; one of {sorted(SLICES)}"
-    rules: PairedRules = load_rules(SLICES[slice_name])
+    rules: PairedRules = load_rules(slice_path(slice_name))
     rng: random.Random = random.Random(seed + SEED_ENTRY_PAIR_SALT)
     taken: set[int] = ({b for e in entries for b in range(e.bar, e.bar + e.entry_bars)}
                        | {b for c in cadences for b in range(c.bar - c.bars + 1, c.bar + 1)})

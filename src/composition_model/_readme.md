@@ -141,6 +141,25 @@ Not a model:
   all name. A leaf: it depends on `theory.metre` and nothing in `composition_model`, so the draw,
   the palette and the two rankings can each read the gate without reading one another (L002).
 
+The sectional Form's plan, beside `sectional.py`, `sectional_plan.py` and `sectional_close.py`
+(docs/Tier3_Design/toccata.md S6d.2, S6h.3):
+
+- `sectional_arioso.py` — The ARIOSO body's plan pieces (docs/Tier3_Design/toccata/toccata_implement.md S4f): the
+  sectional Form's `arioso` idiom is the chordal body (`composition_model.sectional_chordal`) with these two parts its
+  own.
+- `sectional_body.py` — The sectional plan's ADAGIO BODY layout (docs/Tier3_Design/toccata.md S6h.3): the key areas
+  the drawn `adagio_body` row tours after the opening, their bars, whether the top runs into the close, and the key
+  journey they make.
+- `sectional_chordal.py` — The Adagio BODY's plans (docs/Tier3_Design/toccata.md S6h.3, S6i.3): its chordal plan, and
+  the approach after it.
+- `sectional_inner.py` — The sectional plan's INNER PARTS (docs/Tier3_Design/toccata.md S6e.4): the support plan given
+  its inner parts, planned over the span's grid around the formation's drawn homes (`planner.support_inner_search`).
+- `sectional_layout.py` — The SECTIONAL Form's LAYOUT (docs/Tier3_Design/toccata.md S6d.2, S6h.3): the piece's draws
+  and the sections they make, one pure function of the brief (A005), read alike by `SectionalModel.body_bars`, its
+  `plan_spine` (the key journey) and `build_spans` (the ...
+- `sectional_sections.py` — The SECTIONAL Form's section PLANS (docs/Tier3_Design/toccata.md S6d.2 items 5-6, S6h.3),
+  stamped on their spans.
+
 ## Outputs
 
 A `FormalPlan` for the piece and, through its renderers, the composed notes. Model choice is

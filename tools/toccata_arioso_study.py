@@ -20,7 +20,9 @@ from collections import defaultdict
 from fractions import Fraction
 from pathlib import Path
 
-_DB: Path = Path(__file__).resolve().parents[1].parent.parent / "serenda" / "corpus" / "canonical.db"
+from main_corpus import CANONICAL_DB
+
+_DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
 # Bach's chordal ariosos on one sighing figure (toccata.md S6p.1 rule 4): (BWV, ordinal, first bar, last bar).
 SPANS: tuple[tuple[str, int, int, int], ...] = (("910", 1, 19, 40), ("913", 1, 15, 32), ("916", 2, 1, 21))
 _THIRTY_SECOND: Fraction = Fraction(1, 32)

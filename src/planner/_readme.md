@@ -330,6 +330,79 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `plan_pair_agreement.py` -- E12: each pair-derived plan field re-derived for the PLAYED pair (a substitute can
   differ from the draw the plan was built on): PLAN_PAIR_RESIDUE, pending R17.
 
+The sectional Form's planners (the capriccio, docs/Tier3_Design/toccata.md S6d-S6n and toccata/toccata_implement.md),
+and the woven fugue's variation hooks (S4c):
+
+- `arioso_plan.py` — The ARIOSO's plan (docs/Tier3_Design/toccata/toccata_implement.md S4f; the operator, 2026-10-08:
+  *"yes, do the arioso"*): ONE SIGH carried through the whole body and passed between the top and the bass, its rhythm
+  renewed every stretch, ornamented in 32nds at ...
+- `arioso_struck.py` — The ARIOSO's STRUCK ARRIVALS (docs/Tier3_Design/toccata/toccata_implement.md S4f item 5; the
+  operator, 2026-10-08: *"i hear no struck chords"*).
+- `body_draw.py` — The Adagio body's per-piece draw (docs/Tier3_Design/toccata.md S6h.2): which of Bach's chordal
+  Adagios the body after the opening takes its measurements from, decided once from the seed (A005).
+- `body_witnesses.py` — Loader for the Adagio BODY's witness rows (docs/Tier3_Design/toccata.md S6h): one
+  `adagio_body` row per chordal Adagio of Bach's manualiter toccatas, mined into a `data/mined/<slice>/` file by
+  `tools/mine_toccata_adagios.py`.
+- `cell_rows.py` — The CELL vocabulary of the toccata Adagios (docs/Tier3_Design/toccata.md S6i.3): Bach's half bars
+  taken WHOLE -- the top line and the bass line (each's onsets inside the half bar and its semitone steps from its
+  head through every note it attacks) and the ...
+- `chordal_bass.py` — The BASS LINE of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3, the critique's
+  M10): planned before the heads, from the strikes and each half bar's cell.
+- `chordal_cost.py` — The COSTS of a chordal body's choice at a strike (docs/Tier3_Design/toccata.md S6h.3, S6i.3,
+  S6f), one unit each, read by the search (`planner.chordal_search`) beside every checker warning the lines carry.
+- `chordal_figure.py` — A cell's LINE realised from a part's head (docs/Tier3_Design/toccata.md S6i.3, the critique's
+  F2): one half bar of an idea in the top or the bass.
+- `chordal_heads.py` — The HEADS of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6i.3): at every
+  strike -- one each half bar -- each part, the top (the formation's lead) and the inner parts top first, sounds a
+  head, struck with the bass.
+- `chordal_keys.py` — A KEY CANNOT BE STRUCK WHILE IT IS HELD (toccata.md S6l.14): playability, so HARD
+  (way_of_working.md, Out of the rut: generators are hard on checker ERRORS and playability).
+- `chordal_lines.py` — The LINES of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3): the parts' notes
+  from the strikes, each half bar's cell and the heads chosen so far (`planner.chordal_heads.Step`).
+- `chordal_search.py` — The SEARCH that plans an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6f):
+  depth-first over the strikes, RANKED, one search across every key area of the body.
+- `chordal_strikes.py` — The STRIKES of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3): one each HALF
+  BAR -- every part sounds a head there, and the half bar's cell moves them after it -- inside each harmony slot, with
+  the slot's root for the bass.
+- `chordal_suspend.py` — The SUSPENSIONS of an Adagio's chordal body and the choices at a strike
+  (docs/Tier3_Design/toccata.md S6h.3, S6i.3), split out of `planner.chordal_heads` at the M008 gate; the rules are
+  stated there.
+- `chordal_why.py` — WHY a chordal body's half bar holds its chord (docs/Tier3_Design/toccata.md S6n.4): the trace's
+  reading of each fallback, on the request before any hold.
+- `idea_kinds.py` — The KINDS of an Adagio body's idea (docs/Tier3_Design/toccata.md S6k.5, S6n; the operator,
+  2026-10-07: *"rhythm should speed up and slow down at each idea (a slow for a few bars, faster for a few, a few
+  sudden unexpected heavy chords, a light sprint, and so ...
+- `idea_plan.py` — The Adagio body's IDEAS (docs/Tier3_Design/toccata.md S6k.5; the operator, 2026-10-07: *"toccatas
+  are for showing off ... rhythm should speed up and slow down at each idea"*, *"the most important thing is
+  variety"*, *"in a capriccio, anything goes, let rip"*; ...
+- `ornament_devices.py` — The ARIOSO's ORNAMENTS (docs/Tier3_Design/toccata/toccata_implement.md S4f item 3; the
+  operator, 2026-10-08: *"bach uses 1/32 to add rhythmic variety, we have none"*): a written 32nd figure on the sigh's
+  note, as Bach writes his trill on the appoggiatura ...
+- `rhythm_devices.py` — The RHYTHMIC DEVICES of an Adagio body's idea (docs/Tier3_Design/toccata.md S6k.5; the
+  operator, 2026-10-07: *"cross-rhythm, metric displacement, written-out broadening, phrase extension and elision,
+  dotted rhythms and notes inegales, Lombard rhythm"*, and ...
+- `support_inner.py` — The INNER PARTS of a struck support (docs/Tier3_Design/toccata.md S6e, S6e.4, S6f): the members
+  as voices.
+- `support_inner_rank.py` — The RANKING of a struck support's head sets at one strike (docs/Tier3_Design/toccata.md
+  S6e.4, S6f): the sets the walking part reaches by STEPS from its previous head, ranked as they always were; and in
+  the search's second pass (toccata_implement.md S4h, a ...
+- `support_inner_search.py` — The SEARCH that plans a support's inner parts (docs/Tier3_Design/toccata.md S6e.4, S6f):
+  depth-first over the strikes' head sets (`planner.support_inner`), RANKED, never refusing on a cost.
+- `entry_pairs.py` — Middle entries in PAIRS, one key at a time (docs/Tier3_Design/toccata/toccata_implement.md S4c
+  item 7; keys S3 rule 10: 911 states two entries in each key).
+- `entry_variation.py` — The woven MIDDLE STATEMENTS VARIED (docs/Tier3_Design/toccata/toccata_implement.md S4a, V;
+  his 2026-10-08 "we repeat simply by transposition -- predictable. bach changes either the pitches or the rhythm
+  slightly every bar or 2", "the next bar is a variation, ...
+- `key_arrivals.py` — Episodes that MODULATE (docs/Tier3_Design/toccata/toccata_implement.md S4c item 4; keys S3 rule
+  12: 45 of Bach's 106 key changes in the nine toccata fugues come out of an episode, no entry in the three bars
+  before; mined by `toccata_keys.episode_changes` into ...
+- `episode_variation.py` — The walked episodes' AUTHORED variation, drawn at plan time
+  (docs/Tier3_Design/toccata/toccata_implement.md S4c items 2, 5 and 6; the capriccio's fugue alone, where its brief
+  names a restatement slice; "" plans the walk as before).
+- `link_rules.py` — The sequence LINK rules: how Bach's sequences restate, vary and break their units
+  (data/mined/toccata/sequence_links.yaml, mined by tools/toccata_links.py; docs/Tier3_Design/toccata/
+  toccata_implement.md S4c items 2 and 5 -- item 9's reader, the capriccio's ...
+
 ## Outputs
 
 One validated `FormalPlan` — the complete specification of the piece — plus its trace. A seed

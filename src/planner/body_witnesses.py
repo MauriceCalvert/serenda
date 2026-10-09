@@ -19,6 +19,7 @@ from pathlib import Path
 
 from axis_draw.axis_artefact import CorpusStampFields, parse_corpus_stamp
 from common.artefact_gates import count, exact_keys, unique_yaml
+from common.constants_sweep import APPROACH_BARS as _APPROACH_BARS
 from planner.cell_rows import CellRow, cell_row
 from planner.opening_witness_fields import parse_bars, parse_counts, parse_metre, parse_share, parse_value
 
@@ -33,7 +34,6 @@ _GAP_KEYS: frozenset[str] = frozenset({"min", "median", "max", "n"})
 # The diatonic keys of a MINOR home, the only areas the miner writes (every row's Adagio is in a minor key): the
 # relative (III), the subdominant (iv), the dominant minor (v), the submediant (bVI) and the relative's dominant (VII).
 MINOR_AREAS: frozenset[str] = frozenset({"i", "III", "iv", "v", "bVI", "VII"})
-_APPROACH_BARS: int = 2
 
 
 @dataclass(frozen=True)

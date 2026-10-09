@@ -41,8 +41,9 @@ from pathlib import Path
 from statistics import median
 
 from analysis.io.corpus_reader import pitch_name
+from main_corpus import CANONICAL_DB
 
-_DB: Path = Path(__file__).resolve().parents[1].parent.parent / "serenda" / "corpus" / "canonical.db"
+_DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
 _PC: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _GRID: int = 32                 # an onset is read on the 32nd grid of the whole note
 _SHARE: float = 0.6             # a bar restates when this share of its attacks lies in matching pairs

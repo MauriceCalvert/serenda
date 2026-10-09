@@ -145,7 +145,7 @@ def main() -> None:
         else:
             print(f"- COUNTERSUBJECT {_describe(grid, voice[cs_start:c_end + 1], ppq)}; {len(c_occ)} occurrences")
         hand = {letter: f"{start}-{end}" for letter, _side, start, end in ideas}
-        print(f"- hand cuts (toccata_fragments.md S6.2): " + ", ".join(f"{k} {v}" for k, v in hand.items()))
+        print("- hand cuts (toccata_fragments.md S6.2): " + ", ".join(f"{k} {v}" for k, v in hand.items()))
 
 
 if __name__ == "__main__":
