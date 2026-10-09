@@ -1959,6 +1959,13 @@ and 45)"*), and at b40, in a bare texture under a leaping CS1, as a mistake. The
 library's, certified so (`counterpoint_solver_legal_set.md`): a CS whose head is an unprepared dissonance against the
 subject is the library's certification question, and a change there redraws every fugue's subject -- the counterpoint
 lane's design, not taken here.
+*Two more focused blind reads* (Bob, five-bar excerpts, the formation line only): **Dm b20-24** confirms both capriccio
+BLOCKERs -- b23 the held E6 a major seventh over bare Fs left by a tritone, b22 the outer voices in twelfths; **Dm
+b38-42** confirms b40 (*"the bass sits a full beat on B2 under C5 (minor 9th), A3 (minor 7th) ... It sounds like a
+wrong bass note"*) and names the C-against-B rub as SYSTEMATIC (b39, b40, b42: the upper parts hold A-minor tones while
+another part passes through B) -- the complex's material, as located above. Weighed again: a change to the weave's
+search order would re-rank every entry's candidates in every woven genre for one subject's material, broad unasked
+churn, and the cause stays the library's. Both handed to their lanes (`workflow/todo.md`, 2026-10-09).
 
 ## 4m. The rest pass breathing a subject: measured, refuted by E011 (2026-10-09; S4l's follow-on, its cause)
 
