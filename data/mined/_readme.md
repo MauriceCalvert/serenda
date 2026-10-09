@@ -542,6 +542,15 @@ S4f.2).
   walk draws). The remedy is the woven development's key-area apportioning -- the question
   `data/genres/fugue4.yaml` already holds (its OPEN note, 2026-10-03), now every woven genre's -- never a relaxed
   bound. Held until that design lands.
+  *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
+  development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
+  short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key
+  for an exchange panel or the far point's pile, and that minimum is not to be shrunk (L021) -- so under S4's longer
+  exposition and return a short body cannot seat three development keys. The remedy: the ROUTE LENGTH drawn
+  conditioned on the body's development bars. Today the route is drawn at brief time
+  (`imitative_journey.draw_route`, a fixed 0.30/0.70 length prior) and the body after it (`formal_planner`'s
+  length draw), so the condition needs the body drawn first; a driver retry with a shorter route would be a
+  substitute construction (illegal, 2026-10-05).
 - **Found, not this programme's:** `data/grammars/device_schedule/motion_preludes_cells.yaml`, the LIVE prelude cell
   pool, has drifted from the vocabulary it was promoted from: 30 of its 37 cells are not rows of today's staged
   `preludes/cell_vocabulary.yaml` (2026-08-03 pool, 2026-09-29 slice), and `prelude_cell_pool_test` fails on master
