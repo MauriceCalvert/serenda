@@ -300,6 +300,27 @@ of the bar before.
    (2/2, not addressed by design); downbeat octaves and twelfths between the hands, a few weak-beat 4ths and 7ths
    left by leap (local); the minor home's leading tone (1/1 minor, G2's, above). The two recurring causes are the
    deployment's own and are worked next (G3b).
+
+   *G3b (2026-10-09), the two recurring causes:* (1) a STATE bar says the head ONCE, its accent snapped as before,
+   and the rest of the bar walks on from the head's last note toward the next goal (`_walk_melody_pitches`) -- the
+   head stated, then spun onward, so the bar travels; no restart at the goal. (2) A STATE or FREE bar (and the span's
+   last) opens on the chord tone nearest its arch goal WITHIN A SIXTH of the note before it (9 semitones, the walk's
+   own leap cap), so a high point is climbed to and left by the line, not leapt at. RESTATE is unchanged.
+   *Prediction:* the same four seeds compose checker-clean; the right hand's moves over a sixth fall well under G3's
+   1.2-3.4% and the 19-20 semitone drops at bar 16 -> 17 vanish; a six-16th STATE bar is the head's four notes then
+   two walking toward the next bar, so the reciting-pitch bars (G/2: 53 of 70 bars on one or two pitches) fall
+   sharply; restatement and the left hand barely move (RESTATE untouched; the bass follows the new line). Hard stop:
+   a checker ERROR, or the restatement rate leaving the corpus's neighbourhood.
+   *As built:* the four seeds checker-clean. Right-hand moves over a sixth 21 -> 8 across the four; G/2's bars on one
+   or two pitches 53 -> 30 of 70 (Am/2 24 -> 24: its head repeats a note, [1, 0, 1], which a three-8th bar states as
+   x y y); restatement 15-44% (G3 17-48%); every cadence approach unchanged. The octave-plus leaps that remain are
+   RESTATE chains (a falling figure restated a fourth or fifth higher) -- Scarlatti's own move, at 1.2% of moves
+   against his 3.75%. **Bob** (blind, the same two seeds): no BLOCKER in either; Am/2 "the line does have a shape
+   ... that much is earned" (G3: "no event and no arc"), G/2 "44 of 70 bars use one of three cells" (G3: 53 of 70 on
+   one or two pitches). Delivered to `d:\downloads\serenda\scarlatti_g3b\`. Recurring in both reads: walked bars
+   SHUTTLE a step like a written-out trill (G/2 bars 19-24, Am/2 23-24, 45-46: the gait walk oscillates when its
+   target is near); the left hand's one rhythm (4 of 4 reads); one head per piece, a neighbour figure in G/2. Local:
+   downbeat octaves/fifths between the hands, a vii°->IV bass tritone (G/2 12-13, the harmony's).
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

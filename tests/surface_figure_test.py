@@ -78,6 +78,27 @@ def check_sequence_head_states_restates_and_walks_to_the_departure() -> None:
     assert abs(last - 72) <= 4, f"the last bar arrives at the departure (72) within a third, not by leap: {last}"
 
 
+def check_a_stated_bar_says_the_head_once_and_walks_on() -> None:
+    """G3b: the head's four notes, then the bar walks on -- never the head restarted at its anchor (Bob, G3: the right
+    hand spun in place)."""
+    spec, grid, frame, rhythm = _stage()
+    lead = sequence_head(cell=_HEAD, frame=frame, rhythm=rhythm, grid=grid, span=spec, plan=None, metre=_METRE,
+                         departure=72)
+    bar = [m for _o, _d, m, _g in _bars(lead)[0]]
+    assert bar[4] != bar[0] or bar[5] != bar[1], f"the fifth and sixth notes do not restart the head: {bar}"
+
+
+def check_a_stated_bar_opens_within_a_sixth_of_the_note_before() -> None:
+    """G3b: no STATE or FREE bar opens more than a sixth from the note before it (the peaks were leapt at)."""
+    plan = FigurePlan(roles=(FIGURE_STATE, FIGURE_STATE, FIGURE_FREE, FIGURE_STATE, FIGURE_STATE, FIGURE_STATE),
+                      cells=_CELLS, shifts=(0,) * _BARS)
+    spec, grid, frame, rhythm = _stage(_spec(figure_plan=plan))
+    lead = sequence_head(cell=_HEAD, frame=frame, rhythm=rhythm, grid=grid, span=spec, plan=None, metre=_METRE)
+    bars = _bars(lead)
+    for b in range(1, _BARS):
+        assert abs(bars[b][0][2] - bars[b - 1][-1][2]) <= 9, f"bar {b + 1} opens by a leap over a sixth: {bars}"
+
+
 def check_a_third_literal_statement_is_left_for_a_walk() -> None:
     """Three bars planned identical (state, exact restate, exact restate over one harmony) -- the checker's
     literal_repeat ERROR: the third walks on instead."""
