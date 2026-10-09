@@ -1941,6 +1941,14 @@ BLOCKER in the bars this change moved** (b45-52, FLAWs). His Dm BLOCKERs lie in 
 capriccio, byte-identical to the version his ear approved) and b37-38 (the fugue's episode, read harder than before).
 Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_stretto\`.
 
+**The remaining BLOCKERs, weighed** (2026-10-09). *Dm b37-38* (the fugue's episode: two players in octaves, a bare
+triple octave, no lead; FLAW in Bob's earlier reads of the same bars): measured with one ruler (every pair of parts,
+consecutive common attacks moving the same way from an octave or fifth into the same class), Bach's nineteen
+four-voice WTC fugues sound **0.071** parallel perfects a bar (median; 862 0.254, the widest 0.407), ours C/1002
+**0.132**, Dm/1000 **0.216** -- above his median, inside his range: Bach precedent, demonstrated, discounts the octaves
+(way_of_working item 4); the idle episode is the FLAW Bob grades it elsewhere. *Dm b22-23* (the capriccio's chordal
+body, the version his ear approved): the capriccio lane's, active in another session (S4k, S4n). Neither is changed here.
+
 ## 4m. The rest pass breathing a subject: measured, refuted by E011 (2026-10-09; S4l's follow-on, its cause)
 
 **The fault** (the fidelity record, S4l): the grammar-rest pass (`weave_rest_pass`) divides an over-long cell by a
