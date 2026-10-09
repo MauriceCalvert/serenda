@@ -22,7 +22,7 @@ from weave.weave_note import Placed
 Band = tuple[int, int]
 
 # The seat search spans keyboard octaves (pos = octave*7 + ...): 0..10 covers MIDI 0..127.
-_SEAT_OCTAVES: tuple[int, ...] = tuple(range(0, 11))
+SEAT_OCTAVES: tuple[int, ...] = tuple(range(0, 11))
 
 
 def _scale(key: str) -> tuple[int, tuple[int, ...]]:
@@ -68,7 +68,7 @@ def seatable(*, line: WeaveLine, key: str, level: int, band: Band) -> bool:
     non-asserting probe behind ``seat_octave_for`` (which asserts). The realizer screens a
     station's seating with this and refuses a genuinely unseatable draw (a wide line in a narrow
     consort compass) rather than crashing on the seat."""
-    for octave in _SEAT_OCTAVES:
+    for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         if band[0] <= min(midis) and max(midis) <= band[1]:
             return True
@@ -80,7 +80,7 @@ def seat_octave_for(*, line: WeaveLine, key: str, level: int, band: Band, centre
     lowest octave wins a tie). ``band`` is the soft seating window; the hard compass is the
     gate's. Asserts a seat exists."""
     best: tuple[int, int] | None = None
-    for octave in _SEAT_OCTAVES:
+    for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         if min(midis) < band[0] or max(midis) > band[1]:
             continue
@@ -97,7 +97,7 @@ def seat_to_apex(*, line: WeaveLine, key: str, level: int, compass: Band, apex: 
     register fix: least excursion above the apex, then as high as fits, so a skewed high-headed line
     stays inside the register instead of poking to the ceiling. Asserts a compass seat exists."""
     best: tuple[tuple[int, int], int] | None = None
-    for octave in _SEAT_OCTAVES:
+    for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         top, bot = max(midis), min(midis)
         if bot < compass[0] or top > compass[1]:
@@ -115,7 +115,7 @@ def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, 
     octave. The perforation check reads this (a line's best case against the arch), NOT the deployment
     seat (which trades a small overshoot for register balance). Asserts the line fits the compass."""
     best: int | None = None
-    for octave in _SEAT_OCTAVES:
+    for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         top, bot = max(midis), min(midis)
         if bot < compass[0] or top > compass[1]:
@@ -128,19 +128,19 @@ def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, 
 
 # A home-apex part's line JOINS its own previous note when an octave of it starts within a major sixth of that note
 # (W-6): Bach's lines meet their next figure by step or a small leap, never by a seventh at a block seam.
-_JOIN_MAX: int = 9
+JOIN_MAX: int = 9
 
 
 def home_seat(*, line: WeaveLine, key: str, level: int, compass: Band, centre: int, prev: int | None) -> int:
     """The in-compass seat octave of a HOME-APEX part's line (W-5, W-6): among the octaves whose first note lies within
-    ``_JOIN_MAX`` of the part's own last pitch *prev*, the one whose median is nearest the home *centre*; with no such
+    ``JOIN_MAX`` of the part's own last pitch *prev*, the one whose median is nearest the home *centre*; with no such
     octave (or no *prev*), the octave nearest the home. Deterministic: the lowest octave wins a tie."""
     best: tuple[tuple[bool, int], int] | None = None
-    for octave in _SEAT_OCTAVES:
+    for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         if min(midis) < compass[0] or max(midis) > compass[1]:
             continue
-        score: tuple[bool, int] = (prev is None or abs(midis[0] - prev) > _JOIN_MAX,   # joins its last pitch first
+        score: tuple[bool, int] = (prev is None or abs(midis[0] - prev) > JOIN_MAX,   # joins its last pitch first
                                    abs(sorted(midis)[len(midis) // 2] - centre))
         if best is None or score < best[0]:
             best = (score, octave)

@@ -1797,6 +1797,52 @@ read elsewhere: `planner.link_rules` and `sequence_links.yaml` (the fugue's epis
 `planner.sequence_progression` (the woven Forms', unrelated). Every other capriccio piece composes byte-identical
 (the log entry).
 
+## 4j. The woven fugue's exposition seated as one (2026-10-09; his "1" of S4i's next steps)
+
+**The fault** (Bob, blind, twice on capriccio Dm/1000, once graded BLOCKER): *"the exposition (bars 29-31) is crammed
+into a single octave: the entries trip over each other, and the bass entry never sounds like a bass ... each
+accompanying part drops to the level of the newest entry instead of holding its own register"*; C/1002 b31-32 the same
+(*"the upper lines cross and pile into one octave directly over the bass's answer"*).
+
+**Measured** (every onset where three or more parts sound; register order by each part's median): Bach's nineteen
+four-voice WTC fugue expositions (`canonical.db`, BWV 846-893 fugues on four actuators, to the end of the fourth
+entry's first statement) sound their parts across a median **16** semitones, adjacent parts **7** apart, a unison at
+**5 %** of moments, crossing **0 %** (the median fugue; 857 the outlier at 33 %). Ours: Dm/1000 b28-32 span **8**, gap 5,
+unison **25 %**, crossed **41 %**; C/1002 b29-33 span **9**, gap 7, unison 7 %, crossed **30 %**.
+
+**The cause** (`weave.weaver_exposition._exp_step`, `weave_place.home_seat`): each line of a step is seated in its own
+part ALONE, nearest the part's drawn home (or joining its last pitch). The four homes are drawn 6-7 semitones apart
+(Dm/1000: 71, 65, 59, 52) and a subject or countersubject spans about as much, so every line lands inside its home
+window and the step still collapses: Dm/1000 b30, soprano CS2 median 68 (window 66-76), alto CS1 65 (60-70), tenor
+subject 63 (54-64) -- three parts within a fifth, the soprano's F4 on the alto's F4. No check sees it: the formation's
+collision veto binds only home-group pairs, and `keyboard_4_woven` has none.
+
+**The fix** (`weave.weave_expo_seat`, new; `weaver_exposition._exp_step` calls it): a step whose parts all seat by home (the
+four-voice fugue formations' `apex_above`) is seated as ONE choice -- each line keeps its two in-compass octaves nearest
+its home, and the step takes the combination with the fewest moments crossing the parts' order, then the fewest unison
+moments, then home_seat's own order (joins, then home distance), so a clean step seats as before. Crossing and unison
+are checker WARNINGS: they rank, never veto. Tests: `tests/weave_expo_seat_test.py`.
+
+**Prediction** (capriccio_fugue C/1002 and Dm/1000, `--fugue-consort harpsichord4_woven`, master and after at once):
+the capriccio movements byte-identical; each fugue's exposition (its bars 1-5) re-seated by octave only, the same
+pitch classes; the fugue after it free to move (each later block joins the exposition's last pitches); the census over
+the exposition: span 12 or more, crossed and unison each 10 % or less; errors 0. **Hard stops:** a refusal (no step
+or block seats), an error, a capriccio movement moving.
+
+**Composed** (`output\s4j`, both pairs at once; after rendered): **as predicted.** Errors 0, no refusal; the capriccio
+movements byte-identical; the fugues moved only from their exposition on (C fugue b3-7, 10 % of its notes; Dm b2-8,
+13 %), by octave. The census over the exposition (Bach's window: to the end of the fourth entry's statement): Dm b28-31
+span 5 -> 27, unison 38 % -> 0, crossed 62 % -> 0; C b29-32 span 9 -> 21, unison 11 % -> 0, crossed 44 % -> 0. The span
+sits above Bach's median 16 (his widest 25.5) because each line takes the side of its home that clears the others; it
+is the woven fugue's own spacing, not this change's -- Dm b32-35, the blocks after the exposition, already sounded
+across 28 before it. One understood point: Dm b32, the first block after the exposition, seats line by line, and the
+alto's line JOINS its raised b31 (lifted to clear the tenor) over the soprano's entry -- 3 % crossed over b32-35 where
+master had none.
+**Bob** (blind, both): C *"the fugal exposition is clean"*; Dm, the exposition no longer named (*"the fugue enters
+cleanly"*). Each names one BLOCKER in bars this change does not move (C b47, the bass subject's E under a held B-flat
+chord, flagged in his earlier reads; Dm b22, the capriccio's parallel twelfths, byte-identical to the version his ear
+approved): inherited. Delivered `d:\downloads\serenda\capriccio_fugue_{C_1002,Dm_1000}_exposition\`.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

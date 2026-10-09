@@ -20,6 +20,8 @@ from fractions import Fraction
 
 from common.domain import EntrySpec
 from weave.weave_complex import WeaveComplex
+from weave.weave_expo_seat import joint_applies, joint_seats
+from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_place import can_seat, realize_line, seat
@@ -43,12 +45,15 @@ def _exp_step(cx: WeaveComplex, entries: list[EntrySpec], k: int, onset: Fractio
     weave's fourth step the first-entered voice has no line left: it is the FREE part, supported from its own
     ``last`` pitch (``weave_free``)."""
     out: list[Placed] = []
-    for i in range(min(k + 1, len(cx.lines))):
-        voice: int = entries[k - i].lead_voice
-        line = cx.lines[i]
-        if not can_seat(cx=cx, line=line, voice=voice, level=0):
-            return None
-        where: int = seat(cx=cx, line=line, voice=voice, level=0, prev=last.get(voice))
+    pairs: list[tuple[WeaveLine, int]] = [(cx.lines[i], entries[k - i].lead_voice)
+                                          for i in range(min(k + 1, len(cx.lines)))]
+    if not all(can_seat(cx=cx, line=line, voice=voice, level=0) for line, voice in pairs):
+        return None
+    # A step whose parts all seat by home is seated as one choice (weave_expo_seat, toccata_implement.md S4j).
+    joint: dict[int, int] = (joint_seats(cx=cx, lines=pairs, level=0, last=last)
+                             if joint_applies(cx=cx, voices=[v for _l, v in pairs]) else {})
+    for line, voice in pairs:
+        where: int = joint[voice] if joint else seat(cx=cx, line=line, voice=voice, level=0, prev=last.get(voice))
         head, tail = breaths.get(voice, (0, 0))
         out += realize_line(line=line, key=cx.key, seat_octave=where, level=0, voice=voice, pace=cx.pace_for(voice, line.name),
                             onset=onset, role=line.name, prov=f"exp.b{entries[k].bar}/v{voice}",
