@@ -417,15 +417,17 @@ def check_final_cadence_bass_arrives_on_its_lowest_note() -> None:
 
 def check_the_grounding_root_stays_inside_the_planned_band() -> None:
     """#0417: `_FINAL_BASS_DROP` is a PREFERENCE inside the band the plan gave this voice,
-    never a licence to leave it. A soprano closing LOW -- a third-close arriving on E4=64 --
-    aims the root at 40, where C2=36 is nearer than C3=48. Seated in the INSTRUMENT compass
-    that grounds the close 19 semitones under its own approach (G3 -> C2), which the checker
-    reads as a masked resolution; seated in the band the arc fitted for this close, C2 is
-    simply not on offer."""
+    never a licence to leave it, and a BOUND below (2026-10-09). A soprano closing LOW -- a
+    third-close arriving on E4=64 -- aims the root at 40, where C2=36 is NEARER than C3=48:
+    taken as nearest, the close grounds 19 semitones under its own approach (G3 -> C2), which
+    the checker reads as a masked resolution. MUST REJECT C2 however wide the band (the
+    scarlatti genre's let it in: final_ninth, A3 -> D2); where the band holds no root at or
+    above the aim, its highest is taken."""
     from planner.cadence_planner_octaves import _FINAL_BASS_DROP, _root_seat
     aim: int = 64 - _FINAL_BASS_DROP
-    assert _root_seat(degree=1, local_key="C", register=(29, 68), target=aim) == 36
+    assert _root_seat(degree=1, local_key="C", register=(29, 68), target=aim) == 48
     assert _root_seat(degree=1, local_key="C", register=(39, 68), target=aim) == 48
+    assert _root_seat(degree=1, local_key="C", register=(29, 47), target=aim) == 36
 
 
 # ---------------------------------------------------------------------------

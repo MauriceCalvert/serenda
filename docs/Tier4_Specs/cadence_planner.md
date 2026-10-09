@@ -160,6 +160,12 @@ Rules:
   and the INTERIOR path is unchanged (it aims its first note a tenth+ below
   `sop_min` and sets no arrival target). The #0038 spacing ceiling stays a warning
   for the final. Deterministic (A005), no renderer change.
+  *Since 2026-10-09 the drop is a BOUND, not a nearest-to aim:* the root is the lowest
+  octave at or above `sop_last - _FINAL_BASS_DROP` inside the band, else the band's
+  highest (`_root_seat`). Nearest, a soprano closing low on the third found the root
+  an octave under the aim nearer, and the close grounded 19 semitones under its own
+  approach -- a masked resolution under `final_ninth`'s 9-8 suspension (scarlatti
+  Dm/4, Em/3); the band had kept it out only where it was high enough.
 
   Before #0417 the drop was aimed at the close's FIRST note — the pre-dominant in
   every final clausula — and the register was widened down to

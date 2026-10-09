@@ -138,12 +138,14 @@ bar, 68 sonatas (`tools/mine_binary_plan.py` writes it; `data/mined/scarlatti_bi
    home mode, and the grammar walk is transposition-invariant (it starts from its own key).
    **The confirming compose** (C/1, G/2, Am/2, Dm/4): the plans realised as drawn -- C/1 in G from bar 7, double
    bar 28, home at 43; G/2 in D from 18, double bar 33, home at 51; Am/2 in C (♭III) from 20, double bar 33, home at
-   49; Dm/4 a half close at 36. Three checker-clean; **Dm/4 carries one checker ERROR that is not G1's** -- the same
-   error at the same bar composes without the plan: the template final `final_ninth` grounds its root 24 semitones
-   under the soprano's arrival (`cadence_planner_octaves._FINAL_BASS_DROP`), the soprano closes low on the third, so
-   the bass leaps A3 -> D2 under the B♭4 of its own 9-8 suspension (masked resolution). The fix is to seat a
-   template final's bass as a line ending on its root; it moves every template final in every genre, so it is not
-   G1's change. Dm/4 is not auditioned (E010).
+   49; Dm/4 a half close at 36. Three checker-clean; Dm/4 carried one checker ERROR that was not G1's (the same
+   error at the same bar without the plan): the template final `final_ninth` grounded its root at the octave NEAREST
+   two octaves under the soprano's arrival (`cadence_planner_octaves._FINAL_BASS_DROP`); the soprano closes low on
+   the third, so the nearest was the octave below, and the bass leapt A3 -> D2 under the B♭4 of its own 9-8
+   suspension (masked resolution). Four more minor seeds (Em/3, Gm/5, Cm/6, Am/7) showed it recurring: both
+   `final_ninth` draws, no other family. **Fixed at its cause** (2026-10-09): the drop is a BOUND -- the lowest root at
+   or above it, else the band's highest (`_root_seat`, `formal_planner_test`). Of the eight scarlatti seeds and two
+   prelude_arch seeds (Dm/1003, Am/7) exactly the two faulty pieces moved; all ten are checker-clean.
    **Bob** (blind, the three clean): PASS all three, no BLOCKER. He hears one move away and one return in C/1 and
    G/2, with the close in the new key marking the middle; Am/2 blurs -- home A minor is barely asserted (G♯ in ~6
    of 70 bars) and the second half hovers between C and A minor. His faults by cause, every one the gait's, which G3

@@ -70,14 +70,20 @@ _DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrent
 # below the note the piece ends on.
 #
 # It is an interval, so it is a PREFERENCE inside the planned band, never a licence to
-# leave it: the nearest root octave to it is taken from the fitted arc register, which
-# is why a soprano that closes low (a third-close on E4) grounds on the band's C3 and
-# not on the C2 two octaves under it.
+# leave it -- and a BOUND below (2026-10-09): the root is the lowest octave at or above the
+# drop, never one under it. Taken as the NEAREST octave instead, a soprano that closes low
+# (a third-close on E4) aimed its root at 40 and found C2 nearer than C3: the close then
+# grounds 19 semitones under its own approach (G3 -> C2), which the checker reads as a masked
+# resolution -- the arc band kept C2 out only where the band was high enough (#0417), and the
+# scarlatti genre's lower band let it in (final_ninth, Dm/4 and Em/3: A3 -> D2, B3 -> E2).
+# Where the band holds no root that high, its highest root is taken.
 _FINAL_BASS_DROP: int = 24
 
 # The interior close aims its bass a tenth+ (16 semitones) below the soprano's
 # lowest note, well clear of the no-crossing cap; the final grounds far lower.
 _INTERIOR_BASS_DROP: int = 16
+# The MIDI octave numbers a degree can be seated in (C-1 = 0 .. G9 = 127).
+_MIDI_OCTAVES: int = 11
 
 
 def _formula_contour(*, degrees: tuple[int, ...] | list[int], name: str) -> list[int]:
@@ -130,16 +136,18 @@ def _walk(
 
 
 def _root_seat(*, degree: int, local_key: str, register: tuple[int, int], target: int) -> int:
-    """The MIDI pitch of the close's grounding ROOT: the octave of *degree* nearest
-    *target*, inside *register*.
-
-    ONE statement of the nearest-octave rule (A007) -- it is `assign_octaves`'s own
-    first-note choice, asked for a single degree, rather than a second copy of the
-    arithmetic here."""
-    octave: int = entry_planner.assign_octaves(
-        degrees=[degree], key=local_key, register=register, first_target=target,
-    )[0]
-    return entry_planner._degree_octave_midi(degree=degree, octave=octave, key=local_key)
+    """The MIDI pitch of the close's grounding ROOT inside *register*: the lowest octave of
+    *degree* at or above *target* (the drop is a bound, module note above), else the
+    highest the register holds. Its octaves are `entry_planner`'s, never re-derived here."""
+    seats: list[int] = sorted(
+        midi for octave in range(_MIDI_OCTAVES)
+        if register[0] <= (midi := entry_planner._degree_octave_midi(
+            degree=degree, octave=octave, key=local_key)) <= register[1])
+    assert seats, (
+        f"no octave of degree {degree} in {local_key} lies inside the close's bass band "
+        f"{register}: the arc gave the bass less than an octave, a register-plan fault")
+    above: list[int] = [m for m in seats if m >= target]
+    return above[0] if above else seats[-1]
 
 
 def _bass_octave_seating(
