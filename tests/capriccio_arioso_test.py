@@ -8,6 +8,7 @@ from fractions import Fraction
 import pytest
 
 from common.constants_duration import VALID_DURATIONS
+from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from planner.arioso_plan import ARIOSO, BASS, TOP, arioso_roles, carried, plan_arioso, sighs
 from planner.arioso_struck import struck_arrivals
@@ -15,8 +16,9 @@ from planner.body_witnesses import load_body_witnesses
 from planner.cell_rows import HALF, CellRow, Line
 from planner.chordal_figure import generic
 from planner.opening_witnesses import opening_witnesses_path
-from planner.ornament_devices import TRILL, TURN, ornamented
-from planner.rhythm_devices import BROADENED, apply
+from planner.ornament_devices import TRILL, TURN, clean, ornamented
+from planner.rhythm_devices import BROADENED, PLAIN, apply
+from planner.sigh_rates import EIGHTH, QUARTER, RATES, SIXTEENTH, at_rate
 
 _F = Fraction
 _EMPTY: Line = Line((), ())
@@ -93,13 +95,25 @@ def check_the_arioso_is_one_sigh_passed_in_turn_its_rhythm_renewed() -> None:
         assert len({s.idea.cell for s in stretches}) == 1 and all(s.idea.kind == ARIOSO for s in stretches)
         assert all(1 <= s.idea.bars <= 2 for s in stretches)
         assert all(not (s.idea.start_bar < a < s.idea.start_bar + s.idea.bars) for s in stretches for a in (12, 15))
-        assert all(a.idea.device != b.idea.device for a, b in zip(stretches, stretches[1:]))
+        # The RATE changes at every stretch (toccata.md S6t.2); the device only re-times a stretch at the eighth.
+        assert all(a.rate != b.rate for a, b in zip(stretches, stretches[1:]))
+        eighths = [s for s in stretches if s.rate == EIGHTH]
+        assert all(a.idea.device != b.idea.device for a, b in zip(eighths, eighths[1:]))
+        assert all(s.idea.device == PLAIN for s in stretches if s.rate != EIGHTH)
         assert [s.carrier for s in stretches] == [(TOP, BASS)[k % 2] for k in range(len(stretches))]
+
+
+def check_every_rate_is_drawn_about_evenly() -> None:
+    drawn = [s.rate for seed in range(40)
+             for s in plan_arioso(cells=_cells(), start=8, bars=16, area_starts=(8,), seed=seed)]
+    assert all(drawn.count(r) > len(drawn) // 5 for r in RATES), {r: drawn.count(r) for r in RATES}
 
 
 def check_every_device_keeps_the_sighs_every_attack() -> None:
     for seed in range(40):
         for s in plan_arioso(cells=_cells(), start=8, bars=16, area_starts=(8,), seed=seed):
+            if s.rate != EIGHTH:
+                continue
             for where in (TOP, BASS):
                 plain = carried(s.idea.cell, where)
                 done = apply(s.idea.device, plain)
@@ -117,11 +131,62 @@ def check_every_half_bar_plays_the_sigh_in_its_carrier_never_fragmented() -> Non
             role = half_bars[k]
             assert role.alternates[-1] == plain and len(role.alternates) <= 2
             assert role.kind == ("cell" if s.carrier == TOP else "answer")
-            line = role.cell.top if s.carrier == TOP else role.cell.bass
-            assert len(line.onsets) >= len(plain.top.onsets if s.carrier == TOP else plain.bass.onsets)
+            part = "top" if s.carrier == TOP else "bass"
+            line, rated = getattr(role.cell, part), getattr(at_rate(plain, s.rate, part=part), part)
+            assert len(line.onsets) >= len(rated.onsets) and line.steps[-1] == rated.steps[-1] < 0  # the fall kept
             assert s.idea.device != BROADENED or j == 2 * s.idea.bars - 1 or role.alternates[-1] == role.cell
             assert all(o < HALF for o in role.cell.top.onsets)
             k += 1
+
+
+# 911/1's falling sigh in eighths (`0 1/8 1/4 3/8`, steps `0 -2 -1 -2`): C/1000's and D/1010's.
+_FALLING: Line = Line((_F(0), _F(1, 8), _F(1, 4), _F(3, 8)), (0, -2, -1, -2))
+
+
+def check_the_quarter_is_the_sighs_fall_alone() -> None:
+    # In the top, the appoggiatura: a step above the head on the beat, falling onto the head (S6t.4).
+    done = at_rate(_cell(_FALLING), QUARTER, part="top")
+    assert done is not None and done.top == Line((_F(0), _F(1, 4)), (2, -2)) and _scale(done.top) == [1, 0]
+    sigh = at_rate(_SIGH, QUARTER, part="top")
+    assert sigh is not None and sigh.top == Line((_F(0), _F(1, 4)), (1, -1)) and sigh.bass == _SIGH.bass
+    # In the bass, the root struck, then the fall: a passing step into the next root.
+    bass = at_rate(CellRow(top=_EMPTY, bass=_FALLING, inner=_EMPTY, count=1, works=("t",)), QUARTER, part="bass")
+    assert bass is not None and bass.bass == Line((_F(0), _F(1, 4)), (0, -2))
+
+
+def check_the_sixteenth_divides_each_eighth_but_the_fall_by_a_step() -> None:
+    done = at_rate(_cell(_FALLING), SIXTEENTH, part="top")
+    assert done is not None and done.top.onsets == tuple(_F(k, 16) for k in range(7))
+    # Each note before the arrival turns to its upper neighbour (the next a step down): 0 1 -1 0 -2 -1 -3.
+    assert _scale(done.top) == [0, 1, -1, 0, -2, -1, -3]
+    # 910/1's sigh: its quarter stays whole, the repeated note's eighth turns up, the fall's arrival kept.
+    sigh = at_rate(_SIGH, SIXTEENTH, part="top")
+    assert sigh is not None and sigh.top.onsets == (_F(0), _F(1, 4), _F(5, 16), _F(3, 8))
+    assert _scale(sigh.top) == [0, 0, 1, -1]
+
+
+def check_a_rate_refuses_where_it_does_not_apply() -> None:
+    assert at_rate(_cell(Line((_F(0), _F(1, 4)), (0, -1))), SIXTEENTH, part="top") is None   # no eighth to divide
+    with pytest.raises(AssertionError, match="falls at its end"):
+        at_rate(_cell(Line((_F(0), _F(1, 4)), (0, 2))), QUARTER, part="top")                  # no sigh: it rises
+    with pytest.raises(AssertionError, match="unknown sigh rate"):
+        at_rate(_cell(_FALLING), "half", part="top")
+
+
+def check_the_sixteenths_are_read_for_an_augmented_second_where_asked() -> None:
+    """F-sharp falling a scale step to E-flat over V of G minor in 16ths (the critique's M5): refused once the reading
+    takes the 16ths, passed by the 32nds-only reading the fast section keeps."""
+    v = HarmonicSlot(start=_F(0), end=HALF, local_key="Gm", function="D", numeral="V", root_pc=2,
+                     chord_pcs=frozenset({2, 6, 9}), raised_natural_pcs=frozenset({5}), is_dominant_prep=True)
+    line = Line((_F(0), _F(1, 16), _F(1, 8)), (0, -2, 2))
+    assert clean(line=line, onset=_F(0), slot=v)
+    assert not clean(line=line, onset=_F(0), slot=v, quick=_F(1, 16))
+    assert not clean(line=line, onset=_F(0), slot=v, quick=_F(1, 16), by_step=True)
+    # A minor third is no augmented second: A down two scale steps to F-sharp, three semitones, passes the arioso's
+    # reading by the interval (S6t.4); the fast section's reading by three semitones still refuses it (S6t.6).
+    third = Line((_F(0), _F(1, 16), _F(1, 8)), (0, -4, 4))
+    assert clean(line=third, onset=_F(0), slot=v, quick=_F(1, 16), by_step=True)
+    assert not clean(line=third, onset=_F(0), slot=v, quick=_F(1, 16))
 
 
 def check_an_arioso_without_a_sigh_is_refused() -> None:

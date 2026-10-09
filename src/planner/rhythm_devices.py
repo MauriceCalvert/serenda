@@ -25,6 +25,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from planner.cell_rows import HALF, CellRow, Line
+from planner.sigh_rates import DIVIDING_STEP, dividing_step
 
 PLAIN: str = "plain"
 DOTTED: str = "dotted"
@@ -43,7 +44,6 @@ _SIXTEENTH: Fraction = Fraction(1, 16)
 _THIRTY_SECOND: Fraction = Fraction(1, 32)
 _CROSS: Fraction = Fraction(3, 16)              # CROSSED's group: three 16ths
 _MIN_ATTACKS: int = 2                           # a line a device re-times attacks at least this often
-_SPLIT_STEP: int = 2                            # SPLIT's inserted 32nd lies a step (two semitones) from its 16th
 
 
 def _legal(line: Line) -> bool:
@@ -83,10 +83,8 @@ def _split(line: Line) -> Line | None:
         take = not take if length == _SIXTEENTH else False
         if length != _SIXTEENTH or take:
             continue
-        nxt: int = steps[i + 1] if i + 1 < len(steps) else -_SPLIT_STEP
-        # Toward a skip it passes; toward a step it turns away (the neighbour on the other side), never landing on the
-        # next note's pitch to strike it again (S6l.6: Bob's stammer, 13 in Dm/1002).
-        d: int = (_SPLIT_STEP if nxt > 0 else -_SPLIT_STEP) * (1 if abs(nxt) > _SPLIT_STEP else -1)
+        nxt: int = steps[i + 1] if i + 1 < len(steps) else -DIVIDING_STEP
+        d: int = dividing_step(nxt)
         out_o.append(o + _THIRTY_SECOND)
         out_s.append(d)
         if i + 1 < len(steps):

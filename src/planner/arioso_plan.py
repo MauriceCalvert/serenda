@@ -10,15 +10,19 @@ and 4, S6k.1; R1's reading of 910/1 b19-40: "no theme is imitated ... sigh figur
   Drawn by Bach's counts on its own salt; it is the whole body's idea.
 - **The stretches.** The body is cut into stretches of `_STRETCH_BARS` (Bach's stretch of one texture and speed,
   S6k.1 rule 2), never across a key area's seam. Each has a CARRIER, the top and the bass in turn from the top (913/3:
-  the motif changes part about every bar or two), and its own rhythmic DEVICE (`planner.rhythm_devices`), never the
-  stretch before's and only one that keeps every attack of the sigh and of its answer (a dropped attack is often the
-  fall itself); BROADENED re-times the stretch's last half bar alone. Every half bar plays the sigh in its carrier:
-  never fragmented (Bach sighs in every bar).
+  the motif changes part about every bar or two), and its own RATE (`planner.sigh_rates`: the sigh's fall at the
+  quarter, the sigh at the eighth, the sigh divided in 16ths), never the stretch before's, so the surface rate changes
+  at every stretch as 910/1's does (toccata.md S6t.2; S4f's devices alone re-timed the same four eighths, S6t.1 cause
+  A). A stretch at the EIGHTH draws its rhythmic DEVICE (`planner.rhythm_devices`), never the eighth stretch before's
+  and only one that keeps every attack of the sigh and of its answer (a dropped attack is often the fall itself);
+  BROADENED re-times the stretch's last half bar alone. Every half bar plays the sigh in its carrier at its rate: never
+  fragmented (Bach sighs in every bar).
 - **The ornaments** (`planner.ornament_devices`). A stretch is ORNAMENTED at `ORNAMENTED_SHARE`, the bars of Bach's
   chordal ariosos carrying a 32nd figure (`tools/toccata_arioso_study.py`: 30 of 61, 910/1, 913/1 and 916/2): every
   half bar's sigh, in its carrier, takes its trill or turn where one applies.
 - **One idea when a half bar cannot play.** A half bar's alternates are its own cell unornamented, then the sigh plain
-  in its carrier (`composition_model.sectional_arioso`): never another cell; the held chord stays the last resort.
+  at the eighth in its carrier (`composition_model.sectional_arioso`): never another cell; the held chord stays the
+  last resort.
 
 A pure function of the draw (A005).
 """
@@ -32,6 +36,7 @@ from planner.cell_rows import CellRow
 from planner.idea_plan import Idea, Role
 from planner.ornament_devices import ornamented
 from planner.rhythm_devices import BROADENED, DEVICES, PLAIN, apply
+from planner.sigh_rates import EIGHTH, RATES, at_rate
 
 ARIOSO: str = "arioso"                      # the stretches' kind, for the trace
 TOP: str = "top"
@@ -50,6 +55,7 @@ class Stretch:
     idea: Idea
     carrier: str                            # TOP or BASS: the part the sigh sounds in
     ornamented: bool
+    rate: str = EIGHTH                      # `planner.sigh_rates.RATES`: the sigh's speed in this stretch
 
 
 def sighs(cells: tuple[CellRow, ...]) -> tuple[CellRow, ...]:
@@ -76,6 +82,17 @@ def _device(sigh: CellRow, *, before: str | None, rng: random.Random) -> str:
     return rng.choice(pool or [PLAIN])
 
 
+def rates(sigh: CellRow) -> tuple[str, ...]:
+    """The rates that apply to *sigh* in both its carriers (`planner.sigh_rates`); the eighth always does."""
+    return tuple(r for r in RATES if all(at_rate(carried(sigh, c), r, part=c) is not None for c in (TOP, BASS)))
+
+
+def _rate(pool: tuple[str, ...], *, before: str | None, rng: random.Random) -> str:
+    """A rate other than the stretch before's, uniform over the rest (Bach's rates fall about equally slow, middle and
+    fast: toccata.md S6t.1)."""
+    return rng.choice([r for r in pool if r != before])
+
+
 def plan_arioso(*, cells: tuple[CellRow, ...], start: int, bars: int, area_starts: tuple[int, ...],
                 seed: int) -> tuple[Stretch, ...]:
     """The arioso's stretches over bars *start*.. (module docstring)."""
@@ -85,25 +102,33 @@ def plan_arioso(*, cells: tuple[CellRow, ...], start: int, bars: int, area_start
         f"cells hold none (module docstring: the sigh's shape)")
     rng = random.Random(seed + _SALT)
     sigh: CellRow = rng.choices(pool, weights=[c.count for c in pool])[0]
+    applies: tuple[str, ...] = rates(sigh)
+    assert len(applies) >= 2, f"the sigh {sigh.top} takes the rates {applies}: two or more renew it (S6t.2)"
     out: list[Stretch] = []
     at: int = start
     for seam in sorted({a for a in area_starts if start < a < start + bars} | {start + bars}):
         while at < seam:
             n: int = min(seam - at, rng.choice(_STRETCH_BARS))
-            device: str = _device(sigh, before=out[-1].idea.device if out else None, rng=rng)
+            rate: str = _rate(applies, before=out[-1].rate if out else None, rng=rng)
+            eighths = [s for s in out if s.rate == EIGHTH]
+            device: str = _device(sigh, before=eighths[-1].idea.device if eighths else None,
+                                  rng=rng) if rate == EIGHTH else PLAIN
             out.append(Stretch(idea=Idea(start_bar=at, bars=n, kind=ARIOSO, device=device, cell=sigh, variant=sigh,
                                          pool=(sigh,)), carrier=(TOP, BASS)[len(out) % 2],  # lawcheck: L028 in turn
-                               ornamented=rng.random() < ORNAMENTED_SHARE))
+                               ornamented=rng.random() < ORNAMENTED_SHARE, rate=rate))
             at += n
     return tuple(out)
 
 
 def _half_bar(s: Stretch, *, last: bool) -> Role:
-    """One half bar of stretch *s*: the sigh in its carrier under the device, ornamented where the stretch is."""
+    """One half bar of stretch *s*: the sigh in its carrier at its rate, under the device at the eighth, ornamented
+    where the stretch is."""
     plain: CellRow = carried(s.idea.cell, s.carrier)
     kind: str = "cell" if s.carrier == TOP else "answer"
     device: str = s.idea.device if s.idea.device != BROADENED or last else PLAIN
-    cell: CellRow = apply(device, plain) or plain
+    rated = at_rate(plain, s.rate, part=s.carrier)
+    assert rated is not None, f"stretch b{s.idea.start_bar} drew the rate {s.rate}, which its sigh does not take"
+    cell: CellRow = apply(device, rated) or rated
     done = ornamented(cell, part=s.carrier) if s.ornamented else None
     if done is None:
         return Role(cell, kind, alternates=(plain,))

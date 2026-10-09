@@ -93,15 +93,28 @@ def ornamented(cell: CellRow, *, part: str = "top") -> tuple[CellRow, str] | Non
     return replace(cell, **{part: Line(onsets, steps)}), name
 
 
-def clean(*, line: Line, onset: Fraction, slot: HarmonicSlot) -> bool:
+def clean(*, line: Line, onset: Fraction, slot: HarmonicSlot, quick: Fraction = _THIRTY_SECOND,
+          by_step: bool = False) -> bool:
     """Whether *line*, played over *slot* from any of its chord tones, moves into or out of a 32nd by no augmented
-    second (module docstring): every head is read, since the search chooses the head later."""
+    second (module docstring): every head is read, since the search chooses the head later.
+
+    The ARIOSO (toccata.md S6t.2, S6t.4) widens it twice:
+    - *quick*: every note that short or shorter is read, since the sigh divided in 16ths steps to its neighbours too
+      (the critique's M5: E-flat-F-sharp over V in minor);
+    - *by_step*: an augmented second is a move of ONE scale step over three semitones, and a minor third (two steps) is
+      none. The 16ths' turns move by thirds, and read as three semitones alone, every divided sigh was refused.
+
+    The FAST section keeps the reading it was approved under, three semitones beside a 32nd (S6t.6: by_step there chose
+    another subject on Gm/1005, whose fast section his ear had approved)."""
     for pc in sorted(slot.chord_pcs):
         head: int = _CLEAN_OCTAVE + pc
         notes = line_notes(line=line, onset=onset, head=head, slot=slot)[0]
         pitches = [head] + [m for _o, _d, m in notes]
         lengths = [None] + [d for _o, d, _m in notes]
-        if any(abs(b - a) == _AUGMENTED_SECOND and _THIRTY_SECOND in (lengths[k], lengths[k + 1])
+        # The scale steps between the pitches: the line's own, after the head sounded alone where it does.
+        moves = [0] * (len(pitches) - 1 - len(line.steps)) + [generic(s) for s in line.steps]
+        if any(abs(b - a) == _AUGMENTED_SECOND and (abs(moves[k]) == 1 or not by_step)
+               and any(d is not None and d <= quick for d in lengths[k:k + 2])
                for k, (a, b) in enumerate(zip(pitches, pitches[1:]))):
             return False
     return True

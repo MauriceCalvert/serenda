@@ -381,6 +381,9 @@ and the woven fugue's variation hooks (S4c):
 - `rhythm_devices.py` — The RHYTHMIC DEVICES of an Adagio body's idea (docs/Tier3_Design/toccata.md S6k.5; the
   operator, 2026-10-07: *"cross-rhythm, metric displacement, written-out broadening, phrase extension and elision,
   dotted rhythms and notes inegales, Lombard rhythm"*, and ...
+- `sigh_rates.py` — The arioso sigh's RATES (docs/Tier3_Design/toccata.md S6t.2): the one sigh at three speeds -- the
+  quarter appoggiatura, the eighth, the sigh divided in 16ths -- so the arioso's surface rate renews every stretch
+  while its figure stays.
 - `support_inner.py` — The INNER PARTS of a struck support (docs/Tier3_Design/toccata.md S6e, S6e.4, S6f): the members
   as voices.
 - `support_inner_rank.py` — The RANKING of a struck support's head sets at one strike (docs/Tier3_Design/toccata.md

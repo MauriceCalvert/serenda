@@ -4450,6 +4450,298 @@ first delivered; 0 errors; redelivered `d:\downloads\serenda\capriccio_work_Gm_1
 the conditioned phrase-length draw, the struck-second fix in the checker and the capriccio searches. Open, his: D/1010's
 arioso on 911/1's 25-bar row ("ugly", S6s.8); the fast section's rate below Bach's band (S6s.7).
 
+## 6t. The arioso treading water: its rate renewed (2026-10-09; his choice of S6s's open item 1)
+
+**The brief:** D/1010's arioso, b15-37 on 911/1's 25-bar row, is *"ugly"* (his ear, agreeing with Bob's FLAW: *"a single
+four-note trill-turn cell turns over about thirty times on top of inert half-note chords ... the section treads
+water"*); Bob named Gm/1005's b17-31 *"goes round in circles"*. His rule: root cause first, no whack-a-mole.
+
+### 6t.1 The root causes, measured
+
+**The rulers** (`tools/toccata_arioso_study.py`, extended: one `figure:` line a span). For each half bar, its busiest part
+(the CARRIER) is read as its rhythm and the steps of its top notes. The rulers count:
+- the half bars restating a figure the span already played, at any pitch, and literally at the same pitch;
+- the carrier's attacks per half bar (its surface RATE), as a histogram;
+- the accompaniment: the attacks a beat of every other part;
+- the parts struck together on beats 1 and 3.
+
+Bach's are read off `canonical.db`. Ours are the two delivered works, recomposed byte-identically in this worktree
+(`output\s6t\before`) for their traces.
+
+| span | restated (literal) / half bars | distinct | carrier's rates (attacks x half bars) | accompaniment a beat | struck on beat 1 / 3 |
+|---|---|---|---|---|---|
+| 910/1 b19-40, arioso | 4 (0) / 44 | 40 | 1x1 2x9 3x7 4x7 5x2 6x6 7x4 8x4 9x1 11x1 12x2 | 0.92 | 2.59 / 2.73 |
+| 913/1 b15-32, trilled suspensions | 4 (1) / 36 | 32 | 3x2 4x6 5x4 6x6 7x8 8x5 9x4 12x1 | 1.08 | 2.44 / 2.61 |
+| 916/2 b1-21, suspension sequence | 17 (3) / 42 | 25 | 2x1 3x5 4x26 5x7 6x2 8x1 | 0.79 | 2.62 / 2.62 |
+| 911/1 b12-29, imitative Adagio | 9 (1) / 36 | 27 | 2x2 3x2 4x9 5x14 6x3 8x2 9x2 10x2 | 1.24 | 2.89 / 3.33 |
+| 910/2 b61-82, one bar sequenced | 27 (7) / 44 | 17 | 4x9 5x13 8x1 9x21 | 1.26 | 2.45 / 3.36 |
+| **ours D/1010 b15-37** (911/1's row) | **26 (12) / 46** | 20 | **4x19 7x8 8x19** | **0.53** | **3.87 / 3.83** |
+| **ours Gm/1005 b15-30** (916/2's row) | **16 (9) / 32** | 16 | **4x14 7x14 8x4** | **0.70** | **3.88 / 4.00** |
+
+**What separates ours from every Bach slow section, and what does not.**
+- **Restatement at another pitch does not.** 910/2's sequence restates 61% of its half bars and 916/2's 40%; ours
+  restate 50-57%. Bach restates a figure through a moving progression; restating is not the fault.
+- **(A) The surface rate never renews.** Bach's chordal ariosos play 8-11 carrier rates, from 1 to 12 attacks a half
+  bar, in about equal thirds slow (1-3), middle (4-5) and fast (6+) (910/1: 17, 9, 18 of 44). Even his sequences play
+  4-6. Ours play the sigh's own four eighths, or its 32nd ornament (7-8). Nothing else.
+  - **The cause is S4f's critique fold F1.** It kept only devices that keep EVERY attack of the sigh (PLAIN, DOTTED,
+    LOMBARD: `arioso_plan.keeps`), because a dropped attack was often the fall itself.
+  - Each of those devices re-times the same four eighths. The arioso's own design (*"the rate renews, the sigh stays"*,
+    910/1's 14 rate changes in 15 stretches) is therefore not built: the device changes every stretch, the rate never
+    does.
+  - This is his and Bob's *"one cell turns over thirty times"*. It is audible at 16 bars (Bob's Gm/1005 b17-31 FLAW)
+    and ugly at 23 (D/1010).
+- **(B) Literal returns.** Ours restate 9-12 half bars at the same pitch. Bach's ariosos restate 0-3 (910/2's one-bar
+  sequence 7, returning through a dozen keys). Two mechanisms, read off the notes (`output\s6t\before`):
+  - **Within a bar (Gm/1005: 7 of 9).** Where one chord, or a common tone, spans both half bars (b18 V, b20 VII, b22 iv,
+    b28 VII, b29 III; b16 IV -> ii, b21 III -> i), the search ranks heads by least motion. 916/2's sigh ends on its
+    first note, so the second half bar restarts on that note and plays the half bar again.
+  - **Across stretches (D/1010: 8 of 12).** The bass carrier's sigh on a recurring root plays the same notes (b20 =
+    b18, b24 = b18, b37 = b18). The same figure at the same rate over the same root sounds the same pitches.
+  - The cross-stretch returns are cause A's consequence: a stretch at another rate cannot restate one at the first
+    rate. The within-bar returns are the head ranking's, and are measured again after A (S6t.4).
+- **(C) The accompaniment is inert.** Ours strike all four parts together at every half bar and hold them: 3.9 parts
+  struck, 0.53-0.70 attacks a beat a part. Bach's other parts move at 0.79-1.26 attacks a beat, about 2.6 of them struck
+  at each half bar's beat, staggered. This is the half-bar strike, the wall S4f named (*"a chord a BEAT ... the arioso
+  keeps the half-bar strike"*), S6s's open item 3. It is not this stage's, and stays named.
+- **The harmony is not the cause on this row.** D/1010's A area, b26-36, is 11 bars of two phrases, each closing V-I in
+  A. Bach's 911/1 Adagio, the row it was drawn from, holds G minor (its v) for 10 bars, b20-29. It is just as near, and
+  it carries cadences inside. What differs there is the surface: a motif imitated in four parts at 1.24 attacks a beat.
+
+### 6t.2 The design: the sigh at three rates (cause A)
+
+**The corpus fact** (910/1 b19-40, `tools/toccata_digest.py --bwv 910 --ordinal 1 --bars 19-40`). The arioso's sigh, a
+repeated note broken by a falling step, sounds:
+- at the QUARTER: b19 `F#4 F#4 F#4` in quarters, b20 `F4 E4`, b21 `G#4 | F#4 E4`;
+- at the EIGHTH: b22 `F#4 F4`;
+- DIVIDED in 16ths around it: b20 `G4 F#4` into the held F#, b29's and b35's turning 16ths;
+- ornamented in 32nds and 64ths: b23, b26.
+
+The figure is constant and its speed is not. The rates fall about equally slow, middle and fast.
+
+**The change** (`planner.arioso_plan`; a new `planner.sigh_rates`; nothing outside the arioso's plan):
+1. **Each stretch draws a RATE, never the stretch before's.** So the rate changes at every stretch, Bach's 14 in 15. The
+   draw is uniform over the other two, his equal thirds.
+   - `QUARTER`: the sigh's FALL alone at the quarter, two attacks. The note it falls from is the head (a chord tone, the
+     search's choice), then the fall a quarter later. This is the Seufzer, Bach's two-note sigh (910/1 b20-21).
+   - `EIGHTH`: the sigh as mined, under the stretch's device (PLAIN, DOTTED, LOMBARD; BROADENED on the last half bar),
+     as today.
+   - `SIXTEENTH`: the sigh DIVIDED. Every note of an eighth but the last becomes two 16ths, the second a scale step
+     from the first:
+     - TOWARD the next note where that is a skip (a passing tone);
+     - AWAY from it where it is a step or a repeat (a turn, never the next note struck early: S6l.6's stammer).
+
+     The fall's arrival keeps its value. This is rhythm_devices' SPLIT rule one level slower.
+2. **The ornament as today**, on the rated line. QUARTER's fall takes its trill (the quarter held an eighth, then four
+   32nds: six attacks). EIGHTH's sigh takes its trill or turn (7-8). SIXTEENTH's has no note of an eighth that moves on,
+   so it is never ornamented.
+3. **The rates' carrier attacks a half bar.** 911/1's sigh (`0 -2 -1 -2`): QUARTER 2 or 6, EIGHTH 4 or 7, SIXTEENTH 7.
+   916/2's (`3 -1 -2`, after the head): 2 or 6, 4 or 7, 6. Five or six rates where there were two.
+4. **One idea when a half bar cannot play, as today.** The alternates are the rated sigh unornamented, then the sigh
+   PLAIN at the eighth in its carrier. Never another cell; the held chord stays the last resort. A rate that does not
+   apply to the sigh (SIXTEENTH on a line with no eighth before its fall) is never drawn.
+5. **The carrier rule, the bass test, the struck entry, the stretches and their seams are unchanged.**
+   `fast_plan`'s use of `arioso_plan.keeps` is unchanged.
+
+**What this does not address (named):**
+- (C) the inert accompaniment and the chord a beat (the wall; S6s.9 option a, S6s open item 3);
+- (B)'s within-bar returns under one chord, until S6t.4 measures them after A;
+- the sigh passing to an inner part;
+- far keys.
+
+### 6t.2a The critique (one round, one critic, build and music): no FATAL, 5 MAJOR, folded; where it and S6t.2 differ, THIS RULES
+
+- **M1, the bass carrier at QUARTER.** In the bass, the quarter fall lands where the next root lies a step below. That
+  is about 38% of strikes (17/45 on D/1010, 12/31 on Gm/1005). `_carried` passed a bass stretch through its PLAIN
+  alternate, so most bass QUARTER half bars would have sounded the eighth, often beside an eighth stretch.
+  *Fold:* a stretch keeps the sigh in the bass only where every half bar plays there AT ITS RATE (the rated cell and
+  its unornamented form; the plain eighth is not tested). Otherwise it carries the top, traced `(drawn bass)`. This
+  binds the eighth stretches' devices too: a dotted bass stretch that played only plain now moves to the top.
+- **M2, M4, the counts.**
+  - Both sighs' rates are {2, 4, 6, 7}, four values. An eighth stretch under DOTTED or LOMBARD, ornamented, adds 8.
+  - QUARTER takes a third of the stretches, half of them ornamented (6 attacks).
+  - So 2-attack half bars are about 10-20%, not 20-40%. The prediction is restated below.
+- **M3, the approach moves.** Its runner's arch starts at the body top's last pitch (`SupportPlan.lead_from`), so the
+  approach's two bars and the close move with the arioso's last note.
+- **M5, augmented seconds in the 16ths.** `ornament_devices.clean` read only 32nds. It now takes `quick`, and the
+  arioso passes 16ths (`sectional_arioso.plays`); the fast section keeps 32nds, so it is unchanged.
+- **Minor, folded:**
+  - SPLIT's step rule is now one function (`rhythm_devices.dividing_step`), used by SPLIT and SIXTEENTH alike;
+  - `_rate` has no fallback; a sigh taking fewer than two rates is refused.
+- **Minor, named, not folded:**
+  - the rulers key on rhythm and steps, so any rate change lowers "restated" by construction. The literal count and
+    the rates histogram are the discriminating measures;
+  - every sigh's QUARTER is the same fall (0, -1), so 916/2's rising third is lost at the quarter;
+  - BROADENED never applies in the arioso (`keeps` refuses it: it drops attacks). This is S4f's, and is unchanged.
+
+### 6t.3 Prediction (registered before code; restated by the critique)
+
+**The composes,** at once under `tools/machine_lock.py`; E012, two major and two minor; BEFORE `output\s6t\before`:
+- the two audition works, D/1010 and Gm/1005 (`capriccio_work`, `--fugue-consort harpsichord4_woven`, fugue seeds 2000
+  and 1005), to `output\s6t\after`;
+- C/1000 and Dm/1002, the capriccio movement alone (`--idiom arioso`).
+
+**What moves:**
+- The arioso's bars, and the approach and close after it (M3). The sweep, the opening and D's and Gm's fast sections
+  stay byte-identical, since the arioso's plan draws on its own salt and nothing before it reads it. The harmony is
+  unchanged on all four.
+- Every fugue is byte-identical, since the opening cell its subject is ranked against does not move.
+- Notes move from the arioso's first bar to its end on every seed (the stretch draw is renewed): far above E011's 2%.
+
+**On the notes** (the rulers, D/1010 b15-37, Gm/1005 b15-30):
+- the carrier's rates: 4 or more distinct values on each seed (from 3), with 2-3 attacks in 10-20% of half bars
+  (from 0);
+- restated half bars down from 26/46 and 16/32 to under 40%;
+- literal returns down from 12 and 9. The cross-stretch ones go; the within-bar ones under one chord may stay
+  (predicted 2-7 on Gm, 0-4 on D);
+- the accompaniment and the struck counts unchanged (C).
+
+**Gates:**
+- Errors 0, warnings about as before (the chordal search's costs).
+- No refusal, and held half bars 0-2 as before. A QUARTER sigh's fall may not play over its slot; it then yields to
+  the plain sigh, traced as `yielded`.
+- **Must NOT appear:** another cell than the sigh; a 3/32 or a 5/32; a 32nd in a SIXTEENTH stretch; an unresolved
+  struck second.
+- **Hard stops:** a refusal; a surprise; a follow-on fault Bob names in the arioso that the BEFORE does not carry.
+
+### 6t.4 The confirming compose: two surprises, the stage STOPS, root-caused (`output\s6t\after`)
+
+**As predicted:**
+- errors 0 on all four;
+- the sweep, the opening and the fast sections byte-identical;
+- notes move from the arioso's first bar (D b15, Gm b15, C b8, Dm b9) to the approach;
+- the fugues byte-identical, and the harmony identical on all four.
+
+**Missed:**
+
+| | rates (attacks x half bars) | restated (literal) | held half bars | stretches kept in the bass |
+|---|---|---|---|---|
+| D/1010 b15-37 | 1x2 2x10 4x23 6x6 8x5 | 27 (10) / 46 | **6** (was 2) | 1 of 8 |
+| Gm/1005 b15-30 | 2x10 4x16 6x4 8x2 | 21 (10) / 32 | 0 | 3 of 7 |
+| C/1000 b8-23 | 1x2 2x6 4x19 6x2 7x1 8x2 | 20 (4) / 32 | 2 (was 1) | 3 of 5 |
+| Dm/1002 b9-24 | 1x1 2x4 4x23 6x4 | 18 (6) / 32 | 1 (was 0) | 2 of 6 |
+
+**Surprise 1: SIXTEENTH never sounds.** No 7-attack half bar on three seeds, one on C. Every sixteenth stretch's half
+bars read `y` (yielded to the plain eighth sigh): the rate drawn a third of the time is lost, so the eighth fills 50-72%
+of the half bars again.
+- **The cause is the critique's M5 fold.** `ornament_devices.clean` reads an augmented second as ANY move of three
+  semitones. That proxy holds for its 32nds, whose figures move by steps only.
+- The divided sigh turns, and moves by thirds: 911/1's runs `0 +1 -1 0 -2 -1 -3`, three falling thirds. `clean` refuses
+  a line where ANY chord tone's head sounds one as a minor third, and some head always does.
+- **The fix at the cause:** an augmented second is a move of ONE scale step over three semitones (the line's own steps
+  read by `generic`). A minor third, two steps, is none. Over 32nds every figure moves by a step, so the reading there
+  is unchanged except where a third sits beside a 32nd: that was a false refusal, and is now admitted.
+
+**Surprise 2: held half bars rose** (D 2 -> 6, C 1 -> 2, Dm 0 -> 1). D's held strikes, 22-23 (b18.2-b19.1), 29 (b22.1)
+and 56 (b35.2), each lie within three strikes of a TOP QUARTER stretch (b20-21, b36). The search unwinds up to three
+strikes from a dead end.
+- **The cause is the QUARTER form in the top.** It strikes the head (a chord tone) and falls to a DISSONANCE held a
+  quarter, to the next strike.
+- The next head must resolve it by a step (`chordal_suspend._resolves`, hard), so each QUARTER half bar binds the next
+  head a step lower. A two-bar QUARTER stretch walks the top down about an octave, past its window, into a dead end.
+- **This is the inverse of Bach's sigh.** The Seufzer strikes the DISSONANCE on the beat and resolves it down onto the
+  consonance: 910/1 b21 `G#4` over F# (a ninth) falling to `F#4`; b23 `F#4` trilled onto `F4` (E#4, the third of C#).
+- **The fix:** in the top, QUARTER is the APPOGGIATURA. The note a scale step above the head is struck on the beat and
+  falls onto the head, a chord tone, a quarter later. The line ends consonant, so nothing binds the next head; the trill
+  takes the appoggiatura where the stretch is ornamented.
+- In the bass, QUARTER stays as it was: the root struck (the bass sounds its strike's root, `chordal_bass`), the fall a
+  passing step into the next root, kept only where every half bar lands (M1).
+
+**Not a cause, read:**
+- the literal returns did not fall (10 on D and Gm). Most come from the stretches the yields made eighth again, and from
+  QUARTER's two notes on a whole-bar chord. They are measured again after the fixes;
+- the bass now carries 1-3 stretches of 5-8. M1's fold is doing its work: a bass stretch at a rate its half bars cannot
+  land on moves to the top. The SIXTEENTH bass was refused by surprise 1 as well, so this too is measured again.
+
+### 6t.5 Prediction, the fixed forms (`output\s6t\after2`, the same four at once; against `output\s6t\after`)
+
+- **As before:**
+  - outside the arioso and its approach, byte-identical;
+  - the fugues byte-identical, the harmony identical;
+  - the stretch PLAN identical to `after`'s: the same draws, rates, devices and ornament flags (the fixes change the
+    forms and their tests, not the draw). The carriers may differ: a bass stretch's test reads the new forms.
+- **SIXTEENTH sounds:** 7-attack half bars (5-6 on 916/2's sigh, with the head) on every seed, about a third of the
+  plan's sixteenth stretches' half bars or more.
+- **The rates:** at least 4 distinct values, the eighth (4 attacks) in under half the half bars.
+- **Held half bars back to the BEFORE's** (D 2, Gm 0, C 1, Dm 0), plus or minus one.
+- **Literal returns:** below the BEFORE's on D (12) and C (5), at most the BEFORE's on Gm (9) and Dm (5).
+- **Errors 0.** Hard stops: a refusal; a surprise; a third compose on this stage.
+
+### 6t.6 The fixed forms composed (`output\s6t\after2`), and the fast section kept as approved
+
+**The arioso, as predicted:**
+
+| | rates (attacks x half bars) | eighth share | restated (literal) | held | bass stretches kept |
+|---|---|---|---|---|---|
+| D/1010 b15-37 | 2x8 4x15 6x6 7x11 8x6 | 33% (BEFORE 41%) | 29 (10) / 46; BEFORE 26 (12) | 2 (2) | 3 of 8 |
+| Gm/1005 b15-30 | 2x10 4x10 6x10 8x2 | 31% (44%) | 17 (6) / 32; BEFORE 16 (9) | 0 (0) | 4 of 6 |
+| C/1000 b8-23 | 2x6 4x12 6x2 7x10 8x2 | 38% (63%) | 16 (4) / 32; BEFORE 15 (5) | 0 (1) | 4 of 6 |
+| Dm/1002 b9-24 | 2x4 4x14 6x14 | 44% (84%) | 14 (6) / 32; BEFORE 18 (5) | 0 (0) | 2 of 6 |
+
+- SIXTEENTH sounds on every seed: 7 attacks on 911/1's sigh, 6 on 916/2's.
+- The quarter's appoggiatura holds no strike: held half bars at or below the BEFORE's.
+- Literal returns fall on D, Gm and C.
+- **Missed by one, understood:**
+  - Dm's literal returns, 6 against at most 5;
+  - Dm's distinct rates, 3 against 4: on 916/2's sigh the divided form and the ornamented quarter both make 6.
+- Errors 0, the harmony identical, the fugues byte-identical on all four.
+
+**Surprise 3, and the stage's last change: Gm/1005's FAST section moved** (b8-14, predicted byte-identical). The fast
+section reads its subjects' half bars through the arioso's own test (`sectional_arioso.plays`, S6s.7), so the
+corrected reading of the augmented second reached it. A subject the three-semitone reading refused (910/2's, with a
+leap of a fifth and SPLIT's 32nds) now passed, and it was drawn. His ear approved that fast section (*"capriccio_work_Gm_1005
+approved"*). The way of working's standing constraint (*implement the ruling, not its generalisation; split the shared
+seam rather than accept the collateral*) decides it: `clean` reads by the interval only where the arioso asks
+(`by_step`), and the fast section keeps its three-semitone reading.
+- **Named, not acted on:** that reading refuses a minor third beside a 32nd in the fast section, which is no augmented
+  second. Removing it moves approved fast sections: his word.
+
+**Prediction** (`output\s6t\after3`, D/1010 and Gm/1005 at once; the hard stop's "third compose" is spent on restoring
+the stage's scope, not on tuning):
+- **Gm/1005:** b1-14 byte-identical to the BEFORE. The arioso's plan is `after2`'s; its notes may differ from `after2`'s
+  because the fast section's last notes are the search's context. Its rulers in `after2`'s band.
+- **D/1010:** byte-identical to `after2` (its fast section never moved).
+- **C/1000 and Dm/1002 are not recomposed:** they have no fast section, and the arioso's reading is `after2`'s.
+- Errors 0. **Hard stops:** a refusal; a surprise.
+
+**Composed** (`output\s6t\after3`): as predicted.
+- D/1010 is byte-identical to `after2`.
+- Gm/1005's b1-14 and its fugue are byte-identical to the BEFORE. Its arioso's plan is `after2`'s and its rulers equal
+  `after2`'s (rates 2x10 4x10 6x10 8x2; 17 (6) / 32 restated; 0 held).
+- Errors 0 on both whole works.
+- Tests: `capriccio_arioso_test` (20), `capriccio_chordal_test`, `capriccio_fast_test`, the surface tests: 89 green.
+- Lawcheck clean on every changed file. The treading rulers sit in their own `tools/toccata_arioso_tread.py`, under
+  M008, and `dividing_step` lives in `sigh_rates`, keeping `rhythm_devices` at its size. Both moves are pure.
+
+### 6t.7 Bob, blind, and the delivery
+
+**D/1010 (piece_A): no BLOCKER.**
+- His most serious FLAW is still the arioso, b19-41: *"about twenty bars of tune over three lower parts striking in
+  half notes, with the top line going round the B4-E5 fifth and repeating itself literally"*. He names b36 = b29, and
+  b26, b30 and b35 each repeating their first half note for note.
+- BEFORE he read *"a single four-note trill-turn cell turns over about thirty times"*. The single cell is gone from his
+  sentence. What he names now is (C), the inert half-note accompaniment, and (B), the literal returns. Both are the
+  causes S6t.1 named and this stage did not take.
+- The rest is inherited: the inner parts swapping order (one player), the fugue's collisions and the tired cadence
+  formula.
+
+**Gm/1005 (piece_B): no BLOCKER.**
+- Of the arioso: *"the top line rocks back and forth on two notes, bar after bar (A G A G, A B-flat A B-flat, E-flat F
+  E-flat F ...) ... marking time"*, in b16, 18, 22, 26 and 28; also the bass moving before the upper parts.
+- The rocking is the QUARTER appoggiatura played in both half bars of a bar on the same head. That is (B)'s within-bar
+  return in the new form: one chord, or a common tone, across the bar, and the least-motion head chosen twice.
+- The fugue's faults (the subject's F-natural against F-sharp, b40, 60, 65, 70; collisions, b51, 69) are inherited:
+  the fugue is byte-identical.
+
+**Cause (B) now recurs on both seeds.** That is the rule's test for a FLAW to be fixed: a cause across seeds. It is the
+next stage, S6u. (C), the chord a beat, stays the wall S4f named (S6s open item 3).
+
+**Delivered for his ear** (errors 0, no BLOCKER):
+- `d:\downloads\serenda\capriccio_work_D_1010_s6t\`
+- `d:\downloads\serenda\capriccio_work_Gm_1005_s6t\`
+
+Both are byte-identical to `output\s6t\after3`.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

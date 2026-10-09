@@ -2,7 +2,8 @@
 idiom is the chordal body (`composition_model.sectional_chordal`) with these two parts its own.
 
 - **Its ideas** (`arioso_ideas`): the stretches of one sigh (`planner.arioso_plan`), each half bar's role made playable
-  over its slot -- its cell, else its cell unornamented, else the sigh plain in its carrier (YIELDED), each read by
+  over its slot -- its cell (the sigh at its stretch's rate, `planner.sigh_rates`), else its cell unornamented, else the
+  sigh plain at the eighth in its carrier (YIELDED), each read by
   `chordal_figure.playable_top` and `ornament_devices.clean` (no augmented second into or out of a 32nd), and, where
   the sigh sounds in the BASS, by `chordal_bass.bass_plays` (the test the bass is realised by). Where none plays, the
   role stands and the search holds the chord (S6i.4).
@@ -35,6 +36,8 @@ from realizer.line_steps import hand_range
 from tracer import Tracer
 
 _PITCH_CLASSES: int = 12
+_THIRTY_SECOND: Fraction = Fraction(1, 32)
+_SIXTEENTH: Fraction = Fraction(1, 16)
 
 
 @dataclass(frozen=True)
@@ -51,14 +54,18 @@ class Strikes:
     bass: BassRoom
 
 
-def plays(role: Role, *, k: int, at: Strikes, carrier: str) -> Role | None:
-    """Half bar *k*'s role as it plays (module docstring): itself, a yielded alternate, or None."""
+def plays(role: Role, *, k: int, at: Strikes, carrier: str, quick: Fraction = _THIRTY_SECOND,
+          by_step: bool = False) -> Role | None:
+    """Half bar *k*'s role as it plays (module docstring): itself, a yielded alternate, or None. *quick* and *by_step*:
+    how `clean` reads an augmented second -- the arioso's 16ths too, by the interval (toccata.md S6t.2, S6t.4); the
+    fast section's 32nds alone, by three semitones, as it was approved (S6t.6)."""
     s, slot = at.strikes[k], at.slots[k]
     after = at.slots[k + 1] if k + 1 < len(at.slots) else None
     nxt = at.strikes[k + 1].bass % _PITCH_CLASSES if k + 1 < len(at.strikes) else None  # lawcheck: L028 pc
     for c in (role.cell,) + role.alternates:
-        if (playable_top(line=c.top, onset=s.onset, slot=slot, after=after) and clean(line=c.top, onset=s.onset, slot=slot)
-                and clean(line=c.bass, onset=s.onset, slot=slot)
+        if (playable_top(line=c.top, onset=s.onset, slot=slot, after=after)
+                and clean(line=c.top, onset=s.onset, slot=slot, quick=quick, by_step=by_step)
+                and clean(line=c.bass, onset=s.onset, slot=slot, quick=quick, by_step=by_step)
                 and (carrier != BASS or bass_plays(line=c.bass, strike=s, slot=slot, nxt=nxt, floor=at.bass.floor,
                                                    ceiling=at.bass.ceiling, compass=at.bass.compass))):
             return role if c == role.cell else Role(c, "yielded")
@@ -66,8 +73,11 @@ def plays(role: Role, *, k: int, at: Strikes, carrier: str) -> Role | None:
 
 
 def _carried(s: Stretch, *, k: int, at: Strikes) -> Stretch:
-    """*s*, its sigh kept in the bass only where every half bar plays so there (module docstring)."""
-    if s.carrier == TOP or all(plays(r, k=k + j, at=at, carrier=BASS) is not None
+    """*s*, its sigh kept in the bass only where every half bar plays so there AT ITS RATE (module docstring): the
+    plain eighth is not tested, so a bass stretch never sounds another rate than the one drawn (toccata.md S6t.2, the
+    critique's M1: a quarter fall in the bass lands where the next root lies a step below, about 38% of strikes)."""
+    if s.carrier == TOP or all(plays(Role(r.cell, r.kind, alternates=r.alternates[:-1]), k=k + j, at=at, carrier=BASS,
+                                     quick=_SIXTEENTH, by_step=True) is not None
                                for j, r in enumerate(arioso_roles((s,)))):
         return s
     return replace(s, carrier=TOP)
@@ -88,10 +98,11 @@ def arioso_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[Chordal
         k: int = len(roles)
         s = _carried(s, k=k, at=at)
         stretches.append(s)
-        roles.extend([plays(r, k=k + j, at=at, carrier=s.carrier) or r for j, r in enumerate(arioso_roles((s,)))])
+        roles.extend([plays(r, k=k + j, at=at, carrier=s.carrier, quick=_SIXTEENTH, by_step=True) or r
+                      for j, r in enumerate(arioso_roles((s,)))])
     tracer.trace_decision("L2s arioso stretches: " + "; ".join(
         f"b{s.idea.start_bar}+{s.idea.bars} {s.carrier}{'' if s.carrier == d.carrier else ' (drawn bass)'} "
-        f"{s.idea.device}{' ornamented' if s.ornamented else ''}" for s, d in zip(stretches, drawn)))
+        f"{s.rate} {s.idea.device}{' ornamented' if s.ornamented else ''}" for s, d in zip(stretches, drawn)))
     return tuple(s.idea for s in stretches), tuple(roles)
 
 

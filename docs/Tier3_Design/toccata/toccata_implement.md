@@ -1273,6 +1273,11 @@ byte-identical; the struck entry at C's b8 (5 notes), Gm's not holdable (traced)
 
 **His ear** (2026-10-08): *"both arioso2 are excellent."* They are the arioso's taste baseline.
 
+**Superseded in part by toccata.md S6t (2026-10-09).** The devices F1 kept re-time the same four eighths, so the arioso's
+surface rate never renewed: his and Bob's *"treads water"* on D/1010's 23-bar row. Each stretch now draws a RATE, never
+the stretch before's (`planner.sigh_rates`): the quarter appoggiatura, the eighth (under the devices, as here), and the
+sigh divided in 16ths. A bass stretch keeps the sigh only where it plays there at that rate.
+
 ## 4g. The work's structure drawn per seed (2026-10-08; his "different seeds should produce toccatas with different structures"; next)
 
 **The study** (S6p's readings, `study_2026-10-08/`): Bach's seven chains differ in the section after the opening and
