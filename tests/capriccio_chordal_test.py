@@ -22,7 +22,7 @@ from planner.chordal_search import _holds, _priced
 from planner.chordal_strikes import plan_strikes
 from planner.chordal_suspend import _resolves, head_sets, suspension_option
 from planner.idea_kinds import SPEEDS, kind_cells
-from planner.idea_plan import Role, plan_ideas, roles
+from planner.idea_plan import INNER_CARRIES, Role, plan_ideas, roles
 from planner.rhythm_devices import apply
 from playability.playability_body_reach import body_reach
 from playability.playability_hand_reach import ReachBody
@@ -471,3 +471,12 @@ def check_an_inner_part_holds_its_common_tone_over_the_bars_second_strike_in_the
         "outside the arioso nothing changes")
     assert part_line(replace(r, seams=frozenset({_H})), steps, i=1) == [(Fraction(0), _H, 64), (_H, _H, 64)], (
         "never across a span's seam (R016)")
+
+
+def check_an_inner_part_carrying_the_idea_must_walk() -> None:
+    """S6bb: where an inner part carries the sigh, every choice has a walker; elsewhere walking stays a choice."""
+    walking = CellRow(top=_NONE, bass=_NONE, inner=Line((Fraction(0), _E, _Q), (0, -2, -1)), count=1, works=("W",))
+    r = _req(cells=(walking, walking), slots=(_I, _I2))
+    carried = replace(r, roles=(Role(walking, INNER_CARRIES), Role(walking, INNER_CARRIES)))
+    assert all(s.walker is not None for s in head_sets(carried, k=0, held_from=()))
+    assert any(s.walker is None for s in head_sets(r, k=0, held_from=())), "a cell's inner line: walking a choice"

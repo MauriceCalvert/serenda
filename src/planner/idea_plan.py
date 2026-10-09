@@ -44,11 +44,16 @@ class Idea:
     pool: tuple[CellRow, ...] = ()      # its kind's cells by Bach's counts: a half bar's alternates (S6n.5)
 
 
+# A half bar whose idea an INNER part carries (the arioso's sigh in the walker, toccata.md S6bb): its walker must walk,
+# as the top must play its line (`planner.chordal_suspend.head_sets`).
+INNER_CARRIES: str = "inner"
+
+
 @dataclass(frozen=True)
 class Role:
     """What one half bar plays: its cell as sounded, and how it came to be (for the trace)."""
     cell: CellRow
-    kind: str                   # cell | answer | variant | fragment | broadened | recit | yielded | held
+    kind: str                   # cell | answer | variant | fragment | broadened | recit | yielded | held | INNER_CARRIES
     alternates: tuple[CellRow, ...] = ()    # the cells it yields to, in order, where its own cannot be played (S6n.5)
 
 

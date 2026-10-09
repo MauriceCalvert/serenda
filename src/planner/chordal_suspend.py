@@ -10,6 +10,7 @@ from common.domain import HarmonicSlot
 from planner.chordal_figure import dissonant
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
 from planner.chordal_keys import struck_held
+from planner.idea_plan import INNER_CARRIES
 from theory.grid_harmony import natural_scale_pcs
 from theory.metre import VALID_DURATIONS
 
@@ -85,6 +86,16 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
     return out
 
 
+def _walkers(r: ChordalRequest, k: int) -> tuple[int | None, ...]:
+    """Strike *k*'s walker choices: either inner part or none where the cell has an inner line; either inner part ONLY
+    where an inner part carries the half bar's idea (`idea_plan.INNER_CARRIES`, the arioso's sigh, toccata.md S6bb),
+    as the top must play its line -- walking was a choice the search dropped wherever the sigh cost more than the one
+    unit an unwalked line costs."""
+    if r.roles[k].kind == INNER_CARRIES:
+        return INNER
+    return (None,) + INNER if r.walks(k) else (None,)
+
+
 def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...],
               keys: bool = True) -> list[Step]:
     """Every choice at strike *k*: the WALKER (either inner part where the cell has an inner line, or none: S6j.5), and
@@ -93,7 +104,7 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
     the held-key rule (the trace's count of what it refuses, S6n.4)."""
     bass: int = r.strikes[k].bass
     out: list[Step] = []
-    for walker in ((None,) + INNER if r.walks(k) else (None,)):
+    for walker in _walkers(r, k):
         for combo in product(*_per_part(r, k=k, walker=walker, held_from=held_from)):
             pitches: tuple[int, ...] = tuple(p for p, _res in combo)
             if len(set(pitches)) != len(pitches) or bass in pitches:

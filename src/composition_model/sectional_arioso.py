@@ -25,11 +25,11 @@ from common.domain import HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from common.section_parts import SectionParts
 from composition_model.sectional_layout import Layout
-from planner.arioso_plan import BASS, TOP, Stretch, arioso_roles, plan_arioso
+from planner.arioso_plan import BASS, INNER, TOP, Stretch, arioso_roles, plan_arioso
 from planner.arioso_struck import struck_arrivals
 from planner.chordal_bass import bass_plays
 from planner.chordal_figure import playable_top
-from planner.idea_plan import Idea, Role
+from planner.idea_plan import INNER_CARRIES, Idea, Role
 from planner.ornament_devices import clean
 from playability.playability_hand_reach import reach_bodies
 from realizer.line_steps import hand_range
@@ -67,8 +67,11 @@ def plays(role: Role, *, k: int, at: Strikes, carrier: str, quick: Fraction = _T
                 and clean(line=c.top, onset=s.onset, slot=slot, quick=quick, by_step=by_step)
                 and clean(line=c.bass, onset=s.onset, slot=slot, quick=quick, by_step=by_step)
                 and (carrier != BASS or bass_plays(line=c.bass, strike=s, slot=slot, nxt=nxt, floor=at.bass.floor,
-                                                   ceiling=at.bass.ceiling, compass=at.bass.compass))):
-            return role if c == role.cell else Role(c, "yielded")
+                                                   ceiling=at.bass.ceiling, compass=at.bass.compass))
+                and (carrier != INNER or playable_top(line=c.inner, onset=s.onset, slot=slot, after=after)
+                     and clean(line=c.inner, onset=s.onset, slot=slot, quick=quick, by_step=by_step))):
+            # An inner part's sigh yielded is still the inner part's: its walker must walk it (S6bb).
+            return role if c == role.cell else Role(c, INNER_CARRIES if carrier == INNER else "yielded")
     return None
 
 
@@ -76,7 +79,7 @@ def _carried(s: Stretch, *, k: int, at: Strikes) -> Stretch:
     """*s*, its sigh kept in the bass only where every half bar plays so there AT ITS RATE (module docstring): the
     plain eighth is not tested, so a bass stretch never sounds another rate than the one drawn (toccata.md S6t.2, the
     critique's M1: a quarter fall in the bass lands where the next root lies a step below, about 38% of strikes)."""
-    if s.carrier == TOP or all(plays(Role(r.cell, r.kind, alternates=r.alternates[:-1]), k=k + j, at=at, carrier=BASS,
+    if s.carrier != BASS or all(plays(Role(r.cell, r.kind, alternates=r.alternates[:-1]), k=k + j, at=at, carrier=BASS,
                                      quick=_SIXTEENTH, by_step=True) is not None
                                for j, r in enumerate(arioso_roles((s,)))):
         return s
@@ -101,9 +104,9 @@ def arioso_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[Chordal
         roles.extend([plays(r, k=k + j, at=at, carrier=s.carrier, quick=_SIXTEENTH, by_step=True) or r
                       for j, r in enumerate(arioso_roles((s,)))])
     tracer.trace_decision("L2s arioso stretches: " + "; ".join(
-        f"b{s.idea.start_bar}+{s.idea.bars} {s.carrier}{'' if s.carrier == d.carrier else ' (drawn bass)'} "
+        f"b{s.idea.start_bar}+{s.idea.bars} {s.carrier}{'' if s.carrier == d.carrier else f' (drawn {d.carrier})'} "
         f"{s.rate} {s.idea.device}{' ornamented' if s.ornamented else ''}"
-        f"{'' if s.inner is None else f' inner {[str(o) for o in s.inner.onsets]} {list(s.inner.steps)}'}"
+        f"{'' if s.inner is None or s.carrier == INNER else f' inner {[str(o) for o in s.inner.onsets]} {list(s.inner.steps)}'}"
         for s, d in zip(stretches, drawn)))
     return tuple(s.idea for s in stretches), tuple(roles)
 

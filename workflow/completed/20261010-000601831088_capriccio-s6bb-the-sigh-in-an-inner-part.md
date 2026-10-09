@@ -1,0 +1,3 @@
+## 2026-10-10 (00:06) — Capriccio S6bb: the sigh in an inner part
+
+The arioso's sigh passes to an inner part (toccata.md S6bb; S4f's named omission; Bob's 'the inner parts never lead' on every read). Carriers cycle top, bass, inner; an inner stretch's sigh is the walker's line (eighth or 16ths), the top holding. Two causes found on the way: walking was a choice the search dropped where the sigh cost more than one unit (now required where an inner part carries the idea: idea_plan.INNER_CARRIES, chordal_suspend._walkers), and _carried tested inner stretches as bass ones (now bass only). Inner parts 0.56-0.83 -> 0.69-1.16 attacks a beat (Bach 1.0-1.9); errors 0; Bob: no BLOCKER in either capriccio, D's inner runs praised.

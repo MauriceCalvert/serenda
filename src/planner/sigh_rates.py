@@ -74,7 +74,8 @@ def at_rate(cell: CellRow, rate: str, *, part: str) -> CellRow | None:
     """*cell* with its *part* line ("top" or "bass": the sigh's carrier) at *rate*, or None where the rate does not apply
     (module docstring)."""
     assert rate in RATES, f"unknown sigh rate {rate!r}; the rates are {RATES}"
-    assert part in ("top", "bass"), f"a rate takes the sigh's carrier, the top or the bass line, not {part!r}"
+    assert part in ("top", "bass", "inner"), (
+        f"a rate takes the sigh's carrier, the top, the bass or an inner line (S6bb), not {part!r}")
     line: Line = getattr(cell, part)
     assert len(line.onsets) >= 2 and line.steps[-1] < 0, (
         f"a sigh's {part} line falls at its end: {line} (planner.arioso_plan.sighs)")

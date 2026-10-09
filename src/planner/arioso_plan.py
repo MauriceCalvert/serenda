@@ -9,8 +9,9 @@ and 4, S6k.1; R1's reading of 910/1 b19-40: "no theme is imitated ... sigh figur
   more -- Bach's arioso ideas (910/1's repeated note falling a semitone, 916/2's third up and steps down), five cells.
   Drawn by Bach's counts on its own salt; it is the whole body's idea.
 - **The stretches.** The body is cut into stretches of `_STRETCH_BARS` (Bach's stretch of one texture and speed,
-  S6k.1 rule 2), never across a key area's seam. Each has a CARRIER, the top and the bass in turn from the top (913/3:
-  the motif changes part about every bar or two), and its own RATE (`planner.sigh_rates`: the sigh's fall at the
+  S6k.1 rule 2), never across a key area's seam. Each has a CARRIER, the top, the bass and an INNER part in turn from
+  the top (913/3: the motif changes part about every bar or two; 913/1's tenor and 910/1's alto carry it too,
+  toccata.md S6bb), and its own RATE (`planner.sigh_rates`: the sigh's fall at the
   quarter, the sigh at the eighth, the sigh divided in 16ths), never the stretch before's, so the surface rate changes
   at every stretch as 910/1's does (toccata.md S6t.2; S4f's devices alone re-timed the same four eighths, S6t.1 cause
   A). A stretch at the EIGHTH draws its rhythmic DEVICE (`planner.rhythm_devices`), never the eighth stretch before's
@@ -36,14 +37,16 @@ from fractions import Fraction
 
 from planner.arioso_accompaniment import accompaniments
 from planner.cell_rows import CellRow, Line
-from planner.idea_plan import Idea, Role
+from planner.idea_plan import INNER_CARRIES, Idea, Role
 from planner.ornament_devices import ornamented
 from planner.rhythm_devices import BROADENED, DEVICES, PLAIN, apply
-from planner.sigh_rates import EIGHTH, RATES, at_rate
+from planner.sigh_rates import EIGHTH, QUARTER, RATES, at_rate
 
 ARIOSO: str = "arioso"                      # the stretches' kind, for the trace
 TOP: str = "top"
 BASS: str = "bass"
+INNER: str = "inner"
+CARRIERS: tuple[str, ...] = (TOP, BASS, INNER)   # the sigh's carriers in turn (module docstring)
 ORNAMENTED_SHARE: Fraction = Fraction(30, 61)
 _SALT: int = 0xA210                         # the arioso's stream (separate from every other plan draw)
 _SIGH_SPEED: Fraction = Fraction(1, 8)      # the sigh is one of Bach's Adagio cells at the eighth (SLOW's speed)
@@ -56,7 +59,7 @@ _STRETCH_BARS: tuple[int, ...] = (1, 2)     # Bach's stretch of one texture and 
 @dataclass(frozen=True)
 class Stretch:
     idea: Idea
-    carrier: str                            # TOP or BASS: the part the sigh sounds in
+    carrier: str                            # TOP, BASS or INNER: the part the sigh sounds in
     ornamented: bool
     rate: str = EIGHTH                      # `planner.sigh_rates.RATES`: the sigh's speed in this stretch
     inner: Line | None = None               # the drawn accompaniment, where the sigh's own inner line does not play
@@ -73,8 +76,14 @@ def carried(sigh: CellRow, carrier: str) -> CellRow:
     """The sigh in its carrier: as mined in the top; its ANSWER in the bass, the top HOLDING its head there (toccata.md
     S6y). The answer handed the top the sigh's own mined bass line, 916/2's a held note and a semitone up; over a chord
     held across the bar the next head was the same note, and the top rocked on two notes (Gm/1005 b18, 22, 28: 31% of its
-    beats; Bach's ariosos 0). Where the motif is in the bass, the bass leads and the top sustains (913/3, 910/1 b24)."""
-    return sigh if carrier == TOP else replace(sigh.answered(inverted=False), top=Line((), ()))
+    beats; Bach's ariosos 0). Where the motif is in the bass, the bass leads and the top sustains (913/3, 910/1 b24).
+    In an INNER part the sigh is the cell's inner line, which the walker plays from its head (`planner.chordal_heads`),
+    the top holding and the bass on the sigh's own bass line (S6bb: Bob's "the inner parts never lead" on every read)."""
+    if carrier == TOP:
+        return sigh
+    if carrier == INNER:
+        return replace(sigh, top=Line((), ()), inner=sigh.top)
+    return replace(sigh.answered(inverted=False), top=Line((), ()))
 
 
 def keeps(device: str, cell: CellRow) -> bool:
@@ -116,12 +125,16 @@ def plan_arioso(*, cells: tuple[CellRow, ...], start: int, bars: int, area_start
     for seam in sorted({a for a in area_starts if start < a < start + bars} | {start + bars}):
         while at < seam:
             n: int = min(seam - at, rng.choice(_STRETCH_BARS))
-            rate: str = _rate(applies, before=out[-1].rate if out else None, rng=rng)
+            carrier: str = CARRIERS[len(out) % len(CARRIERS)]  # lawcheck: L028 in turn
+            # The walker plays an inner line from its head, after it: a quarter appoggiatura's struck first note would
+            # be lost there, so an inner stretch takes the eighth or the 16ths (S6bb).
+            pool: tuple[str, ...] = applies if carrier != INNER else tuple(r for r in applies if r != QUARTER)
+            rate: str = _rate(pool, before=out[-1].rate if out else None, rng=rng)
             eighths = [s for s in out if s.rate == EIGHTH]
             device: str = _device(sigh, before=eighths[-1].idea.device if eighths else None,
                                   rng=rng) if rate == EIGHTH else PLAIN
             out.append(Stretch(idea=Idea(start_bar=at, bars=n, kind=ARIOSO, device=device, cell=sigh, variant=sigh,
-                                         pool=(sigh,)), carrier=(TOP, BASS)[len(out) % 2],  # lawcheck: L028 in turn
+                                         pool=(sigh,)), carrier=carrier,
                                ornamented=rng.random() < ORNAMENTED_SHARE, rate=rate))
             at += n
     inner = accompaniments(sigh, cells=cells, stretches=len(out), seed=seed)
@@ -132,13 +145,13 @@ def _half_bar(s: Stretch, *, last: bool) -> Role:
     """One half bar of stretch *s*: the sigh in its carrier at its rate, under the device at the eighth, ornamented
     where the stretch is."""
     plain: CellRow = carried(s.idea.cell, s.carrier)
-    plain = plain if s.inner is None else replace(plain, inner=s.inner)
-    kind: str = "cell" if s.carrier == TOP else "answer"
+    plain = plain if s.inner is None or s.carrier == INNER else replace(plain, inner=s.inner)
+    kind: str = "cell" if s.carrier == TOP else INNER_CARRIES if s.carrier == INNER else "answer"
     device: str = s.idea.device if s.idea.device != BROADENED or last else PLAIN
     rated = at_rate(plain, s.rate, part=s.carrier)
     assert rated is not None, f"stretch b{s.idea.start_bar} drew the rate {s.rate}, which its sigh does not take"
     cell: CellRow = apply(device, rated) or rated
-    done = ornamented(cell, part=s.carrier) if s.ornamented else None
+    done = ornamented(cell, part=s.carrier) if s.ornamented and s.carrier != INNER else None
     if done is None:
         return Role(cell, kind, alternates=(plain,))
     return Role(done[0], kind, alternates=(cell, plain))

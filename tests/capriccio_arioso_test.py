@@ -12,8 +12,9 @@ from common.constants_duration import VALID_DURATIONS
 from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalPlan, ChordalStrike
 from planner.arioso_accompaniment import accompaniments, plays, pool
-from planner.arioso_plan import ARIOSO, BASS, TOP, arioso_roles, carried, plan_arioso, sighs
+from planner.arioso_plan import ARIOSO, BASS, CARRIERS, INNER, TOP, arioso_roles, carried, plan_arioso, sighs
 from planner.arioso_struck import struck_arrivals
+from planner.idea_plan import INNER_CARRIES
 from planner.body_witnesses import load_body_witnesses
 from planner.cell_rows import HALF, CellRow, Line
 from planner.chordal_figure import generic
@@ -102,7 +103,8 @@ def check_the_arioso_is_one_sigh_passed_in_turn_its_rhythm_renewed() -> None:
         eighths = [s for s in stretches if s.rate == EIGHTH]
         assert all(a.idea.device != b.idea.device for a, b in zip(eighths, eighths[1:]))
         assert all(s.idea.device == PLAIN for s in stretches if s.rate != EIGHTH)
-        assert [s.carrier for s in stretches] == [(TOP, BASS)[k % 2] for k in range(len(stretches))]
+        assert [s.carrier for s in stretches] == [CARRIERS[k % 3] for k in range(len(stretches))]
+        assert all(s.rate != QUARTER for s in stretches if s.carrier == INNER), "an inner stretch never at the quarter"
 
 
 def check_every_rate_is_drawn_about_evenly() -> None:
@@ -129,12 +131,12 @@ def check_every_half_bar_plays_the_sigh_in_its_carrier_never_fragmented() -> Non
     k = 0
     for s in stretches:
         plain = carried(s.idea.cell, s.carrier)
-        plain = plain if s.inner is None else replace(plain, inner=s.inner)
+        plain = plain if s.inner is None or s.carrier == INNER else replace(plain, inner=s.inner)
         for j in range(2 * s.idea.bars):
             role = half_bars[k]
             assert role.alternates[-1] == plain and len(role.alternates) <= 2
-            assert role.kind == ("cell" if s.carrier == TOP else "answer")
-            part = "top" if s.carrier == TOP else "bass"
+            assert role.kind == {TOP: "cell", INNER: INNER_CARRIES}.get(s.carrier, "answer")
+            part = s.carrier
             line, rated = getattr(role.cell, part), getattr(at_rate(plain, s.rate, part=part), part)
             assert len(line.onsets) >= len(rated.onsets) and line.steps[-1] == rated.steps[-1] < 0  # the fall kept
             assert s.idea.device != BROADENED or j == 2 * s.idea.bars - 1 or role.alternates[-1] == role.cell
@@ -152,6 +154,9 @@ def check_in_the_bass_the_sigh_leads_and_the_top_holds() -> None:
     answer = carried(_SIGH, BASS)
     assert answer.bass == _SIGH.top and answer.top == _EMPTY
     assert carried(_SIGH, TOP) == _SIGH
+    # S6bb: in an inner part the sigh is the inner line the walker plays; the top holds, the bass keeps the sigh's own.
+    inner = carried(_SIGH, INNER)
+    assert inner.inner == _SIGH.top and inner.top == _EMPTY and inner.bass == _SIGH.bass
 
 
 def check_the_quarter_is_the_sighs_fall_alone() -> None:

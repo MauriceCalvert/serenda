@@ -5223,6 +5223,107 @@ D's BLOCKERs for none, and Gm's clean four-part read for an overridden fusion. D
 
 The four-part deliveries of the same seeds (`_s6x`, `_s6y`) are the comparison.
 
+## 6bb. The sigh in an inner part (2026-10-09; S4f's named omission, Bob's FLAW on every read)
+
+**The listener, on every seed this lane read:** *"the inner parts never lead ... pure filler"* (C/1000, D/1010,
+Gm/1005; S6t-S6y). S4f named the cause when it built the arioso: *"the sigh passing to an INNER part (913/1's tenor,
+910's alto): the cycle moves it between the top and the bass only"*.
+
+**Measured** (attacks a beat, parts top first, the slow section; `output\s6bb\before`, master `8e5be2716`):
+
+| span | top, inner, inner, bass |
+|---|---|
+| 910/1 b19-40 | 1.80 **1.02 1.05** 0.77 |
+| 913/1 b15-32 | 1.97 **1.42 1.89** 0.99 |
+| 916/2 b1-21 | 1.17 **1.12 1.11** 0.89 |
+| 911/1 b12-29 | 1.74 **1.47 1.33** 1.64 |
+| ours D/1010 b15-37 | 1.99 **0.80 0.78** 1.02 |
+| ours Gm/1005 b15-30 | 1.25 **0.56 0.59** 1.52 |
+| ours C/1000 b8-23 | 1.55 **0.81 0.77** 1.44 |
+| ours Dm/1002 b9-24 | 1.94 **0.83 0.64** 0.88 |
+
+Bach's inner parts move 1.0-1.9 attacks a beat; ours move 0.56-0.83, and never carry the idea.
+
+**The change** (`planner.arioso_plan`; the arioso only):
+- The sigh's carrier cycles the TOP, the BASS and an INNER part in turn (`CARRIERS`).
+- In an inner stretch the sigh is the cell's inner line, played by the WALKER (either inner part, the search's choice,
+  `planner.chordal_heads`). The top holds its head, as in a bass stretch (S6y), and the bass keeps the sigh's own mined
+  line.
+- An inner stretch takes the eighth or the 16ths, never the quarter: the walker plays from its head after it, so the
+  quarter appoggiatura's struck first note would be lost. It takes no ornament (the ornaments read the outer lines) and
+  no drawn accompaniment: its inner line IS the sigh.
+- Every rule priced from `vary_from` and `paired_from` reads it as before.
+
+**Prediction** (`output\s6bb\after`, the four at once):
+- Every third stretch is an inner one. The inner parts' attacks a beat rise from 0.56-0.83 to about 0.9-1.2, into
+  Bach's band, and the top's fall where it holds.
+- The plan's draws are unchanged but for the inner stretches' rate (drawn from a pool without the quarter). Everything
+  after the first inner stretch may move.
+- Before the arioso, and the fugues, byte-identical; the harmony identical; errors 0; held half bars within one.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER in the arioso.
+
+### 6bb.1 The first compose: a surprise, root-caused
+
+**Composed** (`output\s6bb\after`): errors 0, the harmony identical. But **the inner parts did not rise**:
+
+| | inner parts, BEFORE -> AFTER |
+|---|---|
+| D/1010 | 0.80 0.78 -> 0.72 0.66 |
+| Gm/1005 | 0.56 0.59 -> 0.55 0.55 |
+| C/1000 | 0.81 0.77 -> 0.86 0.80 |
+| Dm/1002 | 0.83 0.64 -> 0.81 0.72 |
+
+The tops fell, holding in the inner stretches. In C/1000's inner stretch, b10-11 (16ths), neither inner part plays the
+sigh: t1 holds F4 through b10.
+
+**The cause.** Walking is a CHOICE in the search (`chordal_suspend.head_sets`: either inner part, or none):
+- a walked line costs a unit for each of its notes reached or left by a skip that is no chord tone
+  (`chordal_figure.line_notes`);
+- leaving a cell's inner line unwalked costs one unit (`chordal_cost._turn`).
+
+The divided sigh costs more than one, so the search dropped it. The top has no such choice: it always plays its line.
+
+**The fix at that cause:**
+- Where an inner part carries the idea (`idea_plan.INNER_CARRIES`, the arioso's inner stretches), every choice has a
+  walker (`chordal_suspend._walkers`), as the top must play its line.
+- The arioso's play test reads the inner sigh over its slot (`sectional_arioso.plays`: `playable_top` and `clean` on
+  the inner line), so a half bar that cannot carry it yields as the others do. A yield to the plain sigh stays the
+  inner part's.
+
+**Prediction** (`output\s6bb\after2`, against `before`): the inner parts rise into 0.9-1.2 attacks a beat; held half
+bars within one; errors 0. Hard stops as before.
+
+**Composed** (`after2`):
+- **As predicted on three seeds:** D/1010's inner parts 0.80 0.78 -> 1.05 1.02, C/1000's 0.81 0.77 -> 1.16 1.14,
+  Dm/1002's 0.83 0.64 -> 1.09 0.88.
+- **Gm/1005 is unchanged.** Read on its trace, it has NO inner stretch: its every third stretch reads `top (drawn bass)`.
+
+**The second cause: this stage's own carrier test.** `_carried` (S4f.1) keeps a stretch in the bass only where every
+half bar plays there, and it ran on every stretch but the top's, so inner stretches were tested as BASS stretches.
+Where the sigh could not be the bass line it moved them to the top, and the trace named the move *"(drawn bass)"* by a
+literal. On D, C and Dm most inner stretches happened to pass; on Gm none did.
+- *Fix:* the test runs on bass stretches only, and the trace names the carrier drawn.
+
+**Composed** (`after3`, the four at once). Errors 0; the harmony identical; held half bars unchanged.
+
+| | inner parts, attacks a beat (BEFORE -> AFTER) | inner stretches | top | Bach's arioso inner parts |
+|---|---|---|---|---|
+| D/1010 | 0.80 0.78 -> 1.05 1.02 | 5 | 1.99 -> 1.11 | 1.0-1.9 |
+| Gm/1005 | 0.56 0.59 -> 0.91 0.69 | 4 | 1.25 -> 0.84 | |
+| C/1000 | 0.81 0.77 -> 1.16 1.14 | 4 | 1.55 -> 1.28 | |
+| Dm/1002 | 0.83 0.64 -> 1.09 0.88 | 4 | 1.94 -> 1.45 | |
+
+The inner parts reach Bach's band on three seeds and approach it on Gm. The top yields its share: it holds where the
+inner part carries the sigh, as Bach's 916/2 top runs at 1.17.
+
+**Bob, blind (both audition works): no BLOCKER in either capriccio.**
+- D/1010: *"the inner-run voice exchanges in bars 23-24, 28-29 and 37 are deliberate and audible as a figure passing
+  between the hands"* -- the first praise of the inner parts in this lane.
+- Gm/1005: *"bars 19-30 give the inner parts some short runs"*, where every earlier read said they never lead.
+- His BLOCKER on D (b58) and his top FLAWs on Gm are the four-part FUGUE's, unchanged by this stage (the fugue lane;
+  its b46 and b71 shown within Bach's rate there, toccata_implement.md S4r).
+- Delivered: `d:\downloads\serenda\capriccio_work_D_1010_s6bb\`, `d:\downloads\serenda\capriccio_work_Gm_1005_s6bb\`.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
