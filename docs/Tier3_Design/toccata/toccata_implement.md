@@ -2355,6 +2355,20 @@ seat (pass 1), a larger design. **Bob** (blind, D/1010's fugue): no BLOCKER. Bar
 semitone), where it was B3. Released by the rule (only a BLOCKER refuses), the semitone recorded for the next walk
 change.
 
+## 4u. The fugue's two-part bars, measured: every landing thins (2026-10-10; Bob's FLAW on every woven fugue)
+
+Bob names on every woven fugue read the texture "dropping to two parts" in one stock bar (descending crotchets over a
+walking quaver bass): C/1002 b8, 13, 19, 23, 31; D/1010 b13, 19, 24, 29, 35. **Measured** (bars from bar 5 to the
+third-last in which at most two parts attack): J. S. Bach's 19 four-voice WTC fugues, a median 3.8 % (p90 8.8 %, max
+18.8 %); ours D/1010 22.6 %, C/1002 22.2 %, Dm/1000 22.2 %, Gm/1005 21.2 % -- all four above his maximum. The thin
+bars are exactly each walked episode's LAST bar (D/1010's episodes end at b9, 13, 19, 24, 29, 32, 35, its thin bars).
+
+**It is his ruling, so not changed here.** design_fortspinnung.md S8.13.17: *"The landing THINS: one run part rests
+through it (Bach .25-.48)"* (`weave_ep_land`: one run part rests, the other lands). Built, the landing thins at EVERY
+episode end, where the ruling's own measurement has Bach thinning a quarter to a half of his. With seven episodes a
+fugue that alone puts our two-part bars above Bach's maximum. **His decision** (S6 item 8): the landing thins at
+Bach's rate (a drawn share, or ranked against keeping both run parts) rather than always.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
@@ -2432,6 +2446,9 @@ change.
    holds). Was: 109 half bars held in 57 of 144 plans, at a wall -- the cells are fixed before
    the head search. Whether the idea plan's cells may yield to the top's chain (a cell a choice of the search), or the
    held chord stays the traced exit.
+8. **The walked episode's landing thinning (S4u):** his S8.13.17 ruling thins every landing; Bach thins 25-48 % of
+   them, and our fugues' two-part bars (21-23 %) exceed his maximum (18.8 %). Whether the landing should thin at Bach's
+   rate instead of always.
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for
