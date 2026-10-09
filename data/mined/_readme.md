@@ -597,7 +597,16 @@ S4f.2).
   the bass C3 on the downbeat, the treble's semiquavers from beat 1.25): the gain is hand separation again, the
   downbeat's bass now another actuator, so the treble's bar figure opens on a rest. 881 (6 -> 10) and 891 (7 -> 9) gain
   at a shift too; 829, 877 and 889 gain nothing at any shift. The grid is not the cause; hand separation (2) and the
-  unfound note-level change (3) are.
+  unfound note-level change (3) are. *Cause (3) found (2026-10-09): it is the same hand separation, in a form no reading can undo.* BWV 829 reads the
+  SAME file as the 2026-08 mine (`bwv0829_01.mid`), yet its old 13-bar cell -- six quavers leaping an octave
+  (+7 levels) -- is the LEFT hand's broken-octave accompaniment, while today's soprano is the right hand's semiquaver
+  line (898 notes; its best figure 7 bars). The 2026-08 corpus's actuator split put an accompaniment figure on top, so
+  the old soprano-only read harvested exactly what his 2026-08-16 ruling meant to exclude (its own example: 922's
+  left-hand broken octave); the rebuild separates the hands cleanly and the rule now reads the real soprano. So the
+  live pool's 37 cells partly rest on accompaniment figures the ruling excludes, and a faithful re-promotion (8 cells)
+  is the thin pool he refused on 2026-08-19 -- two of his rulings meet, and which yields is his: the thin
+  soprano-only pool, a wider figure voice (the busiest-actuator reading admits 23), or the drifted pool kept with its
+  test marked. Ornament-collapsed streams (`canonical_stream`, #0235) recover one more cell (881), no more.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
   owner re-mines. **Re-mined by the toccata lane** (`toccata_implement.md` S4h.1, 2026-10-09): t1 and seq stamps only;
   t2's 911, 913/3 and 910/1 tours moved, the moved pieces gated as that section records.
