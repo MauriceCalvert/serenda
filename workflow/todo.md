@@ -882,4 +882,6 @@ S4p.)
   COUNTER at 1/16, split ... (BWV 911/2)` -- the chordal search realised that idea's bass as the top's figure a twelfth
   below, and its own checker read logs six `parallel_perfect` warnings in b22 alone (soprano and bass, C6/F3 -> D6/G3
   ...), which the search's costs (`planner/chordal_cost.py`, `chordal_bass.py`) accepted. Bob's focused read (b20-24):
-  both BLOCKERs confirmed.
+  both BLOCKERs confirmed. **Bob's remedy, in his own words:** b22 *"Put the left hand in tenths"* (contrary or
+  tenths, not the top's figure a twelfth down); b23 the E6 prepared and resolved by step, not held over bare Fs and left
+  by a tritone. Two cross-session notes to the capriccio sessions were held undelivered (permission modes differ).
