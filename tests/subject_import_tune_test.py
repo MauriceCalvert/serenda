@@ -1,10 +1,11 @@
 """A GIVEN TUNE read from its source (docs/Tier3_Design/partite_genre.md S13): the pick-up carried to the end of the
 frame, the refusals each with a line it must reject, the brief's `tune` and the key its source declares, and
 what the cantus variation
-Form does with a pick-up (the arrival its harmonisation reads, the last statement without it). The committed
-"Non piu andrai" source is read as the partite reads it.
+Form does with a pick-up (the arrival its harmonisation reads, the last statement without it). A made-up eight-bar
+tune, written as a source `.mid`, is read as the partite reads it.
 """
 from fractions import Fraction
+from pathlib import Path
 
 import mido
 import pytest
@@ -12,6 +13,7 @@ import pytest
 from brief.brief_resolver_tune import resolve_tune
 from composition_model.cantus_variation_render import without_pickup
 from composition_model.cantus_variation_rows import _harmonisations
+from subject_generator import subject_import_tune
 from subject_generator.subject_dcp_brief import build_search_brief
 from subject_generator.subject_dcp_bridge import arrival_degrees_for
 from subject_generator.subject_dcp_harmony import enumerate_harmonic_skeletons
@@ -20,7 +22,7 @@ from subject_generator.subject_import_tune import read_tune, rotated, tune_path
 from weave.weave_note import Placed
 
 _METRE: tuple[int, int] = (4, 4)
-_C4, _E4, _G4 = 60, 64, 67
+_C4, _D4, _E4, _F4, _G4, _A4, _B4, _C5, _D5 = 60, 62, 64, 65, 67, 69, 71, 72, 74
 Q, H = Fraction(1, 4), Fraction(1, 2)
 
 
@@ -60,7 +62,7 @@ def check_a_last_note_sounding_into_the_pickup_span_is_refused() -> None:
         rotated(line=_line([_G4, _C4], [3 * Q, Fraction(1)], [Fraction(1), Fraction(2)]), metre=_METRE, bars=1)
 
 
-@pytest.mark.parametrize("name", ["../nonpiu", "a/b", "a\\b", "non.piu", "c:x", ""])
+@pytest.mark.parametrize("name", ["../air", "a/b", "a\\b", "a.b", "c:x", ""])
 def check_a_tune_name_that_is_a_path_is_refused(name: str) -> None:
     with pytest.raises(AssertionError):
         tune_path(name)
@@ -69,13 +71,13 @@ def check_a_tune_name_that_is_a_path_is_refused(name: str) -> None:
 # --- the brief ---------------------------------------------------------------------------------------------
 
 def check_the_brief_names_a_tune() -> None:
-    assert resolve_tune({"tune": "nonpiu"}) == "nonpiu"
+    assert resolve_tune({"tune": "air"}) == "air"
     assert resolve_tune({}) is None
 
 
 def check_a_doubly_sourced_tune_is_refused() -> None:
     with pytest.raises(AssertionError, match="one source"):
-        resolve_tune({"tune": "nonpiu", "subject_stem": "import_scarborough8_00"})
+        resolve_tune({"tune": "air", "subject_stem": "import_scarborough8_00"})
 
 
 # --- the key the source declares ---------------------------------------------------------------------------
@@ -96,37 +98,68 @@ def check_the_key_is_the_one_the_source_declares(tmp_path) -> None:
     assert declared_key(tmp_path / "b.mid") is None
 
 
-# --- "Non piu andrai" as the partite reads it ------------------------------------------------------------
+# --- a tune with a pick-up, as the partite reads it -------------------------------------------------------
 
-@pytest.fixture(name="nonpiu", scope="module")
-def _nonpiu():
-    return read_tune(name="nonpiu", metre=_METRE, bars=8)
+# A made-up eight-bar tune in C, as (pitch, length) after its padded bar: a two-quaver pick-up G F into bar 1's E.
+# Bars 3 and 4 open on D and then F, which ii alone holds, and the subject graph never holds a chord across a bar
+# line (partite_genre.md S13.2.6). The C of bar 8, its last note before the pick-up, sounds three beats.
+_AIR: tuple[tuple[int, Fraction], ...] = (
+    (_G4, Q / 2), (_F4, Q / 2),
+    (_E4, Q), (_G4, Q), (_C5, H), (_G4, H), (_E4, Q), (_G4, Q), (_D4, H), (_F4, Q), (_A4, Q),
+    (_F4, H), (_D4, H), (_E4, H), (_G4, H), (_C5, H), (_A4, H),
+    (_D5, Q), (_B4, Q), (_G4, H), (_C5, 3 * Q))
+_TICKS_PER_CROTCHET: int = 480
 
 
-def check_non_piu_opens_on_its_third_and_ends_on_its_pickup(nonpiu) -> None:
-    subject = nonpiu.subject
-    assert nonpiu.pickup == 2 and subject.degrees[0] == 3 and subject.degrees[-2:] == (5, 5)
+def _write_air(path: Path) -> None:
+    """The tune as its source `.mid`: key signature C, 4/4, the pick-up padded into a bar 1 of its own."""
+    track = mido.MidiTrack([mido.MetaMessage("key_signature", key="C"),
+                            mido.MetaMessage("time_signature", numerator=4, denominator=4)])
+    rest: Fraction = 3 * Q
+    for pitch, length in _AIR:
+        track.append(mido.Message("note_on", note=pitch, velocity=80, time=int(rest / Q * _TICKS_PER_CROTCHET)))
+        track.append(mido.Message("note_off", note=pitch, velocity=0, time=int(length / Q * _TICKS_PER_CROTCHET)))
+        rest = Fraction(0)
+    mid = mido.MidiFile(ticks_per_beat=_TICKS_PER_CROTCHET)
+    mid.tracks.append(track)
+    mid.save(str(path))
+
+
+@pytest.fixture(name="air", scope="module")
+def _air(tmp_path_factory: pytest.TempPathFactory) -> subject_import_tune.Tune:
+    """The tune read by name, as a brief's `tune: air` reads it, from a stand-in imported library."""
+    root: Path = tmp_path_factory.mktemp("imported")
+    (root / subject_import_tune._SOURCES).mkdir()
+    _write_air(root / subject_import_tune._SOURCES / "air.mid")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(subject_import_tune, "library_root", lambda _library: root)
+        return read_tune(name="air", metre=_METRE, bars=8)
+
+
+def check_a_tune_opens_on_its_first_downbeat_and_ends_on_its_pickup(air) -> None:
+    subject = air.subject
+    assert air.pickup == 2 and subject.degrees[0] == 3 and subject.degrees[-2:] == (5, 4)
     assert sum(subject.durations, Fraction(0)) == 8
-    assert subject.durations[-2:] == (Fraction(3, 16), Fraction(1, 16))
+    assert subject.durations[-2:] == (Q / 2, Q / 2)
 
 
-def check_non_piu_is_harmonised_to_arrive_on_its_last_note_before_the_pickup(nonpiu) -> None:
-    s = nonpiu.subject
+def check_a_tune_is_harmonised_to_arrive_on_its_last_note_before_the_pickup(air) -> None:
+    s = air.subject
     found = _harmonisations(degrees=s.degrees, levels=s.pitch_levels, durations=s.durations, alteration=s.alteration,
-                            mode="major", metre=_METRE, bars=8, harmonic_rhythm="bar", pickup=nonpiu.pickup,
+                            mode="major", metre=_METRE, bars=8, harmonic_rhythm="bar", pickup=air.pickup,
                             prolong=True)
-    arrival: int = s.degrees[-1 - nonpiu.pickup]
+    arrival: int = s.degrees[-1 - air.pickup]
     assert arrival == 1 and found
     assert all(arrival in arrival_degrees_for(skeleton[-1]) for skeleton in found)
 
 
-def check_non_piu_needs_its_harmony_to_stand_across_a_bar_line(nonpiu) -> None:
-    """The subject graph never holds a chord, and Mozart's bars 3-4 (D, then F on the downbeat) are reachable only
-    by holding one: without `prolong` no skeleton admits the tune."""
-    s = nonpiu.subject
+def check_a_tune_whose_harmony_stands_across_a_bar_line_needs_prolong(air) -> None:
+    """The subject graph never holds a chord, and the tune's bars 3-4 (D, then F on the downbeat) are held by ii
+    alone: without `prolong` no skeleton admits the tune."""
+    s = air.subject
     with pytest.raises(AssertionError, match="no harmonisation admits this tune"):
         _harmonisations(degrees=s.degrees, levels=s.pitch_levels, durations=s.durations, alteration=s.alteration,
-                        mode="major", metre=_METRE, bars=8, harmonic_rhythm="bar", pickup=nonpiu.pickup,
+                        mode="major", metre=_METRE, bars=8, harmonic_rhythm="bar", pickup=air.pickup,
                         prolong=False)
 
 

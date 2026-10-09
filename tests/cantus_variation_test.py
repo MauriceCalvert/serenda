@@ -183,7 +183,8 @@ def check_the_ornament_leaves_a_figured_note_as_written(pair) -> None:
 
 
 def _cells(onsets: list[Fraction]) -> list[Placed]:
-    """"Non piu andrai"'s bars 2-3 cell -- D (crotchet), F (dotted quaver), F (semiquaver) -- at each onset."""
+    """A figured tune's repeated cell (partite_genre.md S13.6) -- D (crotchet), F (dotted quaver), F (semiquaver) --
+    at each onset."""
     dotted, semi = Fraction(3, 16), QUAVER / 2
     return [n for t in onsets for n in (_placed(62, t, _BEAT), _placed(65, t + _BEAT, dotted),
                                         _placed(65, t + _BEAT + dotted, semi))]

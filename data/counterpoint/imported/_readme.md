@@ -201,20 +201,15 @@ to be duplicated. Each file is named for the `--name` it was imported under, not
 _sources/scarborough4.{mid,note}    -> 3-4_8bar_bar_2v_line   (3/4, 8 bars, D dorian, 16 notes: phrases 1-2;
                                        the 3-4_4bar_* rows came from its earlier 4-bar version)
 _sources/korobeiniki.{mid,note}     -> 4-4_8bar_bar_2v_line   (4/4, 8 bars, A minor, 37 notes: the Tetris theme; the partite)
-_sources/yesterday.{mid,note}       -> NOT IMPORTED
-_sources/nonpiu.{mid,note}          -> NOT IMPORTED: a TUNE, read at compose time by a brief's `tune: nonpiu`
-                                       (4/4, 8 bars + a 1-beat pick-up padded into its bar 1, C major, 52 notes:
-                                       Mozart's "Non più andrai"; docs/Tier3_Design/partite_genre.md S13)
 ```
+
+A TUNE named by a brief's `tune: <name>` is read from here at compose time and never imported
+(docs/Tier3_Design/partite_genre.md S13). None is committed at present.
 
 They were moved here on 2026-09-21 from `subjects/custom/`, which was the wrong side of a line the
 operator drew on 2026-09-19: `subjects/` is the SWEPT library and its own readme says "nothing here
 is hand-authored", while `imported/` is where operator-written subjects belong. `custom/` was
 neither a frame folder nor swept output.
-
-**`yesterday` is an orphan source.** 4/4, 12 notes, C major, and it appears in no frame under
-`data/counterpoint/`. It was never imported. The file is kept because its `.note` header carries
-real provenance (an engraved lead sheet); importing it is the operator's call, not a repair.
 
 ### The `scarborough` rows cannot be reproduced, and that is why this folder exists
 

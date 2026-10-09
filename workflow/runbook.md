@@ -970,7 +970,7 @@ solved, so the fugal refusals below do not apply: it may open on any degree, and
 bar 1 of its own (the tune proper on bar 2's downbeat).
 
 ```
-.venv\Scripts\python.exe tools\compose.py ..\_prompts\nonpiu_partite.brief.yaml --seed 1000 --out output\partite
+.venv\Scripts\python.exe tools\compose.py ..\_prompts\<tune>_partite.brief.yaml --seed 1000 --out output\partite
 ```
 
 The imported tree is PIN-ONLY (no blind seed draw reaches it) and it ACCUMULATES, so a second

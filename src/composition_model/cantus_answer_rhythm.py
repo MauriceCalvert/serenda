@@ -1,6 +1,6 @@
 # Duration convention: whole-note units.
 
-"""The ANSWERING rhythm of a walking line (docs/Tier3_Design/partite_genre.md S13): beat by beat, the attacks Bach's
+"""The ANSWERING rhythm of a walking line (docs/Tier3_Design/partite_genre.md S11.2): beat by beat, the attacks Bach's
 countersubjects answer the tune's rhythm with (`countersubject_figures.yaml` `beat_attacks`, two to four per beat),
 SYNCOPATED against it -- where the tune strikes a beat the line ties over and enters after it, where the tune holds
 the line strikes (`answering_weights`; the operator, 2026-10-05: steady semiquavers were

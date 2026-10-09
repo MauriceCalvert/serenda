@@ -7,7 +7,7 @@ The fugal import (`subject_import_build`) freezes a SUBJECT for a library row: i
 downbeat, because the row's countersubject, answer and seat are solved and rebuilt from there. A tune set by the
 cantus variation Form needs none of that -- the Form reads the tune's line alone and composes every other line
 itself -- so a tune is read here by the importer's own reader (`read_line`, `durations_on_grid`, `read_degrees`) and
-neither rule applies. "Non piu andrai" opens on an upbeat into degree 3.
+neither rule applies: a song tune may open on an upbeat, and on any degree.
 
 The tune's KEY is the one its `.mid` declares (its key signature), so its degrees are read in the key it was written
 in and the brief names the tune alone.
