@@ -878,3 +878,8 @@ S4p.)
   beats 1-2.75: track 0 (C6 D6 C6 Bb5 ...) and track 3 (F3 G3 F3 E3 ...) in identical rhythm a twelfth apart, twelve
   notes of outer-voice parallel twelfths over held C4/A3. b23 beats 3.25-4: E6 held a major seventh over bare F2/F3/F5,
   left by a tritone. A note to the capriccio-cleanup session expired undelivered (its permission mode differs).
+  **Still present on master 08a59f12f** (after S6t/S6u), and located: the capriccio trace's `L2s idea bars 21-23:
+  COUNTER at 1/16, split ... (BWV 911/2)` -- the chordal search realised that idea's bass as the top's figure a twelfth
+  below, and its own checker read logs six `parallel_perfect` warnings in b22 alone (soprano and bass, C6/F3 -> D6/G3
+  ...), which the search's costs (`planner/chordal_cost.py`, `chordal_bass.py`) accepted. Bob's focused read (b20-24):
+  both BLOCKERs confirmed.
