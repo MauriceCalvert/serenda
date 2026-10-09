@@ -6,7 +6,7 @@ continues to a contiguous successor within a step: each leaps away, rests, holds
 (`unprepared_dissonance`) reports a strong-beat dissonance neither voice prepared, and Bach commits it (37 in the 15
 inventions, `checker_bach_calibration.md` S1) -- a treated accented dissonance resolves in one voice. This is the
 clash NO voice treats: measured on the engine's own reading of Bach (`analysis.proof.corpus_check.movement_notes`),
-0 in the inventions' 474 bars and the sinfonias' 544. An ERROR (s/struck-gate, for his ruling): an error tier that
+0 in the inventions' 474 bars and the sinfonias' 544. An ERROR (his ear approved, 2026-10-09): an error tier that
 refuses none of Bach, and hard at the weave's own gate (`weave_gate.WEAVE_HARD_KINDS`) -- as a warning it moved no note,
 the weave admitting it off a cadence. Scoped out of a verbatim retrieved cadence gesture, as every sibling check is.
 """

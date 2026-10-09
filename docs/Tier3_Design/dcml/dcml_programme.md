@@ -1,7 +1,7 @@
 # DCML programme — expert-annotated scores into the corpus, and a `scarlatti` genre
 
-Status (2026-10-09): S0-S7 BUILT and on master -- S6 landed but for `inventions/entry_spacing.yaml`, held for the woven
-development's apportioning (§S6, `data/mined/_readme.md`); S8 G1 BUILT (`scarlatti_genre.md`; R7 decided, A004 kept),
+Status (2026-10-09): S0-S7 BUILT and on master -- S6 landed entire, `inventions/entry_spacing.yaml` last (after the woven
+route condition, `driver_route`, and the weave's hard `unresolved_struck_second`, his ear approving; `data/mined/_readme.md`); S8 G1 BUILT (`scarlatti_genre.md`; R7 decided, A004 kept),
 G3 parked behind the dances by his #0372 ruling, G2 after G3. Branch `s/dcml-validate`. Opened 2026-10-08 on the
 operator's word: *"i'd like to get the most out of this: fix our canonical.db and mines, clear scarlatti.db -- it's
 unuseable and load scarlatti from the 69 dcml"*, then *"delete scarlatti.db and create a new one from an empty copy
@@ -214,7 +214,8 @@ by SQLite backup, CURRENT in main). The re-mine, the pieces and what was held, c
 `data/mined/_readme.md` § *The 2026-10-09 re-mine*: the inventions/sinfonias/duetti/motion_preludes/canon2v
 slices and their live tables, the woven and episode tables and the cello chain landed, Bob passing every moved
 piece; HELD -- `entry_spacing` (the woven development under S4's station shares: fugue4 seed 2 unplannable, a trio
-BLOCKER) alone. The toccata witnesses landed in the toccata lane (`16b779d00`, toccata_implement.md S4h.1), and
+BLOCKER) alone -- landed last, the same day, once the weave's route and its struck-second gate let every woven
+plan plan and Bob's BLOCKER go (his ear approved `woven_struck_gate`). The toccata witnesses landed in the toccata lane (`16b779d00`, toccata_implement.md S4h.1), and
 `_corpus/half_bar_clock.yaml` after them, once that lane's support-search fix let toccata Gm/1005 plan. The `preludes` slice family landed after, the same day, once
 the register frame's mode split refused a lone-outlier valley (`data/mined/_readme.md`). The Bach finals landed after, the same day: recitatives refused at the extractor and a reduced
 close whose voice is silent until its last downbeat refused at the draw (`cadence_retrieval._sounds_through`). §5.1 corrected: `motion_preludes/swell_corun.yaml` is read live (re-mined byte-identical), and
