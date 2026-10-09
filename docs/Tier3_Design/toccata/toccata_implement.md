@@ -2325,7 +2325,10 @@ figure, a separate cause). Delivered `d:\downloads\serenda\capriccio_fugue_Dm_10
      the fugue by the genre `fugue4` (`_FUGUE`, for its seed and its consort), so a suite naming the sinfonia refuses
      there (*"max() iterable argument is empty"*). The option needs the driver to take a three-part woven fugue as
      well: a small change in the fugue lane. Bob's fugue FLAWs on every audition (collisions, bare octaves, players
-     crowding: toccata.md S6t-S6y) are the four-part texture's, which this would test.
+     crowding: toccata.md S6t-S6y) are the four-part texture's, which this would test. *Built BESIDE the four-part
+     work the same day (toccata.md S6aa):* `capriccio_work_three` with `--fugue-consort harpsichord3_woven`. On D/1010
+     the three-part fugue carried no BLOCKER where the four-part one did; on Gm/1005 Bob's one BLOCKER (parallel thirds
+     and sixths) is Bach's own, shown. Both works are delivered (`_s6aa`); which the work keeps is still his word.
    - Both can be keyed to the toccata's fugue alone.
 4. **D2, the restated bar:** whether to design a bar-length unit for the walk (S2.D's requirements), accepting the
    risk of Bob's "one machine" and the Bach precedent measured first. Bob, blind on six of Bach's toccatas

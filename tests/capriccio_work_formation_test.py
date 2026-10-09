@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import pytest
 
 from annotation.formation_line import SEPARATOR
-from tools.capriccio_fugue import _formation
+import mido
+
+from tools.capriccio_fugue import _FUGUES, _formation, _padded
 
 _ONE = "formation: tracks 0-3 harpsichord (one player: right hand, either hand, either hand, left hand)"
 _WOVEN = "formation: " + SEPARATOR.join((
@@ -39,3 +41,13 @@ def check_malformed_sidecar_refused(tmp_path: Path) -> None:
     results = [_movement(tmp_path, "capriccio", _ONE), _movement(tmp_path, "fugue", "tracks 0-3 harpsichord")]
     with pytest.raises(AssertionError, match="not a FORMATION sidecar"):
         _formation(results, starts=[1, 28], last_bar=64)
+
+
+def check_a_three_part_fugue_joins_on_the_works_first_tracks() -> None:
+    """toccata.md S6aa: the sinfonia is a woven fugue too, and its fewer tracks are padded silent; never more."""
+    assert {"fugue4", "sinfonia"} <= _FUGUES
+    three = mido.MidiFile()
+    three.tracks.extend(mido.MidiTrack() for _ in range(4))
+    assert len(_padded(three, tracks=5).tracks) == 5
+    with pytest.raises(AssertionError, match="more than the work's"):
+        _padded(three, tracks=3)

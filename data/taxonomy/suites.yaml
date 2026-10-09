@@ -97,6 +97,22 @@ suites:
       fast_arioso:            # 911, 913, 914 (toccata.md S6s): the run, a short fast section, the slow one, the fugue
         - {genre: capriccio, idiom: fast_arioso}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
+  # capriccio_work_three (toccata.md S6aa; toccata_implement.md S6 item 3, the fugue's voices): capriccio_work's chains,
+  # each fugue in THREE parts -- the sinfonia, the three-part woven Form his ear approved the walk in -- as Bach's toccata
+  # fugues sound three voices at 23-69% of onsets and four at 0-16%. Beside capriccio_work, never in place of it: which
+  # the work keeps is his word. The fugue's consort is named on the command line (`--fugue-consort harpsichord3`).
+  capriccio_work_three:
+    consort: harpsichord4_hands
+    chains:
+      arioso:
+        - {genre: capriccio, idiom: arioso}
+        - {genre: sinfonia, head_from: opening}
+      fast:
+        - {genre: capriccio, idiom: chordal}
+        - {genre: sinfonia, head_from: opening}
+      fast_arioso:
+        - {genre: capriccio, idiom: fast_arioso}
+        - {genre: sinfonia, head_from: opening}
   # capriccio_fast_arioso_fugue (toccata.md S6s, the chain's order): Bach's order inside the first movement -- the free
   # run and opening, a SHORT FAST section in the home key (one COUNTER idea developed among the parts, 7-8 bars, its
   # half close; 911/1 b5-11, 913/1 b7-14), the ARIOSO (S4f) struck in at the join, the close -- then the fugue as in

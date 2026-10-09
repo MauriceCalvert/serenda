@@ -36,7 +36,9 @@ from publisher.render import render_flac
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OCCASION: str = "capriccio_fugue"           # the default suite; --occasion names another (S4e)
 _CONSORT: str = "harpsichord4_hands"       # the suite's one consort (suites.yaml), read by the render
-_FUGUE: str = "fugue4"                     # the woven movements' genre (the fugues, S4e's slow imitative section)
+_FUGUES: frozenset[str] = frozenset({"fugue4", "sinfonia"})  # the woven movements' genres: the four-part fugues (and
+# S4e's slow imitative section), and the three-part one (toccata.md S6aa: Bach's toccata fugues sound three voices at
+# 23-69% of onsets, four at 0-16%)
 _METRE: str = "4/4"                        # both movements compose in 4/4 only
 _BAR: Fraction = Fraction(1)               # a 4/4 bar in whole notes
 _BEATS: int = 4                            # quarter notes a 4/4 bar
@@ -63,6 +65,15 @@ def _formation(results: list[ComposeResult], *, starts: list[int], last_bar: int
     return PREFIX + "; ".join(f"bars {s}-{e}: {line[len(PREFIX):]}" for s, e, line in zip(starts, ends, lines))
 
 
+def _padded(mid: mido.MidiFile, *, tracks: int) -> mido.MidiFile:
+    """*mid* with empty tracks appended up to *tracks*: a three-part fugue (`capriccio_work_three`, toccata.md S6aa)
+    joins a four-part capriccio on its own first tracks, the fourth silent through it."""
+    assert len(mid.tracks) <= tracks, f"a later movement has {len(mid.tracks)} tracks, more than the work's {tracks}"
+    for _ in range(tracks - len(mid.tracks)):
+        mid.tracks.append(mido.MidiTrack())
+    return mid
+
+
 def _join(results: list[ComposeResult], *, work: Path) -> list[int]:
     """Write the joined work's files (module docstring), the movements in order; each movement's first bar. A later
     movement of the ONE-tempo `.human.mid` enters after the joined movements' last event (a slower or faster movement
@@ -77,8 +88,9 @@ def _join(results: list[ComposeResult], *, work: Path) -> list[int]:
         bars: int = _bars(note)
         starts.append(bars + 1)
         note = join_notes(note, r.note_path.read_text(encoding="ascii"), bars=bars, bar_length=_BAR)
-        grid = join_midi(grid, mido.MidiFile(r.mid_path), ticks=bars * _BEATS * grid.ticks_per_beat, one_tempo=False)
-        human = join_midi(human, mido.MidiFile(r.human_mid_path), one_tempo=True,
+        grid = join_midi(grid, _padded(mido.MidiFile(r.mid_path), tracks=len(grid.tracks)),
+                         ticks=bars * _BEATS * grid.ticks_per_beat, one_tempo=False)
+        human = join_midi(human, _padded(mido.MidiFile(r.human_mid_path), tracks=len(human.tracks)), one_tempo=True,
                           ticks=bars * _BEATS * human.ticks_per_beat if k == 1 else 0)
         trace += (f"\n\n==== movement {k + 1}, from bar {bars + 1} ({r.trace_path.stem}; its bars count from 1) ===="
                   f"\n\n" + r.trace_path.read_text(encoding="utf-8"))
@@ -104,7 +116,8 @@ def main() -> int:
     parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): capriccio_fugue, "
                         "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f), "
                         "capriccio_fast_arioso_fugue (toccata.md S6s) or "
-                        "capriccio_work (S4g: one of Bach's chains drawn by the seed)")
+                        "capriccio_work (S4g: one of Bach's chains drawn by the seed), or capriccio_work_three (its fugue in "
+                        "three parts, toccata.md S6aa)")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")
     args = parser.parse_args()
@@ -112,11 +125,11 @@ def main() -> int:
     # fugue's consort names each one's; a capriccio movement keeps the suite's. --fugue-seed names the LAST fugue's seed;
     # an earlier fugue (capriccio_work's two-fugue chains, S4g) takes its salted seed.
     genres: list[str] = _movement_genres(args.occasion, seed=args.seed)
-    last: int = max(i for i, g in enumerate(genres) if g == _FUGUE)
+    last: int = max(i for i, g in enumerate(genres) if g in _FUGUES)
     suite = compose_suite(occasion=args.occasion, home_key=args.home_key, seed=args.seed,
                           output_dir=args.out / "_sections",
                           seeds=tuple(args.fugue_seed if i == last else None for i in range(len(genres))),
-                          consorts=tuple(args.fugue_consort if g == _FUGUE else None for g in genres))
+                          consorts=tuple(args.fugue_consort if g in _FUGUES else None for g in genres))
     results = [m.result for m in suite.movements]
     work = args.out / f"{args.occasion}_{args.home_key}_{args.seed}"
     starts = _join(results, work=work)

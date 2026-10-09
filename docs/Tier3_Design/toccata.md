@@ -5179,6 +5179,50 @@ Dm `--idiom fast_arioso`):
   structural wall, abandon it"*), the code is reverted, nothing lands but this record, and the fast section's rate stays
   the counterpoint engine's, a design of its own.
 
+## 6aa. A three-part fugue, BESIDE the four-part one (2026-10-09; toccata_implement.md S6 item 3)
+
+**Why** (his item 3 asks it, and the auditions point at it):
+- Bach's toccata fugues sound three voices at 23-69% of their onsets and four at 0-16% (toccata_implement.md S6).
+- Bob's fugue faults on every audition of this lane are four-part crowding: collisions, bare triple octaves on downbeats,
+  players running into one another (D/2000 b46, 58, 71; Gm/1005 b40, 60, 61-62, 70: S6t-S6y).
+- Which fugue the work keeps is his word. This stage only makes the three-part one composable BESIDE the four-part one.
+
+**What it took** (the record said *"a one-line option in `suites.yaml`"*; it was not, corrected in toccata_implement.md):
+- **The driver** (`tools/capriccio_fugue.py`) found the fugue by `fugue4` alone. It now knows the woven fugue genres
+  (`_FUGUES`: `fugue4`, `sinfonia`), and pads a later movement's fewer MIDI tracks silent (`_padded`): the three
+  parts join the four-part capriccio on its first tracks.
+- **A keyboard formation:** the sinfonia's keyboard voicing waited on an N-voice register authority (`harpsichord3`
+  is the continuo consort, two right-hand parts in one register, and its S10 refuses). `keyboard_3_woven` follows
+  `keyboard_4_woven` instead: three players on one harpsichord, homes AUTHORED from Bach's 26 three-voice WTC fugues
+  (per-voice medians: soprano 70-74, alto 62-67, bass 50-54). The consort is `harpsichord3_woven`.
+- **The suite:** `capriccio_work_three`, `capriccio_work`'s chains with the sinfonia as the fugue. `capriccio_work` is
+  unchanged: Gm/1005 recomposed through the new driver is byte-identical to its S6y delivery.
+
+**Composed** (`--occasion capriccio_work_three --fugue-consort harpsichord3_woven`):
+- D/1010: 82 bars, the fugue from b42 (41 bars);
+- Gm/1005: 67 bars, the fugue from b35 (33 bars);
+- errors 0 on both.
+
+**Bob, blind, against his reads of the four-part fugues of the same seeds:**
+- **D/1010: no BLOCKER**, where the four-part fugue carried them (b46 and b71, the D# against a held D; b58, struck
+  seconds). *"Every player gets real turns, and the lead changes are marked by the entries."* His FLAWs: the episodes
+  chatter in one 8th-16th-16th cell, and the coda is a drone with no leading tone.
+- **Gm/1005: one BLOCKER, overridden by Bach's precedent.** Players 1 and 2 fuse in parallel thirds and sixths in the
+  episodes (b39-41, 48, 51-53). *"The fugue runs a one-bar subject against two invertible countersubjects and has a real
+  inversion of the subject at bar 43 ... the best writing in the piece."*
+  - **The precedent, shown:** the longest run of consecutive common attacks in which two voices move together in
+    parallel thirds or sixths, in Bach's 26 three-voice WTC fugues: 8 or more in 13 of them; 30 attacks (1.9 bars) in
+    BWV 860, 16 in 866, 15 in 847.
+  - Ours, read by the same rule: Gm/1005's longest run is 4 attacks, D/1010's 7. Bach writes the fault, longer.
+  - By the ruling (*"Bach overrides Bob universally, if demonstrated"*), it does not refuse.
+
+**For his word, not decided here:** the three-part fugue sits BESIDE the four-part one. On these two seeds it trades
+D's BLOCKERs for none, and Gm's clean four-part read for an overridden fusion. Delivered, both:
+- `d:\downloads\serenda\capriccio_work_three_D_1010_s6aa\`
+- `d:\downloads\serenda\capriccio_work_three_Gm_1005_s6aa\`
+
+The four-part deliveries of the same seeds (`_s6x`, `_s6y`) are the comparison.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

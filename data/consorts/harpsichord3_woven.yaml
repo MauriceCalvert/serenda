@@ -1,0 +1,18 @@
+# The three-voice keyboard fugue's harpsichord (the sinfonia as the capriccio's fugue, toccata.md S6aa): one harpsichord,
+# three one-part players (formation keyboard_3_woven), the soprano on the right hand, the alto on either hand, the bass
+# on the left. The balance is harpsichord4_woven's.
+formation: keyboard_3_woven
+voices:
+  - {index: 0, part: soprano, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 1, part: alto, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+  - {index: 2, part: bass, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+balance:
+  ramp_ms: 120.0
+  lead:
+    level_db: 0.0
+  duck:
+    velocity_trim: 6
+    default_fill: 1.0
+    articulation:
+      staccato: {fill: 0.55}

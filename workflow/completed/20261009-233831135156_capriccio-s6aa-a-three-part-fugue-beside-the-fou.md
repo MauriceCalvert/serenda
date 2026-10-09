@@ -1,0 +1,3 @@
+## 2026-10-09 (23:38) — Capriccio S6aa: a three-part fugue beside the four-part one
+
+A three-part fugue beside the four-part one (toccata.md S6aa; his item 3): the work driver takes the sinfonia as a woven fugue (_FUGUES, _padded), a keyboard_3_woven formation and harpsichord3_woven consort homed on Bach's 26 three-voice WTC fugues, and the occasion capriccio_work_three. capriccio_work unchanged (Gm/1005 byte-identical). D/1010: no BLOCKER (the four-part fugue had them); Gm/1005: Bob's fusion BLOCKER overridden by Bach's precedent (13 of 26 WTC three-voice fugues run parallel 3rds/6ths 8+ attacks; ours 4). Delivered _s6aa for his choice.

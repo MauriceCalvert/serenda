@@ -1,0 +1,30 @@
+# The three-voice keyboard FUGUE's formation (the sinfonia as the capriccio's fugue, toccata.md S6aa): three lines on one
+# harpsichord, each its own player, as keyboard_4_woven seats the four-part fugue. The soprano sounds on the right hand,
+# the bass on the left, and the alto on EITHER hand: Bach's middle voice passes between the hands.
+schema: formation
+name: keyboard_3_woven
+why: >-
+  Bach's three-voice keyboard fugue (WTC): three equal imitative lines, soprano, alto and bass. Each line is its own
+  player on the one harpsichord (keyboard_4_woven's precedent), so the weave rotates the subject through all three and
+  the parts keep their own registers. The homes are AUTHORED bounds from Bach's own spread: the per-voice median pitch
+  of the 26 three-voice WTC fugues (canonical.db, BWV 846-893, fugues on exactly three actuators; soprano p10/p50/p90
+  70/72/74, alto 62/64/67, bass 50/52/54), as positions on each part's compass (right hand [53, 89], either hand
+  [29, 89], left hand [29, 65]).
+parts:
+  - {name: soprano, body: player_1, function: line, band: own, label: soprano,
+     home: {kind: bound, position: [0.472, 0.583], half_width: 5}, apex_above: 7}   # Bach soprano medians 70-74 on [53, 89]
+  - {name: alto, body: player_2, function: line, band: body, label: alto,
+     home: {kind: bound, position: [0.550, 0.633], half_width: 5}, apex_above: 7}   # Bach alto medians 62-67 on [29, 89]
+  - {name: bass, body: player_3, function: foundation, band: own, label: bass,
+     home: {kind: bound, position: [0.583, 0.694], half_width: 5}, apex_above: 7}   # Bach bass medians 50-54 on [29, 65]
+bodies:
+  player_1: {order: [soprano], hand_span: null, staves: one, staff_of: {}}
+  player_2: {order: [alto], hand_span: null, staves: one, staff_of: {}}
+  player_3: {order: [bass], hand_span: null, staves: one, staff_of: {}}
+home_groups: []
+eligible: [soprano, alto, bass]
+presence: {tacet_causes: [solo], silent_bar_share: null}
+fusion_max_bars: 1
+collision_max_beats: 1
+# The three players sound on ONE harpsichord, so the close keeps Bach's own spacing as one body (keyboard_4_woven's).
+close_one_body: true

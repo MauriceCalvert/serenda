@@ -102,6 +102,7 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
 | `organ_trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
 | `harpsichord4_woven` (keyboard_4_woven: four one-part bodies on one harpsichord, the inner two on either hand, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `harpsichord3_woven` (keyboard_3_woven: three one-part bodies on one harpsichord, the alto on either hand, the sinfonia as the capriccio's fugue; toccata.md S6aa) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
 | `organ4_woven` (organ_4_woven: four one-part bodies on one two-manual organ with pedal, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `florence` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | as authored / all duck |
