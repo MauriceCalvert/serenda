@@ -593,9 +593,11 @@ S4f.2).
   (829 13 -> 7, 877 10 -> 7, 889 10 -> 6) -- the rebuild changed the note-level reading itself, the largest cause and
   the one not yet found. Readings (1) and (2) bend his soprano-only ruling (2026-08-16) and recover 3 of 25; neither is
   applied. (4) A SHIFTED BAR GRID, tested by re-segmenting the soprano at every eighth-note offset: BWV 999's figure
-  recurs in 18 bars one eighth later against 1 on its own grid (its old cell held 40) -- 999's bar grid looks offset by
-  an eighth in today's corpus, a corpus-build question; 881 (6 -> 10) and 891 (7 -> 9) gain at a shift too, while 829,
-  877 and 889 gain nothing at any shift, so the grid is one cause among several, not the main one.
+  recurs in 18 bars one eighth later against 1 on its own grid (its old cell held 40) -- but 999's grid is RIGHT (bar 1:
+  the bass C3 on the downbeat, the treble's semiquavers from beat 1.25): the gain is hand separation again, the
+  downbeat's bass now another actuator, so the treble's bar figure opens on a rest. 881 (6 -> 10) and 891 (7 -> 9) gain
+  at a shift too; 829, 877 and 889 gain nothing at any shift. The grid is not the cause; hand separation (2) and the
+  unfound note-level change (3) are.
 - `toccata/` t1, t2, seq -- t2's BWV 911 tour moves under S4 (v 7 -> 11 bars), facts the toccata lane pins; its
   owner re-mines. **Re-mined by the toccata lane** (`toccata_implement.md` S4h.1, 2026-10-09): t1 and seq stamps only;
   t2's 911, 913/3 and 910/1 tours moved, the moved pieces gated as that section records.
