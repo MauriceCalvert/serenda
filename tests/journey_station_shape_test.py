@@ -40,7 +40,7 @@ def check_the_committed_inventions_shape_is_the_measured_station_shares() -> Non
     """The first area is the exposition station's share and the return one less the return
     station's, read from the committed artefact."""
     shape = load_station_shape(slice_name=_INVENTIONS)
-    assert shape == JourneyShape(first_area=0.137, tonic_return=1.0 - 0.2087)
+    assert shape == JourneyShape(first_area=0.1978, tonic_return=1.0 - 0.25)
 
 
 def check_a_genre_naming_no_slice_keeps_the_historical_shape() -> None:
@@ -86,13 +86,14 @@ def check_a_shape_whose_return_precedes_its_first_arrival_is_refused() -> None:
 
 def check_the_first_arrival_moves_to_the_measured_share() -> None:
     """Duetto G/1's journey over its 45-bar body: the historical shape holds G to bar 16, the
-    measured one to bar 6; the return is at bar 36 under both."""
+    measured one to bar 9 (S4's confirmed key areas, re-mined 2026-10-09); the return is at bar 36 under the
+    historical shape and bar 34 under the measured one."""
     merged = ["G", "D", "Em", "Bm", "G"]
     assert base_journey(merged=merged, total_bars=45) == [
         (1, "G"), (17, "D"), (23, "Em"), (29, "Bm"), (36, "G")]
     assert base_journey(
         merged=merged, total_bars=45, shape=load_station_shape(slice_name=_INVENTIONS),
-    ) == [(1, "G"), (7, "D"), (16, "Em"), (26, "Bm"), (36, "G")]
+    ) == [(1, "G"), (10, "D"), (18, "Em"), (26, "Bm"), (34, "G")]
 
 
 def check_allocate_key_bars_defaults_to_the_historical_shape() -> None:
@@ -103,13 +104,13 @@ def check_allocate_key_bars_defaults_to_the_historical_shape() -> None:
 
 
 def check_the_guard_measures_the_shape_the_piece_is_placed_by() -> None:
-    """Two minor areas of three: 0.30 of the bars under 35 % / 80 %, 0.436 under the measured
+    """Two minor areas of three: 0.30 of the bars under 35 % / 80 %, 0.368 under the measured
     shape -- the guard must see the second, because that is where the piece puts its bars."""
     labels = ["I", "V", "V", "vi", "iii", "I"]
     shape = load_station_shape(slice_name=_INVENTIONS)
     assert non_home_mode_bar_fraction(journey_labels=labels, home_mode="major") == 0.3
     assert non_home_mode_bar_fraction(
-        journey_labels=labels, home_mode="major", shape=shape) == 0.436
+        journey_labels=labels, home_mode="major", shape=shape) == 0.368
 
 
 def check_the_route_draw_takes_the_shape() -> None:

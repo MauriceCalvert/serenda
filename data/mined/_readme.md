@@ -568,6 +568,12 @@ S4f.2).
   peroration stretto (bar 31: the subject in v2, then v0 half a bar later) -- the WEAVE's own episode construction (the
   walk is still dark: `episode_idiom:` commented out), which does not read that vertical. Only a construction change
   in the weave releases the table.
+  *Released on s/struck-gate (2026-10-09, UNMERGED for his ruling and ear):* the kind an ERROR and hard at the WEAVE's
+  own gate (`weave_gate.WEAVE_HARD_KINDS`; the subject certify gate untouched). The weave then refuses the clash instead
+  of writing it: with this table re-mined, 64 of 64 woven plans plan, every composed piece checker-clean, and no
+  unresolved struck second left in eight (organ trio F/6 included). Against the same table without the gate the gate
+  alone moves 5 of 8 (sinfonia Dm/1001, trio Gm/1002, fugue4 C/2, organ trio F/6, trio A/12) and leaves fugue4 C/1,
+  invention C/1000 and sinfonia A/11 byte-identical -- an ear-gated texture change resting on his severity call.
   *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
   development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
   short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key

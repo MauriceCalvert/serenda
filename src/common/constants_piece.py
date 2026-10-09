@@ -160,6 +160,10 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
 # all phrase positions -- D012).
 PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     "range",
+    # A 2nd struck in two voices that NEITHER resolves (checker.piece_checker_struck_second): Bach 0 in the
+    # inventions' and sinfonias' 1,018 bars -- an error tier refusing none of him. Hard at the weave's own gate too
+    # (weave_gate.WEAVE_HARD_KINDS), never at the subject certify gate (PAIR_GATE_HARD_KINDS: a frozen library).
+    "unresolved_struck_second",
     # #0399, operator tier ruling 2026-09-21. A piece ending on a bare fourth is not fit to
     # audition, and one shipped with 0 errors and 0 warnings (#0387, sarabande Am/1022). Measured
     # over 312 canonical movements read from ALL sounding pitches (not per-voice lines, which
@@ -286,9 +290,6 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     # A WARNING (lane C 2026-10-03): the body's span is Bach's p99 and he exceeds it in 12 of 19 WTC four-voice fugues;
     # the woven veto keeps the surface inside it by construction (playability_hand_reach).
     "hand_reach",
-    # A WARNING at first (the part kinds' precedent; checker.piece_checker_struck_second): Bach strikes it 0 times in
-    # the inventions' and sinfonias' 1,018 bars, so a promotion to error is a candidate -- his ruling.
-    "unresolved_struck_second",
 })
 # THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
 # on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to

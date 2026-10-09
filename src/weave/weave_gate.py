@@ -39,6 +39,10 @@ Span = tuple[Fraction, Fraction]   # an interior cadence's [start, end), whole n
 # exposed 2nds, while Bach's three-part sinfonias write them at 1.92 / 1.46 / 0.61 per 100 notes (22 masked in bars
 # 1-4) through this same gate.
 _OFF_CADENCE: frozenset[str] = PIECE_CADENCE_SILENT_OFF_KINDS | {"exposed_second_over_sustain"}
+# The weave's own hard set: the pair gate's, plus a 2nd struck in two voices that neither resolves -- an ERROR kind
+# Bach never writes (0 in 1,018 bars), so no relaxation off a cadence admits it. Kept OUT of PAIR_GATE_HARD_KINDS, which
+# also certifies the frozen subject library (counterpoint.certify).
+WEAVE_HARD_KINDS: frozenset[str] = frozenset(PAIR_GATE_HARD_KINDS) | {"unresolved_struck_second"}
 
 
 def relaxed_kinds() -> frozenset[str]:
@@ -57,7 +61,7 @@ def gate_faults(
     weave gate is scoring-free, judged on the named default pair input (nvoice_parts.md S8.2). A fault of a *relaxed*
     kind (``relaxed_kinds``) is admitted unless its onset lies in one of the *cadences* (``[start, end)``)."""
     faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
-    return [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS
+    return [f for f in faults if f.kind in WEAVE_HARD_KINDS
             and (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
 
 

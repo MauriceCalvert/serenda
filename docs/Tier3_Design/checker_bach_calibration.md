@@ -29,8 +29,9 @@ A WARNING kind (`checker.piece_checker_struck_second`): two voices strike a lite
 of Bach (`analysis.proof.corpus_check.movement_notes`): **0 in the 15 inventions' 474 bars (one refused by the
 reader) and 0 in the sinfonias' 544**, where R015's `unprepared_dissonance`, which lumps it with treated accented
 dissonance, counts 37 in the inventions (S1). Ours: organ trio F/6 bar 32 (a Bob BLOCKER), sinfonia Dm/1001 bar 7,
-trio sonata Gm/1002 bar 13. A promotion to error is a candidate on this count -- his ruling (`data/mined/_readme.md`,
-the 2026-10-09 re-mine).
+trio sonata Gm/1002 bar 13. PROMOTED to error on s/struck-gate (his ruling to keep or refuse): an error tier refusing
+none of Bach, and hard at the weave's own gate (`weave_gate.WEAVE_HARD_KINDS`, never the subject certify gate) --
+priced as a warning it moved no note (`data/mined/_readme.md`, the 2026-10-09 re-mine).
 
 ## K9d head note (2026-09-29) · `part_fusion` and `part_collision` on Bach
 
