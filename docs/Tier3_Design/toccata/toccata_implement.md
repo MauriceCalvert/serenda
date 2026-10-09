@@ -1948,6 +1948,17 @@ four-voice WTC fugues sound **0.071** parallel perfects a bar (median; 862 0.254
 **0.132**, Dm/1000 **0.216** -- above his median, inside his range: Bach precedent, demonstrated, discounts the octaves
 (way_of_working item 4); the idle episode is the FLAW Bob grades it elsewhere. *Dm b22-23* (the capriccio's chordal
 body, the version his ear approved): the capriccio lane's, active in another session (S4k, S4n). Neither is changed here.
+*A focused blind read* (Bob, the six bars Dm b35-40 alone, the formation line only): b37-38's octaves graded **FLAW**
+(*"systematic ... a shadow of the top, then of the bass"*), confirming the weighing above. His one BLOCKER there is
+**b40** (the fugue's b13, the middle entry in A minor, `panel_start`): B2 (bass) under A3 (the subject's head) and C5
+(CS1), an unprepared seventh and ninth held a crotchet -- named in three of his reads. **The cause, located:** B2 is the
+HEAD of the complex's CS2, which opens on a struck dissonance against the subject's first note, held a crotchet and
+resolved by step (in the exposition b30, E5 a ninth over the subject's D3, rising to F5); Bob hears it at every CS2
+entry (*"the second countersubject always enters on an unprepared dissonance held a quarter note (bars 30, 31, 32, 36
+and 45)"*), and at b40, in a bare texture under a leaping CS1, as a mistake. The complex is the committed subject
+library's, certified so (`counterpoint_solver_legal_set.md`): a CS whose head is an unprepared dissonance against the
+subject is the library's certification question, and a change there redraws every fugue's subject -- the counterpoint
+lane's design, not taken here.
 
 ## 4m. The rest pass breathing a subject: measured, refuted by E011 (2026-10-09; S4l's follow-on, its cause)
 
