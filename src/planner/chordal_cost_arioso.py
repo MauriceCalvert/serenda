@@ -24,7 +24,8 @@ def _arioso(r: ChordalRequest, k: int) -> bool:
 
 def returns(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> int:
     """One unit where the top's line at strike *k* sounds the half bar before it again (module docstring)."""
-    if not _arioso(r, k) or before is None or TOP in step.held | before.held:
+    if (r.returns_from is None or r.strikes[k].onset < r.returns_from or before is None
+            or TOP in step.held | before.held):
         return 0
     now = relative(r.top_line(k=k, head=step.heads[TOP])[0], r.strikes[k].onset)
     return 1 if len(now) > 1 and now == relative(r.top_line(k=k - 1, head=before.heads[TOP])[0],

@@ -8,7 +8,8 @@ opening's last bass) whose WHOLE line stays inside the bass part's range -- a no
 `_lands`). Where no octave does, the bass strikes the root nearest and holds it (the line's notes lost, traced by the
 count the plan returns).
 
-From *vary_from* (the arioso's first strike, toccata.md S6u) an octave whose line sounds the half bar before it AGAIN --
+From *vary_from* (the arioso idioms' body, the fast section included: toccata.md S6u, S6cc) an octave whose line
+sounds the half bar before it AGAIN --
 the same pitches in the same rhythm -- ranks after every octave that does not: a falling sigh over one chord held
 across the bar restarted on the same root and played its half bar twice (Gm/1005 b18, b22, b28; Bach's ariosos restate
 0-3 half bars in 36-44 at the same pitch, ours 9-12).

@@ -5324,6 +5324,37 @@ inner part carries the sigh, as Bach's 916/2 top runs at 1.17.
   its b46 and b71 shown within Bach's rate there, toccata_implement.md S4r).
 - Delivered: `d:\downloads\serenda\capriccio_work_D_1010_s6bb\`, `d:\downloads\serenda\capriccio_work_Gm_1005_s6bb\`.
 
+## 6cc. The fast section's literal stutter (2026-10-10)
+
+**The listener, twice on Gm/1005's fast section:**
+- S6y: *"bars 8-14: a stutter ... bar 13 is literally its first half played twice in all four parts"*;
+- S6bb: *"bar 13 is static. Beats 3-4 repeat beats 1-2 exactly in all four parts over an A pedal"*.
+
+A fault a listener named is fixed however few notes it moves (E011).
+
+**The cause is S6u's own scope.** The two literal-return rules, the bass's octave order (`plan_bass`) and the top's
+cost (`chordal_cost_arioso.returns`), read from the ARIOSO's first strike (`vary_from`): S6u kept the approved fast
+section out of them. The fast section's liquidation plays one form over one chord (b13's A pedal), so its second half
+bar is the first again.
+
+**The change:** the two rules read from the BODY's first strike in the arioso idioms (`returns_from`), so the fast
+section is included. The other arioso rules keep `vary_from`: the tie (S6x) and the walker-top pairs (S6v.1).
+
+**Prediction** (`output\s6cc\after`, the four at once, against `before`, master `1e036e423`):
+- C/1000 and Dm/1002 (`--idiom arioso`, no fast section): byte-identical.
+- D/1010 and Gm/1005: their fast sections move only where a literal return was priced (Gm b13; D b11's top), and what
+  follows by its context. The opening and the fugues are byte-identical; the harmony identical; errors 0; held half
+  bars within one.
+- **Hard stops:** a refusal; a surprise; a new BLOCKER.
+
+**Composed** (`output\s6cc\after`): errors 0; the harmony identical; held half bars unchanged.
+- C/1000 and Dm/1002 are byte-identical, and D/1010 too: its fast section carries no literal return on this tree.
+- **Gm/1005 moves b13 alone (12 notes).** The top and the inner parts no longer play the bar's first half again. The
+  BASS still does (b13.2 = b13.1): over the A pedal one octave of its figure fits the bass's window, and a preference
+  never refuses. Bob's *"in all four parts"* is now the bass alone, a pedal's figure, as 913/1 b9-11 strikes its pedal.
+- Delivered on master with the fugue lane's S4s (Gm's fugue b60 BLOCKER cleared there, `3bb94be4c`):
+  `d:\downloads\serenda\capriccio_work_Gm_1005_s6cc\`.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

@@ -428,14 +428,14 @@ _SIGH = CellRow(top=Line((Fraction(0), _Q), (2, -2)), bass=Line((Fraction(0), _Q
 
 
 def check_a_top_line_sounding_the_half_bar_before_again_costs_in_the_arioso() -> None:
-    r = replace(_req(cells=(_SIGH, _SIGH), slots=(_I, _I2)), vary_from=Fraction(0))
+    r = replace(_req(cells=(_SIGH, _SIGH), slots=(_I, _I2)), vary_from=Fraction(0), returns_from=Fraction(0))
     before = Step(heads=(72, 64, 55))
     assert _returns(r, k=1, step=Step(heads=(72, 67, 60)), before=before) == 1, "D5 C5 twice: a literal return"
     assert _returns(r, k=1, step=Step(heads=(76, 67, 60)), before=before) == 0, "F5 E5: the sigh moved"
-    assert _returns(replace(r, vary_from=None), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
-        "outside the arioso nothing changes")
-    assert _returns(replace(r, vary_from=_H + _Q), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
-        "before the arioso's first strike (the fast section) nothing changes")
+    assert _returns(replace(r, returns_from=None), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
+        "outside the arioso idioms nothing changes")
+    assert _returns(replace(r, returns_from=_H + _Q), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
+        "before the body's first strike nothing changes (S6cc: the fast section reads it now)")
 
 
 def check_the_bass_ranks_its_figures_literal_return_last_in_the_arioso() -> None:
