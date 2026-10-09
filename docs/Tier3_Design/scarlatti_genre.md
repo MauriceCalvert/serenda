@@ -321,6 +321,33 @@ of the bar before.
    SHUTTLE a step like a written-out trill (G/2 bars 19-24, Am/2 23-24, 45-46: the gait walk oscillates when its
    target is near); the left hand's one rhythm (4 of 4 reads); one head per piece, a neighbour figure in G/2. Local:
    downbeat octaves/fifths between the hands, a vii°->IV bass tritone (G/2 12-13, the harmony's).
+
+   *G3c (2026-10-09), the two causes recurring in both G3b reads:* (1) **the shuttle**: the gait's walk aims to LAND,
+   so a walk with more notes than distance oscillates a step (x y x y). Since G3b a bar opens within a sixth of
+   wherever the line ended, a walk need not land: a FREE bar, a stated head's tail and a literal-triple substitute are
+   now a RUN toward the next goal (`melody_fill._run`: a chord tone on each pulse, a step between, keeping its
+   direction, turning only at the compass edge); the span's last bar keeps the landing walk to the cadence. (2) **The
+   left hand's one rhythm**: the miner now reads the lower staff too (`lower_part` in the table: 3/8 three 8ths 40%,
+   a held bar 25%, quarter + 8th 14%, six 16ths 14%; a bar keeps the bar before's rhythm 57%), the figure plan draws a
+   lower cell per bar on its OWN seeded stream (the right hand's plan is unchanged), and `beat_bass` strikes on it.
+   *Prediction:* checker-clean; shuttle bars well down; the left hand's bars in roughly the corpus's mix; restatement
+   and cadence approaches unchanged. *As built:* the four seeds checker-clean; shuttle bars 17 -> 5 across the four;
+   the left hand's onsets per bar (G/2) 1: 14, 2: 21, 3: 28, 6: 6 bars (G3b: 3 in 67 of 70); bars on one or two
+   pitches fell again (Am/2 24 -> 18, Dm/4 24 -> 16, G/2 30 -> 23); restatement 15-45%; every cadence approach
+   unchanged. **Bob** (blind, G/2 and Am/2): G/2 no BLOCKER; Am/2 **one BLOCKER** -- bars 13 and 15, the right hand's
+   F5 struck twice over the left hand's E4 (a minor ninth) and left by leap: the head [1, 0, 1] stated in a three-8th
+   bar is E F F, a non-chord tone on a pulse, repeated, never stepped on (the same notes were a FLAW in both earlier
+   reads; G3c's held left-hand bar sustained the E under them). **Fixed at its cause** (`melody_fill._treated`): a
+   PULSE note of a stated or restated figure is a chord tone or continues by step; one that does neither moves to the
+   nearest chord tone in its own direction, never back onto the note before (G3's stutter). Off-pulse notes stay
+   literal (2026-07-13). Recomposed (the four checker-clean; Am/2 bar 13 now E G E): Bob re-read Am/2 -- no BLOCKER,
+   "every clash I checked resolves". Delivered to `d:\downloads\serenda\scarlatti_g3c\`.
+   **What every read since G3 still names, and G3 cannot reach by a tweak:** ONE figure for the whole piece, returning
+   on the same pitches, with no development and no climax plan ("a texture going round in circles, not an argument";
+   4 of 4 G3b/G3c reads), and a left hand that never takes the figure. Its answer is design work, the next stage's:
+   more than one figure per piece (Scarlatti's sonatas carry several, S2.7: the median sonata's distinct figures are
+   37% of its bars), the lower part imitating the head, and a planned climax. Recorded here, not filed (no finding
+   without his word).
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

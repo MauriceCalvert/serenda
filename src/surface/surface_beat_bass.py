@@ -1,7 +1,8 @@
 """`beat_bass` -- the left hand that MOVES on the beat (surface_algebra.md S4.4; scarlatti_genre.md S2.7, S4 G3).
 
-One chord tone on every pulse (3/8: three 8ths, the commonest left-hand bar of the corpus, 38%), laid as ONE legal
-line over the span by the gait's own search (`gait.gait_bass._gait_bass_line`: a chord tone below the lead, consonant
+One chord tone on each onset of the bar's planned LEFT-HAND CELL (`FigurePlan.lower_cells`, drawn from the corpus's
+left-hand bars: 3/8 three 8ths 40%, a held bar 25%, quarter + 8th 14%, six 16ths 14%), laid as ONE legal line over the
+span by the gait's own search (`gait.gait_bass._gait_bass_line`: a chord tone below the lead, consonant
 under it, parallel-clean, imperfect at both span seams, the piece's first sonority on its root), with the MOTION
 preference (`GaitBassBeat.prefer_motion`): the bar's first pulse prefers the root, every pulse prefers a pitch other
 than the bass before it, nearest first. The gait ranks the root first on every pulse, which is the one-pitch drum Bob
@@ -18,7 +19,7 @@ from fractions import Fraction
 
 from common.domain import HarmonicGrid
 from gait.gait_bass import GaitBassBeat, _gait_bass_line
-from gait.gait_rhythm import _strong_beat_offsets
+from common.domain_figure_plan import FigurePlan
 from gait.gait_span import _bass_beats
 from register.skeleton import key_pos_midi
 
@@ -33,13 +34,18 @@ def beat_bass(
     assert len(frame.acc_voices) == 1, (
         f"beat_bass is ONE bass line under the lead; the register layout gives {len(frame.acc_voices)} accompaniment "
         f"voices -- declare `register: two_voice`")
+    plan: FigurePlan | None = span.figure_plan
+    assert plan is not None, (
+        f"beat_bass strikes on the piece's planned left-hand cells (spec.figure_plan.lower_cells) and the planner drew "
+        f"none for the span at bar {span.start_bar} (planner.figure_plan) -- fix the planner, never default a rhythm")
     mf = frame.melody_frame
     bass_voice: int = frame.acc_voices[0]
     lo, hi = ranges[bass_voice]
     events: list[RawNote] = sorted(lead)
-    offsets: list[Fraction] = _strong_beat_offsets(mf.bar_length, mf.metre)
     beats: list[GaitBassBeat] = []
     for i in range(span.bars):
+        cell: tuple[Fraction, ...] = plan.lower_cells[span.start_bar - 1 + i]
+        offsets: list[Fraction] = [sum(cell[:j], Fraction(0)) for j in range(len(cell))]
         bar_start: Fraction = (mf.start_bar - 1 + i) * mf.bar_length
         bar_end: Fraction = bar_start + mf.bar_length
         pos_midi = key_pos_midi(mf.local_keys[i])

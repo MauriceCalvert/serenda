@@ -10,6 +10,8 @@ stream (A005):
 2. the CELL: a restated bar repeats the bar before's rhythm (that is what restating it means); any other keeps the bar
    before's rhythm at the measured rate, else draws a cell weighted by its measured count.
 3. the SHIFT of a restated bar, weighted by the measured shifts (diatonic steps).
+4. the LEFT HAND's cell, on its own stream (so the right hand's plan is the same with or without it): the bar
+   before's rhythm kept at the measured rate, else a cell weighted by its measured count.
 
 The cells drawn are the measured ones whose every value is at least the engine's shortest sounding value
 (`PIECE_VERTICAL_MIN_DURATION`, a 16th): the 32nds of this corpus are written-out ornaments, which the engine does not
@@ -24,8 +26,10 @@ from common.constants_piece import PIECE_VERTICAL_MIN_DURATION
 from common.domain_figure_plan import FIGURE_FREE, FIGURE_RESTATE, FIGURE_STATE, FigurePlan
 from planner.figure_plan_load import MetreFigures, load_figure_plan
 
-# The plan's own seeded stream (A005), clear of every other axis read against one seed (constants_form's note).
+# The plan's own seeded streams (A005), clear of every other axis read against one seed (constants_form's note):
+# the right hand's, and the left hand's.
 _SALT: int = 911
+_LOWER_SALT: int = 919
 
 
 def _weighted(*, rng: random.Random, items: list, weights: list[int]):
@@ -42,16 +46,31 @@ def _role(*, rng: random.Random, table: MetreFigures, before: str | None) -> str
     return FIGURE_STATE if rng.random() < table.recur.p else FIGURE_FREE
 
 
+def _sounding(*, cells: tuple[tuple[tuple[Fraction, ...], int], ...], hand: str,
+              ) -> tuple[list[tuple[Fraction, ...]], list[int]]:
+    """The measured cells whose every value the engine sounds (a 16th or longer), and their counts."""
+    usable: list[tuple[tuple[Fraction, ...], int]] = [(c, n) for c, n in cells if min(c) >= PIECE_VERTICAL_MIN_DURATION]
+    assert usable, (
+        f"no measured {hand} cell has every value at or above {PIECE_VERTICAL_MIN_DURATION}; the metre's table "
+        f"cannot give the {hand} a rhythm -- re-mine or compose in another metre")
+    return [c for c, _ in usable], [n for _, n in usable]
+
+
+def _lower_part(*, table: MetreFigures, total_bars: int, seed: int) -> tuple[tuple[Fraction, ...], ...]:
+    """The left hand's cell per bar, on its own stream (module docstring, 4)."""
+    items, weights = _sounding(cells=table.lower_cells, hand="left hand")
+    rng: random.Random = random.Random(seed + _LOWER_SALT)
+    out: list[tuple[Fraction, ...]] = []
+    for i in range(total_bars):
+        kept: bool = bool(i) and rng.random() < table.lower_kept.p
+        out.append(out[-1] if kept else _weighted(rng=rng, items=items, weights=weights))
+    return tuple(out)
+
+
 def draw_figure_plan(*, table: MetreFigures, total_bars: int, seed: int) -> FigurePlan:
     """The plan for a piece of *total_bars* bars (module docstring)."""
     assert total_bars >= 1, f"a figure plan needs at least one bar, got {total_bars}"
-    usable: list[tuple[tuple[Fraction, ...], int]] = [
-        (c, n) for c, n in table.cells if min(c) >= PIECE_VERTICAL_MIN_DURATION]
-    assert usable, (
-        f"no measured cell has every value at or above {PIECE_VERTICAL_MIN_DURATION}; the metre's table cannot "
-        f"give the right hand a rhythm -- re-mine or compose in another metre")
-    cell_items: list[tuple[Fraction, ...]] = [c for c, _ in usable]
-    cell_weights: list[int] = [n for _, n in usable]
+    cell_items, cell_weights = _sounding(cells=table.cells, hand="right hand")
     shift_items: list[int] = sorted(table.shifts)
     shift_weights: list[int] = [table.shifts[s] for s in shift_items]
     rng: random.Random = random.Random(seed + _SALT)
@@ -71,7 +90,8 @@ def draw_figure_plan(*, table: MetreFigures, total_bars: int, seed: int) -> Figu
         roles.append(role)
         cells.append(cell)
         shifts.append(shift)
-    return FigurePlan(roles=tuple(roles), cells=tuple(cells), shifts=tuple(shifts))
+    return FigurePlan(roles=tuple(roles), cells=tuple(cells), shifts=tuple(shifts),
+                      lower_cells=_lower_part(table=table, total_bars=total_bars, seed=seed))
 
 
 def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars: int, seed: int) -> FigurePlan:

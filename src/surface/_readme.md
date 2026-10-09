@@ -33,8 +33,8 @@ Five families compose to make a surface: rhythm, deployment, accompaniment, voic
 - `surface_figure.py` — the head-derived right hand (the `scarlatti` genre's keyboard texture,
   scarlatti_genre.md S4 G3): the `figure_cells` rhythm and the `sequence_head` deployment, both read off the
   piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`.
-- `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES on every pulse: the gait's legal bass-line search
-  with its moving preference (`GaitBassBeat.prefer_motion`).
+- `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES, striking the planned lower-part cell: the gait's
+  legal bass-line search with its moving preference (`GaitBassBeat.prefer_motion`).
 
 Continuo is the one sanctioned exception to the standing two-voice rule.
 

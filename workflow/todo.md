@@ -101,6 +101,14 @@ overhang per candidate, so the candidate is judged in the shape it will be plann
 byte-identical to the file Bob had already read, so #0500's ear evidence survived the repair.
 
 
+## scarlatti: the next stages after G3 (2026-10-09, `docs/Tier3_Design/scarlatti_genre.md` S4)
+
+G3 (the keyboard texture) is built and on `s/scarlatti-g3`, awaiting his ear (`d:\downloads\serenda\scarlatti_g3c\`).
+Two inputs are carried, both recorded in the design: **G2** owns the minor home's harmony (the dominant on 15% of
+home-minor bars against Scarlatti's 30%, and no raised ascending seventh -- the leading tone sounds in 3-6 of ~70 bars
+against the corpus's 55%); and the texture's next design is **more than one figure per piece, the lower part imitating
+the head, and a planned climax** -- what every Bob read since G3 names ("a texture going round in circles").
+
 ## Surface algebra — generalise the realizer to all genres (kept from the Tier3 cull, 2026-08-13)
 
 `docs/Tier3_Design/surface_algebra.md`. `src/surface/` is built, wired and dormant; the design

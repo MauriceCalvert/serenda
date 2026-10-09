@@ -20,18 +20,19 @@ FIGURE_ROLES: frozenset[str] = frozenset({FIGURE_STATE, FIGURE_RESTATE, FIGURE_F
 
 @dataclass(frozen=True)
 class FigurePlan:
-    """Per piece-bar: the role, the right hand's rhythm cell (durations summing to the bar) and, for a restated bar,
-    its diatonic shift from the bar before (0 elsewhere). A restated bar repeats the previous bar's cell, and the
-    piece's first bar cannot restate (there is nothing before it)."""
+    """Per piece-bar: the role, the right hand's rhythm cell (durations summing to the bar), for a restated bar its
+    diatonic shift from the bar before (0 elsewhere), and the left hand's rhythm cell. A restated bar repeats the
+    previous bar's cell, and the piece's first bar cannot restate (there is nothing before it)."""
     roles:  tuple[str, ...]
     cells:  tuple[tuple[Fraction, ...], ...]
     shifts: tuple[int, ...]
+    lower_cells: tuple[tuple[Fraction, ...], ...]   # the left hand's rhythm per piece-bar (beat_bass strikes on it)
 
     def __post_init__(self) -> None:
         n: int = len(self.roles)
-        assert n and len(self.cells) == n and len(self.shifts) == n, (
-            f"a figure plan needs one role, cell and shift per bar; got {n} roles, {len(self.cells)} cells, "
-            f"{len(self.shifts)} shifts")
+        assert n and len(self.cells) == n and len(self.shifts) == n and len(self.lower_cells) == n, (
+            f"a figure plan needs one role, cell, shift and left-hand cell per bar; got {n} roles, "
+            f"{len(self.cells)} cells, {len(self.shifts)} shifts, {len(self.lower_cells)} left-hand cells")
         unknown: set[str] = set(self.roles) - FIGURE_ROLES
         assert not unknown, f"unknown figure role(s) {sorted(unknown)}; the roles are {sorted(FIGURE_ROLES)}"
         assert self.roles[0] != FIGURE_RESTATE, "the piece's first bar has no bar before it to restate"
@@ -39,6 +40,9 @@ class FigurePlan:
         for i, (role, cell, shift) in enumerate(zip(self.roles, self.cells, self.shifts)):
             assert cell and all(d > 0 for d in cell) and sum(cell, Fraction(0)) == bar, (
                 f"figure plan bar {i}: cell {cell} is not a positive bar of {bar}")
+            lh: tuple[Fraction, ...] = self.lower_cells[i]
+            assert lh and all(d > 0 for d in lh) and sum(lh, Fraction(0)) == bar, (
+                f"figure plan bar {i}: left-hand cell {lh} is not a positive bar of {bar}")
             assert role == FIGURE_RESTATE or shift == 0, f"figure plan bar {i}: a {role} bar carries shift {shift}"
             assert role != FIGURE_RESTATE or cell == self.cells[i - 1], (
                 f"figure plan bar {i}: a restated bar repeats the previous bar's rhythm {self.cells[i - 1]}, got {cell}")

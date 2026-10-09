@@ -6,14 +6,14 @@ restated the head in EVERY bar but the last, and the corpus refutes that: three 
 of the bar before (S2.7). The line now follows the piece's FIGURE PLAN (`planner.figure_plan`), bar by bar:
 
 - STATE: the head's signed intervals walked once from the bar's opening chord tone (the one nearest its goal within
-  a sixth of the note before), then a walk on toward the next goal;
+  a sixth of the note before), then a run on toward the next goal;
 - RESTATE: the bar before's figure moved by the drawn diatonic shift (exact at shift 0, a sequence otherwise);
-- FREE: the gait's walk (A007) from the bar's goal to the next;
+- FREE: a RUN toward the next goal (`_run`: a chord tone on each pulse, a step between, keeping its direction);
 - the span's LAST bar: the walk from its goal to the DEPARTURE, the first lead pitch of the cadence stamp that follows
   -- the line arrives at its cadence instead of leaping into it (Bob, G1: a major seventh into each leading note).
 
-The goals are the gait's arch anchors (`surface_figure`). Pulse notes (where the left hand strikes) are chord tones;
-between them the head keeps its intervals. The constructed line is asserted asymmetric (D006).
+The goals are the gait's arch anchors (`surface_figure`). The bar's accent is a chord tone; between accents the head
+keeps its intervals, and a run puts a chord tone on each pulse. The constructed line is asserted asymmetric (D006).
 
 `_head_positions` below is the arioso's per-bar head walk (`arioso_fill`), unchanged.
 """
@@ -33,6 +33,8 @@ from theory.metre import is_pulse_onset, is_strong_beat_onset
 # How far a bar's opening note may sit from the note before it, in semitones: a major sixth, the gait walk's own leap
 # cap (`gait_melody_walk._MELODY_MAX_LEAP`, a sixth) read in pitch, since the two bars may sit in different keys.
 _ANCHOR_REACH: int = 9
+# A triad's members as diatonic steps above its root: root, third, fifth.
+_TRIAD_STEPS: frozenset[int] = frozenset({0, 2, 4})
 
 
 @dataclass(frozen=True)
@@ -109,14 +111,65 @@ def _stated_head(
         if is_strong_beat_onset(onset=onsets[k], metre=frame.metre):
             nxt = _nearest_chord_tone(base_pos=base_pos, target_pos=nxt, pos_midi=pos_midi)
         positions.append(nxt)
-    if stated == len(onsets):
-        return positions
-    rest: list[Fraction] = onsets[stated - 1:]
-    walked: list[int] = _walk_melody_pitches(
-        onsets=rest, is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in rest], anchor_pos=positions[-1],
-        next_anchor_midi=walk_to, chord_base_pos=base_pos, inst_low=frame.mel_low, inst_high=frame.mel_high,
-        pos_midi=pos_midi)
-    return positions + walked[1:]
+    if stated < len(onsets):
+        ran: list[int] = _run(onsets=onsets[stated - 1:], anchor_pos=positions[-1], toward=walk_to,
+                              base_pos=base_pos, pos_midi=pos_midi, frame=frame)
+        positions += ran[1:]
+    return _treated(positions=positions, onsets=onsets, base_pos=base_pos, pos_midi=pos_midi, metre=frame.metre)
+
+
+def _treated(*, positions: list[int], onsets: list[Fraction], base_pos: int, pos_midi, metre: tuple[int, int],
+             ) -> list[int]:
+    """A figure's PULSE notes treated: where the left hand strikes or holds, a note is a chord tone or continues by
+    step (a passing or neighbour tone); one that does neither -- repeated or left by leap -- is moved to the nearest
+    chord tone in its own direction, never back onto the note before (that was G3's stutter). Bob's BLOCKER (G3c,
+    Am/2 bars 13 and 15): a stated head [1, 0, 1] played E F F over a held E, the F a minor ninth struck twice and
+    left by leap. The accent is a chord tone already; off-pulse notes keep the figure's intervals (the operator's
+    2026-07-13 ruling against snapping a fast cell's notes)."""
+    out: list[int] = list(positions)
+    for k in range(1, len(out)):
+        if not is_pulse_onset(onset=onsets[k], metre=metre) or is_strong_beat_onset(onset=onsets[k], metre=metre):
+            continue
+        p: int = out[k]
+        stepped_on: bool = k + 1 < len(out) and abs(out[k + 1] - p) == 1
+        if (p - base_pos) % 7 in _TRIAD_STEPS or stepped_on:  # lawcheck: L028 diatonic-degree wrap (position -> chord step), an identity not a clock
+            continue
+        direction: int = (p > out[k - 1]) - (p < out[k - 1]) or 1
+        tones: set[int] = {base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-2, -1, 0, 1, 2)}
+        out[k] = min((c for c in tones if (c - out[k - 1]) * direction > 0),
+                     key=lambda c: abs(pos_midi(c) - pos_midi(p)))
+    return out
+
+
+def _run_step(*, prev: int, direction: int, accent: bool, base_pos: int, pos_midi) -> int:
+    """One note of a run: on a pulse the next chord tone beyond *prev* in *direction*, else a step."""
+    if not accent:
+        return prev + direction
+    tones: set[int] = {base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-2, -1, 0, 1, 2)}
+    return min((p for p in tones if (p - prev) * direction > 0), key=lambda p: abs(pos_midi(p) - pos_midi(prev)))
+
+
+def _run(
+    *, onsets: list[Fraction], anchor_pos: int, toward: int, base_pos: int, pos_midi, frame: MelodyFrame,
+) -> list[int]:
+    """A RUN from *anchor_pos* toward the pitch *toward*: it keeps its direction -- a chord tone on each pulse, a step
+    between -- through and past its target, turning only at the compass edge. The gait's walk aims to LAND, so with
+    more notes than distance it shuttles a step (x y x y: Bob, G3b, in both pieces, 'a written-out trill'); a bar
+    after a run opens within a sixth of where the run ended (`_reached_anchor`), so the run need not land."""
+    start: int = pos_midi(anchor_pos)
+    middle: float = (frame.mel_low + frame.mel_high) / 2
+    direction: int = (toward > start) - (toward < start) or (-1 if start > middle else 1)
+    positions: list[int] = [anchor_pos]
+    for onset in onsets[1:]:
+        accent: bool = is_pulse_onset(onset=onset, metre=frame.metre)
+        nxt: int = _run_step(prev=positions[-1], direction=direction, accent=accent, base_pos=base_pos,
+                             pos_midi=pos_midi)
+        if not frame.mel_low <= pos_midi(nxt) <= frame.mel_high:
+            direction = -direction
+            nxt = _run_step(prev=positions[-1], direction=direction, accent=accent, base_pos=base_pos,
+                            pos_midi=pos_midi)
+        positions.append(nxt)
+    return positions
 
 
 def _reached_anchor(*, goal_pos: int, base_pos: int, pos_midi, last_midi: int | None) -> int:
@@ -137,12 +190,13 @@ def _moved_figure(
     *, prev: list[int], shift: int, onsets: list[Fraction], metre: tuple[int, int], base_pos: int, pos_midi,
 ) -> list[int]:
     """The bar before's figure RESTATED: its positions moved by *shift* diatonic steps, its ACCENTED note snapped to this
-    bar's nearest chord tone (where the harmony has not moved the snap changes nothing)."""
-    return [
+    bar's nearest chord tone, and its pulse notes treated (`_treated`)."""
+    moved: list[int] = [
         _nearest_chord_tone(base_pos=base_pos, target_pos=p + shift, pos_midi=pos_midi)
         if is_strong_beat_onset(onset=o, metre=metre) else p + shift
         for p, o in zip(prev, onsets)
     ]
+    return _treated(positions=moved, onsets=onsets, base_pos=base_pos, pos_midi=pos_midi, metre=metre)
 
 
 def _in_compass(*, positions: list[int], pos_midi, frame: MelodyFrame) -> bool:
@@ -161,11 +215,11 @@ def fill_line(
     departure: int | None,
 ) -> list[RawNote]:
     """The span's right-hand line, bar by bar from its figure plan (*roles*/*shifts*, one per span bar; module
-    docstring): STATE says the head once and walks on toward the next goal; a STATE or FREE bar opens on the chord
+    docstring): STATE says the head once and runs on toward the next goal; a STATE or FREE bar opens on the chord
     tone nearest its goal within a sixth of the note before (`_reached_anchor`); RESTATE moves the bar before's
     figure by its shift (where
     that figure would leave the compass it restates exactly, and where even that leaves -- the harmony moved its pulse
-    notes -- the bar states from its goal); FREE walks from its goal to the next. The LAST bar walks from its goal to
+    notes -- the bar states from its goal); FREE runs toward the next goal. The LAST bar walks from its goal to
     *departure*, the first lead pitch of the cadence that follows (None: to its own goal), so the line arrives at the
     cadence instead of leaping into it. A restatement across a key seam (the bar before in another local key) states
     instead: a position cannot be read in two keys. Emitted as pre-spelling ``RawNote``s."""
@@ -186,12 +240,9 @@ def fill_line(
         anchor: int = _reached_anchor(goal_pos=goals[i].pos, base_pos=base, pos_midi=pos_midi,
                                       last_midi=raw[-1].midi if raw else None)
         onward: int = goals[min(i + 1, n - 1)].midi
-        walk_to: int | None = None
-        if i == n - 1 and (departure is not None or n > 1):
-            walk_to = departure if departure is not None else goals[i].midi
-        elif roles[i] == FIGURE_FREE:
-            walk_to = onward
-        if walk_to is None:
+        landing: bool = i == n - 1 and (departure is not None or n > 1)
+        runs: bool = not landing and roles[i] == FIGURE_FREE
+        if not landing and not runs:
             positions: list[int] = _stated_head(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
                                                 base_pos=base, pos_midi=pos_midi, frame=frame)
             restates: bool = (roles[i] == FIGURE_RESTATE and len(prev) == len(onsets)
@@ -203,16 +254,18 @@ def fill_line(
                     positions = moved
                     break
             # A figure said a THIRD time literally is the checker's literal_repeat, an ERROR (operator ruling
-            # 2026-07-11): the generator is hard on it. Such a bar walks on to the next goal instead -- the figure
+            # 2026-07-11): the generator is hard on it. Such a bar runs on to the next goal instead -- the figure
             # was said and said again; the third time it is left (S2.7: runs of restatement are short).
             bar: tuple[tuple[int, Fraction], ...] = tuple((pos_midi(p), d) for p, d in zip(positions, durs))
-            if len(sounded) >= 2 and sounded[-1] == sounded[-2] == bar:
-                walk_to = onward
-        if walk_to is not None:
+            runs = len(sounded) >= 2 and sounded[-1] == sounded[-2] == bar
+        if runs:
+            positions = _run(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base, pos_midi=pos_midi,
+                             frame=frame)
+        if landing:
             positions = _walk_melody_pitches(
                 onsets=onsets, is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets],
-                anchor_pos=anchor, next_anchor_midi=walk_to, chord_base_pos=base,
-                inst_low=frame.mel_low, inst_high=frame.mel_high, pos_midi=pos_midi,
+                anchor_pos=anchor, next_anchor_midi=departure if departure is not None else goals[i].midi,
+                chord_base_pos=base, inst_low=frame.mel_low, inst_high=frame.mel_high, pos_midi=pos_midi,
             )
         prev = positions
         sounded.append(tuple((pos_midi(p), d) for p, d in zip(positions, durs)))

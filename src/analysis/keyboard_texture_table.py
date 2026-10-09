@@ -85,3 +85,34 @@ def figure_table(movements: list[MovementFigures]) -> dict[str, object]:
         "cells": [{"cell": [str(d) for d in c], "n": n}
                   for c, n in sorted(cells.items(), key=lambda kv: (-kv[1], kv[0]))],
     }
+
+
+@dataclass(frozen=True)
+class LowerPartBars:
+    """One movement's left-hand facts: every bar's cell (downbeat-opening, dyadic), and for each pair of consecutive
+    bars that both have one, whether the second keeps the first's rhythm."""
+    cells: tuple[tuple[Fraction, ...], ...]
+    kept: tuple[bool, ...]
+
+
+def lower_part_bars(*, bars: dict[int, Figure], bar_length: Fraction) -> LowerPartBars:
+    """The left hand's bar cells and their bar-to-bar persistence (the lower staff's bottom note per onset)."""
+    cell_of: dict[int, tuple[Fraction, ...]] = {}
+    for bar, fig in bars.items():
+        cell: tuple[Fraction, ...] | None = bar_cell(figure=fig, bar_length=bar_length)
+        if cell is not None:
+            cell_of[bar] = cell
+    kept: list[bool] = [cell_of[b] == cell_of[b - 1] for b in sorted(cell_of) if b - 1 in cell_of]
+    return LowerPartBars(cells=tuple(cell_of[b] for b in sorted(cell_of)), kept=tuple(kept))
+
+
+def lower_part_table(hands: list[LowerPartBars]) -> dict[str, object]:
+    """One metre's left-hand table: how often a bar keeps the bar before's rhythm, and every cell with its count."""
+    assert hands, "no movement in this metre: nothing to mine"
+    kept: list[bool] = [k for h in hands for k in h.kept]
+    cells: Counter[tuple[Fraction, ...]] = Counter(c for h in hands for c in h.cells)
+    return {
+        "kept": {"n": len(kept), "kept": sum(kept)},
+        "cells": [{"cell": [str(d) for d in c], "n": n}
+                  for c, n in sorted(cells.items(), key=lambda kv: (-kv[1], kv[0]))],
+    }

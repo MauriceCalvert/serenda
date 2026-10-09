@@ -1,8 +1,8 @@
 """Load the FIGURE PLAN table (`data/mined/<slice>/figure_plan.yaml`, `tools/mine_keyboard_texture.py`).
 
 How the right hand restates its figure, bar by bar, per metre (scarlatti_genre.md S2.7): the bar-pair tiers, the
-restatement chain, the shifts, how a non-restating bar's figure recurs and keeps its rhythm, and the bar cells with
-their counts. Absolutely defensive: external data, every level checked by exact key set, every count consistent.
+restatement chain, the shifts, how a non-restating bar's figure recurs and keeps its rhythm, the bar cells with
+their counts, and the left hand's bar cells and how often a bar keeps the bar before's rhythm. Absolutely defensive: external data, every level checked by exact key set, every count consistent.
 """
 from __future__ import annotations
 
@@ -38,6 +38,8 @@ class MetreFigures:
     rhythm_kept: Share                          # a non-restating bar kept the bar before's rhythm
     shifts: Mapping[int, int]                   # restatement shift (diatonic steps) -> count
     cells: tuple[tuple[tuple[Fraction, ...], int], ...]   # (cell, count), commonest first
+    lower_kept: Share                              # a left-hand bar kept the bar before's rhythm
+    lower_cells: tuple[tuple[tuple[Fraction, ...], int], ...]   # the left hand's (cell, count), commonest first
 
 
 def _share(*, raw: object, keys: tuple[str, str], source: str) -> Share:
@@ -59,9 +61,14 @@ def _cell(*, raw: object, bar: Fraction, source: str) -> tuple[tuple[Fraction, .
     return cell, count(raw=fields["n"], source=f"{source}.n")
 
 
+def _cells(*, raw: object, bar: Fraction, source: str) -> tuple[tuple[tuple[Fraction, ...], int], ...]:
+    assert isinstance(raw, list) and raw, f"{source}: expected a non-empty list"
+    return tuple(_cell(raw=c, bar=bar, source=f"{source}[{i}]") for i, c in enumerate(raw))
+
+
 def _metre(*, raw: object, metre: str, source: str) -> MetreFigures:
     fields: dict = exact_keys(raw=raw, keys=frozenset(
-        {"movements", "tiers", "chain", "shifts", "recur", "rhythm_kept", "cells"}), source=source)
+        {"movements", "tiers", "chain", "shifts", "recur", "rhythm_kept", "cells", "lower_part"}), source=source)
     count(raw=fields["movements"], source=f"{source}.movements")
     tiers: dict = exact_keys(raw=fields["tiers"], keys=frozenset(_TIERS), source=f"{source}.tiers")
     restated: int = sum(count(raw=tiers[t], source=f"{source}.tiers.{t}") for t in RESTATED)
@@ -79,14 +86,15 @@ def _metre(*, raw: object, metre: str, source: str) -> MetreFigures:
     assert recur.n == others == kept.n, (
         f"{source}: recur n {recur.n}, rhythm_kept n {kept.n} and the non-restating pairs {others} must agree")
     num, den = (int(x) for x in metre.split("/"))
-    cells_raw: object = fields["cells"]
-    assert isinstance(cells_raw, list) and cells_raw, f"{source}.cells: expected a non-empty list"
+    bar: Fraction = Fraction(num, den)
+    hand: dict = exact_keys(raw=fields["lower_part"], keys=frozenset({"kept", "cells"}), source=f"{source}.lower_part")
     return MetreFigures(
         after_restated=_share(raw=chain["after_restated"], keys=("n", "restated"), source=f"{source}.chain.after_restated"),
         after_other=_share(raw=chain["after_other"], keys=("n", "restated"), source=f"{source}.chain.after_other"),
         recur=recur, rhythm_kept=kept, shifts=shifts,
-        cells=tuple(_cell(raw=c, bar=Fraction(num, den), source=f"{source}.cells[{i}]")
-                    for i, c in enumerate(cells_raw)))
+        cells=_cells(raw=fields["cells"], bar=bar, source=f"{source}.cells"),
+        lower_kept=_share(raw=hand["kept"], keys=("n", "kept"), source=f"{source}.lower_part.kept"),
+        lower_cells=_cells(raw=hand["cells"], bar=bar, source=f"{source}.lower_part.cells"))
 
 
 def parse_figure_plan(*, raw: object, metre: tuple[int, int], source: str) -> MetreFigures:
