@@ -5355,6 +5355,15 @@ section is included. The other arioso rules keep `vary_from`: the tie (S6x) and 
 - Delivered on master with the fugue lane's S4s (Gm's fugue b60 BLOCKER cleared there, `3bb94be4c`):
   `d:\downloads\serenda\capriccio_work_Gm_1005_s6cc\`.
 
+**Bob, blind, the whole delivered work** (master `9831ec8e1`, with the fugue lane's S4s): **no BLOCKER anywhere,
+capriccio or fugue**, the first audition of this lane clean throughout. His most serious FLAW is the arioso's direction:
+*"the top line circles around C5 for twenty bars while the running motive hops from part to part every bar or two, so
+nothing leads"*.
+- The inner part carries the motive now (S6bb). Passing it at every stretch, top, bass, inner, reads as a flicker
+  where Bach's 913/3 passes it about every bar or two (S4f's rule 2).
+- One read on one seed: logged, not acted on (CLAUDE.md). The arioso's next candidates, should a listener name them on
+  more seeds: the carrier held over two stretches; the top's register path (S6w's zigzag).
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
