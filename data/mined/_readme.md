@@ -542,6 +542,16 @@ S4f.2).
   walk draws). The remedy is the woven development's key-area apportioning -- the question
   `data/genres/fugue4.yaml` already holds (its OPEN note, 2026-10-03), now every woven genre's -- never a relaxed
   bound. Held until that design lands.
+  *The route remedy LANDED (2026-10-09, `driver_route`):* the route length is a condition of the development's draw --
+  a drawn three-key route no subject plans is drawn again one key shorter (`development_keys: 2`, in the `.brief`).
+  On this stamped table it rescues fugue4 A 12 and sinfonia A 12 and moves nothing else. Re-mined with it, all 64
+  woven plans plan; but the re-mined table's organ trio F/6 (rescued onto a two-key route) carries a Bob BLOCKER --
+  bar 32, the two manuals striking unprepared minor seconds together (A4/B4, B4/C5) and both leaving by leap, a
+  `dominant_prep` episode's upper line a step above the peroration statement's tail. The checker reports it, as
+  WARNINGS (`unprepared_dissonance` on the beat, two `masked_resolution`s after it), and a warning is a cost the
+  weave may pay, never a veto (operator ruling 2026-10-07) -- so the weave paid it. The table stays held behind that:
+  a struck unresolved second Bob hears as a BLOCKER priced as a warning, the weave's collision cause he names as
+  recurring (three of four trio pieces).
   *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
   development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
   short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key

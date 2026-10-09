@@ -847,6 +847,10 @@ substitute 0 (`driver_weave.first_plannable`): compose plans the first subject t
 as before (recorded, replayed in order), and the weave walks on from that offset. Every other piece plans its drawn
 pair, refusal ending the piece as always. **Prediction for the amended tree:** fugue4 C 1 composes; the other seven
 `.note` byte-identical to the first s21 compose (their first subjects plan).
+*Since 2026-10-09 the ROUTE is a condition too* (`driver_route`, `data/mined/_readme.md`, the 2026-10-09 re-mine): when
+no subject plans a DRAWN three-key development route (`driver_weave.plannable` returns None), compose restarts with
+the one-shorter route pinned (`development_keys: 2`, recorded in the `.brief`); a pinned or two-key route no subject
+plans is refused as before (`form_refusal`). `first_plannable` keeps the plain refusal for the census tools.
 
 **Built and screened (2026-10-06).** The amended tree met the prediction: fugue4 C 1 composes (prize_C_1553_303), the
 other seven `.note` byte-identical to the first s21 compose, invention C 1 byte-identical to master. Subjects:

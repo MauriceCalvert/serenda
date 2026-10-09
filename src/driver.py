@@ -93,7 +93,8 @@ from driver_resolve import _resolve_scoring
 from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
-from driver_weave import Replan, _weave_body_substituting, first_plannable, sounded_strettos
+from driver_route import shorter_route
+from driver_weave import Replan, _weave_body_substituting, form_refusal, plannable, sounded_strettos
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
@@ -366,13 +367,24 @@ def compose(
 
     # The PLAN, one function of the brief and the pair (`_planned`), so the woven body re-plans every substitute
     # subject the same way (his R17, 2026-10-05; `driver_weave`). A woven piece plans its first subject the planner
-    # can plan (`first_plannable`), every other piece its drawn pair; either way the plan traces as it always did.
+    # can plan (`plannable`), every other piece its drawn pair; either way the plan traces as it always did.
     replan: Replan = functools.partial(_planned, brief=brief, scoring=scoring, curve=curve, model=model, tempo=tempo)
     first: int = 0
     plan: FormalPlan
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
-        pair, plan, first = first_plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+        found = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+        if found is None:
+            # The route is a condition of the development's draw (`driver_route`): a drawn three-key route no subject
+            # can plan is drawn again one key shorter -- the whole compose, so the .brief records the pin (D003).
+            shorter: dict | None = shorter_route(brief_dict=brief_dict, brief=brief)
+            assert shorter is not None, form_refusal(brief)
+            _logger.info("weave: route %s seats no development; drawn again one key shorter",
+                         "-".join(brief.subject_key_path))
+            return compose(shorter, output_dir, tempo_bpm, total_bars, trace, humanise_profile, note_writer=note_writer,
+                           mid_writer=mid_writer, humaniser=humaniser, notation=notation, annotate=annotate,
+                           write_sidecar=write_sidecar, pdf=pdf, model=model, walk_workers=walk_workers)
+        pair, plan, first = found
     else:
         plan = replan(pair=pair, tracer=tracer)
 

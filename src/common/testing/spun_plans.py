@@ -71,10 +71,12 @@ class DrawnPrefix:
     pair: GeneratedSubjectPair | None
 
 
-def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER, home_key: str | None = None) -> DrawnPrefix:
+def drawn_prefix(*, genre: str, seed: int, tracer: Tracer = NULL_TRACER, home_key: str | None = None,
+                 extra: dict | None = None) -> DrawnPrefix:
     """compose's prefix for *genre* at *seed* up to the plan, with *tracer* wired through the pair draw; *home_key*
-    is compose's `--home-key` (None: the seed draws it)."""
-    brief_dict: dict[str, object] = {"genre": genre, "seed": seed}
+    is compose's `--home-key` (None: the seed draws it); *extra* are further brief keys (a conditioned route's
+    `development_keys`, `driver_route`)."""
+    brief_dict: dict[str, object] = {"genre": genre, "seed": seed, **(extra or {})}
     if home_key is not None:
         brief_dict["home_key"] = home_key
     brief: ResolvedBrief = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR, brief=brief_dict)

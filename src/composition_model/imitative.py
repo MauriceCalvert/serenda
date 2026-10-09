@@ -192,7 +192,9 @@ class ImitativeModel(CompositionModel):
         # station shares (ruling (b), `planner.journey_station_shape`). A LONG subject walks ONE
         # development key (operator 2026-10-05, "shorter journey instead";
         # long_subject_invention_form.md S7.3). So does a brief asking ONE development key (`development_keys: 1`, the
-        # toccata's short slow imitative section, toccata_implement.md S4e).
+        # toccata's short slow imitative section, toccata_implement.md S4e). A brief asking TWO (`development_keys: 2`)
+        # walks the one-shorter route: the woven development's conditioned route (`driver_route`).
+        keys: int = resolve_development_keys(merged)
         return draw_route(
             dwell=invention_dwell(),
             home_mode=mode_key,
@@ -201,14 +203,14 @@ class ImitativeModel(CompositionModel):
             seed=seed,
             salt=SEED_FORM_JOURNEY_SALT,
             route_lengths=(LONG_SUBJECT_ROUTE_LENGTHS if is_long_subject(merged=merged)
-                           or resolve_development_keys(merged) else ROUTE_LENGTHS),
+                           else (keys,) if keys else ROUTE_LENGTHS),
             shape=journey_shape_for(slice_name=slice_name(merged=merged, key="device_grammar")),
             # The woven genres (a three-line frame) order their route by Bach's key-area transitions (S30): no
             # iii -> v, no V -> IV; every two-line genre keeps the dwell order.
             transitions=woven_transitions()[mode_key] if thematic_voices_of(
                 merged=merged, voice_count=voice_count_of(merged=merged)) >= WEAVE_LINE_COUNT else None,
             # A one-key development asked by the brief leaves the exposition's dominant (S4e: else it often stays).
-            exclude=frozenset({dominant_label}) if resolve_development_keys(merged) else frozenset(),
+            exclude=frozenset({dominant_label}) if keys == 1 else frozenset(),
         )
 
     def emit_warnings(

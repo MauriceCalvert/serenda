@@ -65,6 +65,8 @@ duetto:
 # WTC fugues (canonical.db, four actuators) run a median 25 subject-lengths (quartiles 19-28), his one-bar-subject ones
 # (BWV 850, 862, 871) 27-35 bars, and fugue4's one-bar subject already composes 32-41, so a mined length would SHORTEN
 # it. The remedy, if any, is the development walk's key-area apportioning (fewer, longer areas) or the pile cap for a
-# one-bar subject. It is every woven genre's now (2026-10-09): the inventions' re-mined station shares (S4's key
-# areas: a longer exposition and return) refuse 9 of 64 woven plans against 2, and hold that table until it lands
-# (data/mined/_readme.md, the 2026-10-09 re-mine).
+# one-bar subject. ANSWERED for the route (2026-10-09, fewer areas): every refusal was a drawn THREE-key route, and
+# the route length is now a condition of the development's draw -- a drawn three-key route no subject plans is
+# drawn again one key shorter (`driver_route`). Seeds 1-16 of the four woven genres: 64 of 64 plan (fugue4 A 12 and
+# sinfonia A 12, refused before, compose on two-key routes; every seated route byte-identical). The inventions'
+# re-mined station shares stay held for a weave BLOCKER (data/mined/_readme.md, the 2026-10-09 re-mine).

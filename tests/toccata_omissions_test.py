@@ -311,10 +311,12 @@ def check_an_opening_cell_of_non_integers_is_refused() -> None:
         resolve_opening_cell({"opening_cell": [2, "x"]})
 
 
-def check_development_keys_is_the_draws_or_one() -> None:
-    """S4e: 0 keeps the genre's route draw, 1 walks one development key; REJECT anything else."""
+def check_development_keys_is_the_draws_one_or_two() -> None:
+    """S4e: 0 keeps the genre's route draw, 1 walks one development key, 2 the one-shorter route the woven
+    development's conditioned draw pins (`driver_route`); REJECT anything else."""
     assert resolve_development_keys({}) == 0 and resolve_development_keys({"development_keys": 1}) == 1
-    for bad in (2, -1, True, "1"):
+    assert resolve_development_keys({"development_keys": 2}) == 2
+    for bad in (3, -1, True, "1"):
         with pytest.raises(AssertionError, match="development_keys is 0"):
             resolve_development_keys({"development_keys": bad})
 

@@ -17,7 +17,8 @@ from common.testing.spun_plans import DrawnPrefix, SpunPlan, drawn_prefix, genre
 from composition_model.woven import is_woven
 from driver import _planned
 from driver_pipeline import _draw_pair
-from driver_weave import first_plannable
+from driver_route import shorter_route
+from driver_weave import first_plannable, plannable
 from driver_weave_attempt import Replan, _own_plan
 from tracer import NULL_TRACER
 
@@ -40,7 +41,17 @@ def _replan(drawn: DrawnPrefix) -> Replan:
 
 @cache
 def _drawn(genre: str, seed: int) -> DrawnPrefix:
-    return drawn_prefix(genre=genre, seed=seed)
+    """The prefix compose PLAYS: the drawn one, or -- when no subject plans its drawn full route -- the one-shorter
+    route's (`driver_route`, the route a condition of the development's draw)."""
+    drawn: DrawnPrefix = drawn_prefix(genre=genre, seed=seed)
+    if drawn.pair is None or not is_woven(brief=drawn.brief, pair=drawn.pair):
+        return drawn
+    if plannable(brief=drawn.brief, pair=drawn.pair, replan=_replan(drawn), model=drawn.model,
+                 tracer=NULL_TRACER) is not None:
+        return drawn
+    shorter: dict | None = shorter_route(brief_dict={"genre": genre, "seed": seed}, brief=drawn.brief)
+    return drawn if shorter is None else drawn_prefix(
+        genre=genre, seed=seed, extra={"development_keys": shorter["development_keys"]})
 
 
 @cache

@@ -91,6 +91,7 @@ def check_from_pair_builds_the_complex_from_the_material() -> None:
 class _Brief:
     seed: int
     draw_offset: int = 0
+    subject_key_path: tuple[str, ...] = ("C", "G", "G", "Am", "C")
 
 
 class _Lines:

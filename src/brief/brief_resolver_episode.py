@@ -66,10 +66,13 @@ def resolve_avoid_subjects(merged: dict) -> tuple[str, ...]:
 
 
 def resolve_development_keys(merged: dict) -> int:
-    """The ``development_keys:`` the imitative route's development visits (toccata_implement.md S4e); 0 the draw's."""
+    """The ``development_keys:`` the imitative route's development visits (toccata_implement.md S4e); 0 the draw's.
+    2 is the one-shorter route a woven development seats when it cannot seat the drawn three-key one
+    (`driver_route.shorter_route`)."""
     keys: object = merged.get("development_keys", 0)
-    assert keys in (0, 1) and not isinstance(keys, bool), (
-        f"development_keys is 0 (the genre's own route draw) or 1 (one development key, the route a long subject "
+    assert keys in (0, 1, 2) and not isinstance(keys, bool), (
+        f"development_keys is 0 (the genre's own route draw), 2 (two development keys: driver_route's shorter route) "
+        f"or 1 (one development key, the route a long subject "
         f"walks: imitative_journey.LONG_SUBJECT_ROUTE_LENGTHS), got {keys!r}; fix the genre or suite file")
     return int(keys)
 

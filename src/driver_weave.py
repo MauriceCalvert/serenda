@@ -109,13 +109,13 @@ def _weave_body_substituting(
     return winner.pair, winner.plan, *_traced(winner.woven, all_notes, tracer)
 
 
-def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
-                    tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int]:
+def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
+              tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int] | None:
     """A woven piece's first subject the PLANNER can plan, its plan and its draw offset, from the drawn *pair* on:
     the drawn subject is substitute 0, and a subject the planner refuses is refused whichever draw it is (measured
     2026-10-06: the spread seed start gave fugue4 C 1 a first subject its development draw cannot place). The plan
     that plans is traced as compose always traced it -- recorded, then replayed in order -- and a refused one
-    states nothing. Refused when no subject in the pool plans."""
+    states nothing. None when no subject in the pool plans: the FORM cannot be planned (`driver_route`)."""
     for offset in range(_PLAN_WALK_CAP):
         if offset:
             pair = _redraw(brief=brief, model=model, offset=offset, tracer=tracer)
@@ -124,11 +124,24 @@ def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan:
         if plan is not None:
             recorded.replay(tracer)
             return pair, plan, offset
-    assert False, (
-        f"weave: the planner refuses the first {_PLAN_WALK_CAP} subjects for seed {brief.seed} -- a seed whose FORM "
-        f"cannot be planned whatever the subject: its key areas seat no development walk the grammar draws. The "
-        f"planner's own reasons (each subject's development draw refusal: the areas and the rejected conditions) are "
-        f"logged above by driver_weave_attempt; choose another seed")
+    return None
+
+
+def form_refusal(brief: ResolvedBrief) -> str:
+    """The refusal of a seed whose FORM no subject can plan, on whatever route it walks."""
+    return (
+        f"weave: the planner refuses the first {_PLAN_WALK_CAP} subjects for seed {brief.seed} on the route "
+        f"{'-'.join(brief.subject_key_path)} -- a seed whose FORM cannot be planned whatever the subject: its key areas "
+        f"seat no development walk the grammar draws. The planner's own reasons (each subject's development draw "
+        f"refusal: the areas and the rejected conditions) are logged above by driver_weave_attempt; choose another seed")
+
+
+def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
+                    tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int]:
+    """`plannable`, refused when the form cannot be planned on the brief's own route (the census tools ask that)."""
+    found = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+    assert found is not None, form_refusal(brief)
+    return found
 
 
 def _traced(woven: tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord], all_notes: list[Note],
