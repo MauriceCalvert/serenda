@@ -1,0 +1,3 @@
+## 2026-10-09 (23:55) — capriccio S4r: the woven fugue's chromatic-against-held clash is within Bach's rate
+
+toccata_implement.md S4r. Bob's woven-fugue BLOCKERs on D/1010 (fugue seed 2000) b46/b71 -- a chromatic note (D#4) attacked against a held natural (D3) -- measured against Bach without spelling: an out-of-scale note attacked while another part holds the in-scale pitch class a semitone away. Bach's 45 WTC fugues: median 0.43 per 100 notes, p90 0.82, max 1.13. Ours: D/2000 0.39 (its hits are exactly Bob's bars), Gm/1005 0.13. Inside Bach's range: precedent shown, the BLOCKERs overridden. Gm/1005 b60 is a different class (a diatonic minor second in G minor), left with the fugue lane. Record only.

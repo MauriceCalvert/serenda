@@ -2268,6 +2268,29 @@ Composed (capriccio C/1002, Dm/1000, D/1004, Cm/1006, before and after): C/1002 
 longer a BLOCKER; Cm/1006 no BLOCKER in the moved bars (its b9 inherited). Still open: Dm b23, the held E6 over F (the top's
 figure, a separate cause). Delivered `d:\downloads\serenda\capriccio_fugue_Dm_1000_split\`.
 
+## 4r. The woven fugue's chromatic note against a held natural: Bach's rate, measured (2026-10-09; the arioso lane's report)
+
+**The reports** (Bob, blind, woven fugues inherited on master): `capriccio_work` D/1010's fugue (seed 2000), work
+b46 and b71: the subject's head reaches D#4 (from C#4) while another part holds D3, an augmented octave, *"the subject,
+so the most audible line"*; Gm/1005's fugue, b60, D#4 against D4. `cross_relation` is a checker WARNING, a ranked
+cost by his 2026-10-07 ruling, so the question is precedent (CLAUDE.md: Bach overrides Bob, shown from the corpus).
+
+**Measured without spelling** (canonical.db's MIDI): a note OUTSIDE the key's scale (minor's raised 6th and 7th
+counted in it; the WTC keys from the BWV number) attacked while another part holds, begun before and sounding
+through, the in-scale pitch class a semitone from it. Per 100 notes:
+
+| | median | p90 | max |
+|---|---|---|---|
+| Bach, 45 three- and four-voice WTC fugues | 0.43 | 0.82 | 1.13 |
+| D/1010's fugue (seed 2000) | 0.39 (3 hits: fugue b5, b10, b30 = work b46, b51, b71) | | |
+| Gm/1005's fugue (seed 1005) | 0.13 (1 hit, fugue b12) | | |
+
+The detector finds Bob's two D/1010 bars exactly, and our rate lies inside Bach's. **Bach precedent, shown:** the
+D/1010 BLOCKERs are overridden (fault by fault, universal). A narrower question -- whether Bach puts it on a SUBJECT
+entry as ours does -- needs spelled sources the corpus lacks; the measurement does not separate it. **Gm/1005 b60 is
+another class:** in G minor D# is E-flat, a scale degree, so it is a bare DIATONIC minor second struck between two
+parts (then a unison), not this clash; not measured here, it stays with the fugue lane.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
