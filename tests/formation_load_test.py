@@ -236,6 +236,23 @@ def check_every_shipped_formation_loads(stem: str) -> None:
     assert set(f.eligible) == {p.name for p in f.parts}
 
 
+def check_close_one_body_is_stated_only_as_true(tmp_path: Path) -> None:
+    """`close_one_body` (toccata_implement.md S4h.3): absent is false, `true` loads, anything else is refused."""
+    assert load_formation("fx", _write(tmp_path, _BASE)).close_one_body is False
+    assert load_formation("fx", _write(tmp_path, _mutated(("close_one_body",), True))).close_one_body is True
+    for bad in (False, "true", 1):
+        with pytest.raises(AssertionError, match="close_one_body"):
+            load_formation("fx", _write(tmp_path, _mutated(("close_one_body",), bad)))
+
+
+def check_only_the_woven_harpsichord_states_its_close_one_body() -> None:
+    """The woven fugue's four players on one harpsichord close as one body; every other shipped formation keeps its
+    row (a hand-spanned body is one body by its hands, `close_order.close_body_reach`)."""
+    stated = sorted(p.stem for p in FORMATIONS_DIR.glob("*.yaml")
+                    if not p.stem.startswith("_") and load_formation(p.stem).close_one_body)
+    assert stated == ["keyboard_4_woven"], stated
+
+
 def check_the_keyboard_orders_its_hands_and_the_trio_does_not() -> None:
     keyboard, trio = load_formation("keyboard_3_rh"), load_formation("trio_3")
     assert keyboard.order_pairs() == ((0, 1), (1, 2)) and keyboard.pair_class(0, 2) == PAIR_SHARED

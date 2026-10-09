@@ -82,6 +82,9 @@ class FinalCadenceRequest:
     # spacing, and drawn only where those hands can hold it (toccata.md S6g, S6g.1). Part of the final's identity, as
     # the compasses are: it decides the row, the seat and the hold the draw checks.
     one_body: InstrumentReach | None = None
+    # Whether the close is drawn and seated as ONE body without a hand reach to check (`close_order.close_one_body`:
+    # separate players on one keyboard, toccata_implement.md S4h.3); a set `one_body` draws as one body regardless.
+    close_one_body: bool = False
 
 
 @dataclass(frozen=True)
@@ -147,7 +150,8 @@ def draw_final_cadence(*, request: FinalCadenceRequest, templates_path: Path) ->
             mode=mode, metre=request.metre, subdivision=request.running_subdivision,
             variant=variant, voice_count=request.voice_count,
             tonic_pc=key_tonic_pc(key=request.local_key), compasses=request.compasses,
-            authentic_frame=request.authentic_frame, one_body=request.one_body)
+            authentic_frame=request.authentic_frame, one_body=request.one_body,
+            close_one_body=request.close_one_body)
         assert retrieved.bars in _RETRIEVED_SPANS, f"retrieved final spans {retrieved.bars} bars"
         return FinalCadence(bars=retrieved.bars, retrieved=retrieved, draw=None)
     draw: CadenceDraw = _template_draw(

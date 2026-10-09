@@ -310,6 +310,7 @@ def _sounds_through(lines: tuple, *, metre: tuple[int, int], bars: int) -> bool:
 def draw_retrieved_final(
     *, mode: str, metre: tuple[int, int], subdivision: Fraction, variant: int, voice_count: int,
     tonic_pc: int, compasses: tuple[tuple[int, int], ...], authentic_frame: bool, one_body: InstrumentReach | None,
+    close_one_body: bool = False,
 ) -> RetrievedFinal:
     """The appropriate Bach final for a running piece at ``voice_count`` voices, seed-picked among
     the fit.
@@ -327,9 +328,13 @@ def draw_retrieved_final(
     move left -- `invention G/1002` closed on G6 over an F6 ceiling because dropping an octave would
     have put its bass under the keyboard. `tonic_pc` and `compasses` (in close order, the compass the
     CHECKER gates on) are what make that decidable here, where another final can still be walked to,
-    rather than at the render where it cannot."""
+    rather than at the render where it cannot.
+
+    The close is ONE body (its one-body row, Bach's spacing) where ``one_body`` gives its hands or ``close_one_body``
+    says its separate players share one keyboard (toccata_implement.md S4h.3); only the hands are held to a reach."""
     from cadence.cadence_line_walks import draw_row_final  # function-level: breaks the import cycle
-    return draw_row_final(source=line_source(voice_count=voice_count, one_body=one_body is not None), mode=mode,
+    return draw_row_final(source=line_source(voice_count=voice_count, one_body=one_body is not None or close_one_body),
+                          mode=mode,
                           metre=metre, subdivision=subdivision, reach=one_body,
                       variant=variant, voice_count=voice_count, tonic_pc=tonic_pc, compasses=compasses,
                       authentic_frame=authentic_frame)

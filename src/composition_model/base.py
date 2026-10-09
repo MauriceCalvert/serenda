@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from common.close_order import close_body_reach, close_compasses
+from common.close_order import close_body_reach, close_compasses, close_one_body
 from common.constants import MIN_BODY_BARS
 from common.domain import (
     CadenceSpec,
@@ -297,6 +297,7 @@ class CompositionModel(ABC):
             # rejected at the draw rather than rendered out of range (#0481).
             compasses=close_compasses(scoring=scoring),
             one_body=close_body_reach(scoring=scoring),
+            close_one_body=close_one_body(scoring=scoring),
         )
 
     # --- Seam 2a: spine ------------------------------------------------------

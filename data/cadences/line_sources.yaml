@@ -26,8 +26,10 @@ by_line_count:
   2: landing_frame
   3: actuator_voices
   4: actuator_voices
-# A close of these line counts whose parts are ONE hand-spanned body (FinalCadenceRequest.one_body) is drawn by this
-# row instead (toccata.md S6g); a count missing here keeps its by_line_count row.
+# A close of these line counts whose parts are ONE body is drawn by this row instead: one hand-spanned body
+# (FinalCadenceRequest.one_body, toccata.md S6g; its hands must hold the close), or separate players on one keyboard
+# (a formation's `close_one_body: true`, FinalCadenceRequest.close_one_body; toccata_implement.md S4h.3: the woven
+# fugue's four players). A count missing here keeps its by_line_count row.
 one_body_by_line_count:
   3: keyboard_voices
   4: keyboard_voices

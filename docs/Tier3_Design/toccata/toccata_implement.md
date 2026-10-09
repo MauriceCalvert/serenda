@@ -1659,17 +1659,45 @@ movements' shared line, or each movement's own line with its bars where they dif
 inherited. Both closes are FLAWs. Delivered for his ear: `d:\downloads\serenda\capriccio_fugue_C_1002_finals\`,
 `capriccio_fugue_Dm_1000_finals\`.
 
-**The closes' FLAW is one cause, on both seeds, owed to `fugue4`'s lane** (with S6o.3's "unison collisions"): the
+**The closes' FLAW is one cause, on both seeds** (with S6o.3's "unison collisions"; built in S4h.3): the
 woven formation (`keyboard_4_woven`) states no hand span, so `close_order.close_body_reach` is None and the close is
 drawn on the `actuator_voices` row, SEATED PER LINE -- each line toward its own part's home, crossings counted at the
 last notes only (`final_seat.seats_in_order`). On one keyboard that breaks Bach's spacing, the failure S6g fixed for a
 hand-spanned body: BWV 1087's alto and tenor each drop an octave (tracks 2 and 3 strike F3 together, b65); BWV 636's
 tenor drops and its bass rises an octave (the "bass" climbs to E4 over a tenor on A2, keys struck for two parts,
 b63-64). The cure is a FORMATION fact -- these parts sound on one keyboard, so the close keeps Bach's spacing as one
-body (`keyboard_voices`, shared seat, no hand reach) -- not readable today: the consort's instrument stem cannot tell
-one keyboard from two (`harpsichord_duo_4` is two harpsichords on one stem), and `keyboard_3_rh`/`keyboard_4_rh` (the
-canons' one player, no hand span) would want the same fact. Not built here: it moves every `fugue4` and canon close,
-lanes this section does not own; a FLAW, not a BLOCKER.
+body (`keyboard_voices`, shared seat, no hand reach) -- not readable from the consort: its instrument stem cannot tell
+one keyboard from two (`harpsichord_duo_4` is two harpsichords on one stem).
+
+### 4h.3 The woven close as one body (a FLAW's cause recurring on both seeds, ruling 2026-10-07 (c))
+
+**The fix, at the source:** the formation states the fact. `close_one_body: true` (optional, stated only as true;
+`common.formation_load`, `Formation.close_one_body`) on `keyboard_4_woven` ALONE; `close_order.close_one_body` reads
+it (or a hand-spanned body, as before) and refuses it over two instruments; `FinalCadenceRequest.close_one_body` takes
+the close to the one-body row (`cadence_retrieval.draw_retrieved_final`), whose seat is shared and floor-walked, with no
+hand reach to hold (the woven players have none, S6o.3). The renderer already follows the drawn final's row. Tests:
+`tests/close_one_body_test.py` (which closes are one body, two instruments refused, the woven draw's row),
+`formation_load_test` (the key's one spelling; only `keyboard_4_woven` states it). **Not stated** on `organ_4_woven`
+(its alto and tenor share manual II) or the canons' `keyboard_3_rh`/`keyboard_4_rh` (one player, no hand span): the
+same question, their lanes'.
+
+**Prediction** (E012: capriccio_fugue C/1002, Dm/1000; fugue4 C/1, Dm/1002; master and after, each set at once): only
+the woven closes move, the same two-bar finals in Bach's spacing (or the next of the walk where the floor rules one
+out), errors 0, the close's crossings and one-key strikes gone. **Hard stops:** a refusal, a body moving.
+
+**Composed: as predicted, one point understood after.** Errors 0 on all eight. Moved: C/1002 3.6 % (b63-66), Dm/1000
+5.2 % (b61-64), fugue4 C/1 3.4 % (b33-34), Dm/1002 3.2 % (b37-38); the same finals (BWV 1087, 636). The close bars'
+`voice_crossing` + `voice_unison`: Dm/1000 14 -> 1, fugue4 Dm/1002 5 -> 0; C/1002 and C/1 unchanged, 1 + 2 -- BWV
+1087's OWN lines (its soprano dips under the alto, its tenor meets the bass on G: Bach precedent). Not predicted: in the
+two capriccio works the two bars before the close move too, by octave only -- Dm/1000's b61-62 is a `dominant_prep`
+episode (plan identical: band, sequence, roots), realised against the close it leads into, so its octaves follow the
+close's new seat. The standalone fugue4s' approach bars do not move.
+
+**Bob** (blind, the two works he will hear, on the corrected formation line): **C/1002 no BLOCKER at the close** --
+*"a stretto and a well-made final cadence ... the best stretch of the fugue"*; his one BLOCKER, b46 (a high E-flat
+against E-natural, medium confidence; FLAW in his S4h.2 read), is in unmoved bars, inherited. **Dm/1000 no BLOCKER**:
+the close *"earned ... a real ending"*. Delivered: `d:\downloads\serenda\capriccio_fugue_C_1002_close\`,
+`capriccio_fugue_Dm_1000_close\` (beside S4h.2's `_finals`, the same works before it).
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 

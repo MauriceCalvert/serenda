@@ -36,6 +36,23 @@ def close_body_reach(*, scoring: Scoring) -> InstrumentReach | None:
     return next((body.reach for body in reach_bodies(scoring) if parts <= set(body.voices)), None)
 
 
+def close_one_body(*, scoring: Scoring) -> bool:
+    """Whether the close is drawn and seated as ONE body, Bach's own spacing (the `keyboard_voices` row): one player's
+    hand-spanned body carries every seated part (`close_body_reach`, its hands then also hold it), or the formation
+    states its parts sound on one keyboard (`Formation.close_one_body`: the woven fugue's four players on one
+    harpsichord, toccata_implement.md S4h.3) -- and then every seated part rides one instrument."""
+    if close_body_reach(scoring=scoring) is not None:
+        return True
+    if not scoring.formation.close_one_body:
+        return False
+    stems: set[str] = {scoring.assignments[p].stem for p in close_parts(scoring=scoring)}
+    assert len(stems) == 1, (
+        f"formation {scoring.formation.name!r} states close_one_body (its parts sound on one keyboard), but this "
+        f"scoring seats its close on {sorted(stems)}: bind every part to the one keyboard instrument, or bind a "
+        f"formation that does not state it")
+    return True
+
+
 def close_compasses(*, scoring: Scoring) -> tuple[tuple[int, int], ...]:
     """The seated parts' compasses in close order, as the CHECKER gates on them: `Scoring.voice_compass()`, the
     per-BODY range (a keyboard's two hands union into the one instrument they share), the bound a `range` fault is

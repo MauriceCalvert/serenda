@@ -37,6 +37,12 @@ class Formation:
     # place in their bodies' order, whose lines the two players' like hands exchange at subject entries. Empty: every
     # line stays on its own player for the whole piece.
     trades: tuple[tuple[str, str], ...] = ()
+    # The CLOSE AS ONE BODY (toccata_implement.md S4h.3): every part sounds on ONE keyboard, so a 3-4-line retrieved
+    # close keeps Bach's own spacing, drawn and seated as one body (the `keyboard_voices` row) though the parts are
+    # separate players -- seated per line, independent octaves on one keyboard cross the lines and strike one key for
+    # two parts (the woven fugue's closes). A hand-spanned body's close is one body already (`close_order`). False:
+    # the close is the formation's line count's row.
+    close_one_body: bool = False
 
     def index(self, part: str) -> int:
         """The part's index (= its track, = the engine's voice)."""

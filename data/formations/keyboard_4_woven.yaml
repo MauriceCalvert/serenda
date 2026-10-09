@@ -32,3 +32,7 @@ eligible: [soprano, alto, tenor, bass]
 presence: {tacet_causes: [solo], silent_bar_share: null}
 fusion_max_bars: 1
 collision_max_beats: 1
+# The four players sound on ONE harpsichord, so the close keeps Bach's own spacing as one body (toccata_implement.md
+# S4h.3): seated per line, BWV 1087's alto and tenor dropped an octave onto the bass's keys (capriccio C/1002 b65) and
+# BWV 636's bass rose over its tenor (Dm/1000 b63-64).
+close_one_body: true

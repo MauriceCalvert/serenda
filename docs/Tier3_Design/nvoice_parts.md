@@ -234,6 +234,9 @@ class Formation:
                                     # formation, so a SUSTAINED fusion (>= 2 bars) is always vetoed; the checker's
                                     # `part_fusion` reads it (K9d, §5.4)
     collision_max_beats: int        # veto bound: the longest unison the plan admits (§5.3); `part_collision` reads it
+    close_one_body: bool = False    # optional key, stated only as `true`: separate players on ONE keyboard, so a
+                                    # 3-4-line retrieved close keeps Bach's spacing as one body (`keyboard_voices`
+                                    # row, shared seat; toccata_implement.md S4h.3) -- keyboard_4_woven alone
 ```
 
 Queries on `Formation` (each a few statements, M008):
