@@ -1623,7 +1623,8 @@ are this section's. The gate tests pass on the rebased tree.
 **Gm/1005 under the re-mined clock** (the DCML programme's re-test, `06e97a171`, 2026-10-09): it plans with S4h's skip;
 the toccata 0 errors (9.7 % moved), the arioso 0 errors (moved from b9), Bob no BLOCKER. The whole
 `toccata_arioso_fugue` Gm/1005 is delivered at `d:\downloads\serenda\toccata_arioso_fugue_Gm_1005_hbc\`: it REPLACES
-half of his arioso2 baseline (S4f.2), so his ear decides it. **Bob's FLAWs, logged as open items (single-seed, ruling
+half of his arioso2 baseline (S4f.2), so his ear decides it. **His ear** (2026-10-09): *"toccata_arioso_fugue_Gm_1005
+approved."* It is the arioso's Gm taste baseline from here, in place of arioso2's. **Bob's FLAWs, logged as open items (single-seed, ruling
 c: fixed only as a cause that recurs across seeds):**
 - the default toccata body, Gm/1005 b8-23: a one-bar cadence chain, the key lurching every bar (the T2 body he
   refused before);
