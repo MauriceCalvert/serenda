@@ -141,6 +141,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     # such an omission at import.
     "masked_resolution",      # S16.4: a dissonance leaps away while another voice lies nearer
     "exposed_second_over_sustain",  # #0313: a 2nd attacked over a sustain, left without a step
+    "unresolved_struck_second",     # a 2nd struck in two voices at once that neither resolves by step
     # The PART kinds (docs/Tier3_Design/nvoice_parts.md S5.3-S5.4, checker.piece_checker_parts; the parts core's
     # K9d): two parts on DIFFERENT bodies, read the parts census's way (their tops, its slice clock).
     "part_fusion",            # a fused run longer than the formation's fusion_max_bars (lockstep, in one octave)
@@ -285,6 +286,9 @@ PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     # A WARNING (lane C 2026-10-03): the body's span is Bach's p99 and he exceeds it in 12 of 19 WTC four-voice fugues;
     # the woven veto keeps the surface inside it by construction (playability_hand_reach).
     "hand_reach",
+    # A WARNING at first (the part kinds' precedent; checker.piece_checker_struck_second): Bach strikes it 0 times in
+    # the inventions' and sinfonias' 1,018 bars, so a promotion to error is a candidate -- his ruling.
+    "unresolved_struck_second",
 })
 # THE TIER LIST IS A PARTITION of the vocabulary, checked at import (W4). `_assign_severities` trips
 # on an untiered kind only when a fault of that kind is actually EMITTED, and nothing tied a tier to

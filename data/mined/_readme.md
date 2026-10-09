@@ -558,6 +558,11 @@ S4f.2).
   design would price this clash at ~1 unit instead of 3, CHEAPER. The cause is the checker's: R015 classes Bach's
   treated accented dissonances and a second struck together that NEITHER voice resolves (both leave by leap) as one
   warning kind. Separating the second (a kind of its own, its severity his ruling, D012) is the checker lane's design.
+  *Separated 2026-10-09:* `unresolved_struck_second`, a WARNING (`checker_bach_calibration.md`'s head note: Bach 0
+  in 1,018 bars). As a cost it moves NOTHING -- every piece byte-identical, organ trio F/6's bar 32 included: the
+  clash is built by construction (the peroration statement and a `dominant_prep` episode), not chosen under cost.
+  So what releases the table is either his promotion of the kind to an ERROR (generators are hard on errors) or a
+  construction that cannot strike it.
   *The cause, located (2026-10-09, `woven_plan` with each seed's drawn route):* every refused plan drew a THREE-key
   development route (9 of the 24 such plans refuse; 0 of the 40 two-key routes do). Bach's development areas are
   short (BWV 772: V 7, ii 2, vi 5, IV 2 bars; `invention_journey.yaml`), but the woven walk needs 6-7 bars in ONE key

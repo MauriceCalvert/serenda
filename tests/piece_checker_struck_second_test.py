@@ -1,0 +1,48 @@
+"""checker.piece_checker_struck_second: a 2nd struck in two voices at once that neither resolves by step."""
+from fractions import Fraction
+
+from common.domain import Note
+from checker.piece_checker_struck_second import KIND, unresolved_struck_second
+
+Q: Fraction = Fraction(1, 4)
+
+
+def _n(pitch: int, onset: Fraction, dur: Fraction, voice: int) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=dur, voice=voice, degree=1)
+
+
+def _clash(next_top: int, next_low: int) -> list[Note]:
+    """B4 over A4 struck together on beat 1 (organ trio F/6 bar 32's shape), each followed by the given note."""
+    return [_n(71, Fraction(0), Q, 0), _n(next_top, Q, Q, 0), _n(69, Fraction(0), Q, 1), _n(next_low, Q, Q, 1)]
+
+
+def check_a_struck_second_both_voices_leave_by_leap_is_reported() -> None:
+    """MUST REJECT: both leap away (B4 -> E5, A4 -> F4)."""
+    found = unresolved_struck_second(_clash(next_top=76, next_low=65))
+    assert [(f.kind, f.onset, f.voices) for f in found] == [(KIND, Fraction(0), (0, 1))]
+
+
+def check_a_rest_after_the_second_is_unresolved() -> None:
+    """MUST REJECT: the top rests, the lower leaps -- neither steps on."""
+    notes = [_n(71, Fraction(0), Q, 0), _n(76, Fraction(1, 2), Q, 0), _n(69, Fraction(0), Q, 1), _n(64, Q, Q, 1)]
+    assert len(unresolved_struck_second(notes)) == 1
+
+
+def check_one_voice_stepping_on_treats_the_second() -> None:
+    """A voice continuing within a step (A4 -> G4) treats the clash: no fault."""
+    assert unresolved_struck_second(_clash(next_top=76, next_low=67)) == []
+
+
+def check_a_second_against_a_held_note_is_not_this_kind() -> None:
+    """Only a second struck by BOTH at once: one held into the onset is exposed_second_over_sustain's."""
+    notes = [_n(69, Fraction(0), Q * 2, 1), _n(71, Q, Q, 0), _n(76, Q * 2, Q, 0)]
+    assert unresolved_struck_second(notes) == []
+
+
+def check_a_third_is_not_a_second() -> None:
+    notes = [_n(72, Fraction(0), Q, 0), _n(77, Q, Q, 0), _n(69, Fraction(0), Q, 1), _n(64, Q, Q, 1)]
+    assert unresolved_struck_second(notes) == []
+
+
+def check_inside_a_retrieved_cadence_it_is_bach_s_own() -> None:
+    assert unresolved_struck_second(_clash(next_top=76, next_low=65), retrieved_spans=((Fraction(0), Q),)) == []

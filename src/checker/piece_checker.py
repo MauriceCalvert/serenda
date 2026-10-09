@@ -67,6 +67,7 @@ from checker.piece_checker_exposed_seconds import (
     _voice_leap_isolated,
 )
 from checker.piece_checker_exposed_sustain import exposed_second_over_sustain
+from checker.piece_checker_struck_second import unresolved_struck_second
 from checker.piece_checker_final import check_final_sonority
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
@@ -227,6 +228,7 @@ def check_piece(
     ))
     faults.extend(exposed_second_over_sustain(
         notes=notes, metre=metre, retrieved_spans=retrieved_spans))
+    faults.extend(unresolved_struck_second(notes=notes, retrieved_spans=retrieved_spans))
     faults.extend(check_pitch_field(notes=notes, metre=metre))
     # The NOTES, chords intact: by_voice keeps a chord's head, which would read a chord's
     # lowest member as a restatement (the law groups the voices itself).

@@ -22,6 +22,16 @@ sits from Bach's own practice, and proposes a recalibration. It is normative-adj
 
 Method is the way-of-working method: **measure real Bach first** (`canonical.db`), do not tweak.
 
+## Head note (2026-10-09) · `unresolved_struck_second` on Bach
+
+A WARNING kind (`checker.piece_checker_struck_second`): two voices strike a literal 2nd at once, each at least
+`PIECE_VERTICAL_MIN_DURATION`, and NEITHER steps on to a contiguous successor. Measured on the engine's own reading
+of Bach (`analysis.proof.corpus_check.movement_notes`): **0 in the 15 inventions' 474 bars (one refused by the
+reader) and 0 in the sinfonias' 544**, where R015's `unprepared_dissonance`, which lumps it with treated accented
+dissonance, counts 37 in the inventions (S1). Ours: organ trio F/6 bar 32 (a Bob BLOCKER), sinfonia Dm/1001 bar 7,
+trio sonata Gm/1002 bar 13. A promotion to error is a candidate on this count -- his ruling (`data/mined/_readme.md`,
+the 2026-10-09 re-mine).
+
 ## K9d head note (2026-09-29) · `part_fusion` and `part_collision` on Bach
 
 `docs/Tier3_Design/nvoice_parts.md` S5.4 sets no tier for the two part kinds before Bach is measured by this
