@@ -17,6 +17,9 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 - the top's head more than a third from its line's last note, or ON it (a re-strike: the stammer Bob named on D/1004 and
   Gm/1005, S6i.5): the next head CONTINUES the line (S6i.3, the critique's
   F2);
+- from the request's `vary_from` (the arioso, toccata.md S6u), the top's line sounding the half bar before it AGAIN, the
+  same pitches in the same rhythm (Bob's "rocks back and forth on two notes", Gm/1005 b16; Bach's ariosos 0-3 such
+  half bars in 36-44);
 - every note of the top's line, and of the walker's walk, reached or left by a skip that is no chord tone
   (`planner.chordal_figure`);
 - a suspension whose resolution another part already sounds (the bass excepted: 9-8).
@@ -26,6 +29,7 @@ from __future__ import annotations
 from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
 from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
 from common.constants_sweep import INNER_LEAP_MAX as _LEAP
+from planner.chordal_bass import relative
 from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 from planner.chordal_lines import strike_notes
@@ -121,6 +125,15 @@ def _turn(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> int:
     return 1 if step.walker is None or before is not None and step.walker == before.walker else 0
 
 
+def _returns(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> int:
+    """One unit where the top's line at strike *k* sounds the half bar before it again (module docstring)."""
+    if r.vary_from is None or r.strikes[k].onset < r.vary_from or before is None or TOP in step.held | before.held:
+        return 0
+    now = relative(r.top_line(k=k, head=step.heads[TOP])[0], r.strikes[k].onset)
+    return 1 if len(now) > 1 and now == relative(r.top_line(k=k - 1, head=before.heads[TOP])[0],
+                                                 r.strikes[k - 1].onset) else 0
+
+
 def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None,
               before: Step | None) -> int:
     """The units *step* costs at strike *k* (module docstring); *prev* is each part's last sounding pitch before it,
@@ -149,4 +162,4 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
     return (off + missing + crossed + moves + line + doubled + _turn(r, k=k, step=step, before=before)
             + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step)
             + _outer_parallels(r, k=k, step=step) + _joins(r, k=k, step=step, prev=prev)
-            + _hollow(slot_key=slot.local_key, sounding=sounding))
+            + _hollow(slot_key=slot.local_key, sounding=sounding) + _returns(r, k=k, step=step, before=before))

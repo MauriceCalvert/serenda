@@ -11,7 +11,9 @@ import pytest
 
 from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
-from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
+from planner.chordal_bass import plan_bass
+from planner.chordal_cost import (_between_lines, _doubling, _hollow, _joins, _outer_parallels, _returns, _tritone_held,
+                                  _turn)
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
@@ -411,3 +413,31 @@ def check_the_search_prices_only_choices_the_hands_hold() -> None:
     priced = _priced(r, k=0, steps=[], tried=tried)
     assert priced and all(_holds(r, k=0, step=s) for _c, _r, s in priced) and tried[0] >= len(priced)
     assert not _holds(r, k=0, step=Step(heads=(96, 84, 72))), "a chord spanning four octaves over the bass"
+
+
+# One chord, C E G, across both half bars; a two-note sigh (the quarter appoggiatura) in the top, a falling fourth in
+# the bass: Gm/1005's rocking and its restated bass (toccata.md S6u).
+_I2 = a_slot(start=_H, end=Fraction(1))
+_SIGH = CellRow(top=Line((Fraction(0), _Q), (2, -2)), bass=Line((Fraction(0), _Q), (0, -5)), inner=_NONE, count=1,
+                works=("W",))
+
+
+def check_a_top_line_sounding_the_half_bar_before_again_costs_in_the_arioso() -> None:
+    r = replace(_req(cells=(_SIGH, _SIGH), slots=(_I, _I2)), vary_from=Fraction(0))
+    before = Step(heads=(72, 64, 55))
+    assert _returns(r, k=1, step=Step(heads=(72, 67, 60)), before=before) == 1, "D5 C5 twice: a literal return"
+    assert _returns(r, k=1, step=Step(heads=(76, 67, 60)), before=before) == 0, "F5 E5: the sigh moved"
+    assert _returns(replace(r, vary_from=None), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
+        "outside the arioso nothing changes")
+    assert _returns(replace(r, vary_from=_H + _Q), k=1, step=Step(heads=(72, 67, 60)), before=before) == 0, (
+        "before the arioso's first strike (the fast section) nothing changes")
+
+
+def check_the_bass_ranks_its_figures_literal_return_last_in_the_arioso() -> None:
+    strikes = _strikes(slots=(_I, _I2))
+    plan = dict(strikes=strikes, slots=(_I, _I2), roles=(Role(_SIGH, "cell"), Role(_SIGH, "cell")), floor=36,
+                ceiling=55, compass=(30, 60), near=48)
+    assert [s.bass for s in plan_bass(**plan)[0]] == [48, 48], "C3 G2 twice: the nearest octave"
+    assert [s.bass for s in plan_bass(**plan, vary_from=0)[0]] == [48, 36], "the return ranks last: C2 G1"
+    held = dict(plan, roles=(Role(_HELD, "cell"), Role(_HELD, "cell")))
+    assert [s.bass for s in plan_bass(**held, vary_from=0)[0]] == [48, 48], "a struck root is no figure: held as it lies"

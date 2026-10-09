@@ -58,6 +58,7 @@ class ChordalRequest:
     body: ReachBody
     witness: str
     seams: frozenset[Fraction] = frozenset()  # where a span ends inside the body: no note is held across one (R016)
+    vary_from: Fraction | None = None         # the arioso's first strike: a literal return costs from it (S6u)
     start: Fraction = field(init=False)
 
     def __post_init__(self) -> None:

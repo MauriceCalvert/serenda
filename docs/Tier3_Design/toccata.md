@@ -4740,7 +4740,114 @@ next stage, S6u. (C), the chord a beat, stays the wall S4f named (S6s open item 
 - `d:\downloads\serenda\capriccio_work_D_1010_s6t\`
 - `d:\downloads\serenda\capriccio_work_Gm_1005_s6t\`
 
-Both are byte-identical to `output\s6t\after3`.
+Both are byte-identical to `output\s6t\after3`. After the first rebase (master `cc9c39b5a`) they were rendered again,
+since master's fugue changes (S4j, S4l) moved the fugues: D b43-75, Gm b37-69, capriccios identical, errors 0.
+
+### 6t.8 The second rebase: Gm/1005 refuses in its approach (master `5aef8f0ef`, S4n)
+
+**What happened.** On master + this stage, the Gm/1005 work refuses: *"support BWV 916/2 approach: no runner over the
+inner parts passes the HARD checks"*. Master alone composes it, and so did this stage before S4n (`f34b7b39d`). It is
+not a fault of this stage's notes. It is the interaction of S4n's runner reserve with the arioso's new last notes,
+which are the approach's context.
+
+**Measured** (`support_cost` wrapped over the run): all 1976 refused segments fail on the HANDS (reach), none on an ERROR
+kind.
+- The approach's inner parts, b31-32: v1 62 63 62, v2 50 55 58, bass 46 48 43.
+- At the last strike, B-flat3 (58) cannot go with the G2 bass, so it goes to the right hand with D4 (62).
+- The runner starts at 70 and climbs (72-79). No climb fits in one hand above B-flat3.
+
+**The cause** (S4n's lane, `planner.support_inner_search.reserve`):
+- The reserve now holds ONE note at the alto + max(gap, room). {58, 62, 62 + room} passes reach, so the inner search
+  takes 58.
+- The approach's runner does not stay near the alto + room: it climbs from the body top's last pitch toward its apex.
+- Before S4n the second reserved key refused that set (by the key count), and the cost then chose 46. On master alone
+  it still chooses 46, so the defect is latent there and this stage's context exposes it.
+
+**Handed to the S4n lane** (the capriccio cleanup session, which took it) with the repro. This stage holds its
+fast-forward until the work composes on the merged tree.
+
+**Resolved there** (`c7eb8e116`, toccata_implement.md S4n.1): the reserve reaches the triad tones the runner's heads
+need. On master + this stage both works compose, errors 0. D/1010 moves only S4n's b4-5; Gm/1005's capriccio is
+byte-identical to the delivered one. **Landed:** `0f931aa52`.
+
+## 6u. The arioso's literal returns (2026-10-09; S6t.1 cause B, recurring on both auditions)
+
+**Measured** (`output\s6t\after3` and `after2`; the half bars restating the half bar before them at the same pitch):
+
+| | within the bar | carrier | Bob's words |
+|---|---|---|---|
+| D/1010 | b26, b30, b35 | bass, bass, top | *"repeating itself literally"* (b26, b30, b35) |
+| Gm/1005 | b16, b18, b22, b28 | top, bass, bass, bass | *"rocks back and forth on two notes"* (b16, 18, 22, 26, 28) |
+| C/1000 | b9, b14 | bass, top | - |
+| Dm/1002 | b20, b21 | top, top | - |
+
+Bach's ariosos restate 0-3 half bars in 36-44 at the same pitch, and 910/1 none.
+
+**Two mechanisms, one shape:** one chord, or a common tone, across the bar, and the half bar played again from the same
+note.
+- **The bass** (`chordal_bass.plan_bass`) takes the root's octave nearest its last note. A sigh falling from the root
+  ends below it, so the nearest octave is the same root, and the figure plays again.
+- **The top** (`chordal_search`) ranks by cost, then least motion. The quarter appoggiatura ends ON its head, so the same
+  head is nearest. Its re-strike cost (S6i.5) is paid by every head the line ends near, and does not separate them.
+
+**The change** (the arioso's strikes only: `vary_from`, the arioso's first strike, after the fast section where one
+comes first; the approved chordal body and fast section are untouched):
+1. `plan_bass`: an octave whose FIGURE (two notes or more) sounds the half bar before it again, at the same pitches in
+   the same rhythm, ranks after every octave that does not. This is a stable sort, a preference and never a veto. A
+   struck root is no figure, and is held as it lies.
+2. `chordal_cost._returns`: one unit where the top's line sounds the half bar before it again (a cost, CLAUDE.md: a
+   rule a listener named). Under it, another chord tone, or the line continuing down, ranks first.
+
+**Prediction** (`output\s6u\after`, the four at once: the two works and C/1000, Dm/1002 alone; against `output\s6t`):
+- **Within-bar literal returns:** 0-1 per seed (from 2-4). Cross-stretch returns unchanged or lower.
+- **Moves:** from each seed's first within-bar return, or the first strike the cost re-ranks, to the approach. Before the
+  arioso, byte-identical; the fugues byte-identical; the harmony identical.
+- **The bass** takes the other octave where the return was: Gm b18, b22, b28; D b26, b30; C b9. The leap of an octave
+  in a held chord's bass is Bach's own (the root struck again an octave lower).
+- **Held half bars** within one of `after2`'s and `after3`'s. Errors 0.
+- **Gm/1005:** on this branch, rebased onto S4n, it may still refuse in its approach (S6t.8, the S4n lane's). Its
+  arioso is then read off the trace and the partial plan, not as a whole work.
+- **Hard stops:** a refusal other than S6t.8's; a surprise.
+
+**Composed** (`output\s6u\after`, the four at once).
+- **First read: a misread, not a surprise.** D and Dm moved from b4 and b6, before the arioso. The BEFOREs were S6t's,
+  composed before S4n, which moves openings by itself (S4n's own screen: C/1002 b6-9).
+- **The fair BEFORE** is this branch without S6u (`output\s6u\before`, the patch recipe). Against it:
+  - the moves start inside the arioso (D b35, C b9, Dm b12), and run to the approach;
+  - the openings, the fast sections and the fugues are byte-identical, and the harmony identical;
+  - held half bars unchanged (D 2, C 0, Dm 0); errors 0.
+- Gm/1005's fair BEFORE refuses (S6t.8). Against `after3`, its arioso moves from b16.
+
+| | within-bar returns, BEFORE -> AFTER | all literal returns | where the return stayed |
+|---|---|---|---|
+| D/1010 | 3 -> 2 | 10 -> 8 | b26, b30: bass |
+| Gm/1005 | 4 -> 1 | 10 -> 4 | b22: bass |
+| C/1000 | 2 -> 0 | 4 -> 1 | - |
+| Dm/1002 | 2 -> 0 | 7 -> 6 | - |
+
+- **Missed on D, understood:** b26 and b30 are bass figures on E (E3 D3 C#3 B2), over a slot one bar long. The bass's
+  window holds one octave of E for that figure (E2's falls under its compass, E4 is over its ceiling). The ranking has
+  nothing else to choose, and a preference never refuses. The rest of D's literal returns, and Dm's, are across
+  stretches: the same figure at the same rate on a recurring root.
+- **The works on master** (`0f931aa52`) + S6u (`output\s6u\works`): both compose, errors 0. The arioso readings equal
+  `after`'s, and D's and Gm's capriccios differ from the landed S6t only from b35 and b16.
+
+**Bob, blind** (both works):
+- **Gm/1005: no BLOCKER in the capriccio.** The rocking he named on S6t (*"rocks back and forth on two notes"*, b16,
+  18, 22, 26, 28) is gone from his read. He still hears b15-34 as inert, a FLAW: *"all four parts stamped bar after bar
+  from one rhythmic template"*, an A-B-flat oscillation at b18 and b28, and low seconds in the left hand (b16, 19, 24,
+  25: the 916/2 sigh's bass moving inside its chord, S6s.9's mechanism).
+- **D/1010: no BLOCKER in the capriccio.** The arioso is a FLAW: *"competent and inert"*, half-note block chords, and
+  b26 and b30's bass restating (the two returns with no other octave, above).
+- **One BLOCKER on each, in the FUGUES, inherited:** D b46 and b71, the subject's D-D# head against a held D; Gm b60,
+  a bare D-E-flat struck between the countersubject and the subject. Both fugues are byte-identical to master's
+  (`0f931aa52`), so these are the fugue's lane (handed to the capriccio fugue session with the bars), not this stage's.
+
+**What is left of the treading water** is (C), the accompaniment struck in half notes, every part together (0.52-0.72
+attacks a beat against Bach's 0.79-1.26). That is the chord-a-beat wall S4f named and S6s's open item 3: a design of
+its own (the strikes, the half-bar clock, the search), and his choice. Delivered (errors 0, no BLOCKER in the change):
+- `d:\downloads\serenda\capriccio_work_D_1010_s6u\`
+- `d:\downloads\serenda\capriccio_work_Gm_1005_s6u\`
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 

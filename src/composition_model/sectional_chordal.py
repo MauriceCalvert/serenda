@@ -116,6 +116,14 @@ def _planned_ideas(*, layout: Layout, brief: ResolvedBrief, strikes: tuple[Chord
     return ideas, _playable(idea_roles(ideas), strikes=strikes, slots=slots)
 
 
+def _vary_from(*, layout: Layout, brief: ResolvedBrief) -> Fraction | None:
+    """Where a half bar's literal return starts to cost (toccata.md S6u): the ARIOSO's first strike, after the fast
+    section where one comes first; None in every other body (the approved chordal body is not this stage's)."""
+    if brief.idiom not in (SECTIONAL_IDIOM_ARIOSO, SECTIONAL_IDIOM_FAST_ARIOSO):
+        return None
+    return (layout.arioso_start - 1) * bar_length(metre=brief.metre)
+
+
 def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring,
            opening: SupportPlan, window: BassWindow,
            tracer: Tracer) -> tuple[tuple[ChordalStrike, ...], tuple[Role, ...], Notes]:
@@ -131,10 +139,12 @@ def _ideas(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief: Re
                                                                                for s in strikes),
         bass=BassRoom(floor=window.floor, ceiling=window.ceiling,
                       compass=hand_range(scoring=scoring, voice=roles.foundation)))
+    vary = _vary_from(layout=layout, brief=brief)
     strikes, bass, held = plan_bass(
         strikes=strikes, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in strikes), roles=plan_roles,
         floor=window.floor, ceiling=window.ceiling, compass=hand_range(scoring=scoring, voice=roles.foundation),
-        near=opening.strikes[-1].bass)
+        near=opening.strikes[-1].bass, vary_from=None if vary is None else next(
+            k for k, s in enumerate(strikes) if s.onset >= vary))
     for idea in ideas:
         tracer.trace_decision(
             f"L2s idea bars {idea.start_bar}-{idea.start_bar + idea.bars - 1}: {idea.kind.upper()} at "
@@ -171,7 +181,8 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         rates=(row.rate("top"),) + (row.rate("inner") / len(roles.inner),) * len(roles.inner), bar=bar,
         beat=beat_length(metre=brief.metre), metre=tuple(brief.metre),
         body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), witness=row.work,
-        seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end))
+        seams=frozenset((a.start_bar - 1) * bar for a in layout.areas[1:] if a.start_bar < layout.chordal_end),
+        vary_from=_vary_from(layout=layout, brief=brief))
     plan: ChordalPlan = plan_chordal(request)
     if brief.idiom in (SECTIONAL_IDIOM_ARIOSO, SECTIONAL_IDIOM_FAST_ARIOSO):
         plan = arioso_entry(plan, layout=layout, scoring=scoring, roles=roles, bar=bar, tracer=tracer)
