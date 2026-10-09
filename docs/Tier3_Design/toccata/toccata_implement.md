@@ -1905,6 +1905,35 @@ Out of scope, noticed in the sweep: G/1006 refuses in all three idioms before th
 support (`support_inner_search`, BWV 910/1 at G): "no inner parts (1, 2) around homes (68, 60) pass the HARD checks
 past strike 3 of 6 (214 head sets tried)". A refusal of another search, not a hold. Root-caused and fixed: S4n.
 
+### 4k.1 REACH: tried as a cause apart from the wall, and found to be the wall
+
+REACH (6 of the 109 holds) looked like a separate mechanism: head sets exist, and every playable one fails the hands
+INSIDE the half bar. **Measured** (Dm/1003 strike 13, an ANSWER half bar over G2): the bass carries the figure,
+falling G2-F2-E-flat2 inside the half bar, while the top climbs G4-D5. Every offered set seats the tenor at G3 or
+above (offered tenors 55, 58, 62), so when the bass falls to F2 the tenor lies more than a hand above it and the
+right hand must cover tenor to top: {F2 | G3 C4 B-flat4}, 15 semitones. The voicing a player uses -- tenor D3 in the
+left hand with the bass, alto D4 under the top's run -- is never offered. `options` gives an inner part only the
+chord tones within an octave of its drawn HOME, and the bass is not read. Bach keeps his tenor a median 7 over his
+bass (S4o's measurement, 87 % within a hand).
+
+**Fix, at the source** (`chordal_heads.options`): the LOWEST inner part is also offered the chord tones within one
+hand's span above the bass's lowest note in that half bar, inside its range -- "the hands are law, the home a
+preference", as the resolution's tones are (S4f.2). The ranking is unchanged (motion, then the homes), so the new
+heads win only where they rank better or where nothing else passes.
+
+**Prediction** (S4k's sweep re-run on the 144 plans; then the landing four at once against master): REACH holds 6 ->
+0-2; no new refusal; holds elsewhere unchanged or fewer; the four compose, errors 0, their fugues byte-identical, and
+their capriccio bodies move only where a newly offered tenor ranks first (likely few). **Hard stops:** a refusal, a
+surprise, Bob naming a BLOCKER in moved bars.
+
+**Measured: refuted, reverted.** On master's own sweep (it moved under S4n and the fugue lane: 77 holds in 53 plans,
+REACH 7) against this change (78 in 54, REACH 6), nothing changed, and Dm/1003 strike 13 still died on REACH. The
+D3 tenor WAS offered (the tenor's options ran 43-70), and the held-key rule (S6l.14, playability) removed every low
+tenor: on the answer half bar the BASS's own figure runs through those keys (B-flat2, D3). A tenor low enough for the
+left hand sits inside the bass's run, and one above the run lies more than a hand above its bottom. The CELL fixes the
+bass's range there, so no voicing exists. **REACH is the S4k wall again** -- the half bars' cells are fixed before the
+head search -- not a cause apart. The hold stays, traced; the question is S6 item 7's.
+
 ## 4l. A planned stretto's supports re-struck where their hold would clash (2026-10-09; Bob's remaining BLOCKER)
 
 **The fault** (Bob, blind, on capriccio C/1002 after S4j, BLOCKER; flagged FLAW to BLOCKER in each earlier read of the

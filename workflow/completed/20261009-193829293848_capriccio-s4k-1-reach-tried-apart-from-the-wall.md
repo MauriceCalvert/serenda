@@ -1,0 +1,3 @@
+## 2026-10-09 (19:38) — capriccio S4k.1: REACH tried apart from the wall, found to be the wall
+
+toccata_implement.md S4k.1. REACH (the chordal holds whose sets all fail the hands inside the half bar) looked like a cause apart from S4k's wall: the lowest inner part's heads ignore a moving bass (Dm/1003 s13, the bass carrying the figure). Tried: offer it chord tones within a hand of the bass's lowest note. Refuted on the 144-plan sweep against master's own baseline (77 holds, REACH 7 -> 78, REACH 6): the low tenors were offered but the held-key rule removed them, since the bass's own figure runs through those keys. The cell fixes the bass's range: the S4k wall again. Reverted; recorded.
