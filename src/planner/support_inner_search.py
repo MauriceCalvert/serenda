@@ -56,13 +56,12 @@ def lines_of(r: InnerRequest, heads: list[tuple[int, ...]], skip: bool = False) 
 
 
 def reserve(r: InnerRequest, heads: list[tuple[int, ...]]) -> Line:
-    """What the hands must hold with the support at each strike, for the runner above it (S6f.1): its lowest note, the
-    alto + `runner_gap`; and, where the request names its ROOM (T2's approach, toccata.md S6h.3), its note at the row's
-    median gap too, sounding with it -- so a run has room, not a single playable key."""
-    out: Line = []
-    for s, hh in zip(r.strikes, heads):
-        out += [(s.onset, s.duration, max(hh) + gap) for gap in (r.runner_gap, r.runner_room) if gap]
-    return out
+    """What the hands must hold with the support at each strike, for the runner above it: ONE note, the runner sounding
+    one at a time (toccata_implement.md S4n), at the higher of its floor (the alto + `runner_gap`, S6f.1) and, where the
+    request names it, its ROOM (the row's median gap, toccata.md S6h.3) -- so its hand spans from what it holds to the
+    top of a run (the floor lies inside that span) and counts the runner once, never twice."""
+    top: int = max(r.runner_gap, r.runner_room)
+    return [(s.onset, s.duration, max(hh) + top) for s, hh in zip(r.strikes, heads)] if top else []
 
 
 def with_context(r: InnerRequest, lines: dict[int, Line]) -> dict[int, Line]:

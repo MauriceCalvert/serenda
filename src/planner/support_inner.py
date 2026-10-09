@@ -71,7 +71,7 @@ class InnerRequest:
     # sounded before it, priced with the span's lines and never emitted. None and empty for the span that opens.
     before: tuple[int, ...] | None = None
     context: dict[int, Walk] = field(default_factory=dict)
-    runner_room: int = 0                      # the runner's median gap above the alto, held with its floor (`reserve`)
+    runner_room: int = 0                      # the runner's median gap above the alto: its one reserved note (`reserve`)
 
     def after(self, k: int) -> HarmonicSlot | None:
         return self.following if k == len(self.strikes) - 1 else self.slots[k + 1]

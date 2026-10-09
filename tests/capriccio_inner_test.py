@@ -4,6 +4,7 @@ the parts' roles (common.section_parts), the support's cost
 must refuse or price."""
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -15,6 +16,7 @@ from common.formation_load import load_formation
 from common.section_parts import section_parts
 from common.testing.dto_builders import a_instrument, a_slot
 from planner.support_inner import InnerRequest, head_cost, walk
+from planner.support_inner_search import reserve
 from playability.playability_body_reach import body_reach
 from playability.playability_hand_reach import ReachBody
 from realizer.support_cost import support_cost
@@ -85,6 +87,22 @@ def _request(*slots, bass: tuple[int, ...] = (50, 50)) -> InnerRequest:
                                                      for i, s in enumerate(slots)),
                         following=None, parts=(1, 2), homes=(66, 57), bass_part=3, value=Fraction(1, 8),
                         runner_gap=3, bar=_W, key="D", body=_BODY, metre=(4, 4), witness="W")
+
+
+def check_the_runner_is_reserved_as_one_note_at_its_room() -> None:
+    """toccata_implement.md S4n (G/1006's refusal): the runner sounds one note at a time, so the hands reserve ONE note,
+    the higher of its floor and its room above the alto. Over F#2, tenor A3 and alto C4, the right hand holds A3 and C4
+    and runs up to G4 (span 10, three keys): playable. REJECT: the floor and the room held as two keys (four in the right
+    hand), and a room past the hand's span."""
+    r = replace(_request(_I, _I), runner_room=7)
+    assert reserve(r, [(60, 57), (62, 57)]) == [(Fraction(0), _W, 67), (_W, _W, 69)]
+    assert reserve(replace(r, runner_room=0), [(60, 57)]) == [(Fraction(0), _W, 63)], "no room: the floor alone"
+    support = _lines([(Fraction(0), _W, 42)], [(Fraction(0), _W, 57)], [(Fraction(0), _W, 60)])
+    assert support_cost(support, body=_BODY, metre=(4, 4), held_with=reserve(r, [(60, 57)])) is not None
+    assert support_cost(support, body=_BODY, metre=(4, 4), held_with=[(Fraction(0), _W, 62), (Fraction(0), _W, 67)]) \
+        is None, "the floor and the room as two keys: four in the right hand"
+    assert support_cost(support, body=_BODY, metre=(4, 4), held_with=reserve(replace(r, runner_room=12), [(60, 57)])) \
+        is None, "a room past the hand's span"
 
 
 def check_a_complete_triad_in_order_costs_nothing() -> None:

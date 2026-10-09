@@ -1898,8 +1898,7 @@ plan's authority over the body, the operator's call (S6 item 7). Not done here; 
 
 Out of scope, noticed in the sweep: G/1006 refuses in all three idioms before the chordal body -- the OPENING's
 support (`support_inner_search`, BWV 910/1 at G): "no inner parts (1, 2) around homes (68, 60) pass the HARD checks
-past strike 3 of 6 (214 head sets tried)". A refusal of another search, not a hold.
-
+past strike 3 of 6 (214 head sets tried)". A refusal of another search, not a hold. Root-caused and fixed: S4n.
 
 ## 4l. A planned stretto's supports re-struck where their hold would clash (2026-10-09; Bob's remaining BLOCKER)
 
@@ -1966,6 +1965,77 @@ piece's trace (5 in each fugue, 5 in the trio sonata, 10 in the sinfonia), every
 breaths alone, a quaver's silence moved off a subject note. **E011 refutes it** -- under 2 % moved, and no listener named
 the clipped subject notes (Bob, reading these fugues six times, never did). **Not landed**; the rest pass keeps its
 licence, measured here: it breathes an entry's subject 5-10 times a piece, each a quaver or a sixteenth off a tail.
+
+## 4n. The struck support reserves the runner as ONE note (2026-10-09; G/1006's refusal, S4k)
+
+**Measured** (the refusing request captured and searched again; analysis only). G/1006's opening support (BWV 910/1's
+row at G) refuses at strike 3 in every idiom. It is not the search's cut: with `BRANCH` lifted the search tries all 560
+sets and still refuses, every one "out of reach". Each failing moment holds FIVE pitches -- over strike 2's low bass
+F#2 (vii, C F# A), at beat 19/4: F#2 | tenor A3 | alto C4 (or A4, ...) | the runner's floor (alto + 2) | the runner's
+room (alto + 7). A harpsichord hand holds three keys within 12 semitones. The tenor cannot join F#2 in the left hand
+(15), so the right hand must hold tenor, alto, floor and room: four keys, refused. A tenor low enough for the left hand
+(C3 or F#3) has no step walk into strike 3's head (vi: its E3 is the bass's key, the B2 below unreachable in two steps).
+
+**The root: `support_inner_search.reserve` sounds the runner TWICE.** The runner is one line, a note at a time. It
+needs the hand that plays it to SPAN from what that hand holds up to the top of its run, and one key's worth of the
+hand's count. `reserve` adds both its floor (`runner_gap`, S6f.1) and its room (`runner_room`, toccata.md S6h's third
+cause) as sounding notes, so with the tenor in the right hand the count is four. The room was added for the SPAN (D/1004,
+Am/1008: the right hand held tenor, alto and the floor, nothing above was playable). As a second key, it also refuses
+music the hand plays: the right hand holds A3 and C4 and runs D4-G4 above them, span 10, three keys.
+
+**The fix, at the source** (`planner.support_inner_search.reserve`): the runner reserves ONE note a strike, the higher
+of the floor and the room above the alto. Its hand must then span from its lowest held note to the room, so the floor
+(between the alto and the room) is inside that span, and the runner counts once. Nothing else changes: the hands, the
+floor's meaning (no runner note under it) and the room's (a run has room) all stand.
+
+**Prediction:** G/1006 plans in all three idioms (S4k's sweep: 144 of 144). The landing four (`capriccio_fugue` C/1002,
+Dm/1000, `capriccio_arioso_fugue` Gm/1005, `capriccio_fast_arioso_fugue` D/1004) composed before and after at once.
+A support moves only where a set the old count refused now ranks first: one with the tenor in the right hand, over a
+low bass. So most of the four are byte-identical, and any that moves moves in a support span's inner parts (the opening
+or the approach), with the music after it following. Fugues byte-identical; errors 0. **Hard stops:** a refusal, a new
+checker error, a surprise, a second compose.
+
+**Composed (as predicted):** G/1006 plans in all three idioms and composes whole, errors 0. Dm/1000, Gm/1005 and
+D/1004 are byte-identical (48 files). C/1002's capriccio moves in bars 6-9 alone (18 of 558 note lines, the opening
+support's inner parts and the runner over them), and its fugue is byte-identical. C/1002 composes whole on the woven
+consort (`--fugue-consort harpsichord4_woven`, as delivered), errors 0. On the default consort its fugue refuses
+("no subject in the frame's pool admits its own plan for seed 2011"), on master's tree as on this one: inherited from
+S4j's exposition change, not this.
+
+**Bob** (blind, G/1006 and C/1002's capriccio): one BLOCKER each, the SAME kind, in the CLOSE (C b27, G b21): a part
+strikes a key another is holding, which one player cannot do. C's is byte-identical on master, so it is inherited.
+Everything else is graded FLAW or TASTE. In C's moved bars he names one FLAW (b8, the phrase ending as a 6/4).
+
+**The cause behind both, measured** (a scan of the five capriccios for a key attacked while another track holds it):
+C/1002 b27, D/1004 b34, G/1006 b21, all in the CLOSE; and Dm/1000 b5-6, G/1006 b7-8, in the OPENING SUPPORT, where
+the walking tenor steps onto the key the bass (Dm) or the alto (G) is holding. Bob heard the closes and passed the
+supports, but it is the same act. S6l.14 ruled it playability, so HARD, and its rule lives in the chordal body's head
+search alone (`planner.chordal_keys`); `realizer.support_cost`, which the support searches price with, never reads it.
+
+**Built, composed, and NOT landed: the support's hit stays a cost.** `support_cost` was made to refuse a part attacking
+a key another holds. Composed on the five, it did exactly what was predicted: only Dm/1000 b5-7 and G/1006 b7-8 moved,
+the support hits were gone, everything else was byte-identical, and errors were 0. But toccata.md **S6l.16** had
+tried the same rule on the opening's walk, seen the openings refuse (D/1004, C/1000), and RECORDED it as a wall: Bob
+grades the opening's hit a FLAW, Bach's keyboard voices meet on a held key, and it stays a cost. Five seeds composing
+is not the 144-plan proof that S4h's skip has lifted that wall, and a FLAW the record already ruled a cost is not
+re-hardened unasked. Reverted before the sweep finished. Bob passed both supports here, as S6l.16 would predict.
+
+**The CLOSE's held-key BLOCKER** (C/1002 b27, D/1004 b34, G/1006 b21: in the drawn final, the top strikes the key an
+inner part holds) recurs on three of five seeds and Bob graded it BLOCKER twice. It is inherited. S6l.14 logged
+D/1004's as one seed's FLAW; it now recurs. **Tried and refuted:** reading the per-line close seat's rank
+(`final_seat.seats_in_order`, `playability_hand_reach.lines_unheld`) with the checker's `one_key` term. Composed on
+four, NOTHING moved, a surprise, and the hits stood. Probed: the capriccio's final is row `keyboard_voices`, whose seat
+is SHARED, one octave shift for the whole gesture in Bach's exact spacing, so no per-line seat is ever chosen.
+Reverted. **The measurement that ends it:** all three closes draw **BWV 821's final**, and in Bach's own lines (the
+retrieved final before any seat, as the corpus holds it) the top strikes, 5/8 into the close, the D4 that the next
+line is holding. A shared seat moves every line alike, so that is our hit at the same relative onset (G/1006: 165/8 -
+20 = 5/8). Dm/1000 draws BWV 945, which has none. **This is Bach's, shown from the corpus,** so Bob's BLOCKER is
+overridden (CLAUDE.md, Bach precedent overrides Bob, universal) and both pieces are released. The caveat: these are
+the mined voices of BWV 821, the corpus's separation of his texture, not his autograph's stems. C/1002's woven
+draws a second final for its fugue's close (BWV 1087), with a hit of its own in the lower lines (3/4).
+
+**Delivered** for his ear (`d:\downloads\serenda\`): `capriccio_fugue_G_1006` (new: it refused before) and
+`capriccio_fugue_C_1002_s4l` (its capriccio's b6-9 moved), both with the fugue on the woven consort.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
