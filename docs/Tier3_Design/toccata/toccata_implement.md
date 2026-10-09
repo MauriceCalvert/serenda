@@ -2366,7 +2366,7 @@ bars are exactly each walked episode's LAST bar (D/1010's episodes end at b9, 13
 **It is his ruling, so not changed here.** design_fortspinnung.md S8.13.17: *"The landing THINS: one run part rests
 through it (Bach .25-.48)"* (`weave_ep_land`: one run part rests, the other lands). Built, the landing thins at EVERY
 episode end, where the ruling's own measurement has Bach thinning a quarter to a half of his. With seven episodes a
-fugue that alone puts our two-part bars above Bach's maximum. **His decision** (S6 item 8): the landing thins at
+fugue that alone puts our two-part bars above Bach's maximum. **Decided (S6 item 8): kept as built** -- the reasons there; the question was whether the landing thins at
 Bach's rate (a drawn share, or ranked against keeping both run parts) rather than always.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
@@ -2446,9 +2446,14 @@ Bach's rate (a drawn share, or ranked against keeping both run parts) rather tha
    holds). Was: 109 half bars held in 57 of 144 plans, at a wall -- the cells are fixed before
    the head search. Whether the idea plan's cells may yield to the top's chain (a cell a choice of the search), or the
    held chord stays the traced exit.
-8. **The walked episode's landing thinning (S4u):** his S8.13.17 ruling thins every landing; Bach thins 25-48 % of
-   them, and our fugues' two-part bars (21-23 %) exceed his maximum (18.8 %). Whether the landing should thin at Bach's
-   rate instead of always.
+8. **The walked episode's landing thinning (S4u): DECIDED, kept** (2026-10-10, under his /goal: *"make sensible
+   decisions yourself"*). Our fugues' two-part bars (21-23 %) exceed Bach's maximum (18.8 %), every walked landing
+   thinning. Kept as built, because (a) the ruling's "Bach .25-.48" is *a part resting >= 2 beats in .25-.48 of
+   three-voice episodes* (design_fortspinnung.md S8.13.13), not a landing statistic, so it does not show Bach's landings
+   staying full; (b) the part that rests is the next entry's (W5: its breath before the subject), so filling it moves
+   every entry; (c) a two-lander landing compounds the landing's harmony law, the largest cause of episodes failing to
+   walk (S8.13.18); and his ear approved this texture (S8.13.14). Bob grades it a FLAW. Reopen with one word if the
+   excess over Bach matters to the ear more than the breath.
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for
