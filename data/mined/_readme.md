@@ -510,6 +510,9 @@ must sound before the window's last downbeat, as `_lines_fit` asks of a close. P
 toccata Dm/1000's one checker error gone; the moved endings (fugue4 C/1, trio sonata Gm/1002, praeludium G/1002,
 prelude Am/1004, only their last bars) passed by Bob, no BLOCKER; the bowed preludes unmoved. Four tests pinned to
 the old pool's contents re-pinned on the new one (`final_coverage`, `final_floor_walk`, `finals_clausula`).
+*Heard by the capriccio lane* (`toccata_implement.md` S4h.2): the two capriccio works it moves, `capriccio_fugue` C/1002
+(bars 63-66) and Dm/1000 (26-27, 63-64), composed on it, errors 0, no BLOCKER introduced (Bob, on the work's corrected
+formation line), and delivered for his ear.
 
 **Landed after, the same day: the `preludes` slice** and its live tables (`_corpus/chord_quality.yaml`,
 `preludes/register_frame.yaml`, `data/grammars/device_schedule/preludes.yaml`, the side files), re-mined on S1b's

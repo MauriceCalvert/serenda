@@ -1635,6 +1635,42 @@ c: fixed only as a cause that recurs across seeds):**
 - the arioso, Gm/1005 b8, b17, b23: the bass reaches the tonic a beat early under a held dominant (*"growls"*) --
   recurring inside the piece; Bob's C/1000 read (S4h.1) did not name it, so it is not yet a cause across seeds.
 
+### 4h.2 The regenerated finals heard (DCML S6's handoff, item 3; 2026-10-09)
+
+**State found:** the handoff's three items were on master before this section began -- `half_bar_clock` (S4h, his ear
+approved Gm/1005), t1/t2/seq (S4h.1) and `bach_finals*.json` (`21366d7ef`). What the finals' landing left undone was
+his ear: no capriccio work composed on the new pool had been delivered. So the audition pair is the two capriccio works the
+regeneration moved: C/1002 (the sparse close it first gave, then refused by `_sounds_through`) and Dm/1000 (whose one
+checker error it removed). Both are `capriccio_fugue` (the toccata suite before the rename), `--fugue-consort harpsichord4_woven`, fugue seed = seed.
+
+**Prediction:** errors 0 each; only the closes move against the old pool; every reduced line sounds before the last
+downbeat. **Composed** (master, and master with `21366d7ef` reversed on `data/cadences` and `src/cadence`, each pair
+at once): **as predicted.** Errors 0 on both trees. C/1002 moves 4.5 % of notes, bars 63-66 only (the fugue's close,
+now BWV 1087's, a full C-major chord); Dm/1000 5.6 %, bars 26-27 (the opening movement's cadence) and 63-64 (the fugue's
+close, now BWV 636's, a Picardy D major).
+
+**Bob, and a defect in what he was told.** The first blind reads named BLOCKERs in both fugues -- C/1002 b38-43, 53,
+58-59 (*"one harpsichordist cannot play"*), Dm/1000 b29-31, 40 and the close b63-64 -- but the work's `.formation`
+line said ONE player for every bar: `tools/capriccio_fugue.py` copied the first movement's sidecar for the whole work, and
+the woven fugue is four players on the one harpsichord (S6o.3). **Fixed at the source:** the work's line is the
+movements' shared line, or each movement's own line with its bars where they differ (`_formation`;
+`tests/capriccio_work_formation_test.py`, a malformed sidecar refused). Re-read with the true line: **C/1002 no BLOCKER**;
+**Dm/1000 one BLOCKER, b40** (a minor ninth on the fugue entry, medium confidence) -- a bar the finals do not move,
+inherited. Both closes are FLAWs. Delivered for his ear: `d:\downloads\serenda\capriccio_fugue_C_1002_finals\`,
+`capriccio_fugue_Dm_1000_finals\`.
+
+**The closes' FLAW is one cause, on both seeds, owed to `fugue4`'s lane** (with S6o.3's "unison collisions"): the
+woven formation (`keyboard_4_woven`) states no hand span, so `close_order.close_body_reach` is None and the close is
+drawn on the `actuator_voices` row, SEATED PER LINE -- each line toward its own part's home, crossings counted at the
+last notes only (`final_seat.seats_in_order`). On one keyboard that breaks Bach's spacing, the failure S6g fixed for a
+hand-spanned body: BWV 1087's alto and tenor each drop an octave (tracks 2 and 3 strike F3 together, b65); BWV 636's
+tenor drops and its bass rises an octave (the "bass" climbs to E4 over a tenor on A2, keys struck for two parts,
+b63-64). The cure is a FORMATION fact -- these parts sound on one keyboard, so the close keeps Bach's spacing as one
+body (`keyboard_voices`, shared seat, no hand reach) -- not readable today: the consort's instrument stem cannot tell
+one keyboard from two (`harpsichord_duo_4` is two harpsichords on one stem), and `keyboard_3_rh`/`keyboard_4_rh` (the
+canons' one player, no hand span) would want the same fact. Not built here: it moves every `fugue4` and canon close,
+lanes this section does not own; a FLAW, not a BLOCKER.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

@@ -18,7 +18,6 @@ Exit 0 on a whole, error-clean piece.
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -26,6 +25,7 @@ from pathlib import Path
 
 import mido
 
+from annotation.formation_line import PREFIX
 from assembly.section_join import join_midi, join_notes
 from assembly.suite_composer import compose_suite
 from assembly.suite_plan import movement_genres as _movement_genres
@@ -43,6 +43,23 @@ _BEATS: int = 4                            # quarter notes a 4/4 bar
 
 def _bars(note_text: str) -> int:
     return max(int(row.split(",")[4]) for row in note_text.splitlines()[1:])
+
+
+def _formation(results: list[ComposeResult], *, starts: list[int], last_bar: int) -> str:
+    """The work's FORMATION line (Bob's score information, `tools/bob_sheet.py`): the movements' one line where they
+    share it, else each movement's own line with its bars -- a woven fugue's four players are not the capriccio's one
+    player, and a read told one player for every bar grades the fugue's crossings and stretches as one hand's."""
+    lines: list[str] = []
+    for r in results:
+        sidecar: list[str] = r.note_path.with_suffix(".formation").read_text(encoding="utf-8").splitlines()
+        assert len(sidecar) == 1 and sidecar[0].startswith(PREFIX), (
+            f"{r.note_path.with_suffix('.formation')}: not a FORMATION sidecar (one line starting {PREFIX!r}), got "
+            f"{sidecar!r}; the driver writes it beside every composed .note")
+        lines.append(sidecar[0])
+    if len(set(lines)) == 1:
+        return lines[0]
+    ends: list[int] = [s - 1 for s in starts[1:]] + [last_bar]
+    return PREFIX + "; ".join(f"bars {s}-{e}: {line[len(PREFIX):]}" for s, e, line in zip(starts, ends, lines))
 
 
 def _join(results: list[ComposeResult], *, work: Path) -> list[int]:
@@ -67,7 +84,8 @@ def _join(results: list[ComposeResult], *, work: Path) -> list[int]:
     work.with_suffix(".note").write_text(note, encoding="ascii")
     grid.save(f"{work}.mid")
     human.save(f"{work}.human.mid")
-    shutil.copyfile(results[0].note_path.with_suffix(".formation"), work.with_suffix(".formation"))
+    work.with_suffix(".formation").write_text(_formation(results, starts=starts, last_bar=_bars(note)) + "\n",
+                                               encoding="utf-8")
     work.with_suffix(".trace").write_text(trace, encoding="utf-8")
     return starts
 

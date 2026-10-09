@@ -1,0 +1,7 @@
+## 2026-10-09 (10:27) — capriccio S4h.2: the regenerated finals heard -- C/1002 and Dm/1000 delivered; the work's formation line names each movement
+
+The DCML S6 handoff's three toccata tables were already landed on master (half_bar_clock S4h, t1/t2/seq S4h.1, bach_finals 21366d7ef); what remained was his ear on the regenerated finals. Composed capriccio_fugue (the toccata suite before the 5961afb56 rename) C/1002 and Dm/1000 (woven fugue, fugue seed = seed) on master and on master with 21366d7ef reversed: errors 0 on both; only the closes move (C 4.5 %, b63-66, BWV 1087; Dm 5.6 %, b26-27 and b63-64, BWV 636).
+
+Bob's first blind reads named fugue BLOCKERs because the work's .formation line said one player for every bar: tools/capriccio_fugue.py copied the toccata's sidecar for the whole work. Fixed: the work's line names each movement's own formation with its bars where they differ (_formation; tests/capriccio_work_formation_test.py). Re-read: C/1002 no BLOCKER; Dm/1000 one, b40, inherited (unmoved by the finals). Both closes FLAWs, one cause on both seeds: the woven formation's close is seated per line (no hand span, so not the S6g one-body row), which breaks Bach's spacing on one keyboard. Recorded in toccata_implement.md S4h.2 as fugue4's lane; it needs a formation fact (one keyboard) the data does not hold.
+
+Delivered: d:\downloads\serenda\capriccio_fugue_C_1002_finals\, capriccio_fugue_Dm_1000_finals\.
