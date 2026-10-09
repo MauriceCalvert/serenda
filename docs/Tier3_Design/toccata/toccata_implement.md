@@ -2325,6 +2325,36 @@ others unchanged. **Bob** (blind, the Gm/1005 and C/1002 fugues): **no BLOCKER i
 longer named; in the moved bars he names FLAWs only (Gm: hollow downbeats b27-28, a circling part b29; C: hollow
 octaves b24, a unison rub b29). Released. Delivered `d:\downloads\serenda\capriccio_work_Gm_1005_s4s\`.
 
+## 4t. The walked episode's hollow downbeat, a cost (2026-10-10; Bob's FLAW recurring on three seeds)
+
+**The fault** (Bob, blind, FLAW on every woven fugue read this week): "bare octave downbeats" -- D/1010 b48, 54, 59,
+64; Gm/1005 b61-62, then b27-28 after S4s; C/1002 b24. A FLAW is fixed as a CAUSE recurring across seeds (CLAUDE.md,
+out of the rut). **Measured** (a bar's downbeat with two or more parts sounding, all on one pitch class): J. S. Bach's
+45 three- and four-voice WTC fugues, a median 0 % of such downbeats (p90 3.4 %, max 9.4 %); ours D/1010 13.9 %,
+C/1002 9.4 %, Gm/1005 7.9 %, Dm/1000 6.2 %. **Every hollow bar of D/1010 and Gm/1005 lies inside a walked episode**
+(D: episodes b6-9, 11-13, 17-19, 21-24, 28-29 hold its hollow b7, 13, 18, 23, 29). No checker kind reads a hollow
+sonority, so nothing in the walk's pass-2 rank priced it.
+
+**Fix** (`weave_walk_hollow.hollow_downbeats`, in `weave_ep_uppers.unary`'s cost beside Bob's grind, S8.14.16's
+template): one cost unit where a walk seat on the bar's first beat has every upper part sounding there on its pitch
+class. A cost, never a veto. Tests: `tests/weave_walk_hollow_test.py`.
+
+**Prediction** (the same four woven works at once against master): capriccio movements byte-identical; the fugues
+move only in walked episodes; hollow downbeats fall toward Bach's band (each fugue at or under ~4 %); errors 0;
+warnings within a few. Bob reads D/1010's fugue (the worst). **Hard stops:** a refusal, a new error, a surprise, a
+BLOCKER in moved bars.
+
+**Composed: half as predicted.** Capriccios byte-identical; errors 0. The fugues moved only in walked episodes: C/1002
+(b10-13, 18-19) hollow downbeats 6.2 -> 3.1 %; D/1010 (b13, 17-18, 28-29, 34) 13.9 -> 8.3 %; Dm/1000 and Gm/1005
+byte-identical (6.2 %, 7.9 %); warnings +4 on C and D. **The miss, read:** at the hollow downbeats left (Gm b27, 28,
+30; D b7, 23, 29), every pass-2 node of the walked run starts both lines on the chord's root over a root seat: pass 2
+has no non-hollow choice there, so the cost cannot move them; reaching them means the run's material or the walk's
+seat (pass 1), a larger design. **Bob** (blind, D/1010's fugue): no BLOCKER. Bar 7 and b23's octaves are still named
+(the unreachable ones). The b58 (fugue b17) smear two earlier reads called a BLOCKER is now a FLAW: its downbeat moved
+(B3 for G4). One NEW near-BLOCKER FLAW in a moved bar: b34's downbeat inner part now A3 over the bass's G#3 (a
+semitone), where it was B3. Released by the rule (only a BLOCKER refuses), the semitone recorded for the next walk
+change.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

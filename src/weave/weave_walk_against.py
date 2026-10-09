@@ -15,6 +15,8 @@ design_fortspinnung.md S8.13.3, its build record S8.13.10, his rulings S8.13.17,
   upper part sounds at its onset.
 - **COST -- Bob's grind** (``weave_walk_struck``, S8.14.16): an upper note STRUCK with a walk seat a second, seventh
   or ninth from it -- admitted by the law above, but Bach's strong-beat dissonance against the bass is held, not struck.
+- **COST -- Bob's hollow downbeat** (``weave_walk_hollow``, toccata_implement.md S4t): a walk seat on a bar's first beat
+  with every upper part sounding there on its pitch class -- Bach's WTC fugues open a median 0 % of bars so, ours 6-14 %.
 """
 from collections.abc import Sequence
 from fractions import Fraction
