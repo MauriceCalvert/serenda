@@ -3466,3 +3466,14 @@ all 104 episode digests and traces identical, master's code against this; the fo
 byte-identical, 0 errors. **Time:** the twelve's summed episode time 413 -> 384 s (fugues 9-12%, sinfonias 3-5%);
 fugue4 C 1's compose 60 -> 57 s, sinfonia C 2's 179 -> 175 s. Over the day: sinfonia C 2's compose 321 -> 175 s, its
 walk 142 -> 50 s; fugue4 C 1's compose 111 -> 57 s.
+
+#### 8.14.15 LIT (2026-10-09, his word: "switch on both")
+
+His ear closed the delivered pieces (`walk_construction_s814`: "heard, fine" -- Bob's borderline bar-6 grade on
+sinfonia C 2 with it), and he lit the walk on these times. `data/genres/fugue4.yaml` names `episode_idiom: wtc4`,
+`sinfonia.yaml` `episode_idiom: sinfonias`. The capriccio's slow imitative section (`suites.yaml`
+`capriccio_imitation_fugue`, a fugue4 movement on the MARCH by design, toccata_implement.md S4e) now names
+`episode_idiom: ""` -- the brief overlays the file, so it marches exactly as before; the capriccio fugues already named
+`wtc4`. **Registered:** the four confirming composes lit by the yaml byte-identical to the same tree lit by the brief,
+0 errors. **Measured:** identical `.note`s, 0 errors; fugue4 C 1 63 s, sinfonia C 2 144 s, fugue4 Am 1 41 s, sinfonia
+Am 1 22 s (four side by side). Fixtures: `tests/assembly_test.py` (the preset walks; the slow section names the march).

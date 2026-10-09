@@ -103,6 +103,7 @@ suites:
     consort: harpsichord4_hands
     movements:
       - {genre: capriccio, idiom: imitation}
-      - {genre: fugue4, tempo: 59, body_bars_range: [18, 26], development_keys: 1,
+      # `episode_idiom: ""` keeps this section on the march now that the fugue4 preset walks (2026-10-09).
+      - {genre: fugue4, tempo: 59, body_bars_range: [18, 26], development_keys: 1, episode_idiom: "",
          restatement_variation: toccata_fugues, head_from: opening}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}

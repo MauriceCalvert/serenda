@@ -112,10 +112,10 @@ def check_the_toccata_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypatch
     assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the capriccio's opening cell"
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
         ("capriccio", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
-    # toccata_implement.md D1: the fugue's episodes walk in THIS suite only; the capriccio carries no walk, and the
-    # genre preset itself keeps the march (its own lane untouched).
+    # toccata_implement.md D1: the fugue's episodes walk; the capriccio carries no walk. The fugue4 preset walks too
+    # since 2026-10-09 (design_fortspinnung.md S8.14.15), the same population the suite names.
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
-    assert "episode_idiom" not in yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))
+    assert yaml.safe_load((GENRES_DIR / "fugue4.yaml").read_text(encoding="utf-8"))["episode_idiom"] == "wtc4"
     # S4a V and S4c: the fugue's middle statements varied, in this suite only; the capriccio's body is the chordal one
     # (S4i: the sequence body, whose links that slice varied, retired on his ear).
     assert [b.get("restatement_variation") for b in briefs] == [None, "toccata_fugues"]
@@ -153,7 +153,8 @@ def check_the_imitation_suite_hands_the_body_to_a_short_slow_section_with_its_ow
                   trace=False, humanise_profile=None)
     assert [b["genre"] for b in briefs] == ["capriccio", "fugue4", "fugue4"] and briefs[0]["idiom"] == "imitation"
     assert (briefs[1]["development_keys"], briefs[1]["body_bars_range"]) == (1, [18, 26])
-    assert [b.get("episode_idiom") for b in briefs] == [None, None, "wtc4"], "the slow section marches"
+    # The slow section names the march outright ("" over the walking fugue4 preset, the brief overlaying the file).
+    assert [b.get("episode_idiom") for b in briefs] == [None, "", "wtc4"], "the slow section marches"
     assert [b.get("avoid_subjects") for b in briefs] == [None, [], ["prize_slow"]], "each its own subject"
 
 

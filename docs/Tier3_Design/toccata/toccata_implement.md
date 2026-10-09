@@ -23,7 +23,7 @@ its filler share (70-79% against 61-85%) and its subject's presence. It is farth
 5. **Its restatements are literal.** Ours repeat the subject identically (59%) or invert it. Bach keeps the rhythm
    and moves the pitches at the leaps (32% pitch-varied, over all windows that resemble an idea).
 
-The engine has an approved cure for most of (2) built and dark: the walk (`design_fortspinnung.md` S8.13-S8.14). It
+The engine has an approved cure for most of (2) built and dark: the walk (`design_fortspinnung.md` S8.13-S8.14; lit in the `fugue4` and `sinfonia` presets since 2026-10-09, S8.14.15). It
 also has a data seam that lets the toccata's fugue differ from `fugue4` without touching it (`suites.yaml`
 per-movement brief overrides). S4 stages the changes, smallest reach first. One stage, the episode that restates a
 bar three or four times, cannot be built as first written; S4 states what it needs and S6 asks him.
@@ -271,7 +271,7 @@ tools\toccata_filler.py --note <a.note> --note <b.note> ... --idea S TOP 1.1 1.4
     sliced from S/CS1/CS2 (`weave_episode.py:37-52`, `weaver_episode.py:71-76`).
   - Two parts play the cells and two hold (`weave_march`, `_MAX_SUPPORTS = 2`).
   - The roots carry the planned step (`planner/episode_sequence_draw.py`).
-- **What exists, dark: THE WALK** (`design_fortspinnung.md` S8.13-S8.14).
+- **What exists, dark: THE WALK** (`design_fortspinnung.md` S8.13-S8.14; lit in the presets since 2026-10-09, S8.14.15).
   - Two upper parts play RUNS of the certified complex over a walking bass constructed on the plan's roots, with a
     composed landing.
   - A run NODE is one half-bar window of two lines, laid twice in its bar ("two laps", `weave_ep_nodes.py`).
