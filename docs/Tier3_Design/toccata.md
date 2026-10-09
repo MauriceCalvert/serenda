@@ -5376,6 +5376,40 @@ drafted and NOT landed: a new kind re-ranks every woven genre, and the fugue lan
 meanwhile, where Bob's fresh read grades it a FLAW. With no listener's BLOCKER left, it is a measured gap nobody
 hears, and that does not pay for the churn. It returns if a listener names it again.
 
+**It returned: the `parallel_seconds` WARNING kind, landed (2026-10-10).** Bob, blind, named it again as a BLOCKER in
+C/1002's fugue (*"two players stepping down together in seconds in the top register"*). A listener named the fault, so
+E011's 2% floor does not apply.
+- **The kind:** `checker/piece_checker_parallel_seconds.py`, the rule above, run per voice pair at consecutive common
+  attacks and scoped out of retrieved cadence spans. It is registered in `PIECE_FAULT_KINDS` and `PIECE_WARNING_KINDS`
+  (laws.md D012), so it is a cost in every search through `checker.fault_cost` and never a veto.
+- **The prediction, registered before the compose:** exits unchanged; errors stay 0; the woven genres (sinfonia, fugue)
+  move, with fewer parallel seconds; nothing else moves.
+- **The Q1 screen, every set before and after:** exits identical; errors 0 throughout. Eight sinfonias moved, each with
+  fewer, per 100 notes:
+
+  | piece | before | after | bars moved |
+  |---|---|---|---|
+  | CS flute-harpsichord C_1000 | 0.42 | 0.28 | 1 of 31 |
+  | SQ Am_1000 | 0.51 | 0.38 | 1 of 31 |
+  | SQ Am_1001 | 2.62 | 1.06 | 9 of 41 |
+  | SQ Am_1002 | 0.71 | 0.42 | 5 of 32 |
+  | SQ C_1001 | 1.59 | 1.28 | 8 of 41 |
+  | SQ C_1002 | 0.88 | 0.44 | 3 of 32 |
+  | SQ C_1003 | 0.48 | 0.16 | 3 of 25 |
+  | SQ C_1004 | 0.41 | 0.00 | 2 of 44 |
+
+  The other warnings move by at most ±2 per piece. The "after" warning totals rise only because the new kind now
+  reports what had always been there. The prediction held.
+- **The capriccio works:** D/1010's fugue goes from 0.78 to 0.39 per 100 (b47-70 move), but b58 itself is unchanged,
+  as the FLAW S4t left. C/1002's fugue b18 is cleared.
+- **Bob, blind, the most-moved piece (SQ Am_1001, wind trio):** *"competent trio counterpoint"*, with qualified
+  approval. His one BLOCKER is b32, a bar the kind did not move. There the bassoon leaves the bass, and the recorder
+  rides it in parallel fourths and then parallel ninths (E5/D4 into D5/C4). The kind reports those ninths: it agrees
+  with the ear, but its cost found no better line at that bar. The cause he names is the bassoon's register, which is
+  the woven sinfonia's lane and not this kind's. One read on one seed: logged.
+- Tests: `piece_checker_parallel_seconds_test` covers must-reject (b58's shape, sevenths, compound seconds) and
+  must-pass (contrary, oblique, consonant, a retrieved span).
+
 **D/1010's CLOSE b40: a key struck while held, the close draw's gap.** Bob's blind read of the work on master
 (`f8bad0a07`) named a BLOCKER in the capriccio's close: *"track 0 strikes F#4 at 39.625 while track 1 is still holding
 F#4 ... one player cannot strike a key that is already held down"*. An earlier read had graded the same spot a FLAW, and

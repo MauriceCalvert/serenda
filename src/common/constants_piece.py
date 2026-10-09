@@ -116,6 +116,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "voice_crossing",         # L004, persistent, outside exemptions
     "voice_unison",           # #0325: two independent voices collapse to one pitch (L004 boundary)
     "exposed_second",         # #0062: weak-beat vertical 2nd, a voice leap-isolated
+    "parallel_seconds",       # two voices moving together a 2nd (or 7th) apart into another (toccata.md S6cc)
     # The notes against the PLANNED chord (operator ruling 2026-08-07). Every kind
     # above polices the voices against EACH OTHER; these two are the only ones that
     # read slot.chord_pcs, which no rule read before.
@@ -248,6 +249,8 @@ assert PIECE_CADENCE_SILENT_OFF_KINDS <= PIECE_CADENCE_SCOPED_KINDS, (
 PIECE_WARNING_KINDS: frozenset[str] = frozenset({
     "cross_relation",   # R014 class 4 (v1_3_plan item 6)
     "exposed_second",   # #0062: never a gate -- informs and steers the generators
+    "parallel_seconds", # toccata.md S6cc: Bach median 0 per 100 notes (WTC four-voice fugues, at most 0.68) -- a cost
+                        # that steers every search through checker.fault_cost, never a gate
     "bar_shape_repeat", # a single voice's shape unvaried past a transposed repeat -- monotony,
                         # never a gate (the spine's max-2 invariant, ruling 2026-08-14)
     # #0491's seam clause: 11 of the family's 13 runs of two straddle a beat or a bar line, which

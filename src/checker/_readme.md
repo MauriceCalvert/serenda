@@ -45,6 +45,8 @@ check that has never rejected anything is visibly untested.
   `piece_checker_dissonance.py` (unprepared strong-beat dissonance),
   `piece_checker_struck_second.py` (a 2nd struck in two voices at once that neither resolves by step -- an ERROR,
   hard at the weave's gate; Bach 0 in the inventions and sinfonias),
+  `piece_checker_parallel_seconds.py` (two voices moving together a second or seventh apart into another -- a
+  WARNING, a cost; Bach median 0 per 100 notes in the four-voice WTC fugues, toccata.md S6cc),
   `piece_checker_exposed_seconds.py`, `piece_checker_crossing.py` (persistent voice crossing),
   `piece_checker_chromatic.py` (chromatic warrant and cross-relations),
   `piece_checker_geometry.py` (range and physical leaps),
