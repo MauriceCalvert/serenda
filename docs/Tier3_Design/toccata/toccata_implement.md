@@ -2161,6 +2161,12 @@ decided by the hands' key, outside the lower pair. So the next design has to rea
 seated on one player's hands, which neither attempt touched. The woven consort, the delivered one, stays as S4j left
 it. The default consort's fugue stays refused.
 
+**Where bar 6's seat is made** (read, not built): bar 6 is no exposition step. It is seated line by line by
+`weave_place.seat` -> `home_seat`, whose FIRST preference is an octave that JOINS the part's last pitch (W-6), before
+nearness to home. So wherever the exposition's joint seat leaves a part, the later steps follow it by joining. In
+bar 6 that keeps track 2 a second under the top. Any next design for one player's hands has to cover the join-first
+seat of the steps after the exposition, not the exposition alone.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
