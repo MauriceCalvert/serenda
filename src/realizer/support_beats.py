@@ -59,12 +59,25 @@ class BeatRequest:
 
 def heads(r: BeatRequest) -> list[int]:
     """The runner notes that are heads (module docstring), the first always among them."""
-    if r.beat / r.notes[0][1] >= _BEAT_HEADS_FROM:
-        span: Fraction = r.plan.strikes[0].onset
-        beats: set[Fraction] = {span + j * r.beat for j in range(len(r.notes))}
-        return [i for i, (o, _v) in enumerate(r.notes) if o in beats]
-    starts: set[Fraction] = {s.onset for s in r.plan.strikes}
-    return [i for i, (o, _v) in enumerate(r.notes) if o in starts]
+    return head_indices(plan=r.plan, notes=r.notes, beat=r.beat)
+
+
+def head_indices(*, plan: SupportPlan, notes: tuple[tuple[Fraction, Fraction], ...], beat: Fraction) -> list[int]:
+    """`heads` read from the plan alone, before the runner exists: the inner parts' search reserves room for them
+    (`planner.support_reserve.reserve`, toccata_implement.md S4n.1)."""
+    if beat / notes[0][1] >= _BEAT_HEADS_FROM:
+        span: Fraction = plan.strikes[0].onset
+        beats: set[Fraction] = {span + j * beat for j in range(len(notes))}
+        return [i for i, (o, _v) in enumerate(notes) if o in beats]
+    starts: set[Fraction] = {s.onset for s in plan.strikes}
+    return [i for i, (o, _v) in enumerate(notes) if o in starts]
+
+
+def heads_per_strike(*, plan: SupportPlan, notes: tuple[tuple[Fraction, Fraction], ...], beat: Fraction
+                     ) -> tuple[int, ...]:
+    """How many runner heads fall in each of the plan's strikes."""
+    onsets: list[Fraction] = [notes[i][0] for i in head_indices(plan=plan, notes=notes, beat=beat)]
+    return tuple(sum(1 for o in onsets if s.onset <= o < s.onset + s.duration) for s in plan.strikes)
 
 
 def target(r: BeatRequest, i: int) -> float:

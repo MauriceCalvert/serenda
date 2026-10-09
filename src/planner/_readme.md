@@ -388,6 +388,8 @@ and the woven fugue's variation hooks (S4c):
   the search's second pass (toccata_implement.md S4h, a ...
 - `support_inner_search.py` — The SEARCH that plans a support's inner parts (docs/Tier3_Design/toccata.md S6e.4, S6f):
   depth-first over the strikes' head sets (`planner.support_inner`), RANKED, never refusing on a cost.
+- `support_reserve.py` — What the HANDS reserve for the runner while a support's inner parts are planned: ONE note a
+  strike, at its floor, its room or the triad tone its heads need (docs/Tier3_Design/toccata/toccata_implement.md S4n.1).
 - `entry_pairs.py` — Middle entries in PAIRS, one key at a time (docs/Tier3_Design/toccata/toccata_implement.md S4c
   item 7; keys S3 rule 10: 911 states two entries in each key).
 - `entry_variation.py` — The woven MIDDLE STATEMENTS VARIED (docs/Tier3_Design/toccata/toccata_implement.md S4a, V;

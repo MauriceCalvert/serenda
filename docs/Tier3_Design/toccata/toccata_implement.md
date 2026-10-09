@@ -2008,14 +2008,14 @@ room (alto + 7). A harpsichord hand holds three keys within 12 semitones. The te
 (15), so the right hand must hold tenor, alto, floor and room: four keys, refused. A tenor low enough for the left hand
 (C3 or F#3) has no step walk into strike 3's head (vi: its E3 is the bass's key, the B2 below unreachable in two steps).
 
-**The root: `support_inner_search.reserve` sounds the runner TWICE.** The runner is one line, a note at a time. It
+**The root: `support_reserve.reserve` sounds the runner TWICE.** The runner is one line, a note at a time. It
 needs the hand that plays it to SPAN from what that hand holds up to the top of its run, and one key's worth of the
 hand's count. `reserve` adds both its floor (`runner_gap`, S6f.1) and its room (`runner_room`, toccata.md S6h's third
 cause) as sounding notes, so with the tenor in the right hand the count is four. The room was added for the SPAN (D/1004,
 Am/1008: the right hand held tenor, alto and the floor, nothing above was playable). As a second key, it also refuses
 music the hand plays: the right hand holds A3 and C4 and runs D4-G4 above them, span 10, three keys.
 
-**The fix, at the source** (`planner.support_inner_search.reserve`): the runner reserves ONE note a strike, the higher
+**The fix, at the source** (`planner.support_reserve.reserve`): the runner reserves ONE note a strike, the higher
 of the floor and the room above the alto. Its hand must then span from its lowest held note to the room, so the floor
 (between the alto and the room) is inside that span, and the runner counts once. Nothing else changes: the hands, the
 floor's meaning (no runner note under it) and the room's (a run has room) all stand.
@@ -2068,6 +2068,59 @@ draws a second final for its fugue's close (BWV 1087), with a hit of its own in 
 
 **Delivered** for his ear (`d:\downloads\serenda\`): `capriccio_fugue_G_1006` (new: it refused before) and
 `capriccio_fugue_C_1002_s4l` (its capriccio's b6-9 moved), both with the fugue on the woven consort.
+
+### 4n.1 The one-note reserve left an approach's runner too few heads (the arioso lane's report)
+
+**Measured** (the capriccio-s6t session, then here on its tip `0777865b7`, master plus its arioso commit):
+`capriccio_work` Gm/1005 refuses at the APPROACH (BWV 916/2): "no runner over the inner parts passes the HARD checks"
+(2,606 segments, under budget). It composed before S4n; master alone composes it, its inner search choosing otherwise
+by cost. At the approach's last strike, a whole bar with eight runner notes, the support is G2 | B-flat3, D4. The
+tenor sits in the right hand, so the hands hold the runner only at or below B-flat4 (70). The window is 64-80. That
+band holds two triad tones, G4 and B-flat4. The runner's heads fall on each beat, four in the bar, and each head must
+differ from the head before it and the one before that (`support_beats.candidates`' `(q, back)`). Two tones cannot
+carry three such heads.
+
+**The root.** S4n's one note at alto + room guarantees the runner's SPAN (D4 to A4: the hand reaches it) and counts it
+once. It never guarantees what the runner needs to MOVE: enough distinct heads in that span. Before S4n the second
+reserved key kept the tenor out of the right hand, and so left the run up to D5. That was by accident of the key
+count. It was not a rule.
+
+**The fix, at the source** (`support_reserve.reserve`, its count from `realizer.support_beats.head_indices`):
+the hands reserve, at each strike, ONE runner note at the HIGHEST of the floor (alto + gap), the room (alto + room)
+and the k-th triad tone of the strike's chord at or above the floor, where k = min(the runner's heads in that strike,
+3). The runner's heads are read from the plan before the inner parts (`runner_onsets`, the same `heads` rule the
+runner's search uses). A necessary condition, so exact pruning: a strike whose band holds fewer tones than its heads
+can use has no runner at all.
+
+**Prediction** (on the arioso tip with this change overlaid, and the five at once on master): `capriccio_work`
+Gm/1005 composes on the arioso tip, its approach's tenor back in the left hand (B-flat2, 46). On master: G/1006 still
+composes (its dead strike carries two heads, so the reserve reaches its second tone, A4, and A3 | C4 | A4 spans 12);
+Dm/1000, Gm/1005 and D/1004 byte-identical; C/1002 byte-identical to S4n's or moving only in its opening's inner
+parts; errors 0. **Hard stops:** a refusal, a surprise, a second compose.
+
+**Composed (as predicted):** on the arioso tip `capriccio_work` Gm/1005 composes, errors 0, the approach's tenor on
+B-flat2 (46), the runner 67-75. On master, G/1006, C/1002, Dm/1000 and D/1004 (fugue on the woven consort) are
+byte-identical, so no note moves and Bob has nothing to read. The reserve lives in `planner.support_reserve` (split
+from `support_inner_search` at M008).
+
+## 4o. The exposition's joint seat reads one player's hands: built, NOT landed (2026-10-09)
+
+**Measured.** Since S4j (`e52104ce1`), `capriccio_fugue` C/1002 refuses in its fugue on the DEFAULT consort
+(`harpsichord4_hands`, one player, `keyboard_4_hands`): "no subject in the frame's pool admits its own plan for seed
+2011". The woven consort (four players), the one S4j screened and the one delivered, composes. Bisected: it composes at
+`e22439c9e` and refuses from `e52104ce1` on. The weave's veto, tallied: every hit is the HANDS (`reach`). Unholdable
+blocks went from 26 % to 52 % until no subject survived. `weave_expo_seat.joint_seats` spreads a step toward Bach's
+median 16 semitones, ranking crossings and unisons, and never reads one player's two hands.
+
+**Built:** `joint_seats` ranked first the step's moments the hand-spanned body cannot hold (`reach_faults`), as the
+close's seat does. **Composed as predicted:** C/1002 on the default consort composed, errors 0, its capriccio
+byte-identical. Both woven pieces and Dm/1000 on the default consort were byte-identical. **Bob** (blind, the new
+fugue): two BLOCKERs. Bar 9, the lower pair fused in one octave, is inherited: its notes are the pre-S4j fugue's. Bar 6
+is NEW. The hands' rank pulls track 2 up to E5-F5 under the top's G5-F5, and their contrary neighbour figures strike
+unprepared seconds. A BLOCKER in the bars a change moves ends it, so the change is not landed and its branch is
+deleted. **What it shows:** four parts at Bach's width do not fit one player's two hands, and squeezed into them they
+collide. The one-player default consort and S4j's spread pull against each other. Which one yields is a design
+question, not a rank: the woven consort, the delivered one, is unaffected.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 

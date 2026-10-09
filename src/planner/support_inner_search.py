@@ -19,6 +19,7 @@ from fractions import Fraction
 from common.domain_support import InnerLine
 from planner.support_inner import BRANCH, BUDGET, InnerRequest, head_cost, walk
 from planner.support_inner_rank import ranked
+from planner.support_reserve import reserve
 from realizer.support_cost import support_cost
 
 _ABOVE_ALL: int = 127           # the lone inner part walks under nothing but the runner's window
@@ -53,15 +54,6 @@ def lines_of(r: InnerRequest, heads: list[tuple[int, ...]], skip: bool = False) 
                 line.append((s.onset, s.duration, h[i]))
         lines[part] = line
     return lines, price
-
-
-def reserve(r: InnerRequest, heads: list[tuple[int, ...]]) -> Line:
-    """What the hands must hold with the support at each strike, for the runner above it: ONE note, the runner sounding
-    one at a time (toccata_implement.md S4n), at the higher of its floor (the alto + `runner_gap`, S6f.1) and, where the
-    request names it, its ROOM (the row's median gap, toccata.md S6h.3) -- so its hand spans from what it holds to the
-    top of a run (the floor lies inside that span) and counts the runner once, never twice."""
-    top: int = max(r.runner_gap, r.runner_room)
-    return [(s.onset, s.duration, max(hh) + top) for s, hh in zip(r.strikes, heads)] if top else []
 
 
 def with_context(r: InnerRequest, lines: dict[int, Line]) -> dict[int, Line]:

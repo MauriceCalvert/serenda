@@ -1910,7 +1910,7 @@ whatever its kind, over the lowest bass any span sounded.
    failing the hands' reach. The inner search reserved the runner's lowest note only. With a low bass, the right hand
    then held the tenor, the alto and that one note, and nothing above it was playable. *Fix:* every support span's
    hands reserve the runner's ROOM as well, the drawn row's MEDIAN gap above the alto (`InnerRequest.runner_room`,
-   `planner.support_inner_search.reserve`; since toccata_implement.md S4n the runner's ONE reserved note, never a second
+   `planner.support_reserve.reserve`; since toccata_implement.md S4n the runner's ONE reserved note, never a second
    key beside its floor): Bach's usual place for his runner over the support. The cause recurred on
    two seeds and two span kinds, so it is fixed for all.
 

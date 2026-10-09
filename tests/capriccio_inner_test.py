@@ -16,7 +16,7 @@ from common.formation_load import load_formation
 from common.section_parts import section_parts
 from common.testing.dto_builders import a_instrument, a_slot
 from planner.support_inner import InnerRequest, head_cost, walk
-from planner.support_inner_search import reserve
+from planner.support_reserve import reserve
 from playability.playability_body_reach import body_reach
 from playability.playability_hand_reach import ReachBody
 from realizer.support_cost import support_cost
@@ -103,6 +103,19 @@ def check_the_runner_is_reserved_as_one_note_at_its_room() -> None:
         is None, "the floor and the room as two keys: four in the right hand"
     assert support_cost(support, body=_BODY, metre=(4, 4), held_with=reserve(replace(r, runner_room=12), [(60, 57)])) \
         is None, "a room past the hand's span"
+
+
+def check_the_runner_reserve_reaches_the_tones_its_heads_need() -> None:
+    """toccata_implement.md S4n.1 (Gm/1005's approach): a runner head differs from the two before it, so a strike of
+    h heads needs min(h, 3) triad tones above the floor. Over D F# A with the alto on D4 (floor F4): one head needs
+    F#4, so the room (A4) stands; four need D5. REJECT: tenor B-flat3 in the right hand under four heads -- B-flat3 to
+    D5 is past the span -- where one head lets it pass."""
+    r = replace(_request(_I, _I), runner_room=7, runner_heads=(1, 4))
+    assert reserve(r, [(62, 58), (62, 58)]) == [(Fraction(0), _W, 69), (_W, _W, 74)]
+    support = _lines([(Fraction(0), _W, 43)], [(Fraction(0), _W, 62)], [(Fraction(0), _W, 58)])
+    one, four = (reserve(replace(r, runner_heads=(h,)), [(62, 58)]) for h in (1, 4))
+    assert support_cost(support, body=_BODY, metre=(4, 4), held_with=one) is not None
+    assert support_cost(support, body=_BODY, metre=(4, 4), held_with=four) is None, "two tones cannot carry four heads"
 
 
 def check_a_complete_triad_in_order_costs_nothing() -> None:
