@@ -2118,9 +2118,48 @@ byte-identical. Both woven pieces and Dm/1000 on the default consort were byte-i
 fugue): two BLOCKERs. Bar 9, the lower pair fused in one octave, is inherited: its notes are the pre-S4j fugue's. Bar 6
 is NEW. The hands' rank pulls track 2 up to E5-F5 under the top's G5-F5, and their contrary neighbour figures strike
 unprepared seconds. A BLOCKER in the bars a change moves ends it, so the change is not landed and its branch is
-deleted. **What it shows:** four parts at Bach's width do not fit one player's two hands, and squeezed into them they
-collide. The one-player default consort and S4j's spread pull against each other. Which one yields is a design
-question, not a rank: the woven consort, the delivered one, is unaffected.
+deleted.
+
+**Re-analysed (the first reading above was wrong).** "Four parts at Bach's width do not fit two hands" contradicts lane
+C's measurement: one player plays Bach's nineteen four-voice WTC fugues at an octave per hand at 99 % of moments, at
+the width S4j copies. So the refusal is no wall. The vetoed moments, profiled (the hands' faults on master's refusing
+compose, against the same before S4j):
+- **After S4j** (1,560 vetoed moments) they are ONE shape. The bass lies 15-22 semitones under the tenor (four-note
+  gaps bottom-up: 17-8-6, 16-5-9, 18-9-9, 16-12-7, 21-12-7, ...), too far for the left hand to take both. The tenor,
+  alto and top then span 13-24 in the right hand. Outer spans 24-42.
+- **Before S4j** the vetoed moments (11,451 of them, a quarter of the blocks) have no common shape. Outer spans run 18-54
+  and no gap pattern recurs more than four times.
+
+**The cause:** the joint seat places the TENOR's line in its octave nearest the tenor's home, and the bass's nearest
+the bass's. On the one-player body the two homes lie further apart than a hand. Bach's one-player texture keeps the
+tenor within the left hand's reach of the bass, or the upper three within the right hand's. S4o's hands rank removed
+the unholdable moments the cheapest way it could see, the inner part lifted an octave under the top. That made Bob's
+bar-6 seconds, the follow-on fault that says the design was wrong (way_of_working, Hard stops). The design question
+it left: on a one-player formation, which part the joint seat moves to keep the hands together.
+
+**Bach's answer, measured** (canonical.db, the 19 four-voice WTC fugues, parts ordered by mean register, 3,731
+moments with all four sounding): the tenor lies a median 7 semitones above the bass, 15 at p90, and more than a hand
+(12) above it at only 13 % of moments. At those moments the upper three close within an octave 91 % of the time
+(median span 9). His one player keeps the LOWER PAIR in the left hand. He seldom lifts an inner part against the top
+to make room. Ours after S4j have both at once: the tenor 15-22 over the bass and the upper three 13-24.
+
+**Second attempt, from the measurement:** on a hand-spanned body the joint seat ranks (1) the moments the hands cannot
+hold, (2) the moments whose two lowest sounding parts lie more than a hand apart (`apart`, Bach's 13 %), and only then
+crossings, unisons, joins and distance. Both are ranks, never vetoes, and both are zero where no body states a span.
+**Prediction** (four at once against master): C/1002 on the default consort composes, errors 0, its capriccio
+byte-identical, its exposition's tenor seated within a hand of the bass. Bob names no BLOCKER in the bars that moved,
+and bar 6's seconds are gone, since the inner part no longer lifts under the top. Bar 9's fusion is inherited. Dm/1000
+on the default consort may move in its exposition. Both woven pieces are byte-identical. **Hard stops:** a refusal, a
+woven piece moving, a new BLOCKER in moved bars (this line then ends: recorded, not re-attempted).
+
+**Composed: the hard stop fired.** C/1002 on the default consort composed, errors 0, its capriccio byte-identical,
+and both woven pieces byte-identical. But bar 6 is the SAME as the first attempt's: track 2 E5-F5-E5 under the top's
+G5-F5-G5. The second key never reaches that seat, so Bob's BLOCKER stands. Dm/1000 on the default consort moved almost
+everywhere in its fugue, unread. Reverted; this line ends here. **What is now known:** the refusal is the joint seat
+leaving one player's hands apart, and Bach's layout (the lower pair in the left hand) is measured. Bar 6's seat is
+decided by the hands' key, outside the lower pair. So the next design has to read how a step after the exposition is
+seated on one player's hands, which neither attempt touched. The woven consort, the delivered one, stays as S4j left
+it. The default consort's fugue stays refused.
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
