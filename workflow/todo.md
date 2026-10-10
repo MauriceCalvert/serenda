@@ -868,6 +868,10 @@ ear-gated one that is already owed.
 
 ## A Bob BLOCKER on capriccio_fugue Dm/1000 handed to the lane that owns it (2026-10-09)
 
+**Status 2026-10-10:** b22 is FIXED (toccata_implement.md S4q, `113318c40`: SPLIT ornaments one outer line). **b23
+remains** -- the top's half bar ends on E6 held over F and no step resolves it: the TOP cause class of S4k (54 of 109
+held half bars; the cells fixed before the head search), which S4k records as a wall. It is that lane's.
+
 Recorded in `docs/Tier3_Design/toccata/toccata_implement.md` S4l ("The remaining BLOCKERs, weighed"). It lies in bars
 the operator auditioned and approved ("both approved", `capriccio_fugue_Dm_1000_chordal`), so it is not owed against
 his ear; it is a cause its lane may want. Compose: `tools\capriccio_fugue.py --home-key Dm --seed 1000
