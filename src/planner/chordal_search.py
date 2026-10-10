@@ -10,7 +10,9 @@ then by least motion and the homes (the top's arch). A choice the hands cannot h
 one unit each. HARD, the only refusals: a moment the hands cannot hold, an ERROR kind, and a `literal_repeat` (the
 checker's own loop reader).
 
-A dead end unwinds at most `UNWIND` strikes (`_search`), and a strike no choice can pass falls back to its struck chord held
+A dead end unwinds at most `UNWIND` strikes (`_search`); where that finds no way on, the search runs again unwinding
+one strike deeper, to `UNWIND_DEEPEST` (toccata.md S6ll: the held chord is the last-ranked choice, S4k.2, and C/1000's
+dead end under S6kk lay four strikes back). Only then does a strike no choice can pass fall back to its struck chord held
 (`plan_chordal`), traced. There is NO budget and NO greedy completion (the operator, 2026-10-08: *"greedy is a
 fallback, which is illegal ... remove greedy completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes
 to reach a dead end two cuts had made: S4f.2).
@@ -31,6 +33,7 @@ from realizer.support_cost import as_notes, support_cost
 
 BRANCH: int = 6                 # choices priced at each strike
 UNWIND: int = 3                 # strikes a dead end unwinds, at most (BRANCH ** 3 paths: seconds, S4f.2)
+UNWIND_DEEPEST: int = 5         # how deep a dead end is searched again before its half bar gives way (S6ll)
 
 
 def _price(r: ChordalRequest, lines: dict[int, Notes], *, since: Fraction) -> int | None:
@@ -90,9 +93,9 @@ def _priced(r: ChordalRequest, *, k: int, steps: list[Step], tried: list[int]) -
     return sorted(priced, key=lambda t: (t[0], t[1]))
 
 
-def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int]:
+def _search(r: ChordalRequest, *, tried: list[int], unwind: int = UNWIND) -> tuple[list[Step] | None, int]:
     """The ranked depth-first search (module docstring): the steps found (None where none) and the DEAD strike (the
-    last where no choice passed). A dead end unwinds at most `UNWIND` strikes: those before it try their other choices,
+    last where no choice passed). A dead end unwinds at most *unwind* strikes: those before it try their other choices,
     and where none reaches past it the search ends there (S4f.2: unwound through every strike before it, Gm/1005's cost
     20,000 choices and 11 minutes, then finished greedily; one strike was too shallow for C/1000, whose top's register two
     strikes back decided a resolution). *tried* counts the choices priced, traced."""
@@ -107,7 +110,7 @@ def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, 
             dead[0] = k
         for _cost, _rank, step in choices:
             found = search(steps + [step])
-            if found is not None or dead[0] > k + UNWIND:
+            if found is not None or dead[0] > k + unwind:
                 return found
         return None
 
@@ -131,6 +134,10 @@ def plan_chordal(r: ChordalRequest) -> ChordalPlan:
             r = give_way(r, k, held=held, yielded=yielded)
     for _attempt in range(len(r.strikes) * (1 + max(len(role.alternates) for role in r.roles)) + 1):
         found, dead = _search(r, tried=tried)
+        for deeper in range(UNWIND + 1, UNWIND_DEEPEST + 1):
+            if found is not None:
+                break
+            found, dead = _search(r, tried=tried, unwind=deeper)
         if found is not None:
             return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)),
                            yielded=tuple(sorted(set(yielded))))
