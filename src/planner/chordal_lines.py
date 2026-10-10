@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from planner.chordal_figure import Notes
+from planner.chordal_figure import Notes, dissonant
 from planner.chordal_heads import TOP, ChordalRequest, Step
 
 
@@ -56,9 +56,13 @@ def _holds_over(r: ChordalRequest, line: Notes, notes: Notes, *, k: int, i: int)
     """Whether inner part *i* HOLDS its note over strike *k* rather than strike it again (toccata.md S6x): in the
     arioso (from `vary_from`), at a strike inside the bar (the half bar's second, never across a bar line or a span's
     seam), where the part's first note there is the pitch it sounds up to the strike. Bach's ariosos strike 2.6-3.2 parts
-    at a half bar's start, ours struck every part every time (3.8-4.0): an inner part re-struck its common tone."""
+    at a half bar's start, ours struck every part every time (3.8-4.0): an inner part re-struck its common tone. The TOP
+    too where it does not carry the half bar (its cell's top line empty: its head alone) and its note is no dissonance
+    over the slot it sounded in: Bob on Cm/1210, *"the top line ... pecks at repeated C5 and Eb5"* (S6ii)."""
     s = r.strikes[k]
-    return (i != TOP and r.vary_from is not None and s.onset >= r.vary_from and s.onset % r.bar != 0
+    top_free: bool = (not r.roles[k].cell.top.onsets and bool(line)
+                      and not dissonant(pitch=line[-1][2], slot=r.slots[k - 1]))
+    return ((i != TOP or top_free) and r.vary_from is not None and s.onset >= r.vary_from and s.onset % r.bar != 0
             and s.onset not in r.seams and bool(line) and bool(notes) and line[-1][2] == notes[0][2]
             and line[-1][0] + line[-1][1] == s.onset and notes[0][0] == s.onset)
 

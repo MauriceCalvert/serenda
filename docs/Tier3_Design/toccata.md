@@ -5863,6 +5863,69 @@ twelve compose, errors 0.
 - The arch generalises on most fresh seeds, not all. Two of the three low ones are minor, like Dm/1002 (S6dd.2): a
   candidate for a listener's read, not acted on without one.
 
+## 6ii. The top holds its head over a strike it does not carry (2026-10-10)
+
+**The listener's words** (Bob, blind, on master `2d9a7404c`):
+- Cm/1210, his first fault: *"the top line ... pecks at repeated C5 and Eb5 inside a minor third for six bars"*, with
+  *"restrikes in bars 27, 30 and 32"*.
+- Am/1206: *"the lead keeps returning to A5 (A5 A5 | A5 G5 A5 A5)"*.
+- Gm/1005 and C/1000 before S6dd: the static top (S6dd).
+
+**The cause, read at the bars:**
+- Cm/1210 b27-32 follows its arch (the tail, 75 down to 72: S6dd works there). But the TOP carries the sigh in one bar
+  of the six; bass and inner stretches carry the rest.
+- In those stretches the top's cell line is empty and it sounds its head alone. A head on the same pitch as the one
+  before is STRUCK AGAIN at every half bar (C5 C5 C5).
+- S6x ties an inner part's common tone over a strike inside the bar (`chordal_lines._holds_over`), but the top is
+  excluded.
+- S6x's own ruler on Cm/1210's arioso: parts struck on beat 1 3.69 and on beat 3 3.44, against Bach's 2.44-2.62 on
+  beat 1 and about 2.6 on beat 3 (910/1, 913/1, 916/2).
+
+**The rule** (`chordal_lines._holds_over`): the top too holds its note over a strike inside the bar where its notes
+there are its head ALONE (it does not carry the half bar) on the pitch it sounds up to the strike. S6x's other
+conditions are unchanged: in the arioso, never across a bar line or a span's seam.
+
+**Prediction** (the four E012 seeds and Am/1206 and Cm/1210, at once, against master `2d9a7404c`'s composes):
+- The top's same-pitch re-strikes at the half bar's second strike are gone, and parts struck on beat 3 fall on every
+  seed. Beat 1 is unchanged by construction.
+- The arioso moves on every seed. The search prices the tied line (`build_lines`), so its choices after a tie may
+  change. Everything before the arioso is byte-identical.
+- Errors 0; no half bars held; the bass identical; the top's block spread kept within its S6dd values +/-1.
+- **Hard stops:** a refusal; a surprise; a held half bar; a new BLOCKER in Bob's blind read of Cm/1210.
+
+**The critique (one round), and what it changed:**
+1. "Its head alone" is read off the cell (`not r.roles[k].cell.top.onsets`), not the note count. A one-note top line
+   at onset 0 is the head plus a step, not the head.
+2. `moves`'s unit on a top head equal to its last pitch is KEPT (S6i.5's stammer charge): it is what keeps the top
+   off a static line. So the heads rank as before, and only the tied notes move.
+3. The tie is refused where the note is a dissonance over the slot it sounded in: it would hold a dissonance in an
+   outer voice.
+4. Am/1206's repeats mostly cross the bar line, so it is predicted unchanged.
+
+### 6ii.1 Composed (`output\s6ii\after` against `before`)
+
+| seed | notes moved | parts struck on beat 3, before / after |
+|---|---|---|
+| C/1000 | 6 (b10-22) | 3.56 / 3.44 |
+| Dm/1002 | 0 | 3.50 / 3.50 |
+| D/1010 | 6 (b22-26) | 3.48 / 3.39 |
+| Gm/1005 | 0 | 3.25 / 3.25 |
+| Am/1206 | 0 | 3.75 / 3.75 |
+| Cm/1210 | 9 (b27-32) | 3.44 / 3.25 |
+
+- Errors 0; no half bars held; beat 1 unchanged on all (3.69-3.94).
+- **Cm/1210's top, b27-32:** C5 struck three times in b27 is now two strikes; E-flat5 three times in b30 is two; D5
+  twice in b32 is one whole note. The repeats left come from cells whose lines are detached, not from held heads.
+- Under E011's 2% on every seed, but a listener named the fault, which E011 exempts.
+- **What is left is S6x's wall:** our arioso strikes 3.7-3.9 parts at the bar line against Bach's 2.4-2.6. That is
+  the half-bar strike itself (S4f): Bach's parts enter off the strike. Not a tie's to mend.
+- **Bob, blind, Cm/1210:** no BLOCKER (*"nothing in it is a BLOCKER"*). The pecking at b27-32 is gone from his
+  faults: he now hears *"a half-note top line, with a one-beat turn figure and trills passed between the other three
+  parts ... the only genuine back-and-forth in the piece"*. His first fault is the opening's (b5, a key struck while
+  held).
+- Tests: `capriccio_chordal_test` adds the top that does not carry holding C5 through the bar, struck again where its
+  note is a dissonance or outside the arioso.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

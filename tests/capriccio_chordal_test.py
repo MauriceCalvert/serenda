@@ -532,6 +532,18 @@ def check_an_inner_part_holds_its_common_tone_over_the_bars_second_strike_in_the
         "never across a span's seam (R016)")
 
 
+def check_the_top_not_carrying_holds_its_common_tone_in_the_arioso() -> None:
+    """S6ii, Bob on Cm/1210: "the top line ... pecks at repeated C5 and Eb5". A top with no line of its own (its head
+    alone) holds a consonant common tone over the bar's second strike; a dissonance is struck again, never held."""
+    bare = CellRow(top=_NONE, bass=Line((Fraction(0),), (0,)), inner=_NONE, count=1, works=("W",))
+    r = replace(_req(cells=(bare, bare), slots=(_I, _I2)), vary_from=Fraction(0))
+    held = [Step(heads=(72, 64, 55)), Step(heads=(72, 67, 52))]
+    assert part_line(r, held, i=0) == [(Fraction(0), Fraction(1), 72)], "C5 held through the bar"
+    struck = [Step(heads=(74, 64, 55)), Step(heads=(74, 67, 52))]
+    assert len(part_line(r, struck, i=0)) == 2, "D5 over C E G is a dissonance: struck again"
+    assert len(part_line(replace(r, vary_from=None), held, i=0)) == 2, "outside the arioso: struck again"
+
+
 def check_an_inner_part_carrying_the_idea_must_walk() -> None:
     """S6bb: where an inner part carries the sigh, every choice has a walker; elsewhere walking stays a choice."""
     walking = CellRow(top=_NONE, bass=_NONE, inner=Line((Fraction(0), _E, _Q), (0, -2, -1)), count=1, works=("W",))
