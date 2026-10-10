@@ -13,7 +13,7 @@ from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
 from planner.chordal_bass import plan_bass
 from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
-from planner.chordal_clear import head_clear
+from planner.chordal_clear import head_clear, inner_order
 from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns as _returns, tendency
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, leans, line_notes, playable_top, resolvable, unresolved
@@ -554,6 +554,16 @@ def check_an_inner_part_clears_the_bass_by_more_than_a_step_in_the_arioso() -> N
     assert head_clear(r, k=0, head=53), "F3 over D3: a third, clear"
     assert not head_clear(r, k=1, head=45), "A2 over G2: a second, refused"
     assert head_clear(replace(r, vary_from=None, returns_from=None), k=1, head=45), "outside the body: free"
+
+
+def check_the_inner_parts_keep_their_order_in_the_body() -> None:
+    """S6ss, Bob on D/1010, C/1000, Am/1206 and Dm/1002: the inner parts crossed as "chord-tone pools". In the body the
+    upper inner head lies above the lower's, and a walk never crosses the other inner part's head."""
+    r = replace(_req(cells=(_RUN, _RUN)), returns_from=Fraction(0))   # the inner line rises a third: 0 +4 -3 -2
+    assert inner_order(r, k=0, heads=(72, 64, 55), walker=None), "E4 over G3: in order"
+    assert not inner_order(r, k=0, heads=(72, 55, 64), walker=None), "G3 over E4: crossed"
+    assert not inner_order(r, k=0, heads=(72, 64, 62), walker=2), "the tenor walking up from D4 crosses E4"
+    assert inner_order(replace(r, returns_from=None), k=0, heads=(72, 55, 64), walker=None), "outside the body: free"
 
 
 def check_the_top_not_carrying_holds_its_common_tone_in_the_arioso() -> None:

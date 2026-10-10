@@ -6284,6 +6284,33 @@ the arioso's gate.
   EACH OTHER (b12-14): crossings above the bass, which this rule does not read. His borderline item is the fugue's
   (b64, an F natural), the fugue lane's.
 
+## 6ss. The two inner parts keep their order (2026-10-10; named on four seeds)
+
+**The listener's words:** D/1010, *"tracks 1 and 2 behave like chord-tone pools reassigned bar by bar"*. C/1000,
+*"really one shared stream of figures, not two lines you can follow"*. Am/1206, *"middle parts lurch and cross"*.
+Dm/1002, *"track 2 rises above track 1"*.
+
+**The cause:** the inner parts' order is only priced (`crossed`, a unit a pair out of order), and in the body a
+crossing won wherever another unit cost more. S6oo-S6rr showed that a rule at the source moves what a weight cannot.
+
+**The rule** (`planner.chordal_clear.inner_order`, read in `chordal_suspend.head_sets`; the body of the arioso idioms,
+`returns_from`): the upper inner part's head lies above the lower's, and a walk never crosses the other inner part's
+head (the upper's walk stays above the lower's head, the lower's under the upper's).
+
+**Composed** (every compose under a timeout, stdin from /dev/null: the operator's law of 2026-10-10; the six seeds and
+the 27-compose stress screen, branch against master `6ff84dcc6`):
+- The inner parts crossed (the lower sounding above the upper) over the body: on the six seeds Am 30, C 45, Cm 17,
+  D 58, Dm 10, Gm 14, all to 0. Over all 33 composes, 722 -> 116.
+- No failure. Four held lists differ, all four in the branch's favour: master holds a late strike on
+  a_Dm/1108 (32), a_F/1102 (32), f_Em/1207 (48) and f_G/1201 (46), and the branch holds none.
+- Tests: `capriccio_chordal_test` adds `inner_order` (E4 over G3 in order, G3 over E4 crossed, a tenor walk up through
+  the alto's head crossed, outside the body free).
+- **Bob, blind:**
+  - **C/1000:** no BLOCKER. The middle parts *"sit close at times ... but alternating rhythm keeps them distinct, so
+    they don't fuse"*. The one inner crossing he names is b7, the opening's, outside this rule.
+  - **D/1010:** in the capriccio *"the voices keep their order except at bars 9 and 17"*, the top dipping under the
+    inner parts. The pools are gone. His one BLOCKER is the fugue's b64 F natural, unchanged and the fugue lane's.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
