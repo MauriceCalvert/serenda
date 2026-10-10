@@ -113,6 +113,12 @@ class ChordalRequest:
                 and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k))
                 and (self.vary_from is None or self.strikes[k].onset < self.vary_from or self._clear(notes)))
 
+    def head_clear(self, *, k: int, head: int) -> bool:
+        """Whether an inner part HOLDING *head* over strike *k* clears the bass line under it by more than a whole step,
+        in the arioso (S6oo: Gm/1005 b25, a held A2 over the bass's passing G2); elsewhere always."""
+        s = self.strikes[k]
+        return self.vary_from is None or s.onset < self.vary_from or self._clear([(s.onset, s.duration, head)])
+
     def _clear(self, notes: Notes) -> bool:
         """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with
         it."""
