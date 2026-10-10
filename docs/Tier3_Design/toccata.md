@@ -5958,6 +5958,36 @@ hit stays a cost, as S6l.16 left it (Bob: a FLAW). The fugue lane reports the sa
 support's searches to move a held part off the key (re-voice the holder), not only to refuse the striker: a design
 of its own, and the operator's to order.
 
+## 6kk. The walker's line priced against its home (2026-10-10; named on three seeds)
+
+**The listener's words** (Bob, blind):
+- C/1000: *"tracks 1 and 2 swap places by leaps ... track 2 leaps A3 to G4, a 7th"* (b10-11, b15-16);
+- Am/1206: *"middle parts lurch and cross ... register leaps"* (b9-10, b21-22);
+- D/1010: *"tracks 1 and 2 behave like chord-tone pools reassigned bar by bar"*.
+
+**The study** (a scratch ruler: leaps of a minor seventh or more per 100 notes of the two inner voices). In Bach's 19
+four-voice WTC fugues the median is 1.42 and the maximum 2.53 (BWV 857). In our ariosos on master `611984cda`: C/1000
+4.20, D/1010 4.23, Dm/1002 1.61, Gm/1005 0.95, Cm/1210 0.97. Two seeds are beyond Bach's most.
+
+**The cause, read at the notes:** every one of C/1000's six leaps comes at a strike, an inner part rising 10-12
+semitones from 50-57 back to 62-67. The walk (the inner sigh at a sixteenth, the accompaniment) FALLS about an octave
+from its head, and the next head returns to the part's drawn home. S6t's record named it: *"the inner parts hold
+heads that the cell lines were never planned around"*. Re-weighting the inner leap's unit is a knob (S6t, Hard
+stops), and is not done.
+
+**The rule** (`planner.chordal_cost_arioso.walk_astray`, the arioso's strikes only): the walker's line at a strike, its
+notes' mean with its head, costs one unit for each major third it lies from the part's drawn home (`r.home`). That is
+S6dd's reading of the top, now for the walker. A falling walk is started higher, so it centres on its home and the
+return is small.
+
+**Prediction** (registered before code; the six seeds at once against master `611984cda`'s composes, then the
+24-seed stress screen):
+- Inner leaps of a seventh or more fall on C/1000 and D/1010 to Bach's band (2.53 or fewer per 100), and stay within
+  it on the others.
+- The crossings under the bass (S6ee's ruler) no more than before; errors 0; no half bars held; no compose refuses on
+  the 24-seed screen.
+- **Hard stops:** a refusal; a surprise; a held half bar; a new BLOCKER in Bob's blind read of C/1000.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
