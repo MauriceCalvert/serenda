@@ -6028,6 +6028,65 @@ strikes shouldn't be a problem?"*):**
 - It would also give the S6ff look-ahead and S6ee's full weight a search that a re-ranking does not strand. Their
   other faults (Dm's approach refusal, the octaves trade) stand on their own.
 
+## 6ll. A dead end searched deeper before its chord is held: NOT LANDED (2026-10-10; S6kk.1's proposal)
+
+**The decision.** S6kk.1 left this to the operator, since `UNWIND` = 3 is his number. Under the standing instruction to
+continue unattended and decide sensibly, it is taken here as an EXTENSION of his ruling, not a change of it:
+- `UNWIND` stays 3 for every search.
+- His question (*"unwinding 2-3 strikes shouldn't be a problem?"*) widened the backtrack so that a held chord stays the
+  last-ranked choice. This goes further only where a chord would otherwise be held.
+- It is one constant to revert (`UNWIND_DEEPEST` = `UNWIND`).
+
+**The rule** (`planner.chordal_search._deeper`, `chordal_give_way.giver` and `yields`):
+- Where a dead end would HOLD a half bar's chord, the search runs again unwinding 4, then 5 strikes, before the chord
+  is held.
+- Where the half bar would pass to another cell of its kind (a yield, a preference's own step), nothing changes.
+
+**First version, refuted:** deeper before EVERY give-way. D/1004 (its drawn idiom) went from 37 s and 1,888 choices to
+about 11 minutes and 57,419 choices, for the same plan (a yield at strike 13): the S4f.2 pathology. Hence the scope.
+
+**Composed:**
+- The six seeds (C/1000, Dm/1002, D/1010, Gm/1005, Am/1206, Cm/1210): five are byte-identical to master. D/1010's fast
+  section moves (b9-12): its yields come at strikes 4 and 9 instead of 5 and 8, and its plan cost falls from 202 to
+  179. This first measure was taken with the first version.
+- The 27-compose stress screen (S6jj's), branch against master: all compose on both; the held half bars are
+  identical (B-flat/1104's strike 4, on both); the most choices priced is 1,437 (master's most 1,888).
+- With S6kk on top (S6kk.2): C/1000's strike 16 is no longer held (1,358 choices).
+
+### 6kk.2 S6kk again, on S6ll's search
+
+**The six seeds:** no half bar held on any. C/1000's inner leaps 4.20 -> 1.48 per 100; Dm/1002's crossings under the
+bass 16 -> 4; Am/1206's 7 -> 0; D/1010 3.45, Gm/1005 0.96, Cm/1210 0.95; errors 0.
+
+**The 24 fresh ariosos** (S6hh's screen seeds; master against branch, over each arioso):
+
+| | master | S6kk |
+|---|---|---|
+| inner leaps of a 7th+ per 100, mean | 2.42 | 2.15 |
+| seeds beyond Bach's most (2.53) | 13 | 11 |
+| attacks under the bass, total | 54 | 44 |
+
+- A modest net gain with spread both ways: A/1105 4.95 -> 1.10 and C/1100 5.36 -> 2.88, but Gm/1209 2.63 -> 4.64,
+  and Cm/1110 gains 8 crossings where it had none.
+
+**Bob, blind:**
+- **Dm/1002:** no BLOCKER (*"nothing in it is a mistake a listener would hear; the faults above are tidying"*). The
+  6/4s under the bass are down to one passing spot (b15).
+- **C/1000:** no BLOCKER, but his FIRST fault is the static top: *"the top line idles in half notes around C5-D5 while
+  a semiquaver figure is passed between parts every half bar, so for fifteen bars no one line can be followed"*
+  (b9-23). The ruler agrees: C's top block spread is 1.9 under S6kk, against 3.0 on master.
+
+**Verdict: neither lands.**
+- S6kk regresses a fault a listener named and S6dd had cleared on this very seed.
+- S6ll alone moves no note on any seed tested (it acts only where a chord would be held, and with S6kk's code
+  removed none is), so by E011 it does not land without a cause it serves. Both are recorded here, and the code is
+  discarded.
+
+**A regression found on the way: S6gg lowered C/1000's arch.** C's top block spread was 6.4 after S6dd.3 and is 3.0
+on master since S6gg (`62fa67d8d`), which moved b12-25 (the tendency cost, and the step-resolving heads it OFFERS the
+top, pull the top toward the tones it resolves to). Bob's S6gg read named it, *"the top line treads water, bars
+19-23"*, a FLAW that S6gg.1 did not record. Open: S6gg's offered heads against S6dd's arch, on C/1000.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
