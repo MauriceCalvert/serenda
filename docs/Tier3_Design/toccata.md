@@ -6211,6 +6211,38 @@ of this work's capriccio since S6cc. His first fault is the fugue's blocks, the 
 notes the top in the A4-D5 band over b15-34 and rocking A-G in b15-16, as minor FLAWs (*"static stretches"*). That is
 the spread's cost, heard, and smaller than the BLOCKER it replaces.
 
+## 6qq. The opening's walk clears the bass (2026-10-10; named on three seeds)
+
+**The listener's words:** the opening's tenor scale runs under the left-hand bass, giving 6/4 chords on the downbeats.
+- C/1000 b4-5 and b7, in every read: *"track 2's falling scale goes under track 3 ... E minor over B at bar 5, G
+  over D at bar 7"*.
+- Am/1206 b5.
+- Cm/1210 b8: *"the arrival on the dominant is therefore heard over D"*.
+
+**The cause:** the support's walking part (`planner.support_inner.walk`, 911's tenor) prices a passing note outside its
+band (*below*..*above*, the bass to the alto) at one unit. Against the other costs, a scale through and under the bass
+won.
+
+**Not S6l.16's wall:** S6l.16 refused a walk striking a key the alto HOLDS. A step-only walk could not pass the alto,
+and the openings refused. This reads the bass, below the walk. A walk that must pass near it leaves its head another
+way, or the search takes other heads; the stress screen shows no refusal.
+
+**The rule** (`support_inner.walk`, `_CLEAR` = 2, every support): a path whose passing notes come within a whole step
+of the strike's bass, or under it, is not taken. This is S6oo's spacing, for the opening's tenor.
+
+**Composed:**
+- The 27-compose stress screen: all 27 compose, branch and master. The inner notes under the bass or within a step of
+  it, in the openings (b4-8), fall 101 -> 2.
+- C/1000 16 -> 0, Am/1206 5 -> 0, Cm/1210 2 -> 0, D/1010 2 -> 0, Dm/1002 1 -> 0. Gm/1005 is byte-identical.
+- **Q1, every set before and after:** 2,070 files byte-identical; only the 75 `_compose_stderr.txt` differ, by their
+  output path. The exits are identical, so no Q1 set's support walked against its bass.
+- Tests: `capriccio_inner_test` adds the walk over a D3 bass (every passing note above E3; F#3 into D3 has no path).
+  The literal-repeat test's fixture moves its bass to G2 so that it tests the repeat alone. The capriccio, toccata,
+  support, inner and prelude suites pass (1,584).
+
+**Bob, blind, C/1000:** no BLOCKER. The opening's crossings, named in every earlier read, are gone. Of b4-8 he says
+*"the best-shaped span in the piece"*, over *"a steady four-part bed"*.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

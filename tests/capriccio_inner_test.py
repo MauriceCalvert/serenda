@@ -145,10 +145,20 @@ def check_the_raised_third_over_v_costs_in_an_inner_part() -> None:
 def check_a_walk_never_restates_its_previous_slot() -> None:
     """The walking part over two slots: refused only where every path restates the slot before (a literal repeat)."""
     r = _request(_I, _I)
-    first = walk(r, k=0, head=57, nxt=57, below=50, above=66, before=())
+    first = walk(r, k=0, head=57, nxt=57, below=43, above=66, before=())
     assert first is not None and len(first[0]) == 8
-    again = walk(r, k=0, head=57, nxt=57, below=50, above=66, before=tuple(p for _o, _d, p in first[0]))
+    again = walk(r, k=0, head=57, nxt=57, below=43, above=66, before=tuple(p for _o, _d, p in first[0]))
     assert again is not None and again[0] != first[0]
+
+
+def check_a_walk_passes_no_note_within_a_step_of_the_bass() -> None:
+    """S6qq, Bob on C/1000 b4-7, Am/1206 b5, Cm/1210 b8: the tenor's scale ran under the bass (6/4 chords on the
+    downbeats). Over a D3 bass every passing note lies above E3; a walk that must pass E3 to reach its next head has
+    no path."""
+    r = _request(_I, _I)
+    clear = walk(r, k=0, head=57, nxt=54, below=50, above=66, before=())
+    assert clear is not None and all(p > 52 for _o, _d, p in clear[0][1:]), "A3 into F#3: every passing note over E3"
+    assert walk(r, k=0, head=54, nxt=50, below=50, above=66, before=()) is None, "F#3 into D3 must pass E3: refused"
 
 
 def check_an_inner_line_refuses_overlapping_notes() -> None:
