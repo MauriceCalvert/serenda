@@ -879,6 +879,11 @@ runner (`realizer.support_beats.candidates`, its first head the triad tone in it
 `SupportPlan.lead_from`) takes B-flat5, D6 evidently outside its window, so E6 leaves by a tritone. The fix: the
 runner's first head resolves the body's last dissonance by step (S6i.5's hard rule, across the seam), or the body's last
 strike refuses a dissonance whose resolution the approach's window cannot sound.
+**A wall, measured (2026-10-10):** the runner's window is Bach's mined bound -- 2-18 semitones over its support
+(`SupportPlan.window`, S6c.4: 58/58 attacks) -- and over the approach's held inner parts D6 lies above it, so the runner
+cannot resolve E6 without leaving a measured Bach rule; and the body is planned BEFORE the approach's support exists, so
+its last strike cannot know which resolutions the approach will reach. Either fix needs the planning ORDER changed (the
+body's last strike and the approach planned together): S4k's class of wall, the capriccio lane's design.
 
 Recorded in `docs/Tier3_Design/toccata/toccata_implement.md` S4l ("The remaining BLOCKERs, weighed"). It lies in bars
 the operator auditioned and approved ("both approved", `capriccio_fugue_Dm_1000_chordal`), so it is not owed against
