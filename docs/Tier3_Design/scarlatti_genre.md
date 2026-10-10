@@ -565,6 +565,18 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    tag at 65-66 (G3c). Delivered to `d:\downloads\serenda\scarlatti_g3d\` for his ear. **Known shortfalls, G3d.2's:**
    no LH triads; Dm/4's LH density (88 struck against 36 predicted) and its 12 both-hands onsets.
    *Status:* BUILT and AUDIBLE; G3d.2 next.
+
+   *G3d.2a (2026-10-10), the left hand's triads by bass role and its passage cap* (`scarlatti_grips/design_g3d2.md`
+   S2-S3; rulings G-1, G-2). The LH TARGET is drawn from P(shape | bass role, band) over the onset's LEGAL shapes (the
+   band row when the role cell holds under 10 grips), its COST still P(shape | band); a gated class chain keeps the
+   previous target's class at that class's chance-corrected persistence, only on a shape holding >= 5% of the new
+   cell; each LH passage is capped at the drawn row's own longest (LH only). **Prediction, registered before the
+   confirming compose** (design S10.1; the four, seeds as G3c/G3d): every LINE row unchanged (342 / 514 / 514 / 428),
+   the warning lists unchanged (12 / 15 / 20 / 13); C/1, G/2, Am/2 keep their LH grip onsets and RH grips; Dm/4's LH
+   passage stops at bar 51 (planned 101 -> 66, struck 88 -> 57; both-hands onsets 12 -> 3), its RH grip at bar 59
+   struck (19 -> 20). LH struck 23 / 33 / 38 / 57; triads 4 / 4 / 8 / 4 = **20 of 151 (13.2%)**, Scarlatti 16.0%;
+   rare shapes 1 (Dm/4 bar 30, a fifth over a root below 48); class kept 53 / 105 (50%); rows moved 2.4 / 0.9 / 2.3 /
+   7.1%. `L1 Grips` LH carries `longest <n> (capped <k>x)`, Dm/4 capped once.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled
