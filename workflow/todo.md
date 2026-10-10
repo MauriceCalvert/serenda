@@ -871,6 +871,14 @@ ear-gated one that is already owed.
 **Status 2026-10-10:** b22 is FIXED (toccata_implement.md S4q, `113318c40`: SPLIT ornaments one outer line). **b23
 remains** -- the top's half bar ends on E6 held over F and no step resolves it: the TOP cause class of S4k (54 of 109
 held half bars; the cells fixed before the head search), which S4k records as a wall. It is that lane's.
+**Narrowed (2026-10-10): it is a SEAM, not inside the body.** b23 is the chordal body's LAST strike; the approach
+starts b24. At the last strike `chordal_heads.ChordalRequest.after(k)` is the approach's first slot, and
+`chordal_figure.resolvable` passes E6 because a step resolution (D, in the approach's G minor) EXISTS -- inside the body
+`chordal_suspend._resolves` then holds the next head to that step, but across the seam nothing does: the approach's
+runner (`realizer.support_beats.candidates`, its first head the triad tone in its WINDOW nearest the arch from
+`SupportPlan.lead_from`) takes B-flat5, D6 evidently outside its window, so E6 leaves by a tritone. The fix: the
+runner's first head resolves the body's last dissonance by step (S6i.5's hard rule, across the seam), or the body's last
+strike refuses a dissonance whose resolution the approach's window cannot sound.
 
 Recorded in `docs/Tier3_Design/toccata/toccata_implement.md` S4l ("The remaining BLOCKERs, weighed"). It lies in bars
 the operator auditioned and approved ("both approved", `capriccio_fugue_Dm_1000_chordal`), so it is not owed against
