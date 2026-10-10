@@ -10,10 +10,12 @@ then by least motion and the homes (the top's arch). A choice the hands cannot h
 one unit each. HARD, the only refusals: a moment the hands cannot hold, an ERROR kind, and a `literal_repeat` (the
 checker's own loop reader).
 
-A dead end unwinds at most `UNWIND` strikes (`_search`), and a strike no choice can pass falls back to its struck chord held
-(`plan_chordal`), traced. There is NO budget and NO greedy completion (the operator, 2026-10-08: *"greedy is a
-fallback, which is illegal ... remove greedy completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes
-to reach a dead end two cuts had made: S4f.2).
+A dead end unwinds at most `UNWIND` strikes (`_search`); where that finds no way on and the half bar would be HELD
+(not passed to another cell), the search runs again unwinding one strike deeper, to `UNWIND_DEEPEST` (toccata.md S6ll:
+the held chord is the last-ranked choice, S4k.2, and C/1000's dead end under S6kk lay four strikes back). Only then
+does a strike no choice can pass fall back to its struck chord held (`plan_chordal`), traced. There is NO budget and
+NO greedy completion (the operator, 2026-10-08: *"greedy is a fallback, which is illegal ... remove greedy
+completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes to reach a dead end two cuts had made: S4f.2).
 """
 from __future__ import annotations
 
@@ -24,13 +26,14 @@ from common.domain_chordal import ChordalPlan, Suspension
 from planner.chordal_cost import head_cost
 from planner.chordal_heads import TOP, ChordalRequest, Step
 from planner.chordal_suspend import head_sets
-from planner.chordal_give_way import give_way
+from planner.chordal_give_way import give_way, giver, yields
 from planner.chordal_lines import Notes, build_lines, held_from
 from playability.playability_body_reach import body_can_hold
 from realizer.support_cost import as_notes, support_cost
 
 BRANCH: int = 6                 # choices priced at each strike
 UNWIND: int = 3                 # strikes a dead end unwinds, at most (BRANCH ** 3 paths: seconds, S4f.2)
+UNWIND_DEEPEST: int = 5         # how deep a dead end is searched again before its half bar gives way (S6ll)
 
 
 def _price(r: ChordalRequest, lines: dict[int, Notes], *, since: Fraction) -> int | None:
@@ -90,9 +93,9 @@ def _priced(r: ChordalRequest, *, k: int, steps: list[Step], tried: list[int]) -
     return sorted(priced, key=lambda t: (t[0], t[1]))
 
 
-def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, int]:
+def _search(r: ChordalRequest, *, tried: list[int], unwind: int = UNWIND) -> tuple[list[Step] | None, int]:
     """The ranked depth-first search (module docstring): the steps found (None where none) and the DEAD strike (the
-    last where no choice passed). A dead end unwinds at most `UNWIND` strikes: those before it try their other choices,
+    last where no choice passed). A dead end unwinds at most *unwind* strikes: those before it try their other choices,
     and where none reaches past it the search ends there (S4f.2: unwound through every strike before it, Gm/1005's cost
     20,000 choices and 11 minutes, then finished greedily; one strike was too shallow for C/1000, whose top's register two
     strikes back decided a resolution). *tried* counts the choices priced, traced."""
@@ -107,11 +110,21 @@ def _search(r: ChordalRequest, *, tried: list[int]) -> tuple[list[Step] | None, 
             dead[0] = k
         for _cost, _rank, step in choices:
             found = search(steps + [step])
-            if found is not None or dead[0] > k + UNWIND:
+            if found is not None or dead[0] > k + unwind:
                 return found
         return None
 
     return search([]), dead[0]
+
+
+def _deeper(r: ChordalRequest, *, tried: list[int], dead: int) -> tuple[list[Step] | None, int]:
+    """Before a half bar's chord is held, the search again, unwinding one strike deeper each time up to
+    `UNWIND_DEEPEST` (S6ll: C/1000's dead end under S6kk lay four strikes back)."""
+    for unwind in range(UNWIND + 1, UNWIND_DEEPEST + 1):
+        found, dead = _search(r, tried=tried, unwind=unwind)
+        if found is not None:
+            return found, dead
+    return None, dead
 
 
 def plan_chordal(r: ChordalRequest) -> ChordalPlan:
@@ -131,11 +144,13 @@ def plan_chordal(r: ChordalRequest) -> ChordalPlan:
             r = give_way(r, k, held=held, yielded=yielded)
     for _attempt in range(len(r.strikes) * (1 + max(len(role.alternates) for role in r.roles)) + 1):
         found, dead = _search(r, tried=tried)
+        if found is None and not yields(r, dead):
+            found, dead = _deeper(r, tried=tried, dead=dead)
         if found is not None:
             return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)),
                            yielded=tuple(sorted(set(yielded))))
         # The dead strike, or -- where it is held already -- the nearest earlier half bar still playing its cell.
-        k: int = next((j for j in range(dead, -1, -1) if r.roles[j].kind != "held"), -1)
+        k: int = giver(r, dead)
         assert k >= 0, (
             f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) at "
             f"strike {dead + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
