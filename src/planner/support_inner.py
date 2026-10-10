@@ -110,6 +110,9 @@ def head_cost(r: InnerRequest, *, k: int, h: tuple[int, ...], prev: tuple[int, .
     return off + missing + crossed + leaps
 
 
+_CLEAR: int = 2                 # S6qq: a walk's passing note clears the bass by more than a whole step
+
+
 def walk(r: InnerRequest, *, k: int, head: int, nxt: int | None, below: int, above: int,
          before: tuple[int, ...], skip: bool = False) -> tuple[Walk, int] | None:
     """The walking part's notes over strike *k* and their cost: one every inner value from *head* into *nxt*
@@ -132,6 +135,8 @@ def walk(r: InnerRequest, *, k: int, head: int, nxt: int | None, below: int, abo
         if not skips and any(abs(b - a) != 1 for a, b in zip(path, path[1:])):
             continue                            # a skip off the chord lands a non-chord tone on a beat (S6f.2)
         pitches: tuple[int, ...] = tuple(sounding(pos=q, pm=pm, slot=slot) for q in path[:-1])
+        if any(p <= below + _CLEAR for p in pitches[1:]):
+            continue                            # a passing note within a step of the bass, or under it (S6qq)
         price: int = skips + sum(1 for q in path[1:-1] if sounding(pos=q, pm=pm, slot=slot) != pm(q)) + sum(
             1 for p in pitches[1:] if not below < p < above)
         if pitches != before and (best is None or (skips, price) < best[:2]):
