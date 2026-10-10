@@ -24,12 +24,12 @@ corpus:
     schema: canonical
     db_label: canonical.db
     derivations:
-    - decorate@2.0.0@2026-09-29T22:20:21
-    - inputs@1.1.0@2026-09-29T22:20:21
-    - load@2.0.0@2026-09-29T22:20:21
-    - pin@2.0.0@2026-09-29T22:20:21
-    - quantise@2.0.0@2026-09-29T22:20:21
-    - select@2.0.0@2026-09-29T22:20:21
+    - decorate@2.1.0@2026-10-08T23:23:47
+    - inputs@1.1.0@2026-10-08T23:23:47
+    - load@2.4.0@2026-10-08T23:23:47
+    - pin@2.2.0@2026-10-08T23:23:47
+    - quantise@2.0.0@2026-10-08T23:23:47
+    - select@2.2.0@2026-10-08T23:23:47
   corelli:
     schema: legacy
     db_label: corelli.db
@@ -8107,17 +8107,17 @@ classes:
       piece''s pedal-against-manual pairs read as `shared` here where the organ trios (two_manual) read the same relation
       as `shared_split`: this class is the one-body baseline.'
     topology: bodies
-    measured: 108
+    measured: 107
     refused: []
     scopes:
       J. S. Bach:
-        movements: 108
-        works: 92
-        bars: 6535
+        movements: 107
+        works: 91
+        bars: 6511
         clears_floor: true
         by_topology:
           shared:
-            pairs: 614
+            pairs: 608
             inversion_share: 0.005
             inversion_share_per_pair:
               p10: 0.0
@@ -8127,7 +8127,7 @@ classes:
             unison_share: 0.006
             crossings:
               count: 419
-              per_10_bars: 0.158
+              per_10_bars: 0.159
               length_beats:
                 p10: 0.25
                 p50: 0.5
@@ -8139,14 +8139,14 @@ classes:
               contrary_share: 0.374
               one_holds_share: 0.026
             fusion:
-              eligible_bars: 21042
+              eligible_bars: 20916
               fused_bar_share: 0.025
               doubled_bar_share: 0.009
-              sustained_spans_per_100_bars: 0.39
+              sustained_spans_per_100_bars: 0.378
               longest_span: 6
         by_topology_per_movement:
           shared:
-            movements: 108
+            movements: 107
             inversion_share:
               p10: 0.0
               p50: 0.002
@@ -8154,14 +8154,14 @@ classes:
             fused_bar_share:
               p10: 0.0
               p50: 0.013
-              p90: 0.058
+              p90: 0.056
         distinct_by_home_gap: {}
         lead:
           caveat: 'lead = the principal part with strictly the most onsets in the bar: onset density only, blind to a subject
             stated in long notes'
-          shared_bar_share: 0.18
+          shared_bar_share: 0.181
           led_bar_share_by_part: null
-          movements_where_every_part_holds_a_tenure: 54 of 108
+          movements_where_every_part_holds_a_tenure: 54 of 107
           turn_bars:
             p10: 1
             p50: 1
@@ -8170,11 +8170,11 @@ classes:
             p10: 2
             p50: 3
             p90: 6
-          handoffs_per_10_bars: 3.971
+          handoffs_per_10_bars: 3.972
           handoff_marks:
-            entry: 0.087
+            entry: 0.088
             yield: 0.156
-            cross: 0.035
+            cross: 0.036
             echo: 0.139
           unmarked_share: 0.647
         homes: null

@@ -516,7 +516,8 @@ P(attack | tie legal), wf3 same code: middle under a top runner .114; bass under
 - FIG_DIST (857, 870, 872, 902) is a different texture.
 
 **S0 populations re-derived exactly:**
-- trusted4: 94 movements, 2702 census full bars.
+- trusted4: 94 movements, 2702 census full bars. Re-pinned at 93 / 2679 on the 2026-10-08 rebuild: BWV 812/3's
+  preferred file became the DCML staff transcription (2 lines; `dcml_programme.md` S1b), operator 2026-10-10.
 - fig4_solo: 9 movements, 243 full bars.
 - fig4_solo_clean: 534.1, 571.3, 821.5, 899.1, 910.3, 964.3; 158 census full bars, 308 movement bars.
 

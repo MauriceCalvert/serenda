@@ -141,9 +141,9 @@ summary:
         n: 82
         share: 0.939
       doubled_leading_tone:
-        hit: 0
-        n: 12
-        share: 0.0
+        hit: 1
+        n: 19
+        share: 0.053
       doubled_diminished_fifth:
         hit: 0
         n: 4
@@ -188,8 +188,8 @@ summary:
         share: 0.744
       doubled_leading_tone:
         hit: 6
-        n: 49
-        share: 0.122
+        n: 57
+        share: 0.105
       doubled_diminished_fifth:
         hit: 4
         n: 60
@@ -253,9 +253,9 @@ rows:
     n: 28
     share: 0.929
   doubled_leading_tone:
-    hit: 0
-    n: 7
-    share: 0.0
+    hit: 1
+    n: 10
+    share: 0.1
   doubled_diminished_fifth:
     hit: 0
     n: 1
@@ -297,9 +297,9 @@ rows:
     n: 35
     share: 0.886
   doubled_leading_tone:
-    hit: 1
-    n: 10
-    share: 0.1
+    hit: 2
+    n: 11
+    share: 0.182
   doubled_diminished_fifth:
     hit: 1
     n: 4
@@ -389,8 +389,8 @@ rows:
     share: 0.881
   doubled_leading_tone:
     hit: 4
-    n: 13
-    share: 0.308
+    n: 12
+    share: 0.333
   doubled_diminished_fifth:
     hit: 2
     n: 22
@@ -451,7 +451,7 @@ rows:
     share: 0.917
   doubled_leading_tone:
     hit: 0
-    n: 3
+    n: 5
     share: 0.0
   doubled_diminished_fifth:
     hit: 0
@@ -492,9 +492,9 @@ rows:
     n: 90
     share: 0.544
   doubled_leading_tone:
-    hit: 1
-    n: 16
-    share: 0.062
+    hit: 0
+    n: 22
+    share: 0.0
   doubled_diminished_fifth:
     hit: 1
     n: 21
@@ -548,7 +548,7 @@ rows:
     share: 1.0
   doubled_leading_tone:
     hit: 0
-    n: 1
+    n: 3
     share: 0.0
   doubled_diminished_fifth:
     hit: 0
@@ -593,7 +593,7 @@ rows:
     share: 0.826
   doubled_leading_tone:
     hit: 0
-    n: 10
+    n: 12
     share: 0.0
   doubled_diminished_fifth:
     hit: 0

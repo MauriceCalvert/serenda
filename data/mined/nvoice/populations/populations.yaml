@@ -64,12 +64,12 @@ populations:
       metre: 12/8
       live_voices: 2
       reasons:
-      - actuator 1 chordal 0.31
-      - actuator 1 overlapping 0.19
-      - actuator 2 overlapping 0.07
-      full_share: 0.919
+      - actuator 1 chordal 0.25
+      - actuator 1 overlapping 0.18
+      - actuator 2 overlapping 0.09
+      full_share: 0.973
       r1_runner_share: 0.054
-      onset16_runner_share: 0.108
+      onset16_runner_share: 0.054
     - movement:
       - BWV
       - '807'
@@ -77,19 +77,31 @@ populations:
       metre: 3/4
       live_voices: 2
       reasons:
-      - actuator 1 chordal 0.15
-      - actuator 2 chordal 0.10
-      full_share: 0.945
-      r1_runner_share: 0.957
-      onset16_runner_share: 0.976
+      - actuator 1 chordal 0.21
+      - actuator 2 chordal 0.18
+      full_share: 0.823
+      r1_runner_share: 0.951
+      onset16_runner_share: 0.97
+    - movement:
+      - BWV
+      - '808'
+      - 1
+      metre: 3/8
+      live_voices: 2
+      reasons:
+      - actuator 1 chordal 0.45
+      - actuator 2 chordal 0.14
+      full_share: 0.967
+      r1_runner_share: 0.967
+      onset16_runner_share: 0.977
     - movement:
       - BWV
       - '809'
       - 1
-      metre: 4/4
+      metre: 2/2
       live_voices: 2
       reasons:
-      - actuator 1 chordal 0.31
+      - actuator 1 chordal 0.33
       full_share: 0.991
       r1_runner_share: 0.981
       onset16_runner_share: 0.991
@@ -100,9 +112,9 @@ populations:
       metre: 6/8
       live_voices: 2
       reasons:
-      - actuator 1 chordal 0.22
+      - actuator 1 chordal 0.25
       - actuator 1 overlapping 0.07
-      full_share: 0.904
+      full_share: 0.891
       r1_runner_share: 0.981
       onset16_runner_share: 0.994
     - movement:
@@ -112,12 +124,12 @@ populations:
       metre: 9/8
       live_voices: 2
       reasons:
-      - actuator 1 chordal 0.15
-      - actuator 2 chordal 0.15
+      - actuator 1 chordal 0.17
+      - actuator 2 chordal 0.14
       - actuator 2 overlapping 0.06
       full_share: 0.964
-      r1_runner_share: 0.687
-      onset16_runner_share: 0.805
+      r1_runner_share: 0.667
+      onset16_runner_share: 0.769
     - movement:
       - BWV
       - 818a
@@ -842,20 +854,6 @@ populations:
       onset16_runner_share: 0.047
     - movement:
       - BWV
-      - '808'
-      - 1
-      metre: 3/8
-      live_voices: 3
-      reasons:
-      - actuator 1 chordal 0.28
-      - actuator 2 chordal 0.22
-      - actuator 3 chordal 0.10
-      - crossing > 0.1 [0.22, 0.02]
-      full_share: 0.394
-      r1_runner_share: 0.972
-      onset16_runner_share: 0.977
-    - movement:
-      - BWV
       - '823'
       - 1
       metre: 3/8
@@ -1271,10 +1269,12 @@ populations:
     voices: 4
     family: lines
     selection: trusted
-    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled)'
+    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled); 93 and 2679 bars since
+      the 2026-10-08 rebuild, BWV 812/3 out (its preferred file is the DCML staff transcription, 2 lines; dcml_programme.md
+      S1b; operator 2026-10-10)'
     bar_measure: census_full_bars
-    design_bars: 2702
-    derived_bars: 2702
+    design_bars: 2679
+    derived_bars: 2679
     reproduces: true
     members:
     - - BWV
@@ -1397,9 +1397,6 @@ populations:
     - - BWV
       - '727'
       - 1
-    - - BWV
-      - '812'
-      - 3
     - - BWV
       - '821'
       - 5
@@ -2609,10 +2606,10 @@ populations:
       - BWV
       - '661'
       - 1
-      metre: 4/4
+      metre: 2/4
       live_voices: 4
       reasons:
-      - metre changes (1)
+      - 'polyphonic line(s): [''median 40 chord 1.000 overlap 0.000'']'
       census_full_bars: 0
       one_runner_share: 0.0
     - movement:
@@ -2664,56 +2661,6 @@ populations:
       live_voices: 7
       reasons:
       - metre changes (1)
-      census_full_bars: 0
-      one_runner_share: 0.0
-    - movement:
-      - BWV
-      - '808'
-      - 1
-      metre: 3/8
-      live_voices: 3
-      reasons:
-      - 3 live distinct lines
-      census_full_bars: 0
-      one_runner_share: 0.0
-    - movement:
-      - BWV
-      - '808'
-      - 2
-      metre: 4/4
-      live_voices: 3
-      reasons:
-      - 3 live distinct lines
-      census_full_bars: 0
-      one_runner_share: 0.0
-    - movement:
-      - BWV
-      - '808'
-      - 3
-      metre: 3/2
-      live_voices: 3
-      reasons:
-      - 3 live distinct lines
-      census_full_bars: 0
-      one_runner_share: 0.0
-    - movement:
-      - BWV
-      - '812'
-      - 2
-      metre: 3/2
-      live_voices: 4
-      reasons:
-      - 'polyphonic line(s): [''median 67 chord 0.065 overlap 0.085'']'
-      census_full_bars: 0
-      one_runner_share: 0.0
-    - movement:
-      - BWV
-      - '815'
-      - 1
-      metre: 4/4
-      live_voices: 4
-      reasons:
-      - 'polyphonic line(s): [''median 65 chord 0.000 overlap 0.104'']'
       census_full_bars: 0
       one_runner_share: 0.0
     - movement:
@@ -3023,10 +2970,10 @@ populations:
       - BWV
       - '915'
       - 1
-      metre: 12/16
+      metre: 3/2
       live_voices: 4
       reasons:
-      - metre changes (3)
+      - 'polyphonic line(s): [''median 62 chord 0.000 overlap 0.115'', ''median 55 chord 0.160 overlap 0.045'']'
       census_full_bars: 0
       one_runner_share: 0.0
     - movement:
@@ -3598,15 +3545,6 @@ populations:
       reasons: []
       census_full_bars: 18
       one_runner_share: 0.056
-    - movement:
-      - BWV
-      - '812'
-      - 3
-      metre: 3/4
-      live_voices: 4
-      reasons: []
-      census_full_bars: 23
-      one_runner_share: 0.0
     - movement:
       - BWV
       - '825'
@@ -4445,11 +4383,11 @@ notes:
         scope_members: 95
         by_voices:
           2:
-            live: 38
+            live: 39
             accepted: 22
             r1_figural: 18
           3:
-            live: 42
+            live: 41
             accepted: 23
             rev2_figural: 14
         staged_base_members: 91
@@ -4628,12 +4566,12 @@ notes:
   lines:
     bases:
       keyboard_lines:
-        scope_members: 260
+        scope_members: 254
         by_voices:
           4:
-            live: 172
-            accepted: 94
-            trusted: 94
+            live: 169
+            accepted: 93
+            trusted: 93
     populations_under_another_selection: {}
   actuators:
     bases: {}
@@ -4879,8 +4817,8 @@ criteria:
       - Harpsichord
       min_sounding_actuators: 4
 bar_clock:
-  movements: 173
-  notes: 178747
+  movements: 172
+  notes: 178352
   disagreeing_notes: 0
   members_with_an_anacrusis:
   - movement:
@@ -5190,14 +5128,14 @@ bar_clock:
     metre: 4/4
     anacrusis_whole_notes: 0.875
   metre_changes:
-    metred_preferred_movements: 1272
-    with_a_tMovementMetre_row: 81
-    naming_a_metre_tMovement_does_not: 73
-    bar_clocks_disagree: 51
-    bar_clocks_disagree_and_metre_changes: 51
-    change_metre_yet_bar_clocks_agree: 30
-    unbarred_preferred_movements: 79
-    unbarred_yet_carrying_a_tMovementMetre_row: 65
+    metred_preferred_movements: 1311
+    with_a_tMovementMetre_row: 75
+    naming_a_metre_tMovement_does_not: 70
+    bar_clocks_disagree: 46
+    bar_clocks_disagree_and_metre_changes: 46
+    change_metre_yet_bar_clocks_agree: 29
+    unbarred_preferred_movements: 40
+    unbarred_yet_carrying_a_tMovementMetre_row: 26
     populations_censused_here:
     - prel2fig
     - motion2

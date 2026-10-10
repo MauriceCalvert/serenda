@@ -83,7 +83,7 @@ BOB IS THE GATE (2026-09-21).
   catalogue section "fragment" -- and 965.4-.7, "after Reinken"): 94 to **79**, still over the floor. fig13 is
   the population the operator RULED at Q4 (2026-09-17, "the 13 without 846"); it holds 821.1 (a fragment) and
   966.1 (after Reinken) and is kept under that ruling, the conflict stated (§10.6 item 16). The census class
-  `keyboard_baseline` (fig3 + trusted4, 108 movements) is quoted only as "census".
+  `keyboard_baseline` (fig3 + trusted4, 107 movements since the 2026-10-08 rebuild; 108 before, BWV 812/3 out) is quoted only as "census".
 - **Inferred** marks a claim not measured or read.
 
 ---

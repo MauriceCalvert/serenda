@@ -181,9 +181,8 @@ rows:
   source: sec 3.5
 - measure: prel2fig runner-set changes anchored to harmony (sec 4.3's negative, measured here)
   value:
-    verdict: negative refuted
-    harmonic_anchors_that_anchor:
-    - arrival_dominant_to_tonic
+    verdict: negative holds
+    harmonic_anchors_that_anchor: []
   predicted_band: no prediction (design value sec 4.3 carries 'runner changes not anchored to harmony' as a negative result
     and records it as NOT YET MEASURED (the wf2 anchor.py port was owed); this row is that measurement, so the design has
     no number to compare and the verdict is the finding)

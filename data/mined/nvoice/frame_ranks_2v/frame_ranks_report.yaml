@@ -16,9 +16,9 @@ summary:
       m1_home_q:
       - 68.764
       - 71.056
-      - 72.797
+      - 72.75
       apex_h_q:
-      - 11.203
+      - 11.25
       - 12.449
       - 14.689
       m1_apex_frac_q:
@@ -55,10 +55,10 @@ summary:
       - 55.0
       m1_home_q:
       - 52.719
-      - 53.368
+      - 53.404
       - 55.098
       apex_h_q:
-      - 11.009
+      - 11.089
       - 13.901
       - 17.587
       m1_apex_frac_q:
@@ -473,10 +473,10 @@ floor_bar_sets:
 seam_bounds:
   top:
     continuation:
-      p50: 2.271
-      p95: 7.959
-      p99: 12.205
-      n: 615
+      p50: 2.297
+      p95: 7.968
+      p99: 12.212
+      n: 612
       trusted: true
     entry:
       p50: null
@@ -497,17 +497,17 @@ seam_bounds:
       n: 8
       trusted: false
     gather:
-      p50: 2.167
-      p95: 9.097
-      p99: 11.141
-      n: 37
-      trusted: false
+      p50: 2.146
+      p95: 8.79
+      p99: 11.122
+      n: 40
+      trusted: true
   bass:
     continuation:
-      p50: 2.367
-      p95: 8.83
-      p99: 12.331
-      n: 604
+      p50: 2.333
+      p95: 8.833
+      p99: 12.333
+      n: 601
       trusted: true
     entry:
       p50: null
@@ -528,11 +528,11 @@ seam_bounds:
       n: 8
       trusted: false
     gather:
-      p50: 4.5
-      p95: 13.064
-      p99: 15.635
-      n: 37
-      trusted: false
+      p50: 4.508
+      p95: 12.766
+      p99: 15.589
+      n: 40
+      trusted: true
 imitative_members_entry_unclassified:
 - BWV 847.1
 - BWV 848.1
@@ -899,7 +899,7 @@ sensitivity:
         - 58.3
         m1_home_q:
         - 52.035
-        - 54.582
+        - 54.396
         - 56.978
         apex_h_q:
         - 10.759
@@ -1758,12 +1758,12 @@ schema_vs_register_frame_yaml:
     in_register_frame_yaml: true
     top:
       rank_schema_home: 73.0
-      m1_home: 72.766
-      yaml_home: 72.77
+      m1_home: 72.649
+      yaml_home: 72.65
     bass:
       rank_schema_home: 56.0
-      m1_home: 57.093
-      yaml_home: 57.09
+      m1_home: 56.96
+      yaml_home: 56.96
   - movement: BWV 856.1
     in_register_frame_yaml: true
     top:
@@ -1848,12 +1848,12 @@ schema_vs_register_frame_yaml:
     in_register_frame_yaml: true
     top:
       rank_schema_home: 69.5
-      m1_home: 69.87
-      yaml_home: 69.87
+      m1_home: 69.649
+      yaml_home: 69.65
     bass:
       rank_schema_home: 52.5
-      m1_home: 53.279
-      yaml_home: 53.28
+      m1_home: 53.404
+      yaml_home: 53.4
   - movement: BWV 924.1
     in_register_frame_yaml: true
     top:
@@ -1896,11 +1896,11 @@ schema_vs_register_frame_yaml:
       yaml_home: 55.1
   differences:
     top rank_schema minus yaml:
-      median: -0.21
+      median: -0.16
       q:
       - -0.886
-      - -0.21
-      - 0.8
+      - -0.16
+      - 0.848
       n: 15
     top m1 minus yaml:
       median: -0.001
@@ -1912,7 +1912,7 @@ schema_vs_register_frame_yaml:
     bass rank_schema minus yaml:
       median: -0.74
       q:
-      - -1.096
+      - -1.044
       - -0.74
       - 0.792
       n: 15

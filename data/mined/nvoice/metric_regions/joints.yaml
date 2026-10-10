@@ -2,9 +2,9 @@ summary:
   inventions:
     joints: 71
     restatement:
-      exact: 14
+      exact: 18
       exact-but-link: 2
-      none: 124
+      none: 120
       absent: 2
     restatement_chromatic:
       exact: 3
@@ -22,8 +22,8 @@ summary:
       stays: 34
       undecided: 21
     T1_link:
-      share: 0.125
-      n: 16
+      share: 0.1
+      n: 20
       reading: converse
     T2_head_perfect:
       share: 0.1231
@@ -36,9 +36,9 @@ summary:
   duetti:
     joints: 59
     restatement:
-      exact: 7
-      exact-but-link: 7
-      none: 102
+      exact: 9
+      exact-but-link: 8
+      none: 99
       absent: 2
     restatement_chromatic:
       exact: 5
@@ -56,8 +56,8 @@ summary:
       stays: 20
       undecided: 32
     T1_link:
-      share: 0.5
-      n: 14
+      share: 0.4706
+      n: 17
       reading: no reading
     T2_head_perfect:
       share: 0.0588
@@ -70,8 +70,8 @@ summary:
   sinfonias:
     joints: 54
     restatement:
-      exact: 12
-      exact-but-link: 7
+      exact: 13
+      exact-but-link: 6
       none: 136
       absent: 7
     restatement_chromatic:
@@ -90,9 +90,9 @@ summary:
       stays: 22
       undecided: 3
     T1_link:
-      share: 0.3684
+      share: 0.3158
       n: 19
-      reading: no reading
+      reading: converse
     T2_head_perfect:
       share: 0.1567
       n: 134
@@ -104,9 +104,9 @@ summary:
   pooled:
     joints: 184
     restatement:
-      exact: 33
+      exact: 40
       exact-but-link: 16
-      none: 362
+      none: 355
       absent: 11
     restatement_chromatic:
       exact: 10
@@ -124,8 +124,8 @@ summary:
       stays: 76
       undecided: 56
     T1_link:
-      share: 0.3265
-      n: 49
+      share: 0.2857
+      n: 56
       reading: converse
     T2_head_perfect:
       share: 0.128
@@ -731,8 +731,8 @@ rows:
   - work: '781'
     bar: 6
     restatement:
-      '0': none
-      '1': none
+      '0': exact
+      '1': exact
     restatement_chromatic:
       '0': none
       '1': none
@@ -912,7 +912,7 @@ rows:
     bar: 25
     restatement:
       '0': exact
-      '1': none
+      '1': exact
     restatement_chromatic:
       '0': exact
       '1': exact
@@ -924,7 +924,7 @@ rows:
     bar: 26
     restatement:
       '0': none
-      '1': none
+      '1': exact
     restatement_chromatic:
       '0': none
       '1': none
@@ -1200,7 +1200,7 @@ rows:
   - work: '803'
     bar: 15
     restatement:
-      '0': none
+      '0': exact
       '1': none
     restatement_chromatic:
       '0': none
@@ -1213,7 +1213,7 @@ rows:
     bar: 16
     restatement:
       '0': none
-      '1': none
+      '1': exact-but-link
     restatement_chromatic:
       '0': none
       '1': none
@@ -1440,7 +1440,7 @@ rows:
   - work: '803'
     bar: 127
     restatement:
-      '0': none
+      '0': exact
       '1': none
     restatement_chromatic:
       '0': none
@@ -1453,7 +1453,7 @@ rows:
     bar: 128
     restatement:
       '0': none
-      '1': none
+      '1': exact-but-link
     restatement_chromatic:
       '0': none
       '1': none
@@ -1668,7 +1668,7 @@ rows:
   - work: '805'
     bar: 85
     restatement:
-      '0': exact-but-link
+      '0': none
       '1': none
     restatement_chromatic:
       '0': exact-but-link
@@ -1895,7 +1895,7 @@ rows:
     restatement:
       '0': absent
       '1': none
-      '2': none
+      '2': exact
     restatement_chromatic:
       '0': absent
       '1': none
@@ -2374,7 +2374,7 @@ rows:
     bar: 45
     restatement:
       '0': none
-      '1': exact-but-link
+      '1': none
       '2': exact
     restatement_chromatic:
       '0': none

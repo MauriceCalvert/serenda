@@ -324,9 +324,9 @@ populations:
     family: lines
     selection: trusted
     bar_measure: census_full_bars
-    design_bars: 2702
+    design_bars: 2679
     derive: {base: keyboard_lines, keep: trusted}
-    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled)'
+    cite: 'sec 3.3: the 94 trusted 4-line keyboard/organ movements (register and harmony, pooled); 93 and 2679 bars since the 2026-10-08 rebuild, BWV 812/3 out (its preferred file is the DCML staff transcription, 2 lines; dcml_programme.md S1b; operator 2026-10-10)'
     members:
       - [BWV, '534', 1]
       - [BWV, '535', 2]
@@ -368,7 +368,6 @@ populations:
       - [BWV, '657', 1]
       - [BWV, '706', 1]
       - [BWV, '727', 1]
-      - [BWV, '812', 3]
       - [BWV, '821', 5]
       - [BWV, '825', 5]
       - [BWV, '846', 2]

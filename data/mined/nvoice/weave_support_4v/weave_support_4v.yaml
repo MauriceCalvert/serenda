@@ -7,8 +7,8 @@ roles:
 - bass
 population:
   name: trusted4
-  movements: 94
-  two_attack_beats: 7613
+  movements: 93
+  two_attack_beats: 7611
 support_pair_identity:
   soprano+alto: 8.4
   soprano+tenor: 10.6

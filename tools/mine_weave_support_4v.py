@@ -6,7 +6,7 @@ episode fold, `weave_support`).
 
 The 3-part grammar (`data/mined/sinfonias/weave_grammar.yaml`, `support_role_identity`) counts, over the quarter
 beats where exactly two of three voices attack, which voice does NOT attack. At four parts the same read names a
-PAIR: of the quarter beats where exactly two of four attack, which two hold. The population is `trusted4` (the 94
+PAIR: of the quarter beats where exactly two of four attack, which two hold. The population is `trusted4` (the 93
 trusted 4-line keyboard/organ movements, `data/selection/populations.yaml`, read in rank order, 0 = top), and the
 roles are soprano, alto, tenor, bass top to bottom (`weave_parts.TESSITURA_ROLES_4`).
 

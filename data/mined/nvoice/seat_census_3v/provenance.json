@@ -4,12 +4,12 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-29T22:20:21",
-   "inputs@1.1.0@2026-09-29T22:20:21",
-   "load@2.0.0@2026-09-29T22:20:21",
-   "pin@2.0.0@2026-09-29T22:20:21",
-   "quantise@2.0.0@2026-09-29T22:20:21",
-   "select@2.0.0@2026-09-29T22:20:21"
+   "decorate@2.1.0@2026-10-08T23:23:47",
+   "inputs@1.1.0@2026-10-08T23:23:47",
+   "load@2.4.0@2026-10-08T23:23:47",
+   "pin@2.2.0@2026-10-08T23:23:47",
+   "quantise@2.0.0@2026-10-08T23:23:47",
+   "select@2.2.0@2026-10-08T23:23:47"
   ]
  },
  "movements": [
@@ -103,12 +103,12 @@
   "schema": "canonical",
   "db_label": "canonical.db",
   "derivations": [
-   "decorate@2.0.0@2026-09-29T22:20:21",
-   "inputs@1.1.0@2026-09-29T22:20:21",
-   "load@2.0.0@2026-09-29T22:20:21",
-   "pin@2.0.0@2026-09-29T22:20:21",
-   "quantise@2.0.0@2026-09-29T22:20:21",
-   "select@2.0.0@2026-09-29T22:20:21"
+   "decorate@2.1.0@2026-10-08T23:23:47",
+   "inputs@1.1.0@2026-10-08T23:23:47",
+   "load@2.4.0@2026-10-08T23:23:47",
+   "pin@2.2.0@2026-10-08T23:23:47",
+   "quantise@2.0.0@2026-10-08T23:23:47",
+   "select@2.2.0@2026-10-08T23:23:47"
   ]
  },
  "restaged": "2026-09-17 verifier-defect re-stage: the prediction's hard_stop now says the failure was in the census's OWN seat geometry (the a_lane row is revision 2's lane reading, kept as a diagnostic); R7(b) is censused on both of the frame's floor readings (b = each_floor_own_bars, b_all_sounding = all_sounding_bars) because those floors were read on different bar sets; the +-7 runner-seat leash is documented in not_censused and measured in leash_sensitivity, which found the pre-stated median span LEASH-DEPENDENT (12 leashed, 24 unleashed: reported, not adopted); the live DB's interpret currency and the frame's corpus stamp are now gates. Every censused row is read with the same geometry and the same registered A2 / R7(b) floors as before, and no censused value moved.\n\n2026-09-18 verifier-defect re-stage, no censused value moved. The ruled hand span was held TWICE -- here as R8_HAND_SPAN and in nvoice_finals_census as R8_SPAN, one number under two names, each replacing InstrumentReach's own span -- and is now stated once as nvoice_corpus.R8_HAND_SPAN, with `inputs.hand_span_source` recording that 12 is the operator's R8(b) RULING and not a measurement (harpsichord.yaml's own span is 10). `_spun_runner_seats` also stopped calling the leash-off pass HEAD's geometry for a `state` bar: HEAD costs a state bar jointly against the previous bar, which a census window does not have, so the leashed and unleashed readings BRACKET it and neither reproduces it (leash_sensitivity reports the difference, as before).\n\n2026-09-25 S2.2 re-stage on the live corpus, no censused value moved. The frame is the PROMOTED artefact, data/mined/preludes_3v/register_frame.yaml (re-mined on this corpus, every value identical by catalogue triple), read through production's planner.register_frame_load, into which the S0 reader retired; the ruled hand span has its production home, common.constants_texture.R8_HAND_SPAN, read through playability.playability_body_reach.body_reach.inner_seat_reach (the reach the plan's A4 row reads), which the census's hand_reach retired into (`inputs.hand_span_source` says so); the +-7 leash rule is one helper, `leashed_seats`. What moved, all text: `inputs.frame`, `inputs.hand_span_source`, the R7 caveat (R7 is ruled, no longer owed), the continuity caveat's `support_octave` (its S1.0 C10 promotion, first re-staged here), this note, and the corpus stamps."

@@ -19,37 +19,37 @@ prel2fig:
   by_anchor:
     keyarea_start: &id001
       anchor:
-        changes: 109
-        pairs: 232
-        rate: 0.47
+        changes: 48
+        pairs: 102
+        rate: 0.471
       no_anchor:
-        changes: 195
-        pairs: 445
-        rate: 0.438
-      fisher_change_greater_at_anchor_p: 0.2407
+        changes: 256
+        pairs: 575
+        rate: 0.445
+      fisher_change_greater_at_anchor_p: 0.3561
       anchored: false
     local_key_change_at_downbeat: &id002
       anchor:
-        changes: 63
-        pairs: 142
-        rate: 0.444
+        changes: 30
+        pairs: 61
+        rate: 0.492
       no_anchor:
-        changes: 241
-        pairs: 535
-        rate: 0.45
-      fisher_change_greater_at_anchor_p: 0.594
+        changes: 274
+        pairs: 616
+        rate: 0.445
+      fisher_change_greater_at_anchor_p: 0.284
       anchored: false
     arrival_dominant_to_tonic: &id003
       anchor:
-        changes: 31
-        pairs: 49
-        rate: 0.633
+        changes: 34
+        pairs: 65
+        rate: 0.523
       no_anchor:
-        changes: 273
-        pairs: 628
-        rate: 0.435
-      fisher_change_greater_at_anchor_p: 0.0057
-      anchored: true
+        changes: 270
+        pairs: 612
+        rate: 0.441
+      fisher_change_greater_at_anchor_p: 0.1292
+      anchored: false
     odd_bar_number (METRICAL): &id004
       anchor:
         changes: 165
@@ -81,8 +81,7 @@ prel2fig:
         changes: 304
         pairs: 677
         rate: 0.449
-      harmonic_anchors_that_anchor:
-      - arrival_dominant_to_tonic
+      harmonic_anchors_that_anchor: []
       harmonic:
         keyarea_start: *id001
         local_key_change_at_downbeat: *id002
@@ -90,7 +89,7 @@ prel2fig:
       metrical_reported_beside_them:
         odd_bar_number (METRICAL): *id004
         bar_starts_a_four_bar_group (METRICAL): *id005
-    verdict: negative refuted
+    verdict: negative holds
     source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
 motion2:
   definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
@@ -113,36 +112,36 @@ motion2:
   by_anchor:
     keyarea_start: &id006
       anchor:
-        changes: 14
-        pairs: 34
-        rate: 0.412
+        changes: 7
+        pairs: 20
+        rate: 0.35
       no_anchor:
-        changes: 35
-        pairs: 74
-        rate: 0.473
-      fisher_change_greater_at_anchor_p: 0.7882
+        changes: 42
+        pairs: 88
+        rate: 0.477
+      fisher_change_greater_at_anchor_p: 0.9008
       anchored: false
     local_key_change_at_downbeat: &id007
       anchor:
-        changes: 9
-        pairs: 22
-        rate: 0.409
+        changes: 4
+        pairs: 12
+        rate: 0.333
       no_anchor:
-        changes: 40
-        pairs: 86
-        rate: 0.465
-      fisher_change_greater_at_anchor_p: 0.7604
+        changes: 45
+        pairs: 96
+        rate: 0.469
+      fisher_change_greater_at_anchor_p: 0.8852
       anchored: false
     arrival_dominant_to_tonic: &id008
       anchor:
-        changes: 11
-        pairs: 15
-        rate: 0.733
+        changes: 12
+        pairs: 18
+        rate: 0.667
       no_anchor:
-        changes: 38
-        pairs: 93
-        rate: 0.409
-      fisher_change_greater_at_anchor_p: 0.0191
+        changes: 37
+        pairs: 90
+        rate: 0.411
+      fisher_change_greater_at_anchor_p: 0.0419
       anchored: true
     odd_bar_number (METRICAL): &id009
       anchor:
@@ -207,37 +206,37 @@ inv2fig:
   by_anchor:
     keyarea_start: &id011
       anchor:
-        changes: 60
-        pairs: 106
+        changes: 30
+        pairs: 53
         rate: 0.566
       no_anchor:
-        changes: 181
-        pairs: 309
-        rate: 0.586
-      fisher_change_greater_at_anchor_p: 0.6813
+        changes: 211
+        pairs: 362
+        rate: 0.583
+      fisher_change_greater_at_anchor_p: 0.6502
       anchored: false
     local_key_change_at_downbeat: &id012
       anchor:
-        changes: 25
-        pairs: 49
-        rate: 0.51
+        changes: 14
+        pairs: 31
+        rate: 0.452
       no_anchor:
-        changes: 216
-        pairs: 366
-        rate: 0.59
-      fisher_change_greater_at_anchor_p: 0.8882
+        changes: 227
+        pairs: 384
+        rate: 0.591
+      fisher_change_greater_at_anchor_p: 0.9549
       anchored: false
     arrival_dominant_to_tonic: &id013
       anchor:
-        changes: 21
-        pairs: 28
-        rate: 0.75
+        changes: 24
+        pairs: 33
+        rate: 0.727
       no_anchor:
-        changes: 220
-        pairs: 387
+        changes: 217
+        pairs: 382
         rate: 0.568
-      fisher_change_greater_at_anchor_p: 0.0438
-      anchored: true
+      fisher_change_greater_at_anchor_p: 0.0533
+      anchored: false
     odd_bar_number (METRICAL): &id014
       anchor:
         changes: 120
@@ -269,8 +268,7 @@ inv2fig:
         changes: 241
         pairs: 415
         rate: 0.581
-      harmonic_anchors_that_anchor:
-      - arrival_dominant_to_tonic
+      harmonic_anchors_that_anchor: []
       harmonic:
         keyarea_start: *id011
         local_key_change_at_downbeat: *id012
@@ -278,7 +276,7 @@ inv2fig:
       metrical_reported_beside_them:
         odd_bar_number (METRICAL): *id014
         bar_starts_a_four_bar_group (METRICAL): *id015
-    verdict: negative refuted
+    verdict: negative holds
     source: 'prelude_voices.md sec 4.3 (negative results: the wf2 anchor.py port S0 owed)'
 lute:
   definition: runner SET change over adjacent bar pairs with no tacet voice; anchors read at the second bar's downbeat (module
@@ -301,25 +299,25 @@ lute:
   by_anchor:
     keyarea_start: &id016
       anchor:
-        changes: 4
-        pairs: 42
-        rate: 0.095
+        changes: 1
+        pairs: 20
+        rate: 0.05
       no_anchor:
-        changes: 21
-        pairs: 135
-        rate: 0.156
-      fisher_change_greater_at_anchor_p: 0.8955
+        changes: 24
+        pairs: 157
+        rate: 0.153
+      fisher_change_greater_at_anchor_p: 0.9607
       anchored: false
     local_key_change_at_downbeat: &id017
       anchor:
-        changes: 3
-        pairs: 32
-        rate: 0.094
+        changes: 1
+        pairs: 16
+        rate: 0.062
       no_anchor:
-        changes: 22
-        pairs: 145
-        rate: 0.152
-      fisher_change_greater_at_anchor_p: 0.8749
+        changes: 24
+        pairs: 161
+        rate: 0.149
+      fisher_change_greater_at_anchor_p: 0.9223
       anchored: false
     arrival_dominant_to_tonic: &id018
       anchor:
@@ -395,13 +393,13 @@ plus850:
     keyarea_start: &id021
       anchor:
         changes: 1
-        pairs: 9
-        rate: 0.111
+        pairs: 8
+        rate: 0.125
       no_anchor:
         changes: 1
-        pairs: 23
-        rate: 0.043
-      fisher_change_greater_at_anchor_p: 0.4899
+        pairs: 24
+        rate: 0.042
+      fisher_change_greater_at_anchor_p: 0.4435
       anchored: false
     local_key_change_at_downbeat: &id022
       anchor:

@@ -47,6 +47,7 @@ from checker.part_slices import SliceTable, slice_table
 from common.constants_formation import FORMATIONS_DIR, PAIR_RELATIONS_PATH
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.constants_root import _ROOT
+from common.constants_ticks import TICKS_PER_WHOLE
 from common.domain import Note
 from common.formation_load import load_formation
 from common.pair_relations_load import PairRelations, assert_fusion_coupled, exact, load_pair_relations
@@ -63,6 +64,7 @@ from nvoice_parts_fusion import fusion_rows as census_rows
 from nvoice_parts_piece import PAIR_DISTINCT, PartsPiece, build_piece
 from nvoice_parts_source import read_source
 from nvoice_provenance import staged_dir
+from nvoice_settings import ONSET_DECIMALS
 
 TOPIC = "part_kinds_calibration"
 POOLED = "pooled"
@@ -104,10 +106,34 @@ def bounds_from(name: str, relations: PairRelations) -> Bounds:
     return Bounds(name, _rel(FORMATIONS_DIR / f"{name}.yaml"), formation.fusion_max_bars, formation.collision_max_beats)
 
 
+TIME_GRID = (f"each census time (a float in whole notes) is read at its nearest tick of the {TICKS_PER_WHOLE}-per-whole "
+             f"grid the checker's Note lives on (ticks step 1, 2026-10-08): exact for a file whose ticks per whole divide "
+             f"{TICKS_PER_WHOLE}; at most half a tick off for one whose do not (ppq 384, 1024, 1440 ...), each such time "
+             f"counted per movement as `off_tick_grid` (operator 2026-10-10, the N-voice re-stamp)")
+
+
+def on_tick_grid(value: float) -> Fraction:
+    """A census time (a float in whole notes, onsets grouped at ONSET_DECIMALS) at its nearest grid tick (TIME_GRID).
+
+    `Fraction(value)` is the float's binary image, which `Note`'s tick grid refuses."""
+    return Fraction(round(value * TICKS_PER_WHOLE), TICKS_PER_WHOLE)
+
+
+def off_tick_grid(value: float) -> bool:
+    """True iff the time was NOT already a grid tick at the census's resolution: TIME_GRID moved it."""
+    return abs(float(on_tick_grid(value)) - value) > 10 ** -ONSET_DECIMALS
+
+
 def src_notes(piece: PartsPiece) -> list[Note]:
-    """Every mapped part's census `Stream` notes as exact Fraction images: part i is voice i."""
-    return [Note(pitch=n.pitch, onset=Fraction(n.off), duration=Fraction(n.end - n.off), voice=i, degree=CORPUS_DEGREE)
+    """Every mapped part's census `Stream` notes as tick-grid images (TIME_GRID): part i is voice i."""
+    return [Note(pitch=n.pitch, onset=on_tick_grid(n.off), duration=on_tick_grid(n.end) - on_tick_grid(n.off),
+                 voice=i, degree=CORPUS_DEGREE)
             for i, stream in enumerate(piece.streams) for n in stream.notes]
+
+
+def off_grid_times(piece: PartsPiece) -> int:
+    """How many of the movement's census times TIME_GRID moved onto the grid (an onset and an end per note)."""
+    return sum(off_tick_grid(t) for stream in piece.streams for n in stream.notes for t in (n.off, n.end))
 
 
 def distinct_pairs(piece: PartsPiece) -> list[tuple[int, int]]:
@@ -148,6 +174,7 @@ def measure(piece: PartsPiece, cls: str, p: CensusParams, relations: PairRelatio
     report = collision_report(table, pairs, relations, checker_beats, bounds.collision_max_beats)
     record: dict[str, object] = {
         "movement": piece.label, "composer": piece.composer, "class": cls, "bars": piece.n_bars,
+        "off_tick_grid": off_grid_times(piece),
         "distinct_pairs": [_pair_name(piece, pair) for pair in pairs],
         "part_fusion": [{"pair": _pair_name(piece, h.pair), "bars": [h.first_bar + 1, h.last_bar + 1]}
                         for h in fusion_hits(table, pairs, relations, bounds.fusion_max_bars)],
@@ -274,6 +301,8 @@ def payload(corpus: Path, records: Sequence[Mapping[str, object]], bounds: Bound
             "definitions": ["docs/Tier3_Design/nvoice_parts.md S5.3-S5.4", "docs/Tier4_Specs/nvoice_parts_census.md S2, S4"],
             "deviation": ("the checker's ruler CORE on the census clock, not check_piece: check_piece takes one metre "
                           "and 34 part-map movements change metre (checker_bach_calibration.md, the K9d head note)"),
+            "time_grid": TIME_GRID,
+            "off_tick_grid": {str(r["movement"]): r["off_tick_grid"] for r in records if r["off_tick_grid"]},
             "provenance": {"code": code_state(code_roots=("src", "tools"), data_roots=("data",),
                                               data_exclude=(f"data/mined/nvoice/{TOPIC}/",)),
                            "corpus": str(corpus),

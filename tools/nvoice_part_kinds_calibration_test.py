@@ -75,6 +75,18 @@ def check_the_ruler_sees_the_census_notes_as_exact_images() -> None:
     assert {n.voice for n in notes} == {0, 1, 2}
 
 
+def check_a_census_time_is_recovered_on_the_tick_grid_not_as_its_binary_image() -> None:
+    # BWV 129/5's onset tick 9868 at ppq 120: a float whose binary image the tick grid refuses
+    assert cal.on_tick_grid(9868 / 480) == Fraction(9868, 480) and not cal.off_tick_grid(9868 / 480)
+    assert cal.on_tick_grid(round(1 / 3, 6)) == Fraction(1, 3) and not cal.off_tick_grid(round(1 / 3, 6))
+
+
+def check_a_census_time_off_the_tick_grid_is_read_at_its_nearest_tick_and_counted() -> None:
+    # tick 1 of a ppq-1024 file (4096 per whole): 0.9375 grid ticks, read at the nearest and counted
+    assert cal.off_tick_grid(1 / 4096)
+    assert cal.on_tick_grid(1 / 4096) == Fraction(1, 3840)
+
+
 def check_lockstep_thirds_are_one_fusion_hit_agreeing_with_the_census_bar_for_bar() -> None:
     record = cal.measure(_thirds(), "trio_sonata", PARAMS, RELATIONS, BOUNDS)
     assert record["part_fusion"] == [{"pair": "treble_1~treble_2", "bars": [1, 3]}]

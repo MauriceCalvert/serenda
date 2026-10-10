@@ -2,21 +2,48 @@ schema: nvoice_part_kinds_calibration/1
 definitions: [docs/Tier3_Design/nvoice_parts.md S5.3-S5.4, 'docs/Tier4_Specs/nvoice_parts_census.md S2, S4']
 deviation: 'the checker''s ruler CORE on the census clock, not check_piece: check_piece takes one metre and 34 part-map movements
   change metre (checker_bach_calibration.md, the K9d head note)'
+time_grid: 'each census time (a float in whole notes) is read at its nearest tick of the 3840-per-whole grid the checker''s
+  Note lives on (ticks step 1, 2026-10-08): exact for a file whose ticks per whole divide 3840; at most half a tick off for
+  one whose do not (ppq 384, 1024, 1440 ...), each such time counted per movement as `off_tick_grid` (operator 2026-10-10,
+  the N-voice re-stamp)'
+off_tick_grid: {BWV 1049.1: 1491, BWV 1049.2: 303, BWV 1049.3: 436, BWV 137.5: 118, BWV 245.17: 8, BWV 228.1: 3705}
 provenance:
   code:
-    head: 25b3ab399b7ad854c9116967916647778e5f90a4
-    import_closure_files: 103
+    head: 4dd7a362ae5966b45ad0d2a2d63b3e21d1c6357e
+    import_closure_files: 122
     import_closure_scan_roots: [src, tools, data]
-    dirty_draw_path_files: []
-    dirty_import_closure_files: []
-    dirty_draw_path_data_files: []
+    dirty_draw_path_files: [data/mined/nvoice/companion_profile/companion_profile.yaml, data/mined/nvoice/companion_profile/provenance.json,
+      data/mined/nvoice/figure_memory/provenance.json, data/mined/nvoice/figure_memory/voicing.yaml, data/mined/nvoice/finals_census/finals_census.yaml,
+      data/mined/nvoice/finals_census/provenance.json, data/mined/nvoice/frame_ranks_2v/frame_ranks_report.yaml, data/mined/nvoice/frame_ranks_2v/provenance.json,
+      data/mined/nvoice/frame_ranks_3v/frame_ranks_report.yaml, data/mined/nvoice/frame_ranks_3v/provenance.json, data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml,
+      data/mined/nvoice/metric_regions/joints.yaml, data/mined/nvoice/metric_regions/provenance.json, data/mined/nvoice/part_homes/two_manual.yaml,
+      data/mined/nvoice/part_homes/two_manual/provenance.json, data/mined/nvoice/parts_census/census.yaml, data/mined/nvoice/parts_census/part_map_proposed.yaml,
+      data/mined/nvoice/populations/populations.yaml, data/mined/nvoice/populations/provenance.json, data/mined/nvoice/seat_census_3v/census.yaml,
+      data/mined/nvoice/seat_census_3v/provenance.json, data/mined/nvoice/texture_2v/harmony_anchor.yaml, data/mined/nvoice/texture_2v/negative_results.yaml,
+      data/mined/nvoice/texture_2v/predictions.yaml, data/mined/nvoice/texture_2v/provenance.json, data/mined/nvoice/texture_3v/harmony_anchor.yaml,
+      data/mined/nvoice/texture_3v/negative_results.yaml, data/mined/nvoice/texture_3v/provenance.json, data/mined/nvoice/weave_support_4v/provenance.json,
+      data/mined/nvoice/weave_support_4v/weave_support_4v.yaml, data/mined/preludes_3v/register_frame.yaml, data/selection/part_map.yaml,
+      data/selection/populations.yaml, tools/nvoice_part_kinds_calibration.py]
+    dirty_import_closure_files: [tools/nvoice_part_kinds_calibration.py]
+    dirty_draw_path_data_files: [data/mined/nvoice/companion_profile/companion_profile.yaml, data/mined/nvoice/companion_profile/provenance.json,
+      data/mined/nvoice/figure_memory/provenance.json, data/mined/nvoice/figure_memory/voicing.yaml, data/mined/nvoice/finals_census/finals_census.yaml,
+      data/mined/nvoice/finals_census/provenance.json, data/mined/nvoice/frame_ranks_2v/frame_ranks_report.yaml, data/mined/nvoice/frame_ranks_2v/provenance.json,
+      data/mined/nvoice/frame_ranks_3v/frame_ranks_report.yaml, data/mined/nvoice/frame_ranks_3v/provenance.json, data/mined/nvoice/frame_ranks_3v/register_frame_ranks.yaml,
+      data/mined/nvoice/metric_regions/joints.yaml, data/mined/nvoice/metric_regions/provenance.json, data/mined/nvoice/part_homes/two_manual.yaml,
+      data/mined/nvoice/part_homes/two_manual/provenance.json, data/mined/nvoice/parts_census/census.yaml, data/mined/nvoice/parts_census/part_map_proposed.yaml,
+      data/mined/nvoice/populations/populations.yaml, data/mined/nvoice/populations/provenance.json, data/mined/nvoice/seat_census_3v/census.yaml,
+      data/mined/nvoice/seat_census_3v/provenance.json, data/mined/nvoice/texture_2v/harmony_anchor.yaml, data/mined/nvoice/texture_2v/negative_results.yaml,
+      data/mined/nvoice/texture_2v/predictions.yaml, data/mined/nvoice/texture_2v/provenance.json, data/mined/nvoice/texture_3v/harmony_anchor.yaml,
+      data/mined/nvoice/texture_3v/negative_results.yaml, data/mined/nvoice/texture_3v/provenance.json, data/mined/nvoice/weave_support_4v/provenance.json,
+      data/mined/nvoice/weave_support_4v/weave_support_4v.yaml, data/mined/preludes_3v/register_frame.yaml, data/selection/part_map.yaml,
+      data/selection/populations.yaml]
   corpus: D:\projects\serenda\corpus
   dbs:
     canonical:
       schema: canonical
       db_label: canonical.db
-      derivations: ['decorate@2.0.0@2026-09-29T22:20:21', 'inputs@1.1.0@2026-09-29T22:20:21', 'load@2.0.0@2026-09-29T22:20:21',
-        'pin@2.0.0@2026-09-29T22:20:21', 'quantise@2.0.0@2026-09-29T22:20:21', 'select@2.0.0@2026-09-29T22:20:21']
+      derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47',
+        'pin@2.2.0@2026-10-08T23:23:47', 'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
     corelli:
       schema: legacy
       db_label: corelli.db
@@ -45,7 +72,7 @@ provenance:
       schema: legacy
       db_label: vivaldi.db
       derivations: []
-  part_map_sha256: 15402ffc3b17cc24bb0fa9e41c3a5d397b50437d4e7baf439315be72e1dd3aff
+  part_map_sha256: 7755556f4a58c7edc3a0f3b7f88d368d0c850b288e91125daabce0843452ab6a
   pair_relations: {source: data/formations/_pair_relations.yaml, coincidence_tolerance: 0.03125, doubling_pc_share: 0.9, proximity_semitones: 12,
     fused_coverage_min: 0.75, fused_sync_min: 0.8, fused_semblant_min: 0.8, sustained_fusion_bars: 2, collision_run_onsets: 2}
   bounds: {formation: trio_3, source: data/formations/trio_3.yaml, fusion_max_bars: 1, collision_max_beats: 1}
@@ -66,115 +93,16 @@ hard_check:
 same_language:
   J. S. Bach:
     pairs: 1351
-    agreeing: 1312
+    agreeing: 1345
     disagreements:
-    - {movement: BWV 1050.1, pair: part_1~part_2, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_1~part_3, bar: 10, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_1~part_3, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_1~part_3, bar: 111, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_1~part_8, bar: 12, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_2~part_3, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_2~part_4, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_2~part_7, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_2~part_8, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_4, bar: 13, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_7, bar: 10, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_7, bar: 13, checker: apart, census: not eligible}
     - {movement: BWV 1050.1, pair: part_3~part_7, bar: 16, checker: apart, census: not eligible}
     - {movement: BWV 1050.1, pair: part_3~part_7, bar: 27, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_8, bar: 10, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_8, bar: 13, checker: apart, census: not eligible}
     - {movement: BWV 1050.1, pair: part_3~part_8, bar: 16, checker: apart, census: not eligible}
     - {movement: BWV 1050.1, pair: part_3~part_8, bar: 27, checker: apart, census: not eligible}
-    - {movement: BWV 1050.1, pair: part_3~part_8, bar: 111, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_3, bar: 55, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_3, bar: 58, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_3, bar: 287, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_3, bar: 290, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_4, bar: 44, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_4, bar: 58, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_4, bar: 276, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_4, bar: 290, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_5, bar: 44, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_5, bar: 276, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_1~part_6, bar: 72, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 55, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 58, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 62, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 126, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 287, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 290, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_3, bar: 294, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_4, bar: 58, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_4, bar: 126, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_4, bar: 290, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_2~part_6, bar: 72, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 44, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 55, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 62, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 276, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 287, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_4, bar: 294, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_5, bar: 44, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_5, bar: 55, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_5, bar: 276, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_5, bar: 287, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_3~part_6, bar: 72, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_4~part_5, bar: 44, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_4~part_5, bar: 276, checker: fused, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_4~part_6, bar: 44, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_4~part_6, bar: 72, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_4~part_6, bar: 276, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_5~part_6, bar: 44, checker: apart, census: not eligible}
-    - {movement: BWV 1050.3, pair: part_5~part_6, bar: 276, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 26, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 63, checker: apart, census: not eligible}
     - {movement: BWV 1030.1, pair: solo~rh, bar: 66, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 67, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 68, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 69, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 103, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~rh, bar: 106, checker: apart, census: not eligible}
     - {movement: BWV 1030.1, pair: solo~lh, bar: 66, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~lh, bar: 67, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~lh, bar: 68, checker: apart, census: not eligible}
-    - {movement: BWV 1030.1, pair: solo~lh, bar: 69, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_3, bar: 8, checker: not eligible, census: apart}
-    - {movement: BWV 1067.7, pair: part_1~part_3, bar: 9, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_3, bar: 25, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_3, bar: 47, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_3, bar: 71, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 8, checker: not eligible, census: apart}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 9, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 10, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 25, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 26, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 47, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_1~part_6, bar: 71, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 9, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 10, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 25, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 26, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 47, checker: apart, census: not eligible}
-    - {movement: BWV 1067.7, pair: part_3~part_6, bar: 71, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 68, checker: not eligible, census: apart}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 111, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 112, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 209, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 210, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_2, bar: 243, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_1~part_6, bar: 45, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_2~part_3, bar: 243, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_2~part_4, bar: 243, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_2~part_5, bar: 243, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_2~part_6, bar: 45, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_2~part_6, bar: 243, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_3~part_6, bar: 45, checker: apart, census: not eligible}
-    - {movement: BWV 1068.1, pair: part_5~part_6, bar: 45, checker: apart, census: not eligible}
-    - {movement: BWV 1068.4, pair: part_1~part_6, bar: 51, checker: not eligible, census: apart}
-    - {movement: BWV 1068.4, pair: part_2~part_6, bar: 51, checker: not eligible, census: apart}
-    - {movement: BWV 1068.5, pair: part_1~part_2, bar: 24, checker: apart, census: doubled}
-    - {movement: BWV 1068.5, pair: part_1~part_2, bar: 48, checker: apart, census: doubled}
+    - {movement: BWV 1068.4, pair: part_1~part_6, bar: 27, checker: apart, census: not eligible}
+    - {movement: BWV 1068.4, pair: part_2~part_6, bar: 27, checker: apart, census: not eligible}
   corelli:
     pairs: 6
     agreeing: 6
@@ -237,7 +165,7 @@ classes:
       movements: 16
       bars: 2546
       distinct_pairs: 345
-      part_fusion: {count: 278, per_100_bars: 10.919}
+      part_fusion: {count: 274, per_100_bars: 10.762}
       part_collision: {count: 1188, per_100_bars: 46.661}
       rule2_exempted: {count: 817}
     handel:
@@ -258,7 +186,7 @@ classes:
       movements: 29
       bars: 3574
       distinct_pairs: 574
-      part_fusion: {count: 420, per_100_bars: 11.752}
+      part_fusion: {count: 416, per_100_bars: 11.64}
       part_collision: {count: 1732, per_100_bars: 48.461}
       rule2_exempted: {count: 1465}
   obbligato:
@@ -454,17 +382,17 @@ classes:
         - movement: BWV 1014.3
           pair: solo~rh
           bar: 30
-          start: 29.536458
+          start: 29.536458333333332
           end: 30.0
           pitches: [74]
           conditions: [held_unison]
           run_attacks: 0
-          held_beats: 1.8541680000000014
+          held_beats: 1.8541666666666667
         - movement: BWV 1014.4
           pair: solo~rh
           bar: 74
           start: 55.375
-          end: 55.458333
+          end: 55.458333333333336
           pitches: [71, 73]
           conditions: [unison_run]
           run_attacks: 2
@@ -473,7 +401,7 @@ classes:
           pair: solo~rh
           bar: 112
           start: 83.875
-          end: 83.958333
+          end: 83.95833333333333
           pitches: [71, 73]
           conditions: [unison_run]
           run_attacks: 2
@@ -491,7 +419,7 @@ classes:
           pair: solo~rh
           bar: 66
           start: 65.5
-          end: 65.791667
+          end: 65.79166666666667
           pitches: [78]
           conditions: [unison_run]
           run_attacks: 2
@@ -518,7 +446,7 @@ classes:
           pair: solo~rh
           bar: 82
           start: 81.5
-          end: 81.791667
+          end: 81.79166666666667
           pitches: [78]
           conditions: [unison_run]
           run_attacks: 2
@@ -526,26 +454,26 @@ classes:
         - movement: BWV 1016.3
           pair: solo~rh
           bar: 6
-          start: 3.958333
+          start: 3.9583333333333335
           end: 4.5
           pitches: [73]
           conditions: [held_unison]
           run_attacks: 0
-          held_beats: 2.1666679999999996
+          held_beats: 2.1666666666666665
         - movement: BWV 1016.3
           pair: solo~rh
           bar: 14
-          start: 9.958333
+          start: 9.958333333333334
           end: 10.5
           pitches: [76]
           conditions: [held_unison]
           run_attacks: 0
-          held_beats: 2.1666680000000014
+          held_beats: 2.1666666666666665
         - movement: BWV 1016.3
           pair: solo~rh
           bar: 33
-          start: 24.583333
-          end: 24.666667
+          start: 24.583333333333332
+          end: 24.666666666666668
           pitches: [71]
           conditions: [unison_run]
           run_attacks: 2
@@ -562,8 +490,8 @@ classes:
         - movement: BWV 1016.3
           pair: solo~rh
           bar: 41
-          start: 30.583333
-          end: 30.666667
+          start: 30.583333333333332
+          end: 30.666666666666668
           pitches: [75]
           conditions: [unison_run]
           run_attacks: 2
@@ -896,11 +824,11 @@ classes:
           pair: solo~rh
           bar: 17
           start: 24.5
-          end: 24.789062
+          end: 24.7890625
           pitches: [76]
           conditions: [held_unison, unison_run]
           run_attacks: 2
-          held_beats: 1.156248000000005
+          held_beats: 1.15625
         - movement: BWV 1030.2
           pair: solo~rh
           bar: 24
@@ -914,11 +842,11 @@ classes:
           pair: solo~rh
           bar: 25
           start: 36.5
-          end: 36.789062
+          end: 36.7890625
           pitches: [76]
           conditions: [held_unison, unison_run]
           run_attacks: 2
-          held_beats: 1.156248000000005
+          held_beats: 1.15625
         - movement: BWV 1030.2
           pair: solo~rh
           bar: 32
@@ -1579,7 +1507,7 @@ classes:
       bars: 2453
       distinct_pairs: 317
       part_fusion: {count: 146, per_100_bars: 5.952}
-      part_collision: {count: 1747, per_100_bars: 71.219}
+      part_collision: {count: 1755, per_100_bars: 71.545}
       rule2_exempted: {count: 1036}
   satb_chorale:
     J. S. Bach:

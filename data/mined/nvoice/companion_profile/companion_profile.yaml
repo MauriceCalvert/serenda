@@ -557,7 +557,7 @@ verdicts:
           counts:
             secondary_c_voice_bars: 218
             secondary_c_bars: 168
-            movement_bars: 808
+            movement_bars: 784
           fig13_counts:
             secondary_c_voice_bars: 49
             secondary_c_bars: 49
@@ -578,7 +578,7 @@ verdicts:
               reason: 'fig13 secondary_c_bars 49 < 100: the 2-voice comparison is undecidable; pooled secondary_c_bars 168 >= 100'
             movement_bars:
               verdict: pooled_3v_4v_profile
-              reason: 'fig13 movement_bars 97 < 100: the 2-voice comparison is undecidable; pooled movement_bars 808 >= 100'
+              reason: 'fig13 movement_bars 97 < 100: the 2-voice comparison is undecidable; pooled movement_bars 784 >= 100'
           weak_slots_disagreeing_pooled_vs_fig13: []
           weak_slots_disagreeing_added_vs_fig13: []
           profile:

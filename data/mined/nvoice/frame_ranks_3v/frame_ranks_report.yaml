@@ -15,13 +15,13 @@ summary:
       - 73.0
       - 76.0
       m1_home_q:
-      - 71.241
+      - 71.24
       - 72.378
-      - 74.926
+      - 74.823
       apex_h_q:
-      - 8.274
+      - 8.308
       - 10.66
-      - 11.769
+      - 11.77
       m1_apex_frac_q:
       - 0.068
       - 0.278
@@ -34,7 +34,7 @@ summary:
         early_corridor: 5
       gather_q:
       - -8.275
-      - -4.254
+      - -3.701
       - 1.771
       reach_low_q:
       - -8.92
@@ -58,7 +58,7 @@ summary:
       m1_home_q:
       - 62.434
       - 64.836
-      - 67.073
+      - 66.965
       apex_h_q:
       - 9.391
       - 11.164
@@ -102,7 +102,7 @@ summary:
       - 54.161
       apex_h_q:
       - 10.421
-      - 12.259
+      - 12.727
       - 16.936
       m1_apex_frac_q:
       - 0.022
@@ -906,10 +906,10 @@ floor_bar_sets:
 seam_bounds:
   top:
     continuation:
-      p50: 2.485
-      p95: 7.121
-      p99: 9.882
-      n: 375
+      p50: 2.465
+      p95: 7.116
+      p99: 9.877
+      n: 378
       trusted: true
     entry:
       p50: null
@@ -930,17 +930,17 @@ seam_bounds:
       n: 0
       trusted: false
     gather:
-      p50: 3.296
-      p95: 7.069
-      p99: 11.014
-      n: 62
+      p50: 3.25
+      p95: 7.098
+      p99: 11.16
+      n: 59
       trusted: true
   mid:
     continuation:
       p50: 2.333
-      p95: 8.608
-      p99: 17.636
-      n: 350
+      p95: 8.595
+      p99: 17.621
+      n: 352
       trusted: true
     entry:
       p50: null
@@ -961,17 +961,17 @@ seam_bounds:
       n: 0
       trusted: false
     gather:
-      p50: 2.429
-      p95: 9.607
-      p99: 16.456
-      n: 61
+      p50: 2.667
+      p95: 9.671
+      p99: 16.503
+      n: 59
       trusted: true
   bass:
     continuation:
       p50: 2.722
-      p95: 8.093
-      p99: 12.487
-      n: 373
+      p95: 8.06
+      p99: 12.479
+      n: 376
       trusted: true
     entry:
       p50: null
@@ -992,10 +992,10 @@ seam_bounds:
       n: 0
       trusted: false
     gather:
-      p50: 2.6
-      p95: 9.091
-      p99: 10.76
-      n: 61
+      p50: 2.748
+      p95: 9.227
+      p99: 10.767
+      n: 58
       trusted: true
 imitative_members_entry_unclassified:
 - BWV 864.1
@@ -1018,9 +1018,9 @@ sensitivity:
         m1_home_q:
         - 70.275
         - 72.326
-        - 74.817
+        - 74.663
         apex_h_q:
-        - 8.483
+        - 8.535
         - 10.693
         - 13.856
         m1_apex_frac_q:
@@ -1035,7 +1035,7 @@ sensitivity:
           early_corridor: 5
         gather_q:
         - -8.094
-        - -3.199
+        - -2.923
         - 3.088
         reach_low_q:
         - -8.88
@@ -1059,7 +1059,7 @@ sensitivity:
         m1_home_q:
         - 58.568
         - 64.804
-        - 67.063
+        - 66.951
         apex_h_q:
         - 9.11
         - 11.053
@@ -1103,7 +1103,7 @@ sensitivity:
         - 54.128
         apex_h_q:
         - 10.458
-        - 12.179
+        - 12.496
         - 16.744
         m1_apex_frac_q:
         - 0.005
@@ -1832,13 +1832,13 @@ sensitivity:
         - 72.5
         - 76.0
         m1_home_q:
-        - 71.194
+        - 71.193
         - 72.275
-        - 74.054
+        - 73.501
         apex_h_q:
-        - 9.946
+        - 10.119
         - 10.725
-        - 11.806
+        - 11.807
         m1_apex_frac_q:
         - 0.067
         - 0.164
@@ -1875,9 +1875,9 @@ sensitivity:
         m1_home_q:
         - 62.09
         - 64.772
-        - 66.993
+        - 66.852
         apex_h_q:
-        - 9.907
+        - 10.148
         - 12.91
         - 16.007
         m1_apex_frac_q:
@@ -1918,7 +1918,7 @@ sensitivity:
         - 54.227
         apex_h_q:
         - 10.348
-        - 12.099
+        - 12.265
         - 17.321
         m1_apex_frac_q:
         - 0.018
@@ -1932,7 +1932,7 @@ sensitivity:
           mid_crest: 8
         gather_q:
         - -11.514
-        - -5.719
+        - -5.485
         - 1.086
         reach_low_q:
         - -11.4

@@ -123,7 +123,7 @@ def check_the_pinned_populations_are_the_design_lists() -> None:
     assert set(nc.population("motion2").members) <= set(nc.population("prel2fig").members)
     assert len(nc.population("inv2fig").members) == 13 and len(nc.population("lute").members) == 3
     trusted4, solo = nc.population("trusted4"), nc.population("fig4_solo")
-    assert len(trusted4.members) == 94 and set(solo.members) <= set(trusted4.members)
+    assert len(trusted4.members) == 93 and set(solo.members) <= set(trusted4.members)
     contaminated = nc.POPULATION_DATA.movement_sets["contaminated_4v"].members
     assert set(nc.population("fig4_solo_clean").members) == set(solo.members) - set(contaminated)
     assert len(nc.population("fig4_solo_clean").members) == 6

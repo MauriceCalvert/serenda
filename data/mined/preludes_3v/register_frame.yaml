@@ -3,21 +3,21 @@
 corpus_stamp:
   schema: canonical
   db_label: canonical.db
-  derivations: ['decorate@2.0.0@2026-09-29T22:20:21', 'inputs@1.1.0@2026-09-29T22:20:21', 'load@2.0.0@2026-09-29T22:20:21', 'pin@2.0.0@2026-09-29T22:20:21', 'quantise@2.0.0@2026-09-29T22:20:21', 'select@2.0.0@2026-09-29T22:20:21']
+  derivations: ['decorate@2.1.0@2026-10-08T23:23:47', 'inputs@1.1.0@2026-10-08T23:23:47', 'load@2.4.0@2026-10-08T23:23:47', 'pin@2.2.0@2026-10-08T23:23:47', 'quantise@2.0.0@2026-10-08T23:23:47', 'select@2.2.0@2026-10-08T23:23:47']
 schema: rows
 slice: preludes_3v
 population: 13
 rows: [upper, middle, lower]
-apex_h_log_slope: 0.324
+apex_h_log_slope: 0.240
 floor_exception: operator-ruling-2026-09-17-Q4-figural-3v-preludes-are-the-13-without-846
 movements:
   - movement: [BWV, '821', 1]
     work: 'BWV 821'
     bars: 18
     rows:
-      upper: {home: 74.054, home_sd: 2.792, shape: late_singleton, apex_h: 9.946, apex_frac: 0.647, opening: -0.610, gather: -4.254, half_delta: 0.233, member_band: [-5.304, 5.446]}
-      middle: {home: 67.093, home_sd: 2.971, shape: late_singleton, apex_h: 9.907, apex_frac: 0.647, opening: -0.204, gather: -6.093, half_delta: 0.350, member_band: [-5.393, 5.207]}
-      lower: {home: 56.741, home_sd: 5.186, shape: late_singleton, apex_h: 12.259, apex_frac: 0.647, opening: 1.204, gather: -3.741, half_delta: -2.375, member_band: [-9.041, 6.009]}
+      upper: {home: 73.501, home_sd: 3.401, shape: late_singleton, apex_h: 10.499, apex_frac: 0.647, opening: -0.056, gather: -3.701, half_delta: 0.233, member_band: [-4.751, 5.999]}
+      middle: {home: 66.852, home_sd: 3.039, shape: late_singleton, apex_h: 10.148, apex_frac: 0.647, opening: 0.037, gather: -5.852, half_delta: 0.350, member_band: [-5.152, 5.448]}
+      lower: {home: 56.273, home_sd: 5.367, shape: late_singleton, apex_h: 12.727, apex_frac: 0.647, opening: 1.671, gather: -3.273, half_delta: -2.375, member_band: [-8.573, 6.477]}
     gap_q: {upper_middle: [4.311, 6.192, 10.286], middle_lower: [5.705, 8.905, 17.706]}
   - movement: [BWV, '861', 1]
     work: 'BWV 861'
@@ -31,9 +31,9 @@ movements:
     work: 'BWV 863'
     bars: 29
     rows:
-      upper: {home: 71.194, home_sd: 4.121, shape: mid_crest, apex_h: 11.806, apex_frac: 0.071, opening: 1.683, gather: null, half_delta: 3.466, member_band: [-6.194, 6.006]}
-      middle: {home: 64.274, home_sd: 4.710, shape: late_singleton, apex_h: 10.726, apex_frac: 0.607, opening: -0.274, gather: -1.274, half_delta: 5.559, member_band: [-6.274, 5.726]}
-      lower: {home: 51.901, home_sd: 4.565, shape: mid_crest, apex_h: 12.099, apex_frac: 0.036, opening: 5.627, gather: -7.901, half_delta: -5.191, member_band: [-9.501, 6.699]}
+      upper: {home: 71.193, home_sd: 4.041, shape: mid_crest, apex_h: 11.807, apex_frac: 0.071, opening: 1.685, gather: null, half_delta: 3.466, member_band: [-6.193, 6.007]}
+      middle: {home: 64.417, home_sd: 4.673, shape: late_singleton, apex_h: 10.583, apex_frac: 0.607, opening: -0.417, gather: -1.417, half_delta: 5.559, member_band: [-6.417, 5.583]}
+      lower: {home: 51.735, home_sd: 4.552, shape: mid_crest, apex_h: 12.265, apex_frac: 0.036, opening: 5.792, gather: -7.735, half_delta: -5.191, member_band: [-9.335, 6.865]}
     gap_q: {upper_middle: [3.250, 6.200, 10.972], middle_lower: [5.082, 12.818, 20.687]}
   - movement: [BWV, '864', 1]
     work: 'BWV 864'
@@ -117,23 +117,23 @@ movements:
     gap_q: {upper_middle: [4.821, 7.000, 12.939], middle_lower: [8.124, 12.650, 23.389]}
 seam_bounds:
   upper:
-    continuation: {p50: 2.485, p95: 7.121, p99: 9.882, n: 375, trusted: true}
+    continuation: {p50: 2.465, p95: 7.116, p99: 9.877, n: 378, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 1.667, p95: 3.015, p99: 3.557, n: 9, trusted: false}
     exchange: {p50: null, p95: null, p99: null, n: 0, trusted: false}
-    gather: {p50: 3.296, p95: 7.069, p99: 11.014, n: 62, trusted: true}
+    gather: {p50: 3.250, p95: 7.098, p99: 11.160, n: 59, trusted: true}
   middle:
-    continuation: {p50: 2.333, p95: 8.608, p99: 17.636, n: 350, trusted: true}
+    continuation: {p50: 2.333, p95: 8.595, p99: 17.621, n: 352, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 2.804, p95: 5.800, p99: 5.960, n: 7, trusted: false}
     exchange: {p50: null, p95: null, p99: null, n: 0, trusted: false}
-    gather: {p50: 2.429, p95: 9.607, p99: 16.456, n: 61, trusted: true}
+    gather: {p50: 2.667, p95: 9.671, p99: 16.503, n: 59, trusted: true}
   lower:
-    continuation: {p50: 2.722, p95: 8.093, p99: 12.487, n: 373, trusted: true}
+    continuation: {p50: 2.722, p95: 8.060, p99: 12.479, n: 376, trusted: true}
     entry: {p50: null, p95: null, p99: null, n: 0, trusted: false}
     sequence_walk: {p50: 2.000, p95: 4.900, p99: 4.980, n: 9, trusted: false}
     exchange: {p50: null, p95: null, p99: null, n: 0, trusted: false}
-    gather: {p50: 2.600, p95: 9.091, p99: 10.760, n: 61, trusted: true}
+    gather: {p50: 2.748, p95: 9.227, p99: 10.767, n: 58, trusted: true}
 companion_floors:
   companion_runner:
     upper: {middle: 0.000}
@@ -141,7 +141,7 @@ companion_floors:
     lower: {middle: 2.000}
   companion_companion: {upper: 3.000, lower: 3.000}
 dispersion:
-  home_upper: 0.570
+  home_upper: 0.569
   home_middle: 0.565
   home_lower: 0.573
   apex_h_upper: 0.570
