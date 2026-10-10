@@ -7,6 +7,7 @@ from fractions import Fraction
 from itertools import product
 
 from common.domain import HarmonicSlot
+from planner.chordal_clear import head_clear
 from planner.chordal_figure import dissonant, leans
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
 from planner.chordal_keys import struck_held
@@ -86,7 +87,7 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
         plain: list[tuple[int, int | None]] = [
             (p, None) for p in options(r, k=k, i=i, toward=toward) if _resolves(r, k=k, i=i, head=p,
                                                                                 held_from=held_from)
-            and (r.walkable(k=k, i=i, head=p) if i == walker else i == TOP or r.head_clear(k=k, head=p))]
+            and (r.walkable(k=k, i=i, head=p) if i == walker else i == TOP or head_clear(r, k=k, head=p))]
         held: int | None = None if not held_from or not free(r, k=k, i=i, walker=walker) else suspension_option(
             r, k=k, i=i, prev=held_from[i][0], prev_len=held_from[i][1])
         out.append(plain + ([(held_from[i][0], held)] if held is not None else []))

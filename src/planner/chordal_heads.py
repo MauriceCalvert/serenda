@@ -28,11 +28,11 @@ from planner.chordal_figure import Notes, line_notes, resolvable, unresolved
 from planner.idea_plan import Role
 from playability.playability_hand_reach import ReachBody
 from realizer.sweep_contour import anchor
+from planner.chordal_clear import clear, resolves_over_bass
 
 _PITCH_CLASSES: int = 12
 NEAR: int = 12                                  # a head lies within an octave of its part's home
 _RESOLVE_REACH: int = 4                         # ... or within a third of the dissonance it resolves (`options`)
-_CLEAR: int = 2                                 # S6oo: a walk note clears the bass by more than a whole step
 TOP: int = 0                                    # the top part's index in `ChordalRequest.parts`
 INNER: tuple[int, int] = (1, 2)                 # the two inner parts' indices: either may WALK (S6j.5, F2)
 
@@ -111,18 +111,7 @@ class ChordalRequest:
         lo, hi = self.inner_ranges[i - 1]
         return (all(lo <= p <= hi for _o, _d, p in notes) and not unresolved(notes=notes, head=head, slot=self.slots[k])
                 and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k))
-                and (self.vary_from is None or self.strikes[k].onset < self.vary_from or self._clear(notes)))
-
-    def head_clear(self, *, k: int, head: int) -> bool:
-        """Whether an inner part HOLDING *head* over strike *k* clears the bass line under it by more than a whole step,
-        in the arioso (S6oo: Gm/1005 b25, a held A2 over the bass's passing G2); elsewhere always."""
-        s = self.strikes[k]
-        return self.vary_from is None or s.onset < self.vary_from or self._clear([(s.onset, s.duration, head)])
-
-    def _clear(self, notes: Notes) -> bool:
-        """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with
-        it."""
-        return all(p > b + _CLEAR for o, d, p in notes for bo, bd, b in self.bass_notes if bo < o + d and o < bo + bd)
+                and (self.vary_from is None or self.strikes[k].onset < self.vary_from or clear(self, notes)))
 
 
 @dataclass(frozen=True)
@@ -155,4 +144,4 @@ def options(r: ChordalRequest, *, k: int, i: int, toward: int | None = None) -> 
     lines = [(h, r.top_line(k=k, head=h)[0]) for h in heads]
     return [h for h, ns in lines if all(lo <= p <= hi for _o, _d, p in ns)
             and not unresolved(notes=ns, head=h, slot=r.slots[k])
-            and resolvable(last=ns[-1][2], slot=r.slots[k], after=r.after(k))]
+            and resolvable(last=ns[-1][2], slot=r.slots[k], after=r.after(k)) and resolves_over_bass(r, k=k, notes=ns)]

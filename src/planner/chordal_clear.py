@@ -1,0 +1,54 @@
+"""The arioso's readings of the BASS LINE under the upper parts (docs/Tier3_Design/toccata.md S6oo, S6pp): an inner
+part's notes clear it by more than a whole step, and the top's step out of a dissonance with it lands on a consonance
+with the bass then sounding. Read where the parts are ADMITTED (`ChordalRequest.walkable`, `chordal_heads.options`,
+`chordal_suspend._per_part`), not priced: six re-weightings at the search's equilibrium traded these faults for others
+(S6ee-S6nn). Split out of `planner.chordal_heads` at the M008 gate.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+from typing import TYPE_CHECKING
+
+from planner.chordal_figure import Notes
+
+if TYPE_CHECKING:
+    from planner.chordal_heads import ChordalRequest
+
+_PITCH_CLASSES: int = 12
+_CLEAR: int = 2                                 # S6oo: an inner note clears the bass by more than a whole step
+_CONSONANT: frozenset[int] = frozenset({0, 3, 4, 7, 8, 9})  # S6pp: consonant above the bass, as interval classes
+_STEP: int = 2                                  # S6pp: a step, the move that resolves
+
+
+def _arioso(r: ChordalRequest, k: int) -> bool:
+    return r.vary_from is not None and r.strikes[k].onset >= r.vary_from
+
+
+def clear(r: ChordalRequest, notes: Notes) -> bool:
+    """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with it
+    (S6oo: Gm/1005 b25's walker ran C3 A2 B-flat2 a second over the bass, Bob's BLOCKER)."""
+    return all(p > b + _CLEAR for o, d, p in notes for bo, bd, b in r.bass_notes if bo < o + d and o < bo + bd)
+
+
+def head_clear(r: ChordalRequest, *, k: int, head: int) -> bool:
+    """Whether an inner part HOLDING *head* over strike *k* clears the bass line under it, in the arioso (S6oo: Gm/1005
+    b25, a held A2 over the bass's passing G2); elsewhere always."""
+    s = r.strikes[k]
+    return not _arioso(r, k) or clear(r, [(s.onset, s.duration, head)])
+
+
+def _bass_at(r: ChordalRequest, t: Fraction) -> int | None:
+    """The bass's pitch sounding at *t*, if any."""
+    return next((b for bo, bd, b in r.bass_notes if bo <= t < bo + bd), None)
+
+
+def resolves_over_bass(r: ChordalRequest, *, k: int, notes: Notes) -> bool:
+    """Whether, in the arioso, every step the top's line at strike *k* takes OUT of a dissonance with the bass lands on
+    a consonance with the bass then sounding (S6pp: Gm/1005 b25, G5 resolving to F#5 as the bass moved up to G2, a major
+    seventh; Bob's BLOCKER, *"four sour chords in a row"*); elsewhere always."""
+    if not _arioso(r, k):
+        return True
+    under = [_bass_at(r, o) for o, _d, _p in notes]
+    return all(b is None or c is None or (p - c) % _PITCH_CLASSES in _CONSONANT  # lawcheck: L028 ic above the bass
+               or (a - b) % _PITCH_CLASSES in _CONSONANT or abs(p - a) > _STEP  # lawcheck: L028 ic above the bass
+               for (_o, _d, a), (_q, _e, p), b, c in zip(notes, notes[1:], under, under[1:]))
