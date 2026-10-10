@@ -6087,6 +6087,31 @@ on master since S6gg (`62fa67d8d`), which moved b12-25 (the tendency cost, and t
 top, pull the top toward the tones it resolves to). Bob's S6gg read named it, *"the top line treads water, bars
 19-23"*, a FLAW that S6gg.1 did not record. Open: S6gg's offered heads against S6dd's arch, on C/1000.
 
+## 6mm. The arch priced a unit a whole step, no free band: REFUTED (2026-10-10; S6ll.1's open item)
+
+**The cause probed first.**
+- C/1000's top block spread reads 6.4 at S6dd.3 and S6ee and 3.0 from S6gg on: the last block falls 75 -> 71.
+- With S6gg's offered heads disabled (a scratch run), it stays 3.0, so the cause is the tendency cost's path: b12.2
+  resolved by step, the top goes on lower.
+- At b20-23 the top sits 2-3 semitones under its arch home, inside `astray`'s free band (`// 4`). That is the
+  S6dd critique's first objection (*"the top will sit at the band's edge"*), not taken then.
+
+**Tried:** `astray`'s arch term at one unit a whole step (`// 2`), with no free band.
+
+**Composed** (the six seeds and the 27-compose stress screen, branch against master; all 27 compose on both):
+- C/1000's spread 3.0 -> 6.1, but **C/1000 holds a half bar (strike 16) and D/1010 another (strike 18)**: a hard stop.
+- Elsewhere the spread moves both ways: Gm/1005 6.3 -> 9.3, C/1100 2.4 -> 8.5, A/1105 5.0 -> 6.4, but Dm/1002 5.4 ->
+  1.7, Am/1206 3.1 -> 0.9, F/1202 5.4 -> 2.8, Em/1207 10.1 -> 6.7.
+- Refuted; the code is discarded. A finer weight re-ranks the whole arioso and strands strikes, as S6ee's second
+  compose, S6ff and S6kk did.
+
+**What this round of S6ee-S6mm shows:** every cost added to the arioso's chordal search trades one listener's fault
+for another somewhere among 30 seeds, or strands a strike, at its one-strike horizon and `BRANCH` cut. The arioso is at
+the search's equilibrium. The gains left need the structural items recorded above, not another weight:
+- a search a re-ranking cannot strand (S6kk.1, S6ll);
+- the walk re-voiced at its source (S6kk);
+- a held key the support can re-voice (S6jj).
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

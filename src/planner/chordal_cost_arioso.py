@@ -59,7 +59,7 @@ def astray(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | Non
         return 0
     leap: int = 0 if prev is None else abs(step.heads[TOP] - prev[TOP]) // _THIRD
     pitches = [m for _o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]] or [step.heads[TOP]]
-    return leap + int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=TOP)) // _STEP)
+    return leap + int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=TOP)) // _THIRD)
 
 
 def resolves_under(r: ChordalRequest, *, k: int, step: Step) -> int:
