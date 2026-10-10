@@ -1596,3 +1596,19 @@ change's, 11 closed by R-a, 5 closed with the change).
     task); no G3d value reads either census.
 
 **OUTSTANDING for this change: empty.**
+
+## Rebase onto master 4dd7a362a -- proof (2026-10-10)
+
+Two code conflicts resolved: `checker/piece_checker_struck_second.py` merges master's `decided_from` and "a repeated
+note is no step" (toccata.md S6s.9) with G3d's sonority reading; the shared `piece_checker_sonority.steps_on_any`
+(read by the grip search too, L017) adopts the repeat rule. `realizer/realize_support.py` takes master's (the two-part
+support deleted); toccata.md S6c and duetto_genre.md S3.3a say so.
+
+Q1 `D:\q1\g3d_master_perf` (master, via export) vs `D:\q1\g3d_rebased_perf` (`D:\q1\g3d_rebased_diff.txt`): 1,433
+identical; every move is G3d's (scarlatti's four: the grips; the five Device-D duettos: B4/B5/B6/R; the capriccio
+items: B6's span 12 through `bass_window`, proved by a span-10 hybrid equal to master byte for byte). No new ERROR.
+**The span shifts which capriccio seeds compose:** default and chordal Dm_1001 now compose (0 errors), arioso Dm_1001 is
+newly refused ("support BWV 911/1 approach: no runner over the inner parts", a reason master already gives); refusals
+4 -> 3. The repeat rule moved no note. The four scarlatti pieces are byte-identical to the approved delivery
+(`d:\downloads\serenda\scarlatti_g3d\`). Full suite: every failure also fails on master's export (the known list, plus
+master's own `keyboard_3_woven` formation tables x3 and M006 `arioso_accompaniment.py` x2).
