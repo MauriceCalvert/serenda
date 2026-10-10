@@ -23,3 +23,18 @@ def struck_on_seats(seats: Sequence[Note], uppers: Sequence[Note]) -> int:
         at.setdefault(s.onset.ticks, []).append(s.pitch)
     return sum(1 for u in uppers for p in at.get(u.onset.ticks, ())
                if abs(u.pitch - p) % 12 in _GRIND)  # lawcheck: L028 an interval class
+
+
+def doubled_dissonance(walk: Sequence[Note], uppers: Sequence[Note]) -> int:
+    """COST -- Bob's DOUBLED DISSONANCE (toccata_implement.md S4y): the walk notes (any, a seat or a passing note) with
+    which two or more upper notes are attacked on ONE pitch class a second, seventh or ninth from it -- a dissonance
+    doubled in octaves (three-part Gm/1005 b16: E-flat5 and E-flat4 struck over a walking D3, then B-flat4 and B-flat3
+    over A2). A single passing dissonance off the seat stays free (Bach's); doubling one is the fault."""
+    at: dict[int, list[int]] = {}
+    for u in uppers:
+        at.setdefault(u.onset.ticks, []).append(u.pitch)
+    count: int = 0
+    for w in walk:
+        clashing = [p for p in at.get(w.onset.ticks, ()) if abs(p - w.pitch) % 12 in _GRIND]  # lawcheck: L028 an ic
+        count += len(clashing) >= 2 and len({p % 12 for p in clashing}) < len(clashing)  # lawcheck: L028 pc
+    return count

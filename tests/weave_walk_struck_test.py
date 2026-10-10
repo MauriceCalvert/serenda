@@ -28,3 +28,14 @@ def check_a_held_dissonance_a_consonance_and_an_off_seat_clash_cost_nothing() ->
 
 def check_every_upper_part_struck_dissonant_counts() -> None:
     assert struck_on_seats(SEATS, [_n(62, F(0)), _n(71, F(0), voice=1)]) == 2                   # D4 and B4 over C3
+
+
+def check_a_dissonance_doubled_in_octaves_over_a_walk_note_costs_one() -> None:
+    """toccata_implement.md S4y (three-part Gm/1005 b16): E-flat5 and E-flat4 struck over a walking D3 cost one; a single
+    passing dissonance, two different dissonant pitch classes, and a doubled consonance cost nothing (REJECT halves)."""
+    from weave.weave_walk_struck import doubled_dissonance
+    walk = [_n(50, F(3, 8), voice=2)]                                                    # D3, a passing note
+    assert doubled_dissonance(walk, [_n(75, F(3, 8)), _n(63, F(3, 8), voice=1)]) == 1    # E-flat5, E-flat4
+    assert doubled_dissonance(walk, [_n(75, F(3, 8))]) == 0, "a single passing dissonance is Bach's"
+    assert doubled_dissonance(walk, [_n(75, F(3, 8)), _n(61, F(3, 8), voice=1)]) == 0, "E-flat and C-sharp: not doubled"
+    assert doubled_dissonance(walk, [_n(74, F(3, 8)), _n(62, F(3, 8), voice=1)]) == 0, "D in octaves: a consonance"

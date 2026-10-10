@@ -2443,6 +2443,31 @@ episode end, where the ruling's own measurement has Bach thinning a quarter to a
 fugue that alone puts our two-part bars above Bach's maximum. **Decided (S6 item 8): kept as built** -- the reasons there; the question was whether the landing thins at
 Bach's rate (a drawn share, or ranked against keeping both run parts) rather than always.
 
+## 4y. The walked episode's doubled dissonance, a cost (2026-10-10; three-part Gm/1005 b16, Bob's BLOCKER)
+
+**Correction first:** way_of_working's Out of the rut reads *"one fix per cause that recurs across seeds, or per
+BLOCKER"* -- a BLOCKER is fixed on its own; only a single seed's FLAW is logged and left. S6 item 9 stopped the
+per-bar fugue work on a misreading; the BLOCKERs it lists are in scope, one at a time.
+
+**The cause** (three-part Gm/1005's fugue b16, inside the walked episode b15-19): at beats 2.5 and 4.5 both upper
+parts strike ONE pitch class in octaves a minor ninth over the walk -- E-flat5 and E-flat4 over a passing D3, then
+B-flat4 and B-flat3 over A2 (Bob: *"a wrong chord"*). Bob's grind cost (S8.14.16) prices an upper note struck with a
+walk SEAT only; these clash with walk PASSING notes, so pass 2 paid nothing. A single passing dissonance off the seat
+is Bach's and stays free; a DOUBLED one is the fault.
+
+**Fix** (`weave_walk_struck.doubled_dissonance`, in `weave_ep_uppers.unary`'s cost): one unit per walk note -- a seat
+or a passing note -- with which two or more upper notes are attacked on one pitch class a second, seventh or ninth
+from it. A cost, never a veto. Test with its must-reject cases.
+
+**Prediction** (four at once against master: three-part Gm/1005 and C/1002, four-part Gm/1005 and D/1010): the
+capriccios byte-identical; the fugues move only in walked episodes that carried a doubled dissonance; three-part
+Gm b16's doubled ninths gone; errors 0. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in moved bars.
+
+**Composed: as predicted.** Only three-part Gm/1005 moved, b16-17; three-part C/1002 and both four-part works
+byte-identical; capriccios byte-identical; errors 0. b16 now sounds E-flat5 over G4 over D3 and B-flat4 over D4 over
+A2: no doubled ninth. **Bob** (blind, three-part Gm/1005): no BLOCKER; in the moved bars a FLAW only (b15-18, the
+upper pair fused). Released.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
@@ -2538,6 +2563,8 @@ Bach's rate (a drawn share, or ranked against keeping both run parts) rather tha
    D/1010 where the four-part one had three. **Decided, under his /goal: the per-bar fugue fixes stop here.** **His
    decision:** whether the capriccio's fugue goes three-part by default (the S6aa renders in `d:\downloads\serenda\`
    are the comparison).
+   (Corrected by S4y: Out of the rut fixes a BLOCKER on its own -- "or per BLOCKER"; only one seed's FLAW is left.
+   The per-bar BLOCKERs below are in scope one at a time; three-part Gm/1005 b16 was fixed so, S4y.)
    **Measured** (2026-10-10, the same four seeds as `capriccio_work` and `capriccio_work_three`, fugues on the woven
    consorts): checker warnings per 100 notes, three-part against four-part -- C/1002 3.8 vs 6.9, Dm/1000 3.1 vs 5.7,
    Gm/1005 3.0 vs 3.9, D/1010 4.6 vs 5.4: lower on every seed. Bob, blind, on the four three-part fugues: C/1002 one

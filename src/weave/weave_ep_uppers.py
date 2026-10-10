@@ -27,7 +27,7 @@ from weave.weave_walk_against import doubled_leading
 from weave.weave_walk_faults import any_hard, cost_of
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_hollow import hollow_downbeats
-from weave.weave_walk_struck import struck_on_seats
+from weave.weave_walk_struck import doubled_dissonance, struck_on_seats
 
 _FOURTH: int = 5
 _PERCENT: int = 100
@@ -51,7 +51,8 @@ def unary(fr: Frame, node: Node, walk: Sequence[Note], context: Sequence[Note]) 
     lows = [min((u.pitch for u in notes if u.onset.ticks <= s.onset.ticks < u.onset.ticks + u.duration.ticks),
                 default=None) for s in seats]
     terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, notes)
-                             + struck_on_seats(seats, notes) + hollow_downbeats(seats, notes, bar_start=lo),
+                             + struck_on_seats(seats, notes) + hollow_downbeats(seats, notes, bar_start=lo)
+                             + doubled_dissonance(mine, notes),
                              "prefs": sum(1 for s, low in zip(seats, lows) if low is not None and s.pitch > low - _FOURTH)}
     if node.spec is not None:
         new, plays, recent, material, inv, sustain, oblique, band, plan = node.rank

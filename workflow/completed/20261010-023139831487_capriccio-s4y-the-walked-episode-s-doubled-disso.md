@@ -1,0 +1,3 @@
+## 2026-10-10 (02:31) — capriccio S4y: the walked episode's doubled dissonance, a cost -- three-part Gm/1005 b16 cleared
+
+toccata_implement.md S4y. Three-part Gm/1005's fugue b16 (Bob's BLOCKER): both upper parts struck one pitch class in octaves a minor ninth over a walking-bass passing note; the grind cost prices only walk seats. New pass-2 cost weave_walk_struck.doubled_dissonance (two or more uppers on one pitch class a 2nd/7th/9th from any walk note struck with them). Screen: only three-part Gm b16-17 moved, all else byte-identical, errors 0; Bob: no BLOCKER. Also corrected S6 item 9: Out of the rut fixes BLOCKERs one at a time.
