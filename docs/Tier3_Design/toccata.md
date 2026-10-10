@@ -5844,6 +5844,25 @@ Gm, Cm, Fm; seeds 1100-1111), at once under the machine lock. Eleven compose. **
 Tests: `capriccio_chordal_test` adds a must-reject fixture: C5 held with the top's range starting at C5, so its
 resolution B4 lies under the compass.
 
+### 6hh.1 The fast_arioso screen, and S6dd on fresh seeds
+
+**Twelve more seeds,** `--idiom fast_arioso` (the same twelve keys, seeds 1200-1211), on master `f41739eeb`: all
+twelve compose, errors 0.
+
+**S6dd's arch on them** (S6dd's ruler, the top's 4-bar block spread over each arioso; Bach's four 5.4-11.9; ours
+2.0-3.3 on three of four seeds before S6dd):
+
+| seed | spread | seed | spread | seed | spread |
+|---|---|---|---|---|---|
+| C/1200 | 11.0 | G/1201 | 8.5 | F/1202 | 5.4 |
+| D/1203 | 5.8 | B-flat/1204 | 5.2 | A/1205 | 6.6 |
+| Am/1206 | **3.1** | Em/1207 | 10.1 | Dm/1208 | 7.6 |
+| Gm/1209 | 4.6 | Cm/1210 | **2.3** | Fm/1211 | 5.4 |
+
+- Eight of twelve sit in Bach's band, two just under it, and two below (Am/1206, Cm/1210).
+- The arch generalises on most fresh seeds, not all. Two of the three low ones are minor, like Dm/1002 (S6dd.2): a
+  candidate for a listener's read, not acted on without one.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
