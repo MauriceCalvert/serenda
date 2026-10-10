@@ -2594,6 +2594,21 @@ no novel seat gated -- and b68 now echoes b56), C and Dm 0 -> 0. **Bob, blind, o
 restatement no longer among his faults. His top FLAWs now: D's link-bar formula (his ruling, S8.13.17), C b11-15's
 upper pair in sevenths, Gm b25's fifths.
 
+## 4x. The chordal body's last strike ends its top on a consonance (2026-10-10; Dm/1000 b23, Bob's BLOCKER)
+
+b23 was the chordal body's LAST strike: `chordal_figure.resolvable` passed its top line's held E6 over F because the
+approach's first chord offers a step (D) -- but inside the body `chordal_suspend._resolves` holds the next head to that
+step, and across the seam nothing does: the approach's runner draws its first head inside its Bach-mined window (2-18
+semitones over its support, S6c.4), D6 above it, so E6 left by a tritone. The fix: at the last strike the top's
+`options` read no following slot, so its line ends on a consonance (`chordal_heads.options`; the inner walkers and every
+other strike unchanged). Four capriccio movements (C/1002, Dm/1000, D/1004, Cm/1006, before and after): only Dm b23
+moved (0.6 %), the top now holding C6 and stepping into b24; errors unchanged (Cm/1006's one pre-existing). Bob, blind
+(b20-24): no BLOCKER. A test whose two-strike fixture read suspensions at the last strike now reads them at an inner one;
+`check_the_bodys_last_strike_ends_the_top_on_a_consonance` pins the rule. Delivered
+`d:\downloads\serenda\capriccio_Dm_1000_b23\` -- the capriccio movement alone: the whole work's fugue movement ran past a
+20-minute timeout on master (the fugue changes landed by other lanes since; not this change, which touches only the
+chordal body). With S4j-S4q, every BLOCKER Bob named on C/1002 and Dm/1000 is resolved or shown Bach's.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

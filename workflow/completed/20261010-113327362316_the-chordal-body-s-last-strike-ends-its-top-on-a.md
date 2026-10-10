@@ -1,0 +1,3 @@
+## 2026-10-10 (11:33) — The chordal body's last strike ends its top on a consonance (S4x): Dm/1000 b23 resolved
+
+Dm/1000 b23 (Bob's last BLOCKER on the capriccio pieces): the chordal body's last strike accepted a top line ending on a dissonance whose step resolution only the approach could take, and the approach's runner, inside its Bach-mined window, leapt a tritone instead. chordal_heads.options: at the last strike the top's line ends on a consonance. Four capriccio movements: only Dm b23 moved (0.6%), errors unchanged; Bob no BLOCKER in b20-24. The todo handoff entry closed. Record: toccata_implement.md S4x.

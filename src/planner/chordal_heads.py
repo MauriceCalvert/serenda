@@ -142,6 +142,10 @@ def options(r: ChordalRequest, *, k: int, i: int, toward: int | None = None) -> 
         return heads
     lo, hi = r.top_range
     lines = [(h, r.top_line(k=k, head=h)[0]) for h in heads]
+    # The body's LAST strike has no strike after it to hold the next head to a resolution (`chordal_suspend._resolves`);
+    # the approach's runner draws its own first head inside a Bach-mined window and need not take the step, so the top's
+    # line ends there on a consonance (toccata_implement.md S4x: Dm/1000 b23, E6 held over F and left by a tritone).
+    after = None if k == len(r.strikes) - 1 else r.after(k)
     return [h for h, ns in lines if all(lo <= p <= hi for _o, _d, p in ns)
             and not unresolved(notes=ns, head=h, slot=r.slots[k])
-            and resolvable(last=ns[-1][2], slot=r.slots[k], after=r.after(k)) and resolves_over_bass(r, k=k, notes=ns)]
+            and resolvable(last=ns[-1][2], slot=r.slots[k], after=after) and resolves_over_bass(r, k=k, notes=ns)]

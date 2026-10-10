@@ -273,11 +273,23 @@ def check_a_suspension_is_prepared() -> None:
 
 
 def check_only_a_part_that_moves_not_may_suspend() -> None:
-    """Over a running top line the top never suspends; an inner part may, but never the part that walks (S6j.5)."""
-    r = _req(cells=(_HELD, _RUN))
+    """Over a running top line the top never suspends; an inner part may, but never the part that walks (S6j.5). Read
+    at a strike that is not the body's last (S4x: there the top's line must end on a consonance)."""
+    r = _req(cells=(_HELD, _RUN, _RUN), slots=(_I, _V, _I))
     sets = head_sets(r, k=1, held_from=((72, _H), (60, _H), (48, _H)))
     assert not any(0 in s.held for s in sets) and any(2 in s.held for s in sets) and any(1 in s.held for s in sets)
     assert all(s.walker not in s.held for s in sets) and {s.walker for s in sets} == {None, 1, 2}
+
+
+def check_the_bodys_last_strike_ends_the_top_on_a_consonance() -> None:
+    """S4x: at the body's LAST strike no strike follows to hold a resolution, so a top head whose line would end on a
+    dissonance is refused there even where the following slot offers a step; the same head at an inner strike is kept."""
+    inner = _req(cells=(_RUN, _RUN, _RUN), slots=(_I, _V, _I))
+    last = _req(cells=(_RUN, _RUN), slots=(_I, _V))
+    dissonant_end = [h for h in options(inner, k=1, i=0)
+                     if dissonant(pitch=inner.top_line(k=1, head=h)[0][-1][2], slot=inner.slots[1])]
+    assert dissonant_end, "the fixture must offer a top head ending on a dissonance at an inner strike"
+    assert all(h not in options(last, k=1, i=0) for h in dissonant_end), "the last strike ends the top consonant"
 
 
 def check_a_walk_takes_the_inner_line_from_its_head() -> None:
