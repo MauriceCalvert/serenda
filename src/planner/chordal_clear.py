@@ -69,8 +69,8 @@ def inner_order(r: ChordalRequest, *, k: int, heads: tuple[int, ...], walker: in
     if not in_body(r, k):
         return True
     upper, lower = heads[1], heads[2]
-    if upper <= lower:
-        return False
+    if upper <= lower or any(p <= upper for _o, _d, p in r.top_line(k=k, head=heads[0])[0]):
+        return False                            # S6tt: the top's line keeps above the upper inner part's head too
     if walker is None:
         return True
     walk = [p for _o, _d, p in r.walk(k=k, head=heads[walker])[0]]
