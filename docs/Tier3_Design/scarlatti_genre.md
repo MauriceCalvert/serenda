@@ -581,6 +581,18 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    probe): 0 errors, warnings unchanged, Dm/4's LH stops at bar 51, triads 20 of 151. Bob (Dm/4, C/1): no BLOCKER; the
    hammering is gone; one grip-caused FLAW, Dm/4 bar 59's low RH grip B♭3 (predicted). Delivered to
    `d:\downloads\serenda\scarlatti_g3d2a\`. *Status:* BUILT and AUDIBLE; G3d.2p next.
+
+   *G3d.2p (2026-10-10), the bass line priced* (`design_g3d2.md` S4.3; operator ruling G-3, "price them first"):
+   `beat_bass` takes the least-WARNING legal line (`gait.gait_bass_priced`), each bass note priced by the checker's
+   own `beat_octaves` and `metric_parallels` finders against the lead (`surface.surface_beat_bass_price`, a two-note
+   state), today's motion preference ordering the ties; the gait keeps its line. **Prediction, registered before the
+   confirming compose** (design S10.2p, on the G3d.2a tree): 0 errors in all four; warnings 12 / 15 / 20 / 13 -> **2 /
+   9 / 4 / 7**: `beat_octaves` 34 -> 1 (G/2 bar 69, the cadence seam, new), `metric_parallels` 7 -> 0, and two
+   unpriced kinds appear on Dm/4 (`exposed_second` bar 58, `chord_not_stated` bar 60); every other warning kept. LH line
+   onsets moved 26 / 9 / 52 / 47 (C/1 bars 10-12, 26-27, 31-35, 41, 49-50; G/2 15, 17, 24, 29, 44, 68; Am/2 2, 5, 19,
+   21-22, 24-31, 46, 55-59, 66-68; Dm/4 3, 5-8, 20-22, 34, 53-60); every RH line row and cadence stamp unchanged; RH
+   grips C/1 bar 50 struck (6 -> 7), Dm/4 bar 59 unstruck (20 -> 19); LH struck 23 / 32 / 38 / 57, triads 23 (15.3%),
+   class kept 56 / 103; rows moved 7.7 / 1.6 / 9.7 / 10.6%.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled
