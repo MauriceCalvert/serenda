@@ -80,7 +80,10 @@ def check_a_suite_of_chains_draws_one_per_work_and_every_chain_is_reachable() ->
     assert suite_plan.drawn_chain("capriccio_fugue", seed=1004) is None, "a suite of one list draws nothing"
     for name, movements in chains.items():
         genres = [m["genre"] for m in movements]
-        assert genres[0] == "capriccio" and genres[-1] == "fugue4" and genres.count("fugue4") in (1, 2), name
+        assert genres == ["capriccio", "sinfonia"], name  # the fugue in three parts (toccata.md S6aa, S6 item 9)
+    four: dict = yaml.safe_load(suite_plan.SUITES_PATH.read_text(encoding="utf-8"))["suites"]["capriccio_work_four"]
+    assert set(four["chains"]) == set(chains), "the four-part work draws the same chains"
+    assert all([m["genre"] for m in ms] == ["capriccio", "fugue4"] for ms in four["chains"].values())
 
 
 @pytest.mark.parametrize("spec, match", [

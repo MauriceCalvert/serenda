@@ -2601,6 +2601,12 @@ Later landings (S4s.1, S4y) moved it; nothing to fix.
    "medium confidence, depends on tempo"), D/1010 none. The four-part record holds a BLOCKER on three of the four.
    Fewer, not none: the three-part fugue is not a cure, it is the cleaner texture. All four three-part works are
    rendered beside the four-part ones in `d:\downloads\serenda\` (`capriccio_work_three_*`).
+   **Decided, under his /goal ("make sensible decisions yourself"; 2026-10-10): the capriccio's fugue goes THREE-PART
+   by default.** Bach's density (three voices at 23-69 % of onsets, four at 0-16 %), fewer warnings on every seed, and
+   fewer BLOCKERs (Gm b16 since fixed, S4y) all point one way. `capriccio_work` is now the three-part work (its fugue the
+   sinfonia on harpsichord3_woven, `tools/capriccio_fugue.py`'s default for that genre); the four-part work is kept,
+   unchanged, as `capriccio_work_four`. Screened: `capriccio_work` D/1010 and C/1002 byte-identical to the former
+   `capriccio_work_three --fugue-consort harpsichord3_woven`. Reversible by one word: swap the two suite names back.
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for

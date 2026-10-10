@@ -76,7 +76,7 @@ suites:
     movements:
       - {genre: capriccio, idiom: arioso}
       - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-  # capriccio_work (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
+  # capriccio_work_four (toccata_implement.md S4g; his "different seeds should produce toccatas with different structures"):
   # ONE of Bach's chains per work, drawn by the work's seed (suite_composer._drawn, each chain weighed equal). A TOCCATA
   # movement is a free opening, a body by its idiom (arioso: the slow sigh, S4f; chordal: the fast intricate
   # counterpoint, S6n; fast_arioso: a short fast section then the arioso, toccata.md S6s), an approach and a close;
@@ -85,7 +85,7 @@ suites:
   # fugue of the same kind); they return with a second part of its own kind (a short free link into the slow body, a
   # contrasting second fugue). The `sequence` chain (910/2's sequential Adagio) left it on his ear too (S4i: the
   # one-bar V7 -> I through the keys heard as transposition however its links vary; "retire sequence").
-  capriccio_work:
+  capriccio_work_four:
     consort: harpsichord4_hands
     chains:
       arioso:                 # 910 b1-40 and fugue I; 915's adagio; 913's suspensions
@@ -97,11 +97,12 @@ suites:
       fast_arioso:            # 911, 913, 914 (toccata.md S6s): the run, a short fast section, the slow one, the fugue
         - {genre: capriccio, idiom: fast_arioso}
         - {genre: fugue4, episode_idiom: wtc4, restatement_variation: toccata_fugues, head_from: opening}
-  # capriccio_work_three (toccata.md S6aa; toccata_implement.md S6 item 3, the fugue's voices): capriccio_work's chains,
-  # each fugue in THREE parts -- the sinfonia, the three-part woven Form his ear approved the walk in -- as Bach's toccata
-  # fugues sound three voices at 23-69% of onsets and four at 0-16%. Beside capriccio_work, never in place of it: which
-  # the work keeps is his word. The fugue's consort is named on the command line (`--fugue-consort harpsichord3`).
-  capriccio_work_three:
+  # capriccio_work (toccata.md S6aa; toccata_implement.md S6 item 3 and S6 item 9, decided 2026-10-10 under his /goal):
+  # the chains above, each fugue in THREE parts -- the sinfonia, the three-part woven Form his ear approved the walk in --
+  # as Bach's toccata fugues sound three voices at 23-69% of onsets and four at 0-16%; measured, fewer checker warnings
+  # on every seed and fewer BLOCKERs than the four-part fugue. The four-part work stays as `capriccio_work_four`.
+  # The fugue's consort defaults to harpsichord3_woven (tools/capriccio_fugue.py).
+  capriccio_work:
     consort: harpsichord4_hands
     chains:
       arioso:

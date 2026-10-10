@@ -36,6 +36,7 @@ from publisher.render import render_flac
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OCCASION: str = "capriccio_fugue"           # the default suite; --occasion names another (S4e)
 _CONSORT: str = "harpsichord4_hands"       # the suite's one consort (suites.yaml), read by the render
+_WOVEN: dict[str, str] = {"sinfonia": "harpsichord3_woven"}  # a genre's consort when --fugue-consort names none
 _FUGUES: frozenset[str] = frozenset({"fugue4", "sinfonia"})  # the woven movements' genres: the four-part fugues (and
 # S4e's slow imitative section), and the three-part one (toccata.md S6aa: Bach's toccata fugues sound three voices at
 # 23-69% of onsets, four at 0-16%)
@@ -66,7 +67,7 @@ def _formation(results: list[ComposeResult], *, starts: list[int], last_bar: int
 
 
 def _padded(mid: mido.MidiFile, *, tracks: int) -> mido.MidiFile:
-    """*mid* with empty tracks appended up to *tracks*: a three-part fugue (`capriccio_work_three`, toccata.md S6aa)
+    """*mid* with empty tracks appended up to *tracks*: a three-part fugue (`capriccio_work`, toccata.md S6aa)
     joins a four-part capriccio on its own first tracks, the fourth silent through it."""
     assert len(mid.tracks) <= tracks, f"a later movement has {len(mid.tracks)} tracks, more than the work's {tracks}"
     for _ in range(tracks - len(mid.tracks)):
@@ -116,8 +117,8 @@ def main() -> int:
     parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): capriccio_fugue, "
                         "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f), "
                         "capriccio_fast_arioso_fugue (toccata.md S6s) or "
-                        "capriccio_work (S4g: one of Bach's chains drawn by the seed), or capriccio_work_three (its fugue in "
-                        "three parts, toccata.md S6aa)")
+                        "capriccio_work (S4g: one of Bach's chains drawn by the seed, its fugue in three parts, toccata.md "
+                        "S6aa), or capriccio_work_four (its fugue in four)")
     parser.add_argument("--out", type=Path, required=True, help="the folder to write the work into")
     parser.add_argument("--no-render", action="store_true", help="skip the REAPER render")
     args = parser.parse_args()
@@ -129,7 +130,8 @@ def main() -> int:
     suite = compose_suite(occasion=args.occasion, home_key=args.home_key, seed=args.seed,
                           output_dir=args.out / "_sections",
                           seeds=tuple(args.fugue_seed if i == last else None for i in range(len(genres))),
-                          consorts=tuple(args.fugue_consort if g in _FUGUES else None for g in genres))
+                          consorts=tuple(args.fugue_consort or _WOVEN.get(g) if g in _FUGUES else None
+                                         for g in genres))
     results = [m.result for m in suite.movements]
     work = args.out / f"{args.occasion}_{args.home_key}_{args.seed}"
     starts = _join(results, work=work)
