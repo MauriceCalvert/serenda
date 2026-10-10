@@ -2538,6 +2538,13 @@ Bach's rate (a drawn share, or ranked against keeping both run parts) rather tha
    D/1010 where the four-part one had three. **Decided, under his /goal: the per-bar fugue fixes stop here.** **His
    decision:** whether the capriccio's fugue goes three-part by default (the S6aa renders in `d:\downloads\serenda\`
    are the comparison).
+   **Measured** (2026-10-10, the same four seeds as `capriccio_work` and `capriccio_work_three`, fugues on the woven
+   consorts): checker warnings per 100 notes, three-part against four-part -- C/1002 3.8 vs 6.9, Dm/1000 3.1 vs 5.7,
+   Gm/1005 3.0 vs 3.9, D/1010 4.6 vs 5.4: lower on every seed. Bob, blind, on the four three-part fugues: C/1002 one
+   BLOCKER (b7, two exposed parts in struck sevenths and ninths), Dm/1000 none, Gm/1005 one (b16, a doubled minor ninth,
+   "medium confidence, depends on tempo"), D/1010 none. The four-part record holds a BLOCKER on three of the four.
+   Fewer, not none: the three-part fugue is not a cure, it is the cleaner texture. All four three-part works are
+   rendered beside the four-part ones in `d:\downloads\serenda\` (`capriccio_work_three_*`).
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for
