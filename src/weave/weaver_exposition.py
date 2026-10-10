@@ -19,7 +19,7 @@ where Bach's exposition puts them.
 from fractions import Fraction
 
 from common.domain import EntrySpec
-from weave.weave_complex import WeaveComplex
+from weave.weave_complex import FREE, WeaveComplex
 from weave.weave_expo_seat import joint_applies, joint_seats
 from weave.weave_line import WeaveLine
 from weave.weaver_key import clashing_heads
@@ -80,5 +80,10 @@ def exposition_candidates(*, cx: WeaveComplex, entries: list[EntrySpec], k: int,
     trailing: list[int] = [entries[k - i].lead_voice for i in range(1, min(k + 1, len(cx.lines)))]
     stepped = [(breaths, _exp_step(cx, entries, k, onset, breaths, last))
                for breaths in _exp_breaths(trailing, clashing_heads(cx.lines))]
+    # The step's SEAT, part by part (line i in the part the subject entered k-i steps ago, FREE elsewhere): carried in
+    # the coordinate so a later statement's novelty reads the exposition's seats too (toccata_implement.md S4dd).
+    order: list[int] = [FREE] * len(cx.parts.order)
+    for i in range(min(k + 1, len(cx.lines))):
+        order[entries[k - i].lead_voice] = i
     for breaths, block in fewest_collisions_first(cx, [s for s in stepped if s[1] is not None]):   # W-9
-        yield block, ("exp", k, tuple(sorted(breaths.items())))
+        yield block, ("exp", k, tuple(sorted(breaths.items())), tuple(order))

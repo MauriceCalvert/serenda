@@ -2570,6 +2570,30 @@ again (a sixteenth's silence at beat 4.75, unread by Bob, also a hole); Dm, Gm b
 every instant all parts rest, in the four fugues: master 2, now 0. Not re-read by Bob: the only change restores
 planned durations where the texture had stopped.
 
+## 4dd. A statement's novelty reads the exposition's seats (2026-10-10; Bob's restatement FLAW, recurring)
+
+**The cause, recurring across seeds** (Bob's blind reads after S4aa-S4cc): late tonic statements restate the
+exposition note for note -- Gm/1005 b23 = b3 (only one part an octave off), D/1010 b56 and b62 = b4, b61 = b7,
+b65 = b3; a peer's read of D names b97/103/109 recycling b45. A statement's candidates walk the seats novel first (the
+novelty rule as a preference, `weaver_station._statement`), but novelty was read on the whole coordinate -- breaths,
+displacement and variant tag included -- and only against earlier STATEMENTS: an exposition step's coordinate,
+`("exp", k, breaths)`, names no seat. So a tonic statement re-seating the exposition's full entry was 'novel'.
+
+**Fix:** the exposition step's coordinate carries its seat (`weaver_exposition`: line i in the part the subject
+entered k-i steps ago); a statement is novel only where its coordinate is unused AND its SEAT (level, order) is one no
+earlier entry sounded (`weaver_station._seated`). A preference, never a veto: the repeats stay the backstop.
+
+**Prediction** (the four default works against master 413784fbd): capriccios byte-identical; each fugue moves from its
+first statement whose first choice re-seated an earlier entry; Gm b23's literal restatement gone (another part
+carries the subject); errors 0. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in moved bars.
+
+**Result:** capriccios byte-identical; Dm byte-identical (no repeat to avoid); C moved fugue b17-20, Gm b14-26, D
+b35-64; errors 0, no refusal, compose times unchanged. Bars restated literally (60 % or more of an earlier bar's
+notes, same part, same pitch, same beat): Gm 1 -> 0 (b23 = b3 gone), D 4 -> 2 (b56, b61, b62 gone; b65 = b3 stays --
+no novel seat gated -- and b68 now echoes b56), C and Dm 0 -> 0. **Bob, blind, on C, Gm, D:** no BLOCKER on any; the
+restatement no longer among his faults. His top FLAWs now: D's link-bar formula (his ruling, S8.13.17), C b11-15's
+upper pair in sevenths, Gm b25's fifths.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

@@ -26,6 +26,7 @@ from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
 from weave.weave_variant_rank import deployed_first
+from weave.weave_seat_novelty import seated_by
 from weave.weave_place import can_seat
 from weave.weaver_key import clashing_heads, entry_breaths, level_for_key
 from weave.weaver_tables import orbit_for_lead
@@ -141,14 +142,15 @@ def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: fro
     lead: int = entry.lead_voice
     home: tuple[int, ...] = home_order(cx)
     want: int = level_for_key(cx.key, entry.local_key)
+    seated: frozenset = seated_by(used)
     for prefer_novel in (True, False):   # novel coordinate first (the novelty rule as a preference),
         for level in (lv for lv in _levels(cx, want) if lv == want or not tag):   # then a repeat as backstop
             ficta: Ficta = tonal_answer_ficta(cx, level)
             order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
             for breaths in entry_breaths(order0, lead, heads_clash=bool(clashing_heads(cx.lines))):
                 seats = [(order, displace, coord) for order, displace in _seat_candidates(cx, lead, level)
-                         if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace)) + tag) in used)
-                         != prefer_novel]
+                         if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace)) + tag) not in used
+                             and (level, order) not in seated) == prefer_novel]
                 for order, displace, coord, block in fewest_collisions_first(cx, [(*s, entry_notes(   # W-9
                         cx=cx, order=s[0], level=level, onset=onset, prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
                         breaths=breaths, displace=s[1], last=last)) for s in seats]):
