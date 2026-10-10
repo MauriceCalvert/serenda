@@ -6012,6 +6012,22 @@ return is small.
   search robust to a re-ranking, so that a cut never strands a playable strike. That is S6ff's lesson too, and the
   next structural item for this body.
 
+### 6kk.1 The held half bar's cause, probed; a proposal for the operator (2026-10-10)
+
+**Probed** (S6kk's code re-applied in a scratch tree, never landed): at C/1000's dead strike 16, choices DO pass the
+hard checks on some paths. The dead end is the path's, decided four strikes back, beyond `UNWIND` = 3.
+- With `UNWIND` = 4 the held half bar is gone (1,052 choices priced, the capriccio in 49 s). With 5, the same.
+
+**The proposal (not done: `UNWIND` = 3 is the operator's own number, toccata_implement.md S4f.2: *"unwinding 2-3
+strikes shouldn't be a problem?"*):**
+- On a dead end, before a half bar gives way, the search tries again unwinding 4, then 5 strikes. The held chord is the
+  last-ranked choice (S4k.2), and searching deeper first honours that. A search that meets no dead end is unchanged.
+- With it, S6kk could land again. Its gains: C/1000's inner leaps 4.2 to 1.5 per 100, and Dm/1002's and Am/1206's
+  crossings under the bass emptied (16 to 4, 7 to 0). Those are Bob's "inner parts lurch" (three seeds) and his 6/4s
+  (four seeds).
+- It would also give the S6ff look-ahead and S6ee's full weight a search that a re-ranking does not strand. Their
+  other faults (Dm's approach refusal, the octaves trade) stand on their own.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
