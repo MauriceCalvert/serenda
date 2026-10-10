@@ -173,7 +173,12 @@ then derive RELATIONS that turn the discovered vocabulary into a grammar.
   run-length HISTOGRAM the median is taken from (one computation): `tools/mine_panel_layout.py`
   writes it into `panel_layout.yaml`, where the imitative development draws a panel's span from
   it. `extract_type_grammars.slice_members` is the member rule both read.
-- `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`.
+- `device_recover.py` — round-trip: recover the device chain from a *generated* `.note`. It reads every row
+  of a track raw (*line reading*, G3d `docs/Tier3_Design/scarlatti_grips/design.md` S13.2 risk 1: its bass track by
+  mean pitch, its density by row count), so a same-voice chord's members count as notes of their track -- as the
+  duetto's unmarked Device D doubles always have. Off the grip path: it serves the genres with a device schedule
+  (duetto, invention), and the scarlatti genre, the one that grips, declares none; a gripping `.note` must be read through
+  `check_piece_cli.load_note_csv` (its `.lines` sidecar) and `theory.voice_line` first.
 - `extract_canon_rhythm.py` + `extract_canon_rhythm_table.py` + `extract_canon_rhythm_io.py` +
   `extract_canon_rhythm_emit.py` (types in `canon_rhythm_types.py`) — how Bach's canonic voices
   BREATHE: the per-voice measurement (inter-onset values, the gaps that are rests, sliding 2-bar

@@ -6,6 +6,12 @@ _harmonic_quality so the module path is unchanged for callers. The nested
 (_sounding_note) -- it closed over no caller locals -- which keeps
 _harmonic_quality itself under the per-function cap without touching the
 accumulation order that fixes its float result.
+
+The interval between two voices is read between their LINE notes
+(`theory.voice_line.voice_lines`, the line rule, L017): one defined pitch per
+voice per instant. A member struck with a line note (a grip tone, a legacy
+chord member) is not that voice's pitch here -- without the line rule the
+reading took whichever co-onset member the voice's list happened to hold first.
 """
 
 from fractions import Fraction
@@ -16,6 +22,7 @@ from common.constants import (
 )
 from common.domain import Note
 from theory.metre import is_strong_beat_onset
+from theory.voice_line import voice_lines
 
 
 def _sounding_note(vnotes: list[Note], t: Fraction) -> Note | None:
@@ -28,11 +35,7 @@ def _sounding_note(vnotes: list[Note], t: Fraction) -> Note | None:
 
 
 def _harmonic_quality(notes: list[Note], metre: tuple[int, int]) -> float:
-    by_voice: dict[int, list[Note]] = {}
-    for n in notes:
-        by_voice.setdefault(n.voice, []).append(n)
-    for vnotes in by_voice.values():
-        vnotes.sort(key=lambda n: n.onset)
+    by_voice: dict[int, list[Note]] = voice_lines(notes=notes)  # each voice's line, onset-sorted
     voices: list[int] = sorted(by_voice)
     if len(voices) < 2:
         return 1.0

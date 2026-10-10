@@ -106,10 +106,17 @@ def check_attack_verticals_carry_held_notes() -> None:
 
 
 def check_hold_models_read_the_instrument_and_apply_r8() -> None:
+    """The 2026-10-09 ruling (G3d, "hand span 12"; docs/Tier3_Design/scarlatti_grips/design.md S5.2) made R8's span
+    the harpsichord file's own, so the file model now states R8's span: an octave stretch fits both, and a stretch
+    over 12 is refused by both (before the ruling the file's 10 refused the octave)."""
     models = census.hold_models(census.keyboard_reach())
-    wide = (48, 60, 64, 67, 72)          # LH 48..60 is an octave stretch: 12 st, over the file's 10
+    assert {a.span for a in models[census.HOLD_FILE].actuators} == {census.R8_HAND_SPAN}
+    wide = (48, 60, 64, 67, 72)          # LH 48..60 is an octave stretch: 12 st, the ruled span
     assert census.body_can_hold(wide, models[census.HOLD_R8])
-    assert not census.body_can_hold(wide, models[census.HOLD_FILE])
+    assert census.body_can_hold(wide, models[census.HOLD_FILE])
+    wider = (47, 60, 64, 67, 72)         # LH 47..60: 13 st, over the ruled span (and four keys if the RH took 60)
+    assert not census.body_can_hold(wider, models[census.HOLD_R8])
+    assert not census.body_can_hold(wider, models[census.HOLD_FILE])
     too_many = (40, 43, 47, 50, 55, 59, 62)
     assert not census.body_can_hold(too_many, models[census.HOLD_R8])
     off_keys = (95, 98)

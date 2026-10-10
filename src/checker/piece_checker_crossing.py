@@ -24,7 +24,10 @@ exemption: crossing excuses a crossing_exempt span; unison excuses that AND a ca
 span (a cadential unison, where two voices converge on the tonic, is idiomatic, not a
 mid-phrase collapse). A single voice's DOUBLE-STOP (the duetto's Device D) shares ONE
 voice id, so `for_simultaneous_pairs` never pairs it against itself -- a chord is not
-two voices colliding, and is never a unison fault. Split out of piece_checker (M008);
+two voices colliding, and is never a unison fault. Both read the hand ENVELOPE (G3d,
+`checker.piece_checker_sonority`): a part's members struck with its line note sound
+with it, so a member above the lower part's line can cross the upper part, and a member
+on the other part's key is a unison. Split out of piece_checker (M008);
 re-exported from checker.piece_checker.
 """
 
@@ -38,6 +41,7 @@ from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import for_simultaneous_pairs
 from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_render import at
+from checker.piece_checker_sonority import NO_MEMBERS, Members, hands_cross, shared_key, sounding
 
 
 # The vertical relation the run engine folds over: given the canonical vertical
@@ -120,6 +124,7 @@ def voice_crossing_faults(
     metre: tuple[int, int],
     spans: list[PieceSpan] | None,
     pairs: PairScope,
+    members: Members = NO_MEMBERS,
 ) -> list[PieceFault]:
     """L004 (v1_3_plan item 7): crossing -- the UPPER voice of a pair sounding
     BELOW the lower one for ANY duration (operator ruling 2026-08-22,
@@ -132,10 +137,13 @@ def voice_crossing_faults(
     ride an independent instrument, where register inversion is idiomatic
     counterpoint, not a fault -- so the rule visits the pairs *pairs* names:
     every pair of one body, upper first by the body's order, at the final gate;
-    every pair in index order on PAIR_DEFAULT (the scoring-free callers)."""
+    every pair in index order on PAIR_DEFAULT (the scoring-free callers).
+
+    Read on the hand ENVELOPE (G3d, L004): the upper part's lowest sounding pitch below the lower
+    part's highest, each part's members struck with its line note included (*members*)."""
     return _persistent_relation_faults(
         by_voice=by_voice, metre=metre, spans=spans, pairs=pairs,
-        relation=lambda vp: vp.na.pitch < vp.nb.pitch,
+        relation=lambda vp: hands_cross(sounding(vp.na, members), sounding(vp.nb, members)),
         fault_of=lambda va, vb, start, end: _crossing_fault(
             va=va, vb=vb, start=start, end=end, metre=metre, names=pairs.names(present=by_voice)),
         span_is_exempt=lambda s: s.crossing_exempt,
@@ -147,6 +155,7 @@ def voice_unison_faults(
     metre: tuple[int, int],
     spans: list[PieceSpan] | None,
     pairs: PairScope,
+    members: Members = NO_MEMBERS,
 ) -> list[PieceFault]:
     """#0325: a UNISON collapse -- two INDEPENDENT voices (distinct voice ids, a
     shared body) sounding the exact SAME pitch for ANY duration, outside
@@ -163,11 +172,14 @@ def voice_unison_faults(
     Exempt inside a CADENCE span as well as a crossing_exempt span: two voices
     converging on the tonic at a cadence is an idiomatic arrival (the species rule
     permits a unison on the final note), not a mid-phrase texture collapse -- so the
-    finding's mid-flow collapses still fire while a cadential unison does not."""
+    finding's mid-flow collapses still fire while a cadential unison does not.
+
+    Read on the hand ENVELOPE (G3d): any key both parts sound at once, each part's members struck
+    with its line note included (*members*) -- one key cannot sound for two parts."""
     from common.constants import PIECE_CADENCE_SPAN_PREFIX
     return _persistent_relation_faults(
         by_voice=by_voice, metre=metre, spans=spans, pairs=pairs,
-        relation=lambda vp: vp.na.pitch == vp.nb.pitch,
+        relation=lambda vp: shared_key(sounding(vp.na, members), sounding(vp.nb, members)),
         fault_of=lambda va, vb, start, end: _unison_fault(
             va=va, vb=vb, start=start, end=end, metre=metre, names=pairs.names(present=by_voice)),
         span_is_exempt=lambda s: (

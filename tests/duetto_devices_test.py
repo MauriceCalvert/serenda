@@ -570,9 +570,8 @@ def check_pseudo_third_drops_an_orphan_double_off_the_real_attacks() -> None:
 
 def check_pseudo_third_binds_a_double_to_its_heads_duration() -> None:
     """A double that DOES coincide with a real attack is kept and adopts that attack's DURATION, so it
-    is a legal equal-duration double-stop the checker collapses to its head (checker.
-    piece_checker_timeline._chord_head) -- never a co-onset pair of unequal duration (a D008 partial
-    overlap)."""
+    is a legal equal-duration double-stop the checker collapses to its line note, the lowest (theory.
+    voice_line._line_note) -- never a co-onset pair of unequal duration (a D008 partial overlap)."""
     from episode.pseudo_third import _bind_to_real_attacks
     # Real attack at 1/4, duration 1/8 (a tie left it shorter than the raw grid's 1/4 seed).
     real = [a_note(pitch=41, onset=_Q, duration=Fraction(1, 8), voice=1)]

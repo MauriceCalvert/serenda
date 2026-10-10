@@ -1,8 +1,10 @@
-"""The E011 screen (tools/probe_notes_moved.py) counts a note MOVED only when the after-piece no
-longer sounds it -- (onset, pitch, voice) as a multiset -- never by row position.
+"""The E011 screen (tools/probe_notes_moved.py) counts the notes MOVED as the larger of the notes the
+after-piece no longer sounds and the notes it newly sounds -- (onset, pitch, voice) as a multiset --
+never by row position.
 
-The REJECT half is the case that made it wrong: one note inserted early misaligned every later row,
-and the row-by-row MIDI comparison read a two-bar change as two-thirds of the piece.
+The REJECT halves are the cases that made it wrong: one note inserted early misaligned every later row,
+and the row-by-row MIDI comparison read a two-bar change as two-thirds of the piece; and an ADDITIVE
+change (G3d's grip tones beside an unchanged line, design S7.6) read 0 moved -- "revert it".
 """
 import sys
 from pathlib import Path
@@ -20,11 +22,19 @@ def _write(path: Path, rows: list[tuple[str, int, int]]) -> Path:
     return path
 
 
-def check_an_inserted_note_moves_nothing_after_it(tmp_path: Path) -> None:
+def check_an_inserted_note_moves_itself_and_nothing_after_it(tmp_path: Path) -> None:
     rows = [("0", 60, 0), ("0.25", 62, 0), ("0.5", 64, 0), ("0.75", 65, 0)]
     before = _write(tmp_path / "a.note", rows)
     after = _write(tmp_path / "b.note", rows[:1] + [("0.125", 61, 0)] + rows[1:])
-    assert P.compare(before=before, after=after) == (0, 4, False)
+    assert P.compare(before=before, after=after) == (1, 4, False)
+
+
+def check_an_additions_only_change_does_not_read_zero_moved(tmp_path: Path) -> None:
+    # Grip tones added beside an unchanged line: nothing removed, three notes added.
+    rows = [("0", 72, 0), ("0.25", 74, 0), ("0.5", 76, 0), ("0", 48, 1)]
+    before = _write(tmp_path / "a.note", rows)
+    after = _write(tmp_path / "b.note", rows + [("0", 69, 0), ("0.5", 72, 0), ("0", 55, 1)])
+    assert P.compare(before=before, after=after) == (3, 4, False)
 
 
 def check_a_changed_pitch_and_a_changed_voice_each_move_one_note(tmp_path: Path) -> None:

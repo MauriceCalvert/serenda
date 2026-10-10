@@ -6,9 +6,14 @@ Drawn ONCE per piece in the periodic planner (`planner.figure_plan`, A005) from 
 (scarlatti_genre.md S2.7) and read by the surface's `figure_cells` rhythm and `sequence_head` deployment, so the
 executor stays RNG-free. Indexed by the ABSOLUTE bar of the piece (0-based), the convention of
 GaitVariant.register_targets: a span reads bar `spec.start_bar - 1 + i`.
+
+`grips` (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S6.4) is the piece's GRIP PLAN, or None where the genre
+strikes no grip (`grip: none`): a plan cannot schedule a grip off an eligible onset of its own cells (`grips_fit`).
 """
 from dataclasses import dataclass
 from fractions import Fraction
+
+from common.domain_grip_plan import GripPlan, grips_fit
 
 # A bar STATES the head from its goal, RESTATES the bar before (its rhythm, its figure moved by `shift`), or is
 # FREE (a connective walk to the next goal). A closed set: an unknown role is refused at construction.
@@ -27,6 +32,7 @@ class FigurePlan:
     cells:  tuple[tuple[Fraction, ...], ...]
     shifts: tuple[int, ...]
     lower_cells: tuple[tuple[Fraction, ...], ...]   # the left hand's rhythm per piece-bar (beat_bass strikes on it)
+    grips: GripPlan | None = None                   # where each hand grips (G3d); None: no grip planned
 
     def __post_init__(self) -> None:
         n: int = len(self.roles)
@@ -46,3 +52,4 @@ class FigurePlan:
             assert role == FIGURE_RESTATE or shift == 0, f"figure plan bar {i}: a {role} bar carries shift {shift}"
             assert role != FIGURE_RESTATE or cell == self.cells[i - 1], (
                 f"figure plan bar {i}: a restated bar repeats the previous bar's rhythm {self.cells[i - 1]}, got {cell}")
+        assert self.grips is None or grips_fit(grips=self.grips, cells=self.cells, lower_cells=self.lower_cells)

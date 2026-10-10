@@ -53,6 +53,7 @@ from planner import arc_planner, cadence_planner
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.binary_plan import plan_for_piece
 from planner.figure_plan import figure_plan_for_piece
+from planner.grip_plan import grip_body_bars, trace_grip_plan
 from common.domain_figure_plan import FigurePlan
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant
@@ -368,8 +369,12 @@ class PeriodicModel(CompositionModel):
                 "`plan_models:` in the genre YAML")
             variant = _surface_variant(variant=variant, pair=pair, scoring=scoring, total_bars=total_bars)
             tracer.trace_decision(f"L1 Head: the subject's Kopfmotiv, intervals {list(variant.head_intervals)}")
+            # The GRIP plan (G3d, scarlatti_grips/design.md S6.4) rides the figure plan, drawn over the body bars on
+            # its own streams; a `grip: none` surface draws none, so its plan and trace are unchanged.
             figure_plan = figure_plan_for_piece(slice_name=brief.plan_models, metre=brief.metre,
-                                                total_bars=total_bars, seed=brief.seed)
+                                                total_bars=total_bars, seed=brief.seed,
+                                                grip_bars=grip_body_bars(recipe=brief.surface, figurations=figurations))
+            trace_grip_plan(tracer=tracer, plan=figure_plan)
         figurations = [
             replace(
                 fg,

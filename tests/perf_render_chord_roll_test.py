@@ -160,9 +160,11 @@ def check_a_rolled_chord_releases_together(tmp_path: Path) -> None:
 def check_a_rolled_chord_in_a_consort_voice_is_phrased_before_the_roll(tmp_path: Path) -> None:
     """MUST-REJECT roll-then-length: a triad inside one voice, then a note, under a consort mix. Phrased
     AFTER the roll, the bass was phrased against the 9-tick gap to the rolled middle note (a blip), and the
-    rolled members missed their records. Phrased first, the two lower members are chord members (kept
-    whole, ending at 960) and the top one plays the lead's fill against the next onset, ending where it
-    ended before the roll."""
+    rolled members missed their records. Phrased first, every member of the chord takes the GROUP's phrased
+    length -- the lead's fill against the next strictly later onset -- so the chord releases together, each
+    member ending where it ended before the roll (G3d design S7.4 item 4, `exordium_played_length.
+    _performed_note`; before G3d the lower members kept their whole event, ending at 960, while the one
+    member the voice's next onset met was phrased: a chord released in two pieces)."""
     events = _block_chord() + [
         _Event(onset=Fraction(1, 2), duration=Fraction(1, 2), pitch=72, channel=0, velocity=80)]
     curves = {0: VoiceCurves(articulation={
@@ -175,8 +177,9 @@ def check_a_rolled_chord_in_a_consort_voice_is_phrased_before_the_roll(tmp_path:
                curves=curves, mix=static_mix_plan(consort, lead_voice=0, total=Fraction(4)),
                dialects=_dialects(_PIANOTEQ, 1))
     offs: dict[int, int] = _note_offs(path, channel=0)
-    assert offs[60] == 960 and offs[64] == 960, offs
-    assert offs[67] == int(Fraction(1, 2) * fill * 1920), offs
+    phrased: int = int(Fraction(1, 2) * fill * 1920)
+    assert phrased > _ROLL_TICKS * 10, "the fill phrases against the next onset, never against the roll's gap"
+    assert offs[60] == offs[64] == offs[67] == phrased, offs
 
 
 def check_a_roll_longer_than_its_note_is_refused(tmp_path: Path) -> None:

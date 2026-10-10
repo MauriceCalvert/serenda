@@ -8,12 +8,19 @@ the voicing ensures no parallel it introduced survives (logged, matching the ari
 whose voicer keeps the smoothest candidate when none is perfectly clean, the checker the final word).
 The contracts are FALSIFIABLE: the surface tests feed a band-violating melody and a non-chord-tone
 accompaniment straight to these and assert they raise.
+
+The GRIP family's contract (`assert_grips`, G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S6.6 item 5) runs on
+the EMITTED notes: every grip tone sits on a planned onset (an eligible onset of a body span), the right hand's below
+its line, the left hand's above its bass, a member of its slot chord (a right-hand tone may pass under a non-member
+line note), holdable by its hand, on no key the other hand sounds, and sounding exactly the search's preview.
 """
 from __future__ import annotations
 
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import HarmonicGrid, Note
+from playability.playability_reach_model import ActuatorReach
 from theory.grid_harmony import slot_at
+from theory.voice_line import voice_lines, voice_members
 
 from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 
@@ -38,7 +45,7 @@ def assert_accompaniment_chord_tones(*, lower: RawVoices, grid: HarmonicGrid) ->
         for onset, _dur, midi, _deg in notes:
             slot = slot_at(grid=grid, onset=onset)
             pc: int = midi % 12
-            assert pc in slot.chord_pcs or (pc + 1) % 12 in slot.chord_pcs, (
+            assert pc in slot.chord_pcs or (pc + 1) % 12 in slot.chord_pcs, (  # lawcheck: L028 pitch-class wrap
                 f"surface accompaniment voice {voice} note MIDI {midi} (pc {pc}) at {onset} is not a "
                 f"chord tone of {sorted(slot.chord_pcs)} nor a raised leading tone -- fix the voicer (S6)"
             )
@@ -58,3 +65,41 @@ def introduced_parallels(*, lead: list[RawNote], lower: RawVoices, lead_voice: i
         ]
         faults.extend(find_pair_parallels(lead_notes, acc_notes, lead_voice, voice))
     return faults
+
+
+def _grip_groups(notes: list[Note]) -> list[tuple[Note, tuple[Note, ...]]]:
+    """(line note, its grip tones) for every group that strikes a grip tone, in (voice, onset) order: the line rule's
+    own grouping (`theory.voice_line.voice_lines` / `voice_members`), never a second one."""
+    members: dict[int, dict[int, tuple[Note, ...]]] = voice_members(notes=notes)
+    return [(n, members[voice][n.onset.ticks]) for voice, line in sorted(voice_lines(notes=notes).items()) for n in line
+            if any(m.grip for m in members[voice].get(n.onset.ticks, ()))]
+
+
+def assert_grips(*, notes: list[Note], upper_voice: int, hands: dict[int, ActuatorReach], grid: HarmonicGrid,
+                 preview: dict[tuple[int, int], tuple[int, ...]]) -> None:
+    """The grip family's contract on its emitted notes (module docstring). *preview* maps (voice, onset ticks) of every
+    PLANNED onset that strikes a grip to the pitches the search chose; *hands* each part's hand. Both ways: every
+    emitted grip was chosen, and every chosen grip was emitted."""
+    groups: list[tuple[Note, tuple[Note, ...]]] = _grip_groups(notes)
+    lost: set[tuple[int, int]] = set(preview) - {(line.voice, line.onset.ticks) for line, _tones in groups}
+    assert not lost, (
+        f"the search chose grips at (voice, onset ticks) {sorted(lost)} that the emission does not strike -- a chosen "
+        f"grip was lost between the search and the tail's grip channel; fix the hand-off, never drop the choice")
+    for line, tones in groups:
+        where: str = f"grip at voice {line.voice} onset {line.onset} on line note {line.pitch}"
+        upper: bool = line.voice == upper_voice
+        pitches: tuple[int, ...] = tuple(sorted(t.pitch for t in tones))
+        assert (line.voice, line.onset.ticks) in preview, f"{where}: not a planned eligible onset of a body span"
+        assert all(p < line.pitch if upper else p > line.pitch for p in pitches), (
+            f"{where}: tones {pitches} must lie {'below the right hand' if upper else 'above the left hand'}'s line")
+        assert hands[line.voice].can_hold(tuple(sorted(pitches + (line.pitch,)))), f"{where}: the hand cannot hold it"
+        assert pitches == tuple(sorted(preview[(line.voice, line.onset.ticks)])), (
+            f"{where}: sounds {pitches}, the search previewed {preview[(line.voice, line.onset.ticks)]} -- the preview "
+            f"and the emission read different windows")
+        chord = slot_at(grid=grid, onset=line.onset).chord_pcs
+        assert all(p % 12 in chord for p in pitches) or (upper and line.pitch % 12 not in chord), (  # lawcheck: L028 pitch class
+            f"{where}: tones {pitches} off the slot chord {sorted(chord)} under a member line note")
+        end: int = line.onset.ticks + line.duration.ticks
+        clash = [n for n in notes if n.voice != line.voice and n.pitch in pitches
+                 and n.onset.ticks < end and n.onset.ticks + n.duration.ticks > line.onset.ticks]
+        assert not clash, f"{where}: a key in both hands -- {clash[0]}"

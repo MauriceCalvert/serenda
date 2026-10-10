@@ -58,7 +58,13 @@ def _trill(note: Note, grid: HarmonicGrid) -> list[Note]:
 
 def realise_ornaments(*, notes: list[Note], grid: HarmonicGrid) -> list[Note]:
     """The sounding surface for the .mid renders: signs expanded, everything
-    else passed through untouched (the .note engraving never sees this)."""
+    else passed through untouched (the .note engraving never sees this).
+
+    An ornamented note never strikes a grip (G3d design S7.5): `_trill` mints
+    fresh Notes, so a grip tone sounding with it would lose its line note and
+    its marker. Refused, naming the grip channel (a grip tone itself can carry
+    no sign: `Note.__post_init__`)."""
+    gripped: set[tuple[int, int]] = {(n.voice, n.onset.ticks) for n in notes if n.grip}
     out: list[Note] = []
     for n in notes:
         if n.ornament is None:
@@ -66,6 +72,10 @@ def realise_ornaments(*, notes: list[Note], grid: HarmonicGrid) -> list[Note]:
             continue
         assert n.ornament == ORNAMENT_TRILL, (
             f"no .mid realisation for ornament {n.ornament!r} yet"
+        )
+        assert (n.voice, n.onset.ticks) not in gripped, (
+            f"the {n.ornament} at onset {n.onset} (voice {n.voice}, pitch {n.pitch}) strikes a grip: an ornamented "
+            f"note carries no grip tone (G3d S7.5) -- the grip channel must never grip an ornamented line note"
         )
         out.extend(_trill(n, grid))
     return out

@@ -4,7 +4,15 @@ Two or more sounding notes at the same (onset, voice) form a chord; keyboard
 voices hold equal-length simultaneities, so a duration mismatch is an
 upstream fault, not a chord. The LOWEST member is the head (it carries the
 stem, the beam, the cursor advance); the rest are members. Downstream passes
-treat the chord as one stemmed object.
+treat the chord as one stemmed object: every member on its head's staff
+(chord_staff), the stem from the member farthest from the middle line
+(stem_assign), each member's own accidental (ly_note_tokens.note_token).
+
+The head is a NOTATION anchor, never the LINE: a scarlatti right-hand grip's
+line note is its TOP member (`Note.grip`, theory.voice_line). The engraver
+needs no line here -- a chord is one event -- and the spelling reads the line
+upstream (output.score_spelling), so the anchor stays the lowest member for
+every chord (G3d design S1.5, S7.2 item 4).
 """
 
 from output.score_types import NotatedNote

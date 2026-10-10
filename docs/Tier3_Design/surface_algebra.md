@@ -150,7 +150,8 @@ rediscovery of the substrate.
     lead   = DEPLOY[recipe.deployment](cell, frame, rhythm, grid, spec)  # (3) deployment
     lower  = ACCOMPANY[recipe.accompaniment](                            # (4) accompaniment
                  lead, frame, grid, ranges, voicer=VOICER[recipe.voicing])
-    notes  = spell_and_emit({0: lead, **lower}, grid)   ── shared TAIL (verbatim)
+    grips  = GRIP[recipe.grip](lead, lower, frame, grid, ...)            # (6) grip  [2026-10-09, G3d]
+    notes  = spell_and_emit({0: lead, **lower}, grid, grips)   ── shared TAIL (verbatim)
     assert_in_range(notes, scoring) ; seam_veto(notes, carry)
     return notes, carry
 ```
@@ -212,6 +213,35 @@ searched as one line over the span, #0362), the arioso `voice_led_veto`
 
 **The tail is fixed, not a family:** `spell_and_emit(raw, grid)` → `assert_in_range` →
 `seam_veto` (`find_pair_parallels` vs the previous span's carry). Every genre gets it free.
+
+**[2026-10-09, G3d B2] The tail's GRIP CHANNEL** (`docs/Tier3_Design/scarlatti_grips/design.md` S3).
+`spell_and_emit(raw, grid, grips=None)`: `grips` is a second `RawVoices` -- the GRIP TONES each
+part strikes with its line note (same voice, onset and duration). They never enter `spell_lines`:
+`emission.emit.spelled_lines` spells the lines from exactly their old input (so no line pitch can
+move), and `emission.grip_emit` then mints each grip tone `Note(..., grip=True)` at its slot window's
+MODE in that finished spelling (`theory.grip_spelling.grip_pitch`: the form its pitch class sounds
+in the window's lines, else the slot's raise rule); its degree is its chord letter
+(`theory.chord_letters`), so bII spells flat. With `grips` None or empty the tail is byte for byte
+the chordless one. The `grip` family (below) is the one that passes them.
+
+**[2026-10-09, G3d B7-B8] (6) Grip -- the SIXTH family** (`docs/Tier3_Design/scarlatti_grips/design.md` S6.5-S6.7).
+```python
+Grip = Callable[..., RawVoices]   # (*, lead, lower, span, frame, grid, scoring, departure, tracer) -> grip tones
+GRIP: dict[str, Grip]             # "none" | "lockstep"            (surface/surface_grip.py)
+```
+`SurfaceRecipe.grip` is required in every `surface:` block (`grammar.md` surface_block, "all six required").
+`render_surface` calls it after the accompaniment and its contracts and hands its result to
+`spell_and_emit(raw, grid, grips=...)`. `none` returns `{}`, so the tail -- and every byte of a `grip: none`
+piece -- is the chordless one. `lockstep` reads the planner's `FigurePlan.grips` (`planner.grip_plan`: where each
+hand grips, drawn per piece on salts 923/929 from the mined `grip_plan.yaml`, at least one grip onset per hand;
+and one target uniform per left-hand grip onset, salt 937) and chooses WHICH PITCHES by an
+exact joint search over both hands per span (`surface_grip_search`): hard only on checker ERROR kinds and
+playability (the hand's reach, a key in both hands, an unwarranted chromatic, an unresolved struck 2nd), ranked
+lexicographically by the warnings a grip adds, then the planned onsets left unstruck, then the measured style in
+nats, in which the left hand's planned target shape (its uniform through P(shape | band)) costs 0; "none" is always a legal, priced state (no fallback, no greedy completion). `beat_bass` never sees a grip, so
+the lead and the bass are the accompaniment's, byte for byte. Its contract, `surface_contract.assert_grips`, runs
+on the emitted notes; its trace is `L1 Grips` (planner) and `L2g` (per span, each "none" with its reason).
+`scarlatti` is the only genre with a `surface:` block; it declares `grip: lockstep` since G3d's audible step (B9) passed (2026-10-09, G3d build log B9-close).
 
 ---
 

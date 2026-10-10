@@ -26,15 +26,20 @@ from theory.voice_line import voice_lines
 
 
 def _split_by_voice(notes: list[Note]) -> dict[int, list[Note]]:
-    """Each voice as its LINE: sorted by onset, each co-onset chord collapsed to its
-    head, every remaining overlap refused (D008).
+    """Each voice as its LINE: sorted by onset, each co-onset group collapsed to its
+    line note, every remaining overlap refused (D008).
 
     The reading itself is `theory.voice_line.voice_lines`, shared with the artefact
     detector so the two can never disagree about what a voice's line is (L017, #0378).
-    A voice is monophonic EXCEPT for an equal-duration double-stop (a chord -- the
-    duetto's pseudo-third voice); its head is the lowest member, and the added upper
-    members are certified clean at the producing seat (episode.pseudo_third) and are
-    deliberately invisible to the vertical checks here -- the head IS the real line."""
+    A voice is monophonic EXCEPT for an equal-duration co-onset group (a chord struck by
+    one part). THE LINE RULE (`theory.voice_line._line_note`): a group with no grip tone
+    reads its LOWEST member -- the duetto's pseudo-third double, the struck support, the
+    sequence stacks and the arioso octaves, whose added members are certified at their
+    producing seats; a group with GRIP TONES (`Note.grip`, G3d) reads its one unmarked
+    member. The other members are invisible to every check that reads this line -- the
+    line note IS the real line -- and are read, where a check wants the physical
+    sonority, through `theory.voice_line.voice_members` (lines vs sonority: the G3d
+    design, docs/Tier3_Design/scarlatti_grips/design.md S4)."""
     return voice_lines(notes=notes)
 
 

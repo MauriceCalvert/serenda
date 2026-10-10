@@ -181,8 +181,9 @@ def check_rehome_moves_deliverables_and_drops_the_rpp(tmp_path: Path) -> None:
     bundle.mkdir()
     trace = f"{a_composable_genre()}_C_42"
     # Every artifact compose+render writes into staging, deliverables and the
-    # build-intermediate .rpp alike, each trace-named (.mp4: a --video publish's score video).
-    for suffix in (".note", ".formation", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
+    # build-intermediate .rpp alike, each trace-named (.mp4: a --video publish's score video; .lines: a
+    # gripping piece's line sidecar, G3d design S7.1).
+    for suffix in (".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
                    ".pdf", ".brief", ".mp4", ".rpp"):
         (staging / f"{trace}{suffix}").write_text("x", encoding="utf-8")
     publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")

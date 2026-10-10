@@ -103,6 +103,7 @@ def part_instrument(
         f"{stem!r} actuator {list(actuators)}: the instrument declares {sorted(blocks)}; bind a declared one")
     block: dict = _union_block([blocks[a] for a in actuators]) if actuators else next(iter(blocks.values()))
     rng: list[int] = block["range"]
+    fields: dict[str, object] = _capability_fields(block)
     return Instrument(
         name="_".join((stem, *(_actuator_tag(a) for a in actuators))),
         sounding_low=int(rng[0]),
@@ -110,14 +111,15 @@ def part_instrument(
         written_low=int(rng[0]),
         written_high=int(rng[1]),
         transposition=0,
-        monophonic=True,
+        # Derived (G3d, design S5.4): an actuator sounding one key at a time is monophonic; a keyboard hand holds 3.
+        monophonic=fields["max_simultaneous"] == 1,
         tessitura_high=_opt_int(block.get("tessitura_high")),
         tessitura_low=_opt_int(block.get("tessitura_low")),
         gm_program=int(data["gm_program"]),
         stem=stem,
         body=body,
         planning_body=planning_body,
-        **_capability_fields(block),
+        **fields,
     )
 
 

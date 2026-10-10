@@ -18,8 +18,10 @@ events. The pass used to infer them and got two wrong:
   connection fill above 1 -- the string ring -- is the string's physics, not the bow, and plays
   as authored.
 
-A note before a written rest, a chord member and the voice's last note keep their performed event
-whole, length and velocity alike, exactly as a detected rest did before. Every other note of a voice
+A note before a written rest and the voice's last note keep their performed event whole, length and
+velocity alike, exactly as a detected rest did before. A chord is phrased as one attack: each member
+measures to the voice's next strictly later onset, so the members release together (G3d design S7.4;
+before G3d every member but one kept its event whole). Every other note of a voice
 that carries records is phrased; a record missing for any of them is refused (``VoiceCurves.
 note_at``), never a default fill. The pass runs BEFORE the chord roll (``exordium_shape``): the records
 are keyed by the humanised onsets, which the roll moves.
@@ -132,19 +134,23 @@ def _performed_note(
 ) -> _Event:
     """This note as the consort plays it. *later* is the rest of its voice in onset order.
 
-    A written rest after it (or the voice's end) keeps its humanised event whole, and so does a
-    chord member (a simultaneous onset follows); otherwise it plays `inter x fill`, the fill being
-    its role's authored one (`_voice_fill`) shaped by the player (`_played_fill`) and released at
-    its own pitch's re-attack (`_connection_fill`), and its velocity follows the same role."""
+    A written rest after it (or the voice's end) keeps its humanised event whole; otherwise it plays
+    `inter x fill`, the fill being its role's authored one (`_voice_fill`) shaped by the player
+    (`_played_fill`) and released at its own pitch's re-attack (`_connection_fill`), and its velocity
+    follows the same role. `inter` runs to the voice's next STRICTLY later onset, so every member of a
+    chord -- performed at its line note's onset with its record (`humanisation.grip_perform`) -- is
+    phrased alike and the chord releases together (G3d design S7.4). (Until G3d a co-onset partner
+    counted as the next onset, and every member but the last was left unphrased.) The fill reads a
+    member's own pitch only through a string's ring and a connection fill's re-attack, both above 1:
+    a keyboard's fills are at or below 1, so its chord's members share one fill."""
     note: NoteArticulation = curves.note_at(_to_ticks(ev.onset))
     if note.rest_follows:
         return ev
+    later = [nxt for nxt in later if nxt.onset > ev.onset]
     assert later, (
         f"voice {ch}: the note at {ev.onset} (pitch {ev.pitch}) claims no written rest follows it, but "
-        f"it is the voice's last performed note -- the humaniser's rest_follows and its events disagree")
+        f"it is the voice's last performed attack -- the humaniser's rest_follows and its events disagree")
     inter: Fraction = later[0].onset - ev.onset
-    if inter <= 0:
-        return ev   # a chord member: its partner phrases the attack
     is_lead: bool = mix.is_lead(ch, ev.onset)
     fill: Fraction = _connection_fill(_played_fill(
         _voice_fill(label=note.label, ev=ev, nxt=later[0], is_lead=is_lead, instrument=instrument, mix=mix),

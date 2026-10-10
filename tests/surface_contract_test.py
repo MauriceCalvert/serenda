@@ -59,7 +59,7 @@ def check_accompaniment_non_chord_tone_is_rejected() -> None:
 
 _VALID_BLOCK: dict = {
     "register": "keyboard_4voice", "rhythm": "dotted_compound", "deployment": "voice_led_cantabile",
-    "accompaniment": "pulsing_triad", "voicing": "voice_led_veto",
+    "accompaniment": "pulsing_triad", "voicing": "voice_led_veto", "grip": "none",
 }
 
 

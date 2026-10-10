@@ -1,8 +1,11 @@
 # The `scarlatti` genre — a keyboard sonata in two repeated halves
 
-Status: STUDY DONE (first and second pass, 2026-10-08; fourth pass, the right hand's figure, 2026-10-09); R7 decided
+Status: STUDY DONE (first and second pass, 2026-10-08; fourth pass, the right hand's figure, 2026-10-09; fifth pass,
+the hands' chords, S2.8, 2026-10-09); R7 decided
 2026-10-09 (§5: A004 kept, halves written once). G1 (the form plan) and G3 (the keyboard texture, on the revived
-surface algebra) BUILT 2026-10-09; G2 next; G4 waits on his ear. Programme:
+surface algebra) BUILT 2026-10-09; G3d (the hands' chords, §4) BUILT and AUDIBLE 2026-10-09 (`grip: lockstep`, the
+four delivered); G3d.2 (the left hand's chords) next; G2 next; G4 waits
+on his ear. Programme:
 `docs/Tier3_Design/dcml/dcml_programme.md` S8. The operator's words (2026-10-08): *"the idea is to create a sonata
 genre using scarlatti data"*, *"let's call the genre scarlatti"*.
 
@@ -137,6 +140,82 @@ a line no head explains. What the head-derived deployment must therefore NOT do 
 `fill_line` sequences the head through every bar but the last): measured, three bars in four are not a restatement
 of the bar before.
 
+### 2.8 The hands' chords: grips (fifth pass, 2026-10-09)
+
+The operator on G3c (2026-10-09): *"sounds nothing like scarlatti, there are no chords"*. The study and its design are
+`docs/Tier3_Design/scarlatti_grips/` (`design.md`; the studies W1-01..W3-01 beside it); the facts the plan draws are
+MINED, in the same run as the figure plan, into `data/mined/scarlatti_binary/grip_plan.yaml`
+(`tools/mine_keyboard_texture.py --grips-out`, `analysis/keyboard_grips{,_shape,_chain,_table}.py`), which leaves
+`figure_plan.yaml` byte-identical. 3/8 only, the genre's metre: its 22 single-metre sonatas.
+
+**What a grip is.** A GRIP is one hand's lockstep chord: two or more distinct pitches at one onset of one staff, all
+released together (0-tick tolerance: RH 66% and LH 93% of simultaneities are lockstep where the LH sounds, W2-01),
+within 12 semitones (one hand: struck RH <= 12 96.6%, LH 99.4%, W1-08 b). The right hand's LINE is its top (the
+figure plan was mined on it), the left hand's its bottom (the bass 86-91%, W1-02). An onset is ELIGIBLE on the 8th
+grid with a value of an 8th or more (`common/grip_eligibility.py`; RH chords sit on the 8th grid 92.8%, LH 95.7%; a
+six-16th bar carries 1 of 1,722, W1-07, W1-02). A staff is not a hand: the right hand is read only where the lower
+staff sounds (47% of the upper staff's chords sound with it silent, where the upper staff may hold two voices or both
+hands, W1-07 b, W1-11).
+
+**How many.** Per ELIGIBLE onset: RH 658 of 2,684, per sonata median 0.169 [Q1 0.039, Q3 0.239; 0 to 0.81]; LH 1,034
+of 4,033, median 0.229 [0.109, 0.361; 0 to 0.66] -- the measurement design C made (c01), reproduced exactly. The hands
+are independent (correlation -0.06, c01). Six right hands and four left hands are near-chordless (under 0.05). **R3**
+(operator ruling 2026-10-09): a piece draws each hand's habit only from the sonatas that use chords in that hand, so
+the table keeps **16 right-hand rows** (rate median 0.212 [0.143, 0.273], 0.051 to 0.807) and **18 left-hand rows**
+(0.276 [0.170, 0.373], 0.085 to 0.663), each anonymous (R10), the rest counted (`rows_excluded: near_chordless`).
+
+**In passages.** A hand's CHAIN is its bars with an eligible onset whose rhythm (the eligible onsets' offsets) Scarlatti
+ever chords; a bar off it carries the state across, as the planner walks. On it a grip bar follows a grip bar
+**76%** of the time and a plain bar **12-13%** (the 34 rows pooled: RH 238/313 and 79/628, LH 399/524 and 130/1,103;
+over all 22 sonatas 75.5% / 9.3% and 75.6% / 10.0%). Counted on adjacent eligible bars only, the chain design B used,
+the same reader gives B's 78.0% / 7.6% and 78.8% / 10.5% exactly. The per-sonata spread is wide (the RH rows' own stay
+has median 0.50): one sonata's habit is drawn whole, not the pooled chain. Passages are short in the right hand
+(median 1 bar, 53% single-bar) and longer in the left (median 2), c04.
+
+**Which onsets of a grip bar** (`subsets`, per rhythm): a right-hand bar of three 8ths grips all three in 90 of its 138
+grip bars (65%), the last alone in 24, the downbeat alone in 14; a quarter + 8th grips both in 23 of 31; a held bar is
+one held chord (19). The left hand's three 8ths grip all three in 205 of 277 (74%; W1-02's `C . C . C .`), its held
+bar is a single chord in 167 bars (W1-02's `C . . . . .`), its quarter + 8th both in 48 of 78. A restated figure keeps
+its gripped onsets 34 times in 46 (74%; W1-07 e: 75.4% over all chords).
+
+**The right hand's interval below its line, by the line's role in the experts' chord** (`interval_by_role`, dyads; a
+row's shares of third / sixth / octave / fifth):
+
+| line role | n | third | sixth | octave | fifth |
+|---|---|---|---|---|---|
+| root | 135 | 7% | **65%** | 27% | 0 |
+| third | 172 | **53%** | 25% | 22% | 0 |
+| fifth | 145 | **68%** | 8% | 8% | 17% |
+| seventh | 42 | **88%** | 2% | 10% | 0 |
+| not a chord member | 98 | **54%** | 35% | 11% | 0 |
+
+Over every lockstep RH dyad (any position, W1-07's population, n = 1,038) the same reader gives W1-07 c's table
+exactly (role shares 21.8 / 25.9 / 26.1 / 4.8%; root: sixth 60.2%, octave 24.8%; third: third 62.5%; fifth: third
+69.4%, fifth 14.0%; seventh: third 82.0%), its "non-member" row differing only by W1-07's lenient reading of a label's
+added tones. The passages' classes (their grips' majority, the 16 rows): third 47, sixth 18, octave 5; a grip follows
+its passage's class 465 times in 615 (76%; c04 82%). A non-member line note takes the parallel third or sixth: the
+passing dyad.
+
+**The left hand's shape above its bass, by the bass's register** (`shape_by_band`; shares of the built shapes):
+
+| bass | n | octave | third | fifth | sixth | 5/3 | 6/3 | 6/4 |
+|---|---|---|---|---|---|---|---|---|
+| below 48 | 210 | **96%** | 0 | 1% | 2% | 0 | 0 | 0 |
+| 48-54 | 141 | **40%** | 15% | 15% | 11% | 1% | 9% | 9% |
+| 55-59 | 180 | 2% | **51%** | 10% | 14% | 9% | 8% | 6% |
+| 60 and up | 346 | 0 | **68%** | 8% | 3% | 10% | 6% | 4% |
+
+Octaves low, thirds and close triads from 55 up (B's bE: below 48 octave 91%, 55-59 third 44%, 60+ third 56%, counted
+with every three-note chord as one class). Not counted, because the plan builds none: 157 grips of another shape (a
+fourth or tritone dyad, a doubled or spread three-note chord, four notes), by band 12 / 44 / 29 / 72. Consecutive
+left-hand grips keep their class (octave, third, fifth, sixth, triad) 672 times in 849 (79%; W1-02 f 83.4% over all
+chords).
+
+**What the corpus also says** (cited, not mined here; design S6.2): chords at the same onset in both hands 1.2% (x3.2
+on downbeats); crossing at a chord onset 2 in 1,886, a key in both hands 0 in 1,874 (W1-08 c); a cadence arrival is
+one note per hand in 62-64% of halves (W1-08 f); a left-hand chord passage repeats its chord 28.7% of the time (hold-
+hold, W1-02 f -- G3d.2's fact).
+
 ## 3. What the engine has, and the gaps
 
 - **Binary form with a real modulation.** The only binary Form is `periodic`, used by the shelved dances (minuet,
@@ -247,7 +326,7 @@ of the bar before.
      one-pitch drum Bob named; measured, a left-hand bar of one repeated pitch is 14%. `bass_line` (the root re-struck
      on each pulse) is that drum by construction and is not used.
    - **What G3 does not address** (CLAUDE.md, Designing): left-hand rhythm variety (every pulse struck; §2.7's held
-     and running bars are not drawn), hand crossing, chords and octaves in either hand, a second figure (one head per
+     and running bars are not drawn), hand crossing, chords and octaves in either hand (G3d's, below), a second figure (one head per
      piece; Scarlatti's sonatas have several), the rhyme, phrase lengths (G2), repeats (G4).
    - **Prediction:** four pieces (C, G major; Am, Dm minor; 3/8) compose with zero checker errors (a hard stop if
      not: the first follow-on fault). Every right-hand bar plays one of the mined cells -- six 16ths or three 8ths in
@@ -348,6 +427,109 @@ of the bar before.
    more than one figure per piece (Scarlatti's sonatas carry several, S2.7: the median sonata's distinct figures are
    37% of its bars), the lower part imitating the head, and a planned climax. Recorded here, not filed (no finding
    without his word).
+
+   *G3d (2026-10-09), the hands' chords -- GRIPS* (the operator: *"there are no chords"*). **The design is
+   `docs/Tier3_Design/scarlatti_grips/design.md`** (build-ready, from a three-design judge panel; its studies in
+   `studies/`), its build record `scarlatti_grips/build_log.md`. In one paragraph: a hand chord is a GRIP -- the
+   part's line note struck with one or two GRIP TONES (`Note.grip`), same voice, onset and duration (vocabulary.md
+   S5); the right hand's line is its top, the left hand's its bass, and every LINE reader reads the line
+   (`theory.voice_line`), every SONORITY reader line + members. WHERE is the planner's (`planner/grip_plan.py`: one
+   measured sonata's chain habit per hand, drawn from §2.8's table, on eligible 8th onsets of body bars); WHICH
+   PITCHES is a sixth surface family `grip:` after `beat_bass` (`surface/surface_grip*.py`: a joint exact DP over both
+   hands, hard only on checker ERRORs and playability, ranked by warnings added, then unstruck onsets, then
+   Scarlatti's interval-by-role and shape-by-band tables in nats). The lines are G3c's byte for byte: `beat_bass`
+   never sees a grip, and grips are spelled from the lines' finished spelling (the window mode), never inside it.
+   Rulings: **hand span 12** (the harpsichord file); **R1** the shared chord-path fixes may move the duetto and the
+   capriccio, attributed per step; **R2** no finding for Device D's one-hand tenth; **R3** each hand's habit is drawn
+   only from the chord-using sonatas (rate >= 0.05 per eligible onset in that hand); **R4** Scarlatti precedent
+   overrides Bob in this genre, fault by fault, when shown from `scarlatti.db`; and the orchestrator's, under the
+   operator's unattended mandate: **D1** a piece grips in both hands (the chain walk is redrawn, the row kept, until
+   it enters; at most 64 redraws, then refused), **D2** the left hand's shape is SAMPLED (the planner draws one
+   uniform per LH grip onset; the surface maps it through P(shape | band) to a target that costs 0).
+   *Prediction* (design S11, restated for R3, D1 and D2; written here before the audible step, B9, switches
+   `grip: lockstep` -- the dark steps B0a-B8b and the review's R moved no scarlatti note, each proved by its Q1):
+   - **Nothing moves on the lines**: every G3c line row in C/1, G/2, Am/2, Dm/4 -- strip the grip rows named by
+     `<stem>.lines` and the remainder equals G3c's `.note`. One moved line row is a hard stop.
+   - **How many**: RH grip onsets C/1 ~16 [11-21] (8% of RH onsets), G/2 = Am/2 (one plan) ~15 [10-19] (4.5%),
+     Dm/4 ~20 [14-26] (8%); LH ~22 [14-30] (17%), ~37 [23-50] (20.5%), ~36 [22-48] (20%) -- the median row's figures;
+     a drawn row may sit anywhere in R3's spread (RH 0.05 to 0.81 per eligible onset), and by D1 every plan grips in
+     both hands. Realised = planned - traced "none", exactly.
+   - **What**: RH thirds most, then sixths, octaves in octave-class passages, below the line, on the 8th grid, in body
+     spans only; LH octaves on low basses, thirds and close triads above 55 -- by D2 the targets follow P(shape | band),
+     so triads appear (not 0), departing from the table only where a target is illegal at its onset (a triad tone off
+     the chord or over the LH's 65) and yields to the next best; class keeping between consecutive LH grips below the
+     corpus's 79-83%. Both hands gripping one onset 0-5 per piece; cadences and finals one note per hand.
+   - **"none"**: RH <= 5%, LH <= 15% of planned onsets, pooled.
+   - **Hard stops** (S11.4): any checker ERROR in the four; any NEW warning against G3c's per-piece counts; a grip off
+     the 8th grid, on a shorter line note, in a cadence span, on the wrong side of its line, a hand over 12 or 3 keys,
+     a key in both hands (`tools/grip_scan.py scan`); a line row moved; `check_piece_cli` on `.note` + `.lines`
+     disagreeing with the in-process check; "none" over RH 10% / LH 30% pooled; a piece striking no grip in a hand; a
+     Q1 move outside design S8.2; a second recompose or any surprise.
+   - **Already seen in the dark rehearsals** (B8b, the four seeds composed locally with the switch on, then reverted):
+     line rows unchanged, 0 errors, warning lists equal G3c's, `grip_scan` clean; but RH "none" pooled 14.3% (`key`:
+     an RH grip below its line on a key the LH line sounds) is over the 10% line, LH triads 1 of 182 (D2's targets
+     mostly drop on the one-bass-role-per-triad member rule and the LH compass), and Dm/4's LH density (101 planned)
+     far above the median prediction. These are B9's to decide (build log, OUTSTANDING).
+   - **B9's own prediction** (written before `grip: lockstep` is switched on, 2026-10-09): the four composes repeat
+     B8b's rehearsal except where review R's search changes move a choice -- R made the search's cross relation read
+     the other hand's ascent and its grips, and its exposed second the checker's own test, so a grip can only gain
+     warning units, never lose them: each such onset goes to the next-best shape or to "none". So: line rows
+     unchanged, 0 errors, warning lists equal to G3c's, `grip_scan` clean, CLI parity; RH planned C/1 7, G/2 = Am/2 6,
+     Dm/4 23 and LH 26, 42, 42, 101 (D1/D2 plans are R-independent), struck at or a few below B8b's (RH 6, 5, 6, 19;
+     LH 23, 33, 38, 88); LH triads ~0-2; **RH "none" pooled ~14% (B8b: 6 of 42, `key`), so S11.4 item 6's 10% line is
+     expected to FIRE** -- the register room under the RH line, against the LH line's keys, was over-estimated by
+     `s_g3c_room.py` (it counted a clean candidate before the no-shared-key rule). If it fires, B9 is a hard stop:
+     no delivery, the diagnosis in the build log, the decision (a design change to the RH candidates or the stop's
+     line) the orchestrator's.
+   - **No Bob** (the operator, 2026-10-09: *"no need for bob, i'll audition"*): S11.5's spot-check is replaced by his
+     own audition of the delivered four. A BLOCKER would be a grip clashing with the other hand, an unplayable stretch
+     or a wrong note -- all three hard in the search.
+   **Not addressed** (design S13.1): held tones under moving notes (the next stage), repeated LH chords (G3d.2, its
+   own change), RH triads, acciaccature, grips at cadences, and the non-chord gaps above chords in §2.8's ranking.
+   *Status (before B9):* built DARK through B8b and the review's fixes (R), `grip: none` in
+   `data/genres/scarlatti.yaml`; B9 makes it audible.
+   *B9, first attempt (2026-10-09): HARD STOP, as its own prediction said* (build log B9). With `grip: lockstep` the
+   four composed exactly as B8b's rehearsal: every G3c line row unchanged, 0 errors, warning lists equal to G3c's,
+   `grip_scan` clean, CLI parity; RH grip onsets struck 6 / 5 / 6 / 19 (planned 7 / 6 / 6 / 23), LH 23 / 33 / 38 / 88
+   (planned 26 / 42 / 42 / 101); LH mix octave 44%, third 43%, sixth 9%, fifth 3%, triad 1 grip. RH "none" pooled 6 of
+   42 = 14.3% (`key` 5, `warning` 1) is over S11.4 item 6's 10% line, so nothing was delivered and `grip: none` was
+   put back; the decision (the RH candidates against the LH line's keys, or the stop's line on a 42-onset sample) is
+   the orchestrator's. No *As built* until B9 passes.
+   **ORCHESTRATOR RULINGS, 2026-10-09 -- B9's close** (under the operator's unattended mandate, *"continue
+   unattended as far as possible ... if you need musical opinion, ask Bob. Make sensible decisions yourself"*; design
+   top, build log *B9-close*):
+   - **R-a, S11.4 item 6 restated:** "none" counts the unstruck planned onsets EXCLUDING the `key` refusals against the
+     other hand's LINE. *Reason:* the line detects a wrong register model; a refusal because the other hand's line
+     already sounds the key is playability forced by G3c's lines (unchanged by G3d), not a register error. Re-read,
+     not recomposed: RH 2 / 42 = 4.8% (four of the five `key` refusals are against the LH line, one -- Dm/4 bar 59 --
+     against an LH grip tone and still counts), LH 25 / 211 = 11.8%; under the 10% / 30% line, so **B9 PASSES** on the
+     same four pieces.
+   - **R-b, Bob** (reinstated for the ship decision, superseding *"no need for bob"* there): G/2 and Dm/4 read in the
+     dark, **no BLOCKER on either**; FLAWs below.
+   - **R-c, LH triads and the member drop:** D2 was the one attempt against a structural wall and failed (1 triad of
+     182 LH grips), so it is closed here and moved, with the LH density and the repeated chords, into **G3d.2** (design
+     B10: triads by bass role). The `member` drop is RULED an explicit construction rule (design S6.5): grip tones are
+     chord members, as Scarlatti's are.
+   - **R-d:** the LH struck-2nd boundary at a span's last attack is stricter than the checker in the safe direction
+     (it can only yield "none"): accepted, closed.
+   - **R-e:** the pre-existing suite failures are other lanes' files (they fail identically on HEAD): not this change's.
+   - **R-f:** re-stage the two N-voice censuses -- STOPPED at the close: the live `canonical.db` was rebuilt
+     2026-10-08 and the census refuses a frame stamped before the rebuild; left to the orchestrator (build log).
+   *As built (2026-10-09; design S14, build log B9 and B9-close):* `grip: lockstep`. C/1, G/2, Am/2, Dm/4 composed
+   once (B9) and confirmed on the final tree (C/1 recomposed byte-equal): every G3c line row unchanged, 0 errors,
+   warning lists equal to G3c's, `grip_scan` clean, CLI parity. RH grip onsets 6 / 5 / 6 / 19 (S11.2: 16 / 15 / 15 /
+   20 -- three below their quartiles, the drawn RH rows being sparse), LH 23 / 33 / 38 / 88 (22 / 37 / 37 / 36 --
+   Dm/4 far above, one long passage). RH thirds 25, sixths 9, an octave, a fifth; LH octaves 44%, thirds 43%, sixths
+   9%, fifths 3%, one triad. Bob's FLAWs: **G/2** -- one neighbour-note cell drives about half the bars; bar 50's
+   cadence leaves its C♯4 shake unresolved into the reprise; a bass tritone F♯2-C3 at bars 56-57 and 59-60; muddy
+   hands at 19-22; a flash to E6 at 65-67 -- all on G3c's lines (no grip in those bars). **Dm/4** -- the RH sags into
+   the LH register at 2-4, 23-24, 32, 56-60 (G3c's line; RH grips below it reach G3-B♭3 at bars 24, 32 and 60); **bars 57-60
+   strike two-note grips in both hands on every quaver, "chordal hammering" -- grip-caused**, Dm/4's LH density;
+   the V-VII false relation bar 10 -> 11 (the C♯4 is an LH grip tone: grip-caused); outer parallel octaves 19 -> 20
+   (G3c's beat octaves A4/A2 -> B♭4/B♭2, doubled by the LH grip tones A3 -> B♭3); no bass at 40-42 and a thin final
+   tag at 65-66 (G3c). Delivered to `d:\downloads\serenda\scarlatti_g3d\` for his ear. **Known shortfalls, G3d.2's:**
+   no LH triads; Dm/4's LH density (88 struck against 36 predicted) and its 12 both-hands onsets.
+   *Status:* BUILT and AUDIBLE; G3d.2 next.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

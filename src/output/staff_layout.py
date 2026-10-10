@@ -1,8 +1,9 @@
 """The shared staff-layout resolver (notation_output.md S3).
 
 A strict one-direction fold (D008, no back-patching): chord_group (A0) ->
-staff_assign (A1) -> stem_assign (A2) -> beam_assign (A3) -> cross_staff
-(A4) -> accidental_state + courtesy (A5). Each pass reads the prior passes'
+staff_assign (A1) + chord_staff (one staff per chord) -> stem_assign (A2) ->
+beam_assign (A3) -> cross_staff (A4) -> accidental_state + courtesy (A5).
+Each pass reads the prior passes'
 output and never revises it; grouping is a SHARED authority (beam_units) so
 A2's group-uniform stems and A3's roles cannot disagree. Pure and
 deterministic (A005/A008): one LayoutTag per input note, positional.
@@ -16,6 +17,7 @@ from output.bar_geometry import BarGeometry
 from output.beam_assign import assign_beams
 from output.beam_units import build_groups
 from output.chord_group import group_chords
+from output.chord_staff import align_chord_staves
 from output.courtesy import assign_courtesy
 from output.cross_staff import flag_cross_staff
 from output.layout_types import LayoutConfig, LayoutTag, ResolvedLayout
@@ -138,6 +140,7 @@ def resolve_layout(
         min_dwell=config.min_dwell, ledger_limit=config.ledger_limit,
         geometry=geometry, planned_homes=planned_homes,
     )
+    staves = align_chord_staves(staves=staves, member_of=member_of)
     group_of = build_groups(notes=notes, member_of=member_of, geometry=geometry)
     stems = assign_stems(
         notes=notes, staff=staves.staff_index, clef=staves.clef,
@@ -159,7 +162,7 @@ def resolve_layout(
         notes=notes, group_of=group_of, member_of=member_of, geometry=geometry,
     )
     cross, positions = flag_cross_staff(
-        notes=notes, group_of=group_of, staff=staves.staff_index,
+        notes=notes, group_of=group_of, member_of=member_of, staff=staves.staff_index,
         slope_quantum=config.slope_quantum,
     )
     glyphs = assign_accidentals(notes=notes, header=header)

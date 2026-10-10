@@ -249,21 +249,44 @@ order since K9a.
 
 ```python
 @dataclass(frozen=True)
-class Note:
-    pitch:    int       # concert-pitch MIDI
-    onset:    Fraction  # beats from piece start; bar 1 beat 1 = Fraction(0)
-    duration: Fraction  # in beats; must be > 0
-    voice:    int       # 0-based
-    degree:   int       # 1-based diatonic degree in the local key; required for inversion treatment
+class Note:                        # common/domain_note.py, re-exported by common.domain
+    pitch:     int                 # concert-pitch MIDI
+    onset:     Ticks               # WHOLE-NOTE units from piece start; bar 1 beat 1 = Ticks(0)
+    duration:  Ticks               # WHOLE-NOTE units; must be > 0
+    voice:     int                 # 0-based; the engine's voice IS a part (vocabulary.md S4-S5)
+    degree:    int                 # 1-based diatonic degree in local_key
+    local_key: str | None = None   # the key `degree` is expressed in
+    ornament:  str | None = None   # composed ornament SIGN (VALID_ORNAMENTS) or None
+    grip:      bool = False        # a GRIP TONE (G3d): struck with its part's line note, never the line
 ```
 
-The `degree` field is set at note-construction time by the renderer from
-the source degree sequence (pair.subject_degrees, pair.cs_degrees, or
-fragment_degrees as appropriate).
-It is used by `apply_treatment` for diatonic inversion (which must
-reflect degrees around an anchor, not MIDI pitches — see entry_renderer.md).
-All other treatments ignore it. The field must be present on every Note;
-there is no sentinel value.
+- **`onset`, `duration`** are `common.ticks.Ticks` (whole-note units on the 3840-tick grid,
+  bit-identical to the Fraction they replaced; `docs/Tier3_Design/ticks_duration.md`).
+  `__post_init__` is the migration seam: a Fraction (or any Rational) handed to either field is
+  converted on the grid once, at construction, and an off-grid value is refused there.
+- **`degree`, `local_key`** are the exact pair the emitter fed to the L025 pitch computation that
+  minted this note's pitch. The speller reads them to fix the letter and never re-derives the key
+  from a separate structure (finding #0179; L017). `degree` is present on every Note (no sentinel);
+  `local_key` is None only for notes off the engraving path (analysis, mining), and asserted present
+  at the speller.
+- **`ornament`** is planner-owned (operator ruling 2026-07-03): the writers engrave the sign and never
+  invent one. The `.note` writer and the checker keep the SIGN; the `.mid` and the humanise sidecar
+  SOUND it (`output.ornament_realise`). `tie_suspensions` refuses to tie a signed re-strike away
+  (#0361).
+- **`grip`** (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S1) marks a GRIP TONE
+  (vocabulary.md S5): a pitch one part strikes WITH its line note -- same voice, same onset, same
+  duration -- that is not a step of the line. The invariants:
+  - A co-onset group of one voice is a chord only when its members share one duration (D008); a
+    group with ANY grip tone has exactly ONE unmarked member, its LINE NOTE, and a group with none
+    reads its LOWEST member as its line (every producer before G3d: the duetto's pseudo-third
+    double, the struck support, the sequence stacks, the arioso octaves, and every corpus double
+    stop). One function names the line (`theory.voice_line._line_note`), and it refuses a lost or
+    doubled marker; `voice_lines` reads the lines, `voice_members` the rest of each group (the
+    physical sonority), from one grouping.
+  - A grip tone carries no ornament sign (asserted in `__post_init__`), and `tie_suspensions`
+    refuses to merge a note whose onset, or whose held twin's onset, strikes a grip.
+  - The field is trailing and defaulted, so every Note built without it equals, replaces and pickles
+    as before. No writer names it: a grip tone is one more `.note` row and one more `.mid` note.
 
 ---
 

@@ -42,6 +42,11 @@ renders of it may differ, exactly as two performances would.
   `NoteArticulation` records (label, shaping, whether a written rest follows).
 - `engine.py` — the layer's public entry point; `humanise_with_articulation` also returns the
   records, the written rest read from the score (a chord by its longest member).
+- `grip_perform.py` — a chord member performs as its line note (G3d design S7.4): the replay
+  seam (`driver_sidecar`) humanises each voice's LINE only, and `member_events` gives every
+  member its line note's performed onset, duration and velocity at its own pitch.
+- `chords.py` — `snap_chord_onsets`, a no-op on the compose path since G3d (the humaniser
+  receives lines only); kept for `tools/humanise_midi.py`'s bare `.mid`.
 
 ## Outputs
 

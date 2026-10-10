@@ -11,11 +11,23 @@ logs: the one pair of fifths is a pair of consecutive BEATS in 3/8 and a pair of
 SUBDIVISIONS in 4/4, so a CLI that parsed `--metre` and still judged 4/4 logs the wrong line. The
 status: a warnings-only file exits 0 (a CLI still returning `len(faults)` exits 1), and a file with
 an error exits exactly 1 (a CLI returning the error count exits 2 here).
+
+PARITY with the compose gate's reading (G3d design S4.6, S9 row CLI parity): `check_piece` on a gripping piece's
+in-memory notes equals `check_piece` on its written `.note` + `.lines` re-read by the CLI, for the CLI's own
+arguments. Its REJECT twin: the same `.note` WITHOUT its `.lines` reads a different right-hand line and different
+faults -- the sidecar is load-bearing, so a CLI that ignored it fails the parity half.
 """
 from pathlib import Path
 
 import pytest
 
+from checker.pair_scope import PAIR_DEFAULT
+from checker import piece_checker
+from checker.piece_checker import PieceFault
+from common.domain import Note
+from driver_capability import default_voice_ranges
+from tests.note_lines_test import gripping_piece, write_piece
+from theory.voice_line import voice_lines
 from tools import check_piece_cli
 
 # Prelude Bb_1 bar 6's shape: A5/D3 on beat 2 -> F5/A#2 on beat 3 of 3/8, through G5.
@@ -71,3 +83,28 @@ def check_the_status_says_whether_any_error_was_found(tmp_path: Path) -> None:
     assert check_piece_cli.main(argv=["--metre", "3/8", str(warned)]) == 0, "warnings never set it"
     assert check_piece_cli.main(argv=["--metre", "4/4", str(broken)]) == 1, "two errors, status 1"
     assert check_piece_cli.main(argv=["--metre", "4/4", str(warned), str(broken)]) == 1
+
+
+def _cli_check(notes: list[Note]) -> list[PieceFault]:
+    """`check_piece` with the CLI's own arguments (`main`): the argument set A of design S4.6."""
+    return piece_checker.check_piece(
+        notes=notes, metre=(3, 8), voice_ranges=default_voice_ranges(notes), pairs=PAIR_DEFAULT)
+
+
+def check_the_reread_note_and_lines_check_as_the_in_memory_piece(tmp_path: Path) -> None:
+    """PARITY: RH top-line dyads (grip tones below the line) and LH grips (above the bass), written and re-read."""
+    notes: list[Note] = gripping_piece()
+    reread: list[Note] = check_piece_cli.load_note_csv(path=write_piece(notes, tmp_path))
+    in_memory: list[PieceFault] = _cli_check(notes)
+    assert any(f.kind == "parallel_perfect" for f in in_memory), in_memory      # the lines' twelfths are seen
+    assert _cli_check(reread) == in_memory
+
+
+def check_without_its_lines_the_same_note_reads_another_line(tmp_path: Path) -> None:
+    """MUST-REJECT twin: drop the sidecar and the RH line falls to the grip tones, so the faults differ."""
+    notes: list[Note] = gripping_piece()
+    note: Path = write_piece(notes, tmp_path)
+    note.with_suffix(".lines").unlink()
+    bare: list[Note] = check_piece_cli.load_note_csv(path=note)
+    assert [n.pitch for n in voice_lines(notes=bare)[0]] != [n.pitch for n in voice_lines(notes=notes)[0]]
+    assert _cli_check(bare) != _cli_check(notes)

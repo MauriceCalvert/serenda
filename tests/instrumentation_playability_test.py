@@ -281,7 +281,7 @@ def check_keyboard_two_note_vertical_splits_across_hands() -> None:
 
 def check_keyboard_wide_chord_no_two_hands_can_hold_is_vetoed() -> None:
     # Four notes all above the left hand's ceiling (65), spanning 18
-    # semitones -- one hand cannot span them (span 10) and the left hand
+    # semitones -- one hand cannot span them (span 12) and the left hand
     # cannot reach them at all. The simultaneity no two hands can hold.
     kb = _harpsichord()
     assert not body_can_hold(pitches=(68, 74, 80, 86), reach=kb)

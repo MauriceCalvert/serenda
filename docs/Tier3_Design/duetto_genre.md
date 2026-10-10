@@ -584,6 +584,27 @@ clean. *(Corrected 2026-09-15, #0396: this read "an error, enforced by that chec
 warning-tier kind no longer gates an audition.)* (The 12th gives a different, non-3rd doubling; the clean
 parallel-3rds pseudo-voice is specifically the **10th's** gift, which is why §2.2 places it there.)
 
+**How the checker reads the double (G3d, 2026-10-09; `docs/Tier3_Design/scarlatti_grips/design.md` S1.3, S4.3,
+S5.3).** The double is an UNMARKED member of its part's co-onset group (`Note.grip` stays False), so the line rule
+(`theory.voice_line`) reads the group's LOWEST note, the doubled line, as before: every line kind (the parallels, the
+repeats, the resolutions) sees the duetto's two real voices unchanged. The SONORITY kinds now read the double too
+(`checker.piece_checker_sonority`: range, chromatic warrant, struck second, crossing and unison on the hand envelope,
+cross relation, exposed second), and the compose gate's per-part reach (`playability.playability_part_reach`) holds
+it to the ONE hand that plays it. Measured on the G3D Q1 (B5): the only new lines are `hand_reach` WARNINGS, one per
+double, 10 in the five Q1 pieces carrying Device D (DA D/37, SQ Am/1002, Dm/1002, G/1002, G/1004); no other kind moved.
+
+**Recorded, not filed (operator ruling R2, 2026-10-09).** Two facts of this device stand against later rulings and
+are kept as built, by his ruling, with no finding:
+- **A one-hand tenth.** The double sits a diatonic tenth (15-16 semitones; `DIATONIC_TENTH_STEPS = 9`,
+  `episode/pseudo_third.py`) above the line in ONE part, so one harpsichord hand strikes a tenth -- beyond the ruled
+  hand span of 12 (`harpsichord.yaml`, 2026-10-09). The checker reports each as a `hand_reach` WARNING; curing it
+  would change the duetto's music (a sixth or a third instead of the tenth), which the G3d change does not do.
+- **A WARNING kind vetoed.** `episode.pseudo_third._drop_parallels` DROPS a double that makes a parallel perfect
+  against a real voice. `parallel_perfect` is a WARNING kind (D012), and the 2026-10-07 ruling (CLAUDE.md *Out of the
+  rut*) makes every warning kind a COST in a generator, never a veto. The drop predates that ruling and is documented
+  as designed (above; the capriccio's two-part support `certify` was the same case until its deletion on 2026-10-09,
+  `toccata.md` S6c "Head-only vertical checks"). It is not copied into any new producer (the scarlatti grip search prices, it does not veto, G3d S4.4).
+
 **Corpus / theory warrant.** AoF *Canon alla Decima in Contrapunto alla Terza* — the title says it:
 invertible at the 10th ⇒ counterpoint at the 3rd, i.e. the parallel-3rd doubling is the canon's own
 premise. Measured: the AoF Decima canon is consonance-saturated (dissonance classes rarest, §2.4).
@@ -922,8 +943,9 @@ interval itself (Fux §8: invertible-at-the-10th makes the tenth-transposition c
 construction) AND lifts the double clear of the bass into audible register. Realised as a **fauxbourdon
 burst capped to ≤3 beats** (Kirnberger II.6: parallel thirds >3 beats is a fault; the figure is the
 "sweetness" fauxbourdon, `rhetoric/figurae.yaml`), then recedes. Certified clean AT GENERATION
-(parallels dropped via `find_pair_parallels`; the piece checker reads the chord HEAD via a chord-tolerant
-`_split_by_voice`, so the real two voices stay byte-identical). That head reading is one shared primitive,
+(parallels dropped via `find_pair_parallels`; the piece checker's line kinds read the chord HEAD via a
+chord-tolerant `_split_by_voice`, so the real two voices stay byte-identical -- its sonority kinds and the per-part
+reach read the double too since G3d, §3.3a). That head reading is one shared primitive,
 `theory.voice_line.voice_lines`, which the dissonance-artefact detector reads too: a double-stop carries at
 most ONE artefact label, its head's, named by the head's real neighbours (#0378). The humaniser gains a chord-onset
 alignment pass (`humanisation/chords.py`) so a double-stop performs as one struck gesture. **§4.1

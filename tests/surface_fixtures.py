@@ -24,11 +24,11 @@ SICILIANO_METRE: tuple[int, int] = (6, 8)
 
 SICILIANO_RECIPE: SurfaceRecipe = SurfaceRecipe(
     register="keyboard_4voice", rhythm="dotted_compound", deployment="voice_led_cantabile",
-    accompaniment="pulsing_triad", voicing="voice_led_veto",
+    accompaniment="pulsing_triad", voicing="voice_led_veto", grip="none",
 )
 ARIOSO_RECIPE: SurfaceRecipe = SurfaceRecipe(
     register="keyboard_4voice", rhythm="cantabile", deployment="voice_led_cantabile",
-    accompaniment="pulsing_triad", voicing="voice_led_veto",
+    accompaniment="pulsing_triad", voicing="voice_led_veto", grip="none",
 )
 
 

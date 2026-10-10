@@ -13,7 +13,7 @@ from dataclasses import fields
 
 from surface.surface_types import SurfaceRecipe
 
-# The five families, and the block's CLOSED key set (#0397): read off the SurfaceRecipe this loader
+# The six families, and the block's CLOSED key set (#0397): read off the SurfaceRecipe this loader
 # builds, so the legal keys cannot drift from the type.
 _FAMILIES: tuple[str, ...] = tuple(field.name for field in fields(SurfaceRecipe))
 
@@ -25,13 +25,13 @@ def surface_recipe_from_block(*, block: object, source: str) -> "SurfaceRecipe |
     if block is None:
         return None
     assert isinstance(block, dict), (
-        f"a genre `surface:` block must be a mapping of the five families {list(_FAMILIES)}; got "
+        f"a genre `surface:` block must be a mapping of the six families {list(_FAMILIES)}; got "
         f"{type(block).__name__} {block!r} -- fix the genre YAML"
     )
     undeclared: list[str] = sorted(str(k) for k in set(block) - set(_FAMILIES))
     assert not undeclared, (
         f"{source}: the `surface:` block sets undeclared key(s) {undeclared} -- a misspelling, or a family "
-        f"the surface algebra does not have. The keys it may carry: the five families {list(_FAMILIES)} "
+        f"the surface algebra does not have. The keys it may carry: the six families {list(_FAMILIES)} "
         f"(surface_algebra.md S4); fix the genre YAML"
     )
     missing: list[str] = [f for f in _FAMILIES if f not in block]
@@ -45,5 +45,5 @@ def surface_recipe_from_block(*, block: object, source: str) -> "SurfaceRecipe |
         )
     return SurfaceRecipe(
         register=block["register"], rhythm=block["rhythm"], deployment=block["deployment"],
-        accompaniment=block["accompaniment"], voicing=block["voicing"],
+        accompaniment=block["accompaniment"], voicing=block["voicing"], grip=block["grip"],
     )

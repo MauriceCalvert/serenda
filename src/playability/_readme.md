@@ -22,7 +22,16 @@ data and validated on load.
   hold a vertical) and `voice_compasses` (the consort voices' compasses the canon's seat test reads). The
   former vertical veto, its body reach loader and the narrowest-compass reader had no production caller and
   were deleted at K1; `body_reach` is the reach machinery of the S2 `playability_inner_seat.py`, deleted at
-  K8 with its "inner seat" framing (nvoice_parts.md S9.1 S46).
+  K8 with its "inner seat" framing (nvoice_parts.md S9.1 S46). (The harpsichord file's own span is 12 since the
+  operator's ruling of 2026-10-09, G3d: it now equals R8's.)
+- `playability_hand_reach.py` — HAND REACH of a hand-spanned body (`keyboard_3`, `keyboard_4_hands`): every moment
+  its two hands cannot hold at the stated span (`reach_faults`), read by the woven veto, the close's seat rank and
+  the checker's `hand_reach` WARNING.
+- `playability_part_reach.py` — PER-PART reach (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S5.3): on a
+  keyboard body stating no `hand_span` (`keyboard_2`) each part rides ONE hand (the actuator whose compass is the
+  part's), and every co-onset group it strikes must fit that hand (`ActuatorReach.can_hold`: count, span, range); a
+  single key always fits. `part_reaches(scoring)` and `part_reach_faults(notes, parts)`; the checker files the
+  hits as `hand_reach` (`checker.piece_checker_hand_reach`, `parts=`). Reports the duetto's Device D tenth.
 - `breath.py` — breath enforcement: open a rest when a wind line would overrun its breath.
 
 ## Outputs

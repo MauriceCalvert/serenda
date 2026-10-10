@@ -29,6 +29,12 @@ piece_checker_repeat_runs, piece_checker_pitch_field, piece_checker_final,
 piece_checker_spans, piece_checker_parts) and the long-standing ones are re-exported here so
 external callers resolve the public surface unchanged.
 
+LINES and SONORITY (G3d, docs/Tier3_Design/scarlatti_grips/design.md S4): the line kinds read
+each voice as its line (`_split_by_voice`, the line rule); the sonority kinds -- range,
+unwarranted chromatic, unresolved struck second, crossing and unison on the hand envelope,
+cross relation, exposed second -- also read the members struck with each line note
+(`theory.voice_line.voice_members`) through the predicates of piece_checker_sonority.
+
 Spec: docs/Tier4_Specs/piece_checker.md.
 """
 
@@ -38,6 +44,7 @@ from fractions import Fraction
 from common.constants import PIECE_VALID_METRE_DENOMINATORS
 from common.domain import HarmonicGrid, Note
 from common.domain_presence import PresenceRest
+from theory.voice_line import voice_members
 
 from checker.pair_scope import PairScope, VoiceNames
 from checker.piece_checker_applicator import (
@@ -90,6 +97,7 @@ from checker.piece_checker_parallels import (
 from checker.piece_checker_handoffs import handoff_faults
 from checker.piece_checker_parts import part_faults
 from checker.piece_checker_render import at, line, midi, pcs, voices, window
+from checker.piece_checker_sonority import Members
 from checker.piece_checker_spans import _assign_severities, _check_span_boundaries
 from checker.piece_checker_timeline import (
     _is_pedal_at,
@@ -191,12 +199,17 @@ def check_piece(
     _check_inputs(notes=notes, metre=metre, pairs=pairs)
 
     by_voice: dict[int, list[Note]] = _split_by_voice(notes=notes)
+    # The SONORITY beside the lines (G3d, design S4): each line note's group members, read by the sonority kinds
+    # (range, chromatic warrant, cross relation, exposed second, crossing and unison on the envelope); the line kinds
+    # read by_voice alone. One grouping, the line rule's (theory.voice_line).
+    members: Members = voice_members(notes=notes)
 
     faults: list[PieceFault] = []
     faults.extend(_check_ranges(
         by_voice=by_voice,
         voice_ranges=voice_ranges,
         pairs=pairs,
+        members=members,
     ))
     faults.extend(_check_literal_repeats(
         by_voice=by_voice,
@@ -222,6 +235,7 @@ def check_piece(
     faults.extend(_check_exposed_seconds(
         by_voice=by_voice,
         metre=metre,
+        members=members,
     ))
     faults.extend(_check_masked_resolutions(
         by_voice=by_voice, free_tail_spans=free_tail_spans,
@@ -252,11 +266,13 @@ def check_piece(
             by_voice=by_voice,
             harmonic_grid=harmonic_grid,
             retrieved_spans=retrieved_spans,
+            members=members,
         ))
         faults.extend(_check_cross_relations(
             by_voice=by_voice,
             harmonic_grid=harmonic_grid,
             metre=metre,
+            members=members,
         ))
         # The notes against the PLANNED chord. Every check above this reads the
         # voices against each other or against the KEY; these two are the only
@@ -275,14 +291,16 @@ def check_piece(
         metre=metre,
         spans=spans,
         pairs=pairs,
+        members=members,
     ))
-    # The shared-body unison (by_voice, the head) and the distinct-body PART kinds (the NOTES, chords intact: they read
-    # a part by its top, as the census does -- piece_checker_parts), side by side: one statement, M008.
+    # The shared-body unison (the hand envelope: line + members) and the distinct-body PART kinds (the NOTES, chords
+    # intact: they read a part by its top, as the census does -- piece_checker_parts), side by side: one statement, M008.
     faults.extend(voice_unison_faults(
         by_voice=by_voice,
         metre=metre,
         spans=spans,
         pairs=pairs,
+        members=members,
     ) + part_faults(notes=notes, metre=metre, pairs=pairs, spans=spans)
       + handoff_faults(notes=notes, metre=metre, rests=presence_rests, owners=rotation_owners or {}))
 

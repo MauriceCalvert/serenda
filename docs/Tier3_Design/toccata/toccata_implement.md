@@ -1083,6 +1083,12 @@ suspensions throughout).
    lands, and at each key area's first strike, the bass part strikes its note in OCTAVES (the root an octave below,
    inside its hand's compass and holdable with what sounds; else not doubled, traced): five notes struck at the join.
    Carried on `ChordalPlan.struck` (a part's extra notes at an onset) and emitted with the bass by `realize_chordal`.
+   *The line reading (2026-10-09, G3d `scarlatti_grips/design.md` S1.3):* the octave is an UNMARKED co-onset group, so
+   the line rule (`theory.voice_line._line_note`) reads its LOWEST member -- the octave-below double -- as the bass
+   part's line note, and the planned bass as its other member; the parallel kinds compare compound intervals by pitch
+   class, which the octave does not change, and G3d's envelope reading of crossing and unison (its S4.3, build step
+   B5) reads the planned bass too. Marking the double instead would move the capriccio's checker reading for a subsystem no ruling
+   names.
 6. **The work: `toccata_arioso_fugue`** (`suites.yaml`): the toccata with idiom `arioso`, then the fugue as in
    `toccata_fugue` (910's and 915's chain: run, arioso, fugue). `toccata_fugue` and `toccata_imitation_fugue` stand.
 
@@ -1124,7 +1130,7 @@ differ, THIS RULES.** The critic ran the pure plan for both seeds (read-only) be
   to part over struck long-short chords; ours is that process -- one sigh passing between the top and the bass over
   the walked progression. The risk is his: a slow body heard alone as "nice dirges but poor toccatas" (S6j.6) now sits
   between a free opening and a fugue, as Bach's do. *Folded:* the discriminating measures below.
-- **M4 (the struck octave).** Its duration is the bass note's own (`voice_line._chord_head` asserts equal lengths in
+- **M4 (the struck octave).** Its duration is the bass note's own (`voice_line._line_note` asserts equal lengths in
   one voice's chord; `ChordalPlan` asserts it too); every body holds it over its whole length; the close's floor reads
   it (`sectional_close`).
 - **M5 (struck arrivals misread rule 2).** Bach's thick chords are at JOINS, not at every key area. *Fold:* the

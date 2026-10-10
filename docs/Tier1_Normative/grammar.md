@@ -379,11 +379,14 @@ duetto_block    ::= deploy_exchange: [(8 | 10 | 12)*]     # optional; default []
                     implied_polyphony: BOOL               # optional; default false
                                                           # read by brief_resolver._resolve_duetto_schedule
 
-surface_block   ::= register: STRING                      # all five required: one primitive per
+surface_block   ::= register: STRING                      # all six required: one primitive per
                     rhythm: STRING                        # family, read by
                     deployment: STRING                    # surface.surface_recipe (the SurfaceRecipe
                     accompaniment: STRING                 # fields)
                     voicing: STRING
+                    grip: "none" | "lockstep"             # G3d (scarlatti_grips/design.md S6.7): the
+                                                          # grip family, bound at dispatch
+                                                          # (surface.surface_grip.GRIP)
 ```
 
 ### data/grammars/device_schedule/textures/*.yaml

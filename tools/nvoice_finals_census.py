@@ -645,7 +645,8 @@ def hold_models(reach: InstrumentReach) -> dict[str, InstrumentReach]:
     reach at R8's span, read from production (`playability_body_reach.body_reach` at `R8_HAND_SPAN`, the reach the
     seat census reads too; the S2 `inner_seat_reach` until the parts core's K8), never rebuilt here; HOLD_UNRANGED
     is that reach with every hand's range lifted to all of MIDI, which separates a stretch failure from a compass
-    one; HOLD_FILE is *reach* itself, the file's own span."""
+    one; HOLD_FILE is *reach* itself, the file's own span -- R8's 12 since the 2026-10-09 ruling (G3d), so it now
+    holds what HOLD_R8 holds; the staged census measured it at the file's former 10 until it is re-staged."""
     r8 = body_reach(instrument=DRAW_KEYBOARD, hand_span=R8_HAND_SPAN)
     assert [(a.name, a.lo, a.hi) for a in r8.actuators] == [(a.name, a.lo, a.hi) for a in reach.actuators], (
         f"hold_models: the R8 body reach's {DRAW_KEYBOARD} hands {[(a.name, a.lo, a.hi) for a in r8.actuators]} "
@@ -1184,13 +1185,15 @@ def build(conn: sqlite3.Connection, *, genre: str, expected: Sequence[tuple[int,
                               f"by_compass_model.{COMPASS_R14}.distinct_bwv_0_40_any_key (the union over keys)"},
         "hands": {"file": HARPSICHORD_FILE, "stated": {k: list(v) for k, v in STATED_HANDS.items()},
                   "max_per_hand": MAX_PER_HAND,
-                  "span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not this file's own "
-                                  "span; stated once, in production, as common.constants_texture.R8_HAND_SPAN, "
-                                  "the span playability.playability_body_reach.body_reach gives the plan's "
-                                  f"A4 row, the N=3 seat census and this census's {HOLD_R8} model"),
+                  "span_source": ("the operator's R8(b) ruling (sec 9), not a measurement; stated once, in "
+                                  "production, as common.constants_texture.R8_HAND_SPAN, the span "
+                                  "playability.playability_body_reach.body_reach gives the plan's A4 row, the N=3 "
+                                  f"seat census and this census's {HOLD_R8} model. Since the 2026-10-09 ruling (G3d, "
+                                  "'hand span 12') this file states the same span as its own, so the "
+                                  f"{HOLD_FILE} model equals {HOLD_R8} (before it, the file's 10)"),
                   "models": {HOLD_R8: f"ranged, span {R8_HAND_SPAN} (R8)",
                              HOLD_UNRANGED: f"span {R8_HAND_SPAN}, no range",
-                             HOLD_FILE: "ranged, the instrument file's own span"}},
+                             HOLD_FILE: "ranged, the instrument file's own span (R8's since 2026-10-09)"}},
         "targets": {"sources": target_record,
                     "sets": {v: {k: list(t) for k, t in sorted(targets[v].items())} for v in SEATED_VOICE_COUNTS},
                     "rank_compasses": {v: {model: [list(c) for c in rank_compasses(v, reach, model)]

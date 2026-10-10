@@ -271,8 +271,52 @@ is unchanged.
 
 Input invariants (asserted — these are renderer bugs, not musical
 faults): non-empty note list, positive durations, monophonic voices
-(no overlapping notes within a voice), valid metre denominator,
-well-formed non-overlapping sections.
+(no overlapping notes within a voice) apart from an equal-duration
+co-onset GROUP (a chord one part strikes), valid metre denominator,
+well-formed non-overlapping sections. A group's line note is fixed by
+the line rule (`theory.voice_line._line_note`; G3d,
+`docs/Tier3_Design/scarlatti_grips/design.md` S1.2): an UNMARKED group
+(no `Note.grip` member — every legacy producer: Device D's double, the
+struck support, the sequence stacks, the arioso octaves) reads its
+lowest member; a MARKED group (any grip tone) has exactly one unmarked
+member, its line note, and a group with none or two is refused; a group
+of unequal durations is a partial overlap and is refused.
+
+**Lines and sonority (G3d, design S4).** Two readings of one grouping:
+each voice's LINE (`_split_by_voice` → `theory.voice_line.voice_lines`)
+and, per line note, the group's other MEMBERS
+(`theory.voice_line.voice_members`, marked or not: the physical pitches).
+
+- The LINE kinds read the line alone: `parallel_perfect` (D013 is
+  between voices; a member is not a voice), `beat_octaves`,
+  `metric_parallels`, `literal_repeat`, `bar_shape_repeat`,
+  `unprepared_dissonance` (R015), `masked_resolution`,
+  `exposed_second_over_sustain`.
+- The SONORITY kinds read a line note together with its members, through
+  the predicates of `checker.piece_checker_sonority` (`sounding`,
+  `hands_cross`, `shared_key`, `steps_on_any`; the grip search reads the
+  same ones): `range` (every member inside its voice's range),
+  `unwarranted_chromatic` (a member takes the HARMONIC warrant with its
+  line note's ascent; no figural warrant), `unresolved_struck_second`
+  (every sounding pitch of one part against every pitch of the other; a
+  pitch steps on when its part's next contiguous attack sounds a pitch
+  within a step; a 2nd inside one part is not this kind), `voice_crossing`
+  and `voice_unison` on the hand ENVELOPE (the upper part's lowest pitch
+  below the lower part's highest; any key both sound), `cross_relation`
+  (members join the raised and the natural candidates, across voices) and
+  `exposed_second` (any sounding pitches of the two parts; a member's leap
+  isolation is its line note's).
+- `chord_not_stated`, `unrooted_arrival`, `monotone_pitch_field`,
+  `final_sonority`, `span_boundary`, `repeat_runs` and the part kinds
+  already read the raw notes, every member included.
+- `hand_reach` is filed by the compose gate (`driver_pipeline`), not by
+  `check_piece`: per hand-spanned body (`playability_hand_reach`) and, on
+  a keyboard body stating no `hand_span` (`keyboard_2`), per PART
+  (`playability.playability_part_reach`): each group a part strikes must
+  fit the one hand it rides (G3d S5.3; the duetto's Device D tenth is
+  reported here).
+
+A piece without same-voice chords is read exactly as before.
 
 ### Common offsets (D013)
 

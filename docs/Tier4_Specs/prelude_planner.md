@@ -241,7 +241,9 @@ note (F#) diatonically.
   `period.render_chord` (the existing per-chord renderer, made public) with
   each step's key/mode/intensity/`lead_high`/`solo` (2026-07-03:
   `chords_per_lead` removed — every texture decision arrives compiled inside
-  the plan); then `period.close_pac` in the final key — the held tonic with
+  the plan); then `period.close_pac` (DELETED code with the rest of this
+  layer -- no `close_pac` exists in `src/`, so it composes no same-voice chord
+  today; notation_output.md S3.10 lists the live producers) in the final key — the held tonic with
   the SOPRANO ON THE TONIC pc (a true perfect arrival; `close_tonic`'s
   nearest-anchor rung may land on the fifth and stays as the S1-golden
   placeholder). Threads `PeriodThreads` across the whole stream; register

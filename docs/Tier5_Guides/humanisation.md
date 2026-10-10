@@ -33,8 +33,14 @@ Scope of the port versus this plan:
   2026-08-15). Two clauses, because the shaping can produce a note no instrument
   can sound. `assert_performable` refuses ANY same-voice overlap, a sub-audible
   duration, a negative onset, or two notes of one voice on one tick; the
-  humanisation pass runs it on its own input (the composed voices are
-  monophonic — the model relies on it) and on its output.
+  humanisation pass runs it on its own input (the LINES are monophonic — the
+  model relies on it; a chord member, a scarlatti grip tone or a legacy
+  producer's unmarked member, performs as its line note: the replay seam
+  `driver_sidecar` humanises each voice's line only, by the line rule of
+  `theory.voice_line`, and `humanisation/grip_perform.py` gives every member its
+  line note's performed onset, duration and velocity at its own pitch, struck
+  together and released together — G3d 2026-10-09, `scarlatti_grips/design.md`
+  S7.4) and on its output.
   `assert_no_stolen_note` refuses only the universal case — a voice re-attacking
   a pitch it is still sounding — and the `.mid` writer runs it on the FINAL event
   list, after the consort played-length pass and then the chord roll, which are the

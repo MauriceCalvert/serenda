@@ -37,11 +37,14 @@ shared repo-wide (`git_sop.md`):
 A piece present in one directory and not the other is REPORTED and excluded, never silently
 dropped: a change that stops a seed composing is not a 0% change, it is a different fact, and
 folding it into a denominator would hide it. A note is the (onset, pitch, voice) it sounds, and a
-piece is compared as the MULTISET of those, so a note MOVED is one of the before-piece's notes the
-after-piece does not sound. (Until 2026-09-23 the MIDI column was compared row by row, which
+piece is compared as the MULTISET of those, and the notes MOVED are the larger of the notes it no
+longer sounds (removed) and the notes it newly sounds (added): a note changed is one of each, an
+added note one, a dropped note one. (Until 2026-09-23 the MIDI column was compared row by row, which
 cannot survive a change of note COUNT: one note inserted misaligned every later row, and #0411's
 stated-dominant build read 405 of 589 notes "moved" on a piece whose change was confined to two
-bars and 35 notes. A count difference is still flagged, as a fact about the piece.)
+bars and 35 notes. Until 2026-10-09 only the REMOVED side counted, so an ADDITIVE change -- G3d's
+grip tones, rows added beside an unchanged line -- read "0% moved, revert it": G3d design S7.6. A
+count difference is still flagged, as a fact about the piece.)
 
 Exit code is 0 whatever the share: this reports, it does not adjudicate. Below the bar it can
 refute; above it, only the ear can say anything at all.
@@ -70,11 +73,12 @@ def _notes(path: Path) -> Counter[tuple[str, str, str]]:
 
 
 def compare(*, before: Path, after: Path) -> tuple[int, int, bool]:
-    """(notes moved, notes compared, note counts agreed) for one piece: a note moved is one the
-    before-piece sounds and the after-piece does not."""
+    """(notes moved, notes compared, note counts agreed) for one piece: the notes moved are the larger
+    of those the before-piece sounds and the after-piece does not, and those the after-piece adds."""
     a: Counter[tuple[str, str, str]] = _notes(before)
     b: Counter[tuple[str, str, str]] = _notes(after)
-    return sum((a - b).values()), sum(a.values()), sum(a.values()) == sum(b.values())
+    moved: int = max(sum((a - b).values()), sum((b - a).values()))
+    return moved, sum(a.values()), sum(a.values()) == sum(b.values())
 
 
 def sweep(*, before: Path, after: Path) -> tuple[list[tuple[str, int, int, bool]], list[str]]:

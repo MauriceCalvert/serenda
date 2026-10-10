@@ -30,7 +30,7 @@ import q1_sets  # noqa: E402
 
 def check_the_committed_sets_load_and_hold_the_approved_and_published_sets() -> None:
     sets = q1_sets.load_sets()
-    assert {"N2", "B", "C", "V", "CN", "CS"} <= set(sets)
+    assert {"N2", "B", "C", "V", "CN", "CS", "G3D"} <= set(sets)
     assert sets["B"]["briefs"] == q1_sets.BRIEFS_PUBLISHED
 
 
@@ -58,6 +58,8 @@ GOOD = {"why": "w", "composes": [{"genre": "g", "seeds": [1, 2]}]}
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "subject": 42}]}}, q1_sets.SCHEMA, {}),  # not a stem
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "affect": ""}]}}, q1_sets.SCHEMA, {}),   # empty
     ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "subjects": "s"}]}}, q1_sets.SCHEMA, {}),  # typo
+    ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "idiom": ""}]}}, q1_sets.SCHEMA, {}),    # empty
+    ({"P": {"why": "w", "composes": [{"genre": "g", "seeds": [1], "idioms": "c"}]}}, q1_sets.SCHEMA, {}),  # typo
 ])
 def check_a_malformed_sets_file_is_refused(tmp_path: Path, sets: object, schema: str, extra: dict) -> None:
     with pytest.raises(AssertionError):
@@ -88,6 +90,20 @@ def check_a_compose_with_a_subject_and_an_affect_passes_both(tmp_path: Path) -> 
     assert with_pin[with_pin.index("--affect") + 1] == "stolz"
     assert "--subject" not in without and "--affect" not in without
     assert job_a.dest.name == "DA_duetto_drawn"
+
+
+def check_a_compose_with_an_idiom_passes_it_and_names_its_folder_by_it(tmp_path: Path) -> None:
+    """Set G3D's shape (scarlatti_grips design S8.1): a body the genre does not default to reaches the compose as
+    `--idiom` and names the folder; a compose without one passes none, so two idioms of one key never share a
+    folder."""
+    item = {"genre": "g", "seeds": [1000, 1001], "key": "Dm", "idiom": "chordal"}
+    sets = {"G3D": {"why": "w", "composes": [item, {"genre": "g", "seeds": [1000, 1001], "key": "Dm"}]}}
+    q1_sets.load_sets(_sets_file(tmp_path, sets))
+    job_a, job_b = sorted(q1_compose.jobs_of(tmp_path / "out", "G3D", sets, performed=False, budget=8),
+                          key=lambda j: j.dest.name)
+    with_idiom, without = list(job_b.tail), list(job_a.tail)
+    assert with_idiom[with_idiom.index("--idiom") + 1] == "chordal" and "--idiom" not in without
+    assert (job_a.dest.name, job_b.dest.name) == ("G3D_g_Dm", "G3D_g_chordal_Dm")
 
 
 def check_an_unknown_set_name_is_refused(tmp_path: Path) -> None:
@@ -332,6 +348,17 @@ def check_a_moved_note_and_an_unmatched_file_are_reported(tmp_path: Path, capsys
     assert q1_diff.diff(before, after) == 1
     out = capsys.readouterr().out
     assert "DIFF: S" in out and "BEFORE only" in out and "+1,62" in out
+
+
+def check_a_moved_lines_sidecar_is_shown_as_text_and_a_one_sided_one_as_moved(tmp_path: Path,
+                                                                             capsys: pytest.CaptureFixture) -> None:
+    """A `.lines` (G3d design S7.1) is text: its moved rows are printed; one only one side wrote is reported."""
+    before = _tree(tmp_path / "b", {"S/a.lines": b"offset,track,midi\n0,0,79",
+                                    "S/c.lines": b"offset,track,midi\n0,0,77"})
+    after = _tree(tmp_path / "a", {"S/a.lines": b"offset,track,midi\n0,0,81"})
+    assert q1_diff.diff(before, after) == 1
+    out = capsys.readouterr().out
+    assert "DIFF: S" in out and "+0,0,81" in out and "BEFORE only: S" in out and "c.lines" in out
 
 
 def check_a_zip_whose_members_are_equal_is_the_same_file(tmp_path: Path) -> None:

@@ -3,9 +3,10 @@
 # A stage that claims "no note moves" composes a set in the tree before and the tree after it and diffs
 # the two folders byte for byte (docs/Tier3_Design/prelude_voices.md, the S1.0 commit table). The sets
 # are DATA, never code: no module names a genre (M010). A set is ONE of
-#   composes: a list of {genre, seeds, key?, consort?, subject?, affect?}; `key` omitted means the seed draws it; `consort`
-#             overrides the genre's (the compose's --consort), so a consort no genre binds is composed too;
+#   composes: a list of {genre, seeds, key?, consort?, subject?, affect?, idiom?}; `key` omitted means the seed draws it;
+#             `consort` overrides the genre's (the compose's --consort), so a consort no genre binds is composed too;
 #             `subject` / `affect` pin a DCP row and an affect (the compose's --subject / --affect), a recipe like D/37's;
+#             `idiom` names a body the genre does not default to (the compose's --idiom) and names the folder too;
 #   briefs:   `published` -- every bundle in the main checkout's publish/ (gitignored, shared by all
 #             worktrees), recomposed from its own .brief's inputs (publish_folder's projection), and
 #             read against the bundle's .note as well as across the two trees.
@@ -163,3 +164,25 @@ sets:
       - {genre: praeludium, seeds: [7]}
       - {genre: prelude_arch, seeds: [1001, 1002, 1003, 1005, 1006, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015,
                                       1016, 1017, 1018, 1019, 1020, 1022, 1023, 1024]}
+  G3D:
+    why: >-
+      Scarlatti's hand chords (docs/Tier3_Design/scarlatti_grips/design.md S8.1): every producer of a same-voice
+      chord and the genre that will grip. The four scarlatti pieces of G3c (C/1, G/2, Am/2, Dm/4); the duetto in
+      four keys, Device D on (its tenth-above double); the capriccio's three bodies in a major and a minor key --
+      the sequence (the genre's default idiom: its two-note stacks), the chordal body (the struck support) and the
+      arioso (the octave-double arrivals).
+    composes:
+      - {genre: scarlatti, key: C, seeds: [1]}
+      - {genre: scarlatti, key: G, seeds: [2]}
+      - {genre: scarlatti, key: Am, seeds: [2]}
+      - {genre: scarlatti, key: Dm, seeds: [4]}
+      - {genre: duetto, key: C, seeds: [1000, 1001]}
+      - {genre: duetto, key: G, seeds: [1000, 1001]}
+      - {genre: duetto, key: Am, seeds: [1000, 1001]}
+      - {genre: duetto, key: Dm, seeds: [1000, 1001]}
+      - {genre: capriccio, key: C, seeds: [1000, 1001]}
+      - {genre: capriccio, key: Dm, seeds: [1000, 1001]}
+      - {genre: capriccio, key: C, seeds: [1000, 1001], idiom: chordal}
+      - {genre: capriccio, key: Dm, seeds: [1000, 1001], idiom: chordal}
+      - {genre: capriccio, key: C, seeds: [1000, 1001], idiom: arioso}
+      - {genre: capriccio, key: Dm, seeds: [1000, 1001], idiom: arioso}

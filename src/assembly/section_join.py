@@ -9,6 +9,12 @@ Each section is composed whole by its own engine; the join moves the second afte
 
 Absolutely defensive: the two must share the `.note` header, the ticks per beat and the track layout (one formation),
 and the first must have struck its last note before the seam; anything else is refused naming what differs.
+
+The `.lines` sidecar (`output.note_lines`, G3d design S7.1: the `.note` rows naming a chord's LINE note where it is
+not the lowest member) is NOT joined: the joined genres (the capriccio and its fugue) mark no grip, so neither
+section ever writes one, and an unnamed group reads its lowest member. A joined genre that ever grips must carry
+`.lines` across the seam too (offsets moved as `join_notes` moves the rows), or the joined piece's line reading
+silently reverts to the lowest member.
 """
 from __future__ import annotations
 

@@ -3,8 +3,10 @@
 
 The bundle carries the generator output verbatim (``.note``, ``.formation``,
 ``.mid``, ``.human.mid``, ``.trace``; the ``.formation`` is the piece's FORMATION
-line, which ``tools/bob_sheet.py`` gives Bob beside a published multi-part piece),
-the resolved ``.brief``, the Werckmeister-III /
+line, which ``tools/bob_sheet.py`` gives Bob beside a published multi-part piece;
+``.lines`` where the piece writes one -- the line note of each same-track chord whose
+line is not its lowest, ``output.note_lines``, which ``tools/check_piece_cli.py`` reads
+beside the ``.note``), the resolved ``.brief``, the Werckmeister-III /
 A4=415 ``.flac`` render (the audition condition, at 0.4 humanisation), the
 engraved compressed ``.mxl``, and a branded LilyPond ``.pdf`` ("Serenda",
 Roman-month date). The ``.ly`` is compiled but not kept; ``--no-pdf`` skips the
@@ -48,9 +50,10 @@ _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCI
 # meaningless off this machine); an allow-list keeps every such intermediate --
 # present or future -- out of the bundle by construction (finding 0303). Kept in
 # sync with this module's docstring; the runbook's publish section mirrors it. `.mp4` is
-# staged only by an opt-in `--video` publish.
+# staged only by an opt-in `--video` publish, `.lines` only by a piece whose chord's line note
+# is not its lowest member (G3d design S7.1).
 _BUNDLE_SUFFIXES: frozenset[str] = frozenset({
-    ".brief", ".note", ".formation", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
+    ".brief", ".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
     ".mp4",
 })
 

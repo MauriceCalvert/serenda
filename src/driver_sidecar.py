@@ -4,8 +4,9 @@ Split out of ``driver`` (M008 size). Builds the self-contained JSON sidecar the
 humanisation pass replays at any intensity, reads the per-voice program map back,
 re-runs the humaniser from a sidecar (events + articulation records), and derives the
 writer's per-voice curves for each voice's dialect. ``driver`` re-imports every public
-name below so callers resolve them unchanged. Pure move: the bodies are byte-for-byte
-the historic ``driver`` definitions.
+name below so callers resolve them unchanged. Moved out of ``driver`` byte for byte; since
+G3d (design S7.4) the replay humanises each voice's LINE only and performs its chord
+members as their line notes (`_line_split`, `humanisation.grip_perform`).
 """
 import dataclasses
 from fractions import Fraction
@@ -18,7 +19,9 @@ from humanisation import HumanisationProfile, load_profile
 from humanisation.analysis import PhraseSpan
 from humanisation.curve import ControlCurve, build_dynamic_curves
 from humanisation.engine import Articulation, Humaniser, REAL_HUMANISER
+from humanisation.grip_perform import member_events
 from humanisation.target import VoiceCurves
+from theory.voice_line import voice_lines, voice_members
 from humanisation.voice_profiles import melody_selector
 from mix.instrument_mix import InstrumentMix
 from exordium.exordium_writer import _Event
@@ -53,12 +56,36 @@ def _thematic_spans(plan: FormalPlan, bl: Fraction) -> list[tuple[float, float]]
 class _SidecarNote:
     """The slice of a composed Note the humanisation replay needs -- lets a
     persisted sidecar drive re-humanisation without the full domain Note.
-    Matches the humanisation layer's SourceNote protocol."""
+    Matches the humanisation layer's SourceNote protocol. `grip` is the
+    `Note.grip` mark (G3d), persisted only where True."""
 
     pitch: int
     onset: Fraction
     duration: Fraction
     voice: int
+    grip: bool = False
+
+
+def _line_split(
+    notes: list[_SidecarNote],
+) -> tuple[list[_SidecarNote], list[tuple[_SidecarNote, _SidecarNote]]]:
+    """(the LINE notes, in sidecar order; every (chord member, its line note) pair), each voice read by the one
+    line rule (`theory.voice_line`: a marked group by its mark, an unmarked group by its lowest member; G3d
+    design S7.4). Only the lines are humanised; the members then perform as their line notes
+    (`humanisation.grip_perform`). A chordless sidecar is all line, in its own order, so it humanises as before.
+
+    The line rule reads pitch, onset, duration, voice and the mark. The sidecar carries no degree and no line
+    reader reads one, so each probe Note carries degree 1 (the `.note` re-read's convention, check_piece_cli)."""
+    probes: list[Note] = [Note(pitch=n.pitch, onset=n.onset, duration=n.duration, voice=n.voice, degree=1,
+                               grip=n.grip) for n in notes]
+    of: dict[int, _SidecarNote] = {id(p): n for p, n in zip(probes, notes)}
+    line_at: dict[tuple[int, int], _SidecarNote] = {
+        (voice, p.onset.ticks): of[id(p)] for voice, line in voice_lines(notes=probes).items() for p in line}
+    pairs: list[tuple[_SidecarNote, _SidecarNote]] = [
+        (of[id(m)], line_at[(voice, tick)])
+        for voice, groups in voice_members(notes=probes).items() for tick, ms in groups.items() for m in ms]
+    member_ids: set[int] = {id(m) for m, _line in pairs}
+    return [n for n in notes if id(n) not in member_ids], pairs
 
 
 def _frac(value: Fraction) -> list[int]:
@@ -149,9 +176,11 @@ def build_humanise_sidecar(
         "thematic_spans": [
             [a, b] for a, b in _thematic_spans(plan=plan, bl=bl)
         ],
+        # A grip tone (`Note.grip`, G3d) is persisted as "grip": true; the key is absent on every other note, so
+        # a chordless or legacy sidecar is unchanged and reads as unmarked.
         "notes": [
             {"pitch": n.pitch, "onset": _frac(n.onset),
-             "duration": _frac(n.duration), "voice": n.voice}
+             "duration": _frac(n.duration), "voice": n.voice, **({"grip": True} if n.grip else {})}
             for n in notes
         ],
     }
@@ -187,19 +216,28 @@ def humanise_events_and_articulation_from_sidecar(
     position. A per-voice "profile" humanises each voice through its own instrument.
     The part that sings is the style's `melody:` selector resolved on *formation*, the
     piece's (docs/Tier3_Design/nvoice_parts.md S8.1; the parts core's K9b): the sidecar
-    records the performance, the formation who plays it."""
+    records the performance, the formation who plays it.
+
+    Only each voice's LINE is humanised (`_line_split`, the line rule); every chord member
+    then performs as its line note -- its onset, duration and velocity, its own pitch
+    (`humanisation.grip_perform`; G3d design S7.4). A chordless sidecar is all line."""
     assert isinstance(formation, Formation), (
         f"the humanise replay resolves the melody part on the piece's formation, got {formation!r}; "
         f"pass the scoring's formation (a scoring built by `scoring_from_formation` carries one)")
     profile: HumanisationProfile | dict[int, HumanisationProfile] = _sidecar_profile(
         sidecar["profile"])
+    assert all(d.get("grip", True) is True for d in sidecar["notes"]), (
+        "a sidecar note carries a \"grip\" key that is not true: `build_humanise_sidecar` writes the key only on a "
+        "grip tone, as true -- this sidecar was not written by it")
     notes: list[_SidecarNote] = [
         _SidecarNote(
             pitch=int(d["pitch"]), onset=_unfrac(d["onset"]),
-            duration=_unfrac(d["duration"]), voice=int(d["voice"]),
+            duration=_unfrac(d["duration"]), voice=int(d["voice"]), grip="grip" in d,
         )
         for d in sidecar["notes"]
     ]
+    # The LINES are humanised; each chord member then performs as its line note (G3d design S7.4).
+    lines, members = _line_split(notes)
     base_velocity: dict[int, int] = {
         int(k): int(v) for k, v in sidecar["base_velocity"].items()
     }
@@ -209,7 +247,7 @@ def humanise_events_and_articulation_from_sidecar(
     ]
     thematic = [(float(a), float(b)) for a, b in sidecar["thematic_spans"]]
     performed, articulation = humaniser.humanise_with_articulation(
-        notes=notes,
+        notes=lines,
         base_velocity=base_velocity,
         profile=profile,
         metre=tuple(sidecar["metre"]),
@@ -225,7 +263,7 @@ def humanise_events_and_articulation_from_sidecar(
             onset=p.onset, duration=p.duration, pitch=p.pitch,
             channel=p.voice, velocity=p.velocity,
         )
-        for p in performed
+        for p in [*performed, *member_events(performed=performed, lines=lines, members=members)]
     ]
     return events, articulation
 

@@ -6,15 +6,38 @@ Five families compose to make a surface: rhythm, deployment, accompaniment, voic
 
 - `surface_types.py` — the shared types and the five family interfaces.
 - `surface_recipe.py` — load a `SurfaceRecipe` from a genre YAML's `surface:` block. The block's key
-  set is closed (#0397): exactly the recipe's five keys (`register`, `rhythm`, `deployment`,
-  `accompaniment`, `voicing`, read off `SurfaceRecipe`). Any other key is refused, naming the genre
+  set is closed (#0397): exactly the recipe's six keys (`register`, `rhythm`, `deployment`,
+  `accompaniment`, `voicing`, `grip`, read off `SurfaceRecipe`). Any other key is refused, naming the genre
   file, the block, the key and the legal set.
 - `surface_render.py` — the one dispatch that renders a recipe. It asserts nothing about the span's
   head or its `AriosoPlan` (#0372): **a precondition belongs to the primitive that READS the input.**
   Only `voice_led_cantabile` reads the head, and only it and `cantabile` read the plan; register,
   accompaniment and voicing read neither. A missing input is never defaulted — a default head is a
   fallback — so the refusal names the primitive that needs it.
-- `surface_contract.py` — the primitives' construction contracts.
+- `surface_contract.py` — the primitives' construction contracts (and `assert_grips`, the grip family's, on its
+  emitted notes).
+
+**The sixth family, `grip`** (2026-10-09, G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S6.5-S6.7): after the
+accompaniment, the grip tones each part strikes with its line notes, handed to `spell_and_emit(grips=)` apart from
+the lines (no line pitch can move).
+
+- `surface_grip.py` — the `GRIP` table: `none` (no grip tone, the chordless surface) and `lockstep`, which builds
+  the scene, the candidates and the search, checks the emission (`assert_grips`) and traces `L2g` with each "none"
+  and its reason.
+- `surface_grip_context.py` — the span's SCENE: the lines as `spelled_lines` will spell them, the planned onsets
+  (`FigurePlan.grips`, asserted on line notes of exactly the planned value), each part's hand (`part_reaches`).
+- `surface_grip_candidates.py` — the candidates at one onset (RH third/sixth/octave/fifth below its line, LH
+  octave/third/fifth/sixth and the close triads above its bass), each at its window-mode pitch, dropped by reason
+  (class, member, warrant, reach, unmeasured), priced in nats by the mined tables (`common.grip_classes`); the left
+  hand's planned TARGET shape (the plan's uniform through P(shape | band), ruling D2) costs 0.
+- `surface_grip_cost.py` — what one choice does against the other hand: the hard verdicts (a key in both hands, an
+  unresolved struck 2nd, pending to the next planned onset) and the warning units it adds (crossing, exposed 2nd,
+  cross relation), read through the checker's own per-vertical functions (`checker.piece_checker_sonority`: the
+  literal 2nd, the exposed-2nd test, the raise with its line's ascent), never a copy. The candidates' role context
+  is `common.grip_classes.chord_role` on the slot chord's stacked-third letters, the miner's one role reading; an
+  octave grip carries its line note's degree.
+- `surface_grip_search.py` — the exact joint DP over both hands per span, lexicographic (warnings, unstruck, style);
+  "none" always legal, no budget, no greedy completion.
 
 **The families**
 

@@ -24,14 +24,13 @@ from theory.metre import bar_length
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
+from checker.piece_checker_sonority import struck_second
 from checker.piece_checker_timeline import (
     _is_pedal_index,
     _pair_vertical_indices,
     _split_by_voice,
 )
 
-# Minor/major second in semitones -- the literal adjacent clash the ear catches.
-_SECOND_CLASSES: frozenset[int] = frozenset({1, 2})
 KIND: str = "exposed_second_over_sustain"
 
 
@@ -68,7 +67,7 @@ def _pair_faults(
             continue   # inside a verbatim retrieved cadence -- real Bach, scoped out
         na: Note = a[ia]
         nb: Note = b[ib]
-        if abs(na.pitch - nb.pitch) not in _SECOND_CLASSES:
+        if not struck_second(na.pitch, nb.pitch):  # the literal 2nd (piece_checker_sonority, one home)
             continue
         if min(na.duration, nb.duration) < PIECE_VERTICAL_MIN_DURATION:
             continue

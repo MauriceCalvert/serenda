@@ -266,6 +266,18 @@ checker"*):**
   checker by design. So the producer must certify them, as Device D does: no parallel perfect against
   another voice's line, and inside the compass and the hand's `reach` (`method: span`). That certification
   extends from one double to two members.
+  *Since G3d (2026-10-09, `docs/Tier3_Design/scarlatti_grips/design.md` S4):* the checks are no longer head-only.
+  The LINE kinds (the parallels, the repeats, the resolutions) still read the head; the SONORITY kinds read every
+  member (`checker.piece_checker_sonority`: range, chromatic warrant, struck second, crossing and unison on the hand
+  envelope, cross relation, exposed second). On the G3D Q1 (step B5) the capriccio's live members -- the sequence
+  stacks (80 thirds, 16 carrying the witness's raise) and the arioso octave -- added no fault of any kind: every
+  raised stack member is licensed by the harmonic warrant (its slot, with its line note's ascent).
+  **Recorded, not filed (operator ruling R2, 2026-10-09):** the two-part support's `realize_support.certify` (c)
+  DROPPED a member for a parallel perfect -- a WARNING kind, which the 2026-10-07 ruling (CLAUDE.md *Out of the rut*)
+  makes a COST in a generator, never a veto -- as Device D's `episode.pseudo_third._drop_parallels` does
+  (`duetto_genre.md` S3.3a). The two-part support, its certification with it, was deleted the same day (unreachable
+  once every sectional body carries inner parts); Device D's drop predates the ruling and is kept as designed; no
+  new producer copies it (the scarlatti grip search prices, G3d S4.4).
 - **Bach precedent before the certification rule is written:** within a thick chord stream, Bach
   doubles freely and may move inner members in parallels. That gets measured over `tSlice` / `tMotion`
   first, and only shown faults are licensed (way_of_working.md item 4).
@@ -568,7 +580,11 @@ Every musical decision is a mined value drawn per piece, never a literal in code
   - **Choices from layer 1:** size and rate.
   - **Doubling is not drawn at T1.** A hand's span is 10 (`harpsichord.yaml:30-45`; R8's ruled 12 is
     read only by the census tools), so a one-hand chord holds no octave. Doubling arises only where the
-    runner coincides with a member's pitch class. M4's fold, named in 6c.5.
+    runner coincides with a member's pitch class. M4's fold, named in 6c.5. *(2026-10-09: the operator ruled
+    the harpsichord hand span 12, so `harpsichord.yaml` states 12 and a hand reaches the octave; the members
+    still double no pitch class by their own rule, and the chordal body's bass window reads the new span --
+    G3d step B6, `docs/Tier3_Design/scarlatti_grips/build_log.md`. The "span 10" below and in 6c.5 and 6d.2
+    is T1's record.)*
   - **Certification, generalised from Device D:**
     - a member exists only on a real support attack, at its length;
     - inside the compass and the hand's reach (`ActuatorReach.can_hold`: `max_simultaneous` 3, span 10);
@@ -649,7 +665,8 @@ Every musical decision is a mined value drawn per piece, never a literal in code
 - **5-note strikes.** They put members in the running hand: 17 of the Adagio's 305, and every chord of
   911's opening. T1's largest strike is 4 (support 3 + runner 1).
 - **Doubling inside one hand,** since no hand reaches an octave at span 10. Settling R8's 12 for the
-  toccata is the operator's call, not T1's.
+  toccata is the operator's call, not T1's. *(He settled it 2026-10-09: the harpsichord hand span is 12,
+  G3d; doubling inside one hand is still not drawn.)*
 - **Suspensions,** and the Adagio's length and close (T2). T1 closes after about four bars with the
   engine's cadence, an audition frame, not Bach's form.
 - **The concerto opening** (T4; the operator's favourite, kept at T4 by his choice, 2026-10-06).
@@ -859,7 +876,8 @@ the chord technique (S4, S6c.3) stand as designed. What changes is their host, a
      its `struck_sizes` entry less the runner's note, capped at 3 (`max_simultaneous`): 1-2 members above the
      bass;
    - **members:** chord tones of the slot nearest above the bass, the third first, no pitch class doubled (no
-     octave fits a span of 10), the stack inside `reach` (span 10).
+     octave fits a span of 10), the stack inside `reach` (span 10; 12 since the 2026-10-09 ruling, which moves
+     the bass window -- `sectional_chordal.bass_window` reads the instrument span -- and keeps the no-doubling rule).
 6. **The landing target** (S6c.3's look-ahead, now a plan read): a bass landing's target is the support's first
    bass; a top landing's is its first strike's top. The sweep's last note is the target minus the row's `step`.
 7. **No texture** (M2): the support span names its runner as its `lead_part` (the upper hand); nothing else is

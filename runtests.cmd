@@ -12,6 +12,9 @@ REM
 REM   tests\                 -> the engine suite, and since the import-root collapse
 REM                             also the analysis\, chromatic\ and corpus\ subpackages
 REM                             that used to be four separate roots
+REM   tools\                 -> the tools' own *_test.py (each bootstraps its own
+REM                             sys.path), run from the repo root like the engine;
+REM                             lab\ and callgraph\ are ignored here, run below
 REM   workflow\tools\        -> flat script dir (includes lawcheck\)
 REM   tools\lab\             -> flat script dir
 REM   tools\callgraph\       -> flat script dir
@@ -20,6 +23,9 @@ REM Until 2026-07-29 this ran 2 of the then 7 roots, so 45 test files were never
 REM executed by "the full suite" -- which is how the chromatic prototype came to sit
 REM with three collection errors and tools\lab\subject_runner.py with two dead
 REM imports (#0212), both unnoticed. Add a root here when you add tests.
+REM It happened again: tools\*_test.py (62 files by 2026-10-09) ran in no suite, which
+REM is how a G3d span change broke tools\nvoice_finals_census_test.py unseen (G3d
+REM review R, docs\Tier3_Design\scarlatti_grips\build_log.md). Hence the tools root.
 REM
 REM Paths are anchored to this file's location, so it runs from anywhere.
 REM Exit code is non-zero if ANY root fails.
@@ -38,7 +44,8 @@ if not exist "%PY%" (
 )
 
 call :suite "engine"    "%~dp0."                tests  %*
-call :suite "workflow"  "%~dp0workflow\tools"   .      %*
+call :suite "tools"     "%~dp0."                tools  --ignore=tools\lab --ignore=tools\callgraph %*
+call :suite "workflow" "%~dp0workflow\tools"   .      %*
 call :suite "lab"       "%~dp0tools\lab"        .      %*
 call :suite "callgraph" "%~dp0tools\callgraph"  .      %*
 

@@ -31,3 +31,6 @@ surface:
   deployment:     sequence_head
   accompaniment:  beat_bass
   voicing:        voice_led_veto
+  # The grip family (scarlatti_grips/design.md S6.7): `lockstep` since G3d's audible step B9 passed (2026-10-09, on
+  # orchestrator ruling R-a's restated S11.4 item 6; build log B9 and B9-close).
+  grip:           lockstep

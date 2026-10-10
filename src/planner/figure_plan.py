@@ -20,11 +20,14 @@ render as such. Pure: a function of the table, the bar count and the seed.
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from fractions import Fraction
 
 from common.constants_piece import PIECE_VERTICAL_MIN_DURATION
 from common.domain_figure_plan import FIGURE_FREE, FIGURE_RESTATE, FIGURE_STATE, FigurePlan
 from planner.figure_plan_load import MetreFigures, load_figure_plan
+from planner.grip_plan import draw_grip_plan
+from planner.grip_plan_load import load_grip_plan
 
 # The plan's own seeded streams (A005), clear of every other axis read against one seed (constants_form's note):
 # the right hand's, and the left hand's.
@@ -94,7 +97,14 @@ def draw_figure_plan(*, table: MetreFigures, total_bars: int, seed: int) -> Figu
                       lower_cells=_lower_part(table=table, total_bars=total_bars, seed=seed))
 
 
-def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars: int, seed: int) -> FigurePlan:
-    """Load the slice's table for *metre* and draw the piece's plan."""
-    return draw_figure_plan(table=load_figure_plan(slice_name=slice_name, metre=metre), total_bars=total_bars,
-                            seed=seed)
+def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars: int, seed: int,
+                          grip_bars: frozenset[int] = frozenset()) -> FigurePlan:
+    """Load the slice's table for *metre* and draw the piece's plan; with *grip_bars* (the 0-based body bars of a
+    gripping surface, `planner.grip_plan.grip_body_bars`) also its GRIP plan, on its own streams (G3d), so the figure
+    plan is the same with or without it. Empty *grip_bars* draws no grip plan."""
+    plan: FigurePlan = draw_figure_plan(table=load_figure_plan(slice_name=slice_name, metre=metre),
+                                        total_bars=total_bars, seed=seed)
+    if not grip_bars:
+        return plan
+    return replace(plan, grips=draw_grip_plan(table=load_grip_plan(slice_name=slice_name, metre=metre), plan=plan,
+                                              bars=grip_bars, seed=seed))

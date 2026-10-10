@@ -22,8 +22,11 @@ _SLOT_COMMAND: dict[int, str] = {
 }
 
 
-def _chord_members(notes, tags, indices) -> dict[int, list[NotatedNote]]:
-    members: dict[int, list[NotatedNote]] = {}
+def _chord_members(
+    notes: tuple[NotatedNote, ...], tags: tuple[LayoutTag, ...], indices: list[int],
+) -> dict[int, list[tuple[NotatedNote, LayoutTag]]]:
+    """anchor index -> its chord members, each WITH its own tag (its own A5 glyph, ly_note_tokens.note_token)."""
+    members: dict[int, list[tuple[NotatedNote, LayoutTag]]] = {}
     for i in indices:
         if not tags[i].chord_member:
             continue
@@ -31,7 +34,7 @@ def _chord_members(notes, tags, indices) -> dict[int, list[NotatedNote]]:
             j for j in indices
             if tags[j].chord_head and notes[j].onset == notes[i].onset
         )
-        members.setdefault(head, []).append(notes[i])
+        members.setdefault(head, []).append((notes[i], tags[i]))
     return members
 
 
@@ -80,7 +83,7 @@ def _skip_event(note: NotatedNote) -> list[str]:
 
 def _beam_event(
     note: NotatedNote, tag: LayoutTag, group: list[int], i: int,
-    chord: list[NotatedNote],
+    chord: list[tuple[NotatedNote, LayoutTag]],
 ) -> list[str]:
     """Beam-count commands plus the bracketed note event itself."""
     tokens: list[str] = []
@@ -123,7 +126,7 @@ def voice_music(
     for i in indices:
         if tags[i].beam_group is not None and not tags[i].chord_member:
             members_of.setdefault(tags[i].beam_group, []).append(i)
-    chords: dict[int, list[NotatedNote]] = _chord_members(notes, tags, indices)
+    chords: dict[int, list[tuple[NotatedNote, LayoutTag]]] = _chord_members(notes, tags, indices)
     tokens: list[str] = []
     stem: str | None = None
     staff: int = home_staff

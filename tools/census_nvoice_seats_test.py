@@ -155,13 +155,14 @@ def check_the_census_reach_is_the_body_reach_at_r8() -> None:
     """A007 / L017: R8(b) was held twice, here and in nvoice_finals_census, then once in the S0 tools; since S2.2
     it has its production home, and since the parts core's K8 the census judges A4 on production's body reach at
     that span (`playability_body_reach.body_reach`) -- the reach `build_context` hands every window, read off the
-    context itself, never rebuilt here. The ruling must still differ from the instrument file's own span, or it
-    states nothing."""
+    context itself, never rebuilt here. The operator's ruling of 2026-10-09 (G3d, "hand span 12";
+    docs/Tier3_Design/scarlatti_grips/design.md S5.2) made R8's span the harpsichord's own general span, so the
+    instrument file now states it too: the census still reads it through `body_reach`, and the two must agree."""
     ctx_reach = cs.build_context(cs.load_frame()).reach
     assert ctx_reach == cs.body_reach(instrument=cs.INSTRUMENT, hand_span=cs.R8_HAND_SPAN)
     assert {a.span for a in ctx_reach.actuators} == {cs.R8_HAND_SPAN}
-    assert {a.span for a in load_instrument_reach(INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} != {
-        cs.R8_HAND_SPAN}, "the ruling must still differ from the instrument file, or it states nothing"
+    assert {a.span for a in load_instrument_reach(INSTRUMENTS_DIR / f"{cs.INSTRUMENT}.yaml").actuators} == {
+        cs.R8_HAND_SPAN}, "the 2026-10-09 ruling: the harpsichord's general hand span is R8's 12"
 
 
 def check_the_ear_homes_are_the_prelude_forms_seat_targets() -> None:

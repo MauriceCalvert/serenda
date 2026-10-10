@@ -3,7 +3,8 @@
 ONE input path: the `compose()` representation -- `common.domain.Note`
 objects (whole-note units throughout the tree; validated here, never
 converted) plus the `FormalPlan.harmonic_grid` and `ResolvedBrief` fields.
-`build_score_source` validates units, bakes the spelling (output.spelling),
+`build_score_source` validates units, bakes the spelling (output.score_spelling:
+each part's line through output.spelling, its chord members by their own letters),
 splits every sound at barlines and beat boundaries into tied engravable
 symbols (rhythm_split -- faithful display of an unchanged sounding surface,
 S2.6), and materialises rests (rest_fill). The resolver and both backends
@@ -18,7 +19,7 @@ from output.bar_geometry import BarGeometry
 from output.rest_fill import fill_rests
 from output.rhythm_split import split_span
 from output.score_types import KeyRegion, NotatedNote, ScoreHeader
-from output.spelling import spell_voice
+from output.score_spelling import spell_part
 from common.constants_duration import LEGAL_GRID
 
 # The legal note-carry grid: every onset and duration reaching the writers is a whole multiple
@@ -143,13 +144,8 @@ def build_score_source(
         line: list[Note] = [n for n in ordered if n.voice == voice]
         if not line:
             continue
-        spellings: list[tuple[str, int, int]] = spell_voice(
-            midis=[n.pitch for n in line],
-            degrees=[n.degree for n in line],
-            local_keys=[n.local_key for n in line],
-            onsets=[n.onset for n in line],
-            voice=voice,
-        )
+        # The part's line through spell_voice, its chord members by their own letters (output.score_spelling).
+        spellings: list[tuple[str, int, int]] = spell_part(notes=line, voice=voice)
         for note, spelling in zip(line, spellings):
             out.extend(_split_one(note, spelling, geometry))
     out.extend(fill_rests(notes=tuple(out), voices=voices, geometry=geometry))

@@ -172,9 +172,10 @@ reach:
 ```
 
 A keyboard hand. Any subset of up to `max_simultaneous` pitches whose
-outer interval is `≤ span` can sound together. `span: 10` is a tenth
-(period keyboard technique); `span: 12` an octave-and-a-fourth (the
-looser `piano.yaml`). There is no shifting cost — the hand moves freely
+outer interval is `≤ span` semitones can sound together. `span: 12` is
+the octave (the harpsichord since the operator's ruling of 2026-10-09,
+and `piano.yaml`); `span: 10` a minor seventh (the organ and the
+clavichord). There is no shifting cost — the hand moves freely
 across the actuator's `range`.
 
 #### `strings`
@@ -381,26 +382,49 @@ re-exports every name below from the sibling modules that implement them
 | `actuators[].harmonics_fundamental` | `playability.natural_harmonics` / `harmonic_veto` / `can_hold` | natural-brass harmonic-series lock (§4.4, #0106) |
 | the whole file (shape) | `playability.validate_instrument_data` | falsifiable schema validator; the key set is closed at every level (#0380) |
 
-`body_can_hold` and the geometry consumers are inert in the live engine
-(one monophonic line per voice, no chords today; the vertical veto that
-wrapped `body_can_hold` had no production caller and was deleted at K1,
-`body_reach` absorbing what is left at K8); they are the seam
-Phase 3c wires through the chordal solve. The string-reach geometry
-(`multistop_reachable`) decides whether a double / multi-stop is
-physically reachable — every sounding pitch stoppable on a distinct
-string within `max_position` / `finger_reach`, the chosen strings a
-contiguous `combinable` run within `max_gap` — which is what makes a viol
-play differently from a violin in the model (#0075, was the residual).
+The keyboard reach is LIVE (the vertical veto that wrapped `body_can_hold`
+had no production caller and was deleted at K1, `body_reach` absorbing what
+is left at K8). Three readers hold a keyboard's hands:
 
-### Declared but inert (no consumer in `src/`)
+- **A hand-spanned body** (`keyboard_3`, `keyboard_4_hands`: one player
+  holding more than one part per hand) is judged moment by moment by
+  `playability_hand_reach.reach_faults` (`body_can_hold` at the body's
+  stated `hand_span`): the woven veto refuses on it, the close's seat
+  ranks by it, and the checker files a `hand_reach` WARNING.
+- **Per part** (G3d, 2026-10-09, `playability_part_reach`): on a keyboard
+  body stating no `hand_span` (`keyboard_2`, one part per hand) each part
+  rides ONE hand — the actuator whose compass is the part's — and every
+  co-onset group it strikes (its line note and the members struck with
+  it) must satisfy that hand's `ActuatorReach.can_hold`: at most
+  `max_simultaneous` keys within the instrument's `span`, inside the
+  hand's range. A single key is always holdable (the `range` kind owns a
+  lone note's compass), so a chordless part reports nothing. Filed as
+  `hand_reach` (WARNING) by the compose gate; the duetto's Device D tenth
+  (15-16 semitones in one hand) is what it reports today.
+- **The capriccio's chordal body** reads the raw harpsichord span for its
+  bass window (`sectional_chordal.bass_window`).
 
-- The `monophonic` flag on `Instrument` — the loader hard-codes it to
-  `True` for the harpsichord hands; no YAML field feeds it.
+The string-reach geometry (`multistop_reachable`) is inert in the live
+engine (no chord is composed on a bowed instrument); it decides whether a
+double / multi-stop is physically reachable — every sounding pitch
+stoppable on a distinct string within `max_position` / `finger_reach`, the
+chosen strings a contiguous `combinable` run within `max_gap` — which is
+what makes a viol play differently from a violin in the model (#0075, was
+the residual).
 
-### The single live check
+### The `monophonic` flag
 
-`piece_checker._check_ranges` is the whole of playability enforcement.
-The driver collapses the actuator ranges to one band PER BODY —
+- `Instrument.monophonic` is DERIVED (G3d, 2026-10-09): `max_simultaneous
+  == 1` on the actuator block the part rides (`driver_capability.
+  part_instrument`), so a keyboard hand is not monophonic and a recorder
+  is. No reader consumes it yet; it no longer states a falsehood.
+
+### The range check
+
+`piece_checker._check_ranges` is the playability ERROR (the reach
+readers above report WARNINGS, `hand_reach`). It reads every pitch a part
+strikes -- since G3d (2026-10-09) the members struck with a line note too
+(`checker.piece_checker_sonority`). The driver collapses the actuator ranges to one band PER BODY —
 `[min(sounding_low), max(sounding_high)]` across the instruments on that
 body (`Scoring.voice_compass()`, #0074) — and applies it to every voice
 on the body:
@@ -433,10 +457,10 @@ is no longer unchecked: `validate_instrument_data` enumerates and
 schema-validates the whole directory (`tests/instrumentation_playability_test.py`), so a
 malformed file is rejected. Every field now has a **consumer** — range
 (driver), span / polyphony (`body_can_hold`), and the string-reach geometry
-(`multistop_reachable`). What is
-still true is that the **live pipeline exercises only `range`**: it writes
-one monophonic line per voice, so the reach / geometry consumers
-have nothing to fire on until a chordal texture emits a chord (Phase 3c).
+(`multistop_reachable`). The live pipeline exercises `range` and the
+keyboard reach (§7: the keyboard genres compose chords -- Device D, the
+capriccio's stacks and octaves, the scarlatti grips); the string-reach
+geometry has nothing to fire on until a bowed texture emits a chord.
 So a viol *would* play differently from a violin the moment a chordal
 string texture exists — the model now expresses the difference and the
 consumer reads it — but no current genre scores such a texture, so today
@@ -510,12 +534,21 @@ file through `load_instrument_data`, so the compose path validates it too.
   consumer in `src/playability/` (§7): `body_can_hold` (span /
   monophonic polyphony, Phase 2b) and the string-reach geometry
   (`multistop_reachable`: `strings` / `max_position` / `finger_reach` /
-  `combinable` / `max_gap` decide double-stop reachability). All are inert in the live engine
-  (one monophonic line per voice — nothing emits a chord today), so each
-  ships with the fixture it must reject (`tests/instrumentation_playability_test.py`).
-  The seam Phase 3c wires through the chordal solve. Until a chordal
-  texture exists the model is fully *expressed* but unexercised by the
-  pipeline.
+  `combinable` / `max_gap` decide double-stop reachability). Each ships
+  with the fixture it must reject (`tests/instrumentation_playability_test.py`).
+  The keyboard reach is exercised by the pipeline (§7: the hand-spanned
+  bodies, the per-part reach on `keyboard_2`, the capriccio's chordal
+  bass window); chords are composed today by the duetto (Device D), the
+  capriccio (its sequence stacks and arioso octaves) and, from G3d, the
+  scarlatti genre's grips. The string-reach geometry stays inert (no
+  chord on a bowed instrument).
+- **The harpsichord hand span is 12** (operator ruling 2026-10-09, G3d:
+  *hand span 12*, the octave). It was `span: 10` per hand (a minor
+  seventh, so no hand held an octave), with R8's ruled 12 read only where a
+  formation states it (`keyboard_3`, `keyboard_4_hands`); the ruling made
+  the instrument's general span R8's, so the two agree. Organ,
+  clavichord and the two-manual organ keep `span: 10` (the ruling names
+  the harpsichord); the piano states 12.
 - **Natural-brass harmonic lock — now consumed (#0106 closed).** The
   valveless trumpet / horn sound only the harmonic series of their
   fundamental, not a chromatic compass. `actuators[].harmonics_fundamental`

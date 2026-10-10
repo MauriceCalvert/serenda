@@ -20,8 +20,9 @@ TWO THINGS THE CALIBRATION FORCED, and both are the easy ones to get wrong:
 * **A single-pitch ending is ADMITTED, explicitly.** 20% of the movements measured end with one
   voice already silent, so a rule demanding an interval would refuse a fifth of Bach outright.
 * **The sonority is read from the PITCHES, not from per-voice lines.** The sketch proposed
-  `theory.voice_line`, whose `_chord_head` takes the LOWEST member of a double stop -- which on a
-  final sonority discards exactly the upper chord members that make an ending complete. A pitch
+  `theory.voice_line`, whose line rule (`_line_note`) keeps ONE member of a double stop (the lowest
+  of an unmarked one) -- which on a final sonority discards exactly the chord members that make an
+  ending complete. A pitch
   doubled between two voices is ONE chord member here, so a unison does not read as a chord.
 
 TIER: an error, joining the E010 gate (operator ruling 2026-09-21). Nothing here infers "is this a

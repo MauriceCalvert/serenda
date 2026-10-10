@@ -1346,7 +1346,9 @@ What keeps a part identifiable when timbre cannot (PT §1.1 amended):
 | root pin on the left hand | `root_pin.py:84` reads `layout.bass` | `function: foundation` | `formation.foundation()` (built at K6: `root_pin._foundation`) |
 
 The instrument's general hand span (`span: 10` per hand in the instrument file) stays the instrument's. `hand_span`
-on a body is the formation's RULED span for three or more parts, read only where declared.
+on a body is the formation's RULED span for three or more parts, read only where declared. *(2026-10-09: the operator
+ruled the harpsichord's general hand span 12 -- G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S5.2 -- so
+`harpsichord.yaml` now states 12 per hand and agrees with the ruled `hand_span`; the organ and the clavichord keep 10.)*
 
 Every part leads on a keyboard too (PT §1.2 binds every formation): at keyboard N=3 and N=4 the guarantee is hard;
 at the pre-core N=2 genres it is reported (§4.2). The keyboard's hand-offs use `entry`, `yield` and `echo`; one

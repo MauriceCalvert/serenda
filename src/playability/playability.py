@@ -7,10 +7,13 @@ Three jobs, all reaching the instrument through the data model (A006, A003):
    decide whether that body's actuators can hold it: a keyboard's two
    hands within their span and range, a monophonic instrument's single
    breath. For a consort this is vacuous (one monophonic line per
-   instrument); for a keyboard it is the two-hands / hand-span veto that
-   chordal texture (Phase 3) must obey. The engine writes one monophonic
-   line per voice today, so nothing triggers it yet -- it is built here,
-   once, as the seam Phase 3c wires through the solve.
+   instrument); for a keyboard it is the two-hands / hand-span check
+   chordal texture must obey. It is live: a hand-spanned body is judged by
+   `playability_hand_reach` (the woven veto, the close's seat rank, the
+   checker's `hand_reach`), and since G3d (2026-10-09) every part riding
+   one hand of `keyboard_2` by `playability_part_reach` -- each chord the
+   part strikes (a scarlatti grip, the duetto's Device D double) must fit
+   that hand (`ActuatorReach.can_hold`), reported as `hand_reach`.
 
 2. **The string-reach geometry consumer** (#0075 residual). Given a
    double / multi-stop on a *bowed string* actuator, decide whether the

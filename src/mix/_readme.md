@@ -57,6 +57,10 @@ render.
   at subject entries, the players' like hands exchange the lines of a trade pair at a clean, spaced, playable bar line,
   each entry answered from the other instrument; the MIDI build routes each line's notes (in note order, so a
   humanised performance routes as its score) and level ride onto the (player, hand) seats.
+  *Line reading (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S13.2 risk 1):* `duo_trades_plan._seat_move`
+  reads each line's notes raw, so a same-voice chord's members would read as melodic neighbours. It is off the
+  grip path: trades exist only on two-harpsichord formations, which no gripping genre (scarlatti, `keyboard_2`, one
+  player) rides. A formation that both trades and grips must read its lines through `theory.voice_line` first.
 
 **The machine edge**
 

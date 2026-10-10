@@ -6,7 +6,9 @@ engraving, and the performance (.human.mid) render each move here verbatim; the
 caller invokes ``_write_outputs`` once, in the same place and with the same
 evaluation order as the inline block. ``driver`` imports these; they are internal
 (not re-exported). The bodies are byte-for-byte the historic ``driver`` code, plus the
-`.formation` sidecar beside the `.note` (nvoice_parts.md S8.3, the parts core's K9c).
+`.formation` sidecar beside the `.note` (nvoice_parts.md S8.3, the parts core's K9c), and the
+`.lines` sidecar naming a same-track chord's line note where it is not the group's lowest
+(`output.note_lines`, G3d design S7.1: no such chord, no file).
 """
 import dataclasses
 import json
@@ -34,6 +36,7 @@ from mix.duo_trades_plan import hand_offs, plan_trades
 from mix.resolve import MixPlan, resolve_mix_plan
 from output.engrave import engrave_score
 from output.pdf_compile import compile_pdf
+from output.note_lines import write_lines
 from output.ornament_realise import realise_ornaments
 from scorer.evaluation_scorer import PieceScores
 from checker.piece_checker import PieceSpan
@@ -337,7 +340,8 @@ def _write_outputs(
     pdf: bool = False,
 ) -> _OutputPaths:
     """Write every artifact for a run: the mechanical .note with its .formation sidecar
-    (from *binding* and *placeholders*, ``_write_formation``), the score .mid, the
+    (from *binding* and *placeholders*, ``_write_formation``) and, where a same-track chord's
+    line note is not its lowest, its .lines sidecar (``output.note_lines.write_lines``), the score .mid, the
     opt-in publication notation, and (when a humanise profile is given) the
     performance .human.mid. `write_sidecar` additionally persists the replay
     `.humanise.json` (default off -- only the lab opts in; operator 2026-07-09).
@@ -353,6 +357,7 @@ def _write_outputs(
     note_writer.write_note(
         events=events.note_events, metre=brief.metre, path=note_path)
     _write_formation(output_dir=output_dir, trace_name=trace_name, binding=binding, placeholders=placeholders)
+    write_lines(notes=all_notes, path=output_dir / f"{trace_name}.lines")
     musicxml_path, lilypond_path = _maybe_engrave(
         notation=notation, all_notes=all_notes, plan=plan, brief=brief,
         scoring=scoring, tempo=tempo, out_stem=output_dir / trace_name,

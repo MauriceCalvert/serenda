@@ -204,6 +204,21 @@ direction the layering law enforces.
   (`mix_resolve_timeline.entry_lead_intervals`) spans, so it sits in `common/` (A009: the mix may import neither
   the renderer nor the driver). `checker.entry_attest.span_shortfalls` measures the same end as a grant from the
   claimed bar, the quantity its report prints.
+- `grip_eligibility.py` — which onsets of a bar may carry a GRIP, a hand's chord
+  (docs/Tier3_Design/scarlatti_grips/design.md S6.3): on the grip grid with a value of at least the shortest grip
+  value, both read from the mined grip table (3/8: the 8th). `is_eligible` (an onset), `eligible_indices` and
+  `cell_signature` (a figure-plan cell), `table_key` (the grip table's `subsets` keys). The one definition the
+  miner (`analysis.keyboard_grips`), the grip planner and `FigurePlan` read (L017), so it sits in `common/` (A009).
+- `grip_classes.py` — the CLASS of a grip (the RH interval below its line, the LH shape above its bass, the bass's
+  band, the role names, and `chord_role` -- the line's ROLE in a chord given its members, the one role reading the
+  miner calls with an expert label and the candidates with a slot chord): the one definition the miner counts by and
+  the surface's grip candidates are priced by (L017; moved from `analysis.keyboard_grips_shape` by G3d B8, A009;
+  `chord_role` by review R).
+- `domain_grip_plan.py` — `GripPlan` (per piece-bar the gripped cell indices of each hand and the RH passage class,
+  and -- ruling D2 -- `lower_u`, one target uniform in [0, 1) per LH grip onset; the eligibility; each hand's
+  `GripHabit`, with -- ruling D1 -- its `redraws`; the `GripStyle` tables, whose `target(band, u)` maps a uniform
+  through the cumulative P(shape | band) to the LH target shape) and `grips_fit` (the fit `FigurePlan` asserts: a
+  grip only on an eligible onset of its own cell, one u in [0, 1) per LH grip onset). `domain_surface.GRIP_NONE` is the chordless grip key.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

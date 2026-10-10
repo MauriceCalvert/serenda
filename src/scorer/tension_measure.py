@@ -23,6 +23,7 @@ from fractions import Fraction
 
 from common.curve import leaky_integrate, normalise
 from common.domain import Note
+from theory.voice_line import voice_lines
 
 # Farbood temporal integration: tension is a windowed response, so a bar carries into its
 # successors. Higher = longer memory. Module-private: nothing else measures tension.
@@ -64,20 +65,32 @@ def _dissonance_of(*, bar_notes: list[Note]) -> float:
     return dissonant / len(onsets)
 
 
-def carriers(*, notes: list[Note], bar_length: Fraction,
-             total_bars: int) -> TensionCarriers:
-    """The three carriers, per bar, read off the emitted stream."""
-    assert total_bars >= 1, f"total_bars must be >= 1, got {total_bars}"
-    assert bar_length > 0, f"bar_length must be positive, got {bar_length}"
+def _by_bar(*, notes: list[Note], bar_length: Fraction, total_bars: int) -> dict[int, list[Note]]:
+    """*notes* bucketed by the bar they attack in, every bar of the piece present (an empty bar an empty list)."""
     by_bar: dict[int, list[Note]] = {bar: [] for bar in range(total_bars)}
     for note in notes:
         bar = _bar_of(note=note, bar_length=bar_length)
         if 0 <= bar < total_bars:
             by_bar[bar].append(note)
+    return by_bar
+
+
+def carriers(*, notes: list[Note], bar_length: Fraction,
+             total_bars: int) -> TensionCarriers:
+    """The three carriers, per bar, read off the emitted stream."""
+    assert total_bars >= 1, f"total_bars must be >= 1, got {total_bars}"
+    assert bar_length > 0, f"bar_length must be positive, got {bar_length}"
+    by_bar: dict[int, list[Note]] = _by_bar(notes=notes, bar_length=bar_length, total_bars=total_bars)
+    # REGISTER is the top voice's LINE (theory.voice_line, the line rule, L017): the height of its melody, not of the
+    # members struck with it (a grip tone below the line would pull it down). Density and dissonance read every
+    # sounding note: a struck chord IS denser, and its members sound against the other parts.
+    line_by_bar: dict[int, list[Note]] = _by_bar(
+        notes=[n for line in voice_lines(notes=notes).values() for n in line],
+        bar_length=bar_length, total_bars=total_bars)
     top = [min((n.voice for n in by_bar[b]), default=0) for b in range(total_bars)]
     register = tuple(
-        float(sum(n.pitch for n in by_bar[b] if n.voice == top[b])
-              / max(1, sum(1 for n in by_bar[b] if n.voice == top[b])))
+        float(sum(n.pitch for n in line_by_bar[b] if n.voice == top[b])
+              / max(1, sum(1 for n in line_by_bar[b] if n.voice == top[b])))
         for b in range(total_bars))
     density = tuple(float(len(by_bar[b])) for b in range(total_bars))
     dissonance = tuple(_dissonance_of(bar_notes=by_bar[b]) for b in range(total_bars))

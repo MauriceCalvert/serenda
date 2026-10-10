@@ -1,0 +1,84 @@
+# The grip plan: where and how each hand chords (lockstep grips), measured per metre.
+# Written by tools/mine_keyboard_texture.py (scarlatti_genre.md S2.8; scarlatti_grips/design.md S6.3); never
+# hand-edited. Rows are anonymous, one per chord-using sonata (rate >= 0.05 per eligible onset in that
+# hand, ruling R3).
+corpus_stamp:
+  schema: canonical
+  db_label: scarlatti.db
+  derivations: ['decorate@2.1.0@2026-10-08T22:55:43', 'inputs@1.1.0@2026-10-08T22:55:43', 'load@2.4.0@2026-10-08T22:55:43',
+    'pin@2.2.0@2026-10-08T22:55:43', 'quantise@2.0.0@2026-10-08T22:55:43', 'select@2.2.0@2026-10-08T22:55:43']
+metres:
+  3/8:
+    movements: 22
+    eligible: {grid: 1/8, shortest: 1/8}
+    upper:
+      rows:
+      - [5, 2, 0, 3, 2, 2, 0, 0]
+      - [15, 6, 3, 9, 3, 3, 0, 0]
+      - [22, 1, 0, 21, 1, 1, 0, 0]
+      - [29, 8, 3, 21, 5, 3, 2, 0]
+      - [35, 4, 3, 31, 1, 1, 0, 0]
+      - [39, 3, 1, 36, 3, 1, 0, 0]
+      - [41, 7, 2, 34, 5, 5, 0, 0]
+      - [50, 43, 39, 7, 4, 1, 2, 0]
+      - [55, 16, 12, 39, 4, 2, 2, 0]
+      - [58, 4, 0, 54, 5, 0, 4, 1]
+      - [69, 18, 16, 51, 2, 2, 0, 0]
+      - [76, 15, 5, 61, 11, 6, 0, 0]
+      - [84, 58, 50, 26, 8, 4, 4, 0]
+      - [91, 31, 22, 60, 9, 8, 0, 1]
+      - [126, 10, 5, 116, 5, 4, 1, 0]
+      - [146, 87, 77, 59, 11, 4, 3, 3]
+      rows_excluded: {near_chordless: 6, unobserved_stay: 0, no_built_class: 0}
+      subsets:
+        '0': {'0': 19}
+        0,1/8: {'0': 2, '0,1': 7, '1': 2}
+        0,1/8,1/4: {'0': 14, '0,1': 7, '0,1,2': 90, '0,2': 1, '1': 1, '1,2': 1, '2': 24}
+        0,1/4: {'0': 6, '0,1': 23, '1': 2}
+        1/8: {'0': 11}
+        1/8,1/4: {'0': 23, '0,1': 73, '1': 5}
+        1/4: {'0': 12}
+      restate: {n: 46, kept: 34}
+      class_kept: {n: 615, kept: 465}
+      interval_by_role:
+        root: {third: 10, sixth: 88, octave: 37, fifth: 0}
+        third: {third: 91, sixth: 43, octave: 38, fifth: 0}
+        fifth: {third: 98, sixth: 11, octave: 11, fifth: 25}
+        seventh: {third: 37, sixth: 1, octave: 4, fifth: 0}
+        other: {third: 53, sixth: 34, octave: 11, fifth: 0}
+    lower:
+      rows:
+      - [24, 15, 10, 9, 5]
+      - [37, 20, 17, 17, 3]
+      - [39, 24, 15, 15, 9]
+      - [45, 5, 4, 40, 2]
+      - [49, 16, 11, 33, 5]
+      - [56, 14, 10, 42, 5]
+      - [59, 7, 4, 52, 4]
+      - [63, 17, 1, 46, 16]
+      - [68, 13, 10, 55, 3]
+      - [74, 34, 30, 40, 4]
+      - [99, 19, 7, 80, 13]
+      - [100, 62, 50, 38, 12]
+      - [113, 10, 8, 103, 2]
+      - [130, 57, 44, 73, 13]
+      - [146, 61, 48, 85, 13]
+      - [147, 28, 23, 119, 5]
+      - [178, 58, 52, 120, 7]
+      - [200, 64, 55, 136, 9]
+      rows_excluded: {near_chordless: 4, unobserved_stay: 0}
+      subsets:
+        '0': {'0': 167}
+        0,1/8: {'0,1': 4, '1': 1}
+        0,1/8,1/4: {'0': 25, '0,1': 10, '0,1,2': 205, '1,2': 9, '2': 28}
+        0,1/4: {'0': 20, '0,1': 48, '1': 10}
+        1/8: {}
+        1/8,1/4: {'0,1': 11}
+        1/4: {'0': 4}
+      class_kept: {n: 849, kept: 672}
+      shape_by_band:
+        edges: [48, 55, 60]
+        <48: {octave: 202, third: 0, fifth: 3, sixth: 4, triad_53: 0, triad_63: 1, triad_64: 0}
+        48-54: {octave: 57, third: 21, fifth: 21, sixth: 16, triad_53: 1, triad_63: 12, triad_64: 13}
+        55-59: {octave: 3, third: 92, fifth: 18, sixth: 25, triad_53: 16, triad_63: 15, triad_64: 11}
+        '>=60': {octave: 0, third: 236, fifth: 27, sixth: 12, triad_53: 36, triad_63: 22, triad_64: 13}

@@ -10,21 +10,27 @@ clash NO voice treats: measured on the engine's own reading of Bach (`analysis.p
 0 in the inventions' 474 bars and the sinfonias' 544. An ERROR (his ear approved, 2026-10-09): an error tier that
 refuses none of Bach, and hard at the weave's own gate (`weave_gate.WEAVE_HARD_KINDS`) -- as a warning it moved no note,
 the weave admitting it off a cadence. Scoped out of a verbatim retrieved cadence gesture, as every sibling check is.
+
+A SONORITY kind (G3d, `checker.piece_checker_sonority`): every pitch one part strikes is read against every pitch the
+other strikes at that onset (a line note and the members struck with it), and a pitch steps on when its part's next
+contiguous attack sounds any pitch within a step of it. A 2nd inside one part (one hand) is not this kind. The literal
+2nd (`struck_second`) and the step-on test (`steps_on_any`) are the sonority module's, which the grip search's veto
+calls too (L017).
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
-from common.constants import PIECE_STEP_MAX_SEMITONES, PIECE_VERTICAL_MIN_DURATION
+from common.constants import PIECE_VERTICAL_MIN_DURATION
 from common.domain import Note
+from theory.voice_line import voice_members
 
 from checker.piece_checker_faults import PieceFault
 from checker.piece_checker_harmony import _in_spans
 from checker.piece_checker_render import midi
+from checker.piece_checker_sonority import Members, sounding, steps_on_any, struck_second
 from checker.piece_checker_timeline import _pair_vertical_indices, _split_by_voice
 
-# Minor/major second in semitones -- the literal adjacent clash the ear catches (as exposed_second_over_sustain).
-_SECOND_CLASSES: frozenset[int] = frozenset({1, 2})
 KIND: str = "unresolved_struck_second"
 
 
@@ -38,12 +44,13 @@ def unresolved_struck_second(
     DECIDED by the notes given: both voices' next notes present, the later of them at or after *decided_from* -- a note
     at the lines' frontier is undecided, never read as unresolved."""
     by_voice: dict[int, list[Note]] = _split_by_voice(notes)
+    members: Members = voice_members(notes=notes)
     voices: list[int] = sorted(by_voice)
     faults: list[PieceFault] = []
     for i, va in enumerate(voices):
         for vb in voices[i + 1:]:
-            faults.extend(_pair_faults(va=va, vb=vb, a=by_voice[va], b=by_voice[vb], retrieved_spans=retrieved_spans,
-                                       decided_from=decided_from))
+            faults.extend(_pair_faults(va=va, vb=vb, a=by_voice[va], b=by_voice[vb], members=members,
+                                       retrieved_spans=retrieved_spans, decided_from=decided_from))
     return faults
 
 
@@ -57,36 +64,38 @@ def _undecided(*, a: list[Note], ia: int, b: list[Note], ib: int, decided_from: 
 
 
 def _pair_faults(
-    *, va: int, vb: int, a: list[Note], b: list[Note], retrieved_spans: tuple[tuple[Fraction, Fraction], ...],
-    decided_from: Fraction | None,
+    *, va: int, vb: int, a: list[Note], b: list[Note], members: Members,
+    retrieved_spans: tuple[tuple[Fraction, Fraction], ...], decided_from: Fraction | None,
 ) -> list[PieceFault]:
+    """The pair's faults: at each onset both parts attack, the first pitch pair (one sounding pitch of each part,
+    `piece_checker_sonority.sounding`) a literal 2nd apart that neither part steps on from."""
     faults: list[PieceFault] = []
     for t, ia, ib in _pair_vertical_indices(a_notes=a, b_notes=b):
         na, nb = a[ia], b[ib]
         if na.onset != t or nb.onset != t or _in_spans(t, retrieved_spans):
             continue
-        if abs(na.pitch - nb.pitch) not in _SECOND_CLASSES:
-            continue
         if min(na.duration, nb.duration) < PIECE_VERTICAL_MIN_DURATION:
             continue
-        if _steps_on(line=a, idx=ia) or _steps_on(line=b, idx=ib):
-            continue
-        if _undecided(a=a, ia=ia, b=b, ib=ib, decided_from=decided_from):
+        clash: tuple[int, int] | None = next(
+            ((pa, pb) for pa in sounding(na, members) for pb in sounding(nb, members)
+             if struck_second(pa, pb)
+             and not _steps_on(line=a, idx=ia, pitch=pa, members=members)
+             and not _steps_on(line=b, idx=ib, pitch=pb, members=members)), None)
+        if clash is None or _undecided(a=a, ia=ia, b=b, ib=ib, decided_from=decided_from):
             continue
         faults.append(PieceFault(
             kind=KIND, onset=t, voices=(va, vb),
-            detail=(f"{midi(na.pitch)} and {midi(nb.pitch)} struck together a 2nd apart and NEITHER resolves by step "
-                    f"-- both leap away, rest, hold or end (an untreated clash; Bach: 0 in the inventions and "
+            detail=(f"{midi(clash[0])} and {midi(clash[1])} struck together a 2nd apart and NEITHER resolves by "
+                    f"step -- both leap away, rest, hold or end (an untreated clash; Bach: 0 in the inventions and "
                     f"sinfonias)"),
         ))
     return faults
 
 
-def _steps_on(*, line: list[Note], idx: int) -> bool:
-    """The note at *idx* MOVES to a contiguous successor by a step: a resolution. A repeated note is none (docs/
-    Tier3_Design/toccata.md S6s.9: capriccio Gm/1005 b16, the bass's D3 re-struck while the tenor's E-flat3 leapt a
-    tritone, read as treated; Bach 0 -> 0 under this rule in the inventions and sinfonias)."""
+def _steps_on(*, line: list[Note], idx: int, pitch: int, members: Members) -> bool:
+    """*pitch*, struck by the note at *idx* (its line note or a member), MOVES on by step: the voice's next
+    CONTIGUOUS attack sounds a pitch a step from it (`steps_on_any`; a repeat is none, toccata.md S6s.9)."""
     if idx + 1 >= len(line):
         return False
     cur, nxt = line[idx], line[idx + 1]
-    return nxt.onset == cur.onset + cur.duration and 1 <= abs(nxt.pitch - cur.pitch) <= PIECE_STEP_MAX_SEMITONES
+    return nxt.onset == cur.onset + cur.duration and steps_on_any(nxt=sounding(nxt, members), pitch=pitch)

@@ -63,6 +63,14 @@ exactly which tables the engine reads and why the others are deliberately not re
   S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
   restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table
   `tools/mine_keyboard_texture.py` writes.
+- `keyboard_grips.py`, `keyboard_grips_shape.py`, `keyboard_grips_chain.py`, `keyboard_grips_table.py` — each
+  hand's lockstep CHORDS, its grips (scarlatti_genre.md S2.8, docs/Tier3_Design/scarlatti_grips/design.md S6.3):
+  per staff the eligible onsets (`common.grip_eligibility`; the upper staff's only where the lower sounds), the
+  grips (two or more pitches, one release, within the hand), each grip's class and context (the line's role in the
+  expert label and the interval below it; the bass's band and the shape above it -- the classes themselves are
+  `common.grip_classes`, shared with the surface's grip candidates); the chain a hand walks and its
+  anonymous per-movement row (R3: chord-using sonatas only); and the per-metre table
+  `tools/mine_keyboard_texture.py` writes beside the figure plan.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

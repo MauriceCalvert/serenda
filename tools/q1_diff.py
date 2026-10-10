@@ -23,7 +23,7 @@ LOG_PREFIX = "_compose_"
 # which an item hung, crashed or ran out of memory): both readers here refuse a folder that holds it.
 INVALID_MARKER = "_q1_INVALID.txt"
 SHOWN_DIFF_LINES = 40
-TEXT_SUFFIXES = (".note", ".formation", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
+TEXT_SUFFIXES = (".note", ".formation", ".lines", ".brief", ".trace", ".ly", ".txt", ".yaml", ".csv", ".artefacts", "")
 COMPOSE_DATE = re.compile(rb"\b\d{2}/\d{2}/\d{2}\b")
 
 

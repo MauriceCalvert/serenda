@@ -65,6 +65,19 @@ def _resolves_up_semitone(
     return midis[nearest] - midis[i] == 1
 
 
+def spell_member(*, midi: int, degree: int, local_key: str | None, onset: Fraction, voice: int) -> tuple[str, int, int]:
+    """(letter, alter, octave) of a CHORD MEMBER (a pitch a voice strikes with its line note): its letter from its
+    OWN (degree, local_key), its alter folded -- no neighbour rule, because a member is not a step of the line and
+    has no melodic neighbour (output.score_spelling; G3d design S7.3). A bII member carrying degree 2 therefore
+    prints D-flat whatever the next chord holds."""
+    assert local_key is not None and 1 <= degree <= 7, (
+        f"chord member at onset {onset} in voice {voice} (midi {midi}): degree {degree} in local_key "
+        f"{local_key!r} -- the emitter must mint every member with its degree and key (finding 0179)")
+    letter: str = advance(base_letter_of(local_key), degree - 1)
+    alter: int = _fold(midi, letter, onset, voice)
+    return letter, alter, octave_for(midi, letter, alter)
+
+
 def spell_voice(
     *,
     midis: list[int],

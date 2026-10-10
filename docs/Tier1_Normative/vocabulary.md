@@ -174,6 +174,23 @@ of the BWV slice give it (operator ruling, 2026-08-03).
   crosses another and is **never** its register rank: "the top voice" names a pitch position at a
   moment, not a part. *(Not the orchestral "part" = everything one performer plays: that is a
   **body**'s parts.)*
+- **Grip** (2026-10-09, G3d, `docs/Tier3_Design/scarlatti_grips/design.md`) — one part's lockstep
+  simultaneity: its LINE NOTE struck together with one or more GRIP TONES, all released together. One
+  harmonic gesture of one part (*"a chord is one harmonic gesture, not N voices"*, the operator
+  2026-10-09), never a voice, never two parts. NOT the slot's chord (a *chord tone* is a member of
+  that), and NOT the engraver's notational chord (`output.chord_group`, whose anchor is the lowest
+  member).
+- **Grip tone** — each pitch a part strikes with its line note: same voice, same onset, same
+  duration. `Note.grip`. Line readers skip it; sonority readers include it
+  (`theory.voice_line.voice_members`).
+- **Line note** — the one unmarked member of a grip: what every line reader reads
+  (`theory.voice_line`). A co-onset group with no grip tone (every producer before G3d: the duetto's
+  pseudo-third double, the struck support, the sequence stacks, the arioso octaves, a corpus double
+  stop) reads its LOWEST member as its line note. In the scarlatti genre "head" also means the
+  subject's Kopfmotiv, so documents say "line note". The names G3d's later build steps take (its
+  design S2): the surface family key `grip:` (values `none`, `lockstep`), the sidecar `<stem>.lines`,
+  the trace lines `L1 Grips` and `L2g`. "Double-stop" stays the bowed and corpus term
+  (`analysis/*`).
 - **Actuator** — one producer of sound. In the engine: an instrument, or one hand of a keyboard
   (`data/instruments/*.yaml` → `actuators:`). In the corpus: a `tActuator` row (a MIDI track or
   channel), which is NOT a part until the reviewed part map says so — a file carries doublings,

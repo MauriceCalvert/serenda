@@ -1,14 +1,16 @@
 # Harpsichord playability constraints
 # See: docs/Tier2_Architecture/voices.md
 #
-# Reach (R8, docs/Tier3_Design/prelude_voices.md S9): each hand's `span: 10`
-# below is the GENERAL hand span, which every genre plans and renders at. R8's
-# ruled 12 is judged only through src/playability/playability_body_reach.py
-# `body_reach`, which reads this file and replaces the span with the one its
-# caller states: today only the kept S0 census tools, passing
-# common.constants_texture.R8_HAND_SPAN, until KB3 moves that value into the
-# keyboard_3 formation's `hand_span` (docs/Tier3_Design/nvoice_parts.md S9.1
-# S46-S47, S10.6 item 80). The 10 here is not changed for them.
+# Reach: each hand's `span: 12` below (the octave) is the GENERAL harpsichord
+# hand span, which every genre plans and renders at (operator ruling 2026-10-09,
+# G3d: "hand span 12", docs/Tier3_Design/scarlatti_grips/design.md S5.2). It was
+# 10 until then; the ruling made it R8's ruled 12 (docs/Tier3_Design/
+# prelude_voices.md S9), so the instrument and the keyboard_3 formation's
+# `hand_span` now agree. src/playability/playability_body_reach.py `body_reach`
+# still replaces it with the span a formation's body states where one does
+# (keyboard_3, keyboard_4_hands). Its composing reader is the capriccio's
+# chordal body (composition_model/sectional_chordal.bass_window); the checker
+# reads it per part on keyboard_2 (playability/playability_part_reach.py).
 
 name: harpsichord
 label: harpsichord          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
@@ -30,7 +32,7 @@ actuators:
     max_simultaneous: 3
     reach:
       method: span
-      span: 10
+      span: 12
 
   - name: left_hand
     range: [29, 65]
@@ -43,4 +45,4 @@ actuators:
     max_simultaneous: 3
     reach:
       method: span
-      span: 10
+      span: 12

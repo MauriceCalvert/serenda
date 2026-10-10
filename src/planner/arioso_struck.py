@@ -10,7 +10,11 @@ every hand-spanned body can hold it with whatever sounds while it does (`body_ca
 floor); elsewhere the arrival is struck as planned, and the reason is traced.
 
 A pure function of the plan (A005): no search sees it, since it adds one note under the bass for one strike and moves
-no line.
+no line. The double is an UNMARKED member (no `Note.grip`; G3d design S1.3), so the line rule (`theory.voice_line`)
+reads the group's LOWEST member -- the octave-below double -- as the bass part's line at that strike: the parallel
+kinds compare pitch classes, which the octave does not change (toccata_implement.md S4f item 5). The planned bass
+above it is the group's other member, which the checker's SONORITY kinds read (G3d S4.3: crossing and unison on the
+hand envelope, range, warrant), so a crossing the line reading would hide is still reported.
 """
 from __future__ import annotations
 

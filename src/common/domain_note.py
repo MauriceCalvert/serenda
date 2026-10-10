@@ -31,17 +31,28 @@ class Note:
     # the engraving path (analysis/mining); asserted present at the speller.
     local_key: str | None = None
     # Composed ornament SIGN (VALID_ORNAMENTS) or None. Planner-owned
-    # (operator ruling 2026-07-03): the writers engrave it, never invent it;
-    # the .note/.mid writers ignore it (a sign is realised by the player).
+    # (operator ruling 2026-07-03): the writers engrave it, never invent it.
+    # The .note writer and the checker keep the SIGN; the .mid and the humanise
+    # sidecar SOUND it (output.ornament_realise, render-time).
     ornament: str | None = None
+    # A GRIP TONE: struck WITH its part's line note -- same voice, same onset, same duration (lockstep, G3d) -- and
+    # never a step of the line. A co-onset group with any grip tone has exactly one unmarked member, its LINE NOTE
+    # (theory.voice_line). Minted only by the emission tail's grip channel; vocabulary.md S5 "grip".
+    grip: bool = False
 
     def __post_init__(self) -> None:
         # The migration seam (module docstring): a Ticks passes untouched, anything else lands
-        # on the grid or is refused. `replace()` re-runs this and pays the two type checks only.
+        # on the grid or is refused. `replace()` re-runs this and pays the two type checks and
+        # the grip assert only.
         if type(self.onset) is not Ticks:
             object.__setattr__(self, "onset", Ticks(self.onset))
         if type(self.duration) is not Ticks:
             object.__setattr__(self, "duration", Ticks(self.duration))
+        assert not (self.grip and self.ornament is not None), (
+            f"a grip tone (pitch {self.pitch}, voice {self.voice}, onset {self.onset}) carries the ornament sign "
+            f"{self.ornament!r}: a grip tone is struck and released with its line note and carries no sign (G3d "
+            f"S1.1) -- the grip channel must mint it unsigned, and never grip an ornamented note (S7.5)"
+        )
 
 @dataclass(frozen=True)
 class VoiceEvent:

@@ -671,13 +671,16 @@ per backend):
   barline OR a beat boundary is split into tied notes, each beat-revealing
   (section 7). D008-clean per section 2.6.
 
-### 3.10 A0 -- same-voice chords (NOT deferrable -- the prelude needs them)
+### 3.10 A0 -- same-voice chords
 
-Same-voice chords are in the prelude's cadence BY CONSTRUCTION: `close_pac` and
-the held/pedal textures put simultaneous pitches in ONE voice (the held-tonic
-close, the pedal octave oscillation), and `Instrument.max_simultaneous` /
-`VoiceCapability` explicitly model keyboard polyphony. They are not an edge case
-to defer.
+Same-voice chords are composed today by four producers -- the duetto's Device D
+tenth (`episode/pseudo_third.py`), the capriccio's sequence stacks
+(`realizer/realize_sequence.py`), the arioso's struck octaves
+(`planner/arioso_struck.py`) and the struck support (`realizer/realize_support.py`)
+-- and by the scarlatti GRIP (a part's line note struck with its grip tones,
+`Note.grip`; vocabulary.md S5; `docs/Tier3_Design/scarlatti_grips/design.md`).
+`Instrument.max_simultaneous` / `VoiceCapability` model keyboard polyphony. They
+are not an edge case to defer.
 
 Detection and grouping (`chord_group.py`, pass A0, before A1): two or more
 sounding `NotatedNote`s with the SAME `(onset, voice)` and the SAME notated
@@ -685,11 +688,33 @@ sounding `NotatedNote`s with the SAME `(onset, voice)` and the SAME notated
 `chord_head=True` and the rest as `chord_member=True`, and asserts they share
 `(onset, voice, duration)` (a mismatched-duration "chord" is an upstream fault
 -- keyboard voices hold equal-length simultaneities; unequal durations are a
-separate-voice case, not a chord). Downstream passes treat a chord as ONE
-stemmed object: A2 gives the whole chord one stem (direction from the chord
-head/member farthest from the middle line), A3 beams the chord head, A5 spells
-each member independently. The backends realise the group as MusicXML
-`<chord/>` on members (section 5.5) / LilyPond `< ... >` (section 6.3).
+separate-voice case, not a chord).
+
+**The anchor is not the line.** The head is a NOTATION anchor -- the stem, beam
+and cursor carrier -- and is the lowest member for every chord. The part's LINE
+note is read upstream by the line rule (`theory.voice_line`: an unmarked group
+by its lowest member, a marked grip by its one unmarked member, the TOP of a
+scarlatti right-hand grip). The engraver needs no line (a chord is one event);
+the spelling does (section 4 below, `score_spelling`).
+
+Downstream passes treat a chord as ONE stemmed object (G3d, 2026-10-09):
+
+- **One staff per chord** (`chord_staff.align_chord_staves`, right after A1):
+  every member takes its anchor's staff, clef and engraving voice number, so no
+  excursion or split leaves one pitch of a chord on the other staff. A4
+  (`cross_staff`) reads a cross-staff beam's first and last notes on the anchors.
+- **Stems (A2, `stem_assign`)**: a lone chord and a beamed group stem from the
+  member FARTHEST from the middle line (equidistant members stem down); two
+  voices sharing a staff are opposed by each chord's TOP, the reading
+  `layout_check_rules` REJECT 2 asserts. Members copy their anchor's direction.
+- **A3** beams the chord head; members take its group (`beam_units`).
+- **Accidentals (A5)**: each member carries its OWN glyph. MusicXML writes it per
+  note; LilyPond suffixes each pitch of `< ... >` with that member's own `!`/`?`
+  (`ly_note_tokens.note_token`; `autoAccidentals` is off, so a raised member over
+  an unaltered anchor printed without its sharp until 2026-10-09).
+
+The backends realise the group as MusicXML `<chord/>` on members (section 5.5) /
+LilyPond `< ... >` (section 6.3).
 
 ---
 
@@ -720,6 +745,16 @@ neighbour construction, which bypasses spell_lines by design) folds to
 alter -1 yet resolves UP -- it is respelled sharp-side (C# before D, and B
 natural before C, never Cb); a -1 that descends or is leapt away keeps its
 flat-side degree reading (function outranks direction on leaps, 4.1a).
+
+**A part is spelled as its LINE plus its chord MEMBERS** (`score_spelling.spell_part`,
+G3d 2026-10-09). The neighbour rules -- 4.1a's repeated-pitch hold and the
+rising-chromatic respell above -- read a voice as a melody, so only the part's
+LINE notes (`theory.voice_line`) pass through `spell_voice`. Every other chord
+member is spelled by `spelling.spell_member`: its own letter from its
+`(degree, local_key)`, its alter folded, no neighbour rule (a member is not a step
+of the line). Until then a co-onset member read as a melodic neighbour: it broke
+a repeated-pitch hold, and a member a semitone above a flat-folded note respelled
+it sharp. A voice without chords is all line, spelled as before.
 
 ### 4.1 The letter-choice algorithm (the missing piece the draft only wished for)
 

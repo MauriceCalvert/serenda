@@ -50,6 +50,15 @@ check that has never rejected anything is visibly untested.
   `piece_checker_exposed_seconds.py`, `piece_checker_crossing.py` (persistent voice crossing),
   `piece_checker_chromatic.py` (chromatic warrant and cross-relations),
   `piece_checker_geometry.py` (range and physical leaps),
+  `piece_checker_sonority.py` (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S4.3: the SONORITY predicates --
+  `sounding` (a line note and the members struck with it, `theory.voice_line.voice_members`), `hands_cross`,
+  `shared_key`, `steps_on_any`, and since review R every per-vertical rule: `struck_second` (`SECOND_CLASSES`),
+  `raised_natural` (the cross relation's raise, with the line's ascent), `leap_isolated`, `exposed_second` (the
+  whole weak-beat test at one vertical) -- one home for the checker's sonority kinds (range, chromatic warrant,
+  struck second, crossing and unison on the hand envelope, cross relation, exposed second) and the grip search,
+  which calls the same functions; the line kinds keep reading the line alone),
+  `piece_checker_hand_reach.py` (`hand_reach`, filed at the compose gate: a hand-spanned body's two hands, and per
+  PART on a keyboard body stating no hand_span, `playability.playability_part_reach`),
   `piece_checker_spans.py` (span boundaries and severity assignment),
   `piece_checker_repetition.py` (the literal-repeat hard fault),
   `piece_checker_repeat_runs.py` (#0491: the REPEAT-RUN law of an unaccompanied BOWED

@@ -7,7 +7,9 @@ THIRD above, as an equal-duration chord member in its own voice -- Fux's "third 
 which invertible counterpoint at the tenth is precisely what licenses. The texture swells to
 near-three-voice without a third actuator (`voice_count` stays 2): the double is a double-stop in
 the leader's hand, engraved as a chord (output.chord_group) and read by the piece checker and the
-artefact detector as its head -- the real subject line (theory.voice_line).
+artefact detector as its head -- the real subject line (theory.voice_line). The double is an
+UNMARKED member (no `Note.grip`; G3d design S1.3): the line rule reads an unmarked group's LOWEST
+member as its line, here the real subject note, and the tenth above as the rest of its sonority.
 
 SPARING: only the exchanged reps (rep >= exchange_at), where the certified tenth is in play, then
 the texture recedes to two lines. Cleanliness is CERTIFIED AT GENERATION (operator ruling
@@ -18,8 +20,13 @@ a stray note overlapping a sustained real note (D008); (2) does not overflow
 the leader's compass; (3) forms no parallel perfect against a real voice; and (4) doubles a head reached and
 left by step -- no double over a leap (operator ruling 2026-10-06, `_drop_leapt`). Where any fails, the
 double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
-parallel authority the other generators call, so the piece checker's vertical checks (which read the
-head) never have to police the double. The two PART kinds are the exception (the parts core's K9d,
+parallel authority the other generators call, so the piece checker's LINE kinds (which read the
+head) never have to police the double. Its SONORITY kinds do read it (G3d, `checker.piece_checker_sonority`:
+range, warrant, struck second, envelope crossing and unison, cross relation, exposed second), and the
+compose gate's per-part reach (`playability.playability_part_reach`) reports the tenth one hand strikes as a
+`hand_reach` WARNING -- beyond the ruled span of 12, recorded with no finding (operator ruling R2, 2026-10-09,
+duetto_genre.md S3.3a), as is gate (3), a veto of the WARNING kind `parallel_perfect` that predates the
+2026-10-07 cost ruling. The two PART kinds are the exception (the parts core's K9d,
 `checker.piece_checker_parts`): `part_fusion` and `part_collision` read each part by its TOP, as the
 parts census does, so on a distinct-body duetto (duo_2, e.g. flute_cello) the double IS that part's
 line for them, and a double in unison with the other part can be reported as a collision.

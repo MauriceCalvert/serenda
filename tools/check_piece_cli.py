@@ -11,6 +11,13 @@ Exit status is 0 when no file carries an ERROR (the D012 tier E010 gates on) and
 the error count itself is logged. The count is never the status: a shell reads a status modulo 256,
 so 256 errors would read clean, and argparse's usage error (2) and an assert (1) would read as
 counts. Warnings are logged and never counted.
+
+A `.note` beside its `<stem>.lines` sidecar (G3d design S7.1) is read through `output.note_lines.mark_lines`, so a
+same-track chord's line note is the one the compose gate read (the scarlatti right hand's TOP, which the line rule
+could not tell from the rows alone). PARITY (design S4.6): for any argument set A this CLI passes, `check_piece` on the
+in-memory notes and on their re-read `.note` + `.lines` give the same faults. The CLI has never passed the compose
+gate's own arguments (no grid, no spans, `PAIR_DEFAULT`, default ranges), and `Note.degree` reads back as 1 (no
+checker kind reads it).
 """
 
 import argparse
@@ -25,6 +32,7 @@ from common.domain import Note
 from checker.pair_scope import PAIR_DEFAULT
 from driver_capability import default_voice_ranges
 from checker.piece_checker import PieceFault, check_piece, report_faults
+from output.note_lines import mark_lines
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 _logger: logging.Logger = logging.getLogger("check_piece_cli")
@@ -35,7 +43,9 @@ def load_note_csv(path: Path) -> list[Note]:
 
     Offsets/durations are 4-decimal strings of dyadic values; Fraction
     parses them exactly. The CSV carries no degree information; the
-    checker does not consult Note.degree, so it is filled with 1.
+    checker does not consult Note.degree, so it is filled with 1. Its
+    same-track chords are marked by the `<stem>.lines` beside it
+    (`output.note_lines.mark_lines`; no sidecar: each chord's line is its lowest).
     """
     notes: list[Note] = []
     text: str = path.read_text(encoding="ascii")
@@ -47,7 +57,7 @@ def load_note_csv(path: Path) -> list[Note]:
             voice=int(row["track"]),
             degree=1,
         ))
-    return notes
+    return mark_lines(notes=notes, lines_path=path.with_suffix(".lines"))
 
 
 def parse_metre(text: str) -> tuple[int, int]:

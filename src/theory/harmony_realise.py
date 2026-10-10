@@ -84,7 +84,9 @@ def tie_suspensions(notes: list, metre: tuple[int, int],
 
     The held note keeps every field it carries (its local key, its ornament sign) and only
     lengthens. A re-struck note that itself carries an ornament sign is refused: tying it away
-    would silently drop the sign (#0361)."""
+    would silently drop the sign (#0361). A merge where either note's onset strikes a GRIP
+    (`Note.grip`, G3d) is refused too: a grip tone and its line note are struck and released
+    together, so no tie may lengthen one member of the group."""
     from dataclasses import replace
     from theory.metre import is_strong_beat_onset
 
@@ -111,6 +113,12 @@ def tie_suspensions(notes: list, metre: tuple[int, int],
                     f"(voice {n.voice}) carries the ornament sign {n.ornament!r}; tying it "
                     f"into the held note would silently drop the sign -- sign the held note "
                     f"or the resolution instead"
+                )
+                assert not any(m.grip for m in vnotes if m.onset in (out[-1].onset, n.onset)), (
+                    f"tie_suspensions: voice {voice} would tie pitch {n.pitch} at onset {n.onset} into the note at "
+                    f"{out[-1].onset}, and a grip is struck at one of the two -- a grip tone is struck and released "
+                    f"WITH its line note (G3d lockstep), so the merge would split its group into unequal lengths or "
+                    f"tie a grip tone as a line; a grip is minted after every suspension tie, never before one"
                 )
                 out[-1] = replace(out[-1], duration=out[-1].duration + n.duration)
             else:

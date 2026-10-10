@@ -46,20 +46,30 @@ def positions_override(positions: tuple[Fraction, Fraction]) -> str:
     return f"\\once \\override Beam.positions = #'({left} . {right})"
 
 
-def note_token(note: NotatedNote, tag: LayoutTag, chord: list[NotatedNote]) -> str:
-    """One note/chord event with glyph, ornament, and tie post-events."""
+def glyph_mark(tag: LayoutTag) -> str:
+    """A5's printed glyph on one note as LilyPond's mark: `!` forced, `?` cautionary, "" none."""
+    if tag.accidental is None:
+        return ""
+    return "?" if tag.courtesy else "!"
+
+
+def note_token(
+    note: NotatedNote, tag: LayoutTag, chord: list[tuple[NotatedNote, LayoutTag]],
+) -> str:
+    """One note/chord event with glyph, ornament, and tie post-events.
+
+    *chord* holds the anchor's members with their OWN tags: each pitch of a `< ... >` carries the glyph A5
+    decided for IT (`autoAccidentals` is off, ly_score_frame), never the anchor's -- a raised member over an
+    unaltered anchor prints its sharp (notation_output.md S3.10; G3d design S7.2 item 1)."""
     dur: str = duration_token(note.duration)
-    suffix: str = ""
-    if tag.accidental is not None:
-        suffix = "?" if tag.courtesy else "!"
     if chord:
         inner: str = " ".join(
-            pitch_token(m.letter, m.alter, m.octave) + suffix for m in [note] + chord
+            pitch_token(m.letter, m.alter, m.octave) + glyph_mark(t) for m, t in [(note, tag)] + chord
         )
         token: str = f"<{inner}>{dur}"
     else:
-        token = pitch_token(note.letter, note.alter, note.octave) + suffix + dur
-    if note.ornament is not None or any(m.ornament is not None for m in chord):
+        token = pitch_token(note.letter, note.alter, note.octave) + glyph_mark(tag) + dur
+    if note.ornament is not None or any(m.ornament is not None for m, _t in chord):
         assert (note.ornament or "trill") == "trill", (
             f"no LilyPond mapping for ornament {note.ornament!r} yet"
         )

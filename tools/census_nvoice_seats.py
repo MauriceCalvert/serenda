@@ -880,9 +880,10 @@ def main(argv: Sequence[str]) -> int:
                    "cell_pool_up_down_counts": {f"{u},{d}": n for (u, d), n in sorted(ctx.pool.items())},
                    "middle_compass_union": list(ctx.middle_compass), "middle_rh_seat": list(ctx.middle_rh_compass),
                    "hand_span": R8_HAND_SPAN,
-                   "hand_span_source": ("the operator's R8(b) ruling (sec 9), not a measurement and not "
-                                        "harpsichord.yaml's own span of 10; stated once, in production, as "
-                                        "keyboard_3.yaml's keyboard hand_span (KB3.0), and read through "
+                   "hand_span_source": ("the operator's R8(b) ruling (sec 9), not a measurement; since the "
+                                        "2026-10-09 ruling (G3d) harpsichord.yaml states the same 12 as its "
+                                        "general hand span, which the census does not read; stated once, in "
+                                        "production, as keyboard_3.yaml's keyboard hand_span (KB3.0), and read through "
                                         "playability.playability_body_reach.body_reach -- the reach "
                                         "the plan's A4 row reads, and the finals census's span too"),
                    "pedal_degree": ctx.pedal_degree, "keys": len(keys()),

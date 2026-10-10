@@ -194,6 +194,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   home), the double bar, where the first half settles in the medial key and where the second regains home, each
   from the measured sample truncated to what the form admits. `periodic.plan_spine` reads it when a genre names
   its table as `plan_models:`, and its invariant re-derives the same pure plan.
+- `grip_plan.py`, `grip_plan_load.py` — the GRIP plan (G3d, docs/Tier3_Design/scarlatti_grips/design.md S6.3-S6.4):
+  the loader validates `data/mined/<slice>/grip_plan.yaml` (exact keys, anonymous consistent rows, coverage of the
+  figure plan's cells); the draw, per hand on salts 923/929, takes one measured sonata's row, walks the chain of
+  chorded body bars (stay / enter) -- conditioned on at least one grip onset per hand, a walk that grips nowhere
+  redrawn (the row kept) on a derived stream, bounded by an assert (ruling D1) -- copies a restated bar's grips at the
+  measured rate, draws each grip bar's onsets from its signature's subsets and each RH passage's class, draws one
+  target uniform per LH grip onset (salt 937, ruling D2), and carries the style tables to the surface on
+  `FigurePlan.grips`. Drawn only when the genre's surface grips (`grip_body_bars`; `grip: none` draws nothing);
+  traced once as `L1 Grips`.
 - `figure_plan.py`, `figure_plan_load.py` — the right hand's measured FIGURE PLAN (scarlatti_genre.md S2.7, S4
   G3): the loader validates `data/mined/<slice>/figure_plan.yaml` for the piece's metre; the draw gives every bar a
   role (state the head, restate the bar before, or run free), a rhythm cell, a restatement shift and the lower part's

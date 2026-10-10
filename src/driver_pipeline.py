@@ -18,6 +18,7 @@ from checker.entry_attest import attest_entries
 from checker.pair_scope import PairScope, VoiceNames, formation_scope
 from checker.piece_checker_hand_reach import hand_reach_faults
 from playability.playability_hand_reach import reach_bodies
+from playability.playability_part_reach import part_reaches
 from checker.piece_checker import (
     PieceFault,
     PieceSpan,
@@ -332,8 +333,10 @@ def _gate_and_score(
         presence_rests=plan.presence_rests,
         rotation_owners=dict(plan.rotation_owners),
     )
-    # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface.
-    faults = faults + hand_reach_faults(notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring))
+    # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface;
+    # and each part's own hand on a keyboard body stating no hand_span (G3d per-part reach, design S5.3).
+    faults = faults + hand_reach_faults(notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring),
+                                        parts=part_reaches(scoring))
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre, names=names,

@@ -67,10 +67,18 @@ offset,midi,duration,track,length,bar,beat,pitch,lyric
 
 Rows are ordered by onset, then top pitch first at a tie.
 
+**Rows sharing a `track` AND an `offset` are ONE hand's chord (a *grip*, vocabulary.md S5), never two voices.**
+Its LINE is one of its rows: the upper hand's line is its TOP row, the lower hand's its BOTTOM row (the bass); the
+other rows are grip tones struck with it. A composed `.note` (the same `offset`, `midi`, `duration`, `track` columns)
+whose chord's line is not its lowest row names that row in a `<stem>.lines` sidecar beside it (CSV
+`offset,track,midi`; G3d design S7.1) -- `tools/check_piece_cli.py` reads it, and with no sidecar every chord's
+line is its lowest row. A sample here has no sidecar; read a chord by its hand, as above.
+
 ## Reading grammar off it
 1. **Header first**: key, meter, tempo, `tracks`/`polyphony` → texture and frame.
 2. **Split by `track`** → each voice; read `pitch` for the line, `duration` for rhythm.
-3. **Same `offset` across tracks** = simultaneity (chord / counterpoint). A pitch that
+3. **Same `offset` across tracks** = simultaneity (chord / counterpoint); same `offset` WITHIN a track = that
+   hand's grip (above). A pitch that
    **recurs at successive offsets** = a pedal / repeated axis-tone (a Telemann-fantasia
    hallmark; watch it *migrate* between hands = carrier swap).
 4. **`bar`/`beat`** give metric position for free — no tick math needed.

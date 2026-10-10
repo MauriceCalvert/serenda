@@ -312,6 +312,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 |---|---|
 | `<stem>.note` | mechanical score, legible text (gesture analysis; the urtext opening) |
 | `<stem>.formation` | the piece's FORMATION line, one line built from its formation binding (`docs/Tier3_Design/nvoice_parts.md` §8.3) — what Bob is told beside a multi-part `.note` (§5, `tools/bob_sheet.py`) |
+| `<stem>.lines` | ONLY where a same-track chord's line note is not its lowest row (the scarlatti right hand's grips, `docs/Tier3_Design/scarlatti_grips/design.md` S7.1): CSV `offset,track,midi`, one row per such chord naming its line; no such chord, no file (every other genre) — §5 *Reading a chord* |
 | `<stem>.mid` | **mechanical** score MIDI — deterministic; sounds composed ornaments |
 | `<stem>.human.mid` | **performance** render — humanised timing/velocity (this is what REAPER renders) |
 | `<stem>.mxl` | MusicXML — **annotated** for a plain compose (MuseScore imports the analysis overlay; §2), clean urtext for `--publish` |
@@ -599,7 +600,8 @@ and FLAC are re-humanised at the publish condition (0.4).
 - Writes `publish/NNN_Title_Key_Mode_Ensemble/` (auto-indexed; `--index N` to force
   a slot, refuses to overwrite). Bundle (nine files, ten with `--video`; a declared allow-list —
   `publish._BUNDLE_SUFFIXES`): `.note`, `.formation` (the FORMATION line `tools/bob_sheet.py`
-  reads beside a published multi-part `.note`, §5), `.mid`, `.human.mid`, `.flac`
+  reads beside a published multi-part `.note`, §5), `.lines` (only where the piece writes one, §1 and §5
+  *Reading a chord*), `.mid`, `.human.mid`, `.flac`
   (Werckmeister-III/415, rendered through the ensemble), `.mxl`, `.pdf`, resolved
   `.brief`, `.trace` -- plus `.mp4` when `--video` is given (below). The REAPER `.rpp` is a build intermediate carrying absolute
   machine paths and is **never bundled** (unlike the manual audition path in §5, which
@@ -666,6 +668,22 @@ An audition is not "delivered" until the files are in that folder.
 | `<stem>.note` | from compose (mechanical score) |
 | `<stem>.formation` | from compose — the FORMATION line the multi-part blind read gives Bob (below) |
 | `<stem>.brief` | from compose — the resolved brief (every compose writes it, §1) |
+| `<stem>.lines` | from compose, ONLY where the piece writes one (a ninth file then; *Reading a chord* below) |
+
+**Reading a chord** (G3d, `docs/Tier3_Design/scarlatti_grips/design.md` S4.6, S7.1). Rows of a `.note` sharing a
+`track` AND an `offset` are ONE hand's chord (a *grip*, vocabulary.md S5), never extra voices. Its LINE is one row: the
+upper hand's line is its TOP row, the lower hand's its BOTTOM row (the bass); the rest are grip tones. Where a line is
+not the group's lowest row (the scarlatti right hand) the compose names it in `<stem>.lines` (`offset,track,midi`);
+with no sidecar every chord's line is its lowest row (every other genre: the duetto's Device D double, the
+capriccio's sequence stacks and arioso octaves). The readers:
+- `tools\check_piece_cli.py` decodes the sidecar (`output.note_lines.mark_lines`), so it checks the line the compose
+  gate checked: on the same arguments the in-memory and the re-read piece give the same faults. Keep the `.lines` with
+  its `.note` when you move a piece; without it the CLI reads the right hand's lowest row as its line.
+- `tools\repetition_cli.py` (`tools\repetition_load.py`) reads the rows with chords intact: a lenient superset of the
+  line gate (a chord's members only ever make a cell less literal).
+- `tools\breath_census.py` and `tools\bob_sheet.py` read rows; Bob reads the gesture by the hand convention above
+  (`workflow/bob.md`) and is never given the sidecar.
+- `tools\grip_scan.py` (census and the S11.4 scan) reads through the CLI's decoder.
 
 End-to-end (seed 1000):
 

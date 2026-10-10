@@ -25,12 +25,22 @@ decisions are made here, only computations.
   measurement harness, which is what makes a printed number and a planned grid agree (L017).
 - `chord_ladder.py` — the chord-tone ladder and pitch-class seat for a figure spun on absolute
   MIDI.
+- `grip_spelling.py` — a GRIP TONE's sounding pitch (G3d, `scarlatti_grips/design.md` S3.2): the
+  slot window's MODE in the lines' finished `spell_lines` spelling (the form of the latest line note
+  of its pitch class at or before it, else the earliest after), else the slot's own raise rule. Read
+  by the emission tail's grip channel (`emission.grip_emit`); a grip never enters `spell_lines`, so
+  it can never move a line.
+- `chord_letters.py` — a slot chord's member LETTERS (stacked thirds over the root, each member within
+  one accidental of its letter; fewest alterations, then the sharp side: bII in C is D-flat F A-flat)
+  and a letter's 1-based degree in a key (`letter_degree`). A grip tone's degree (S3.3).
 
 **Lines and artefacts**
 
-- `voice_line.py` — a voice read as its LINE: an equal-duration double-stop collapses to its
-  lowest member, any other same-voice overlap is refused (D008). The one reading the piece checker
-  and the artefact detector share (L017, #0378).
+- `voice_line.py` — a voice read as its LINE: an equal-duration co-onset group collapses to its
+  line note (THE LINE RULE: an unmarked group's lowest member; a group with grip tones, `Note.grip`,
+  its one unmarked member, a lost or doubled marker refused), any other same-voice overlap is
+  refused (D008). The one reading the piece checker and the artefact detector share (L017, #0378);
+  `voice_members` reads the rest of each group (the physical sonority) from the same grouping.
 - `artefact_vocabulary.py`, `artefact_detect.py` — the closed dissonance-artefact vocabulary and
   the read-only detector that names the non-chord tones of a composed piece against the harmonic
   grid, one label per note of each voice's line.

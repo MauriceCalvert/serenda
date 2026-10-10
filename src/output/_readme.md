@@ -12,7 +12,9 @@ interchange floor, LilyPond as the finish.
 
 - `spelling.py` — enharmonic letter spelling, the first thing a reader notices. Output is
   context-decided: a raised degree spells sharp, a lowered one flat, and a flat key spells with
-  flats.
+  flats. `spell_member` spells a chord member by its own letter, with no neighbour rule.
+- `score_spelling.py` — one part's spelling: its LINE notes (`theory.voice_line`) through
+  `spell_voice`, its chord members through `spell_member` (G3d design S7.3).
 - `pitch_letters.py` — diatonic letter arithmetic; `accidental_state.py` — the accidental state
   machine; `courtesy*.py` — cautionary accidentals and their per-bar triggers;
   `key_notation.py` — key signatures.
@@ -26,8 +28,10 @@ staff is planned, `staff_home_planned`; its excursions still follow the sounding
   staff a part's BODY seats it on where the register cannot say (an exact split, a rest-only voice): the
   body's first part upper, every other part lower; `staff_clef.py` — a solo
   (`single_staff`) part's ONE clef, read off its register and shared by the layout and both writers.
-- `stem_assign.py` — stem direction by position; `beam_assign.py`, `beam_units.py` — beam roles
-  and groups; `chord_group.py` — same-voice chords; `cross_staff.py` — cross-staff flagging.
+- `stem_assign.py` — stem direction by position (a chord by its farthest member, opposed by its
+  top); `beam_assign.py`, `beam_units.py` — beam roles and groups; `chord_group.py` — same-voice
+  chords (the lowest member the notation anchor, never the line); `chord_staff.py` — one staff per
+  chord (every member on its anchor's staff, after A1); `cross_staff.py` — cross-staff flagging.
 - `bar_geometry.py` — bar arithmetic with anacrusis; `rhythm_split.py` — beat-revealing duration
   splitting; `rest_fill.py` — gap filling; `layout_types.py` — the tag vocabulary and `ResolvedLayout` (the tags plus each voice's A1 home, the one
   home both writers read).
@@ -44,6 +48,10 @@ staff is planned, `staff_home_planned`; its excursions still follow the sounding
 
 - `layout_check.py`, `layout_check_rules.py` — the falsifiable REJECT validator.
 - `ornament_realise.py` — ornament realisation into the rendered `.mid`, after the score.
+- `note_lines.py` — the `<stem>.lines` sidecar beside the `.note` (G3d design S7.1): `write_lines` names each
+  same-track chord's line note where it is not the group's lowest (no such chord, no file); `mark_lines` decodes a
+  re-read `.note` with it (the line row unmarked, every other row of a chord a grip tone), read by
+  `tools/check_piece_cli.load_note_csv`.
 
 ## Outputs
 

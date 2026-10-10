@@ -29,7 +29,7 @@ _AFFECTS: Path = _ROOT / "data" / "rhetoric" / "affects"
 _SOURCE: str = "fixture.yaml or its brief"
 _SURFACE_BLOCK: dict = {
     "register": "keyboard_4voice", "rhythm": "dotted_compound", "deployment": "voice_led_cantabile",
-    "accompaniment": "pulsing_triad", "voicing": "voice_led_veto",
+    "accompaniment": "pulsing_triad", "voicing": "voice_led_veto", "grip": "none",
 }
 
 
