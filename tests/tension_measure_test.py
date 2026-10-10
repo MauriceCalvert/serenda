@@ -27,8 +27,8 @@ _LOW, _HIGH = 60, 84
 _DENSITIES: tuple[int, ...] = (2, 3, 4, 5, 6, 8)
 
 
-def _note(*, pitch: int, onset: Fraction, voice: int) -> Note:
-    return Note(pitch=pitch, onset=onset, duration=Fraction(1, 4), voice=voice, degree=1)
+def _note(*, pitch: int, onset: Fraction, voice: int, duration: Fraction = Fraction(1, 4)) -> Note:
+    return Note(pitch=pitch, onset=onset, duration=duration, voice=voice, degree=1)
 
 
 def _flat(*, bars: int = _BARS) -> list[Note]:
@@ -54,8 +54,8 @@ def _arching(*, bars: int = _BARS) -> list[Note]:
         steps = _DENSITIES[int((len(_DENSITIES) - 1) * climb)]
         for step in range(steps):
             at = bar * _BAR + Fraction(step, steps)
-            out.append(_note(pitch=top, onset=at, voice=0))
-            out.append(_note(pitch=_LOW, onset=at, voice=1))
+            out.append(_note(pitch=top, onset=at, voice=0, duration=Fraction(1, steps)))
+            out.append(_note(pitch=_LOW, onset=at, voice=1, duration=Fraction(1, steps)))
     return out
 
 
