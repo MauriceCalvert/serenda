@@ -32,6 +32,7 @@ from realizer.sweep_contour import anchor
 _PITCH_CLASSES: int = 12
 NEAR: int = 12                                  # a head lies within an octave of its part's home
 _RESOLVE_REACH: int = 4                         # ... or within a third of the dissonance it resolves (`options`)
+_CLEAR: int = 2                                 # S6oo: a walk note clears the bass by more than a whole step
 TOP: int = 0                                    # the top part's index in `ChordalRequest.parts`
 INNER: tuple[int, int] = (1, 2)                 # the two inner parts' indices: either may WALK (S6j.5, F2)
 
@@ -103,11 +104,19 @@ class ChordalRequest:
 
     def walkable(self, *, k: int, i: int, head: int) -> bool:
         """Whether inner part *i* may walk from *head* at strike *k*: every note in its range, no wrong note, and a
-        last note that can resolve (S6i.5's hard rules, the top line's)."""
+        last note that can resolve (S6i.5's hard rules, the top line's); in the arioso, every note CLEAR of the bass
+        sounding with it by more than a whole step (S6oo: Gm/1005 b25's walker ran C3 A2 B-flat2 a second over the bass,
+        Bob's BLOCKER, *"a minor second in the low register"*)."""
         notes, _price = self.walk(k=k, head=head)
         lo, hi = self.inner_ranges[i - 1]
         return (all(lo <= p <= hi for _o, _d, p in notes) and not unresolved(notes=notes, head=head, slot=self.slots[k])
-                and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k)))
+                and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k))
+                and (self.vary_from is None or self.strikes[k].onset < self.vary_from or self._clear(notes)))
+
+    def _clear(self, notes: Notes) -> bool:
+        """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with
+        it."""
+        return all(p > b + _CLEAR for o, d, p in notes for bo, bd, b in self.bass_notes if bo < o + d and o < bo + bd)
 
 
 @dataclass(frozen=True)
