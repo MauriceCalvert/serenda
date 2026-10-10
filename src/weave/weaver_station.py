@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
-from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta
+from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta, variant_feasible
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
@@ -116,7 +116,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
     it is the planned statement re-pitched, and the level substitutes are the plain complex's. Variant *k*'s
     coordinates carry ``(VARIED_TAG, k)`` so the novelty rule tells them apart and the record names the one that
     sounded (``weave_record_entry``). Of the variants that pass the complex's own counterpoint screen at that level
-    (``level_feasible``: its lines against each other, S4c remedy (a)), the ``_VARIANTS_OFFERED`` with the fewest
+    (``variant_feasible``: its lines against each other, S4c remedy (a), with no one-note repair of its own, S4ff), the ``_VARIANTS_OFFERED`` with the fewest
     WARNINGS in their first DEPLOYED statement are offered (``block_warnings``, then the rank: toccata_implement.md S4s,
     S4s.1): a variant whose own lines clash yields no seat, and costs the search nothing."""
     want: int = level_for_key(cx.key, entry.local_key)
@@ -125,7 +125,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
         assert len(variant) == len(cx.lines), (
             f"bar {entry.bar}: {len(variant)} varied lines for a {len(cx.lines)}-line complex")
         varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant)))
-        if level_feasible(varied, want):
+        if variant_feasible(varied, cx, want):
             clean.append((k, varied))
     # The screen-clean variants by the warnings their FIRST DEPLOYED statement carries (a cost, never a veto:
     # toccata_implement.md S4s, S4s.1 -- read where the station seats it, not on the certified seating), then by rank.
@@ -164,9 +164,11 @@ def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
     position -- deployed if an axis seats and certifies, else nothing (the weave refuses the subject: R1). The PLAIN
     countersubjects and each VARIED set (``EntrySpec.varied``, the subject kept plain: toccata_implement.md S4aa) are
     ranked together by the warnings of their first deployed block (``deployed_first``), the plain first on a tie; a
-    varied set sounds at the station's own level only."""
+    varied set sounds at the station's own level only. Only the ``_VARIANTS_OFFERED`` least-departing variants are
+    deployed to be ranked, as a statement offers (S4aa.1: deploying all of up to 24 on every return to the station
+    took a woven fugue from 170 s past 900 s)."""
     ranked = [(-1, cx)] + [(k, replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant))))
-                           for k, variant in enumerate(entry.varied or ())]
+                           for k, variant in enumerate((entry.varied or ())[:_VARIANTS_OFFERED])]
     yield from deployed_first(ranked, lambda k, vcx: _inversion(
         cx=vcx, entry=entry, onset=onset, used=used, last=last, tag=() if k < 0 else (VARIED_TAG, k)), len(ranked))
 
