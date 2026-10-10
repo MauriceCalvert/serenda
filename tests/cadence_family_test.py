@@ -25,7 +25,8 @@ from cadence.cadence_grammar import (
     templates_for_metre,
 )
 from cadence.cadence_renderer import render_cadence
-from cadence.cadence_select import CadenceDraw, draw_final, draw_interior
+from cadence.cadence_interior_draw import draw_interior
+from cadence.cadence_select import CadenceDraw, draw_final
 from cadence.cadence_voice_geometry import _assert_drawn_third
 from common.constants import (
     CADENCE_FINAL_FAMILY_PATH,

@@ -4,8 +4,9 @@ Status: STUDY DONE (first and second pass, 2026-10-08; fourth pass, the right ha
 the hands' chords, S2.8, 2026-10-09); R7 decided
 2026-10-09 (§5: A004 kept, halves written once). G1 (the form plan) and G3 (the keyboard texture, on the revived
 surface algebra) BUILT 2026-10-09; G3d (the hands' chords, §4) BUILT and AUDIBLE 2026-10-09 (`grip: lockstep`, the
-four delivered); G3d.2 (the left hand's chords) next; G2 next; G4 waits
-on his ear. Programme:
+four delivered); G3d.2 (the left hand's chords) CLOSED after C3 2026-10-10 (C4/C5 superseded by the phrase plan's
+P3); G2 ABSORBED by the phrase plan (`scarlatti_phrase_design.md`), whose P1 (phrases and cadences) is BUILT
+2026-10-10; G4 waits on his ear. Programme:
 `docs/Tier3_Design/dcml/dcml_programme.md` S8. The operator's words (2026-10-08): *"the idea is to create a sonata
 genre using scarlatti data"*, *"let's call the genre scarlatti"*.
 
@@ -318,8 +319,10 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    departure); a one-pitch drum bass and two alternating one-bar rhythms (3/3, the texture); minor home
    under-stated (the gait's natural-minor harmony, 1/1 minor seeds). The prediction held for the plan; the form is
    clear exactly where the harmony states its keys.
-2. **G2 -- phrase grammar.** Phrases drawn from §2.4's distribution, HC and PAC as phrase ends at their measured
-   rates; no 4+4 template. *Carried from G3 (2026-10-09):* the minor home's harmony -- the dominant on 30% of
+2. **G2 -- phrase grammar.** *ABSORBED 2026-10-10 by the phrase plan (`scarlatti_phrase_design.md`), its P1 BUILT:
+   each half closes at the experts' measured gaps, each interior close of its measured type (HC / PAC / IAC / DC) by
+   third of the half, carried (D017).* Phrases drawn from §2.4's distribution, HC and PAC as phrase ends at their
+   measured rates; no 4+4 template. *Carried from G3 (2026-10-09):* the minor home's harmony -- the dominant on 30% of
    home-minor chords (the shared walk gives 15%) and the raised ascending seventh -- so the leading tone sounds in
    about half the home bars, as in the corpus (S2.7, G3's *As built*).
 3. **G3 -- the keyboard texture**, on the surface algebra (the todo.md trigger: it revives with the first genre
@@ -598,7 +601,9 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    *As built (C3):* the four reproduce the prediction exactly (every `.note` and `.lines` byte-equal to the design's
    probe): 0 errors, warnings 2 / 9 / 4 / 7. Bob (Am/2, C/1): no BLOCKER; C/1's hand-shadowing octaves are gone; the
    price is a bass that now leaps where it stepped at Am/2 22-23 (FLAW) and C/1 bar 10 (TASTE). Delivered to
-   `d:\downloads\serenda\scarlatti_g3d2p\`. *Status:* BUILT and AUDIBLE; G3d.2b next.
+   `d:\downloads\serenda\scarlatti_g3d2p\`. *Status:* BUILT and AUDIBLE. **G3d.2 CLOSED after C3 (2026-10-10):**
+   C4/C5 (G3d.2b, the re-struck chords) superseded by the phrase plan's P3, the passage cap by its phrase boundaries;
+   G3d.2a's shape choice and G3d.2p's priced bass stay (`scarlatti_grips/build_log.md`).
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

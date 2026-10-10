@@ -85,9 +85,13 @@ def _substitute_degrees_octaves(
     # aligned to the template positions supplied by the planner).
     soprano_degrees: list[int] = list(template.soprano.degrees)
     bass_degrees: list[int] = list(template.bass.degrees)
-    if spec.cadence_type == "IAC":
+    # A DOWNBEAT ARRIVAL (templates.yaml `arrivo_*`: a bass of one degree) states its own landing -- the imperfect
+    # one its soprano's third, the deceptive one its bass's sixth -- so the substitutions below, written for a
+    # V -> I stamp, never touch it.
+    substitute: bool = len(set(bass_degrees)) > 1
+    if spec.cadence_type == "IAC" and substitute:
         soprano_degrees[-1] = 3  # imperfect: soprano closes on the mediant
-    if spec.cadence_type == "DC":
+    if spec.cadence_type == "DC" and substitute:
         bass_degrees[-1] = 6     # deceptive: bass moves 5 -> 6, not 5 -> 1
 
     sop_octaves: list[int] = list(spec.octaves[soprano_voice])
@@ -100,7 +104,7 @@ def _substitute_degrees_octaves(
         f"spec.octaves[{bass_voice}] has {len(bass_octaves)} entries for "
         f"{len(bass_degrees)} bass template notes"
     )
-    if spec.cadence_type == "DC":
+    if spec.cadence_type == "DC" and substitute:
         # 5 -> 6 is a step up in the same octave as the dominant, not a
         # leap to the planned tonic octave. Deterministic from explicit
         # data: reuse the preceding bass note's octave.

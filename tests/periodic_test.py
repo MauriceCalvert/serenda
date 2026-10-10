@@ -240,3 +240,42 @@ def check_minuet_resolves_without_imitative_knobs(dirs):
     )
     assert rb.composition_model == "periodic"
     assert rb.stretto == "none"
+
+
+def check_periodic_invariants_find_the_medial_among_phrase_closes():
+    """A measured plan's phrase closes (planner.binary_phrases, P1) sit either side of the medial: the medial is the
+    LAST close at or before the double bar, never the second-to-last stamp."""
+    cads = [_cad(4, "C"), _cad(8, "G"), _cad(12, "C"), _cad(16, "C")]
+    validate_periodic_invariants(
+        figurations=_full_coverage_figs(16, cads), cadences=cads, total_bars=16,
+        home_key="C", medial_key="G", medial_bars=(8, 8),
+    )
+
+
+def check_periodic_invariants_reject_a_phrase_close_standing_for_the_medial():
+    """MUST REJECT: with no close at the double bar, the last close before it is not the plan's medial."""
+    cads = [_cad(4, "G"), _cad(12, "C"), _cad(16, "C")]
+    with pytest.raises(ValueError, match="planned double bar"):
+        validate_periodic_invariants(
+            figurations=_full_coverage_figs(16, cads), cadences=cads, total_bars=16,
+            home_key="C", medial_key="G", medial_bars=(8, 8),
+        )
+
+
+def check_a_span_before_a_downbeat_arrival_ends_on_its_dominant():
+    """The span before an arrival (a one-degree-bass interior stamp, templates.yaml `arrivo_*`) takes the dominant
+    close; before a V-I stamp, a half arrival or no stamp it keeps the default. Must reject the default contract
+    there: the span walked V | I and the stamp re-cadenced on the weak quaver (Bob, four reads of four)."""
+    from composition_model.periodic import _arrival_close
+    from planner.harmonic_grammar import DOMINANT_CLOSE
+    fg = FigurationSpec(start_bar=1, bars=3, from_key="C", progression=(1, 5, 1))
+    arrival = CadenceSpec(bar=4, cadence_type="PAC", local_key="C", suspension=None, bars=1, octaves={},
+                          template="arrivo_salto", slot="span-end")
+    comma = CadenceSpec(bar=4, cadence_type="PAC", local_key="C", suspension=None, bars=1, octaves={},
+                        template="comma", slot="span-end")
+    half = CadenceSpec(bar=4, cadence_type="HC", local_key="C", suspension=None, bars=1, octaves={},
+                       template="arrivo_mezzo", slot="phrase-antecedent")
+    assert _arrival_close(fg=fg, cadences=[arrival], metre=(3, 8)) == DOMINANT_CLOSE
+    assert _arrival_close(fg=fg, cadences=[comma], metre=(3, 8)) is None
+    assert _arrival_close(fg=fg, cadences=[half], metre=(3, 8)) is None
+    assert _arrival_close(fg=fg, cadences=[], metre=(3, 8)) is None

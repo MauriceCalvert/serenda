@@ -59,6 +59,9 @@ exactly which tables the engine reads and why the others are deliberately not re
 - `binary_journey.py` — the key journey inside two repeated halves, read from EXPERT local keys and the repeat
   map (`tScoreChord`, `tScoreMeasure`; scarlatti_genre.md S2.6): the medial, the settle and regain fractions, and
   the table `tools/mine_binary_plan.py` writes.
+- `phrase_cadences.py` — where a binary movement CLOSES inside each half, read from the experts' cadence marks
+  (`tScoreMark`; scarlatti_phrase_design.md S2.1): each half's cadences by bar, type and key; the gap sample and the
+  interior types by third that `tools/mine_binary_phrases.py` writes (`tools/scarlatti_phrase_cadences.py` reports).
 - `keyboard_texture.py`, `keyboard_texture_table.py` — the right hand's FIGURE bar by bar (scarlatti_genre.md
   S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
   restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table

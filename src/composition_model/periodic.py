@@ -39,6 +39,8 @@ from common.constants import (
     CADENCE_INTERIOR_WEIGHTS,
     CADENCE_SLOT_DOUBLE_BAR,
     CADENCE_SLOT_FINAL,
+    CADENCE_SLOT_PHRASE_ANTECEDENT,
+    CADENCE_SLOT_SPAN_END,
     GAIT_PEAK_FRACTION_CHOICES,
     GAIT_PEAK_STEPS_CHOICES,
     GAIT_PROGRESSION_CYCLES,
@@ -56,7 +58,12 @@ from planner.figure_plan import figure_plan_for_piece
 from planner.grip_plan import grip_body_bars, trace_grip_plan
 from common.domain_figure_plan import FigurePlan
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.key_planner import dominant
+from planner.key_planner import dominant, key_at_bar
+from planner.binary_phrases import MIN_PHRASE_BARS, PhraseClose, plan_phrases
+from planner.binary_phrases_load import load_binary_phrases
+from cadence.cadence_template import bass_harmonic_rhythm, load_cadence_template
+from common.constants import CADENCE_TEMPLATES_PATH
+from planner.harmonic_grammar import DOMINANT_CLOSE
 from planner.plan_invariants import validate_periodic_invariants
 from planner.progression_planner import plan_figuration_progression
 from rng import RngSource
@@ -76,18 +83,77 @@ def _binary_cadence(
     *, bar: int, slot: str, local_key: str, arc: DramaturgicArc,
     scoring: Scoring, body_bars: int, metre: tuple[int, int], templates_path: Path,
     inversion_interval: int, cadence_rng: "RngSource", final: FinalCadenceRequest | None,
+    carried: bool = False, exclude: frozenset[str] = frozenset(), interior_type: str | None = None,
+    recent: tuple[str, ...] = (),
 ) -> CadenceSpec:
     """One of the binary dance's two structural cadences through the shared family pipeline. Its
     tension and register seat read the BODY's arc at ``bar`` (``total_bars=body_bars``: the arc is
     the body's, S4.3); the final is then appended past the body by the caller. ``final`` is the
-    model's request for the FINAL slot (drawn off its own stream, #0346) and None for the medial."""
+    model's request for the FINAL slot (drawn off its own stream, #0346) and None for the medial. ``carried`` and
+    ``exclude`` are a phrase close's (`cadence_planner.build_cadence_spec`: the running comma, a gesture not yet
+    sounded while one is fresh, else not the last), and ``interior_type`` the close it names (an imperfect or a
+    deceptive one)."""
     return cadence_planner.build_cadence_spec(
         bar=bar, slot=slot, local_key=local_key,
         tension=arc_planner.tension_at(arc=arc, bar=bar),
         arc=arc, scoring=scoring, total_bars=body_bars, metre=metre,
         templates_path=templates_path, final=final,
-        inversion_interval=inversion_interval, cadence_rng=cadence_rng,
+        inversion_interval=inversion_interval, cadence_rng=cadence_rng, carried=carried, exclude=exclude,
+        interior_type=interior_type, recent=recent,
     )
+
+
+def _phrase_closes(
+    *, brief: ResolvedBrief, key_journey: list[tuple[int, str]], medial: CadenceSpec, final: CadenceSpec,
+    body_bars: int, arc: DramaturgicArc,
+    scoring: Scoring, metre: tuple[int, int], templates_path: Path, inversion_interval: int, cadence_rng: "RngSource",
+    tracer: Tracer,
+) -> list[CadenceSpec]:
+    """The PHRASE PLAN's interior closes (scarlatti_phrase_design.md S2.1, P1): each half closes about every five
+    bars before its structural close, as Scarlatti's do. Each close is a LIGHT interior gesture in the key the journey
+    holds at its bar, of the type the plan drew -- a half close the `phrase-antecedent` slot (the dominant), a perfect,
+    imperfect or deceptive close the `span-end` slot -- drawn off the shared cadence stream after the medial, in bar
+    order. A genre that CARRIES its
+    interior cadences (`carry_interior_cadence`, D017 as ruled 2026-09-19: light means thinned, not halted) sounds each
+    authentic close as the running comma, never repeating a gesture while another is fresh; the medial, the half's
+    own close at the double bar, keeps its stamp."""
+    closes: tuple[PhraseClose, ...] = plan_phrases(
+        table=load_binary_phrases(slice_name=brief.plan_models),
+        halves=((1, medial.bar - medial.bars + 1, medial.bar), (medial.bar + 1, final.bar - final.bars + 1, final.bar)),
+        seed=brief.seed)
+    specs: list[CadenceSpec] = []
+    sounded: list[str] = []
+    for close in closes:
+        spec: CadenceSpec = _binary_cadence(
+            bar=close.bar, slot=CADENCE_SLOT_PHRASE_ANTECEDENT if close.kind == "HC" else CADENCE_SLOT_SPAN_END,
+            local_key=key_at_bar(key_journey=key_journey, bar=close.bar), arc=arc, scoring=scoring,
+            body_bars=body_bars, metre=metre, templates_path=templates_path, inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng, final=None, carried=brief.carry_interior_cadence, exclude=frozenset(sounded),
+            interior_type=close.kind if close.kind in ("IAC", "DC") else None, recent=tuple(sounded))
+        sounded.append(str(spec.template))
+        assert spec.bars < MIN_PHRASE_BARS, (
+            f"the phrase close at bar {close.bar} stamps {spec.bars} bars ({spec.template}); the phrase plan leaves "
+            f"{MIN_PHRASE_BARS - 1} bar(s) of music before a close, so an interior close must span fewer than "
+            f"{MIN_PHRASE_BARS} -- declare a one-bar interior template for this metre")
+        specs.append(spec)
+    tracer.trace_decision(
+        f"L1 Phrases: {len(specs)} interior closes "
+        + " ".join(f"{s.bar}{s.cadence_type}({s.local_key})" for s in specs))
+    return specs
+
+
+def _arrival_close(
+    *, fg: FigurationSpec, cadences: list[CadenceSpec], metre: tuple[int, int],
+) -> tuple[int, ...] | None:
+    """The terminal contract of a span that hands to a DOWNBEAT ARRIVAL (templates.yaml `arrivo_*`: an interior stamp
+    whose bass is one degree, the arrival alone): the span's last bar is the arrival's dominant, ``(5,)``, so the close
+    is V | I across the barline with the tonic -- or the deceptive vi -- on the downbeat. None (the default contract)
+    before every other stamp, and before a half arrival, which a span's tonic approaches as it approached the stamp."""
+    nxt: CadenceSpec | None = next((c for c in cadences if c.bar - c.bars + 1 == fg.start_bar + fg.bars), None)
+    if nxt is None or nxt.slot != CADENCE_SLOT_SPAN_END or nxt.retrieved is not None:
+        return None
+    template = load_cadence_template(templates_path=CADENCE_TEMPLATES_PATH, name=str(nxt.template), metre=metre)
+    return DOMINANT_CLOSE if len(bass_harmonic_rhythm(template=template)) == 1 else None
 
 
 def _medial_contract(
@@ -296,10 +362,18 @@ class PeriodicModel(CompositionModel):
         # The medial is the binary DOUBLE-BAR slot, drawn as a LIGHT interior gesture (a comma
         # marking the I->V modulation, D017); the close is the FINAL slot, drawn as the genre's
         # final_family (authentic by default).
-        cadences: list[CadenceSpec] = [_binary_cadence(
+        medial: CadenceSpec = _binary_cadence(
             bar=medial_bar, slot=medial_slot, local_key=medial_key, arc=arc,
             scoring=scoring, body_bars=body_bars, metre=metre, templates_path=templates_path,
-            inversion_interval=inversion_interval, cadence_rng=cadence_rng, final=None), *appended]
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng, final=None)
+        # A genre planning from a measured slice closes its PHRASES too (the phrase plan, P1): the interior closes of
+        # each half, drawn after the medial off the same stream. Every dance names no slice and is byte-identical.
+        interiors: list[CadenceSpec] = _phrase_closes(
+            brief=brief, key_journey=key_journey, medial=medial, final=appended[-1], body_bars=body_bars, arc=arc,
+            scoring=scoring,
+            metre=metre, templates_path=templates_path, inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng, tracer=tracer) if brief.plan_models else []
+        cadences: list[CadenceSpec] = sorted([medial, *interiors, *appended], key=lambda c: c.bar)
         for c in cadences:
             if c.slot == CADENCE_SLOT_FINAL:
                 assert c.bars in _FINAL_CADENCE_SPANS, (
@@ -309,7 +383,7 @@ class PeriodicModel(CompositionModel):
                 )
             else:
                 assert c.bars in _MEDIAL_CADENCE_SPANS and c.weight in CADENCE_INTERIOR_WEIGHTS, (
-                    f"the binary dance's medial {c.slot} close must be a LIGHT interior "
+                    f"the binary dance's medial or phrase {c.slot} close must be a LIGHT interior "
                     f"gesture (D017: weight in {sorted(CADENCE_INTERIOR_WEIGHTS)}, spanning "
                     f"{sorted(_MEDIAL_CADENCE_SPANS)} bars); got {c.bars} bars, weight "
                     f"{c.weight!r} ({c.template})"
@@ -388,6 +462,7 @@ class PeriodicModel(CompositionModel):
                 # the home mode, so its degree classes -- and every dance -- are unchanged.
                 progression=plan_figuration_progression(
                     span_bars=fg.bars, cycle=cycle, rng=content_rng, key=fg.from_key,
+                    close=_arrival_close(fg=fg, cadences=cadences, metre=brief.metre),
                 ),
                 drone_pitch=drone_pitch,
                 figure_plan=figure_plan,

@@ -156,7 +156,10 @@ def _bass_beats(
         # dodge against a parallel into a PRECEDING stamp, and the opening has none.
         if i == 0 and j == 0 and bar_start != 0:
             seam_mel = mel_now
-        elif i == n - 1 and j == len(bass_onsets) - 1:
+        elif i == n - 1 and j == len(bass_onsets) - 1 and not (bar_start == 0 and j == 0):
+            # The span-close force yields to the piece's first sonority too: a one-bar first span with one bass
+            # onset makes that beat both the opening and the close seam (the phrase plan's first close on bar 2, P1),
+            # and the structural arrival plants its root; a parallel into the stamp is a cost, never a veto.
             seam_mel = mel_bar[-1][2]
         beats.append(GaitBassBeat(
             onset=onset, duration=end - onset,

@@ -21,6 +21,7 @@ the span's seams are guarded inside the search.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
@@ -29,9 +30,24 @@ from gait.gait_bass_priced import priced_line
 from common.domain_figure_plan import FigurePlan
 from gait.gait_span import _bass_beats
 from register.skeleton import key_pos_midi
+from theory.grid_harmony import slot_at
+from theory.harmony_scale import parse_key
+
+_DOMINANT_SEMITONES: int = 7   # the dominant's root above the tonic
 
 from surface.surface_beat_bass_price import warning_units
 from surface.surface_types import RawNote, RawVoices, SurfaceFrame
+
+
+def _closes_authentically(*, grid: HarmonicGrid, last: Fraction, end: Fraction) -> bool:
+    """Whether the span's last pulse sounds its key's dominant and the bar after the span opens on a TONIC-function
+    slot in that key -- an authentic close across the barline (a downbeat arrival's)."""
+    if end >= grid.slots[-1].end:
+        return False
+    here, after = slot_at(grid=grid, onset=last), slot_at(grid=grid, onset=end)
+    tonic_pc, _mode = parse_key(here.local_key)
+    return (here.root_pc == (tonic_pc + _DOMINANT_SEMITONES) % 12  # lawcheck: L028 pitch class plus an interval, mod 12
+            and after.start == end and after.function == "T" and after.local_key == here.local_key)
 
 
 def beat_bass(
@@ -66,5 +82,16 @@ def beat_bass(
             mel_events=events, bass_base_pos=mf.bass_base[i], target_midi=pos_midi(mf.bass_base[i]),
             inst_low=lo, inst_high=hi, pos_midi=pos_midi, prefer_motion=True,
         ))
+    # The compass is the SOUNDING pitch's: each pulse knows the natural pcs its slot raises (GaitBassBeat.raised_pcs);
+    # and the keys the right hand strikes while the pulse holds, which the left hand may not hold (struck_over).
+    beats = [replace(b, raised_pcs=slot_at(grid=grid, onset=b.onset).raised_natural_pcs,
+                     struck_over=frozenset(e[2] for e in events if b.onset < e[0] < b.onset + b.duration))
+             for b in beats]
+    # A span that hands its dominant to a DOWNBEAT ARRIVAL (periodic.build_spans' dominant close; templates.yaml
+    # `arrivo_*`) closes AUTHENTICALLY across its barline: V -> I with the dominant's ROOT in the bass, by definition of
+    # the close. Its last pulse plants that root (the screen: a leading-tone bass doubled the right hand's 7 -> 1 into
+    # every arrival, beat octaves C#5/C#3 -> D5/D3).
+    if _closes_authentically(grid=grid, last=beats[-1].onset, end=(mf.start_bar - 1 + span.bars) * mf.bar_length):
+        beats[-1] = replace(beats[-1], require_root=True)
     line: list[int] = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=mf.metre))
     return {bass_voice: [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]}  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock

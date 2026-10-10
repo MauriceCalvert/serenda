@@ -111,3 +111,27 @@ def check_the_priced_line_is_never_worse_than_today_s() -> None:
         today, line = _gait_bass_line(beats=beats), priced_line(beats=beats, price=price)
         assert _total(line, price) <= _total(today, price)
         assert _total(line, price) < _total(today, price) or line == today
+
+
+def check_the_compass_is_the_spelled_pitch() -> None:
+    """MUST REJECT the natural pitch's compass (Gm/8, P1: an F at the compass top spelled F# under V, MIDI 66 over a
+    top of 65): a candidate the speller RAISES is tested at its raised pitch. ii in C at the top: F4 (65) is legal as
+    written and refused once its slot raises F."""
+    from gait.gait_bass import _gait_bass_candidates
+    beat = _span(("ii",), (77,))[0]
+    plain = [_C(p) for p in _gait_bass_candidates(beat=beat, prev_pos=None, prev_bass_midi=None)]
+    raised = [_C(p) for p in _gait_bass_candidates(beat=replace(beat, raised_pcs=frozenset({5})), prev_pos=None,
+                                                   prev_bass_midi=None)]
+    assert 65 in plain and 65 not in raised and set(raised) == set(plain) - {65}
+
+
+def check_a_rooted_beat_plants_its_root_through_the_seam() -> None:
+    """An authentic close's dominant (surface_beat_bass: the pulse before a downbeat arrival) is ROOTED: only the
+    chord's root, and the span-close seam force -- a parallel guard, a cost -- yields to it. Must reject the third
+    (the leading tone in the bass doubled the right hand's 7 -> 1, beat octaves into every arrival)."""
+    from gait.gait_bass import _gait_bass_candidates
+    beat = replace(_span(("V",), (74,))[0], seam_mel_midi=74)   # D5 over G: the root is a fifth below, a perfect
+    free = {_C(p) % 12 for p in _gait_bass_candidates(beat=beat, prev_pos=None, prev_bass_midi=None)}
+    rooted = {_C(p) % 12 for p in _gait_bass_candidates(beat=replace(beat, require_root=True), prev_pos=None,
+                                                        prev_bass_midi=None)}
+    assert 7 not in free and rooted == {7}

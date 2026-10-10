@@ -1,0 +1,215 @@
+# The scarlatti PHRASE PLAN -- phrases, material, texture and line decided per phrase
+
+2026-10-10. Status: **P1 BUILT and AUDIBLE (2026-10-10, S8); P2-P4 designed.** The operator approved the scope and
+the order P1 -> P2 -> P3 -> P4 and asked for the interior-cadence probe first (S5 risk 1: no wall). S2.2's numbers are
+RE-MEASURED (S5 risk 4, `tools/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
+(`scarlatti_grips/studies/W4-01..W4-03`), the scarlatti genre's G1-G3d.2 design (`scarlatti_genre.md` S4), and the
+code it names. Replaces the grip planner's stay/enter walk (G3d) and the figure plan's per-bar chain (G3); absorbs
+G2 (phrase grammar), which was never built.
+
+## 0. Verdict
+
+The operator: *"it's unclear why chords are struck where they are, seems random."* The W4 studies show why, and the
+cause is larger than the chords. **Scarlatti decides texture per PHRASE and per unit of MATERIAL; our generator has
+neither unit.**
+
+| | Scarlatti (69 sonatas) | ours (16 seeds, G3d.2p) |
+|---|---|---|
+| cadences per piece | 11.7 (one per ~7 bars); phrases median 5 bars [4, 7] | **2** (the double bar and the final): spans of 6-28 bars |
+| material | 37% of phrases return an earlier phrase's material (14% the previous, 24% one further back), rising through the piece: new 83% / 59% / 39% by third (S5 risk 4's committed re-measure; the scratch 88% is refuted) | one head per piece; a per-bar STATE / RESTATE / FREE chain |
+| chords | follow the material (a chorded earlier occurrence over two bars back: 51.5% vs 4.8%); a returning phrase keeps its source's chording 81-83%; start only at accents; never where nothing is accented | a per-hand stay / enter walk that reads only the bar's rhythm |
+| line | phrases peak early (56% in the first third) and fall to the cadence; leaps 24% of steps, arpeggiating chord tones on dominants | an arch peaking mid-span (climax at 0.50); leaps 15% (FREE bars walk stepwise) |
+
+So the design is a **phrase plan**: a new planner layer that segments the piece into phrases with cadences, gives
+each phrase its material (new, or a return of an earlier phrase), and decides each phrase's texture and line shape
+from that -- the four things the studies found decided at phrase level. Every number below is measured (W4), none
+authored; the few still to mine are named in S6.
+
+## 1. What we have (the code the design changes)
+
+- **Form:** `composition_model/periodic.py` lays a binary spine (G1: `planner/binary_plan.py`) with TWO cadence stamps
+  (the double bar, the final); each half is ONE figuration span (`FigurationSpec`), 6-28 bars. There is no interior
+  cadence and no phrase.
+- **Material:** one head per piece (the subject's Kopfmotiv, `L1 Head`); the figure plan (`planner/figure_plan.py`)
+  draws each bar STATE / RESTATE / FREE from the mined bar-pair chain -- the bar is the unit, never the phrase.
+- **Line:** `melody_fill.fill_line` (the `sequence_head` deployment) aims each bar at the gait's ARCH anchors
+  (`_melodic_anchors`: the chord tone near the seated root plus the arch offset -- a mid-span peak); FREE bars walk
+  stepwise to the next goal (`_walk_melody_pitches`).
+- **Chords:** `planner/grip_plan.py` walks each hand's chain (stay / enter, one sonata's row, capped by G3d.2a); the
+  surface (`surface_grip*`) chooses the pitches -- that half is sound and is KEPT.
+- **Bass:** `beat_bass`, the priced line (G3d.2p) -- kept.
+
+## 2. The phrase plan (new: `planner/phrase_plan.py`, drawn once per piece, A005)
+
+### 2.1 Phrases and their cadences (G2)
+
+Each half is divided into phrases of measured lengths (the experts' phrase marks: median 5 bars [P25 4, P75 7], 1-4
+bars 40%, 5-8 bars 43%, 9-16 bars 15%, 17+ 2%), each closing on a cadence of a type drawn at its measured rate for its
+position (HC / PAC / IAC / deceptive / evaded, by position in the half and key area -- to mine, S6). The two existing
+stamps stay (the double bar, the final); the interior closes are LIGHT cadences in the span's own key (periodic's
+`phrase-antecedent` half close already exists; an interior PAC / IAC slot is the cadence planner's question, S5 risk
+1). A phrase is then the planner's unit for everything below; the figuration span becomes the run of bars between two
+cadences (several per half, as Scarlatti's).
+
+### 2.2 Material per phrase
+
+Each phrase is NEW or a RETURN, drawn at the measured rate for its position in the piece (re-measured, S5 risk 4,
+at a 0.4 similarity threshold whose shuffled control finds 0-1%: first third new 83%, returns of the previous phrase
+12%, of an earlier one 5%; middle third 59 / 16 / 25%; last third 39 / 13 / 48%), with the binary RHYME a structural
+return: 51% of the phrases in the second half's last third return a first-half phrase. A return keeps its source's
+length 69% of the time, sounds in another local key 49%, at the same degree 50% (an octave away 26%), and matches a
+median 77% of its source's points (P10 33%, P90 100%).
+
+- A NEW phrase draws its own HEAD (several per piece, as Scarlatti's sonatas have -- G3's "one head per piece" gap)
+  and its own figure cells (the mined right-hand bar rhythms) -- its MATERIAL.
+- A RETURN copies its source's material: the head, the figure cells, the RESTATE / STATE pattern of its bars, its
+  texture (2.3) and its line contour (2.4), transposed to its key (a diatonic shift in the local key: the W4 points
+  measured restatements this way). The fuzziness Scarlatti allows (60-100% of points kept) is a measured variation
+  rate (S6), not exact copying.
+- Within a phrase, the existing bar chain (STATE / RESTATE / FREE) still draws the bar-to-bar figure -- but only for a
+  NEW phrase; a return reuses its source's bars (the scorecard: ours vary figures 6.4 per ten bars, Scarlatti 4.5 --
+  he restates).
+
+### 2.3 Texture per phrase (replaces the grip walk)
+
+The decision moves from the bar to the phrase, in three layers, each a W4 finding:
+
+1. **Material:** a RETURN takes its source's chording (a chorded source -> chorded 88%, a plain one -> 31%), restated
+   onset for onset on the aligned bars (W4 Part A: distant aligned onsets 51.5% vs 4.8%).
+2. **Accent:** a NEW phrase draws, per hand, whether it chords (69% of new phrases chord somewhere; per hand to mine),
+   and WHERE its chording starts: at its first downbeat after the previous phrase's cadence (the left hand's
+   repeated-chord accompaniment, W4-02's reading), or at the cadential approach (the cadential 6/4 and V7, a
+   suspension) -- weighted by the W4 scorecard's held-out model (P(chord | context), calibrated; the table mined
+   from `scarlatti_chord_predict.py`'s fitted coefficients, S6).
+3. **Persistence and exclusion:** once begun, chords continue along the pulse to the phrase's end or to a leap or a
+   run of 16ths; and a chord is NEVER placed on an excluded onset (no harmony change with stepwise or passing motion,
+   off the beat grid, the other hand holding while this one runs short values, a bar of seven or more onsets) -- a
+   construction rule of the grip plan, like G3d's member rule: the plan never offers those onsets.
+
+The grip SURFACE (candidates, targets, the joint search, the contract) is unchanged: it receives a different plan.
+G3d.2a's role-and-legal target, its cap and its class chain stay; the cap becomes the phrase boundary.
+
+### 2.4 The line per phrase (replaces the arch)
+
+- **Contour:** each phrase's goals follow a measured CONTOUR instead of the gait's arch: the peak at a drawn position
+  (phrase peak position: median 0.26 [0.06, 0.61]; 56% in the first third), about three bars before the cadence, then
+  falling to the cadence's departure (which G3 already aims the span's last bar at); the range drawn by phrase length
+  (15 / 17 / 19 / 23 semitones for 1-4 / 5-8 / 9-16 / 17+ bars). A RETURN keeps its source's contour, transposed.
+- **Leaps:** a FREE bar no longer walks stepwise everywhere: on dominant and applied-dominant harmony, with the line
+  on a chord tone, it ARPEGGIATES (leaps between chord tones, continuing the leap down after a leap), at the measured
+  rate (W4-03: held-out 54-74% where the base is 22-24%); a non-chord tone is reached by step (a leap onto one: 0-13%).
+  Target: Scarlatti's 24% leaps per step (ours 15%).
+
+## 3. A005, L017, contracts
+
+- Every new random choice is the planner's (phrase lengths, cadence types, new / return and its source, heads, the
+  texture draws, contour peaks, arpeggiation draws) on salts of their own; the surface reads the plan and draws
+  nothing.
+- One authority per fact: the phrase is `phrase_plan`'s; the material identity (which phrase a return restates) is
+  the plan's, read by the figure plan, the grip plan and the line; the exclusion predicates are written once (a
+  `common/` module the miner and the planner share, as `grip_classes` is).
+- Every gait genre and every other periodic genre is byte-identical: the phrase plan is drawn only when the genre names
+  it (`plan_models:`), as G1's binary plan.
+
+## 4. Stages (each audible, each with its written prediction, the W4-03 scorecard as part of its gate, Bob, and a
+16-seed sweep -- finding #528)
+
+| Stage | What | The scorecard must move | Bob listens for |
+|---|---|---|---|
+| **P1** phrases and cadences (G2) | 2.1 | cadences 2 -> ~12 per piece; phrase lengths median 5 | phrases he can hear end; no "stalled middle" |
+| **P2** material | 2.2 | figures per ten bars 6.4 -> ~4.5; literal returns appear; the rhyme | returns he recognises; less "wallpaper" |
+| **P3** texture per phrase | 2.3 (grip walk replaced) | chord placement held-out log-loss under the W4 model; zero chords on excluded onsets; RH chord share toward 12% | chords that "belong"; no random-sounding chord |
+| **P4** line contour and leaps | 2.4 | leaps 15% -> ~24%; climax 0.50 -> ~0.26; range 28 -> ~32 | the "caged treble" gone; phrases that fall to their cadences |
+
+P1 first: everything else needs phrases. G3d.2's paused C4 / C5 (re-struck chords) fold into P3 (the re-strike is a
+texture decision inside a chorded phrase, at the row's measured rate).
+
+## 5. Risks and walls
+
+1. **Interior cadences -- PROBED 2026-10-10: NO WALL.** An in-process patch of `periodic.plan_spine`
+   (`output/build_scratch/p1_probe_one.py`) stamped a light close every 6 bars of each half (alternating
+   phrase-antecedent HC and span-end PAC, each in the journey's key at its bar) on C/1, G/2, Am/2, Dm/4, Em/7, D/11,
+   Gm/8, Am/13: 7 of 8 composed with 0 ERRORs (6-9 interior closes each), warnings no worse than the tree's but for
+   one new kind, `unrooted_arrival` at every half close. Gm/8 refused (LH MIDI 66 over a compass top of 65). Both
+   were DEFECTS the probe surfaced, fixed at source (S8): the half close's grid planned a lone V over a stamp whose
+   bass opens on the tonic; `beat_bass` tested the compass on the unspelled pitch (F 65, sounded F# 66). With both
+   fixed, all 8 composed clean.
+2. **Several heads.** The subject source composes one subject per piece on demand; several heads need either several
+   subjects or heads derived from one (Scarlatti's new phrases are often new figures, not new subjects). P2 measures
+   which.
+3. **Fuzzy returns.** A return copies 60-100% of its source's points; the variation rate and kind (which notes change)
+   are to mine; copying exactly would over-restate (the checker's `literal_repeat` binds three identical bars).
+4. **The phrase-material numbers -- RE-MEASURED 2026-10-10** (`src/analysis/phrase_returns.py`,
+   `tools/scarlatti_phrase_returns.py`; 994 expert phrases, 69 sonatas; a shuffled-levels control finds 0-1% returns
+   at every threshold). The scratch figures were wrong: 37% of phrases return (not 88%), and new material spans the
+   whole piece, thinning toward the end (83 / 59 / 39% new by third), S0 and S2.2 corrected. S2.3's
+   texture-by-material numbers came from the same scratch pass and are re-measured with P3.
+5. **#528** (2 of 16 seeds refuse, 3 carry checker ERRORs, all on master): every stage gates on 16 seeds, so #528's
+   causes are met early; its register and bass ERROR causes may need fixing before P1's gate can pass.
+
+## 6. Still to mine (each a committed tool, verified)
+
+- Cadence type by phrase position and key area (tCadence x tScoreMark), and phrase lengths by half.
+- The material plan: new / previous / earlier by position (S0, re-measured), the rhyme's share, the return's
+  transposition (diatonic shift) and its variation rate (points kept).
+- Texture per phrase per hand: P(chorded | new), P(chorded | return, source chorded / plain), where the chording
+  starts inside a new phrase.
+- The W4 chord model as a table (feature weights by population) for P3's placement weights.
+- Leap rates by harmony (dominant / applied / other), line role and previous step, for P4.
+- Phrase contour: peak position and range by length (S2.4, committed from `scarlatti_line_shape.py`).
+
+## 7. Decisions for the operator
+
+1. **Scope and order:** this design absorbs G2 and replaces both the figure chain and the grip walk -- a larger change
+   than G3d.2 was. Agree to the order P1 -> P2 -> P3 -> P4, P1 first?
+2. **P1's probe first:** probe the cadence planner for interior light closes (S5 risk 1) before designing P1 in detail?
+3. **G3d.2 C4 / C5** fold into P3 (no separate build)?
+
+## 8. P1 as built (2026-10-10)
+
+**The plan** (`planner/binary_phrases.py`, `binary_phrases_load.py`; the table `data/mined/scarlatti_binary/
+binary_phrases.yaml`, mined by `tools/mine_binary_phrases.py` through `analysis/phrase_cadences.py`, reported by
+`tools/scarlatti_phrase_cadences.py`). Measured from the experts' 809 cadence marks over 136 halves: cadences per half
+median 5 [4, 8], one per 7 bars [4.4, 9.5]; the gap between successive closes median 5 bars [3, 8]; interior closes
+HC 36% / PAC 34% / IAC 22% / DC 5% / EC 3%, by third of the half HC-heavy in the middle (54%) and PAC-heavy in the last
+(53%). Each half's interior closes are drawn at the measured gaps -- the structural close is the half's last gap, so
+the last phrase follows the same distribution -- each of its third's measured type (the evaded close, 3%, has no
+gesture). `periodic.plan_spine` stamps them after the medial on the shared cadence stream (A005); the binary
+invariant finds the medial by bar, not by position.
+
+**The gesture** (`data/cadences/templates.yaml` `arrivo_*`, `cadence/cadence_interior_draw.py`): D017 permits interior
+closes where idiomatic -- Scarlatti closes 11.7 times a sonata -- and requires them LIGHT, thinned not halted (#0490):
+the scarlatti genre carries them (`carry_interior_cadence: true`). In 3/8 a carried close is a DOWNBEAT ARRIVAL: its
+bass one degree (the tonic; the sixth of a deceptive close; the dominant of a half close), rooted on the downbeat and
+held two quavers, the soprano landing on a tone of that chord and moving once within it, both hands releasing on the
+last quaver; its approach is the span's last bar, which closes on the dominant (`periodic._arrival_close`), its bass
+the dominant's root (`surface_beat_bass`: an authentic close's definition) and its last melody note a step from the
+arrival (`melody_fill._clausula`). The grid plans the arrival's one harmony; the members are drawn without repeating
+one while another is fresh, and once spent, never the most recent. The double bar keeps its comma; the final its
+family.
+
+**Defects surfaced and fixed on the way** (each with a falsifiable test): the half close's grid (I -> V, every metre);
+`beat_bass`'s compass on the spelled pitch; a bass may not hold a key the right hand strikes (Bob's BLOCKER, Am/5 bar
+47: unplayable by one player); D006's palindrome guard reads a line of five notes or more over two bars or more (a
+neighbour or a turn is a figure: the short spans sang C B C); a run's next chord tone is searched by step from the
+note, not in a window fixed on the bar's root (F/12: `min()` of nothing); the opening's rooted bass wins over the
+span-close seam force on a one-bar first span.
+
+**The screen** (18 pieces: the four and seeds 1-16, `output/p1/screen5/`): 17 compose. The only ERRORs are #528's
+(D/3 bar 6, F/4 bar 65, both identical before P1); F/12 refuses with #528's lead register (MIDI 93). Cadences per piece
+median 11 [7, 15] (Scarlatti 11.7), the gap between closes median 4 bars [3, 6] (his 5 [3, 8]). Warnings are no worse
+than before P1 (`unrooted_arrival` 1 -> 0, `parallel_perfect` 0).
+
+**Bob** (three rounds, blind, BLOCKER / FLAW / TASTE). Round 1 (C/1, Am/5, Dm/14): one BLOCKER (Am/5 bar 47, fixed:
+the held key above) and two FLAW causes on every read -- the closes all one gesture and final-sounding, the half
+close a bare fifth -- fixed by the measured types and the leading-tone half arrival. Round 2 (the four): no BLOCKER;
+one cause on all four -- every close landed its tonic on the second quaver after a dominant downbeat (the span had
+already walked V | I), "no close both on the downbeat and in root position" -- fixed by the downbeat arrival. Round 3
+(the four, final): no BLOCKER. **What remains, recorded (FLAW, the operator's ear to rule):** the closes still read as
+too many and too alike -- "both hands silent on beat 3 ... ten times; the piece keeps stopping" (G/2), "the same
+closing formula over and over" (Dm/4) -- now on the release and the count, not the landing. Its causes, for a P1b if
+his ear agrees: the arrivals all RELEASE (Scarlatti often elides: the next phrase starts on the arrival's own bar);
+the two-bar gaps (14% of the corpus's) put two arrivals three bars apart; and the material between them is one
+figure plan for the whole piece -- P2's subject. Also unchanged by P1 and named by Bob: a binary plan drawing the
+`half` medial never leaves home (Dm/4, Am/5: G1's plan), the left hand never leads, thin final cadences.
+

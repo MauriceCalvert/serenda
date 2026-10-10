@@ -1,5 +1,10 @@
 # G3d.2 -- the left hand's chord texture: triads by bass role, passage length, restruck chords
 
+**CLOSED after C3 (2026-10-10, the operator agreeing):** C0-C3 are built (G3d.2a's triads by bass role and class
+chain, G3d.2p's priced bass -- both stay). C4/C5 (re-struck chords) are SUPERSEDED by the phrase plan's P3
+(`../scarlatti_phrase_design.md` S2.3), and G3d.2a's passage cap by its phrase boundaries; `build_log.md` § *G3d.2
+CLOSED after C3*.
+
 2026-10-10. The design of `design.md` B10 and ORCHESTRATOR RULING R-c (G3d's three measured LH shortfalls), in the
 house style of `design.md`. Base: master `76f3cda96` (G3d complete, `grip: lockstep`), worktree
 `serenda-wt\scarlatti-g3d2`, branch `s/scarlatti-g3d2`. Nothing in `src/`, `data/` or `tests/` was changed.

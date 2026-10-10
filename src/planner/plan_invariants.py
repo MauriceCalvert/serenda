@@ -191,7 +191,10 @@ def validate_periodic_invariants(
     at the planned bar, and a final PAC back in the tonic. A dance's medial
     tonicises the dominant within a bar of the midpoint; a measured binary
     plan (planner.binary_plan) names its own key -- V, v, bIII, or home for
-    a half close -- and its own double bar (*medial_bars*, inclusive)."""
+    a half close -- and its own double bar (*medial_bars*, inclusive). The medial
+    is the LAST close at or before the double bar: a measured plan's phrase
+    closes (planner.phrase_plan) precede it in the first half and follow it in
+    the second, so it is found by bar, never by position from the end."""
     validate_figuration_invariants(
         figurations=figurations, cadences=cadences, total_bars=total_bars,
     )
@@ -201,8 +204,14 @@ def validate_periodic_invariants(
             "periodic binary form needs a medial and a final cadence "
             f"(got {len(by_bar)})"
         )
-    medial: CadenceSpec = by_bar[-2]
     final: CadenceSpec = by_bar[-1]
+    before: list[CadenceSpec] = [c for c in by_bar[:-1] if c.bar <= medial_bars[1]]
+    if not before:
+        raise ValueError(
+            f"periodic binary form has no medial cadence at or before its planned "
+            f"double bar {medial_bars}: the halves are not the plan's"
+        )
+    medial: CadenceSpec = before[-1]
     if final.local_key != home_key:
         raise ValueError(
             f"periodic final cadence must close in the tonic {home_key!r}, "

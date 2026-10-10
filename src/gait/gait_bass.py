@@ -46,8 +46,9 @@ class GaitBassBeat:
     the first beat's search target when no previous bass sounds;
     *inst_low*/*inst_high* the bass instrument's sounding compass.
     *seam_mel_midi* names the melody pitch sounding at a span seam against this
-    held bass (None off the seam), and *require_root* marks the piece's FIRST
-    sonority (finding 0315)."""
+    held bass (None off the seam), and *require_root* marks a ROOTED beat: the
+    piece's FIRST sonority (finding 0315), or the dominant a moving bass hands to a
+    downbeat arrival (`surface.surface_beat_bass`); a rooted beat skips the seam force."""
 
     onset: Fraction
     duration: Fraction
@@ -65,6 +66,16 @@ class GaitBassBeat:
     # light bass, which ranks the root first on every beat -- leaves every gait span byte-identical.
     prefer_motion: bool = False
     downbeat: bool = True
+    # The natural pcs the speller RAISES at this onset (its grid slot's `raised_natural_pcs`; the moving bass sets it):
+    # a chord-tone candidate is pos_midi's NATURAL pitch, and pass 1 of `theory.grid_harmony_spelling.spell_line`
+    # sounds it a semitone higher (the leading tone under V of a minor key), so the compass is tested on that pitch.
+    # Empty -- the gait's light bass -- leaves every gait span byte-identical.
+    raised_pcs: frozenset[int] = frozenset()
+    # The lead pitches STRUCK while this bass sounds (after its onset, before its end; the moving bass sets it). One
+    # player cannot strike a key the other hand holds (Bob's BLOCKER, the phrase plan's screen, Am/5 bar 47: the right
+    # hand ran down onto the left hand's held D4), so a bass holding one of them is unplayable -- refused, never priced.
+    # Empty -- the gait's light bass -- leaves every gait span byte-identical.
+    struck_over: frozenset[int] = frozenset()
 
 
 def _gait_bass_candidates(
@@ -122,12 +133,15 @@ def _gait_bass_candidates(
         for oc in range(-3, 3):
             pos: int = beat.bass_base_pos + o + 7 * oc
             m: int = beat.pos_midi(pos)
-            if m < beat.inst_low or m > beat.inst_high or m >= beat.mel_midi:
+            sounds: int = m + 1 if m % 12 in beat.raised_pcs else m  # lawcheck: L028 pitch class of a MIDI pitch
+            if sounds < beat.inst_low or sounds > beat.inst_high or m >= beat.mel_midi or m in beat.struck_over:
                 continue
             iv: int = (beat.mel_midi - m) % 12
             if iv not in _CONSONANT_ABOVE_BASS and not (beat.prefer_motion and not beat.downbeat):
                 continue
-            if beat.seam_mel_midi is not None:
+            if beat.seam_mel_midi is not None and not beat.require_root:
+                # (A ROOTED beat -- the piece's first sonority, an authentic close's dominant -- plants its root
+                # whatever the seam pitch: the seam force guards a parallel, a cost; the root is the close.)
                 # Imperfect AND consonant under the pitch sounding at the seam,
                 # so the seam vertical cannot be one end of a parallel perfect.
                 if m >= beat.seam_mel_midi:
@@ -172,10 +186,10 @@ def _dead_line_message(*, beats: list[GaitBassBeat], k: int, prevs: set[int | No
     symptom (finding 0362)."""
     beat: GaitBassBeat = beats[k]
     if beat.require_root:
-        return (f"no root-position bass fits below the opening melody {beat.mel_midi} in "
-                f"[{beat.inst_low}, {beat.inst_high}] -- the piece's first sonority must plant the "
-                "root (rooted-arrival, finding 0315); widen the register or revisit the opening "
-                "melody (L021, fallback is a sin)")
+        return (f"no root-position bass fits below the melody {beat.mel_midi} at onset {beat.onset} in "
+                f"[{beat.inst_low}, {beat.inst_high}] -- a ROOTED beat (the piece's first sonority, finding 0315; "
+                "an authentic close's dominant, surface.surface_beat_bass) must plant the root; widen the "
+                "register or revisit the melody (L021, fallback is a sin)")
     after: list[int] = sorted(beats[k - 1].pos_midi(p) for p in prevs if p is not None)
     seam: str = (f", imperfect under the seam pitch {beat.seam_mel_midi}"
                  if beat.seam_mel_midi is not None else "")

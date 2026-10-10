@@ -356,6 +356,80 @@ comma_puntata:
       degrees: [5, 1]
       durations: ["1/2", "3/4"]
 
+# The DOWNBEAT ARRIVALS: the carried interior closes of 3/8 (cadence_interior_draw's families; the scarlatti phrase plan, P1).
+# In a one-beat bar the stamp's V-on-the-downbeat, I-on-the-second-quaver is a metrically inverted close, and after a
+# span that had already walked V | I it re-cadenced on the weak quaver and went silent (blind Bob, four pieces of four:
+# "every close the same beat-2-then-silence rhythm"; "no close is both on the downbeat and in root position"). So in
+# 3/8 a close is the ARRIVAL alone: its bass ONE degree -- the tonic, the submediant of a deceptive close, the
+# dominant of a half close -- struck on the downbeat in root position and held for two quavers, the soprano landing on
+# a chord tone and moving once within the chord, both hands releasing on the last quaver. The approach (the dominant,
+# or for a half close what precedes it) is the span's last bar (`periodic.build_spans`; the grid plans the arrival's
+# one harmony, `harmonic_planner_cadence`). Every soprano note is a tone of the arrival's chord, so nothing is left
+# unresolved by the release. Interior only: neither weight it is drawn at suspends (weight.yaml).
+arrivo_salto:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [1, 3]
+      durations: ["1/8", "1/8"]
+    bass:
+      degrees: [1]
+      durations: ["1/4"]
+
+arrivo_tenuto:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [1]
+      durations: ["1/4"]
+    bass:
+      degrees: [1]
+      durations: ["1/4"]
+
+# The imperfect arrival: the soprano lands on the third and rises to the fifth -- it rests, it does not end.
+arrivo_terza:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [3, 5]
+      durations: ["1/8", "1/8"]
+    bass:
+      degrees: [1]
+      durations: ["1/4"]
+
+# The deceptive arrival: the span's dominant goes to vi, its root in the bass, the soprano's 1 its third.
+arrivo_inganno:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [1, 3]
+      durations: ["1/8", "1/8"]
+    bass:
+      degrees: [6]
+      durations: ["1/4"]
+
+# The half arrivals: the dominant on the downbeat, its leading tone sounding (the stamp's 2 over 5 was "a hollow
+# dominant", Bob three pieces of three).
+arrivo_mezzo:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [7, 2]
+      durations: ["1/8", "1/8"]
+    bass:
+      degrees: [5]
+      durations: ["1/4"]
+
+arrivo_mezzo_tenuto:
+  "3/8":
+    bars: 1
+    soprano:
+      degrees: [7]
+      durations: ["1/4"]
+    bass:
+      degrees: [5]
+      durations: ["1/4"]
+
 cadenza_grande:
   # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL
   # flourish wired as a third final clausula (cadence_notes.md P3). The bass

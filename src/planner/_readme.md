@@ -194,6 +194,11 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   home), the double bar, where the first half settles in the medial key and where the second regains home, each
   from the measured sample truncated to what the form admits. `periodic.plan_spine` reads it when a genre names
   its table as `plan_models:`, and its invariant re-derives the same pure plan.
+- `binary_phrases.py`, `binary_phrases_load.py` — the phrase plan's P1 (scarlatti_phrase_design.md S2.1): the loader
+  validates `data/mined/<slice>/binary_phrases.yaml`; the draw places each half's INTERIOR closes at the experts'
+  measured gaps (the structural close is the half's last gap) and gives each its measured type (HC / PAC / IAC / DC)
+  by third of the half. `periodic.plan_spine` stamps them as light (carried) interior cadences when a genre names
+  `plan_models:`. Not `phrase_plan.py` (the harmonic-grammar campaign's grid-only phrase closes).
 - `grip_plan.py`, `grip_plan_load.py` — the GRIP plan (G3d, docs/Tier3_Design/scarlatti_grips/design.md S6.3-S6.4):
   the loader validates `data/mined/<slice>/grip_plan.yaml` (exact keys, anonymous consistent rows, coverage of the
   figure plan's cells; the lower hand's G3d.2 keys, `LOWER_TEXTURE_KEYS`, named in its key set and not read here); the draw, per hand on salts 923/929, takes one measured sonata's row, walks the chain of

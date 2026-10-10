@@ -243,3 +243,15 @@ def check_a_minor_retrieved_final_ending_on_its_major_third_plans_a_picardy_toni
     assert [p.picardy_third for p in picardy] == [False, True]
     assert [p.picardy_third for p in minor] == [False, False]
 
+
+@pytest.mark.parametrize("metre", [(3, 4), (4, 4), (3, 8), (6, 8), (6, 4), (3, 2)])
+def check_the_half_close_plans_the_tonic_its_stamp_opens_on(metre: tuple[int, int]) -> None:
+    """MUST REJECT the lone V (the P1 probe, 2026-10-10): every metre's half_cadence sounds bass 1 -> 5 under
+    soprano 3 -> 2, and a single V slot owning the bar labelled that tonic onset a dominant -- `unrooted_arrival` at
+    every half close. The grid plans I where the stamp opens and V where its bass reaches 5."""
+    spec = CadenceSpec(bar=1, cadence_type="HC", local_key="C", suspension=None, bars=1, octaves={},
+                       template="half_cadence")
+    protos: list[Proto] = _cadence_bar_protos(bar=1, cadence=spec, metre=metre)
+    template: CadenceTemplate = _template("half_cadence", metre)
+    assert [p.root_degree for p in protos] == [1, 5]
+    assert protos[1].start == bass_harmonic_rhythm(template=template)[1]

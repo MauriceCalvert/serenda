@@ -35,6 +35,7 @@ from theory.metre import is_pulse_onset, is_strong_beat_onset
 _ANCHOR_REACH: int = 9
 # A triad's members as diatonic steps above its root: root, third, fifth.
 _TRIAD_STEPS: frozenset[int] = frozenset({0, 2, 4})
+_TRIAD_OFFSETS: tuple[int, ...] = (0, 2, 4)   # the triad's tones above its root, in scale steps
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,46 @@ def _stated_head(
     return _treated(positions=positions, onsets=onsets, base_pos=base_pos, pos_midi=pos_midi, metre=frame.metre)
 
 
+def _clausula(*, base_pos: int, departure: int | None, near: int, pos_midi, frame: MelodyFrame) -> int | None:
+    """The CLAUSULA note the span's last bar ends on: the chord tone a step (one or two semitones) from the cadence's
+    first lead pitch, nearest *near*, in the compass -- the upper voice of a close reaches it by step (7 or 2 into 1
+    over the dominant; the screen of the phrase plan, P1: a held 5 over the planted root leapt to 1 in octaves with the
+    bass). None with no departure, or no chord tone a step from it (the bar is not the close's approach)."""
+    if departure is None:
+        return None
+    steps: list[int] = [base_pos + o + 7 * oc for o in _TRIAD_OFFSETS for oc in (-2, -1, 0, 1, 2)
+                        if 1 <= abs(pos_midi(base_pos + o + 7 * oc) - departure) <= 2
+                        and frame.mel_low <= pos_midi(base_pos + o + 7 * oc) <= frame.mel_high]
+    return min(steps, key=lambda p: (abs(pos_midi(p) - near), p)) if steps else None
+
+
+def _landing(*, onsets: list[Fraction], anchor: int, toward: int, base: int, pos_midi, frame: MelodyFrame,
+             clausula: int | None) -> list[int]:
+    """The span's last bar: the walk from its anchor toward the cadence (`_walk_melody_pitches`), ending on the
+    CLAUSULA where one exists -- the walk then aims at it and the bar's last note is it (a one-note bar is it)."""
+    if clausula is None:
+        return _walk_melody_pitches(
+            onsets=onsets, is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets], anchor_pos=anchor,
+            next_anchor_midi=toward, chord_base_pos=base, inst_low=frame.mel_low, inst_high=frame.mel_high,
+            pos_midi=pos_midi)
+    if len(onsets) == 1:
+        return [clausula]
+    head: list[int] = _walk_melody_pitches(
+        onsets=onsets[:-1], is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets[:-1]],
+        anchor_pos=anchor, next_anchor_midi=pos_midi(clausula), chord_base_pos=base, inst_low=frame.mel_low,
+        inst_high=frame.mel_high, pos_midi=pos_midi)
+    return [*head, clausula]
+
+
+def _chord_tones_near(*, base_pos: int, near: int) -> list[int]:
+    """The chord's tones (the triad steps over *base_pos*) within a seventh either side of *near*, by diatonic step
+    from it: so the chord tone next to any note exists in both directions wherever the line has climbed or fallen. A
+    set fixed on the bar's ROOT, two octaves either way, ran out under a line further from it (F/12, P1: a run with
+    nothing left to step to). A tie in sounding distance takes the lower tone (`_treated`, `_run_step`)."""
+    return [near + d for d in range(-7, 8)
+            if (near + d - base_pos) % 7 in _TRIAD_STEPS]  # lawcheck: L028 diatonic-degree wrap (position -> chord step), an identity not a clock
+
+
 def _treated(*, positions: list[int], onsets: list[Fraction], base_pos: int, pos_midi, metre: tuple[int, int],
              ) -> list[int]:
     """A figure's PULSE notes treated: where the left hand strikes or holds, a note is a chord tone or continues by
@@ -135,9 +176,9 @@ def _treated(*, positions: list[int], onsets: list[Fraction], base_pos: int, pos
         if (p - base_pos) % 7 in _TRIAD_STEPS or stepped_on:  # lawcheck: L028 diatonic-degree wrap (position -> chord step), an identity not a clock
             continue
         direction: int = (p > out[k - 1]) - (p < out[k - 1]) or 1
-        tones: set[int] = {base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-2, -1, 0, 1, 2)}
+        tones: list[int] = _chord_tones_near(base_pos=base_pos, near=p)
         out[k] = min((c for c in tones if (c - out[k - 1]) * direction > 0),
-                     key=lambda c: abs(pos_midi(c) - pos_midi(p)))
+                     key=lambda c: (abs(pos_midi(c) - pos_midi(p)), c))
     return out
 
 
@@ -145,8 +186,8 @@ def _run_step(*, prev: int, direction: int, accent: bool, base_pos: int, pos_mid
     """One note of a run: on a pulse the next chord tone beyond *prev* in *direction*, else a step."""
     if not accent:
         return prev + direction
-    tones: set[int] = {base_pos + o + 7 * oc for o in _CHORD_OFFSETS for oc in (-2, -1, 0, 1, 2)}
-    return min((p for p in tones if (p - prev) * direction > 0), key=lambda p: abs(pos_midi(p) - pos_midi(prev)))
+    tones: list[int] = _chord_tones_near(base_pos=base_pos, near=prev)
+    return min((p for p in tones if (p - prev) * direction > 0), key=lambda p: (abs(pos_midi(p) - pos_midi(prev)), p))
 
 
 def _run(
@@ -262,24 +303,34 @@ def fill_line(
             positions = _run(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base, pos_midi=pos_midi,
                              frame=frame)
         if landing:
-            positions = _walk_melody_pitches(
-                onsets=onsets, is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets],
-                anchor_pos=anchor, next_anchor_midi=departure if departure is not None else goals[i].midi,
-                chord_base_pos=base, inst_low=frame.mel_low, inst_high=frame.mel_high, pos_midi=pos_midi,
-            )
+            positions = _landing(onsets=onsets, anchor=anchor, toward=departure if departure is not None
+                                 else goals[i].midi, base=base, pos_midi=pos_midi, frame=frame,
+                                 clausula=_clausula(base_pos=base, departure=departure, near=pos_midi(anchor),
+                                                    pos_midi=pos_midi, frame=frame))
         prev = positions
         sounded.append(tuple((pos_midi(p), d) for p, d in zip(positions, durs)))
         for onset, dur, p in zip(onsets, durs, positions):
             raw.append(RawNote(onset=onset, duration=dur, midi=pos_midi(p), degree=(p % 7) + 1))
-    assert_asymmetric(raw=raw)
+    # D006 reads a LINE: a span of one bar is one figure (the phrase plan's two-bar phrase, P1: a bar of music before
+    # its close), and a figure that walks from its goal to a departure at the same pitch is a neighbour or a turn --
+    # mirror-symmetric by construction and the commonest baroque figure, not a line without travel.
+    if n > 1:
+        assert_asymmetric(raw=raw)
     return raw
+
+
+# The shortest mirror that is a LINE: three notes (x y x) are a neighbour and four (x y y x) a turn -- the elementary
+# figures, mirror-symmetric by construction -- so a line must sound five or more before its symmetry says it has no
+# travel (the phrase plan's short spans, P1: a three-bar span of held bars sang C B C).
+_PALINDROME_MIN_NOTES: int = 5
 
 
 def is_palindrome(*, raw: list[RawNote]) -> bool:
     """True if the pitch sequence reads the same forwards and backwards -- the
-    directionless mirror symmetry D006 forbids."""
+    directionless mirror symmetry D006 forbids -- over a line long enough to be
+    one (`_PALINDROME_MIN_NOTES`)."""
     pitches: list[int] = [r.midi for r in raw]
-    return len(pitches) > 1 and pitches == pitches[::-1]
+    return len(pitches) >= _PALINDROME_MIN_NOTES and pitches == pitches[::-1]
 
 
 def assert_asymmetric(*, raw: list[RawNote]) -> None:

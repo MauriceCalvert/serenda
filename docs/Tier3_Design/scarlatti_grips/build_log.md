@@ -1835,3 +1835,13 @@ RH), PERSISTS through a phrase, and STARTS only at accents (phrase openings afte
 where nothing is accented a chord never starts. Held out by sonata the findings rank chords at AUC 0.97 (starts 0.92)
 and recover half of Scarlatti's own passage starts exactly. Next: a grip planner driven by exclusion, material,
 persistence and accents, replacing the walk.
+
+## G3d.2 CLOSED after C3 (2026-10-10, the operator agreeing)
+
+The W4 study moved the chord decision from the bar to the phrase, so G3d.2 is no longer applicable beyond C3. C4 and
+C5 (re-struck chords) are SUPERSEDED by the phrase plan's P3 (`docs/Tier3_Design/scarlatti_phrase_design.md` S2.3: the
+left hand's repeated-chord accompaniment at a phrase's start is a texture decision inside a chorded phrase, at the
+row's measured rate). G3d.2a's passage cap is superseded by the phrase boundaries (P3: a chorded run ends at its
+phrase's end). What G3d.2 built STAYS: G3d.2a's shape choice (the role-based legal target, the gated class chain) and
+G3d.2p's priced bass. No C4 / C5 code was written; nothing is reverted.
+

@@ -6,7 +6,7 @@ redesign changes is the SELECTION: the final close is a FAMILY drawn over data
 (cadence_select.draw_final) -- octave/tenth voicing, the soprano-clausula menu
 (including the 1-7-1 neighbour and the imperfect/tenth close), and the minor Picardy
 third -- or a retrieved Bach final for a running piece, and every interior joint draws a
-LIGHT gesture (cadence_select.draw_interior), so the ceremonial two-bar close is
+LIGHT gesture (cadence_interior_draw.draw_interior), so the ceremonial two-bar close is
 unreachable at any interior (D017). A seeded variant (A005: RNG in the planner) drives
 each draw, replayed deterministically in the executor: the interiors share one stream in
 bar order, and the FINAL draws off its own (planner.cadence_final_draw, #0346), so its
@@ -29,7 +29,8 @@ from cadence.cadence_grammar import (
 )
 from cadence.cadence_policy import assign_slot
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
-from cadence.cadence_select import CadenceDraw, draw_interior
+from cadence.cadence_interior_draw import draw_interior
+from cadence.cadence_select import CadenceDraw
 from close.close_append import append_final_cadence
 from common.constants import (
     CADENCE_SLOT_FINAL,
@@ -141,12 +142,16 @@ def build_cadence_spec(
     final: FinalCadenceRequest | None = None,
     carried: bool = False,
     exclude: frozenset[str] = frozenset(),
+    interior_type: str | None = None,
+    recent: tuple[str, ...] = (),
 ) -> CadenceSpec:
     """The canonical per-cadence pipeline shared by every composition_model:
     slot -> draw -> (type, template, weight, voicing, third) -> tells -> span -> octaves.
 
     An INTERIOR slot draws a light gesture (`draw_interior`) with a variant off `cadence_rng`,
-    the interiors' shared seeded stream (A005). The FINAL slot takes `final` -- the model's
+    the interiors' shared seeded stream (A005); *interior_type* is a close the planner names (an imperfect or a
+    deceptive carried close, `cadence_interior_draw.draw_interior`'s *function*) and *recent* the piece's gestures so far,
+    in order. The FINAL slot takes `final` -- the model's
     `final_cadence_request` -- and builds `cadence_final_draw.draw_final_cadence`'s draw: a
     retrieved Bach final for a running piece (operator ruling 2026-08-21), else the whole family
     (function, weight, octave/tenth voicing, soprano clausula, Picardy third) or a pinned template
@@ -178,7 +183,7 @@ def build_cadence_spec(
         else draw_interior(weight_model=weight_model, slot=slot,
                            available=templates_for_metre(templates_path, metre),
                            variant=cadence_rng.randint(0, CADENCE_VARIANT_MAX),
-                           carried=carried, exclude=exclude)
+                           carried=carried, exclude=exclude, function=interior_type, recent=recent)
     )
     assert drawn is not None, "a template final carries its draw (FinalCadence.__post_init__)"
     draw: CadenceDraw = drawn

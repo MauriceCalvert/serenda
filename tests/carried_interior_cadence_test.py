@@ -7,22 +7,26 @@ keeps the comma's bass clausula note for note and lets the soprano run into the 
 """
 from fractions import Fraction
 
+import pytest
 import yaml
 
-from cadence.cadence_select import draw_interior
+from cadence.cadence_interior_draw import draw_interior
 from cadence.cadence_renderer import load_cadence_template
 from cadence.cadence_template import bass_harmonic_rhythm
 from common.constants import CADENCE_WEIGHT_PATH
 from common.constants_root import _ROOT
 from cadence.cadence_grammar import load_weight_model
-from cadence.cadence_select import CARRIED_FAMILY
+from cadence.cadence_interior_draw import CARRIED_FAMILY
 from planner.cadence_planner_octaves import seat_formula
 from planner.entry_planner import _degree_octave_midi
 from common.constants import CADENCE_BROADENING_DURATIONS
 from theory.sg_constants import VALID_DURATIONS
 
 _TEMPLATES = _ROOT / "data" / "cadences" / "templates.yaml"
+# The metres whose carried closes run INTO the arrival over the comma's bass. 3/8's are DOWNBEAT ARRIVALS instead
+# (templates.yaml `arrivo_*`), held to their own contract below.
 _METRES: tuple[tuple[int, int], ...] = ((3, 4), (4, 4), (3, 2))
+_QUAVER_METRES: tuple[tuple[int, int], ...] = _METRES
 _SLOT: str = "span-end"
 
 
@@ -73,7 +77,7 @@ def check_every_carried_member_lands_on_the_tonic_and_can_be_suspended() -> None
     """A member that does not land on 1 is not an authentic arrival; a soprano note under 1/8
     halves to 1/32, outside `theory.sg_constants.VALID_DURATIONS`, so the whole template becomes
     unsuspendable (the fixture the first 3/4 build FAILED)."""
-    for metre in _METRES:
+    for metre in _QUAVER_METRES:
         for name, t in _family(metre).items():
             assert t.soprano.degrees[-1] == 1, f"{name} {metre} lands on {t.soprano.degrees[-1]}"
             for dur in t.soprano.durations:
@@ -130,21 +134,29 @@ def check_no_approach_note_is_too_short_to_carry_a_suspension() -> None:
     `theory.sg_constants.VALID_DURATIONS`, so `cadence_voice_geometry` refuses to suspend it and
     every template carrying one is unsuspendable. The approach fills the DOMINANT's span in
     quavers for exactly this reason."""
-    for metre in _METRES:
+    for metre in _QUAVER_METRES:
         _, corrente = _both(metre)
         for dur in corrente.soprano.durations:
             assert dur / 2 in VALID_DURATIONS, f"{metre}: {dur} cannot be suspended"
+
+
+def check_an_interior_gesture_is_never_suspended() -> None:
+    """What lets 3/8's semiquaver approach stand: every interior weight declares no suspension, so no carried member
+    is ever split. Must reject a weight table that lets an interior suspend."""
+    model = load_weight_model(CADENCE_WEIGHT_PATH)
+    for weight in ("comma", "light"):
+        assert not model.gesture[weight].suspension, weight
 
 
 def check_the_approach_fills_the_dominant_span_and_the_tonic_holds_the_rest() -> None:
     """The rule across the metres: the moving notes occupy exactly the bass's first (dominant)
     note, and the tonic holds for the remainder."""
     for metre in _METRES:
-        _, corrente = _both(metre)
-        dominant_span: Fraction = corrente.bass.durations[0]
-        approach: Fraction = sum(corrente.soprano.durations[:-1], Fraction(0))
-        assert approach == dominant_span, f"{metre}: approach {approach} vs V {dominant_span}"
-        assert corrente.soprano.durations[-1] == corrente.bass.durations[-1], metre
+        for name, t in _family(metre).items():
+            dominant_span: Fraction = t.bass.durations[0]
+            approach: Fraction = sum(t.soprano.durations[:-1], Fraction(0))
+            assert approach == dominant_span, f"{name} {metre}: approach {approach} vs V {dominant_span}"
+            assert t.soprano.durations[-1] == t.bass.durations[-1], (name, metre)
 
 
 def check_carried_is_opt_in_so_every_other_genre_is_byte_identical() -> None:
@@ -225,3 +237,65 @@ def check_the_stamp_still_fills_its_bar() -> None:
         comma, _ = _both(metre)
         assert sum(comma.soprano.durations, Fraction(0)) == Fraction(metre[0], metre[1]), metre
         assert sum(comma.bass.durations, Fraction(0)) == Fraction(metre[0], metre[1]), metre
+
+
+_ARRIVALS: tuple[tuple[str, int, int], ...] = (   # (name, the arrival's bass degree, the degree the soprano lands on)
+    ("arrivo_salto", 1, 1), ("arrivo_tenuto", 1, 1), ("arrivo_terza", 1, 3), ("arrivo_inganno", 6, 1),
+    ("arrivo_mezzo", 5, 7), ("arrivo_mezzo_tenuto", 5, 7))
+
+
+@pytest.mark.parametrize(("name", "bass", "lands"), _ARRIVALS)
+def check_a_3_8_arrival_lands_rooted_on_the_downbeat(name: str, bass: int, lands: int) -> None:
+    """The 3/8 carried closes (the scarlatti phrase plan, P1; blind Bob four pieces of four: "every close the same
+    beat-2-then-silence rhythm", "no close both on the downbeat and in root position"): the bass is ONE degree, the
+    arrival's root, struck on the downbeat; the soprano lands on its named degree there and sounds only tones of that
+    chord (the release leaves nothing unresolved); both hands stop together, short, on a legal rest. Must reject a
+    stamp whose bass moves (the old V-I inside the bar) or whose soprano leaves the chord."""
+    t = load_cadence_template(templates_path=_TEMPLATES, name=name, metre=(3, 8))
+    assert tuple(t.bass.degrees) == (bass,) and t.soprano.degrees[0] == lands
+    chord = {(bass - 1 + step) % 7 + 1 for step in (0, 2, 4)}
+    assert set(t.soprano.degrees) <= chord, (name, t.soprano.degrees, chord)
+    total = sum(t.soprano.durations, Fraction(0))
+    assert total == sum(t.bass.durations, Fraction(0)) < Fraction(3, 8)
+    assert Fraction(3, 8) - total in VALID_DURATIONS
+
+
+def check_a_3_8_arrival_plans_its_one_harmony() -> None:
+    """The grid of a downbeat arrival is the arrival alone -- I, vi or V -- from the bar's start: its approach is the
+    span's last bar. Must reject the comma's two-harmony plan on a one-degree bass."""
+    from planner.harmonic_planner_cadence import _cadence_bar_protos
+    from common.domain import CadenceSpec
+    for name, ctype, slot, root in (("arrivo_salto", "PAC", "span-end", 1), ("arrivo_inganno", "DC", "span-end", 6),
+                                    ("arrivo_mezzo", "HC", "phrase-antecedent", 5)):
+        spec = CadenceSpec(bar=1, cadence_type=ctype, local_key="C", suspension=None, bars=1, octaves={},
+                           template=name, slot=slot)
+        protos = _cadence_bar_protos(bar=1, cadence=spec, metre=(3, 8))
+        assert [(p.root_degree, p.start) for p in protos] == [(root, Fraction(0))], name
+
+
+def check_a_named_close_is_drawn_with_its_type() -> None:
+    """A carried genre naming an imperfect or a deceptive close gets its gesture and its type; must reject naming one
+    for a genre that does not carry, which has no such gesture."""
+    model = load_weight_model(CADENCE_WEIGHT_PATH)
+    available = frozenset({"comma", "arrivo_salto", "arrivo_terza", "arrivo_inganno", "half_cadence", "arrivo_mezzo"})
+    iac = draw_interior(weight_model=model, slot=_SLOT, available=available, variant=0, carried=True, function="IAC")
+    dc = draw_interior(weight_model=model, slot=_SLOT, available=available, variant=0, carried=True, function="DC")
+    hc = draw_interior(weight_model=model, slot="phrase-antecedent", available=available, variant=0, carried=True)
+    assert [(d.cadence_type, d.template) for d in (iac, dc, hc)] == [
+        ("IAC", "arrivo_terza"), ("DC", "arrivo_inganno"), ("HC", "arrivo_mezzo")]
+    with pytest.raises(AssertionError, match="names only"):
+        draw_interior(weight_model=model, slot=_SLOT, available=available, variant=0, function="IAC")
+
+
+def check_a_spent_family_does_not_repeat_its_last_gesture() -> None:
+    """Blind Bob on the phrase plan's screen: "the identical formula four bars apart". Once every member has sounded,
+    the draw avoids the most RECENT one, whatever the variant."""
+    model = load_weight_model(CADENCE_WEIGHT_PATH)
+    available = frozenset({"comma", "comma_corrente", "comma_cantizans", "half_cadence"})
+    spent = frozenset({"comma_corrente", "comma_cantizans"})
+    for variant in range(6):
+        for last, other in (("comma_corrente", "comma_cantizans"), ("comma_cantizans", "comma_corrente")):
+            draw = draw_interior(weight_model=model, slot=_SLOT, available=available, variant=variant, carried=True,
+                                 exclude=spent, recent=("comma_corrente", "comma_cantizans", "half_cadence", last))
+            assert draw.template == other, (variant, last, draw.template)
+

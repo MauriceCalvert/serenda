@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from cadence.cadence_grammar_weight import templates_for_metre
-from cadence.cadence_select import CARRIED_FAMILY
+from cadence.cadence_interior_draw import CARRIED_FAMILY
 from cadence.cadence_template import load_cadence_template
 from common.domain import ResolvedBrief
 
@@ -24,7 +24,7 @@ def interior_arrival_bars(*, brief: ResolvedBrief, templates_path: Path) -> int:
     candidates at all, every arrival is a passing modulation, and only the final closes (D017).
 
     A CARRIED genre draws one member of the carried family per interior arrival
-    (`cadence_select.draw_interior`), each resolving at `arrival - 1` -- so the bar comes off the
+    (`cadence_interior_draw.draw_interior`), each resolving at `arrival - 1` -- so the bar comes off the
     END of the preceding key area, which is the area whose reservation must pay for it. The span
     is read off the templates rather than written here as a number, and the assert holds the
     family to ONE span: a member that declared two bars would silently shorten every area by a

@@ -2,7 +2,10 @@
 
 WHICH harmonies a cadence plans is decided here, by cadence type: a full cadence (PAC/IAC/DC) plans
 IV -> V -> I (vi for a DC; the MAJOR tonic for a minor Picardy close), a one-bar full cadence V -> I,
-a half cadence one V, the Phrygian iv6 -> V, and the 3-bar grand final IV -> ii -> V -> I.
+a half cadence I -> V, the Phrygian iv6 -> V, and the 3-bar grand final IV -> ii -> V -> I.
+
+A one-bar interior stamp whose bass is a single degree -- a DOWNBEAT ARRIVAL -- plans that degree's harmony alone: its
+approach is the span's last bar, which the span's own progression closes on (`periodic.build_spans`).
 
 WHEN each harmony starts is not decided here. It is the stamped template's own harmonic rhythm --
 the onsets at which its bass moves to a new degree (`cadence_template.bass_harmonic_rhythm`) -- so
@@ -32,7 +35,7 @@ from cadence.cadence_template import (
     load_cadence_template,
     stamp_template_name,
 )
-from common.constants import CADENCE_TEMPLATES_PATH, CADENCE_THIRD_MAJOR
+from common.constants import CADENCE_SLOT_FINAL, CADENCE_TEMPLATES_PATH, CADENCE_THIRD_MAJOR
 from common.domain import CadenceSpec
 from planner.harmonic_planner_proto import Proto, _bar_window
 from theory.harmony import parse_key
@@ -74,7 +77,10 @@ def _planned_harmonies(*, cadence: CadenceSpec) -> tuple[_Harmony, ...]:
     if cadence.cadence_type == "PHRYGIAN":
         return (_IV, _V)  # minor iv6 over the Phrygian (b)6 bass, then the open dominant (#0071)
     if cadence.cadence_type == "HC":
-        return (_V,)      # the half cadence arrives on the dominant
+        # The half cadence arrives on the dominant FROM the tonic: every metre's `half_cadence` stamp sounds bass 1 -> 5
+        # under soprano 3 -> 2, so the stamp's onset is a tonic sonority. A lone V owned the whole bar and labelled that
+        # tonic onset a dominant -- `unrooted_arrival` at every half close (phrase plan P1 probe, 2026-10-10).
+        return (_I, _V)
     if cadence.bars == _GRAND_BARS:
         # The grand final (diatonic major only, so no accidental rides on these roots): the
         # pre-dominant build IV -> ii under the parallel-thirds descent, the dominant, the tonic.
@@ -117,6 +123,10 @@ def cadence_harmony_protos(
         f"from a stamp of another length")
     harmonies: tuple[_Harmony, ...] = _planned_harmonies(cadence=cadence)
     runs: tuple[Fraction, ...] = bass_harmonic_rhythm(template=template)
+    # A DOWNBEAT ARRIVAL (templates.yaml `arrivo_*`): a one-bar interior stamp whose bass is ONE degree sounds the
+    # arrival alone -- its approach is the span's last bar -- so it plans the cadence's last harmony only.
+    if len(runs) == 1 and cadence.bars == 1 and cadence.slot != CADENCE_SLOT_FINAL:
+        harmonies = harmonies[-1:]
     assert len(runs) >= len(harmonies), (
         f"template {template.name!r} moves its bass through {len(runs)} degree(s), too few for the "
         f"{len(harmonies)} harmonies a {cadence.bars}-bar {cadence.cadence_type} plans: the grid "

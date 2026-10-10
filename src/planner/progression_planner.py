@@ -47,8 +47,12 @@ def plan_figuration_progression(
     cycle: tuple[int, ...] = DESCENDING_FIFTHS_DEGREE_CYCLE,
     rng: "RngSource | None" = None,
     key: str = _GRAMMAR_FRAME_KEY,
+    close: tuple[int, ...] | None = None,
 ) -> tuple[int, ...]:
     """The root-degree progression for one figuration span.
+
+    *close* (grammar path only) is the span's terminal contract (`planner.harmonic_grammar`): None keeps the default
+    ``(5, 1)``; a span handing to a DOWNBEAT ARRIVAL ends on its dominant, ``(5,)`` (`periodic.build_spans`).
 
     With *rng* (the caller's planner stream) the interior is walked by the measured harmonic
     GRAMMAR (`planner.harmonic_grammar`) -- the campaign's step 3. Without it, the historical
@@ -90,7 +94,10 @@ def plan_figuration_progression(
     assert cycle and cycle[0] == 1, (
         f"a progression cycle must open on the tonic (degree 1), got {cycle}"
     )
+    assert close is None or rng is not None, "a span's terminal contract is the grammar walk's; pass its rng"
     if rng is not None:
+        if close is not None:
+            return plan_grammar_progression(bars=span_bars, key=key, rng=rng, close=close)
         return plan_grammar_progression(bars=span_bars, key=key, rng=rng)
     degrees: list[int] = [cycle[i % len(cycle)] for i in range(span_bars)]
     if span_bars >= 2:
