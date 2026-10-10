@@ -6243,6 +6243,29 @@ of the strike's bass, or under it, is not taken. This is S6oo's spacing, for the
 **Bob, blind, C/1000:** no BLOCKER. The opening's crossings, named in every earlier read, are gone. Of b4-8 he says
 *"the best-shaped span in the piece"*, over *"a steady four-part bed"*.
 
+## 6rr. The fast section's inner parts clear the bass too (2026-10-10)
+
+**The listener's words:** D/1010's fast section, in every read of that work. *"Track 2 lies under the bass in bars
+11-12"*, *"the inner (track 2) sinks below the bass ... B2 and A2 under E3 and F#3"*, *"tracks 1 and 2 swap order
+repeatedly in bars 10-16"*.
+
+**The cause:** S6oo's clearance (`planner.chordal_clear`) was gated on the arioso (`vary_from`). In the arioso idioms the
+fast section is the same chordal body, planned by the same search before the arioso starts, and it was left out.
+
+**The rule:** the inner parts' clearance (`clear` in `walkable`, and `head_clear`) reads from the body's first strike
+in the arioso idioms (`chordal_clear.in_body`, `returns_from`), the fast section included. S6pp's top resolution keeps
+the arioso's gate.
+
+**Composed** (the six seeds and the 27-compose stress screen, branch against master `4dd7a362a`):
+- All 27 compose on both; no half bar held on any of the six or the 27 (B-flat/1104's strike 4 aside, on both).
+- **The fast sections** (b8 to the arioso), inner notes within a step of the bass or under it: D/1010 5 -> 0,
+  Gm/1005 3 -> 0, and the twelve `fast_arioso` stress seeds 62 -> 2.
+- Tests: `head_clear`'s fixture now sets the body's gate (`returns_from`); outside the body is free.
+- **Bob, blind, D/1010:** no BLOCKER, and the fast section's inner parts under the bass are no longer among his
+  faults. There he now names the top dipping under the inner parts (b9, b11, b16) and the two inner parts crossing
+  EACH OTHER (b12-14): crossings above the bass, which this rule does not read. His borderline item is the fugue's
+  (b64, an F natural), the fugue lane's.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
