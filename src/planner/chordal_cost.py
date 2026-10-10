@@ -29,7 +29,7 @@ from __future__ import annotations
 from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
 from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
 from common.constants_sweep import INNER_LEAP_MAX as _LEAP
-from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns
+from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns, tendency
 from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 from planner.chordal_lines import strike_notes
@@ -155,4 +155,5 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
             + _outer_parallels(r, k=k, step=step) + _joins(r, k=k, step=step, prev=prev)
             + _hollow(slot_key=slot.local_key, sounding=sounding) + returns(r, k=k, step=step, before=before)
             + parallel_seconds(r, k=k, step=step) + astray(r, k=k, step=step, prev=prev)
-            + resolves_under(r, k=k, step=step))
+            + resolves_under(r, k=k, step=step)
+            + tendency(r, k=k, step=step, prev=prev))

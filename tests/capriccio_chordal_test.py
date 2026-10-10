@@ -13,9 +13,9 @@ from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
 from planner.chordal_bass import plan_bass
 from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
-from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns as _returns
+from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns as _returns, tendency
 from planner.chordal_keys import struck_held
-from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
+from planner.chordal_figure import dissonant, generic, leans, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
 from planner.chordal_lines import part_line
 from planner.chordal_search import _holds, _priced
@@ -495,6 +495,19 @@ def check_a_dissonance_whose_resolution_lies_under_the_next_bass_costs_now_in_th
     assert resolves_under(under, k=0, step=Step(heads=(72, 64, 48))) == 0, "C3 is consonant: nothing to resolve"
     assert resolves_under(replace(under, vary_from=None), k=0, step=dissonant_alto) == 0, "outside the arioso: free"
     assert resolves_under(under, k=1, step=dissonant_alto) == 0, "the last strike: no next bass to read"
+
+
+def check_the_tops_tendency_tone_left_by_leap_costs_in_the_arioso() -> None:
+    """S6gg, Bob on C/1000 b12-13: B-flat4, the fifth of the leading-tone triad E G B-flat, leapt up a tritone to E5."""
+    vii = a_slot(start=Fraction(0), end=_H, numeral="viio", function="D", root_pc=4, chord_pcs=frozenset({4, 7, 10}))
+    assert leans(pitch=70, slot=vii) and leans(pitch=64, slot=vii), "B-flat and E: the tritone's two tones"
+    assert not leans(pitch=67, slot=vii) and not leans(pitch=67, slot=_I), "G, and every tone of a major triad: free"
+    r = replace(_req(slots=(vii, _V)), vary_from=Fraction(0))
+    prev = (70, 64, 55)                                                                  # the top's last note B-flat4
+    assert tendency(r, k=1, step=Step(heads=(69, 62, 55)), prev=prev) == 0, "B-flat4 to A4: resolved by step"
+    assert tendency(r, k=1, step=Step(heads=(76, 62, 55)), prev=prev) == 1, "B-flat4 to E5: left by a tritone"
+    assert tendency(r, k=1, step=Step(heads=(76, 62, 55), held=frozenset({0})), prev=prev) == 0, "a held top: free"
+    assert tendency(replace(r, vary_from=None), k=1, step=Step(heads=(76, 62, 55)), prev=prev) == 0, "outside: free"
 
 
 def check_after_a_fast_section_the_arch_spans_the_arioso_alone() -> None:

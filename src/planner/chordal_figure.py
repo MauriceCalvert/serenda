@@ -25,6 +25,7 @@ _GENERIC: tuple[int, ...] = (0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6)
 _OCTAVE_STEPS: int = 7
 _SKIP: int = 2                  # a move of this many scale steps or more is a skip
 _STEP_SEMITONES: int = 2        # a move of this many semitones or fewer is a step
+_TRITONE: int = 6               # an augmented fourth or diminished fifth, as an interval class (`leans`)
 _SEVENTHS: frozenset[int] = frozenset({9, 10, 11})   # a chord's seventh above its root (9: a diminished seventh)
 _PLAYABLE_OCTAVE: int = 60     # the octave `playable_top` tries its heads in: the reading is octave-free
 
@@ -62,6 +63,14 @@ def dissonant(*, pitch: int, slot: HarmonicSlot) -> bool:
     b17-18: E5 held over B-flat major, left by a leap)."""
     return (pitch % _PITCH_CLASSES not in slot.chord_pcs  # lawcheck: L028 pc
             or (pitch - slot.root_pc) % _PITCH_CLASSES in _SEVENTHS)  # lawcheck: L028 interval class above the root
+
+
+def leans(*, pitch: int, slot: HarmonicSlot) -> bool:
+    """Whether *pitch* is a TENDENCY tone of *slot*: a tritone from another tone of its chord -- the leading-tone
+    triad's fifth over its root, the dominant seventh's third and seventh -- which Bach resolves by step though it is a
+    chord tone
+    (toccata.md S6gg, Bob on C/1000: "the exposed seventh B-flat4 ... leaps up a tritone")."""
+    return any((pitch - pc) % _PITCH_CLASSES == _TRITONE for pc in slot.chord_pcs)  # lawcheck: L028 interval class
 
 
 def resolvable(*, last: int, slot: HarmonicSlot, after: HarmonicSlot | None) -> bool:

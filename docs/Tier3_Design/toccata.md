@@ -5757,6 +5757,69 @@ seeds at once):
   need to re-seat them, or the body must price the approach's reach at its last strike). A look-ahead must also be
   measured on more seeds than four.
 
+## 6gg. The top's tendency tone left by leap (2026-10-10; named on two seeds)
+
+**The listener's words** (Bob, blind, masters `1981a6877` to `e47094bac`):
+- C/1000, three reads: *"the exposed seventh B-flat4 in the top leaps up a tritone to E5"* (b12-13); *"F4 (the
+  seventh of G7) leaps up a major seventh to E5"* (b14); *"it keeps abandoning its own tendency tones at the joins"*.
+- D/1010: *"track 1 drops A#4 to G4 ... the leading tone never resolves"* (b23).
+
+**The cause, read at the bars:**
+- C b12.2's slot is E G B-flat and b14.1's is B D F: leading-tone triads.
+- The top ends the half bar on the triad's FIFTH (B-flat4, F4), a tritone above the root. `chordal_figure.dissonant`
+  counts a non-chord tone or the chord's seventh above the root as dissonant, but the diminished fifth is a chord
+  tone, so the resolution law never binds it, and the next head leaps.
+- In Bach's harmony that tone is the dominant seventh's own seventh: the leading-tone triad is V7 without its root.
+  Both tones of a chord's tritone are TENDENCY tones and resolve by step.
+
+**The study** (a scratch ruler: the top's last note in a half bar sounding a tritone above the bass, and the top's
+next note more than a whole step away): C/1000 2 such tritones, both left by leap (b12.2, b14.1); Dm/1002 2, none;
+Gm/1005 2, one (b23.2). The D/1010 row first read here came off S6ee.1's first compose, not master. On master, D's
+top leaves none by leap: Bob's b23 is track 1's, an inner part.
+
+**The rule** (`planner.chordal_cost_arioso.tendency`, the arioso's strikes only):
+- One unit where the top's last note before strike *k* is a tendency tone (`chordal_figure.leans`: a tritone with
+  another tone of the chord of the slot it sounded over, *k* - 1). The unit is charged where the top's first sounded
+  note at *k* (as `chordal_suspend._resolves` reads it) lies more than a whole step from it. A held top is skipped.
+- A NUDGE at one unit, not the law: S6ee showed a weight at a crossing's size trading one fault for worse, and the
+  hard law, widened, could leave a strike no head.
+- Direction is not read: a step the wrong way passes. That is accepted for a nudge.
+
+**The critique (one round), and what it changed:**
+1. A tendency tone counts as consonant, so the heads that would resolve it by step may never be OFFERED, and a cost
+   cannot choose a head it never sees. In the arioso the top on a tendency tone is now offered the heads within
+   reach of it (`_per_part`'s `toward`), without being bound to them.
+2. The slot is the one the last note sounded over (*k* - 1), and the first sounded note is read as `_resolves`
+   reads it. A leading-tone triad's root and fifth, and V7's third and seventh, qualify; an augmented triad holds no
+   tritone.
+3. The byte-identity caveats return (S6ee, S6ff), and C's crossings under the bass staying at 0 is a hard stop.
+
+**Prediction** (registered before code; the four seeds at once, against master `5b71bb46f`'s composes, which are
+S6ee's C and S6dd.3's others):
+- C b12.2 and b14.1 resolve by step, and the tritones left by leap fall to zero on C and to at most one per seed.
+- Errors 0; no half bars held; the body's bass identical; C's crossings stay at 0; the top's block spread kept.
+- **Hard stops:** a refusal; a surprise; a held half bar; a new BLOCKER in Bob's blind read of C/1000.
+
+### 6gg.1 Composed (`output\s6gg\after`)
+
+| arioso | top tritones ending a half bar, left by leap, before / after | bars moved |
+|---|---|---|
+| C/1000 | 2 / **1** (b12.2 resolved; b14.1 still leaps) | 12-25 |
+| Dm/1002 | 0 / 0 | none: byte-identical |
+| D/1010 | 0 / 0 | none: byte-identical |
+| Gm/1005 | 1 / 1 (b23.2) | none: byte-identical |
+
+- Errors 0; no half bars held; C's crossings under the bass stay 0.
+- **The rule moved one seed, as S6ee's nudge did.** C's b12.2 is the case Bob named in three reads. b14.1 (F4 over G7
+  into E5) keeps its leap, because its step-resolving heads cost more elsewhere than the one unit. Gm's b23.2 does
+  not move.
+- **Bob, blind, C/1000:** no BLOCKER (*"nothing refuses the piece"*), and the b12-13 leap (B-flat4 to E5) is no longer
+  among his faults. He still names b14's *"F4 to E5 ... to restart its sequence"*, the residual above. His first
+  fault is form: *"a patchwork of short textures"*. He also again names the opening's crossings (b4-7, another
+  generator's).
+- Tests: `capriccio_chordal_test` covers `leans` (the leading-tone triad's tritone; a major triad free) and
+  `tendency` (B-flat4 to A4 free, to E5 one unit, a held top free, outside the arioso free).
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

@@ -7,7 +7,7 @@ from fractions import Fraction
 from itertools import product
 
 from common.domain import HarmonicSlot
-from planner.chordal_figure import dissonant
+from planner.chordal_figure import dissonant, leans
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
 from planner.chordal_keys import struck_held
 from planner.idea_plan import INNER_CARRIES
@@ -73,9 +73,13 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
     """Each part's choices at strike *k* with *walker* walking: (head, resolution where it suspends)."""
     out: list[list[tuple[int, int | None]]] = []
     for i in range(len(r.parts)):
-        # A part whose last note is a dissonance is offered the heads that resolve it, wherever they lie (S4f.2).
-        toward: int | None = (held_from[i][0] if held_from and k and dissonant(pitch=held_from[i][0],
-                                                                               slot=r.slots[k - 1]) else None)
+        # A part whose last note is a dissonance is offered the heads that resolve it, wherever they lie (S4f.2); in the
+        # arioso so is the top on a TENDENCY tone, offered and not bound (`chordal_cost_arioso.tendency`, S6gg).
+        last: int | None = held_from[i][0] if held_from and k else None
+        toward: int | None = (last if last is not None and (
+            dissonant(pitch=last, slot=r.slots[k - 1]) or (i == TOP and r.vary_from is not None
+                                                           and r.strikes[k].onset >= r.vary_from
+                                                           and leans(pitch=last, slot=r.slots[k - 1]))) else None)
         plain: list[tuple[int, int | None]] = [
             (p, None) for p in options(r, k=k, i=i, toward=toward) if _resolves(r, k=k, i=i, head=p,
                                                                                 held_from=held_from)

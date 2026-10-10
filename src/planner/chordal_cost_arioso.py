@@ -15,11 +15,15 @@ cost, never a veto (CLAUDE.md: a rule a listener named). Split out of `planner.c
 - `resolves_under`: a part ending a strike on a dissonance whose every lawful resolution lies under the next strike's
   bass line, one unit a part, read one strike early (Bob's "track 2 runs below the left-hand bass ... 6/4 chords on
   strong beats" on C/1000, Dm/1002 and D/1010; the search backtracks on dead ends, never on cost). A NUDGE: priced
-  at the crossing's own weight it traded Dm/1002's crossing for octaves in the outer voices, Bob's BLOCKER (S6ee.2).
+  at the crossing's own weight it traded Dm/1002's crossing for octaves in the outer voices, Bob's BLOCKER (S6ee.2);
+- `tendency`: the top leaving a TENDENCY tone (`chordal_figure.leans`: a tritone inside its slot's chord) by more than
+  a step, one unit -- a nudge, not the resolution law, and blind to direction (Bob on C/1000 and D/1010: sevenths and
+  leading tones abandoned at the joins; S6gg).
 """
 from __future__ import annotations
 
 from planner.chordal_bass import relative
+from planner.chordal_figure import leans
 from planner.chordal_figure import dissonant
 from planner.chordal_heads import TOP, ChordalRequest, Step, options
 from planner.chordal_lines import strike_notes
@@ -27,6 +31,7 @@ from planner.chordal_suspend import _resolves
 
 _PITCH_CLASSES: int = 12
 _SECONDS: frozenset[int] = frozenset({1, 2, 10, 11})    # a second or a seventh, any compound, as an interval class
+_STEP: int = 2                                          # `tendency`'s step: a whole tone or less
 _THIRD: int = 4                                         # `astray`'s unit: a major third, the top's free step (S6dd)
 
 
@@ -75,6 +80,19 @@ def resolves_under(r: ChordalRequest, *, k: int, step: Step) -> int:
                  if p != nxt.bass and _resolves(r, k=k + 1, i=i, head=p, held_from=held_from)]
         cost += min((1 if p <= bass_hi else 0 for p in heads), default=0)
     return cost
+
+
+def tendency(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None) -> int:
+    """One unit where the top's last note before strike *k* (*prev*) is a tendency tone of the slot it sounded over and
+    the top's first sounded note at *k* -- as `chordal_suspend._resolves` reads it -- lies more than a step from it
+    (module docstring)."""
+    if not _arioso(r, k) or prev is None or k == 0 or TOP in step.held:
+        return 0
+    if not leans(pitch=prev[TOP], slot=r.slots[k - 1]):
+        return 0
+    first: int = (r.top_line(k=k, head=step.heads[TOP])[0] or [(r.strikes[k].onset, r.strikes[k].duration,
+                                                                 step.heads[TOP])])[0][2]
+    return 1 if abs(first - prev[TOP]) > _STEP else 0
 
 
 def parallel_seconds(r: ChordalRequest, *, k: int, step: Step) -> int:
