@@ -2615,6 +2615,46 @@ moved (0.6 %), the top now holding C6 and stepping into b24; errors unchanged (C
 20-minute timeout on master (the fugue changes landed by other lanes since; not this change, which touches only the
 chordal body). With S4j-S4q, every BLOCKER Bob named on C/1002 and Dm/1000 is resolved or shown Bach's.
 
+## 4ee. Two upper parts struck a second or seventh apart, a cost (2026-10-10; Bob's FLAW on three seeds)
+
+**The cause, recurring and measured:** Bob names the walked episodes' upper pair striking seconds and sevenths
+together on C/1002 (b11-15, "a seventh out of tune", near a BLOCKER), Gm/1005 (b9) and D/1010 (b11, 46, 59).
+`bach_episodes.beat_grind` / `our_episodes.py` on the four default fugues: upper pairs struck together a 2nd/7th/9th
+on **13.3 %** of upper-pair beats (semitone 5.3 %, tone 8.1 %); Bach's sinfonias 1.1 %, WTC four-voice 2.5 %
+(design_fortspinnung.md S8.14.16, which had brought ours to 2.2 %). Pass 2 prices an upper note against the WALK
+(struck_on_seats, doubled_dissonance, under_walk) but never two upper notes against each other.
+
+**Fix** (`weave_walk_struck.struck_together`, in `weave_ep_uppers.unary`'s cost): one unit per pair of upper notes in
+different parts attacked together a second, seventh or ninth apart; a held note against a struck one is free
+(Bach's suspension). A cost, never a veto. Test with its must-reject halves.
+
+**Prediction** (the four default works against master 6ff84dcc6): capriccios byte-identical; fugues move only inside
+walked episodes; the upper-pair struck 2nd/7th rate falls toward Bach's (under 5 %); errors 0; compose times within
+reason. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in moved bars.
+
+**First build** (against a baseline recomposed on master 99f4f8902, the peer's S6oo-S6rr in it): capriccios
+byte-identical, fugues moved only in episodes, errors 0; upper-pair struck 2nd/7th **13.3 % -> 6.3 %**; warnings C 57
+-> 54, Dm 75 -> 67, Gm 105 -> 114, D 142 -> 153. **Bob, blind, on all four:** no BLOCKER in a moved bar (D b23's E#,
+unmoved, he now grades a BLOCKER at medium confidence -- inherited; Dm b21 a BLOCKER only on one keyboard, unmoved) --
+but a surprise, the same on C, Gm and D: the upper pair now COLLAPSES INTO OCTAVES (C b14, Gm b24-25, D b26 and
+passim). The cost moved the pair off the seventh onto the one consonance it left free. **Second build:** a struck
+unison or octave between upper parts costs one unit too (`_DOUBLED`).
+
+**Second build, measured:** upper-pair struck 2nd/7th 13.3 % -> 7.7 %; struck upper-pair octaves (four fugues) 62 ->
+39 (the first build 80); errors 0; capriccios byte-identical; warnings C 57 -> 57, Dm 75 -> 67, Gm 105 -> 120, D 142 ->
+159 (masked_resolution and unprepared_dissonance the rise). **Bob, blind, on all four:** Gm none; D b23 and Dm b17
+BLOCKERs, both UNMOVED (inherited, below); C **b11 a BLOCKER in a moved bar** (medium confidence) -- the bar the cost
+aimed at: master's struck seventh F5/G4, the first build's octave G5/G4, now a struck SEMITONE A#4/A4 in the middle
+register. The cost counts it, but one unit loses to the bar's other terms whatever the interval, so the pair moves
+between clashes rather than out of them. **REFUSED** (the gate: a BLOCKER in a moved bar; a third weighting would be
+the compose-fault-fix loop his 2026-10-07 rulings end). Code discarded; the measurement stands -- the upper pair's
+struck dissonance is 5-12x Bach's -- and the lesson: the episode's upper pair needs a SEAT with room for a consonance
+(pass 1's walk and register), not a price on the clash pass 2 cannot avoid.
+
+**The two inherited BLOCKERs** (unmoved by S4ee, on master): D/1010 b23 -- the top's F#4 E4 D4 F4 then D5, F natural
+straight after F# in one line, against the bass's E3; Dm/1000 b17 -- the middle part's varied entry A3 G#3 G4 A4, G#
+then G natural an octave up. Both an altered degree contradicted in its own line.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
