@@ -5958,7 +5958,7 @@ hit stays a cost, as S6l.16 left it (Bob: a FLAW). The fugue lane reports the sa
 support's searches to move a held part off the key (re-voice the holder), not only to refuse the striker: a design
 of its own, and the operator's to order.
 
-## 6kk. The walker's line priced against its home (2026-10-10; named on three seeds)
+## 6kk. The walker's line priced against its home: REFUTED, not landed (2026-10-10; named on three seeds)
 
 **The listener's words** (Bob, blind):
 - C/1000: *"tracks 1 and 2 swap places by leaps ... track 2 leaps A3 to G4, a 7th"* (b10-11, b15-16);
@@ -5987,6 +5987,30 @@ return is small.
 - The crossings under the bass (S6ee's ruler) no more than before; errors 0; no half bars held; no compose refuses on
   the 24-seed screen.
 - **Hard stops:** a refusal; a surprise; a held half bar; a new BLOCKER in Bob's blind read of C/1000.
+
+**Composed** (`output\s6kk\after` against `before`, master `611984cda`):
+
+| seed | inner leaps of a 7th+ per 100, before / after | attacks under the bass, before / after | half bars held |
+|---|---|---|---|
+| C/1000 | 4.20 / **1.54** | 0 / 0 | **[16]** |
+| Dm/1002 | 1.61 / 0.88 | 16 / **4** | none |
+| D/1010 | 4.23 / 3.45 | 8 / 8 | none |
+| Gm/1005 | 0.95 / 0.96 | 0 / 0 | none |
+| Am/1206 | 4.04 / 3.30 | 7 / **0** | none |
+| Cm/1210 | 0.97 / 0.95 | 0 / 0 | none |
+
+- **A hard stop: C/1000 HOLDS a half bar** (strike 16, b15.2). *"strike 16 (yielded) top: tones 7 > in range 7 > no
+  wrong note 7 > resolvable 7; sets 576, playable 438"*: playable sets exist, but none passes the search's hard
+  checks within its cut once the walker sits elsewhere upstream.
+- The same held half bar comes at one unit (a nudge, `1 if a third or more from home`), so it is not the weight. It is
+  the search's fragility to re-ranking (as S6ee's second compose and S6ff).
+- **The prediction also missed** on D/1010 (3.45) and Am/1206 (3.30), still beyond Bach's 2.53.
+- **Refuted; the code is discarded.**
+- **What it shows, for a later design:** centring the walk on its home also emptied the crossings under the bass on
+  Dm/1002 (16 to 4) and Am/1206 (7 to 0), which S6ee's nudge could not move. The walker's register and the 6/4s are one
+  cause. A design that re-voices the walk (where it starts, which inner part walks) must first make the chordal
+  search robust to a re-ranking, so that a cut never strands a playable strike. That is S6ff's lesson too, and the
+  next structural item for this body.
 
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
