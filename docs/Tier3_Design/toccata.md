@@ -5592,6 +5592,107 @@ On Dm/1002 the top's block spread did not move (2.0 before and after), although 
 - Tests: `capriccio_chordal_test` adds a must-price fixture: C5 to A5 onto the arch costs more than C5 to D5 stepping
   toward it.
 
+## 6ee. The inner part resolving under the bass (2026-10-10; named on every seed)
+
+**The listener's words, across seeds** (Bob, blind, master `1981a6877` and `1bf903a8a`):
+- C/1000: *"the 'either hand' middle part (track 2) runs below the left-hand bass ... 6/4 chords on strong beats"*
+  (b11, b12), in two reads;
+- Dm/1002: *"track 2 dropping below track 3"*, giving *"a hollow F-over-C downbeat"* (b13) and *"a similar 6/4"*
+  (b19);
+- D/1010: *"track 2 lies under the bass"* (b16, b23, b29), in two reads.
+
+**The study** (a scratch ruler, at each attack: whether an inner track sounds under the bass track):
+
+| arioso | attacks under | of them on beats 1 or 3 | bars |
+|---|---|---|---|
+| C/1000 b8-23 | 13 | 2 | 11, 12 |
+| Dm/1002 b9-24 | 16 | 3 | 9, 13, 19 |
+| D/1010 b15-37 | 8 | 2 | 16, 23 |
+| Gm/1005 b15-30 | 0 | 0 | - |
+
+- C's opening (b4-7) and D's fast section (b8-14) cross too. They are other generators, and are left out here.
+
+**The cause, read at the bars.** C b11 and Dm b13 have the same shape:
+- At the half bar before, the lower inner part carries the sigh as a run, and its last note is a DISSONANCE over the
+  bass: C b10.2 ends E3 over D3; Dm b12.2 ends D3 over C3.
+- The resolution law (`chordal_suspend._per_part`, `toward` and `_resolves`, hard) holds the next head to a step from
+  it, so the head is D3 (C) or C3 (Dm).
+- The next strike's bass rises a fourth to its root (G3; F3), and the resolved head lies a fourth or fifth under it.
+- `crossed` and `_between_lines` price that, but only at the NEXT strike, where the law leaves no other head. The
+  depth-first search backtracks on dead ends, never on cost (S6h.3), so the walk that forced it was chosen blind.
+
+**The rule** (`planner.chordal_cost_arioso.resolves_under`, the arioso's strikes only):
+- (As first registered; the landed rule is S6ee.1's third.) At strike *k*, where an inner part's last note over the
+  strike is a dissonance and EVERY tone of the next slot's chord within a step of it lies at or under the next
+  strike's bass, the choice costs now what the crossing will cost there: the next strike's beats, plus one (`crossed`
+  and `_between_lines`).
+- The resolution law and the walk are unchanged. Only the ranking sees one strike further.
+
+**Prediction** (registered before code; `output\s6ee\after` against master `1bf903a8a`'s S6dd.3 composes, the four
+seeds at once):
+- C b11 and Dm b13 lose their crossing on the beat, and the strong-beat crossings fall on C, Dm and D (to zero on at
+  least two). Gm stays at 0.
+- The top's block spread stays in Bach's band (S6dd) on all four.
+- Errors 0; no held half bars; the bass identical (it is planned before the heads); the sweep, the opening, the fast
+  sections and the fugues byte-identical, except within three strikes of the arioso's start.
+- **Hard stops:** a refusal; a surprise; held half bars; a new BLOCKER in Bob's blind reads of C/1000 and Dm/1002.
+
+**The critique (one round), and what it changed:**
+1. Restating the law as "every tone within a step" would drift from it at the edges: the range clamp, the bass's
+   key, the top's first sounded note. The rule now reads the law's own functions. For each part whose last note is a
+   dissonance, it takes `options` toward it, through `_resolves`, without the bass's key. It charges the cheapest of
+   those heads, or nothing where none is left.
+2. The anticipation (the resolution AT the dissonance) lies inside `_resolves`'s step, so it is counted.
+3. Two bass readings: `crossed` reads the strike's bass and `_between_lines` the bass line's highest note. Both are
+   read.
+4. Every part is read, the top and a non-walking inner part on a seventh included.
+5. "The bass identical" holds only without fallbacks (`give_way` rewrites the bass of a held half bar). None
+   occurred.
+
+### 6ee.1 Three composes (`output\s6ee\after`, against S6dd.3's composes on master `1bf903a8a`)
+
+**First, at the crossing's own weight** (the next strike's beats, plus one):
+
+| arioso | attacks under the bass, before / after | on beats 1 or 3 | bars moved |
+|---|---|---|---|
+| C/1000 | 13 / **0** | 2 / **0** | 10-12 |
+| Dm/1002 | 16 / 10 | 3 / 2 | 12-28 |
+| D/1010 | 8 / 4 | 2 / 1 | 23-28 |
+| Gm/1005 | 0 / 0 | 0 / 0 | none: byte-identical |
+
+- Errors 0; no half bars held; the body's bass identical. Dm's close (b27-28) drew its own bass: the retrieved final is
+  seated toward the parts' last pitches, which moved.
+- **A surprise, root-caused: Dm's top block spread fell from 5.4 to 3.5.** Dm's top heads were nearly unchanged; the
+  ruler's SKYLINE counts any part above the top, and S6dd.3's 5.4 owed its dip to the very crossings removed here. So
+  S6dd.3's "Dm enters the band" was an artifact at the band's edge, and is corrected. Dm's heads lie at 61-73 under an
+  arch at 75-79, held down by its drawn-bass stretches (S6dd.2). No listener names Dm's top static: Dm's residual,
+  logged.
+- **Bob, blind:** C/1000 draws no BLOCKER, and the arioso's crossings under the bass are no longer among his faults.
+  Those he names are in the opening (b4-7) and between the inner parts. **Dm/1002: a new BLOCKER at b12-13,** *"outer
+  voices move in parallel octaves at a V-I cadence into F"* (C5/C3 into F5/F3).
+- **The cause, a trade:** the crossing at b13 was priced at three units. To avoid it, the walk at b12.2 passed to the
+  other inner part, and the top re-struck C5 over C3 and leapt with the bass into F. Those octaves cost one unit
+  (`_joins`) plus the checker's warning, which is cheaper than the crossing, yet Bob grades them a BLOCKER and the
+  crossing a FLAW. A hard stop.
+
+**Second, with the outer voices' joins raised to the strike's beats** (`outer_joins`, so octaves could never be cheaper
+than the crossing):
+- Dm/1002 held a half bar (strike 12), a hard stop. Its crossings went back to 16, and D's moved bars grew to 23-33.
+- Raising the weights reorders the six choices the search prices at a strike (`BRANCH`), and the viable path fell out
+  of them. Weighting both faults up only moves the myopia: the search sees one strike ahead at most.
+
+**Third, landed: `resolves_under` as a NUDGE, one unit a part,** charged where every lawful resolution lies at or under
+the next strike's bass line. `outer_joins` is removed.
+- C/1000: 13 crossings to **0**, the notes byte-identical to the first compose, which Bob read with no BLOCKER.
+- Dm/1002, D/1010 and Gm/1005: byte-identical to S6dd.3, so there is no new fault and no gain.
+- Errors 0; no half bars held.
+- **Open:** Dm's crossings (b9, b13, b19) and D's (b16, b23). Their walks' alternatives cost more than one unit, and
+  the weight that would move them trades the crossing for worse. The cure is the search seeing further, which is
+  structural (its one-strike horizon, S6h.3), not a weight. Logged for the chordal search, not attempted here.
+- Tests: `capriccio_chordal_test` adds a must-price fixture. An alto on D3 over C E G, whose only lawful head over
+  G B D is D3, costs one unit under a G3 bass and nothing over a G2 bass, nothing when consonant, outside the arioso
+  or at the last strike.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

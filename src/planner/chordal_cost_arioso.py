@@ -11,12 +11,19 @@ cost, never a veto (CLAUDE.md: a rule a listener named). Split out of `planner.c
 - `astray`: the top's line at a strike (its notes' mean) lying a third or more from its ARCH home, one unit a third
   (Bob's "the top line circles around C5", Gm/1005 and C/1000: the arch was planned and read only as the last
   tie-break; toccata.md S6dd), and the top's LEAP to its head, one unit a third, so the arch is followed by step
-  and never bought with a leap (C/1000 b14's C#5 to B5, Bob's BLOCKER; S6dd.3).
+  and never bought with a leap (C/1000 b14's C#5 to B5, Bob's BLOCKER; S6dd.3);
+- `resolves_under`: a part ending a strike on a dissonance whose every lawful resolution lies under the next strike's
+  bass line, one unit a part, read one strike early (Bob's "track 2 runs below the left-hand bass ... 6/4 chords on
+  strong beats" on C/1000, Dm/1002 and D/1010; the search backtracks on dead ends, never on cost). A NUDGE: priced
+  at the crossing's own weight it traded Dm/1002's crossing for octaves in the outer voices, Bob's BLOCKER (S6ee.2).
 """
 from __future__ import annotations
 
 from planner.chordal_bass import relative
-from planner.chordal_heads import TOP, ChordalRequest, Step
+from planner.chordal_figure import dissonant
+from planner.chordal_heads import TOP, ChordalRequest, Step, options
+from planner.chordal_lines import strike_notes
+from planner.chordal_suspend import _resolves
 
 _PITCH_CLASSES: int = 12
 _SECONDS: frozenset[int] = frozenset({1, 2, 10, 11})    # a second or a seventh, any compound, as an interval class
@@ -48,6 +55,26 @@ def astray(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | Non
     leap: int = 0 if prev is None else abs(step.heads[TOP] - prev[TOP]) // _THIRD
     pitches = [m for _o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]] or [step.heads[TOP]]
     return leap + int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=TOP)) // _THIRD)
+
+
+def resolves_under(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each part whose last note over strike *k* is a dissonance and every head the resolution law
+    leaves it at strike *k* + 1 (`options` toward it, through `_resolves`, never the bass's key) lies at or under the
+    next strike's bass line. Nothing where no head is left: a dead end, the search's own (module docstring)."""
+    if not _arioso(r, k) or k + 1 >= len(r.strikes):
+        return 0
+    nxt = r.strikes[k + 1]
+    bass_hi: int = max(m for o, _d, m in r.bass_notes if nxt.onset <= o < nxt.onset + nxt.duration)
+    lasts: tuple[int, ...] = tuple(strike_notes(r, k=k, i=i, step=step)[-1][2] for i in range(len(r.parts)))
+    held_from = tuple((m, nxt.onset) for m in lasts)       # `_resolves` reads each part's last pitch alone
+    cost: int = 0
+    for i, last in enumerate(lasts):
+        if not dissonant(pitch=last, slot=r.slots[k]):
+            continue
+        heads = [p for p in options(r, k=k + 1, i=i, toward=last)
+                 if p != nxt.bass and _resolves(r, k=k + 1, i=i, head=p, held_from=held_from)]
+        cost += min((1 if p <= bass_hi else 0 for p in heads), default=0)
+    return cost
 
 
 def parallel_seconds(r: ChordalRequest, *, k: int, step: Step) -> int:

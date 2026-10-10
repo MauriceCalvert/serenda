@@ -13,7 +13,7 @@ from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
 from planner.chordal_bass import plan_bass
 from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
-from planner.chordal_cost_arioso import astray, parallel_seconds, returns as _returns
+from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns as _returns
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
@@ -478,6 +478,23 @@ def check_a_leap_toward_the_arch_pays_what_it_saves_in_the_arioso() -> None:
     step_up = astray(r, k=0, step=Step(heads=(74, 64, 55)), prev=(72, 64, 55))          # C5 to D5: a step
     leap_up = astray(r, k=0, step=Step(heads=(81, 64, 55)), prev=(72, 64, 55))          # C5 to A5: a sixth
     assert (step_up, leap_up) == (1, 2), "the step stays a third off the arch; the leap to it pays two thirds"
+
+
+def check_a_dissonance_whose_resolution_lies_under_the_next_bass_costs_now_in_the_arioso() -> None:
+    """S6ee, Bob on C/1000 b11: the inner part's run ended E3 over D3, resolved to D3 by law, and the next bass rose to
+    G3 -- a 6/4. Here the alto holds D3 over C E G; over G B D its only lawful head is D3 itself."""
+    r = replace(_req(), vary_from=Fraction(0))
+    s0, s1 = r.strikes
+    under = replace(r, strikes=(s0, replace(s1, bass=55)),                             # G3: over the resolution
+                    bass_notes=[(s0.onset, s0.duration, s0.bass), (s1.onset, s1.duration, 55)])
+    dissonant_alto = Step(heads=(72, 64, 50))                                           # D3 over C E G
+    assert resolves_under(under, k=0, step=dissonant_alto) == 1, "its only lawful head lies under the bass: one unit"
+    over = replace(r, strikes=(s0, replace(s1, bass=43)),                               # G2: under it
+                   bass_notes=[(s0.onset, s0.duration, s0.bass), (s1.onset, s1.duration, 43)])
+    assert resolves_under(over, k=0, step=dissonant_alto) == 0, "resolving above the bass: free"
+    assert resolves_under(under, k=0, step=Step(heads=(72, 64, 48))) == 0, "C3 is consonant: nothing to resolve"
+    assert resolves_under(replace(under, vary_from=None), k=0, step=dissonant_alto) == 0, "outside the arioso: free"
+    assert resolves_under(under, k=1, step=dissonant_alto) == 0, "the last strike: no next bass to read"
 
 
 def check_after_a_fast_section_the_arch_spans_the_arioso_alone() -> None:
