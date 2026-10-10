@@ -28,7 +28,7 @@ from planner.chordal_figure import Notes, line_notes, resolvable, unresolved
 from planner.idea_plan import Role
 from playability.playability_hand_reach import ReachBody
 from realizer.sweep_contour import anchor
-from planner.chordal_clear import clear, resolves_over_bass
+from planner.chordal_clear import clear, in_body, resolves_over_bass
 
 _PITCH_CLASSES: int = 12
 NEAR: int = 12                                  # a head lies within an octave of its part's home
@@ -111,7 +111,7 @@ class ChordalRequest:
         lo, hi = self.inner_ranges[i - 1]
         return (all(lo <= p <= hi for _o, _d, p in notes) and not unresolved(notes=notes, head=head, slot=self.slots[k])
                 and resolvable(last=notes[-1][2], slot=self.slots[k], after=self.after(k))
-                and (self.vary_from is None or self.strikes[k].onset < self.vary_from or clear(self, notes)))
+                and (not in_body(self, k) or clear(self, notes)))
 
 
 @dataclass(frozen=True)

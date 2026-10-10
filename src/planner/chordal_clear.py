@@ -24,6 +24,12 @@ def _arioso(r: ChordalRequest, k: int) -> bool:
     return r.vary_from is not None and r.strikes[k].onset >= r.vary_from
 
 
+def in_body(r: ChordalRequest, k: int) -> bool:
+    """Whether strike *k* lies in an arioso idiom's body, the fast section included (`returns_from`, S6rr: D/1010's fast
+    section ran its inner parts under the bass, as the arioso had before S6oo)."""
+    return r.returns_from is not None and r.strikes[k].onset >= r.returns_from
+
+
 def clear(r: ChordalRequest, notes: Notes) -> bool:
     """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with it
     (S6oo: Gm/1005 b25's walker ran C3 A2 B-flat2 a second over the bass, Bob's BLOCKER)."""
@@ -31,10 +37,10 @@ def clear(r: ChordalRequest, notes: Notes) -> bool:
 
 
 def head_clear(r: ChordalRequest, *, k: int, head: int) -> bool:
-    """Whether an inner part HOLDING *head* over strike *k* clears the bass line under it, in the arioso (S6oo: Gm/1005
-    b25, a held A2 over the bass's passing G2); elsewhere always."""
+    """Whether an inner part HOLDING *head* over strike *k* clears the bass line under it, in an arioso idiom's body
+    (S6oo: Gm/1005 b25, a held A2 over the bass's passing G2; S6rr); elsewhere always."""
     s = r.strikes[k]
-    return not _arioso(r, k) or clear(r, [(s.onset, s.duration, head)])
+    return not in_body(r, k) or clear(r, [(s.onset, s.duration, head)])
 
 
 def _bass_at(r: ChordalRequest, t: Fraction) -> int | None:
