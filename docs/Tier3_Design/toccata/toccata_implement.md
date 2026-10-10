@@ -2549,6 +2549,27 @@ error, a surprise, a BLOCKER in moved bars.
 Dm, Gm, D byte-identical; errors 0, no refusal; warnings C 64 -> 63; compose times unchanged. **Bob, blind, on C's
 fugue:** no BLOCKER (b14 the closest, a FLAW at semiquaver speed). **The four default works now draw no BLOCKER.**
 
+## 4cc. The rest pass's breaths never silence the texture (2026-10-10; three-part D/1010 b65, Bob's BLOCKER)
+
+**The cause** (a peer lane's blind read of `capriccio_work` D/1010, work b106 = fugue b65): every part is silent for an
+eighth at beat 2 -- the top's D5 and the bass's F#3 (the subject) cut from a quarter to an eighth, the middle part
+resting (its entry breath); the model bar (b3 of the exposition, work b44) holds through. The cuts are the grammar-rest
+pass's (`weave_rest_pass`): it divides each part's long cells by clipping a breath off a note, part by part, read for
+hard faults and the veto -- but never for whether ANOTHER part still sounds, so breaths in every part can coincide.
+
+**Fix** (`weave_rest_pass._covered`, in `_clip`): a breath is taken only where some other part sounds through it.
+Not a veto on the music: a clip is the pass's optional proposal, already declined where it adds a fault.
+
+**Prediction** (the four default works against master d80ffff7f+): capriccios byte-identical; fugues move only at
+breaths that coincided with every other part's silence; D b65's hole gone; errors 0. **Hard stops:** a refusal, a
+new error, a surprise, a BLOCKER in moved bars.
+
+**Result, as predicted:** one note each on two works, both restored to the planned length -- D/1010 work b106 the
+top's D5 a quarter again (the bar now holds through as its model does), C/1002 work b35 (fugue b7) a G4 an eighth
+again (a sixteenth's silence at beat 4.75, unread by Bob, also a hole); Dm, Gm byte-identical; errors 0. A count of
+every instant all parts rest, in the four fugues: master 2, now 0. Not re-read by Bob: the only change restores
+planned durations where the texture had stopped.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

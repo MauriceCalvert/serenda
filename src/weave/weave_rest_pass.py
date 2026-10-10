@@ -79,9 +79,21 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
     return keys
 
 
+def _covered(surface: list[Placed], voice: int, lo: Fraction, hi: Fraction) -> bool:
+    """Whether some part other than *voice* sounds at every instant of [lo, hi): a breath clipped there leaves the
+    texture sounding (toccata_implement.md S4cc: three-part D/1010 b65, every part breathing one eighth at once)."""
+    reach: Fraction = lo
+    for p in sorted((p for p in surface if p.voice != voice and p.off > lo and p.onset < hi), key=lambda p: p.onset):
+        if p.onset > reach:
+            return False
+        reach = max(reach, p.off)
+    return reach >= hi
+
+
 def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) -> list[Placed]:
     """*surface* with the note at *key* clipped by the first breath that adds no hard fault (read on the clip's window,
-    ``weave_rest_window``) and no veto hit, else unchanged."""
+    ``weave_rest_window``), no veto hit and no SILENCE (``_covered``: another part sounds through the breath), else
+    unchanged."""
     held: list[Fraction] = [p.onset + p.duration for p in surface if (p.voice, p.onset) == key]
     if not held:
         return surface
@@ -94,7 +106,7 @@ def _clip(cx: WeaveComplex, surface: list[Placed], key: tuple[int, Fraction]) ->
             if (p.voice, p.onset) == key and p.duration >= clip + _MIN_TAIL else p
             for p in surface]
         notes = to_notes(surface_sorted(trial), cx.key)
-        if (trial != surface and not clip_faults(notes=notes, voice=key[0], span=span, metre=cx.metre,
+        if (trial != surface and _covered(surface, key[0], max(held) - clip, max(held)) and not clip_faults(notes=notes, voice=key[0], span=span, metre=cx.metre,
                                                  compass=cx.compass) - standing
                 and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)):
             return trial
