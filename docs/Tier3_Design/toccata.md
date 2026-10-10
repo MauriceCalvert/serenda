@@ -5693,6 +5693,70 @@ the next strike's bass line. `outer_joins` is removed.
   G B D is D3, costs one unit under a G3 bass and nothing over a G2 bass, nothing when consonant, outside the arioso
   or at the last strike.
 
+## 6ff. The arioso's search looks one strike ahead: REFUTED, not landed (2026-10-10; S6ee.1's open item)
+
+**Why:** S6ee showed the arioso's remaining crossings under the bass (Dm/1002 b9, b13, b19; D/1010 b16, b23; Bob's
+6/4s) are a HORIZON fault, not a weight.
+- The depth-first search (`planner.chordal_search`) ranks a strike's choices by their own cost and the warnings of the
+  lines so far. It backtracks only on dead ends.
+- So a choice whose consequence at the next strike is forced (a dissonance's lawful resolution under a rising bass) is
+  chosen blind.
+- Pricing that one consequence by hand (`resolves_under`) either traded it for worse (octaves in the outer voices,
+  Bob's BLOCKER) or, as a one-unit nudge, moved only C/1000.
+
+**The rule** (`chordal_search._ahead`, the arioso's strikes only: `vary_from`):
+- Each of the `BRANCH` choices priced at strike *k* also pays the cheapest OWN cost (`head_cost`, as `_ranked` orders
+  it) of the choices it leaves at strike *k* + 1 that the hands can hold. Nothing where none is left: a dead end is the
+  search's own, found when it gets there.
+- `resolves_under`, a hand-made case of the same look, is removed.
+- The look is one strike, own costs only: the checker's warnings at *k* + 1 are not priced ahead, which keeps it to the
+  cost of ranking one strike, not pricing it.
+
+**Prediction** (registered before code; `output\s6ff\after` against S6ee's composes on master `e47094bac`, the four
+seeds at once):
+- The arioso moves on Dm/1002 and D/1010 and may move on C/1000 and Gm/1005. The crossings under the bass on beats 1
+  and 3 fall to at most one on every seed, and the attacks under the bass fall on Dm and D.
+- The top's block spread stays in Bach's band on C, D and Gm (S6dd.3). The crossings are measured on the ruler of
+  S6ee.
+- Errors 0; no half bars held; the body's bass identical; the sweep, the opening and the fast sections byte-identical
+  (bar moves only from the arioso's first bar); the fugues byte-identical.
+- The compose time of the four rises by less than half.
+- **Hard stops:** a refusal; a surprise; a held half bar; a new BLOCKER in Bob's blind reads of Dm/1002 and D/1010.
+
+**The critique (one round), and what it changed.**
+- Looking ahead at OWN cost alone would price the crossing at full weight and the outer octaves at one unit: S6ee's
+  trade, worse. So the look-ahead prices each next choice in FULL (`_price`, its warnings).
+- It walks the next strike's first `BRANCH` holding choices in rank order, as that strike's own search would, and
+  stops once no cheaper total is possible.
+- A choice that leaves the next strike nothing ranks after every other (`_NO_WAY`), not first.
+- The gate is the arioso at *k*. The byte-identity claims regain S6ee's caveats: within three strikes of the
+  arioso's start, and the close's reseated final.
+
+**Composed** (`output\s6ff\after` against `before`, master `e47094bac`, the four seeds at once):
+
+| seed | attacks under the bass, before / after | on beats 1 or 3 | bars moved |
+|---|---|---|---|
+| C/1000 | 0 / **7** | 0 / 1 | 8-25 |
+| Dm/1002 | 16 / - | 3 / - | **refused** |
+| D/1010 | 8 / **0** | 2 / **0** | 15-39 |
+| Gm/1005 | 0 / 0 | 0 / 0 | 15-25 |
+
+- **Dm/1002 refused** (hard stop): *"support BWV 916/2 approach: no runner over the inner parts passes the HARD
+  checks (the hand's range, the hands' reach)"*. The arioso's last heads moved, and the APPROACH, whose runner plays
+  over the inner parts held from them, found no line the hands can reach. That is a latent fragility of the approach:
+  any change to where the arioso ends can trip it. It is logged as its own item.
+- **C/1000 regressed:** S6ee's nudge had cleared it, but looking one strike ahead re-ranks the whole arioso, and b11
+  crosses again.
+- **Time:** 306 s against 202 s, 51% more, beyond the "less than half" predicted.
+- D/1010 is cleared, the one gain.
+- **Verdict:** a refusal, a regression on a seed a listener had passed, and the time. The code is discarded and master
+  keeps S6ee's nudge.
+- **What it teaches:** the horizon is real (D's crossings went to zero), but one strike of look-ahead is not monotone.
+  It re-ranks the whole body, and the approach downstream is not robust to where the body ends.
+- **Before another attempt:** the approach must be robust to the body's end (its runner over held inner parts may
+  need to re-seat them, or the body must price the approach's reach at its last strike). A look-ahead must also be
+  measured on more seeds than four.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
