@@ -6311,6 +6311,26 @@ the 27-compose stress screen, branch against master `6ff84dcc6`):
   - **D/1010:** in the capriccio *"the voices keep their order except at bars 9 and 17"*, the top dipping under the
     inner parts. The pools are gone. His one BLOCKER is the fugue's b64 F natural, unchanged and the fugue lane's.
 
+## 6tt. The top kept above the upper inner part: REFUTED (2026-10-10)
+
+**The fault:** the top dipping under the inner parts. Bob names it on D/1010 (b9, b11, b16-17, in every read) and
+C/1000 (b8-9). Gm/1005's fast-section octave drops he hears as a deliberate figure.
+
+**Tried:** S6ss's order extended to the top. In the body, every note of the top's line at a strike lies above the
+upper inner part's head (`chordal_clear.inner_order`).
+
+**Composed** (every compose under a timeout; the six seeds and the 27-compose stress screen against master
+`a37e55f9f`):
+- The top under an inner part over the body: 210 -> 11 over all 33 composes, 0 on the six seeds.
+- **But half bars HELD where master holds none:** Gm/1005 strikes 11-12 (its fast section), G/1101 strikes 18-19 (its
+  arioso), Fm/1211 strike 4. A hard stop.
+- The top's figures (the fast section's octave drop, the arioso's falling runs) leave a strike no choice once the
+  upper inner part must stay under all of them.
+
+**Refuted; the code is discarded.** Unlike S6oo-S6ss, the constraint binds the line that carries the music. A future
+attempt would have to let the INNER part move out of the top's way (re-voice the alto under a falling run), not
+forbid the top's figure.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
