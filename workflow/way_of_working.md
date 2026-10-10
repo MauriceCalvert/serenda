@@ -260,7 +260,7 @@ Defaults for a stage; a stage may exceed them only when it says why, in its desi
   sweep, a census, an ad hoc script) is wrapped: `.venv\Scripts\python.exe tools\machine_lock.py run --label "<what>"
   -- <command ...>`; `machine_lock.py status` names the holder. The lock serialises sessions; `q1_guard` still guards a
   run from every other memory user. **Every compose launch carries a TIMEOUT** (operator 2026-10-10, *"when
-  launching composes always set a timeout to catch loops"*): `timeout 1200 .venv/Scripts/python.exe tools/... < /dev/null`
+  launching composes always set a timeout to catch loops"*; then *"timeout for a compose is 3 minutes"*): `timeout 180 .venv/Scripts/python.exe tools/... < /dev/null`
   -- stdin closed, and a report step never reads a file variable it has not checked (`grep pattern $f` with an empty
   `$f` waits on stdin forever: a four-piece recompose sat 2h32 so). Independent gate steps run
   side by side. A byte-compared gate that is
