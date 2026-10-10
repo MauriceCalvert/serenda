@@ -2468,6 +2468,31 @@ byte-identical; capriccios byte-identical; errors 0. b16 now sounds E-flat5 over
 A2: no doubled ninth. **Bob** (blind, three-part Gm/1005): no BLOCKER; in the moved bars a FLAW only (b15-18, the
 upper pair fused). Released.
 
+## 4z. The inversion's seats, tied on collisions, ranked by warnings (2026-10-10; three-part C/1002 b7)
+
+**The cause** (Bob's BLOCKER, three-part C/1002's fugue b7, the INVERSION entry): the inverted subject and the bass
+run in struck sevenths and ninths with the top silent -- B3 over C3, then B3/A2 to A3/G2, parallel ninths both stepping
+down. The checker's `parallel_seconds` WARNING (the arioso lane's) reads that motion, but S4w ranked the inversion's
+seats by collisions alone (struck unisons, then literal seconds), so the warning never entered the choice.
+
+**First build, refuted by its screen:** each axis's seats ranked by collision cost, then by the block's WARNINGS --
+nothing moved. An octave seat keeps every interval with the bass mod 12, so parallel ninths stay parallel seconds in
+every seat: only the AXIS changes them. **Fix** (`weaver_station.inversion_candidates`): at each level every (axis,
+seat) is ranked by collision cost, then by the WARNINGS the deployed block carries (`weave_entry.block_warnings`,
+S4s.1), the fixed axis order the last tie-break. A cost, never a veto.
+
+**Prediction** (four at once against master: three-part C/1002 and Gm/1005, four-part woven C/1002 and D/1010):
+capriccios byte-identical; fugues move only at an inversion entry (and the episode landing into it) where seats tie
+on collisions and differ in warnings; three-part C b7's parallel ninths gone; errors 0. **Hard stops:** a refusal, a
+new error, a surprise, a BLOCKER in moved bars.
+
+**Second build, refuted too: NOTHING moved** on the four (three-part C/1002 and Gm/1005, four-part C/1002 and
+D/1010 byte-identical). Ranking every (axis, seat) did not change three-part C b7 either: at that level no other axis
+or seat ties it on collisions and carries fewer warnings -- the clash is the certified inversion against its own
+countersubject, not a choice the station makes. Two attempts, both surprises: REVERTED, recorded (way_of_working, hard
+stops). Reaching it would mean the inversion device admitting the countersubjects varied or another entry, a design
+for the fugue lane. Three-part C/1002 b7 stays a BLOCKER, on the three-part texture still awaiting his choice (S6 item 9).
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
