@@ -41,17 +41,3 @@ def _hold(r: ChordalRequest, k: int) -> ChordalRequest:
     return replace(r, roles=r.roles[:k] + (_held(r.roles[k]),) + r.roles[k + 1:],
                    bass_notes=sorted([n for n in r.bass_notes if not s.onset <= n[0] < s.onset + s.duration]
                                      + [(s.onset, s.duration, s.bass)]))
-
-
-def giver(r: ChordalRequest, dead: int) -> int:
-    """The half bar that gives way for a dead end at *dead*: the dead strike, or -- where it is held already -- the
-    nearest earlier half bar still playing its cell (-1 where none is)."""
-    return next((j for j in range(dead, -1, -1) if r.roles[j].kind != "held"), -1)
-
-
-def yields(r: ChordalRequest, dead: int) -> bool:
-    """Whether giving way at *dead* passes to another cell of its kind (`Role.alternates`) rather than HOLDING the
-    chord: a cell for a cell is a preference's own step, and only the held chord, the last resort, earns the deeper
-    search (S6ll)."""
-    k: int = giver(r, dead)
-    return k >= 0 and bool(r.roles[k].alternates)

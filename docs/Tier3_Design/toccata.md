@@ -6112,6 +6112,20 @@ the search's equilibrium. The gains left need the structural items recorded abov
 - the walk re-voiced at its source (S6kk);
 - a held key the support can re-voice (S6jj).
 
+## 6nn. S6ll, S6kk and S6mm together: REFUTED (2026-10-10)
+
+**Tried:** the three at once: S6ll's deeper search before a held chord, S6kk's walker line against its home, and
+S6mm's arch at a unit a whole step. The test was whether the deeper search frees the strikes the two costs strand.
+
+**Composed** (the six seeds and the 27-compose stress screen, branch against master; all 27 compose on both):
+- **C/1000 still holds strike 16**, the deeper search included: a hard stop.
+- The top's block spread moves both ways, as in S6mm: A/1105 5.0 -> 8.8, C/1100 2.4 -> 9.9, Gm/1005 6.3 -> 9.3; but
+  F/1202 5.4 -> 1.3, Fm/1211 5.4 -> 1.7, Am/1206 3.1 -> 1.9, Dm/1002 5.4 -> 3.4.
+
+**Refuted; the code is discarded.** This confirms S6mm's reading: the arioso's chordal search is at its equilibrium,
+and a sum of costs does not move it. Not tried again without a structural change to the search or to the walk's
+source.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
