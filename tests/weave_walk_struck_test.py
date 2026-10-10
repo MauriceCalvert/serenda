@@ -39,3 +39,14 @@ def check_a_dissonance_doubled_in_octaves_over_a_walk_note_costs_one() -> None:
     assert doubled_dissonance(walk, [_n(75, F(3, 8))]) == 0, "a single passing dissonance is Bach's"
     assert doubled_dissonance(walk, [_n(75, F(3, 8)), _n(61, F(3, 8), voice=1)]) == 0, "E-flat and C-sharp: not doubled"
     assert doubled_dissonance(walk, [_n(74, F(3, 8)), _n(62, F(3, 8), voice=1)]) == 0, "D in octaves: a consonance"
+
+
+def check_an_upper_note_under_the_walk_costs_one_each() -> None:
+    """toccata_implement.md S4bb (three-part C/1002 b11): each upper note attacked below the sounding walk note costs one
+    -- a bar's ten notes under the bass cost ten; a note above it, or attacked where no walk note sounds, costs nothing
+    (REJECT halves)."""
+    from weave.weave_walk_struck import under_walk
+    walk = [_n(50, F(0), duration=F(1, 4), voice=2), _n(45, F(1, 4), duration=F(1, 4), voice=2)]   # D3, then A2
+    assert under_walk(walk, [_n(38, F(0)), _n(34, F(1, 8)), _n(33, F(1, 4))]) == 3, "D2, A#1, A1 all under"
+    assert under_walk(walk, [_n(62, F(0)), _n(57, F(1, 4))]) == 0, "D4 over D3, A3 over A2"
+    assert under_walk(walk, [_n(30, F(1, 2))]) == 0, "no walk note sounds at beat 3"

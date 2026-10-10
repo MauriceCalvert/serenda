@@ -7,7 +7,7 @@ Each bar's nodes are those every walk content of the bar admits (``weave_ep_sets
 meet). A node's UNARY terms, EXACT: the faults the piece checker finds it adding to the walk's bar and the planned
 context (every kind: a WARNING costs one; an ERROR refuses the node, which leaves the bar), its R7, Bob's doubled
 leading tone (``weave_walk_against.doubled_leading``), Bob's grind (``weave_walk_struck``: an upper note struck with a
-walk seat a second, seventh or ninth from it, S8.14.16), Bob's hollow downbeat (``weave_walk_hollow``, S4t), SPACING at
+walk seat a second, seventh or ninth from it, S8.14.16), Bob's hollow downbeat (``weave_walk_hollow``, S4t), an upper note under the walk (``under_walk``, S4bb), SPACING at
 each walk seat of the bar (a fourth below the node's lowest upper note there), its rank. Exact before the forward, not
 lazily: a bound loose in the first term alone made
 the best-first search enumerate every path the bound under-priced (S8.14.10). Pairwise: ``weave_ep_join``. The vector
@@ -27,7 +27,7 @@ from weave.weave_walk_against import doubled_leading
 from weave.weave_walk_faults import any_hard, cost_of
 from weave.weave_walk_frame import Frame
 from weave.weave_walk_hollow import hollow_downbeats
-from weave.weave_walk_struck import doubled_dissonance, struck_on_seats
+from weave.weave_walk_struck import doubled_dissonance, struck_on_seats, under_walk
 
 _FOURTH: int = 5
 _PERCENT: int = 100
@@ -52,7 +52,7 @@ def unary(fr: Frame, node: Node, walk: Sequence[Note], context: Sequence[Note]) 
                 default=None) for s in seats]
     terms: dict[str, int] = {"cost": cost_of(faults) + node.r7 + doubled_leading(fr, mine, notes)
                              + struck_on_seats(seats, notes) + hollow_downbeats(seats, notes, bar_start=lo)
-                             + doubled_dissonance(mine, notes),
+                             + doubled_dissonance(mine, notes) + under_walk(mine, notes),
                              "prefs": sum(1 for s, low in zip(seats, lows) if low is not None and s.pitch > low - _FOURTH)}
     if node.spec is not None:
         new, plays, recent, material, inv, sustain, oblique, band, plan = node.rank

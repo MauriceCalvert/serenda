@@ -38,3 +38,12 @@ def doubled_dissonance(walk: Sequence[Note], uppers: Sequence[Note]) -> int:
         clashing = [p for p in at.get(w.onset.ticks, ()) if abs(p - w.pitch) % 12 in _GRIND]  # lawcheck: L028 an ic
         count += len(clashing) >= 2 and len({p % 12 for p in clashing}) < len(clashing)  # lawcheck: L028 pc
     return count
+
+
+def under_walk(walk: Sequence[Note], uppers: Sequence[Note]) -> int:
+    """COST -- an upper part UNDER the walk (toccata_implement.md S4bb; three-part C/1002 b11): one unit per upper note
+    attacked below the walk note sounding at its onset. The checker's `voice_crossing` prices a crossed SPAN once, so a
+    whole bar two octaves under the bass cost one, less than an in-band seat's two struck clashes; per note, a brief
+    exchange stays cheap and a bar under the bass does not."""
+    return sum(1 for u in uppers for w in walk
+               if w.onset.ticks <= u.onset.ticks < w.onset.ticks + w.duration.ticks and u.pitch < w.pitch)

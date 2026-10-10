@@ -2529,6 +2529,26 @@ BLOCKERs on the four 3 -> 1. Landed on the net; C b10-12 (a part under the bass 
 Tests: every file green but seven that fail on master too (formation tables, packaging, import roots, pitch tables,
 tension measure), untouched here.
 
+## 4bb. An upper part under the walk, a cost per note (2026-10-10; three-part C/1002 b11, Bob's BLOCKER)
+
+**The cause** (root-caused by probe): bar 11 opens the walked episode b11-16; track 1's run (pass 2's node, its seat at
+its compass floor) plays F2-F1, two octaves under its band and under the walking bass, then leaps 28 semitones back.
+Two things let it win: (1) `weave_ep_bits._treated` judges walk-against-upper intervals mod 12, so under the bass a
+fourth reads as a fifth and only the crossed seat passes admission at two walk notes; (2) the checker's
+`voice_crossing` WARNING prices a crossed span ONCE, so the node cost 1 against the best in-band node's 3.
+
+**Fix** (`weave_walk_struck.under_walk`, in `weave_ep_uppers.unary`'s cost): one unit per upper note attacked below the
+walk note sounding with it. A cost, never a veto: a brief exchange under the bass stays cheap, a bar does not. Test
+with its must-reject halves. Pass 1's bound is left as it is (still a lower bound, looser).
+
+**Prediction** (the four default works against master fe63cd888): capriccios byte-identical; fugues move only in walked
+episodes where an upper note sat under the walk; C b11's crossed run gone; errors 0. **Hard stops:** a refusal, a new
+error, a surprise, a BLOCKER in moved bars.
+
+**Result, as predicted:** only C moved -- fugue b11-12 (work b39-40); track 1 now runs G4 down to A#3, in its band;
+Dm, Gm, D byte-identical; errors 0, no refusal; warnings C 64 -> 63; compose times unchanged. **Bob, blind, on C's
+fugue:** no BLOCKER (b14 the closest, a FLAW at semiquaver speed). **The four default works now draw no BLOCKER.**
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
