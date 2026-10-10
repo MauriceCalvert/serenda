@@ -2493,6 +2493,10 @@ countersubject, not a choice the station makes. Two attempts, both surprises: RE
 stops). Reaching it would mean the inversion device admitting the countersubjects varied or another entry, a design
 for the fugue lane. Three-part C/1002 b7 stays a BLOCKER, on the three-part texture still awaiting his choice (S6 item 9).
 
+**Four-part D/1010 fugue b27** (default consort, the arioso lane's blind read on adf58788f: an inner part dropped to
+F#2 under the bass): recomposed on master 18bb7fb77 it is gone -- the inner part now runs B3-E5 above the bass's B2-D3.
+Later landings (S4s.1, S4y) moved it; nothing to fix.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**
