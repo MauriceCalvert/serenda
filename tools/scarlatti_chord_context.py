@@ -29,6 +29,7 @@ import numpy as np
 
 from analysis.pattern.pattern_agree import aligned, predictions
 from analysis.pattern.pattern_context import Annotations, Chord, features
+from analysis.pattern.pattern_outcome import LEAP_HIDDEN, leap_outcome
 from analysis.pattern.pattern_mine import Rule, covering, matrix, measure, mine, wilson
 from analysis.pattern.pattern_partial import occurrences
 from analysis.pattern.pattern_points import LOWER, UPPER, points
@@ -121,6 +122,8 @@ def main() -> None:
     ap.add_argument("--nulls", type=int, default=10)
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--fresh", action="store_true")
+    ap.add_argument("--outcome", choices=("chord", "leap"), default="chord",
+                    help="leap (W4-04): the line reached by a leap; the split is the previous step's leap")
     ap.add_argument("--show", type=int, default=12)
     ap.add_argument("--overlap", type=float, default=0.5)
     ap.add_argument("--out", default="output/w4_context")
@@ -135,20 +138,29 @@ def main() -> None:
     sonata = np.array([p["movement"] for p in per for _r in p["rows"]])
     where = [f"K{p['K']} b{b}" for p in per for b in p["bar"]]
     prev = np.array([r["prev"] == "True" for r in rows])
+    if args.outcome == "leap":
+        leap, before = leap_outcome(rows, list(staff), list(sonata))
+        y, prev = np.array(leap), np.array(before)
+        rows = [{f: v for f, v in r.items() if f not in LEAP_HIDDEN} for r in rows]
     keys, x = matrix(rows)
-    keep = np.array([(not args.new_only and not args.fresh or not r["partner"].startswith("chord"))
+    keep = np.array([args.outcome == "leap" or (not args.new_only and not args.fresh
+                                                or not r["partner"].startswith("chord"))
                      and (not args.fresh or (r["prev_bar"] == "False" and r["this_bar"] == "False"))
-                     and (s != UPPER or r["other_now"] != "silent") for r, s in zip(rows, staff)])
+                     and (args.outcome == "leap" or s != UPPER or r["other_now"] != "silent")
+                     for r, s in zip(rows, staff)])
     silent = (staff == UPPER) & np.array([r["other_now"] == "silent" for r in rows])
     print(f"upper-staff onsets with the lower staff silent: {int(silent.sum())}, chords {int((silent & y).sum())} "
           f"({(silent & y).sum() / max(1, silent.sum()):.1%}) -- excluded below (not hand-safe)")
     rng = np.random.default_rng(_NULL_SEED)
-    out = Path(args.out + ("_fresh" if args.fresh else "_new" if args.new_only else ""))
+    out = Path(args.out + ("_leap" if args.outcome == "leap" else "_fresh" if args.fresh
+                           else "_new" if args.new_only else ""))
     out.mkdir(parents=True, exist_ok=True)
     print(f"onsets {len(rows)}, chords {int(y.sum())} ({y.mean():.1%}); kept {int(keep.sum())}")
     saved: dict[str, list] = {}
     for st, st_name in ((UPPER, "upper"), (LOWER, "lower")):
-        for pv, pv_name in ((False, "ENTERING (previous onset single)"), (True, "STAYING (previous onset chord)")):
+        splits = ((False, "after a STEP (previous step no leap)"), (True, "after a LEAP")) if args.outcome == "leap" \
+            else ((False, "ENTERING (previous onset single)"), (True, "STAYING (previous onset chord)"))
+        for pv, pv_name in splits:
             pop = (staff == st) & (prev == pv) & keep
             replicated: list[tuple[Rule, tuple, tuple, float]] = []
             examples: dict = {}

@@ -23,6 +23,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
+from analysis.pattern.pattern_outcome import LEAP_HIDDEN, leap_outcome
 from analysis.pattern.pattern_points import UPPER
 from scarlatti_chord_context import _one
 from scarlatti_chord_placement import _MOVEMENTS
@@ -89,6 +90,7 @@ def main() -> None:
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--ridge", type=float, default=1.0)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--outcome", choices=("chord", "leap"), default="chord")
     args = ap.parse_args()
     conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
     jobs = [(args.db, m, int(k)) for m, k, _n, _d in conn.execute(_MOVEMENTS)]
@@ -100,12 +102,18 @@ def main() -> None:
     sonata = np.array([p["movement"] for p in per for _r in p["rows"]])
     safe = np.array([s != UPPER or r["other_now"] != "silent" for r, s in zip(rows, staff)])
     prev = np.array([r["prev"] == "True" for r in rows])
+    if args.outcome == "leap":
+        leap, before = leap_outcome(rows, list(staff), list(sonata))
+        y, prev = np.array(leap, dtype=bool), np.array(before)
+        rows = [{f: v for f, v in r.items() if f not in LEAP_HIDDEN} for r in rows]
+        safe = np.ones(len(rows), dtype=bool)
     ids = np.unique(sonata)
     fold_of = dict(zip(np.random.default_rng(_FOLD_SEED).permutation(ids), np.arange(len(ids)) % args.folds))
     fold = np.array([fold_of[s] for s in sonata])
     context = tuple(f for f in rows[0] if f not in _PERSIST + _MATERIAL + _OUT)
-    models = {"M0 base": (), "M1 +persistence": _PERSIST, "M2 +material": _PERSIST + _MATERIAL,
-              "M3 +context": _PERSIST + _MATERIAL + context}
+    material = tuple(f for f in _MATERIAL if f in rows[0])
+    models = {"M0 base": (), "M1 +persistence": _PERSIST, "M2 +material": _PERSIST + material,
+              "M3 +context": _PERSIST + material + context}
     pred = {m: np.full(len(rows), np.nan) for m in models}
     for st in (0, 1):
         for pv in (False, True):
@@ -120,8 +128,9 @@ def main() -> None:
                         pred[name][pop[te]] = 1 / (1 + np.exp(-(x[te] @ w)))
     print(f"onsets scored {int(safe.sum())} (upper staff with the lower silent excluded: {int((~safe).sum())}); "
           f"chords {int(y[safe].sum())} ({y[safe].mean():.1%}); {args.folds} folds by sonata ({len(ids)} sonatas)")
-    for label, mask in (("ALL onsets", safe), ("ENTERING (previous onset single: where a passage may start)",
-                                               safe & ~prev), ("STAYING (previous onset a chord)", safe & prev)):
+    split = (("ENTERING (previous onset single: where a passage may start)", "STAYING (previous onset a chord)")
+             if args.outcome == "chord" else ("after a STEP (previous step no leap)", "after a LEAP"))
+    for label, mask in (("ALL onsets", safe), (split[0], safe & ~prev), (split[1], safe & prev)):
         for st, sname in ((None, "both staves"), (0, "upper"), (1, "lower")):
             m = mask if st is None else mask & (staff == st)
             print(f"\n{label} -- {sname}: n {int(m.sum())}, chords {int(y[m].sum())} ({y[m].mean():.1%})")
@@ -129,7 +138,7 @@ def main() -> None:
             for name in models:
                 a, ll, br = _scores(y[m], pred[name][m])
                 print(f"  {name:16s} AUC {a:.3f}   log-loss {ll:.4f} ({(1 - ll / base_ll):+.1%} vs M0)   Brier {br:.4f}")
-            if label.startswith("ENTERING"):
+            if label == split[0]:
                 rate = y[m].mean()
                 for name in ("M2 +material", "M3 +context"):
                     score = pred[name][m]
