@@ -18,7 +18,10 @@ cost, never a veto (CLAUDE.md: a rule a listener named). Split out of `planner.c
   at the crossing's own weight it traded Dm/1002's crossing for octaves in the outer voices, Bob's BLOCKER (S6ee.2);
 - `tendency`: the top leaving a TENDENCY tone (`chordal_figure.leans`: a tritone inside its slot's chord) by more than
   a step, one unit -- a nudge, not the resolution law, and blind to direction (Bob on C/1000 and D/1010: sevenths and
-  leading tones abandoned at the joins; S6gg).
+  leading tones abandoned at the joins; S6gg);
+- `walk_astray`: the walker's line at a strike (its notes' mean, its head included) lying a third or more from the
+  part's drawn home, one unit a third: S6dd's reading of the top, for the walker (Bob on C/1000, Am/1206, D/1010:
+  inner parts leaping back to their homes after a falling walk; S6kk).
 """
 from __future__ import annotations
 
@@ -47,6 +50,16 @@ def returns(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> in
     now = relative(r.top_line(k=k, head=step.heads[TOP])[0], r.strikes[k].onset)
     return 1 if len(now) > 1 and now == relative(r.top_line(k=k - 1, head=before.heads[TOP])[0],
                                                  r.strikes[k - 1].onset) else 0
+
+
+def walk_astray(r: ChordalRequest, *, k: int, step: Step) -> int:
+    """One unit for each third (`_THIRD`) between the walker's line at strike *k* -- its notes' mean, its head
+    included -- and the walking part's drawn home (module docstring)."""
+    if not _arioso(r, k) or step.walker is None:
+        return 0
+    i = step.walker
+    pitches = [step.heads[i]] + [m for _o, _d, m in r.walk(k=k, head=step.heads[i])[0]]
+    return int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=i)) // _THIRD)
 
 
 def astray(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None) -> int:
