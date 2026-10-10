@@ -72,6 +72,12 @@ exactly which tables the engine reads and why the others are deliberately not re
   anonymous per-movement row (R3: chord-using sonatas only) with its longest passage and re-strikes (`longest`,
   `restrikes`, G3d.2); each grip's line ROLE and the lower staff's built-shape class pairs (G3d.2); and the
   per-metre table `tools/mine_keyboard_texture.py` writes beside the figure plan.
+- `pattern/` — point-set pattern discovery and the chord-placement study (W4-01/W4-02,
+  docs/Tier3_Design/scarlatti_grips/studies/): onsets and points in the experts' local key (`pattern_points`), exact
+  seeds by SIA / SIATEC and the Forth & Wiggins cover (`pattern_sia`), fuzzy occurrences by partial matching
+  (`pattern_partial`), chord agreement across occurrences (`pattern_agree`), each onset's context from the expert
+  layer (`pattern_context`, `pattern_context_hands`) and a validated discriminative miner (`pattern_mine`); run by
+  `tools/scarlatti_chord_placement.py`, `scarlatti_chord_context.py`, `scarlatti_chord_predict.py`.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

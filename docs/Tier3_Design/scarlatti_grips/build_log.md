@@ -1822,3 +1822,16 @@ operator, not a defect of this step.
 **Delivered:** `d:\downloads\serenda\scarlatti_g3d2p\` (the four + `README.txt`).
 
 **OUTSTANDING:** empty. Next: C4 (re-strike plumbing, dark), then C5 (G3d.2b).
+
+## G3d.2 paused after C3 -- the chord-placement study W4 (2026-10-10)
+
+The operator, hearing G3d.2a/2p: *"it's unclear why chords are struck where they are, seems random"*. It is: the grip
+planner's stay/enter walk reads only a bar's rhythm. C4/C5 (re-struck chords) would add chords to that same placement,
+so they are paused. The study (`studies/W4-01_placement_design.md`, `W4-02_placement_findings.md`, the reusable-code map
+`studies/analysis_toolkit.md`; code `src/analysis/pattern/`, tools `scarlatti_chord_placement.py`,
+`scarlatti_chord_context.py`, `scarlatti_chord_predict.py`), on all 69 sonatas and every onset, verified by an
+independent pass: chording follows the MATERIAL (a chorded earlier occurrence more than two bars back: 51.5% vs 4.8%
+RH), PERSISTS through a phrase, and STARTS only at accents (phrase openings after a cadence, the cadential approach);
+where nothing is accented a chord never starts. Held out by sonata the findings rank chords at AUC 0.97 (starts 0.92)
+and recover half of Scarlatti's own passage starts exactly. Next: a grip planner driven by exclusion, material,
+persistence and accents, replacing the walk.
