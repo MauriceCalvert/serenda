@@ -37,10 +37,12 @@ def _diatonic(*, pitch: int, slot: HarmonicSlot) -> bool:
     return pitch % _PITCH_CLASSES in (scale - slot.raised_natural_pcs) | raised  # lawcheck: L028 pc
 
 
-def suspension_option(r: ChordalRequest, *, k: int, prev: int, prev_len: Fraction) -> int | None:
+def suspension_option(r: ChordalRequest, *, k: int, i: int, prev: int, prev_len: Fraction) -> int | None:
     """The resolution of holding *prev* (sounded *prev_len* before strike *k*, re-struck on the beat before where
     longer) over strike *k*'s first beat (module docstring), or None where the strike cannot carry a suspension: among
-    others where *prev* was itself a dissonance over the slot before, unprepared (S6j.5, F2)."""
+    others where *prev* was itself a dissonance over the slot before, unprepared (S6j.5, F2), and where its
+    resolution would fall outside part *i*'s range: born in compass at the source (toccata.md S6hh, Bb/1104's top held
+    F3, the right hand's lowest key, and resolved to E3 under it)."""
     s, slot = r.strikes[k], r.slots[k]
     if k == 0 or not s.opens_slot or s.onset in r.seams or prev % _PITCH_CLASSES in slot.chord_pcs:  # lawcheck: L028
         return None
@@ -50,8 +52,9 @@ def suspension_option(r: ChordalRequest, *, k: int, prev: int, prev_len: Fractio
         return None
     if not _diatonic(pitch=prev, slot=slot):
         return None
+    lo, hi = r.top_range if i == TOP else r.inner_ranges[i - 1]
     below = [prev - d for d in sorted(_STEP) if (prev - d) % _PITCH_CLASSES in slot.chord_pcs  # lawcheck: L028 pc
-             and _diatonic(pitch=prev - d, slot=slot)]
+             and _diatonic(pitch=prev - d, slot=slot) and lo <= prev - d <= hi]
     return below[0] if below else None
 
 
@@ -85,7 +88,7 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
                                                                                 held_from=held_from)
             and (i != walker or r.walkable(k=k, i=i, head=p))]
         held: int | None = None if not held_from or not free(r, k=k, i=i, walker=walker) else suspension_option(
-            r, k=k, prev=held_from[i][0], prev_len=held_from[i][1])
+            r, k=k, i=i, prev=held_from[i][0], prev_len=held_from[i][1])
         out.append(plain + ([(held_from[i][0], held)] if held is not None else []))
     return out
 

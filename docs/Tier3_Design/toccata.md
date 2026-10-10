@@ -5820,6 +5820,30 @@ S6ee's C and S6dd.3's others):
 - Tests: `capriccio_chordal_test` covers `leans` (the leading-tone triad's tritone; a major triad free) and
   `tendency` (B-flat4 to A4 free, to E5 one unit, a held top free, outside the arioso free).
 
+## 6hh. A suspension resolved out of its part's compass (2026-10-10; a twelve-seed robustness screen)
+
+**The screen:** twelve fresh arioso seeds on master `62fa67d8d` (`--idiom arioso`; C, G, F, D, B-flat, A, Am, Em, Dm,
+Gm, Cm, Fm; seeds 1100-1111), at once under the machine lock. Eleven compose. **B-flat/1104 refuses**: *"voice 0
+(harpsichord_rh) note at 41/4 is MIDI 52, OUT OF its instrument range [53, 89] -- born-in-compass bug"*.
+
+**Bisected:** it composes on `134033d0c` and on S6dd (`1981a6877`), and refuses from S6dd.3 (`1bf903a8a`) on.
+
+**The cause, read at the notes:**
+- The top falls to F3 (53, the right hand's lowest key) at b10.2 and HOLDS it over b11's strike as a suspension,
+  resolving down a step to E3 (52), under the compass.
+- `chordal_suspend.suspension_option` chose the resolution as the step below without reading the part's range, while
+  every head and line is range-checked (`options`, `walkable`).
+- S6dd.3 did not make the bug; it exposed it. A leap back up now costs a unit a third, so the top stayed low after a
+  falling run and reached its floor.
+
+**The fix, at the source:** `suspension_option` takes the part and refuses a resolution outside its range
+(`top_range`, `inner_ranges`). The suspension is then not offered there, as at a seam.
+
+**Composed:** all twelve seeds of the screen compose, errors 0, B-flat/1104 included. The four audition seeds
+(C/1000, Dm/1002, D/1010, Gm/1005) are byte-identical to master: they held no suspension at a compass edge.
+Tests: `capriccio_chordal_test` adds a must-reject fixture: C5 held with the top's range starting at C5, so its
+resolution B4 lies under the compass.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

@@ -253,20 +253,22 @@ def check_a_body_needs_a_bar() -> None:
 
 def check_a_suspension_holds_a_dissonance_and_resolves_down_by_step() -> None:
     """C5 over the V: no tone of G B D, B4 a step below is -- the 4-3, prepared on the beat before."""
-    assert suspension_option(_req(), k=1, prev=72, prev_len=_H) == 71
+    assert suspension_option(_req(), k=1, i=0, prev=72, prev_len=_H) == 71
+    floor = replace(_req(), top_range=(72, 89))                      # C5 the top's lowest key: B4 lies under it
+    assert suspension_option(floor, k=1, i=0, prev=72, prev_len=_H) is None, "S6hh: no resolution out of the compass"
 
 
 def check_a_suspension_is_refused_where_it_cannot_be_one() -> None:
     r = _req()
-    assert suspension_option(r, k=0, prev=72, prev_len=_H) is None, "no note precedes the first strike"
-    assert suspension_option(r, k=1, prev=74, prev_len=_H) is None, "D5 is a tone of V: held, it is no dissonance"
-    assert suspension_option(_req(slots=(_I, _IV)), k=1, prev=76, prev_len=_H) is None, "E5 over IV: no step below"
-    assert suspension_option(_req(seams=frozenset({_H})), k=1, prev=72, prev_len=_H) is None, "R016: no seam crossing"
+    assert suspension_option(r, k=0, i=0, prev=72, prev_len=_H) is None, "no note precedes the first strike"
+    assert suspension_option(r, k=1, i=0, prev=74, prev_len=_H) is None, "D5 is a tone of V: held, it is no dissonance"
+    assert suspension_option(_req(slots=(_I, _IV)), k=1, i=0, prev=76, prev_len=_H) is None, "E5 over IV: no step below"
+    assert suspension_option(_req(seams=frozenset({_H})), k=1, i=0, prev=72, prev_len=_H) is None, "R016: no seam crossing"
 
 
 def check_a_suspension_is_prepared() -> None:
     """C5 held into a V from a V: a dissonance where it sounded, so no preparation -- refused (S6j.5, F2)."""
-    assert suspension_option(_req(slots=(_V0, _V)), k=1, prev=72, prev_len=_H) is None
+    assert suspension_option(_req(slots=(_V0, _V)), k=1, i=0, prev=72, prev_len=_H) is None
 
 
 def check_only_a_part_that_moves_not_may_suspend() -> None:
