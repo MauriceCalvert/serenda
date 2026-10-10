@@ -14,6 +14,12 @@ maintained. Re-run the sweep rather than trusting it once the tree has moved on.
 far: the six Tier-1 doc-status repairs (2026-09-14); the prune of 14 dead items and this
 file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-09-15).
 
+## Remove the search code: plan, then execute (operator, 2026-10-10; ON HOLD about a month)
+
+The whole engine's direction until done: `docs/Tier3_Design/plan_execute.md`, section 7 the work to be done (phase 1
+the capriccio, phase 2 the woven fugue). It supersedes the cost-gathering item below wherever the two meet: the
+executor's local scoring is that item's second user.
+
 ## Gather the generators' COST terms into one unit (operator, 2026-10-07: "note this 'gathering' as a todo for later")
 
 Follows the out-of-the-rut rulings (CLAUDE.md § *Out of the rut*): every checker WARNING is a cost in a generator's

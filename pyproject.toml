@@ -41,6 +41,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest",
+    "pytest-xdist",  # the suite over the machine's cores: `pytest -n 16 --dist loadfile` (a file's tests stay together)
     "radon",   # raw LOC/SLOC counts for tools/LinesOfCode.py
     "psutil",  # process trees for tools/q1_guard.py (the Q1 watchdog kills a hung compose and its orphans)
 ]
