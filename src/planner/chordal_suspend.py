@@ -7,7 +7,7 @@ from fractions import Fraction
 from itertools import product
 
 from common.domain import HarmonicSlot
-from planner.chordal_clear import head_clear
+from planner.chordal_clear import head_clear, inner_order
 from planner.chordal_figure import dissonant, leans
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
 from planner.chordal_keys import struck_held
@@ -115,7 +115,8 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
     for walker in _walkers(r, k):
         for combo in product(*_per_part(r, k=k, walker=walker, held_from=held_from)):
             pitches: tuple[int, ...] = tuple(p for p, _res in combo)
-            if len(set(pitches)) != len(pitches) or bass in pitches:
+            if len(set(pitches)) != len(pitches) or bass in pitches or not inner_order(r, k=k, heads=pitches,
+                                                                                         walker=walker):
                 continue
             step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
                         resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),

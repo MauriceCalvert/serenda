@@ -58,3 +58,20 @@ def resolves_over_bass(r: ChordalRequest, *, k: int, notes: Notes) -> bool:
     return all(b is None or c is None or (p - c) % _PITCH_CLASSES in _CONSONANT  # lawcheck: L028 ic above the bass
                or (a - b) % _PITCH_CLASSES in _CONSONANT or abs(p - a) > _STEP  # lawcheck: L028 ic above the bass
                for (_o, _d, a), (_q, _e, p), b, c in zip(notes, notes[1:], under, under[1:]))
+
+
+def inner_order(r: ChordalRequest, *, k: int, heads: tuple[int, ...], walker: int | None) -> bool:
+    """Whether, in an arioso idiom's body, the two inner parts keep their ORDER at strike *k*: the upper's head above
+    the lower's, and a walk never crossing the other inner part's head (S6ss: Bob on D/1010, C/1000, Am/1206 and
+    Dm/1002, *"tracks 1 and 2 behave like chord-tone pools"*, *"one shared stream of figures, not two lines"*);
+    elsewhere always.
+    """
+    if not in_body(r, k):
+        return True
+    upper, lower = heads[1], heads[2]
+    if upper <= lower:
+        return False
+    if walker is None:
+        return True
+    walk = [p for _o, _d, p in r.walk(k=k, head=heads[walker])[0]]
+    return all(p > lower for p in walk) if walker == 1 else all(p < upper for p in walk)
