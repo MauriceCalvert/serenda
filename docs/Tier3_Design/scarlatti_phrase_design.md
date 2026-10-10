@@ -1,6 +1,6 @@
 # The scarlatti PHRASE PLAN -- phrases, material, texture and line decided per phrase
 
-2026-10-10. Status: **P1 BUILT and AUDIBLE (2026-10-10, S8); P2-P4 designed.** The operator approved the scope and
+2026-10-10. Status: **P1-P4 BUILT and AUDIBLE (2026-10-10/11, S8-S9).** The operator approved the scope and
 the order P1 -> P2 -> P3 -> P4 and asked for the interior-cadence probe first (S5 risk 1: no wall). S2.2's numbers are
 RE-MEASURED (S5 risk 4, `tools/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
 (`scarlatti_grips/studies/W4-01..W4-03`), the scarlatti genre's G1-G3d.2 design (`scarlatti_genre.md` S4), and the
@@ -212,4 +212,51 @@ his ear agrees: the arrivals all RELEASE (Scarlatti often elides: the next phras
 the two-bar gaps (14% of the corpus's) put two arrivals three bars apart; and the material between them is one
 figure plan for the whole piece -- P2's subject. Also unchanged by P1 and named by Bob: a binary plan drawing the
 `half` medial never leaves home (Dm/4, Am/5: G1's plan), the left hand never leads, thin final cadences.
+
+## 9. P2-P4 as built (2026-10-11)
+
+Each stage measured its numbers first in a committed tool (the scratch S0 / S2.2 / S2.3 numbers were refuted, S5
+risk 4), mined into the one phrase table (`data/mined/scarlatti_binary/binary_phrases.yaml`,
+`tools/mine_binary_phrases.py`), drawn by the planner on salts of its own (A005), screened on 18 pieces, scored, and
+read by Bob in the dark.
+
+**P2 -- material** (`planner/binary_phrases.py`, `planner/phrase_material.py`; measured by
+`analysis/phrase_returns.py`, `tools/scarlatti_phrase_returns.py`). Each interior phrase is NEW or a RETURN of the
+PREVIOUS / an EARLIER interior phrase at the measured rate for its third of the piece (83 / 12 / 5%, 59 / 16 / 25%,
+39 / 13 / 48%); a return keeps its source's length and close and takes, bar for bar, its figure-plan and grip rows and,
+span for span, its progression -- in its own key and register, so it restates fuzzily, as the experts' do. The RHYME
+(the second half's last phrase restating the first half's, at 39%) where the half has room. Never a third consecutive
+statement of one material (D019: the first screen's Dm/6 looped one bar four times). Screen: figures per ten bars
+6.1 -> 5.6 (Scarlatti 4.5); errors only #528's. Bob (G/2, D/11, Am/5, C/1): no BLOCKER; the returns are recognised,
+the large-scale ones help ("the closing theme in G ... the best-judged return"), a long return at the same pitch reads
+as wallpaper, and the homecoming rhyme is often missing (FLAWs, recorded: P2b -- returns transposed, the rhyme as the
+closing group rather than one phrase).
+
+**P3 -- texture per phrase** (`planner/grip_plan_phrases.py`, `planner.grip_plan` step 8; measured by
+`analysis/phrase_texture.py`, `tools/scarlatti_phrase_texture.py`). Over the experts' new phrases the right hand chords
+in 57%, the left in 44%; a return chords 92% / 82% when its source did and 20% / 10% when not (P2's copy); the first
+chord falls at the phrase's opening ~60%, mid-phrase ~25%, at the cadence's approach ~14%; from it ~73% of bars chord.
+The grip walk now draws, per phrase and hand, whether it chords, where it starts and a persistence from the sample;
+the stay/enter walk and G3d.2a's passage cap retire for a phrase-planned genre (the onsets, the right hand's class and
+restatement copy unchanged). Screen: RH chord share 0.030 -> 0.044 (Scarlatti 0.118); errors only #528's. Bob (C/1,
+Am/5, G/10): no BLOCKER; "the placement follows the phrase ... placed, not random", the right hand's chords "belong";
+FLAWs recorded: the arrivals stay unchorded (thin cadences), the left hand thick mid-phrase. Not built: the exclusion
+predicates of S2.3 (3) beyond the table's eligibility.
+
+**P4 -- the line** (`planner/phrase_line.py`, `surface.melody_fill._arpeggio`; measured by
+`tools/scarlatti_line_shape.py`, `tools/scarlatti_line_leaps.py`). The measurement CORRECTED the design: leaps do not
+favour dominant harmony (a chord tone is reached by a leap 35.9% on dominant harmony, 35.4% elsewhere, a non-chord
+tone 15.7%); what they follow is the broken chord's persistence (57% after a leap, 26% after a step). So each FREE bar
+arpeggiates -- chord tone to chord tone, skipping one -- at 26% after a stepwise bar and 57% after an arpeggiated one,
+any harmony; and each span's arch takes its own peak position (the phrase sample, median 0.26) and half its length
+band's measured range. Screen: leaps 16% -> 19% (Scarlatti 24%), line range 26 -> 28 semitones (his 32), errors only
+#528's (Em/15's now clean). **A surprise, recorded, not tuned (the hard stop):** the PIECE's climax moved later (0.55 ->
+0.64; his 0.26). The phrase arches peak early, but the piece's highest note falls in whichever phrase draws the
+tallest arch -- a long phrase, anywhere in its half. Scarlatti's halves peak early too (0.28): the phrase heights must
+fall through the half, a half-level contour this stage did not measure. Bob on the four: no BLOCKER on any of the four (C/1, G/2, Am/2, Dm/4). The line, in his words: C/1 "not caged: it ranges D4 to D6 and does climb", singing in its stepwise sequences; G/2 "caged rather than singing ... the few passages that actually travel are where it breathes"; Am/2 "caged for the first 33 bars, a singing keyboard line only in bars 36-40 and 53-62"; Dm/4 "a caged keyboard line with two singing passages". The cause he names on three of four is ONE head cell stamped through the half (S5 risk 2, several heads: the next session's), not the arpeggios, which he reads as broken chords that belong; his other FLAWs are the stages' recorded ones (the key plan, thin cadences, crowded hands).
+
+**Outstanding for the next session (recorded, not built):** P1b (elided closes; the closes' count reads as many), P2b
+(transposed returns, the rhyme as a closing group), P3b (chords at the arrivals, the exclusion predicates), P4b (the
+half-level contour), several heads per piece (S5 risk 2: one head stamped through a half "cages" the line, Bob on
+Am/2), the `half` medial that never leaves home (G1's plan), and #528 (its three seeds).
 

@@ -62,6 +62,10 @@ exactly which tables the engine reads and why the others are deliberately not re
 - `phrase_cadences.py` — where a binary movement CLOSES inside each half, read from the experts' cadence marks
   (`tScoreMark`; scarlatti_phrase_design.md S2.1): each half's cadences by bar, type and key; the gap sample and the
   interior types by third that `tools/mine_binary_phrases.py` writes (`tools/scarlatti_phrase_cadences.py` reports).
+- `phrase_returns.py` — which expert phrases RETURN an earlier phrase's material (start-aligned point matching under one
+  level shift; `tools/scarlatti_phrase_returns.py`, its `--control` 0-1%) and the material table the miner writes.
+- `phrase_texture.py` — how each hand chords inside an expert phrase (chorded, where it starts, persistence; P3,
+  `tools/scarlatti_phrase_texture.py`).
 - `keyboard_texture.py`, `keyboard_texture_table.py` — the right hand's FIGURE bar by bar (scarlatti_genre.md
   S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
   restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table

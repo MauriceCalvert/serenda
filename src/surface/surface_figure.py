@@ -75,5 +75,5 @@ def sequence_head(
     raw = fill_line(
         head=cell, goals=_goals(frame=frame, variant=variant, n=span.bars), rhythm=rhythm, span=span,
         frame=frame.melody_frame, roles=fp.roles[lo:lo + span.bars], shifts=fp.shifts[lo:lo + span.bars],
-        departure=departure)
+        departure=departure, arpeggios=fp.arpeggios[lo:lo + span.bars])
     return [(r.onset, r.duration, r.midi, r.degree) for r in raw]

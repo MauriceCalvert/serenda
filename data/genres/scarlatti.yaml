@@ -4,9 +4,10 @@
 # G1 (the form plan): the periodic Form with the measured binary key plan -- the medial key, where the first half
 # settles in it, where the second half regains home -- drawn from the `plan_models:` table below. G3 (the keyboard
 # texture, S4 G3): the surface algebra, revived for this genre by his ruling of 2026-10-09 (the dances stay shelved) --
-# a head-derived right hand over a left hand that moves on the beat. P1 (the phrase plan's phrases and cadences,
-# docs/Tier3_Design/scarlatti_phrase_design.md S2.1; it absorbs G2): each half closes about every five bars,
-# drawn from the slice's phrase table.
+# a head-derived right hand over a left hand that moves on the beat. The PHRASE PLAN (docs/Tier3_Design/
+# scarlatti_phrase_design.md; it absorbs G2), all drawn from the slice's phrase table: P1 each half closes about every
+# five bars; P2 phrases return earlier phrases' material; P3 each hand chords by phrase; P4 each phrase's arch and
+# the free bars that break into chords.
 occasion:            scarlatti
 form:                periodic
 idiom:               chordal

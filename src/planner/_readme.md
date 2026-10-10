@@ -198,7 +198,15 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   validates `data/mined/<slice>/binary_phrases.yaml`; the draw places each half's INTERIOR closes at the experts'
   measured gaps (the structural close is the half's last gap) and gives each its measured type (HC / PAC / IAC / DC)
   by third of the half. `periodic.plan_spine` stamps them as light (carried) interior cadences when a genre names
-  `plan_models:`. Not `phrase_plan.py` (the harmonic-grammar campaign's grid-only phrase closes).
+  `plan_models:`. Not `phrase_plan.py` (the harmonic-grammar campaign's grid-only phrase closes). P2: each phrase is
+  NEW or a RETURN of an earlier one (measured rates by third of the piece, the rhyme), a return keeping its source's
+  length and close; never a third consecutive statement of one material (D019).
+- `phrase_material.py` — P2 applied: a return's bars take its source's figure-plan and grip rows and, span for span,
+  its progression.
+- `phrase_line.py` — P4: each span's arch (peak position and height from the measured phrase shapes) and the FREE bars
+  that arpeggiate (the measured leap persistence).
+- `grip_plan_phrases.py` — P3: the grip walk BY PHRASE (whether each hand chords, where it starts, how it persists);
+  replaces the stay/enter walk when the plan names phrases. `grip_plan_habit.py` — a walk's habit (split, M008).
 - `grip_plan.py`, `grip_plan_load.py` — the GRIP plan (G3d, docs/Tier3_Design/scarlatti_grips/design.md S6.3-S6.4):
   the loader validates `data/mined/<slice>/grip_plan.yaml` (exact keys, anonymous consistent rows, coverage of the
   figure plan's cells; the lower hand's G3d.2 keys, `LOWER_TEXTURE_KEYS`, named in its key set and not read here); the draw, per hand on salts 923/929, takes one measured sonata's row, walks the chain of

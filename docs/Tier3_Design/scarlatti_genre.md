@@ -5,8 +5,8 @@ the hands' chords, S2.8, 2026-10-09); R7 decided
 2026-10-09 (§5: A004 kept, halves written once). G1 (the form plan) and G3 (the keyboard texture, on the revived
 surface algebra) BUILT 2026-10-09; G3d (the hands' chords, §4) BUILT and AUDIBLE 2026-10-09 (`grip: lockstep`, the
 four delivered); G3d.2 (the left hand's chords) CLOSED after C3 2026-10-10 (C4/C5 superseded by the phrase plan's
-P3); G2 ABSORBED by the phrase plan (`scarlatti_phrase_design.md`), whose P1 (phrases and cadences) is BUILT
-2026-10-10; G4 waits on his ear. Programme:
+P3); G2 ABSORBED by the phrase plan (`scarlatti_phrase_design.md`), whose P1-P4 (phrases and cadences, material,
+texture per phrase, the line) are BUILT 2026-10-10/11; G4 waits on his ear. Programme:
 `docs/Tier3_Design/dcml/dcml_programme.md` S8. The operator's words (2026-10-08): *"the idea is to create a sonata
 genre using scarlatti data"*, *"let's call the genre scarlatti"*.
 

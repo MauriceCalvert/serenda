@@ -99,14 +99,17 @@ def draw_figure_plan(*, table: MetreFigures, total_bars: int, seed: int) -> Figu
 
 
 def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars: int, seed: int,
-                          grip_bars: frozenset[int] = frozenset()) -> FigurePlan:
+                          grip_bars: frozenset[int] = frozenset(), phrases: tuple[tuple[int, int], ...] = (),
+                          textures: dict | None = None) -> FigurePlan:
     """Load the slice's table for *metre* and draw the piece's plan; with *grip_bars* (the 0-based body bars of a
     gripping surface, `planner.grip_plan.grip_body_bars`) also its GRIP plan, on its own streams (G3d), so the figure
-    plan is the same with or without it. Empty *grip_bars* draws no grip plan."""
+    plan is the same with or without it. Empty *grip_bars* draws no grip plan. *phrases* and *textures* (the phrase
+    plan's, P3) draw the grips by phrase (`planner.grip_plan` step 8)."""
     plan: FigurePlan = draw_figure_plan(table=load_figure_plan(slice_name=slice_name, metre=metre),
                                         total_bars=total_bars, seed=seed)
     if not grip_bars:
         return plan
     table = load_grip_plan(slice_name=slice_name, metre=metre)
     return replace(plan, grips=draw_grip_plan(table=table, texture=load_lower_texture(slice_name=slice_name, metre=metre),
-                                              plan=plan, bars=grip_bars, seed=seed))
+                                              plan=plan, bars=grip_bars, seed=seed, phrases=phrases,
+                                              textures=textures))

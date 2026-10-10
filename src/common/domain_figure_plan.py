@@ -33,6 +33,8 @@ class FigurePlan:
     shifts: tuple[int, ...]
     lower_cells: tuple[tuple[Fraction, ...], ...]   # the left hand's rhythm per piece-bar (beat_bass strikes on it)
     grips: GripPlan | None = None                   # where each hand grips (G3d); None: no grip planned
+    # per piece-bar, whether a FREE bar arpeggiates (the phrase plan's P4, `planner.phrase_line`); empty: none drawn
+    arpeggios: tuple[bool, ...] = ()
 
     def __post_init__(self) -> None:
         n: int = len(self.roles)
@@ -53,3 +55,6 @@ class FigurePlan:
             assert role != FIGURE_RESTATE or cell == self.cells[i - 1], (
                 f"figure plan bar {i}: a restated bar repeats the previous bar's rhythm {self.cells[i - 1]}, got {cell}")
         assert self.grips is None or grips_fit(grips=self.grips, cells=self.cells, lower_cells=self.lower_cells)
+        assert not self.arpeggios or (len(self.arpeggios) == n and all(
+            r == FIGURE_FREE for r, a in zip(self.roles, self.arpeggios) if a)), (
+            "the arpeggio flags are one per bar and set only on FREE bars")

@@ -24,6 +24,10 @@ without grips):
 6. TARGETS (left hand; ruling D2, 2026-10-09): one uniform u in [0, 1) per planned left-hand grip onset, on its own
    stream (salt 937), which the surface maps through P(shape | band) to the shape its search prefers -- the
    randomness stays in the planner (A005).
+8. BY PHRASE (P3, scarlatti_phrase_design.md S2.3): when the plan names the piece's phrases, step 2's chain walk is
+   `planner.grip_plan_phrases.phrase_walk` -- per phrase, whether the hand chords, where it starts and how it persists,
+   at the corpus's measured rates -- and the passage cap retires (the phrase bounds a passage); steps 1 (the row, for
+   the class) and 3-7 are unchanged.
 7. G3d.2 (left hand): one KEEP uniform per grip onset (`planner.grip_plan_lower`, salt 947) and a RESTRIKE flag per
    bar (none yet: every bar False until step C5); the style carries the role table and the class persistence
    (`planner.grip_plan_lower_load`).
@@ -38,7 +42,10 @@ from common.domain_figure_plan import FIGURE_RESTATE, FigurePlan
 from common.domain_grip_plan import GripHabit, GripPlan, GripStyle
 from common.domain_surface import GRIP_NONE, SurfaceRecipe
 from common.grip_eligibility import cell_signature, eligible_indices
+from planner.binary_phrases_load import HandTexture
 from planner.grip_plan_load import GripRow, HandGrips, MetreGrips
+from planner.grip_plan_habit import habit as _habit
+from planner.grip_plan_phrases import phrase_walk
 from planner.grip_plan_lower import keep_uniforms
 from planner.grip_plan_lower_load import LowerTexture
 from tracer import Tracer
@@ -96,17 +103,22 @@ def _walk(*, rng: random.Random, row: GripRow, hand: HandGrips, cells: tuple[tup
 def _gripping_walk(*, rng: random.Random, seed: int, salt: int, row: GripRow, hand: HandGrips,
                    cells: tuple[tuple[Fraction, ...], ...], bars: list[int], table: MetreGrips,
                    restate: tuple[str, ...] | None, longest: int | None,
+                   phrases: tuple[tuple[int, int], ...] = (), texture: HandTexture | None = None,
                    ) -> tuple[list[tuple[int, ...]], list[str], list[int], int, int]:
-    """`_walk` conditioned on at least one grip onset (step 2): redrawn, the row kept, on the derived stream of each
-    redraw until it grips; also returns the redraw count and the kept walk's cap count."""
-    gripped, classes, chain, capped = _walk(rng=rng, row=row, hand=hand, cells=cells, bars=bars, table=table,
-                                            restate=restate, longest=longest)
+    """`_walk` -- or, with *phrases*, the phrase walk (step 8) -- conditioned on at least one grip onset (step 2):
+    redrawn, the row kept, on the derived stream of each redraw until it grips; also returns the redraw count and the
+    kept walk's cap count."""
+    def walk(r: random.Random):
+        if phrases:
+            assert texture is not None, "a phrase walk reads the hand's measured texture (planner.binary_phrases_load)"
+            return phrase_walk(rng=r, row=row, hand=hand, cells=cells, phrases=phrases, texture=texture, table=table,
+                               restate=restate)
+        return _walk(rng=r, row=row, hand=hand, cells=cells, bars=bars, table=table, restate=restate, longest=longest)
+    gripped, classes, chain, capped = walk(rng)
     redraws: int = 0
     while not any(gripped) and redraws < _REDRAWS:
         redraws += 1
-        gripped, classes, chain, capped = _walk(rng=random.Random(f"grip-redraw:{seed}:{salt}:{redraws}"), row=row,
-                                                hand=hand, cells=cells, bars=bars, table=table, restate=restate,
-                                                longest=longest)
+        gripped, classes, chain, capped = walk(random.Random(f"grip-redraw:{seed}:{salt}:{redraws}"))
     assert any(gripped), (
         f"grip plan (salt {salt}, seed {seed}): the drawn row (stay {row.stay.p:.2f}, enter {row.enter.p:.2f}) gripped "
         f"nowhere on {len(chain)} chain bars in {_REDRAWS + 1} walks -- a piece of this genre uses chords (ruling "
@@ -114,39 +126,24 @@ def _gripping_walk(*, rng: random.Random, seed: int, salt: int, row: GripRow, ha
     return gripped, classes, chain, redraws, capped
 
 
-def _rate(row: GripRow) -> float:
-    """The row's stationary grip-bar share on its chain: enter / (1 - stay + enter)."""
-    stay, enter = row.stay.p, row.enter.p
-    return enter / (1 - stay + enter) if enter else 0.0
-
-
-def _passages(gripped: list[tuple[int, ...]], bars: list[int]) -> int:
-    on: list[bool] = [bool(gripped[b]) for b in bars]
-    return sum(1 for i, g in enumerate(on) if g and (i == 0 or not on[i - 1]))
-
-
-def _habit(*, row: GripRow, gripped: list[tuple[int, ...]], chain_bars: list[int], redraws: int, longest: int | None,
-           capped: int) -> GripHabit:
-    return GripHabit(stay=row.stay.p, enter=row.enter.p, rate=_rate(row), chain_bars=len(chain_bars),
-                     onsets=sum(len(g) for g in gripped), passages=_passages(gripped, chain_bars), redraws=redraws,
-                     longest=longest, capped=capped)
-
-
 def draw_grip_plan(*, table: MetreGrips, texture: LowerTexture, plan: FigurePlan, bars: frozenset[int],
-                   seed: int) -> GripPlan:
-    """The piece's grip plan over the body *bars* (0-based) of *plan* (module docstring)."""
+                   seed: int, phrases: tuple[tuple[int, int], ...] = (),
+                   textures: dict[str, HandTexture] | None = None) -> GripPlan:
+    """The piece's grip plan over the body *bars* (0-based) of *plan* (module docstring); with *phrases* (0-based bar
+    ranges of each phrase's music) and the hands' measured *textures*, by phrase (step 8)."""
     assert bars and max(bars) < len(plan.cells), f"grip bars {sorted(bars)[-1:]} outside the {len(plan.cells)}-bar plan"
     order: list[int] = sorted(bars)
     habits: list[GripHabit] = []
     drawn: list[tuple[list[tuple[int, ...]], list[str]]] = []
-    for hand, cells, salt, roles in ((table.upper, plan.cells, _UPPER_SALT, plan.roles),
-                                     (table.lower, plan.lower_cells, _LOWER_SALT, None)):
+    for hand, cells, salt, roles, name in ((table.upper, plan.cells, _UPPER_SALT, plan.roles, "upper"),
+                                           (table.lower, plan.lower_cells, _LOWER_SALT, None, "lower")):
         rng: random.Random = random.Random(seed + salt)
         i: int = rng.choice(range(len(hand.rows)))      # the same draw as choice(rows) on the same stream
-        longest: int | None = None if roles is not None else texture.rows_longest[i]
+        longest: int | None = None if roles is not None or phrases else texture.rows_longest[i]
         gripped, classes, chain, redraws, capped = _gripping_walk(
             rng=rng, seed=seed, salt=salt, row=hand.rows[i], hand=hand, cells=cells, bars=order, table=table,
-            restate=roles, longest=longest)
+            restate=roles, longest=longest, phrases=tuple((lo, hi) for lo, hi in phrases if lo in bars),
+            texture=textures[name] if textures is not None else None)
         drawn.append((gripped, classes))
         habits.append(_habit(row=hand.rows[i], gripped=gripped, chain_bars=chain, redraws=redraws, longest=longest,
                              capped=capped))

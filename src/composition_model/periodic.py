@@ -59,7 +59,9 @@ from planner.grip_plan import grip_body_bars, trace_grip_plan
 from common.domain_figure_plan import FigurePlan
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant, key_at_bar
-from planner.binary_phrases import MIN_PHRASE_BARS, PhraseClose, plan_phrases
+from planner.binary_phrases import MIN_PHRASE_BARS, PhrasePlan, plan_phrases
+from planner.phrase_line import draw_arpeggios, span_variants
+from planner.phrase_material import bar_pairs, restate_figures, restated_progressions
 from planner.binary_phrases_load import load_binary_phrases
 from cadence.cadence_template import bass_harmonic_rhythm, load_cadence_template
 from common.constants import CADENCE_TEMPLATES_PATH
@@ -103,6 +105,21 @@ def _binary_cadence(
     )
 
 
+def _phrase_plan(*, brief: ResolvedBrief, medial: CadenceSpec, final: CadenceSpec) -> PhrasePlan:
+    """The piece's PHRASE PLAN (`planner.binary_phrases`, P1-P2): its halves the medial's and the final's. Pure, so the
+    spine (the closes) and the spans (the returns' material) derive the same plan."""
+    return plan_phrases(
+        table=load_binary_phrases(slice_name=brief.plan_models),
+        halves=((1, medial.bar - medial.bars + 1, medial.bar), (medial.bar + 1, final.bar - final.bars + 1, final.bar)),
+        seed=brief.seed)
+
+
+def _structural(*, cadences: list[CadenceSpec], medial_bars: tuple[int, int]) -> tuple[CadenceSpec, CadenceSpec]:
+    """(medial, final): the last close at or before the double bar, and the final (`validate_periodic_invariants`)."""
+    by_bar: list[CadenceSpec] = sorted(cadences, key=lambda c: c.bar)
+    return [c for c in by_bar[:-1] if c.bar <= medial_bars[1]][-1], by_bar[-1]
+
+
 def _phrase_closes(
     *, brief: ResolvedBrief, key_journey: list[tuple[int, str]], medial: CadenceSpec, final: CadenceSpec,
     body_bars: int, arc: DramaturgicArc,
@@ -117,10 +134,8 @@ def _phrase_closes(
     interior cadences (`carry_interior_cadence`, D017 as ruled 2026-09-19: light means thinned, not halted) sounds each
     authentic close as the running comma, never repeating a gesture while another is fresh; the medial, the half's
     own close at the double bar, keeps its stamp."""
-    closes: tuple[PhraseClose, ...] = plan_phrases(
-        table=load_binary_phrases(slice_name=brief.plan_models),
-        halves=((1, medial.bar - medial.bars + 1, medial.bar), (medial.bar + 1, final.bar - final.bars + 1, final.bar)),
-        seed=brief.seed)
+    plan: PhrasePlan = _phrase_plan(brief=brief, medial=medial, final=final)
+    closes = plan.closes
     specs: list[CadenceSpec] = []
     sounded: list[str] = []
     for close in closes:
@@ -436,6 +451,7 @@ class PeriodicModel(CompositionModel):
         # dance draws neither and is byte-identical. The figure plan is the genre's measured table for its metre,
         # in the slice it plans from (`plan_models:`), drawn on its own stream.
         figure_plan: FigurePlan | None = None
+        arches: dict[int, GaitVariant] = {}
         if _sings_head(brief=brief):
             assert pair is not None, "a head-singing surface draws its subject in generate_pair (D020)"
             assert brief.plan_models, (
@@ -445,14 +461,30 @@ class PeriodicModel(CompositionModel):
             tracer.trace_decision(f"L1 Head: the subject's Kopfmotiv, intervals {list(variant.head_intervals)}")
             # The GRIP plan (G3d, scarlatti_grips/design.md S6.4) rides the figure plan, drawn over the body bars on
             # its own streams; a `grip: none` surface draws none, so its plan and trace are unchanged.
+            phrase_plan = _phrase_plan(brief=brief, **dict(zip(("medial", "final"), _structural(
+                cadences=cadences, medial_bars=_medial_contract(brief=brief, cadences=cadences,
+                                                                total_bars=total_bars)[1]))))
+            # The grips are drawn BY PHRASE (P3): per phrase, whether each hand chords, where and how persistently.
             figure_plan = figure_plan_for_piece(slice_name=brief.plan_models, metre=brief.metre,
                                                 total_bars=total_bars, seed=brief.seed,
-                                                grip_bars=grip_body_bars(recipe=brief.surface, figurations=figurations))
+                                                grip_bars=grip_body_bars(recipe=brief.surface, figurations=figurations),
+                                                phrases=tuple((p.first - 1, p.last - 1) for p in phrase_plan.phrases),
+                                                textures=dict(load_binary_phrases(slice_name=brief.plan_models).texture))
             trace_grip_plan(tracer=tracer, plan=figure_plan)
+            # The LINE per phrase (P4): each span's own early-peaking arch, and the free bars that break into chords.
+            phrase_table = load_binary_phrases(slice_name=brief.plan_models)
+            figure_plan = draw_arpeggios(plan=figure_plan, table=phrase_table, seed=brief.seed)
+            arches = {fg.start_bar: v for fg, v in zip(figurations, span_variants(
+                figurations=figurations, variant=variant, table=phrase_table, seed=brief.seed))}
+            # The phrase plan's MATERIAL (P2): each return restates its source's figures and grips, bar for bar.
+            figure_plan = restate_figures(plan=figure_plan, pairs=bar_pairs(phrase_plan))
+            tracer.trace_decision("L1 Phrase material: " + " ".join(
+                f"{p.first}-{p.last}<-{phrase_plan.phrases[p.source].first}" for p in phrase_plan.phrases
+                if p.source is not None))
         figurations = [
             replace(
                 fg,
-                gait_variant=variant,
+                gait_variant=arches.get(fg.start_bar, variant),
                 # The grammar walks the interior now (campaign step 3). `cycle` -- one of
                 # GAIT_PROGRESSION_CYCLES drawn per piece -- was the minuet's harmonic-variety
                 # lever; the walk varies by seed on its own AND varies within the piece, which
@@ -469,6 +501,10 @@ class PeriodicModel(CompositionModel):
             )
             for fg in figurations
         ]
+        if figure_plan is not None:
+            # ... and its source's harmony, span for span (`phrase_material.restated_progressions`).
+            restated = restated_progressions(plan=phrase_plan, figurations=figurations)
+            figurations = [replace(fg, progression=restated.get(fg.start_bar, fg.progression)) for fg in figurations]
         medial_key, medial_bars = _medial_contract(brief=brief, cadences=cadences, total_bars=total_bars)
         validate_periodic_invariants(
             figurations=figurations, cadences=cadences, total_bars=total_bars,

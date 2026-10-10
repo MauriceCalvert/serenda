@@ -213,6 +213,32 @@ def _run(
     return positions
 
 
+def _arpeggio(
+    *, onsets: list[Fraction], anchor_pos: int, toward: int, base_pos: int, pos_midi, frame: MelodyFrame,
+) -> list[int]:
+    """A BROKEN CHORD from *anchor_pos* toward *toward* (P4, `planner.phrase_line`): every note a chord tone, each the
+    second chord tone beyond the last -- skipping one, so the line moves by fourths and wider, the leaps Scarlatti's
+    chord tones are reached by -- turning at the compass edge as a run does (`_run`)."""
+    start: int = pos_midi(anchor_pos)
+    middle: float = (frame.mel_low + frame.mel_high) / 2
+    direction: int = (toward > start) - (toward < start) or (-1 if start > middle else 1)
+    positions: list[int] = [anchor_pos]
+    for _onset in onsets[1:]:
+        nxt: int | None = None
+        for _turn in range(2):
+            beyond: list[int] = sorted((p for p in _chord_tones_near(base_pos=base_pos, near=positions[-1])
+                                        if (p - positions[-1]) * direction > 0), key=lambda p: abs(p - positions[-1]))
+            nxt = beyond[1] if len(beyond) > 1 else None
+            if nxt is not None and frame.mel_low <= pos_midi(nxt) <= frame.mel_high:
+                break
+            direction, nxt = -direction, None
+        assert nxt is not None, (
+            f"a broken chord from MIDI {pos_midi(positions[-1])} finds no chord tone two away inside "
+            f"[{frame.mel_low}, {frame.mel_high}] either way: the melody band is narrower than a triad's fifth")
+        positions.append(nxt)
+    return positions
+
+
 def _reached_anchor(*, goal_pos: int, base_pos: int, pos_midi, last_midi: int | None) -> int:
     """The bar's opening chord tone: the one nearest its arch goal WITHIN A SIXTH of the note before it (the walk's own
     leap cap), so a high point is climbed to and left by the line rather than leapt at (Bob, G3: a 19-20 semitone
@@ -254,6 +280,7 @@ def fill_line(
     roles: tuple[str, ...],
     shifts: tuple[int, ...],
     departure: int | None,
+    arpeggios: tuple[bool, ...] = (),
 ) -> list[RawNote]:
     """The span's right-hand line, bar by bar from its figure plan (*roles*/*shifts*, one per span bar; module
     docstring): STATE says the head once and runs on toward the next goal; a STATE or FREE bar opens on the chord
@@ -302,6 +329,13 @@ def fill_line(
         if runs:
             positions = _run(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base, pos_midi=pos_midi,
                              frame=frame)
+            if arpeggios and arpeggios[i] and roles[i] == FIGURE_FREE:
+                # P4: the planned broken chord -- unless it would say the same bar a third time (literal_repeat)
+                broken: list[int] = _arpeggio(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base,
+                                              pos_midi=pos_midi, frame=frame)
+                said: tuple[tuple[int, Fraction], ...] = tuple((pos_midi(p), d) for p, d in zip(broken, durs))
+                if not (len(sounded) >= 2 and sounded[-1] == sounded[-2] == said):
+                    positions = broken
         if landing:
             positions = _landing(onsets=onsets, anchor=anchor, toward=departure if departure is not None
                                  else goals[i].midi, base=base, pos_midi=pos_midi, frame=frame,

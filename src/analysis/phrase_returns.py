@@ -89,3 +89,29 @@ def sources(*, phrases: list[Phrase], found: tuple[Onset, ...]) -> list[Restatem
                 best = cand
         out.append(best)
     return out
+
+
+# The similarity at or above which a phrase RETURNS its source (scarlatti_phrase_design.md S2.2): the shuffled-levels
+# control finds 0-1% returns here (`tools/scarlatti_phrase_returns.py --control`).
+MATERIAL_THRESHOLD: float = 0.4
+MATERIAL_KINDS: tuple[str, ...] = ("new", "previous", "earlier")
+_THIRDS: tuple[str, ...] = ("first", "middle", "last")
+
+
+def material_kind(row: dict) -> str:
+    """A phrase row's material: NEW, a return of the PREVIOUS phrase, or of an EARLIER one."""
+    if row["sim"] < MATERIAL_THRESHOLD:
+        return "new"
+    return "previous" if row["distance"] == 1 else "earlier"
+
+
+def material_table(rows: list[dict]) -> dict[str, object]:
+    """The phrase plan's material table (`planner.binary_phrases_load`): per third of the piece the phrases NEW /
+    returning the PREVIOUS / an EARLIER one, and the RHYME -- of the phrases in the second half's last third, how many
+    return a phrase of the first half's last third."""
+    counts = {t: {k: sum(1 for r in rows if r["third"] == x and material_kind(r) == k) for k in MATERIAL_KINDS}
+              for x, t in enumerate(_THIRDS)}
+    b_last = [r for r in rows if r["half"] == 1 and r["half_third"] == 2]
+    rhyme = sum(1 for r in b_last if material_kind(r) != "new" and r["src_half"] == 0 and r["src_half_third"] == 2)
+    return {"material": counts, "rhyme": {"n": len(b_last), "returns": rhyme}}
+
