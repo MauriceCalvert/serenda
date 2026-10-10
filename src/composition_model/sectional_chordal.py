@@ -202,7 +202,8 @@ def plan_body(*, layout: Layout, roles: SectionParts, grid: HarmonicGrid, brief:
         f"{strikes[0].duration}, {len(plan.suspensions)} suspensions "
         f"({', '.join(f'v{s.part}@{s.onset}' for s in plan.suspensions) or 'none'}), cost {plan.cost}, "
         f"half bars held at strikes {[k + 1 for k in plan.fallbacks]}, yielded at {[k + 1 for k in plan.yielded]}, "
-        f"{plan.tried} choices priced")
+        f"{plan.tried} choices priced; the top's arch home at each strike (S6dd) "
+        f"{' '.join(str(round(request.home(k=k, i=0))) for k in range(len(strikes)))}")
     return plan
 
 

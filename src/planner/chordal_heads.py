@@ -75,11 +75,15 @@ class ChordalRequest:
         return self.following if k == len(self.strikes) - 1 else self.slots[k + 1]
 
     def home(self, *, k: int, i: int) -> float:
-        """Part *i*'s home at strike *k*: the arch for the top, the drawn home for an inner part."""
+        """Part *i*'s home at strike *k*: the arch for the top, the drawn home for an inner part. The arch spans the
+        body, or from `vary_from` the arioso alone: after a fast section it would otherwise give the arioso only its
+        falling tail (toccata.md S6dd)."""
         if i != TOP:
             return float(self.homes[i - 1])
         end: Fraction = self.strikes[-1].onset + self.strikes[-1].duration
-        return anchor(self.arch, float((self.strikes[k].onset - self.start) / (end - self.start)))
+        onset: Fraction = self.strikes[k].onset
+        start: Fraction = self.vary_from if self.vary_from is not None and onset >= self.vary_from else self.start
+        return anchor(self.arch, float((onset - start) / (end - start)))
 
     def top_line(self, *, k: int, head: int) -> tuple[Notes, int]:
         """The top's notes over strike *k* from *head*, and their price (`planner.chordal_figure`)."""

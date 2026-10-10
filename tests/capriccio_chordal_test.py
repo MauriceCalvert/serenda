@@ -13,7 +13,7 @@ from common.testing.dto_builders import a_slot
 from planner.cell_rows import CellRow, Line
 from planner.chordal_bass import plan_bass
 from planner.chordal_cost import _between_lines, _doubling, _hollow, _joins, _outer_parallels, _tritone_held, _turn
-from planner.chordal_cost_arioso import parallel_seconds, returns as _returns
+from planner.chordal_cost_arioso import astray, parallel_seconds, returns as _returns
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
@@ -458,6 +458,24 @@ def check_the_walker_and_the_top_falling_together_in_sevenths_costs_in_the_arios
     assert parallel_seconds(r, k=0, step=Step(heads=(72, 64, 55))) == 0, "no walker, no joint move"
     assert parallel_seconds(replace(r, vary_from=None), k=0, step=Step(heads=(72, 64, 55), walker=1)) == 0, (
         "outside the arioso nothing changes")
+
+
+def check_the_tops_line_costs_a_unit_a_third_from_its_arch_in_the_arioso() -> None:
+    """S6dd: Bob's "the top line circles around C5" -- the arch was planned and read only as the last tie-break."""
+    r = replace(_req(), vary_from=Fraction(0))                       # the arch flat at C5 (72)
+    costs = [astray(r, k=0, step=Step(heads=(h, 64, 55))) for h in (72, 69, 76, 81, 60)]
+    assert costs == [0, 0, 1, 2, 3], "free within a third; one unit a major third beyond"
+    assert astray(r, k=0, step=Step(heads=(81, 64, 55), held=frozenset({0}))) == 0, "a suspension's head: its quota's"
+    assert astray(replace(r, vary_from=None), k=0, step=Step(heads=(81, 64, 55))) == 0, "outside the arioso: free"
+    running = replace(_req(cells=(_RUN, _RUN)), vary_from=Fraction(0))   # up a third, down a fourth, down a second
+    assert astray(running, k=0, step=Step(heads=(69, 64, 55))) == 0, "A4 C5 G4 F4: the line's mean, 68, near C5"
+
+
+def check_after_a_fast_section_the_arch_spans_the_arioso_alone() -> None:
+    """S6dd: spanning the whole body, the arch gave Gm/1005's arioso only its falling tail."""
+    r = replace(_req(), arch=((0.0, 64.0), (1.0, 78.0)))
+    assert r.home(k=1, i=0) == 71.0, "the body's midpoint: halfway up"
+    assert replace(r, vary_from=_H).home(k=1, i=0) == 64.0, "the arioso's first strike: the arch's start"
 
 
 def check_an_inner_part_holds_its_common_tone_over_the_bars_second_strike_in_the_arioso() -> None:

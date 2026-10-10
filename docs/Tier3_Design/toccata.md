@@ -5445,6 +5445,70 @@ the checker files it as `hand_reach` ([45, 52, 66, 66] at b40 beat 3.5).
   the fugue lane showed within Bach's rate (toccata_implement.md S4r): overridden. Delivered:
   `d:\downloads\serenda\capriccio_work_D_1010_master\`.
 
+## 6dd. The arioso's top follows its arch (2026-10-10; S6w's candidate, now named on two seeds)
+
+**The listener's words, across seeds:**
+- Bob, S6v, C/1000: *"bars 10-24 sit in the F4-E5 band"*;
+- Bob, S6cc and again on master `adf58788f`, Gm/1005: *"the top line circles around C5 for twenty bars"*, and *"over
+  sixteen bars t0 circles C5/Bb4 ... it sounds stuck"*.
+
+**The study** (a scratch ruler; the SKYLINE, the highest pitch sounding at each attack, per bar its mean, over the
+arioso). S6w read attacks only, so a held top went unseen there. The ruler here reads what sounds.
+
+| span | range of bar means | 4-bar block means | their spread |
+|---|---|---|---|
+| 910/1 b19-40 | 15.2 | 66 70 76 78 74 73 | 11.9 |
+| 913/1 b15-32 | 15.0 | 67 66 64 71 70 | 6.8 |
+| 916/2 b1-21 | 12.1 | 70 75 75 71 71 | 5.4 |
+| 911/1 b12-29 | 18.5 | 68 77 72 71 79 | 10.5 |
+| ours D/1010 b15-38 | 15.5 | 71 74 72 70 72 68 | 5.7 |
+| ours Gm/1005 b15-31 | **9.5** | 75 72 72 72 | **3.1** |
+| ours C/1000 b8-24 | **10.6** | 68 70 67 69 | **3.3** |
+| ours Dm/1002 b9-25 | **8.9** | 70 69 70 71 | **2.0** |
+
+- Bach's top moves between registers every few bars: his block means spread 5.4-11.9. On three seeds ours spread
+  2.0-3.3 and stay at one home. That is Bob's "circles", measured. D/1010 sits at Bach's edge.
+
+**The cause.** The plan is Bach-like and is not followed.
+- The top's BODY-WIDE ARCH (`ChordalRequest.arch`, S6e) runs home -/+ `_BAND` (7). Traced on C/1000 its home climbs from
+  64 to 78 by a third of the body and settles at 71; on Dm/1002 it goes 66, 79, 72.
+- But the search reads the arch only as the LAST tie-break (`chordal_search._ranked`, after the cost, the quota and
+  the inner parts' motion), and as the window a head may lie in (`NEAR`, an octave either side).
+- The costs that come first price a top that moves more than a third (`_CONTINUES`) or that stays put. So at every
+  strike the top steps a third or less, up or down at equal cost, and it wanders around where the arioso began.
+
+**The rule** (`planner.chordal_cost_arioso.astray`, the arioso's strikes only: `vary_from`), as revised by the
+critique (below):
+- The top's struck head costs `|head - home| // 4` units, one for each major third from its arch home: 0-3 semitones
+  away is free, 4-7 costs one, 8-11 two. It is a preference like every arioso rule, never a refusal.
+- A HELD head (a suspension) is not priced: its quota prices it (`_wanted`).
+- After a fast section the arch spans the ARIOSO alone (`ChordalRequest.home`, from `vary_from`). Spanning the whole
+  body, it gave the arioso only its falling tail (Gm/1005's 75 72 72 72). The arch's shape is unchanged.
+
+**The critique (one round), and what it changed:**
+1. A free band of a third either side would leave the top trailing at its edge, short of Bach's spread. The cost now
+   starts at a major third, with the formula stated exactly.
+2. With a fast section first, the arioso read only the arch's tail. The arch is now re-anchored over the arioso.
+3. A held head would tax the durezze that `_wanted` seeks. Held heads are skipped.
+4. A dead end unwinds up to three strikes (`UNWIND`), so "the fast section is byte-identical" was wrong at its seam.
+   The prediction is corrected below.
+5. The arch tie-break in `_ranked` sums every part's distance, so the top's is diluted there. Left: it reorders every
+   chordal body, the approved one included, and the cost above carries the rule.
+6. A new cost can make dead ends, so held half bars are now a hard stop.
+
+**Prediction** (registered before code; `output\s6dd\after` against `before`, master `134033d0c`, the four E012 seeds
+at once under `tools/machine_lock.py`: D/1010 and Gm/1005 as `capriccio_work`, C/1000 and Dm/1002 `--idiom arioso`):
+- The arioso's bars move on every seed, from about its first third, and the approach and close follow by context.
+  That is far above E011's 2%.
+- The sweep and the opening are byte-identical, since the cost reads from `vary_from`. So are D's and Gm's fast
+  sections, except within three strikes of the arioso (a dead end's unwinding). The fugues are byte-identical too:
+  their subject is ranked against the opening, which does not move.
+- The top's 4-bar block spread enters Bach's band (at least 5.4) on C/1000, Dm/1002 and Gm/1005, and its range of bar
+  means reaches at least 12. D/1010 stays inside the band.
+- Errors 0; the harmony identical.
+- **Hard stops:** a refusal; a surprise; held half bars more than one above before on any seed; a new BLOCKER in
+  Bob's blind reads of one major and one minor seed.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).

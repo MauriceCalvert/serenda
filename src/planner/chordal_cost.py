@@ -17,9 +17,9 @@ by the search (`planner.chordal_search`) beside every checker warning the lines 
 - the top's head more than a third from its line's last note, or ON it (a re-strike: the stammer Bob named on D/1004 and
   Gm/1005, S6i.5): the next head CONTINUES the line (S6i.3, the critique's
   F2);
-- from the request's `vary_from`, the ARIOSO's own (`planner.chordal_cost_arioso`, toccata.md S6u, S6v): the top's line
-  sounding the half bar before it again, and the walker and the top moving together from a second or seventh into
-  another;
+- from the request's `vary_from`, the ARIOSO's own (`planner.chordal_cost_arioso`, toccata.md S6u, S6v, S6dd): the
+  top's line sounding the half bar before it again, the walker and the top moving together from a second or seventh
+  into another, and the top's head a third or more from its arch home;
 - every note of the top's line, and of the walker's walk, reached or left by a skip that is no chord tone
   (`planner.chordal_figure`);
 - a suspension whose resolution another part already sounds (the bass excepted: 9-8).
@@ -29,7 +29,7 @@ from __future__ import annotations
 from common.constants_sweep import CHORD_THIRD_INTERVALS as _THIRD
 from common.constants_sweep import CHORD_TONE_INTERVALS as _TRIAD
 from common.constants_sweep import INNER_LEAP_MAX as _LEAP
-from planner.chordal_cost_arioso import parallel_seconds, returns
+from planner.chordal_cost_arioso import astray, parallel_seconds, returns
 from planner.chordal_figure import Notes
 from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
 from planner.chordal_lines import strike_notes
@@ -154,4 +154,4 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
             + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step)
             + _outer_parallels(r, k=k, step=step) + _joins(r, k=k, step=step, prev=prev)
             + _hollow(slot_key=slot.local_key, sounding=sounding) + returns(r, k=k, step=step, before=before)
-            + parallel_seconds(r, k=k, step=step))
+            + parallel_seconds(r, k=k, step=step) + astray(r, k=k, step=step))
