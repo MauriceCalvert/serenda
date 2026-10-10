@@ -2607,6 +2607,21 @@ Later landings (S4s.1, S4y) moved it; nothing to fix.
    sinfonia on harpsichord3_woven, `tools/capriccio_fugue.py`'s default for that genre); the four-part work is kept,
    unchanged, as `capriccio_work_four`. Screened: `capriccio_work` D/1010 and C/1002 byte-identical to the former
    `capriccio_work_three --fugue-consort harpsichord3_woven`. Reversible by one word: swap the two suite names back.
+   **Correction, the same day:** the three-part chains named no `restatement_variation`, so the sinfonia's middle
+   statements were stated plain -- his S4a ruling (*"the next bar is a variation, not a simple transposition"*) broken,
+   and the measurement above confounded (an unvaried three-part fugue against a varied four-part one). Now varied by
+   `toccata_fugues`, as the four-part fugue is. Screened on the four seeds against master: capriccios byte-identical;
+   errors 0, no refusal; warnings C 56 -> 62, Dm 58 -> 57, Gm 112 -> 113, D 182 -> 164. D/1010 and Dm/1000 move from the
+   fugue's first bar: on master their first library subjects were refused and redrawn (draw offsets 2-4); with the
+   varied statements' wider search an earlier subject weaves.
+   **Left, moot by the decision:** the default consort's four-part b6 braid (S4w's side effect) lives in a fugue no
+   work now sounds by default (`capriccio_work_four` on harpsichord4_hands, never delivered).
+   **Bob, blind, on the four varied three-part fugues:** C/1002 one BLOCKER (b7, the S4z wall, unmoved); Dm/1000 none;
+   Gm/1005 none (top FLAW: b20-27 restate the exposition, b23 = b3); D/1010 two, both in its new subject's fugue --
+   b14-15 (a cluster E3/F#3/G#3 then D4 struck on C#4 at the arrival in A) and b32 (t1 under the bass, t0 leaping, mud
+   G#2-G#3; medium confidence). A hard stop by the prediction, weighed: landed, because without the variation the
+   default breaks his S4a ruling, and the varied texture is no worse than either alternative (BLOCKERs on 2 of 4
+   seeds; four-part 3 of 4). D/1010's two BLOCKERs are the next items, one at a time (Out of the rut: per BLOCKER).
 
 **Carried, not his to decide now:**
 - The non-911 subject/countersubject cuts (`toccata_fragments.md` S13). No stage here reads them. The proposal for

@@ -102,18 +102,19 @@ suites:
   # as Bach's toccata fugues sound three voices at 23-69% of onsets and four at 0-16%; measured, fewer checker warnings
   # on every seed and fewer BLOCKERs than the four-part fugue. The four-part work stays as `capriccio_work_four`.
   # The fugue's consort defaults to harpsichord3_woven (tools/capriccio_fugue.py).
+  # Its middle statements VARIED as the four-part fugue's are (toccata_implement.md S4a, V; S6 item 9's correction).
   capriccio_work:
     consort: harpsichord4_hands
     chains:
       arioso:
         - {genre: capriccio, idiom: arioso}
-        - {genre: sinfonia, head_from: opening}
+        - {genre: sinfonia, restatement_variation: toccata_fugues, head_from: opening}
       fast:
         - {genre: capriccio, idiom: chordal}
-        - {genre: sinfonia, head_from: opening}
+        - {genre: sinfonia, restatement_variation: toccata_fugues, head_from: opening}
       fast_arioso:
         - {genre: capriccio, idiom: fast_arioso}
-        - {genre: sinfonia, head_from: opening}
+        - {genre: sinfonia, restatement_variation: toccata_fugues, head_from: opening}
   # capriccio_fast_arioso_fugue (toccata.md S6s, the chain's order): Bach's order inside the first movement -- the free
   # run and opening, a SHORT FAST section in the home key (one COUNTER idea developed among the parts, 7-8 bars, its
   # half close; 911/1 b5-11, 913/1 b7-14), the ARIOSO (S4f) struck in at the join, the close -- then the fugue as in
