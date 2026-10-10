@@ -6126,6 +6126,27 @@ S6mm's arch at a unit a whole step. The test was whether the deeper search frees
 and a sum of costs does not move it. Not tried again without a structural change to the search or to the walk's
 source.
 
+### 6nn.1 The audition works on master `fbe174917`, read blind
+
+Rendered: `d:\downloads\serenda\capriccio_work_{D_1010,Gm_1005}_fbe174917\`, errors 0, the fugues three-part (the
+fugue lane's default since S6 item 9).
+
+**Bob on Gm/1005: one BLOCKER, in this lane's arioso, b25** (medium confidence): *"a chain of clashes ... bass A2
+enters under the held B-flat2 in t2, a minor second in the low register ... the B-flat2 then leaps to E-flat3"*.
+- Read at the notes: t2, the inner walker, walks C3 A2 B-flat2 (48-46), more than an octave under its home (56) and a
+  second above a bass moving F#2 G2 A2.
+- The checker reports it (`exposed_second_over_sustain`, a warning), so the search priced it and chose it anyway.
+- `_between_lines` counts only inner notes at or under the bass's highest note, so a second just ABOVE the bass in the
+  low register costs nothing there.
+- It is the walker's register (S6kk's cause) and the arioso's equilibrium (S6mm, S6nn) again: logged, with the
+  structural items.
+- It was a FLAW in two earlier reads of Gm/1005.
+
+**Bob on D/1010:** the work's one BLOCKER is in the fugue (b106, a silence across all three players: the fugue
+lane's). In the capriccio, FLAWs only: the fast section's crossings (b8-16) and a patchwork second half (b17-41).
+
+The fugue findings went to the fugue lane.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
