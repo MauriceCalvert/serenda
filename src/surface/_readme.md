@@ -61,7 +61,10 @@ the lines (no line pitch can move).
   scarlatti_genre.md S4 G3): the `figure_cells` rhythm and the `sequence_head` deployment, both read off the
   piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`.
 - `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES, striking the planned lower-part cell: the gait's
-  legal bass-line search with its moving preference (`GaitBassBeat.prefer_motion`).
+  legal bass-line search with its moving preference (`GaitBassBeat.prefer_motion`), PRICED since G3d.2p
+  (`gait.gait_bass_priced`): the least-warning legal line.
+- `surface_beat_bass_price.py` — the warning price of one `beat_bass` note (G3d.2p): the `beat_octaves` and
+  `metric_parallels` arrivals it decides against the lead, through the checker's own pair finders, a two-note window.
 
 Continuo is the one sanctioned exception to the standing two-voice rule.
 

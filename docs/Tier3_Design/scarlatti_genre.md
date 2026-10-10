@@ -359,7 +359,9 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
      seam-imperfect, rooted opening) with a MOTION preference: the bar's first pulse prefers the root, every pulse
      prefers a pitch other than the one before, nearest first. The gait ranks the root first on every pulse -- the
      one-pitch drum Bob named; measured, a left-hand bar of one repeated pitch is 14%. `bass_line` (the root re-struck
-     on each pulse) is that drum by construction and is not used.
+     on each pulse) is that drum by construction and is not used. *G3d.2p (2026-10-10):* the line is now the
+     least-`beat_octaves`/`metric_parallels` legal line (`gait.gait_bass_priced`, priced through the checker's own
+     finders), the motion preference ordering the ties -- warnings before preference, lexicographic, no weight.
    - **What G3 does not address** (CLAUDE.md, Designing): left-hand rhythm variety (every pulse struck; §2.7's held
      and running bars are not drawn), hand crossing, chords and octaves in either hand (G3d's, below), a second figure (one head per
      piece; Scarlatti's sonatas have several), the rhyme, phrase lengths (G2), repeats (G4).
@@ -593,6 +595,10 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    21-22, 24-31, 46, 55-59, 66-68; Dm/4 3, 5-8, 20-22, 34, 53-60); every RH line row and cadence stamp unchanged; RH
    grips C/1 bar 50 struck (6 -> 7), Dm/4 bar 59 unstruck (20 -> 19); LH struck 23 / 32 / 38 / 57, triads 23 (15.3%),
    class kept 56 / 103; rows moved 7.7 / 1.6 / 9.7 / 10.6%.
+   *As built (C3):* the four reproduce the prediction exactly (every `.note` and `.lines` byte-equal to the design's
+   probe): 0 errors, warnings 2 / 9 / 4 / 7. Bob (Am/2, C/1): no BLOCKER; C/1's hand-shadowing octaves are gone; the
+   price is a bass that now leaps where it stepped at Am/2 22-23 (FLAW) and C/1 bar 10 (TASTE). Delivered to
+   `d:\downloads\serenda\scarlatti_g3d2p\`. *Status:* BUILT and AUDIBLE; G3d.2b next.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

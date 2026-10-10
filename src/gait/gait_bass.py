@@ -186,6 +186,28 @@ def _dead_line_message(*, beats: list[GaitBassBeat], k: int, prevs: set[int | No
             "degrade to a parallel or dissonant bass (L021, fallback is a sin)")
 
 
+def _reach_sets(*, beats: list[GaitBassBeat]) -> tuple[list[set[int | None]], list[set[int | None]]]:
+    """The bass positions a legal prefix reaches before each beat (forward, `reach[k]`; `reach[0]` = {None}),
+    and those from which a legal line still reaches the span's end (backward, `can_finish`): the legality every
+    line search of the span reads (`_gait_bass_line`, `gait.gait_bass_priced`). Raises, naming the onset, when
+    every legal line dies."""
+    reach: list[set[int | None]] = [{None}]
+    for k in range(len(beats)):
+        nxt: set[int | None] = {
+            p for prev in reach[k] for p in _line_candidates(beats=beats, k=k, prev_pos=prev)
+        }
+        assert nxt, _dead_line_message(beats=beats, k=k, prevs=reach[k])
+        reach.append(nxt)
+    can_finish: list[set[int | None]] = [set() for _ in reach]
+    can_finish[-1] = reach[-1]
+    for k in range(len(beats) - 1, -1, -1):
+        can_finish[k] = {
+            prev for prev in reach[k]
+            if any(p in can_finish[k + 1] for p in _line_candidates(beats=beats, k=k, prev_pos=prev))
+        }
+    return reach, can_finish
+
+
 def _gait_bass_line(*, beats: list[GaitBassBeat]) -> list[int]:
     """The span's bass: one position per strong-beat slot, the preference-first
     LEGAL LINE. Forward, the bass positions reachable at each beat; backward, the
@@ -202,20 +224,7 @@ def _gait_bass_line(*, beats: list[GaitBassBeat]) -> list[int]:
     constraint stands, nothing widens, and when NO legal line exists this raises,
     naming the onset where every line dies -- the melody/register problem,
     surfaced at source instead of deferred to the checker."""
-    reach: list[set[int | None]] = [{None}]
-    for k in range(len(beats)):
-        nxt: set[int | None] = {
-            p for prev in reach[k] for p in _line_candidates(beats=beats, k=k, prev_pos=prev)
-        }
-        assert nxt, _dead_line_message(beats=beats, k=k, prevs=reach[k])
-        reach.append(nxt)
-    can_finish: list[set[int | None]] = [set() for _ in reach]
-    can_finish[-1] = reach[-1]
-    for k in range(len(beats) - 1, -1, -1):
-        can_finish[k] = {
-            prev for prev in reach[k]
-            if any(p in can_finish[k + 1] for p in _line_candidates(beats=beats, k=k, prev_pos=prev))
-        }
+    _reach, can_finish = _reach_sets(beats=beats)
     line: list[int] = []
     for k in range(len(beats)):
         prev_pos: int | None = line[-1] if line else None

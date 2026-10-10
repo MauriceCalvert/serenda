@@ -32,7 +32,7 @@
 > **Interface change (E002):** every DEPLOY entry takes `departure` -- the first lead pitch of the cadence stamp that
 > follows the span (`render_surface(departure=...)`, computed by the periodic Form from `driver_pipeline.cadence_notes`)
 > -- so a line can arrive at its cadence. New entries: RHYTHM `figure_cells`, DEPLOY `sequence_head`, ACCOMPANY
-> `beat_bass` (the gait's bass-line search with a moving preference). The §8 "minutes" test is still not the measure
+> `beat_bass` (the gait's bass-line search with a moving preference; since G3d.2p, 2026-10-10, the LEAST-WARNING legal line -- `gait.gait_bass_priced`, each note priced by the checker's `beat_octaves` / `metric_parallels` finders against the lead, `surface.surface_beat_bass_price`, a two-note state -- the motion preference ordering the least-warning lines; the gait keeps `_gait_bass_line`). The §8 "minutes" test is still not the measure
 > this revival was built to: it took a corpus study, two primitives and a deployment.
 
 Status: **BUILT & WIRED, currently DORMANT** (reconciled 2026-08-14). Originally DESIGN

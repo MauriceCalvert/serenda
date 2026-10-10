@@ -1769,3 +1769,56 @@ the RH grip the prediction named (struck now that the LH grip no longer blocks i
 `.trace`, `.formation`, `README.txt`).
 
 **OUTSTANDING:** empty. Next: C3 (G3d.2p), its S10.2p prediction into S4 first.
+
+## G3d.2 C3 -- G3d.2p, audible: `beat_bass` prices `beat_octaves` and `metric_parallels` (ruling G-3), 2026-10-10
+
+**Prediction first:** `scarlatti_genre.md` S4 G3d.2p, committed `5f099eb8c` before the compose.
+
+**Built.** `gait/gait_bass.py` (72 -> 75): `_reach_sets` factored out of `_gait_bass_line` (its behaviour unchanged;
+the gait keeps calling `_gait_bass_line`). `gait/gait_bass_priced.py` (new, 34): `priced_line` -- the reach sets, every
+(k-2, k-1) state of a completable prefix enumerated forward, the least warning total computed backward (iterative, no
+recursion), the extraction in today's order (with `_swept`) filtered to least-warning completions; the price asserted a
+non-negative integer. `surface/surface_beat_bass_price.py` (new, 20): `warning_units` -- the note and up to two bass
+notes before it against the overlapping lead, through `find_pair_beat_octaves` + `find_pair_metric_parallels`, the
+distinct arrival onsets in the note's own span, memoised. `surface/surface_beat_bass.py`: `priced_line(beats,
+price=warning_units(lead=events, beats, metre=mf.metre))`. Docs: `surface_algebra.md` (beat_bass), `scarlatti_genre.md`
+S4 G3 (the motion preference now orders the least-warning lines), `metric_parallels.md` (the second pricing seat),
+`piece_checker_beat_octaves.py` docstrings, `src/gait` and `src/surface` `_readme.md`.
+
+**The four** (`output\g3d2p`, performed, PDF): every `.note` and `.lines` **byte-identical to the probe
+`ABg-O2L-offP`**: S10.2p holds number for number -- 0 errors; warnings 2 / 9 / 4 / 7; `beat_octaves` 34 -> 1 (G/2 bar
+69, the cadence seam), `metric_parallels` 7 -> 0, `exposed_second` Dm/4 bar 58 and `chord_not_stated` Dm/4 bar 60
+added. `grip_scan scan`: no fault.
+
+**Q1** (`D:\q1\g3d2_c2_after` vs `D:\q1\g3d2_c3_after`): 1,394 identical; the G3D scarlatti four moved (their `.note`
+equal `output\g3d2p`'s) and three sinfonia `_compose_stderr.txt` (`CS_sinfonia_recorder_trio_C`, `SQ_sinfonia_Am`,
+`SQ_sinfonia_C`: speculative-walk / episode / weave log lines only, the known class). No other genre moved.
+
+**Full gate** (`output\g3d2p_gate`): **14,851 passed, 4 failed** -- the same four known failures as C2, none this
+change's. Lawcheck `--new-only` (6 files): clean. M008: `gait_bass` 75, `gait_bass_priced` 34,
+`surface_beat_bass_price` 20, `surface_beat_bass` 20.
+
+**Tests** (E009): `tests/gait_bass_priced_test.py` (new: MUST-REJECT a span with no legal line and a negative or
+fractional price; V -> iii under G5 -> E5: today's G2 -> E3 contrary beat octave yields to G3, total 1 -> 0 (fails on
+today's code); a zero price returns `_gait_bass_line`'s line on every live span of a 375-span sweep; an unavoidable
+unit is taken, not refused; the priced total never exceeds today's and equals today's line where today's is least),
+`tests/surface_beat_bass_price_test.py` (new: a contrary beat octave is one unit of the arriving note, none of the
+note before; a sixth costs 0; a held octave costs 0; an octave a beat back through two 16ths is seen only through the
+two-note state).
+
+**Bob** (blind, Am/2 = piece C, C/1 = piece D): **NO BLOCKER on either.** C/1's hand-shadowing octaves (bars 10-12, 31,
+41-42 -- his biggest problem at G3d.2a) are no longer named: the priced line moved exactly those bars. Attribution
+(LH rows before / after): two of his items are this step's, both the risk S10.4 named (a bass that now leaps where it
+stepped): **Am/2 bars 22-23**, the bass B3 F3 F2 -> C3 (was B2 D3 F3 -> C3; FLAW, one seed, logged) and **C/1 bar 10**,
+C3 -> F#2 (was C3 -> A2; graded TASTE). Am/2 bar 28's LH leap was there before (B2 D3 B3 ...); 55-59 he reads as a
+marked role swap, no fault; every other item is on unchanged notes (the repeated-note figure, the stalled middle of
+C/1, thin final cadences, the C-major turn at Am/2 55 -- the RH line).
+
+**Residual, recorded (not outstanding):** the two unpriced kinds the least-warning line can now leave
+(`exposed_second`, `chord_not_stated`, Dm/4 bars 58, 60) and the seam arrival (G/2 bar 69) are the measured price of
+pricing two kinds only, as the design records (S4.3); extending the price to them is not ruled -- a question for the
+operator, not a defect of this step.
+
+**Delivered:** `d:\downloads\serenda\scarlatti_g3d2p\` (the four + `README.txt`).
+
+**OUTSTANDING:** empty. Next: C4 (re-strike plumbing, dark), then C5 (G3d.2b).

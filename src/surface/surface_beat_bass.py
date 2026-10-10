@@ -9,6 +9,12 @@ than the bass before it, nearest first. The gait ranks the root first on every p
 named (G1); measured, a left-hand bar of one repeated pitch is 14% of the corpus's 3/8 bars. `bass_line` -- the root
 re-struck on each pulse -- is that drum by construction.
 
+PRICED (G3d.2p, `docs/Tier3_Design/scarlatti_grips/design_g3d2.md` S4.3, operator ruling G-3): the line is the
+least-WARNING legal line (`gait.gait_bass_priced.priced_line`), each note priced by the checker's `beat_octaves` and
+`metric_parallels` arrivals it decides against the lead (`surface.surface_beat_bass_price`); among the least-warning
+lines, the motion preference above orders the choice. Legality is the gait's, unchanged; the gait itself keeps
+`_gait_bass_line`.
+
 The bass seats in the frame's bass band (`two_voice`: the bass part's planning band) around each bar's seated root
 (`MelodyFrame.bass_base`). The injected voicer is inert (the line search owns the voicing); `placed` is not read --
 the span's seams are guarded inside the search.
@@ -18,11 +24,13 @@ from __future__ import annotations
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
-from gait.gait_bass import GaitBassBeat, _gait_bass_line
+from gait.gait_bass import GaitBassBeat
+from gait.gait_bass_priced import priced_line
 from common.domain_figure_plan import FigurePlan
 from gait.gait_span import _bass_beats
 from register.skeleton import key_pos_midi
 
+from surface.surface_beat_bass_price import warning_units
 from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 
 
@@ -58,5 +66,5 @@ def beat_bass(
             mel_events=events, bass_base_pos=mf.bass_base[i], target_midi=pos_midi(mf.bass_base[i]),
             inst_low=lo, inst_high=hi, pos_midi=pos_midi, prefer_motion=True,
         ))
-    line: list[int] = _gait_bass_line(beats=beats)
+    line: list[int] = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=mf.metre))
     return {bass_voice: [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]}  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
