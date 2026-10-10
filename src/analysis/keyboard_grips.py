@@ -14,7 +14,10 @@ A staff is given as its onsets, `{onset_tick: (bar, offset in the bar, {pitch: r
 - a bar with an eligible onset has a SIGNATURE (its eligible onsets' offsets, hand-safe or not), is OBSERVABLE when
   every one of them is hand-safe, and its GRIPPED are the positions in the signature that carry a grip; each grip has
   a CLASS (`common.grip_classes`) and a context (`analysis.keyboard_grips_shape`: the upper line's role in the expert label and its interval
-  below the line; the lower bass's band and its shape).
+  below the line; the lower bass's band and its shape);
+- each grip's line has a ROLE in the expert label in force (the lower staff's: its bass's role, G3d.2 S2.2), and the
+  lower staff's consecutive eligible grips both of a BUILT shape (`LOWER_SHAPES`) give a pair of classes, the
+  population a class chain can produce (G3d.2 S1.5).
 
 Pure: the reader (`tools/mine_keyboard_texture.py`) owns the database; `analysis.keyboard_grips_table` folds a metre.
 """
@@ -27,7 +30,7 @@ from fractions import Fraction
 from typing import Callable
 
 from analysis.keyboard_grips_shape import Label, line_role
-from common.grip_classes import band, lower_class, lower_shape, upper_interval
+from common.grip_classes import LOWER_SHAPES, band, lower_class, lower_shape, upper_interval
 from analysis.keyboard_texture import Figure
 from common.domain_model_parts import PITCH_CLASSES
 from common.grip_eligibility import is_eligible
@@ -52,13 +55,16 @@ class GripBar:
 @dataclass(frozen=True)
 class HandGrips:
     """One staff of one movement: its bars with an eligible onset, its counted eligible and gripped onsets (the rate),
-    each grip's (context, class) -- upper (line role, interval below the line), lower (bass band, shape) -- and, per
-    pair of consecutive eligible onsets both gripped, whether the second kept the first's (lower: lumped) class."""
+    each grip's (context, class) -- upper (line role, interval below the line), lower (bass band, shape) -- and its
+    line's role, per pair of consecutive eligible onsets both gripped whether the second kept the first's (lower:
+    lumped) class, and (lower) the (class, class) of each such pair whose two shapes are both built."""
     bars: tuple[GripBar, ...]
     eligible: int
     grips: int
     contexts: tuple[tuple[str, str], ...]
     class_pairs: tuple[bool, ...]
+    roles: tuple[str, ...]
+    built_pairs: tuple[tuple[str, str], ...]
 
 
 def lockstep(pitches: dict[int, int], *, span: int) -> bool:
@@ -111,11 +117,21 @@ def staff_grips(*, onsets: StaffOnsets, upper: bool, safe: Callable[[int], bool]
         bars += [found] if found is not None else []
         seen += eligible
     ticks: list[int] = [label.at_tick for label in labels]
+    roles: tuple[str, ...] = tuple(line_role(pc=line % PITCH_CLASSES, label=_label_at(labels, ticks, tick))
+                                   for tick, line, gripped, _kind in seen if gripped)
     contexts: tuple[tuple[str, str], ...] = tuple(
-        (line_role(pc=line % PITCH_CLASSES, label=_label_at(labels, ticks, tick)) if upper else band(line), kind)
-        for tick, line, gripped, kind in seen if gripped)
-    kinds: list[str | None] = [(kind if upper else lower_class(kind)) if gripped else None
-                               for _t, _l, gripped, kind in seen]
+        (role if upper else band(line), kind)
+        for role, (_tick, line, _gripped, kind) in zip(roles, (s for s in seen if s[2])))
+    kinds: list[str | None] = [kind if gripped else None for _t, _l, gripped, kind in seen]
     return HandGrips(bars=tuple(bars), eligible=sum(safe(s[0]) for s in seen), grips=len(contexts),
-                     contexts=contexts,
-                     class_pairs=tuple(a == b for a, b in zip(kinds, kinds[1:]) if a is not None and b is not None))
+                     contexts=contexts, class_pairs=_class_pairs(kinds, upper=upper), roles=roles,
+                     built_pairs=() if upper else tuple(
+                         (lower_class(a), lower_class(b)) for a, b in zip(kinds, kinds[1:])
+                         if a in LOWER_SHAPES and b in LOWER_SHAPES))
+
+
+def _class_pairs(kinds: list[str | None], *, upper: bool) -> tuple[bool, ...]:
+    """Per pair of consecutive eligible onsets both gripped (*kinds* None where plain): did the second keep the first's
+    class (lower: its shape lumped by `lower_class`)?"""
+    classes: list[str | None] = [k if upper or k is None else lower_class(k) for k in kinds]
+    return tuple(a == b for a, b in zip(classes, classes[1:]) if a is not None and b is not None)

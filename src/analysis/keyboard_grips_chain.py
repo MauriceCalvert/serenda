@@ -9,7 +9,8 @@ miner counts and the grip planner draws, one definition (L017); split from `anal
   sixth, octave and other (a fifth is `other`: the passage classes are the built ones), a tie going to the earlier of
   that order.
 - A ROW is [chain_bars, stay_n, stay_hits, enter_n, enter_hits], and upper adds its passages' class counts [third,
-  sixth, octave]. A movement is excluded, and counted by reason, when its rate per counted eligible onset is under
+  sixth, octave]. Beside it (G3d.2): its LONGEST passage, and its RESTRIKES -- the chain bars striking at least
+  `RESTRIKE_MIN_GRIPS` grips, and how many of those strike every one on one line pitch (the lower staff's bass). A movement is excluded, and counted by reason, when its rate per counted eligible onset is under
   the floor (`near_chordless`: operator ruling R3, 2026-10-09, chord-using sonatas only), when its stay is unobserved
   (`unobserved_stay`: no grip bar is followed by another chain bar), or (upper) when every passage is of an unbuilt
   class (`no_built_class`).
@@ -20,7 +21,7 @@ from collections import Counter
 from fractions import Fraction
 
 from analysis.keyboard_grips import GripBar, HandGrips
-from common.grip_classes import OTHER
+from common.grip_classes import OTHER, RESTRIKE_MIN_GRIPS
 
 PASSAGE_CLASSES: tuple[str, ...] = ("third", "sixth", "octave", OTHER)
 # R3 (operator 2026-10-09): a hand's row is drawn only from the sonatas whose rate in that hand is at least this,
@@ -52,6 +53,18 @@ def passages(bars: list[GripBar]) -> list[list[GripBar]]:
             continue
         runs.append([])
     return [r for r in runs if r]
+
+
+def longest(hand: HandGrips, chorded: set[tuple[Fraction, ...]]) -> int:
+    """The hand's longest passage on its chain, in chain bars (0 without a grip bar)."""
+    return max((len(r) for r in passages(chain(hand, chorded))), default=0)
+
+
+def restrikes(hand: HandGrips, chorded: set[tuple[Fraction, ...]]) -> tuple[int, int]:
+    """(chain bars striking at least `RESTRIKE_MIN_GRIPS` grips, how many of them strike all on one line pitch)."""
+    struck: list[set[int]] = [{dict(b.line)[b.signature[i]] for i in b.gripped}
+                              for b in chain(hand, chorded) if len(b.gripped) >= RESTRIKE_MIN_GRIPS]
+    return len(struck), sum(len(pitches) == 1 for pitches in struck)
 
 
 def passage_class(run: list[GripBar]) -> str:

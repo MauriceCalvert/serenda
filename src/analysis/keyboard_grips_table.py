@@ -12,7 +12,12 @@ Per hand, over a metre's movements -- every count pooled over all of them; only 
   classify), and how many of those kept the gripped positions; `class_kept`: grips whose class is their passage's;
   `interval_by_role`: the dyad grips by the line's role and the interval below it.
 - lower `class_kept`: pairs of consecutive eligible grips, and how many kept the class; `shape_by_band`: the grips by
-  the bass's band (`edges`) and their shape.
+  the bass's band (`edges`) and their shape. Appended by G3d.2 (design_g3d2.md S2.2, S3.4, S4.2; after
+  `shape_by_band`, so no earlier line moves): `shape_by_role_band`, the same grips by the bass's role in the expert
+  label too (summed over roles it is `shape_by_band`); `class_keep`, per class the consecutive built-shape grip pairs
+  from it (`n`), how many kept it (`kept`) and the pairs into it (`into`); `rows_longest` and `rows_restrike`, aligned
+  with `rows`, each row's longest passage and its [bars striking >= 2 grips, those on one bass]
+  (`keyboard_grips_chain.longest`, `restrikes`).
 """
 from __future__ import annotations
 
@@ -20,8 +25,8 @@ from collections import Counter
 from fractions import Fraction
 
 from analysis.keyboard_grips import GripBar, HandGrips
-from analysis.keyboard_grips_chain import PASSAGE_CLASSES, chain, passage_class, passages, row
-from common.grip_classes import BAND_EDGES, BANDS, LOWER_SHAPES, OTHER, ROLES, UPPER_INTERVALS
+from analysis.keyboard_grips_chain import PASSAGE_CLASSES, chain, longest, passage_class, passages, restrikes, row
+from common.grip_classes import BAND_EDGES, BANDS, LOWER_SHAPES, OTHER, ROLES, UPPER_INTERVALS, lower_class
 from analysis.keyboard_texture import RESTATED, classify
 from common.grip_eligibility import cell_signature, table_key
 
@@ -57,20 +62,37 @@ def _upper(hands: list[HandGrips], chorded: set[tuple[Fraction, ...]]) -> dict[s
 def _lower(hands: list[HandGrips]) -> dict[str, object]:
     pairs: list[bool] = [k for hand in hands for k in hand.class_pairs]
     shapes: Counter[tuple[str, str]] = Counter(c for hand in hands for c in hand.contexts)
+    by_role: Counter[tuple[str, str, str]] = Counter((r, *c) for hand in hands for r, c in zip(hand.roles,
+                                                                                                hand.contexts))
+    built: list[tuple[str, str]] = [p for hand in hands for p in hand.built_pairs]
     return {"class_kept": {"n": len(pairs), "kept": sum(pairs)},
             "shape_by_band": {"edges": list(BAND_EDGES),
-                              **{b: {s: shapes[(b, s)] for s in LOWER_SHAPES} for b in BANDS}}}
+                              **{b: {s: shapes[(b, s)] for s in LOWER_SHAPES} for b in BANDS}},
+            "shape_by_role_band": {r: {b: {s: by_role[(r, b, s)] for s in LOWER_SHAPES} for b in BANDS}
+                                   for r in ROLES},
+            "class_keep": {c: {"n": sum(a == c for a, _b in built), "kept": sum(a == b == c for a, b in built),
+                               "into": sum(b == c for _a, b in built)}
+                           for c in dict.fromkeys(lower_class(s) for s in LOWER_SHAPES)}}
+
+
+def _lower_rows(rows: list[tuple[list[int], HandGrips]], chorded: set[tuple[Fraction, ...]]) -> dict[str, object]:
+    """Each kept row's longest passage and re-strikes, in the order of the sorted `rows` (rows are distinct)."""
+    assert len({tuple(r) for r, _h in rows}) == len(rows), "two movements share a row: the alignment would be ambiguous"
+    ordered: list[HandGrips] = [h for _r, h in sorted(rows, key=lambda rh: rh[0])]
+    return {"rows_longest": [longest(h, chorded) for h in ordered],
+            "rows_restrike": [list(restrikes(h, chorded)) for h in ordered]}
 
 
 def _hand(hands: list[HandGrips], *, upper: bool) -> dict[str, object]:
     subsets: dict[tuple[Fraction, ...], Counter[tuple[int, ...]]] = _subsets(hands)
     chorded: set[tuple[Fraction, ...]] = {s for s, c in subsets.items() if c}
     found: list[tuple[list[int] | None, str]] = [row(h, chorded, upper=upper) for h in hands]
-    return {"rows": sorted(r for r, _why in found if r is not None),
+    kept: list[tuple[list[int], HandGrips]] = [(r, h) for (r, _why), h in zip(found, hands) if r is not None]
+    return {"rows": sorted(r for r, _h in kept),
             "rows_excluded": {k: sum(why == k for _r, why in found) for k in _EXCLUSIONS[upper]},
             "subsets": {table_key(s): {table_key(g): n for g, n in sorted(c.items())}
                         for s, c in sorted(subsets.items())},
-            **(_upper(hands, chorded) if upper else _lower(hands))}
+            **(_upper(hands, chorded) if upper else {**_lower(hands), **_lower_rows(kept, chorded)})}
 
 
 def grip_table(movements: list[tuple[HandGrips, HandGrips]], *, grid: Fraction, shortest: Fraction,

@@ -1612,3 +1612,67 @@ newly refused ("support BWV 911/1 approach: no runner over the inner parts", a r
 4 -> 3. The repeat rule moved no note. The four scarlatti pieces are byte-identical to the approved delivery
 (`d:\downloads\serenda\scarlatti_g3d\`). Full suite: every failure also fails on master's export (the known list, plus
 master's own `keyboard_3_woven` formation tables x3 and M006 `arioso_accompaniment.py` x2).
+
+## G3d.2 design
+
+2026-10-10, worktree `serenda-wt\scarlatti-g3d2` (branch `s/scarlatti-g3d2` off master `76f3cda96`). The design of
+B10 / ruling R-c is **`design_g3d2.md`** beside this log; no source, data or test file changed. Measured on
+`scarlatti.db` (read-only) and by in-process probes of the four B9 pieces with each option patched in (scratch
+`output\build_scratch\g3d2_*.py`; the unpatched probe is byte-equal to the delivered four). Recommendations:
+**Part 1** -- the LH target drawn from P(shape | bass role, band) over the onset's legal shapes, with a class chain
+(triads on the four 1 / 182 -> 31 / 182, Scarlatti 16.0%; option (b) alone 7); **Part 2** -- each LH passage capped at
+the drawn row's own longest measured passage (Dm/4's LH 88 -> 57 struck, both-hands onsets 12 -> 3; both hands are
+independent in the corpus, observed / expected 0.97, so they need no term); **Part 3** -- a per-bar RESTRIKE flag (B10's
+"hold", renamed) at the row's own rate, read by `beat_bass` as a ranking preference (G/2, Am/2 class keeping 80% / 74%;
+C/1 untouched). Two audible changes, G3d.2a (grip rows only) then G3d.2b (moves LH line notes; G/2 +3 / -2 line-reading
+warnings). Walls recorded: the LH compass 65 (half of Scarlatti's triads stand over a bass >= 60) and G3c's arpeggiating
+bass (the previous class is legal at the next onset in 59% of pairs). Rulings for the operator / orchestrator: G-1
+(cap LH only), G-2 (rows with no measured re-strike), G-3 (G3d.2b's warning ripple) -- `design_g3d2.md` Appendix A.
+
+**Design revised (2026-10-10)** for the judge's findings and the operator's rulings: the loader's key-set edit moved
+into C0; the LH cost back on P(shape | band), the role table for the target only (band row under 10 grips); the class
+chain gated (>= 5% of the new cell) at per-class chance-corrected keeps (re-probed: G3d.2a triads 20 / 151 = 13.2%,
+rare shapes 6 -> 1, no forced "none"); a loop guard at the bass line's selection; G-1, G-2 confirmed; G-3 ruled "price
+them first" -- a new audible change **G3d.2p** (`beat_bass` as an exact least-`beat_octaves`/`metric_parallels` search
+through the checker's own finders, two-note state; probed: warnings 12 / 15 / 20 / 13 -> 2 / 9 / 4 / 7, LH line onsets
+moved 26 / 9 / 52 / 47, 3 unpriced or seam warnings added) between G3d.2a and G3d.2b; G3d.2b on the priced tree adds no
+warning. Build order C0, C1, C2 (2a), C3 (2p), C4, C5 (2b).
+
+## G3d.2 C0 -- mine + accept (dark), 2026-10-10
+
+**Built.** Miner: `analysis/keyboard_grips.HandGrips` gains `roles` (each grip's line role in the expert label in
+force, the one role reading `line_role` -> `common.grip_classes.chord_role`; the upper staff's equal its contexts' role)
+and `built_pairs` (lower: the class pairs of consecutive eligible grips whose two shapes are both in `LOWER_SHAPES`);
+`_class_pairs` factored out of `staff_grips`. `analysis/keyboard_grips_chain`: `longest(hand, chorded)`,
+`restrikes(hand, chorded)` (from `GripBar.gripped` and `.line`). `analysis/keyboard_grips_table`: `_lower` writes
+`shape_by_role_band` and `class_keep`, `_lower_rows` writes `rows_longest` / `rows_restrike` aligned with the sorted
+`rows` (rows asserted distinct). `common/grip_classes.RESTRIKE_MIN_GRIPS = 2`. Loader: `planner/grip_plan_load`
+names `LOWER_TEXTURE_KEYS` in the lower hand's exact key set (Major 1). Docs: `scarlatti_genre.md` S2.8 (the role
+table, longest passages, class persistence, both hands, re-strikes), `data/mined/_readme.md`, the three `src`
+`_readme.md` entries; `design_g3d2.md`'s "five keys" corrected to four (it always named four).
+
+**Deviations from the design (named).** (1) `RESTRIKE_MIN_GRIPS` lands in C0, not C1: the miner's `restrikes`
+reads it. (2) `grip_plan_load.py` is **80/80** (M008, within the limit), not 79: the key names are a module constant
+(`LOWER_TEXTURE_KEYS`, 1 statement) so that C1's `grip_plan_lower_load` imports the one list rather than re-listing
+it (L017); no later step edits this module.
+
+**Re-mine** (`tools\mine_keyboard_texture.py --db D:\projects\serenda\corpus\scarlatti.db`): `figure_plan.yaml`
+unchanged; `grip_plan.yaml` +52 lines, **additions only**, after `shape_by_band`. Every value equals the design's
+(S1.1 table cell by cell, summed over roles == `shape_by_band`, triads 140; `class_keep` n / kept 210/203, 255/237,
+45/31, 41/34, 106/78 and into 204/263/49/43/98 -- the S1.5 p_c exactly; `rows_longest` and `rows_restrike` as S1.2 /
+S1.4).
+
+**Q1** (`N2,X,SQ,DA,CS,T,K,C,V,G3D`, mechanical; the git_sop patch recipe in this checkout -- `src`/`data` reverted,
+`D:\q1\g3d2_c0_before`, re-applied, `D:\q1\g3d2_c0_after`; `D:\q1\g3d2_c0_diff.txt`): **1,431 files identical**,
+scarlatti included; the one difference is `CS_sinfonia_recorder_trio_C\_compose_stderr.txt`, the speculative weave
+walk's load-dependent log (this log, "Comparing later": which refused draws are logged depends on load; its `.note`,
+`.mid`, `.trace`, `.mxl` identical).
+
+**Tests** (E009): `tests/keyboard_grips_test.py` (+5: an LH grip's role -- root, a 6/3's third; re-strike counted only
+on >= 2 grips on one bass; longest = the longest chain run across an off-chain bar; MUST-REJECT a built pair into
+`other`; the four keys appended after `shape_by_band` and aligned with sorted rows), `tests/grip_plan_load_test.py`
+(missing `shape_by_role_band` / `rows_restrike` refused; the existing unknown-key refusal), and every test file importing
+the touched modules: **154 passed**. Lawcheck `--new-only` on the seven files: clean. M008: `keyboard_grips` /
+`_chain` / `_table` / `grip_classes` within limit, `grip_plan_load` 80/80.
+
+**OUTSTANDING:** empty. Next: C1 (the lower-texture loader and the carriers, dark).

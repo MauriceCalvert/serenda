@@ -196,7 +196,7 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   its table as `plan_models:`, and its invariant re-derives the same pure plan.
 - `grip_plan.py`, `grip_plan_load.py` — the GRIP plan (G3d, docs/Tier3_Design/scarlatti_grips/design.md S6.3-S6.4):
   the loader validates `data/mined/<slice>/grip_plan.yaml` (exact keys, anonymous consistent rows, coverage of the
-  figure plan's cells); the draw, per hand on salts 923/929, takes one measured sonata's row, walks the chain of
+  figure plan's cells; the lower hand's G3d.2 keys, `LOWER_TEXTURE_KEYS`, named in its key set and not read here); the draw, per hand on salts 923/929, takes one measured sonata's row, walks the chain of
   chorded body bars (stay / enter) -- conditioned on at least one grip onset per hand, a walk that grips nowhere
   redrawn (the row kept) on a derived stream, bounded by an assert (ruling D1) -- copies a restated bar's grips at the
   measured rate, draws each grip bar's onsets from its signature's subsets and each RH passage's class, draws one

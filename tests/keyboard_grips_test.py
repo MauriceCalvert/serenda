@@ -10,7 +10,7 @@ from fractions import Fraction
 import pytest
 
 from analysis.keyboard_grips import GripBar, HandGrips, StaffOnsets, lockstep, staff_grips
-from analysis.keyboard_grips_chain import chain, passage_class, row
+from analysis.keyboard_grips_chain import chain, longest, passage_class, restrikes, row
 from analysis.keyboard_grips_shape import Label, line_role
 from common.grip_classes import band, lower_shape, upper_interval
 from analysis.keyboard_grips_table import assert_covers, grip_table
@@ -132,7 +132,7 @@ def _bar(bar: int, gripped: tuple[int, ...], *, signature: tuple[Fraction, ...] 
 
 
 def _hand(*bars: GripBar, eligible: int = 30, grips: int = 10) -> HandGrips:
-    return HandGrips(bars=bars, eligible=eligible, grips=grips, contexts=(), class_pairs=())
+    return HandGrips(bars=bars, eligible=eligible, grips=grips, contexts=(), class_pairs=(), roles=(), built_pairs=())
 
 
 _SIG: set = {(0, _E, 2 * _E)}
@@ -179,6 +179,55 @@ def check_an_upper_row_counts_its_passages_by_majority_class_and_carries_no_name
 
 def check_a_passage_tie_goes_to_the_earlier_class() -> None:
     assert passage_class([_bar(1, (0, 1), classes=("sixth", "third"))]) == "third"
+
+
+# --- G3d.2: the bass's role, the longest passage, the re-strikes, the built-shape pairs ----------------------------
+
+def _struck(bar: int, *grips: tuple[int, ...]) -> list[tuple[int, Fraction, dict[int, int]]]:
+    """A 3/8 bar of three 8th onsets, each a lockstep group (or one note) released at the next 8th."""
+    return [(bar, i * _E, {p: (bar - 1) * 60 + (i + 1) * 20 for p in g}) for i, g in enumerate(grips)]
+
+
+def check_a_lower_grip_s_role_is_its_bass_s_role_in_the_label_in_force() -> None:
+    """C E G over C under C major is on the root; E G C (a 6/3) is on the third."""
+    hand = _grips(_onsets(*_struck(1, (48, 52, 55), (50,), (52, 55, 60))), upper=False)
+    assert hand.roles == ("root", "third") and [c[1] for c in hand.contexts] == ["triad_53", "triad_63"]
+
+
+def check_a_bar_re_strikes_only_when_it_strikes_two_or_more_grips_on_one_bass() -> None:
+    """Bar 1: three grips on C3, re-struck; bar 2: grips on C3 and E3, not; bar 3: one grip, not counted."""
+    hand = _grips(_onsets(*_struck(1, (48, 52), (48, 55), (48, 52)), *_struck(2, (48, 52), (52, 55), (48, 52)),
+                          *_struck(3, (48, 52), (50,), (52,))), upper=False)
+    assert restrikes(hand, _SIG) == (2, 1)
+
+
+def check_a_row_s_longest_passage_is_its_longest_chain_run() -> None:
+    """A bar off the chain inside a run is skipped, as the walk skips it; a hand without a grip bar has 0."""
+    off = _bar(5, (0,), signature=(0,))
+    hand = _hand(_bar(1, (0,)), _bar(2, (0,)), _bar(3, ()), _bar(4, (0,)), off, _bar(6, (0,)), _bar(7, (0,)))
+    assert longest(hand, _SIG) == 3 and longest(_hand(_bar(1, ()), _bar(2, ())), _SIG) == 0
+
+
+def check_a_built_shape_pair_into_other_is_not_counted_in_class_keep() -> None:
+    """MUST-REJECT: a pair with an `other` shape is not one a class chain produces; the pairs across a bar line count."""
+    lower = _grips(_onsets(*_struck(1, (48, 52), (48, 52, 58), (48, 52)), *_struck(2, (48, 52), (48, 52), (50,))),
+                   upper=False)
+    assert lower.class_pairs == (False, False, True, True)
+    assert lower.built_pairs == (("third", "third"), ("third", "third"))
+    keep = grip_table([(_hand(_bar(1, (0,))), lower)], grid=_E, shortest=_E)["lower"]["class_keep"]
+    assert keep["third"] == {"n": 2, "kept": 2, "into": 2}
+    assert all(keep[c] == {"n": 0, "kept": 0, "into": 0} for c in ("octave", "fifth", "sixth", "triad"))
+
+
+def check_the_lower_table_appends_its_g3d2_keys_aligned_with_its_rows() -> None:
+    """The four keys come after `shape_by_band` (no earlier line of the file moves); the per-row lists follow the
+    sorted rows; the role table sums over roles to `shape_by_band`."""
+    a = _hand(_bar(1, (0, 1)), _bar(2, (0,)), _bar(3, ()), _bar(4, (0,)), _bar(5, ()), eligible=10, grips=5)
+    b = _hand(_bar(1, (0,)), _bar(2, (0,)), _bar(3, (0,)), _bar(4, ()), eligible=10, grips=3)
+    lower = grip_table([(a, a), (b, b)], grid=_E, shortest=_E)["lower"]
+    assert list(lower)[-5:] == ["shape_by_band", "shape_by_role_band", "class_keep", "rows_longest", "rows_restrike"]
+    assert lower["rows"] == [[4, 3, 2, 1, 1], [5, 3, 1, 2, 2]]                 # b, then a
+    assert lower["rows_longest"] == [3, 2] and lower["rows_restrike"] == [[0, 0], [1, 0]]
 
 
 # --- the table ----------------------------------------------------------------------------------------------------

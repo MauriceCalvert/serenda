@@ -211,10 +211,45 @@ fourth or tritone dyad, a doubled or spread three-note chord, four notes), by ba
 left-hand grips keep their class (octave, third, fifth, sixth, triad) 672 times in 849 (79%; W1-02 f 83.4% over all
 chords).
 
+**The left hand's shape by its bass's ROLE too** (`shape_by_role_band`, G3d.2, 2026-10-10;
+`scarlatti_grips/design_g3d2.md` S1.1; the same grips, the bass's role read in the experts' label by the one role
+reading, `common.grip_classes.chord_role`). At LH grip onsets the bass is the root 46.7%, the third 34.2%, the fifth
+9.5% (at every eligible onset: 59.2 / 25.4 / 6.7%) -- the chords lean to inversions. Each close triad stands on its
+own role: the 5/3 on the root (36) and the third (11: a diminished or added reading), the 6/3 on the third (50), the
+6/4 on the fifth (18) and on the root (19: the cadential 6/4 the experts label V(64)). By role and band (n; the main
+shares):
+
+| bass role | below 48 | 48-54 | 55-59 | 60 and up |
+|---|---|---|---|---|
+| root | 138: octave 98% | 71: octave 49%, fifth 28%, third 11%, 6/4 10% | 70: third 47%, fifth 26%, 5/3 14%, 6/4 7% | 156: third 62%, fifth 17%, 5/3 16% |
+| third | 50: octave 90%, sixth 8% | 45: sixth 31%, octave 27%, 6/3 27%, third 13% | 81: third 53%, sixth 27%, 6/3 19% | 135: third 70%, 6/3 16%, 5/3 8% |
+| fifth | 7: octave | 13: 6/4 46%, octave 38%, sixth 15% | 19: third 37%, 5/3 32%, 6/4 32% | 20: third 55%, 6/4 30%, sixth 15% |
+| seventh | 2 | 0 | 1 | 1 |
+| not a member | 13: octave | 12: third 58%, octave 42% | 9: third | 34: third |
+
+Summed over roles it is `shape_by_band` cell by cell. Triads are 140 of the 877 built-shape grips (16.0%), 71 of
+them over a bass at 60 or above.
+
+**How long a left-hand passage runs, and how a class persists** (`rows_longest`, `class_keep`; design_g3d2.md S1.2,
+S1.5). Each LH row's longest passage on the chain, in the order of `rows`: 6, 11, 7, 4, 4, 6, 3, 2, 7, 19, 5, 15, 9,
+11, 14, 9, 18, 21 -- no sonata writes a passage longer than 21 chain bars (130 passages, median 2.5). Consecutive
+eligible grips both of a built shape (657 pairs) keep their class 88.7% of the time; per class, from it / kept / into
+it: octave 210 / 203 / 204, third 255 / 237 / 263, fifth 45 / 31 / 49, sixth 41 / 34 / 43, triad 106 / 78 / 98 --
+chance-corrected persistence (kept share less the class's share of second grips, over one less that share) from fifth
+0.66 to octave 0.95. Both hands grip one onset at the rate independence predicts (89 of 1,314 common eligible onsets,
+observed / expected 0.97, S1.3): nothing is mined for it.
+
+**A left-hand bar re-strikes** (`rows_restrike`, design_g3d2.md S1.4): of the chain bars striking two or more LH grips
+(287), 150 strike all of them on one bass pitch (52.3%; 64.2% under one expert label), and given the bass re-struck
+the whole chord repeats 86% of the time -- the re-strike is a bar's, not a passage's (across a bar line 21.0%). It is
+a sonata's habit: per row [such bars, re-struck], in the order of `rows`: [0, 0] [20, 14] [7, 0] [4, 0] [11, 1] [3, 0]
+[4, 0] [0, 0] [13, 11] [28, 27] [13, 0] [28, 3] [9, 9] [33, 25] [47, 35] [24, 22] [17, 1] [26, 2]; a [0, 0] row has
+no measured re-strike.
+
 **What the corpus also says** (cited, not mined here; design S6.2): chords at the same onset in both hands 1.2% (x3.2
 on downbeats); crossing at a chord onset 2 in 1,886, a key in both hands 0 in 1,874 (W1-08 c); a cadence arrival is
 one note per hand in 62-64% of halves (W1-08 f); a left-hand chord passage repeats its chord 28.7% of the time (hold-
-hold, W1-02 f -- G3d.2's fact).
+hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
 
 ## 3. What the engine has, and the gaps
 

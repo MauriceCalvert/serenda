@@ -69,8 +69,9 @@ exactly which tables the engine reads and why the others are deliberately not re
   grips (two or more pitches, one release, within the hand), each grip's class and context (the line's role in the
   expert label and the interval below it; the bass's band and the shape above it -- the classes themselves are
   `common.grip_classes`, shared with the surface's grip candidates); the chain a hand walks and its
-  anonymous per-movement row (R3: chord-using sonatas only); and the per-metre table
-  `tools/mine_keyboard_texture.py` writes beside the figure plan.
+  anonymous per-movement row (R3: chord-using sonatas only) with its longest passage and re-strikes (`longest`,
+  `restrikes`, G3d.2); each grip's line ROLE and the lower staff's built-shape class pairs (G3d.2); and the
+  per-metre table `tools/mine_keyboard_texture.py` writes beside the figure plan.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

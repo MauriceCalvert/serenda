@@ -25,6 +25,9 @@ ROLES: tuple[str, ...] = ("root", "third", "fifth", "seventh", OTHER)
 LOWER_SHAPES: tuple[str, ...] = ("octave", "third", "fifth", "sixth", "triad_53", "triad_63", "triad_64")
 BAND_EDGES: tuple[int, ...] = (48, 55, 60)
 BANDS: tuple[str, ...] = ("<48", "48-54", "55-59", ">=60")
+# A left-hand bar RE-STRIKES (G3d.2 S4.2) when it strikes at least this many grips on one bass pitch: the miner
+# counts the row's rate over such bars, the planner flags only such bars (L017).
+RESTRIKE_MIN_GRIPS: int = 2
 
 _UPPER_BY_SEMITONES: dict[int, str] = {3: "third", 4: "third", 8: "sixth", 9: "sixth", 12: "octave", 7: "fifth"}
 _LOWER_BY_SEMITONES: dict[tuple[int, ...], str] = {

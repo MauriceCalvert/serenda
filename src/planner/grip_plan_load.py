@@ -7,6 +7,7 @@ eligible-onset signature, and the style tables the grip search prices by (`inter
 `class_kept` shares, the right hand's `restate`). Absolutely defensive (external data): every level checked by exact
 key set, every count a count, every row consistent; and COVERAGE, no fallback -- every figure-plan cell (both hands)
 with an eligible onset must have its `subsets` entry (an empty one keeps its bars off the chain).
+The lower hand's G3d.2 keys (`LOWER_TEXTURE_KEYS`) are named in its exact key set and not read here.
 """
 from __future__ import annotations
 
@@ -25,6 +26,9 @@ GRIP_PLAN_FILE: str = "grip_plan.yaml"
 _ROW_WIDTH: dict[bool, int] = {True: 8, False: 5}     # [chain_bars, stay_n, stay_hits, enter_n, enter_hits] + classes
 _EXCLUDED: dict[bool, frozenset[str]] = {True: frozenset({"near_chordless", "unobserved_stay", "no_built_class"}),
                                          False: frozenset({"near_chordless", "unobserved_stay"})}
+# The lower hand's G3d.2 keys (design_g3d2.md S7), appended by the miner after `shape_by_band`: named in this loader's
+# exact key set so the file loads, and parsed by the lower-texture loader, not here.
+LOWER_TEXTURE_KEYS: frozenset[str] = frozenset({"shape_by_role_band", "class_keep", "rows_longest", "rows_restrike"})
 
 
 @dataclass(frozen=True)
@@ -86,7 +90,7 @@ def _counts(*, raw: object, rows: tuple[str, ...], cols: tuple[str, ...], source
 
 def _hand(*, raw: object, upper: bool, source: str) -> HandGrips:
     keys: set[str] = {"rows", "rows_excluded", "subsets", "class_kept"} | (
-        {"restate", "interval_by_role"} if upper else {"shape_by_band"})
+        {"restate", "interval_by_role"} if upper else {"shape_by_band", *LOWER_TEXTURE_KEYS})
     fields: dict = exact_keys(raw=raw, keys=frozenset(keys), source=source)
     for k, v in exact_keys(raw=fields["rows_excluded"], keys=_EXCLUDED[upper], source=f"{source}.rows_excluded").items():
         count(raw=v, source=f"{source}.rows_excluded.{k}")

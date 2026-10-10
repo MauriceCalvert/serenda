@@ -40,7 +40,8 @@ def check_the_mined_table_loads_and_covers_its_figure_plan() -> None:
     assert table.lower.subsets[(Fraction(1, 8),)] == ()                         # never chorded: off the chain
 
 
-@pytest.mark.parametrize("hand,key", [("upper", "rows"), ("lower", "shape_by_band"), ("upper", "interval_by_role")])
+@pytest.mark.parametrize("hand,key", [("upper", "rows"), ("lower", "shape_by_band"), ("upper", "interval_by_role"),
+                                      ("lower", "shape_by_role_band"), ("lower", "rows_restrike")])
 def check_a_missing_key_is_refused(hand: str, key: str) -> None:
     """REJECT: a hand block without one of its keys."""
     raw = _raw()

@@ -213,7 +213,8 @@ direction the layering law enforces.
   band, the role names, and `chord_role` -- the line's ROLE in a chord given its members, the one role reading the
   miner calls with an expert label and the candidates with a slot chord): the one definition the miner counts by and
   the surface's grip candidates are priced by (L017; moved from `analysis.keyboard_grips_shape` by G3d B8, A009;
-  `chord_role` by review R).
+  `chord_role` by review R); `RESTRIKE_MIN_GRIPS`, the grips a left-hand bar strikes before it can re-strike (G3d.2,
+  read by the miner and the planner).
 - `domain_grip_plan.py` — `GripPlan` (per piece-bar the gripped cell indices of each hand and the RH passage class,
   and -- ruling D2 -- `lower_u`, one target uniform in [0, 1) per LH grip onset; the eligibility; each hand's
   `GripHabit`, with -- ruling D1 -- its `redraws`; the `GripStyle` tables, whose `target(band, u)` maps a uniform
