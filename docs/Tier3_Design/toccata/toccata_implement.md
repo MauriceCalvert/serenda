@@ -2535,6 +2535,19 @@ BLOCKERs on the four 3 -> 1. Landed on the net; C b10-12 (a part under the bass 
 Tests: every file green but seven that fail on master too (formation tables, packaging, import roots, pitch tables,
 tension measure), untouched here.
 
+### 4aa.1 The inversion's variants deployed by the statement's breadth (2026-10-10; a peer's bisect)
+
+**The cause** (the toccata-tables lane's bisect): S4aa (a2d564496) is the first commit at which `capriccio_fugue`
+Dm/1000 on harpsichord4_woven runs past 900 s (167-171 s before). `inversion_candidates` handed EVERY varied set (up to
+24) to `deployed_first`, which deploys each one's first block -- seven axes, every seat, sorted by collisions -- to
+rank them, on every return of the search to the station; a statement deploys at most `_VARIANTS_OFFERED`. The
+lane's cap on what is OFFERED left the time unchanged: the cost is in what is DEPLOYED to rank.
+
+**Fix:** only the `_VARIANTS_OFFERED` least-departing variants (the draw's own rank) are deployed to be ranked,
+beside the plain set. **Prediction:** the four default works within `timeout 180`, the woven Dm/1000 back near its
+170 s; capriccios byte-identical; fugues move only at inversion entries whose sounded variant ranked past the
+fourth; errors 0.
+
 ## 4bb. An upper part under the walk, a cost per note (2026-10-10; three-part C/1002 b11, Bob's BLOCKER)
 
 **The cause** (root-caused by probe): bar 11 opens the walked episode b11-16; track 1's run (pass 2's node, its seat at
@@ -2654,6 +2667,33 @@ struck dissonance is 5-12x Bach's -- and the lesson: the episode's upper pair ne
 **The two inherited BLOCKERs** (unmoved by S4ee, on master): D/1010 b23 -- the top's F#4 E4 D4 F4 then D5, F natural
 straight after F# in one line, against the bass's E3; Dm/1000 b17 -- the middle part's varied entry A3 G#3 G4 A4, G#
 then G natural an octave up. Both an altered degree contradicted in its own line.
+
+## 4ff. A variant passes its screen clean, never by a repair of its own (2026-10-10; Dm b17, D b23 BLOCKERs)
+
+**The cause** (root-caused by probe, both bars reproduced note for note): a varied statement is admitted by
+`level_feasible`, which passes a statement that is clean OR one-note repairable -- the repair (`_compute_repair`,
+the first +-1 alteration of any note that makes the statement gate-clean) is the tonal answer's leading-tone fix on
+the PLAIN complex. A variant used it as a free pass, and the alteration sounded as an unjustified chromatic note in
+its line: Dm/1000 b17, the varied subject (variant 5 of 24) with its second A3 lowered to A-flat3 (read as G#3), then
+G4; D/1010 b23, the varied CS1 (variant 14 of 21) with E4 raised to E#4 after F#4, then a leap to D5 -- the trace's
+own `(R15) unwarranted_chromatic [error]`. The plain complex needs no repair at either level.
+
+**Fix** (`weave_entry.variant_feasible`, the station's variant screen): a variant is admitted only where it is clean,
+or clean under the repair the plain complex needs at that level. The plain statement and the other variants stay.
+**It is also the compose time:** a stack sample of C/1002 (178 s alone, the fugue 157 s of it) put half the samples
+in `_compute_repair` under `level_feasible` -- the screen searching every one-note alteration (+-1 on every note of
+every line, a gate read each) for each variant that is not clean. The new screen reads the gate at most twice.
+
+**Prediction** (the four default works against a fresh master baseline): capriccios byte-identical; each fugue moves
+from its first varied statement whose admitted variant carried a repair of its own; Dm b17's and D b23's altered
+notes gone; errors 0. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in moved bars.
+
+**Result** (with S4aa.1, four composes side by side, each under `timeout 180`): C/1002 82 s (216 s before), Gm/1005
+120 s, Dm/1000 164 s, errors 0; D/1010 still past 180 s -- a stack sample puts ~110 s of it in the CAPRICCIO's
+`planner/chordal_search.plan_chordal` (the chordal lane's, told), the fugue ~30 s. Capriccios byte-identical to
+master's (C, Dm, Gm; master's own C and Dm overrun 180 s inside the fugue -- this is their fix). Dm b17's entry now
+D4 D4 F4 G4 F4...; `unwarranted_chromatic` in the three fugue traces 0. Not read by Bob (his word: skip); D b23
+unverified under the timeout. Test re-pinned (`weaver_station_variants_test`, with its REJECT case).
 
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 

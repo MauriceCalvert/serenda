@@ -142,6 +142,19 @@ def tonal_answer_ficta(cx: WeaveComplex, level: int) -> FictaByLine:
     return repair
 
 
+def variant_feasible(varied: WeaveComplex, plain: WeaveComplex, level: int) -> bool:
+    """True iff the VARIED statement at ``level`` is clean, or needs exactly the repair the PLAIN complex needs there
+    (docs/Tier3_Design/toccata/toccata_implement.md S4ff). The one-note repair is the tonal answer's leading-tone fix on
+    the plain complex; a variant passing only by a repair of its own sounds an unjustified chromatic note inside its
+    line (Dm/1000 b17: A3 lowered to A-flat3, then G4; D/1010 b23: E4 raised to E#4 after F#4, then D5). At most two
+    gate reads a variant -- clean as drawn, or clean under the plain complex's (memoised) repair -- never the search of
+    every one-note alteration, which was half a fugue's compose time over its variants (S4ff)."""
+    if _stmt_clean(varied, level, None):
+        return True
+    repair: FictaByLine | None = _answer_repair(plain, level)
+    return bool(repair) and _stmt_clean(varied, level, repair)
+
+
 def level_feasible(cx: WeaveComplex, level: int) -> bool:
     """True iff the home-order statement at ``level`` is counterpoint-clean or one-note-repairable
     -- a usable development-entry level. The caller still screens the deployed per-voice seating
