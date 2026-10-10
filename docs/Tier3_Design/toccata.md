@@ -5926,6 +5926,38 @@ conditions are unchanged: in the arioso, never across a bar line or a span's sea
 - Tests: `capriccio_chordal_test` adds the top that does not carry holding C5 through the bar, struck again where its
   note is a dissonance or outside the arioso.
 
+## 6jj. A key struck while another part holds it, in the support: REFUTED, S6l.16's wall again (2026-10-10)
+
+**The listener's words** (Bob, blind): the opening's inner parts strike a key another part holds. C/1000 b4 and b7,
+Am/1206 b5, and Cm/1210 b5 in two reads (*"one player cannot restrike a key that is held down"*, *"borderline
+unplayable ... the operator should decide"*).
+
+**The cause:** the support's searches (`planner.support_inner_search`, `realizer.support_beats_search`) read playability
+through `realizer.support_cost` alone. That asks `body_can_hold` of the pitches sounding at each onset, and one key in
+two parts reads there as two notes. It is the close's blind spot (S6cc) and the chordal body's (S6l.14).
+
+**Tried, one level above S6l.16's walk:** `support_cost` refused a part of one player's body striking a key another
+part of it holds. The rule had one home (`playability_body_reach.struck_while_held`, the close's own reading, moved).
+It was scoped to the frontier (`since`), and after the critique to collisions involving the part a search prices
+(`against`).
+
+**Composed:**
+- C/1000, Am/1206 and Cm/1210 lost every struck-held key in their openings (2, 1, 1 to 0), errors 0. Dm/1002, D/1010
+  and Gm/1005 were byte-identical. Their remaining hits (D b61, b71, b78; Gm b67, Bob's fugue BLOCKER) are the
+  fugue's, which the weave realises without `support_cost`.
+- Q1, every set before and after: byte-identical, no set's support struck a held key.
+- **The stress screen refused** (hard stop). Of 27 composes (S6l.16's D/1004 and C/1000 in their drawn idiom and D/1004
+  as arioso; the 24 seeds of S6hh's two screens), FIVE refused: Am/1106, Em/1107, F/1102 and Fm/1111 (arioso) and
+  Fm/1211 (fast_arioso). All of them compose on master. *"support BWV 911/1: no runner over the inner parts passes the
+  HARD checks ... (6089 segments priced, budget 6000)"*: the runner's search exhausts itself once a key may not be
+  struck while held.
+
+**Verdict:** the same structural wall S6l.16 met in the walk, now met in the runner. The code is discarded, and the
+hit stays a cost, as S6l.16 left it (Bob: a FLAW). The fugue lane reports the same wall for the weave
+(`playability_hand_reach.reach_faults`: *"the one-key rule left no minor fugue4 composable"*). A cure would need the
+support's searches to move a held part off the key (re-voice the holder), not only to refuse the striker: a design
+of its own, and the operator's to order.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
