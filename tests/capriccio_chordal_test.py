@@ -532,6 +532,16 @@ def check_an_inner_part_holds_its_common_tone_over_the_bars_second_strike_in_the
         "never across a span's seam (R016)")
 
 
+def check_an_inner_part_clears_the_bass_by_more_than_a_step_in_the_arioso() -> None:
+    """S6oo, Bob's BLOCKER on Gm/1005 b25: the tenor walked C3 A2 B-flat2 a second over the bass, then held A2 over its
+    passing G2. A held head and a walk clear the bass line sounding with them by more than a whole step."""
+    r = replace(_req(), vary_from=Fraction(0), bass_notes=[(Fraction(0), _Q, 48), (_Q, _Q, 50), (_H, _H, 43)])
+    assert not r.head_clear(k=0, head=52), "E3 held over the bass's passing D3: a whole step, refused"
+    assert r.head_clear(k=0, head=53), "F3 over D3: a third, clear"
+    assert not r.head_clear(k=1, head=45), "A2 over G2: a second, refused"
+    assert replace(r, vary_from=None).head_clear(k=1, head=45), "outside the arioso: free"
+
+
 def check_the_top_not_carrying_holds_its_common_tone_in_the_arioso() -> None:
     """S6ii, Bob on Cm/1210: "the top line ... pecks at repeated C5 and Eb5". A top with no line of its own (its head
     alone) holds a consonant common tone over the bar's second strike; a dissonance is struck again, never held."""

@@ -6147,6 +6147,47 @@ lane's). In the capriccio, FLAWs only: the fast section's crossings (b8-16) and 
 
 The fugue findings went to the fugue lane.
 
+## 6oo. The inner parts clear the bass, at the source (2026-10-10; S6nn.1's BLOCKER, S6ee's 6/4s)
+
+**The listener's words:**
+- Bob on Gm/1005 b25, a BLOCKER: *"bass A2 enters under the held B-flat2 in t2, a minor second in the low register"*,
+  graded a FLAW in two earlier reads.
+- Bob's 6/4 chords on every seed (S6ee), where an inner part ran under the bass.
+
+**The cause** (S6nn.1, S6kk): the inner parts' heads and the walker's notes are admitted (`chordal_suspend._per_part`,
+`ChordalRequest.walkable`) with no reading of where the bass LINE moves under them. The costs that read it
+(`crossed`, `_between_lines`) price a crossing at the strike only, and a second just above the bass not at all. Six
+re-weightings (S6ee-S6nn) traded these faults for others at the search's equilibrium.
+
+**The rule, at the source** (not a cost): in the arioso, an inner part's notes must lie MORE THAN A WHOLE STEP above
+every bass note sounding with them (`_CLEAR` = 2). This is the lower-voice spacing of Bach's chordal writing: the
+tenor a third or more clear of the bass, never under it.
+- `walkable`: a walk is offered only if every note clears.
+- `head_clear`: a non-walking inner part's head is offered only if it clears the bass line over its strike.
+- The top is never read. Outside the arioso nothing changes.
+
+**Composed** (the six seeds and the 27-compose stress screen, branch against master):
+- **The six seeds:** inner notes within a step of the bass (or under it) 36 -> 0 (C 5, Dm 7, D 8, Gm 7, Am 4, Cm 5 to
+  0). Gm's b25 is clean. No half bar held; errors 0.
+- **The 24 fresh ariosos:** those notes 88 -> 1; inner attacks under the bass 54 -> 0.
+- **The stress screen:** all 27 compose on both. Held half bars are unchanged (B-flat/1104's strike 4 alone, on
+  both).
+- **The top's block spread** mostly within a point of master. Cm/1210 falls 2.3 -> 1.1 (already below Bach's band on
+  master), D/1010 10.5 -> 9.0, Gm/1005 6.3 -> 5.6.
+- Tests: `capriccio_chordal_test` adds `head_clear`: E3 over a passing D3 and A2 over G2 refused, F3 over D3 clear,
+  outside the arioso free.
+
+**Bob, blind:**
+- **C/1000:** no BLOCKER; *"a right-hand line that genuinely goes somewhere"*. The crossings he names (b4-7) are the
+  opening's, outside this rule.
+- **Gm/1005:** b25 is still his BLOCKER (medium confidence), but its inner half is gone: no tenor grind. What he
+  names now is the OUTER voices: the top's appoggiatura figure G F# A G over the bass figure F#2 G2 G2 A2, a major
+  seventh and then a minor ninth (*"four sour chords in a row"*).
+- His master read cited that same outer rub (*"F#5 on top, a seventh over the bass"*), so it is b25's
+  remainder, not a new BLOCKER.
+- **Open:** the bass figure's passing notes against the top's line. The bass is planned before the heads
+  (`plan_bass`), and no rule reads the top's notes against the bass's moving ones.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
