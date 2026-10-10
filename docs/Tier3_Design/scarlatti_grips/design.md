@@ -75,6 +75,12 @@ yourself"*, on B9's stop and the build log's OUTSTANDING 10-14; applied in `buil
 R-a, Bob (R-b) found no BLOCKER, the four delivered to `d:\downloads\serenda\scarlatti_g3d\`. *As built:* S14.
 G3d.2 (B10) is the next change.
 
+**G3d.2 (2026-10-10): the design is `design_g3d2.md`** beside this file; operator rulings: **G-1** the passage cap on
+the LEFT hand only; **G-2** a row with no measured re-strike (`rows_restrike` `[0, 0]`) is NONE MEASURED and re-strikes
+nothing; **G-3** "price them first": `beat_bass` prices `beat_octaves` and `metric_parallels` (G3d.2p) before the
+re-strikes (G3d.2b). Build order C0 (mine, dark), C1 (loader and carriers, dark), C2 (G3d.2a), C3 (G3d.2p), C4
+(re-strike plumbing, dark), C5 (G3d.2b); S6.4 below carries the draws as each step builds them.
+
 **Base.** Design C (two of three judges' winner; highest total). Grafted from A: the explicit line marker's
 discipline, the fourth producer, the per-step Q1 table and dark census, per-cell-signature subsets, per-sonata chain
 rows, member letters for bII, stems, the publish allow-list, the per-part reach reading, cross_relation and
@@ -616,6 +622,11 @@ Per hand, on its own `random.Random(seed + salt)`:
    through the passage. The LH has no plan-level class: its shape follows the bass's register at the surface.
 6. **LH targets** (*ruling D2*): one uniform u in [0, 1) per planned LH grip onset, in bar and index order, on its own
    stream (salt 937, so the walks are untouched); the surface maps it to the onset's target shape (S6.6).
+6a. **G3d.2 (C1, dark; `design_g3d2.md` S2.2, S4.2):** one KEEP uniform per planned LH grip onset (salt 947,
+   `planner.grip_plan_lower.keep_uniforms`; the surface's class chain, read from C2) and a RESTRIKE flag per piece bar
+   (`lower_restrike`, all False until C5); `GripStyle` carries the role table `shape_by_role_band` and each class's
+   chance-corrected persistence `class_keep` (k_c), loaded by `planner.grip_plan_lower_load`, with `lower_cell` /
+   `lower_target` (read from C2). No existing stream moves.
 7. **Trace (D003):** `L1 Grips: RH row (stay 0.81, enter 0.09, share 0.32) -> 14 grip onsets in 6 passages over 31
    chain bars, 0 redraws (class bars: third 4 sixth 2 octave 0); LH row (...) -> 27 grip onsets in 7 passages over 44
    chain bars, 1 redraws` -- once per piece, through

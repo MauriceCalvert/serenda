@@ -21,6 +21,9 @@ without grips):
 6. TARGETS (left hand; ruling D2, 2026-10-09): one uniform u in [0, 1) per planned left-hand grip onset, on its own
    stream (salt 937), which the surface maps through P(shape | band) to the shape its search prefers -- the
    randomness stays in the planner (A005).
+7. G3d.2 (left hand): one KEEP uniform per grip onset (`planner.grip_plan_lower`, salt 947) and a RESTRIKE flag per
+   bar (none yet: every bar False until step C5); the style carries the role table and the class persistence
+   (`planner.grip_plan_lower_load`).
 """
 from __future__ import annotations
 
@@ -33,6 +36,8 @@ from common.domain_grip_plan import GripHabit, GripPlan, GripStyle
 from common.domain_surface import GRIP_NONE, SurfaceRecipe
 from common.grip_eligibility import cell_signature, eligible_indices
 from planner.grip_plan_load import GripRow, HandGrips, MetreGrips
+from planner.grip_plan_lower import keep_uniforms
+from planner.grip_plan_lower_load import LowerTexture
 from tracer import Tracer
 
 _UPPER_SALT: int = 923
@@ -114,7 +119,8 @@ def _habit(*, row: GripRow, gripped: list[tuple[int, ...]], chain_bars: list[int
                      onsets=sum(len(g) for g in gripped), passages=_passages(gripped, chain_bars), redraws=redraws)
 
 
-def draw_grip_plan(*, table: MetreGrips, plan: FigurePlan, bars: frozenset[int], seed: int) -> GripPlan:
+def draw_grip_plan(*, table: MetreGrips, texture: LowerTexture, plan: FigurePlan, bars: frozenset[int],
+                   seed: int) -> GripPlan:
     """The piece's grip plan over the body *bars* (0-based) of *plan* (module docstring)."""
     assert bars and max(bars) < len(plan.cells), f"grip bars {sorted(bars)[-1:]} outside the {len(plan.cells)}-bar plan"
     order: list[int] = sorted(bars)
@@ -131,16 +137,20 @@ def draw_grip_plan(*, table: MetreGrips, plan: FigurePlan, bars: frozenset[int],
     targets: random.Random = random.Random(seed + _TARGET_SALT)
     lower_u = tuple(tuple(targets.random() for _k in g) for g in drawn[1][0])
     return GripPlan(upper=tuple(drawn[0][0]), lower=tuple(drawn[1][0]), upper_class=tuple(drawn[0][1]),
-                    lower_u=lower_u, upper_habit=habits[0], lower_habit=habits[1], grid=table.grid,
-                    shortest=table.shortest, style=_style(table))
+                    lower_u=lower_u, lower_keep=keep_uniforms(lower=tuple(drawn[1][0]), seed=seed),
+                    lower_restrike=(False,) * len(plan.cells), upper_habit=habits[0], lower_habit=habits[1],
+                    grid=table.grid, shortest=table.shortest, style=_style(table, texture))
 
 
-def _style(table: MetreGrips) -> GripStyle:
-    """The table's style facts, carried to the surface on the plan (it reads no table itself)."""
+def _style(table: MetreGrips, texture: LowerTexture) -> GripStyle:
+    """The tables' style facts, carried to the surface on the plan (it reads no table itself)."""
     return GripStyle(
         interval_by_role=tuple((r, c, n) for r, row in table.interval_by_role.items() for c, n in row.items()),
         shape_by_band=tuple((b, s, n) for b, row in table.shape_by_band.items() for s, n in row.items()),
-        upper_kept=table.upper.class_kept.p, lower_kept=table.lower.class_kept.p)
+        upper_kept=table.upper.class_kept.p, lower_kept=table.lower.class_kept.p,
+        shape_by_role_band=tuple((r, b, s, n) for r, bands in texture.shape_by_role_band.items()
+                                 for b, row in bands.items() for s, n in row.items()),
+        class_keep=tuple(texture.class_keep.items()))
 
 
 def _hand_line(name: str, habit: GripHabit) -> str:

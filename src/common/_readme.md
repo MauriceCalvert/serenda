@@ -219,7 +219,10 @@ direction the layering law enforces.
   and -- ruling D2 -- `lower_u`, one target uniform in [0, 1) per LH grip onset; the eligibility; each hand's
   `GripHabit`, with -- ruling D1 -- its `redraws`; the `GripStyle` tables, whose `target(band, u)` maps a uniform
   through the cumulative P(shape | band) to the LH target shape) and `grips_fit` (the fit `FigurePlan` asserts: a
-  grip only on an eligible onset of its own cell, one u in [0, 1) per LH grip onset). `domain_surface.GRIP_NONE` is the chordless grip key.
+  grip only on an eligible onset of its own cell, one u in [0, 1) per LH grip onset). G3d.2 adds `lower_keep` (one
+  keep uniform per LH grip onset), `lower_restrike` (per bar; only on a bar of `RESTRIKE_MIN_GRIPS` LH grips), and to
+  `GripStyle` the role table and per-class persistence with `lower_cell` / `lower_target` (`SPARSE_CELL`,
+  `KEEP_FLOOR`). `domain_surface.GRIP_NONE` is the chordless grip key.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

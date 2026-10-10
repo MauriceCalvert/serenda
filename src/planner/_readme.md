@@ -201,7 +201,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   redrawn (the row kept) on a derived stream, bounded by an assert (ruling D1) -- copies a restated bar's grips at the
   measured rate, draws each grip bar's onsets from its signature's subsets and each RH passage's class, draws one
   target uniform per LH grip onset (salt 937, ruling D2), and carries the style tables to the surface on
-  `FigurePlan.grips`. Drawn only when the genre's surface grips (`grip_body_bars`; `grip: none` draws nothing);
+  `FigurePlan.grips`; G3d.2: `grip_plan_lower_load` validates the lower hand's texture keys (the role table,
+  class persistence, each row's longest passage and re-strikes, "[0, 0]" none measured) and `grip_plan_lower` draws
+  the keep uniforms (salt 947). Drawn only when the genre's surface grips (`grip_body_bars`; `grip: none` draws nothing);
   traced once as `L1 Grips`.
 - `figure_plan.py`, `figure_plan_load.py` — the right hand's measured FIGURE PLAN (scarlatti_genre.md S2.7, S4
   G3): the loader validates `data/mined/<slice>/figure_plan.yaml` for the piece's metre; the draw gives every bar a

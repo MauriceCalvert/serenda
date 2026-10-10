@@ -19,6 +19,7 @@ from common.domain import HarmonicGrid, HarmonicSlot, Note
 from common.grip_classes import chord_role
 from planner.grip_plan import _style
 from planner.grip_plan_load import load_grip_plan
+from planner.grip_plan_lower_load import load_lower_texture
 from playability.playability_reach_model import ActuatorReach
 from register.melody_skeleton import MelodyFrame
 from surface.surface_contract import assert_grips
@@ -36,7 +37,8 @@ _RH: ActuatorReach = ActuatorReach(name="right", lo=53, hi=89, method="span", ma
                                    geometry=None)
 _LH: ActuatorReach = ActuatorReach(name="left", lo=29, hi=65, method="span", max_simultaneous=3, span=12,
                                    geometry=None)
-_STYLE = _style(load_grip_plan(slice_name="scarlatti_binary", metre=(3, 8)))
+_STYLE = _style(load_grip_plan(slice_name="scarlatti_binary", metre=(3, 8)),
+                load_lower_texture(slice_name="scarlatti_binary", metre=(3, 8)))
 _CHORDS: dict[str, tuple[int, frozenset[int]]] = {"I": (0, frozenset({0, 4, 7})), "ii": (2, frozenset({2, 5, 9})),
                                                   "vi": (9, frozenset({9, 0, 4}))}
 

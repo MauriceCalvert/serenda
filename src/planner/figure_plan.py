@@ -28,6 +28,7 @@ from common.domain_figure_plan import FIGURE_FREE, FIGURE_RESTATE, FIGURE_STATE,
 from planner.figure_plan_load import MetreFigures, load_figure_plan
 from planner.grip_plan import draw_grip_plan
 from planner.grip_plan_load import load_grip_plan
+from planner.grip_plan_lower_load import load_lower_texture
 
 # The plan's own seeded streams (A005), clear of every other axis read against one seed (constants_form's note):
 # the right hand's, and the left hand's.
@@ -106,5 +107,6 @@ def figure_plan_for_piece(*, slice_name: str, metre: tuple[int, int], total_bars
                                         total_bars=total_bars, seed=seed)
     if not grip_bars:
         return plan
-    return replace(plan, grips=draw_grip_plan(table=load_grip_plan(slice_name=slice_name, metre=metre), plan=plan,
-                                              bars=grip_bars, seed=seed))
+    table = load_grip_plan(slice_name=slice_name, metre=metre)
+    return replace(plan, grips=draw_grip_plan(table=table, texture=load_lower_texture(slice_name=slice_name, metre=metre),
+                                              plan=plan, bars=grip_bars, seed=seed))

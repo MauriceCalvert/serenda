@@ -13,6 +13,7 @@ import pytest
 from common.artefact_gates import unique_yaml
 from common.constants import MINED_DIR
 from planner.grip_plan_load import GRIP_PLAN_FILE, _covers, load_grip_plan, parse_grip_plan
+from planner.grip_plan_lower_load import load_lower_texture, parse_lower_texture
 
 _SLICE: str = "scarlatti_binary"
 _METRE: tuple[int, int] = (3, 8)
@@ -107,3 +108,82 @@ def check_a_cell_with_no_eligible_onset_needs_no_entry() -> None:
     table = _parse(_raw())
     _covers(hand=table.upper, cells=(((Fraction(1, 16),) * 6, 3),), grid=table.grid, shortest=table.shortest,
             source="fixture")
+
+
+# --- G3d.2: the lower-texture loader (planner.grip_plan_lower_load; design_g3d2.md S7) ------------------------------
+
+def _texture(raw: dict):
+    return parse_lower_texture(raw=raw, metre=_METRE, source="fixture")
+
+
+def check_the_mined_lower_texture_loads_aligned_with_the_rows() -> None:
+    """Both loaders read the one file; a [0, 0] re-strike row is NONE MEASURED (ruling G-2), not a rate of 0."""
+    table, texture = load_grip_plan(slice_name=_SLICE, metre=_METRE), load_lower_texture(slice_name=_SLICE, metre=_METRE)
+    assert len(texture.rows_longest) == len(texture.rows_restrike) == len(table.lower.rows) == 18
+    assert texture.rows_restrike[0] is None and texture.rows_restrike[7] is None
+    assert texture.rows_restrike[16].n == 17 and texture.rows_restrike[16].hits == 1
+    assert texture.shape_by_role_band["third"]["48-54"]["triad_63"] == 12
+
+
+def _set(raw: dict, path: tuple, value) -> dict:
+    node = _metre(raw)["lower"]
+    for k in path[:-1]:
+        node = node[k]
+    node[path[-1]] = value
+    return raw
+
+
+@pytest.mark.parametrize("path,why", [
+    (("shape_by_role_band", "seventh"), "keys"),                       # a role missing
+    (("shape_by_role_band", "root", "55-59"), "keys"),                 # a band missing
+    (("shape_by_role_band", "root", "55-59", "triad_64"), "keys"),     # a shape missing
+    (("class_keep", "sixth"), "keys"),                                 # a class missing
+])
+def check_a_lower_texture_missing_a_key_is_refused(path: tuple, why: str) -> None:
+    """REJECT: exact keys ROLES x BANDS x LOWER_SHAPES, and the lower classes."""
+    raw = _raw()
+    node = _metre(raw)["lower"]
+    for k in path[:-1]:
+        node = node[k]
+    del node[path[-1]]
+    with pytest.raises(AssertionError, match=why):
+        _texture(raw)
+
+
+@pytest.mark.parametrize("path,value,why", [
+    (("shape_by_role_band", "root", "55-59", "third"), 34, "not shape_by_band"),   # the role sums drift
+    (("class_keep", "fifth", "kept"), 46, "kept <= n"),                              # kept > n (45)
+    (("class_keep", "fifth", "into"), 50, "pairs into"),                             # sum(n) != sum(into)
+    (("rows_longest",), [6] * 17, "one entry per row"),
+    (("rows_restrike",), [[0, 0]] * 19, "one entry per row"),
+])
+def check_an_inconsistent_lower_texture_is_refused(path: tuple, value, why: str) -> None:
+    """REJECT: the role table sums to shape_by_band; class_keep's counts cohere; the row lists align with rows."""
+    with pytest.raises(AssertionError, match=why):
+        _texture(_set(_raw(), path, value))
+
+
+def check_two_equal_rows_are_refused_by_the_texture_loader() -> None:
+    """REJECT (minor 5): the alignment is positional, so a duplicate row would make it ambiguous."""
+    raw = _raw()
+    _metre(raw)["lower"]["rows"][1] = list(_metre(raw)["lower"]["rows"][0])
+    with pytest.raises(AssertionError, match="two equal rows"):
+        _texture(raw)
+
+
+@pytest.mark.parametrize("longest", [0, 2, 16])
+def check_a_longest_passage_outside_its_row_s_bounds_is_refused(longest: int) -> None:
+    """REJECT: row [24, 15, 10, 9, 5] has 15 grip bars in 5 passages, so its longest lies in [3, 15]."""
+    raw = _raw()
+    _metre(raw)["lower"]["rows_longest"][0] = longest
+    with pytest.raises(AssertionError, match="grip bars"):
+        _texture(raw)
+
+
+@pytest.mark.parametrize("hit", [[3, 4], [16, 0]])
+def check_a_restrike_count_outside_its_row_s_bounds_is_refused(hit: list[int]) -> None:
+    """REJECT: re-struck <= bars <= the row's grip bars (15 for row 0)."""
+    raw = _raw()
+    _metre(raw)["lower"]["rows_restrike"][0] = hit
+    with pytest.raises(AssertionError, match="re-struck <= bars"):
+        _texture(raw)

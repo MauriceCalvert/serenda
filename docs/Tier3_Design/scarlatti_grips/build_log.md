@@ -1676,3 +1676,37 @@ the touched modules: **154 passed**. Lawcheck `--new-only` on the seven files: c
 `_chain` / `_table` / `grip_classes` within limit, `grip_plan_load` 80/80.
 
 **OUTSTANDING:** empty. Next: C1 (the lower-texture loader and the carriers, dark).
+
+## G3d.2 C1 -- the lower-texture loader and the carriers (dark), 2026-10-10
+
+**Built.** `planner/grip_plan_lower_load.py` (new, 46): `LowerTexture` and `parse_lower_texture` /
+`load_lower_texture` -- exact keys ROLES x BANDS x LOWER_SHAPES, the role table summing to `shape_by_band` cell by
+cell, `class_keep` coherent (`kept <= n`, `n, into >= 1`, `sum(n) == sum(into)`) and read as k_c, rows pairwise
+distinct with both lists aligned, each longest in [ceil(grip bars / passages), grip bars], each re-strike
+re-struck <= bars <= grip bars, `[0, 0]` read as None (NONE MEASURED, G-2). It imports `LOWER_TEXTURE_KEYS` from
+`grip_plan_load` (C0), one list. `planner/grip_plan_lower.py` (new, 4): `keep_uniforms` on salt 947.
+`common/domain_grip_plan.py` (53 -> 77): `SPARSE_CELL`, `KEEP_FLOOR`; `GripStyle.shape_by_role_band`, `class_keep`,
+`lower_cell`, `lower_target` (unread); `GripPlan.lower_keep`, `lower_restrike` (all False); `grips_fit` refuses a
+misaligned or out-of-range keep uniform and a re-strike on a bar of fewer than `RESTRIKE_MIN_GRIPS` LH grips.
+`planner/grip_plan.draw_grip_plan` takes the `texture`; `figure_plan_for_piece` loads it after `load_grip_plan`.
+Docs: `design.md` (the G3d.2 rulings block, S6.4 step 6a), `src/common`, `src/planner` `_readme.md`.
+
+**Deviation.** `domain_grip_plan.py` is 77/80, not ~66: the old `GripStyle.target` (11) is still read by the surface
+until C2 moves the target pass onto `lower_target`; C2 deletes it (back to ~66).
+
+**Q1** (10 sets, mechanical; BEFORE = `D:\q1\g3d2_c0_after`, composed from exactly HEAD `ea03b7de0`'s tree; AFTER
+`D:\q1\g3d2_c1_after`; `D:\q1\g3d2_c1_diff.txt`): **1,430 files identical**, scarlatti included; the two differences
+are `_compose_stderr.txt` of `CS_sinfonia_recorder_trio_C` and `SQ_sinfonia_C`, extra `episode_planner_build` /
+`weave` lines only -- the speculative walk's load-dependent log ("Comparing later" above, and B0's third item).
+
+**Tests** (E009): `tests/grip_plan_test.py` (+12: keep uniforms misaligned / out of range refused; a re-strike on 0 or 1
+LH grips or of another length refused, on 2 carried; the 937 stream unchanged and the 947 stream one u per LH grip
+onset, no re-strike yet; `lower_target` over the role row and the legal shapes; a sparse cell reads its band row, an
+unmeasured legal set targets ""; u = 1 refused; k_c to three places), `tests/grip_plan_load_test.py` (+14: the
+mined texture loads aligned, `[0, 0]` is None; a role / band / shape / class missing; the role sums drifting; kept >
+n; sum(n) != sum(into); either list misaligned; two equal rows; a longest of 0, 2 or 16 on row 0; a re-strike [3, 4]
+or [16, 0]); `tests/surface_grip_test.py` (the style with the texture). Every test file touching grips or the figure
+plan (30 files): **475 passed**. Lawcheck `--new-only` (8 files): clean. M008: `grip_plan_lower_load` 46,
+`grip_plan_lower` 4, `grip_plan` 72, `figure_plan` 52, `domain_grip_plan` 77.
+
+**OUTSTANDING:** empty. Next: C2 (G3d.2a, audible): its S10.1 prediction into `scarlatti_genre.md` S4 first.
