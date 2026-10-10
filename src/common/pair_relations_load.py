@@ -22,6 +22,10 @@ from common.domain_formation import Formation
 # A run of fused bars or of unison attacks this short passes by definition (a single fused bar, a single passing
 # unison onset), so a definition below it would flag what S5.3 passes.
 _MIN_RUN: int = 2
+# The parsed relations by (path, text): the checker's part kinds read them on every `check_piece` (thousands per woven
+# fugue, a YAML parse each -- a sixth of a fugue's compose time). Keyed on the file's TEXT, so an edited file is parsed
+# afresh, never served stale.
+_PARSED: dict[tuple[Path, str], "PairRelations"] = {}
 
 
 @dataclass(frozen=True)
@@ -40,8 +44,11 @@ class PairRelations:
 def load_pair_relations(path: Path = PAIR_RELATIONS_PATH) -> PairRelations:
     """The pair relations at *path*, parsed and checked, or a refusal naming the fix."""
     assert path.is_file(), f"the pair relations file {path} is missing; restore data/formations/_pair_relations.yaml"
+    text: str = path.read_text(encoding="utf-8")
+    if (path, text) in _PARSED:
+        return _PARSED[(path, text)]
     keys = frozenset(f.name for f in fields(PairRelations))
-    d = exact_keys(raw=unique_yaml(text=path.read_text(encoding="utf-8"), source=str(path)),
+    d = exact_keys(raw=unique_yaml(text=text, source=str(path)),
                    keys=keys | {"schema"}, source=str(path))
     assert d["schema"] == PAIR_RELATIONS_SCHEMA, (
         f"{path}: `schema: {PAIR_RELATIONS_SCHEMA}` is required, got {d['schema']!r}; fix the file's schema line")
@@ -51,6 +58,7 @@ def load_pair_relations(path: Path = PAIR_RELATIONS_PATH) -> PairRelations:
         f"{path}: sustained_fusion_bars and collision_run_onsets must be >= {_MIN_RUN} (a single fused bar and a single "
         f"unison onset pass by definition, nvoice_parts.md S5.3); got {relations.sustained_fusion_bars} and "
         f"{relations.collision_run_onsets}")
+    _PARSED[(path, text)] = relations
     return relations
 
 

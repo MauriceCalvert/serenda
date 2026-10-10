@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
-from weave.weave_entry import entry_notes, level_feasible, tonal_answer_ficta, variant_feasible
+from weave.weave_entry import entry_notes, level_feasible
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
@@ -38,7 +38,6 @@ _SUBSTITUTE_DELTAS: tuple[int, ...] = (0, 1, -1, 2, -2, 3, -3)   # table-entry (
 _INVERSION_AXES: tuple[int, ...] = (0, 1, 2, 3, 4, 5, 6)         # inversion mirror axes, fixed order
 VARIED_TAG: str = "var"         # a varied statement's coordinate tag, followed by its variant's rank
 _VARIANTS_OFFERED: int = 4      # the screen-clean variants a station offers before the plain complex (a search breadth)
-Ficta = dict[int, dict[int, int]]
 Displace = dict[int, Fraction]
 
 
@@ -103,7 +102,7 @@ def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int
 
 def _levels(cx: WeaveComplex, want: int) -> list[int]:
     """The TABLE-ENTRY progression: the key-journey level first, then the nearest feasible substitutes
-    (design point 2), each counterpoint-clean or one-note (tonal-answer) repairable."""
+    (design point 2), each counterpoint-clean as written (S4gg: no one-note repair makes a level)."""
     return [want + d for d in _SUBSTITUTE_DELTAS if level_feasible(cx, want + d)]
 
 
@@ -116,7 +115,8 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
     it is the planned statement re-pitched, and the level substitutes are the plain complex's. Variant *k*'s
     coordinates carry ``(VARIED_TAG, k)`` so the novelty rule tells them apart and the record names the one that
     sounded (``weave_record_entry``). Of the variants that pass the complex's own counterpoint screen at that level
-    (``variant_feasible``: its lines against each other, S4c remedy (a), with no one-note repair of its own, S4ff), the ``_VARIANTS_OFFERED`` with the fewest
+    (``level_feasible``: its lines against each other, clean as written, S4c remedy (a), S4ff, S4gg), the
+    ``_VARIANTS_OFFERED`` with the fewest
     WARNINGS in their first DEPLOYED statement are offered (``block_warnings``, then the rank: toccata_implement.md S4s,
     S4s.1): a variant whose own lines clash yields no seat, and costs the search nothing."""
     want: int = level_for_key(cx.key, entry.local_key)
@@ -125,7 +125,7 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
         assert len(variant) == len(cx.lines), (
             f"bar {entry.bar}: {len(variant)} varied lines for a {len(cx.lines)}-line complex")
         varied = replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant)))
-        if variant_feasible(varied, cx, want):
+        if level_feasible(varied, want):
             clean.append((k, varied))
     # The screen-clean variants by the warnings their FIRST DEPLOYED statement carries (a cost, never a veto:
     # toccata_implement.md S4s, S4s.1 -- read where the station seats it, not on the certified seating), then by rank.
@@ -136,8 +136,8 @@ def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction,
 
 def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset, last: dict[int, int],
                tag: tuple[str, ...]) -> Iterator[tuple[list[Placed], tuple]]:
-    """One complex's statement in the Step-3 fixed order (seat -> breath -> table entry) with
-    the tonal-answer ficta per level -- the default treatment, never a device's substitute (R1). A FREE part (a
+    """One complex's statement in the Step-3 fixed order (seat -> breath -> table entry), each level stated as
+    written -- the default treatment, never a device's substitute (R1). A FREE part (a
     four-part weave's) is supported from ``last``, its own last pitch (``weave_free``)."""
     lead: int = entry.lead_voice
     home: tuple[int, ...] = home_order(cx)
@@ -145,14 +145,13 @@ def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: fro
     seated: frozenset = seated_by(used)
     for prefer_novel in (True, False):   # novel coordinate first (the novelty rule as a preference),
         for level in (lv for lv in _levels(cx, want) if lv == want or not tag):   # then a repeat as backstop
-            ficta: Ficta = tonal_answer_ficta(cx, level)
             order0: tuple[int, ...] = next(iter(orbit_for_lead(cx, lead)), home)
             for breaths in entry_breaths(order0, lead, heads_clash=bool(clashing_heads(cx.lines))):
                 seats = [(order, displace, coord) for order, displace in _seat_candidates(cx, lead, level)
                          if ((coord := ("stmt", level, order, _bkey(breaths), _dkey(displace)) + tag) not in used
                              and (level, order) not in seated) == prefer_novel]
                 for order, displace, coord, block in fewest_collisions_first(cx, [(*s, entry_notes(   # W-9
-                        cx=cx, order=s[0], level=level, onset=onset, prov=f"e.b{entry.bar}", ficta_by_line=ficta or None,
+                        cx=cx, order=s[0], level=level, onset=onset, prov=f"e.b{entry.bar}",
                         breaths=breaths, displace=s[1], last=last)) for s in seats]):
                     yield supported(cx=cx, block=block, order=order, onset=onset, last=last,
                                     prov=f"e.b{entry.bar}"), coord

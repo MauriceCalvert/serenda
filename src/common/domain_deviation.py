@@ -102,7 +102,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.CLIP: Lawful("design nvoice_weave_realizer Step 4 2026-08-31, `src/weave/weave_rest_pass.py`" + _R21),
     Deviation.ENTRY_BREATH: Lawful("2026-08-31, `src/weave/weaver_key.py` (entry_breaths)" + _R21),
     Deviation.DISPLACEMENT: Lawful("2026-08-30, `src/weave/weave_displace.py` (the Displacement table)" + _R21),
-    Deviation.TONAL_ANSWER_FICTA: Lawful("2026-08-31, `src/weave/weave_entry.py` (tonal_answer_ficta)" + _R21),
+    Deviation.TONAL_ANSWER_FICTA: Unlawful("weave_entry.level_feasible (operator 2026-10-10: a level is feasible only "
+                                           "clean as written; the one-note repair search is removed, S4gg)"),
     Deviation.PACE: Lawful("O.1b 2026-10-02, `src/weave/weave_complex.py` (pace_for)" + _R21),
     Deviation.BREATH_SHORT: Lawful("2026-07-22, `src/playability/breath.py` (the wind breath unit)" + _R21),
     Deviation.FREE_REST: Lawful("fugue4 W-1 2026-10-02, `src/weave/weave_free.py` (the free part rests a half bar where no "

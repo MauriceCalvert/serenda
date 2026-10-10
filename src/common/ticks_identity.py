@@ -53,13 +53,22 @@ def ticks_of(numerator: int, denominator: int) -> int:
     return quotient
 
 
+def fraction_ticks(other: object) -> int | None:
+    """The ticks of an exact ``Fraction`` ON the grid, else None: the arithmetic's hot path for a Fraction operand
+    (a planner's Fraction rhythm meeting a Ticks onset), with no ABC check; everything else goes the general way."""
+    if type(other) is not Fraction:
+        return None
+    ticks, off = divmod(other.numerator * TICKS_PER_WHOLE, other.denominator)
+    return None if off else ticks
+
+
 def operand_ticks(other: object) -> int | None:
     """The ticks of an int or an ON-GRID Rational operand, else None: an off-grid Rational (a ratio,
     a seventh of a span) is computed in Fraction by the caller, never refused; a float is inexact;
     anything else is foreign, and the operator returns NotImplemented for it."""
     if type(other) is int:
         return other * TICKS_PER_WHOLE
-    if isinstance(other, Rational):
+    if type(other) is Fraction or isinstance(other, Rational):     # the exact type first: no ABC check
         quotient, remainder = divmod(other.numerator * TICKS_PER_WHOLE, other.denominator)
         return quotient if remainder == 0 else None
     return None

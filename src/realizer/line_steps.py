@@ -10,6 +10,8 @@ The path rule both lines walk lives in `realizer.step_paths` (split out at the M
 """
 from __future__ import annotations
 
+from bisect import bisect_left
+
 from common.domain import HarmonicSlot, Scoring
 from register.skeleton import PosMidi
 
@@ -43,8 +45,11 @@ def nearest_pos(*, pm: PosMidi, midi: int) -> int:
 def pos_sounding(*, pm: PosMidi, slot: HarmonicSlot, midi: int) -> int:
     """The position that SOUNDS exactly *midi* over *slot*; refused where none does (a pitch outside the key and
     the slot's raised naturals has no position, and is never snapped to one, L025)."""
-    candidates: list[int] = [q for q in KEYBOARD_POSITIONS
-                             if sounding(pos=q, pm=pm, slot=slot) == midi]
+    # A position's sounding pitch never falls as the position rises (its natural rises at least a semitone a degree,
+    # the raise is one), so the first position sounding at least *midi* is the only one that can sound it first.
+    first: int = bisect_left(KEYBOARD_POSITIONS, midi, key=lambda q: sounding(pos=q, pm=pm, slot=slot))
+    candidates: list[int] = [first] if first < len(KEYBOARD_POSITIONS) and sounding(
+        pos=first, pm=pm, slot=slot) == midi else []
     assert candidates, (
         f"MIDI {midi} is no position of the frame over the slot {slot.numeral} in {slot.local_key} (raised naturals "
         f"{sorted(slot.raised_natural_pcs)}): a line pitch must be a key degree or a raised natural the grid states")

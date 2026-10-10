@@ -641,11 +641,11 @@ seated to the apex inside the consort compass"* — and a home-order line fittin
 voice's compass tripped `seat_to_apex`'s assert (`no compass seat for CS1@-1 in (53, 76) (F)`),
 crashing the compose where the table should have answered. Measured cost of the correction, which the
 operator accepted: **5 of 24** sinfonias (seeds 1000–1011 × C/Am) take different entry levels, all 24
-still 0 errors. `weave_entry._answer_repair(cx, level)`
-→ the **minimal one-note ficta** that recertifies a level that faults: `{}` if already clean, a single
-`{line: {idx: ±1}}` if a one-note repair exists (the classic tonal answer — e.g. CS2's F→F♯ turning a
-B/F tritone into a legal 6/4), else `None`. `tonal_answer_ficta` asserts a ≤1-note repair exists;
-`level_feasible(cx, level)` is `True` iff the level is clean or one-note repairable. All memoised.
+still 0 errors. `level_feasible(cx, level)` is `True` iff the level's home statement is clean **as
+written**, memoised. *(Superseded 2026-10-10, toccata_implement.md S4gg: the one-note ficta repair --
+`_answer_repair`, the first ±1 alteration of any note that silenced the gate, offered as "the tonal
+answer" -- is removed by the operator's ruling. It searched for a chromatic note until the checker was
+quiet, derived from no rule, and admitted levels the stretto then stated unrepaired.)*
 
 ### 4.3 Displacement — the dovetail table
 

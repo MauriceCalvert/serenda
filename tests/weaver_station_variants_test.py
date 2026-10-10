@@ -1,6 +1,6 @@
 """A varied statement's candidate stream (`weave.weaver_station.statement_candidates`; toccata_implement.md S4c item 0
-and its remedy (a)): the best-ranked variants that pass the complex's own screen (`variant_feasible`: clean, or clean
-under the plain complex's repair, S4ff), at most
+and its remedy (a)): the best-ranked variants that pass the complex's own screen (`level_feasible`: clean as written, S4ff,
+S4gg), at most
 `_VARIANTS_OFFERED`, in their rank, each tagged with its rank and seated at the STATION's own level only, then the
 plain complex. REJECT: a variant the screen refuses, a fifth screen-clean variant, a variant at a substitute level, a
 variant after a plain candidate, a variant's tag out of rank."""
@@ -10,7 +10,7 @@ from itertools import islice
 
 from common.domain import EntrySpec
 from weave.weave_complex import example_a
-from weave.weave_entry import block_warnings, level_feasible, variant_feasible
+from weave.weave_entry import _stmt_clean, block_warnings, level_feasible
 from weave.weave_line import relevelled
 from weave.weaver_key import level_for_key
 from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, _statement, statement_candidates
@@ -36,7 +36,7 @@ def check_only_the_best_ranked_screen_clean_variants_come_first_at_the_station_l
     want = level_for_key(_CX.key, _ENTRY.local_key)
     complexes = {k: replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v)))
                  for k, v in enumerate(_VARIANTS)}
-    clean = [k for k, c in complexes.items() if variant_feasible(c, _CX, want)]
+    clean = [k for k, c in complexes.items() if level_feasible(c, want)]
     # Offered: the clean variants whose FIRST DEPLOYED statement carries the fewest warnings, then by rank (S4s.1).
     firsts = {k: next(_statement(cx=complexes[k], entry=_ENTRY, onset=Fraction(3), used=frozenset(), last={},
                                  tag=(VARIED_TAG, k)), None) for k in clean}
@@ -56,13 +56,14 @@ def check_a_plain_entry_yields_no_varied_coordinate() -> None:
     assert not any(VARIED_TAG in c for c in _coords(replace(_ENTRY, varied=None)))
 
 
-def check_a_variant_passing_only_by_a_repair_of_its_own_is_refused() -> None:
-    """toccata_implement.md S4ff (Dm/1000 b17, D/1010 b23): a variant the old screen admitted only through a one-note
-    repair of its own -- which sounds as an unjustified chromatic note in its line -- is refused, unless the plain
-    complex needs that same repair (REJECT)."""
+def check_a_variant_faulting_as_written_is_refused() -> None:
+    """toccata_implement.md S4ff (Dm/1000 b17, D/1010 b23), S4gg: a variant whose statement faults as written -- the
+    old screen admitted it through a one-note repair, an unjustified chromatic note in its line -- is refused
+    (REJECT)."""
     want = level_for_key(_CX.key, _ENTRY.local_key)
     complexes = [replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v))) for v in _VARIANTS]
-    own_repair = [k for k, c in enumerate(complexes) if level_feasible(c, want) and not variant_feasible(c, _CX, want)]
-    assert own_repair, "the fixture holds a variant clean only by a repair of its own"
+    faulting = [k for k, c in enumerate(complexes) if not _stmt_clean(c, want)]
+    assert faulting, "the fixture holds a variant that faults as written"
+    assert not any(level_feasible(complexes[k], want) for k in faulting)
     tags = {c[-1] for c in _coords(_ENTRY) if VARIED_TAG in c}
-    assert not tags & set(own_repair), "a variant passing only by its own repair was offered"
+    assert not tags & set(faulting), "a variant faulting as written was offered"

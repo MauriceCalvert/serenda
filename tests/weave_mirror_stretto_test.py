@@ -57,7 +57,9 @@ def _deployed(cx, key: str) -> tuple[list, StrettoCoord, Fraction]:
     raise AssertionError(f"no mirror stretto deploys on the {len(cx.parts.order)}-part example at {_DELAYS}")
 
 
-@pytest.mark.parametrize("make, key", [(example_a, "Am"), (example_b, "C")])
+# Example A only: example B's home statement faults as written at every level (parallel fifths S/CS1, a masked
+# resolution), so it has no level to deploy a stretto at once no one-note repair rescues one (toccata_implement.md S4gg).
+@pytest.mark.parametrize("make, key", [(example_a, "Am")])
 def check_the_follower_answers_inverted_a_delay_later_over_the_holds(make, key: str) -> None:
     cx = make()
     block, coord, delay = _deployed(cx, key)

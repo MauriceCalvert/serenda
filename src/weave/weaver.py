@@ -6,7 +6,7 @@
 tables, generalising the ear-approved Example-A itinerary to any seed by certification transport
 (weave_solution_from_fable.md sec 2). The plan gives the entry schedule (bar, key, lead voice,
 treatment) and the body length; episodes are the GAPS between consecutive entries; the material --
-seats, dwells, cells, ficta, stretto delays, dovetail displacements -- comes from the complex's
+seats, dwells, cells, stretto delays, dovetail displacements -- comes from the complex's
 Step-1 tables (weaver_tables / weave_displace / weave_entry / weave_stretto / weaver_episode), never
 from the plan's inert episode skeletons (nvoice_weave_grammar.md sec 3.3).
 

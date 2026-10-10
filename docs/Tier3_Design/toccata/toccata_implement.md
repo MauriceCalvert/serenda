@@ -2695,6 +2695,28 @@ master's (C, Dm, Gm; master's own C and Dm overrun 180 s inside the fugue -- thi
 D4 D4 F4 G4 F4...; `unwarranted_chromatic` in the three fugue traces 0. Not read by Bob (his word: skip); D b23
 unverified under the timeout. Test re-pinned (`weaver_station_variants_test`, with its REJECT case).
 
+## 4gg. A level is feasible only clean as written: the one-note repair search removed (2026-10-10; the operator)
+
+**The ruling** (the operator, on reading `_compute_repair`: *"what's this _compute_repair heresy???"*, then *"Remove
+it, so a level is feasible only when it is clean as written"*). The "tonal-answer repair" was a SEARCH: the first +-1
+alteration of any note of any line that silenced the gate, offered as the dominant answer's leading tone. Nothing tied
+the altered note to a rule; S4ff caught it sounding unjustified chromatic notes inside variants (Dm/1000 b17, D/1010
+b23), and the stretto walked the levels it admitted without ever applying it.
+
+**Change.** `weave_entry.level_feasible` is the home statement's gate read as written, memoised as before (its key
+unchanged); `_answer_repair`, `_compute_repair`, `tonal_answer_ficta`, `variant_feasible` and the entry's ficta
+channel are gone; the station's variants and plain statements both screen through `level_feasible`.
+`Deviation.TONAL_ANSWER_FICTA` is now UNLAWFUL (nothing produces it). Example B, the four-part test complex, has no
+level clean as written (parallel fifths S/CS1, a masked resolution), so the mirror stretto test runs on example A only.
+
+**Result** (the four default works, `capriccio_work`, side by side, each under `timeout 180`, `--no-render`): C/1002
+57 s (82 before), Gm/1005 91 s (120), Dm/1000 103 s (164), errors 0, `unwarranted_chromatic` 0 in every trace; the
+capriccios unmoved (D's byte-identical to master's). D/1010 still overruns: its capriccio ~70 s (with the chordal
+speed-ups: `chordal_clear.clear` bisected, `line_steps.pos_sounding` bisected, Ticks' Fraction and compare fast paths,
+the pair relations parsed once -- all byte-identical), and its sinfonia alone 137 s, 0 errors -- the substitute walk
+now tries seven subjects (two before), the drawn ones whose complex had no clean level refused. The fugue reads the
+capriccio's opening (`head_from: opening`), so the two cannot compose side by side. Not read by Bob.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

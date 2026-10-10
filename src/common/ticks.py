@@ -32,7 +32,7 @@ from operator import attrgetter
 
 from common.constants_ticks import TICKS_PER_WHOLE
 from common.ticks_arith import TicksArith
-from common.ticks_identity import fraction_hash, fraction_str, operand_ticks, parse_ticks, ticks_of
+from common.ticks_identity import fraction_hash, fraction_str, fraction_ticks, operand_ticks, parse_ticks, ticks_of
 from common.ticks_order import TicksOrder
 
 
@@ -63,12 +63,21 @@ class Ticks(TicksArith, TicksOrder):
     @property
     def denominator(self) -> int: return self.as_integer_ratio()[1]
 
-    # Hot paths: a same-type operand is one int operation; anything else goes to the mixin.
+    # Hot paths: a same-type operand is one int operation, an on-grid Fraction one divmod more (a planner's
+    # Fraction rhythm meeting a Ticks onset); anything else goes to the mixin.
     def __add__(self, other: object) -> object:
-        return of_ticks(self.ticks + other.ticks) if type(other) is Ticks else TicksArith.__add__(self, other)
+        ticks = other.ticks if type(other) is Ticks else fraction_ticks(other)
+        return TicksArith.__add__(self, other) if ticks is None else of_ticks(self.ticks + ticks)
+
+    __radd__ = __add__
 
     def __sub__(self, other: object) -> object:
-        return of_ticks(self.ticks - other.ticks) if type(other) is Ticks else TicksArith.__sub__(self, other)
+        ticks = other.ticks if type(other) is Ticks else fraction_ticks(other)
+        return TicksArith.__sub__(self, other) if ticks is None else of_ticks(self.ticks - ticks)
+
+    def __rsub__(self, other: object) -> object:
+        ticks = fraction_ticks(other)
+        return TicksArith.__rsub__(self, other) if ticks is None else of_ticks(ticks - self.ticks)
 
     def __mul__(self, other: object) -> object:
         return of_ticks(self.ticks * other) if type(other) is int else TicksArith.__mul__(self, other)

@@ -71,7 +71,7 @@ def admissible(cx: WeaveComplex) -> bool:
     """Step-0 admission (weave_solution_from_fable Step 0): the complex admits the weave iff the home
     register ordering certifies (orbit non-empty), at least TWO whole-complex transposition levels
     besides 0 certify (stations exist), at least one sequence model certifies (episodes exist), and a
-    non-zero level is at most a one-note repair (the tonal answer). The stretto/displacement tables
+    non-zero level is clean as written (S4gg: no one-note repair). The stretto/displacement tables
     are genre-dependent (deploy-or-substitute), so they are NOT admission blockers. NOT called by the
     realizer (module docstring): the refusal a piece gets is ``weaver_search``'s, per itinerary."""
     if not orbit(cx):

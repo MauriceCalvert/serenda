@@ -6,6 +6,7 @@ with the bass then sounding. Read where the parts are ADMITTED (`ChordalRequest.
 """
 from __future__ import annotations
 
+from bisect import bisect_left
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
@@ -33,7 +34,17 @@ def in_body(r: ChordalRequest, k: int) -> bool:
 def clear(r: ChordalRequest, notes: Notes) -> bool:
     """Whether every note of *notes* lies more than a whole step (`_CLEAR`) above every bass note sounding with it
     (S6oo: Gm/1005 b25's walker ran C3 A2 B-flat2 a second over the bass, Bob's BLOCKER)."""
-    return all(p > b + _CLEAR for o, d, p in notes for bo, bd, b in r.bass_notes if bo < o + d and o < bo + bd)
+    if not notes:
+        return True
+    start: Fraction = min(o for o, _d, _p in notes)
+    end: Fraction = max(o + d for o, d, _p in notes)
+    bass = r.bass_notes
+    last: int = bisect_left(bass, end, key=lambda n: n[0])     # the bass line is in onset order: no note at or after
+    first: int = last                                         # *end* overlaps; walk back while a note still sounds
+    while first > 0 and bass[first - 1][0] + bass[first - 1][1] > start:
+        first -= 1
+    under = bass[first:last]
+    return all(p > b + _CLEAR for o, d, p in notes for bo, bd, b in under if bo < o + d and o < bo + bd)
 
 
 def head_clear(r: ChordalRequest, *, k: int, head: int) -> bool:

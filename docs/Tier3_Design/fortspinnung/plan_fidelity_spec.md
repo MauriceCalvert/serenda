@@ -106,7 +106,7 @@ Every record row asserts `isinstance(reason, Deviation)` at construction.
 | CLIP (rest pass) on CS/dwell/march/free | lawful, R21 to confirm | design nvoice_weave_realizer Step 4 (`weave_rest_pass` docstring); sounds in organ_trio seed 3, published on his ear 2026-10-02 (log `cf6761a15`) |
 | ENTRY_BREATH (head/tail) on a companion | lawful, R21 | `weaver_key.entry_breaths`, weaver_algorithm.md §7; same publication |
 | DISPLACEMENT (dovetail) | lawful, R21 | the `weaver_station` Displacement table; same publication |
-| TONAL_ANSWER_FICTA (one note, ±1) | lawful, R21 | `weave_entry.tonal_answer_ficta`; same publication |
+| TONAL_ANSWER_FICTA (one note, ±1) | **unlawful** since 2026-10-10 (was lawful, R21) | removed: a level is feasible only clean as written (toccata_implement.md S4gg); nothing produces it |
 | PACE (companion/dwell/walk on a paced part) | lawful, R21 | `weave_complex.pace_for` (O.1b); same publication |
 | BREATH_SHORT | lawful, R21 | `playability/breath.py` (wind breath unit) |
 | DEVICE_SUBSTITUTED | **unlawful** (R1 CONFLICT put to him) | L021; operator 2026-08-24 (`duetto_genre.md` §4.1: the treatment fallback is retired for every entry); operator 2026-10-02 (`duetto_genre.md` top: N=3/4 display genres owe every certified device, "a requirement, not an option"); `weave_fragen_pass` docstring 2026-10-05 "fallbacks are illegal". Contrary records: `weaver_station.py:10` and `data/genres/fugue4.yaml:45`. Refused by `weaver_station.entry_candidates` (no statement substitute at a device station). |

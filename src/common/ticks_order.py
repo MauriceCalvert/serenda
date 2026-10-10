@@ -29,7 +29,15 @@ class TicksOrder:
             return op(Fraction(self.ticks, TICKS_PER_WHOLE), other)
         return NotImplemented
 
-    def __lt__(self, other: object) -> object: return self._compare(other, operator.lt)
-    def __le__(self, other: object) -> object: return self._compare(other, operator.le)
-    def __gt__(self, other: object) -> object: return self._compare(other, operator.gt)
-    def __ge__(self, other: object) -> object: return self._compare(other, operator.ge)
+    # Hot paths: a same-type operand compares its ints in place; anything else goes through `_compare`.
+    def __lt__(self, other: object) -> object:
+        return self.ticks < other.ticks if type(other) is type(self) else self._compare(other, operator.lt)
+
+    def __le__(self, other: object) -> object:
+        return self.ticks <= other.ticks if type(other) is type(self) else self._compare(other, operator.le)
+
+    def __gt__(self, other: object) -> object:
+        return self.ticks > other.ticks if type(other) is type(self) else self._compare(other, operator.gt)
+
+    def __ge__(self, other: object) -> object:
+        return self.ticks >= other.ticks if type(other) is type(self) else self._compare(other, operator.ge)
