@@ -6188,6 +6188,29 @@ tenor a third or more clear of the bass, never under it.
 - **Open:** the bass figure's passing notes against the top's line. The bass is planned before the heads
   (`plan_bass`), and no rule reads the top's notes against the bass's moving ones.
 
+## 6pp. The top's resolution consonant with the bass that sounds under it (2026-10-10; S6oo's open item)
+
+**The fault:** Gm/1005 b25's outer voices, Bob's BLOCKER after S6oo. The top's appoggiatura G5 resolves to F#5 just as
+the bass figure steps up F#2 to G2, so the resolution lands a major seventh over the bass. Then G5 sits over A2 with
+B-flat held: *"four sour chords in a row"*. It was named in five reads of this bar, as a FLAW or a BLOCKER.
+
+**The rule, at the source** (`planner.chordal_clear.resolves_over_bass`, read in `chordal_heads.options` for the top;
+the arioso only): every STEP the top's line takes out of a dissonance with the bass lands on a consonance (an
+interval class of 0, 3, 4, 7, 8 or 9 above it) with the bass sounding at that moment. The bass is planned before the
+heads (`plan_bass`), so the top reads the bass's moving notes and an appoggiatura resolves against the bass it hears.
+The readings of S6oo and S6pp now live in `planner.chordal_clear` (`chordal_heads` reached the M008 cap).
+
+**Composed** (the six seeds and the 27-compose stress screen, branch against master `a1779e726`):
+- Gm b25's top is now D5 C5 E-flat5 D5 over the same bass: no seventh or ninth against it; fourths at most.
+- All 27 compose on both; held half bars unchanged (B-flat/1104's strike 4 alone).
+- **The cost: the top's block spread on three seeds**: Gm/1005 5.6 -> 3.9, D/1010 9.0 -> 5.4, Dm/1002 4.5 -> 2.9.
+  On the 24 fresh ariosos it is mostly unchanged (C/1100 2.9 -> 1.5, B-flat/1204 5.9 -> 8.4, the rest within a point).
+
+**Bob, blind, Gm/1005:** **no BLOCKER** (*"nothing a listener would hear as a plain mistake"*), the first clean read
+of this work's capriccio since S6cc. His first fault is the fugue's blocks, the fugue lane's. In the capriccio he
+notes the top in the A4-D5 band over b15-34 and rocking A-G in b15-16, as minor FLAWs (*"static stretches"*). That is
+the spread's cost, heard, and smaller than the BLOCKER it replaces.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
