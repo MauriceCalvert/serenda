@@ -17,8 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bach_episodes as be  # noqa: E402
-
-LETTERS = "CDEFGAB"
+from common.constants import NOTE_LETTERS  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -32,7 +31,7 @@ class N:
 def pos_of(name: str) -> int:
     letter, rest = name[0], name[1:]
     octave = int(rest.lstrip("#b"))
-    return octave * 7 + LETTERS.index(letter)
+    return octave * 7 + NOTE_LETTERS.index(letter)
 
 
 def read_note(path: Path) -> tuple[dict, tuple[int, int]]:

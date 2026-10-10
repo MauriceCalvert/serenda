@@ -40,6 +40,7 @@ import yaml
 
 from analysis.io.canonical_grid import MovementGrid, movement_grid
 from analysis.io.corpus_provenance import stamp_of, to_json
+from common.constants import NATURAL_PC
 from toccata_fragments import _MOVEMENT_SQL, Entry, _lines, _notes, _step_class
 from toccata_ideas import Template, _chosen, _cut, _sign
 from toccata_countersubject import LOCKED, kept_policies
@@ -50,7 +51,6 @@ from toccata_variation import _IDEAS, _resemblances
 
 _OCTAVE: int = 12
 _DEGREES: int = 7
-_LETTER_PC: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 _ACCIDENTAL: dict[str, int] = {"\u266f": 1, "#": 1, "\u266d": -1, "b": -1}
 # Pitch class above the tonic -> degree; minor admits the raised sixth and seventh as their degrees.
 _DEGREE_OF: dict[str, dict[int, int]] = {
@@ -65,8 +65,8 @@ _KEY_SQL: str = "SELECT key, time_num, time_den FROM vMovement WHERE ID = ?"
 def _key(text: str) -> tuple[int, str]:
     """'F\u266f minor' as (tonic pitch class, mode)."""
     name, _, mode = text.partition(" ")
-    assert mode in _DEGREE_OF and name[0] in _LETTER_PC, f"key {text!r}: expected '<letter>[\u266f|\u266d] major|minor'"
-    return (_LETTER_PC[name[0]] + sum(_ACCIDENTAL[c] for c in name[1:])) % _OCTAVE, mode
+    assert mode in _DEGREE_OF and name[0] in NATURAL_PC, f"key {text!r}: expected '<letter>[\u266f|\u266d] major|minor'"
+    return (NATURAL_PC[name[0]] + sum(_ACCIDENTAL[c] for c in name[1:])) % _OCTAVE, mode
 
 
 def _level(pitch: int, tonic: int, mode: str) -> int | None:

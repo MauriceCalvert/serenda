@@ -41,10 +41,10 @@ from pathlib import Path
 from statistics import median
 
 from analysis.io.corpus_reader import pitch_name
+from common.constants import PITCH_CLASS_NAMES
 from main_corpus import CANONICAL_DB
 
 _DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
-_PC: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _GRID: int = 32                 # an onset is read on the 32nd grid of the whole note
 _SHARE: float = 0.6             # a bar restates when this share of its attacks lies in matching pairs
 _MODEL_MAX: int = 2             # the longest model looked for, in bars
@@ -264,7 +264,7 @@ def _bar_line(b: Bar, r: Restatement | None) -> str:
     parts = " ".join(f"a{a}:{len(p.onsets)}" for a, p in sorted(b.parts.items()))
     frame = pitch_name(b.frame) if b.frame is not None else "-"
     arrival = pitch_name(b.arrival) if b.arrival is not None else "-"
-    half = " ".join(_PC[pc] for pc in sorted(b.second_half_pcs(b.whole)))
+    half = " ".join(PITCH_CLASS_NAMES[pc] for pc in sorted(b.second_half_pcs(b.whole)))
     how = (f"restates b{r.of} {r.step:+d} st" + (" EXCHANGE " + " ".join(f"a{x}>a{y}" for x, y in r.pairs)
                                                  if r.exchange else "") + f" ({r.share:.2f})") if r else "-"
     return (f"  b{b.number:<4} key {b.key:<9} frame {frame:<4} arrival {arrival:<4} 2nd half {{{half}}}"

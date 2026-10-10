@@ -20,9 +20,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from planner.key_journey_resolver import ROMAN_OFFSETS
+
 ROOT: Path = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from planner.key_journey_resolver import ROMAN_OFFSETS  # noqa: E402
 
 OUT: Path = ROOT / "data" / "mined" / "woven" / "journey_transitions.yaml"
 _PCS: int = 12

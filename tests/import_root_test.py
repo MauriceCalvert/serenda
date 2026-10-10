@@ -14,7 +14,9 @@ would put the shadow's src/ in front of the real one. Deleting either line silen
 the lab compose from THIS checkout while reporting on the shadow's patched data
 (#0216 "a NINTH file"); tests/shadow_engine_test.py pins that half.
 `tools/weave_capture_frames.py` is sanctioned on the same ground outside the lab: it puts the
-vendored prototype dir named by `--proto` on sys.path to import its builders by bare name.
+vendored prototype dir named by `--proto` on sys.path to import its builders by bare name, and
+the tools/fortspinnung/ scripts on the same ground: they put a flat tool dir (their own, or tools/)
+on it, never src/.
 `check_only_the_sanctioned_bootstraps_survive` below pins both directions here.
 
 Three questions are asked here, and the second is the important one.
@@ -70,8 +72,18 @@ _SHADOW_ENTRY_POINTS: frozenset[str] = frozenset({
 # Tools entry points that bootstrap a DIFFERENT tree the install cannot provide, outside the
 # lab shadow contract. weave_capture_frames.py puts the vendored prototype dir named by
 # --proto on sys.path so it can __import__ exa_build/exb_build/exc_build by bare name.
-# Repo-relative, posix form.
-_OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({"tools/weave_capture_frames.py"})
+# The tools/fortspinnung/ scripts put a FLAT TOOL DIR on sys.path, never src/: their own dir,
+# so a sibling (bach_episodes, our_episodes, ...) resolves when the module is imported by
+# package path (tests/episode_texture_reads_test.py), and tools/ itself for compose /
+# compose_run, which the install does not name. Repo-relative, posix form.
+_OTHER_TREE_ENTRY_POINTS: frozenset[str] = frozenset({
+    "tools/weave_capture_frames.py",
+    "tools/fortspinnung/blocks_capture.py", "tools/fortspinnung/blocks_compose.py",
+    "tools/fortspinnung/episode_bass.py", "tools/fortspinnung/episode_bass_mine.py",
+    "tools/fortspinnung/episode_idiom_mine.py", "tools/fortspinnung/episode_texture_mine.py",
+    "tools/fortspinnung/episode_texture_reads.py", "tools/fortspinnung/episode_transforms.py",
+    "tools/fortspinnung/our_episodes.py", "tools/fortspinnung/spin_measures.py",
+})
 # Dead bootstraps not yet deleted (finding #0216). Each merely re-adds this checkout's
 # src/. lab_core.py's is blocked on the five L001 in the same file -- one of them wraps
 # subprocess.run's TimeoutExpired, which has no non-raising equivalent -- so touching the

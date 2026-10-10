@@ -44,6 +44,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.corpus_reader import pitch_name
+from common.constants import NATURAL_PC
 from main_corpus import CANONICAL_DB
 from mine_cello_prelude_figures import Event, Section, load_sections, measure_section
 from toccata_measure import SECTIONS
@@ -60,7 +61,6 @@ _OCTAVE: int = 12
 _PERFECT: frozenset[int] = frozenset({0, 7})
 _MEMBER: dict[int, str] = {0: "root", 3: "third", 4: "third", 6: "fifth", 7: "fifth", 8: "fifth",
                            10: "seventh", 11: "seventh"}
-_LETTER_PC: dict[str, int] = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 _MOVEMENTS_SQL: str = ("SELECT ID, catalog_number, ordinal, key, actuators FROM vMovement WHERE catalog_number = ? "
                        "ORDER BY ordinal")
 # A passage inside one of these S2.2 kinds is a fugue subject stated alone, not a free line.
@@ -75,11 +75,11 @@ def _movements(db: sqlite3.Connection, numbers: tuple[str, ...], *, first_only: 
 
 
 def _tonic(key: str | None) -> int | None:
-    if not key or key[0] not in _LETTER_PC:
+    if not key or key[0] not in NATURAL_PC:
         return None
     accidental: str = key[1:2]
     shift: int = 1 if accidental in (chr(0x266F), "#") else -1 if accidental in (chr(0x266D), "b") else 0
-    return (_LETTER_PC[key[0]] + shift) % _OCTAVE
+    return (NATURAL_PC[key[0]] + shift) % _OCTAVE
 
 
 def _bar_of(section: Section, offset: Fraction) -> int:

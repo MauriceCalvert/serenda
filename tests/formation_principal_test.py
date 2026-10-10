@@ -33,6 +33,7 @@ _PRINCIPALS: dict[str, tuple[int, ...]] = {
     # The four-voice formations (fugue4 and its consorts, 2026-10-02/03): the foundation last, beside every runner.
     "consort_4": (3, 3, 3, 0),
     "keyboard_4_woven": (3, 3, 3, 0),
+    "keyboard_3_woven": (2, 2, 0),      # S6aa: trio_3's shape on one harpsichord (three single-part bodies)
     "organ_4_woven": (3, 3, 3, 0),
     "keyboard_4_hands": (3, 3, 3, 0),
     "keyboard_duo_4": (3, 3, 3, 2),     # the bass runs against the other end of ITS body (harpsichord_2: the tenor)

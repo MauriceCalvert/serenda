@@ -22,6 +22,9 @@ from scorer.tension_measure import carriers, measure_tension
 _BAR = Fraction(1)          # 4/4
 _BARS = 16
 _LOW, _HIGH = 60, 84
+# Attacks per bar, rising with the climb. Each divides the tick grid (common.ticks): a seventh of a
+# bar does not, and a Note refuses an onset off the grid.
+_DENSITIES: tuple[int, ...] = (2, 3, 4, 5, 6, 8)
 
 
 def _note(*, pitch: int, onset: Fraction, voice: int) -> Note:
@@ -48,7 +51,7 @@ def _arching(*, bars: int = _BARS) -> list[Note]:
     for bar in range(bars):
         climb = bar / peak if bar <= peak else max(0.0, 1.0 - (bar - peak) / (bars - peak))
         top = _LOW + 12 + int((_HIGH - _LOW - 12) * climb)
-        steps = 2 + int(6 * climb)
+        steps = _DENSITIES[int((len(_DENSITIES) - 1) * climb)]
         for step in range(steps):
             at = bar * _BAR + Fraction(step, steps)
             out.append(_note(pitch=top, onset=at, voice=0))

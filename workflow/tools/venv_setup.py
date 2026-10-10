@@ -12,7 +12,11 @@ what keep parallel worktrees honest (CLAUDE.md GIT).
 The cost is small by construction: ``--system-site-packages`` inherits the already
 installed dependencies (ortools and friends), so nothing downloads and the venv is a
 few megabytes; ``--no-build-isolation`` builds with that inherited setuptools rather
-than fetching one, so provisioning works with no network.
+than fetching one, so provisioning works with no network. The install still RESOLVES
+pyproject's declared dependencies (no ``--no-deps``): one the base interpreter satisfies
+is skipped without touching the network, and one it lacks is installed into this venv.
+With ``--no-deps`` a dependency installed only into the main checkout's venv
+(imageio-ffmpeg, 2026-10-05) never reached a worktree, whose suite then failed to collect.
 
 Named ``venv_setup``, not ``venv``: workflow/tools/ is a flat script dir on sys.path[0],
 where a module called ``venv`` would shadow the stdlib package this very tool invokes.
@@ -69,7 +73,7 @@ def provision(checkout: Path) -> Path:
     _run(sys.executable, "-m", "venv", "--system-site-packages", str(venv_dir))
     python: Path = venv_python(venv_dir)
     _run(str(python), "-m", "pip", "install", "-e", str(checkout),
-         "--no-deps", "--no-build-isolation", "--quiet")
+         "--no-build-isolation", "--quiet")
     return python
 
 

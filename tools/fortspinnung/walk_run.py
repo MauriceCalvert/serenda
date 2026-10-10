@@ -18,21 +18,19 @@ import argparse
 import hashlib
 import json
 import pickle
-import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from fractions import Fraction
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from weave import weave_realise  # noqa: E402
-from weave.weave_note import Placed, to_notes  # noqa: E402
-from weave.weave_run_rank import RunMemory  # noqa: E402
-from weave.weave_walk_contour import circles  # noqa: E402
-from weave.weave_ep_episode import compose_episode  # noqa: E402
-from weave.weave_walk_fill import replaced_march  # noqa: E402
-from weave.weave_walk_frame import episode_window  # noqa: E402
-from weave.weave_walk_frame_build import frame_for  # noqa: E402
+from weave import weave_realise
+from weave.weave_note import Placed, to_notes
+from weave.weave_run_rank import RunMemory
+from weave.weave_walk_contour import circles
+from weave.weave_ep_episode import compose_episode
+from weave.weave_walk_fill import replaced_march
+from weave.weave_walk_frame import episode_window
+from weave.weave_walk_frame_build import frame_for
 
 _STEP: int = 2
 _LEAP: int = 5

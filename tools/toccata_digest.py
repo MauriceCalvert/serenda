@@ -36,10 +36,10 @@ from fractions import Fraction
 from pathlib import Path
 
 from analysis.io.corpus_reader import pitch_name
+from common.constants import PITCH_CLASS_NAMES
 from main_corpus import CANONICAL_DB
 
 _DB: Path = CANONICAL_DB             # the main checkout's, from any worktree (tools/main_corpus.py)
-_PC: tuple[str, ...] = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 _GRID: int = 64              # a stated onset is placed on the 64th grid
 # The note values a length is rounded to, in quarters: whole to 64th, each plain and dotted.
 _VALUES: tuple[tuple[Fraction, str], ...] = tuple(
@@ -93,7 +93,7 @@ def digest(db: sqlite3.Connection, bwv: str, ordinal: int, bars: str | None) -> 
         head.setdefault(b, []).append(f" | cad {kind} {ckey} @{beat_in(onset * 4)}")
     chords: Rows = {}
     for onset, root, quality in q("select onset, root_pc, quality from vHarmony where movement = ? order by onset"):
-        chords.setdefault(bar_of(onset), []).append(f"{beat_in(onset)} {_PC[root]}:{quality}")
+        chords.setdefault(bar_of(onset), []).append(f"{beat_in(onset)} {PITCH_CLASS_NAMES[root]}:{quality}")
     themes: Rows = {}
     for off, act, role in q("select off_lo, actuator, role from vTheme where movement = ? order by off_lo"):
         themes.setdefault(bar_of(off * 4), []).append(f"{'a' + str(acts[act]) if act is not None else 'texture'} {role}")

@@ -246,11 +246,11 @@ def check_close_one_body_is_stated_only_as_true(tmp_path: Path) -> None:
 
 
 def check_only_the_woven_harpsichord_states_its_close_one_body() -> None:
-    """The woven fugue's four players on one harpsichord close as one body; every other shipped formation keeps its
-    row (a hand-spanned body is one body by its hands, `close_order.close_body_reach`)."""
+    """The woven fugues' players on one harpsichord (four parts, and three since S6aa) close as one body; every other
+    shipped formation keeps its row (a hand-spanned body is one body by its hands, `close_order.close_body_reach`)."""
     stated = sorted(p.stem for p in FORMATIONS_DIR.glob("*.yaml")
                     if not p.stem.startswith("_") and load_formation(p.stem).close_one_body)
-    assert stated == ["keyboard_4_woven"], stated
+    assert stated == ["keyboard_3_woven", "keyboard_4_woven"], stated
 
 
 def check_the_keyboard_orders_its_hands_and_the_trio_does_not() -> None:

@@ -27,13 +27,12 @@ import yaml
 sys.path[:0] = ["src", "."]
 from checker.pair_scope import PAIR_DEFAULT  # noqa: E402
 from checker.piece_checker import check_piece  # noqa: E402
-from common.constants import FULL_MIDI_RANGE  # noqa: E402
+from common.constants import FULL_MIDI_RANGE, PITCH_CLASS_NAMES  # noqa: E402
 from common.constants_piece import PAIR_GATE_HARD_KINDS  # noqa: E402
 from common.domain import Note  # noqa: E402
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key  # noqa: E402
 
 BAR = F(1)
-NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 LIB = Path("data/counterpoint/subjects/4-4_1bar_bar_3v/subject_prizes.yaml")
 
 
@@ -336,7 +335,7 @@ def write_note(notes: list[Note], path: Path) -> None:
             bar = int(x.onset // BAR) + 1
             beat = float((x.onset - (bar - 1) * BAR) * 4 + 1)
             f.write(f"{float(x.onset):g},{x.pitch},{float(x.duration):g},{x.voice},{bar},{beat:.2f},"
-                    f"{NAMES[x.pitch % 12]}{x.pitch // 12 - 1}\n")
+                    f"{PITCH_CLASS_NAMES[x.pitch % 12]}{x.pitch // 12 - 1}\n")
 
 
 def write_mid(notes: list[Note], template: Path, path: Path) -> None:

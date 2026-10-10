@@ -42,6 +42,7 @@ _COMPANIONS: dict[str, tuple[int, ...]] = {
     # foundation last, every part eligible in part order.
     "consort_4": (3, 0, 0, 0),
     "keyboard_4_woven": (3, 0, 0, 0),
+    "keyboard_3_woven": (2, 0, 0),      # S6aa: trio_3's shape (three single-part bodies, the bass last)
     "organ_4_woven": (3, 0, 0, 0),
     "keyboard_4_hands": (3, 0, 0, 0),   # one harpsichordist (lane C 2026-10-03): one body, the foundation last
     "keyboard_duo_4": (3, 0, 0, 0),     # two harpsichords (2026-10-03): two bodies, the foundation last
@@ -61,6 +62,7 @@ _EPISODE_LEADS: dict[str, tuple[int, tuple[int, ...]]] = {
     "keyboard_4_rh": (3, (3, 3, 3, 0)),
     "consort_4": (3, (3, 3, 3, 0)),
     "keyboard_4_woven": (3, (3, 3, 3, 0)),
+    "keyboard_3_woven": (2, (2, 2, 0)),
     "organ_4_woven": (3, (3, 3, 3, 0)),
     "keyboard_4_hands": (3, (3, 3, 3, 0)),
     "keyboard_duo_4": (3, (3, 3, 3, 0)),

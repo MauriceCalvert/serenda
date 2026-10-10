@@ -45,6 +45,7 @@ import yaml
 
 from analysis.io.canonical_grid import movement_grid
 from analysis.io.corpus_provenance import stamp_of, to_json
+from common.constants import PITCH_CLASS_NAMES_MIXED
 from toccata_filler import _FUGUES, _FUGUE_SQL, Fugue, Read, _build, _ggl_line, _inside, _read
 from toccata_fragments import _notes
 from toccata_seq_study import SECTIONS
@@ -53,7 +54,6 @@ from toccata_t1_study import _DB
 _G: dict[int, float] = {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 3.5, 7: 4, 8: 5, 9: 5, 10: 6, 11: 6}
 _VAR_MAX: float = 0.4
 _RHY_SHARE: float = 0.7
-_NAMES = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
 MODE = "joint"
 OCTAVE_FREE = True
 REPEATS = [0]
@@ -72,7 +72,7 @@ def compat(a: float, b: float) -> bool:
 
 
 def pname(m: int) -> str:
-    return f"{_NAMES[m % 12]}{m // 12 - 1}"  # lawcheck: L028 pitch name and octave of a MIDI number
+    return f"{PITCH_CLASS_NAMES_MIXED[m % 12]}{m // 12 - 1}"  # lawcheck: L028 pitch name and octave of a MIDI number
 
 
 @dataclass  # L022-exempt: a study tool's working record, built and tallied in place
