@@ -10,12 +10,12 @@ then by least motion and the homes (the top's arch). A choice the hands cannot h
 one unit each. HARD, the only refusals: a moment the hands cannot hold, an ERROR kind, and a `literal_repeat` (the
 checker's own loop reader).
 
-A dead end unwinds at most `UNWIND` strikes (`_search`); where that finds no way on, the search runs again unwinding
-one strike deeper, to `UNWIND_DEEPEST` (toccata.md S6ll: the held chord is the last-ranked choice, S4k.2, and C/1000's
-dead end under S6kk lay four strikes back). Only then does a strike no choice can pass fall back to its struck chord held
-(`plan_chordal`), traced. There is NO budget and NO greedy completion (the operator, 2026-10-08: *"greedy is a
-fallback, which is illegal ... remove greedy completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes
-to reach a dead end two cuts had made: S4f.2).
+A dead end unwinds at most `UNWIND` strikes (`_search`); where that finds no way on and the half bar would be HELD
+(not passed to another cell), the search runs again unwinding one strike deeper, to `UNWIND_DEEPEST` (toccata.md S6ll:
+the held chord is the last-ranked choice, S4k.2, and C/1000's dead end under S6kk lay four strikes back). Only then
+does a strike no choice can pass fall back to its struck chord held (`plan_chordal`), traced. There is NO budget and
+NO greedy completion (the operator, 2026-10-08: *"greedy is a fallback, which is illegal ... remove greedy
+completion"*, after Gm/1005's arioso priced 20,000 choices in 11 minutes to reach a dead end two cuts had made: S4f.2).
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from common.domain_chordal import ChordalPlan, Suspension
 from planner.chordal_cost import head_cost
 from planner.chordal_heads import TOP, ChordalRequest, Step
 from planner.chordal_suspend import head_sets
-from planner.chordal_give_way import give_way
+from planner.chordal_give_way import give_way, giver, yields
 from planner.chordal_lines import Notes, build_lines, held_from
 from playability.playability_body_reach import body_can_hold
 from realizer.support_cost import as_notes, support_cost
@@ -117,6 +117,16 @@ def _search(r: ChordalRequest, *, tried: list[int], unwind: int = UNWIND) -> tup
     return search([]), dead[0]
 
 
+def _deeper(r: ChordalRequest, *, tried: list[int], dead: int) -> tuple[list[Step] | None, int]:
+    """Before a half bar's chord is held, the search again, unwinding one strike deeper each time up to
+    `UNWIND_DEEPEST` (S6ll: C/1000's dead end under S6kk lay four strikes back)."""
+    for unwind in range(UNWIND + 1, UNWIND_DEEPEST + 1):
+        found, dead = _search(r, tried=tried, unwind=unwind)
+        if found is not None:
+            return found, dead
+    return None, dead
+
+
 def plan_chordal(r: ChordalRequest) -> ChordalPlan:
     """The body's plan (module docstring). Where no choice at a strike passes the hard checks with its half bar's role,
     that role GIVES WAY (`chordal_give_way.give_way`: its kind's next cell, else the struck chord held, its bass too)
@@ -134,15 +144,13 @@ def plan_chordal(r: ChordalRequest) -> ChordalPlan:
             r = give_way(r, k, held=held, yielded=yielded)
     for _attempt in range(len(r.strikes) * (1 + max(len(role.alternates) for role in r.roles)) + 1):
         found, dead = _search(r, tried=tried)
-        for deeper in range(UNWIND + 1, UNWIND_DEEPEST + 1):
-            if found is not None:
-                break
-            found, dead = _search(r, tried=tried, unwind=deeper)
+        if found is None and not yields(r, dead):
+            found, dead = _deeper(r, tried=tried, dead=dead)
         if found is not None:
             return _finish(r, found, tried=tried[0], fallbacks=tuple(sorted(held)),
                            yielded=tuple(sorted(set(yielded))))
         # The dead strike, or -- where it is held already -- the nearest earlier half bar still playing its cell.
-        k: int = next((j for j in range(dead, -1, -1) if r.roles[j].kind != "held"), -1)
+        k: int = giver(r, dead)
         assert k >= 0, (
             f"chordal body {r.witness}: no plan passes the HARD checks (the hands, an ERROR kind, a literal repeat) at "
             f"strike {dead + 1} of {len(r.strikes)}, every half bar to it held ({tried[0]} choices priced)")
