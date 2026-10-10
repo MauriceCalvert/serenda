@@ -5509,6 +5509,49 @@ at once under `tools/machine_lock.py`: D/1010 and Gm/1005 as `capriccio_work`, C
 - **Hard stops:** a refusal; a surprise; held half bars more than one above before on any seed; a new BLOCKER in
   Bob's blind reads of one major and one minor seed.
 
+### 6dd.1 The first compose: a surprise, root-caused
+
+On Dm/1002 the top's block spread did not move (2.0 before and after), although 14 bars changed.
+- **The cause:** the cost priced the top's HEAD, but Dm's top plays the bass's drawn cell every other stretch: a
+  sixteenth run falling more than an octave (b14: G4 down to A#3).
+- The resolution law then holds the next head within a third of the run's last note (`options`, `toward`): b15's head
+  is A3, 21 semitones under its arch.
+- **The fix:** `astray` prices the mean of the top's LINE at the strike, which is what the ruler reads, and a single
+  struck note is its own line (the critique's point 3, taken now).
+- A probe with the unit at one semitone moved Dm from b10.2 on, so the cost reaches it. The ceiling is the drawn-bass
+  plunge itself.
+
+### 6dd.2 Composed (`output\s6dd\after`, against master `134033d0c`)
+
+| seed | block spread before | after | range of bar means after | bars moved |
+|---|---|---|---|---|
+| C/1000 | 3.3 | **6.6** | 11.2 | 8-23 |
+| Gm/1005 | 3.1 | **5.9** | 11.2 | 15-30 |
+| D/1010 | 5.7 | **6.6** | 17.4 | 15-39 |
+| Dm/1002 | 2.0 | 2.0 | **14.4** (was 8.9) | 9-22 |
+
+- **Errors** 0 on all four. **Held half bars** none, before and after. **The bass** is note for note identical on all
+  four, so the harmony is unchanged.
+- **Unchanged as predicted:** the sweep, the opening, D's and Gm's fast sections and every fugue are byte-identical.
+  The bars moved begin at the arioso's first bar.
+- **The prediction held on three seeds.** C/1000 and Gm/1005 enter Bach's block band, and D/1010 stays in it. Their
+  ranges, at 11.2, fall just short of the 12 predicted.
+- **Dm/1002 missed the block measure.** Its range entered Bach's band, but its blocks average a high-low alternation:
+  the drawn-bass plunge every other stretch, which shows as a mean bar-to-bar move of 4.39 against Bach's 1.8-3.2.
+  That is S6w's zigzag, a shape no listener has named on Dm. It is logged as Dm's residual and left.
+- **Q1, every set before and after:** 2,070 files byte-identical; only the 75 `_compose_stderr.txt` differ, by their
+  output path. The exits are identical. No Q1 set carries an arioso.
+- **Bob, blind, the two works** (one major, one minor):
+  - **No new BLOCKER in either capriccio.** The fugues' BLOCKERs are the ones already read (D b68, Gm b46/b68), in
+    the fugue lane, which has put the fugue's texture to the operator (toccata_implement.md S6 item 9).
+  - **Gm/1005:** the static top falls from his 4th fault to his 11th of 12, and he now hears its arch: *"climbs to
+    Bb5 in bar 25, then sinks to a cadence in bar 34"*. He still hears *"the tune circles D5/C5 for about 15 bars"*
+    before the climb. It is improved, not gone.
+  - **D/1010:** the top is not named. One new arioso FLAW: b23 beat 4, track 1's A#4 to G4, an augmented second
+    leaving V of B minor unresolved. One read on one seed: logged.
+- Tests: `capriccio_chordal_test` covers the cost (free within a third, one unit a third beyond, a held head free,
+  outside the arioso free, a line's mean) and the arch re-anchored over the arioso.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
