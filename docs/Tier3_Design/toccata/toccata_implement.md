@@ -2497,6 +2497,38 @@ for the fugue lane. Three-part C/1002 b7 stays a BLOCKER, on the three-part text
 F#2 under the bass): recomposed on master 18bb7fb77 it is gone -- the inner part now runs B3-E5 above the bass's B2-D3.
 Later landings (S4s.1, S4y) moved it; nothing to fix.
 
+## 4aa. The inversion against varied countersubjects (2026-10-10; three-part C/1002 b7, D/1010 b14-15)
+
+**The cause, recurring:** Bob's BLOCKERs on two of the four default (three-part, varied) fugues sit at the INVERSION
+entry: C/1002 b7 (the inverted subject and the bass in struck sevenths and ninths, S4z's wall) and D/1010 b14-15 (the
+inversion seated low in A, a three-part cluster E3/F#3/G#3 then D4 struck on C#4); S4w's C b9 fusion was the same
+station. S4z showed the station has no other seat or axis to choose: the clash is the inversion against its PLAIN
+countersubjects, which are the only lines the device ever seats against. A statement has had varied countersubjects
+since S4a/S4c; the inversion never did (`entry_variation` drew for `statement` rows only).
+
+**Fix:** `entry_variation.inversion_variants` draws an inversion entry's variants as a statement's, the subject kept
+plain (the device is the subject mirrored), from its own seeded stream so the statements' draws are unmoved;
+`weaver_station.inversion_candidates` offers the varied complexes first, ranked by their first deployed block's
+warnings (`deployed_first`, S4s.1) at the station's level, then the plain inversion as the backstop; the record
+names the variant on an inversion row too (`weave_record_entry`), so the fidelity checker reads the lines that
+sounded. A cost, never a veto; R1 stands (no plain statement substitutes).
+
+**Prediction** (the four default works against master edf6ef0a0): capriccios byte-identical; each fugue moves from
+its first inversion entry on (the weave after it re-searches), not before; C b7's ninths and D b14-15's cluster gone;
+errors 0. **Hard stops:** a refusal, a new error, a surprise, a BLOCKER in moved bars.
+
+**First build, a surprise:** C did not move -- its inversion drew NO variant (each line's kept-whole odds came up
+whole) -- and Dm and D moved from the fugue's first bar (the wider station let an earlier library subject weave).
+**Second build** (recorded as a second recompose, weighed under his /goal): an inversion entry ALWAYS varies its
+countersubjects (`variants(..., varies=)`), and the plain complex is ranked AMONG the varied ones by deployed warnings,
+the plain first on a tie -- so the device sounds plain wherever plain is cleanest. Four works: capriccios
+byte-identical, errors 0, no refusal; subject redraws C 5 -> 4, Dm 42 -> 8, D 12 -> 8, Gm 7 -> 7; warnings C 62 -> 64,
+Dm 57 -> 70, Gm 113 -> 105, D 164 -> 158. **Bob, blind:** C/1002 one BLOCKER, NEW (b10-12: t1 drops to F1 under the
+bass for a bar in the episode after the inversion); Dm/1000, Gm/1005, D/1010 none. C b7 and D b14-15 / b32 gone:
+BLOCKERs on the four 3 -> 1. Landed on the net; C b10-12 (a part under the bass in a walked episode) is the next item.
+Tests: every file green but seven that fail on master too (formation tables, packaging, import roots, pitch tables,
+tension measure), untouched here.
+
 ## 5. The critique (one round, two critics: build, and music/gate), folded
 
 **Build critic: 1 FATAL, 5 MAJOR, 4 MINOR. Music/gate critic: 2 FATAL, 4 MAJOR, 4 MINOR.**

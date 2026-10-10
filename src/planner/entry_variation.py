@@ -43,6 +43,8 @@ from tracer import Tracer
 
 _STATEMENT: str = "statement"
 _EXPOSITION: str = "exposition"
+_INVERSION: str = "inversion"
+_INVERSION_SALT: int = 7919   # an inversion entry's own draw (by its bar), so the statements' stream is unmoved
 _DRAWS: int = 24                # draws per varied statement (a search breadth, not a musical value): ranked, distinct
 _BEAT: Fraction = Fraction(1, 4)
 _ALWAYS: tuple[int, int] = (1, 1)
@@ -88,11 +90,11 @@ def departure(variant: Variant, lines: list[Line]) -> tuple[int, int]:
 
 
 def variants(lines: list[Line], key: str, metre: tuple[int, int], rules: tuple[PairedRules, ...],
-             rng: random.Random) -> tuple[Variant, ...]:
+             rng: random.Random, *, varies: list[bool] | None = None) -> tuple[Variant, ...]:
     """One middle statement's ranked distinct variants (module docstring), line *i* drawn by ``rules[i]``; () when
-    every line is stated whole."""
-    varies: list[bool] = [len(line[0]) >= 2 and not chance(r.variation.kept_whole, rng)
-                          for line, r in zip(lines, rules)]
+    every line is stated whole. *varies* names the lines that vary outright (default: each by its kept-whole odds)."""
+    if varies is None:
+        varies = [len(line[0]) >= 2 and not chance(r.variation.kept_whole, rng) for line, r in zip(lines, rules)]
     if not any(varies):
         return ()
     out: list[Variant] = []
@@ -102,6 +104,19 @@ def variants(lines: list[Line], key: str, metre: tuple[int, int], rules: tuple[P
         if drawn not in out and any(d != line[0] for d, line in zip(drawn, lines)):
             out.append(drawn)
     return tuple(sorted(out, key=lambda v: departure(v, lines)))
+
+
+def inversion_variants(lines: list[Line], key: str, metre: tuple[int, int], rules: tuple[PairedRules, ...],
+                       rng: random.Random) -> tuple[Variant, ...]:
+    """An INVERSION entry's ranked variants (toccata_implement.md S4aa): every countersubject varied, drawn as a
+    statement's are, the subject kept plain -- the device is the subject mirrored, so only what sounds against it moves.
+    Always drawn: the station ranks the plain complex among them (``weaver_station.inversion_candidates``)."""
+    kept: list[Variant] = []
+    for variant in variants(lines, key, metre, rules, rng, varies=[False] + [len(ln[0]) >= 2 for ln in lines[1:]]):
+        plain_subject: Variant = (lines[0][0],) + tuple(variant[1:])
+        if plain_subject not in kept and any(d != line[0] for d, line in zip(plain_subject[1:], lines[1:])):
+            kept.append(plain_subject)
+    return tuple(kept)
 
 
 def vary_statements(*, entries: list[EntrySpec], pair: GeneratedSubjectPair, slice_name: str, seed: int,
@@ -119,7 +134,10 @@ def vary_statements(*, entries: list[EntrySpec], pair: GeneratedSubjectPair, sli
                           f"{rules.countersubject_locked[1]} capriccio fugues)")
     out: list[EntrySpec] = []
     for entry in entries:
-        drawn = (() if entry.treatment != _STATEMENT or entry.cause == _EXPOSITION
+        drawn = (inversion_variants(lines, entry.local_key, pair.metre, by_line,
+                                    random.Random(seed + _INVERSION_SALT + entry.bar))
+                 if entry.treatment == _INVERSION
+                 else () if entry.treatment != _STATEMENT or entry.cause == _EXPOSITION
                  else variants(lines, entry.local_key, pair.metre, by_line, rng))
         out.append(replace(entry, varied=drawn) if drawn else entry)
         if drawn:

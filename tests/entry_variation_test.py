@@ -69,7 +69,9 @@ def check_only_middle_statements_vary_and_some_do() -> None:
     runs = [_vary(s) for s in range(1, 21)]
     for out in runs:
         assert [e.bar for e in out] == [e.bar for e in _ENTRIES]
-        assert all(out[i].varied is None for i in (0, 1, 3)), "the exposition and the inversion stay plain"
+        assert all(out[i].varied is None for i in (0, 1)), "the exposition stays plain"
+        assert out[3].varied and all(v[0] == tuple(_PAIR.subject_pitch_levels) for v in out[3].varied), (
+            "the inversion varies its countersubject only (toccata_implement.md S4aa)")
     assert any(out[i].varied for out in runs for i in _MIDDLE), "no middle statement ever varied"
 
 
@@ -118,11 +120,12 @@ def check_a_not_kept_piece_varies_every_middle_statements_countersubject(monkeyp
 
 
 def check_a_locked_piece_keeping_every_restatement_whole_varies_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
-    """REJECT: LOCKED, at kept-whole odds of 1 of 1, no statement varies."""
+    """REJECT: LOCKED, at kept-whole odds of 1 of 1, no statement varies (an inversion's countersubjects are offered
+    varied beside the plain ones regardless: toccata_implement.md S4aa)."""
     _policy(monkeypatch, locked=(1, 1), kept_whole=(1, 1))
     tracer = _Lines()
     for seed in range(1, 11):
-        assert all(e.varied is None for e in _vary(seed, tracer))
+        assert all(e.varied is None for e in _vary(seed, tracer) if e.treatment != "inversion")
     assert tracer.lines[0].startswith("L2 Countersubject: LOCKED")
 
 

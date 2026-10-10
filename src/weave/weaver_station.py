@@ -158,20 +158,31 @@ def _statement(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: fro
 
 def inversion_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,
                          last: dict[int, int]) -> Iterator[tuple[list[Placed], tuple]]:
-    """The inversion device: the subject mirrored about each certified axis (the fixed axis order),
-    seated in its lead position against the plain countersubjects -- deployed if an axis seats and
-    certifies, else nothing (the weave refuses the subject: R1). Each axis's seats are tried fewest COLLISIONS first
-    (``fewest_collisions_first``, W-9: struck unisons, then struck seconds), as a statement's are (toccata_implement.md
-    S4w: C/1002 b9's inversion fused its lower pair on struck unisons in fixed order)."""
+    """The inversion device: the subject mirrored about each certified axis (the fixed axis order), seated in its lead
+    position -- deployed if an axis seats and certifies, else nothing (the weave refuses the subject: R1). The PLAIN
+    countersubjects and each VARIED set (``EntrySpec.varied``, the subject kept plain: toccata_implement.md S4aa) are
+    ranked together by the warnings of their first deployed block (``deployed_first``), the plain first on a tie; a
+    varied set sounds at the station's own level only."""
+    ranked = [(-1, cx)] + [(k, replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant))))
+                           for k, variant in enumerate(entry.varied or ())]
+    yield from deployed_first(ranked, lambda k, vcx: _inversion(
+        cx=vcx, entry=entry, onset=onset, used=used, last=last, tag=() if k < 0 else (VARIED_TAG, k)), len(ranked))
+
+
+def _inversion(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset, last: dict[int, int],
+               tag: tuple) -> Iterator[tuple[list[Placed], tuple]]:
+    """One complex's inversion, each axis's seats tried fewest COLLISIONS first (``fewest_collisions_first``, W-9:
+    struck unisons, then struck seconds; toccata_implement.md S4w); a varied complex at the station's level only."""
     lead: int = entry.lead_voice
-    for level in _levels(cx, level_for_key(cx.key, entry.local_key)):
+    want: int = level_for_key(cx.key, entry.local_key)
+    for level in (lv for lv in _levels(cx, want) if lv == want or not tag):
         for axis in _INVERSION_AXES:
             inv_cx: WeaveComplex = replace(cx, lines=(inverted(cx.lines[0], axis),) + cx.lines[1:])
             prov: str = f"inv{axis}.b{entry.bar}"
             seats = [(order, coord, entry_notes(cx=inv_cx, order=order, level=level, onset=onset, prov=prov,
                                                 displace=displace, last=last))
                      for order, displace in _seat_candidates(inv_cx, lead, level)
-                     if (coord := ("inv", level, axis, order, _dkey(displace))) not in used]
+                     if (coord := ("inv", level, axis, order, _dkey(displace)) + tag) not in used]
             for order, coord, block in fewest_collisions_first(inv_cx, seats):
                 yield supported(cx=inv_cx, block=block, order=order, onset=onset, last=last, prov=prov), coord
 

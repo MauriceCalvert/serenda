@@ -108,4 +108,4 @@ def entry_row(coord: tuple, *, entry: EntrySpec, heard: Sequence[Placed], want: 
         want=want, axis=axis, delay=delay, kept=kept, lines=lines,
         deviations=_deviations(entry, kind, level, want, delay, kept, len(cx.lines[0].durations), coord[0] == "exp")
         + _free_rests(cx, entry, heard, lines),
-        variant=coord[-1] if coord[0] == "stmt" and VARIED_TAG in coord else None)
+        variant=coord[-1] if coord[0] in ("stmt", "inv") and VARIED_TAG in coord else None)
