@@ -243,3 +243,42 @@ def check_the_class_persistence_is_chance_corrected() -> None:
     keep = dict(_texture_style().class_keep)
     assert {c: round(k, 3) for c, k in keep.items()} == {"octave": 0.952, "third": 0.882, "fifth": 0.664,
                                                          "sixth": 0.817, "triad": 0.690}
+
+
+# --- G3d.2a: the left hand's passage cap (design_g3d2.md S3.4, ruling G-1) ------------------------------------------
+
+def _long_plan(n: int) -> FigurePlan:
+    return FigurePlan(roles=(FIGURE_STATE,) * n, cells=(_EIGHTHS,) * n, shifts=(0,) * n, lower_cells=(_EIGHTHS,) * n)
+
+
+def _runs(gripped) -> list[int]:
+    out, n = [], 0
+    for g in gripped:
+        n = n + 1 if g else 0
+        if g:
+            out.append(n)
+    return out
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def check_a_capped_row_never_walks_a_passage_over_its_longest_and_still_grips(seed: int) -> None:
+    """A row with stay 0.99 and longest 3: no left-hand passage runs over 3 chain bars, the cap fires and is counted,
+    and the hand still grips (D1); the right hand, uncapped (G-1), is the same plan with and without the cap."""
+    table = _forced(stay=Share(n=100, hits=99), enter=Share(n=100, hits=99), restate=Share(n=1, hits=0))
+    plan = _long_plan(40)
+    capped = draw_grip_plan(table=table, texture=replace(_TEXTURE, rows_longest=(3,)), plan=plan,
+                            bars=frozenset(range(40)), seed=seed)
+    free = draw_grip_plan(table=table, texture=replace(_TEXTURE, rows_longest=(40,)), plan=plan,
+                          bars=frozenset(range(40)), seed=seed)
+    assert max(_runs(capped.lower)) <= 3 < max(_runs(free.lower)) and capped.lower_habit.onsets >= 1
+    assert capped.lower_habit.longest == 3 and capped.lower_habit.capped >= 1 and free.lower_habit.capped == 0
+    assert (capped.upper, capped.upper_class, capped.upper_habit) == (free.upper, free.upper_class, free.upper_habit)
+
+
+def check_the_row_index_is_the_draw_choice_of_rows_made() -> None:
+    """The row is drawn as an index so its longest can be read: `choice(range(n))` consumes the stream exactly as
+    `choice(rows)` did, so every piece keeps its row."""
+    for seed in range(50):
+        a, b = random.Random(seed), random.Random(seed)
+        assert _TABLE.lower.rows[a.choice(range(len(_TABLE.lower.rows)))] == b.choice(_TABLE.lower.rows)
+        assert a.random() == b.random()

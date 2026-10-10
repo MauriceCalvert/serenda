@@ -15,9 +15,9 @@ its `redraws` how many times the chain walk was redrawn before it gripped (rulin
 genre uses chords, so each hand's walk is conditioned on at least one grip onset).
 
 Each planned LEFT-HAND grip onset carries one seeded uniform `u` in [0, 1) (`lower_u`, aligned with `lower`; ruling
-D2, 2026-10-09): the surface maps it through the cumulative P(shape | band) at that onset's band
-(`GripStyle.target`) to the TARGET shape its search prefers, so the struck shapes follow the measured mix and the
-executor reads no RNG (A005).
+D2, 2026-10-09, restated by G3d.2a): the surface maps it through the cumulative P(shape | bass role, band) over that
+onset's legal shapes (`GripStyle.lower_target`; the band row in a sparse cell) to the TARGET shape its search
+prefers, so the struck shapes follow the measured mix and the executor reads no RNG (A005).
 
 G3d.2 (`docs/Tier3_Design/scarlatti_grips/design_g3d2.md`) adds, per LH grip onset, a KEEP uniform (`lower_keep`, the
 class chain's draw, S2.2) and, per piece bar, a RESTRIKE flag (`lower_restrike`, S4.2: the bar's later pulses
@@ -40,7 +40,8 @@ KEEP_FLOOR: float = 0.05   # the class chain keeps a class only on a shape holdi
 @dataclass(frozen=True)
 class GripHabit:
     """One hand's drawn row and what it made: stay / enter probabilities, the stationary share, and on this piece its
-    chain bars, grip onsets, passages and the chain-walk redraws it took to grip at all (traced, D003)."""
+    chain bars, grip onsets, passages and the chain-walk redraws it took to grip at all, and (left hand, G3d.2a) its
+    passage cap and how many times it fired (traced, D003)."""
     stay: float
     enter: float
     rate: float
@@ -48,6 +49,8 @@ class GripHabit:
     onsets: int
     passages: int
     redraws: int
+    longest: int | None = None
+    capped: int = 0
 
 
 @dataclass(frozen=True)
@@ -70,28 +73,16 @@ class GripStyle:
         total: int = sum(n for r, _c, n in table if r == row)
         return sum(n for r, c, n in table if r == row and c == column) / total if total else 0.0
 
-    def target(self, *, band: str, u: float) -> str:
-        """The left-hand TARGET shape at a bass in *band* for the planner's uniform *u* (ruling D2): the first shape,
-        in the mined table's order, whose cumulative share P(shape | band) exceeds *u*; "" for a band the corpus
-        never filled (no shape is measured there, so none can be targeted)."""
-        assert 0.0 <= u < 1.0, f"a target uniform must lie in [0, 1), got {u} -- the grip planner draws it"
-        cells: list[tuple[str, int]] = [(c, n) for r, c, n in self.shape_by_band if r == band and n > 0]
-        total: int = sum(n for _c, n in cells)
-        acc: int = 0
-        for shape, n in cells:
-            acc += n
-            if u * total < acc:
-                return shape
-        assert not cells, f"u {u} fell past the cumulative of band {band} ({cells}): the mapping is broken"
-        return ""
+    def sparse(self, *, role: str, band: str) -> bool:
+        """Does the role x band cell hold fewer than `SPARSE_CELL` grips (so the LH target reads its band row)?"""
+        return sum(n for r, b, _s, n in self.shape_by_role_band if r == role and b == band) < SPARSE_CELL
 
     def lower_cell(self, *, role: str, band: str) -> dict[str, int]:
         """The counts the LH TARGET is drawn from: the role x band row of `shape_by_role_band` when it holds at least
         `SPARSE_CELL` grips, else the band row of `shape_by_band` (the same grips, pooled over roles)."""
-        cell: dict[str, int] = {s: n for r, b, s, n in self.shape_by_role_band if r == role and b == band}
-        if sum(cell.values()) >= SPARSE_CELL:
-            return cell
-        return {s: n for b, s, n in self.shape_by_band if b == band}
+        if self.sparse(role=role, band=band):
+            return {s: n for b, s, n in self.shape_by_band if b == band}
+        return {s: n for r, b, s, n in self.shape_by_role_band if r == role and b == band}
 
     def lower_target(self, *, role: str, band: str, u: float, legal: tuple[str, ...]) -> str:
         """The LH TARGET shape (D2 restated, G3d.2): the first of *legal* (`LOWER_SHAPES` order) whose cumulative count

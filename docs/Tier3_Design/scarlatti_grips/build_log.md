@@ -1710,3 +1710,62 @@ plan (30 files): **475 passed**. Lawcheck `--new-only` (8 files): clean. M008: `
 `grip_plan_lower` 4, `grip_plan` 72, `figure_plan` 52, `domain_grip_plan` 77.
 
 **OUTSTANDING:** empty. Next: C2 (G3d.2a, audible): its S10.1 prediction into `scarlatti_genre.md` S4 first.
+
+## G3d.2 C2 -- G3d.2a, audible: LH triads by bass role and the LH passage cap, 2026-10-10
+
+**Prediction first:** `scarlatti_genre.md` S4 G3d.2a, committed `b2af4fb81` before the compose.
+
+**Built.** `planner/grip_plan.py` (72 -> 78): the row drawn as an index (`choice(range(n))`, the same draw on the same
+stream, tested), `_walk`'s LH passage cap (`run >= longest` turns a drawn grip bar plain, counted), `GripHabit.longest`
+/ `capped`, `L1 Grips` LH `longest <n> (capped <k>x)`. `surface/surface_grip_target.py` (new, 25):
+`with_lower_targets` -- the target from `GripStyle.lower_target` over the onset's surviving shapes, or the gated
+class chain (k_c, `KEEP_FLOOR`, broken across an unplanned LH line note); counts traced. `surface_grip_candidates`
+(63 -> 59): the target logic out, the LH cost unchanged (-log P(shape | band)), so the candidate set is today's.
+`surface_grip.py`: the target pass between `candidates` and `search_grips`; `L2g` LH `targets <t> (chain-kept <k>,
+band-row <s>)`. `surface_grip_context.Planned.keep` from `lower_keep`. `domain_grip_plan` (77 -> 69): the old
+`GripStyle.target` deleted; `sparse(role, band)` is the one sparse-cell test, read by `lower_cell` and the trace.
+Docs: `surface_algebra.md` (the LH target), `design.md` S6.4 step 6 + the cap, S6.6's LH term restated,
+`src/surface/_readme.md`.
+
+**The four** (`output\g3d2a`, performed, PDF; one machine-lock job, each under `timeout 180`): every `.note` and
+`.lines` **byte-identical to the probe `ABg-O2L-off`** the prediction was measured on, so S10.1 holds number for
+number: 0 errors; warnings 12 / 15 / 20 / 13, fault lists identical in kind and place to the B9 probe `D2-O0-off`;
+rows moved 2.4 / 0.9 / 2.3 / 7.1%; Dm/4 LH planned 66 (`capped 1x`, `longest 18`), C/1 `longest 18 (capped 0x)`,
+G/2 and Am/2 `longest 11`. `grip_scan scan`: no fault. CLI parity (`check_piece_cli` on `.note` + `.lines`): equal
+to the B9 files' in all four (no line moved). Trace note: `band-row` counts every onset whose role cell is sparse
+(5 over the four, chain-kept ones included); the design's "band 4" counted band-sourced targets not kept by the
+chain -- a counting definition, the notes are the probe's.
+
+**Q1** (10 sets, mechanical; `D:\q1\g3d2_c1_after` vs `D:\q1\g3d2_c2_after`, `D:\q1\g3d2_c2_diff.txt`): 1,397
+identical; every move is the G3D set's scarlatti four (their `.note` equal `output\g3d2a`'s byte for byte; Dm/4's
+`.lines` for its new RH grip at bar 59) and two sinfonia `_compose_stderr.txt` (`CS_sinfonia_recorder_trio_C`,
+`SQ_sinfonia_Am`: speculative-walk log lines only, the known class). No other genre moved.
+
+**Full gate** (`runtests.cmd`'s five roots, 12 parallel pytest processes under the machine lock; `output\g3d2a_gate`):
+**14,841 passed, 4 failed, all known and none this change's** -- `law_metric_class_test` (fails on HEAD, B9 table),
+`tools/blas_caps_test.py` x2 (B9 table), `lawcheck_test::check_m006_holds_across_the_project` (master's own
+`arioso_accompaniment.py` pair, recorded at the rebase). Lawcheck `--new-only` (8 files): clean. M008: `grip_plan`
+78, `domain_grip_plan` 69, `surface_grip_target` 25, `surface_grip_candidates` 59, `surface_grip` 36,
+`surface_grip_context` 52.
+
+**Tests** (E009): `tests/surface_grip_test.py` (the D2 section restated: a sparse role maps each band quantile; u
+outside [0, 1) refused; a target is always legal; the root row's target struck at each legal quantile, the 5/3 A C E
+included; a third-role bass targets its 6/3; the pass keeps the candidate set and every other cost; the chain keeps
+a third under k_third and draws afresh over it; MUST-REJECT a kept 5/3 over a root at 48-54 and a kept open fifth
+over a root below 48; the chain breaks across an unplanned LH note), `tests/grip_plan_test.py` (+4: a stay-0.99 row
+capped at 3 never passes it, still grips, counts its caps, and leaves the RH plan identical; the index draw equals
+`choice(rows)`).
+
+**Bob** (blind, Dm/4 = piece A, C/1 = piece B; `tools/bob_sheet.py`): **NO BLOCKER on either.** Dm/4's "chordal
+hammering" (57-60) is not named: bars 52-58 carry no grip tone now. Attribution (`bob_bars.py`: each named bar's rows
+before / after): every FLAW is on line notes this step did not move (C/1: RH octaves with the bass 10-12, 31, 41-42;
+bare downbeats 18-20 -- the downbeats are line notes, only beat-3 grip tones changed there; stuck treble 9-12,
+22-26; tritone leaps; Dm/4: outer octaves 54, 19-20, 40-41, 52-53, 59; thin 40-43; threadbare material; the A7 -> F
+turns; thin final cadence; bar 61's octave is an unchanged RH grip), **except Dm/4 bar 59's low RH grip B-flat 3** --
+the RH grip the prediction named (struck now that the LH grip no longer blocks it), the kind G3d already struck at
+32 and 60: a FLAW, one bar, logged.
+
+**Delivered:** `d:\downloads\serenda\scarlatti_g3d2a\` (the four: `.mid`, `.human.mid`, `.pdf`, `.note`, `.lines`,
+`.trace`, `.formation`, `README.txt`).
+
+**OUTSTANDING:** empty. Next: C3 (G3d.2p), its S10.2p prediction into S4 first.

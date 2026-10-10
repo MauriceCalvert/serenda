@@ -29,7 +29,11 @@ the lines (no line pitch can move).
 - `surface_grip_candidates.py` — the candidates at one onset (RH third/sixth/octave/fifth below its line, LH
   octave/third/fifth/sixth and the close triads above its bass), each at its window-mode pitch, dropped by reason
   (class, member, warrant, reach, unmeasured), priced in nats by the mined tables (`common.grip_classes`); the left
-  hand's planned TARGET shape (the plan's uniform through P(shape | band), ruling D2) costs 0.
+  hand's TARGET is marked afterwards by `surface_grip_target.py`.
+- `surface_grip_target.py` — the left hand's TARGET shapes over a span's candidates (G3d.2a; ruling D2 restated):
+  the plan's uniform through P(shape | bass role, band) over the onset's legal shapes (the band row in a sparse cell),
+  or the previous target's class kept by the gated class chain (k_c, the 5% floor); the target costs 0, every other
+  cost and the candidate set unchanged.
 - `surface_grip_cost.py` — what one choice does against the other hand: the hard verdicts (a key in both hands, an
   unresolved struck 2nd, pending to the next planned onset) and the warning units it adds (crossing, exposed 2nd,
   cross relation), read through the checker's own per-vertical functions (`checker.piece_checker_sonority`: the

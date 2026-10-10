@@ -238,7 +238,7 @@ and one target uniform per left-hand grip onset, salt 937) and chooses WHICH PIT
 exact joint search over both hands per span (`surface_grip_search`): hard only on checker ERROR kinds and
 playability (the hand's reach, a key in both hands, an unwarranted chromatic, an unresolved struck 2nd), ranked
 lexicographically by the warnings a grip adds, then the planned onsets left unstruck, then the measured style in
-nats, in which the left hand's planned target shape (its uniform through P(shape | band)) costs 0; "none" is always a legal, priced state (no fallback, no greedy completion). `beat_bass` never sees a grip, so
+nats, in which the left hand's planned target shape costs 0 (G3d.2a, `surface_grip_target`: its uniform through P(shape | bass role, band) over the onset's legal shapes, the band row in a role cell under 10 grips, or the previous target's class kept by the gated class chain; every cost stays -log P(shape | band)); "none" is always a legal, priced state (no fallback, no greedy completion). `beat_bass` never sees a grip, so
 the lead and the bass are the accompaniment's, byte for byte. Its contract, `surface_contract.assert_grips`, runs
 on the emitted notes; its trace is `L1 Grips` (planner) and `L2g` (per span, each "none" with its reason).
 `scarlatti` is the only genre with a `surface:` block; it declares `grip: lockstep` since G3d's audible step (B9) passed (2026-10-09, G3d build log B9-close).

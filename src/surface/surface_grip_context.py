@@ -27,13 +27,14 @@ from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 class Planned:
     """One planned grip onset: its part (voice), whether it is the upper hand, its line note's index in that part's
     line, the span-relative bar, the right hand's passage class ("" for the left hand) and the left hand's planned
-    target uniform (`GripPlan.lower_u`; None for the right hand)."""
+    target and keep uniforms (`GripPlan.lower_u`, `lower_keep`; None for the right hand)."""
     voice: int
     upper: bool
     idx: int
     bar: int
     cls: str
     u: float | None = None
+    keep: float | None = None
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,8 @@ def _planned_hand(*, voice: int, upper: bool, plan: FigurePlan, span, frame: Sur
                 f"there is {line[idx] if idx is not None else None}: the plan and the line disagree -- fix the "
                 f"deployment or the plan, never move the grip")
             out.append(Planned(voice=voice, upper=upper, idx=idx, bar=i, cls=grips.upper_class[b] if upper else "",
-                               u=None if upper else grips.lower_u[b][j]))
+                               u=None if upper else grips.lower_u[b][j],
+                               keep=None if upper else grips.lower_keep[b][j]))
     return out
 
 

@@ -621,7 +621,12 @@ Per hand, on its own `random.Random(seed + salt)`:
 5. **RH class.** At each RH passage's first bar, draw third / sixth / octave from the row's class counts; it holds
    through the passage. The LH has no plan-level class: its shape follows the bass's register at the surface.
 6. **LH targets** (*ruling D2*): one uniform u in [0, 1) per planned LH grip onset, in bar and index order, on its own
-   stream (salt 937, so the walks are untouched); the surface maps it to the onset's target shape (S6.6).
+   stream (salt 937, so the walks are untouched); the surface maps it to the onset's target shape (S6.6; G3d.2a:
+   through P(shape | bass role, band) over the legal shapes).
+   *G3d.2a, step 2's cap:* the row is drawn as an index (`choice(range(n))`, the same draw), and a LEFT-hand passage
+   is capped at the row's `rows_longest` (ruling G-1): the uniform is drawn as before, a capped bar is plain, so the
+   stream is unchanged until a cap fires; `GripHabit.longest` / `capped` traced (`L1 Grips` LH `longest 18 (capped
+   1x)`).
 6a. **G3d.2 (C1, dark; `design_g3d2.md` S2.2, S4.2):** one KEEP uniform per planned LH grip onset (salt 947,
    `planner.grip_plan_lower.keep_uniforms`; the surface's class chain, read from C2) and a RESTRIKE flag per piece bar
    (`lower_restrike`, all False until C5); `GripStyle` carries the role table `shape_by_role_band` and each class's
@@ -735,6 +740,11 @@ greedily past a budget: the state space is small (<= 5 RH x <= 8 LH choices) and
        yields to the next best by these costs, exactly as before. Consequence: consecutive LH grips' shapes are drawn
        independently given the band, so the measured class keeping (79-83%) is no longer reproduced where the targets
        are legal.
+       *Restated by G3d.2a* (`design_g3d2.md` S2.2): the target is marked after the candidates are built
+       (`surface.surface_grip_target`), drawn from P(shape | bass role, band) over the onset's LEGAL shapes
+       (`GripStyle.lower_target`; the band row when the role cell holds under 10 grips), or kept by the gated class
+       chain (the previous target's class at its chance-corrected persistence k_c, only on a shape holding >= 5% of
+       the new cell). The cost above is unchanged, so the candidate set is today's.
   Ties: candidate order (deterministic).
 - **Is a dropped grip a fallback?** No substitute is constructed: "none" is a legal state the ranking compares,
   priced by U. **Is warnings-before-unstruck a veto?** No: a warning-making grip stays in the search and wins

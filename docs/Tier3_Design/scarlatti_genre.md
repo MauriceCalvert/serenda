@@ -577,6 +577,10 @@ hold, W1-02 f; mined per bar and per row above as `rows_restrike`).
    struck (19 -> 20). LH struck 23 / 33 / 38 / 57; triads 4 / 4 / 8 / 4 = **20 of 151 (13.2%)**, Scarlatti 16.0%;
    rare shapes 1 (Dm/4 bar 30, a fifth over a root below 48); class kept 53 / 105 (50%); rows moved 2.4 / 0.9 / 2.3 /
    7.1%. `L1 Grips` LH carries `longest <n> (capped <k>x)`, Dm/4 capped once.
+   *As built (C2):* the four reproduce the prediction exactly (every `.note` and `.lines` byte-equal to the design's
+   probe): 0 errors, warnings unchanged, Dm/4's LH stops at bar 51, triads 20 of 151. Bob (Dm/4, C/1): no BLOCKER; the
+   hammering is gone; one grip-caused FLAW, Dm/4 bar 59's low RH grip B♭3 (predicted). Delivered to
+   `d:\downloads\serenda\scarlatti_g3d2a\`. *Status:* BUILT and AUDIBLE; G3d.2p next.
 4. **G4 -- repeats engraved and rendered**, if and as R7 rules (§5: after G1-G3 pass his ear, as a pair).
 
 *Order after G1 (2026-10-09):* **G3 before G2, and G3 is parked by his ruling** -- unparked the same day: he ruled

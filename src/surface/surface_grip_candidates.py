@@ -15,11 +15,10 @@ close triads 5/3, 6/3, 6/4, every tone a chord member. Each tone sounds at its s
 - `unmeasured`: the corpus never wrote that class in that context (probability 0: no ranking can price it).
 
 The survivors carry their STYLE in nats (S6.6 S): right hand -log P(interval | line role) - log P(class relation to the
-passage class); left hand -log P(shape | band(bass)) (its class relation to the previous grip is the search's) --
-except the left hand's TARGET (ruling D2, 2026-10-09): the shape the planner's uniform `Planned.u` maps to through
-P(shape | band) (`GripStyle.target`) costs 0 and is marked `target`, so the struck shapes follow the measured mix
-instead of each band's mode; a target that is dropped here, or loses on warnings or unstruck onsets, yields to the
-next best by the costs above. A tone's degree is its chord LETTER (S3.3, `theory.chord_letters`; a passing tone its
+passage class); left hand -log P(shape | band(bass)) (its class relation to the previous grip is the search's). The
+left hand's TARGET (ruling D2, restated by G3d.2a) is marked over these survivors afterwards
+(`surface.surface_grip_target`): it costs 0, so the struck shapes follow the measured mix instead of each band's
+mode; a target that loses on warnings or unstruck onsets yields to the next best by the costs above. A tone's degree is its chord LETTER (S3.3, `theory.chord_letters`; a passing tone its
 position's letter) read in the span's stamped key, so it engraves its own letter whatever key the bar was minted in;
 an OCTAVE grip carries its line note's own degree, so it engraves the line's letter.
 """
@@ -95,11 +94,8 @@ def _rejection(*, scene: GripScene, planned: Planned, name: str, tones: tuple[in
     return next((why for hit, why in checks if hit), "")
 
 
-def _style(*, planned: Planned, name: str, style: GripStyle, line_pitch: int, slot: HarmonicSlot,
-           target: str) -> float:
-    """The candidate's style in nats; infinite where the corpus never wrote it; 0 for the left hand's target."""
-    if not planned.upper and name == target:
-        return 0.0
+def _style(*, planned: Planned, name: str, style: GripStyle, line_pitch: int, slot: HarmonicSlot) -> float:
+    """The candidate's style in nats; infinite where the corpus never wrote it."""
     if planned.upper:
         kept: float = style.upper_kept if name == planned.cls else 1 - style.upper_kept
         p: float = style.share(upper=True, row=line_role(pc=line_pitch % _PCS, slot=slot), column=name) * kept
@@ -119,18 +115,13 @@ def candidates(*, scene: GripScene, planned: Planned, style: GripStyle, stamp_ke
     pos: int | None = diatonic_pos_of_midi(midi=natural, root_pc=root_pc, scale=scale)
     assert pos is not None, f"line note natural {natural} is no degree of its minting key {key}: not a natural"
     slot: HarmonicSlot = slot_at(grid=scene.grid, onset=line.onset)
-    assert planned.upper or planned.u is not None, (
-        f"left-hand grip at line index {planned.idx} carries no target uniform: the grip plan draws one per left-hand "
-        f"grip onset (GripPlan.lower_u, ruling D2)")
-    target: str = "" if planned.upper else style.target(band=band(line.pitch), u=planned.u)
     kept: list[Candidate] = []
     dropped: Counter[str] = Counter()
     for name, steps in _UPPER if planned.upper else _LOWER:
         nats: tuple[int, ...] = tuple(diatonic_pos_to_midi(pos=pos + k, root_pc=root_pc, scale=scale) for k in steps)
         tones: tuple[int, ...] = tuple(window_pitch(natural=n, onset=line.onset, attacks=scene.attacks, grid=scene.grid)
                                        for n in nats)
-        cost: float = _style(planned=planned, name=name, style=style, line_pitch=line.pitch, slot=slot,
-                             target=target)
+        cost: float = _style(planned=planned, name=name, style=style, line_pitch=line.pitch, slot=slot)
         why: str = _rejection(scene=scene, planned=planned, name=name, tones=tones, slot=slot, style=cost)
         if why:
             dropped[why] += 1
@@ -141,6 +132,5 @@ def candidates(*, scene: GripScene, planned: Planned, style: GripStyle, stamp_ke
         # line does (both stamped in the span's key); every other tone its chord letter, a passing tone its position's.
         degrees = (line.degree,) if name == _OCTAVE else tuple(
             letter_degree(letter=member.get(t % _PCS, lt), local_key=stamp_key) for t, lt in zip(tones, letters))
-        kept.append(Candidate(name=name, tones=tones, naturals=nats, degrees=degrees, style=cost,
-                              target=not planned.upper and name == target))
+        kept.append(Candidate(name=name, tones=tones, naturals=nats, degrees=degrees, style=cost))
     return tuple(kept), dropped

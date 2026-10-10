@@ -9,7 +9,10 @@ without grips):
 2. CHAIN: the piece's body bars whose cell's eligible-onset signature was ever chorded (a non-empty `subsets` entry),
    walked in order -- the miner's chain, one definition (`analysis.keyboard_grips_chain`). The walk starts plain; a
    chain bar grips with P(stay) after a grip bar and P(enter) after a plain one; a bar off the chain is skipped and
-   the state carries across it. CONDITIONED on at least one grip onset (ruling D1, 2026-10-09: the rows are
+   the state carries across it. A left-hand PASSAGE is CAPPED at the drawn row's own longest measured passage
+   (G3d.2a, ruling G-1: the left hand only; `lower.rows_longest`): the stay / enter uniform is drawn as before and a
+   capped bar is plain, so the stream is unchanged until a cap fires (counted, traced). CONDITIONED on at least one
+   grip onset (ruling D1, 2026-10-09: the rows are
    chord-using sonatas, R3, so a piece of this genre uses chords): a walk that grips nowhere is redrawn, the row kept,
    on the next derived stream (deterministic in the seed), at most `_REDRAWS` times -- an assert, never a fallback or
    a forced entry. The redraw count is traced.
@@ -60,13 +63,14 @@ def _weighted(rng: random.Random, options: tuple[tuple[object, int], ...]) -> ob
 
 
 def _walk(*, rng: random.Random, row: GripRow, hand: HandGrips, cells: tuple[tuple[Fraction, ...], ...],
-          bars: list[int], table: MetreGrips, restate: tuple[str, ...] | None,
-          ) -> tuple[list[tuple[int, ...]], list[str], list[int]]:
-    """One hand's gripped indices and (upper) class per piece bar, and its chain bars (module docstring 2-5)."""
+          bars: list[int], table: MetreGrips, restate: tuple[str, ...] | None, longest: int | None,
+          ) -> tuple[list[tuple[int, ...]], list[str], list[int], int]:
+    """One hand's gripped indices and (upper) class per piece bar, its chain bars, and how many times the passage cap
+    (*longest* chain bars; None: no cap) turned a drawn grip bar plain (module docstring 2-5)."""
     out: list[tuple[int, ...]] = [()] * len(cells)
     classes: list[str] = [""] * len(cells)
     chain: list[int] = []
-    state, current = False, ""
+    state, current, run, capped = False, "", 0, 0
     for b in bars:
         sig: tuple[Fraction, ...] = cell_signature(cells[b], grid=table.grid, shortest=table.shortest)
         assert not sig or sig in hand.subsets, f"bar {b}: signature {sig} has no subsets entry (the loader's coverage)"
@@ -76,31 +80,38 @@ def _walk(*, rng: random.Random, row: GripRow, hand: HandGrips, cells: tuple[tup
         if restate is not None and restate[b] == FIGURE_RESTATE and b and out[b - 1] and rng.random() < table.restate.p:
             out[b] = out[b - 1]
         elif rng.random() < (row.stay.p if state else row.enter.p):
-            legal: tuple[int, ...] = eligible_indices(cells[b], grid=table.grid, shortest=table.shortest)
-            out[b] = tuple(legal[p] for p in _weighted(rng, hand.subsets[sig]))
+            if longest is not None and run >= longest:
+                capped += 1
+            else:
+                legal: tuple[int, ...] = eligible_indices(cells[b], grid=table.grid, shortest=table.shortest)
+                out[b] = tuple(legal[p] for p in _weighted(rng, hand.subsets[sig]))
         if out[b] and restate is not None:
             current = current if state else _weighted(rng, tuple(zip(_CLASSES, row.classes)))
             classes[b] = current
         state = bool(out[b])
-    return out, classes, chain
+        run = run + 1 if state else 0
+    return out, classes, chain, capped
 
 
 def _gripping_walk(*, rng: random.Random, seed: int, salt: int, row: GripRow, hand: HandGrips,
                    cells: tuple[tuple[Fraction, ...], ...], bars: list[int], table: MetreGrips,
-                   restate: tuple[str, ...] | None) -> tuple[list[tuple[int, ...]], list[str], list[int], int]:
+                   restate: tuple[str, ...] | None, longest: int | None,
+                   ) -> tuple[list[tuple[int, ...]], list[str], list[int], int, int]:
     """`_walk` conditioned on at least one grip onset (step 2): redrawn, the row kept, on the derived stream of each
-    redraw until it grips; also returns the redraw count."""
-    gripped, classes, chain = _walk(rng=rng, row=row, hand=hand, cells=cells, bars=bars, table=table, restate=restate)
+    redraw until it grips; also returns the redraw count and the kept walk's cap count."""
+    gripped, classes, chain, capped = _walk(rng=rng, row=row, hand=hand, cells=cells, bars=bars, table=table,
+                                            restate=restate, longest=longest)
     redraws: int = 0
     while not any(gripped) and redraws < _REDRAWS:
         redraws += 1
-        gripped, classes, chain = _walk(rng=random.Random(f"grip-redraw:{seed}:{salt}:{redraws}"), row=row, hand=hand,
-                                        cells=cells, bars=bars, table=table, restate=restate)
+        gripped, classes, chain, capped = _walk(rng=random.Random(f"grip-redraw:{seed}:{salt}:{redraws}"), row=row,
+                                                hand=hand, cells=cells, bars=bars, table=table, restate=restate,
+                                                longest=longest)
     assert any(gripped), (
         f"grip plan (salt {salt}, seed {seed}): the drawn row (stay {row.stay.p:.2f}, enter {row.enter.p:.2f}) gripped "
         f"nowhere on {len(chain)} chain bars in {_REDRAWS + 1} walks -- a piece of this genre uses chords (ruling "
         f"D1); a chain that short or a row that sparse is a planner/table fault, never forced")
-    return gripped, classes, chain, redraws
+    return gripped, classes, chain, redraws, capped
 
 
 def _rate(row: GripRow) -> float:
@@ -114,9 +125,11 @@ def _passages(gripped: list[tuple[int, ...]], bars: list[int]) -> int:
     return sum(1 for i, g in enumerate(on) if g and (i == 0 or not on[i - 1]))
 
 
-def _habit(*, row: GripRow, gripped: list[tuple[int, ...]], chain_bars: list[int], redraws: int) -> GripHabit:
+def _habit(*, row: GripRow, gripped: list[tuple[int, ...]], chain_bars: list[int], redraws: int, longest: int | None,
+           capped: int) -> GripHabit:
     return GripHabit(stay=row.stay.p, enter=row.enter.p, rate=_rate(row), chain_bars=len(chain_bars),
-                     onsets=sum(len(g) for g in gripped), passages=_passages(gripped, chain_bars), redraws=redraws)
+                     onsets=sum(len(g) for g in gripped), passages=_passages(gripped, chain_bars), redraws=redraws,
+                     longest=longest, capped=capped)
 
 
 def draw_grip_plan(*, table: MetreGrips, texture: LowerTexture, plan: FigurePlan, bars: frozenset[int],
@@ -129,11 +142,14 @@ def draw_grip_plan(*, table: MetreGrips, texture: LowerTexture, plan: FigurePlan
     for hand, cells, salt, roles in ((table.upper, plan.cells, _UPPER_SALT, plan.roles),
                                      (table.lower, plan.lower_cells, _LOWER_SALT, None)):
         rng: random.Random = random.Random(seed + salt)
-        row: GripRow = rng.choice(hand.rows)
-        gripped, classes, chain, redraws = _gripping_walk(rng=rng, seed=seed, salt=salt, row=row, hand=hand,
-                                                          cells=cells, bars=order, table=table, restate=roles)
+        i: int = rng.choice(range(len(hand.rows)))      # the same draw as choice(rows) on the same stream
+        longest: int | None = None if roles is not None else texture.rows_longest[i]
+        gripped, classes, chain, redraws, capped = _gripping_walk(
+            rng=rng, seed=seed, salt=salt, row=hand.rows[i], hand=hand, cells=cells, bars=order, table=table,
+            restate=roles, longest=longest)
         drawn.append((gripped, classes))
-        habits.append(_habit(row=row, gripped=gripped, chain_bars=chain, redraws=redraws))
+        habits.append(_habit(row=hand.rows[i], gripped=gripped, chain_bars=chain, redraws=redraws, longest=longest,
+                             capped=capped))
     targets: random.Random = random.Random(seed + _TARGET_SALT)
     lower_u = tuple(tuple(targets.random() for _k in g) for g in drawn[1][0])
     return GripPlan(upper=tuple(drawn[0][0]), lower=tuple(drawn[1][0]), upper_class=tuple(drawn[0][1]),
@@ -154,8 +170,9 @@ def _style(table: MetreGrips, texture: LowerTexture) -> GripStyle:
 
 
 def _hand_line(name: str, habit: GripHabit) -> str:
+    cap: str = "" if habit.longest is None else f", longest {habit.longest} (capped {habit.capped}x)"
     return (f"{name} row (stay {habit.stay:.2f}, enter {habit.enter:.2f}, share {habit.rate:.2f}) -> {habit.onsets} "
-            f"grip onsets in {habit.passages} passages over {habit.chain_bars} chain bars, {habit.redraws} redraws")
+            f"grip onsets in {habit.passages} passages over {habit.chain_bars} chain bars, {habit.redraws} redraws{cap}")
 
 
 def trace_grip_plan(*, tracer: Tracer, plan: FigurePlan | None) -> None:
