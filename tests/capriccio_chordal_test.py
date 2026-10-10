@@ -463,12 +463,21 @@ def check_the_walker_and_the_top_falling_together_in_sevenths_costs_in_the_arios
 def check_the_tops_line_costs_a_unit_a_third_from_its_arch_in_the_arioso() -> None:
     """S6dd: Bob's "the top line circles around C5" -- the arch was planned and read only as the last tie-break."""
     r = replace(_req(), vary_from=Fraction(0))                       # the arch flat at C5 (72)
-    costs = [astray(r, k=0, step=Step(heads=(h, 64, 55))) for h in (72, 69, 76, 81, 60)]
+    costs = [astray(r, k=0, step=Step(heads=(h, 64, 55)), prev=None) for h in (72, 69, 76, 81, 60)]
     assert costs == [0, 0, 1, 2, 3], "free within a third; one unit a major third beyond"
-    assert astray(r, k=0, step=Step(heads=(81, 64, 55), held=frozenset({0}))) == 0, "a suspension's head: its quota's"
-    assert astray(replace(r, vary_from=None), k=0, step=Step(heads=(81, 64, 55))) == 0, "outside the arioso: free"
+    held = Step(heads=(81, 64, 55), held=frozenset({0}))
+    assert astray(r, k=0, step=held, prev=None) == 0, "a suspension's head: its quota's"
+    assert astray(replace(r, vary_from=None), k=0, step=Step(heads=(81, 64, 55)), prev=None) == 0, "outside: free"
     running = replace(_req(cells=(_RUN, _RUN)), vary_from=Fraction(0))   # up a third, down a fourth, down a second
-    assert astray(running, k=0, step=Step(heads=(69, 64, 55))) == 0, "A4 C5 G4 F4: the line's mean, 68, near C5"
+    assert astray(running, k=0, step=Step(heads=(69, 64, 55)), prev=None) == 0, "A4 C5 G4 F4: the line's mean, 68, near C5"
+
+
+def check_a_leap_toward_the_arch_pays_what_it_saves_in_the_arioso() -> None:
+    """S6dd.3, Bob's BLOCKER on C/1000 b14: C#5 leapt a seventh to B5 to reach the arch; one unit a third leapt."""
+    r = replace(_req(), vary_from=Fraction(0), arch=((0.0, 81.0), (1.0, 81.0)))       # the arch at A5
+    step_up = astray(r, k=0, step=Step(heads=(74, 64, 55)), prev=(72, 64, 55))          # C5 to D5: a step
+    leap_up = astray(r, k=0, step=Step(heads=(81, 64, 55)), prev=(72, 64, 55))          # C5 to A5: a sixth
+    assert (step_up, leap_up) == (1, 2), "the step stays a third off the arch; the leap to it pays two thirds"
 
 
 def check_after_a_fast_section_the_arch_spans_the_arioso_alone() -> None:

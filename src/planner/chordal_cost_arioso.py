@@ -8,8 +8,10 @@ cost, never a veto (CLAUDE.md: a rule a listener named). Split out of `planner.c
 - `parallel_seconds`: the walker and the top moving TOGETHER the same way from a second or seventh into another. Each
   line is admitted alone against the chord, and their interval to each other was never read (Bob's BLOCKER on C/1000
   b11, A4/B3 to G4/A3: the quarter appoggiatura's fall beside the accompaniment's step down; S6s.9's mechanism, S6v);
-- `astray`: the top's line at a strike (its notes' mean) lying a third or more from its ARCH home, one unit a third (Bob's "the top line
-  circles around C5", Gm/1005 and C/1000: the arch was planned and read only as the last tie-break; toccata.md S6dd).
+- `astray`: the top's line at a strike (its notes' mean) lying a third or more from its ARCH home, one unit a third
+  (Bob's "the top line circles around C5", Gm/1005 and C/1000: the arch was planned and read only as the last
+  tie-break; toccata.md S6dd), and the top's LEAP to its head, one unit a third, so the arch is followed by step
+  and never bought with a leap (C/1000 b14's C#5 to B5, Bob's BLOCKER; S6dd.3).
 """
 from __future__ import annotations
 
@@ -35,15 +37,17 @@ def returns(r: ChordalRequest, *, k: int, step: Step, before: Step | None) -> in
                                                  r.strikes[k - 1].onset) else 0
 
 
-def astray(r: ChordalRequest, *, k: int, step: Step) -> int:
+def astray(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | None) -> int:
     """One unit for each third (`_THIRD`) between the top's line at strike *k* -- its notes' mean, the head where it
     strikes one note -- and its arch home. The line, not the head: Dm/1002 b14's drawn bass cell ran a head on the arch
     an octave down, and the next head resolved there (S6dd). A held head is a suspension's, priced by its quota, never
-    here (module docstring)."""
+    here. Plus one unit a third the head leaps from the top's last note *prev*: what a leap toward the arch saves,
+    it pays (module docstring)."""
     if not _arioso(r, k) or TOP in step.held:
         return 0
+    leap: int = 0 if prev is None else abs(step.heads[TOP] - prev[TOP]) // _THIRD
     pitches = [m for _o, _d, m in r.top_line(k=k, head=step.heads[TOP])[0]] or [step.heads[TOP]]
-    return int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=TOP)) // _THIRD)
+    return leap + int(abs(sum(pitches) / len(pitches) - r.home(k=k, i=TOP)) // _THIRD)
 
 
 def parallel_seconds(r: ChordalRequest, *, k: int, step: Step) -> int:

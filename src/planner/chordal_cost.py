@@ -154,4 +154,4 @@ def head_cost(r: ChordalRequest, *, k: int, step: Step, prev: tuple[int, ...] | 
             + _doubling(r, k=k, step=step) + _tritone_held(r, k=k, step=step)
             + _outer_parallels(r, k=k, step=step) + _joins(r, k=k, step=step, prev=prev)
             + _hollow(slot_key=slot.local_key, sounding=sounding) + returns(r, k=k, step=step, before=before)
-            + parallel_seconds(r, k=k, step=step) + astray(r, k=k, step=step))
+            + parallel_seconds(r, k=k, step=step) + astray(r, k=k, step=step, prev=prev))

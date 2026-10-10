@@ -5552,6 +5552,46 @@ On Dm/1002 the top's block spread did not move (2.0 before and after), although 
 - Tests: `capriccio_chordal_test` covers the cost (free within a third, one unit a third beyond, a held head free,
   outside the arioso free, a line's mean) and the arch re-anchored over the arioso.
 
+### 6dd.3 A leap bought the arch: Bob's BLOCKER on C/1000, root-caused
+
+**The read:** Bob, blind, on the other two seeds on master `1981a6877`.
+- **C/1000:** a BLOCKER at b13-14. *"Track 0 leaps a seventh from C-sharp 5 to B5 and then hits C-natural 6 ... the
+  leading note is contradicted."* Also a near-BLOCKER at b7-8, where the top drops a major seventh, A5 to B-flat 4.
+- **Dm/1002:** no BLOCKER. Its top's one fault is a 14th, A3 to G5, at b15.
+
+**Both C leaps are S6dd's.** On master `134033d0c`, b14 stepped C#5 to B4 and b8 fell a fifth, A5 to D5.
+- **The cause:** `astray` priced the distance from the arch at one unit a third, but a LEAP cost one unit whatever
+  its size (`head_cost`'s `moves`).
+- So the search bought the arch with a leap. b14's run an octave up sat on the arch's apex (2 units saved for 1
+  paid), and b8's head fell a seventh to the arch's low start.
+- **The fix:** inside the arioso, `astray` adds one unit for each third the top's head leaps from its last note. A
+  leap toward the arch pays what it saves, so the arch is followed by step.
+
+**Composed** (`output\s6dd3\after`, the four seeds at once):
+
+| seed | block spread | mean move bar to bar | top leaps of a 7th or more (master `134033d0c` / now) |
+|---|---|---|---|
+| C/1000 | 6.4 | 3.03 | 1 / 1 |
+| Dm/1002 | **5.4** | 3.10 | 2 / 2 |
+| D/1010 | 10.5 | 2.21 | 3 / 1 |
+| Gm/1005 | 6.3 | 2.18 | 0 / 0 |
+
+- **All four seeds are now in Bach's block band** (5.4-11.9), and their moves bar to bar are in his band too
+  (1.8-3.2). Dm/1002 enters it: its zigzag was partly the arch bought by leaps.
+- **C's b8 and b14 are back to their master notes.** Dm's b15 is a ninth, A3 to B4.
+- Errors 0, and no half bars held on any seed.
+- **Q1 not re-taken:** the change is inside `astray`, which reads only from `vary_from`, and S6dd.2's screen showed
+  that no Q1 set carries an arioso.
+- **Bob, blind, again:**
+  - **C/1000:** *"nothing in it is a BLOCKER"*. The top is not named. Of b4-8 he says *"the line has a real arch"*, and
+    calls it *"the best-shaped thing in the piece"*. His first fault is harmonic: V7 to IV twice (b9, b19).
+  - **Gm/1005:** the capriccio draws no BLOCKER, and the top is not named among its faults: *"slow tune on top ...
+    closes cleanly in G minor at bar 34"*. His three BLOCKERs are the fugue's already-read b46, b67 and b68, in the
+    fugue lane.
+  - So Bob's static-top FLAW is gone on both seeds he named it on.
+- Tests: `capriccio_chordal_test` adds a must-price fixture: C5 to A5 onto the arch costs more than C5 to D5 stepping
+  toward it.
+
 ## 7. Operator rulings (2026-10-06: *"yes to all three"*)
 
 1. **Instrument: harpsichord**, as BWV 910-916 are. Organ toccatas later (T4).
