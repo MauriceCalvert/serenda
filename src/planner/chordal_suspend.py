@@ -3,13 +3,15 @@ split out of `planner.chordal_heads` at the M008 gate; the rules are stated ther
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
 from fractions import Fraction
 from itertools import product
 
 from common.domain import HarmonicSlot
 from planner.chordal_clear import head_clear, inner_order
 from planner.chordal_figure import dissonant, leans
-from planner.chordal_heads import TOP, ChordalRequest, Step, options
+from planner.chordal_heads import TOP, ChordalRequest, Step
+from planner.chordal_options import options
 from planner.chordal_keys import strike_holds, struck_held
 from planner.chordal_lands import lands, last_note, strike_clean, walkers
 from theory.grid_harmony import natural_scale_pcs
@@ -116,23 +118,34 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
 def _head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...], keys: bool,
                fixed: tuple[int, int] | None, joint: bool) -> list[Step]:
     """`head_sets`, built."""
+    return [step for walker in walkers(r, k) for step in _sets(r, k=k, walker=walker, held_from=held_from, keys=keys,
+                                                                fixed=fixed, joint=joint)]
+
+
+def walkers_playing(r: ChordalRequest, *, k: int, fixed: tuple[int, int]) -> frozenset[int | None]:
+    """The walkers under which strike *k*, alone (no context, nothing owed onward), has a playable set with part
+    *fixed[0]* on head *fixed[1]* -- each read to its FIRST playable set (`chordal_lands.completes` asks only whether
+    one exists: building them all took a capriccio_work arioso past 180 s)."""
+    return frozenset(w for w in walkers(r, k)
+                     if next(_sets(r, k=k, walker=w, held_from=(), keys=True, fixed=fixed, joint=False), None) is not None)
+
+
+def _sets(r: ChordalRequest, *, k: int, walker: int | None, held_from: tuple[tuple[int, Fraction], ...], keys: bool,
+          fixed: tuple[int, int] | None, joint: bool) -> Iterator[Step]:
+    """Strike *k*'s playable sets with *walker* walking, lazily (`head_sets`)."""
     bass: int = r.strikes[k].bass
-    out: list[Step] = []
-    for walker in walkers(r, k):
-        per = _per_part(r, k=k, walker=walker, held_from=held_from)
-        if fixed is not None:
-            per[fixed[0]] = [(fixed[1], None)]
-        for combo in product(*per):
-            pitches: tuple[int, ...] = tuple(p for p, _res in combo)
-            if len(set(pitches)) != len(pitches) or bass in pitches or not inner_order(r, k=k, heads=pitches,
-                                                                                         walker=walker):
-                continue
-            step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
-                        resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
-                        walker=walker)
-            if _playable(r, k=k, step=step, keys=keys, joint=joint):
-                out.append(step)
-    return out
+    per = _per_part(r, k=k, walker=walker, held_from=held_from)
+    if fixed is not None:
+        per[fixed[0]] = [(fixed[1], None)]
+    for combo in product(*per):
+        pitches: tuple[int, ...] = tuple(p for p, _res in combo)
+        if len(set(pitches)) != len(pitches) or bass in pitches or not inner_order(r, k=k, heads=pitches,
+                                                                                     walker=walker):
+            continue
+        step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
+                    resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None), walker=walker)
+        if _playable(r, k=k, step=step, keys=keys, joint=joint):
+            yield step
 
 
 def _playable(r: ChordalRequest, *, k: int, step: Step, keys: bool, joint: bool) -> bool:

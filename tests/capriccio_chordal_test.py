@@ -17,7 +17,8 @@ from planner.chordal_clear import head_clear, inner_order
 from planner.chordal_cost_arioso import astray, parallel_seconds, resolves_under, returns as _returns, tendency
 from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, leans, line_notes, playable_top, resolvable, unresolved
-from planner.chordal_heads import ChordalRequest, Step, options
+from planner.chordal_heads import ChordalRequest, Step
+from planner.chordal_options import options
 from planner.chordal_lines import part_line
 from planner.chordal_search import _holds, plan_chordal
 from planner.chordal_strikes import plan_strikes

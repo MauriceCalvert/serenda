@@ -21,7 +21,7 @@ def struck_held(r: ChordalRequest, *, k: int, step: Step) -> int:
     """The attacks after strike *k* on a key another part is sounding at that moment: the bass line and every upper
     part's notes from the strike, all one player's."""
     s = r.strikes[k]
-    parts: list[Notes] = [[(o, d, m) for o, d, m in r.bass_notes if s.onset <= o < s.onset + s.duration]]
+    parts: list[Notes] = [_bass(r, k=k, attacking=True)]
     parts += [strike_notes(r, k=k, i=i, step=step) for i in range(len(step.heads))]
     return sum(1 for a, line in enumerate(parts) for o, _d, m in line if o > s.onset
                and any(on <= o < on + d and p == m for b, other in enumerate(parts) if b != a for on, d, p in other))
@@ -32,8 +32,21 @@ def strike_holds(r: ChordalRequest, *, k: int, step: Step) -> bool:
     not only the struck chord: the 24-seed measurement (plan_execute.md S7.2) found ten bodies dead where every set held
     as struck and the top's line then moved out of the hand holding it with an inner part."""
     s = r.strikes[k]
-    parts: list[Notes] = [[(o, d, m) for o, d, m in r.bass_notes if o < s.onset + s.duration and s.onset < o + d]]
+    parts: list[Notes] = [_bass(r, k=k, attacking=False)]
     parts += [strike_notes(r, k=k, i=i, step=step) for i in range(len(step.heads))]
     onsets = sorted({max(o, s.onset) for line in parts for o, _d, _m in line})
     return all(body_can_hold(tuple(sorted(m for line in parts for o, d, m in line if o <= t < o + d)), r.body.reach)
                for t in onsets)
+
+
+def _bass(r: ChordalRequest, *, k: int, attacking: bool) -> Notes:
+    """The bass's notes ATTACKING inside strike *k* (*attacking*), or SOUNDING in it -- memoised on the request: both
+    readers filtered the whole bass line at every strike they read (a capriccio_work profile: 29 million Ticks
+    additions, half its time)."""
+    key: tuple[int, bool] = (k, attacking)
+    if key not in r.bass_spans:
+        s = r.strikes[k]
+        end = s.onset + s.duration
+        r.bass_spans[key] = [(o, d, m) for o, d, m in r.bass_notes
+                             if (s.onset <= o < end if attacking else o < end and s.onset < o + d)]
+    return r.bass_spans[key]

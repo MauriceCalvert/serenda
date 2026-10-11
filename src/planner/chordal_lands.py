@@ -16,7 +16,8 @@ from checker.piece_checker_sonority import struck_second
 from checker.piece_checker_struck_second import unresolved_struck_second
 from planner.chordal_clear import head_clear
 from planner.chordal_figure import Notes, dissonant
-from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
+from planner.chordal_heads import INNER, TOP, ChordalRequest, Step
+from planner.chordal_options import options
 from realizer.support_cost import as_notes
 from planner.idea_plan import INNER_CARRIES
 
@@ -73,10 +74,10 @@ def completes(r: ChordalRequest, *, k: int, i: int, head: int) -> frozenset[int 
     with no context and nothing owed onward: the other parts' heads, one key each, the held-key rule, the hands over
     every onset, no 2nd left unresolved inside it), memoised. The joint fact is the executor's, on the set it takes:
     read here, it multiplied through every strike (capriccio_work Dm/1003 past 180 s in this recursion)."""
-    from planner.chordal_suspend import head_sets  # function-level: head_sets reads `lands`
+    from planner.chordal_suspend import walkers_playing  # function-level: head_sets reads `lands`
     key: tuple[int, int, int] = (k, i, head)
     if key not in r.fits:
-        r.fits[key] = frozenset(s.walker for s in head_sets(r, k=k, held_from=(), fixed=(i, head), joint=False))
+        r.fits[key] = walkers_playing(r, k=k, fixed=(i, head))
     return r.fits[key]
 
 

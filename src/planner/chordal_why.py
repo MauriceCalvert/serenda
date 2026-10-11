@@ -2,7 +2,7 @@
 fallback, on the request before any hold.
 
 For the top, its candidate heads filter by filter (the chord tones near its home, the line in range, no wrong note, a
-last note that can resolve: `planner.chordal_heads.options`); then the head sets, and those the held-key rule keeps
+last note that can resolve: `planner.chordal_options.options`); then the head sets, and those the held-key rule keeps
 (S6l.14). Since the executor (plan_execute.md S7.2) a half bar holds only where no set plays its cell alone.
 """
 from __future__ import annotations

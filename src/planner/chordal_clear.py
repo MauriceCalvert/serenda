@@ -55,8 +55,11 @@ def head_clear(r: ChordalRequest, *, k: int, head: int) -> bool:
 
 
 def _bass_at(r: ChordalRequest, t: Fraction) -> int | None:
-    """The bass's pitch sounding at *t*, if any."""
-    return next((b for bo, bd, b in r.bass_notes if bo <= t < bo + bd), None)
+    """The bass's pitch sounding at *t*, if any -- memoised on the request (the landing fact reads every top line at
+    every strike: a capriccio_work profile spent 65 s of 170 scanning the bass line here)."""
+    if t not in r.bass_memo:
+        r.bass_memo[t] = next((b for bo, bd, b in r.bass_notes if bo <= t < bo + bd), None)
+    return r.bass_memo[t]
 
 
 def resolves_over_bass(r: ChordalRequest, *, k: int, notes: Notes) -> bool:

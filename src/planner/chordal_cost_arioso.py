@@ -25,7 +25,8 @@ from __future__ import annotations
 from planner.chordal_bass import relative
 from planner.chordal_figure import leans
 from planner.chordal_figure import dissonant
-from planner.chordal_heads import TOP, ChordalRequest, Step, options
+from planner.chordal_heads import TOP, ChordalRequest, Step
+from planner.chordal_options import options
 from planner.chordal_lines import strike_notes
 from planner.chordal_suspend import _resolves
 

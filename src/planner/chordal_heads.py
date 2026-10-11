@@ -24,15 +24,14 @@ from fractions import Fraction
 from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalStrike, Line
 from planner.cell_rows import Line as CellLine
-from planner.chordal_figure import Notes, line_notes, loops_alone, resolvable, unresolved
+from planner.chordal_figure import Notes, line_notes, resolvable, unresolved
 from planner.idea_plan import Role
 from playability.playability_hand_reach import ReachBody
 from realizer.sweep_contour import anchor
-from planner.chordal_clear import clear, in_body, resolves_over_bass
+from planner.chordal_clear import clear, in_body
 
 _PITCH_CLASSES: int = 12
 NEAR: int = 12                                  # a head lies within an octave of its part's home
-_RESOLVE_REACH: int = 4                         # ... or within a third of the dissonance it resolves (`options`)
 TOP: int = 0                                    # the top part's index in `ChordalRequest.parts`
 INNER: tuple[int, int] = (1, 2)                 # the two inner parts' indices: either may WALK (S6j.5, F2)
 
@@ -69,6 +68,12 @@ class ChordalRequest:
     sets: dict[tuple[object, ...], tuple['Step', ...]] = field(init=False, default_factory=dict, compare=False,
                                                             repr=False)
     steps: dict[tuple[object, ...], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
+    opts: dict[tuple[int, int, int | None], tuple[int, ...]] = field(init=False, default_factory=dict,
+                                                                   compare=False, repr=False)
+    bass_memo: dict[Fraction, int | None] = field(init=False, default_factory=dict, compare=False, repr=False)
+    bass_spans: dict[tuple[int, bool], Notes] = field(init=False, default_factory=dict, compare=False, repr=False)
+    lines: dict[tuple[str, int, int], tuple[Notes, int]] = field(init=False, default_factory=dict, compare=False,
+                                                                 repr=False)
 
     def __post_init__(self) -> None:
         assert len(self.slots) == len(self.strikes) == len(self.roles) and len(self.homes) == len(self.parts) - 1 == \
@@ -93,8 +98,14 @@ class ChordalRequest:
         return anchor(self.arch, float((onset - start) / (end - start)))
 
     def top_line(self, *, k: int, head: int) -> tuple[Notes, int]:
-        """The top's notes over strike *k* from *head*, and their price (`planner.chordal_figure`)."""
-        return line_notes(line=self.roles[k].cell.top, onset=self.strikes[k].onset, head=head, slot=self.slots[k])
+        """The top's notes over strike *k* from *head*, and their price (`planner.chordal_figure`), memoised: the
+        landing fact and the playability readings ask for the same lines again."""
+        key: tuple[str, int, int] = ("top", k, head)
+        if key not in self.lines:
+            self.lines[key] = line_notes(line=self.roles[k].cell.top, onset=self.strikes[k].onset, head=head,
+                                         slot=self.slots[k])
+        notes, price = self.lines[key]
+        return list(notes), price
 
     def walks(self, k: int) -> bool:
         """Whether strike *k*'s cell has an inner line to WALK: an inner attack after the half bar's start."""
@@ -106,7 +117,11 @@ class ChordalRequest:
         inner = self.roles[k].cell.inner
         moving = [(o, s) for o, s in zip(inner.onsets, inner.steps) if o > 0]
         line = CellLine(tuple(o for o, _s in moving), tuple(s for _o, s in moving))
-        return line_notes(line=line, onset=self.strikes[k].onset, head=head, slot=self.slots[k])
+        key: tuple[str, int, int] = ("walk", k, head)
+        if key not in self.lines:
+            self.lines[key] = line_notes(line=line, onset=self.strikes[k].onset, head=head, slot=self.slots[k])
+        notes, price = self.lines[key]
+        return list(notes), price
 
     def walkable(self, *, k: int, i: int, head: int) -> bool:
         """Whether inner part *i* may walk from *head* at strike *k*: every note in its range, no wrong note, and a
@@ -131,28 +146,3 @@ class Step:
 
     def resolution(self, i: int) -> int | None:
         return next((m for j, m in self.resolves if j == i), None)
-
-
-def options(r: ChordalRequest, *, k: int, i: int, toward: int | None = None) -> list[int]:
-    """Part *i*'s plain heads at strike *k*: the chord tones near its home, and those within a third of *toward* (the
-    part's last note where it must RESOLVE: the resolution is law, the home a preference -- toccata_implement.md S4f.2,
-    C/1000's falling top ended on B3 and its resolution B-flat3 lay under the window); the top's whose line stays in
-    range and is no literal loop on its own (`loops_alone`), an inner part's inside its range."""
-    home: float = r.home(k=k, i=i)
-    near: set[int] = set(range(int(home) - NEAR, int(home) + NEAR + 1))
-    if toward is not None:
-        lo, hi = r.top_range if i == TOP else r.inner_ranges[i - 1]
-        near |= {p for p in range(toward - _RESOLVE_REACH, toward + _RESOLVE_REACH + 1) if lo <= p <= hi}
-    heads = sorted(p for p in near if p % _PITCH_CLASSES in r.slots[k].chord_pcs)  # lawcheck: L028 pc
-    if i != TOP:
-        return heads
-    lo, hi = r.top_range
-    lines = [(h, r.top_line(k=k, head=h)[0]) for h in heads]
-    # The body's LAST strike has no strike after it to hold the next head to a resolution (`chordal_suspend._resolves`);
-    # the approach's runner draws its own first head inside a Bach-mined window and need not take the step, so the top's
-    # line ends there on a consonance (toccata_implement.md S4x: Dm/1000 b23, E6 held over F and left by a tritone).
-    after = None if k == len(r.strikes) - 1 else r.after(k)
-    return [h for h, ns in lines if all(lo <= p <= hi for _o, _d, p in ns)
-            and not unresolved(notes=ns, head=h, slot=r.slots[k])
-            and resolvable(last=ns[-1][2], slot=r.slots[k], after=after) and resolves_over_bass(r, k=k, notes=ns)
-            and not loops_alone(ns, r.metre)]
