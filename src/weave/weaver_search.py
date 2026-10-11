@@ -151,6 +151,10 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
                                            used | {coord}):
             kinds["the next exposition step dead"] = kinds.get("the next exposition step dead", 0) + 1
             continue
+        if home is not None and home.walk is not None and not home.walk.opens(
+                prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block), heard):
+            kinds["the episode after it cannot open"] = kinds.get("the episode after it cannot open", 0) + 1
+            continue
         drift: float = 0.0 if home is None else home.drift(prefix + heard)
         passing.append((drift, len(passing), block, coord, heard))
         if drift == 0.0 or len(passing) >= _HOME_BRANCH:

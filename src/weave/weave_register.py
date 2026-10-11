@@ -81,5 +81,6 @@ def complex_from_scoring(
     home_apex = {} if scoring.formation is None else {
         i: centres[i] + p.apex_above for i, p in enumerate(scoring.formation.parts)
         if p.apex_above is not None and i in voices}
+    windows = {} if homes is None else {h.part: h.window for h in homes.homes if h.part in voices}
     return from_pair(pair=pair, compass=compass, bands=bands, centres=centres, parts=parts,
-                     veto=weave_veto(scoring), pace=paced, home_apex=home_apex)
+                     veto=weave_veto(scoring), pace=paced, home_apex=home_apex, home_windows=windows)

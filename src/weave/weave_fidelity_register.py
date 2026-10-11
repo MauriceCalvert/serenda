@@ -33,7 +33,7 @@ from common.domain_realisation_entry import EntryRealisation, LineRealisation
 from weave.weave_complex import WeaveComplex
 from weave.weave_home_median import body_outliers
 from weave.weave_line import WeaveLine, inverted
-from weave.weave_place import min_apex_excursion
+from weave.weave_apex_excursion import min_apex_excursion
 from weave.weave_register import planned_apex
 from weave.weave_register_check import apex_perforations
 from weave.weave_stretto import mirror_line

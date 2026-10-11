@@ -8,6 +8,7 @@ ended with a part's median one or two semitones under its window, which the sear
 subject after the weave.
 """
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
 from fractions import Fraction
 
 from common.domain import FormalPlan
@@ -15,6 +16,9 @@ from common.domain_part_homes import PartHomes
 from weave.weave_home_median import home_outliers
 from weave.weave_note import Placed
 from weave.weave_walk_frame import episode_window
+
+if TYPE_CHECKING:
+    from weave.weave_episode_check import EpisodeCheck
 
 _MARGIN: int = 1             # semitones the steer keeps inside each window (`HomeSteer.drift`)
 
@@ -25,19 +29,20 @@ class HomeSteer:
     homes: PartHomes
     end: Fraction
     exempt: tuple[tuple[Fraction, Fraction], ...]
+    walk: "EpisodeCheck | None" = None        # the walking episodes' openings (`weave_episode_check`)
 
     def drift(self, placed: list[Placed]) -> float:
         """How far, in semitones summed over the drawn parts, *placed*'s running medians lie outside their windows
         narrowed by `_MARGIN` each side: the rest pass's clips and the demud's lifts after the assembly move a
         time-weighted median by a semitone (Am/1015, steered to its window's edge, ended one under it)."""
+        if not self.homes.homes:
+            return 0.0
         narrowed = PartHomes(homes=tuple(replace(h, half_width=max(h.half_width - _MARGIN, 0)) for h in self.homes.homes))
         out = home_outliers(notes=placed, homes=narrowed, end=self.end, exempt=self.exempt)
         return sum(max(lo - median, median - hi) for _part, median, (lo, hi) in out)
 
 
-def steer_for(*, plan: FormalPlan, bar: Fraction) -> HomeSteer | None:
-    """The plan's steer, None where it draws no homes."""
-    if not plan.part_homes.homes:
-        return None
+def steer_for(*, plan: FormalPlan, bar: Fraction, walk: "EpisodeCheck | None" = None) -> HomeSteer:
+    """The plan's steer: its drawn homes (none drawn, nothing to hold) and its walking episodes' openings."""
     exempt = tuple(episode_window(ep, bar) for ep in plan.episodes) if plan.episode_idiom else ()
-    return HomeSteer(homes=plan.part_homes, end=plan.body_bars * bar, exempt=exempt)
+    return HomeSteer(homes=plan.part_homes, end=plan.body_bars * bar, exempt=exempt, walk=walk)

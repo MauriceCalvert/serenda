@@ -109,39 +109,27 @@ def seat_to_apex(*, line: WeaveLine, key: str, level: int, compass: Band, apex: 
     return best[1]
 
 
-def min_apex_excursion(*, line: WeaveLine, key: str, level: int, compass: Band, apex: int) -> int:
-    """The SMALLEST top-excursion above ``apex`` any compass-valid octave of ``line`` achieves --
-    ``0`` if the line fits entirely under the apex somewhere, positive if it pierces the apex in every
-    octave. The perforation check reads this (a line's best case against the arch), NOT the deployment
-    seat (which trades a small overshoot for register balance). Asserts the line fits the compass."""
-    best: int | None = None
-    for octave in SEAT_OCTAVES:
-        midis: list[int] = realized_midis(line, key, octave, level)
-        top, bot = max(midis), min(midis)
-        if bot < compass[0] or top > compass[1]:
-            continue
-        excursion: int = max(0, top - apex)
-        best = excursion if best is None else min(best, excursion)
-    assert best is not None, f"no compass seat for {line.name}@{level:+d} in {compass} ({key})"
-    return best
-
-
 # A home-apex part's line JOINS its own previous note when an octave of it starts within a major sixth of that note
 # (W-6): Bach's lines meet their next figure by step or a small leap, never by a seventh at a block seam.
 JOIN_MAX: int = 9
 
 
-def home_seat(*, line: WeaveLine, key: str, level: int, compass: Band, centre: int, prev: int | None) -> int:
+def home_seat(*, line: WeaveLine, key: str, level: int, compass: Band, centre: int, prev: int | None,
+              window: Band | None = None) -> int:
     """The in-compass seat octave of a HOME-APEX part's line (W-5, W-6): among the octaves whose first note lies within
     ``JOIN_MAX`` of the part's own last pitch *prev*, the one whose median is nearest the home *centre*; with no such
-    octave (or no *prev*), the octave nearest the home. Deterministic: the lowest octave wins a tie."""
-    best: tuple[tuple[bool, int], int] | None = None
+    octave (or no *prev*), the octave nearest the home. With the part's home *window* (his R16), an octave whose median
+    lies inside it comes before any join: joining its last pitch octave after octave walked Am/1015's and Cm/1021's
+    bass a tone under its window (plan_execute.md S7.3.1). Deterministic: the lowest octave wins a tie."""
+    best: tuple[tuple[bool, bool, int], int] | None = None
     for octave in SEAT_OCTAVES:
         midis: list[int] = realized_midis(line, key, octave, level)
         if min(midis) < compass[0] or max(midis) > compass[1]:
             continue
-        score: tuple[bool, int] = (prev is None or abs(midis[0] - prev) > JOIN_MAX,   # joins its last pitch first
-                                   abs(sorted(midis)[len(midis) // 2] - centre))
+        median: int = sorted(midis)[len(midis) // 2]
+        score: tuple[bool, bool, int] = (window is not None and not window[0] <= median <= window[1],   # at home first
+                                         prev is None or abs(midis[0] - prev) > JOIN_MAX,   # then joins its last pitch
+                                         abs(median - centre))
         if best is None or score < best[0]:
             best = (score, octave)
     assert best is not None, f"no compass seat for {line.name}@{level:+d} in {compass} ({key})"
@@ -154,15 +142,28 @@ def seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int, prev: int
     certification and the episode primitive). A part with a HOME APEX (formation `apex_above`, fugue4 W-5) seats
     nearest its drawn home within its compass instead, as its episode cells do: each part keeps its own octave, and
     a line that would overshoot the home apex by a step is never dropped an octave into the bass's mud; given the
-    part's own last pitch *prev*, it first prefers an octave that JOINS it (``home_seat``, W-6)."""
+    part's own last pitch *prev*, it first prefers an octave that JOINS it (``home_seat``, W-6). A drawn part
+    whose apex seat would put its line's median outside its HOME WINDOW seats at its home the same way (his R16)."""
     if cx.apex is not None and voice in cx.home_apex:
         return home_seat(line=line, key=cx.key, level=level, compass=cx.compass[voice], centre=cx.centres[voice],
-                         prev=prev)
+                         prev=prev, window=cx.home_windows.get(voice))
     if cx.apex is not None:
-        return seat_to_apex(line=line, key=cx.key, level=level, compass=cx.compass[voice],
-                            apex=cx.apex[voice])
+        octave: int = seat_to_apex(line=line, key=cx.key, level=level, compass=cx.compass[voice], apex=cx.apex[voice])
+        if voice in cx.home_windows and not _median_home(line=line, key=cx.key, level=level, octave=octave,
+                                                         window=cx.home_windows[voice]):
+            return home_seat(line=line, key=cx.key, level=level, compass=cx.compass[voice],
+                             centre=cx.centres[voice], prev=prev, window=cx.home_windows[voice])
+        return octave
     return seat_octave_for(line=line, key=cx.key, level=level, band=cx.bands[voice],
                            centre=cx.centres[voice])
+
+
+def _median_home(*, line: WeaveLine, key: str, level: int, octave: int, window: Band) -> bool:
+    """Whether *line* seated at *octave* has its median inside the part's home *window* (his R16 by construction: the
+    arc's apex seated Am/1015's and Cm/1021's bass lines a tone under their windows, every candidate alike, and the
+    weave refused the subject after the whole body; plan_execute.md S7.3.1)."""
+    midis: list[int] = sorted(realized_midis(line, key, octave, level))
+    return window[0] <= midis[len(midis) // 2] <= window[1]
 
 
 def can_seat(*, cx: WeaveComplex, line: WeaveLine, voice: int, level: int) -> bool:

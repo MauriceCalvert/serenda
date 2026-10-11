@@ -28,13 +28,14 @@ from common.domain import FormalPlan
 from common.domain_realisation import STAMP_ROLE, EditKind, is_full_subject
 from weave.weave_record import stage_edits
 from weave.weave_complex import WeaveComplex
+from weave.weave_episode_check import check_for
 from weave.weave_home_steer import steer_for
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import fault_keys, standing_faults
 from weave.weave_march_plan import march_windows
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_register import planned_apex
-from weave.weave_stamp import WovenStamp
+from weave.weave_stamp import WovenStamp, stamp_spans
 from weave.weave_veto import veto_faults
 from weave.weaver_search import weave_itinerary
 
@@ -100,7 +101,9 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
         f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
     body: WovenBody | None = weave_itinerary(
         cx=register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
-        grid=plan.harmonic_grid, stamps=stamps, home=steer_for(plan=plan, bar=Fraction(cx.metre[0], cx.metre[1])))
+        grid=plan.harmonic_grid, stamps=stamps, home=steer_for(
+            plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]),
+            walk=check_for(plan=plan, home=register_planned(cx, plan), spans=stamp_spans(stamps))))
     if body is None:
         return None
     if plan.march_follows_plan:

@@ -66,6 +66,9 @@ class WeaveComplex:
     # `weave_register.planned_apex` puts on the arc's apex. Empty: every part's apex is the arc's (every formation but
     # the four-voice fugue's).
     home_apex: dict[int, int] = field(default_factory=dict)
+    # Each drawn part's HOME WINDOW (his R16, `weave_home_median`): a line the arc's apex would seat with its median
+    # outside it seats at its home instead (`weave_place.seat`). Empty: no part draws a home.
+    home_windows: dict[int, Band] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         assert len(self.lines) >= 2, "a complex is at least two lines"
@@ -218,6 +221,7 @@ def from_pair(
     *, pair: GeneratedSubjectPair, compass: dict[int, Band], bands: dict[int, Band],
     centres: dict[int, int], parts: WeaveParts, veto: WeaveVeto | None = None,
     pace: dict[int, F] | None = None, home_apex: dict[int, int] | None = None,
+    home_windows: dict[int, Band] | None = None,
 ) -> WeaveComplex:
     """Adapt a cs2-source triple (a ``GeneratedSubjectPair``) into a ``WeaveComplex``, built from its
     weave material (``pair_material``) and its parts, and nothing else."""
@@ -225,4 +229,4 @@ def from_pair(
     return WeaveComplex(
         lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
         key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto,
-        pace=dict(pace or {}), home_apex=dict(home_apex or {}))
+        pace=dict(pace or {}), home_apex=dict(home_apex or {}), home_windows=dict(home_windows or {}))

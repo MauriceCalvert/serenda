@@ -15,7 +15,8 @@ informed choice, not a silent surprise.
 from dataclasses import dataclass
 
 from weave.weave_complex import WeaveComplex
-from weave.weave_place import min_apex_excursion, seatable
+from weave.weave_apex_excursion import min_apex_excursion
+from weave.weave_place import seatable
 
 # A line whose best seat pokes even ONE semitone above the apex in every voice cannot be placed under
 # the arch anywhere -- that is the perforation. Below this a voice still fits it under its apex and

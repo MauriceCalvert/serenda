@@ -11,7 +11,7 @@ from fractions import Fraction as F
 from weave.weave_complex import WeaveComplex
 from weave.weave_line import WeaveLine
 from weave.weave_parts import WeaveParts
-from weave.weave_place import min_apex_excursion
+from weave.weave_apex_excursion import min_apex_excursion
 from weave.weave_register_check import MIN_APEX_PERFORATION, apex_perforations
 
 
