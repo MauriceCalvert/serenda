@@ -33,7 +33,6 @@ _PITCH_CLASSES: int = 12
 _BEAT_HEADS_FROM: int = 2       # a beat of this many runner notes or more has its own head
 SHAPES: int = 3                 # step shapes priced between two heads
 BRANCH: int = 4                 # head candidates priced at each head
-BUDGET: int = 6000              # segments priced in all
 
 Line = list[tuple[Fraction, Fraction, int]]
 

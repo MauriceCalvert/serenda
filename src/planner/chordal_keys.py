@@ -14,6 +14,7 @@ from __future__ import annotations
 from planner.chordal_figure import Notes
 from planner.chordal_heads import ChordalRequest, Step
 from planner.chordal_lines import strike_notes
+from playability.playability_body_reach import body_can_hold
 
 
 def struck_held(r: ChordalRequest, *, k: int, step: Step) -> int:
@@ -24,3 +25,15 @@ def struck_held(r: ChordalRequest, *, k: int, step: Step) -> int:
     parts += [strike_notes(r, k=k, i=i, step=step) for i in range(len(step.heads))]
     return sum(1 for a, line in enumerate(parts) for o, _d, m in line if o > s.onset
                and any(on <= o < on + d and p == m for b, other in enumerate(parts) if b != a for on, d, p in other))
+
+
+def strike_holds(r: ChordalRequest, *, k: int, step: Step) -> bool:
+    """Whether the hands hold every onset of strike *k*'s notes -- the bass's and every upper part's from the strike --
+    not only the struck chord: the 24-seed measurement (plan_execute.md S7.2) found ten bodies dead where every set held
+    as struck and the top's line then moved out of the hand holding it with an inner part."""
+    s = r.strikes[k]
+    parts: list[Notes] = [[(o, d, m) for o, d, m in r.bass_notes if o < s.onset + s.duration and s.onset < o + d]]
+    parts += [strike_notes(r, k=k, i=i, step=step) for i in range(len(step.heads))]
+    onsets = sorted({max(o, s.onset) for line in parts for o, _d, _m in line})
+    return all(body_can_hold(tuple(sorted(m for line in parts for o, d, m in line if o <= t < o + d)), r.body.reach)
+               for t in onsets)

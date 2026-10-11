@@ -45,8 +45,7 @@ from theory.metre import beat_length
 
 _PITCH_CLASSES: int = 12
 _NEAR_HOME: int = 12            # a head lies within an octave of its part's drawn home
-BRANCH: int = 6                 # head sets tried at each strike
-BUDGET: int = 4000              # head sets tried in all
+ABOVE_ALL: int = 127            # the lone inner part walks under nothing but the runner's window
 
 Walk = list[tuple[Fraction, Fraction, int]]
 

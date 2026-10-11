@@ -196,8 +196,67 @@ Scope: `planner/chordal_search.py`, `chordal_suspend.py`, `chordal_give_way.py`,
    pinned search behaviour rewritten to pin the plan and the executor (REJECT fixtures for each plausibility fact);
    Bob spot-checks one major and one minor piece.
 
+### 7.2.1 Phase 1 done (2026-10-11)
+
+**Measured** (step 1): each of the three searches made a strict executor -- strike by strike, the best of the passing
+choices committed, a dead step ASSERTING with its counts per hard check -- and 24 capriccios screened at once (seeds
+1000-1023, major on the even seeds, minor on the odd, each under `timeout 180`, one machine-lock job). All 24 died, early.
+The causes, grouped (each seed dies once, so a later screen exposed the next):
+
+| Cause (the missing fact) | Seeds at first sight |
+|---|---|
+| A part ends a strike on a dissonance the next strike offers no head to resolve (the top's step outside its next line, an inner part's onto the next bass's key) | 14 |
+| Every set holds as struck, but the top's line then moves out of the hand holding it with an inner part | 2, then 10 once the first was in |
+| A support's every walkable set fails the hands with the runner's reserve (the inner homes too far over a low bass) | 7 |
+| Two parts' resolutions collide (one key, the bass, a held key); a struck 2nd left open across the strike | 5 |
+| A walk reaches its next head only by restating the slot before | 1 |
+| A cell's own top line is a literal loop from every head (E/1004 b15's variant) | 1 |
+| A sweep run's anchor, clamped at the band's floor, can only restate (the old retry returned the restatement silently) | 1 |
+| (Bob, D/1016 b19-20) A dissonance "resolved" by step onto a note itself dissonant over the new chord, then left by a ninth | 1 BLOCKER |
+
+**The facts built** (step 3), each read before the choice it guards:
+- `planner.chordal_lands.lands` -- a part ends strike k on a dissonance only where strike k+1 offers it a head that
+  resolves it by step, off the bass's key, in a set the strike can play alone (`completes`), itself landing: read
+  backward, memoised on the request. Exact, no rendering, no checker (decision 1).
+- `planner.chordal_keys.strike_holds` -- the hands hold every onset of a strike, not only the struck chord.
+- `planner.chordal_lands.strike_clean` -- no struck 2nd resolved by neither part inside the strike; a 2nd left open
+  (`_owed`) and two dissonances at once are owed to strike k+1, which must offer ONE set meeting all of it
+  (`joint_lands`, memoised on the endings).
+- `chordal_suspend._resolves`, `chordal_lands._resolves_to` -- a dissonance resolves by step ONTO A CONSONANCE of the new
+  slot (Bob's BLOCKER on D/1016 b19-20: A5 over E to G#5 struck over A, a major seventh left by a ninth).
+- `planner.chordal_figure.loops_alone` -- no top head whose line loops on its own.
+- `planner.chordal_search._next_plays` -- the committed choice leaves the next strike a choice passing the hard price:
+  the one fact no strike-local reading gives (a literal repeat is the whole line's). Read on the committed lines; the
+  first passing choice ends it; nothing is unwound.
+- `planner.support_inner_plan.plausible` -- each strike's sets the hands hold with the runner's reserve and whose walk
+  arrives at a plausible set after it, read backward; `continues` -- the walk goes on without restating itself.
+- `realizer.sweep_line._run_notes` -- the run's anchor is planned: on the contour's way, then back against it where
+  the ladder's end stops it; a run every anchor of which restates is refused.
+
+**Deleted** (step 4): `_search` and UNWIND, the attempt loop and the give-way after execution, `_finish`'s whole
+re-pricing (the plan's cost is the executor's committed costs), `_priced`'s BRANCH cut (the executor prices in
+batches of `BRANCH` passing until one's next strike plays), both supports' BUDGETs and the inner parts' second pass
+(the skip is a tier, steps first, in one pass), `_refusal`, the sweep's restate-shift retry.
+
+**Kept, deliberately:** the plan-time give-way (`chordal_give_way`): a half bar whose cell no set plays even alone takes
+its kind's next cell, else its chord held, BEFORE execution -- section 7.2 step 3's "a failed check takes the planner's
+next option". `chordal_why.why_held` traces those holds. The runner's candidate heads stay the nearest `BRANCH` and
+`SHAPES` paths: they are the options offered, no longer a search's cut.
+
+**Accepted** (step 5): the 24-seed screen composes every seed, 0 checker ERRORs, each 22-84 s (well inside
+180); Bob spot-checked D/1016 (major) and Am/1001 (minor): one BLOCKER on D/1016 (the resolution above, fixed at its
+source), then none -- FLAWs only (the inner parts filler, the body's cell stamped over and over: TASTE/FLAW for the
+operator, not this phase's). Tests: the one that pinned the search's BRANCH cut rewritten to pin the executor;
+`tests/capriccio_plan_test.py` ships each fact's REJECT fixture. The 2026-10-10 red test
+(`law_metric_class_test`) re-seeded on its own instruction (seed 1's draws carry no member to remove).
+
+**Measured cost:** the plan's facts made capriccios slower than a lucky search but bounded: 22-84 s, the longest the
+46-strike bodies. The three tests red on master at landing (`harmonic_planner_test` minor HC, `gait_test` message,
+`analysis/readme_drift_test` pattern/style readmes) come from the scarlatti line and were reported to it.
+
 ### 7.3 Phase 2 -- the woven fugue
 
+The inventory sweep was re-run 2026-10-11: `plan_execute_phase2_inventory.md` (32 sites, three beyond section 4.2).
 Section 4.2. Start with the **subject certificate**: everything the stations recompute per station key and per
 variant (clean levels, orbit, displacements, stretto followers per delay, inversion axes, sequence models, devices
 carried) computed once per subject, transposition-free where possible, stored in the subject library where it

@@ -112,16 +112,24 @@ def _way(points: tuple[tuple[float, float], ...], begin: float, end: float) -> i
 
 def _run_notes(*, ladder: list[int], here: int, target: int, n: int, first: bool, played: list[list[int]],
                fixed: bool, witness: str) -> list[int]:
-    """The run's positions, from *here* to *target* in *n* steps of the ladder. A run never restates an earlier run
+    """The run's positions, from *here* to its ANCHOR in *n* steps of the ladder. A run never restates an earlier run
     note for note: over a returning harmony the sequence would play its opening again (Bob, Cm/1000: "bar 3 repeats
-    bar 1 for 11 notes"), so it moves its anchor on instead -- unless its end is *fixed* (the landing)."""
-    for _shift in range(_RESTATE_SHIFTS + 1):
-        path = _walk(ladder=ladder, start=here, target=target, n=n, witness=witness)
-        notes: list[int] = [ladder[i] for i in (path if first else path[1:])]
-        if notes not in played or fixed:
-            return notes
-        target = min(max(target + (1 if target >= here else -1), 0), len(ladder) - 1)
-    return notes
+    bar 1 for 11 notes"), so its anchor is PLANNED as the first, from *target* on the way the run goes (at most
+    `_RESTATE_SHIFTS` steps on), whose run restates none -- then, where the ladder's end stops it going on (D/1016's
+    sweep, its target on the band's floor), back against the way, nearest first -- unless its end is *fixed* (the
+    landing). Where every anchor within reach restates, the run is refused (plan_execute.md S7.2: never a restatement
+    taken by default)."""
+    way: int = 1 if target >= here else -1
+    shifts: list[int] = [way * j for j in range(_RESTATE_SHIFTS + 1)] + [-way * j for j in range(1, _RESTATE_SHIFTS + 1)]
+    anchors: list[int] = [target] if fixed else list(dict.fromkeys(
+        min(max(target + shift, 0), len(ladder) - 1) for shift in shifts))
+    runs = ([ladder[i] for i in (path if first else path[1:])]
+            for path in (_walk(ladder=ladder, start=here, target=t, n=n, witness=witness) for t in anchors))
+    fresh: list[int] | None = next((notes for notes in runs if fixed or notes not in played), None)
+    assert fresh is not None, (
+        f"sweep {witness}: every anchor {anchors} within {_RESTATE_SHIFTS} steps of the contour's restates an earlier "
+        f"run note for note -- the run plan needs anchors that move on (plan_execute.md S7.2)")
+    return fresh
 
 
 def sweep_positions(*, spec: FigurationSpec, grid: HarmonicGrid, onsets: list[Fraction], per_beat: int,

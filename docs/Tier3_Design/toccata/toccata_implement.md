@@ -1263,7 +1263,9 @@ old search escaped by unwinding 2-3 strikes to a higher top; one strike could no
 
 **His word:** *"now that the backtrack is quick, unwinding 2-3 strikes shouldn't be a problem?"* Both, then:
 4. **Unwind up to `UNWIND` = 3 strikes** (`chordal_search`): at most `BRANCH`^3 paths a dead end, seconds now that a
-   choice costs about 30 ms and an unholdable one is never priced.
+   choice costs about 30 ms and an unholdable one is never priced. *(Superseded 2026-10-11: the unwind, the attempt
+   loop and the give-way after execution are deleted; the dead ends they escaped are now plan facts read before each
+   choice -- plan_execute.md S7.2.1.)*
 5. **The resolution outside the window** (`chordal_heads.options(toward=...)`, `chordal_suspend._per_part`): a part
    whose last note is a dissonance is offered the chord tones within a third of it, inside its range, wherever its
    home lies; `_resolves` still decides.

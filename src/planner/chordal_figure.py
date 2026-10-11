@@ -13,7 +13,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from common.domain import HarmonicSlot
+from checker.repetition import find_loops_in_notes
+from common.domain import HarmonicSlot, Note
 from planner.cell_rows import HALF, Line
 from realizer.line_steps import pos_sounding, sounding
 from register.skeleton import key_pos_midi
@@ -99,3 +100,11 @@ def playable_top(*, line: Line, onset: Fraction, slot: HarmonicSlot, after: Harm
     heads = [_PLAYABLE_OCTAVE + pc for pc in sorted(slot.chord_pcs)]
     return any(not unresolved(notes=ns, head=h, slot=slot) and resolvable(last=ns[-1][2], slot=slot, after=after)
                for h in heads for ns in [line_notes(line=line, onset=onset, head=h, slot=slot)[0]])
+
+
+def loops_alone(notes: Notes, metre: tuple[int, int]) -> bool:
+    """Whether *notes*, one part's line over a half bar, are a literal LOOP on their own (`find_loops_in_notes`, the
+    hard reading, an ERROR): a cell whose figure repeats three times from any head (E/1004 b15's variant, 71 70 68
+    struck four times over, killed the 24-seed measurement's last body: plan_execute.md S7.2)."""
+    return bool(find_loops_in_notes([Note(pitch=m, onset=o, duration=d, voice=0, degree=1) for o, d, m in notes],
+                                    metre, hard=True))

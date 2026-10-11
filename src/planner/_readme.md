@@ -378,7 +378,7 @@ and the woven fugue's variation hooks (S4c):
 - `chordal_bass.py` — The BASS LINE of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3, the critique's
   M10): planned before the heads, from the strikes and each half bar's cell.
 - `chordal_cost.py` — The COSTS of a chordal body's choice at a strike (docs/Tier3_Design/toccata.md S6h.3, S6i.3,
-  S6f), one unit each, read by the search (`planner.chordal_search`) beside every checker warning the lines carry.
+  S6f), one unit each, read by the executor (`planner.chordal_search`) beside every checker warning the lines carry.
 - `chordal_cost_arioso.py` — The ARIOSO's own costs of a chordal choice (docs/Tier3_Design/toccata.md S6u, S6v): a
   literal return of the top's half bar, and the walker and the top moving together in seconds or sevenths.
 - `chordal_figure.py` — A cell's LINE realised from a part's head (docs/Tier3_Design/toccata.md S6i.3, the critique's
@@ -386,12 +386,16 @@ and the woven fugue's variation hooks (S4c):
 - `chordal_heads.py` — The HEADS of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6i.3): at every
   strike -- one each half bar -- each part, the top (the formation's lead) and the inner parts top first, sounds a
   head, struck with the bass.
-- `chordal_keys.py` — A KEY CANNOT BE STRUCK WHILE IT IS HELD (toccata.md S6l.14): playability, so HARD
-  (way_of_working.md, Out of the rut: generators are hard on checker ERRORS and playability).
+- `chordal_keys.py` — A KEY CANNOT BE STRUCK WHILE IT IS HELD (toccata.md S6l.14), and the hands hold every onset of
+  a strike (`strike_holds`, plan_execute.md S7.2): playability, so HARD.
+- `chordal_lands.py` — The LANDING fact of an Adagio's chordal body (docs/Tier3_Design/plan_execute.md S7.2): a part
+  ends a strike on a dissonance only where the next strike resolves it in a set it can play; a struck 2nd left open is
+  owed to the next strike; read backward, memoised, before each choice.
 - `chordal_lines.py` — The LINES of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3): the parts' notes
   from the strikes, each half bar's cell and the heads chosen so far (`planner.chordal_heads.Step`).
-- `chordal_search.py` — The SEARCH that plans an Adagio's chordal body (docs/Tier3_Design/toccata.md S6h.3, S6f):
-  depth-first over the strikes, RANKED, one search across every key area of the body.
+- `chordal_search.py` — The PLAN and the EXECUTOR of an Adagio's chordal body (docs/Tier3_Design/plan_execute.md
+  S4.1, S7.2): half bars that no set plays alone give way first; then strike by strike the cheapest passing choice whose
+  next strike can play is committed. No search: a strike with no choice asserts.
 - `chordal_strikes.py` — The STRIKES of an Adagio's chordal body (docs/Tier3_Design/toccata.md S6i.3): one each HALF
   BAR -- every part sounds a head there, and the half bar's cell moves them after it -- inside each harmony slot, with
   the slot's root for the bass.
@@ -399,7 +403,7 @@ and the woven fugue's variation hooks (S4c):
   (docs/Tier3_Design/toccata.md S6h.3, S6i.3), split out of `planner.chordal_heads` at the M008 gate; the rules are
   stated there.
 - `chordal_why.py` — WHY a chordal body's half bar holds its chord (docs/Tier3_Design/toccata.md S6n.4): the trace's
-  reading of each fallback, on the request before any hold.
+  reading of each hold the plan made, on the request before any hold.
 - `idea_kinds.py` — The KINDS of an Adagio body's idea (docs/Tier3_Design/toccata.md S6k.5, S6n; the operator,
   2026-10-07: *"rhythm should speed up and slow down at each idea (a slow for a few bars, faster for a few, a few
   sudden unexpected heavy chords, a light sprint, and so ...
@@ -418,10 +422,12 @@ and the woven fugue's variation hooks (S4c):
 - `support_inner.py` — The INNER PARTS of a struck support (docs/Tier3_Design/toccata.md S6e, S6e.4, S6f): the members
   as voices.
 - `support_inner_rank.py` — The RANKING of a struck support's head sets at one strike (docs/Tier3_Design/toccata.md
-  S6e.4, S6f): the sets the walking part reaches by STEPS from its previous head, ranked as they always were; and in
-  the search's second pass (toccata_implement.md S4h, a ...
-- `support_inner_search.py` — The SEARCH that plans a support's inner parts (docs/Tier3_Design/toccata.md S6e.4, S6f):
-  depth-first over the strikes' head sets (`planner.support_inner`), RANKED, never refusing on a cost.
+  S6e.4, S6f): the sets the walking part reaches by STEPS from its previous head, then those it reaches only with its
+  one consonant SKIP (toccata_implement.md S4h), each tier ranked the same way.
+- `support_inner_plan.py` — The PLAN of a struck support's inner parts (docs/Tier3_Design/plan_execute.md S7.2): each
+  strike's plausible head sets, read backward -- held by the hands with the runner's reserve, the walk arriving.
+- `support_inner_search.py` — The EXECUTOR of a struck support's inner parts (docs/Tier3_Design/plan_execute.md S4.1,
+  S7.2): strike by strike, the cheapest plausible set passing the hard checks whose walk goes on is committed.
 - `support_reserve.py` — What the HANDS reserve for the runner while a support's inner parts are planned: ONE note a
   strike, at its floor, its room or the triad tone its heads need (docs/Tier3_Design/toccata/toccata_implement.md S4n.1).
 - `entry_pairs.py` — Middle entries in PAIRS, one key at a time (docs/Tier3_Design/toccata/toccata_implement.md S4c

@@ -1,16 +1,17 @@
-"""The SEARCH that plans the runner over a support with inner parts (docs/Tier3_Design/toccata.md S6e.4 item 6, S6f):
-depth-first over the heads (`realizer.support_beats`), RANKED. At each head the candidate segments -- each candidate
-next head (never the current head nor the one before it) by up to `SHAPES` step paths -- are priced in full, the
-candidate head's own note included (S6f.4), and tried cheapest first, ties to the arch. A note below the window's floor (into the alto) costs one, as a crossing does; only
-a note past the hand's range, or a moment the hands cannot hold, fails hard. Split out of `realizer.support_beats` at
-the M008 gate.
+"""The EXECUTOR of the runner over a support with inner parts (docs/Tier3_Design/plan_execute.md S4.1, S7.2;
+toccata.md S6e.4 item 6, S6f): no search. The first head is the least hollow of the candidates; then head by head the
+candidate segments -- each candidate next head (never the current head nor the one before it, the nearest `BRANCH`) by
+up to `SHAPES` step paths -- are priced in full, the candidate head's own note included (S6f.4), and the cheapest that
+passes the hard checks is COMMITTED, ties to the arch. A note below the window's floor (into the alto) costs one, as a
+crossing does; only a note past the hand's range, or a moment the hands cannot hold, fails hard. A head with no passing
+segment ASSERTS: a plausibility fact the plan lacks. Split out of `realizer.support_beats` at the M008 gate.
 """
 from __future__ import annotations
 
 from fractions import Fraction
 
 from realizer.line_steps import chord_positions, sounding
-from realizer.support_beats import BRANCH, BUDGET, SHAPES, BeatRequest, candidates, heads, hollow
+from realizer.support_beats import BRANCH, SHAPES, BeatRequest, candidates, heads, hollow
 from realizer.support_cost import support_cost
 from realizer.support_paths import no_false_relation, scale_ways
 from register.skeleton import PosMidi, key_pos_midi
@@ -55,42 +56,33 @@ def _segments(r: BeatRequest, *, pm: PosMidi, a: int, b: int, q: int, back: int 
 
 
 def plan_beats(r: BeatRequest) -> list[tuple[Fraction, Fraction, int, int]]:
-    """The runner's notes (onset, value, MIDI, position): heads searched cheapest first (module docstring); refused,
-    naming how far it reached, only where every segment fails a hard check."""
+    """The runner's notes (onset, value, MIDI, position), executed (module docstring)."""
     pm: PosMidi = key_pos_midi(key=r.key)
     idx: list[int] = heads(r) + [len(r.notes)]
-    tried: list[int] = [0]
 
     def line(positions: list[int]) -> list[tuple[Fraction, Fraction, int]]:
         return [(o, v, sounding(pos=p, pm=pm, slot=r.slots[r.strike(i)]))
                 for i, ((o, v), p) in enumerate(zip(r.notes, positions))]
 
-    def search(j: int, q: int, done: list[int]) -> list[int] | None:
-        if j == len(idx) - 1:
-            return done
-        a, b = idx[j], idx[j + 1]
-        priced: list[tuple[int, int, int, list[int]]] = []
-        for rank, (own, nxt, path) in enumerate(_segments(r, pm=pm, a=a, b=b, q=q,
-                                                          back=done[idx[j - 1]] if j else None)):
-            tried[0] += 1
-            # The candidate head is priced WITH its path (S6f.4): the beat it lands on is where an octave with an inner
-            # part shows, and priced only at the next step it could no longer be avoided.
-            ahead: list[int] = done + path + ([nxt] if b < len(r.notes) else [])
-            warn = None if tried[0] > BUDGET else support_cost(
-                {**r.support, r.part: line(ahead)}, body=r.body, metre=r.metre, since=r.notes[a][0],
-                against=r.part)
-            if warn is not None:
-                priced.append((own + warn, rank, nxt, path))
-        for _price_, _rank, nxt, path in sorted(priced, key=lambda t: (t[0], t[1])):
-            found = search(j + 1, nxt, done + path)
-            if found is not None:
-                return found
-        return None
-
     first = candidates(r, i=0, pm=pm)
-    first = sorted(first[:BRANCH], key=lambda q: hollow(r, i=0, pm=pm, q=q))
-    found = next((f for f in (search(0, q, []) for q in first) if f is not None), None)
-    assert found is not None, (
-        f"support {r.plan.draw.witness}: no runner over the inner parts passes the HARD checks (the hand's range, the "
-        f"hands' reach) against parts {sorted(r.support)} ({tried[0]} segments priced, budget {BUDGET})")
-    return [(o, v, m, p) for (o, v, m), p in zip(line(found), found)]
+    assert first, f"support {r.plan.draw.witness}: the runner has no first head (a plausibility fact the plan lacks)"
+    q: int = sorted(first[:BRANCH], key=lambda c: hollow(r, i=0, pm=pm, q=c))[0]
+    done: list[int] = []
+    for j in range(len(idx) - 1):
+        a, b = idx[j], idx[j + 1]
+        segs = _segments(r, pm=pm, a=a, b=b, q=q, back=done[idx[j - 1]] if j else None)
+        why: list[str] = []
+        best: tuple[int, int, int, list[int]] | None = None
+        for rank, (own, nxt, path) in enumerate(segs):
+            ahead: list[int] = done + path + ([nxt] if b < len(r.notes) else [])
+            warn = support_cost({**r.support, r.part: line(ahead)}, body=r.body, metre=r.metre, since=r.notes[a][0],
+                                against=r.part, why=why)
+            if warn is not None and (best is None or (own + warn, rank) < best[:2]):
+                best = (own + warn, rank, nxt, path)
+        assert best is not None, (
+            f"support {r.plan.draw.witness}: the runner has no segment at head {j + 1} of {len(idx) - 1} from position "
+            f"{q} against parts {sorted(r.support)}: {len(segs)} in the hand's range; refused "
+            f"{({w: why.count(w) for w in sorted(set(why))})}. A plausibility fact the plan lacks (plan_execute.md "
+            f"S7.2): find it, never search past it")
+        done, q = done + best[3], best[2]
+    return [(o, v, m, p) for (o, v, m), p in zip(line(done), done)]

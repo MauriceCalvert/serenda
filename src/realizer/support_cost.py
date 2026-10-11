@@ -30,7 +30,8 @@ def as_notes(lines: dict[int, Line]) -> dict[int, list[Note]]:
 
 
 def support_cost(lines: dict[int, Line], *, body: ReachBody, metre: tuple[int, int],
-                 since: Fraction | None = None, against: int | None = None, held_with: Line = ()) -> int | None:
+                 since: Fraction | None = None, against: int | None = None, held_with: Line = (),
+                 why: list[str] | None = None) -> int | None:
     """The faults *lines* carry at or after *since* -- only between *against* and the others, when given -- as a cost;
     None where an onset at or after *since* cannot be held by *body*'s hands together with *held_with* (notes that will
     sound there, read for reach only: the runner's floor, S6f.1), or a fault is an ERROR kind."""
@@ -50,8 +51,14 @@ def support_cost(lines: dict[int, Line], *, body: ReachBody, metre: tuple[int, i
                if against is None or against in f.voices]
     sounding: list[Line] = [*lines.values(), list(held_with)]
     onsets = sorted({o for line in sounding for o, _d, _m in line if since is None or o >= since})
-    held: bool = all(body_can_hold(tuple(sorted(m for line in sounding for o, d, m in line if o <= t < o + d)),
-                                   body.reach) for t in onsets)
-    if not held or any(is_hard_kind(f.kind) for f in faults):
+    chords = (tuple(sorted(m for line in sounding for o, d, m in line if o <= t < o + d)) for t in onsets)
+    unheld: tuple[int, ...] | None = next((c for c in chords if not body_can_hold(c, body.reach)), None)
+    held: bool = unheld is None
+    hard = [f.kind for f in faults if is_hard_kind(f.kind)]
+    if why is not None and unheld is not None:
+        why.append(f"hands {len(unheld)} notes over {unheld[-1] - unheld[0]}")
+    elif why is not None and hard:
+        why.append(str(hard[0]))
+    if not held or hard:
         return None
     return len(faults)

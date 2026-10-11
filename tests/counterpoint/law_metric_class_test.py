@@ -66,7 +66,9 @@ def check_the_priced_solve_is_decline_only_and_removes_members() -> None:
     """Draw for draw (one rng stream each), the priced fill never carries more members than the plain fill, keeps the
     plain countersubject byte for byte where the plain one carries none, and removes members in at least one draw."""
     _subject, frozen = _frozen_subject()
-    runs = {priced: solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen, rng=random.Random(1), limit=6,
+    # Seed 2: since the solver's 2026-10 changes seed 1's six plain draws carry no member, which proves nothing (the
+    # last assert); seed 2's second draw carries one (re-picked 2026-10-11, the test's own instruction).
+    runs = {priced: solve_frozen_subject(frame=_frame(MODE_OCTAVE), subject=frozen, rng=random.Random(2), limit=6,
                                          restrike_max=LIBRARY_LINE_RESTRIKE_MAX, price_class=priced)
             for priced in (False, True)}
     assert len(runs[False]) == len(runs[True]), "the same draws are feasible priced or not (the plain solve leads)"

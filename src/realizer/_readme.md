@@ -18,7 +18,7 @@ freely.
   the span:
   - the SWEEP, one line across the keyboard in both hands in turn, landing a semitone from the next section's first
     bass: `realize_sweep.py` (the hands and the emit), `sweep_line.py` (every note's position: a sequence of runs
-    from anchor to anchor), `sweep_contour.py` (the four waypoints and the line's band);
+    from anchor to anchor, each anchor planned so no run restates another), `sweep_contour.py` (the four waypoints and the line's band);
   - a running line over a STRUCK SUPPORT (one strike per harmony slot, single notes or chords held to the next):
     `realize_support.py` (the chord technique's member certification and the emit), `support_runner.py` (the
     runner, slot by slot), `support_paths.py` (its per-slot rules: candidates, window, false relation, paths);
@@ -137,9 +137,9 @@ The sectional Form's struck support and chordal body (docs/Tier3_Design/toccata.
   them (`realizer.support_beats`).
 - `support_beats.py` — The RUNNER over a support with INNER PARTS (docs/Tier3_Design/toccata.md S6e.2, S6e.4 items
   5-8, S6f): the line half of `realizer.realize_support` where the support's members are voices.
-- `support_beats_search.py` — The SEARCH that plans the runner over a support with inner parts
-  (docs/Tier3_Design/toccata.md S6e.4 item 6, S6f): depth-first over the heads (`realizer.support_beats`), RANKED. At
-  each head the candidate segments -- each candidate next head (never the ...
+- `support_beats_search.py` — The EXECUTOR of the runner over a support with inner parts
+  (docs/Tier3_Design/plan_execute.md S4.1, S7.2; toccata.md S6e.4 item 6, S6f): head by head, the cheapest candidate
+  segment passing the hard checks is committed (`realizer.support_beats`).
 - `support_cost.py` — What a support texture COSTS (docs/Tier3_Design/toccata.md S6f): the parallels the checker's own
   predicates find between its parts -- D013, metric parallels, beat octaves, raw predicates read by kind, each a cost
   of one (`checker.fault_cost.is_hard_kind`) -- ...

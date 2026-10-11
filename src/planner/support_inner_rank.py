@@ -1,9 +1,8 @@
 """The RANKING of a struck support's head sets at one strike (docs/Tier3_Design/toccata.md S6e.4, S6f): the sets the
-walking part reaches by STEPS from its previous head, ranked as they always were; and in the search's second pass
-(toccata_implement.md S4h, a support no step-only walk can plan) a second TIER after them, the sets it reaches only
-with its one consonant SKIP (`realizer.support_walk_skips`), ranked the same way. The search
-(`planner.support_inner_search`) exhausts a strike's first tier before it tries the second, so Bach's walk steps by
-preference and skips a third where no step continuation completes. Split out of `planner.support_inner_search` at the
+walking part reaches by STEPS from its previous head, ranked as they always were; and with *skip* (toccata_implement.md
+S4h) a second TIER after them, the sets it reaches only with its one consonant SKIP (`realizer.support_walk_skips`),
+ranked the same way. The executor (`planner.support_inner_search`) takes from a strike's first tier before the second,
+so Bach's walk steps by preference and skips a third where no step continuation passes. Split out of `planner.support_inner_search` at the
 M008 gate.
 """
 from __future__ import annotations

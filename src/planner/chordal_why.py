@@ -3,7 +3,7 @@ fallback, on the request before any hold.
 
 For the top, its candidate heads filter by filter (the chord tones near its home, the line in range, no wrong note, a
 last note that can resolve: `planner.chordal_heads.options`); then the head sets, and those the held-key rule keeps
-(S6l.14). A half bar holding with playable sets alone was held by the search's dead end, not by its cell.
+(S6l.14). Since the executor (plan_execute.md S7.2) a half bar holds only where no set plays its cell alone.
 """
 from __future__ import annotations
 
@@ -26,3 +26,4 @@ def why_held(r: ChordalRequest, *, k: int) -> str:
     sets, playable = (len(head_sets(r, k=k, held_from=(), keys=keys)) for keys in (False, True))
     return (f"strike {k + 1} ({r.roles[k].kind}) top: tones {len(tones)} > in range {len(ranged)} > no wrong note "
             f"{len(right)} > resolvable {len(ends)}; sets {sets}, playable {playable}")
+

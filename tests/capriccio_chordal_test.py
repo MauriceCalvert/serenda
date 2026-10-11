@@ -19,7 +19,7 @@ from planner.chordal_keys import struck_held
 from planner.chordal_figure import dissonant, generic, leans, line_notes, playable_top, resolvable, unresolved
 from planner.chordal_heads import ChordalRequest, Step, options
 from planner.chordal_lines import part_line
-from planner.chordal_search import _holds, _priced
+from planner.chordal_search import _holds, plan_chordal
 from planner.chordal_strikes import plan_strikes
 from planner.chordal_suspend import _resolves, head_sets, suspension_option
 from planner.idea_kinds import SPEEDS, kind_cells
@@ -274,8 +274,9 @@ def check_a_suspension_is_prepared() -> None:
 
 def check_only_a_part_that_moves_not_may_suspend() -> None:
     """Over a running top line the top never suspends; an inner part may, but never the part that walks (S6j.5). Read
-    at a strike that is not the body's last (S4x: there the top's line must end on a consonance)."""
-    r = _req(cells=(_HELD, _RUN, _RUN), slots=(_I, _V, _I))
+    at a strike that is not the body's last (S4x: there the top's line must end on a consonance), before a last strike
+    that can play: a run there has no consonant end, so no top's dissonance at strike 2 could land (chordal_lands)."""
+    r = _req(cells=(_HELD, _RUN, _HELD), slots=(_I, _V, _I))
     sets = head_sets(r, k=1, held_from=((72, _H), (60, _H), (48, _H)))
     assert not any(0 in s.held for s in sets) and any(2 in s.held for s in sets) and any(1 in s.held for s in sets)
     assert all(s.walker not in s.held for s in sets) and {s.walker for s in sets} == {None, 1, 2}
@@ -425,13 +426,13 @@ def check_a_resolution_outside_the_home_window_is_offered() -> None:
     assert 52 not in options(r, k=1, i=0, toward=53), "never under the top's range (53)"
 
 
-def check_the_search_prices_only_choices_the_hands_hold() -> None:
-    """S4f.2: a choice the hands cannot hold is skipped BEFORE the cut to BRANCH (never priced, never counted), so the
-    choices priced are the best PLAYABLE ones; a stack wider than both hands is refused."""
+def check_the_executor_commits_one_playable_choice_a_strike() -> None:
+    """plan_execute.md S7.2: the body is planned, then executed once -- every strike's committed choice held by the
+    hands as struck, a line for every part, at least one choice priced a strike; a stack wider than both hands is
+    refused before it is priced."""
     r = _req()
-    tried = [0]
-    priced = _priced(r, k=0, steps=[], tried=tried)
-    assert priced and all(_holds(r, k=0, step=s) for _c, _r, s in priced) and tried[0] >= len(priced)
+    plan = plan_chordal(r)
+    assert set(plan.lines) == {0, 1, 2, 3} and plan.tried >= len(r.strikes) and not plan.fallbacks
     assert not _holds(r, k=0, step=Step(heads=(96, 84, 72))), "a chord spanning four octaves over the bass"
 
 

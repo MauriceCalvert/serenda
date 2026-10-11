@@ -155,7 +155,8 @@ The sectional Form's plan, beside `sectional.py`, `sectional_plan.py` and `secti
 - `sectional_chordal.py` — The Adagio BODY's plans (docs/Tier3_Design/toccata.md S6h.3, S6i.3): its chordal plan, and
   the approach after it.
 - `sectional_inner.py` — The sectional plan's INNER PARTS (docs/Tier3_Design/toccata.md S6e.4): the support plan given
-  its inner parts, planned over the span's grid around the formation's drawn homes (`planner.support_inner_search`).
+  its inner parts, planned and executed over the span's grid around the formation's drawn homes
+  (`planner.support_inner_plan`, `planner.support_inner_search`).
 - `sectional_layout.py` — The SECTIONAL Form's LAYOUT (docs/Tier3_Design/toccata.md S6d.2, S6h.3): the piece's draws
   and the sections they make, one pure function of the brief (A005), read alike by `SectionalModel.body_bars`, its
   `plan_spine` (the key journey) and `build_spans` (the ...

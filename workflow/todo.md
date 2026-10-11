@@ -18,7 +18,8 @@ file's own triage -- 10 stale sections deleted, 2 promoted to #0372/#0373 (2026-
 
 The whole engine's direction until done: `docs/Tier3_Design/plan_execute.md`, section 7 the work to be done (phase 1
 the capriccio, phase 2 the woven fugue). It supersedes the cost-gathering item below wherever the two meet: the
-executor's local scoring is that item's second user.
+executor's local scoring is that item's second user. **Phase 1 (the capriccio) done 2026-10-11** (plan_execute.md
+S7.2.1); next, phase 2 the woven fugue, subject certificate first (S7.3).
 
 ## Gather the generators' COST terms into one unit (operator, 2026-10-07: "note this 'gathering' as a todo for later")
 

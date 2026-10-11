@@ -24,7 +24,7 @@ from fractions import Fraction
 from common.domain import HarmonicSlot
 from common.domain_chordal import ChordalStrike, Line
 from planner.cell_rows import Line as CellLine
-from planner.chordal_figure import Notes, line_notes, resolvable, unresolved
+from planner.chordal_figure import Notes, line_notes, loops_alone, resolvable, unresolved
 from planner.idea_plan import Role
 from playability.playability_hand_reach import ReachBody
 from realizer.sweep_contour import anchor
@@ -63,6 +63,9 @@ class ChordalRequest:
     returns_from: Fraction | None = None      # the body's first strike in the arioso idioms: a literal return costs from
                                               # it, the fast section included (S6u, S6cc)
     start: Fraction = field(init=False)
+    memo: dict[tuple[int, int, int], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
+    fits: dict[tuple[int, int, int], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
+    joint: dict[tuple[object, ...], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         assert len(self.slots) == len(self.strikes) == len(self.roles) and len(self.homes) == len(self.parts) - 1 == \
@@ -131,7 +134,7 @@ def options(r: ChordalRequest, *, k: int, i: int, toward: int | None = None) -> 
     """Part *i*'s plain heads at strike *k*: the chord tones near its home, and those within a third of *toward* (the
     part's last note where it must RESOLVE: the resolution is law, the home a preference -- toccata_implement.md S4f.2,
     C/1000's falling top ended on B3 and its resolution B-flat3 lay under the window); the top's whose line stays in
-    range, an inner part's inside its range."""
+    range and is no literal loop on its own (`loops_alone`), an inner part's inside its range."""
     home: float = r.home(k=k, i=i)
     near: set[int] = set(range(int(home) - NEAR, int(home) + NEAR + 1))
     if toward is not None:
@@ -148,4 +151,5 @@ def options(r: ChordalRequest, *, k: int, i: int, toward: int | None = None) -> 
     after = None if k == len(r.strikes) - 1 else r.after(k)
     return [h for h, ns in lines if all(lo <= p <= hi for _o, _d, p in ns)
             and not unresolved(notes=ns, head=h, slot=r.slots[k])
-            and resolvable(last=ns[-1][2], slot=r.slots[k], after=after) and resolves_over_bass(r, k=k, notes=ns)]
+            and resolvable(last=ns[-1][2], slot=r.slots[k], after=after) and resolves_over_bass(r, k=k, notes=ns)
+            and not loops_alone(ns, r.metre)]

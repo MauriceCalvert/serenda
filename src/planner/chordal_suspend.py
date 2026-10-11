@@ -9,9 +9,9 @@ from itertools import product
 from common.domain import HarmonicSlot
 from planner.chordal_clear import head_clear, inner_order
 from planner.chordal_figure import dissonant, leans
-from planner.chordal_heads import INNER, TOP, ChordalRequest, Step, options
-from planner.chordal_keys import struck_held
-from planner.idea_plan import INNER_CARRIES
+from planner.chordal_heads import TOP, ChordalRequest, Step, options
+from planner.chordal_keys import strike_holds, struck_held
+from planner.chordal_lands import lands, last_note, strike_clean, walkers
 from theory.grid_harmony import natural_scale_pcs
 from theory.metre import VALID_DURATIONS
 
@@ -64,12 +64,15 @@ def _resolves(r: ChordalRequest, *, k: int, i: int, head: int, held_from: tuple[
     slot: by a step (S6i.5, Bob's BLOCKER on D/1004 b12-13, a seventh left by a leap; S6j.5: every part, the walker's
     walk ending off the chord among them). Hard, by S6f.2's ruling on passing-tone treatment. Read on the part's FIRST
     SOUNDED note: a top line attacking at the strike sounds its first step from the head, never the head (S6n.5, Bob's
-    BLOCKER on C/1000 b17-18: the head E5 "resolved" a held E5 while B4 sounded, a fourth below it)."""
+    BLOCKER on C/1000 b17-18: the head E5 "resolved" a held E5 while B4 sounded, a fourth below it) -- and it must
+    land on a CONSONANCE of the new slot (Bob's BLOCKER on D/1016 b19-20: A5 over E "resolved" to G#5 struck over A,
+    a major seventh left by a ninth)."""
     if not held_from or k == 0:
         return True
     last: int = held_from[i][0]
     first: int = r.top_line(k=k, head=head)[0][0][2] if i == TOP else head
-    return not dissonant(pitch=last, slot=r.slots[k - 1]) or abs(first - last) <= _STEP_SEMITONES
+    return not dissonant(pitch=last, slot=r.slots[k - 1]) or (abs(first - last) <= _STEP_SEMITONES
+                                                              and not dissonant(pitch=first, slot=r.slots[k]))
 
 
 def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
@@ -87,33 +90,28 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
         plain: list[tuple[int, int | None]] = [
             (p, None) for p in options(r, k=k, i=i, toward=toward) if _resolves(r, k=k, i=i, head=p,
                                                                                 held_from=held_from)
-            and (r.walkable(k=k, i=i, head=p) if i == walker else i == TOP or head_clear(r, k=k, head=p))]
+            and (r.walkable(k=k, i=i, head=p) if i == walker else i == TOP or head_clear(r, k=k, head=p))
+            and lands(r, k=k, i=i, last=last_note(r, k=k, i=i, head=p, walker=walker))]
         held: int | None = None if not held_from or not free(r, k=k, i=i, walker=walker) else suspension_option(
             r, k=k, i=i, prev=held_from[i][0], prev_len=held_from[i][1])
         out.append(plain + ([(held_from[i][0], held)] if held is not None else []))
     return out
 
 
-def _walkers(r: ChordalRequest, k: int) -> tuple[int | None, ...]:
-    """Strike *k*'s walker choices: either inner part or none where the cell has an inner line; either inner part ONLY
-    where an inner part carries the half bar's idea (`idea_plan.INNER_CARRIES`, the arioso's sigh, toccata.md S6bb),
-    as the top must play its line -- walking was a choice the search dropped wherever the sigh cost more than the one
-    unit an unwalked line costs."""
-    if r.roles[k].kind == INNER_CARRIES:
-        return INNER
-    return (None,) + INNER if r.walks(k) else (None,)
-
-
 def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...],
-              keys: bool = True) -> list[Step]:
+              keys: bool = True, fixed: tuple[int, int] | None = None) -> list[Step]:
     """Every choice at strike *k*: the WALKER (either inner part where the cell has an inner line, or none: S6j.5), and
     each part a plain head or, where it is `free` and `suspension_option` allows, its held note; no two parts on one key,
     none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded; *keys* False skips
-    the held-key rule (the trace's count of what it refuses, S6n.4)."""
+    the held-key rule (the trace's count of what it refuses, S6n.4). *fixed* (part, head) offers that part that head
+    alone (`chordal_lands.completes`). No set the hands cannot hold over the strike is offered (`strike_holds`)."""
     bass: int = r.strikes[k].bass
     out: list[Step] = []
-    for walker in _walkers(r, k):
-        for combo in product(*_per_part(r, k=k, walker=walker, held_from=held_from)):
+    for walker in walkers(r, k):
+        per = _per_part(r, k=k, walker=walker, held_from=held_from)
+        if fixed is not None:
+            per[fixed[0]] = [(fixed[1], None)]
+        for combo in product(*per):
             pitches: tuple[int, ...] = tuple(p for p, _res in combo)
             if len(set(pitches)) != len(pitches) or bass in pitches or not inner_order(r, k=k, heads=pitches,
                                                                                          walker=walker):
@@ -121,6 +119,7 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
             step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
                         resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
                         walker=walker)
-            if not keys or not struck_held(r, k=k, step=step):   # never a key struck while held (S6l.14, playability)
-                out.append(step)
+            if ((not keys or not struck_held(r, k=k, step=step)) and strike_holds(r, k=k, step=step)
+                    and strike_clean(r, k=k, step=step)):
+                out.append(step)                # never a key struck while held (S6l.14), held by the hands: playability
     return out
