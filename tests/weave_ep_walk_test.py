@@ -126,3 +126,18 @@ def check_the_walks_memory_charges_a_bar_heard_before_in_both_forms() -> None:
             break
     assert got == sorted(vec for vec, _path in remembered)[:40]
 
+
+
+def check_only_the_first_walking_half_bar_joins_the_note_before_the_walk() -> None:
+    """The note before the walk joins its FIRST half bar only; a later half bar is joined to the one before it by the
+    walk's DP (Fm/1011, Bb/1012 in capriccio_work: every later half bar's figures were refused for not joining a bass
+    note half a dozen half bars back, and the episode admitted no walk). MUST-REJECT: the first half bar, after a
+    note two octaves off, offers nothing that joins it."""
+    from dataclasses import replace
+    fr = walk_frame()
+    before = prev_bass(fr)
+    far = [replace(before[-1], pitch=before[-1].pitch + 24)]
+    ks = walking(fr)
+    later = ks[-1]
+    assert contents(fr, later, far, False) == contents(fr, later, before, False) != []
+    assert contents(fr, ks[0], before, True) and not contents(fr, ks[0], far, True)

@@ -83,7 +83,7 @@ def contents(fr: Frame, k: int, before: Sequence[BassNote], first: bool) -> list
                     continue
                 if aim is not None and notes[-1].pitch == aim:
                     continue
-                for li in leads:
-                    if joined(list(before[-1:]) + li + [notes[0]]):
+                for li in leads:   # the note before the walk joins its FIRST half bar only: the walk's DP joins the rest
+                    if not first or joined(list(before[-1:]) + li + [notes[0]]):
                         out.append(Content(k, seat, member, offs, order, nxt, tuple(li), notes, tail))
     return out
