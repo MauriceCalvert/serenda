@@ -11,7 +11,7 @@ from common.testing.dto_builders import a_grid, a_slot
 from weave.weave_complex import example_a
 from weave.weave_leading_tone import DROPPED_KIND, dropped, dropped_slots, minor_dominant_natural
 from weave.weave_note import Placed
-from weave.weaver_search import _window_faults
+from weave.weave_window_faults import window_faults as _window_faults
 
 Q: Fraction = Fraction(1, 4)
 _AM_V: HarmonicSlot = a_slot(local_key="Am", function="D", numeral="V", root_pc=4, chord_pcs=frozenset({4, 8, 11}),

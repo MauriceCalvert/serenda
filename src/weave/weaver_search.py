@@ -28,24 +28,16 @@ from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
-from weave.weave_expo_plan import expo_plays
+from weave.weave_next_block import next_block, plays
 from weave.weave_window_faults import added_faults as _added_faults
 from weave.weave_home_steer import HomeSteer
 from weave.weave_deployed import WovenBody
-from weave.weave_gate import Span, gate_faults, relaxed_kinds
-from weave.weave_leading_tone import dropped_slots
-from weave.weave_march_plan import planned_levels
-from weave.weave_note import Placed, last_pitches, overlaps, surface_sorted, to_notes
+from weave.weave_note import Placed, surface_sorted
 from weave.weave_record import owned
 from weave.weave_search_budget import SearchBudget, variation_report
-from weave.weave_stamp import WovenStamp, as_heard, pending_stamp, stamp_candidates, stamp_spans
-from weave.weave_station_key import station_at_key, station_complex
-from weave.weaver_episode import march_candidates
-from weave.weaver_exposition import exposition_candidates
-from weave.weaver_search_steps import Unplaceable, _end, march_chunk, recorded, stretto_room
-from weave.weaver_station_stretto import StrettoRoom
-from weave.weaver_station import VARIED_TAG, entry_candidates
-from weave.weave_veto import veto_faults
+from weave.weave_stamp import WovenStamp, as_heard, stamp_spans
+from weave.weaver_search_steps import Unplaceable, _end, recorded
+from weave.weaver_station import VARIED_TAG
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -64,67 +56,17 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
               k: int, used: frozenset, budget: SearchBudget,
               grid: HarmonicGrid | None, stamps: tuple[WovenStamp, ...] = (),
               home: HomeSteer | None = None) -> WovenBody | Unplaceable | None:
-    """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
-    place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
-    with a MARCH (its whole certified model table, novelty-guarded), else place the ENTRY (its whole
-    certified candidate progression). Keep the first candidate that leaves the surface clean AND lets
-    the rest assemble; else advance it, and on exhaustion backtrack to the offending earlier block.
-    The complete assembly is a ``WovenBody`` with no stretto yet: each ``_try`` on the way back
-    records the stretto it accepted (``recorded``). ``None`` when no clean assembly exists within the
-    node budget -- the honest refuse; ``Unplaceable`` when a fixed station (an exposition step, an
-    entry) proves that none exists at all.
-
-    Every block's candidates are drawn against its STATION complex (``weave_station_key``): ``cx``
-    read in the key the plan sounds at that block's onset, so the block is a REAL transposition to
-    its station and sounds the station's own scale (#0411). ``cx`` itself stays the HOME complex --
-    the compass, the metre and the surface gate are key-independent.
-
-    A block that holds a DWELL (a march, a stretto) is also handed ``last_pitches(prefix)`` -- each
-    voice's last sounding pitch -- so its first held tone continues the dwell voice's own line
-    instead of restarting at the floor of its lane (#0430). The novelty-blind stream a FIXED station
-    is probed with passes an EMPTY map, which drops the reach bound and so enumerates a superset:
-    ``Unplaceable`` stays a proof."""
-    n: int = len(cx.parts.order)   # the exposition states the subject once in every part
-    bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
-    half: Fraction = bar / 2
-    if k < n:
-        onset: Fraction = (entries[k].bar - 1) * bar
-        # The exposition entry's key is the ENTRY's, never the grid slot under it: a tonal
-        # answer's grid slot at this very downbeat is the HOME key by design (its head answers at
-        # the fourth), and reading it there made the answer an exact octave copy of the subject.
-        at: WeaveComplex = station_at_key(cx=cx, key=entries[k].local_key)
-        stream = exposition_candidates(cx=at, entries=entries, k=k, onset=onset, used=used,
-                                       last=last_pitches(prefix))
-        fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
-            exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset(), last={}))
-        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps, home,
-                    None if k + 1 >= n else partial(expo_plays, cx, entries, k + 1, grid, stamps))
-    cursor: Fraction = _end(prefix)
-    last: dict[int, int] = last_pitches(prefix)
-    target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
-    stamp: WovenStamp | None = pending_stamp(stamps, prefix, before=target)   # an interior cadence before it
-    chunk, busy = march_chunk(prefix, target if stamp is None else stamp.start, half)   # S25 / S36's overhang
-    if chunk is not None:
-        onset, copies = chunk
-        direction: int = -1 if int(onset / half) % 2 == 0 else 1  # lawcheck: L028 half-bar index parity, a plain count not a musical unit
-        stream = march_candidates(cx=station_complex(cx=cx, grid=grid, onset=onset), onset=onset,
-                                  copies=copies, direction=direction, seed=int(onset / half),
-                                  levels=planned_levels(cx=cx, grid=grid, onset=onset, copies=copies),
-                                  used=used, last=last, busy=busy)
-        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps, home)
-    if stamp is not None:
-        return _try(cx, entries, body_bars, prefix, k, used, budget,
-                    stamp_candidates(cx=cx, stamp=stamp, cursor=cursor, last=last, grid=grid), None, grid, stamps, home)
-    if k >= len(entries):
+    """The EXECUTOR's step (plan_execute.md S7.3): the next block (``weave_next_block``: the exposition step, the march
+    into the next entry, an interior cadence's stamp or the entry, ``k`` the next development entry), its first
+    candidate that adds no hard fault, keeps the drawn homes and leaves the block AFTER it a clean candidate
+    (``weave_next_block.plays``) committed -- no backtracking. The complete body is a ``WovenBody``; each ``_try`` on
+    the way back records the stretto it committed (``recorded``)."""
+    block = next_block(cx=cx, entries=entries, body_bars=body_bars, prefix=prefix, k=k, used=used, grid=grid,
+                       stamps=stamps)
+    if block is None:
         return WovenBody(surface=prefix)
-    entry: EntrySpec = entries[k]
-    at = station_complex(cx=cx, grid=grid, onset=target)
-    room: StrettoRoom = stretto_room(entries=entries, k=k, stamps=stamps, target=target, bar=bar, body_bars=body_bars)
-    stream = entry_candidates(cx=at, entry=entry, onset=target, used=used, last=last, room=room)
-    fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
-             f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
-                                            used=frozenset(), last={}, room=room))
-    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps, home)
+    return _try(cx, entries, body_bars, prefix, block.next_k, used, budget, block.stream, block.fixed, grid, stamps,
+                home, partial(plays, cx, entries, body_bars, grid, stamps, block.next_k))
 
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
@@ -149,7 +91,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
             continue
         if plays is not None and not plays(prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
                                            used | {coord}):
-            kinds["the next exposition step dead"] = kinds.get("the next exposition step dead", 0) + 1
+            kinds["the block after it dead"] = kinds.get("the block after it dead", 0) + 1
             continue
         if home is not None and home.walk is not None and not home.walk.opens(
                 prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block), heard):
