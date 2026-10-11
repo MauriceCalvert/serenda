@@ -276,6 +276,37 @@ devices (left to right) and plans every station; the executor replaces `weave_it
 `weaver_tables.admissible`. Accept on 24 `capriccio_work` seeds at once (the fugue is what overruns today), every one
 under `timeout 180`, and an invention/sinfonia screen alongside.
 
+### 7.3.1 Phase 2 measured (2026-10-11)
+
+Step 1 on 24 `capriccio_work` seeds at once (1000-1023, major even, minor odd; `timeout 180`; one machine-lock job):
+`weaver_search._try` made the executor (the first candidate whose sounded block adds no hard fault, committed, the rest
+assembled after it; no backtracking, no budget; a station with none ASSERTS with what it drew and why), and the weave's
+other refusals (R16's home-median drift, a walked episode PLAN-EMPTY) made asserts, so no substitute subject is woven.
+
+**First screen:** 19 of 24 died at a station whose candidate stream was EMPTY -- novelty-blind and context-free, the
+old `Unplaceable` proof -- the drawn subject's, which the substitution walk had hidden by weaving a later subject.
+**The subject certificate** (`weave.weave_certificate.uncovered`, read by `driver_weave.plannable` through
+`driver_weave_attempt.certify`): before a subject is woven every fixed station of its plan (exposition steps,
+development entries) must offer a candidate; the plan walk takes the first certified subject, ranking on through the
+pool (`_WEAVE_SUBSTITUTION_CAP`) -- certification is the subject's, never the form's (eight planner refusals in a row
+still refuse the FORM, `_PLAN_WALK_CAP`). Seeds walked 0-36 subjects to a certified one.
+
+**With the certificate:** 13 of 24 compose, every one with no search and no substitute. The rest, by cause:
+
+| Cause | Seeds | What it needs |
+|---|---|---|
+| Over 180 s (time in the chordal capriccio's pricing, the certificate's full entry streams -- variant ranking and orbit gates -- and the walked episodes' `compose_episode`) | A/1010, Cm/1021, Dm/1003, E/1004 | cost: the certificate to read only a station's first candidate cheaply; the episode walk as the exact DP the design allows, its verify loop gone |
+| R16: a drawn part's body median 1-2 semitones outside its home window | Am/1015, Dm/1017, Gm/1019 | homes held by construction: the executor's seat octave steered by the running median (a plan fact, never a refusal) |
+| A walked episode PLAN-EMPTY: no walk content at the episode's first half bar (the lead-in cannot join the bass note before it, Bm/1013), at a middle half bar (the subject's sets admit none, Bb/1012), or at its last (no landing on the next block's bass, Fm/1011) | Bb/1012, Bm/1013, Fm/1011 | the certificate to read each episode's sets context-free (subject-level); the seams' bass pitches planned so the walk can join and land (register facts at the entry before and after an episode) |
+| An exposition step clashing with the committed step before it (`parallel_perfect`, `unresolved_struck_second`) | F/1018 (and Gm/1019 on another subject) | the exposition planned jointly: its steps' breaths and seats chosen together (an exact choice over a few candidates) |
+| The form plans for no subject on the route and its shorter one | G/1008 | the planner's development draw (phase 3's grammar), not the weave |
+
+Phase 1's executors also fail inside `capriccio_work` where `--genre capriccio` never reached (S7.2.1's follow-up,
+landed); and `chordal_lands.completes` read the JOINT fact on every set it built, which multiplied through the strikes
+(Dm/1003 past 180 s): it now reads the strike alone (`head_sets(joint=False)`), the joint fact being the executor's on
+the set it takes. Branch `s/fugue-plan` holds the measurement code (not on master: it composes no more pieces than
+master's search yet).
+
 ### 7.4 Phases 3-6
 
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small
