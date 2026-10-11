@@ -75,7 +75,7 @@ _DESCENT_TEMPLATES: frozenset[str] = frozenset({"cadenza_grande", "comma_corrent
 # (a third-close on E4) aimed its root at 40 and found C2 nearer than C3: the close then
 # grounds 19 semitones under its own approach (G3 -> C2), which the checker reads as a masked
 # resolution -- the arc band kept C2 out only where the band was high enough (#0417), and the
-# scarlatti genre's lower band let it in (final_ninth, Dm/4 and Em/3: A3 -> D2, B3 -> E2).
+# essercizio genre's lower band let it in (final_ninth, Dm/4 and Em/3: A3 -> D2, B3 -> E2).
 # Where the band holds no root that high, its highest root is taken.
 _FINAL_BASS_DROP: int = 24
 

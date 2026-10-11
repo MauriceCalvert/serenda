@@ -116,7 +116,7 @@ class FigurationSpec:
     # they are byte-identical; render_arioso asserts it is present (A005: the planner
     # must have drawn and carried it).
     arioso_plan:  "AriosoPlan | None" = None
-    # The right hand's per-bar figure schedule (the scarlatti genre's keyboard texture, scarlatti_genre.md S4 G3):
+    # The right hand's per-bar figure schedule (the essercizio genre's keyboard texture, scarlatti_genre.md S4 G3):
     # role, rhythm cell and restatement shift per piece-bar, drawn in the planner (planner.figure_plan) and read by
     # the surface's `figure_cells` rhythm and `sequence_head` deployment, which refuse a span without it. None for
     # every other genre, which never sets it -- so they are byte-identical.

@@ -10,7 +10,7 @@ migrated. None did: T10 excised the figuration Form and the VM's `realize_span` 
 figures itself. The family is the ONLY one that reads the head, so each entry carries its own
 preconditions (#0372).
 
-`sequence_head` (registered 2026-10-09, the scarlatti genre's G3, the family's live user) is the
+`sequence_head` (registered 2026-10-09, the essercizio genre's G3, the family's live user) is the
 designed head-derived deployment, `melody_fill.fill_line` rebuilt around the piece's figure plan
 (`surface_figure`). Every deployment takes `departure`, the first lead pitch of the cadence stamp that
 follows the span (None where none follows), which `sequence_head` walks its last bar to.

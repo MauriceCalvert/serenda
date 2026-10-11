@@ -1,5 +1,5 @@
 """The sixth surface family `grip` in the recipe (G3d `docs/Tier3_Design/scarlatti_grips/design.md` S6.7): the block
-requires it, the dispatch binds it, the shipped scarlatti genre declares a bound key (`lockstep` since B9 passed)."""
+requires it, the dispatch binds it, the shipped essercizio genre declares a bound key (`lockstep` since B9 passed)."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -47,5 +47,5 @@ def check_none_strikes_nothing() -> None:
 
 
 def check_the_scarlatti_genre_declares_grip() -> None:
-    surface = yaml.safe_load((_ROOT / "data" / "genres" / "scarlatti.yaml").read_text(encoding="utf-8"))["surface"]
+    surface = yaml.safe_load((_ROOT / "data" / "genres" / "essercizio.yaml").read_text(encoding="utf-8"))["surface"]
     assert surface["grip"] in GRIP

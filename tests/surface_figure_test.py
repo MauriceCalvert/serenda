@@ -1,4 +1,4 @@
-"""The scarlatti genre's keyboard texture, primitive by primitive (scarlatti_genre.md S4 G3; surface_algebra.md S6):
+"""The essercizio genre's keyboard texture, primitive by primitive (scarlatti_genre.md S4 G3; surface_algebra.md S6):
 `figure_cells`, `sequence_head` (`melody_fill.fill_line` rebuilt) and `beat_bass` (the gait bass's MOVING preference),
 on a hand-built 3/8 span. Must-reject fixtures: a missing head, a missing figure plan, a non-two-voice layout; the
 gait's own bass unchanged by the moving preference."""

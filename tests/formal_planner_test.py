@@ -421,7 +421,7 @@ def check_the_grounding_root_stays_inside_the_planned_band() -> None:
     third-close arriving on E4=64 -- aims the root at 40, where C2=36 is NEARER than C3=48:
     taken as nearest, the close grounds 19 semitones under its own approach (G3 -> C2), which
     the checker reads as a masked resolution. MUST REJECT C2 however wide the band (the
-    scarlatti genre's let it in: final_ninth, A3 -> D2); where the band holds no root at or
+    essercizio genre's let it in: final_ninth, A3 -> D2); where the band holds no root at or
     above the aim, its highest is taken."""
     from planner.cadence_planner_octaves import _FINAL_BASS_DROP, _root_seat
     aim: int = 64 - _FINAL_BASS_DROP

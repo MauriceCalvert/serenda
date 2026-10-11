@@ -295,7 +295,7 @@ class PeriodicModel(CompositionModel):
         self, *, brief: ResolvedBrief, tracer: Tracer,
     ) -> GeneratedSubjectPair | None:
         # A dance states no subject: its identity is its gait, not a stated theme. A genre whose SURFACE
-        # deployment sings a head (the scarlatti genre's `sequence_head`, scarlatti_genre.md S4 G3) draws one
+        # deployment sings a head (the essercizio genre's `sequence_head`, scarlatti_genre.md S4 G3) draws one
         # here, from the subject source (D020) -- composed on demand, as the committed library holds 4/4 frames
         # only -- and its Kopfmotiv becomes the head (build_spans). Lazy imports: the gait path warms neither.
         if not _sings_head(brief=brief):

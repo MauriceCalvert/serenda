@@ -1,6 +1,7 @@
-# The `scarlatti` genre (docs/Tier3_Design/scarlatti_genre.md; his words 2026-10-08: "create a sonata genre using
-# scarlatti data", "let's call the genre scarlatti"): a keyboard sonata in two halves, each written out once (R7:
-# A004 kept). Named for its CORPUS, scarlatti.db (DCML, K 1-100); composing never reads a named sonata (R10).
+# The `essercizio` genre (docs/Tier3_Design/scarlatti_genre.md; his words 2026-10-08: "create a sonata genre using
+# scarlatti data"; named `scarlatti` until 2026-10-11, then renamed for Scarlatti's own title, the Essercizi per
+# gravicembalo of 1738 -- his ruling): a keyboard sonata in two halves, each written out once (R7:
+# A004 kept). Drawn from its CORPUS, scarlatti.db (DCML, K 1-100); composing never reads a named sonata (R10).
 # G1 (the form plan): the periodic Form with the measured binary key plan -- the medial key, where the first half
 # settles in it, where the second half regains home -- drawn from the `plan_models:` table below. G3 (the keyboard
 # texture, S4 G3): the surface algebra, revived for this genre by his ruling of 2026-10-09 (the dances stay shelved) --
@@ -8,7 +9,7 @@
 # scarlatti_phrase_design.md; it absorbs G2), all drawn from the slice's phrase table: P1 each half closes about every
 # five bars; P2 phrases return earlier phrases' material; P3 each hand chords by phrase; P4 each phrase's arch and
 # the free bars that break into chords.
-occasion:            scarlatti
+occasion:            essercizio
 form:                periodic
 idiom:               chordal
 # The slice the Form plans from: the binary key plan (G1) and the right hand's figure plan (G3), both mined from it.

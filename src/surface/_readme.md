@@ -57,7 +57,7 @@ the lines (no line pitch can move).
 - `surface_continuo.py`, `surface_companion.py` — continuo realization: the accompany producer
   for the three-voice continuo texture and its single monophonic arpeggiated inner voice.
 
-- `surface_figure.py` — the head-derived right hand (the `scarlatti` genre's keyboard texture,
+- `surface_figure.py` — the head-derived right hand (the `essercizio` genre's keyboard texture,
   scarlatti_genre.md S4 G3): the `figure_cells` rhythm and the `sequence_head` deployment, both read off the
   piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`, with its landing
   (`melody_landing.py`) and its chord-tone reading (`melody_chord_tones.py`) split out unchanged.
@@ -73,7 +73,7 @@ the lines (no line pitch can move).
 
 Continuo is the one sanctioned exception to the standing two-voice rule.
 
-**Live user (2026-10-09):** the `scarlatti` genre declares the first live `surface:` block (operator ruling
+**Live user (2026-10-09):** the `essercizio` genre declares the first live `surface:` block (operator ruling
 2026-10-09: the surface algebra revived for this genre; the dances stay shelved). Every deployment takes
 `departure`, the first lead pitch of the cadence stamp that follows the span, from `render_surface`.
 

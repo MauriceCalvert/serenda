@@ -186,7 +186,7 @@ of the BWV slice give it (operator ruling, 2026-08-03).
 - **Line note** — the one unmarked member of a grip: what every line reader reads
   (`theory.voice_line`). A co-onset group with no grip tone (every producer before G3d: the duetto's
   pseudo-third double, the struck support, the sequence stacks, the arioso octaves, a corpus double
-  stop) reads its LOWEST member as its line note. In the scarlatti genre "head" also means the
+  stop) reads its LOWEST member as its line note. In the essercizio genre "head" also means the
   subject's Kopfmotiv, so documents say "line note". The names G3d's later build steps take (its
   design S2): the surface family key `grip:` (values `none`, `lockstep`), the sidecar `<stem>.lines`,
   the trace lines `L1 Grips` and `L2g`. "Double-stop" stays the bowed and corpus term

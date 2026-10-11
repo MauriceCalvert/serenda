@@ -189,8 +189,8 @@ their rhythm cells are even 16ths (8ths for triples).
 2. Openings on a longer note (3%) and the 4-note cell (1%): left out -- **yes**.
 3. Order: **T1 to T5 in order**.
 
-(Also ruled the same day: the genre is to be renamed `essercizio`, Scarlatti's own title -- a separate change, after
-T5; the corpus DB keeps its name.)
+(Also ruled the same day: the genre is to be renamed `essercizio`, Scarlatti's own title; the corpus DB keeps its
+name. DONE 2026-10-11 on his word, before T4: `--genre essercizio`, the four composes byte-identical to S14's.)
 
 ## 10. T1 as built (2026-10-11)
 

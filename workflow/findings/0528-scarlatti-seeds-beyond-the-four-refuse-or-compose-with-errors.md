@@ -28,7 +28,7 @@ D/3 14 -> 6, F/4 24 -> 9, Gm/16 18 -> 6).
 ## Repro
 
 ```
-.venv\Scripts\python.exe tools\compose.py --genre scarlatti --home-key Dm --seed 6 --out <dir> --mechanical --no-pdf
+.venv\Scripts\python.exe tools\compose.py --genre essercizio --home-key Dm --seed 6 --out <dir> --mechanical --no-pdf
 ```
 (likewise F/12, D/3, F/4, Gm/16; each about 5 s; logs in the session's `output\w4_ours16\`, and on the two older trees
 `D:\q1\_w4_out_76f3cda96\`, `D:\q1\_w4_out_cc0225260\`).

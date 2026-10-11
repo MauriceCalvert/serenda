@@ -172,10 +172,10 @@ sets:
       the sequence (the genre's default idiom: its two-note stacks), the chordal body (the struck support) and the
       arioso (the octave-double arrivals).
     composes:
-      - {genre: scarlatti, key: C, seeds: [1]}
-      - {genre: scarlatti, key: G, seeds: [2]}
-      - {genre: scarlatti, key: Am, seeds: [2]}
-      - {genre: scarlatti, key: Dm, seeds: [4]}
+      - {genre: essercizio, key: C, seeds: [1]}
+      - {genre: essercizio, key: G, seeds: [2]}
+      - {genre: essercizio, key: Am, seeds: [2]}
+      - {genre: essercizio, key: Dm, seeds: [4]}
       - {genre: duetto, key: C, seeds: [1000, 1001]}
       - {genre: duetto, key: G, seeds: [1000, 1001]}
       - {genre: duetto, key: Am, seeds: [1000, 1001]}

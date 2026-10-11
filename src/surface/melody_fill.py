@@ -1,6 +1,6 @@
 """The head-derived line: a head stated, said again, and left (scarlatti_genre.md S2.7, S4 G3).
 
-`fill_line` is the `sequence_head` deployment's line (surface_deploy), rebuilt 2026-10-09 for the scarlatti genre's
+`fill_line` is the `sequence_head` deployment's line (surface_deploy), rebuilt 2026-10-09 for the essercizio genre's
 right hand. It had no caller since the melody-core arch planner that drew its goals was deleted (D3); its old form
 restated the head in EVERY bar but the last, and the corpus refutes that: three bars in four are not a restatement
 of the bar before (S2.7). The line now follows the piece's FIGURE PLAN (`planner.figure_plan`), bar by bar:

@@ -1,4 +1,9 @@
-# The `scarlatti` genre — a keyboard sonata in two repeated halves
+# The `essercizio` genre — a keyboard sonata in two repeated halves
+
+**Renamed 2026-10-11** (the operator): the genre `scarlatti` is now `essercizio`, Scarlatti's own title (the
+*Essercizi per gravicembalo*, 1738) -- `data/genres/essercizio.yaml`, occasion `essercizio`, compose with
+`--genre essercizio`. The corpus (`scarlatti.db`), its slice (`scarlatti_binary`) and this document's file name keep
+theirs; below, "the scarlatti genre" in the record means this genre.
 
 Status: STUDY DONE (first and second pass, 2026-10-08; fourth pass, the right hand's figure, 2026-10-09; fifth pass,
 the hands' chords, S2.8, 2026-10-09); R7 decided
