@@ -1,7 +1,8 @@
 # Plan, then execute: the search code removed
 
-**Status:** DESIGN, reviewed by the operator 2026-10-10 (decisions in section 6). **ON HOLD for about a month** from
-2026-10-10; section 7 is the work to be done, written to be picked up cold. No search code has been removed yet.
+**Status:** reviewed by the operator 2026-10-10 (decisions in section 6). Phase 1 (the capriccio) landed 2026-10-11;
+phase 2 (the woven fugue) landed IN PART the same day, on the operator's word, with one suite still short of master
+(S7.3.1). **ON HOLD from 2026-10-11 until November 2026:** restart at **S7.3.2**, written to be picked up cold.
 **Ruling** (the operator, 2026-10-10): *"the problem is that we're searching when we should have planned"* -- *"remove
 all the search code. back to basics. plan properly and then execute, it must pass or there's a bug"*. Refined the same
 day:
@@ -358,8 +359,51 @@ G/1008's form are all master's too); sinfonia 23 vs 20; fugue4 22 vs 19 (left: G
 shares); organ_trio 23 vs 23 (Dm/1017 both); **trio_sonata 20 vs 23** -- F/1018 (cured by the clean-alone fact,
 confirmed on one compose), Cm/1021 (R16: part 1's body median 70 under its window 71-81, still after the fact) and
 Bm/1013 (over 180 s: the plan walk re-plans each subject and the entry planner's anchor-grid search refuses many,
-phase 3's cost). **Not yet landable:** trio_sonata must reach master's 23 (Cm/1021, Bm/1013), all five re-screened
-with the clean-alone fact, then Bob's spot-check (fugue4 D/1016 major, Am/1015 minor: seeds master never composed).
+phase 3's cost). **Landed anyway** (the operator, 2026-10-11: *"commit, merge, ff, prune. this project is on hold for
+a month"*), with trio_sonata short of master, the five suites not re-screened with the clean-alone fact, no Bob
+spot-check and no full-suite run. S7.3.2 is what remains.
+
+### 7.3.2 Restart (November 2026): where phase 2 stands
+
+**On master:** the weave is a strict executor (`weaver_search`: first passing candidate committed, no backtracking,
+no budget); the subject certificate (`weave_certificate`: every fixed station offers a candidate clean on its own;
+the exposition assembles, `weave_expo_plan`) is read by the plan walk (`driver_weave.plannable`, through the pool to
+`_CERTIFIED_WALK_CAP`); every block reads the block after it (`weave_next_block.plays`); R16 is held at the seat
+(`weave_place.home_seat`) and steered (`weave_home_steer`); walked episodes' openings are read in step
+(`weave_episode_check`). Nothing substitutes a subject after the weave; a dead block asserts with what killed it.
+
+**Do first, in order:**
+1. **Re-screen all five suites** (capriccio_work, sinfonia, fugue4, organ_trio, trio_sonata) on master with the
+   clean-alone fact, and run the full suite (`pytest -n 16 --dist loadfile tests`) -- neither was done at landing.
+2. **trio_sonata back to master's 23/24** (it was 20 on the branch; master's numbers are in the table below):
+   - Cm/1021: R16 -- part 1's body median 70 under its window 71-81 at the end of the weave, though the seat and the
+     steer hold. Read where the steer's running median and the final body median part (the rest pass and the demud
+     move notes after the steer read them, `weaver._demud`, `weave_rest_pass`): the fact must read what is finally
+     sounded.
+   - Bm/1013: over 180 s -- the plan walk re-plans every subject it ranks through, and the block path's entry planner
+     (`_search_anchor_grid`, phase 3's search) refuses many ("every candidate of the delay x lead-drop x CS-anchor grid
+     fuses or collides"). Either a cheap certificate read BEFORE the plan, or phase 3.
+3. **capriccio_work's three over 180 s** (A/1010, E/1004, Fm/1011; master fails them too): the same cost -- a subject
+   walk of up to 14+ re-plans. Phase 3 (the entry planner's anchor grid as a plan) is its cure.
+4. **Bob spot-check** one major and one minor fugue (fugue4 D/1016 and Am/1015 were chosen: seeds master never
+   composed), then log.
+5. **Phase 2's rest** (section 4.2, inventory rows 12-30): `_SUBSTITUTE_DELTAS`, the novelty double streams,
+   `deployed_first` and the plain backstop, the march parity backstop, the episode walk's verify-retry
+   (`compose_episode`), the stretto hold's fallback, the supports' rests -- each a plan fact or an assert.
+
+**Measured 2026-10-11** (24 seeds 1000-1023, major on even seeds, minor on odd: C Am D Dm E Em F Gm G Cm A Fm Bb Bm
+Eb Am D Dm F Gm G Cm A Em; all launched at once under `tools/machine_lock.py run`, each `timeout 180` with stdin from
+`/dev/null` and `OPENBLAS/OMP/MKL_NUM_THREADS=1`; master `dc51226c7` with `--walk-workers 1`):
+
+| Suite | Branch | Master | Branch fails | Master fails |
+|---|---|---|---|---|
+| capriccio_work (`tools/capriccio_fugue.py --occasion capriccio_work --no-render`) | 20 | 18 | A/1010, E/1004, Fm/1011 (180 s), G/1008 (form) | those + Am/1015, Cm/1021 |
+| sinfonia | 23 | 20 | G/1008 (form) | G/1008, Am/1015, Cm/1021, Em/1023 |
+| fugue4 | 22 | 19 | G/1008, Dm/1017 (form) | those + Am/1015, D/1016, F/1006 |
+| organ_trio | 23 | 23 | Dm/1017 (form) | Dm/1017 |
+| trio_sonata | 20 | 23 | F/1018 (cured since), Cm/1021, Bm/1013, Dm/1017 | Dm/1017 |
+
+`--walk-workers` is gone from `tools/compose.py` (it sized only the substitutes' pool): a screen passes no such flag.
 
 ### 7.4 Phases 3-6
 
