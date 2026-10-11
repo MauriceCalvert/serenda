@@ -1,6 +1,6 @@
 """The phrase plan's last per-bar FIGURE draws, in their order: the returns restating their sources' figures (P2,
-`planner.phrase_material.restate_figures`), then the two-tune topics over the figuration spans the returns leave free
-(scarlatti_two_tunes.md S5.1, `planner.two_tune_plan.draw_two_tunes`) for a surface whose right hand is the
+`planner.phrase_material.restate_figures`), then the two-tune topics over the figuration spans, each return carrying its
+source's topics whole (scarlatti_two_tunes.md S5.1, S15, `planner.two_tune_plan.draw_two_tunes`) for a surface whose right hand is the
 head-derived line (`sequence_head`) -- one call, so the spine (`composition_model.periodic`) reads one decision. Each
 draw keeps its own seeded stream (A005).
 """
@@ -30,7 +30,7 @@ def restated_figures(*, plan: FigurePlan, phrases: PhrasePlan, figurations: Sequ
     returns: frozenset[int] = frozenset(t for t, _s in pairs)
     tracer.trace_decision("L1 Two-tune spans: " + " ".join(
         f"{f + 1}-{f + n}{'R' if returns & set(range(f, f + n)) else ''}" for f, n in spans))
-    plan = draw_two_tunes(plan=plan, spans=spans, returns=returns, table=load_two_tunes(slice_name=slice_name),
+    plan = draw_two_tunes(plan=plan, spans=spans, pairs=pairs, table=load_two_tunes(slice_name=slice_name),
                           metre=metre, seed=seed)
     tracer.trace_decision("L1 Two tunes: " + (" ".join(
         f"{b + 1}:{t.rule}{'*' if t.start else ''}{'' if t.restate is None else f'~{t.restate:+d}'}"

@@ -208,7 +208,8 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
 - `two_tune_plan.py`, `two_tune_shape.py`, `two_tune_load.py` -- the TWO-TUNE topics (scarlatti_two_tunes.md S5.1,
   S12-S14): the loader validates `data/mined/<slice>/two_tunes.yaml` (`tools/mine_two_tunes.py`); `two_tune_shape`
   sets the piece's targets (at least his rates: topics, bars in topics, restated topics) and draws each topic's
-  shape; `two_tune_plan` places topics in the figuration spans until every target is met (salt 971), an assertion
+  shape; `two_tune_plan` places topics in the figuration spans until every target is met (salt 971), each return
+  carrying its source's topics whole (S15), an assertion
   where the spans cannot hold them. `phrase_figures.py` -- the returns restate their sources' figures, then the
   two-tune draw, one call for `periodic`.
 - `phrase_head_owners.py`, `binary_phrases_heads.py` — H1 (scarlatti_phrase_design.md S11): per phrase, the phrase

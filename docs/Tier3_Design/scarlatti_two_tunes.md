@@ -314,7 +314,7 @@ four T3 pieces' real spans, 500 seeds each: no refusal; topics median 6 (C/1 5) 
 one of the 20 shifts of +-6 was that artefact (C/1's "no legal gait bass line" under a +6 restatement). Measured from a
 note to the same tune's note: -4..+4, and +7 twice (an octave).
 
-**Returns** still carry none (S12): the targets are met without them. Whether a return should restate its source's
+**Returns** still carry none (S12; superseded by S15): the targets are met without them. Whether a return should restate its source's
 topic, as his do, is the operator's question (asked with this delivery).
 
 **Prediction** (the confirming compose of C/1, G/2, Am/2, Dm/4):
@@ -351,6 +351,21 @@ median 7 [6.3, 7.7] against his 4 [0.2, 12]; bar share 0.24 [0.22, 0.26] against
 36.5 notes against 15 [1.2, 33.6] -- OUT: Dm/4's 8-bar pair sequence (48) and G/2 (43), runs of his own measured lengths
 (his bars sample holds 9 and 10). At least his rates on every measure, as ruled. Delivered to
 `d:\downloads\serenda\scarlatti_two_tunes` with a README naming every topic's bars.
+
+## 15. Returns carry their sources' topics (2026-10-11)
+
+The operator: *"returns carry topics"* (his returns restate their sources' figures, two tunes included; S14 left ours
+bare). **Built** (`planner.two_tune_plan`): the draw still runs after the returns restate their sources' figures and
+places NEW topics only in spans without a return's bar; a topic on bars a return copies is placed only where every such
+return takes it WHOLE -- inside one of the return's spans, before its landing bar, no topic beside it -- and is written
+there too, counted toward the targets. A return of a return carries its first source's topic (G/2: 100-102 <- 59-61 <-
+55-57). A topic a return would copy only in part is never placed (`_offsets`); `phrase_material` is unchanged (the copy
+of the figure rows already precedes the draw, and the topic's marking writes the same rows on source and copy).
+
+**Checked by the draw alone** (the operator: no recompose, no tests), the four pieces' real spans and returns, 300 seeds
+each: no refusal; topics median 5-7, bars in topics 19-20%, of them a median 4-8 topic bars in returns. Tests written,
+not run: `tests/two_tune_plan_test.py` (a return carries its source's topics whole, a return of a return too; a topic a
+return would copy in part is never placed).
 
 ## 9. Sources
 
