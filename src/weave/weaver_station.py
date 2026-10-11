@@ -215,3 +215,4 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
     yield from statement_candidates(cx=cx, entry=entry, onset=onset, used=used, last=last)
 
 
+

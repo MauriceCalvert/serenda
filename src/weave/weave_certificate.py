@@ -11,7 +11,7 @@ measurement (phase 2 step 1): 19 of 24 strict weaves died at a station with no c
 The planner takes the first subject whose plan is certified (``driver_weave.plannable``): the operator's "try another"
 decided before a note is woven, never after a refusal.
 """
-from collections.abc import Iterator
+from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import EntrySpec, FormalPlan
@@ -22,7 +22,10 @@ from weave.weaver import register_planned
 from weave.weaver_exposition import exposition_candidates
 from weave.weave_expo_plan import exposition_assembles
 from weave.weaver_search_steps import stretto_room
-from weave.weaver_station import entry_candidates
+from weave.weave_entry import level_feasible
+from weave.weave_line import relevelled
+from weave.weaver_key import level_for_key
+from weave.weaver_station import VARIED_TAG, _VARIANTS_OFFERED, _inversion, _statement, entry_candidates
 
 
 def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...]) -> str | None:
@@ -31,7 +34,7 @@ def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, .
     entries: list[EntrySpec] = plan.entries
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
     for k, entry in enumerate(entries):
-        if next(_stream(cx=planned, plan=plan, stamps=stamps, k=k, bar=bar), None) is None:
+        if not _exists(cx=planned, plan=plan, stamps=stamps, k=k, bar=bar):
             return (f"the bar-{entry.bar} {'exposition' if k < len(cx.parts.order) else entry.treatment} entry "
                     f"({entry.local_key}, subject in voice {entry.lead_voice}) has no candidate")
     if not exposition_assembles(cx=planned, entries=entries, grid=plan.harmonic_grid, stamps=stamps):
@@ -39,14 +42,33 @@ def uncovered(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, .
     return None
 
 
-def _stream(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...], k: int,
-            bar: Fraction) -> Iterator[tuple]:
-    """Station *k*'s novelty-blind, context-free candidate stream, as ``weaver_search._assemble`` draws it."""
+def _exists(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...], k: int, bar: Fraction) -> bool:
+    """Whether station *k* offers a candidate, read as ``weaver_search._assemble`` would draw it, novelty-blind and
+    context-free (``_entry_exists``: no ranking)."""
     entries: list[EntrySpec] = plan.entries
     onset: Fraction = (entries[k].bar - 1) * bar
     if k < len(cx.parts.order):
-        return exposition_candidates(cx=station_at_key(cx=cx, key=entries[k].local_key), entries=entries, k=k,
-                                     onset=onset, used=frozenset(), last={})
+        return next(exposition_candidates(cx=station_at_key(cx=cx, key=entries[k].local_key), entries=entries, k=k,
+                                          onset=onset, used=frozenset(), last={}), None) is not None
     room = stretto_room(entries=entries, k=k, stamps=stamps, target=onset, bar=bar, body_bars=plan.body_bars)
-    return entry_candidates(cx=station_complex(cx=cx, grid=plan.harmonic_grid, onset=onset), entry=entries[k],
-                            onset=onset, used=frozenset(), last={}, room=room)
+    return _entry_exists(cx=station_complex(cx=cx, grid=plan.harmonic_grid, onset=onset), entry=entries[k],
+                        onset=onset, room=room)
+
+
+def _entry_exists(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, room: object = None) -> bool:
+    """Whether the station's novelty-blind, context-free stream (`weaver_station.entry_candidates` with nothing used and no last
+    pitches) yields a candidate -- read WITHOUT ranking its variants: a statement's or an inversion's stream is its
+    variants' and the plain complex's, so it yields exactly when one of them does, the plain first, the cheapest (the
+    certificate's reading, plan_execute.md S4.2: ranking every variant by a full check_piece took 38 s of a work)."""
+    if entry.treatment in ("stretto", "mirror_stretto"):
+        return next(entry_candidates(cx=cx, entry=entry, onset=onset, used=frozenset(), last={}, room=room),
+                    None) is not None
+    inverted: bool = entry.treatment == "inversion"
+    one = _inversion if inverted else _statement
+    want: int = level_for_key(cx.key, entry.local_key)
+    offered = (entry.varied or ())[:_VARIANTS_OFFERED] if inverted else (entry.varied or ())  # as each stream offers
+    variants = [(k, replace(cx, lines=tuple(relevelled(ln, lv) for ln, lv in zip(cx.lines, variant))))
+                for k, variant in enumerate(offered)]
+    return any(next(one(cx=vcx, entry=entry, onset=onset, used=frozenset(), last={}, tag=tag), None) is not None
+               for vcx, tag in [(cx, ())] + [(v, (VARIED_TAG, k)) for k, v in variants
+                                             if inverted or level_feasible(v, want)])
