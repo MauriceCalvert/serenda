@@ -64,7 +64,7 @@ class ChordalRequest:
                                               # it, the fast section included (S6u, S6cc)
     start: Fraction = field(init=False)
     memo: dict[tuple[int, int, int], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
-    fits: dict[tuple[int, int, int], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
+    fits: dict[tuple[int, int, int], frozenset[int | None]] = field(init=False, default_factory=dict, compare=False, repr=False)
     joint: dict[tuple[object, ...], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:

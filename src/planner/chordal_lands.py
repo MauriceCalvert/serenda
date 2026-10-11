@@ -54,24 +54,28 @@ def lands(r: ChordalRequest, *, k: int, i: int, last: int) -> bool:
 
 def _resolves_to(r: ChordalRequest, *, k: int, i: int, last: int, head: int) -> bool:
     """Whether part *i*'s *head* at strike *k* resolves *last* by a step onto a consonance, off the bass's key, in a set
-    the strike can play (`completes`), as some walker choice plays it, landing in turn."""
+    the strike can play (`completes`) UNDER A WALKER that lets the part play the head -- walking it, or holding it --
+    landing in turn (capriccio_work F/1018: a resolution an inner part could only hold was vouched for by sets in
+    which it walked, and the strike had none)."""
     first: int = r.top_line(k=k, head=head)[0][0][2] if i == TOP else head
-    if (abs(first - last) > _STEP_SEMITONES or dissonant(pitch=first, slot=r.slots[k]) or head == r.strikes[k].bass
-            or not completes(r, k=k, i=i, head=head)):
+    if abs(first - last) > _STEP_SEMITONES or dissonant(pitch=first, slot=r.slots[k]) or head == r.strikes[k].bass:
         return False
+    able: frozenset[int | None] = completes(r, k=k, i=i, head=head)
     if i == TOP:
-        return lands(r, k=k, i=i, last=last_note(r, k=k, i=i, head=head, walker=None))
+        return bool(able) and lands(r, k=k, i=i, last=last_note(r, k=k, i=i, head=head, walker=None))
     return any(lands(r, k=k, i=i, last=last_note(r, k=k, i=i, head=head, walker=w))
-               for w in walkers(r, k) if (r.walkable(k=k, i=i, head=head) if w == i else head_clear(r, k=k, head=head)))
+               for w in walkers(r, k) if w in able
+               and (r.walkable(k=k, i=i, head=head) if w == i else head_clear(r, k=k, head=head)))
 
 
-def completes(r: ChordalRequest, *, k: int, i: int, head: int) -> bool:
-    """Whether part *i*'s *head* at strike *k* belongs to a set the strike can play ALONE (`head_sets` with no context:
-    the other parts' heads, one key each, the held-key rule and the hands over every onset), memoised."""
+def completes(r: ChordalRequest, *, k: int, i: int, head: int) -> frozenset[int | None]:
+    """The walkers under which part *i*'s *head* at strike *k* belongs to a set the strike can play ALONE (`head_sets`
+    with no context: the other parts' heads, one key each, the held-key rule and the hands over every onset),
+    memoised."""
     from planner.chordal_suspend import head_sets  # function-level: head_sets reads `lands`
     key: tuple[int, int, int] = (k, i, head)
     if key not in r.fits:
-        r.fits[key] = bool(head_sets(r, k=k, held_from=(), fixed=(i, head)))
+        r.fits[key] = frozenset(s.walker for s in head_sets(r, k=k, held_from=(), fixed=(i, head)))
     return r.fits[key]
 
 

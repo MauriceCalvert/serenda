@@ -254,6 +254,15 @@ operator, not this phase's). Tests: the one that pinned the search's BRANCH cut 
 46-strike bodies. The three tests red on master at landing (`harmonic_planner_test` minor HC, `gait_test` message,
 `analysis/readme_drift_test` pattern/style readmes) come from the scarlatti line and were reported to it.
 
+**Follow-up, the same day:** phase 1's screen composed `--genre capriccio` only; phase 2's first screen
+(`capriccio_work`, 24 seeds) reached textures it never had and three capriccios died in phase 1's executors -- D/1016
+and Em/1023 at the approach runner's first head (the least hollow head committed alone had no segment the hands could
+hold: the first head is now chosen WITH its first segment, `support_beats_search.plan_beats`), F/1018 at a chordal
+strike none of whose choices left the next strike a set (a resolution an inner part could only HOLD was vouched for by
+sets in which it WALKED: `chordal_lands.completes` now names the walkers, read under the head's own). Re-screened: no
+capriccio assert in 24 `capriccio_work` seeds; their fugues still overrun or refuse (phase 2's target). **A phase's
+screen covers every suite its code runs in.**
+
 ### 7.3 Phase 2 -- the woven fugue
 
 The inventory sweep was re-run 2026-10-11: `plan_execute_phase2_inventory.md` (32 sites, three beyond section 4.2).

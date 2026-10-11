@@ -56,33 +56,51 @@ def _segments(r: BeatRequest, *, pm: PosMidi, a: int, b: int, q: int, back: int 
 
 
 def plan_beats(r: BeatRequest) -> list[tuple[Fraction, Fraction, int, int]]:
-    """The runner's notes (onset, value, MIDI, position), executed (module docstring)."""
+    """The runner's notes (onset, value, MIDI, position), executed (module docstring). The first head is chosen WITH
+    its first segment: the cheapest pair, the head's hollowness its own cost -- a first head the hands cannot leave
+    is no option (capriccio_work D/1016, Em/1023: the least hollow head had no segment the hands could hold)."""
     pm: PosMidi = key_pos_midi(key=r.key)
     idx: list[int] = heads(r) + [len(r.notes)]
-
-    def line(positions: list[int]) -> list[tuple[Fraction, Fraction, int]]:
-        return [(o, v, sounding(pos=p, pm=pm, slot=r.slots[r.strike(i)]))
-                for i, ((o, v), p) in enumerate(zip(r.notes, positions))]
-
-    first = candidates(r, i=0, pm=pm)
+    first = candidates(r, i=0, pm=pm)[:BRANCH]
     assert first, f"support {r.plan.draw.witness}: the runner has no first head (a plausibility fact the plan lacks)"
-    q: int = sorted(first[:BRANCH], key=lambda c: hollow(r, i=0, pm=pm, q=c))[0]
-    done: list[int] = []
-    for j in range(len(idx) - 1):
-        a, b = idx[j], idx[j + 1]
-        segs = _segments(r, pm=pm, a=a, b=b, q=q, back=done[idx[j - 1]] if j else None)
-        why: list[str] = []
-        best: tuple[int, int, int, list[int]] | None = None
-        for rank, (own, nxt, path) in enumerate(segs):
-            ahead: list[int] = done + path + ([nxt] if b < len(r.notes) else [])
-            warn = support_cost({**r.support, r.part: line(ahead)}, body=r.body, metre=r.metre, since=r.notes[a][0],
-                                against=r.part, why=why)
-            if warn is not None and (best is None or (own + warn, rank) < best[:2]):
-                best = (own + warn, rank, nxt, path)
-        assert best is not None, (
-            f"support {r.plan.draw.witness}: the runner has no segment at head {j + 1} of {len(idx) - 1} from position "
-            f"{q} against parts {sorted(r.support)}: {len(segs)} in the hand's range; refused "
-            f"{({w: why.count(w) for w in sorted(set(why))})}. A plausibility fact the plan lacks (plan_execute.md "
-            f"S7.2): find it, never search past it")
+    why: list[str] = []
+    opening = [(hollow(r, i=0, pm=pm, q=q) + seg[0], rank, q, seg)
+               for rank, q in enumerate(first) for seg in [_best(r, pm=pm, idx=idx, j=0, q=q, done=[], why=why)]
+               if seg is not None]
+    assert opening, _dead(r, j=0, q=first, why=why, idx=idx)
+    _cost, _rank, _q, seg = min(opening, key=lambda t: (t[0], t[1]))
+    done, q = list(seg[3]), seg[2]
+    for j in range(1, len(idx) - 1):
+        why = []
+        best = _best(r, pm=pm, idx=idx, j=j, q=q, done=done, why=why)
+        assert best is not None, _dead(r, j=j, q=q, why=why, idx=idx)
         done, q = done + best[3], best[2]
-    return [(o, v, m, p) for (o, v, m), p in zip(line(done), done)]
+    return [(o, v, m, p) for (o, v, m), p in zip(_line(r, pm=pm, positions=done), done)]
+
+
+def _line(r: BeatRequest, *, pm: PosMidi, positions: list[int]) -> list[tuple[Fraction, Fraction, int]]:
+    """The runner's notes at *positions*, sounding over each note's strike."""
+    return [(o, v, sounding(pos=p, pm=pm, slot=r.slots[r.strike(i)]))
+            for i, ((o, v), p) in enumerate(zip(r.notes, positions))]
+
+
+def _best(r: BeatRequest, *, pm: PosMidi, idx: list[int], j: int, q: int, done: list[int],
+          why: list[str]) -> tuple[int, int, int, list[int]] | None:
+    """The cheapest segment from head *j* on position *q* that passes the hard checks (own cost and warnings, rank, next
+    head, path), None where none does; the refusals' reasons appended to *why*."""
+    a, b = idx[j], idx[j + 1]
+    best: tuple[int, int, int, list[int]] | None = None
+    for rank, (own, nxt, path) in enumerate(_segments(r, pm=pm, a=a, b=b, q=q, back=done[idx[j - 1]] if j else None)):
+        ahead: list[int] = done + path + ([nxt] if b < len(r.notes) else [])
+        warn = support_cost({**r.support, r.part: _line(r, pm=pm, positions=ahead)}, body=r.body, metre=r.metre,
+                            since=r.notes[a][0], against=r.part, why=why)
+        if warn is not None and (best is None or (own + warn, rank) < best[:2]):
+            best = (own + warn, rank, nxt, path)
+    return best
+
+
+def _dead(r: BeatRequest, *, j: int, q: object, why: list[str], idx: list[int]) -> str:
+    """The refusal of a head no segment leaves."""
+    return (f"support {r.plan.draw.witness}: the runner has no segment at head {j + 1} of {len(idx) - 1} from "
+            f"{q} against parts {sorted(r.support)}; refused {({w: why.count(w) for w in sorted(set(why))})}. A "
+            f"plausibility fact the plan lacks (plan_execute.md S7.2): find it, never search past it")
