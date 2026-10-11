@@ -2,7 +2,7 @@
 
 The .brief is written first, at the subject draw, before planning and the body can refuse the
 piece (#0377): a rejected compose still names what it drew. It is re-written after the body with
-the subject that played.
+the subject that played (a woven piece's first certified subject, ``driver_weave.plannable``).
 
 Assembly chain: resolve brief -> generate subject pair -> FormalPlan
 -> render exordium (exposition) + entries + episodes + cadences ->
@@ -94,7 +94,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_route import shorter_route
-from driver_weave import Replan, _weave_body_substituting, form_refusal, plannable, sounded_strettos
+from driver_weave import Replan, form_refusal, plannable, sounded_strettos, weave_body
 from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
@@ -114,14 +114,13 @@ def _breath_exempt_spans(*, plan: FormalPlan, spans: list[PieceSpan], bl: Fracti
 
 
 def _render_body_stages(
-    *, brief: ResolvedBrief, plan: FormalPlan, first: int, replan: Replan, pair: GeneratedSubjectPair | None,
+    *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
     scoring: Scoring, model: CompositionModel, bl: Fraction, spans: list[PieceSpan],
-    all_notes: list[Note], tracer: Tracer, walk_workers: int,
-) -> tuple[tuple[tuple[Fraction, Fraction], ...], GeneratedSubjectPair | None, FormalPlan, WovenRecord | None]:
+    all_notes: list[Note], tracer: Tracer,
+) -> tuple[tuple[tuple[Fraction, Fraction], ...], FormalPlan, WovenRecord | None]:
     """Populate ``all_notes`` with the body (and cadences and episodes) and return the directed
-    free-tail spans with the pair that PLAYED (the weave's substitute when it drew one) and the plan
-    the rest of the compose reads. The woven 3-voice sinfonia lays its whole surface at once
-    (weave_realise, S4.4), substituting the next pool subject on an honest weave refuse, and its plan
+    free-tail spans with the plan the rest of the compose reads. The woven 3-voice sinfonia lays its whole
+    surface at once (weave_realise, S4.4) from the certified subject (``driver_weave.weave_body``), and its plan
     comes back carrying the parts each DEPLOYED stretto sounded (``driver_weave.sounded_strettos``,
     nvoice_parts.md S10.6 item 150), which only the mix reads; every other genre (invention included)
     keeps the block realizer + shared cadences + adaptive episodes, byte-for-byte, and its plan comes back
@@ -130,9 +129,8 @@ def _render_body_stages(
     ``all_notes.sort`` canonicalises order, so which stage appends first is not output-bearing."""
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
-        played, plan, strettos, record = _weave_body_substituting(
-            brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model,
-            all_notes=all_notes, tracer=tracer, walk_workers=walk_workers)
+        strettos, record = weave_body(brief=brief, plan=plan, pair=pair, scoring=scoring, all_notes=all_notes,
+                                      tracer=tracer)
         plan = sounded_strettos(plan, strettos)
         # The unified close (S5.10, docs/Tier3_Design/unified_close.md): the weave lays only the
         # BODY; the SHARED cadence stage stamps the final -- an N-voice retrieved Bach close -- after
@@ -143,13 +141,13 @@ def _render_body_stages(
         # so the stage stamps only the final, past the body.
         final_only = dataclasses.replace(plan, cadences=[c for c in plan.cadences if c.bar > plan.body_bars])
         _render_cadences(plan=final_only, brief=brief, scoring=scoring, all_notes=all_notes, tracer=tracer)
-        return (), played, plan, record
+        return (), plan, record
     all_notes.extend(stamp_notes(
         plan=plan, brief=brief, pair=pair, scoring=scoring, model=model, bar_length=bl, tracer=tracer))
     free_tail_spans: tuple[tuple[Fraction, Fraction], ...] = _render_episodes(
         plan=plan, spans=spans, brief=brief, pair=pair, scoring=scoring, bl=bl,
         all_notes=all_notes, tracer=tracer)
-    return free_tail_spans, pair, rendered_strettos(plan), None
+    return free_tail_spans, rendered_strettos(plan), None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -161,7 +159,7 @@ class ComposeResult:
     note_path:  Path | None
     mid_path:   Path | None          # the SCORE render (mechanical, signed surface sounded)
     trace_path: Path | None
-    # The subject pair that PLAYED (after any weave substitution), carrying its certified
+    # The subject pair that PLAYED (a woven piece's first certified one), carrying its certified
     # capabilities (`invertible_at`, `stretto_offsets`, `inversion_stretto_offsets`) -- the
     # device attestation reads them to know which scheduled devices this subject owes
     # (duetto_genre.md S4.2, #0370). None only for a Form that states no subject.
@@ -175,8 +173,8 @@ class ComposeResult:
     brief:      ResolvedBrief | None = None
     scoring:    Scoring | None = None
     tempo:      int | None = None
-    # The committed library subject the piece PLAYED -- the drawn pair's `source_stem`, after any
-    # weave substitution -- which the .brief records as `drawn_subject`. None when no library row
+    # The committed library subject the piece PLAYED -- the pair's `source_stem`, a woven piece's first
+    # certified one -- which the .brief records as `drawn_subject`. None when no library row
     # produced the subject: a Form that states none, or a subject composed on demand.
     drawn_subject: str | None = None
     # The woven body's REALISATION RECORD (plan_fidelity_spec.md S4): what each planned fact became and every
@@ -205,8 +203,8 @@ def _scheduled(*, brief: ResolvedBrief, model: CompositionModel, scoring: Scorin
 def _planned(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring, curve: str,
              model: CompositionModel, tempo: int, tracer: Tracer) -> FormalPlan:
     """compose's PLAN for *pair*, everything it states traced into *tracer*: the formal plan, then the register plan,
-    the spun lines and the plan-time episodes. compose plans the drawn pair with it; the woven body re-plans each
-    substitute subject with it (his R17, 2026-10-05: a substitute's pair-derived plan facts are recomputed for it), so
+    the spun lines and the plan-time episodes. compose plans the drawn pair with it; a woven piece's plan walk plans
+    each subject it ranks through with it (his R17, 2026-10-05: a subject's pair-derived plan facts are its own), so
     the plan a piece plays is always its own subject's."""
     plan: FormalPlan = formal_planner.plan(
         brief=brief, pair=pair, scoring=scoring, tension_curve=curve, tracer=tracer, model=model)
@@ -255,7 +253,6 @@ def compose(
     write_sidecar: bool = False,
     pdf: bool = False,
     model: CompositionModel | None = None,
-    walk_workers: int = 1,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -306,8 +303,6 @@ def compose(
     programmatic callers; the CLI defaults it on (`--no-pdf` turns it off). It is
     a no-op unless notation is engraved (there is no `.ly` to compile otherwise).
 
-    `walk_workers` is how many processes a woven piece's substitute walk may keep busy (`driver_weave_walk`,
-    plan_fidelity_spec.md S33); the piece is the same for any count. 1 (the default) walks in process.
     """
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
@@ -366,11 +361,11 @@ def compose(
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
 
-    # The PLAN, one function of the brief and the pair (`_planned`), so the woven body re-plans every substitute
-    # subject the same way (his R17, 2026-10-05; `driver_weave`). A woven piece plans its first subject the planner
-    # can plan (`plannable`), every other piece its drawn pair; either way the plan traces as it always did.
+    # The PLAN, one function of the brief and the pair (`_planned`), so every subject a woven piece ranks through is
+    # planned the same way (his R17, 2026-10-05; `driver_weave`). A woven piece plans its first subject the planner
+    # can plan and the certificate covers (`plannable`), every other piece its drawn pair; either way the plan traces
+    # as it always did.
     replan: Replan = functools.partial(_planned, brief=brief, scoring=scoring, curve=curve, model=model, tempo=tempo)
-    first: int = 0
     plan: FormalPlan
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
@@ -385,8 +380,8 @@ def compose(
                          "-".join(brief.subject_key_path))
             return compose(shorter, output_dir, tempo_bpm, total_bars, trace, humanise_profile, note_writer=note_writer,
                            mid_writer=mid_writer, humaniser=humaniser, notation=notation, annotate=annotate,
-                           write_sidecar=write_sidecar, pdf=pdf, model=model, walk_workers=walk_workers)
-        pair, plan, first = found
+                           write_sidecar=write_sidecar, pdf=pdf, model=model)
+        pair, plan, _offset = found
     else:
         plan = replan(pair=pair, tracer=tracer)
 
@@ -402,15 +397,15 @@ def compose(
     # the directed free-tail spans; the all_notes.sort below canonicalises order, so stage
     # interleaving is not output-bearing. The plan comes back too: each body writes the parts its
     # strettos sounded onto their entries (EntrySpec.sounding_parts) -- a woven one each DEPLOYED
-    # stretto's, a block one each planned stretto's lead and companion -- which the mix reads. A woven substitute
-    # plays its OWN plan (R17), so the spans are re-read off the plan that comes back (the identity elsewhere:
-    # `sounding_parts` is no span's input).
-    free_tail_spans, played, plan, record = _render_body_stages(
-        brief=brief, plan=plan, first=first, replan=replan, pair=pair, scoring=scoring, model=model, bl=bl,
-        spans=spans, all_notes=all_notes, tracer=tracer, walk_workers=walk_workers,
+    # stretto's, a block one each planned stretto's lead and companion -- which the mix reads. The spans are re-read
+    # off the plan that comes back (the identity: `sounding_parts` is no span's input).
+    free_tail_spans, plan, record = _render_body_stages(
+        brief=brief, plan=plan, pair=pair, scoring=scoring, model=model, bl=bl,
+        spans=spans, all_notes=all_notes, tracer=tracer,
     )
     spans = plan_spans(plan=plan)
-    # ...and the pair that PLAYED, which the weave's substitute-on-refuse can change.
+    # ...and the pair that PLAYED: a woven piece's first certified subject, which need not be the one drawn.
+    played: GeneratedSubjectPair | None = pair
     _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=played)
 
     # The phrase grid (driver._phrase_bounds): the exact Fraction phrase spans the

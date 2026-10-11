@@ -1,11 +1,12 @@
-"""Guards for the woven body's substitute-on-refuse loop and the weave material (finding #0376).
+"""Guards for the woven body: the subject the plan walk takes, its weave, and the weave material (finding #0376).
 
-The pool's answer-clean walk can hand several draw offsets the same subject, and the weave is
-deterministic (A005): a subject whose weave MATERIAL already refused must not be woven again.
-REJECT halves (E007): a draw with DIFFERENT material after a refusal IS woven, and two pairs that
-differ in a line have different material.
+``plannable`` takes the first subject the planner plans and -- with a certificate -- whose certificate covers that plan
+(plan_execute.md S4.2); ``weave_body`` weaves it ONCE (S7.3: the executor never refuses a certified subject, so
+nothing is substituted after the weave). REJECT halves (E007): a pool no subject of which plans, or none certified, is
+refused; a weave that cannot complete propagates and draws no other subject; a planner defect that is not a refusal
+propagates. Two pairs that differ in a line have different weave material.
 
-The deployed-stretto record (nvoice_parts.md S10.6 item 150): the loop returns the strettos the weave
+The deployed-stretto record (nvoice_parts.md S10.6 item 150): the body returns the strettos the weave
 deployed and traces one ``L2w Stretto`` line each, and ``sounded_strettos`` writes each one's parts onto
 its planned stretto entry for the mix. REJECT halves: a record at a bar the plan did not schedule as a
 stretto, and a second record for one entry, are refused.
@@ -27,7 +28,7 @@ from weave.weave_complex import from_pair, pair_material
 from weave.weave_deployed import DeployedStretto
 from common.domain_realisation_entry import WovenRecord
 
-# The woven body's realisation record, empty: the loop only carries it out with the pair that played.
+# The woven body's realisation record, empty: the body only carries it out.
 _NO_RECORD: WovenRecord = WovenRecord(entries=(), stamps=(), episodes=(), edits=(), spellings=(), body=())
 from weave.weave_parts import WeaveParts
 
@@ -118,9 +119,6 @@ class _Named:
     part_homes: PartHomes = NO_HOMES
 
 
-_DRAW0: _Named = _Named("draw 0 plan")
-
-
 def _replan(planned: list[GeneratedSubjectPair]):
     """A fake ``Replan``: records each pair it plans, states one line naming its call, returns ``_PlanOf(pair)``."""
     def replan(*, pair, tracer):
@@ -128,78 +126,6 @@ def _replan(planned: list[GeneratedSubjectPair]):
         tracer.trace_decision(f"L1 Plan for draw {len(planned)}")
         return _PlanOf(pair)
     return replan
-
-
-@dataclasses.dataclass(frozen=True)
-class _Run:
-    played: GeneratedSubjectPair
-    plan: object
-    woven: list[tuple[GeneratedSubjectPair, object]]
-    planned: list[GeneratedSubjectPair]
-    stamped: list[object]
-    lines: list[str]
-
-
-def _substitute(monkeypatch, draws: list[GeneratedSubjectPair], plays: GeneratedSubjectPair) -> _Run:
-    """Run the loop over ``draws`` (the first is the pair passed in with the plan ``"draw 0 plan"``, the rest the
-    re-draws) with a weave that refuses every pair but ``plays``."""
-    woven: list[tuple[GeneratedSubjectPair, object]] = []
-    planned: list[GeneratedSubjectPair] = []
-    stamped: list[object] = []
-    redraws = iter(draws[1:])
-    monkeypatch.setattr(driver_weave_attempt, "_draw_pair", lambda *, model, brief, tracer: next(redraws))
-
-    def realise(*, pair, scoring, plan, homes, stamps, close):
-        woven.append((pair, plan))
-        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
-            if pair is plays else None
-    monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes", realise)
-    # No real plan here: the interior stamps record the plan they were stamped from.
-    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: stamped.append(plan) or ())
-    monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
-    tracer: _Lines = _Lines()
-    played, plan, strettos, _record = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=_replan(planned), pair=draws[0], scoring=None, model=None,
-        all_notes=[], tracer=tracer)
-    assert strettos == (), strettos
-    return _Run(played, plan, woven, planned, stamped, tracer.lines)
-
-
-def check_a_repeated_refused_subject_is_not_woven_again(monkeypatch) -> None:
-    refused, plays = _triple(), _other_cs2(_triple(), -2)
-    repeat = dataclasses.replace(refused)          # a fresh object, the same material
-    run = _substitute(monkeypatch, [refused, repeat, repeat, plays], plays)
-    assert run.played is plays
-    assert [p for p, _plan in run.woven] == [refused, plays], [pair_material(p)[0][2] for p, _plan in run.woven]
-    assert run.planned == [plays], "a repeated refused material is not planned again either"
-
-
-def check_a_different_subject_after_a_refusal_is_woven(monkeypatch) -> None:
-    first, second, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
-    run = _substitute(monkeypatch, [first, second, plays], plays)
-    assert run.played is plays
-    assert len(run.woven) == 3, run.woven
-
-
-# --- R17: every substitute plays its own plan ------------------------------------------------------
-
-def check_each_substitute_is_woven_against_its_own_plan_and_returns_it(monkeypatch) -> None:
-    first, second, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
-    run = _substitute(monkeypatch, [first, second, plays], plays)
-    assert run.woven == [(first, _DRAW0), (second, _PlanOf(second)), (plays, _PlanOf(plays))], run.woven
-    assert run.stamped == [_DRAW0, _PlanOf(second), _PlanOf(plays)], "each plan's own cadences are stamped"
-    assert run.plan == _PlanOf(plays), "the plan that comes back is the one that played"
-
-
-def check_only_the_playing_substitutes_plan_reaches_the_trace(monkeypatch) -> None:
-    # MUST-REJECT half: the refused substitute's plan (draw 1) states nothing; the player's (draw 2) is replayed
-    # after the L2w Re-plan line.
-    first, second, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
-    run = _substitute(monkeypatch, [first, second, plays], plays)
-    assert run.lines == [
-        "L2w Re-plan: the subject at draw_offset 2 plays its own plan (R17), stated below; the plan above was the "
-        "subject's at draw_offset 0",
-        "L1 Plan for draw 2"], run.lines
 
 
 def _refusing(refuses: GeneratedSubjectPair, error: Exception, planned: list[GeneratedSubjectPair]):
@@ -213,72 +139,71 @@ def _refusing(refuses: GeneratedSubjectPair, error: Exception, planned: list[Gen
     return replan
 
 
-def _run_refusing(monkeypatch, draws, plays, replan):
-    monkeypatch.setattr(driver_weave_attempt, "_draw_pair", lambda *, model, brief, tracer, it=iter(draws[1:]): next(it))
-    woven: list[GeneratedSubjectPair] = []
+def _weaving(monkeypatch: pytest.MonkeyPatch, woven: tuple) -> list[tuple]:
+    """``realise_notes`` stubbed to return *woven*; the calls it saw (pair, plan, homes) are returned."""
+    seen: list[tuple] = []
 
     def realise(*, pair, scoring, plan, homes, stamps, close):
-        woven.append(pair)
-        return ([], (), _NO_RECORD) if pair is plays else None
+        seen.append((pair, plan, homes))
+        return woven
     monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes", realise)
     monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
     monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
-    played, plan, _s, _r = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan=_DRAW0, first=0, replan=replan, pair=draws[0], scoring=None, model=None,
-        all_notes=[], tracer=_Lines())
-    return played, plan, woven
+    return seen
 
 
-def check_a_substitute_the_planner_refuses_is_refused_like_a_weave_refusal(monkeypatch) -> None:
-    first, unplannable, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
-    planned: list[GeneratedSubjectPair] = []
-    played, plan, woven = _run_refusing(monkeypatch, [first, unplannable, plays], plays,
-                                        _refusing(unplannable, AssertionError("no anchor"), planned))
-    assert (played, plan) == (plays, _PlanOf(plays))
-    assert woven == [first, plays], "the unplannable substitute is never woven"
-
-
-def check_a_planner_defect_that_is_not_a_refusal_propagates(monkeypatch) -> None:
-    # MUST-REJECT: only the engine's refusal idiom (an assert) refuses a subject; any other error is a defect.
-    first, broken, plays = _triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)
-    with pytest.raises(TypeError, match="a defect"):
-        _run_refusing(monkeypatch, [first, broken, plays], plays, _refusing(broken, TypeError("a defect"), []))
-
-
-def check_the_drawn_subject_that_plays_is_not_planned_again(monkeypatch) -> None:
-    pair = _triple()
-    run = _substitute(monkeypatch, [pair], pair)
-    assert (run.plan, run.planned, run.lines) == (_DRAW0, [], []), run
-
-
-# --- the deployed-stretto record (design item 150) ------------------------------------------------
+# --- weave_body: the certified subject woven once, against its own plan --------------------------------------------
 
 _STRETTO_5: DeployedStretto = DeployedStretto(bar=5, lead=2, follower=0, delay=Fraction(1, 2))
+_NOTE: Note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
 
 
-def _no_replan(*, pair, tracer):
-    raise AssertionError("the drawn pair played; nothing is re-planned")
-
-
-def check_the_loop_returns_and_traces_the_deployed_strettos(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The weave's record rides out of the loop with the pair that played, one L2w line per stretto.
+def check_the_body_is_woven_once_and_traces_the_deployed_strettos(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The weave's record rides out with the notes, one L2w line per stretto; the subject is woven exactly once.
     pair = _triple()
-    note = Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)
     deployed = (_STRETTO_5, DeployedStretto(bar=9, lead=2, follower=0, delay=Fraction(1, 4)))
-    monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan, homes, stamps, close: ([note], deployed, _NO_RECORD))
-    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
-    monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
+    seen = _weaving(monkeypatch, ([_NOTE], deployed, _NO_RECORD))
     tracer: _Lines = _Lines()
     all_notes: list[Note] = []
-    played, _plan, strettos, _record = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan=_Named("no plan"), first=0, replan=_no_replan, pair=pair, scoring=None, model=None,
-        all_notes=all_notes, tracer=tracer)
-    assert played is pair and strettos == deployed and all_notes == [note]
+    strettos, record = driver_weave.weave_body(brief=_Brief(seed=7), plan=_Named("its plan"), pair=pair, scoring=None,
+                                               all_notes=all_notes, tracer=tracer)
+    assert (strettos, record, all_notes) == (deployed, _NO_RECORD, [_NOTE])
+    assert seen == [(pair, _Named("its plan"), NO_HOMES)], seen
     assert tracer.lines == [
         "L2w Stretto bar 5: the subject sounded in v2 and, 1/2 later, in v0",
         "L2w Stretto bar 9: the subject sounded in v2 and, 1/4 later, in v0"], tracer.lines
 
+
+def check_a_weave_that_cannot_complete_is_never_answered_by_a_substitute(monkeypatch: pytest.MonkeyPatch) -> None:
+    # MUST-REJECT: the executor's refusal (an assert) propagates out of the body; no other subject is drawn or woven.
+    drew: list[int] = []
+    monkeypatch.setattr(driver_weave_attempt, "_draw_pair",
+                        lambda *, model, brief, tracer: drew.append(brief.draw_offset) or _triple())
+
+    def dead(*, pair, scoring, plan, homes, stamps, close):
+        raise AssertionError("weave Am: no candidate for the block at bar 9")
+    monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes", dead)
+    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
+    monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
+    with pytest.raises(AssertionError, match="no candidate for the block at bar 9"):
+        driver_weave.weave_body(brief=_Brief(seed=7), plan=_Named("its plan"), pair=_triple(), scoring=None,
+                                all_notes=[], tracer=_Lines())
+    assert drew == [], drew
+
+
+def check_the_homes_are_the_plans_traced_and_handed_to_the_weave(monkeypatch: pytest.MonkeyPatch) -> None:
+    """T1d.1, his R16: the parts' homes are the PLAN's (drawn once on the seed where the plan is finalised), traced,
+    and handed to the weave."""
+    drawn = PartHomes(homes=(PartHome(part=0, centre=74, half_width=5),))
+    seen = _weaving(monkeypatch, ([_NOTE], (), _NO_RECORD))
+    tracer: _Lines = _Lines()
+    driver_weave.weave_body(brief=_Brief(seed=7), plan=_Named("homed", part_homes=drawn), pair=_triple(), scoring=None,
+                            all_notes=[], tracer=tracer)
+    assert [homes for _p, _plan, homes in seen] == [drawn], seen
+    assert tracer.lines == ["L2w Home part 0: centre 74, window (69, 79) (drawn)"], tracer.lines
+
+
+# --- the deployed-stretto record (design item 150) ------------------------------------------------
 
 def _entry(bar: int, treatment: str, lead_voice: int = 0) -> EntrySpec:
     return EntrySpec(bar=bar, local_key="C", lead_voice=lead_voice, treatment=treatment, register={},
@@ -330,32 +255,7 @@ def check_a_second_record_for_one_stretto_entry_is_refused() -> None:
         driver_weave.sounded_strettos(_plan([_entry(5, "stretto")]), (_STRETTO_5, _STRETTO_5))
 
 
-def check_the_homes_are_drawn_once_on_the_seed_traced_and_kept_across_a_substitution(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    """T1d.1, his R16: the parts' homes are the PLAN's (drawn once on the seed where the plan is finalised), traced,
-    and handed to every weave attempt -- a substitute re-draws the material (draw_offset), never the homes."""
-    drawn = PartHomes(homes=(PartHome(part=0, centre=74, half_width=5),))
-    first, plays = _triple(), _other_cs2(_triple(), -2)
-    monkeypatch.setattr(driver_weave_attempt, "_draw_pair", lambda *, model, brief, tracer: plays)
-    given: list[PartHomes] = []
-
-    def realise(*, pair, scoring, plan, homes, stamps, close):
-        given.append(homes)
-        return ([Note(pitch=60, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=1)], (), _NO_RECORD) \
-            if pair is plays else None
-    monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes", realise)
-    # No plan here: the loop's interior stamps (965c40c0a) read none -- a continuous genre's, empty.
-    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
-    monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
-    tracer: _Lines = _Lines()
-    driver_weave._weave_body_substituting(brief=_Brief(seed=7), plan=_Named("homed", part_homes=drawn), first=0,
-                                          replan=_replan([]), pair=first, scoring=None, model=None, all_notes=[],
-                                          tracer=tracer)
-    assert given == [drawn, drawn], given
-    assert tracer.lines[0] == "L2w Home part 0: centre 74, window (69, 79) (drawn)", tracer.lines
-
-
-# --- first_plannable: the drawn subject is substitute 0 ----------------------------------------------------------
+# --- plannable: the first subject the planner plans (and, with a certificate, that it covers) ----------------------
 
 def _first(monkeypatch, draws, replan):
     monkeypatch.setattr(driver_weave_attempt, "_draw_pair", lambda *, model, brief, tracer, it=iter(draws[1:]): next(it))
@@ -380,6 +280,13 @@ def check_a_plannable_drawn_subject_is_offset_zero_and_traced_once(monkeypatch) 
     assert (pair, plan, offset, lines) == (drawn, _PlanOf(drawn), 0, ["L1 Plan for draw 1"])
 
 
+def check_a_planner_defect_that_is_not_a_refusal_propagates(monkeypatch) -> None:
+    # MUST-REJECT: only the engine's refusal idiom (an assert) refuses a subject; any other error is a defect.
+    broken, plays = _triple(), _other_cs2(_triple(), -2)
+    with pytest.raises(TypeError, match="a defect"):
+        _first(monkeypatch, [broken, plays], _refusing(broken, TypeError("a defect"), []))
+
+
 def check_a_pool_the_planner_refuses_entirely_is_refused(monkeypatch) -> None:
     # MUST-REJECT: no fallback plan; the piece refuses with the frame named.
     monkeypatch.setattr(driver_weave, "_PLAN_WALK_CAP", 3)
@@ -391,17 +298,30 @@ def check_a_pool_the_planner_refuses_entirely_is_refused(monkeypatch) -> None:
         _first(monkeypatch, pairs, refuse)
 
 
-def check_the_loop_starts_at_the_first_plannable_offset(monkeypatch) -> None:
-    # The weave refuses the subject at offset 2; the next draw it asks for is offset 3.
-    asked: list[int] = []
-    at2, at3 = _triple(), _other_cs2(_triple(), -2)
-    monkeypatch.setattr(driver_weave_attempt, "_draw_pair",
-                        lambda *, model, brief, tracer: asked.append(brief.draw_offset) or at3)
-    monkeypatch.setattr(driver_weave_attempt.weave_realise, "realise_notes",
-                        lambda *, pair, scoring, plan, homes, stamps, close: ([], (), _NO_RECORD) if pair is at3 else None)
-    monkeypatch.setattr(driver_weave_attempt, "interior_stamps", lambda *, plan, brief, scoring: ())
-    monkeypatch.setattr(driver_weave_attempt, "final_close", lambda *, plan, brief, scoring: ())
-    played, plan, _s, _r = driver_weave._weave_body_substituting(
-        brief=_Brief(seed=7), plan=_Named("offset 2 plan"), first=2, replan=_replan([]), pair=at2, scoring=None, model=None,
-        all_notes=[], tracer=_Lines())
-    assert (played, plan, asked) == (at3, _PlanOf(at3), [3])
+def _certified(monkeypatch, draws, uncertified: set[int]):
+    """``plannable`` with a certificate refusing the pairs at the indices in *uncertified*: its result and its lines."""
+    monkeypatch.setattr(driver_weave_attempt, "_draw_pair", lambda *, model, brief, tracer, it=iter(draws[1:]): next(it))
+    tracer = _Lines()
+
+    def certify(*, pair, plan):
+        return "a station with no candidate" if any(pair is draws[i] for i in uncertified) else None
+    found = driver_weave.plannable(brief=_Brief(seed=7), pair=draws[0], replan=_replan([]), model=None, tracer=tracer,
+                                   certify=certify)
+    return found, tracer.lines
+
+
+def check_an_uncertified_subject_gives_way_to_the_next_certified_one(monkeypatch) -> None:
+    # The drawn subject plans but its certificate does not cover the plan: it is passed over BEFORE any weave, its plan
+    # untraced, and the next certified subject is taken with its own plan.
+    drawn, plays = _triple(), _other_cs2(_triple(), -2)
+    (pair, plan, offset), lines = _certified(monkeypatch, [drawn, plays], {0})
+    assert (pair, plan, offset) == (plays, _PlanOf(plays), 1)
+    assert lines == ["L1 Plan for draw 2"], "the uncertified subject's plan states nothing"
+
+
+def check_a_pool_no_subject_of_which_is_certified_is_refused(monkeypatch) -> None:
+    # MUST-REJECT: every plannable subject uncertified -- the piece refuses, never weaves an uncertified one.
+    monkeypatch.setattr(driver_weave, "_CERTIFIED_WALK_CAP", 3)
+    pairs = [_triple(), _other_cs2(_triple(), -4), _other_cs2(_triple(), -2)]
+    with pytest.raises(AssertionError, match="no subject within 3 draws is certified"):
+        _certified(monkeypatch, pairs, {0, 1, 2})

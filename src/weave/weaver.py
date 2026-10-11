@@ -13,10 +13,10 @@ from the plan's inert episode skeletons (nvoice_weave_grammar.md sec 3.3).
 The itinerary is the acyclic station sequence -- the staggered fugal EXPOSITION, the DEVELOPMENT
 ENTRIES at their key-journey levels, and the voice-exchanged cell EPISODES that fill the gaps between
 them CONTINUOUSLY (chained marches, end-anchored so no bar falls silent) -- with NO final cadence
-(a separate close engine adds the PAC, design point 6). It is realised by Step 3's GLOBAL gate-repair,
-``weaver_search.weave_itinerary``: a backtracking first-fit over certified candidates, no privileged
-fallback and no coordinate repeated (the novelty rule), that refuses honestly when no clean assembly
-exists. ``weave`` adapts a ``FormalPlan`` onto it and corrects the muddy bass after the search.
+(a separate close engine adds the PAC, design point 6). It is laid by Step 3's EXECUTOR,
+``weaver_search.weave_itinerary``: left to right over certified candidates, each block the first that adds no hard
+fault and leaves the block after it one, committed, never backtracked (plan_execute.md S2). ``weave`` adapts a
+``FormalPlan`` onto it and corrects the muddy bass after it.
 Deterministic (L025).
 """
 import logging
@@ -83,29 +83,24 @@ def register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
                    if plan.march_follows_plan else ())
 
 
-def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | None:
+def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody:
     """The woven body for ``plan`` against ``cx``: the staggered exposition, the development
     entries at their key-journey STATIONS, the gaps woven by alternating voice-exchanged episodes, no
     final cadence, seated to the plan's register (arc apex). Deterministic; the caller breathes its
     surface (``grammar_rest_pass``) and gates it at the real compass. The body also carries every
     planned stretto the search DEPLOYED (``weave_deployed``; the demud moves pitches only, never a
     part's role) and the record of every accepted block (``weave_record``), the demud's lifts added as LIFT edits.
-    Returns ``None`` on the honest refuse (no gate-clean assembly in budget -- the
-    complex does not admit this itinerary), which the driver answers by substituting the next pool
-    subject.
 
     The plan's HARMONIC GRID goes with the itinerary: it carries the key journey, and each block is
     realised in the key the grid sounds at its onset -- a real transposition to the station, so the
     journey the plan states is heard (#0411, ``weave_station_key``)."""
     assert plan.voice_count == len(cx.parts.order), (
         f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
-    body: WovenBody | None = weave_itinerary(
+    body: WovenBody = weave_itinerary(
         cx=register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
         grid=plan.harmonic_grid, stamps=stamps, home=steer_for(
             plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]),
             walk=check_for(plan=plan, home=register_planned(cx, plan), spans=stamp_spans(stamps))))
-    if body is None:
-        return None
     if plan.march_follows_plan:
         _logger.info("weave: %d of %d march chunks took the plan's copy levels (the rest the parity backstop)",
                      sum(body.marches), len(body.marches))

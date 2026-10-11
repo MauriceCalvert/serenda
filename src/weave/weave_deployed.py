@@ -58,7 +58,7 @@ class WovenBody:
     spellings: tuple[BlockSpelling, ...] = ()
     edits: tuple[NoteEdit, ...] = ()
     # One trace line per VARIED entry: what sounded there and what refused its variants
-    # (`weave_search_budget.variation_report`; toccata_implement.md S4c item 0).
+    # (`weave_varied_tally.variation_report`; toccata_implement.md S4c item 0).
     variations: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:

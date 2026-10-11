@@ -44,11 +44,10 @@ from weave.weave_walk_record import walked_body
 _logger: logging.Logger = logging.getLogger(__name__)
 
 
-def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | None:
+def _raw_surface(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody:
     """Lay the raw (pre-fragmentation) woven body for ``plan`` against ``cx``: the plan-driven
     ``weaver.weave`` itinerary (weaver_implementation_plan.md) -- its surface, and the strettos the
-    search deployed in it. The fragmentation and gate below then breathe and certify the surface.
-    ``None`` on the honest refuse (the complex does not admit the itinerary)."""
+    executor deployed in it. The fragmentation and gate below then breathe and certify the surface."""
     return weave(cx=cx, plan=plan, stamps=stamps)
 
 
@@ -90,31 +89,31 @@ def _gate_walked(*, cx: WeaveComplex, woven: list, stamps: tuple[WovenStamp, ...
 def realise_notes(
     *, pair: GeneratedSubjectPair, scoring: Scoring, plan: FormalPlan, homes: PartHomes,
     stamps: tuple[WovenStamp, ...] = (), close: tuple[Note, ...] = (),
-) -> tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord] | None:
+) -> tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord]:
     """The woven sinfonia Note surface: the (rebuilt) scheduler's raw surface, fragmented by the
     grammar-rest pass, gated at the trio's compass, refused on any hard fault -- returned with the
     planned strettos the weave DEPLOYED (``weave_deployed``: which parts sounded the subject, the
     record the mix reads through the plan, docs/Tier3_Design/nvoice_parts.md S10.6 item 150; the
     rest pass breathes notes and moves no part's role) and the body's REALISATION RECORD (``weave_record_body``,
-    plan_fidelity_spec.md S4: every entry, stamp and episode row, every edit, the rested body). Returns ``None`` when the weaver honestly
-    refuses (``_raw_surface`` finds no gate-clean assembly -- this complex does not admit the
-    itinerary): the driver then SUBSTITUTES the next pool subject and re-weaves against the same
-    plan (the plan is FORM, pair-invariant across the frame; the pair is MATERIAL). ````stamps`` are the plan's interior
+    plan_fidelity_spec.md S4: every entry, stamp and episode row, every edit, the rested body). Nothing here refuses
+    a subject: the subject's certificate was read before it was taken (``driver_weave.plannable``), so a refusal below
+    is a defect of the plan or of a fact (plan_execute.md S2). ``stamps`` are the plan's interior
     cadences (``weave_stamp``), placed by the weave and returned in the surface; ``close`` the final cadence's notes,
     read (never placed) by a plan whose episodes walk, as its last episode's aim (``driver_weave_attempt.final_close``)."""
     cx = complex_from_scoring(pair=pair, scoring=scoring, homes=homes)
     _warn_perforations(cx=cx, plan=plan)
-    body: WovenBody | None = _raw_surface(cx=cx, plan=plan, stamps=stamps)
-    if body is None:
-        return None
+    body: WovenBody = _raw_surface(cx=cx, plan=plan, stamps=stamps)
     # The placed interior cadences ride in the surface, never clipped (weave_rest_pass): the breaths and the gate judge
     # the texture that sounds, and the cadence stage stamps only the final.
     woven = grammar_rest_pass(cx=cx, placed=body.surface)
     record: WovenRecord = woven_record(body=body, rested=woven, plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]))
     if plan.episode_idiom:  # every planned episode WALKS (design_fortspinnung.md S8.13): runs over a walking bass
         walked = walked_body(cx=cx, plan=plan, surface=woven, record=record, spans=stamp_spans(stamps), close=close)
-        assert walked is not None, (  # MEASUREMENT (plan_execute.md S7.3): no substitute after the certificate
-            f"EXECUTOR DEAD weave {cx.key}: a walked episode is PLAN-EMPTY for this subject (S8.13.5)")
+        assert walked is not None, (
+            f"walked sinfonia {cx.key}: a walked episode is PLAN-EMPTY for this subject (design_fortspinnung.md "
+            f"S8.13.5; the episode's own log line names it) -- the executor read every episode's opening as it laid the "
+            f"block before it (weave_episode_check), so the walk's middle or landing is what the certificate and the "
+            f"seams' register did not vouch for (plan_execute.md S7.3.1): fix that fact, never substitute a subject")
         woven, record = walked
         _gate_walked(cx=cx, woven=woven, stamps=stamps)
     else:
@@ -124,8 +123,11 @@ def realise_notes(
         f"woven sinfonia: a minor dominant sounds no leading tone after the rest pass: {sorted(unled)} -- the search's "
         f"gate admits no such block (his R23, weave_leading_tone), so the window gate and the whole surface disagree (L030)")
     drift = body_outliers(notes=woven, plan=plan, homes=homes, bar=Fraction(cx.metre[0], cx.metre[1]))
-    assert not drift, (  # MEASUREMENT (plan_execute.md S7.3): R16 by construction, not refusal
-        f"EXECUTOR DEAD weave {cx.key}: a drawn part's body median leaves its home window {drift} (his R16)")
+    assert not drift, (
+        f"woven sinfonia {cx.key}: a drawn part's body median leaves its home window {drift} (his R16) -- the "
+        f"executor seats each part home before join (weave_place.home_seat) and steers its running median "
+        f"(weave_home_steer), so a median outside the window is a defect of those facts, never a reason to "
+        f"substitute the subject (plan_execute.md S7.3)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, record
 

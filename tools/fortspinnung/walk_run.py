@@ -110,7 +110,7 @@ def capture(genre: str, key: str, seed: int, out: Path) -> None:
     assert genre in _IDIOM, f"capture lights the walk for {sorted(_IDIOM)} only, got {genre!r}"
     brief["episode_idiom"] = _IDIOM[genre]   # lit through the BRIEF, never by editing the genre yaml (S8.13.20)
     task = compose_run._SeedTask(brief_dict=brief, seed=seed, out=args.out, tempo=args.tempo,
-                                 bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf, walk_workers=1)
+                                 bars=args.bars, humanise=None, annotate=args.annotate, pdf=args.pdf)
     compose_run._compose_seed(task)
     assert False, f"{genre} {key} {seed}: the piece composed without reaching the walk"
 

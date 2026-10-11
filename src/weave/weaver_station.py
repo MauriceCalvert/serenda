@@ -195,15 +195,15 @@ def entry_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, use
     """The full ordered candidate stream for a development station: at a DEVICE station (stretto / inversion /
     mirror stretto) the device's candidates and nothing else -- never a plain statement as its substitute (his R1,
     2026-10-05: refuse and redraw the subject; DEVICE_SUBSTITUTED unlawful) -- elsewhere the plain statement
-    progression. Yielded lazily; the backtracking keeps the first that leaves the surface clean.
+    progression. Yielded lazily; the executor commits the first that leaves the surface clean.
 
     ``last`` (each voice's last sounding pitch before the entry) reaches the stretto's DWELL (#0430) and a
     four-part weave's FREE part (``weave_free``), whose support never refuses (it rests where no tone is lawful),
     and a home-apex part's SEAT, which joins its own last pitch (``weave_place.home_seat``, W-6). Neither decides
-    whether a statement is yielded -- only its octaves -- so a station's novelty-blind ``Unplaceable`` probe, which
-    passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does.
+    whether a statement is yielded -- only its octaves -- so the subject certificate's novelty-blind read
+    (``weave_certificate``), which passes an EMPTY ``last``, yields a candidate exactly when any prefix's stream does.
 
-    ``room`` (``weaver_station_stretto.StrettoRoom``, the search's) is where a planned stretto's whole follower must
+    ``room`` (``weaver_station_stretto.StrettoRoom``, the executor's) is where a planned stretto's whole follower must
     have ended for the next stations; every other kind ends by its bar and ignores it."""
     if entry.treatment in ("stretto", "mirror_stretto"):
         from weave.weaver_station_stretto import planned_stretto_candidates   # its own module (M008): it reads this one

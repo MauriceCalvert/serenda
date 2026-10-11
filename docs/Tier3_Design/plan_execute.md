@@ -336,6 +336,31 @@ episode's two seams must be planned together:** the bass's register where the ep
 from the walk's reach before either block is chosen (a register plan for the foundation around each walking episode),
 never discovered by the block after it.
 
+**Progress, later still (2026-10-11, branch `s/fugue-plan`, WIP):**
+- **The block after it** (`weave.weave_next_block`): every block -- exposition step, march chunk, stamp, entry --
+  commits only a candidate that leaves the NEXT block a clean candidate (`plays`, generalising `expo_plays`). It cured
+  fugue4's march deaths (F/1018, Fm/1011, Gm/1007, C/1000). A station empty in context is now refused one block early,
+  and the refusal names what killed the block after (`after <station>: <kind>`).
+- **The substitution walk deleted:** `driver_weave_walk` (and `first_woven`), `driver_weave_attempt.attempt` /
+  `Substitute`, `_weave_body_substituting` (now `driver_weave.weave_body`: the certified subject woven once), the node
+  budget (`_NODE_CAP`; `weave_search_budget` is now `weave_varied_tally`, the varied seats' record only),
+  `Unplaceable`, every `None` out of the weave, and `--walk-workers` (it sized only the substitutes' pool). The
+  R16 and walked-episode MEASUREMENT asserts are refusal messages naming the fact at fault.
+- **The certificate reads "a candidate clean ON ITS OWN"** (`weave_certificate._exists`), not mere existence: a
+  block's own hard fault is added to any surface, so such a station is dead under every earlier choice. trio_sonata
+  F/1018 died at a bar-7 march because the bar-8 inversion's three candidates each faulted alone (2 unresolved
+  struck 2nds, 1 parallel); with the fact the plan walk goes to draw offset 27 -- the very subject master's
+  27-substitute search ended on -- and composes, 0 errors.
+
+Screens (24 seeds at once, `timeout 180`, BLAS 1 thread; master = `dc51226c7` with `--walk-workers 1`), before the
+clean-alone fact: capriccio_work branch 20 vs master 18 (branch's failures A/1010, E/1004, Fm/1011 over 180 s and
+G/1008's form are all master's too); sinfonia 23 vs 20; fugue4 22 vs 19 (left: G/1008, Dm/1017, form refusals master
+shares); organ_trio 23 vs 23 (Dm/1017 both); **trio_sonata 20 vs 23** -- F/1018 (cured by the clean-alone fact,
+confirmed on one compose), Cm/1021 (R16: part 1's body median 70 under its window 71-81, still after the fact) and
+Bm/1013 (over 180 s: the plan walk re-plans each subject and the entry planner's anchor-grid search refuses many,
+phase 3's cost). **Not yet landable:** trio_sonata must reach master's 23 (Cm/1021, Bm/1013), all five re-screened
+with the clean-alone fact, then Bob's spot-check (fugue4 D/1016 major, Am/1015 minor: seeds master never composed).
+
 ### 7.4 Phases 3-6
 
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small

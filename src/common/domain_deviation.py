@@ -124,8 +124,8 @@ DEVIATION_STATUS: dict[Deviation, Status] = {
     Deviation.LIFT_THEMATIC: Unlawful("weaver._demud (never a full subject or a stamp note: his R8, 2026-10-05)"),
     Deviation.BREATH_DELETE: Unlawful("breath._breath_at (a run with nothing to breathe on is not breathed: his R9, "
                                       "2026-10-06)"),
-    Deviation.PLAN_PAIR_RESIDUE: Unlawful("driver_weave._weave_body_substituting (a substitute plays its own plan: "
-                                          "his R17, 2026-10-05)"),
+    Deviation.PLAN_PAIR_RESIDUE: Unlawful("driver_weave.plannable (every subject is planned and certified on its "
+                                          "own plan, and the one taken plays it: his R17, 2026-10-05)"),
     Deviation.UNREAD_EPISODE_PAIR: Pending("R18"),
     Deviation.STRETTO_PARTS_FIXED: Unlawful("weaver_station_stretto.planned_stretto_candidates (the planned stretto or none: his R19, 2026-10-05)"),
     Deviation.FRAGEN_CUT: Pending("R20"),

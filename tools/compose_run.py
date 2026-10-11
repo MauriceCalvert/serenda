@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from blas_caps import cap_blas_threads
-from compose_workers import batch_workers, walk_workers
+from compose_workers import batch_workers
 from driver import compose
 from machine_lock import heavy_job_if
 
@@ -53,7 +53,6 @@ class _SeedTask(NamedTuple):
     humanise: str | None
     annotate: bool
     pdf: bool
-    walk_workers: int
 
 
 class _SeedResult(NamedTuple):
@@ -115,7 +114,6 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         humanise_profile=task.humanise,
         annotate=task.annotate,
         pdf=task.pdf,
-        walk_workers=task.walk_workers,
     )
     # The resolved/expanded brief beside the .note is compose's own output (driver_outputs.
     # _write_brief), written at the subject draw so even a seed the body refuses leaves one (#0377).
@@ -213,8 +211,6 @@ def _run_batch(
             brief_dict=brief_dict, seed=seed, out=args.out,
             tempo=args.tempo, bars=args.bars, humanise=humanise,
             annotate=args.annotate, pdf=args.pdf,
-            walk_workers=walk_workers(requested=args.walk_workers, seed_workers=batch_workers(
-                requested=args.workers, seeds=len(seeds))),
         )
         for seed in seeds
     ]

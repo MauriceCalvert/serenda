@@ -102,8 +102,8 @@ def _draw_pair(
     """Draw *brief*'s subject pair and NAME it in the trace (D003): the committed library row
     the piece plays, or that it was composed on demand (subject_provenance.describe_subject). A
     Form that states no subject returns None and has nothing to name. A non-zero
-    ``brief.draw_offset`` is the weave's substitute-on-refuse re-draw
-    (driver_weave._weave_body_substituting) and the line says so, so the LAST ``L1 Subject`` line
+    ``brief.draw_offset`` is a woven piece's plan walk ranking on through the pool
+    (``driver_weave.plannable``) and the line says so, so the LAST ``L1 Subject`` line
     names the subject that played."""
     pair: GeneratedSubjectPair | None = model.generate_pair(brief=brief, tracer=tracer)
     if pair is None:

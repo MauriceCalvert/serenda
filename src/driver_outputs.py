@@ -291,8 +291,8 @@ def _write_brief(
     came from (``drawn_subject``; None when no library row produced it) -- or nothing when the
     compose has no output dir. ``compose`` calls it at the subject draw, BEFORE planning and the
     body can refuse the piece, so a rejected compose still names what it drew and reproduces
-    (D003, #0377); and again after the body with the pair that PLAYED, which the weave's
-    substitute-on-refuse can change."""
+    (D003, #0377); and again after the body with the pair that PLAYED, which a woven piece's
+    plan walk can take from a later draw (``driver_weave.plannable``)."""
     if output_dir is None:
         return None
     return dump_brief(

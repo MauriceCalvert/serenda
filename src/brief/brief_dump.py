@@ -7,8 +7,8 @@ fully defaults-applied form that actually drove the piece -- deterministic per
 The composition driver writes it (``driver_outputs._write_brief``), twice per compose:
 at the subject draw, BEFORE planning and the body can refuse the piece, so a rejected
 compose still names the subject it drew and reproduces (D003, finding #0377); and again
-after the body, naming the subject that PLAYED (the weave's substitute-on-refuse can
-change it). It lives in the ``brief`` package, beside the resolver whose output it
+after the body, naming the subject that PLAYED (a woven piece's plan walk can take a later
+draw than the first, ``driver_weave.plannable``). It lives in the ``brief`` package, beside the resolver whose output it
 serialises, and not at the publisher edge: the driver may not import the publisher,
 which imports the engine (A009, one import direction).
 

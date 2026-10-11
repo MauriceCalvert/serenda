@@ -104,7 +104,7 @@ class WovenRecord:
     edits: tuple[NoteEdit, ...]
     spellings: tuple[BlockSpelling, ...]
     body: tuple[BodyNote, ...]
-    variations: tuple[str, ...] = ()     # the varied entries' trace lines (`weave.weave_search_budget`)
+    variations: tuple[str, ...] = ()     # the varied entries' trace lines (`weave.weave_varied_tally`)
 
     def __post_init__(self) -> None:
         bars: list[int] = [e.bar for e in self.entries]

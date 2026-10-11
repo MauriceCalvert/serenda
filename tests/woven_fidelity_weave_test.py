@@ -2,8 +2,9 @@
 itineraries over Example A (``weave_itinerary`` with a hand grid: no rest pass, demud or FRAGEN, so the rest, stage
 and FRAGEN families are out of scope here), its realisation record assembled as the woven path assembles it, read by
 the entry and device families. A statement, a stretto and a mirror stretto itinerary each show NO unrecorded breach:
-whatever the weave did differently from the plan, it recorded. A planned inversion that cannot seat refuses the
-itinerary (his R1: no plain statement as a device's substitute). A planned stretto sounds its planned lead (R19), its
+whatever the weave did differently from the plan, it recorded. A planned inversion that cannot seat is a station
+with no candidate, and the executor asserts there (his R1: no plain statement as a device's substitute; plan_execute.md
+S7.3: the subject's certificate keeps such a plan from being woven at all). A planned stretto sounds its planned lead (R19), its
 planned delay (R2) and its follower's whole subject (R3) -- three plain tests since the stretto step (S25)."""
 from dataclasses import replace
 from fractions import Fraction
@@ -43,7 +44,6 @@ def _breaches(entries: list[EntrySpec]) -> list[FidelityBreach]:
     grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
                                      chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
     body = weave_itinerary(cx=_CX, entries=entries, body_bars=_BODY_BARS, grid=grid)
-    assert body is not None, "Example A assembles this itinerary"
     plan: FormalPlan = a_plan(voice_count=3, total_bars=_BODY_BARS, entries=entries, cadences=[], harmonic_grid=grid)
     s, cs1 = _CX.lines[0], _CX.lines[1]
     pair = a_pair(subject_degrees=list(s.degrees), subject_durations=list(s.durations),
@@ -79,15 +79,17 @@ def _members(found: list[FidelityBreach], bar: int) -> set[Deviation]:
     return {b.member for b in found if b.bar == bar and b.member is not None}
 
 
-def check_a_planned_inversion_that_cannot_seat_refuses_the_itinerary() -> None:
+def check_a_planned_inversion_that_cannot_seat_is_a_station_with_no_candidate() -> None:
     """His R1 (2026-10-05): on Example A the planned bar-4 inversion does not seat, and the station yields no plain
-    statement as its substitute -- the weave refuses (None) and the driver redraws the subject. The same itinerary with a
-    plain bar-4 statement assembles (the refusal is the device's, not the itinerary's)."""
+    statement as its substitute -- the station is empty, so the block before it (exposition step 3, which reads it
+    before committing) asserts (the certificate, read before a subject is taken, keeps such a plan from reaching the
+    weave). The same itinerary with a plain bar-4 statement assembles (the refusal is the device's, not the
+    itinerary's)."""
     grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
                                      chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
-    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0, "inversion")), body_bars=_BODY_BARS,
-                           grid=grid) is None
-    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid) is not None
+    with pytest.raises(AssertionError, match=r"exposition step 3 .*'after the bar-4 inversion entry \(Am, subject in voice 0\): empty'"):
+        weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0, "inversion")), body_bars=_BODY_BARS, grid=grid)
+    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid).surface
 
 
 def check_the_planned_stretto_lead_sounds() -> None:
@@ -113,7 +115,6 @@ def check_an_unrecorded_substitution_is_caught_on_the_weave() -> None:
     grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
                                      chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
     body = weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid)
-    assert body is not None
     entries = _itinerary(_entry(4, 0, "inversion"))
     plan = a_plan(voice_count=3, total_bars=_BODY_BARS, entries=entries, cadences=[], harmonic_grid=grid)
     s = _CX.lines[0]

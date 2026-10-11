@@ -1,9 +1,9 @@
 """A `Tracer` that HOLDS what it is told and replays it, in order, into another tracer.
 
-The woven body re-plans for every substitute subject (his R17, 2026-10-05: a substitute's pair-derived plan facts are
-recomputed for it; `driver_weave._weave_body_substituting`). Each plan is built against one of these, and only the plan
-whose subject PLAYS is replayed into the piece's trace, so the trace states one plan -- the one that sounded -- and a
-refused subject's plan leaves no line. Every method of the `Tracer` protocol records its call; `replay` re-issues them.
+A woven piece plans every subject its plan walk ranks through on its own (his R17, 2026-10-05: a subject's
+pair-derived plan facts are its own; `driver_weave.plannable`). Each plan is built against one of these, and only the
+plan of the subject taken -- planned and certified -- is replayed into the piece's trace, so the trace states one plan,
+the one that sounded, and a refused subject's plan leaves no line. Every method of the `Tracer` protocol records its call; `replay` re-issues them.
 """
 from common.domain import CadenceSpec, EntrySpec, EpisodeSpec, FigurationSpec, FormalPlan, Note
 from tracer import Fault, TraceNode, Tracer

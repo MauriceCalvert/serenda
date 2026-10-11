@@ -77,13 +77,26 @@ def next_block(*, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, pr
 
 
 def plays(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, grid: HarmonicGrid | None,
-          stamps: tuple[WovenStamp, ...], k: int, prefix: list[Placed], used: frozenset) -> bool:
+          stamps: tuple[WovenStamp, ...], k: int, prefix: list[Placed], used: frozenset,
+          why: dict[str, int] | None = None) -> bool:
     """Whether the block after *prefix* (entry index *k*) has a candidate whose sounded block adds no hard fault --
-    the fact a block reads before it commits; True where the body is complete."""
+    the fact a block reads before it commits; True where the body is complete. Where it has none, *why* (when given)
+    counts the fault kinds that refused that block's candidates, keyed ``after <station>: <kind>`` (``empty`` for a
+    stream with no candidate at all): the executor's refusal names what killed the block after."""
     block = next_block(cx=cx, entries=entries, body_bars=body_bars, prefix=prefix, k=k, used=used, grid=grid,
                        stamps=stamps)
     if block is None:
         return True
     known: dict[Fraction, frozenset[tuple]] = {}
-    return any(not added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid)
-               for block_, _coord in block.stream for heard in [as_heard(block_, grid=grid, rests=cx.rests)])
+    seen: dict[str, int] = {}
+    for block_, _coord in block.stream:
+        added = added_faults(cx, prefix, as_heard(block_, grid=grid, rests=cx.rests), known, stamp_spans(stamps), grid)
+        if not added:
+            return True
+        for kind in {str(fault[0]) for fault in added}:
+            seen[kind] = seen.get(kind, 0) + 1
+    station: str = "march/stamp" if block.fixed is None else block.fixed[0]
+    for kind, n in (seen or {"empty": 1}).items():
+        if why is not None:
+            why[f"after {station}: {kind}"] = why.get(f"after {station}: {kind}", 0) + n
+    return False

@@ -1,6 +1,6 @@
 """The PART HOME draw (docs/Tier3_Design/nvoice_parts.md S3.1; T1c, output/nvoice_parts/t1/design.md S16).
 
-Once per piece, keyed on the brief's seed (never `draw_offset`: a weave substitute re-draws the material, not the
+Once per piece, keyed on the brief's seed (never `draw_offset`: the plan walk's later draw re-draws the material, not the
 homes), each part whose home is a CENTRE-ONLY drawn kind gets one whole-semitone home:
 - `bound`: uniform over the integers of the part's authored compass-POSITION bound, converted on its own compass
   (a `band: own` part: its instrument's sounding range, as the census's `compass_of` reads the actuator's range; a

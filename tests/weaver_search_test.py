@@ -1,18 +1,18 @@
-"""Guards for the weave search's proven refusal (finding #0376).
+"""Guards for the weave EXECUTOR (``weaver_search``; docs/Tier3_Design/plan_execute.md S2, S7.3).
 
-A FIXED station -- an exposition step or a development entry, whose candidates do not depend on the
-blocks before it -- that has no candidate under any novelty set proves the itinerary has no assembly;
-the search must stop at its FIRST arrival instead of re-enumerating every block in front of it (that
-enumeration was a sinfonia compose's tens of minutes).
+The executor lays the itinerary left to right and COMMITS, at each block, the first candidate that adds no hard
+fault and leaves the block after it a clean candidate (``weave_next_block.plays``); it never backtracks and keeps no
+budget. A block with no passing candidate is a bug of the plan or of the facts that vouched for it, and ASSERTS,
+naming the station, what it drew and the kinds that refused it.
 
-REJECT halves (E007): a march that yields nothing, a fixed station whose candidates exist but fail
-the gate, and a fixed station that is empty only because the novelty set skipped its coordinates are
-ordinary dead ends -- the search must keep backtracking through them.
+REJECT halves (E007): a fixed station or a march with no candidate, a station whose every candidate fails the gate,
+and a station whose every candidate leaves the block after it dead all assert -- none is answered by an earlier
+block's next candidate. The mirror: a candidate the block after it cannot follow is passed over for the next one, and
+once a candidate is committed no further candidate is drawn.
 
-The search returns a ``WovenBody`` and records, where ``_try`` accepts it, every stretto it DEPLOYED
-(WS, docs/Tier3_Design/nvoice_parts.md S10.6 item 150). The backtracking pair: a stretto drawn and
-then backtracked out of is NOT recorded (the reject half), and one whose deeper assembly succeeds is
-recorded exactly once, at its entry's bar. The stretto station itself
+The executor returns a ``WovenBody`` and records, where ``_try`` commits it, every stretto it DEPLOYED (WS,
+docs/Tier3_Design/nvoice_parts.md S10.6 item 150): a committed stretto is recorded exactly once, at its entry's bar;
+one the gate refused is NOT (the reject half). The stretto station itself
 (``weaver_station_stretto.planned_stretto_candidates``) yields the coordinate that record reads: the PLANNED lead and
 delay (his R19, R2), a follower from ``stretto_followers`` stating the WHOLE subject (R3), and the novelty set it
 checks is the coordinate it yields (the reject half: a used coordinate is yielded only after every novel one).
@@ -23,15 +23,15 @@ from fractions import Fraction
 import pytest
 
 from common.domain import EntrySpec, HarmonicGrid, HarmonicSlot
-from weave import weaver_search
-from weave.weave_search_budget import SearchBudget
-from weave.weave_complex import WeaveComplex, example_a
+from weave import weave_next_block, weaver_search
+from weave.weave_varied_tally import VariedTally
+from weave.weave_complex import example_a
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_note import Placed, surface_sorted
 from weave.weave_station_key import station_key
 from weave.weave_stretto import stretto_entries
 from weave.weave_stretto_plan import stretto_followers
-from weave.weaver_search import Unplaceable, _try, weave_itinerary
+from weave.weaver_search import _try, weave_itinerary
 from weave.weaver_station import StrettoCoord
 from weave.weave_displace import displacements
 from weave.weaver_station_stretto import StrettoRoom, planned_stretto_candidates
@@ -39,6 +39,7 @@ from weave.weaver_station_stretto import StrettoRoom, planned_stretto_candidates
 _CX = example_a()
 _BLOCK: list[Placed] = [Placed(pitch=69, onset=Fraction(0), duration=Fraction(1, 4), voice=0,
                                degree=1, role="S", prov="fixture")]
+_PARALLEL: frozenset = frozenset({("parallel_perfect", Fraction(0), (0, 1))})
 
 
 def _entry(bar: int, lead_voice: int) -> EntrySpec:
@@ -52,88 +53,106 @@ _BODY_BARS: int = 9
 _EMPTY_BAR: int = 7
 
 
-def _try_station(stream: list, fixed) -> WovenBody | Unplaceable | None:
-    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), SearchBudget(nodes=100), iter(stream), fixed, None)
+def _clean(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences, grid=None: frozenset())
 
 
-def check_a_fixed_station_with_no_candidate_is_unplaceable() -> None:
-    got = _try_station([], ("the station", lambda: iter(())))
-    assert got == Unplaceable(station="the station"), got
+def _deeper(monkeypatch: pytest.MonkeyPatch, *, record: bool = False) -> list[frozenset]:
+    """``_assemble`` stubbed to complete the body at once (and, unless *record*, ``recorded`` to pass it through, so a
+    fixture's coordinates need no entry's shape); returns the novelty set of every call (one per commit)."""
+    calls: list[frozenset] = []
+
+    def deeper(cx, entries, body_bars, prefix, k, used, tally, grid, stamps=(), home=None):
+        calls.append(used)
+        return WovenBody(surface=prefix)
+    monkeypatch.setattr(weaver_search, "_assemble", deeper)
+    if not record:
+        monkeypatch.setattr(weaver_search, "recorded", lambda done, coord, **_kw: done)
+    return calls
 
 
-def check_a_march_with_no_candidate_is_an_ordinary_dead_end() -> None:
-    assert _try_station([], None) is None
+def _try_station(stream: list, fixed, plays=None) -> WovenBody:
+    return _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), VariedTally(), iter(stream), fixed, None,
+                plays=plays)
 
 
-def check_a_fixed_station_emptied_by_the_novelty_set_is_an_ordinary_dead_end() -> None:
-    # nothing drawn under the novelty set, but the novelty-blind stream still yields a candidate
-    assert _try_station([], ("the station", lambda: iter([(_BLOCK, ("coord",))]))) is None
+def check_a_fixed_station_with_no_candidate_asserts_naming_it() -> None:
+    with pytest.raises(AssertionError, match=r"the station, entry 3/5\): drew 0 \(novelty-blind 0\)"):
+        _try_station([], ("the station", lambda: iter(())))
 
 
-def check_a_fixed_station_whose_candidates_fail_the_gate_is_an_ordinary_dead_end(monkeypatch) -> None:
-    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences, grid=None: frozenset({("parallel_perfect", Fraction(0), (0, 1))}))
-    assert _try_station([(_BLOCK, ("coord",))], ("the station", lambda: iter(()))) is None
+def check_a_march_with_no_candidate_asserts() -> None:
+    # MUST-REJECT: a march is no fixed station, but an empty one is no dead end to back out of either.
+    with pytest.raises(AssertionError, match=r"march/stamp, entry 3/5\): drew 0"):
+        _try_station([], None)
 
 
-def check_an_unplaceable_from_deeper_returns_without_drawing_again(monkeypatch) -> None:
+def check_a_station_whose_candidates_fail_the_gate_asserts_with_the_kinds(monkeypatch) -> None:
+    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences, grid=None: _PARALLEL)
+    with pytest.raises(AssertionError, match=r"drew 2 \(novelty-blind 1\), refused by \{'parallel_perfect': 2\}"):
+        _try_station([(_BLOCK, ("coord", 0)), (_BLOCK, ("coord", 1))],
+                     ("the station", lambda: iter([(_BLOCK, ("coord", 0))])))
+
+
+def check_the_first_passing_candidate_is_committed_and_no_more_drawn(monkeypatch) -> None:
     drawn: list[int] = []
 
     def stream():
         for i in range(5):
             drawn.append(i)
             yield _BLOCK, ("coord", i)
-    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences, grid=None: frozenset())
-    monkeypatch.setattr(weaver_search, "_assemble", lambda *args: Unplaceable(station="deeper"))
-    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), SearchBudget(nodes=100), stream(), None, None)
-    assert got == Unplaceable(station="deeper"), got
+    _clean(monkeypatch)
+    calls = _deeper(monkeypatch)
+    got = _try(_CX, _ITINERARY, _BODY_BARS, [], 3, frozenset(), VariedTally(), stream(), None, None)
+    assert isinstance(got, WovenBody), got
     assert drawn == [0], drawn
+    assert calls == [frozenset({("coord", 0)})], calls
 
 
-def _count_gate(monkeypatch) -> list[int]:
-    calls: list[int] = [0]
-    real = weaver_search._added_faults
+def check_a_candidate_the_block_after_it_cannot_follow_is_passed_over(monkeypatch) -> None:
+    """The block-after-it fact (``weave_next_block.plays``, plan_execute.md S7.3.1: fugue4's march deaths): the first
+    candidate leaves the next block nothing, so the second is committed -- read BEFORE committing, never by backing
+    out."""
+    _clean(monkeypatch)
+    calls = _deeper(monkeypatch)
+    asked: list[frozenset] = []
 
-    def counted(cx, prefix, block, known, cadences, grid=None):
-        calls[0] += 1
-        return real(cx, prefix, block, known, cadences, grid)
-    monkeypatch.setattr(weaver_search, "_added_faults", counted)
-    return calls
+    def plays(prefix, used, why=None):
+        asked.append(used)
+        return ("coord", 1) in used
+    _try_station([(_BLOCK, ("coord", 0)), (_BLOCK, ("coord", 1))], None, plays=plays)
+    assert asked == [frozenset({("coord", 0)}), frozenset({("coord", 1)})], asked
+    assert calls == [frozenset({("coord", 1)})], calls
 
 
-def check_the_search_stops_at_the_first_arrival_at_an_empty_entry(monkeypatch) -> None:
-    calls = _count_gate(monkeypatch)
-    arrivals: list[int] = []
-    real = weaver_search.entry_candidates
+def check_a_station_every_candidate_of_which_leaves_the_next_block_dead_asserts(monkeypatch) -> None:
+    # MUST-REJECT: no candidate the next block can follow -- the executor asserts; it never commits one anyway.
+    _clean(monkeypatch)
+    calls = _deeper(monkeypatch)
+    with pytest.raises(AssertionError, match=r"refused by \{'the block after it dead': 2\}"):
+        _try_station([(_BLOCK, ("coord", 0)), (_BLOCK, ("coord", 1))], None, plays=lambda prefix, used, why=None: False)
+    assert calls == [], calls
+
+
+def check_an_entry_with_no_candidate_asserts_one_block_early(monkeypatch) -> None:
+    """The bar-7 entry yields nothing: the block before it (the march into bar 7) reads it before committing, finds
+    every candidate's successor dead and asserts there -- never committing a block it knows cannot be followed, and
+    never re-placing a block before it (the old search re-enumerated every block in front of such a station, #0376)."""
+    real = weave_next_block.entry_candidates
 
     def empty_at_bar(*, cx, entry, onset, used, last, room=None):
         if entry.bar != _EMPTY_BAR:
             return real(cx=cx, entry=entry, onset=onset, used=used, last=last, room=room)
-        arrivals.append(calls[0])
         return iter(())
-    monkeypatch.setattr(weaver_search, "entry_candidates", empty_at_bar)
-    assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None
-    assert arrivals, "the fixture never reached the empty entry"
-    assert calls[0] == arrivals[0], f"gated {calls[0]} blocks, but the entry was reached after {arrivals[0]}"
-
-
-def check_an_entry_empty_only_under_the_novelty_set_keeps_the_search_going(monkeypatch) -> None:
-    calls = _count_gate(monkeypatch)
-    real = weaver_search.entry_candidates
-
-    def empty_while_used(*, cx, entry, onset, used, last, room=None):
-        if entry.bar == _EMPTY_BAR and used:
-            return iter(())
-        return real(cx=cx, entry=entry, onset=onset, used=used, last=last, room=room)
-    monkeypatch.setattr(weaver_search, "entry_candidates", empty_while_used)
-    monkeypatch.setattr(weaver_search, "_NODE_CAP", 60)
-    assert weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS) is None
-    assert calls[0] == 60, f"the node budget should end this search, not a proof: {calls[0]} gated"
+    monkeypatch.setattr(weave_next_block, "entry_candidates", empty_at_bar)
+    with pytest.raises(AssertionError, match=r"march/stamp, entry 4/5\).*'after the bar-7 statement entry \(Am, subject in voice 1\): empty'"):
+        weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS)
 
 
 # --- The woven body and its record of the DEPLOYED strettos (WS) ------------------------
 
-def check_the_search_returns_a_woven_body_in_onset_order() -> None:
-    """Example A's itinerary plans statements only: the search returns a ``WovenBody`` whose
+def check_the_executor_returns_a_woven_body_in_onset_order() -> None:
+    """Example A's itinerary plans statements only: the executor returns a ``WovenBody`` whose
     surface is in onset order and which records no stretto."""
     body = weave_itinerary(cx=_CX, entries=_ITINERARY, body_bars=_BODY_BARS)
     assert isinstance(body, WovenBody), body
@@ -152,46 +171,36 @@ _STRETTO_COORD: StrettoCoord = StrettoCoord(kind="stretto", level=0, delay=_STRE
 _STATEMENT_COORD: tuple = ("stmt", 0, (0, 1, 2), (), ())
 
 
-def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_fails_deeper: bool
-                            ) -> tuple[WovenBody | Unplaceable | None, list[bool]]:
-    """``_try`` at the bar-4 stretto station over a stream yielding a stretto candidate, then a
-    statement, every block gate-clean and ``_assemble`` stubbed: the deeper assembly after the
-    stretto fails when ``stretto_fails_deeper``, every other succeeds. Returns the result and, per
-    deeper call, whether the stretto was among the coordinates it was handed."""
-    calls: list[bool] = []
+def _stretto_then_statement(monkeypatch: pytest.MonkeyPatch, *, stretto_refused: bool
+                            ) -> tuple[WovenBody, list[frozenset]]:
+    """``_try`` at the bar-4 stretto station over a stream yielding a stretto candidate, then a statement,
+    ``_assemble`` stubbed: the gate refuses the stretto when ``stretto_refused``, every other block is clean. Returns
+    the result and the novelty set of each commit."""
+    stretto_block: list[Placed] = [replace(_BLOCK[0], pitch=_BLOCK[0].pitch + 2)]
 
-    def deeper(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
-               k: int, used: frozenset, budget: SearchBudget,
-               grid: HarmonicGrid | None, stamps: tuple = ()) -> WovenBody | None:
-        calls.append(_STRETTO_COORD in used)
-        if calls[-1] and stretto_fails_deeper:
-            return None
-        return WovenBody(surface=prefix)
-    monkeypatch.setattr(weaver_search, "_added_faults", lambda cx, prefix, block, known, cadences, grid=None: frozenset())
-    monkeypatch.setattr(weaver_search, "_assemble", deeper)
-    stream = iter([(_BLOCK, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
-    got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), SearchBudget(nodes=100), stream,
+    def gate(cx, prefix, block, known, cadences, grid=None):
+        return _PARALLEL if stretto_refused and block[0].pitch == stretto_block[0].pitch else frozenset()
+    monkeypatch.setattr(weaver_search, "_added_faults", gate)
+    calls = _deeper(monkeypatch, record=True)
+    stream = iter([(stretto_block, _STRETTO_COORD), (_BLOCK, _STATEMENT_COORD)])
+    got = _try(_CX, _STRETTO_ITINERARY, _BODY_BARS, [], _STRETTO_NEXT_K, frozenset(), VariedTally(), stream,
                None, None)
     return got, calls
 
 
-def check_a_stretto_backtracked_out_of_is_not_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
-    """REJECT half: the stretto was drawn, its deeper assembly failed and the search took the
-    statement -- the surface sounds no stretto at bar 4, so none may be recorded."""
-    got, calls = _stretto_then_statement(monkeypatch, stretto_fails_deeper=True)
-    assert calls == [True, False], calls
-    assert isinstance(got, WovenBody), got
+def check_a_stretto_the_gate_refused_is_not_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    """REJECT half: the stretto was drawn, the gate refused it and the executor committed the statement -- the surface
+    sounds no stretto at bar 4, so none may be recorded."""
+    got, calls = _stretto_then_statement(monkeypatch, stretto_refused=True)
+    assert calls == [frozenset({_STATEMENT_COORD})], calls
     assert got.strettos == (), got.strettos
 
 
-def check_a_stretto_whose_deeper_assembly_succeeds_is_recorded_once(
-        monkeypatch: pytest.MonkeyPatch) -> None:
-    """The mirror: the stretto's deeper assembly succeeds, so it is the candidate the surface
-    sounds -- recorded exactly once, at its entry's bar, with the parts and delay its coordinate
-    carries, and the statement behind it is never drawn."""
-    got, calls = _stretto_then_statement(monkeypatch, stretto_fails_deeper=False)
-    assert calls == [True], calls
-    assert isinstance(got, WovenBody), got
+def check_a_committed_stretto_is_recorded_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The mirror: the stretto passes, so it is the candidate the surface sounds -- recorded exactly once, at its
+    entry's bar, with the parts and delay its coordinate carries, and the statement behind it is never committed."""
+    got, calls = _stretto_then_statement(monkeypatch, stretto_refused=False)
+    assert calls == [frozenset({_STRETTO_COORD})], calls
     assert got.strettos == (DeployedStretto(bar=_STRETTO_ITINERARY[_STRETTO_NEXT_K - 1].bar, lead=2,
                                             follower=0, delay=_STRETTO_DELAY),), got.strettos
     assert got.strettos[0].bar == _STRETTO_BAR
@@ -281,13 +290,13 @@ def _stations(monkeypatch, entries: list[EntrySpec]) -> dict[int, str]:
     candidate stream. Read at the CALL, so it gates the wiring and not Example A's seating -- a
     transposed step need not seat for the key to have been chosen."""
     seen: dict[int, str] = {}
-    real = weaver_search.exposition_candidates
+    real = weave_next_block.exposition_candidates
 
     def spy(*, cx, entries, k, onset, used, last):
         seen[k] = cx.key
         return real(cx=cx, entries=entries, k=k, onset=onset, used=used, last=last)
 
-    monkeypatch.setattr(weaver_search, "exposition_candidates", spy)
+    monkeypatch.setattr(weave_next_block, "exposition_candidates", spy)
     weave_itinerary(cx=_CX, entries=entries, body_bars=_BODY_BARS, grid=_ANSWER_GRID)
     return seen
 

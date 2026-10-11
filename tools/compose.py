@@ -197,11 +197,6 @@ def _build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
-    parser.add_argument(
-        "--walk-workers", type=int, default=0,
-        help="processes each woven seed's substitute walk may use (0 = the machine's 16 shared out over the seed "
-             "workers; 1 = in process). The piece is the same for any count",
-    )
     add_render_publish_args(parser)   # the render/publish/notation flags (M008 split)
     return parser
 

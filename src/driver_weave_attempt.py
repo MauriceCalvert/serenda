@@ -1,9 +1,8 @@
-"""One woven SUBSTITUTE's attempt, split out of ``driver_weave`` (M008; plan_fidelity_spec.md S33).
-
-A substitute at draw offset k is drawn, planned on its own (his R17, 2026-10-05) and woven against that plan -- a
-function of the brief and k alone, so a worker process can run it (``driver_weave_walk``). Its draw and its plan are
-traced into recordings the walk replays only as it resolves, so a refused subject's plan leaves no line. The weave's
-fixed blocks (``interior_stamps``) and the walking plan's aim (``final_close``) are read here, where the weave is.
+"""A woven subject's attempt, split out of ``driver_weave`` (M008): the subject at a draw offset drawn (``_redraw``),
+planned on its own (his R17, 2026-10-05; ``_own_plan``), CERTIFIED against that plan before it is taken (``certify``,
+plan_execute.md S4.2) and then woven (``weave_against``). The weave's fixed blocks (``interior_stamps``) and the
+walking plan's aim (``final_close``) are read here, where the weave is. (The substitute that was woven here when the
+weave refused a subject went with the search, plan_execute.md S7.3: the executor never refuses a certified subject.)
 """
 import dataclasses
 import logging
@@ -15,10 +14,8 @@ from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
 from driver_pipeline import _draw_pair, cadence_notes
 from tracer import Tracer
-from tracer_recording import RecordingTracer
 from weave import weave_realise
 from weave.weave_certificate import uncovered
-from weave.weave_complex import pair_material
 from weave.weave_register import complex_from_scoring
 from weave.weave_deployed import DeployedStretto
 from weave.weave_stamp import WovenStamp, woven_stamp
@@ -35,51 +32,9 @@ class Replan(typing.Protocol):
 Woven = tuple[list[Note], tuple[DeployedStretto, ...], WovenRecord]
 
 
-@dataclasses.dataclass(frozen=True)
-class Substitute:
-    """One substitute's attempt (``attempt``): its draw and its plan as recordings (replayed only as the walk
-    resolves), the pair, its weave MATERIAL, its own plan (None: the planner refused it, or its material had already
-    refused) and its weave (None: refused)."""
-    offset: int
-    drawn: RecordingTracer
-    pair: GeneratedSubjectPair
-    material: tuple
-    planned: RecordingTracer
-    plan: FormalPlan | None
-    woven: Woven | None
-
-    @property
-    def wove(self) -> bool:
-        return self.woven is not None
-
-
-def attempt(offset: int, refused: frozenset[tuple], *, brief: ResolvedBrief, model: CompositionModel, replan: Replan,
-            scoring: Scoring, homes: PartHomes) -> Substitute:
-    """The subject at draw *offset*, drawn, planned on its own (R17) and woven -- a function of the brief and the
-    offset alone, so a worker can run it (``driver_weave_walk``). A subject whose material is in *refused* is neither
-    planned nor woven again: one row is one pair, one deterministic refusal (#0376)."""
-    drawn: RecordingTracer = RecordingTracer()
-    pair: GeneratedSubjectPair = _redraw(brief=brief, model=model, offset=offset, tracer=drawn)
-    material: tuple = pair_material(pair)
-    planned: RecordingTracer = RecordingTracer()
-    if material in refused:
-        _logger.info("weave: the subject at draw_offset %d repeats one that already refused; not planned or "
-                     "woven again (the weave is deterministic)", offset)
-        return Substitute(offset=offset, drawn=drawn, pair=pair, material=material, planned=planned, plan=None,
-                          woven=None)
-    plan: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=planned)
-    woven: Woven | None = None if plan is None else weave_against(pair=pair, plan=plan, brief=brief, scoring=scoring,
-                                                         homes=homes)
-    if woven is None:
-        _logger.info("weave: draw_offset %d (subject %s) refused", offset, pair.source_stem)
-    return Substitute(offset=offset, drawn=drawn, pair=pair, material=material, planned=planned, plan=plan,
-                      woven=woven)
-
-
 def weave_against(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring,
-           homes: PartHomes) -> Woven | None:
-    """*pair* woven against *plan* (``weave_realise.realise_notes``), its interior cadences and final close placed;
-    None where the weave honestly refuses it."""
+           homes: PartHomes) -> Woven:
+    """*pair* woven against *plan* (``weave_realise.realise_notes``), its interior cadences and final close placed."""
     return weave_realise.realise_notes(
         pair=pair, scoring=scoring, plan=plan, homes=homes,
         stamps=interior_stamps(plan=plan, brief=brief, scoring=scoring),

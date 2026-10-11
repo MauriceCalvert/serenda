@@ -15,8 +15,9 @@ part late -- the follower's, never the entry's lead, by a certified dovetail of 
 (``weave_displace.displacements``) -- so a follower overhanging into it is admitted there, the entry's monophony check
 (``weave_note.overlaps``) taking the displaced seating that clears the tail (a pile entry a bar after the stretto, the
 late entry #0500's `start_offset` planned and his R5 removed from woven plans; plan_fidelity_spec.md S25). A
-candidate without room is not yielded, so a stretto that has none is ``Unplaceable`` at once rather than found by
-exhausting the search (#0376). No candidate at all leaves the station empty and the weave refuses the subject (R1).
+candidate without room is not yielded, so a stretto that has none leaves its station empty, which the subject
+certificate reads before the subject is taken (``weave_certificate``; #0376). No candidate at all: the subject is not
+certified for the plan (R1).
 """
 from collections.abc import Iterator
 from dataclasses import dataclass

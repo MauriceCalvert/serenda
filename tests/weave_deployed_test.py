@@ -9,7 +9,7 @@ is PREPENDED (the deeper strettos were recorded first, on the way back), keeping
 
 REJECT halves (E007): a record with bar 0, a stretto answering in its own part, a zero delay, a
 negative part, and a body whose strettos are out of bar order are refused; a statement, march,
-inversion or exposition coordinate records no stretto, an ``Unplaceable`` passes through ``recorded`` unchanged; and a
+inversion or exposition coordinate records no stretto; and a
 stretto coordinate at an entry the plan does not treat as a stretto is refused.
 """
 from fractions import Fraction
@@ -20,7 +20,7 @@ from common.domain import EntrySpec
 from common.domain_realisation_entry import EntryRealisation
 from weave.weave_deployed import DeployedStretto, WovenBody
 from weave.weave_note import Placed
-from weave.weaver_search_steps import Unplaceable, recorded
+from weave.weaver_search_steps import recorded
 from weave.weaver_station import StrettoCoord
 from weave.weave_complex import example_a
 
@@ -133,11 +133,6 @@ def check_a_march_is_recorded_as_planned_or_parity() -> None:
     planned = recorded(parity, ("march", "m0", "m1", (0, 3, -1, 2)), entries=_ENTRIES, next_k=_NEXT_K, **_REC)
     assert parity.marches == (False,) and planned.marches == (True, False)
     assert planned.strettos == _body().strettos and planned.surface is _SURFACE
-
-
-def check_an_unplaceable_passes_through_unchanged() -> None:
-    done = Unplaceable(station="the station")
-    assert recorded(done, _COORD, entries=_ENTRIES, next_k=_NEXT_K, **_REC) is done
 
 
 def check_a_stretto_coordinate_at_an_entry_not_planned_as_a_stretto_is_rejected() -> None:
