@@ -99,12 +99,13 @@ def _per_part(r: ChordalRequest, *, k: int, walker: int | None,
 
 
 def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...],
-              keys: bool = True, fixed: tuple[int, int] | None = None) -> list[Step]:
+              keys: bool = True, fixed: tuple[int, int] | None = None, joint: bool = True) -> list[Step]:
     """Every choice at strike *k*: the WALKER (either inner part where the cell has an inner line, or none: S6j.5), and
     each part a plain head or, where it is `free` and `suspension_option` allows, its held note; no two parts on one key,
     none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded; *keys* False skips
     the held-key rule (the trace's count of what it refuses, S6n.4). *fixed* (part, head) offers that part that head
-    alone (`chordal_lands.completes`). No set the hands cannot hold over the strike is offered (`strike_holds`)."""
+    alone (`chordal_lands.completes`); *joint* False reads the strike alone, owing nothing to the next
+    (`strike_clean`). No set the hands cannot hold over the strike is offered (`strike_holds`)."""
     bass: int = r.strikes[k].bass
     out: list[Step] = []
     for walker in walkers(r, k):
@@ -120,6 +121,6 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
                         resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
                         walker=walker)
             if ((not keys or not struck_held(r, k=k, step=step)) and strike_holds(r, k=k, step=step)
-                    and strike_clean(r, k=k, step=step)):
+                    and strike_clean(r, k=k, step=step, joint=joint)):
                 out.append(step)                # never a key struck while held (S6l.14), held by the hands: playability
     return out

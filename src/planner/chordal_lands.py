@@ -70,12 +70,13 @@ def _resolves_to(r: ChordalRequest, *, k: int, i: int, last: int, head: int) -> 
 
 def completes(r: ChordalRequest, *, k: int, i: int, head: int) -> frozenset[int | None]:
     """The walkers under which part *i*'s *head* at strike *k* belongs to a set the strike can play ALONE (`head_sets`
-    with no context: the other parts' heads, one key each, the held-key rule and the hands over every onset),
-    memoised."""
+    with no context and nothing owed onward: the other parts' heads, one key each, the held-key rule, the hands over
+    every onset, no 2nd left unresolved inside it), memoised. The joint fact is the executor's, on the set it takes:
+    read here, it multiplied through every strike (capriccio_work Dm/1003 past 180 s in this recursion)."""
     from planner.chordal_suspend import head_sets  # function-level: head_sets reads `lands`
     key: tuple[int, int, int] = (k, i, head)
     if key not in r.fits:
-        r.fits[key] = frozenset(s.walker for s in head_sets(r, k=k, held_from=(), fixed=(i, head)))
+        r.fits[key] = frozenset(s.walker for s in head_sets(r, k=k, held_from=(), fixed=(i, head), joint=False))
     return r.fits[key]
 
 
@@ -83,7 +84,7 @@ Ends = tuple[tuple[int, Fraction], ...]
 Owed = tuple[tuple[tuple[int, int], ...], ...]
 
 
-def strike_clean(r: ChordalRequest, *, k: int, step: Step) -> bool:
+def strike_clean(r: ChordalRequest, *, k: int, step: Step, joint: bool = True) -> bool:
     """Whether strike *k*'s notes, the bass's in its span included, strike no 2nd that neither part resolves INSIDE the
     strike (`unresolved_struck_second`, an ERROR kind, decided there: Bb/1012 and Eb/1014 died on it in the 24-seed
     measurement), and leave a joint ending strike k+1 can meet (`joint_lands`)."""
@@ -91,7 +92,7 @@ def strike_clean(r: ChordalRequest, *, k: int, step: Step) -> bool:
     if unresolved_struck_second([n for line in as_notes(notes).values() for n in line],
                                 decided_from=r.strikes[k].onset):
         return False
-    return joint_lands(r, k=k, step=step, notes=notes)
+    return not joint or joint_lands(r, k=k, step=step, notes=notes)
 
 
 def _strike_lines(r: ChordalRequest, *, k: int, step: Step) -> dict[int, Notes]:
