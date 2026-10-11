@@ -66,6 +66,9 @@ class ChordalRequest:
     memo: dict[tuple[int, int, int], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
     fits: dict[tuple[int, int, int], frozenset[int | None]] = field(init=False, default_factory=dict, compare=False, repr=False)
     joint: dict[tuple[object, ...], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
+    sets: dict[tuple[object, ...], tuple['Step', ...]] = field(init=False, default_factory=dict, compare=False,
+                                                            repr=False)
+    steps: dict[tuple[object, ...], bool] = field(init=False, default_factory=dict, compare=False, repr=False)
 
     def __post_init__(self) -> None:
         assert len(self.slots) == len(self.strikes) == len(self.roles) and len(self.homes) == len(self.parts) - 1 == \

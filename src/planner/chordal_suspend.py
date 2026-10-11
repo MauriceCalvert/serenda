@@ -105,7 +105,17 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
     none on the bass's. *held_from* is each part's last sounding pitch and how long it has sounded; *keys* False skips
     the held-key rule (the trace's count of what it refuses, S6n.4). *fixed* (part, head) offers that part that head
     alone (`chordal_lands.completes`); *joint* False reads the strike alone, owing nothing to the next
-    (`strike_clean`). No set the hands cannot hold over the strike is offered (`strike_holds`)."""
+    (`strike_clean`). No set the hands cannot hold over the strike is offered (`strike_holds`). Memoised on
+    the request: the executor, the next strike's reading and the landing fact ask for the same sets again."""
+    key = (k, held_from, keys, fixed, joint)
+    if key not in r.sets:
+        r.sets[key] = tuple(_head_sets(r, k=k, held_from=held_from, keys=keys, fixed=fixed, joint=joint))
+    return list(r.sets[key])
+
+
+def _head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction], ...], keys: bool,
+               fixed: tuple[int, int] | None, joint: bool) -> list[Step]:
+    """`head_sets`, built."""
     bass: int = r.strikes[k].bass
     out: list[Step] = []
     for walker in walkers(r, k):
@@ -120,7 +130,16 @@ def head_sets(r: ChordalRequest, *, k: int, held_from: tuple[tuple[int, Fraction
             step = Step(heads=pitches, held=frozenset(i for i, (_p, res) in enumerate(combo) if res is not None),
                         resolves=tuple((i, res) for i, (_p, res) in enumerate(combo) if res is not None),
                         walker=walker)
-            if ((not keys or not struck_held(r, k=k, step=step)) and strike_holds(r, k=k, step=step)
-                    and strike_clean(r, k=k, step=step, joint=joint)):
-                out.append(step)                # never a key struck while held (S6l.14), held by the hands: playability
+            if _playable(r, k=k, step=step, keys=keys, joint=joint):
+                out.append(step)
     return out
+
+
+def _playable(r: ChordalRequest, *, k: int, step: Step, keys: bool, joint: bool) -> bool:
+    """Whether *step* at strike *k* is playable: never a key struck while held (S6l.14), held by the hands over every
+    onset, no 2nd left unresolved (`strike_clean`) -- memoised on the request, a set recurring across contexts."""
+    key = (k, step, keys, joint)
+    if key not in r.steps:
+        r.steps[key] = ((not keys or not struck_held(r, k=k, step=step)) and strike_holds(r, k=k, step=step)
+                        and strike_clean(r, k=k, step=step, joint=joint))
+    return r.steps[key]
