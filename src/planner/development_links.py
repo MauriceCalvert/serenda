@@ -31,10 +31,9 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
-
 from axis_draw.axis_hull import simplex_weights
 from common.constants import HULL_BLEND_K, HULL_MAX_WEIGHT
+from common.yaml_cache import read_yaml
 from common.constants import MINED_DIR
 
 _MINED: Path = MINED_DIR
@@ -66,7 +65,7 @@ def _document(*, slice_name: str, path: Path | None) -> dict:
         f"missing {where}: the genre's device_grammar names the {slice_name!r} slice, whose entry "
         f"spacing the development's trade links are drawn from -- run "
         f"`tools/mine_entry_spacing.py --db <canonical.db> --slice {slice_name}`")
-    doc: object = yaml.safe_load(where.read_text(encoding="utf-8"))
+    doc: object = read_yaml(where)
     assert isinstance(doc, dict) and isinstance(doc.get("per_work"), dict) and doc["per_work"], (
         f"{where} must carry a non-empty `per_work:` mapping")
     ruling: object = (doc.get("population") or {}).get("population_ruling")

@@ -40,6 +40,8 @@ from pathlib import Path
 
 import yaml
 
+from common.yaml_cache import read_yaml
+
 from common.constants import HEAD_RHYTHM_DISTINCTIVE, INTRICACY_SOLO, WEAVE_LINE_COUNT
 from common.domain import GeneratedSubjectPair, ResolvedBrief, Subject
 from subject_generator.subject_dcp_frame import (
@@ -158,8 +160,7 @@ class DcpSubjectSource:
             f"--invertible false) then promote it "
             f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
-        manifest: dict = yaml.load(
-            manifest_path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader)
+        manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
         # The frame's pin-only store (subject_source_dcp_pinned): rows a re-sweep dropped that a published
         # or approved piece still pins. Only a pin reads it; the seed draw is the manifest's alone.
         row: dict = _select_row(

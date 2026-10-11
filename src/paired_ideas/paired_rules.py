@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-import yaml
+from common.yaml_cache import read_yaml
 
 MINED_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "mined"
 RULES_FILE: str = "fugue_ideas.yaml"        # a slice's mined ideas, in its own folder under data/mined/
@@ -124,7 +124,7 @@ def _variation(raw: dict) -> Variation:
 def load_rules(path: Path = RULES_PATH) -> PairedRules:
     """The mined rules, every section checked; a missing or malformed section is refused with the fix named."""
     assert path.is_file(), f"{path} not found; {_REGENERATE}"
-    doc: dict = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc: dict = read_yaml(path)
     assert doc.get("schema") == "toccata_fugue_ideas", f"{path}: not a toccata_fugue_ideas file; {_REGENERATE}"
     assert {"countersubject", "entry_pairs", "key_changes"} <= set(doc), (
         f"{path}: a countersubject, entry_pairs or key_changes section is missing (mined since 2026-10-08); "
