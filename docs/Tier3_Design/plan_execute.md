@@ -327,6 +327,15 @@ station after it is placed, the walk's context (bass before, aim after, the memo
 can read whether the episode walks (a plausibility fact) instead of the walk refusing after the whole weave; then
 plan the seat octaves against the homes; then the cost.
 
+**Tried, the same day, and reverted:** the in-step reading built (each block placed right after a walking episode
+taken only where the episode still admits a walk over the surface so far, `walkable`: the walk DP reaching every half
+bar). It cured none of the five: at Fm/1011's bar-13 entry every one of 10 candidates, and at Em/1005's bar-7 entry 38
+of 63, left the episode before it unwalkable -- the walk cannot travel from the bass note BEFORE the episode to any aim
+the next block offers in the half bars it has -- and the reading's cost put Bb/1012 and F/1018 past 180 s. **The
+episode's two seams must be planned together:** the bass's register where the episode starts and where it lands, read
+from the walk's reach before either block is chosen (a register plan for the foundation around each walking episode),
+never discovered by the block after it.
+
 ### 7.4 Phases 3-6
 
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small
