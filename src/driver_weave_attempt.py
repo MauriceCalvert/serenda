@@ -17,7 +17,9 @@ from driver_pipeline import _draw_pair, cadence_notes
 from tracer import Tracer
 from tracer_recording import RecordingTracer
 from weave import weave_realise
+from weave.weave_certificate import uncovered
 from weave.weave_complex import pair_material
+from weave.weave_register import complex_from_scoring
 from weave.weave_deployed import DeployedStretto
 from weave.weave_stamp import WovenStamp, woven_stamp
 
@@ -126,3 +128,13 @@ def final_close(*, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> 
         return ()
     return tuple(n for c in plan.cadences if c.bar > plan.body_bars
                  for n in cadence_notes(spec=c, plan=plan, brief=brief, scoring=scoring))
+
+
+Certify = typing.Callable[..., str | None]   # (pair, plan) -> why the subject is not certified
+
+
+def certify(*, pair: GeneratedSubjectPair, plan: FormalPlan, brief: ResolvedBrief, scoring: Scoring) -> str | None:
+    """Why *pair* cannot be woven against its *plan* -- the first fixed station with no candidate
+    (``weave.weave_certificate``, plan_execute.md S4.2) -- or None where its certificate covers the plan."""
+    return uncovered(cx=complex_from_scoring(pair=pair, scoring=scoring, homes=plan.part_homes), plan=plan,
+                     stamps=interior_stamps(plan=plan, brief=brief, scoring=scoring))

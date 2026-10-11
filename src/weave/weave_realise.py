@@ -113,8 +113,8 @@ def realise_notes(
     record: WovenRecord = woven_record(body=body, rested=woven, plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]))
     if plan.episode_idiom:  # every planned episode WALKS (design_fortspinnung.md S8.13): runs over a walking bass
         walked = walked_body(cx=cx, plan=plan, surface=woven, record=record, spans=stamp_spans(stamps), close=close)
-        if walked is None:  # an episode PLAN-EMPTY for this subject: the honest refuse (S8.13.5), the next subject drawn
-            return None
+        assert walked is not None, (  # MEASUREMENT (plan_execute.md S7.3): no substitute after the certificate
+            f"EXECUTOR DEAD weave {cx.key}: a walked episode is PLAN-EMPTY for this subject (S8.13.5)")
         woven, record = walked
         _gate_walked(cx=cx, woven=woven, stamps=stamps)
     else:
@@ -124,8 +124,7 @@ def realise_notes(
         f"woven sinfonia: a minor dominant sounds no leading tone after the rest pass: {sorted(unled)} -- the search's "
         f"gate admits no such block (his R23, weave_leading_tone), so the window gate and the whole surface disagree (L030)")
     drift = body_outliers(notes=woven, plan=plan, homes=homes, bar=Fraction(cx.metre[0], cx.metre[1]))
-    if drift:   # his R16: a drawn part's body median held inside its home window -- else the honest refuse
-        _logger.info("weave: a drawn part's body median leaves its home window %s -- refused (his R16)", drift)
-        return None
+    assert not drift, (  # MEASUREMENT (plan_execute.md S7.3): R16 by construction, not refusal
+        f"EXECUTOR DEAD weave {cx.key}: a drawn part's body median leaves its home window {drift} (his R16)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, record

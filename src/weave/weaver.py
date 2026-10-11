@@ -69,7 +69,7 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     return out
 
 
-def _register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
+def register_planned(cx: WeaveComplex, plan: FormalPlan) -> WeaveComplex:
     """``cx`` carrying the plan's REGISTER PLAN -- each voice's dramaturgic APEX (``arc.register_apex``,
     the top note the arc reaches there), clamped to the compass. Entries and the exposition then seat
     to the apex (``weave_place.seat_to_apex``): a skewed line seats WITHIN the planned register instead
@@ -98,7 +98,7 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
     assert plan.voice_count == len(cx.parts.order), (
         f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
     body: WovenBody | None = weave_itinerary(
-        cx=_register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
+        cx=register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
         grid=plan.harmonic_grid, stamps=stamps)
     if body is None:
         return None

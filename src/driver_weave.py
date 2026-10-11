@@ -22,7 +22,7 @@ from common.domain_part_homes import PartHomes
 from common.domain_plan import GRAIL_DEVICE_TREATMENTS
 from common.domain_realisation_entry import WovenRecord
 from composition_model.base import CompositionModel
-from driver_weave_attempt import Replan, Woven, _own_plan, _redraw, attempt, weave_against
+from driver_weave_attempt import Certify, Replan, Woven, _own_plan, _redraw, attempt, weave_against
 from driver_weave_walk import first_woven
 from tracer import Tracer
 from tracer_recording import RecordingTracer
@@ -110,20 +110,34 @@ def _weave_body_substituting(
 
 
 def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
-              tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int] | None:
+              tracer: Tracer, certify: Certify | None = None) -> tuple[GeneratedSubjectPair, FormalPlan, int] | None:
     """A woven piece's first subject the PLANNER can plan, its plan and its draw offset, from the drawn *pair* on:
     the drawn subject is substitute 0, and a subject the planner refuses is refused whichever draw it is (measured
     2026-10-06: the spread seed start gave fugue4 C 1 a first subject its development draw cannot place). The plan
     that plans is traced as compose always traced it -- recorded, then replayed in order -- and a refused one
-    states nothing. None when no subject in the pool plans: the FORM cannot be planned (`driver_route`)."""
-    for offset in range(_PLAN_WALK_CAP):
+    states nothing. With *certify* (`driver_weave_attempt.certify`) a subject is taken only where its plan's
+    certificate covers every fixed station (plan_execute.md S4.2): one that does not is refused as a planner refusal
+    is, its reason logged, and the walk ranks on through the pool (`_WEAVE_SUBSTITUTION_CAP`): certification is the
+    subject's, never the form's. None when no subject in the measured reach plans (`_PLAN_WALK_CAP`): the FORM cannot
+    be planned (`driver_route`)."""
+    planned: bool = False
+    for offset in range(_WEAVE_SUBSTITUTION_CAP if certify is not None else _PLAN_WALK_CAP):
+        if offset == _PLAN_WALK_CAP and not planned:
+            return None                         # the FORM: no subject in the measured reach plans (`_PLAN_WALK_CAP`)
         if offset:
             pair = _redraw(brief=brief, model=model, offset=offset, tracer=tracer)
         recorded: RecordingTracer = RecordingTracer()
         plan: FormalPlan | None = _own_plan(replan=replan, pair=pair, tracer=recorded)
-        if plan is not None:
+        planned = planned or plan is not None
+        why: str | None = None if plan is None or certify is None else certify(pair=pair, plan=plan)
+        if why is not None:
+            _logger.warning("weave: draw_offset %d (subject %s) is not certified: %s", offset, pair.source_stem, why)
+        if plan is not None and why is None:
             recorded.replay(tracer)
             return pair, plan, offset
+    assert not planned, (
+        f"weave: no subject within {_WEAVE_SUBSTITUTION_CAP} draws is certified for its own plan for seed {brief.seed} "
+        f"(plan_execute.md S4.2): every plannable subject leaves a station with no candidate -- choose another seed")
     return None
 
 

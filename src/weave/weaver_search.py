@@ -180,42 +180,30 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
          next_k: int, used: frozenset, budget: SearchBudget, stream: Candidates,
          fixed: Fixed | None, grid: HarmonicGrid | None,
          stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
-    """Take the first candidate ``(block, coord)`` from ``stream`` that keeps the surface clean and
-    lets the rest assemble; else advance. Records the coordinate so the novelty rule holds. A result
-    that is not ``None`` -- the woven body, or an ``Unplaceable`` from deeper in -- returns at once,
-    the accepted candidate's stretto (if it is one) recorded on the body (``recorded``): only this
-    successful path records, so a stretto drawn and then backtracked out of never is.
-
-    A drawn block is first SOUNDED (``weave_alteration.sounded``): the raise the plan's own slots
-    warrant, applied before the gate sees it, so the search certifies the pitches that sound rather
-    than the natural ones the station key mints (#0411). A raise can make a block fault, and the
-    search then advances to the next candidate exactly as it does for any other fault. With no grid,
-    or with every covered warrant empty, the block is returned unchanged and nothing moves.
-
-    ``fixed`` names a FIXED station and yields its candidates with the novelty set EMPTY. When
-    ``stream`` yields nothing, a march (``fixed`` None) is an ordinary dead end, and so is a fixed
-    station whose novelty-blind stream still yields (a stretto or inversion skips a used coordinate;
-    a plain statement never does). A fixed station with no novelty-blind candidate is ``Unplaceable``:
-    no prefix can place it."""
-    drawn: bool = False
+    """MEASUREMENT (plan_execute.md S7.3, phase 2 step 1): the EXECUTOR -- the first candidate of ``stream`` whose
+    sounded block adds no hard fault is COMMITTED and the rest assembled after it; no backtracking, no budget. A
+    station no candidate passes ASSERTS with what it drew and the fault kinds that refused them."""
     known: dict[Fraction, frozenset[tuple]] = {}   # this prefix's window faults, by window start (_added_faults)
+    drawn: int = 0
+    kinds: dict[str, int] = {}
     for block, coord in stream:
-        drawn = True
-        if budget.spent():
-            return None
+        drawn += 1
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
-        if budget.refuses(prefix, heard, _added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid),
-                          varied=VARIED_TAG in coord):
+        added = _added_faults(cx, prefix, heard, known, stamp_spans(stamps), grid)
+        if budget.refuses(prefix, heard, added, varied=VARIED_TAG in coord):
+            for fault in added:
+                kinds[str(fault[0])] = kinds.get(str(fault[0]), 0) + 1
             continue
         done = _assemble(cx, entries, body_bars, prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
                          next_k, used | {coord}, budget, grid, stamps)
-        if done is not None:
-            return recorded(done, coord, entries=entries, next_k=next_k, block=block, heard=heard, cx=cx, grid=grid,
-                            stamps=stamps)
-    if drawn or fixed is None:
-        return None
-    station, blind = fixed
-    return Unplaceable(station=station) if next(blind(), None) is None else None
+        return recorded(done, coord, entries=entries, next_k=next_k, block=block, heard=heard, cx=cx, grid=grid,
+                        stamps=stamps)
+    bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
+    blind: int = -1 if fixed is None else sum(1 for _c in fixed[1]())
+    raise AssertionError(
+        f"EXECUTOR DEAD weave {cx.key}: at bar {int(_end(prefix) / bar) + 1} "
+        f"({'march/stamp' if fixed is None else fixed[0]}, entry {next_k}/{len(entries)}): drew {drawn} "
+        f"(novelty-blind {blind}), refused by {dict(sorted(kinds.items(), key=lambda kv: -kv[1]))}")
 
 
 def weave_itinerary(

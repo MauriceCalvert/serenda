@@ -95,6 +95,7 @@ from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_route import shorter_route
 from driver_weave import Replan, _weave_body_substituting, form_refusal, plannable, sounded_strettos
+from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
@@ -373,7 +374,8 @@ def compose(
     plan: FormalPlan
     if is_woven(brief=brief, pair=pair):
         assert pair is not None  # is_woven guarantees it; for the type checker
-        found = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+        found = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer,
+                          certify=functools.partial(certify, brief=brief, scoring=scoring))
         if found is None:
             # The route is a condition of the development's draw (`driver_route`): a drawn three-key route no subject
             # can plan is drawn again one key shorter -- the whole compose, so the .brief records the pin (D003).
