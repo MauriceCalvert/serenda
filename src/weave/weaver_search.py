@@ -28,6 +28,9 @@ from functools import partial
 
 from common.domain import EntrySpec, HarmonicGrid
 from weave.weave_complex import WeaveComplex
+from weave.weave_expo_plan import expo_plays
+from weave.weave_window_faults import added_faults as _added_faults
+from weave.weave_home_steer import HomeSteer
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import Span, gate_faults, relaxed_kinds
 from weave.weave_leading_tone import dropped_slots
@@ -51,69 +54,16 @@ _logger: logging.Logger = logging.getLogger(__name__)
 # The old 20,000 only ever bit as an hour's grind on a subject that could neither assemble nor prove itself
 # Unplaceable; 1,000 keeps every measured success and refuses such a subject in minutes.
 _NODE_CAP: int = 1000             # backtracking-search node budget; exhaustion refuses the piece
-_GATE_WINDOW_BARS: int = 6   # every hard fault is local (parallels/masked/range within a bar or two;
-#                              literal-repeat over <=4 consecutive bars), so a block can only fault
-#                              against the last few bars -- the full surface is gated once at the end.
+_HOME_BRANCH: int = 6         # passing candidates priced for their homes where the first leaves one
 
 Candidates = Iterator[tuple[list[Placed], tuple]]
 Fixed = tuple[str, Callable[[], Candidates]]   # a fixed station's name, and its NOVELTY-BLIND stream
 
 
-def _added_faults(cx: WeaveComplex, prefix: list[Placed], block: list[Placed],
-                  known: dict[Fraction, frozenset[tuple]], cadences: tuple[Span, ...],
-                  grid: HarmonicGrid | None = None) -> frozenset[tuple]:
-    """The hard faults ``block`` ADDS (empty == clean) to the surface at the DEPLOYMENT compass (counterpoint
-    AND range -- the same gate ``weave_realise`` runs at the end). Gated over a local WINDOW: the new
-    block against the last ``_GATE_WINDOW_BARS`` bars, since every hard fault is local (a block can
-    only clash with nearby material). The full-surface gate at the end is the final authority.
-
-    The block is judged by the faults it ADDS -- the window's with it, less the same window's without
-    it -- because the window's cut is not music: it drops the note that approaches a dissonance at its
-    left edge, so a prepared dissonance there reads as unprepared and was charged to every block judged
-    against it. Sinfonia G seed 2004 (published B_007's brief): one pool subject's bar-13 stretto had 12
-    candidates clean on their own, each refused for a bar-7 dissonance six bars back, and the search
-    re-enumerated ~1460 prefixes until its 20000-node budget ran out (771 s). A fault the block causes,
-    at the seam or earlier in the window, is new and still refuses.
-
-    *known* holds the window's faults WITHOUT a block, by window start, for this one *prefix*: every
-    candidate of a station opens its window at the same place, so the context's faults are the same
-    for all of them and are read once (the caller owns one map per prefix). Organ trio C seed 4 gated
-    ~20000 candidates at ~86 ms each, re-reading that same context every time (13% of the CPU).
-
-    A block one of whose parts runs into a note the prefix still sounds in that part is refused outright
-    (``weave_note.overlaps``): a part is monophonic, and no gate can read such a surface (fugue4 Dm 5 on one
-    harpsichordist: a stretto follower entering on bar 17's last beat ran into the bar-18 entry in the same part)."""
-    bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
-    since: Fraction = min((p.onset for p in block), default=Fraction(0)) - _GATE_WINDOW_BARS * bar
-    context: list[Placed] = [p for p in prefix if p.off > since]
-    if not block or overlaps(context, block):
-        return overlaps(context, block)
-    if since not in known:
-        known[since] = _window_faults(cx, context, cadences, grid)
-    return _window_faults(cx, context + block, cadences, grid) - known[since]
-
-
-def _window_faults(cx: WeaveComplex, window: list[Placed], cadences: tuple[Span, ...],
-                  grid: HarmonicGrid | None = None) -> frozenset[tuple]:
-    """The hard faults of *window*: the pair gate's, keyed (kind, onset, voices) -- every weave's admitting
-    the piece standard's silent kinds off the interior *cadences* (``weave_gate.relaxed_kinds``) -- then the woven
-    fusion / collision veto's hits on the complex's vetoed pairs (stage M4), keyed by the hit itself (its families
-    report different records; the same notes give the same record) -- and every minor dominant slot of *grid* the
-    window attacks that sounds its leading tone's natural and never the leading tone (his R23,
-    ``weave_leading_tone``; none with no grid, the grid-free path's)."""
-    if not window:
-        return frozenset()
-    notes = to_notes(surface_sorted(window), cx.key)
-    gate = {(f.kind, f.onset, tuple(f.voices)) for f in gate_faults(
-        notes=notes, metre=cx.metre, compass=cx.compass, relaxed=relaxed_kinds(),
-        cadences=cadences)}
-    veto = {("veto", repr(hit)) for hit in veto_faults(notes=notes, metre=cx.metre, veto=cx.veto)}
-    return frozenset(gate | veto) | dropped_slots(notes=notes, grid=grid)   # his R23: a minor V's leading tone
-
-
 def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
               k: int, used: frozenset, budget: SearchBudget,
-              grid: HarmonicGrid | None, stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
+              grid: HarmonicGrid | None, stamps: tuple[WovenStamp, ...] = (),
+              home: HomeSteer | None = None) -> WovenBody | Unplaceable | None:
     """Step-3 global gate-repair as a backtracking first-fit. ``k`` is the next development entry to
     place (the tail follows ``k == len(entries)``). At each step: fill the gap toward the next block
     with a MARCH (its whole certified model table, novelty-guarded), else place the ENTRY (its whole
@@ -147,7 +97,8 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
                                        last=last_pitches(prefix))
         fixed: Fixed = (f"exposition step {k + 1} (bar {entries[k].bar})", partial(
             exposition_candidates, cx=at, entries=entries, k=k, onset=onset, used=frozenset(), last={}))
-        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps)
+        return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps, home,
+                    None if k + 1 >= n else partial(expo_plays, cx, entries, k + 1, grid, stamps))
     cursor: Fraction = _end(prefix)
     last: dict[int, int] = last_pitches(prefix)
     target: Fraction = (entries[k].bar - 1) * bar if k < len(entries) else body_bars * bar
@@ -160,10 +111,10 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
                                   copies=copies, direction=direction, seed=int(onset / half),
                                   levels=planned_levels(cx=cx, grid=grid, onset=onset, copies=copies),
                                   used=used, last=last, busy=busy)
-        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps)
+        return _try(cx, entries, body_bars, prefix, k, used, budget, stream, None, grid, stamps, home)
     if stamp is not None:
         return _try(cx, entries, body_bars, prefix, k, used, budget,
-                    stamp_candidates(cx=cx, stamp=stamp, cursor=cursor, last=last, grid=grid), None, grid, stamps)
+                    stamp_candidates(cx=cx, stamp=stamp, cursor=cursor, last=last, grid=grid), None, grid, stamps, home)
     if k >= len(entries):
         return WovenBody(surface=prefix)
     entry: EntrySpec = entries[k]
@@ -173,19 +124,21 @@ def _assemble(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix
     fixed = (f"the bar-{entry.bar} {entry.treatment} entry ({entry.local_key}, subject in voice "
              f"{entry.lead_voice})", partial(entry_candidates, cx=at, entry=entry, onset=target,
                                             used=frozenset(), last={}, room=room))
-    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps)
+    return _try(cx, entries, body_bars, prefix, k + 1, used, budget, stream, fixed, grid, stamps, home)
 
 
 def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: list[Placed],
          next_k: int, used: frozenset, budget: SearchBudget, stream: Candidates,
          fixed: Fixed | None, grid: HarmonicGrid | None,
-         stamps: tuple[WovenStamp, ...] = ()) -> WovenBody | Unplaceable | None:
+         stamps: tuple[WovenStamp, ...] = (), home: HomeSteer | None = None,
+         plays: Callable[[list[Placed], frozenset], bool] | None = None) -> WovenBody | Unplaceable | None:
     """MEASUREMENT (plan_execute.md S7.3, phase 2 step 1): the EXECUTOR -- the first candidate of ``stream`` whose
     sounded block adds no hard fault is COMMITTED and the rest assembled after it; no backtracking, no budget. A
     station no candidate passes ASSERTS with what it drew and the fault kinds that refused them."""
     known: dict[Fraction, frozenset[tuple]] = {}   # this prefix's window faults, by window start (_added_faults)
     drawn: int = 0
     kinds: dict[str, int] = {}
+    passing: list[tuple[float, int, list[Placed], tuple, list[Placed]]] = []
     for block, coord in stream:
         drawn += 1
         heard: list[Placed] = as_heard(block, grid=grid, rests=cx.rests)
@@ -194,8 +147,18 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
             for fault in added:
                 kinds[str(fault[0])] = kinds.get(str(fault[0]), 0) + 1
             continue
+        if plays is not None and not plays(prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
+                                           used | {coord}):
+            kinds["the next exposition step dead"] = kinds.get("the next exposition step dead", 0) + 1
+            continue
+        drift: float = 0.0 if home is None else home.drift(prefix + heard)
+        passing.append((drift, len(passing), block, coord, heard))
+        if drift == 0.0 or len(passing) >= _HOME_BRANCH:
+            break
+    if passing:
+        _drift, _rank, block, coord, heard = min(passing, key=lambda t: (t[0], t[1]))
         done = _assemble(cx, entries, body_bars, prefix + owned(heard, coord, bar=entries[next_k - 1].bar, block=block),
-                         next_k, used | {coord}, budget, grid, stamps)
+                         next_k, used | {coord}, budget, grid, stamps, home)
         return recorded(done, coord, entries=entries, next_k=next_k, block=block, heard=heard, cx=cx, grid=grid,
                         stamps=stamps)
     bar: Fraction = Fraction(cx.metre[0], cx.metre[1])
@@ -208,7 +171,7 @@ def _try(cx: WeaveComplex, entries: list[EntrySpec], body_bars: int, prefix: lis
 
 def weave_itinerary(
     *, cx: WeaveComplex, entries: list[EntrySpec], body_bars: int,
-    grid: HarmonicGrid | None = None, stamps: tuple[WovenStamp, ...] = (),
+    grid: HarmonicGrid | None = None, stamps: tuple[WovenStamp, ...] = (), home: HomeSteer | None = None,
 ) -> WovenBody | None:
     """The woven body for a bare entry itinerary against ``cx`` (pre-fragmentation, pre-gate),
     assembled by the Step-3 global gate-repair: a ``WovenBody`` whose surface is in onset order and
@@ -230,7 +193,7 @@ def weave_itinerary(
     n: int = len(cx.parts.order)
     assert len(entries) >= n, f"exposition needs >= {n} entries, itinerary has {len(entries)}"
     budget: SearchBudget = SearchBudget(nodes=_NODE_CAP)
-    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid, stamps)
+    body: WovenBody | Unplaceable | None = _assemble(cx, entries, body_bars, [], 0, frozenset(), budget, grid, stamps, home)
     if isinstance(body, Unplaceable):
         _logger.info(
             "weave: %s has no candidate for this complex (%s) under any earlier choice -- the "

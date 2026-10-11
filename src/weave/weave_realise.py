@@ -128,3 +128,4 @@ def realise_notes(
         f"EXECUTOR DEAD weave {cx.key}: a drawn part's body median leaves its home window {drift} (his R16)")
     _logger.info("weave roles (share of each part's sounding time by source): %s", role_census(woven))
     return to_notes(woven, cx.key), body.strettos, record
+

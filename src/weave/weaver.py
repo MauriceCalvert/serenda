@@ -28,6 +28,7 @@ from common.domain import FormalPlan
 from common.domain_realisation import STAMP_ROLE, EditKind, is_full_subject
 from weave.weave_record import stage_edits
 from weave.weave_complex import WeaveComplex
+from weave.weave_home_steer import steer_for
 from weave.weave_deployed import WovenBody
 from weave.weave_gate import fault_keys, standing_faults
 from weave.weave_march_plan import march_windows
@@ -99,7 +100,7 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
         f"plan voice_count {plan.voice_count} != the complex's {len(cx.parts.order)} parts")
     body: WovenBody | None = weave_itinerary(
         cx=register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
-        grid=plan.harmonic_grid, stamps=stamps)
+        grid=plan.harmonic_grid, stamps=stamps, home=steer_for(plan=plan, bar=Fraction(cx.metre[0], cx.metre[1])))
     if body is None:
         return None
     if plan.march_follows_plan:
