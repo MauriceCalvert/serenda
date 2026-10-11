@@ -1,6 +1,6 @@
 # The scarlatti TWO-TUNE figure -- one hand, two interleaved tunes
 
-2026-10-11. Status: **T1 BUILT (S10); T2-T5 to build, in order (the operator, S8).** The rules and their parameters are measured on the 69 DCML sonatas and
+2026-10-11. Status: **T1, T2 BUILT (S10, S11); T3 BUILT, at least his rates (S12-S14); T4, T5 to build, in order (the operator, S8).** The rules and their parameters are measured on the 69 DCML sonatas and
 validated by the operator's ear; a hand-written audition of seven topics to these rules was judged *"instantly
 scarlatti, even without the bass"*. Grounded in the study of 2026-10-11 (S2, data and scratch tools in
 `D:\Downloads\serenda\scarlatti_zigzags`), the phrase plan (`scarlatti_phrase_design.md`) and the code S6 names.
@@ -233,6 +233,124 @@ T5; the corpus DB keeps its name.)
   bass (`beat_bass`, which prices against the line) must keep clear of it, checked at T3's compose.
 - **Confirmed:** with no topic planned, scarlatti C/1 and Am/2 compose byte-identical before and after (the patch
   recipe, `git_sop.md`).
+
+## 12. T3 -- the draw (2026-10-11)
+
+**Built:** `tools/mine_two_tunes.py` -> `data/mined/scarlatti_binary/two_tunes.yaml` (the 3/8 sonatas' 355 expert
+phrases, 79 holding a qualifying topic's start; offset median 2 bars, length median 3 bars; 520 rule rows over all 69
+sonatas, `analysis/style/two_tune_params.py`); `planner/two_tune_load.py`; `planner/two_tune_plan.py` (S5.1 -- per NEW
+phrase, on stream salt 971); `planner/phrase_figures.py` (the arpeggio flags then the topics, one call in
+`periodic.py`, gated on the `sequence_head` right hand); `phrase_material.restate_figures` copies a source's topic
+into its return. The triples are not drawn (restated bar after bar on one chord they are the checker's
+literal_repeat; K2 places them between other bars -- a later stage). Tests: `tests/two_tune_plan_test.py`.
+
+**Written prediction** (before the confirming compose of C/1, G/2, Am/2, Dm/4 -- two major, two minor, E012):
+- each piece carries 1-4 topics (about 8 new phrases x 22%, plus returns copying theirs), each 2-4 bars of even 16ths
+  in the right hand opening its phrase, ~5-12% of the piece's bars; the trace names them (`L1 Two tunes`);
+- the moved notes: the topic bars' right hand, and the bars after a topic in its span (they open within a sixth of
+  the topic's last note) -- roughly 10-25% of right-hand notes; the left hand moves only where `beat_bass` prices
+  against the new line;
+- the scorecard's two-tune measures leave zero: topics 1-4, bar share 0.05-0.12, longest topic 12-24 notes;
+- must NOT appear: a fill assertion (compass, zigzag, crossing), a checker ERROR on a topic bar (parallel_perfect
+  against the bass, literal_repeat), right-hand chords on a topic bar.
+- Hard stops: a fill assertion; a checker ERROR the topic causes; any surprise.
+
+**The first compose STOPPED (a surprise, 2026-10-11):** C/1 and G/2 refused at the fill's own assertions -- C/1 a
+topic (bars 6-8) continuing across a figuration span's start, G/2 a topic (bars 1-3) on a span's landing bar; Am/2
+and Dm/4 composed. Root: the draw took a phrase's music for one figuration span, but the spans are cut differently
+from the phrase plan's phrases. **Redesign:** the draw runs over the FIGURATION SPANS (a topic inside one span, never
+on its last bar) and after the returns restate their sources (`planner.phrase_figures.restated_figures`, replacing
+the `restate_figures` call in `periodic.py`); a span holding a return's bar carries no topic, and a return no longer
+copies its source's topic (that copy is removed, not left dead). The prediction above stands.
+
+**The second compose (all four 0 errors; Bob: no blocker) and the operator's ear:** only C/1 bars 29-34 is heard as
+two tunes. G/2 and Am/2 bars 1-3 are broken octaves -- one tune doubled; Am/2 bars 38-39 is a pair sequence whose
+tunes run in parallel 4ths -- one line in sequence ("they don't move in parallel, that's the point"); Dm/4 has none.
+(Bob praised Am/2 bars 38-41 as a good descent, which is not hearing two tunes.) **Three fixes:**
+1. a pair sequence's partner takes the chord tone within a step of its planned place, so the tunes' distance moves
+   with the harmony (`two_tune_pairs.partner`);
+2. an arpeggio's tunes an octave apart (three chord tones) is a fault: one tune doubled (`two_tune_faults`, his
+   ruling);
+3. (superseded by S14: a plan to at least his rates) the draw walks each span BAR by bar at the measured per-bar start rate (his 3/8 sonatas: 114 topics in 2,706
+   bars, 4.2%), several topics a span: our spans run 10-13 bars where his phrases median 5, so a per-phrase rate
+   under-drew them (the table's `bars_total` / `starts` replace the per-phrase `phrases` / `with_topic` / `offset`).
+
+Prediction for the third compose: 2-4 topics a piece (fewer than his ~5 per 3/8 sonata: returns and landing bars are
+excluded), no broken octaves, pair sequences whose tunes' distance changes; still 0 checker errors.
+
+(Checked and REFUTED, 2026-10-11: the four pieces' cadence gaps (median 8) suggested our phrases run longer than his
+(median 5). The phrase planner itself over 400 seeds draws new phrases at median 4 [P25 3, P75 7, P90 10] against
+his 5 [3, 8, 14], length by length within a point or two of his shares; the four pieces' 8s were seed noise (G/2 and
+Am/2 share a seed, and G/2's returns copied two 8-bar phrases three times). No change to the phrase plan.)
+
+## 13. The pieces' length (2026-10-11, the operator: "are our pieces about the same length as Scarlatti's?")
+
+No: ours ran 52-70 bars; his 23 sonatas in 3/8 run median 116 bars [P25 75, P75 152] (all 69, every metre: 70 [47,
+113]). `data/genres/scarlatti.yaml` set `body_bars_range: [46, 70]`, "the measured lower quartile to median" -- of all
+69 sonatas, every metre: G1 composed in 3/4, and when the genre moved to 3/8 (half a 3/4 bar) the range stayed. Now
+[75, 116], his 3/8 sonatas' lower quartile to median. The binary plan draws proportions (`planner.binary_plan`), the
+phrase plan gaps, the two-tune draw a per-bar rate: nothing else assumed the shorter piece.
+
+## 14. At least his rates (2026-10-11)
+
+The operator after the third delivery: *"still few two tunes, why still wrong???"*, then *"two tunes are signature
+scarlatti, as are repeats. which must achieve at least his rates, never less"*.
+
+**Why too few** (the S12 draw over G/2's real spans, 500 seeds): a per-bar CHANCE at his rate (0.091 per eligible bar)
+drew 6.2 starts a piece, but 1.65 were rejected as too long for the room left in their span (many spans are 1-3 bars;
+a restated topic draws 2-7 statements) and more were lost to an existing topic or the bar beside one: 2.95 topics and
+7.5% of bars, against his 4.5 and 16.5%. A chance can only average his rate; a loss after it only lowers it.
+
+**The draw is now a plan** (`planner.two_tune_plan`): a piece of P bars carries at least his 3/8 sonatas' pooled rates
+over P bars, each rounded up -- topics (114 starts in 2,706 bars), bars inside topics (447 in 2,706, the table's new
+`topic_bars`) and restated topics (67 of his 114). Topic after topic is drawn (shape, rule, row as before; restated
+shapes alone until the restated target is met) and placed among the free bars where it fits whole, never beside
+another topic; where none fits whole it is trimmed to the widest room left that still meets its spacing's minimum.
+Where no such room is left the piece's free spans cannot carry his rates: an assertion, never a shortfall. Over the
+four T3 pieces' real spans, 500 seeds each: no refusal; topics median 6 (C/1 5) [5-10], bars in topics 18%, restated 4-5.
+
+**The shifts re-measured tune-aligned.** A restatement may start a note later than the figure it restates
+(`two_tune_topics.alignment`), so first note to first note compared one tune's note with the OTHER tune's: every
+one of the 20 shifts of +-6 was that artefact (C/1's "no legal gait bass line" under a +6 restatement). Measured from a
+note to the same tune's note: -4..+4, and +7 twice (an octave).
+
+**Returns** still carry none (S12): the targets are met without them. Whether a return should restate its source's
+topic, as his do, is the operator's question (asked with this delivery).
+
+**Prediction** (the confirming compose of C/1, G/2, Am/2, Dm/4):
+- each piece at least its targets: C/1 >= 4 topics / 14 bars / 3 restated; the others >= 5 / 18-19 / 3; the trace
+  names them (`L1 Two tunes`); most topics restated a bar at a time, shifts within a 5th (or an octave);
+- the moved notes: every topic bar's right hand and the bars after each in its span, roughly 25-40% of right-hand
+  notes; the left hand where `beat_bass` prices against the new line;
+- 0 checker errors; must NOT appear: a fill assertion (compass, zigzag, crossing, the local-key continuation), a
+  "no legal gait bass line", a checker ERROR on a topic bar (parallel_perfect, literal_repeat).
+- Hard stops: any of those; any surprise.
+
+**The fourth compose STOPPED:** C/1 and G/2 composed; Am/2 and Dm/4 died "no legal gait bass line", each on the first
+downbeat of a PEDAL topic that opens a span (Am/2 bar 7, Dm/4 bar 26). So C/1's earlier death was not the +6 shift
+(that was an artefact all the same). **Root:** every downbeat under the gait bass needs a consonant chord tone below the
+melody; `next_pair` snaps a later bar's first note to a chord tone (the accent), but the topic's first pair (`seat`)
+did not -- a pedal held its planned KEY degree blind to the chord (degree 2, 21% of his rows, over a chord without it)
+-- nor did a later bar whose first note is the HELD tune. His evidence: the held note is a chord tone where his pedal
+starts 73 of 88, at 401 of its 463 notes. **Fix:** the pedal holds the planned degree where the opening chord holds it,
+else the chord tone nearest the anchor; whichever note sounds first in the topic is a chord tone; a held tune sounding
+first on a later downbeat moves to that bar's chord (`two_tune_fill.seat`, `two_tune_pairs._move`). The draw is
+unchanged, so the prediction above stands for the fifth compose.
+
+**The fifth compose:** all four composed; Am/2, Dm/4 and G/2 0 errors, C/1 two `unresolved_struck_second` ERRORs (bar 32
+beat 3, bar 39 beat 2: the right hand's two-tune note and the left hand a literal 2nd apart, both leaping on). **Root:**
+the moving bass (`beat_bass`) takes a weak-pulse dissonance as a cost, which is no error while the melody steps on; a
+zigzag never steps on, so a 2nd struck under it is the checker's ERROR, and generators are hard on ERROR kinds. **Fix:**
+`GaitBassBeat.mel_leaps_on` (set by `beat_bass` from the checker's own `steps_on_any`) refuses a bass candidate a
+literal 2nd under a melody note that leaps on (`gait_bass._gait_bass_candidates`; default False, every other bass
+untouched).
+
+**The sixth compose (2026-10-11): all four 0 checker errors.** Topics as planned: C/1 7, G/2 5, Am/2 6, Dm/4 5 (all
+but four restated a bar at a time). The scorecard's detector on the four (it was 0 on every measure before T3): topics
+median 7 [6.3, 7.7] against his 4 [0.2, 12]; bar share 0.24 [0.22, 0.26] against 0.12 [0.003, 0.45]; longest topic
+36.5 notes against 15 [1.2, 33.6] -- OUT: Dm/4's 8-bar pair sequence (48) and G/2 (43), runs of his own measured lengths
+(his bars sample holds 9 and 10). At least his rates on every measure, as ruled. Delivered to
+`d:\downloads\serenda\scarlatti_two_tunes` with a README naming every topic's bars.
 
 ## 9. Sources
 

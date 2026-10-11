@@ -233,6 +233,16 @@ def check_gait_bass_raises_when_no_consonant_tone_fits() -> None:
         )])
 
 
+
+def check_a_moving_bass_never_strikes_a_second_under_a_melody_note_that_leaps_on() -> None:
+    """scarlatti_two_tunes.md S14 (C/1 bars 32 and 39): off the downbeat a moving bass may sound a dissonance under a
+    melody note that steps on; under one that LEAPS on (a two-tune zigzag) a literal 2nd is the checker's
+    unresolved_struck_second, an ERROR -- refused. Falsifiable: the 2nd C4 under D4 is offered while the melody steps."""
+    weak: dict[str, object] = dict(mel_midi=62, bass_base_pos=60, prefer_motion=True, downbeat=False)
+    assert 60 in _gait_bass_candidates(beat=_beat(**weak), prev_pos=None, prev_bass_midi=None)
+    leaps: list[int] = _gait_bass_candidates(beat=_beat(**weak, mel_leaps_on=True), prev_pos=None, prev_bass_midi=None)
+    assert leaps and not any(1 <= 62 - m <= 2 for m in leaps), leaps
+
 # --- Structural-opening rooting (finding 0315): the piece's first sonority must
 # plant the ROOT, not an imperfect inversion. `require_root` narrows the opening
 # bass to the root and raises rather than seating a third/fifth. ---

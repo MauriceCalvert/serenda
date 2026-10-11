@@ -25,6 +25,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
+from checker.piece_checker_sonority import steps_on_any
 from gait.gait_bass import GaitBassBeat
 from gait.gait_bass_priced import priced_line
 from common.domain_figure_plan import FigurePlan
@@ -48,6 +49,15 @@ def _closes_authentically(*, grid: HarmonicGrid, last: Fraction, end: Fraction) 
     tonic_pc, _mode = parse_key(here.local_key)
     return (here.root_pc == (tonic_pc + _DOMINANT_SEMITONES) % 12  # lawcheck: L028 pitch class plus an interval, mod 12
             and after.start == end and after.function == "T" and after.local_key == here.local_key)
+
+
+def _leaps_on(*, events: list[RawNote], at: Fraction, pitch: int) -> bool:
+    """Whether the lead strikes *pitch* at *at* and its next attack lies no step from it (`GaitBassBeat.mel_leaps_on`):
+    the checker's own step-on test (`steps_on_any`), a last note leaping by definition."""
+    if not any(e[0] == at and e[2] == pitch for e in events):
+        return False
+    after: list[Fraction] = sorted({e[0] for e in events if e[0] > at})
+    return not steps_on_any(nxt=tuple(e[2] for e in events if after and e[0] == after[0]), pitch=pitch)
 
 
 def beat_bass(
@@ -85,7 +95,8 @@ def beat_bass(
     # The compass is the SOUNDING pitch's: each pulse knows the natural pcs its slot raises (GaitBassBeat.raised_pcs);
     # and the keys the right hand strikes while the pulse holds, which the left hand may not hold (struck_over).
     beats = [replace(b, raised_pcs=slot_at(grid=grid, onset=b.onset).raised_natural_pcs,
-                     struck_over=frozenset(e[2] for e in events if b.onset < e[0] < b.onset + b.duration))
+                     struck_over=frozenset(e[2] for e in events if b.onset < e[0] < b.onset + b.duration),
+                     mel_leaps_on=_leaps_on(events=events, at=b.onset, pitch=b.mel_midi))
              for b in beats]
     # A span that hands its dominant to a DOWNBEAT ARRIVAL (periodic.build_spans' dominant close; templates.yaml
     # `arrivo_*`) closes AUTHENTICALLY across its barline: V -> I with the dominant's ROOT in the bass, by definition of

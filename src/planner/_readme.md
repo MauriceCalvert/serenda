@@ -205,6 +205,12 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   its progression.
 - `phrase_line.py` — P4: each span's arch (peak position and height from the measured phrase shapes) and the FREE bars
   that arpeggiate (the measured leap persistence).
+- `two_tune_plan.py`, `two_tune_shape.py`, `two_tune_load.py` -- the TWO-TUNE topics (scarlatti_two_tunes.md S5.1,
+  S12-S14): the loader validates `data/mined/<slice>/two_tunes.yaml` (`tools/mine_two_tunes.py`); `two_tune_shape`
+  sets the piece's targets (at least his rates: topics, bars in topics, restated topics) and draws each topic's
+  shape; `two_tune_plan` places topics in the figuration spans until every target is met (salt 971), an assertion
+  where the spans cannot hold them. `phrase_figures.py` -- the returns restate their sources' figures, then the
+  two-tune draw, one call for `periodic`.
 - `phrase_head_owners.py`, `binary_phrases_heads.py` — H1 (scarlatti_phrase_design.md S11): per phrase, the phrase
   whose subject's head it sings (a new phrase its own, a return its source's, a measured share reopening an earlier
   head); the loader's `heads` block -- those counts and the bounds a head keeps within (reach, repeated notes).

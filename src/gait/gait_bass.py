@@ -17,6 +17,7 @@ from common.constants import (
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
 )
+from checker.piece_checker_sonority import struck_second
 from gait.gait_walk_line import _walk_parallel
 from register.skeleton import PosMidi
 
@@ -76,6 +77,11 @@ class GaitBassBeat:
     # hand ran down onto the left hand's held D4), so a bass holding one of them is unplayable -- refused, never priced.
     # Empty -- the gait's light bass -- leaves every gait span byte-identical.
     struck_over: frozenset[int] = frozenset()
+    # The melody note struck at this onset LEAPS on (its next attack lies no step from it -- a two-tune zigzag's every
+    # note, scarlatti_two_tunes.md S14): a bass a literal 2nd under it is the checker's unresolved_struck_second, an
+    # ERROR kind, so refused (generators are hard on ERROR kinds; the bass's own step on is the line's, unknown here, so
+    # the refusal is the stricter reading). The moving bass sets it; False -- every other bass -- leaves it untouched.
+    mel_leaps_on: bool = False
 
 
 def _gait_bass_candidates(
@@ -137,7 +143,8 @@ def _gait_bass_candidates(
             if sounds < beat.inst_low or sounds > beat.inst_high or m >= beat.mel_midi or m in beat.struck_over:
                 continue
             iv: int = (beat.mel_midi - m) % 12
-            if iv not in _CONSONANT_ABOVE_BASS and not (beat.prefer_motion and not beat.downbeat):
+            if (iv not in _CONSONANT_ABOVE_BASS and not (beat.prefer_motion and not beat.downbeat)) or (
+                    beat.mel_leaps_on and struck_second(beat.mel_midi, sounds)):
                 continue
             if beat.seam_mel_midi is not None and not beat.require_root:
                 # (A ROOTED beat -- the piece's first sonority, an authentic close's dominant -- plants its root

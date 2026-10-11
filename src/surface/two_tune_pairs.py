@@ -34,32 +34,68 @@ def chord_tone(*, base: int, near: int, direction: int, count: int) -> int:
     return beyond[count - 1]
 
 
+def partner(*, base: int, beat: int, cell: int, move: int) -> int:
+    """A pair sequence's partner: the chord tone within a step of its planned place (`beat + cell`), on the cell's side,
+    a 3rd or more from the beat note and beyond where the beat note moves next (else the line repeats or stops
+    zigzagging: T3's tests), nearest that place -- so the tunes' distance moves with the harmony; the planned place
+    itself (a passing note, which the plan's own validity already keeps beyond the move) where no chord tone fits."""
+    target: int = beat + cell
+    side: int = 1 if cell > 0 else -1
+    reach: int = max(_MIN_SPACING, move * side + 1)
+    tones: list[int] = [p for p in _chord_tones_near(base_pos=base, near=target)
+                        if abs(p - target) <= 1 and (p - beat) * side >= reach]
+    return min(tones, key=lambda p: (abs(p - target), p)) if tones else target
+
+
 def _inside(pair: tuple[int, int], pos_midi: PosMidi, low: int, high: int) -> bool:
     return low <= pos_midi(pair[1]) and pos_midi(pair[0]) <= high
 
 
-def next_pair(*, plan: TwoTuneBar, at: Tunes, base: int, pos_midi: PosMidi, low: int, high: int) -> Tunes:
+def next_pair(*, plan: TwoTuneBar, at: Tunes, base: int, pos_midi: PosMidi, low: int, high: int,
+              accent: bool = False) -> Tunes:
     """The tunes one pair on from *at*: the rule's move, turned round at the compass edge or where the tunes would
-    close to under a 3rd."""
-    ways: list[Tunes] = [_move(plan=plan, at=at, base=base, direction=d) for d in (at.direction, -at.direction)]
+    close to under a 3rd. On an *accent* (the bar's downbeat) the pair's first note is a chord tone -- the nearest one,
+    in the direction of travel first, then against it (Dm/4's T3 compose: a pair sequence put B-flat on a downbeat its
+    chord lacked, and no legal bass existed under it; `melody_fill` snaps its accents the same way) -- a HELD tune too,
+    where it sounds first and the bar's chord lacks it: the pedal moves to the chord (his held note is a chord tone at
+    87% of its notes; the gait bass has no consonant chord tone under a non-chord downbeat)."""
+    ways: list[Tunes] = [_move(plan=plan, at=at, base=base, direction=d, snap=s if accent else 0)
+                         for d in (at.direction, -at.direction) for s in (d, -d)]
     fit: list[Tunes] = [t for t in ways if _inside((t.upper, t.lower), pos_midi, low, high)
-                        and t.upper - t.lower >= _MIN_SPACING]
-    assert fit, (f"{plan.rule}: the tunes at {at} can move neither way inside [{low}, {high}] -- the planner seated "
-                 f"the topic in a compass too narrow for it")
+                        and t.upper - t.lower >= _MIN_SPACING and _zigzags(plan=plan, at=at, moved=t)]
+    assert fit, (f"{plan.rule}: the tunes at {at} can move neither way inside [{low}, {high}] and keep the zigzag -- "
+                 f"the planner seated the topic in a compass too narrow for it")
     return fit[0]
 
 
-def _move(*, plan: TwoTuneBar, at: Tunes, base: int, direction: int) -> Tunes:
+def _zigzags(*, plan: TwoTuneBar, at: Tunes, moved: Tunes) -> bool:
+    """Whether the next pair's first note turns the line back from the last note sounded: above it when the pair opens
+    on the upper tune (that note was the lower tune's), below it otherwise -- never the same note (Dm/4's T3 compose:
+    a turn at the compass edge sent a pair sequence's beat note onto the chord tone its partner had just taken)."""
+    return moved.upper > at.lower if plan.upper_first else moved.lower < at.upper
+
+
+def on_chord(*, base: int, p: int, snap: int) -> int:
+    """*p*, or where it is no chord tone the next one beyond it in direction *snap* (0: *p* as it is)."""
+    return p if not snap or p in _chord_tones_near(base_pos=base, near=p) else chord_tone(
+        base=base, near=p, direction=snap, count=1)
+
+
+def _move(*, plan: TwoTuneBar, at: Tunes, base: int, direction: int, snap: int = 0) -> Tunes:
     if plan.rule == TWO_TUNE_PAIR_SEQUENCE:
-        beat: int = at.beat + plan.move * (1 if direction == at.direction else -1)
-        partner: int = beat + plan.cell
-        return Tunes(upper=max(beat, partner), lower=min(beat, partner), beat=beat, direction=direction)
+        beat: int = on_chord(base=base, p=at.beat + abs(plan.move) * direction, snap=snap)  # turns included
+        other: int = partner(base=base, beat=beat, cell=plan.cell, move=plan.move)
+        return Tunes(upper=max(beat, other), lower=min(beat, other), beat=beat, direction=direction)
     if plan.rule == TWO_TUNE_ARPEGGIO:
         lower: int = chord_tone(base=base, near=at.lower, direction=direction, count=abs(plan.move))
         return Tunes(upper=chord_tone(base=base, near=lower, direction=1, count=plan.cell), lower=lower, beat=lower,
                      direction=direction)
     fixed: int = at.upper if plan.fixed_upper else at.lower
     moving: int = (at.lower if plan.fixed_upper else at.upper) + direction
+    if plan.upper_first != plan.fixed_upper:         # the moving tune sounds first: it takes the accent
+        moving = on_chord(base=base, p=moving, snap=snap)
+    else:                                            # the held tune sounds first: it takes the accent
+        fixed = on_chord(base=base, p=fixed, snap=snap)
     if plan.rule == TWO_TUNE_CHORD_STEPPING:
         fixed = chord_tone(base=base, near=fixed, direction=direction, count=1)
     upper, lower = (fixed, moving) if plan.fixed_upper else (moving, fixed)

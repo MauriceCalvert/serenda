@@ -23,8 +23,11 @@ voice_count:         2
 harmonic_rhythm:     bar
 scope:               medium
 opening_octave:      4
-# The measured length, lower quartile to median (46 / 70 bars; S2.1). A BODY range: the final close appends.
-body_bars_range:     [46, 70]
+# The measured length IN THE GENRE'S METRE, lower quartile to median: his 23 sonatas in 3/8 run 75 / 116 bars (median
+# 116 [P25 75, P75 152]; scarlatti_two_tunes.md S13). The earlier 46 / 70 (S2.1) was all 69 sonatas, every metre, kept
+# from G1's 3/4 when the genre moved to 3/8 -- a 3/8 bar is half a 3/4 bar, so the pieces came out half his length.
+# A BODY range: the final close appends.
+body_bars_range:     [75, 116]
 default_affect:      Freude
 # The TEMPO (the operator, 2026-10-11: "the 3/8 pieces come out ridiculously fast"): Freude's Allegro derives quarter
 # 132 in 3/8 -- dotted quarter 88, a bar every 0.68 s, sixteenths at 8.8 a second (3/8 counts its felt beat as the

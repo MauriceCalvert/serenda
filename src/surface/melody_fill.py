@@ -307,7 +307,7 @@ def fill_line(
         if topic is not None:
             positions, tunes = in_line(plans=two_tunes, i=i, rhythm=rhythm, keys=frame.local_keys, anchor=anchor,
                                        at=tunes, before=prev[-1] if prev else None, base=base, pos_midi=pos_midi,
-                                       low=frame.mel_low, high=frame.mel_high, landing=landing)
+                                       low=frame.mel_low, high=frame.mel_high, landing=landing, figure=prev)
         elif not landing and not runs:
             positions: list[int] = _head_in_compass(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
                                                     base_pos=base, pos_midi=pos_midi, frame=frame)

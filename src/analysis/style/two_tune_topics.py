@@ -75,14 +75,24 @@ def _same(a: Sequence[int], b: Sequence[int]) -> bool:
     return abs(len(a) - len(b)) <= 1 and all((x > 0) == (y > 0) and abs(x - y) <= 1 for x, y in zip(a[:m], b[:m]))
 
 
-def restates(p: Piece, q: Piece, *, bar_ticks: int) -> bool:
-    """Whether *q* restates *p* (module docstring, 4); the up-down triples compare whole."""
+def alignment(p: Piece, q: Piece, *, bar_ticks: int) -> tuple[int, int] | None:
+    """Where *q* restates *p* (module docstring, 4): the indices of its two corresponding notes -- (0, 0), or (1, 0) /
+    (0, 1) where one run starts a note later, so the pair is always the SAME tune's note -- or None; the up-down
+    triples compare whole."""
     if q.notes[0].tick - p.notes[-1].tick > _RESTATE_BARS * bar_ticks:
-        return False
+        return None
     if len(p.shape) <= 2 and len(q.shape) <= 2:
-        return len(p.shape) == len(q.shape) and _same(p.shape, q.shape)
+        return (0, 0) if len(p.shape) == len(q.shape) and _same(p.shape, q.shape) else None
     a, b = p.shape[:-1], q.shape[:-1]
-    return any(min(len(x), len(y)) >= 2 and _same(x, y) for x, y in ((a, b), (a[1:], b), (a, b[1:])))
+    for at, (x, y) in (((0, 0), (a, b)), ((1, 0), (a[1:], b)), ((0, 1), (a, b[1:]))):
+        if min(len(x), len(y)) >= 2 and _same(x, y):
+            return at
+    return None
+
+
+def restates(p: Piece, q: Piece, *, bar_ticks: int) -> bool:
+    """Whether *q* restates *p* (module docstring, 4)."""
+    return alignment(p, q, bar_ticks=bar_ticks) is not None
 
 
 def topics(found: Sequence[Piece], *, bar_ticks: int) -> tuple[Topic, ...]:

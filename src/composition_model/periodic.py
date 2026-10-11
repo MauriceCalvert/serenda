@@ -63,7 +63,8 @@ from planner.binary_phrases import MIN_PHRASE_BARS, PhrasePlan, plan_phrases
 from planner.phrase_line import draw_arpeggios, span_variants
 from planner.phrase_head_owners import draw_heads
 from composition_model.periodic_heads import headed_arches, kopfmotiv, owner_heads
-from planner.phrase_material import bar_pairs, restate_figures, restated_progressions
+from planner.phrase_figures import restated_figures
+from planner.phrase_material import restated_progressions
 from planner.binary_phrases_load import load_binary_phrases
 from cadence.cadence_template import bass_harmonic_rhythm, load_cadence_template
 from common.constants import CADENCE_TEMPLATES_PATH
@@ -484,8 +485,11 @@ class PeriodicModel(CompositionModel):
             tracer.trace_decision("L1 Heads: " + " ".join(
                 f"{p.first}-{p.last}<-{phrase_plan.phrases[o].first}{list(heads[o][0])}"
                 for p, o in zip(phrase_plan.phrases, owners)))
-            # The phrase plan's MATERIAL (P2): each return restates its source's figures and grips, bar for bar.
-            figure_plan = restate_figures(plan=figure_plan, pairs=bar_pairs(phrase_plan))
+            # The phrase plan's MATERIAL (P2): each return restates its source's figures and grips, bar for bar; then
+            # the two-tune topics over the spans the returns leave free (scarlatti_two_tunes.md S5.1).
+            figure_plan = restated_figures(plan=figure_plan, phrases=phrase_plan, figurations=figurations,
+                                           slice_name=brief.plan_models, metre=brief.metre,
+                                           deployment=brief.surface.deployment, seed=brief.seed, tracer=tracer)
             tracer.trace_decision("L1 Phrase material: " + " ".join(
                 f"{p.first}-{p.last}<-{phrase_plan.phrases[p.source].first}" for p in phrase_plan.phrases
                 if p.source is not None))
