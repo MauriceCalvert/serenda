@@ -44,6 +44,12 @@ def head_reach(*, intervals: tuple[int, ...]) -> tuple[int, int]:
     return up, -down
 
 
+def unison_share(intervals: tuple[int, ...]) -> float:
+    """The share of a head's intervals that repeat a note (a diatonic unison)."""
+    assert intervals, "a head is a shape of two notes or more"
+    return sum(i == 0 for i in intervals) / len(intervals)
+
+
 def _head_reach(*, variant: GaitVariant | None) -> tuple[int, int]:
     """``head_reach`` for a variant (or (0, 0) when none)."""
     return head_reach(intervals=variant.head_intervals if variant is not None else ())

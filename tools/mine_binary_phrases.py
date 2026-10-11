@@ -18,9 +18,11 @@ import yaml
 
 from analysis.io.corpus_provenance import stamp_of, to_json
 from analysis.phrase_cadences import halves_of, phrase_table
+from analysis.phrase_heads import HEAD_NOTES, head_table
 from analysis.phrase_returns import material_table
 from analysis.phrase_texture import texture_table
 from planner.binary_phrases_load import RANGE_BANDS, range_band
+from scarlatti_phrase_heads import _heads as head_rows
 from scarlatti_phrase_returns import _one as phrase_rows
 from scarlatti_chord_context import _one as context_rows
 from scarlatti_line_leaps import leap_counts
@@ -38,7 +40,8 @@ _HEADER: str = (
     "# the first half's last third. texture: per hand, over the NEW phrases, how many chord, where the first chord\n"
     "# falls, and the persistence sample (the share of bars from it to the phrase's end that chord; P3).\n"
     "# contour: the expert phrases' peak positions and their ranges (semitones) by length; leaps: the upper line's\n"
-    "# chord tones reached by a leap after a leap and after a step (P4).\n")
+    "# chord tones reached by a leap after a leap and after a step (P4). heads: the NEW phrases with a 4-note head,\n"
+    "# those opening on an earlier phrase's head exactly, and of those the piece's first phrase's (H1).\n")
 
 
 def main() -> None:
@@ -58,6 +61,8 @@ def main() -> None:
         catalog = dict(conn.execute("select m.ID, w.catalog_number from tMovement m join tFile f on f.ID = m.file "
                                     "join tWork w on w.ID = f.work").fetchall())
         leaps = leap_counts(list(pool.map(context_rows, [(args.db, m, int(catalog[m])) for m in movements])))
+        heads = head_table([(r["kinds"], r["heads"][HEAD_NOTES])
+                            for r in pool.map(head_rows, [(args.db, m) for m in movements])])
     table: dict[str, object] = {"corpus_stamp": to_json(stamp_of(conn, args.db)), **phrase_table(halves),
                                 **material_table(rows),
                                 **texture_table(upper=[r for h in hands for r in h[0]],
@@ -67,7 +72,8 @@ def main() -> None:
                                                                    if range_band(bars=p["bars"]) == band)
                                                       for band in RANGE_BANDS}},
                                 "leaps": {k: {"leaps": leaps[f"chord_tone_{k}"][0], "onsets": leaps[f"chord_tone_{k}"][1]}
-                                          for k in ("after_leap", "after_step")}}
+                                          for k in ("after_leap", "after_step")},
+                                **heads}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(_HEADER + yaml.safe_dump(table, sort_keys=False, default_flow_style=None, width=118),

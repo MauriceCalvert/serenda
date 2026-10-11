@@ -23,6 +23,7 @@ _RAW: dict = {
                     "persist": [0.5, 0.75, 1.0, 1.0]} for h in ("upper", "lower")},
     "contour": {"peak": [0.1, 0.25, 0.5], "range": {"1-4": [12, 15], "5-8": [17], "9-16": [19], "17+": [23]}},
     "leaps": {"after_leap": {"leaps": 57, "onsets": 100}, "after_step": {"leaps": 26, "onsets": 100}},
+    "heads": {"new": 100, "reuse": 14, "reuse_first": 4, "reach_up": 7, "reach_down": 7, "unison": 0.667},
 }
 
 
@@ -112,6 +113,12 @@ def check_a_half_with_no_bar_of_music_is_refused() -> None:
     (lambda r: r["texture"]["lower"].update(start={"opening": 1, "middle": 1, "approach": 1}), "count the chorded"),
     (lambda r: r["interior"].update(first={"HC": 1, "PAC": 1, "IAC": 1}), "DC"),
     (lambda r: r["interior"].update(first={"HC": 1, "PAC": 1, "IAC": 1, "DC": 0, "EC": 1}), "EC"),
+    (lambda r: r.pop("heads"), "heads"),
+    (lambda r: r["heads"].update(reuse=101), "reuse <= new"),
+    (lambda r: r["heads"].update(reuse_first=15), "reuse_first <= reuse"),
+    (lambda r: r["heads"].update(reach_up=0), "reach_up >= 1"),
+    (lambda r: r["heads"].update(unison=1.0), r"\[0, 1\)"),
+    (lambda r: r["heads"].pop("reach_down"), "reach_down"),
 ])
 def check_the_loader_refuses_a_faulty_table(mutate, match) -> None:
     raw = copy.deepcopy(_RAW)

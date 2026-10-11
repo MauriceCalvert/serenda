@@ -1,6 +1,7 @@
 # The scarlatti PHRASE PLAN -- phrases, material, texture and line decided per phrase
 
-2026-10-10. Status: **P1-P4 BUILT and AUDIBLE (2026-10-10/11, S8-S9).** The operator approved the scope and
+2026-10-10. Status: **P1-P4 BUILT and AUDIBLE (2026-10-10/11, S8-S9); H1, several heads per piece, BUILT and
+delivered (2026-10-11, S11).** The operator approved the scope and
 the order P1 -> P2 -> P3 -> P4 and asked for the interior-cadence probe first (S5 risk 1: no wall). S2.2's numbers are
 RE-MEASURED (S5 risk 4, `tools/scarlatti_phrase_returns.py`) and corrected below. Grounded in the W4 studies
 (`scarlatti_grips/studies/W4-01..W4-03`), the scarlatti genre's G1-G3d.2 design (`scarlatti_genre.md` S4), and the
@@ -258,7 +259,8 @@ fall through the half, a half-level contour this stage did not measure. Bob on t
 **Outstanding for the next session (recorded, not built):** P1b (elided closes; the closes' count reads as many), P2b
 (transposed returns, the rhyme as a closing group), P3b (chords at the arrivals, the exclusion predicates), P4b (the
 half-level contour), several heads per piece (S5 risk 2: one head stamped through a half "cages" the line, Bob on
-Am/2), the `half` medial that never leaves home (G1's plan), and #528 (its three seeds).
+Am/2; BUILT as H1, S11), the `half` medial that never leaves home (G1's plan), and #528 (its three seeds; cause 1, the
+lead's register, fixed by H1).
 
 ## 10. His ear on the phrase plan (2026-10-11) -- the cadences and the tempo
 
@@ -277,4 +279,81 @@ an E-major dominant in A minor). Every phrase now runs on through its close, as 
 **The tempo.** The genre named no tempo, so Freude's Allegro derived quarter 132 in 3/8 (the felt beat a dotted
 quarter by his ruling: dotted quarter 88, sixteenths 8.8 a second). The genre now names `tempo_term: Moderato`:
 quarter 104, dotted quarter 69, sixteenths about 7 a second. Not a change to the tempo engine: his 3/8 ruling stands.
+
+## 11. H1 -- several heads (2026-10-11)
+
+**The measurement** (`analysis/phrase_heads.py`, `tools/scarlatti_phrase_heads.py`; the experts' 994 phrases, P2's
+material reading). A phrase's HEAD is its first k upper-staff notes: signed diatonic intervals in the local key and the
+rhythm over its shortest value. Each phrase's head is related to every earlier phrase's head (the strongest of: the
+same intervals and rhythm / the same intervals / inverted / the same rhythm only / the same contour only / none), with
+a CONTROL that relates the same head to the earlier phrases of another sonata in the same metre. At k = 4 (the
+Kopfmotiv's length; k = 3 and 5 agree):
+
+| | same | intervals | inverted | rhythm | contour | none |
+|---|---|---|---|---|---|---|
+| NEW phrase vs any earlier | **14%** | 3% | 2% | 53% | 8% | 21% |
+| NEW vs the piece's first phrase | 4% | 1% | 1% | 30% | 7% | 58% |
+| control (another sonata) | 1% | 2% | 3% | 43% | 13% | 37% |
+| RETURN vs any earlier | 64% | 2% | 0% | 27% | 2% | 4% |
+
+A NEW phrase brings a NEW melodic head: 86% of them restate no earlier head, and the derivations S5 risk 2 asked about
+(inversion, contour) sit at or below chance -- a new head is not made from an old one. The rhythm is shared barely
+above chance (53 vs 43%): it is the genre's common figure rhythm, which the figure plan already draws, not the head's
+identity. 14% of new phrases do open on an earlier phrase's head (14 times chance), a third of those the piece's
+first. The returns validate the reading (64% keep their source's head). Distinct heads per piece: median 9 of 14
+phrases.
+
+**The design.** D020 binds: thematic material comes from the subject source, never a raw head gesture. So a NEW phrase
+sings the Kopfmotiv of a SUBJECT OF ITS OWN, composed on demand like the piece's first (the brief's seed salted by the
+phrase); the first phrase keeps the piece's subject. A RETURN sings its source's head. A new phrase REUSES an earlier
+head at the measured rate (the table's `heads`, `planner/binary_phrases_heads.py`: new phrases, reuses, reuses of the
+first), the first phrase's at its measured share, otherwise one of the other earlier heads. The owner per phrase is the
+phrase plan's (`planner/phrase_head_owners.py`, its own salt, A005); `periodic.build_spans` composes one subject per
+owner (`composition_model/periodic_heads.py`) and hands each span its phrase's head on its own `GaitVariant` (the
+surface already reads the head per span). The head gives the
+SHAPE only, as before: rhythm, roles and cells stay the figure plan's.
+
+**Prediction (written before the build).** The first phrase's bars are byte-identical (its head is the piece's
+subject's, unchanged); from the second phrase on, the right hand moves in every STATE bar of a new phrase with a new
+head and in the walks after them -- most of the body's right-hand notes, well over E011's 2%. The left hand moves only
+where `beat_bass` prices against a moved melody. The figure plan, phrase plan, grips and cadences are untouched, so
+cadences per piece, figures per ten bars and RH chord share are unchanged (within the RH's moved pitches). Heads per
+piece rise from 1 to about the count of new-material owners (~6-8). Must NOT appear: a new checker ERROR kind, a
+compass refusal (`melody_skeleton` reserves each span's own head reach), a subject-source assert. Hard stops: any of
+those, or a scorecard measure moving that the change does not touch.
+
+**What the gate found (the prediction failed twice; each failure re-analysed, not tuned).** The screen is now 20
+pieces (`output/build_scratch/screen.sh`: the four and seeds 1-16 on their seed-drawn keys; S8's 18-piece script was
+lost with its worktree). Master composes 19 (seed 12 refuses), with two ERRORs (seeds 3 and 4, #528's
+`masked_resolution`).
+
+1. *Seven compass refusals* (the frame's "no octave places the figuration root", and the lead at MIDI 91). Every
+   refused piece had drawn a head opening on an octave leap and climbing on (`[7, 1]`, `[7, 1, 1]`, `[7, 2, 2]`: 8-11
+   steps), and master's seed 12 refuses for its own subject `[7, 1, 1]`. The reading was extended: Scarlatti opens a
+   phrase on an octave leap often (15% of four-note heads hold a leap of 7+ steps), but his heads climb or fall at most
+   **7 steps (P95)**, at every head length. So a head is LEGAL within the experts' bounds (the table's `heads`
+   `reach_up` / `reach_down`), and an owner whose subject's head exceeds them sings the next subject of its own
+   deterministic sequence (`periodic_heads.owner_heads`) -- the first phrase too, which cures seed 12.
+2. *Am/2 then refused at bar 61* (MIDI 93) on a head within the bounds (`[0, 2, 0, 2]`): #528's first cause, met on one
+   of the four. A STATE bar states its head from the bar's GOAL, the arch anchor up to `peak_steps` above the seated
+   root, while the frame reserves only the head's reach above the root, and only a RESTATED figure was checked against
+   the compass. A stated head is now born in compass (`melody_fill._head_in_compass`: stated from the chord tone nearest
+   the goal that keeps it in, as a restatement already kept to the compass). Reserving the arch in the seat instead was
+   rejected on paper: arch 7 + head 4 + cushion 3 leaves the peak bar no octave, the first refusal again. #528's repros
+   Dm/6 and F/12 now compose (F/12 with its cause-2 ERROR).
+3. *The scorecard's repeated notes went OUT* (0.062 -> 0.095; Scarlatti 0.028): the subject source's heads repeat
+   notes far more than his -- 35% hold a repeated note (his 17%), 12.6% are ONE pitch said over and over, `[0, 0, 0]`
+   (his 1.7%), a reciting pitch, the caged sound itself. The same P95 bound on the share of a head's intervals that
+   repeat a note (his: 0.667) now excludes exactly those.
+
+**As built** (screen `output/h1/`, 20 pieces): 20 compose; ERRORs only #528's cause 2 (seeds 3 and 4 identical to
+master, and seed 12's `unresolved_struck_second` at bar 3, a kind #528 records). The four's first phrases are
+byte-identical (the first differing bar is each one's second phrase: C/1 bar 7 -- its second phrase is a landing
+bar -- G/2 7, Am/2 7, Dm/4 5); 27.7% of notes moved, the left hand about as much as the right (`beat_bass` prices
+against the moved line -- more than predicted). Heads per piece: 5-9, median 7 (Scarlatti: median 9 distinct four-note heads in 14 phrases). Scorecard (ours
+before -> after, Scarlatti 3/8): leaps 0.182 -> 0.200 (0.244), window range 17 -> 19 (19), repeated notes 0.062 ->
+0.066 (0.028); worse: figures per ten bars 5.9 -> 6.2 (4.5: realised figures count new heads as new figures, so the
+prediction "unchanged" was wrong), restated share 0.21 -> 0.19 (0.26), and the climax 0.24 -> 0.61 (0.26) -- the
+piece's highest note now falls in whichever phrase draws the tallest arch AND head, P4b's subject (the half-level
+contour), measured next.
 

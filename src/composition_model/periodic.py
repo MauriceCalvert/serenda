@@ -61,6 +61,8 @@ from planner.harmonic_planner import plan_harmonic_grid
 from planner.key_planner import dominant, key_at_bar
 from planner.binary_phrases import MIN_PHRASE_BARS, PhrasePlan, plan_phrases
 from planner.phrase_line import draw_arpeggios, span_variants
+from planner.phrase_head_owners import draw_heads
+from composition_model.periodic_heads import headed_arches, kopfmotiv, owner_heads
 from planner.phrase_material import bar_pairs, restate_figures, restated_progressions
 from planner.binary_phrases_load import load_binary_phrases
 from cadence.cadence_template import bass_harmonic_rhythm, load_cadence_template
@@ -220,14 +222,10 @@ def _surface_variant(
     """The variant a head-singing surface reads: the subject's Kopfmotiv as the head (its signed diatonic intervals
     and their durations, D020), and the register targets every bar of the piece -- the gait's own seat targets
     (`gait_parts`), so the surface seats where the gait did; the arch rides the goals (surface_figure)."""
-    end: int = pair.zones.kopfmotiv_end
-    levels: list[int] = pair.subject_pitch_levels[:end]
-    assert len(levels) >= 2, (
-        f"the subject's Kopfmotiv holds {len(levels)} note(s); a head is a shape of two or more (zones {pair.zones})")
+    intervals, durations = kopfmotiv(pair)
     melody, bass = gait_parts(scoring=scoring)
     return replace(
-        variant, head_name="kopfmotiv", head_intervals=tuple(b - a for a, b in zip(levels, levels[1:])),
-        head_durations=tuple(pair.subject_durations[:end]),
+        variant, head_name="kopfmotiv", head_intervals=intervals, head_durations=durations,
         register_targets=(melody.seat_midi,) * total_bars, bass_targets=(bass.seat_midi,) * total_bars)
 
 
@@ -476,6 +474,16 @@ class PeriodicModel(CompositionModel):
             figure_plan = draw_arpeggios(plan=figure_plan, table=phrase_table, seed=brief.seed)
             arches = {fg.start_bar: v for fg, v in zip(figurations, span_variants(
                 figurations=figurations, variant=variant, table=phrase_table, seed=brief.seed))}
+            # Several HEADS (H1): each phrase sings its owner's subject's Kopfmotiv -- a new phrase its own, a return
+            # its source's.
+            owners = draw_heads(plan=phrase_plan, table=phrase_table, seed=brief.seed)
+            heads = owner_heads(brief=brief, pair=pair, owners=owners, reach_up=phrase_table.heads.reach_up,
+                                reach_down=phrase_table.heads.reach_down, unison=phrase_table.heads.unison)
+            arches = headed_arches(figurations=figurations, arches=arches, plan=phrase_plan, owners=owners,
+                                   heads=heads)
+            tracer.trace_decision("L1 Heads: " + " ".join(
+                f"{p.first}-{p.last}<-{phrase_plan.phrases[o].first}{list(heads[o][0])}"
+                for p, o in zip(phrase_plan.phrases, owners)))
             # The phrase plan's MATERIAL (P2): each return restates its source's figures and grips, bar for bar.
             figure_plan = restate_figures(plan=figure_plan, pairs=bar_pairs(phrase_plan))
             tracer.trace_decision("L1 Phrase material: " + " ".join(

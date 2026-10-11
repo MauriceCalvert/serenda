@@ -55,3 +55,13 @@ Three distinct causes, each needing analysis of G3c's line construction, none in
    checker ERROR kinds are not in its legality. Per CLAUDE.md *Out of the rut*, a generator is hard on checker ERROR
    kinds: read them through the checker's own finders (L017), as G3d.2p reads the two warning kinds.
 3. **The gate**: add a seed sweep (e.g. 16 seeds) to the scarlatti gate so robustness is measured, not assumed.
+
+## Progress (2026-10-11, H1)
+
+**Cause 1 FIXED** (scarlatti_phrase_design.md S11). The 91-93 came from the STATE bar: `melody_fill.fill_line` stated
+the head from the bar's goal -- the arch anchor, up to `peak_steps` above the seated root -- while the frame
+(`melody_skeleton.build_frame`) reserves only the head's reach above the root, and only a RESTATED figure was checked
+against the compass. A stated head is now born in compass (`melody_fill._head_in_compass`: from the chord tone nearest
+the goal that keeps it in, as a restatement already kept to the compass). Dm/6 and F/12 compose; the 20-piece H1 screen
+composes 20 of 20 (seed 12, refused on master by a head reaching 9 steps, composes too). Causes 2 (the bass line's
+ERROR kinds: `masked_resolution` on seeds 3, 4 and F/12, `unresolved_struck_second` on seed 12) and 3 remain.

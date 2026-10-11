@@ -5,7 +5,8 @@ successive cadences, per third of the half the interior closes by type -- HC, PA
 (`analysis.phrase_cadences.phrase_table`) -- and the MATERIAL: per third of the piece the phrases new / returning the
 previous / an earlier phrase, and the rhyme (`analysis.phrase_returns.material_table`, P2) -- and each hand's TEXTURE
 over the new phrases: how many chord, where the first chord falls, the persistence sample
-(`analysis.phrase_texture.texture_table`, P3). Absolutely defensive: external data, every level checked by exact key set,
+(`analysis.phrase_texture.texture_table`, P3) -- and the HEADS: how many new phrases open on an earlier phrase's head
+(`analysis.phrase_heads.head_table`, H1). Absolutely defensive: external data, every level checked by exact key set,
 the gaps non-negative integers in ascending order, every third holding at least one close.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ from dataclasses import dataclass
 from axis_draw.axis_artefact import parse_corpus_stamp
 from common.artefact_gates import count, exact_keys, number, unique_yaml
 from common.constants import MINED_DIR
+from planner.binary_phrases_heads import HeadBounds, parse_heads
 
 BINARY_PHRASES_FILE: str = "binary_phrases.yaml"
 THIRDS: tuple[str, ...] = ("first", "middle", "last")
@@ -61,6 +63,7 @@ class PhraseTable:
     contour_range: Mapping[str, tuple[int, ...]]
     leap_after_leap: float
     leap_after_step: float
+    heads: HeadBounds     # H1 (`planner.binary_phrases_heads`)
 
 
 def _share(*, raw: object, source: str, kinds: tuple[str, ...] = INTERIOR_TYPES) -> tuple[tuple[str, int], ...]:
@@ -109,7 +112,8 @@ def _line(*, raw_contour: object, raw_leaps: object, source: str) -> dict:
 def parse_binary_phrases(*, raw: object, source: str) -> PhraseTable:
     """The table validated; refuses anything off-schema with a message naming the field."""
     fields: dict = exact_keys(raw=raw, keys=frozenset({"corpus_stamp", "population", "gaps", "interior",
-                                                       "material", "rhyme", "texture", "contour", "leaps"}),
+                                                       "material", "rhyme", "texture", "contour", "leaps",
+                                                       "heads"}),
                               source=source)
     parse_corpus_stamp(raw=fields["corpus_stamp"], source=f"{source}.corpus_stamp")
     count(raw=fields["population"], source=f"{source}.population")
@@ -124,8 +128,8 @@ def parse_binary_phrases(*, raw: object, source: str) -> PhraseTable:
     rhyme_returns: int = count(raw=rhyme["returns"], source=f"{source}.rhyme.returns")
     assert rhyme_n >= 1 and rhyme_returns <= rhyme_n, (
         f"{source}.rhyme: needs 1 <= n and returns <= n, got n={rhyme_n} returns={rhyme_returns}")
-    return PhraseTable(gaps=gaps, interior={t: _share(raw=interior[t], source=f"{source}.interior.{t}")
-                                            for t in THIRDS},
+    return PhraseTable(gaps=gaps, heads=parse_heads(raw=fields["heads"], source=f"{source}.heads"),
+                       interior={t: _share(raw=interior[t], source=f"{source}.interior.{t}") for t in THIRDS},
                        material={t: _share(raw=material[t], source=f"{source}.material.{t}", kinds=MATERIAL_KINDS)
                                  for t in THIRDS},
                        rhyme_n=rhyme_n, rhyme_returns=rhyme_returns,

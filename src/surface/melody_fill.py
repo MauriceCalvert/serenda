@@ -270,6 +270,34 @@ def _in_compass(*, positions: list[int], pos_midi, frame: MelodyFrame) -> bool:
     return all(frame.mel_low <= pos_midi(p) <= frame.mel_high for p in positions)
 
 
+# How far from the goal a head may be stated to keep it in the compass: the chord tones within an octave either side.
+_HEAD_SEAT_STEPS: int = 7
+
+
+def _head_in_compass(
+    *, head: GestureSeed, anchor_pos: int, onsets: list[Fraction], walk_to: int, base_pos: int, pos_midi,
+    frame: MelodyFrame,
+) -> list[int]:
+    """The bar STATING the head (`_stated_head`) from its goal's chord tone, or -- where the head would climb or fall
+    out of the compass from there -- from the chord tone NEAREST that goal from which it is born in compass, as a
+    restatement already keeps to the compass (`fill_line`). The band binds before the line is made, never after (#528:
+    a tall arch plus a rising head sang MIDI 91-93 over a seat that reserved the head alone). No chord tone within an
+    octave keeps the head in, and the bar states from the goal: the surface's single-exit compass assert refuses."""
+    stated: list[int] = _stated_head(head=head, anchor_pos=anchor_pos, onsets=onsets, walk_to=walk_to,
+                                     base_pos=base_pos, pos_midi=pos_midi, frame=frame)
+    if _in_compass(positions=stated, pos_midi=pos_midi, frame=frame):
+        return stated
+    tones: list[int] = sorted({base_pos + o + 7 * oc for o in _TRIAD_OFFSETS for oc in range(-3, 4)
+                               if abs(base_pos + o + 7 * oc - anchor_pos) <= _HEAD_SEAT_STEPS and base_pos + o + 7 * oc != anchor_pos},
+                              key=lambda t: (abs(t - anchor_pos), t))
+    for tone in tones:
+        moved: list[int] = _stated_head(head=head, anchor_pos=tone, onsets=onsets, walk_to=walk_to, base_pos=base_pos,
+                                        pos_midi=pos_midi, frame=frame)
+        if _in_compass(positions=moved, pos_midi=pos_midi, frame=frame):
+            return moved
+    return stated
+
+
 def fill_line(
     *,
     head: GestureSeed,
@@ -311,8 +339,8 @@ def fill_line(
         landing: bool = i == n - 1 and (departure is not None or n > 1)
         runs: bool = not landing and roles[i] == FIGURE_FREE
         if not landing and not runs:
-            positions: list[int] = _stated_head(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
-                                                base_pos=base, pos_midi=pos_midi, frame=frame)
+            positions: list[int] = _head_in_compass(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
+                                                    base_pos=base, pos_midi=pos_midi, frame=frame)
             restates: bool = (roles[i] == FIGURE_RESTATE and len(prev) == len(onsets)
                               and frame.local_keys[i - 1] == frame.local_keys[i])
             for shift in ((shifts[i], 0) if restates else ()):

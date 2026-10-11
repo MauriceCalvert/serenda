@@ -7,7 +7,8 @@
 # the first half's last third. texture: per hand, over the NEW phrases, how many chord, where the first chord
 # falls, and the persistence sample (the share of bars from it to the phrase's end that chord; P3).
 # contour: the expert phrases' peak positions and their ranges (semitones) by length; leaps: the upper line's
-# chord tones reached by a leap after a leap and after a step (P4).
+# chord tones reached by a leap after a leap and after a step (P4). heads: the NEW phrases with a 4-note head,
+# those opening on an earlier phrase's head exactly, and of those the piece's first phrase's (H1).
 corpus_stamp:
   schema: canonical
   db_label: scarlatti.db
@@ -180,3 +181,4 @@ contour:
 leaps:
   after_leap: {leaps: 4301, onsets: 8011}
   after_step: {leaps: 4745, onsets: 17379}
+heads: {new: 552, reuse: 75, reuse_first: 22, reach_up: 7, reach_down: 7, unison: 0.667}
