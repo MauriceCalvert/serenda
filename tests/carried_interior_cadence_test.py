@@ -241,23 +241,29 @@ def check_the_stamp_still_fills_its_bar() -> None:
 
 _ARRIVALS: tuple[tuple[str, int, int], ...] = (   # (name, the arrival's bass degree, the degree the soprano lands on)
     ("arrivo_salto", 1, 1), ("arrivo_tenuto", 1, 1), ("arrivo_terza", 1, 3), ("arrivo_inganno", 6, 1),
-    ("arrivo_mezzo", 5, 7), ("arrivo_mezzo_tenuto", 5, 7))
+    ("arrivo_mezzo", 5, 1), ("arrivo_mezzo_tenuto", 5, 2))
 
 
 @pytest.mark.parametrize(("name", "bass", "lands"), _ARRIVALS)
-def check_a_3_8_arrival_lands_rooted_on_the_downbeat(name: str, bass: int, lands: int) -> None:
-    """The 3/8 carried closes (the scarlatti phrase plan, P1; blind Bob four pieces of four: "every close the same
-    beat-2-then-silence rhythm", "no close both on the downbeat and in root position"): the bass is ONE degree, the
-    arrival's root, struck on the downbeat; the soprano lands on its named degree there and sounds only tones of that
-    chord (the release leaves nothing unresolved); both hands stop together, short, on a legal rest. Must reject a
-    stamp whose bass moves (the old V-I inside the bar) or whose soprano leaves the chord."""
+def check_a_3_8_arrival_lands_rooted_on_the_downbeat_and_moves_on(name: str, bass: int, lands: int) -> None:
+    """The 3/8 carried closes as Scarlatti's own interior cadence bars sound (tools/scarlatti_cadence_bars.py): the
+    bass is ONE degree, the arrival's root, struck on the downbeat and HELD through the bar; the soprano lands on its
+    named degree there and keeps going to the bar's end -- he stops the right hand before the barline 0-2% of the
+    time. Must reject the first build's arrivals, which flicked up a third or fifth and fell silent on the last
+    quaver ("they all have unusual cadences", the operator 2026-10-11), and a stamp whose bass moves (V-I in the bar).
+    Every soprano note is a tone of the arrival's chord but a passing one between two chord tones or an appoggiatura
+    falling by step onto one (the half close's 4-3)."""
     t = load_cadence_template(templates_path=_TEMPLATES, name=name, metre=(3, 8))
+    bar = Fraction(3, 8)
     assert tuple(t.bass.degrees) == (bass,) and t.soprano.degrees[0] == lands
+    assert sum(t.soprano.durations, Fraction(0)) == sum(t.bass.durations, Fraction(0)) == bar, (
+        f"{name}: both hands fill the bar -- no release")
     chord = {(bass - 1 + step) % 7 + 1 for step in (0, 2, 4)}
-    assert set(t.soprano.degrees) <= chord, (name, t.soprano.degrees, chord)
-    total = sum(t.soprano.durations, Fraction(0))
-    assert total == sum(t.bass.durations, Fraction(0)) < Fraction(3, 8)
-    assert Fraction(3, 8) - total in VALID_DURATIONS
+    degrees = list(t.soprano.degrees)
+    for k, d in enumerate(degrees):
+        passing = 0 < k < len(degrees) - 1 and abs(degrees[k - 1] - d) == abs(degrees[k + 1] - d) == 1
+        leaning = k + 1 < len(degrees) and degrees[k + 1] in chord and (d - degrees[k + 1]) % 7 == 1
+        assert d in chord or passing or leaning, (name, degrees, chord)
 
 
 def check_a_3_8_arrival_plans_its_one_harmony() -> None:

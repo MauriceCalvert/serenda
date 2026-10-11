@@ -260,3 +260,21 @@ fall through the half, a half-level contour this stage did not measure. Bob on t
 half-level contour), several heads per piece (S5 risk 2: one head stamped through a half "cages" the line, Bob on
 Am/2), the `half` medial that never leaves home (G1's plan), and #528 (its three seeds).
 
+## 10. His ear on the phrase plan (2026-10-11) -- the cadences and the tempo
+
+*"they all have unusual cadences. scarlatti_Am_2 end of bar 6, end of bar 14, end of bar 20. the 3/8 pieces come out
+ridiculously fast."*
+
+**The cadences.** The 3/8 arrivals (S8) were AUTHORED, not measured: the right hand flicked up a third or a fifth after
+the arrival and both hands fell silent on the last quaver. Measured now (`tools/scarlatti_cadence_bars.py`, the
+experts' interior cadence marks in the 3/8 sonatas: 97 PAC, 59 IAC, 85 HC): the arrival falls on the downbeat
+(85 / 97, 44 / 59, 58 / 85), the bass lands and HOLDS the bar (its commonest arrival bar), and the right hand never
+stops (silent before the barline 0-2%) -- it lands and moves on through the chord (PAC 1-3-5 / 1-3-1, IAC 3-2-1, HC a
+held 2 or 1 leaning onto 7). The six `arrivo_*` templates are now those shapes, filling the bar with no release.
+Measured 7-6-5 half closes were not taken: descending, the speller takes the minor's natural seventh (a G natural over
+an E-major dominant in A minor). Every phrase now runs on through its close, as his do -- which is also P1b's elision.
+
+**The tempo.** The genre named no tempo, so Freude's Allegro derived quarter 132 in 3/8 (the felt beat a dotted
+quarter by his ruling: dotted quarter 88, sixteenths 8.8 a second). The genre now names `tempo_term: Moderato`:
+quarter 104, dotted quarter 69, sixteenths about 7 a second. Not a change to the tempo engine: his 3/8 ruling stands.
+

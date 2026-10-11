@@ -356,79 +356,80 @@ comma_puntata:
       degrees: [5, 1]
       durations: ["1/2", "3/4"]
 
-# The DOWNBEAT ARRIVALS: the carried interior closes of 3/8 (cadence_interior_draw's families; the scarlatti phrase plan, P1).
-# In a one-beat bar the stamp's V-on-the-downbeat, I-on-the-second-quaver is a metrically inverted close, and after a
-# span that had already walked V | I it re-cadenced on the weak quaver and went silent (blind Bob, four pieces of four:
-# "every close the same beat-2-then-silence rhythm"; "no close is both on the downbeat and in root position"). So in
-# 3/8 a close is the ARRIVAL alone: its bass ONE degree -- the tonic, the submediant of a deceptive close, the
-# dominant of a half close -- struck on the downbeat in root position and held for two quavers, the soprano landing on
-# a chord tone and moving once within the chord, both hands releasing on the last quaver. The approach (the dominant,
-# or for a half close what precedes it) is the span's last bar (`periodic.build_spans`; the grid plans the arrival's
-# one harmony, `harmonic_planner_cadence`). Every soprano note is a tone of the arrival's chord, so nothing is left
-# unresolved by the release. Interior only: neither weight it is drawn at suspends (weight.yaml).
+# The DOWNBEAT ARRIVALS: the carried interior closes of 3/8 (cadence_interior_draw's families; the scarlatti phrase
+# plan, P1), as SCARLATTI'S OWN interior cadence bars in 3/8 sound (`tools/scarlatti_cadence_bars.py`, the experts'
+# marks in the 3/8 sonatas: 97 PAC, 59 IAC, 85 HC). The arrival falls on the DOWNBEAT (85 / 97, 44 / 59, 58 / 85); the
+# bass lands on it and holds the bar (its commonest arrival bar, x18 PAC, x23 HC); and the right hand NEVER stops --
+# silent before the bar's end 0-2% -- it lands and moves on through the chord to the next bar (the commonest PAC right
+# hands: 1-3-5, 1-3-1 in quavers; IAC 3-2-1 and a held 3; HC a held 2 and 7-6-5). The first build stopped both hands
+# on the last quaver after a third or fifth flicked up from the arrival -- "they all have unusual cadences" (the
+# operator, 2026-10-11, Am/2 bars 6, 14, 20). The approach is the span's last bar, which closes on the dominant
+# (`periodic.build_spans`); the grid plans the arrival's one harmony (`harmonic_planner_cadence`). Interior only:
+# neither weight it is drawn at suspends (weight.yaml).
 arrivo_salto:
   "3/8":
     bars: 1
     soprano:
-      degrees: [1, 3]
-      durations: ["1/8", "1/8"]
+      degrees: [1, 3, 5]
+      durations: ["1/8", "1/8", "1/8"]
     bass:
       degrees: [1]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
 arrivo_tenuto:
   "3/8":
     bars: 1
     soprano:
-      degrees: [1]
-      durations: ["1/4"]
+      degrees: [1, 3, 1]
+      durations: ["1/8", "1/8", "1/8"]
     bass:
       degrees: [1]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
-# The imperfect arrival: the soprano lands on the third and rises to the fifth -- it rests, it does not end.
+# The imperfect arrival: the soprano lands on the third and steps down through the chord.
 arrivo_terza:
   "3/8":
     bars: 1
     soprano:
-      degrees: [3, 5]
-      durations: ["1/8", "1/8"]
+      degrees: [3, 2, 1]
+      durations: ["1/8", "1/8", "1/8"]
     bass:
       degrees: [1]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
 # The deceptive arrival: the span's dominant goes to vi, its root in the bass, the soprano's 1 its third.
 arrivo_inganno:
   "3/8":
     bars: 1
     soprano:
-      degrees: [1, 3]
-      durations: ["1/8", "1/8"]
+      degrees: [1, 3, 1]
+      durations: ["1/8", "1/8", "1/8"]
     bass:
       degrees: [6]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
-# The half arrivals: the dominant on the downbeat, its leading tone sounding (the stamp's 2 over 5 was "a hollow
-# dominant", Bob three pieces of three).
+# The half arrivals: the dominant on the downbeat, held; above it the tonic leaning onto the leading tone (a 4-3 over
+# the dominant, measured x5) or the second held (x13). Not the measured 7-6-5: descending, the speller takes the
+# minor's natural seventh, a G natural over an E-major dominant in A minor (Am/2 bar 6 on the rebuild).
 arrivo_mezzo:
   "3/8":
     bars: 1
     soprano:
-      degrees: [7, 2]
-      durations: ["1/8", "1/8"]
+      degrees: [1, 7]
+      durations: ["1/8", "1/4"]
     bass:
       degrees: [5]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
 arrivo_mezzo_tenuto:
   "3/8":
     bars: 1
     soprano:
-      degrees: [7]
-      durations: ["1/4"]
+      degrees: [2]
+      durations: ["3/8"]
     bass:
       degrees: [5]
-      durations: ["1/4"]
+      durations: ["3/8"]
 
 cadenza_grande:
   # The grand stepwise descent 6-5-4-3-2-1 (cadences.md S5.7), the 3-bar FINAL

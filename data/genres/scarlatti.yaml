@@ -26,6 +26,11 @@ opening_octave:      4
 # The measured length, lower quartile to median (46 / 70 bars; S2.1). A BODY range: the final close appends.
 body_bars_range:     [46, 70]
 default_affect:      Freude
+# The TEMPO (the operator, 2026-10-11: "the 3/8 pieces come out ridiculously fast"): Freude's Allegro derives quarter
+# 132 in 3/8 -- dotted quarter 88, a bar every 0.68 s, sixteenths at 8.8 a second (3/8 counts its felt beat as the
+# dotted quarter, his ruling, `theory.tempo_notation.metronome_unit`). Moderato derives quarter 104: dotted quarter 69,
+# sixteenths at about 7 a second. A genre term overrides the affect's (`brief_resolver`); the affect stays.
+tempo_term:          Moderato
 consort:             harpsichord
 # The subject the head is drawn from (D020; composed on demand): two 3/8 bars, so its Kopfmotiv is a shape and not
 # a single 8th-note step (a one-bar 3/8 subject is six 16ths).
