@@ -24,6 +24,8 @@ branch in the pipeline.
   and the imitative model plans the grid on it.
 - `periodic.py` — `PeriodicModel`: the dances, binary form over a metric gait (minuet, bourree,
   hornpipe, sarabande). Its realizer machinery lives in `src/gait/`.
+- `periodic_heads.py` — the periodic Form's several heads (scarlatti_phrase_design.md S11): one subject per head owner
+  from the subject source (D020), within the experts' bounds, and each span's head on its own `GaitVariant`.
 - `canon_model.py` — `CanonModel`: the strict canon, the ONE Form whose second voice is not
   composed but DERIVED from the first at a fixed distance and interval (finding #0136). It
   subclasses the imitative model for its MATERIAL (the generated subject) and replaces its

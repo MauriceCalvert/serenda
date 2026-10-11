@@ -205,6 +205,9 @@ a subject pair into a validated `FormalPlan`; the executor downstream is determi
   its progression.
 - `phrase_line.py` — P4: each span's arch (peak position and height from the measured phrase shapes) and the FREE bars
   that arpeggiate (the measured leap persistence).
+- `phrase_head_owners.py`, `binary_phrases_heads.py` — H1 (scarlatti_phrase_design.md S11): per phrase, the phrase
+  whose subject's head it sings (a new phrase its own, a return its source's, a measured share reopening an earlier
+  head); the loader's `heads` block -- those counts and the bounds a head keeps within (reach, repeated notes).
 - `grip_plan_phrases.py` — P3: the grip walk BY PHRASE (whether each hand chords, where it starts, how it persists);
   replaces the stay/enter walk when the plan names phrases. `grip_plan_habit.py` — a walk's habit (split, M008).
 - `grip_plan.py`, `grip_plan_load.py` — the GRIP plan (G3d, docs/Tier3_Design/scarlatti_grips/design.md S6.3-S6.4):

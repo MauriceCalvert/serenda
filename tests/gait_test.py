@@ -275,7 +275,7 @@ def check_opening_bass_raises_when_only_a_non_root_tone_fits() -> None:
     tritone and dissonant. Off the opening the renderer would seat that third; at
     the opening `require_root` must instead HARD-STOP (finding 0315: an inverted
     first sonority is the very fault to prevent), never degrade to an inversion."""
-    with pytest.raises(AssertionError, match="first sonority must plant the root"):
+    with pytest.raises(AssertionError, match=r"a ROOTED beat \(the piece's first sonority.*must plant the root"):
         _gait_bass_line(beats=[_beat(
             mel_midi=71, bass_base_pos=65,
             inst_low=60, inst_high=70,   # only the third (67) fits; the root (65) is a tritone

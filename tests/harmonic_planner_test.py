@@ -338,7 +338,10 @@ def check_minor_hc_resolution_carries_the_leading_tone() -> None:
         metre=METRE,
         sounding=tuple(n for e in [_entry(bar=1, key="Am")] for n in _sounding(pair=_pair(), entry=e)),
     )
-    hc: HarmonicSlot = slot_at(grid=grid, onset=11 * BL)
+    # The half close arrives on the dominant FROM the tonic (I -> V across its bar, harmonic_planner_cadence, phrase
+    # plan P1): its downbeat is the tonic, its last beat the dominant.
+    assert slot_at(grid=grid, onset=11 * BL).numeral == "i"
+    hc: HarmonicSlot = slot_at(grid=grid, onset=12 * BL - BL / 4)
     assert hc.numeral == "V" and hc.function == "D"
     # G natural (pc 7) is raised to G# under the functioning dominant.
     assert hc.raised_natural_pcs == frozenset({7})

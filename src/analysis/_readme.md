@@ -66,6 +66,9 @@ exactly which tables the engine reads and why the others are deliberately not re
   level shift; `tools/scarlatti_phrase_returns.py`, its `--control` 0-1%) and the material table the miner writes.
 - `phrase_texture.py` — how each hand chords inside an expert phrase (chorded, where it starts, persistence; P3,
   `tools/scarlatti_phrase_texture.py`).
+- `phrase_heads.py` — how each expert phrase's opening figure (its first k upper notes) relates to the earlier
+  phrases' (same / intervals / inverted / rhythm / contour / new), and the heads table the miner writes (H1,
+  `tools/scarlatti_phrase_heads.py`).
 - `keyboard_texture.py`, `keyboard_texture_table.py` — the right hand's FIGURE bar by bar (scarlatti_genre.md
   S2.7): how a bar stands to the bar before (exact / transposed / diatonic / contour, else rhythm or new), the
   restatement's shift in diatonic steps, the bar's rhythm cell; the per-movement fold and the per-metre table
