@@ -307,6 +307,26 @@ landed); and `chordal_lands.completes` read the JOINT fact on every set it built
 the set it takes. Branch `s/fugue-plan` holds the measurement code (not on master: it composes no more pieces than
 master's search yet).
 
+**Progress on the branch, later the same day** (`s/fugue-plan`, WIP commits; not on master):
+- the exposition CERTIFIED (`weave.weave_expo_plan`): the opening assembles as the executor lays it, each step leaving
+  the next a clean candidate -- a fact of the subject alone, the piece opening on nothing (F/1018's first subject: one
+  first-step candidate that left the second none); and each step reads the next before it commits (`expo_plays`);
+- R16 STEERED (`weave.weave_home_steer`): where a station's first passing candidate leaves a drawn part's running
+  median outside its window (narrowed a semitone), the executor prices up to six passing candidates and takes the
+  least drift -- two of three R16 deaths cured (Dm/1017, Gm/1019). Am/1015 is the SEAT RULE's: every candidate leaves
+  the bass equally low from the exposition on (the alternatives differ in other parts), so its homes must be held
+  where the plan seats a part's line, not where the executor picks among blocks;
+- a context-free walk check per episode added to the certificate caught none of the episode deaths (reverted): they
+  are CONTEXT -- the bass note before the episode, the aim after it, and the run memory of the episodes before (a
+  walk never repeats a heard bar).
+
+Branch screen: 14 of 24 compose (master: 17 of 24 with its search; the branch has no search and no substitute). Left:
+walked episodes PLAN-EMPTY (Bb/1012, Bm/1013, Em/1005, F/1018, Fm/1011), over 180 s (A/1010, Cm/1021, E/1004), the
+seat rule (Am/1015), the form (G/1008). **Next:** compose each walked episode IN STEP with the assembly -- when the
+station after it is placed, the walk's context (bass before, aim after, the memory) is known, so the station's choice
+can read whether the episode walks (a plausibility fact) instead of the walk refusing after the whole weave; then
+plan the seat octaves against the homes; then the cost.
+
 ### 7.4 Phases 3-6
 
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small
