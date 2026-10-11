@@ -223,6 +223,11 @@ direction the layering law enforces.
   keep uniform per LH grip onset), `lower_restrike` (per bar; only on a bar of `RESTRIKE_MIN_GRIPS` LH grips), and to
   `GripStyle` the role table and per-class persistence with `lower_cell` / `lower_target` (`SPARSE_CELL`,
   `KEEP_FLOOR`). `domain_surface.GRIP_NONE` is the chordless grip key.
+- `domain_two_tune.py` — `TwoTuneBar`, one bar's plan of one hand's two interleaved tunes (rule, start, which tune
+  opens, cell, move, the fixed tune, the held degree; docs/Tier3_Design/scarlatti_two_tunes.md S5), carried per
+  piece-bar on `FigurePlan.two_tunes`; `two_tune_faults`, the one statement of what makes the choices a two-tune
+  figure. `two_tune_separation.py` — `min_notes`, the topic length the ear needs to hear two tunes by their spacing
+  (the operator's listening test), read by the analysis and the planner alike.
 - `treatment_table.py` — loader for `data/treatments/treatments.yaml`.
 - `testing/` — fixture builders and fakes for the value contracts and ports.
 

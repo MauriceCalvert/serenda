@@ -45,7 +45,7 @@ def check_the_landing_bar_ends_a_step_from_the_close() -> None:
     over E3 -- octaves into the close): the span's last bar ends on the chord tone a STEP from the cadence's first lead
     pitch -- 7 or 2 into 1 over the dominant -- and a one-note bar is that tone."""
     from types import SimpleNamespace
-    from surface.melody_fill import _clausula, _landing
+    from surface.melody_landing import _clausula, _landing
     frame = SimpleNamespace(mel_low=55, mel_high=88, metre=(3, 8))
     base = 25                                       # G3, the dominant's root in C's positions
     tone = _clausula(base_pos=base, departure=72, near=71, pos_midi=_C, frame=frame)   # departure C5

@@ -24,18 +24,19 @@ from fractions import Fraction
 from common.domain import FigurationSpec
 from common.domain_figure_plan import FIGURE_FREE, FIGURE_RESTATE
 from register.skeleton import key_pos_midi
-from gait.gait_renderer import _nearest_chord_tone, _walk_melody_pitches
+from gait.gait_renderer import _nearest_chord_tone
 from register.melody_skeleton import GoalNote, MelodyFrame
 from theory.gestures import GestureSeed
 from gait.gait_melody_walk import _CHORD_OFFSETS
 from theory.metre import is_pulse_onset, is_strong_beat_onset
+from common.domain_two_tune import TwoTuneBar
+from surface.melody_chord_tones import _TRIAD_STEPS, _chord_tones_near
+from surface.melody_landing import _TRIAD_OFFSETS, _clausula, _landing
+from surface.two_tune_fill import in_line
 
 # How far a bar's opening note may sit from the note before it, in semitones: a major sixth, the gait walk's own leap
 # cap (`gait_melody_walk._MELODY_MAX_LEAP`, a sixth) read in pitch, since the two bars may sit in different keys.
 _ANCHOR_REACH: int = 9
-# A triad's members as diatonic steps above its root: root, third, fifth.
-_TRIAD_STEPS: frozenset[int] = frozenset({0, 2, 4})
-_TRIAD_OFFSETS: tuple[int, ...] = (0, 2, 4)   # the triad's tones above its root, in scale steps
 
 
 @dataclass(frozen=True)
@@ -117,46 +118,6 @@ def _stated_head(
                               base_pos=base_pos, pos_midi=pos_midi, frame=frame)
         positions += ran[1:]
     return _treated(positions=positions, onsets=onsets, base_pos=base_pos, pos_midi=pos_midi, metre=frame.metre)
-
-
-def _clausula(*, base_pos: int, departure: int | None, near: int, pos_midi, frame: MelodyFrame) -> int | None:
-    """The CLAUSULA note the span's last bar ends on: the chord tone a step (one or two semitones) from the cadence's
-    first lead pitch, nearest *near*, in the compass -- the upper voice of a close reaches it by step (7 or 2 into 1
-    over the dominant; the screen of the phrase plan, P1: a held 5 over the planted root leapt to 1 in octaves with the
-    bass). None with no departure, or no chord tone a step from it (the bar is not the close's approach)."""
-    if departure is None:
-        return None
-    steps: list[int] = [base_pos + o + 7 * oc for o in _TRIAD_OFFSETS for oc in (-2, -1, 0, 1, 2)
-                        if 1 <= abs(pos_midi(base_pos + o + 7 * oc) - departure) <= 2
-                        and frame.mel_low <= pos_midi(base_pos + o + 7 * oc) <= frame.mel_high]
-    return min(steps, key=lambda p: (abs(pos_midi(p) - near), p)) if steps else None
-
-
-def _landing(*, onsets: list[Fraction], anchor: int, toward: int, base: int, pos_midi, frame: MelodyFrame,
-             clausula: int | None) -> list[int]:
-    """The span's last bar: the walk from its anchor toward the cadence (`_walk_melody_pitches`), ending on the
-    CLAUSULA where one exists -- the walk then aims at it and the bar's last note is it (a one-note bar is it)."""
-    if clausula is None:
-        return _walk_melody_pitches(
-            onsets=onsets, is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets], anchor_pos=anchor,
-            next_anchor_midi=toward, chord_base_pos=base, inst_low=frame.mel_low, inst_high=frame.mel_high,
-            pos_midi=pos_midi)
-    if len(onsets) == 1:
-        return [clausula]
-    head: list[int] = _walk_melody_pitches(
-        onsets=onsets[:-1], is_strong=[is_pulse_onset(onset=o, metre=frame.metre) for o in onsets[:-1]],
-        anchor_pos=anchor, next_anchor_midi=pos_midi(clausula), chord_base_pos=base, inst_low=frame.mel_low,
-        inst_high=frame.mel_high, pos_midi=pos_midi)
-    return [*head, clausula]
-
-
-def _chord_tones_near(*, base_pos: int, near: int) -> list[int]:
-    """The chord's tones (the triad steps over *base_pos*) within a seventh either side of *near*, by diatonic step
-    from it: so the chord tone next to any note exists in both directions wherever the line has climbed or fallen. A
-    set fixed on the bar's ROOT, two octaves either way, ran out under a line further from it (F/12, P1: a run with
-    nothing left to step to). A tie in sounding distance takes the lower tone (`_treated`, `_run_step`)."""
-    return [near + d for d in range(-7, 8)
-            if (near + d - base_pos) % 7 in _TRIAD_STEPS]  # lawcheck: L028 diatonic-degree wrap (position -> chord step), an identity not a clock
 
 
 def _treated(*, positions: list[int], onsets: list[Fraction], base_pos: int, pos_midi, metre: tuple[int, int],
@@ -309,6 +270,7 @@ def fill_line(
     shifts: tuple[int, ...],
     departure: int | None,
     arpeggios: tuple[bool, ...] = (),
+    two_tunes: tuple[TwoTuneBar | None, ...] = (),
 ) -> list[RawNote]:
     """The span's right-hand line, bar by bar from its figure plan (*roles*/*shifts*, one per span bar; module
     docstring): STATE says the head once and runs on toward the next goal; a STATE or FREE bar opens on the chord
@@ -318,7 +280,9 @@ def fill_line(
     notes -- the bar states from its goal); FREE runs toward the next goal. The LAST bar walks from its goal to
     *departure*, the first lead pitch of the cadence that follows (None: to its own goal), so the line arrives at the
     cadence instead of leaping into it. A restatement across a key seam (the bar before in another local key) states
-    instead: a position cannot be read in two keys. Emitted as pre-spelling ``RawNote``s."""
+    instead: a position cannot be read in two keys. A bar *two_tunes* plans (one per span bar, or empty) is one hand's
+    two interleaved tunes (`surface.two_tune_fill`, scarlatti_two_tunes.md S5.2). Emitted as pre-spelling
+    ``RawNote``s."""
     n: int = span.bars
     assert len(goals) == n and len(rhythm) == n and len(roles) == n and len(shifts) == n, (
         f"fill_line needs one goal, cell, role and shift per span bar ({n}); got {len(goals)}, {len(rhythm)}, "
@@ -327,6 +291,7 @@ def fill_line(
     raw: list[RawNote] = []
     prev: list[int] = []
     sounded: list[tuple[tuple[int, Fraction], ...]] = []
+    tunes = None                                     # where the two tunes of a topic stand after its last bar
     for i in range(n):
         pos_midi = key_pos_midi(frame.local_keys[i])
         bar_start: Fraction = (span.start_bar - 1 + i) * frame.bar_length
@@ -337,8 +302,13 @@ def fill_line(
                                       last_midi=raw[-1].midi if raw else None)
         onward: int = goals[min(i + 1, n - 1)].midi
         landing: bool = i == n - 1 and (departure is not None or n > 1)
-        runs: bool = not landing and roles[i] == FIGURE_FREE
-        if not landing and not runs:
+        topic: TwoTuneBar | None = two_tunes[i] if two_tunes else None
+        runs: bool = not landing and topic is None and roles[i] == FIGURE_FREE
+        if topic is not None:
+            positions, tunes = in_line(plans=two_tunes, i=i, rhythm=rhythm, keys=frame.local_keys, anchor=anchor,
+                                       at=tunes, before=prev[-1] if prev else None, base=base, pos_midi=pos_midi,
+                                       low=frame.mel_low, high=frame.mel_high, landing=landing)
+        elif not landing and not runs:
             positions: list[int] = _head_in_compass(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
                                                     base_pos=base, pos_midi=pos_midi, frame=frame)
             restates: bool = (roles[i] == FIGURE_RESTATE and len(prev) == len(onsets)

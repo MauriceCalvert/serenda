@@ -1,6 +1,7 @@
 # lawcheck: M008 an analysis/reporting CLI -- a flat list of independent measurements printed as one report
 """W4-03: the STYLE SCORECARD -- our scarlatti pieces against Scarlatti's sonatas, measure by measure
-(`analysis.style.style_metrics`). Read-only on scarlatti.db; our pieces from their `.note` (and `.trace` for the
+(`analysis.style.style_metrics`, and the two-tune measures of `analysis.style.two_tune_measures`,
+docs/Tier3_Design/scarlatti_two_tunes.md T1). Read-only on scarlatti.db; our pieces from their `.note` (and `.trace` for the
 per-bar key).
 
     .venv\\Scripts\\python.exe tools\\scarlatti_style_scorecard.py --db D:\\projects\\serenda\\corpus\\scarlatti.db
@@ -24,6 +25,7 @@ import numpy as np
 
 from analysis.pattern.pattern_points import onsets
 from analysis.style.style_metrics import WHOLE, metrics
+from analysis.style.two_tune_measures import two_tune_measures
 from scarlatti_chord_placement import _MOVEMENTS, _read
 from theory.harmony_scale import parse_key
 
@@ -32,7 +34,9 @@ _HARMONY = re.compile(r"^L2h Harmony bar (\d+) (\S+) ")
 
 def _sonata(job: tuple) -> dict:
     db, movement, k, num, den = job
-    return {"name": f"K{k}", "metre": f"{num}/{den}", **metrics(_read(db, movement), num=num, den=den)}
+    found = _read(db, movement)
+    return {"name": f"K{k}", "metre": f"{num}/{den}", **metrics(found, num=num, den=den),
+            **two_tune_measures(found, num=num, den=den)}
 
 
 def _ours(path: Path) -> dict:
@@ -52,7 +56,9 @@ def _ours(path: Path) -> dict:
             notes.append((int(r["track"]), tick, tick + int(round(Fraction(r["duration"]) * WHOLE)), int(r["midi"]),
                           int(r["bar"]), Fraction(r["beat"]).limit_denominator(96)))
     assert keys, f"{path}: no L2h Harmony lines in its trace -- compose it with tracing on"
-    return {"name": path.stem, "metre": "3/8", **metrics(onsets(notes=notes, keys=keys), num=num, den=den)}
+    found = onsets(notes=notes, keys=keys)
+    return {"name": path.stem, "metre": "3/8", **metrics(found, num=num, den=den),
+            **two_tune_measures(found, num=num, den=den)}
 
 
 def _band(xs: list[float]) -> tuple[float, float, float, float, float]:

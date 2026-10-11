@@ -89,8 +89,9 @@ exactly which tables the engine reads and why the others are deliberately not re
   layer (`pattern_context`, `pattern_context_hands`) and a validated discriminative miner (`pattern_mine`); run by
   `tools/scarlatti_chord_placement.py`, `scarlatti_chord_context.py`, `scarlatti_chord_predict.py`.
 - `style/` — the style scorecard's measures (W4-03, `style_metrics`): chords, figures, hands, line and repetition of
-  one keyboard piece from its notes, the same definition for a Scarlatti sonata and one of ours; run by
-  `tools/scarlatti_style_scorecard.py`.
+  one keyboard piece from its notes, the same definition for a Scarlatti sonata and one of ours, and the two-tune
+  detector (`two_tune_*`, scarlatti_two_tunes.md T1); run by `tools/scarlatti_style_scorecard.py` and
+  `tools/scarlatti_two_tunes.py`.
 - `harmony/` — measurement over the Tier-2 chord grid: what a named chord's TONES do in the
   notes underneath it, as opposed to what the chord is called (#0291 question 3, driven by
   `tools/mine_seventh_realisation.py`).

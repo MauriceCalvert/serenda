@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from common.domain_grip_plan import GripPlan, grips_fit
+from common.domain_two_tune import TWO_TUNE_TRIPLE, TwoTuneBar
 
 # A bar STATES the head from its goal, RESTATES the bar before (its rhythm, its figure moved by `shift`), or is
 # FREE (a connective walk to the next goal). A closed set: an unknown role is refused at construction.
@@ -35,6 +36,8 @@ class FigurePlan:
     grips: GripPlan | None = None                   # where each hand grips (G3d); None: no grip planned
     # per piece-bar, whether a FREE bar arpeggiates (the phrase plan's P4, `planner.phrase_line`); empty: none drawn
     arpeggios: tuple[bool, ...] = ()
+    # per piece-bar, the bar's two-tune plan or None (scarlatti_two_tunes.md S5); empty: no topic drawn
+    two_tunes: tuple[TwoTuneBar | None, ...] = ()
 
     def __post_init__(self) -> None:
         n: int = len(self.roles)
@@ -58,3 +61,7 @@ class FigurePlan:
         assert not self.arpeggios or (len(self.arpeggios) == n and all(
             r == FIGURE_FREE for r, a in zip(self.roles, self.arpeggios) if a)), (
             "the arpeggio flags are one per bar and set only on FREE bars")
+        assert not self.two_tunes or (len(self.two_tunes) == n and all(
+            t is None or (len(c) == 3 if t.rule == TWO_TUNE_TRIPLE else len(c) % 2 == 0)  # lawcheck: L028 a note count's parity (pairs of notes), one unit
+            for t, c in zip(self.two_tunes, self.cells))), (
+            "the two-tune plans are one per bar, a triple on a cell of three notes, every other on pairs")

@@ -59,7 +59,12 @@ the lines (no line pitch can move).
 
 - `surface_figure.py` — the head-derived right hand (the `scarlatti` genre's keyboard texture,
   scarlatti_genre.md S4 G3): the `figure_cells` rhythm and the `sequence_head` deployment, both read off the
-  piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`.
+  piece's figure plan (`FigurationSpec.figure_plan`); the line itself is `melody_fill.fill_line`, with its landing
+  (`melody_landing.py`) and its chord-tone reading (`melody_chord_tones.py`) split out unchanged.
+- `two_tune_fill.py`, `two_tune_pairs.py` — one hand's TWO interleaved tunes (docs/Tier3_Design/scarlatti_two_tunes.md
+  S5.2): a bar the figure plan marks (`FigurePlan.two_tunes`) is written by its rule pair by pair -- pair sequence,
+  arpeggio, pedal, chord tones + a stepping tune, the up-down triple -- turning round at the compass edge, asserted
+  a zigzag whose tunes never cross; `fill_line` calls `two_tune_fill.in_line` for it.
 - `surface_beat_bass.py` — `beat_bass`, a left hand that MOVES, striking the planned lower-part cell: the gait's
   legal bass-line search with its moving preference (`GaitBassBeat.prefer_motion`), PRICED since G3d.2p
   (`gait.gait_bass_priced`): the least-warning legal line.
