@@ -9,6 +9,7 @@ key-labelled opening. The DB path (build_samples, tools/) only ever runs to
 (re)generate the samples -- the special case, not analysis.
 """
 import os
+from fractions import Fraction
 from typing import Dict, List, Optional, Tuple
 
 from vendor.barok.diatonic.core.key import Key
@@ -67,16 +68,16 @@ def _opening_notes(rows: List[Dict[str, str]], max_notes: int, num: int, den: in
         return []
     earliest = rows[0]["track"]
     voice = [r for r in rows if r["track"] == earliest]
-    shift = float(voice[0]["offset"])
+    shift = float(Fraction(voice[0]["offset"]))
     bar_length = num / den
     notes: List[OpeningNote] = []
     seen: set = set()
     for row in voice:
-        offset = snap_to_grid(float(row["offset"]) - shift)
+        offset = snap_to_grid(float(Fraction(row["offset"])) - shift)
         if offset in seen:
             continue
         seen.add(offset)
-        duration = float(row["duration"])
+        duration = float(Fraction(row["duration"]))
         fine = max(1, round(duration * RHYTHM_GRID)) / RHYTHM_GRID
         notes.append(OpeningNote(
             midi=int(row["midi"]),

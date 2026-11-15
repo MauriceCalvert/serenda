@@ -10,6 +10,7 @@ reader's guide is `corpus/samples/README.md`; `analysis/io/corpus_reader.note_te
 serialisation for the analysis side (converging the two is DRY debt in workflow/todo.md).
 """
 import re
+from fractions import Fraction
 from pathlib import Path
 
 from common.constants import PITCH_CLASS_NAMES
@@ -41,9 +42,20 @@ def header_lines(row) -> list[str]:
     return lines
 
 
+def _time(value: Fraction | float) -> str:
+    """A time in whole notes as written: an EXACT value (a Fraction, the canonical reader's) in lowest terms
+    ('3', '1711/480'), so a reader's `Fraction(text)` gets back the very position the corpus holds; a legacy float
+    as its decimal (`:g`). `:g` keeps six significant digits, so it cannot carry an exact position -- a canonical
+    offset written so (3.56458 for 1711/480) fell off the engine's tick grid when read back."""
+    if isinstance(value, Fraction):
+        return str(value)
+    assert isinstance(value, float), f"a .note time is a Fraction or a float, got {type(value).__name__} {value!r}"
+    return f"{value:g}"
+
+
 def data_lines(notes: list) -> list[str]:
     """One CSV row per note: (offset, duration, track, bar, beat, midi) -> the .note row."""
     return [
-        f"{offset:g},{midi},{duration:g},{track},,{bar},{beat:g},{pitch_name(midi)},"
+        f"{_time(offset)},{midi},{_time(duration)},{track},,{bar},{beat:g},{pitch_name(midi)},"
         for offset, duration, track, bar, beat, midi in notes
     ]

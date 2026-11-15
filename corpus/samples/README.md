@@ -55,9 +55,9 @@ offset,midi,duration,track,length,bar,beat,pitch,lyric
 ### Note table — CSV; the header row is the first non-`##` line
 | column | meaning / unit |
 |---|---|
-| `offset` | onset in **whole notes** from the piece start (0 = start; already shifted). 1=whole, 0.5=half, 0.25=quarter, 0.125=8th, 0.0625=16th, 0.03125=32nd. |
+| `offset` | onset in **whole notes** from the piece start (0 = start; already shifted). 1=whole, 0.5=half, 0.25=quarter, 0.125=8th, 0.0625=16th, 0.03125=32nd. **Exact** in the canonical-schema samples (`bach/`, since 2026-11-15): a fraction in lowest terms (`3`, `1/4`, `1711/480`, from the MIDI ticks). The legacy-schema composers' samples are 6-digit decimals. Parse it with `Fraction(text)`, never `float(text)`: `Fraction` reads both forms. |
 | `midi` | MIDI number (60 = C4) |
-| `duration` | note length in **whole notes** |
+| `duration` | note length in **whole notes**. It takes the same form as `offset` (exact in the canonical samples). |
 | `track` | voice id — **distinct `track` values = separate voices/hands.** Group by `track` to read each line. |
 | `length` | unused (empty) |
 | `bar` | 1-based bar number |

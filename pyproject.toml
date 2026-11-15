@@ -77,7 +77,6 @@ py-modules = [
     "driver_spans",
     "driver_weave",
     "driver_weave_attempt",
-    "driver_weave_walk",
     "driver_woven_attest",
     "driver_woven_input",
     "rng",

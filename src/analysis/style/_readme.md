@@ -12,4 +12,6 @@ Style measures shared by Scarlatti's sonatas and our pieces -- the W4-03 STYLE S
   as two tunes (notes alone in the hand, not a disguised trill, restatements joined, long enough for the spacing);
   `two_tune_rules.py` names the rule a segment is built by (arpeggio, pair sequence, pedal, chord + stepping, both
   step) and `two_tune_segments.py` cuts a piece where its rule changes; `two_tune_measures.py` gives the scorecard
-  its three two-tune measures. The study is `tools/scarlatti_two_tunes.py`.
+  its three two-tune measures; `two_tune_params.py` reads a segment's PLAN PARAMETERS (T3: the row the plan
+  `common.domain_two_tune.TwoTuneBar` and the fill `surface.two_tune_fill` read, rule by rule), so the planner draws
+  Scarlatti's own choices. The study is `tools/scarlatti_two_tunes.py`.

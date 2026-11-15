@@ -21,7 +21,7 @@ from fractions import Fraction
 
 from analysis.pattern.pattern_points import UPPER, Onset
 from analysis.phrase_returns import Phrase
-from register.melody_skeleton import head_reach, unison_share
+from theory.head_shape import head_reach, unison_share
 
 RELATIONS: tuple[str, ...] = ("same", "intervals", "inverted", "rhythm", "contour", "new")
 

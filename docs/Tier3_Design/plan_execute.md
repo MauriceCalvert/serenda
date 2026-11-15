@@ -439,7 +439,27 @@ dies at start-up with MemoryError on this machine as it stands (commit, not RAM)
 Not yet diagnosed; the last three read as housekeeping after the scarlatti/essercizio line (October's log already
 reported a readme-drift red from it). A full-suite run with the cycle fixed is owed.
 
-**Next:** the four reds and the owed full suite, then S7.3.2 step 2 (trio_sonata Cm/1021, Bm/1013).
+**The four reds, fixed (2026-11-15, `s/suite-reds`):**
+- `readme_drift`: `analysis/style/two_tune_params.py` (essercizio T3) is in its folder's readme.
+- `packaging`: `driver_weave_walk` (deleted with the substitution walk, 9cd228df9) is no longer in `pyproject.toml`.
+- A009: `analysis/phrase_heads.py` (H1) imported `head_reach` / `unison_share` from the engine's `register`. They are
+  pure interval arithmetic, so they now live in `theory/head_shape.py`, read by all three callers.
+- `repetition_test`: the `.note` writer wrote times `:g` (6 digits), so a canonical offset 1711/480 came back as
+  3.56458, off the 3840 grid the ticks change made `Note` assert. The canonical sample reader now emits EXACT
+  Fractions (the offset from the ticks, the duration recovered from its stored float, both asserted), and
+  `note_format` writes them in lowest terms. Read exactly, 3 of 1,298 Bach openings are still off the grid
+  (performance-timed files at 384 / 360 / 1024 ppq): the test reads only the openings the grid carries, under a 1%
+  ceiling on what it leaves out. The main checkout's `corpus/samples/bach` must be regenerated when this lands
+  (`tools/corpus/build_samples_cli.py --db canonical.db bach`).
+
+The full suite with all of this is still owed: the 8-worker run died at 60% when it used up the commit limit.
+
+**Sinfonia D/1016 is not new.** The October branch tip (9cd228df9, exported, `PYTHONPATH` on its `src`) composes the
+same seed byte-identical to master's piece, the bar 7 `unresolved_struck_second` ERROR included. S7.3.2's table
+counted COMPOSED pieces, not error-clean ones. Under the contract (section 2) the ERROR is a bug at its source, still to
+be diagnosed.
+
+**Next:** S7.3.2 step 2 (trio_sonata Cm/1021, Bm/1013), then the D/1016 ERROR.
 
 ### 7.4 Phases 3-6
 

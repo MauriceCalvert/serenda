@@ -6,6 +6,7 @@ the file build_samples writes.
 """
 import sqlite3
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,20 @@ def check_data_lines_csv_shape() -> None:
     assert out[0] == "0,60,0.25,7,,1,1,C4,", out[0]
     assert out[1] == "1.5,72,0.125,7,,2,3,C5,", out[1]
     assert len(HEADER.split(",")) == len(out[0].split(",")), "row width must match header"
+
+
+def check_data_lines_writes_exact_times_exactly() -> None:
+    # A canonical time is a Fraction: written in lowest terms, so Fraction(text) reads back the very value --
+    # 1711/480 written ':g' was 3.56458, off the engine's tick grid.
+    out = data_lines([(Fraction(3422, 960), Fraction(1, 3), 1, 4, 1.0, 63)])
+    assert out[0].startswith("1711/480,63,1/3,1,"), out[0]
+    assert Fraction(out[0].split(",")[0]) == Fraction(1711, 480)
+
+
+def check_data_lines_refuses_a_time_of_another_type() -> None:
+    # REJECT: an int (or a Decimal, a str) is neither an exact Fraction nor a legacy float.
+    with pytest.raises(AssertionError, match="a Fraction or a float"):
+        data_lines([(1, 0.25, 1, 1, 1.0, 60)])
 
 
 def _fixture_conn() -> sqlite3.Connection:

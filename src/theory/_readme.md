@@ -64,6 +64,10 @@ decisions are made here, only computations.
   operations enter by a clean seam, and so do the close's lead and final; leaps INSIDE a figure are not held
   to it. `gesture_legal`'s own augmented-second refusal agrees with `altered` on every step (a within-run
   identity in its test, A007).
+- `head_shape.py` — a head's SHAPE from its signed diatonic intervals: `head_reach` (its up/down reach from the
+  anchor) and `unison_share` (the share of repeated notes). One definition, read by the melody core's register frame,
+  the several-heads planner and the harness's Scarlatti head measure (`analysis.phrase_heads`, which may not import
+  the engine's `register`, A009).
 - `leading_tone_duty.py` — the LEADING-NOTE DUTY of a library subject line (addendum A4). A leading
   note is degree 7 in major and, in minor, the degree 7 `theory.leading_tone` raises (never the
   subtonic of a descending line). LN-a: a leading note higher than every earlier note is followed within

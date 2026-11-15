@@ -14,7 +14,8 @@ from composition_model.periodic_heads import headed_arches, kopfmotiv, owner_hea
 from planner.binary_phrases import Phrase, PhraseClose, PhrasePlan
 from planner.binary_phrases_load import load_binary_phrases
 from planner.phrase_head_owners import draw_heads
-from register.melody_skeleton import MelodyFrame, unison_share
+from register.melody_skeleton import MelodyFrame
+from theory.head_shape import unison_share
 from register.skeleton import key_pos_midi
 from surface.melody_fill import _head_in_compass
 from theory.gestures_seed_build import GestureSeed

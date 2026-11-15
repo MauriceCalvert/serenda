@@ -23,31 +23,11 @@ from common.domain import (
 )
 from register.skeleton import key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
+from theory.head_shape import head_reach
 
 # Diatonic-step headroom beyond the head's bare reach for the chord-tone snap,
 # which can round up to the next triad member (~a third) above the literal note.
 _SNAP_CUSHION: int = 3
-
-
-def head_reach(*, intervals: tuple[int, ...]) -> tuple[int, int]:
-    """The head's (up, down) diatonic reach from its anchor -- the headroom the
-    realised line needs around each bar's planned register base. The register
-    trajectory lives in the planned base (register_targets); only the head sequences
-    off it, so the per-bar reserve is the head's reach alone."""
-    prefix: int = 0
-    up: int = 0
-    down: int = 0
-    for iv in intervals:
-        prefix += iv
-        up = max(up, prefix)
-        down = min(down, prefix)
-    return up, -down
-
-
-def unison_share(intervals: tuple[int, ...]) -> float:
-    """The share of a head's intervals that repeat a note (a diatonic unison)."""
-    assert intervals, "a head is a shape of two notes or more"
-    return sum(i == 0 for i in intervals) / len(intervals)
 
 
 def _head_reach(*, variant: GaitVariant | None) -> tuple[int, int]:

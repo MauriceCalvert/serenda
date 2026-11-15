@@ -17,14 +17,23 @@ Only inferpitch/infermode/timenum/timeden reach the analysis loader (notesload);
   * Tempo is "missing": canonical dropped tempo entire (CLAUDE.md). Polyphony is "missing" too -- a
     legacy inference flag with no canonical column.
   * Tracks <- actuator count; Instruments <- the tActuatorInstrument relation (absent = "missing").
+  * Offset and Duration are EXACT Fractions: the offset from the ticks themselves ((onset_tick - origin_tick) over
+    4 ppq, asserted equal to the stored Offset), the duration recovered exactly from its stored float
+    (`_stored_fraction`). `note_format` writes them in lowest terms, so a read-back lands on the very tick.
   * A METRE-REFUSED movement (no bar/beat) is skipped -- it has no metric frame for a .note opening,
     the same withholding every bar-keyed Tier-2 pass makes.
 """
 from __future__ import annotations
 
 import sqlite3
+from fractions import Fraction
+
+from corpus.tools.canonical.quantise_grid import whole_notes
 
 _MISSING = "missing"      # the sentinel notesload._get reads as absent (legacy vPiece COALESCE)
+# A bound on a stored Duration's denominator: twice the largest 4 * ppq in the corpus (16384 ppq), so every
+# tick-derived value is inside it (`_stored_fraction`).
+_DENOMINATOR_BOUND: int = 1 << 17
 _SHARP, _FLAT = "\u266f", "\u266d"    # L026: ASCII source, glyph built from its code point
 
 
@@ -93,20 +102,38 @@ def load_notes(conn: sqlite3.Connection, limit: int | None, piece_id: int | None
     and_piece = "AND a.movement = :piece" if piece_id is not None else ""
     cap = "" if limit is None else "WHERE rn <= :limit"
     sql = f"""
-        SELECT movement, Offset, Duration, actuator_ordinal, bar, beat, midiNote FROM (
-            SELECT a.movement AS movement, n.Offset, n.Duration, a.ordinal AS actuator_ordinal,
-                   n.bar, n.beat, n.midiNote,
+        SELECT movement, rel_tick, ppq, Offset, Duration, actuator_ordinal, bar, beat, midiNote FROM (
+            SELECT a.movement AS movement, n.onset_tick - m.origin_tick AS rel_tick, f.ppq, n.Offset,
+                   n.Duration, a.ordinal AS actuator_ordinal, n.bar, n.beat, n.midiNote,
                    ROW_NUMBER() OVER (PARTITION BY a.movement
                        ORDER BY n.onset_tick, n.midiNote DESC, n.Duration) AS rn
             FROM tNote n
             JOIN tActuator a ON a.ID = n.actuator
             JOIN vMovement v ON v.ID = a.movement
+            JOIN tMovement m ON m.ID = a.movement
+            JOIN tFile f ON f.ID = m.file
             LEFT JOIN tNoteJunk j ON j.note = n.ID
             WHERE n.bar IS NOT NULL AND j.note IS NULL {and_piece}
         ) {cap} ORDER BY movement, rn
     """
     params = {k: v for k, v in (("piece", piece_id), ("limit", limit)) if v is not None}
     notes: dict = {}
-    for movement, offset, duration, track, bar, beat, midi in conn.execute(sql, params):
-        notes.setdefault(int(movement), []).append((offset, duration, track, bar, beat, midi))
+    for movement, rel_tick, ppq, offset, duration, track, bar, beat, midi in conn.execute(sql, params):
+        exact = whole_notes(tick=int(rel_tick), ppq=int(ppq))
+        assert float(exact) == offset, (
+            f"movement {movement}: Offset {offset} is not (onset_tick - origin_tick) / (4 ppq) = {exact}; the quantise "
+            f"stamp and the ticks disagree -- rebuild canonical.db (tools/corpus/build_canonical.cmd)")
+        notes.setdefault(int(movement), []).append((exact, _stored_fraction(duration), track, bar, beat, midi))
     return notes
+
+
+def _stored_fraction(value: float) -> Fraction:
+    """The exact whole-note value a stored REAL was written from. `canonical_quantise` computes every Duration as a
+    Fraction over the file's ticks and stores its float; the rational with denominator at most `_DENOMINATOR_BOUND`
+    nearest that float is that Fraction, because two such rationals lie at least 1 / bound^2 apart (5.8e-11), far
+    beyond a double's error on any duration. The round trip is asserted, so a value from anywhere else fails loudly."""
+    exact = Fraction(value).limit_denominator(_DENOMINATOR_BOUND)
+    assert float(exact) == value, (
+        f"stored duration {value!r} is no Fraction with denominator <= {_DENOMINATOR_BOUND}; it was not written by "
+        f"canonical_quantise from a tick count -- rebuild canonical.db")
+    return exact

@@ -13,7 +13,7 @@ from fractions import Fraction
 
 from common.domain import FigurationSpec, GaitVariant, GeneratedSubjectPair, ResolvedBrief
 from planner.binary_phrases import PhrasePlan
-from register.melody_skeleton import head_reach, unison_share
+from theory.head_shape import head_reach, unison_share
 
 # Mixes an owner's index into the brief's seed for its subject: the subject source indexes its class schedule at
 # (seed + attempt), so a plain seed + owner would hand piece s's third head to piece s + 1's second.

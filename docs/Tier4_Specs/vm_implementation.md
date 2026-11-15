@@ -432,7 +432,7 @@ within-change reproducibility check, not an E008 comparison-with-past: no qualit
 | `figuration/_skeleton.py` | `PosMidi`, `key_pos_midi`, `voice_base_pos`, `pedal_midi`, `octave_seats`, `_root_degree_in_frame`, `tonic_pedal_midi` |
 | `figuration/figuration_span_frame.py` | `SpanRoles`, `span_roles`, `_bar_base_positions`, `_line_roles` |
 | `figuration/figuration_spun_seat.py` | **`_cell_reach`, `_fig_seat_window` only** |
-| `figuration/melody_core/melody_skeleton.py` | `head_reach`, `melody_register_band`, `MelodyFrame`, `build_frame` |
+| `figuration/melody_core/melody_skeleton.py` | `melody_register_band`, `MelodyFrame`, `build_frame` (`head_reach` moved to `theory/head_shape.py`, A009) |
 | `figuration/melody_core/melody_skeleton_contour.py` | `plan_register_trajectory` |
 
 **Why the seat split matters:** `planner/figure_register_trajectory.py:108` imports `_cell_reach` and

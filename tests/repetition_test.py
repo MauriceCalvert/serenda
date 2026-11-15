@@ -15,7 +15,9 @@ from pathlib import Path
 import mido
 import pytest
 
+from common.constants_ticks import TICKS_PER_WHOLE
 from common.domain import Note
+from common.note_parse import parse_note
 from checker.repetition import RepetitionWarning, find_loops, find_loops_in_notes
 
 # The .note loader lives in the pre-audition CLI (an edge adapter); reuse it.
@@ -276,13 +278,31 @@ def check_pass_fixtures_all_clean() -> None:
 # CEILING on the false-positive rate, not an absolute: the gate may not creep into flagging real
 # Bach at large. It is a ceiling, never a target -- do not tune a threshold to approach it.
 _BACH_FALSE_POSITIVE_CEILING: float = 0.02
+# An engine `Note` lives on the 3840-tick grid (`common.constants_ticks.TICKS_PER_WHOLE`); a Bach opening whose
+# exact MIDI times the grid cannot carry (a performance-timed file at 384 / 360 / 1024 ppq) is not an engine piece
+# and is not read. Measured 2026-11-15 on canonical.db: 3 of 1,298 openings. The ceiling stops the exclusion
+# swallowing the corpus (a stale decimal sample set lands far over it).
+_OFF_GRID_CEILING: float = 0.01
+
+
+def _on_engine_grid(path: Path) -> bool:
+    """True when every offset and duration in the .note is a whole number of engine ticks."""
+    _header, rows = parse_note(path)
+    return all((Fraction(row[col]) * TICKS_PER_WHOLE).denominator == 1
+               for row in rows for col in ("offset", "duration"))
 
 
 @pytest.mark.skipif(not _BACH_OPENINGS.is_dir(),
                     reason="corpus/samples is gitignored and main-checkout only")
 def check_real_bach_openings_are_clean() -> None:
-    files: list[Path] = sorted(_BACH_OPENINGS.glob("*.note"))
-    assert files, f"no Bach openings under {_BACH_OPENINGS}"
+    every: list[Path] = sorted(_BACH_OPENINGS.glob("*.note"))
+    assert every, f"no Bach openings under {_BACH_OPENINGS}"
+    files: list[Path] = [p for p in every if _on_engine_grid(p)]
+    off_grid: list[str] = [p.name for p in every if p not in files]
+    assert len(off_grid) <= _OFF_GRID_CEILING * len(every), (
+        f"{len(off_grid)}/{len(every)} Bach openings lie off the engine's tick grid, over the "
+        f"{_OFF_GRID_CEILING:.0%} ceiling: {off_grid[:5]}. Samples written before exact times (note_format._time) "
+        f"carry 6-digit decimals -- regenerate them: tools/corpus/build_samples_cli.py --db canonical.db bach")
     flagged = [p.name for p in files if run_gate(path=p)]
     assert len(flagged) <= _BACH_FALSE_POSITIVE_CEILING * len(files), (
         f"the repetition gate flags {len(flagged)}/{len(files)} real Bach openings, over the "
