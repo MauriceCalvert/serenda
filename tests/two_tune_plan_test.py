@@ -71,8 +71,18 @@ def check_spans_too_short_for_his_rates_are_refused_never_short_changed() -> Non
         draw_two_tunes(plan=_plan(40), spans=tuple((b, 1) for b in range(40)), pairs=(), table=table,
                        metre=(3, 8), seed=1)                             # every bar a span's landing bar
     with pytest.raises(AssertionError, match="cannot carry his two-tune rates"):
-        draw_two_tunes(plan=_plan(40), spans=((0, 20), (20, 20)), pairs=((5, 25), (25, 5)), table=table,
+        draw_two_tunes(plan=_plan(40), spans=((0, 20), (20, 20)), pairs=((25, 5), (15, 35)), table=table,
                        metre=(3, 8), seed=1)                             # both spans hold a return
+
+
+def check_a_cycle_of_returns_is_refused() -> None:
+    table = parse_two_tunes(raw=_raw(), source="t")
+    with pytest.raises(AssertionError, match="copy one another in a cycle"):
+        draw_two_tunes(plan=_plan(40), spans=((0, 20), (20, 20)), pairs=((5, 25), (25, 5)), table=table,
+                       metre=(3, 8), seed=1)                             # each the other's source: no first source
+    with pytest.raises(AssertionError, match="copy one another in a cycle"):
+        draw_two_tunes(plan=_plan(40), spans=((0, 20), (20, 20)), pairs=((5, 5),), table=table,
+                       metre=(3, 8), seed=1)                             # a return of itself
 
 
 def check_a_shift_sample_with_no_move_is_refused() -> None:

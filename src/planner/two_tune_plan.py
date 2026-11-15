@@ -106,7 +106,11 @@ def _maps(*, spans: tuple[tuple[int, int], ...], pairs: tuple[tuple[int, int], .
     source_of: dict[int, int] = dict(pairs)
     copies: dict[int, list[int]] = {}
     for t, s in pairs:
+        chain: set[int] = {t}
         while s in source_of:                        # G/2: 100-102 <- 59-61 <- 55-57 carries 55-57's topic
+            assert s not in chain, (f"returns {sorted(chain | {s})} copy one another in a cycle (pairs {pairs}): no "
+                                    f"return reaches a first source -- a planner fault")
+            chain.add(s)
             s = source_of[s]
         copies.setdefault(s, []).append(t)
     return span_at, free, copies
