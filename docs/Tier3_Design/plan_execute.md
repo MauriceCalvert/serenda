@@ -2,7 +2,7 @@
 
 **Status:** reviewed by the operator 2026-10-10 (decisions in section 6). Phase 1 (the capriccio) landed 2026-10-11;
 phase 2 (the woven fugue) landed IN PART the same day, on the operator's word, with one suite still short of master
-(S7.3.1). **ON HOLD from 2026-10-11 until November 2026:** restart at **S7.3.2**, written to be picked up cold.
+(S7.3.1). Held 2026-10-11 to 2026-11-14; **resumed 2026-11-15:** S7.3.2 step 1 done (S7.3.3), step 2 is next.
 **Ruling** (the operator, 2026-10-10): *"the problem is that we're searching when we should have planned"* -- *"remove
 all the search code. back to basics. plan properly and then execute, it must pass or there's a bug"*. Refined the same
 day:
@@ -404,6 +404,42 @@ Eb Am D Dm F Gm G Cm A Em; all launched at once under `tools/machine_lock.py run
 | trio_sonata | 20 | 23 | F/1018 (cured since), Cm/1021, Bm/1013, Dm/1017 | Dm/1017 |
 
 `--walk-workers` is gone from `tools/compose.py` (it sized only the substitutes' pool): a screen passes no such flag.
+
+### 7.3.3 Step 1 done (2026-11-15): the re-screen and the full suite on master
+
+**Re-screen** on master `d4852f407` (the same 24 seeds and keys as S7.3.2's table, `timeout 180` each, BLAS threads 1,
+one suite at a time with its 24 seeds launched together, one machine-lock job; record and logs in the scratch folder
+`output/screen_20261114/`):
+
+| Suite | Composed | Fails |
+|---|---|---|
+| capriccio_work | 20 | A/1010, E/1004, Fm/1011 (180 s), G/1008 (form) |
+| sinfonia | 23 | G/1008 (form) |
+| fugue4 | 22 | G/1008, Dm/1017 (form) |
+| organ_trio | 23 | Dm/1017 (form) |
+| trio_sonata | 21 | Bm/1013 (180 s), Cm/1021 (R16), Dm/1017 (form) |
+
+Every number is the branch's of S7.3.2, but trio_sonata 21 (F/1018 cured by the clean-alone fact, as recorded). The
+four form fails are "the planner refuses the first 8 subjects for seed N on the route": a FORM the development walk
+cannot seat, whatever the subject. Every composed piece is 0 checker ERRORs but **sinfonia D/1016** (1 ERROR: bar 7
+beat 3.5, unresolved_struck_second soprano/alto G4-F#4, both leap away) -- not in S7.3.2's table, not yet compared with
+the branch's piece.
+
+**Full suite.** It did not finish twice: `tests/two_tune_plan_test.py::check_spans_too_short_for_his_rates_are_refused_never_short_changed`
+never returned, and the machine (no page file: commit limit = RAM) went down once while it ran. Root: `two_tune_plan._maps`
+follows a return to its first source (`d4852f407`), and the test's pairs `((5, 25), (25, 5))` are a cycle. Fixed: a
+cycle of returns is refused by name, with its REJECT fixture; the test's case is `((25, 5), (15, 35))`. `pytest -n 16`
+dies at start-up with MemoryError on this machine as it stands (commit, not RAM); `-n 8` runs. With the hang excluded:
+**4 FAILED**, 1 xfail, all else passed --
+- `tests/repetition_test.py::check_real_bach_openings_are_clean`
+- `tests/analysis/readme_drift_test.py::check_no_module_is_undocumented`
+- `tests/packaging_test.py::check_py_modules_lists_every_loose_src_module`
+- `tests/analysis_imports_no_engine_test.py::CheckA009Boundary::check_analysis_imports_no_engine_module`
+
+Not yet diagnosed; the last three read as housekeeping after the scarlatti/essercizio line (October's log already
+reported a readme-drift red from it). A full-suite run with the cycle fixed is owed.
+
+**Next:** the four reds and the owed full suite, then S7.3.2 step 2 (trio_sonata Cm/1021, Bm/1013).
 
 ### 7.4 Phases 3-6
 
