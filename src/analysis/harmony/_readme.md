@@ -75,3 +75,7 @@ via `tools/mine_seventh_realisation.py`.
   bound, and the relaxed `tail` clause (W7, operator ruling 2026-09-21) — because collapsing
   them to one bit is what hid that the tail refused 97% of the two-bar frame's delays.
   `tools/mine_stretto_alignment.py`, `tools/probe_stretto_gate.py`.
+- `journey_approach.py` — how Bach APPROACHES a key-area arrival (harmonic_journey_spine.md
+  S6.4, S9): whether the chord just before the new area's first chord is the incoming key's
+  dominant root, and whether it is an APPLIED dominant (a pitch class foreign to the outgoing
+  key's natural scale). Pure: a tool reads the rows, this counts them.

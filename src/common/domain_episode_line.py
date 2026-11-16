@@ -24,13 +24,15 @@ OpeningRow = tuple[int, int, int | None, str]
 class EpisodeSeams:
     """What an episode read of its neighbours (`driver_pipeline.episode_seam_inputs`): the planned pair's last
     common vertical before it and first in the next stamp (#0008), each voice's own planned pitch either side
-    (#0518), and each voice's opening in the next stamp (the entry-seam law). The emitter's tripwire recomputes it
-    over the sounding surface and asserts it equal (L030)."""
+    (#0518), each voice's opening in the next stamp (the entry-seam law), and the sounding notes within a bar either
+    side (the seam clash, plan_execute.md S7.4.1 (B)/(D)). The emitter's tripwire recomputes it over the sounding
+    surface and asserts it equal (L030)."""
     prev_seam: VoicePitches | None
     next_seam: VoicePitches | None
     arrival: VoicePitches
     departure: VoicePitches
     entry_seam: tuple[OpeningRow, ...]
+    neighbours: tuple[Note, ...]
 
 
 @dataclass(frozen=True)

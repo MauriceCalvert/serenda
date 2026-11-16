@@ -68,6 +68,15 @@ realised by a constraint solver rather than by a template.
   the carriers in their order; where none hands over lawfully the best otherwise-clean one seats ahead
   of the joint solve, as before. The joint solve's termination prefers a lawful final vertical
   (`entry_seam_boundary`, a `PairBoundary` carrying the law).
+- `render_seam_clash.py` — the SEAM CLASH (plan_execute.md S7.4.1 (B)/(D)): a struck 2nd across
+  either of the episode's seams that neither voice treats, an ERROR kind and so HARD. The first
+  repetition settles a clash the stamp before left open (the entry grid leaves it so,
+  `planner.entry_planner_seam.decided_faults`); a repetition abutting the next stamp strikes none
+  its opening leaves untreated -- read by the checker's own `unresolved_struck_second` on the
+  candidate with the episode's sounding neighbours (`seam_neighbours`, a seam input). The certified
+  carriers refuse such a candidate (`render_certified_rank.priced_faults`), the joint solve's win
+  is not seated clean (`render_repetition._clean_joint`), and `planner.episode_cascades` asserts it
+  of the finalised episode (`seam_clashes`), so a path that misses it names itself.
 - `render_free_tail*.py`, `render_seams.py`, `render_solve.py`, `render_finalise.py` — the
   directed free tail, seam and dominant-pedal handling, window escalation, and emission.
 - `render_refusal.py` — why a rep or a free tail was REJECTED (L030), as data on the refusal:

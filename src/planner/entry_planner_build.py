@@ -5,7 +5,8 @@ proposed treatment across the anchor-candidate grid and judges each
 candidate with the piece checker, counting only the faults it adds over
 the seam-context baseline. There is NO fallback through the single-line
 treatments: the entry always renders AS the treatment the planner chose
-(ruling 2026-08-24), and a residual fault is E010's business.
+(ruling 2026-08-24). A residual checker ERROR refuses the subject (plan_execute.md S7.4.1 (C)); a
+WARNING is ranked; a struck 2nd still OPEN at the entry's end is the next episode's (S7.4.1 (A)).
 
 `delay_candidates` (fingerprints W2): when the exhibition ledger owes this entry ONE certified
 offset, the grid is seeded with exactly that offset and no other -- the sweep certified this
@@ -44,7 +45,7 @@ from planner.entry_planner_mirror import (
 )
 from planner.entry_planner_registers import _registers_for_entry
 from planner.peroration_seat import PinnedSeat
-from planner.entry_planner_seam import _new_faults
+from planner.entry_planner_seam import _new_faults, decided_faults
 from planner.pile_waves import entry_handoff
 from checker.pair_scope import PairScope, formation_scope
 from planner.entry_planner_veto import chosen
@@ -93,10 +94,11 @@ def _build_entry(
     the #0023 statement/inversion fallback is RETIRED, operator ruling
     2026-08-24). A stretto whose realised overlap parallels irreducibly was
     the motivating case for the old fallback; now the octave-anchor grid
-    still picks the least-faulty anchor, but the parallel surfaces AS a
-    stretto fault for E010 rather than being papered over by a substituted
-    treatment. D010: the choice is made here, deterministically, never
-    adjusted after rendering.
+    still picks the least-faulty anchor -- a parallel is a WARNING, ranked --
+    and never papers it over by a substituted treatment. A best anchor that
+    still carries a checker ERROR refuses the SUBJECT (plan_execute.md S7.4.1
+    (C)). D010: the choice is made here, deterministically, never adjusted
+    after rendering.
 
     seats: the seats the piece has already sounded (`entry_seat_ledger.seats_taken`), so an
     entry alike in (key, treatment, lead) to an earlier one takes a DIFFERENT clean seat
@@ -112,10 +114,10 @@ def _build_entry(
     # planner chose and owns: neither is ever rewritten to another treatment (fallback is a sin; the
     # #0023 statement/inversion fallback is RETIRED, operator ruling 2026-08-24). The entry always
     # renders AS its treatment -- which the S4.2 attestation gate verifies from the notes for a
-    # device -- and E010 gates any residual fault (a faulty surface still renders for DIAGNOSIS,
-    # D015/L030 -- it is not auditioned). The design's stronger "assert on failure" is deferred:
-    # while thin-two-part chord_not_stated is an open problem (#0314) an entry may carry that
-    # pre-existing harmony error, which is E010's business, not a seat failure to throw on.
+    # device. A seat whose best candidate still carries a DECIDED checker ERROR refuses the SUBJECT
+    # (plan_execute.md S2, S7.4.1 (C)): the planner asserts, and the block path's plan walk
+    # (`driver_weave.plannable`) draws the next subject -- never a faulty seat kept for E010. A clash
+    # still OPEN at the entry's end is not such an error: the episode after it settles it (S7.4.1 (A)).
     scheduled_device: bool = is_scheduled_device(schedule, treatment)
     (proposed,) = device_proposals(treatment, scheduled_device)
     spec, faults = _best_candidate_for_treatment(
@@ -143,16 +145,12 @@ def _build_entry(
             "never a degraded seat to avoid it, L021)",
             bar, spec.treatment, local_key, lead_voice,
         )
-    if faults:
-        _logger.warning(
-            "entry at bar %d (%s, %s): no %s candidate is fault-free; keeping the least-faulty "
-            "(%d fault(s): %s) -- kept AS planned (no treatment fallback); E010 gates the "
-            "residual fault%s",
-            bar, spec.treatment, local_key,
-            "device" if scheduled_device else "treatment/anchor",
-            len(faults), sorted({f.kind for f in faults}),
-            " (scheduled grail device, S4.1)" if scheduled_device else "",
-        )
+    assert not faults, (
+        f"entry at bar {bar} ({spec.treatment}, {local_key}, lead v{lead_voice}): no "
+        f"{'scheduled grail device' if scheduled_device else 'treatment/anchor'} candidate of the delay x "
+        f"lead-drop x CS-anchor grid seats free of checker ERRORs; the best carries "
+        f"{[(f.kind, str(f.onset)) for f in faults]} -- the subject cannot carry this entry in its station's key "
+        f"and context, so the planner refuses it (plan_execute.md S7.4.1 (C)) and the plan walk draws the next")
     return spec
 
 
@@ -189,19 +187,24 @@ def _context_baseline(
     pair: GeneratedSubjectPair,
     voice_ranges: dict[int, tuple[int, int]],
     pairs: PairScope,
+    entry_onset: Fraction,
 ) -> Counter:
     """The count-aware fault baseline the seam context carries on its own
     (#0008): candidates answer only for the faults they ADD over this. *pairs* is the
     formation's scope, built once per search (stage M4; item 126 refuses a per-candidate
-    re-read): a shared pair reads the order kinds, a distinct pair fusion and collision."""
+    re-read): a shared pair reads the order kinds, a distinct pair fusion and collision.
+
+    A struck 2nd the context leaves OPEN at the entry's onset (*entry_onset*: the span before ends on the clash, a voice
+    sounding up to the entry) is not the context's: the candidate decides it, so it answers for it (`decided_faults`,
+    plan_execute.md S7.4.1 (A)) -- left in the baseline it would excuse every candidate alike."""
     from checker.piece_checker import check_piece
 
     return Counter(
         (f.kind, f.onset, f.voices, f.detail)
         for f in (
-            check_piece(
-                notes=context, metre=pair.metre, voice_ranges=voice_ranges, pairs=pairs,
-            )
+            decided_faults(
+                faults=check_piece(notes=context, metre=pair.metre, voice_ranges=voice_ranges, pairs=pairs),
+                notes=context, open_at=(entry_onset,))
             if context else []
         )
     )
@@ -318,12 +321,19 @@ def _search_anchor_grid(
                 notes = render_entry(
                     spec=candidate, pair=pair, bar_length=bl,
                 )
+                # A struck 2nd on the candidate's last notes, a voice sounding up to the span after it, is OPEN when
+                # that span is not in *context* -- an episode, planned after the entries (plan_execute.md S7.4.1 (A)):
+                # its first attack settles it (`episode.render_seam_clash`), so it is no fault of this seat.
                 all_faults = _new_faults(
-                    faults=check_piece(
+                    faults=decided_faults(
+                        faults=check_piece(
+                            notes=context + notes,
+                            metre=pair.metre,
+                            voice_ranges=voice_ranges,
+                            pairs=pairs,
+                        ),
                         notes=context + notes,
-                        metre=pair.metre,
-                        voice_ranges=voice_ranges,
-                        pairs=pairs,
+                        open_at=(max(n.onset + n.duration for n in notes),),
                     ),
                     baseline=baseline,
                 )
@@ -436,8 +446,8 @@ def _best_candidate_for_treatment(
 
     `delay_candidates`, when given, is the ONLY offset the grid tries: the exhibition ledger owes
     this entry that certified combination and no other (W2). An entry that renders no fault-free
-    candidate at it keeps its treatment and surfaces the residual fault for E010 -- never another
-    offset, never another treatment."""
+    candidate at it keeps its treatment -- never another offset, never another treatment -- and a residual
+    ERROR refuses the subject (`_build_entry`, plan_execute.md S7.4.1 (C))."""
     # The CS is the lead's COMPANION (common.imitative_parts.companion, nvoice_parts.md S10.6 item 122):
     # the foundation beside the formation's first part, the first part beside every other lead -- an
     # interior lead (a development entry can lead from the middle) included, so the CS never collides
@@ -504,6 +514,7 @@ def _best_candidate_for_treatment(
     pairs: PairScope = formation_scope(scoring.formation)
     baseline: Counter = _context_baseline(
         context=context, pair=pair, voice_ranges=voice_ranges, pairs=pairs,
+        entry_onset=(bar - 1) * bl + start_offset,
     )
     return _search_anchor_grid(
         bar=bar,

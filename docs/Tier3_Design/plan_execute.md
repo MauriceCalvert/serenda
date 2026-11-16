@@ -615,6 +615,126 @@ runs, one per tier), `weave_dwell_pair_test` (unclear, the pair holds the expose
 In section 4.3's order: imitative entries and register; episodes and spun lines; canon; subject drafts and the small
 give-ways. Each phase: re-run its inventory sweep, measure with asserts, plan, delete, screen 24 seeds at once.
 
+### 7.4.1 Phase 3, first cut (2026-11-16, `s/duetto-device`): the block path's entry/episode seams
+
+**Status: BUILT 2026-11-16 on the operator's word ("Build it"), uncommitted on `s/duetto-device`.** As built, see
+*Built* at the end of this section for where it differs from the design.
+
+**The case.** The published duetto `publish\004_Duetto_A_Major_Harpsichord` (A, seed 12241, grail, harpsichord) no
+longer republishes. Library re-sweep `4776321d5` deleted its subject `prize_C_17_74`. The seed now draws
+`prize_C_47_2299`, and the piece has two checker ERRORs, both `unresolved_struck_second`:
+
+1. **Bar 24 beat 2.25, B3/A3.** Both notes belong to the bar-23 mirror stretto (delay 7/16, leader voice 1). By note
+   count (11 + 15, as traced), the B3 is the follower's last subject note, which then rests. The A3 is the leader's
+   carried tail, rounded up to the beat (`entry_handoff`, #0500). The A3 runs to 24:3.00, where the link episode
+   (bars 24-26) opens on A3 again, a repeat. So the clash is settled by the EPISODE's first attack, which the entry
+   grid never sees.
+2. **Bar 35 beat 4.5, E4/D4.** The link episode (bars 33-35) ends on that 2nd. The bar-36 statement opens with E4
+   (a repeat) and A3 (a leap). The entry-seam law (`counterpoint.entry_seam_law`, fingerprints W1 S4.7c) admits each
+   voice's move on its own, a repeat into a moving opening and a consonant fourth. But it has no clause for the
+   PAIR's struck 2nd, so the episode handed it over.
+
+**Root (one cause, both faults).** A seam between an entry and an episode is owned by neither side for the one
+pair rule that spans it. The entry grid (`entry_planner_build._search_anchor_grid`) judges a candidate against
+`_adjacent_context_notes`: the cadence and the planned entry either side. Episodes are planned after entries, so it
+reads a clash at its own last notes as unresolved (`_steps_on`: no successor), whatever the episode will do. The
+episode reads both neighbours (`driver_pipeline.episode_seam_inputs`). But its end-side law is per-voice plus
+parallels, and its start side (`render_repetition_boundary`, rep 0) reads only the `prev_seam` vertical's
+parallels. Neither reads the struck-second rule, which is an ERROR kind. So hard (2026-10-07 rule 2), never ranked.
+
+This is NOT the earlier hypothesis that the bar-23 device had no clean seat in its key: the grid's one residual
+ERROR there is the seam's. Whether the grid has a seat free of every DECIDED error is read by the build below, not
+assumed.
+
+**Design (four parts, one authority: the checker's `struck_second` and `steps_on_any`, L017).**
+- **(A) The entry grid reads its episode-facing end as UNDECIDED.** Where the span after the entry is an episode, a
+  clash on the entry's last notes is excluded from the candidate's errors, as `unresolved_struck_second`'s own
+  `decided_from` does for a search frontier. The **plausibility fact** that admits it: at least one voice of the
+  clash sounds up to the seam (its note is contiguous to the episode's onset), and a step from that pitch lies inside
+  the episode's planned band for that voice (`EpisodeSpec` band). Where neither holds, the clash is decided now and
+  counts. A clash undecided here becomes the episode's obligation, (D).
+- **(B) The end-side law gains its pair clause, HARD.** At a repetition abutting the next stamp
+  (`render_entry_seam.entry_seam_rule`): if the closing vertical strikes a literal 2nd (both voices attack it
+  together), at least one voice must step on into its opening. The clause REFUSES a candidate. It is not ranked like
+  the per-voice clauses: it is an ERROR kind. This applies to the certified carriers (`render_certified_seams`) and
+  the joint solve's termination (`entry_seam_boundary`) alike.
+- **(D) The start side gains the same clause, HARD.** A new seam input, `prev_clash`, is the preceding stamp's
+  closing struck 2nd that is still undecided, and which of its voices sound up to the episode's onset. It is computed
+  in `episode_seam_inputs`, its one home, and recorded in `EpisodeSeams` so the emitter's tripwire re-reads it.
+  At rep 0 (`render_repetition_boundary`), the episode's first attack in a sounding voice must step from its pitch.
+  An episode that has no such option ASSERTS with the seam's coordinates. That is a hole in (A)'s plausibility fact,
+  and it is fixed there.
+- **(C) A residual DECIDED error refuses the SUBJECT, never the piece.** The grid stops keeping a least-faulty seat
+  that carries an ERROR. It records the entry's decided errors on its `EntrySpec` (a plan fact). A block-path
+  `certify` returns the first entry carrying one, and the block path walks subjects through the existing
+  `driver_weave.plannable` (draw offsets, `_CERTIFIED_WALK_CAP`, `.brief` records the subject played, D003). This is
+  the operator's "if a subject is implausible, try another" on the block path. A brief that PINS `drawn_subject` is
+  refused with the entry's coordinates rather than walked: the pin is an instruction. (D) is the fact (A) promises.
+  (C) is what catches a seat that has a real error after (A).
+
+**What it does NOT address.**
+- The grid is still a search: it renders and checks 36 cells per entry. Replacing it with computed seat facts is the
+  rest of phase 3 (S4.3 item 3).
+- Clashes struck INSIDE an episode, and seams between an entry and a cadence. Both are already read in one context
+  by the grid and the cadence stamp.
+- Republish not pinning `drawn_subject` (`tools/publish_folder._PASSED_KEYS`), so 005, 006, 010, 012, 013 and 014 may
+  have republished as different pieces. That was reported to the operator 2026-11-16 and is not acted on here.
+- The woven path, which has its own certificate (S7.3.2).
+
+**Prediction.**
+- (B) and (D) refuse only candidates that would sound this ERROR. So they move no note of a piece that is
+  error-clean today, at either seam.
+- (A) can re-rank an entry whose chosen seat carried exactly one frontier "error". Such a piece moves at that entry
+  only, and its next episode then settles the clash.
+- (C) changes the subject only where today's piece carries an entry ERROR, a piece E010 already refuses.
+- 004 (seed 12241) keeps `prize_C_47_2299` and composes with 0 ERRORs:
+  - Bar 24: the episode's first voice-1 note steps from A3 (G#3 or B3). The bar-23 stretto may reseat.
+  - Bar 35: the episode's last vertical changes.
+  - No new ERROR kind anywhere.
+- Hard stops: a follow-on fault; a (D) assert on a duetto or invention seed of the screen; (C) walking past a
+  handful of subjects on any seed.
+
+**Acceptance.** Targeted tests, each with REJECT fixtures:
+- (A): a frontier clash with a contiguous voice is undecided; one with neither voice contiguous is decided.
+- (B): the bar-35 shape is refused.
+- (D): the bar-24 shape forces a step.
+- (C): a seat with a decided error refuses the subject; a pinned subject is refused, not walked.
+
+Then:
+- One confirming compose of 004's brief.
+- A screen of four (E012): 004 plus one major and two minor duetto/invention seeds, one compose at a time, each
+  under `timeout 180`.
+- Bob on 004.
+- 004 republished from the main checkout into index 4, the old bundle kept aside.
+
+**Built (2026-11-16).** Where the build differs from the design above:
+- **(A)'s plausibility fact is contiguity alone.** The episode's band is planned after the entries, so the grid
+  cannot read it. A clash is open where one of its notes is its voice's last and ends exactly at the frontier
+  (`unresolved_struck_second`'s new *open_at*). The grid reads it at its end (the candidate's last offset), and its
+  baseline at its onset (a clash the context leaves open there is the candidate's, so it is not excused). This also
+  hands an entry-to-entry seam to the later entry's grid, which sees the earlier one as context.
+- **(B) and (D) are one module** (`episode/render_seam_clash.py`), read by the checker's own predicate on real notes:
+  the candidate, plus the episode's sounding neighbours within a bar either side (a new seam input, `neighbours`,
+  recorded in `EpisodeSeams` for the emitter's tripwire), with *decided_from* at the seam. The certified carriers
+  refuse a clashing candidate (`priced_faults`). The joint solve's win is not seated clean (`_clean_joint`) and is
+  ranked, where the ERROR refuses it. `planner.episode_cascades` asserts the finalised episode clean
+  (`_assert_seams_treated`), so a path that misses it (the free tail, a prep rep) names itself. No `prev_clash`
+  field was needed.
+- **(C) walks on ANY planner refusal** of an imitative, unpinned piece (`driver_weave.walks_subjects`, `plannable`
+  without a certificate, `_PLAN_WALK_CAP` = 8 subjects, then `block_refusal`). The grid's refusal is an assert in
+  `_build_entry`, so it is one of these refusals.
+
+**Measured.**
+- 004's brief, seed 12241, one compose in 12 s: `prize_C_47_2299` kept (draw offset 0), **0 ERRORs** (was 2), 22
+  warnings (was 25). Only faults were removed: both ERRORs, their two `exposed_second`s, and a bar-36
+  `metric_parallels`. 51 of 863 notes moved, all inside the two episodes (bars 24-25, 35). The bar-23 stretto did
+  not reseat. Bar 24's episode now opens B3 over the held A3. Bar 35's lower voice now closes B2-A2-G#2-B2 into the
+  entry's A3. As predicted.
+- Screen: invention C/1002, duetto Dm/1001 and invention Gm/1005, one compose at a time, each under `timeout 180`.
+  All 0 ERRORs, and byte-identical before (master `f199795ca`, the main checkout) and after: as predicted, no
+  error-clean piece moved. Neither (C)'s walk nor (A)'s re-ranking fired on these seeds; (C) is covered by
+  `tests/seam_clash_test.py` and the woven walk it reuses.
+
 ### 7.5 Rules for whoever resumes
 
 - The contract (section 2) is the operator's ruling, not a preference: no retry, redraw, give-way, substitute, widen

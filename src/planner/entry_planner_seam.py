@@ -57,6 +57,18 @@ def _adjacent_context_notes(
     return notes
 
 
+def decided_faults(*, faults: list, notes: list[Note], open_at: tuple[Fraction, ...]) -> list:
+    """*faults* (check_piece's, over *notes*) without the struck 2nds still OPEN where unwritten material begins
+    (*open_at*; plan_execute.md S7.4.1 (A)): a clash on a span's last notes whose voice sounds up to an episode the
+    planner has not yet written is that episode's to settle (`episode.render_seam_clash`), never a fault of the span.
+    The test is the checker's own (`unresolved_struck_second`'s *open_at*, L017), so a clash only a resting voice could
+    treat is decided now and stays."""
+    from checker.piece_checker_struck_second import KIND, unresolved_struck_second
+
+    decided: set[tuple] = {(f.onset, f.voices) for f in unresolved_struck_second(notes=notes, open_at=open_at)}
+    return [f for f in faults if f.kind != KIND or (f.onset, f.voices) in decided]
+
+
 def _new_faults(
     faults: list,
     baseline: Counter,

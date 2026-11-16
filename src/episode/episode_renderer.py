@@ -95,6 +95,7 @@ def _build_episode_context(
     arrival: dict[int, int],
     departure: dict[int, int],
     entry_seam: dict[int, StampOpening],
+    neighbours: tuple[Note, ...],
     solver: CounterpointSolver,
 ) -> _EpisodeContext:
     """The episode-invariant context every repetition and the free tail read (M002): the
@@ -122,7 +123,7 @@ def _build_episode_context(
     return _EpisodeContext(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre,
         harmonic_grid=harmonic_grid, prev_seam=prev_seam, next_seam=next_seam,
-        arrival=arrival, departure=departure, entry_seam=entry_seam,
+        arrival=arrival, departure=departure, entry_seam=entry_seam, neighbours=neighbours,
         key=key, root_pc=root_pc, mode=mode, scale=scale,
         transforms=load_transforms(), cadence_onset=config.cadence_onset,
         statement_span=_statement_span(skeleton=spec.skeleton, metre=metre),
@@ -145,6 +146,7 @@ def cascade_episode(
     arrival: dict[int, int] | None = None,
     departure: dict[int, int] | None = None,
     entry_seam: dict[int, StampOpening] | None = None,
+    neighbours: tuple[Note, ...] = (),
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
 ) -> EpisodeCascade:
@@ -171,6 +173,11 @@ def cascade_episode(
     into when that repetition abuts the stamp (`counterpoint.entry_seam_law`). Empty when no stamp
     abuts the episode (the bare test call): the law then has nothing to judge.
 
+    neighbours (plan_execute.md S7.4.1 (B)/(D)): the sounding notes within a bar either side
+    (`driver_pipeline.seam_neighbours`). The first repetition must settle a struck 2nd the stamp
+    before leaves open, and a repetition abutting the next stamp must not strike one its opening
+    leaves untreated (`episode.render_seam_clash`). Empty (the bare test call): nothing to judge.
+
     arrival / departure (bar23_register, voice-indexed MIDI): each voice's own
     last pitch before the episode and first pitch in the next stamp -- the
     endpoints the chord-outlining carrier's register band travels between
@@ -188,6 +195,7 @@ def cascade_episode(
         arrival=arrival if arrival is not None else {},
         departure=departure if departure is not None else {},
         entry_seam=entry_seam if entry_seam is not None else {},
+        neighbours=neighbours,
         solver=solver,
     )
     cumulative_offset: Fraction = Fraction(0)
@@ -288,6 +296,7 @@ def render_episode(
     arrival: dict[int, int] | None = None,
     departure: dict[int, int] | None = None,
     entry_seam: dict[int, StampOpening] | None = None,
+    neighbours: tuple[Note, ...] = (),
     solver: CounterpointSolver = DEFAULT_COUNTERPOINT_SOLVER,
     tracer: Tracer = NULL_TRACER,
     tail_span_out: list[tuple[Fraction, Fraction]] | None = None,
@@ -300,7 +309,7 @@ def render_episode(
     cascade: EpisodeCascade = cascade_episode(
         spec=spec, scoring=scoring, bar_length=bar_length, metre=metre, harmonic_grid=harmonic_grid,
         prev_seam=prev_seam, next_seam=next_seam, arrival=arrival, departure=departure,
-        entry_seam=entry_seam, solver=solver, tracer=tracer,
+        entry_seam=entry_seam, neighbours=neighbours, solver=solver, tracer=tracer,
     )
     if tail_span_out is not None and cascade.tail_span is not None:
         tail_span_out.append(cascade.tail_span)

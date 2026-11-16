@@ -94,7 +94,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_route import shorter_route
-from driver_weave import Replan, form_refusal, plannable, sounded_strettos, weave_body
+from driver_weave import Replan, block_refusal, form_refusal, plannable, sounded_strettos, walks_subjects, weave_body
 from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
@@ -383,6 +383,14 @@ def compose(
                            mid_writer=mid_writer, humaniser=humaniser, notation=notation, annotate=annotate,
                            write_sidecar=write_sidecar, pdf=pdf, model=model)
         pair, plan, _offset = found
+    elif walks_subjects(brief=brief, pair=pair):
+        # The block path's plan walk (plan_execute.md S7.4.1 (C)): a subject the planner refuses -- an entry no seat of
+        # the grid carries free of checker ERRORs, an episode seam left untreated -- is refused, and the next pool
+        # subject is drawn and planned (`plannable` without a certificate: the planner's own refusal is the fact).
+        assert pair is not None  # walks_subjects guarantees it; for the type checker
+        walked = plannable(brief=brief, pair=pair, replan=replan, model=model, tracer=tracer)
+        assert walked is not None, block_refusal(brief)
+        pair, plan, _offset = walked
     else:
         plan = replan(pair=pair, tracer=tracer)
 

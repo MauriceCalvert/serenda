@@ -31,7 +31,7 @@ def _ctx(*, raised: frozenset[int]) -> _EpisodeContext:
     spec = a_episode_spec(from_key="C", to_key="C", lead_voice=0, follower_voice=1,
                           register={0: (62, 89), 1: (41, 60)}, opening_octave={0: 5, 1: 3})
     return _build_episode_context(spec=spec, scoring=a_keyboard_scoring(), bar_length=Fraction(1), metre=_METRE,
-                                  harmonic_grid=grid, prev_seam=None, next_seam=None, arrival={}, departure={}, entry_seam={},
+                                  harmonic_grid=grid, prev_seam=None, next_seam=None, arrival={}, departure={}, entry_seam={}, neighbours=(),
                                   solver=DEFAULT_COUNTERPOINT_SOLVER)
 
 

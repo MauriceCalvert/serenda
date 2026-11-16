@@ -43,7 +43,7 @@ def _ctx(*, scoring: Scoring, lead: int, follower: int) -> _EpisodeContext:
                           opening_octave={v: 5 - v for v in scoring.assignments})
     return _build_episode_context(spec=spec, scoring=scoring, bar_length=Fraction(1), metre=_METRE,
                                   harmonic_grid=a_grid(), prev_seam=None, next_seam=None, arrival={},
-                                  departure={}, entry_seam={}, solver=DEFAULT_COUNTERPOINT_SOLVER)
+                                  departure={}, entry_seam={}, neighbours=(), solver=DEFAULT_COUNTERPOINT_SOLVER)
 
 
 # --- EpisodeSpec.pair_other -------------------------------------------------------------------------------------------

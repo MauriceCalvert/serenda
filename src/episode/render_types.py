@@ -15,6 +15,7 @@ from common.constants_formation import SIDE_ABOVE
 from common.domain import (
     EpisodeSpec,
     HarmonicGrid,
+    Note,
     Scoring,
 )
 from common.domain_formation import Formation
@@ -86,6 +87,9 @@ class _EpisodeContext:
     # arrival side of the entry-seam law (`counterpoint.entry_seam_law`, fingerprints W1 S4.7c);
     # empty when no stamp abuts the episode.
     entry_seam: dict[int, StampOpening]
+    # The sounding notes within a bar either side of the episode (`driver_pipeline.seam_neighbours`): what its two
+    # seams' struck 2nds are judged with (`episode.render_seam_clash`, plan_execute.md S7.4.1 (B)/(D)).
+    neighbours: tuple[Note, ...]
     key: str
     root_pc: int
     mode: str

@@ -18,7 +18,7 @@ from planner import episode_cascades as ec
 from planner import episode_lines as el
 from tracer_buffer import TraceRecording
 
-_SEAMS = EpisodeSeams(prev_seam=None, next_seam=None, arrival=(), departure=(), entry_seam=())
+_SEAMS = EpisodeSeams(prev_seam=None, next_seam=None, arrival=(), departure=(), entry_seam=(), neighbours=())
 _W = Fraction(1)
 
 
@@ -200,7 +200,8 @@ def check_a_refusal_replays_today_s_trace_and_propagates_unchanged(monkeypatch: 
     monkeypatch.setattr(ec, "planned_stamp_pitches", lambda **_kw: ())
     monkeypatch.setattr(ec, "plan_spans", lambda **_kw: [])
     monkeypatch.setattr(ec, "episode_seam_inputs", lambda **_kw: SimpleNamespace(
-        prev_seam=None, next_seam=None, arrival={}, departure={}, entry_seam={}, record=lambda: _SEAMS))
+        prev_seam=None, next_seam=None, arrival={}, departure={}, entry_seam={}, neighbours=(),
+        onset=Fraction(0), end=Fraction(1), record=lambda: _SEAMS))
     monkeypatch.setattr(ec, "cascade_episode", cascade)
     monkeypatch.setattr(ec, "finalise_episode", lambda **_kw: [])
     tracer = _Tracer()

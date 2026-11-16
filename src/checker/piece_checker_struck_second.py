@@ -38,11 +38,18 @@ def unresolved_struck_second(
     notes: list[Note],
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...] = (),
     decided_from: Fraction | None = None,
+    open_at: tuple[Fraction, ...] = (),
 ) -> list[PieceFault]:
     """Every literal 2nd two voices strike together with neither resolving it by step (module docstring). With
     *decided_from* (a generator's search over lines still being written, `realizer.support_cost`), only the clashes
     DECIDED by the notes given: both voices' next notes present, the later of them at or after *decided_from* -- a note
-    at the lines' frontier is undecided, never read as unresolved."""
+    at the lines' frontier is undecided, never read as unresolved.
+
+    *open_at* (a planner judging one span before its neighbour is written, `planner.entry_planner_build`): the onsets
+    where unwritten material begins. A clash is OPEN, and not reported, where one of its notes is its voice's last in
+    the notes given and ends exactly at one of them: that voice's next attack is the neighbour's, contiguous, and may
+    yet step on. A voice that rests before the frontier cannot (a step must be contiguous, `_steps_on`), so a clash
+    only such voices could treat is decided now."""
     by_voice: dict[int, list[Note]] = _split_by_voice(notes)
     members: Members = voice_members(notes=notes)
     voices: list[int] = sorted(by_voice)
@@ -50,8 +57,16 @@ def unresolved_struck_second(
     for i, va in enumerate(voices):
         for vb in voices[i + 1:]:
             faults.extend(_pair_faults(va=va, vb=vb, a=by_voice[va], b=by_voice[vb], members=members,
-                                       retrieved_spans=retrieved_spans, decided_from=decided_from))
+                                       retrieved_spans=retrieved_spans, decided_from=decided_from,
+                                       open_at=open_at))
     return faults
+
+
+def _open(*, line: list[Note], idx: int, open_at: tuple[Fraction, ...]) -> bool:
+    """The note at *idx* is its voice's last in the notes given and ends where unwritten material begins
+    (`unresolved_struck_second`'s *open_at*): the neighbour's first attack may still step on from it."""
+    note: Note = line[idx]
+    return idx + 1 >= len(line) and any(note.onset + note.duration == at for at in open_at)
 
 
 def _undecided(*, a: list[Note], ia: int, b: list[Note], ib: int, decided_from: Fraction | None) -> bool:
@@ -66,6 +81,7 @@ def _undecided(*, a: list[Note], ia: int, b: list[Note], ib: int, decided_from: 
 def _pair_faults(
     *, va: int, vb: int, a: list[Note], b: list[Note], members: Members,
     retrieved_spans: tuple[tuple[Fraction, Fraction], ...], decided_from: Fraction | None,
+    open_at: tuple[Fraction, ...],
 ) -> list[PieceFault]:
     """The pair's faults: at each onset both parts attack, the first pitch pair (one sounding pitch of each part,
     `piece_checker_sonority.sounding`) a literal 2nd apart that neither part steps on from."""
@@ -82,6 +98,8 @@ def _pair_faults(
              and not _steps_on(line=a, idx=ia, pitch=pa, members=members)
              and not _steps_on(line=b, idx=ib, pitch=pb, members=members)), None)
         if clash is None or _undecided(a=a, ia=ia, b=b, ib=ib, decided_from=decided_from):
+            continue
+        if _open(line=a, idx=ia, open_at=open_at) or _open(line=b, idx=ib, open_at=open_at):
             continue
         faults.append(PieceFault(
             kind=KIND, onset=t, voices=(va, vb),

@@ -22,6 +22,7 @@ from episode.render_certified_chord import unstated_slots
 from episode.render_certified_context import added_part_faults, crossing_faults, unison_faults
 from episode.render_certified_seams import ENTRY_SEAM_KIND, seam_faults
 from episode.render_refusal import CarrierDecline
+from episode.render_seam_clash import SEAM_CLASH_KIND, rep_seam_clash
 from episode.render_repetition_frame import _RepFrame, _RepSlice
 from episode.render_solve import fewest_priced
 from episode.render_types import RepetitionResult, _EpisodeContext, _RepetitionOutput
@@ -100,5 +101,7 @@ def priced_faults(
     kinds: tuple[str, ...] = tuple(
         seam_faults(result=result, ctx=ctx, frame=frame, sl=sl, prev_close=prev_close)
         + [CHORD_KIND] * (unstated_slots(result=result, ctx=ctx, frame=frame, prior_notes=prior_notes) if chords else 0)
-        + [f.kind for f in texture])
+        + [f.kind for f in texture]
+        # A struck 2nd across the episode's seam left untreated (plan_execute.md S7.4.1 (B)/(D)): an ERROR kind.
+        + ([SEAM_CLASH_KIND] if rep_seam_clash(result=result, frame=frame, ctx=ctx) else []))
     return None if any(is_hard_kind(kind) for kind in kinds) else kinds

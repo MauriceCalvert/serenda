@@ -23,7 +23,8 @@ from fractions import Fraction
 from common.domain import EpisodeSpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from common.domain_episode_line import EpisodeSeams
 from composition_model.base import CompositionModel
-from driver_pipeline import episode_seam_inputs, stamp_notes
+from driver_pipeline import SeamInputs, episode_seam_inputs, stamp_notes
+from episode.render_seam_clash import seam_clashes
 from driver_spans import plan_spans, planned_stamp_pitches
 from episode.episode_renderer import cascade_episode, finalise_episode
 from episode.render_types import EpisodeCascade
@@ -55,6 +56,19 @@ def _replay(*, stamps: TraceRecording, done: list[EpisodeG], refusing: TraceReco
         refusing.replay(onto)
 
 
+def _assert_seams_treated(*, ep: EpisodeSpec, inputs: SeamInputs, notes: list[Note]) -> None:
+    """The episode's finalised *notes* leave no struck 2nd across either seam untreated (plan_execute.md S7.4.1 (B)/(D),
+    `episode.render_seam_clash`): every path that seats a repetition refuses one, so a clash here is a path that does
+    not -- a bug at that path (S2), named with its coordinates. On the block path the planner's refusal draws the next
+    subject (`driver_weave.plannable`)."""
+    clashes = seam_clashes(notes=notes, neighbours=inputs.neighbours, onset=inputs.onset, end=inputs.end,
+                           starts=True, ends=True)
+    assert not clashes, (
+        f"episode at bar {ep.start_bar} ({ep.from_key}): a struck 2nd across its seam is left untreated "
+        f"{[(str(f.onset), f.detail) for f in clashes]} -- the repetition or free tail that seated it reads no seam "
+        f"clash (episode.render_seam_clash, plan_execute.md S7.4.1)")
+
+
 def episode_cascades(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief, pair: GeneratedSubjectPair | None,
                      model: CompositionModel, tracer: Tracer) -> tuple[EpisodeG, ...]:
     """Every episode of a block-path *plan*, realised over the stamps and the earlier episodes, in time order."""
@@ -74,8 +88,10 @@ def episode_cascades(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief
             cascade: EpisodeCascade = cascade_episode(
                 spec=ep, scoring=scoring, bar_length=bl, metre=brief.metre, harmonic_grid=plan.harmonic_grid,
                 prev_seam=inputs.prev_seam, next_seam=inputs.next_seam, arrival=inputs.arrival,
-                departure=inputs.departure, entry_seam=inputs.entry_seam, tracer=refusing)
+                departure=inputs.departure, entry_seam=inputs.entry_seam, neighbours=inputs.neighbours,
+                tracer=refusing)
             notes: list[Note] = finalise_episode(cascade=cascade)
+            _assert_seams_treated(ep=ep, inputs=inputs, notes=notes)
             ordered: tuple[Note, ...] = tuple(sorted(notes, key=lambda n: (n.onset, n.voice)))
             done.append(EpisodeG(spec=ep, cascade=cascade, notes=ordered, seams=inputs.record(), recording=refusing))
             refusing = None

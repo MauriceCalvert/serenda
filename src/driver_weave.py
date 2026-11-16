@@ -92,6 +92,22 @@ def form_refusal(brief: ResolvedBrief) -> str:
         f"refusal: the areas and the rejected conditions) are logged above by driver_weave_attempt; choose another seed")
 
 
+def walks_subjects(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None) -> bool:
+    """Whether a BLOCK-path piece walks the pool on a planner refusal (plan_execute.md S7.4.1 (C); the operator's
+    "if a subject is implausible, try another", 2026-10-10): an imitative piece whose subject the pool DREW. A pinned
+    `subject_stem` names one exact row and is refused, never walked (a pin is an instruction); a Form that draws no
+    subject, or draws it some other way, plans its one pair as before."""
+    return brief.composition_model == "imitative" and pair is not None and not brief.subject_stem
+
+
+def block_refusal(brief: ResolvedBrief) -> str:
+    """The refusal of a block-path seed whose first `_PLAN_WALK_CAP` pool subjects the planner all refuses."""
+    return (
+        f"plan walk: the planner refuses the first {_PLAN_WALK_CAP} subjects for seed {brief.seed} ({brief.genre}, "
+        f"{brief.home_key}) -- each refusal (an entry no grid seat carries free of checker ERRORs, an episode seam left "
+        f"untreated, plan_execute.md S7.4.1) is logged above by driver_weave_attempt; choose another seed")
+
+
 def first_plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Replan, model: CompositionModel,
                     tracer: Tracer) -> tuple[GeneratedSubjectPair, FormalPlan, int]:
     """`plannable`, refused when the form cannot be planned on the brief's own route (the census tools ask that)."""

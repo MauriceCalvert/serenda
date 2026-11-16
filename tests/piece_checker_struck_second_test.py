@@ -63,3 +63,25 @@ def check_a_third_is_not_a_second() -> None:
 
 def check_inside_a_retrieved_cadence_it_is_bach_s_own() -> None:
     assert unresolved_struck_second(_clash(next_top=76, next_low=65), retrieved_spans=((Fraction(0), Q),)) == []
+
+
+def check_a_clash_held_up_to_unwritten_material_is_open() -> None:
+    """`open_at` (plan_execute.md S7.4.1 (A), duetto A/12241 bar 24): the lower voice HOLDS its A to the frontier
+    where an unwritten episode begins, so the episode's first attack may still step on -- open, not reported."""
+    notes = [_n(71, Fraction(0), Q, 0), _n(69, Fraction(0), Q * 2, 1)]       # B over A; the top rests after a crotchet
+    assert unresolved_struck_second(notes, open_at=(Q * 2,)) == []
+    assert len(unresolved_struck_second(notes)) == 1                         # the whole piece: an end is unresolved
+
+
+def check_a_clash_only_a_resting_voice_could_treat_is_decided() -> None:
+    """MUST REJECT: both voices stop BEFORE the frontier -- neither can be contiguous with what follows, so no later
+    span can treat the clash, and `open_at` reports it."""
+    notes = [_n(71, Fraction(0), Q, 0), _n(69, Fraction(0), Q, 1)]
+    assert [f.kind for f in unresolved_struck_second(notes, open_at=(Q * 2,))] == [KIND]
+
+
+def check_a_held_voice_that_moves_on_by_leap_is_decided() -> None:
+    """MUST REJECT: the held voice has its successor inside the notes given (a leap), so the frontier does not open
+    it: the clash is decided now."""
+    notes = [_n(71, Fraction(0), Q, 0), _n(69, Fraction(0), Q, 1), _n(64, Q, Q, 1)]
+    assert [f.kind for f in unresolved_struck_second(notes, open_at=(Q * 2,))] == [KIND]

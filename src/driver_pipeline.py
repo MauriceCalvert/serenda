@@ -53,6 +53,7 @@ from driver_spans import (
     planned_stamp_pitches,
     stamp_openings,
 )
+from episode.render_seam_clash import seam_neighbours
 from driver_reprise import _faults_to_trace
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -102,9 +103,10 @@ def _draw_pair(
     """Draw *brief*'s subject pair and NAME it in the trace (D003): the committed library row
     the piece plays, or that it was composed on demand (subject_provenance.describe_subject). A
     Form that states no subject returns None and has nothing to name. A non-zero
-    ``brief.draw_offset`` is a woven piece's plan walk ranking on through the pool
-    (``driver_weave.plannable``) and the line says so, so the LAST ``L1 Subject`` line
-    names the subject that played."""
+    ``brief.draw_offset`` is the plan walk ranking on through the pool (``driver_weave.plannable``: a
+    woven piece's, or a block-path imitative piece's, plan_execute.md S7.4.1 (C)) and the line says so,
+    so the LAST ``L1 Subject`` line names the subject that played. The label keeps its historical
+    wording on both paths: ``tools/note_plan.py`` parses it."""
     pair: GeneratedSubjectPair | None = model.generate_pair(brief=brief, tracer=tracer)
     if pair is None:
         return None
@@ -169,13 +171,15 @@ class SeamInputs:
     arrival: dict[int, int]
     departure: dict[int, int]
     entry_seam: dict[int, StampOpening]
+    neighbours: tuple[Note, ...]
 
     def record(self) -> EpisodeSeams:
         return EpisodeSeams(
             prev_seam=None if self.prev_seam is None else tuple(self.prev_seam.items()),
             next_seam=None if self.next_seam is None else tuple(self.next_seam.items()),
             arrival=tuple(self.arrival.items()), departure=tuple(self.departure.items()),
-            entry_seam=tuple((v, o.first, o.second, o.key) for v, o in self.entry_seam.items()))
+            entry_seam=tuple((v, o.first, o.second, o.key) for v, o in self.entry_seam.items()),
+            neighbours=self.neighbours)
 
 
 def episode_seam_inputs(
@@ -206,6 +210,7 @@ def episode_seam_inputs(
         departure=(planned_pitches_within(stamped, next_stamp.start, next_stamp.end)
                    if next_stamp is not None else {}),
         entry_seam=(stamp_openings(notes, next_stamp.start, next_stamp.end) if next_stamp is not None else {}),
+        neighbours=seam_neighbours(notes=notes, onset=ep_start, end=ep_end, bar_length=bar_length),
     )
 
 

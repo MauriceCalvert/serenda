@@ -25,6 +25,7 @@ from episode.render_certified_exchange import _certified_exchange_output
 from episode.render_certified_rank import CascadeMiss, Priced, better, priced_faults
 from episode.render_entry_seam import entry_seam_boundary
 from episode.render_refusal import EXCHANGE_DECLINED, CarrierDecline, reject_infeasible_rep
+from episode.render_seam_clash import rep_seam_clash
 from episode.render_repetition_boundary import (  # noqa: F401
     _cross_rep_boundary,
 )
@@ -35,6 +36,7 @@ from episode.render_repetition_frame import (  # noqa: F401
     _build_rep_slice,
 )
 from episode.render_repetition_solve import (  # noqa: F401
+    _LoopWin,
     _run_transform_loop,
 )
 from episode.render_repetition_store import (  # noqa: F401
@@ -140,11 +142,8 @@ def _render_repetition(
         ctx=ctx, r=r, frame=frame, sl=sl, boundary=boundary,
         figure_history=figure_history, tracer=tracer, declines=carried.declines,
     )
-    if win is not None and win.leader_result.priced == 0:
-        return _realised(
-            _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win),
-            tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}",
-        )
+    if win is not None and (clean := _clean_joint(ctx=ctx, frame=frame, sl=sl, win=win)) is not None:
+        return _realised(clean, tracer=tracer, ctx=ctx, frame=frame, r=r, path=f"transform {win.transform_name}")
     # Out of budget (operator ruling 2026-10-07): no path seated clean, so the best-ranked result seats --
     # the certified carriers' fewest-warning candidate or the joint solve's priced win, by the same count
     # (`render_certified_rank.priced_faults`), the certified one on a tie -- and only when there is none
@@ -158,6 +157,18 @@ def _render_repetition(
             bar=int(frame.rep_onset / ctx.bar_length) + 1, r=r, metre=ctx.metre, declines=declines)
     return _realised(chosen.output, tracer=tracer, ctx=ctx, frame=frame, r=r,
                      path=f"{chosen.path}, best-ranked: {', '.join(chosen.faults) or 'no fault'} priced")
+
+
+def _clean_joint(
+    *, ctx: _EpisodeContext, frame: _RepFrame, sl: _RepSlice, win: _LoopWin,
+) -> _RepetitionOutput | None:
+    """The joint solve's win as it seats CLEAN: no priced fault, and no struck 2nd across the episode's seam left
+    untreated (`render_seam_clash`, plan_execute.md S7.4.1 (B)/(D)) -- else None, and it is ranked with the certified
+    candidates (`_priced_joint`), where the clash, an ERROR kind, refuses it."""
+    if win.leader_result.priced != 0:
+        return None
+    output: _RepetitionOutput = _finalise_repetition(ctx=ctx, frame=frame, sl=sl, win=win)
+    return None if rep_seam_clash(result=output.result, frame=frame, ctx=ctx) else output
 
 
 def _priced_joint(

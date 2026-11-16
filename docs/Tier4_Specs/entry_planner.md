@@ -8,10 +8,10 @@ treatments, register targets, explicit octaves.
 As-built deltas from the original draft (code wins):
 - **Realisation-aware treatment gate (v1.1 item 2, #0009):**
   `treatment_for` proposes from the table; `_build_entry` renders the
-  proposed treatment across the anchor-candidate grid and admits it
-  only if some candidate passes the piece checker, otherwise the
-  entry falls back to a statement (and finally to the least-faulty
-  statement candidate). The fallback is logged.
+  proposed treatment across the anchor-candidate grid and seats the
+  best candidate AS that treatment -- no fallback to another treatment
+  (ruling 2026-08-24). A best candidate that still carries a checker
+  ERROR refuses the subject (plan_execute.md S7.4.1 (C)).
 - **Seam context in the gate (v1.5 N6, #0008):** the gate renders the
   deterministic sections adjoining the entry window ahead — the
   cadence ending at the entry's start, the already-planned
@@ -246,8 +246,10 @@ ASSERTS that it is not on an arrival: W1's journey reservation makes the recap a
 subject after the tonic return, so no branch is needed.
 
 There is no fallback: `device_proposals` returns exactly the planned treatment (ruling
-2026-08-24), and an entry that renders no fault-free candidate surfaces its residual fault for
-E010. The ledger owes at most one OFFSET per entry, and `_build_entry(delay_candidates=[offset])`
+2026-08-24). An entry whose best candidate still carries a checker ERROR refuses the SUBJECT: the
+planner asserts and the block path's plan walk draws the next (`driver_weave.plannable`,
+plan_execute.md S7.4.1 (C)). A struck 2nd on the entry's last notes, a voice sounding up to an
+episode not yet planned, is OPEN and no fault of the seat: the episode settles it (S7.4.1 (A)). The ledger owes at most one OFFSET per entry, and `_build_entry(delay_candidates=[offset])`
 seeds the anchor grid with that offset alone -- the sweep certified this combination, and a
 cleaner-sounding neighbour would be a different one.
 
