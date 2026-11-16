@@ -654,6 +654,13 @@ and FLAC are re-humanised at the publish condition (0.4).
   to zero first; a diagnostic compose to `--out` still renders the faulty surface
   (D015). Warnings do not gate.
 - `publish/` is gitignored (generated, like `/output/`).
+- **The exhibition page** `publish/index.html`: `python tools/publish_html.py` rewrites it from
+  `tools/publish_page/template.html` (title, explanation, and the markers `<!-- PIECES -->` and `<!-- TUNES -->`),
+  one row per `NNN_` bundle: a video.js player on the `.flac`, the title, the `.pdf`, the MusicXML (one link per
+  movement of a work). Bundles whose brief names the genre `partite` (variations on a borrowed tune) go in the second
+  table; a folder without an index (`publish/_superseded/`) is skipped. Links are relative; the players need the page
+  SERVED (`python -m http.server` in `publish/`) or published, since a browser may refuse a `file://` audio source.
+  Re-run it after every publish.
 
 ---
 
