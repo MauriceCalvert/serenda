@@ -4,10 +4,14 @@
 name: piano
 label: piano          # the instrument line of the FORMATION line (nvoice_parts.md S8.3)
 
-# General MIDI program 6 (harpsichord): the program this instrument has always rendered with, written
-# verbatim when the harpsichord fallback was deleted (docs/Tier3_Design/nvoice_parts.md S9.3). DATA DEBT: its
-# true General MIDI program is a separate, declared render change.
-gm_program: 6
+# General MIDI program 0 (Acoustic Grand Piano, 0-based). A DECLARED RENDER CHANGE (2026-11-16): until then
+# this file carried program 6 (harpsichord), written verbatim when the harpsichord fallback was deleted
+# (docs/Tier3_Design/nvoice_parts.md S9.3), so a piano piece's .mid / .human.mid played as a harpsichord in
+# any General MIDI player. It moves the program_change byte of every piano-consort .mid and .human.mid and
+# nothing else: the notes, velocities and the REAPER FLAC are unchanged (the FLAC's timbre is the consort's
+# fx_source, src/publisher/fx_sources/piano.rpp, VCSL "Grand Piano, Steinway B", which REAPER never
+# reprograms).
+gm_program: 0
 
 actuators:
   - name: right_hand

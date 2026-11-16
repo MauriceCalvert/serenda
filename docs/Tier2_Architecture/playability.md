@@ -568,10 +568,13 @@ file through `load_instrument_data`, so the compose path validates it too.
   file stem, and a tessitura bound outside the range. The library is now
   answerable for its own shape. (`piano.yaml`'s former `name: keyboard` was
   fixed to `piano` at K1.)
-- **Twelve `gm_program`s are data debt.** The files that named no program
+- **Eleven `gm_program`s are data debt.** The twelve files that named no program
   were given `gm_program: 6` (the harpsichord) verbatim when the fallback was
   deleted, so no render changed; each file flags it. Their true General MIDI
-  programs are a separate, declared render change.
+  programs are a separate, declared render change. `piano` has had its change
+  (2026-11-16: program 0, Acoustic Grand Piano), which moves only the
+  program_change byte of a piano `.mid`/`.human.mid`: the REAPER FLAC's timbre is
+  the consort's fx_source (VCSL Steinway B) and never read the program.
 - **Transposition is modelled but unused.** `Instrument` carries
   `written_*` and `transposition`, but the loader hard-codes the
   non-transposing case (§6). Baroque transposing conventions (trumpet in

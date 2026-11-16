@@ -51,6 +51,9 @@ top level, each actuator, and each `reach` block, whose legal keys depend on its
   program_change value. There is no default: twelve files that had none were given `gm_program: 6`
   (the harpsichord's, the program they had always rendered with) verbatim when the fallback was
   deleted, each flagged there as DATA DEBT -- a true program is a separate, declared render change.
+  `piano` has had its change (2026-11-16: program 0, Acoustic Grand Piano; it moves only the
+  program_change byte of a piano `.mid`/`.human.mid`, never the REAPER FLAC, whose timbre is the
+  consort's fx_source); eleven remain flagged.
 - `actuators` -- **required.** A non-empty list; one entry per producer of sound (a keyboard
   hand, a wind player's breath, a bow). Duplicate actuator names throw.
 
