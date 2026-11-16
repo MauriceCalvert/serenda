@@ -653,7 +653,8 @@ and FLAC are re-humanised at the publish condition (0.4).
   bundle is written — a piece with errors is not fit for audition. Drive `error_count`
   to zero first; a diagnostic compose to `--out` still renders the faulty surface
   (D015). Warnings do not gate.
-- `publish/` is gitignored (generated, like `/output/`).
+- `publish/` is gitignored but for each bundle's `.brief` (operator 2026-11-16): the brief republishes the piece,
+  and every other file -- the audio, the score, `index.html` -- regenerates from it.
 - **The exhibition page** `publish/index.html`: `python tools/publish_html.py` rewrites it from
   `tools/publish_page/template.html` (title, explanation, and the markers `<!-- PIECES -->` and `<!-- TUNES -->`),
   one row per `NNN_` bundle: a video.js player on the `.flac`, the title, the `.pdf`, the MusicXML (one link per
