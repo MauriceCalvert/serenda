@@ -9,6 +9,7 @@ a malformed layout never reaches a file.
 import logging
 import shutil
 import subprocess
+from dataclasses import dataclass
 from datetime import date
 from fractions import Fraction
 from pathlib import Path
@@ -21,10 +22,11 @@ from common.constants import NOTATION_POLICY_SINGLE_STAFF
 from common.domain import FormalPlan, HarmonicGrid, Note, ResolvedBrief, Scoring
 from output.bar_geometry import BarGeometry
 from output.layout_check import check_layout
-from output.layout_types import LayoutConfig
+from output.layout_types import LayoutConfig, LayoutTag
 from output.lilypond_writer import write_lilypond
 from output.musicxml_writer import write_musicxml
 from output.score_source import build_score_source
+from output.score_types import NotatedNote, ScoreHeader
 from output.staff_home_planned import planned_homes
 from output.staff_layout import config_for, resolve_layout
 from scorer.evaluation_scorer import PieceScores
@@ -87,6 +89,45 @@ def _write_artefact_sheet(
     _LOG.info("artefact sheet: %s", out_stem.with_suffix(".artefacts"))
 
 
+@dataclass(frozen=True)
+class LaidScore:
+    """One composed score laid out for both backends: the notated stream, its header, the layout config, the
+    resolved tags and each voice's home staff (``resolve_layout``, run ONCE and gated by ``check_layout``)."""
+
+    stream: tuple[NotatedNote, ...]
+    header: ScoreHeader
+    config: LayoutConfig
+    tags: tuple[LayoutTag, ...]
+    homes: dict[int, int]
+
+
+def laid_score(*, notes: list[Note], grid: HarmonicGrid, brief: ResolvedBrief, scoring: Scoring, total_bars: int,
+               tempo_bpm: int, span_marks: tuple[int, ...], anacrusis: Fraction, composed_on: str,
+               composer: str | None, plan: FormalPlan | None) -> LaidScore:
+    """The score source and its ONE layout (module docstring), shared by ``engrave_score`` and a multi-movement
+    work's book (``output.engrave_book``)."""
+    stream, header = build_score_source(
+        notes=notes, grid=grid, brief=brief, scoring=scoring,
+        total_bars=total_bars, tempo_bpm=tempo_bpm,
+        span_marks=span_marks, anacrusis=anacrusis,
+        composed_on=composed_on, composer=composer,
+    )
+    config = config_for(scoring)
+    if brief.engrave_solo:
+        # A solo melodic instrument engraves on ONE staff regardless of the
+        # instrument set (the violin_duo shares one body, so config_for would
+        # otherwise brace it as a keyboard grand staff). NOTATION ONLY: the
+        # 2-voice stream and audio are untouched. LayoutConfig's non-policy
+        # fields keep config_for's defaults (config_for sets policy alone).
+        config = LayoutConfig(policy=NOTATION_POLICY_SINGLE_STAFF)
+    # The texture presets' voices take their home staff from the plan (S1.0 C20); every other genre's from
+    # its realised median, as before.
+    layout = resolve_layout(notes=stream, header=header, config=config,
+                            planned_homes=planned_homes(plan=plan, brief=brief, scoring=scoring, config=config))
+    check_layout(notes=stream, tags=layout.tags, header=header, config=config)
+    return LaidScore(stream=stream, header=header, config=config, tags=layout.tags, homes=layout.homes)
+
+
 def engrave_score(
     *,
     notes: list[Note],
@@ -126,26 +167,10 @@ def engrave_score(
     staves are planned (`staff_home_planned`, S1.0 C20). `lilypond_midi` adds a `\\midi` block to the
     `.ly` (the publisher's score video needs LilyPond's MIDI of the engraving; the PDF never does)."""
     when: str = composed_on if composed_on is not None else date.today().strftime("%y/%m/%d")
-    stream, header = build_score_source(
-        notes=notes, grid=grid, brief=brief, scoring=scoring,
-        total_bars=total_bars, tempo_bpm=tempo_bpm,
-        span_marks=span_marks, anacrusis=anacrusis,
-        composed_on=when, composer=composer,
-    )
-    config = config_for(scoring)
-    if brief.engrave_solo:
-        # A solo melodic instrument engraves on ONE staff regardless of the
-        # instrument set (the violin_duo shares one body, so config_for would
-        # otherwise brace it as a keyboard grand staff). NOTATION ONLY: the
-        # 2-voice stream and audio are untouched. LayoutConfig's non-policy
-        # fields keep config_for's defaults (config_for sets policy alone).
-        config = LayoutConfig(policy=NOTATION_POLICY_SINGLE_STAFF)
-    # The texture presets' voices take their home staff from the plan (S1.0 C20); every other genre's from
-    # its realised median, as before.
-    layout = resolve_layout(notes=stream, header=header, config=config,
-                            planned_homes=planned_homes(plan=plan, brief=brief, scoring=scoring, config=config))
-    tags = layout.tags
-    check_layout(notes=stream, tags=tags, header=header, config=config)
+    laid: LaidScore = laid_score(notes=notes, grid=grid, brief=brief, scoring=scoring, total_bars=total_bars,
+                                 tempo_bpm=tempo_bpm, span_marks=span_marks, anacrusis=anacrusis,
+                                 composed_on=when, composer=composer, plan=plan)
+    stream, header, config, tags = laid.stream, laid.header, laid.config, laid.tags
     annotation: Annotation | None = None
     # A re-barred score (engrave_metre) is clean urtext on BOTH backends: the annotation spans/marks
     # are COMPOSE-bar-indexed and would land on the wrong bars once the score is re-barred onto the
@@ -182,12 +207,12 @@ def engrave_score(
     lilypond_path: Path = out_stem.with_suffix(".ly")
     write_musicxml(
         notes=stream, tags=tags, header=header, config=config,
-        path=mxl_path, extended=extended, homes=layout.homes,
+        path=mxl_path, extended=extended, homes=laid.homes,
         annotation=annotation if annotate_musicxml else None,
     )
     write_lilypond(
         notes=stream, tags=tags, header=header, config=config,
-        path=lilypond_path, homes=layout.homes,
+        path=lilypond_path, homes=laid.homes,
         annotation=annotation if annotate_lilypond else None, midi=lilypond_midi,
     )
     return mxl_path, lilypond_path

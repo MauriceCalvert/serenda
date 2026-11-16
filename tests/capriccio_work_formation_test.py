@@ -1,4 +1,4 @@
-"""The capriccio work's FORMATION line (tools/capriccio_fugue.py `_formation`): Bob is told each movement's own formation
+"""The capriccio work's FORMATION line (`assembly.work_join._formation`): Bob is told each movement's own formation
 with its bars where the movements differ (a woven fugue's four players after the capriccio's one), the shared line
 where they agree, and a malformed movement sidecar is refused (toccata_implement.md S4h.2)."""
 from pathlib import Path
@@ -9,7 +9,8 @@ import pytest
 from annotation.formation_line import SEPARATOR
 import mido
 
-from tools.capriccio_fugue import _FUGUES, _formation, _padded
+from assembly.work_join import _formation, _padded
+from tools.capriccio_fugue import _FUGUES
 
 _ONE = "formation: tracks 0-3 harpsichord (one player: right hand, either hand, either hand, left hand)"
 _WOVEN = "formation: " + SEPARATOR.join((

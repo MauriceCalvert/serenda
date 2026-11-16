@@ -582,6 +582,21 @@ at the same fixed dynamic, for the ear. The method: `src\publisher\_readme.md` Â
 python tools/compose.py --genre <genre> --home-key <KEY> --seed <N> --publish
 ```
 
+A **capriccio work** (a capriccio with its fugue inside, a multi-movement assembly) publishes through its own tool:
+
+```bash
+python tools/capriccio_fugue.py --occasion capriccio_work --home-key Am --seed 1001 --publish
+```
+
+It composes and joins the movements in a staging folder and refuses unless the checker passes the joined work
+(E010). It then bundles it (`publisher/publish_work.py`): the tagged FLAC through the suite's consort with reverb,
+ONE PDF of the movements in order (each its own score under its heading, the work's title "Capriccio and Fugue in
+<key>"), and one MusicXML a movement, `<stem>.m1.mxl`, `<stem>.m2.mxl` ... in place of the one `.mxl`. Also bundled:
+the joined `.note`, `.mid`, `.human.mid`, `.formation`, `.trace`, and the work's `.brief` (its occasion, key, seed,
+fugue seed and consort, and each movement's genre, seed, consort and subject). `--index N` picks the slot. There is
+no `--video` for a work, and `publish.cmd <folder>` does not take one: re-publish a work with the tool, from its
+`.brief`'s inputs.
+
 To publish a piece already composed to a folder (the one you auditioned), give the folder:
 
 ```

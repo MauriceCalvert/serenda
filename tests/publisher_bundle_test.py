@@ -183,14 +183,30 @@ def check_rehome_moves_deliverables_and_drops_the_rpp(tmp_path: Path) -> None:
     # Every artifact compose+render writes into staging, deliverables and the
     # build-intermediate .rpp alike, each trace-named (.mp4: a --video publish's score video; .lines: a
     # gripping piece's line sidecar, G3d design S7.1).
-    for suffix in (".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
-                   ".pdf", ".brief", ".mp4", ".rpp"):
+    deliverables = (".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl",
+                    ".pdf", ".brief", ".mp4")
+    for suffix in deliverables + (".rpp",):
         (staging / f"{trace}{suffix}").write_text("x", encoding="utf-8")
-    publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")
+    publish.rehome(staging, bundle, trace, "001_Prelude_C_Major")
     moved = {p.name for p in bundle.iterdir()}
     assert "001_Prelude_C_Major.rpp" not in moved          # intermediate excluded
-    assert moved == {f"001_Prelude_C_Major{s}" for s in publish._BUNDLE_SUFFIXES}
+    assert moved == {f"001_Prelude_C_Major{s}" for s in deliverables}
     assert (staging / f"{trace}.rpp").exists()             # left behind in staging
+
+
+def check_rehome_bundles_a_works_movement_mxls_and_no_other(tmp_path: Path) -> None:
+    """A multi-movement work ships one MusicXML a movement (`output.engrave_book`), numbered 1 to
+    publish.MAX_MOVEMENTS; a movement number outside that, and the book's `.ly`, stay behind."""
+    staging, bundle = tmp_path / "staging", tmp_path / "bundle"
+    staging.mkdir()
+    bundle.mkdir()
+    trace = "capriccio_work_Am_1001"
+    beyond = f".m{publish.MAX_MOVEMENTS + 1}.mxl"
+    for suffix in (".note", ".m1.mxl", ".m2.mxl", ".m0.mxl", beyond, ".ly"):
+        (staging / f"{trace}{suffix}").write_text("x", encoding="utf-8")
+    publish.rehome(staging, bundle, trace, "015_Capriccio_and_Fugue_A_Minor")
+    assert {p.name for p in bundle.iterdir()} == {
+        f"015_Capriccio_and_Fugue_A_Minor{s}" for s in (".note", ".m1.mxl", ".m2.mxl")}
 
 
 def check_rehome_rejects_a_foreign_file(tmp_path: Path) -> None:
@@ -202,4 +218,4 @@ def check_rehome_rejects_a_foreign_file(tmp_path: Path) -> None:
     (staging / f"{trace}.note").write_text("x", encoding="utf-8")
     (staging / "stray.txt").write_text("x", encoding="utf-8")   # not trace-named
     with pytest.raises(AssertionError, match="unexpected file"):
-        publish._rehome(staging, bundle, trace, "001_Prelude_C_Major")
+        publish.rehome(staging, bundle, trace, "001_Prelude_C_Major")

@@ -83,17 +83,26 @@ def skip_tokens(length: Fraction) -> str:
 
 
 def file_preamble(header: ScoreHeader) -> list[str]:
+    """One score's title block and page setup (``book_preamble``), read off its header."""
+    return book_preamble(title=header.display_title(), composer=header.composer,
+                         instrument=header.instrument_label())
+
+
+def book_preamble(*, title: str, composer: str, instrument: str) -> list[str]:
     """Title block -- title over the instrument line and composer credit
     (operator ruling 2026-07-03) -- and page setup: the text face is
     NOTATION_TEXT_FONT at NORMAL weight (the stock bold-serif titling was
     ruled ghastly), and the title block gets air below it before the first
-    system (markup-system-spacing)."""
+    system (markup-system-spacing). A multi-movement work's book takes the WORK's title
+    (``output.engrave_book``), each score its movement heading."""
+    assert not any('"' in s for s in (title, composer, instrument)), (
+        f"a LilyPond header string may not hold a quote: {(title, composer, instrument)!r}")
     return [
         f'\\version "{VERSION}"',
         "\\header {",
-        f'  title = "{header.display_title()}"',
-        f'  composer = "{header.composer}"',
-        f'  instrument = "{header.instrument_label()}"',
+        f'  title = "{title}"',
+        f'  composer = "{composer}"',
+        f'  instrument = "{instrument}"',
         "  tagline = ##f",
         "}",
         "\\paper {",

@@ -43,6 +43,7 @@ staff is planned, `staff_home_planned`; its excursions still follow the sounding
 - `lilypond_writer.py`, `ly_score_frame.py`, `ly_staves.py`, `ly_voice.py`, `ly_note_tokens.py`,
   `ly_pitch.py`, `annotation_ly.py` — LilyPond, including the annotation sink.
 - `pdf_compile.py` — compile the `.ly` to PDF at the IO edge.
+- `engrave_book.py` — a multi-movement WORK as one book: each movement laid out by `engrave.laid_score` as a single piece is, its own `<stem>.m<k>.mxl`, and one `.ly` of the movements' scores in order under the work's title, each with its heading (the capriccio publish, `publisher/publish_work.py`).
 
 **Validation and render-time**
 

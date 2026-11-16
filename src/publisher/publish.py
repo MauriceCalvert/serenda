@@ -22,6 +22,7 @@ import dataclasses
 import logging
 import shutil
 import tempfile
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import ResolvedBrief
 from driver import ComposeResult, compose
 from driver_pipeline import output_stem
+from output.engrave_book import MOVEMENT_MXL
 from publisher import flac_tags, naming, render, score_pdf
 from publisher._paths import PUBLISH_DIR
 
@@ -41,8 +43,8 @@ _logger: logging.Logger = logging.getLogger("publisher")
 # temperament from reaper.yaml `tuning` is tuned by the REAPER render into each voice's patch
 # (#0366, #0469). Neither is applied here (the default-instrument render was retired
 # 2026-07-08).
-_PUBLISH_HUMANISATION: float = 0.4
-_PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
+PUBLISH_HUMANISATION: float = 0.4
+PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCII (L019)
 
 # The DELIVERABLE suffixes of a published bundle -- a declared allow-list, not a
 # glob. The staging dir also holds build intermediates (the REAPER `.rpp`, which
@@ -51,11 +53,13 @@ _PUBLISH_COMPOSER: str = "S\u00e9renda"   # the acute-e escape keeps source ASCI
 # present or future -- out of the bundle by construction (finding 0303). Kept in
 # sync with this module's docstring; the runbook's publish section mirrors it. `.mp4` is
 # staged only by an opt-in `--video` publish, `.lines` only by a piece whose chord's line note
-# is not its lowest member (G3d design S7.1).
+# is not its lowest member (G3d design S7.1). A multi-movement WORK (`publisher.publish_work`) ships one
+# MusicXML a movement, `.m1.mxl` .. (`output.engrave_book`), in place of the one `.mxl`.
+MAX_MOVEMENTS: int = 9                     # the movements a published work may carry
 _BUNDLE_SUFFIXES: frozenset[str] = frozenset({
     ".brief", ".note", ".formation", ".lines", ".mid", ".human.mid", ".trace", ".flac", ".mxl", ".pdf",
     ".mp4",
-})
+} | {MOVEMENT_MXL.format(k=k) for k in range(1, MAX_MOVEMENTS + 1)})
 
 
 @dataclasses.dataclass(frozen=True)
@@ -67,7 +71,7 @@ class Published:
     warnings: int
 
 
-def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
+def rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
     """Move every DELIVERABLE ``{trace_name}.*`` artifact compose wrote into
     ``bundle``, renamed to the publish ``stem`` (e.g. prelude_C_42.human.mid ->
     001_Prelude_C_Major.human.mid). A build intermediate whose suffix is not in
@@ -90,7 +94,16 @@ def _rehome(staging: Path, bundle: Path, trace_name: str, stem: str) -> None:
 def _allocate_bundle(
     brief: ResolvedBrief, publish_dir: Path, index: int | None = None,
 ) -> tuple[int, Path]:
-    """Reserve the ``NNN_..._Consort`` folder. Default: the next free index,
+    """Reserve a piece's ``NNN_..._Consort`` folder (``allocate_bundle``)."""
+    return allocate_bundle(lambda idx: naming.piece_stem(
+        index=idx, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
+        consort=brief.consort, title=brief.title), publish_dir, index=index)
+
+
+def allocate_bundle(
+    stem_at: Callable[[int], str], publish_dir: Path, index: int | None = None,
+) -> tuple[int, Path]:
+    """Reserve the folder ``stem_at(index)`` names. Default: the next free index,
     skipping any that already exist (publishing is sequential, so this is not a
     concurrency guard -- just tolerance of a folder left by a hand-run). An
     explicit ``index`` publishes into that exact slot and REFUSES to overwrite a
@@ -98,10 +111,7 @@ def _allocate_bundle(
     auto: bool = index is None
     idx: int = naming.next_index(publish_dir) if auto else index
     while True:
-        stem: str = naming.piece_stem(
-            index=idx, genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
-            consort=brief.consort, title=brief.title,
-        )
+        stem: str = stem_at(idx)
         bundle: Path = publish_dir / stem
         if not bundle.exists():
             bundle.mkdir(parents=True)
@@ -151,7 +161,7 @@ def publish_piece(
     piece_brief["seed"] = seed
     # The published render is fixed at 0.4 humanisation (the audition
     # condition); this only shapes the .human.mid, never the engraved surface.
-    piece_brief["humanisation_intensity"] = _PUBLISH_HUMANISATION
+    piece_brief["humanisation_intensity"] = PUBLISH_HUMANISATION
     published_on: date = when if when is not None else date.today()
 
     # Build EVERY artifact in a staging dir first, under compose's own stem
@@ -202,7 +212,7 @@ def publish_piece(
             )
 
         # The resolved `.brief` is already in staging: compose writes it at the subject draw and
-        # again after the body (driver_outputs._write_brief), so _rehome bundles it like the .note.
+        # again after the body (driver_outputs._write_brief), so rehome bundles it like the .note.
         staged_flac: Path = staging / f"{trace_name}.flac"
         assert brief.consort is not None, (
             f"publishing renders through the consort's Sforzando fx_sources "
@@ -218,8 +228,8 @@ def publish_piece(
             "TITLE": naming.piece_title(
                 genre=brief.genre, home_key=brief.home_key, mode=brief.mode,
                 title=brief.title),
-            "COMPOSER": _PUBLISH_COMPOSER,
-            "ARTIST": _PUBLISH_COMPOSER,
+            "COMPOSER": PUBLISH_COMPOSER,
+            "ARTIST": PUBLISH_COMPOSER,
             "GENRE": brief.genre.capitalize(),
             "DATE": published_on.strftime("%Y/%m/%d"),
         })
@@ -227,7 +237,7 @@ def publish_piece(
             result=result,
             out_pdf=staging / f"{trace_name}.pdf",
             out_mxl=staging / f"{trace_name}.mxl",
-            composer=_PUBLISH_COMPOSER,
+            composer=PUBLISH_COMPOSER,
             composed_on=naming.roman_date(published_on),
             pdf=pdf,
             annotate=annotate,
@@ -238,12 +248,12 @@ def publish_piece(
             from publisher import score_video
             score_video.render_video(
                 result=result, staging=staging, trace_name=trace_name,
-                composer=_PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on),
+                composer=PUBLISH_COMPOSER, composed_on=naming.roman_date(published_on),
                 annotate=annotate,
             )
 
         _idx, bundle = _allocate_bundle(brief, publish_dir, index=index)
-        _rehome(staging, bundle, trace_name, bundle.name)
+        rehome(staging, bundle, trace_name, bundle.name)
 
     errors: int = len(error_faults(faults=result.faults))   # 0 by the E010 gate above
     warnings: int = len(result.faults) - errors

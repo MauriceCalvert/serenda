@@ -63,8 +63,28 @@ def write_lilypond(
     LilyPond 2026-07-10), and the piece-anchored key/chord bands (S5a). The
     ``.mxl`` stays the clean urtext the operator auditions (S5). *midi* adds a ``\\midi``
     block after the ``\\layout`` block (the score video's input; off for the PDF)."""
-    assert len(notes) == len(tags) and notes, "empty or mismatched stream"
     assert path.parent.exists(), f"output directory {path.parent} does not exist"
+    lines: list[str] = file_preamble(header) + score_lines(
+        notes=notes, tags=tags, header=header, config=config, homes=homes, annotation=annotation, midi=midi)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def score_lines(
+    *,
+    notes: tuple[NotatedNote, ...],
+    tags: tuple[LayoutTag, ...],
+    header: ScoreHeader,
+    config: LayoutConfig,
+    homes: dict[int, int],
+    annotation: Annotation | None = None,
+    midi: bool = False,
+    piece: str | None = None,
+) -> list[str]:
+    """One score's ``\\global`` spine and ``\\score`` block (``write_lilypond``, which puts the file preamble
+    before it). *piece* names the movement: a ``\\header { piece = ... }`` inside the score, its heading in a
+    book (``engrave_book.write_lilypond_book``)."""
+    assert len(notes) == len(tags) and notes, "empty or mismatched stream"
+    assert piece is None or '"' not in piece, f"a movement heading may not hold a quote: {piece!r}"
     geometry = BarGeometry(
         metre=header.metre, total_bars=header.total_bars,
         anacrusis=header.anacrusis,
@@ -103,13 +123,13 @@ def write_lilypond(
     mark_tokens: dict[int, str] | None = (
         annotation_ly.mark_tokens(annotation) if annotation is not None else None
     )
-    lines: list[str] = file_preamble(header)
-    lines.extend(global_spine(header, geometry, mark_tokens))
+    lines: list[str] = global_spine(header, geometry, mark_tokens)
     # The plan-header dashboard (Occasion/Form/Key/scores/provenance) is no longer
     # engraved: it duplicates the .trace verbatim (operator 2026-07-18). The score
     # keeps only the RUNNING analysis -- the tonal/rhetorical marks and the per-voice
     # device/passage spans (subject/answer/stretto/inversion/episode) under the staves.
     lines.extend(["", "\\score {"])
+    lines.extend([f'  \\header {{ piece = "{piece}" }}'] if piece is not None else [])
     lines.extend(_score_body(
         config=config, notes=notes, tags=tags, geometry=geometry, music=music,
         homes=homes, voices=voices, opening_clefs=opening_clefs, annotation=annotation,
@@ -119,7 +139,7 @@ def write_lilypond(
     lines.append("  " + block.replace("\n", "\n  "))
     lines.extend(["  " + MIDI_BLOCK] if midi else [])
     lines.append("}")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
 
 
 def _score_body(

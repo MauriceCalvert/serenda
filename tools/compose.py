@@ -232,8 +232,9 @@ def main() -> int:
     assert_video_request(video=args.video, publish=args.publish)
     if vectors.form == "assembly":
         assert not args.publish, (
-            "--publish is not yet supported for an assembly (suite/partita); "
-            "compose the movements without --publish"
+            "--publish is not yet supported for an assembly (suite/partita) here; "
+            "compose the movements without --publish (a capriccio work publishes through "
+            "tools/capriccio_fugue.py --publish, runbook section 4)"
         )
         return _run_assembly(
             occasion=vectors.occasion, brief_dict=brief_dict, seeds=seeds,
