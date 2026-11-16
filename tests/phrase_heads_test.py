@@ -146,7 +146,7 @@ def check_the_piece_s_own_head_is_kept_when_it_lies_within_the_bounds() -> None:
 
 def _frame(*, base: int, high: int) -> MelodyFrame:
     return MelodyFrame(start_bar=1, bar_length=Fraction(3, 8), metre=(3, 8), local_keys=("C",), mel_base=(base,),
-                       bass_base=(base - 14,), mel_low=48, mel_high=high)
+                       bass_base=(base - 14,), mel_low=48, mel_high=high, mel_highs=(high,))
 
 
 _PM = key_pos_midi(key="C")

@@ -7,7 +7,7 @@ import pytest
 
 from common.domain_two_tune import TwoTuneBar
 from register.skeleton import key_pos_midi
-from surface.two_tune_fill import two_tune_bar
+from surface.two_tune_fill import seat, two_tune_bar
 
 _PM = key_pos_midi("C")
 _C, _F, _G = 28, 31, 32                             # chord roots as scale positions (C4 = 28)
@@ -150,3 +150,15 @@ def check_a_turned_sequence_keeps_going_the_new_way() -> None:
     pairs = [tuple(line[k:k + 2]) for k in range(0, len(line), 2)]
     # a turn retraces (the pair before the peak comes back after it); a loop alternates two pairs over and over
     assert not any(pairs[k:k + 2] == pairs[k + 2:k + 4] for k in range(len(pairs) - 3)), pairs
+
+
+def check_a_pedal_seats_where_its_moving_tune_has_room_for_a_chord_tone() -> None:
+    # Gm/16 (2026-11-16, its band's top lowered a semitone): a pedal held 40 with its moving tune at 42-43 on the top,
+    # and the next bar's chord had neither -- the tune could step neither out (the compass) nor in (a 3rd's spacing). The seat reserves THREE places
+    # beyond the spacing, since three scale steps always hold a triad tone. In C under a C6 (84) ceiling a pedal on G5
+    # leaves only B5-C6, so it holds G4; under D6 (86) G5 keeps B5-D6 and holds there.
+    plan = TwoTuneBar(rule="pedal", start=True, upper_first=True, cell=2, move=1, fixed_upper=False, degree=5)
+    pinned = seat(plan=plan, anchor=_pos("G5"), base=_C, pos_midi=_PM, low=_LOW, high=84, pairs=3)
+    assert pinned.beat == _pos("G4"), pinned
+    roomy = seat(plan=plan, anchor=_pos("G5"), base=_C, pos_midi=_PM, low=_LOW, high=86, pairs=3)
+    assert roomy.beat == _pos("G5"), roomy

@@ -18,7 +18,7 @@ from collections.abc import Sequence
 from common.domain_two_tune import (TWO_TUNE_ARPEGGIO, TWO_TUNE_PAIR_SEQUENCE, TWO_TUNE_PEDAL, TWO_TUNE_TRIPLE,
                                     TwoTuneBar)
 from surface.melody_chord_tones import _chord_tones_near
-from surface.two_tune_pairs import PosMidi, Tunes, chord_tone, next_pair, on_chord, partner
+from surface.two_tune_pairs import _MIN_SPACING, PosMidi, Tunes, chord_tone, next_pair, on_chord, partner
 
 _OCTAVE_STEPS: int = 7
 
@@ -49,9 +49,17 @@ def seat(*, plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: in
         return Tunes(upper=max(anchor, other), lower=min(anchor, other), beat=anchor, direction=direction)
     fixed: int = anchor
     if plan.rule == TWO_TUNE_PEDAL:
+        # The moving tune must have ROOM TO MOVE: on its side of the held tune, THREE places from the nearest the
+        # spacing allows. Every downbeat snaps the moving tune to a chord tone (`next_pair`'s accent), and three
+        # consecutive scale steps always hold a triad tone (its steps are 2, 2, 3); two need not. With less, a later
+        # bar's chord can leave the moving tune no chord tone between the spacing and the compass edge, and
+        # `next_pair` refuses (measured on essercizio Gm/16 with the band's top lowered a semitone: held 40, the
+        # moving tune's room 42-43 on the band's top, neither a tone of the next bar's chord).
+        side: int = 1 if plan.cell > 0 else -1
         near: list[int] = [p for p in _chord_tones_near(base_pos=base, near=anchor)
                            if abs(p - anchor) <= _OCTAVE_STEPS and _fits(p, pos_midi, low, high)
-                           and _fits(p + plan.cell, pos_midi, low, high)]
+                           and _fits(p + plan.cell, pos_midi, low, high)
+                           and _fits(p + side * (_MIN_SPACING + 2), pos_midi, low, high)]
         assert near, f"no chord tone within an octave of {anchor} holds a pedal in [{low}, {high}] -- a planner fault"
         fixed = min(near, key=lambda p: (p % _OCTAVE_STEPS != plan.degree - 1,  # lawcheck: L028 diatonic-degree wrap, an identity not a clock
                                          abs(p - anchor), p))
@@ -96,6 +104,19 @@ def _restated(*, figure: Sequence[int], shift: int, base: int, pos_midi: PosMidi
     return fit[0]
 
 
+def topic_bars(*, plans: Sequence[TwoTuneBar | None], i: int) -> range:
+    """The span bars of the two-tune topic that holds bar *i*: back to the bar that starts it, on to the bar before the
+    next start or the first bar with no topic. A topic keeps ONE band, the lowest of its bars' ceilings
+    (`melody_fill.fill_line`), so the room its seat reserves (`seat`) is still there in its last bar."""
+    lo: int = i
+    while lo > 0 and not plans[lo].start and plans[lo - 1] is not None:
+        lo -= 1
+    hi: int = i + 1
+    while hi < len(plans) and plans[hi] is not None and not plans[hi].start:
+        hi += 1
+    return range(lo, hi)
+
+
 def in_line(*, plans: Sequence[TwoTuneBar | None], i: int, rhythm: Sequence[Sequence], keys: Sequence[str],
             anchor: int, at: Tunes | None, before: int | None, base: int, pos_midi: PosMidi, low: int, high: int,
             landing: bool, figure: Sequence[int] | None = None) -> tuple[list[int], Tunes | None]:
@@ -106,9 +127,7 @@ def in_line(*, plans: Sequence[TwoTuneBar | None], i: int, rhythm: Sequence[Sequ
     assert plan.start or (i > 0 and plans[i - 1] is not None and (plan.restate is not None or keys[i - 1] == keys[i])), (
         f"span bar {i}: a two-tune topic continues only from a two-tune bar, in the same local key unless it restates "
         f"the figure (a restatement in the next key is a sequence) -- start it here")
-    j: int = i + 1
-    while j < len(plans) and plans[j] is not None and not plans[j].start:
-        j += 1
+    j: int = topic_bars(plans=plans, i=i).stop
     return two_tune_bar(plan=plan, notes=len(rhythm[i]), anchor=anchor, at=at, base=base, pos_midi=pos_midi, low=low,
                         high=high, pairs_left=sum(len(rhythm[k]) for k in range(i, j)) // 2, before=before,
                         figure=figure)

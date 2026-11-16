@@ -16,6 +16,8 @@ line note), holdable by its hand, on no key the other hand sounds, and sounding 
 """
 from __future__ import annotations
 
+from fractions import Fraction
+
 from checker.piece_checker_parallels import find_pair_parallels
 from common.domain import HarmonicGrid, Note
 from playability.playability_reach_model import ActuatorReach
@@ -26,11 +28,15 @@ from surface.surface_types import RawNote, RawVoices, SurfaceFrame
 
 
 def assert_lead_in_band(*, lead: list[RawNote], frame: SurfaceFrame) -> None:
-    """Every lead note sits in the singing band [mel_low, mel_high] (S6). A note outside it is a
-    born-out-of-register melody bug -- fix the deployment/frame at source, never fold the pitch."""
-    lo: int = frame.melody_frame.mel_low
-    hi: int = frame.melody_frame.mel_high
+    """Every lead note sits in its bar's singing band [mel_low, mel_highs[bar]] (S6): the bar's ceiling
+    keeps a semitone for the chromatic raise where a slot in the bar raises the top key, so a note
+    passing here also passes the compass after spelling. A note outside it is a born-out-of-register
+    melody bug -- fix the deployment/frame at source, never fold the pitch."""
+    mf = frame.melody_frame
+    lo: int = mf.mel_low
+    span_start: Fraction = (mf.start_bar - 1) * mf.bar_length
     for onset, _dur, midi, _deg in lead:
+        hi: int = mf.mel_highs[int((onset - span_start) // mf.bar_length)]
         assert lo <= midi <= hi, (
             f"surface lead note MIDI {midi} at {onset} is outside the singing band [{lo}, {hi}] -- the "
             f"deployment seated the melody out of register; fix the deployment/frame at source (S6)"

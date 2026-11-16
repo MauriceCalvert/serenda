@@ -32,7 +32,7 @@ from theory.metre import is_pulse_onset, is_strong_beat_onset
 from common.domain_two_tune import TwoTuneBar
 from surface.melody_chord_tones import _TRIAD_STEPS, _chord_tones_near
 from surface.melody_landing import _TRIAD_OFFSETS, _clausula, _landing
-from surface.two_tune_fill import in_line
+from surface.two_tune_fill import in_line, topic_bars
 
 # How far a bar's opening note may sit from the note before it, in semitones: a major sixth, the gait walk's own leap
 # cap (`gait_melody_walk._MELODY_MAX_LEAP`, a sixth) read in pitch, since the two bars may sit in different keys.
@@ -294,6 +294,8 @@ def fill_line(
     tunes = None                                     # where the two tunes of a topic stand after its last bar
     for i in range(n):
         pos_midi = key_pos_midi(frame.local_keys[i])
+        # The bar's own band (its ceiling reserves the chromatic raise only where a slot in it raises the top key).
+        bar_frame: MelodyFrame = frame.at_bar(i)
         bar_start: Fraction = (span.start_bar - 1 + i) * frame.bar_length
         durs: list[Fraction] = rhythm[i]
         onsets: list[Fraction] = _bar_onsets(bar_start=bar_start, durs=durs)
@@ -305,18 +307,20 @@ def fill_line(
         topic: TwoTuneBar | None = two_tunes[i] if two_tunes else None
         runs: bool = not landing and topic is None and roles[i] == FIGURE_FREE
         if topic is not None:
+            # A topic keeps one band, its bars' lowest ceiling, so the room its seat reserves lasts the topic.
+            topic_high: int = min(frame.mel_highs[k] for k in topic_bars(plans=two_tunes, i=i))
             positions, tunes = in_line(plans=two_tunes, i=i, rhythm=rhythm, keys=frame.local_keys, anchor=anchor,
                                        at=tunes, before=prev[-1] if prev else None, base=base, pos_midi=pos_midi,
-                                       low=frame.mel_low, high=frame.mel_high, landing=landing, figure=prev)
+                                       low=bar_frame.mel_low, high=topic_high, landing=landing, figure=prev)
         elif not landing and not runs:
             positions: list[int] = _head_in_compass(head=head, anchor_pos=anchor, onsets=onsets, walk_to=onward,
-                                                    base_pos=base, pos_midi=pos_midi, frame=frame)
+                                                    base_pos=base, pos_midi=pos_midi, frame=bar_frame)
             restates: bool = (roles[i] == FIGURE_RESTATE and len(prev) == len(onsets)
                               and frame.local_keys[i - 1] == frame.local_keys[i])
             for shift in ((shifts[i], 0) if restates else ()):
-                moved: list[int] = _moved_figure(prev=prev, shift=shift, onsets=onsets, metre=frame.metre,
+                moved: list[int] = _moved_figure(prev=prev, shift=shift, onsets=onsets, metre=bar_frame.metre,
                                                  base_pos=base, pos_midi=pos_midi)
-                if _in_compass(positions=moved, pos_midi=pos_midi, frame=frame):
+                if _in_compass(positions=moved, pos_midi=pos_midi, frame=bar_frame):
                     positions = moved
                     break
             # A figure said a THIRD time literally is the checker's literal_repeat, an ERROR (operator ruling
@@ -326,19 +330,19 @@ def fill_line(
             runs = len(sounded) >= 2 and sounded[-1] == sounded[-2] == bar
         if runs:
             positions = _run(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base, pos_midi=pos_midi,
-                             frame=frame)
+                             frame=bar_frame)
             if arpeggios and arpeggios[i] and roles[i] == FIGURE_FREE:
                 # P4: the planned broken chord -- unless it would say the same bar a third time (literal_repeat)
                 broken: list[int] = _arpeggio(onsets=onsets, anchor_pos=anchor, toward=onward, base_pos=base,
-                                              pos_midi=pos_midi, frame=frame)
+                                              pos_midi=pos_midi, frame=bar_frame)
                 said: tuple[tuple[int, Fraction], ...] = tuple((pos_midi(p), d) for p, d in zip(broken, durs))
                 if not (len(sounded) >= 2 and sounded[-1] == sounded[-2] == said):
                     positions = broken
         if landing:
             positions = _landing(onsets=onsets, anchor=anchor, toward=departure if departure is not None
-                                 else goals[i].midi, base=base, pos_midi=pos_midi, frame=frame,
+                                 else goals[i].midi, base=base, pos_midi=pos_midi, frame=bar_frame,
                                  clausula=_clausula(base_pos=base, departure=departure, near=pos_midi(anchor),
-                                                    pos_midi=pos_midi, frame=frame))
+                                                    pos_midi=pos_midi, frame=bar_frame))
         prev = positions
         sounded.append(tuple((pos_midi(p), d) for p, d in zip(positions, durs)))
         for onset, dur, p in zip(onsets, durs, positions):

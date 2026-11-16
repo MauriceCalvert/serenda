@@ -96,6 +96,6 @@ def minimal_frame(*, mel_low: int, mel_high: int) -> SurfaceFrame:
     """A bare SurfaceFrame carrying only the singing-band bounds -- for the contract fixtures."""
     mf = MelodyFrame(
         start_bar=1, bar_length=Fraction(1, 4), metre=(4, 4), local_keys=("C",),
-        mel_base=(0,), bass_base=(0,), mel_low=mel_low, mel_high=mel_high,
+        mel_base=(0,), bass_base=(0,), mel_low=mel_low, mel_high=mel_high, mel_highs=(mel_high,),
     )
     return SurfaceFrame(melody_frame=mf, ranges={}, lead_voice=0, acc_voices=())

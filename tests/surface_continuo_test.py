@@ -35,7 +35,7 @@ def _frame(*, bars: int = _BARS, comp_band: tuple[int, int] = _COMP_BAND,
     """A bare 3-voice continuo frame: Am throughout, voice 1 companion band + voice 2 bass band."""
     mf = MelodyFrame(
         start_bar=1, bar_length=_BL, metre=_METRE, local_keys=("Am",) * bars,
-        mel_base=(0,) * bars, bass_base=(0,) * bars, mel_low=55, mel_high=84,
+        mel_base=(0,) * bars, bass_base=(0,) * bars, mel_low=55, mel_high=84, mel_highs=(84,) * bars,
     )
     return SurfaceFrame(
         melody_frame=mf, ranges={1: comp_band, 2: bass_band}, lead_voice=0, acc_voices=(1, 2),

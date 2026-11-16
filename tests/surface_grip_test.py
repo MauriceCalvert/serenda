@@ -53,7 +53,7 @@ def _grid(numeral: str = "I") -> HarmonicGrid:
 
 def _frame() -> SurfaceFrame:
     mf = MelodyFrame(start_bar=1, bar_length=_BAR, metre=(3, 8), local_keys=("C", "C"), mel_base=(35, 35),
-                     bass_base=(21, 21), mel_low=53, mel_high=89)
+                     bass_base=(21, 21), mel_low=53, mel_high=89, mel_highs=(89, 89))
     return SurfaceFrame(melody_frame=mf, ranges={0: (53, 89), 1: (29, 65)}, lead_voice=0, acc_voices=(1,))
 
 

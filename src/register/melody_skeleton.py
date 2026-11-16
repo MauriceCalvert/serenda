@@ -11,7 +11,7 @@ nearest chord tone) are the figuration family's, reused unchanged (A007). The
 frame is built ONCE here and shared with the fill stage so neither recomputes it.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from common.domain import (
@@ -21,6 +21,7 @@ from common.domain import (
     HarmonicSlot,
     Scoring,
 )
+from common.constants import CHROMATIC_RAISE_SEMITONES
 from register.skeleton import key_pos_midi, voice_base_pos
 from theory.grid_harmony import slot_at
 from theory.head_shape import head_reach
@@ -49,7 +50,13 @@ class MelodyFrame:
     mel_base:   tuple[int, ...]   # per-bar melody diatonic base position
     bass_base:  tuple[int, ...]   # per-bar bass diatonic base position
     mel_low:    int               # melody instrument sounding-low MIDI
-    mel_high:   int               # melody instrument sounding-high MIDI
+    mel_high:   int               # melody instrument sounding-high MIDI (in a bar view: that bar's ceiling)
+    mel_highs:  tuple[int, ...]   # per-bar NATURAL-pitch ceiling: mel_high, less the raise where it applies
+
+    def at_bar(self, i: int) -> "MelodyFrame":
+        """The frame as bar *i* (0-based in the span) reads it: its band's ceiling is that bar's own
+        (`mel_highs[i]`). The fill's helpers read `mel_high` inside one bar, so each is handed this view."""
+        return replace(self, mel_high=self.mel_highs[i])
 
 
 @dataclass(frozen=True)
@@ -61,6 +68,23 @@ class GoalNote:
     bar:  int   # 0-based bar index within the span
     pos:  int   # diatonic position in that bar's local key
     midi: int   # resolved MIDI pitch
+
+
+def bar_ceiling(*, grid: HarmonicGrid, bar_start: Fraction, bar_length: Fraction, sounding_high: int) -> int:
+    """The highest NATURAL pitch a line may take in the bar at *bar_start*. THE CEILING RESERVES THE
+    CHROMATIC RAISE where the raise can happen (#0360's rule, which this seat missed): the line is built
+    in natural pitches and `spell_and_emit` spells a slot's raised natural pc a semitone up AFTER the band
+    check, so a note on the top key leaves the compass when a slot sounding in its bar raises the top
+    key's pitch class (measured: essercizio Gm/476 bar 97, F5 = 89 on the harpsichord's top key, spelled
+    F#5 = 90 under a D chord). Where no slot in the bar raises it the top key is a plain note and stays
+    in reach (F/4 bars 95 and 97 climb to F6 in F major; with the top key withheld their restatement fell
+    back onto bar 93's figure, a literal_repeat). Per BAR, not per note, because the fill's band checks
+    are bar-scoped; a bar holding a raised and an unraised top pc reserves."""
+    bar_end: Fraction = bar_start + bar_length
+    raised: bool = any(
+        s.start < bar_end and s.end > bar_start and sounding_high % 12 in s.raised_natural_pcs  # lawcheck: L028 MIDI -> pitch class, an identity not a clock
+        for s in grid.slots)
+    return sounding_high - CHROMATIC_RAISE_SEMITONES if raised else sounding_high
 
 
 def build_frame(
@@ -108,18 +132,22 @@ def build_frame(
     local_keys: list[str] = []
     mel_base: list[int] = []
     bass_base: list[int] = []
+    mel_highs: list[int] = []
     for i in range(spec.bars):
         abs_bar: int = spec.start_bar - 1 + i   # 0-based absolute bar in the piece
         bar_start: Fraction = abs_bar * bar_length
         slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
         lk: str = slot.local_key
         local_keys.append(lk)
+        mel_ceiling: int = bar_ceiling(grid=harmonic_grid, bar_start=bar_start, bar_length=bar_length,
+                                       sounding_high=mel_inst.sounding_high)
+        mel_highs.append(mel_ceiling)
         mel_t: int = mel_targets[abs_bar]
         bass_t: int = bass_targets[abs_bar]
         mel_base.append(voice_base_pos(
             slot=slot, frame_key=lk, target_midi=mel_t,
             max_offset=up_reserve,
-            inst_low=mel_floor, inst_high=mel_inst.sounding_high,
+            inst_low=mel_floor, inst_high=mel_ceiling,
         ))
         bass_base.append(voice_base_pos(
             slot=slot, frame_key=lk, target_midi=bass_t,
@@ -130,7 +158,7 @@ def build_frame(
         start_bar=spec.start_bar, bar_length=bar_length, metre=metre,
         local_keys=tuple(local_keys), mel_base=tuple(mel_base),
         bass_base=tuple(bass_base),
-        mel_low=mel_inst.sounding_low, mel_high=mel_inst.sounding_high,
+        mel_low=mel_inst.sounding_low, mel_high=mel_inst.sounding_high, mel_highs=tuple(mel_highs),
     )
 
 
