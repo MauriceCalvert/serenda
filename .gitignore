@@ -77,6 +77,9 @@ SERENDA_MODEL_SNAPSHOT
 # the generated .note/.mid/index.html stay ignored.
 /corpus/samples/*
 !/corpus/samples/README.md
+# A dated copy of corpus/samples/ kept aside before a regeneration (corpus/_samples_<composer>_pre_<date>/):
+# the same generated material, ignored as it is (operator 2026-11-16).
+/corpus/_samples_*/
 /corpus/subjects/*
 !/corpus/subjects/_readme.md
 
