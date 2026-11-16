@@ -5,8 +5,8 @@ home_key: A
 subject_key_path:
 - A
 - E
-- F#m
-- D
+- E
+- Bm
 - A
 answer_key_path: null
 archetype: compound
@@ -14,6 +14,7 @@ metre:
 - 4
 - 4
 voice_count: 2
+thematic_voices: 2
 subject_length_bars: 1
 inversion_distances:
 - 7
@@ -52,6 +53,12 @@ bass_drone: false
 confirm_key_seams: true
 carry_interior_cadence: false
 draw_chord_quality: false
+episode_sequences: ''
+episode_idiom: ''
+restatement_variation: ''
+opening_cell: []
+development_keys: 0
+avoid_subjects: []
 schedule_type: ''
 register_slice: ''
 device_grammar: inventions
@@ -60,6 +67,9 @@ plan_models: ''
 line_engine: ''
 walk_grammar: ''
 body_max_root_run: 2
+body_bars_range:
+- 44
+- 50
 cell_source: mined
 cell_kind: figure
 schedule_r: null
@@ -73,8 +83,9 @@ surface: null
 canon: null
 canon_spec: null
 subject_stem: null
-drawn_subject: prize_C_17_74
+drawn_subject: prize_C_47_2299
 subject_library: committed
+tune: null
 intricacy: grail
 subject_rhythm_source: inventions
 invertible: true
