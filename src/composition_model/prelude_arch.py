@@ -9,9 +9,10 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
 
 - **HEAD**   -- states the invariant cell over a short tonic prolongation (I-ii-V-I),
   establishing both the home key and the figure the whole piece spins.
-- **SPIN**   -- the body's developmental heart: the invariant cell over a DIATONIC
-  descending-fifths sequence with the tonic WITHHELD (no interior cadence), split into
-  several spans that CARRIER-SWAP the figure hand-to-hand every few bars (form_dossier S3.2).
+- **SPIN**   -- the body's developmental heart: the invariant cell over a descending-fifths
+  sequence with the tonic WITHHELD (no interior cadence), split into several spans that
+  CARRIER-SWAP the figure hand-to-hand every few bars (form_dossier S3.2), and TRAVELLING the
+  planned key journey (harmonic_journey_spine.md S9): each span sounds the circle in its key.
 - **GATHER** -- the bass gathers onto a held DOMINANT pedal, the figure arpeggiating above:
   the tension arrival that gives the arch a goal (S3.5, register-descent pedal-gathering).
 - **PEDAL**  -- a held TONIC pedal, the resolution, before the one terminal cadence (S4:
@@ -45,8 +46,12 @@ was the per-composer head-gesture pool; the mined slice vocabulary is the same i
 the repertoire this Form composes. Determinism (A005): drawn ONCE in the planner
 (`build_spans`, off a salted stream) and carried on the spans; the executor draws no RNG.
 
-Single home key (v1): the travel is the arch's harmonic-function + textural journey, not key
-modulation. The dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
+The KEY JOURNEY (harmonic_journey_spine.md S9, the 2026-08-14 ruling the prelude took first): the
+prelude's planned journey over the slice's mined alphabet, its interior laid on the SPIN's turns
+(`phase_bank_journey`); HEAD and both pedals stay home. Each key arrival opens on its own tonic
+after its own planned applied dominant (`secondaries`), and each diatonic chord draws its triad or diatonic seventh from the mined
+quality table (`quality`), as the prelude's grid does. The dominant stays a GOAL inside the grid (the
+GATHER pedal), never a key area.
 
 **The spun phases are deliberately NOT `elaborate`**: that flag is `device_schedule`'s runner
 elaboration (the mined relief-bar draw, the strong-beat snap, the weave). The companion semantics it
@@ -96,6 +101,7 @@ from common.domain import (
 from composition_model.base import CompositionModel, ModelKnobs, PlanSpans
 from composition_model.device_schedule_cells import draw_cell
 from composition_model.device_schedule_vm_route import resolved_plan
+from composition_model.phase_bank_journey import arch_key_journey, arrival_dominants, key_at, spin_progressions
 from common.constants_texture import DEVICE_TABLE_PHASE_BANK, OWNER_CAUSE_PHASE, TENURE_LAW_EVEN_SPLIT
 from common.constants import FIGURE_FAMILY_DIALOGUE, FIGURE_FAMILY_PEDAL
 from planner.texture_plan import plan_texture, turn_line
@@ -112,6 +118,7 @@ from planner.device_schedule_owner import even_split
 from planner.owner_clock import OwnerParts, owner_parts
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.harmonic_planner import plan_harmonic_grid
+from planner.quality_source import quality_context
 from common.figure_currency import cell_currency
 from planner.peer_rhythm_source import serves_figure, stamp_peer_grammar
 from planner.plan_invariants import validate_figuration_invariants
@@ -201,7 +208,7 @@ def _phase_turns(*, body_end: int, parts: OwnerParts) -> tuple[OwnerTurn, ...]:
 
 
 def _phase_spans(
-    *, home_key: str, body_end: int, turns: tuple[OwnerTurn, ...],
+    *, home_key: str, body_end: int, turns: tuple[OwnerTurn, ...], key_journey: list[tuple[int, str]],
 ) -> list[tuple[str, FigurationSpec]]:
     """The phase-bank arch over body bars [1, body_end], each span labelled with its PHASE and led
     by its planned owner turn (`_phase_turns`): HEAD, the alternating carrier-swapped SPIN spans,
@@ -225,6 +232,10 @@ def _phase_spans(
     arpeggiates the pedal-point idiom above it (`STATIONS_GATHER` I(6/4)-iii-V, peaks ascending
     G-B-D; `STATIONS_PEDAL` I-IV) -- a fixed bass, not a walking fifths cursor.
 
+    **Each SPIN span sounds in its key** (*key_journey*, `phase_bank_journey.arch_key_journey`): the
+    one circle's degrees are read in the key its turn travels to, so the circle is transposed, never
+    replaced. HEAD, GATHER and PEDAL sound in *home_key*, which the journey holds there.
+
     **The spin is deliberately NOT phrased** (campaign step 3b), and the reason is the arch's
     own form rather than a limitation of the phrase plan. It was wired to `plan_phrased_body`
     and measured, and it was wrong on all three counts: the spin withholds the tonic, so every
@@ -234,17 +245,18 @@ def _phase_spans(
     which IS this piece's dominant arrival. Phrasing a tonic-withheld span can only add
     dominants to a span whose job is to postpone one."""
     head, *spin_turns, gather, pedal = turns
-    # ONE circle over the whole spin, SLICED across every owner turn, so the descending-fifths
-    # harmony runs straight through each hand-trade instead of restarting at it.
-    spin: tuple[int, ...] = _tiled(_SPIN_STATIONS, sum(t.bars for t in spin_turns))
+    # ONE circle per KEY AREA, SLICED across its owner turns, so the descending-fifths harmony runs
+    # straight through each hand-trade instead of restarting at it; an area the journey arrives at
+    # opens on its own tonic (`spin_progressions`).
+    roots: list[tuple[int, ...]] = spin_progressions(
+        turns=tuple(spin_turns), journey=key_journey, home=home_key, circle=_SPIN_STATIONS)
     spans: list[tuple[str, FigurationSpec]] = [("HEAD", _spun_span(
         start_bar=head.start, bars=head.bars, key=home_key,
         progression=_tiled(_HEAD_CELL, head.bars), lead_part=head.owner))]
-    for turn in spin_turns:
-        pos: int = turn.start - spin_turns[0].start
+    for turn, progression in zip(spin_turns, roots):
         spans.append(("SPIN", _spun_span(
-            start_bar=turn.start, bars=turn.bars, key=home_key,
-            progression=spin[pos:pos + turn.bars], lead_part=turn.owner)))
+            start_bar=turn.start, bars=turn.bars, key=key_at(key_journey, turn.start),
+            progression=progression, lead_part=turn.owner)))
     spans.append(("GATHER", _pedal_span(
         start_bar=gather.start, bars=gather.bars, key=home_key,
         pedal_degree=_DOMINANT_DEGREE, harmony=_GATHER_HARMONY,
@@ -253,6 +265,8 @@ def _phase_spans(
         start_bar=pedal.start, bars=pedal.bars, key=home_key,
         pedal_degree=_TONIC_DEGREE, harmony=_PEDAL_HARMONY,
         lead_part=pedal.owner)))
+    assert all(key_at(key_journey, t.start) == home_key for t in (head, gather, pedal)), (
+        f"prelude arch: the journey {key_journey} leaves home at the HEAD or a pedal; it travels the SPIN only")
     bar: int = pedal.start + pedal.bars
     assert bar == body_end + 1, (
         f"prelude arch: phases covered to bar {bar - 1}, expected {body_end}"
@@ -318,10 +332,27 @@ class PreludeArchModel(CompositionModel):
         self, *, merged: dict, mode_key: str, tonic: str, dominant_label: str,
         answer_interval: int, seed: int, scope: str,
     ) -> list[str]:
-        # Single home key (v1): the arch's travel is harmonic-function + textural (the
-        # descending-fifths spin, the dominant/tonic pedals), not key modulation. The
-        # dominant is a GOAL inside the grid (the GATHER pedal), never a key area.
+        # The brief's key path is the tonic alone: the arch's travel is the PLANNED journey its own
+        # spine draws (`plan_spine`, harmonic_journey_spine.md S9), not a label path.
         return [tonic]
+
+    def plan_spine(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,
+        jitter_rng: "RngSource | None", arc: DramaturgicArc, scoring: Scoring,
+        metre: tuple[int, int], templates_path: Path,
+        inversion_interval: int, cadence_rng: "RngSource", tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        """The default spine's cadence plan, and the arch's own KEY JOURNEY over the body
+        (`phase_bank_journey.arch_key_journey`). The arch's phases own every body bar, so its cadence
+        plan is the one terminal close, planned at home before the journey is known."""
+        _home, cadences = super().plan_spine(
+            brief=brief, pair=pair, body_bars=body_bars, jitter_rng=jitter_rng, arc=arc, scoring=scoring,
+            metre=metre, templates_path=templates_path, inversion_interval=inversion_interval,
+            cadence_rng=cadence_rng, tracer=tracer)
+        assert len(cadences) == 1, (
+            f"prelude arch: the spine planned {len(cadences)} cadences; its phases own every body bar, so it "
+            f"takes the one terminal close")
+        return arch_key_journey(brief=brief, body_end=body_bars), cadences
 
     def emit_warnings(self, *, merged: dict, stretto: str, archetype: str) -> None:
         return None
@@ -349,9 +380,15 @@ class PreludeArchModel(CompositionModel):
         assert_tenure_law(texture=brief.texture, laws=self.tenure_laws, form=self.name)
         turns: tuple[OwnerTurn, ...] = _phase_turns(
             body_end=total_bars - final.bars, parts=owner_parts(texture=brief.texture, scoring=scoring))
-        phases: list[tuple[str, FigurationSpec]] = _phase_spans(
-            home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns,
+        assert key_journey == arch_key_journey(brief=brief, body_end=total_bars - final.bars), (
+            f"prelude arch: build_spans was handed the key journey {key_journey}, not the arch's own over "
+            f"{total_bars - final.bars} body bars; plan_spine and build_spans must agree (A005)")
+        laid: list[tuple[str, FigurationSpec]] = _phase_spans(
+            home_key=brief.home_key, body_end=total_bars - final.bars, turns=turns, key_journey=key_journey,
         )
+        # Each key ARRIVAL's applied dominant, planned on the bar before it (`arrival_dominants`): the
+        # roots change here, before the trace states them, and the grid raises their thirds.
+        phases, secondaries = arrival_dominants(laid)
         # The piece's INVARIANT cell, drawn here in the planner (A005) from the slice's own
         # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
         # HEAD/SPIN chord. `prefer_contour="arpeggio"` because the WTC 846 arch is a
@@ -377,9 +414,13 @@ class PreludeArchModel(CompositionModel):
         validate_figuration_invariants(
             figurations=spans, cadences=cadences, total_bars=total_bars,
         )
+        # The harmony on the arch's journey (harmonic_journey_spine.md S9): each key arrival's planned
+        # applied dominant (`secondaries`, no cadence), each diatonic chord its drawn quality (the
+        # triad or its diatonic seventh), as the prelude's grid draws them.
         harmonic_grid: HarmonicGrid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[],
             total_bars=total_bars, metre=brief.metre, figurations=spans, tracer=tracer,
+            secondaries=secondaries, quality=quality_context(seed=brief.seed),
         )
         # The per-bar figure REGISTER trajectory (#0229/#0244): which OCTAVE each bar's figure
         # sits in. The arch's own carrier swaps are where it earns its keep -- each SPIN span

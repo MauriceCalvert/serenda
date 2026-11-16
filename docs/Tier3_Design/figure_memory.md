@@ -2211,6 +2211,11 @@ phases, device blocks and relief bars):
   `states_root` (`owes_root`); the change chord (`chord_pcs` at the first onset of a window that starts inside its
   bar, else empty); and the approach target (the window's `approach` at its last onset, else None). These are
   exactly the per-onset values `spun_peer.py:354-367` builds inline today.
+  **Since 2026-11-16 the figure note and the rub classes are read off the figure AS IT SOUNDS**
+  (`spun_vertical.sounding_figure`: each natural pc the window's slot raises, a semitone up), as the line plan
+  already hears its metric class (A.0 R33); the window keeps its notes as written. Read natural, every interval
+  against an applied dominant's raised notes was a semitone off: arch Dm/1003 b4's bass C3, read against Bb4 and
+  sounding under B4, was Bob's BLOCKER (harmonic_journey_spine.md S9).
 - **Sizes.** 14 and 11 fields, with sub-objects of 4, 4 and 3, all within M001(d)'s 15.
 - **Each of the peer, the held support, the leaping bass and the shadow exposes the same functions:**
   - `onsets(window)`. Peer: `_window_onsets` over `window.peer`. Held: `window_strikes`. Leaping bass: the beats.

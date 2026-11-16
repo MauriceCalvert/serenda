@@ -84,9 +84,11 @@ opening_octave:      4
 # archetype_bias, answer_interval): the arch opens cold on its cell and never
 # states a subject. PreludeArchModel.resolve_knobs supplies inert defaults.
 
-# Single home key (v1): the arch's travel is its harmonic-function and textural
-# journey -- the tonic-withheld spin, then the dominant and tonic pedals -- not key
-# modulation. The dominant is a GOAL inside the grid (the GATHER phase), never a
-# key area, so `journey_labels` returns the tonic alone and no key plan is declared.
+# The KEY JOURNEY (harmonic_journey_spine.md S9, 2026-11-16; "rather childish" in one key): the
+# prelude's planned journey over this slice's mined alphabet (schedule_type above), its interior
+# travelled by the SPIN, HEAD and both pedals at home, each key change the prelude's elided pivot
+# and each chord its drawn quality. No key plan is declared here: the model's spine draws it
+# (`PreludeArchModel.plan_spine`), so `journey_labels` returns the tonic alone. The dominant stays
+# a GOAL inside the grid (the GATHER phase), never a key area.
 # (The `development_journey_*` keys this file carried until 2026-09-17 were read only by
 # canon_engine's `key_plan: journey`; `resolve_journey` never reads them.)

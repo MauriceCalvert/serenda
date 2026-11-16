@@ -32,6 +32,7 @@ from fractions import Fraction
 
 from checker.piece_checker import find_pair_parallels
 from common.constants import (
+    CHROMATIC_RAISE_SEMITONES,
     FIGURATION_SUPPORT_CLEARANCE,
     PIECE_CONSONANT_SEMITONE_CLASSES,
     PIECE_PERFECT_SEMITONE_CLASSES,
@@ -152,18 +153,32 @@ def _consonance_rank(interval: int) -> int:
     return 1 if ic in PIECE_PERFECT_SEMITONE_CLASSES else 2
 
 
+def sounding_figure(window: SpunWindow) -> tuple[RawNote, ...]:
+    """*window*'s figure as it SOUNDS: each natural pitch class the window's slot raises (`WindowChord.raised_pcs`,
+    an applied dominant's raised third and the like) a semitone up -- the render's joint spelling within one slot,
+    which the line plan already hears its metric class by (`planner.spun_line_runner`, A.0 R33). The window keeps
+    its notes as written: the lines are planned in natural positions."""
+    raised: frozenset[int] = window.chord.raised_pcs
+    return tuple((o, d, m + CHROMATIC_RAISE_SEMITONES if m % 12 in raised else m, g)  # lawcheck: L028 midi -> pitch class
+                 for o, d, m, g in window.runner_notes)
+
+
 def spun_onset(*, window: SpunWindow, j: int, onsets: Sequence[Fraction], end: Fraction) -> SpunOnset:
     """Onset *j* of *window*'s second voice, sounding to *end* (the family's own: the next onset, a strike's share
     of its beat, the shadowed figure note's), with every per-onset value a family reads (figure_memory.md S6). Each
-    is a reading of the figure and the plan, never of the second voice's own pitch."""
+    is a reading of the figure and the plan, never of the second voice's own pitch. The figure note it is consonant
+    or dissonant with, and the semitones it rubs, are the figure AS IT SOUNDS (`sounding_figure`): under an applied
+    dominant a natural reading misjudged every interval against its raised notes by a semitone (harmonic_journey_spine.md
+    S9, Bob's BLOCKER on arch Dm/1003 b4: the bass C3 read against Bb4, sounding under B4)."""
     onset: Fraction = onsets[j]
     notes = window.runner_notes
+    heard = sounding_figure(window)
     opens_inside: bool = j == 0 and window.bounds[0] != window.bar_span[0]
     return SpunOnset(
         window=window, j=j, onset=onset, end=end, strong=is_strong_beat_onset(onset, window.metre),
-        fig_midi=_fig_sounding(fig_notes=notes, onset=onset),
+        fig_midi=_fig_sounding(fig_notes=heard, onset=onset),
         fig_dir=fig_dir_at(fig_notes=notes, onset=onset, prev_onset=onsets[j - 1] if j > 0 else None),
-        rub_pcs=semitone_rub_pcs(fig_notes=notes, onset=onset, end=end),
+        rub_pcs=semitone_rub_pcs(fig_notes=heard, onset=onset, end=end),
         states_root=owes_root(pin=window.chord.root_pin, onset_index=j),
         change_pcs=window.chord.chord_pcs if opens_inside else frozenset(),
         approach=window.peer.approach if window.peer is not None and j == len(onsets) - 1 else None)

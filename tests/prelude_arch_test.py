@@ -41,6 +41,9 @@ from realizer.realize_plan import STATE_SUBJECT, vm_figure_bars
 from tracer import NullTracer
 
 _KEY = "C"
+# The arch at home only: these checks are the phase bank's own invariants, which a journey that never leaves home
+# keeps (the travelling spin is phase_bank_journey_test's).
+_HOME_ONLY: list[tuple[int, str]] = [(1, _KEY)]
 # The arch preset's owner parts on keyboard_2 (K2): the rotation from the first part, both pedals on it. A
 # span names its owner as that part (K3): _S the first part (the soprano), _B the foundation (the bass).
 _FORMATION = load_formation("keyboard_2")
@@ -57,7 +60,8 @@ _FIFTH_STEPS_DOWN = 4
 
 
 def _phases(body_end: int = _BODY) -> list[tuple[str, FigurationSpec]]:
-    return _phase_spans(home_key=_KEY, body_end=body_end, turns=_phase_turns(body_end=body_end, parts=_PARTS))
+    return _phase_spans(home_key=_KEY, body_end=body_end, turns=_phase_turns(body_end=body_end, parts=_PARTS),
+                        key_journey=_HOME_ONLY)
 
 
 def _is_descending_fifth(frm: int, to: int) -> bool:
@@ -101,7 +105,8 @@ class CheckThePhaseBank:
         and the first SPIN turn are bass-led and the SPIN alternates bass / soprano, while the pedals keep part 0
         (soprano). Falsifiable against a planner that still wrote the soprano for the HEAD or the first turn."""
         led_low = OwnerParts(rotation=(1, 0), pedal=0, develop=0, spin=0, migration=1)
-        phases = _phase_spans(home_key=_KEY, body_end=_BODY, turns=_phase_turns(body_end=_BODY, parts=led_low))
+        phases = _phase_spans(home_key=_KEY, body_end=_BODY, turns=_phase_turns(body_end=_BODY, parts=led_low),
+                              key_journey=_HOME_ONLY)
         spins = [fg for name, fg in phases if name == "SPIN"]
         assert phases[0][1].lead_part == _B, phases[0]
         assert [fg.lead_part for fg in spins] == [_B if i % 2 == 0 else _S for i in range(len(spins))]

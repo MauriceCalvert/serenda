@@ -515,3 +515,75 @@ ear-gated texture change merged.
 planner into compose behind the device-schedule subordination (§4) — the first ear-gated step — and
 mine transformation vocabulary (§3, item 3) and quality-to-goal moves (§6, item 4). All ear-gated;
 held for review. Integration of the branch stack also waits for the morning greenlight.
+
+## 9 · The arch prelude joins the spine (2026-11-16)
+
+**The fault, by his ear:** published `011_Prelude_arch_C_Major_Harpsichord` (seed 1002) is "rather childish".
+Read from its notes: 727 notes and not one sharp or flat; the right hand states one triad figure twice a
+half-bar over plain diatonic triads; the figure trades hands every 3 bars; the only dissonance is the final
+4-3.
+
+**Root cause:** the §0 ruling ("there has to be a journey which is decided by the planner") was built for
+`prelude`, never for `prelude_arch`. The arch was restored from the WTC 846 phase bank (vm_migration.md
+S5.6b) with "Single home key (v1)": `journey_labels` returns the tonic, every span sounds in the home key,
+and its harmony is a fixed degree list (HEAD I-ii-V-I, SPIN the circle 4-7-3-6-2 tiled for about 24 bars,
+the two pedals). It passes the grid none of the prelude's harmony: no `pivot_seams`, no drawn `quality`, so
+every chord is a plain diatonic triad. Bach's preludes (`data/mined/preludes/prelude_journey.yaml`, 95
+movements): 92 change key area, median 6 areas of 6 bars; 3 stay on the tonic. 846 itself, the arch's
+model, goes to G and touches D minor and A minor before its dominant pedal.
+
+**The design.** The arch keeps its FORM -- HEAD, the descending-fifths SPIN, the dominant and tonic pedals,
+the broken-chord fabric, the hand trade -- and takes the prelude's journey and harmony:
+1. **The key journey** (`PreludeArchModel.plan_spine`, then `build_spans`): `plan_journey` over the
+   `preludes` slice's mined alphabet (mode `alphabet`, the prelude's), drawn at plan time. Its INTERIOR
+   (between the opening and the closing tonic) is laid on the SPIN only, scaled onto the spin's owner
+   turns: each turn sounds in the key the journey holds at its scaled start. HEAD, GATHER and PEDAL stay
+   home. A key that falls between two turn starts is not realised (the prelude's block-alignment limit).
+   The cadence plan is the default spine's, unchanged.
+2. **The circle in each key**: one circle of 4-7-3-6-2 runs on through the whole spin, each bar's degree
+   read in its turn's key. The circle is the arch's own declared device; the journey only transposes it.
+3. **The key changes**: each ARRIVAL opens on its own tonic (`phase_bank_journey.spin_progressions`) after
+   its own applied dominant, planned on the bar before it (`arrival_dominants` -> the grid's `secondaries`,
+   no cadence); the last spin bar before a foreign-key GATHER takes V of home. Measured first with the
+   prelude's `pivot_seams` and a tonic-withheld circle in every key: seed 1002's C -> A minor -> C sounded
+   12 accidentals in 704 notes and no G#, because `pivot_seams` voices only a fifth-up seam and a circle that
+   withholds tonic and dominant states no key (A minor's is C major's white notes).
+4. **Chord quality**: `quality=quality_context(seed)`, the mined draw the prelude takes: each diatonic
+   slot draws its triad or its diatonic seventh. The draw never alters a chord's root or fifth, so a
+   held pedal stays a chord tone.
+
+**What it does not address:** the drawn cell is a three-note triad shape, so over a seventh chord the
+figure may not sound the seventh; the hand trade every 3 bars is his ear-tuning (2026-08-19) and stays.
+
+**Prediction** (four seeds, two major and two minor): every piece 0 checker ERRORs; each visits at least
+two keys besides home in its spin (traced `L2p Phase SPIN ... in <key>`); each has accidentals; seventh
+chords drawn. Measured below.
+
+**Measured** (one compose at a time, `s/prelude-arch-harmony` output `arch_j/`):
+
+| Piece | Journey | ERRORs | Accidentals | Half-bars spelling a seventh |
+|---|---|---|---|---|
+| C/1002 | C, Am@5, C@32 | 0 | 8 | 21 of 75 (published 011: 10, 0 accidentals) |
+| C/1000 | C, G@5, Em@13, C@31 | 0 | 53 | 11 of 73 |
+| Am/1001 | Am, Em@5, Am@31 | 0 | 71 | 20 of 55 |
+| Dm/1003 | Dm, Am@5, F@8, Gm@17, F@23, Dm@30 | 0 | 74 | 12 of 71 |
+
+The prediction held but for its key count: C/1002 and Am/1001 visit one key besides home, because their
+mined journeys draw one area twice (C, Am, Am, C). Bob read C/1002 and Dm/1003 blind.
+- **C/1002:** no BLOCKER; still "a schoolroom exercise": its one excursion leaves the harmony circling C.
+- **Dm/1003:** "naive, not childish", the harmony now has colour (the G minor digression, the augmented
+  chords). One **BLOCKER** (medium confidence): bar 4, beat 1.5, the bass C3 under the planned V/v (E major),
+  leapt into from E2 and out to E3; the checker raises nothing. **Root, measured** (the peer solve wrapped at
+  bar 4, no source changed): the solve read the figure as WRITTEN -- G4, Bb4, Bb3 -- while it sounds G#4, B4, E5,
+  because a slot's raise is applied after the lines are planned and the second voice's per-onset reads
+  (`SpunOnset.fig_midi`, `rub_pcs`) took the natural pitches. Against Bb4 the C3 is no semitone, so its `rub` went
+  uncharged and C3 was the exact optimum; with C removed the solve took F2. **Fix** (shared with `prelude`): those
+  reads take the figure as it sounds (`spun_vertical.sounding_figure`, figure_memory.md S6). Recomposed one at a
+  time, 0 ERRORs each: arch Dm/1003 (bar 4 now E2-F2-E2, a neighbour under V of A minor; 2 of 513 notes moved),
+  arch C/1002 (unchanged, 0 of 703), prelude Dm/1003 and C/1000 (no before-compose: their movement is not
+  measured).
+- **Both, the cause of what is left of "naive"** (FLAWs, recurring): the figure is RE-SEATED as a block on every
+  chord, so its top note seesaws a fifth to a seventh each half-bar and nothing is voice-led from chord to
+  chord; two chords a bar like clockwork; static pedals; a bare two-voice close. These are the figure and
+  realizer layers, not the harmony.
+
