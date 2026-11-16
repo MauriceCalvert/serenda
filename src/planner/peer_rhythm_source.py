@@ -20,7 +20,9 @@ from __future__ import annotations
 from common.constants import MINED_DIR
 
 import statistics
+from collections import Counter
 from dataclasses import replace
+from fractions import Fraction
 from pathlib import Path
 
 from axis_draw.axis_streams import axis_rng
@@ -28,11 +30,14 @@ from common.constants_planner_axes import (
     SEED_AXIS_PEER_SALT, SEED_AXIS_PEER_SHAPE_SALT, SEED_AXIS_PEER_UNIT_SALT,
 )
 from common.constants import FIGURE_FAMILY_DIALOGUE
-from common.domain import FigurationSpec
+from common.domain import FigurationSpec, GestureCell
 from common.figure_currency import cell_currency
 from common.peer_grammar import PeerBarGrammar
 from planner.peer_restate_table import load_peer_restate
 from planner.peer_rhythm_table import PeerRhythmTable, load_peer_rhythm_table
+from realizer.spun_peer_grid import grid_levels
+from theory.metre import beat_length
+from theory.metre_beats import subdivision_length
 
 PEER_RHYTHM_TABLE_PATH: Path = (
     MINED_DIR / "_corpus" / "peer_rhythm.yaml"
@@ -130,6 +135,26 @@ def _position_scale(
     }
 
 
+def rate_metre(*, metre: tuple[int, int], cell: GestureCell, table: PeerRhythmTable) -> str:
+    """The metre whose peer RATES a dialogue span reads (prelude_voices.md S14): its own, unless the peer's grid reads
+    finer levels off the figure (`spun_peer_grid.grid_levels`) -- then the profiled metre of the same bar length whose
+    NOTATED levels those are. A 2/2 at 16ths is held to the crotchet beat and the 8th subdivision, so it reads 4/4's
+    rates (the same sixteen slots); read by its barring it took the alla breve's, measured where the minim moves fast,
+    and its second voice sounded 4.4 notes a bar under a figure of twelve (arch Dm/1003, "too placid")."""
+    own: str = f"{metre[0]}/{metre[1]}"
+    notated: tuple[Fraction, Fraction] = (beat_length(metre=metre), subdivision_length(metre=metre))
+    unit: Fraction = Counter(cell.durations).most_common(1)[0][0]
+    levels: tuple[Fraction, Fraction] = grid_levels(beat=notated[0], sub=notated[1], unit=unit)
+    if levels == notated:
+        return own
+    bar: Fraction = Fraction(metre[0], metre[1])
+    for key in sorted(table.currency_profiles.get(cell_currency(cell), {})):
+        n, d = (int(x) for x in key.split("/"))
+        if Fraction(n, d) == bar and (beat_length(metre=(n, d)), subdivision_length(metre=(n, d))) == levels:
+            return key
+    return own
+
+
 def _assert_served(*, span: FigurationSpec, metre: tuple[int, int], path: Path) -> None:
     """A dialogue span whose figure the refusal gate should have stopped is a caller that skipped
     `serves_figure` -- a throw naming the ruling, never a peer drawn against a refused figure."""
@@ -149,6 +174,7 @@ def stamp_peer_grammar(
     *, spans: list[FigurationSpec], seed: int, metre: tuple[int, int], total_bars: int,
     handover: frozenset[int] = frozenset(), path: Path = PEER_RHYTHM_TABLE_PATH,
     lift_bars: frozenset[int] = frozenset(), restate_path: Path = PEER_RESTATE_PATH,
+    floor_level: bool = False,
 ) -> list[FigurationSpec]:
     """Draw the piece's peer rhythm on its own salt and stamp it onto every spun_dialogue span
     (A005: drawn once in the planner, read by the executor).
@@ -217,12 +243,13 @@ def stamp_peer_grammar(
     population = table.density_values()
     rng = axis_rng(seed=seed, salt=SEED_AXIS_PEER_SALT)
     density: float = rng.choice(population)
-    tilt: float = density / statistics.median(population)
     # The shape rides its OWN stream, so the density draw above and the per-bar coins below are
     # byte-unchanged by its arrival -- without that, adding the shape re-rolls every bar and its
-    # effect cannot be told from reseeding noise (measured, 2026-08-15).
-    shape: tuple[float, ...] = axis_rng(
-        seed=seed, salt=SEED_AXIS_PEER_SHAPE_SALT).choice(table.rising_shapes())
+    # effect cannot be told from reseeding noise (measured, 2026-08-15). Drawn WITH its movement's level (the same
+    # index `rising_shapes` would give); *floor_level* (the arch, prelude_voices.md S14) sounds the shape at no less
+    # than that level, so a low draw still develops as its Bach source does.
+    shape, source_level = axis_rng(seed=seed, salt=SEED_AXIS_PEER_SHAPE_SALT).choice(table.rising_curves())
+    tilt: float = (max(density, source_level) if floor_level else density) / statistics.median(population)
     metre_key: str = f"{metre[0]}/{metre[1]}"
     pooled = table.profile(metre=metre_key).rates
     bars: int = max(0, total_bars)
@@ -236,7 +263,8 @@ def stamp_peer_grammar(
     unit_coins: tuple[float, ...] = tuple(unit_rng.random() for _b in range(bars))
     return [
         replace(sp, peer_grammar=_span_grammar(
-            rates=table.currency_profile(metre=metre_key, currency=cell_currency(sp.spun_cell)).rates,
+            rates=table.currency_profile(metre=rate_metre(metre=metre, cell=sp.spun_cell, table=table),
+                                         currency=cell_currency(sp.spun_cell)).rates,
             coins=coins, tilt=tilt, scale=scale, handover=handover, lift_bars=lift_bars,
             unit_bar=sp.start_bar, restating=_restating(span=sp, coins=unit_coins, rate=restate)))
         if sp.figure_family == _DIALOGUE_FAMILY else sp

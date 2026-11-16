@@ -83,6 +83,23 @@ class PeerRhythmTable:
         target, the `relief_schedule._MEASURED_RELIEF_PERCENT` role."""
         return tuple(sorted(row.density for row in self.densities))
 
+    def rising_curves(self) -> tuple[tuple[tuple[float, ...], float], ...]:
+        """The RISING sub-population as (normalised shape, the movement's own level): `rising_shapes`' shapes in
+        their order, each with the median it was normalised by -- the level Bach sounds that shape at (the arch's
+        floor, prelude_voices.md S14)."""
+        return tuple(zip(self.rising_shapes(), self._rising_levels()))
+
+    def _rising_levels(self) -> tuple[float, ...]:
+        """Each rising movement's curve median, in `rising_shapes`' order."""
+        return tuple(statistics.median(row.curve) for row in self.densities if self._rises(row))
+
+    @staticmethod
+    def _rises(row: "PeerDensityRow") -> bool:
+        """The rising class's test (`rising_shapes`' docstring), one statement of it."""
+        half: int = len(row.curve) // 2
+        return (statistics.mean(row.curve[half:]) > statistics.mean(row.curve[:half]) and row.curve[-1] > row.curve[0]
+                and statistics.median(row.curve) > 0)
+
     def rising_shapes(self) -> tuple[tuple[float, ...], ...]:
         """The RISING sub-population's curves as normalised shapes -- each divided by its own
         median, so it is a pure multiplier averaging ~1 and carries trajectory without level.
@@ -107,17 +124,8 @@ class PeerRhythmTable:
 
         A movement whose curve has a zero median is dropped: it rests through more than half its
         bins, so it states no trajectory to normalise, and scaling by it would divide by zero."""
-        out: list[tuple[float, ...]] = []
-        for row in self.densities:
-            half: int = len(row.curve) // 2
-            if statistics.mean(row.curve[half:]) <= statistics.mean(row.curve[:half]):
-                continue
-            if row.curve[-1] <= row.curve[0]:
-                continue
-            mid: float = statistics.median(row.curve)
-            if mid <= 0:
-                continue
-            out.append(tuple(c / mid for c in row.curve))
+        out: list[tuple[float, ...]] = [
+            tuple(c / statistics.median(row.curve) for c in row.curve) for row in self.densities if self._rises(row)]
         assert len(out) >= HULL_MIN_POPULATION, (
             f"only {len(out)} rising peer-density shape(s) in the population, below "
             f"HULL_MIN_POPULATION ({HULL_MIN_POPULATION}); a piece draws its density trajectory "

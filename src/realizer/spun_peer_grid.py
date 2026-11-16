@@ -42,12 +42,31 @@ def _steady(*, offset: Fraction, step: Fraction, nxt: Fraction) -> bool:
     return offset % step == 0 or nxt <= -(-offset // step) * step  # lawcheck: L028 a time offset on its own grid, one unit
 
 
+_BEAT_FIGURES: int = 4          # a beat of the slower voice under a running figure: four figure values
+_SUB_FIGURES: int = 2           # its subdivision: two
+
+
+def grid_levels(*, beat: Fraction, sub: Fraction, unit: Fraction | None) -> tuple[Fraction, Fraction]:
+    """The beat and subdivision the peer is held to, read off the FIGURE (prelude_voices.md S14): C3 S17 measured
+    Bach's slower voice UNDER a figure, so its levels are four and two figure values wherever those are finer than
+    the notated level and divide it. At 16ths in 4/4 and 3/4 they are the notated levels; a 6/8 keeps its dotted beat
+    (a crotchet does not divide it); a 2/2 at 16ths takes the crotchet beat and the 8th subdivision its time has
+    (his 2/2 Andante, half = 32, moves at 4/4's pace: read by its barring it lost every 8th, arch Dm/1003)."""
+    if unit is None:
+        return beat, sub
+
+    def level(notated: Fraction, fine: Fraction) -> Fraction:
+        return fine if fine < notated and notated % fine == 0 else notated  # lawcheck: L028 a length on its own grid, one unit
+    return level(beat, _BEAT_FIGURES * unit), level(sub, _SUB_FIGURES * unit)
+
+
 def figure_grid(*, window: SpunWindow, onsets: Sequence[Fraction]) -> list[Fraction]:
     """*onsets* of the peer kept to the figure's grid and never tied over a beat or a subdivision from off it (module
-    docstring)."""
+    docstring), the beat and subdivision read off the figure (`grid_levels`)."""
     unit: Fraction | None = _figure_value(window)
     start, bar_start = window.bounds[0], window.bar_span[0]
-    beat, sub = beat_length(metre=window.metre), subdivision_length(metre=window.metre)
+    beat, sub = grid_levels(beat=beat_length(metre=window.metre), sub=subdivision_length(metre=window.metre),
+                            unit=unit)
     zone: tuple[Fraction, Fraction] | None = (None if window.breath is None else
                                               (window.breath.breath.approach, window.breath.breath.landing))
 

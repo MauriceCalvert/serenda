@@ -439,7 +439,7 @@ class PreludeArchModel(CompositionModel):
         # spans and the phase bank's owner schedule, stated once per owner turn in the trace (D003).
         owners: OwnerSchedule = _phase_owners(turns=turns)
         spans = plan_texture(figurations=stamp_peer_grammar(
-            spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
+            spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars, floor_level=True,
         ), owners=owners, scoring=scoring, base_subdivision=brief.base_subdivision, seat_targets=seats)
         # The PHRASE BREATHS (stage BR) over the arch's own phrase ends -- the head's end, the circle's seams, the
         # spin's end (his answer 6, 2026-10-07 (survey_2026-10-07_constraints S5): the arch breathes;

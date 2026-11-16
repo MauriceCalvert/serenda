@@ -50,6 +50,9 @@ class JourneyVocabulary:
     backbones: tuple[Backbone, ...]            # common short itinerary shapes, by count
     typical_bars_per_area: int
     typical_key_areas: int
+    # The share of key-area arrivals Bach approaches by the incoming key's APPLIED dominant
+    # (`analysis.harmony.journey_approach`, harmonic_journey_spine.md S9): the rest pivot obliquely.
+    applied_arrival_share: float
 
 
 def load_journey_vocabulary(path: Path) -> JourneyVocabulary:
@@ -67,6 +70,7 @@ def load_journey_vocabulary(path: Path) -> JourneyVocabulary:
     bars_per_area, areas = _load_size(data=data, path=path)
 
     return JourneyVocabulary(
+        applied_arrival_share=_load_applied_share(data=data, path=path),
         station_budget=budget,
         key_area_dwell=dwell,
         backbones=backbones,
@@ -128,6 +132,22 @@ def _load_backbones(*, data: dict, path: Path) -> tuple[Backbone, ...]:
         assert int(entry["count"]) >= 1, f"{path}: backbone count must be >= 1; got {entry['count']!r}"
         out.append(Backbone(count=int(entry["count"]), tokens=tokens))
     return tuple(out)
+
+
+def _load_applied_share(*, data: dict, path: Path) -> float:
+    """`arrival_approach.applied.share`, checked against its own counts."""
+    block: object = data.get("arrival_approach")
+    assert isinstance(block, dict), (
+        f"{path}: arrival_approach missing -- re-mine with tools/mine_prelude_journey.py (harmonic_journey_spine.md S9)")
+    arrivals: object = block.get("arrivals")
+    applied: object = block.get("applied")
+    assert isinstance(arrivals, int) and arrivals >= 1 and isinstance(applied, dict), (
+        f"{path}: arrival_approach needs a positive int `arrivals` and an `applied` mapping; got {block!r}")
+    n: object = applied.get("n")
+    share: float = _fraction(applied, "share", path, "arrival_approach.applied")
+    assert isinstance(n, int) and 0 <= n <= arrivals and abs(share - n / arrivals) < 1e-4, (
+        f"{path}: arrival_approach.applied {applied!r} disagrees with its {arrivals} arrivals")
+    return share
 
 
 def _load_size(*, data: dict, path: Path) -> tuple[int, int]:

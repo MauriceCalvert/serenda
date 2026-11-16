@@ -76,3 +76,19 @@ def check_station_proportions_are_time_fractions():
     assert props["tonicisation"] == 0.0
     assert props["other"] == 0.0
     assert sum(props.values()) == pytest.approx(1.0)
+
+
+def check_an_arrival_counts_as_applied_only_with_a_foreign_tone():
+    """`journey_approach.arrival_counts`: C -> G through D major (F# foreign to C) is an applied dominant; C -> F
+    through C major is the dominant's root but C's own tonic, an oblique pivot (REJECT); a chord inside one key is no
+    arrival."""
+    from analysis.harmony.journey_approach import arrival_counts
+    to_g = [("C major", 0, "major"), ("C major", 2, "major"), ("G major", 7, "major")]
+    to_f = [("C major", 0, "major"), ("F major", 5, "major")]
+    to_f7 = [("C major", 0, "dom7"), ("F major", 5, "major")]
+    away = [("C major", 9, "minor"), ("A minor", 9, "minor")]
+    assert arrival_counts(to_g) == (1, 1, 1)
+    assert arrival_counts(to_f) == (1, 1, 0)
+    assert arrival_counts(to_f7) == (1, 1, 1)          # the seventh, Bb, is foreign to C
+    assert arrival_counts(away) == (1, 0, 0)
+    assert arrival_counts([("C major", 0, "major")] * 3) == (0, 0, 0)

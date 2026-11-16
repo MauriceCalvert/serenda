@@ -24,6 +24,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from analysis.harmony.journey_approach import arrival_counts
 from analysis.harmony.journey_mine import (
     STATIONS, backbone, key_area_itinerary, station_itinerary, station_proportions,
 )
@@ -60,6 +61,12 @@ def _read_movement(conn: sqlite3.Connection, movement: int):
     return areas, rows
 
 
+def _read_chords(conn: sqlite3.Connection, movement: int) -> list[tuple[str, int, str]]:
+    """One movement's chords as (local_key, root_pc, quality), in onset order (`journey_approach`)."""
+    return [(str(k), int(r), str(q)) for k, r, q in conn.execute(
+        "SELECT local_key, root_pc, quality FROM tHarmony WHERE movement=? ORDER BY onset", (movement,))]
+
+
 def mine(*, db: Path, slice_name: str) -> dict:
     """Read the slice, build both itineraries per movement, aggregate. Returns everything the
     emitter needs; the DB work is confined here, the vocabulary maths is the pure core."""
@@ -91,6 +98,7 @@ def mine(*, db: Path, slice_name: str) -> dict:
             "backbone": backbone(itinerary=itinerary),
             "proportions": station_proportions(stations=stations),
             "stations": stations,
+            "approach": arrival_counts(_read_chords(conn, movement)),
         })
     conn.close()
     assert per_movement, f"no prelude in slice {slice_name!r} yielded an itinerary"
@@ -133,6 +141,7 @@ def _aggregate(per_movement: list[dict]) -> dict:
     all_area_spans = [span for m in per_movement for span in m["area_spans"]]
 
     return {
+        "approach": tuple(sum(m["approach"][k] for m in per_movement) for k in range(3)),
         "backbone_counts": backbone_counts,
         "itin_counts": itin_counts,
         "prop_stats": prop_stats,

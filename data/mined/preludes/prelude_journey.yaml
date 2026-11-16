@@ -23,6 +23,13 @@ size:
   raw_tKeyArea_rows_median_low:     6
   bars_per_area_median_low:         6
   bars_per_area_range:              [1, 69]
+# the chord BEFORE each key-area arrival (harmonic_journey_spine.md S9): on the incoming
+# dominant's root, and the incoming key's APPLIED dominant (a pitch class foreign to the
+# outgoing key: a raised third, a seventh). An arrival is a local_key change in tHarmony.
+arrival_approach:
+  arrivals:       539
+  dominant_root:  {n: 106, share: 0.1967}
+  applied:        {n: 75, share: 0.1391}
 # fraction of harmonic time per station-type, across the mined preludes.
 station_proportions:
   tonic:          {median_low: 0.4348, mean: 0.4346, p10: 0.3561, p90: 0.5294}

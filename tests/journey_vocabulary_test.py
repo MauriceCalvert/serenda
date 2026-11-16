@@ -31,6 +31,10 @@ itinerary_backbones:
 size:
   key_areas_per_prelude_median_low: 13
   bars_per_area_median_low: 2
+arrival_approach:
+  arrivals:       40
+  dominant_root:  {n: 8, share: 0.2000}
+  applied:        {n: 6, share: 0.1500}
 """
 
 
@@ -45,6 +49,7 @@ def check_loads_the_mined_vocabulary() -> None:
     # collapse the window flicker that gave 13 two-bar areas: the median prelude now dwells 6 bars an area.
     assert v.typical_bars_per_area == 6
     assert any(b.tokens[0] in ("I", "i") and b.tokens[-1] in ("I", "i") for b in v.backbones)
+    assert 0.10 < v.applied_arrival_share < 0.20        # 75 of 539 arrivals approached by an applied dominant
 
 
 def check_loads_a_well_formed_fixture(tmp_path: Path) -> None:
@@ -53,6 +58,16 @@ def check_loads_a_well_formed_fixture(tmp_path: Path) -> None:
     v = load_journey_vocabulary(p)
     assert v.station_budget["predominant"].median == 0.26
     assert v.backbones[0].tokens == ("I", "V", "I")
+
+
+def check_rejects_a_missing_or_inconsistent_arrival_approach(tmp_path: Path) -> None:
+    p = tmp_path / "bad.yaml"
+    p.write_text(_GOOD_YAML.replace("arrival_approach:", "wrong_key:"), encoding="ascii")
+    with pytest.raises(AssertionError, match="arrival_approach missing"):
+        load_journey_vocabulary(p)
+    p.write_text(_GOOD_YAML.replace("{n: 6, share: 0.1500}", "{n: 6, share: 0.3000}"), encoding="ascii")
+    with pytest.raises(AssertionError, match="disagrees"):
+        load_journey_vocabulary(p)
 
 
 def check_rejects_missing_station_proportions(tmp_path: Path) -> None:

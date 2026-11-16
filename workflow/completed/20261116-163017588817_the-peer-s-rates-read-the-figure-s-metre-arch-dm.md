@@ -1,0 +1,5 @@
+## 2026-11-16 (16:30) — The peer's rates read the figure's metre: arch Dm/1003 lively
+
+His ear on the developed Dm/1003: still too placid. Cause: its typical draw (0.586) realised 4.4 notes a bar because the 2/2 rate table (Bach's alla breve) was read by the barring, as the grid was. Fix: peer_rhythm_source.rate_metre -- a dialogue span reads the rates of the profiled metre of the same bar length whose notated levels are the ones grid_levels holds it to (2/2 at 16ths -> 4/4); an 8th figure in 2/2 and every other metre keep their own; the coins are unchanged. Shared with prelude.
+
+Recomposed, 0 ERRORs: Dm/1003 spin 4.6 and 6.5 a bar, 59% and 77% 8th-or-faster (was 3.5/4.4, 43%/29%); C/1000 9.4 and 11.5. Bob, no BLOCKER: Dm/1003 lively and developing; C/1000 never in lockstep. FLAWs in both: thin two-note close; C/1000 a long G area. Renders in d:\downloads\serenda\prelude_arch_lively\. 169 peer tests pass, lawcheck clean. prelude 2/2 pieces not composed; full suite not run. prelude_voices.md S14.

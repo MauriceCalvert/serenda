@@ -17,6 +17,7 @@ def render(*, result: dict, agg: dict) -> str:
     """The whole YAML document as a string, from the mined `result` and its aggregate `agg`."""
     lines = (
         _render_head(result=result, agg=agg, stamp=result["stamp"])
+        + _render_approach(agg=agg)
         + _render_stats(agg=agg)
         + _render_preludes(pm=result["per_movement"])
     )
@@ -63,6 +64,22 @@ def _render_head(*, result: dict, agg: dict, stamp: dict) -> list[str]:
         f"{size['bars_per_area_max']}]",
     ]
     return head
+
+
+def _render_approach(*, agg: dict) -> list[str]:
+    """How each key-area arrival is approached (`analysis.harmony.journey_approach`): of the chords before an
+    arrival, how many stand on the incoming dominant's root, and how many are its APPLIED dominant."""
+    arrivals, dominant_root, applied = agg["approach"]
+    assert arrivals > 0, "no key-area arrival in the slice: the approach shares would divide by zero"
+    return [
+        "# the chord BEFORE each key-area arrival (harmonic_journey_spine.md S9): on the incoming",
+        "# dominant's root, and the incoming key's APPLIED dominant (a pitch class foreign to the",
+        "# outgoing key: a raised third, a seventh). An arrival is a local_key change in tHarmony.",
+        "arrival_approach:",
+        f"  arrivals:       {arrivals}",
+        f"  dominant_root:  {{n: {dominant_root}, share: {dominant_root / arrivals:.4f}}}",
+        f"  applied:        {{n: {applied}, share: {applied / arrivals:.4f}}}",
+    ]
 
 
 def _render_stats(*, agg: dict) -> list[str]:

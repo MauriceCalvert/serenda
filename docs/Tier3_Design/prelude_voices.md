@@ -2789,3 +2789,92 @@ Each new module <= 80 statements and each function <= 30, measured directly.
 - spun_gesture.py:189 names a `wtc_prelude` genre that has no genre file.
 - spun_suspension.py's module docstring (:1-18) and the `_suspension`, `spin_bar_suspension` and `_suspension_support` (deleted at the parts core's M1) docstrings (:74, :120, :186) say the suspension "lives at the downbeat". Since B3 it fires at every chord window's first strike with a carried pitch (:145-153, `j == 0` over `window_strikes`, :191; spun_request.py:73-79).
 - `solve_placements` raises a TypeError (register_script_solve.py:93, when a span before the last has no states) or a ValueError (:99, when the last span has none), not an L030 refusal. Unreachable at HEAD because every DPSpan builder asserts non-empty seats (register_script_costs.py:69, :170; episode_band_seats.py:92), but live once hooks exist; the assert lands with the hooks in C11 (RQ12). *(Done at C11.)*
+
+## 14. The arch second voice DEVELOPS (2026-11-16, his ear)
+
+**His ear** (arch C/1002 and Dm/1003, both on the planned key journey, harmonic_journey_spine.md S9): *"both pieces
+start naively. after stating the arpeggio idea, C_1002 moves on to more complex rhythms and melodies. Dm_1003 just
+keeps repeating the same idea ad nauseum, just changing hands."*
+
+**Measured.** The FIGURE never varies in either piece: every figure bar is `111113111113` (16ths). What differs is
+the SECOND voice, the hand not carrying the figure:
+
+| Seed | Metre | Peer density drawn (x median) | Restate | Second voice after the head |
+|---|---|---|---|---|
+| C/1002 | 4/4 | 1.48 | 0.46 | 8th and 16th counter-melodies, many rhythms |
+| Dm/1003 | 2/2 | 0.98 | 0.73 | crotchets and minims |
+| C/1000 | 2/2 | 0.95 | 0.06 | crotchets and minims |
+| Am/1001 | 3/4 | 0.28 | 0.15 | mostly long notes |
+
+Three of four plod; C/1002's development is a LUCKY DRAW. Nothing in the arch plans that the second voice grows:
+its level is one per-piece scalar from the whole mined population (`stamp_peer_grammar`: 251 movements, density
+0.14-1.0), and a median or low draw keeps it an accompaniment throughout.
+
+**And in 2/2 it is held to crotchets by notation.** Dm/1003's DRAWN patterns are busy (bar 17 draws slots 0, 2, 4, 6,
+10, 12, 15; probe of `stamp_peer_grammar`), but it sounds three notes (`484`). `spun_peer_grid.figure_grid` (Bob's
+"the left hand limps", C3 S17) keeps an onset off the metre's SUBDIVISION only inside a run at the figure's own
+speed, and reads the NOTATED levels: in 2/2 the beat is the minim and the subdivision the crotchet, so every drawn
+quaver is dropped. At his 2/2 Andante floor (half = 32, ruled 2026-08-19) the crotchet lasts as long as 4/4's at 59:
+the same music in time, held a level coarser by its barring (the #0486 class: "a bar is a unit of notation, not of
+time"). The 2/2 rate table is also Bach's ALLA BREVE (quaver slots ~0.35, semiquaver ~0.1, against 4/4's ~0.58 and
+~0.2-0.28), measured where the minim moves fast.
+
+**What the goal requires** (his sentence is the spec): after the head states the figure, the second voice MOVES ON
+-- into more complex rhythms and a line of its own -- on every seed and in every metre the arch draws; the head may
+stay the plain statement it is (BWV 846 opens so).
+
+**Design.**
+1. **The development is a PLAN FACT, from Bach's curves.** The rising sub-population's curves (`PeerRhythmTable.
+   rising_shapes`, 87 movements) are normalised and multiplied onto the piece's drawn level -- which may sit far
+   below the movement the shape came from (Am/1001: 0.28x the median under a shape whose source runs about 0.8x).
+   The arch FLOORS its level at its source movement's own (`rising_curves`: shape and level from one row): a Bach
+   shape is sounded at no less than the level Bach sounds it. A draw above the floor is kept (C/1002's 1.48x, the
+   one he liked, is unchanged). Measured first: reading the ABSOLUTE curve outright puts the head at 0.83x and the
+   last third at 1.11x the median (quartile medians) -- which would TAME C/1002 -- so the floor, not the curve.
+   (The rate table, the coins and the rhythmic unit stay as they are.)
+2. **The peer's grid reads the FIGURE's levels** (his choice, 2026-11-16: "change the peer grid"). C3 S17 measured
+   Bach's slower voice UNDER A FIGURE (no 16th under an 8th figure, syncopation .015 under a 16th), so
+   `figure_grid`'s beat and subdivision are four and two figure values wherever those are finer than the notated
+   level and divide it: 4/4 and 3/4 at 16ths unchanged, 6/8 keeps its dotted beat (a crotchet does not divide it),
+   2/2 at 16ths takes the crotchet beat and the 8th subdivision its time already has. Shared with `prelude`.
+
+**Prediction** (four seeds, two major and two minor, one compose at a time): every piece 0 checker ERRORs; Dm/1003
+and C/1000 (2/2) sound 8ths in the second voice through the spin where they sounded none; Am/1001's second voice
+attacks more per bar in the spin than in its head; C/1002 changes little (its level is above its floor, its metre
+4/4).
+
+**Measured** (one compose at a time, output `develop/`; the second voice per bar, and its share of notes an 8th or
+shorter), before -> after:
+
+| Piece | Floor | Head | Spin, first third | Spin, last third |
+|---|---|---|---|---|
+| C/1002 | kept (0.889 > 0.5) | 2.8, 18% (unchanged) | 9.3, 94% (unchanged) | 9.1, 95% (unchanged) |
+| Dm/1003 | kept (0.586 > 0.438) | 2.8, 0% | 2.5 -> 3.5, 0% -> 43% | 4.0 -> 4.4, 12% -> 29% |
+| Am/1001 | raised 0.167 -> 0.5 | 1.8 -> 2.0, 0% | 3.4 -> 4.0, 74% -> 69% | 3.1 -> 3.5, 80% -> 71% |
+| C/1000 | raised 0.571 -> 1.0 | 1.8 -> 3.8, 0% -> 27% | 3.1 -> 6.6, 28% -> 75% | 2.8 -> 6.9, 14% -> 76% |
+
+The prediction held, 0 ERRORs each. Dm/1003 develops but stays under half C/1002's activity: its draw is above its
+floor and the 2/2 rate table is the alla breve's. The grid change reaches `prelude`'s 2/2 pieces too; none was
+composed here (E012's four went to the arch).
+
+Bob read Dm/1003 and C/1000 blind: no BLOCKER in either. Both name ONE recurring cause of what is left: the spin
+TRADES two fixed textures (the figure in the right hand; a slow tune over the figure in the left) in about three-bar
+blocks -- "going round the block" (Dm/1003), "the changes are swaps, not growth: no rise in register or density"
+(C/1000) -- and the figure itself never changes. The three-bar trade is `SPIN_SWAP_BARS`, his ear-tuning of
+2026-08-19. Dm/1003 he reads as developing "partly"; both build to the pedal flourish and close thin. Renders of
+Dm/1003 and C/1000 in d:\downloads\serenda\prelude_arch_develop\ for his ear.
+
+**His ear on that Dm/1003: "still too placid".** Its draw (0.586) is a typical Bach prelude's (the 22 preludes in
+the table: median about 0.58, the whole population 0.6), yet it realised 4.4 notes a bar under a figure of twelve:
+the 2/2 RATE table (per-bar rates summing to about 5.2 attacks against 4/4's 7.0 over the same sixteen slots) is
+read by the barring, as the grid was. 3. **The rates read the metre whose notated levels are the figure's**
+(`peer_rhythm_source.rate_metre`): a 2/2 at 16ths, held to 4/4's levels by the grid, reads 4/4's rates; an 8th
+figure in 2/2 and every metre the figure leaves keep their own. The coins stay the piece's own; only the thresholds
+move. Recomposed, 0 ERRORs (output `rates/`): Dm/1003's spin 3.5 -> 4.6 and 4.4 -> 6.5 a bar, 8th-or-faster 59% and
+77% (C/1002's 9.3 and 9.1, 95%); C/1000 9.4 and 11.5 a bar -- near its figure's twelve, read for lockstep.
+Bob, blind, no BLOCKER in either: Dm/1003 "lively ... develops, audibly ... a real journey with a shape, not
+wallpaper" (FLAWs: the bare two-note close, b35-36; the struck F2 neighbour under E major, b4; a pedal that turns
+dominant only at b32); C/1000 never in lockstep ("the hands interlock: one runs while the other moves in quavers";
+FLAWs: thirty bars in G with C reclaimed in three, the middle circling with literal repeats, a hollow close).
+Renders in d:\downloads\serenda\prelude_arch_lively\ for his ear.
+
