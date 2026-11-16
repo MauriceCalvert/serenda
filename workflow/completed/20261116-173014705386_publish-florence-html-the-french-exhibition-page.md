@@ -1,0 +1,3 @@
+## 2026-11-16 (17:30) — publish/florence.html: the French exhibition page
+
+tools/publish_html.py now writes publish/florence.html beside index.html: the French template tools/publish_page/florence.html (title, explanation, headings) and its vocabulary tools/publish_page/florence.yaml, which translates each title from the folder's <name>_<key>_<mode>[_<consort>] (e.g. 'Prelude en arche en do majeur, clavecin', 'Partita sur Scarborough Fair en re mineur'), the work's links 'Mouvement 1/2'. A phrase missing from the vocabulary stops the run naming it. Checked served: lang fr, 11 players, 9 + 2 rows, the capriccio FLAC played. Tests 10 pass (must-rejects: an untranslated name, an unparseable title); lawcheck clean; runbook section 4.

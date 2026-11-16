@@ -1,14 +1,22 @@
-r"""Write ``publish/index.html``: the page that exhibits the published pieces.
+r"""Write ``publish/index.html`` and its French twin ``publish/florence.html``: the pages that exhibit the
+published pieces.
 
     .venv\Scripts\python.exe tools\publish_html.py
 
-The page is ``tools/publish_page/template.html`` with its two markers replaced by tables, one row per bundle
+Each page is its template in ``tools/publish_page/`` (``template.html``, ``florence.html``) with its two markers
+replaced by tables, one row per bundle
 (``publish/NNN_*/``, the runbook's section 4): a player for the ``.flac`` (video.js over an ``<audio>`` element,
 the player Wikipedia's media handler uses), the title (the folder name without its index, underscores read as
-spaces), the score ``.pdf`` and the MusicXML (one ``.mxl``, or one per movement of a work, ``.m1.mxl`` ...).
+spaces), the score ``.pdf``, the MusicXML (one ``.mxl``, or one per movement of a work, ``.m1.mxl`` ...) and the
+``.brief`` that republishes it.
 A bundle whose ``.brief`` names the genre ``partite`` -- variations on a borrowed tune -- goes in the second table.
 A folder without the ``NNN_`` index (``_superseded``) is no bundle and is skipped. Every link is relative, so the
 page works opened from disk or served from the folder. Rewritten whole each run.
+
+The French page translates each title from its vocabulary, ``tools/publish_page/florence.yaml``: the folder is
+``NNN_<name>_<key>_<mode>[_<consort>]`` and the title reads ``<name> en <key> <mode>[, <consort>]`` ("Prelude arch C
+Major Harpsichord" is "Prelude en arche en do majeur, clavecin"). A phrase missing from the vocabulary STOPS the run,
+naming it -- never a title left half in English.
 """
 from __future__ import annotations
 
@@ -22,7 +30,15 @@ import yaml
 
 from publisher._paths import PUBLISH_DIR
 
-TEMPLATE: Path = Path(__file__).resolve().parent / "publish_page" / "template.html"
+PAGE_DIR: Path = Path(__file__).resolve().parent / "publish_page"
+TEMPLATE: Path = PAGE_DIR / "template.html"
+# (template, the page it writes in publish/, its vocabulary or None for the titles as the folders spell them)
+PAGES: tuple[tuple[str, str, str | None], ...] = (
+    ("template.html", "index.html", None),
+    ("florence.html", "florence.html", "florence.yaml"),
+)
+_FOLDER_TITLE: re.Pattern[str] = re.compile(
+    r"^(?P<name>.+?) (?P<note>[A-G])(?P<acc>[#b]?) (?P<mode>Major|Minor)(?: (?P<consort>.+))?$")
 PIECES_MARKER: str = "<!-- PIECES -->"
 TUNES_MARKER: str = "<!-- TUNES -->"
 _TUNE_GENRE: str = "partite"
@@ -61,20 +77,44 @@ def _href(path: Path) -> str:
     return html.escape(f"{quote(path.parent.name)}/{quote(path.name)}")
 
 
-def _row(folder: Path) -> str:
+def _word(vocabulary: dict, table: str, phrase: str, folder: Path) -> str:
+    words: object = vocabulary.get(table)
+    assert isinstance(words, dict) and isinstance(words.get(phrase), str), (
+        f"{folder.name}: {phrase!r} has no translation under `{table}` in tools/publish_page/florence.yaml; add it")
+    return words[phrase]
+
+
+def translated_title(title: str, *, vocabulary: dict, folder: Path) -> str:
+    """*title* (the folder's own, spaces for underscores) in the vocabulary's language (module docstring)."""
+    found = _FOLDER_TITLE.match(title)
+    assert found, (f"{folder.name}: the title {title!r} is not '<name> <key> Major|Minor [<consort>]', so it cannot be "
+                   f"translated; publish it under the naming rule (publisher.naming)")
+    key: str = _word(vocabulary, "notes", found["note"], folder) + (
+        " " + _word(vocabulary, "accidentals", found["acc"], folder) if found["acc"] else "")
+    out: str = (f"{_word(vocabulary, 'names', found['name'], folder)} en {key} "
+                f"{_word(vocabulary, 'modes', found['mode'], folder)}")
+    return out + (f", {_word(vocabulary, 'consorts', found['consort'], folder)}" if found["consort"] else "")
+
+
+def _row(folder: Path, vocabulary: dict | None = None) -> str:
     title: str = _BUNDLE.match(folder.name).group(2).replace("_", " ")
+    if vocabulary is not None:
+        title = translated_title(title, vocabulary=vocabulary, folder=folder)
+    movement: str = "Movement" if vocabulary is None else str(vocabulary.get("movement"))
     scores: list[Path] = _scores(folder)
     xml: str = " ".join(
-        f'<a href="{_href(p)}">{"MusicXML" if len(scores) == 1 else f"Movement {k}"}</a>'
+        f'<a href="{_href(p)}">{"MusicXML" if len(scores) == 1 else f"{movement} {k}"}</a>'
         for k, p in enumerate(scores, start=1))
     return (f'<tr><td class="player"><audio class="video-js" controls preload="none" '
             f"data-setup='{_PLAYER_SETUP}'><source src=\"{_href(_one(folder, '.flac'))}\" type=\"audio/flac\">"
             f"</audio></td><td>{html.escape(title)}</td>"
-            f'<td><a href="{_href(_one(folder, ".pdf"))}">PDF</a></td><td>{xml}</td></tr>')
+            f'<td><a href="{_href(_one(folder, ".pdf"))}">PDF</a></td><td>{xml}</td>'
+            f'<td><a href="{_href(_one(folder, ".brief"))}">.brief</a></td></tr>')
 
 
-def build_page(*, publish_dir: Path, template: str) -> str:
-    """The page (module docstring) for the bundles under *publish_dir*, from *template*."""
+def build_page(*, publish_dir: Path, template: str, vocabulary: dict | None = None) -> str:
+    """The page (module docstring) for the bundles under *publish_dir*, from *template*, its titles translated by
+    *vocabulary* where one is given."""
     for marker in (PIECES_MARKER, TUNES_MARKER):
         assert template.count(marker) == 1, (
             f"the template holds {template.count(marker)} {marker!r}; it needs exactly one, where its table's rows go")
@@ -82,15 +122,18 @@ def build_page(*, publish_dir: Path, template: str) -> str:
     assert bundles, f"{publish_dir} holds no NNN_ bundle; publish a piece first (runbook section 4)"
     tunes: list[Path] = [b for b in bundles if _genre(b) == _TUNE_GENRE]
     pieces: list[Path] = [b for b in bundles if b not in tunes]
-    return (template.replace(PIECES_MARKER, "\n".join(_row(b) for b in pieces))
-            .replace(TUNES_MARKER, "\n".join(_row(b) for b in tunes)))
+    return (template.replace(PIECES_MARKER, "\n".join(_row(b, vocabulary) for b in pieces))
+            .replace(TUNES_MARKER, "\n".join(_row(b, vocabulary) for b in tunes)))
 
 
 def main() -> int:
-    out: Path = PUBLISH_DIR / "index.html"
-    out.write_text(build_page(publish_dir=PUBLISH_DIR, template=TEMPLATE.read_text(encoding="utf-8")),
-                   encoding="utf-8")
-    print(f"wrote {out}")
+    for template, page, words in PAGES:
+        vocabulary: object = None if words is None else yaml.safe_load((PAGE_DIR / words).read_text(encoding="utf-8"))
+        assert vocabulary is None or isinstance(vocabulary, dict), f"{PAGE_DIR / str(words)} is not a YAML mapping"
+        out: Path = PUBLISH_DIR / page
+        out.write_text(build_page(publish_dir=PUBLISH_DIR, template=(PAGE_DIR / template).read_text(encoding="utf-8"),
+                                  vocabulary=vocabulary), encoding="utf-8")
+        print(f"wrote {out}")
     return 0
 
 

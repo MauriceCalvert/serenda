@@ -1,0 +1,36 @@
+# The French page's vocabulary (tools/publish_html.py, page florence.html). A bundle folder is
+# NNN_<name>_<key>_<mode>[_<consort>]; each part is looked up here and the title reads
+# "<name> en <key> <mode>[, <consort>]". A phrase missing here STOPS the script, naming it: add it.
+movement: Mouvement
+names:
+  Duetto: Duetto
+  Invention: Invention
+  Prelude: Prélude
+  Pour Albane: Pour Albane
+  Cello prelude: Prélude pour violoncelle
+  Sinfonia: Sinfonia
+  Prelude arch: Prélude en arche
+  Organ trio: Trio pour orgue
+  scarborough fair partite: Partita sur « Scarborough Fair »
+  korobeiniki partite: Partita sur « Korobeiniki »
+  Capriccio and Fugue: Capriccio et fugue
+consorts:
+  Harpsichord: clavecin
+  Organ: orgue
+  Cello solo: violoncelle seul
+  Wind trio: trio à vent
+  Organ trio: orgue à deux claviers et pédalier
+notes:
+  C: do
+  D: ré
+  E: mi
+  F: fa
+  G: sol
+  A: la
+  B: si
+accidentals:
+  "#": dièse
+  b: bémol
+modes:
+  Major: majeur
+  Minor: mineur

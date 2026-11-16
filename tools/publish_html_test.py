@@ -67,6 +67,7 @@ def check_the_rows_sort_into_their_tables(tmp_path: Path) -> None:
     assert "scarborough" not in pieces and "scarborough fair partite D Minor" in tunes
     assert "008_Pour%20Albane_D_Major/008_Pour%20Albane_D_Major.flac" in pieces      # a space escaped in the link
     assert 'type="audio/flac"' in pieces and "video-js" in pieces and "_superseded" not in page
+    assert 'href="004_Duetto_A_Major_Harpsichord/004_Duetto_A_Major_Harpsichord.brief">.brief</a>' in pieces
 
 
 def check_a_work_links_each_movements_musicxml(tmp_path: Path) -> None:
@@ -75,3 +76,45 @@ def check_a_work_links_each_movements_musicxml(tmp_path: Path) -> None:
     page: str = tool.build_page(publish_dir=tmp_path, template=_TEMPLATE)
     first, second = page.index("Movement 1"), page.index("Movement 2")
     assert first < second and page.index(".m1.mxl") < page.index(".m2.mxl")
+
+
+_VOCABULARY: dict = {
+    "movement": "Mouvement",
+    "names": {"Prelude arch": "Pr\u00e9lude en arche", "Capriccio and Fugue": "Capriccio et fugue"},
+    "consorts": {"Harpsichord": "clavecin"},
+    "notes": {"C": "do", "F": "fa", "A": "la"},
+    "accidentals": {"#": "di\u00e8se"},
+    "modes": {"Major": "majeur", "Minor": "mineur"},
+}
+
+
+def check_a_translated_title_reads_name_key_mode_and_consort(tmp_path: Path) -> None:
+    folder = tmp_path / "011_Prelude_arch_F#_Minor_Harpsichord"
+    assert tool.translated_title("Prelude arch F# Minor Harpsichord", vocabulary=_VOCABULARY, folder=folder) == (
+        "Pr\u00e9lude en arche en fa di\u00e8se mineur, clavecin")
+    assert tool.translated_title("Capriccio and Fugue A Minor", vocabulary=_VOCABULARY, folder=folder) == (
+        "Capriccio et fugue en la mineur")
+
+
+def check_an_untranslated_phrase_or_title_is_refused(tmp_path: Path) -> None:
+    """REJECT: a name the vocabulary lacks stops the page, naming it -- never a title half in English."""
+    folder = tmp_path / "016_Toccata_C_Major"
+    with pytest.raises(AssertionError, match="'Toccata' has no translation under .names."):
+        tool.translated_title("Toccata C Major", vocabulary=_VOCABULARY, folder=folder)
+    with pytest.raises(AssertionError, match="cannot be translated"):
+        tool.translated_title("Untitled piece", vocabulary=_VOCABULARY, folder=folder)
+
+
+def check_the_french_page_translates_titles_and_movements(tmp_path: Path) -> None:
+    _bundle(tmp_path, "015_Capriccio_and_Fugue_A_Minor", genre="capriccio_work", key="occasion",
+            suffixes=(".flac", ".pdf", ".m1.mxl", ".m2.mxl"))
+    page: str = tool.build_page(publish_dir=tmp_path, template=_TEMPLATE, vocabulary=_VOCABULARY)
+    assert "Capriccio et fugue en la mineur" in page and "Mouvement 2" in page and "Movement" not in page
+
+
+def check_the_shipped_french_vocabulary_covers_every_page_it_writes() -> None:
+    """The shipped florence.yaml loads as a mapping with every table the titles read."""
+    import yaml
+    words = yaml.safe_load((tool.PAGE_DIR / "florence.yaml").read_text(encoding="utf-8"))
+    assert {"movement", "names", "consorts", "notes", "accidentals", "modes"} <= set(words)
+    assert [p for _t, p, _v in tool.PAGES] == ["index.html", "florence.html"]
