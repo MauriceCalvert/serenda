@@ -25,7 +25,7 @@ exordium: standard_exposition
 seed: 1000
 rhythmic_archetype: running
 humanisation_intensity: 0.4
-tempo_bpm: 120
+tempo_bpm: 100
 tempo_term: Allegro
 form: cantus_variation
 figure_family: arpeggio
@@ -51,6 +51,10 @@ carry_interior_cadence: false
 draw_chord_quality: false
 episode_sequences: ''
 episode_idiom: ''
+restatement_variation: ''
+opening_cell: []
+development_keys: 0
+avoid_subjects: []
 schedule_type: ''
 register_slice: ''
 device_grammar: ''
@@ -75,6 +79,7 @@ canon_spec: null
 subject_stem: import_scarborough8_00
 drawn_subject: import_scarborough8_00
 subject_library: imported
+tune: null
 intricacy: ordinary
 subject_rhythm_source: inventions
 invertible: false

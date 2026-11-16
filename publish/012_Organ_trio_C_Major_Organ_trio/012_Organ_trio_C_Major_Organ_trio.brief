@@ -4,9 +4,9 @@ mode: major
 home_key: C
 subject_key_path:
 - C
-- C
 - G
-- Dm
+- G
+- Em
 - C
 answer_key_path: null
 archetype: sequence
@@ -14,6 +14,7 @@ metre:
 - 4
 - 4
 voice_count: 3
+thematic_voices: 3
 subject_length_bars: 1
 inversion_distances:
 - 7
@@ -24,7 +25,7 @@ harmonic_rhythm: bar
 scope: medium
 opening_octave: 4
 subject_modulates: false
-answer_interval: 8
+answer_interval: 5
 exordium: three_part_exposition
 seed: 3
 rhythmic_archetype: running
@@ -45,14 +46,20 @@ ground_degrees:
 consort: organ_trio
 title: null
 lead_strategy: lines_lead
-continuous_flow: true
+continuous_flow: false
 final_family: authentic
 engrave_metre: null
 engrave_solo: false
 bass_drone: false
 confirm_key_seams: true
-carry_interior_cadence: false
+carry_interior_cadence: true
 draw_chord_quality: false
+episode_sequences: organ_trios
+episode_idiom: ''
+restatement_variation: ''
+opening_cell: []
+development_keys: 0
+avoid_subjects: []
 schedule_type: ''
 register_slice: ''
 device_grammar: inventions
@@ -61,6 +68,7 @@ plan_models: ''
 line_engine: ''
 walk_grammar: ''
 body_max_root_run: 2
+body_bars_range: null
 cell_source: mined
 cell_kind: figure
 schedule_r: null
@@ -74,8 +82,9 @@ surface: null
 canon: null
 canon_spec: null
 subject_stem: null
-drawn_subject: subject_C_1014_14
+drawn_subject: prize_C_1540_294
 subject_library: committed
+tune: null
 intricacy: ordinary
 subject_rhythm_source: inventions
 invertible: true

@@ -4,9 +4,9 @@ mode: minor
 home_key: Dm
 subject_key_path:
 - Dm
-- Dm
 - Am
-- Gm
+- Am
+- C
 - Dm
 answer_key_path: null
 archetype: scalar
@@ -14,6 +14,7 @@ metre:
 - 4
 - 4
 voice_count: 3
+thematic_voices: 3
 subject_length_bars: 1
 inversion_distances:
 - 7
@@ -24,7 +25,7 @@ harmonic_rhythm: bar
 scope: medium
 opening_octave: 4
 subject_modulates: false
-answer_interval: 8
+answer_interval: 5
 exordium: three_part_exposition
 seed: 13
 rhythmic_archetype: suspensive
@@ -53,6 +54,12 @@ bass_drone: false
 confirm_key_seams: true
 carry_interior_cadence: false
 draw_chord_quality: false
+episode_sequences: ''
+episode_idiom: sinfonias
+restatement_variation: ''
+opening_cell: []
+development_keys: 0
+avoid_subjects: []
 schedule_type: ''
 register_slice: ''
 device_grammar: inventions
@@ -61,6 +68,7 @@ plan_models: ''
 line_engine: ''
 walk_grammar: ''
 body_max_root_run: 2
+body_bars_range: null
 cell_source: mined
 cell_kind: figure
 schedule_r: null
@@ -76,6 +84,7 @@ canon_spec: null
 subject_stem: prize_Am_1283_160
 drawn_subject: prize_Am_1283_160
 subject_library: committed
+tune: null
 intricacy: ordinary
 subject_rhythm_source: inventions
 invertible: true

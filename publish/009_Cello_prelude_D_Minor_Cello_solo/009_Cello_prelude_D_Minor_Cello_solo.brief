@@ -13,6 +13,7 @@ metre:
 - 3
 - 4
 voice_count: 1
+thematic_voices: 1
 subject_length_bars: 1
 inversion_distances:
 - 7
@@ -51,6 +52,12 @@ bass_drone: false
 confirm_key_seams: false
 carry_interior_cadence: false
 draw_chord_quality: false
+episode_sequences: ''
+episode_idiom: ''
+restatement_variation: ''
+opening_cell: []
+development_keys: 0
+avoid_subjects: []
 schedule_type: ''
 register_slice: ''
 device_grammar: ''
@@ -59,6 +66,7 @@ plan_models: cello_prelude
 line_engine: passage
 walk_grammar: bowed_prelude
 body_max_root_run: 2
+body_bars_range: null
 cell_source: mined
 cell_kind: figure
 schedule_r: null
@@ -74,6 +82,7 @@ canon_spec: null
 subject_stem: null
 drawn_subject: null
 subject_library: committed
+tune: null
 intricacy: ordinary
 subject_rhythm_source: inventions
 invertible: true
