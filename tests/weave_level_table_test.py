@@ -4,7 +4,7 @@
 
 Every certified table answers COUNTERPOINT under unbounded ranges, on the band-cleared, apex-cleared
 copy of the complex (`weave_complex.certify_complex`, weaver_algorithm.md sec 4). The orbit and
-displacement tables always did; the level tables did not -- `weave_entry._stmt_clean` realised the
+displacement tables always did; the level tables did not -- `weave_entry._stmt_tier` (was `_stmt_clean`) realised the
 home-order statement on the complex it was HANDED, which at a development station is the deployment
 complex carrying the consort compass and the plan's apex.
 
@@ -15,16 +15,17 @@ REJECT halves (E007), each a difference the old seat produces and the cleared on
 - a compass no octave of a line fits crashes the DEPLOYMENT seat (`no compass seat for CS1@-1 in
   (63, 65)`, the very shape #0379 reported), where the table must simply answer;
 - the memo's key must carry the seating CENTRES, which survive the band-clear and decide the answer:
-  two complexes alike but for a centre get different answers, and one may not be served the other's;
-- a level whose statement faults AS WRITTEN is no level: no one-note alteration is searched for to
-  make it pass (toccata_implement.md S4gg, operator 2026-10-10).
+  two complexes alike but for a centre get different tiers, and one may not be served the other's;
+- a level whose statement faults AS WRITTEN is read as written: no one-note alteration is searched for to
+  make it clean (toccata_implement.md S4gg, operator 2026-10-10) -- its relaxed-only fault costs the dearer
+  tier (``weave_gate.clean_tier``, plan_execute.md S7.3.4), an unrelaxed one refuses it (weave_gate_kinds_test).
 """
 from dataclasses import replace
 
 import pytest
 
 from weave.weave_complex import certify_complex, example_a
-from weave.weave_entry import _stmt_clean, level_feasible, transposition_levels
+from weave.weave_entry import _stmt_tier, level_feasible, level_tier, transposition_levels
 from weave.weave_place import seat, seat_to_apex
 
 _CX = example_a()
@@ -54,19 +55,20 @@ def check_the_level_table_answers_where_the_deployment_seat_cannot_seat_at_all()
 
 def check_the_level_memo_is_keyed_by_the_seating_centres() -> None:
     # The centres survive the band-clear and decide the answer: at centre 76 the inner line seats an
-    # octave above its tessitura and the statement at 0 faults, at 64 it is clean. Two complexes alike
-    # but for that centre must not share a memo entry.
+    # octave above its tessitura and the statement at 0 faults (a masked resolution, the dearer tier), at 64
+    # it is clean strict. Two complexes alike but for that centre must not share a memo entry.
     high = replace(_CX, centres={**_CX.centres, 1: 76})
-    assert level_feasible(_CX, 0)
-    assert not level_feasible(high, 0)
-    assert transposition_levels(high) != transposition_levels(_CX)
+    assert level_tier(_CX, 0) == 0
+    assert level_tier(high, 0) == 1
+    assert [level_tier(high, lv) for lv in range(-3, 5)] != [level_tier(_CX, lv) for lv in range(-3, 5)]
 
 
 def check_a_level_faulting_as_written_is_refused_with_no_repair() -> None:
     # REJECT (S4gg): the statement at 0 on the high seating faults as written (the old search found a
-    # one-note ficta, line 1 note 3 lowered, that silenced the gate). The level is refused, and the
-    # table agrees with the gate read on the statement exactly as written.
+    # one-note ficta, line 1 note 3 lowered, that silenced the gate). It is never served clean strict: it
+    # costs the dearer tier, and the table agrees with the gate read on the statement exactly as written.
     high = replace(_CX, centres={**_CX.centres, 1: 76})
-    assert not _stmt_clean(high, 0)
-    assert 0 not in transposition_levels(high)
-    assert all(level_feasible(high, lv) == _stmt_clean(high, lv) for lv in range(-3, 5))
+    assert _stmt_tier(high, 0) == 1
+    assert all(level_tier(high, lv) == _stmt_tier(high, lv) for lv in range(-3, 5))
+    assert all(level_feasible(high, lv) == (_stmt_tier(high, lv) is not None) for lv in range(-3, 5))
+    assert transposition_levels(high) == tuple(lv for lv in range(-3, 5) if _stmt_tier(high, lv) is not None)

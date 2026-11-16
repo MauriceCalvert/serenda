@@ -94,20 +94,23 @@ def copy_notes(*, cx: WeaveComplex, model: Model, roles: tuple[int, ...], c: int
         alone: Placed | None = dwell_note(
             key=cx.key, metre=cx.metre, surface=surface + hi + lo, harmony=[hi[0].pitch, lo[0].pitch],
             prev=prevs[sups.index(other)], lane=_lane(cx, other, hi[0], lo[0], (v_hi, v_lo)), onset=base,
-            duration=top.total, voice=other, prov=f"{prov}.c{c}.dwell", fourths="over_bass")
+            duration=top.total, voice=other, prov=f"{prov}.c{c}.dwell", fourths="over_bass",
+            home=cx.home_windows.get(other))
         return None if alone is None else hi + lo + [alone]
     if len(sups) == 1:
         dwell: Placed | None = dwell_note(
             key=cx.key, metre=cx.metre, surface=surface + hi + lo,
             harmony=[hi[0].pitch, lo[0].pitch], prev=prevs[0],
             lane=_lane(cx, sups[0], hi[0], lo[0], (v_hi, v_lo)),
-            onset=base, duration=top.total, voice=sups[0], prov=f"{prov}.c{c}.dwell")
+            onset=base, duration=top.total, voice=sups[0], prov=f"{prov}.c{c}.dwell",
+            home=cx.home_windows.get(sups[0]))
         return None if dwell is None else hi + lo + [dwell]
     held: list[Placed] | None = dwell_pair(
         key=cx.key, metre=cx.metre, surface=surface + hi + lo,
         lanes=(_lane(cx, sups[0], hi[0], lo[0], (v_hi, v_lo)), _lane(cx, sups[1], hi[0], lo[0], (v_hi, v_lo))),
         harmony=[hi[0].pitch, lo[0].pitch], prevs=(prevs[0], prevs[1]), onset=base, duration=top.total,
-        voices=(sups[0], sups[1]), prov=f"{prov}.c{c}.dwell", fourths="over_bass", clear=True)
+        voices=(sups[0], sups[1]), prov=f"{prov}.c{c}.dwell", fourths="over_bass", clear=True,
+        homes=(cx.home_windows.get(sups[0]), cx.home_windows.get(sups[1])))
     return None if held is None else hi + lo + held
 
 

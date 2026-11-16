@@ -15,6 +15,7 @@ woven surface for it: ``check_piece`` reports it as a warning, and pricing it in
 W8's, not this gate's.
 """
 from fractions import Fraction
+from typing import TypeVar
 
 from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
@@ -63,6 +64,34 @@ def gate_faults(
     faults = check_piece(notes=notes, metre=metre, voice_ranges=compass, pairs=PAIR_DEFAULT)
     return [f for f in faults if f.kind in WEAVE_HARD_KINDS
             and (f.kind not in relaxed or any(start <= f.onset < end for start, end in cadences))]
+
+
+def clean_tier(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> int | None:
+    """The COST TIER of a CONTEXT-FREE read -- a certified table's entry (an entry level, an orbit, a displacement, a
+    sequence model, a stretto delay) or a support tone drawn before its block is gated: 0 clean strict, 1 clean only
+    as the BLOCK gate reads a surface off a cadence (its faults all ``relaxed_kinds``), None refused.
+
+    A context-free read cannot know whether what it certifies will sound inside an interior cadence, where those kinds
+    are hard, so the strict-clean is CHEAPER and is tried first (``cheapest_first``; a cost, never a veto).
+    Keeping the cheaper tier ALONE was a cut: it dropped relaxed-only entries the block gate admits, and where the
+    strict ones died in context the executor had none (S7.3.4: three march/stamp and R16 deaths). Reading the relaxed verdict alone refused nothing the block gate admits
+    (plan_execute.md S7.3.3: trio_sonata Bm/1013 refused 92 subjects, nine in ten "no feasible level" on a masked
+    resolution or an exposed 2nd) but took the relaxed entry wherever it came first, the strict one behind it unread:
+    exposed 2nds rose 12 -> 209 in trio_sonata's 24 seeds and two BLOCKERs sounded (S7.3.4)."""
+    faults = gate_faults(notes=notes, metre=metre, compass=compass)
+    if any(f.kind not in relaxed_kinds() for f in faults):
+        return None
+    return 1 if faults else 0
+
+
+T = TypeVar("T")
+
+
+def cheapest_first(tiered: list[tuple[T, int | None]]) -> list[T]:
+    """The admitted items of *tiered* ``(item, clean_tier)`` pairs, CHEAPEST tier first, each tier in its given
+    order -- a certified table's entries (``clean_tier``): every strict-clean, then every relaxed-only; the refused
+    dropped. The executor commits the first candidate that gates clean, so the order is the preference."""
+    return [item for item, t in sorted(((i, t) for i, t in tiered if t is not None), key=lambda it: it[1])]
 
 
 def fault_keys(*, notes: list[Note], metre: tuple[int, int], compass: dict[int, Band]) -> frozenset[tuple]:

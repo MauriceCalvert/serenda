@@ -27,11 +27,9 @@ sec 9).
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_dwell import SupportSide, degree_of, dwell_candidates, dwell_lane, held_clear
-from weave.weave_gate import gate_faults
-from weave.weave_note import Placed, surface_sorted, to_notes
+from weave.weave_dwell import SupportSide, dwell_candidates, dwell_lane, held_clear, lawful_holds
+from weave.weave_note import Placed
 
 
 
@@ -50,15 +48,10 @@ def _lane_ends(*, cx: WeaveComplex, voice: int, sounding: list[Placed]) -> tuple
 
 def _held(*, cx: WeaveComplex, surface: list[Placed], pitches: list[int], onset: Fraction, duration: Fraction,
           voice: int, prov: str) -> Placed | None:
-    """The first of *pitches* held in *voice* that keeps *surface* hard-fault clean under unbounded ranges (the lane
-    owns the register), or None."""
-    compass = dict.fromkeys({p.voice for p in surface} | {voice}, FULL_MIDI_RANGE)
-    for pitch in pitches:
-        note: Placed = Placed(pitch=pitch, onset=onset, duration=duration, voice=voice,
-                              degree=degree_of(cx.key, pitch), role="dwell", prov=prov, local_key=cx.key)
-        if not gate_faults(notes=to_notes(surface_sorted(surface + [note]), cx.key), metre=cx.metre, compass=compass):
-            return note
-    return None
+    """The cheapest of *pitches* held in *voice* that keeps *surface* hard-fault clean under unbounded ranges (the
+    lane owns the register; ``weave_dwell.lawful_holds``, at the part's home first), or None."""
+    return next(lawful_holds(key=cx.key, metre=cx.metre, surface=surface, pitches=pitches, onset=onset,
+                             duration=duration, voice=voice, prov=prov, home=cx.home_windows.get(voice)), None)
 
 
 # A struck SECOND: within a tone of a pitch another part is sounding (S38).
@@ -111,6 +104,7 @@ def free_support(*, cx: WeaveComplex, block: list[Placed], voice: int, onset: Fr
             moving: list[Placed] = [p for p in block if p.voice != voice and p.onset < at + length and p.off > at]
             lawful: list[int] = dwell_candidates(
                 key=cx.key, harmony=[p.pitch for p in sounding], prev=prev, fourths="over_bass",
+                home=cx.home_windows.get(voice),
                 lane=dwell_lane(band=cx.bands[voice], apex=apex, upper=upper, lower=lower, side=side))
             note: Placed | None = _held(cx=cx, surface=block + out, onset=at, duration=length, voice=voice,
                                         prov=f"{prov}/free", pitches=[m for m in lawful if held_clear(m, moving)])

@@ -71,12 +71,13 @@ def planned_stretto_notes(
         held: Placed | None = dwell_note(
             key=cx.key, metre=cx.metre, surface=subjects, lane=lanes[0], harmony=[upper, lower],
             prev=last.get(supports[0]), onset=onset, duration=subject.total, voice=supports[0], prov=f"{prov}.dwell",
-            as_bass=sides[0] == "below")
+            as_bass=sides[0] == "below", home=cx.home_windows.get(supports[0]))
         return None if held is None else surface_sorted(subjects + [held])
     # The pair holds for the lead's span where it stays consonant through it, else is re-struck each half bar
     # (weave_stretto_hold, toccata_implement.md S4l).
     pair: list[Placed] | None = stretto_hold(
         key=cx.key, metre=cx.metre, subjects=subjects, lanes=(lanes[0], lanes[1]), harmony=[upper, lower],
         prevs=(last.get(supports[0]), last.get(supports[1])), onset=onset, duration=subject.total,
-        voices=(supports[0], supports[1]), prov=f"{prov}.dwell", lower_as_bass=sides[1] == "below")
+        voices=(supports[0], supports[1]), prov=f"{prov}.dwell", lower_as_bass=sides[1] == "below",
+        homes=(cx.home_windows.get(supports[0]), cx.home_windows.get(supports[1])))
     return None if pair is None else surface_sorted(subjects + pair)

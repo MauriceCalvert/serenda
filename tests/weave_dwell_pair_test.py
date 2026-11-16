@@ -87,9 +87,11 @@ def _clear_pair(lanes: tuple[tuple[int, int], tuple[int, int]], run: Placed, cle
 
 
 def check_clear_mode_rests_the_second_support_where_no_clear_lower_exists() -> None:
-    # the lower lane holds only E 52, a second under the moving F 53: it rests, the upper holds A 57 alone
+    # the lower lane holds only E 52, a second under the moving F 53: unclear, the pair holds it as the dearer
+    # tier (an exposed 2nd is a relaxed kind, a cost: plan_execute.md S7.3.4); clear, it rests and A 57 holds alone
     lanes = ((55, 72), (48, 53))
-    assert _clear_pair(lanes, _run(53), clear=False) is None
+    held = _clear_pair(lanes, _run(53), clear=False)
+    assert held is not None and [(p.voice, p.pitch) for p in held] == [(1, 57), (2, 52)], held
     alone = _clear_pair(lanes, _run(53), clear=True)
     assert alone is not None and [(p.voice, p.pitch) for p in alone] == [(1, 57)]
 

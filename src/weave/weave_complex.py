@@ -121,11 +121,12 @@ def certify_complex(cx: WeaveComplex) -> WeaveComplex:
     while the table is being computed, and the table never biases toward the register plan.
 
     It lives here, on the complex, rather than beside any one table: ALL of them need it
-    (`weaver_tables.orbit`, `weave_displace.displacements`, `weave_entry._stmt_clean`), and
+    (`weaver_tables.orbit`, `weave_displace.displacements`, `weave_entry._stmt_tier`), and
     `weave_displace` -- where it used to live -- imports `weave_entry`, so the transposition table
-    could not have reached it there (finding #0379)."""
+    could not have reached it there (finding #0379). The drawn HOME WINDOWS go too: they are the register plan the
+    dwells draw toward (`weave_dwell`), and `certified_seating` does not key on them."""
     wide: dict[int, Band] = dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)
-    return replace(cx, bands=wide, apex=None)
+    return replace(cx, bands=wide, apex=None, home_windows={})
 
 
 def certified_seating(cx: WeaveComplex) -> tuple:

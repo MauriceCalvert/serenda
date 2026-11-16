@@ -153,3 +153,28 @@ def check_the_breath_is_taken_after_the_runs_longest_note() -> None:
     out = apply_breaths([crotchet, *run, quaver, *tail], _consort_scoring())
     assert next(n for n in out if n.onset == 0).duration == Fraction(1, 8), "the crotchet carries the breath"
     assert next(n for n in out if n.onset == Fraction(7, 4)).duration == Fraction(1, 8), "the quaver is untouched"
+
+
+def check_a_breath_the_predicate_refuses_falls_to_the_next_carrier() -> None:
+    # REJECT the best carrier: the predicate (the driver's checker read, driver_breath_admit) refuses the release at
+    # 1.75, so the next-ranked carrier, the latest earlier crotchet, breathes instead; onsets never move.
+    notes = _run(0, _RECORDER_PITCH, count=10, dur=Fraction(1, 4))
+    out = apply_breaths(notes, _consort_scoring(), admits=lambda _stream, old, _new: old.onset != Fraction(7, 4))
+    (breath,) = [n for n in out if n.duration < Fraction(1, 4)]
+    assert breath.onset == Fraction(3, 2), breath.onset
+
+
+def check_a_run_with_no_admitted_carrier_is_not_breathed() -> None:
+    notes = _run(0, _RECORDER_PITCH, count=10, dur=Fraction(1, 4))
+    assert apply_breaths(notes, _consort_scoring(), admits=lambda *_: False) == notes
+
+
+def check_the_predicate_reads_the_whole_stream_with_the_note_in_it() -> None:
+    notes = _run(0, _RECORDER_PITCH, count=10, dur=Fraction(1, 4)) + _run(1, _VIOL_PITCH, count=10, dur=Fraction(1, 4))
+    seen: list[tuple[int, bool]] = []
+
+    def admits(stream: list[Note], old: Note, _new: Note) -> bool:
+        seen.append((len(stream), any(n is old for n in stream)))
+        return True
+    apply_breaths(notes, _consort_scoring(), admits=admits)
+    assert seen == [(20, True)], seen

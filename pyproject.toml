@@ -65,6 +65,7 @@ py-modules = [
     "counterpoint_solver",
     "driver",
     "driver_breath",
+    "driver_breath_admit",
     "driver_capability",
     "driver_outputs",
     "driver_pipeline",

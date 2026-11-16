@@ -23,11 +23,11 @@ import logging
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import MUDDY_FLOOR_MIDI
 from common.domain import FormalPlan
-from common.domain_realisation import STAMP_ROLE, EditKind, is_full_subject
+from common.domain_realisation import EditKind
 from weave.weave_record import stage_edits
 from weave.weave_complex import WeaveComplex
+from weave.weave_demud_reach import liftable, lifted
 from weave.weave_episode_check import check_for
 from weave.weave_home_steer import steer_for
 from weave.weave_deployed import WovenBody
@@ -57,13 +57,12 @@ def _demud(surface: list[Placed], cx: WeaveComplex) -> list[Placed]:
     out: list[Placed] = list(surface)
     standing: frozenset[tuple] | None = None   # the faults a lift may leave standing; read at the first floor note
     for i, note in enumerate(out):
-        if (note.pitch >= MUDDY_FLOOR_MIDI or note.pitch + 12 > cx.compass[note.voice][1]
-                or is_full_subject(note.role) or note.role == STAMP_ROLE):
+        if not liftable(note, cx.compass):   # one predicate, the home steer's too (weave_demud_reach)
             continue
         if standing is None:
             standing = standing_faults(notes=to_notes(surface_sorted(out), cx.key),
                                        metre=cx.metre, compass=cx.compass)
-        trial: list[Placed] = out[:i] + [replace(note, pitch=note.pitch + 12)] + out[i + 1:]
+        trial: list[Placed] = out[:i] + [replace(note, pitch=lifted(note))] + out[i + 1:]
         notes = to_notes(surface_sorted(trial), cx.key)
         faults = fault_keys(notes=notes, metre=cx.metre, compass=cx.compass)
         if not faults - standing and not veto_faults(notes=notes, metre=cx.metre, veto=cx.veto):   # adds no fault
@@ -99,10 +98,10 @@ def weave(*, cx: WeaveComplex, plan: FormalPlan, stamps: tuple[WovenStamp, ...] 
     body: WovenBody = weave_itinerary(
         cx=register_planned(cx, plan), entries=plan.entries, body_bars=plan.body_bars,
         grid=plan.harmonic_grid, stamps=stamps, home=steer_for(
-            plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]),
+            plan=plan, bar=Fraction(cx.metre[0], cx.metre[1]), cx=cx,
             walk=check_for(plan=plan, home=register_planned(cx, plan), spans=stamp_spans(stamps))))
     if plan.march_follows_plan:
         _logger.info("weave: %d of %d march chunks took the plan's copy levels (the rest the parity backstop)",
                      sum(body.marches), len(body.marches))
-    lifted: list[Placed] = _demud(body.surface, cx)
-    return replace(body, surface=lifted, edits=body.edits + stage_edits(body.surface, lifted, EditKind.LIFT))
+    demudded: list[Placed] = _demud(body.surface, cx)
+    return replace(body, surface=demudded, edits=body.edits + stage_edits(body.surface, demudded, EditKind.LIFT))

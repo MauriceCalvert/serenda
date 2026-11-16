@@ -22,7 +22,7 @@ from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex
 from weave.weave_entry import entry_notes, level_feasible, transposition_levels
 from weave.weave_episode import sequence_models
-from weave.weave_gate import gate_faults
+from weave.weave_gate import cheapest_first, clean_tier
 from weave.weave_note import surface_sorted, to_notes
 
 _UNBOUNDED: dict[int, tuple[int, int]] = dict.fromkeys(range(8), FULL_MIDI_RANGE)
@@ -43,14 +43,13 @@ def orbit(cx: WeaveComplex) -> tuple[tuple[int, ...], ...]:
         return _ORBIT_MEMO[key]
     wide: WeaveComplex = certify_complex(cx)
     span: Fraction = cx.lines[0].total   # the complex's own length: the second statement follows the first
-    out: list[tuple[int, ...]] = []
+    tiered: list[tuple[tuple[int, ...], int | None]] = []
     for order in _orders(cx):
         looped = (entry_notes(cx=wide, order=order, level=0, onset=Fraction(0), prov="orb")
                   + entry_notes(cx=wide, order=order, level=0, onset=span, prov="orb2"))
-        if not gate_faults(notes=to_notes(surface_sorted(looped), cx.key), metre=cx.metre,
-                           compass=_UNBOUNDED):
-            out.append(order)
-    _ORBIT_MEMO[key] = tuple(out)
+        tiered.append((order, clean_tier(notes=to_notes(surface_sorted(looped), cx.key), metre=cx.metre,
+                                         compass=_UNBOUNDED)))
+    _ORBIT_MEMO[key] = tuple(cheapest_first(tiered))
     return _ORBIT_MEMO[key]
 
 

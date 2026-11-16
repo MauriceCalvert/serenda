@@ -43,10 +43,12 @@ def _holds_through(held: list[Placed], subjects: list[Placed], beats: list[Fract
 
 def stretto_hold(*, key: str, metre: tuple[int, int], subjects: list[Placed], lanes: tuple[Band, Band],
                  harmony: list[int], prevs: tuple[int | None, int | None], onset: Fraction, duration: Fraction,
-                 voices: tuple[int, int], prov: str, lower_as_bass: bool = False) -> list[Placed] | None:
-    """The two supports under a four-part stretto (module docstring), upper first."""
+                 voices: tuple[int, int], prov: str, lower_as_bass: bool = False,
+                 homes: tuple[Band | None, Band | None] = (None, None)) -> list[Placed] | None:
+    """The two supports under a four-part stretto (module docstring), upper first, each at its *homes* window first
+    (``weave_dwell``)."""
     common: dict = dict(key=key, metre=metre, lanes=lanes, voices=voices, fourths=_FOURTHS,
-                        lower_as_bass=lower_as_bass)
+                        lower_as_bass=lower_as_bass, homes=homes)
     whole: list[Placed] | None = dwell_pair(**common, surface=subjects, harmony=harmony, prevs=prevs, onset=onset,
                                             duration=duration, prov=prov)
     beats: list[Fraction] = _strong(onset, duration, metre)

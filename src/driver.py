@@ -99,6 +99,7 @@ from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
+from driver_breath_admit import breath_admits
 
 _logger: logging.Logger = logging.getLogger(__name__)
 
@@ -428,8 +429,11 @@ def compose(
     # mangles the resolution and can halve a stamped 32nd to an off-grid 1/64), and in any cadence window a clipped
     # dissonance loses its resolution and becomes a checker ERROR (S35).
     pre_breath: list[Note] = all_notes
+    # Every breath is vetted on its window by the checker: one that adds an ERROR is not taken (driver_breath_admit).
     all_notes = apply_breaths(
-        all_notes, scoring, exempt_spans=_breath_exempt_spans(plan=plan, spans=spans, bl=bl))
+        all_notes, scoring, exempt_spans=_breath_exempt_spans(plan=plan, spans=spans, bl=bl),
+        admits=breath_admits(scoring=scoring, metre=brief.metre, spans=spans, retrieved=tuple(
+            ((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None)))
     tracer.trace_render_total(total_notes=len(all_notes))
     # Plan fidelity (plan_fidelity_spec.md S7): every planned fact of a woven piece against the final notes, each
     # breach TRACED (report mode: nothing asserts until the operator rules R1-R23; the notes are untouched).

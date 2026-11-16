@@ -21,6 +21,7 @@ from weave.weave_complex import WeaveComplex, example_a
 from weave.weave_note import to_notes
 from weave.weave_record_body import woven_record
 from weave.weave_stretto import stretto_entries
+from weave import weaver_station
 from weave.weaver_search import weave_itinerary
 
 _CX: WeaveComplex = example_a()
@@ -79,14 +80,17 @@ def _members(found: list[FidelityBreach], bar: int) -> set[Deviation]:
     return {b.member for b in found if b.bar == bar and b.member is not None}
 
 
-def check_a_planned_inversion_that_cannot_seat_is_a_station_with_no_candidate() -> None:
-    """His R1 (2026-10-05): on Example A the planned bar-4 inversion does not seat, and the station yields no plain
-    statement as its substitute -- the station is empty, so the block before it (exposition step 3, which reads it
-    before committing) asserts (the certificate, read before a subject is taken, keeps such a plan from reaching the
-    weave). The same itinerary with a plain bar-4 statement assembles (the refusal is the device's, not the
-    itinerary's)."""
+def check_a_planned_inversion_that_cannot_seat_is_a_station_with_no_candidate(monkeypatch) -> None:
+    """His R1 (2026-10-05): a planned bar-4 inversion that does not seat (no mirror axis: Example A's own seats since
+    the tables admit the dearer tier, plan_execute.md S7.3.4), and the station yields no plain statement as its
+    substitute -- the station is empty, so the block before it (exposition step 3, which reads it before committing)
+    asserts (the certificate, read before a subject is taken, keeps such a plan from reaching the weave). The same
+    itinerary with a plain bar-4 statement assembles (the refusal is the device's, not the itinerary's)."""
     grid = a_grid(slots=tuple(a_slot(start=Fraction(b), end=Fraction(b + 1), local_key="Am", root_pc=9,
                                      chord_pcs=frozenset({9, 0, 4})) for b in range(_BODY_BARS)))
+    assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0, "inversion")), body_bars=_BODY_BARS,
+                           grid=grid).surface                             # the fixture is live: it seats with axes
+    monkeypatch.setattr(weaver_station, "_INVERSION_AXES", ())
     with pytest.raises(AssertionError, match=r"exposition step 3 .*'after the bar-4 inversion entry \(Am, subject in voice 0\): empty'"):
         weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0, "inversion")), body_bars=_BODY_BARS, grid=grid)
     assert weave_itinerary(cx=_CX, entries=_itinerary(_entry(4, 0)), body_bars=_BODY_BARS, grid=grid).surface

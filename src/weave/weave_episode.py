@@ -19,7 +19,7 @@ from fractions import Fraction
 
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
-from weave.weave_gate import gate_faults
+from weave.weave_gate import cheapest_first, clean_tier
 from weave.weave_line import WeaveLine, sliced
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat_octave_for, seatable
@@ -80,12 +80,12 @@ def sequence_models_at(cx: WeaveComplex, levels: tuple[int, ...]) -> list[Model]
     step, in its pair order."""
     top_part, bottom_part = _outer_parts(cx)
     unbounded: dict[int, tuple[int, int]] = dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)
-    out: list[Model] = []
+    tiered: list[tuple[Model, int | None]] = []
     for top, bot, st, sb in _seated_pairs(cx, top_part, bottom_part):
         placed = _march(cx, top, bot, PLANNED, len(levels), st, sb, Fraction(0), levels=levels)
-        if not gate_faults(notes=to_notes(surface_sorted(placed), cx.key), metre=cx.metre, compass=unbounded):
-            out.append((top, bot, PLANNED))
-    return out
+        tiered.append(((top, bot, PLANNED),
+                       clean_tier(notes=to_notes(surface_sorted(placed), cx.key), metre=cx.metre, compass=unbounded)))
+    return cheapest_first(tiered)
 
 
 def _seated_pairs(cx: WeaveComplex, top_part: int,
@@ -114,12 +114,11 @@ def sequence_models(cx: WeaveComplex, copies: int = 3) -> list[Model]:
     no octave (a wide cell in a narrow compass: the organ pedal's C..d') is no model for that part."""
     top_part, bottom_part = _outer_parts(cx)
     unbounded: dict[int, tuple[int, int]] = dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)
-    out: list[Model] = []
+    tiered: list[tuple[Model, int | None]] = []
     for top, bot, st, sb in _seated_pairs(cx, top_part, bottom_part):
         for direction in (-1, 1):
             placed = _march(cx, top, bot, direction, copies, st, sb, Fraction(0))
-            if not gate_faults(notes=to_notes(surface_sorted(placed), cx.key),
-                               metre=cx.metre, compass=unbounded):
-                out.append((top, bot, direction))
-    return out
+            tiered.append(((top, bot, direction), clean_tier(notes=to_notes(surface_sorted(placed), cx.key),
+                                                             metre=cx.metre, compass=unbounded)))
+    return cheapest_first(tiered)
 

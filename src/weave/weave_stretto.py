@@ -23,7 +23,7 @@ from fractions import Fraction
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import WeaveComplex
 from weave.weave_dwell import dwell_lane, dwell_note, dwell_pair
-from weave.weave_gate import gate_faults
+from weave.weave_gate import cheapest_first, clean_tier
 from weave.weave_line import WeaveLine, breathe_tail, inverted
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_parts import WeaveParts
@@ -97,7 +97,8 @@ def stretto_notes(
         lane=dwell_lane(band=cx.bands[dwell_voice],
                         apex=None if cx.apex is None else cx.apex[dwell_voice],
                         upper=upper, lower=lower),
-        prev=prev, onset=onset, duration=subject.total, voice=dwell_voice, prov=f"{prov}.dwell")
+        prev=prev, onset=onset, duration=subject.total, voice=dwell_voice, prov=f"{prov}.dwell",
+        home=cx.home_windows.get(dwell_voice))
     return None if dwell is None else surface_sorted(lead + fol + [dwell])
 
 
@@ -109,7 +110,8 @@ def stretto_pair(*, cx: WeaveComplex, subjects: list[Placed], span: tuple[int, i
     lanes = tuple(dwell_lane(band=cx.bands[v], apex=None if cx.apex is None else cx.apex[v], upper=span[0],
                              lower=span[1]) for v in supports)
     return dwell_pair(key=cx.key, metre=cx.metre, surface=subjects, lanes=lanes, harmony=list(span), prevs=prevs, onset=onset, duration=cx.lines[0].total,
-                      voices=(supports[0], supports[1]), prov=f"{prov}.dwell", fourths="over_bass")
+                      voices=(supports[0], supports[1]), prov=f"{prov}.dwell", fourths="over_bass",
+                      homes=(cx.home_windows.get(supports[0]), cx.home_windows.get(supports[1])))
 
 
 def stretto_entries(cx: WeaveComplex, level: int = 0) -> tuple[Fraction, ...]:
@@ -117,13 +119,12 @@ def stretto_entries(cx: WeaveComplex, level: int = 0) -> tuple[Fraction, ...]:
     the foundation leads, the first part answers, the part between them dwells a lawful dwell) --
     the stretto table at ``level``."""
     lead, follow, dwell = stretto_parts(cx.parts)
-    out: list[Fraction] = []
+    tiered: list[tuple[Fraction, int | None]] = []
     for delta in _DELTAS:
         notes = stretto_notes(cx=cx, delta=delta, lead_voice=lead, follow_voice=follow,
                               dwell_voice=dwell, level=level, onset=Fraction(0), prov="probe")
         if notes is None:
             continue
-        if not gate_faults(notes=to_notes(notes, cx.key), metre=cx.metre,
-                           compass=dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE)):
-            out.append(delta)
-    return tuple(out)
+        tiered.append((delta, clean_tier(notes=to_notes(notes, cx.key), metre=cx.metre,
+                                         compass=dict.fromkeys(cx.parts.order, FULL_MIDI_RANGE))))
+    return tuple(cheapest_first(tiered))

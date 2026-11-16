@@ -18,11 +18,23 @@ Voices whose instrument does not breathe (keyboards, bowed strings) pass through
 untouched, so the keyboard corpus is byte-identical. Onsets never move -- only the
 note before a breath is released early -- so per-voice monophony and the two-voice
 alignment are preserved.
+
+**A breath adds no checker ERROR** (L030, certify what you deploy; plan_execute.md S7.3.3). A clip can part a note
+from its stepwise continuation: sinfonia D/1016 bar 7, where both flutes breathed on the quavers that resolved the
+2nd they struck together, and the clash became an `unresolved_struck_second` the weave's own gates had kept out.
+Given an *admits* predicate (the driver's, `driver_breath`: the clip's window read by the checker), the breath is
+taken on the best-ranked carrier whose release it admits, read against the stream with every earlier voice's
+breaths already taken; where none is admitted the run waits for its next carrier, exactly as a run with no carrier
+does (R9). This module stays free of the checker: the predicate is the caller's.
 """
+from collections.abc import Callable
 from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import Note, Scoring
+
+# Whether releasing a note early is admissible: (the whole stream as it stands, the note, its released copy).
+Admits = Callable[[list[Note], Note, Note], bool]
 
 # The gap a breath opens (whole-note units): an eighth-rest catch-breath, but
 # never more than half the released note, so a short note keeps a positive
@@ -39,6 +51,7 @@ _BREATH_CARRIER: Fraction = Fraction(1, 8)
 def apply_breaths(
     notes: list[Note], scoring: Scoring,
     exempt_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    admits: Admits | None = None,
 ) -> list[Note]:
     """Return `notes` with a breath opened wherever a breathing voice would sound
     longer than its `breath_unit` without a rest. A voice whose instrument
@@ -50,26 +63,25 @@ def apply_breaths(
     into it both mangles the resolution and can halve a stamped 32nd into an off-grid 1/64 (D008);
     and every planned cadence window, where a clipped dissonance loses its stepwise resolution and the
     checker reads it unprepared, an ERROR there (``driver._breath_exempt_spans``, plan_fidelity_spec.md S35).
-    Empty for every keyboard/other-genre call, so those stay byte-identical."""
+    Empty for every keyboard/other-genre call, so those stay byte-identical. `admits` (module docstring) vets each
+    release against the stream as it stands; None admits every one."""
     caps: dict = scoring.voice_capabilities()
-    by_voice: dict[int, list[Note]] = {}
-    for n in notes:
-        by_voice.setdefault(n.voice, []).append(n)
-    out: list[Note] = []
-    for voice, vnotes in by_voice.items():
+    out: list[Note] = list(notes)
+    for voice in sorted({n.voice for n in notes}):
         cap = caps.get(voice)
         if cap is None or not cap.requires_rest:
-            out.extend(vnotes)
             continue
         assert cap.breath_unit is not None, (
             f"voice {voice} requires_rest but its capability carries no "
             f"breath_unit; fix the instrument YAML / capability derivation"
         )
-        out.extend(_breathe_voice(
-            sorted(vnotes, key=lambda n: (n.onset, n.pitch)),
+        others: list[Note] = [n for n in out if n.voice != voice]
+        out = others + _breathe_voice(
+            sorted((n for n in out if n.voice == voice), key=lambda n: (n.onset, n.pitch)),
             breath_unit=cap.breath_unit,
             exempt_spans=exempt_spans,
-        ))
+            admits=None if admits is None else (lambda line, old, new, rest=others: admits(rest + line, old, new)),
+        )
     out.sort(key=lambda n: (n.onset, n.voice))
     return out
 
@@ -82,24 +94,29 @@ def _in_spans(onset: Fraction, spans: tuple[tuple[Fraction, Fraction], ...]) -> 
 def _breathe_voice(
     vnotes: list[Note], *, breath_unit: Fraction,
     exempt_spans: tuple[tuple[Fraction, Fraction], ...] = (),
+    admits: Callable[[list[Note], Note, Note], bool] | None = None,
 ) -> list[Note]:
     """Release the boundary note early wherever a gapless run would exceed
     `breath_unit`, opening a breath before the note that would overrun it. A run
     is reset by any natural rest already in the line (that rest IS a breath). A note
     inside an `exempt_spans` range (a retrieved cadence) is never released -- that
-    gesture carries its own phrasing."""
+    gesture carries its own phrasing. `admits` vets a release on (this voice's line as it stands, the note, its
+    release); the best-ranked admitted carrier breathes."""
     result: list[Note] = []
     start: int = 0                         # index in `result` where the current gapless run begins
     prev_end: Fraction | None = None
-    for note in vnotes:
+    for k, note in enumerate(vnotes):
         if prev_end is not None and note.onset > prev_end:
             start = len(result)            # a natural rest already breathes
         carry: Fraction = sum((n.duration for n in result[start:]), Fraction(0))
         # Adding this note would overrun the breath: open it on the run's latest note able to carry it
         # (`_breath_at`) and restart the run after it. Guarded on a non-empty run so a single note longer
         # than a breath (its own run) is not touched -- it cannot be shortened without moving an onset.
-        at: int | None = _breath_at(result, start, exempt_spans) if (
-            carry > 0 and carry + note.duration > breath_unit) else None
+        ranked: list[int] = _breath_at(result, start, exempt_spans) if (
+            carry > 0 and carry + note.duration > breath_unit) else []
+        line: list[Note] = result + list(vnotes[k:])
+        at: int | None = next((i for i in ranked if admits is None
+                               or admits(line, result[i], _release_early(result[i]))), None)
         if at is not None:
             result[at] = _release_early(result[at])
             start = at + 1
@@ -109,16 +126,16 @@ def _breathe_voice(
 
 
 def _breath_at(result: list[Note], start: int,
-               exempt_spans: tuple[tuple[Fraction, Fraction], ...]) -> int | None:
-    """The note of the run `result[start:]` a breath is taken from: its LONGEST note of `_BREATH_CARRIER` or longer,
-    the latest among equals -- a player breathes after the held note, never by clipping a quaver in a figure when a
-    longer note lay just before (Bob, 2026-10-02) and never by halving a sixteenth. None when the run has no such
-    note outside an exempt span (a retrieved cadence keeps its own phrasing): the run is not breathed, never a note
-    deleted (his R9, 2026-10-06), and the next carrier the run reaches takes the breath."""
+               exempt_spans: tuple[tuple[Fraction, Fraction], ...]) -> list[int]:
+    """The notes of the run `result[start:]` a breath may be taken from, best first: its LONGEST notes of
+    `_BREATH_CARRIER` or longer, the latest among equals -- a player breathes after the held note, never by clipping a
+    quaver in a figure when a longer note lay just before (Bob, 2026-10-02) and never by halving a sixteenth. Empty when
+    the run has no such note outside an exempt span (a retrieved cadence keeps its own phrasing): the run is not
+    breathed, never a note deleted (his R9, 2026-10-06), and the next carrier the run reaches takes the breath."""
     run = range(len(result) - 1, start - 1, -1)
     free = [i for i in run if not _in_spans(result[i].onset, exempt_spans)]
     carriers = [i for i in free if result[i].duration >= _BREATH_CARRIER]
-    return max(carriers, key=lambda i: (result[i].duration, i)) if carriers else None
+    return sorted(carriers, key=lambda i: (result[i].duration, i), reverse=True)
 
 
 def _release_early(note: Note) -> Note:

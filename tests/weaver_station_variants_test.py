@@ -10,7 +10,7 @@ from itertools import islice
 
 from common.domain import EntrySpec
 from weave.weave_complex import example_a
-from weave.weave_entry import _stmt_clean, block_warnings, level_feasible
+from weave.weave_entry import _stmt_tier, block_warnings, level_feasible
 from weave.weave_line import relevelled
 from weave.weaver_key import level_for_key
 from weave.weaver_station import _VARIANTS_OFFERED, VARIED_TAG, _statement, statement_candidates
@@ -62,7 +62,7 @@ def check_a_variant_faulting_as_written_is_refused() -> None:
     (REJECT)."""
     want = level_for_key(_CX.key, _ENTRY.local_key)
     complexes = [replace(_CX, lines=tuple(relevelled(ln, lv) for ln, lv in zip(_CX.lines, v))) for v in _VARIANTS]
-    faulting = [k for k, c in enumerate(complexes) if not _stmt_clean(c, want)]
+    faulting = [k for k, c in enumerate(complexes) if _stmt_tier(c, want) is None]
     assert faulting, "the fixture holds a variant that faults as written"
     assert not any(level_feasible(complexes[k], want) for k in faulting)
     tags = {c[-1] for c in _coords(_ENTRY) if VARIED_TAG in c}

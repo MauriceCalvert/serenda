@@ -596,7 +596,11 @@ file through `load_instrument_data`, so the compose path validates it too.
   a note early to open a breath wherever a breathing voice would overrun
   its `breath_unit`. A keyboard/string voice declares no breath and is
   returned byte-identical. The schema validator answers for the fields
-  (`_validate_breath`, with rejecting fixtures).
+  (`_validate_breath`, with rejecting fixtures). A breath adds no checker
+  ERROR (2026-11-15, plan_execute.md S7.3.4): the driver passes an *admits*
+  predicate (`driver_breath_admit`, the clip's window read by the checker),
+  and the best-ranked carrier it admits breathes, voices in turn against
+  the updated stream.
 
 These are tracked as findings where a concrete repro exists; this
 section is the standing list so the gap between schema and engine is

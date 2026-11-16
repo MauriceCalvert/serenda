@@ -287,3 +287,24 @@ def check_a_stretto_dwell_voice_outside_the_pair_is_rejected() -> None:
     with pytest.raises(AssertionError, match="in the vertical order"):
         stretto_notes(cx=example_a(), delta=Fraction(1, 2), lead_voice=2, follow_voice=1,
                       dwell_voice=0, level=0, onset=Fraction(0), prov="st")
+
+
+# organ_trio F/1006 bar 5 (plan_execute.md S7.3.3): the inner part's lane between G5 and D3, its previous note Bb3,
+# its home window 63-73.
+_F1006 = dict(key="F", lane=(50, 77), harmony=[79, 50], prev=58)
+
+
+def check_a_dwell_is_drawn_at_home_before_nearest_its_previous_note() -> None:
+    # REJECT the old order: nearest the previous note puts Bb3, outside the window, first.
+    assert dwell_candidates(**_F1006)[0] == 58
+    assert dwell_candidates(**_F1006, home=(63, 73)) == [70, 58]
+
+
+def check_a_home_no_lawful_tone_reaches_leaves_the_reach_order() -> None:
+    assert dwell_candidates(**_F1006, home=(80, 90)) == dwell_candidates(**_F1006)
+
+
+def check_the_certified_tables_read_no_home_window() -> None:
+    from weave.weave_complex import certify_complex
+    cx = replace(example_a(), home_windows={1: (63, 73)})
+    assert certify_complex(cx).home_windows == {}   # REJECT: a table memo keyed without them must not read them

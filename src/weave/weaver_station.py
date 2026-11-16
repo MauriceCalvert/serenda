@@ -21,7 +21,8 @@ from typing import TYPE_CHECKING, NamedTuple
 from common.domain import EntrySpec
 from weave.weave_complex import FREE, WeaveComplex, home_order
 from weave.weave_displace import displacements
-from weave.weave_entry import entry_notes, level_feasible
+from weave.weave_entry import entry_notes, level_feasible, level_tier
+from weave.weave_gate import cheapest_first
 from weave.weave_free import fewest_collisions_first, free_support
 from weave.weave_line import inverted, relevelled
 from weave.weave_note import Placed
@@ -102,8 +103,9 @@ def _seat_candidates(cx: WeaveComplex, lead_voice: int, level: int
 
 def _levels(cx: WeaveComplex, want: int) -> list[int]:
     """The TABLE-ENTRY progression: the key-journey level first, then the nearest feasible substitutes
-    (design point 2), each counterpoint-clean as written (S4gg: no one-note repair makes a level)."""
-    return [want + d for d in _SUBSTITUTE_DELTAS if level_feasible(cx, want + d)]
+    (design point 2), each counterpoint-clean as written (S4gg: no one-note repair makes a level), CHEAPEST tier
+    first (``weave_gate.cheapest_first``: every strict-clean level before any relaxed-only, plan_execute.md S7.3.4)."""
+    return cheapest_first([(want + d, level_tier(cx, want + d)) for d in _SUBSTITUTE_DELTAS])
 
 
 def statement_candidates(*, cx: WeaveComplex, entry: EntrySpec, onset: Fraction, used: frozenset,

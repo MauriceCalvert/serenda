@@ -123,6 +123,14 @@ def _graded(parts: WeaveParts) -> tuple[tuple[int, Fraction], ...]:
                  for part, role in reversed(tuple(zip(parts.tessitura(), mined))))
 
 
+def breath_share(parts: WeaveParts) -> dict[int, Fraction]:
+    """Per part, the most of its sounding time this pass can remove: a cell of length L is divided into round(L /
+    target) pieces, so it takes at most L / target clips, each at most the longest breath -- a share of the longest
+    breath over the part's target. The home steer allows for it (`weave_home_steer`): the pass only shortens tails,
+    so it moves a time-weighted median by removing at most this share of the part's time."""
+    return {part: max(_CLIPS) / target for part, target in _graded(parts)}
+
+
 def grammar_rest_pass(*, cx: WeaveComplex, placed: list[Placed]) -> list[Placed]:
     """Grade ``placed`` toward the mined register-graded cell lengths with clean, even breaths."""
     surface: list[Placed] = list(placed)

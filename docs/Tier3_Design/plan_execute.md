@@ -313,7 +313,8 @@ master's search yet).
   the next a clean candidate -- a fact of the subject alone, the piece opening on nothing (F/1018's first subject: one
   first-step candidate that left the second none); and each step reads the next before it commits (`expo_plays`);
 - R16 STEERED (`weave.weave_home_steer`): where a station's first passing candidate leaves a drawn part's running
-  median outside its window (narrowed a semitone), the executor prices up to six passing candidates and takes the
+  median outside its window (narrowed a semitone; since S7.3.3 read under the demud's and the rest pass's own bound
+  instead), the executor prices up to six passing candidates and takes the
   least drift -- two of three R16 deaths cured (Dm/1017, Gm/1019). Am/1015 is the SEAT RULE's: every candidate leaves
   the bass equally low from the exposition on (the alternatives differ in other parts), so its homes must be held
   where the plan seats a part's line, not where the executor picks among blocks;
@@ -450,16 +451,164 @@ reported a readme-drift red from it). A full-suite run with the cycle fixed is o
   `note_format` writes them in lowest terms. Read exactly, 3 of 1,298 Bach openings are still off the grid
   (performance-timed files at 384 / 360 / 1024 ppq): the test reads only the openings the grid carries, under a 1%
   ceiling on what it leaves out. The main checkout's `corpus/samples/bach` must be regenerated when this lands
-  (`tools/corpus/build_samples_cli.py --db canonical.db bach`).
+  (`tools/corpus/build_samples_cli.py --db canonical.db bach`). Done on landing (`9b3d98552`); the old 2,520 files,
+  from an earlier DB build, were moved aside to `corpus/_samples_bach_pre_20261115`.
+
+**Trio_sonata Cm/1021 (R16), fixed (`s/trio-r16`).** Measured by stage: part 1 (window 71-81) leaves the weave and the
+demud at a median of 72, the steer's one-semitone-narrowed edge, and the rest pass takes it to 70. Same 243 notes,
+some tails shortened. A time-weighted median of a diatonic line moves by SCALE STEPS (C minor has no 71), so no
+semitone margin holds it. The steer (`weave_home_steer`) now reads the stages' own bound instead of a margin:
+- The rest pass removes at most a share s of a part's time (`weave_rest_pass.breath_share`: the longest breath over
+  the part's cell target, since a cell of length L takes at most L / target clips).
+- So the floor is read at the quantile 1/2 - s/2 on the notes as they stand (a lift only raises).
+- The ceiling is read at 1/2 + s/2 with every liftable note lifted (`weave_demud_reach.liftable`, now the demud's own
+  predicate).
+
+Prediction: Cm/1021 composes with part 1 at home and adds no new fault kind. Confirmed with one compose: 39 bars,
+0 ERRORs, 51 s.
+
+**Follow-on fault: a hard stop, so the line is ABANDONED** (way_of_working.md, one attempt at a structural wall). The
+re-screen (one compose at a time, `s/trio-r16` output `screen_steer/`): trio_sonata 23/24 (Dm/1017, form), organ_trio
+22/24. organ_trio F/1006 is NEW: R16, part 1 median 62 under 63-73. Measured by stage, the WEAVE itself ends there
+(the steer's drift 1.0 at the end, the rest pass moving nothing). The correct reading changes the executor's choices at
+early stations, and least-drift among six blocks per station cannot lift a part that sinks later. This is the wall
+item 2 named for Am/1015: a home cannot be held where the executor picks among blocks, only where the PLAN seats a
+part's line. The steer change is kept uncommitted on `s/trio-r16` for the operator's decision. Its stage measurement
+and its bound (`breath_share`, `liftable`) stand whichever way R16 is planned. **Superseded by the root cause below**
+(S7.3.4): the wall was a misreading, since F/1006's part sank through its dwells, not its station choices.
+
+**Bm/1013 is under 180 s alone.** Composed on its own in the screen it took 125 s, with the same 92 refusals. The
+October and November timeouts were partly 24 composes contending at once. The 92 re-plans are the cost.
+
+What refuses them (two temporary probes, reverted). At bar 4 (31 subjects), bar 8 (23), bars 14, 17, 22 and 33, the
+station's stream yields NO block at all; no counterpoint fault is read. Only the exposition entries (bars 2-3) die on
+faults (`parallel_perfect`, `leading_tone_dropped`, the veto). For the bar-4 statement (Bm, home level 0), about half
+the refused subjects have no feasible level at all (`weaver_station._levels`: `level_feasible` false at level 0 and
+every `_SUBSTITUTE_DELTAS` substitute). That is the complex's own lines clashing as written at the STATION, although
+the exposition sounds the same level. Most of the rest have feasible levels but no ordering that seats
+(`_seatable_order`). The probe logged passing stations too, so the split is approximate. Next: what
+`station_complex` (the grid's alterations at the station's onset) does to the lines at bar 4. The cure is S7.3.2's
+"a cheap certificate read before the plan, or phase 3": a level-and-seat fact needs no counterpoint read, so it is
+cheap.
+
+**Trio_sonata Bm/1013 (over 180 s), diagnosed in part.** Not one slow plan: the plan walk re-plans 92 subjects in a
+row, every one refused by the certificate ("no candidate clean on its own"). The 93rd weaves and is cut off by the
+timeout. The refusals pile up on a few stations: the bar-4 statement (Bm, voice 0) 33 times, the bar-8 inversion
+(F#m, voice 2) 23, the bar-3 and bar-2 exposition entries 15 and 10. A station almost every subject fails is a
+station fact, not a subject fact. The kinds that refuse it were the next measurement: S7.3.4 has them, and the
+cause.
 
 The full suite with all of this is still owed: the 8-worker run died at 60% when it used up the commit limit.
 
 **Sinfonia D/1016 is not new.** The October branch tip (9cd228df9, exported, `PYTHONPATH` on its `src`) composes the
 same seed byte-identical to master's piece, the bar 7 `unresolved_struck_second` ERROR included. S7.3.2's table
-counted COMPOSED pieces, not error-clean ones. Under the contract (section 2) the ERROR is a bug at its source, still to
-be diagnosed.
+counted COMPOSED pieces, not error-clean ones. Under the contract (section 2) the ERROR is a bug at its source:
+the wind breaths (S7.3.4).
 
-**Next:** S7.3.2 step 2 (trio_sonata Cm/1021, Bm/1013), then the D/1016 ERROR.
+### 7.3.4 Three root causes (2026-11-15, `s/trio-r16`)
+
+Each was found by a probe on one compose (temporary, reverted), and each fix names its measured case in its module.
+
+**R16, organ_trio F/1006: the dwells ignored the home.** Part 1's time-weighted median by source: subject entries 65,
+countersubject 65, episodes 63, dwells **60** (a quarter of its time), window 63-73. The executor's stations were not
+the cause: the held tones were drawn nearest the part's previous note, lowest first, and never read the window. Fix
+(`weave_dwell`): a lawful tone inside the part's drawn home window is drawn first, then nearest the previous note. The
+lane, the octave reach and the gate are unchanged, and every dwell caller passes `cx.home_windows` (march, free part,
+stretto, stretto plan and hold). The certified tables read no home window (`certify_complex` clears it): it is
+register plan, and their memo key does not carry it. The steer reading what is finally sounded (S7.3.3) stays: both
+together compose Cm/1021 and F/1006 (part 1 at 64). Some dwells stay low where the parts around them leave no
+lawful home tone. At F/1006 bar 5, Bb4 sat between the two moving parts and masked part 0's D5-A5 leap, so the
+strict per-note gate took Bb3. (The next fix admits that masked resolution off a cadence, as the block gate does, at
+the dearer tier: a support's home window outranks its tier.)
+
+**Bm/1013 (124 s, 92 subjects refused): the context-free gates were stricter than the block gate.** Of 359 refused
+entry-level reads (`level_feasible`, `weave_entry._stmt_clean`), 9 in 10 were refused on `masked_resolution`,
+`exposed_second_over_sustain` or `unprepared_dissonance`. The block gate that finally judges every block admits those
+three off an interior cadence (`weave_gate.relaxed_kinds`, S20 of plan_fidelity_spec.md), so the table refused levels
+the station would place, and the certificate refused the subject. Certified versus deployed seating was NOT the cause:
+the two readings agreed in 92% of the refusals.
+
+First fix, REFUSED by Bob: one context-free verdict, the block gate's off a cadence, read by every certified table and
+support. Bm/1013 composed in 34 s with 0 ERRORs, and the re-screen below held every count, but it took the relaxed
+entry wherever it came FIRST, the strict-clean one behind it unread. Over the 24 seeds, `exposed_second_over_sustain`
+rose 12 -> 209 in trio_sonata and 8 -> 170 in organ_trio. Bob refused two of three spot-checks: trio_sonata Bm/1013
+bars 37-38 (the flutes swapping E#4/F#4, then A#4/B4, a semitone apart on the downbeat) and organ_trio F/1006 bar 26
+(an F#4 against a held G4, new in that run).
+
+The fix kept, a COST, never a veto (operator ruling 2026-10-07): `weave_gate.clean_tier` reads a context-free surface
+as tier 0 (clean strict), tier 1 (clean only under `relaxed_kinds`) or refused. A context-free read cannot know
+whether what it certifies will sound inside an interior cadence, where those kinds are hard, so the strict-clean is
+cheaper.
+- Every certified table (the orbit, the displacement, the sequence models planned and stepped, the stretto delay)
+  RANKS its entries cheapest tier first, each tier in its given order (`weave_gate.cheapest_first`). The executor
+  commits the first candidate that gates clean, so the order is the preference. (Keeping the cheapest tier ALONE
+  was a cut, refused by the re-screen below.)
+- A station's levels (`weaver_station._levels`: the key level and its substitutes) do the same. `level_feasible`
+  still admits either tier, so the variant screen, the certificate's existence read and the viability check refuse
+  nothing the block gate admits.
+- The supports (`weave_dwell.lawful_holds`: dwell, dwell pair, free part) take the home window first, then in each
+  group the strict-clean before the relaxed-only.
+- The cadence stamp's own chord tones stay strict.
+
+Four confirming composes, 0 ERRORs each:
+
+| Piece | Time | `exposed_second_over_sustain` |
+|---|---|---|
+| trio_sonata Bm/1013 | 40 s | 12 |
+| organ_trio F/1006 | 49 s | 7 |
+| sinfonia D/1016 | 44 s | 1 |
+| fugue4 Em/1023 | 53 s | 1 |
+
+The prediction (Bm and F back to about 0-2) was WRONG. Their remaining 2nds all lie between the two upper parts, the
+subject against its countersubject. Each piece now plays its FIRST subject, which the strict tables had refused:
+F/1006's `subject_Am_1446_260` was refused before, and Bm/1013's first subject replaced its 93rd. A subject whose lines
+meet in exposed 2nds is a cost the plan pays, never a refusal. Bob read both blind and released both, with no BLOCKER.
+His FLAWs: the moving part running through the other upper part's held note (bars 7, 15-19 and 29-30 of Bm; bars 3,
+13, 15, 29-33 of F), and a static run-in to the close in both. Bar 37 of Bm and bar 26 of F are clean.
+
+**Sinfonia D/1016 bar 7 ERROR: the wind breaths.** The woven, rested and walked bodies were all clean at bar 7 (G4 and
+F#4 each stepping on as quavers). `playability.breath.apply_breaths`, run on the final stream after the weave, took
+both flutes' breaths on those quavers and left neither resolving. Fix: `apply_breaths` takes an *admits* predicate and
+breathes the best-ranked carrier it admits. Voices are breathed in turn against the updated stream, and a run with no
+admitted carrier waits for its next carrier (R9). The driver's predicate (`driver_breath_admit`) reads the checker's
+ERRORs on the clip's window (the rest pass's `clip_window`), with the final gate's pair input, compass and spans.
+D/1016: 0 ERRORs, 44 s.
+
+**Re-screen of the refused first fix** (all five suites, one compose at a time, `s/trio-r16` output `screen_all/`, 24 seeds each): sinfonia 23, fugue4 22,
+organ_trio 23, trio_sonata 23, capriccio_work 23 -- as predicted. Every composed piece 0 ERRORs. The six refusals are
+the two known FORM seeds only (G/1008: sinfonia, fugue4, capriccio_work; Dm/1017: fugue4, organ_trio, trio_sonata --
+"the planner refuses the first 8 subjects"). Bm/1013 34-80 s across the five suites (was over 180 s); the slowest
+seeds are capriccio_work E/1004 174 s (step 3's), fugue4 F/1006 91 s, sinfonia Em/1023 84 s.
+
+**Re-screen of the cheapest-tier CUT** (the four confirms above; the same 120 composes, output `screen_tier/`):
+sinfonia 23, fugue4 22, organ_trio 22, trio_sonata 22, capriccio_work 21. Every composed piece 0 ERRORs. Four new
+deaths against the first fix: organ_trio D/1016 and trio_sonata G/1008 (the march/stamp block: "no candidate", the
+certificate having vouched for one), capriccio_work Am/1001 (R16, part 2 median 48 under 49-59) and capriccio_work
+Fm/1011 (over 180 s, master's fault, cured by the first fix). Root: keeping a table's cheapest tier alone dropped
+relaxed-only entries the block gate admits; where the strict entries died in context, the executor had nothing left
+(a cut that drops a hard-legal choice). Fix: the tables rank, never cut (`cheapest_first`, above). Prediction: the
+three new deaths compose with 0 ERRORs and Bm/1013's 2nds stay about 12. Confirmed, one compose at a time (output
+`confirm_rank/`):
+
+| Piece | Time | `exposed_second_over_sustain` |
+|---|---|---|
+| organ_trio D/1016 | 25 s | 6 |
+| trio_sonata G/1008 | 26 s | 5 |
+| capriccio_work Am/1001 | 88 s | 3 |
+| trio_sonata Bm/1013 | 36 s | 11 |
+
+Bob read organ_trio D/1016 and capriccio_work Am/1001 blind and released both, with no BLOCKER. His FLAWs: D/1016's
+episodes repeating half bars and bars nearly verbatim (bars 9, 14, 17-21, 23-25, 34-37), and the countersubject's held
+dotted quaver rubbing a second against a passing note (bars 3, 10, 35); Am/1001's toccata a sampler of textures
+(bars 1-35) and a bare major seventh at bar 45. The held-note rub is the cause his Bm/1013 and F/1006 FLAWs named
+too: three seeds, one cause (the subject against its countersubject), left for its own step.
+
+Four tests whose fixture clash is a relaxed kind now read it as the dearer tier: `weave_level_table_test` (Example
+A's level 0 at centre 76 costs tier 1, never served as tier 0), `weave_displace_test` (the table in two ascending
+runs, one per tier), `weave_dwell_pair_test` (unclear, the pair holds the exposed 2nd; clear, it rests), and
+`woven_fidelity_weave_test` (Example A's planned inversion now seats; R1's empty station is built with no mirror axis).
+
+**Next:** S7.3.2 step 3 (capriccio_work's 180 s seeds) and step 4 (the Bob spot-check).
 
 ### 7.4 Phases 3-6
 

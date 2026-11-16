@@ -17,7 +17,7 @@ from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece
 from common.constants import FULL_MIDI_RANGE
 from weave.weave_complex import FREE, WeaveComplex, certified_seating, certify_complex, home_order
-from weave.weave_gate import gate_faults
+from weave.weave_gate import clean_tier
 from weave.weave_line import breathe_tail
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_place import realize_line, seat
@@ -28,7 +28,7 @@ Breaths = dict[int, tuple[int, int]]
 # otherwise, each a full check_piece run -- the realizer's hot path); L025 memoisation. Keyed on the
 # material AND ``certified_seating`` (the centres), which is everything the band-cleared answer
 # depends on -- NOT the compass or the apex, which the band-clear removes (#0379 point 3).
-_CLEAN_MEMO: dict[tuple, bool] = {}
+_CLEAN_MEMO: dict[tuple, int | None] = {}
 
 
 Displace = dict[int, Fraction]
@@ -69,8 +69,9 @@ def _home(cx: WeaveComplex) -> tuple[int, ...]:
     return home_order(cx)
 
 
-def _stmt_clean(cx: WeaveComplex, level: int) -> bool:
-    """Is the home-order statement at ``level`` COUNTERPOINT-clean? Realised on the BAND-CLEARED
+def _stmt_tier(cx: WeaveComplex, level: int) -> int | None:
+    """The COST TIER (``weave_gate.clean_tier``) of the home-order statement at ``level``: is it COUNTERPOINT-clean,
+    strict (0) or only as the block gate reads it off a cadence (1)? Realised on the BAND-CLEARED
     copy (``certify_complex``: unbounded bands, no apex, centres kept), exactly as the orbit and
     displacement tables are -- so the question is the level's counterpoint and nothing else.
 
@@ -82,13 +83,12 @@ def _stmt_clean(cx: WeaveComplex, level: int) -> bool:
     (53, 76) (F)`), crashing the compose where the table should simply have answered."""
     wide: WeaveComplex = certify_complex(cx)
     placed = entry_notes(cx=wide, order=_home(cx), level=level, onset=Fraction(0), prov="c")
-    return not gate_faults(notes=to_notes(surface_sorted(placed), cx.key),
-                           metre=cx.metre, compass=_UNBOUNDED)
+    return clean_tier(notes=to_notes(surface_sorted(placed), cx.key), metre=cx.metre, compass=_UNBOUNDED)
 
 
 def stmt_warnings(cx: WeaveComplex, level: int) -> int:
     """The WARNINGS the home-order statement at ``level`` carries, its lines against each other (every checker fault
-    not of an error kind, `checker.fault_cost.cost`), realised as `_stmt_clean` realises it: the rank a station orders
+    not of an error kind, `checker.fault_cost.cost`), realised as `_stmt_tier` realises it: the rank a station orders
     its screen-clean varied statements by, a cost and never a veto (toccata_implement.md S4s; operator ruling
     2026-10-07)."""
     placed = entry_notes(cx=certify_complex(cx), order=_home(cx), level=level, onset=Fraction(0), prov="c")
@@ -108,10 +108,17 @@ def transposition_levels(cx: WeaveComplex, lo: int = -3, hi: int = 4) -> tuple[i
 
 
 def level_feasible(cx: WeaveComplex, level: int) -> bool:
-    """True iff the home-order statement at ``level`` is counterpoint-clean as written -- a usable entry level. The
-    caller still screens the deployed per-voice seating (``weave_place.seatable``) before committing the station."""
+    """True iff the home-order statement at ``level`` is counterpoint-clean as written, at either tier -- a usable
+    entry level. The caller still screens the deployed per-voice seating (``weave_place.seatable``) before committing
+    the station, which tries its levels cheapest tier first (``weaver_station._levels``)."""
+    return level_tier(cx, level) is not None
+
+
+def level_tier(cx: WeaveComplex, level: int) -> int | None:
+    """The home-order statement's COST TIER at ``level`` (``_stmt_tier``), memoised on the material and the certified
+    seating."""
     key: tuple = (cx.key, cx.metre, level, certified_seating(cx),
                   tuple((ln.degrees, ln.durations, ln.pitch_levels) for ln in cx.lines))
     if key not in _CLEAN_MEMO:
-        _CLEAN_MEMO[key] = _stmt_clean(cx, level)
+        _CLEAN_MEMO[key] = _stmt_tier(cx, level)
     return _CLEAN_MEMO[key]

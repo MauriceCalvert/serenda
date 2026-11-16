@@ -33,10 +33,11 @@ def check_the_example_a_dovetail_is_admitted() -> None:
 
 def check_the_table_refuses_some_shift_and_keeps_its_walk_order() -> None:
     """REJECT half: a table admitting every candidate is a gate that never refuses. Some shift of
-    Example A must be refused, and the survivors come back in the fixed voice-then-delta order the
-    first-fit repair walks."""
+    Example A must be refused, and the survivors come back CHEAPEST TIER first (``weave_gate.cheapest_first``,
+    plan_execute.md S7.3.4), each tier in the fixed voice-then-delta order the first-fit walk takes."""
     cx = example_a()
     table = displacements(cx)
     candidates = {(v, d) for v in range(len(cx.lines)) for d in _DELTAS}
     assert set(table) < candidates, table
-    assert list(table) == sorted(table), table
+    cut: int = next((i for i in range(1, len(table)) if table[i] < table[i - 1]), len(table))
+    assert list(table[:cut]) == sorted(table[:cut]) and list(table[cut:]) == sorted(table[cut:]), table
