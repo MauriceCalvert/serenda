@@ -655,7 +655,8 @@ and FLAC are re-humanised at the publish condition (0.4).
   (D015). Warnings do not gate.
 - `publish/` is gitignored but for each bundle's `.brief` (operator 2026-11-16): the brief republishes the piece,
   and every other file -- the audio, the score, `index.html` -- regenerates from it.
-- **The exhibition page** `publish/index.html`: `python tools/publish_html.py` rewrites it from
+- **The exhibition page** `publish/index.html`: `publish_html.cmd` (repo root; it runs `tools/publish_html.py` on
+  the checkout's own venv) rewrites it from
   `tools/publish_page/template.html` (title, explanation, and the markers `<!-- PIECES -->` and `<!-- TUNES -->`),
   one row per `NNN_` bundle: a video.js player on the `.flac`, the title, the `.pdf`, the MusicXML (one link per
   movement of a work), the `.brief`. Bundles whose brief names the genre `partite` (variations on a borrowed tune) go in the second

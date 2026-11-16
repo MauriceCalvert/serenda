@@ -14,12 +14,14 @@ names:
   scarborough fair partite: Partita sur « Scarborough Fair »
   korobeiniki partite: Partita sur « Korobeiniki »
   Capriccio and Fugue: Capriccio et fugue
+  Essercizio: Essercizio
 consorts:
   Harpsichord: clavecin
   Organ: orgue
   Cello solo: violoncelle seul
   Wind trio: trio à vent
   Organ trio: orgue à deux claviers et pédalier
+  Piano: piano
 notes:
   C: do
   D: ré
