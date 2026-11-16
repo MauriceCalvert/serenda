@@ -27,6 +27,9 @@ render.
   per-instrument switch, which notes ring either way (`open_strings` / `every_note`), how long they
   ring crossing down (`ring_either_way_fill`, 2026-09-30), and the sympathetic resonator bank's decay
   and level.
+- `mix_treble_fill.py` — an instrument mix's `treble_fill` block (2026-11-16): a connecting fill that
+  rises with pitch between two keys, read by `exordium_played_length._performed_note` between the role's
+  fill and the player's shaping (the piano's treble holds its key longer).
 - `mix_fill.py` — a played-length fill as the render reads it from YAML: parsed exactly
   (`Fraction(str(x))`) and refused outside `(0, MAX_FILL]` -- every fill the mix layer reads
   (split out of `instrument_mix.py` 2026-09-30, so the open strings parse theirs by the same rule).

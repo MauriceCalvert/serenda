@@ -31,7 +31,10 @@ note's REFERENCE weight — the mean over its own written grid in the bar — an
 plays `min(1, fill x shaping)`, the performance's shaping (§5.1) lifting the weak beats,
 breathing at a phrase end and detaching a leap; over a bar of one note value the fill
 keeps the mean the ear tuned. A fill above 1 (a connection, the string ring) plays as
-authored.
+authored. An instrument's `treble_fill` (2026-11-16, `mix.mix_treble_fill`) raises a connection
+fill with pitch -- itself at and below `from_key`, the block's `fill` at and above `to_key`,
+linear between -- before the shaping and the re-attack ceiling; a detached fill is untouched.
+The piano's treble holds its key longer because its strings die sooner.
 
 ```
 ArticFill = frozen dataclass:
@@ -45,6 +48,7 @@ InstrumentMix = frozen dataclass:
     default_fill:   Fraction          # a label the instrument does not distinguish
     keyswitch:      dict[str, int]    # the patch's own switch keys; label -> MIDI note
     string_ring:    StringRing | None # the ring on a string CROSSING; None = rings nothing
+    treble_fill:    TrebleFill | None # a connection fill rising with pitch; None = flat
 
 StringRing = frozen dataclass (mix.mix_string_ring):
     instrument:     str               # the mix stem, whose instrument file holds the strings

@@ -739,7 +739,11 @@ may not state: `melody: first_in_order`, the part that sings (status block
 above; `data/humanisation/styles/_readme.md`).
 
 The `piano` and `clavichord` instrument files follow the same schema. Piano
-has the widest dynamic window (40–110) and the most rubato; the clavichord's
+has a wide dynamic window (66–110: its floor is the VCSL Steinway B's mf
+layer since 2026-11-16, because a note is shaped about its nominal velocity
+clamped into the window, and the former floor of 40 left the mechanical 58
+standing, so the first piano render struck the pp layer throughout and
+sounded like a harp) and the most rubato; the clavichord's
 window is the *narrowest* (50–95) but its rubato and phrase envelope are the
 strongest (intimate, very expressive). See the files under
 `data/humanisation/instruments/`. The frozen pre-port copies remain in

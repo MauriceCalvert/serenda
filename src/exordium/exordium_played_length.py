@@ -141,8 +141,9 @@ def _performed_note(
     chord -- performed at its line note's onset with its record (`humanisation.grip_perform`) -- is
     phrased alike and the chord releases together (G3d design S7.4). (Until G3d a co-onset partner
     counted as the next onset, and every member but the last was left unphrased.) The fill reads a
-    member's own pitch only through a string's ring and a connection fill's re-attack, both above 1:
-    a keyboard's fills are at or below 1, so its chord's members share one fill."""
+    member's own pitch only where it is above 1: through a string's ring, the instrument's treble rise
+    (`mix.mix_treble_fill`: on the piano the top of a chord is held longer than its bass, as its string
+    dies sooner) and a connection fill's re-attack. A detached fill (at or below 1) is one per chord."""
     note: NoteArticulation = curves.note_at(_to_ticks(ev.onset))
     if note.rest_follows:
         return ev
@@ -152,9 +153,11 @@ def _performed_note(
         f"it is the voice's last performed attack -- the humaniser's rest_follows and its events disagree")
     inter: Fraction = later[0].onset - ev.onset
     is_lead: bool = mix.is_lead(ch, ev.onset)
-    fill: Fraction = _connection_fill(_played_fill(
-        _voice_fill(label=note.label, ev=ev, nxt=later[0], is_lead=is_lead, instrument=instrument, mix=mix),
-        note.shaping), ev, later)
+    authored: Fraction = _voice_fill(
+        label=note.label, ev=ev, nxt=later[0], is_lead=is_lead, instrument=instrument, mix=mix)
+    if instrument.treble_fill is not None:
+        authored = instrument.treble_fill.fill_at(authored, ev.pitch)
+    fill: Fraction = _connection_fill(_played_fill(authored, note.shaping), ev, later)
     return _Event(
         onset=ev.onset, duration=inter * fill, pitch=ev.pitch, channel=ev.channel,
         velocity=_role_velocity(ev.velocity, note.label, is_lead, instrument, mix.duck))

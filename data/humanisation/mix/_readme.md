@@ -52,7 +52,8 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
 - `default_fill` -- optional fill (number or `"p/q"` string), default `"2/5"` (`0.4`): the
   played length for a note whose label is unlabelled or not in `articulation`. Same Fraction
   parsing and `0 < fill <= MAX_FILL` bounds. A plucked keyboard sits near `0.92`-`1.0`; a bowed
-  string detache sits near `0.80`.
+  string detache sits near `0.80`. The piano plays FINGER LEGATO, `1.16` (2026-11-16, by ear: about 50 ms of key
+  overlap on an eighth at 93 bpm), with its `treble_fill` below.
 - `rest_threshold` -- RETIRED 2026-09-29 and refused at load (with every key the schema does not
   name): it was a fraction of the PERFORMED gap above which a note counted as followed by a rest,
   and the performed gap already holds the gate and the rubato, so a note in a ritardando read as a
@@ -113,6 +114,15 @@ takes `default_fill`; a bad value throws with a fix-obvious message.
   high shelf). Timbre only -- no certificate keys it, so it may change without re-certifying.
   No instrument authors one now: `recorder_soprano`'s -4 dB at 3 kHz (2026-10-03, "-6 dB AND DULLER") was deleted
   the same day, when the measured cause -- register -- was cured in the patches (data/tuning/regulation/vcsl_recorder_*.yaml).
+- `treble_fill` -- optional block, default absent (2026-11-16, via `src/mix/mix_treble_fill.py`): exactly
+  `from_key` and `to_key` (int MIDI keys, from below to) and `fill` (a connecting fill, above 1 and at most
+  `MAX_FILL`). A note's CONNECTING fill (above 1, its own or the consort duck's) is itself at and below `from_key`,
+  `fill` at and above `to_key`, linear between: a struck string's tone dies faster the higher the string, so the
+  treble holds its key longer. A detached fill (at or below 1) is untouched, a repeated pitch still releases at its
+  re-attack, and a rise from a fill above `fill` is refused at render (it would shorten the treble). Played length
+  only -- no certificate keys it. `piano` authors `{from_key: 48, to_key: 84, fill: 2}` (the operator, of the
+  Steinway's upper register: "plinky", "the player lifts his finger too quickly"; he chose a rise over a uniform
+  longer fill, then "a bit stronger", then "start the effect at C3").
 - `accompanying_registration` -- optional mix stem, default absent: this instrument's LIGHTER
   registration, which it plays wherever it is a keyboard accompanying solo instruments (the global
   balance rule, `src/mix/consort_accompaniment.py`, render_mix.md S5.3). `harpsichord` names

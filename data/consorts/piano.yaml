@@ -7,11 +7,12 @@
 # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
 # pan derived by register (render_mix.md
 # section 5.3): right hand +0.35, left -0.35. Uniform
-# room send; ear-tunable at audition.
+# room send, 0.15 since 2026-11-16 (operator's ear: "too much reverb" once the hands played finger legato with
+# the treble rise -- a sustaining piano fills the room the plucked keyboards' 0.25 was tuned for).
 formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
-  - {index: 0, part: upper, instrument: piano, actuator: right_hand, profile: piano, mix: piano, send: 0.25}
-  - {index: 1, part: lower, instrument: piano, actuator: left_hand, profile: piano, mix: piano, send: 0.25}
+  - {index: 0, part: upper, instrument: piano, actuator: right_hand, profile: piano, mix: piano, send: 0.15}
+  - {index: 1, part: lower, instrument: piano, actuator: left_hand, profile: piano, mix: piano, send: 0.15}
 
 balance:
   ramp_ms: 120.0
@@ -19,9 +20,10 @@ balance:
     level_db: 0.0
   duck:
     velocity_trim: 6
-    # 1.0, not the former 1.02: a ducked note releases on the next onset's tick (#0382, operator
-    # 2026-09-15; no loaded patch has a legato trigger, so the overlap selected nothing). A fill
-    # above 1 is allowed again (cap lifted 2026-09-17 by operator ruling, after #0469): a return to 1.02 is an ear call.
-    default_fill: 1.0
+    # 1.16 (2026-11-16, the operator's ear): the following hand plays finger legato like the leading one, with
+    # the same treble rise (data/humanisation/mix/piano.yaml). At 1.0 its damper fell on the next onset's tick and
+    # its upper notes sounded plucked. (It was 1.0 from #0382, 2026-09-15, when a fill above 1 was refused; the
+    # cap was lifted 2026-09-17.)
+    default_fill: 1.16
     articulation:
       staccato: {fill: 0.55}

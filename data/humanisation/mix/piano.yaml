@@ -5,7 +5,21 @@
 # the Baroque, kept as a render option. Soft targets, ear-tuned.
 # The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
 target: vcsl
+# FINGER LEGATO (operator's ear 2026-11-16): the key comes up AFTER the next key goes down. At 0.9 / 1.0 every
+# note's damper fell at or before the next onset, and since a piano's tone dies faster the higher the string
+# (measured on the Steinway B: C2 -7 dB at 0.5 s, C6 -29 dB), the upper register sounded plucked -- "the
+# player lifts his finger too quickly", "more like a harp", on every piano patch tried. An 80 ms overlap (5/4)
+# fixed that; he then asked for 50 ms with the treble rise below. A fill is proportional to the gap, so 50 ms is
+# stated at the eighth note of the invention he auditioned (93 bpm: 323 ms, so 1.16 holds 52 ms; a sixteenth
+# then overlaps 26 ms). An adjacent repeat of the same pitch still releases at its re-attack
+# (exordium_played_length._connection_fill).
 articulation:
-  legato:   {fill: 1.0}
+  legato:   {fill: 1.16}
   staccato: {fill: 0.4, velocity_boost: 6}
-default_fill:   0.9
+default_fill:   1.16
+# The TREBLE holds its key longer (operator's ear 2026-11-16: "still a bit plinky above C4" at a uniform overlap; of
+# a fill rising with pitch and a uniform 3/2 he chose the rise, then "a bit stronger", then "start the effect at
+# C3"): a connecting fill (1.16 here and in the consort's duck) rises linearly from itself at C3 to 2 at C6 and
+# above (mix.mix_treble_fill). Detached fills (the staccato's 0.4) are untouched, and a repeated pitch still
+# releases at its re-attack.
+treble_fill: {from_key: 48, to_key: 84, fill: 2}
