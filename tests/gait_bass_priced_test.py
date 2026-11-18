@@ -135,3 +135,12 @@ def check_a_rooted_beat_plants_its_root_through_the_seam() -> None:
     rooted = {_C(p) % 12 for p in _gait_bass_candidates(beat=replace(beat, require_root=True), prev_pos=None,
                                                         prev_bass_midi=None)}
     assert 7 not in free and rooted == {7}
+
+
+def check_a_terminal_condition_restricts_the_whole_priced_path() -> None:
+    beats = _span(("V", "iii"), (79, 76))
+    line = priced_line(beats=beats, price=lambda k, s, p: 0,
+                       terminal=lambda state: state == (18, 25))
+    assert line == [18, 25]
+    assert priced_line(beats=beats, price=lambda k, s, p: 0,
+                       terminal=lambda state: False) is None

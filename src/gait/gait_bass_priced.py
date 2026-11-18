@@ -18,6 +18,7 @@ from gait.gait_bass import GaitBassBeat, _line_candidates, _reach_sets, _swept
 
 State = tuple[int | None, int | None]           # (position at beat k-2, position at beat k-1)
 Price = Callable[[int, State, int], int]
+Terminal = Callable[[State], bool]
 
 
 def _units(price: Price, k: int, state: State, p: int) -> int:
@@ -37,24 +38,34 @@ def _states(*, beats: list[GaitBassBeat], can_finish: list[set[int | None]]) -> 
 
 
 def _best(*, beats: list[GaitBassBeat], states: list[set[State]], can_finish: list[set[int | None]],
-          price: Price) -> list[dict[State, int]]:
-    """The least warning total from each state before beat k to the span's end (0 after the last beat)."""
+          price: Price, terminal: Terminal | None) -> list[dict[State, int]]:
+    """Least warning totals for prefixes that can reach an admitted terminal state."""
     best: list[dict[State, int]] = [{} for _ in states]
-    best[-1] = {s: 0 for s in states[-1]}
+    best[-1] = {s: 0 for s in states[-1] if terminal is None or terminal(s)}
     for k in range(len(beats) - 1, -1, -1):
         for s in states[k]:
-            units: list[int] = [_units(price, k, s, p) + best[k + 1][(s[1], p)]
-                                for p in _line_candidates(beats=beats, k=k, prev_pos=s[1]) if p in can_finish[k + 1]]
-            assert units, f"state {s} before beat {k} was enumerated but cannot finish: the reach sets disagree"
-            best[k][s] = min(units)
+            tails = best[k + 1]
+            units: list[int] = [
+                _units(price, k, s, p) + tails[(s[1], p)]
+                for p in _line_candidates(beats=beats, k=k, prev_pos=s[1])
+                if p in can_finish[k + 1] and (s[1], p) in tails
+            ]
+            if units:
+                best[k][s] = min(units)
     return best
 
 
-def priced_line(*, beats: list[GaitBassBeat], price: Price) -> list[int]:
-    """The span's bass (module docstring): one position per beat."""
+def priced_line(*, beats: list[GaitBassBeat], price: Price, terminal: Terminal | None = None) -> list[int] | None:
+    """Rank legal bass lines subject to an optional boundary predicate on the final two positions.
+
+    Return None when legal span paths exist but none meets the supplied boundary.
+    """
     _reach, can_finish = _reach_sets(beats=beats)
     states: list[set[State]] = _states(beats=beats, can_finish=can_finish)
-    best: list[dict[State, int]] = _best(beats=beats, states=states, can_finish=can_finish, price=price)
+    best: list[dict[State, int]] = _best(beats=beats, states=states, can_finish=can_finish,
+                                        price=price, terminal=terminal)
+    if (None, None) not in best[0]:
+        return None
     line: list[int] = []
     state: State = (None, None)
     for k in range(len(beats)):
@@ -62,7 +73,7 @@ def priced_line(*, beats: list[GaitBassBeat], price: Price) -> list[int]:
         if beats[k].prefer_motion and len(line) >= 2:
             cands = _swept(beats=beats, k=k, cands=cands, prev=beats[k - 1].pos_midi(line[-1]),
                            two_back=beats[k - 2].pos_midi(line[-2]))
-        pick: int = next(p for p in cands if p in can_finish[k + 1]
+        pick: int = next(p for p in cands if (state[1], p) in best[k + 1]
                          and _units(price, k, state, p) + best[k + 1][(state[1], p)] == best[k][state])
         line.append(pick)
         state = (state[1], pick)

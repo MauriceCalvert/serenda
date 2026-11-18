@@ -1,63 +1,18 @@
 # Sérenda
 
-*An engine that composes two-voice baroque counterpoint -- subject,
-answer, countersubject, episodes and all -- from a one-line brief, and
-can tell you why it wrote every note.*
+Sérenda composes Baroque music from a short brief. The brief selects a genre, key and seed. The engine plans the piece, renders it, checks the result and writes a trace of its decisions.
 
 ```yaml
-genre:         invention
-affect:        Freude
-home_key:      C
-tension_curve: arch
-seed:          42
+genre: invention
+home_key: C
+seed: 42
 ```
 
-Five lines in; a 32-bar invention out, as MIDI you can play and a
-trace you can read. That is the whole pitch.
+## Hear the pieces
 
----
+Open the generated exhibition pages in [English](publish/index.html) or [French](publish/florence.html) from a checkout with published bundles. The repertoire includes inventions, duettos, preludes, a wind sinfonia, an organ trio, variation partitas and a capriccio and fugue. Published bundles include audio, printable scores, MIDI, MusicXML, the brief and the composition trace. The repository tracks [the briefs](publish/) used to regenerate the bundles.
 
-> ## :construction: Loud, unembarrassed disclaimer
->
-> **This is a work in progress, not a finished instrument.** I am
-> publishing it because the architecture is interesting and the failures
-> are honest, not because it writes Bach. Specifically, today:
->
-> - Only **two-voice inventions in C major (Freude)** and **fugues a 2**
->   are genuinely exercised. Six other affects (Klage, Majestaet,
->   Sehnsucht, Seufzer, Zorn, Zaertlichkeit, Stolz) are *data-complete
->   and have never been heard*.
-> - Harmony is **strictly diatonic**. No secondary dominants, no
->   chromatic enrichment, no deceptive cadences. The interesting harmony
->   is the headline post-v1 feature, not a thing it does yet.
-> - The **subjects are not good yet.** My own most recent verdict on a
->   batch of them was, and I quote the project log, *"all equally bland
->   (and quite poor)."* Fixing that -- teaching the generator *gestures*
->   instead of merely legal note-sequences -- is the active work.
-> - It writes for **harpsichord only**, two voices, ~30-33 bars. Three
->   voices, other instruments, and longer forms are plumbed-for but not
->   wired.
->
-> If you came hoping to press a button and get a finished fugue, this
-> will disappoint you today. If you came to see how far you can get
-> treating composition as *specification then deterministic
-> realisation*, pull up a chair.
-
----
-
-## Hear it first
-
-The honest thing is to let you listen before I explain anything.
-[`examples/`](examples/) holds five short inventions -- three joyful in C
-major, two grieving in A minor -- each verified to contain **zero hard
-faults** (no parallel perfects, no unprepared strong-beat dissonance, no
-out-of-range or boundary breaks). They still have warnings, and they are
-not masterpieces, but they are real counterpoint with a beginning, a
-modulation, a climax and a cadence.
-
-Open any `.mid` in your DAW or notation app. Each one ships with a
-`.note` CSV next to it so you can read the voice-leading on the page --
-see [`examples/README.md`](examples/README.md).
+Sérenda is a research project. Results vary by genre, key and seed. A piece can complete with checker warnings or errors, and the planner can refuse a seed. The [workflow findings](workflow/findings/) document reproducible problems and the [activity log](workflow/completed/) records recent checks.
 
 ## What it actually is
 
@@ -130,10 +85,10 @@ will accept.
 
 ## Run it
 
-Python 3.14, and three small dependencies:
+Install the project and its dependencies in the checkout's virtual environment.
 
 ```bash
-pip install ortools mido pyyaml
+python -m pip install -e .
 ```
 
 Compose a batch (one piece per seed; exit code is the total hard-fault
@@ -210,21 +165,7 @@ specimen.
 
 ## Where it's going
 
-In rough priority, by ear rather than by architectural temptation:
-
-1. **Subjects that sing.** Seed the generator with a *gesture*
-   vocabulary -- hammer arpeggios, mordent turns, sighing appoggiaturas
-   -- so it builds from figures, not just from legal degree-sequences.
-   This is the active front (the `Phase S` work), and the reason for the
-   candid disclaimer above.
-2. **Real harmony.** A proper harmonic grid: secondary dominants,
-   chromatic inflection where a function warrants it, deceptive
-   cadences.
-3. **More voices, more affects, more forms.** Three-voice fugues, the
-   six unheard affects, and eventually free fantasias and the dances.
-
-None of this is promised on a date. It is a personal research project
-that I am letting you watch.
+The current engine work focuses on reliable generation across keys and seeds, with listening checks alongside the checker. The [plan-and-execute design](docs/Tier3_Design/plan_execute.md) records the work on planning passages before rendering them. [Finding #528](workflow/findings/0528-scarlatti-seeds-beyond-the-four-refuse-or-compose-with-errors.md) tracks the broader Essercizio screen.
 
 ## Contributing
 

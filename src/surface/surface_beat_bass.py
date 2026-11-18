@@ -104,5 +104,6 @@ def beat_bass(
     # every arrival, beat octaves C#5/C#3 -> D5/D3).
     if _closes_authentically(grid=grid, last=beats[-1].onset, end=(mf.start_bar - 1 + span.bars) * mf.bar_length):
         beats[-1] = replace(beats[-1], require_root=True)
-    line: list[int] = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=mf.metre))
+    line: list[int] | None = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=mf.metre))
+    assert line is not None, "an unconstrained bass line has no terminal restriction"
     return {bass_voice: [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]}  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock

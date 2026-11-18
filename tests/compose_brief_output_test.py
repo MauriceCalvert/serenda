@@ -9,7 +9,6 @@ because the caller dumped the .brief only after compose returned.
 """
 
 import sys
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -19,11 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 from brief.brief_resolver import resolve  # noqa: E402
 from common.domain import (  # noqa: E402
-    FormalPlan,
     GeneratedSubjectPair,
-    Note,
     ResolvedBrief,
-    Scoring,
 )
 from compose_run import _SeedTask, _compose_seed  # noqa: E402
 from composition_model import get_model  # noqa: E402
@@ -31,12 +27,11 @@ from composition_model.imitative import ImitativeModel  # noqa: E402
 from driver import compose  # noqa: E402
 from driver_scoring import AFFECTS_DIR, GENRES_DIR  # noqa: E402
 from tests.genre_fixture import a_composable_genre, roster_genres  # noqa: E402
-from tracer import NULL_TRACER, Tracer, reset_tracer, set_trace_enabled  # noqa: E402
+from tracer import NULL_TRACER, reset_tracer, set_trace_enabled  # noqa: E402
 
 _SEED: int = 1000
 _HOME_KEY: str = "C"
-# The imitative body at this voice count is the block realizer, reached through model.render_body
-# (the woven 3-voice body never calls it).
+# The imitative body at this voice count uses the block realizer's stamp stage.
 _BLOCK_VOICE_COUNT: int = 2
 _REFUSAL: str = "the fixture body refuses every piece"
 
@@ -84,16 +79,13 @@ def check_plain_batch_writes_the_brief_beside_the_note(tmp_path) -> None:
     assert "drawn_subject" in data and data["drawn_subject"] is None, data
 
 
-class _BodyRefusingModel(ImitativeModel):
-    """The imitative model with a body that refuses every piece: the subject draw and the plan run
-    for real, then the body raises -- the shape of the #0377 free-tail rejection, independent of
-    which library row a seed happens to draw on today's library."""
-
-    def render_body(
-        self, *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
-        scoring: Scoring, bar_length: Fraction, tracer: Tracer,
-    ) -> list[Note]:
+@pytest.fixture
+def refusing_body(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Refuse the driver's body emission after the real planner has sounded its preview."""
+    def refuse(**_kwargs) -> None:
         assert False, _REFUSAL
+
+    monkeypatch.setattr("driver.stamp_notes", refuse)
 
 
 def _library_drawing_block_brief() -> tuple[dict, str]:
@@ -117,7 +109,7 @@ def _library_drawing_block_brief() -> tuple[dict, str]:
         "body; this test needs one to compose")
 
 
-def check_a_compose_the_body_refuses_still_names_its_drawn_subject(tmp_path: Path) -> None:
+def check_a_compose_the_body_refuses_still_names_its_drawn_subject(tmp_path: Path, refusing_body: None) -> None:
     """FALSIFIABLE (#0377): the body refuses the piece after the draw, and the .brief naming that
     draw must already be on disk. Before the fix the .brief was dumped by the caller only once
     compose returned, so this compose left nothing naming the subject it drew."""
@@ -125,7 +117,6 @@ def check_a_compose_the_body_refuses_still_names_its_drawn_subject(tmp_path: Pat
     with pytest.raises(AssertionError, match=_REFUSAL):
         compose(
             brief_dict=brief_dict, output_dir=tmp_path, humanise_profile=None,
-            model=_BodyRefusingModel(),
         )
     assert not list(tmp_path.glob("*.note")), "the body refused the piece, so no .note may exist"
     assert not list(tmp_path.glob("*.formation")), "no .note, so no .formation beside it (nvoice_parts.md S8.3)"
@@ -140,7 +131,7 @@ def check_a_compose_the_body_refuses_still_names_its_drawn_subject(tmp_path: Pat
         f"the .brief names {data['drawn_subject']!r} but the seed drew {drawn!r}")
 
 
-def check_a_compose_the_body_refuses_leaves_its_brief_and_its_trace(tmp_path: Path) -> None:
+def check_a_compose_the_body_refuses_leaves_its_brief_and_its_trace(tmp_path: Path, refusing_body: None) -> None:
     """FALSIFIABLE (D003, #0377): a compose refused in the body leaves BOTH its .brief and its
     .trace, and the trace holds what the tracer had buffered -- the draw and the plan -- closed by
     the refusal itself. Before `driver_refusal` the raise unwound compose before `tracer.write`, so no
@@ -149,7 +140,6 @@ def check_a_compose_the_body_refuses_leaves_its_brief_and_its_trace(tmp_path: Pa
     with pytest.raises(AssertionError, match=_REFUSAL):
         compose(
             brief_dict=brief_dict, output_dir=tmp_path, humanise_profile=None,
-            model=_BodyRefusingModel(),
         )
     traces: list[Path] = list(tmp_path.glob("*.trace"))
     briefs: list[Path] = list(tmp_path.glob("*.brief"))
