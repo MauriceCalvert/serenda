@@ -11,8 +11,8 @@ Read in full SFZ scope, with ``publisher.sfz_regions``'s tokenizer: ``<global>``
 inward, and a header resets its own scope and every scope inside it. ``key=`` is lokey, hikey and
 pitch_keycenter at once. Key values may be MIDI numbers or note names (c4 = 60). A region's copy
 states its own ``lokey``, ``hikey``, ``pitch_keycenter`` and ``tune``, which override anything it
-inherits. Every other opcode is written back in its own scope, verbatim and in order. Comments are
-dropped.
+inherits. The generated patch omits randomizers and fixes sample sequences to their first
+position. Remaining opcodes retain their scope and order. Comments are dropped.
 
 Refused, not guessed around: ``#include`` and ``#define``, and every opcode that moves which pitch
 a key sounds besides ``tune`` and ``pitch_keycenter`` (``transpose``, ``pitch_keytrack``,
@@ -22,6 +22,7 @@ another pitch class.
 import re
 from collections.abc import Sequence
 
+from publisher.sfz_deterministic import deterministic_blocks
 from publisher.sfz_regions import (
     SFZ_SCOPES, SfzBlock, sfz_key, sfz_scope_blocks, sfz_uncommented,
 )
@@ -77,7 +78,7 @@ def temper_patch(text: str, offsets_cents: Sequence[float], generated_note: str)
     scopes: dict[str, dict[str, str]] = {name: {} for name in SFZ_SCOPES}
     out: list[str] = [f"// {line}" for line in generated_note.split("\n")]
     regions: int = 0
-    for block in sfz_scope_blocks(stripped):
+    for block in deterministic_blocks(sfz_scope_blocks(stripped)):
         if block.header in SFZ_SCOPES:
             for inner in SFZ_SCOPES[SFZ_SCOPES.index(block.header):]:
                 scopes[inner] = {}

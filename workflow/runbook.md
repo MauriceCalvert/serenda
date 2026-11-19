@@ -480,8 +480,8 @@ field never reached the audio (#0366). Chords and double-stops in one voice are 
 - *Does each tuned patch sound its offsets, at full size, in every register, at A4 = 415?* The
   consort's **temperament certificate**, `data/tuning/certificates/<consort>.yaml`, measured once
   per consort on a probe: every key of every voice's sounding compass, 40 notes a key, rendered
-  through the tuned patches and again through the library's own, each note compared with its
-  twin so the samples' own tuning (VPO's `pitch_random`) cancels.
+  through two generated patches with the same fixed sample selection, one at the declared
+  temperament and one at equal temperament. Comparing note pairs isolates the temperament shift.
 
 A missing or stale certificate refuses the render and names the command that makes one:
 

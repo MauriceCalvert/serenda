@@ -16,25 +16,25 @@ key:
     fx_source: src/publisher/fx_sources/oboe.rpp
     fx_source_sha256: de8436d8718db120d1654d75f2cc14ba958b272b43de01b600ba3ca6ec72aedf
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/oboe-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: 65700f2a970101ab1fbbafe61ad84e83902f4db7b89c30df79bd33c74f30cdd3}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/oboe-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: 0772a3914415e1d497a0b4928cc9bb32439a475c114740b63cb840f87a161e37}
   - index: 1
     mix: violone
     compass: [26, 60]
     fx_source: src/publisher/fx_sources/violone.rpp
     fx_source_sha256: 74819e0f05479e69e0b2181502d34ed2cbc983188c2c0c8a5bf111f7e26a9fd1
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/bass-SOLO-PERF-KS-C5 (werck3 on C).sfz', sha256: a0dff761fc87393ecbc45c7e60c8227d488d82e37acffd8468798249a19afef3}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/bass-SOLO-PERF-KS-C5 (werck3 on C).sfz', sha256: 83b0a66101b709b5c1fcdc06bb1d1aa278064cddbc39a539a77652e9e129a386}
 probe: {passes: 40}
 voices:
 - index: 0
   a4_hz: 415.81
   bands:
-  - {low: 60, slope: 0.98824, slope_se: 0.00025, fit_rms_cents: 0.1275, pairs: 480}
-  - {low: 72, slope: 0.99771, slope_se: 0.00018, fit_rms_cents: 0.1132, pairs: 480}
-  - {low: 73, slope: 0.98431, slope_se: 0.00037, fit_rms_cents: 0.0757, pairs: 480}
+  - {low: 60, slope: 0.98845, slope_se: 0.00019, fit_rms_cents: 0.1265, pairs: 480}
+  - {low: 72, slope: 0.9976, slope_se: 0.00014, fit_rms_cents: 0.1126, pairs: 480}
+  - {low: 73, slope: 0.98425, slope_se: 0.00034, fit_rms_cents: 0.0759, pairs: 480}
 - index: 1
-  a4_hz: 414.975
+  a4_hz: 413.418
   bands:
-  - {low: 26, slope: 0.98348, slope_se: 0.04073, fit_rms_cents: 1.0767, pairs: 480}
-  - {low: 38, slope: 1.00703, slope_se: 0.04497, fit_rms_cents: 0.8194, pairs: 480}
-  - {low: 49, slope: 1.01219, slope_se: 0.03973, fit_rms_cents: 0.7953, pairs: 480}
+  - {low: 26, slope: 0.97349, slope_se: 0.00162, fit_rms_cents: 0.8128, pairs: 480}
+  - {low: 38, slope: 0.90881, slope_se: 0.00187, fit_rms_cents: 0.6976, pairs: 480}
+  - {low: 49, slope: 0.95784, slope_se: 0.00153, fit_rms_cents: 0.7475, pairs: 480}

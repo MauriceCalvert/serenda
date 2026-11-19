@@ -24,7 +24,7 @@ key:
     fx_source: src/publisher/fx_sources/bassoon.rpp
     fx_source_sha256: 7d2de76b43ef17bc64d92c718e278e5633535270585c7ad9a71187f4fe18f3b7
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/bassoon-SOLO-PERF-KS-C6 (werck3 on C).sfz', sha256: fc895858bd4536f6b51f3eeeecc55557267b6de70819d871ce03f637d8808898}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/bassoon-SOLO-PERF-KS-C6 (werck3 on C).sfz', sha256: 9eff87f11881e28d0313e58e67b0273dfe98f3d21f98d308bcd5973386076505}
 probe: {passes: 40}
 voices:
 - index: 0
@@ -34,8 +34,8 @@ voices:
   - {low: 77, slope: 1.00185, slope_se: 0.0, fit_rms_cents: 0.0146, pairs: 480}
   - {low: 80, slope: 1.00188, slope_se: 0.0, fit_rms_cents: 0.0122, pairs: 480}
 - index: 1
-  a4_hz: 414.421
+  a4_hz: 414.416
   bands:
-  - {low: 34, slope: 0.98891, slope_se: 0.00012, fit_rms_cents: 0.0525, pairs: 480}
-  - {low: 46, slope: 0.98757, slope_se: 0.00011, fit_rms_cents: 0.0339, pairs: 480}
-  - {low: 58, slope: 1.00436, slope_se: 0.00015, fit_rms_cents: 0.11, pairs: 480}
+  - {low: 34, slope: 0.98943, slope_se: 9.0e-05, fit_rms_cents: 0.0506, pairs: 480}
+  - {low: 46, slope: 0.98832, slope_se: 8.0e-05, fit_rms_cents: 0.033, pairs: 480}
+  - {low: 58, slope: 1.00417, slope_se: 6.0e-05, fit_rms_cents: 0.1036, pairs: 480}

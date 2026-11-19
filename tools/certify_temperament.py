@@ -4,7 +4,7 @@ r"""Certify a consort in temperament by probe (finding #0412).
 
 Renders the consort's temperament probe (``publisher.temperament_probe``) twice through the
 consort's own tracks -- once loading each voice's patch tuned to reaper.yaml's temperament, once
-loading the library's own untuned patch (#0469) -- reads every note's shift between the two
+loading a generated patch at equal temperament (#0469) -- reads every note's shift between the two
 (``publisher.probe_reading``) and writes the consort's certificate to ``data/tuning/certificates/<consort>.yaml``, which every render of that
 consort then requires (``publisher.temperament_certificate``). Prints each voice's bands and
 reference pitch and exits 1 when the certificate does not certify the consort: that is a render
@@ -37,9 +37,9 @@ logger: logging.Logger = logging.getLogger("certify_temperament")
 
 
 def _render(*, host, consort: str, consort_mix, probe: mido.MidiFile,
-            temperament: Temperament | None, out_flac: Path) -> None:
+            temperament: Temperament, out_flac: Path) -> None:
     """One render of *probe* through the consort's own tracks, each voice's patch tuned to
-    *temperament* -- or, None, the library's own untuned patch."""
+    *temperament*, with the same fixed sample selection in both probe arms."""
     specs, base_nodes = rr._consort_specs(host, consort, consort_mix, probe, None, temperament)
     rpp: Path = out_flac.with_suffix(".rpp")
     rpp.write_text(rr.build_project(base_nodes=base_nodes, specs=specs, out_flac=out_flac,
@@ -51,8 +51,7 @@ def _render(*, host, consort: str, consort_mix, probe: mido.MidiFile,
 
 def _read(notes: list[ProbeNote], declared: Path, equal: Path, temperament: Temperament,
           reference_hz: float) -> tuple[VoiceReading, ...]:
-    """Every voice's bands and reference pitch, read back from the tuned (*declared*) and the
-    library (*equal*) render."""
+    """Every voice's bands and reference pitch from the two temperament renders."""
     voices: list[VoiceReading] = []
     with sf.SoundFile(str(declared)) as bent, sf.SoundFile(str(equal)) as flat:
         for index in sorted({n.voice for n in notes}):
@@ -101,7 +100,8 @@ def certify(consort: str, reaper_config: Path | None) -> int:
         passes=PROBE_PASSES)
     out_dir: Path = _ROOT / "output" / "temperament_probe" / consort
     out_dir.mkdir(parents=True, exist_ok=True)
-    for name, temperament in (("declared", declared), ("equal", None)):
+    equal: Temperament = Temperament(offsets_cents=(0.0,) * len(declared.offsets_cents), label="Equal probe")
+    for name, temperament in (("declared", declared), ("equal", equal)):
         _render(host=host, consort=consort, consort_mix=consort_mix, probe=probe_midi(notes),
                 temperament=temperament, out_flac=out_dir / f"{name}.flac")
     certificate: Certificate = Certificate(

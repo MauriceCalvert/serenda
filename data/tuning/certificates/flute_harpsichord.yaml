@@ -16,7 +16,7 @@ key:
     fx_source: src/publisher/fx_sources/flute_concert.rpp
     fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: c05045ec7efe5a471ffbd5a852ffb34a65bcc5f1b2f36d4414070f93b44bb485}
   - index: 1
     mix: harpsichord_lute
     compass: [29, 89]
@@ -36,11 +36,11 @@ key:
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.603
+  a4_hz: 414.414
   bands:
-  - {low: 60, slope: 0.97966, slope_se: 0.03805, fit_rms_cents: 0.7138, pairs: 480}
-  - {low: 72, slope: 0.94412, slope_se: 0.03801, fit_rms_cents: 0.6487, pairs: 480}
-  - {low: 80, slope: 1.00276, slope_se: 0.03911, fit_rms_cents: 0.7047, pairs: 480}
+  - {low: 60, slope: 1.00237, slope_se: 0.0001, fit_rms_cents: 0.0851, pairs: 480}
+  - {low: 72, slope: 0.98907, slope_se: 0.00015, fit_rms_cents: 0.0879, pairs: 480}
+  - {low: 80, slope: 1.00735, slope_se: 0.00018, fit_rms_cents: 0.1068, pairs: 480}
 - index: 1
   a4_hz: 414.994
   bands:

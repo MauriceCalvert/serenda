@@ -24,14 +24,22 @@ European Broadcasting Union. 2020. *Audio Loudness Normalisation & Permitted Max
 
 Elhilali, Mounya, Ling Ma, Christophe Micheyl, Andrew J. Oxenham, and Shihab A. Shamma. 2009. “Temporal Coherence in the Perceptual Organization and Cortical Representation of Auditory Scenes.” *Neuron* 61, 317–329. [DOI](https://doi.org/10.1016/j.neuron.2008.12.005) · [Open full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC2673083/)
 
+## florentine-1996-temporal-integration
+
+Florentine, Mary, Søren Buus, and Torben Poulsen. 1996. “Temporal Integration of Loudness as a Function of Level.” *Journal of the Acoustical Society of America* 99, 1633–1644. [DOI](https://doi.org/10.1121/1.415236) · [Authors' copy](https://backend.orbit.dtu.dk/ws/files/5314772/Poulsen.pdf)
+
 ## fletcher-1976-organ-flue-transients
 
 Fletcher, Neville H. 1976. “Transients in the Speech of Organ Flue Pipes – A Theoretical Study.” *Acustica* 34, 224–233. [Author's copy](https://www.phys.unsw.edu.au/music/people/publications/Fletcher1976c.pdf)
 
 ## itu-2023-bs1770-true-peak
 
-International Telecommunication Union. 2023. *Algorithms to Measure Audio Programme Loudness and True-Peak Audio Level*. Recommendation ITU-R BS.1770-5, annex 2. [Recommendation](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I)
+International Telecommunication Union. 2023. *Algorithms to Measure Audio Programme Loudness and True-Peak Audio Level*. Recommendation ITU-R BS.1770-5, annexes 1 and 2. [Recommendation](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I)
 
 ## lampis-2024-bowed-string-transients
 
 Lampis, Alessio, Alexander Mayer, and Vasileios Chatziioannou. 2024. “Assessing Playability Limits of Bowed-String Transients Using Experimental Measurements.” *Acta Acustica* 8, 44. [Article](https://doi.org/10.1051/aacus/2024034) · [Data and analysis code](https://zenodo.org/records/10946413)
+
+## linuxsampler-sfz-opcodes
+
+LinuxSampler Project. *SFZ support and opcode reference*. [Opcode implementation table](https://linuxsampler.org/sfz/) and [sequence position](https://doc.linuxsampler.org/sfz/seq_position_Opcode/).

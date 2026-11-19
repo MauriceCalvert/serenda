@@ -379,11 +379,12 @@ one authority each:
 
 A certificate is measured by `tools/certify_temperament.py --consort <name>`: the consort's
 probe (`publisher.temperament_probe` — octave bands tiling each voice's sounding compass, 40
-notes a key) rendered through the consort's own tracks twice, through the tuned patches and
-through the library's own; each note's log-spectral shift against its twin (`publisher.probe_shift`) fitted per band
-(`publisher.probe_reading`). The per-piece audio reading (`publisher.temperament_measure`,
-`tools/measure_temperament.py`) is a diagnostic only: on a patch whose samples tune themselves
-(VPO's `pitch_random`, a hand-tuned harpsichord bass) it can certify nothing (#0409).
+notes a key) rendered through the consort's own tracks twice, with generated patches at the
+declared temperament and equal temperament. Both arms use the same fixed sample selection.
+The probe fits each note's log-spectral shift against its twin (`publisher.probe_shift`) per
+band (`publisher.probe_reading`). The per-piece audio reading (`publisher.temperament_measure`,
+`tools/measure_temperament.py`) remains a diagnostic, since recorded pitch offsets can confound
+its estimate (#0409).
 
 `reverb_room_for(room)` resolves the bus a render clones: `None` (the consort names
 no room) → `reverb_bus` (the default, St Margaret's chamber, which may itself be

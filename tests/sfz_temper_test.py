@@ -107,3 +107,18 @@ def check_refuses_a_patch_with_no_region_stray_text_or_a_bad_key() -> None:
         temper_patch("<region>\nsample=a.wav\nkey=h4\n", _OFFSETS, "note")
     with pytest.raises(AssertionError, match="one offset per pitch class"):
         temper_patch("<region>\nsample=a.wav\nkey=60\n", _OFFSETS[:7], "note")
+
+
+def check_fixed_playback_keeps_only_the_first_round_robin_sample() -> None:
+    text = temper_patch(
+        "<global> pitch_random=12 <group> seq_position=1 seq_length=2 amp_random=1.5 "
+        "<region> key=60 sample=first.wav delay_random=0.012 "
+        "<group> seq_position=2 seq_length=2 <region> key=60 sample=second.wav "
+        "<group> <region> key=61 sample=independent.wav", _OFFSETS, "fixed")
+    assert [region["sample"] for region in _regions(text)] == ["first.wav", "independent.wav"]
+    assert "random=" not in text and "seq_" not in text
+
+
+def check_random_region_selection_requires_a_fixed_mapping() -> None:
+    with pytest.raises(AssertionError, match="fixed sample mapping"):
+        temper_patch("<region> key=60 sample=a.wav hirand=0.5", _OFFSETS, "fixed")

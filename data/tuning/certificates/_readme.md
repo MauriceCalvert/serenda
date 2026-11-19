@@ -21,16 +21,11 @@ in [`../regulation/`](../regulation/_readme.md)).
 
 `recorder_quartet` (R4, 2026-10-02 night) is certified with its great bass in C, whose keys 48-52 sound from the bass recorder's generated `(down to key 48)` patch (`tools/extend_sfz_compass.py`): every band certifies, the great bass reading A4 414.45 Hz with slopes 1.002-1.003 and 0.02-0.03 cents of fit.
 
+The 2026-11-19 fixed playback change regenerated the certificates for the 11 consorts that load VPO patches. The library sources remain the inputs to the generated patches.
+
 ## Why a certificate, not a reading of the piece
 
-A piece is too thin to read a voice whose samples tune themselves: the VPO strings and flute set
-`pitch_random=12` (a fresh 0..+12-cent detune per note), and the VCSL harpsichord's deep bass is
-hand-tuned in its samples. Both are the size of the temperament, so no reading of one piece can
-separate Werckmeister from equal temperament on those voices (#0409). The certificate is measured
-instead on a **probe**: every key of every voice's compass, in octave bands, 40 times a key,
-rendered twice through the consort's own tracks — once through each voice's patch tuned to the
-declared temperament, once through the library's own (#0469) — and each note compared with its twin, so everything the samples do on their own cancels
-(`src/publisher/temperament_probe.py`, `probe_shift.py`, `probe_reading.py`).
+Sample recordings have their own pitch offsets. A piece alone cannot separate those offsets from the declared temperament. The probe plays every key of each voice's sounding compass 40 times per octave band. It renders the same generated patch with the same fixed sample selection at the declared temperament and at equal temperament. Each note is compared with its twin to isolate the temperament shift (`src/publisher/temperament_probe.py`, `probe_shift.py`, `probe_reading.py`).
 
 The same cancelling is why a certificate cannot check a GENERATED patch's own corrections: each
 region's `tune=` sounds in both twins, so it cancels with the samples, and the probe sends no

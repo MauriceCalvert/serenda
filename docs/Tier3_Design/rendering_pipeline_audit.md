@@ -64,3 +64,7 @@ Read the WAVs named by the live flute and bassoon SFZs, including their region s
 | VPO bassoon · mezzo-forte attack layer | 10.2 dB across 33 samples |
 
 The historical key probe also logged jumps on flute, oboe, bassoon, violin and piano. The current regulation tool refuses controller-crossfaded and velocity-layered patches because one gain per sample cannot establish the response across a layer boundary. For these bindings, measure rendered key × articulation × dynamic response before changing levels. The cello builder provides a precedent for calibrating by region and dynamic slot. Retain both a short attack window and a steady window where the instrument sustains. For acoustic context on attack formation and hearing, see [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients), figures 4 and 14.
+
+### Follow-up on raw sample playback
+
+The dry calibration found pitch, onset, and gain randomizers in 11 active VPO bindings, with round-robin switching in six of those. Their generated SFZ patches now use fixed playback. The VCSL alto recorder patch contained none of these settings. Its attack and release remain part of the loudness investigation. The per-binding measurements and audition method are in [Dry sample playback and loudness calibration](sample_playback_calibration.md).

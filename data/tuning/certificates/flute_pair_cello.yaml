@@ -16,14 +16,14 @@ key:
     fx_source: src/publisher/fx_sources/flute_concert.rpp
     fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: c05045ec7efe5a471ffbd5a852ffb34a65bcc5f1b2f36d4414070f93b44bb485}
   - index: 1
     mix: flute_concert
     compass: [60, 91]
     fx_source: src/publisher/fx_sources/flute_concert.rpp
     fx_source_sha256: f5442c3527748e8a2eec982b2a944a1ba2963f72a6d04d8357f69ba98ea1e6d2
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: ed96624a11e0e1f562db939d5e66a533d8c41a567f3d265715726ee3b1888af3}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Woodwinds/flute-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: c05045ec7efe5a471ffbd5a852ffb34a65bcc5f1b2f36d4414070f93b44bb485}
   - index: 2
     mix: cello
     compass: [36, 74]
@@ -38,17 +38,17 @@ key:
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 415.535
+  a4_hz: 414.414
   bands:
-  - {low: 60, slope: 1.02364, slope_se: 0.03461, fit_rms_cents: 0.684, pairs: 480}
-  - {low: 72, slope: 0.97792, slope_se: 0.0391, fit_rms_cents: 0.721, pairs: 480}
-  - {low: 80, slope: 0.97339, slope_se: 0.03956, fit_rms_cents: 0.6064, pairs: 480}
+  - {low: 60, slope: 1.00237, slope_se: 0.0001, fit_rms_cents: 0.0851, pairs: 480}
+  - {low: 72, slope: 0.98907, slope_se: 0.00015, fit_rms_cents: 0.0879, pairs: 480}
+  - {low: 80, slope: 1.00735, slope_se: 0.00018, fit_rms_cents: 0.1068, pairs: 480}
 - index: 1
-  a4_hz: 415.524
+  a4_hz: 414.414
   bands:
-  - {low: 60, slope: 1.00644, slope_se: 0.03654, fit_rms_cents: 0.4715, pairs: 480}
-  - {low: 72, slope: 0.94971, slope_se: 0.03565, fit_rms_cents: 0.5358, pairs: 480}
-  - {low: 80, slope: 0.9684, slope_se: 0.03795, fit_rms_cents: 0.7967, pairs: 480}
+  - {low: 60, slope: 1.00237, slope_se: 0.0001, fit_rms_cents: 0.0851, pairs: 480}
+  - {low: 72, slope: 0.98907, slope_se: 0.00015, fit_rms_cents: 0.0879, pairs: 480}
+  - {low: 80, slope: 1.00735, slope_se: 0.00018, fit_rms_cents: 0.1068, pairs: 480}
 - index: 2
   a4_hz: 414.887
   bands:
