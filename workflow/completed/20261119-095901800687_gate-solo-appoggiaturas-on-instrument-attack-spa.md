@@ -1,0 +1,3 @@
+## 2026-11-19 (09:59) — Gate solo appoggiaturas on instrument attack spacing
+
+The cello actuator declares a provisional 127 ms floor for the two-attack upper appoggiatura. The solo passage planner reads it through VoiceCapability and checks exact attack spacing at the planned tempo. The F-minor seed 1006 retained its accepted three appoggiaturas at 59 BPM (bars 11-13) and omitted them at 72 BPM. Both scored zero checker errors and warnings, and their scores match the previously reviewed ornate and plain surfaces respectively. No new listening claim for the faster render. The 72 targeted tests include malformed actuator calibration values. Other ornaments and the cost of bow crossings and shifts still need calibration.

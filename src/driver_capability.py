@@ -159,6 +159,7 @@ def _capability_fields(actuator: dict) -> dict[str, object]:
         "max_simultaneous": int(ms) if ms is not None else 1,
         "requires_rest": rr,
         "breath_unit": breath_unit,
+        "appoggiatura_min_attack_ms": actuator.get("appoggiatura_min_attack_ms"),
         "open_strings": _open_strings(actuator=actuator),
     }
 

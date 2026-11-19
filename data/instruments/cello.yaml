@@ -19,6 +19,8 @@ actuators:
   - name: bow
     range: [36, 74]
     max_simultaneous: 2
+    # Provisional floor for the auditioned two-attack upper appoggiatura.
+    appoggiatura_min_attack_ms: 127
     reach:
       method: strings
       strings:

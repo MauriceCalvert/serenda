@@ -136,6 +136,7 @@ class Scoring:
                 max_simultaneous=inst.max_simultaneous,
                 requires_rest=inst.requires_rest,
                 breath_unit=inst.breath_unit,
+                appoggiatura_min_attack_ms=inst.appoggiatura_min_attack_ms,
             )
         return caps
 

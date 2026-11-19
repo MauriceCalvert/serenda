@@ -26,6 +26,7 @@ from playability.playability_schema_fields import (
     assert_declared_keys,
     validate_breath,
     validate_gm_program,
+    validate_ornament_timing,
     validate_tessitura,
 )
 from playability.playability_string_geometry import StringGeometry
@@ -78,6 +79,7 @@ def _validate_actuator(*, act: object, where: str, seen_names: set[str]) -> None
     )
     validate_tessitura(act=act, rng=rng, where=named)
     validate_breath(act=act, where=named)
+    validate_ornament_timing(act=act, where=named)
     reach = act.get("reach")
     assert isinstance(reach, dict), f"{named}: missing `reach` mapping"
     method = reach.get("method")

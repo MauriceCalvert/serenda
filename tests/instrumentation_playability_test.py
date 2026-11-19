@@ -588,3 +588,11 @@ def check_the_raw_loader_validates_what_it_reads(tmp_path: Path) -> None:
     path.write_text(yaml.safe_dump(bad), encoding="utf-8")
     with pytest.raises(AssertionError, match="gm_progam"):
         load_instrument_data(path)
+
+
+@pytest.mark.parametrize("value", [0, -1, True, None, "127", 127.5])
+def check_appoggiatura_minimum_rejects_invalid_spacing(value: object) -> None:
+    data = _good_keyboard()
+    data["actuators"][0]["appoggiatura_min_attack_ms"] = value
+    with pytest.raises(AssertionError, match="appoggiatura_min_attack_ms"):
+        validate_instrument_data(data=data, source="toy")

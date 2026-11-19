@@ -92,6 +92,7 @@ class Instrument:
     # so the physical fact lives with the instrument, never the genre.
     requires_rest: bool = False
     breath_unit: Fraction | None = None
+    appoggiatura_min_attack_ms: int | None = None
     # The concert MIDI of the OPEN strings of a bowed/plucked string body, off the same YAML
     # actuator (`reach.strings`, the map `StringGeometry` stops against); empty for every body
     # that has none. The physical fact lives with the instrument, never the genre -- exactly as
@@ -180,6 +181,7 @@ class VoiceCapability:
     # every partial fixture are unaffected.
     requires_rest:    bool = False
     breath_unit:      Fraction | None = None
+    appoggiatura_min_attack_ms: int | None = None
 
     def allows(self, pitch: int) -> bool:
         """Is `pitch` playable on this voice -- in compass AND (natural brass)

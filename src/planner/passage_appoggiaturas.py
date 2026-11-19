@@ -5,6 +5,7 @@ from fractions import Fraction
 
 from common.constants_cadence import OPTIONAL_ORNAMENT_LIMITS
 from common.domain import FramePlan, HarmonicGrid, LineNote, Note
+from common.domain_instrument import VoiceCapability
 from common.domain_metric_grouping import MetricGrouping
 from common.ticks import Ticks
 from composition_model.solo_line_pitch import degree, natural
@@ -13,10 +14,12 @@ from output.ornament_realise import turn_neighbours
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length, is_strong_beat_onset
+from theory.tempo_seconds import seconds_of
 from tracer import Tracer
 
 _ATTACK = Fraction(1, 32)
 _HOST = 2 * _ATTACK
+_MS_PER_SECOND = 1000
 
 
 def _eligible(note: Note, *, grid: HarmonicGrid, metre: tuple[int, int],
@@ -35,11 +38,15 @@ def _eligible(note: Note, *, grid: HarmonicGrid, metre: tuple[int, int],
 
 
 def passage_appoggiaturas(*, plan: FramePlan, line: tuple[LineNote, ...], grid: HarmonicGrid, part: int,
-                  compass: tuple[int, int], groupings: tuple[MetricGrouping, ...], rate: str,
+                  capability: VoiceCapability, groupings: tuple[MetricGrouping, ...], rate: str, tempo_bpm: int,
                   tracer: Tracer) -> tuple[LineNote, ...]:
     """Take at most one upper attack per interior pinned bar within the preset budget."""
     limit = OPTIONAL_ORNAMENT_LIMITS[rate]
     if not limit:
+        return line
+    minimum_ms = capability.appoggiatura_min_attack_ms
+    if minimum_ms is None or seconds_of(duration=_ATTACK, tempo_bpm=tempo_bpm) < Fraction(minimum_ms, _MS_PER_SECOND):  # lawcheck: L028 convert the calibrated milliseconds to seconds
+        tracer.trace_decision(f"L1 Optional passage appoggiatura omitted at q={tempo_bpm}: attack spacing is unlicensed")
         return line
     metre = plan.draw.metre
     length = bar_length(metre=metre)
@@ -52,7 +59,7 @@ def passage_appoggiaturas(*, plan: FramePlan, line: tuple[LineNote, ...], grid: 
             start = (bar - 1) * length
             attacks = [note for note in notes if start <= note.onset < start + length and note.pitch > passage.pin]
             host = next((note for note in attacks if _eligible(
-                note, grid=grid, metre=metre, compass=compass, groupings=groupings)), None)
+                note, grid=grid, metre=metre, compass=capability.compass, groupings=groupings)), None)
             if host is not None:
                 sites[host.onset] = (bar, host)
     replacements: dict[Ticks, tuple[LineNote, ...]] = {}
