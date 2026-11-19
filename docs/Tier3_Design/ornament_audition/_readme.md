@@ -45,3 +45,12 @@ The change is confined to the host in the score and performance, with 93.75 ms b
 ## Nos. 7-10 written figures
 
 The four remaining figures are written out at the selected host with unchanged total duration. The delayed turn holds the main pitch for half the host and uses the remaining half for the turn. The terminated trill preserves the upper start and replaces the last upper stroke with the lower auxiliary before returning to the main pitch. The ascending slide approaches the main pitch through two lower diatonic notes. The acciaccatura is the explicitly measured on-beat upper crush variant. These are narrow score realisations; selection and automatic placement are deferred. See [bach-1753-versuch-turn](../../Tier6_Reference/bibliography.md#bach-1753-versuch-turn), §§3–4, and [Slide rules](../../Tier6_Reference/cpe_bach_rules.md#slide-rules).
+
+## Follow-on ornaments
+
+The operator approved all four final excerpts. The original ten are now approved on the Standard Prelude harpsichord reference.
+
+- Appoggiatura direction and duration are independent. Audition a long upper form and a lower approach first. The usual half and two-thirds rules have contextual exceptions. French port de voix warrants a source-specific execution. [C. P. E. Bach, Appoggiatura Rules](../../Tier6_Reference/cpe_bach_rules.md#appoggiatura-rules) · [Couperin, L'Art de toucher](https://fr.wikisource.org/wiki/Page:Couperin_-_L%27Art_de_toucher_le_clavecin_%281717%29.djvu/32).
+- A post-note grace needs a following destination and a timing relation. Retain source-specific names for Springer, accent and chute until their executions are checked. Tirata fills an interval between two structural anchors.
+- An explicit arpeggiation needs a chord and a roll direction. The existing performance chord roll offers reusable timing. Use a chord-bearing excerpt. Bowed reiteration and clavichord Bebung are distinct techniques. [bach-1753-versuch-turn](../../Tier6_Reference/bibliography.md#bach-1753-versuch-turn), Introduction §11.
+- Prefixed trill, lower appoggiatura with mordent, and slide into trill can reuse component realisations. Each needs a shared host budget and a checked join. Bach distinguishes doppelt-cadence, doppelt-cadence und mordant, and trillo und mordant in his [ornament table](https://s9.imslp.org/files/imglnks/usimg/b/b6/IMSLP220143-WIMA.768b-i2v.pdf).
