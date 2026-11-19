@@ -1,0 +1,3 @@
+## 2026-11-19 (17:33) — Audition the Standard Prelude turn on winds and strings
+
+Ran the approved Standard Prelude bar 5 matched turn on alto recorder and bassoon, and violin and cello. Dry production renders and stems were verified at unity master and common gain. The violin produced all four expected pitches after the initial attack; recorder F5 was briefly distinguishable, then the preceding D5 led again even in isolation. Both scores had zero errors and passed blind review. Delivered comparisons, dry stems, scores and both MIDI types in D:/downloads/serenda/standard-prelude-wind-string-turn. No new physical floor assigned.
