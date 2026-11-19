@@ -66,7 +66,7 @@ GENRE_FILE_KEYS: frozenset[str] = (
 # (driver_scoring.resolve_tension_curve: tension_curve).
 BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
-    "subject_stem", "subject_library", "tension_curve", "lead_strategy", "tune",
+    "subject_stem", "subject_library", "tension_curve", "lead_strategy", "tune", "playback_tempo_bpm",
 })
 # RECORDED, not commanded (#0506). `brief_dump` writes every ResolvedBrief field into the `.brief`,
 # because that file is also the piece's provenance record (D003/#0377: a refused compose still names

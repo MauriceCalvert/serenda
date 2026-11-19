@@ -97,7 +97,7 @@ def episode_cascades(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief
             _assert_seams_treated(ep=ep, inputs=inputs, notes=notes)
             if turns_left:
                 host = episode_turn(notes=notes, onset=cascade.ctx.episode_onset, end=cascade.ctx.episode_end,
-                                    metre=brief.metre, grid=plan.harmonic_grid, scoring=scoring, tempo_bpm=brief.tempo_bpm)
+                                    metre=brief.metre, grid=plan.harmonic_grid, scoring=scoring, tempo_bpm=brief.ornament_tempo_bpm(score_tempo_bpm=brief.tempo_bpm))
                 if host is not None:
                     notes = sign_turn(notes, host)
                     turns_left -= 1

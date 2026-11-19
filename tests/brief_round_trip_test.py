@@ -66,6 +66,22 @@ def check_the_written_brief_is_a_fixpoint(genre: str, tmp_path: Path) -> None:
     assert brief_mapping(_resolved(loaded)) == brief_mapping(first)
 
 
+@pytest.mark.parametrize("override, expected", [(None, 59), (48, 59), (59, 59), (72, 72)])
+def check_ornament_tempo_round_trips(override: int | None, expected: int) -> None:
+    brief = _resolved({"genre": "cello_prelude", "seed": 1006, "home_key": "Fm",
+                       "ornamentation": "ornate", "playback_tempo_bpm": override})
+    assert brief.tempo_bpm == 59
+    assert brief.ornament_tempo_bpm(score_tempo_bpm=brief.tempo_bpm) == expected
+    replay = _resolved(brief_mapping(brief))
+    assert replay.ornament_tempo_bpm(score_tempo_bpm=replay.tempo_bpm) == expected
+
+
+@pytest.mark.parametrize("override", [0, -1, True, 59.5, "59"])
+def check_invalid_playback_tempo_is_refused(override: object) -> None:
+    with pytest.raises(AssertionError, match="playback_tempo_bpm must be a positive integer"):
+        _resolved({"genre": "cello_prelude", "playback_tempo_bpm": override})
+
+
 def check_a_hand_edited_derived_field_is_refused(tmp_path: Path) -> None:
     """THE REJECT FIXTURE. The recorded keys are verified, not obeyed: a brief that states a tempo
     the seed does not derive is refused naming the field and both values. A resolver that merely

@@ -91,7 +91,7 @@ class PassageEngine:
         groupings = passage_feint(plan=plan, line=line, part=SOLO_VOICE, tracer=tracer) if brief.metric_feint else ()
         ornamented = passage_appoggiaturas(plan=plan, line=line, grid=grid, part=SOLO_VOICE,
                                    capability=scoring.voice_capability(SOLO_VOICE), groupings=groupings,
-                                   tempo_bpm=brief.tempo_bpm,
+                                   tempo_bpm=brief.ornament_tempo_bpm(score_tempo_bpm=brief.tempo_bpm),
                                    rate=brief.ornamentation, tracer=tracer)
         return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid, line=ornamented,
                          metric_groupings=groupings)

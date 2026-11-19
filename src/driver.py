@@ -308,9 +308,9 @@ def compose(
     brief: ResolvedBrief = resolve(
         genres_dir=GENRES_DIR,
         affects_dir=AFFECTS_DIR,
-        brief=brief_dict,
+        brief=brief_dict if tempo_bpm is None else {**brief_dict, "playback_tempo_bpm": tempo_bpm},
     )
-    tempo: int = tempo_bpm if tempo_bpm is not None else brief.tempo_bpm
+    tempo: int = brief.playback_tempo_bpm if brief.playback_tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     # The binding resolution also DERIVES the effective humanise profile from its rows'
     # `profile:` (operator ruling 2026-08-24; the default binding's too since K9b), so

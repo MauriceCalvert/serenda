@@ -386,6 +386,7 @@ def resolve(
         continuous_flow=continuous_flow,
         metric_feint=_metric_feint(merged),
         ornamentation=_ornamentation(merged),
+        playback_tempo_bpm=_playback_tempo(brief),
         final_family=final_family,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,
@@ -494,6 +495,13 @@ def _metric_feint(merged: dict) -> bool:
     enabled = merged.get("metric_feint", False)
     assert type(enabled) is bool, "metric_feint must be true or false"
     return enabled
+
+
+def _playback_tempo(brief: dict) -> int | None:
+    tempo = brief.get("playback_tempo_bpm")
+    assert tempo is None or (type(tempo) is int and tempo > 0), (
+        "playback_tempo_bpm must be a positive integer")
+    return tempo
 
 
 def _ornamentation(merged: dict) -> str:

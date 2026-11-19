@@ -172,6 +172,7 @@ OwnerTurn       ::= start: POS_INT  bars: POS_INT
                                                           # owner changes (planned from T1)
 
 ResolvedBrief   ::= genre: STRING
+                    playback_tempo_bpm: POS_INT | NULL  # optional per-run playback override
                     affect: STRING
                     mode: "major" | "minor"
                     home_key: KEY_STRING
