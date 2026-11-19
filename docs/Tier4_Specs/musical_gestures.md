@@ -73,6 +73,8 @@ Optional episode and periodic return turns require `turn_min_attack_ms` on the a
 
 The first cadential comparison uses the C-minor Essercizio at 104 BPM. The signed trill places C5 then B4 about 72 ms apart before the final C5. Both keyboard patches were rendered from the same mechanical MIDI with added room reverb off. The operator heard all three pitches clearly on the organ patch at this spacing. Pipe speech still depends on the registration. [Cadential audition record](../../workflow/completed/20261119-102117375435_audition-slower-cadential-trill-on-two-keyboards.md) · [fletcher-1976-organ-flue-transients](../Tier6_Reference/bibliography.md#fletcher-1976-organ-flue-transients).
 
+The sampled wind cadence had no first-listen pass through 90 ms. At 90 ms, a windowed fundamental-band measurement found the intended recorder pitch sequence in its scheduled windows, both solo and with the bassoon. On the flute patch, E-flat remained dominant in the scheduled D window and D became dominant after the final E-flat was scheduled, even in isolation. The test distinguishes the sampled flute timing from physical wind playability. Preserve the first-listen verdict for both patches and leave wind thresholds uncalibrated.
+
 The F-minor cello prelude at 59 quarter-note BPM is the first calibration case. The operator rejected the four-attack turn at approximately 64 ms between attacks and accepted the two-attack upper appoggiatura at approximately 127 ms as subtle but audible. This case applies to the auditioned figure and its context. It supplies neither a universal cello attack-rate limit nor a limit for another instrument.
 
 ## 5. Implementation sequence
