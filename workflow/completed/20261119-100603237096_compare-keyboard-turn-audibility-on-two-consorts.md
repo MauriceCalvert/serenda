@@ -1,0 +1,3 @@
+## 2026-11-19 (10:06) — Compare keyboard turn audibility on two consorts
+
+Rendered the previously reviewed A-major Duetto seed 12241 plain and ornate mechanical MIDI at 93 BPM through the harpsichord and organ consorts. The excerpt covers the first turn in bar 4 (61/16 whole notes would be incorrect; the trace onset is 55/16), with the same source MIDI and excerpt window per instrument. Both keep their own patch and room. Delivered four FLAC excerpts and two full source MIDIs to D:/downloads/serenda/duetto_A_12241_keyboard_turns. This auditions patch audibility, without assigning physical playability limits.

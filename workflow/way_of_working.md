@@ -266,6 +266,10 @@ Defaults for a stage; a stage may exceed them only when it says why, in its desi
   side by side. A byte-compared gate that is
   newly parallelised is proved once against a serial run of the same tree.
 
+## Literature and measurements
+
+Cite the literature behind documented claims and design decisions using the [project bibliography](../docs/Tier6_Reference/bibliography.md). Reuse the same key in every document and add a source locator where it helps. Link project measurements and auditions to their own record.
+
 ## Relationship to CLAUDE.md
 
 This operationalises rules already in CLAUDE.md that were being ignored:

@@ -873,3 +873,8 @@ offsets going stale, this is about an offset that was wrong when it was certifie
 Worth the operator's ruling on whether it earns an id, since the re-sweep it implies is the
 ear-gated one that is already owed.
 
+
+
+## Documentation citation migration
+
+- Scan the full documentation tree for literature citations. Resolve duplicates and editions in the [project bibliography](../docs/Tier6_Reference/bibliography.md), then replace local citations with shared keys while retaining page, figure, and section locators. Verify links and flag sources that cannot be identified confidently.
