@@ -47,3 +47,11 @@ All 23 active patch bindings were measured at 150 and 550 ms with reference MIDI
 The operator heard equal loudness in all six isolated auditions, across strings, winds, and keys/harp at both lengths. The two overlapping calibrated examples, violin with cello and alto recorder with bassoon, were also accepted. In each example the moving line and held accompaniment traded roles. A common gain set each comparison clip's overall playback level. The middle reference of -34 dB was chosen for headroom in these auditions. Shifting the entire reference ladder by the same amount preserves the relative calibration.
 
 These are accepted dry audition results. The overlapping examples sum individually calibrated isolated notes. Production integration still needs per-event gain that preserves the dynamics, articulation, and decay of concurrent notes. The sweeps cover two gates and three controller settings at the default articulations. The 50 ms cello probe remains a playability limit case where attack energy alone fails to establish a usable pitched note.
+
+## Integrated measurement grid
+
+The [raw note calibration grid](../../data/tuning/raw_note_loudness.yaml) contains the accepted default-articulation gains for all 23 active patch bindings. Each binding records the tuned patch basename and SHA-256, its ordered MIDI keys, and six gain rows. Rows are ordered by MIDI dynamic first and gate length second. The target ladder is relative to the K-weighted 700 ms note window at a 0 dB master.
+
+A holdout used 20 shared violin and cello pitches at the middle dynamic, rendered at 250 and 350 ms. Linear interpolation in dB between the 150 and 550 ms anchors left the cello about 1.0 dB ahead at both lengths. Individual notes missed the common target by up to 3.1 dB. The grid supports the measured conditions. Production needs further validation for intermediate gates and other articulations.
+
+The render path still needs to apply each calibration gain independently to a sounding note and its release. A voice fader or channel-wide MIDI controller would also alter any other active note on that voice. The accepted overlap auditions sum independently calibrated notes and provide the reference for that production change.
