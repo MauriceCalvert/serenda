@@ -1,0 +1,3 @@
+## 2026-11-19 (11:24) — Test foreground gain and stereo separation in wind duo
+
+The shorter releases did not restore clarity. The operator heard the recorder as drowned out and identified a broader ensemble-render separation problem. The existing dry project seated both voices at unity, panned -0.5/+0.5. The first new take lowers bassoon by 9 dB at the same pan. The second keeps that gain and widens pan to -0.8/+0.8. Both use q83.mid, the original full gates and fixed dynamics, the same patches and no added reverb. Delivered both comparison FLACs to D:/downloads/serenda/wind_cadential_trill_comparison. Pending listening verdict before applying any production mix change.
