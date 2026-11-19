@@ -1,0 +1,3 @@
+## 2026-11-19 (17:21) — Publish Standard Prelude on harpsichord
+
+Published Standard Prelude in C major as No. 16 on harpsichord. The fixed score is 16 bars at 80 BPM with upper C5–G5, lower F3–C4 and breath rests every two bars. All 21 non-brass instrument specs can take at least one line under their declared actuator range and breath limits. The 96-note score passed with zero errors and one metric-fifths warning. Blind review passed with flaws at bars 3 and 7. MusicXML round-tripped against the score MIDI. The performance MIDI carries the same notes and the production FLAC measures -23.00 LUFS. The canonical pages list the bundle and Downloads holds a verified copy. This is the shared reference for future ornament auditions.
