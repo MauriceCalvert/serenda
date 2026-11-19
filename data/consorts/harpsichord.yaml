@@ -14,7 +14,7 @@
 # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
 # section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
 # level seat (render_mix section 5.3), derived, never authored: BOTH hands sit at unity --
-# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
+# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by its instrument mix's duck depth (render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
 # The earlier seats were -6.0 from the fugue and -2.5 from the minuet, unified to -3.0 on
 # 2026-07-12. A track gain, not a velocity trim (the Sforzando harpsichord ignores note
 # velocity). The seat only bites because reaper_render applies a UNIFORM loudness

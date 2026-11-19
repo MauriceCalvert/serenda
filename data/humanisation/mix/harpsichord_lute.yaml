@@ -6,6 +6,7 @@
 # agnostic: the sampled colour is the sforzando SFZ; this only shapes played length.
 # The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
 target: vcsl
+duck_depth_db: 1.0
 articulation:
   legato:   {fill: 1.0}
   staccato: {fill: 0.5, velocity_boost: 8}

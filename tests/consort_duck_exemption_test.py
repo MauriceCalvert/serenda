@@ -20,6 +20,7 @@ from common.domain import EntrySpec
 from common.domain_formation_binding import FormationBinding
 from mix.balance_house import load_house_balance
 from mix.consort import ConsortMix, ConsortVoice, build_consort, load_consort
+from mix.instrument_mix import load_instrument_mix
 from mix.resolve import MixPlan, resolve_mix_plan, static_mix_plan
 
 _CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
@@ -64,8 +65,9 @@ def _flute_harpsichord() -> tuple[FormationBinding, ConsortMix]:
 def check_flute_harpsichord_exempts_only_the_flute() -> None:
     _binding, mix = _flute_harpsichord()
     assert mix.ducks == (False, True, True)
-    # the consort authors no depth of its own: every voice takes the house 3 dB (2026-09-18)
-    assert mix.balance.duck.depth_db is None and mix.duck_depths == (_DEPTH,) * 3
+    # The flute keeps the house depth and the lute-stop hands use their own depth.
+    lute_depth = load_instrument_mix("harpsichord_lute").duck_depth_db
+    assert mix.balance.duck.depth_db is None and mix.duck_depths == (_DEPTH, lute_depth, lute_depth)
 
 
 def _plan(mix: ConsortMix, *, first_part: int) -> MixPlan:
@@ -163,3 +165,13 @@ def check_a_zero_depth_consort_never_rides(stem: str = "", voice_count: int = 0)
             first_part=binding.formation.first_in_order())
         for voice in range(count):
             assert {db for _onset, db in plan.level_rides[voice].points} == {0.0}, (name, voice)
+
+@pytest.mark.parametrize(("stem", "voices"), [("organ", 2), ("organ_trio", 3), ("organ4_woven", 4)])
+def check_fixed_registration_never_changes_foreground_gain(stem: str, voices: int) -> None:
+    binding, mix = load_consort(stem, voice_count=voices)
+    plan = _plan(mix, first_part=binding.formation.first_in_order())
+    assert all(instrument.fixed_registration for instrument in mix.mixes)
+    assert mix.ducks == (False,) * voices
+    assert mix.held_duck_depths == (0.0,) * voices
+    for ride in plan.level_rides.values():
+        assert {db for _onset, db in ride.points} == {0.0}

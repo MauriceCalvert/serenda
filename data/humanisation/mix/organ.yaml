@@ -8,6 +8,7 @@
 # direct sound was removed and its level calibrated (2026-09-25, reverb_setup.md section 3.5).
 # The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
 target: vcsl
+fixed_registration: true
 articulation:
   legato:   {fill: 0.8}
   tenuto:   {fill: 1.0}

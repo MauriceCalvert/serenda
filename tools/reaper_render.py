@@ -242,7 +242,7 @@ def _event_line(msg: "mido.Message", delta: int, channel: int) -> str | None:
     return f"E {delta} {_EVENT_STATUS[kind] | channel:02x} {_EVENT_DATA[kind](msg)}"
 
 
-def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
+def _voice_event_lines(track: "mido.MidiTrack", *, apply_role_gain: bool = True) -> _VoiceMidi:
     """One voice's REAPER `<SOURCE MIDI>` event lines, on the voice's OWN MIDI
     channel (the source channel nibble is kept). Cloned instrument instances do
     not separate same-channel streams cleanly, so each voice stays on its own
@@ -262,7 +262,8 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
         channel: int = getattr(msg, "channel", 0)
         line: str | None = None
         if msg.type == "control_change" and msg.control == _LEVEL_CC:
-            level_points.append((abs_tick, msg.value))  # stripped: <VOLENV>
+            if apply_role_gain:
+                level_points.append((abs_tick, msg.value))  # stripped: <VOLENV>
         else:
             line = _event_line(msg, delta, channel)
         if line is not None:
@@ -539,9 +540,9 @@ def _raw_sampler_lanes(
     track: mido.MidiTrack, mix, prototype: Node, milliseconds_per_tick: float,
 ) -> tuple[tuple[_VoiceMidi, float], ...]:
     _, slots = repoint_text("\n".join(serialize(prototype)), ())
-    if len(slots) != 1:
+    if mix.fixed_registration or len(slots) != 1:
         return ()
-    return tuple((_voice_event_lines(lane), gain) for lane, gain in
+    return tuple((_voice_event_lines(lane, apply_role_gain=False), gain) for lane, gain in
                  calibrated_lanes(track, mix, Path(slots[0].old), milliseconds_per_tick))
 
 
@@ -780,7 +781,10 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
         f"the .mid has {len(voices)} voices but consort {consort_name!r} binds "
         f"{len(consort_mix.mixes)}; they must match"
     )
-    voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
+    voice_midis: list[_VoiceMidi] = [
+        _voice_event_lines(track, apply_role_gain=not mix.fixed_registration)
+        for track, mix in zip(voices, consort_mix.mixes, strict=True)
+    ]
     indices: list[int] = rendered_indices(len(voice_midis), only_voice)
     held_depths = consort_mix.held_duck_depths or (0.0,) * len(voices)
     assert not any(held_depths) or len(voices) == 2, "held accompaniment ducking requires a duet"

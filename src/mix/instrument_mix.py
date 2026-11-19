@@ -64,7 +64,7 @@ _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 # Every key an instrument mix may carry; any other is refused at load, naming it.
 _MIX_KEYS: frozenset[str] = frozenset({
     "target", "articulation", "default_fill", "keyswitch", "string_ring", "open_strings",
-    "accompanying_registration", "duck_depth_db", "high_shelf", "treble_fill"})
+    "accompanying_registration", "duck_depth_db", "high_shelf", "treble_fill", "fixed_registration"})
 
 
 @dataclass(frozen=True)
@@ -138,46 +138,48 @@ class InstrumentMix:
     # A connecting fill that RISES with pitch (`mix.mix_treble_fill`): a struck string's tone dies faster the higher
     # the string, so the treble holds its key longer. None on every instrument that states none.
     treble_fill: TrebleFill | None = None
+    # Fixed registrations have key articulation and a static mix seat.
+    fixed_registration: bool = False
 
     def __post_init__(self) -> None:
-        n: str = self.name
+        assert isinstance(self.fixed_registration, bool), f"instrument mix {self.name!r}: fixed_registration must be boolean"
         if self.duck_depth_db is not None:
-            assert_duck_depth(self.duck_depth_db, f"instrument mix {n!r}: duck_depth_db")
+            assert_duck_depth(self.duck_depth_db, f"instrument mix {self.name!r}: duck_depth_db")
         assert self.accompanying_registration is None or (
             isinstance(self.accompanying_registration, str)
-            and self.accompanying_registration not in ("", n)), (
-            f"instrument mix {n!r}: accompanying_registration must name ANOTHER mix stem (its "
+            and self.accompanying_registration not in ("", self.name)), (
+            f"instrument mix {self.name!r}: accompanying_registration must name ANOTHER mix stem (its "
             f"lighter registration) or be absent, got {self.accompanying_registration!r}"
         )
         unknown: set[str] = set(self.by_label) - ARTICULATION_LABELS
         assert not unknown, (
-            f"instrument mix {n!r}: unknown articulation label(s) "
+            f"instrument mix {self.name!r}: unknown articulation label(s) "
             f"{sorted(unknown)}; the legal set is {sorted(ARTICULATION_LABELS)} "
             f"(A003 drift guard)"
         )
         ks_unknown: set[str] = set(self.keyswitch) - ARTICULATION_LABELS
         assert not ks_unknown, (
-            f"instrument mix {n!r}: keyswitch has unknown label(s) "
+            f"instrument mix {self.name!r}: keyswitch has unknown label(s) "
             f"{sorted(ks_unknown)}; the legal set is {sorted(ARTICULATION_LABELS)}"
         )
         for label, note in self.keyswitch.items():
             assert isinstance(note, int) and not isinstance(note, bool) and (
                 MIDI_DATA_MIN <= note <= MIDI_DATA_MAX), (
-                f"instrument mix {n!r}: keyswitch {label!r} -> note {note} must be "
+                f"instrument mix {self.name!r}: keyswitch {label!r} -> note {note} must be "
                 f"an int in {MIDI_DATA_MIN}..{MIDI_DATA_MAX} (a MIDI switch key)"
             )
         assert isinstance(self.target, RenderTarget), (
-            f"instrument mix {n!r}: target must be a RenderTarget, got {type(self.target).__name__}")
+            f"instrument mix {self.name!r}: target must be a RenderTarget, got {type(self.target).__name__}")
         assert bool(self.keyswitch) == (self.target.artic_mode == "keyswitch"), (
-            f"instrument mix {n!r}: its target {self.target.name!r} selects articulation by "
+            f"instrument mix {self.name!r}: its target {self.target.name!r} selects articulation by "
             f"{self.target.artic_mode}, but the mix {'carries' if self.keyswitch else 'carries no'} "
             f"`keyswitch:` map. A keyswitch patch needs its switch keys, and a patch with no switch "
-            f"range must arm none: fix data/humanisation/mix/{n}.yaml `target:` or `keyswitch:`")
+            f"range must arm none: fix data/humanisation/mix/{self.name}.yaml `target:` or `keyswitch:`")
         assert not self.keyswitch or set(self.keyswitch) == ARTICULATION_LABELS, (
-            f"instrument mix {n!r}: keyswitch names {sorted(self.keyswitch)} but must name every "
+            f"instrument mix {self.name!r}: keyswitch names {sorted(self.keyswitch)} but must name every "
             f"label {sorted(ARTICULATION_LABELS)} -- a note of a missing label would play whichever "
-            f"switch latched last; add the missing labels to data/humanisation/mix/{n}.yaml")
-        assert_fill(self.default_fill, f"instrument mix {n!r}: default_fill")
+            f"switch latched last; add the missing labels to data/humanisation/mix/{self.name}.yaml")
+        assert_fill(self.default_fill, f"instrument mix {self.name!r}: default_fill")
 
     def fill_for(self, label: str) -> Fraction:
         """The authored played-length fill for a note's label: its ``by_label`` entry, else
@@ -266,6 +268,7 @@ def build_instrument_mix(data: dict, name: str) -> InstrumentMix:
         keyswitch=keyswitch,
         accompanying_registration=data.get("accompanying_registration"),
         duck_depth_db=_optional_depth(data.get("duck_depth_db"), name),
+        fixed_registration=data.get("fixed_registration", False),
         string_ring=build_string_ring(
             fill_field(ring_raw, f"instrument mix {name!r} string_ring")
             if ring_raw is not None else None, instrument=name,

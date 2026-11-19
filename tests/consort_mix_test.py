@@ -274,7 +274,7 @@ def check_harpsichord_seats_both_hands_alike_and_leaves_balance_to_the_duck() ->
     # balance: whichever hand leads sits at unity, the other its depth under.
     _binding, mix = load_consort("harpsichord", voice_count=2)
     assert mix.levels == (0.0, 0.0), "neither hand carries a standing seat any more"
-    depth: float = load_house_balance().duck_depth_db
+    depth = mix.mixes[0].duck_depth_db
     assert mix.duck_depths == (depth, depth), "the hand balance is the duck's, and it is symmetric"
 
 

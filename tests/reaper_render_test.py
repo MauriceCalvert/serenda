@@ -692,3 +692,13 @@ def check_independent_calibration_lanes_use_one_common_voice_bus() -> None:
     assert text.count("MAINSEND 0 0") == 2
     assert sum("AUXRECV " in leaf for leaf in tracks[0].children if isinstance(leaf, str)) == 2
     assert sum("AUXRECV 0 " in leaf for leaf in tracks[-1].children if isinstance(leaf, str)) == 1
+
+def check_fixed_gain_track_strips_cc7_without_fader_automation() -> None:
+    mid = _two_voice_mid(with_cc7=True)
+    track = rr._voice_tracks(mid)[0]
+    role = rr._voice_event_lines(track)
+    fixed = rr._voice_event_lines(track, apply_role_gain=False)
+    assert role.level_points
+    assert fixed.level_points == []
+    assert fixed.event_lines == role.event_lines
+    assert fixed.end_ticks == role.end_ticks

@@ -1044,6 +1044,12 @@ past the engraving boundary like the rest of the performance layer (design §7).
 Each phase: targeted tests + full suite + the byte-identity guard (engraved-note
 + CP-SAT snapshot) before commit.
 
+### Instrument dynamics and registration
+
+An organ registration has a fixed level during a passage. A manual or pedal sound can have its own static seat and patch. Moving to another manual can change the registration. The organ mix's `fixed_registration` setting exempts its voices from role gain and role-based articulation changes. The renderer ignores embedded role CC7 on legacy or cross-rendered MIDI and uses the regulated organ patch at a fixed gain. It bypasses per-note loudness lanes for that mix. Sounding durations and phrasing still use ordinary performance articulation.
+
+Harpsichord has little usable dynamic contrast. Piano, bowed strings, and winds can shape dynamics, subject to their articulation, register and technique. Winds can make a substantial change with breath within the stable-speaking range. Bowed strings can make a wider change with bow force and speed. Piano can make a wide change with touch. The initial mix depths are 1 dB for harpsichord and its lute stop and 4 dB for piano. Wind and string balance retains the existing authored values pending instrument-specific auditions. Depth sets the target contrast. Phrase ownership and the transition time determine whether the requested gain movement makes musical sense.
+
 ### Recorder short-note calibration
 
 The alto recorder's short-note probe found a gap between steady-state regulation and initial audibility. The VCSL source patch declares a 300 ms amplitude release, which survives both level regulation and temperament. The existing 0.2–0.95 s window confirms the intended steady-state register rise, but does not measure the build-up within the first 100 ms. Diagnose short-note clarity with a separate attack-window and release comparison, using the same absolute gain across takes. The project-level loudness normaliser operates on the whole render. [Recorder SFZ diagnosis](../../workflow/completed/20261119-113906257279_trace-recorder-quiet-notes-to-the-sfz-attack-and.md) · [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients).

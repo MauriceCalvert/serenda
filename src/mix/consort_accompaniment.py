@@ -54,7 +54,8 @@ def derive_balance(consort: Consort, bodies: tuple[tuple[int, ...], ...]) -> Der
         mixes=mixes,
         levels=tuple(_voice_level(consort, voice.index, seats[voice.index], voice.index in accompanying)
                      for voice in consort.voices),
-        ducks=tuple(not accompanying or voice.index in accompanying for voice in consort.voices),
+        ducks=tuple(not mix.fixed_registration and (not accompanying or index in accompanying)
+                    for index, mix in enumerate(mixes)),
         duck_depths=tuple(duck_depth_for(voice=voice.duck_depth_db,
                                          consort=consort.balance.duck.depth_db,
                                          instrument=mixes[voice.index].duck_depth_db)

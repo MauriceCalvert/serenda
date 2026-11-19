@@ -5,6 +5,7 @@
 # the Baroque, kept as a render option. Soft targets, ear-tuned.
 # The MIDI dialect this instrument's patch speaks (data/humanisation/targets/vcsl.yaml).
 target: vcsl
+duck_depth_db: 4.0
 # FINGER LEGATO (operator's ear 2026-11-16): the key comes up AFTER the next key goes down. At 0.9 / 1.0 every
 # note's damper fell at or before the next onset, and since a piano's tone dies faster the higher the string
 # (measured on the Steinway B: C2 -7 dB at 0.5 s, C6 -29 dB), the upper register sounded plucked -- "the
