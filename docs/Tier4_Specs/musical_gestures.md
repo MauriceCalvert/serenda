@@ -79,6 +79,19 @@ Ensemble texture can also affect ornament clarity. Synchronous tone sequences ca
 
 The F-minor cello prelude at 59 quarter-note BPM is the first calibration case. The operator rejected the four-attack turn at approximately 64 ms between attacks and accepted the two-attack upper appoggiatura at approximately 127 ms as subtle but audible. This case applies to the auditioned figure and its context. It supplies neither a universal cello attack-rate limit nor a limit for another instrument.
 
+### Organ manual turn calibration
+
+The A-major Duetto seed 12241 gives a four-attack comparison in bar 4 over held B3. The right hand approaches from E4, plays B4–A4–G♯4–A4, then lands on B4. A candidate skilled-player fingering is 1–4–3–2–3–4. It stays in one hand position and spans a fifth, inside the organ manual's 10-semitone reach. The next trial on a real manual should check repeated middle-finger release and reattack, with the same held lower note and approach. C. P. E. Bach discusses reserving a finger for the termination and the dependence of execution on the available fingering. Pipe speech separately depends on the pressure transient. [bach-1753-versuch-turn](../Tier6_Reference/bibliography.md#bach-1753-versuch-turn), §30 · [fletcher-1976-organ-flue-transients](../Tier6_Reference/bibliography.md#fletcher-1976-organ-flue-transients).
+
+The sampled comparison uses one checker-clean harpsichord-scored Duetto and its performance MIDI at two tempos, played through the production Renaissance Organ Full patch in Werckmeister III at A4 = 415. The score subdivision gives nominal spacing of 40.3 and 81.5 ms, with performed inter-onset intervals of 30.9–61.8 and 67.9–106.0 ms respectively across the turn and arrival. Both dry masters and the isolated-hand projects are at 0 dB. Programme normalisation is disabled. Project calibration still applies. The table gives the intended pitch's margin over the strongest of the other two candidate pitches, using the norm of harmonics 3–6 projected at each candidate pitch over the final 60% of each performed inter-onset window. This local pitch check does not measure the first-listen response.
+
+| Nominal spacing | Right hand alone, B4 / A4 / G♯4 / A4 | Both hands, B4 / A4 / G♯4 / A4 |
+|---|---|---|
+| 40.3 ms | +18.6 / +12.2 / +14.0 / +11.9 dB | +16.6 / +12.7 / +11.4 / +11.8 dB |
+| 81.5 ms | +22.7 / +19.1 / +17.1 / +27.9 dB | +24.7 / +10.3 / +10.5 / +20.0 dB |
+
+The slower condition increases pitch separation in all four windows in the isolated right hand, with a smaller margin on its two middle attacks in the mix. The left stem is 2.5–3.0 dB RMS above the right over those two slow windows. This supplies a sampled passage comparison against the earlier marginal listening verdict. The physical floor for this registration and fingering remains open pending repeated measurements on a manual. The performance comparison uses bars 3–4 so the evaluator's separate bar 5 clash stays outside the listening excerpt.
+
 ## 5. Implementation sequence
 
 | Step | Build | Gate |

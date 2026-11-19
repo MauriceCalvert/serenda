@@ -8,6 +8,10 @@ Cite the key as a link to its entry from any project document. Put the citation 
 
 Almeida, André, Renee Chow, John Smith, and Joe Wolfe. 2009. “The Kinetics and Acoustics of Fingering and Note Transitions on the Flute.” *Journal of the Acoustical Society of America* 126, 1521–1529. [DOI](https://doi.org/10.1121/1.3179674) · [Author's copy](https://www.phys.unsw.edu.au/jw/reprints/AlmeidaetalJASA09.pdf)
 
+## bach-1753-versuch-turn
+
+Bach, Carl Philipp Emanuel. 1753. *Versuch über die wahre Art das Clavier zu spielen*, Part I, chapter 2, section 4. Translated by Tobias Plebuch, edited by Mark W. Knoll. [Digital edition, §30](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-4/I-2-4-p30.html).
+
 ## castellengo-1999-flute-like-transients
 
 Castellengo, Michèle. 1999. “Acoustical Analysis of Initial Transients in Flute Like Instruments.” *Acustica united with Acta Acustica* 85, 387–400. [Author's copy](https://www.lam.jussieu.fr/Membres/Castellengo/publications/1999a1-Flute%20transients%20Analysis.pdf)
