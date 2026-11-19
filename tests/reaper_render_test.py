@@ -596,3 +596,39 @@ def check_a_voice_has_a_bank_exactly_when_its_open_strings_are_switched_on() -> 
             ring, open_strings=dataclasses.replace(ring.open_strings, enabled=enabled)))
         assert (rr.voice_resonance(switched, host) is not None) is enabled
     assert rr.voice_resonance(load_instrument_mix("harpsichord"), host) is None
+
+
+def check_reaper_success_without_fresh_audio_preserves_previous_output(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    project = tmp_path / "original.rpp"
+    project.write_text(_BASE, encoding="utf-8")
+    output = tmp_path / "original.flac"
+    output.write_bytes(b"previous render")
+
+    def no_output(host: object, job: Path) -> None:
+        assert job != project
+        assert str(output) not in job.read_text(encoding="utf-8")
+
+    monkeypatch.setattr(rr, "_invoke_reaper", no_output)
+    with pytest.raises(AssertionError, match="no fresh FLAC"):
+        rr.run_reaper(None, project, output)
+    assert output.read_bytes() == b"previous render"
+
+
+def check_normalize_clamps_an_inter_sample_peak(tmp_path: Path) -> None:
+    import numpy as np
+    import soundfile as sf
+    from scipy.signal import resample_poly
+
+    rate = 48000
+    quarter_rate = np.tile([0.8, 0.8, -0.8, -0.8], 8)
+    signal = np.full(rate * 2, 0.001)
+    signal[1000:1000 + len(quarter_rate)] = quarter_rate
+    flac = tmp_path / "inter-sample.flac"
+    sf.write(flac, signal, rate, subtype="PCM_24")
+    rr._normalize_flac(flac)
+    output, _ = sf.read(flac)
+    peak = np.max(np.abs(resample_poly(output, 4, 1)))
+    assert peak == pytest.approx(rr._NORMALIZE_CLIP_CEILING, abs=1e-5)
+    assert np.max(np.abs(output)) < rr._NORMALIZE_CLIP_CEILING

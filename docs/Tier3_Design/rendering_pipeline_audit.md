@@ -16,7 +16,7 @@ The earlier fixed-velocity recorder clips were diagnostic renders. They bypassed
 | Performance MIDI | [Driver performance output](../../src/driver_outputs.py) and [mix resolver](../../src/mix/resolve.py) | Humanisation sets durations, timing and dynamics. The consort selects the patch dialect. The score plan supplies lead spans and a nominal level contrast, plus articulation-dependent treatment. The standalone MIDI humaniser has no score-derived role ride. |
 | Patch | [Regulation records](../../data/tuning/regulation/_readme.md) and [dialect gate](../../src/publisher/render_dialect.py) | Regulation uses per-sample steady level for held instruments. Temperament certifies pitch and the selected patch. The dialect gate checks expressive controls and switches. These checks do not measure short-note output. |
 | Track and room | [REAPER project construction](../../tools/reaper_render.py) | CC7 becomes one post-FX `VOLENV2` per ridden voice. Pan and seat are set on the track. The shared room adds its own contribution via sends. The verified Duetto rides and pan reached both generated projects. |
-| Master output | [Publish adapter](../../src/publisher/render.py) and [normalizer](../../tools/reaper_render.py) | Normal publication renders `.human.mid` and applies one programme gain. A programme meter does not compare instruments or restore a missing attack. The peak clamp reads PCM sample maxima, so its result must be reported as dBFS rather than dBTP. [ebu-2020-r128-loudness](../Tier6_Reference/bibliography.md#ebu-2020-r128-loudness) · [itu-2023-bs1770-true-peak](../Tier6_Reference/bibliography.md#itu-2023-bs1770-true-peak). |
+| Master output | [Publish adapter](../../src/publisher/render.py) and [normalizer](../../tools/reaper_render.py) | Normal publication renders `.human.mid` and applies one programme gain. A programme meter does not compare instruments or restore a missing attack. The earlier production data report PCM sample peaks in dBFS. The repaired delivery route estimates true peak and reports dBTP. [ebu-2020-r128-loudness](../Tier6_Reference/bibliography.md#ebu-2020-r128-loudness) · [itu-2023-bs1770-true-peak](../Tier6_Reference/bibliography.md#itu-2023-bs1770-true-peak). |
 
 ## Production verification
 
@@ -34,7 +34,7 @@ Both projects had unity static gains, pans −0.5/+0.5, room sends 0.15/0.22, an
 1. **Set a reliable patch response for short unornamented notes.** The certified alto recorder tracks the intended 6 dB steady-state rise with 0.12 dB RMS scatter around the trend. The source sample for F4 and G-flat4 takes about 95 ms after its authored offset before a 25 ms RMS window comes within 3 dB of the sustained reference. The same sample is roughly 18 dB under its own steady RMS in the opening 15–60 ms window. A scratch onset trim recovered 3.2–4.0 dB in the low short-note fundamental windows. A shorter release alone did not recover that level. The 300 ms release is a separate inherited SFZ setting, measured in the source, regulated and tempered files. Validate attacks, repeated-note separation and releases across the complete rank before changing the production patch, then regenerate and re-certify the patch. [Regulation window](../../data/tuning/regulation/_readme.md) · [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients), figures 4 and 14.
 2. **Make foreground contrast an audio acceptance check.** The gain ride compares nominal track seats. It has no measurements of the patches' actual levels for their current pitches, gates and dynamics. On these two consorts it can encode the correct role and still leave the lead below the backing track. First measure common-gain stems in representative windows, then use those measurements to calibrate the balance. Keep role selection with the score plan and the gain correction with the mix. Review held and reattacked support separately, since onset grouping affects segregation independently of level. [Mix authority](../../src/mix/resolve.py) · [elhilali-2009-temporal-coherence](../Tier6_Reference/bibliography.md#elhilali-2009-temporal-coherence).
 3. **Label and verify the render route.** Compose and publish should be the baseline for whole-piece comparisons. A standalone MIDI, a project rendered directly, and separately normalized stems answer different questions. Keep the actual route and level controls next to the evidence. The earlier dry solo lacked about 16.4 dB of programme makeup relative to the normal target. The join from `--no-render` to direct REAPER execution also skipped final performance-output checks.
-4. **Harden delivery checks separately.** The REAPER adapter currently verifies successful exit and existence at the requested FLAC path. That does not prove the file was written by this run if it already existed. Test with a pre-existing output and a renderer that exits without writing, then require a fresh non-empty result before replacing the destination. Keep true-peak measurement separate from the current sample-peak clamp. Neither issue caused the measured recorder onset deficit.
+4. **Harden delivery checks separately.** Before the delivery repair, the REAPER adapter verified successful exit and existence at the requested FLAC path. That does not prove the file was written by this run if it already existed. Test with a pre-existing output and a renderer that exits without writing, then require a fresh non-empty result before replacing the destination. Keep true-peak measurement separate from the current sample-peak clamp. Neither issue caused the measured recorder onset deficit.
 
 The two production runs and 69 targeted renderer/publisher checks passed. They cover routing and programme normalization. Physical wind ornament limits and generalization to other instruments remain open. The next acceptance case is the plain recorder line, solo and in a real production mix, with all intended notes clear on first listen.
 
@@ -68,3 +68,53 @@ The historical key probe also logged jumps on flute, oboe, bassoon, violin and p
 ### Follow-up on raw sample playback
 
 The dry calibration found pitch, onset, and gain randomizers in 11 active VPO bindings, with round-robin switching in six of those. Their generated SFZ patches now use fixed playback. The VCSL alto recorder patch contained none of these settings. Its attack and release remain part of the loudness investigation. The per-binding measurements and audition method are in [Dry sample playback and loudness calibration](sample_playback_calibration.md).
+
+## Short-note verification across the active roster
+
+Rendered all 878 supported binding/key pairs dry at the same reference dynamic with actual 50 ms and 125 ms gates. Applied the measured 550 ms calibration gains to the energy results. Each measurement uses the same 400 ms K-weighted window starting at note-on, including release. The working prediction was that the sustained calibration would leave attack and release differences exposed.
+
+| Binding | 50 ms median (dB) | 50 ms span (dB) | 125 ms median (dB) | 125 ms span (dB) |
+| --- | ---: | ---: | ---: | ---: |
+| harpsichord | -35.49 | 10.75 | -32.12 | 5.33 |
+| harpsichord_lute | -33.87 | 8.02 | -30.89 | 4.85 |
+| clavichord | -33.87 | 6.19 | -31.21 | 3.92 |
+| organ | -40.38 | 11.25 | -35.42 | 6.77 |
+| piano | -33.46 | 7.24 | -31.03 | 4.29 |
+| violin | -52.71 | 7.60 | -48.01 | 6.17 |
+| viola | -53.76 | 5.38 | -48.89 | 4.83 |
+| cello | -51.25 | 15.57 | -42.06 | 9.35 |
+| viol_treble | -53.76 | 5.38 | -48.90 | 4.83 |
+| viol_tenor | -52.47 | 3.44 | -47.91 | 3.00 |
+| viol_bass | -40.48 | 4.16 | -35.83 | 3.37 |
+| violone | -40.48 | 7.64 | -36.52 | 7.06 |
+| harp | -29.31 | 2.28 | -29.18 | 2.14 |
+| recorder_soprano | -42.19 | 11.28 | -35.52 | 10.49 |
+| recorder_alto | -42.48 | 17.40 | -36.13 | 7.37 |
+| recorder_tenor | -43.54 | 12.61 | -36.72 | 9.64 |
+| recorder_bass | -44.82 | 15.49 | -37.89 | 7.36 |
+| recorder_great_bass | -45.60 | 15.49 | -37.93 | 7.36 |
+| flute_concert | -41.43 | 10.84 | -36.07 | 7.10 |
+| oboe | -41.15 | 6.95 | -36.03 | 6.69 |
+| bassoon | -45.28 | 9.73 | -38.35 | 8.48 |
+| horn_natural | -41.76 | 6.88 | -35.85 | 6.58 |
+| trumpet_natural | -42.07 | 4.60 | -37.13 | 3.77 |
+
+At 50 ms the median difference between instruments reaches 24.45 dB. Alto recorder varies by 17.40 dB across keys, and about 45% of its median-window energy comes after note-off. For violone the median release fraction is 92%. At 125 ms these fractions fall to 13% and 58%. Boosting the 50 ms levels to the sustained target would also boost overlapping releases. The measured attack body, release, and musical lead each require their own acceptance check. See [florentine-1996-temporal-integration](../Tier6_Reference/bibliography.md#florentine-1996-temporal-integration).
+
+## Delivery repair
+
+REAPER renders to an isolated path. The adapter checks that the new file is a non-empty FLAC and applies programme normalization before replacing the destination. A previous file survives a failed launch, a missing render, or a normalization failure. The peak clamp uses a four-times interpolated estimate of true peak with a -0.5 dBTP ceiling. [ITU-R BS.1770-5 Annex 2](../Tier6_Reference/bibliography.md#itu-2023-bs1770-true-peak).
+
+The full perceptual calibration and foreground-balance repair remain open. The short-gate measurements rule out shipping the 550 ms gains as a complete solution. The next validation needs actual dynamic and articulation coverage and a correction that improves the short-note body without amplifying the inherited release tail.
+
+## Three-consort production audition
+
+Each score had zero checker errors and passed the score review. All three renders passed their production tuning gate and reached -23.0 LUFS. The audition includes mechanical and performance MIDI.
+
+| Piece | Consort | Estimated true peak |
+| --- | --- | ---: |
+| A-major Duetto, seed 12241 | Alto recorder and bassoon | -9.0 dBTP |
+| A-minor Duetto, seed 12242 | Violin and cello | -7.8 dBTP |
+| C-major Trio Sonata, seed 2 | Two flutes and cello | -8.3 dBTP |
+
+The audition uses deterministic sample playback and the repaired delivery path. The short-gate data are isolated calibration measurements; the audition pieces do not carry experimental per-key gains.

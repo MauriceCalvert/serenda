@@ -53,6 +53,7 @@ import logging
 import os
 import struct
 import subprocess
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -776,7 +777,7 @@ _RENDER_TIMEOUT_S: int = 1800
 # fixed gain, so a quiet render stayed quiet). The gain is clamped so the full signal
 # stays a hair under full-scale. -23 LUFS is the EBU R128 integrated-loudness target.
 _TARGET_LUFS: float = -23.0
-_NORMALIZE_CLIP_CEILING: float = 10.0 ** (-0.5 / 20.0)   # -0.5 dBFS, inter-sample headroom
+_NORMALIZE_CLIP_CEILING: float = 10.0 ** (-0.5 / 20.0)   # -0.5 dBTP estimated ceiling
 
 
 def _normalize_flac(out_flac: Path) -> None:
@@ -790,9 +791,12 @@ def _normalize_flac(out_flac: Path) -> None:
     import numpy as np
     import pyloudnorm as pyln
     import soundfile as sf
+    from scipy.signal import resample_poly
     subtype: str = sf.info(str(out_flac)).subtype
     data, sr = sf.read(str(out_flac), always_2d=True)
-    peak: float = float(np.max(np.abs(data)))
+    oversampling: int = 4
+    peak: float = max(float(np.max(np.abs(resample_poly(channel, oversampling, 1))))
+                      for channel in data.T)
     assert peak > 0.0, (
         f"{out_flac} is digital silence; the render produced no signal "
         f"(check the SFZ loaded and the MIDI has notes)"
@@ -811,7 +815,7 @@ def _normalize_flac(out_flac: Path) -> None:
     gain: float = min(target_gain, _NORMALIZE_CLIP_CEILING / peak)
     sf.write(str(out_flac), data * gain, sr, subtype=subtype)
     logger.info(
-        "LUFS-I %.1f -> %.1f LUFS (%+.1f dB%s, peak %.1f dBFS) on %s",
+        "LUFS-I %.1f -> %.1f LUFS (%+.1f dB%s, estimated true peak %.1f dBTP) on %s",
         loudness, loudness + 20.0 * float(np.log10(gain)),
         20.0 * float(np.log10(gain)),
         "" if gain == target_gain else "; peak-clamped under target",
@@ -867,27 +871,41 @@ def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, bindi
                 len(slots), temperament.label)
 
 
-def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path) -> None:
-    """Render *rpp_path* headless and refuse unless REAPER wrote *out_flac*. On Windows REAPER runs on
-    a desktop of its own, so neither its main window nor its render dialog reaches the screen
-    (`publisher.reaper_hidden_desktop`; STARTUPINFO SW_HIDE hid only the first window)."""
+def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path, *, normalize: bool = False) -> None:
+    """Render to an isolated destination and publish only a fresh, readable FLAC."""
+    import soundfile as sf
+
+    with TemporaryDirectory(dir=out_flac.resolve().parent) as directory:
+        staged: Path = Path(directory) / out_flac.name
+        project: Node | None = _find_project(parse_rpp(rpp_path.read_text(encoding="utf-8")))
+        assert project is not None, f"{rpp_path} contains no REAPER project"
+        _set_render_file(project, staged)
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=rpp_path.resolve().parent,
+                                suffix=".rpp", delete_on_close=False) as job:
+            job.write("\n".join([*serialize(project), ""]))
+            job.close()
+            _invoke_reaper(host, Path(job.name))
+        assert staged.is_file() and staged.stat().st_size > 0, (
+            f"REAPER produced no fresh FLAC for {out_flac}; check the project's render settings")
+        audio = sf.info(staged)
+        assert audio.format == "FLAC" and audio.frames > 0, f"REAPER produced no FLAC audio for {out_flac}"
+        if normalize:
+            _normalize_flac(staged)
+        staged.replace(out_flac)
+    logger.info("rendered %s", out_flac)
+
+
+def _invoke_reaper(host: "ReaperHost", rpp_path: Path) -> None:
+    """Invoke REAPER on its own desktop on Windows."""
     reaper_exe: Path = Path(host.executable)
     assert reaper_exe.exists(), (
-        f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path"
-    )
+        f"REAPER not found at {reaper_exe}; fix reaper.yaml executable / install path")
     cmd: list[str] = [str(reaper_exe), *host.launch_flags, host.render_verb, str(rpp_path)]
     logger.info("rendering: %s", " ".join(cmd))
     returncode: int = (
         run_on_hidden_desktop(cmd=cmd, timeout_s=_RENDER_TIMEOUT_S) if sys.platform == "win32"
         else subprocess.run(cmd, check=False).returncode)
-    assert returncode == 0, (
-        f"REAPER exited {returncode}; the render may have failed"
-    )
-    assert out_flac.exists(), (
-        f"REAPER returned 0 but {out_flac} is missing; check the project's render "
-        f"settings / that the SINE plugin is installed"
-    )
-    logger.info("rendered %s", out_flac)
+    assert returncode == 0, f"REAPER exited {returncode}; the render may have failed"
 
 
 def main() -> None:
@@ -1010,9 +1028,7 @@ def main() -> None:
     assert_render_in_temperament(
         host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,
         project=project, temperament=temperament)
-    run_reaper(host, rpp_path, out_flac)
-    if not args.no_normalize:
-        _normalize_flac(out_flac)
+    run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize)
 
 
 if __name__ == "__main__":
