@@ -8,6 +8,10 @@ Cite the key as a link to its entry from any project document. Put the citation 
 
 Almeida, André, Renee Chow, John Smith, and Joe Wolfe. 2009. “The Kinetics and Acoustics of Fingering and Note Transitions on the Flute.” *Journal of the Acoustical Society of America* 126, 1521–1529. [DOI](https://doi.org/10.1121/1.3179674) · [Author's copy](https://www.phys.unsw.edu.au/jw/reprints/AlmeidaetalJASA09.pdf)
 
+## bach-1720-ornament-table
+
+Bach, Johann Sebastian. 1720. “Explication unterschiedlicher Zeichen,” in the keyboard notebook for Wilhelm Friedemann Bach. [Autograph manuscript and editions](https://imslp.org/wiki/Explication_unterschiedlicher_Zeichen_%28Bach%2C_Johann_Sebastian%29).
+
 ## bach-1753-versuch-turn
 
 Bach, Carl Philipp Emanuel. 1753. *Versuch über die wahre Art das Clavier zu spielen*, Part I, chapter 2. Translated by Tobias Plebuch, edited by Mark W. Knoll. [Digital edition, turn §30](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-4/I-2-4-p30.html) · [Mordent §1](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-5/I-2-5-p1.html) · [Trill termination §14](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-3/I-2-3-p14.html) · [Delayed turn §23](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-4/I-2-4-p23.html).
@@ -19,6 +23,10 @@ Castellengo, Michèle. 1999. “Acoustical Analysis of Initial Transients in Flu
 ## chadefaux-2013-harpsichord-plectrum
 
 Chadefaux, Delphine, Jean-Loïc Le Carrou, Sandie Le Conte, and Michèle Castellengo. 2013. “Analysis of the Harpsichord Plectrum-String Interaction.” *Proceedings of the Stockholm Music Acoustics Conference*, 155–160. [Conference paper](https://www.lam.jussieu.fr/Membres/Castellengo/publications/2013a_Le%20Carrou-SMAC_p.155-160.pdf)
+
+## couperin-1717-clavecin
+
+Couperin, François. 1717. *L’Art de toucher le clavecin*. Paris. [Facsimile](https://fr.wikisource.org/wiki/Page:Couperin_-_L%27Art_de_toucher_le_clavecin_%281717%29.djvu/32).
 
 ## ebu-2020-r128-loudness
 

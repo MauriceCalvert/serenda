@@ -18,6 +18,7 @@ _TERMINATED_MIN_ATTACKS: int = 6
 _DOTTED_VALUE_NUMERATOR: int = 3
 _DOTTED_LEAN: Fraction = Fraction(2, 3)
 _SIMPLE_LEAN: Fraction = Fraction(1, 2)
+_SPRINGER_TAIL: Fraction = Fraction(1, 16)
 
 
 def _slot(host: Note, grid: HarmonicGrid) -> HarmonicSlot:
@@ -93,3 +94,22 @@ def long_appoggiatura(host: Note, grid: HarmonicGrid, *, from_below: bool) -> li
         replace(main, pitch=pitch, degree=degree, duration=lean),
         replace(main, onset=host.onset + lean, duration=duration - lean),
     ]
+
+
+def springer(host: Note, grid: HarmonicGrid, *, destination: Note) -> list[Note]:
+    """Use the last sixteenth of the host to step toward the following note."""
+    slot = _slot(host, grid)
+    end = host.onset + host.duration
+    assert destination.voice == host.voice and destination.onset == end, (
+        "a Springer requires an immediately following destination in the same voice")
+    assert host.duration > _SPRINGER_TAIL, "a Springer needs time for its main note and tail"
+    ascending = destination.pitch > host.pitch
+    pitch, degree = (
+        (upper_auxiliary(host, slot), host.degree % _SCALE_DEGREES + 1)
+        if ascending else lower_auxiliary(host, slot)
+    )
+    step = destination.pitch - pitch if ascending else pitch - destination.pitch
+    assert _SLIDE_MIN_STEP <= step <= _SLIDE_MAX_STEP, "a Springer must step into its destination"
+    main = replace(host, duration=host.duration - _SPRINGER_TAIL, local_key=slot.local_key)
+    return [main, replace(main, pitch=pitch, degree=degree, onset=end - _SPRINGER_TAIL,
+                          duration=_SPRINGER_TAIL)]
