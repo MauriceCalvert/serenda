@@ -1,0 +1,3 @@
+## 2026-11-19 (17:53) — Audition the Standard Prelude trill
+
+Standard Prelude No. 4 tests the existing trill expansion. In bar 5, an E5 eighth becomes F5-E5-F5-E5 over the fixed bass at 80 BPM. The attacks are 93.75 ms apart. The score passed with zero checker errors and the existing warning in bar 9, and blind score review found no blocker. All four intended pitches registered in the dry harpsichord mix and upper stem, with at least 14.8 dB separation between the measured pitch candidates. Plain and trill clips cover bars 3-6 at the same gain, with the figure around 5.66 seconds. The scores, both MIDI types and stereo FLACs are in D:/downloads/serenda/standard-prelude-trill. No placement changes.
