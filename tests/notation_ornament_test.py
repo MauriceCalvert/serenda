@@ -93,7 +93,8 @@ class CheckOrnamentThroughTheWriters:
         trilled = [n for n in stream if n.ornament is not None]
         assert len(trilled) == 1 and trilled[0].onset == _f(0)
 
-    @pytest.mark.parametrize(("sign", "glyph"), [("trill", "trill-mark"), ("turn", "turn"), ("mordent", "mordent")])
+    @pytest.mark.parametrize(("sign", "glyph"), [("trill", "trill-mark"), ("turn", "turn"), ("mordent", "mordent"),
+                                                         ("upper_mordent", "inverted-mordent")])
     def check_musicxml_emits_the_planned_glyph(self, tmp_path, sign, glyph) -> None:
         from output.musicxml_writer import write_musicxml
         from xml.etree.ElementTree import fromstring
@@ -144,3 +145,20 @@ class CheckOrnamentThroughTheWriters:
                 midi=60, letter="C", alter=0, octave=4,
                 tie_start=False, tie_stop=False, degree=1, ornament="wiggle",
             )
+
+@pytest.mark.parametrize(("sign", "auxiliary"), [("mordent", 74), ("upper_mordent", 77)])
+def check_mordent_releases_to_main_within_the_host(sign: str, auxiliary: int) -> None:
+    from dataclasses import replace
+
+    from output.ornament_realise import realise_ornaments
+
+    host = replace(a_note(pitch=76, onset=_f(0), duration=_f(1, 8), voice=0, degree=3),
+                   ornament=sign)
+    grid = a_grid(slots=(a_slot(start=_f(0), end=_f(1, 8)),))
+    sounded = realise_ornaments(notes=[host], grid=grid)
+    assert [n.pitch for n in sounded] == [76, auxiliary, 76]
+    assert [n.onset for n in sounded] == [_f(0), _f(1, 32), _f(1, 16)]
+    assert [n.duration for n in sounded] == [_f(1, 32), _f(1, 32), _f(1, 16)]
+    short = a_grid(slots=(a_slot(start=_f(0), end=_f(1, 16)),))
+    with pytest.raises(AssertionError, match="must fit one harmonic slot"):
+        realise_ornaments(notes=[host], grid=short)

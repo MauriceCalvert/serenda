@@ -14,7 +14,7 @@ consume this expansion.
 from fractions import Fraction
 
 from common.constants import ORNAMENT_HEADROOM_ST, ORNAMENT_TRILL
-from common.constants_cadence import ORNAMENT_MORDENT, ORNAMENT_TURN
+from common.constants_cadence import ORNAMENT_MORDENT, ORNAMENT_TURN, ORNAMENT_UPPER_MORDENT
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from common.ticks import Ticks
 from theory.grid_harmony import natural_scale_pcs, slot_at
@@ -103,22 +103,26 @@ def realise_turn(note: Note, grid: HarmonicGrid) -> list[Note]:
 
 
 def _mordent(note: Note, grid: HarmonicGrid) -> list[Note]:
-    """Sound main-lower-main, giving the last attack half the host note's time."""
+    """Sound main, neighbour, main with half the host reserved for the return."""
     slot = slot_at(grid=grid, onset=note.onset)
     assert note.onset + note.duration <= slot.end, "the mordent must fit one harmonic slot"
-    lower, degree = _lower_auxiliary(note, slot)
+    auxiliary, degree = (
+        (_upper_auxiliary(note, slot), note.degree % 7 + 1)
+        if note.ornament == ORNAMENT_UPPER_MORDENT else _lower_auxiliary(note, slot)
+    )
     unit = note.duration / 4
     return [
         Note(pitch=pitch, onset=note.onset + index * unit, duration=duration,
              voice=note.voice, degree=d, local_key=slot.local_key)
         for index, (pitch, d, duration) in enumerate((
-            (note.pitch, note.degree, unit), (lower, degree, unit),
+            (note.pitch, note.degree, unit), (auxiliary, degree, unit),
             (note.pitch, note.degree, 2 * unit),
         ))
     ]
 
 
-_SIGN_RENDERERS = {ORNAMENT_TRILL: _trill, ORNAMENT_TURN: realise_turn, ORNAMENT_MORDENT: _mordent}
+_SIGN_RENDERERS = {ORNAMENT_TRILL: _trill, ORNAMENT_TURN: realise_turn, ORNAMENT_MORDENT: _mordent,
+                   ORNAMENT_UPPER_MORDENT: _mordent}
 
 
 def realise_ornaments(*, notes: list[Note], grid: HarmonicGrid) -> list[Note]:

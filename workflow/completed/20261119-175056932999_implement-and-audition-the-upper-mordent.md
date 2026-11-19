@@ -1,0 +1,3 @@
+## 2026-11-19 (17:50) — Implement and audition the upper mordent
+
+Implemented the upper mordent sign for LilyPond and MusicXML and deterministic main-upper-main expansion within one harmonic slot. The approved lower mordent retains its notes and rhythm. All 25 targeted tests passed. The bar 5 Standard Prelude case passed the checker with zero errors and one inherited warning, and passed blind score review. At 80 BPM the dry harpsichord mix and upper stem both registered E5-F5-E5 at 93.75 ms spacing, with at least 14.4 dB margin between the measured pitch candidates. The scores, both MIDI types, dry stem and matched clips are in D:/downloads/serenda/standard-prelude-upper-mordent. Automatic placement remains deferred.
