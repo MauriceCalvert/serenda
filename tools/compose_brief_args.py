@@ -126,7 +126,8 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
             f"brief {args.brief} must be a YAML mapping (genre: ...), "
             f"got {type(loaded).__name__}"
         )
-        return loaded
+        ornament = getattr(args, "ornament", None)
+        return loaded if ornament is None else {**loaded, "ornamentation": ornament}
     brief: dict = {}
     for field in ("genre", "occasion", "form", "idiom"):
         value: object = getattr(args, field, None)
@@ -158,7 +159,7 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"),
         ("subject_library", "subject_library"), ("intricacy", "intricacy"),
-        ("title", "title"), ("consort", "consort"),
+        ("title", "title"), ("consort", "consort"), ("ornament", "ornamentation"),
     ):
         value = getattr(args, arg_name, None)
         if value is not None:

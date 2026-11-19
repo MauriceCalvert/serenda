@@ -45,7 +45,8 @@ def clip_window(notes: list[Note], span: tuple[Fraction, Fraction], bar: Fractio
         for j, i in enumerate(ordered):
             if notes[i].onset < hi and notes[i].onset + notes[i].duration > lo:
                 keep.update(ordered[max(0, j - 1):j + 2])
-    return [notes[i] for i in sorted(keep)]
+    strikes = {(notes[i].voice, notes[i].onset) for i in keep}
+    return [note for note in notes if (note.voice, note.onset) in strikes]
 
 
 def clip_faults(*, notes: list[Note], voice: int, span: tuple[Fraction, Fraction], metre: tuple[int, int],

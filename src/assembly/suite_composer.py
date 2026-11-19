@@ -66,6 +66,7 @@ def compose_suite(
     trace: bool = True,
     seeds: tuple[int | None, ...] | None = None,
     consorts: tuple[str | None, ...] | None = None,
+    ornamentation: str | None = None,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
     movement is a full compose() in its own subfolder (when output_dir is given),
@@ -96,6 +97,8 @@ def compose_suite(
         assert mvt.head_from in (None, _HEAD_FROM_OPENING) and (mvt.head_from is None or movements), (
             f"{SUITES_PATH.name}: {occasion!r} movement {mvt.genre!r} head_from {mvt.head_from!r}: the one source "
             f"is {_HEAD_FROM_OPENING!r}, read off a movement composed before it")
+        if ornamentation is not None:
+            brief_dict["ornamentation"] = ornamentation
         if mvt.head_from is not None:
             first: ComposeResult = movements[0].result
             assert first.brief is not None, f"{occasion!r}: the first movement's brief is needed for its metre"

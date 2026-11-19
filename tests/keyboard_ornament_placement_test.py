@@ -6,6 +6,7 @@ from fractions import Fraction
 from common.domain_instrument import VoiceCapability
 from common.testing.dto_builders import a_grid, a_note, a_slot
 from planner.keyboard_ornament_placement import place_keyboard_ornaments
+from weave.weave_rest_window import clip_window
 
 
 def check_automatic_keyboard_respects_phrase_budget_and_preserves_signed_notes() -> None:
@@ -32,3 +33,11 @@ def check_automatic_keyboard_respects_phrase_budget_and_preserves_signed_notes()
     impossible = {voice: VoiceCapability(bounds, bounds, None, 1, turn_min_attack_ms=800) for voice in caps}
     unadorned, rejected = place_keyboard_ornaments(notes, grid, impossible, rate="ornate", **kwargs)
     assert not rejected and set(unadorned) == set(notes)
+
+
+def check_local_checker_window_keeps_the_whole_adjacent_chord() -> None:
+    bar = Fraction(3, 4)
+    line = a_note(pitch=72, onset=4 * bar, duration=Fraction(1, 4), voice=0, degree=1)
+    chord = [line, replace(line, pitch=67, degree=5, grip=True)]
+    host = a_note(pitch=76, onset=Fraction(0), duration=Fraction(1, 4), voice=0, degree=3)
+    assert clip_window([host, *chord], (Fraction(0), Fraction(1, 4)), bar) == [host, *chord]

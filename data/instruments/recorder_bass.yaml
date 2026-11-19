@@ -12,6 +12,8 @@ actuators:
   - name: breath
     range: [53, 76]
     max_simultaneous: 1
+    # Provisional score spacing for a single upper appoggiatura.
+    appoggiatura_min_attack_ms: 145
     requires_rest: true
     breath_unit: "2"
     reach:

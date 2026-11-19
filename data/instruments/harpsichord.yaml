@@ -32,6 +32,7 @@ actuators:
     max_simultaneous: 3
     # Provisional floor for alternating-key turns at the auditioned rate.
     turn_min_attack_ms: 36
+    appoggiatura_min_attack_ms: 75
     reach:
       method: span
       span: 12
@@ -47,6 +48,7 @@ actuators:
     max_simultaneous: 3
     # Provisional floor for alternating-key turns at the auditioned rate.
     turn_min_attack_ms: 36
+    appoggiatura_min_attack_ms: 75
     reach:
       method: span
       span: 12

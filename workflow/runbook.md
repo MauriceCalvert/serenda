@@ -281,6 +281,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
   genre (the prelude) runs a length-targeted walk and the request is narrowed by the final
   cadence's own span, so the piece comes out at exactly N (#0346). The other models ignore
   the request and keep their own length.
+- **Ornaments** are controlled by `--ornament plain|moderate|ornate` on `compose.cmd` or `tools/compose.py`. The default is `plain`. An explicit flag can override `ornamentation:` in a YAML brief and applies to every movement of an assembly. Moderate allows one compact figure per phrase. Ornate budgets three units, with a long figure or compound using two. Parts need a declared timing floor and a suitable score site.
 - **Tempo:** `--tempo BPM` overrides the genre tempo.
 - **Render** (`--render`): voice each composed seed's `.human.mid` to `<stem>.flac` beside
   it, in the same run (§3) — through the piece's own consort, reverb per

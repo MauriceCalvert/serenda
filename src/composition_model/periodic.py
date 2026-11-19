@@ -496,7 +496,7 @@ class PeriodicModel(CompositionModel):
                                            slice_name=brief.plan_models, metre=brief.metre,
                                            deployment=brief.surface.deployment, seed=brief.seed,
                                            lead_part=melody.part, bass_part=bass.part,
-                                           metric_feint=brief.metric_feint, ornamentation=brief.ornamentation,
+                                           metric_feint=brief.metric_feint,
                                            tempo_bpm=brief.ornament_tempo_bpm(score_tempo_bpm=brief.tempo_bpm), tracer=tracer,
                                            turn_min_attack_ms=scoring.voice_capability(melody.part).turn_min_attack_ms
                                            if brief.surface.rhythm == "figure_cells" else None)

@@ -244,7 +244,7 @@ def _run_assembly(
     for seed in seeds:
         suite = compose_suite(
             occasion=occasion, home_key=home_key, seed=seed,
-            output_dir=args.out, tempo_bpm=args.tempo, humanise_profile=humanise,
+            output_dir=args.out, tempo_bpm=args.tempo, humanise_profile=humanise, ornamentation=brief_dict.get("ornamentation"),
         )
         for mvt in suite.movements:
             errors: int = sum(1 for f in mvt.result.faults if f.severity == "error")

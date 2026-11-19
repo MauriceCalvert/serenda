@@ -197,6 +197,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
+    parser.add_argument("--ornament", choices=("plain", "moderate", "ornate"),
+                        help="optional ornamentation per phrase (overrides the brief)")
     add_render_publish_args(parser)   # the render/publish/notation flags (M008 split)
     return parser
 

@@ -17,6 +17,8 @@ actuators:
   - name: breath
     range: [65, 91]
     max_simultaneous: 1
+    # Provisional score spacing for a single upper appoggiatura.
+    appoggiatura_min_attack_ms: 128
     # Wind: a breath caps the longest gapless span before a rest must open
     # (whole-note units). See forces/breath.py.
     requires_rest: true

@@ -17,6 +17,8 @@ actuators:
   - name: bow
     range: [55, 96]
     max_simultaneous: 2
+    # Provisional score spacing for a single upper appoggiatura.
+    appoggiatura_min_attack_ms: 120
     reach:
       method: strings
       strings:

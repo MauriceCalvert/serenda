@@ -16,7 +16,8 @@ from checker.fault_cost import hard
 from checker.pair_scope import formation_scope
 from checker.piece_checker import check_piece
 from checker.piece_checker_faults import PieceSpan
-from common.domain import Note, Scoring
+from common.constants_piece import PIECE_CADENCE_SPAN_PREFIX
+from common.domain import FormalPlan, Note, Scoring
 from weave.weave_rest_window import clip_window
 
 
@@ -40,3 +41,14 @@ def breath_admits(*, scoring: Scoring, metre: tuple[int, int], spans: list[Piece
         return not errors([new if n is old else n for n in window]) - errors(window)
 
     return admits
+
+
+def _breath_exempt_spans(*, plan: FormalPlan, spans: list[PieceSpan], bl: Fraction,
+                         ) -> tuple[tuple[Fraction, Fraction], ...]:
+    """[lo, hi) onset spans the breath pass leaves untouched: every verbatim retrieved cadence gesture (real Bach,
+    with its own phrasing) and every span the checker holds to the CADENCE standard (a planned cadence's window,
+    ``PIECE_CADENCE_SPAN_PREFIX``, template or retrieved) -- a breath clipped there can part a dissonance from its
+    stepwise resolution, which the checker then reads unprepared, an ERROR inside a cadence (trio_sonata C 10 bar 16:
+    the flute's breath on the C6 seventh of a stamped cadence; plan_fidelity_spec.md S35)."""
+    return tuple(sorted({((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None}
+                        | {(s.start, s.end) for s in spans if s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)}))

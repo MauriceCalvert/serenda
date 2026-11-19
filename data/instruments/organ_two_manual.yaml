@@ -40,6 +40,8 @@ gm_program: 19
 
 actuators:
   - name: manual_1
+    # Provisional manual spacing for alternating attacks.
+    turn_min_attack_ms: 105
     range: [36, 84]
     tessitura_low: 48
     max_simultaneous: 3
@@ -48,6 +50,8 @@ actuators:
       span: 10
 
   - name: manual_2
+    # Provisional manual spacing for alternating attacks.
+    turn_min_attack_ms: 105
     range: [36, 84]
     tessitura_low: 48
     max_simultaneous: 3

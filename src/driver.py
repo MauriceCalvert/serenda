@@ -27,7 +27,7 @@ from pathlib import Path
 
 from brief.brief_resolver import resolve
 from common.constants import (
-    CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS, PIECE_CADENCE_SPAN_PREFIX,
+    CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS,
 )
 from common.domain import (
     FormalPlan,
@@ -99,20 +99,10 @@ from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
 from entry.entry_renderer import rendered_strettos
 from playability.breath import apply_breaths
-from driver_breath_admit import breath_admits
+from driver_breath_admit import _breath_exempt_spans, breath_admits
+from driver_ornaments import apply_score_ornaments
 
 _logger: logging.Logger = logging.getLogger(__name__)
-
-def _breath_exempt_spans(*, plan: FormalPlan, spans: list[PieceSpan], bl: Fraction,
-                         ) -> tuple[tuple[Fraction, Fraction], ...]:
-    """[lo, hi) onset spans the breath pass leaves untouched: every verbatim retrieved cadence gesture (real Bach,
-    with its own phrasing) and every span the checker holds to the CADENCE standard (a planned cadence's window,
-    ``PIECE_CADENCE_SPAN_PREFIX``, template or retrieved) -- a breath clipped there can part a dissonance from its
-    stepwise resolution, which the checker then reads unprepared, an ERROR inside a cadence (trio_sonata C 10 bar 16:
-    the flute's breath on the C6 seventh of a stamped cadence; plan_fidelity_spec.md S35)."""
-    return tuple(sorted({((c.bar - c.bars) * bl, c.bar * bl) for c in plan.cadences if c.retrieved is not None}
-                        | {(s.start, s.end) for s in spans if s.name.startswith(PIECE_CADENCE_SPAN_PREFIX)}))
-
 
 def _render_body_stages(
     *, brief: ResolvedBrief, plan: FormalPlan, pair: GeneratedSubjectPair | None,
@@ -449,6 +439,8 @@ def compose(
         attest_woven(plan=plan, pair=played, record=record, pre_breath=pre_breath, notes=all_notes, brief=brief,
                      scoring=scoring, tracer=tracer)
 
+    all_notes = apply_score_ornaments(notes=all_notes, brief=brief, scoring=scoring, plan=plan, spans=spans,
+                                      phrases=phrase_grid, woven=is_woven(brief=brief, pair=pair), tracer=tracer)
     faults, scores = _gate_and_score(
         all_notes=all_notes, brief=brief, scoring=scoring, plan=plan,
         spans=spans, bl=bl, tracer=tracer, pair=played, free_tail_spans=free_tail_spans,
