@@ -42,11 +42,12 @@ SYMBOLS: tuple[tuple[Fraction, str, int], ...] = (
     (Fraction(3, 32), "16th", 1),
     (Fraction(1, 16), "16th", 0),
     (Fraction(1, 32), "32nd", 0),
+    (Fraction(1, 64), "64th", 0),
 )
 
 # Beam flag count per symbol type (0 = unbeamable).
 FLAGS: dict[str, int] = {
-    "whole": 0, "half": 0, "quarter": 0, "eighth": 1, "16th": 2, "32nd": 3,
+    "whole": 0, "half": 0, "quarter": 0, "eighth": 1, "16th": 2, "32nd": 3, "64th": 4,
 }
 
 # Multi-beat spans a NOTE may keep whole, per metre: (offset-in-bar, duration).

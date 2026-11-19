@@ -16,11 +16,12 @@ from common.constants import (
     SUBJECT_RHYTHM_DEFAULT,
 )
 from common.domain_canon import CanonLock, CanonSpec
+from common.domain_brief_gestures import BriefGestures
 from common.domain_surface import SurfaceRecipe
 from common.domain_woven_idioms import WovenIdioms
 
 @dataclass(frozen=True)
-class ResolvedBrief:
+class ResolvedBrief(BriefGestures):
     genre:                  str
     affect:                 str
     mode:                   str              # "major" | "minor"

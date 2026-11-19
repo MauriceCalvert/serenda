@@ -15,7 +15,7 @@ _ALTER_SUFFIX: dict[int, str] = {
 
 _DURATION_DIGITS: dict[str, str] = {
     "whole": "1", "half": "2", "quarter": "4",
-    "eighth": "8", "16th": "16", "32nd": "32",
+    "eighth": "8", "16th": "16", "32nd": "32", "64th": "64",
 }
 
 

@@ -59,7 +59,7 @@ VALID_DURATIONS: frozenset[Fraction] = frozenset({
 # The LEGAL GRID: every onset and duration reaching the writers is a whole multiple of this
 # (`output.score_source._validate`). It is the note-CARRY legality floor -- the finest value a
 # Note may legally hold -- NOT the grid the generator composes on. We accept a 1/32 (a retrieved
-# Bach final's demisemiquaver, stamped verbatim) but we never CONSTRUCT one: the generator's own
+# Bach final's demisemiquaver, stamped verbatim, or an explicitly planned written-out ornament). The generator's own
 # floor is the coarser 1/16 (GENERATOR_DURATIONS / SLOTS_PER_WHOLE_NOTE). Derived from the
 # carry vocabulary rather than stated, so the two can never disagree -- a duration is legal
 # exactly when it is in VALID_DURATIONS, and the grid is whatever lattice that set needs.
@@ -78,7 +78,7 @@ LEGAL_GRID: Fraction = min(VALID_DURATIONS)
 # floored at the semiquaver -- the set VALID_DURATIONS itself was until 2026-08-03.
 #
 # The two are separate because the demisemiquaver was reinstated for the mined FIGURE gestures
-# and for nothing else (operator ruling 2026-08-03: "i didn't say subjects can contain 1/32").
+# and for explicitly planned written-out ornaments. The subject lattice remains at 1/16.
 # Without the split the widening leaks: `subject_generator.transform_catalogue._scale` guards
 # diminution by membership alone, so a semiquaver would halve into a legal 1/32 and then fail
 # the subject generator's own 1/16 tick lattice at `cell_tables_tick_geometry.frac_to_tick` --

@@ -68,6 +68,8 @@ def brief_mapping(brief: object) -> dict:
         "under that name without colliding -- rename one of them")
     out: dict = {}
     for key, value in data.items():
+        if (key == "metric_feint" and value is False) or (key == "ornamentation" and value == "plain"):
+            continue
         if key in _FLAT:
             assert isinstance(value, dict) and not set(value) & set(data), (
                 f"the grouped field {key} must be a record whose keys no other brief field takes: {value}")

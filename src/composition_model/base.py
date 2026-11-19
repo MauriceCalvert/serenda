@@ -47,6 +47,7 @@ from common.domain import (
 from common.domain_break_plan import BreakPlan
 from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
+from common.domain_metric_grouping import MetricGrouping
 from common.domain_presence import PresenceRest
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
@@ -110,6 +111,7 @@ class PlanSpans:
     # The PRESENCE RESTS the plan draws (T1d.2e: the trio's `entry` marks, `planner.handoff_mark_draw`), handed to
     # `FormalPlan.presence_rests`. Empty for every Form that draws no hand-off mark.
     presence_rests: tuple[PresenceRest, ...] = ()
+    metric_groupings: tuple[MetricGrouping, ...] = ()
     # The OWNER of every body bar as (bar, part), emitted ONLY by a rotation-law plan (T1d.2f: the weave's march owner
     # carries the running cell and never supports), handed to `FormalPlan.rotation_owners`. Empty everywhere else.
     rotation_owners: tuple[tuple[int, int], ...] = ()

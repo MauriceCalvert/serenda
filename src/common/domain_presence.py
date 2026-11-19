@@ -3,14 +3,17 @@
 The plan states it; the producer leaves its window silent; it never changes a span's seat (so it never meets the
 T-principal invariant) and is never density thinning (#0107). Its causes are a closed set of their own:
 `entry` -- the `entry` hand-off mark's beat of silence before an incoming lead (S4.3; drawn on the trio sonata from
-Bach's shares, ruling (B) 2026-10-02, `planner.handoff_mark_draw`). `breath` joins it when a producer exists (T1 F-m6).
+Bach's shares, ruling (B) 2026-10-02, `planner.handoff_mark_draw`).
+`interruption` -- a part cuts short its figure while the accompaniment carries on.
 Not a `PhraseBreath` (`common.domain_breath`): that is a joint two-part gesture, this is one part's silence.
 """
 from dataclasses import dataclass
 from fractions import Fraction
 
 PRESENCE_CAUSE_ENTRY: str = "entry"
-PRESENCE_REST_CAUSES: frozenset[str] = frozenset({PRESENCE_CAUSE_ENTRY})
+PRESENCE_CAUSE_INTERRUPTION: str = "interruption"
+PRESENCE_CAUSE_THINNING: str = "thinning"
+PRESENCE_REST_CAUSES: frozenset[str] = frozenset({PRESENCE_CAUSE_ENTRY, PRESENCE_CAUSE_INTERRUPTION, PRESENCE_CAUSE_THINNING})
 
 
 @dataclass(frozen=True)

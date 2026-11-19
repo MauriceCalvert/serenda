@@ -12,13 +12,16 @@ that exactly touches the next attack, a same-onset pair inside one voice, and --
 for the writer clause -- the consort fill's deliberate overlap ACROSS a pitch
 change.
 """
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
 
 from common.domain import Note
 from humanisation import humanise, load_profile
-from humanisation.analysis import PhraseSpan
+from humanisation.analysis import PerfNote, PhraseSpan
+from humanisation.engine import _duration_on_grid
+from humanisation.timing import space_attacks
 from humanisation.performable import assert_no_stolen_note, assert_performable
 
 _METRE: tuple[int, int] = (4, 4)
@@ -194,3 +197,18 @@ def check_a_note_followed_by_a_rest_keeps_its_written_length() -> None:
                    intensity=1.0)
     first = next(n for n in out if n.pitch == 60)
     assert first.duration <= Fraction(1, 8)
+
+
+
+def check_rounding_keeps_an_audible_duration_on_the_audible_side_of_the_grid() -> None:
+    assert _duration_on_grid(0.01) == Fraction(20, 1920)
+    assert _duration_on_grid(0.009) < 0.01
+    assert _duration_on_grid(1 / 64) == Fraction(1, 64)
+
+
+def check_timing_leaves_room_for_audible_attacks_without_splitting_a_chord() -> None:
+    written = [PerfNote(i, 60+i, attack, 1/64, 0, 80, False)
+               for i, attack in enumerate((0.0, 1/64, 1/64, 1/32))]
+    displaced = [written[0], replace(written[1], onset=19/1920),
+                 replace(written[2], onset=19/1920), written[3]]
+    assert [n.onset for n in space_attacks(displaced, written)] == [0.0, 20/1920, 20/1920, 1/32]

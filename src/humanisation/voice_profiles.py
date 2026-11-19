@@ -23,7 +23,7 @@ from humanisation.articulation import apply_articulation
 from humanisation.chords import snap_chord_onsets
 from humanisation.dynamics import apply_dynamics
 from humanisation.profile import HumanisationProfile
-from humanisation.timing import apply_timing
+from humanisation.timing import apply_timing, space_attacks
 
 # One profile for every voice, or one per voice (a consort's per-voice `profile`).
 ProfileBinding = HumanisationProfile | Mapping[int, HumanisationProfile]
@@ -123,7 +123,8 @@ def shape_ensemble(*, base_perf: list[PerfNote], contexts: list[NoteContext],
         apply_timing(base_perf, contexts, p, tempo_bpm, intensity)
         if "timing" in p.enabled_models else base_perf))
     snapped: list[PerfNote] = snap_chord_onsets(timed, base_perf)
-    dynamic: list[PerfNote] = _dynamics_by_group(snapped, contexts, groups, intensity)
+    spaced = space_attacks(snapped, base_perf)
+    dynamic: list[PerfNote] = _dynamics_by_group(spaced, contexts, groups, intensity)
     return _each_group(dynamic, groups, lambda p: (
         apply_articulation(dynamic, contexts, p, intensity)
         if "articulation" in p.enabled_models else dynamic))

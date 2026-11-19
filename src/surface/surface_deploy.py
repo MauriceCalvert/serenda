@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from common.domain import AriosoPlan, FigurationSpec, HarmonicGrid
 from surface.arioso_fill import arioso_fill
+from common.domain_figure_plan import INTERRUPTED_HEAD, METRIC_FEINT_HEAD, ORNAMENTED_HEAD, THINNED_HEAD
 from surface.surface_figure import sequence_head
 from theory.gestures import GestureSeed
 
@@ -51,9 +52,13 @@ def voice_led_cantabile(
 
 DEPLOY: dict[str, Deploy] = {
     "voice_led_cantabile": voice_led_cantabile,
+    INTERRUPTED_HEAD: sequence_head,
+    METRIC_FEINT_HEAD: sequence_head,
+    ORNAMENTED_HEAD: sequence_head,
+    THINNED_HEAD: sequence_head,
     "sequence_head": sequence_head,      # the head-derived right hand (surface_figure; scarlatti_genre.md S4 G3)
 }
 
 # The deployments that SING a planner-drawn head: a periodic genre naming one draws its head from the subject
 # generator (PeriodicModel.generate_pair, D020); every other periodic genre draws none.
-HEAD_DEPLOYMENTS: frozenset[str] = frozenset({"voice_led_cantabile", "sequence_head"})
+HEAD_DEPLOYMENTS: frozenset[str] = frozenset({"voice_led_cantabile", "sequence_head", INTERRUPTED_HEAD, METRIC_FEINT_HEAD, ORNAMENTED_HEAD, THINNED_HEAD})

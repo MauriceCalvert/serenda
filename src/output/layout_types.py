@@ -21,7 +21,7 @@ from common.constants import (
 
 @dataclass(frozen=True)
 class BeamLevel:
-    level: int   # 1 = eighth (primary), 2 = sixteenth, 3 = thirty-second
+    level: int   # 1 = eighth (primary), 2 = sixteenth, 3 = thirty-second, 4 = sixty-fourth
     role:  str   # "begin" | "continue" | "end" | "forward-hook" | "backward-hook"
 
 

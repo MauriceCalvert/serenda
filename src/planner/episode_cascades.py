@@ -22,12 +22,14 @@ from fractions import Fraction
 
 from common.domain import EpisodeSpec, FormalPlan, GeneratedSubjectPair, Note, ResolvedBrief, Scoring
 from common.domain_episode_line import EpisodeSeams
+from common.constants_cadence import OPTIONAL_ORNAMENT_LIMITS
 from composition_model.base import CompositionModel
 from driver_pipeline import SeamInputs, episode_seam_inputs, stamp_notes
 from episode.render_seam_clash import seam_clashes
 from driver_spans import plan_spans, planned_stamp_pitches
 from episode.episode_renderer import cascade_episode, finalise_episode
 from episode.render_types import EpisodeCascade
+from planner.episode_turns import episode_turn, sign_turn
 from theory.metre import bar_length
 from tracer import Tracer
 from tracer_buffer import TraceRecording
@@ -82,6 +84,7 @@ def episode_cascades(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief
         stamped: tuple[tuple[int, Fraction, int], ...] = planned_stamp_pitches(
             plan=plan, pair=pair, brief=brief, scoring=scoring)
         spans = plan_spans(plan=plan)
+        turns_left = OPTIONAL_ORNAMENT_LIMITS[brief.ornamentation]
         for ep in sorted(plan.episodes, key=lambda e: e.start_bar):
             refusing = TraceRecording()
             inputs = episode_seam_inputs(notes=sounding, spans=spans, stamped=stamped, ep=ep, bar_length=bl)
@@ -92,6 +95,13 @@ def episode_cascades(*, plan: FormalPlan, scoring: Scoring, brief: ResolvedBrief
                 tracer=refusing)
             notes: list[Note] = finalise_episode(cascade=cascade)
             _assert_seams_treated(ep=ep, inputs=inputs, notes=notes)
+            if turns_left:
+                host = episode_turn(notes=notes, onset=cascade.ctx.episode_onset, end=cascade.ctx.episode_end,
+                                    metre=brief.metre, grid=plan.harmonic_grid, scoring=scoring)
+                if host is not None:
+                    notes = sign_turn(notes, host)
+                    turns_left -= 1
+                    refusing.trace_decision(f"L1 Optional episode turn: part {host.voice} at {host.onset}")
             ordered: tuple[Note, ...] = tuple(sorted(notes, key=lambda n: (n.onset, n.voice)))
             done.append(EpisodeG(spec=ep, cascade=cascade, notes=ordered, seams=inputs.record(), recording=refusing))
             refusing = None

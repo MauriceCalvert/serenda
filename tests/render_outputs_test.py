@@ -72,6 +72,20 @@ class CheckTrillRealisation:
         assert realise_ornaments(notes=[plain], grid=_grid()) == [plain]
 
 
+class CheckOtherOrnaments:
+    @pytest.mark.parametrize(("sign", "pitches", "lengths"), [
+        ("turn", [74, 72, 71, 72], [_f(1, 64)] * 4),
+        ("mordent", [72, 71, 72], [_f(1, 64), _f(1, 64), _f(1, 32)]),
+    ])
+    def check_signed_ornaments_fill_the_host_once(self, sign, pitches, lengths) -> None:
+        host = Note(pitch=72, onset=_f(1, 8), duration=_f(1, 16), voice=0, degree=1, ornament=sign)
+        played = realise_ornaments(notes=[host], grid=_grid())
+        assert [n.pitch for n in played] == pitches
+        assert [n.duration for n in played] == lengths
+        assert played[0].onset == host.onset and played[-1].onset + played[-1].duration == host.onset + host.duration
+        assert realise_ornaments(notes=played, grid=_grid()) == played
+
+
 class CheckTwoRenderContract:
     def _compose(self, tmp_path, humanise_profile, seed=42):
         from driver import compose

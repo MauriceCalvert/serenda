@@ -1013,7 +1013,7 @@ Internal order `divisions -> key -> time -> staves -> clef`.
 - `<stem>` from `LayoutTag.stem`; set it on EVERY note in any measure with >1
   voice.
 - `<beam number="k">` per level from `LayoutTag.beam_levels` -- ONE `<beam>` per
-  `BeamLevel` (level 1 = eighth, 2 = sixteenth, 3 = 32nd), each with its own
+  `BeamLevel` (level 1 = eighth, 2 = sixteenth, 3 = 32nd, 4 = 64th), each with its own
   `begin/continue/end/forward hook/backward hook`. This is the per-level state
   the draft's single `beam_role` could not carry (section 3.6): a half-bar 4/4
   sixteenth run emits `<beam number="1">continue</beam>` (primary unbroken)
@@ -1333,19 +1333,22 @@ beat-revealing split as the episode renderer (A007 -- reuse, do not fork).
   (longer = flatter), bending around obstacles -- the engine draws them; the
   writer must never emit a tie where a slur belongs or vice versa.
 
-Where the source carries no articulation/ornament data, the writer emits
-none -- an unmarked page is correct, not a gap. **Composed ornament signs
-(added 2026-07-03, operator ruling "trills are either written out or absent;
-if they should be there, it's the planner's job"):** `common.domain.Note`
-carries a planner-owned `ornament` field (`VALID_ORNAMENTS`); the cadence
-renderer realises the cadence policy's `cadential-trill` TELL as a sign on
-the soprano's penultimate note exactly when the drawn template does not
-write the trill out (`TRILL_WRITTEN_OUT_TEMPLATES`), so every final PAC
-closes with its trill -- written out or signed, never doubled, never
-invented at the writer. The sign rides the sound's attack piece through the
-beat-revealing split and is engraved as `<ornaments><trill-mark/>` /
-`	rill`. The `.note`/`.mid` writers ignore it (a sign is realised by the
-player), so the engraved-corpus bytes stand.
+The planner may choose a written-out ornament or an ornament sign. A
+written-out ornament is ordinary composed score material: its notes are
+checked, engraved and played exactly once. A dedicated ornament producer
+may use the score's 1/64 engraving grid. The ordinary subject and episode
+generation lattice remains at 1/16.
+
+A signed trill, turn or mordent stays attached to its host note through
+engraving. MusicXML and LilyPond emit the sign on its attack, including
+when the host is split into tied pieces. The shared MIDI expansion sounds
+it inside the host's time before branching into mechanical and humanised
+MIDI. The note CSV carries the host event; the engraved score carries the
+sign. Audio rendering consumes MIDI in which the sign has already been
+expanded. Replay uses the same expanded input. A written-out gesture
+carries no sign for the same ornament. For example, the cadential-trill
+policy signs the penultimate soprano note only when the template has not
+written it out.
 
 ---
 

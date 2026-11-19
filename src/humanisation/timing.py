@@ -24,6 +24,7 @@ The second-offset models and the notes-inegales pass live in sibling modules
 resolve them from `humanisation.timing` unchanged.
 """
 from dataclasses import replace
+from math import ceil
 
 from common.constants import (
     HUMANISATION_MIN_DURATION_WHOLE,
@@ -79,3 +80,25 @@ def apply_timing(notes: list[PerfNote], contexts: list[NoteContext],
             _quantise(note.duration + duration_delta))
         result.append(replace(note, onset=new_onset, duration=new_duration))
     return result
+
+
+def space_attacks(notes: list[PerfNote], written: list[PerfNote]) -> list[PerfNote]:
+    """Keep each voice's written attack order with room for one playable release.
+
+    Chord members share one attack. Apply after chord snap and before gate calculation.
+    """
+    ticks_per_whole = HUMANISATION_TICKS_PER_WHOLE
+    minimum = ceil(HUMANISATION_MIN_DURATION_WHOLE * ticks_per_whole)
+    attacks: dict[tuple[int, float], list[int]] = {}
+    for index, note in enumerate(notes):
+        attacks.setdefault((note.voice, written[note.index].onset), []).append(index)
+    previous: dict[int, int] = {}
+    out = list(notes)
+    for (voice, _), indices in sorted(attacks.items()):
+        proposed = round(notes[indices[0]].onset * ticks_per_whole)
+        placed = max(proposed, previous.get(voice, -minimum) + minimum)
+        if placed != proposed:
+            for i in indices:
+                out[i] = replace(notes[i], onset=placed / ticks_per_whole)
+        previous[voice] = placed
+    return out

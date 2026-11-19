@@ -25,6 +25,7 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import HarmonicGrid
+from common.domain_presence import PresenceRest
 from checker.piece_checker_sonority import steps_on_any
 from gait.gait_bass import GaitBassBeat
 from gait.gait_bass_priced import priced_line
@@ -62,7 +63,7 @@ def _leaps_on(*, events: list[RawNote], at: Fraction, pitch: int) -> bool:
 
 def beat_bass(
     *, lead: list[RawNote], span, frame: SurfaceFrame, grid: HarmonicGrid,
-    ranges: dict[int, tuple[int, int]], voicer, placed: list = (),
+    ranges: dict[int, tuple[int, int]], voicer, placed: list = (), rests: tuple[PresenceRest, ...] = (),
 ) -> RawVoices:
     """The moving bass under *lead* (module docstring), as the frame's single accompaniment voice."""
     assert len(frame.acc_voices) == 1, (
@@ -76,12 +77,19 @@ def beat_bass(
     bass_voice: int = frame.acc_voices[0]
     lo, hi = ranges[bass_voice]
     events: list[RawNote] = sorted(lead)
-    beats: list[GaitBassBeat] = []
+    segments: list[list[GaitBassBeat]] = [[]]
+    beats = segments[-1]
     for i in range(span.bars):
         cell: tuple[Fraction, ...] = plan.lower_cells[span.start_bar - 1 + i]
         offsets: list[Fraction] = [sum(cell[:j], Fraction(0)) for j in range(len(cell))]
         bar_start: Fraction = (mf.start_bar - 1 + i) * mf.bar_length
         bar_end: Fraction = bar_start + mf.bar_length
+        silent = any(r.part == bass_voice and r.start <= bar_start < r.end for r in rests)
+        if silent:
+            if beats:
+                beats = []
+                segments.append(beats)
+            continue
         pos_midi = key_pos_midi(mf.local_keys[i])
         mel_bar: list[RawNote] = [e for e in events if bar_start <= e[0] < bar_end]
         assert mel_bar and mel_bar[0][0] == bar_start, (
@@ -94,6 +102,13 @@ def beat_bass(
         ))
     # The compass is the SOUNDING pitch's: each pulse knows the natural pcs its slot raises (GaitBassBeat.raised_pcs);
     # and the keys the right hand strikes while the pulse holds, which the left hand may not hold (struck_over).
+    return {bass_voice: [note for segment in segments if segment
+                         for note in _placed_bass(beats=segment, events=events, frame=mf, grid=grid,
+                                                  last_segment=segment is segments[-1])]}
+
+
+def _placed_bass(*, beats: list[GaitBassBeat], events: list[RawNote], frame,
+                 grid: HarmonicGrid, last_segment: bool) -> list[RawNote]:
     beats = [replace(b, raised_pcs=slot_at(grid=grid, onset=b.onset).raised_natural_pcs,
                      struck_over=frozenset(e[2] for e in events if b.onset < e[0] < b.onset + b.duration),
                      mel_leaps_on=_leaps_on(events=events, at=b.onset, pitch=b.mel_midi))
@@ -102,8 +117,9 @@ def beat_bass(
     # `arrivo_*`) closes AUTHENTICALLY across its barline: V -> I with the dominant's ROOT in the bass, by definition of
     # the close. Its last pulse plants that root (the screen: a leading-tone bass doubled the right hand's 7 -> 1 into
     # every arrival, beat octaves C#5/C#3 -> D5/D3).
-    if _closes_authentically(grid=grid, last=beats[-1].onset, end=(mf.start_bar - 1 + span.bars) * mf.bar_length):
+    end = beats[-1].onset + beats[-1].duration
+    if last_segment and _closes_authentically(grid=grid, last=beats[-1].onset, end=end):
         beats[-1] = replace(beats[-1], require_root=True)
-    line: list[int] | None = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=mf.metre))
+    line: list[int] | None = priced_line(beats=beats, price=warning_units(lead=events, beats=beats, metre=frame.metre))
     assert line is not None, "an unconstrained bass line has no terminal restriction"
-    return {bass_voice: [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]}  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock
+    return [(b.onset, b.duration, b.pos_midi(p), (p % 7) + 1) for b, p in zip(beats, line)]  # lawcheck: L028 diatonic-degree wrap (position -> scale degree), an identity not a clock

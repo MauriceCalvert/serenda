@@ -384,6 +384,8 @@ def resolve(
         opening_octave=opening_octave,
         subject_modulates=subject_modulates,
         continuous_flow=continuous_flow,
+        metric_feint=_metric_feint(merged),
+        ornamentation=_ornamentation(merged),
         final_family=final_family,
         bass_drone=bass_drone,
         confirm_key_seams=confirm_key_seams,
@@ -486,3 +488,15 @@ def _resolve_ground_degrees(merged: dict) -> tuple[int, ...]:
         f"genre `ground` must be a non-empty list of degrees in 1..7, got {raw!r}"
     )
     return ground
+
+
+def _metric_feint(merged: dict) -> bool:
+    enabled = merged.get("metric_feint", False)
+    assert type(enabled) is bool, "metric_feint must be true or false"
+    return enabled
+
+
+def _ornamentation(merged: dict) -> str:
+    rate = merged.get("ornamentation", "plain")
+    assert rate in ("plain", "moderate", "ornate"), "ornamentation must be plain, moderate or ornate"
+    return rate

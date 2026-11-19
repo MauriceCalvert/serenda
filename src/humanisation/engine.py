@@ -16,10 +16,12 @@ touch variation) may be added here later (plan C3).
 from bisect import bisect_right
 from dataclasses import dataclass
 from fractions import Fraction
+from math import ceil
 from typing import Mapping, Protocol, Sequence
 
 from common.constants import (
     HUMANISATION_DEFAULT_INTENSITY,
+    HUMANISATION_MIN_DURATION_WHOLE,
     HUMANISATION_TICKS_PER_WHOLE,
 )
 from humanisation.analysis import NoteContext, PerfNote, PhraseSpan, build_contexts
@@ -60,6 +62,15 @@ def _to_fraction(value_whole: float) -> Fraction:
         round(value_whole * HUMANISATION_TICKS_PER_WHOLE),
         HUMANISATION_TICKS_PER_WHOLE,
     )
+
+
+def _duration_on_grid(value_whole: float) -> Fraction:
+    """Quantise a legal duration without losing the audibility floor to rounding."""
+    duration = _to_fraction(value_whole)
+    if value_whole >= HUMANISATION_MIN_DURATION_WHOLE > duration:
+        ticks = ceil(HUMANISATION_MIN_DURATION_WHOLE * HUMANISATION_TICKS_PER_WHOLE)
+        return Fraction(ticks, HUMANISATION_TICKS_PER_WHOLE)
+    return duration
 
 
 def _is_thematic(onset: float, spans: Sequence[tuple[float, float]]) -> bool:
@@ -221,7 +232,7 @@ def humanise_with_articulation(
         HumanisedNote(
             pitch=n.pitch,
             onset=_to_fraction(n.onset),
-            duration=_to_fraction(n.duration),
+            duration=_duration_on_grid(n.duration),
             voice=n.voice,
             velocity=n.velocity,
         )

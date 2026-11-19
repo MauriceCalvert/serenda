@@ -87,7 +87,7 @@ def assign_beams(
                 "end" if pos == len(members) - 1 else "continue"
             )
             levels[i].append(BeamLevel(level=1, role=role))
-        for level in (2, 3):
+        for level in (2, 3, 4):
             if all(_flags(notes[i]) < level for i in members):
                 continue
             for run in _level_runs(notes, members, level, geometry):

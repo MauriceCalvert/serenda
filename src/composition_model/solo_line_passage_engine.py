@@ -36,6 +36,7 @@ from composition_model.solo_line_walk import draw_walk
 from composition_model.solo_line_walk_grammar import load_walk_grammar
 from composition_model.solo_line_walk_grid import SOLO_VOICE, plan_spans, walk_grid
 from planner.key_journey_resolver import resolve_journey
+from planner.passage_metric_feint import passage_feint
 from rng import RngSource
 from tracer import Tracer
 
@@ -86,7 +87,9 @@ class PassageEngine:
         line, states = passage_line(plan=plan, rules=load_frame_rules(slice_name=plan.draw.slice_name), grid=grid,
                                     open_strings=scoring.voice_open_strings()[SOLO_VOICE])
         tracer.trace_decision(surface_line(states=states))
-        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid, line=line)
+        groupings = passage_feint(plan=plan, line=line, part=SOLO_VOICE, tracer=tracer) if brief.metric_feint else ()
+        return PlanSpans(entries=[], episodes=[], figurations=figurations, harmonic_grid=grid, line=line,
+                         metric_groupings=groupings)
 
 
 def _slice(found: object) -> str:

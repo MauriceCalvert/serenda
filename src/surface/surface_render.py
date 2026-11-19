@@ -20,8 +20,11 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.domain import AriosoPlan, FigurationSpec, GaitVariant, HarmonicGrid, Note, Scoring
+from common.constants_cadence import ORNAMENT_TURN
+from common.domain_presence import PRESENCE_CAUSE_THINNING, PresenceRest
 from common.range_guard import assert_in_range
 from emission.emit import spell_and_emit
+from output.ornament_realise import realise_turn
 from theory.gestures import GestureSeed
 from tracer import NULL_TRACER, Tracer
 
@@ -33,7 +36,7 @@ from surface.surface_deploy import DEPLOY
 from surface.surface_frame import register_layout
 from surface.surface_grip import GRIP
 from surface.surface_rhythm import RHYTHM
-from surface.surface_types import RawVoices, SurfaceRecipe
+from surface.surface_types import RawNote, RawVoices, SurfaceRecipe
 from surface.surface_voicing import VOICER
 
 _LOG = logging.getLogger(__name__)
@@ -69,6 +72,7 @@ def render_surface(
     *, recipe: SurfaceRecipe, spec: FigurationSpec, scoring: Scoring, bar_length: Fraction,
     metre: tuple[int, int], harmonic_grid: HarmonicGrid, tracer: Tracer = NULL_TRACER,
     placed: list[Note] = (), departure: int | None = None,
+    presence_rests: tuple[PresenceRest, ...] = (),
 ) -> list[Note]:
     """Render one surface span from its recipe. Same contract as render_arioso/render_gait: list[Note].
     `placed` is the piece rendered before this span (the seam context, S4.4): a producer may veto its
@@ -92,10 +96,16 @@ def render_surface(
         cell=head, frame=frame, rhythm=rhythm, grid=harmonic_grid, span=spec, plan=plan, metre=metre,
         departure=departure,
     )
+    lead = _silent_windows(lead=lead, part=frame.lead_voice, rests=presence_rests)
     voicer = _select(table=VOICER, key=recipe.voicing, family="voicing")
-    lower: RawVoices = _select(table=ACCOMPANY, key=recipe.accompaniment, family="accompaniment")(
+    accompaniment = _select(table=ACCOMPANY, key=recipe.accompaniment, family="accompaniment")
+    rests = tuple(rest for rest in presence_rests if rest.cause == PRESENCE_CAUSE_THINNING
+                  and rest.part in frame.acc_voices)
+    if rests:
+        assert recipe.accompaniment == "beat_bass", "the accompaniment must support planned thinning"
+    lower: RawVoices = accompaniment(
         lead=lead, span=spec, frame=frame, grid=harmonic_grid, ranges=frame.ranges, voicer=voicer,
-        placed=placed,
+        placed=placed, **({'rests': rests} if rests else {}),
     )
     assert_lead_in_band(lead=lead, frame=frame)
     assert_accompaniment_chord_tones(lower=lower, grid=harmonic_grid)
@@ -109,6 +119,10 @@ def render_surface(
     for voice, notes in lower.items():
         raw[voice] = list(notes)
     notes = spell_and_emit(raw=raw, harmonic_grid=harmonic_grid, grips=grips)
+    for turn in spec.figure_plan.turn_bars if spec.figure_plan is not None else ():
+        if spec.start_bar - 1 <= turn < spec.start_bar - 1 + spec.bars:
+            notes = _with_turn(notes=notes, at=turn * bar_length, part=frame.lead_voice,
+                               scoring=scoring, grid=harmonic_grid)
     last_bar: int = spec.start_bar + spec.bars - 1
     assert_in_range(notes=notes, scoring=scoring, where=f"surface {recipe.rhythm} bars {spec.start_bar}-{last_bar}")
     for fault in introduced_parallels(lead=lead, lower=lower, lead_voice=frame.lead_voice):
@@ -120,3 +134,27 @@ def render_surface(
     )
     # Stamp the span's own key so the speller reads the frame off the note (0179).
     return [replace(n, local_key=spec.from_key) for n in notes]
+
+
+def _silent_windows(*, lead: list[RawNote], part: int, rests: tuple[PresenceRest, ...]) -> list[RawNote]:
+    """Execute attack-aligned silence before the accompaniment reads the lead."""
+    for rest in rests:
+        if rest.part != part:
+            continue
+        assert not any(onset < rest.start < onset + duration for onset, duration, _, _ in lead), (
+            f"presence rest at {rest.start} must start at an attack boundary on part {part}")
+        lead = [event for event in lead if not rest.start <= event[0] < rest.end]
+    return lead
+
+
+def _with_turn(*, notes: list[Note], at: Fraction, part: int, scoring: Scoring, grid: HarmonicGrid) -> list[Note]:
+    """Attest the planned sign against the same pitches the ornament emitter will sound."""
+    target = [n for n in notes if n.onset == at and n.voice == part]
+    assert len(target) == 1 and target[0].ornament is None, f"return turn at {at} needs an ungripped attack"
+    note = target[0]
+    sounded = realise_turn(note, grid)
+    assert_in_range(notes=sounded, scoring=scoring, where=f"return turn at {at}")
+    assert all(n.pitch > other.pitch for n in sounded for other in notes
+               if other.voice != part and other.onset < n.onset + n.duration
+               and n.onset < other.onset + other.duration), f"return turn at {at} crosses the accompaniment"
+    return [replace(n, ornament=ORNAMENT_TURN) if n is note else n for n in notes]

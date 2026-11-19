@@ -218,7 +218,10 @@ ORNAMENT_TRILL: str = "trill"
 # A beat is a metrical fact the movement states; a note count would be a number
 # chosen to make a population come out.
 ORNAMENT_MORDENT: str = "mordent"
-VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL, ORNAMENT_MORDENT})
+ORNAMENT_TURN: str = "turn"
+# Provisional optional-ornament budgets used by the listening experiments.
+OPTIONAL_ORNAMENT_LIMITS = {"plain": 0, "moderate": 1, "ornate": 3}
+VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL, ORNAMENT_MORDENT, ORNAMENT_TURN})
 # Templates whose figuration already WRITES OUT the cadential trill: signing
 # those would sound the trill twice.
 TRILL_WRITTEN_OUT_TEMPLATES: frozenset[str] = frozenset({"cadenza_trillata"})

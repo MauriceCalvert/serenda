@@ -15,6 +15,7 @@ from common.domain_episode_line import EpisodeLine
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
 from common.domain_owner_schedule import OwnerSchedule
+from common.domain_metric_grouping import MetricGrouping
 from common.domain_presence import PresenceRest
 from common.domain_plan import (
     EntrySpec,
@@ -103,6 +104,7 @@ class FormalPlan:
     # The PRESENCE RESTS (nvoice_parts.md S4.7; T1d.2e: the trio's drawn `entry` marks), carried from
     # `PlanSpans.presence_rests` and left silent by the weave (`weave.weave_presence`). Empty for every other plan.
     presence_rests:     tuple[PresenceRest, ...] = ()
+    metric_groupings: tuple[MetricGrouping, ...] = ()
     # The owner of every body bar, (bar, part), on a ROTATION-law plan only (T1d.2f), carried from
     # `PlanSpans.rotation_owners`: the weave's march gives the owner the running cell and never the hold. Empty on
     # every plan of another lead law (the sinfonias), so their weave is unchanged.

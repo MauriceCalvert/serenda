@@ -21,6 +21,10 @@ from common.domain_two_tune import TWO_TUNE_TRIPLE, TwoTuneBar
 FIGURE_STATE: str = "state"
 FIGURE_RESTATE: str = "restate"
 FIGURE_FREE: str = "free"
+INTERRUPTED_HEAD: str = "sequence_head_with_interruption"
+METRIC_FEINT_HEAD: str = "sequence_head_with_metric_feint"
+ORNAMENTED_HEAD: str = "sequence_head_with_turn"
+THINNED_HEAD: str = "sequence_head_with_thinning"
 FIGURE_ROLES: frozenset[str] = frozenset({FIGURE_STATE, FIGURE_RESTATE, FIGURE_FREE})
 
 
@@ -39,7 +43,11 @@ class FigurePlan:
     # per piece-bar, the bar's two-tune plan or None (scarlatti_two_tunes.md S5); empty: no topic drawn
     two_tunes: tuple[TwoTuneBar | None, ...] = ()
 
+    turn_bars: tuple[int, ...] = ()            # ornament signs on returning bars' opening attacks
+
     def __post_init__(self) -> None:
+        assert tuple(sorted(set(self.turn_bars))) == self.turn_bars and all(
+            0 <= bar < len(self.cells) for bar in self.turn_bars), "turn bars must be ordered, unique figure-plan bars"
         n: int = len(self.roles)
         assert n and len(self.cells) == n and len(self.shifts) == n and len(self.lower_cells) == n, (
             f"a figure plan needs one role, cell, shift and left-hand cell per bar; got {n} roles, "

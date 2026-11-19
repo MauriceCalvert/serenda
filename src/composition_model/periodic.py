@@ -63,6 +63,8 @@ from planner.binary_phrases import MIN_PHRASE_BARS, PhrasePlan, plan_phrases
 from planner.phrase_line import draw_arpeggios, span_variants
 from planner.phrase_head_owners import draw_heads
 from composition_model.periodic_heads import headed_arches, kopfmotiv, owner_heads
+from common.domain_metric_grouping import MetricGrouping
+from common.domain_presence import PresenceRest
 from planner.phrase_figures import restated_figures
 from planner.phrase_material import restated_progressions
 from planner.binary_phrases_load import load_binary_phrases
@@ -450,6 +452,8 @@ class PeriodicModel(CompositionModel):
         # dance draws neither and is byte-identical. The figure plan is the genre's measured table for its metre,
         # in the slice it plans from (`plan_models:`), drawn on its own stream.
         figure_plan: FigurePlan | None = None
+        presence_rests: tuple[PresenceRest, ...] = ()
+        metric_groupings: tuple[MetricGrouping, ...] = ()
         arches: dict[int, GaitVariant] = {}
         if _sings_head(brief=brief):
             assert pair is not None, "a head-singing surface draws its subject in generate_pair (D020)"
@@ -487,9 +491,12 @@ class PeriodicModel(CompositionModel):
                 for p, o in zip(phrase_plan.phrases, owners)))
             # The phrase plan's MATERIAL (P2): each return restates its source's figures and grips, bar for bar; then
             # the two-tune topics over the spans the returns leave free (scarlatti_two_tunes.md S5.1).
-            figure_plan = restated_figures(plan=figure_plan, phrases=phrase_plan, figurations=figurations,
+            melody, bass = gait_parts(scoring=scoring)
+            figure_plan, presence_rests, metric_groupings = restated_figures(plan=figure_plan, phrases=phrase_plan, figurations=figurations,
                                            slice_name=brief.plan_models, metre=brief.metre,
-                                           deployment=brief.surface.deployment, seed=brief.seed, tracer=tracer)
+                                           deployment=brief.surface.deployment, seed=brief.seed,
+                                           lead_part=melody.part, bass_part=bass.part,
+                                           metric_feint=brief.metric_feint, ornamentation=brief.ornamentation, tracer=tracer)
             tracer.trace_decision("L1 Phrase material: " + " ".join(
                 f"{p.first}-{p.last}<-{phrase_plan.phrases[p.source].first}" for p in phrase_plan.phrases
                 if p.source is not None))
@@ -537,6 +544,8 @@ class PeriodicModel(CompositionModel):
             episodes=[],
             figurations=figurations,
             harmonic_grid=harmonic_grid,
+            presence_rests=presence_rests,
+            metric_groupings=metric_groupings,
         )
 
     # --- Seam 3b: render -----------------------------------------------------
@@ -577,6 +586,7 @@ class PeriodicModel(CompositionModel):
                 surface_notes: list[Note] = render_surface(
                     recipe=brief.surface, spec=fg, scoring=scoring, bar_length=bar_length,
                     metre=brief.metre, harmonic_grid=plan.harmonic_grid, tracer=tracer, placed=notes,
+                    presence_rests=plan.presence_rests,
                     departure=_departure(fg=fg, plan=plan, brief=brief, scoring=scoring, bar_length=bar_length,
                                          lead_part=melody.part),
                 )

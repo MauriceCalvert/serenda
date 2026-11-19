@@ -66,13 +66,19 @@ class CheckTrillTellRealisation:
 
 
 class CheckOrnamentThroughTheWriters:
-    def _emit(self, tmp_path):
+    def _emit(self, tmp_path, *, sign=ORNAMENT_TRILL, written=None):
         notes = [
             a_note(pitch=71, onset=_f(0), duration=_f(1, 2), voice=0, degree=7),
             a_note(pitch=72, onset=_f(1, 2), duration=_f(1, 2), voice=0, degree=1),
         ]
         import dataclasses
-        notes[0] = dataclasses.replace(notes[0], ornament=ORNAMENT_TRILL)
+        if written:
+            notes[:1] = [
+                a_note(pitch=pitch, onset=i * written, duration=written, voice=0, degree=degree)
+                for i, (pitch, degree) in enumerate(((71, 7), (72, 1), (71, 7), (69, 6)))
+            ]
+        else:
+            notes[0] = dataclasses.replace(notes[0], ornament=sign)
         scoring = formed(a_scoring(), formation="keyboard_2")
         stream, header = build_score_source(
             notes=notes, grid=a_grid(slots=(a_slot(start=_f(0), end=_f(64)),)),
@@ -87,15 +93,16 @@ class CheckOrnamentThroughTheWriters:
         trilled = [n for n in stream if n.ornament is not None]
         assert len(trilled) == 1 and trilled[0].onset == _f(0)
 
-    def check_musicxml_emits_trill_mark(self, tmp_path) -> None:
+    @pytest.mark.parametrize(("sign", "glyph"), [("trill", "trill-mark"), ("turn", "turn"), ("mordent", "mordent")])
+    def check_musicxml_emits_the_planned_glyph(self, tmp_path, sign, glyph) -> None:
         from output.musicxml_writer import write_musicxml
         from xml.etree.ElementTree import fromstring
-        stream, header, config, layout, tmp = self._emit(tmp_path)
+        stream, header, config, layout, tmp = self._emit(tmp_path, sign=sign)
         path = tmp / "orn.musicxml"
         write_musicxml(notes=stream, tags=layout.tags, header=header, config=config, path=path, homes=layout.homes)
         text = path.read_text(encoding="utf-8")
         root = fromstring(text[text.index("<score-partwise"):])
-        assert len(root.findall(".//ornaments/trill-mark")) == 1
+        assert len(root.findall(f".//ornaments/{glyph}")) == 1
 
     def check_lilypond_emits_trill_post_event(self, tmp_path) -> None:
         from output.lilypond_writer import write_lilypond
@@ -105,6 +112,22 @@ class CheckOrnamentThroughTheWriters:
         text = path.read_text(encoding="utf-8")
         assert text.count("\\trill") == 1
         assert "b'2\\trill" in text
+
+    @pytest.mark.parametrize(("duration", "glyph"), [(_f(1, 32), "32nd"), (_f(1, 64), "64th")])
+    def check_written_out_ornament_remains_unsigned_score_notes(self, tmp_path, duration, glyph) -> None:
+        from output.lilypond_writer import write_lilypond
+        from output.musicxml_writer import write_musicxml
+
+        stream, header, config, layout, tmp = self._emit(tmp_path, written=duration)
+        opening = [n for n in stream if not n.is_rest and n.onset < 4 * duration]
+        assert [n.duration for n in opening] == [duration] * 4
+        assert all(n.ornament is None for n in opening)
+        kwargs = dict(notes=stream, tags=layout.tags, header=header, config=config, homes=layout.homes)
+        xml, ly = tmp / "orn.musicxml", tmp / "orn.ly"
+        write_musicxml(**kwargs, path=xml)
+        write_lilypond(**kwargs, path=ly)
+        assert xml.read_text(encoding="utf-8").count(f"<type>{glyph}</type>") == 4
+        assert f"b'{duration.denominator}" in ly.read_text(encoding="utf-8")
 
     def check_rest_never_carries_a_sign(self) -> None:
         with pytest.raises(AssertionError, match="sentinel"):

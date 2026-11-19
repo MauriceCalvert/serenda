@@ -289,6 +289,7 @@ def _finalize_plan(
         line=spans.line,
         owner_schedule=spans.owner_schedule,
         presence_rests=spans.presence_rests,
+        metric_groupings=spans.metric_groupings,
         rotation_owners=spans.rotation_owners,
         march_follows_plan=spans.march_follows_plan, episode_idiom=spans.episode_idiom,
         breath_plan=spans.breath_plan,

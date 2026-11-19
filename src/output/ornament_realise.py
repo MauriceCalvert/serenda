@@ -14,6 +14,7 @@ consume this expansion.
 from fractions import Fraction
 
 from common.constants import ORNAMENT_HEADROOM_ST, ORNAMENT_TRILL
+from common.constants_cadence import ORNAMENT_MORDENT, ORNAMENT_TURN
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
@@ -56,6 +57,64 @@ def _trill(note: Note, grid: HarmonicGrid) -> list[Note]:
     return out
 
 
+def _lower_auxiliary(note: Note, slot: HarmonicSlot) -> tuple[int, int]:
+    degree = (note.degree - 2) % 7 + 1
+    pc = natural_scale_pcs(key=slot.local_key)[degree - 1]
+    if pc in slot.raised_natural_pcs:
+        pc = (pc + 1) % 12
+    step = (note.pitch - pc) % 12
+    assert 1 <= step <= ORNAMENT_HEADROOM_ST, "the ornament's lower auxiliary must be a semitone or tone away"
+    return note.pitch - step, degree
+
+
+def turn_neighbours(note: Note, slot: HarmonicSlot) -> tuple[int, int] | None:
+    """Turn pitches under the slot's spelling, or no legal diatonic pair."""
+    scale = natural_scale_pcs(key=slot.local_key)
+    indices = (note.degree % 7, (note.degree - 2) % 7)
+    natural_upper, natural_lower = (scale[i] for i in indices)
+    upper = (natural_upper + int(natural_upper in slot.raised_natural_pcs) - note.pitch) % 12
+    lower = (note.pitch - natural_lower - int(natural_lower in slot.raised_natural_pcs)) % 12
+    if 1 <= upper <= ORNAMENT_HEADROOM_ST and 1 <= lower <= ORNAMENT_HEADROOM_ST:
+        return note.pitch + upper, note.pitch - lower
+    return None
+
+
+def realise_turn(note: Note, grid: HarmonicGrid) -> list[Note]:
+    """Sound a turn in four equal attacks inside the host note's time."""
+    slot = slot_at(grid=grid, onset=note.onset)
+    assert note.onset + note.duration <= slot.end, "the turn must fit one harmonic slot"
+    neighbours = turn_neighbours(note, slot)
+    assert neighbours is not None, "a turn needs two stepwise auxiliaries in the slot"
+    upper, lower = neighbours
+    lower_degree = (note.degree - 2) % 7 + 1
+    unit = note.duration / 4
+    return [Note(pitch=pitch, onset=note.onset + index * unit, duration=unit,
+                 voice=note.voice, degree=degree, local_key=slot.local_key)
+            for index, (pitch, degree) in enumerate((
+                (upper, note.degree % 7 + 1), (note.pitch, note.degree),  # lawcheck: L028 one-based scale degree wraps after degree seven
+                (lower, lower_degree), (note.pitch, note.degree),
+            ))]
+
+
+def _mordent(note: Note, grid: HarmonicGrid) -> list[Note]:
+    """Sound main-lower-main, giving the last attack half the host note's time."""
+    slot = slot_at(grid=grid, onset=note.onset)
+    assert note.onset + note.duration <= slot.end, "the mordent must fit one harmonic slot"
+    lower, degree = _lower_auxiliary(note, slot)
+    unit = note.duration / 4
+    return [
+        Note(pitch=pitch, onset=note.onset + index * unit, duration=duration,
+             voice=note.voice, degree=d, local_key=slot.local_key)
+        for index, (pitch, d, duration) in enumerate((
+            (note.pitch, note.degree, unit), (lower, degree, unit),
+            (note.pitch, note.degree, 2 * unit),
+        ))
+    ]
+
+
+_SIGN_RENDERERS = {ORNAMENT_TRILL: _trill, ORNAMENT_TURN: realise_turn, ORNAMENT_MORDENT: _mordent}
+
+
 def realise_ornaments(*, notes: list[Note], grid: HarmonicGrid) -> list[Note]:
     """The sounding surface for the .mid renders: signs expanded, everything
     else passed through untouched (the .note engraving never sees this).
@@ -70,12 +129,12 @@ def realise_ornaments(*, notes: list[Note], grid: HarmonicGrid) -> list[Note]:
         if n.ornament is None:
             out.append(n)
             continue
-        assert n.ornament == ORNAMENT_TRILL, (
+        assert n.ornament in _SIGN_RENDERERS, (
             f"no .mid realisation for ornament {n.ornament!r} yet"
         )
         assert (n.voice, n.onset.ticks) not in gripped, (
             f"the {n.ornament} at onset {n.onset} (voice {n.voice}, pitch {n.pitch}) strikes a grip: an ornamented "
             f"note carries no grip tone (G3d S7.5) -- the grip channel must never grip an ornamented line note"
         )
-        out.extend(_trill(n, grid))
+        out.extend(_SIGN_RENDERERS[n.ornament](n, grid))
     return out

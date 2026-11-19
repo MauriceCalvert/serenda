@@ -9,10 +9,12 @@ G3d (design S7.4) the replay humanises each voice's LINE only and performs its c
 members as their line notes (`_line_split`, `humanisation.grip_perform`).
 """
 import dataclasses
+from dataclasses import replace
 from fractions import Fraction
 
 from checker.piece_checker import PieceSpan
 from common.domain import FormalPlan, Note
+from common.domain_metric_grouping import MetricGrouping
 from common.domain_formation import Formation
 from driver_scoring import HumaniseSpec
 from humanisation import HumanisationProfile, load_profile
@@ -178,6 +180,12 @@ def build_humanise_sidecar(
         ],
         # A grip tone (`Note.grip`, G3d) is persisted as "grip": true; the key is absent on every other note, so
         # a chordless or legacy sidecar is unchanged and reads as unmarked.
+        **({"metric_groupings": [
+            {"start": _frac(g.start), "end": _frac(g.end),
+             "group_starts": [_frac(at) for at in g.group_starts], "parts": list(g.parts),
+             "detached_gate": _frac(g.detached_gate)}
+            for g in plan.metric_groupings
+        ]} if plan.metric_groupings else {}),
         "notes": [
             {"pitch": n.pitch, "onset": _frac(n.onset),
              "duration": _frac(n.duration), "voice": n.voice, **({"grip": True} if n.grip else {})}
@@ -196,6 +204,23 @@ def programs_from_sidecar(sidecar: dict) -> dict[int, int]:
         "this humanise sidecar carries no `programs` map (it predates the field); a re-render takes "
         "no default program -- re-compose the piece")
     return {int(v): int(p) for v, p in raw.items()}
+
+
+def _apply_metric_groupings(notes: list[_SidecarNote], groupings: list[dict]) -> list[_SidecarNote]:
+    """Articulate performance notes from their composed attack positions, before timing shifts."""
+    for row in groupings:
+        grouping = MetricGrouping(
+            start=_unfrac(row["start"]), end=_unfrac(row["end"]),
+            group_starts=tuple(_unfrac(at) for at in row["group_starts"]), parts=tuple(row["parts"]),
+            detached_gate=_unfrac(row["detached_gate"]),
+        )
+        notes = [
+            replace(n, duration=n.duration * grouping.detached_gate)
+            if n.voice in grouping.parts and grouping.start <= n.onset < grouping.end
+            and n.onset not in grouping.group_starts else n
+            for n in notes
+        ]
+    return notes
 
 
 def humanise_events_and_articulation_from_sidecar(
@@ -237,7 +262,7 @@ def humanise_events_and_articulation_from_sidecar(
         for d in sidecar["notes"]
     ]
     # The LINES are humanised; each chord member then performs as its line note (G3d design S7.4).
-    lines, members = _line_split(notes)
+    lines, members = _line_split(_apply_metric_groupings(notes, sidecar.get("metric_groupings", [])))
     base_velocity: dict[int, int] = {
         int(k): int(v) for k, v in sidecar["base_velocity"].items()
     }

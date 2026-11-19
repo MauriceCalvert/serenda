@@ -60,11 +60,12 @@ def _notations(el: Element, note: NotatedNote, tag: LayoutTag) -> None:
     if note.tie_start:
         SubElement(notations, "tied", {"type": "start", "placement": placement})
     if note.ornament is not None:
-        assert note.ornament == "trill", (
+        glyph = {"trill": "trill-mark", "turn": "turn", "mordent": "mordent"}.get(note.ornament)
+        assert glyph is not None, (
             f"no MusicXML mapping for ornament {note.ornament!r} yet"
         )
         ornaments: Element = SubElement(notations, "ornaments")
-        SubElement(ornaments, "trill-mark")
+        SubElement(ornaments, glyph)
 
 
 def _lyrics(el: Element, note: NotatedNote, degree_lyric: bool) -> None:
