@@ -118,3 +118,11 @@ Each score had zero checker errors and passed the score review. All three render
 | C-major Trio Sonata, seed 2 | Two flutes and cello | -8.3 dBTP |
 
 The audition uses deterministic sample playback and the repaired delivery path. The short-gate data are isolated calibration measurements; the audition pieces do not carry experimental per-key gains.
+
+## Violin and cello audition follow-up
+
+The listener reported that the violin was drowned out in the A-minor Duetto, seed 12242. The dry stems share the production mix settings and were measured before programme normalization. The violin measures -32.6 LUFS and the cello -37.4 LUFS. The violin is ahead in all 22 bars that met the original nominal-lead screen. The cello is behind in 18 of the 19 screened bars where it leads. The nominal foreground ride therefore has a measured failure in the cello direction in this piece, while bar-integrated levels miss the reported violin problem.
+
+Measure the first 50 ms or 125 ms after each violin note-on when violin CC7 is at least 122 and a cello note overlaps the window. Compare K-weighted energy between the stems. Of the 231 overlapping onsets, the violin is below the cello in 93 dry 50 ms windows and 100 room-enabled windows. The largest deficits are 11.1 dB dry and 14.2 dB with room, both at bar 16 on E5. At 125 ms the counts drop to 36 dry and 49 with room. The violin's median MIDI gate is 155 ms, compared with 242 ms for cello. Adding the room changes cello stem loudness by +1.2 LU and leaves the violin stem at -32.6 LUFS to one decimal place.
+
+This establishes an attack-level imbalance before the room and an additional room contribution in this example. The same MIDI was rendered dry at the same programme target for a controlled audition. A blanket violin gain would also raise the violin during cello leads, where the cello already regularly measures below the violin. The corrective target is enough attack contrast to follow the current lead, in both directions. Window energy screens level and leaves spectral masking and auditory grouping to the audition. [elhilali-2009-temporal-coherence](../Tier6_Reference/bibliography.md#elhilali-2009-temporal-coherence).
