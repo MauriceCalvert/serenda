@@ -10,7 +10,7 @@ Almeida, André, Renee Chow, John Smith, and Joe Wolfe. 2009. “The Kinetics an
 
 ## bach-1753-versuch-turn
 
-Bach, Carl Philipp Emanuel. 1753. *Versuch über die wahre Art das Clavier zu spielen*, Part I, chapter 2, section 4. Translated by Tobias Plebuch, edited by Mark W. Knoll. [Digital edition, §30](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-4/I-2-4-p30.html).
+Bach, Carl Philipp Emanuel. 1753. *Versuch über die wahre Art das Clavier zu spielen*, Part I, chapter 2. Translated by Tobias Plebuch, edited by Mark W. Knoll. [Digital edition, turn §30](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-4/I-2-4-p30.html) · [Mordent §1](https://versuch.cpebach.org/v-html/part-I/chapter-2/section-5/I-2-5-p1.html).
 
 ## castellengo-1999-flute-like-transients
 
