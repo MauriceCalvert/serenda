@@ -78,6 +78,7 @@ def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, Cons
         levels=balance.levels,
         ducks=balance.ducks,
         duck_depths=balance.duck_depths,
+        held_duck_depths=tuple(v.held_duck_db for v in consort.voices),
         balance=consort.balance,
         reverb_room=consort.reverb_room,
     )

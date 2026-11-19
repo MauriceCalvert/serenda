@@ -101,7 +101,7 @@ def check_level_db_defaults_to_unity() -> None:
     assert all(v.level_db is None for v in ens.voices), (
         "an unset level_db is recorded as unauthored, so a rule owning the seat can tell"
     )
-    _binding, mix = load_consort("violin_cello", voice_count=2)
+    _binding, mix = load_consort("recorder_alto_bassoon", voice_count=2)
     assert mix.levels == (0.0, 0.0), "an unauthored seat outside every rule renders at unity (0 dB)"
 
 

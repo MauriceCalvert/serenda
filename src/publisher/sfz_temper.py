@@ -64,7 +64,8 @@ def _region_copies(inherited: dict[str, str], region: SfzBlock,
     return lines
 
 
-def temper_patch(text: str, offsets_cents: Sequence[float], generated_note: str) -> str:
+def temper_patch(text: str, offsets_cents: Sequence[float], generated_note: str,
+                 *, removed_opcodes: Sequence[str] = ()) -> str:
     """*text* with every region tuned key by key to *offsets_cents* (index 0 = C), headed by the
     ``//`` comment lines of *generated_note*."""
     assert len(offsets_cents) == _PITCH_CLASSES, (
@@ -78,7 +79,7 @@ def temper_patch(text: str, offsets_cents: Sequence[float], generated_note: str)
     scopes: dict[str, dict[str, str]] = {name: {} for name in SFZ_SCOPES}
     out: list[str] = [f"// {line}" for line in generated_note.split("\n")]
     regions: int = 0
-    for block in deterministic_blocks(sfz_scope_blocks(stripped)):
+    for block in deterministic_blocks(sfz_scope_blocks(stripped), removed_opcodes=removed_opcodes):
         if block.header in SFZ_SCOPES:
             for inner in SFZ_SCOPES[SFZ_SCOPES.index(block.header):]:
                 scopes[inner] = {}

@@ -1,0 +1,3 @@
+# Source patch basenames and controller-delay opcodes removed from their generated copies.
+# In the VPO solo violin, CC1 drives dynamics. Its sustain delay obscured short attacks.
+1st-violin-SOLO-PERF-KS-C2.sfz: [delay_cc1]

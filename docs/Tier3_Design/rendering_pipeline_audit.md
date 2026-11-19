@@ -131,4 +131,24 @@ This establishes an attack-level imbalance before the room and an additional roo
 
 The operator accepted the dry A-minor Duetto at -23 LUFS with the violin SFZ's controller-dependent delay removed and up to 2 dB of extra attenuation on held cello accompaniment. The additional attenuation followed the existing lead ride and ramped into the held part of the cello note. Cello lead phrases kept their original gain. Both MIDI files were unchanged. The accepted scratch audition is `duetto_Am_12242-dry-held-cello-down-2dB.flac`.
 
-The controlled release test supports applying the correction to held accompaniment. After removing the violin delay, the cello still exceeded the violin in 43 of 101 first-50-ms windows over held cello notes. Shortening cello release from 400 ms to 30 ms changed none of those 43, though it cleared eight remaining deficits around cello reattacks. This acceptance applies to this consort and the auditioned treatment. Production still needs the patch and balance changes implemented and verified.
+The controlled release test supports applying the correction to held accompaniment. After removing the violin delay, the cello still exceeded the violin in 43 of 101 first-50-ms windows over held cello notes. Shortening cello release from 400 ms to 30 ms changed none of those 43, though it cleared eight remaining deficits around cello reattacks. This acceptance applies to this consort and the auditioned treatment. Production applies the violin correction in the generated SFZ and the held-note attenuation in the post-sampler track envelope.
+
+### Production control and correction to the stem diagnosis
+
+The REAPER violin template carried +12 dB on its project master. The cello template used unity. Rendering isolated voices selected each voice's template and inherited its master, whereas the full duet selected one master for both. The earlier violin/cello stem comparisons therefore contained a 12 dB violin advantage. Their reported relative levels and foreground counts describe that diagnostic setup. Correcting the old dry stems for the measured 12 dB offset gives -44.6 dB for violin and -37.4 dB for cello on the BS.1770 programme meter. The cello is louder in all 22 screened violin-lead bars, by up to 11.9 dB. The original audit should have checked the master gain before comparing stems. The earlier loudness grids also need a common-master check for cross-group absolute comparison. A fixed template gain does not change the spread within a patch rendered through that template.
+
+The renderer now sets a unity master for every generated project. The accepted duet's 12 dB relative static balance is explicit in the consort, using a -12 dB cello seat and a unity violin seat. The extra held-note duck remains up to 2 dB on top of the role ride. The dry production result reproduced the accepted audition with a waveform residual 73.9 dB below the reference. Dry and room-enabled production renders both measured -23.0 dB on the BS.1770 programme meter. All four consorts using the changed violin patch passed tuning recertification.
+
+### Matched patches at unity master
+
+Both patches played the same 20 pitches, MIDI velocity 74, and matched CC1 values in the same dry 0 dB master project, with no consort seats or role rides. The violin used the corrected delay setting. The table reports median paired cello-minus-violin gate-window loudness in dB using K-weighted stereo energy.
+
+| CC1 | 125 ms | 550 ms |
+| ---: | ---: | ---: |
+| 60 | +2.27 dB | +8.62 dB |
+| 74 | +1.34 dB | +7.70 dB |
+| 96 | -0.30 dB | +2.45 dB |
+
+At CC1 60, increasing the gate from 125 to 550 ms raised the cello's median paired level by 9.13 dB and the violin's by 2.31 dB. At CC1 74 the increases were 8.94 and 2.31 dB. The cello's sustained build-up and the two different controller responses explain why a single level offset cannot match the patches across dynamics and note lengths. The -12 dB cello seat is specific to the approved duet. It reproduces the listening reference while per-note, per-dynamic calibration remains open.
+
+The saved violin project was the only non-unity master among all 25 tracked REAPER projects. Its fader is now 0 dB. The generator and the launcher both enforce unity, and the four consorts that use the violin template were re-certified after the template edit.

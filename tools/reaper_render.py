@@ -65,6 +65,7 @@ from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reaper_hidden_desktop import run_on_hidden_desktop
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
+from publisher.held_duck import held_duck_points
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.sympathetic_strings import (
     JSFX_NAME, install_jsfx, reaper_effects_dir, resonance_key, resonance_sliders, slider_line)
@@ -279,7 +280,7 @@ def _voice_event_lines(track: "mido.MidiTrack") -> _VoiceMidi:
 
 
 def _volenv_node(level_points: list[tuple[int, int]], ppq: int,
-                 bpm: float) -> Node | None:
+                 bpm: float, held_points: tuple[tuple[float, float], ...] = ()) -> Node | None:
     """A track volume-automation envelope (<VOLENV2>) from the stripped CC7 level
     ride (spec section 5.2): each CC7 value 0..127 maps to a linear gain point
     `(time_s, value/127)`. Exact and visible, and outside the loudness contest (it
@@ -293,7 +294,7 @@ def _volenv_node(level_points: list[tuple[int, int]], ppq: int,
     to scale and the whole ride was inaudible. It was written as <VOLENV> from the start, so no
     REAPER render of any consort has ever carried the duck; measured 2026-09-18 by rendering one
     hand at a time (`--voice`) and reading the per-bar levels, which did not move."""
-    if not level_points:
+    if not level_points and not held_points:
         return None
     sec_per_tick: float = (60.0 / bpm) / ppq  # lawcheck: L028 ticks to seconds through the tempo -- a unit conversion, not musical arithmetic
     pts: list[str] = []
@@ -301,6 +302,8 @@ def _volenv_node(level_points: list[tuple[int, int]], ppq: int,
         time_s: float = tick * sec_per_tick
         gain: float = value / 127.0
         pts.append(f"    PT {time_s:.6f} {gain:.6f} 0")
+    if held_points:
+        pts = [f"    PT {time_s:.6f} {gain:.6f} 0" for time_s, gain in held_points]
     return Node(
         header="  <VOLENV2",
         children=["    ACT 1 -1", "    VIS 1 1 1", "    LANEHEIGHT 0 0",
@@ -380,6 +383,7 @@ class VoiceTrackSpec:
     send: float
     name: str
     level_db: float = 0.0
+    held_points: tuple[tuple[float, float], ...] = ()
 
 
 def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
@@ -399,7 +403,7 @@ def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
                       if not (isinstance(c, str) and c.strip().startswith("NAME"))]
     track.children.insert(0, f'    NAME "{spec.name}"')
     _set_volpan(track, spec.pan, 10.0 ** (spec.level_db / 20.0))
-    volenv: Node | None = _volenv_node(spec.voice.level_points, ppq, bpm)
+    volenv: Node | None = _volenv_node(spec.voice.level_points, ppq, bpm, spec.held_points)
     if volenv is not None:
         track.children.append(volenv)
     track.children.append(_midi_item_node(spec.voice, ppq, length_s, spec.name))
@@ -461,6 +465,12 @@ def _set_render_format(project: Node, bits: int) -> None:
         blocks[0].children = [f"{indent}  {line}"]
         return
     project.children.insert(0, Node(header="  <RENDER_CFG", children=[f"    {line}"], close="  >"))
+
+
+def _set_unity_master(project: Node) -> None:
+    """Use the same master gain in ensemble, isolated, and diagnostic projects."""
+    _strip_leaf_lines(project, "MASTER_VOLUME")
+    project.children.insert(0, "  MASTER_VOLUME 1 0 -1 -1 1")
 
 
 def _set_project_tempo(project: Node, bpm: float) -> None:
@@ -557,6 +567,7 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
             if not (isinstance(c, Node) and c.header.strip().startswith("<TRACK"))
         ]
         project.children.extend(track_nodes)
+        _set_unity_master(project)
         _set_render_file(project=project, out_flac=out_flac)
         _clear_render_pattern(project=project)
         _set_render_format(project=project, bits=render_bits)
@@ -739,6 +750,9 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
     )
     voice_midis: list[_VoiceMidi] = [_voice_event_lines(t) for t in voices]
     indices: list[int] = rendered_indices(len(voice_midis), only_voice)
+    held_depths = consort_mix.held_duck_depths or (0.0,) * len(voices)
+    assert not any(held_depths) or len(voices) == 2, "held accompaniment ducking requires a duet"
+    seconds_per_tick = (60.0 / _tempo_bpm(mid)) / mid.ticks_per_beat  # lawcheck: L028 MIDI tick-to-seconds conversion
     cache: dict[Path, Node] = {}
     specs: list[VoiceTrackSpec] = []
     for i in indices:
@@ -753,7 +767,10 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
                                   consort_mix.mixes[i].high_shelf, host),
             voice=voice_midis[i],
             pan=consort_mix.pans[i], send=consort_mix.sends[i],
-            level_db=consort_mix.levels[i], name=f"Voice {i + 1}"))
+            level_db=consort_mix.levels[i], name=f"Voice {i + 1}",
+            held_points=tuple(held_duck_points(voices[i], own=voice_midis[i].level_points,
+                partner=voice_midis[1-i].level_points, seconds_per_tick=seconds_per_tick,
+                depth_db=held_depths[i])) if held_depths[i] else ()))
     base_path: Path = _resolve_fx(
         host.fx_source_for(consort_mix.mixes[indices[0]].name, consort_name))
     base_nodes: list[Node] = parse_rpp(base_path.read_text(encoding="utf-8"))
@@ -880,6 +897,7 @@ def run_reaper(host: "ReaperHost", rpp_path: Path, out_flac: Path, *, normalize:
         project: Node | None = _find_project(parse_rpp(rpp_path.read_text(encoding="utf-8")))
         assert project is not None, f"{rpp_path} contains no REAPER project"
         _set_render_file(project, staged)
+        _set_unity_master(project)
         with NamedTemporaryFile(mode="w", encoding="utf-8", dir=rpp_path.resolve().parent,
                                 suffix=".rpp", delete_on_close=False) as job:
             job.write("\n".join([*serialize(project), ""]))

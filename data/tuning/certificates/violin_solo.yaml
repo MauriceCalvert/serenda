@@ -14,9 +14,9 @@ key:
     mix: violin
     compass: [55, 96]
     fx_source: src/publisher/fx_sources/violin.rpp
-    fx_source_sha256: 1fcbbe23e2e197bb7f6604d8a6f8bfd9d4875a0570fd2de91f2c6760c1c1863a
+    fx_source_sha256: b1de33176117b6b18f66b3af79ff68372533b4d30287a2ec18a633dae83501d2
     patches:
-    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/1st-violin-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: 7674d75881d4c1b666abab943e80ec33e2476c43b9d037b8a833ad5b861116b0}
+    - {file: 'P:/Virtual-Playing-Orchestra3/Strings/1st-violin-SOLO-PERF-KS-C2 (werck3 on C).sfz', sha256: bcc58674590489126cde46d00713d377b7382c5afd80f73c795ab937356d5423}
   - index: 1
     mix: cello
     compass: [36, 74]
@@ -31,12 +31,12 @@ key:
 probe: {passes: 40}
 voices:
 - index: 0
-  a4_hz: 414.445
+  a4_hz: 414.465
   bands:
-  - {low: 55, slope: 1.00567, slope_se: 0.00025, fit_rms_cents: 0.2305, pairs: 480}
-  - {low: 67, slope: 1.00946, slope_se: 0.00035, fit_rms_cents: 0.1368, pairs: 480}
-  - {low: 79, slope: 1.00084, slope_se: 0.00024, fit_rms_cents: 0.0521, pairs: 480}
-  - {low: 85, slope: 1.00495, slope_se: 0.00028, fit_rms_cents: 0.0463, pairs: 480}
+  - {low: 55, slope: 1.00264, slope_se: 0.00023, fit_rms_cents: 0.2349, pairs: 480}
+  - {low: 67, slope: 1.00921, slope_se: 0.00036, fit_rms_cents: 0.1732, pairs: 480}
+  - {low: 79, slope: 0.99981, slope_se: 0.00019, fit_rms_cents: 0.0586, pairs: 480}
+  - {low: 85, slope: 1.00543, slope_se: 0.00029, fit_rms_cents: 0.0536, pairs: 480}
 - index: 1
   a4_hz: 414.887
   bands:

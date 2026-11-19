@@ -74,6 +74,7 @@ class ConsortVoice:
     actuators: tuple[str, ...] = ()
     placeholder: bool = False
     duck_depth_db: float | None = None
+    held_duck_db: float = 0.0
 
     def __post_init__(self) -> None:
         assert isinstance(self.index, int) and not isinstance(self.index, bool), (
@@ -97,6 +98,7 @@ class ConsortVoice:
             f"consort voice {self.index}: send {self.send} is outside [0, 1]"
         )
         self._check_level_db()
+        assert_duck_depth(self.held_duck_db, f"consort voice {self.index}: held_duck_db")
         if self.duck_depth_db is not None:
             assert_duck_depth(self.duck_depth_db, f"consort voice {self.index}: duck_depth_db")
         assert isinstance(self.placeholder, bool), (
@@ -189,6 +191,7 @@ class ConsortMix:
     duck_depths: tuple[float, ...]
     balance: Balance
     reverb_room: str | None = None
+    held_duck_depths: tuple[float, ...] = ()
 
 
 def _row_actuators(*, rv: dict, name: str, i: int) -> tuple[str, ...]:
@@ -239,7 +242,6 @@ def build_consort(data: dict, name: str) -> Consort:
                 f"consort {name!r}: voice entry {i} authors `{key}`, but every consort's {key} is "
                 f"derived by a global rule ({rule}); delete the key"
             )
-        actuators: tuple[str, ...] = _row_actuators(rv=rv, name=name, i=i)
         voices.append(ConsortVoice(
             index=rv["index"],
             part=str(rv["part"]),
@@ -248,11 +250,11 @@ def build_consort(data: dict, name: str) -> Consort:
             mix=str(rv["mix"]),
             send=float(rv.get("send", 0.0)),
             level_db=None if "level_db" not in rv else float(rv["level_db"]),
-            actuators=actuators,
+            actuators=_row_actuators(rv=rv, name=name, i=i),
             placeholder=rv.get("placeholder", False),
+            held_duck_db=rv.get("held_duck_db", 0.0),
             duck_depth_db=None if "duck_depth_db" not in rv else float(rv["duck_depth_db"]),
         ))
-    voices.sort(key=lambda v: v.index)
     raw_room: Any = data.get("reverb_room")
     assert "formation" in data, (
         f"consort {name!r}: names no `formation:`; add the data/formations/ class its rows play "
@@ -260,7 +262,7 @@ def build_consort(data: dict, name: str) -> Consort:
     return Consort(
         name=name,
         formation=str(data["formation"]),
-        voices=tuple(voices),
+        voices=tuple(sorted(voices, key=lambda voice: voice.index)),
         balance=_build_balance(data.get("balance", {}), name),
         reverb_room=None if raw_room is None else str(raw_room),
     )

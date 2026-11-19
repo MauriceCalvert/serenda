@@ -608,7 +608,9 @@ def check_reaper_success_without_fresh_audio_preserves_previous_output(
 
     def no_output(host: object, job: Path) -> None:
         assert job != project
-        assert str(output) not in job.read_text(encoding="utf-8")
+        text = job.read_text(encoding="utf-8")
+        assert str(output) not in text
+        assert "MASTER_VOLUME 1 0 -1 -1 1" in text
 
     monkeypatch.setattr(rr, "_invoke_reaper", no_output)
     with pytest.raises(AssertionError, match="no fresh FLAC"):
@@ -632,3 +634,44 @@ def check_normalize_clamps_an_inter_sample_peak(tmp_path: Path) -> None:
     peak = np.max(np.abs(resample_poly(output, 4, 1)))
     assert peak == pytest.approx(rr._NORMALIZE_CLIP_CEILING, abs=1e-5)
     assert np.max(np.abs(output)) < rr._NORMALIZE_CLIP_CEILING
+
+
+def check_held_duck_scales_the_body_only_while_the_partner_leads() -> None:
+    import numpy as np
+    from publisher.held_duck import held_duck_points
+
+    track = mido.MidiTrack([
+        mido.Message("note_on", note=60, velocity=74, time=0),
+        mido.Message("note_off", note=60, time=200),
+        mido.Message("note_on", note=62, velocity=74, time=100),
+        mido.Message("note_off", note=62, time=50),
+        mido.Message("note_on", note=65, velocity=74, time=150),
+        mido.Message("note_off", note=65, time=300),
+    ])
+    points = held_duck_points(track, own=[(0, 101), (450, 127)],
+                             partner=[(0, 127), (450, 101)],
+                             seconds_per_tick=0.001, depth_db=2.0)
+    times, gains = zip(*points)
+    current = lambda seconds: np.interp(seconds, times, gains)
+    assert current(0.01) == pytest.approx(np.interp(10, [0, 450], [101, 127]) / 127)
+    assert current(0.1) < np.interp(100, [0, 450], [101, 127]) / 127
+    assert current(0.33) == pytest.approx(np.interp(330, [0, 450], [101, 127]) / 127)
+    assert current(0.6) == pytest.approx(1.0)
+
+
+def check_render_master_is_unity_even_with_a_boosted_template() -> None:
+    mid = _two_voice_mid()
+    prototypes = [rr._first_track_of(rr.parse_rpp(_BASE))] * len(rr._voice_tracks(mid))
+    boosted = _BASE.replace('  RENDER_FILE ""', '  RENDER_FILE ""\n  MASTER_VOLUME 3.98107170553497 0 -1 -1 1')
+    project = _build(mid, _specs(mid, prototypes), base=boosted)
+    assert project.count("MASTER_VOLUME ") == 1
+    assert "MASTER_VOLUME 1 0 -1 -1 1" in project
+
+
+def check_saved_render_sources_have_unity_master_faders() -> None:
+    for path in (rr._ROOT / "src" / "publisher" / "fx_sources").glob("*.rpp"):
+        project = rr._find_project(rr.parse_rpp(path.read_text(encoding="utf-8")))
+        assert project is not None, path
+        master = [line.split()[1] for line in project.children
+                  if isinstance(line, str) and line.lstrip().startswith("MASTER_VOLUME ")]
+        assert len(master) == 1 and float(master[0]) == 1.0, path

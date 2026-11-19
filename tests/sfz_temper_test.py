@@ -122,3 +122,12 @@ def check_fixed_playback_keeps_only_the_first_round_robin_sample() -> None:
 def check_random_region_selection_requires_a_fixed_mapping() -> None:
     with pytest.raises(AssertionError, match="fixed sample mapping"):
         temper_patch("<region> key=60 sample=a.wav hirand=0.5", _OFFSETS, "fixed")
+
+
+def check_patch_playback_policy_removes_delay_without_removing_controller_gain() -> None:
+    source = "<group> delay_cc1=0.05 gain_cc1=34 <region> key=60 sample=a.wav"
+    original = temper_patch(source, _OFFSETS, "original")
+    corrected = temper_patch(source, _OFFSETS, "corrected", removed_opcodes=("delay_cc1",))
+    assert "delay_cc1=0.05" in original
+    assert "delay_cc1" not in corrected
+    assert "gain_cc1=34" in corrected

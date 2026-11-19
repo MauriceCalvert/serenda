@@ -1047,3 +1047,17 @@ Each phase: targeted tests + full suite + the byte-identity guard (engraved-note
 ### Recorder short-note calibration
 
 The alto recorder's short-note probe found a gap between steady-state regulation and initial audibility. The VCSL source patch declares a 300 ms amplitude release, which survives both level regulation and temperament. The existing 0.2–0.95 s window confirms the intended steady-state register rise, but does not measure the build-up within the first 100 ms. Diagnose short-note clarity with a separate attack-window and release comparison, using the same absolute gain across takes. The project-level loudness normaliser operates on the whole render. [Recorder SFZ diagnosis](../../workflow/completed/20261119-113906257279_trace-recorder-quiet-notes-to-the-sfz-attack-and.md) · [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients).
+
+### Held accompaniment
+
+A duet voice can author a positive `held_duck_db` in its consort row. The renderer multiplies the existing CC7-derived post-sampler gain by an attenuation that follows the partner's lead advantage. A note needs an 80 ms MIDI gate to qualify. The first 20 ms are kept at the existing ride, the extra depth ramps in over 40 ms, and it ramps out over 40 ms from note-off. With overlapping gates the strongest eligible attenuation wins. This field affects the rendered gain envelope only.
+
+The violin–cello consort uses a depth of 2 dB on cello. Its violin patch has controller-dependent onset delay disabled through [the patch playback policy](../../data/tuning/patch_playback.yaml). The dynamics controller still controls gain. See the [accepted audition and controlled measurements](../Tier3_Design/rendering_pipeline_audit.md#accepted-violincello-audition) for the basis of both choices.
+
+### Project master and stem audit
+
+The master fader is **0 dB (unity)** in every saved REAPER source and generated project, including the ensemble, isolated voices, and diagnostic probes. Project construction writes `MASTER_VOLUME 1 0 -1 -1 1`, independently of the source template. Consort track seats, role rides, and sends own the relative voice levels. The final programme gain is applied to the rendered file by the loudness normalizer.
+
+Before publishing any comparison of voice loudness, inspect the master gain in the saved sources and in the generated ensemble and stem projects. Confirm common export gain, with individual stem normalization disabled. Record the master, the track seats and automation, the room sends, and any programme gain. Reject a cross-voice comparison if the shared gain reference cannot be established. When a diagnostic combines isolated stems, also check that their sum matches a dry ensemble render at the same track and master gains before relying on the result.
+
+Report loudness differences in dB. For an absolute reading, report dB and state the meter and its reference, such as programme loudness measured with BS.1770 relative to digital full scale. Label sample peaks as dBFS and estimated true peaks as dBTP.

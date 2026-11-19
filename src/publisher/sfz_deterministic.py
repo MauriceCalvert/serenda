@@ -1,14 +1,17 @@
 """Use fixed sample playback in generated instrument patches."""
 
 from collections.abc import Iterator, Sequence
+import re
 
 from publisher.sfz_regions import SfzBlock
 
 _SEQUENCE = frozenset({"seq_position", "seq_length"})
 
 
-def deterministic_blocks(blocks: Sequence[SfzBlock]) -> Iterator[SfzBlock]:
+def deterministic_blocks(blocks: Sequence[SfzBlock], *, removed_opcodes: Sequence[str] = ()) -> Iterator[SfzBlock]:
     """Keep the first sample group of each round robin and suppress random modulation."""
+    assert all(re.fullmatch(r"delay_cc[0-9]+", opcode) for opcode in removed_opcodes), (
+        "Patch playback policy only supports disabling controller-dependent delay")
     suppressed_group: bool = False
     for block in blocks:
         opcodes: dict[str, str] = dict(block.opcodes)
@@ -23,4 +26,4 @@ def deterministic_blocks(blocks: Sequence[SfzBlock]) -> Iterator[SfzBlock]:
             continue
         yield SfzBlock(block.header, tuple(
             (name, value) for name, value in block.opcodes
-            if "random" not in name and name not in _SEQUENCE))
+            if "random" not in name and name not in _SEQUENCE and name not in removed_opcodes))

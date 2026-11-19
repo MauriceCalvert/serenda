@@ -26,7 +26,9 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from common.constants import KEY_PC
+import yaml
+
+from common.constants import KEY_PC, _ROOT
 from publisher.scala import parse_scala
 from publisher.sfz_temper import temper_patch
 
@@ -83,8 +85,14 @@ def tuned_patch_text(source: Path, temperament: Temperament) -> str:
     note: str = (f"GENERATED from \"{source.name}\" by publisher.temperament -- do not edit.\n"
                  f"Every key tuned to {temperament.label}: tune = the sample's own correction "
                  f"plus the key's tempered offset.")
+    policies_path = _ROOT / "data" / "tuning" / "patch_playback.yaml"
+    policies = yaml.safe_load(policies_path.read_text(encoding="utf-8"))
+    assert isinstance(policies, dict), f"{policies_path} must map patch filenames to opcode lists"
+    removed = policies.get(source.name, [])
+    assert isinstance(removed, list) and all(isinstance(opcode, str) for opcode in removed), (
+        f"{policies_path}: {source.name} must name a list of opcode strings")
     return temper_patch(source.read_text(encoding="utf-8", errors="replace"),
-                        temperament.offsets_cents, note)
+                        temperament.offsets_cents, note, removed_opcodes=removed)
 
 
 def write_tuned_patch(source: Path, temperament: Temperament) -> Path:
