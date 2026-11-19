@@ -6,8 +6,7 @@
 # Rendered through their fx_sources (reaper.yaml): VPO violin + the Philharmonia cello (the
 # generated patch every cello plays since 2026-09-28; the VPO cello before),
 # Werckmeister III / A4=415. pan (derived, render_mix.md section 5.3): the violin left -0.5, the cello right +0.5;
-# Send seats the violin forward. The cello level reproduces the approved relative mix
-# with both voices rendered at a common project master gain.
+# Send seats the violin forward. Per-note calibration precedes the shared voice mix.
 # profile: both voices name `violin` (the string family's dedicated profile), written
 # when humanisation was single-profile per piece. Per-voice humanisation is now built
 # (2026-09-15); voice 1 -> `cello` is possible but NOT done here -- it would change this
@@ -15,7 +14,7 @@
 formation: duo_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
 voices:
   - {index: 0, part: line_1, instrument: violin, profile: violin, mix: violin, send: 0.15}
-  - {index: 1, part: line_2, instrument: cello,  profile: violin, mix: cello,  send: 0.22, level_db: -12.0, held_duck_db: 2.0}
+  - {index: 1, part: line_2, instrument: cello,  profile: violin, mix: cello,  send: 0.22, held_duck_db: 2.0}
 
 balance:
   ramp_ms: 120.0

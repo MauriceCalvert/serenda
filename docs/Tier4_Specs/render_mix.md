@@ -1052,7 +1052,7 @@ The alto recorder's short-note probe found a gap between steady-state regulation
 
 A duet voice can author a positive `held_duck_db` in its consort row. The renderer multiplies the existing CC7-derived post-sampler gain by an attenuation that follows the partner's lead advantage. A note needs an 80 ms MIDI gate to qualify. The first 20 ms are kept at the existing ride, the extra depth ramps in over 40 ms, and it ramps out over 40 ms from note-off. With overlapping gates the strongest eligible attenuation wins. This field affects the rendered gain envelope only.
 
-The violin–cello consort uses a depth of 2 dB on cello. Its violin patch has controller-dependent onset delay disabled through [the patch playback policy](../../data/tuning/patch_playback.yaml). The dynamics controller still controls gain. See the [accepted audition and controlled measurements](../Tier3_Design/rendering_pipeline_audit.md#accepted-violincello-audition) for the basis of both choices.
+The violin–cello consort uses a depth of 2 dB on cello. Its violin patch has controller-dependent onset delay disabled through [the patch playback policy](../../data/tuning/patch_playback.yaml). The dynamics controller still controls gain. See the [loudness calibration reference](../Tier3_Design/loudness_calibration.md) for the basis of both choices.
 
 ### Project master and stem audit
 

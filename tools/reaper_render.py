@@ -66,6 +66,7 @@ from publisher.reaper_hidden_desktop import run_on_hidden_desktop
 from publisher.render_dialect import assert_patch_speaks, assert_voice_speaks
 from publisher.reverb_ir import assert_impulse_response_present, render_bus_text
 from publisher.held_duck import held_duck_points
+from publisher.raw_note_lanes import calibrated_lanes
 from publisher.rpp_sforzando import Remap, repoint_text
 from publisher.sympathetic_strings import (
     JSFX_NAME, install_jsfx, reaper_effects_dir, resonance_key, resonance_sliders, slider_line)
@@ -384,6 +385,8 @@ class VoiceTrackSpec:
     name: str
     level_db: float = 0.0
     held_points: tuple[tuple[float, float], ...] = ()
+    sampler: Node | None = None
+    note_lanes: tuple[tuple[_VoiceMidi, float], ...] = ()
 
 
 def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
@@ -406,7 +409,8 @@ def _voice_track_node(spec: VoiceTrackSpec, ppq: int, length_s: float,
     volenv: Node | None = _volenv_node(spec.voice.level_points, ppq, bpm, spec.held_points)
     if volenv is not None:
         track.children.append(volenv)
-    track.children.append(_midi_item_node(spec.voice, ppq, length_s, spec.name))
+    if not spec.note_lanes:
+        track.children.append(_midi_item_node(spec.voice, ppq, length_s, spec.name))
     return track
 
 
@@ -514,6 +518,33 @@ def _reverb_aux_node(reverb_nodes: list[Node], specs: list[VoiceTrackSpec],
     return aux
 
 
+def _add_calibrated_tracks(
+    tracks: list[Node], specs: list[VoiceTrackSpec], *, ppq: int, bpm: float, tail_ms: int,
+) -> None:
+    """Add sampler lanes after the stable voice-bus indices used by the room."""
+    for bus, spec in zip(tuple(tracks), specs, strict=True):
+        for voice, gain in spec.note_lanes:
+            assert spec.sampler is not None
+            index = len(tracks)
+            lane = VoiceTrackSpec(spec.sampler, voice, 0.0, 0.0, f"{spec.name} sampler {index}", gain)
+            seconds = voice.end_ticks / ppq * (60.0 / bpm) + tail_ms / 1000.0  # lawcheck: L028 MIDI tick-to-seconds conversion
+            track = _voice_track_node(lane, ppq, seconds, bpm)
+            _strip_leaf_lines(track, "MAINSEND")
+            track.children.append("    MAINSEND 0 0")
+            bus.children.append(f"    AUXRECV {index} 0 1 0 0 0 0 0 0 -1:U 0 -1 ''")
+            tracks.append(track)
+
+
+def _raw_sampler_lanes(
+    track: mido.MidiTrack, mix, prototype: Node, milliseconds_per_tick: float,
+) -> tuple[tuple[_VoiceMidi, float], ...]:
+    _, slots = repoint_text("\n".join(serialize(prototype)), ())
+    if len(slots) != 1:
+        return ()
+    return tuple((_voice_event_lines(lane), gain) for lane, gain in
+                 calibrated_lanes(track, mix, Path(slots[0].old), milliseconds_per_tick))
+
+
 def _first_track_of(nodes: list[Node]) -> Node:
     track: Node | None = _find_first_track(nodes)
     assert track is not None, "the reverb-bus .rpp has no <TRACK> block"
@@ -547,11 +578,12 @@ def build_project(base_nodes: list[Node], specs: list[VoiceTrackSpec],
             bpm=bpm)
         for spec in specs
     ]
+    _add_calibrated_tracks(track_nodes, specs, ppq=ppq, bpm=bpm, tail_ms=tail_ms)
     if reverb_nodes is not None:
         aux: Node = _reverb_aux_node(reverb_nodes, specs, len(track_nodes))
         track_nodes.append(aux)
         reverb_aux_count: int = sum(
-            1 for t in track_nodes
+            1 for t in [aux]
             if any(isinstance(c, str) and c.strip().startswith("AUXRECV")
                    for c in t.children))
         assert reverb_aux_count == 1, (
@@ -736,7 +768,7 @@ def assert_render_speaks(*, host: "ReaperHost", consort_name: str, consort_mix, 
 
 def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
                     mid: "mido.MidiFile", only_voice: int | None,
-                    temperament: Temperament | None) -> tuple[list[VoiceTrackSpec], list[Node]]:
+                    temperament: Temperament | None, *, calibrate: bool = False) -> tuple[list[VoiceTrackSpec], list[Node]]:
     """Build the per-voice track specs from the consort + reaper.yaml (M4): each
     voice's base track is its mix's fx_sources `.rpp`, loading its patch tuned to
     *temperament* (``_voice_prototype``), its pan/send from the consort. Returns the specs, in
@@ -761,8 +793,12 @@ def _consort_specs(host: "ReaperHost", consort_name: str, consort_mix,
         assert rpp.exists(), (
             f"reaper.yaml fx_sources[{mix_stem!r}] -> {rpp}, but that file does not "
             f"exist at render time; save the instrument's REAPER project there")
+        sampler = _voice_prototype(rpp, temperament, cache)
+        lanes = _raw_sampler_lanes(voices[i], consort_mix.mixes[i], sampler, seconds_per_tick * 1000.0) if calibrate else ()  # lawcheck: L028 seconds-to-milliseconds conversion
+        base = Node(header="  <TRACK", children=[Node("    <FXCHAIN", [], "    >")], close="  >") if lanes else sampler
         specs.append(VoiceTrackSpec(
-            prototype=_with_shelf(_with_resonance(_voice_prototype(rpp, temperament, cache),
+            sampler=sampler, note_lanes=lanes,
+            prototype=_with_shelf(_with_resonance(base,
                                                   voice_resonance(consort_mix.mixes[i], host), host),
                                   consort_mix.mixes[i].high_shelf, host),
             voice=voice_midis[i],
@@ -1004,7 +1040,7 @@ def main() -> None:
     assert_render_speaks(host=host, consort_name=consort_name, consort_mix=consort_mix, mid=mid,
                          only_voice=args.voice, flat_ok=args.allow_flat_dynamics)
     specs, base_nodes = _consort_specs(
-        host, consort_name, consort_mix, mid, args.voice, temperament)
+        host, consort_name, consort_mix, mid, args.voice, temperament, calibrate=True)
     reverb_nodes: list[Node] | None = None
     # Per-consort room SELECTION (finding 0323): the consort's reverb_room names
     # its room; None resolves to the host default reverb_bus (St Margaret's

@@ -675,3 +675,20 @@ def check_saved_render_sources_have_unity_master_faders() -> None:
         master = [line.split()[1] for line in project.children
                   if isinstance(line, str) and line.lstrip().startswith("MASTER_VOLUME ")]
         assert len(master) == 1 and float(master[0]) == 1.0, path
+
+
+def check_independent_calibration_lanes_use_one_common_voice_bus() -> None:
+    mid = _two_voice_mid(with_cc7=True)
+    original = rr._voice_event_lines(rr._voice_tracks(mid)[0])
+    sampler = _prototype(_BASE)
+    lane = rr._VoiceMidi(original.event_lines, original.end_ticks, [])
+    specs = [rr.VoiceTrackSpec(rr.Node("  <TRACK", [], "  >"), original, -0.5, .2, "Voice 1",
+                               sampler=sampler, note_lanes=((lane, -3.0), (lane, 4.0)))]
+    text = _build(mid, specs, reverb=rr.parse_rpp(_REVERB))
+    project = rr._find_project(rr.parse_rpp(text))
+    tracks = rr._child_nodes(project, "TRACK")
+    assert len(tracks) == 4
+    assert text.count("<VOLENV2") == 1
+    assert text.count("MAINSEND 0 0") == 2
+    assert sum("AUXRECV " in leaf for leaf in tracks[0].children if isinstance(leaf, str)) == 2
+    assert sum("AUXRECV 0 " in leaf for leaf in tracks[-1].children if isinstance(leaf, str)) == 1
