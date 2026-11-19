@@ -1,0 +1,3 @@
+## 2026-11-19 (09:47) — Chello audition uses appoggiaturas in 32nds
+
+The operator rejected the four 64th-note attacks of the previous solo turn trial on cello playability. Replaced each host with a written 32nd-note upper appoggiatura and 32nd-note resolution. F-minor seed 1006 confirmed the three sites in bars 11-13 and all six short attacks are 32nds. No checker errors or warnings, 22 targeted tests pass. Bob passed with flaws around repeated arpeggios and the repeated F-E-flat appoggiatura in bars 12-13. The identical appoggiaturas come from identical upper hosts over the descending walker. Delivered revised FLAC and both MIDI versions to D:/downloads/serenda/cello_prelude_Fm_1006_appoggiaturas.

@@ -45,6 +45,14 @@ Both signed and written-out ornaments count toward optional ornamentation. Writt
 
 The opt-in brief field ornamentation now accepts plain, moderate and ornate. The first consumer is the periodic return-turn policy. It takes zero, at most one, or at most three eligible return openings respectively, preferring the latest. Each site requires a returning two-tune topic, an ungripped opening, and no overlapping metric feint. These audition limits are provisional. The option does not affect required cadential ornaments. Two-part block-path imitation uses the same budget for signed turns in developed episodes. It takes at most one turn per episode, on an interior weak-beat chord tone with stable lower support, safe auxiliaries and room to resolve inside the host. Complete subject entries and cadence material are protected. The A-major Duetto at seed 12241 preserves all written pitches, timing and subject entries with the ornate preset, adding three signs in episodes. Exclude Scarborough Fair and Korobeiniki from the project audition set.
 
+The solo passage Form can write a short upper appoggiatura on a weak-beat chord tone above a pin. It divides the host sixteenth into two 32nds, starting on the upper neighbour and resolving to the original pitch. Four 64ths on a single host were refused on cello playability. The planner checks compass and the harmonic slot and avoids metric feints, the pin itself, the lower attacks, and the passage's first and last bars. Plain takes none, moderate takes up to one, and ornate takes up to three in score order, with at most one per bar. These are audition limits.
+
+### Instrument playability
+
+The Form supplies the ornament opportunity and musical constraints. The instrument capability determines which realisations the assigned player can execute. Evaluate the actual attack sequence at the resolved tempo, including the approach and exit. Reuse the instrument's reach, simultaneity and breath constraints. For strings, distinguish a figure that fits one string and hand position from one that needs a crossing or shift. Extend the instrument capability with measured limits for the relevant transitions and articulations as evidence becomes available. Humanisation and sample playback settings describe the render and do not establish physical capability.
+
+The F-minor cello prelude at 59 quarter-note BPM is the first calibration case. The operator rejected the four-attack turn at approximately 64 ms between attacks and accepted the two-attack upper appoggiatura at approximately 127 ms as subtle but audible. This case applies to the auditioned figure and its context. It supplies neither a universal cello attack-rate limit nor a limit for another instrument.
+
 ## 5. Implementation sequence
 
 | Step | Build | Gate |
