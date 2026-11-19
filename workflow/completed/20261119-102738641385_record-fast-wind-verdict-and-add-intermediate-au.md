@@ -1,0 +1,3 @@
+## 2026-11-19 (10:27) — Record fast wind verdict and add intermediate audition
+
+The operator could not hear all three pitches of the 41 ms E-flat5-D5-E-flat5 cadence on either the flute or alto recorder patch. Kept the original pitches, support, fixed CC1 and dry patch settings, and added an intermediate 136 BPM take (55.1 ms between 32nd-note attacks) for both consorts. Delivered the FLACs and MIDI to D:/downloads/serenda/wind_cadential_trill_comparison. This is a test of the sampled setup. The transition and attack measurements behind the design are cited under almeida-2009-flute-fingering-transitions and castellengo-1999-flute-like-transients.
