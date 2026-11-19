@@ -24,7 +24,7 @@ TOP_LEVEL_KEYS: frozenset[str] = frozenset({"name", "label", "gm_program", "actu
 # the natural-brass lock).
 ACTUATOR_KEYS: frozenset[str] = frozenset({
     "name", "range", "max_simultaneous", "reach", "tessitura_low", "tessitura_high",
-    "requires_rest", "breath_unit", "harmonics_fundamental", "appoggiatura_min_attack_ms",
+    "requires_rest", "breath_unit", "harmonics_fundamental", "appoggiatura_min_attack_ms", "turn_min_attack_ms",
 })
 # The reach block, per method: the keys `_validate_reach_method` and `_geometry_from_reach` read.
 REACH_KEYS: dict[str, frozenset[str]] = {
@@ -65,13 +65,13 @@ def validate_gm_program(*, data: dict, source: str) -> None:
 
 
 def validate_ornament_timing(*, act: dict, where: str) -> None:
-    """Validate a declared minimum spacing for the short upper appoggiatura."""
-    if "appoggiatura_min_attack_ms" not in act:
-        return
-    value = act["appoggiatura_min_attack_ms"]
-    assert type(value) is int and value > 0, (
-        f"{where}: appoggiatura_min_attack_ms must be a positive integer in milliseconds, got {value!r}"
-    )
+    """Validate declared ornament attack-spacing floors."""
+    for key in ("appoggiatura_min_attack_ms", "turn_min_attack_ms"):
+        if key in act:
+            value = act[key]
+            assert type(value) is int and value > 0, (
+                f"{where}: {key} must be a positive integer in milliseconds, got {value!r}"
+            )
 
 
 def validate_tessitura(*, act: dict, rng: list[int], where: str) -> None:

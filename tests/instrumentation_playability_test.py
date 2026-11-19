@@ -590,9 +590,10 @@ def check_the_raw_loader_validates_what_it_reads(tmp_path: Path) -> None:
         load_instrument_data(path)
 
 
+@pytest.mark.parametrize("key", ["appoggiatura_min_attack_ms", "turn_min_attack_ms"])
 @pytest.mark.parametrize("value", [0, -1, True, None, "127", 127.5])
-def check_appoggiatura_minimum_rejects_invalid_spacing(value: object) -> None:
+def check_ornament_minimum_rejects_invalid_spacing(key: str, value: object) -> None:
     data = _good_keyboard()
-    data["actuators"][0]["appoggiatura_min_attack_ms"] = value
-    with pytest.raises(AssertionError, match="appoggiatura_min_attack_ms"):
+    data["actuators"][0][key] = value
+    with pytest.raises(AssertionError, match=key):
         validate_instrument_data(data=data, source="toy")

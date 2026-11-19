@@ -4,7 +4,8 @@ from fractions import Fraction
 
 from common.constants_cadence import ORNAMENT_TURN
 from common.domain import HarmonicGrid, Note, Scoring
-from output.ornament_realise import turn_neighbours
+from output.ornament_realise import turn_attack_duration, turn_neighbours
+from playability.ornament_timing import attack_spacing_allowed
 from theory.grid_harmony import slot_at
 from theory.metre import is_strong_beat_onset
 
@@ -34,12 +35,15 @@ def _site(note: Note, *, notes: list[Note], onset: Fraction, end: Fraction, metr
 
 
 def episode_turn(*, notes: list[Note], onset: Fraction, end: Fraction, metre: tuple[int, int],
-                 grid: HarmonicGrid, scoring: Scoring) -> Note | None:
+                 grid: HarmonicGrid, scoring: Scoring, tempo_bpm: int) -> Note | None:
     """Select the first weak-beat chord tone over stable lower support."""
     compass = scoring.voice_compass()
     if scoring.formation is None or len(compass) != 2:
         return None
     top = scoring.formation.first_in_order()
+    if not attack_spacing_allowed(duration=turn_attack_duration(_HOST), tempo_bpm=tempo_bpm,
+                                  minimum_ms=scoring.voice_capability(top).turn_min_attack_ms):
+        return None
     return next((note for note in sorted(notes, key=lambda n: n.onset)
                  if _site(note, notes=notes, onset=onset, end=end, metre=metre,
                           grid=grid, compass=compass[top], voice=top)), None)

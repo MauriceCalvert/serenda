@@ -131,6 +131,7 @@ program for every channel.
   tessitura_low: <int>    # optional planning floor (see §5)
   harmonics_fundamental: <int>  # optional; natural-brass harmonic lock (see §4.4)
   appoggiatura_min_attack_ms: <int>  # optional; calibrated minimum spacing for the short upper appoggiatura
+  turn_min_attack_ms: <int>  # optional; calibrated minimum spacing for alternating-note episode turns
   reach:                  # the reach model (see §4.3)
     <reach>
 ```

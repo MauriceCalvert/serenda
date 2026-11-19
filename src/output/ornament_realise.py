@@ -16,6 +16,7 @@ from fractions import Fraction
 from common.constants import ORNAMENT_HEADROOM_ST, ORNAMENT_TRILL
 from common.constants_cadence import ORNAMENT_MORDENT, ORNAMENT_TURN
 from common.domain import HarmonicGrid, HarmonicSlot, Note
+from common.ticks import Ticks
 from theory.grid_harmony import natural_scale_pcs, slot_at
 
 _TRILL_UNIT: Fraction = Fraction(1, 32)
@@ -79,6 +80,11 @@ def turn_neighbours(note: Note, slot: HarmonicSlot) -> tuple[int, int] | None:
     return None
 
 
+def turn_attack_duration(duration: Fraction | Ticks) -> Fraction:
+    """The interval between attacks of the four-note turn."""
+    return Fraction(duration) / 4
+
+
 def realise_turn(note: Note, grid: HarmonicGrid) -> list[Note]:
     """Sound a turn in four equal attacks inside the host note's time."""
     slot = slot_at(grid=grid, onset=note.onset)
@@ -87,7 +93,7 @@ def realise_turn(note: Note, grid: HarmonicGrid) -> list[Note]:
     assert neighbours is not None, "a turn needs two stepwise auxiliaries in the slot"
     upper, lower = neighbours
     lower_degree = (note.degree - 2) % 7 + 1
-    unit = note.duration / 4
+    unit = turn_attack_duration(note.duration)
     return [Note(pitch=pitch, onset=note.onset + index * unit, duration=unit,
                  voice=note.voice, degree=degree, local_key=slot.local_key)
             for index, (pitch, degree) in enumerate((

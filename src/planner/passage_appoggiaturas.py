@@ -14,12 +14,11 @@ from output.ornament_realise import turn_neighbours
 from theory.grid_harmony import slot_at
 from theory.harmony_scale import parse_key
 from theory.metre import bar_length, is_strong_beat_onset
-from theory.tempo_seconds import seconds_of
+from playability.ornament_timing import attack_spacing_allowed
 from tracer import Tracer
 
 _ATTACK = Fraction(1, 32)
 _HOST = 2 * _ATTACK
-_MS_PER_SECOND = 1000
 
 
 def _eligible(note: Note, *, grid: HarmonicGrid, metre: tuple[int, int],
@@ -45,7 +44,7 @@ def passage_appoggiaturas(*, plan: FramePlan, line: tuple[LineNote, ...], grid: 
     if not limit:
         return line
     minimum_ms = capability.appoggiatura_min_attack_ms
-    if minimum_ms is None or seconds_of(duration=_ATTACK, tempo_bpm=tempo_bpm) < Fraction(minimum_ms, _MS_PER_SECOND):  # lawcheck: L028 convert the calibrated milliseconds to seconds
+    if not attack_spacing_allowed(duration=_ATTACK, tempo_bpm=tempo_bpm, minimum_ms=minimum_ms):
         tracer.trace_decision(f"L1 Optional passage appoggiatura omitted at q={tempo_bpm}: attack spacing is unlicensed")
         return line
     metre = plan.draw.metre

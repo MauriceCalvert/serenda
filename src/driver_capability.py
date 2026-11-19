@@ -160,6 +160,7 @@ def _capability_fields(actuator: dict) -> dict[str, object]:
         "requires_rest": rr,
         "breath_unit": breath_unit,
         "appoggiatura_min_attack_ms": actuator.get("appoggiatura_min_attack_ms"),
+        "turn_min_attack_ms": actuator.get("turn_min_attack_ms"),
         "open_strings": _open_strings(actuator=actuator),
     }
 

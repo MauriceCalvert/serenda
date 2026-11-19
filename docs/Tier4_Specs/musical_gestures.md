@@ -61,6 +61,8 @@ For calibration, distinguish what the player can execute from what the instrumen
 
 [lampis-2024-bowed-string-transients](../Tier6_Reference/bibliography.md#lampis-2024-bowed-string-transients) · [chadefaux-2013-harpsichord-plectrum](../Tier6_Reference/bibliography.md#chadefaux-2013-harpsichord-plectrum) · [fletcher-1976-organ-flue-transients](../Tier6_Reference/bibliography.md#fletcher-1976-organ-flue-transients)
 
+The episode-turn planner requires `turn_min_attack_ms` on the assigned actuator. The harpsichord uses a provisional 40 ms floor for the alternating-note turn, based on the operator's guidance and the Duetto audition at 93 BPM (about 40.3 ms). The organ render was only just audible in its patch and room. Leave its episode turns unlicensed pending calibration for a skilled player. Periodic return turns and required cadential ornaments have separate planning paths.
+
 The F-minor cello prelude at 59 quarter-note BPM is the first calibration case. The operator rejected the four-attack turn at approximately 64 ms between attacks and accepted the two-attack upper appoggiatura at approximately 127 ms as subtle but audible. This case applies to the auditioned figure and its context. It supplies neither a universal cello attack-rate limit nor a limit for another instrument.
 
 ## 5. Implementation sequence
