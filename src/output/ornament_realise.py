@@ -22,14 +22,14 @@ from theory.grid_harmony import natural_scale_pcs, slot_at
 _TRILL_UNIT: Fraction = Fraction(1, 32)
 
 
-def _upper_auxiliary(note: Note, slot: HarmonicSlot) -> int:
-    """MIDI of the diatonic step above the trilled note (slot raises apply)."""
+def upper_auxiliary(note: Note, slot: HarmonicSlot) -> int:
+    """MIDI of the diatonic step above the host note (slot raises apply)."""
     aux_pc: int = natural_scale_pcs(key=slot.local_key)[note.degree % 7]
     if aux_pc in slot.raised_natural_pcs:
         aux_pc = (aux_pc + 1) % 12
     step: int = (aux_pc - note.pitch) % 12
     assert 1 <= step <= ORNAMENT_HEADROOM_ST, (
-        f"trill at onset {note.onset} (voice {note.voice}): upper auxiliary "
+        f"ornament at onset {note.onset} (voice {note.voice}): upper auxiliary "
         f"pc {aux_pc} sits {step} semitones above midi {note.pitch} (max "
         f"{ORNAMENT_HEADROOM_ST}, a whole tone) -- the degree/key frame is inconsistent"
     )
@@ -38,7 +38,7 @@ def _upper_auxiliary(note: Note, slot: HarmonicSlot) -> int:
 
 def _trill(note: Note, grid: HarmonicGrid) -> list[Note]:
     slot: HarmonicSlot = slot_at(grid=grid, onset=note.onset)
-    aux_midi: int = _upper_auxiliary(note, slot)
+    aux_midi: int = upper_auxiliary(note, slot)
     aux_degree: int = note.degree % 7 + 1
     count: Fraction = note.duration / _TRILL_UNIT
     assert count.denominator == 1 and int(count) % 2 == 0, (
@@ -58,7 +58,7 @@ def _trill(note: Note, grid: HarmonicGrid) -> list[Note]:
     return out
 
 
-def _lower_auxiliary(note: Note, slot: HarmonicSlot) -> tuple[int, int]:
+def lower_auxiliary(note: Note, slot: HarmonicSlot) -> tuple[int, int]:
     degree = (note.degree - 2) % 7 + 1
     pc = natural_scale_pcs(key=slot.local_key)[degree - 1]
     if pc in slot.raised_natural_pcs:
@@ -110,8 +110,8 @@ def _mordent(note: Note, grid: HarmonicGrid) -> list[Note]:
     slot = slot_at(grid=grid, onset=note.onset)
     assert note.onset + note.duration <= slot.end, "the mordent must fit one harmonic slot"
     auxiliary, degree = (
-        (_upper_auxiliary(note, slot), note.degree % 7 + 1)
-        if note.ornament == ORNAMENT_UPPER_MORDENT else _lower_auxiliary(note, slot)
+        (upper_auxiliary(note, slot), note.degree % 7 + 1)
+        if note.ornament == ORNAMENT_UPPER_MORDENT else lower_auxiliary(note, slot)
     )
     unit = note.duration / 4
     return [

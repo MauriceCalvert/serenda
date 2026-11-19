@@ -1,0 +1,3 @@
+## 2026-11-19 (18:05) — Implement and audition the final four ornaments
+
+Added the four remaining selected-host score realisations, with no automatic placement. Standard Prelude harpsichord at 80 BPM, bar 5: delayed turn and terminated trill use the first E5 quarter. Slide and acciaccatura use the later E5 eighth. All four passed checker and blind score review. The slide adds a warning for contrary octaves in bar 5. The measured note orders registered in all four dry unity-master production renders. The acciaccatura uses the short measured on-beat crush, with 46.875 ms onset spacing. All 33 targeted tests passed. The four matched bars 3-6 FLAC excerpts are in D:/downloads/serenda/standard-prelude-final-ornaments.
