@@ -1042,3 +1042,7 @@ past the engraving boundary like the rest of the performance layer (design §7).
 
 Each phase: targeted tests + full suite + the byte-identity guard (engraved-note
 + CP-SAT snapshot) before commit.
+
+### Recorder short-note calibration
+
+The alto recorder's short-note probe found a gap between steady-state regulation and initial audibility. The VCSL source patch declares a 300 ms amplitude release, which survives both level regulation and temperament. The existing 0.2–0.95 s window confirms the intended steady-state register rise, but does not measure the build-up within the first 100 ms. Diagnose short-note clarity with a separate attack-window and release comparison, using the same absolute gain across takes. The project-level loudness normaliser operates on the whole render. [Recorder SFZ diagnosis](../../workflow/completed/20261119-113906257279_trace-recorder-quiet-notes-to-the-sfz-attack-and.md) · [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients).
