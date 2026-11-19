@@ -37,3 +37,30 @@ Both projects had unity static gains, pans −0.5/+0.5, room sends 0.15/0.22, an
 4. **Harden delivery checks separately.** The REAPER adapter currently verifies successful exit and existence at the requested FLAC path. That does not prove the file was written by this run if it already existed. Test with a pre-existing output and a renderer that exits without writing, then require a fresh non-empty result before replacing the destination. Keep true-peak measurement separate from the current sample-peak clamp. Neither issue caused the measured recorder onset deficit.
 
 The two production runs and 69 targeted renderer/publisher checks passed. They cover routing and programme normalization. Physical wind ornament limits and generalization to other instruments remain open. The next acceptance case is the plain recorder line, solo and in a real production mix, with all intended notes clear on first listen.
+
+## Source sample history and current coverage
+
+The September and October changes regulated some **SFZ regions** before mixing. They committed the measurements and gains, then generated and selected adjusted patches. They did not use whole-file normalization as a substitute for evening out the underlying notes. The historical survey measured more patches than it adjusted. [September key-evenness survey](../../workflow/completed/20260925-131707882640_key-to-key-evenness-measured-for-every-instrumen.md) · [Regulation records](../../data/tuning/regulation/_readme.md).
+
+| History | Work |
+|---|---|
+| 25 September · `813fedf18` | Renaissance organ regulated to its median. The source samples spanned about 6.4 dB. Afterward the centred patch spanned about 0.3 dB. |
+| 25 September · `b0d9022f5` | English harpsichord Normal and Lute and the Italian harpsichord used for clavichord regulated to their register curves. The original Lute stop had a roughly 7 dB drop at the top. |
+| 29 September · `6077a367f` | Philharmonia cello calibrated per key, bow articulation and dynamic slot. The generated patch records offsets, volume and intonation. Its level measurement uses the first 150 ms. |
+| 3 October · `8c475a6e4` | All five recorder render bindings moved to a common 6 dB rise through −14.5 LUFS at each rank's midpoint. In the recorded quartet case, part spread fell from about 16 to 8 dB. |
+
+Decoded the actual Sforzando slots for every entry in [the active render host](../../reaper.yaml) and confirmed the 23 source patches exist. Nine bindings use the regulated copies above and one uses the generated cello. Thirteen use library patches without these Sérenda regulation/calibration records. Those are piano, harp, violin, viola, the three viols, violone, flute, oboe, bassoon, natural horn and natural trumpet. Some bindings share a patch. The viols do not acquire the Philharmonia calibration by sharing the cello sample family name in descriptions. The tenor and bass viol bindings both load VPO's cello stand-in. [Cello calibration](../../data/tuning/calibration/_readme.md) · [Recorder quartet before/after](../../data/tuning/balance/_readme.md).
+
+### Source-wave check on two unregulated winds
+
+Read the WAVs named by the live flute and bassoon SFZs, including their region start offsets. Grouped by keyswitch and velocity crossfade and measured the 20–100 ms window from each authored offset, RMS across channels at the file's native sample rate. These are unweighted source-wave spreads within each group. They exclude patch gain, envelopes, velocity crossfading, CC1, pan and room. They can explain why the mix needs calibrated inputs, but cannot directly set region trims.
+
+| Live library patch | Within-group attack-window RMS spread |
+|---|---:|
+| VPO flute · sustain samples in Performance | 12.5 dB across 10 samples |
+| VPO flute · staccato samples | 5.9 dB across 10 samples |
+| VPO bassoon · sustain samples in Performance | 4.6 dB across 13 samples |
+| VPO bassoon · forte attack layer | 8.6 dB across 33 samples |
+| VPO bassoon · mezzo-forte attack layer | 10.2 dB across 33 samples |
+
+The historical key probe also logged jumps on flute, oboe, bassoon, violin and piano. The current regulation tool refuses controller-crossfaded and velocity-layered patches because one gain per sample cannot establish the response across a layer boundary. For these bindings, measure rendered key × articulation × dynamic response before changing levels. The cello builder provides a precedent for calibrating by region and dynamic slot. Retain both a short attack window and a steady window where the instrument sustains. For acoustic context on attack formation and hearing, see [castellengo-1999-flute-like-transients](../Tier6_Reference/bibliography.md#castellengo-1999-flute-like-transients), figures 4 and 14.
