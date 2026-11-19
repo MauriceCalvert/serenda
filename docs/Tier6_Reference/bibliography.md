@@ -16,6 +16,10 @@ Castellengo, Michèle. 1999. “Acoustical Analysis of Initial Transients in Flu
 
 Chadefaux, Delphine, Jean-Loïc Le Carrou, Sandie Le Conte, and Michèle Castellengo. 2013. “Analysis of the Harpsichord Plectrum-String Interaction.” *Proceedings of the Stockholm Music Acoustics Conference*, 155–160. [Conference paper](https://www.lam.jussieu.fr/Membres/Castellengo/publications/2013a_Le%20Carrou-SMAC_p.155-160.pdf)
 
+## ebu-2020-r128-loudness
+
+European Broadcasting Union. 2020. *Audio Loudness Normalisation & Permitted Maximum Level*. Recommendation R 128, version 4. [Recommendation](https://tech.ebu.ch/docs/r/r128v4_0.pdf)
+
 ## elhilali-2009-temporal-coherence
 
 Elhilali, Mounya, Ling Ma, Christophe Micheyl, Andrew J. Oxenham, and Shihab A. Shamma. 2009. “Temporal Coherence in the Perceptual Organization and Cortical Representation of Auditory Scenes.” *Neuron* 61, 317–329. [DOI](https://doi.org/10.1016/j.neuron.2008.12.005) · [Open full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC2673083/)
@@ -23,6 +27,10 @@ Elhilali, Mounya, Ling Ma, Christophe Micheyl, Andrew J. Oxenham, and Shihab A. 
 ## fletcher-1976-organ-flue-transients
 
 Fletcher, Neville H. 1976. “Transients in the Speech of Organ Flue Pipes – A Theoretical Study.” *Acustica* 34, 224–233. [Author's copy](https://www.phys.unsw.edu.au/music/people/publications/Fletcher1976c.pdf)
+
+## itu-2023-bs1770-true-peak
+
+International Telecommunication Union. 2023. *Algorithms to Measure Audio Programme Loudness and True-Peak Audio Level*. Recommendation ITU-R BS.1770-5, annex 2. [Recommendation](https://www.itu.int/rec/R-REC-BS.1770-5-202311-I)
 
 ## lampis-2024-bowed-string-transients
 
