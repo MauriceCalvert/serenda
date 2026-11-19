@@ -220,9 +220,11 @@ ORNAMENT_TRILL: str = "trill"
 ORNAMENT_MORDENT: str = "mordent"
 ORNAMENT_UPPER_MORDENT: str = "upper_mordent"
 ORNAMENT_TURN: str = "turn"
+ORNAMENT_INVERTED_TURN: str = "inverted_turn"
 # Provisional optional-ornament budgets used by the listening experiments.
 OPTIONAL_ORNAMENT_LIMITS = {"plain": 0, "moderate": 1, "ornate": 3}
-VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL, ORNAMENT_MORDENT, ORNAMENT_UPPER_MORDENT, ORNAMENT_TURN})
+VALID_ORNAMENTS: frozenset[str] = frozenset({ORNAMENT_TRILL, ORNAMENT_MORDENT, ORNAMENT_UPPER_MORDENT, ORNAMENT_TURN,
+                                              ORNAMENT_INVERTED_TURN})
 # Templates whose figuration already WRITES OUT the cadential trill: signing
 # those would sound the trill twice.
 TRILL_WRITTEN_OUT_TEMPLATES: frozenset[str] = frozenset({"cadenza_trillata"})

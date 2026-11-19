@@ -71,7 +71,8 @@ def note_token(
         token = pitch_token(note.letter, note.alter, note.octave) + glyph_mark(tag) + dur
     if note.ornament is not None or any(m.ornament is not None for m, _t in chord):
         sign = note.ornament or next(m.ornament for m, _t in chord if m.ornament is not None)
-        glyph = {"trill": "trill", "turn": "turn", "mordent": "mordent", "upper_mordent": "prall"}.get(sign)
+        glyph = {"trill": "trill", "turn": "turn", "mordent": "mordent", "upper_mordent": "prall",
+                 "inverted_turn": "reverseturn"}.get(sign)
         assert glyph is not None, (
             f"no LilyPond mapping for ornament {note.ornament!r} yet"
         )

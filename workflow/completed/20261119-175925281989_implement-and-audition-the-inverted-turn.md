@@ -1,0 +1,3 @@
+## 2026-11-19 (17:59) — Implement and audition the inverted turn
+
+Implemented the inverted turn with its own LilyPond and MusicXML signs. It shares the four equal attack durations and harmonic-slot guard of the upper turn, reversing the order of the auxiliaries. The 27 targeted tests passed. In Standard Prelude bar 5 the figure is D5-E5-F5-E5 at 93.75 ms between attacks on harpsichord. Checker zero errors, one inherited warning. Blind review passed and noted the repeated D5 approach as a flaw. Unity-master dry excerpt in D:/downloads/serenda/inverted-turn-bars-03-06.flac. Automatic placement is deferred.

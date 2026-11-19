@@ -1339,7 +1339,7 @@ checked, engraved and played exactly once. A dedicated ornament producer
 may use the score's 1/64 engraving grid. The ordinary subject and episode
 generation lattice remains at 1/16.
 
-A signed trill, turn, lower mordent or upper mordent stays attached to its host note through
+A signed trill, turn, inverted turn, lower mordent or upper mordent stays attached to its host note through
 engraving. MusicXML and LilyPond emit the sign on its attack, including
 when the host is split into tied pieces. The shared MIDI expansion sounds
 it inside the host's time before branching into mechanical and humanised

@@ -61,7 +61,7 @@ def _notations(el: Element, note: NotatedNote, tag: LayoutTag) -> None:
         SubElement(notations, "tied", {"type": "start", "placement": placement})
     if note.ornament is not None:
         glyph = {"trill": "trill-mark", "turn": "turn", "mordent": "mordent",
-                 "upper_mordent": "inverted-mordent"}.get(note.ornament)
+                 "upper_mordent": "inverted-mordent", "inverted_turn": "inverted-turn"}.get(note.ornament)
         assert glyph is not None, (
             f"no MusicXML mapping for ornament {note.ornament!r} yet"
         )

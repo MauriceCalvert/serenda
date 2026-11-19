@@ -14,7 +14,7 @@ consume this expansion.
 from fractions import Fraction
 
 from common.constants import ORNAMENT_HEADROOM_ST, ORNAMENT_TRILL
-from common.constants_cadence import ORNAMENT_MORDENT, ORNAMENT_TURN, ORNAMENT_UPPER_MORDENT
+from common.constants_cadence import ORNAMENT_INVERTED_TURN, ORNAMENT_MORDENT, ORNAMENT_TURN, ORNAMENT_UPPER_MORDENT
 from common.domain import HarmonicGrid, HarmonicSlot, Note
 from common.ticks import Ticks
 from theory.grid_harmony import natural_scale_pcs, slot_at
@@ -93,12 +93,15 @@ def realise_turn(note: Note, grid: HarmonicGrid) -> list[Note]:
     assert neighbours is not None, "a turn needs two stepwise auxiliaries in the slot"
     upper, lower = neighbours
     lower_degree = (note.degree - 2) % 7 + 1
+    first = (upper, note.degree % 7 + 1)
+    second = (lower, lower_degree)
+    if note.ornament == ORNAMENT_INVERTED_TURN:
+        first, second = second, first
     unit = turn_attack_duration(note.duration)
     return [Note(pitch=pitch, onset=note.onset + index * unit, duration=unit,
                  voice=note.voice, degree=degree, local_key=slot.local_key)
             for index, (pitch, degree) in enumerate((
-                (upper, note.degree % 7 + 1), (note.pitch, note.degree),  # lawcheck: L028 one-based scale degree wraps after degree seven
-                (lower, lower_degree), (note.pitch, note.degree),
+                first, (note.pitch, note.degree), second, (note.pitch, note.degree),
             ))]
 
 
@@ -121,7 +124,8 @@ def _mordent(note: Note, grid: HarmonicGrid) -> list[Note]:
     ]
 
 
-_SIGN_RENDERERS = {ORNAMENT_TRILL: _trill, ORNAMENT_TURN: realise_turn, ORNAMENT_MORDENT: _mordent,
+_SIGN_RENDERERS = {ORNAMENT_TRILL: _trill, ORNAMENT_TURN: realise_turn, ORNAMENT_INVERTED_TURN: realise_turn,
+                   ORNAMENT_MORDENT: _mordent,
                    ORNAMENT_UPPER_MORDENT: _mordent}
 
 
