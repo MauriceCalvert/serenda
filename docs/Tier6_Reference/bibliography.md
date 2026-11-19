@@ -4,6 +4,14 @@ Register published sources here once. Give each work a stable, lowercase `author
 
 Cite the key as a link to its entry from any project document. Put the citation near the claim it supports and add a page, section, figure, or table when relevant. Prefer a DOI and include an accessible copy when useful. Give editions separate keys when the edition affects the citation. Link internal measurements and auditions to their project records.
 
+## almeida-2009-flute-fingering-transitions
+
+Almeida, André, Renee Chow, John Smith, and Joe Wolfe. 2009. “The Kinetics and Acoustics of Fingering and Note Transitions on the Flute.” *Journal of the Acoustical Society of America* 126, 1521–1529. [DOI](https://doi.org/10.1121/1.3179674) · [Author's copy](https://www.phys.unsw.edu.au/jw/reprints/AlmeidaetalJASA09.pdf)
+
+## castellengo-1999-flute-like-transients
+
+Castellengo, Michèle. 1999. “Acoustical Analysis of Initial Transients in Flute Like Instruments.” *Acustica united with Acta Acustica* 85, 387–400. [Author's copy](https://www.lam.jussieu.fr/Membres/Castellengo/publications/1999a1-Flute%20transients%20Analysis.pdf)
+
 ## chadefaux-2013-harpsichord-plectrum
 
 Chadefaux, Delphine, Jean-Loïc Le Carrou, Sandie Le Conte, and Michèle Castellengo. 2013. “Analysis of the Harpsichord Plectrum-String Interaction.” *Proceedings of the Stockholm Music Acoustics Conference*, 155–160. [Conference paper](https://www.lam.jussieu.fr/Membres/Castellengo/publications/2013a_Le%20Carrou-SMAC_p.155-160.pdf)

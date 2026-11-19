@@ -16,7 +16,7 @@ from common.domain_metric_grouping import MetricGrouping
 from common.domain_presence import PRESENCE_CAUSE_INTERRUPTION, PresenceRest
 from planner.binary_phrases import PhrasePlan
 from planner.phrase_thinning import thin_return
-from planner.phrase_turns import returning_turns
+from planner.phrase_turns import return_turn_allowed, returning_turns
 from planner.phrase_metric_feint import return_feint, return_site
 from planner.phrase_material import bar_pairs, restate_figures
 from planner.two_tune_load import load_two_tunes
@@ -28,6 +28,7 @@ _TWO_TUNE_DEPLOYMENT: str = "sequence_head"          # the right hand the two-tu
 
 def restated_figures(*, plan: FigurePlan, phrases: PhrasePlan, figurations: Sequence[FigurationSpec],
                      slice_name: str, metre: tuple[int, int], deployment: str, seed: int, lead_part: int, bass_part: int, metric_feint: bool, ornamentation: str,
+                     tempo_bpm: int, turn_min_attack_ms: int | None,
                      tracer: Tracer) -> tuple[FigurePlan, tuple[PresenceRest, ...], tuple[MetricGrouping, ...]]:
     """*plan* with its returns restated and, under the `sequence_head` right hand, its two-tune topics (traced)."""
     pairs: tuple[tuple[int, int], ...] = bar_pairs(phrases)
@@ -49,7 +50,8 @@ def restated_figures(*, plan: FigurePlan, phrases: PhrasePlan, figurations: Sequ
         if (metric_feint or deployment == METRIC_FEINT_HEAD) and metre == (3, 8) else ()
     if deployment == ORNAMENTED_HEAD and metre == (3, 8):
         site = return_site(plan=plan, spans=spans, returns=returns)
-        if site is not None:
+        if site is not None and return_turn_allowed(
+                plan=plan, bar=site, tempo_bpm=tempo_bpm, minimum_ms=turn_min_attack_ms):
             tracer.trace_decision(f"L1 Returning turn: initial attack of bar {site + 1}")
             plan = replace(plan, turn_bars=(site,))
     if deployment == THINNED_HEAD and metre == (3, 8):
@@ -57,7 +59,8 @@ def restated_figures(*, plan: FigurePlan, phrases: PhrasePlan, figurations: Sequ
         plan, rests = thin_return(plan=plan, topic_start=site, spans=spans, part=bass_part, tracer=tracer)
     if ornamentation != "plain":
         plan = returning_turns(plan=plan, spans=spans, returns=returns, groupings=groups,
-                               rate=ornamentation, tracer=tracer)
+                               rate=ornamentation, tempo_bpm=tempo_bpm, minimum_ms=turn_min_attack_ms,
+                               tracer=tracer)
     return plan, rests, groups
 
 

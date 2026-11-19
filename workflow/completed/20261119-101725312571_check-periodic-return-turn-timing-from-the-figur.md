@@ -1,0 +1,3 @@
+## 2026-11-19 (10:17) — Check periodic return turn timing from the figure cell
+
+Periodic return turns now use the same instrument timing capability as episode turns. The planner uses the first duration in the drawn figure cell. The accepted C-minor Essercizio seed 917 at 104 BPM provides the faster harpsichord reference (about 36.1 ms spacing), so the provisional floor is 36 ms. The confirming 104 BPM compose kept turns in bars 48, 56 and 77. The 120 BPM compose omitted them. Each had zero checker errors and four warnings. All 78 targeted tests passed. Documented the measured acoustic quantities behind the cited string, keyboard and wind papers. Required cadential ornaments remain a separate path.

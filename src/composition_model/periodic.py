@@ -496,7 +496,10 @@ class PeriodicModel(CompositionModel):
                                            slice_name=brief.plan_models, metre=brief.metre,
                                            deployment=brief.surface.deployment, seed=brief.seed,
                                            lead_part=melody.part, bass_part=bass.part,
-                                           metric_feint=brief.metric_feint, ornamentation=brief.ornamentation, tracer=tracer)
+                                           metric_feint=brief.metric_feint, ornamentation=brief.ornamentation,
+                                           tempo_bpm=brief.tempo_bpm, tracer=tracer,
+                                           turn_min_attack_ms=scoring.voice_capability(melody.part).turn_min_attack_ms
+                                           if brief.surface.rhythm == "figure_cells" else None)
             tracer.trace_decision("L1 Phrase material: " + " ".join(
                 f"{p.first}-{p.last}<-{phrase_plan.phrases[p.source].first}" for p in phrase_plan.phrases
                 if p.source is not None))

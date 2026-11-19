@@ -31,7 +31,7 @@ actuators:
     tessitura_high: 84
     max_simultaneous: 3
     # Provisional floor for alternating-key turns at the auditioned rate.
-    turn_min_attack_ms: 40
+    turn_min_attack_ms: 36
     reach:
       method: span
       span: 12
@@ -46,7 +46,7 @@ actuators:
     tessitura_low: 41
     max_simultaneous: 3
     # Provisional floor for alternating-key turns at the auditioned rate.
-    turn_min_attack_ms: 40
+    turn_min_attack_ms: 36
     reach:
       method: span
       span: 12
