@@ -55,3 +55,11 @@ The [raw note calibration grid](../../data/tuning/raw_note_loudness.yaml) contai
 A holdout used 20 shared violin and cello pitches at the middle dynamic, rendered at 250 and 350 ms. Linear interpolation in dB between the 150 and 550 ms anchors left the cello about 1.0 dB ahead at both lengths. Individual notes missed the common target by up to 3.1 dB. The grid supports the measured conditions. Production needs further validation for intermediate gates and other articulations.
 
 The render path still needs to apply each calibration gain independently to a sounding note and its release. A voice fader or channel-wide MIDI controller would also alter any other active note on that voice. The accepted overlap auditions sum independently calibrated notes and provide the reference for that production change.
+
+## Independent sampler lanes and intermediate gates
+
+The REAPER overlap probe exercised both directions of the violin–cello pairing. Two 150 ms moving notes with different gains played over a 550 ms held note. The six isolated lanes each reached the -34 dB K-weighted target within 0.006 dB. Their combined render differed from the sum of the separately rendered lanes by 107.8 dB below the mix. Routing each instrument's lanes through a common voice bus gave a sample-for-sample match to the direct mix at unity gain. This establishes that the routing can preserve a held note and the preceding release as another calibrated strike enters.
+
+The supplementary grid records 250 and 350 ms measurements at reference MIDI 74 for all 878 binding/pitch pairs, using the same tuned patch digests and 700 ms measurement window. The two rows under each binding's `extra_gain_db` follow the top-level `extra_conditions` order. Interpolating between 150 and 550 ms instead would have missed the measured targets by up to 3.86 dB at 250 ms and 3.67 dB at 350 ms. The direct measurements reach the target to 0.001 dB in the isolated-note correction.
+
+This probe validates independent gain and unity bus summing on a controlled score. The ordinary renderer still needs automatic lane allocation and the voice-bus effects, room sends, and role ride applied once per instrument. The additional durations have been measured only at the middle dynamic.
