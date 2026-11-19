@@ -8,7 +8,7 @@ import pytest
 
 from common.domain import HarmonicGrid, Note
 from common.testing.dto_builders import a_grid, a_note, a_slot
-from planner.written_ornaments import acciaccatura, ascending_slide, delayed_turn, trill_with_termination
+from planner.written_ornaments import acciaccatura, ascending_slide, delayed_turn, long_appoggiatura, trill_with_termination
 
 
 @pytest.mark.parametrize(("expand", "duration", "pitches", "lengths"), [
@@ -44,3 +44,19 @@ def check_delayed_turn_refuses_attacks_finer_than_the_engraving_grid() -> None:
     host = a_note(pitch=76, onset=F(0), duration=F(1, 16), voice=0, degree=3)
     with pytest.raises(AssertionError, match="four attacks"):
         delayed_turn(host, a_grid(slots=(a_slot(start=F(0), end=F(1, 16)),)))
+
+@pytest.mark.parametrize(("from_below", "duration", "lean", "pitch"), [
+    (False, F(1, 4), F(1, 8), 77),
+    (True, F(1, 4), F(1, 8), 74),
+    (False, F(3, 8), F(1, 4), 77),
+    (True, F(3, 8), F(1, 4), 74),
+])
+def check_long_appoggiatura_uses_direction_and_host_value(
+    from_below: bool, duration: F, lean: F, pitch: int,
+) -> None:
+    host = a_note(pitch=76, onset=F(0), duration=duration, voice=0, degree=3)
+    grid = a_grid(slots=(a_slot(start=F(0), end=duration),))
+    ornament = long_appoggiatura(host, grid, from_below=from_below)
+    assert [(n.pitch, n.onset, n.duration) for n in ornament] == [
+        (pitch, F(0), lean), (76, lean, duration - lean),
+    ]

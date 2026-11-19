@@ -15,6 +15,9 @@ _PITCH_CLASSES: int = 12
 _SLIDE_MIN_STEP: int = 1
 _SLIDE_MAX_STEP: int = 2
 _TERMINATED_MIN_ATTACKS: int = 6
+_DOTTED_VALUE_NUMERATOR: int = 3
+_DOTTED_LEAN: Fraction = Fraction(2, 3)
+_SIMPLE_LEAN: Fraction = Fraction(1, 2)
 
 
 def _slot(host: Note, grid: HarmonicGrid) -> HarmonicSlot:
@@ -72,4 +75,21 @@ def acciaccatura(host: Note, grid: HarmonicGrid) -> list[Note]:
     return [
         replace(main, pitch=upper_auxiliary(host, slot), degree=host.degree % _SCALE_DEGREES + 1, duration=_CRUSH),
         replace(main, onset=host.onset + _CRUSH, duration=host.duration - _CRUSH),
+    ]
+
+def long_appoggiatura(host: Note, grid: HarmonicGrid, *, from_below: bool) -> list[Note]:
+    """Lean on the on-beat auxiliary for half a simple value or two thirds of a dotted value."""
+    slot = _slot(host, grid)
+    duration = Fraction(host.duration)
+    dotted = duration.numerator == _DOTTED_VALUE_NUMERATOR
+    lean = duration * (_DOTTED_LEAN if dotted else _SIMPLE_LEAN)
+    assert (lean / _CRUSH).denominator == 1, "the appoggiatura split must fit the 64th-note engraving grid"
+    pitch, degree = (
+        lower_auxiliary(host, slot)
+        if from_below else (upper_auxiliary(host, slot), host.degree % _SCALE_DEGREES + 1)
+    )
+    main = replace(host, local_key=slot.local_key)
+    return [
+        replace(main, pitch=pitch, degree=degree, duration=lean),
+        replace(main, onset=host.onset + lean, duration=duration - lean),
     ]
