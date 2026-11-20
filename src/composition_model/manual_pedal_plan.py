@@ -1,6 +1,6 @@
 """A compact organ plan distilled from the processes in the BWV 565 corpus study.
 
-The opening states and echoes a falling broken-chord call. The feet enter beneath
+The opening states and echoes the selected library subject's head. The feet enter beneath
 a running figure. Runs then alternate with four-part replies and widen into the close.
 The phase lengths and harmonic route are authored for the pilot.
 """
@@ -11,9 +11,11 @@ from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_CHORDAL
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain import CadenceSpec, FigurationSpec, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
+from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, GestureCell, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
+from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
+from planner.cell_transforms import invert_cell
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from theory.grid_harmony import slot_at
@@ -26,7 +28,6 @@ _PHASES: tuple[tuple[str, tuple[int, ...]], ...] = (
 )
 _QUARTER = Fraction(1, 4)
 _HALF = Fraction(1, 2)
-_THREE_QUARTERS = Fraction(3, 4)
 _EIGHTH = Fraction(1, 8)
 _SIXTEENTH = Fraction(1, 16)
 _ROOT, _THIRD, _FIFTH = range(3)
@@ -43,25 +44,10 @@ def _stack(slot: HarmonicSlot, octave: int) -> tuple[int, ...]:
     return tuple(sorted(root + (pc - slot.root_pc) % cycle for pc in slot.chord_pcs))
 
 
-def _call(*, bar: int, chord: tuple[int, ...]) -> Line:
-    pattern = (_FIFTH, _THIRD, _FIFTH, _THIRD, _ROOT) if bar != 2 else (_FIFTH, _THIRD, _ROOT)
-    attack = (_EIGHTH, _SIXTEENTH, _SIXTEENTH, _EIGHTH, _QUARTER) if bar != 2 else (
-        _EIGHTH, _EIGHTH, _QUARTER)
-    return tuple((bar - 1 + sum(attack[:i], Fraction(0)), length, chord[tone])
-                 for i, (tone, length) in enumerate(zip(pattern, attack, strict=True)))
-
-
-def _run(*, onset: Fraction, chord: tuple[int, ...], reply: bool, rhythm: tuple[Fraction, ...]) -> Line:
-    pattern = (_FIFTH, _THIRD, _ROOT, _THIRD, _FIFTH, _THIRD, _ROOT, _THIRD) if reply else (
-        _ROOT, _THIRD, _FIFTH, _THIRD, _ROOT, _FIFTH, _THIRD, _FIFTH)
-    return tuple((onset + sum(rhythm[:i], Fraction(0)), length, chord[tone])
-                 for i, (tone, length) in enumerate(zip(pattern, rhythm)))
-
-
 # Each entry is a bar in the phrase. The first pedal entry is exposed, the
 # third bar broadens the line, and the first and last chordal replies lead.
 _PEDAL_RUNS = (
-    (_QUARTER, (_EIGHTH,) * 4),
+    (_HALF, (_EIGHTH,) * 4),
     (Fraction(0), (_SIXTEENTH,) * 8),
     (Fraction(0), (_EIGHTH, _EIGHTH, _QUARTER)),
     (Fraction(0), (_SIXTEENTH,) * 4 + (_EIGHTH,) * 4),
@@ -73,40 +59,80 @@ _CHORDAL_RUNS = (
     (_HALF, ()),
 )
 
-def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int) -> ChordalPlan:
+def _opening(
+    *, onset: Fraction, index: int, slot: HarmonicSlot, parts: SectionParts, pair: GeneratedSubjectPair,
+    cell: GestureCell, scoring: Scoring,
+) -> Line:
+    """Statement, octave echo, inversion over V, then a two-attack fragment."""
+    if index == 2:
+        cell = invert_cell(cell=cell)
+    if index == 3:
+        cell = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2])
+    octaves = (3, 4, 2) if index == 1 else (4, 5, 3)
+    degree = pair.subject_degrees[0] + (4 if index == 2 else 0)
+    return head_line(cell=cell, key=slot.local_key, degree=degree, onset=onset, octaves=octaves,
+                     instrument=scoring.assignments[parts.lead], fragment=index == 2)
+
+
+def _accompanied(
+    *, onset: Fraction, index: int, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell,
+    scoring: Scoring, chordal: bool,
+) -> dict[int, Line]:
     alto, tenor = parts.inner
+    bass = _stack(slot, 2)[_ROOT]
+    middle = _stack(slot, 3)
+    upper = _stack(slot, 4)
+    offset, rhythm = (_CHORDAL_RUNS if chordal else _PEDAL_RUNS)[index]
+    exposed = not chordal and index == 0
+    bass_onset = onset + _HALF if exposed else onset
+    lead = ()
+    lower = ()
+    pedal = ((bass_onset, onset + 1 - bass_onset, bass),)
+    if exposed:
+        pedal = head_line(cell=cell, key=slot.local_key, degree=1, onset=onset, octaves=(2, 3, 1),
+                          instrument=scoring.assignments[parts.foundation], fragment=True) + pedal
+    if chordal and index == 0:
+        lower = head_line(cell=cell, key=slot.local_key, degree=1, onset=onset + _HALF, octaves=(3, 4, 2),
+                          instrument=scoring.assignments[tenor], fragment=True)
+    else:
+        lead = contour_run(onset=onset + offset, chord=upper, contour=chordal_contour(cell),
+                    reply=chordal, rhythm=rhythm)
+    reply_first = chordal and offset > 0
+    run_span = offset + sum(rhythm, Fraction(0))
+    held = offset if reply_first else 1 - run_span
+    reply_at = onset if reply_first else onset + run_span
+    fifth_above = chordal and index in (0, 2)
+    if held > 0:
+        top = (_FIFTH if fifth_above else _ROOT) if chordal else _THIRD
+        lead += ((reply_at, held, upper[top]),)
+    voices = {parts.lead: lead, parts.foundation: pedal}
+    if chordal:
+        high, low = (_THIRD, _ROOT) if fifth_above else (_FIFTH, _THIRD)
+        voices.update({alto: ((reply_at, held, middle[high]),), tenor: ((reply_at, held, middle[low]),) + lower})
+    return voices
+
+
+def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
+           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
-    for bar in range(spec.start_bar, spec.start_bar + spec.bars):
-        onset = Fraction(bar - 1)
+    for index in range(spec.bars):
+        onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)
-        bass = _stack(slot, 2)[_ROOT]
-        middle = _stack(slot, 3)
-        upper = _stack(slot, 5 if phase == 0 and bar != 2 and slot.root_pc < 5 else 4)
-        strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=bass, opens_slot=True))
+        strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=_stack(slot, 2)[_ROOT], opens_slot=True))
         if phase == 0:
-            lines[parts.lead].extend(_call(bar=bar, chord=upper))
+            lines[parts.lead].extend(_opening(onset=onset, index=index, slot=slot, parts=parts,
+                                              pair=pair, cell=cell, scoring=scoring))
             continue
-        lines[parts.foundation].append((onset, Fraction(1), bass))
-        offset, rhythm = (_PEDAL_RUNS if phase == 1 else _CHORDAL_RUNS)[bar - spec.start_bar]
-        reply_first = phase == 2 and offset > 0
-        lines[parts.lead].extend(_run(onset=onset + offset, chord=upper, reply=phase == 2, rhythm=rhythm))
-        held = offset if reply_first else 1 - offset - sum(rhythm, Fraction(0))
-        reply_at = onset if reply_first else onset + offset + sum(rhythm, Fraction(0))
-        fifth_above = phase == 2 and (bar == spec.start_bar or len(rhythm) == 4)
-        if held > 0:
-            top = _THIRD if phase == 1 else (_FIFTH if fifth_above else _ROOT)
-            lines[parts.lead].append((reply_at, held, upper[top]))
-        if phase == 2:
-            high, low = (_THIRD, _ROOT) if fifth_above else (_FIFTH, _THIRD)
-            lines[alto].append((reply_at, held, middle[high]))
-            lines[tenor].append((reply_at, held, middle[low]))
+        for part, line in _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
+                                       scoring=scoring, chordal=phase == 2).items():
+            lines[part].extend(line)
     return ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
                        suspensions=(), cost=0, tried=0, fallbacks=())
 
 
 def plan_manual_pedal(
-    *, brief: ResolvedBrief, scoring: Scoring, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
+    *, brief: ResolvedBrief, pair: GeneratedSubjectPair, scoring: Scoring, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
     total_bars: int, tracer: Tracer,
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
     assert brief.metre == (4, 4), f"manual and pedal sections are authored in 4/4, got {brief.metre}"
@@ -122,5 +148,8 @@ def plan_manual_pedal(
         key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,
         metre=brief.metre, figurations=specs, applied_dominants=False,
         authored=frozenset(range(1, bar)), tracer=tracer)
-    return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts, name=name, phase=i))
+    cell = subject_head(pair)
+    tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
+    return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts, name=name, phase=i,
+                                         pair=pair, cell=cell, scoring=scoring))
             for i, (spec, (name, _)) in enumerate(zip(specs, _PHASES, strict=True))], grid

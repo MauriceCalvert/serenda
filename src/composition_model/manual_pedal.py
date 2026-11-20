@@ -10,12 +10,21 @@ from composition_model.manual_pedal_plan import body_length, plan_manual_pedal
 from composition_model.sectional import SectionalModel
 from planner.cadence_final_draw import FinalCadenceRequest
 from rng import RngSource
+from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
 from tracer import NULL_TRACER, Tracer
 
 
 class ManualPedalModel(SectionalModel):
     name = "manual_pedal"
     plan_spine = CompositionModel.plan_spine
+
+    def generate_pair(
+        self, *, brief: ResolvedBrief, tracer: Tracer, subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
+    ) -> GeneratedSubjectPair:
+        """Read the same counterpoint frame that a separate four-part fugue can use."""
+        pair = subject_source.generate(brief=brief)
+        assert pair.source_stem is not None, "the organ toccata needs a committed subject; use ordinary intricacy or pin a subject"
+        return pair
 
     def final_running_subdivision(
         self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
@@ -38,7 +47,8 @@ class ManualPedalModel(SectionalModel):
         cadences: list[CadenceSpec], key_journey: list[tuple[int, str]], total_bars: int, content_rng: RngSource,
         tracer: Tracer = NULL_TRACER, register_frame: RegisterFrame | None,
     ) -> PlanSpans:
-        spans, grid = plan_manual_pedal(brief=brief, scoring=scoring, cadences=cadences,
+        assert pair is not None, "the organ toccata needs a library subject to develop"
+        spans, grid = plan_manual_pedal(brief=brief, pair=pair, scoring=scoring, cadences=cadences,
                                         key_journey=key_journey, total_bars=total_bars, tracer=tracer)
         final = cadences[-1]
         tail = spans[-1].chordal
