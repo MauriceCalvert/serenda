@@ -8,17 +8,19 @@ from common.domain import GestureCell, HarmonicSlot, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_chord_flourish import OpeningLayout, chord_flourish_bar, draw_chord_flourish
+from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY, ManualHandoff
 from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from rng import RngSource
 from tracer import Tracer
 
 
-def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, rng: RngSource,
+def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, handoff: ManualHandoff, rng: RngSource,
                         tracer: Tracer) -> tuple[OpeningLayout, Fraction | None, tuple[int, ...]]:
     """Draw the timing decisions used by the selected opening."""
     flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM else ()
-    delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else None
+    delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else (
+        MANUAL_HANDOFF_DELAY if handoff is ManualHandoff.MANUALS else None)
     if flourishes:
         tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     if delay is not None:
@@ -34,10 +36,10 @@ def opening_bar(
     sweep: tuple[Line, ...], flourishes: OpeningLayout, imitation_delay: Fraction | None,
 ) -> dict[int, Line]:
     """Lay out the selected opening's notes in the planned bar."""
+    if flourishes and (flourishes[index] or imitation_delay is None):
+        return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)
     if imitation_delay is not None:
         return running_imitation_bar(slot=slot, cell=cell, degree=degree, index=index, delay=imitation_delay,
                                      parts=parts, scoring=scoring)
-    if flourishes:
-        return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)
     return {parts.lead: sweep[index] if sweep else call_bar(
         onset=slot.start, index=index, slot=slot, degree=degree, cell=cell, instrument=scoring.assignments[parts.lead])}

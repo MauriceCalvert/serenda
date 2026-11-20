@@ -27,7 +27,11 @@ four-part chord and resume the run. The pedal stays out of the later lower-manua
 Select `--variant chord_flourish` for manual chords alternating with the subject-derived run.
 The seed places an uninterrupted flourish in an interior opening bar and chooses
 how long each chord holds. A chord launches the opening and another crowns its last bar.
-The later sections use the shared harmonic and rhythmic planners.
+The seed also chooses the handoff. With a pedal takeover, the interior flourish remains on one
+manual, the exposed pedal takes the next bar, and the manuals reply with a full chord. With a
+manual-led handoff, the interior flourish becomes an imitative exchange. The dominant at the
+end of the opening carries into a second manual exchange, and the pedal enters on the following
+tonic. The planner couples the choice of harmony to the choice of which part leads.
 
 Select `--variant running_imitation` for a running exchange between the manuals. The seed selects
 a quarter-bar or half-bar answer delay, with room reserved for the complete subject head. The

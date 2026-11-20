@@ -10,15 +10,16 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_CHORDAL
-from common.constants_taxonomy import MANUAL_SWEEP_IDIOM, PEDAL_ENTRANCE_IDIOM
+from common.constants_taxonomy import MANUAL_SWEEP_IDIOM
 from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, GestureCell, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
 from composition_model.manual_chord_flourish import OpeningLayout
+from composition_model.manual_handoff import ManualHandoff, draw_handoff, handoff_bar
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar
 from composition_model.manual_pedal_form import RunProfile, draw_run_profile, harmonic_sections
-from composition_model.manual_pedal_opening import chord_stack, pedal_entrance, pedal_reply, sweep_opening
+from composition_model.manual_pedal_opening import chord_stack, sweep_opening
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -68,7 +69,7 @@ def _accompanied(
 
 def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
            pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, idiom: str | None, flourishes: OpeningLayout, imitation_delay: Fraction | None,
-           targets: tuple[int, ...], profiles: tuple[RunProfile, ...]) -> ChordalPlan:
+           targets: tuple[int, ...], handoff: ManualHandoff, profiles: tuple[RunProfile, ...]) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
     instrument = scoring.assignments[parts.lead]
@@ -83,14 +84,12 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
         if phase == 0:
             voices = opening_bar(slot=slot, index=index, parts=parts, cell=cell, degree=degree, scoring=scoring,
                                  sweep=opening, flourishes=flourishes, imitation_delay=imitation_delay)
-        elif idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 0:
-            voices = {parts.foundation: pedal_entrance(
-                cell=cell, slot=slot, instrument=scoring.assignments[parts.foundation])}
-        elif idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 1:
-            voices = pedal_reply(onset=onset, slot=slot, parts=parts, cell=cell)
         else:
-            voices = _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
-                                  scoring=scoring, chordal=phase == 2, run_profile=profiles[index])
+            arrival = handoff_bar(handoff=handoff, index=index, slot=slot, cell=cell, degree=degree,
+                                  parts=parts, scoring=scoring) if phase == 1 else None
+            voices = arrival if arrival is not None else _accompanied(
+                onset=onset, index=index, slot=slot, parts=parts, cell=cell, scoring=scoring,
+                chordal=phase == 2, run_profile=profiles[index])
         for part, line in voices.items():
             lines[part].extend(line)
     return ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
@@ -105,7 +104,9 @@ def plan_manual_pedal(
     parts = section_parts(scoring=scoring)
     specs: list[FigurationSpec] = []
     bar = 1
-    phases = harmonic_sections(brief=brief, key_journey=key_journey, rng=content_rng, tracer=tracer)
+    handoff = draw_handoff(idiom=brief.idiom, rng=content_rng)
+    tracer.trace_decision(f"L2s Organ opening handoff: {handoff.value}")
+    phases = harmonic_sections(brief=brief, key_journey=key_journey, handoff=handoff, rng=content_rng, tracer=tracer)
     for _, roots in phases:
         specs.append(FigurationSpec(start_bar=bar, bars=len(roots), from_key=brief.home_key,
                                    progression=roots, lead_part=parts.lead, figure_family=FIGURE_FAMILY_CHORDAL))
@@ -117,10 +118,10 @@ def plan_manual_pedal(
         authored=frozenset(range(1, bar)), tracer=tracer)
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
-    flourishes, imitation_delay, targets = draw_opening_layout(cell=cell, idiom=brief.idiom, bars=specs[0].bars, rng=content_rng, tracer=tracer)
+    flourishes, imitation_delay, targets = draw_opening_layout(cell=cell, idiom=brief.idiom, bars=specs[0].bars, handoff=handoff, rng=content_rng, tracer=tracer)
     return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
                                          name="continuous manual sweep" if brief.idiom == MANUAL_SWEEP_IDIOM and i == 0 else name, phase=i,
-                                         pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom, flourishes=flourishes, imitation_delay=imitation_delay, targets=targets,
+                                         pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom, flourishes=flourishes, imitation_delay=imitation_delay, targets=targets, handoff=handoff,
                                          profiles=tuple(draw_run_profile(index=index, chordal=i == 2, rng=content_rng)
                                                         for index in range(spec.bars)) if i else ()))
             for i, (spec, (name, _)) in enumerate(zip(specs, phases, strict=True))], grid

@@ -1,5 +1,7 @@
 """The manual/pedal form through the driver and the actual actuator limits."""
 
+from collections import Counter
+
 import pytest
 
 from common.constants import INSTRUMENTS_DIR
@@ -72,19 +74,25 @@ def check_pedal_entrance_is_solo_and_has_a_four_part_answer(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) -> None:
     brief = {"genre": genre, "home_key": "Dm", "variant": "chord_flourish", "subject_stem": "subject_Am_1292_175"}
-    layouts, forms, progressions = [], [], []
+    layouts, forms, progressions, handoffs = [], [], [], []
     for seed in (1002, 1003):
         result = compose({**brief, "seed": seed}, trace=False)
         assert result.drawn_subject == brief["subject_stem"]
         assert result.scoring is not None and result.scoring.formation is not None
         lead = result.scoring.formation.first_in_order()
         end = result.plan.figurations[0].bars
-        chords = {(n.onset, n.duration) for n in result.notes if n.voice != lead and n.onset < end}
+        inner_attacks = Counter((n.onset, n.duration) for n in result.notes if n.voice != lead and n.onset < end)
+        chords = {attack for attack, parts in inner_attacks.items() if parts == 2}
+        pedal = result.scoring.formation.foundation()
+        first_pedal = min(n.onset for n in result.notes if n.voice == pedal)
+        arrival_parts = {n.voice for n in result.notes if end <= n.onset < end + 1}
+        handoffs.append((first_pedal - end, pedal in arrival_parts))
         assert len(chords) == end - 1
         layouts.append(chords)
         forms.append(tuple(s.bars for s in result.plan.figurations))
         progressions.append(tuple(root for s in result.plan.figurations for root in s.progression))
     assert layouts[0] != layouts[1]
+    assert set(handoffs) == {(0, True), (1, False)}
     assert forms[0] != forms[1]
     assert progressions[0][:min(map(len, progressions))] != progressions[1][:min(map(len, progressions))]
 
