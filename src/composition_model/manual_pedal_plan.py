@@ -85,9 +85,9 @@ def _accompanied(
     offset, rhythm = (_CHORDAL_RUNS if chordal else _PEDAL_RUNS)[index]
     exposed = not chordal and index == 0
     bass_onset = onset + _HALF if exposed else onset
-    lead = ()
-    lower = ()
-    pedal = ((bass_onset, onset + 1 - bass_onset, bass),)
+    lead, lower = (), ()
+    bass_end = onset + (_HALF if chordal and index == 0 else 1)
+    pedal = ((bass_onset, bass_end - bass_onset, bass),)
     if exposed:
         pedal = head_line(cell=cell, key=slot.local_key, degree=1, onset=onset, octaves=(2, 3, 1),
                           instrument=scoring.assignments[parts.foundation], fragment=True) + pedal

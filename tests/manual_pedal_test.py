@@ -27,6 +27,9 @@ def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: s
     bar = bar_length(metre=result.brief.metre)
     assert min(n.onset for n in result.notes if n.voice == pedal) == (spans[1].start_bar - 1) * bar
 
+    answer = (spans[2].start_bar - 1) * bar + bar / 2
+    assert not any(n.voice == pedal and n.onset <= answer < n.onset + n.duration for n in result.notes)
+
     for stem in set(binding.instruments):
         for actuator in load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators:
             voices = {i for i, row in enumerate(binding.rows)

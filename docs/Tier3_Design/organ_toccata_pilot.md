@@ -5,7 +5,7 @@ The standalone organ toccata follows three processes identified in the corpus st
 committed one-bar, three-line DCP frame. The first manual states its head, then plays an octave
 echo, an inversion and a fragment. The pedal answers alone before the upper manual develops
 the contour over changing rhythms. A head fragment takes the foreground on the second manual
-in the chordal phrase, which gives way to an outer-voice cadence.
+in the chordal phrase. The pedal releases before this solo answer. An outer-voice cadence closes the piece.
 
 The pilot uses authored phrase lengths and harmonic routes. The composer reads no source
 score. The same subject pin can be supplied to a separate four-voice fugue in the library frame.
