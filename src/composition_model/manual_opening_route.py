@@ -3,7 +3,7 @@
 from fractions import Fraction
 from itertools import cycle
 
-from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, RUNNING_IMITATION_IDIOM
+from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, MANUAL_SWEEP_IDIOM, RUNNING_IMITATION_IDIOM
 from common.domain import GestureCell, HarmonicSlot, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
@@ -14,6 +14,14 @@ from composition_model.manual_imitation import draw_imitation_delay, running_imi
 from composition_model.manual_pedal_opening import call_bar
 from rng import RngSource
 from tracer import Tracer
+
+
+def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: OpeningArrival) -> str:
+    if phase != 0:
+        return name
+    if handoff.continuation is Continuation.PEDAL_SWEEP:
+        return "pedal solo opening"
+    return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
 def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, handoff: OpeningArrival, rng: RngSource,
@@ -27,7 +35,8 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
     if delay is not None:
         tracer.trace_decision(f"L2s Running imitation: answer delay {delay} whole notes")
     directions = cycle((1, -1))
-    targets = tuple(next(directions) * rng.choice((6, 7, 8)) for _ in range(bars - 1)) + (0,)
+    reaches = (3, 4) if handoff.continuation is Continuation.PEDAL_SWEEP else (6, 7, 8)
+    targets = tuple(next(directions) * rng.choice(reaches) for _ in range(bars - 1)) + (0,)
     tracer.trace_decision(f"L2s Organ opening register targets: {targets}")
     return flourishes, delay, targets
 

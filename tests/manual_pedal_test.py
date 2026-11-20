@@ -224,3 +224,21 @@ def check_manual_sequence_transposes_a_running_model_before_pedal_entry(genre: s
         assert a.duration == b.duration and b.onset == a.onset + 1
         assert (b.pitch - a.pitch) * step in (1, 2)
     assert min(note.onset for note in result.notes if note.voice == formation.foundation()) == start + 2
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_pedal_sweep_opens_alone_and_lands_before_the_manuals(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "pedal_solo",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    pedal = result.scoring.formation.foundation()
+    opening, body, _ = result.plan.figurations
+    seam = body.start_bar - 1
+    solo = [note for note in result.notes if note.onset < seam]
+    assert opening.lead_part == pedal
+    assert opening.progression[-1] == body.progression[0] == 1
+    assert solo[0].onset == 0 and {note.voice for note in solo} == {pedal}
+    assert len({note.pitch for note in solo}) > 5
+    assert solo[-1].pitch == solo[0].pitch and solo[-1].duration == Fraction(1, 4)
+    assert solo[-1].onset + solo[-1].duration == seam
+    assert len({note.voice for note in result.notes if note.onset == seam}) == 4

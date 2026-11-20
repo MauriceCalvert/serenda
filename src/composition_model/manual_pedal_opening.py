@@ -14,6 +14,8 @@ from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to
 
 _UNIT = Fraction(1, 16)
 _LANDING = Fraction(1, 4)
+_PEDAL_PULSE = Fraction(1, 8)
+_PEDAL_HEAD_ATTACKS = 3
 # R6, BWV 564: a rise out of the call, a long fall, then another ascent
 # and a return in the low register to give the pedal the floor.
 
@@ -52,7 +54,8 @@ def turn_run(*, current: int, target: int, attacks: int) -> tuple[int, ...]:
     return tuple(accumulate(increments, initial=current))[1:]
 
 
-def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...]) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
+def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...],
+          pulse: Fraction) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
     head = tuple(zip(accumulate(cell.intervals, initial=degree - 1), cell.durations, strict=True))
     current = head[-1][0]
     bars = []
@@ -61,23 +64,27 @@ def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...]) -> tuple[
         ending = index == len(targets) - 1
         room = 1 - sum((length for _, length in opening), Fraction(0))
         if ending:
-            room -= _LANDING - _UNIT
-        attacks = room / _UNIT
-        assert attacks.denominator == 1, f"organ sweep length {room} does not tile in {_UNIT} notes"
+            room -= _LANDING - pulse
+        attacks = room / pulse
+        assert attacks.denominator == 1, f"organ sweep length {room} does not tile in {pulse} notes"
         positions = turn_run(current=current, target=target, attacks=int(attacks))
-        durations = (_UNIT,) * (len(positions) - 1) + (_LANDING if ending else _UNIT,)
+        durations = (pulse,) * (len(positions) - 1) + (_LANDING if ending else pulse,)
         bars.append(opening + tuple(zip(positions, durations, strict=True)))
         current = positions[-1]
     return tuple(bars)
 
 
 def sweep_opening(*, cell: GestureCell, degree: int, slots: tuple[HarmonicSlot, ...],
-                  instrument: Instrument, targets: tuple[int, ...]) -> tuple[Line, ...]:
+                  instrument: Instrument, targets: tuple[int, ...], pedal: bool = False) -> tuple[Line, ...]:
     """One continuous, register-spanning line. Only its last arrival broadens."""
-    bars = _bars(cell=cell, degree=degree, targets=targets)
+    pulse, octaves = (_PEDAL_PULSE, (2, 3)) if pedal else (_UNIT, (4, 3, 5))
+    if pedal:
+        intervals = cell.intervals[:_PEDAL_HEAD_ATTACKS - 1]
+        cell = GestureCell(intervals=intervals, durations=(pulse,) * (len(intervals) + 1))
+    bars = _bars(cell=cell, degree=degree, targets=targets, pulse=pulse)
     tonic, mode = parse_key(slots[0].local_key)
     scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
-    for octave in (4, 3, 5):
+    for octave in octaves:
         lines = tuple(_spell_bar(bar=bar, slot=slot, octave=octave, tonic=tonic, scale=scale)
                       for bar, slot in zip(bars, slots, strict=True))
         if all(instrument.sounding_low <= pitch <= instrument.sounding_high
@@ -97,10 +104,9 @@ def _spell_bar(*, bar: tuple[tuple[int, Fraction], ...], slot: HarmonicSlot, oct
 
 def pedal_entrance(*, cell: GestureCell, slot: HarmonicSlot, instrument: Instrument) -> Line:
     """Recast a short head in pedal eighths and run back to its tonic."""
-    beat = Fraction(1, 8)
-    fragment = tuple(accumulate(cell.intervals[:2], initial=0))
-    positions = fragment + turn_run(current=fragment[-1], target=0, attacks=int(1 / beat) - len(fragment))
-    bar = tuple((position, beat) for position in positions)
+    fragment = tuple(accumulate(cell.intervals[:_PEDAL_HEAD_ATTACKS - 1], initial=0))
+    positions = fragment + turn_run(current=fragment[-1], target=0, attacks=int(1 / _PEDAL_PULSE) - len(fragment))
+    bar = tuple((position, _PEDAL_PULSE) for position in positions)
     tonic, mode = parse_key(slot.local_key)
     scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     for octave in (2, 3):

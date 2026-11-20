@@ -31,6 +31,7 @@ class PartRole(str, Enum):
 
 class Continuation(str, Enum):
     SOLO = "solo"
+    PEDAL_SWEEP = "pedal_sweep"
     OCTAVE_EXCHANGE = "octave_exchange"
 
 

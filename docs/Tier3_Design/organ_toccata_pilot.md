@@ -74,3 +74,8 @@ Select `--variant manual_sequence` to give the upper manual a subject-derived
 running model on the tonic and transpose it by one scale step in the next bar.
 The seed chooses ascent or descent. The harmony planner reserves both roots and
 the subsequent dominant, where the full chordal reply brings in the pedal.
+
+Select `--variant pedal_solo` to start with the feet alone. The pedal states
+the subject fragment in eighth notes and develops it through seeded turns
+within the pedal compass. The last bar settles on the tonic, and both manuals
+enter with the four-part chordal reply on the following downbeat.

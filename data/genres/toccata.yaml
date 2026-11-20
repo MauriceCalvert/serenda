@@ -48,5 +48,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: manual_sequence
+  pedal_solo:
+    settings:
+      <<: *organ_defaults
+      idiom: pedal_solo
 <<: *organ_defaults
 idiom: call

@@ -549,6 +549,7 @@ retired (below).
 | `contrary_expansion` | Two organ manual lines widen against each other before the pedal reply | [live] |
 | `echo_dialogue` | The organ toccata passes a non-overlapping subject head between manuals | [live] |
 | `manual_sequence` | The organ toccata transposes a subject-derived running figure before a pedal-supported reply | [live] |
+| `pedal_solo` | The organ toccata begins with a subject-derived pedal sweep before the manuals enter | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

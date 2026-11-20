@@ -17,8 +17,8 @@ from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
 from composition_model.manual_chord_flourish import OpeningLayout
 from composition_model.manual_handoff import handoff_bar, validate_opening_release
-from composition_model.manual_handoff_rules import OpeningArrival, describe_handoff, draw_handoff
-from composition_model.manual_opening_route import draw_opening_layout, opening_bar
+from composition_model.manual_handoff_rules import Continuation, OpeningArrival, describe_handoff, draw_handoff
+from composition_model.manual_opening_route import draw_opening_layout, opening_bar, opening_witness
 from composition_model.manual_pedal_form import RunProfile, draw_run_profile, harmonic_sections
 from composition_model.manual_pedal_opening import chord_stack, sweep_opening
 from composition_model.manual_suspension import join_carried_spans, prepare_upper, suspension_at
@@ -74,16 +74,20 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
            targets: tuple[int, ...], handoff: OpeningArrival, profiles: tuple[RunProfile, ...]) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
-    instrument = scoring.assignments[parts.lead]
+    pedal_solo = handoff.continuation is Continuation.PEDAL_SWEEP
     degree = pair.subject_degrees[0]
-    opening = sweep_opening(cell=cell, degree=degree, instrument=instrument, targets=targets, slots=tuple(
-        slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1)) for index in range(spec.bars)
-    )) if phase == 0 and (idiom == MANUAL_SWEEP_IDIOM or flourishes) else ()
+    opening = sweep_opening(
+        cell=cell, degree=1 if pedal_solo else degree, instrument=scoring.assignments[spec.lead_part],
+        targets=targets, pedal=pedal_solo, slots=tuple(
+            slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1)) for index in range(spec.bars)
+        )) if phase == 0 and (pedal_solo or idiom == MANUAL_SWEEP_IDIOM or flourishes) else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)
         strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=chord_stack(slot, 2)[_ROOT], opens_slot=True))
-        if phase == 0:
+        if phase == 0 and pedal_solo:
+            voices = {spec.lead_part: opening[index]}
+        elif phase == 0:
             voices = opening_bar(slot=slot, index=index, parts=parts, cell=cell, degree=degree, scoring=scoring,
                                  sweep=opening, flourishes=flourishes, imitation_delay=imitation_delay)
         else:
@@ -117,9 +121,10 @@ def plan_manual_pedal(
     handoff = draw_handoff(idiom=brief.idiom, rng=content_rng)
     tracer.trace_decision(f"L2s Organ opening handoff: {describe_handoff(handoff)}")
     phases = harmonic_sections(brief=brief, key_journey=key_journey, handoff=handoff, rng=content_rng, tracer=tracer)
-    for _, roots in phases:
+    for index, (_, roots) in enumerate(phases):
+        lead = parts.foundation if index == 0 and handoff.continuation is Continuation.PEDAL_SWEEP else parts.lead
         specs.append(FigurationSpec(start_bar=bar, bars=len(roots), from_key=brief.home_key,
-                                   progression=roots, lead_part=parts.lead, figure_family=FIGURE_FAMILY_CHORDAL))
+                                   progression=roots, lead_part=lead, figure_family=FIGURE_FAMILY_CHORDAL))
         bar += len(roots)
     validate_figuration_invariants(figurations=specs, cadences=cadences, total_bars=total_bars)
     grid = plan_harmonic_grid(
@@ -130,7 +135,7 @@ def plan_manual_pedal(
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
     flourishes, imitation_delay, targets = draw_opening_layout(cell=cell, idiom=brief.idiom, bars=specs[0].bars, handoff=handoff, rng=content_rng, tracer=tracer)
     spans = [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
-                                         name="continuous manual sweep" if brief.idiom == MANUAL_SWEEP_IDIOM and i == 0 else name, phase=i,
+                                         name=opening_witness(name=name, phase=i, idiom=brief.idiom, handoff=handoff), phase=i,
                                          pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom, flourishes=flourishes, imitation_delay=imitation_delay, targets=targets, handoff=handoff,
                                          profiles=tuple(draw_run_profile(index=index, chordal=i == 2, rng=content_rng)
                                                         for index in range(spec.bars)) if i else ()))
