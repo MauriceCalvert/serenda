@@ -6,9 +6,12 @@ from common.constants import SPUN_FIGURE_FAMILIES
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, ResolvedBrief
 from common.domain_breath_plan import BreathPlan
 from common.constants_breath import BREATH_KIND_SEAM, BREATH_KIND_SPIN_END
+from planner.cell_transforms import retrograde_cell
 from planner.phrase_breath_ends import arch_phrase_ends
 from planner.phrase_breath_plan import plan_breaths
 from planner.relief_schedule import relieved_bar_statable
+from theory.cell_attack import attacks_every_chord
+from theory.metre import bar_length
 from tracer import Tracer
 
 
@@ -27,6 +30,28 @@ def arch_spun_material(
             tracer.trace_decision(f"L2p Arch sequence {develop}: bar {span.start_bar} toward bar {following.start_bar}")
         spans.append(replace(span, spun_cell=cell, spun_develop=develop))
     return [*spans, phases[-1][1]]
+
+
+def arch_climax_material(
+    *, spans: list[FigurationSpec], phases: list[tuple[str, FigurationSpec]], climax_bar: int,
+    grid: HarmonicGrid, metre: tuple[int, int], tracer: Tracer,
+) -> list[FigurationSpec]:
+    """Reverse the head's contour and rhythm on the SPIN turn carrying the crest."""
+    for i, ((phase, _), span) in enumerate(zip(phases, spans, strict=True)):
+        if phase != "SPIN" or not span.start_bar <= climax_bar < span.start_bar + span.bars:
+            continue
+        cell = span.spun_cell
+        assert cell is not None, f"Arch SPIN bar {span.start_bar} needs its source cell before development"
+        developed = retrograde_cell(cell=cell)
+        bl = bar_length(metre=metre)
+        if developed == cell or not all(
+            attacks_every_chord(cell=developed, bar=bar, bar_length=bl, grid=grid)
+            for bar in range(span.start_bar, span.start_bar + span.bars)
+        ):
+            return spans
+        tracer.trace_decision(f"L2p Arch crest development: retrograde cell at bar {span.start_bar}")
+        return [*spans[:i], replace(span, spun_cell=developed), *spans[i + 1:]]
+    return spans
 
 
 def _phrase_relief(

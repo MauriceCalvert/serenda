@@ -9,7 +9,7 @@ are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
 
 - **HEAD**   -- states the invariant cell over a short tonic prolongation (I-ii-V-I),
   establishing both the home key and the figure the whole piece spins.
-- **SPIN**   -- the body's developmental heart: the invariant cell over a descending-fifths
+- **SPIN**   -- the body's developmental heart: the opening cell and its crest transformation over a descending-fifths
   sequence with the tonic WITHHELD (no interior cadence), split into several spans that
   CARRIER-SWAP the figure hand-to-hand every few bars (form_dossier S3.2), and TRAVELLING the
   planned key journey (harmonic_journey_spine.md S9): each span sounds the circle in its key.
@@ -38,7 +38,7 @@ surface.
 The invariant cell is drawn per seed from the slice's own MINED cell vocabulary
 (`device_schedule_cells.draw_cell`, `cell_source: mined` ->
 `data/grammars/device_schedule/preludes_cells.yaml`): a signed interval SHAPE plus its
-coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and every SPIN span.
+coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and SPIN, with a retrograde turn at the planned crest where the chord windows admit it.
 Different seeds draw different real Bach openings, so the whole piece differs, not just its
 final cadence. "Gestures, not templates" (operator 2026-07-12): the cell is a drawn gesture,
 never a hand-authored degree/harmony template. It replaces the deleted `choose_head`, which
@@ -111,7 +111,7 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
-from planner.arch_phrase_treatment import arch_phrase_treatment, arch_spun_material
+from planner.arch_phrase_treatment import arch_climax_material, arch_phrase_treatment, arch_spun_material
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -290,7 +290,7 @@ def _trace_phases(
             f"({fg.figure_family}, {formation.label_of(fg.lead_part)}-led)"
         )
     tracer.trace_decision(
-        f"L2p Prelude arch: invariant cell {list(cell.intervals)} spun through HEAD + SPIN; "
+        f"L2p Prelude arch: source cell {list(cell.intervals)} for HEAD + SPIN; "
         f"GATHER on degree {_DOMINANT_DEGREE} and PEDAL on degree {_TONIC_DEGREE} arpeggiate "
         f"over a held pedal"
     )
@@ -391,7 +391,7 @@ class PreludeArchModel(CompositionModel):
         # Each key ARRIVAL's applied dominant, planned on the bar before it (`arrival_dominants`): the
         # roots change here, before the trace states them, and the grid raises their thirds.
         phases, secondaries = arrival_dominants(laid)
-        # The piece's INVARIANT cell, drawn here in the planner (A005) from the slice's own
+        # The piece's source cell, drawn here in the planner (A005) from the slice's own
         # soprano-mined vocabulary and spun -- shape AND coupled rhythm -- through every
         # HEAD/SPIN chord. `prefer_contour="arpeggio"` because the WTC 846 arch is a
         # broken-chord Form by definition: it asks the draw for an arpeggio-shaped figure
@@ -427,7 +427,9 @@ class PreludeArchModel(CompositionModel):
         # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
         seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
         spans, bar_seats = stamp_figure_register(
-            figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring,
+            figurations=arch_climax_material(
+                spans=spans, phases=phases, climax_bar=arc.climax_bar, grid=harmonic_grid,
+                metre=brief.metre, tracer=tracer), harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars, seat_targets=seats,
         )
         # The moving PEER rhythm for the follow voice (peer_rhythm_grammar.md), drawn once here on
