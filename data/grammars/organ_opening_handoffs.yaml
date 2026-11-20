@@ -12,6 +12,7 @@ options:
   tonic_pedal: [tonic_pedal_reply]
   rhetorical_pause: [pause_then_sweep]
   repeated_note: [reiteration_then_sweep]
+  trill_opening: [trill_then_sweep]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -97,6 +98,11 @@ handoffs:
     body: []
   reiteration_then_sweep:
     continuation: repeated_note
+    arrival_degree: null
+    release: all
+    body: []
+  trill_then_sweep:
+    continuation: trill
     arrival_degree: null
     release: all
     body: []

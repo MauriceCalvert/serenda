@@ -21,6 +21,12 @@ def reiterate_head(cell: GestureCell) -> GestureCell:
     return GestureCell(intervals=(0,) * len(prefix) + cell.intervals, durations=prefix + cell.durations)
 
 
+def trill_head(cell: GestureCell) -> GestureCell:
+    """Alternate principal and upper neighbour, then release onto the head."""
+    alternation = (1, -1, 1, -1)
+    return GestureCell(intervals=alternation + cell.intervals, durations=(_UNIT,) * len(alternation) + cell.durations)
+
+
 def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...],
           pulse: Fraction, pedal: bool) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
     head = tuple(zip(accumulate(cell.intervals, initial=degree - 1), cell.durations, strict=True))

@@ -64,5 +64,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: repeated_note
+  trill_opening:
+    settings:
+      <<: *organ_defaults
+      idiom: trill_opening
 <<: *organ_defaults
 idiom: call

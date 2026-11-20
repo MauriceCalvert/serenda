@@ -95,3 +95,8 @@ Select `--variant repeated_note` to reiterate the first pitch of the subject
 three times in the first beat. The order of the short and long attacks follows
 the direction of the subject's first interval. The subject enters on beat 2
 and leads into the seeded manual sweep.
+
+Select `--variant trill_opening` to alternate the first pitch of the subject
+with its upper neighbour on beat 1. The trill leads into the subject on beat 2
+and through the seeded manual sweep. This gesture is present at every
+ornamentation setting.

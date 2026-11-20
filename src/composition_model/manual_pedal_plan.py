@@ -79,7 +79,7 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
     opening = opening_sweep(spec=spec, grid=grid, cell=cell, degree=degree, scoring=scoring,
                             targets=targets, handoff=handoff
                             ) if phase == 0 and (pedal_solo or idiom == MANUAL_SWEEP_IDIOM or flourishes
-                                                  or handoff.continuation is Continuation.REPEATED_NOTE) else ()
+                                                  or handoff.continuation in (Continuation.REPEATED_NOTE, Continuation.TRILL)) else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)

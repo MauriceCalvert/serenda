@@ -1,5 +1,6 @@
 """Plan choices and per-bar routing for manual openings."""
 
+from collections.abc import Callable
 from fractions import Fraction
 from itertools import cycle
 
@@ -15,10 +16,16 @@ from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
-from composition_model.manual_sweep import reiterate_head, sweep_opening
+from composition_model.manual_sweep import reiterate_head, sweep_opening, trill_head
 from rng import RngSource
 from theory.grid_harmony import slot_at
 from tracer import Tracer
+
+
+_LAUNCHES: dict[Continuation, Callable[[GestureCell], GestureCell]] = {
+    Continuation.REPEATED_NOTE: reiterate_head,
+    Continuation.TRILL: trill_head,
+}
 
 
 def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: OpeningArrival) -> str:
@@ -32,6 +39,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "opening chord and rhetorical silence"
     if handoff.continuation is Continuation.REPEATED_NOTE:
         return "repeated-note launch into manual sweep"
+    if handoff.continuation is Continuation.TRILL:
+        return "opening trill into manual sweep"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -63,7 +72,8 @@ def opening_sweep(
     pedal = handoff.continuation is Continuation.PEDAL_SWEEP
     slots = tuple(slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1))
                   for index in range(offset, spec.bars))
-    head = reiterate_head(cell) if handoff.continuation is Continuation.REPEATED_NOTE else cell
+    launch = _LAUNCHES.get(handoff.continuation)
+    head = launch(cell) if launch is not None else cell
     lines = sweep_opening(cell=head, degree=1 if pedal else degree, slots=slots,
                           instrument=scoring.assignments[spec.lead_part], targets=targets[offset:], pedal=pedal)
     return ((),) * offset + lines

@@ -295,3 +295,17 @@ def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
     assert subject.onset == Fraction(1, 4)
     assert first.pitch == second.pitch == third.pitch == subject.pitch
     assert next_note.pitch < subject.pitch
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_trill_opens_the_subject_with_its_upper_neighbour(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "trill_opening",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    prefix = [note for note in result.notes if note.onset < Fraction(1, 4)]
+    first, second, third, fourth = prefix
+    assert len({note.voice for note in prefix}) == 1
+    assert {note.duration for note in prefix} == {Fraction(1, 16)}
+    assert first.pitch == third.pitch and second.pitch == fourth.pitch
+    assert second.pitch - first.pitch in (1, 2)
+    subject, = [note for note in result.notes if note.onset == Fraction(1, 4)]
+    assert subject.pitch == first.pitch and subject.voice == first.voice
