@@ -52,7 +52,7 @@ from common.domain_break_plan import BreakPlan
 from planner.figure_register_trajectory import stamp_figure_register
 from planner.leapbass_rhythm import stamp_leapbass_grammar
 from planner.peer_rhythm_source import stamp_peer_grammar
-from planner.phrase_breath_ends import device_phrase_ends
+from planner.phrase_breath_ends import device_phrase_ends, interior_phrase_bars
 from planner.phrase_breath_plan import plan_breaths
 from planner.phrase_plan import Phrase
 from planner.relief_schedule import stamp_relief_bars
@@ -82,7 +82,8 @@ def stamp_spans(
         metre=brief.metre, total_bars=total_bars, seat_targets=seats,
     )
     spans = stamp_relief_bars(
-        spans=spans, rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre)
+        spans=spans, rng=content_rng, harmonic_grid=harmonic_grid, metre=brief.metre,
+        phrase_ends=interior_phrase_bars(phrases))
     spans = stamp_peer_grammar(
         spans=spans, seed=brief.seed, metre=brief.metre, total_bars=total_bars,
         handover=handover, lift_bars=seam_bars(plan=break_plan, blocks=blocks),

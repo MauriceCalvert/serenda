@@ -17,7 +17,7 @@ import pytest
 
 from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot
 from common.testing.fakes import ScriptedRng
-from planner.relief_schedule import _MEASURED_RELIEF_PERCENT, draw_relief_bars
+from planner.relief_schedule import _MEASURED_RELIEF_PERCENT, draw_relief_bars, stamp_relief_bars
 from realizer.spun_elaboration import bar_rhythm_cell
 
 _CELL: GestureCell = GestureCell(intervals=(0, 2, 4, 2), durations=(1, 1, 1, 1))
@@ -165,3 +165,10 @@ def check_the_same_held_breath_stands_on_a_bar_that_holds_its_chord():
     relief = draw_relief_bars(spans=[_span(start=1, bars=4, cell=_HELD_HEAD)], rng=rng,
                               harmonic_grid=_grid(bars=4), metre=_METRE)
     assert relief == frozenset({1})
+
+
+def check_relief_budget_prefers_a_statable_phrase_close() -> None:
+    rng = ScriptedRng(choices=[77], ranges=[0, 99, 99, 99])
+    spans = stamp_relief_bars(spans=[_span(start=1, bars=4)], rng=rng, harmonic_grid=_grid(bars=4),
+                              metre=_METRE, phrase_ends=frozenset({3}))
+    assert spans[0].relief_bars == frozenset({3})

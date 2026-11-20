@@ -44,6 +44,11 @@ from register.span_frame import texture_of
 _NO_BREATH_CLOSES: frozenset[str] = frozenset({PHRASE_CLOSE_TERMINAL, PHRASE_CLOSE_BY_FINAL_PREP})
 
 
+def interior_phrase_bars(phrases: Sequence[Phrase]) -> frozenset[int]:
+    """The closing bars of phrases that finish under their own harmony."""
+    return frozenset(p.start_bar + p.bars - 1 for p in phrases if p.close_name not in _NO_BREATH_CLOSES)
+
+
 def device_phrase_ends(*, figurations: Sequence[FigurationSpec], harmonic_grid: HarmonicGrid,
                        phrases: Sequence[Phrase], blocks: Sequence[tuple[int, int, str]],
                        bar_length: Fraction) -> dict[int, frozenset[str]]:
@@ -51,8 +56,7 @@ def device_phrase_ends(*, figurations: Sequence[FigurationSpec], harmonic_grid: 
     runner change, its owner-turn hand-overs."""
     runners = _runners(figurations)
     ends: dict[int, set[str]] = {}
-    _add(ends, (p.start_bar + p.bars - 1 for p in phrases if p.close_name not in _NO_BREATH_CLOSES),
-         BREATH_KIND_PHRASE)
+    _add(ends, interior_phrase_bars(phrases), BREATH_KIND_PHRASE)
     seams = {start - 1: _seam_kind(bar=start - 1, runners=runners, harmonic_grid=harmonic_grid,
                                    bar_length=bar_length) for start, _bars, _device in blocks[1:]}
     for kind in (BREATH_KIND_BLOCK_KEY, BREATH_KIND_BLOCK_TURN):

@@ -154,13 +154,28 @@ def draw_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
 
 def stamp_relief_bars(*, spans: list[FigurationSpec], rng: RngSource,
                       harmonic_grid: HarmonicGrid,
-                      metre: tuple[int, int]) -> list[FigurationSpec]:
+                      metre: tuple[int, int], phrase_ends: frozenset[int] = frozenset(),
+                      ) -> list[FigurationSpec]:
     """Draw the piece's relief schedule and carry it on every span.
 
     One schedule per PIECE, stamped on all of them: a span reads only its own bars out of it,
     but the rate is the piece's colour and must not be re-drawn per span, which would hand a
-    long piece more colours than a short one.
+    long piece more colours than a short one. Prefer eligible interior phrase ends
+    for the drawn relief budget, keeping the same count and leaving the harmony intact.
     """
     relief: frozenset[int] = draw_relief_bars(
         spans=spans, rng=rng, harmonic_grid=harmonic_grid, metre=metre)
-    return [replace(sp, relief_bars=relief) for sp in spans]
+    available = sorted(
+        bar for sp in spans if sp.elaborate for bar in phrase_ends - relief
+        if sp.start_bar <= bar < sp.start_bar + sp.bars
+        and relieved_bar_statable(span=sp, bar=bar, grid=harmonic_grid, metre=metre)
+    ) if relief - phrase_ends else []
+    placed = set(relief)
+    for bar in sorted(relief - phrase_ends):
+        if not available:
+            break
+        end = min(available, key=lambda candidate: abs(candidate - bar))
+        available.remove(end)
+        placed.remove(bar)
+        placed.add(end)
+    return [replace(sp, relief_bars=frozenset(placed)) for sp in spans]
