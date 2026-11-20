@@ -1,15 +1,15 @@
 """The prelude-arch composition_model -- the WTC prelude's phase-bank grammar, on the VM.
 
 The verified WTC-prelude catalogue (the WTC 846 prelude catalogue (source dossier retired in the canonical.db rebuild, #0269)) shows the
-846-family prelude is NOT one figure spun over a loop: it is one invariant cell
+846-family prelude is NOT one figure spun over a loop: it is one opening cell
 *deployed through contrasting phases* over a single tonic-anchored arch -- the phases
 are the grammar (form_dossier S3/S4). This Form realises that phase-bank:
 
     HEAD -> SPIN (carrier-swapped) -> GATHER -> PEDAL -> [terminal cadence]
 
-- **HEAD**   -- states the invariant cell over a short tonic prolongation (I-ii-V-I),
+- **HEAD**   -- states the full opening cell over a short tonic prolongation (I-ii-V-I),
   establishing both the home key and the figure the whole piece spins.
-- **SPIN**   -- the body's developmental heart: the opening cell and its crest transformation over a descending-fifths
+- **SPIN**   -- the body's developmental heart: fragments and transformations of the opening cell over a descending-fifths
   sequence with the tonic WITHHELD (no interior cadence), split into several spans that
   CARRIER-SWAP the figure hand-to-hand every few bars (form_dossier S3.2), and TRAVELLING the
   planned key journey (harmonic_journey_spine.md S9): each span sounds the circle in its key.
@@ -38,7 +38,7 @@ surface.
 The invariant cell is drawn per seed from the slice's own MINED cell vocabulary
 (`device_schedule_cells.draw_cell`, `cell_source: mined` ->
 `data/grammars/device_schedule/preludes_cells.yaml`): a signed interval SHAPE plus its
-coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and SPIN, with a retrograde turn at the planned crest where the chord windows admit it.
+coupled RHYTHM, spun -- tiled to fill each chord -- through the HEAD and SPIN, with head fragments on the ascent, a reversal at the crest, and a stepwise descent into GATHER.
 Different seeds draw different real Bach openings, so the whole piece differs, not just its
 final cadence. "Gestures, not templates" (operator 2026-07-12): the cell is a drawn gesture,
 never a hand-authored degree/harmony template. It replaces the deleted `choose_head`, which
@@ -111,7 +111,7 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
-from planner.arch_phrase_treatment import arch_climax_material, arch_phrase_treatment, arch_spun_material
+from planner.arch_phrase_treatment import arch_development_material, arch_phrase_treatment, arch_spun_material
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -427,7 +427,7 @@ class PreludeArchModel(CompositionModel):
         # trajectory makes those deliberate octave events instead of a per-bar argmin's accident.
         seats = texture_seat_targets(texture=brief.texture, scoring=scoring, frame=register_frame)
         spans, bar_seats = stamp_figure_register(
-            figurations=arch_climax_material(
+            figurations=arch_development_material(
                 spans=spans, phases=phases, climax_bar=arc.climax_bar, grid=harmonic_grid,
                 metre=brief.metre, tracer=tracer), harmonic_grid=harmonic_grid, scoring=scoring,
             metre=brief.metre, total_bars=total_bars, seat_targets=seats,
