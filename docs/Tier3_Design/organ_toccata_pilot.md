@@ -15,3 +15,9 @@ chord tones on its manual, and the feet carry one pedal line. The replies are cl
 only the chordal phrase uses all four lines. Engraving uses the existing grand-staff layout.
 
 The CLI entry point is `--genre toccata`. The first audition is D minor, seed 1000.
+
+The default opening is the call. Select `--variant sweep` for a continuous opening over the same
+four bars. The manual starts with the library head in its original rhythm, then passes through
+a rising run, a two-octave descent, a renewed ascent over the dominant and a broad tonic landing.
+The turn-runs follow the process in the [BWV 564 study](toccata/study_2026-10-08/R6_organ_564_566.md).
+The pedal and chordal phrases use the same plan in both variants.

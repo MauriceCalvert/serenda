@@ -11,11 +11,12 @@ from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_CHORDAL
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
+from common.constants_taxonomy import MANUAL_SWEEP_IDIOM
 from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, GestureCell, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
-from planner.cell_transforms import invert_cell
+from composition_model.manual_pedal_opening import call_bar, sweep_opening
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from theory.grid_harmony import slot_at
@@ -59,21 +60,6 @@ _CHORDAL_RUNS = (
     (_HALF, ()),
 )
 
-def _opening(
-    *, onset: Fraction, index: int, slot: HarmonicSlot, parts: SectionParts, pair: GeneratedSubjectPair,
-    cell: GestureCell, scoring: Scoring,
-) -> Line:
-    """Statement, octave echo, inversion over V, then a two-attack fragment."""
-    if index == 2:
-        cell = invert_cell(cell=cell)
-    if index == 3:
-        cell = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2])
-    octaves = (3, 4, 2) if index == 1 else (4, 5, 3)
-    degree = pair.subject_degrees[0] + (4 if index == 2 else 0)
-    return head_line(cell=cell, key=slot.local_key, degree=degree, onset=onset, octaves=octaves,
-                     instrument=scoring.assignments[parts.lead], fragment=index == 2)
-
-
 def _accompanied(
     *, onset: Fraction, index: int, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell,
     scoring: Scoring, chordal: bool,
@@ -113,16 +99,21 @@ def _accompanied(
 
 
 def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
-           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring) -> ChordalPlan:
+           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, sweep: bool) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
+    instrument = scoring.assignments[parts.lead]
+    degree = pair.subject_degrees[0]
+    opening = sweep_opening(cell=cell, degree=degree, instrument=instrument, slots=tuple(
+        slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1)) for index in range(spec.bars)
+    )) if sweep and phase == 0 else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)
         strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=_stack(slot, 2)[_ROOT], opens_slot=True))
         if phase == 0:
-            lines[parts.lead].extend(_opening(onset=onset, index=index, slot=slot, parts=parts,
-                                              pair=pair, cell=cell, scoring=scoring))
+            lines[parts.lead].extend(opening[index] if opening else call_bar(
+                onset=onset, index=index, slot=slot, degree=degree, cell=cell, instrument=instrument))
             continue
         for part, line in _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
                                        scoring=scoring, chordal=phase == 2).items():
@@ -150,6 +141,8 @@ def plan_manual_pedal(
         authored=frozenset(range(1, bar)), tracer=tracer)
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
-    return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts, name=name, phase=i,
-                                         pair=pair, cell=cell, scoring=scoring))
+    sweep = brief.idiom == MANUAL_SWEEP_IDIOM
+    return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
+                                         name="continuous manual sweep" if sweep and i == 0 else name, phase=i,
+                                         pair=pair, cell=cell, scoring=scoring, sweep=sweep))
             for i, (spec, (name, _)) in enumerate(zip(specs, _PHASES, strict=True))], grid

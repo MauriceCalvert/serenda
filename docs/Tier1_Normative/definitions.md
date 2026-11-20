@@ -539,6 +539,8 @@ retired (below).
 | `broken_chord` | Arpeggiated chord tones (brisé) | [live] |
 | `walking_bass` | Stepwise running lead line | [live] |
 | `batterie` | Broken-octave hammering | [live] |
+| `call` | The organ toccata opens with a spaced manual call and echo | [live] |
+| `sweep` | The organ toccata opens with a continuous manual run from the subject head | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

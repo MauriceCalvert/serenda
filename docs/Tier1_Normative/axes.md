@@ -105,7 +105,7 @@ excised — §3a records why, and what carries the dance accent tell instead.
 ### surface  — per voice, all distributions (§6)
 | Axis | Class | Values | Defined today |
 |---|---|---|---|
-| idiom | distribution | the 5 `VALID_IDIOMS` (seven retired 2026-09-15, #0375) | Idiom |
+| idiom | distribution | the live `VALID_IDIOMS` | Idiom |
 | archetype-bias | distribution | scalar · triadic · chromatic · compound · sequence | `VALID_ARCHETYPES` |
 | density | curve | notes-per-bar (rising = animation) | `notes_per_bar` |
 | surface-rhythm | distribution | even · dotted · syncopated · mixed | `rhythmic_archetype` |

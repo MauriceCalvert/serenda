@@ -1,0 +1,95 @@
+"""Organ opening processes over the shared subject head."""
+
+from fractions import Fraction
+from itertools import accumulate
+
+from common.constants import DIATONIC_DEGREE_COUNT
+from common.constants_piece import PIECE_OCTAVE_SEMITONES
+from common.domain import GestureCell, HarmonicSlot, Instrument
+from common.domain_chordal import Line
+from composition_model.manual_pedal_theme import head_line
+from planner.cell_transforms import invert_cell
+from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
+
+_UNIT = Fraction(1, 16)
+_LANDING = Fraction(1, 4)
+# R6, BWV 564: a rise out of the call, a long fall, then another ascent
+# and a return in the low register to give the pedal the floor.
+_TARGETS = (7, -7, 5, 0)
+
+
+def call_bar(*, onset: Fraction, index: int, slot: HarmonicSlot, degree: int,
+             cell: GestureCell, instrument: Instrument) -> Line:
+    """Statement, octave echo, inversion over V, then a two-attack fragment."""
+    if index == 2:
+        cell = invert_cell(cell=cell)
+    if index == 3:
+        cell = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2])
+    octaves = (3, 4, 2) if index == 1 else (4, 5, 3)
+    degree += 4 if index == 2 else 0
+    return head_line(cell=cell, key=slot.local_key, degree=degree, onset=onset, octaves=octaves,
+                     instrument=instrument, fragment=index == 2)
+
+
+def _turn_run(*, current: int, target: int, attacks: int) -> tuple[int, ...]:
+    """Fill the travel budget with steps, spacing contrary turns through the run."""
+    delta = target - current
+    distance = abs(delta)
+    assert attacks > 0, "an organ run needs space after its opening call"
+    # In the first bar the borrowed head can end further from the crest
+    # than its available attacks. Let the final step reach only the local crest.
+    travel = min(distance, attacks)
+    direction = 1 if delta >= 0 else -1
+    turns, rest = divmod(attacks - travel, 2)
+    steps = attacks - rest
+    increments = tuple(
+        -direction if (i + 1) * turns // steps > i * turns // steps else direction
+        for i in range(steps)
+    )
+    if rest:
+        # Use the leftover attack to rearticulate the arrival.
+        increments += (0,)
+    return tuple(accumulate(increments, initial=current))[1:]
+
+
+def _bars(*, cell: GestureCell, degree: int) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
+    head = tuple(zip(accumulate(cell.intervals, initial=degree - 1), cell.durations, strict=True))
+    current = head[-1][0]
+    bars = []
+    for index, target in enumerate(_TARGETS):
+        opening = head if index == 0 else ()
+        ending = index == len(_TARGETS) - 1
+        room = 1 - sum((length for _, length in opening), Fraction(0))
+        if ending:
+            room -= _LANDING - _UNIT
+        attacks = room / _UNIT
+        assert attacks.denominator == 1, f"organ sweep length {room} does not tile in {_UNIT} notes"
+        positions = _turn_run(current=current, target=target, attacks=int(attacks))
+        durations = (_UNIT,) * (len(positions) - 1) + (_LANDING if ending else _UNIT,)
+        bars.append(opening + tuple(zip(positions, durations, strict=True)))
+        current = positions[-1]
+    return tuple(bars)
+
+
+def sweep_opening(*, cell: GestureCell, degree: int, slots: tuple[HarmonicSlot, ...],
+                  instrument: Instrument) -> tuple[Line, ...]:
+    """One continuous, register-spanning line. Only its last arrival broadens."""
+    bars = _bars(cell=cell, degree=degree)
+    tonic, mode = parse_key(slots[0].local_key)
+    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    for octave in (4, 3, 5):
+        lines = tuple(_spell_bar(bar=bar, slot=slot, octave=octave, tonic=tonic, scale=scale)
+                      for bar, slot in zip(bars, slots, strict=True))
+        if all(instrument.sounding_low <= pitch <= instrument.sounding_high
+               for line in lines for _, _, pitch in line):
+            return lines
+    assert False, f"the continuous organ opening cannot fit {instrument.name} in {slots[0].local_key}"
+
+
+def _spell_bar(*, bar: tuple[tuple[int, Fraction], ...], slot: HarmonicSlot, octave: int,
+               tonic: int, scale: tuple[int, ...]) -> Line:
+    onsets = accumulate((duration for _, duration in bar), initial=slot.start)
+    pitches = tuple(diatonic_pos_to_midi(pos=octave * DIATONIC_DEGREE_COUNT + degree, root_pc=tonic, scale=scale)
+                    for degree, _ in bar)
+    return tuple((onset, duration, pitch + (pitch % PIECE_OCTAVE_SEMITONES in slot.raised_natural_pcs))
+                 for onset, (_, duration), pitch in zip(onsets, bar, pitches))

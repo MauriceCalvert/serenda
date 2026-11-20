@@ -1,13 +1,20 @@
 # Compact standalone organ toccata. The fugue is a separate work.
 occasion: toccata
-form: manual_pedal
-metre: [4, 4]
-voice_count: 4
-consort: organ_toccata
-harmonic_rhythm: bar
-continuous_flow: true
-base_subdivision: 16
-default_affect: Zorn
-humanisation_intensity: 0.4
-scope: short
-opening_octave: 4
+variants:
+  standard: {preset: toccata}
+  sweep:
+    settings: &organ_defaults
+      form: manual_pedal
+      idiom: sweep
+      metre: [4, 4]
+      voice_count: 4
+      consort: organ_toccata
+      harmonic_rhythm: bar
+      continuous_flow: true
+      base_subdivision: 16
+      default_affect: Zorn
+      humanisation_intensity: 0.4
+      scope: short
+      opening_octave: 4
+<<: *organ_defaults
+idiom: call

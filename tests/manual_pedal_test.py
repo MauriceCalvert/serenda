@@ -39,3 +39,18 @@ def check_the_organist_can_play_every_phase_and_its_close(genre: str, subject: s
                 pitches = tuple(n.pitch for n in notes if n.onset <= onset < n.onset + n.duration)
                 assert len(pitches) == len(set(pitches))
                 assert actuator.can_hold(pitches), (actuator.name, onset, pitches)
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_sweep_changes_only_the_opening_and_has_no_gaps(genre: str) -> None:
+    brief = {"genre": genre, "home_key": "Dm", "seed": 1002}
+    call = compose(brief, trace=False)
+    sweep = compose({**brief, "variant": "sweep"}, trace=False)
+    opening = sweep.plan.figurations[0]
+    end = opening.bars
+    run = [n for n in sweep.notes if n.onset < end]
+    assert len(run) > len([n for n in call.notes if n.onset < end])
+    assert len({n.voice for n in run}) == 1
+    assert run[0].onset == 0 and run[-1].onset + run[-1].duration == end
+    assert all(a.onset + a.duration == b.onset for a, b in zip(run, run[1:]))
+    assert [n for n in sweep.notes if n.onset >= end] == [n for n in call.notes if n.onset >= end]

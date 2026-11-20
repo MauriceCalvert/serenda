@@ -34,7 +34,10 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # consumer for it FIRST (the #0306 rule: an idiom nothing reads is silently different music), then add
 # it back here and to that Form's `legal_idioms`. FORTSPINNUNG_IDIOM and PEDAL_IDIOM, read by nothing
 # but the common.constants re-export, went with them.
+MANUAL_SWEEP_IDIOM: str = "sweep"
 VALID_IDIOMS: frozenset[str] = frozenset({
+    "call",               # the organ call and echo
+    MANUAL_SWEEP_IDIOM,   # the continuous organ opening
     "broken_chord",       # arpeggiated chord tones (brise)
     "walking_bass",       # a stepwise running lead line
     "chordal",            # homophonic block harmony
