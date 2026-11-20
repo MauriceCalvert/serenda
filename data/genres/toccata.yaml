@@ -56,5 +56,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: tonic_pedal
+  rhetorical_pause:
+    settings:
+      <<: *organ_defaults
+      idiom: rhetorical_pause
 <<: *organ_defaults
 idiom: call

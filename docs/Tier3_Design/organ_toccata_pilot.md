@@ -85,3 +85,8 @@ Select `--variant tonic_pedal` to sustain one tonic under the first two bars
 of subject-shaped manual arpeggiation. Each run crosses into another octave,
 and the second adds a group of sixteenths while the feet hold. The pedal releases at the start of bar 3.
 The manual continues alone until the full chordal reply.
+
+Select `--variant rhetorical_pause` for a full tonic chord, followed by silence
+for the rest of the first bar. The seed chooses a quarter- or half-note chord.
+The upper manual starts the subject head on the next downbeat and develops it
+as a continuous sweep.

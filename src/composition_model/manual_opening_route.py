@@ -4,16 +4,20 @@ from fractions import Fraction
 from itertools import cycle
 
 from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, MANUAL_SWEEP_IDIOM, RUNNING_IMITATION_IDIOM
-from common.domain import GestureCell, HarmonicSlot, Scoring
+from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlot, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
-from composition_model.manual_chord_flourish import OpeningLayout, chord_flourish_bar, draw_chord_flourish
+from composition_model.manual_chord_flourish import (
+    OpeningLayout, chord_flourish_bar, draw_chord_flourish, draw_rhetorical_pause, rhetorical_chord,
+)
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
+from composition_model.manual_sweep import sweep_opening
 from rng import RngSource
+from theory.grid_harmony import slot_at
 from tracer import Tracer
 
 
@@ -24,6 +28,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "pedal solo opening"
     if handoff.continuation is Continuation.TONIC_PEDAL:
         return "tonic pedal with manual arpeggiation"
+    if handoff.continuation is Continuation.RHETORICAL_PAUSE:
+        return "opening chord and rhetorical silence"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -33,7 +39,10 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
     flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM or handoff.carry_upper else ()
     delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else (
         MANUAL_HANDOFF_DELAY if handoff.continuation is Continuation.OCTAVE_EXCHANGE else None)
-    if flourishes:
+    if handoff.continuation is Continuation.RHETORICAL_PAUSE:
+        flourishes = draw_rhetorical_pause(bars=bars, rng=rng)
+        tracer.trace_decision(f"L2s Rhetorical silence: release at {flourishes[0]}, restart on bar 2")
+    elif flourishes:
         tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     if delay is not None:
         tracer.trace_decision(f"L2s Running imitation: answer delay {delay} whole notes")
@@ -44,6 +53,19 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
     return flourishes, delay, targets
 
 
+def opening_sweep(
+    *, spec: FigurationSpec, grid: HarmonicGrid, cell: GestureCell, degree: int, scoring: Scoring,
+    targets: tuple[int, ...], handoff: OpeningArrival,
+) -> tuple[Line, ...]:
+    offset = int(handoff.continuation is Continuation.RHETORICAL_PAUSE)
+    pedal = handoff.continuation is Continuation.PEDAL_SWEEP
+    slots = tuple(slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1))
+                  for index in range(offset, spec.bars))
+    lines = sweep_opening(cell=cell, degree=1 if pedal else degree, slots=slots,
+                          instrument=scoring.assignments[spec.lead_part], targets=targets[offset:], pedal=pedal)
+    return ((),) * offset + lines
+
+
 def opening_bar(
     *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, degree: int, scoring: Scoring,
     sweep: tuple[Line, ...], flourishes: OpeningLayout, imitation_delay: Fraction | None,
@@ -52,6 +74,8 @@ def opening_bar(
     """Lay out the selected opening's notes in the planned bar."""
     if continuation is Continuation.TONIC_PEDAL:
         return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
+    if continuation is Continuation.RHETORICAL_PAUSE and index == 0:
+        return rhetorical_chord(slot=slot, parts=parts, layout=flourishes)
     if flourishes and (flourishes[index] or imitation_delay is None):
         return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)
     if imitation_delay is not None:

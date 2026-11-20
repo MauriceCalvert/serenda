@@ -265,3 +265,19 @@ def check_tonic_pedal_sounds_once_under_accelerating_manuals(genre: str) -> None
     assert len(first) == 8 and len(second) == 10
     assert min(note.duration for note in second) < min(note.duration for note in first)
     assert len({note.voice for note in result.notes if note.onset == seam}) == 4
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_rhetorical_pause_releases_every_voice_before_the_subject(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "rhetorical_pause",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    chord = [note for note in result.notes if note.onset < 1]
+    assert len({note.voice for note in chord}) == 4 and len(chord) == 4
+    assert {note.onset for note in chord} == {0}
+    duration, = {note.duration for note in chord}
+    assert duration in (Fraction(1, 4), Fraction(1, 2))
+    restart = [note for note in result.notes if 1 <= note.onset < 2]
+    assert restart[0].onset == 1
+    assert {note.voice for note in restart} == {result.scoring.formation.first_in_order()}
+    assert len(restart) > 4

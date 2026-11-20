@@ -19,6 +19,15 @@ def draw_chord_flourish(*, bars: int, rng: RngSource) -> OpeningLayout:
     return tuple(durations)
 
 
+def draw_rhetorical_pause(*, bars: int, rng: RngSource) -> OpeningLayout:
+    return (rng.choice((_SHORT, _LONG)),) + (Fraction(0),) * (bars - 1)
+
+
+def rhetorical_chord(*, slot: HarmonicSlot, parts: SectionParts, layout: OpeningLayout) -> dict[int, Line]:
+    voices = chord_flourish_bar(slot=slot, figure=(), parts=parts, index=0, layout=layout)
+    return {**voices, parts.foundation: ((slot.start, layout[0], chord_stack(slot, 2)[0]),)}
+
+
 def chord_flourish_bar(
     *, slot: HarmonicSlot, figure: Line, parts: SectionParts, index: int, layout: OpeningLayout,
 ) -> dict[int, Line]:
