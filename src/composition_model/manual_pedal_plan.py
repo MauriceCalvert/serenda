@@ -21,6 +21,7 @@ from composition_model.manual_handoff_rules import OpeningArrival, describe_hand
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar
 from composition_model.manual_pedal_form import RunProfile, draw_run_profile, harmonic_sections
 from composition_model.manual_pedal_opening import chord_stack, sweep_opening
+from composition_model.manual_suspension import join_carried_spans, prepare_upper, suspension_at
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from rng import RngSource
@@ -91,12 +92,17 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
             voices = arrival if arrival is not None else _accompanied(
                 onset=onset, index=index, slot=slot, parts=parts, cell=cell, scoring=scoring,
                 chordal=phase == 2, run_profile=profiles[index])
+        if phase == 0 and handoff.carry_upper and index == spec.bars - 1:
+            voices = prepare_upper(voices=voices, slot=slot, parts=parts)
         for part, line in voices.items():
             lines[part].extend(line)
+    suspensions = (suspension_at(slot=slot_at(grid=grid, onset=Fraction(spec.start_bar - 1)), part=parts.lead),) if (
+        phase == 1 and handoff.carry_upper) else ()
     planned = ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
-                       suspensions=(), cost=0, tried=0, fallbacks=())
+                       suspensions=suspensions, cost=0, tried=0, fallbacks=())
     if phase == 0:
-        validate_opening_release(opening=planned, boundary=Fraction(spec.start_bar + spec.bars - 1))
+        validate_opening_release(opening=planned, boundary=Fraction(spec.start_bar + spec.bars - 1),
+                                 carry_part=parts.lead if handoff.carry_upper else None)
     return planned
 
 
@@ -123,9 +129,10 @@ def plan_manual_pedal(
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
     flourishes, imitation_delay, targets = draw_opening_layout(cell=cell, idiom=brief.idiom, bars=specs[0].bars, handoff=handoff, rng=content_rng, tracer=tracer)
-    return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
+    spans = [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
                                          name="continuous manual sweep" if brief.idiom == MANUAL_SWEEP_IDIOM and i == 0 else name, phase=i,
                                          pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom, flourishes=flourishes, imitation_delay=imitation_delay, targets=targets, handoff=handoff,
                                          profiles=tuple(draw_run_profile(index=index, chordal=i == 2, rng=content_rng)
                                                         for index in range(spec.bars)) if i else ()))
-            for i, (spec, (name, _)) in enumerate(zip(specs, phases, strict=True))], grid
+            for i, (spec, (name, _)) in enumerate(zip(specs, phases, strict=True))]
+    return (join_carried_spans(spans) if handoff.carry_upper else spans), grid

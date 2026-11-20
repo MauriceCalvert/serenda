@@ -8,6 +8,7 @@ from common.domain import GestureCell, HarmonicSlot, Scoring
 from common.domain_chordal import ChordalPlan, Line
 from common.section_parts import SectionParts
 from composition_model.manual_handoff_rules import EntryOperation, OpeningArrival, PartRole
+from composition_model.manual_suspension import BEAT, resolve_upper
 from composition_model.manual_imitation import running_imitation_bar
 from composition_model.manual_pedal_opening import pedal_entrance, pedal_reply
 
@@ -37,10 +38,15 @@ def _chordal_reply(ctx: EntryContext) -> dict[int, Line]:
     return pedal_reply(onset=ctx.slot.start, slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
 
 
+def _resolve_suspension(ctx: EntryContext) -> dict[int, Line]:
+    return resolve_upper(slot=ctx.slot, parts=ctx.parts)
+
+
 _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.PEDAL_RUN: _pedal_run,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,
+    EntryOperation.RESOLVE_SUSPENSION: _resolve_suspension,
 }
 
 
@@ -61,7 +67,16 @@ def handoff_bar(
     return voices
 
 
-def validate_opening_release(*, opening: ChordalPlan, boundary: Fraction) -> None:
-    """Each body entry starts with the parts declared by its operation."""
-    assert all(onset + duration <= boundary for line in opening.lines.values() for onset, duration, _ in line), (
+def validate_opening_release(*, opening: ChordalPlan, boundary: Fraction, carry_part: int | None = None) -> None:
+    """Only a declared prepared note may sound across the opening boundary."""
+    carried = {part for part, line in opening.lines.items() for onset, duration, _ in line
+               if onset + duration > boundary}
+    if carry_part is not None:
+        assert carried == {carry_part}, (
+            f"only the prepared voice may carry into the body at {boundary}")
+        onset, duration, _ = opening.lines[carry_part][-1]
+        assert onset == boundary - BEAT and onset + duration == boundary + BEAT, (
+            f"the prepared voice must tie across the boundary at {boundary}")
+        return
+    assert not carried, (
         f"the organ opening must release every voice by the body entrance at {boundary}")

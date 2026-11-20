@@ -133,3 +133,17 @@ def check_the_release_contract_refuses_a_note_carried_into_the_body() -> None:
     validate_opening_release(opening=opening, boundary=Fraction(1))
     with pytest.raises(AssertionError, match="release every voice"):
         validate_opening_release(opening=opening, boundary=Fraction(1, 2))
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_prepared_suspension_sounds_once_and_resolves_after_the_boundary(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "prepared_suspension",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    plan = result.plan.figurations[0].chordal
+    assert plan is not None
+    held, = plan.suspensions
+    line = [note for note in result.notes if note.voice == held.part]
+    sounding, = [note for note in line if note.onset <= held.onset < note.onset + note.duration]
+    assert sounding.onset < held.onset and sounding.pitch == held.held
+    resolution, = [note for note in line if note.onset == sounding.onset + sounding.duration]
+    assert resolution.pitch == held.resolution and held.held - held.resolution in (1, 2)

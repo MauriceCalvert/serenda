@@ -4,6 +4,7 @@ default: brief_answer
 options:
   pedal_entrance: [pedal_takeover]
   chord_flourish: [pedal_takeover, manual_prolongation]
+  prepared_suspension: [prepared_dominant]
 handoffs:
   brief_answer:
     continuation: solo
@@ -23,4 +24,11 @@ handoffs:
     release: all
     body:
       - {operation: octave_exchange, degree: 5, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  prepared_dominant:
+    continuation: solo
+    arrival_degree: 4
+    release: carry_upper
+    body:
+      - {operation: resolve_suspension, degree: 5, lead: pedal, companions: [upper, inner, lower]}
       - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}

@@ -19,7 +19,7 @@ from tracer import Tracer
 def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, handoff: OpeningArrival, rng: RngSource,
                         tracer: Tracer) -> tuple[OpeningLayout, Fraction | None, tuple[int, ...]]:
     """Draw the timing decisions used by the selected opening."""
-    flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM else ()
+    flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM or handoff.carry_upper else ()
     delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else (
         MANUAL_HANDOFF_DELAY if handoff.continuation is Continuation.OCTAVE_EXCHANGE else None)
     if flourishes:

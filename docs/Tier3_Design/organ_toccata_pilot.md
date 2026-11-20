@@ -42,10 +42,16 @@ manuals answer at the octave and overlap on a brief diatonic third. The feet ent
 `data/grammars/organ_opening_handoffs.yaml` connects a continuation to its arrival and the
 body's first events. An arrival can reserve the final opening root. Each body event can reserve
 its own root, names the part that leads at its onset, and lists the parts allowed to accompany
-it. Every opening voice releases by the boundary. The planner fixes the declared harmony before
+it. Opening voices release by the boundary unless the arrival declares a prepared upper note. The planner fixes the declared harmony before
 drawing the intervening roots. The event planner consumes the same contract and checks the parts
 each operation emits.
 
 The initial operations are a pedal fragment and run, an octave exchange, and a chordal reply.
 The default row leaves the ordinary body planning in place. More elaborate carry, support and
 resolution rules can extend the contract when their musical operations are implemented.
+
+Select `--variant prepared_suspension` to prepare a 4–3 suspension into the dominant. The last
+opening chord prepares the upper note for a beat. That note sounds without a second attack
+over the pedal and inner voices on the dominant downbeat, then resolves down. The opening
+and the entry share one score owner so the tie can cross their internal harmonic boundary.
+The lower parts release before the new harmony.

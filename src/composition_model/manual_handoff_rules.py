@@ -15,6 +15,7 @@ class EntryOperation(str, Enum):
     PEDAL_RUN = "pedal_fragment_run"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"
+    RESOLVE_SUSPENSION = "resolve_suspension"
 
 
 class PartRole(str, Enum):
@@ -42,6 +43,7 @@ class OpeningArrival:
     name: str
     continuation: Continuation
     arrival_degree: int | None
+    carry_upper: bool
     body: tuple[BodyEntry, ...]
 
 
@@ -50,8 +52,9 @@ def describe_handoff(arrival: OpeningArrival) -> str:
         f"{event.operation.value} on degree {event.degree or 'drawn'}, lead {event.lead.value}, "
         f"companions {', '.join(role.value for role in event.companions) or 'none'}"
         for event in arrival.body)
+    release = "except upper" if arrival.carry_upper else "all"
     return (f"{arrival.name}, continuation {arrival.continuation.value}, "
-            f"arrival degree {arrival.arrival_degree or 'drawn'}, release all; {events or 'ordinary body'}")
+            f"arrival degree {arrival.arrival_degree or 'drawn'}, release {release}; {events or 'ordinary body'}")
 
 def _degree(value: object, source: str) -> int | None:
     assert value is None or (type(value) is int and 1 <= value <= DIATONIC_DEGREE_COUNT), (
@@ -76,12 +79,14 @@ def _arrival(name: str, raw: object) -> OpeningArrival:
     source = f"{_PATH.name} handoff {name!r}"
     data = exact_keys(raw=raw, keys=frozenset({"continuation", "arrival_degree", "release", "body"}), source=source)
     assert data["continuation"] in tuple(Continuation), f"{source}: invalid continuation {data['continuation']!r}"
-    assert data["release"] == "all" and isinstance(data["body"], list), (
-        f"{source}: the opening must release all parts and name a list of body events")
+    assert data["release"] in ("all", "carry_upper") and isinstance(data["body"], list), (
+        f"{source}: the opening must name a supported release policy and a list of body events")
+    body = tuple(_entry(entry, f"{source} body[{i}]") for i, entry in enumerate(data["body"]))
+    carry_upper = data["release"] == "carry_upper"
+    assert carry_upper == bool(body and body[0].operation is EntryOperation.RESOLVE_SUSPENSION), (
+        f"{source}: an upper carry requires a suspension resolution as the first body event")
     return OpeningArrival(name=name, continuation=Continuation(data["continuation"]),
-                          arrival_degree=_degree(data["arrival_degree"], source),
-                          body=tuple(_entry(entry, f"{source} body[{i}]") for i, entry in enumerate(data["body"])))
-
+                          arrival_degree=_degree(data["arrival_degree"], source), carry_upper=carry_upper, body=body)
 
 def draw_handoff(*, idiom: str | None, rng: RngSource) -> OpeningArrival:
     data = exact_keys(raw=unique_yaml(text=_PATH.read_text(encoding="utf-8"), source=str(_PATH)),

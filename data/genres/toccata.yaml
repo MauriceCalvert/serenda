@@ -28,5 +28,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: running_imitation
+  prepared_suspension:
+    settings:
+      <<: *organ_defaults
+      idiom: prepared_suspension
 <<: *organ_defaults
 idiom: call

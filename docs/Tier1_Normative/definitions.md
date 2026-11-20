@@ -544,6 +544,7 @@ retired (below).
 | `pedal_entrance` | The organ toccata gives the pedal a solo before a chordal manual reply | [live] |
 | `chord_flourish` | The organ toccata alternates manual chords with running figures | [live] |
 | `running_imitation` | The organ toccata begins with staggered, running manual answers | [live] |
+| `prepared_suspension` | The organ toccata carries a prepared upper note into the dominant | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 
