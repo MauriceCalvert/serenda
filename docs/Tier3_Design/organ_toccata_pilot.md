@@ -80,3 +80,8 @@ the subject fragment with a broad first attack, then develops it through
 seeded eighth-note turns within the pedal compass. Where the run has room,
 a quarter note lets the pedal linger at the turn before changing direction. The last bar settles on the tonic, and both manuals
 enter with the four-part chordal reply on the following downbeat.
+
+Select `--variant tonic_pedal` to sustain one tonic under the first two bars
+of subject-shaped manual arpeggiation. Each run crosses into another octave,
+and the second adds a group of sixteenths while the feet hold. The pedal releases at the start of bar 3.
+The manual continues alone until the full chordal reply.

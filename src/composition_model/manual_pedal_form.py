@@ -4,7 +4,8 @@ from fractions import Fraction
 from random import Random
 
 from common.domain import ResolvedBrief
-from composition_model.manual_handoff_rules import OpeningArrival
+from composition_model.manual_handoff_rules import Continuation, OpeningArrival
+from composition_model.manual_pedal_point import TONIC_PEDAL_BARS
 from planner.fixed_roots import FixedRoot
 from planner.harmonic_grammar import OPEN_CLOSE
 from planner.phrase_plan import plan_phrased_body
@@ -36,6 +37,8 @@ def harmonic_sections(*, brief: ResolvedBrief, key_journey: list[tuple[int, str]
     lengths = section_lengths(brief)
     starts = (1, 1 + lengths[0], 1 + sum(lengths[:2]))
     fixed = {bar: FixedRoot(key=brief.home_key, degree=1) for bar in starts}
+    if handoff.continuation is Continuation.TONIC_PEDAL:
+        fixed.update({bar: FixedRoot(key=brief.home_key, degree=1) for bar in range(1, TONIC_PEDAL_BARS + 1)})
     seam = starts[1]
     assert len(handoff.body) <= lengths[1], f"{handoff.name}: body entries do not fit the pedal phrase"
     if handoff.arrival_degree is not None:

@@ -90,7 +90,8 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
             voices = {spec.lead_part: opening[index]}
         elif phase == 0:
             voices = opening_bar(slot=slot, index=index, parts=parts, cell=cell, degree=degree, scoring=scoring,
-                                 sweep=opening, flourishes=flourishes, imitation_delay=imitation_delay)
+                                 sweep=opening, flourishes=flourishes, imitation_delay=imitation_delay,
+                                 continuation=handoff.continuation, target=targets[index])
         else:
             arrival = handoff_bar(handoff=handoff, index=index, slot=slot, cell=cell, degree=degree,
                                   parts=parts, scoring=scoring) if phase == 1 else None

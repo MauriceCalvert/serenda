@@ -9,6 +9,7 @@ options:
   contrary_expansion: [manual_expansion]
   echo_dialogue: [manual_echo_reply]
   pedal_solo: [pedal_sweep_reply]
+  tonic_pedal: [tonic_pedal_reply]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -78,6 +79,12 @@ handoffs:
   pedal_sweep_reply:
     continuation: pedal_sweep
     arrival_degree: 1
+    release: all
+    body:
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  tonic_pedal_reply:
+    continuation: tonic_pedal
+    arrival_degree: null
     release: all
     body:
       - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}

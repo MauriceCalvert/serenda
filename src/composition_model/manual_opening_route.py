@@ -12,6 +12,7 @@ from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
+from composition_model.manual_pedal_point import tonic_pedal_bar
 from rng import RngSource
 from tracer import Tracer
 
@@ -21,6 +22,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return name
     if handoff.continuation is Continuation.PEDAL_SWEEP:
         return "pedal solo opening"
+    if handoff.continuation is Continuation.TONIC_PEDAL:
+        return "tonic pedal with manual arpeggiation"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -44,8 +47,11 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
 def opening_bar(
     *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, degree: int, scoring: Scoring,
     sweep: tuple[Line, ...], flourishes: OpeningLayout, imitation_delay: Fraction | None,
+    continuation: Continuation, target: int,
 ) -> dict[int, Line]:
     """Lay out the selected opening's notes in the planned bar."""
+    if continuation is Continuation.TONIC_PEDAL:
+        return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
     if flourishes and (flourishes[index] or imitation_delay is None):
         return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)
     if imitation_delay is not None:

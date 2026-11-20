@@ -246,3 +246,22 @@ def check_pedal_sweep_opens_alone_and_lands_before_the_manuals(genre: str) -> No
     assert solo[-1].pitch == solo[0].pitch and solo[-1].duration == Fraction(1, 4)
     assert solo[-1].onset + solo[-1].duration == seam
     assert len({note.voice for note in result.notes if note.onset == seam}) == 4
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_tonic_pedal_sounds_once_under_accelerating_manuals(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "tonic_pedal",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    opening, body, _ = result.plan.figurations
+    pedal = formation.foundation()
+    seam = body.start_bar - 1
+    held, = [note for note in result.notes if note.voice == pedal and note.onset < seam]
+    assert held.onset == 0 and held.duration == 2
+    assert opening.progression[:2] == (1, 1)
+    first, second = ([note for note in result.notes if note.voice == formation.first_in_order()
+                      and bar <= note.onset < bar + 1] for bar in (0, 1))
+    assert len(first) == 8 and len(second) == 10
+    assert min(note.duration for note in second) < min(note.duration for note in first)
+    assert len({note.voice for note in result.notes if note.onset == seam}) == 4
