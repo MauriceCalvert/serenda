@@ -40,5 +40,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: contrary_expansion
+  echo_dialogue:
+    settings:
+      <<: *organ_defaults
+      idiom: echo_dialogue
 <<: *organ_defaults
 idiom: call

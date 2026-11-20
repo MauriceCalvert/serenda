@@ -7,6 +7,7 @@ options:
   prepared_suspension: [prepared_dominant]
   pedal_ostinato: [ostinato_under_manuals]
   contrary_expansion: [manual_expansion]
+  echo_dialogue: [manual_echo_reply]
 handoffs:
   brief_answer:
     continuation: solo
@@ -48,4 +49,11 @@ handoffs:
     release: all
     body:
       - {operation: contrary_expansion, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  manual_echo_reply:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_echo, degree: 1, lead: upper, companions: [lower]}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

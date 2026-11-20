@@ -15,6 +15,7 @@ class EntryOperation(str, Enum):
     PEDAL_RUN = "pedal_fragment_run"
     PEDAL_OSTINATO = "pedal_ostinato"
     CONTRARY_EXPANSION = "contrary_expansion"
+    MANUAL_ECHO = "manual_echo"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"
     RESOLVE_SUSPENSION = "resolve_suspension"

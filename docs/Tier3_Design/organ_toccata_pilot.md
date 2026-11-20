@@ -65,3 +65,7 @@ Select `--variant contrary_expansion` to place the contrary-motion operation at 
 One manual climbs the local triad while the other descends, using a pulse derived from the
 subject head. The planner checks each dyad and both compasses, then gives the widening lines
 a four-part answer with pedal.
+
+Select `--variant echo_dialogue` to pass the head from upper to lower manual at
+the handoff. The first statement releases by the middle of the bar, where the
+echo begins. The next bar brings in the pedal with a chordal reply.

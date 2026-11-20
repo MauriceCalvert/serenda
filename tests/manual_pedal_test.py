@@ -183,3 +183,23 @@ def check_contrary_expansion_widens_before_pedal_entry(genre: str) -> None:
     assert all(a.pitch < b.pitch for a, b in zip(high, high[1:]))
     assert all(a.pitch > b.pitch for a, b in zip(low, low[1:]))
     assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_manual_echo_passes_the_subject_before_the_pedal_reply(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "echo_dialogue",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    start = result.plan.figurations[1].start_bar - 1
+    upper = formation.first_in_order()
+    notes = [note for note in result.notes if start <= note.onset < start + 1]
+    call = [note for note in notes if note.voice == upper]
+    answer = [note for note in notes if note.voice != upper]
+    assert len(call) == len(answer) >= 2
+    delay = answer[0].onset - call[0].onset
+    assert delay == Fraction(1, 2)
+    assert call[-1].onset + call[-1].duration <= answer[0].onset
+    assert all(b.onset - a.onset == delay and b.duration == a.duration and a.pitch - b.pitch == 12
+               for a, b in zip(call, answer, strict=True))
+    assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1

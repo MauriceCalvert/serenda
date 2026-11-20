@@ -16,6 +16,7 @@ _UNIT = Fraction(1, 16)
 _ENTRY_OFFSETS = (Fraction(1, 4), Fraction(1, 2))
 _THIRDS = (3, 4)
 _RUN_REACH = 7
+_HIGH_OCTAVES, _LOW_OCTAVES = (4, 5, 3), (3, 2, 4)
 
 
 def draw_imitation_delay(*, cell: GestureCell, rng: RngSource) -> Fraction:
@@ -46,6 +47,22 @@ def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction
     return onset, min(duration, _UNIT), hold
 
 
+def manual_echo_bar(
+    *, slot: HarmonicSlot, cell: GestureCell, parts: SectionParts, scoring: Scoring,
+) -> dict[int, Line]:
+    """Pass the same subject head from one manual to the other without overlap."""
+    upper, lower = parts.lead, parts.inner[-1]
+    reply = slot.start + (slot.end - slot.start) / 2
+    assert sum(cell.durations) <= reply - slot.start, "the subject head must fit each half of the echo"
+    anchor = degree_of_pc(pc=slot.root_pc, key=slot.local_key)
+    return {
+        upper: head_line(cell=cell, key=slot.local_key, degree=anchor, onset=slot.start,
+                         octaves=_HIGH_OCTAVES, instrument=scoring.assignments[upper], fragment=False),
+        lower: head_line(cell=cell, key=slot.local_key, degree=anchor, onset=reply,
+                         octaves=_LOW_OCTAVES, instrument=scoring.assignments[lower], fragment=False),
+    }
+
+
 def running_imitation_bar(
     *, slot: HarmonicSlot, cell: GestureCell, degree: int, index: int, delay: Fraction,
     parts: SectionParts, scoring: Scoring,
@@ -54,16 +71,15 @@ def running_imitation_bar(
     upper, lower = parts.lead, parts.inner[-1]
     upper_first = index % 2 == 0  # lawcheck: L028 index within two alternating manual roles
     lead, follow = (upper, lower) if upper_first else (lower, upper)
-    high_octaves, low_octaves = (4, 5, 3), (3, 2, 4)
     anchor = degree + degree_of_pc(pc=slot.root_pc, key=slot.local_key) - 1
     statement = head_line(
         cell=_extend(cell=cell, span=delay, direction=-1 if upper_first else 1),
         key=slot.local_key, degree=anchor, onset=slot.start,
-        octaves=high_octaves if upper_first else low_octaves,
+        octaves=_HIGH_OCTAVES if upper_first else _LOW_OCTAVES,
         instrument=scoring.assignments[lead], fragment=False)
     answer = head_line(
         cell=_extend(cell=cell, span=slot.end - slot.start - delay, direction=1 if upper_first else -1),
         key=slot.local_key, degree=anchor, onset=slot.start + delay,
-        octaves=low_octaves if upper_first else high_octaves,
+        octaves=_LOW_OCTAVES if upper_first else _HIGH_OCTAVES,
         instrument=scoring.assignments[follow], fragment=False)
     return {lead: statement + (_overlap(answer=answer, slot=slot, above=upper_first),), follow: answer}
