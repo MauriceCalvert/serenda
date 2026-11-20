@@ -25,3 +25,8 @@ The pedal and chordal phrases use the same plan in both variants.
 Select `--variant pedal_entrance` for eight solo pedal attacks after the manual call. The feet
 state the subject fragment in eighth notes and run back to the tonic. The manuals reply with a
 four-part chord and resume the run. The pedal stays out of the later lower-manual solo.
+
+Select `--variant chord_flourish` for manual chords alternating with the subject-derived run.
+The seed places an uninterrupted flourish in one of the two interior opening bars and chooses
+how long each chord holds. A chord launches the opening and another crowns its last bar.
+The later sections and harmonic route still use the pilot plan.

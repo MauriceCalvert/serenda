@@ -49,7 +49,7 @@ class ManualPedalModel(SectionalModel):
     ) -> PlanSpans:
         assert pair is not None, "the organ toccata needs a library subject to develop"
         spans, grid = plan_manual_pedal(brief=brief, pair=pair, scoring=scoring, cadences=cadences,
-                                        key_journey=key_journey, total_bars=total_bars, tracer=tracer)
+                                        key_journey=key_journey, total_bars=total_bars, content_rng=content_rng, tracer=tracer)
         final = cadences[-1]
         tail = spans[-1].chordal
         assert tail is not None, "the manual and pedal plan must seat the close from its final reply"

@@ -20,5 +20,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: pedal_entrance
+  chord_flourish:
+    settings:
+      <<: *organ_defaults
+      idiom: chord_flourish
 <<: *organ_defaults
 idiom: call

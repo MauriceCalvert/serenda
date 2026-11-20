@@ -10,14 +10,16 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_CHORDAL
-from common.constants_taxonomy import MANUAL_SWEEP_IDIOM, PEDAL_ENTRANCE_IDIOM
+from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, MANUAL_SWEEP_IDIOM, PEDAL_ENTRANCE_IDIOM
 from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, GestureCell, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
+from composition_model.manual_chord_flourish import OpeningLayout, chord_flourish_bar, draw_chord_flourish
 from composition_model.manual_pedal_opening import call_bar, chord_stack, pedal_entrance, pedal_reply, sweep_opening
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
+from rng import RngSource
 from theory.grid_harmony import slot_at
 from tracer import Tracer
 
@@ -91,30 +93,30 @@ def _accompanied(
 
 
 def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
-           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, idiom: str | None) -> ChordalPlan:
+           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, idiom: str | None, flourishes: OpeningLayout) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
     instrument = scoring.assignments[parts.lead]
     degree = pair.subject_degrees[0]
     opening = sweep_opening(cell=cell, degree=degree, instrument=instrument, slots=tuple(
         slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1)) for index in range(spec.bars)
-    )) if idiom == MANUAL_SWEEP_IDIOM and phase == 0 else ()
+    )) if phase == 0 and (idiom == MANUAL_SWEEP_IDIOM or flourishes) else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)
         strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=chord_stack(slot, 2)[_ROOT], opens_slot=True))
         if phase == 0:
-            lines[parts.lead].extend(opening[index] if opening else call_bar(
-                onset=onset, index=index, slot=slot, degree=degree, cell=cell, instrument=instrument))
-            continue
-        if idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 0:
-            lines[parts.foundation].extend(pedal_entrance(
-                cell=cell, slot=slot, instrument=scoring.assignments[parts.foundation]))
-            continue
-        voices = (pedal_reply(onset=onset, slot=slot, parts=parts, cell=cell)
-                  if idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 1 else
-                  _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
-                               scoring=scoring, chordal=phase == 2))
+            voices = (chord_flourish_bar(slot=slot, figure=opening[index], parts=parts, index=index, layout=flourishes)
+                      if flourishes else {parts.lead: opening[index] if opening else call_bar(
+                          onset=onset, index=index, slot=slot, degree=degree, cell=cell, instrument=instrument)})
+        elif idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 0:
+            voices = {parts.foundation: pedal_entrance(
+                cell=cell, slot=slot, instrument=scoring.assignments[parts.foundation])}
+        elif idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 1:
+            voices = pedal_reply(onset=onset, slot=slot, parts=parts, cell=cell)
+        else:
+            voices = _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
+                                  scoring=scoring, chordal=phase == 2)
         for part, line in voices.items():
             lines[part].extend(line)
     return ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
@@ -123,7 +125,7 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
 
 def plan_manual_pedal(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair, scoring: Scoring, cadences: list[CadenceSpec], key_journey: list[tuple[int, str]],
-    total_bars: int, tracer: Tracer,
+    total_bars: int, content_rng: RngSource, tracer: Tracer,
 ) -> tuple[list[FigurationSpec], HarmonicGrid]:
     assert brief.metre == (4, 4), f"manual and pedal sections are authored in 4/4, got {brief.metre}"
     parts = section_parts(scoring=scoring)
@@ -140,7 +142,10 @@ def plan_manual_pedal(
         authored=frozenset(range(1, bar)), tracer=tracer)
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
+    flourishes = draw_chord_flourish(rng=content_rng) if brief.idiom == CHORD_FLOURISH_IDIOM else ()
+    if flourishes:
+        tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
                                          name="continuous manual sweep" if brief.idiom == MANUAL_SWEEP_IDIOM and i == 0 else name, phase=i,
-                                         pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom))
+                                         pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom, flourishes=flourishes))
             for i, (spec, (name, _)) in enumerate(zip(specs, _PHASES, strict=True))], grid

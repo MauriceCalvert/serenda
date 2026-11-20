@@ -67,3 +67,19 @@ def check_pedal_entrance_is_solo_and_has_a_four_part_answer(genre: str) -> None:
     assert len(solo) == 8 and all(n.voice == pedal for n in solo)
     assert solo[0].onset == start and solo[-1].onset + solo[-1].duration == reply
     assert {n.voice for n in result.notes if n.onset == reply} == set(result.scoring.assignments)
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) -> None:
+    brief = {"genre": genre, "home_key": "Dm", "variant": "chord_flourish", "subject_stem": "subject_Am_1292_175"}
+    layouts = []
+    for seed in (1002, 1003):
+        result = compose({**brief, "seed": seed}, trace=False)
+        assert result.drawn_subject == brief["subject_stem"]
+        assert result.scoring is not None and result.scoring.formation is not None
+        lead = result.scoring.formation.first_in_order()
+        end = result.plan.figurations[0].bars
+        chords = {(n.onset, n.duration) for n in result.notes if n.voice != lead and n.onset < end}
+        assert len(chords) == 3
+        layouts.append(chords)
+    assert layouts[0] != layouts[1]

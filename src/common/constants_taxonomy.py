@@ -36,7 +36,9 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # but the common.constants re-export, went with them.
 MANUAL_SWEEP_IDIOM: str = "sweep"
 PEDAL_ENTRANCE_IDIOM: str = "pedal_entrance"
+CHORD_FLOURISH_IDIOM: str = "chord_flourish"
 VALID_IDIOMS: frozenset[str] = frozenset({
+    CHORD_FLOURISH_IDIOM,
     PEDAL_ENTRANCE_IDIOM,  # a solo pedal answer before the manuals return
     "call",               # the organ call and echo
     MANUAL_SWEEP_IDIOM,   # the continuous organ opening
