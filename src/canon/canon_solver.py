@@ -26,7 +26,10 @@ from canon.canon_span_plan import span_at
 from weave.weave_line import WeaveLine
 
 
-def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
+_PROGRESS_INTERVAL = 100
+
+
+def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer) -> bool:
     """Grow the generator through its scheduled spans until it fills the body; True on success,
     False on a dead end or an exhausted budget. Forward-checking DFS: the current span's candidates
     in true-cost order, the gate run lazily on each until one is clean and leads to a full
@@ -38,6 +41,10 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
     if counter[0] >= ctx.node_budget:
         return False
     counter[0] += 1
+    if counter[0] % _PROGRESS_INTERVAL == 0:
+        progress(tracer=tracer, line=(
+            f"Canon search: {counter[0]}/{ctx.node_budget} nodes, "
+            f"current onset {gen.total()} of {ctx.body_end} whole notes"))
     fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
     span = span_at(schedule=ctx.schedule, onset=gen.total())
     # The anchor is snapshot here, before the loop mutates the generator: the candidate stream is
@@ -48,7 +55,7 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int]) -> bool:
         if candidate_faults(ctx=ctx, anchor=anchor, images=images, fixed=fixed):
             continue
         added = gen.append_cell(cell=line, step=step)
-        if _extend(ctx=ctx, gen=gen, counter=counter):
+        if _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer):
             return True
         gen.pop(added)
     return False
@@ -66,7 +73,7 @@ def solve(
     (2026-09-05). The number that distinguishes the two was always here and was thrown away."""
     gen = Generator.opening(subject)
     counter: list[int] = [0]
-    if not _extend(ctx=ctx, gen=gen, counter=counter):
+    if not _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer):
         progress(tracer=tracer, line=(
             f"L1 CanonSolve: REFUSED after {counter[0]} nodes "
             f"(budget {ctx.node_budget}, {len(ctx.vocab)} cells, "

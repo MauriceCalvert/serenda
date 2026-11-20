@@ -145,7 +145,7 @@ class CanonEngineModel(ImitativeModel):
         body_end: Fraction = body_span * bl
         sol = solve_pair(
             brief=brief, pair=pair, spec=spec,
-            key_journey=_aligned_key_journey(brief, body_span), bar_length_=bl, body_end=body_end)
+            key_journey=_aligned_key_journey(brief, body_span), bar_length_=bl, body_end=body_end, tracer=tracer)
         grid = self._grid(
             brief=brief, spec=spec, sol=sol, cadences=cadences, key_journey=key_journey,
             body_end=body_end, total_bars=total_bars, bl=bl, tracer=tracer)

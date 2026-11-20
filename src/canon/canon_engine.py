@@ -269,17 +269,23 @@ def draw_engine_pair(
 def solve_pair(
     *, brief: ResolvedBrief, pair: GeneratedSubjectPair, spec: CanonSpec,
     key_journey: list[tuple[int, str]], bar_length_: Fraction, body_end: Fraction,
+    tracer: Tracer = NULL_TRACER,
 ) -> CanonSolution:
-    """Re-solve the drawn pair (deterministic -> the draw's solution)."""
+    """Solve the drawn subject on the formal plan's actual body."""
     subject = subject_line(pair)
     compass = notional_compass(brief=brief)
     ctx = build_ctx(spec=spec, subject=subject, extras=countersubject_lines(pair),
                     key=brief.home_key, key_journey=key_journey, metre=brief.metre,
                     bar_length_=bar_length_, body_end=body_end, compass=compass,
                     centres=seat_centres(brief=brief, spec=spec), seed=brief.seed)
-    sol = solve(ctx=ctx, subject=subject)
+    bars = body_end / bar_length_  # lawcheck: L028 both operands are whole-note durations
+    progress(tracer=tracer, line=(
+        f"Canon plan: solving {bars} body bars, {len(ctx.schedule)} spans, "
+        f"{len(ctx.vocab)} cells, budget {ctx.node_budget}"))
+    sol = solve(ctx=ctx, subject=subject, tracer=tracer)
     assert sol is not None, (
-        "the pair that solved at the draw no longer solves at render -- the draw and "
-        "render solve contexts disagree; fix the seam, do not relax the canon"
+        f"the drawn subject does not solve on the formal plan's {bars}-bar body; "
+        "see the canon search log for the nodes spent and budget"
     )
+    progress(tracer=tracer, line=f"Canon plan: solved in {sol.nodes} nodes")
     return sol

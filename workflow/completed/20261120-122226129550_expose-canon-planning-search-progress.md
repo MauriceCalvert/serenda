@@ -1,0 +1,3 @@
+## 2026-11-20 (12:22) — Expose canon planning search progress
+
+The C-major octave canon at seed 1000 passed the provisional 8-bar draw in 32 nodes. The inherited imitative reservation raised the formal body to 18 bars. A bounded stack sample and live search counters located the delay in the second strict-pair search, before the free bass, ornament pass or audio render. Console and trace now distinguish the two solves and report plan size, budget and periodic node/onset progress. The three two-voice wet audition renders cleared the checker. The three-voice batch was stopped at the operator request.
