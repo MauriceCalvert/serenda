@@ -12,7 +12,7 @@ from composition_model.manual_chord_flourish import (
 )
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
-from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
+from composition_model.manual_imitation import draw_imitation_delay, register_call, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
 from composition_model.manual_sweep import reiterate_head, sweep_opening
@@ -22,6 +22,11 @@ from theory.grid_harmony import slot_at
 from tracer import Tracer
 
 
+_SWEEP_PICKUP_BARS = {
+    Continuation.RHETORICAL_PAUSE: 1,
+    Continuation.TRILL: 1,
+    Continuation.REGISTER_OPPOSITION: 2,
+}
 _TRILL = GestureCell(
     intervals=(1, -1, 1, -1, 1, -1),
     durations=(Fraction(1, 16),) * 4 + (Fraction(1, 8),) * 2 + (Fraction(1, 4),),
@@ -41,6 +46,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "repeated-note launch into manual sweep"
     if handoff.continuation is Continuation.TRILL:
         return "opening trill into manual sweep"
+    if handoff.continuation is Continuation.REGISTER_OPPOSITION:
+        return "high and low manual calls into sweep"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -68,7 +75,7 @@ def opening_sweep(
     *, spec: FigurationSpec, grid: HarmonicGrid, cell: GestureCell, degree: int, scoring: Scoring,
     targets: tuple[int, ...], handoff: OpeningArrival,
 ) -> tuple[Line, ...]:
-    offset = int(handoff.continuation in (Continuation.RHETORICAL_PAUSE, Continuation.TRILL))
+    offset = _SWEEP_PICKUP_BARS.get(handoff.continuation, 0)
     pedal = handoff.continuation is Continuation.PEDAL_SWEEP
     slots = tuple(slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1))
                   for index in range(offset, spec.bars))
@@ -84,6 +91,8 @@ def opening_bar(
     continuation: Continuation, target: int,
 ) -> dict[int, Line]:
     """Lay out the selected opening's notes in the planned bar."""
+    if continuation is Continuation.REGISTER_OPPOSITION and index < _SWEEP_PICKUP_BARS[continuation]:
+        return register_call(slot=slot, cell=cell, degree=degree, upper=index == 0, parts=parts, scoring=scoring)
     if continuation is Continuation.TRILL and index == 0:
         return {parts.lead: head_line(
             cell=_TRILL, key=slot.local_key, degree=degree, onset=slot.start,

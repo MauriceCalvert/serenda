@@ -68,5 +68,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: trill_opening
+  register_opposition:
+    settings:
+      <<: *organ_defaults
+      idiom: register_opposition
 <<: *organ_defaults
 idiom: call

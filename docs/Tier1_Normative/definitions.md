@@ -554,6 +554,7 @@ retired (below).
 | `rhetorical_pause` | A full opening chord and a silence precede the organ toccata's subject-derived manual sweep | [live] |
 | `repeated_note` | The organ toccata reiterates the subject's first pitch before releasing into a manual sweep | [live] |
 | `trill_opening` | The organ toccata alternates the subject's first pitch and its upper neighbour before a manual sweep | [live] |
+| `register_opposition` | The organ toccata answers a high manual call in a low register before returning to the middle | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

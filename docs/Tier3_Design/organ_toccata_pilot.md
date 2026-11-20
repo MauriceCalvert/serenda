@@ -101,3 +101,7 @@ with its upper neighbour across the first two beats. The trill settles on
 the principal pitch on beat 3, then leaves beat 4 silent. The subject and
 seeded manual sweep begin in bar 2. This gesture is present at every
 ornamentation setting.
+
+Select `--variant register_opposition` for the subject head high on the upper
+manual in bar 1 and low on the second manual in bar 2. The upper manual returns
+to its middle register in bar 3 to develop the head into a continuous sweep.

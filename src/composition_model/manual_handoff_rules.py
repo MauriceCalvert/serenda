@@ -36,6 +36,7 @@ class Continuation(str, Enum):
     RHETORICAL_PAUSE = "rhetorical_pause"
     REPEATED_NOTE = "repeated_note"
     TRILL = "trill"
+    REGISTER_OPPOSITION = "register_opposition"
     OCTAVE_EXCHANGE = "octave_exchange"
 
 

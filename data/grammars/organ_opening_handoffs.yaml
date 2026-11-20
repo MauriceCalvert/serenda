@@ -13,6 +13,7 @@ options:
   rhetorical_pause: [pause_then_sweep]
   repeated_note: [reiteration_then_sweep]
   trill_opening: [trill_then_sweep]
+  register_opposition: [opposed_calls_then_sweep]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -103,6 +104,11 @@ handoffs:
     body: []
   trill_then_sweep:
     continuation: trill
+    arrival_degree: null
+    release: all
+    body: []
+  opposed_calls_then_sweep:
+    continuation: register_opposition
     arrival_degree: null
     release: all
     body: []

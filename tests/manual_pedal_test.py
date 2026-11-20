@@ -310,3 +310,18 @@ def check_trill_opens_the_subject_with_its_upper_neighbour(genre: str) -> None:
     assert trill[-1].onset + trill[-1].duration == Fraction(3, 4)
     subject, = [note for note in result.notes if note.onset == 1]
     assert subject.pitch == principal and subject.voice == trill[0].voice
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_register_opposition_answers_low_before_the_middle_register_run(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "register_opposition",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    high, low, middle = ([n for n in result.notes if bar <= n.onset < bar + 1] for bar in range(3))
+    assert {n.voice for n in high + middle} == {formation.first_in_order()}
+    assert len({n.voice for n in low}) == 1 and low[0].voice not in (high[0].voice, formation.foundation())
+    assert [a.pitch - b.pitch for a, b in zip(high, low, strict=True)] == [24] * len(high)
+    assert [a.duration for a in high] == [b.duration for b in low]
+    assert low[0].pitch < middle[0].pitch < high[0].pitch
+    assert len(middle) > len(high)

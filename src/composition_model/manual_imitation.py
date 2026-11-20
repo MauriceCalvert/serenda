@@ -59,6 +59,16 @@ def manual_sequence_link(*, slot: HarmonicSlot, cell: GestureCell, instrument: I
                      octaves=_HIGH_OCTAVES, instrument=instrument, fragment=False)
 
 
+def register_call(
+    *, slot: HarmonicSlot, cell: GestureCell, degree: int, upper: bool, parts: SectionParts, scoring: Scoring,
+) -> dict[int, Line]:
+    """Place the same call at opposite ends of the manual compass."""
+    part = parts.lead if upper else parts.inner[-1]
+    return {part: head_line(cell=cell, key=slot.local_key, degree=degree, onset=slot.start,
+                            octaves=(5, 4) if upper else _LOW_OCTAVES,
+                            instrument=scoring.assignments[part], fragment=False)}
+
+
 def manual_echo_bar(
     *, slot: HarmonicSlot, cell: GestureCell, parts: SectionParts, scoring: Scoring,
 ) -> dict[int, Line]:
