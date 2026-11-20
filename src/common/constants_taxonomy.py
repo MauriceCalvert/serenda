@@ -48,6 +48,7 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "pedal_solo",
     "tonic_pedal",
     "rhetorical_pause",
+    "repeated_note",
     CHORD_FLOURISH_IDIOM,
     PEDAL_ENTRANCE_IDIOM,  # a solo pedal answer before the manuals return
     "call",               # the organ call and echo

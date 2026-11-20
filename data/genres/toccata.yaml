@@ -60,5 +60,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: rhetorical_pause
+  repeated_note:
+    settings:
+      <<: *organ_defaults
+      idiom: repeated_note
 <<: *organ_defaults
 idiom: call

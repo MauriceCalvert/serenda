@@ -34,6 +34,7 @@ class Continuation(str, Enum):
     PEDAL_SWEEP = "pedal_sweep"
     TONIC_PEDAL = "tonic_pedal"
     RHETORICAL_PAUSE = "rhetorical_pause"
+    REPEATED_NOTE = "repeated_note"
     OCTAVE_EXCHANGE = "octave_exchange"
 
 

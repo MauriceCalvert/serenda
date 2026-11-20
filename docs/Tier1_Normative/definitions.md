@@ -552,6 +552,7 @@ retired (below).
 | `pedal_solo` | The organ toccata begins with a subject-derived pedal sweep before the manuals enter | [live] |
 | `tonic_pedal` | The organ toccata opens with accelerating manual arpeggiation above a sustained tonic pedal | [live] |
 | `rhetorical_pause` | A full opening chord and a silence precede the organ toccata's subject-derived manual sweep | [live] |
+| `repeated_note` | The organ toccata reiterates the subject's first pitch before releasing into a manual sweep | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

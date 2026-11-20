@@ -90,3 +90,8 @@ Select `--variant rhetorical_pause` for a full tonic chord, followed by silence
 for the rest of the first bar. The seed chooses a quarter- or half-note chord.
 The upper manual starts the subject head on the next downbeat and develops it
 as a continuous sweep.
+
+Select `--variant repeated_note` to reiterate the first pitch of the subject
+three times in the first beat. The order of the short and long attacks follows
+the direction of the subject's first interval. The subject enters on beat 2
+and leads into the seeded manual sweep.

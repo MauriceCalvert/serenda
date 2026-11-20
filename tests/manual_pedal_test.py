@@ -281,3 +281,17 @@ def check_rhetorical_pause_releases_every_voice_before_the_subject(genre: str) -
     assert restart[0].onset == 1
     assert {note.voice for note in restart} == {result.scoring.formation.first_in_order()}
     assert len(restart) > 4
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "repeated_note",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    first_bar = [note for note in result.notes if note.onset < 1]
+    assert len({note.voice for note in first_bar}) == 1
+    first, second, third, subject, next_note = first_bar[:5]
+    assert first.onset == 0
+    assert [first.duration, second.duration, third.duration] == [Fraction(1, 8), Fraction(1, 16), Fraction(1, 16)]
+    assert subject.onset == Fraction(1, 4)
+    assert first.pitch == second.pitch == third.pitch == subject.pitch
+    assert next_note.pitch < subject.pitch

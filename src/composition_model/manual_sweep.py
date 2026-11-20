@@ -10,8 +10,15 @@ from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, parse_key
 
 _UNIT = Fraction(1, 16)
 _LANDING = Fraction(1, 4)
+_REITERATION = (Fraction(1, 8), _UNIT, _UNIT)
 # R6, BWV 564: a rise out of the call, a long fall, then another ascent
 # and a return in the low register to give the pedal the floor.
+
+
+def reiterate_head(cell: GestureCell) -> GestureCell:
+    """Lead into the subject head with short attacks on its first pitch."""
+    prefix = _REITERATION if cell.intervals[0] <= 0 else _REITERATION[::-1]
+    return GestureCell(intervals=(0,) * len(prefix) + cell.intervals, durations=prefix + cell.durations)
 
 
 def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...],
