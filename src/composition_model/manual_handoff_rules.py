@@ -14,6 +14,7 @@ _PATH = Path(__file__).resolve().parents[2] / "data" / "grammars" / "organ_openi
 class EntryOperation(str, Enum):
     PEDAL_RUN = "pedal_fragment_run"
     PEDAL_OSTINATO = "pedal_ostinato"
+    CONTRARY_EXPANSION = "contrary_expansion"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"
     RESOLVE_SUSPENSION = "resolve_suspension"

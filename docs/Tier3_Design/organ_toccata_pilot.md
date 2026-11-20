@@ -60,3 +60,8 @@ Select `--variant pedal_ostinato` to repeat a tonic-octave pedal figure beneath 
 manual harmonies. The bass borrows its initial attack lengths from the subject head, within
 the pedal's playable rhythm. The arrival rule schedules the same operation over I and VI, where
 the manual chord can remain consonant against the tonic pedal. A four-part reply ends the ostinato.
+
+Select `--variant contrary_expansion` to place the contrary-motion operation at the handoff.
+One manual climbs the local triad while the other descends, using a pulse derived from the
+subject head. The planner checks each dyad and both compasses, then gives the widening lines
+a four-part answer with pedal.

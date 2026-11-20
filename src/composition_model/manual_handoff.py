@@ -10,6 +10,7 @@ from common.section_parts import SectionParts
 from composition_model.manual_handoff_rules import EntryOperation, OpeningArrival, PartRole
 from composition_model.manual_suspension import BEAT, resolve_upper
 from composition_model.manual_imitation import running_imitation_bar
+from composition_model.manual_contrary import expand_manuals
 from composition_model.manual_ostinato import ostinato_bar
 from composition_model.manual_pedal_opening import pedal_entrance, pedal_reply
 
@@ -47,9 +48,14 @@ def _pedal_ostinato(ctx: EntryContext) -> dict[int, Line]:
     return ostinato_bar(slot=ctx.slot, cell=ctx.cell, parts=ctx.parts, scoring=ctx.scoring)
 
 
+def _contrary_expansion(ctx: EntryContext) -> dict[int, Line]:
+    return expand_manuals(slot=ctx.slot, cell=ctx.cell, parts=ctx.parts, scoring=ctx.scoring)
+
+
 _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.PEDAL_RUN: _pedal_run,
     EntryOperation.PEDAL_OSTINATO: _pedal_ostinato,
+    EntryOperation.CONTRARY_EXPANSION: _contrary_expansion,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,
     EntryOperation.RESOLVE_SUSPENSION: _resolve_suspension,

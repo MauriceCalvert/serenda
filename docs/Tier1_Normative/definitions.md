@@ -546,6 +546,7 @@ retired (below).
 | `running_imitation` | The organ toccata begins with staggered, running manual answers | [live] |
 | `prepared_suspension` | The organ toccata carries a prepared upper note into the dominant | [live] |
 | `pedal_ostinato` | The organ toccata repeats a pedal figure under changing manual harmony | [live] |
+| `contrary_expansion` | Two organ manual lines widen against each other before the pedal reply | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

@@ -165,3 +165,21 @@ def check_pedal_ostinato_repeats_through_a_change_of_manual_harmony(genre: str) 
     lines = [tuple(note.pitch for note in result.notes if note.voice == upper and start <= note.onset < start + 1)
              for start in (first, second)]
     assert all(lines) and lines[0] != lines[1]
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_contrary_expansion_widens_before_pedal_entry(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "contrary_expansion",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    start = result.plan.figurations[1].start_bar - 1
+    opening = [note for note in result.notes if start <= note.onset < start + 1]
+    upper = formation.first_in_order()
+    high = [n for n in opening if n.voice == upper]
+    low = [n for n in opening if n.voice != upper]
+    assert len(high) == len(low) == 4
+    assert [n.onset for n in high] == [n.onset for n in low]
+    assert all(a.pitch < b.pitch for a, b in zip(high, high[1:]))
+    assert all(a.pitch > b.pitch for a, b in zip(low, low[1:]))
+    assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1

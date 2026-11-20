@@ -36,5 +36,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: pedal_ostinato
+  contrary_expansion:
+    settings:
+      <<: *organ_defaults
+      idiom: contrary_expansion
 <<: *organ_defaults
 idiom: call
