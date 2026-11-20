@@ -6,6 +6,8 @@ space that `--genre <name>` selects (`genre_taxonomy.md` S3). The file is loaded
 top, so a genre value is a *default the brief may override*. The result is validated and frozen
 into the `ResolvedBrief` that drives the whole pipeline.
 
+The optional `variants` mapping gives each public variant name a `preset` holding its complete settings. The `standard` entry points to the genre itself. Other entries point to settings for the same Occasion. A genre without this mapping has an implicit `standard` variant. Selection happens before Form, voice count, and consort resolution. The selected settings preset retains its existing stem in recorded briefs for replay.
+
 The **Form** (`form:`) chooses the composition model, and the model decides which keys are live:
 the imitative Form reads the subject/answer geometry, the periodic and device_schedule Forms
 supply inert defaults for those same keys. A key the active Form ignores is still parsed, so it

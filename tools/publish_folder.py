@@ -49,7 +49,7 @@ _HUMAN_MID: str = ".human.mid"
 # recorded length; a Form that states no subject records its inert 1, which round-trips.
 _PASSED_KEYS: tuple[str, ...] = (
     "genre", "home_key", "affect", "consort", "title", "subject_stem", "subject_library", "realizer",
-    "intricacy", "borrow_mine", "metre", "subject_length_bars",
+    "intricacy", "borrow_mine", "metre", "subject_length_bars", "variant", "ornamentation",
 )
 logger: logging.Logger = logging.getLogger("publish_folder")
 

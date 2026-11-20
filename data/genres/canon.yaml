@@ -3,6 +3,11 @@
 # imitative Form, whose answer is freely developed, cannot express as a knob.
 occasion:            canon
 form:                canon
+
+variants:
+  standard: {preset: canon}
+  octave_accompanied: {preset: canon_engine}
+  contrary_accompanied: {preset: canon_contrary_accompanied}
 idiom:               dialogue
 
 # --- THE LOCK (A003: the canon IS these two numbers) -------------------------

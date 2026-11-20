@@ -8,8 +8,8 @@ brief_resolver re-imports resolve_genre and orchestrates the remaining steps.
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
 
+from brief.brief_genre_variants import genre_settings, read_genre
 from brief.brief_voice_count import assert_voice_count_keys, thematic_voices_of, voice_count_of
 
 from brief.brief_keys import assert_known_keys
@@ -117,18 +117,14 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
     genre_path = genres_dir / f"{brief['genre']}.yaml"
-    if not genre_path.exists():
-        raise FileNotFoundError(genre_path)
-
-    with genre_path.open(encoding="utf-8") as fh:
-        genre_file: object = yaml.safe_load(fh)
-    assert isinstance(genre_file, dict), (
-        f"{genre_path.name} must be a YAML mapping of genre keys, got {type(genre_file).__name__}"
-    )
+    genre_file = genre_settings(read_genre(preset=str(brief["genre"]), genres_dir=genres_dir))
 
     assert_not_declared_in_genre_file(genre_file=genre_file, genre_path_name=genre_path.name)
 
     merged: dict = {**genre_file, **brief}
+    # Older written briefs recorded a null legacy lock beside the general canon spec.
+    if brief.get("canon") is None and brief.get("canon_spec") is not None:
+        merged["canon"] = genre_file.get("canon")
     retired: list[str] = sorted(set(merged) & set(_RETIRED_KNOBS))
     assert not retired, (
         f"{genre_path.name} or its brief sets retired knob(s) {retired}: "

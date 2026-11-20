@@ -113,7 +113,8 @@ def check_every_legal_key_has_a_reader() -> None:
     (#0506), which `brief_recorded.assert_recorded_agree` reads by iterating `RECORDED_KEYS`. No
     other unread key is kept legal -- the one there was, `name`, is retired (#0380)."""
     unread: set[str] = set(BRIEF_KEYS) - keys_read_by_the_readers()
-    expected: frozenset[str] = READ_BY_CONCATENATION | RECORDED_KEYS
+    # The overlay reads canon_spec directly to recognise older null-lock snapshots.
+    expected: frozenset[str] = READ_BY_CONCATENATION | (RECORDED_KEYS - {"canon_spec"})
     assert unread == expected, (
         f"legal but read by no reader: {sorted(unread)}; expected exactly {sorted(expected)} -- "
         f"retire the key from src/brief/brief_keys.py, or wire it"

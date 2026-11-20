@@ -16,6 +16,10 @@ occasion:            prelude
 # ground to 32 bars and every piece to ~69 (#0299). Mined as slice `motion_preludes`; the
 # motion ground is D.trade=15, so pieces land ~20-35 bars, the operator's ~30 target.
 form:                device_schedule
+
+variants:
+  standard: {preset: prelude}
+  arch: {preset: prelude_arch}
 schedule_type:       motion_preludes
 # The register authority draws its mined hull from the all-92 `preludes` slice
 # (data/mined/preludes/register_frame.yaml) -- NOT the motion_preludes cell pool above; the

@@ -37,7 +37,7 @@ from driver_scoring import AFFECTS_DIR
 # parameters injected per seed by `compose_run`, never brief fields, and are legal with either
 # brief source. A guard that reached them would break the ordinary brief-file-plus-seed-sweep.
 INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
-    ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
+    ("variant", "--variant"), ("form", "--form"), ("idiom", "--idiom"), ("home_key", "--home-key"),
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
     ("subject", "--subject"), ("subject_library", "--subject-library"),
     ("intricacy", "--intricacy"), ("title", "--title"),
@@ -129,7 +129,7 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
         ornament = getattr(args, "ornament", None)
         return loaded if ornament is None else {**loaded, "ornamentation": ornament}
     brief: dict = {}
-    for field in ("genre", "occasion", "form", "idiom"):
+    for field in ("genre", "occasion", "form", "idiom", "variant"):
         value: object = getattr(args, field, None)
         if value is not None:
             brief[field] = value

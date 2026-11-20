@@ -30,8 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from random import Random
 
-import yaml
-
+from brief.brief_genre_variants import read_genre, select_genre_variant
 from brief.legality_matrix import Legality, load_legality
 from common.constants import LEGALITY_PATH, VALID_IDIOMS
 from common.constants_taxonomy import SHELVED_PRESETS
@@ -100,22 +99,6 @@ def assert_not_shelved(*, preset: str) -> None:
     )
 
 
-def _load_preset(*, preset: str, genres_dir: Path, required: bool) -> dict:
-    """The occasion/form/idiom (+ performance defaults) a genre preset file
-    declares. A named `genre` MUST exist (required=True -> FileNotFoundError, the
-    honest "unknown genre"); a bare `occasion` whose preset file is not built yet
-    resolves its triple from the legality matrix (required=False -> {})."""
-    path: Path = genres_dir / f"{preset}.yaml"
-    if not path.exists():
-        if required:
-            raise FileNotFoundError(path)
-        return {}
-    with path.open(encoding="utf-8") as fh:
-        data: object = yaml.safe_load(fh)
-    assert isinstance(data, dict), f"{path} must be a YAML mapping"
-    return data
-
-
 def resolve_vectors(
     *, brief: dict, genres_dir: Path, legality: Legality | None = None,
 ) -> ResolvedVectors:
@@ -135,10 +118,13 @@ def resolve_vectors(
     # occasion's preset (which may not be built yet -> legality-only defaults).
     if has_genre:
         preset: str = str(brief["genre"])
-        pf: dict = _load_preset(preset=preset, genres_dir=genres_dir, required=True)
+        pf: dict = read_genre(preset=preset, genres_dir=genres_dir, required=True)
     else:
         preset = legality.preset(str(brief["occasion"]))
-        pf = _load_preset(preset=preset, genres_dir=genres_dir, required=False)
+        pf = read_genre(preset=preset, genres_dir=genres_dir, required=False)
+
+    preset, pf = select_genre_variant(
+        preset=preset, data=pf, requested=brief.get("variant"), genres_dir=genres_dir)
 
     # NOTE ON SHELVING (`constants_taxonomy.SHELVED_PRESETS`): the shelf is NOT enforced here,
     # deliberately. `resolve_vectors` is the engine, and every compose in the repository passes

@@ -54,6 +54,7 @@ import sys
 from pathlib import Path
 
 
+from brief.brief_genre_variants import describe_genre_variants
 from brief.vector_resolver import assert_not_shelved, resolve_vectors
 from common.constants import INTRICACY_LEVELS, SUBJECT_LIBRARIES
 from driver_scoring import GENRES_DIR
@@ -197,14 +198,47 @@ def _build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, default=0,
         help="parallel compose workers (0 = one per seed, capped at cpu count)",
     )
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--variant", help="named genre variant (default: standard)")
+    variant.add_argument("--list-variants", action="store_true", help="list variants for --genre")
     parser.add_argument("--ornament", choices=("plain", "moderate", "ornate"),
                         help="optional ornamentation per phrase (overrides the brief)")
     add_render_publish_args(parser)   # the render/publish/notation flags (M008 split)
     return parser
 
 
+def _write_dashboard(*, results: list[_SeedResult], out: Path | None) -> None:
+    dashboard: list[str] = [
+        "seed  bars  notes  errors  warns  smooth  stepw0  stepw1  "
+        "mean_iv  harm_q  key_corr",
+    ]
+    for r in results:
+        dashboard.append(r.row)
+        if r.ok:
+            _logger.info(
+                "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
+                r.seed, r.bars, r.notes, r.errors, r.warnings, r.note_path,
+            )
+        else:
+            _logger.warning("seed %d: %s", r.seed, r.row)
+    summary: str = "\n".join(dashboard) + "\n"
+    print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
+    if out is not None:
+        # Every seed may have FAILED (e.g. an infeasible length), in which case no
+        # piece was written and the out dir does not exist yet. The batch summary
+        # records the failed rows, so write it regardless -- otherwise the missing
+        # dir raises FileNotFoundError here and MASKS the real per-seed message.
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "batch_summary.txt").write_text(summary, encoding="ascii")
+
 def main() -> int:
-    args = _build_parser().parse_args()
+    parser = _build_parser()
+    args = parser.parse_args()
+    if args.list_variants:
+        if args.genre is None or args.brief is not None or args.occasion is not None:
+            parser.error("--list-variants requires --genre without a brief or --occasion")
+        print("\n".join(describe_genre_variants(preset=args.genre, genres_dir=GENRES_DIR)))
+        return 0
     # Mode-dependent annotate default: ON for a plain compose (self-describing),
     # OFF for --publish (clean urtext). Resolve the tri-state flag once, up front,
     # so the batch and publish paths both see a concrete bool (operator 2026-07-21).
@@ -250,28 +284,7 @@ def main() -> int:
         brief_dict=brief_dict, seeds=seeds, args=args, humanise=humanise,
     )
 
-    dashboard: list[str] = [
-        "seed  bars  notes  errors  warns  smooth  stepw0  stepw1  "
-        "mean_iv  harm_q  key_corr",
-    ]
-    for r in results:
-        dashboard.append(r.row)
-        if r.ok:
-            _logger.info(
-                "seed %d: %d bars, %d notes, %d error(s), %d warning(s) -> %s",
-                r.seed, r.bars, r.notes, r.errors, r.warnings, r.note_path,
-            )
-        else:
-            _logger.warning("seed %d: %s", r.seed, r.row)
-    summary: str = "\n".join(dashboard) + "\n"
-    print(summary, file=sys.stdout)   # deliberate CLI stdout (L016-exempt)
-    if args.out is not None:
-        # Every seed may have FAILED (e.g. an infeasible length), in which case no
-        # piece was written and the out dir does not exist yet. The batch summary
-        # records the failed rows, so write it regardless -- otherwise the missing
-        # dir raises FileNotFoundError here and MASKS the real per-seed message.
-        args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "batch_summary.txt").write_text(summary, encoding="ascii")
+    _write_dashboard(results=results, out=args.out)
     # After the summary is on disk, so a render that throws still leaves the dashboard behind.
     if args.render:
         render_batch(results=results, reverb=args.reverb)
