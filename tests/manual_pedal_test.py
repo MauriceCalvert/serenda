@@ -147,3 +147,21 @@ def check_prepared_suspension_sounds_once_and_resolves_after_the_boundary(genre:
     assert sounding.onset < held.onset and sounding.pitch == held.held
     resolution, = [note for note in line if note.onset == sounding.onset + sounding.duration]
     assert resolution.pitch == held.resolution and held.held - held.resolution in (1, 2)
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_pedal_ostinato_repeats_through_a_change_of_manual_harmony(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "pedal_ostinato",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    pedal = result.scoring.formation.foundation()
+    body = result.plan.figurations[1]
+    first, second = body.start_bar - 1, body.start_bar
+    figures = [tuple((note.onset - start, note.duration, note.pitch) for note in result.notes
+                     if note.voice == pedal and start <= note.onset < start + 1) for start in (first, second)]
+    assert len(figures[0]) == 3 and figures[0] == figures[1]
+    assert body.progression[:2] == (1, 6)
+    upper = result.scoring.formation.first_in_order()
+    lines = [tuple(note.pitch for note in result.notes if note.voice == upper and start <= note.onset < start + 1)
+             for start in (first, second)]
+    assert all(lines) and lines[0] != lines[1]

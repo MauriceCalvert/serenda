@@ -32,5 +32,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: prepared_suspension
+  pedal_ostinato:
+    settings:
+      <<: *organ_defaults
+      idiom: pedal_ostinato
 <<: *organ_defaults
 idiom: call

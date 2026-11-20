@@ -5,6 +5,7 @@ options:
   pedal_entrance: [pedal_takeover]
   chord_flourish: [pedal_takeover, manual_prolongation]
   prepared_suspension: [prepared_dominant]
+  pedal_ostinato: [ostinato_under_manuals]
 handoffs:
   brief_answer:
     continuation: solo
@@ -31,4 +32,12 @@ handoffs:
     release: carry_upper
     body:
       - {operation: resolve_suspension, degree: 5, lead: pedal, companions: [upper, inner, lower]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  ostinato_under_manuals:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_ostinato, degree: 1, lead: upper, companions: [pedal]}
+      - {operation: pedal_ostinato, degree: 6, lead: upper, companions: [pedal]}
       - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}

@@ -55,3 +55,8 @@ opening chord prepares the upper note for a beat. That note sounds without a sec
 over the pedal and inner voices on the dominant downbeat, then resolves down. The opening
 and the entry share one score owner so the tie can cross their internal harmonic boundary.
 The lower parts release before the new harmony.
+
+Select `--variant pedal_ostinato` to repeat a tonic-octave pedal figure beneath two changing
+manual harmonies. The bass borrows its initial attack lengths from the subject head, within
+the pedal's playable rhythm. The arrival rule schedules the same operation over I and VI, where
+the manual chord can remain consonant against the tonic pedal. A four-part reply ends the ostinato.
