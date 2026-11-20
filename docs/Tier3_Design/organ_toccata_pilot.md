@@ -76,6 +76,7 @@ The seed chooses ascent or descent. The harmony planner reserves both roots and
 the subsequent dominant, where the full chordal reply brings in the pedal.
 
 Select `--variant pedal_solo` to start with the feet alone. The pedal states
-the subject fragment in eighth notes and develops it through seeded turns
-within the pedal compass. The last bar settles on the tonic, and both manuals
+the subject fragment with a broad first attack, then develops it through
+seeded eighth-note turns within the pedal compass. Where the run has room,
+a quarter note lets the pedal linger at the turn before changing direction. The last bar settles on the tonic, and both manuals
 enter with the four-part chordal reply on the following downbeat.

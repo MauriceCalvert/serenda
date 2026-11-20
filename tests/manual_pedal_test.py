@@ -238,6 +238,10 @@ def check_pedal_sweep_opens_alone_and_lands_before_the_manuals(genre: str) -> No
     assert opening.lead_part == pedal
     assert opening.progression[-1] == body.progression[0] == 1
     assert solo[0].onset == 0 and {note.voice for note in solo} == {pedal}
+    eighth, quarter = Fraction(1, 8), Fraction(1, 4)
+    assert solo[0].duration == quarter
+    assert {note.duration for note in solo} == {eighth, quarter}
+    assert any(note.duration == quarter and 1 <= note.onset < seam - 1 for note in solo)
     assert len({note.pitch for note in solo}) > 5
     assert solo[-1].pitch == solo[0].pitch and solo[-1].duration == Fraction(1, 4)
     assert solo[-1].onset + solo[-1].duration == seam

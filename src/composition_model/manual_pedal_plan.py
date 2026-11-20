@@ -20,7 +20,8 @@ from composition_model.manual_handoff import handoff_bar, validate_opening_relea
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival, describe_handoff, draw_handoff
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar, opening_witness
 from composition_model.manual_pedal_form import RunProfile, draw_run_profile, harmonic_sections
-from composition_model.manual_pedal_opening import chord_stack, sweep_opening
+from composition_model.manual_pedal_opening import chord_stack
+from composition_model.manual_sweep import sweep_opening
 from composition_model.manual_suspension import join_carried_spans, prepare_upper, suspension_at
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
