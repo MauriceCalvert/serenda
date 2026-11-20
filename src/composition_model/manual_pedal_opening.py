@@ -7,7 +7,8 @@ from common.constants import DIATONIC_DEGREE_COUNT
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import GestureCell, HarmonicSlot, Instrument
 from common.domain_chordal import Line
-from composition_model.manual_pedal_theme import head_line
+from common.section_parts import SectionParts
+from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line
 from planner.cell_transforms import invert_cell
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 
@@ -93,3 +94,41 @@ def _spell_bar(*, bar: tuple[tuple[int, Fraction], ...], slot: HarmonicSlot, oct
                     for degree, _ in bar)
     return tuple((onset, duration, pitch + (pitch % PIECE_OCTAVE_SEMITONES in slot.raised_natural_pcs))
                  for onset, (_, duration), pitch in zip(onsets, bar, pitches))
+
+
+def pedal_entrance(*, cell: GestureCell, slot: HarmonicSlot, instrument: Instrument) -> Line:
+    """Recast a short head in pedal eighths and run back to its tonic."""
+    beat = Fraction(1, 8)
+    fragment = tuple(accumulate(cell.intervals[:2], initial=0))
+    positions = fragment + _turn_run(current=fragment[-1], target=0, attacks=int(1 / beat) - len(fragment))
+    bar = tuple((position, beat) for position in positions)
+    tonic, mode = parse_key(slot.local_key)
+    scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
+    for octave in (2, 3):
+        line = _spell_bar(bar=bar, slot=slot, octave=octave, tonic=tonic, scale=scale)
+        if all(instrument.sounding_low <= pitch <= instrument.sounding_high for _, _, pitch in line):
+            return line
+    assert False, f"the organ pedal entrance cannot fit {instrument.name} in {slot.local_key}"
+
+
+def chord_stack(slot: HarmonicSlot, octave: int) -> tuple[int, ...]:
+    """A closed triad whose root sits in the planned scientific octave."""
+    cycle = PIECE_OCTAVE_SEMITONES
+    root = (octave + 1) * cycle + slot.root_pc
+    return tuple(sorted(root + (pc - slot.root_pc) % cycle for pc in slot.chord_pcs))
+
+
+def pedal_reply(*, onset: Fraction, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell) -> dict[int, Line]:
+    """The manuals answer the solo feet in close position, then run on."""
+    alto, tenor = parts.inner
+    middle, upper = chord_stack(slot, 3), chord_stack(slot, 4)
+    _, third, fifth = middle
+    half = Fraction(1, 2)
+    run = contour_run(onset=onset + half, chord=upper, contour=chordal_contour(cell),
+                      reply=False, rhythm=(_UNIT,) * int(half / _UNIT))
+    return {
+        parts.lead: ((onset, half, upper[0]),) + run,
+        alto: ((onset, half, fifth),),
+        tenor: ((onset, half, third),),
+        parts.foundation: ((onset, Fraction(1), chord_stack(slot, 2)[0]),),
+    }

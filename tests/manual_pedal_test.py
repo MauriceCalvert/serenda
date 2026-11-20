@@ -54,3 +54,16 @@ def check_sweep_changes_only_the_opening_and_has_no_gaps(genre: str) -> None:
     assert run[0].onset == 0 and run[-1].onset + run[-1].duration == end
     assert all(a.onset + a.duration == b.onset for a, b in zip(run, run[1:]))
     assert [n for n in sweep.notes if n.onset >= end] == [n for n in call.notes if n.onset >= end]
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_pedal_entrance_is_solo_and_has_a_four_part_answer(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "pedal_entrance"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    pedal = result.scoring.formation.foundation()
+    start = result.plan.figurations[1].start_bar - 1
+    reply = start + 1
+    solo = [n for n in result.notes if start <= n.onset < reply]
+    assert len(solo) == 8 and all(n.voice == pedal for n in solo)
+    assert solo[0].onset == start and solo[-1].onset + solo[-1].duration == reply
+    assert {n.voice for n in result.notes if n.onset == reply} == set(result.scoring.assignments)

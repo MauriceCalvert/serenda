@@ -35,7 +35,9 @@ LEGALITY_PATH = TAXONOMY_DIR / "legality.yaml"
 # it back here and to that Form's `legal_idioms`. FORTSPINNUNG_IDIOM and PEDAL_IDIOM, read by nothing
 # but the common.constants re-export, went with them.
 MANUAL_SWEEP_IDIOM: str = "sweep"
+PEDAL_ENTRANCE_IDIOM: str = "pedal_entrance"
 VALID_IDIOMS: frozenset[str] = frozenset({
+    PEDAL_ENTRANCE_IDIOM,  # a solo pedal answer before the manuals return
     "call",               # the organ call and echo
     MANUAL_SWEEP_IDIOM,   # the continuous organ opening
     "broken_chord",       # arpeggiated chord tones (brise)

@@ -21,3 +21,7 @@ four bars. The manual starts with the library head in its original rhythm, then 
 a rising run, a two-octave descent, a renewed ascent over the dominant and a broad tonic landing.
 The turn-runs follow the process in the [BWV 564 study](toccata/study_2026-10-08/R6_organ_564_566.md).
 The pedal and chordal phrases use the same plan in both variants.
+
+Select `--variant pedal_entrance` for eight solo pedal attacks after the manual call. The feet
+state the subject fragment in eighth notes and run back to the tonic. The manuals reply with a
+four-part chord and resume the run. The pedal stays out of the later lower-manual solo.

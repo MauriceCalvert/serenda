@@ -16,5 +16,9 @@ variants:
       humanisation_intensity: 0.4
       scope: short
       opening_octave: 4
+  pedal_entrance:
+    settings:
+      <<: *organ_defaults
+      idiom: pedal_entrance
 <<: *organ_defaults
 idiom: call

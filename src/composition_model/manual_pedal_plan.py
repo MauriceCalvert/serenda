@@ -10,13 +10,12 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants import FIGURE_FAMILY_CHORDAL
-from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.constants_taxonomy import MANUAL_SWEEP_IDIOM
+from common.constants_taxonomy import MANUAL_SWEEP_IDIOM, PEDAL_ENTRANCE_IDIOM
 from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, GestureCell, HarmonicGrid, HarmonicSlot, ResolvedBrief, Scoring
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
-from composition_model.manual_pedal_opening import call_bar, sweep_opening
+from composition_model.manual_pedal_opening import call_bar, chord_stack, pedal_entrance, pedal_reply, sweep_opening
 from planner.harmonic_planner import plan_harmonic_grid
 from planner.plan_invariants import validate_figuration_invariants
 from theory.grid_harmony import slot_at
@@ -36,13 +35,6 @@ _ROOT, _THIRD, _FIFTH = range(3)
 
 def body_length() -> int:
     return sum(len(roots) for _, roots in _PHASES)
-
-
-def _stack(slot: HarmonicSlot, octave: int) -> tuple[int, ...]:
-    """A closed triad whose root sits in the planned scientific octave."""
-    cycle = PIECE_OCTAVE_SEMITONES
-    root = (octave + 1) * cycle + slot.root_pc
-    return tuple(sorted(root + (pc - slot.root_pc) % cycle for pc in slot.chord_pcs))
 
 
 # Each entry is a bar in the phrase. The first pedal entry is exposed, the
@@ -65,9 +57,9 @@ def _accompanied(
     scoring: Scoring, chordal: bool,
 ) -> dict[int, Line]:
     alto, tenor = parts.inner
-    bass = _stack(slot, 2)[_ROOT]
-    middle = _stack(slot, 3)
-    upper = _stack(slot, 4)
+    bass = chord_stack(slot, 2)[_ROOT]
+    middle = chord_stack(slot, 3)
+    upper = chord_stack(slot, 4)
     offset, rhythm = (_CHORDAL_RUNS if chordal else _PEDAL_RUNS)[index]
     exposed = not chordal and index == 0
     bass_onset = onset + _HALF if exposed else onset
@@ -99,24 +91,31 @@ def _accompanied(
 
 
 def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
-           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, sweep: bool) -> ChordalPlan:
+           pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, idiom: str | None) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
     instrument = scoring.assignments[parts.lead]
     degree = pair.subject_degrees[0]
     opening = sweep_opening(cell=cell, degree=degree, instrument=instrument, slots=tuple(
         slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1)) for index in range(spec.bars)
-    )) if sweep and phase == 0 else ()
+    )) if idiom == MANUAL_SWEEP_IDIOM and phase == 0 else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
         slot = slot_at(grid=grid, onset=onset)
-        strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=_stack(slot, 2)[_ROOT], opens_slot=True))
+        strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=chord_stack(slot, 2)[_ROOT], opens_slot=True))
         if phase == 0:
             lines[parts.lead].extend(opening[index] if opening else call_bar(
                 onset=onset, index=index, slot=slot, degree=degree, cell=cell, instrument=instrument))
             continue
-        for part, line in _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
-                                       scoring=scoring, chordal=phase == 2).items():
+        if idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 0:
+            lines[parts.foundation].extend(pedal_entrance(
+                cell=cell, slot=slot, instrument=scoring.assignments[parts.foundation]))
+            continue
+        voices = (pedal_reply(onset=onset, slot=slot, parts=parts, cell=cell)
+                  if idiom == PEDAL_ENTRANCE_IDIOM and phase == 1 and index == 1 else
+                  _accompanied(onset=onset, index=index, slot=slot, parts=parts, cell=cell,
+                               scoring=scoring, chordal=phase == 2))
+        for part, line in voices.items():
             lines[part].extend(line)
     return ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
                        suspensions=(), cost=0, tried=0, fallbacks=())
@@ -141,8 +140,7 @@ def plan_manual_pedal(
         authored=frozenset(range(1, bar)), tracer=tracer)
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
-    sweep = brief.idiom == MANUAL_SWEEP_IDIOM
     return [replace(spec, chordal=_phase(spec=spec, grid=grid, parts=parts,
-                                         name="continuous manual sweep" if sweep and i == 0 else name, phase=i,
-                                         pair=pair, cell=cell, scoring=scoring, sweep=sweep))
+                                         name="continuous manual sweep" if brief.idiom == MANUAL_SWEEP_IDIOM and i == 0 else name, phase=i,
+                                         pair=pair, cell=cell, scoring=scoring, idiom=brief.idiom))
             for i, (spec, (name, _)) in enumerate(zip(specs, _PHASES, strict=True))], grid

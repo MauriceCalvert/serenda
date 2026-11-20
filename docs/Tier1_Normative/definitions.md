@@ -541,6 +541,7 @@ retired (below).
 | `batterie` | Broken-octave hammering | [live] |
 | `call` | The organ toccata opens with a spaced manual call and echo | [live] |
 | `sweep` | The organ toccata opens with a continuous manual run from the subject head | [live] |
+| `pedal_entrance` | The organ toccata gives the pedal a solo before a chordal manual reply | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 
