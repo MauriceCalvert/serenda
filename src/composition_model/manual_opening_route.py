@@ -1,0 +1,39 @@
+"""Plan choices and per-bar routing for manual openings."""
+
+from fractions import Fraction
+
+from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, RUNNING_IMITATION_IDIOM
+from common.domain import GestureCell, HarmonicSlot, Scoring
+from common.domain_chordal import Line
+from common.section_parts import SectionParts
+from composition_model.manual_chord_flourish import OpeningLayout, chord_flourish_bar, draw_chord_flourish
+from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
+from composition_model.manual_pedal_opening import call_bar
+from rng import RngSource
+from tracer import Tracer
+
+
+def draw_opening_layout(*, cell: GestureCell, idiom: str | None, rng: RngSource,
+                        tracer: Tracer) -> tuple[OpeningLayout, Fraction | None]:
+    """Draw the timing decisions used by the selected opening."""
+    flourishes = draw_chord_flourish(rng=rng) if idiom == CHORD_FLOURISH_IDIOM else ()
+    delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else None
+    if flourishes:
+        tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
+    if delay is not None:
+        tracer.trace_decision(f"L2s Running imitation: answer delay {delay} whole notes")
+    return flourishes, delay
+
+
+def opening_bar(
+    *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, degree: int, scoring: Scoring,
+    sweep: tuple[Line, ...], flourishes: OpeningLayout, imitation_delay: Fraction | None,
+) -> dict[int, Line]:
+    """Lay out the selected opening's notes in the planned bar."""
+    if imitation_delay is not None:
+        return running_imitation_bar(slot=slot, cell=cell, degree=degree, index=index, delay=imitation_delay,
+                                     parts=parts, scoring=scoring)
+    if flourishes:
+        return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)
+    return {parts.lead: sweep[index] if sweep else call_bar(
+        onset=slot.start, index=index, slot=slot, degree=degree, cell=cell, instrument=scoring.assignments[parts.lead])}

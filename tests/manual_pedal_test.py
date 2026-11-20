@@ -83,3 +83,22 @@ def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) 
         assert len(chords) == 3
         layouts.append(chords)
     assert layouts[0] != layouts[1]
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_running_manuals_echo_the_head_before_pedal_entry(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "running_imitation",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    pedal = formation.foundation()
+    upper = formation.first_in_order()
+    start = result.plan.figurations[1].start_bar - 1
+    assert min(n.onset for n in result.notes if n.voice == pedal) == start
+    opening = [n for n in result.notes if n.onset < 1]
+    call = [n for n in opening if n.voice == upper]
+    answer = [n for n in opening if n.voice != upper]
+    assert call[0].onset == 0 < answer[0].onset
+    assert all(a.pitch - b.pitch == 12 and a.duration == b.duration
+               for a, b in zip(call[:3], answer[:3], strict=True))
+    assert any(n.onset == answer[0].onset for n in call)

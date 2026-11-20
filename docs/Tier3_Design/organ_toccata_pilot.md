@@ -30,3 +30,7 @@ Select `--variant chord_flourish` for manual chords alternating with the subject
 The seed places an uninterrupted flourish in one of the two interior opening bars and chooses
 how long each chord holds. A chord launches the opening and another crowns its last bar.
 The later sections and harmonic route still use the pilot plan.
+
+Select `--variant running_imitation` for a running exchange between the manuals. The seed selects
+a quarter-bar or half-bar answer delay, with room reserved for the complete subject head. The
+manuals answer at the octave and overlap on a brief diatonic third. The feet enter in bar 5.

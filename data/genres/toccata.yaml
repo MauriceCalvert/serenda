@@ -24,5 +24,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: chord_flourish
+  running_imitation:
+    settings:
+      <<: *organ_defaults
+      idiom: running_imitation
 <<: *organ_defaults
 idiom: call
