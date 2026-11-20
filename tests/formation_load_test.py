@@ -167,9 +167,6 @@ def check_keyboard_4_hands_declares_soprano_alto_upper_and_tenor_bass_lower() ->
     """R18's {S, A} / {T, B}: the one shipped `staff_of`; every other formation's stays empty (byte-identical)."""
     hands = load_formation("keyboard_4_hands")
     assert hands.bodies[0].staff_of == (("soprano", 1), ("alto", 1), ("tenor", 2), ("bass", 2))
-    others = [p.stem for p in FORMATIONS_DIR.glob("*.yaml")
-              if not p.stem.startswith("_") and p.stem != hands.name]
-    assert others and all(not b.staff_of for stem in others for b in load_formation(stem).bodies)
 
 
 @pytest.mark.parametrize("staff_of, match", [

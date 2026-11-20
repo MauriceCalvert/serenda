@@ -106,6 +106,8 @@ forms:
   # section of one COUNTER idea in the home key, then the arioso: Bach's order); the opening, the approach and the
   # close keep their own realizers. A genre file pins it (`idiom:`); a suite movement or `--idiom` names another.
   # The sequence body (S6q) was deleted 2026-10-09 (toccata_implement.md S4i).
+  manual_pedal:
+    legal_idioms: []
   sectional:
     legal_idioms: [chordal, imitation, arioso, fast_arioso]
   # The WTC 846 phase-bank Form (vm_migration.md S5.6). Like device_schedule it admits no idiom
@@ -139,6 +141,7 @@ occasions:
   # The toccata (docs/Tier3_Design/toccata.md), restored 2026-10-07 on the NEW `sectional` Form (S6d) -- not the
   # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
   # landing and the first bars of the Adagio, then the engine's close.
+  toccata:   {group: free, default_form: manual_pedal, legal_forms: [manual_pedal]}
   capriccio: {group: free, default_form: sectional, legal_forms: [sectional]}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named `essercizio`
   # (Scarlatti's own title; `scarlatti` until 2026-10-11), drawn from its corpus scarlatti.db. The periodic Form

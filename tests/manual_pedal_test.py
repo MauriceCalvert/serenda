@@ -1,0 +1,35 @@
+"""The manual/pedal form through the driver and the actual actuator limits."""
+
+import pytest
+
+from common.constants import INSTRUMENTS_DIR
+from driver import compose
+from mix.consort_loader import load_consort_binding
+from playability.playability_schema_loader import load_instrument_reach
+from tests.genre_fixture import roster_genres_of
+from theory.metre import bar_length
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_the_organist_can_play_every_phase_and_its_close(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1000}, trace=False)
+    assert result.brief is not None and result.brief.consort is not None
+    binding = load_consort_binding(result.brief.consort, voice_count=result.brief.voice_count)
+    assert len(binding.formation.bodies) == 1
+    roles = binding.formation
+    spans = result.plan.figurations
+    assert len(spans) == 3
+    assert [len(span.chordal.lines) for span in spans] == [1, 2, 4]
+    pedal = roles.foundation()
+    bar = bar_length(metre=result.brief.metre)
+    assert min(n.onset for n in result.notes if n.voice == pedal) == (spans[1].start_bar - 1) * bar
+
+    for stem in set(binding.instruments):
+        for actuator in load_instrument_reach(INSTRUMENTS_DIR / f"{stem}.yaml").actuators:
+            voices = {i for i, row in enumerate(binding.rows)
+                      if row.instrument == stem and actuator.name in row.actuators}
+            notes = [n for n in result.notes if n.voice in voices]
+            for onset in {n.onset for n in notes}:
+                pitches = tuple(n.pitch for n in notes if n.onset <= onset < n.onset + n.duration)
+                assert len(pitches) == len(set(pitches))
+                assert actuator.can_hold(pitches), (actuator.name, onset, pitches)

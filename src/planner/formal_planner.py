@@ -138,6 +138,7 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # sectional self-sizes via body_bars: the sum of its drawn sections' own lengths (toccata.md S6d.2). This
     # floor is the required registry entry, not the sizer: 913's free line at the 32nd is 3 bars (S6e.2).
     "sectional": 7,
+    "manual_pedal": 12,
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -161,6 +162,7 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # sizer. Its values are T2's: a 3-4 bar free line (at the 32nd, S6e.2), a 4-bar Adagio opening (S6d.2) and the
     # drawn Adagio body of 12-22 bars, plus a 3-bar home area where its row ends away (toccata.md S6h.3).
     "sectional": (19, 33),
+    "manual_pedal": (12, 12),
 }
 
 
