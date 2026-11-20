@@ -34,7 +34,7 @@ each its own player in its own compass. The ORGAN TRIO (`organ_trio`, stage O) b
 pedal), and the formation makes each a separate body -- three single-line players on one organ, none a keyboard
 (a keyboard is a body of two or more parts on a multi-actuator instrument, nvoice_parts.md S6.1). The sound a part plays is its row's `mix` stem's fx_source
 (`reaper.yaml` `fx_sources`), so every row with `mix: cello` -- `cello_solo`, the duos
-`violin_cello` (bound by `canon_fifth` and `canon_third`) and `flute_cello`, and `violin_solo`'s
+`violin_cello` and `flute_cello`, and `violin_solo`'s
 placeholder -- plays the one generated Philharmonia cello since 2026-09-28 (the VPO cello before).
 A MIXED consort (`flute_harpsichord`) binds a keyboard HAND
 per keyboard part beside single-line instruments: the flute on part 0, the harpsichord's `right_hand`

@@ -7,7 +7,7 @@ import pytest
 import yaml
 
 from brief.brief_dump import brief_mapping
-from brief.brief_genre_variants import describe_genre_variants, genre_variants, read_genre
+from brief.brief_genre_variants import describe_genre_variants, genre_variants, read_genre, select_genre_variant
 from brief.brief_resolver import resolve
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 
@@ -31,11 +31,16 @@ def _variants() -> list[tuple[str, str, str]]:
 
 
 @pytest.mark.parametrize("genre, name, preset", _variants())
-def check_variant_resolves_like_its_settings_preset(genre: str, name: str, preset: str) -> None:
+def check_variant_resolves_and_replays(genre: str, name: str, preset: str) -> None:
     args = _build_parser().parse_args(["--genre", genre, "--variant", name])
     selected = resolve(GENRES_DIR, AFFECTS_DIR, brief_dict_from_args(args))
-    legacy = resolve(GENRES_DIR, AFFECTS_DIR, {"genre": preset})
-    assert selected == legacy
+    assert selected.genre == preset
+    if selected.variant is None:
+        assert selected == resolve(GENRES_DIR, AFFECTS_DIR, {"genre": preset})
+    else:
+        assert selected.variant == name and selected.genre == genre
+        assert selected.canon_spec is not None
+        assert selected.voice_count == len(selected.canon_spec.voices)
     recorded = brief_mapping(selected)
     assert resolve(GENRES_DIR, AFFECTS_DIR, recorded) == selected
     if selected.canon is None and selected.canon_spec is not None:
@@ -51,11 +56,12 @@ def check_bad_variant_names_are_refused(tmp_path: Path) -> None:
 
 
 def check_variant_rejects_a_consort_with_the_wrong_part_count() -> None:
-    for genre, name, preset in _variants():
+    for genre, name, _preset in _variants():
         if name == "standard":
             continue
         base = read_genre(preset=genre, genres_dir=GENRES_DIR)
-        target = read_genre(preset=preset, genres_dir=GENRES_DIR)
+        _, target, _ = select_genre_variant(
+            preset=genre, data=base, requested=name, genres_dir=GENRES_DIR)
         if "voice_count" in base and "voice_count" in target and base["voice_count"] != target["voice_count"]:
             with pytest.raises(AssertionError):
                 resolve(GENRES_DIR, AFFECTS_DIR, {"genre": genre, "variant": name, "consort": base["consort"]})

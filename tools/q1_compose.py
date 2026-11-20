@@ -70,7 +70,7 @@ def _item_job(dest: Path, item: Mapping[str, object], performed: bool, budget: i
     tail = ["--genre", str(item["genre"]), "--workers", str(workers)]
     tail += ["--home-key", str(item["key"])] if "key" in item else []
     tail += ["--consort", str(item["consort"])] if "consort" in item else []
-    tail += [x for flag in ("subject", "affect", "idiom") if flag in item for x in (f"--{flag}", str(item[flag]))]
+    tail += [x for flag in ("subject", "affect", "idiom", "variant") if flag in item for x in (f"--{flag}", str(item[flag]))]
     return Job(dest, workers, rounds, tuple(tail + [x for s in seeds for x in ("--seed", s)] + _mode(performed)))
 
 
@@ -91,8 +91,8 @@ def jobs_of(out_dir: Path, set_names: str, sets: Mapping[str, dict], *, performe
         body = sets[name]
         for item in body.get("composes", []):
             consort = f"_{item['consort']}" if "consort" in item else ""
-            idiom = f"_{item['idiom']}" if "idiom" in item else ""
-            dest = out_dir / f"{name}_{item['genre']}{consort}{idiom}_{item.get('key', 'drawn')}"
+            suffix = "".join(f"_{item[key]}" for key in ("idiom", "variant") if key in item)
+            dest = out_dir / f"{name}_{item['genre']}{consort}{suffix}_{item.get('key', 'drawn')}"
             dest.mkdir(parents=True, exist_ok=True)
             jobs.append(_item_job(dest, item, performed, budget))
         for bundle in sorted(p for p in PUBLISH_DIR.iterdir() if p.is_dir()) if "briefs" in body else []:

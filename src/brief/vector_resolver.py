@@ -70,6 +70,7 @@ class ResolvedVectors:
     occasion: str
     form: str
     idiom: str | None      # None on a Form with an empty legal set (assembly, device_schedule)
+    variant: str | None = None
 
 
 def assert_not_shelved(*, preset: str) -> None:
@@ -123,7 +124,7 @@ def resolve_vectors(
         preset = legality.preset(str(brief["occasion"]))
         pf = read_genre(preset=preset, genres_dir=genres_dir, required=False)
 
-    preset, pf = select_genre_variant(
+    preset, pf, variant = select_genre_variant(
         preset=preset, data=pf, requested=brief.get("variant"), genres_dir=genres_dir)
 
     # NOTE ON SHELVING (`constants_taxonomy.SHELVED_PRESETS`): the shelf is NOT enforced here,
@@ -157,7 +158,7 @@ def resolve_vectors(
     idiom: str | None = _resolve_idiom(
         brief=brief, pf=pf, occasion=occasion, form=form, legality=legality,
     )
-    return ResolvedVectors(preset=preset, occasion=occasion, form=form, idiom=idiom)
+    return ResolvedVectors(preset=preset, occasion=occasion, form=form, idiom=idiom, variant=variant)
 
 
 def _resolve_idiom(

@@ -1,6 +1,6 @@
 """Q1's confirming sets (`data/selection/q1_sets.yaml`) -> {name: set}, every malformed set refused by name.
 
-A set is `why` plus ONE of `composes` (a list of {genre, seeds, key?, consort?, subject?, affect?, idiom?}) or
+A set is `why` plus ONE of `composes` (a list of {genre, seeds, key?, consort?, subject?, affect?, idiom?, variant?}) or
 `briefs: published`. A compose's `consort` overrides the genre's (the compose's `--consort`), so a consort no genre
 binds can still be composed; `subject` and `affect` pin a DCP row and an affect (the compose's `--subject` /
 `--affect`), as D/37's recipe does (set DA); `idiom` names a body the genre does not default to (the compose's
@@ -16,7 +16,7 @@ import yaml
 SETS_FILE = Path(__file__).resolve().parents[1] / "data" / "selection" / "q1_sets.yaml"
 SCHEMA = "q1_sets/1"
 BRIEFS_PUBLISHED = "published"
-_OPTIONAL = {"key", "consort", "subject", "affect", "idiom"}
+_OPTIONAL = {"key", "consort", "subject", "affect", "idiom", "variant"}
 
 
 def load_sets(path: Path = SETS_FILE) -> dict[str, dict]:
@@ -31,7 +31,7 @@ def load_sets(path: Path = SETS_FILE) -> dict[str, dict]:
         assert body.get("briefs", BRIEFS_PUBLISHED) == BRIEFS_PUBLISHED, f"{path}: set {name!r}: briefs is `published`"
         for item in body.get("composes", []):
             assert isinstance(item, dict) and set(item) - _OPTIONAL == {"genre", "seeds"}, (
-                f"{path}: set {name!r}: a compose is {{genre, seeds, key?, consort?, subject?, affect?, idiom?}}, "
+                f"{path}: set {name!r}: a compose is {{genre, seeds, key?, consort?, subject?, affect?, idiom?, variant?}}, "
                 f"got {item!r}")
             seeds = item["seeds"]
             assert isinstance(seeds, list) and seeds and all(isinstance(s, int) and not isinstance(s, bool)

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True, kw_only=True)
 class BriefGestures:
+    variant: str | None = None
     metric_feint: bool = False
     ornamentation: str = "plain"
     playback_tempo_bpm: int | None = None

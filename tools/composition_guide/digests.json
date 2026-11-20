@@ -1658,42 +1658,6 @@
     "m4d_term": "canon"
    },
    {
-    "name": "canon_contrary_accompanied",
-    "gloss": "The contrary-motion canon with a composed FREE BASS beneath it (R-5), on a distinct-body wind trio.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort wind_trio (flute follower, bass-recorder leader, bassoon bass); canon preset contrary_accompanied (the contrary pair plus a walking free bass as voice 2); intricacy solo; inversion_distances [7, 9] certify the drawn subject — the pair itself is built by maps; one key; grid inferred.",
-    "m4d_term": "canon"
-   },
-   {
-    "name": "canon_engine",
-    "gloss": "The accompanied OCTAVE canon on the general canon engine: one generator is solved so its images are gate-clean, the follower is minted from it two bars later, and a composed free bass harmonises the grid inferred from the pair.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort harpsichord3; canon preset octave_accompanied (data/canon/presets/octave_accompanied.yaml: the leader an octave below as voice 1, the follower two bars later as voice 0, a walking free bass as voice 2); intricacy solo, subject_rhythm_source canon; one key; grid inferred; close appended.",
-    "m4d_term": "canon"
-   },
-   {
-    "name": "canon_fifth",
-    "gloss": "A two-voice canon at the FIFTH BY INVERSION on the canon engine (Goldberg 15's type): the follower answers a fifth away and upside down, on violin over cello.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 2; tempo 92; affect Freude; consort violin_cello; canon preset fifth_inverted (a level of 4 diatonic steps plus inversion, delay 2 bars); intricacy solo; one key; grid inferred.",
-    "m4d_term": "canon"
-   },
-   {
-    "name": "canon_fifth_accompanied",
-    "gloss": "The canon at the fifth by inversion with a composed free bass, on ONE harpsichord — the Goldberg accompanied-canon texture.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort harpsichord3; canon preset fifth_accompanied (the fifth_inverted pair plus a walking free bass; crossing_exempt true, so the planned image crossing may share a keyboard body); intricacy solo; inversion_distances [7, 9]; one key; grid inferred.",
-    "m4d_term": "canon"
-   },
-   {
-    "name": "canon_third",
-    "gloss": "A two-voice canon at the THIRD on the canon engine: the follower a third above the leader, two bars later; on violin over cello it sounds at the tenth.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 2; tempo 92; affect Freude; consort violin_cello; canon preset third_above (a level of 2 diatonic steps, delay 2 bars; its harmonic journey is built but parked, so key_plan stays single); intricacy solo; grid inferred.",
-    "m4d_term": "canon"
-   },
-   {
-    "name": "canon_third_accompanied",
-    "gloss": "The canon at the third with a composed free bass, on ONE harpsichord: the pair sits a third apart in one right-hand register, crossing by design.",
-    "detail": "occasion canon / form canon_engine / idiom dialogue; metre [4, 4]; voice_count 3; tempo 92; affect Freude; consort harpsichord3; canon preset third_accompanied (the third_above pair plus a walking free bass; crossing_exempt true); intricacy solo; inversion_distances [7, 9]; one key; grid inferred.",
-    "m4d_term": "canon"
-   },
-   {
     "name": "duetto",
     "gloss": "Bach's free two-voice display genre (the Clavier-Übung III Duetti, BWV 802-805) on the imitative Form: an ordered exhibition of a grail subject's certified double-counterpoint capabilities.",
     "detail": "occasion duetto / form imitative / idiom dialogue; lead {strategy: round_robin} (the imitative lead policy's block); metre [4, 4]; voice_count 2; no tempo pin (the bpm descends from the affect's tempo word: Freude 93, Klage 38); affect Freude; consort harpsichord; subject_length_bars 1; intricacy grail; answer_interval 5 (a tonal answer at the fifth); stretto required; scope extended; exordium standard_exposition; continuous_flow and confirm_key_seams true; invertible true; the duetto: block deploys the exchanges at the octave, tenth and twelfth, the mirror stretto, a pseudo-third voice and implied polyphony; body 44-50 bars. At --publish the device attestation owes the schedule intersected with the played subject's certification — each exchange interval in deploy_exchange ∩ invertible_at, the self-stretto (stretto required, certified offsets), the certified mirror stretto — and refuses one owed but not sounded; the pseudo-third voice and implied polyphony are not attested and do not trigger it (#0370).",
@@ -1764,12 +1728,6 @@
    "data/genres/sarabande.yaml",
    "data/genres/prelude_arch.yaml",
    "data/genres/canon.yaml",
-   "data/genres/canon_contrary_accompanied.yaml",
-   "data/genres/canon_engine.yaml",
-   "data/genres/canon_fifth.yaml",
-   "data/genres/canon_fifth_accompanied.yaml",
-   "data/genres/canon_third.yaml",
-   "data/genres/canon_third_accompanied.yaml",
    "data/genres/duetto.yaml",
    "data/genres/sinfonia.yaml",
    "data/canon/presets/_readme.md",
@@ -2766,7 +2724,7 @@
    },
    {
     "name": "canon_engine",
-    "gloss": "The general canon engine (canon_engine.md): composes ONE generator by a cell search so its images are gate-clean, mints the image voices by transport maps, and composes any free voice against them. Genres: canon_engine, canon_fifth, canon_third, and the _accompanied siblings of those and of the contrary canon (the unaccompanied canon_contrary is no longer a shipped genre: its file moved out of data/genres/).",
+    "gloss": "The general canon engine (canon_engine.md): composes ONE generator by a cell search so its images are gate-clean, mints the image voices by transport maps, and composes any free voice against them. Used by the octave_accompanied and contrary_accompanied variants of Canon.",
     "detail": "CanonEngineModel (canon_engine_model.py), an ImitativeModel subclass reading brief.canon_spec (a data/canon/presets row). body_bars = the widest image delay × body_cycles; build_spans SOLVES the pair once and infers the harmonic grid from it (or reports a declared ground), carrying the solution on PlanSpans.canon; render_model_body mints from that solution, adds the free bass (canon.canon_bass) and asserts no derivation breach. One key unless a preset declares key_plan: journey (built, parked). min_voice_overlap_semitones 0.",
     "m4d_term": "canon"
    }

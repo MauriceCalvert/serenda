@@ -47,7 +47,7 @@ sets:
     why: the three-voice sinfonia, the accompanied canon and the duetto of S1.0
     composes:
       - {genre: sinfonia, key: C, seeds: [1000]}
-      - {genre: canon_third_accompanied, seeds: [1]}
+      - {genre: canon, variant: octave_accompanied, seeds: [1]}
       - {genre: duetto, key: G, seeds: [1000]}
   SQ:
     why: >-
@@ -72,17 +72,12 @@ sets:
       - {genre: duetto, seeds: [37], subject: prize_C_42_09, affect: stolz}
   CN:
     why: >-
-      One seed of every canon genre (nvoice_parts.md S10.0). Canons are CLOSED (operator 2026-09-14), so a moved
-      canon has no owner to re-audition it: the parts core must keep every one byte-identical, the distinct-body
-      canons (violin_cello, the wind trio) included.
+      One seed of every canon variant (nvoice_parts.md S10.0). Canons are CLOSED (operator 2026-09-14), so a moved
+      canon has no owner to re-audition it: the parts core must keep every one byte-identical, the distinct-body wind trio included.
     composes:
       - {genre: canon, seeds: [1]}
-      - {genre: canon_engine, seeds: [1]}
-      - {genre: canon_fifth, seeds: [1]}
-      - {genre: canon_third, seeds: [1]}
-      - {genre: canon_fifth_accompanied, seeds: [1]}
-      - {genre: canon_third_accompanied, seeds: [1]}
-      - {genre: canon_contrary_accompanied, seeds: [1]}
+      - {genre: canon, variant: octave_accompanied, seeds: [1]}
+      - {genre: canon, variant: contrary_accompanied, seeds: [1]}
   CS:
     why: >-
       One compose per shipped consort that no genre binds (nvoice_parts.md S10.0), through a genre of its voice

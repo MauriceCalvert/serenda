@@ -783,7 +783,7 @@ for determinism only — never as acceptance (E008).
 
 ### 11.1 · As built — Stage 2 and the accompanied canon (2026-09-02, operator-approved)
 
-Built and taken through the ear gate as the `canon_engine` Form (`data/genres/canon_engine.yaml`); the
+Built and taken through the ear gate as the `canon_engine` Form. Its settings now live under `octave_accompanied` in `data/genres/canon.yaml`; the
 shipped `canon` treatment is UNTOUCHED (still composes; delete only on the operator's word, R-1). Five
 findings shaped what shipped, three of them corrections to this design's assumptions:
 

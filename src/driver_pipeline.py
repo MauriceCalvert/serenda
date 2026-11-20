@@ -63,7 +63,7 @@ def output_stem(*, brief: ResolvedBrief) -> str:
     """The stem every output file of the piece *brief* composes is named by, `genre_key_seed`: stated once, for
     the tracer's trace name and for every reader that must find a composed piece's files by name (the publisher's
     staged bundle, `publisher.publish`; the nvoice stage reporters' listed cells, prelude_voices.md S10 S1.5a)."""
-    return f"{brief.genre}_{brief.home_key}_{brief.seed}"
+    return "_".join(part for part in (brief.genre, brief.variant, brief.home_key, str(brief.seed)) if part)
 
 
 def _start_tracer(

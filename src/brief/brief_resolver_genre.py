@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-from brief.brief_genre_variants import genre_settings, read_genre
+from brief.brief_genre_variants import read_genre, select_genre_variant
 from brief.brief_voice_count import assert_voice_count_keys, thematic_voices_of, voice_count_of
 
 from brief.brief_keys import assert_known_keys
@@ -117,7 +117,9 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     if "genre" not in brief:
         raise ValueError("brief must contain genre")
     genre_path = genres_dir / f"{brief['genre']}.yaml"
-    genre_file = genre_settings(read_genre(preset=str(brief["genre"]), genres_dir=genres_dir))
+    _, genre_file, _variant = select_genre_variant(
+        preset=str(brief["genre"]), data=read_genre(preset=str(brief["genre"]), genres_dir=genres_dir),
+        requested=brief.get("variant"), genres_dir=genres_dir)
 
     assert_not_declared_in_genre_file(genre_file=genre_file, genre_path_name=genre_path.name)
 

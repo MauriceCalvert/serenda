@@ -172,6 +172,7 @@ OwnerTurn       ::= start: POS_INT  bars: POS_INT
                                                           # owner changes (planned from T1)
 
 ResolvedBrief   ::= genre: STRING
+                    variant: STRING?                       # named inline genre settings, if selected
                     ornamentation: 'plain' | 'moderate' | 'ornate'  # defaults to plain
                     playback_tempo_bpm: POS_INT | NULL  # optional per-run playback override
                     affect: STRING

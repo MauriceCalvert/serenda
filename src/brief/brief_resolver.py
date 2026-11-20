@@ -197,7 +197,7 @@ def resolve_genre_point(*, genres_dir: Path, brief: dict) -> tuple[dict, GenreRe
     loaded ONE way, by `resolve` and by the roster-wide close-coverage check alike."""
     brief = dict(brief)
     vectors = resolve_vectors(brief=brief, genres_dir=genres_dir)
-    brief["genre"] = vectors.preset
+    brief["genre"], brief["variant"] = vectors.preset, vectors.variant
     brief["occasion"] = vectors.occasion
     brief["form"] = vectors.form
     if vectors.idiom is not None:
@@ -334,7 +334,7 @@ def resolve(
     tune_name: str | None = resolve_tune(brief)
 
     resolved: ResolvedBrief = ResolvedBrief(
-        genre=brief["genre"],
+        genre=brief["genre"], variant=brief["variant"],
         occasion=genre.occasion,
         idiom=genre.idiom,
         ground_degrees=ground_degrees,

@@ -6,8 +6,36 @@ form:                canon
 
 variants:
   standard: {preset: canon}
-  octave_accompanied: {preset: canon_engine}
-  contrary_accompanied: {preset: canon_contrary_accompanied}
+  octave_accompanied:
+    settings: &accompanied
+      form: canon_engine
+      canon: {preset: octave_accompanied}
+      intricacy: solo
+      subject_rhythm_source: canon
+      metre: [4, 4]
+      voice_count: 3
+      tempo: 92
+      default_affect: Freude
+      humanisation_intensity: 0.4
+      consort: harpsichord3
+      continuous_flow: true
+      harmonic_rhythm: bar
+      scope: short
+      subject_length_bars: 2
+      inversion_distances: [7, 9]
+      stretto: none
+      opening_degree: 1
+      subject_modulates: false
+      opening_octave: 4
+      answer_interval: 8
+      archetype_bias: [scalar, sequence, triadic]
+      development_journey_major: [V]
+      development_journey_minor: [III]
+  contrary_accompanied:
+    settings:
+      <<: *accompanied
+      canon: {preset: contrary_accompanied}
+      consort: wind_trio
 idiom:               dialogue
 
 # --- THE LOCK (A003: the canon IS these two numbers) -------------------------

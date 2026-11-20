@@ -34,8 +34,7 @@ branch in the pipeline.
 - `cantus_variation.py` — `CantusVariationModel`: the cantus variation, the `partite` genre (docs/Tier3_Design/partite_genre.md S11). A GIVEN tune (an imported subject, pinned by the brief) stated whole once per variation in one key; each variation its own setting -- the tune's side, a walking line (quavers, or the answering rhythm, syncopated or struck), the tune ornamented -- over its own harmonisation, planned beat by beat. `cantus_variation_rows.py` the ladder and each variation's harmonisation (the tune's own, `subject_dcp_import.admitting_skeletons(tune_raises=True)`); `cantus_beat_grid.py` the beat-rate grid (every beat's chord holds the tune's note; a bass-led variation ending on the dominant half-closes, S12.2); `cantus_variation_render.py` the tune's seat and the walks (`accompany.accompany_line.solve_line`, falling through each phrase); `cantus_answer_rhythm.py` the answering rhythm; `cantus_ties.py` the prepared ties; `cantus_joint.py` the joint between variations (no octave across it, S12.8); `cantus_ornament.py` the ornamented tune with Bach's coloratura run.
 - `canon_engine_model.py` — `CanonEngineModel`: the general canon engine (canon_engine.md), a
   sibling of `canon` that composes one generator by a cell search and mints its images; its
-  harmonic grid is inferred from the solved notes. Serves `canon_engine` and the `canon_fifth`,
-  `canon_third` and `canon_contrary` presets with their `_accompanied` variants.
+  harmonic grid is inferred from the solved notes. It implements the two accompanied variants defined in `data/genres/canon.yaml`.
 - `device_schedule_model.py` — `DeviceScheduleModel`: the device-schedule Form (the prelude),
   executed by the three-ISA VM. It owns the pipeline SEAMS and delegates the rest to its
   sibling `device_schedule_*.py` modules — `device_schedule_geometry.py` the walk / tiling /

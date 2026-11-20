@@ -188,7 +188,7 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - **Key spelling** (`--home-key`, alias `--home`): MAJOR = bare letter (`C`, `Eb`,
   `F#`); MINOR = append `m` (`Am`, `Ebm`, `F#m`). Sharps or flats both resolve.
   Omit to seed-draw from the affect. (Note: it is `--home-key`, **not** `--key`.)
-- **Genre variants.** `--genre canon --list-variants` lists the variants with part counts and default consorts. Use `--variant octave_accompanied` or `--variant contrary_accompanied` for Canon, and `--variant arch` for Prelude. Omit the flag to select `standard`. A YAML brief can state `variant:`; `--consort` independently overrides the selected variant's default when its formation fits.
+- **Genre variants.** `--genre canon --list-variants` lists the variants with part counts and default consorts. Use `--variant octave_accompanied` or `--variant contrary_accompanied` for Canon, and `--variant arch` for Prelude. Omit the flag to select `standard`. Both accompanied canon settings live in `data/genres/canon.yaml`, and their briefs record `genre: canon` and `variant:`. A YAML brief can state `variant:`; `--consort` independently overrides the selected variant's default when its formation fits.
 - **Vectors instead of a genre preset:** `--occasion invention --form device_schedule`.
   A genre is shorthand for an occasion/form/idiom point;
   explicit vectors override the preset. Omit `--form`/`--idiom` to infer/seed-draw.

@@ -121,12 +121,9 @@ no type name. Modules (Stages 0-4 built, plus Stage 3 non-octave intervals + inv
   the partite's walking lines in `src/accompany/`) over `canon_free_neighbours.py` (each fixed line
   resampled onto that grid as a `FrozenNeighbour`, a chromatic pitch at its frame's nearest position).
 
-Genres: `canon_engine` (accompanied octave), `canon_third` / `canon_contrary` / `canon_fifth` (Stage-3
-interval / contrary-motion / fifth-by-inversion, `violin_cello`), and the three `_accompanied`
-siblings. All seven draw a COMPOSED product-A subject (`intricacy: solo`) whose rhythm comes from the
-canon rhythm mine (`subject_rhythm_source: canon`), so their material can hold a minim and breathe.
-Every preset runs the default four lag-cycles (an 8-bar body, the corpus length of a short canon).
-**Scope ruling 2026-09-05:** the audition set is the octave and the three `_accompanied` genres; the
-bare two-voice rows keep composing as R-5's special case and are not tuned. Harmonic travel (a journey
-on the pair, applied dominants in the bass) and a bass register trajectory are dropped, not parked:
-`canon_breathing_solution.md` "Scope ruling".
+The Canon genre declares the standard ground canon and the octave- and contrary-motion
+accompanied variants in `data/genres/canon.yaml`. Both accompanied variants draw a composed
+product-A subject (`intricacy: solo`) from the canon rhythm mine (`subject_rhythm_source: canon`),
+so the material can hold a minim and breathe. Their presets request four lag cycles, an
+eight-bar body, before formal length allocation. The free bass reads the grid inferred from
+the strict pair. See the scope ruling in `canon_breathing_solution.md` for the original auditions.
