@@ -35,6 +35,8 @@ class Proto:
     # half: the resolve pass declares that chord's raises here too (L010 as amended 2026-09-23,
     # charter S5.1 item 17). None -- every other proto -- declares only its own chord's raises.
     leads_into:       str | None = None
+    # The leap ladder can state the root of a triad above a fixed off-root pedal.
+    pedal_triad: bool = False
 
 
 def _bar_window(bar: int, bl: Fraction) -> tuple[Fraction, Fraction]:

@@ -108,7 +108,7 @@ from the cadence table, elided into the next block. Coordinates are chosen by **
 first-fit**; the whole surface is gated; on a fault the offending block advances to its next
 certified candidate (never edits a note, never rests a note because a fault named it). Then the
 **grammar-rest pass** clips 1/8 then 1/16 off long tails, bass first, keeping only gate-clean clips,
-until per-voice cell-length medians meet the register-graded targets. Acceptance = zero gate faults,
+toward the register-graded cell-length targets. Full subject statements and interior cadence stamps retain their planned durations. Acceptance = zero gate faults,
 then the measured weave statistics compared to the mined bands. No RNG anywhere.
 
 ## 6 · Mined targets (Step-4/5), from `nvoice_weave_grammar.md`

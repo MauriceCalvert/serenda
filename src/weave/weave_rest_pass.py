@@ -13,7 +13,7 @@ breath and CLEANLINESS disposes -- the gate AND the woven veto (``weave_veto``: 
 fused, colliding, struck or in moving octaves is refused, as the search refuses such a block; organ_trio G seed 1
 bar 14 raised in ``weave_realise`` before this); a clip is never made because a fault named a note, and it only
 ever shortens a tail. An interior cadence's own notes (``weave_stamp``, role "stamp") are context, never clipped: the
-cadence stage sounds them as planned. The gate's verdict on a clip is read on the clip's WINDOW, never the whole piece
+cadence stage sounds them as planned. Full subjects are likewise excluded to preserve their written rhythm. The gate's verdict on a clip is read on the clip's WINDOW, never the whole piece
 (``weave_rest_window``, S8.13.20 C3): the parallels on the whole streams of the pairs holding the clipped voice, the
 other hard kinds over the clipped voice and two bars of every other part either side of the clipped note -- the same
 hard faults added as the whole-surface read, at a fraction of its cost; the veto stays whole-surface.
@@ -21,10 +21,10 @@ hard faults added as the whole-surface read, at a fraction of its cost; the veto
 from dataclasses import replace
 from fractions import Fraction
 
+from common.domain_realisation import STAMP_ROLE, is_full_subject
 from weave.weave_complex import WeaveComplex
 from weave.weave_note import Placed, surface_sorted, to_notes
 from weave.weave_rest_window import clip_faults
-from weave.weave_stamp import STAMP_ROLE
 from weave.weave_parts import TESSITURA_ROLES, TESSITURA_ROLES_4, WeaveParts, tessitura_roles
 from weave.weave_veto import veto_faults
 
@@ -70,7 +70,7 @@ def _division_keys(surface: list[Placed], voice: int, target_wn: Fraction) -> li
         pieces: int = round(length / target_wn)
         if pieces <= 1:
             continue
-        clippable = [n for n in notes if n.off < stop and n.duration >= _MIN_TAIL + _MIN_TAIL and n.role != STAMP_ROLE]
+        clippable = [n for n in notes if n.off < stop and n.duration >= _MIN_TAIL + _MIN_TAIL and n.role != STAMP_ROLE and not is_full_subject(n.role)]
         for i in range(1, pieces):
             point: Fraction = start + length * i / pieces
             nearest = min(clippable, key=lambda n: abs(n.off - point), default=None)

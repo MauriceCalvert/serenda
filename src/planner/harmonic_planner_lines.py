@@ -12,6 +12,7 @@ one whole-bar Proto, the episode builder two half-bar protos.
 
 from fractions import Fraction
 
+from common.constants_figuration import FIGURE_FAMILY_PEDAL
 from common.domain import (
     EntrySpec,
     EpisodeSpec,
@@ -190,8 +191,10 @@ def _figuration_bar_proto(
         f"{figuration.bars} bars (progression_planner must emit one per bar)"
     )
     root: int = figuration.progression[idx]
+    pedal_triad = (figuration.figure_family == FIGURE_FAMILY_PEDAL
+                   and figuration.pedal_degree is not None and figuration.pedal_degree != root)
     return Proto(
-        start=start, end=end, local_key=key, root_degree=root,
+        start=start, end=end, local_key=key, root_degree=root, pedal_triad=pedal_triad,
         force_dominant=False, secondary_target=None,
         numeral_override=None, is_dominant_prep=False,
     )

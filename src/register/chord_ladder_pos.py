@@ -15,7 +15,8 @@ HELD pedal the bass sounds the root once and sustains, so the upper figure state
 (99% of corpus pedal regions; interval 0 the single most-played tone at 21%, authored from a WTC/organ pedal-region corpus scan; source dossier retired in the canonical.db rebuild, #0269).
 A pedal figure therefore calls the ladder with `include_root=True`, which prepends the root as
 rung 0 -- but only where that keeps the run a chord-tone LEAP run (a triad wraps 0,2,4 -> 7, a
-third; a seventh would wrap 6 -> 7, a second, so it keeps its root-excluded 3rd/5th/7th). Only
+third; a seventh would wrap 6 -> 7, a second, so it keeps its root-excluded 3rd/5th/7th). An explicitly fixed
+off-root pedal therefore uses the planned diatonic triad in its arpeggio slots. Only
 `realize_broken_chord` (the pedal runner, reached solely for `pedal`-family spans) passes it.
 
 **Why the root's exclusion is what makes the ladder safe, not merely idiomatic.** A monotonic

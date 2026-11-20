@@ -22,7 +22,7 @@ from planner.harmonic_planner_proto import Proto
 from planner.quality_context_type import QualityContext
 from planner.quality_draw import draw_quality, draws_quality
 from planner.raised_sixth import raised_sixth_forbid
-from theory.chord_spelling import quality_pcs
+from theory.chord_spelling import identify_quality, quality_pcs
 from theory.locally_complete import unstatable_members
 from theory.grid_harmony import (
     dominant_triad_pcs,
@@ -38,11 +38,6 @@ from theory.harmony import parse_key
 _FUNCTION_NAMES: dict[str, str] = {
     "T": "tonic", "PD": "predominant", "D": "dominant",
 }
-# A forced or secondary dominant is built by `dominant_triad_pcs`, which is a MAJOR triad
-# by construction (B2: the leading tone exists where the dominant functions). Those two
-# branches do not draw -- see `_resolve_chord` -- but Q3 still has to know what they
-# played, or the chord after one could repeat it.
-_DOMINANT_BRANCH_QUALITY: str = "major"
 # The mode whose plain diatonic degree-5 triad does NOT contain its own leading tone, so
 # the upgrade below is the only thing that can give a minor key area's dominant one.
 _MINOR: str = "minor"
@@ -126,14 +121,17 @@ def _next_authored_quality(
     if i + 1 >= len(protos):
         return frozenset()
     nxt: Proto = protos[i + 1]
-    if nxt.secondary_target is not None:
-        return frozenset({_DOMINANT_BRANCH_QUALITY})
     nxt_mode: str = parse_key(key=nxt.local_key)[1]
     nxt_function: str = table[nxt_mode][nxt.root_degree][1]
     forced: bool = _should_force_dominant(
         proto=nxt, protos=protos, i=i + 1, table=table, function=nxt_function,
     )
-    return frozenset({_DOMINANT_BRANCH_QUALITY}) if forced else frozenset()
+    if draws_quality(proto=nxt, force=forced):
+        return frozenset()
+    chord, _, _, root = _resolve_chord(proto=nxt, force=forced, numeral="", function=nxt_function)
+    named = identify_quality(root_pc=root, pcs=chord)
+    assert named is not None, f"unrecognised authored chord {sorted(chord)} on {root}"
+    return frozenset({named})
 
 
 def _drawn_chord(
@@ -292,7 +290,7 @@ def resolve_protos(
                 quality=quality,
             )
         if quality is not None and not draws:
-            previous = _DOMINANT_BRANCH_QUALITY
+            previous = identify_quality(root_pc=root_pc, pcs=chord)
         # WHICH naturals this chord raises. ONE reader for every branch (#0360): internal
         # spelling is sharp-only, so a non-diatonic pc is a raised natural and the direction
         # question has a single answer. The diatonic branch used to read the chord's tertian

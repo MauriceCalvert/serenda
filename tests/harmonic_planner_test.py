@@ -6,7 +6,9 @@ formal planner guarantees (every bar owned by exactly one span)."""
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants_figuration import FIGURE_FAMILY_PEDAL
 from common.domain import (
+    FigurationSpec,
     CadenceSpec,
     EntrySpec,
     EpisodeSpec,
@@ -18,7 +20,7 @@ from common.domain import (
 )
 from common.testing.dto_builders import a_pair
 from planner.harmonic_planner import plan_harmonic_grid
-from planner.harmonic_planner_lines import _entry_bar_proto
+from planner.harmonic_planner_lines import _entry_bar_proto, _figuration_bar_proto
 from planner.harmonic_planner_proto import Proto
 from planner.harmonic_planner_resolve import resolve_protos
 from planner.harmonic_planner_seam_grade import stamp_episode_seam
@@ -868,3 +870,10 @@ def check_a_light_seam_leaves_the_first_half_and_raises_the_last() -> None:
     assert first.raised_natural_pcs == frozenset() and first.seam_grade == ""
     assert (second.numeral, second.function, second.raised_natural_pcs, second.seam_grade) == (
         "V/V", "D", frozenset({5}), "light")
+
+
+def check_only_off_root_fixed_pedal_authors_a_triad() -> None:
+    span = FigurationSpec(start_bar=1, bars=2, from_key="C", progression=(1, 5),
+                          figure_family=FIGURE_FAMILY_PEDAL, pedal_degree=5)
+    off_root, on_root = (_figuration_bar_proto(bar, span, "C", BL) for bar in (1, 2))
+    assert off_root.pedal_triad and not on_root.pedal_triad

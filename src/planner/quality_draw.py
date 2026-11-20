@@ -118,7 +118,7 @@ def draws_quality(*, proto: Proto, force: bool) -> bool:
     `harmonic_planner_resolve._should_force_dominant`) and a secondary dominant keep the B2 major triad and a
     Picardy tonic its raised third -- authored, never drawn -- so Q3, which governs the draw, never governs a
     pair of them (`quality_invariants.check_no_repeated_quality`)."""
-    return proto.secondary_target is None and not force and not proto.picardy_third
+    return proto.secondary_target is None and not force and not proto.picardy_third and not proto.pedal_triad
 
 
 def draw_quality(*, degree: str, mode: str, previous: str | None, function: str,
