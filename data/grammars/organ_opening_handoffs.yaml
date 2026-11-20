@@ -8,6 +8,7 @@ options:
   pedal_ostinato: [ostinato_under_manuals]
   contrary_expansion: [manual_expansion]
   echo_dialogue: [manual_echo_reply]
+  manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
     continuation: solo
@@ -56,4 +57,20 @@ handoffs:
     release: all
     body:
       - {operation: manual_echo, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  ascending_manual_sequence:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+      - {operation: manual_sequence_link, degree: 2, lead: upper, companions: []}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  descending_manual_sequence:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+      - {operation: manual_sequence_link, degree: 7, lead: upper, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

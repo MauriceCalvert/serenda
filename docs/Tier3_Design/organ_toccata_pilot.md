@@ -69,3 +69,8 @@ a four-part answer with pedal.
 Select `--variant echo_dialogue` to pass the head from upper to lower manual at
 the handoff. The first statement releases by the middle of the bar, where the
 echo begins. The next bar brings in the pedal with a chordal reply.
+
+Select `--variant manual_sequence` to give the upper manual a subject-derived
+running model on the tonic and transpose it by one scale step in the next bar.
+The seed chooses ascent or descent. The harmony planner reserves both roots and
+the subsequent dominant, where the full chordal reply brings in the pedal.

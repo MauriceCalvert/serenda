@@ -44,5 +44,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: echo_dialogue
+  manual_sequence:
+    settings:
+      <<: *organ_defaults
+      idiom: manual_sequence
 <<: *organ_defaults
 idiom: call

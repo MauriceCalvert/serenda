@@ -3,8 +3,9 @@
 from fractions import Fraction
 from itertools import pairwise
 
+from common.constants import DIATONIC_DEGREE_COUNT
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain import GestureCell, HarmonicSlot, Scoring
+from common.domain import GestureCell, HarmonicSlot, Instrument, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import turn_run
@@ -45,6 +46,17 @@ def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction
     candidates = (pitch + direction * third for third in _THIRDS)
     hold = next(p for p in candidates if p % PIECE_OCTAVE_SEMITONES in scale)
     return onset, min(duration, _UNIT), hold
+
+
+def manual_sequence_link(*, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument) -> Line:
+    """Transpose one subject-derived running model onto the planned root."""
+    anchor = degree_of_pc(pc=slot.root_pc, key=slot.local_key)
+    if anchor == DIATONIC_DEGREE_COUNT:
+        anchor -= DIATONIC_DEGREE_COUNT
+    span = slot.end - slot.start - _ENTRY_OFFSETS[0]
+    model = _extend(cell=cell, span=span, direction=1 if sum(cell.intervals) >= 0 else -1)
+    return head_line(cell=model, key=slot.local_key, degree=anchor, onset=slot.start,
+                     octaves=_HIGH_OCTAVES, instrument=instrument, fragment=False)
 
 
 def manual_echo_bar(

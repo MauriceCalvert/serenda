@@ -9,7 +9,7 @@ from common.domain_chordal import ChordalPlan, Line
 from common.section_parts import SectionParts
 from composition_model.manual_handoff_rules import EntryOperation, OpeningArrival, PartRole
 from composition_model.manual_suspension import BEAT, resolve_upper
-from composition_model.manual_imitation import manual_echo_bar, running_imitation_bar
+from composition_model.manual_imitation import manual_echo_bar, manual_sequence_link, running_imitation_bar
 from composition_model.manual_contrary import expand_manuals
 from composition_model.manual_ostinato import ostinato_bar
 from composition_model.manual_pedal_opening import pedal_entrance, pedal_reply
@@ -56,11 +56,17 @@ def _manual_echo(ctx: EntryContext) -> dict[int, Line]:
     return manual_echo_bar(slot=ctx.slot, cell=ctx.cell, parts=ctx.parts, scoring=ctx.scoring)
 
 
+def _manual_sequence(ctx: EntryContext) -> dict[int, Line]:
+    upper = ctx.parts.lead
+    return {upper: manual_sequence_link(slot=ctx.slot, cell=ctx.cell, instrument=ctx.scoring.assignments[upper])}
+
+
 _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.PEDAL_RUN: _pedal_run,
     EntryOperation.PEDAL_OSTINATO: _pedal_ostinato,
     EntryOperation.CONTRARY_EXPANSION: _contrary_expansion,
     EntryOperation.MANUAL_ECHO: _manual_echo,
+    EntryOperation.MANUAL_SEQUENCE: _manual_sequence,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,
     EntryOperation.RESOLVE_SUSPENSION: _resolve_suspension,

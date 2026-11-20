@@ -203,3 +203,24 @@ def check_manual_echo_passes_the_subject_before_the_pedal_reply(genre: str) -> N
     assert all(b.onset - a.onset == delay and b.duration == a.duration and a.pitch - b.pitch == 12
                for a, b in zip(call, answer, strict=True))
     assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+@pytest.mark.parametrize("seed", (1002, 1003))
+def check_manual_sequence_transposes_a_running_model_before_pedal_entry(genre: str, seed: int) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": seed, "variant": "manual_sequence",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    body = result.plan.figurations[1]
+    start = body.start_bar - 1
+    first, second = ([note for note in result.notes if bar <= note.onset < bar + 1]
+                     for bar in (start, start + 1))
+    assert len(first) == len(second) > 3
+    assert body.progression[0] == 1 and body.progression[2] == 5
+    step = {2: 1, 7: -1}[body.progression[1]]
+    for a, b in zip(first, second, strict=True):
+        assert a.voice == b.voice == formation.first_in_order()
+        assert a.duration == b.duration and b.onset == a.onset + 1
+        assert (b.pitch - a.pitch) * step in (1, 2)
+    assert min(note.onset for note in result.notes if note.voice == formation.foundation()) == start + 2
