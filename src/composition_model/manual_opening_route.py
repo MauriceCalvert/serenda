@@ -1,6 +1,7 @@
 """Plan choices and per-bar routing for manual openings."""
 
 from fractions import Fraction
+from itertools import cycle
 
 from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, RUNNING_IMITATION_IDIOM
 from common.domain import GestureCell, HarmonicSlot, Scoring
@@ -13,16 +14,19 @@ from rng import RngSource
 from tracer import Tracer
 
 
-def draw_opening_layout(*, cell: GestureCell, idiom: str | None, rng: RngSource,
-                        tracer: Tracer) -> tuple[OpeningLayout, Fraction | None]:
+def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, rng: RngSource,
+                        tracer: Tracer) -> tuple[OpeningLayout, Fraction | None, tuple[int, ...]]:
     """Draw the timing decisions used by the selected opening."""
-    flourishes = draw_chord_flourish(rng=rng) if idiom == CHORD_FLOURISH_IDIOM else ()
+    flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM else ()
     delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else None
     if flourishes:
         tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     if delay is not None:
         tracer.trace_decision(f"L2s Running imitation: answer delay {delay} whole notes")
-    return flourishes, delay
+    directions = cycle((1, -1))
+    targets = tuple(next(directions) * rng.choice((6, 7, 8)) for _ in range(bars - 1)) + (0,)
+    tracer.trace_decision(f"L2s Organ opening register targets: {targets}")
+    return flourishes, delay, targets
 
 
 def opening_bar(

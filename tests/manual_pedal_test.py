@@ -72,7 +72,7 @@ def check_pedal_entrance_is_solo_and_has_a_four_part_answer(genre: str) -> None:
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
 def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) -> None:
     brief = {"genre": genre, "home_key": "Dm", "variant": "chord_flourish", "subject_stem": "subject_Am_1292_175"}
-    layouts = []
+    layouts, forms, progressions = [], [], []
     for seed in (1002, 1003):
         result = compose({**brief, "seed": seed}, trace=False)
         assert result.drawn_subject == brief["subject_stem"]
@@ -80,9 +80,13 @@ def check_the_seed_changes_opening_chord_placement_with_one_subject(genre: str) 
         lead = result.scoring.formation.first_in_order()
         end = result.plan.figurations[0].bars
         chords = {(n.onset, n.duration) for n in result.notes if n.voice != lead and n.onset < end}
-        assert len(chords) == 3
+        assert len(chords) == end - 1
         layouts.append(chords)
+        forms.append(tuple(s.bars for s in result.plan.figurations))
+        progressions.append(tuple(root for s in result.plan.figurations for root in s.progression))
     assert layouts[0] != layouts[1]
+    assert forms[0] != forms[1]
+    assert progressions[0][:min(map(len, progressions))] != progressions[1][:min(map(len, progressions))]
 
 
 @pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))

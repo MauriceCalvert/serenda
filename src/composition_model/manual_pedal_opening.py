@@ -16,7 +16,6 @@ _UNIT = Fraction(1, 16)
 _LANDING = Fraction(1, 4)
 # R6, BWV 564: a rise out of the call, a long fall, then another ascent
 # and a return in the low register to give the pedal the floor.
-_TARGETS = (7, -7, 5, 0)
 
 
 def call_bar(*, onset: Fraction, index: int, slot: HarmonicSlot, degree: int,
@@ -53,13 +52,13 @@ def turn_run(*, current: int, target: int, attacks: int) -> tuple[int, ...]:
     return tuple(accumulate(increments, initial=current))[1:]
 
 
-def _bars(*, cell: GestureCell, degree: int) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
+def _bars(*, cell: GestureCell, degree: int, targets: tuple[int, ...]) -> tuple[tuple[tuple[int, Fraction], ...], ...]:
     head = tuple(zip(accumulate(cell.intervals, initial=degree - 1), cell.durations, strict=True))
     current = head[-1][0]
     bars = []
-    for index, target in enumerate(_TARGETS):
+    for index, target in enumerate(targets):
         opening = head if index == 0 else ()
-        ending = index == len(_TARGETS) - 1
+        ending = index == len(targets) - 1
         room = 1 - sum((length for _, length in opening), Fraction(0))
         if ending:
             room -= _LANDING - _UNIT
@@ -73,9 +72,9 @@ def _bars(*, cell: GestureCell, degree: int) -> tuple[tuple[tuple[int, Fraction]
 
 
 def sweep_opening(*, cell: GestureCell, degree: int, slots: tuple[HarmonicSlot, ...],
-                  instrument: Instrument) -> tuple[Line, ...]:
+                  instrument: Instrument, targets: tuple[int, ...]) -> tuple[Line, ...]:
     """One continuous, register-spanning line. Only its last arrival broadens."""
-    bars = _bars(cell=cell, degree=degree)
+    bars = _bars(cell=cell, degree=degree, targets=targets)
     tonic, mode = parse_key(slots[0].local_key)
     scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     for octave in (4, 3, 5):

@@ -12,10 +12,10 @@ _SHORT, _LONG = Fraction(1, 4), Fraction(1, 2)
 OpeningLayout = tuple[Fraction, ...]
 
 
-def draw_chord_flourish(*, rng: RngSource) -> OpeningLayout:
+def draw_chord_flourish(*, bars: int, rng: RngSource) -> OpeningLayout:
     """The opening and landing chords frame one uninterrupted interior run."""
-    durations = [rng.choice((_SHORT, _LONG)) for _ in range(3)]
-    durations.insert(rng.choice((1, 2)), Fraction(0))
+    durations = [rng.choice((_SHORT, _LONG)) for _ in range(bars - 1)]
+    durations.insert(rng.randrange(1, bars - 1), Fraction(0))
     return tuple(durations)
 
 

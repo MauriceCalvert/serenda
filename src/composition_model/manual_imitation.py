@@ -10,7 +10,7 @@ from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import turn_run
 from composition_model.manual_pedal_theme import head_line
 from rng import RngSource
-from theory.grid_harmony import natural_scale_pcs
+from theory.grid_harmony import degree_of_pc, natural_scale_pcs
 
 _UNIT = Fraction(1, 16)
 _ENTRY_OFFSETS = (Fraction(1, 4), Fraction(1, 2))
@@ -52,10 +52,10 @@ def running_imitation_bar(
 ) -> dict[int, Line]:
     """One manual states the head and the other enters at the octave."""
     upper, lower = parts.lead, parts.inner[-1]
-    upper_first = index in (0, 2)
+    upper_first = index % 2 == 0  # lawcheck: L028 index within two alternating manual roles
     lead, follow = (upper, lower) if upper_first else (lower, upper)
     high_octaves, low_octaves = (4, 5, 3), (3, 2, 4)
-    anchor = degree + (4 if index == 2 else 0)
+    anchor = degree + degree_of_pc(pc=slot.root_pc, key=slot.local_key) - 1
     statement = head_line(
         cell=_extend(cell=cell, span=delay, direction=-1 if upper_first else 1),
         key=slot.local_key, degree=anchor, onset=slot.start,

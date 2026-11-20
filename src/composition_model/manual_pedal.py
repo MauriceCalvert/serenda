@@ -6,7 +6,8 @@ from common.close_order import close_parts
 from common.domain import CadenceSpec, DramaturgicArc, GeneratedSubjectPair, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
 from composition_model.base import CompositionModel, PlanSpans
-from composition_model.manual_pedal_plan import body_length, plan_manual_pedal
+from composition_model.manual_pedal_form import section_lengths
+from composition_model.manual_pedal_plan import plan_manual_pedal
 from composition_model.sectional import SectionalModel
 from planner.cadence_final_draw import FinalCadenceRequest
 from rng import RngSource
@@ -34,7 +35,7 @@ class ManualPedalModel(SectionalModel):
 
     def body_bars(self, *, brief: ResolvedBrief) -> int:
         assert brief.schedule_bars is None, f"{brief.genre}: the three sections own their lengths; drop --bars"
-        return body_length()
+        return sum(section_lengths(brief))
 
     def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> FinalCadenceRequest:
         request = super().final_cadence_request(brief=brief, scoring=scoring)

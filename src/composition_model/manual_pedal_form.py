@@ -1,0 +1,59 @@
+"""Seeded sections, harmonic paths and rhythmic profiles for the organ toccata."""
+
+from fractions import Fraction
+from random import Random
+
+from common.domain import ResolvedBrief
+from planner.fixed_roots import FixedRoot
+from planner.harmonic_grammar import OPEN_CLOSE
+from planner.phrase_plan import plan_phrased_body
+from rng import RngSource
+from tracer import Tracer
+
+# Distinct stream: the form is queried both before and after the harmony plan.
+_FORM_SALT = 459701
+_NAMES = ("manual opening", "pedal entry and sequence", "runs and chordal replies")
+_OPENING_LENGTHS = (4, 5, 6)
+_PEDAL_LENGTHS = (3, 4, 5)
+_REPLY_LENGTHS = (4, 5, 6)
+_LENGTH_MENUS = (_OPENING_LENGTHS, _PEDAL_LENGTHS, _REPLY_LENGTHS)
+BODY_BARS_RANGE = (sum(min(menu) for menu in _LENGTH_MENUS), sum(max(menu) for menu in _LENGTH_MENUS))
+_QUARTER = Fraction(1, 4)
+_HALF = Fraction(1, 2)
+_EIGHTH = Fraction(1, 8)
+_SIXTEENTH = Fraction(1, 16)
+
+
+def section_lengths(brief: ResolvedBrief) -> tuple[int, ...]:
+    rng = Random(brief.seed + _FORM_SALT)
+    return tuple(rng.choice(menu) for menu in _LENGTH_MENUS)
+
+
+def harmonic_sections(*, brief: ResolvedBrief, key_journey: list[tuple[int, str]], rng: RngSource,
+                      tracer: Tracer) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    """Keep the exposed subject entries in their home harmony and draw the routes between them."""
+    lengths = section_lengths(brief)
+    starts = (1, 1 + lengths[0], 1 + sum(lengths[:2]))
+    fixed = {bar: FixedRoot(key=brief.home_key, degree=1) for bar in starts}
+    roots, phrases = plan_phrased_body(start_bar=1, bars=sum(lengths), key_journey=key_journey,
+                                      rng=rng, terminal_close=OPEN_CLOSE, fixed=fixed)
+    groups = tuple((name, roots[bar - 1:bar - 1 + length])
+                   for name, bar, length in zip(_NAMES, starts, lengths, strict=True))
+    tracer.trace_decision(f"L2s Organ section lengths: {lengths}; harmony: {groups}")
+    tracer.trace_decision(f"L2s Organ harmony phrases: {[(p.start_bar, p.close_name) for p in phrases]}")
+    return groups
+
+
+RunProfile = tuple[Fraction, tuple[Fraction, ...], bool]
+
+
+def draw_run_profile(*, index: int, chordal: bool, rng: RngSource) -> RunProfile:
+    """Reserve the exposed answer at the seam and draw the intervening phrases."""
+    if index == 0:
+        return (_QUARTER, (_SIXTEENTH,) * 8, True) if chordal else (_HALF, (_EIGHTH,) * 4, False)
+    rhythm = rng.choice(((_SIXTEENTH,) * 6, (_EIGHTH,) * 4,
+                         (_EIGHTH, _SIXTEENTH, _SIXTEENTH, _QUARTER),
+                         (_SIXTEENTH,) * 8 + (_EIGHTH,) * 2))
+    offset = 1 - sum(rhythm, Fraction(0)) if chordal and rng.choice((False, True)) else Fraction(0)
+    fifth_above = chordal and rng.choice((False, True))
+    return offset, rhythm, fifth_above
