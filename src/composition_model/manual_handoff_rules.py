@@ -1,0 +1,99 @@
+"""Data contract between the organ opening and the first events of its body."""
+
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
+
+from common.artefact_gates import exact_keys, unique_yaml
+from common.constants import DIATONIC_DEGREE_COUNT
+from rng import RngSource
+
+_PATH = Path(__file__).resolve().parents[2] / "data" / "grammars" / "organ_opening_handoffs.yaml"
+
+
+class EntryOperation(str, Enum):
+    PEDAL_RUN = "pedal_fragment_run"
+    OCTAVE_EXCHANGE = "octave_exchange"
+    CHORDAL_REPLY = "chordal_reply"
+
+
+class PartRole(str, Enum):
+    UPPER = "upper"
+    INNER = "inner"
+    LOWER = "lower"
+    PEDAL = "pedal"
+
+
+class Continuation(str, Enum):
+    SOLO = "solo"
+    OCTAVE_EXCHANGE = "octave_exchange"
+
+
+@dataclass(frozen=True)
+class BodyEntry:
+    operation: EntryOperation
+    degree: int | None
+    lead: PartRole
+    companions: tuple[PartRole, ...]
+
+
+@dataclass(frozen=True)
+class OpeningArrival:
+    name: str
+    continuation: Continuation
+    arrival_degree: int | None
+    body: tuple[BodyEntry, ...]
+
+
+def describe_handoff(arrival: OpeningArrival) -> str:
+    events = "; ".join(
+        f"{event.operation.value} on degree {event.degree or 'drawn'}, lead {event.lead.value}, "
+        f"companions {', '.join(role.value for role in event.companions) or 'none'}"
+        for event in arrival.body)
+    return (f"{arrival.name}, continuation {arrival.continuation.value}, "
+            f"arrival degree {arrival.arrival_degree or 'drawn'}, release all; {events or 'ordinary body'}")
+
+def _degree(value: object, source: str) -> int | None:
+    assert value is None or (type(value) is int and 1 <= value <= DIATONIC_DEGREE_COUNT), (
+        f"{source}: expected null or a diatonic scale degree, got {value!r}")
+    return value
+
+
+def _entry(raw: object, source: str) -> BodyEntry:
+    data = exact_keys(raw=raw, keys=frozenset({"operation", "degree", "lead", "companions"}), source=source)
+    assert data["operation"] in tuple(EntryOperation), f"{source}: unknown operation {data['operation']!r}"
+    assert data["lead"] in tuple(PartRole), f"{source}: unknown lead {data['lead']!r}"
+    companions = data["companions"]
+    assert isinstance(companions, list) and all(role in tuple(PartRole) for role in companions), (
+        f"{source}: companions must be a list of part roles")
+    assert data["lead"] not in companions and len(companions) == len(set(companions)), (
+        f"{source}: companions must be distinct and exclude the lead")
+    return BodyEntry(operation=EntryOperation(data["operation"]), degree=_degree(data["degree"], source),
+                     lead=PartRole(data["lead"]), companions=tuple(PartRole(role) for role in companions))
+
+
+def _arrival(name: str, raw: object) -> OpeningArrival:
+    source = f"{_PATH.name} handoff {name!r}"
+    data = exact_keys(raw=raw, keys=frozenset({"continuation", "arrival_degree", "release", "body"}), source=source)
+    assert data["continuation"] in tuple(Continuation), f"{source}: invalid continuation {data['continuation']!r}"
+    assert data["release"] == "all" and isinstance(data["body"], list), (
+        f"{source}: the opening must release all parts and name a list of body events")
+    return OpeningArrival(name=name, continuation=Continuation(data["continuation"]),
+                          arrival_degree=_degree(data["arrival_degree"], source),
+                          body=tuple(_entry(entry, f"{source} body[{i}]") for i, entry in enumerate(data["body"])))
+
+
+def draw_handoff(*, idiom: str | None, rng: RngSource) -> OpeningArrival:
+    data = exact_keys(raw=unique_yaml(text=_PATH.read_text(encoding="utf-8"), source=str(_PATH)),
+                      keys=frozenset({"default", "options", "handoffs"}), source=str(_PATH))
+    options, raw = data["options"], data["handoffs"]
+    assert isinstance(options, dict) and isinstance(raw, dict), f"{_PATH}: expected maps for options and handoffs"
+    assert all(isinstance(name, str) and name for name in raw), f"{_PATH}: handoffs need names"
+    rules = {name: _arrival(name, value) for name, value in raw.items()}
+    default = data["default"]
+    assert isinstance(default, str) and default in rules, f"{_PATH}: unknown default handoff {default!r}"
+    assert all(isinstance(names, list) and names and all(isinstance(name, str) and name in rules for name in names)
+               for names in options.values()), f"{_PATH}: every option must name defined handoffs"
+    names = options.get(idiom, (default,))
+    name = names[0] if len(names) == 1 else rng.choice(names)
+    return rules[name]

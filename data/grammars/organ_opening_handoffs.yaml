@@ -1,0 +1,26 @@
+# A continuation may use an existing musical operation. The arrival reserves
+# the harmonic slots and sounding parts needed by the body's first events.
+default: brief_answer
+options:
+  pedal_entrance: [pedal_takeover]
+  chord_flourish: [pedal_takeover, manual_prolongation]
+handoffs:
+  brief_answer:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body: []
+  pedal_takeover:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
+      - {operation: chordal_reply, degree: null, lead: upper, companions: [inner, lower, pedal]}
+  manual_prolongation:
+    continuation: octave_exchange
+    arrival_degree: 5
+    release: all
+    body:
+      - {operation: octave_exchange, degree: 5, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}

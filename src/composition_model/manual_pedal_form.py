@@ -4,7 +4,7 @@ from fractions import Fraction
 from random import Random
 
 from common.domain import ResolvedBrief
-from composition_model.manual_handoff import ManualHandoff
+from composition_model.manual_handoff_rules import OpeningArrival
 from planner.fixed_roots import FixedRoot
 from planner.harmonic_grammar import OPEN_CLOSE
 from planner.phrase_plan import plan_phrased_body
@@ -30,16 +30,18 @@ def section_lengths(brief: ResolvedBrief) -> tuple[int, ...]:
     return tuple(rng.choice(menu) for menu in _LENGTH_MENUS)
 
 
-def harmonic_sections(*, brief: ResolvedBrief, key_journey: list[tuple[int, str]], handoff: ManualHandoff, rng: RngSource,
+def harmonic_sections(*, brief: ResolvedBrief, key_journey: list[tuple[int, str]], handoff: OpeningArrival, rng: RngSource,
                       tracer: Tracer) -> tuple[tuple[str, tuple[int, ...]], ...]:
     """Keep the exposed subject entries in their home harmony and draw the routes between them."""
     lengths = section_lengths(brief)
     starts = (1, 1 + lengths[0], 1 + sum(lengths[:2]))
     fixed = {bar: FixedRoot(key=brief.home_key, degree=1) for bar in starts}
-    if handoff is ManualHandoff.MANUALS:
-        seam = starts[1]
-        dominant = FixedRoot(key=brief.home_key, degree=5)
-        fixed.update({seam - 1: dominant, seam: dominant, seam + 1: fixed[seam]})
+    seam = starts[1]
+    assert len(handoff.body) <= lengths[1], f"{handoff.name}: body entries do not fit the pedal phrase"
+    if handoff.arrival_degree is not None:
+        fixed[seam - 1] = FixedRoot(key=brief.home_key, degree=handoff.arrival_degree)
+    fixed.update({seam + i: FixedRoot(key=brief.home_key, degree=event.degree)
+                  for i, event in enumerate(handoff.body) if event.degree is not None})
     roots, phrases = plan_phrased_body(start_bar=1, bars=sum(lengths), key_journey=key_journey,
                                       rng=rng, terminal_close=OPEN_CLOSE, fixed=fixed)
     groups = tuple((name, roots[bar - 1:bar - 1 + length])

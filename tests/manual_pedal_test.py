@@ -1,10 +1,14 @@
 """The manual/pedal form through the driver and the actual actuator limits."""
 
 from collections import Counter
+from fractions import Fraction
 
 import pytest
 
 from common.constants import INSTRUMENTS_DIR
+from common.domain_chordal import ChordalPlan, ChordalStrike
+from composition_model.manual_handoff import validate_opening_release
+from composition_model.manual_handoff_rules import _entry
 from driver import compose
 from mix.consort_loader import load_consort_binding
 from playability.playability_schema_loader import load_instrument_reach
@@ -114,3 +118,18 @@ def check_running_manuals_echo_the_head_before_pedal_entry(genre: str) -> None:
     assert all(a.pitch - b.pitch == 12 and a.duration == b.duration
                for a, b in zip(call[:3], answer[:3], strict=True))
     assert any(n.onset == answer[0].onset for n in call)
+
+
+def check_the_arrival_rejects_a_leader_listed_as_support() -> None:
+    with pytest.raises(AssertionError, match="exclude the lead"):
+        _entry({"operation": "pedal_fragment_run", "degree": 1, "lead": "pedal", "companions": ["pedal"]},
+               "invalid test arrival")
+
+
+def check_the_release_contract_refuses_a_note_carried_into_the_body() -> None:
+    opening = ChordalPlan(witness="held-note fixture", strikes=(ChordalStrike(
+        onset=Fraction(0), duration=Fraction(1), bass=48, opens_slot=True),),
+        lines={0: ((Fraction(0), Fraction(1), 60),)}, suspensions=(), cost=0, tried=0, fallbacks=())
+    validate_opening_release(opening=opening, boundary=Fraction(1))
+    with pytest.raises(AssertionError, match="release every voice"):
+        validate_opening_release(opening=opening, boundary=Fraction(1, 2))

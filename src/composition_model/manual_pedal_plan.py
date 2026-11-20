@@ -16,7 +16,8 @@ from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
 from composition_model.manual_chord_flourish import OpeningLayout
-from composition_model.manual_handoff import ManualHandoff, draw_handoff, handoff_bar
+from composition_model.manual_handoff import handoff_bar, validate_opening_release
+from composition_model.manual_handoff_rules import OpeningArrival, describe_handoff, draw_handoff
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar
 from composition_model.manual_pedal_form import RunProfile, draw_run_profile, harmonic_sections
 from composition_model.manual_pedal_opening import chord_stack, sweep_opening
@@ -69,7 +70,7 @@ def _accompanied(
 
 def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, name: str, phase: int,
            pair: GeneratedSubjectPair, cell: GestureCell, scoring: Scoring, idiom: str | None, flourishes: OpeningLayout, imitation_delay: Fraction | None,
-           targets: tuple[int, ...], handoff: ManualHandoff, profiles: tuple[RunProfile, ...]) -> ChordalPlan:
+           targets: tuple[int, ...], handoff: OpeningArrival, profiles: tuple[RunProfile, ...]) -> ChordalPlan:
     lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
     strikes: list[ChordalStrike] = []
     instrument = scoring.assignments[parts.lead]
@@ -92,8 +93,11 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
                 chordal=phase == 2, run_profile=profiles[index])
         for part, line in voices.items():
             lines[part].extend(line)
-    return ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
+    planned = ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
                        suspensions=(), cost=0, tried=0, fallbacks=())
+    if phase == 0:
+        validate_opening_release(opening=planned, boundary=Fraction(spec.start_bar + spec.bars - 1))
+    return planned
 
 
 def plan_manual_pedal(
@@ -105,7 +109,7 @@ def plan_manual_pedal(
     specs: list[FigurationSpec] = []
     bar = 1
     handoff = draw_handoff(idiom=brief.idiom, rng=content_rng)
-    tracer.trace_decision(f"L2s Organ opening handoff: {handoff.value}")
+    tracer.trace_decision(f"L2s Organ opening handoff: {describe_handoff(handoff)}")
     phases = harmonic_sections(brief=brief, key_journey=key_journey, handoff=handoff, rng=content_rng, tracer=tracer)
     for _, roots in phases:
         specs.append(FigurationSpec(start_bar=bar, bars=len(roots), from_key=brief.home_key,

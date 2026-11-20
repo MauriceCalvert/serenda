@@ -36,3 +36,16 @@ tonic. The planner couples the choice of harmony to the choice of which part lea
 Select `--variant running_imitation` for a running exchange between the manuals. The seed selects
 a quarter-bar or half-bar answer delay, with room reserved for the complete subject head. The
 manuals answer at the octave and overlap on a brief diatonic third. The feet enter after the seeded opening span.
+
+## Opening arrival contract
+
+`data/grammars/organ_opening_handoffs.yaml` connects a continuation to its arrival and the
+body's first events. An arrival can reserve the final opening root. Each body event can reserve
+its own root, names the part that leads at its onset, and lists the parts allowed to accompany
+it. Every opening voice releases by the boundary. The planner fixes the declared harmony before
+drawing the intervening roots. The event planner consumes the same contract and checks the parts
+each operation emits.
+
+The initial operations are a pedal fragment and run, an octave exchange, and a chordal reply.
+The default row leaves the ordinary body planning in place. More elaborate carry, support and
+resolution rules can extend the contract when their musical operations are implemented.

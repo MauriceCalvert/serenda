@@ -1,44 +1,67 @@
-"""Opening arrival and the body texture that follows it."""
+"""Plan body events from the state passed by the opening."""
 
-from enum import Enum
+from collections.abc import Callable
+from dataclasses import dataclass
+from fractions import Fraction
 
-from common.constants_taxonomy import CHORD_FLOURISH_IDIOM, PEDAL_ENTRANCE_IDIOM
 from common.domain import GestureCell, HarmonicSlot, Scoring
-from common.domain_chordal import Line
+from common.domain_chordal import ChordalPlan, Line
 from common.section_parts import SectionParts
+from composition_model.manual_handoff_rules import EntryOperation, OpeningArrival, PartRole
 from composition_model.manual_imitation import running_imitation_bar
 from composition_model.manual_pedal_opening import pedal_entrance, pedal_reply
-from fractions import Fraction
-from rng import RngSource
-
 
 MANUAL_HANDOFF_DELAY = Fraction(1, 2)
 
 
-class ManualHandoff(Enum):
-    CALL = "brief pedal answer"
-    PEDAL = "pedal takeover and chordal reply"
-    MANUALS = "dominant prolongation in manual imitation, then pedal on tonic"
+@dataclass(frozen=True)
+class EntryContext:
+    slot: HarmonicSlot
+    cell: GestureCell
+    degree: int
+    parts: SectionParts
+    scoring: Scoring
 
 
-def draw_handoff(*, idiom: str | None, rng: RngSource) -> ManualHandoff:
-    if idiom == PEDAL_ENTRANCE_IDIOM:
-        return ManualHandoff.PEDAL
-    if idiom == CHORD_FLOURISH_IDIOM:
-        return rng.choice((ManualHandoff.PEDAL, ManualHandoff.MANUALS))
-    return ManualHandoff.CALL
+def _pedal_run(ctx: EntryContext) -> dict[int, Line]:
+    pedal = ctx.parts.foundation
+    return {pedal: pedal_entrance(cell=ctx.cell, slot=ctx.slot, instrument=ctx.scoring.assignments[pedal])}
+
+
+def _manual_exchange(ctx: EntryContext) -> dict[int, Line]:
+    return running_imitation_bar(slot=ctx.slot, cell=ctx.cell, degree=ctx.degree, index=0,
+                                 delay=MANUAL_HANDOFF_DELAY, parts=ctx.parts, scoring=ctx.scoring)
+
+
+def _chordal_reply(ctx: EntryContext) -> dict[int, Line]:
+    return pedal_reply(onset=ctx.slot.start, slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
+
+
+_OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
+    EntryOperation.PEDAL_RUN: _pedal_run,
+    EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
+    EntryOperation.CHORDAL_REPLY: _chordal_reply,
+}
 
 
 def handoff_bar(
-    *, handoff: ManualHandoff, index: int, slot: HarmonicSlot, cell: GestureCell, degree: int,
+    *, handoff: OpeningArrival, index: int, slot: HarmonicSlot, cell: GestureCell, degree: int,
     parts: SectionParts, scoring: Scoring,
 ) -> dict[int, Line] | None:
-    if handoff is ManualHandoff.CALL or index > 1:
+    if index >= len(handoff.body):
         return None
-    if index == 1:
-        return pedal_reply(onset=slot.start, slot=slot, parts=parts, cell=cell)
-    if handoff is ManualHandoff.MANUALS:
-        return running_imitation_bar(slot=slot, cell=cell, degree=degree, index=index, delay=MANUAL_HANDOFF_DELAY,
-                                     parts=parts, scoring=scoring)
-    return {parts.foundation: pedal_entrance(
-        cell=cell, slot=slot, instrument=scoring.assignments[parts.foundation])}
+    entry = handoff.body[index]
+    roles = dict(zip(PartRole, (parts.lead, *parts.inner, parts.foundation), strict=True))
+    voices = _OPERATIONS[entry.operation](EntryContext(slot, cell, degree, parts, scoring))
+    lead = roles[entry.lead]
+    assert set(voices) == {lead, *(roles[role] for role in entry.companions)}, (
+        f"{handoff.name}: {entry.operation.value} produced parts {sorted(voices)} outside the entry contract")
+    assert voices[lead][0][0] == slot.start, (
+        f"{handoff.name}: {entry.lead.value} must lead at the opening of the body event")
+    return voices
+
+
+def validate_opening_release(*, opening: ChordalPlan, boundary: Fraction) -> None:
+    """Each body entry starts with the parts declared by its operation."""
+    assert all(onset + duration <= boundary for line in opening.lines.values() for onset, duration, _ in line), (
+        f"the organ opening must release every voice by the body entrance at {boundary}")
