@@ -1,6 +1,7 @@
 """Device D's gate (duetto_genre.md S3.3a): `pseudo_third_admitted`, read by the episode planner
 (`episode.episode_planner_build`) when it plans a 10th-exchange episode."""
-from common.domain import Scoring
+from common.domain import Note, Scoring
+from playability.playability_part_reach import part_reach_faults, part_reaches
 
 # Device D's doubling sounds two notes in one part (duetto_genre.md S3.3a).
 _PSEUDO_THIRD_NOTES: int = 2
@@ -17,3 +18,12 @@ def pseudo_third_admitted(*, wanted: bool, exchange_interval: int | None, scorin
     recorder_duo b20, Bob 2026-10-02)."""
     return (wanted and exchange_interval == _PSEUDO_THIRD_INTERVAL
             and all(scoring.voice_capability(v).max_simultaneous >= _PSEUDO_THIRD_NOTES for v in voices))
+
+
+def reachable_doubles(*, candidates: list[Note], real_notes: list[Note], scoring: Scoring) -> list[Note]:
+    """Admit a same-part tenth only where its declared hand can strike both keys."""
+    if not candidates:
+        return candidates
+    bad = {(onset, voice) for onset, voice, _ in part_reach_faults(
+        notes=real_notes + candidates, parts=part_reaches(scoring))}
+    return [n for n in candidates if (n.onset, n.voice) not in bad]

@@ -22,10 +22,7 @@ left by step -- no double over a leap (operator ruling 2026-10-06, `_drop_leapt`
 double is dropped -- the texture recedes to two lines. `find_pair_parallels` is the same at-source
 parallel authority the other generators call, so the piece checker's LINE kinds (which read the
 head) never have to police the double. Its SONORITY kinds do read it (G3d, `checker.piece_checker_sonority`:
-range, warrant, struck second, envelope crossing and unison, cross relation, exposed second), and the
-compose gate's per-part reach (`playability.playability_part_reach`) reports the tenth one hand strikes as a
-`hand_reach` WARNING -- beyond the ruled span of 12, recorded with no finding (operator ruling R2, 2026-10-09,
-duetto_genre.md S3.3a), as is gate (3), a veto of the WARNING kind `parallel_perfect` that predates the
+range, warrant, struck second, envelope crossing and unison, cross relation, exposed second), and Device D checks per-part reach before it emits a tenth. Gate (3) is a veto of the WARNING kind `parallel_perfect` that predates the
 2026-10-07 cost ruling. The two PART kinds are the exception (the parts core's K9d,
 `checker.piece_checker_parts`): `part_fusion` and `part_collision` read each part by its TOP, as the
 parts census does, so on a distinct-body duetto (duo_2, e.g. flute_cello) the double IS that part's
@@ -44,7 +41,8 @@ from fractions import Fraction
 
 from checker.piece_checker_parallels import find_pair_parallels
 from common.constants_piece import PIECE_STEP_MAX_SEMITONES
-from common.domain import EpisodeSpec, HarmonicGrid, Note
+from common.domain import EpisodeSpec, HarmonicGrid, Note, Scoring
+from episode.episode_pseudo_third import reachable_doubles
 from episode.render_grids_pitch import _pl_to_midi
 from episode.render_raw_lines import episode_raw_lines, rep_base_pos
 from episode.render_types import RepetitionResult
@@ -81,6 +79,7 @@ def doubled_notes(
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
     real_notes: list[Note],
+    scoring: Scoring,
     metre: tuple[int, int],
 ) -> list[Note]:
     """The clean pseudo-third chord members for one 10th-exchange episode (S3.3a).
@@ -102,7 +101,8 @@ def doubled_notes(
     bound: list[Note] = _bind_to_real_attacks(
         candidates=candidates, real_notes=real_notes,
     )
-    return _drop_parallels(candidates=_drop_leapt(candidates=bound, real_notes=real_notes), real_notes=real_notes)
+    return _drop_parallels(candidates=_drop_leapt(candidates=reachable_doubles(
+        candidates=bound, real_notes=real_notes, scoring=scoring), real_notes=real_notes), real_notes=real_notes)
 
 
 def _drop_leapt(*, candidates: list[Note], real_notes: list[Note]) -> list[Note]:

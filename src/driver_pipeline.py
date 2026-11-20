@@ -17,6 +17,7 @@ from cadence.cadence_renderer import render_cadence
 from checker.entry_attest import attest_entries
 from checker.pair_scope import PairScope, VoiceNames, formation_scope
 from checker.piece_checker_hand_reach import hand_reach_faults
+from checker.piece_warning_groups import group_overlapping_warnings
 from playability.playability_hand_reach import reach_bodies
 from playability.playability_part_reach import part_reaches
 from checker.piece_checker import (
@@ -54,6 +55,7 @@ from driver_spans import (
     stamp_openings,
 )
 from episode.render_seam_clash import seam_neighbours
+from driver_foreground_recurrence import trace_foreground_recurrence
 from driver_reprise import _faults_to_trace
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -340,14 +342,16 @@ def _gate_and_score(
     )
     # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface;
     # and each part's own hand on a keyboard body stating no hand_span (G3d per-part reach, design S5.3).
-    faults = faults + hand_reach_faults(notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring),
-                                        parts=part_reaches(scoring))
+    faults = group_overlapping_warnings(faults + hand_reach_faults(
+        notes=all_notes, metre=brief.metre, bodies=reach_bodies(scoring),
+        parts=part_reaches(scoring)))
     names: VoiceNames = pairs.names(present=scoring.assignments)   # the faults' names: the parts' labels (S10.6 item 87)
     tracer.trace_faults(faults=_faults_to_trace(
         faults=faults, metre=brief.metre, names=names,
     ))
-    # The BREATH REPORT (BR design S7.3): beside the gate, never gating -- one .trace line (driver_breath).
+    # The breath and foreground reports describe the final sounding surface.
     trace_breath_report(tracer=tracer, notes=all_notes, brief=brief, plan=plan, runners=runners)
+    trace_foreground_recurrence(notes=all_notes, plan=plan, runners=runners, tracer=tracer)
     # Entry attestation (#0500): does every planned entry SOUND the line the plan owes it? Runs
     # for EVERY genre -- unlike checker.device_attest, which runs at PUBLISH only and only for a
     # genre declaring a device schedule (the duetto, and the invention since 2026-09-22), so a

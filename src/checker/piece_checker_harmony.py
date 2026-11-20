@@ -166,20 +166,20 @@ def check_chord_stated(
         gap: frozenset[int] = _missing(slot, notes)
         # The root and any quality-naming tone (a dim/aug fifth) must sound; the perfect
         # fifth AND the perfect third are omissible -- the tonal line implies them
-        # (corpus: Bach omits the third 11-18% in 2-voice, the root 0%). The report still
-        # names every missing tone in `gap`; the GATE subtracts the two implied tones.
+        # (corpus: Bach omits the third 11-18% in 2-voice, the root 0%). The report lists only missing required tones.
         omissible: set[int] = {_omissible_fifth(slot)}
         third: int | None = _omissible_third(slot)
         if third is not None:
             omissible.add(third)
-        if not (gap - omissible):
+        missing_required = gap - omissible
+        if not missing_required:
             continue
         faults.append(PieceFault(
             kind="chord_not_stated", onset=slot.start, voices=(),
             detail=(
                 f"the {slot.numeral} of {key_words(slot.local_key)} plans "
-                f"{pcs(slot.chord_pcs)}, but {pcs(gap)} "
-                f"{'never sounds' if len(gap) == 1 else 'never sound'} in "
+                f"{pcs(slot.chord_pcs)}, but {pcs(missing_required)} "
+                f"{'never sounds' if len(missing_required) == 1 else 'never sound'} in "
                 f"{window(start=slot.start, end=slot.end, metre=metre)} -- "
                 f"the planned chord is not the chord heard"
             ),

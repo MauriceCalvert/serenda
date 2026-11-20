@@ -59,7 +59,7 @@ def _full_statements(*, figurations: list[FigurationSpec], bar_length: Fraction)
             f"(planner.spun_runner_plan) runs first")
         runner = texture_of(spec=fg).runner
         for bar in range(fg.start_bar, fg.start_bar + fg.bars):
-            cell = bar_rhythm_cell(cell=fg.spun_cell, bar=bar, relief_bars=fg.relief_bars) if fg.elaborate else fg.spun_cell
+            cell = bar_rhythm_cell(cell=fg.spun_cell, bar=bar, relief_bars=fg.relief_bars) if fg.elaborate or fg.relief_bars else fg.spun_cell
             span = sum(cell.durations, Fraction(0))
             windows = [w for (b, _w), w in sorted(fg.gait_variant.line_plan[runner].items()) if b == bar]
             limit = min([bar * bar_length] + [w.breath.breath.approach for w in windows if w.breath is not None])

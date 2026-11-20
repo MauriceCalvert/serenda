@@ -135,6 +135,7 @@ class FigurationSpec:
     # the running figure. None (the default) means no schedule was drawn; an `elaborate` span
     # must carry one and `spun_elaboration` refuses without it, because an absent draw is a
     # planner fault and must never read as "no relief" (A005).
+    # A Form may also schedule rhythmic relief independently of full elaboration.
     relief_bars:  "frozenset[int] | None" = None
     # Corrected 2026-09-15 -- the four fields below (anchor_root, subject_line, register_octave,
     # breathe) are a kept render capability with no producer: the rondo_perpetuo Form that set

@@ -180,7 +180,7 @@ def _bar_figure(
     keyed on the bar: an elaborate span's cell spins in this bar's rhythm."""
     return _BarFigure(
         spec=spec, cell=(bar_rhythm_cell(cell=cell, bar=bar, relief_bars=spec.relief_bars)
-                         if spec.elaborate else cell),
+                         if spec.elaborate or spec.relief_bars else cell),
         up=up, down=down, fig_inst=fig_inst, bar_start=bar_start, bar_end=bar_end, metre=metre,
         pos_midi=pos_midi, opening_offset=opening_offset)
 

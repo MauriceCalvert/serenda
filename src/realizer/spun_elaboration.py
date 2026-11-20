@@ -3,8 +3,8 @@
 A competent baroque fortspinnung does not tile ONE cell at one speed through every bar -- that reads
 as "terribly predictable". It elaborates the material: the figure BREATHES, its rhythm develops, its
 texture varies. This module owns the figure's developing-variation transforms, applied per bar by the
-spun renderer when a span opts in (``FigurationSpec.elaborate``); a non-elaborate span is byte-
-identical (the base cell every bar), so genres that have not opted in are untouched.
+spun renderer when a span carries a relief schedule. Device-schedule elaboration and Arch
+phrase relief share this transform.
 
 Kept out of ``spun_cell`` (already a large realizer module) so the elaboration vocabulary
 grows in its own home (rhythm now; the texture/harmony levers of the same redesign land alongside).

@@ -150,6 +150,7 @@ def _finalise_notes(
     leader_voices: list[int],
     harmonic_grid: HarmonicGrid,
     metre: tuple[int, int],
+    scoring: Scoring,
 ) -> list[Note]:
     """Emit, tie, and R016-check the episode's notes (the tail of render_episode).
 
@@ -190,7 +191,7 @@ def _finalise_notes(
     notes = notes + pseudo_third.doubled_notes(
         results=results, spec=spec, key=key, episode_end=episode_end,
         leader_voices=leader_voices, harmonic_grid=harmonic_grid,
-        real_notes=notes, metre=metre,
+        real_notes=notes, metre=metre, scoring=scoring,
     )
 
     # R016 assertion

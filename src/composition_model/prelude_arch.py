@@ -54,7 +54,10 @@ quality table (`quality`), as the prelude's grid does. The dominant stays a GOAL
 GATHER pedal), never a key area.
 
 **The spun phases are deliberately NOT `elaborate`**: that flag is `device_schedule`'s runner
-elaboration (the mined relief-bar draw, the strong-beat snap, the weave). The companion semantics it
+elaboration (the mined relief-bar draw, the strong-beat snap, the weave). The Arch plans
+its own relief at feasible SPIN phrase ends, using the same rhythmic augmentation without
+changing interior harmony or cadence strength. SPIN approaches to key arrivals and GATHER
+sequence the cell using the existing ascending and descending treatments. The companion semantics it
 used to gate as well -- the applied-dominant leading-tone exclusion, the quality want and the
 finding-0177 cross-span seam veto -- read no Form flag since prelude_voices.md S10 S1.1b, so the arch
 composes with prelude's seam veto and quality want (one path keeps one rule: prelude's; heard blind
@@ -108,8 +111,7 @@ from planner.texture_plan import plan_texture, turn_line
 from planner.texture_preset_load import texture_seat_targets
 from planner.texture_preset_load import assert_tenure_law, load_texture_preset
 from planner.echo_stamp import stamp_echo
-from planner.phrase_breath_ends import arch_phrase_ends
-from planner.phrase_breath_plan import plan_breaths
+from planner.arch_phrase_treatment import arch_phrase_treatment, arch_spun_material
 from planner.spun_runner_plan import plan_spun_runners
 from theory.metre import bar_length
 from common.domain_formation import Formation
@@ -407,10 +409,7 @@ class PreludeArchModel(CompositionModel):
                 spans=[fg for _phase, fg in phases], metre=brief.metre, currency=cell_currency(c)),
         )
         _trace_phases(phases=phases, cell=cell, formation=scoring.formation, tracer=tracer)
-        spans: list[FigurationSpec] = [
-            replace(fg, spun_cell=cell) if fg.figure_family == _SPUN_FAMILY else fg
-            for _phase, fg in phases
-        ]
+        spans = arch_spun_material(phases=phases, cell=cell, climax_bar=arc.climax_bar, tracer=tracer)
         validate_figuration_invariants(
             figurations=spans, cadences=cadences, total_bars=total_bars,
         )
@@ -445,11 +444,8 @@ class PreludeArchModel(CompositionModel):
         # spin's end (his answer 6, 2026-10-07 (survey_2026-10-07_constraints S5): the arch breathes;
         # planner.phrase_breath_ends) -- walked in time at the brief's tempo before
         # fill 1, which builds them at source; traced as the flat `L2br` lines (the arch has no plan tree).
-        breath_plan = plan_breaths(
-            ends=arch_phrase_ends(figurations=spans, head=next(fg for phase, fg in phases if phase == "HEAD"),
-                                  spin=tuple(fg for phase, fg in phases if phase == "SPIN")),
-            figurations=spans, harmonic_grid=harmonic_grid, metre=brief.metre, tempo_bpm=brief.tempo_bpm,
-            tracer=tracer)
+        spans, breath_plan = arch_phrase_treatment(
+            spans=spans, phases=phases, grid=harmonic_grid, brief=brief, tracer=tracer)
         # FILL 1 of the line plan, the runner, on the final spans over the register's per-bar decision, then the ECHO
         # marks off its statements, so the turn lines below print them (figure_memory.md S3.5, S5).
         spans = plan_spun_runners(figurations=spans, harmonic_grid=harmonic_grid, scoring=scoring, brief=brief,

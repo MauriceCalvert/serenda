@@ -69,7 +69,7 @@ def runner_frame(*, spec: FigurationSpec, scoring: Scoring, metre: tuple[int, in
 def runner_window(*, frame: SpanFrame, part: int, bar: int, w: int, windows: tuple[ChordWindow, ...],
                   bar_len: Fraction) -> RunnerWindow:
     spec = frame.spec
-    cell = bar_rhythm_cell(cell=frame.cell, bar=bar, relief_bars=spec.relief_bars) if spec.elaborate else frame.cell
+    cell = bar_rhythm_cell(cell=frame.cell, bar=bar, relief_bars=spec.relief_bars) if spec.elaborate or spec.relief_bars else frame.cell
     span, start, win = sum(cell.durations, Fraction(0)), (bar - 1) * bar_len, windows[w]
     tiling = (start + j * span for j in range(math.ceil(bar_len / span)))
     return RunnerWindow(frame=frame, part=part, bar=bar, w=w, windows=windows, bar_start=start, bar_end=start + bar_len,

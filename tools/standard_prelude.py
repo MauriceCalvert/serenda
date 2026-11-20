@@ -16,6 +16,7 @@ from annotation.formation_line import formation_line_of_binding
 from checker.audition_gate import assert_audition_clean
 from checker.pair_scope import PAIR_DEFAULT
 from checker.piece_checker import check_piece, report_faults
+from checker.piece_checker_render import line
 from common.constants import INSTRUMENTS_DIR, _ROOT
 from common.note_event import NoteEvent
 from exordium.exordium_buildmid import NOTE_WRITER
@@ -74,7 +75,8 @@ def _build(stem: Path) -> MidiRead:
     assert max(n.onset + n.duration for n in piece.notes) == _BARS * Fraction(*_METRE)
     assert set(piece.base_velocity) == set(_BANDS)
     faults = check_piece(piece.notes, piece.metre, voice_ranges=_BANDS, pairs=PAIR_DEFAULT)
-    report_faults(faults=faults, metre=piece.metre, names=PAIR_DEFAULT.names(present=set(_BANDS)))
+    names = PAIR_DEFAULT.names(present=set(_BANDS))
+    report_faults(faults=faults, metre=piece.metre, names=names)
     assert_audition_clean(faults=faults, context=_STEM)
     roles = _instrument_parts(piece)
     events = [NoteEvent(n.onset, n.duration, n.pitch, n.voice, piece.base_velocity[n.voice]) for n in piece.notes]
@@ -86,6 +88,7 @@ def _build(stem: Path) -> MidiRead:
         "bars": _BARS, "notes": len(events), "errors": 0, "warnings": len(faults),
         "part_tessituras": {voice: list(band) for voice, band in _BANDS.items()},
         "compatible_parts": roles,
+        "warning_details": [line(fault=f, metre=piece.metre, names=names) for f in faults],
     }), encoding="utf-8")
     return piece
 

@@ -593,12 +593,10 @@ cross relation, exposed second), and the compose gate's per-part reach (`playabi
 it to the ONE hand that plays it. Measured on the G3D Q1 (B5): the only new lines are `hand_reach` WARNINGS, one per
 double, 10 in the five Q1 pieces carrying Device D (DA D/37, SQ Am/1002, Dm/1002, G/1002, G/1004); no other kind moved.
 
-**Recorded, not filed (operator ruling R2, 2026-10-09).** Two facts of this device stand against later rulings and
-are kept as built, by his ruling, with no finding:
-- **A one-hand tenth.** The double sits a diatonic tenth (15-16 semitones; `DIATONIC_TENTH_STEPS = 9`,
-  `episode/pseudo_third.py`) above the line in ONE part, so one harpsichord hand strikes a tenth -- beyond the ruled
-  hand span of 12 (`harpsichord.yaml`, 2026-10-09). The checker reports each as a `hand_reach` WARNING; curing it
-  would change the duetto's music (a sixth or a third instead of the tenth), which the G3d change does not do.
+**Reach admission.** A same-hand tenth survives only if the actual attack group fits the declared
+hand. Device D reads the same per-part reach as the final checker and omits the proposed double if
+the attack exceeds it. The underlying two-voice exchange still sounds. This supersedes the
+2026-10-09 exception for one-hand tenths.
 - **A WARNING kind vetoed.** `episode.pseudo_third._drop_parallels` DROPS a double that makes a parallel perfect
   against a real voice. `parallel_perfect` is a WARNING kind (D012), and the 2026-10-07 ruling (CLAUDE.md *Out of the
   rut*) makes every warning kind a COST in a generator, never a veto. The drop predates that ruling and is documented
