@@ -301,11 +301,12 @@ def check_repeated_notes_launch_the_subject_on_beat_two(genre: str) -> None:
 def check_trill_opens_the_subject_with_its_upper_neighbour(genre: str) -> None:
     result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "trill_opening",
                       "subject_stem": "subject_Am_1292_175"}, trace=False)
-    prefix = [note for note in result.notes if note.onset < Fraction(1, 4)]
-    first, second, third, fourth = prefix
-    assert len({note.voice for note in prefix}) == 1
-    assert {note.duration for note in prefix} == {Fraction(1, 16)}
-    assert first.pitch == third.pitch and second.pitch == fourth.pitch
-    assert second.pitch - first.pitch in (1, 2)
-    subject, = [note for note in result.notes if note.onset == Fraction(1, 4)]
-    assert subject.pitch == first.pitch and subject.voice == first.voice
+    trill = [note for note in result.notes if note.onset < 1]
+    assert len(trill) == 7 and len({note.voice for note in trill}) == 1
+    principal, neighbour = trill[0].pitch, trill[1].pitch
+    assert neighbour - principal in (1, 2)
+    assert [note.pitch for note in trill] == [principal, neighbour] * 3 + [principal]
+    assert [note.duration for note in trill] == [Fraction(1, 16)] * 4 + [Fraction(1, 8)] * 2 + [Fraction(1, 4)]
+    assert trill[-1].onset + trill[-1].duration == Fraction(3, 4)
+    subject, = [note for note in result.notes if note.onset == 1]
+    assert subject.pitch == principal and subject.voice == trill[0].voice

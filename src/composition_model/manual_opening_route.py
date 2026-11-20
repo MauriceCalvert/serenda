@@ -1,6 +1,5 @@
 """Plan choices and per-bar routing for manual openings."""
 
-from collections.abc import Callable
 from fractions import Fraction
 from itertools import cycle
 
@@ -16,16 +15,17 @@ from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
-from composition_model.manual_sweep import reiterate_head, sweep_opening, trill_head
+from composition_model.manual_sweep import reiterate_head, sweep_opening
+from composition_model.manual_pedal_theme import head_line
 from rng import RngSource
 from theory.grid_harmony import slot_at
 from tracer import Tracer
 
 
-_LAUNCHES: dict[Continuation, Callable[[GestureCell], GestureCell]] = {
-    Continuation.REPEATED_NOTE: reiterate_head,
-    Continuation.TRILL: trill_head,
-}
+_TRILL = GestureCell(
+    intervals=(1, -1, 1, -1, 1, -1),
+    durations=(Fraction(1, 16),) * 4 + (Fraction(1, 8),) * 2 + (Fraction(1, 4),),
+)
 
 
 def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: OpeningArrival) -> str:
@@ -68,12 +68,11 @@ def opening_sweep(
     *, spec: FigurationSpec, grid: HarmonicGrid, cell: GestureCell, degree: int, scoring: Scoring,
     targets: tuple[int, ...], handoff: OpeningArrival,
 ) -> tuple[Line, ...]:
-    offset = int(handoff.continuation is Continuation.RHETORICAL_PAUSE)
+    offset = int(handoff.continuation in (Continuation.RHETORICAL_PAUSE, Continuation.TRILL))
     pedal = handoff.continuation is Continuation.PEDAL_SWEEP
     slots = tuple(slot_at(grid=grid, onset=Fraction(spec.start_bar + index - 1))
                   for index in range(offset, spec.bars))
-    launch = _LAUNCHES.get(handoff.continuation)
-    head = launch(cell) if launch is not None else cell
+    head = reiterate_head(cell) if handoff.continuation is Continuation.REPEATED_NOTE else cell
     lines = sweep_opening(cell=head, degree=1 if pedal else degree, slots=slots,
                           instrument=scoring.assignments[spec.lead_part], targets=targets[offset:], pedal=pedal)
     return ((),) * offset + lines
@@ -85,6 +84,10 @@ def opening_bar(
     continuation: Continuation, target: int,
 ) -> dict[int, Line]:
     """Lay out the selected opening's notes in the planned bar."""
+    if continuation is Continuation.TRILL and index == 0:
+        return {parts.lead: head_line(
+            cell=_TRILL, key=slot.local_key, degree=degree, onset=slot.start,
+            octaves=(4, 3, 5), instrument=scoring.assignments[parts.lead], fragment=False)}
     if continuation is Continuation.TONIC_PEDAL:
         return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
     if continuation is Continuation.RHETORICAL_PAUSE and index == 0:

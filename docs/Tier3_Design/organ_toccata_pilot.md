@@ -97,6 +97,7 @@ the direction of the subject's first interval. The subject enters on beat 2
 and leads into the seeded manual sweep.
 
 Select `--variant trill_opening` to alternate the first pitch of the subject
-with its upper neighbour on beat 1. The trill leads into the subject on beat 2
-and through the seeded manual sweep. This gesture is present at every
+with its upper neighbour across the first two beats. The trill settles on
+the principal pitch on beat 3, then leaves beat 4 silent. The subject and
+seeded manual sweep begin in bar 2. This gesture is present at every
 ornamentation setting.
