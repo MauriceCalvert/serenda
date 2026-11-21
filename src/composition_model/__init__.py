@@ -19,6 +19,7 @@ from composition_model.manual_pedal import ManualPedalModel
 from composition_model.periodic import PeriodicModel
 from composition_model.prelude_arch import PreludeArchModel
 from composition_model.sectional import SectionalModel
+from composition_model.sectional_itinerary import SectionalItineraryModel
 from composition_model.solo_line import SoloLineModel
 
 # The closed Form set (genre_taxonomy.md S5.1). Keys MUST match each strategy's `name`
@@ -54,7 +55,7 @@ MODELS: dict[str, CompositionModel] = {
         # The sectional Form (docs/Tier3_Design/toccata.md S5 B, S6d): one plan owning a chain of contrasting
         # sections, each rendered by its own span realizer -- at T1 the capriccio's free opening (a sweep landing
         # by a semitone into a running line over a struck support) and the engine's close.
-        SectionalModel(), ManualPedalModel(), GroundVariationModel(),
+        SectionalModel(), ManualPedalModel(), GroundVariationModel(), SectionalItineraryModel(),
     )
 }
 

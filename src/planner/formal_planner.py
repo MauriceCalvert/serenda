@@ -33,6 +33,7 @@ from common.domain import (
 )
 from common.domain_register import RegisterFrame
 from composition_model.ground_variation_plan import BODY_BARS_RANGE as GROUND_VARIATION_BODY_RANGE
+from composition_model.sectional_itinerary_layout import BODY_BARS_RANGE as ITINERARY_BODY_RANGE
 from composition_model.manual_pedal_form import BODY_BARS_RANGE as MANUAL_PEDAL_BODY_RANGE
 from composition_model import PlanSpans, get_model
 from composition_model.base import CompositionModel
@@ -142,6 +143,7 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     "sectional": 7,
     "manual_pedal": MANUAL_PEDAL_BODY_RANGE[0],
     "ground_variation": GROUND_VARIATION_BODY_RANGE[0],
+    "sectional_itinerary": ITINERARY_BODY_RANGE[0],
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -167,6 +169,7 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "sectional": (19, 33),
     "manual_pedal": MANUAL_PEDAL_BODY_RANGE,
     "ground_variation": GROUND_VARIATION_BODY_RANGE,
+    "sectional_itinerary": ITINERARY_BODY_RANGE,
 }
 
 

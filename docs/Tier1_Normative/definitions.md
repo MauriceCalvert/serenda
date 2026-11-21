@@ -454,6 +454,7 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 | `minuet` | dance | periodic | [live] |
 | `bourree` | dance | periodic | [live] |
 | `hornpipe` | dance | periodic | [live] |
+| `chromatic_fantasia` | free | sectional_itinerary | [live] |
 | `passacaglia` | ground | ground_variation | [live] |
 | `suite` | assembly | assembly | [parked] |
 | `partita` | assembly | assembly | [parked] |
@@ -493,6 +494,7 @@ set are data (`data/taxonomy/legality.yaml`).
 | `cantus_variation` | A given tune stated whole once per variation, the setting changed each time (the partite, `partite_genre.md`) | [live] |
 | `solo_line` | One sounding voice carrying its own harmony, planned by a line engine (the violin and cello preludes) | [live] |
 | `sectional` | One plan owning a chain of contrasting sections, each rendered by its own span realizer (the toccata: a free line landing into a running line over a struck support, `toccata.md` S6d); admits no idiom | [live] |
+| `sectional_itinerary` | Contrasting sections with a seeded order, key itinerary and chromatic pivots | [live] |
 | `ground_variation` | Successive manual textures over an exact planned bass cycle, followed by one terminal cadence | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
 

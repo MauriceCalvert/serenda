@@ -1,4 +1,6 @@
-# Chromatic fantasia in E-flat minor
+# Chromatic fantasia
+
+## Authored pilot
 
 The first piece is a 36-bar authored harpsichord pilot. It develops one opening call through a short recitative, a remote-key episode and a return. The [toccata corpus study](../toccata/study_2026-10-08/R3_916_903_904_906.md#bwv-903--chromatic-fantasia-and-fugue-in-d-minor) records the figurative runs, arpeggiations and recitative of BWV 903. The preferred fantasia is a single stream in the canonical database. The pilot uses those changes of texture with its own notes and harmonic route.
 
@@ -11,3 +13,11 @@ The original 36-bar audition had 490 notes and 121.023 seconds of notated time. 
 The operator heard the recitative as too slow. Bars 9–16 now move at quarter = 76 (from 59), and bars 17–24 at 79 (from 70). All 490 note records are byte-identical to the first audition. The checker again reported zero errors and 30 warnings. The performance MIDI preserves all five tempo segments, and the new render lasts 1:54 including the room tail.
 
 The operator asked for a stronger chordal left hand. Dyads and triads now articulate the harmony across all 36 bars, with single-note continuations under faster right-hand gestures. The 52 chords share onsets and durations, fit in an octave, and preserve both the right-hand line and the original bass pitches and durations. The checker returned zero errors and 30 warnings. Blind review passed, with the repeated right-hand flourishes in bars 25–32 and the B-flat over A in bar 15 as flaws. The approved tempo map is unchanged. The English harpsichord render lasts 1:54.
+
+## Generative form
+
+The `chromatic_fantasia` preset selects `sectional_itinerary` and names `data/grammars/chromatic_routes.yaml`. The grammar gives each route its own sequence of gestures, local keys, and alternative root plans. Sweep, recitative, reply, and cascade differ in rhythm, register, pitch vocabulary and chordal support. The seed chooses the route and root plans independently of the cadence draw. A separate content draw selects gestures and directions inside the sections. The model draws no subject and reads no source score at compose time.
+
+At each key change the last outgoing bar states the fully diminished seventh in a second spelling. The receiving bar retains all four pitch classes above the new dominant bass, then the next bar confirms its tonic. The plan owns both chords and their pitch warrants. Each hand's pitches are confined to its compass, and the upper line stays at least a minor third above the highest lower note. The model uses the existing range-checked final cadence and chordal emitter.
+
+The two E-flat minor confirmation seeds illustrate the scope of the draw. Seed 1002 has five sections and 35 bars, opens with a sweep, and travels through D minor. Seed 1004 has six sections and 38 bars, opens with recitative, and travels through A minor. Their scores had zero errors, with eight and three warnings respectively. A third grammar route opens with chordal replies and visits two distinct remote keys before the return.
