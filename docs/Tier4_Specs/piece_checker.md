@@ -62,7 +62,7 @@ warnings stay on the dashboard/trace:
 
 | kind | severity |
 |---|---|
-| range, literal_repeat, span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491) | error |
+| range, literal_repeat, ground_mismatch, span_boundary, unwarranted_chromatic, final_sonority (#0399, ruled 2026-09-21), dead_repeat (#0491) | error |
 | cross_relation, exposed_second, bar_shape_repeat, monotone_pitch_field, unseated_repeat, beat_octaves, metric_parallels, chord_not_stated, unrooted_arrival, parallel_perfect, voice_crossing, voice_unison, part_fusion, part_collision | warning (part_fusion / part_collision warnings from birth, nvoice_parts.md S5.4: no tier before the Bach calibration, promotion decided by Bob's read of the trio, T3; chord_not_stated / unrooted_arrival demoted from error, operator ruling 2026-08-26, "perfection is not reachable"; parallel_perfect / voice_crossing / voice_unison demoted from error on the Bach calibration, operator ruling 2026-08-28, ruled to stand 2026-09-15, #0396 -- `docs/Tier3_Design/checker_bach_calibration.md`; beat_octaves a warning from birth, operator ruling 2026-09-18, W4 -- it informs and the seats price it, never gating; metric_parallels a warning from birth under that precedent, delegated ruling 2026-09-25, `metric_parallels.md`) |
 | unprepared_dissonance, masked_resolution, exposed_second_over_sustain | cadence-scoped (D012): error inside a cadence section (name starts with `cadence`). OFF a cadence they split (operator ruling 2026-08-24): the SILENT-off kinds (`PIECE_CADENCE_SILENT_OFF_KINDS` -- `masked_resolution`, `unprepared_dissonance`) are DROPPED on a span-carrying surface -- idiomatic two-voice writing Bach does regularly, not warned; `exposed_second_over_sustain` stays a warning off-cadence (#0313, a real ugliness). With NO sections given (partial fixtures, the entry gate, the context-free two-voice gates) nothing is dropped and every cadence-scoped flag is a warning, so a gate reading BY KIND still sees masked/unprepared. All three stay hard UNCONDITIONALLY at the two-voice subject/seat gates (`TWO_VOICE_HARD_ERROR_KINDS` / `PAIR_GATE_HARD_KINDS`). masked_resolution and exposed_second_over_sustain were cadence-scoped by operator ruling 2026-08-23 (revising the 2026-08-19 uniform-error ruling) |
 
@@ -518,7 +518,9 @@ is judged by the ear now (operator ruling 2026-07-11), never a mechanical proxy.
 `PIECE_MAX_SPACING_SEMITONES` survives only as a *generator* voicing guide
 (arpeggio voicing/walk, cadence-octave planning, ground variation).
 
-### `literal_repeat` (D019) and its open-string pedal P1
+### `literal_repeat` (D019), the planned ground, and the open-string pedal P1
+
+A `PlannedGround` identifies the voice, reserved window, and exact cycle. The checker validates the complete window, including where notes overlap either boundary. A mismatch is a hard `ground_mismatch` fault. With an exact match, the literal-repeat scan still covers other voices and both exterior intervals of the ground voice. Range, pitch, and counterpoint checks still receive the full score. A score-only CSV without a formal plan is checked under the ordinary repetition rule.
 
 **Files:** `src/checker/piece_checker_repetition.py` (`_check_literal_repeats`), `src/checker/repetition.py`
 (`find_loops`, `_voice_loops`), `src/checker/repetition_scan.py` (`literal_runs`),

@@ -339,6 +339,7 @@ def _gate_and_score(
         # The plan's entry marks and rotation owners (T1d.2g): the hand-off and every-part kinds read them on the notes.
         presence_rests=plan.presence_rests,
         rotation_owners=dict(plan.rotation_owners),
+        ground=plan.ground,
     )
     # One player's hands (lane C 2026-10-03): the same reading the woven veto refuses blocks by, on the final surface;
     # and each part's own hand on a keyboard body stating no hand_span (G3d per-part reach, design S5.3).

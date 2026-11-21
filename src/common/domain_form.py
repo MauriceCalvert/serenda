@@ -12,6 +12,7 @@ from common.domain_breath_plan import BreathPlan
 from common.domain_line_note import LineNote
 from common.domain_cadence import CadenceSpec, DramaturgicArc
 from common.domain_episode_line import EpisodeLine
+from common.domain_ground import PlannedGround
 from common.domain_harmony import HarmonicGrid
 from common.domain_register import RegisterFrame
 from common.domain_owner_schedule import OwnerSchedule
@@ -109,6 +110,7 @@ class FormalPlan:
     # `PlanSpans.rotation_owners`: the weave's march gives the owner the running cell and never the hold. Empty on
     # every plan of another lead law (the sinfonias), so their weave is unchanged.
     rotation_owners:    tuple[tuple[int, int], ...] = ()
+    ground:             PlannedGround | None = None
     # Whether the weave's episode marches FOLLOW the planned episode roots (`PlanSpans.march_follows_plan`: a woven
     # genre naming `episode_sequences`, 2026-10-03; `weave.weave_march_plan`). False: the parity march, as before.
     march_follows_plan: bool = False

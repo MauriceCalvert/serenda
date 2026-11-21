@@ -454,6 +454,7 @@ reachability of a given Occasion × Form *cell* is tracked in genre_taxonomy.md
 | `minuet` | dance | periodic | [live] |
 | `bourree` | dance | periodic | [live] |
 | `hornpipe` | dance | periodic | [live] |
+| `passacaglia` | ground | ground_variation | [live] |
 | `suite` | assembly | assembly | [parked] |
 | `partita` | assembly | assembly | [parked] |
 | `florence` | assembly | assembly | [parked] |
@@ -463,12 +464,9 @@ Retaken from `legality.yaml` `occasions:` (findings-drain 2026-08-25; retaken 20
 roster cull deleted — `allemande`, `aria`, `canzona`, `capriccio`, `courante`, `fantaisie`,
 `fughetta`, `fugue`, `gavotte`, `gigue`, `loure`, `passepied`, `ricercar`, `rigaudon`,
 `sicilienne` — left the matrix; the `legality.yaml` header records their rows and how to
-restore one (its preset first). With `aria` gone the **`song` group is empty**, like `ground`.
+restore one (its preset first). With `aria` gone the **`song` group is empty**.
 The assemblies are parked: their movement lists name culled presets, so `compose_suite` refuses
-them. The **`ground` group is currently empty**: its occasions (`chaconne`, `passacaglia`,
-`folia`, `partite`) left with the `variation` Form, as `fantasia` / `overture` / `rondeau`
-left with the old `sectional` Form — none is in the matrix now, so none is listed. The
-group name stays in `VALID_OCCASION_GROUPS` as vocabulary. `toccata` is BACK (2026-10-07,
+them. The `ground` group regained `passacaglia` on the `ground_variation` Form in November 2026. The other former ground occasions remain retired. `toccata` is BACK (2026-10-07,
 group `free`) on the NEW `sectional` Form (`docs/Tier3_Design/toccata.md` S6d).
 An occasion's Default Form is now one the resolver accepts: `prelude` defaults to
 `device_schedule` (Form `prelude_arch` also legal), `canon` to
@@ -495,9 +493,10 @@ set are data (`data/taxonomy/legality.yaml`).
 | `cantus_variation` | A given tune stated whole once per variation, the setting changed each time (the partite, `partite_genre.md`) | [live] |
 | `solo_line` | One sounding voice carrying its own harmony, planned by a line engine (the violin and cello preludes) | [live] |
 | `sectional` | One plan owning a chain of contrasting sections, each rendered by its own span realizer (the toccata: a free line landing into a running line over a struck support, `toccata.md` S6d); admits no idiom | [live] |
+| `ground_variation` | Successive manual textures over an exact planned bass cycle, followed by one terminal cadence | [live] |
 | `assembly` | Container over movements; carries no idiom of its own — each movement resolves its own triple (Phase 5) | [planned] |
 
-The nine `[live]` values are the `composition_model` registry
+The live values resolve through the `composition_model` registry
 (`src/composition_model/__init__.py`) verbatim; each equals a model's `name`, so
 each resolves. `assembly` is `[planned]`: it is placed in `legality.yaml`
 (`forms:` and the `suite` / `partita` / `florence` occasions) but has **no model

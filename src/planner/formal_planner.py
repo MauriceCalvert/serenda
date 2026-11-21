@@ -32,6 +32,7 @@ from common.domain import (
     Scoring,
 )
 from common.domain_register import RegisterFrame
+from composition_model.ground_variation_plan import BODY_BARS_RANGE as GROUND_VARIATION_BODY_RANGE
 from composition_model.manual_pedal_form import BODY_BARS_RANGE as MANUAL_PEDAL_BODY_RANGE
 from composition_model import PlanSpans, get_model
 from composition_model.base import CompositionModel
@@ -140,6 +141,7 @@ _FORM_DEFAULT_MIN_BARS: dict[str, int] = {
     # floor is the required registry entry, not the sizer: 913's free line at the 32nd is 3 bars (S6e.2).
     "sectional": 7,
     "manual_pedal": MANUAL_PEDAL_BODY_RANGE[0],
+    "ground_variation": GROUND_VARIATION_BODY_RANGE[0],
 }
 _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     "imitative": (30, 40), "periodic": (16, 16),
@@ -164,6 +166,7 @@ _FORM_DEFAULT_BARS_RANGE: dict[str, tuple[int, int]] = {
     # drawn Adagio body of 12-22 bars, plus a 3-bar home area where its row ends away (toccata.md S6h.3).
     "sectional": (19, 33),
     "manual_pedal": MANUAL_PEDAL_BODY_RANGE,
+    "ground_variation": GROUND_VARIATION_BODY_RANGE,
 }
 
 
@@ -294,6 +297,7 @@ def _finalize_plan(
         presence_rests=spans.presence_rests,
         metric_groupings=spans.metric_groupings,
         rotation_owners=spans.rotation_owners,
+        ground=spans.ground,
         march_follows_plan=spans.march_follows_plan, episode_idiom=spans.episode_idiom,
         breath_plan=spans.breath_plan,
         break_plan=spans.break_plan,

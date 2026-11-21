@@ -13,6 +13,7 @@ from composition_model.canon_model import CanonModel
 from composition_model.cantus_variation import CantusVariationModel
 from composition_model.canon_engine_model import CanonEngineModel
 from composition_model.device_schedule_model import DeviceScheduleModel
+from composition_model.ground_variation import GroundVariationModel
 from composition_model.imitative import ImitativeModel
 from composition_model.manual_pedal import ManualPedalModel
 from composition_model.periodic import PeriodicModel
@@ -53,7 +54,7 @@ MODELS: dict[str, CompositionModel] = {
         # The sectional Form (docs/Tier3_Design/toccata.md S5 B, S6d): one plan owning a chain of contrasting
         # sections, each rendered by its own span realizer -- at T1 the capriccio's free opening (a sweep landing
         # by a semitone into a running line over a struck support) and the engine's close.
-        SectionalModel(), ManualPedalModel(),
+        SectionalModel(), ManualPedalModel(), GroundVariationModel(),
     )
 }
 

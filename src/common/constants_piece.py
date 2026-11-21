@@ -109,6 +109,7 @@ PIECE_FAULT_KINDS: frozenset[str] = frozenset({
     "parallel_perfect",       # D013
     "unprepared_dissonance",  # R015
     "range",                  # voice outside instrument range
+    "ground_mismatch",       # the realised ground disagrees with the formal plan
     "literal_repeat",         # same set of notes repeated identically 3+x (ruling 2026-07-11)
     "span_boundary",       # R016
     "unwarranted_chromatic",  # L007/L010 as amended (OD-1/B2)
@@ -173,6 +174,7 @@ PIECE_ERROR_KINDS: frozenset[str] = frozenset({
     # TWO_VOICE_HARD_ERROR_KINDS: the fragment gates call check_piece on spans whose last note is
     # not a close, and they filter by kind, so the fault never reaches them.
     "final_sonority",
+    "ground_mismatch", # a planned ground did not sound exactly
     "literal_repeat",   # a set of notes played identically 3+x in a row (ruling 2026-07-11)
     # #0491. CATEGORICAL over the rule's own spec family (BWV 1007/1008/1009): a stopped pitch
     # sounds three times running 0 of 2283 onsets, and no pitch sounds four times running 0 of

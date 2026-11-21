@@ -26,6 +26,7 @@ from checker.repetition_invariant import (
     repetition_faults,
 )
 from common.domain import Note
+from common.domain_ground import PlannedGround
 from theory.metre import bar_length
 
 
@@ -34,6 +35,7 @@ def _check_literal_repeats(
     by_voice: dict[int, list[Note]],
     metre: tuple[int, int],
     open_strings: dict[int, frozenset[int]] | None,
+    ground: PlannedGround | None = None,
 ) -> list[PieceFault]:
     """One `literal_repeat` error per voice run that repeats an identical (pitch,
     duration) cell >= 3 times (hard mode); empty when the surface never literally
@@ -43,6 +45,7 @@ def _check_literal_repeats(
     solo: int | None = bowed_solo(by_voice=by_voice, open_strings=open_strings)
     exempting: dict[int, frozenset[int]] | None = (
         None if solo is None or open_strings is None else {solo: open_strings[solo]})
+    groups = (by_voice,) if ground is None else _outside_ground(by_voice=by_voice, ground=ground)
     return [
         PieceFault(
             kind="literal_repeat",
@@ -50,9 +53,18 @@ def _check_literal_repeats(
             voices=(warning.voice,),
             detail=warning.detail,
         )
-        for warning in find_loops(by_voice=by_voice, metre=metre, hard=True,
+        for group in groups
+        for warning in find_loops(by_voice=group, metre=metre, hard=True,
                                   open_strings=exempting)
     ]
+
+
+def _outside_ground(*, by_voice: dict[int, list[Note]], ground: PlannedGround) -> tuple[dict[int, list[Note]], ...]:
+    line = by_voice[ground.voice]
+    other_voices = {voice: notes for voice, notes in by_voice.items() if voice != ground.voice}
+    before = [note for note in line if note.onset + note.duration <= ground.start]
+    after = [note for note in line if note.onset >= ground.end]
+    return other_voices, {ground.voice: before}, {ground.voice: after}
 
 
 def _check_repetition_invariant(

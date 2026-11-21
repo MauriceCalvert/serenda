@@ -106,6 +106,8 @@ forms:
   # section of one COUNTER idea in the home key, then the arioso: Bach's order); the opening, the approach and the
   # close keep their own realizers. A genre file pins it (`idiom:`); a suite movement or `--idiom` names another.
   # The sequence body (S6q) was deleted 2026-10-09 (toccata_implement.md S4i).
+  ground_variation:
+    legal_idioms: []
   manual_pedal:
     legal_idioms: [call, sweep, pedal_entrance, chord_flourish, running_imitation, prepared_suspension, pedal_ostinato, contrary_expansion, echo_dialogue, manual_sequence, pedal_solo, tonic_pedal, rhetorical_pause, repeated_note, trill_opening, register_opposition, antiphonal_chords, chordal_proclamation, parallel_flourish, fragmented_gestures, cadential_feint, scale_chord_alternation, chromatic_descent, recitative_declamation, abrupt_contrapuntal_entry, harmonic_crescendo, arpeggiated_opening, dissonant_attack]
   sectional:
@@ -142,6 +144,7 @@ occasions:
   # deleted one this file's header names. At T1 it composes the free opening alone: the free line, its semitone
   # landing and the first bars of the Adagio, then the engine's close.
   toccata:   {group: free, default_form: manual_pedal, legal_forms: [manual_pedal], default_idiom: call}
+  passacaglia: {group: ground, default_form: ground_variation, legal_forms: [ground_variation]}
   capriccio: {group: free, default_form: sectional, legal_forms: [sectional]}
   # The keyboard sonata in two halves (docs/Tier3_Design/scarlatti_genre.md, 2026-10-09): named `essercizio`
   # (Scarlatti's own title; `scarlatti` until 2026-10-11), drawn from its corpus scarlatti.db. The periodic Form

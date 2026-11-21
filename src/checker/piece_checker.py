@@ -81,6 +81,8 @@ from checker.piece_checker_faults import PieceFault, PieceSpan, VerticalPair
 from checker.piece_checker_harmony import check_chord_stated, check_rooted_arrivals
 from checker.piece_checker_proximity import _check_masked_resolutions
 from checker.piece_checker_geometry import _check_ranges
+from common.domain_ground import PlannedGround
+from checker.piece_checker_ground import check_ground
 from checker.piece_checker_repetition import (
     _check_literal_repeats,
     _check_repetition_invariant,
@@ -127,6 +129,7 @@ def check_piece(
     pairs: PairScope,
     presence_rests: tuple[PresenceRest, ...] = (),
     rotation_owners: dict[int, int] | None = None,
+    ground: PlannedGround | None = None,
 ) -> list[PieceFault]:
     """Check a complete piece. Returns every fault found, each tiered by D012
     (`_assign_severities`: error, warning, or cadence-scoped).
@@ -211,11 +214,9 @@ def check_piece(
         pairs=pairs,
         members=members,
     ))
-    faults.extend(_check_literal_repeats(
-        by_voice=by_voice,
-        metre=metre,
-        open_strings=open_strings,
-    ))
+    ground_faults = check_ground(ground=ground, notes=notes)
+    faults.extend(ground_faults + _check_literal_repeats(
+        by_voice=by_voice, metre=metre, open_strings=open_strings, ground=None if ground_faults else ground))
     faults.extend(_check_repetition_invariant(
         by_voice=by_voice,
         metre=metre,

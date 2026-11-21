@@ -56,6 +56,9 @@ def apply_score_ornaments(
         index = bisect_right(grid.starts, host.onset) - 1
         if index < 0 or host.onset >= grid.slots[index].end or host.voice in coupled:
             return False
+        ground = plan.ground
+        if ground is not None and host.voice == ground.voice and ground.overlaps(host.onset, host.duration):
+            return False
         return not any(lo < host.onset + host.duration and host.onset < hi for lo, hi in protected)
 
     decorated, entries = place_keyboard_ornaments(

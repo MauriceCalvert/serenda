@@ -22,6 +22,7 @@ branch in the pipeline.
   realizer -- an imitative piece whose pair carries a three-line complex (`GeneratedSubjectPair.line_count ==
   WEAVE_LINE_COUNT`, the parts core's K10; no longer the brief's voice count); the driver routes the body on it
   and the imitative model plans the grid on it.
+- `ground_variation.py` — freezes a repeating bass, plans successive manual textures above it, and reuses the chordal emitter and terminal cadence. The checker receives the same ground contract.
 - `periodic.py` — `PeriodicModel`: the dances, binary form over a metric gait (minuet, bourree,
   hornpipe, sarabande). Its realizer machinery lives in `src/gait/`.
 - `periodic_heads.py` — the periodic Form's several heads (scarlatti_phrase_design.md S11): one subject per head owner

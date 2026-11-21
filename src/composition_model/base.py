@@ -49,6 +49,7 @@ from common.domain_breath_plan import BreathPlan
 from common.domain_owner_schedule import OwnerSchedule
 from common.domain_metric_grouping import MetricGrouping
 from common.domain_presence import PresenceRest
+from common.domain_ground import PlannedGround
 from planner.cadence_final_draw import FinalCadenceRequest
 from planner.cadence_planner import plan_cadences
 from planner.journey_station_shape import journey_shape_for
@@ -115,6 +116,7 @@ class PlanSpans:
     # The OWNER of every body bar as (bar, part), emitted ONLY by a rotation-law plan (T1d.2f: the weave's march owner
     # carries the running cell and never supports), handed to `FormalPlan.rotation_owners`. Empty everywhere else.
     rotation_owners: tuple[tuple[int, int], ...] = ()
+    ground: PlannedGround | None = None
     # Whether the weave's episode marches FOLLOW the plan's episode roots (a woven genre naming `episode_sequences`,
     # 2026-10-03; `weave.weave_march_plan`), handed to `FormalPlan.march_follows_plan`. False everywhere else.
     march_follows_plan: bool = False
