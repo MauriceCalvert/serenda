@@ -1,14 +1,16 @@
 """Manual passagework, pedal entry and chordal answers for one organist."""
 
 from dataclasses import replace
+from pathlib import Path
 
 from common.close_order import close_parts
 from common.domain import CadenceSpec, DramaturgicArc, GeneratedSubjectPair, ResolvedBrief, Scoring
 from common.domain_register import RegisterFrame
 from composition_model.base import CompositionModel, PlanSpans
-from composition_model.manual_pedal_form import section_lengths
+from composition_model.manual_pedal_form import body_key_journey, section_lengths
 from composition_model.manual_pedal_plan import plan_manual_pedal
 from composition_model.sectional import SectionalModel
+from composition_model.manual_prize_rules import prize_final_motion
 from planner.cadence_final_draw import FinalCadenceRequest
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
@@ -17,7 +19,18 @@ from tracer import NULL_TRACER, Tracer
 
 class ManualPedalModel(SectionalModel):
     name = "manual_pedal"
-    plan_spine = CompositionModel.plan_spine
+
+    def plan_spine(
+        self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, body_bars: int,
+        jitter_rng: RngSource | None, arc: DramaturgicArc, scoring: Scoring, metre: tuple[int, int],
+        templates_path: Path, inversion_interval: int, cadence_rng: RngSource,
+        tracer: Tracer = NULL_TRACER,
+    ) -> tuple[list[tuple[int, str]], list[CadenceSpec]]:
+        _, cadences = CompositionModel.plan_spine(
+            self, brief=brief, pair=pair, body_bars=body_bars, jitter_rng=jitter_rng,
+            arc=arc, scoring=scoring, metre=metre, templates_path=templates_path,
+            inversion_interval=inversion_interval, cadence_rng=cadence_rng, tracer=tracer)
+        return body_key_journey(brief), cadences
 
     def generate_pair(
         self, *, brief: ResolvedBrief, tracer: Tracer, subject_source: SubjectSource = DEFAULT_SUBJECT_SOURCE,
@@ -40,8 +53,9 @@ class ManualPedalModel(SectionalModel):
     def final_cadence_request(self, *, brief: ResolvedBrief, scoring: Scoring) -> FinalCadenceRequest:
         request = super().final_cadence_request(brief=brief, scoring=scoring)
         parts = close_parts(scoring=scoring)
-        return replace(request, compasses=tuple(
-            (scoring.assignments[part].sounding_low, scoring.assignments[part].sounding_high) for part in parts))
+        return replace(request, running_subdivision=prize_final_motion(brief) or request.running_subdivision,
+                       compasses=tuple((scoring.assignments[part].sounding_low, scoring.assignments[part].sounding_high)
+                                       for part in parts))
 
     def build_spans(
         self, *, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring, arc: DramaturgicArc,

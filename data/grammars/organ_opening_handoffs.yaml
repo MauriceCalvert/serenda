@@ -1,5 +1,199 @@
 # A continuation may use an existing musical operation. The arrival reserves
 # the harmonic slots and sounding parts needed by the body's first events.
+# Later body phrases, drawn independently of the opening and its arrival.
+# The low voice sequences alone across two roots, then supports the upper reply.
+lead_phrases:
+  lower_sequence:
+    - {operation: body_run, degree: 1, lead: lower, companions: []}
+    - {operation: body_inversion, degree: 4, lead: lower, companions: []}
+    - {operation: body_inversion, degree: 2, lead: upper, companions: [lower]}
+    - {operation: body_run, degree: 5, lead: upper, companions: [lower]}
+  lower_echo:
+    - {operation: body_run, degree: 1, lead: lower, companions: []}
+    - {operation: body_inversion, degree: 3, lead: lower, companions: []}
+    - {operation: body_inversion, degree: 4, lead: upper, companions: [lower]}
+    - {operation: body_run, degree: 6, lead: upper, companions: [lower]}
+  pedal_sequence:
+    - {operation: body_run, degree: 1, lead: pedal, companions: []}
+    - {operation: body_inversion, degree: 3, lead: pedal, companions: []}
+    - {operation: body_inversion, degree: 6, lead: upper, companions: [pedal]}
+    - {operation: body_run, degree: 4, lead: upper, companions: [pedal]}
+  pedal_chords:
+    - {operation: body_run, degree: 1, lead: pedal, companions: []}
+    - {operation: body_inversion, degree: 4, lead: pedal, companions: []}
+    - {operation: body_inversion, degree: 6, lead: upper, companions: [pedal]}
+    - {operation: body_run, degree: 7, lead: upper, companions: [pedal]}
+# Related-key episodes leave the opening and first body handoff in the home key.
+development_areas: [relative, subdominant, relative_subdominant, dominant, subdominant, home, home]
+sequence:
+  slice: organ_trios
+  bars: 3
+  unit: 1
+  routes:
+    descending_pedal: D.sequence.down
+    ascending_pedal: D.sequence.up
+    companion_rising: D.sequence.up
+    companion_falling: D.sequence.down
+    pedal_excursion: D.sequence.down
+    vaulting_excursion: D.sequence.up
+    rebuild_from_pedal: D.sequence.up
+    rebuild_from_manuals: D.sequence.up
+runner:
+  supported_run: {onsets: 16, gap: [3, 11, 21], apex_at: 0.62, start_height: 0.25}
+excursion:
+  augmentation: 2
+  first_manuals: [upper, lower]
+  middle_keys: [subdominant, dominant]
+development:
+  manual_dialogue:
+    open_to_relative:
+      - {operation: body_relay, degree: 1, lead: upper, companions: [lower]}
+      - {operation: body_relay, degree: 6, lead: lower, companions: [upper]}
+      - {operation: body_relay, degree: 2, lead: upper, companions: [lower]}
+      - {operation: body_relay, degree: 5, lead: lower, companions: [upper]}
+      - {operation: body_run, degree: 1, lead: upper, companions: [lower, pedal]}
+      - {operation: body_inversion, degree: 2, lead: upper, companions: [lower, pedal]}
+    widen_to_subdominant:
+      - {operation: body_relay, degree: 1, lead: lower, companions: [upper]}
+      - {operation: body_relay, degree: 3, lead: upper, companions: [lower]}
+      - {operation: body_relay, degree: 4, lead: lower, companions: [upper]}
+      - {operation: body_relay, degree: 5, lead: upper, companions: [lower]}
+      - {operation: body_inversion, degree: 1, lead: upper, companions: [lower, pedal]}
+      - {operation: body_run, degree: 2, lead: upper, companions: [lower, pedal]}
+  pedal_development:
+    descending_pedal:
+      - {operation: body_run, degree: 1, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 7, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 6, lead: pedal, companions: [lower, upper]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 5, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 7, lead: upper, companions: [pedal, lower]}
+    ascending_pedal:
+      - {operation: body_run, degree: 1, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 4, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 5, lead: pedal, companions: [lower, upper]}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 7, lead: upper, companions: [pedal, lower]}
+  companion_idea:
+    companion_rising:
+      - {operation: body_relay, degree: 1, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 2, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 3, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 4, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 2, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 5, lead: lower, companions: [upper], material: countersubject}
+      - {operation: body_relay, degree: 1, lead: upper, companions: [lower], material: countersubject}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 5, lead: upper, companions: [pedal, lower]}
+    companion_falling:
+      - {operation: body_relay, degree: 1, lead: lower, companions: [upper], material: countersubject}
+      - {operation: body_relay, degree: 7, lead: lower, companions: [upper], material: countersubject}
+      - {operation: body_relay, degree: 6, lead: lower, companions: [upper], material: countersubject}
+      - {operation: body_relay, degree: 4, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 3, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 6, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 2, lead: lower, companions: [upper], material: countersubject}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 5, lead: upper, companions: [pedal, lower]}
+  travelling_virtuosity:
+    pedal_excursion:
+      - {operation: body_run, degree: 1, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: body_run, degree: 7, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: body_run, degree: 6, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 5, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+    vaulting_excursion:
+      - {operation: body_run, degree: 1, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: body_run, degree: 2, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: body_run, degree: 3, lead: pedal, companions: [lower, upper], material: countersubject}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  sustained_interlude:
+    broad_then_wake:
+      - {operation: sustained_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: sustained_reply, degree: 6, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: sustained_reply, degree: 4, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: lower_supported_reply, degree: 2, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 5, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 6, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 4, lead: lower, companions: [upper], material: countersubject}
+      - {operation: body_relay, degree: 5, lead: upper, companions: [lower], material: countersubject}
+    deceptive_repose:
+      - {operation: sustained_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: sustained_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: sustained_reply, degree: 6, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: sustained_reply, degree: 3, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: lower_supported_reply, degree: 4, lead: upper, companions: [lower], material: countersubject}
+      - {operation: lower_supported_reply, degree: 2, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 6, lead: upper, companions: [lower], material: countersubject}
+      - {operation: body_relay, degree: 5, lead: lower, companions: [upper], material: countersubject}
+  home_drive:
+    rebuild_from_pedal:
+      - {operation: body_run, degree: 1, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 2, lead: pedal, companions: [lower, upper]}
+      - {operation: body_run, degree: 3, lead: pedal, companions: [lower, upper]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_triple, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_triple, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: body_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+    rebuild_from_manuals:
+      - {operation: body_relay, degree: 1, lead: upper, companions: [lower]}
+      - {operation: body_relay, degree: 2, lead: upper, companions: [lower]}
+      - {operation: body_relay, degree: 3, lead: upper, companions: [lower]}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_pair, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_sequence, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_triple, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: certified_triple, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 4, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: body_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 5, lead: upper, companions: [pedal, lower]}
+  return:
+    running_return:
+      - {operation: supported_run, degree: 1, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+    echoing_return:
+      - {operation: body_relay, degree: 1, lead: upper, companions: [lower]}
+      - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+      - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+      - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
 default: brief_answer
 options:
   abrupt_contrapuntal_entry: [close_entries_then_pedal]

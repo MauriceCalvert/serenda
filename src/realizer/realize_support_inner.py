@@ -16,11 +16,9 @@ from common.section_parts import section_parts, support_body
 from realizer.line_steps import hand_range
 from realizer.realize_degree import degree_in_key
 from realizer.realize_ladder import degree_of_pos
-from realizer.support_beats import BeatRequest
-from realizer.support_beats_search import plan_beats
-from realizer.support_runner import runner_onsets
+from realizer.runner import RunnerSpan, realize_runner
 from theory.grid_harmony import slot_at
-from theory.metre import bar_length, beat_length
+from theory.metre import bar_length
 from tracer import NULL_TRACER, Tracer
 
 
@@ -36,16 +34,10 @@ def realize_inner_support(*, spec: FigurationSpec, grid: HarmonicGrid, scoring: 
     support: dict[int, list[tuple[Fraction, Fraction, int]]] = {
         roles.foundation: [(s.onset, s.duration, s.bass) for s in plan.strikes],
         **{line.part: list(line.notes) for line in plan.inner}}
-    end: Fraction = start + spec.bars * bar
-    runner = plan_beats(BeatRequest(
-        plan=plan, slots=tuple(slot_at(grid=grid, onset=s.onset) for s in plan.strikes),
-        following=next((s for s in grid.slots if s.start <= end < s.end), None),
-        notes=tuple(runner_onsets(plan=plan, start=start, bar=bar)),
-        windows=tuple(plan.window(k=k, hand=hand, ceiling=hand[1]) for k in range(len(plan.strikes))),
-        soft_ceiling=ceiling,
-        support=support, part=roles.lead, key=spec.from_key,
-        body=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments))), metre=metre,
-        beat=beat_length(metre=metre)))
+    runner = realize_runner(
+        span=RunnerSpan(plan=plan, grid=grid, start=start, metre=metre,
+                        lead=roles.lead, compass=hand, ceiling=ceiling, support=support,
+                        reach=support_body(scoring=scoring, parts=tuple(sorted(scoring.assignments)))))
     raw: RawVoices = {roles.lead: [(o, v, m, degree_of_pos(pos=q)) for o, v, m, q in runner]}
     for part, line in support.items():
         raw[part] = [(o, d, m, degree_in_key(pitch=m, local_key=slot_at(grid=grid, onset=o).local_key))

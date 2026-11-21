@@ -25,6 +25,7 @@ NOT import the demo renderer for the seating.
 from dataclasses import replace
 from fractions import Fraction
 
+from common.constants_piece import PIECE_OCTAVE_SEMITONES
 from common.domain import Note
 from theory.harmony_realise import realise_statement_voices
 
@@ -43,6 +44,14 @@ def median(xs: list[int]) -> float:
     s: list[int] = sorted(xs)
     n: int = len(s)
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2  # lawcheck: L028 mean of two MIDI pitches, same unit
+
+
+def octave_shifts_in_compass(*, pitches: list[int], compass: tuple[int, int]) -> range:
+    """All whole-octave shifts that keep a complete line in its actuator range."""
+    low, high = compass
+    octave = PIECE_OCTAVE_SEMITONES
+    floor = low - min(pitches)
+    return range(-(-floor // octave) * octave, high - max(pitches) + 1, octave)
 
 
 def best_shift(pitches: list[int], centre: float) -> int:

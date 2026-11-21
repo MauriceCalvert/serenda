@@ -67,7 +67,9 @@ def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction
     return onset, min(duration, _UNIT), hold
 
 
-def manual_sequence_link(*, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument) -> Line:
+def manual_sequence_link(
+    *, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument, lower: bool = False,
+) -> Line:
     """Transpose one subject-derived running model onto the planned root."""
     anchor = degree_of_pc(pc=slot.root_pc, key=slot.local_key)
     if anchor == DIATONIC_DEGREE_COUNT:
@@ -75,7 +77,7 @@ def manual_sequence_link(*, slot: HarmonicSlot, cell: GestureCell, instrument: I
     span = slot.end - slot.start - _ENTRY_OFFSETS[0]
     model = _extend(cell=cell, span=span, direction=1 if sum(cell.intervals) >= 0 else -1)
     return head_line(cell=model, key=slot.local_key, degree=anchor, onset=slot.start,
-                     octaves=_HIGH_OCTAVES, instrument=instrument, fragment=False)
+                     octaves=_LOW_OCTAVES if lower else _HIGH_OCTAVES, instrument=instrument, fragment=False)
 
 
 def register_call(

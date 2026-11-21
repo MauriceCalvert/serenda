@@ -1,0 +1,56 @@
+# Put the prize's techniques where their material is already in play.
+blocks:
+  tonal_answer: {device: answer, bars: 2, statements: 2}
+  subject_cs1_octave: {device: exchange, bars: 2, statements: 2, pair: [subject, cs1], interval: 8}
+  subject_cs1_tenth: {device: exchange, bars: 2, statements: 2, pair: [subject, cs1], interval: 10}
+  subject_cs1_twelfth: {device: exchange, bars: 2, statements: 2, pair: [subject, cs1], interval: 12}
+  subject_cs2_octave: {device: exchange, bars: 2, statements: 2, pair: [subject, cs2], interval: 8}
+  subject_cs2_twelfth: {device: exchange, bars: 2, statements: 2, pair: [subject, cs2], interval: 12}
+  cs1_cs2_octave: {device: exchange, bars: 2, statements: 2, pair: [cs1, cs2], interval: 8}
+  cs1_cs2_twelfth: {device: exchange, bars: 2, statements: 2, pair: [cs1, cs2], interval: 12}
+  direct: {device: direct_stretto, bars: 2, statements: 3}
+  mirror: {device: mirror_stretto, bars: 2, statements: 3}
+placements:
+  - {group: manual_dialogue, after: 0, area: home}
+  - {group: pedal_development, after: 6}
+  - {group: travelling_virtuosity, after: 3}
+  - {group: travelling_virtuosity, after: 12}
+  - {group: sustained_interlude, after: 6}
+  - {group: home_drive, after: 3}
+  - {group: home_drive, after: 6}
+  - {group: home_drive, after: 12}
+  - {group: home_drive, after: 14}
+  - {group: home_drive, after: 16}
+routes:
+  - [tonal_answer, subject_cs1_octave, subject_cs1_tenth, direct, cs1_cs2_octave,
+     subject_cs1_twelfth, subject_cs2_octave, subject_cs2_twelfth, cs1_cs2_twelfth, mirror]
+  - [tonal_answer, subject_cs1_twelfth, subject_cs1_octave, direct, cs1_cs2_twelfth,
+     subject_cs1_tenth, subject_cs2_twelfth, subject_cs2_octave, cs1_cs2_octave, mirror]
+restatement_keys: [dominant, subdominant]
+final_subdivision: 1/16
+dominant_values: [1/8, 1/16, 1/8, 1/16]
+closing:
+  - - {operation: supported_run, degree: 1, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 2, lead: upper, companions: [pedal, lower]}
+    - &hold {operation: dominant_run, degree: 5, lead: upper, companions: [pedal, lower]}
+    - *hold
+    - *hold
+    - *hold
+    - &reply {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+    - &chord {operation: sustained_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+    - {operation: body_run, degree: 5, lead: upper, companions: [pedal, lower]}
+    - *chord
+  - - {operation: supported_run, degree: 1, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 3, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 6, lead: upper, companions: [pedal, lower]}
+    - {operation: supported_run, degree: 4, lead: upper, companions: [pedal, lower]}
+    - *hold
+    - *hold
+    - *hold
+    - *hold
+    - *chord
+    - *reply
+    - {operation: body_inversion, degree: 5, lead: upper, companions: [pedal, lower]}
+    - *chord

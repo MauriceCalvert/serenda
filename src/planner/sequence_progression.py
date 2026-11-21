@@ -96,23 +96,24 @@ def _shift(*, degree: int, offset: int) -> int:
 
 def sequence_progression(
     *, bars: int, unit: int, step: int, key: str, rng: random.Random,
+    slots_per_bar: int = _HALF_BARS_PER_BAR,
 ) -> tuple[int, ...]:
-    """The panel's half-bar roots: one unit's model, shifted by the line's offset every unit."""
+    """The panel's roots: one unit's model, shifted by the line's offset every unit."""
     model: tuple[int, ...] = ()
     for _attempt in range(_MODEL_ATTEMPTS):
         model = plan_grammar_progression(
-            bars=_HALF_BARS_PER_BAR * unit, key=key, rng=rng, close=(), max_root_run=1)
+            bars=slots_per_bar * unit, key=key, rng=rng, close=(), max_root_run=1)
         if (model[-1] - model[0] - step) % DIATONIC_DEGREE_COUNT != 0:
             break
     else:
         assert False, (
             f"{_MODEL_ATTEMPTS} models of the {key} root grammar all held their last root into the "
             f"next unit at step {step}: last {model[-1]}, first {model[0]}")
-    half_bars: int = _HALF_BARS_PER_BAR * bars
+    slots: int = slots_per_bar * bars
     return tuple(
         _shift(degree=model[i % len(model)],  # lawcheck: L028 a half-bar index split into its unit and its place in the model
                offset=sequence_offset(step=step, unit=i // len(model)))
-        for i in range(half_bars))
+        for i in range(slots))
 
 
 def units_of(*, bars: int, unit: int) -> int:

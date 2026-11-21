@@ -3,6 +3,8 @@
 # "<name> en <key> <mode>[, <consort>]". A phrase missing here STOPS the script, naming it: add it.
 movement: Mouvement
 names:
+  Toccata: Toccata
+  Canon: Canon
   Duetto: Duetto
   Invention: Invention
   Prelude: Prélude

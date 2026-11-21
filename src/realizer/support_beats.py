@@ -41,14 +41,13 @@ Line = list[tuple[Fraction, Fraction, int]]
 class BeatRequest:
     plan: SupportPlan
     slots: tuple[HarmonicSlot, ...]                 # one per strike
-    following: HarmonicSlot | None                  # the slot after the span (the close's)
     notes: tuple[tuple[Fraction, Fraction], ...]    # the runner's (onset, value), in time order
     windows: tuple[tuple[int, int], ...]            # one per strike, up to the hand's range
     soft_ceiling: int                               # the planning ceiling: a note above it costs one
     support: dict[int, Line]                        # every support part's notes
     part: int
     key: str
-    body: ReachBody
+    body: ReachBody | None
     metre: tuple[int, int]
     beat: Fraction
 

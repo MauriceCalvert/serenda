@@ -10,6 +10,7 @@ from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line
 from planner.cell_transforms import invert_cell
+from theory.grid_harmony import degree_of_pc
 from theory.harmony_scale import MAJOR_SCALE_ST, MINOR_SCALE_ST, diatonic_pos_to_midi, parse_key
 
 _UNIT = Fraction(1, 16)
@@ -60,11 +61,14 @@ def spell_run_bar(*, bar: tuple[tuple[int, Fraction], ...], slot: HarmonicSlot, 
                  for onset, (_, duration), pitch in zip(onsets, bar, pitches))
 
 
-def pedal_entrance(*, cell: GestureCell, slot: HarmonicSlot, instrument: Instrument) -> Line:
+def pedal_entrance(
+    *, cell: GestureCell, slot: HarmonicSlot, instrument: Instrument, transpose: bool = False,
+) -> Line:
     """Recast a short head in pedal eighths and run back to its tonic."""
     fragment = tuple(accumulate(cell.intervals[:PEDAL_HEAD_ATTACKS - 1], initial=0))
     positions = fragment + turn_run(current=fragment[-1], target=0, attacks=int(1 / PEDAL_PULSE) - len(fragment))
-    bar = tuple((position, PEDAL_PULSE) for position in positions)
+    anchor = degree_of_pc(pc=slot.root_pc, key=slot.local_key) - 1 if transpose else 0
+    bar = tuple((anchor + position, PEDAL_PULSE) for position in positions)
     tonic, mode = parse_key(slot.local_key)
     scale = MAJOR_SCALE_ST if mode == "major" else MINOR_SCALE_ST
     for octave in (2, 3):

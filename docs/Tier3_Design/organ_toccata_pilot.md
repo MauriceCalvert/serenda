@@ -167,3 +167,69 @@ opening tonic bass. The upper note resolves to the chord third while the
 lower parts hold. A second appoggiatura follows the next planned harmony
 in bar 2 and opens into a subject-shaped broken-chord answer. The solo
 sweep begins in bar 3.
+
+## Passing the lead in the body
+
+After the opening and its entry, the seed draws a lead phrase from `lead_phrases` in
+`data/grammars/organ_opening_handoffs.yaml`. The lower manual or pedal sequences the subject
+across two harmonies while the other voices rest. The upper manual takes over for two bars.
+The former leader sustains the harmony as the upper manual develops the subject. The running
+operations fill each bar with the subject contour over two registers. The relay reuses the
+opening imitation, with the answer entering before the first voice releases.
+
+The relative-key area begins with imitation between the manuals. The subdominant area sets
+moving pedal eighths against sustained manual tones, then passes the rapid figures upstairs.
+The return home gathers the parts into the chordal reply and the existing close. The grouping
+draws on the body of BWV 538
+([R5](toccata/study_2026-10-08/R5_organ_538_540_565.md)).
+
+
+### Shared sequence and runner
+
+The pedal episode draws a diatonic step from the mined organ-trio sequence histogram.
+The shared sequence planner transposes the harmonic model at that step and the same
+subject-derived pedal figure follows each transposition. The organ uses one harmonic
+slot per bar. The woven caller keeps its half-bar grid.
+
+The upper manual answers in a continuous supported run. The common runner chooses
+chord-tone heads and connects them by step across the planned strikes. It takes its
+register limits from the assigned lead and keeps the lower manual and pedal sounding
+underneath. At a change of key a new runner span starts from the preceding lead pitch.
+The capriccio calls the same runner with its existing hand-reach model.
+
+See [sequence design](fingerprints_w6_episodes.md) and [runner design](toccata.md#6f-s6e-under-his-2026-10-07-rulings-costs-not-vetoes).
+
+
+### Extended body
+
+The form keeps the approved opening and early development before opening out into four
+additional episode groups. Each group draws one of its authored routes on the seed. The
+routes choose the shape and carrier of the new idea, the direction of its transposition,
+the placement of the chordal broadening, and how the return gathers speed. The opening
+subject and first countersubject come from the same committed DCP row. The second idea
+uses the countersubject contour and rhythm in the available relay window.
+
+The development uses the shared sequence planner and supported runner. Each excursion now
+gives the manuals the complete subject and keeps the complete CS1 on the pedal. Both lines
+are augmented together to fit the pedal pace. Each excursion gives the pair three full
+statements. The middle statement moves to a seeded related key, then the final statement
+returns. Each statement is set over its local tonic, preserving the source harmonic frame.
+The final statement of the second excursion adds the complete CS2 once. The planner applies the existing counterpoint certificate to octave placements
+within the organ's actual compasses. The two manual lines exchange keyboards on a shared
+attack without changing a note's pitch or duration. The seed chooses which manual starts
+and breaks equally ranked seating ties. The broadening
+uses held harmony and longer thematic values within the existing metre and tempo.
+
+
+### Prize work
+
+The opt-in `prize_work` variant opens with a continuous manual sweep. The body states the
+full subject with CS1 and later adds CS2. The certified answer, voice exchanges and strettos
+are placed within the body at the points authored in `data/grammars/organ_prize_toccata.yaml`.
+The exchanges reuse the certifier's derived notes, with a restatement in a seeded related
+key. The strettos get three statements with a related-key middle and return. They keep the
+certified delay and CS1 continuation, with the pedal resting during the overlap.
+
+The closing route gathers momentum through changing roots, then holds a single dominant
+pedal while the shared runner changes note values. Chordal replies broaden the texture
+before the shared cadence engine draws a four-voice Bach final.

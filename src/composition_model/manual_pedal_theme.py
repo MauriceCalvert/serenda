@@ -22,6 +22,15 @@ def subject_head(pair: GeneratedSubjectPair) -> GestureCell:
     return GestureCell(intervals=tuple(b - a for a, b in pairwise(levels)), durations=durations[:count])
 
 
+def countersubject_head(pair: GeneratedSubjectPair, *, subject: GestureCell) -> GestureCell:
+    """Extract the companion idea in the same time window as a manual relay."""
+    count = sum(t <= _CALL_WINDOW for t in accumulate(pair.cs1_durations))
+    assert len(pair.cs1_pitch_levels) >= 2, f"{pair.source_stem}: the organ body needs a countersubject interval"
+    rhythm = tuple(pair.cs1_durations[:count]) if count >= 2 else subject.durations[:2]
+    levels = pair.cs1_pitch_levels[:len(rhythm)]
+    return GestureCell(intervals=tuple(b - a for a, b in pairwise(levels)), durations=rhythm)
+
+
 def head_line(
     *, cell: GestureCell, key: str, degree: int, onset: Fraction, octaves: tuple[int, ...],
     instrument: Instrument, fragment: bool,

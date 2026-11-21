@@ -1,6 +1,7 @@
 """Data contract between the organ opening and the first events of its body."""
 
 from dataclasses import dataclass
+from functools import cache
 from enum import Enum
 from pathlib import Path
 
@@ -43,6 +44,7 @@ class BodyEntry:
     degree: int | None
     lead: PartRole
     companions: tuple[PartRole, ...]
+    material: str = "subject"
 
 
 @dataclass(frozen=True)
@@ -68,8 +70,9 @@ def _degree(value: object, source: str) -> int | None:
     return value
 
 
-def _entry(raw: object, source: str) -> BodyEntry:
-    data = exact_keys(raw=raw, keys=frozenset({"operation", "degree", "lead", "companions"}), source=source)
+def parse_body_entry(raw: object, source: str) -> BodyEntry:
+    data = exact_keys(raw=raw, keys=frozenset({"operation", "degree", "lead", "companions"}),
+                      optional=frozenset({"material"}), source=source)
     assert data["operation"] in tuple(EntryOperation), f"{source}: unknown operation {data['operation']!r}"
     assert data["lead"] in tuple(PartRole), f"{source}: unknown lead {data['lead']!r}"
     companions = data["companions"]
@@ -77,8 +80,11 @@ def _entry(raw: object, source: str) -> BodyEntry:
         f"{source}: companions must be a list of part roles")
     assert data["lead"] not in companions and len(companions) == len(set(companions)), (
         f"{source}: companions must be distinct and exclude the lead")
+    material = data.get("material", "subject")
+    assert material in ("subject", "countersubject"), f"{source}: unknown thematic material {material!r}"
     return BodyEntry(operation=EntryOperation(data["operation"]), degree=_degree(data["degree"], source),
-                     lead=PartRole(data["lead"]), companions=tuple(PartRole(role) for role in companions))
+                     lead=PartRole(data["lead"]), companions=tuple(PartRole(role) for role in companions),
+                     material=material)
 
 
 def _arrival(name: str, raw: object) -> OpeningArrival:
@@ -87,16 +93,21 @@ def _arrival(name: str, raw: object) -> OpeningArrival:
     assert data["continuation"] in tuple(Continuation), f"{source}: invalid continuation {data['continuation']!r}"
     assert data["release"] in ("all", "carry_upper") and isinstance(data["body"], list), (
         f"{source}: the opening must name a supported release policy and a list of body events")
-    body = tuple(_entry(entry, f"{source} body[{i}]") for i, entry in enumerate(data["body"]))
+    body = tuple(parse_body_entry(entry, f"{source} body[{i}]") for i, entry in enumerate(data["body"]))
     carry_upper = data["release"] == "carry_upper"
     assert carry_upper == bool(body and body[0].operation is EntryOperation.RESOLVE_SUSPENSION), (
         f"{source}: an upper carry requires a suspension resolution as the first body event")
     return OpeningArrival(name=name, continuation=Continuation(data["continuation"]),
                           arrival_degree=_degree(data["arrival_degree"], source), carry_upper=carry_upper, body=body)
 
+@cache
+def handoff_grammar() -> dict[str, object]:
+    return exact_keys(raw=unique_yaml(text=_PATH.read_text(encoding="utf-8"), source=str(_PATH)),
+                      keys=frozenset({"default", "options", "handoffs", "lead_phrases", "development", "development_areas", "sequence", "runner", "excursion"}), source=str(_PATH))
+
+
 def draw_handoff(*, idiom: str | None, rng: RngSource) -> OpeningArrival:
-    data = exact_keys(raw=unique_yaml(text=_PATH.read_text(encoding="utf-8"), source=str(_PATH)),
-                      keys=frozenset({"default", "options", "handoffs"}), source=str(_PATH))
+    data = handoff_grammar()
     options, raw = data["options"], data["handoffs"]
     assert isinstance(options, dict) and isinstance(raw, dict), f"{_PATH}: expected maps for options and handoffs"
     assert all(isinstance(name, str) and name for name in raw), f"{_PATH}: handoffs need names"

@@ -29,7 +29,7 @@ def as_notes(lines: dict[int, Line]) -> dict[int, list[Note]]:
             for p, line in lines.items()}
 
 
-def support_cost(lines: dict[int, Line], *, body: ReachBody, metre: tuple[int, int],
+def support_cost(lines: dict[int, Line], *, body: ReachBody | None, metre: tuple[int, int],
                  since: Fraction | None = None, against: int | None = None, held_with: Line = (),
                  why: list[str] | None = None) -> int | None:
     """The faults *lines* carry at or after *since* -- only between *against* and the others, when given -- as a cost;
@@ -52,7 +52,7 @@ def support_cost(lines: dict[int, Line], *, body: ReachBody, metre: tuple[int, i
     sounding: list[Line] = [*lines.values(), list(held_with)]
     onsets = sorted({o for line in sounding for o, _d, _m in line if since is None or o >= since})
     chords = (tuple(sorted(m for line in sounding for o, d, m in line if o <= t < o + d)) for t in onsets)
-    unheld: tuple[int, ...] | None = next((c for c in chords if not body_can_hold(c, body.reach)), None)
+    unheld: tuple[int, ...] | None = next((c for c in chords if not body_can_hold(c, body.reach)), None) if body is not None else None
     held: bool = unheld is None
     hard = [f.kind for f in faults if is_hard_kind(f.kind)]
     if why is not None and unheld is not None:

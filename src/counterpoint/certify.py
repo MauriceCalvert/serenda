@@ -29,6 +29,7 @@ from itertools import permutations
 from common.constants_piece import FULL_MIDI_RANGE, PAIR_GATE_HARD_KINDS
 from counterpoint.false_relation import leading_note_relations, simultaneous_false_relations
 from common.domain import GeneratedSubjectPair
+from counterpoint.statement_seat import statement_seat_is_clean
 from theory.stack_seat import seat_triple
 from theory.metre import beat_length
 
@@ -266,7 +267,7 @@ def triple_alterations(pair: GeneratedSubjectPair) -> list[list[int] | None]:
     return [pair.subject_alteration, pair.cs1_alteration, pair.cs2_alteration]
 
 
-def _pair_cast(pair: GeneratedSubjectPair, hi: int, lo: int) -> GeneratedSubjectPair:
+def pair_for_lines(pair: GeneratedSubjectPair, hi: int, lo: int) -> GeneratedSubjectPair:
     """The (*hi*, *lo*) line pair cast into the subject/CS1 roles invertibility_profile reads,
     so the one 2-voice certifier measures any pair of the triple -- one source, never a second
     per-pair implementation."""
@@ -289,7 +290,7 @@ def triple_profiles(
     profile is a 2-voice measurement (a fourth in an inverted pair is genuinely dissonant, and
     the solver enforces exactly this); the chord-context fourth relaxation belongs to the
     full-texture permutation check, not to the isolated pair."""
-    return {(hi, lo): invertibility_profile(_pair_cast(pair, hi, lo)) for (hi, lo) in TRIPLE_PAIRS}
+    return {(hi, lo): invertibility_profile(pair_for_lines(pair, hi, lo)) for (hi, lo) in TRIPLE_PAIRS}
 
 
 def _order_clean(
@@ -299,12 +300,9 @@ def _order_clean(
     clef by theory.stack_seat, the same geometry the demo renders) carry no triple-invertibility
     hard fault. Judged, like the pair certifier, by the real check_piece, whose chord-context
     fourth relaxation (R2.6(a)) accepts a legitimate 6/3 the re-seating can create."""
-    from checker.pair_scope import PAIR_DEFAULT
-    from checker.piece_checker import check_piece
     notes = seat_triple(lines=triple_lines(pair), order=order, key=key, metre=metre,
                         alterations=triple_alterations(pair))
-    faults = check_piece(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE, pairs=PAIR_DEFAULT)
-    return not [f for f in faults if f.kind in PAIR_GATE_HARD_KINDS]
+    return statement_seat_is_clean(notes=notes, metre=metre, voice_ranges=_UNBOUNDED_TRIPLE_RANGE)
 
 
 def clean_orders(
