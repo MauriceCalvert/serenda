@@ -1,9 +1,9 @@
 genre: prelude_arch
 affect: Zaertlichkeit
-mode: major
-home_key: C
+mode: minor
+home_key: C#m
 subject_key_path:
-- C
+- C#m
 answer_key_path: null
 archetype: scalar
 metre:
@@ -22,7 +22,7 @@ opening_octave: 4
 subject_modulates: false
 answer_interval: 5
 exordium: standard_exposition
-seed: 1002
+seed: 513
 rhythmic_archetype: dotted
 humanisation_intensity: 0.4
 tempo_bpm: 59
@@ -38,7 +38,7 @@ ground_degrees:
 - 4
 - 5
 - 1
-consort: harpsichord
+consort: piano
 title: null
 lead_strategy: round_robin
 continuous_flow: false
@@ -80,7 +80,7 @@ subject_stem: null
 drawn_subject: null
 subject_library: committed
 tune: null
-intricacy: ordinary
+intricacy: grail
 subject_rhythm_source: inventions
 invertible: true
 deploy_exchange: []

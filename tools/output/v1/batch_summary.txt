@@ -1,0 +1,2 @@
+seed  bars  notes  errors  warns  smooth  stepw0  stepw1  mean_iv  harm_q  key_corr
+42    FAILED: invertible: false draws countersubjects chosen for their lin

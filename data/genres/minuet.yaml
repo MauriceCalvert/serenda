@@ -2,6 +2,7 @@
 # the periodic Form, chordal surface. The idiom is inert when composing: nothing that
 # renders reads it (the figuration Form, the one idiom-wired Form, was excised at T10)
 # and `chordal` sets no continuous-flow default. It prints in the header and running text.
+disabled: True
 occasion:            minuet
 form:                periodic
 idiom:               chordal

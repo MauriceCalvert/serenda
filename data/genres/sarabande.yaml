@@ -4,6 +4,7 @@
 # triaged wontfix 2026-08-25 (corrected 2026-09-15: this said "tracked as
 # debt"); this preset composes the periodic gait in the sarabande's metre and
 # tempo.
+disabled: True
 occasion:            sarabande
 form:                periodic
 idiom:               chordal

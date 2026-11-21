@@ -4,6 +4,7 @@
 # bass), NOT a melody over a chordal triad (that 4-voice surface was the root of a whack-a-mole and is
 # reverted). A brisk 4/4 dance felt in TWO. Allegro, MAJOR -- render --home-key D. The characteristic
 # driving-quaver bourree rhythm is a later ear-gated refinement; the gait rhythm carries it first.
+disabled: True
 occasion:            bourree
 form:                periodic
 idiom:               chordal           # NOT arioso: routes to the 2-voice periodic gait (like the minuet)

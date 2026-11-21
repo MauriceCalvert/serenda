@@ -2,6 +2,7 @@
 # The (triple) hornpipe is a stately 3/2 English dance. Composes the periodic gait
 # in 3/2; the metric-rhythmic dance overlay was the dance layer of finding
 # #0134, triaged wontfix 2026-08-25 (corrected 2026-09-15: this said "deferred").
+disabled: True
 occasion:            hornpipe
 form:                periodic
 idiom:               chordal
