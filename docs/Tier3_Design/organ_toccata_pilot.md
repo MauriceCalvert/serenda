@@ -149,3 +149,9 @@ on the two manuals at the start. The first interval of the subject and its
 two attack lengths determine the entry spacing. The voices overlap briefly,
 then the answer carries into a run. The texture opens out into the manual
 calls and the pedal enters alone at the handoff.
+
+Select `--variant harmonic_crescendo` to move from a held opening tonic
+to successive changes of harmony. A solo tonic run gains the second manual
+on the subdominant, then the inner part and pedal enter on the dominant.
+The YAML schedule combines the existing pedal point, solo run, parallel
+flourish and chordal reply. The build comes from harmony and texture.

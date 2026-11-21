@@ -564,6 +564,7 @@ retired (below).
 | `chromatic_descent` | An exposed organ line falls by semitone from the tonic octave to its fifth before the subject sweep | [live] |
 | `recitative_declamation` | Subject utterances and spaced chord punctuation alternate in the organ opening | [live] |
 | `abrupt_contrapuntal_entry` | Two closely staggered organ manual entries start from the subject's first interval | [live] |
+| `harmonic_crescendo` | The organ toccata moves from a held tonic to successive harmonic changes and a full dominant reply | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

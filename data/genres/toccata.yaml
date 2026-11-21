@@ -108,5 +108,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: abrupt_contrapuntal_entry
+  harmonic_crescendo:
+    settings:
+      <<: *organ_defaults
+      idiom: harmonic_crescendo
 <<: *organ_defaults
 idiom: call
