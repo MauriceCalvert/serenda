@@ -1,0 +1,3 @@
+## 2026-11-21 (18:43) — Publish the E-flat minor chromatic fantasia
+
+Publication 021 records the approved E-flat minor clavichord seed 1004 at 100 BPM with moderate ornaments. To reproduce its performance, use style connected at publish intensity 0.4. For that run set the staccato entry in data/humanisation/mix/clavichord.yaml to fill 0.87 and velocity_boost 2, and set balance.duck.articulation.staccato.fill in data/consorts/clavichord.yaml to 0.87. Those mix overrides were scoped to the publication run. The note and performance MIDI match the audition byte for byte, and the decoded 24-bit FLAC samples match exactly.

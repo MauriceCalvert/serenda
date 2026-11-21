@@ -1,0 +1,10 @@
+# Connected keyboard touch, especially where the clavichord can sustain a line.
+melody: first_in_order
+
+articulation:
+  default_gate: 0.92
+  fast_passage_gate: 0.98
+  phrase_end_gate: 0.92
+  melody_legato: 1.04
+  metric_articulation: 0.0
+  notes_inegales_ratio: 1.0

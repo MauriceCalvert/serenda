@@ -7,6 +7,7 @@ names:
   Canon: Canon
   Fugue: Fugue
   Passacaglia: Passacaille
+  Chromatic fantasia: Fantaisie chromatique
   Duetto: Duetto
   Invention: Invention
   Prelude: Prélude
@@ -22,6 +23,7 @@ names:
   Standard prelude: Prélude de référence
 consorts:
   Harpsichord: clavecin
+  Clavichord: clavicorde
   Organ: orgue
   Organ ground: orgue
   Cello solo: violoncelle seul
