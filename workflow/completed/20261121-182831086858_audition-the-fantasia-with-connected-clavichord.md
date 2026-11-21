@@ -1,0 +1,3 @@
+## 2026-11-21 (18:28) — Audition the fantasia with connected clavichord touch
+
+Auditioned Ebm/1004 at 100 BPM with the existing clavichord consort and a connected touch. For the trial both short-note render fills were 0.87, with a neutral metric gate and no notes inegales. The score was reseated for the smaller treble compass; the bass reaches C2. Zero checker errors, eight warnings. Bob passed, noting repeated arpeggio outlines in 19–25 and a register drop at 11–12. The current clavichord preset uses a restrained Italian harpsichord stand-in. Saved the audition YAML beside the scratch render and restored the shared settings.
