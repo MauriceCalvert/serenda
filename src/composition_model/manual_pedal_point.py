@@ -30,11 +30,11 @@ def _arpeggiation(*, slot: HarmonicSlot, cell: GestureCell, target: int, index: 
     return tuple(zip(accumulate(rhythm[:-1], initial=slot.start), rhythm, flight[:len(rhythm)], strict=True))
 
 
-def tonic_pedal_bar(
-    *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, target: int,
+def arpeggiation_bar(
+    *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, target: int, pedal: bool,
 ) -> dict[int, Line]:
     lead = _arpeggiation(slot=slot, cell=cell, target=target, index=index)
-    if index != 0:
+    if not pedal or index != 0:
         return {parts.lead: lead}
     tonic = chord_stack(slot, _PEDAL_OCTAVE)[0]
     return {parts.lead: lead, parts.foundation: ((slot.start, Fraction(TONIC_PEDAL_BARS), tonic),)}

@@ -16,7 +16,7 @@ from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import abrupt_entry_bar, draw_imitation_delay, register_call, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
-from composition_model.manual_pedal_point import tonic_pedal_bar
+from composition_model.manual_pedal_point import arpeggiation_bar
 from composition_model.manual_recitative import recitative_bar
 from composition_model.manual_sweep import reiterate_head, sweep_opening
 from composition_model.manual_pedal_theme import head_line
@@ -63,6 +63,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "recitative declamation and chordal punctuation"
     if handoff.continuation is Continuation.ABRUPT_ENTRY:
         return "close-staggered contrapuntal opening"
+    if handoff.continuation is Continuation.ARPEGGIATION:
+        return "unaccompanied manual arpeggiation"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -127,8 +129,9 @@ def opening_bar(
     if continuation is Continuation.RECITATIVE:
         return recitative_bar(slot=slot, parts=parts, cell=cell, scoring=scoring,
                               chord_length=flourishes[index], chord_first=target < 0)
-    if continuation is Continuation.TONIC_PEDAL:
-        return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
+    if continuation in (Continuation.TONIC_PEDAL, Continuation.ARPEGGIATION):
+        return arpeggiation_bar(slot=slot, index=index, parts=parts, cell=cell, target=target,
+                                pedal=continuation is Continuation.TONIC_PEDAL)
     if continuation in _CHORD_LAUNCHES and index == 0:
         return rhetorical_chord(slot=slot, parts=parts, layout=flourishes)
     if flourishes and (flourishes[index] or imitation_delay is None):

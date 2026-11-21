@@ -24,6 +24,7 @@ options:
   recitative_declamation: [declamation_then_pedal]
   abrupt_contrapuntal_entry: [close_entries_then_pedal]
   harmonic_crescendo: [prolong_tonic_then_gather]
+  arpeggiated_opening: [solo_arpeggiation_then_pedal]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -190,4 +191,11 @@ handoffs:
     body:
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
       - {operation: parallel_flourish, degree: 4, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  solo_arpeggiation_then_pedal:
+    continuation: arpeggiation
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

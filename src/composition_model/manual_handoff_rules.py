@@ -36,6 +36,7 @@ class Continuation(str, Enum):
     SOLO = "solo"
     PEDAL_SWEEP = "pedal_sweep"
     TONIC_PEDAL = "tonic_pedal"
+    ARPEGGIATION = "arpeggiation"
     RHETORICAL_PAUSE = "rhetorical_pause"
     CHORDAL_PROCLAMATION = "chordal_proclamation"
     REPEATED_NOTE = "repeated_note"

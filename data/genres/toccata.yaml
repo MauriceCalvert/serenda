@@ -112,5 +112,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: harmonic_crescendo
+  arpeggiated_opening:
+    settings:
+      <<: *organ_defaults
+      idiom: arpeggiated_opening
 <<: *organ_defaults
 idiom: call

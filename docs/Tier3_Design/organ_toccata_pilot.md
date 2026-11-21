@@ -155,3 +155,7 @@ to successive changes of harmony. A solo tonic run gains the second manual
 on the subdominant, then the inner part and pedal enter on the dominant.
 The YAML schedule combines the existing pedal point, solo run, parallel
 flourish and chordal reply. The build comes from harmony and texture.
+
+Select `--variant arpeggiated_opening` for subject-shaped broken chords on the
+manual alone. The arpeggios follow the planned harmony and widen through two
+octaves before the pedal answers alone at the handoff.
