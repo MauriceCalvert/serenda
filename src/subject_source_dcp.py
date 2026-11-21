@@ -163,6 +163,11 @@ class DcpSubjectSource:
         )
         manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
         if self._prizes_only and brief.subject_stem is None:
+            prizes: list[dict] = manifest.get("prizes") or []
+            assert any(row.get("home_mode") == brief.mode for row in prizes), (
+                f"No committed {brief.mode} prize for subject frame {frame_dir!r}. "
+                "Choose Custom to import a subject for this frame, or change the brief "
+                "to use a frame with eligible prizes.")
             manifest = {**manifest, "subjects": []}
         # The frame's pin-only store (subject_source_dcp_pinned): rows a re-sweep dropped that a published
         # or approved piece still pins. Only a pin reads it; the seed draw is the manifest's alone.
