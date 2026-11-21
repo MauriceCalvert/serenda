@@ -78,7 +78,8 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
     degree = pair.subject_degrees[0]
     opening = opening_sweep(spec=spec, grid=grid, cell=cell, degree=degree, scoring=scoring,
                             targets=targets, handoff=handoff
-                            ) if phase == 0 and (pedal_solo or idiom == MANUAL_SWEEP_IDIOM or flourishes
+                            ) if phase == 0 and (pedal_solo or idiom == MANUAL_SWEEP_IDIOM
+                                                  or (flourishes and handoff.continuation is not Continuation.RECITATIVE)
                                                   or handoff.continuation in (Continuation.REPEATED_NOTE, Continuation.TRILL,
                                                                               Continuation.REGISTER_OPPOSITION, Continuation.CHROMATIC_DESCENT)) else ()
     for index in range(spec.bars):

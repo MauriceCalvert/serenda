@@ -100,5 +100,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: chromatic_descent
+  recitative_declamation:
+    settings:
+      <<: *organ_defaults
+      idiom: recitative_declamation
 <<: *organ_defaults
 idiom: call

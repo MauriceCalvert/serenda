@@ -137,3 +137,9 @@ tonic octave down to the fifth, by semitone. The operation derives the endpoints
 from the opening chord and chooses a legal pulse within the harmonic slot.
 It holds the fifth through the end of bar 1. The subject-derived sweep begins
 on the next downbeat.
+
+Select `--variant recitative_declamation` to set subject utterances against
+full chordal punctuation. The gesture moves between the ends of the bar
+and alternates the head with its inversion. The seed draws chord lengths
+and leaves one interior bar for the manual alone. The pedal takes the
+subject fragment at the handoff.

@@ -17,6 +17,7 @@ from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, register_call, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
+from composition_model.manual_recitative import recitative_bar
 from composition_model.manual_sweep import reiterate_head, sweep_opening
 from composition_model.manual_pedal_theme import head_line
 from rng import RngSource
@@ -58,13 +59,16 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "high and low manual calls into sweep"
     if handoff.continuation is Continuation.CHROMATIC_DESCENT:
         return "chromatic descent into manual sweep"
+    if handoff.continuation is Continuation.RECITATIVE:
+        return "recitative declamation and chordal punctuation"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
 def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, handoff: OpeningArrival, rng: RngSource,
                         tracer: Tracer) -> tuple[OpeningLayout, Fraction | None, tuple[int, ...]]:
     """Draw the timing decisions used by the selected opening."""
-    flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM or handoff.carry_upper else ()
+    chord_layout = idiom == CHORD_FLOURISH_IDIOM or handoff.carry_upper or handoff.continuation is Continuation.RECITATIVE
+    flourishes = draw_chord_flourish(bars=bars, rng=rng) if chord_layout else ()
     delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else (
         MANUAL_HANDOFF_DELAY if handoff.continuation is Continuation.OCTAVE_EXCHANGE else None)
     if handoff.continuation in _CHORD_LAUNCHES:
@@ -116,6 +120,9 @@ def opening_bar(
             octaves=(4, 3, 5), instrument=scoring.assignments[parts.lead], fragment=False)}
     if continuation is Continuation.FRAGMENTED_GESTURES:
         return fragment_bar(slot=slot, cell=cell, target=target, parts=parts, scoring=scoring)
+    if continuation is Continuation.RECITATIVE:
+        return recitative_bar(slot=slot, parts=parts, cell=cell, scoring=scoring,
+                              chord_length=flourishes[index], chord_first=target < 0)
     if continuation is Continuation.TONIC_PEDAL:
         return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
     if continuation in _CHORD_LAUNCHES and index == 0:

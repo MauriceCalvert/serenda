@@ -449,3 +449,18 @@ def check_chromatic_descent_derives_its_endpoints_from_the_key(
     assert all(a.pitch - b.pitch == 1 for a, b in zip(line, line[1:]))
     assert last.duration > first.duration and last.onset + last.duration == 1
     assert any(n.onset == 1 and n.voice == first.voice for n in result.notes)
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_recitative_changes_the_order_of_chord_and_utterance(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "recitative_declamation",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    seam = result.plan.figurations[1].start_bar - 1
+    tonic = [n for n in result.notes if n.onset < 1]
+    attacks = {n.onset for n in tonic if n.voice == formation.foundation()}
+    assert attacks and min(attacks) > 0
+    assert max(n.onset + n.duration for n in tonic if n.onset < min(attacks)) < min(attacks)
+    assert any(n.voice == formation.foundation() and n.onset in range(1, seam) for n in result.notes)
+    assert {n.voice for n in result.notes if seam <= n.onset < seam + 1} == {formation.foundation()}

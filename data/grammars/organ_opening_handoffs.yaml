@@ -21,6 +21,7 @@ options:
   cadential_feint: [deceptive_reply]
   scale_chord_alternation: [runs_around_dominant]
   chromatic_descent: [chromatic_descent_then_sweep]
+  recitative_declamation: [declamation_then_pedal]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -166,3 +167,10 @@ handoffs:
     arrival_degree: null
     release: all
     body: []
+  declamation_then_pedal:
+    continuation: recitative
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

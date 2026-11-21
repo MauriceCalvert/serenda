@@ -562,6 +562,7 @@ retired (below).
 | `cadential_feint` | The organ toccata diverts a dominant reply to degree six before the tonic pedal run | [live] |
 | `scale_chord_alternation` | Subject-derived solo runs frame a full dominant chordal reply in the organ toccata | [live] |
 | `chromatic_descent` | An exposed organ line falls by semitone from the tonic octave to its fifth before the subject sweep | [live] |
+| `recitative_declamation` | Subject utterances and spaced chord punctuation alternate in the organ opening | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 
