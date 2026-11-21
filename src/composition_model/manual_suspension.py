@@ -4,10 +4,11 @@ from dataclasses import replace
 from fractions import Fraction
 
 from common.constants_piece import PIECE_OCTAVE_SEMITONES
-from common.domain import FigurationSpec, HarmonicSlot
+from common.domain import FigurationSpec, GestureCell, HarmonicSlot
 from common.domain_chordal import ChordalPlan, Line, Suspension
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import chord_stack
+from composition_model.manual_pedal_theme import chordal_contour, contour_run
 
 BEAT = Fraction(1, 4)
 _FOURTH = 5
@@ -56,6 +57,18 @@ def dissonant_attack(*, slot: HarmonicSlot, parts: SectionParts) -> dict[int, Li
     voices = resolve_upper(slot=slot, parts=parts)
     appoggiatura = suspension_at(slot=slot, part=parts.lead)
     voices[parts.lead] = ((slot.start, BEAT, appoggiatura.held),) + voices[parts.lead]
+    return voices
+
+
+def dissonant_answer(*, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell) -> dict[int, Line]:
+    """Develop the resolution into a subject-shaped reply within the chord."""
+    voices = dissonant_attack(slot=slot, parts=parts)
+    attack, (onset, length, third) = voices[parts.lead]
+    departure = onset + BEAT
+    assert departure + sum(cell.durations) <= onset + length, "the answer must fit the resolved chord"
+    run = contour_run(onset=departure, chord=chord_stack(slot, 4), contour=chordal_contour(cell),
+                      reply=False, rhythm=cell.durations)
+    voices[parts.lead] = (attack, (onset, departure - onset, third)) + run
     return voices
 
 

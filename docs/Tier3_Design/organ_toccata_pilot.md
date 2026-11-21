@@ -162,4 +162,6 @@ octaves before the pedal answers alone at the handoff.
 
 Select `--variant dissonant_attack` to strike an accented fourth over the
 opening tonic bass. The upper note resolves to the chord third while the
-lower parts hold. The subject begins the sweep in bar 2.
+lower parts hold. A second appoggiatura follows the next planned harmony
+in bar 2 and opens into a subject-shaped broken-chord answer. The solo
+sweep begins in bar 3.

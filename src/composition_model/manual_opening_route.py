@@ -18,7 +18,7 @@ from composition_model.manual_imitation import abrupt_entry_bar, draw_imitation_
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import arpeggiation_bar
 from composition_model.manual_recitative import recitative_bar
-from composition_model.manual_suspension import dissonant_attack
+from composition_model.manual_suspension import dissonant_answer, dissonant_attack
 from composition_model.manual_sweep import reiterate_head, sweep_opening
 from composition_model.manual_pedal_theme import head_line
 from rng import RngSource
@@ -32,6 +32,7 @@ _SWEEP_PICKUP_BARS = {
     **dict.fromkeys(_CHORD_LAUNCHES, 1),
     Continuation.TRILL: 1,
     Continuation.CHROMATIC_DESCENT: 1,
+    Continuation.DISSONANT_ATTACK: 2,
     Continuation.REGISTER_OPPOSITION: 2,
 }
 _TRILL = GestureCell(
@@ -74,7 +75,7 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
     if handoff.continuation in _CHORD_LAUNCHES:
         flourishes = draw_opening_chord(bars=bars, rng=rng,
                                        pause=handoff.continuation is Continuation.RHETORICAL_PAUSE)
-        tracer.trace_decision(f"L2s Opening chord: release at {flourishes[0]}, manual sweep on bar 2")
+        tracer.trace_decision(f"L2s Opening chord: release at {flourishes[0]}, manual sweep on bar {_SWEEP_PICKUP_BARS[handoff.continuation] + 1}")
     elif flourishes:
         tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     if delay is not None:
@@ -128,8 +129,9 @@ def opening_bar(
     if continuation in (Continuation.TONIC_PEDAL, Continuation.ARPEGGIATION):
         return arpeggiation_bar(slot=slot, index=index, parts=parts, cell=cell, target=target,
                                 pedal=continuation is Continuation.TONIC_PEDAL)
-    if continuation is Continuation.DISSONANT_ATTACK and index == 0:
-        return dissonant_attack(slot=slot, parts=parts)
+    if continuation is Continuation.DISSONANT_ATTACK and index < _SWEEP_PICKUP_BARS[continuation]:
+        return (dissonant_attack(slot=slot, parts=parts) if index == 0
+                else dissonant_answer(slot=slot, parts=parts, cell=cell))
     if continuation in _CHORD_LAUNCHES and index == 0:
         return rhetorical_chord(slot=slot, parts=parts, layout=flourishes)
     if flourishes and (flourishes[index] or imitation_delay is None):
