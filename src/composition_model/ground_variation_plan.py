@@ -78,16 +78,23 @@ def _manuals(
         if turn:
             return ((onset, bar, top_root),), ((onset, bar, inner_third),)
         return ((onset, bar, inner_fifth),), ((onset, bar, inner_third),)
-    if cycle == _ANSWER or (cycle > _ANSWER and cycle < cycles - 2 and turn):
+    if cycle == _ANSWER:
         third_over = bar_index % 2 == 0 and top_third <= upper_high  # lawcheck: L028 -- alternate bars
         top = top_third if third_over else inner_fifth
         peak = inner_fifth if third_over else inner_third
         pitches = (inner_root, inner_third, peak, inner_third) if third_over else (inner_third, inner_root)
         return ((onset, bar, top),), _figure(onset=onset, bar=bar, pitches=pitches, rhythm=rhythm)
-    crest = top_fifth if top_fifth <= upper_high and cycle >= _ANSWER else top_third
-    contour = ((top_root, crest, top_root, inner_fifth) if turn  # lawcheck: L029 -- seeded entry direction seats the common arch
-               else (inner_fifth, top_root, crest, top_root))
-    return _figure(onset=onset, bar=bar, pitches=contour, rhythm=rhythm), ((onset, bar, inner_third),)
+    peak = top_fifth if cycle == cycles - 2 and top_fifth <= upper_high else top_third
+    contour = _phrase_contour(bar_index=bar_index, lower=inner_fifth, middle=top_root, peak=peak, turn=turn)
+    entry, length = (0, 3) if cycle <= _TWO_MANUALS else ((1, 2), (1, 1), (2, 1))[cycle % 3]  # lawcheck: L028 -- cycle index selects its support shape
+    return _figure(onset=onset, bar=bar, pitches=contour, rhythm=rhythm), ((onset + bar * entry / 3, bar * length / 3, inner_third),)
+
+
+def _phrase_contour(*, bar_index: int, lower: int, middle: int, peak: int, turn: bool) -> tuple[int, ...]:
+    """Rise through the first half of the statement and answer with a descent."""
+    opening = (lower, middle, lower, middle) if turn else (lower, lower, middle, lower)
+    return (opening, (middle, peak, middle, peak), (peak, middle, peak, middle),
+            (middle, lower, middle, lower))[bar_index]
 
 
 def variation_spans(

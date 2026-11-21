@@ -1,0 +1,3 @@
+## 2026-11-21 (17:32) — Give the ground variation more forward motion
+
+The operator heard the D-minor passacaglia as a dirge and the soprano as too far back. The preset moves from quarter = 53 to 59. The organ seat keeps Manual I at unity and places Manual II at -4 dB and the pedal at -3 dB. After the second manual's full-cycle answer, the soprano takes successive four-bar phrases, with its highest note at bar 30. The second manual enters late and changes its release by cycle. Dm/1000 scored 0 errors and 23 warnings. The pedal MIDI event sequence is identical to the preceding render apart from the global tempo change. Bob passed the score and identified persistent rocking in bars 17–32 as a flaw.

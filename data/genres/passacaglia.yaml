@@ -2,10 +2,10 @@ occasion: passacaglia
 form: ground_variation
 metre: [3, 4]
 voice_count: 3
-consort: organ_trio
+consort: organ_ground
 ground: [1, 7, 6, 5]
 harmonic_rhythm: bar
 continuous_flow: true
 default_affect: Klage
-tempo_term: Adagio
+tempo_term: Andante
 scope: short
