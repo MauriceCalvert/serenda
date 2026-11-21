@@ -131,3 +131,9 @@ subject fragment, continuing the piece into its next phrase.
 Select `--variant scale_chord_alternation` to frame a four-part dominant
 chordal reply with two subject-derived solo runs on the tonic. The handoff
 reuses the running model and chordal reply through the YAML event schedule.
+
+Select `--variant chromatic_descent` for an exposed opening line from the
+tonic octave down to the fifth, by semitone. The operation derives the endpoints
+from the opening chord and chooses a legal pulse within the harmonic slot.
+It holds the fifth through the end of bar 1. The subject-derived sweep begins
+on the next downbeat.

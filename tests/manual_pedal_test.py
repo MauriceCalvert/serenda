@@ -433,3 +433,19 @@ def check_scale_and_chord_alternation_frames_a_single_full_reply(genre: str) -> 
     assert {n.voice for n in before + after} == {formation.first_in_order()}
     assert len(before) == len(after) > 3
     assert len({n.voice for n in chord if n.onset == start + 1}) == 4
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+@pytest.mark.parametrize(("key", "tonic", "fifth"), (("Dm", 2, 9), ("C", 0, 7)))
+def check_chromatic_descent_derives_its_endpoints_from_the_key(
+    genre: str, key: str, tonic: int, fifth: int,
+) -> None:
+    result = compose({"genre": genre, "home_key": key, "seed": 1002, "variant": "chromatic_descent",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    line = [n for n in result.notes if n.onset < 1]
+    first, last = line[0], line[-1]
+    assert first.onset == 0 and len({n.voice for n in line}) == 1
+    assert first.pitch % 12 == tonic and last.pitch % 12 == fifth
+    assert all(a.pitch - b.pitch == 1 for a, b in zip(line, line[1:]))
+    assert last.duration > first.duration and last.onset + last.duration == 1
+    assert any(n.onset == 1 and n.voice == first.voice for n in result.notes)

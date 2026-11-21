@@ -10,6 +10,7 @@ from common.section_parts import SectionParts
 from composition_model.manual_chord_flourish import (
     OpeningLayout, chord_flourish_bar, draw_chord_flourish, draw_opening_chord, rhetorical_chord,
 )
+from composition_model.manual_chromatic import chromatic_descent
 from composition_model.manual_fragments import FRAGMENT_ATTACKS, fragment_bar
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
@@ -27,6 +28,7 @@ _CHORD_LAUNCHES = frozenset({Continuation.RHETORICAL_PAUSE, Continuation.CHORDAL
 _SWEEP_PICKUP_BARS = {
     **dict.fromkeys(_CHORD_LAUNCHES, 1),
     Continuation.TRILL: 1,
+    Continuation.CHROMATIC_DESCENT: 1,
     Continuation.REGISTER_OPPOSITION: 2,
 }
 _TRILL = GestureCell(
@@ -54,6 +56,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "opening trill into manual sweep"
     if handoff.continuation is Continuation.REGISTER_OPPOSITION:
         return "high and low manual calls into sweep"
+    if handoff.continuation is Continuation.CHROMATIC_DESCENT:
+        return "chromatic descent into manual sweep"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -104,6 +108,8 @@ def opening_bar(
     """Lay out the selected opening's notes in the planned bar."""
     if continuation is Continuation.REGISTER_OPPOSITION and index < _SWEEP_PICKUP_BARS[continuation]:
         return register_call(slot=slot, cell=cell, degree=degree, upper=index == 0, parts=parts, scoring=scoring)
+    if continuation is Continuation.CHROMATIC_DESCENT and index == 0:
+        return {parts.lead: chromatic_descent(slot=slot, instrument=scoring.assignments[parts.lead])}
     if continuation is Continuation.TRILL and index == 0:
         return {parts.lead: head_line(
             cell=_TRILL, key=slot.local_key, degree=degree, onset=slot.start,

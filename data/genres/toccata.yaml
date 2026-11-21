@@ -96,5 +96,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: scale_chord_alternation
+  chromatic_descent:
+    settings:
+      <<: *organ_defaults
+      idiom: chromatic_descent
 <<: *organ_defaults
 idiom: call

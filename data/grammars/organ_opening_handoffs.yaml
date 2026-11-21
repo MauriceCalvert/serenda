@@ -20,6 +20,7 @@ options:
   fragmented_gestures: [fragments_then_pedal]
   cadential_feint: [deceptive_reply]
   scale_chord_alternation: [runs_around_dominant]
+  chromatic_descent: [chromatic_descent_then_sweep]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -160,3 +161,8 @@ handoffs:
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+  chromatic_descent_then_sweep:
+    continuation: chromatic_descent
+    arrival_degree: null
+    release: all
+    body: []
