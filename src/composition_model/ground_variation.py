@@ -47,7 +47,7 @@ class GroundVariationModel(SectionalModel):
         ground: PlannedGround = ground_for(brief=brief, bar=bar, voice=parts.foundation, scoring=scoring)
         specs = [FigurationSpec(start_bar=1 + cycle * len(degrees), bars=len(degrees),
                                 from_key=brief.home_key, progression=degrees, lead_part=parts.lead,
-                                figure_family=FIGURE_FAMILY_CHORDAL) for cycle in range(ground.cycles)]
+                                figure_family=FIGURE_FAMILY_CHORDAL) for cycle in range(ground.cycles + 1)]
         validate_figuration_invariants(figurations=specs, cadences=cadences, total_bars=total_bars)
         grid = plan_harmonic_grid(
             key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,

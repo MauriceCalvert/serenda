@@ -43,8 +43,8 @@ def ground_for(*, brief: ResolvedBrief, bar: Fraction, voice: int, scoring: Scor
              and low <= tonic + min(offsets)]  # lawcheck: L028 -- octave-class seat
     assert seats, f"ground {degrees} cannot fit the foundation compass {low}..{high} in {brief.home_key}"
     tonic = min(seats, key=lambda pitch: abs(2 * pitch - low - high))
-    return PlannedGround(voice=voice, start=Fraction(0), period=bar * len(degrees),
-                         cycles=cycle_count(brief.seed),
+    return PlannedGround(voice=voice, start=bar * len(degrees), period=bar * len(degrees),
+                         cycles=cycle_count(brief.seed) - 1,
                          motif=tuple((index * bar, bar, tonic + step) for index, step in enumerate(offsets)))
 
 
@@ -102,19 +102,20 @@ def variation_spans(
     scoring: Scoring, rng: RngSource,
 ) -> list[FigurationSpec]:
     spans: list[FigurationSpec] = []
-    events = iter(ground.events())
+    opening = tuple((onset, duration * 2 / 3, pitch) for onset, duration, pitch in ground.motif)
+    events = iter(opening + ground.events())
     _, upper_high = scoring.voice_compass()[parts.lead]
     for index, spec in enumerate(specs):
         lines: dict[int, list[tuple[Fraction, Fraction, int]]] = defaultdict(list)
         strikes: list[ChordalStrike] = []
-        menu = _BROAD if index <= _TWO_MANUALS else _QUICK if index >= ground.cycles - 3 else _FLOWING
+        menu = _BROAD if index <= _TWO_MANUALS else _QUICK if index >= len(specs) - 3 else _FLOWING
         rhythm = rng.choice(menu)
         reverse = rng.choice((False, True))
         for bar_index in range(spec.bars):
             event = next(events)
             lines[parts.foundation].append(event)
             strikes.append(ChordalStrike(*event, opens_slot=True))
-            upper, inner = _manuals(cycle=index, cycles=ground.cycles, bar_index=bar_index, event=event,
+            upper, inner = _manuals(cycle=index, cycles=len(specs), bar_index=bar_index, event=event,
                                     grid=grid, rhythm=rhythm, turn=(bar_index % 2 == 0) != reverse,  # lawcheck: L028 -- alternate bars
                                     upper_high=upper_high)
             lines[parts.lead].extend(upper)

@@ -8,4 +8,5 @@ harmonic_rhythm: bar
 continuous_flow: true
 default_affect: Klage
 tempo_term: Andante
+tempo: 65
 scope: short
