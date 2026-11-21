@@ -123,3 +123,7 @@ Select `--variant fragmented_gestures` for spaced calls and short answers
 on alternating manuals. Each new bar seats the head on its harmonic root
 and the seed sets how many attacks can answer. The pedal takes the head
 alone at the handoff, then the manuals rejoin on a dominant chord.
+
+Select `--variant cadential_feint` to give the manual call a full dominant reply
+that turns to the sixth degree. The pedal returns to tonic a bar later with the
+subject fragment, continuing the piece into its next phrase.

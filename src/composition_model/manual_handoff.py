@@ -41,6 +41,10 @@ def _chordal_reply(ctx: EntryContext) -> dict[int, Line]:
     return pedal_reply(onset=ctx.slot.start, slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
 
 
+def _third_led_reply(ctx: EntryContext) -> dict[int, Line]:
+    return pedal_reply(onset=ctx.slot.start, slot=ctx.slot, parts=ctx.parts, cell=ctx.cell, third_led=True)
+
+
 def _resolve_suspension(ctx: EntryContext) -> dict[int, Line]:
     return resolve_upper(slot=ctx.slot, parts=ctx.parts)
 
@@ -80,6 +84,7 @@ _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.MANUAL_SEQUENCE: _manual_sequence,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,
+    EntryOperation.THIRD_LED_REPLY: _third_led_reply,
     EntryOperation.RESOLVE_SUSPENSION: _resolve_suspension,
 }
 

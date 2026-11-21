@@ -559,6 +559,7 @@ retired (below).
 | `chordal_proclamation` | The organ toccata sustains a four-part tonic and releases directly into a manual sweep | [live] |
 | `parallel_flourish` | The organ manuals run in diatonic thirds before the pedal joins them | [live] |
 | `fragmented_gestures` | Alternating organ manuals answer subject heads with seeded fragments before a solo pedal entrance | [live] |
+| `cadential_feint` | The organ toccata diverts a dominant reply to degree six before the tonic pedal run | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

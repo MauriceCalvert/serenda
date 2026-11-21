@@ -21,6 +21,7 @@ class EntryOperation(str, Enum):
     MANUAL_SEQUENCE = "manual_sequence_link"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"
+    THIRD_LED_REPLY = "third_led_reply"
     RESOLVE_SUSPENSION = "resolve_suspension"
 
 

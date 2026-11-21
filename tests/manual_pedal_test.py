@@ -397,3 +397,23 @@ def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> No
         lengths.add(len(answer))
     assert len(lengths) > 1
     assert {n.voice for n in result.notes if seam <= n.onset < seam + 1} == {formation.foundation()}
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_cadential_feint_diverts_the_dominant_before_the_tonic_run(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "cadential_feint",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    pedal = result.scoring.formation.foundation()
+    body = result.plan.figurations[1]
+    start = body.start_bar - 1
+    assert body.progression[:3] == (5, 6, 1)
+    attacks = [[n for n in result.notes if n.onset == start + offset] for offset in range(3)]
+    assert [len({n.voice for n in bar}) for bar in attacks] == [4, 4, 1]
+    assert {n.voice for n in attacks[-1]} == {pedal}
+    assert [n.pitch % 12 for bar in attacks for n in bar if n.voice == pedal] == [9, 10, 2]
+    upper = result.scoring.formation.first_in_order()
+    before = max((n for n in result.notes if n.voice == upper and start <= n.onset < start + 1),
+                 key=lambda n: n.onset)
+    after, = [n for n in attacks[1] if n.voice == upper]
+    assert before.pitch % 12 == 1 and after.pitch == before.pitch + 1

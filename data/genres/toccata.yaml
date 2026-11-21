@@ -88,5 +88,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: fragmented_gestures
+  cadential_feint:
+    settings:
+      <<: *organ_defaults
+      idiom: cadential_feint
 <<: *organ_defaults
 idiom: call

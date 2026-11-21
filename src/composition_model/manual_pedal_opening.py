@@ -81,17 +81,20 @@ def chord_stack(slot: HarmonicSlot, octave: int) -> tuple[int, ...]:
     return tuple(sorted(root + (pc - slot.root_pc) % cycle for pc in slot.chord_pcs))
 
 
-def pedal_reply(*, onset: Fraction, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell) -> dict[int, Line]:
+def pedal_reply(*, onset: Fraction, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell, third_led: bool = False) -> dict[int, Line]:
     """The manuals answer the solo feet in close position, then run on."""
     alto, tenor = parts.inner
     middle, upper = chord_stack(slot, 3), chord_stack(slot, 4)
-    _, third, fifth = middle
+    root, third, fifth = middle
     half = Fraction(1, 2)
     run = contour_run(onset=onset + half, chord=upper, contour=chordal_contour(cell),
                       reply=False, rhythm=(_UNIT,) * int(half / _UNIT))
+    top = upper[1] if third_led else upper[0]
+    if third_led:
+        run = run[:-1] + ((run[-1][0], run[-1][1], top),)
     return {
-        parts.lead: ((onset, half, upper[0]),) + run,
+        parts.lead: ((onset, half, top),) + run,
         alto: ((onset, half, fifth),),
-        tenor: ((onset, half, third),),
+        tenor: ((onset, half, root if third_led else third),),
         parts.foundation: ((onset, Fraction(1), chord_stack(slot, 2)[0]),),
     }
