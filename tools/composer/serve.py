@@ -3,11 +3,11 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 
 
 from midi_preview import roll_data
+from preview_samples import local_asset
 from composer_inputs import genres, import_subject, preview
 from composer_jobs import RUNS, Jobs, artifact
 
@@ -59,10 +59,8 @@ class ComposerHandler(BaseHTTPRequestHandler):
         self.reply({"error": "Unknown command."}, 404)
 
     def do_GET(self) -> None:
-        if self.path in {"/", "/roll.js", "/app.js"}:
-            name = "index.html" if self.path == "/" else self.path[1:]
-            mime = "text/html" if name.endswith(".html") else "text/javascript"
-            self.send_data(Path(__file__).with_name(name).read_bytes(), mime + "; charset=utf-8")
+        if (asset := local_asset(self.path)) is not None:
+            self.send_data(*asset)
             return
         if self.path == "/genres":
             self.reply(genres())

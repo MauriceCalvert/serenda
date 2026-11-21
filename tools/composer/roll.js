@@ -92,23 +92,6 @@ function audioChain(ac) {
   return state.chain;
 }
 
-async function previewInstrument(ac, destination) {
-  if (typeof Soundfont === "undefined") return null;
-  if (!state.instrumentRequest) {
-    state.instrumentRequest = Soundfont.instrument(ac, "harpsichord", {
-      soundfont: "FluidR3_GM", destination
-    }).catch(() => {
-      state.instrumentRequest = null;
-      return null;
-    });
-  }
-  let timer;
-  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(null), 6000); });
-  const instrument = await Promise.race([state.instrumentRequest, timeout]);
-  clearTimeout(timer);
-  return instrument;
-}
-
 function setRoll(result) {
   stopPlayback();
   state.notes = result.notes;
@@ -125,7 +108,6 @@ function stopPlayback() {
   state.playing = false;
   state.playbackVersion = (state.playbackVersion || 0) + 1;
   cancelAnimationFrame(state.raf);
-  state.instrument?.stop();
   for (const oscillator of state.scheduled) oscillator.stop();
   state.scheduled = [];
   $("roll-play").textContent = "Play";
@@ -139,9 +121,9 @@ async function playRoll(from) {
   if (version !== state.playbackVersion) return;
   const chain = audioChain(ac);
   $("position").textContent = "Loading harpsichord samples…";
-  const instrument = await previewInstrument(ac, chain.master);
+  const instrument = await localHarpsichord(ac, chain.master, state.midiNotes).catch(() => null);
   if (version !== state.playbackVersion) return;
-  state.instrument = instrument;
+  $("piano-panel").dataset.voice = instrument ? "Local VCSL harpsichord" : "Offline synth";
   const start = ac.currentTime + .08;
   for (const note of state.midiNotes) {
     const end = note.start + note.length;
@@ -149,7 +131,7 @@ async function playRoll(from) {
     const offset = Math.max(0, note.start-from);
     const duration = end - from - offset;
     if (instrument) {
-      instrument.play(note.midi, start + offset, {duration, gain: note.track === 0 ? .9 : .75});
+      state.scheduled.push(instrument.play(note, start + offset, duration));
     } else {
       synthNote(ac, chain.master, {...note, duration:duration/secAt(1)}, start+offset);
     }
@@ -165,7 +147,7 @@ async function playRoll(from) {
       return;
     }
     $("seek").value = pos/state.durSec;
-    $("position").textContent = formatTime(pos) + " / " + formatTime(state.durSec);
+    $("position").textContent = formatTime(pos) + " / " + formatTime(state.durSec) + " · " + $("piano-panel").dataset.voice + (state.noteMeta.humanised ? " · Humanised" : " · Mechanical");
     drawRoll(pos);
     state.raf = requestAnimationFrame(tick);
   }

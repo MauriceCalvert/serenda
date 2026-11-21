@@ -12,7 +12,9 @@ The full-height left pane has a draggable divider and three groups. Every contro
 
 ## Output pane
 
-Messages activates when new job output arrives. Piano roll inherits the lab's roll and playhead. It plays the MIDI in real time through the lab's sampled harpsichord, with a softer built-in synth available offline. Score shows the PDF inline. Brief, Note and Trace display the corresponding written files as text.
+Messages activates when new job output arrives. Piano roll inherits the lab's roll and playhead. It plays through the installed VCSL English harpsichord attack bank in real time. With Humanise checked it plays the performance MIDI's timing, note lengths and velocities. The roll shows the written score. The harpsichord preview has no keyswitch articulations. A built-in synth is available when the bank is unavailable. Install the standalone preview pack by extracting it into `output/composer/preview-bank`. The pack contains only the active English harpsichord attack WAVs and their mapping. Alternatively the composer can read an existing VCSL library on `P:` directly. Set `SERENDA_PREVIEW_SAMPLES` to a different directory containing the patch and its sample tree, then restart the server.
+
+To build the standalone ZIP from an existing regulated VCSL install, run `.venv\Scripts\python.exe tools\composer\pack_preview_samples.py output\composer\preview-bank.zip`. Versilian distributes the samples under [CC0](https://versilian-studios.com/vcsl/). Score shows the PDF inline. Brief, Note and Trace display the corresponding written files as text.
 
 ## Compose contract
 
