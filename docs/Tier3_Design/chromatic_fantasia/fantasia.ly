@@ -22,7 +22,7 @@ upper = \absolute {
   e'8 a' cis'' e'' cis''16 b' cis'' d'' e''4 |
 
   % 9–16. Recitative and enharmonic turn.
-  \tempo 4 = 59
+  \tempo 4 = 76
   f''4. e''8 d''8. cis''16 d''4 |
   a''8 g''16 f'' e''8 f'' d''4. r8 |
   d''8. es''16 d''8 bes' f''4. e''8 |
@@ -33,7 +33,7 @@ upper = \absolute {
   cis''4 gis'8 cis'' e''4. dis''8 |
 
   % 17–24. C-sharp minor opens out and turns towards A.
-  \tempo 4 = 70
+  \tempo 4 = 79
   e''16 gis'' cis''' gis'' e'' dis'' cis'' b' gis'8 e'' cis''4 |
   a'16 cis'' fis'' a'' gis'' fis'' e'' dis'' cis''8 a' fis'4 |
   gis'8 bis' dis''8. fis''16 e''8 dis'' gis''4 |
