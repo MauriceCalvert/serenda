@@ -110,3 +110,7 @@ Select `--variant antiphonal_chords` to trade chordal attacks between the
 manuals: upper triad, lower triad, and upper dyad. The direction of the
 subject's first interval determines the articulation lengths. On the next
 downbeat the pedal joins both manuals for the dominant reply.
+
+Select `--variant chordal_proclamation` for a full tonic chord sustained
+through bar 1. The upper manual takes over immediately on the next downbeat
+with the subject head and the seeded sweep.

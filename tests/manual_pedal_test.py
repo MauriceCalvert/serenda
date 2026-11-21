@@ -345,3 +345,17 @@ def check_antiphonal_chords_trade_manuals_before_the_pedal(genre: str) -> None:
     assert all(note.onset + note.duration <= next_attack
                for group, next_attack in zip(groups, attacks[1:]) for note in group)
     assert min(note.onset for note in result.notes if note.voice == formation.foundation()) == start + 1
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_proclamation_sustains_the_tonic_until_the_solo_sweep(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "chordal_proclamation",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    chord = [n for n in result.notes if n.onset < 1]
+    assert len(chord) == len({n.voice for n in chord}) == 4
+    assert all(n.onset == 0 and n.duration == 1 for n in chord)
+    assert result.plan.figurations[0].progression[0] == 1
+    sweep = [n for n in result.notes if 1 <= n.onset < 2]
+    assert len(sweep) > 4 and sweep[0].onset == 1
+    assert {n.voice for n in sweep} == {result.scoring.formation.first_in_order()}

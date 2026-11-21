@@ -556,6 +556,7 @@ retired (below).
 | `trill_opening` | The organ toccata alternates the subject's first pitch and its upper neighbour before a manual sweep | [live] |
 | `register_opposition` | The organ toccata answers a high manual call in a low register before returning to the middle | [live] |
 | `antiphonal_chords` | The organ manuals exchange chordal attacks before the pedal enters | [live] |
+| `chordal_proclamation` | The organ toccata sustains a four-part tonic and releases directly into a manual sweep | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

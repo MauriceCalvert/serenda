@@ -8,7 +8,7 @@ from common.domain import FigurationSpec, GestureCell, HarmonicGrid, HarmonicSlo
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_chord_flourish import (
-    OpeningLayout, chord_flourish_bar, draw_chord_flourish, draw_rhetorical_pause, rhetorical_chord,
+    OpeningLayout, chord_flourish_bar, draw_chord_flourish, draw_opening_chord, rhetorical_chord,
 )
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
@@ -22,8 +22,9 @@ from theory.grid_harmony import slot_at
 from tracer import Tracer
 
 
+_CHORD_LAUNCHES = frozenset({Continuation.RHETORICAL_PAUSE, Continuation.CHORDAL_PROCLAMATION})
 _SWEEP_PICKUP_BARS = {
-    Continuation.RHETORICAL_PAUSE: 1,
+    **dict.fromkeys(_CHORD_LAUNCHES, 1),
     Continuation.TRILL: 1,
     Continuation.REGISTER_OPPOSITION: 2,
 }
@@ -42,6 +43,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "tonic pedal with manual arpeggiation"
     if handoff.continuation is Continuation.RHETORICAL_PAUSE:
         return "opening chord and rhetorical silence"
+    if handoff.continuation is Continuation.CHORDAL_PROCLAMATION:
+        return "sustained tonic proclamation into manual sweep"
     if handoff.continuation is Continuation.REPEATED_NOTE:
         return "repeated-note launch into manual sweep"
     if handoff.continuation is Continuation.TRILL:
@@ -57,9 +60,10 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
     flourishes = draw_chord_flourish(bars=bars, rng=rng) if idiom == CHORD_FLOURISH_IDIOM or handoff.carry_upper else ()
     delay = draw_imitation_delay(cell=cell, rng=rng) if idiom == RUNNING_IMITATION_IDIOM else (
         MANUAL_HANDOFF_DELAY if handoff.continuation is Continuation.OCTAVE_EXCHANGE else None)
-    if handoff.continuation is Continuation.RHETORICAL_PAUSE:
-        flourishes = draw_rhetorical_pause(bars=bars, rng=rng)
-        tracer.trace_decision(f"L2s Rhetorical silence: release at {flourishes[0]}, restart on bar 2")
+    if handoff.continuation in _CHORD_LAUNCHES:
+        flourishes = draw_opening_chord(bars=bars, rng=rng,
+                                       pause=handoff.continuation is Continuation.RHETORICAL_PAUSE)
+        tracer.trace_decision(f"L2s Opening chord: release at {flourishes[0]}, manual sweep on bar 2")
     elif flourishes:
         tracer.trace_decision(f"L2s Chord and flourish opening: chord durations by bar {flourishes}")
     if delay is not None:
@@ -99,7 +103,7 @@ def opening_bar(
             octaves=(4, 3, 5), instrument=scoring.assignments[parts.lead], fragment=False)}
     if continuation is Continuation.TONIC_PEDAL:
         return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
-    if continuation is Continuation.RHETORICAL_PAUSE and index == 0:
+    if continuation in _CHORD_LAUNCHES and index == 0:
         return rhetorical_chord(slot=slot, parts=parts, layout=flourishes)
     if flourishes and (flourishes[index] or imitation_delay is None):
         return chord_flourish_bar(slot=slot, figure=sweep[index], parts=parts, index=index, layout=flourishes)

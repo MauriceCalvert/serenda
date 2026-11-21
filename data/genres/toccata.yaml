@@ -76,5 +76,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: antiphonal_chords
+  chordal_proclamation:
+    settings:
+      <<: *organ_defaults
+      idiom: chordal_proclamation
 <<: *organ_defaults
 idiom: call
