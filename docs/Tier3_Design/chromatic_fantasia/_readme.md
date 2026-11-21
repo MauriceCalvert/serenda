@@ -27,3 +27,5 @@ The operator found both instances too slow and their very low bass notes clumsy.
 ### Phrase direction
 
 Listening to seed 1004 exposed a discontinuity below the section plan. The sweep chose a new figure and a new seat at each bar, and the A-minor reply approached its dominant more than once before the piece had gathered momentum. The executor now seats each figure against the previous treble attack as well as a planned rise and descent. The final approach to the home-key hinge marks the register crest. The cascade starts in eighth notes and tightens into sixteenths. The interrupted route cuts the extra local close in the A-minor reply and replaces the home-key replies with a continuous sweep into the cadence.
+
+The left hand now answers written treble rests in the recitative and reply and uses offbeat passing attacks through the sweep and cascade. Longer chords mark entries and landings. Ebm/1004 on clavichord moved from two to ten barwise attack patterns in the body. The confirming compose had zero errors and three warnings. The audition keeps the previous instrument setup, connected articulation and tempo.

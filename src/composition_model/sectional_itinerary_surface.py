@@ -10,14 +10,13 @@ from common.domain_model_parts import PITCH_CLASSES
 from common.section_parts import SectionParts
 from composition_model.sectional_itinerary_layout import Itinerary, Section
 from composition_model.sectional_itinerary_gesture import gesture_for, ladder_for, phrase_height, realise_gesture
+from composition_model.sectional_itinerary_support import support
 from rng import RngSource
 from theory.grid_harmony import slot_at
 
 _DIMINISHED_SIZE = 4
 _HAND_GAP = PIECE_STEP_MAX_SEMITONES + 1
 _THIRD_AND_SEVENTH = (4, 10)
-_QUARTER = Fraction(1, 4)
-_HALF = Fraction(1, 2)
 
 
 
@@ -43,15 +42,6 @@ def _hinge_line(slot: HarmonicSlot, *, minimum: int, maximum: int, target: int) 
     return tuple((slot.start + index * beat, beat, pitch) for index, pitch in enumerate(pitches))
 
 
-def _support(*, slot: HarmonicSlot, texture: str, bass: tuple[int, ...], rank: int) -> tuple[Line, Line]:
-    if texture == "recitative" or texture == "reply":
-        length = _HALF if rank % 2 == 0 else _QUARTER  # lawcheck: L028 -- alternate accents
-        return ((slot.start, length, bass[0]),), tuple((slot.start, length, p) for p in bass[1:])
-    line = ((slot.start, _HALF, bass[0]), (slot.start + _HALF, _HALF, bass[-1]))
-    grip = tuple((slot.start, _HALF, p) for p in bass[1:]) if rank % 3 != 1 else ()  # lawcheck: L028 -- thin the run at its middle
-    return line, grip
-
-
 def _section_surface(
     *, section: Section, spec: FigurationSpec, it: Itinerary, grid: HarmonicGrid, parts: SectionParts,
     scoring: Scoring, opening_shape: int, direction: bool, crest: int, incoming: int,
@@ -70,6 +60,7 @@ def _section_surface(
         height = phrase_height(spec.start_bar + rank, crest=crest, total=it.bars)
         target = high.sounding_low + int((high.sounding_high - high.sounding_low) * height)
         minimum = max(high.sounding_low, bass[-1] + _HAND_GAP)
+        first_attack = len(right)
         if len(slot.chord_pcs) >= _DIMINISHED_SIZE:
             right.extend(_hinge_line(slot, minimum=minimum, maximum=high.sounding_high, target=previous))
         else:
@@ -79,10 +70,12 @@ def _section_surface(
                                 scalar=section.texture == "sweep", previous=previous, attack=attack)
             right.extend(realise_gesture(slot=slot, gesture=gesture, ladder=ladder, inversion=inversion))
         previous = right[-1][2]
-        bass_line, struck = _support(slot=slot, texture=section.texture, bass=bass, rank=rank)
+        bass_line, struck = support(slot, texture=section.texture, bass=bass, rank=rank, bars=spec.bars,
+                                   treble=tuple(right[first_attack:]))
         left.extend(bass_line)
         grips.extend(struck)
-        strikes.append(ChordalStrike(slot.start, slot.end - slot.start, bass[0], opens_slot=True))
+        strikes.extend(ChordalStrike(onset, duration, pitch, opens_slot=onset == slot.start)
+                       for onset, duration, pitch in bass_line)
     chordal = ChordalPlan(witness=f"{it.route}: {section.texture}", strikes=tuple(strikes),
                          lines={parts.lead: tuple(right), parts.foundation: tuple(left)},
                          struck={parts.foundation: tuple(grips)}, suspensions=(), cost=0, tried=0, fallbacks=())
