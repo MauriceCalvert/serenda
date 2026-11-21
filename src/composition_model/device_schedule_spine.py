@@ -12,8 +12,9 @@ places the key journey across those seams. Deterministic in the seed, so `plan_s
 `build_spans` derive the same boundaries and their two tilings stay in lock-step (A005).
 """
 from __future__ import annotations
-from common.constants import MINED_DIR
+from common.constants import DOMINANT_PREP_BARS_FINAL, MINED_DIR
 
+from collections.abc import Sequence
 from pathlib import Path
 
 from close.close_append import piece_total_bars
@@ -21,6 +22,7 @@ from common.domain import CadenceSpec, ResolvedBrief
 from composition_model.device_schedule_geometry import _dedup_journey, tiled_blocks
 # Aliased: the DERIVATION keeps a distinct name from the journey it returns (device_schedule_model).
 from composition_model.device_schedule_geometry import key_journey as derive_key_journey
+from planner.harmonic_planner_dominant import takes_dominant_prep
 from planner.journey_plan import as_key_journey
 from planner.journey_planner import plan_journey
 from planner.journey_vocabulary import load_journey_vocabulary
@@ -54,7 +56,9 @@ def has_journey_spine(*, brief: ResolvedBrief) -> bool:
     return journey_vocab_path(schedule_type=brief.schedule_type) is not None
 
 
-def spine_phase_keys(*, brief: ResolvedBrief, home: str, total_bars: int) -> list[tuple[int, str]]:
+def spine_phase_keys(
+    *, brief: ResolvedBrief, home: str, total_bars: int, cadences: Sequence[CadenceSpec],
+) -> list[tuple[int, str]]:
     """The planned journey's `(bar, key)` arrivals, scaled to this piece's length. Pure and
     DETERMINISTIC in the seed (A005). `alphabet` mode (the mine's recommendation, S6): compose from
     the dwell alphabet so iv/vi/III visit at their measured rate, not the I->V->I backbones."""
@@ -68,16 +72,26 @@ def spine_phase_keys(*, brief: ResolvedBrief, home: str, total_bars: int) -> lis
         seed=brief.seed, home_key=home, mode="alphabet",
     )
     jt: int = planned.total_bars
-    return [
+    phases = [
         (max(1, round((b - 1) * total_bars / jt) + 1), k)  # lawcheck: L028 rescale a bar index from journey length to piece length
         for b, k in as_key_journey(planned)
     ]
+    final = max(cadences, key=lambda cadence: cadence.bar)
+    if not takes_dominant_prep(cadence=final):
+        return phases
+    # The prep's V/V and V already speak in the final key. A short time
+    # budget must not push the last foreign area into those two bars.
+    prep_start = final.bar - final.bars - DOMINANT_PREP_BARS_FINAL + 1
+    before_prep = [(bar, key) for bar, key in phases if bar < prep_start]
+    return _dedup_journey([*before_prep, (prep_start, final.local_key)])
 
 
-def spine_required_boundaries(*, brief: ResolvedBrief, home: str, total_bars: int) -> frozenset[int]:
+def spine_required_boundaries(
+    *, brief: ResolvedBrief, home: str, total_bars: int, cadences: Sequence[CadenceSpec],
+) -> frozenset[int]:
     """The block-seam bars the spine forces (the planned phase boundaries) -- `build_spans` tiles
     with these so its blocks match `plan_spine`'s."""
-    return frozenset(b for b, _k in spine_phase_keys(brief=brief, home=home, total_bars=total_bars))
+    return frozenset(b for b, _k in spine_phase_keys(brief=brief, home=home, total_bars=total_bars, cadences=cadences))
 
 
 def spine_key_journey(
@@ -86,7 +100,7 @@ def spine_key_journey(
 ) -> list[tuple[int, str]]:
     """The full spine key journey: draw the planned phases, force their boundaries as block seams,
     and place the keys across those seams. `plan_spine` calls this in one line when the flag is on."""
-    phase_keys = spine_phase_keys(brief=brief, home=home, total_bars=total_bars)
+    phase_keys = spine_phase_keys(brief=brief, home=home, total_bars=total_bars, cadences=cadences)
     blocks = tiled_blocks(
         brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
         required_boundaries=frozenset(b for b, _k in phase_keys),

@@ -49,7 +49,7 @@ _HUMAN_MID: str = ".human.mid"
 # recorded length; a Form that states no subject records its inert 1, which round-trips.
 _PASSED_KEYS: tuple[str, ...] = (
     "genre", "home_key", "affect", "consort", "title", "subject_stem", "subject_library", "realizer",
-    "intricacy", "borrow_mine", "metre", "subject_length_bars", "variant", "ornamentation",
+    "intricacy", "borrow_mine", "metre", "subject_length_bars", "variant", "ornamentation", "duration_seconds", "playback_tempo_bpm",
 )
 logger: logging.Logger = logging.getLogger("publish_folder")
 
@@ -77,7 +77,7 @@ def _brief_dict(brief_path: Path) -> tuple[dict, int, int | None]:
     missing: list[str] = [k for k in ("genre", "home_key", "seed") if loaded.get(k) is None]
     assert not missing, f"{brief_path} names no {missing}; a resolved brief always does"
     seed: object = loaded["seed"]
-    bars: object = loaded.get("schedule_bars")
+    bars: object = None if loaded.get("duration_seconds") else loaded.get("schedule_bars")
     assert isinstance(seed, int) and (bars is None or isinstance(bars, int)), (
         f"{brief_path}: seed {seed!r} and schedule_bars {bars!r} must be integers")
     brief: dict = {k: loaded[k] for k in _PASSED_KEYS if loaded.get(k) not in (None, "")}

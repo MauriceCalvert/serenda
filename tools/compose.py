@@ -58,7 +58,7 @@ from brief.brief_genre_variants import describe_genre_variants
 from brief.vector_resolver import assert_not_shelved, resolve_vectors
 from common.constants import INTRICACY_LEVELS, SUBJECT_LIBRARIES
 from driver_scoring import GENRES_DIR
-from compose_brief_args import brief_dict_from_args
+from compose_brief_args import brief_dict_from_args, parse_metre
 from compose_flac import assert_render_request, assert_video_request, render_batch
 from compose_render_args import add_render_publish_args
 from compose_run import (
@@ -119,6 +119,8 @@ def _build_parser() -> argparse.ArgumentParser:
              "(#0065), so this is not a tempo dial. Inline only, like --home-key: a brief "
              "YAML sets `affect:` directly",
     )
+    parser.add_argument("--metre", type=parse_metre, metavar="N/D",
+                        help="pin the composing time signature")
     parser.add_argument("--seed", type=int, action="append", default=None)
     parser.add_argument("--out", type=Path, default=Path("output") / "v1")
     parser.add_argument(
@@ -247,6 +249,9 @@ def main() -> int:
 
     brief_dict: dict = brief_dict_from_args(args)
 
+    if args.metre is not None:
+        brief_dict["metre"] = list(args.metre)
+
     seeds: list[int] = args.seed if args.seed else [int(brief_dict.get("seed", 42))]
 
     # An assembly occasion (suite / partita) is a container of movements, not a
@@ -267,6 +272,8 @@ def main() -> int:
     )
     assert_video_request(video=args.video, publish=args.publish)
     if vectors.form == "assembly":
+        assert "metre" not in brief_dict and "duration_seconds" not in brief_dict, (
+            "an assembly has movement-specific metres and durations; compose an individual movement")
         assert not args.publish, (
             "--publish is not yet supported for an assembly (suite/partita) here; "
             "compose the movements without --publish (a capriccio work publishes through "

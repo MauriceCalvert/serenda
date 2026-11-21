@@ -53,6 +53,7 @@ from planner.genre_length import draw_debt_body_bars, load_genre_lengths
 from planner.formal_planner_trace import trace_harmonic_grid
 from planner.register_frame_draw import draw_frame
 from theory.metre import bar_length
+from planner.duration_target import duration_body_bars
 from tracer import NULL_TRACER, Tracer
 
 _logger: logging.Logger = logging.getLogger(__name__)
@@ -229,6 +230,12 @@ def _resolve_body_length(
         if mined else None)
     if derives:
         bars: int = model.body_bars(brief=brief)
+    elif brief.duration_seconds is not None:
+        close = final_bars if final_bars is not None else appended_close_bars(
+            request=model.final_cadence_request(brief=brief, scoring=scoring),
+            templates_path=CADENCE_TEMPLATES_PATH)
+        target = duration_body_bars(brief=brief, duration=brief.duration_seconds, close_span=close)
+        bars = min(bars_range[1], max(bars_range[0], target))
     else:
         bars = draw_debt_body_bars(
             genre=genre, seed=brief.seed, final_bars=final_bars, lengths=lengths,

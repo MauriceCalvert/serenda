@@ -45,6 +45,18 @@ INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
 )
 
 
+def parse_metre(text: str) -> tuple[int, int]:
+    numerator, separator, denominator = text.partition("/")
+    if not separator or not numerator.isascii() or not denominator.isascii() or not (
+        numerator.isdecimal() and denominator.isdecimal()
+    ):
+        raise argparse.ArgumentTypeError("expected a time signature N/D, for example 3/4")
+    metre = (int(numerator), int(denominator))
+    if min(metre) < 1:
+        raise argparse.ArgumentTypeError("time signature values must be positive")
+    return metre
+
+
 def _assert_home_key(key: str) -> None:
     """Reject a malformed --home-key at the entry point, with a message that
     names the rule. The resolver silently tolerates a bad root, so catch it here:

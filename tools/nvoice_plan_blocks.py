@@ -133,7 +133,7 @@ def device_blocks(read: PlanRead, *, clock: CensusClock) -> DeviceBlocks:
     assert plan.key_areas, f"device_blocks: {read.genre} seed {read.seed} records no key journey"
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     tiled = tiled_blocks(brief=brief, total_bars=plan.total_bars, cadence_bars=cadence_bars, required_boundaries=(
-        spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=plan.total_bars)
+        spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=plan.total_bars, cadences=plan.cadences)
         if has_journey_spine(brief=brief) else frozenset()))
     body_bars = sum(bars for _s, bars, _d in tiled)
     assert body_bars, f"device_blocks: {read.genre} seed {read.seed} tiles no body bar"

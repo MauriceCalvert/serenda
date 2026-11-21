@@ -287,6 +287,13 @@ from cmd). Same args as `tools/compose.py`, same exit-code contract.
 - **Canon search diagnostics.** The console reports the subject draw and the formal plan's strict-pair solve separately. The plan reports body bars, spans, vocabulary size and node budget. Long searches report the node count and current onset every 100 nodes. Completed traces retain the same lines.
 - **Arch phrase relief.** The trace lists directed SPIN sequence approaches to key arrivals and GATHER, and feasible phrase ends where the figure is augmented over existing harmony. The terminal cadence remains the full close.
 - **Ornaments** are controlled by `--ornament plain|moderate|ornate` on `compose.cmd` or `tools/compose.py`. The default is `plain`. An explicit flag can override `ornamentation:` in a YAML brief and applies to every movement of an assembly. Moderate allows one compact figure per phrase. Ornate budgets three units, with a long figure or compound using two. Parts need a declared timing floor and a suitable score site.
+- **Time signature** (`--metre N/D`) pins the composing metre for an inline or file brief.
+  The resolver refuses a metre outside the chosen form, mode and formation's palette.
+- **Duration:** a YAML brief's `duration_seconds` sets a flexible target at the resolved playback
+  tempo, including the final close. Device schedules aim for the target after reserving the close.
+  Imitative, periodic and arch planners budget within their authored body range, subject to the
+  form's structural floor. Self-sized forms keep their written layout. The resolved brief retains
+  the request. Use either `duration_seconds` or `--bars`.
 - **Tempo:** `--tempo BPM` overrides the genre tempo.
 - **Render** (`--render`): voice each composed seed's `.human.mid` to `<stem>.flac` beside
   it, in the same run (§3) — through the piece's own consort, reverb per
