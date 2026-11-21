@@ -6,23 +6,10 @@ from pathlib import Path
 
 from common.artefact_gates import exact_keys, unique_yaml
 from common.constants import DIATONIC_DEGREE_COUNT
+from composition_model.manual_entry_operation import EntryOperation
 from rng import RngSource
 
 _PATH = Path(__file__).resolve().parents[2] / "data" / "grammars" / "organ_opening_handoffs.yaml"
-
-
-class EntryOperation(str, Enum):
-    PEDAL_RUN = "pedal_fragment_run"
-    PEDAL_OSTINATO = "pedal_ostinato"
-    CONTRARY_EXPANSION = "contrary_expansion"
-    MANUAL_ECHO = "manual_echo"
-    ANTIPHONAL_CHORDS = "antiphonal_chords"
-    PARALLEL_FLOURISH = "parallel_flourish"
-    MANUAL_SEQUENCE = "manual_sequence_link"
-    OCTAVE_EXCHANGE = "octave_exchange"
-    CHORDAL_REPLY = "chordal_reply"
-    THIRD_LED_REPLY = "third_led_reply"
-    RESOLVE_SUSPENSION = "resolve_suspension"
 
 
 class PartRole(str, Enum):

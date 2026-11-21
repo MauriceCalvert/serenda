@@ -192,7 +192,7 @@ handoffs:
     body:
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
       - {operation: parallel_flourish, degree: 4, lead: upper, companions: [lower]}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: compressed_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
   solo_arpeggiation_then_pedal:
     continuation: arpeggiation
     arrival_degree: null

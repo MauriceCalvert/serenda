@@ -16,6 +16,7 @@ from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
 from composition_model.manual_chord_flourish import OpeningLayout, split_manual_grips
+from composition_model.manual_acceleration import manual_bar_slots, manual_strike, reply_grid
 from composition_model.manual_handoff import handoff_bar, validate_opening_release
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival, describe_handoff, draw_handoff
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar, opening_sweep, opening_witness
@@ -84,8 +85,8 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
                                                                               Continuation.REGISTER_OPPOSITION, Continuation.CHROMATIC_DESCENT)) else ()
     for index in range(spec.bars):
         onset = Fraction(spec.start_bar + index - 1)
-        slot = slot_at(grid=grid, onset=onset)
-        strikes.append(ChordalStrike(onset=onset, duration=Fraction(1), bass=chord_stack(slot, 2)[_ROOT], opens_slot=True))
+        slot, following = manual_bar_slots(grid=grid, onset=onset)
+        strikes.extend(map(manual_strike, (slot, following) if following else (slot,)))
         if phase == 0 and pedal_solo:
             voices = {spec.lead_part: opening[index]}
         elif phase == 0:
@@ -94,7 +95,7 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
                                  continuation=handoff.continuation, target=targets[index])
         else:
             arrival = handoff_bar(handoff=handoff, index=index, slot=slot, cell=cell, degree=degree,
-                                  parts=parts, scoring=scoring) if phase == 1 else None
+                                  parts=parts, scoring=scoring, following=following) if phase == 1 else None
             voices = arrival if arrival is not None else _accompanied(
                 onset=onset, index=index, slot=slot, parts=parts, cell=cell, scoring=scoring,
                 chordal=phase == 2, run_profile=profiles[index])
@@ -134,6 +135,7 @@ def plan_manual_pedal(
         key_journey=key_journey, cadences=cadences, entries=[], episodes=[], total_bars=total_bars,
         metre=brief.metre, figurations=specs, applied_dominants=False,
         authored=frozenset(range(1, bar)), tracer=tracer)
+    grid = reply_grid(grid=grid, first_bar=specs[1].start_bar, handoff=handoff, tracer=tracer)
     cell = subject_head(pair)
     tracer.trace_decision(f"L2s Organ call from {pair.source_stem}: intervals {cell.intervals}, rhythm {cell.durations}")
     flourishes, imitation_delay, targets = draw_opening_layout(cell=cell, idiom=brief.idiom, bars=specs[0].bars, handoff=handoff, rng=content_rng, tracer=tracer)

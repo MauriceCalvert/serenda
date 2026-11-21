@@ -104,15 +104,6 @@ def manual_echo_bar(
     }
 
 
-def abrupt_entry_bar(
-    *, slot: HarmonicSlot, cell: GestureCell, degree: int, parts: SectionParts, scoring: Scoring,
-) -> dict[int, Line]:
-    """Overlap the manuals at the first interval of the subject."""
-    fragment = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2])
-    return running_imitation_bar(slot=slot, cell=fragment, degree=degree, index=0,
-                                 delay=sum(fragment.durations, Fraction(0)), parts=parts, scoring=scoring)
-
-
 def running_imitation_bar(
     *, slot: HarmonicSlot, cell: GestureCell, degree: int, index: int, delay: Fraction,
     parts: SectionParts, scoring: Scoring,

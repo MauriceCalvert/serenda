@@ -147,14 +147,15 @@ subject fragment at the handoff.
 Select `--variant abrupt_contrapuntal_entry` to put closely staggered entries
 on the two manuals at the start. The first interval of the subject and its
 two attack lengths determine the entry spacing. The voices overlap briefly,
-then the answer carries into a run. The texture opens out into the manual
+with a slower pedal counterline under the first attacks of the answer. The
+second manual carries into a run. The texture opens out into the manual
 calls and the pedal enters alone at the handoff.
 
 Select `--variant harmonic_crescendo` to move from a held opening tonic
 to successive changes of harmony. A solo tonic run gains the second manual
 on the subdominant, then the inner part and pedal enter on the dominant.
-The YAML schedule combines the existing pedal point, solo run, parallel
-flourish and chordal reply. The build comes from harmony and texture.
+The full reply anticipates the following harmony at mid-bar. The harmonic
+grid and all four parts change together. The build comes from harmony and texture.
 
 Select `--variant arpeggiated_opening` for subject-shaped broken chords on the
 manual alone. The arpeggios follow the planned harmony and widen through two

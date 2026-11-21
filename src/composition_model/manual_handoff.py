@@ -25,6 +25,7 @@ class EntryContext:
     degree: int
     parts: SectionParts
     scoring: Scoring
+    following: HarmonicSlot | None
 
 
 def _pedal_run(ctx: EntryContext) -> dict[int, Line]:
@@ -39,6 +40,14 @@ def _manual_exchange(ctx: EntryContext) -> dict[int, Line]:
 
 def _chordal_reply(ctx: EntryContext) -> dict[int, Line]:
     return pedal_reply(onset=ctx.slot.start, slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
+
+
+def _compressed_reply(ctx: EntryContext) -> dict[int, Line]:
+    following = ctx.following
+    assert following is not None, "a compressed reply requires two planned harmonic slots"
+    first = _chordal_reply(ctx)
+    second = pedal_reply(onset=following.start, slot=following, parts=ctx.parts, cell=ctx.cell)
+    return {part: line + second[part] for part, line in first.items()}
 
 
 def _third_led_reply(ctx: EntryContext) -> dict[int, Line]:
@@ -84,6 +93,7 @@ _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.MANUAL_SEQUENCE: _manual_sequence,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,
+    EntryOperation.COMPRESSED_REPLY: _compressed_reply,
     EntryOperation.THIRD_LED_REPLY: _third_led_reply,
     EntryOperation.RESOLVE_SUSPENSION: _resolve_suspension,
 }
@@ -91,13 +101,13 @@ _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
 
 def handoff_bar(
     *, handoff: OpeningArrival, index: int, slot: HarmonicSlot, cell: GestureCell, degree: int,
-    parts: SectionParts, scoring: Scoring,
+    parts: SectionParts, scoring: Scoring, following: HarmonicSlot | None = None,
 ) -> dict[int, Line] | None:
     if index >= len(handoff.body):
         return None
     entry = handoff.body[index]
     roles = dict(zip(PartRole, (parts.lead, *parts.inner, parts.foundation), strict=True))
-    voices = _OPERATIONS[entry.operation](EntryContext(slot, cell, degree, parts, scoring))
+    voices = _OPERATIONS[entry.operation](EntryContext(slot, cell, degree, parts, scoring, following))
     lead = roles[entry.lead]
     assert set(voices) == {lead, *(roles[role] for role in entry.companions)}, (
         f"{handoff.name}: {entry.operation.value} produced parts {sorted(voices)} outside the entry contract")

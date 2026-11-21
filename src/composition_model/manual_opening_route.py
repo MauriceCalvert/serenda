@@ -14,7 +14,8 @@ from composition_model.manual_chromatic import chromatic_descent
 from composition_model.manual_fragments import FRAGMENT_ATTACKS, fragment_bar
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
-from composition_model.manual_imitation import abrupt_entry_bar, draw_imitation_delay, register_call, running_imitation_bar
+from composition_model.manual_abrupt import abrupt_entry_bar
+from composition_model.manual_imitation import draw_imitation_delay, register_call, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import arpeggiation_bar
 from composition_model.manual_recitative import recitative_bar
