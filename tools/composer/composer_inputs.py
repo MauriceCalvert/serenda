@@ -10,6 +10,7 @@ import yaml
 
 from brief.brief_resolver import resolve
 from common.constants import KEY_PC, WEAVE_LINE_COUNT
+from composer_prize_pin import prize_pin
 from common.domain_brief import ResolvedBrief
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
@@ -59,12 +60,6 @@ def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
     return [f"{n}/{d}" for n, d in sorted(eligible)]
 
 
-def _subject_pin(brief: ResolvedBrief) -> str | None:
-    if brief.composition_model != "imitative" or brief.intricacy == "solo":
-        return None
-    return DcpSubjectSource(prizes_only=True).generate(brief=brief).source_stem
-
-
 def preview(data: dict) -> dict:
     brief = resolve_input(data)
     resolved = _resolve(brief)
@@ -73,7 +68,7 @@ def preview(data: dict) -> dict:
         path.stem for path in (ROOT / "data" / "consorts").glob("*.yaml")
         if "forces" not in preset and len(read_yaml(path).get("voices", [])) == resolved.voice_count]
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
-        subject, warning = _subject_pin(resolved), ""
+        subject, warning = prize_pin(brief=brief, resolved=resolved, preset=preset).get("subject_stem"), ""
     except AssertionError as error:
         subject, warning = None, str(error)
     return {
@@ -104,8 +99,8 @@ def compose_brief(data: dict, imports: dict[str, dict]) -> dict:
             "Key or subject frame changed. Choose the custom MIDI again.")
         return {**brief, "subject_stem": imported["stem"], "subject_library": "imported",
                 "subject_length_bars": resolved.subject_length_bars}
-    pin = _subject_pin(_resolve(brief))
-    return {**brief, "subject_stem": pin} if pin else brief
+    preset = read_yaml(GENRES_DIR / f"{brief['genre']}.yaml")
+    return {**brief, **prize_pin(brief=brief, resolved=_resolve(brief), preset=preset)}
 
 
 def _frame(brief: ResolvedBrief) -> str:
