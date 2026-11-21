@@ -148,7 +148,8 @@ Select `--variant abrupt_contrapuntal_entry` to put closely staggered entries
 on the two manuals at the start. The first interval of the subject and its
 two attack lengths determine the entry spacing. The voices overlap briefly,
 with a slower pedal counterline under the first attacks of the answer. The
-second manual carries into a run. The texture opens out into the manual
+second manual carries into a run, then leads the second bar with the complete
+head. The upper manual answers, again with a pedal counterline. The texture opens out into the manual
 calls and the pedal enters alone at the handoff.
 
 Select `--variant harmonic_crescendo` to move from a held opening tonic

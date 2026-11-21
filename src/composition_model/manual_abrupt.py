@@ -10,6 +10,9 @@ from composition_model.manual_imitation import running_imitation_bar
 from theory.grid_harmony import natural_scale_pcs
 
 
+ABRUPT_ENTRY_BARS = 2
+
+
 def _consonant(low: int, high: int) -> bool:
     return (high - low) % PIECE_OCTAVE_SEMITONES in PIECE_CONSONANT_SEMITONE_CLASSES  # lawcheck: L028 interval class
 
@@ -52,12 +55,14 @@ def _pedal_entry(*, slot: HarmonicSlot, instrument: Instrument, lead: Line, repl
 
 
 def abrupt_entry_bar(
-    *, slot: HarmonicSlot, cell: GestureCell, degree: int, parts: SectionParts, scoring: Scoring,
+    *, slot: HarmonicSlot, cell: GestureCell, degree: int, parts: SectionParts, scoring: Scoring, index: int,
 ) -> dict[int, Line]:
-    fragment = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2])
-    voices = running_imitation_bar(slot=slot, cell=fragment, degree=degree, index=0,
-                                   delay=sum(fragment.durations, Fraction(0)), parts=parts, scoring=scoring)
+    statement = GestureCell(intervals=cell.intervals[:1], durations=cell.durations[:2]) if index == 0 else cell
+    voices = running_imitation_bar(slot=slot, cell=statement, degree=degree, index=index,
+                                   delay=sum(statement.durations, Fraction(0)), parts=parts, scoring=scoring)
+    upper, lower = parts.lead, parts.inner[-1]
+    lead, reply = (upper, lower) if index == 0 else (lower, upper)
     pedal = _pedal_entry(slot=slot, instrument=scoring.assignments[parts.foundation],
-                         lead=voices[parts.lead], reply=voices[parts.inner[-1]])
+                         lead=voices[lead], reply=voices[reply])
     voices[parts.foundation] = pedal
     return voices
