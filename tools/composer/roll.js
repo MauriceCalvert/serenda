@@ -61,21 +61,18 @@ function drawRoll(posSec) {
 function synthNote(ac, dest, n, when) {
   const dur = Math.max(0.05, secAt(n.duration) * 0.92);
   const g = ac.createGain();
-  const f = ac.createBiquadFilter(); f.type = "lowpass";
   const freq = 440 * Math.pow(2, (n.midi - 69) / 12);
-  f.frequency.value = Math.min(8000, freq * 6); f.Q.value = 0.5;
-  g.connect(f); f.connect(dest);
+  g.connect(dest);
   const peak = n.track === 0 ? 0.16 : 0.13;
   g.gain.setValueAtTime(0, when);
   g.gain.linearRampToValueAtTime(peak, when + 0.004);
   g.gain.exponentialRampToValueAtTime(peak * 0.35, when + Math.min(0.25, dur));
   g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-  for (const det of [0, 4]) {
-    const o = ac.createOscillator();
-    o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = det;
-    o.connect(g); o.start(when); o.stop(when + dur + 0.05);
-    state.scheduled.push(o);
-  }
+  const oscillator = ac.createOscillator();
+  oscillator.setPeriodicWave(audioChain(ac).offlineWave);
+  oscillator.frequency.value = freq;
+  oscillator.connect(g); oscillator.start(when); oscillator.stop(when + dur + 0.05);
+  state.scheduled.push(oscillator);
 }
 function audioChain(ac) {
   // master volume -> compressor -> speakers. Without this, two voices
@@ -88,9 +85,28 @@ function audioChain(ac) {
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 6;
     comp.attack.value = 0.003; comp.release.value = 0.25;
     master.connect(comp); comp.connect(ac.destination);
-    state.chain = {ac, master};
+    const partials = new Float32Array([0, 1, .32, .12, .06, .025]);
+    const offlineWave = ac.createPeriodicWave(new Float32Array(partials.length), partials);
+    state.chain = {ac, master, offlineWave};
   }
   return state.chain;
+}
+
+async function previewInstrument(ac, destination) {
+  if (typeof Soundfont === "undefined") return null;
+  if (!state.instrumentRequest) {
+    state.instrumentRequest = Soundfont.instrument(ac, "harpsichord", {
+      soundfont: "FluidR3_GM", destination
+    }).catch(() => {
+      state.instrumentRequest = null;
+      return null;
+    });
+  }
+  let timer;
+  const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(null), 6000); });
+  const instrument = await Promise.race([state.instrumentRequest, timeout]);
+  clearTimeout(timer);
+  return instrument;
 }
 
 function setRoll(result) {
@@ -109,6 +125,7 @@ function stopPlayback() {
   state.playing = false;
   state.playbackVersion = (state.playbackVersion || 0) + 1;
   cancelAnimationFrame(state.raf);
+  state.instrument?.stop();
   for (const oscillator of state.scheduled) oscillator.stop();
   state.scheduled = [];
   $("roll-play").textContent = "Play";
@@ -121,13 +138,21 @@ async function playRoll(from) {
   await ac.resume();
   if (version !== state.playbackVersion) return;
   const chain = audioChain(ac);
-  const start = ac.currentTime + .05;
+  $("position").textContent = "Loading harpsichord samples…";
+  const instrument = await previewInstrument(ac, chain.master);
+  if (version !== state.playbackVersion) return;
+  state.instrument = instrument;
+  const start = ac.currentTime + .08;
   for (const note of state.midiNotes) {
     const end = note.start + note.length;
     if (end <= from) continue;
     const offset = Math.max(0, note.start-from);
     const duration = end - from - offset;
-    synthNote(ac, chain.master, {...note, duration:duration/secAt(1)}, start+offset);
+    if (instrument) {
+      instrument.play(note.midi, start + offset, {duration, gain: note.track === 0 ? .9 : .75});
+    } else {
+      synthNote(ac, chain.master, {...note, duration:duration/secAt(1)}, start+offset);
+    }
   }
   Object.assign(state,{playing:true,startCtx:start,startPos:from});
   $("roll-play").textContent = "Pause";

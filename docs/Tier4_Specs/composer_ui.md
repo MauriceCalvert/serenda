@@ -12,7 +12,7 @@ The full-height left pane has a draggable divider and three groups. Every contro
 
 ## Output pane
 
-Messages activates when new job output arrives. Piano roll inherits the lab's roll and playhead. Score shows the PDF inline. Brief, Note and Trace display the corresponding written files as text.
+Messages activates when new job output arrives. Piano roll inherits the lab's roll and playhead. It plays the MIDI in real time through the lab's sampled harpsichord, with a softer built-in synth available offline. Score shows the PDF inline. Brief, Note and Trace display the corresponding written files as text.
 
 ## Compose contract
 
