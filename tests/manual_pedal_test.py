@@ -417,3 +417,19 @@ def check_cadential_feint_diverts_the_dominant_before_the_tonic_run(genre: str) 
                  key=lambda n: n.onset)
     after, = [n for n in attacks[1] if n.voice == upper]
     assert before.pitch % 12 == 1 and after.pitch == before.pitch + 1
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_scale_and_chord_alternation_frames_a_single_full_reply(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "scale_chord_alternation",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    body = result.plan.figurations[1]
+    start = body.start_bar - 1
+    before, chord, after = ([n for n in result.notes if bar <= n.onset < bar + 1]
+                             for bar in range(start, start + 3))
+    assert body.progression[:3] == (1, 5, 1)
+    assert {n.voice for n in before + after} == {formation.first_in_order()}
+    assert len(before) == len(after) > 3
+    assert len({n.voice for n in chord if n.onset == start + 1}) == 4

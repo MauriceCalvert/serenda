@@ -92,5 +92,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: cadential_feint
+  scale_chord_alternation:
+    settings:
+      <<: *organ_defaults
+      idiom: scale_chord_alternation
 <<: *organ_defaults
 idiom: call

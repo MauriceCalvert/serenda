@@ -127,3 +127,7 @@ alone at the handoff, then the manuals rejoin on a dominant chord.
 Select `--variant cadential_feint` to give the manual call a full dominant reply
 that turns to the sixth degree. The pedal returns to tonic a bar later with the
 subject fragment, continuing the piece into its next phrase.
+
+Select `--variant scale_chord_alternation` to frame a four-part dominant
+chordal reply with two subject-derived solo runs on the tonic. The handoff
+reuses the running model and chordal reply through the YAML event schedule.

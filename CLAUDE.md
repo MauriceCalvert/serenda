@@ -276,6 +276,10 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 - Be absolutely defensive — assume external data (YAML etc.) is faulty. Obvious defaults are
   good; on any doubt, **throw**, and make the message make the fix obvious.
 - Use asserts, never `if ...: raise`. Early returns, never nested `if`.
+- **No hard-coded musical material** (operator ruling 2026-11-21, all genres).
+  Author musical rules and choices in YAML. Generate or derive the notes, rhythms,
+  and voicings from those rules and the composition inputs. Python implements the
+  reusable operations that apply those rules.
 - **Constants at minimal scope by reach**: cross-module or normative → `common/constants.py`;
   single module → module-private; single function → local. Never inline a magic number, never
   duplicate a constant across files.

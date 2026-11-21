@@ -19,6 +19,7 @@ options:
   parallel_flourish: [parallel_manuals_then_pedal]
   fragmented_gestures: [fragments_then_pedal]
   cadential_feint: [deceptive_reply]
+  scale_chord_alternation: [runs_around_dominant]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -151,3 +152,11 @@ handoffs:
       - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
       - {operation: third_led_reply, degree: 6, lead: upper, companions: [inner, lower, pedal]}
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
+  runs_around_dominant:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
