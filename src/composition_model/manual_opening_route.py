@@ -14,7 +14,7 @@ from composition_model.manual_chromatic import chromatic_descent
 from composition_model.manual_fragments import FRAGMENT_ATTACKS, fragment_bar
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
-from composition_model.manual_imitation import draw_imitation_delay, register_call, running_imitation_bar
+from composition_model.manual_imitation import abrupt_entry_bar, draw_imitation_delay, register_call, running_imitation_bar
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import tonic_pedal_bar
 from composition_model.manual_recitative import recitative_bar
@@ -61,6 +61,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return "chromatic descent into manual sweep"
     if handoff.continuation is Continuation.RECITATIVE:
         return "recitative declamation and chordal punctuation"
+    if handoff.continuation is Continuation.ABRUPT_ENTRY:
+        return "close-staggered contrapuntal opening"
     return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
 
 
@@ -112,6 +114,8 @@ def opening_bar(
     """Lay out the selected opening's notes in the planned bar."""
     if continuation is Continuation.REGISTER_OPPOSITION and index < _SWEEP_PICKUP_BARS[continuation]:
         return register_call(slot=slot, cell=cell, degree=degree, upper=index == 0, parts=parts, scoring=scoring)
+    if continuation is Continuation.ABRUPT_ENTRY and index == 0:
+        return abrupt_entry_bar(slot=slot, cell=cell, degree=degree, parts=parts, scoring=scoring)
     if continuation is Continuation.CHROMATIC_DESCENT and index == 0:
         return {parts.lead: chromatic_descent(slot=slot, instrument=scoring.assignments[parts.lead])}
     if continuation is Continuation.TRILL and index == 0:

@@ -143,3 +143,9 @@ full chordal punctuation. The gesture moves between the ends of the bar
 and alternates the head with its inversion. The seed draws chord lengths
 and leaves one interior bar for the manual alone. The pedal takes the
 subject fragment at the handoff.
+
+Select `--variant abrupt_contrapuntal_entry` to put closely staggered entries
+on the two manuals at the start. The first interval of the subject and its
+two attack lengths determine the entry spacing. The voices overlap briefly,
+then the answer carries into a run. The texture opens out into the manual
+calls and the pedal enters alone at the handoff.

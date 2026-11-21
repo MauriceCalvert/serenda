@@ -104,5 +104,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: recitative_declamation
+  abrupt_contrapuntal_entry:
+    settings:
+      <<: *organ_defaults
+      idiom: abrupt_contrapuntal_entry
 <<: *organ_defaults
 idiom: call

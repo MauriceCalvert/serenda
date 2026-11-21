@@ -43,6 +43,7 @@ class Continuation(str, Enum):
     FRAGMENTED_GESTURES = "fragmented_gestures"
     CHROMATIC_DESCENT = "chromatic_descent"
     RECITATIVE = "recitative"
+    ABRUPT_ENTRY = "abrupt_entry"
     REGISTER_OPPOSITION = "register_opposition"
     OCTAVE_EXCHANGE = "octave_exchange"
 

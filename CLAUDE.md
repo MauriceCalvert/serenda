@@ -268,6 +268,11 @@ Commands: `workflow/runbook.md`. After completing code changes you MUST:
 7. **Ask the operator for approval to commit** — the 2026-07-03 ruling, unchanged. Delegating the
    EAR to Bob did not delegate the COMMIT: a clean Bob read releases the music, not the tree.
 
+## Audition gate (operator ruling 2026-11-21)
+
+The operator judges new auditions by ear. Skip automated tests, Bob, and separate
+musical verification for audition work. This supersedes the earlier audition gates.
+
 ## Coding
 
 - Type hint everything. All of Tier1_Normative always applies.
