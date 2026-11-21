@@ -2,80 +2,37 @@
 # the harmonic slots and sounding parts needed by the body's first events.
 default: brief_answer
 options:
-  pedal_entrance: [pedal_takeover]
-  chord_flourish: [pedal_takeover, manual_prolongation]
-  prepared_suspension: [prepared_dominant]
-  pedal_ostinato: [ostinato_under_manuals]
-  contrary_expansion: [manual_expansion]
-  echo_dialogue: [manual_echo_reply]
-  pedal_solo: [pedal_sweep_reply]
-  tonic_pedal: [tonic_pedal_reply]
-  rhetorical_pause: [pause_then_sweep]
-  chordal_proclamation: [sustained_chord_then_sweep]
-  repeated_note: [reiteration_then_sweep]
-  trill_opening: [trill_then_sweep]
-  register_opposition: [opposed_calls_then_sweep]
-  antiphonal_chords: [chords_between_manuals]
-  parallel_flourish: [parallel_manuals_then_pedal]
-  fragmented_gestures: [fragments_then_pedal]
-  cadential_feint: [deceptive_reply]
-  scale_chord_alternation: [runs_around_dominant]
-  chromatic_descent: [chromatic_descent_then_sweep]
-  recitative_declamation: [declamation_then_pedal]
   abrupt_contrapuntal_entry: [close_entries_then_pedal]
-  harmonic_crescendo: [prolong_tonic_then_gather]
+  antiphonal_chords: [chords_between_manuals]
   arpeggiated_opening: [solo_arpeggiation_then_pedal]
+  cadential_feint: [deceptive_reply]
+  chord_flourish: [pedal_takeover, manual_prolongation]
+  chordal_proclamation: [sustained_chord_then_sweep]
+  chromatic_descent: [chromatic_descent_then_sweep]
+  contrary_expansion: [manual_expansion]
   dissonant_attack: [appoggiatura_then_sweep]
+  echo_dialogue: [manual_echo_reply]
+  fragmented_gestures: [fragments_then_pedal]
+  harmonic_crescendo: [prolong_tonic_then_gather]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
+  parallel_flourish: [parallel_manuals_then_pedal]
+  pedal_entrance: [pedal_takeover]
+  pedal_ostinato: [ostinato_under_manuals]
+  pedal_solo: [pedal_sweep_reply]
+  prepared_suspension: [prepared_dominant]
+  recitative_declamation: [declamation_then_pedal]
+  register_opposition: [opposed_calls_then_sweep]
+  repeated_note: [reiteration_then_sweep]
+  rhetorical_pause: [pause_then_sweep]
+  scale_chord_alternation: [runs_around_dominant]
+  tonic_pedal: [tonic_pedal_reply]
+  trill_opening: [trill_then_sweep]
 handoffs:
-  brief_answer:
-    continuation: solo
+  appoggiatura_then_sweep:
+    continuation: dissonant_attack
     arrival_degree: null
     release: all
     body: []
-  pedal_takeover:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
-      - {operation: chordal_reply, degree: null, lead: upper, companions: [inner, lower, pedal]}
-  manual_prolongation:
-    continuation: octave_exchange
-    arrival_degree: 5
-    release: all
-    body:
-      - {operation: octave_exchange, degree: 5, lead: upper, companions: [lower]}
-      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  prepared_dominant:
-    continuation: solo
-    arrival_degree: 4
-    release: carry_upper
-    body:
-      - {operation: resolve_suspension, degree: 5, lead: pedal, companions: [upper, inner, lower]}
-      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  ostinato_under_manuals:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: pedal_ostinato, degree: 1, lead: upper, companions: [pedal]}
-      - {operation: pedal_ostinato, degree: 6, lead: upper, companions: [pedal]}
-      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  manual_expansion:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: contrary_expansion, degree: 1, lead: upper, companions: [lower]}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  manual_echo_reply:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: manual_echo, degree: 1, lead: upper, companions: [lower]}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
   ascending_manual_sequence:
     continuation: solo
     arrival_degree: null
@@ -84,43 +41,8 @@ handoffs:
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
       - {operation: manual_sequence_link, degree: 2, lead: upper, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  descending_manual_sequence:
+  brief_answer:
     continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
-      - {operation: manual_sequence_link, degree: 7, lead: upper, companions: []}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  pedal_sweep_reply:
-    continuation: pedal_sweep
-    arrival_degree: 1
-    release: all
-    body:
-      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  tonic_pedal_reply:
-    continuation: tonic_pedal
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
-  pause_then_sweep:
-    continuation: rhetorical_pause
-    arrival_degree: null
-    release: all
-    body: []
-  reiteration_then_sweep:
-    continuation: repeated_note
-    arrival_degree: null
-    release: all
-    body: []
-  trill_then_sweep:
-    continuation: trill
-    arrival_degree: null
-    release: all
-    body: []
-  opposed_calls_then_sweep:
-    continuation: register_opposition
     arrival_degree: null
     release: all
     body: []
@@ -131,20 +53,13 @@ handoffs:
     body:
       - {operation: antiphonal_chords, degree: 1, lead: upper, companions: [lower]}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  sustained_chord_then_sweep:
-    continuation: chordal_proclamation
+  chromatic_descent_then_sweep:
+    continuation: chromatic_descent
     arrival_degree: null
     release: all
     body: []
-  parallel_manuals_then_pedal:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: parallel_flourish, degree: 1, lead: upper, companions: [lower]}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  fragments_then_pedal:
-    continuation: fragmented_gestures
+  close_entries_then_pedal:
+    continuation: abrupt_entry
     arrival_degree: null
     release: all
     body:
@@ -158,19 +73,6 @@ handoffs:
       - {operation: third_led_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
       - {operation: third_led_reply, degree: 6, lead: upper, companions: [inner, lower, pedal]}
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
-  runs_around_dominant:
-    continuation: solo
-    arrival_degree: null
-    release: all
-    body:
-      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
-      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
-  chromatic_descent_then_sweep:
-    continuation: chromatic_descent
-    arrival_degree: null
-    release: all
-    body: []
   declamation_then_pedal:
     continuation: recitative
     arrival_degree: null
@@ -178,13 +80,87 @@ handoffs:
     body:
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  close_entries_then_pedal:
-    continuation: abrupt_entry
+  descending_manual_sequence:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+      - {operation: manual_sequence_link, degree: 7, lead: upper, companions: []}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  fragments_then_pedal:
+    continuation: fragmented_gestures
     arrival_degree: null
     release: all
     body:
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  manual_echo_reply:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_echo, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  manual_expansion:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: contrary_expansion, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  manual_prolongation:
+    continuation: octave_exchange
+    arrival_degree: 5
+    release: all
+    body:
+      - {operation: octave_exchange, degree: 5, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  opposed_calls_then_sweep:
+    continuation: register_opposition
+    arrival_degree: null
+    release: all
+    body: []
+  ostinato_under_manuals:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_ostinato, degree: 1, lead: upper, companions: [pedal]}
+      - {operation: pedal_ostinato, degree: 6, lead: upper, companions: [pedal]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  parallel_manuals_then_pedal:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: parallel_flourish, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  pause_then_sweep:
+    continuation: rhetorical_pause
+    arrival_degree: null
+    release: all
+    body: []
+  pedal_sweep_reply:
+    continuation: pedal_sweep
+    arrival_degree: 1
+    release: all
+    body:
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  pedal_takeover:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
+      - {operation: chordal_reply, degree: null, lead: upper, companions: [inner, lower, pedal]}
+  prepared_dominant:
+    continuation: solo
+    arrival_degree: 4
+    release: carry_upper
+    body:
+      - {operation: resolve_suspension, degree: 5, lead: pedal, companions: [upper, inner, lower]}
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
   prolong_tonic_then_gather:
     continuation: tonic_pedal
     arrival_degree: 1
@@ -193,6 +169,19 @@ handoffs:
       - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
       - {operation: parallel_flourish, degree: 4, lead: upper, companions: [lower]}
       - {operation: compressed_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  reiteration_then_sweep:
+    continuation: repeated_note
+    arrival_degree: null
+    release: all
+    body: []
+  runs_around_dominant:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+      - {operation: manual_sequence_link, degree: 1, lead: upper, companions: []}
   solo_arpeggiation_then_pedal:
     continuation: arpeggiation
     arrival_degree: null
@@ -200,8 +189,19 @@ handoffs:
     body:
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
-  appoggiatura_then_sweep:
-    continuation: dissonant_attack
+  sustained_chord_then_sweep:
+    continuation: chordal_proclamation
+    arrival_degree: null
+    release: all
+    body: []
+  tonic_pedal_reply:
+    continuation: tonic_pedal
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: chordal_reply, degree: 1, lead: upper, companions: [inner, lower, pedal]}
+  trill_then_sweep:
+    continuation: trill
     arrival_degree: null
     release: all
     body: []
