@@ -114,3 +114,7 @@ downbeat the pedal joins both manuals for the dominant reply.
 Select `--variant chordal_proclamation` for a full tonic chord sustained
 through bar 1. The upper manual takes over immediately on the next downbeat
 with the subject head and the seeded sweep.
+
+Select `--variant parallel_flourish` to state the subject and extend it into
+a run in diatonic thirds across the two manuals. Both lines rest before the
+four-part dominant reply brings in the pedal.

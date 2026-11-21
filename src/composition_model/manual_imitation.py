@@ -1,5 +1,6 @@
 """Staggered manual entries and an overlapping handoff before the feet enter."""
 
+from dataclasses import replace
 from fractions import Fraction
 from itertools import pairwise
 
@@ -38,13 +39,31 @@ def _extend(*, cell: GestureCell, span: Fraction, direction: int) -> GestureCell
                        durations=cell.durations + (_UNIT,) * steps)
 
 
+def _pitch_at_third(pitch: int, scale: tuple[int, ...], direction: int) -> int:
+    candidates = (pitch + direction * third for third in _THIRDS)
+    return next(p for p in candidates if p % PIECE_OCTAVE_SEMITONES in scale)
+
+
+def parallel_flourish(
+    *, slot: HarmonicSlot, cell: GestureCell, parts: SectionParts, scoring: Scoring,
+) -> dict[int, Line]:
+    """Keep both hands in one register plan so every attack stays a third apart."""
+    upper, lower = parts.lead, parts.inner[-1]
+    high, low = scoring.assignments[upper], scoring.assignments[lower]
+    compass = replace(low, sounding_low=max(low.sounding_low, high.sounding_low - min(_THIRDS)),
+                      sounding_high=min(low.sounding_high, high.sounding_high - max(_THIRDS)))
+    bass = manual_sequence_link(slot=slot, cell=cell, instrument=compass)
+    scale = natural_scale_pcs(slot.local_key)
+    return {upper: tuple((onset, duration, _pitch_at_third(pitch, scale, 1))
+                         for onset, duration, pitch in bass), lower: bass}
+
+
 def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction, Fraction, int]:
     """A diatonic third on the answer's first attack makes the exchange overlap."""
     onset, duration, pitch = answer[0]
     direction = 1 if above else -1
     scale = natural_scale_pcs(slot.local_key)
-    candidates = (pitch + direction * third for third in _THIRDS)
-    hold = next(p for p in candidates if p % PIECE_OCTAVE_SEMITONES in scale)
+    hold = _pitch_at_third(pitch, scale, direction)
     return onset, min(duration, _UNIT), hold
 
 

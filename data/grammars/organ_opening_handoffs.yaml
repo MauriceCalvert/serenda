@@ -16,6 +16,7 @@ options:
   trill_opening: [trill_then_sweep]
   register_opposition: [opposed_calls_then_sweep]
   antiphonal_chords: [chords_between_manuals]
+  parallel_flourish: [parallel_manuals_then_pedal]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -126,3 +127,10 @@ handoffs:
     arrival_degree: null
     release: all
     body: []
+  parallel_manuals_then_pedal:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: parallel_flourish, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

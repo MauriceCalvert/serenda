@@ -17,6 +17,7 @@ class EntryOperation(str, Enum):
     CONTRARY_EXPANSION = "contrary_expansion"
     MANUAL_ECHO = "manual_echo"
     ANTIPHONAL_CHORDS = "antiphonal_chords"
+    PARALLEL_FLOURISH = "parallel_flourish"
     MANUAL_SEQUENCE = "manual_sequence_link"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"

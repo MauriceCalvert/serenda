@@ -107,7 +107,7 @@ forms:
   # close keep their own realizers. A genre file pins it (`idiom:`); a suite movement or `--idiom` names another.
   # The sequence body (S6q) was deleted 2026-10-09 (toccata_implement.md S4i).
   manual_pedal:
-    legal_idioms: [call, sweep, pedal_entrance, chord_flourish, running_imitation, prepared_suspension, pedal_ostinato, contrary_expansion, echo_dialogue, manual_sequence, pedal_solo, tonic_pedal, rhetorical_pause, repeated_note, trill_opening, register_opposition, antiphonal_chords, chordal_proclamation]
+    legal_idioms: [call, sweep, pedal_entrance, chord_flourish, running_imitation, prepared_suspension, pedal_ostinato, contrary_expansion, echo_dialogue, manual_sequence, pedal_solo, tonic_pedal, rhetorical_pause, repeated_note, trill_opening, register_opposition, antiphonal_chords, chordal_proclamation, parallel_flourish]
   sectional:
     legal_idioms: [chordal, imitation, arioso, fast_arioso]
   # The WTC 846 phase-bank Form (vm_migration.md S5.6). Like device_schedule it admits no idiom

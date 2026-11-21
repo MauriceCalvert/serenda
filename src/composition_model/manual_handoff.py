@@ -9,7 +9,7 @@ from common.domain_chordal import ChordalPlan, Line
 from common.section_parts import SectionParts
 from composition_model.manual_handoff_rules import EntryOperation, OpeningArrival, PartRole
 from composition_model.manual_suspension import BEAT, resolve_upper
-from composition_model.manual_imitation import manual_echo_bar, manual_sequence_link, running_imitation_bar
+from composition_model.manual_imitation import manual_echo_bar, manual_sequence_link, parallel_flourish, running_imitation_bar
 from composition_model.manual_contrary import expand_manuals
 from composition_model.manual_chord_flourish import antiphonal_chords
 from composition_model.manual_ostinato import ostinato_bar
@@ -66,12 +66,17 @@ def _antiphonal(ctx: EntryContext) -> dict[int, Line]:
     return antiphonal_chords(slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
 
 
+def _parallel_flourish(ctx: EntryContext) -> dict[int, Line]:
+    return parallel_flourish(slot=ctx.slot, cell=ctx.cell, parts=ctx.parts, scoring=ctx.scoring)
+
+
 _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.PEDAL_RUN: _pedal_run,
     EntryOperation.PEDAL_OSTINATO: _pedal_ostinato,
     EntryOperation.CONTRARY_EXPANSION: _contrary_expansion,
     EntryOperation.MANUAL_ECHO: _manual_echo,
     EntryOperation.ANTIPHONAL_CHORDS: _antiphonal,
+    EntryOperation.PARALLEL_FLOURISH: _parallel_flourish,
     EntryOperation.MANUAL_SEQUENCE: _manual_sequence,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,

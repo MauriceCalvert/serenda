@@ -359,3 +359,19 @@ def check_proclamation_sustains_the_tonic_until_the_solo_sweep(genre: str) -> No
     sweep = [n for n in result.notes if 1 <= n.onset < 2]
     assert len(sweep) > 4 and sweep[0].onset == 1
     assert {n.voice for n in sweep} == {result.scoring.formation.first_in_order()}
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_parallel_flourish_moves_in_thirds_before_the_pedal(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "parallel_flourish",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    start = result.plan.figurations[1].start_bar - 1
+    notes = [note for note in result.notes if start <= note.onset < start + 1]
+    high = [n for n in notes if n.voice == formation.first_in_order()]
+    low = [n for n in notes if n.voice != formation.first_in_order()]
+    assert len(high) == len(low) > 3 and len({n.voice for n in low}) == 1
+    assert all(a.onset == b.onset and a.duration == b.duration and a.pitch - b.pitch in (3, 4)
+               for a, b in zip(high, low, strict=True))
+    assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1

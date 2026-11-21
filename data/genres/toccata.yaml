@@ -80,5 +80,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: chordal_proclamation
+  parallel_flourish:
+    settings:
+      <<: *organ_defaults
+      idiom: parallel_flourish
 <<: *organ_defaults
 idiom: call
