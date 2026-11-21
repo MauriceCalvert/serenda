@@ -19,6 +19,9 @@ gm_program: 6
 actuators:
   - name: right_hand
     range: [48, 84]
+    # Provisional for the current Italian harpsichord stand-in.
+    turn_min_attack_ms: 36
+    appoggiatura_min_attack_ms: 75
     max_simultaneous: 3
     reach:
       method: span
@@ -26,6 +29,9 @@ actuators:
 
   - name: left_hand
     range: [36, 64]
+    # Provisional for the current Italian harpsichord stand-in.
+    turn_min_attack_ms: 36
+    appoggiatura_min_attack_ms: 75
     max_simultaneous: 3
     reach:
       method: span
