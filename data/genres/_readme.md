@@ -24,6 +24,7 @@ ignores it.
 The nested blocks are closed too (#0397), each by its own reader, and the refusal names the file, the
 block, the key and the legal set:
 
+- `closing_episode_bars:` reserves a home-key closing episode from the nominal end of the final entry to the cadence. The walking episode composes around a stretto follower that is still sounding.
 - `body_bars_range: [lo, hi]` -- the genre's AUTHORED body length, drawn by seed on the imitative Form's length route
   (`formal_planner._genre_length_bounds`), where no mined length exists: the duetto (44, 50). A genre with no entry takes its mined length or its Form's default; a genre that
   also sits in `GENRE_BARS_RANGE` is refused (one home per length).

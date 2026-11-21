@@ -74,6 +74,7 @@ def plannable(*, brief: ResolvedBrief, pair: GeneratedSubjectPair, replan: Repla
         why: str | None = None if plan is None or certify is None else certify(pair=pair, plan=plan)
         if why is not None:
             _logger.warning("weave: draw_offset %d (subject %s) is not certified: %s", offset, pair.source_stem, why)
+        assert why is None or not brief.subject_stem, f"pinned subject {brief.subject_stem} is not certified: {why}"
         if plan is not None and why is None:
             recorded.replay(tracer)
             return pair, plan, offset

@@ -73,10 +73,10 @@ def recover_delayed_imitation(
     start: Fraction = (entry.bar - 1) * bar_length
     end: Fraction = start + entry.entry_bars * bar_length
     lead: list[Note] = _voice_notes(notes, entry.lead_voice, start, end)
-    # The follower is the part the plan SEATED beside the lead (`common.imitative_parts.entry_parts`,
+    # A woven entry records its deployed pair. Other entries use the parts seated by the plan.
     # nvoice_parts.md S10.6 items 122, 164), when it sounds over the entry span.
     follower_voice: int | None = next(
-        (v for v in entry_parts(entry)[1:]
+        (v for v in (entry.sounding_parts or entry_parts(entry))[1:]
          if v is not None and any(n.voice == v and start <= n.onset < end for n in notes)),
         None,
     )

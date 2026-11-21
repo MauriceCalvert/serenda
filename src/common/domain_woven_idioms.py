@@ -25,3 +25,4 @@ class WovenIdioms:
     opening_cell:          tuple[int, ...] = ()
     development_keys:      int = 0
     avoid_subjects:        tuple[str, ...] = ()
+    closing_episode_bars:  int = 0

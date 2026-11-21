@@ -62,6 +62,7 @@ from fractions import Fraction
 
 from common.domain import HarmonicGrid
 from theory.grid_harmony import slot_at
+from theory.harmony_scale import parse_key
 
 from weave.weave_complex import WeaveComplex
 
@@ -84,7 +85,11 @@ def station_at_key(*, cx: WeaveComplex, key: str) -> WeaveComplex:
     own ``EntrySpec.local_key`` (see the module docstring). The complex is returned UNCHANGED
     when the station is the home key, so a home-key block is byte-identical."""
     assert key, "a station needs a key; the entry names none"
-    return cx if key == cx.key else replace(cx, key=key)
+    if key == cx.key:
+        return cx
+    same_mode: bool = parse_key(key=key)[1] == parse_key(key=cx.key)[1]
+    lines = cx.lines if same_mode else tuple(replace(line, alteration=()) for line in cx.lines)
+    return replace(cx, key=key, lines=lines)
 
 
 def station_complex(

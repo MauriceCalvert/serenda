@@ -36,7 +36,12 @@ def realized_midis(line: WeaveLine, key: str, seat_octave: int, level: int) -> l
     root_pc, scale = _scale(key)
     base: int = seat_octave * 7 + (line.degrees[0] - 1) + level
     return [diatonic_pos_to_midi(pos=base + pl, root_pc=root_pc, scale=scale)
-            for pl in line.pitch_levels]
+            + _stored_raise(line, level, i) for i, pl in enumerate(line.pitch_levels)]
+
+
+def _stored_raise(line: WeaveLine, level: int, index: int) -> int:
+    """A literal entry keeps the library spelling on its original scale degrees."""
+    return line.alteration[index] if level == 0 and line.alteration else 0
 
 
 def realize_line(
@@ -56,10 +61,11 @@ def realize_line(
     for i, local, length in paced_notes(line=line, pace=pace, drop_head=drop_head, drop_tail=drop_tail):
         pos: int = base + line.pitch_levels[i]
         midi: int = diatonic_pos_to_midi(pos=pos, root_pc=root_pc, scale=scale)
+        delta: int = (ficta or {}).get(i, _stored_raise(line, level, i))
         out.append(Placed(
-            pitch=midi + (ficta or {}).get(i, 0), onset=onset + local,
+            pitch=midi + delta, onset=onset + local,
             duration=length, voice=voice, degree=(pos % 7) + 1,
-            role=role, prov=f"{prov}.n{i}", local_key=key, ficta=(ficta or {}).get(i, 0)))
+            role=role, prov=f"{prov}.n{i}", local_key=key, ficta=delta))
     return out
 
 

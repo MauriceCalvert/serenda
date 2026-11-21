@@ -50,7 +50,9 @@ def resolve_restatement_variation(merged: dict) -> str:
 
 def resolve_woven_idioms(merged: dict) -> WovenIdioms:
     """The brief's woven idioms (`common.domain_woven_idioms`), each read flat from *merged*."""
-    return WovenIdioms(episode_idiom=resolve_episode_idiom(merged),
+    closing_bars: object = merged.get("closing_episode_bars", 0)
+    assert type(closing_bars) is int and closing_bars >= 0, "closing_episode_bars must be a nonnegative integer"
+    return WovenIdioms(closing_episode_bars=closing_bars, episode_idiom=resolve_episode_idiom(merged),
                        restatement_variation=resolve_restatement_variation(merged),
                        opening_cell=resolve_opening_cell(merged),
                        development_keys=resolve_development_keys(merged),

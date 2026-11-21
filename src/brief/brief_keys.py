@@ -34,7 +34,7 @@ _READ_BY_RESOLVER: frozenset[str] = frozenset({
     "cell_source", "cell_kind", "schedule_r", "schedule_lambda", "schedule_mold", "base_subdivision",
     "surface", "title", "engrave_metre", "engrave_solo", "canon", "ground", "invertible",
     "draw_chord_quality", "episode_sequences", "episode_idiom", "restatement_variation", "opening_cell",
-    "development_keys", "avoid_subjects",
+    "development_keys", "avoid_subjects", "closing_episode_bars",
     "contract", "subject_length_source", "plan_models", "device_grammar", "cadence_vocabulary",
     "texture", "line_engine", "walk_grammar", "body_bars_range",
 })

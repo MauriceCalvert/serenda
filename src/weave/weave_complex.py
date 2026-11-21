@@ -214,7 +214,9 @@ def pair_material(pair: GeneratedSubjectPair) -> tuple:
     its home key and its metre -- as one hashable value. ``from_pair`` builds the complex from exactly
     this, so two pairs with equal material weave identically against the same scoring and plan (A005):
     the driver's substitution loop reads it to never re-weave a subject that already refused."""
-    lines: tuple = tuple((tuple(deg), tuple(dur), tuple(pl)) for deg, dur, pl in triple_lines(pair))
+    alterations = (pair.subject_alteration, pair.cs1_alteration, pair.cs2_alteration)
+    lines: tuple = tuple((tuple(deg), tuple(dur), tuple(pl), tuple(alt or ()))
+                         for (deg, dur, pl), alt in zip(triple_lines(pair), alterations, strict=False))
     return lines, pair.home_key, pair.metre
 
 
@@ -228,6 +230,6 @@ def from_pair(
     weave material (``pair_material``) and its parts, and nothing else."""
     lines, key, metre = pair_material(pair)
     return WeaveComplex(
-        lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i]) for i, (deg, dur, pl) in enumerate(lines)),
+        lines=tuple(WeaveLine(deg, dur, pl, _NAMES[i], alteration=alt) for i, (deg, dur, pl, alt) in enumerate(lines)),
         key=key, metre=metre, compass=compass, bands=bands, centres=centres, parts=parts, veto=veto,
         pace=dict(pace or {}), home_apex=dict(home_apex or {}), home_windows=dict(home_windows or {}))

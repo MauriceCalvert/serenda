@@ -102,6 +102,7 @@ def plan_entries(
     answer_voices: frozenset[int] = frozenset(),
     answer_runs: tuple[tuple[Fraction, int], ...] = (),
     woven: bool = False,
+    recap_bar: int | None = None,
 ) -> tuple[list[EntrySpec], ExhibitionLedger]:
     """Entries for exposition, development and peroration, and the ledger with every combination
     this plan placed MARKED.
@@ -146,12 +147,13 @@ def plan_entries(
     # law over the development's caused bars and the recap, fixed before any lead.
     stated: tuple[str, ...] = event_treatments(
         development=development, ledger=ledger, cadences=cadences, key_journey=key_journey,
-        entry_bars=entry_bars) if woven and lead_strategy in ROTATION_LEAD_STRATEGIES else ()
+        entry_bars=entry_bars, recap_bar=recap_bar) if woven and lead_strategy in ROTATION_LEAD_STRATEGIES else ()
     woven_strettos: dict[int, int] = {
         i: scoring.formation.foundation() for i, treatment in enumerate(stated) if treatment == "stretto"}
     rotating_exposition = exposition_slots(entry_voice_order=entry_voice_order, entry_bars=entry_bars)
     rotating_events: list[int] = [c.bar for c in development.causes] + [
-        _recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)]
+        recap_bar if recap_bar is not None else _recap_bar(
+            cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)]
     lead_schedule: LeadSchedule = lines_lead_schedule(
         exposition=rotating_exposition, events=rotating_events, formation=scoring.formation, rng=lead_rng,
         fixed=woven_strettos, body_end=total_bars + 1,
@@ -197,6 +199,7 @@ def plan_entries(
         ledger=ledger,
         schedule=schedule,
         woven=woven,
+        recap_bar=recap_bar,
     )
     ledger = _append_peroration_entry(
         entries=entries,
@@ -214,6 +217,7 @@ def plan_entries(
         ledger=ledger,
         schedule=schedule,
         woven=woven,
+        recap_bar=recap_bar,
     )
     assert not stated or tuple(e.treatment for e in entries[len(entry_voice_order):]) == stated, (
         f"the treatments stated before the leads {stated} disagree with those planned "

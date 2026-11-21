@@ -310,13 +310,15 @@ class ImitativeModel(CompositionModel):
             f"{entry_bars} bar(s): the journey reservation (journey_bounds) was computed from the "
             f"frame and the entry grid from the pair, so the two would disagree. Fix the library "
             f"row's durations or the frame it is filed under")
+        recap_bar: int = _recap_bar(
+            cadences=cadences, key_journey=key_journey, entry_bars=entry_bars,
+            closing_episode_bars=brief.woven_idioms.closing_episode_bars)
         development: DevelopmentPlan = plan_development(
             brief=brief,
             entry_bars=entry_bars,
             key_journey=key_journey,
             dev_start=1 + brief.thematic_voices * entry_bars,
-            recap_bar=_recap_bar(
-                cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
+            recap_bar=recap_bar,
             ledger=ledger,
             # The pile in TIME (operator ruling 2026-09-28): the same fold the reservation sized
             # the far point's area by, so the draw demands exactly what the journey reserved.
@@ -346,6 +348,7 @@ class ImitativeModel(CompositionModel):
             answer_voices=answer_voices(brief.exordium),
             answer_runs=answer_step_runs(pair),
             woven=is_woven(brief=brief, pair=pair),
+            recap_bar=recap_bar,
         )
         # Where the genre names a restatement slice (the capriccio's fugue; "" keeps the plan byte-identical): middle
         # entries PAIRED in their key (toccata_implement.md S4c item 7, `planner.entry_pairs`), then each middle
@@ -382,8 +385,7 @@ class ImitativeModel(CompositionModel):
                 scoring=scoring,
                 scope=brief.scope,
                 development=development,
-                recap_bar=_recap_bar(
-                    cadences=cadences, key_journey=key_journey, entry_bars=entry_bars),
+                recap_bar=recap_bar,
                 ledger=ledger,
                 schedule=schedule,
             ),

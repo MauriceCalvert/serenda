@@ -16,10 +16,6 @@ import math
 from dataclasses import replace
 from fractions import Fraction
 
-from common.constants import (
-    DOMINANT_PREP_BARS_FINAL,
-    DOMINANT_PREP_BARS_INTERMEDIATE,
-)
 from common.domain import (
     CadenceSpec,
     Combination,
@@ -44,6 +40,7 @@ from planner.entry_planner_seam import _adjacent_context_notes
 from planner.entry_planner_answer import exposition_key
 from planner.key_planner import key_at_bar
 from planner.peroration_seat import peroration_seat
+from planner.peroration_timing import _recap_bar
 from planner.pile_waves import within_claim
 from theory.metre import beat_length
 
@@ -133,30 +130,6 @@ def exposition_slots(*, entry_voice_order: list[int], entry_bars: int) -> list[t
     return [(1 + i * entry_bars, voice) for i, voice in enumerate(entry_voice_order)]
 
 
-def _recap_bar(
-    cadences: list[CadenceSpec],
-    key_journey: list[tuple[int, str]],
-    entry_bars: int,
-) -> int:
-    """The bar the climactic peroration lands on -- the RECAP.
-
-    It is the tonic RETURN (the last home-key arrival), so the final statement
-    sounds fully in the home key and never straddles the last tour key into the
-    close (the #0167 straddle: a Dm stretto over a C grid clangs). But it is never
-    earlier than the standard pre-cadential slot (a home key that returns early
-    still earns its full dominant preparation) nor later than the slot that still
-    reserves one prep bar before the cadence (#0035). Both the development span's
-    upper bound and the peroration placement read this ONE bar, so the journey's
-    tonic return and the climax can never disagree."""
-    final_cadence: CadenceSpec = max(cadences, key=lambda c: c.bar)
-    final_start: int = final_cadence.bar - final_cadence.bars + 1
-    home_key: str = key_journey[0][1]
-    tonic_return: int = max((b for b, k in key_journey if k == home_key), default=1)
-    standard_slot: int = final_start - entry_bars - DOMINANT_PREP_BARS_FINAL
-    latest_slot: int = final_start - entry_bars - DOMINANT_PREP_BARS_INTERMEDIATE
-    return min(max(tonic_return, standard_slot), latest_slot)
-
-
 def _subject_span(pair: GeneratedSubjectPair) -> Fraction:
     """One subject statement's sounding length in whole-note units. The numerator of both
     `_entry_bars` and `_entry_overhang`, so the two can never disagree about it (A007)."""
@@ -242,6 +215,7 @@ def _append_development_entries(
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
     woven: bool = False,
+    recap_bar: int | None = None,
 ) -> tuple[int, ExhibitionLedger]:
     """Development: one entry per CAUSE, in bar order.
 
@@ -267,7 +241,8 @@ def _append_development_entries(
     immovable: frozenset[int] = frozenset(
         {e.bar for e in entries}
         | set(cadence_bars)
-        | {_recap_bar(cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)}
+        | {recap_bar if recap_bar is not None else _recap_bar(
+            cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)}
     )
     # bar -> the time an entry there is entered late, because the entry before it overhangs into
     # its bar and its follower is still sounding. Filled as each entry is built, read one step
@@ -368,6 +343,7 @@ def _append_peroration_entry(
     ledger: ExhibitionLedger,
     schedule: DeviceSchedule | None = None,
     woven: bool = False,
+    recap_bar: int | None = None,
 ) -> ExhibitionLedger:
     """Peroration: the RECAP entry, ending DOMINANT_PREP_BARS_FINAL bars before the final cadence
     begins, leaving the episode the harmonic grid turns into the dominant preparation of the close
@@ -380,7 +356,7 @@ def _append_peroration_entry(
     preparation -- so the two old placement fallbacks (an alternative one-bar-prep slot, and
     placing no peroration at all) are an ASSERTION now: a plan reaching either would leave the
     exhibition owing an unplaced stretto, which `device_attest` then refuses (L021)."""
-    pero_bar: int = _recap_bar(
+    pero_bar: int = recap_bar if recap_bar is not None else _recap_bar(
         cadences=cadences, key_journey=key_journey, entry_bars=entry_bars)
     taken: set[int] = set()
     for e in entries:

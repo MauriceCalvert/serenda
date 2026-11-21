@@ -1,0 +1,13 @@
+genre: fugue4
+title: Fugue
+home_key: Am
+seed: 1504
+consort: organ4_woven
+subject_stem: prize_Am_1497_342
+key_journey: [i, v, III, iv, i]
+body_bars_range: [46, 52]
+closing_episode_bars: 8
+episode_sequences: wtc4
+episode_idiom: wtc4
+restatement_variation: toccata_fugues
+ornamentation: plain

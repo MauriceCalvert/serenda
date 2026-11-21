@@ -30,6 +30,7 @@ class WeaveLine:
     # silence. ``None`` -- the default, and every line built before this field -- means legato,
     # so the geometry, the transports and the placer are all byte-unchanged without it.
     sounding: tuple[Fraction, ...] | None = None
+    alteration: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         n: int = len(self.degrees)
@@ -43,6 +44,7 @@ class WeaveLine:
             assert (self.degrees[i] - self.degrees[0]) % 7 == self.pitch_levels[i] % 7, (  # lawcheck: L028 degree-difference vs pitch-level, both diatonic-step units mod 7 (the line's defining identity)
                 f"{self.name}: degree/pitch-level disagree at {i} "
                 f"(degree {self.degrees[i]}, pitch_level {self.pitch_levels[i]})")
+        assert len(self.alteration) in (0, n), f"{self.name}: expected one alteration per note"
         assert self.sounding is None or (
             len(self.sounding) == n
             and all(0 < s <= d for s, d in zip(self.sounding, self.durations))), (

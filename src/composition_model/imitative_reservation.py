@@ -61,7 +61,8 @@ def imitative_journey_bounds(
     far: int | None = far_point_index(keys=merged_keys(keys=brief.subject_key_path))
     return JourneyBounds(
         min_area_bars=min_area,
-        last_area_min_bars=2 * entry_bars + MIN_EPISODE_BARS + DOMINANT_PREP_BARS_FINAL,
+        last_area_min_bars=2 * entry_bars + MIN_EPISODE_BARS + max(
+            DOMINANT_PREP_BARS_FINAL, brief.woven_idioms.closing_episode_bars),
         # The exposition, then one whole area: the first arrival sits a full `min_area` past the
         # exposition, written as that term so the two cannot drift (the bug this line carried
         # until 2026-09-19 was exactly a restatement that had).
