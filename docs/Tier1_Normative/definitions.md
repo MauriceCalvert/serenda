@@ -566,6 +566,7 @@ retired (below).
 | `abrupt_contrapuntal_entry` | Two closely staggered organ manual entries start from the subject's first interval | [live] |
 | `harmonic_crescendo` | The organ toccata moves from a held tonic to successive harmonic changes and a full dominant reply | [live] |
 | `arpeggiated_opening` | Subject-shaped broken chords expand across the organ manual register before the pedal enters | [live] |
+| `dissonant_attack` | The organ toccata opens with an accented fourth that resolves to the tonic third before the manual sweep | [live] |
 | `sequence` | The sectional Form's body as ONE model carried by sequence (toccata.md S6q.2) | [live] |
 | `imitation` | The sectional Form's body as the suite's next movement, an imitative slow section; its own body the tonic before the approach (toccata/toccata_implement.md S4e) | [live] |
 

@@ -116,5 +116,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: arpeggiated_opening
+  dissonant_attack:
+    settings:
+      <<: *organ_defaults
+      idiom: dissonant_attack
 <<: *organ_defaults
 idiom: call

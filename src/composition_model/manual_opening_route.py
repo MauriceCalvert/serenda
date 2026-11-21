@@ -18,6 +18,7 @@ from composition_model.manual_imitation import abrupt_entry_bar, draw_imitation_
 from composition_model.manual_pedal_opening import call_bar
 from composition_model.manual_pedal_point import arpeggiation_bar
 from composition_model.manual_recitative import recitative_bar
+from composition_model.manual_suspension import dissonant_attack
 from composition_model.manual_sweep import reiterate_head, sweep_opening
 from composition_model.manual_pedal_theme import head_line
 from rng import RngSource
@@ -25,7 +26,8 @@ from theory.grid_harmony import slot_at
 from tracer import Tracer
 
 
-_CHORD_LAUNCHES = frozenset({Continuation.RHETORICAL_PAUSE, Continuation.CHORDAL_PROCLAMATION})
+_CHORD_LAUNCHES = frozenset({Continuation.RHETORICAL_PAUSE, Continuation.CHORDAL_PROCLAMATION,
+                             Continuation.DISSONANT_ATTACK})
 _SWEEP_PICKUP_BARS = {
     **dict.fromkeys(_CHORD_LAUNCHES, 1),
     Continuation.TRILL: 1,
@@ -38,34 +40,28 @@ _TRILL = GestureCell(
 )
 
 
+_OPENING_WITNESSES = {
+    Continuation.PEDAL_SWEEP: "pedal solo opening",
+    Continuation.FRAGMENTED_GESTURES: "staggered fragments across the manuals",
+    Continuation.TONIC_PEDAL: "tonic pedal with manual arpeggiation",
+    Continuation.RHETORICAL_PAUSE: "opening chord and rhetorical silence",
+    Continuation.CHORDAL_PROCLAMATION: "sustained tonic proclamation into manual sweep",
+    Continuation.REPEATED_NOTE: "repeated-note launch into manual sweep",
+    Continuation.TRILL: "opening trill into manual sweep",
+    Continuation.REGISTER_OPPOSITION: "high and low manual calls into sweep",
+    Continuation.CHROMATIC_DESCENT: "chromatic descent into manual sweep",
+    Continuation.RECITATIVE: "recitative declamation and chordal punctuation",
+    Continuation.ABRUPT_ENTRY: "close-staggered contrapuntal opening",
+    Continuation.ARPEGGIATION: "unaccompanied manual arpeggiation",
+    Continuation.DISSONANT_ATTACK: "resolving appoggiatura into manual sweep",
+}
+
+
 def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: OpeningArrival) -> str:
     if phase != 0:
         return name
-    if handoff.continuation is Continuation.PEDAL_SWEEP:
-        return "pedal solo opening"
-    if handoff.continuation is Continuation.FRAGMENTED_GESTURES:
-        return "staggered fragments across the manuals"
-    if handoff.continuation is Continuation.TONIC_PEDAL:
-        return "tonic pedal with manual arpeggiation"
-    if handoff.continuation is Continuation.RHETORICAL_PAUSE:
-        return "opening chord and rhetorical silence"
-    if handoff.continuation is Continuation.CHORDAL_PROCLAMATION:
-        return "sustained tonic proclamation into manual sweep"
-    if handoff.continuation is Continuation.REPEATED_NOTE:
-        return "repeated-note launch into manual sweep"
-    if handoff.continuation is Continuation.TRILL:
-        return "opening trill into manual sweep"
-    if handoff.continuation is Continuation.REGISTER_OPPOSITION:
-        return "high and low manual calls into sweep"
-    if handoff.continuation is Continuation.CHROMATIC_DESCENT:
-        return "chromatic descent into manual sweep"
-    if handoff.continuation is Continuation.RECITATIVE:
-        return "recitative declamation and chordal punctuation"
-    if handoff.continuation is Continuation.ABRUPT_ENTRY:
-        return "close-staggered contrapuntal opening"
-    if handoff.continuation is Continuation.ARPEGGIATION:
-        return "unaccompanied manual arpeggiation"
-    return "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
+    default = "continuous manual sweep" if idiom == MANUAL_SWEEP_IDIOM else name
+    return _OPENING_WITNESSES.get(handoff.continuation, default)
 
 
 def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, handoff: OpeningArrival, rng: RngSource,
@@ -132,6 +128,8 @@ def opening_bar(
     if continuation in (Continuation.TONIC_PEDAL, Continuation.ARPEGGIATION):
         return arpeggiation_bar(slot=slot, index=index, parts=parts, cell=cell, target=target,
                                 pedal=continuation is Continuation.TONIC_PEDAL)
+    if continuation is Continuation.DISSONANT_ATTACK and index == 0:
+        return dissonant_attack(slot=slot, parts=parts)
     if continuation in _CHORD_LAUNCHES and index == 0:
         return rhetorical_chord(slot=slot, parts=parts, layout=flourishes)
     if flourishes and (flourishes[index] or imitation_delay is None):

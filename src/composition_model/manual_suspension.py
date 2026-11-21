@@ -51,6 +51,14 @@ def resolve_upper(*, slot: HarmonicSlot, parts: SectionParts) -> dict[int, Line]
     }
 
 
+def dissonant_attack(*, slot: HarmonicSlot, parts: SectionParts) -> dict[int, Line]:
+    """Strike the fourth and resolve down to the third over the held chord."""
+    voices = resolve_upper(slot=slot, parts=parts)
+    appoggiatura = suspension_at(slot=slot, part=parts.lead)
+    voices[parts.lead] = ((slot.start, BEAT, appoggiatura.held),) + voices[parts.lead]
+    return voices
+
+
 def join_carried_spans(spans: list[FigurationSpec]) -> list[FigurationSpec]:
     """A tied note and its resolution share one score owner."""
     opening, entry, *rest = spans

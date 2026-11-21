@@ -25,6 +25,7 @@ options:
   abrupt_contrapuntal_entry: [close_entries_then_pedal]
   harmonic_crescendo: [prolong_tonic_then_gather]
   arpeggiated_opening: [solo_arpeggiation_then_pedal]
+  dissonant_attack: [appoggiatura_then_sweep]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -199,3 +200,8 @@ handoffs:
     body:
       - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  appoggiatura_then_sweep:
+    continuation: dissonant_attack
+    arrival_degree: null
+    release: all
+    body: []

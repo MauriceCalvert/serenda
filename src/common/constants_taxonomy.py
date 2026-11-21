@@ -62,6 +62,7 @@ VALID_IDIOMS: frozenset[str] = frozenset({
     "abrupt_contrapuntal_entry",
     "harmonic_crescendo",
     "arpeggiated_opening",
+    "dissonant_attack",
     CHORD_FLOURISH_IDIOM,
     PEDAL_ENTRANCE_IDIOM,  # a solo pedal answer before the manuals return
     "call",               # the organ call and echo

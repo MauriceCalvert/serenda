@@ -37,6 +37,7 @@ class Continuation(str, Enum):
     PEDAL_SWEEP = "pedal_sweep"
     TONIC_PEDAL = "tonic_pedal"
     ARPEGGIATION = "arpeggiation"
+    DISSONANT_ATTACK = "dissonant_attack"
     RHETORICAL_PAUSE = "rhetorical_pause"
     CHORDAL_PROCLAMATION = "chordal_proclamation"
     REPEATED_NOTE = "repeated_note"
@@ -71,9 +72,8 @@ def describe_handoff(arrival: OpeningArrival) -> str:
         f"{event.operation.value} on degree {event.degree or 'drawn'}, lead {event.lead.value}, "
         f"companions {', '.join(role.value for role in event.companions) or 'none'}"
         for event in arrival.body)
-    release = "except upper" if arrival.carry_upper else "all"
     return (f"{arrival.name}, continuation {arrival.continuation.value}, "
-            f"arrival degree {arrival.arrival_degree or 'drawn'}, release {release}; {events or 'ordinary body'}")
+            f"arrival degree {arrival.arrival_degree or 'drawn'}, release {'except upper' if arrival.carry_upper else 'all'}; {events or 'ordinary body'}")
 
 def _degree(value: object, source: str) -> int | None:
     assert value is None or (type(value) is int and 1 <= value <= DIATONIC_DEGREE_COUNT), (

@@ -159,3 +159,7 @@ flourish and chordal reply. The build comes from harmony and texture.
 Select `--variant arpeggiated_opening` for subject-shaped broken chords on the
 manual alone. The arpeggios follow the planned harmony and widen through two
 octaves before the pedal answers alone at the handoff.
+
+Select `--variant dissonant_attack` to strike an accented fourth over the
+opening tonic bass. The upper note resolves to the chord third while the
+lower parts hold. The subject begins the sweep in bar 2.
