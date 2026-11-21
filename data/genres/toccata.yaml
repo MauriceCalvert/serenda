@@ -84,5 +84,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: parallel_flourish
+  fragmented_gestures:
+    settings:
+      <<: *organ_defaults
+      idiom: fragmented_gestures
 <<: *organ_defaults
 idiom: call

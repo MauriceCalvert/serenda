@@ -39,6 +39,7 @@ class Continuation(str, Enum):
     CHORDAL_PROCLAMATION = "chordal_proclamation"
     REPEATED_NOTE = "repeated_note"
     TRILL = "trill"
+    FRAGMENTED_GESTURES = "fragmented_gestures"
     REGISTER_OPPOSITION = "register_opposition"
     OCTAVE_EXCHANGE = "octave_exchange"
 

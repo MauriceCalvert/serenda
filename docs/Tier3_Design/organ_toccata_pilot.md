@@ -118,3 +118,8 @@ with the subject head and the seeded sweep.
 Select `--variant parallel_flourish` to state the subject and extend it into
 a run in diatonic thirds across the two manuals. Both lines rest before the
 four-part dominant reply brings in the pedal.
+
+Select `--variant fragmented_gestures` for spaced calls and short answers
+on alternating manuals. Each new bar seats the head on its harmonic root
+and the seed sets how many attacks can answer. The pedal takes the head
+alone at the handoff, then the manuals rejoin on a dominant chord.

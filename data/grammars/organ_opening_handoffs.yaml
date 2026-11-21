@@ -17,6 +17,7 @@ options:
   register_opposition: [opposed_calls_then_sweep]
   antiphonal_chords: [chords_between_manuals]
   parallel_flourish: [parallel_manuals_then_pedal]
+  fragmented_gestures: [fragments_then_pedal]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -133,4 +134,11 @@ handoffs:
     release: all
     body:
       - {operation: parallel_flourish, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}
+  fragments_then_pedal:
+    continuation: fragmented_gestures
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: pedal_fragment_run, degree: 1, lead: pedal, companions: []}
       - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

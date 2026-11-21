@@ -10,6 +10,7 @@ from common.section_parts import SectionParts
 from composition_model.manual_chord_flourish import (
     OpeningLayout, chord_flourish_bar, draw_chord_flourish, draw_opening_chord, rhetorical_chord,
 )
+from composition_model.manual_fragments import FRAGMENT_ATTACKS, fragment_bar
 from composition_model.manual_handoff import MANUAL_HANDOFF_DELAY
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival
 from composition_model.manual_imitation import draw_imitation_delay, register_call, running_imitation_bar
@@ -39,6 +40,8 @@ def opening_witness(*, name: str, phase: int, idiom: str | None, handoff: Openin
         return name
     if handoff.continuation is Continuation.PEDAL_SWEEP:
         return "pedal solo opening"
+    if handoff.continuation is Continuation.FRAGMENTED_GESTURES:
+        return "staggered fragments across the manuals"
     if handoff.continuation is Continuation.TONIC_PEDAL:
         return "tonic pedal with manual arpeggiation"
     if handoff.continuation is Continuation.RHETORICAL_PAUSE:
@@ -70,6 +73,10 @@ def draw_opening_layout(*, cell: GestureCell, idiom: str | None, bars: int, hand
         tracer.trace_decision(f"L2s Running imitation: answer delay {delay} whole notes")
     directions = cycle((1, -1))
     reaches = (3, 4) if handoff.continuation is Continuation.PEDAL_SWEEP else (6, 7, 8)
+    if handoff.continuation is Continuation.FRAGMENTED_GESTURES:
+        fragments = tuple(next(directions) * rng.choice(FRAGMENT_ATTACKS) for _ in range(bars))
+        tracer.trace_decision(f"L2s Organ fragment answers: signed attack caps {fragments}")
+        return flourishes, delay, fragments
     targets = tuple(next(directions) * rng.choice(reaches) for _ in range(bars - 1)) + (0,)
     tracer.trace_decision(f"L2s Organ opening register targets: {targets}")
     return flourishes, delay, targets
@@ -101,6 +108,8 @@ def opening_bar(
         return {parts.lead: head_line(
             cell=_TRILL, key=slot.local_key, degree=degree, onset=slot.start,
             octaves=(4, 3, 5), instrument=scoring.assignments[parts.lead], fragment=False)}
+    if continuation is Continuation.FRAGMENTED_GESTURES:
+        return fragment_bar(slot=slot, cell=cell, target=target, parts=parts, scoring=scoring)
     if continuation is Continuation.TONIC_PEDAL:
         return tonic_pedal_bar(slot=slot, index=index, parts=parts, cell=cell, target=target)
     if continuation in _CHORD_LAUNCHES and index == 0:

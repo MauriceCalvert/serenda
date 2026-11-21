@@ -375,3 +375,25 @@ def check_parallel_flourish_moves_in_thirds_before_the_pedal(genre: str) -> None
     assert all(a.onset == b.onset and a.duration == b.duration and a.pitch - b.pitch in (3, 4)
                for a, b in zip(high, low, strict=True))
     assert min(n.onset for n in result.notes if n.voice == formation.foundation()) == start + 1
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_fragmented_gestures_exchange_clipped_subject_answers(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "fragmented_gestures",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    seam = result.plan.figurations[1].start_bar - 1
+    upper = formation.first_in_order()
+    lengths = set()
+    for bar in range(seam):
+        midpoint = bar + Fraction(1, 2)
+        call = [n for n in result.notes if bar <= n.onset < midpoint]
+        answer = [n for n in result.notes if midpoint <= n.onset < bar + 1]
+        assert (call[0].voice == upper) == (bar % 2 == 0)
+        assert call[0].voice != answer[0].voice and answer[0].onset == midpoint
+        assert len(call) >= len(answer) >= 2
+        assert all(a.duration == b.duration for a, b in zip(call, answer))
+        lengths.add(len(answer))
+    assert len(lengths) > 1
+    assert {n.voice for n in result.notes if seam <= n.onset < seam + 1} == {formation.foundation()}
