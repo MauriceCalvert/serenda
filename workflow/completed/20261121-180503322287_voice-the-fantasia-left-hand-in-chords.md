@@ -1,0 +1,3 @@
+## 2026-11-21 (18:05) — Voice the fantasia left hand in chords
+
+The operator asked for a stronger chordal left hand. Dyads and triads now articulate the harmony across all 36 bars, with single-note continuations under faster right-hand gestures. The 52 chords share onsets and durations, fit in an octave, and preserve both the right-hand line and the original bass pitches and durations. The checker returned zero errors and 30 warnings. Blind review passed, with the repeated right-hand flourishes in bars 25–32 and the B-flat over A in bar 15 as flaws. The approved tempo map is unchanged. The English harpsichord render lasts 1:54.

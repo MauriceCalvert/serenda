@@ -63,44 +63,44 @@ upper = \absolute {
 lower = \absolute {
   \key d \minor
   \time 4/4
-  d2. a,4 |
-  a,2 e4 a, |
-  bes,2 f4 bes, |
-  g,2 a, |
-  f,4 a, d f |
-  g,2 bes,4 d |
-  cis4 e g a, |
-  a,1 |
+  <d f a>2. a,4 |
+  <a, cis e>2 e4 a, |
+  <bes, d f>2 f4 bes, |
+  <g, bes, d>2 <a, cis e> |
+  <f, a, d>4 a, d f |
+  <g, bes, d>2 <bes, d g>4 d |
+  <cis e g>4 e g <a, cis e> |
+  <a, cis e>1 |
 
-  d2 f4 a, |
-  c2 a,4 f |
-  bes,2 d4 f |
-  a,2 e4 a, |
-  g,2 d4 bes, |
-  fis,4 c ees a, |
-  gis,2. dis4 |
-  cis2 gis,4 e |
+  <d f a>2 f4 <a, d f> |
+  <c d f>2 <a, d f>4 f |
+  <bes, d f>2 <d f>4 f |
+  <a, cis e>2 <e g>4 a, |
+  <g, bes, d>2 <d g>4 bes, |
+  <fis, a, c>4 <c ees fis> <ees fis a> a, |
+  <gis, bis, fis>2. <dis fis>4 |
+  <cis e gis>2 <gis, cis>4 e |
 
-  cis4 gis, cis e |
-  fis,4 cis a, fis, |
-  gis,2 dis4 gis, |
-  cis4 e gis e |
-  cis2 gis,4 cis |
-  a,4 e cis a, |
-  e2 d4 e |
-  a,2 cis4 e |
+  <cis e gis>4 gis, cis e |
+  <fis, a, cis>4 cis a, fis, |
+  <gis, bis, fis>2 dis4 gis, |
+  <cis e gis>4 e gis e |
+  <cis e gis>2 gis,4 cis |
+  <a, cis e>4 e cis a, |
+  <e gis b>2 <d gis>4 e |
+  <a, cis e>2 cis4 e |
 
-  e4 gis a, cis |
-  bes,4 f d bes, |
-  g,2 d4 g, |
-  a,4 e g a, |
-  d4 a, f, a, |
-  bes,4 f d f |
-  g,4 bes, d g |
-  a,2 e4 g |
-  f4 d a, d |
-  g,2 a,4 e |
-  a,2. a,4 |
+  <e gis b>4 gis <a, cis e> cis |
+  <bes, d f>4 f d bes, |
+  <g, bes, d>2 d4 g, |
+  <a, cis e>4 e g a, |
+  <d f a>4 a, f, a, |
+  <bes, d f>4 f d f |
+  <g, bes, d>4 bes, d g |
+  <a, cis e>2 e4 g |
+  <f a d'>4 d a, d |
+  <g, bes, d>2 <a, cis e>4 e |
+  <a, cis e>2. <a, cis g>4 |
   <d f a>1\fermata
 }
 
