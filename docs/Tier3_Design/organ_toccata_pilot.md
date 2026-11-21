@@ -105,3 +105,8 @@ ornamentation setting.
 Select `--variant register_opposition` for the subject head high on the upper
 manual in bar 1 and low on the second manual in bar 2. The upper manual returns
 to its middle register in bar 3 to develop the head into a continuous sweep.
+
+Select `--variant antiphonal_chords` to trade chordal attacks between the
+manuals: upper triad, lower triad, and upper dyad. The direction of the
+subject's first interval determines the articulation lengths. On the next
+downbeat the pedal joins both manuals for the dominant reply.

@@ -15,7 +15,7 @@ from common.domain import CadenceSpec, FigurationSpec, GeneratedSubjectPair, Ges
 from common.domain_chordal import ChordalPlan, ChordalStrike, Line
 from common.section_parts import SectionParts, section_parts
 from composition_model.manual_pedal_theme import chordal_contour, contour_run, head_line, subject_head
-from composition_model.manual_chord_flourish import OpeningLayout
+from composition_model.manual_chord_flourish import OpeningLayout, split_manual_grips
 from composition_model.manual_handoff import handoff_bar, validate_opening_release
 from composition_model.manual_handoff_rules import Continuation, OpeningArrival, describe_handoff, draw_handoff
 from composition_model.manual_opening_route import draw_opening_layout, opening_bar, opening_sweep, opening_witness
@@ -103,7 +103,8 @@ def _phase(*, spec: FigurationSpec, grid: HarmonicGrid, parts: SectionParts, nam
             lines[part].extend(line)
     suspensions = (suspension_at(slot=slot_at(grid=grid, onset=Fraction(spec.start_bar - 1)), part=parts.lead),) if (
         phase == 1 and handoff.carry_upper) else ()
-    planned = ChordalPlan(witness=name, strikes=tuple(strikes), lines={p: tuple(sorted(line)) for p, line in lines.items()},
+    planned_lines, struck = split_manual_grips(voices=lines, lead=parts.lead)
+    planned = ChordalPlan(witness=name, strikes=tuple(strikes), lines=planned_lines, struck=struck,
                        suspensions=suspensions, cost=0, tried=0, fallbacks=())
     if phase == 0:
         validate_opening_release(opening=planned, boundary=Fraction(spec.start_bar + spec.bars - 1),

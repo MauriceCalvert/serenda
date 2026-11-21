@@ -1,8 +1,11 @@
 """Seeded manual chord placements and subject-derived flourishes."""
 
+from collections.abc import Iterable, Mapping
 from fractions import Fraction
+from itertools import groupby
+from operator import itemgetter
 
-from common.domain import HarmonicSlot
+from common.domain import GestureCell, HarmonicSlot
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import chord_stack
@@ -26,6 +29,33 @@ def draw_rhetorical_pause(*, bars: int, rng: RngSource) -> OpeningLayout:
 def rhetorical_chord(*, slot: HarmonicSlot, parts: SectionParts, layout: OpeningLayout) -> dict[int, Line]:
     voices = chord_flourish_bar(slot=slot, figure=(), parts=parts, index=0, layout=layout)
     return {**voices, parts.foundation: ((slot.start, layout[0], chord_stack(slot, 2)[0]),)}
+
+
+def split_manual_grips(
+    *, voices: Mapping[int, Iterable[tuple[Fraction, Fraction, int]]], lead: int,
+) -> tuple[dict[int, Line], dict[int, Line]]:
+    """Keep one melodic line per part and assign its other grip tones to strikes."""
+    lines: dict[int, Line] = {}
+    struck: dict[int, Line] = {}
+    for part, notes in voices.items():
+        groups = [tuple(group) for _, group in groupby(sorted(notes), key=itemgetter(0))]
+        lines[part] = tuple(group[-1 if part == lead else 0] for group in groups)
+        extra = tuple(note for group, main in zip(groups, lines[part], strict=True) for note in group if note != main)
+        if extra:
+            struck[part] = extra
+    return lines, struck
+
+
+def antiphonal_chords(*, slot: HarmonicSlot, parts: SectionParts, cell: GestureCell) -> dict[int, Line]:
+    """Exchange close-position grips without overlapping the manuals."""
+    upper, lower = chord_stack(slot, 4), chord_stack(slot, 3)
+    short = _SHORT / 2
+    call, answer = (_SHORT, short) if cell.intervals[0] <= 0 else (short, _SHORT)
+    return {
+        parts.lead: tuple((slot.start, call, pitch) for pitch in upper)
+        + tuple((slot.start + _LONG + _SHORT, answer, pitch) for pitch in upper[:2]),
+        parts.inner[-1]: tuple((slot.start + _LONG, call, pitch) for pitch in lower),
+    }
 
 
 def chord_flourish_bar(

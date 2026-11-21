@@ -11,6 +11,7 @@ from composition_model.manual_handoff_rules import EntryOperation, OpeningArriva
 from composition_model.manual_suspension import BEAT, resolve_upper
 from composition_model.manual_imitation import manual_echo_bar, manual_sequence_link, running_imitation_bar
 from composition_model.manual_contrary import expand_manuals
+from composition_model.manual_chord_flourish import antiphonal_chords
 from composition_model.manual_ostinato import ostinato_bar
 from composition_model.manual_pedal_opening import pedal_entrance, pedal_reply
 
@@ -61,11 +62,16 @@ def _manual_sequence(ctx: EntryContext) -> dict[int, Line]:
     return {upper: manual_sequence_link(slot=ctx.slot, cell=ctx.cell, instrument=ctx.scoring.assignments[upper])}
 
 
+def _antiphonal(ctx: EntryContext) -> dict[int, Line]:
+    return antiphonal_chords(slot=ctx.slot, parts=ctx.parts, cell=ctx.cell)
+
+
 _OPERATIONS: dict[EntryOperation, Callable[[EntryContext], dict[int, Line]]] = {
     EntryOperation.PEDAL_RUN: _pedal_run,
     EntryOperation.PEDAL_OSTINATO: _pedal_ostinato,
     EntryOperation.CONTRARY_EXPANSION: _contrary_expansion,
     EntryOperation.MANUAL_ECHO: _manual_echo,
+    EntryOperation.ANTIPHONAL_CHORDS: _antiphonal,
     EntryOperation.MANUAL_SEQUENCE: _manual_sequence,
     EntryOperation.OCTAVE_EXCHANGE: _manual_exchange,
     EntryOperation.CHORDAL_REPLY: _chordal_reply,

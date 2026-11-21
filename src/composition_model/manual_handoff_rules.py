@@ -16,6 +16,7 @@ class EntryOperation(str, Enum):
     PEDAL_OSTINATO = "pedal_ostinato"
     CONTRARY_EXPANSION = "contrary_expansion"
     MANUAL_ECHO = "manual_echo"
+    ANTIPHONAL_CHORDS = "antiphonal_chords"
     MANUAL_SEQUENCE = "manual_sequence_link"
     OCTAVE_EXCHANGE = "octave_exchange"
     CHORDAL_REPLY = "chordal_reply"

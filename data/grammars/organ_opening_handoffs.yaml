@@ -14,6 +14,7 @@ options:
   repeated_note: [reiteration_then_sweep]
   trill_opening: [trill_then_sweep]
   register_opposition: [opposed_calls_then_sweep]
+  antiphonal_chords: [chords_between_manuals]
   manual_sequence: [ascending_manual_sequence, descending_manual_sequence]
 handoffs:
   brief_answer:
@@ -112,3 +113,10 @@ handoffs:
     arrival_degree: null
     release: all
     body: []
+  chords_between_manuals:
+    continuation: solo
+    arrival_degree: null
+    release: all
+    body:
+      - {operation: antiphonal_chords, degree: 1, lead: upper, companions: [lower]}
+      - {operation: chordal_reply, degree: 5, lead: upper, companions: [inner, lower, pedal]}

@@ -72,5 +72,9 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: register_opposition
+  antiphonal_chords:
+    settings:
+      <<: *organ_defaults
+      idiom: antiphonal_chords
 <<: *organ_defaults
 idiom: call

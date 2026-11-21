@@ -325,3 +325,23 @@ def check_register_opposition_answers_low_before_the_middle_register_run(genre: 
     assert [a.duration for a in high] == [b.duration for b in low]
     assert low[0].pitch < middle[0].pitch < high[0].pitch
     assert len(middle) > len(high)
+
+
+@pytest.mark.parametrize("genre", roster_genres_of(form="manual_pedal"))
+def check_antiphonal_chords_trade_manuals_before_the_pedal(genre: str) -> None:
+    result = compose({"genre": genre, "home_key": "Dm", "seed": 1002, "variant": "antiphonal_chords",
+                      "subject_stem": "subject_Am_1292_175"}, trace=False)
+    assert result.scoring is not None and result.scoring.formation is not None
+    formation = result.scoring.formation
+    start = result.plan.figurations[1].start_bar - 1
+    notes = [note for note in result.notes if start <= note.onset < start + 1]
+    attacks = sorted({note.onset for note in notes})
+    groups = [[note for note in notes if note.onset == at] for at in attacks]
+    assert [len(group) for group in groups] == [3, 3, 2]
+    upper = formation.first_in_order()
+    assert {note.voice for note in groups[0] + groups[-1]} == {upper}
+    assert len({note.voice for note in groups[1]}) == 1
+    assert groups[1][0].voice not in (upper, formation.foundation())
+    assert all(note.onset + note.duration <= next_attack
+               for group, next_attack in zip(groups, attacks[1:]) for note in group)
+    assert min(note.onset for note in result.notes if note.voice == formation.foundation()) == start + 1

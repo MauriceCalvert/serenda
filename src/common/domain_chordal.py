@@ -43,7 +43,7 @@ class ChordalPlan:
     tried: int                  # the choices the search priced (`planner.chordal_search`: no budget, no greedy), traced
     fallbacks: tuple[int, ...]  # the strikes (0-based) whose cell fell back to the chord held (S6i.4 item 5, S6l.8)
     # A part's notes struck WITH its line at one of its onsets, for as long: the arioso's bass in octaves at its arrivals
-    # (toccata/toccata_implement.md S4f item 5, `planner.arioso_struck`); empty for every other body.
+    # (toccata/toccata_implement.md S4f item 5, `planner.arioso_struck`) and the organ's antiphonal manual grips.
     struck: dict[int, Line] = field(default_factory=dict)
     yielded: tuple[int, ...] = ()  # strikes (0-based) whose cell gave way to its kind's next (toccata_implement S4k.2)
 
