@@ -7,6 +7,6 @@ consort: harpsichord
 harmonic_rhythm: bar
 continuous_flow: true
 default_affect: Sehnsucht
-tempo: 79
+tempo: 100
 base_subdivision: 16
 scope: short

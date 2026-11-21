@@ -55,7 +55,7 @@ def _bass_grip(slot: HarmonicSlot, *, low: int, high: int) -> tuple[int, ...]:
     reach = max(tones)
     seats = [p for p in range(low, high - reach + 1) if p % PITCH_CLASSES == slot.root_pc]  # lawcheck: L028 -- pitch-class seat
     assert seats, f"root of {slot.numeral} in {slot.local_key} has no playable grip"
-    root = min(seats, key=lambda pitch: abs(pitch - (low * 2 + high) / 3))
+    root = seats[0]
     return (root, *(root + interval for interval in tones))
 
 
@@ -115,7 +115,7 @@ def _section_surface(
     gestures = _GESTURES[section.texture]
     for rank in range(spec.bars):
         slot = slot_at(grid=grid, onset=Fraction(spec.start_bar + rank - 1))
-        bass = _bass_grip(slot, low=low.sounding_low, high=low.sounding_high)
+        bass = _bass_grip(slot, low=low.planning_low(), high=low.sounding_high)
         gesture = gestures[(opening_shape + rank // 2 + rng.randrange(len(gestures))) % len(gestures)]  # lawcheck: L028 -- gesture index
         # Aim lower near openings and in recitatives, then broaden the register in the later running spans.
         height = Fraction(spec.start_bar + rank, it.bars)
