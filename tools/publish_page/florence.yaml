@@ -6,6 +6,7 @@ names:
   Toccata: Toccata
   Canon: Canon
   Fugue: Fugue
+  Passacaglia: Passacaille
   Duetto: Duetto
   Invention: Invention
   Prelude: Prélude
@@ -22,6 +23,7 @@ names:
 consorts:
   Harpsichord: clavecin
   Organ: orgue
+  Organ ground: orgue
   Cello solo: violoncelle seul
   Wind trio: trio à vent
   Organ trio: orgue à deux claviers et pédalier
