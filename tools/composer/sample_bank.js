@@ -55,6 +55,41 @@ function regionDistance(region, {midi, velocity}) {
   return outside * 16384 + dynamic * 128 + Math.abs(region.pitch - midi);
 }
 
+function noteGain(note, region) {
+  return .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
+}
+
+function sampleLevel(buffer, region) {
+  const start = Math.min(Math.floor(region.offset * buffer.sampleRate), Math.floor(buffer.length / 2));
+  const end = Math.min(buffer.length, start + Math.ceil(buffer.sampleRate / 4));
+  let energy = 0, peak = 0;
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel);
+    for (let i = start; i < samples.length; i++) {
+      peak = Math.max(peak, Math.abs(samples[i]));
+      if (i < end) energy += samples[i] ** 2;
+    }
+  }
+  return {rms:Math.sqrt(energy / ((end - start) * buffer.numberOfChannels)), peak};
+}
+
+function previewTrim(notes, nearest, buffers) {
+  const levels = new Map();
+  const rms = [];
+  let peak = 0;
+  for (const note of notes) {
+    const region = nearest(note);
+    if (!levels.has(region)) levels.set(region, sampleLevel(buffers.get(region.blob), region));
+    const level = levels.get(region), gain = noteGain(note, region);
+    if (level.rms > 0) rms.push(level.rms * gain);
+    peak = Math.max(peak, level.peak * gain);
+  }
+  if (!rms.length) return 1;
+  rms.sort((a, b) => a - b);
+  // Set the typical note to -24 dBFS before the master, with -9 dBFS peak headroom per part.
+  return Math.min(10 ** (-24 / 20) / rms[Math.floor(rms.length / 2)], 10 ** (-9 / 20) / peak);
+}
+
 async function previewPlayer(ac, destination, stem, notes) {
   const regions = await loadPreviewPack(stem);
   const nearest = note => regions.reduce((best, row) =>
@@ -67,6 +102,7 @@ async function previewPlayer(ac, destination, stem, notes) {
     packRequests.delete(stem);
     throw new Error(stem.replaceAll("_", " ") + " samples could not be read. Check the sample cache and your connection.");
   }
+  const trim = previewTrim(notes, nearest, buffers);
   return (note, when, duration) => {
     const region = nearest(note);
     const source = ac.createBufferSource(), gain = ac.createGain();
@@ -84,7 +120,7 @@ async function previewPlayer(ac, destination, stem, notes) {
     }
     source.buffer = playbackBuffer;
     const release = stem === "flute_concert" ? .035 : .07;
-    const amplitude = .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
+    const amplitude = trim * noteGain(note, region);
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(amplitude, when + Math.min(.004, duration));
     gain.gain.setTargetAtTime(0, when + duration, release);
