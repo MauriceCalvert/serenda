@@ -15,6 +15,8 @@ The [blinded holdout](genre_holdout.md) compares the same relational cues agains
 control on a distinct set of calibration-held-out movements.
 The [nine-genre blind test](genre_holdout_expanded.md) adds neighboring genre labels and
 compares the original summary with a richer structural feature packet.
+The [remaining-corpus blind test](genre_corpus_run.md) scores 38 exact genre labels
+and 16 predeclared families. [The frozen protocol](genre_corpus_protocol.md) records the map.
 
 ## Run
 
