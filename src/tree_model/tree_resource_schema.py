@@ -2,7 +2,7 @@
 from .loader import mapping, positive, weighted
 from .tree_rule_validation import cadence_rules, chord_goal, key_area, role_rules
 from .tree_values import exact, require
-from .tree_trajectory import validate_trajectory
+from .tree_trajectory import MOTIONS, validate_trajectory
 
 def validate_resource(resource: dict, where: str, limit: int) -> None:
     validators = {"motif_rules": motif, "harmonic_rules": harmonic, "cadence_rules": cadence, "role_rules": role_rules,
@@ -62,5 +62,18 @@ def harmonic(resource: dict, where: str, limit: int) -> None:
 
 def cadence(resource: dict, where: str, limit: int) -> None:
     cadence_rules(resource, where, limit)
+    if "approach" in resource:
+        validate_approach(resource, where, limit)
     require(all(exact(value) > 0 for value, _ in weighted(resource["tail"], where, limit)),
             where, "tail lengths must be positive")
+
+
+def validate_approach(resource: dict, where: str, limit: int) -> None:
+    arrival = resource["arrival"]
+    roles = {arrival["bass"]["role"], arrival["upper"]["role"]}
+    profiles = resource["approach"]
+    mapping(profiles, " ".join(sorted(roles)), where)
+    for profile in profiles.values():
+        mapping(profile, "register events arrival_motion", where)
+        require(profile["arrival_motion"] in MOTIONS, where, "invalid cadence arrival motion")
+        validate_trajectory({"register": profile["register"], "profiles": {"approach": profile["events"]}}, where, limit)

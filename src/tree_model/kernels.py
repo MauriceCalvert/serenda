@@ -5,6 +5,7 @@ from itertools import product
 from .tree_values import require
 from .tree_trajectory import trajectory
 from .tree_chordal_attacks import articulated
+from .tree_cadential_lines import cadential_lines
 from .tree_tonality import chordal, covering
 from .tree_demands import BoundDevice, Demand
 from .tree_frame import Frame
@@ -58,6 +59,11 @@ class Kernels(LineKernel):
         arrival = rules["arrival"]
         motions = {motion["role"]: motion for label, motion in arrival.items() if label != "chord"}
         for slots, tail in cadence_paths(frame, args, self.home, self.seed, self.budget):
+            close = {"kind": rules["kind_name"], "arrival": slots[-1].start, "release": slots[-1].start + tail}
+            if "approach" in rules:
+                for line in cadential_lines(self, frame, args["roles"], slots, tail, rules, motions):
+                    yield BoundDevice({"close": close}, line, slots)
+                continue
             rows = []
             for index, slot in enumerate(slots):
                 for role, part in zip(args["roles"], parts, strict=True):
@@ -67,8 +73,7 @@ class Kernels(LineKernel):
                     if role in motions and index >= len(slots) - 2:
                         domain = cadence_options(slot, motions[role], "to" if index == len(slots) - 1 else "from", band)
                     rows.append(Demand(slot.start, length, part, frame.address, domain))
-            yield BoundDevice({"close": {"kind": rules["kind_name"], "arrival": slots[-1].start,
-                                         "release": slots[-1].start + tail}}, tuple(rows), slots)
+            yield BoundDevice({"close": close}, tuple(rows), slots)
 
 
     def trajectory(self, frame: Frame, args: Mapping) -> Iterator[BoundDevice]:

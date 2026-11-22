@@ -10,7 +10,7 @@ resources:
   reprise: {kind: harmonic_rules, file: arch/reprise.yaml, sha256: e08cc43d4a18a050be903ff58bea7313222517c945acf3cb150a197d0d6248ba}
   cell: {kind: motif_rules, file: arch/cell.yaml, sha256: 1201be80e4e3544644381e506583a8fab9021aecb60a8811acf6abad8b8da30e}
   texture: {kind: role_rules, file: arch/texture.yaml, sha256: 6c7ef42c6d5ee64d019a9d1361d1df89ae6c8db7d471d0d0f4a1414de1142bad}
-  cadence: {kind: cadence_rules, file: arch/cadence.yaml, sha256: c504df6b3631bf283756b2dbc56dd322db4b4946428cc77a7dad2b9d885e44f5}
+  cadence: {kind: cadence_rules, file: arch/cadence.yaml, sha256: 763121626cc85c57a7d9da92cae12e25b727d670bb60912729cedc3a28754c94}
   voices: {kind: role_rules, file: prelude/voices.yaml, sha256: 971beefffe2113d47cbead4fdd49f0acf8bd3a45ebf69e2fde897d329469d16e}
   turn_home: {kind: role_rules, file: arch/turn_home.yaml, sha256: 21df19295a9615fa4b40848530f0cc35e2cb87409905d10e0b0a4b3f3b246334}
   bass_line: {kind: trajectory_rules, file: arch/bass_line.yaml, sha256: 5d4016f1397177b8e2f43a0fd33ffdbebcdfe136eaf8cf8aff9adf4999094fa7}

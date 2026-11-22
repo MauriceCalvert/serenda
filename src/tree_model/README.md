@@ -100,3 +100,5 @@ ii-V-I close. The first draft repeated a literal cell across bars
 render has 152 attacks, zero checker errors and seven warnings.
 
 The operator approved the directed 24-bar revision. It uses rule-driven step and leap projections in the upper line and directed trajectory profiles in the bass and central sections. The approved seed 1004 has 200 attacks, zero checker errors and eight warnings.
+
+The operator approved the voiced close. The YAML approach profiles keep both lines moving through ii and V. The upper line approaches and resolves the leading tone by step, and the bass descends to the dominant before rising to the tonic. Seed 1004 passed with 214 attacks, zero errors and eight warnings.

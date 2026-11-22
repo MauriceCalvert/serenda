@@ -112,9 +112,8 @@ def read_resources(data: dict, root: Path) -> tuple[dict, dict]:
                 and not any(c in spec["file"] for c in "\\:"), name, "invalid resource path")
         resource, raw_hash, _ = read(target)
         require(raw_hash == spec["sha256"], name, f"resource digest mismatch ({raw_hash})")
-        extensions = {"cadence_rules": "preparation", "motif_rules": "net_degrees"}
-        field = extensions.get(kind, "")
-        optional = f" {field}" if field in resource else ""
+        extensions = {"cadence_rules": ("preparation", "approach"), "motif_rules": ("net_degrees",)}
+        optional = "".join(f" {field}" for field in extensions.get(kind, ()) if field in resource)
         mapping(resource, f"version kind {RESOURCE_FIELDS[kind]}{optional}", str(target))
         require(resource["version"] == 1 and resource["kind"] == kind, name, "wrong resource schema")
         validate_resource(resource, name, data["limits"]["max_domain"])

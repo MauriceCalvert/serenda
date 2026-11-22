@@ -9,3 +9,30 @@ arrival:
   bass: {role: bass, from: 5, to: 1}
   upper: {role: lead, from: 7, to: 1}
 tail: [{value: "1/2", weight: 1}]
+approach:
+  lead:
+    register: [64, 76]
+    arrival_motion: step_up
+    events:
+      - {duration: "1/8", field: chord, motion: move}
+      - {duration: "1/8", field: scale, motion: step_up}
+      - {duration: "1/4", field: chord, motion: step_up}
+      - {duration: "1/4", field: chord, motion: move}
+      - {duration: "1/8", field: scale, motion: step_down}
+      - {duration: "1/8", field: chord, motion: step_down}
+      - {duration: "1/8", field: chord, motion: down}
+      - {duration: "1/8", field: scale, motion: step_up}
+      - {duration: "1/4", field: chord, motion: step_up}
+  bass:
+    register: [43, 57]
+    arrival_motion: up
+    events:
+      - {duration: "1/4", field: chord, motion: move}
+      - {duration: "1/8", field: scale, motion: step_down}
+      - {duration: "1/8", field: chord, motion: step}
+      - {duration: "1/4", field: chord, motion: move}
+      - {duration: "1/8", field: scale, motion: step_up}
+      - {duration: "1/8", field: chord, motion: step}
+      - {duration: "1/4", field: chord, motion: move}
+      - {duration: "1/8", field: scale, motion: step_down}
+      - {duration: "1/8", field: chord, motion: step_down}
