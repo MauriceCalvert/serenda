@@ -109,7 +109,10 @@ async function playRoll(from) {
   try {
     players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
   } catch (error) {
-    if (version === state.playbackVersion) $("position").textContent = error.message + " Press Play to retry.";
+    if (version === state.playbackVersion) {
+      const retry = error instanceof UnsupportedPreviewInstrument ? "" : " Press Play to retry.";
+      $("position").textContent = error.message + retry;
+    }
     return;
   }
   if (version !== state.playbackVersion) return;

@@ -84,11 +84,13 @@ async function previewPlayer(ac, destination, stem, notes) {
   };
 }
 
+class UnsupportedPreviewInstrument extends Error {}
+
 async function previewPlayers(ac, destination, instruments, notes) {
   for (const {track} of notes) {
     const stem = instruments[track];
     if (!Object.hasOwn(previewLabels, stem)) {
-      throw new Error("No piano-roll pack is available for " + (stem || "part " + (track + 1)) +
+      throw new UnsupportedPreviewInstrument("No piano-roll pack is available for " + (stem || "part " + (track + 1)) +
         ". Choose Flute and Harpsichord or Harpsichord and compose again.");
     }
   }
