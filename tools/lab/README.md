@@ -1,6 +1,6 @@
 # Sérenda lab — knob UI over the composition pipeline
 
-Twiddle the guesswork values, click compose, hear the piece.
+This lab serves calibration and YAML editing. Use the [Composer UI](../../docs/Tier4_Specs/composer_ui.md) to compose, play, and publish a piece from a brief.
 
 ```
 python tools/lab/serve.py            # http://127.0.0.1:8765/

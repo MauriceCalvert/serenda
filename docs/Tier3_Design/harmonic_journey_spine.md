@@ -3,7 +3,7 @@
 **Status: PARTLY LANDED — the KEY journey is live; the LENGTH and PROGRESSION layers are not.**
 Landed: `plan_journey` + `journey_vocabulary` + `as_key_journey` compose the key journey on every
 prelude compose through `device_schedule_spine`, always-on since the 2026-08-15 ruling retired the
-`use_journey_spine` flag (`0c83e858`), and the planned phase boundaries are forced as block seams.
+`use_journey_spine` flag (`0c83e858`), and the planned phase boundaries are forced as block seams. Where the final cadence requires dominant preparation, the phase plan reserves that preparation in the final key, including when the duration budget compresses the journey.
 NOT landed: S4 wiring item 3 (the journey's phase spans setting `total_bars` — the spine rescales
 onto a piece length decided elsewhere) and the device-tiling/phase ALIGNMENT named at the end of
 §4. S4 wiring item 4 is RETIRED, not pending: `plan_phrased_body` supersedes it (see below). Per-item status is

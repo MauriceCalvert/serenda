@@ -26,9 +26,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from common.constants import (
-    CADENCE_TEMPLATES_PATH, HUMANISATION_DEFAULT_STYLE, MIN_BODY_BARS,
-)
+from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import (
     FormalPlan,
     GeneratedSubjectPair,
@@ -49,7 +47,7 @@ from exordium.exordium_writer import (
     REAL_MID_WRITER,
 )
 from planner import formal_planner
-from planner.cadence_final_draw import appended_close_bars
+from planner.duration_target import schedule_length
 from planner.register_driver_step import attach_register_plan
 from planner.episode_lines import plan_episode_lines
 from planner.spun_lines import plan_spun_lines
@@ -171,24 +169,6 @@ class ComposeResult:
     # The woven body's REALISATION RECORD (plan_fidelity_spec.md S4): what each planned fact became and every
     # recorded deviation. None off the woven path.
     woven: WovenRecord | None = None
-
-
-def _scheduled(*, brief: ResolvedBrief, model: CompositionModel, scoring: Scoring,
-               total_bars: int | None) -> ResolvedBrief:
-    """*brief* with its body request (`schedule_bars`): the `--bars` total less the appended final close, refused below
-    MIN_BODY_BARS, or None where no total was asked (the Form schedules its own)."""
-    if total_bars is None:
-        return dataclasses.replace(brief, schedule_bars=None)
-    close_span: int = appended_close_bars(
-        request=model.final_cadence_request(brief=brief, scoring=scoring),
-        templates_path=CADENCE_TEMPLATES_PATH)
-    body_request: int = total_bars - close_span
-    assert body_request >= MIN_BODY_BARS, (
-        f"--bars {total_bars} leaves a body of {body_request} once the "
-        f"{close_span}-bar final close is taken off, below MIN_BODY_BARS "
-        f"({MIN_BODY_BARS})"
-    )
-    return dataclasses.replace(brief, schedule_bars=body_request)
 
 
 def _planned(*, brief: ResolvedBrief, pair: GeneratedSubjectPair | None, scoring: Scoring, curve: str,
@@ -346,7 +326,7 @@ def compose(
     # length-targeted walk is deterministic (A005); None -> the length is the model's
     # own, derived or drawn. Only the device_schedule model walks to the target; the
     # other models ignore `schedule_bars`.
-    brief = _scheduled(brief=brief, model=model, scoring=scoring, total_bars=total_bars)
+    brief = schedule_length(brief=brief, model=model, scoring=scoring, total_bars=total_bars)
 
     # The draw record (D003, #0377): the .brief names the subject this seed drew BEFORE planning
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.

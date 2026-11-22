@@ -42,10 +42,18 @@ def resolve_subject_length(*, merged: dict, brief: dict, seed: int, declared: in
             f"for a subject length to size). A stated value is pinned or refused, never silently dropped "
             f"(#0478, L021): drop the key, or compose this brief under an imitative Form")
         return declared
-    source: str = slice_name(merged=merged, key="subject_length_source")
-    if not source:
-        return declared
-    shares: dict[int, int] = mined_bar_shares(path=_MINED / source / _TABLE)
+    shares = subject_length_shares(merged=merged)
+    return draw_subject_length(seed=seed, shares=shares) if shares else declared
+
+
+def subject_length_shares(*, merged: dict) -> dict[int, int]:
+    """The authored mine's weights, or an empty mapping for a fixed length."""
+    source = slice_name(merged=merged, key="subject_length_source")
+    return mined_bar_shares(path=_MINED / source / _TABLE) if source else {}
+
+
+def draw_subject_length(*, seed: int, shares: dict[int, int]) -> int:
+    """Draw once from the supplied lengths on the brief's subject-length stream."""
     lengths: list[int] = sorted(shares)
     return random.Random(seed + SEED_SUBJECT_LENGTH_SALT).choices(
         lengths, weights=[shares[n] for n in lengths])[0]

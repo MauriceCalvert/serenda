@@ -68,6 +68,6 @@ def piece_tiling(*, brief: ResolvedBrief, plan: FormalPlan) -> tuple[int, list[t
     cadence_bars = {b for c in plan.cadences for b in range(c.bar - c.bars + 1, c.bar + 1)}
     blocks = tiled_blocks(
         brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
-        required_boundaries=(spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
+        required_boundaries=(spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars, cadences=plan.cadences)
                              if has_journey_spine(brief=brief) else frozenset()))
     return total_bars, blocks

@@ -69,7 +69,7 @@ def brief_mapping(brief: object) -> dict:
     out: dict = {}
     for key, value in data.items():
         if ((key == "metric_feint" and value is False) or (key == "ornamentation" and value == "plain")
-                or (key in {"canon", "playback_tempo_bpm", "variant"} and value is None)):
+                or (key in {"canon", "playback_tempo_bpm", "variant", "duration_seconds"} and value is None)):
             continue
         if key in _FLAT:
             assert isinstance(value, dict) and not set(value) & set(data), (

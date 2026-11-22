@@ -9,6 +9,7 @@ class BriefGestures:
     metric_feint: bool = False
     ornamentation: str = "plain"
     playback_tempo_bpm: int | None = None
+    duration_seconds: int | None = None
 
     def ornament_tempo_bpm(self, *, score_tempo_bpm: int) -> int:
         """Use the fastest tempo at which the score is intended to sound."""

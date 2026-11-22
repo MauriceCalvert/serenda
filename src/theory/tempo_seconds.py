@@ -5,7 +5,8 @@ His rule (2026-10-01) is stated in TIME: "after 30 seconds of continuous motion,
 breath". The plan is in whole notes and the tempo is the brief's quarter bpm (`ResolvedBrief.tempo_bpm`, the ONE
 clock: the CLI `--tempo` and the humanised rubato are playback dials that move no breath), so the time decision crosses
 two units at exactly this one site, which declares itself on its line. The phrase-breath plan and the breath report
-call only `seconds_of`; nothing else may derive a time decision from tempo. Exact Fractions: two Q1 breaths sit at
+call `seconds_of`. Composer duration targets and reports use the same conversion with playback tempo
+(operator ruling 2026-11-21). Exact Fractions: two Q1 breaths sit at
 exactly 30 s, so a float would decide them by rounding.
 """
 from fractions import Fraction
@@ -27,4 +28,4 @@ def seconds_of(*, duration: Fraction | Ticks, tempo_bpm: int) -> Fraction:
         f"float would decide a breath at exactly 30 s by rounding): pass the plan's own value")
     assert isinstance(tempo_bpm, int) and tempo_bpm > 0, (
         f"seconds_of: the tempo {tempo_bpm!r} must be a positive whole quarter bpm, the brief's `tempo_bpm`")
-    return Fraction(duration) * _SECONDS_PER_WHOLE_AT_ONE_QPM / tempo_bpm  # lawcheck: L028 his 30-second rule (2026-10-01): a planned time read in seconds at the brief's tempo
+    return Fraction(duration) * _SECONDS_PER_WHOLE_AT_ONE_QPM / tempo_bpm  # lawcheck: L028 the brief's tempo converts a written span to elapsed time

@@ -66,7 +66,7 @@ GENRE_FILE_KEYS: frozenset[str] = (
 # (driver_scoring.resolve_tension_curve: tension_curve).
 BRIEF_ONLY_KEYS: frozenset[str] = frozenset({
     "genre", "variant", "seed", "home_key", "key_journey", "archetype", "affect", "borrow_mine",
-    "subject_stem", "subject_library", "tension_curve", "lead_strategy", "tune", "playback_tempo_bpm",
+    "subject_stem", "subject_library", "tension_curve", "lead_strategy", "tune", "playback_tempo_bpm", "duration_seconds",
 })
 # RECORDED, not commanded (#0506). `brief_dump` writes every ResolvedBrief field into the `.brief`,
 # because that file is also the piece's provenance record (D003/#0377: a refused compose still names
@@ -100,7 +100,8 @@ BRIEF_KEYS: frozenset[str] = GENRE_FILE_KEYS | BRIEF_ONLY_KEYS | RECORDED_KEYS
 def assert_known_keys(*, genre_file: dict, genre_path_name: str, brief: dict) -> None:
     """Refuse a genre-file key or a brief key that no reader reads (#0380), naming the file, the
     key(s) and the legal set. A per-run key in a genre file is refused too: nothing reads it there."""
-    in_file: list[str] = sorted(str(k) for k in set(genre_file) - GENRE_FILE_KEYS)
+    # The catalogue can hide a preset without changing how its brief resolves.
+    in_file: list[str] = sorted(str(k) for k in set(genre_file) - GENRE_FILE_KEYS - {"disabled"})
     assert not in_file, (
         f"{genre_path_name} sets key(s) {in_file} that no reader reads -- a misspelling, or a knob "
         f"nothing is wired to. The legal genre-file keys are {sorted(GENRE_FILE_KEYS)}; the per-run "

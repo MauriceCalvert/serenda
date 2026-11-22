@@ -227,7 +227,7 @@ class DeviceScheduleModel(CompositionModel):
         blocks = tiled_blocks(
             brief=brief, total_bars=total_bars, cadence_bars=cadence_bars,
             required_boundaries=(
-                spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars)
+                spine_required_boundaries(brief=brief, home=brief.home_key, total_bars=total_bars, cadences=cadences)
                 if has_journey_spine(brief=brief) else frozenset()),
         )
         # A plain structure-builder: the grid, roles and compasses are cell-independent, and the body
