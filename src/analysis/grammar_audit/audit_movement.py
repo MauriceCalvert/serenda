@@ -1,13 +1,14 @@
-"""Audit a full score and keep verified relationships distinct from its residual."""
-from collections.abc import Iterable
+"""Complete a bounded movement attempt, retaining independent relationship checks."""
 from contextlib import closing
 from pathlib import Path
 from typing import NamedTuple
 
 from analysis.grammar_audit.audit_corpus import open_corpus, read_score
-from analysis.grammar_audit.audit_types import Attack, Movement, Section
+from analysis.grammar_audit.audit_derivation import Derivation, derive
 from analysis.grammar_audit.audit_manifest import Plan
 from analysis.grammar_audit.audit_requirements import Requirement, inventory, source_gaps
+from analysis.grammar_audit.audit_types import Attack, Movement, Section
+from analysis.grammar_audit.audit_verdicts import GrammarGap, Outcome, classify, confirmed_gaps
 from analysis.grammar_audit.audit_witness import Verdict, verify
 
 
@@ -17,55 +18,69 @@ class SpanResult(NamedTuple):
     stop: str
     attacks: int
     witnessed: int
-    first_uncovered: str | None
+    derived: int
+    first_residual: Attack | None
+
+
+class PartResult(NamedTuple):
+    part: int
+    attacks: int
+    derived: int
+    residual_example: tuple[Attack, ...]
 
 
 class Result(NamedTuple):
     movement: Movement
-    status: str
+    verdict: Outcome
+    reason: str
     attacks: int
     witnessed: int
+    derived: int
     claims: tuple[Verdict, ...]
     spans: tuple[SpanResult, ...]
+    parts: tuple[PartResult, ...]
+    operations: dict[str, int]
+    confirmed_gaps: tuple[GrammarGap, ...]
     requirements: tuple[Requirement, ...]
     source_gaps: tuple[str, ...]
 
 
-def _spans(sections: tuple[Section, ...], notes: Iterable[Attack],
-           evidence: frozenset[Attack]) -> tuple[SpanResult, ...]:
-    attacks = tuple(notes)
+_RESIDUAL_EXAMPLE = 8
+
+
+def _spans(sections: tuple[Section, ...], attacks: tuple[Attack, ...],
+           evidence: frozenset[Attack], derivation: Derivation) -> tuple[SpanResult, ...]:
     if sections:
         assert all(sections[0].start <= attack.at < sections[-1].stop for attack in attacks), (
-            "a complete movement plan must delimit every attack")
+            "complete movement sections must delimit every attack")
+    constructed = {attack for part in derivation.parts for step in part.proof for attack in step.attacks}
     spans: list[SpanResult] = []
     for title, start, stop in sections:
         here = tuple(attack for attack in attacks if start <= attack.at < stop)
-        uncovered = tuple(attack for attack in here if attack not in evidence)
-        first = str(uncovered[0].at) if uncovered else None
-        spans.append(SpanResult(title, str(start), str(stop), len(here), len(here) - len(uncovered), first))
+        first = next((attack for attack in here if attack not in constructed), None)
+        spans.append(SpanResult(title, str(start), str(stop), len(here),
+                                sum(attack in evidence for attack in here),
+                                sum(attack in constructed for attack in here), first))
     return tuple(spans)
-
-
-def _status(plan: Plan | None, attacks: int, witnessed: int, claims: tuple[Verdict, ...]) -> str:
-    if plan is None:
-        return "unresolved"
-    if any(not claim.matched for claim in claims):
-        return "witness-mismatch"
-    if not plan.sections:
-        return "excerpt-verified"
-    return "all-attacks-witnessed" if attacks == witnessed else "partially-witnessed"
 
 
 def audit(path: Path, movement: Movement, plan: Plan | None) -> Result:
     with closing(open_corpus(path)) as conn:
         score = read_score(conn, movement)
-    gaps = source_gaps(score)
-    if plan is not None and plan.sha256.lower() != movement.sha256.lower():
-        gaps += ("the preferred MIDI encoding differs from the witness's source",)
+    source = source_gaps(score)
+    stale = plan is not None and plan.sha256.lower() != movement.sha256.lower()
+    if stale:
+        source += ("the preferred MIDI encoding differs from the witness's source",)
         plan = None
     claims = tuple(verify(score, claim) for claim in plan.claims) if plan is not None else ()
     evidence = frozenset(attack for claim in claims for attack in claim.evidence)
-    count = sum(note.attack in evidence for note in score.notes)
-    spans = _spans(plan.sections, (note.attack for note in score.notes), evidence) if plan is not None else ()
-    status = _status(plan, len(score.notes), count, claims)
-    return Result(movement, status, len(score.notes), count, claims, spans, inventory(score), gaps)
+    derivation = derive(score, plan, claims)
+    attacks = tuple(note.attack for note in score.notes)
+    spans = _spans(plan.sections, attacks, evidence, derivation) if plan is not None else ()
+    parts = tuple(PartResult(part.part, part.attack_count, part.attack_count - len(part.residual),
+                             part.residual[:_RESIDUAL_EXAMPLE]) for part in derivation.parts)
+    gaps = confirmed_gaps(score)
+    outcome, reason = classify(score, plan, claims, derivation, gaps, stale=stale)
+    return Result(movement, outcome, reason, len(attacks), sum(attack in evidence for attack in attacks),
+                  derivation.covered, claims, spans, parts, dict(sorted(derivation.operations.items())),
+                  gaps, inventory(score), source)

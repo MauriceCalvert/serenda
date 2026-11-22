@@ -1,24 +1,10 @@
 """Verify a small, falsifiable musical claim against the score."""
 from collections import Counter
 from collections.abc import Callable, Sequence
-from fractions import Fraction
-from typing import NamedTuple, cast
 
-from analysis.grammar_audit.audit_types import Attack, Claim, Score, Window
-from common.constants_piece import PIECE_OCTAVE_SEMITONES
+from analysis.grammar_audit.audit_cadence_witness import verify_sonority
+from analysis.grammar_audit.audit_types import Attack, Claim, Score, Verdict, Window, parse_time
 from analysis.grammar_audit.audit_pitch_rules import PITCH_RULES
-
-
-class Verdict(NamedTuple):
-    name: str
-    matched: bool
-    evidence: frozenset[Attack]
-    detail: str
-
-
-def _time(raw: object) -> Fraction:
-    assert type(raw) in (str, int), f"expected exact rational time, got {raw!r}"
-    return Fraction(cast(str | int, raw))
 
 
 def _fields(raw: object, size: int) -> list[object]:
@@ -26,10 +12,10 @@ def _fields(raw: object, size: int) -> list[object]:
     return raw
 
 
-def _window(raw: object) -> Window:
+def read_window(raw: object) -> Window:
     part, start, stop = _fields(raw, 3)
     assert type(part) is int and part >= 1, f"invalid actuator ordinal {part!r}"
-    window = Window(part, _time(start), _time(stop))
+    window = Window(part, parse_time(start), parse_time(stop))
     assert 0 <= window.start < window.stop, f"invalid window {window}"
     return window
 
@@ -37,7 +23,7 @@ def _window(raw: object) -> Window:
 def _attack(raw: object) -> Attack:
     part, at, pitch = _fields(raw, 3)
     assert type(part) is int and part >= 1 and type(pitch) is int and 0 <= pitch < 128, raw
-    return Attack(part, _time(at), pitch)
+    return Attack(part, parse_time(at), pitch)
 
 
 def _events(score: Score, window: Window) -> tuple[Attack, ...]:
@@ -57,13 +43,14 @@ def _compare(claim: Claim, source: Sequence[Attack], expected: Sequence[Attack],
     extra = Counter(actual) - Counter(expected)
     if missing or extra:
         return Verdict(claim.name, False, frozenset(), f"missing {_first(missing)}; unexpected {_first(extra)}")
-    return Verdict(claim.name, True, frozenset((*source, *actual)), f"{len(actual)} attacks")
+    return Verdict(claim.name, True, frozenset((*source, *actual)), f"{len(actual)} attacks",
+                   tuple(source), tuple(expected))
 
 
 def _copy(score: Score, claim: Claim) -> Verdict:
-    source, target = _window(claim.data["source"]), _window(claim.data["target"])
+    source, target = read_window(claim.data["source"]), read_window(claim.data["target"])
     assert source != target and source.start <= target.start, f"{claim.name}: expected distinct windows in order"
-    delay = _time(claim.data.get("terminal_delay", 0))
+    delay = parse_time(claim.data.get("terminal_delay", 0))
     assert delay >= 0 and source.stop - source.start + delay == target.stop - target.start, (
         f"{claim.name}: destination duration must include the terminal delay")
     events = _events(score, source)
@@ -84,29 +71,18 @@ def _sounding_together(score: Score, claim: Claim) -> Verdict:
     if len(holds) != 1 or count != 1:
         return Verdict(claim.name, False, frozenset(), "expected exactly one hold and one entry attack")
     note = holds[0]
-    if note.release_doubt or not entering.at < note.end:
+    if note.release_doubt:
+        return Verdict(claim.name, False, frozenset(), f"MIDI release is doubtful at {held.at}",
+                       source_insufficient=True)
+    if not entering.at < note.end:
         return Verdict(claim.name, False, frozenset(), f"no certified sounding hold at {entering.at}")
     return Verdict(claim.name, True, frozenset((held, entering)), f"one entry during the hold at {entering.at}")
-
-
-def _sonority(score: Score, claim: Claim) -> Verdict:
-    start, stop = map(_time, _fields(claim.data["window"], 2))
-    assert 0 <= start < stop, f"{claim.name}: invalid sonority window"
-    pcs = claim.data["pitch_classes"]
-    octave = PIECE_OCTAVE_SEMITONES
-    assert isinstance(pcs, list) and pcs and all(type(pc) is int and 0 <= pc < octave for pc in pcs), pcs
-    notes = frozenset(note.attack for note in score.notes if start <= note.attack.at < stop
-                      or note.attack.at < start < note.end and not note.release_doubt)
-    actual = {attack.pitch % octave for attack in notes}
-    if actual != set(pcs):
-        return Verdict(claim.name, False, frozenset(), f"expected pitch classes {pcs}; observed {sorted(actual)}")
-    return Verdict(claim.name, True, notes, f"pitch classes {sorted(actual)} at {start} through {stop}")
 
 
 _OPERATIONS: dict[str, Callable[[Score, Claim], Verdict]] = {
     **dict.fromkeys(PITCH_RULES, _copy),
     "sounding_together": _sounding_together,
-    "sonority": _sonority,
+    "sonority": verify_sonority,
 }
 
 

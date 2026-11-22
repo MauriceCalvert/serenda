@@ -28,6 +28,10 @@
       "number": 772,
       "ordinal": 1,
       "sha256": "89fe9a3111bf6db962b840a1aa42d334644561523f1d52dea068abc8dffece9c",
+      "material": [
+        ["invention head",[1,"1/16","1/2"]],
+        ["ornamented upper line over the first answer",[1,"1/2",1]]
+      ],
       "sections": [
         ["Opening imitations",0,2],
         ["Descending sequence of inverted heads",2,4],
@@ -39,6 +43,9 @@
         ["Final tonic",21,22]
       ],
       "claims": [
+        {"name":"The accompaniment recurs as the head moves to the dominant","operation":"diatonic_transpose","source":[1,"1/2",1],"target":[1,"3/2",2],"anchor":74,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"The ornament fragment returns in the approach to G","operation":"transpose","source":[1,"3/4","7/8"],"target":[1,"23/4","47/8"],"shift":0},
+        {"name":"The ornament fragment restarts at G4","operation":"transpose","source":[1,"3/4","7/8"],"target":[1,7,"57/8"],"shift":-5},
         {"name":"Opening octave reply","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"9/16",1],"shift":-12},
         {"name":"Dominant statement in the upper part","operation":"transpose","source":[1,"1/16","1/2"],"target":[1,"17/16","3/2"],"shift":7},
         {"name":"Dominant reply in the lower part","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"25/16",2],"shift":-5},
@@ -69,7 +76,7 @@
         {"name":"Bar 19 follows the tonic head with an E head","operation":"transpose","source":[1,"241/16","31/2"],"target":[1,"297/16",19],"shift":0},
         {"name":"Lower D head in bar 20","operation":"transpose","source":[1,"273/16","35/2"],"target":[2,"313/16",20],"shift":-24},
         {"name":"Upper B-flat inversion in the closing approach","operation":"transpose","source":[2,"161/16","21/2"],"target":[1,"321/16","41/2"],"shift":0},
-        {"name":"Short tonic roll completes the Invention","operation":"sonority","window":[21,"337/16"],"pitch_classes":[0,4,7]}
+        {"name":"Short tonic roll completes the Invention","operation":"sonority","window":[21,"337/16"],"pitch_classes":[0,4,7],"arrival":21,"pedal_class":0,"voicing":[[2,36,1,0,0],[1,64,3,"1/96","1/96"]]}
       ]
     },
     {
@@ -77,6 +84,14 @@
       "number": 847,
       "ordinal": 2,
       "sha256": "3a681564a19caab654a67e3faa1b1194bb53d4cd41efb16ea90356625bd86ecf",
+      "material": [
+        ["subject",[2,"1/8","33/16"]],
+        ["first countersubject",[1,"49/8","129/16"]],
+        ["second countersubject",[2,"53/8","129/16"]],
+        ["episode bass A",[3,"17/2",9]],
+        ["episode bass B",[3,9,"19/2"]],
+        ["episode bass C",[3,"19/2",10]]
+      ],
       "sections": [
         ["Opening subject",0,"17/8"],
         ["Tonal answer and first countersubject","17/8","33/8"],
@@ -93,6 +108,7 @@
       ],
       "claims": [
         {"name":"Tonal answer changes one structural dominant","operation":"tonal_answer","source":[2,"1/8","33/16"],"target":[1,"17/8","65/16"],"tonic":0,"dominant":7,"structural_dominants":[3]},
+        {"name":"The first episode retargets the start of the head","operation":"segmented_transpose","source":[2,"1/8","9/16"],"target":[1,"33/8","73/16"],"segments":[[3,3],[2,0]]},
         {"name":"The tonal mutation still sounds at the next opposing attack","operation":"sounding_together","held":[1,"19/8",72],"entry":[2,"39/16",62]},
         {"name":"Subject in the bass at bar 7","operation":"transpose","source":[2,"1/8","33/16"],"target":[3,"49/8","129/16"],"shift":-12},
         {"name":"Tonal answer restated at bar 15","operation":"transpose","source":[1,"17/8","65/16"],"target":[2,"113/8","257/16"],"shift":-12},
@@ -110,7 +126,7 @@
         {"name":"Bar 24 inflects the next sequence with B-natural and A-natural","operation":"diatonic_transpose","source":[3,"43/2",22],"target":[3,"47/2",24],"anchor":38,"source_scale":[0,2,3,5,7,8,10],"target_scale":[0,2,3,5,7,9,11]},
         {"name":"Late bass statement quotes the subject from inside its span","operation":"transpose","source":[2,"5/8","23/16"],"target":[3,"209/8","431/16"],"shift":-24},
         {"name":"Upper statement over final tonic pedal quotes the first 14 attacks","operation":"transpose","source":[2,"1/8","3/2"],"target":[1,"229/8",30],"shift":0},
-        {"name":"The final tonic triad sounds over the pedal","operation":"sonority","window":["61/2","489/16"],"pitch_classes":[0,4,7]}
+        {"name":"The final tonic triad sounds over the pedal","operation":"sonority","window":["61/2","489/16"],"pitch_classes":[0,4,7],"arrival":"61/2","pedal_class":0,"voicing":[[1,64,1,0,0],[2,55,2,0,0]],"pedal":[[3,48,"57/2",31]]}
       ]
     }
   ]

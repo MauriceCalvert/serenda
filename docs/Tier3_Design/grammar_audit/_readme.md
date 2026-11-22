@@ -6,22 +6,24 @@ MIDI releases support claims about what sounds together. Score durations, ties, 
 tempo, and voice separation need separate evidence. The compose path receives no data from
 this tool.
 
+For the current constructive profile and corpus verdicts, see [Whole-movement audit](whole_movement.md).
+
 ## Run
 
 From the main checkout in PowerShell:
 
 ```powershell
 .venv\Scripts\python.exe tools\analysis\audit_grammar.py --witnesses-only --show-spans
-.venv\Scripts\python.exe tools\analysis\audit_grammar.py --workers 24 --json output\grammar-audit\bach.json
+.venv\Scripts\python.exe tools\analysis\audit_grammar.py --workers 24 --json output\grammar-audit\bach-verdicts.json
 ```
 
 Add `--attributed` to include the separately attributed movements. From an external worktree,
 pass `--corpus D:\projects\serenda\corpus\canonical.db`. `--numbers 772 847` narrows the
 catalogue selection. `--witnesses-only` selects the exact ordinal in the manifest, excluding
 the BWV 847 prelude. `--manifest` accepts another version-1 witness file. The JSON includes
-one row per movement, source evidence limitations, and evidence for each observed requirement.
-The command returns 1 on a witness mismatch. Unresolved analyses and input evidence limitations
-stay in the report.
+one row per movement with an exclusive verdict, the derived attack count, source limitations,
+and the evidence for each confirmed grammar gap. The command returns 1 on a witness mismatch
+with adequate evidence. A confirmed grammar gap is a report result.
 
 ## Evidence and coverage
 

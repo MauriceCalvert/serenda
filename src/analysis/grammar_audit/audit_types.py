@@ -1,13 +1,28 @@
 """Exact time, stream identity, and annotation boundaries for the audit."""
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import NamedTuple
+from typing import NamedTuple, cast
 
 
 class Attack(NamedTuple):
     part: int
     at: Fraction
     pitch: int
+
+
+def parse_time(raw: object) -> Fraction:
+    assert type(raw) in (str, int), f"expected exact rational time, got {raw!r}"
+    return Fraction(cast(str | int, raw))
+
+
+class Verdict(NamedTuple):
+    name: str
+    matched: bool
+    evidence: frozenset[Attack]
+    detail: str
+    source: tuple[Attack, ...] = ()
+    target: tuple[Attack, ...] = ()
+    source_insufficient: bool = False
 
 
 class Note(NamedTuple):

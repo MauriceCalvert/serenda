@@ -4,7 +4,13 @@ from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
-from analysis.grammar_audit.audit_types import Claim, Section
+from analysis.grammar_audit.audit_types import Claim, Section, Window
+from analysis.grammar_audit.audit_witness import read_window
+
+
+class Material(NamedTuple):
+    name: str
+    window: Window
 
 
 class Plan(NamedTuple):
@@ -12,6 +18,7 @@ class Plan(NamedTuple):
     sha256: str
     sections: tuple[Section, ...]
     claims: tuple[Claim, ...]
+    material: tuple[Material, ...] = ()
 
 
 def _plan(row: dict) -> Plan:
@@ -23,7 +30,9 @@ def _plan(row: dict) -> Plan:
     ), f"incomplete or overlapping sections for {row['number']}"
     claims = tuple(Claim(claim["name"], claim["operation"], claim) for claim in row["claims"])
     assert claims and len({claim.name for claim in claims}) == len(claims), f"missing or repeated claims for {row['number']}"
-    return Plan((row["catalog"], str(row["number"]), row["ordinal"]), row["sha256"], sections, claims)
+    material = tuple(Material(name, read_window(window)) for name, window in row.get("material", ()))
+    assert len({item.name for item in material}) == len(material), f"duplicate material in {row['number']}"
+    return Plan((row["catalog"], str(row["number"]), row["ordinal"]), row["sha256"], sections, claims, material)
 
 
 def load_plans(path: Path) -> dict[tuple[str, str, int], Plan]:

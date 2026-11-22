@@ -63,7 +63,8 @@ def main() -> int:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(document(results), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(summary(results, show_spans=args.show_spans), file=sys.stdout)
-    return int(any(result.status == "witness-mismatch" for result in results))
+    return int(any(not claim.matched and not claim.source_insufficient
+                   for result in results for claim in result.claims))
 
 
 if __name__ == "__main__":
