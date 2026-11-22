@@ -52,7 +52,7 @@ containers:
   - variation
 
 # Genres naming a movement's FORM. Legal at either level.
-# `canzona`, `duetto`, `partite` and `ricercar` carry no row in the corpus today. They stay:
+# The vocabulary can contain forms absent from the current corpus:
 # `interpret_class._FUGUE` matches ricercar and canzona, and a vocabulary is the set of
 # legal values, not a census of the ones that happen to occur.
 forms:

@@ -86,13 +86,14 @@ def check_real_catalogue_parses_to_the_measured_shape() -> None:
     #0275 gave that work its movements at all. Moved 2026-09-17 by the cello-suite split
     (#0461, 294/799 -> 299/834): BWV 1008-1012 +7 each, newly enumerated, so their split
     sources carry genre and a per-movement key (Menuet II of 1008 and Bourree II of 1009 differ
-    in mode from their suite)."""
+    in mode from their suite). The 2026-11-22 genre review added eight records
+    (307/842), including the title-only combined span of BWV 582."""
     works = parse_catalogue(_CATALOGUE).works
     movements = sum(len(w.movements) for w in works)
     enumerated = sum(1 for w in works if w.movements)
     assert len(works) == 1497, len(works)
-    assert movements == 834, movements
-    assert enumerated == 299, enumerated
+    assert movements == 842, movements
+    assert enumerated == 307, enumerated
 
 
 def check_real_catalogue_holds_exactly_two_catalogues() -> None:

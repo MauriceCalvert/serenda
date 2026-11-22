@@ -19,6 +19,8 @@ The [remaining-corpus blind test](genre_corpus_run.md) scores 38 exact genre lab
 and 16 predeclared families. [The frozen protocol](genre_corpus_protocol.md) records the map.
 The [catalogue reassessment](genre_catalogue_reassessment.md) checks work-level labels
 and distinguishes encoded spans that contain more than one form.
+The [movement genre review](movement_genre_coverage.md) records the subsequent additions
+and the handling of the combined BWV 582/1 encoding.
 
 ## Run
 

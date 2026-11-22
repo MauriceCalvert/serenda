@@ -124,8 +124,9 @@ That is why it sits on 38 works and 0 movements. `container = 0` is legal at eit
 single-movement work's genre is a real form.
 
 Neither column carries a FOREIGN KEY to it. Both are `NOT NULL DEFAULT ''` and `''` is the
-**withheld** marker — 294 movements of the BWV slice state no genre, and that is a real answer
-— while `tWork.genre` also legally holds compounds (`prelude-and-fugue`), which are matched
+**withheld** marker for a genre that the catalogue leaves unstated. The
+[movement genre review](grammar_audit/movement_genre_coverage.md) measures current coverage.
+The `tWork.genre` column also legally holds compounds (`prelude-and-fugue`), which are matched
 structurally on `-and-` and gated part by part. Neither shape is an FK, so **certify invariant
 16** gates them, as every cross-table rule in this corpus is gated.
 

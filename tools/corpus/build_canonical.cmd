@@ -55,7 +55,7 @@ REM The DCML score root (dcml_programme.md S1): expert-annotated scores transcri
 REM tools\corpus\dcml_to_midi.py --out d:\downloads\serenda\sources\dcml. External, like the
 REM played roster (CC BY-NC-SA 4.0); selection prefers its files (operator ruling R1).
 set DCML=%2
-if "%DCML%"=="" set DCML=d:\downloads\serenda\sources\dcml\canonical
+if "%DCML%"=="" set DCML=D:\Downloads\serenda\sources\dcml\canonical
 set ROOT=%~dp0..\..
 set DB=%ROOT%\corpus\canonical.db
 set PY=%ROOT%\.venv\Scripts\python.exe

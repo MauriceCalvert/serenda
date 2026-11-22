@@ -120,9 +120,12 @@
 # keeps its genre (BWV 566/4).
 #
 # REFUSED, and why -- an empty genre is honest, a wrong one is silent corruption:
-#   * CONCERTO movement names are tempo marks, all 121 of them but a handful. The handful
-#     that name a form (BWV 977/3 Giga, 1053/2 and 1055/2 Siciliano, 1061/3 Fuga, 1046/4
-#     Menuet) take it under the uniform rule above; the rest stay empty.
+#   * CONCERTO: catalogue movement genres record score-attested forms, including Giga,
+#     Fuga, Siciliano and Menuet. Tempo-only movements have blank genre. BWV 1055/2 is
+#     titled Larghetto in the score and its local MIDI adds a Siciliano description;
+#     that description does not supply an independently attested form.
+#   * The 2026-11-22 score and encoding checks are recorded in
+#     ../Tier3_Design/grammar_audit/movement_genre_coverage.md.
 #   * TRIO SONATA (BWV 525-530) movements are tempo marks. Empty.
 #   * The KEYBOARD TOCCATAS (BWV 910-916) are single continuous pieces the corpus split
 #     into 2-4 files; their sections are tempo-named or unnamed, the splits do not match the
@@ -8200,6 +8203,9 @@
   key: C minor
   scoring: Organ
   date: c.1709–1710
+  movements:
+  - ordinal: 1
+    title: Passacaglia and Fugue
 - catalog: BWV
   number: '583'
   title: Trio
@@ -8243,6 +8249,7 @@
   number: '588'
   title: Canzona
   section: organ
+  genre: canzona
   key: D minor
   scoring: Organ
   date: c.1703–1707
@@ -8326,6 +8333,10 @@
   key: D minor
   scoring: Organ
   date: c.1714–1717
+  movements:
+  - ordinal: 3
+    title: Fuga
+    genre: fugue
 - catalog: BWV
   number: '597'
   title: Concerto for solo organ
@@ -8333,6 +8344,10 @@
   genre: concerto
   key: E♭ major
   scoring: Organ
+  movements:
+  - ordinal: 2
+    title: Gigue
+    genre: gigue
 - catalog: BWV
   number: '598'
   title: Pedal-Exercitium (fragment)
@@ -12773,6 +12788,10 @@
   genre: concerto
   key: C minor
   scoring: Keyboard
+  movements:
+  - ordinal: 2
+    title: Fuga
+    genre: fugue
 - catalog: BWV
   number: '910'
   title: Toccata
@@ -12976,6 +12995,7 @@
   number: '931'
   title: Preludium, Klavierbüchlein WFB No. 29
   section: keyboard
+  genre: prelude
   key: A minor
   scoring: Keyboard
   date: 1720–1726
@@ -12983,6 +13003,7 @@
   number: '932'
   title: Preludium ex e♭, Klavierbüchlein WFB No. 28 (incomplete)
   section: keyboard
+  genre: prelude
   key: E minor
   scoring: Keyboard
   date: 1720–1726
@@ -13409,6 +13430,10 @@
   key: C major
   scoring: Keyboard
   date: July 1713– July 1714
+  movements:
+  - ordinal: 3
+    title: Giga
+    genre: gigue
 - catalog: BWV
   number: '978'
   title: Concerto for solo keyboard (7/16)
@@ -14625,6 +14650,10 @@
   key: E major
   scoring: Hc Str Bc
   date: c.1738
+  movements:
+  - ordinal: 2
+    title: Siciliano
+    genre: siciliano
 - catalog: BWV
   number: '1054'
   title: Concerto for harpsichord and orchestra No. 3
@@ -14702,6 +14731,10 @@
   section: orchestral
   genre: concerto
   key: C major
+  movements:
+  - ordinal: 3
+    title: Fuga. Vivace
+    genre: fugue
 - catalog: BWV
   number: '1062'
   title: Concerto for 2 harpsichords and orchestra No. 3
@@ -14718,6 +14751,10 @@
   key: D minor
   scoring: 3Hc Str Bc
   date: c.1730
+  movements:
+  - ordinal: 2
+    title: Alla Siciliana
+    genre: siciliano
 - catalog: BWV
   number: '1064'
   title: Concerto for 3 harpsichords and orchestra No. 2
@@ -14914,6 +14951,7 @@
   number: '1077'
   title: Canone doppio sopr' il soggetto (dedicated to Johann Fulde [de])
   section: canon
+  genre: canon
   key: G major
   scoring: 4V Bc
   date: '1747-10-15'
