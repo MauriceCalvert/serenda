@@ -18,8 +18,6 @@ from common.constants import (
     INTRICACY_SOLO,
     NO_STRETTO,
     PIECE_VALID_METRE_DENOMINATORS,
-    SUBJECT_LIBRARIES,
-    SUBJECT_LIBRARY_DEFAULT,
     SUBJECT_RHYTHM_DEFAULT,
     SUBJECT_RHYTHM_SOURCES,
 )
@@ -35,6 +33,7 @@ from brief.brief_resolver_instrument import resolve_instrument
 from brief.brief_resolver_affect import resolve_affect
 from brief.brief_resolver_journey import resolve_journey
 from brief.brief_resolver_metre import resolve_metre
+from brief.brief_resolver_subject_draw import resolve_subject_draw
 from brief.brief_resolver_subject_length import is_long_subject, resolve_subject_length
 from brief.brief_resolver_tempo import resolve_tempo
 from brief.brief_resolver_tune import resolve_tune
@@ -408,8 +407,7 @@ def resolve(
         # A pinned DCP subject (the `--subject <stem>` flag), passed straight
         # through to DcpSubjectSource. None (the default) for every normal brief.
         subject_stem=(str(brief["subject_stem"]) if brief.get("subject_stem") else None),
-        # WHICH library that pin reads (the `--subject-library` flag); `committed` unless named.
-        subject_library=_resolve_subject_library(brief),
+        **resolve_subject_draw(brief),
         # A given tune, read from its source (the cantus variation Form's; partite_genre.md S13).
         tune=tune_name,
         intricacy=intricacy,
@@ -430,16 +428,6 @@ def resolve(
     # that carries them is verified against this resolution rather than obeyed (#0506).
     assert_recorded_agree(brief=brief, resolved=resolved)
     return resolved
-
-
-def _resolve_subject_library(brief: dict) -> str:
-    """The subject library a `subject_stem` pin reads: `committed` (the swept library every genre
-    draws) unless the brief names another. External data -- an unknown name is refused with the
-    legal set named, never resolved to a path."""
-    name: str = str(brief.get("subject_library") or SUBJECT_LIBRARY_DEFAULT)
-    assert name in SUBJECT_LIBRARIES, (
-        f"subject_library {name!r} is not one of {list(SUBJECT_LIBRARIES)}")
-    return name
 
 
 def _resolve_engrave(merged: dict) -> tuple[tuple[int, int] | None, bool]:

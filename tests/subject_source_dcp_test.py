@@ -281,6 +281,21 @@ def check_a_prize_inside_the_cap_is_not_drawn_twice(tmp_path: Path) -> None:
     assert out.subject_degrees == _MAJ_A["subject_degrees"]
 
 
+def check_prize_only_draw_walks_only_the_prize_span(tmp_path: Path) -> None:
+    third = _row(seed=2, home_mode="major", degrees=[1, 3, 2, 1])
+    root = _library(tmp_path, [third, _MAJ_B], prizes=[_MAJ_A, _MAJ_B])
+    source = DcpSubjectSource(library_root=root)
+    brief = a_brief(mode="major", home_key="C", metre=(4, 4),
+                    subject_length_bars=1, harmonic_rhythm="bar", seed=0)
+    assert source.generate(brief=brief).source_stem == third["stem"]
+    prize_brief = dataclasses.replace(brief, subject_prizes_only=True)
+    assert source.generate(brief=prize_brief).source_stem == _MAJ_A["stem"]
+    next_prize = dataclasses.replace(prize_brief, draw_offset=1)
+    assert source.generate(brief=next_prize).source_stem == _MAJ_B["stem"]
+    with pytest.raises(AssertionError, match="No committed minor prize"):
+        source.generate(brief=dataclasses.replace(prize_brief, mode="minor", home_key="Am"))
+
+
 def check_unnamed_prize_row_is_refused(tmp_path: Path) -> None:
     """FALSIFIABLE: the naming invariant covers the PRIZE span too, because the union dedups by
     stem -- an unnamed prize would otherwise be silently dropped behind a `None` key rather than

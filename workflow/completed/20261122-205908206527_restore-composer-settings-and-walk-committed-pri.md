@@ -1,0 +1,3 @@
+## 2026-11-22 (20:59) — Restore Composer settings and walk committed prizes
+
+Composer now remembers form inputs and pane width across reloads. Custom MIDI registrations are stored with their uploads. Automatic subject selection keeps the committed prize span and lets the planner advance within it. The D-major harpsichord Invention at seed 1271 advanced from prize_C_55_3137 to prize_C_39_1791 and produced 33 bars, zero checker errors and nine warnings. The blind review found no blocker. The repeated exchange figures in bars 12–14 belong to the selected development device, and the brief register crossing in bar 18 belongs to the seated stretto. Chrome verified the form settings and the Custom label at minimum pane width.

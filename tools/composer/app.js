@@ -1,6 +1,9 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const controls = {};
+const settingsKey = "serenda.composer.settings";
+const widthKey = "serenda.composer.width";
+const minimumSeed = 1000, maximumSeed = 9999;
 let run, previewVersion = 0, busy = false, ready = false, defaults, options;
 const tabs = {messages:"Messages",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
@@ -40,7 +43,7 @@ const tweak = (...args) => field("tweak", ...args);
 brief("genre","Genre","select","Choose an enabled genre. This loads its form, compatible consorts and seed-dependent defaults.");
 brief("consort","Consort","select","Choose the instruments and parts. A blank value uses the genre's default binding.");
 brief("seed","Seed","number","Use an integer from 1000 through 9999 to reproduce the composition. Changing a Brief selection draws a fresh value.");
-const subject = brief("subject","Subject","text","Shows the selected subject. Custom accepts a validated monophonic MIDI for forms that compose with a subject pin.");
+const subject = brief("subject","Subject","text","Shows the first automatic candidate or the accepted Custom MIDI. The written Brief names the subject that was used.");
 subject.readOnly = true;
 const custom = document.createElement("button");
 custom.textContent = "Custom"; custom.disabled = true;
@@ -70,6 +73,45 @@ for (const [id,label,tip] of [
   box.type = "checkbox"; box.id = id; box.checked = id === "humanise"; box.disabled = true;
   text.append(box,label); $("checks").append(text); controls[id] = box; help(text,tip);
 }
+const settingsFields = Object.keys(controls).filter(id => id !== "subject");
+const briefFields = ["genre", "consort", "seed"];
+
+function readSetting(key) {
+  try { return JSON.parse(localStorage.getItem(key)); }
+  catch { return null; }
+}
+function writeSetting(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { /* The Composer remains usable with browser storage disabled. */ }
+}
+function saveSettings() {
+  const values = {};
+  for (const id of settingsFields) {
+    const input = controls[id];
+    if (input.type === "checkbox") values[id] = input.checked;
+    else if (defaults || briefFields.includes(id)) values[id] = input.value;
+  }
+  writeSetting(settingsKey, {...values, custom:options});
+}
+function restoreSettings(saved) {
+  for (const id of settingsFields) {
+    const input = controls[id], value = saved[id];
+    if (input.type === "checkbox") {
+      if (typeof value === "boolean") input.checked = value;
+    } else if (typeof value === "string" && id !== "genre" && id !== "consort") {
+      if (input.tagName !== "SELECT" || [...input.options].some(option => option.value === value))
+        input.value = value;
+    }
+  }
+}
+const commandPane = document.querySelector("aside");
+commandPane.addEventListener("change", event => {
+  if (settingsFields.includes(event.target.id)) saveSettings();
+});
+commandPane.addEventListener("input", event => {
+  if (["number", "text"].includes(event.target.type) && settingsFields.includes(event.target.id)) saveSettings();
+});
+
 function action(id,label,tip,handler) {
   const wrap = document.createElement("span"), button = document.createElement("button");
   button.id = id; button.textContent = label; button.disabled = true; button.onclick = handler;
@@ -118,54 +160,69 @@ function update() {
   $("publish").disabled = busy || !ready;
 }
 const selected = () => ({genre:$("genre").value,consort:$("consort").value,seed:Number($("seed").value)});
-const reseed = () => { $("seed").value = 1000 + Math.floor(Math.random()*9000); };
-function applyPreview(data) {
+const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
+const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
+function applyPreview(data, consort) {
   defaults = data;
-  choices("consort",data.consorts,selected().consort);
+  choices("consort",data.consorts,consort);
   choices("key",data.keys,data.key); choices("mode",["major","minor"],data.mode);
   choices("metre",data.metres,data.metre);
   choices("intricacy",["solo","ordinary","rich","tour_de_force","grail"],data.intricacy);
   choices("ornament",["plain","moderate","ornate"],data.ornament);
   $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
   $("subject").value = options?.filename || data.subject || "";
-  if (data.warning) message(data.warning);
-  update();
 }
-async function refresh(reroll) {
+async function refresh(reroll, saved = null) {
   const version = ++previewVersion;
-  if (reroll) reseed();
-  options = undefined;
+  if (reroll) $("seed").value = drawSeed();
+  options = saved?.custom;
   defaults = undefined;
+  subject.value = "";
   update();
   if (!$("genre").value) return;
+  const input = selected();
+  if (saved) {
+    input.consort = saved.consort || "";
+    if (!validSeed(input.seed)) input.seed = minimumSeed;
+  }
   try {
-    const data = await api("/preview",selected());
-    if (version === previewVersion) applyPreview(data);
+    const data = await api("/preview",input);
+    if (version !== previewVersion) return;
+    applyPreview(data, input.consort);
+    if (saved) restoreSettings(saved);
+    update();
+    if (saved && validSeed(selected().seed)) await refreshSubject({keepCustom:true, preferredMetre:saved.metre});
+    else if (saved) subject.value = options?.filename || "";
+    else {
+      if (data.warning) message(data.warning);
+      saveSettings();
+    }
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
 $("genre").onchange = () => { choices("consort",[]); refresh(true); };
 $("consort").onchange = () => refresh(true);
 $("seed").onchange = () => refresh(false);
-async function refreshSubject() {
+async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
   const version = ++previewVersion;
-  const previousMetre = $("metre").value;
   const data = {...selected(),home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
     intricacy:$("intricacy").value};
-  options = undefined; subject.value = ""; update();
+  if (!keepCustom) options = undefined;
+  subject.value = options?.filename || ""; update();
   try {
     const first = await api("/preview",data);
     if (version !== previewVersion) return;
-    const metre = first.metres.includes(previousMetre) ? previousMetre : first.metre;
+    const metre = first.metres.includes(preferredMetre) ? preferredMetre : first.metre;
     choices("metre",first.metres,metre);
     const result = metre === first.metre ? first : await api("/preview",{
       ...data,metre:metre.split("/").map(Number)
     });
     if (version !== previewVersion) return;
-    subject.value = result.subject || "";
-    if (result.warning) message(result.warning);
+    subject.value = options?.filename || result.subject || "";
+    if (result.warning && !options?.import_token) message(result.warning);
+    saveSettings();
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
-for (const id of ["key","mode","intricacy","metre"]) $(id).onchange = refreshSubject;
+for (const id of ["key","mode","intricacy","metre"]) $(id).onchange = () => refreshSubject();
 $("humanise").onchange = () => { if (!$("humanise").checked) $("render").checked = false; update(); };
 function request() {
   const raw = $("duration").value.trim();
@@ -187,9 +244,10 @@ picker.onchange = async () => {
     const brief = request();
     busy = true; update(); message("Validating "+file.name+"…");
     const midi = Array.from(new Uint8Array(await file.arrayBuffer()));
-    const seed = 1000 + Math.floor(Math.random()*9000);
+    const seed = drawSeed();
     options = await api("/subject",{...brief,midi,filename:file.name,seed});
     $("seed").value = seed; subject.value = options.filename;
+    saveSettings();
     message("Accepted "+options.filename);
   } catch (error) { message(error.message); }
   finally { busy = false; update(); }
@@ -259,14 +317,27 @@ help($("roll-play"),"Start or stop the MIDI preview.");
 help($("seek"),"Move the playback position within the piece.");
 const divider = $("divider");
 help(divider,"Drag or use Left and Right arrow keys to resize the command pane.");
-function resize(width) { document.documentElement.style.setProperty("--width",Math.max(245,Math.min(innerWidth-220,width))+"px"); }
+function resize(width, remember = false) {
+  const applied = Math.max(245, Math.min(innerWidth - 220, width));
+  document.documentElement.style.setProperty("--width", applied + "px");
+  if (remember) writeSetting(widthKey, applied);
+}
 divider.onpointerdown = event => divider.setPointerCapture(event.pointerId);
-divider.onpointermove = event => { if (divider.hasPointerCapture(event.pointerId)) resize(event.clientX); };
+divider.onpointermove = event => { if (divider.hasPointerCapture(event.pointerId)) resize(event.clientX, true); };
 divider.onkeydown = event => {
   if (!["ArrowLeft","ArrowRight"].includes(event.key)) return;
-  event.preventDefault(); resize(divider.offsetLeft+(event.key === "ArrowLeft" ? -15 : 15));
+  event.preventDefault(); resize(divider.offsetLeft+(event.key === "ArrowLeft" ? -15 : 15), true);
 };
 new ResizeObserver(() => { if (!$("piano-panel").hidden) drawRoll(currentPosition()); }).observe($("roll"));
 activate("messages");
 update();
-api("/genres").then(values => choices("genre",values)).catch(error => message(error.message));
+const savedWidth = readSetting(widthKey);
+if (Number.isFinite(savedWidth)) resize(savedWidth);
+api("/genres").then(values => {
+  const saved = readSetting(settingsKey);
+  choices("genre", values, values.includes(saved?.genre) ? saved.genre : "");
+  if (!saved) return;
+  $("seed").value = saved.seed ?? "";
+  restoreSettings(saved);
+  if ($("genre").value) return refresh(false, saved);
+}).catch(error => message(error.message));

@@ -9,11 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from midi_preview import roll_data
 from preview_samples import local_asset
 from composer_inputs import genres, import_subject, preview
-from composer_jobs import RUNS, Jobs, artifact
+from composer_jobs import RUNS, UPLOADS, Jobs, artifact
 
 class ComposerHandler(BaseHTTPRequestHandler):
     jobs = Jobs()
-    imports: dict[str, dict] = {}
 
     def send_data(self, body: bytes, mime: str, status: int = 200) -> None:
         self.send_response(status)
@@ -43,12 +42,10 @@ class ComposerHandler(BaseHTTPRequestHandler):
             self.reply(preview(data))
             return
         if self.path == "/subject":
-            imported = import_subject(data, RUNS / "uploads")
-            self.imports[imported["import_token"]] = imported
-            self.reply({key: imported[key] for key in ("import_token", "filename")})
+            self.reply(import_subject(data, UPLOADS))
             return
         if self.path == "/compose":
-            self.reply({"run": self.jobs.compose(data, self.imports)})
+            self.reply({"run": self.jobs.compose(data)})
             return
         if self.path == "/publish":
             run = data.get("run")

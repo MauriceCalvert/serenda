@@ -150,7 +150,7 @@ def _build_entry(
         f"{'scheduled grail device' if scheduled_device else 'treatment/anchor'} candidate of the delay x "
         f"lead-drop x CS-anchor grid seats free of checker ERRORs; the best carries "
         f"{[(f.kind, str(f.onset)) for f in faults]} -- the subject cannot carry this entry in its station's key "
-        f"and context, so the planner refuses it (plan_execute.md S7.4.1 (C)) and the plan walk draws the next")
+        f"and context. The plan walk can draw another subject for an unpinned brief (plan_execute.md S7.4.1 (C)).")
     return spec
 
 

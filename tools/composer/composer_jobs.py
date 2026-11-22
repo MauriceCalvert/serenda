@@ -13,6 +13,7 @@ import yaml
 from composer_inputs import ROOT, compose_brief
 
 RUNS = ROOT / "output" / "composer"
+UPLOADS = RUNS / "uploads"
 ARTIFACTS = {"brief", "note", "trace", "pdf", "mid", "flac"}
 OPTION_KEYS = ("score", "annotate", "humanise", "render", "video")
 
@@ -54,8 +55,8 @@ class Jobs:
         self.processes: dict[tuple[str, str], subprocess.Popen] = {}
         self.publish_lock = Lock()
 
-    def compose(self, data: dict, imports: dict[str, dict]) -> str:
-        brief = compose_brief(data, imports)
+    def compose(self, data: dict) -> str:
+        brief = compose_brief(data, UPLOADS)
         options = {key: data.get(key, key == "humanise") for key in OPTION_KEYS}
         assert all(type(value) is bool for value in options.values()), "Expected checkbox values."
         assert not options["render"] or options["humanise"], "Render requires Humanise."

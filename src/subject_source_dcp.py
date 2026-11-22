@@ -87,11 +87,10 @@ class DcpSubjectSource:
     pair per (frame, mode, seed) -- deterministic, no retry loop (a committed row
     is already certified), so `max_attempts` is inert."""
 
-    def __init__(self, *, library_root: Path | None = None, prizes_only: bool = False) -> None:
+    def __init__(self, *, library_root: Path | None = None) -> None:
         # None (production) = follow the brief's named library (`committed` by default); an
         # explicit root is the test seam and wins, as it always did.
         self._root: Path | None = library_root
-        self._prizes_only = prizes_only
 
     def generate_subject(self, *, brief: ResolvedBrief) -> Subject:
         """Compose ONE product-A subject on-demand (no committed library): a head class drawn from
@@ -162,7 +161,7 @@ class DcpSubjectSource:
             f"(tools/dcp_promote_subjects.py) -- DCP is the sole subject source."
         )
         manifest: dict = read_yaml(manifest_path, yaml.CSafeLoader)
-        if self._prizes_only and brief.subject_stem is None:
+        if brief.subject_prizes_only:
             prizes: list[dict] = manifest.get("prizes") or []
             assert any(row.get("home_mode") == brief.mode for row in prizes), (
                 f"No committed {brief.mode} prize for subject frame {frame_dir!r}. "

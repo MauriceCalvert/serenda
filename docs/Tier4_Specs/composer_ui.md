@@ -4,9 +4,9 @@ Run `.venv\Scripts\python.exe tools\composer\serve.py` from the checkout and ope
 
 ## Command pane
 
-The full-height left pane has a draggable divider and three groups. Every control supplies detailed help on hover and keyboard focus, including when unavailable.
+The full-height left pane has a draggable divider and three groups. Every control supplies detailed help on hover and keyboard focus, including when unavailable. The browser remembers the command-pane width, selections, text and checkbox values, and the accepted Custom subject for this local address. A reload restores those settings without drawing a new seed. Custom subjects remain registered while their local upload files are available.
 
-- **Brief** starts with only Genre enabled. Dropdowns start blank and sort by label. Genre lists the enabled YAML presets. Consort lists compatible bindings. Changing Genre, Consort, or the accepted Custom subject draws a seed from 1000 through 9999. Seed is editable. Subject displays the chosen filename and Custom validates a monophonic MIDI against the resolved subject frame before accepting it. Automatic selection uses only committed prizes. When the genre mines a range of subject lengths, the composer applies the mined weights to lengths whose frame has an eligible prize for the brief. It records the selected length and subject pin. The saved brief records the seed and subject identity.
+- **Brief** starts with only Genre enabled. Dropdowns start blank and sort by label. Genre lists the enabled YAML presets. Consort lists compatible bindings. Changing Genre, Consort, or the accepted Custom subject draws a seed from 1000 through 9999. Seed is editable. Subject previews the first automatic candidate or displays the accepted Custom filename. Custom validates and pins a monophonic MIDI against the resolved frame. Automatic library selection uses only committed prizes. When the genre mines a range of subject lengths, the composer applies the mined weights to lengths whose frame has an eligible prize for the brief. The planner can advance through that frame's prizes if it refuses a subject. The saved brief records the seed, frame length and the subject the piece used.
 - **Tweaks** resolve from Brief. Key and Mode select the tonic and modality. Title is the engraving title. Intricacy is enabled where the form can filter a library draw by intricacy. Tempo is in BPM. Time signature lists eligible metres. Duration is the target playing time in minutes and seconds, including the close. It gives the form room to finish complete musical units. Ornament selects the ornamentation level. Humanise starts checked. Render, Video, Score and Annotate start unchecked. Render produces audio, Video requests a published video, Score produces a PDF, and Annotate adds analytical marks.
 - **Actions** are Compose, Play and Publish. Compose submits the brief and streams messages. Play and Publish target a successful completed run. Play uses MIDI playback in the piano roll. Publish uses the captured run inputs, including its performance and output choices.
 
@@ -17,6 +17,8 @@ Messages activates when new job output arrives. Piano roll inherits the lab's ro
 To build the standalone ZIP from an existing regulated VCSL install, run `.venv\Scripts\python.exe tools\composer\pack_preview_samples.py output\composer\preview-bank.zip`. Versilian distributes the samples under [CC0](https://versilian-studios.com/vcsl/). Score shows the PDF inline. Brief, Note and Trace display the corresponding written files as text.
 
 ## Compose contract
+
+`subject_prizes_only: true` restricts the automatic library draw to the committed prize span for the resolved frame. It cannot be combined with a subject pin or the imported library.
 
 `--metre N/D` is an explicit composing metre. Resolve it through the same production validation as a brief's `metre` field. The UI derives metre choices and defaults from the same resolver, including restrictions from formation and mode.
 

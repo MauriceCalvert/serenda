@@ -68,7 +68,7 @@ def brief_mapping(brief: object) -> dict:
         "under that name without colliding -- rename one of them")
     out: dict = {}
     for key, value in data.items():
-        if ((key == "metric_feint" and value is False) or (key == "ornamentation" and value == "plain")
+        if ((key in {"metric_feint", "subject_prizes_only"} and value is False) or (key == "ornamentation" and value == "plain")
                 or (key in {"canon", "playback_tempo_bpm", "variant", "duration_seconds"} and value is None)):
             continue
         if key in _FLAT:
