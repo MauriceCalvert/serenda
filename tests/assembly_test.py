@@ -88,7 +88,7 @@ def check_a_suite_of_chains_draws_one_per_work_and_every_chain_is_reachable() ->
 
 @pytest.mark.parametrize("spec, match", [
     ({"movements": ["x"], "chains": {"a": ["x"]}}, "exactly one"),
-    ({"consort": "harpsichord4_hands"}, "exactly one"),
+    ({"consort": "harpsichord"}, "exactly one"),
     ({"chains": {}}, "non-empty mapping"),
 ])
 def check_a_malformed_suite_of_chains_is_refused(spec: dict, match: str, tmp_path: Path) -> None:
@@ -114,7 +114,7 @@ def check_the_capriccio_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypat
                   humanise_profile=None)
     assert [b.get("opening_cell") for b in briefs] == [None, [2, 2, -2]], "the fugue takes the capriccio's opening cell"
     assert [(b["genre"], b["seed"], b["consort"]) for b in briefs] == [
-        ("capriccio", 1002, "harpsichord4_hands"), ("fugue4", 1002, "harpsichord4_hands")]
+        ("capriccio", 1002, "harpsichord"), ("fugue4", 1002, "harpsichord")]
     # toccata_implement.md D1: the fugue's episodes walk; the capriccio carries no walk. The fugue4 preset walks too
     # since 2026-10-09 (design_fortspinnung.md S8.14.15), the same population the suite names.
     assert [b.get("episode_idiom") for b in briefs] == [None, "wtc4"]
@@ -129,9 +129,9 @@ def check_the_capriccio_fugue_suite_is_live_and_takes_an_explicit_seed(monkeypat
         compose_suite(occasion="capriccio_fugue", home_key="Dm", seed=1002, seeds=(1002,), trace=False,
                       humanise_profile=None)
     briefs.clear()
-    compose_suite(occasion="capriccio_fugue", home_key="C", seed=1000, consorts=(None, "harpsichord4_woven"),
+    compose_suite(occasion="capriccio_fugue", home_key="C", seed=1000, consorts=(None, "recorder_quartet"),
                   trace=False, humanise_profile=None)
-    assert [b["consort"] for b in briefs] == ["harpsichord4_hands", "harpsichord4_woven"], "S6o.3: a woven fugue"
+    assert [b["consort"] for b in briefs] == ["harpsichord", "recorder_quartet"]
     with pytest.raises(AssertionError, match="explicit consorts"):
         compose_suite(occasion="capriccio_fugue", home_key="C", seed=1000, consorts=("x", "y", "z"), trace=False,
                       humanise_profile=None)

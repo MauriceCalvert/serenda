@@ -1,28 +1,34 @@
-# The clavichord "consort" -- one instrument, both hands, the intimate keyboard
-# sibling of the harpsichord consort (data/consorts/harpsichord.yaml). Both voices
-# bind the SAME instrument / mix / profile: reaper.yaml maps the `clavichord` mix
-# stem to src/publisher/fx_sources/clavichord.rpp, and reaper_render clones that one
-# saved track per hand's MIDI channel. Velocity path (a struck/plucked keyboard, no
-# CC1 dynamic stream): its mix names the `vcsl` target, so the render gate asks it for no CC,
-# like the harpsichord's.
-#
-# Structure is copied verbatim from the harpsichord consort (one instrument, one distance ->
-# uniform send); only the timbre changes. Both hands sit at unity, derived by
-# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
-# A clavichord wanting another balance needs a ruling on that rule, or its own per-voice
-# `duck_depth_db` -- not a `level_db` here, which the rule refuses. pan is derived by register (the global stereo
-# rule, render_mix.md section 5.3): right hand +0.35, left -0.35.
-formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
-voices:
-  - {index: 0, part: upper, instrument: clavichord, actuator: right_hand, profile: clavichord, mix: clavichord, send: 0.25}
-  - {index: 1, part: lower, instrument: clavichord, actuator: left_hand, profile: clavichord, mix: clavichord, send: 0.25}
+# Layouts bind musical parts to this keyboard, its hands and any pedals.
+default_voice_count: 2
+default_layouts:
+  2: two_hands
+layouts:
+  two_hands:
+    # The clavichord "consort" -- one instrument, both hands, the intimate keyboard
+    # sibling of the harpsichord consort (data/consorts/harpsichord.yaml). Both voices
+    # bind the SAME instrument / mix / profile: reaper.yaml maps the `clavichord` mix
+    # stem to src/publisher/fx_sources/clavichord.rpp, and reaper_render clones that one
+    # saved track per hand's MIDI channel. Velocity path (a struck/plucked keyboard, no
+    # CC1 dynamic stream): its mix names the `vcsl` target, so the render gate asks it for no CC,
+    # like the harpsichord's.
+    #
+    # Structure is copied verbatim from the harpsichord consort (one instrument, one distance ->
+    # uniform send); only the timbre changes. Both hands sit at unity, derived by
+    # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
+    # A clavichord wanting another balance needs a ruling on that rule, or its own per-voice
+    # `duck_depth_db` -- not a `level_db` here, which the rule refuses. pan is derived by register (the global stereo
+    # rule, render_mix.md section 5.3): right hand +0.35, left -0.35.
+    formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: upper, instrument: clavichord, actuator: right_hand, profile: clavichord, mix: clavichord, send: 0.25}
+      - {index: 1, part: lower, instrument: clavichord, actuator: left_hand, profile: clavichord, mix: clavichord, send: 0.25}
 
-balance:
-  ramp_ms: 120.0
-  lead:
-    level_db: 0.0
-  duck:
-    velocity_trim: 6
-    default_fill: 1.0
-    articulation:
-      staccato: {fill: 0.55}
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}

@@ -126,12 +126,13 @@ def _probe(host: ReaperHost, consort: str, consort_mix: ConsortMix,
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--consort-layout", help="Layout in the canonical consort file.")
     parser.add_argument("--consort", required=True, help="a one-voice data/consorts/ stem")
     parser.add_argument("--passes", type=int, default=2, help="notes per region")
     parser.add_argument("--record", type=Path, default=_RECORD, help="the calibration record")
     parser.add_argument("--write", action="store_true", help="write `played` into the record")
     args = parser.parse_args()
-    _, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort))
+    _, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort, layout=args.consort_layout), layout=args.consort_layout)
     assert len(consort_mix.mixes) == 1, f"{args.consort} is not one voice: probe a patch alone"
     probes, found = _probe(load_reaper_host(), args.consort, consort_mix, args.passes)
     _report(probes, found)

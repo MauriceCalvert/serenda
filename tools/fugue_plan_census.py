@@ -15,7 +15,7 @@ import sys
 from multiprocessing import Pool
 
 _WORKERS: int = 16
-_BRIEF: dict = {"genre": "fugue4", "consort": "harpsichord4_woven", "episode_idiom": "wtc4",
+_BRIEF: dict = {"genre": "fugue4", "consort": "harpsichord", "consort_layout": "four_hands", "episode_idiom": "wtc4",
                 "restatement_variation": "toccata_fugues"}
 
 

@@ -24,7 +24,7 @@ SUITES_PATH: Path = TAXONOMY_DIR / "suites.yaml"
 # harmonic_rhythm, scope, ...).
 _MOVEMENT_RESERVED: frozenset[str] = frozenset({"genre", "tempo", "head_from"})
 # The keys a suite MAPPING may carry: a stale one is refused, never silently ignored (L021).
-_SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "movements", "chains"})
+_SUITE_MAPPING_KEYS: frozenset[str] = frozenset({"consort", "consort_layout", "movements", "chains"})
 # A suite of CHAINS composes ONE named movement list per work, drawn by the work's seed on this salt, each chain weighed
 # equal (no share of Bach's seven is the target).
 _CHAIN_SALT: int = 0xC4A1
@@ -50,6 +50,7 @@ class SuitePlan:
     consort: str | None
     movements: tuple[MovementSpec, ...]
     chain: str | None = None
+    consort_layout: str | None = None
 
 
 def _drawn(spec: dict, *, occasion: str, seed: int | None) -> tuple[object, str | None]:
@@ -104,6 +105,7 @@ def load_suite_plan(occasion: str, *, seed: int | None = None, path: Path | None
     )
     spec: object = suites[occasion]
     chain: str | None = None
+    consort_layout: str | None = None
     if isinstance(spec, list):
         movements_raw: object = spec
         consort: str | None = None
@@ -119,6 +121,9 @@ def load_suite_plan(occasion: str, *, seed: int | None = None, path: Path | None
         )
         movements_raw, chain = _drawn(spec, occasion=occasion, seed=seed)
         consort = spec.get("consort")
+        consort_layout = spec.get("consort_layout")
+        assert consort_layout is None or (type(consort_layout) is str and consort), (
+            f"{source.name}: {occasion!r} consort_layout requires a named consort and a layout name.")
         assert consort is None or isinstance(consort, str), (
             f"{source.name}: {occasion!r} consort must be a stem, got {consort!r}"
         )
@@ -126,7 +131,7 @@ def load_suite_plan(occasion: str, *, seed: int | None = None, path: Path | None
         f"{source.name}: {occasion!r} must list at least one movement genre"
     )
     return SuitePlan(consort=consort, movements=tuple(_parse_movement(m, occasion) for m in movements_raw),
-                     chain=chain)
+                     chain=chain, consort_layout=consort_layout)
 
 
 def movement_genres(occasion: str, *, seed: int | None = None) -> list[str]:

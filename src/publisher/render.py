@@ -33,6 +33,7 @@ def _render_cmd(
     human_mid: Path,
     out_flac: Path,
     consort: str,
+    consort_layout: str | None = None,
     reaper_config: Path | None,
     reverb: bool,
 ) -> list[str]:
@@ -49,6 +50,8 @@ def _render_cmd(
         "--consort", consort,
         "--out", str(out_flac),
     ]
+    if consort_layout is not None:
+        cmd += ["--consort-layout", consort_layout]
     if reaper_config is not None:
         cmd += ["--reaper-config", str(reaper_config)]
     if not reverb:
@@ -61,6 +64,7 @@ def render_flac(
     human_mid: Path,
     out_flac: Path,
     consort: str,
+    consort_layout: str | None = None,
     reaper_config: Path | None = None,
     reverb: bool = True,
 ) -> Path:
@@ -81,7 +85,7 @@ def render_flac(
     )
     out_flac.parent.mkdir(parents=True, exist_ok=True)
     cmd: list[str] = _render_cmd(
-        human_mid=human_mid, out_flac=out_flac, consort=consort,
+        human_mid=human_mid, out_flac=out_flac, consort=consort, consort_layout=consort_layout,
         reaper_config=reaper_config, reverb=reverb,
     )
     proc = subprocess.run(cmd, capture_output=True, text=True)

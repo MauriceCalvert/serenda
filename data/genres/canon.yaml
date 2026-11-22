@@ -17,7 +17,8 @@ variants:
       tempo: 92
       default_affect: Freude
       humanisation_intensity: 0.4
-      consort: harpsichord3
+      consort: harpsichord
+      consort_layout: three_fixed
       continuous_flow: true
       harmonic_rhythm: bar
       scope: short

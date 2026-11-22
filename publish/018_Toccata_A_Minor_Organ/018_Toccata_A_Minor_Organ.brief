@@ -41,7 +41,8 @@ ground_degrees:
 - 4
 - 5
 - 1
-consort: organ_toccata
+consort: organ
+consort_layout: toccata
 title: null
 lead_strategy: round_robin
 continuous_flow: true

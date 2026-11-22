@@ -115,8 +115,9 @@ def check_the_static_plan_keeps_an_exempt_voice_leading() -> None:
 
 def _consorts() -> list[tuple[str, int]]:
     out: list[tuple[str, int]] = []
+    from mix.consort import consort_voice_count
     for path in sorted(_CONSORTS_DIR.glob("*.yaml")):
-        count: int = len(yaml.safe_load(path.read_text(encoding="utf-8"))["voices"])
+        count = consort_voice_count(path.stem)
         out.append((path.stem, count))
     return out
 
@@ -166,7 +167,7 @@ def check_a_zero_depth_consort_never_rides(stem: str = "", voice_count: int = 0)
         for voice in range(count):
             assert {db for _onset, db in plan.level_rides[voice].points} == {0.0}, (name, voice)
 
-@pytest.mark.parametrize(("stem", "voices"), [("organ", 2), ("organ_trio", 3), ("organ4_woven", 4)])
+@pytest.mark.parametrize(("stem", "voices"), [("organ", 2), ("organ", 3), ("organ", 4)])
 def check_fixed_registration_never_changes_foreground_gain(stem: str, voices: int) -> None:
     binding, mix = load_consort(stem, voice_count=voices)
     plan = _plan(mix, first_part=binding.formation.first_in_order())

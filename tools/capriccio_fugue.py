@@ -37,8 +37,8 @@ from publisher.render import render_flac
 
 _REPO: Path = Path(__file__).resolve().parents[1]
 _OCCASION: str = "capriccio_fugue"           # the default suite; --occasion names another (S4e)
-_CONSORT: str = "harpsichord4_hands"       # the suite's one consort (suites.yaml), read by the render
-_WOVEN: dict[str, str] = {"sinfonia": "harpsichord3_woven"}  # a genre's consort when --fugue-consort names none
+_CONSORT: str = "harpsichord"       # the suite's one consort (suites.yaml), read by the render
+_FUGUE_CONSORTS: dict[str, str] = {"sinfonia": _CONSORT}  # a genre's consort when --fugue-consort names none
 _FUGUES: frozenset[str] = frozenset({"fugue4", "sinfonia"})  # the woven movements' genres: the four-part fugues (and
 # S4e's slow imitative section), and the three-part one (toccata.md S6aa: Bach's toccata fugues sound three voices at
 # 23-69% of onsets, four at 0-16%)
@@ -53,9 +53,9 @@ def _work_brief(args: argparse.Namespace, suite: SuiteResult) -> dict:
     for m in suite.movements:
         assert m.result.brief is not None, f"movement {m.index} ({m.occasion}) surfaced no resolved brief"
         movements.append({"genre": m.occasion, "seed": m.result.brief.seed, "consort": m.result.brief.consort,
-                          "subject": m.result.drawn_subject})
+                          "consort_layout": m.result.brief.consort_layout, "subject": m.result.drawn_subject})
     return {"occasion": args.occasion, "home_key": args.home_key, "seed": args.seed, "fugue_seed": args.fugue_seed,
-            "fugue_consort": args.fugue_consort, "chain": suite.chain, "movements": movements}
+            "fugue_consort": args.fugue_consort, "fugue_layout": args.fugue_layout, "chain": suite.chain, "movements": movements}
 
 
 def _compose(args: argparse.Namespace, *, out: Path) -> tuple[SuiteResult, Path, int]:
@@ -69,8 +69,9 @@ def _compose(args: argparse.Namespace, *, out: Path) -> tuple[SuiteResult, Path,
     suite = compose_suite(occasion=args.occasion, home_key=args.home_key, seed=args.seed,
                           output_dir=out / "_sections",
                           seeds=tuple(args.fugue_seed if i == last else None for i in range(len(genres))),
-                          consorts=tuple(args.fugue_consort or _WOVEN.get(g) if g in _FUGUES else None
-                                         for g in genres))
+                          consorts=tuple(args.fugue_consort or _FUGUE_CONSORTS.get(g) if g in _FUGUES else None
+                                         for g in genres),
+                          consort_layouts=tuple(args.fugue_layout if g in _FUGUES else None for g in genres))
     results = [m.result for m in suite.movements]
     # A publish stages the work alone in its own folder: the bundle takes every file there (publish.rehome).
     home: Path = out / "work" if args.publish else out
@@ -95,7 +96,7 @@ def _publish(args: argparse.Namespace) -> int:
             f"{work.name}: the checker exits {checked} on the joined work, so it is not fit for audition (E010) and "
             f"is not published; compose it with --out to read its faults")
         bundle: Path = publish_work(
-            staging=work.parent, work_name=work.name, title=_TITLE, home_key=args.home_key, consort=_CONSORT,
+            staging=work.parent, work_name=work.name, title=_TITLE, home_key=args.home_key, consort=_CONSORT, consort_layout="four_hands",
             index=args.index, movements=tuple(WorkMovement(heading=_HEADINGS[m.occasion], result=m.result)
                                               for m in suite.movements))
     print(f"published {bundle}")
@@ -109,9 +110,9 @@ def main() -> int:
     parser.add_argument("--seed", type=int, required=True, help="the work's seed (the capriccio's)")
     parser.add_argument("--fugue-seed", type=int, default=None,
                         help="the fugue's seed outright (default: the suite's salted seed)")
+    parser.add_argument("--fugue-layout", help="Explicit layout for the fugue consort.")
     parser.add_argument("--fugue-consort", default=None,
-                        help="the fugue's consort outright (default: the suite's one player); harpsichord4_woven "
-                             "is four players on the one harpsichord, S6o.3")
+                        help="the fugue's consort (default: the suite's one player)")
     parser.add_argument("--occasion", default=_OCCASION, help="the suite (data/taxonomy/suites.yaml): capriccio_fugue, "
                         "capriccio_imitation_fugue (toccata_implement.md S4e), capriccio_arioso_fugue (S4f), "
                         "capriccio_fast_arioso_fugue (toccata.md S6s) or "
@@ -133,7 +134,7 @@ def main() -> int:
     _suite, work, checked = _compose(args, out=args.out)
     if checked or args.no_render:
         return checked
-    flac = render_flac(human_mid=Path(f"{work}.human.mid"), out_flac=work.with_suffix(".flac"), consort=_CONSORT)
+    flac = render_flac(human_mid=Path(f"{work}.human.mid"), out_flac=work.with_suffix(".flac"), consort=_CONSORT, consort_layout="four_hands")
     work.with_suffix(".rpp").unlink(missing_ok=True)
     print(f"rendered {flac}")
     return 0

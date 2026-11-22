@@ -41,7 +41,7 @@ INLINE_ONLY_FLAGS: tuple[tuple[str, str], ...] = (
     ("affect", "--affect"), ("realizer", "--realizer"), ("borrow_mine", "--borrow-mine"),
     ("subject", "--subject"), ("subject_library", "--subject-library"),
     ("intricacy", "--intricacy"), ("title", "--title"),
-    ("consort", "--consort"),
+    ("consort", "--consort"), ("consort_layout", "--consort-layout"), ("voices", "--voices"),
 )
 
 
@@ -171,7 +171,7 @@ def brief_dict_from_args(args: argparse.Namespace) -> dict:
     for arg_name, brief_key in (
         ("realizer", "realizer"), ("subject", "subject_stem"),
         ("subject_library", "subject_library"), ("intricacy", "intricacy"),
-        ("title", "title"), ("consort", "consort"), ("ornament", "ornamentation"),
+        ("title", "title"), ("consort", "consort"), ("consort_layout", "consort_layout"), ("voices", "voice_count"), ("ornament", "ornamentation"),
     ):
         value = getattr(args, arg_name, None)
         if value is not None:

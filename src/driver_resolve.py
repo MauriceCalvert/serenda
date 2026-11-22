@@ -52,9 +52,9 @@ def _resolve_scoring(
     placeholders: frozenset[int] = frozenset()
     if brief.consort is not None:
         binding, consort_mix = load_consort(
-            brief.consort, voice_count=brief.voice_count)
+            brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout)
         profiles: tuple[str, ...] = consort_mix.profiles
-        placeholders = consort_placeholders(brief.consort)
+        placeholders = consort_placeholders(brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout)
     else:
         binding = _default_binding(brief=brief)
         profiles = load_default_profiles()

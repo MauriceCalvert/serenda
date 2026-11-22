@@ -185,6 +185,8 @@ def _build_parser() -> argparse.ArgumentParser:
              "IS who plays, so the humanise INSTRUMENT is derived from it -- --humanise then "
              "only chooses the STYLE (baroque/cantabile), and no --humanise is needed at all.",
     )
+    parser.add_argument("--consort-layout", help="Explicit layout from the chosen consort file.")
+    parser.add_argument("--voices", type=int, choices=(1, 2, 3, 4), help="Number of musical parts.")
     parser.add_argument(
         "--tempo", type=int, default=None,
         help="override playback tempo (BPM); default uses the genre's tempo",

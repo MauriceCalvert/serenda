@@ -24,13 +24,13 @@ from common.formation_binding import load_default_binding
 from mix.consort import consort_placeholders, load_consort_binding
 
 
-def line_for(*, consort: str | None, voice_count: int) -> str:
+def line_for(*, consort: str | None, voice_count: int, layout: str | None = None) -> str:
     """The FORMATION line of a piece of *voice_count* voices on *consort* (None: the default binding)."""
     binding: FormationBinding = (
         load_default_binding(voice_count=voice_count) if consort is None
-        else load_consort_binding(consort, voice_count=voice_count))
+        else load_consort_binding(consort, voice_count=voice_count, layout=layout))
     return formation_line_of_binding(
-        binding=binding, placeholders=frozenset() if consort is None else consort_placeholders(consort))
+        binding=binding, placeholders=frozenset() if consort is None else consort_placeholders(consort, voice_count=voice_count, layout=layout))
 
 
 def line_of_brief(path: Path) -> str:
@@ -40,7 +40,7 @@ def line_of_brief(path: Path) -> str:
         f"{path}: not a .brief (a mapping with an int `voice_count`)")
     consort = brief.get("consort")
     assert consort is None or isinstance(consort, str), f"{path}: `consort` must be a consort stem, got {consort!r}"
-    return line_for(consort=consort, voice_count=brief["voice_count"])
+    return line_for(consort=consort, voice_count=brief["voice_count"], layout=brief.get("consort_layout"))
 
 
 def main(argv: Sequence[str]) -> int:

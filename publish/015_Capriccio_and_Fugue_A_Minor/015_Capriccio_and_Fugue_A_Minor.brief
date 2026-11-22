@@ -7,9 +7,11 @@ chain: arioso
 movements:
 - genre: capriccio
   seed: 1001
-  consort: harpsichord4_hands
+  consort: harpsichord
+  consort_layout: four_hands
   subject: null
 - genre: sinfonia
   seed: 2010
-  consort: harpsichord3_woven
+  consort: harpsichord
+  consort_layout: three_fixed
   subject: subject_Am_1156_99

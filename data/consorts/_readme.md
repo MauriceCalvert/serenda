@@ -1,6 +1,10 @@
 # consorts
 
-One **consort** per file: `<name>.yaml` binds a genre's voices to real instruments and to their
+One **consort** per file. Each keyboard has one file with `layouts`, `default_layouts` by voice count, and a `default_voice_count` for tools that do not start from a brief. A brief records `consort`, `voice_count`, and the selected `consort_layout`. Mixed ensembles with one fixed arrangement keep a single `formation` and `voices` list. In the CLI, `--voices` requests a genre-supported count and `--consort-layout` requests an explicit layout.
+
+For keyboards the certificate owner is `<consort>--<layout>`. Certify an explicit layout with `--consort <name> --consort-layout <layout>`. The organ's `ground`, `trio` and `toccata` layouts retain distinct part and mix bindings. The harpsichord's `four_hands` and `four_duo` layouts bind one and two players respectively.
+
+Each file: `<name>.yaml` binds a genre's voices to real instruments and to their
 render treatment -- which player sounds each voice, how it is seated in the mix (pan, reverb
 depth, static level), and the dynamic lead/duck balance between voices. A genre names one with
 `consort: <stem>` (`data/genres/`); the consort replaced the flat `instrumentation:` list (retired at
@@ -29,7 +33,7 @@ A keyboard consort (`harpsichord`, `organ`, `piano`) binds the SAME instrument t
 one polyphonic player -- and seats each part on a hand: the foundation on `left_hand`, every other
 part on `right_hand` (its formation's parts are `band: body`, so the hands wander and plan in the
 keyboard's union band). A duo/consort (`violin_cello`, `recorder_quartet`) binds one instrument per part,
-each its own player in its own compass. The ORGAN TRIO (`organ_trio`, stage O) binds ONE instrument,
+each its own player in its own compass. The ORGAN TRIO (`organ / trio`, stage O) binds ONE instrument,
 `organ_two_manual`, to three players: each row seats its part on its own actuator (manual I, manual II, the
 pedal), and the formation makes each a separate body -- three single-line players on one organ, none a keyboard
 (a keyboard is a body of two or more parts on a multi-actuator instrument, nvoice_parts.md S6.1). The sound a part plays is its row's `mix` stem's fx_source
@@ -95,20 +99,17 @@ nothing composed or rendered: a render still sounds it unless `--voice` leaves i
 |---|---|---|---|
 | `harpsichord`, `clavichord`, `piano` | +0.35 / -0.35 | 0 / 0 | as authored / all duck |
 | `organ` | +0.35 / -0.35 | 0 / 0 | fixed registration / neither hand ducks |
-| `harpsichord3` | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
-| `harpsichord4` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `harpsichord / three_fixed` | +0.35 / 0.0 / -0.35 | 0 / 0 / 0 | as authored / all duck |
+| `harpsichord / four_fixed` | +0.35 / +0.117 / -0.117 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `harp`, `violin_duo` (one single-actuator body) | 0.0 / 0.0 | as authored (harp 0 / -3) | as authored / all duck |
 | `violin_solo` (one sounding body; the cello a placeholder) | 0.0 / 0.0 | as authored | as authored / all duck |
 | every duo (`violin_cello`, `flute_cello`, `oboe_violone`, `recorder_alto_bassoon`, `recorder_duo`) | -0.5 / +0.5 | as authored | as authored / all duck |
 | `wind_trio`, `recorder_trio` | -0.5 / +0.5 / 0.0 | as authored | as authored / all duck |
-| `organ_trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | fixed registration / no duck |
-| `harpsichord4_woven` (keyboard_4_woven: four one-part bodies on one harpsichord, the inner two on either hand, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
-| `harpsichord3_woven` (keyboard_3_woven: three one-part bodies on one harpsichord, the alto on either hand, the sinfonia as the capriccio's fugue; toccata.md S6aa) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | as authored / all duck |
-| `organ4_woven` (organ_4_woven: four one-part bodies on one two-manual organ with pedal, the woven `fugue4`; S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
+| `organ / trio` (manual I, manual II, pedal: three one-part bodies on one three-actuator organ, none a keyboard) | -0.5 / +0.5 / 0.0 | 0 / 0 / 0 | fixed registration / no duck |
 | `recorder_quartet` (consort_4: soprano, alto, tenor, great bass -- four bodies, S4) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
 | `florence` (consort_4: soprano, alto, bass recorder, bass viol -- four bodies, 2026-10-03) | -0.6 / +0.6 / -0.2 / +0.2 | 0 / 0 / 0 / 0 | fixed registration / no duck |
-| `harpsichord_duo_4` (keyboard_duo_4: TWO harpsichords, two parts each; keyboards only, so no accompanist, 2026-10-03) | -0.5 / -0.5 / +0.5 / +0.5 | 0 / 0 / 0 / 0 | as authored / all duck |
-| `harpsichord4_hands` (keyboard_4_hands: ONE harpsichordist, two hands, every vertical within reach; one keyboard body spread by register, S1; 2026-10-03) | +0.35 / +0.12 / -0.12 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `harpsichord / four_duo` (keyboard_duo_4: TWO harpsichords, two parts each; keyboards only, so no accompanist, 2026-10-03) | -0.5 / -0.5 / +0.5 / +0.5 | 0 / 0 / 0 / 0 | as authored / all duck |
+| `harpsichord / four_hands` (keyboard_4_hands: ONE harpsichordist, two hands, every vertical within reach; one keyboard body spread by register, S1; 2026-10-03) | +0.35 / +0.12 / -0.12 / -0.35 | 0 / 0 / 0 / 0 | as authored / all duck |
 | `flute_harpsichord` | -0.5 / +0.5 / +0.5 | 0 / -6 / -6 | hands `harpsichord_lute`; flute never ducks |
 
 ## Top-level keys

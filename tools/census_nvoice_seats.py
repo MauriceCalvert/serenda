@@ -129,7 +129,7 @@ TOPIC = "seat_census_3v"
 CENSUS_FILE = "census.yaml"
 INSTRUMENT = "harpsichord"
 VOICES = 3
-CONSORT = "harpsichord3"   # the 3-part keyboard consort (formation keyboard_3_rh: the middle on the right hand)
+CONSORT = "harpsichord"   # the 3-part keyboard consort (formation keyboard_3_rh: the middle on the right hand)
 PRELUDE_GENRE_FILE = "prelude.yaml"     # the cell pool HEAD's prelude draws from (its schedule_type)
 # The formation whose per-formation genre keys (KB3.4) the census reads: HEAD's TWO-voice keyboard prelude, the reading
 # every census measurement was made against before the genre admitted three (named, so a change of the default

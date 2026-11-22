@@ -124,6 +124,8 @@ def _load_and_overlay(*, genres_dir: Path, brief: dict) -> dict:
     assert_not_declared_in_genre_file(genre_file=genre_file, genre_path_name=genre_path.name)
 
     merged: dict = {**genre_file, **brief}
+    if "consort" in brief and brief["consort"] != genre_file.get("consort") and "consort_layout" not in brief:
+        merged.pop("consort_layout", None)
     # Older written briefs recorded a null legacy lock beside the general canon spec.
     if brief.get("canon") is None and brief.get("canon_spec") is not None:
         merged["canon"] = genre_file.get("canon")

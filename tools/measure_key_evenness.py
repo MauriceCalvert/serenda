@@ -385,6 +385,7 @@ def _record(voice: _Voice, keys: _Keys, evenness: Evenness) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--consort-layout", help="Layout in the canonical consort file.")
     parser.add_argument("--consort", required=True, help="a data/consorts/ stem")
     parser.add_argument("--voices", type=int, nargs="+", default=None,
                         help="1-based voices to measure (default: the first of each distinct mix)")
@@ -402,7 +403,7 @@ def main() -> None:
         f"than the {_HOLD_S} s hold plus the {_RESIDUAL_WINDOW_S} s read before each onset")
     host = load_reaper_host()
     temperament: Temperament = rr.host_temperament(host)
-    binding, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort))
+    binding, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort, layout=args.consort_layout), layout=args.consort_layout)
     for mix in consort_mix.mixes:   # the tuned copies the certificate key hashes
         rr._voice_prototype(rr._resolve_fx(host.fx_source_for(mix.name, args.consort)), temperament, {})
     key: dict = rr.consort_key(host=host, consort_name=args.consort, binding=binding,

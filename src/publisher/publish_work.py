@@ -51,7 +51,7 @@ def _book_movement(m: WorkMovement) -> BookMovement:
 
 
 def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement, ...], title: str, home_key: str,
-                 consort: str, index: int | None = None, publish_dir: Path = PUBLISH_DIR,
+                 consort: str, consort_layout: str | None = None, index: int | None = None, publish_dir: Path = PUBLISH_DIR,
                  when: date | None = None) -> Path:
     """Render, tag and engrave the work staged as ``staging/<work_name>.*`` (module docstring), then bundle it;
     returns the bundle folder. *title* names the work (underscores read as spaces, ``naming.piece_title``)."""
@@ -62,7 +62,7 @@ def publish_work(*, staging: Path, work_name: str, movements: tuple[WorkMovement
     mode: str = "minor" if home_key.endswith("m") else "major"
     published_on: date = when if when is not None else date.today()
     flac: Path = Path(f"{staged}.flac")
-    render.render_flac(human_mid=Path(f"{staged}.human.mid"), out_flac=flac, consort=consort, reverb=True)
+    render.render_flac(human_mid=Path(f"{staged}.human.mid"), out_flac=flac, consort=consort, consort_layout=consort_layout, reverb=True)
     flac_tags.write_vorbis_comments(flac, {
         "TITLE": naming.piece_title(genre=title, home_key=home_key, mode=mode, title=title),
         "COMPOSER": PUBLISH_COMPOSER, "ARTIST": PUBLISH_COMPOSER,

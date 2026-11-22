@@ -85,7 +85,10 @@ def assert_certified(*, consort: str, key: dict, temperament: Temperament,
     """Refuse unless *consort* holds a certificate in *directory*, measured under *key*, that
     certifies every voice (#0412)."""
     path: Path = certificate_path(directory, consort)
-    command: str = CERTIFY_COMMAND.format(consort=consort)
+    family, separator, layout = consort.partition("--")
+    command: str = CERTIFY_COMMAND.format(consort=family)
+    if separator:
+        command += f" --consort-layout {layout}"
     assert path.is_file(), (
         f"consort {consort!r} has no temperament certificate ({path}), so nothing shows that its "
         f"voices sound the declared temperament. Certify it: {command}")

@@ -397,6 +397,7 @@ def resolve(
         answer_interval=journey.answer_interval,
         exordium=journey.exordium_name,
         consort=instrument.consort,
+        consort_layout=instrument.layout,
         title=brief.get("title", merged.get("title")),
         lead_strategy=genre.lead_strategy,
         seed=journey.seed,

@@ -53,6 +53,8 @@ const subjectBox = document.createElement("div");
 subjectBox.className = "inline"; subject.replaceWith(subjectBox); subjectBox.append(subject,custom,picker);
 custom.onclick = () => picker.click();
 help(custom, "Choose a monophonic MIDI file. The composer checks its metre, subject frame and usable counterpoint before pinning it.");
+tweak("voices","Voices","select","Choose the number of musical parts the genre supports. One keyboard player can play several voices.");
+tweak("consort_layout","Layout","select","Choose a hand, manual or player assignment for this keyboard and voice count.");
 tweak("key","Key","select","Choose the tonic. Mode sets whether this tonic is treated as major or minor.");
 tweak("mode","Mode","select","Choose major or minor. This changes the key sent to the resolver.");
 tweak("title","Title","text","Name the piece on the score and in the published bundle.");
@@ -154,6 +156,7 @@ function choices(id, values, selected = "") {
 function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
   $("consort").disabled ||= !defaults?.consorts.length;
+  $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
   $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options?.import_token;
   custom.disabled = busy || defaults?.form !== "imitative";
   $("render").disabled ||= !$("humanise").checked;
@@ -169,6 +172,13 @@ function applyPreview(data, consort) {
   defaults = data;
   preparePreview(data.instruments);
   choices("consort",data.consorts,consort);
+  choices("voices",["1","2","3","4"],String(data.voice_count ?? ""));
+  for (const option of $("voices").options) option.disabled = !data.voice_counts?.includes(Number(option.value));
+  choices("consort_layout", data.consort_layouts?.[consort] || [], data.consort_layout || "");
+  const names = {four_hands:"One harpsichordist, flexible hands", four_duo:"Two harpsichordists",
+    three_fixed:"Fixed hands", four_fixed:"Fixed hands", two_hands:"Two hands"};
+  for (const option of $("consort_layout").options)
+    option.textContent = names[option.value] || option.value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
   choices("key",data.keys,data.key); choices("mode",["major","minor"],data.mode);
   choices("metre",data.metres,data.metre);
   choices("intricacy",["solo","ordinary","rich","tour_de_force","grail"],data.intricacy);
@@ -176,7 +186,7 @@ function applyPreview(data, consort) {
   $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
   $("subject").value = options?.filename || data.subject || "";
 }
-async function refresh(reroll, saved = null) {
+async function refresh(reroll, saved = null, selection = {}) {
   const version = ++previewVersion;
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
@@ -185,9 +195,11 @@ async function refresh(reroll, saved = null) {
   subject.value = "";
   update();
   if (!$("genre").value) return;
-  const input = selected();
+  const input = {...selected(), ...selection};
   if (saved) {
     input.consort = saved.consort || "";
+    if (saved.voices) input.voice_count = Number(saved.voices);
+    if (saved.consort_layout) input.consort_layout = saved.consort_layout;
     if (!validSeed(input.seed)) input.seed = minimumSeed;
   }
   try {
@@ -205,11 +217,16 @@ async function refresh(reroll, saved = null) {
   } catch (error) { if (version === previewVersion) message(error.message); }
 }
 $("genre").onchange = () => { choices("consort",[]); refresh(true); };
-$("consort").onchange = () => refresh(true);
-$("seed").onchange = () => refresh(false);
+$("consort").onchange = () => refresh(true, null, {voice_count:Number($("voices").value)});
+$("voices").onchange = () => refresh(false, null, {consort:"", voice_count:Number($("voices").value)});
+$("consort_layout").onchange = () => refresh(false, null, bindingSelection());
+function bindingSelection() {
+  return {voice_count:Number($("voices").value) || undefined, consort_layout:$("consort_layout").value};
+}
+$("seed").onchange = () => refresh(false, null, bindingSelection());
 async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
   const version = ++previewVersion;
-  const data = {...selected(),home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  const data = {...selected(),...bindingSelection(),home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
     intricacy:$("intricacy").value};
   if (!keepCustom) options = undefined;
   subject.value = options?.filename || ""; update();
@@ -234,7 +251,7 @@ function request() {
   const match = /^(\d+):([0-5]\d)$/.exec(raw);
   if (raw && (!match || Number(match[1])*60 + Number(match[2]) === 0))
     throw new Error("Enter a positive duration in minutes:seconds, such as 2:30.");
-  return {...selected(), home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  return {...selected(), ...bindingSelection(), home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
     title:$("title").value, intricacy:$("intricacy").disabled ? "" : $("intricacy").value,
     playback_tempo_bpm:Number($("tempo").value), metre:$("metre").value.split("/").map(Number),
     ornamentation:$("ornament").value, ...options,

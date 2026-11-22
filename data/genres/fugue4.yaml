@@ -43,7 +43,8 @@ episode_sequences:   wtc4
 episode_idiom:       wtc4
 opening_octave:      4
 exordium:            four_part_exposition
-consort:             harpsichord4_woven
+consort: harpsichord
+consort_layout: four_duo
 archetype_bias: [scalar, sequence, triadic, compound]
 # The SHOWCASE (operator ruling 2026-10-02, duetto_genre.md top: an imitative display genre at N=3/4 owes every
 # certified device the voice count admits -- invertible counterpoint on every pair, stretto, mirror stretto). The grail

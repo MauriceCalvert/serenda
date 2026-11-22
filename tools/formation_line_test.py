@@ -79,7 +79,7 @@ def check_the_organ_trio_reads_its_line_off_its_own_instrument_file() -> None:
     the instrument file's own label and actuator count (no consort binds it until O.1)."""
     from annotation.formation_line import formation_line_of_binding
     from mix.consort import load_consort_binding
-    binding = load_consort_binding("organ_trio", voice_count=3)
+    binding = load_consort_binding("organ", voice_count=3, layout="trio")
     expected = next(c["line"] for c in _CASES["cases"] if c["name"] == "organ_trio")
     assert formation_line_of_binding(binding=binding, placeholders=frozenset()) == expected
 

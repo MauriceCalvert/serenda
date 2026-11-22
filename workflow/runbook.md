@@ -496,7 +496,7 @@ field never reached the audio (#0366). Chords and double-stops in one voice are 
   through two generated patches with the same fixed sample selection, one at the declared
   temperament and one at equal temperament. Comparing note pairs isolates the temperament shift.
 
-A missing or stale certificate refuses the render and names the command that makes one:
+A missing or stale certificate refuses the render and names the command that makes one. For a keyboard layout, pass `--consort-layout` alongside `--consort` to both the render and certification commands. For example, use `--consort organ --consort-layout ground` for the passacaglia's manual and pedal binding.
 
 ```
 .venv\Scripts\python.exe tools\certify_temperament.py --consort <consort>

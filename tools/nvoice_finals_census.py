@@ -193,7 +193,7 @@ _QUANTILE_WEIGHT_SLACK = 1e-12   # float slack on "the cumulative weight has rea
 HARPSICHORD_FILE = "harpsichord.yaml"
 DRAW_KEYBOARD = HARPSICHORD_FILE.removesuffix(".yaml")   # the keyboard the prelude's consort scores through
 # The keyboard consort of each voice count, whose formation binding production scores (nvoice_parts.md S2.3).
-DRAW_CONSORTS = {2: "harpsichord", 3: "harpsichord3", 4: "harpsichord4"}
+DRAW_LAYOUTS = {2: "two_hands", 3: "three_fixed", 4: "four_fixed"}
 STATED_HANDS: Mapping[str, tuple[int, int]] = {"right_hand": (53, 89), "left_hand": (29, 65)}
 BASS_HAND = "left_hand"
 UPPER_HAND = "right_hand"
@@ -506,7 +506,7 @@ def draw_compasses(voices: int) -> Compasses:
     (`driver_scoring.scoring_from_formation`, every part on the one keyboard body) -- so every
     voice is asked with the keyboard's whole union. CALLED, never restated: the per-hand `rank_compasses` are
     the renderer's musical seats, which the SEATING reads and the draw does not."""
-    return close_compasses(scoring=scoring_from_formation(load_consort_binding(DRAW_CONSORTS[voices], voice_count=voices)))
+    return close_compasses(scoring=scoring_from_formation(load_consort_binding("harpsichord", voice_count=voices, layout=DRAW_LAYOUTS[voices])))
 
 
 def key_closable(cell: Cell, tonic: int, compasses: Compasses) -> bool:

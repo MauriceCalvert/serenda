@@ -66,6 +66,7 @@ def compose_suite(
     trace: bool = True,
     seeds: tuple[int | None, ...] | None = None,
     consorts: tuple[str | None, ...] | None = None,
+    consort_layouts: tuple[str | None, ...] | None = None,
     ornamentation: str | None = None,
 ) -> SuiteResult:
     """Compose every movement of *occasion* in the shared *home_key*. Each
@@ -77,7 +78,7 @@ def compose_suite(
     salted seed its planner refuses, or a fugue for four players on the one harpsichord,
     toccata.md S6o.2-S6o.3); every other movement takes the salted seed and the suite's consort."""
     plan: SuitePlan = load_suite_plan(occasion, seed=seed)
-    for named, per in (("seeds", seeds), ("consorts", consorts)):
+    for named, per in (("seeds", seeds), ("consorts", consorts), ("consort layouts", consort_layouts)):
         assert per is None or len(per) == len(plan.movements), (
             f"assembly {occasion!r}: {len(per or ())} explicit {named} for its movements -- one entry a movement")
     # PARKED suites refuse here, before any movement composes (operator ruling 2026-09-15, #0375).
@@ -109,8 +110,13 @@ def compose_suite(
         # The suite's ONE consort binds every movement (compass clamp + GM programs).
         if plan.consort is not None:
             brief_dict["consort"] = plan.consort
+            if plan.consort_layout is not None:
+                brief_dict["consort_layout"] = plan.consort_layout
         if consorts is not None and consorts[i] is not None:
             brief_dict["consort"] = consorts[i]
+            brief_dict.pop("consort_layout", None)
+        if consort_layouts is not None and consort_layouts[i] is not None:
+            brief_dict["consort_layout"] = consort_layouts[i]
         # A per-movement tempo overrides the global suite tempo (which itself
         # overrides the genre's own); None falls through to the genre default.
         movement_tempo: int | None = mvt.tempo if mvt.tempo is not None else tempo_bpm

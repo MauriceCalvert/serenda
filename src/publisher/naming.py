@@ -13,7 +13,6 @@ from pathlib import Path
 _ROMAN_MONTHS: tuple[str, ...] = (
     "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII",
 )
-_CONSORT_LABELS = {"organ_toccata": "Organ"}
 _INDEX_PAD: int = 3
 _LEADING_INDEX: re.Pattern[str] = re.compile(r"^(\d+)_")
 
@@ -58,7 +57,7 @@ def piece_stem(
         return stem
     if not consort:
         return stem
-    display = _CONSORT_LABELS.get(consort, consort.capitalize())
+    display = consort.capitalize()
     return f"{stem}_{display}"
 
 

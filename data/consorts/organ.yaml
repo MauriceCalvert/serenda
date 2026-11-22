@@ -1,18 +1,64 @@
-# Solo organ -- one instrument, both hands (render_mix spec section 2), for the
-# 2-voice keyboard genres. Both voices bind the SAME organ instrument / mix /
-# fx_source (reaper.yaml -> src/publisher/fx_sources/organ.rpp, VCSL "Renaissance
-# Organ - Full (up to key 96) (regulated)", Werckmeister III / A4=415, FLAC); reaper_render clones the one saved
-# track per hand's MIDI channel. Pipes sustain and are velocity-flat, so the ONLY
-# organ sounds at a fixed registration level. Both hands have unity seats.
-# pan is derived
-# by register (render_mix.md section 5.3): right hand +0.35, left -0.35. Uniform room send.
-#
-# The organ renders through the Lady Chapel (St Albans) room, not the St Margaret's
-# chamber every other consort uses (finding 0323): `reverb_room: organ` selects the
-# reaper.yaml reverb_rooms[organ] bus. The chamber room stays the default everywhere
-# a consort names no room.
-reverb_room: organ
-formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
-voices:
-  - {index: 0, part: upper, instrument: organ, actuator: right_hand, profile: organ, mix: organ, send: 0.25}
-  - {index: 1, part: lower, instrument: organ, actuator: left_hand, profile: organ, mix: organ, send: 0.25}
+# Layouts bind musical parts to this keyboard, its hands and any pedals.
+default_voice_count: 2
+default_layouts:
+  2: two_hands
+  3: trio
+  4: toccata
+layouts:
+  two_hands:
+    # Solo organ -- one instrument, both hands (render_mix spec section 2), for the
+    # 2-voice keyboard genres. Both voices bind the SAME organ instrument / mix /
+    # fx_source (reaper.yaml -> src/publisher/fx_sources/organ.rpp, VCSL "Renaissance
+    # Organ - Full (up to key 96) (regulated)", Werckmeister III / A4=415, FLAC); reaper_render clones the one saved
+    # track per hand's MIDI channel. Pipes sustain and are velocity-flat, so the ONLY
+    # organ sounds at a fixed registration level. Both hands have unity seats.
+    # pan is derived
+    # by register (render_mix.md section 5.3): right hand +0.35, left -0.35. Uniform room send.
+    #
+    # The organ renders through the Lady Chapel (St Albans) room, not the St Margaret's
+    # chamber every other consort uses (finding 0323): `reverb_room: organ` selects the
+    # reaper.yaml reverb_rooms[organ] bus. The chamber room stays the default everywhere
+    # a consort names no room.
+    reverb_room: organ
+    formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: upper, instrument: organ, actuator: right_hand, profile: organ, mix: organ, send: 0.25}
+      - {index: 1, part: lower, instrument: organ, actuator: left_hand, profile: organ, mix: organ, send: 0.25}
+
+  trio:
+    # The ORGAN TRIO -- two manuals and pedal of one organ, three players (docs/Tier3_Design/nvoice_parts.md S2.4 ex. 6;
+    # stage O, output/nvoice_parts/o/design.md). Bound by no genre until O.1.
+    #
+    # One instrument, `organ_two_manual` (data/instruments/): each row seats its part on its own actuator -- manual I,
+    # manual II, the pedalboard -- and the formation `organ_trio` makes each a separate body, so the global stereo
+    # rule's three-body case places them (render_mix.md section 5.3): manual I left, manual II right, the pedal (the
+    # foundation) centre -- "three pans on one organ", derived, never authored.
+    #
+    # The SOUND is the two-hand organ's, unchanged: every row renders through `mix: organ` (the VCSL "Renaissance Organ
+    # - Full (up to key 96) (regulated)" fx source, Werckmeister III / A4 = 415) in the Lady Chapel room
+    # with uniform send and a fixed level per actuator. The one-registration render is a known limit.
+    # Bach's trio asks for contrasting registrations on the two manuals and a 16' pedal; the operator judges the timbre by ear.
+    reverb_room: organ
+    formation: organ_trio     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (6))
+    voices:
+      - {index: 0, part: manual_1, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.25}
+      - {index: 1, part: manual_2, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+      - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.25}
+
+  ground:
+    # Two manuals and pedal in fixed balance. Each part uses the same organ registration.
+    reverb_room: organ
+    formation: organ_trio
+    voices:
+      - {index: 0, part: manual_1, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.20}
+      - {index: 1, part: manual_2, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.20, level_db: -4.0}
+      - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.20, level_db: -3.0}
+
+  toccata:
+    reverb_room: organ
+    formation: organ_toccata
+    voices:
+      - {index: 0, part: soprano, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.25}
+      - {index: 1, part: alto, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+      - {index: 2, part: tenor, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.25}
+      - {index: 3, part: bass, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.25}

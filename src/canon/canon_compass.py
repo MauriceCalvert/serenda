@@ -82,7 +82,7 @@ def _binding(*, brief: ResolvedBrief) -> FormationBinding:
     builder, called rather than re-derived."""
     if brief.consort is None:
         return load_default_binding(voice_count=brief.voice_count)
-    return load_consort_binding(brief.consort, voice_count=brief.voice_count)
+    return load_consort_binding(brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout)
 
 
 def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]:

@@ -10,9 +10,7 @@ A005-boundary contract: the two return values share no object, so a render field
 can never reach the planner.
 """
 from pathlib import Path
-from typing import Any
-
-import yaml
+from mix.consort_layouts import resolve_layout
 
 from common.constants import HUMANISATION_PROFILES_DIR, INSTRUMENTS_DIR, _ROOT
 from common.domain_formation import Formation
@@ -27,7 +25,6 @@ from mix.consort_descriptor import (
 )
 from mix.consort_stereo import consort_bodies, derive_pans
 
-_CONSORTS_DIR: Path = _ROOT / "data" / "consorts"
 _MIX_DIR: Path = _ROOT / "data" / "humanisation" / "mix"
 
 
@@ -51,7 +48,7 @@ def validate_consort_libraries(consort: Consort) -> None:
         _assert_file(v.mix, _MIX_DIR, "mix", consort.name)
 
 
-def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, ConsortMix]:
+def load_consort(name: str, *, voice_count: int, layout: str | None = None) -> tuple[FormationBinding, ConsortMix]:
     """Load ``data/consorts/<name>.yaml`` and SPLIT it into the planner-facing
     ``FormationBinding`` and the render-facing ``ConsortMix`` (section 2.1).
 
@@ -68,7 +65,7 @@ def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, Cons
     the left-hand rule (``mix.consort_keyboard_seat``), and every mix, level and duck by the
     accompaniment rule (``mix.consort_accompaniment``), which stacks on those seats. Each rule reads
     the BODIES of the formation the consort binds (``PartSpec.body``), never its instruments."""
-    consort, formation = _load_consort_object(name, voice_count=voice_count)
+    consort, formation = _load_consort_object(name, voice_count=voice_count, layout=layout)
     balance: DerivedBalance = derive_balance(consort, consort_bodies(consort, formation))
     mix: ConsortMix = ConsortMix(
         profiles=tuple(v.profile for v in consort.voices),
@@ -86,12 +83,12 @@ def load_consort(name: str, *, voice_count: int) -> tuple[FormationBinding, Cons
     return _binding_of(consort, formation), mix
 
 
-def _load_consort_object(name: str, *, voice_count: int) -> tuple[Consort, Formation]:
+def _load_consort_object(name: str, *, voice_count: int, layout: str | None = None) -> tuple[Consort, Formation]:
     """Load + validate ``data/consorts/<name>.yaml`` into a ``Consort`` and the
     ``Formation`` it names (the voice-count match, the row-to-part binding, and the
     per-library file-existence checks). Shared by ``load_consort`` and
     ``load_consort_binding`` (A007)."""
-    consort: Consort = _parse_consort(name)
+    consort: Consort = _parse_consort(name, voice_count=voice_count, layout=layout)
     assert len(consort.voices) == voice_count, (
         f"consort {name!r} has {len(consort.voices)} voices but the genre needs "
         f"{voice_count}; a binding must cover exactly the genre's voices"
@@ -107,32 +104,19 @@ def _load_consort_object(name: str, *, voice_count: int) -> tuple[Consort, Forma
     return consort, formation
 
 
-def _parse_consort(name: str) -> Consort:
-    """``data/consorts/<name>.yaml`` parsed into a structurally valid ``Consort``."""
-    path: Path = _CONSORTS_DIR / f"{name}.yaml"
-    assert path.exists(), (
-        f"consort {name!r} not found at {path}; add the descriptor YAML or fix "
-        f"the consort name"
-    )
-    with path.open(encoding="utf-8") as handle:
-        loaded: Any = yaml.safe_load(handle)
-    assert isinstance(loaded, dict), (
-        f"{path}: expected a YAML mapping at the top level, got "
-        f"{type(loaded).__name__}"
-    )
-    return build_consort(data=loaded, name=name)
+def _parse_consort(name: str, *, voice_count: int | None = None, layout: str | None = None) -> Consort:
+    _, data = resolve_layout(name, voice_count=voice_count, layout=layout)
+    return build_consort(data=data, name=name)
 
 
-def consort_voice_count(name: str) -> int:
-    """How many voices ``data/consorts/<name>.yaml`` binds -- for a caller that plays a consort
-    as written rather than for a genre: the temperament probe (#0412)."""
-    return len(_parse_consort(name).voices)
+def consort_voice_count(name: str, *, voice_count: int | None = None, layout: str | None = None) -> int:
+    """The number of parts in the selected layout."""
+    return len(_parse_consort(name, voice_count=voice_count, layout=layout).voices)
 
 
-def consort_placeholders(name: str) -> frozenset[int]:
-    """The row indices ``data/consorts/<name>.yaml`` marks ``placeholder: true`` -- a compose-time partner
-    the consort is not auditioned with -- for Bob's FORMATION line (``annotation.formation_line``)."""
-    return frozenset(v.index for v in _parse_consort(name).voices if v.placeholder)
+def consort_placeholders(name: str, *, voice_count: int | None = None, layout: str | None = None) -> frozenset[int]:
+    """The indices marked as compose-time partners in the selected layout."""
+    return frozenset(v.index for v in _parse_consort(name, voice_count=voice_count, layout=layout).voices if v.placeholder)
 
 
 def _binding_of(consort: Consort, formation: Formation) -> FormationBinding:
@@ -143,9 +127,9 @@ def _binding_of(consort: Consort, formation: Formation) -> FormationBinding:
         for v in consort.voices))
 
 
-def load_consort_binding(name: str, *, voice_count: int) -> FormationBinding:
+def load_consort_binding(name: str, *, voice_count: int, layout: str | None = None) -> FormationBinding:
     """The PLANNER-facing binding only (section 2.1), without loading the render
     mixes. The brief resolver reads its single-line stems
     (``FormationBinding.single_line_stems``), and the scoring pass (``scoring_from_formation``) and the
     subject generator's compass clamp read it."""
-    return _binding_of(*_load_consort_object(name, voice_count=voice_count))
+    return _binding_of(*_load_consort_object(name, voice_count=voice_count, layout=layout))

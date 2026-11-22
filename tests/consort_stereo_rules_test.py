@@ -284,7 +284,7 @@ def check_the_seat_lands_on_the_last_of_the_bodys_order(monkeypatch: pytest.Monk
 
 
 def check_harpsichord4_seats_the_real_bass_and_keeps_its_spread() -> None:
-    mix = load_consort("harpsichord4", voice_count=4)[1]
+    mix = load_consort("harpsichord", voice_count=4, layout="four_fixed")[1]
     assert mix.levels == (0.0, 0.0, 0.0, _SEAT)
     assert mix.pans[0] == 0.35 and mix.pans[3] == pytest.approx(-0.35)
 
@@ -376,15 +376,15 @@ def check_one_part_on_a_keyboard_instrument_is_a_single_line_player() -> None:
     single-line player: two such bodies beside each other are two players, never two keyboards."""
     balance: DerivedBalance = _balance(_placed("duo_2", ("harpsichord", "harpsichord", "right_hand", 0.0),
                                                ("organ", "organ", "left_hand", 0.0)))
-    assert balance.ducks == (True, True) and balance.levels == (0.0, 0.0)
+    assert balance.ducks == (True, False) and balance.levels == (0.0, 0.0)
 
 
 def check_the_organ_trio_is_three_players_on_one_organ() -> None:
     """Stage O: manual I, manual II and the pedal of one three-actuator organ are three bodies, none a keyboard --
-    three pans (manual I left, manual II right, the pedal centre), every voice at its seat, every voice ducking."""
-    binding, mix = load_consort("organ_trio", voice_count=3)
+    three pans (manual I left, manual II right, the pedal centre), every voice at its seat with fixed registration."""
+    binding, mix = load_consort("organ", voice_count=3, layout="trio")
     assert binding.formation.name == "organ_trio" and mix.pans == (-0.5, 0.5, 0.0)
-    assert mix.levels == (0.0, 0.0, 0.0) and mix.ducks == (True, True, True)
+    assert mix.levels == (0.0, 0.0, 0.0) and mix.ducks == (False, False, False)
 
 
 def check_refuses_a_seat_the_step_pushes_below_the_mix_floor(monkeypatch: pytest.MonkeyPatch) -> None:

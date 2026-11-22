@@ -43,7 +43,7 @@ def check_keyboard_2_parts_ride_one_hand_each() -> None:
 
 
 def check_a_hand_spanned_body_and_a_consort_have_no_per_part_reach() -> None:
-    assert part_reaches(_scoring("harpsichord4_hands", 4)) == (), "keyboard_4_hands states hand_span 12"
+    assert part_reaches(_scoring("harpsichord", 4)) == (), "keyboard_4_hands states hand_span 12"
     assert part_reaches(_scoring("recorder_duo", 2)) == (), "one actuator per instrument: no hand"
 
 

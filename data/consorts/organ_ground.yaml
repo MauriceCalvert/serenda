@@ -1,7 +1,0 @@
-# Two manuals and pedal in fixed balance. Each part uses the same organ registration.
-reverb_room: organ
-formation: organ_trio
-voices:
-  - {index: 0, part: manual_1, instrument: organ_two_manual, actuator: manual_1, profile: organ_two_manual, mix: organ, send: 0.20}
-  - {index: 1, part: manual_2, instrument: organ_two_manual, actuator: manual_2, profile: organ_two_manual, mix: organ, send: 0.20, level_db: -4.0}
-  - {index: 2, part: pedal, instrument: organ_two_manual, actuator: pedalboard, profile: organ_two_manual, mix: organ, send: 0.20, level_db: -3.0}

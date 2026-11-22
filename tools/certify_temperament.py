@@ -87,10 +87,13 @@ def _report(certificate: Certificate, path: Path, refusals: list[str],
     print("CERTIFIED" if not refusals else "NOT CERTIFIED:\n  " + "\n  ".join(refusals))
 
 
-def certify(consort: str, reaper_config: Path | None) -> int:
+def certify(consort: str, reaper_config: Path | None, layout: str | None = None) -> int:
     host = load_reaper_host(reaper_config) if reaper_config else load_reaper_host()
     declared: Temperament = rr.host_temperament(host)
-    binding, consort_mix = load_consort(consort, voice_count=consort_voice_count(consort))
+    from mix.consort_layouts import certificate_owner, resolve_layout
+    count = consort_voice_count(consort, layout=layout)
+    layout, _ = resolve_layout(consort, voice_count=count, layout=layout)
+    binding, consort_mix = load_consort(consort, voice_count=count, layout=layout)
     for mix in consort_mix.mixes:   # the tuned copies the key hashes and the probe plays
         rr._voice_prototype(rr._resolve_fx(host.fx_source_for(mix.name, consort)), declared, {})
     key: dict = rr.consort_key(host=host, consort_name=consort, binding=binding,
@@ -105,7 +108,7 @@ def certify(consort: str, reaper_config: Path | None) -> int:
         _render(host=host, consort=consort, consort_mix=consort_mix, probe=probe_midi(notes),
                 temperament=temperament, out_flac=out_dir / f"{name}.flac")
     certificate: Certificate = Certificate(
-        consort=consort, key=key, passes=PROBE_PASSES,
+        consort=certificate_owner(consort, layout), key=key, passes=PROBE_PASSES,
         voices=_read(notes, out_dir / "declared.flac", out_dir / "equal.flac", declared,
                      host.tuning.reference_hz))
     refusals: list[str] = certificate_refusals(certificate, declared, host.tuning.reference_hz)
@@ -116,12 +119,13 @@ def certify(consort: str, reaper_config: Path | None) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--consort-layout", help="Explicit layout to certify")
     parser.add_argument("--consort", required=True, help="a data/consorts/ stem")
     parser.add_argument("--reaper-config", type=Path, default=None,
                         help="reaper.yaml to render with (defaults to the repo root's)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return certify(args.consort, args.reaper_config)
+    return certify(args.consort, args.reaper_config, args.consort_layout)
 
 
 if __name__ == "__main__":

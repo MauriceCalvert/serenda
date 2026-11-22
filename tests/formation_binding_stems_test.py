@@ -21,7 +21,7 @@ from mix.consort import consort_voice_count, load_consort_binding
 from mix.consort_actuators import instrument_actuator_names
 
 # Every part on a keyboard's hand: a `consort is not None` predicate would switch the gates on for these.
-_KEYBOARD_CONSORTS: tuple[str, ...] = ("harpsichord", "harpsichord3", "harpsichord4", "organ", "piano", "clavichord")
+_KEYBOARD_CONSORTS: tuple[str, ...] = ("harpsichord", "organ", "piano", "clavichord")
 # Two single-line parts on ONE body: a body or `pair_class` predicate would switch the gates off for these.
 _ONE_BODY_SINGLE_LINE: tuple[str, ...] = ("harp", "violin_duo")
 # A single-line solo beside a keyboard's two held hands.

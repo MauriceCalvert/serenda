@@ -26,7 +26,8 @@ metre:               [4, 4]
 # (left hand). Bach's Adagio openings carry one or two inner parts under the runner (911, 910, 915: 3/3); the inner
 # parts rest through the free line.
 voice_count:         4
-consort:             harpsichord4_hands
+consort: harpsichord
+consort_layout: four_hands
 # The Adagio opening changes harmony 1.5-2.75 times a bar (S6b rule 4): the half-bar clock. The sweep's bars hold
 # their harmonies whatever the clock (the plan passes them as `walked`).
 harmonic_rhythm:     half_bar

@@ -39,7 +39,8 @@ ground_degrees:
 - 7
 - 6
 - 5
-consort: organ_ground
+consort: organ
+consort_layout: ground
 title: null
 lead_strategy: round_robin
 continuous_flow: true

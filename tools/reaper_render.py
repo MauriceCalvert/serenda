@@ -651,6 +651,8 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     # compose, so the per-voice host build below reads it (render_mix spec 2).
     if getattr(args, "consort", None):
         brief_dict["consort"] = args.consort
+    if args.consort_layout is not None:
+        brief_dict["consort_layout"] = args.consort_layout
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
     assert resolved.consort is not None, no_consort_refusal(f"genre {args.genre!r}")
@@ -902,6 +904,7 @@ def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
 
 
 def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
+                                 consort_layout: str | None = None,
                                  project: str, temperament: Temperament) -> None:
     """The temperament gate, before REAPER is invoked (#0412, #0469). Two questions, one
     authority each:
@@ -921,7 +924,8 @@ def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, bindi
     assert slots, "the project loads no Sforzando patch, so no voice has a tuning to check"
     for slot in slots:
         assert_tuned_patch(Path(slot.old), temperament)
-    assert_certified(consort=consort_name, temperament=temperament, directory=CERTIFICATES_DIR,
+    from mix.consort_layouts import certificate_owner
+    assert_certified(consort=certificate_owner(consort_name, consort_layout), temperament=temperament, directory=CERTIFICATES_DIR,
                      key=consort_key(host=host, consort_name=consort_name, binding=binding,
                                      consort_mix=consort_mix, temperament=temperament))
     logger.info("temperament certified: consort %s, %d patch slot(s) tuned to %s", consort_name,
@@ -970,6 +974,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="REAPER project + headless render")
     parser.add_argument("--mid", type=Path, help="multitrack MIDI to render")
     parser.add_argument("--genre", type=str, help="compose this genre instead")
+    parser.add_argument("--consort-layout", help="Explicit layout from the chosen consort file.")
     parser.add_argument("--consort", type=str, default=None,
                         help="the consort to render through: required with --mid; with "
                              "--genre it overrides the genre's own (audition a variant)")
@@ -1038,8 +1043,10 @@ def main() -> None:
     voice_count: int = (
         resolved.voice_count if resolved is not None
         else len(_voice_tracks(mid)))
-    binding, consort_mix = load_consort(
-        consort_name, voice_count=voice_count)
+    from mix.consort_layouts import resolve_layout
+    requested_layout = resolved.consort_layout if resolved is not None else args.consort_layout
+    consort_layout, _ = resolve_layout(consort_name, voice_count=voice_count, layout=requested_layout)
+    binding, consort_mix = load_consort(consort_name, voice_count=voice_count, layout=consort_layout)
     # The render gate, before anything is written (_consort_specs writes the tuned patch copies).
     assert_render_speaks(host=host, consort_name=consort_name, consort_mix=consort_mix, mid=mid,
                          only_voice=args.voice, flat_ok=args.allow_flat_dynamics)
@@ -1084,7 +1091,7 @@ def main() -> None:
         assert_impulse_response_present(rpp_text=project, where=str(rpp_path))
     # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
-        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix,
+        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout,
         project=project, temperament=temperament)
     run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize)
 

@@ -190,6 +190,6 @@ def check_a_held_hand_is_the_keyboards_hand() -> None:
 
 
 def check_the_three_part_keyboard_seats_two_parts_on_the_right_hand() -> None:
-    scoring: Scoring = a_consort_scoring(consort="harpsichord3")
+    scoring: Scoring = a_consort_scoring(consort="harpsichord", voice_count=3, layout="three_fixed")
     assert [scoring.assignments[v].name for v in (0, 1, 2)] == ["harpsichord_rh", "harpsichord_rh", "harpsichord_lh"]
     assert len(set(scoring.voice_planning_band().values())) == 1   # band: body -- one union band

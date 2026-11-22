@@ -884,7 +884,7 @@ default. The loader refuses a `report` with no provenance. The provenances:
 - **A `report` names the formations it covers** (`turns.every_part: {mode: report, formations: [...],
   provenance: ...}`): the pre-core genres' own formations (`keyboard_2`, `keyboard_3_rh`, `keyboard_4_rh`,
   `trio_3`, `duo_2`, `one_player_2`, `obbligato_1`, `solo_1`), so every consort a genre composes on today stays
-  composable (e.g. `sinfonia --consort harpsichord3`, which `sinfonia.yaml` keeps available). The loader refuses a `report` policy bound to any other formation (§2.2), so `sinfonia
+  composable (e.g. `sinfonia --consort harpsichord --consort-layout three_fixed`, which `sinfonia.yaml` keeps available). The loader refuses a `report` policy bound to any other formation (§2.2), so `sinfonia
   --consort flute_pair_cello` (the trio sonata's formation) or `--consort harpsichord3_free` (keyboard_3) is
   refused by name rather than composing a new formation under the old law.
 

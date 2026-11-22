@@ -2,7 +2,8 @@ occasion: passacaglia
 form: ground_variation
 metre: [3, 4]
 voice_count: 3
-consort: organ_ground
+consort: organ
+consort_layout: ground
 ground: [1, 7, 6, 5]
 harmonic_rhythm: bar
 continuous_flow: true

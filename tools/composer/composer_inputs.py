@@ -11,12 +11,13 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort_binding
+from mix.consort_layouts import CONSORTS_DIR, consort_document
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
 
 ROOT = Path(__file__).resolve().parents[2]
 BRIEF_KEYS = {"genre", "consort", "seed", "home_key", "title", "intricacy",
-              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds"}
+              "metre", "ornamentation", "playback_tempo_bpm", "duration_seconds", "voice_count", "consort_layout"}
 
 
 def read_yaml(path: Path) -> dict:
@@ -55,19 +56,35 @@ def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
     return [f"{n}/{d}" for n, d in sorted(eligible)]
 
 
-def preview_instruments(*, consort: str | None, voice_count: int) -> tuple[str, ...]:
-    binding = (load_consort_binding(consort, voice_count=voice_count)
+def preview_instruments(*, consort: str | None, voice_count: int, layout: str | None = None) -> tuple[str, ...]:
+    binding = (load_consort_binding(consort, voice_count=voice_count, layout=layout)
                if consort else load_default_binding(voice_count=voice_count))
     return binding.instruments
+
+
+def consort_options(brief: dict, voice_count: int) -> dict[str, list[str]]:
+    options: dict[str, list[str]] = {}
+    for path in sorted(CONSORTS_DIR.glob("*.yaml")):
+        name = path.stem
+        data = consort_document(name)
+        layouts = data.get("layouts", {"": data})
+        for layout, variant in layouts.items():
+            if len(variant["voices"]) != voice_count:
+                continue
+            candidate = {**brief, "consort": name, "consort_layout": layout or None, "voice_count": voice_count}
+            try:  # lawcheck: L001 the production resolver is the authority for genre and formation compatibility
+                _resolve(candidate)
+            except (AssertionError, ValueError):
+                continue
+            options.setdefault(name, []).append(layout)
+    return options
 
 
 def preview(data: dict) -> dict:
     brief = resolve_input(data)
     resolved = _resolve(brief)
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
-    consorts = [
-        path.stem for path in (ROOT / "data" / "consorts").glob("*.yaml")
-        if "forces" not in preset and len(read_yaml(path).get("voices", [])) == resolved.voice_count]
+    consorts = consort_options(brief, resolved.voice_count)
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
         draw = prize_draw(brief=brief, resolved=resolved, preset=preset)
         subject, warning = (draw[1] if draw else None), ""
@@ -83,9 +100,13 @@ def preview(data: dict) -> dict:
         "metre": "/".join(map(str, resolved.metre)),
         "metres": _eligible_metres(brief, resolved),
         "ornament": resolved.ornamentation,
-        "consorts": consorts,
+        "consorts": list(consorts),
+        "consort_layouts": consorts,
+        "consort_layout": resolved.consort_layout,
+        "voice_count": resolved.voice_count,
+        "voice_counts": preset.get("voice_counts", [resolved.voice_count]),
         "form": resolved.composition_model,
-        "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count),
+        "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "subject": subject,
         "warning": warning,
     }

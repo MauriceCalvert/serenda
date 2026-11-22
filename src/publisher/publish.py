@@ -222,7 +222,7 @@ def publish_piece(
         )
         render.render_flac(                # Werckmeister III (tuned patch) / A4=415 (fx_source)
             human_mid=staging / f"{trace_name}.human.mid",
-            out_flac=staged_flac, consort=brief.consort, reverb=reverb,
+            out_flac=staged_flac, consort=brief.consort, consort_layout=brief.consort_layout, reverb=reverb,
         )
         flac_tags.write_vorbis_comments(staged_flac, {
             "TITLE": naming.piece_title(

@@ -216,7 +216,7 @@ Consort = frozen dataclass:
 A consort names its `formation:` (`data/formations/<name>.yaml`) and each row its `part:` (row i =
 part i). `actuator` names the actuator a row seats its part on, and every row on a multi-actuator
 instrument names one: the keyboard consorts (`harpsichord`, `organ`, `clavichord`, `piano`,
-`harpsichord3`, `harpsichord4`) seat the foundation part on `left_hand` and every other part on
+`harpsichord` with `three_fixed` or `four_fixed`) seat the foundation part on `left_hand` and every other part on
 `right_hand`; the obbligato texture (`flute_harpsichord`) binds one hand per part. The two hands of
 one keyboard share its body, so every one-keyboard check holds
 (`docs/Tier3_Design/consort_hand_binding.md` §2). A `band: own` part (a hand held for the whole
@@ -829,7 +829,7 @@ solo (single-actuator) bodies:
 - **B3** every solo voice's duck is false (§4.1).
 
 Everywhere else each voice keeps its authored `mix`, its seat and its duck -- a consort of keyboards only too
-(operator ruling 2026-10-03, `harpsichord_duo_4`: two harpsichords, no accompanist; its lines TRADE between the
+(operator ruling 2026-10-03, `harpsichord` with `four_duo`: two harpsichords, no accompanist; its lines TRADE between the
 players' like hands at subject entries, routed in the MIDI build after each line's phrasing, each seat's level ride
 the ride of the line it carries -- `src/mix/duo_trades.py`, the formation's `trades`). Two keyboards beside a
 solo instrument are refused. Both dB values above are read from `data/humanisation/balance.yaml`

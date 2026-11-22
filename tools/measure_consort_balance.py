@@ -302,6 +302,7 @@ def _analyse(names: list[str], raw: dict, consort: dict, shared: list[int], velo
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--consort-layout", help="Layout in the canonical consort file.")
     parser.add_argument("--consort", required=True, help="a data/consorts/ stem")
     parser.add_argument("--human-mid", type=Path, default=None,
                         help="a performed piece: its parts' median velocities join the probe, and the "
@@ -318,8 +319,8 @@ def main() -> None:
         f"least one pass, a period longer than the {_HOLD_S} s hold plus the read before each onset")
     host = load_reaper_host()
     temperament: Temperament = rr.host_temperament(host)
-    count: int = consort_voice_count(args.consort)
-    binding, consort_mix = load_consort(args.consort, voice_count=count)
+    count: int = consort_voice_count(args.consort, layout=args.consort_layout)
+    binding, consort_mix = load_consort(args.consort, voice_count=count, layout=args.consort_layout)
     for mix in consort_mix.mixes:
         rr._voice_prototype(rr._resolve_fx(host.fx_source_for(mix.name, args.consort)), temperament, {})
     names: list[str] = [m.name for m in consort_mix.mixes]

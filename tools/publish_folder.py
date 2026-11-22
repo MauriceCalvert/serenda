@@ -48,7 +48,7 @@ _HUMAN_MID: str = ".human.mid"
 # refused its own pin: no subject library for frame 3-4_1bar. Passed back, an imitative Form pins the
 # recorded length; a Form that states no subject records its inert 1, which round-trips.
 _PASSED_KEYS: tuple[str, ...] = (
-    "genre", "home_key", "affect", "consort", "title", "subject_stem", "subject_library", "realizer",
+    "genre", "home_key", "affect", "consort", "consort_layout", "title", "subject_stem", "subject_library", "realizer",
     "intricacy", "borrow_mine", "metre", "subject_length_bars", "variant", "ornamentation", "duration_seconds", "playback_tempo_bpm",
 )
 logger: logging.Logger = logging.getLogger("publish_folder")

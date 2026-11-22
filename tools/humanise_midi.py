@@ -59,6 +59,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Humanise a standalone .mid through a consort")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--consort-layout", help="Layout in the canonical consort file.")
     parser.add_argument("--consort", type=str, required=True, metavar="NAME",
                         help="who plays (data/consorts/<name>.yaml): channel i is its voice i, humanised "
                              "as its row's profile and written in its instrument mix's MIDI dialect")
@@ -76,7 +77,7 @@ def main() -> int:
 
     assert args.input.exists(), f"input not found: {args.input}"
     read = read_midi(args.input)
-    binding, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort))
+    binding, consort_mix = load_consort(args.consort, voice_count=consort_voice_count(args.consort, layout=args.consort_layout), layout=args.consort_layout)
     channels: list[int] = sorted({n.voice for n in read.notes})
     assert channels == list(range(len(consort_mix.mixes))), (
         f"{args.input} plays on channels {channels}, but consort {args.consort!r} binds voices "

@@ -163,7 +163,7 @@ def _seat_check(*, brief: ResolvedBrief, frame: dict, manifest_path: Path) -> Ca
     seats is untouched (a filter would re-index every draw of the consort)."""
     from subject_generator.subject_dcp_render import pair_from_survivor
     stems: tuple[str, ...] | None = (None if brief.consort is None else
-                                     load_consort_binding(brief.consort, voice_count=brief.voice_count).thematic_line_stems)
+                                     load_consort_binding(brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout).thematic_line_stems)
     if (stems is None or brief.composition_model != "imitative"
             or len(stems) != (lines := _frame_lines(frame, manifest_path)) or lines >= WEAVE_LINE_COUNT):
         return lambda row: True
@@ -194,7 +194,7 @@ def _consort_pool(*, pool: list[dict], brief: ResolvedBrief, frame: dict, frame_
     a part's actuator included."""
     if brief.consort is None:
         return pool
-    binding: FormationBinding = load_consort_binding(brief.consort, voice_count=brief.voice_count)
+    binding: FormationBinding = load_consort_binding(brief.consort, voice_count=brief.voice_count, layout=brief.consort_layout)
     stems: tuple[str, ...] | None = binding.thematic_line_stems
     if stems is None:
         return pool

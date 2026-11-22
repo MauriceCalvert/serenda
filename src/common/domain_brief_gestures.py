@@ -10,6 +10,7 @@ class BriefGestures:
     ornamentation: str = "plain"
     playback_tempo_bpm: int | None = None
     duration_seconds: int | None = None
+    consort_layout: str | None = None
     # Automatic draws can restrict the committed library to its prize span.
     subject_prizes_only:    bool = False
 

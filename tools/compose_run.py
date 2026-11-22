@@ -65,7 +65,8 @@ class _SeedResult(NamedTuple):
     row: str
     note_path: Path | None
     human_mid_path: Path | None   # the performance MIDI --render voices; None without a piece
-    consort: str | None           # the resolved brief's consort --render plays it through
+    consort: str | None
+    consort_layout: str | None = None           # the resolved brief's consort --render plays it through
 
 
 def batch_exit_code(results: list[_SeedResult]) -> int:
@@ -142,6 +143,7 @@ def _compose_seed(task: _SeedTask) -> _SeedResult:
         note_path=result.note_path,
         human_mid_path=result.human_mid_path,
         consort=result.brief.consort,
+        consort_layout=result.brief.consort_layout,
     )
 
 

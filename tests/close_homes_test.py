@@ -13,7 +13,7 @@ from planner.part_home_draw import draw_part_homes
 
 
 def check_the_organ_trio_closes_on_its_drawn_homes() -> None:
-    scoring = scoring_from_formation(load_consort_binding("organ_trio", voice_count=3))
+    scoring = scoring_from_formation(load_consort_binding("organ", voice_count=3, layout="trio"))
     homes = draw_part_homes(scoring=scoring, seed=2)
     assert close_home_centres(scoring=scoring, homes=homes) == {h.part: h.centre for h in homes.homes}
     assert set(close_home_centres(scoring=scoring, homes=homes)) == {0, 1, 2}
@@ -21,7 +21,7 @@ def check_the_organ_trio_closes_on_its_drawn_homes() -> None:
 
 def check_the_empty_default_is_refused_where_homes_are_drawn() -> None:
     with pytest.raises(AssertionError, match="draws homes for parts"):
-        close_home_centres(scoring=scoring_from_formation(load_consort_binding("organ_trio", voice_count=3)), homes=NO_HOMES)
+        close_home_centres(scoring=scoring_from_formation(load_consort_binding("organ", voice_count=3, layout="trio")), homes=NO_HOMES)
 
 
 def check_the_empty_default_stands_where_no_home_is_drawn() -> None:

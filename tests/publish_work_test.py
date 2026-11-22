@@ -29,7 +29,7 @@ def _movement(humanisation: float) -> WorkMovement:
 
 def _publish(staging: Path, movement: WorkMovement, publish_dir: Path) -> Path:
     return publish_work(staging=staging, work_name=_WORK, movements=(movement,), title="Capriccio_and_Fugue",
-                        home_key="Am", consort="harpsichord4_hands", publish_dir=publish_dir)
+                        home_key="Am", consort="harpsichord", consort_layout="four_hands", publish_dir=publish_dir)
 
 
 def check_a_staging_folder_missing_a_file_is_refused(tmp_path: Path) -> None:

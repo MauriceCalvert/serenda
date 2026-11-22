@@ -25,13 +25,14 @@ class InstrumentResolution:
     `brief.brief_formation_keys`); it is no ResolvedBrief field, so no written `.brief` changes."""
 
     consort: str | None
+    layout: str | None
     line_stems: tuple[str, ...] | None
     formation: str | None
 
 
 def _resolve_consort(
     *, merged: dict, voice_count: int,
-) -> tuple[str | None, tuple[str, ...] | None, str | None]:
+) -> tuple[str | None, tuple[str, ...] | None, str | None, str | None]:
     """Resolve the consort and its binding's single-line stems (`FormationBinding.single_line_stems`; None with no
     consort, or when every part sits on a keyboard's hand)."""
     # Consort (render_mix spec section 2): the named binding of who plays. Validated thinly
@@ -40,7 +41,8 @@ def _resolve_consort(
     # library files) because it owns the voice count and the scoring pass.
     consort_raw: object = merged.get("consort")
     if consort_raw is None:
-        return None, None, None
+        assert merged.get("consort_layout") is None, "consort_layout requires a named consort."
+        return None, None, None, None
     if not isinstance(consort_raw, str) or not consort_raw:
         raise ValueError(
             f"consort must be a non-empty data/consorts/<name> stem, got "
@@ -55,12 +57,14 @@ def _resolve_consort(
     # The consort's binding IS the compose-side instrument map (render_mix spec section 2.1). The
     # render-mix half is loaded separately by the driver (the loader split).
     from mix.consort import load_consort_binding
-    binding: FormationBinding = load_consort_binding(consort_raw, voice_count=voice_count)
+    from mix.consort_layouts import resolve_layout
+    layout, _ = resolve_layout(consort_raw, voice_count=voice_count, layout=merged.get("consort_layout"))
+    binding: FormationBinding = load_consort_binding(consort_raw, voice_count=voice_count, layout=layout)
     # The binding's own test: some row seats its part on a single-line player (no actuator).
-    return consort_raw, binding.single_line_stems, binding.formation.name
+    return consort_raw, binding.single_line_stems, binding.formation.name, layout
 
 
 def resolve_instrument(*, merged: dict, voice_count: int) -> InstrumentResolution:
     """Resolve the consort and its binding's single-line stems."""
-    consort, line_stems, formation = _resolve_consort(merged=merged, voice_count=voice_count)
-    return InstrumentResolution(consort=consort, line_stems=line_stems, formation=formation)
+    consort, line_stems, formation, layout = _resolve_consort(merged=merged, voice_count=voice_count)
+    return InstrumentResolution(consort=consort, layout=layout, line_stems=line_stems, formation=formation)

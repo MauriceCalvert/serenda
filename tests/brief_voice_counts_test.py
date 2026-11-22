@@ -37,14 +37,13 @@ def check_a_duo_consort_reads_the_two_voice_rows() -> None:
 
 def check_a_consort_of_a_count_the_genre_does_not_admit_is_refused() -> None:
     """REJECT: harpsichord4 seats four parts; the prelude admits [2]."""
-    with pytest.raises(AssertionError, match="consort 'harpsichord4' seats 4 parts; the genre admits \\[2\\]"):
-        _prelude(consort="harpsichord4")
+    with pytest.raises(AssertionError, match="consort 'harpsichord' seats 4 parts; the genre admits \\[2\\]"):
+        _prelude(consort="harpsichord", consort_layout="four_fixed")
 
 
 def check_a_brief_voice_count_contradicting_the_consort_is_refused() -> None:
     """REJECT: N is the consort's; a brief stating another is checked, never obeyed."""
-    with pytest.raises(AssertionError, match="seats 2 parts; the genre admits \\[2\\] and the brief states "
-                                             "voice_count 3"):
+    with pytest.raises(AssertionError, match=r"seats 3 parts; the genre admits \[2\]"):
         _prelude(voice_count=3)
 
 

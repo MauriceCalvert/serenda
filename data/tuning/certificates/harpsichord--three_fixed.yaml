@@ -1,7 +1,7 @@
 # Temperament certificate (finding #0412), written by tools/certify_temperament.py.
 # Measurements, not verdicts: the render gate re-judges them. Never edit by hand;
 # re-certify instead.
-consort: harpsichord4
+consort: harpsichord--three_fixed
 key:
   tuning:
     scale: data/tuning/werck3.scl
@@ -34,14 +34,6 @@ key:
     patches:
     - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29) (regulated)
         (werck3 on C).sfz', sha256: bb52d6564d71c2163d1f355339494d08934b8d604130d2b3c8fb0a37d78bee4c}
-  - index: 3
-    mix: harpsichord
-    compass: [29, 89]
-    fx_source: src/publisher/fx_sources/harpsichord.rpp
-    fx_source_sha256: 5676c4b58defc2603b58ec729fe0e7de9f52b4248f56f62a51240b4579fd1682
-    patches:
-    - {file: 'P:/VCSL-1.2.2-RC/Chordophones/Zithers/Harpsichord, English - Normal (down to key 29) (regulated)
-        (werck3 on C).sfz', sha256: bb52d6564d71c2163d1f355339494d08934b8d604130d2b3c8fb0a37d78bee4c}
 probe: {passes: 40}
 voices:
 - index: 0
@@ -54,24 +46,15 @@ voices:
   - {low: 77, slope: 1.00069, slope_se: 0.0, fit_rms_cents: 0.0046, pairs: 480}
   - {low: 78, slope: 1.00106, slope_se: 0.0, fit_rms_cents: 0.0057, pairs: 480}
 - index: 1
-  a4_hz: 414.127
+  a4_hz: 414.129
   bands:
-  - {low: 29, slope: 0.99913, slope_se: 0.00015, fit_rms_cents: 0.0077, pairs: 480}
-  - {low: 41, slope: 1.0005, slope_se: 4.0e-05, fit_rms_cents: 0.0062, pairs: 480}
-  - {low: 53, slope: 1.00038, slope_se: 2.0e-05, fit_rms_cents: 0.0039, pairs: 480}
-  - {low: 65, slope: 1.00005, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
-  - {low: 77, slope: 1.00069, slope_se: 0.0, fit_rms_cents: 0.0042, pairs: 480}
-  - {low: 78, slope: 1.001, slope_se: 0.0, fit_rms_cents: 0.005, pairs: 480}
+  - {low: 29, slope: 0.99911, slope_se: 0.00014, fit_rms_cents: 0.0078, pairs: 480}
+  - {low: 41, slope: 1.00051, slope_se: 4.0e-05, fit_rms_cents: 0.0062, pairs: 480}
+  - {low: 53, slope: 1.00037, slope_se: 2.0e-05, fit_rms_cents: 0.0039, pairs: 480}
+  - {low: 65, slope: 1.00006, slope_se: 0.0, fit_rms_cents: 0.003, pairs: 480}
+  - {low: 77, slope: 1.00069, slope_se: 0.0, fit_rms_cents: 0.0041, pairs: 480}
+  - {low: 78, slope: 1.00097, slope_se: 0.0, fit_rms_cents: 0.0048, pairs: 480}
 - index: 2
-  a4_hz: 414.128
-  bands:
-  - {low: 29, slope: 0.99908, slope_se: 0.00014, fit_rms_cents: 0.0079, pairs: 480}
-  - {low: 41, slope: 1.00052, slope_se: 4.0e-05, fit_rms_cents: 0.0062, pairs: 480}
-  - {low: 53, slope: 1.00036, slope_se: 2.0e-05, fit_rms_cents: 0.0039, pairs: 480}
-  - {low: 65, slope: 1.00006, slope_se: 0.0, fit_rms_cents: 0.0029, pairs: 480}
-  - {low: 77, slope: 1.00069, slope_se: 0.0, fit_rms_cents: 0.0039, pairs: 480}
-  - {low: 78, slope: 1.00095, slope_se: 0.0, fit_rms_cents: 0.0045, pairs: 480}
-- index: 3
   a4_hz: 414.108
   bands:
   - {low: 29, slope: 0.99902, slope_se: 0.00014, fit_rms_cents: 0.008, pairs: 480}

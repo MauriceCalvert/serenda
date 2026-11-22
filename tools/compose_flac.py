@@ -74,7 +74,7 @@ def _render_seed(result: _SeedResult, *, reverb: bool) -> Path:
                  result.human_mid_path, result.consort)
     flac: Path = render_flac(
         human_mid=result.human_mid_path, out_flac=result.note_path.with_suffix(".flac"),
-        consort=result.consort, reverb=reverb,
+        consort=result.consort, consort_layout=result.consort_layout, reverb=reverb,
     )
     rpp: Path = flac.with_suffix(".rpp")
     assert rpp.exists(), (

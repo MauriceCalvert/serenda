@@ -1,46 +1,187 @@
-# The harpsichord "consort" -- one instrument, both hands (render_mix spec section 2).
-# The keyboard genres (prelude, invention, fugue, minuet, chaconne, ...) are two
-# voices played by ONE harpsichord, so both voices bind the SAME instrument / mix /
-# fx_source: reaper.yaml maps the `harpsichord` mix stem to src/publisher/fx_sources/
-# harpsichord.rpp (VCSL "Harpsichord, English - Normal", extended down to F1, Werckmeister III / A4=415, FLAC;
-# operator 2026-09-16 "english harpsichord everywhere", replacing the Flemish Full of 2026-07-09), and
-# reaper_render clones that one saved track for each hand's MIDI channel. This is the
-# home for the keyboard corpus since the default-harpsichord render was
-# retired 2026-07-08 (a keyboard genre now names `consort: harpsichord`).
-#
-# profile stays `harpsichord` (the timing/velocity humanisation profile). pan is derived, never
-# authored (the global stereo rule, render_mix.md section 5.3; operator 2026-09-16, "Spread by
-# register"): one keyboard, the right hand +0.35, the left hand -0.35.
-# send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
-# section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
-# level seat (render_mix section 5.3), derived, never authored: BOTH hands sit at unity --
-# the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by its instrument mix's duck depth (render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
-# The earlier seats were -6.0 from the fugue and -2.5 from the minuet, unified to -3.0 on
-# 2026-07-12. A track gain, not a velocity trim (the Sforzando harpsichord ignores note
-# velocity). The seat only bites because reaper_render applies a UNIFORM loudness
-# normalise (LUFS-I), NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
-# to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
-# end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
-formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
-voices:
-  - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
-  - {index: 1, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+# Layouts bind musical parts to this keyboard, its hands and any pedals.
+default_voice_count: 2
+default_layouts:
+  2: two_hands
+  3: three_fixed
+  4: four_hands
+layouts:
+  two_hands:
+    # The harpsichord "consort" -- one instrument, both hands (render_mix spec section 2).
+    # The keyboard genres (prelude, invention, fugue, minuet, chaconne, ...) are two
+    # voices played by ONE harpsichord, so both voices bind the SAME instrument / mix /
+    # fx_source: reaper.yaml maps the `harpsichord` mix stem to src/publisher/fx_sources/
+    # harpsichord.rpp (VCSL "Harpsichord, English - Normal", extended down to F1, Werckmeister III / A4=415, FLAC;
+    # operator 2026-09-16 "english harpsichord everywhere", replacing the Flemish Full of 2026-07-09), and
+    # reaper_render clones that one saved track for each hand's MIDI channel. This is the
+    # home for the keyboard corpus since the default-harpsichord render was
+    # retired 2026-07-08 (a keyboard genre now names `consort: harpsichord`).
+    #
+    # profile stays `harpsichord` (the timing/velocity humanisation profile). pan is derived, never
+    # authored (the global stereo rule, render_mix.md section 5.3; operator 2026-09-16, "Spread by
+    # register"): one keyboard, the right hand +0.35, the left hand -0.35.
+    # send = depth into the shared convolution room (docs/Tier5_Guides/reverb_setup.md
+    # section 5.2): one instrument, one distance -> uniform send on both hands. Ear-tuned.
+    # level seat (render_mix section 5.3), derived, never authored: BOTH hands sit at unity --
+    # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by its instrument mix's duck depth (render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier.
+    # The earlier seats were -6.0 from the fugue and -2.5 from the minuet, unified to -3.0 on
+    # 2026-07-12. A track gain, not a velocity trim (the Sforzando harpsichord ignores note
+    # velocity). The seat only bites because reaper_render applies a UNIFORM loudness
+    # normalise (LUFS-I), NOT a peak-normalise -- a peak-normalise re-pins the loudest note (the plucked bass)
+    # to the ceiling and undoes the seat. Residual low boom is the church reverb's own low
+    # end (fed by both hands), which no per-voice seat reaches; ear-verdict "good enough".
+    formation: keyboard_2     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 1, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
 
-balance:
-  ramp_ms: 120.0
-  lead:
-    level_db: 0.0
-  duck:
-    velocity_trim: 6
-    # 1.0 = the ducked note releases exactly as the next plucks: maximum
-    # connection with no overlap, matching the instrument mix's own
-    # `legato: {fill: 1.0}`. The former 1.02 overlapped to make a SUSTAINED
-    # library glide -- a harpsichord has no glide to trigger, so it bought nothing
-    # and blurred every note-join (74 per canon render; operator ear 2026-08-15).
-    # On a repeated pitch it was worse than blur: the release of the first note
-    # silenced the second (render_mix.md section 5.1). From finding #0382
-    # (2026-09-15) to 2026-09-17 no consort could overlap at all; the fill cap is
-    # lifted (#0469), and this stays 1.0 on the 2026-08-15 ear verdict.
-    default_fill: 1.0
-    articulation:
-      staccato: {fill: 0.55}
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        # 1.0 = the ducked note releases exactly as the next plucks: maximum
+        # connection with no overlap, matching the instrument mix's own
+        # `legato: {fill: 1.0}`. The former 1.02 overlapped to make a SUSTAINED
+        # library glide -- a harpsichord has no glide to trigger, so it bought nothing
+        # and blurred every note-join (74 per canon render; operator ear 2026-08-15).
+        # On a repeated pitch it was worse than blur: the release of the first note
+        # silenced the second (render_mix.md section 5.1). From finding #0382
+        # (2026-09-15) to 2026-09-17 no consort could overlap at all; the fill cap is
+        # lifted (#0469), and this stays 1.0 on the 2026-08-15 ear verdict.
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}
+
+  three_fixed:
+    # 3-voice harpsichord -- one instrument, three note-streams (the melody + the RH continuo companion
+    # + the LH bass), for the continuo texture (continuo_realization.md). All three bind the SAME
+    # harpsichord instrument / mix / fx_source; pan is derived by register (the global stereo rule,
+    # render_mix.md section 5.3): +0.35 / 0.0 / -0.35, top to bass. The room send is
+    # uniform (one player, one distance). send = shared-reverb depth (reverb_setup.md §5.2), ear-tuned.
+    #
+    # The LEFT-hand bass (voice 2) sits at unity like the other two: derived, never authored --
+    # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier. A track gain, not a
+    # velocity trim (the Sforzando harpsichord ignores note velocity); it bites only under reaper_render's
+    # UNIFORM loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
+    formation: keyboard_3_rh     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 1, part: middle, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 2, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        # 1.0 = the ducked note releases exactly as the next plucks: maximum
+        # connection with no overlap, matching the instrument mix's own
+        # `legato: {fill: 1.0}`. The former 1.02 overlapped to make a SUSTAINED
+        # library glide -- a harpsichord has no glide to trigger, so it bought nothing
+        # and blurred every note-join (74 per canon render; operator ear 2026-08-15).
+        # On a repeated pitch it was worse than blur: the release of the first note
+        # silenced the second (render_mix.md section 5.1). From finding #0382
+        # (2026-09-15) to 2026-09-17 no consort could overlap at all; the fill cap is
+        # lifted (#0469), and this stays 1.0 on the 2026-08-15 ear verdict.
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}
+
+  four_fixed:
+    # 4-voice harpsichord -- one instrument, four note-streams (both hands plus inner
+    # / triad tones), for keyboard .mids that carry more than two sounding voices
+    # (e.g. a melody over a three-voice triad, surface_frame's keyboard_4voice layout; the
+    # fortspinnung genre's full-triad Vordersatz that first bound it was culled at ca21c0b0).
+    # All four bind the SAME harpsichord instrument /
+    # mix / fx_source; pan is derived by register seat (the global stereo rule, render_mix.md section
+    # 5.3): +0.35 / +0.117 / -0.117 / -0.35 for voices 0-3. The room send is uniform
+    # (one player, one distance). send = shared-reverb depth
+    # (docs/Tier5_Guides/reverb_setup.md §5.2); ear-tuned.
+    #
+    # The LEFT-hand seat (render_mix section 5.3) is derived, never authored: the bass -- voice 3, the
+    # last register seat, the foundation part its row below puts on the left hand (surface_frame's
+    # keyboard_4voice agrees) -- sits at unity like the other three:
+    # the global left-hand rule for every keyboard, whose seat is UNITY since 2026-09-18 (operator's ear): the duck carries the hand balance instead -- whichever hand LEADS sits at 0 dB and the other by the house duck depth (data/humanisation/balance.yaml, render_mix.md section 4.3). It was -3.0 dB until then, which double-counted the duck once the duck began following the carrier. A track gain, not a velocity trim -- the
+    # Sforzando harpsichord ignores note velocity -- and it only bites under reaper_render's UNIFORM
+    # loudness normalise (LUFS-I; a peak-normalise would re-pin the loudest bass note and undo the seat).
+    # Until 2026-09-16 the seat was authored on voice 1, an inner right-hand voice (operator "fix bug").
+    formation: keyboard_4_rh     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: upper, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 1, part: inner_high, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 2, part: inner_low, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 3, part: lower, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        # 1.0 = the ducked note releases exactly as the next plucks: maximum
+        # connection with no overlap, matching the instrument mix's own
+        # `legato: {fill: 1.0}`. The former 1.02 overlapped to make a SUSTAINED
+        # library glide -- a harpsichord has no glide to trigger, so it bought nothing
+        # and blurred every note-join (74 per canon render; operator ear 2026-08-15).
+        # On a repeated pitch it was worse than blur: the release of the first note
+        # silenced the second (render_mix.md section 5.1). From finding #0382
+        # (2026-09-15) to 2026-09-17 no consort could overlap at all; the fill cap is
+        # lifted (#0469), and this stays 1.0 on the 2026-08-15 ear verdict.
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}
+
+  four_hands:
+    # ONE harpsichordist (lane C, 2026-10-03): the soprano on the right hand, the alto and tenor on EITHER hand (Bach's
+    # inner voices pass between the hands), the bass on the left, on the one-body formation keyboard_4_hands, whose two
+    # hands must hold every vertical (the reach veto plays any note on whichever hand reaches it).
+    formation: keyboard_4_hands
+    voices:
+      - {index: 0, part: soprano, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 1, part: alto, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 2, part: tenor, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 3, part: bass, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}
+
+  four_duo:
+    # TWO HARPSICHORDS, four voices (operator ruling 2026-10-03): the four-voice fugue that one harpsichordist's hands
+    # cannot hold (FOUR_fugue4_C_1b, C_1), "kept as a piece for TWO HARPSICHORDS". Formation keyboard_duo_4, RE-SEATED by
+    # his ear (2026-10-03, "they should both have normal tessitura"): soprano (right hand) and tenor on harpsichord I,
+    # alto and bass (left hand) on harpsichord II -- each player high and low. Rows in PART order S, T, A, B; on the
+    # rendered .mid row i is the SEAT whose home is part i (harpsichord I right / left hand, II right / left): the lines
+    # TRADE between the players' like hands at subject entries (keyboard_duo_4 `trades`, step 2, src/mix/duo_trades.py),
+    # so a track carries its home line and, between exchanges, its partner's. The .note stays per line.
+    #
+    # pan is derived (the global stereo rule, render_mix.md section 5.3): two bodies, harpsichord I left (-0.5) and
+    # harpsichord II right (+0.5); a body's hands share its position. The balance rule (consort_accompaniment): a consort
+    # of keyboards only has no accompanist (operator ruling 2026-10-03), so each harpsichord keeps its mix, its hands'
+    # seats (the left-hand rule, unity since 2026-09-18) and the lead/duck ride, as a lone harpsichord does. The same
+    # English harpsichord patch on both (VCSL, the house harpsichord since 2026-09-16), the same uniform room send.
+    formation: keyboard_duo_4     # the ensemble class (data/formations/; nvoice_parts.md S2.4 (8))
+    voices:
+      - {index: 0, part: soprano, instrument: harpsichord, actuator: right_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 1, part: tenor, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 2, part: alto, instrument: harpsichord, actuators: [right_hand, left_hand], profile: harpsichord, mix: harpsichord, send: 0.25}
+      - {index: 3, part: bass, instrument: harpsichord, actuator: left_hand, profile: harpsichord, mix: harpsichord, send: 0.25}
+
+    balance:
+      ramp_ms: 120.0
+      lead:
+        level_db: 0.0
+      duck:
+        velocity_trim: 6
+        # 1.0 = the ducked note releases exactly as the next plucks (harpsichord4's 2026-08-15 ear verdict).
+        default_fill: 1.0
+        articulation:
+          staccato: {fill: 0.55}

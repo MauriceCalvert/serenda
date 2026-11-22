@@ -682,7 +682,7 @@ def check_the_three_row_frame_draws_every_part() -> None:
     (consort harpsichord3, the canons' scoring; KB3's hand-free keyboard_3 consort went 2026-10-07): three homes, the
     middle between the outers, each adjacent gap at or above its pair floor, the apex height drawn for every part."""
     from planner.register_frame_floors import pair_clearance
-    three = a_consort_scoring(consort="harpsichord3")
+    three = a_consort_scoring(consort="harpsichord", voice_count=3, layout="three_fixed")
     artefact = load_register_frame(slice_name="preludes_3v")
     floors = (pair_clearance(artefact=artefact, upper_row="upper", lower_row="middle"),
               pair_clearance(artefact=artefact, upper_row="middle", lower_row="lower"))
@@ -707,7 +707,7 @@ def check_the_pair_floor_is_bachs_tightest_gap_where_it_is_under_the_house_clear
 def check_a_middle_home_under_its_pair_floor_is_infeasible() -> None:
     """REJECT: homes 6.2 apart on keyboard_3_rh's upper-middle pair fall under Bach's tightest (6.272): rung 0 names the
     pair -- a floor rounded down to 6 would have admitted them."""
-    three = a_consort_scoring(consort="harpsichord3")
+    three = a_consort_scoring(consort="harpsichord", voice_count=3, layout="three_fixed")
     frame = RegisterFrame(home={0: HomeBand(70.0, 2), 1: HomeBand(63.8, 2), 2: HomeBand(52.0, 2)},
                           shape={0: "flat", 1: "flat", 2: "flat"}, opening={0: 0, 1: 0, 2: 0},
                           apex=ApexSpan(1, _DRAW_BARS, {0: 80, 1: 72, 2: 60}),
@@ -850,7 +850,7 @@ def check_the_three_row_frame_projects_its_companion_geometry_onto_the_parts() -
     outer parts, and each part's member band is the POPULATION's band OF ITS OWN ROW (KB3.8a.3: the lowest low and
     highest high any movement states), translated onto the part's drawn home."""
     from planner.register_companion_floors import population_bands
-    three = a_consort_scoring(consort="harpsichord3")
+    three = a_consort_scoring(consort="harpsichord", voice_count=3, layout="three_fixed")
     artefact = load_register_frame(slice_name="preludes_3v")
     floors = artefact.companion_floors
     assert floors is not None

@@ -38,8 +38,9 @@ def voice_count_of(*, merged: dict) -> object:
         f"a genre declaring voice_counts {counts} reads N off its CONSORT, but none is named (consort: {consort!r}); "
         f"name one in the genre file or the brief")
     from mix.consort_loader import consort_voice_count  # function-level, as brief_resolver_instrument reads mix
-    n: int = consort_voice_count(consort)
     stated: object = merged.get("voice_count")
+    assert stated is None or type(stated) is int, "voice_count must be a whole number."
+    n: int = consort_voice_count(consort, voice_count=stated, layout=merged.get("consort_layout"))
     assert n in counts and stated in (None, n), (
         f"consort {consort!r} seats {n} parts; the genre admits {counts} and the brief states voice_count {stated!r} "
         f"-- N is the consort's: choose a consort of an admitted count, and drop or correct the brief's voice_count")
@@ -58,7 +59,7 @@ def thematic_voices_of(*, merged: dict, voice_count: int) -> int:
     from common.formation_binding import load_default_binding
     from mix.consort_loader import load_consort_binding
     binding = (load_default_binding(voice_count=voice_count) if consort is None
-               else load_consort_binding(str(consort), voice_count=voice_count))
+               else load_consort_binding(str(consort), voice_count=voice_count, layout=merged.get("consort_layout")))
     thematic: int = len(binding.formation.eligible)
     assert 1 <= thematic <= voice_count, (
         f"formation {binding.formation.name!r} names {thematic} eligible parts of {voice_count}; the thematic parts "

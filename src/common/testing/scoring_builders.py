@@ -6,29 +6,30 @@ by name; and single-line players from instrument stems, for a fixture no consort
 here (M011): the keyboard is the default binding's, and the consorts are named by their own stems.
 """
 from common.domain import Scoring
-from common.formation_binding import load_default_binding
+from common.formation_binding import default_instrument, load_default_binding
 from driver_capability import part_instrument
 from driver_scoring import scoring_from_formation
 from mix.consort import consort_voice_count, load_consort_binding
 
 # The one-keyboard consort of each part count past the default binding's two (formations keyboard_3_rh and
 # keyboard_4_rh: the parts above the foundation all seated on the right hand).
-_KEYBOARD_CONSORTS: dict[int, str] = {3: "harpsichord3", 4: "harpsichord4"}
+_KEYBOARD_LAYOUTS: dict[int, str] = {3: "three_fixed", 4: "four_fixed"}
 _DEFAULT_PARTS: int = 2
 
 
-def a_consort_scoring(*, consort: str) -> Scoring:
+def a_consort_scoring(*, consort: str, voice_count: int | None = None, layout: str | None = None) -> Scoring:
     """The scoring of the shipped consort `data/consorts/<consort>.yaml`, as production resolves it."""
-    return scoring_from_formation(load_consort_binding(consort, voice_count=consort_voice_count(consort)))
+    count = voice_count if voice_count is not None else consort_voice_count(consort, layout=layout)
+    return scoring_from_formation(load_consort_binding(consort, voice_count=count, layout=layout))
 
 
 def a_keyboard_scoring(*, voice_count: int = _DEFAULT_PARTS) -> Scoring:
     """One keyboard of *voice_count* parts: the default binding at two, else its keyboard consort."""
     if voice_count == _DEFAULT_PARTS:
         return scoring_from_formation(load_default_binding(voice_count=voice_count))
-    assert voice_count in _KEYBOARD_CONSORTS, (
-        f"a keyboard scoring has {_DEFAULT_PARTS} or {sorted(_KEYBOARD_CONSORTS)} parts, got {voice_count}")
-    return a_consort_scoring(consort=_KEYBOARD_CONSORTS[voice_count])
+    assert voice_count in _KEYBOARD_LAYOUTS, (
+        f"a keyboard scoring has {_DEFAULT_PARTS} or {sorted(_KEYBOARD_LAYOUTS)} parts, got {voice_count}")
+    return a_consort_scoring(consort=default_instrument(), voice_count=voice_count, layout=_KEYBOARD_LAYOUTS[voice_count])
 
 
 def a_lines_scoring(*, stems: tuple[str, ...]) -> Scoring:

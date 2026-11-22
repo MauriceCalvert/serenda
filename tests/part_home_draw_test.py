@@ -28,7 +28,7 @@ def _scoring(formation: Formation, stems: tuple[str, ...]):
 
 def _organ():
     """The organ trio as its shipped consort binds it: organ_two_manual's manual_1, manual_2 and pedalboard."""
-    return scoring_from_formation(load_consort_binding("organ_trio", voice_count=3))
+    return scoring_from_formation(load_consort_binding("organ", voice_count=3, layout="trio"))
 
 
 def _trio() -> Formation:

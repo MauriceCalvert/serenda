@@ -40,7 +40,7 @@ def check_the_resolver_gives_the_dense_parts_on_the_woven_consorts(consort: str,
 def check_the_resolver_names_the_foundation_not_the_last_part() -> None:
     """keyboard_3_rh with the middle part made the foundation: foundation 1 (a last-part read gives 2), the order
     still part order (its one body declares [upper, middle, lower])."""
-    scoring = a_consort_scoring(consort="harpsichord3")
+    scoring = a_consort_scoring(consort="harpsichord", voice_count=3, layout="three_fixed")
     assert scoring.formation is not None and scoring.formation.name == "keyboard_3_rh", scoring.formation
     moved = replace(scoring, formation=with_foundation(scoring.formation, part=1))
     parts = weave_parts(moved)

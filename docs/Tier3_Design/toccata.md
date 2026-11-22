@@ -3496,7 +3496,7 @@ drawn from the toccata, one score's engraving.
      at once crashed his app;
    - join the `.note`, `.mid` and `.human.mid`;
    - run `check_piece_cli` over the joined `.note`, so the seam is checked too;
-   - render the joined `.human.mid` (`reaper_render.py --consort harpsichord4_hands`);
+   - render the joined `.human.mid` (`reaper_render.py --consort harpsichord --consort-layout four_hands`);
    - trace both sources and the seam into one `.trace`.
 
 **Prediction** (four pieces, E012: C/1000, D/1004, Dm/1002, Gm/1005):
