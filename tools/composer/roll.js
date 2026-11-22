@@ -110,13 +110,13 @@ async function playRoll(from) {
     players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
   } catch (error) {
     if (version === state.playbackVersion) {
-      const retry = error instanceof UnsupportedPreviewInstrument ? "" : " Press Play to retry.";
+      const retry = " Press Play to retry.";
       $("position").textContent = error.message + retry;
     }
     return;
   }
   if (version !== state.playbackVersion) return;
-  $("piano-panel").dataset.voice = [...new Set(state.noteMeta.instruments)].map(stem => previewLabels[stem]).join(" + ");
+  $("piano-panel").dataset.voice = [...new Set(state.noteMeta.instruments)].map(previewLabel).join(" + ");
   const start = ac.currentTime + .08;
   for (const note of state.midiNotes) {
     const end = note.start + note.length;

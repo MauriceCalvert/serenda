@@ -1,6 +1,5 @@
 "use strict";
 
-const previewLabels = Object.freeze({harpsichord:"Harpsichord", flute_concert:"Flute", organ:"Organ", organ_two_manual:"Organ"});
 const packRequests = new Map();
 const decodedSamples = new WeakMap();
 
@@ -50,24 +49,32 @@ function sustainLoop(ac, original) {
   return sustain;
 }
 
+function regionDistance(region, {midi, velocity}) {
+  const outside = Math.max(region.low - midi, midi - region.high, 0);
+  const dynamic = Math.max(region.velocity_low - velocity, velocity - region.velocity_high, 0);
+  return outside * 16384 + dynamic * 128 + Math.abs(region.pitch - midi);
+}
+
 async function previewPlayer(ac, destination, stem, notes) {
   const regions = await loadPreviewPack(stem);
-  const nearest = pitch => regions.reduce((best, row) =>
-    Math.abs(row.pitch - pitch) < Math.abs(best.pitch - pitch) ? row : best);
-  const needed = new Set(notes.map(note => nearest(note.midi).blob));
+  const nearest = note => regions.reduce((best, row) =>
+    regionDistance(row, note) < regionDistance(best, note) ? row : best);
+  const needed = new Set(notes.map(note => nearest(note).blob));
   let buffers;
   try {
     buffers = new Map(await Promise.all([...needed].map(async blob => [blob, await decodedSample(ac, blob)])));
   } catch {
     packRequests.delete(stem);
-    throw new Error(previewLabels[stem] + " samples could not be read. Check the sample cache and your connection.");
+    throw new Error(stem.replaceAll("_", " ") + " samples could not be read. Check the sample cache and your connection.");
   }
   return (note, when, duration) => {
-    const region = nearest(note.midi);
+    const region = nearest(note);
     const source = ac.createBufferSource(), gain = ac.createGain();
     source.buffer = buffers.get(region.blob);
-    source.playbackRate.value = 2 ** ((note.midi - region.pitch) / 12);
-    if (stem !== "harpsichord" && duration * source.playbackRate.value > source.buffer.duration * .7) {
+    source.playbackRate.value = 2 ** ((note.midi - region.pitch + region.tune / 100) / 12);
+    const offset = Math.min(region.offset, source.buffer.duration / 2);
+    if (!["harpsichord", "harpsichord_lute", "clavichord", "piano", "harp"].includes(stem) &&
+        duration * source.playbackRate.value > source.buffer.duration * .7) {
       const sustain = sustainLoop(ac, source.buffer);
       source.buffer = sustain.buffer;
       source.loop = true;
@@ -75,26 +82,22 @@ async function previewPlayer(ac, destination, stem, notes) {
       source.loopEnd = sustain.end;
     }
     const release = stem === "flute_concert" ? .035 : .07;
-    const amplitude = .55 * (note.velocity / 100) ** .35;
+    const amplitude = .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(amplitude, when + Math.min(.004, duration));
     gain.gain.setTargetAtTime(0, when + duration, release);
     source.connect(gain); gain.connect(destination);
-    source.start(when); source.stop(when + duration + release * 5);
+    source.start(when, offset); source.stop(when + duration + release * 5);
     return source;
   };
 }
 
-class UnsupportedPreviewInstrument extends Error {}
+function previewLabel(stem) {
+  if (stem === "organ_two_manual") return "Organ";
+  return stem.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+}
 
 async function previewPlayers(ac, destination, instruments, notes) {
-  for (const {track} of notes) {
-    const stem = instruments[track];
-    if (!Object.hasOwn(previewLabels, stem)) {
-      throw new UnsupportedPreviewInstrument("No piano-roll pack is available for " + (stem || "part " + (track + 1)) +
-        ". Choose a consort with supported preview instruments and compose again.");
-    }
-  }
   return Promise.all(instruments.map((stem, track) => {
     const played = notes.filter(note => note.track === track);
     return played.length ? previewPlayer(ac, destination, stem, played) : null;

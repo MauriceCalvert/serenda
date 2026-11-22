@@ -1,26 +1,24 @@
-"""Download pinned preview recordings into a local, content-verified cache."""
+"""Install and serve verified instrument samples on demand."""
 
 import errno
-import hashlib
-import json
-import os
-from pathlib import Path
+from collections.abc import Callable
 from http.client import HTTPException
+from pathlib import Path
 from threading import Lock
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
-from urllib.request import urlopen
 
+from cello_pack import build_cello, cello_patch
 from composer_inputs import ROOT
-from preview_organ_catalogue import organ_catalogue, organ_source
-from preview_pack_sfz import build_sfz
+from preview_vpo_packs import VPO, build_vpo, vpo_patch
+from sample_archive import blob_id
+from sample_pack_lock import sample_pack_lock
+from vcsl_packs import VCSL, build_vcsl, vcsl_patch
 
-PACKS = json.loads(Path(__file__).with_name("preview_packs.json").read_text(encoding="utf-8"))
-PACKS["organ"] = organ_source()
+PACKS = frozenset((*VPO, *VCSL, "cello"))
 CACHE = ROOT / "render_samples"
-LOCKS = {key: Lock() for key in PACKS}
-DOWNLOAD_TIMEOUT = 12
-PROGRESS: dict[str, dict[str, object]] = {}
+_LOCKS = {key: Lock() for key in PACKS}
+_PROGRESS: dict[str, dict[str, object]] = {}
+_SAMPLES: dict[str, dict] = {}
 
 
 def pack_key(stem: object) -> str:
@@ -29,91 +27,70 @@ def pack_key(stem: object) -> str:
 
 
 def progress_for(stem: str) -> dict:
-    return PROGRESS.get(pack_key(stem), {})
+    return _PROGRESS.get(pack_key(stem), {})
 
 
-def _verified(body: bytes, sample: dict) -> bool:
-    header = f"blob {len(body)}\0".encode("ascii")
-    return (len(body) == sample["size"] and body[:4] == b"RIFF" and body[8:12] == b"WAVE"
-            and hashlib.sha1(header + body).hexdigest() == sample["blob"])
+def patch_for(stem: str) -> Path:
+    if stem in VPO:
+        return vpo_patch(CACHE, stem)
+    if stem in VCSL:
+        return vcsl_patch(CACHE, stem)
+    assert stem == "cello", f"Unknown instrument pack {stem!r}."
+    return cello_patch(CACHE)
 
 
-def _cache_path(sample: dict) -> Path:
-    return CACHE / (sample["blob"] + ".wav")
+def _build(key: str, report: Callable[[str, bool], None]) -> list[dict]:
+    if key in VPO:
+        return build_vpo(CACHE, key, report)
+    if key in VCSL:
+        return build_vcsl(CACHE, key, report)
+    return build_cello(CACHE, report)
 
 
-def _download(pack: dict, sample: dict) -> None:
-    path = _cache_path(sample)
-    if path.is_file() and _verified(path.read_bytes(), sample):
-        return
-    relative = quote(sample["path"], safe="/")
-    url = f"https://raw.githubusercontent.com/sgossner/{pack['repo']}/{pack['revision']}/{relative}"
-    with urlopen(url, timeout=DOWNLOAD_TIMEOUT) as reply:
-        body = reply.read(sample["size"] + 1)
-    assert _verified(body, sample), (
-        f"{pack['label']} sample failed verification. Retry the download. If it keeps failing, update S\u00e9renda.")
-    pending = path.with_suffix(f".{os.getpid()}.part")
-    try:  # lawcheck: L001 discard a partial download if writing or moving the cache entry fails
-        pending.write_bytes(body)
-        pending.replace(path)
-    finally:
-        pending.unlink(missing_ok=True)
-
-
-def _prepare(key: str, pack: dict) -> list[dict]:
-    def report(message: str, active: bool = True) -> None:
-        PROGRESS[key] = {"text":message, "active":active}
-
-    CACHE.mkdir(parents=True, exist_ok=True)
-    rows = pack.get("samples")
-    if rows is None:
-        rows = organ_catalogue(CACHE, DOWNLOAD_TIMEOUT, report)
-    for index, sample in enumerate(rows, 1):
-        path = _cache_path(sample)
-        if not path.is_file() or not _verified(path.read_bytes(), sample):
-            report(f"Downloading {pack['label']} sample {index} of {len(rows)}\u2026")
-            _download(pack, sample)
-    if PROGRESS[key].get("active") or not (CACHE / f"serenda-{key}.sfz").is_file():
-        report(f"Building the {pack['label']} pack\u2026")
-    build_sfz(CACHE, key, rows)
-    SAMPLES.update({row["blob"]: row for row in rows})
-    report(f"{pack['label']} samples ready", False)
-    return rows
-
-
-def install_pack(stem: object) -> list[dict]:
+def install_pack(stem: object, *, on_progress: Callable[[str], None] | None = None) -> list[dict]:
     key = pack_key(stem)
-    assert key in PACKS, f"No preview source configured for {stem}. Choose a supported consort."
-    pack = PACKS[key]
-    label = pack["label"]
-    try:  # lawcheck: L001 turn network and cache failures into actionable UI messages
-        with LOCKS[key]:
-            PROGRESS[key] = {}
-            try:  # lawcheck: L001 reset the status even when installing the pack fails
-                rows = _prepare(key, pack)
+    assert key in PACKS, f"No sample source is configured for {stem}. Update Serenda."
+    label = key.replace("_", " ").capitalize()
+
+    def report(message: str, active: bool = True) -> None:
+        _PROGRESS[key] = {"text": message, "active": active}
+        if on_progress is not None:
+            on_progress(message)
+
+    try:  # lawcheck: L001 turn provider and disk failures into actionable UI messages
+        with _LOCKS[key]:
+            _PROGRESS[key] = {}
+            source = next((stem for stem in VPO if VPO.get(key) == VPO[stem]), key)
+            if key == "recorder_great_bass":
+                source = "recorder_bass"
+            try:  # lawcheck: L001 clear the activity indicator on a failed build
+                CACHE.mkdir(parents=True, exist_ok=True)
+                with sample_pack_lock(CACHE, source, lambda: report(f"Waiting for the active {label} build.")):
+                    rows = _build(key, report)
+                _SAMPLES.update({row["blob"]: row for row in rows})
+                report(f"{label} samples ready", False)
             finally:
-                PROGRESS[key] = {**PROGRESS[key], "active":False}
+                _PROGRESS[key] = {**_PROGRESS[key], "active": False}
     except HTTPError as error:
         assert False, (f"{label} samples are unavailable (HTTP {error.code}). Retry in a moment. "
-                       "If the source still refuses the download, update S\u00e9renda.")
-    except (URLError, TimeoutError, HTTPException) as error:
-        assert False, (f"Could not reach the {label} sample source. Check your connection and "
-                       f"access to raw.githubusercontent.com, then retry. ({error.reason if isinstance(error, URLError) else str(error)})")
+                       "If the source still refuses the download, update Serenda.")
+    except (URLError, TimeoutError, ConnectionError, HTTPException) as error:
+        assert False, (f"Could not reach the {label} sample provider. Check your Internet connection "
+                       f"and firewall, then retry. ({error})")
     except OSError as error:
-        detail = "Free some disk space" if error.errno == errno.ENOSPC else "Check the sample cache folder permissions"
-        assert False, f"Could not prepare the {label} samples. {detail} at {CACHE}, then retry."
-    return [{"pitch": row["pitch"], "blob": row["blob"]} for row in rows]
-
-
-SAMPLES = {sample["blob"]: sample for pack in PACKS.values() for sample in pack.get("samples", [])}
+        detail = "Free some disk space" if error.errno == errno.ENOSPC else "Check the cache permissions"
+        assert False, f"Could not prepare {label} samples. {detail} at {CACHE}, then retry. ({error})"
+    return [{key: value for key, value in row.items() if key not in ("file", "size")} for row in rows]
 
 
 def pack_sample(path: str) -> bytes | None:
-    sample = SAMPLES.get(path.removeprefix("/preview-wave/"))
-    if sample is None or not path.startswith("/preview-wave/"):
+    if not path.startswith("/preview-wave/"):
         return None
-    cached = _cache_path(sample)
+    sample = _SAMPLES.get(path.removeprefix("/preview-wave/"))
+    if sample is None:
+        return None
+    cached = Path(sample["file"])
     if not cached.is_file():
         return None
     body = cached.read_bytes()
-    return body if _verified(body, sample) else None
+    return body if len(body) == sample["size"] and blob_id(body) == sample["blob"] else None

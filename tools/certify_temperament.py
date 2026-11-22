@@ -5,27 +5,31 @@ r"""Certify a consort in temperament by probe (finding #0412).
 Renders the consort's temperament probe (``publisher.temperament_probe``) twice through the
 consort's own tracks -- once loading each voice's patch tuned to reaper.yaml's temperament, once
 loading a generated patch at equal temperament (#0469) -- reads every note's shift between the two
-(``publisher.probe_reading``) and writes the consort's certificate to ``data/tuning/certificates/<consort>.yaml``, which every render of that
-consort then requires (``publisher.temperament_certificate``). Prints each voice's bands and
+(``publisher.probe_reading``). The default portable host writes its measured certificate in
+``render_samples/certificates/``, where the render checks it before invoking REAPER.
+Prints each voice's bands and
 reference pitch and exits 1 when the certificate does not certify the consort: that is a render
 defect to report, not something to re-run.
 
 The two renders go to ``output/temperament_probe/<consort>/`` (dry, at their raw level): a
-consort's probe is tens of minutes of audio per render, 50-800 MB a consort, and nothing reads
-them again once the certificate is written -- delete them. One REAPER at a time.
+consort's probe is tens of minutes of audio per render. The temporary files are removed
+after measurement.
 """
 import argparse
 import logging
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import mido
 import soundfile as sf
 
 import reaper_render as rr
+from common.domain_formation_binding import FormationBinding
 from mix.consort import consort_voice_count, load_consort
-from mix.reaper_host import load_reaper_host
-from publisher.certificate_io import CERTIFICATES_DIR, Certificate, VoiceReading, write_certificate
+from mix.consort_descriptor import ConsortMix
+from mix.reaper_host import ReaperHost, load_reaper_host
+from publisher.certificate_io import CERTIFICATES_DIR, Certificate, VoiceReading, certificate_path, write_certificate
 from publisher.certificate_key import instrument_compass
 from publisher.probe_reading import band_reading, voice_a4_hz
 from publisher.temperament import Temperament
@@ -89,11 +93,22 @@ def _report(certificate: Certificate, path: Path, refusals: list[str],
 
 def certify(consort: str, reaper_config: Path | None, layout: str | None = None, certificate_dir: Path = CERTIFICATES_DIR) -> int:
     host = load_reaper_host(reaper_config) if reaper_config else load_reaper_host()
-    declared: Temperament = rr.host_temperament(host)
-    from mix.consort_layouts import certificate_owner, resolve_layout
+    from mix.consort_layouts import resolve_layout
     count = consort_voice_count(consort, layout=layout)
     layout, _ = resolve_layout(consort, voice_count=count, layout=layout)
     binding, consort_mix = load_consort(consort, voice_count=count, layout=layout)
+    if reaper_config is None:
+        from composer.build_reaper_pack import CACHE, portable_host
+        host = portable_host(host, tuple(mix.name for mix in consort_mix.mixes))
+        if certificate_dir == CERTIFICATES_DIR:
+            certificate_dir = CACHE / "certificates"
+    return certify_host(host, consort, layout, binding, consort_mix, certificate_dir)
+
+
+def certify_host(host: ReaperHost, consort: str, layout: str | None, binding: FormationBinding,
+                 consort_mix: ConsortMix, certificate_dir: Path) -> int:
+    from mix.consort_layouts import certificate_owner
+    declared: Temperament = rr.host_temperament(host)
     for mix in consort_mix.mixes:   # the tuned copies the key hashes and the probe plays
         rr._voice_prototype(rr._resolve_fx(host.fx_source_for(mix.name, consort)), declared, {})
     key: dict = rr.consort_key(host=host, consort_name=consort, binding=binding,
@@ -101,19 +116,24 @@ def certify(consort: str, reaper_config: Path | None, layout: str | None = None,
     notes: list[ProbeNote] = probe_notes(
         compasses=[(v["compass"][0], v["compass"][1]) for v in key["voices"]],
         passes=PROBE_PASSES)
-    out_dir: Path = _ROOT / "output" / "temperament_probe" / consort
+    out_dir: Path = _ROOT / "output" / "temperament_probe" / certificate_owner(consort, layout)
     out_dir.mkdir(parents=True, exist_ok=True)
     equal: Temperament = Temperament(offsets_cents=(0.0,) * len(declared.offsets_cents), label="Equal probe")
-    for name, temperament in (("declared", declared), ("equal", equal)):
-        _render(host=host, consort=consort, consort_mix=consort_mix, probe=probe_midi(notes),
-                temperament=temperament, out_flac=out_dir / f"{name}.flac")
-    certificate: Certificate = Certificate(
-        consort=certificate_owner(consort, layout), key=key, passes=PROBE_PASSES,
-        voices=_read(notes, out_dir / "declared.flac", out_dir / "equal.flac", declared,
-                     host.tuning.reference_hz))
+    with TemporaryDirectory(dir=out_dir) as run:
+        probe_dir = Path(run)
+        for name, temperament in (("declared", declared), ("equal", equal)):
+            _render(host=host, consort=consort, consort_mix=consort_mix, probe=probe_midi(notes),
+                    temperament=temperament, out_flac=probe_dir / f"{name}.flac")
+        readings = _read(notes, probe_dir / "declared.flac", probe_dir / "equal.flac", declared,
+                         host.tuning.reference_hz)
+    certificate = Certificate(consort=certificate_owner(consort, layout), key=key,
+                              passes=PROBE_PASSES, voices=readings)
     refusals: list[str] = certificate_refusals(certificate, declared, host.tuning.reference_hz)
-    _report(certificate, write_certificate(certificate, certificate_dir), refusals,
-            binding.instruments)
+    certificate_dir.mkdir(parents=True, exist_ok=True)
+    path = certificate_path(certificate_dir, certificate.consort)
+    with TemporaryDirectory(dir=certificate_dir) as stage:
+        write_certificate(certificate, Path(stage)).replace(path)
+    _report(certificate, path, refusals, binding.instruments)
     return 1 if refusals else 0
 
 

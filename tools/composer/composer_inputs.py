@@ -10,7 +10,7 @@ from composer_prize_draw import prize_draw
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
-from mix.consort import load_consort_binding
+from mix.consort import load_consort
 from mix.consort_layouts import CONSORTS_DIR, consort_document
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
@@ -57,9 +57,10 @@ def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
 
 
 def preview_instruments(*, consort: str | None, voice_count: int, layout: str | None = None) -> tuple[str, ...]:
-    binding = (load_consort_binding(consort, voice_count=voice_count, layout=layout)
-               if consort else load_default_binding(voice_count=voice_count))
-    return binding.instruments
+    if consort is None:
+        return load_default_binding(voice_count=voice_count).instruments
+    _, consort_mix = load_consort(consort, voice_count=voice_count, layout=layout)
+    return tuple(mix.name for mix in consort_mix.mixes)
 
 
 def consort_options(brief: dict, voice_count: int) -> dict[str, list[str]]:

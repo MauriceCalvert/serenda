@@ -651,7 +651,7 @@ def _compose(args: argparse.Namespace) -> tuple[Path, object]:
     # compose, so the per-voice host build below reads it (render_mix spec 2).
     if getattr(args, "consort", None):
         brief_dict["consort"] = args.consort
-    if args.consort_layout is not None:
+    if getattr(args, "consort_layout", None) is not None:
         brief_dict["consort_layout"] = args.consort_layout
     resolved = resolve(genres_dir=GENRES_DIR, affects_dir=AFFECTS_DIR,
                        brief=brief_dict)
@@ -1030,8 +1030,6 @@ def main() -> None:
     from mix.reaper_host import load_reaper_host
     host = (load_reaper_host(args.reaper_config) if args.reaper_config
             else load_reaper_host())
-    temperament: Temperament = host_temperament(host)
-    logger.info("temperament %s, tuned into each voice's patch", temperament.label)
     bpm: float = _tempo_bpm(mid)
     ppq: int = mid.ticks_per_beat
 
@@ -1049,6 +1047,14 @@ def main() -> None:
     requested_layout = resolved.consort_layout if resolved is not None else args.consort_layout
     consort_layout, _ = resolve_layout(consort_name, voice_count=voice_count, layout=requested_layout)
     binding, consort_mix = load_consort(consort_name, voice_count=voice_count, layout=consort_layout)
+    certificate_dir = args.certificate_dir
+    if args.reaper_config is None:
+        from composer.build_reaper_pack import CACHE, portable_host
+        host = portable_host(host, tuple(mix.name for mix in consort_mix.mixes))
+        if certificate_dir == CERTIFICATES_DIR:
+            certificate_dir = CACHE / "certificates"
+    temperament: Temperament = host_temperament(host)
+    logger.info("temperament %s, tuned into each voice's patch", temperament.label)
     # The render gate, before anything is written (_consort_specs writes the tuned patch copies).
     assert_render_speaks(host=host, consort_name=consort_name, consort_mix=consort_mix, mid=mid,
                          only_voice=args.voice, flat_ok=args.allow_flat_dynamics)
@@ -1091,9 +1097,23 @@ def main() -> None:
     # the IR back out of the project REAPER will open, and refuse before invoking it.
     if reverb_nodes is not None:
         assert_impulse_response_present(rpp_text=project, where=str(rpp_path))
+    if args.reaper_config is None:
+        from certify_temperament import certify_host
+        from mix.consort_layouts import certificate_owner
+        from publisher.certificate_io import certificate_path, read_certificate
+        from publisher.temperament_certificate import key_difference
+
+        owner = certificate_owner(consort_name, consort_layout)
+        path = certificate_path(certificate_dir, owner)
+        current = consort_key(host=host, consort_name=consort_name, binding=binding,
+                              consort_mix=consort_mix, temperament=temperament)
+        if not path.is_file() or key_difference(read_certificate(path, consort=owner).key, current):
+            logger.info("Measuring the local %s temperament certificate in REAPER.", owner)
+            assert certify_host(host, consort_name, consort_layout, binding, consort_mix, certificate_dir) == 0, (
+                f"The REAPER probe failed for {owner}. See its measured readings at {path}.")
     # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
-        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout, certificate_dir=args.certificate_dir,
+        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout, certificate_dir=certificate_dir,
         project=project, temperament=temperament)
     run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize)
 

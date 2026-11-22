@@ -17,6 +17,8 @@ it shells out to ``tools/reaper_render.py`` (the REAPER project generator + head
 fx_source ``.rpp``, or a non-empty FLAC is missing.
 """
 
+from collections import deque
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -59,6 +61,19 @@ def _render_cmd(
     return cmd
 
 
+def _stream_render(cmd: list[str]) -> tuple[int, str]:
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                          env=env, encoding="utf-8", errors="replace") as process:
+        assert process.stdout is not None, "REAPER progress stream could not be opened"
+        tail: deque[str] = deque(maxlen=20)
+        for line in process.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            tail.append(line)
+        return process.wait(), "".join(tail)[-600:]
+
+
 def render_flac(
     *,
     human_mid: Path,
@@ -88,9 +103,8 @@ def render_flac(
         human_mid=human_mid, out_flac=out_flac, consort=consort, consort_layout=consort_layout,
         reaper_config=reaper_config, reverb=reverb,
     )
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    assert proc.returncode == 0 and out_flac.exists(), (
-        f"REAPER FLAC render failed (exit {proc.returncode}) for consort "
-        f"{consort!r}: {(proc.stderr or proc.stdout or '')[-600:]}"
+    status, tail = _stream_render(cmd)
+    assert status == 0 and out_flac.exists(), (
+        f"REAPER FLAC render failed (exit {status}) for consort {consort!r}: {tail}"
     )
     return out_flac

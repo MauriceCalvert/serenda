@@ -1,0 +1,2702 @@
+{
+  "revision": "b6e6ac82d22248edee98a0bde185eb9ef6d439ad",
+  "packs": {
+    "harpsichord": {
+      "path": "Chordophones/Zithers/Harpsichord, English - Normal.sfz",
+      "blob": "34433a19216c6759a1f107b1b82c58c268d258ff",
+      "size": 8726,
+      "samples": {
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_A#0_rr1.wav": [
+          561974,
+          "2fe15e9dc86d0520bd2fedf1b9fb98d756f00891"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_A#1_rr1.wav": [
+          302246,
+          "f12b1b28d19fd3bcf3d956404375b1e87fc3903b"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_A#3_rr1.wav": [
+          182828,
+          "06e57830d9820e1944efb569d641a4948cb946e9"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_A#4_rr1.wav": [
+          163568,
+          "bdfa1c775f3fd7ac50c8e0e342b1ed3b0542bc1d"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_B2_rr1.wav": [
+          297932,
+          "4a0ab7c8064bd8b8d3805821ef1f35ded002b2b8"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_C1_rr1.wav": [
+          162932,
+          "96badc350c06e464381afff222f9abbe79519c93"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_C2_rr1.wav": [
+          112076,
+          "65e03a00b6de429df7bfc91a50851576ed7c8632"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_C3_rr1.wav": [
+          288908,
+          "543ebf32513938e3d48d25779fb515271aca8254"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_C4_rr1.wav": [
+          160406,
+          "1aa63001416e2febeed22bf6b887bec032873988"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_C5_rr1.wav": [
+          168512,
+          "70b00a8493266c6a7571130de8fea3cbf10a6e16"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_D1_rr1.wav": [
+          296630,
+          "d287c7c7d9c404369a8c217465bf76fdb99f679d"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_D2_rr1.wav": [
+          158162,
+          "95de005554c9ee2bae7dc7c35f2a6594d2832b8a"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_D3_rr1.wav": [
+          324710,
+          "b8564b008cb526e83de17c186dc93802a84b45a8"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_D4_rr1.wav": [
+          172604,
+          "f92e67118a0c1c987728448d6442dc743409c5b2"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_D5_rr1.wav": [
+          147848,
+          "270823d5838c06239dd0d0b98f20ab8aecbbd65a"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_E1_rr1.wav": [
+          290852,
+          "7e051265fd9380338ef737cf47c95b93577ae56a"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_E2_rr1.wav": [
+          277844,
+          "4136bf91e895d89009627a3963c430dccb8ca52a"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_E3_rr1.wav": [
+          244526,
+          "b56492cb7f9e444e75cff83f47807b48e72076bb"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_E4_rr1.wav": [
+          306098,
+          "3651752853e532ba31574e122cb6357e98f88951"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_E5_rr1.wav": [
+          129194,
+          "581bbfa96792cc0d71ac6dbcf4a5b863b38bc771"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_F#1_rr1.wav": [
+          278438,
+          "13ea6995330f61d94d898c1f44ccb6a52a340854"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_F#2_rr1.wav": [
+          509660,
+          "a5470e624f4fd060f44ae1e2e3abab6d93a02987"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_F#3_rr1.wav": [
+          277028,
+          "ca8b151f5ad14ebff73f4fbd141558a3d299e4ba"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_F#4_rr1.wav": [
+          161120,
+          "bfd4610bae85978a952179fbf5a4a6b24015cd32"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_G#1_rr1.wav": [
+          273182,
+          "7a72bb8d3b84a011d6878e170ee7a5d5874e3cd4"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_G#2_rr1.wav": [
+          369572,
+          "4fbef0bd9c9099f653806533421c686b25ccde0d"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_G#3_rr1.wav": [
+          218768,
+          "bca5c3b9b6b0254d68089818182930e10f264f8e"
+        ],
+        "Harpsichord, English/Releases/Normal/ZuckermannKitHarpsi_Normal_Rel_G#4_rr1.wav": [
+          190262,
+          "47b3e54ff22c230aa28d27a89202958bde236aae"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#0_rr1.wav": [
+          3740708,
+          "09df88e938fe25ce97c44ba5beb665cac6e90f9f"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#1_rr1.wav": [
+          2003834,
+          "e0ff358c492236a81a65b975f5b6ab296146d291"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#2_rr1.wav": [
+          2369348,
+          "60fa0a05cea856528c69241e05c02b4a277df524"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#3_rr1.wav": [
+          1407110,
+          "bb3cb604274faffa806475068a6cc5a116d6f0d7"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#4_rr1.wav": [
+          1080356,
+          "f98edae3ddcf679c26311fd1c45a926d2a2d54b4"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C1_rr1.wav": [
+          3496484,
+          "1e30877adc79149d1c795dcbd97e1a50e19fda90"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C3_rr1.wav": [
+          2244512,
+          "f56f48833d08c9a74701c94a55ab93b602e5a135"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C4_rr1.wav": [
+          1709120,
+          "7f62219d9dd205b7c66314d6b089add619e08dd5"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C5_rr1.wav": [
+          910394,
+          "eb11bb8d47bb2442269cf9e73a223091bdc23d12"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D1_rr1.wav": [
+          3760598,
+          "e97e84a1fcbbb25bc9359177717438f9b2f839c0"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D2_rr1.wav": [
+          2101592,
+          "43d1b876cbaa4a727f8ccc2b867ce4385cb0655c"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D3_rr1.wav": [
+          1671722,
+          "e658470f025ed79a4804628cd6c2f5a3b4c0f8ae"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D4_rr1.wav": [
+          1242452,
+          "b31a6ca662a75761a6abfba0892d742dc0b4a2e3"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E1_rr1.wav": [
+          3395984,
+          "003bb85202e78c598aea58233ff0b8f577c91daa"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E2_rr1.wav": [
+          1586030,
+          "887ac21ef1f308aac56c783f8087ec0e7ff0d190"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E3_rr1.wav": [
+          1914404,
+          "6497a27c394d28703ab06475583086414bc6488d"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E4_rr1.wav": [
+          1288454,
+          "d1e90df6a939e105471a720d52e2c7dcb6c2f4ec"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E5_rr1.wav": [
+          753974,
+          "aef15078941f335092f790459620410ba04e7bb8"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#1_rr1.wav": [
+          3155936,
+          "c75a584abc54f742ff33d4f3aebb97d8ef8fb602"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#2_rr1.wav": [
+          2583416,
+          "b6b588417f104495e24d44c18ba815f8ffcb100a"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#3_rr1.wav": [
+          1424126,
+          "5bc6797d915b47d582b61e3eff891a0ff57cd3fc"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#4_rr1.wav": [
+          1068482,
+          "6ff53c8b3b67798c21e16ea04b7d48aae025fdc7"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#1_rr1.wav": [
+          2495552,
+          "d56630b643f20f7492ea6c93bdb132bddfb9ea8e"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#2_rr1.wav": [
+          1695602,
+          "d827b2a8155dc29eb48ab4a905fa30f89a7d64b2"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#3_rr1.wav": [
+          1217090,
+          "be8f63d01bbdf398ad83277991416ae82f0307c9"
+        ],
+        "Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#4_rr1.wav": [
+          1083392,
+          "747726043d8686d491ed34224c99a5ab3aac3880"
+        ]
+      }
+    },
+    "harpsichord_lute": {
+      "path": "Chordophones/Zithers/Harpsichord, English - Lute.sfz",
+      "blob": "303c79883092a03b638901fede85be152357c8f7",
+      "size": 7913,
+      "samples": {
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_A#0_rr1.wav": [
+          167588,
+          "3d3eb9d2aba1ce9e48951aca1e853f7394f78513"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_A#1_rr1.wav": [
+          246128,
+          "0b600ba2e0e6b81ca0fc203c4e2c397c347ac68b"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_A#3_rr1.wav": [
+          407228,
+          "4efc43964ac3d3e8b1ea574fee95e1446036c3dd"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_A#4_rr1.wav": [
+          148646,
+          "cf36915d274ece6c1afe40422576d3a56ccb1b0e"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_A2_rr1.wav": [
+          249272,
+          "3b26ddd4dfa293c55cf9c107ce6d946db87533c4"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_C1_rr1.wav": [
+          142670,
+          "bc90853198e2c73a5403ebf634b38214856cf7a0"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_C3_rr1.wav": [
+          229298,
+          "38eec78ded64613eb9c66f6fe90a905485a9d52a"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_C4_rr1.wav": [
+          243044,
+          "b25dd70cb58cb18d09eeb9178ce360716cc5fe52"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_D1_rr1.wav": [
+          143306,
+          "485bb9815e402f5225f7c37e40e5459b251ef6f2"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_D2_rr1.wav": [
+          185906,
+          "960b96aaae8ccd5195f3459419c912ac97a93cb2"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_D3_rr1.wav": [
+          189110,
+          "2364c2fb43182d680847d49e2750cba16e6a452e"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_D4_rr1.wav": [
+          163544,
+          "e95d06e046e9dc9d4b2432f1b11aa08afb49dff9"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_D5_rr1.wav": [
+          214214,
+          "2d69756b9e15174c645bee9d96e36489968cadac"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_E1_rr1.wav": [
+          194564,
+          "13a7ca4c529095f1de7d5186f5ca293d5d6054a3"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_E2_rr1.wav": [
+          170438,
+          "c20786fce5c4c1652eef5c8de2115cbd5858e228"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_E3_rr1.wav": [
+          173198,
+          "0d4778304ad61089f58a5b821a0714ba368f6fe5"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_E4_rr1.wav": [
+          200078,
+          "b3aced46aaa47fba387aa89c3431272a9b92242b"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_E5_rr1.wav": [
+          154988,
+          "3fb2ae641b6ff97145ff344ff25805554742232f"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_F#1_rr1.wav": [
+          194822,
+          "52be9387fff504c84653a7c43877c31a262f2e3a"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_F#3_rr1.wav": [
+          148736,
+          "3de75b1c49d9759c430fa60f97f9645865c78d6d"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_F#4_rr1.wav": [
+          128486,
+          "df93d364cd5420226492c8fb4d2785aaecd6d041"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_G#1_rr1.wav": [
+          149096,
+          "d3b70effdfaaff32da683d4ec9b8fbc935b422dc"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_G#2_rr1.wav": [
+          219554,
+          "49de186e549ee5cbeb2db367fc982e065d4a183d"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_G#3_rr1.wav": [
+          134726,
+          "75055b5a3387888c2516da55e880fc7c1951c003"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_G#4_rr1.wav": [
+          144218,
+          "a43cac347f074652f50f2fde8dbca0af794b193d"
+        ],
+        "Harpsichord, English/Releases/Lute/ZuckermannKitHarpsi_Lute_Rel_G2_rr1.wav": [
+          268634,
+          "6afc948ba0ffa1bb803bdfeaad45aa1aeabd3935"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#0_rr1.wav": [
+          1824884,
+          "698b5024241a02c6746e3032a25d057c9f1db74b"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#1_rr1.wav": [
+          1162052,
+          "0f171ee4bd5e1c8160e0cb4d40e3ac25ce6a6ec0"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#2_rr1.wav": [
+          1121810,
+          "46732f58a86b22c8959d433fe28347c2a3d65740"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#3_rr1.wav": [
+          781250,
+          "63cfedfa50798eb60056d822781b928358030d11"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_A#4_rr1.wav": [
+          588428,
+          "4c89c625c38a6082dfbf05fc1bd9d84001dd5216"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C1_rr1.wav": [
+          2811386,
+          "679bc458c212a9eda7582524e38295785da93d8e"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C3_rr1.wav": [
+          1259462,
+          "d52265daf01c1bea428440248283f66b3276bed4"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C4_rr1.wav": [
+          849776,
+          "69cdae981008de69c9d282eb00f1c7460bac1ce5"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_C5_rr1.wav": [
+          558920,
+          "44e08ae73d1289c425ef18ca782d285f7c5ecda9"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D1_rr1.wav": [
+          1739192,
+          "72186b7a3ce98b2d945b350bdfb36fc3115656df"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D2_rr1.wav": [
+          968072,
+          "02d3acecde5e580d6b6f0ed383bfa50cc47e1d02"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D3_rr1.wav": [
+          1103576,
+          "8075a81da6232d2d0cac7680f460a094b4655ad6"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D4_rr1.wav": [
+          589286,
+          "213924f7970e97a0ea2339faf293bf8d90d17ea9"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_D5_rr1.wav": [
+          498140,
+          "ceca930ae73baa810119abb500f4b3295d1be22d"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E1_rr1.wav": [
+          1361726,
+          "2a60185082102d3bc8a0b7a547ceb092dc617386"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E2_rr1.wav": [
+          1083410,
+          "7f5dcb3190b837963114efd861446984a4d1a84e"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E3_rr1.wav": [
+          1090964,
+          "a1d810913b4f2efeead7515a743b7fc0fcc447c7"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E4_rr1.wav": [
+          610466,
+          "43ce35cc28a183e6bac706e91c1c14e3f046a041"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_E5_rr1.wav": [
+          498164,
+          "9ee73b74a368e6206ce51da13e928749abf8fff4"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#1_rr1.wav": [
+          1256810,
+          "128c1ed46a6c609f9a2f36905e137b548b56a04b"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#2_rr1.wav": [
+          1010534,
+          "3b499a836e586744bf9b4b774f98cb56e0a2095c"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#3_rr1.wav": [
+          780650,
+          "c4d27dee6e329d2f52bd6f0e2e6f8fbdcf13dfaa"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_F#4_rr1.wav": [
+          490586,
+          "d77b1d64696ed17c3fd22ded863af719678855b0"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#1_rr1.wav": [
+          1164128,
+          "7dfa51c08c7c41965cd0a78cf8914d22a78fbdcc"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#2_rr1.wav": [
+          979016,
+          "6b12bed257f962519dc1fca62e7e0caa2b57e8df"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#3_rr1.wav": [
+          659120,
+          "248f6d6a648da8ed88943be6c7c8ab1d3b3bca22"
+        ],
+        "Harpsichord, English/Sustains/Lute/ZuckermannKitHarpsi_Lute_Sus_G#4_rr1.wav": [
+          432050,
+          "d227fefac71f5b1c71d5800d300099277a5d29b0"
+        ]
+      }
+    },
+    "organ": {
+      "path": "Aerophones/Edge-blown Aerophones/Renaissance Organ - Full.sfz",
+      "blob": "262889be5525c8bf93e4546706231c7240a02c06",
+      "size": 3541,
+      "samples": {
+        "Renaissance Organ/Full/RenOrgan_Full_Room_A#1_rr1.wav": [
+          1583234,
+          "7d741b7b9ed00ba1ab9d57b1626a77b2239b0252"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_A#2_rr1.wav": [
+          1473362,
+          "1f9b9dca53d13f09b1f760d6dd5725654ba7b7be"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_A#3_rr1.wav": [
+          1515728,
+          "a1c3f36ce6565c1e6c5e664610ee05664e042bfc"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_A#4_rr1.wav": [
+          1420478,
+          "6b2eaa00edeabed75b61699ca2b9b2e56c436a9f"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_C1_rr1.wav": [
+          1464032,
+          "bda45bd8de6198a5178370ba67c68172c608eb87"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_C2_rr1.wav": [
+          1613594,
+          "359ece73cbb8bb5a5aa78891b81dfca67f2d3c18"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_C3_rr1.wav": [
+          1501214,
+          "5079bacc82e18859000bc20ef0d49e27b34f7d20"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_C4_rr1.wav": [
+          1500236,
+          "d2aac7cb41fbba8b52916a49db94b9346401ec14"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_C5_rr1.wav": [
+          1526180,
+          "32a80be3c6deca6245b99545d4f725f5587cbdea"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_D1_rr1.wav": [
+          2114984,
+          "dba94cb905a35506b4024142fa60be19d8f733c2"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_D2_rr1.wav": [
+          1617158,
+          "45078c0a6c145cc1fbde0dbb35ad24863aa1a09a"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_D3_rr1.wav": [
+          1614968,
+          "377ccb2feaefd52f8f929fe6781fe0bd4fda30c4"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_D4_rr1.wav": [
+          1437200,
+          "e36340168c235a7599ce3a93a3792f0f23a83db8"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_D5_rr1.wav": [
+          1429748,
+          "e8b90bc81e0e3ef79357803ee1fc8f6460a45809"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_E1_rr1.wav": [
+          1630736,
+          "ccf46f239f5e3ed05f17599c22c55fdb298f7298"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_E2_rr1.wav": [
+          1626062,
+          "f8417035b48807456f111555c726ee03bf9880e8"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_E3_rr1.wav": [
+          1547840,
+          "b6894f2c9d15a820371693ce622b873e66cd105c"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_E4_rr1.wav": [
+          1436792,
+          "43ed9e2c9fee6d0d80d3c42972b85bfa4c916f2f"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_E5_rr1.wav": [
+          1427876,
+          "66e099294555a088e5bf7d3eaddfa2204eab4326"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_F#1_rr1.wav": [
+          1631708,
+          "570af711e4dad4d1ca974d01cc114e62ec487dc6"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_F#2_rr1.wav": [
+          1599752,
+          "d112d592fe0194cab01a2352ac340354ab6e64bc"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_F#3_rr1.wav": [
+          1541462,
+          "8a18b65b7dc25b71b8ef410136c75183e648e434"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_F#4_rr1.wav": [
+          1500848,
+          "0fc6c1e3337f42afe92f7fb5214626ee04ec4ccc"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_G#1_rr1.wav": [
+          1702748,
+          "ac03d047fe773019ba98f07ea19e9ebb8a8da2fb"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_G#2_rr1.wav": [
+          1599788,
+          "95fb7b34c84e2c6703c7d2d4a481a5c94ddc50c7"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_G#3_rr1.wav": [
+          1525106,
+          "039d946720c0dde22ac44aae706102c73761cd05"
+        ],
+        "Renaissance Organ/Full/RenOrgan_Full_Room_G#4_rr1.wav": [
+          1566722,
+          "19011a75a1698df1333eec219e8a6a51d2f02120"
+        ]
+      }
+    },
+    "clavichord": {
+      "path": "Chordophones/Zithers/Harpsichord, Italian.sfz",
+      "blob": "d12b7b0f29b3e45d7d79b7cc267bedc11ba7cc20",
+      "size": 8788,
+      "samples": {
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_A#0_1.wav": [
+          848808,
+          "bc41c345648145b2d6bc55ec3cc743c491d744ce"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_A#1_1.wav": [
+          383804,
+          "5902a6fd4c1cd62839b41551858882cc56a1a3da"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_A#2_1.wav": [
+          301780,
+          "59e3adf667f9271dd1ab58cf080e5b0bd95a5e5f"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_A#3_1.wav": [
+          429436,
+          "6b808c565510329ad806bedb98d3c44ef8e7f5a8"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_B0_1.wav": [
+          523252,
+          "7ba8d4f18affd16ecd884d71038b8031e263c9f5"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_B1_1.wav": [
+          254352,
+          "f5adff7438de4ca5ef6201e4ba0c22a7ff77a307"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_B2_1.wav": [
+          370924,
+          "156ba08f1ed0d70fd148d7eb87c2cb58dbb81b0b"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_B3_1.wav": [
+          394716,
+          "04a86bd16f7094805770dcc0413ae465b2e7fb2e"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_B4_1.wav": [
+          385720,
+          "2c802d96eac5f76f1a31a2a9db81048d87e8b5d9"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_C#1_1.wav": [
+          514336,
+          "9171671cc346b0ed202f619abc11c5d3800f2641"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_C#2_1.wav": [
+          364572,
+          "db86210c579c24a3fa0f9e5db6f1e7ab86d786c2"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_C#3_1.wav": [
+          370728,
+          "5adf0981e4127ab775def1ad8ccf915b0e94e355"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_C#4_1.wav": [
+          307072,
+          "71d85dcd2dbce4fcfea2bb661008d8da80c805f0"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_D#1_1.wav": [
+          463992,
+          "5c1c6ab016463f51898ec720b98ba7922614ddb9"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_D#2_1.wav": [
+          438912,
+          "596a3d210c56c8463446f57877b418f14b090c86"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_D#3_1.wav": [
+          261768,
+          "344079c7b660794731357bdef3c1ec08ff01d945"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_D#4_1.wav": [
+          362960,
+          "15f6f770d7faf5c32ff6176d8f33fa2279ef03fd"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_E1_1.wav": [
+          433056,
+          "edeae08b519b589cbfbfe29cd933eafd92867371"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_E2_1.wav": [
+          389016,
+          "cc50702831e08b8c75c85b470cbe48b3800dc1ee"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_E3_1.wav": [
+          319376,
+          "b2c549b56b7a90dd9a2c2bd0ced9d0432f613503"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_E4_1.wav": [
+          235552,
+          "9f7db2ac51d4fb5dcd9049d19b546e5f04b906b2"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_F#0_1.wav": [
+          706840,
+          "9a55870fd6f5c401b090a4f6b9a73e104a0a3496"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_F#1_1.wav": [
+          409740,
+          "a2296d76a1ec27080762dacfab1b53766134b577"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_F#2_1.wav": [
+          514488,
+          "99a372c9736d3cc3310073c739c1e0079ad1c895"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_F#3_1.wav": [
+          111464,
+          "27f0cab7b9f209dfb3f67e4efd4a549c392c5d8e"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_F#4_1.wav": [
+          224704,
+          "aef5082880d0fd2bb71bca1afe1801c5c4923eeb"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_G#0_1.wav": [
+          706980,
+          "f7caf13b7de16b209d9dd312b7f753454d71a5aa"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_G#1_1.wav": [
+          416260,
+          "4c7c3441dfdeced5c4d71e3870a77bafd2f5b18c"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_G#2_1.wav": [
+          389012,
+          "712c13cb45fa974123f3372a59b75db1785f6673"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_G#3_1.wav": [
+          310888,
+          "165182be422a4e9a532abedb36e71a84e5ee1f10"
+        ],
+        "Harpsichord, Italian/Releases/stop1/Harpsichord_stop1-rel_G#4_1.wav": [
+          247516,
+          "da42b1420ad1b4b5726b187b36942ee511263c65"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#0_1.wav": [
+          3907344,
+          "aed0d5a44d0c9a4dd85f1df8d091c584a5f03fab"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#1_1.wav": [
+          2293344,
+          "54a0f9ba463f0dbd2fd97d37156cabba796606d3"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#2_1.wav": [
+          1843440,
+          "51094d32a51ea81ee4833fe3efcd2ee602e9cc92"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#3_1.wav": [
+          1131404,
+          "47931e4d6b96329430492f24accd06763ca19aeb"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_A#4_1.wav": [
+          684696,
+          "633d46f67d0d3e8ab7853482c17524960780c9ce"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B0_1.wav": [
+          2874672,
+          "13f3c3de6a3c248a6dca9b450b8191e86a30e72d"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B1_1.wav": [
+          2446888,
+          "eb0fadc80b22ddb3203987d2383465a7e5a4550c"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B2_1.wav": [
+          2076324,
+          "0a8ac05563a46e27c66e9e0b47f6bb0a1f8de125"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B3_1.wav": [
+          1181448,
+          "908f54e120c54fa3ca97aafd3d560a1cbce1a4c9"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B4_1.wav": [
+          872876,
+          "50389c41f5a217a031291e16f97e512473545bd3"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#1_1.wav": [
+          2338256,
+          "ddd91c1b3118b43c48564eefeea34dc4de2171ef"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#2_1.wav": [
+          2289208,
+          "bf19caec9954fa1dab05d125798a199230b5c730"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#3_1.wav": [
+          1460848,
+          "9a6d3c9bd9926fec4c4a106a29da8f7b0f5b6177"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_C#4_1.wav": [
+          1097756,
+          "7a27e2565d7534570fea1640ac653e9434fa815f"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#1_1.wav": [
+          2835772,
+          "13962f0624265831098e755a2fbe6dd0a6b53f6e"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#2_1.wav": [
+          2935604,
+          "90e5a1fd96b4bd4fb0ac518894afabf2527a3a47"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#3_1.wav": [
+          1545032,
+          "b1a753513b80292f91e8f0b11312607c18c0207c"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_D#4_1.wav": [
+          1433400,
+          "3e47e99a4115b3fcdc73dcfab6f288c56d2d18f1"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E1_1.wav": [
+          2160792,
+          "aac5c808643f54a0a6a07f1e8179e3eaa307f10f"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E2_1.wav": [
+          2128740,
+          "61cacd4a9a76281fd8f0ea6a97f90938f62dc8e4"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E3_1.wav": [
+          1389372,
+          "b39b6058f4d9213896be06ccf0271be98e0a2ca2"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_E4_1.wav": [
+          1297428,
+          "41259e95ecb8a37bae62600083a28bcf678c150d"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#0_1.wav": [
+          3264836,
+          "1584eb4075fb5ec91f436b9425c1d362e5c75d64"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#1_1.wav": [
+          2266832,
+          "ff80f68a0ec51feb8d234d48f156f4f10e3cfd41"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#2_1.wav": [
+          2240580,
+          "0ecfa5564292e863e00016cecf9c337b26332e5c"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#3_1.wav": [
+          1557964,
+          "14107e08303a9a886cf1d858a89783697361f112"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_F#4_1.wav": [
+          1059576,
+          "0870af75ee3f64d48da5c53486f245f3d3a5aefc"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#0_1.wav": [
+          2926208,
+          "2d0e761caecad76ecfbb37134db30eeb12017690"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#1_1.wav": [
+          2210528,
+          "60b32d7629874573cf5dd08e0d36e76e8ce85d96"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#2_1.wav": [
+          1897744,
+          "c2835ec09c5119016d0175cf89615e2f54d617bd"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#3_1.wav": [
+          1951316,
+          "4fc332d0af32396b84706200c22659e6e1cfce63"
+        ],
+        "Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_G#4_1.wav": [
+          947968,
+          "fe70164bff9547dd05ed5595128c0334f29cc31e"
+        ]
+      }
+    },
+    "piano": {
+      "path": "Chordophones/Zithers/Grand Piano, Steinway B.sfz",
+      "blob": "224c43d75b80595dff1bc5f78d1ee5e8a0df318d",
+      "size": 54258,
+      "samples": {
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#0_vl2_rr1.wav": [
+          4951864,
+          "76affe72af0d464497aaee406b7c4e9fe30f43cd"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#0_vl3_rr1.wav": [
+          5760388,
+          "06397c1de7a5becb9224cb215007c0fbb8e9f48f"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#0_vl4_rr1.wav": [
+          7429528,
+          "f3b9f5b0db40eac7bec248ff39a50d9e68841dd4"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#1_vl2_rr1.wav": [
+          6738508,
+          "2b7dc07f9cf419c59989cbab5e42101a7be7856b"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#1_vl3_rr1.wav": [
+          6747460,
+          "586d1b65b4c49c9a8396b3b26943748948f21e1f"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#1_vl4_rr1.wav": [
+          8558962,
+          "3014c11eb78704dba76a9f09b07bd5a68b88914b"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#2_vl2_rr1.wav": [
+          5128276,
+          "b6728f1b35b038fc3859d2da0302b65c08520b89"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#2_vl3_rr1.wav": [
+          6895228,
+          "8b20545cd9733c090b0622285676229dae92c046"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#2_vl4_rr1.wav": [
+          8321212,
+          "49fe810a9cc2f2b2c850db6ee2e87773ceb10e96"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#3_vl2_rr1.wav": [
+          3241714,
+          "d7be074de79b629e9d898397bd6e3abbe3f1de08"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#3_vl3_rr1.wav": [
+          4636306,
+          "bd6675ad5cda935d969fa71a98939c01cfeae3ae"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#3_vl4_rr1.wav": [
+          6398338,
+          "c3a0635ca1a954c0ead191a1e1b1186c32cfc205"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#4_vl2_rr1.wav": [
+          3868780,
+          "67798d47f4b044dc272f09b831b3ef7691cef3bb"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#4_vl3_rr1.wav": [
+          4433746,
+          "02cf47835025a8ef62f5dc9604797bf521fb0e37"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#4_vl4_rr1.wav": [
+          4757134,
+          "3fbc539de3066b71fa299df90d95a9a20f9a4ec6"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#5_vl2_rr1.wav": [
+          2478304,
+          "8127d1bc8865b6ab3f43e6a4386dbb858260046e"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#5_vl3_rr1.wav": [
+          2880478,
+          "2f71e8d885957f1ebad47f735c0dc688fec607fc"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#5_vl4_rr1.wav": [
+          2603278,
+          "05c5998f529db114b413e3d70b814b7e61e80f39"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#6_vl2_rr1.wav": [
+          697594,
+          "805104ab196fb1de63b9da2f81a729076fbb5741"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#6_vl3_rr1.wav": [
+          740944,
+          "e0989c7df26e7f909ba172d8499fc1ea4e9157ce"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_A#6_vl4_rr1.wav": [
+          996562,
+          "38f1d7fa19025bc14ac70b46738feb7725ea393f"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C1_vl2_rr1.wav": [
+          3780478,
+          "e6a9c3b244c84d465c9e0a6fbf134d76848963b2"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C1_vl3_rr1.wav": [
+          5486812,
+          "91a41fd5d5468e9b962d212c005f76424dd2a185"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C1_vl4_rr1.wav": [
+          6896170,
+          "ba95e00b960c76e9d92c05364c5b957aacdeebbf"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C2_vl2_rr1.wav": [
+          7368994,
+          "f341a21eec0e406b32de9ba94e2845991aa2536f"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C2_vl3_rr1.wav": [
+          8402212,
+          "16f98223b4fd59606d8cc712b0238f922a88ae8a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C2_vl4_rr1.wav": [
+          9405610,
+          "da4d4ced61048c90ec215329869a1b7ecfdeada8"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl2_rr1.wav": [
+          5150932,
+          "8ef76a88e25aebe3d1f3dc26099289900b3650d8"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl3_rr1.wav": [
+          6240562,
+          "07e5ead535a3a348d33e4100228e0109033eff20"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C3_vl4_rr1.wav": [
+          5856190,
+          "ffdb3ee7cfc8fd9245ce2119b1f88c9b417b817a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl2_rr1.wav": [
+          2260822,
+          "5f80e0d82e670ab294d58ac9373b4156f2b6d611"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl3_rr1.wav": [
+          4808380,
+          "6042681e62e98fe2c0af4a491151d05ddf584669"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C4_vl4_rr1.wav": [
+          5748748,
+          "c6331cee9fb168265b6817414030e8088383ddf1"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl2_rr1.wav": [
+          3389992,
+          "d4e3e6c40762d902e249fe93aa4bd492962fb40c"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl3_rr1.wav": [
+          3562684,
+          "5ad9b67ecb4890f19ccc5dc8a9f688fd27d36087"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C5_vl4_rr1.wav": [
+          4222816,
+          "02be0749f71412fa093fa0ebbeccd91a21ec2f29"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C6_vl2_rr1.wav": [
+          2162200,
+          "f26dc99b20c0baf1620a748c68ea00909e8cef3f"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C6_vl3_rr1.wav": [
+          2307556,
+          "f0e2c1298e9c52bbb965f57ad46347e7ca8bc947"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C6_vl4_rr1.wav": [
+          2143660,
+          "ad7727b7aae9ea051523424fdd9c359f7f597151"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C7_vl2_rr1.wav": [
+          949450,
+          "5a29bd68c1d245478f05fbcb4c18626cc672c4fe"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C7_vl3_rr1.wav": [
+          745348,
+          "3affb85d3d22007132a67d891e3ec919253e1ff4"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_C7_vl4_rr1.wav": [
+          844750,
+          "8032e1fe009ec66f944cd026d257a06aaa4b4735"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D1_vl2_rr1.wav": [
+          4558804,
+          "be902a9fe46c1f809ef174656288a829074792a0"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D1_vl3_rr1.wav": [
+          6816292,
+          "f4ab819d1b6b9dba24e0c6b62136d0edefc38313"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D1_vl4_rr1.wav": [
+          7624342,
+          "d96fb61ebcc984e2bf9f88dedbfe65461daa7bc4"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D2_vl2_rr1.wav": [
+          5602936,
+          "f177280255165a728d268c913c1d7e7326cc853a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D2_vl3_rr1.wav": [
+          7744084,
+          "e3c2d0b6d1de8b030434a2dd897f494f79ac40d6"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D2_vl4_rr1.wav": [
+          9789910,
+          "37bc48630e3960f293d441734882796c43b018c8"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D3_vl2_rr1.wav": [
+          5245528,
+          "7bbddabf76cd7cf74e9fc0bf23780d2cd76bfbac"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D3_vl3_rr1.wav": [
+          5567836,
+          "0a241b1c240d86ae612d628e0d710dd270adb9d9"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D3_vl4_rr1.wav": [
+          8037106,
+          "5cd4a2a5681ec272d24aab230e9cc2fa57d4cd60"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D4_vl2_rr1.wav": [
+          2954788,
+          "4984e6295e6c221c49373dfef84c7b79e5f8ea4a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D4_vl3_rr1.wav": [
+          4633942,
+          "6989a2c82b42e17b4afa3215ed27f8cb3841a7ce"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D4_vl4_rr1.wav": [
+          5171464,
+          "3abe2f1306274123de09ea3d5d39f9b747f2c943"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D5_vl2_rr1.wav": [
+          2885092,
+          "dba636952f84eaa11707230ed9c4c71c0185fb0d"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D5_vl3_rr1.wav": [
+          3669556,
+          "a71f110a876d83466577175b8ed610fb53597851"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D5_vl4_rr1.wav": [
+          3862900,
+          "b0e0e09257804195c880377d1407fee56d3a8711"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D6_vl2_rr1.wav": [
+          2025256,
+          "172e3775993a5fa66d4e52ac71b130bfbd130f63"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D6_vl3_rr1.wav": [
+          2461660,
+          "90756499ea03f871e7bef07039fc0b8f1c31f680"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D6_vl4_rr1.wav": [
+          2341348,
+          "ff493787681b5576beccfb4c1dcee1eb10ee7f14"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D7_vl2_rr1.wav": [
+          435964,
+          "5683b81818b74713a9cce6add77765699e1b091e"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D7_vl3_rr1.wav": [
+          622474,
+          "52bf4444c0f0984b8c2418a6c6ca32aa4a10da39"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_D7_vl4_rr1.wav": [
+          757480,
+          "eaf9819a0576638d93b4f358888effa569f5674d"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E1_vl2_rr1.wav": [
+          5221828,
+          "b164b829a9b2718d77884f85f4b100f80f97d171"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E1_vl3_rr1.wav": [
+          6021202,
+          "b46e33dac163b8c1566e0db930634a60c0e705a0"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E1_vl4_rr1.wav": [
+          7781560,
+          "9abd80a6a3e2434527c6dccb3d65b8cfa3b6d16d"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E2_vl2_rr1.wav": [
+          4884436,
+          "639cff00ebac6d76f8acb6e5f4d99075933d16fc"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E2_vl3_rr1.wav": [
+          8811856,
+          "8d91efa375ab738e803a18dc94b6b1d366185ae0"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E2_vl4_rr1.wav": [
+          11195536,
+          "2d7dd4de495bef5137e63938355b40e6a2002fff"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl2_rr1.wav": [
+          4417408,
+          "a831ea6bb534d95082b5186d064f3dcf34faad03"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl3_rr1.wav": [
+          4861138,
+          "be766954a602f29fdc30b58b027676e1cffda358"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E3_vl4_rr1.wav": [
+          6580288,
+          "a5d982650c63cfaa3894b22d95170960f14c6b92"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl2_rr1.wav": [
+          3023128,
+          "7ea42b329ed1c287e50c0d7d6346512b22dc4a33"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl3_rr1.wav": [
+          5207098,
+          "a19bc018a487c432c55510d7c87aaa8c7c0bb2b5"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E4_vl4_rr1.wav": [
+          6510652,
+          "2bcd14b26b9db7782c9e2d928e14322956261a7d"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl2_rr1.wav": [
+          3240688,
+          "e57cf75170c75a7af57bb07b5ef069ee25300f67"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl3_rr1.wav": [
+          3570034,
+          "a4a9b978a2d17ef97e3b270e24dd47db1a9919ad"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E5_vl4_rr1.wav": [
+          3981688,
+          "a8f5b27a4bc27c7dd4827c50677c2b257794ee95"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E6_vl2_rr1.wav": [
+          1721278,
+          "0f82b96eeeebd8fd01e74817f7082a7216994378"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E6_vl3_rr1.wav": [
+          1651444,
+          "f35105f1c44136c9a020284e6e7c204f1ecb545e"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E6_vl4_rr1.wav": [
+          1967038,
+          "4213516b31ba78b8b28fc9cfa1d97c5212624066"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E7_vl2_rr1.wav": [
+          748600,
+          "b219d308fb7b7682b1b65c11ecb3b55d02905eac"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E7_vl3_rr1.wav": [
+          1043824,
+          "af73f9b2d9e06fdb76e79ed62ed3d86fe5d5131c"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_E7_vl4_rr1.wav": [
+          955438,
+          "b02bc5061ba1fb9bdf8d74001a305057fddd6fe9"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#1_vl2_rr1.wav": [
+          4697878,
+          "35d5571cbeb6a7a8ec90c90d858ea9eba916586a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#1_vl3_rr1.wav": [
+          7521028,
+          "bb38ebe34916a92cacc6e3958a1b0c67e44edbe3"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#1_vl4_rr1.wav": [
+          7294864,
+          "4cfcd22b217225f219feff92668245c59646fdf7"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#2_vl2_rr1.wav": [
+          4332820,
+          "3002bfd9d03cdd80242e8d28db7de6f1534cd376"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#2_vl3_rr1.wav": [
+          6671524,
+          "af24d8eddbbf989b6439aa3fd3aa2f13bde42326"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#2_vl4_rr1.wav": [
+          7285234,
+          "f07ed82c470cf7f0de433bdbdf7aa473e4ca2562"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#3_vl2_rr1.wav": [
+          3541834,
+          "53134a84b09d23c541862b975a7f34758810e3b5"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#3_vl3_rr1.wav": [
+          4791514,
+          "496426f59187e5059794d3f394d1dad8547f7c96"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#3_vl4_rr1.wav": [
+          6990022,
+          "c51d55bafa951e39f482e9a888a76afe96074cdc"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#4_vl2_rr1.wav": [
+          2991538,
+          "aacdd412d3ae2af135234ee84ac65dc8e2d90cb6"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#4_vl3_rr1.wav": [
+          3892342,
+          "9647a4f2763077f6d231cde92b54e7c263262d17"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#4_vl4_rr1.wav": [
+          4245736,
+          "d0345a3042459f6c161f58f5ccc1a8fb05a26884"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#5_vl2_rr1.wav": [
+          3119662,
+          "ad21826f6d55fedc52b406bad4137d93f9c32e41"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#5_vl3_rr1.wav": [
+          3479764,
+          "e854e4ef04cfa763d5fafcd7b91ce042fa9ad413"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#5_vl4_rr1.wav": [
+          3703054,
+          "7d51ee807d8b3837c8bb1869f5f096da87cef2b9"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#6_vl2_rr1.wav": [
+          1223434,
+          "40e79ff4f93e378cd08d316717aec31d272d134a"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#6_vl3_rr1.wav": [
+          1063384,
+          "36b0ccf5a759be447a70fb7f6ec7e940fe01e746"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#6_vl4_rr1.wav": [
+          1992970,
+          "e047b80a7bb3461cf7ce0a5d6fdf7113b024aebb"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#7_vl2_rr1.wav": [
+          510316,
+          "525deac165af5d5f0fd74aba3a41e2d66bbe09f1"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#7_vl3_rr1.wav": [
+          597112,
+          "9c684ab8f80131c0917c53e9079361d25e6f9280"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_F#7_vl4_rr1.wav": [
+          541060,
+          "bb6902ffb54723de79f79389908365d7d4300e72"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#1_vl2_rr1.wav": [
+          4961650,
+          "388841bdd83275723de1951dfc40c6d7c70301cd"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#1_vl3_rr1.wav": [
+          6415918,
+          "ecf6ddd37318e343de25220496cadd5c7dc66546"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#1_vl4_rr1.wav": [
+          10194496,
+          "173bdadbbf65e527c0d72170a170065cd57eb8b6"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl2_rr1.wav": [
+          4499950,
+          "6bf3d90bafef91545f26df99726ebe9badcf677d"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl3_rr1.wav": [
+          6943102,
+          "4bffe50db1aa62643aaf7f107e3122ce467d3bc4"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#2_vl4_rr1.wav": [
+          7572208,
+          "6f2a8dd16ff220066cefd3134be8aecdd2bbfbba"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl2_rr1.wav": [
+          5066104,
+          "6fb1ae6c7747b0ff4524bfe61c4105faf6e28715"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl3_rr1.wav": [
+          5840656,
+          "bd1f9506ef8ab9778b7c0978d2b63c3733eea7d3"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#3_vl4_rr1.wav": [
+          5948758,
+          "e9025ef9e165eecf6517fd0becf8bf02a8e3cdd4"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl2_rr1.wav": [
+          3542596,
+          "23a9b08346353bc378da75c7eaf71ce817f5e366"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl3_rr1.wav": [
+          3993814,
+          "313c0d6a12153821c6051fca91d5b4b76d71f6aa"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#4_vl4_rr1.wav": [
+          4126684,
+          "4d6592221bd3020b286fbd10097c4693fa2ba41e"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl2_rr1.wav": [
+          2476816,
+          "b3ea8bf8edd56bb3923dcfa827d426dcc9f3329e"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl3_rr1.wav": [
+          3393238,
+          "214fdf013b112a2215c34b2067c6333f6b2eed95"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#5_vl4_rr1.wav": [
+          3245026,
+          "eee9aa83163d647e76fa1e71946c0932675d7d18"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#6_vl2_rr1.wav": [
+          1014598,
+          "6c2044b48c810e461f2ea25fd191a3b3f9d7d52b"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#6_vl3_rr1.wav": [
+          1129720,
+          "2c4b80498eb9f6c41c4c0344ec822d3bbf75c6ca"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#6_vl4_rr1.wav": [
+          1421110,
+          "78a95c7230f766dfeaa571aa8f50581d751c9961"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#7_vl2_rr1.wav": [
+          390532,
+          "cc6dbcdac8c3fa3b1401633ead325697305a0c47"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#7_vl3_rr1.wav": [
+          593788,
+          "d37d1a4964d494a3e861a83eba60615339b570c5"
+        ],
+        "Grand Piano, Steinway B/NoSus/JHPiano_NoSus_Close_G#7_vl4_rr1.wav": [
+          654622,
+          "d96030bd5d4c3552340ba5a84d55fddcfc87ec7f"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#0_vl2_rr1.wav": [
+          234056,
+          "16674c7e98c253b1016ae6546a88b77e4d0ce0ea"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#0_vl3_rr1.wav": [
+          337556,
+          "5142a79903b9842957c1fd60068c6752adb57ea1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#0_vl4_rr1.wav": [
+          344666,
+          "283003857b4bd23ba0843fc02c04538626d00406"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#1_vl2_rr1.wav": [
+          209936,
+          "ef0be86988e6c2a9bc2b9e770666362b67203032"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#1_vl3_rr1.wav": [
+          510140,
+          "9c1ff9020a059d7d406a965be356e9c72e0ce231"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#1_vl4_rr1.wav": [
+          504764,
+          "0b1339e9a6258aa6674d003be0cb280b766f7f36"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#2_vl2_rr1.wav": [
+          205544,
+          "5c2a50cc5a49bac441c5b55a40b4055535adafca"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#2_vl3_rr1.wav": [
+          346478,
+          "cde55911d2d4ac096046a7be907aa3f9ac3680d8"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#2_vl4_rr1.wav": [
+          294686,
+          "c5f9c50767f16fcff9a794c3e96634080541097a"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#3_vl2_rr1.wav": [
+          203174,
+          "293fdfe8e367a51b3e1b3dff1a6a1b613bcd2b75"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#3_vl3_rr1.wav": [
+          385514,
+          "3c7df540549e6ec601cf03b0ce2cf9d9092dd23f"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#3_vl4_rr1.wav": [
+          287498,
+          "6830fb975fe13a113df7fffa0c58ae8e1fc819af"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#4_vl2_rr1.wav": [
+          152756,
+          "2bfeaecf41277b37549429cd222dfe14904a8049"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#4_vl3_rr1.wav": [
+          387080,
+          "d7dc1d3e8a47816013b525fafcfbf8cd56e259fc"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#4_vl4_rr1.wav": [
+          282464,
+          "d2fa1fb30ae223e0527fd75952406aab16dc7b89"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#5_vl2_rr1.wav": [
+          145334,
+          "cd09b942903179a3011bd71a90d08f31222c48b1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#5_vl3_rr1.wav": [
+          296234,
+          "5d38a0552f989b73fcfaf3befc4984fa7ce4113d"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_A#5_vl4_rr1.wav": [
+          377234,
+          "926cc98f106a66f877b73692d2ad319af4fe1e34"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C1_vl2_rr1.wav": [
+          222920,
+          "3fa08bb01805f0e2a1bc80cc02086f334090a1bb"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C1_vl3_rr1.wav": [
+          447296,
+          "3a402576596249bfb33f0c0e98c2306ee43fb2d1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C1_vl4_rr1.wav": [
+          392768,
+          "026978b0be3379adc8f4cbe3eab3003f969dabc6"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C2_vl2_rr1.wav": [
+          206576,
+          "89b37eac2f3bc26d4019f8f423ae75e11f34428c"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C2_vl3_rr1.wav": [
+          455648,
+          "1f496968896c4ef0377c79ca40c093f29d3a91d0"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C2_vl4_rr1.wav": [
+          315116,
+          "1045359f8c627608b90af5597b6c19cabdb02996"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C3_vl2_rr1.wav": [
+          136748,
+          "7a96097f01be71a5f277f511c11395fb42c1bc12"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C3_vl3_rr1.wav": [
+          354170,
+          "35f3ef311716bf51d09d0b50c692535dcdb46b63"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C3_vl4_rr1.wav": [
+          417308,
+          "2e14843c760d96c3df1950dee75c68f903e51f77"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C4_vl2_rr1.wav": [
+          183044,
+          "6668f80b48c6e834462f809a4b8e5b91035a87d3"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C4_vl3_rr1.wav": [
+          381428,
+          "2beeaaa0361efea8fde29bd430d93f0549b9179f"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C4_vl4_rr1.wav": [
+          324620,
+          "e74ec24b6d05a3e6c4f8d07c2c0f6549150286c1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C5_vl2_rr1.wav": [
+          143360,
+          "7cd24a10dfc25b1764dfb4809b5ebe52d51ecfcf"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C5_vl3_rr1.wav": [
+          387044,
+          "10e7b4c7998dcb2566c2e9f9ff9795b736f104b4"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C5_vl4_rr1.wav": [
+          264572,
+          "632e7a1c38107b47acbc5e223feee1f6594372a1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C6_vl2_rr1.wav": [
+          145712,
+          "e2f4949457fc18e9eeb62045f3b482c2fd475887"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C6_vl3_rr1.wav": [
+          317588,
+          "83515837006a39786271b14a4c98b9eccbd5d6c7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_C6_vl4_rr1.wav": [
+          341198,
+          "46c00d3fd3ae971173ad3c9727fd88ff3fec210e"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D1_vl2_rr1.wav": [
+          247106,
+          "9b33febf02b5ca3ddfcf0dbd3506dc2105d0bf94"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D1_vl3_rr1.wav": [
+          388730,
+          "3be9a52a43a7a6cfb81a3b3c11192f15dc9a5f45"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D1_vl4_rr1.wav": [
+          408854,
+          "b77a58c40bc7524868f1134358854b9fe0968804"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D2_vl2_rr1.wav": [
+          203858,
+          "6ad41e0796bf672ef1cfde3377761f03e5c30bb0"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D2_vl3_rr1.wav": [
+          453746,
+          "d7f0f1e2a688ee82f5cb8dceaef1f220f9cb1161"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D2_vl4_rr1.wav": [
+          439622,
+          "7db2f762fcfc66e78cc3574c5795095ace62cdea"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D3_vl2_rr1.wav": [
+          171152,
+          "c074eaf608186a72ec313ca7ad48bcfa9a1bc363"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D3_vl3_rr1.wav": [
+          360422,
+          "559baca3ab6b6a57945bab5cdb60737ce4bb6905"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D3_vl4_rr1.wav": [
+          323546,
+          "5e28df81077d6d485cfcfd48c4b03fca4bc0fcaf"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D4_vl2_rr1.wav": [
+          181142,
+          "42229a0c4eb24657de9c22764b4624635373a94d"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D4_vl3_rr1.wav": [
+          380984,
+          "1244239450cb873d3fc74a1f929ed2dbbbe72aab"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D4_vl4_rr1.wav": [
+          290756,
+          "d4c4f7354d1b6fba6876f89af5bd81112050c88e"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D5_vl2_rr1.wav": [
+          137600,
+          "2fb2134148fadab0c5322ebcb1664e0d8f56b2f2"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D5_vl3_rr1.wav": [
+          288020,
+          "466dffd86a929a1d53a5e2350ce5a099cda37ca7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D5_vl4_rr1.wav": [
+          282266,
+          "f3d39d7961810d870abf7686ea905c0f96995f27"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D6_vl2_rr1.wav": [
+          145208,
+          "1f0a9d4b5cba9fa5898945efc419926a06bf1e85"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D6_vl3_rr1.wav": [
+          331208,
+          "56b526a8ed76b444fa622bebaab72f06e0c7ec11"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_D6_vl4_rr1.wav": [
+          196214,
+          "b4df2e8ae2b6f7cc5b79e54a800f6fae41f19f3b"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E1_vl2_rr1.wav": [
+          222812,
+          "3386500e0c8e40af5a769f5335fe3e6d8f3356e2"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E1_vl3_rr1.wav": [
+          503834,
+          "1dad8600d1d22ea24d2e02efd85f73a723fd9337"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E1_vl4_rr1.wav": [
+          408938,
+          "43b7acec6468862f4aff3d7b7735fec9cefb834e"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E2_vl2_rr1.wav": [
+          203756,
+          "58b88e9027983c56c77cbe1e4f2099273189b40c"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E2_vl3_rr1.wav": [
+          354836,
+          "e71e5a9864549ce2cedb4f4c09da753c2d91cb03"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E2_vl4_rr1.wav": [
+          427190,
+          "c7b91a1cfddc9328986032d0e536a537f454db3b"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E3_vl2_rr1.wav": [
+          202886,
+          "53b34bed84c24e0d2f0337235ebd3e2c1ffb2776"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E3_vl3_rr1.wav": [
+          367850,
+          "4508fc7c111afa717d8dd32c201e43d522ce0781"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E3_vl4_rr1.wav": [
+          290642,
+          "8efef1c8f301cfadb606d66c74c5b56a92c02460"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E4_vl2_rr1.wav": [
+          172880,
+          "f9cc5559ebea2383faa068c2913cb8368f4aaa47"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E4_vl3_rr1.wav": [
+          380528,
+          "dc7fb6f4d438dc29f13a8835ba5c7bd44ab7190a"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E4_vl4_rr1.wav": [
+          235850,
+          "aaa69069e8dc690870e71c0048b8b2ebfb1f4ce7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E5_vl2_rr1.wav": [
+          136658,
+          "bf8b206ca87996943e69aaa75532508081991ed7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E5_vl3_rr1.wav": [
+          387884,
+          "2b6066fd72158910fee498760119eb0e76c56696"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_E5_vl4_rr1.wav": [
+          276896,
+          "509fa05bb53540c58aceb7b3943b0e4b6b526f6f"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#1_vl2_rr1.wav": [
+          221684,
+          "5a991824dcf22264ab462f98fd9901ffa09933b7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#1_vl3_rr1.wav": [
+          385004,
+          "b85a0eccd23762c962f6a5fbf8cd8a2a4f399d82"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#1_vl4_rr1.wav": [
+          317780,
+          "eb8d80a7bb2d1259e3b2df8f636bcb3ee6f9942c"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#2_vl2_rr1.wav": [
+          207560,
+          "326c4ac7cbe0b33bd033bda67e97e5cf6c949528"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#2_vl3_rr1.wav": [
+          298922,
+          "edea550af4e485323b4ba40e917e25bc49292f23"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#2_vl4_rr1.wav": [
+          379904,
+          "fa70af1d7a999fb17f955fe5d28bdd4343c97c65"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#3_vl2_rr1.wav": [
+          210800,
+          "c361eeaa52d00baf240669b88824073895af3b75"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#3_vl3_rr1.wav": [
+          379016,
+          "0500fd173fc8c2561b5e3953709e481111e104e7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#3_vl4_rr1.wav": [
+          327668,
+          "6246b295e9f4978ddfadbada0b7934ba25b1a6bc"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#4_vl2_rr1.wav": [
+          164102,
+          "90ef0e89a46ee369406e1859ea7808f10405ae73"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#4_vl3_rr1.wav": [
+          381386,
+          "08eef598ee7390b6ef4394c0d213aa986f919bdc"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#4_vl4_rr1.wav": [
+          370478,
+          "f24379421c71a10b17735671c500cfe6560342b3"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#5_vl2_rr1.wav": [
+          131678,
+          "749af30a5f5ccea645d546c96ebac7d54e2bd631"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#5_vl3_rr1.wav": [
+          255770,
+          "92525376d4ad29e3b4a6a35a459e9f85b08887c7"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_F#5_vl4_rr1.wav": [
+          335342,
+          "1303807028627603d8b3308c6684b056c58cfda1"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#1_vl2_rr1.wav": [
+          221360,
+          "0a064b4a17c15a3ec45b5a4bc8f356d6a70638d6"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#1_vl3_rr1.wav": [
+          342842,
+          "a925bd1a762f0d478375631bcc7d62f96654db60"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#1_vl4_rr1.wav": [
+          420818,
+          "b0b2a32f9aa8791ffd6e24f1b7d3cba09847b8f4"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#2_vl2_rr1.wav": [
+          205304,
+          "76b7d6e61167786f8908d17d6a366f1e1d033bfa"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#2_vl3_rr1.wav": [
+          308576,
+          "0e02dbcfbc66f225cdbeb5688c510a5a9390a783"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#2_vl4_rr1.wav": [
+          409076,
+          "a7b9ef72f5afa679c6133759648ed7818400631b"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#3_vl2_rr1.wav": [
+          202490,
+          "2fb62c693fc95198d0d3a8018aa30c774b4a798a"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#3_vl3_rr1.wav": [
+          384512,
+          "636439f97c59249b82b6ba47811ebf99cae5ae7f"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#3_vl4_rr1.wav": [
+          332282,
+          "f9ea0e6c14f4bfa3787cc7fcbaafa987302fe200"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#4_vl2_rr1.wav": [
+          157220,
+          "3a24e6acc6797e68d218637c1cfa5ebbeb819af0"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#4_vl3_rr1.wav": [
+          388292,
+          "b51c9e05a0560c343762e9e7acb730436fd92efe"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#4_vl4_rr1.wav": [
+          290054,
+          "3d937c9d3af66f9c7c4ff4fb1cf8c7ec4b94abd9"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#5_vl2_rr1.wav": [
+          147398,
+          "518e038b3ecb9f5d4b2fb12e88ba8e74d966bbf2"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#5_vl3_rr1.wav": [
+          292598,
+          "eabfee9b7856e9cd02e0300149b614bcaff0a8d4"
+        ],
+        "Grand Piano, Steinway B/Rel/JHPiano_NoSusRel_Close_G#5_vl4_rr1.wav": [
+          308324,
+          "d0874042883d48a667116aadb795c4b6c4a27d6f"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#0_vl2_rr1.wav": [
+          7443898,
+          "b731faf4ae5eb8dec2685e45d6e0f91e3f51bd93"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#0_vl3_rr1.wav": [
+          8357980,
+          "0c8b11d0a0a9b11780fc19333540c90091d0c7e7"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#0_vl4_rr1.wav": [
+          6845326,
+          "053ed1da969963cd3a76c7f3cfb389cca673c6b3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#1_vl2_rr1.wav": [
+          9024280,
+          "290fd075144ef45cd3a817c961b454a1955adb3b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#1_vl3_rr1.wav": [
+          11013736,
+          "28fb743be468c9fa930c05948b4e7916e53aaba4"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#1_vl4_rr1.wav": [
+          9498304,
+          "d34c1adc25fa17ef44bb04856260b89d24f9d30a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#2_vl2_rr1.wav": [
+          6974362,
+          "c714ff9d1936bb2ae5e8d93ca9c93e1fe2a700f3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#2_vl3_rr1.wav": [
+          7713166,
+          "eee7af318572e8cfe274ecdf26f280ada7ff4730"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#2_vl4_rr1.wav": [
+          9651130,
+          "4df5756eeed5de20d944aefc5a92db1ef7536ea2"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl2_rr1.wav": [
+          6364090,
+          "a4f82c9a8f09e555c00cfc7eb173ac233f09861c"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl3_rr1.wav": [
+          9503602,
+          "bcd87fc2c02037a40345ab600bbda280b3696c0a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#3_vl4_rr1.wav": [
+          8143678,
+          "61ad9278cf3403330b1d6e851b66e7f3c4c11119"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl2_rr1.wav": [
+          5635126,
+          "0966491e828da8222f8ee06cb6374f338c3b7ae4"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl3_rr1.wav": [
+          6567808,
+          "3042a43ebb25349ab597e49586f4218c6a7c55d8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#4_vl4_rr1.wav": [
+          5958256,
+          "5fec5908c608494e5d1069ae2a7acb605a17b083"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#5_vl2_rr1.wav": [
+          4180576,
+          "57d347ef82361d077cd68cffe7956b0ad8341ae0"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#5_vl3_rr1.wav": [
+          3816502,
+          "d1df9d09c61170701247ce0feeca223c7f9d5e4b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#5_vl4_rr1.wav": [
+          4182400,
+          "b919cd60713f5d5483fd0ba132d8e186ea67815f"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#6_vl2_rr1.wav": [
+          1974352,
+          "536e86e76d99e1829820d87bf5fce88ad430174d"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#6_vl3_rr1.wav": [
+          2204386,
+          "06fefee4a51bf5346000942b4ece513fcdb4ad1c"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_A#6_vl4_rr1.wav": [
+          2220802,
+          "0bf423664edf447a09bbfe4f95a0262ab97f81db"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C1_vl2_rr1.wav": [
+          7887388,
+          "17674b241b055dcc172670e29f20b981f6bdae17"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C1_vl3_rr1.wav": [
+          10566922,
+          "1820eea1f84b2b02abe8fbc4e698656b526f9809"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C1_vl4_rr1.wav": [
+          6585616,
+          "9e7ba91c4b46e917269096cc1caa5a580d38e5f7"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl2_rr1.wav": [
+          7731874,
+          "7998140b28c0dc550f5c65e2d8e856ce00c09b88"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl3_rr1.wav": [
+          8435152,
+          "b462e67751ea92893b46650c8d9c052e77dcf2f1"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl4_rr1.wav": [
+          8113498,
+          "ed60bb524a3bddfae701907172cc2cada49e19e5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl2_rr1.wav": [
+          8701120,
+          "fb0d194ba7f5a101305bbaf96dd01b1e07a67a30"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl3_rr1.wav": [
+          7464676,
+          "d413df8f62fe20165777ff8ee5d3163471ee7837"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl4_rr1.wav": [
+          8746504,
+          "ba2f6a95708c1d5cbd8b247e56049417e8aad29a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl2_rr1.wav": [
+          5857738,
+          "b9398746124d1a95e73ad1b6711e93657be2e884"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl3_rr1.wav": [
+          8362948,
+          "8a98b9adf092d11585c401889f4cc58c773e798b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl4_rr1.wav": [
+          6387436,
+          "ccdac54cf18579f0e27595eed95f8effa237c258"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl2_rr1.wav": [
+          6255076,
+          "cdd08c6535233e6cc6937c79a15fae6d7a6cd88f"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl3_rr1.wav": [
+          7638298,
+          "c53e8471e2859bca1b75221f1ae2e94e66248ba8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl4_rr1.wav": [
+          6067780,
+          "ee259760ccd85d4e4b53861a9abe01204382ef35"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C6_vl2_rr1.wav": [
+          3483238,
+          "2aad2826b3232a13b82490ac101d33209f4a2ae9"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C6_vl3_rr1.wav": [
+          4620946,
+          "fa875a5ea095d34ebb68009958e4644a24a8cce7"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C6_vl4_rr1.wav": [
+          3418066,
+          "b4b1caea1a2bc32314dbacbecbfb52fb5e1383b5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C7_vl2_rr1.wav": [
+          1743454,
+          "2599c1f8fbeea2adcf63051c9e2619aab37d615c"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C7_vl3_rr1.wav": [
+          2307658,
+          "759355b15332c233646d1a325abc4a23b9b5ed13"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C7_vl4_rr1.wav": [
+          2035018,
+          "ef56b35bbeb32e125e794e96425b4225111f60bc"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D1_vl2_rr1.wav": [
+          9060190,
+          "8d017c1101f999ab4d77b120d04482dd408d2de8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D1_vl3_rr1.wav": [
+          9278392,
+          "8bb90342a4b3314c5da3b49f62bc99f984a59fc5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D1_vl4_rr1.wav": [
+          8777518,
+          "089ae59855ad0471b37b212c311fc9185706a9c1"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D2_vl2_rr1.wav": [
+          9251578,
+          "970c7e65e3d93b43f686d3b534cc050c1a957f7a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D2_vl3_rr1.wav": [
+          9092986,
+          "c34e3f61d8368f58ee441289e50578ae1bac8ba6"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D2_vl4_rr1.wav": [
+          10336846,
+          "bbf0ee43d63d6a1682f9d2a1f633059b7a9fbee5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl2_rr1.wav": [
+          8354440,
+          "e66755168d912c95574e343f14cf81db4f4bc554"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl3_rr1.wav": [
+          8216098,
+          "4d4e354eb7a9b2493cf03666df689c0d502375c4"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D3_vl4_rr1.wav": [
+          8400388,
+          "ab66a4059ce3e130adae4ecd677a13a1250b9f4b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl2_rr1.wav": [
+          7669036,
+          "bbc04bc0b941685b290563863c2d779e8bd70819"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl3_rr1.wav": [
+          6815290,
+          "44b8f032ed434d66b9d463b1ea2bc9a10bf6901a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D4_vl4_rr1.wav": [
+          7473460,
+          "92aebfdc7f5e0668bfce687b0bd573abd0f0a10e"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D5_vl2_rr1.wav": [
+          5639908,
+          "8616fad753e063468bd989313393e3a1044e24c6"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D5_vl3_rr1.wav": [
+          5762050,
+          "432296fc6ab1a514830392712347cf7a692eb6e0"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D5_vl4_rr1.wav": [
+          4859404,
+          "3717fae4fc5f89cf5003132ffbf0e14d0069becd"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D6_vl2_rr1.wav": [
+          3243886,
+          "544360c74a06bc3fbb87b893c46f99aeddcc1111"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D6_vl3_rr1.wav": [
+          2995462,
+          "52bd5eabe5f5f75e6bd794cc1005a9c85c7fbcf1"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D6_vl4_rr1.wav": [
+          3148474,
+          "52348023b1504296acd597d66528232c4f26bdea"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D7_vl2_rr1.wav": [
+          1717150,
+          "b54bdde08f08acfa1a18403983400b3383d1a9e6"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D7_vl3_rr1.wav": [
+          1772254,
+          "465283089ab3ec284ebf165d35d1e8739469cd3b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_D7_vl4_rr1.wav": [
+          1934578,
+          "7baaaa9198ce0c402ecef838fa9962c1c46dd2d8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E1_vl2_rr1.wav": [
+          9164668,
+          "58beed37ccc7c29662f2870981f380601ae7418d"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E1_vl3_rr1.wav": [
+          10191142,
+          "bc1bd6a97cf9a46727cc4bb1544e98d95383409b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E1_vl4_rr1.wav": [
+          10517458,
+          "693b101c1c3d7bcc1d447b54fa02b92f1474d071"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl2_rr1.wav": [
+          7942474,
+          "b749362d9f6326939319c9c69c4b071fabb16dae"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl3_rr1.wav": [
+          8694034,
+          "72a4116e0be18cf35d2c7dbc1b54beb533cb90e8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E2_vl4_rr1.wav": [
+          10560262,
+          "b3fb6811a28ed9a5cb128411d50a2472cbbb5423"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl2_rr1.wav": [
+          7061026,
+          "4d841e470e88fdd1a8b274d95165691d5eca9e59"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl3_rr1.wav": [
+          7590154,
+          "55c2d83a277a9696cf12f21e56d2aef9f5272590"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E3_vl4_rr1.wav": [
+          7614580,
+          "e332148b17858803fff085229435e0aa12957760"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl2_rr1.wav": [
+          6195784,
+          "b1b8b3b822204409eb993a5e70b1c2722e985046"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl3_rr1.wav": [
+          7459204,
+          "ee2f164523644c060b4dafcf8186953784f19a1e"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E4_vl4_rr1.wav": [
+          7261246,
+          "9c8fed165f4cd15344fd73281ebbdf717428dfa9"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl2_rr1.wav": [
+          5052622,
+          "4fb8461e3398456f68a9f71696c5cfe4e02f4fbd"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl3_rr1.wav": [
+          5079244,
+          "e09ab4c6eeb5422e49e3512be24e7a2e0237aad4"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E5_vl4_rr1.wav": [
+          4530160,
+          "ba91db70e4c8849de96ffb47c11db5b3910b8451"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E6_vl2_rr1.wav": [
+          2316334,
+          "6989b726e83e64f4c87289f5d43d70b530c2b10b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E6_vl3_rr1.wav": [
+          2939098,
+          "d4208718d18e04a09435a6b1bb9dac7cb7cf0051"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E6_vl4_rr1.wav": [
+          2412688,
+          "2edb2f3984ca0e80a45b2bc6f5e41495e4dac585"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E7_vl2_rr1.wav": [
+          1707358,
+          "d34ebeadf0181defbd582a9ea33e28e6784acf41"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E7_vl3_rr1.wav": [
+          1742272,
+          "4e1034563efb42676777413da53473de7c6bca93"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_E7_vl4_rr1.wav": [
+          1855378,
+          "09befa8e34d7167839a7bdabfac72a3f584d28e3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#1_vl2_rr1.wav": [
+          7683088,
+          "d9c0a0df3bfe94516632b668c2ff23dc011d23f5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#1_vl3_rr1.wav": [
+          10573882,
+          "7c1ce3c149d01b9baee0989f595ed328c85bbd3e"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#1_vl4_rr1.wav": [
+          8954008,
+          "f20fdd680624f27926737bdedfbe4004a36bb4bc"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl2_rr1.wav": [
+          7585270,
+          "7c5658016532511e11f5eb3cd7bd27dca03677af"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl3_rr1.wav": [
+          9579706,
+          "8caf9faed0082e8fb8f1bbec0b64b5ecfefaedbb"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl4_rr1.wav": [
+          8992918,
+          "5725a96b4647a598156852fd9bc28aca426e45f6"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl2_rr1.wav": [
+          7220560,
+          "00e0708f9a996387415e1863fdb2af3a2c3afcfa"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl3_rr1.wav": [
+          8983726,
+          "a2c9cde1fa857a04ba08dd9fca6c16e0deb40206"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl4_rr1.wav": [
+          7328620,
+          "1bd5987ab9c5dd5f007ae7af8477360d2a231724"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl2_rr1.wav": [
+          6823336,
+          "8a0bc37b05eb6a3cef19abd6257e9455aff7d660"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl3_rr1.wav": [
+          7360438,
+          "b6d3570f9d385f9bde8ffcf9e86bf794be8c3035"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl4_rr1.wav": [
+          8105710,
+          "25c8b7d795eca33e99eb414ad3a068e5b0b6b33f"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#5_vl2_rr1.wav": [
+          4894504,
+          "9110f54d26edbc247c7bad43d60779991f569cc3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#5_vl3_rr1.wav": [
+          4605910,
+          "9879a49ea5a19775e19764d3d191f27e2eba4fd2"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#5_vl4_rr1.wav": [
+          3873982,
+          "127060052b92f0b00c8df5d2cf57079b71c07b7a"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#6_vl2_rr1.wav": [
+          2372878,
+          "0fdef3f8b61cc0902ccb60c939ed222ed06e0589"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#6_vl3_rr1.wav": [
+          2373808,
+          "f926316fb52b56a3a17774e889b2fabe225f9cf5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#6_vl4_rr1.wav": [
+          2053114,
+          "2d5bd5d89f2bacbdd81438293f11e85ea9e4dbf8"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#7_vl2_rr1.wav": [
+          1255894,
+          "b050712682712e849b0f3263349d3728eab47535"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#7_vl3_rr1.wav": [
+          1685494,
+          "808747986890d6d2b6c3b38e3087f7542b9a4247"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#7_vl4_rr1.wav": [
+          1645948,
+          "8c5fb9c9026c7be154d830b686c8f650bfe2ecc2"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#1_vl2_rr1.wav": [
+          7809976,
+          "df1a1d4d0a7e76ecb9623a14a6135b3db366d4b5"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#1_vl3_rr1.wav": [
+          9450610,
+          "00a5b80d1314997a37d39d036621c078e1fa6538"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#1_vl4_rr1.wav": [
+          9248452,
+          "3acfff30b16ae4826d894b136209344c7da4f312"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl2_rr1.wav": [
+          7271464,
+          "6e51c8a12eb3b4577459debf319866e79aa717ff"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl3_rr1.wav": [
+          8868796,
+          "0b7a09f089c6978e90f0c069bc659d93e016be51"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#2_vl4_rr1.wav": [
+          7894234,
+          "341c3c889013ccc612442145e6e5f6d86000655b"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl2_rr1.wav": [
+          6383020,
+          "a58cfaa307cdbbe30bd8c7b28257a2119910890e"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl3_rr1.wav": [
+          8390056,
+          "6cc5b8f2d013750cb3711dff8e3feb0076d3b8ee"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#3_vl4_rr1.wav": [
+          7307572,
+          "8c38f9da209d20f75bca9c50a482c036d58ff4ed"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl2_rr1.wav": [
+          5126176,
+          "ccc547e6f1c9be7b8824d04b89efce4f9a8df781"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl3_rr1.wav": [
+          6730624,
+          "731e99facad96dc0f66a1ef01282a3d667d84ce3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#4_vl4_rr1.wav": [
+          5896384,
+          "ee3dd0c97db9d273ed05a2d56331d43fa2c069ee"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#5_vl2_rr1.wav": [
+          5145286,
+          "7e26d6da8f775ed5405828aa3d43d6301915de4d"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#5_vl3_rr1.wav": [
+          4346164,
+          "d3f4ece960ea52e2bdf57432b5851fc082f35fb3"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#5_vl4_rr1.wav": [
+          3631192,
+          "4a6b87c0964f0ff8ab7c1fe35d54aeb7c57d8e8d"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#6_vl2_rr1.wav": [
+          2293006,
+          "af4438ad5d4c975109181622b6f68bf9b4229326"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#6_vl3_rr1.wav": [
+          2525860,
+          "fea42d62def4a8f7bf0ef8630bd7890313d92fdd"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#6_vl4_rr1.wav": [
+          2105212,
+          "e589aad7854adfe2e3e1a49b36f3958403f3411c"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#7_vl2_rr1.wav": [
+          1274542,
+          "4900f5509e6f9ade3c69cec5f4dfa18db9f61182"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#7_vl3_rr1.wav": [
+          1458562,
+          "163d9a9af8ce2407a0d4c1e9f4a53d94419236b4"
+        ],
+        "Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_G#7_vl4_rr1.wav": [
+          1601308,
+          "a5f528a2e3e86e765c00218b11f3d4ab288861dc"
+        ]
+      }
+    },
+    "harp": {
+      "path": "Chordophones/Composite Chordophones/Concert Harp.sfz",
+      "blob": "b16a2e8142333066d6a40e2d5b50a1a20e77a037",
+      "size": 6822,
+      "samples": {
+        "Concert Harp/KSHarp_A2_f1.wav": [
+          1956866,
+          "0c826a5910a789f256ec433a567d2730dcbfa058"
+        ],
+        "Concert Harp/KSHarp_A2_mf1.wav": [
+          2007670,
+          "265383d75cb23b2882ca297e6c50908e3ec8247a"
+        ],
+        "Concert Harp/KSHarp_A4_f1.wav": [
+          2057694,
+          "ed7b3f241f62caa080fc208c95fd6e790cd172f7"
+        ],
+        "Concert Harp/KSHarp_A4_mf1.wav": [
+          2143618,
+          "acbece38a84e886cb5516e0f29d6ff5d38900fe1"
+        ],
+        "Concert Harp/KSHarp_A6_f1.wav": [
+          544050,
+          "de6abdbc81c9039d98c966c7c1389c81e12a97d4"
+        ],
+        "Concert Harp/KSHarp_A6_mf1.wav": [
+          636870,
+          "9fc9959804954e24e6837c426d702031fd2a3b7f"
+        ],
+        "Concert Harp/KSHarp_B1_f1.wav": [
+          4472742,
+          "3c1fe4c30090920906c2910a1713d6d3535671dc"
+        ],
+        "Concert Harp/KSHarp_B1_mf1.wav": [
+          2284022,
+          "bb26292fd8b4d4d7f95703c69667c8f2234eebc8"
+        ],
+        "Concert Harp/KSHarp_B3_f1.wav": [
+          2095102,
+          "75f19f8f1a2193cfb99ea7061901a9a82899fa6a"
+        ],
+        "Concert Harp/KSHarp_B3_mf1.wav": [
+          1981130,
+          "8d06cd55bc871d19f25a2bb1b56c7a567aabbc6b"
+        ],
+        "Concert Harp/KSHarp_B5_f1.wav": [
+          739674,
+          "5824bdfc0b91f9c43284cfa43a877868c08df956"
+        ],
+        "Concert Harp/KSHarp_B5_mf1.wav": [
+          779058,
+          "2d2689e8ca023cd685ed5a29161f3d641f109da9"
+        ],
+        "Concert Harp/KSHarp_B6_f1.wav": [
+          551854,
+          "e6909ef3f3d9a2ce9089a6c0904c3e7a24d53797"
+        ],
+        "Concert Harp/KSHarp_B6_mf1.wav": [
+          483966,
+          "d350ad472b663c9c239802f10228cd0073cf698d"
+        ],
+        "Concert Harp/KSHarp_C3_f2.wav": [
+          2788402,
+          "fcc9d395b347f7dbbaf345f51227c816cd3decea"
+        ],
+        "Concert Harp/KSHarp_C3_mf3.wav": [
+          1886028,
+          "2e2b9b2eeab0619e912418ecf9cfbd34623157d4"
+        ],
+        "Concert Harp/KSHarp_C5_f1.wav": [
+          2238054,
+          "81378311f0804bea313d7c13f8d80150701a1168"
+        ],
+        "Concert Harp/KSHarp_C5_mf1.wav": [
+          1237142,
+          "748b4b1366616972c2a22e81fc48a86178801c45"
+        ],
+        "Concert Harp/KSHarp_D2_f1.wav": [
+          2452326,
+          "64cb39c85b45000c8deb9396c38bc69fad42387b"
+        ],
+        "Concert Harp/KSHarp_D2_mf1.wav": [
+          1741118,
+          "2a9d5a18ceb32459a29995a4e68e06c8f78dff5d"
+        ],
+        "Concert Harp/KSHarp_D4_f1.wav": [
+          1992818,
+          "ba6ae57b844023dc9834d5c8c7891fc68a3aabca"
+        ],
+        "Concert Harp/KSHarp_D4_mf1.wav": [
+          1921690,
+          "342eec5072e2c0a7fb7cb03b6f5b46d84ed6ac69"
+        ],
+        "Concert Harp/KSHarp_D6_f1.wav": [
+          1314286,
+          "68508a288650600ffa85c368b1216d0b02d0a954"
+        ],
+        "Concert Harp/KSHarp_D6_mf1.wav": [
+          687750,
+          "f66e88f651740695e4971c3197e6a1d61d6380c1"
+        ],
+        "Concert Harp/KSHarp_D7_f1.wav": [
+          498098,
+          "1087b28d75ff411ff8d248743bfd68cbc3133307"
+        ],
+        "Concert Harp/KSHarp_D7_p1.wav": [
+          200462,
+          "45a921c0f63361608957d88bc532414d06c22787"
+        ],
+        "Concert Harp/KSHarp_E1_f1.wav": [
+          3729054,
+          "b9794ea7871af9b9a543eb4161447c6f2fc88b84"
+        ],
+        "Concert Harp/KSHarp_E3_f1.wav": [
+          2811614,
+          "7abc23a2563c97c49ff20c71882209692f323501"
+        ],
+        "Concert Harp/KSHarp_E3_mf1.wav": [
+          2461138,
+          "5c6c7410ae0ff7800214931f9db9a7f52db5987e"
+        ],
+        "Concert Harp/KSHarp_E5_f1.wav": [
+          1728554,
+          "df5dc574d2d25404589e97d33d3d82f9cc1ec35f"
+        ],
+        "Concert Harp/KSHarp_E5_mf1.wav": [
+          1171586,
+          "20675907d698db011d0c8bc72cf9af4e7a1ac971"
+        ],
+        "Concert Harp/KSHarp_F2_f1.wav": [
+          4239354,
+          "c7ad1de34ab40c92dbd3d1dbb7afa7b39d101125"
+        ],
+        "Concert Harp/KSHarp_F2_mf1.wav": [
+          3086590,
+          "03c3ce65453dc79a0b36805126b57574ff7dc654"
+        ],
+        "Concert Harp/KSHarp_F4_f1.wav": [
+          1873242,
+          "55109581efa288c4c5373b2ae36c903457ba8bf9"
+        ],
+        "Concert Harp/KSHarp_F4_mf1.wav": [
+          1913498,
+          "a1966639b165b623ac533270d616814cbc5389ef"
+        ],
+        "Concert Harp/KSHarp_F6_f1.wav": [
+          775754,
+          "c382066b1acea753ae4b525e4a9974af9ab7e28f"
+        ],
+        "Concert Harp/KSHarp_F6_mf1.wav": [
+          413126,
+          "5d80932f790a28c088fab5dc2727c01ef2a130fc"
+        ],
+        "Concert Harp/KSHarp_F7_f1.wav": [
+          332482,
+          "2451907b2acc4cdf9b371111c760abc9bb866926"
+        ],
+        "Concert Harp/KSHarp_F7_p1.wav": [
+          230814,
+          "10fcedf26120650a5a125a03adc596a75530a343"
+        ],
+        "Concert Harp/KSHarp_G1_f1.wav": [
+          2786426,
+          "d0c69a718a435789eeb17af9b8e3edc7d85d370d"
+        ],
+        "Concert Harp/KSHarp_G1_mp1.wav": [
+          1189890,
+          "b7935d0f8828a40be189f960960d4cb8d3235328"
+        ],
+        "Concert Harp/KSHarp_G3_f1.wav": [
+          2463842,
+          "9b45404d803b9fbac1720fca5f9ecc8878deca63"
+        ],
+        "Concert Harp/KSHarp_G3_mf1.wav": [
+          1806874,
+          "a2f7fcc2bce81d039d9c0c529a94159f589f36e1"
+        ],
+        "Concert Harp/KSHarp_G5_f1.wav": [
+          938866,
+          "ad30ffcb01ed26471576dcc0adf20ad8bd89489b"
+        ],
+        "Concert Harp/KSHarp_G5_mf1.wav": [
+          1049778,
+          "8e3593345c95368ae9d74591c1046d21de6a8e60"
+        ]
+      }
+    },
+    "recorder_soprano": {
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Sustain.sfz",
+      "blob": "b87bf35e8b6d5b16da8d4769db2a934b85df973c",
+      "size": 2069,
+      "samples": {
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#4_rr1_Main.wav": [
+          2148688,
+          "90a2880b8912882b935d94421aa0f48dd71350e7"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_A#5_rr1_Main.wav": [
+          2064280,
+          "7e25581c4ad7511c256505f812a0dedb8d863dd3"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C4_rr1_Main.wav": [
+          1992312,
+          "4d30c5fe153106f3940c732e2757c6a676589771"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C5_rr1_Main.wav": [
+          2031908,
+          "43afd8e187695c2f934445b82355f70443332350"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_C6_rr1_Main.wav": [
+          1979600,
+          "c8fb629aef5692649814298a8ce2c59e3455b5b2"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D4_rr1_Main.wav": [
+          2696024,
+          "5c38cb69f47422eaaa18dbfe85c07a7dab9ab52a"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_D5_rr1_Main.wav": [
+          2393280,
+          "f349850156c23ceb75e14c63cfc19c05b5fa767c"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E4_rr1_Main.wav": [
+          2616636,
+          "8e333e5820a8aa675e4353107f012509150f73ca"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_E5_rr1_Main.wav": [
+          2747436,
+          "c4c672c49e706955ab6d82805773f7da79b0fdbc"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#4_rr1_Main.wav": [
+          2254524,
+          "6158245851da0207b31adf33a7a8fb57213b2463"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_F#5_rr1_Main.wav": [
+          2777292,
+          "eb477810787ae08dcd634ad42d220947d7a5d7af"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G#4_rr1_Main.wav": [
+          1727644,
+          "a3d84c99c3de509077989303178f68565c378070"
+        ],
+        "Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav": [
+          2469240,
+          "986d42b38f84a281c815ecc30d3d5680d2d8f4c8"
+        ]
+      }
+    },
+    "recorder_alto": {
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Sustain.sfz",
+      "blob": "db1711abcb8c259f5f4c7d4bd381b5ec8f1979bb",
+      "size": 1847,
+      "samples": {
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_A#3_rr1_Main.wav": [
+          3003932,
+          "3acd941e392d3e6a7891c695176e672dc6725c6b"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_A#4_rr1_Main.wav": [
+          2279160,
+          "5fc13b13089874e826bc1528c643f25ce17aaf3d"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_C4_rr1_Main.wav": [
+          1574224,
+          "78fe319e7b12f99fd83647332f48ce4adc09ddbe"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_C5_rr1_Main.wav": [
+          2530036,
+          "e43944e71776896e703067de29d926df08a57392"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_D4_rr1_Main.wav": [
+          1756616,
+          "fb5d8f274a2363b77164ad1129c629d61a36c1fb"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_D5_rr1_Main.wav": [
+          2345620,
+          "3bd9927364a7f3b5efb6c847715125f88f6f8e8e"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_E4_rr1_Main.wav": [
+          2312324,
+          "88da0dcbab8d56db321611a7c3c72ee75a299a51"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_E5_rr1_Main.wav": [
+          2401644,
+          "07ac69717656225868a4ac40a3c6402934d455bb"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_F#4_rr1_Main.wav": [
+          3121816,
+          "41e614b557cdc324120c43da17a82ab18b7bdce1"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_F3_rr1_Main.wav": [
+          3254828,
+          "937d7179bc3c84aed37adfa0923457c702cfe876"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#3_rr1_Main.wav": [
+          2466568,
+          "bdfa82195a1793b5aacc38f866d99eca359249ac"
+        ],
+        "Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#4_rr1_Main.wav": [
+          2394072,
+          "b289c2bc5f487c3ad8d9cea08668e076440a2c54"
+        ]
+      }
+    },
+    "recorder_tenor": {
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Sustain.sfz",
+      "blob": "fa1c49004a5d5cb91edac6f57ebe62bf2a2edf1f",
+      "size": 2006,
+      "samples": {
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_A#3_rr1_Main.wav": [
+          1451604,
+          "ab03ac7b0eada17c683ec76ea9298c5cef72c9ae"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_A4_rr1_Main.wav": [
+          2184268,
+          "ef9152f90af7828b43b67be26199c7fc4ba75c6a"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C3_rr1_Main.wav": [
+          1438852,
+          "305a6b921ad992295390f773cdf043ca70754bf8"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C4_rr1_Main.wav": [
+          1511232,
+          "3fa1d93fcd2ac71b55cf6d1a292850fa05d9aadd"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_C5_rr1_Main.wav": [
+          1244376,
+          "fd3ef79fb329f60293c97fc1cf272d011f189b82"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_D3_rr1_Main.wav": [
+          1637428,
+          "61294970755eba33b501c7dd83fed52a3b2d7e0c"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_D4_rr1_Main.wav": [
+          1698564,
+          "19b5cab48de71a4b8f141f2217d5d96ec69525d7"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_E3_rr1_Main.wav": [
+          1768996,
+          "093442973350f80bcd302612b858ddfacbe589f2"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_E4_rr1_Main.wav": [
+          1570944,
+          "7b3dd0794dec42814409d43b9ddad04aa4a4b980"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_F#3_rr1_Main.wav": [
+          1396992,
+          "03b2d41e5d887b2f2827ae044c5b19615724c83f"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_F#4_rr1_Main.wav": [
+          1726344,
+          "298d7fd0b81a3939192846c158ac395438db476f"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_G#3_rr1_Main.wav": [
+          1476900,
+          "03d20ad5059d644b26355dacf213b0bbe7fec8c0"
+        ],
+        "Baroque Tenor Recorder/Sustain/TenRecorder_Sus_G#4_rr1_Main.wav": [
+          1555388,
+          "d4083cf60355396c4cc07189273804126bb99fb4"
+        ]
+      }
+    },
+    "recorder_bass": {
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain.sfz",
+      "blob": "2f8f9a2e1207707c5fead0890e5b957255d369eb",
+      "size": 1877,
+      "samples": {
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#2_rr1_Main.wav": [
+          1115384,
+          "5d5772c5c586eef2d2d779b3070e0c37b4675260"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#3_rr1_Main.wav": [
+          1302064,
+          "f74607d2c248c3709ddd8b81032548d98a18ee0c"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_C3_rr1_Main.wav": [
+          1090592,
+          "752b092ab46da330451bc92854340dc9d15088f6"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_C4_rr1_Main.wav": [
+          1282728,
+          "a952b21a8d36677108ad686d46e5c308803f7578"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_D3_rr1_Main.wav": [
+          1558252,
+          "0f254212da1ff514631a4af86b65b54f6475ca05"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_D4_rr1_Main.wav": [
+          1094336,
+          "1a318e0401db5136afcd819382d8386488fde783"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_E3_rr1_Main.wav": [
+          1222760,
+          "8b84e722d89c5b315e4ef1cb8916ca12ae3b34e2"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_E4_rr1_Main.wav": [
+          1016344,
+          "ae93fc29416832a006339192c3e156be4645964a"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#2_rr1_Main.wav": [
+          838364,
+          "5bea21ffc449733f1371c39f3bb346a4fc883b50"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#3_rr1_Main.wav": [
+          1431916,
+          "d1e8c378337d341bcb01b92fff1d31422c34c1dd"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#2_rr1_Main.wav": [
+          697008,
+          "c305d744c94b032a88d29d708bce8af407082dd3"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#3_rr1_Main.wav": [
+          1180704,
+          "b677b3bb4ca0f7ef3ea23d34c958295a3964ceca"
+        ]
+      }
+    },
+    "recorder_great_bass": {
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Bass Recorder - Sustain.sfz",
+      "blob": "2f8f9a2e1207707c5fead0890e5b957255d369eb",
+      "size": 1877,
+      "samples": {
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#2_rr1_Main.wav": [
+          1115384,
+          "5d5772c5c586eef2d2d779b3070e0c37b4675260"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_A#3_rr1_Main.wav": [
+          1302064,
+          "f74607d2c248c3709ddd8b81032548d98a18ee0c"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_C3_rr1_Main.wav": [
+          1090592,
+          "752b092ab46da330451bc92854340dc9d15088f6"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_C4_rr1_Main.wav": [
+          1282728,
+          "a952b21a8d36677108ad686d46e5c308803f7578"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_D3_rr1_Main.wav": [
+          1558252,
+          "0f254212da1ff514631a4af86b65b54f6475ca05"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_D4_rr1_Main.wav": [
+          1094336,
+          "1a318e0401db5136afcd819382d8386488fde783"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_E3_rr1_Main.wav": [
+          1222760,
+          "8b84e722d89c5b315e4ef1cb8916ca12ae3b34e2"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_E4_rr1_Main.wav": [
+          1016344,
+          "ae93fc29416832a006339192c3e156be4645964a"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#2_rr1_Main.wav": [
+          838364,
+          "5bea21ffc449733f1371c39f3bb346a4fc883b50"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_F#3_rr1_Main.wav": [
+          1431916,
+          "d1e8c378337d341bcb01b92fff1d31422c34c1dd"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#2_rr1_Main.wav": [
+          697008,
+          "c305d744c94b032a88d29d708bce8af407082dd3"
+        ],
+        "Baroque Bass Recorder/Sustain/BassRecorder_Sus_G#3_rr1_Main.wav": [
+          1180704,
+          "b677b3bb4ca0f7ef3ea23d34c958295a3964ceca"
+        ]
+      }
+    }
+  }
+}

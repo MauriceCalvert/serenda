@@ -1,0 +1,3 @@
+## 2026-11-22 (22:47) — Complete the on-demand instrument pack migration
+
+Built all 23 registered REAPER mixes from the pinned VCSL, Virtual Playing Orchestra and Philharmonia sources. Composer returned playable regions for each mix and the shared two-manual organ. Verified compass extension, regulation, cello calibration and violin controller-delay removal. Measured local REAPER certificates for cello solo, organ ground, recorder duo, two-hand piano, flute and harpsichord, violin solo and oboe/violone. Sinfonia seed 1000 composed with zero checker errors, played in the browser, and rendered through the normal publisher with a verified local certificate. Focused suites passed 124 checks.

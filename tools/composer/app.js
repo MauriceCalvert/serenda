@@ -265,7 +265,7 @@ picker.onchange = async () => {
   try {
     if (file.size > 131072) throw new Error("Choose a MIDI file up to 128 KiB.");
     const brief = request();
-    busy = true; update(); message("Validating "+file.name+"…");
+    busy = true; update(); message("Validating "+file.name+"â€¦");
     const midi = Array.from(new Uint8Array(await file.arrayBuffer()));
     const seed = drawSeed();
     options = await api("/subject",{...brief,midi,filename:file.name,seed});
@@ -314,7 +314,7 @@ async function job(kind) {
     ready = false; run = undefined; setRoll(); $("render-download")?.remove();
     for (const id of ["score","brief","note","trace"]) $(id+"-panel").textContent = "";
   }
-  update(); message(kind === "compose" ? "Starting compose…" : "Starting publish…");
+  update(); message(kind === "compose" ? "Starting composeâ€¦" : "Starting publishâ€¦");
   try {
     ({run} = await api("/"+kind,payload));
     let previous;
@@ -350,6 +350,7 @@ async function openAudition(id) {
   ready = true;
   setRoll(written);
   message(progress.log, false);
+  preparePreview(written.instruments);
   activate("piano");
   update();
 }
@@ -357,13 +358,13 @@ let packStatusVersion = 0;
 async function preparePreview(instruments) {
   const version = ++packStatusVersion;
   const status = $("pack-status"), retry = $("retry-packs");
-  const supported = [...new Set(instruments)].filter(stem => previewLabels[stem]);
+  const supported = [...new Set(instruments)];
   retry.hidden = true;
   status.hidden = !supported.length;
   $("pack-progress").textContent = "";
   $("pack-progress").hidden = true;
   if (!supported.length) return;
-  status.textContent = "Preparing " + supported.map(stem => previewLabels[stem]).join(" and ") + " samples…";
+  status.textContent = "Preparing " + supported.map(previewLabel).join(" and ") + " samplesâ€¦";
   let visible = false, settled = false;
   const report = text => {
     const progress = $("pack-progress");
