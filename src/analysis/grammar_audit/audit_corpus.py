@@ -3,7 +3,7 @@ import sqlite3
 from fractions import Fraction
 from pathlib import Path
 
-from analysis.grammar_audit.audit_types import Attack, MetreChange, Movement, Note, Score
+from analysis.grammar_audit.audit_types import Attack, HarmonicWindow, MetreChange, Movement, Note, Score
 
 _ROSTER = """
 SELECT v.ID, v.catalog, v.catalog_number, v.ordinal, v.sourceFile, f.sha256,
@@ -42,10 +42,17 @@ def _time(tick: int, movement: Movement) -> Fraction:
     return Fraction(tick - movement.origin, movement.ppq * _QUARTERS_PER_WHOLE)
 
 
-def read_score(conn: sqlite3.Connection, movement: Movement) -> Score:
+def read_score(conn: sqlite3.Connection, movement: Movement, *, with_harmony: bool = False) -> Score:
     notes = tuple(Note(Attack(part, _time(onset, movement), pitch),
                        _time(end, movement), bool(doubt), bar)
                   for part, onset, pitch, end, doubt, bar in conn.execute(_NOTES, (movement.id,)))
     changes = tuple(MetreChange(_time(tick, movement), num, den)
                     for tick, num, den in conn.execute(_METRE, (movement.id,)))
-    return Score(movement, notes, changes)
+    harmony = _harmony(conn, movement) if with_harmony else ()
+    return Score(movement, notes, changes, harmony)
+
+
+def _harmony(conn: sqlite3.Connection, movement: Movement) -> tuple[HarmonicWindow, ...]:
+    query = "SELECT onset, span, root_pc, quality FROM tHarmony WHERE movement = ? ORDER BY onset, ID"
+    return tuple(HarmonicWindow(Fraction(str(start)), Fraction(str(start)) + Fraction(str(span)), root, quality)
+                 for start, span, root, quality in conn.execute(query, (movement.id,)))

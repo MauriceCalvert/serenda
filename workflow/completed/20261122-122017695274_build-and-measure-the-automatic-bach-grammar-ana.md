@@ -1,0 +1,3 @@
+## 2026-11-22 (12:20) — Build and measure the automatic Bach grammar analyser
+
+Built the automatic grammar analyser and verified every attack in BWV 772 and the BWV 847 fugue without supplied witnesses. The 24-worker blind audit of 1,318 preferred movements returned 287 verified, zero confirmed grammar gaps, 37 insufficient source evidence and 994 unresolved. It derived 2,125,728 of 2,159,188 attacks and reconciled all 208 previously confirmed metre transitions. The automatic profile now preserves later metre declarations even when the opening metre is absent. The design record carries the executable scope and remaining bounds.

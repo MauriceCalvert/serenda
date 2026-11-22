@@ -71,8 +71,13 @@ def _fit_declared(score: Score, plan: Plan, witnesses: tuple[Verdict, ...],
     return fit_parts(score, seeds)
 
 
-def derive(score: Score, plan: Plan | None, witnesses: tuple[Verdict, ...]) -> Derivation:
-    mined = recurrent_figures(score)
-    parts = _fit_declared(score, plan, witnesses, mined) if plan and plan.sections else fit_parts(score, mined)
+def derive_from(score: Score, plan: Plan | None, witnesses: tuple[Verdict, ...],
+                candidates: tuple[SpanProof, ...]) -> Derivation:
+    parts = (_fit_declared(score, plan, witnesses, candidates)
+             if plan and plan.sections else fit_parts(score, candidates))
     operations = Counter(step.operation for part in parts for step in part.proof)
     return Derivation(parts, operations)
+
+
+def derive(score: Score, plan: Plan | None, witnesses: tuple[Verdict, ...]) -> Derivation:
+    return derive_from(score, plan, witnesses, recurrent_figures(score))

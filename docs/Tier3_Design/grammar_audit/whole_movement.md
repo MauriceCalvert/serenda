@@ -1,5 +1,8 @@
 # Whole-movement grammar audit
 
+This is the fixed-metre measurement record. See [Automatic analyser](automatic_analyser.md)
+for the follow-up profile and its movement verdicts.
+
 Freeze the scope before running the audit. The first profile has one metre per movement,
 fixed transformations of named material, and a finite independent note vocabulary of
 scalar runs, arpeggios, repeated notes and alternating neighbours. Recurring figures with six

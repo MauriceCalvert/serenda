@@ -52,7 +52,8 @@ def _pair(model: Place, image: Place) -> tuple[SpanProof, SpanProof] | None:
                    if _end_is_whole(left, i + size) and _end_is_whole(right, j + size)), 0)
     if not length:
         return None
-    return SpanProof("recurrent figure model", left[i:i + length]), SpanProof("recurrent figure image", expected[:length])
+    source = left[i:i + length]
+    return SpanProof("recurrent figure model", source), SpanProof("recurrent figure image", expected[:length], source)
 
 
 def recurrent_figures(score: Score) -> tuple[SpanProof, ...]:

@@ -55,11 +55,19 @@ class MetreChange(NamedTuple):
     denominator: int
 
 
+class HarmonicWindow(NamedTuple):
+    start: Fraction
+    stop: Fraction
+    root_pc: int
+    quality: str
+
+
 @dataclass(frozen=True)
 class Score:
     movement: Movement
     notes: tuple[Note, ...]
     metre_changes: tuple[MetreChange, ...]
+    harmony: tuple[HarmonicWindow, ...] = ()
 
 
 class Window(NamedTuple):

@@ -57,6 +57,9 @@ def check_metre_gap_requires_attacks_in_both_metric_spans() -> None:
     assert len(gaps) == 1
     assert gaps[0].before_attack.pitch == 62 and gaps[0].after_attack.pitch == 64
     assert classify(score, None, (), derive(score, None, ()), gaps, stale=False)[0] == OUTCOMES[1]
+    assert not confirmed_gaps(score, admitted=(change,))
+    wrong_clock = confirmed_gaps(score, admitted=(change._replace(denominator=4),))
+    assert len(wrong_clock) == 1 and "no matching change" in wrong_clock[0].rule
     after_music = _score((60, 62, 64, 65), changes=(change._replace(at=Fraction(1)),))
     assert not confirmed_gaps(after_music)
     repeated = _score((60, 62, 64, 65), changes=(change._replace(numerator=4, denominator=4),))

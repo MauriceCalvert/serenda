@@ -10,6 +10,7 @@ from analysis.grammar_audit.audit_types import Attack, Score
 class SpanProof(NamedTuple):
     operation: str
     attacks: tuple[Attack, ...]
+    dependencies: tuple[Attack, ...] = ()
 
 
 class PartFit(NamedTuple):
@@ -20,14 +21,16 @@ class PartFit(NamedTuple):
 
 
 def _choices(attacks: tuple[Attack, ...], windows: Iterable[SpanProof]) -> dict[int, tuple[SpanProof, ...]]:
-    positions = {attack: i for i, attack in enumerate(attacks)}
+    positions: dict[Attack, list[int]] = defaultdict(list)
+    for index, attack in enumerate(attacks):
+        positions[attack].append(index)
     possible: dict[int, list[SpanProof]] = defaultdict(list)
     for proof in windows:
-        if not proof.attacks or proof.attacks[0] not in positions:
+        if not proof.attacks:
             continue
-        start = positions[proof.attacks[0]]
-        if attacks[start:start + len(proof.attacks)] == proof.attacks:
-            possible[start].append(proof)
+        for start in positions.get(proof.attacks[0], ()):
+            if attacks[start:start + len(proof.attacks)] == proof.attacks:
+                possible[start].append(proof)
     return {start: tuple(choices) for start, choices in possible.items()}
 
 

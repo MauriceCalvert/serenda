@@ -20,6 +20,10 @@ def _example(result: Result, requirement: Requirement) -> str:
     return f"{label(result)}{bar}, offset {requirement.at}: {requirement.detail}"
 
 
+def _profile(automatic: bool) -> str:
+    return "local-metre-automatic-v2" if automatic else "fixed-metre-v1"
+
+
 class RequirementSummary(TypedDict):
     movements: int
     examples: list[str]
@@ -58,7 +62,13 @@ def _movement(result: Result) -> dict[str, object]:
             "parts": [{**part._asdict(), "residual_example": [_attack(attack) for attack in part.residual_example]}
                       for part in result.parts],
             "operations": result.operations, "confirmed_gaps": [_gap(gap) for gap in result.confirmed_gaps],
-            "requirements": [item._asdict() for item in result.requirements], "source_gaps": result.source_gaps}
+            "operation_examples": [{"name": entry.name,
+                                    "attacks": [attack._asdict() for attack in entry.attacks],
+                                    "dependencies": [attack._asdict() for attack in entry.dependencies]}
+                                   for entry in result.examples],
+            "requirements": [item._asdict() for item in result.requirements], "source_gaps": result.source_gaps,
+            "metre": [{"at": str(event.at), "signature": [event.numerator, event.denominator]}
+                      for event in result.metre]}
 
 
 def _counts(results: tuple[Result, ...]) -> dict[str, int]:
@@ -66,8 +76,8 @@ def _counts(results: tuple[Result, ...]) -> dict[str, int]:
     return {outcome: counts[outcome] for outcome in OUTCOMES}
 
 
-def document(results: tuple[Result, ...]) -> dict[str, object]:
-    return {"profile": "fixed-metre-v1", "cell_attack_bounds": [MIN_CELL_ATTACKS, MAX_CELL_ATTACKS],
+def document(results: tuple[Result, ...], *, automatic: bool = False) -> dict[str, object]:
+    return {"profile": _profile(automatic), "cell_attack_bounds": [MIN_CELL_ATTACKS, MAX_CELL_ATTACKS],
             "reuse_attack_bounds": [MIN_REUSE_ATTACKS, MAX_CELL_ATTACKS],
             "verdicts": _counts(results), "requirements": grouped(results),
             "movements": [_movement(result) for result in results]}
@@ -92,8 +102,8 @@ def _details(result: Result, show_spans: bool) -> list[str]:
     return lines
 
 
-def summary(results: tuple[Result, ...], *, show_spans: bool) -> str:
-    lines = [f"Audited {len(results)} movements against fixed-metre-v1"]
+def summary(results: tuple[Result, ...], *, show_spans: bool, automatic: bool = False) -> str:
+    lines = [f"Audited {len(results)} movements against {_profile(automatic)}"]
     lines.extend(f"  {name}: {count}" for name, count in _counts(results).items())
     lines.append("Other observed requirements")
     for name, row in grouped(results).items():
