@@ -5,6 +5,9 @@ All 1,264 remaining preferred BWV movements received a prediction or explicit ab
 The 540 movements with blank catalogue genre labels received 400 label proposals and
 140 abstentions. They supply no reference labels for either accuracy score.
 
+The [catalogue reassessment](genre_catalogue_reassessment.md) checks the separate
+work-level labels and reports a second score with the fused BWV 582/1 span set aside.
+
 ## Population and method
 
 The canonical preferred BWV roster held 1,318 movements. The 27 calibration movements
@@ -69,8 +72,10 @@ frequent family alone would have scored 189/724.
 - **Ground-bass evidence was missing from the feature design.** BWV 582/1 and
   BWV 1004/5 both drew toccata. The former had a valid fixed metre, supported gates,
   and a 1.78% duration-doubt ratio. The model described the move from solo opening
-  to ensemble texture. The reuse packet samples each stream's high contour and does
-  not explicitly trace a recurring bass or harmonic ground through upper variations.
+  to ensemble texture. The reuse packet samples each stream's high contour and
+  omits an explicit track of a recurring bass or harmonic ground through upper variations.
+  BWV 582/1 includes both the passacaglia and fugue in one encoded span. The catalogue
+  reassessment separates this composite from the single-form score.
 
 ### Source evidence and outright failures
 

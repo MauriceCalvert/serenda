@@ -17,6 +17,8 @@ The [nine-genre blind test](genre_holdout_expanded.md) adds neighboring genre la
 compares the original summary with a richer structural feature packet.
 The [remaining-corpus blind test](genre_corpus_run.md) scores 38 exact genre labels
 and 16 predeclared families. [The frozen protocol](genre_corpus_protocol.md) records the map.
+The [catalogue reassessment](genre_catalogue_reassessment.md) checks work-level labels
+and distinguishes encoded spans that contain more than one form.
 
 ## Run
 
