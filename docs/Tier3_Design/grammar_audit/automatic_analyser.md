@@ -58,7 +58,7 @@ Both focal movements verify without hand-authored witnesses. BWV 772 derives 478
 and BWV 847/2 derives 751 of 751. With witnesses enabled, relationships touch 237 and 296 attacks
 respectively. In BWV 772 bar 22 the bass C2 sounds while E4, G4 and C5 enter at successive
 1/96-whole-note offsets. The final C5 attacks at 21 + 3/96. The bass and final C survive
-the inner strokes. In BWV 847 bar 6, the rise C5–D5–E-flat5–F5 uses one eighth and two sixteenths.
+the inner strokes. In BWV 847 bar 6, the rise C5–D5–E♭5–F5 uses one eighth and two sixteenths.
 
 The old profile had 208 confirmed metre conflicts in 67 movements. The local map represents
 each of those boundaries without moving its neighbouring attacks. A confirmed gap disappears
@@ -68,9 +68,9 @@ are present in the partial maps and the movements retain an insufficient-source-
 at offset 26 after 4/4. The source G3 at 415/16 precedes the change and G2 at 26 begins the new span.
 The earlier [fixed-metre audit](whole_movement.md) records the evidence and source provenance.
 
-The BWV 1011 Sarabande also gives a distinct solo example. The opening G3–E-flat3–B2 descends
+The BWV 1011 Sarabande also gives a distinct solo example. The opening G3–E♭3–B2 descends
 through an augmented sonority and resolves its B2 up a semitone to C3. In bar 2,
-C4–A-flat3–E3–F3 repeats the device at a new anchor. The same operation constructs both
+C4–A♭3–E3–F3 repeats the device at a new anchor. The same operation constructs both
 four-attack passages at eighth-note intervals.
 
 ## Corpus results
@@ -97,3 +97,13 @@ around the first eighth fall at movement-relative ticks 239, 242 and 246 at 480 
 quarter. A score-level interpretation would have to establish which onsets share a metrical
 coordinate while preserving the recorded times. Counts of unparsed attacks do not establish
 that a specific musical construction exceeds the grammar.
+
+## Priorities for further vocabulary work
+
+Use the 80/20 rule to prioritize relationships that recur across distinct pieces and
+operations that add a general capability, such as binding local metre. For each proposed
+addition, compare how many movements it fully explains and how many uncovered attacks it
+accounts for. Review the examples to confirm that the same musical relationship explains
+the gain. Keep individual residuals in the report as evidence, with full-attack reconciliation
+still required for a verified verdict. Rare examples can teach a general requirement, as
+when a return constrains material already bound elsewhere in the piece.
