@@ -1,0 +1,244 @@
+{
+  "harpsichord": {
+    "label": "Harpsichord",
+    "repo": "VCSL",
+    "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+    "samples": [
+      {
+        "pitch": 34,
+        "size": 3740708,
+        "blob": "09df88e938fe25ce97c44ba5beb665cac6e90f9f",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#0_rr1.wav"
+      },
+      {
+        "pitch": 36,
+        "size": 3496484,
+        "blob": "1e30877adc79149d1c795dcbd97e1a50e19fda90",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C1_rr1.wav"
+      },
+      {
+        "pitch": 38,
+        "size": 3760598,
+        "blob": "e97e84a1fcbbb25bc9359177717438f9b2f839c0",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D1_rr1.wav"
+      },
+      {
+        "pitch": 40,
+        "size": 3395984,
+        "blob": "003bb85202e78c598aea58233ff0b8f577c91daa",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E1_rr1.wav"
+      },
+      {
+        "pitch": 42,
+        "size": 3155936,
+        "blob": "c75a584abc54f742ff33d4f3aebb97d8ef8fb602",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#1_rr1.wav"
+      },
+      {
+        "pitch": 44,
+        "size": 2495552,
+        "blob": "d56630b643f20f7492ea6c93bdb132bddfb9ea8e",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#1_rr1.wav"
+      },
+      {
+        "pitch": 46,
+        "size": 2003834,
+        "blob": "e0ff358c492236a81a65b975f5b6ab296146d291",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#1_rr1.wav"
+      },
+      {
+        "pitch": 48,
+        "size": 1978382,
+        "blob": "d01a8fd3f7476995f4dc9cc3cbe1cf3565bb1635",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C2_rr1.wav"
+      },
+      {
+        "pitch": 50,
+        "size": 2101592,
+        "blob": "43d1b876cbaa4a727f8ccc2b867ce4385cb0655c",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D2_rr1.wav"
+      },
+      {
+        "pitch": 52,
+        "size": 1586030,
+        "blob": "887ac21ef1f308aac56c783f8087ec0e7ff0d190",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E2_rr1.wav"
+      },
+      {
+        "pitch": 54,
+        "size": 2583416,
+        "blob": "b6b588417f104495e24d44c18ba815f8ffcb100a",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#2_rr1.wav"
+      },
+      {
+        "pitch": 56,
+        "size": 1695602,
+        "blob": "d827b2a8155dc29eb48ab4a905fa30f89a7d64b2",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#2_rr1.wav"
+      },
+      {
+        "pitch": 58,
+        "size": 2369348,
+        "blob": "60fa0a05cea856528c69241e05c02b4a277df524",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#2_rr1.wav"
+      },
+      {
+        "pitch": 60,
+        "size": 2244512,
+        "blob": "f56f48833d08c9a74701c94a55ab93b602e5a135",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C3_rr1.wav"
+      },
+      {
+        "pitch": 62,
+        "size": 1671722,
+        "blob": "e658470f025ed79a4804628cd6c2f5a3b4c0f8ae",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D3_rr1.wav"
+      },
+      {
+        "pitch": 64,
+        "size": 1914404,
+        "blob": "6497a27c394d28703ab06475583086414bc6488d",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E3_rr1.wav"
+      },
+      {
+        "pitch": 66,
+        "size": 1424126,
+        "blob": "5bc6797d915b47d582b61e3eff891a0ff57cd3fc",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#3_rr1.wav"
+      },
+      {
+        "pitch": 68,
+        "size": 1217090,
+        "blob": "be8f63d01bbdf398ad83277991416ae82f0307c9",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#3_rr1.wav"
+      },
+      {
+        "pitch": 70,
+        "size": 1407110,
+        "blob": "bb3cb604274faffa806475068a6cc5a116d6f0d7",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#3_rr1.wav"
+      },
+      {
+        "pitch": 72,
+        "size": 1709120,
+        "blob": "7f62219d9dd205b7c66314d6b089add619e08dd5",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C4_rr1.wav"
+      },
+      {
+        "pitch": 74,
+        "size": 1242452,
+        "blob": "b31a6ca662a75761a6abfba0892d742dc0b4a2e3",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D4_rr1.wav"
+      },
+      {
+        "pitch": 76,
+        "size": 1288454,
+        "blob": "d1e90df6a939e105471a720d52e2c7dcb6c2f4ec",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E4_rr1.wav"
+      },
+      {
+        "pitch": 78,
+        "size": 1068482,
+        "blob": "6ff53c8b3b67798c21e16ea04b7d48aae025fdc7",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_F#4_rr1.wav"
+      },
+      {
+        "pitch": 80,
+        "size": 1083392,
+        "blob": "747726043d8686d491ed34224c99a5ab3aac3880",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_G#4_rr1.wav"
+      },
+      {
+        "pitch": 82,
+        "size": 1080356,
+        "blob": "f98edae3ddcf679c26311fd1c45a926d2a2d54b4",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_A#4_rr1.wav"
+      },
+      {
+        "pitch": 84,
+        "size": 910394,
+        "blob": "eb11bb8d47bb2442269cf9e73a223091bdc23d12",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_C5_rr1.wav"
+      },
+      {
+        "pitch": 86,
+        "size": 1070372,
+        "blob": "aa061fc0a2eac768c4793a9f40cc7554fae29c3e",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_D5_rr1.wav"
+      },
+      {
+        "pitch": 88,
+        "size": 753974,
+        "blob": "aef15078941f335092f790459620410ba04e7bb8",
+        "path": "Chordophones/Zithers/Harpsichord, English/Sustains/Normal/ZuckermannKitHarpsi_Normal_Sus_E5_rr1.wav"
+      }
+    ]
+  },
+  "flute_concert": {
+    "label": "Flute",
+    "repo": "VSCO-2-CE",
+    "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+    "samples": [
+      {
+        "pitch": 60,
+        "size": 2642490,
+        "blob": "ac3b6e4b90480a5a64798c2c399f16ea95754015",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_C3_v1_1.wav"
+      },
+      {
+        "pitch": 64,
+        "size": 2874126,
+        "blob": "7a921854e39f8addf99a4dc8e4b3f27e187142c2",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_E3_v1_1.wav"
+      },
+      {
+        "pitch": 69,
+        "size": 2706216,
+        "blob": "b690a4d0006b73699176dd2fab82a9249966e33b",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_A3_v1_1.wav"
+      },
+      {
+        "pitch": 72,
+        "size": 2722056,
+        "blob": "ea9cc7ff40975e8d3917c6e8fa13f67167e142f2",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav"
+      },
+      {
+        "pitch": 76,
+        "size": 2591256,
+        "blob": "3f351c4623be881464381ac8de2c3cfef99ac646",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav"
+      },
+      {
+        "pitch": 81,
+        "size": 3460842,
+        "blob": "3007213aa6264efe0619c7321bf2e8df7966b0a2",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav"
+      },
+      {
+        "pitch": 84,
+        "size": 2491416,
+        "blob": "093129d6a876ce5f004279b2979894d0ed637a8d",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav"
+      },
+      {
+        "pitch": 88,
+        "size": 2956800,
+        "blob": "4017163d62316f9eb0a4a5d375de9f7d110dda64",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav"
+      },
+      {
+        "pitch": 93,
+        "size": 2885970,
+        "blob": "3f6ea8e543310a6e97ed97ac5b74c9e53ee3b05e",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_A5_v1_1.wav"
+      },
+      {
+        "pitch": 96,
+        "size": 1618152,
+        "blob": "8b69c3cd65834619ad9c1389b3c9f8d50fab15f5",
+        "path": "Woodwinds/Flute/susNV/LDFlute_susNV_C6_v1_1.wav"
+      }
+    ]
+  }
+}

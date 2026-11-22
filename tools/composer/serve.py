@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from midi_preview import roll_data
 from preview_samples import local_asset
+from preview_packs import install_pack
 from composer_inputs import genres, import_subject, preview
 from composer_jobs import RUNS, UPLOADS, Jobs, artifact
 
@@ -38,6 +39,9 @@ class ComposerHandler(BaseHTTPRequestHandler):
             self.reply({"error": str(error)}, 400)
 
     def post(self, data: dict) -> None:
+        if self.path == "/preview-pack":
+            self.reply(install_pack(data.get("instrument")))
+            return
         if self.path == "/preview":
             self.reply(preview(data))
             return

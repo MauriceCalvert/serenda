@@ -3,7 +3,6 @@
 // Piano roll and offline synthesizer adapted from the lab.
 const state = {notes:[], noteMeta:{}, scheduled:[], playing:false, durSec:0};
 function bpm() { return state.noteMeta.tempo_bpm || 96; }
-function secAt(offsetWhole) { return offsetWhole * 4 * 60 / bpm(); }
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 function drawRoll(posSec) {
@@ -58,22 +57,6 @@ function drawRoll(posSec) {
     ctx.beginPath(); ctx.moveTo(x(o), 0); ctx.lineTo(x(o), H); ctx.stroke();
   }
 }
-function synthNote(ac, dest, n, when) {
-  const dur = Math.max(0.05, secAt(n.duration) * 0.92);
-  const g = ac.createGain();
-  const freq = 440 * Math.pow(2, (n.midi - 69) / 12);
-  g.connect(dest);
-  const peak = n.track === 0 ? 0.16 : 0.13;
-  g.gain.setValueAtTime(0, when);
-  g.gain.linearRampToValueAtTime(peak, when + 0.004);
-  g.gain.exponentialRampToValueAtTime(peak * 0.35, when + Math.min(0.25, dur));
-  g.gain.exponentialRampToValueAtTime(0.001, when + dur);
-  const oscillator = ac.createOscillator();
-  oscillator.setPeriodicWave(audioChain(ac).offlineWave);
-  oscillator.frequency.value = freq;
-  oscillator.connect(g); oscillator.start(when); oscillator.stop(when + dur + 0.05);
-  state.scheduled.push(oscillator);
-}
 function audioChain(ac) {
   // master volume -> compressor -> speakers. Without this, two voices
   // at independent gains sum past full scale and clip (the "horrible"
@@ -85,9 +68,7 @@ function audioChain(ac) {
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 6;
     comp.attack.value = 0.003; comp.release.value = 0.25;
     master.connect(comp); comp.connect(ac.destination);
-    const partials = new Float32Array([0, 1, .32, .12, .06, .025]);
-    const offlineWave = ac.createPeriodicWave(new Float32Array(partials.length), partials);
-    state.chain = {ac, master, offlineWave};
+    state.chain = {ac, master};
   }
   return state.chain;
 }
@@ -123,21 +104,23 @@ async function playRoll(from) {
   await ac.resume();
   if (version !== state.playbackVersion) return;
   const chain = audioChain(ac);
-  $("position").textContent = "Loading harpsichord samples…";
-  const instrument = await localHarpsichord(ac, chain.master, state.midiNotes).catch(() => null);
+  $("position").textContent = "Loading instrument samples…";
+  let players;
+  try {
+    players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
+  } catch (error) {
+    if (version === state.playbackVersion) $("position").textContent = error.message + " Press Play to retry.";
+    return;
+  }
   if (version !== state.playbackVersion) return;
-  $("piano-panel").dataset.voice = instrument ? "Local VCSL harpsichord" : "Offline synth";
+  $("piano-panel").dataset.voice = [...new Set(state.noteMeta.instruments)].map(stem => previewLabels[stem]).join(" + ");
   const start = ac.currentTime + .08;
   for (const note of state.midiNotes) {
     const end = note.start + note.length;
     if (end <= from) continue;
     const offset = Math.max(0, note.start-from);
     const duration = end - from - offset;
-    if (instrument) {
-      state.scheduled.push(instrument.play(note, start + offset, duration));
-    } else {
-      synthNote(ac, chain.master, {...note, duration:duration/secAt(1)}, start+offset);
-    }
+    state.scheduled.push(players[note.track](note, start + offset, duration));
   }
   Object.assign(state,{playing:true,startCtx:start,startPos:from});
   $("roll-play").textContent = "Pause";

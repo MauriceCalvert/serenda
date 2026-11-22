@@ -167,6 +167,7 @@ const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - m
 const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
 function applyPreview(data, consort) {
   defaults = data;
+  preparePreview(data.instruments);
   choices("consort",data.consorts,consort);
   choices("key",data.keys,data.key); choices("mode",["major","minor"],data.mode);
   choices("metre",data.metres,data.metre);
@@ -179,6 +180,7 @@ async function refresh(reroll, saved = null) {
   const version = ++previewVersion;
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
+  preparePreview([]);
   defaults = undefined;
   subject.value = "";
   update();
@@ -320,6 +322,38 @@ async function job(kind) {
   } catch (error) { message(error.message); }
   finally { busy = false; update(); }
 }
+async function openAudition(id) {
+  const progress = await api("/" + id + "/compose");
+  if (progress.status !== 0 || !progress.files.includes("note")) throw new Error("This audition is unavailable. Compose a piece to start a new audition.");
+  const written = await api("/" + id + "/roll");
+  if (written.errors) throw new Error("This audition has checker errors. Compose a checker-clean piece to audition it.");
+  run = id;
+  await results(progress.files);
+  ready = true;
+  setRoll(written);
+  message(progress.log, false);
+  activate("piano");
+  update();
+}
+let packStatusVersion = 0;
+async function preparePreview(instruments) {
+  const version = ++packStatusVersion;
+  const status = $("pack-status"), retry = $("retry-packs");
+  const supported = [...new Set(instruments)].filter(stem => previewLabels[stem]);
+  retry.hidden = true;
+  status.hidden = !supported.length;
+  if (!supported.length) return;
+  status.textContent = "Preparing " + supported.map(stem => previewLabels[stem]).join(" and ") + " samples…";
+  try {
+    await Promise.all(supported.map(loadPreviewPack));
+    if (version === packStatusVersion) status.textContent = "Preview samples ready";
+  } catch (error) {
+    if (version !== packStatusVersion) return;
+    status.textContent = error.message;
+    retry.hidden = false;
+    retry.onclick = () => preparePreview(instruments);
+  }
+}
 function formatTime(seconds) {
   const rounded = Math.round(seconds);
   return Math.floor(rounded/60)+":"+String(rounded%60).padStart(2,"0");
@@ -354,4 +388,7 @@ api("/genres").then(values => {
   $("seed").value = saved.seed ?? "";
   restoreSettings(saved);
   if ($("genre").value) return refresh(false, saved);
+}).then(() => {
+  const id = new URLSearchParams(location.hash.slice(1)).get("audition");
+  if (id && /^[0-9a-f]{32}$/.test(id)) return openAudition(id);
 }).catch(error => message(error.message));

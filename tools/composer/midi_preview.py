@@ -6,7 +6,7 @@ from sys import path as module_path
 
 from mido import MidiFile
 
-from composer_inputs import ROOT, read_yaml
+from composer_inputs import ROOT, read_yaml, preview_instruments
 from composer_jobs import dashboard
 from common.constants import KEYSWITCH_VELOCITY
 from theory.metre import bar_length
@@ -53,4 +53,5 @@ def roll_data(folder: Path) -> dict | None:
     midi = human_midi if humanised else path.with_suffix(".mid")
     return {"humanised": humanised, "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
             "metre": metre, "seconds": float(elapsed), "errors": errors,
-            "midi_notes": playback_notes(midi, humanised=humanised)}
+            "midi_notes": playback_notes(midi, humanised=humanised),
+            "instruments": preview_instruments(consort=brief["consort"], voice_count=brief["voice_count"])}

@@ -9,6 +9,8 @@ from common.constants import KEY_PC
 from composer_prize_draw import prize_draw
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from common.domain_brief import ResolvedBrief
+from common.formation_binding import load_default_binding
+from mix.consort import load_consort_binding
 from driver_scoring import AFFECTS_DIR, GENRES_DIR
 from planner.peer_rhythm_source import profiled_metres
 
@@ -53,6 +55,12 @@ def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
     return [f"{n}/{d}" for n, d in sorted(eligible)]
 
 
+def preview_instruments(*, consort: str | None, voice_count: int) -> tuple[str, ...]:
+    binding = (load_consort_binding(consort, voice_count=voice_count)
+               if consort else load_default_binding(voice_count=voice_count))
+    return binding.instruments
+
+
 def preview(data: dict) -> dict:
     brief = resolve_input(data)
     resolved = _resolve(brief)
@@ -77,6 +85,7 @@ def preview(data: dict) -> dict:
         "ornament": resolved.ornamentation,
         "consorts": consorts,
         "form": resolved.composition_model,
+        "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count),
         "subject": subject,
         "warning": warning,
     }
