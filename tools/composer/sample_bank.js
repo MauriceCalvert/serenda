@@ -70,17 +70,19 @@ async function previewPlayer(ac, destination, stem, notes) {
   return (note, when, duration) => {
     const region = nearest(note);
     const source = ac.createBufferSource(), gain = ac.createGain();
-    source.buffer = buffers.get(region.blob);
+    const buffer = buffers.get(region.blob);
+    let playbackBuffer = buffer;
     source.playbackRate.value = 2 ** ((note.midi - region.pitch + region.tune / 100) / 12);
-    const offset = Math.min(region.offset, source.buffer.duration / 2);
+    const offset = Math.min(region.offset, buffer.duration / 2);
     if (!["harpsichord", "harpsichord_lute", "clavichord", "piano", "harp"].includes(stem) &&
-        duration * source.playbackRate.value > source.buffer.duration * .7) {
-      const sustain = sustainLoop(ac, source.buffer);
-      source.buffer = sustain.buffer;
+        duration * source.playbackRate.value > buffer.duration * .7) {
+      const sustain = sustainLoop(ac, buffer);
+      playbackBuffer = sustain.buffer;
       source.loop = true;
       source.loopStart = sustain.start;
       source.loopEnd = sustain.end;
     }
+    source.buffer = playbackBuffer;
     const release = stem === "flute_concert" ? .035 : .07;
     const amplitude = .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
     gain.gain.setValueAtTime(0, when);

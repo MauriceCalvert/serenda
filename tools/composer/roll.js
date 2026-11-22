@@ -100,31 +100,31 @@ async function playRoll(from) {
   stopPlayback();
   if (!state.notes.length) return;
   const version = state.playbackVersion;
-  const ac = state.audio ||= new AudioContext();
-  await ac.resume();
-  if (version !== state.playbackVersion) return;
-  const chain = audioChain(ac);
   $("position").textContent = "Loading instrument samples…";
-  let players;
+  let start;
   try {
-    players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
+    const ac = state.audio ||= new AudioContext();
+    await ac.resume();
+    if (version !== state.playbackVersion) return;
+    const chain = audioChain(ac);
+    const players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
+    if (version !== state.playbackVersion) return;
+    start = ac.currentTime + .08;
+    for (const note of state.midiNotes) {
+      const end = note.start + note.length;
+      if (end <= from) continue;
+      const offset = Math.max(0, note.start - from);
+      const duration = end - from - offset;
+      state.scheduled.push(players[note.track](note, start + offset, duration));
+    }
   } catch (error) {
     if (version === state.playbackVersion) {
-      const retry = " Press Play to retry.";
-      $("position").textContent = error.message + retry;
+      stopPlayback();
+      $("position").textContent = error.message + " Press Play to retry.";
     }
     return;
   }
-  if (version !== state.playbackVersion) return;
   $("piano-panel").dataset.voice = [...new Set(state.noteMeta.instruments)].map(previewLabel).join(" + ");
-  const start = ac.currentTime + .08;
-  for (const note of state.midiNotes) {
-    const end = note.start + note.length;
-    if (end <= from) continue;
-    const offset = Math.max(0, note.start-from);
-    const duration = end - from - offset;
-    state.scheduled.push(players[note.track](note, start + offset, duration));
-  }
   Object.assign(state,{playing:true,startCtx:start,startPos:from});
   $("roll-play").textContent = "Pause";
   function tick() {
