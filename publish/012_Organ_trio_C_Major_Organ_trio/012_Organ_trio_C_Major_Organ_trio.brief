@@ -60,6 +60,7 @@ restatement_variation: ''
 opening_cell: []
 development_keys: 0
 avoid_subjects: []
+closing_episode_bars: 0
 schedule_type: ''
 register_slice: ''
 device_grammar: inventions
@@ -79,10 +80,9 @@ realizer: legacy
 borrow_mine: ''
 base_subdivision: 16
 surface: null
-canon: null
 canon_spec: null
-subject_stem: null
-drawn_subject: prize_C_1540_294
+subject_stem: prize_C_1537_343
+drawn_subject: prize_C_1537_343
 subject_library: committed
 tune: null
 intricacy: ordinary

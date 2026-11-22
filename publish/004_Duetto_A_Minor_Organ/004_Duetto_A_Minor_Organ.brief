@@ -1,50 +1,44 @@
-genre: sinfonia
-affect: seufzer
+playback_tempo_bpm: 93
+genre: duetto
+affect: Freude
 mode: minor
-home_key: Dm
-subject_key_path:
-- Dm
-- Am
-- Am
-- C
-- Dm
+home_key: Am
 answer_key_path: null
-archetype: scalar
+archetype: compound
 metre:
 - 4
 - 4
-voice_count: 3
-thematic_voices: 3
+voice_count: 2
+thematic_voices: 2
 subject_length_bars: 1
 inversion_distances:
 - 7
-- 7
-stretto: optional
+stretto: required
 opening_degree: 1
 harmonic_rhythm: bar
-scope: medium
+scope: extended
 opening_octave: 4
 subject_modulates: false
 answer_interval: 5
-exordium: three_part_exposition
-seed: 13
-rhythmic_archetype: suspensive
+exordium: standard_exposition
+seed: 37
+rhythmic_archetype: running
 humanisation_intensity: 0.4
-tempo_bpm: 53
-tempo_term: Adagio
+tempo_bpm: 93
+tempo_term: Allegro
 form: imitative
 figure_family: arpeggio
 contract: swap_dialogue
 texture: ''
-occasion: invention
+occasion: duetto
 idiom: dialogue
 ground_degrees:
 - 1
 - 4
 - 5
 - 1
-consort: wind_trio
-title: null
+consort: organ
+title: Duetto in A Minor
 lead_strategy: round_robin
 continuous_flow: true
 final_family: authentic
@@ -55,20 +49,23 @@ confirm_key_seams: true
 carry_interior_cadence: false
 draw_chord_quality: false
 episode_sequences: ''
-episode_idiom: sinfonias
+episode_idiom: ''
 restatement_variation: ''
 opening_cell: []
 development_keys: 0
 avoid_subjects: []
+closing_episode_bars: 0
 schedule_type: ''
 register_slice: ''
 device_grammar: inventions
-cadence_vocabulary: sinfonias
+cadence_vocabulary: inventions
 plan_models: ''
 line_engine: ''
 walk_grammar: ''
 body_max_root_run: 2
-body_bars_range: null
+body_bars_range:
+- 44
+- 50
 cell_source: mined
 cell_kind: figure
 schedule_r: null
@@ -79,17 +76,29 @@ realizer: legacy
 borrow_mine: ''
 base_subdivision: 16
 surface: null
-canon: null
 canon_spec: null
-subject_stem: prize_Am_1283_160
-drawn_subject: prize_Am_1283_160
+subject_stem: prize_Am_48_2355
+drawn_subject: prize_Am_48_2355
 subject_library: committed
 tune: null
-intricacy: ordinary
+intricacy: grail
 subject_rhythm_source: inventions
 invertible: true
-deploy_exchange: []
-deploy_mirror_stretto: false
-pseudo_third_voice: false
-implied_polyphony: false
+deploy_exchange:
+- 8
+- 10
+- 12
+deploy_mirror_stretto: true
+pseudo_third_voice: true
+implied_polyphony: true
 draw_offset: 0
+key_journey:
+- i
+- v
+- ii
+- v
+- i
+
+# Published score edits after compose: hand exchange in bars 4–5,
+# bass rewrite in bar 10, right-hand octave reseating in bar 16,
+# and right-hand G-sharp at bar 39 beat 4.

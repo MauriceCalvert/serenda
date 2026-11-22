@@ -55,6 +55,7 @@ restatement_variation: ''
 opening_cell: []
 development_keys: 0
 avoid_subjects: []
+closing_episode_bars: 0
 schedule_type: motion_preludes
 register_slice: preludes
 device_grammar: ''
@@ -74,7 +75,6 @@ realizer: vm
 borrow_mine: ''
 base_subdivision: 16
 surface: null
-canon: null
 canon_spec: null
 subject_stem: null
 drawn_subject: null

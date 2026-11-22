@@ -57,6 +57,7 @@ restatement_variation: ''
 opening_cell: []
 development_keys: 0
 avoid_subjects: []
+closing_episode_bars: 0
 schedule_type: ''
 register_slice: ''
 device_grammar: ''
@@ -84,7 +85,6 @@ surface:
   accompaniment: beat_bass
   voicing: voice_led_veto
   grip: lockstep
-canon: null
 canon_spec: null
 subject_stem: null
 drawn_subject: null

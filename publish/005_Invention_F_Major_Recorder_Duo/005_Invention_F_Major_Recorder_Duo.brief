@@ -1,14 +1,14 @@
 genre: invention
 affect: stolz
 mode: major
-home_key: D
+home_key: F
 subject_key_path:
-- D
-- D
-- A
-- F#m
+- F
+- F
+- C
 - Am
-- D
+- Cm
+- F
 answer_key_path: null
 archetype: sequence
 metre:
@@ -43,7 +43,7 @@ ground_degrees:
 - 4
 - 5
 - 1
-consort: harpsichord
+consort: recorder_duo
 title: null
 lead_strategy: round_robin
 continuous_flow: false
@@ -60,6 +60,7 @@ restatement_variation: ''
 opening_cell: []
 development_keys: 0
 avoid_subjects: []
+closing_episode_bars: 0
 schedule_type: ''
 register_slice: inventions
 device_grammar: inventions
@@ -79,9 +80,8 @@ realizer: legacy
 borrow_mine: ''
 base_subdivision: 16
 surface: null
-canon: null
 canon_spec: null
-subject_stem: null
+subject_stem: subject_C_0_05
 drawn_subject: subject_C_0_05
 subject_library: committed
 tune: null
@@ -94,3 +94,8 @@ deploy_mirror_stretto: true
 pseudo_third_voice: false
 implied_polyphony: false
 draw_offset: 0
+
+# Approved performance for catalogue 005, replayed by the bundled human MIDI:
+# recorder_duo balance.duck.depth_db = 1.0.
+# Alto fill / velocity boost: legato 0.86/0, non_legato 0.64/0,
+# tenuto 0.87/0, staccato 0.32/4, default_fill 0.64.
