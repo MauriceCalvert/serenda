@@ -59,37 +59,6 @@ function noteGain(note, region) {
   return .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
 }
 
-function sampleLevel(buffer, region) {
-  const start = Math.min(Math.floor(region.offset * buffer.sampleRate), Math.floor(buffer.length / 2));
-  const end = Math.min(buffer.length, start + Math.ceil(buffer.sampleRate / 4));
-  let energy = 0, peak = 0;
-  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-    const samples = buffer.getChannelData(channel);
-    for (let i = start; i < samples.length; i++) {
-      peak = Math.max(peak, Math.abs(samples[i]));
-      if (i < end) energy += samples[i] ** 2;
-    }
-  }
-  return {rms:Math.sqrt(energy / ((end - start) * buffer.numberOfChannels)), peak};
-}
-
-function previewTrim(notes, nearest, buffers) {
-  const levels = new Map();
-  const rms = [];
-  let peak = 0;
-  for (const note of notes) {
-    const region = nearest(note);
-    if (!levels.has(region)) levels.set(region, sampleLevel(buffers.get(region.blob), region));
-    const level = levels.get(region), gain = noteGain(note, region);
-    if (level.rms > 0) rms.push(level.rms * gain);
-    peak = Math.max(peak, level.peak * gain);
-  }
-  if (!rms.length) return 1;
-  rms.sort((a, b) => a - b);
-  // Set the typical note to -24 dBFS before the master, with -9 dBFS peak headroom per part.
-  return Math.min(10 ** (-24 / 20) / rms[Math.floor(rms.length / 2)], 10 ** (-9 / 20) / peak);
-}
-
 async function previewPlayer(ac, destination, stem, notes) {
   const regions = await loadPreviewPack(stem);
   const nearest = note => regions.reduce((best, row) =>
@@ -102,7 +71,6 @@ async function previewPlayer(ac, destination, stem, notes) {
     packRequests.delete(stem);
     throw new Error(stem.replaceAll("_", " ") + " samples could not be read. Check the sample cache and your connection.");
   }
-  const trim = previewTrim(notes, nearest, buffers);
   return (note, when, duration) => {
     const region = nearest(note);
     const source = ac.createBufferSource(), gain = ac.createGain();
@@ -120,7 +88,7 @@ async function previewPlayer(ac, destination, stem, notes) {
     }
     source.buffer = playbackBuffer;
     const release = stem === "flute_concert" ? .035 : .07;
-    const amplitude = trim * noteGain(note, region);
+    const amplitude = noteGain(note, region);
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(amplitude, when + Math.min(.004, duration));
     gain.gain.setTargetAtTime(0, when + duration, release);
@@ -140,4 +108,58 @@ async function previewPlayers(ac, destination, instruments, notes) {
     const played = notes.filter(note => note.track === track);
     return played.length ? previewPlayer(ac, destination, stem, played) : null;
   }));
+}
+
+
+// BS.1770 stereo K weighting at the offline renderer's fixed sample rate.
+const previewRate = 48000;
+const kWeighting = [
+  [[1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585]],
+  [[1, -2, 1], [1, -1.99004745483398, .99007225036621]]
+];
+
+function previewLoudness(buffer) {
+  const step = previewRate / 10;
+  const chunks = new Float64Array(Math.floor(buffer.length / step));
+  let peak = 0;
+  for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
+    const samples = buffer.getChannelData(channel);
+    const delays = kWeighting.map(() => [0, 0]);
+    for (let i = 0; i < samples.length; i++) {
+      let value = samples[i];
+      peak = Math.max(peak, Math.abs(value));
+      for (let stage = 0; stage < kWeighting.length; stage++) {
+        const [b, a] = kWeighting[stage];
+        const delay = delays[stage];
+        const output = b[0] * value + delay[0];
+        delay[0] = b[1] * value - a[1] * output + delay[1];
+        delay[1] = b[2] * value - a[2] * output;
+        value = output;
+      }
+      const index = Math.floor(i / step);
+      if (index < chunks.length) chunks[index] += value * value;
+    }
+  }
+  const absoluteGate = 10 ** ((-70 + .691) / 10);
+  const blocks = [];
+  for (let i = 3; i < chunks.length; i++) {
+    const power = (chunks[i] + chunks[i - 1] + chunks[i - 2] + chunks[i - 3]) / (4 * step);
+    if (power > absoluteGate) blocks.push(power);
+  }
+  if (!blocks.length) throw new Error("The sampled MIDI preview is silent.");
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const relativeGate = mean(blocks) / 10;
+  return {lufs:-.691 + 10 * Math.log10(mean(blocks.filter(power => power > relativeGate))), peak};
+}
+
+async function preparePreviewAudio(take) {
+  const context = new OfflineAudioContext(2, Math.ceil((take.end + .5) * previewRate), previewRate);
+  const players = await previewPlayers(context, context.destination, take.instruments, take.notes);
+  for (const note of take.notes) {
+    players[note.track](note, note.start, note.length);
+  }
+  const buffer = await context.startRendering();
+  const {lufs, peak} = previewLoudness(buffer);
+  const gain = Math.min(10 ** ((take.target - lufs) / 20), 10 ** (-2 / 20) / peak);
+  return {buffer, gain, lufs:lufs + 20 * Math.log10(gain)};
 }

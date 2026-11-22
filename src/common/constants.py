@@ -445,3 +445,6 @@ from common.constants_breath import (
     BREATH_SEGMENT_STRIKE_LAND,
     LEADING_TONE_APPROACH,
 )
+
+# Integrated loudness for the sampled piano roll and the REAPER FLAC.
+RENDER_TARGET_LUFS: float = -23.0

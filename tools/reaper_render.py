@@ -60,6 +60,7 @@ from pathlib import Path
 
 import mido
 
+from common.constants import RENDER_TARGET_LUFS as _TARGET_LUFS
 from publisher.certificate_io import CERTIFICATES_DIR
 from publisher.certificate_key import VoiceSlot, certificate_key
 from publisher.reaper_hidden_desktop import run_on_hidden_desktop
@@ -835,7 +836,7 @@ _RENDER_TIMEOUT_S: int = 1800
 # giving every render the SAME perceived loudness (the fixed makeup it replaces gave a
 # fixed gain, so a quiet render stayed quiet). The gain is clamped so the full signal
 # stays a hair under full-scale. -23 LUFS is the EBU R128 integrated-loudness target.
-_TARGET_LUFS: float = -23.0
+
 _NORMALIZE_CLIP_CEILING: float = 10.0 ** (-0.5 / 20.0)   # -0.5 dBTP estimated ceiling
 
 

@@ -57,30 +57,16 @@ function drawRoll(posSec) {
     ctx.beginPath(); ctx.moveTo(x(o), 0); ctx.lineTo(x(o), H); ctx.stroke();
   }
 }
-function audioChain(ac) {
-  // master volume -> compressor -> speakers. Without this, two voices
-  // at independent gains sum past full scale and clip (the "horrible"
-  // distortion); the compressor catches remaining peaks gracefully.
-  if (!state.chain || state.chain.ac !== ac) {
-    const master = ac.createGain();
-    master.gain.value = parseFloat(localStorage.getItem("serenda_lab_vol") || "0.5");
-    const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 6;
-    comp.attack.value = 0.003; comp.release.value = 0.25;
-    master.connect(comp); comp.connect(ac.destination);
-    state.chain = {ac, master};
-  }
-  return state.chain;
-}
-
 function setRoll(result) {
   stopPlayback();
   state.notes = result?.notes ?? [];
   state.midiNotes = result?.midi_notes ?? [];
   state.noteMeta = result ?? {};
+  state.previewAudio = null;
   state.durSec = state.midiNotes.reduce((end, note) => Math.max(end, note.start + note.length), result?.seconds ?? 0);
   $("seek").value = 0;
   delete $("piano-panel").dataset.voice;
+  $("position").removeAttribute("title");
   $("position").textContent = result ? "0:00 / " + formatTime(state.durSec) : "";
   if (!$("piano-panel").hidden) drawRoll(0);
 }
@@ -101,22 +87,27 @@ async function playRoll(from) {
   if (!state.notes.length) return;
   const version = state.playbackVersion;
   $("position").textContent = "Loading instrument samples…";
-  let start;
+  let start, playbackEnd;
   try {
     const ac = state.audio ||= new AudioContext();
     await ac.resume();
     if (version !== state.playbackVersion) return;
-    const chain = audioChain(ac);
-    const players = await previewPlayers(ac, chain.master, state.noteMeta.instruments, state.midiNotes);
+    const request = state.previewAudio ||= preparePreviewAudio({
+      end:state.durSec, instruments:state.noteMeta.instruments, notes:state.midiNotes,
+      target:state.noteMeta.render_lufs ?? -23
+    });
+    request.catch(() => { if (state.previewAudio === request) state.previewAudio = null; });
+    const preview = await request;
     if (version !== state.playbackVersion) return;
     start = ac.currentTime + .08;
-    for (const note of state.midiNotes) {
-      const end = note.start + note.length;
-      if (end <= from) continue;
-      const offset = Math.max(0, note.start - from);
-      const duration = end - from - offset;
-      state.scheduled.push(players[note.track](note, start + offset, duration));
-    }
+    playbackEnd = preview.buffer.duration;
+    const source = ac.createBufferSource(), gain = ac.createGain();
+    source.buffer = preview.buffer;
+    gain.gain.value = preview.gain;
+    source.connect(gain); gain.connect(ac.destination);
+    source.start(start, from);
+    state.scheduled.push(source);
+    $("position").title = "MIDI preview: " + preview.lufs.toFixed(1) + " LUFS";
   } catch (error) {
     if (version === state.playbackVersion) {
       stopPlayback();
@@ -128,13 +119,14 @@ async function playRoll(from) {
   Object.assign(state,{playing:true,startCtx:start,startPos:from});
   $("roll-play").textContent = "Pause";
   function tick() {
-    const pos = currentPosition();
-    if (pos >= state.durSec) {
+    const elapsed = currentPosition();
+    if (elapsed >= playbackEnd) {
       stopPlayback();
       $("seek").value = 0; drawRoll(0);
       $("position").textContent = "0:00 / " + formatTime(state.durSec);
       return;
     }
+    const pos = Math.min(elapsed, state.durSec);
     $("seek").value = pos/state.durSec;
     $("position").textContent = formatTime(pos) + " / " + formatTime(state.durSec) + " · " + $("piano-panel").dataset.voice + (state.noteMeta.humanised ? " · Humanised" : " · Mechanical");
     drawRoll(pos);

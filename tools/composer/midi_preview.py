@@ -8,7 +8,7 @@ from mido import MidiFile
 
 from composer_inputs import ROOT, read_yaml, preview_instruments
 from composer_jobs import dashboard
-from common.constants import KEYSWITCH_VELOCITY
+from common.constants import KEYSWITCH_VELOCITY, RENDER_TARGET_LUFS
 from theory.metre import bar_length
 from theory.tempo_seconds import seconds_of
 
@@ -52,6 +52,6 @@ def roll_data(folder: Path) -> dict | None:
     humanised = human_midi.is_file()
     midi = human_midi if humanised else path.with_suffix(".mid")
     return {"humanised": humanised, "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
-            "metre": metre, "seconds": float(elapsed), "errors": errors,
+            "metre": metre, "seconds": float(elapsed), "errors": errors, "render_lufs": RENDER_TARGET_LUFS,
             "midi_notes": playback_notes(midi, humanised=humanised),
             "instruments": preview_instruments(consort=brief["consort"], voice_count=brief["voice_count"], layout=brief.get("consort_layout"))}
