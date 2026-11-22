@@ -1,0 +1,392 @@
+version: 1
+genre: prelude
+limits: {max_nodes: 96, max_steps: 2048, max_domain: 256, max_states: 12000, max_denominator: 65536}
+resources:
+  figure: {kind: motif_rules, file: prelude/figure.yaml, sha256: f902e45c049e58aa94214c5acdc8e141b8ce75efefb8ffbda4e553f0d9047c57}
+  tonal: {kind: harmonic_rules, file: prelude/tonal.yaml, sha256: 5f44cf4334947a5d5766c1fc00d38e0f6adf9cd3c2a280515b553e8c0dc4a0b1}
+  voices: {kind: role_rules, file: prelude/voices.yaml, sha256: 971beefffe2113d47cbead4fdd49f0acf8bd3a45ebf69e2fde897d329469d16e}
+  chord_paths: {kind: harmonic_rules, file: prelude/chord_paths.yaml, sha256: 636b96908a00ebdbf72914346823cd466aafd21d85a3cdab13d0c1871dcb398f}
+  close: {kind: cadence_rules, file: prelude/close.yaml, sha256: e315fb4df0ec062cda874561c3926093140f77e5f5dd33b756bd2e6aedcc6716}
+  tonal_minor: {kind: harmonic_rules, file: prelude/tonal_minor.yaml, sha256: 6ba374cd4a3581b94c79935f1c7103b5fcd95c49f4c19c058d069a3ca84a5a1c}
+  chord_minor: {kind: harmonic_rules, file: prelude/chord_minor.yaml, sha256: 125c305ea832bdb10e0506771433e98bad51cdcd759773a2a49681689ce09f43}
+  close_minor: {kind: cadence_rules, file: prelude/cadences.yaml, sha256: b5581be7c9ced7a85d5b05dbe85d24869cfb9e11dc8d1743de33d32049e8f367}
+  chord_opening_roles: {kind: role_rules, file: prelude/chord_opening_roles.yaml, sha256: 957302bc0dc9cd36a97add5af5e2b43114732e3af9c6625c7c2e2e59acdba341}
+  chord_body_roles: {kind: role_rules, file: prelude/chord_body_roles.yaml, sha256: 449cd0a6c2f908f729400ab928319ee4d24fd99b2807ba0fe7186adb39660dfe}
+  chord_close_major: {kind: cadence_rules, file: prelude/chord_close_major.yaml, sha256: 11c0f6dc84a8adc744e5310ac56b5876ff882e6acde53a402f4e75e1ff8d2ee7}
+  chord_close_minor: {kind: cadence_rules, file: prelude/chord_close_minor.yaml, sha256: 56a08d0894a0f6a44c71f8b0b6741762a48c1714df24edeea4f5f3ac99ef081f}
+variants:
+  figuration:
+    automatic: true
+    weight: 1
+    formations:
+      keyboard_2: {lead: 0, bass: 1}
+    metres:
+      - {value: [4, 4], weight: 1}
+    tempi:
+      - {value: 72, weight: 2}
+      - {value: 84, weight: 1}
+    vars:
+      body_bars:
+        type: bar_count
+        values: [{value: 4, weight: 2}, {value: 7, weight: 1}]
+    sections:
+      - id: argument
+        phases:
+          - id: opening
+            role: exordium
+            schedule:
+              id: opening_texture
+              par:
+                span: {bars: 1}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: opening_harmony
+                      choose:
+                        ports: {harmony: Harmony}
+                        options:
+                          - id: opening_harmony_major
+                            weight: 1
+                            node:
+                              id: opening_harmony_major_walk
+                              device:
+                                op: walk
+                                span: {bars: 1}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal}
+                                  from: {steps: 0, mode: major}
+                                  via: []
+                                  to: home
+                                  entry: I
+                                  exit: I
+                            export:
+                              harmony: {ref: {node: opening_harmony_major_walk, port: harmony, index: []}}
+                          - id: opening_harmony_minor
+                            weight: 1
+                            node:
+                              id: opening_harmony_minor_walk
+                              device:
+                                op: walk
+                                span: {bars: 1}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal_minor}
+                                  from: {steps: 0, mode: minor}
+                                  via: []
+                                  to: home
+                                  entry: i
+                                  exit: i
+                            export:
+                              harmony: {ref: {node: opening_harmony_minor_walk, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: opening_figure
+                      device:
+                        op: make_figure
+                        span: {bars: 1}
+                        voices: [lead]
+                        args:
+                          rules: {resource: figure}
+                          style: harmonic
+                          role: lead
+                          register: [60, 76]
+                          harmony: {ref: {node: opening_harmony, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: opening_bass
+                      device:
+                        op: hold
+                        span: {bars: 1}
+                        voices: [bass]
+                        args:
+                          role: bass
+                          anchor: {kind: diatonic, degree: 1, register: [43, 59]}
+                          harmony: {ref: {node: opening_harmony, port: harmony, index: []}}
+          - id: journey
+            role: body
+            schedule:
+              id: body_texture
+              par:
+                span: {bars: {var: body_bars}}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: body_harmony
+                      choose:
+                        ports: {harmony: Harmony}
+                        options:
+                          - id: body_harmony_major
+                            weight: 1
+                            node:
+                              id: body_harmony_major_walk
+                              device:
+                                op: walk
+                                span: {bars: {var: body_bars}}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal}
+                                  from: {steps: 0, mode: major}
+                                  via: []
+                                  to: home
+                                  entry: I
+                                  exit: I
+                            export:
+                              harmony: {ref: {node: body_harmony_major_walk, port: harmony, index: []}}
+                          - id: body_harmony_minor
+                            weight: 1
+                            node:
+                              id: body_harmony_minor_walk
+                              device:
+                                op: walk
+                                span: {bars: {var: body_bars}}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal_minor}
+                                  from: {steps: 0, mode: minor}
+                                  via: []
+                                  to: home
+                                  entry: i
+                                  exit: i
+                            export:
+                              harmony: {ref: {node: body_harmony_minor_walk, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: body_figure
+                      device:
+                        op: carry_figure
+                        span: {bars: {var: body_bars}}
+                        voices: [lead]
+                        args:
+                          role: lead
+                          anchor: {kind: chord, degree: 1, register: [60, 76]}
+                          source: {ref: {node: opening_figure, port: material, index: []}}
+                          projection: [{project_on_harmony: chord_tones}]
+                          harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: body_bass
+                      device:
+                        op: chordal
+                        span: {bars: {var: body_bars}}
+                        voices: [bass]
+                        args:
+                          roles: [bass]
+                          rule: {resource: voices}
+                          harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+          - id: closing
+            role: conclusion
+            schedule:
+              id: close_piece
+              choose:
+                ports: {close: CadencePlan}
+                options:
+                  - id: close_major
+                    weight: 1
+                    node:
+                      id: close_major_cadence
+                      device:
+                        op: cadence
+                        span: {bars: 2}
+                        voices: [lead, bass]
+                        args:
+                          rules: {resource: close}
+                          target: {steps: 0, mode: major}
+                          roles: [lead, bass]
+                          tail_harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+                    export:
+                      close: {ref: {node: close_major_cadence, port: close, index: []}}
+                  - id: close_minor
+                    weight: 1
+                    node:
+                      id: close_minor_cadence
+                      device:
+                        op: cadence
+                        span: {bars: 2}
+                        voices: [lead, bass]
+                        args:
+                          rules: {resource: close_minor}
+                          target: {steps: 0, mode: minor}
+                          roles: [lead, bass]
+                          tail_harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+                    export:
+                      close: {ref: {node: close_minor_cadence, port: close, index: []}}
+    constraints:
+      - before: [{node: opening_figure, index: []}, {node: body_figure, index: []}]
+      - before: [{node: body_figure, index: []}, {node: close_piece, index: []}]
+  chordal:
+    automatic: true
+    weight: 1
+    formations:
+      keyboard_2: {lead: 0, bass: 1}
+    metres:
+      - {value: [4, 4], weight: 1}
+    tempi:
+      - {value: 105, weight: 1}
+    vars:
+      body_bars:
+        type: bar_count
+        values: [{value: 4, weight: 2}, {value: 7, weight: 1}]
+    sections:
+      - id: argument
+        phases:
+          - id: opening
+            role: exordium
+            schedule:
+              id: opening_texture
+              par:
+                span: {bars: 1}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: opening_harmony
+                      choose:
+                        ports: {harmony: Harmony}
+                        options:
+                          - id: opening_harmony_major
+                            weight: 1
+                            node:
+                              id: opening_harmony_major_walk
+                              device:
+                                op: walk
+                                span: {bars: 1}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal}
+                                  from: {steps: 0, mode: major}
+                                  via: []
+                                  to: home
+                                  entry: I
+                                  exit: I
+                            export:
+                              harmony: {ref: {node: opening_harmony_major_walk, port: harmony, index: []}}
+                          - id: opening_harmony_minor
+                            weight: 1
+                            node:
+                              id: opening_harmony_minor_walk
+                              device:
+                                op: walk
+                                span: {bars: 1}
+                                voices: []
+                                args:
+                                  rules: {resource: tonal_minor}
+                                  from: {steps: 0, mode: minor}
+                                  via: []
+                                  to: home
+                                  entry: i
+                                  exit: i
+                            export:
+                              harmony: {ref: {node: opening_harmony_minor_walk, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: opening_chords
+                      device:
+                        op: chordal
+                        span: {bars: 1}
+                        voices: [lead, bass]
+                        args:
+                          roles: [lead, bass]
+                          rule: {resource: chord_opening_roles}
+                          harmony: {ref: {node: opening_harmony, port: harmony, index: []}}
+          - id: journey
+            role: body
+            schedule:
+              id: body_texture
+              par:
+                span: {bars: {var: body_bars}}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: body_harmony
+                      choose:
+                        ports: {harmony: Harmony}
+                        options:
+                          - id: body_harmony_major
+                            weight: 1
+                            node:
+                              id: body_harmony_major_walk
+                              device:
+                                op: walk
+                                span: {bars: {var: body_bars}}
+                                voices: []
+                                args:
+                                  rules: {resource: chord_paths}
+                                  from: {steps: 0, mode: major}
+                                  via: []
+                                  to: home
+                                  entry: I
+                                  exit: I
+                            export:
+                              harmony: {ref: {node: body_harmony_major_walk, port: harmony, index: []}}
+                          - id: body_harmony_minor
+                            weight: 1
+                            node:
+                              id: body_harmony_minor_walk
+                              device:
+                                op: walk
+                                span: {bars: {var: body_bars}}
+                                voices: []
+                                args:
+                                  rules: {resource: chord_minor}
+                                  from: {steps: 0, mode: minor}
+                                  via: []
+                                  to: home
+                                  entry: i
+                                  exit: i
+                            export:
+                              harmony: {ref: {node: body_harmony_minor_walk, port: harmony, index: []}}
+                  - at: 0
+                    node:
+                      id: body_chords
+                      device:
+                        op: chordal
+                        span: {bars: {var: body_bars}}
+                        voices: [lead, bass]
+                        args:
+                          roles: [lead, bass]
+                          rule: {resource: chord_body_roles}
+                          harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+          - id: resolution
+            role: conclusion
+            schedule:
+              id: close_piece
+              choose:
+                ports: {close: CadencePlan}
+                options:
+                  - id: close_major
+                    weight: 1
+                    node:
+                      id: close_major_cadence
+                      device:
+                        op: cadence
+                        span: {bars: 1}
+                        voices: [lead, bass]
+                        args:
+                          rules: {resource: chord_close_major}
+                          target: {steps: 0, mode: major}
+                          roles: [lead, bass]
+                          tail_harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+                    export:
+                      close: {ref: {node: close_major_cadence, port: close, index: []}}
+                  - id: close_minor
+                    weight: 1
+                    node:
+                      id: close_minor_cadence
+                      device:
+                        op: cadence
+                        span: {bars: 1}
+                        voices: [lead, bass]
+                        args:
+                          rules: {resource: chord_close_minor}
+                          target: {steps: 0, mode: minor}
+                          roles: [lead, bass]
+                          tail_harmony: {ref: {node: body_harmony, port: harmony, index: []}}
+                    export:
+                      close: {ref: {node: close_minor_cadence, port: close, index: []}}
+    constraints:
+      - before: [{node: opening_chords, index: []}, {node: body_chords, index: []}]
+      - before: [{node: body_chords, index: []}, {node: close_piece, index: []}]

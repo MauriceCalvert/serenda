@@ -1,0 +1,13 @@
+# Minor chordal body with a faster harmonic rhythm.
+version: 1
+kind: harmonic_rules
+entrances: [i]
+exits: [i]
+transitions:
+  i: [{value: iio, weight: 1}, {value: iv, weight: 2}]
+  iv: [{value: iio, weight: 1}]
+  iio: [{value: V, weight: 1}]
+  V: [{value: i, weight: 1}]
+slot_lengths: [{value: "1/2", weight: 1}]
+key_edges: []
+pivots: []

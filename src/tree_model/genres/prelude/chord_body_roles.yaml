@@ -1,0 +1,23 @@
+# Shared strikes articulate harmony. The offset attack moves within its chord.
+version: 1
+kind: role_rules
+registers:
+  lead: [60, 76]
+  bass: [43, 59]
+relations:
+  bass_members: [1, 2]
+  strikes:
+    - weight: 3
+      value:
+        - {at: 0, voices: [lead, bass]}
+        - {at: "1/4", voices: [lead], move: true}
+    - weight: 2
+      value:
+        - {at: 0, voices: [lead, bass]}
+        - {at: "3/8", voices: [lead], move: true}
+    - weight: 2
+      value:
+        - {at: 0, voices: [lead, bass]}
+        - {at: "1/4", voices: [bass], move: true}
+anchor_kinds: [harmonic_slot_start]
+weights: {leap_semitones: 1}
