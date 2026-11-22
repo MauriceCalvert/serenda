@@ -1,5 +1,9 @@
 # Analysis Harness & Grammar-Stack Schema — generalising the full-piece pipeline
 
+For the current launcher, see the [workflow runner](../../src/analysis/workflows/_readme.md).
+It runs the original opening and form scripts from a validated slice and saves individual
+profiles alongside the bounded workflow result.
+
 *Design spec, opened 2026-07-10 (branch `s/analysis-harness`). Generalises the
 full-piece analysis apparatus proven twice — the Bach concerto → ritornello grammar
 ([bwv1054_genre.md](bwv1054_genre.md), [bwv1054_grammar.md](bwv1054_grammar.md)) and

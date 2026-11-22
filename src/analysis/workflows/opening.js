@@ -29,7 +29,7 @@ const ROOT = A.repo_root
 const SLICE = A.slice || A.workset
 if (!ROOT || !SLICE) throw new Error('opening.js: args is {repo_root, slice} -- the ADDRESS of a mined slice, not its payload. Check the folder first with `python tools/analysis/workflow_args_cli.py --slice-dir data/mined/<slice>`, which prints exactly this value.')
 const LABEL = A.label || SLICE
-const DIR = `${ROOT}/data/mined/${SLICE}`
+const DIR = A.slice_dir || `${ROOT}/data/mined/${SLICE}`
 const ARGS_JSON = `${DIR}/args.json`
 const openingPath = (n) => `${DIR}/payload/opening/${n}.note`
 const featsPath = (n) => `${DIR}/payload/feats/${n}.json`
@@ -237,16 +237,16 @@ const vocab = (await parallel(Object.keys(lensSpec).map((L) => () =>
 
 // ---- Phase 4: reuse survey (minimal code delta over existing machinery) ----
 phase('Reuse')
-const SRC = `${ROOT}/src`
-const DATA = `${ROOT}/data`
+const reuseEvidence = [
+  'src/composition_model/__init__.py', 'src/composition_model/_readme.md',
+  'src/composition_model/base.py', 'src/realizer/_readme.md',
+  'data/taxonomy/legality.yaml', 'data/genres/_readme.md',
+]
 const reuse = await agent(
-  `You map this analysis onto EXISTING Serenda composition machinery to find the MINIMAL new code. Read these source files, then answer.\n\n` +
-  `Composition models: ${SRC}/composition_model/base.py + imitative.py, figuration.py, periodic.py, sectional.py, variation.py, ritornello.py\n` +
-  `Legality: ${DATA}/taxonomy/legality.yaml ; figuration families: list ${SRC}/figuration/\n` +
-  `Example genres: ${DATA}/genres/fantasia.yaml, minuet.yaml, invention.yaml, capriccio.yaml\n\n` +
+  `Map the analysis onto the existing Serenda composition machinery. Read the current Form registry, model contract, realizer and genre documentation:\n${reuseEvidence.map(path => `${ROOT}/${path}`).join('\n')}\n\n` +
   `The 3 archetype picks: ${JSON.stringify(taxonomy.three_picks)}\n\n` +
-  `For EACH pick map: archetype -> composition_model (imitative/figuration/periodic/variation/sectional/ritornello) -> idiom(s) -> machinery reused VERBATIM -> the minimal NEW code (prefer a genre YAML + a legality entry only; at most ONE small idiom render family; avoid new model code) -> a SLOC estimate -> risks. State where an existing idiom already produces the texture and where it FALLS SHORT. The three picks should use THREE DIFFERENT composition_models if the data allows. Give shared_notes on cross-cutting concerns (metre, instrument profile, plagiarism gate).`,
-  { label: 'reuse', phase: 'Reuse', schema: REUSE_SCHEMA },
+  `For EACH pick give the current composition_model name from the Form registry, idioms, the machinery reused as written, the smallest new code or data, a SLOC estimate, and risks. Prefer an existing Form and idiom. Give shared notes on metre, instrument profile, and plagiarism checks. Name a gap if a pick has no suitable route in the registry.`,
+  { label: 'reuse', phase: 'Reuse', schema: REUSE_SCHEMA, ...(A.slice_dir ? { files: reuseEvidence } : {}) },
 )
 
 // ---- Phase 5: adversarial verification of the 3 picks ----

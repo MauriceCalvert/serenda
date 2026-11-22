@@ -3,8 +3,8 @@ matching form.js's schemas; round-tripped losslessly against form_result.json. T
 form run carries no `reuse` block and its vocab class field is `note` (opening's is
 `plagiarism_note`) -- the two families share names but not fields.
 
-The per-movement PROFILES are not here: they never crossed back and now do not (#0277).
-`Coverage` states how many movements were read instead."""
+The bounded workflow return excludes per-movement profiles (#0277). `Coverage` states
+how many movements were read; the local host persists profiles in separate files."""
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -2,8 +2,8 @@
 matching opening.js's schemas; round-tripped losslessly against workflow_result.json.
 Distinct from the form family (schema_form.py) though the section names coincide.
 
-The per-movement PROFILES are not here: they never crossed back and now do not (#0277).
-`Coverage` states how many movements were read instead."""
+The bounded workflow return excludes per-movement profiles (#0277). `Coverage` states
+how many movements were read; the local host persists profiles in separate files."""
 from __future__ import annotations
 
 from dataclasses import dataclass

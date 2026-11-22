@@ -1,0 +1,3 @@
+## 2026-11-22 (12:58) — Restore the historical analysis workflows in Codex
+
+Restored the original opening and form workflows through the signed-in Codex CLI at low reasoning effort. Kept the existing Python pipeline and slice-level result contracts. The runner validates prepared payloads, supplies each phase with its local evidence, and writes independent per-movement profiles with input fingerprints. Repointed the opening reuse survey from retired modules to the live Form registry and shared realizer. Replayed all twelve mining phases on the 15 inventions and profiled BWV 780, 783 and 784. The workflow tests also check that empty form profiles fail and changed inputs invalidate resume.

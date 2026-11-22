@@ -210,6 +210,10 @@ deterministically, and across the two slices that ever carried dossiers the enti
 consumption of that prose was five hand-authored citations in genre YAML and source comments
 (operator ruling 2026-08-05: *"the prose serves no useful purpose"*).
 
+### Local Codex runner
+
+The same scripts can run from PowerShell with `node tools\analysis\run_workflow.mjs --kind form --slice-dir data\mined\<slice> --workers 2 --resume`. Use `--kind opening` for the opening half. The runner uses the signed-in Codex CLI at low reasoning effort, validates the payload, and saves per-movement profiles under `profiles/<kind>/`. The slice-level return stays bounded. See [workflow runner](../../../src/analysis/workflows/_readme.md) for a pilot command and the scope of the model inputs.
+
 ## 4. Persist the outputs
 
 Save the workflow's structured `result.json` beside the run, then render it:

@@ -23,7 +23,7 @@ const ROOT = A.repo_root
 const SLICE = A.slice || A.workset
 if (!ROOT || !SLICE) throw new Error('form.js: args is {repo_root, slice} -- the ADDRESS of a mined slice, not its payload. Check the folder first with `python tools/analysis/workflow_args_cli.py --slice-dir data/mined/<slice>`, which prints exactly this value.')
 const LABEL = A.label || SLICE
-const DIR = `${ROOT}/data/mined/${SLICE}`
+const DIR = A.slice_dir || `${ROOT}/data/mined/${SLICE}`
 const ARGS_JSON = `${DIR}/args.json`
 const digestPath = (n) => `${DIR}/payload/form/${n}.txt`
 const tier2Path = (n) => `${DIR}/payload/tier2/${n}.txt`
@@ -58,7 +58,7 @@ const PROFILE_SCHEMA = {
   properties: {
     num: { type: 'integer' },
     form_scheme: { type: 'string', description: 'binary / rounded-binary / da-capo-ternary / ritornello / through-composed / fast-slow(-fast) / fugato+dance / sectional-toccata / variation' },
-    sections: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['bars', 'character'], properties: { bars: { type: 'string' }, character: { type: 'string' } } } },
+    sections: { type: 'array', minItems: 1, items: { type: 'object', additionalProperties: false, required: ['bars', 'character'], properties: { bars: { type: 'string' }, character: { type: 'string' } } } },
     development: { type: 'string' },
     cadence_tonal_architecture: { type: 'string' },
     thematic_returns: { type: 'string' },
@@ -75,7 +75,7 @@ const TAXONOMY_SCHEMA = {
   type: 'object', additionalProperties: false,
   required: ['form_types', 'dominant_pattern', 'section_count_stats', 'rationale'],
   properties: {
-    form_types: { type: 'array', items: FORMTYPE },
+    form_types: { type: 'array', minItems: 1, items: FORMTYPE },
     dominant_pattern: { type: 'string' },
     section_count_stats: { type: 'string' },
     rationale: { type: 'string' },

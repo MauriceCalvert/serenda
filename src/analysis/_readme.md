@@ -42,7 +42,7 @@ code has moved past. The fix is always the same one command: `build_canonical.cm
   line and addressed by CATALOGUE (`io/selection.py`); the six committed `worksets/*.yaml`
   descriptors are gone, because they pinned raw piece ids and ids do not survive a corpus
   rebuild.
-- `workflows/` — the form and opening workflow definitions.
+- `workflows/` — the form and opening workflow definitions. The [local runner](workflows/_readme.md) uses the original scripts, saving individual profiles and the bounded slice result.
 - `contract/` — the frozen result schemas plus the prose-dossier renderer.
 
 ## What it reads from the corpus
