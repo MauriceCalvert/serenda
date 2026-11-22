@@ -133,7 +133,10 @@ function activate(tab) {
   if ($("render-download")) $("render-download").hidden = tab !== "messages";
   if (tab === "piano") drawRoll(currentPosition());
 }
-function message(text) { $("messages-panel").textContent = text; activate("messages"); }
+function message(text, show = true) {
+  $("messages-panel").textContent = text;
+  if (show) activate("messages");
+}
 async function api(path,data) {
   const reply = await fetch(path,data === undefined ? {} : {
     method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)
@@ -253,15 +256,26 @@ picker.onchange = async () => {
   finally { busy = false; update(); }
 };
 async function results(files) {
-  for (const id of ["brief","note","trace"]) {
-    $(id+"-panel").textContent = files.includes(id)
-      ? await (await fetch("/"+run+"/"+id)).text() : "No "+id+" file for this run.";
-  }
+  await Promise.all(["brief","note","trace"].map(async id => {
+    const panel = $(id+"-panel");
+    if (!files.includes(id)) {
+      panel.textContent = "No "+id+" file for this run.";
+      return;
+    }
+    try {
+      const response = await fetch("/"+run+"/"+id);
+      if (!response.ok) throw new Error(response.status);
+      panel.textContent = await response.text();
+    } catch {
+      panel.textContent = "Could not load the "+id+" file for this run.";
+    }
+  }));
   $("score-panel").textContent = "No PDF for this run.";
   if (files.includes("flac")) {
     const audio = document.createElement("a");
     audio.href = "/"+run+"/flac"; audio.download = "";
     audio.textContent = "Download rendered audio";
+    audio.hidden = $("messages-panel").hidden;
     $("messages-panel").insertAdjacentElement("afterend",audio);
     audio.id = "render-download";
   }
@@ -277,7 +291,7 @@ async function job(kind) {
   catch (error) { message(error.message); return; }
   busy = true;
   if (kind === "compose") {
-    ready = false; stopPlayback(); $("render-download")?.remove();
+    ready = false; run = undefined; setRoll(); $("render-download")?.remove();
     for (const id of ["score","brief","note","trace"]) $(id+"-panel").textContent = "";
   }
   update(); message(kind === "compose" ? "Starting compose…" : "Starting publish…");
@@ -286,7 +300,7 @@ async function job(kind) {
     let previous;
     for (;;) {
       const progress = await api("/"+run+"/"+kind);
-      if (progress.log !== previous && progress.log) { message(progress.log); previous = progress.log; }
+      if (progress.log !== previous && progress.log) { message(progress.log, false); previous = progress.log; }
       if (progress.status !== null) {
         if (kind === "compose") {
           await results(progress.files);
@@ -295,10 +309,10 @@ async function job(kind) {
             ready = written.errors === 0;
             if (ready) setRoll(written);
             message(progress.log+(ready ? "" : "\nPlayback and publishing are unavailable because the checker reported errors.\n")+"\nWritten duration: "+formatTime(written.seconds)
-              +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""));
+              +(payload.duration_seconds ? " (target "+formatTime(payload.duration_seconds)+")" : ""), false);
           }
         }
-        if (progress.status !== 0) message((progress.log || "")+"\nProcess exited with status "+progress.status+".");
+        if (progress.status !== 0) message((progress.log || "")+"\nProcess exited with status "+progress.status+".", false);
         break;
       }
       await new Promise(resolve => setTimeout(resolve,350));

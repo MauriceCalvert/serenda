@@ -94,11 +94,14 @@ function audioChain(ac) {
 
 function setRoll(result) {
   stopPlayback();
-  state.notes = result.notes;
-  state.midiNotes = result.midi_notes;
-  state.noteMeta = result;
-  state.durSec = Math.max(result.seconds, ...result.midi_notes.map(n => n.start + n.length));
-  $("position").textContent = "0:00 / " + formatTime(state.durSec);
+  state.notes = result?.notes ?? [];
+  state.midiNotes = result?.midi_notes ?? [];
+  state.noteMeta = result ?? {};
+  state.durSec = state.midiNotes.reduce((end, note) => Math.max(end, note.start + note.length), result?.seconds ?? 0);
+  $("seek").value = 0;
+  delete $("piano-panel").dataset.voice;
+  $("position").textContent = result ? "0:00 / " + formatTime(state.durSec) : "";
+  if (!$("piano-panel").hidden) drawRoll(0);
 }
 function currentPosition() {
   if (state.playing) return Math.max(0, state.startPos + state.audio.currentTime - state.startCtx);
