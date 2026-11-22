@@ -1,0 +1,13 @@
+version: 1
+kind: harmonic_rules
+entrances: [I]
+exits: [IV]
+transitions:
+  I: [{value: vi, weight: 2}, {value: IV, weight: 1}]
+  vi: [{value: ii, weight: 1}]
+  ii: [{value: V, weight: 1}]
+  V: [{value: I, weight: 1}]
+  IV: [{value: I, weight: 1}]
+slot_lengths: [{value: "1", weight: 1}]
+key_edges: []
+pivots: []

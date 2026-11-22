@@ -84,3 +84,19 @@ produced 51 attacks, zero errors, three warnings, and bass inversions at
 6 of 14 entries. The operator judged the revision much better and asked to continue.
 
 The operator accepted both fuller chordal auditions and placed their musical level around that of the existing composer six months earlier.
+
+
+## Arch prelude audition
+
+The separately selectable `prelude_arch` grammar authors a major-key
+tonal arch. Seed 1004 in C runs 24 bars at 92 BPM (about 63 seconds).
+C dominant is reinterpreted as G tonic in bar 8. The G-major area has
+its own predominant, dominant seventh and arrival. Bar 14 turns the
+same G harmony back into C dominant, with a deceptive move before the
+reprise. Bar 17 returns the opening cell inverted and at twice the
+duration. Bar 22 supplies the declared subdominant preparation for a
+ii-V-I close. The first draft repeated a literal cell across bars
+11-14. The turn home now has a separate strike rule. The delivered
+render has 152 attacks, zero checker errors and seven warnings.
+
+The operator approved the directed 24-bar revision. It uses rule-driven step and leap projections in the upper line and directed trajectory profiles in the bass and central sections. The approved seed 1004 has 200 attacks, zero checker errors and eight warnings.

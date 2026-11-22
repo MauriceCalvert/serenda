@@ -3,6 +3,7 @@ from typing import Iterator, Mapping
 from itertools import product
 
 from .tree_values import require
+from .tree_trajectory import trajectory
 from .tree_chordal_attacks import articulated
 from .tree_tonality import chordal, covering
 from .tree_demands import BoundDevice, Demand
@@ -16,7 +17,7 @@ class Kernels(LineKernel):
         self.budget.spend(frame.address)
         registry = {"walk": self.harmony, "cadence": self.close, "chordal": self.chords,
                     "state": self.line, "make_figure": self.line, "carry_figure": self.line,
-                    "hold": self.line}
+                    "hold": self.line, "trajectory": self.trajectory}
         operator = registry.get(frame.op)
         if operator is None:
             yield BoundDevice(args)
@@ -68,3 +69,7 @@ class Kernels(LineKernel):
                     rows.append(Demand(slot.start, length, part, frame.address, domain))
             yield BoundDevice({"close": {"kind": rules["kind_name"], "arrival": slots[-1].start,
                                          "release": slots[-1].start + tail}}, tuple(rows), slots)
+
+
+    def trajectory(self, frame: Frame, args: Mapping) -> Iterator[BoundDevice]:
+        yield from trajectory(self, frame, args)

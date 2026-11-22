@@ -40,7 +40,9 @@ def make_motifs(rules: Mapping, span: F, seed: int, address: str, budget: Budget
         path = (*cells, Cell(at, duration, degree))
         if len(path) == len(rhythm):
             budget.spend(address, state=True)
-            yield Motif(path, steps=tuple(value for value, _ in steps), accents=accents)
+            band = rules.get("net_degrees")
+            if band is None or band[0] <= degree <= band[1]:
+                yield Motif(path, steps=tuple(value for value, _ in steps), accents=accents)
             return
         for step in ranked(seed, address, f"step/{len(path)}", steps):
             yield from contour(rhythm, at + duration, degree + step, path)
@@ -85,6 +87,8 @@ def statement(motif: Motif, start: F, harmony: tuple[Slot, ...], band: tuple[int
                 candidates = (anchor_pitch,)
             elif projection == "chord_tones":
                 candidates = chordal(active[0], band, root=False)
+            elif projection == "directed":
+                candidates = tuple(pitch for _, pitch in scale_pitches(active[0].key, band))
             else:
                 candidates = (nominal,) if band[0] <= nominal <= band[1] else ()
             if projection == "chord_tones" or cell.onset in motif.accents:

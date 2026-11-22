@@ -14,6 +14,7 @@ RESOURCE_FIELDS = {
     "harmonic_rules": "entrances exits transitions slot_lengths key_edges pivots",
     "role_rules": "registers relations anchor_kinds weights",
     "cadence_rules": "kind_name lead_in arrival tail",
+    "trajectory_rules": "register profiles",
 }
 
 
@@ -111,7 +112,10 @@ def read_resources(data: dict, root: Path) -> tuple[dict, dict]:
                 and not any(c in spec["file"] for c in "\\:"), name, "invalid resource path")
         resource, raw_hash, _ = read(target)
         require(raw_hash == spec["sha256"], name, f"resource digest mismatch ({raw_hash})")
-        mapping(resource, f"version kind {RESOURCE_FIELDS[kind]}", str(target))
+        extensions = {"cadence_rules": "preparation", "motif_rules": "net_degrees"}
+        field = extensions.get(kind, "")
+        optional = f" {field}" if field in resource else ""
+        mapping(resource, f"version kind {RESOURCE_FIELDS[kind]}{optional}", str(target))
         require(resource["version"] == 1 and resource["kind"] == kind, name, "wrong resource schema")
         validate_resource(resource, name, data["limits"]["max_domain"])
         resources[name], digests[name] = resource, raw_hash

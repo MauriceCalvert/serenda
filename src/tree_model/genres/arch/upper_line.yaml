@@ -1,0 +1,15 @@
+version: 1
+kind: trajectory_rules
+register: [64, 79]
+profiles:
+  measured:
+    - {duration: "3/8", field: chord, motion: move}
+    - {duration: "1/8", field: scale, motion: step_up}
+    - {duration: "1/4", field: chord, motion: step}
+    - {duration: "1/4", field: chord, motion: move}
+  returning:
+    - {duration: "1/8", field: chord, motion: move}
+    - {duration: "1/8", field: scale, motion: step_down}
+    - {duration: "1/4", field: chord, motion: step}
+    - {duration: "3/8", field: chord, motion: move}
+    - {duration: "1/8", field: chord, motion: move}

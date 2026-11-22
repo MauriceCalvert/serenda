@@ -2,15 +2,22 @@
 from .loader import mapping, positive, weighted
 from .tree_rule_validation import cadence_rules, chord_goal, key_area, role_rules
 from .tree_values import exact, require
+from .tree_trajectory import validate_trajectory
 
 def validate_resource(resource: dict, where: str, limit: int) -> None:
-    validators = {"motif_rules": motif, "harmonic_rules": harmonic, "cadence_rules": cadence, "role_rules": role_rules}
+    validators = {"motif_rules": motif, "harmonic_rules": harmonic, "cadence_rules": cadence, "role_rules": role_rules,
+                  "trajectory_rules": validate_trajectory}
     validate = validators.get(resource["kind"])
     if validate is not None:
         validate(resource, where, limit)
 
 
 def motif(resource: dict, where: str, limit: int) -> None:
+    if "net_degrees" in resource:
+        band = resource["net_degrees"]
+        require(isinstance(band, (list, tuple)) and len(band) == 2
+                and all(type(step) is int for step in band) and band[0] <= band[1],
+                where, "net_degrees needs ordered integer endpoints")
     mapping(resource["accents"], "required_phase require_chord_tone", where)
     phases = {exact(value) for value in resource["accents"]["required_phase"]}
     lengths = {exact(value) for value, _ in weighted(resource["lengths"], where, limit)}

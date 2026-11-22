@@ -56,7 +56,7 @@ def transform(motif: Motif, steps: tuple, address: str, *, carry: bool = False) 
         require(isinstance(step, Mapping) and len(step) == 1, address, "invalid transform")
         op, arg = next(iter(step.items()))
         if op == "project_on_harmony":
-            require(carry and index == len(steps) - 1 and arg in ("literal", "chord_tones"), address,
+            require(carry and index == len(steps) - 1 and arg in ("literal", "chord_tones", "directed"), address,
                     "projection is permitted only at the end of carry_figure")
             projection = arg
             continue

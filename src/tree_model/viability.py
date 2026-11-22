@@ -10,6 +10,7 @@ from .tree_grips import voicings
 from .tree_budget import Budget
 from .tree_values import Attack, require
 from .tree_emission import emitted
+from .tree_trajectory import admits_motion, contour_cost
 
 EMPTY = State()
 
@@ -40,7 +41,7 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
     for chords in product(*(voicings(row) for row in group)):
         pitches = tuple(chord[0] for chord in chords)
         budget.spend(group[0].owner, state=True)
-        if any(row.must_move and pitch == previous.get(row.part, (None, at))[0]
+        if any(not approaches(row, pitch, previous.get(row.part, (None, at))[0])
                for row, pitch in zip(group, pitches, strict=True)):
             continue
         updated = dict(previous)
@@ -63,7 +64,7 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
         state_out = State(tuple((part, pitch, release) for part, (pitch, release) in sorted(updated.items())), pending, members)
         shape = sum(row.pitches.index(pitch) for row, pitch in zip(group, pitches, strict=True)
                     if row.prefer_shape)
-        result.append(Edge(state_out, pitches, (crossing_cost, shape + voicing_cost(group, sounding), cost), tuple(chord[1:] for chord in chords)))
+        result.append(Edge(state_out, pitches, (crossing_cost, shape + contour_cost(group, pitches, previous) + voicing_cost(group, sounding), cost), tuple(chord[1:] for chord in chords)))
     return result
 
 
@@ -107,3 +108,10 @@ def execute(certificate: Certificate, actuators: Mapping) -> tuple[Attack, ...]:
         events.extend(emitted(group, edge.pitches, edge.grips, index, actuators))
         state = edge.state
     return tuple(events)
+
+
+def approaches(row: Demand, pitch: int, previous: int | None) -> bool:
+    if previous is None:
+        return True
+    return (not row.must_move or pitch != previous) and (
+        not row.incoming or admits_motion(row.incoming, pitch - previous))

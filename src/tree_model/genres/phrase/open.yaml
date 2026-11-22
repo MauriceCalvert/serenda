@@ -1,0 +1,8 @@
+version: 1
+kind: harmonic_rules
+entrances: [I]
+exits: [I]
+transitions: {I: [{value: I, weight: 1}]}
+slot_lengths: [{value: 1, weight: 1}]
+key_edges: []
+pivots: []

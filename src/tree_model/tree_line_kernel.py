@@ -3,12 +3,13 @@ from fractions import Fraction as F
 from itertools import product
 from typing import Iterator, Mapping
 
-from .material import make_motifs, anchor_pitches, statement
+from .material import Motif, make_motifs, anchor_pitches, statement
 from .tree_values import require
 from .tree_tonality import Slot, covering
 from .tree_demands import BoundDevice, Demand, DeviceContext
 from .tree_frame import Frame
 from .tree_transforms import transform
+from .tree_trajectory import MOTIONS
 
 
 class LineKernel(DeviceContext):
@@ -59,8 +60,45 @@ class LineKernel(DeviceContext):
                     "too many cells", "solver_limit")
             starts.extend(left + index * motif.span for index in range(count))
         groups = [tuple(statement(motif, start, harmony, band, anchor, projection)) for start in starts]
+        if projection == "directed":
+            groups = [merge_anchors(group) for group in groups]
         for choices in product(*groups):
             self.budget.spend(frame.address, state=True)
-            rows = tuple(Demand(at, length, part, frame.address, pitches, prefer_shape=projection == "chord_tones")
-                         for choice in choices for at, length, pitches in choice)
+            rows = projected_rows(choices, motif, part, frame.address, projection)
             yield BoundDevice({"material": motif, "statement": rows}, rows)
+
+
+def projected_rows(choices: tuple, motif: Motif, part: int, owner: str, projection: str) -> tuple[Demand, ...]:
+    directed = projection == "directed"
+    return tuple(Demand(at, length, part, owner, pitches, prefer_shape=projection != "literal",
+                        must_move=directed, incoming=projected_interval(motif, position) if directed else (),
+                        preferred_motion=contour_motion(motif, position) if directed else ())
+                 for choice in choices for position, (at, length, pitches) in enumerate(choice))
+
+
+def contour_motion(motif: Motif, index: int) -> tuple[int, ...]:
+    if index == 0:
+        return ()
+    delta = motif.cells[index].degree - motif.cells[index - 1].degree
+    if abs(delta) > 1:
+        return (3, 7) if delta > 0 else (-7, -3)
+    motion = "step_up" if delta > 0 else "step_down" if delta < 0 else "step"
+    return MOTIONS[motion]
+
+def projected_interval(motif: Motif, index: int) -> tuple[int, ...]:
+    if index == 0:
+        return ()
+    delta = motif.cells[index].degree - motif.cells[index - 1].degree
+    return MOTIONS["move"] if abs(delta) > 1 else MOTIONS["step"]
+
+
+def merge_anchors(group: tuple) -> tuple:
+    """Direction is enforced by onset relations, so register choices can share one domain."""
+    if not group:
+        return ()
+    merged = []
+    for rows in zip(*group, strict=True):
+        at, length, _ = rows[0]
+        ranked_pitches = tuple(dict.fromkeys(pitch for _, _, candidates in rows for pitch in candidates))
+        merged.append((at, length, ranked_pitches))
+    return (tuple(merged),)

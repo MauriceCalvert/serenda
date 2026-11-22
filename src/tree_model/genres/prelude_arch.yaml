@@ -1,0 +1,332 @@
+# A major-key prelude with an established dominant area and an augmented return.
+version: 1
+genre: prelude_arch
+limits: {max_nodes: 96, max_steps: 4096, max_domain: 128, max_states: 100000, max_denominator: 65536}
+resources:
+  opening: {kind: harmonic_rules, file: arch/opening.yaml, sha256: 806f6d8e44192de215a89a2aca90ec5c50e34e4e022f2f0188c4a4c90aa24688}
+  departure: {kind: harmonic_rules, file: arch/departure.yaml, sha256: d9afad948aee2e0ee10af957bd9719f26f4b430527a5391368dad1a9d20b498e}
+  dominant: {kind: harmonic_rules, file: arch/dominant.yaml, sha256: 7fcce0bbd9e15530837b95cd52b5e3102a7303fa2fc7bffc54566e79c9a543cd}
+  retransition: {kind: harmonic_rules, file: arch/retransition.yaml, sha256: cd32c36ae6b432c7d16d4da56b71ff6a2b0f18c32e61065b96dc4adbe313020a}
+  reprise: {kind: harmonic_rules, file: arch/reprise.yaml, sha256: e08cc43d4a18a050be903ff58bea7313222517c945acf3cb150a197d0d6248ba}
+  cell: {kind: motif_rules, file: arch/cell.yaml, sha256: 1201be80e4e3544644381e506583a8fab9021aecb60a8811acf6abad8b8da30e}
+  texture: {kind: role_rules, file: arch/texture.yaml, sha256: 6c7ef42c6d5ee64d019a9d1361d1df89ae6c8db7d471d0d0f4a1414de1142bad}
+  cadence: {kind: cadence_rules, file: arch/cadence.yaml, sha256: c504df6b3631bf283756b2dbc56dd322db4b4946428cc77a7dad2b9d885e44f5}
+  voices: {kind: role_rules, file: prelude/voices.yaml, sha256: 971beefffe2113d47cbead4fdd49f0acf8bd3a45ebf69e2fde897d329469d16e}
+  turn_home: {kind: role_rules, file: arch/turn_home.yaml, sha256: 21df19295a9615fa4b40848530f0cc35e2cb87409905d10e0b0a4b3f3b246334}
+  bass_line: {kind: trajectory_rules, file: arch/bass_line.yaml, sha256: 5d4016f1397177b8e2f43a0fd33ffdbebcdfe136eaf8cf8aff9adf4999094fa7}
+  upper_line: {kind: trajectory_rules, file: arch/upper_line.yaml, sha256: fb269c0303f679e73aaf7c97ad705ec72d021ea05d665712f1c386470a6f729c}
+variants:
+  arch:
+    automatic: true
+    weight: 1
+    formations: {keyboard_2: {lead: 0, bass: 1}}
+    metres: [{value: [4, 4], weight: 1}]
+    tempi: [{value: 92, weight: 1}]
+    vars: {}
+    sections:
+      - id: tonal_arch
+        phases:
+          - id: presentation
+            role: exordium
+            schedule:
+              id: opening
+              par:
+                span: {"bars":4}
+                voices: ["lead","bass"]
+                branches:
+                  - at: 0
+                    node:
+                      id: opening_harmony
+                      device:
+                        op: walk
+                        span: {"bars":4}
+                        voices: []
+                        args:
+                          rules: {"resource":"opening"}
+                          from: {"steps":0,"mode":"major"}
+                          via: []
+                          to: "home"
+                          entry: "I"
+                          exit: "I"
+                  - at: 0
+                    node:
+                      id: opening_line
+                      seq:
+                        -
+                          id: head
+                          device:
+                            op: make_figure
+                            span: "1/2"
+                            voices: ["lead"]
+                            args:
+                              rules: {"resource":"cell"}
+                              style: "harmonic"
+                              harmony: {"ref":{"node":"opening_harmony","port":"harmony","index":[]}}
+                              role: "lead"
+                              register: [64,76]
+                        -
+                          id: opening_extension
+                          device:
+                            op: carry_figure
+                            span: "7/2"
+                            voices: ["lead"]
+                            args:
+                              source: {"ref":{"node":"head","port":"material","index":[]}}
+                              projection: [{"project_on_harmony":"directed"}]
+                              harmony: {"ref":{"node":"opening_harmony","port":"harmony","index":[]}}
+                              role: "lead"
+                              anchor: {"kind":"chord","degree":3,"register":[61,78]}
+                  - at: 0
+                    node:
+                      id: opening_bass
+                      repeat:
+                        count: 4
+                        node:
+                          id: opening_bass_cell
+                          device:
+                            op: trajectory
+                            span: {bars: 1}
+                            voices: [bass]
+                            args:
+                              rules: {resource: bass_line}
+                              profile: flowing
+                              role: bass
+                              harmony: {ref: {node: opening_harmony, port: harmony, index: []}}
+          - id: journey
+            role: body
+            schedule:
+              id: arch
+              seq:
+                -
+                  id: departure
+                  par:
+                    span: {"bars":4}
+                    voices: ["lead","bass"]
+                    branches:
+                      - at: 0
+                        node:
+                          id: departure_harmony
+                          device:
+                            op: walk
+                            span: {"bars":4}
+                            voices: []
+                            args:
+                              rules: {"resource":"departure"}
+                              from: "home"
+                              via: []
+                              to: {"steps":4,"mode":"major"}
+                              entry: "I"
+                              exit: "I"
+                      - at: 0
+                        node:
+                          id: departure_line
+                          device:
+                            op: carry_figure
+                            span: {"bars":4}
+                            voices: ["lead"]
+                            args:
+                              source: {"ref":{"node":"head","port":"material","index":[]}}
+                              projection: [{"invert_about":0},{"project_on_harmony":"directed"}]
+                              harmony: {"ref":{"node":"departure_harmony","port":"harmony","index":[]}}
+                              role: "lead"
+                              anchor: {"kind":"chord","degree":3,"register":[61,78]}
+                      - at: 0
+                        node:
+                          id: departure_bass
+                          repeat:
+                            count: 4
+                            node:
+                              id: departure_bass_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [bass]
+                                args:
+                                  rules: {resource: bass_line}
+                                  profile: flowing
+                                  role: bass
+                                  harmony: {ref: {node: departure_harmony, port: harmony, index: []}}
+                -
+                  id: dominant
+                  par:
+                    span: {"bars":4}
+                    voices: ["lead","bass"]
+                    branches:
+                      - at: 0
+                        node:
+                          id: dominant_harmony
+                          device:
+                            op: walk
+                            span: {"bars":4}
+                            voices: []
+                            args:
+                              rules: {"resource":"dominant"}
+                              from: {"steps":4,"mode":"major"}
+                              via: []
+                              to: {"steps":4,"mode":"major"}
+                              entry: "I"
+                              exit: "I"
+                      - at: 0
+                        node:
+                          id: dominant_upper
+                          repeat:
+                            count: 4
+                            node:
+                              id: dominant_upper_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [lead]
+                                args:
+                                  rules: {resource: upper_line}
+                                  profile: measured
+                                  role: lead
+                                  harmony: {ref: {node: dominant_harmony, port: harmony, index: []}}
+                      - at: 0
+                        node:
+                          id: dominant_bass
+                          repeat:
+                            count: 4
+                            node:
+                              id: dominant_bass_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [bass]
+                                args:
+                                  rules: {resource: bass_line}
+                                  profile: measured
+                                  role: bass
+                                  harmony: {ref: {node: dominant_harmony, port: harmony, index: []}}
+                -
+                  id: retransition
+                  par:
+                    span: {"bars":4}
+                    voices: ["lead","bass"]
+                    branches:
+                      - at: 0
+                        node:
+                          id: retransition_harmony
+                          device:
+                            op: walk
+                            span: {"bars":4}
+                            voices: []
+                            args:
+                              rules: {"resource":"retransition"}
+                              from: {"steps":4,"mode":"major"}
+                              via: []
+                              to: "home"
+                              entry: "I"
+                              exit: "IV"
+                      - at: 0
+                        node:
+                          id: retransition_upper
+                          repeat:
+                            count: 4
+                            node:
+                              id: retransition_upper_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [lead]
+                                args:
+                                  rules: {resource: upper_line}
+                                  profile: returning
+                                  role: lead
+                                  harmony: {ref: {node: retransition_harmony, port: harmony, index: []}}
+                      - at: 0
+                        node:
+                          id: retransition_bass
+                          repeat:
+                            count: 4
+                            node:
+                              id: retransition_bass_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [bass]
+                                args:
+                                  rules: {resource: bass_line}
+                                  profile: returning
+                                  role: bass
+                                  harmony: {ref: {node: retransition_harmony, port: harmony, index: []}}
+                -
+                  id: reprise
+                  par:
+                    span: {"bars":6}
+                    voices: ["lead","bass"]
+                    branches:
+                      - at: 0
+                        node:
+                          id: reprise_harmony
+                          device:
+                            op: walk
+                            span: {"bars":6}
+                            voices: []
+                            args:
+                              rules: {"resource":"reprise"}
+                              from: {"steps":0,"mode":"major"}
+                              via: []
+                              to: "home"
+                              entry: "I"
+                              exit: "IV"
+                      - at: 0
+                        node:
+                          id: reprise_line
+                          seq:
+                            -
+                              id: head_return
+                              device:
+                                op: state
+                                span: {"bars":1}
+                                voices: ["lead"]
+                                args:
+                                  source: {"ref":{"node":"head","port":"material","index":[]}}
+                                  transform: [{"invert_about":0},{"scale_time":"2"}]
+                                  role: "lead"
+                                  anchor: {"kind":"diatonic","degree":5,"register":[61,79]}
+                                  harmony: {"ref":{"node":"reprise_harmony","port":"harmony","index":[]}}
+                            -
+                              id: reprise_extension
+                              device:
+                                op: carry_figure
+                                span: {"bars":5}
+                                voices: ["lead"]
+                                args:
+                                  source: {"ref":{"node":"head_return","port":"material","index":[]}}
+                                  projection: [{"project_on_harmony":"directed"}]
+                                  harmony: {"ref":{"node":"reprise_harmony","port":"harmony","index":[]}}
+                                  role: "lead"
+                                  anchor: {"kind":"chord","degree":3,"register":[61,78]}
+                      - at: 0
+                        node:
+                          id: reprise_bass
+                          repeat:
+                            count: 6
+                            node:
+                              id: reprise_bass_cell
+                              device:
+                                op: trajectory
+                                span: {bars: 1}
+                                voices: [bass]
+                                args:
+                                  rules: {resource: bass_line}
+                                  profile: returning
+                                  role: bass
+                                  harmony: {ref: {node: reprise_harmony, port: harmony, index: []}}
+          - id: conclusion
+            role: conclusion
+            schedule:
+              id: prepared_close
+              device:
+                op: cadence
+                span: {"bars":2}
+                voices: ["lead","bass"]
+                args:
+                  rules: {"resource":"cadence"}
+                  tail_harmony: {"ref":{"node":"reprise_harmony","port":"harmony","index":[]}}
+                  target: "home"
+                  roles: ["lead","bass"]
+    constraints:
+      - before: [{node: head, index: []}, {node: head_return, index: []}]
+      - before: [{node: reprise, index: []}, {node: prepared_close, index: []}]

@@ -52,6 +52,9 @@ def cadence_paths(frame: Frame, args: Mapping, home: Key, seed: int, budget: Bud
     tail = args["tail_harmony"]
     if not tail or tail[-1].end != frame.start or tail[-1].key != target:
         return
+    preparation = rules.get("preparation", ())
+    if preparation and tuple(slot.numeral for slot in tail[-len(preparation):]) != preparation:
+        return
     for recipe in ranked(seed, frame.address, "lead_in", weighted(rules["lead_in"], frame.address, budget.limits["max_domain"])):
         at = frame.start
         slots = []

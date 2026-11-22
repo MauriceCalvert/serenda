@@ -21,6 +21,8 @@ class Demand:
     voiced_chord: bool = False
     grip_size: int = 1
     tie_anchor: F | None = None
+    incoming: tuple[int, ...] = ()
+    preferred_motion: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

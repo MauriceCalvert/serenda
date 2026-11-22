@@ -1,0 +1,25 @@
+version: 1
+kind: trajectory_rules
+register: [43,60]
+profiles:
+  opening:
+    - {"duration":"1/4","field":"chord","motion":"any","degrees":[1]}
+    - {"duration":"1/4","field":"scale","motion":"step_up"}
+    - {"duration":"1/4","field":"chord","motion":"step_up"}
+    - {"duration":"1/4","field":"chord","motion":"up","degrees":[5]}
+  lift:
+    - {"duration":"1/4","field":"chord","motion":"step_down","degrees":[4]}
+    - {"duration":"1/4","field":"chord","motion":"up","degrees":[6]}
+    - {"duration":"1/4","field":"scale","motion":"step_down"}
+    - {"duration":"1/4","field":"chord","motion":"step_down"}
+  approach:
+    - {"duration":"1/4","field":"chord","motion":"step_up","degrees":[5]}
+    - {"duration":"1/4","field":"chord","motion":"down"}
+    - {"duration":"1/4","field":"scale","motion":"step_up"}
+    - {"duration":"1/4","field":"chord","motion":"move","degrees":[5]}
+  arrival:
+    - {"duration":"1/4","field":"chord","motion":"move","degrees":[1]}
+    - {"duration":"1/8","field":"scale","motion":"step_up"}
+    - {"duration":"1/8","field":"chord","motion":"step_up"}
+    - {"duration":"1/8","field":"scale","motion":"step_down"}
+    - {"duration":"3/8","field":"chord","motion":"step_down","degrees":[1]}

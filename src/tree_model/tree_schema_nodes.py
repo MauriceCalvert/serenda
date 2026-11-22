@@ -6,6 +6,7 @@ from .tree_values import require
 
 PORT_TYPES = {
     "walk": {"harmony": "Harmony"},
+    "trajectory": {"attacks": "RhythmPlan"},
     "make_figure": {"material": "Motif", "statement": "Statement"},
     "carry_figure": {"material": "Motif", "statement": "Statement"},
     "state": {"material": "Motif", "statement": "Statement"},
@@ -15,6 +16,7 @@ PORT_TYPES = {
 }
 ARG_TYPES = {
     "walk": {"rules": "harmonic_rules"},
+    "trajectory": {"rules": "trajectory_rules", "harmony": "Harmony"},
     "make_figure": {"rules": "motif_rules", "harmony": "Harmony"},
     "carry_figure": {"source": "Motif", "harmony": "Harmony"},
     "state": {"source": "Motif", "harmony": "Harmony"},

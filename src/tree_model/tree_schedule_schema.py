@@ -8,10 +8,11 @@ PORTS = {
     "walk": ("harmony",), "make_figure": ("material", "statement"),
     "carry_figure": ("material", "statement"), "state": ("material", "statement"),
     "chordal": ("support", "attacks"), "hold": ("held",), "cadence": ("close",),
-    "rest": (),
+    "rest": (), "trajectory": ("attacks",),
 }
 OPS = {
     "walk": "rules from via to entry exit",
+    "trajectory": "rules profile role harmony",
     "make_figure": "rules style harmony role register",
     "carry_figure": "source projection harmony role anchor",
     "state": "source transform role anchor harmony",

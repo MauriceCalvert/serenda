@@ -1,0 +1,137 @@
+# Four-bar trajectory study with two independently directed lines.
+version: 1
+genre: prelude_phrase
+limits: {max_nodes: 64, max_steps: 2048, max_domain: 128, max_states: 12000, max_denominator: 65536}
+resources:
+  open: {kind: harmonic_rules, file: phrase/open.yaml, sha256: 6005f6e2435fa88837b4235944f2aab7e65941c5275a67cef885b4e1d84dc70e}
+  body: {kind: harmonic_rules, file: phrase/body.yaml, sha256: fd0b27ce61f91610fd5c5b06de6add8cd3bc7226ff98ce0056b93b4523cde33b}
+  lead: {kind: trajectory_rules, file: phrase/lead.yaml, sha256: 262f59dd10697436933b2f88fed1e63a7c71c83063840ff59af5f73c5acbb59a}
+  bass: {kind: trajectory_rules, file: phrase/bass.yaml, sha256: 22d75ba62150d3ce784ac2f9f9bc99fc487190530378507a8685fd01f40c637f}
+variants:
+  directed:
+    automatic: true
+    weight: 1
+    formations: {keyboard_2: {lead: 0, bass: 1}}
+    metres: [{value: [4, 4], weight: 1}]
+    tempi: [{value: 96, weight: 1}]
+    vars: {}
+    sections:
+      - id: sentence
+        phases:
+          - id: opening
+            role: exordium
+            schedule:
+              id: opening_pair
+              par:
+                span: {"bars":1}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: opening_harmony
+                      device:
+                        op: "walk"
+                        span: {"bars":1}
+                        voices: []
+                        args: {"rules":{"resource":"open"},"from":"home","via":[],"to":"home","entry":"I","exit":"I"}
+                  - at: 0
+                    node:
+                      id: lead_opening
+                      device:
+                        op: "trajectory"
+                        span: {"bars":1}
+                        voices: ["lead"]
+                        args: {"rules":{"resource":"lead"},"profile":"opening","role":"lead","harmony":{"ref":{"node":"opening_harmony","port":"harmony","index":[]}}}
+                  - at: 0
+                    node:
+                      id: bass_opening
+                      device:
+                        op: "trajectory"
+                        span: {"bars":1}
+                        voices: ["bass"]
+                        args: {"rules":{"resource":"bass"},"profile":"opening","role":"bass","harmony":{"ref":{"node":"opening_harmony","port":"harmony","index":[]}}}
+          - id: body
+            role: body
+            schedule:
+              id: body_pair
+              par:
+                span: {"bars":2}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: body_harmony
+                      device:
+                        op: "walk"
+                        span: {"bars":2}
+                        voices: []
+                        args: {"rules":{"resource":"body"},"from":"home","via":[],"to":"home","entry":"IV","exit":"V"}
+                  - at: 0
+                    node:
+                      id: lead_body_pair
+                      seq:
+                        -
+                          id: lead_lift
+                          device:
+                            op: "trajectory"
+                            span: {"bars":1}
+                            voices: ["lead"]
+                            args: {"rules":{"resource":"lead"},"profile":"lift","role":"lead","harmony":{"ref":{"node":"body_harmony","port":"harmony","index":[]}}}
+                        -
+                          id: lead_approach
+                          device:
+                            op: "trajectory"
+                            span: {"bars":1}
+                            voices: ["lead"]
+                            args: {"rules":{"resource":"lead"},"profile":"approach","role":"lead","harmony":{"ref":{"node":"body_harmony","port":"harmony","index":[]}}}
+                  - at: 0
+                    node:
+                      id: bass_body_pair
+                      seq:
+                        -
+                          id: bass_lift
+                          device:
+                            op: "trajectory"
+                            span: {"bars":1}
+                            voices: ["bass"]
+                            args: {"rules":{"resource":"bass"},"profile":"lift","role":"bass","harmony":{"ref":{"node":"body_harmony","port":"harmony","index":[]}}}
+                        -
+                          id: bass_approach
+                          device:
+                            op: "trajectory"
+                            span: {"bars":1}
+                            voices: ["bass"]
+                            args: {"rules":{"resource":"bass"},"profile":"approach","role":"bass","harmony":{"ref":{"node":"body_harmony","port":"harmony","index":[]}}}
+          - id: close
+            role: conclusion
+            schedule:
+              id: closing_pair
+              par:
+                span: {"bars":1}
+                voices: [lead, bass]
+                branches:
+                  - at: 0
+                    node:
+                      id: closing_harmony
+                      device:
+                        op: "walk"
+                        span: {"bars":1}
+                        voices: []
+                        args: {"rules":{"resource":"open"},"from":"home","via":[],"to":"home","entry":"I","exit":"I"}
+                  - at: 0
+                    node:
+                      id: lead_arrival
+                      device:
+                        op: "trajectory"
+                        span: {"bars":1}
+                        voices: ["lead"]
+                        args: {"rules":{"resource":"lead"},"profile":"arrival","role":"lead","harmony":{"ref":{"node":"closing_harmony","port":"harmony","index":[]}}}
+                  - at: 0
+                    node:
+                      id: bass_arrival
+                      device:
+                        op: "trajectory"
+                        span: {"bars":1}
+                        voices: ["bass"]
+                        args: {"rules":{"resource":"bass"},"profile":"arrival","role":"bass","harmony":{"ref":{"node":"closing_harmony","port":"harmony","index":[]}}}
+    constraints: []

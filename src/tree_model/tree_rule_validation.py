@@ -71,6 +71,8 @@ def strike_rule(rhythm: object, roles: set[str], where: str) -> None:
 
 def cadence_rules(data: dict, where: str, limit: int) -> None:
     require(data["kind_name"] == "authentic", where, "unsupported cadence kind")
+    for numeral in data.get("preparation", ()):
+        chord_goal(numeral, where)
     arrival = data["arrival"]
     mapping(arrival, "chord bass upper", where)
     chord_goal(arrival["chord"], where)
