@@ -44,6 +44,7 @@ htmlcov/
 # SCRATCH ONLY: nothing here is ever committed, not even with `git add -f` --
 # kept material lives under docs/ (workflow/tools/tracked_output.py refuses it).
 /output/
+/render_samples/
 
 # Published bundles: the generated per-piece catalog under
 # publish/NNN_.../ holds large FLAC/PDF binaries -- generated output, not

@@ -11,10 +11,10 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import urlopen
 
-from composer_jobs import RUNS
+from composer_inputs import ROOT
 
 PACKS = json.loads(Path(__file__).with_name("preview_packs.json").read_text(encoding="utf-8"))
-CACHE = RUNS / "sample-cache"
+CACHE = ROOT / "render_samples"
 LOCKS = {key: Lock() for key in PACKS}
 DOWNLOAD_TIMEOUT = 12
 
