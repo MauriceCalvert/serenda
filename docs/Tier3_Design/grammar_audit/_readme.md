@@ -9,6 +9,9 @@ this tool.
 See [Automatic analyser](automatic_analyser.md) for the local-metre profile and current
 measurements. [Whole-movement audit](whole_movement.md) records the earlier fixed-metre profile.
 
+The [genre comparison pilot](genre_comparison.md) measures attacks, role changes and
+returns across a matched WTC sample, organ and keyboard toccatas, and the invention baseline.
+
 ## Run
 
 From the main checkout in PowerShell:

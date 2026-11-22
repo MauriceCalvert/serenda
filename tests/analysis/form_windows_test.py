@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 
 from analysis.io.corpus_reader import Row
-from analysis.form.form_windows import bar_of, rebar, window_rows
+from analysis.form.form_windows import bar_of, rebar, window_rows, window_stat
 
 
 def _row(offset: float, bad_bar: int) -> Row:
@@ -57,3 +57,19 @@ def check_windowing_uses_rebarred_values() -> None:
     assert [r.offset for r in window_rows(fixed, 1, 5)] == [0.0, 1.0]
     assert [r.offset for r in window_rows(fixed, 37, 41)] == [36.0]
     assert window_rows(fixed, 145, 149) == []
+
+
+@pytest.mark.parametrize(
+    ("last_bar", "offsets", "rate"),
+    [
+        (5, (4.0, 4.25), "2.0"),
+        (6, (4.0, 4.25, 5.0), "1.5"),
+        (8, (4.0, 4.25, 7.0), "0.8"),
+    ],
+)
+def check_density_counts_the_bars_printed_in_the_window(
+    last_bar: int, offsets: tuple[float, ...], rate: str,
+) -> None:
+    rows = rebar([_row(offset, 88) for offset in offsets], 1.0)
+    stat = window_stat(5, 9, rows, last_bar)
+    assert stat.line.split()[:4] == ["b5", f"-{last_bar}", "quarter", rate]

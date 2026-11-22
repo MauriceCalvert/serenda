@@ -1,0 +1,3 @@
+## 2026-11-22 (13:39) — Correct form density and compare four Bach genres
+
+Fixed the form digest so the denominator is the bar count printed in each window. BWV 784 bar 25 now reads 18.0 attacks per bar. Replayed all twelve engine phases and both low-effort workflows on three inventions, three matched WTC preludes and fugues per cohort, and three toccatas. The 24 saved profiles yielded 21 partial verdicts and one confirmed reading, the varied return in BWV 830. The design record includes exact score checks for overlapping fugue entries, recurring prelude part-and-onset grids, and organ pedal roles. Nineteen targeted tests passed.

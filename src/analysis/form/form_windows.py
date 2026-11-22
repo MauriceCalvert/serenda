@@ -1,8 +1,8 @@
 """Per-window helpers for the whole-piece form digest (analysis_harness.md move B).
 
 Split out of form_digest.py so the digest orchestrator stays within the M008 cap.
-Each 4-bar window yields a legible stats line plus the bass pitch-class the digest
-accumulates into its tonal path.
+Each window of up to four bars yields a stats line and a bass pitch class for the
+digest's tonal path. Attack density uses the number of bars the window covers.
 
 TWO MARKERS WERE DELETED HERE (#0257, #0259), and those deletions are the module's
 current shape:
@@ -101,11 +101,12 @@ def window_stat(w0: int, w1: int, win: list[Row], max_bar: int) -> WindowStat:
     streams = sorted(voices(win).values(), key=lambda v: sum(x.midi for x in v) / len(v))
     treble, bass = streams[-1], streams[0]
     busiest = max(streams, key=len)
-    npb = round(len(win) / WIN_BARS, 1)
+    last_bar = min(w1 - 1, max_bar)
+    npb = round(len(win) / (last_bar - w0 + 1), 1)
     ratio = f"{len(treble)}:{len(bass)}" if len(streams) > 1 else f"{len(win)}:0"
     others = {round(r.offset, 4) for v in streams if v is not busiest for r in v}
     homo = round(sum(1 for r in busiest if round(r.offset, 4) in others) / len(busiest), 2)
     lo, hi = min(r.midi for r in win), max(r.midi for r in win)
-    line = (f"b{w0:<3}-{min(w1 - 1, max_bar):<4}    {dur_name(min(r.duration for r in win)):<7} "
+    line = (f"b{w0:<3}-{last_bar:<4}    {dur_name(min(r.duration for r in win)):<7} "
             f"{npb:<6} {ratio:<6} {homo:<5} {lo}-{hi:<7} {bass_pc(win):<7}")
     return WindowStat(line=line, bass=bass_pc(win))
