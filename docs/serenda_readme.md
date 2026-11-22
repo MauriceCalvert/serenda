@@ -20,6 +20,7 @@ Plain compose writes the score, performance MIDI, a resolved brief, and a trace.
 | Question | Start here |
 | --- | --- |
 | What do terms, encodings, and genre classifications mean? | [Vocabulary](Tier1_Normative/vocabulary.md), [definitions](Tier1_Normative/definitions.md), [grammar](Tier1_Normative/grammar.md), and [axes](Tier1_Normative/axes.md). |
+| How would the experimental tree composer work? | [Tree composer design](Tier3_Design/tree_composer.md) specifies the YAML grammar, operator vocabulary, binding and realization. |
 | Which decisions cause which musical effects? | [Ontology](Tier1_Normative/ontology.md). Rhetorical, tonal, schematic, metric, thematic, and textural layers operate simultaneously. They are ordered by cause rather than nested as containers. |
 | What must the music or implementation satisfy? | [Laws](Tier1_Normative/laws.md) and [playability architecture](Tier2_Architecture/playability.md). A voice or part is a line bound to an actuator. A body is the performer and can play multiple parts. |
 | Which architectural direction is current? | [Planner authority](Tier3_Design/planner_authority.md), its [measurements](Tier3_Design/planner_authority_measurements.md) and [rejected approaches](Tier3_Design/planner_authority_rejected.md), then [plan and execute](Tier3_Design/plan_execute.md). |
