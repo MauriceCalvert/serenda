@@ -87,7 +87,7 @@ def _report(certificate: Certificate, path: Path, refusals: list[str],
     print("CERTIFIED" if not refusals else "NOT CERTIFIED:\n  " + "\n  ".join(refusals))
 
 
-def certify(consort: str, reaper_config: Path | None, layout: str | None = None) -> int:
+def certify(consort: str, reaper_config: Path | None, layout: str | None = None, certificate_dir: Path = CERTIFICATES_DIR) -> int:
     host = load_reaper_host(reaper_config) if reaper_config else load_reaper_host()
     declared: Temperament = rr.host_temperament(host)
     from mix.consort_layouts import certificate_owner, resolve_layout
@@ -112,7 +112,7 @@ def certify(consort: str, reaper_config: Path | None, layout: str | None = None)
         voices=_read(notes, out_dir / "declared.flac", out_dir / "equal.flac", declared,
                      host.tuning.reference_hz))
     refusals: list[str] = certificate_refusals(certificate, declared, host.tuning.reference_hz)
-    _report(certificate, write_certificate(certificate, CERTIFICATES_DIR), refusals,
+    _report(certificate, write_certificate(certificate, certificate_dir), refusals,
             binding.instruments)
     return 1 if refusals else 0
 
@@ -123,9 +123,10 @@ def main() -> int:
     parser.add_argument("--consort", required=True, help="a data/consorts/ stem")
     parser.add_argument("--reaper-config", type=Path, default=None,
                         help="reaper.yaml to render with (defaults to the repo root's)")
+    parser.add_argument("--certificate-dir", type=Path, default=CERTIFICATES_DIR)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return certify(args.consort, args.reaper_config, args.consort_layout)
+    return certify(args.consort, args.reaper_config, args.consort_layout, args.certificate_dir)
 
 
 if __name__ == "__main__":

@@ -133,6 +133,7 @@ function activate(tab) {
     $(id+"-tab").setAttribute("aria-selected",String(id === tab));
   }
   if ($("render-download")) $("render-download").hidden = tab !== "messages";
+  $("pack-progress").hidden = tab !== "messages" || !$("pack-progress").textContent;
   if (tab === "piano") drawRoll(currentPosition());
 }
 function message(text, show = true) {
@@ -359,16 +360,42 @@ async function preparePreview(instruments) {
   const supported = [...new Set(instruments)].filter(stem => previewLabels[stem]);
   retry.hidden = true;
   status.hidden = !supported.length;
+  $("pack-progress").textContent = "";
+  $("pack-progress").hidden = true;
   if (!supported.length) return;
   status.textContent = "Preparing " + supported.map(stem => previewLabels[stem]).join(" and ") + " samples…";
+  let visible = false, settled = false;
+  const report = text => {
+    const progress = $("pack-progress");
+    progress.textContent = text;
+    progress.hidden = $("messages-panel").hidden;
+  };
+  const timer = setInterval(async () => {
+    const checks = await Promise.all(supported.map(stem =>
+      api("/preview-progress/" + stem).catch(() => ({}))));
+    if (version !== packStatusVersion) return;
+    if (settled) return;
+    const active = checks.filter(check => check.active).map(check => check.text);
+    if (!active.length) return;
+    report([...new Set(active)].join("\n"));
+    if (!visible) activate("messages");
+    visible = true;
+  }, 250);
   try {
     await Promise.all(supported.map(loadPreviewPack));
-    if (version === packStatusVersion) status.textContent = "Preview samples ready";
+    if (version === packStatusVersion) {
+      status.textContent = "Preview samples ready";
+      if (visible) report(status.textContent);
+    }
   } catch (error) {
     if (version !== packStatusVersion) return;
     status.textContent = error.message;
     retry.hidden = false;
     retry.onclick = () => preparePreview(instruments);
+    if (visible) report(error.message + " Use Retry samples in the Brief pane.");
+  } finally {
+    settled = true;
+    clearInterval(timer);
   }
 }
 function formatTime(seconds) {

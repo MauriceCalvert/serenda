@@ -905,6 +905,7 @@ def consort_key(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
 
 def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, binding, consort_mix,
                                  consort_layout: str | None = None,
+                                 certificate_dir: Path = CERTIFICATES_DIR,
                                  project: str, temperament: Temperament) -> None:
     """The temperament gate, before REAPER is invoked (#0412, #0469). Two questions, one
     authority each:
@@ -925,7 +926,7 @@ def assert_render_in_temperament(*, host: "ReaperHost", consort_name: str, bindi
     for slot in slots:
         assert_tuned_patch(Path(slot.old), temperament)
     from mix.consort_layouts import certificate_owner
-    assert_certified(consort=certificate_owner(consort_name, consort_layout), temperament=temperament, directory=CERTIFICATES_DIR,
+    assert_certified(consort=certificate_owner(consort_name, consort_layout), temperament=temperament, directory=certificate_dir,
                      key=consort_key(host=host, consort_name=consort_name, binding=binding,
                                      consort_mix=consort_mix, temperament=temperament))
     logger.info("temperament certified: consort %s, %d patch slot(s) tuned to %s", consort_name,
@@ -986,6 +987,7 @@ def main() -> None:
                              "render_format, 24-bit)")
     parser.add_argument("--voice", type=int, default=None,
                         help="render only this 1-based voice (default: all)")
+    parser.add_argument("--certificate-dir", type=Path, default=CERTIFICATES_DIR)
     parser.add_argument("--reaper-config", type=Path, default=None,
                         help="reaper.yaml (defaults to the repo root)")
     parser.add_argument("--no-render", action="store_true",
@@ -1091,7 +1093,7 @@ def main() -> None:
         assert_impulse_response_present(rpp_text=project, where=str(rpp_path))
     # Every render is certified in temperament before REAPER runs (#0412).
     assert_render_in_temperament(
-        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout,
+        host=host, consort_name=consort_name, binding=binding, consort_mix=consort_mix, consort_layout=consort_layout, certificate_dir=args.certificate_dir,
         project=project, temperament=temperament)
     run_reaper(host, rpp_path, out_flac, normalize=not args.no_normalize)
 

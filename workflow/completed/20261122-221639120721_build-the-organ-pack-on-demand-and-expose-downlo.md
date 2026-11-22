@@ -1,0 +1,3 @@
+## 2026-11-22 (22:16) — Build the organ pack on demand and expose download progress
+
+Added an on-demand, pinned VCSL organ pack and Messages progress. Both organ bindings share it. Chrome played a checker-clean 38-bar Passacaglia on the downloaded pack and separately verified progress and completion. The shared SFZ builder reuses measured loudness trims and compass extension. A real REAPER probe for the Ground layout certified all three channels near A415, and the normal render command produced a FLAC using the local config and certificate. The remaining instrument sources and flute VPO articulation contract require further migration.

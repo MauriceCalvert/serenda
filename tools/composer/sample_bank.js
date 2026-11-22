@@ -1,10 +1,11 @@
 "use strict";
 
-const previewLabels = Object.freeze({harpsichord:"Harpsichord", flute_concert:"Flute"});
+const previewLabels = Object.freeze({harpsichord:"Harpsichord", flute_concert:"Flute", organ:"Organ", organ_two_manual:"Organ"});
 const packRequests = new Map();
 const decodedSamples = new WeakMap();
 
 function loadPreviewPack(stem) {
+  if (stem === "organ_two_manual") stem = "organ";
   if (!packRequests.has(stem)) {
     const request = api("/preview-pack", {instrument:stem});
     packRequests.set(stem, request);
@@ -27,9 +28,9 @@ function decodedSample(ac, blob) {
   return samples.get(blob);
 }
 
-const fluteLoops = new WeakMap();
-function fluteSustain(ac, original) {
-  if (fluteLoops.has(original)) return fluteLoops.get(original);
+const sustainedLoops = new WeakMap();
+function sustainLoop(ac, original) {
+  if (sustainedLoops.has(original)) return sustainedLoops.get(original);
   const rate = original.sampleRate;
   const loopStart = Math.floor(rate * Math.min(1, original.duration / 3));
   const end = Math.floor(rate * Math.min(3, original.duration * .7));
@@ -45,7 +46,7 @@ function fluteSustain(ac, original) {
     }
   }
   const sustain = {buffer:loop, start:loopStart / rate, end:end / rate};
-  fluteLoops.set(original, sustain);
+  sustainedLoops.set(original, sustain);
   return sustain;
 }
 
@@ -66,8 +67,8 @@ async function previewPlayer(ac, destination, stem, notes) {
     const source = ac.createBufferSource(), gain = ac.createGain();
     source.buffer = buffers.get(region.blob);
     source.playbackRate.value = 2 ** ((note.midi - region.pitch) / 12);
-    if (stem === "flute_concert" && duration * source.playbackRate.value > source.buffer.duration * .7) {
-      const sustain = fluteSustain(ac, source.buffer);
+    if (stem !== "harpsichord" && duration * source.playbackRate.value > source.buffer.duration * .7) {
+      const sustain = sustainLoop(ac, source.buffer);
       source.buffer = sustain.buffer;
       source.loop = true;
       source.loopStart = sustain.start;
@@ -91,7 +92,7 @@ async function previewPlayers(ac, destination, instruments, notes) {
     const stem = instruments[track];
     if (!Object.hasOwn(previewLabels, stem)) {
       throw new UnsupportedPreviewInstrument("No piano-roll pack is available for " + (stem || "part " + (track + 1)) +
-        ". Choose Flute and Harpsichord or Harpsichord and compose again.");
+        ". Choose a consort with supported preview instruments and compose again.");
     }
   }
   return Promise.all(instruments.map((stem, track) => {

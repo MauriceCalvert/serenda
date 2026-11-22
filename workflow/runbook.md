@@ -496,6 +496,18 @@ field never reached the audio (#0366). Chords and double-stops in one voice are 
   through two generated patches with the same fixed sample selection, one at the declared
   temperament and one at equal temperament. Comparing note pairs isolates the temperament shift.
 
+### Portable organ samples
+
+Build the organ pack and local REAPER config on the rendering machine. Use the same config and local certificate directory for the probe and render. The build downloads the verified public VCSL samples, applies the existing organ compass extension and loudness trims, and writes a Sforzando project pointing to its local SFZ. The probe measures the generated patch and stores its certificate outside the committed certificate directory.
+
+```powershell
+.venv\Scripts\python.exe tools\composer\build_reaper_pack.py organ --config render_samples\reaper-portable.yaml
+.venv\Scripts\python.exe tools\certify_temperament.py --consort organ --consort-layout ground --reaper-config render_samples\reaper-portable.yaml --certificate-dir render_samples\certificates
+.venv\Scripts\python.exe tools\reaper_render.py --mid <piece.human.mid> --consort organ --consort-layout ground --reaper-config render_samples\reaper-portable.yaml --certificate-dir render_samples\certificates --out <piece.flac>
+```
+
+The builder can also export the piano-roll harpsichord and flute samples as SFZ. The flute export has no VPO articulation switches. A full render needs a patch that conforms to the selected mix's MIDI dialect and passes its own probe.
+
 A missing or stale certificate refuses the render and names the command that makes one. For a keyboard layout, pass `--consort-layout` alongside `--consort` to both the render and certification commands. For example, use `--consort organ --consort-layout ground` for the passacaglia's manual and pedal binding.
 
 ```

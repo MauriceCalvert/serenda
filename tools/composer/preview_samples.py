@@ -1,6 +1,7 @@
 """Serve the installed VCSL English harpsichord's regulated attack samples."""
 
-from preview_packs import pack_sample
+import json
+from preview_packs import pack_sample, progress_for
 import os
 import wave
 from functools import lru_cache
@@ -52,5 +53,7 @@ def local_asset(path: str) -> tuple[bytes, str] | None:
         name = "index.html" if path == "/" else path[1:]
         mime = "text/html" if name.endswith(".html") else "text/javascript"
         return (STATIC / name).read_bytes(), mime + "; charset=utf-8"
+    if path.startswith("/preview-progress/"):
+        return json.dumps(progress_for(path.removeprefix("/preview-progress/"))).encode(), "application/json"
     sample = pack_sample(path)
     return (sample, "audio/wav") if sample is not None else None
