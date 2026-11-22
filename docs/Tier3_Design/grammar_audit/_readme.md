@@ -13,6 +13,8 @@ The [genre comparison pilot](genre_comparison.md) measures attacks, role changes
 returns across a matched WTC sample, organ and keyboard toccatas, and the invention baseline.
 The [blinded holdout](genre_holdout.md) compares the same relational cues against a pulse-only
 control on a distinct set of calibration-held-out movements.
+The [nine-genre blind test](genre_holdout_expanded.md) adds neighboring genre labels and
+compares the original summary with a richer structural feature packet.
 
 ## Run
 
