@@ -54,7 +54,7 @@ def variant_solution(request: TreeRequest, variant: Mapping, resources: Resource
 def ranked_candidates(request: TreeRequest, variant: Mapping, resources: ResourceStore, expansion: Expansion,
                       name: str, ranges: Mapping, reach: Mapping, excluded: list[dict]) -> Iterator[tuple]:
     env, bar = expansion.env, expansion.bar
-    for root in structure(variant, expansion, name):
+    for root in structure(variant, expansion, name, excluded):
         if not bounded(request, root, bar, env["tempo"]):
             excluded.append({"address": root.address, "domain": encode(env), "proof": "duration bounds"})
             continue

@@ -11,7 +11,9 @@ from .tree_values import Attack, Budget, TreeError
 from .adapters import exact_events
 from .quantities import quantity
 from .tree_yaml import StrictLoader
-from .tree_frame import coverage
+from .tree_frame import Frame, coverage
+from .schedule import Expansion
+from .tree_placement import place
 from .tree_tonality import Key, Slot
 from .viability import execute, prove
 
@@ -70,3 +72,36 @@ def check_standard_writers_reject_an_unrepresentable_time() -> None:
     event = Attack(F(0), F(1, 256), 60, 0, "hand", "opening", "opening/0")
     with pytest.raises(TreeError, match="not representable"):
         exact_events((event,))
+
+
+def check_forward_span_reference_binds_in_either_order() -> None:
+    later = {"ref": {"node": "b", "port": "span", "index": ()}}
+    root = placement_case(later, "1/4")
+    bound = place(root, (), placement_context())
+    first, second = bound.children
+    assert (first.start, first.end, second.start, second.end) == (F(0), F(1, 4), F(1, 4), F(1, 2))
+
+
+def check_coupled_spans_bind_with_an_exact_piece_equation() -> None:
+    earlier = {"ref": {"node": "a", "port": "span", "index": ()}}
+    later = {"ref": {"node": "b", "port": "span", "index": ()}}
+    total = {"ref": {"node": "trial", "port": "span", "index": ()}}
+    root = placement_case(later, earlier)
+    kwargs = ({"eq": (total, "3/4")},)
+    bound = place(root, kwargs, placement_context())
+    assert [(node.start, node.end) for node in bound.children] == [(F(0), F(3, 8)), (F(3, 8), F(3, 4))]
+    with pytest.raises(TreeError, match="underdetermined placement"):
+        place(root, (), placement_context())
+    with pytest.raises(TreeError, match="inconsistent placement"):
+        place(root, (*kwargs, {"eq": (total, "1")}), placement_context())
+
+
+def placement_case(first: object, second: object) -> Frame:
+    nodes = (Frame("a", "trial/a", F(0), F(0), (0,), "rest", span_expr=first),
+             Frame("b", "trial/b", F(0), F(0), (0,), "rest", span_expr=second))
+    return Frame("trial", "trial", F(0), F(0), (0,), "piece", children=nodes)
+
+
+def placement_context() -> Expansion:
+    budget = Budget({"max_steps": 100, "max_states": 100, "max_denominator": 256})
+    return Expansion(0, {}, {}, F(1), budget, {})

@@ -19,6 +19,8 @@ class Frame:
     children: tuple["Frame", ...] = ()
     indices: tuple[tuple[str, int], ...] = ()
     scopes: tuple[tuple[str, str], ...] = ()
+    span_expr: object = None
+    offsets: tuple = ()
 
     def walk(self) -> Iterator["Frame"]:
         yield self

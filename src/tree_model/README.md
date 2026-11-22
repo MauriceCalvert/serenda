@@ -13,7 +13,7 @@ The opening in the figuration production generates a motif over a held bass. Its
 
 The grammar and resource files are under `genres\`. Resource hashes cover the raw file bytes. The planner binds exact fractions and proves a chain of viable onset choices before the deterministic executor takes its first step. The existing formation, checker, note and MIDI code provide the external adapters.
 
-Version 1 represents one metre per piece. Placement expressions can refer to timing ports on earlier expanded frames. Mutually dependent placement equations and forward timing references need a future constraint solver. The included keyboard policies bind one pitch per declared part at an onset. The standard checker is the final release gate.
+Version 1 represents one metre per piece. The planner solves placement equations over exact fractions after expanding each candidate tree. Timing ports can refer forward, and coupled equations can bind each other. Contradictory or underdetermined placements are rejected. The included keyboard policies bind one pitch per declared part at an onset. The standard checker is the final release gate.
 
 ## Listening protocol
 
