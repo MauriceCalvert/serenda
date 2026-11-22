@@ -11,7 +11,8 @@ from .tree_request_domains import bounded, structure_domains, structure_orders
 from .tree_structure import structure
 from .tree_plan_records import plan_records
 from .tree_playability import Physical
-from .tree_values import Budget, TreeError, TreeRequest, ranked, require
+from .tree_budget import Budget
+from .tree_values import TreeError, TreeRequest, ranked, require
 from .viability import Certificate
 
 def plan_tree(request: TreeRequest, grammar: GenreGrammar, resources: ResourceStore,

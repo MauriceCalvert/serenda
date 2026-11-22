@@ -3,7 +3,8 @@ from dataclasses import dataclass, field
 from fractions import Fraction as F
 from typing import Mapping
 
-from .tree_values import Budget, require
+from .tree_budget import Budget
+from .tree_values import require
 from .tree_tonality import Key, Slot
 from .tree_frame import Frame
 
@@ -18,6 +19,8 @@ class Demand:
     prefer_shape: bool = False
     must_move: bool = False
     voiced_chord: bool = False
+    grip_size: int = 1
+    tie_anchor: F | None = None
 
 
 @dataclass(frozen=True)

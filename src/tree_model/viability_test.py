@@ -8,7 +8,8 @@ import yaml
 from .tree_demands import Demand
 from .material import Cell, Motif, statement
 from .tree_transforms import transform
-from .tree_values import Attack, Budget, TreeError
+from .tree_budget import Budget
+from .tree_values import Attack, TreeError
 from .adapters import exact_events, publish
 from .binding import ReferenceResolver
 from .loader import ResourceStore
@@ -143,3 +144,15 @@ def check_struck_second_requires_a_contiguous_step() -> None:
         after = Demand(F(1, 4), F(1, 4), 0, "finish", (resolution,))
         budget = Budget({"max_steps": 100, "max_states": 100})
         assert (prove((*base, after), budget, {}) is not None) is (resolution == 64)
+
+
+def check_grip_and_line_are_distinct_attacks_with_one_owner() -> None:
+    demand = Demand(F(0), F(1, 4), 0, "strike", (60, 64, 67), grip_size=2)
+    budget = Budget({"max_steps": 100, "max_states": 100})
+    proof = prove((demand,), budget, {})
+    assert proof is not None
+    grip, line = execute(proof, {0: "right"})
+    assert (grip.pitch, line.pitch) == (60, 64)
+    assert grip.grip and not line.grip
+    assert grip.owner == line.owner == "strike"
+    assert grip.identity != line.identity

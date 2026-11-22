@@ -5,13 +5,14 @@ from typing import Mapping
 from .tree_encoding import encode
 from .tree_frame import Frame
 from .tree_tonality import Slot
-from .viability import Certificate, attack_id
+from .viability import Certificate
+from .tree_emission import attack_id
 
 
 def plan_records(root: Frame, bound: Mapping, harmony: tuple[Slot, ...],
                  proof: Certificate, continuation: Mapping, sources: Mapping) -> dict:
     frames = {frame.address: frame for frame in root.walk()}
-    attacks = attack_records(proof, frames, continuation)
+    attacks = attack_records(proof, frames)
     by_owner = {address: [] for address in bound}
     for row in attacks:
         by_owner[row["owner"]].append(row)
@@ -32,18 +33,19 @@ def plan_records(root: Frame, bound: Mapping, harmony: tuple[Slot, ...],
             "timeline": timeline(attacks, frames, harmony, proof)}
 
 
-def attack_records(proof: Certificate, frames: Mapping, continuation: Mapping) -> list[dict]:
+def attack_records(proof: Certificate, frames: Mapping) -> list[dict]:
     records = []
     for step, group in enumerate(proof.groups):
         for row in group:
             frame = frames[row.owner]
-            records.append({"attack_id": attack_id(row, step), "onset": str(row.onset),
+            records.extend({"attack_id": attack_id(row, step, member), "onset": str(row.onset),
                             "local_offset": str(row.onset - frame.start), "duration": str(row.duration),
                             "part": row.part, "owner": row.owner, "pitch_domain": row.pitches,
-                            "tie_anchor": str(frame.end) if row.owner in continuation else None,
+                            "tie_anchor": encode(row.tie_anchor), "grip": bool(member),
                             "preferences": {"leap_semitones": row.leap_cost, "shape": row.prefer_shape,
                                             "chord_voicing": row.voiced_chord},
-                            "obligations": ("new_pitch",) if row.must_move else ()})
+                            "obligations": ("new_pitch",) if row.must_move and member == 0 else ()}
+                           for member in range(row.grip_size))
     return records
 
 

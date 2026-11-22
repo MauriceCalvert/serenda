@@ -25,7 +25,8 @@ class LineKernel(DeviceContext):
             band = self.band(part, anchor["register"])
             options = tuple(p for _, p in anchor_pitches(anchor, active[0], band, 0)
                             if all(p % 12 in slot.chord() for slot in active))  # lawcheck: L028 Pitch-class fold.
-            demand = Demand(frame.start, end - frame.start, part, frame.address, options)
+            tie = frame.end if frame.end < end else None
+            demand = Demand(frame.start, end - frame.start, part, frame.address, options, tie_anchor=tie)
             yield BoundDevice({"held": demand}, (demand,))
             return
         if op == "make_figure":

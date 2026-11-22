@@ -1,13 +1,15 @@
 """Prove completion on finite onset states, then execute the sealed policy."""
 from dataclasses import dataclass
-from fractions import Fraction
 from itertools import groupby, product
 from typing import Mapping
 
-from .tree_boundary import State, closes, pending_seconds, voicing_cost
+from .tree_boundary import State, closes, pending_seconds, sounding_clusters, voicing_cost
 from .tree_demands import Demand
 from .tree_playability import Physical
-from .tree_values import Attack, Budget, require
+from .tree_grips import voicings
+from .tree_budget import Budget
+from .tree_values import Attack, require
+from .tree_emission import emitted
 
 EMPTY = State()
 
@@ -17,6 +19,7 @@ class Edge:
     state: State
     pitches: tuple[int, ...]
     cost: tuple[int, int, int]
+    grips: tuple[tuple[int, ...], ...]
 
 
 @dataclass(frozen=True)
@@ -34,17 +37,18 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
     if live.keys() & set(parts):
         return []
     result = []
-    for pitches in product(*(row.pitches for row in group)):
+    for chords in product(*(voicings(row) for row in group)):
+        pitches = tuple(chord[0] for chord in chords)
         budget.spend(group[0].owner, state=True)
         if any(row.must_move and pitch == previous.get(row.part, (None, at))[0]
                for row, pitch in zip(group, pitches, strict=True)):
             continue
         updated = dict(previous)
         updated.update({row.part: (pitch, at + row.duration) for row, pitch in zip(group, pitches, strict=True)})
-        attacks = dict(zip(parts, pitches, strict=True))
-        sounding = live | attacks
-        pending = pending_seconds(state, group, attacks)
-        if pending is None or physical is not None and not physical.permits(sounding):
+        sounding = live | dict(zip(parts, pitches, strict=True))
+        clusters, members = sounding_clusters(state, group, chords, live)
+        pending = pending_seconds(state, group, dict(zip(parts, chords, strict=True)))
+        if pending is None or physical is not None and not physical.permits(clusters):
             continue
         if any(max(values) - min(values) > maximum for members, maximum in reach.items()
                if len(values := [p for part, p in sounding.items() if part in members]) > 1):
@@ -56,10 +60,10 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
                             for right, right_pitch in sounding.items() if left < right)
         cost = sum(row.leap_cost * abs(pitch - previous.get(row.part, (pitch, at))[0])
                    for row, pitch in zip(group, pitches, strict=True))
-        state_out = State(tuple((part, pitch, release) for part, (pitch, release) in sorted(updated.items())), pending)
+        state_out = State(tuple((part, pitch, release) for part, (pitch, release) in sorted(updated.items())), pending, members)
         shape = sum(row.pitches.index(pitch) for row, pitch in zip(group, pitches, strict=True)
                     if row.prefer_shape)
-        result.append(Edge(state_out, pitches, (crossing_cost, shape + voicing_cost(group, sounding), cost)))
+        result.append(Edge(state_out, pitches, (crossing_cost, shape + voicing_cost(group, sounding), cost), tuple(chord[1:] for chord in chords)))
     return result
 
 
@@ -100,12 +104,6 @@ def execute(certificate: Certificate, actuators: Mapping) -> tuple[Attack, ...]:
     for index, (group, policy) in enumerate(zip(certificate.groups, certificate.policy, strict=True)):
         require(state in policy, group[0].owner, "missing certified transition", "executor_failure")
         edge = policy[state][0]
-        for row, pitch in zip(group, edge.pitches, strict=True):
-            events.append(Attack(row.onset, row.duration, pitch, row.part, actuators[row.part],
-                                 row.owner, attack_id(row, index)))
+        events.extend(emitted(group, edge.pitches, edge.grips, index, actuators))
         state = edge.state
     return tuple(events)
-
-
-def attack_id(row: Demand, step: int) -> str:
-    return f"{row.owner}/{step}/{row.part}"

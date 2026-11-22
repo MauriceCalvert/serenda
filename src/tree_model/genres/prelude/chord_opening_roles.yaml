@@ -9,7 +9,7 @@ relations:
   strikes:
     - weight: 1
       value:
-        - {at: 0, voices: [lead, bass]}
+        - {at: 0, voices: [lead, bass], grips: {lead: 2}}
         - {at: "1/4", voices: [lead], move: true}
         - {at: "1/2", voices: [lead], move: true}
         - {at: "7/8", voices: [lead], move: true}

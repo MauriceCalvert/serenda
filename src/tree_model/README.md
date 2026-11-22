@@ -13,7 +13,7 @@ The opening in the figuration production generates a motif over a held bass. Its
 
 The grammar and resource files are under `genres\`. Resource hashes cover the raw file bytes. The planner binds exact fractions and proves a chain of viable onset choices before the deterministic executor takes its first step. The existing formation, checker, note and MIDI code provide the external adapters.
 
-Version 1 represents one metre per piece. The planner solves placement equations over exact fractions after expanding each candidate tree. Timing ports can refer forward, and coupled equations can bind each other. Contradictory or underdetermined placements are rejected. The included keyboard policies bind one pitch per declared part at an onset. The standard checker is the final release gate.
+Version 1 represents one metre per piece. The planner solves placement equations over exact fractions after expanding each candidate tree. Timing ports can refer forward, and coupled equations can bind each other. Contradictory or underdetermined placements are rejected. A chordal strike can give one part an upper line pitch and additional chord members. Each member has an attack ID under the same device and is included in the hand-reach check. The standard checker is the final release gate. A rejected realization keeps its diagnostic plan and check report.
 
 ## Listening protocol
 
@@ -82,3 +82,5 @@ At 105 BPM, seed 1002 in G produced 33 attacks, zero errors, zero warnings,
 and bass inversions at 3 of 8 body chord entries. Seed 1003 in D minor
 produced 51 attacks, zero errors, three warnings, and bass inversions at
 6 of 14 entries. The operator judged the revision much better and asked to continue.
+
+The operator accepted both fuller chordal auditions and placed their musical level around that of the existing composer six months earlier.

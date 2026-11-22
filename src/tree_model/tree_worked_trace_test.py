@@ -7,7 +7,7 @@ from .tree_demands import Demand
 from .tree_frame import Frame
 from .tree_temporal import temporal
 from .tree_tonality import Key, Slot
-from .tree_values import Budget
+from .tree_budget import Budget
 from .viability import execute, prove
 
 
@@ -41,6 +41,7 @@ def check_return_and_hold_bind_the_worked_trace() -> None:
     events = winners[0][2]
     retained = [row for row in events if row.owner == "hold"]
     assert len(retained) == 1 and retained[0].onset == F(1, 2) and retained[0].duration == F(3, 4)
+    assert retained[0].tie_anchor == F(1)
     returns = [row for row in events if row.owner == "return"]
     assert [(row.onset, row.duration, row.pitch) for row in returns] == [
         (F(1), F(1, 16), 67), (F(17, 16), F(1, 16), 69),

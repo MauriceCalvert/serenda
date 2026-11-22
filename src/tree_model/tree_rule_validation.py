@@ -55,9 +55,14 @@ def strike_rule(rhythm: object, roles: set[str], where: str) -> None:
     require(isinstance(rhythm, (tuple, list)) and rhythm, where, "missing strike schedule")
     for strike in rhythm:
         require(isinstance(strike, Mapping), where, "strike needs a mapping")
-        mapping(strike, "at voices move" if "move" in strike else "at voices", where)
+        fields = "at voices" + (" move" if "move" in strike else "") + (" grips" if "grips" in strike else "")
+        mapping(strike, fields, where)
         require(bool(strike["voices"]) and set(strike["voices"]) <= roles, where, "strike names unknown roles")
         require(type(strike.get("move", False)) is bool, where, "strike move must be boolean")
+        grips = strike.get("grips", {})
+        require(isinstance(grips, Mapping) and set(grips) <= set(strike["voices"])
+                and all(type(size) is int and 2 <= size <= 3 for size in grips.values()),
+                where, "grip cardinality must be two or three for an attacking role")
     offsets = tuple(exact(strike["at"]) for strike in rhythm)
     require(offsets[0] == 0 and tuple(sorted(set(offsets))) == offsets
             and set(rhythm[0]["voices"]) == roles,

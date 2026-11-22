@@ -5,7 +5,8 @@ from typing import Iterator, Mapping
 
 from .quantities import quantity
 from .tree_frame import Frame
-from .tree_values import Budget, ranked, require
+from .tree_budget import Budget
+from .tree_values import ranked, require
 
 _ZERO = F(0)
 

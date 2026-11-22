@@ -10,8 +10,8 @@ resources:
   tonal_minor: {kind: harmonic_rules, file: prelude/tonal_minor.yaml, sha256: 6ba374cd4a3581b94c79935f1c7103b5fcd95c49f4c19c058d069a3ca84a5a1c}
   chord_minor: {kind: harmonic_rules, file: prelude/chord_minor.yaml, sha256: 125c305ea832bdb10e0506771433e98bad51cdcd759773a2a49681689ce09f43}
   close_minor: {kind: cadence_rules, file: prelude/cadences.yaml, sha256: b5581be7c9ced7a85d5b05dbe85d24869cfb9e11dc8d1743de33d32049e8f367}
-  chord_opening_roles: {kind: role_rules, file: prelude/chord_opening_roles.yaml, sha256: 957302bc0dc9cd36a97add5af5e2b43114732e3af9c6625c7c2e2e59acdba341}
-  chord_body_roles: {kind: role_rules, file: prelude/chord_body_roles.yaml, sha256: 449cd0a6c2f908f729400ab928319ee4d24fd99b2807ba0fe7186adb39660dfe}
+  chord_opening_roles: {kind: role_rules, file: prelude/chord_opening_roles.yaml, sha256: 0f0c1191eed762a7e35ecc1d87ec5d12c3a6fa47534702d7710a736c7e8b74e8}
+  chord_body_roles: {kind: role_rules, file: prelude/chord_body_roles.yaml, sha256: 59980dcd415204b700027c231e6b6c5ce9c6bad26bb18f89028fc2b8306a3d0c}
   chord_close_major: {kind: cadence_rules, file: prelude/chord_close_major.yaml, sha256: 11c0f6dc84a8adc744e5310ac56b5876ff882e6acde53a402f4e75e1ff8d2ee7}
   chord_close_minor: {kind: cadence_rules, file: prelude/chord_close_minor.yaml, sha256: 56a08d0894a0f6a44c71f8b0b6741762a48c1714df24edeea4f5f3ac99ef081f}
 variants:

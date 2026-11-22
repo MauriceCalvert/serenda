@@ -3,7 +3,8 @@ from fractions import Fraction as F
 from typing import Iterator, Mapping
 
 from .loader import weighted
-from .tree_values import Budget, exact, ranked, require
+from .tree_budget import Budget
+from .tree_values import exact, ranked, require
 from .tree_tonality import DEGREES, OCTAVE, Key, Slot, area, pitches
 from .tree_frame import Frame
 

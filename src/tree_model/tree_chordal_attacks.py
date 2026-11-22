@@ -2,7 +2,8 @@
 from fractions import Fraction
 from typing import Iterator, Mapping
 
-from .loader import mapping, weighted
+from .loader import weighted
+from .tree_rule_validation import strike_rule
 from .tree_demands import Demand, DeviceContext
 from .tree_frame import Frame
 from .tree_tonality import Slot, pitches
@@ -24,26 +25,19 @@ def materialize(context: DeviceContext, frame: Frame, slot: Slot, roles: tuple[s
                 end: Fraction) -> tuple[Demand, ...]:
     rows = []
     for role, part in zip(roles, parts, strict=True):
-        events = [(start + exact(strike["at"]), strike.get("move", False))
+        events = [(start + exact(strike["at"]), strike.get("move", False), strike.get("grips", {}).get(role, 1))
                   for strike in pattern if role in strike["voices"]]
         band = context.band(part, rule["registers"][role])
         members = slot.chord()
         choices = rule["relations"]["bass_members"] if role == "bass" else range(1, len(members) + 1)
         domain = tuple(sorted({pitch for index in choices for pitch in pitches(members[index - 1], band)}))
-        stops = [onset for onset, _ in events[1:]] + [end]
-        for (onset, move), stop in zip(events, stops, strict=True):
+        stops = [onset for onset, _, _ in events[1:]] + [end]
+        for (onset, move, grip_size), stop in zip(events, stops, strict=True):
             rows.append(Demand(onset, stop - onset, part, frame.address, domain,
-                               rule["weights"]["leap_semitones"], must_move=move, voiced_chord=True))
+                               rule["weights"]["leap_semitones"], must_move=move, voiced_chord=True, grip_size=grip_size))
     return tuple(rows)
 
 
 def fits(pattern: tuple, span: Fraction, roles: tuple[str, ...], address: str) -> bool:
-    for strike in pattern:
-        fields = "at voices move" if "move" in strike else "at voices"
-        mapping(strike, fields, address)
-        require(set(strike["voices"]) <= set(roles) and strike["voices"], address, "invalid strike voices")
-        require(type(strike.get("move", False)) is bool, address, "move must be boolean")
-    offsets = tuple(exact(strike["at"]) for strike in pattern)
-    require(offsets and offsets[0] == 0 and tuple(sorted(set(offsets))) == offsets
-            and set(pattern[0]["voices"]) == set(roles), address, "strikes must start together and increase")
-    return offsets[-1] < span
+    strike_rule(pattern, set(roles), address)
+    return exact(pattern[-1]["at"]) < span

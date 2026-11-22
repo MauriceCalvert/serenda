@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 from fractions import Fraction as F
 
-from .tree_values import Budget, require
+from .tree_budget import Budget
+from .tree_values import require
 
 Coefficients = dict[int, F]
 

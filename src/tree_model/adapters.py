@@ -15,6 +15,7 @@ from exordium.exordium_buildmid import NOTE_WRITER, REAL_MID_WRITER
 from midi.subject_writer_shared import TICKS_PER_WHOLE
 from mix.consort_loader import consort_voice_count, load_consort_binding
 from theory.grid_harmony import degree_of_pc
+from output.note_lines import write_lines
 
 from .tree_encoding import encode
 from .loader import named
@@ -54,7 +55,7 @@ def report(notes: tuple[Attack, ...], plan: dict, slots: tuple[Slot, ...], scori
     for row in notes:
         slot = next(slot for slot in grid.slots if slot.start <= row.onset < slot.end)
         degree = degree_of_pc(pc=row.pitch % 12, key=slot.local_key)
-        written.append(Note(row.pitch, row.onset, row.duration, row.part, degree, slot.local_key))
+        written.append(Note(row.pitch, row.onset, row.duration, row.part, degree, slot.local_key, grip=row.grip))
     arrival = sorted({value["close"]["arrival"] for value in plan["ports"].values() if "close" in value},
                      key=Fraction)
     faults = check_piece(written, tuple(plan["bindings"]["metre"]), voice_ranges=scoring.voice_compass(),
@@ -88,6 +89,9 @@ def publish(result: TreeComposition, request: TreeRequest, target: Path, *, plan
             metre = tuple(plan["bindings"]["metre"])
             programs = {part: instrument.gm_program for part, instrument in scoring.assignments.items()}
             NOTE_WRITER.write_note(events, metre, stage / "notes.note")
+            if any(row.grip for row in result.notes):
+                write_lines([Note(row.pitch, row.onset, row.duration, row.part, 1, grip=row.grip)
+                             for row in result.notes], stage / "notes.lines")
             REAL_MID_WRITER.write_mid(events, metre, request.home, stage / "notes.mid",
                                       plan["bindings"]["tempo"], programs)
         stage.rename(target)
