@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "movements": [
+    {
+      "catalog": "BWV",
+      "number": 540,
+      "ordinal": 1,
+      "sha256": "c7325f4b9884000834252d02cecd9cf4a3786c8bfc405910c2ff95b0b9b217ca",
+      "claims": [
+        {"name":"Opening lower answer, 34 bars","operation":"transpose","source":[1,0,"51/4"],"target":[3,"3/4","27/2"],"shift":-12},
+        {"name":"Dominant return, 31 bars","operation":"transpose","source":[1,0,"93/8"],"target":[2,"123/4","339/8"],"shift":-17},
+        {"name":"Upper answer in the return, 14 bars","operation":"transpose","source":[2,"123/4",36],"target":[1,"63/2","147/4"],"shift":24}
+      ]
+    },
+    {
+      "catalog": "BWV",
+      "number": 565,
+      "ordinal": 1,
+      "sha256": "90d9980c9c7c33feebf15b25f7c78721931cc5215e21ed77cfabad36f7d9f437",
+      "claims": [
+        {"name":"Echo lowers the moving line","operation":"transpose","source":[1,13,14],"target":[1,14,15],"shift":-12},
+        {"name":"Echo retains the repeated A","operation":"transpose","source":[2,13,14],"target":[2,14,15],"shift":0},
+        {"name":"Whole fugue subject answered a fourth higher","operation":"transpose","source":[3,"473/16","505/16"],"target":[2,"505/16","537/16"],"shift":5}
+      ]
+    },
+    {
+      "catalog": "BWV",
+      "number": 772,
+      "ordinal": 1,
+      "sha256": "89fe9a3111bf6db962b840a1aa42d334644561523f1d52dea068abc8dffece9c",
+      "sections": [
+        ["Opening imitations",0,2],
+        ["Descending sequence of inverted heads",2,4],
+        ["Approach to G",4,"97/16"],
+        ["G arrival and imitative continuation","97/16",9],
+        ["Middle development",9,14],
+        ["A-minor arrival and development",14,18],
+        ["Tonic return and approach",18,21],
+        ["Final tonic",21,22]
+      ],
+      "claims": [
+        {"name":"Opening octave reply","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"9/16",1],"shift":-12},
+        {"name":"Dominant statement in the upper part","operation":"transpose","source":[1,"1/16","1/2"],"target":[1,"17/16","3/2"],"shift":7},
+        {"name":"Dominant reply in the lower part","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"25/16",2],"shift":-5},
+        {"name":"Inversion at A5","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[1,"33/16","5/2"],"anchor":81,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Inversion at F5","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[1,"41/16",3],"anchor":77,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Inversion at D5","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[1,"49/16","7/2"],"anchor":74,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Inversion at B4 with F-sharp","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[1,"57/16",4],"anchor":71,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,6,7,9,11]},
+        {"name":"G-major arrival starts a lower entry","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"97/16","13/2"],"shift":-17},
+        {"name":"The arriving entry begins while upper G sounds","operation":"sounding_together","held":[1,6,67],"entry":[2,"97/16",43]},
+        {"name":"G-major arrival answers in the upper voice","operation":"transpose","source":[1,"1/16","1/2"],"target":[1,"105/16",7],"shift":7},
+        {"name":"Home return one octave higher","operation":"transpose","source":[1,"1/16","1/2"],"target":[1,"289/16","37/2"],"shift":12},
+        {"name":"D statement under the upper voice","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"65/16","9/2"],"shift":-10},
+        {"name":"D statement again after G arrival","operation":"transpose","source":[1,"1/16","1/2"],"target":[2,"113/16","15/2"],"shift":-10},
+        {"name":"Upper A statement in a new scale","operation":"diatonic_transpose","source":[1,"1/16","1/2"],"target":[1,"121/16",8],"anchor":69,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower G inversion","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"129/16","17/2"],"anchor":67,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower A inversion","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"145/16","19/2"],"anchor":69,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower B-flat inversion","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"161/16","21/2"],"anchor":70,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,10]},
+        {"name":"Lower G inversion within bar 11","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"169/16",11],"anchor":67,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower E inversion","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"177/16","23/2"],"anchor":64,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower C inversion with G-sharp","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[2,"185/16",12],"anchor":60,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,8,9,11]},
+        {"name":"E-based head delays and raises its terminal attack","operation":"segmented_transpose","source":[1,"1/16","1/2"],"target":[1,"193/16","201/16"],"segments":[[6,4],[1,16]],"terminal_delay":"1/16"},
+        {"name":"Upper A inversion over the new bass at bar 15","operation":"transpose","source":[1,"33/16","5/2"],"target":[1,"225/16","29/2"],"shift":0},
+        {"name":"Upper E head in bar 16","operation":"diatonic_transpose","source":[1,"1/16","1/2"],"target":[1,"241/16","31/2"],"anchor":76,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower A head in bar 16","operation":"diatonic_transpose","source":[1,"1/16","1/2"],"target":[2,"249/16",16],"anchor":57,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Upper G inversion in bar 17","operation":"scale_inversion","source":[1,"1/16","1/2"],"target":[1,"257/16","33/2"],"anchor":79,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Upper D head in bar 18","operation":"diatonic_transpose","source":[1,"1/16","1/2"],"target":[1,"273/16","35/2"],"anchor":74,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,11]},
+        {"name":"Lower G head with B-flat in bar 18","operation":"diatonic_transpose","source":[1,"1/16","1/2"],"target":[2,"281/16",18],"anchor":55,"source_scale":[0,2,4,5,7,9,11],"target_scale":[0,2,4,5,7,9,10]},
+        {"name":"Bar 19 follows the tonic head with an E head","operation":"transpose","source":[1,"241/16","31/2"],"target":[1,"297/16",19],"shift":0},
+        {"name":"Lower D head in bar 20","operation":"transpose","source":[1,"273/16","35/2"],"target":[2,"313/16",20],"shift":-24},
+        {"name":"Upper B-flat inversion in the closing approach","operation":"transpose","source":[2,"161/16","21/2"],"target":[1,"321/16","41/2"],"shift":0},
+        {"name":"Short tonic roll completes the Invention","operation":"sonority","window":[21,"337/16"],"pitch_classes":[0,4,7]}
+      ]
+    },
+    {
+      "catalog": "BWV",
+      "number": 847,
+      "ordinal": 2,
+      "sha256": "3a681564a19caab654a67e3faa1b1194bb53d4cd41efb16ea90356625bd86ecf",
+      "sections": [
+        ["Opening subject",0,"17/8"],
+        ["Tonal answer and first countersubject","17/8","33/8"],
+        ["First episode","33/8","49/8"],
+        ["Bass entry and two countersubjects","49/8","65/8"],
+        ["Episode before the E-flat entry","65/8","81/8"],
+        ["E-flat entry and continuation","81/8",12],
+        ["Episode before the G entry",12,"113/8"],
+        ["Middle G entry","113/8",16],
+        ["Development toward the tonic entry",16,"153/8"],
+        ["Upper tonic entry","153/8","169/8"],
+        ["Long episode","169/8",25],
+        ["Late entries and close",25,31]
+      ],
+      "claims": [
+        {"name":"Tonal answer changes one structural dominant","operation":"tonal_answer","source":[2,"1/8","33/16"],"target":[1,"17/8","65/16"],"tonic":0,"dominant":7,"structural_dominants":[3]},
+        {"name":"The tonal mutation still sounds at the next opposing attack","operation":"sounding_together","held":[1,"19/8",72],"entry":[2,"39/16",62]},
+        {"name":"Subject in the bass at bar 7","operation":"transpose","source":[2,"1/8","33/16"],"target":[3,"49/8","129/16"],"shift":-12},
+        {"name":"Tonal answer restated at bar 15","operation":"transpose","source":[1,"17/8","65/16"],"target":[2,"113/8","257/16"],"shift":-12},
+        {"name":"Bar 20 reassigns the bass subject to the upper part","operation":"transpose","source":[3,"49/8","129/16"],"target":[1,"153/8","337/16"],"shift":12},
+        {"name":"Bar 20 reassigns the first countersubject to the middle part","operation":"transpose","source":[1,"49/8","129/16"],"target":[2,"153/8","337/16"],"shift":-12},
+        {"name":"Bar 20 adapts the second countersubject in the bass","operation":"segmented_transpose","source":[2,"53/8","129/16"],"target":[3,"157/8","337/16"],"segments":[[3,-36],[7,-24],[2,-19]]},
+        {"name":"Subject recast in E-flat major","operation":"diatonic_transpose","source":[2,"1/8","33/16"],"target":[1,"81/8","193/16"],"anchor":75,"source_scale":[0,2,3,5,7,8,11],"target_scale":[0,2,3,5,7,8,10]},
+        {"name":"Episode at bar 9 takes the subject head at the fifth","operation":"transpose","source":[2,"1/8","9/16"],"target":[1,"65/8","137/16"],"shift":7},
+        {"name":"Episode at bar 10 takes the head in F major","operation":"diatonic_transpose","source":[2,"1/8","9/16"],"target":[1,"73/8","153/16"],"anchor":77,"source_scale":[0,2,3,5,7,8,11],"target_scale":[0,2,4,5,7,9,10]},
+        {"name":"Bar 22 begins with the bass model from bar 9","operation":"transpose","source":[3,"17/2",9],"target":[3,21,"43/2"],"shift":0},
+        {"name":"Bar 22 continues with the bass model from bar 10","operation":"transpose","source":[3,9,"19/2"],"target":[3,"43/2",22],"shift":0},
+        {"name":"Bar 23 reuses the second half of bar 10","operation":"transpose","source":[3,"19/2",10],"target":[3,22,"45/2"],"shift":0},
+        {"name":"Bar 23 sequences the second bass model down a step","operation":"diatonic_transpose","source":[3,"43/2",22],"target":[3,"45/2",23],"anchor":39,"source_scale":[0,2,3,5,7,8,10],"target_scale":[0,2,3,5,7,8,10]},
+        {"name":"Bar 24 sequences the first bass model down two steps","operation":"diatonic_transpose","source":[3,21,"43/2"],"target":[3,23,"47/2"],"anchor":44,"source_scale":[0,2,3,5,7,8,10],"target_scale":[0,2,3,5,7,8,10]},
+        {"name":"Bar 24 inflects the next sequence with B-natural and A-natural","operation":"diatonic_transpose","source":[3,"43/2",22],"target":[3,"47/2",24],"anchor":38,"source_scale":[0,2,3,5,7,8,10],"target_scale":[0,2,3,5,7,9,11]},
+        {"name":"Late bass statement quotes the subject from inside its span","operation":"transpose","source":[2,"5/8","23/16"],"target":[3,"209/8","431/16"],"shift":-24},
+        {"name":"Upper statement over final tonic pedal quotes the first 14 attacks","operation":"transpose","source":[2,"1/8","3/2"],"target":[1,"229/8",30],"shift":0},
+        {"name":"The final tonic triad sounds over the pedal","operation":"sonority","window":["61/2","489/16"],"pitch_classes":[0,4,7]}
+      ]
+    }
+  ]
+}
