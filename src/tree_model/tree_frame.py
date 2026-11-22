@@ -21,6 +21,9 @@ class Frame:
     scopes: tuple[tuple[str, str], ...] = ()
     span_expr: object = None
     offsets: tuple = ()
+    output_types: Mapping = field(default_factory=dict)
+    choice_order: tuple[str, ...] = ()
+    selected_option: str | None = None
 
     def walk(self) -> Iterator["Frame"]:
         yield self

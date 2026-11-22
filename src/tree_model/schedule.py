@@ -72,8 +72,10 @@ class Expansion:
     def choice(self, spec: Mapping, ident: str, where: str,
                indices: tuple, scopes: tuple) -> Iterator[Frame]:
         options = {item["id"]: item for item in spec["options"]}
-        for key in ranked(self.seed, where, "option", [(key, row["weight"]) for key, row in options.items()]):
+        order = tuple(ranked(self.seed, where, "option", [(key, row["weight"]) for key, row in options.items()]))
+        for key in order:
             row = options[key]
             for child in self.node(row["node"], f"{where}/{key}", indices, (*scopes, (where, key))):
                 yield Frame(ident, where, _ZERO, _ZERO, child.parts, "choose",
-                            row["export"], (child,), indices, scopes)
+                            row["export"], (child,), indices, scopes, output_types=spec["ports"],
+                            choice_order=order, selected_option=key)

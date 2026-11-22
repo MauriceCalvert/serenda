@@ -1,26 +1,15 @@
 """Resolve material and context references and bind their finite relations."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction as F
 from typing import Iterator, Mapping
 
 from .kernels import Kernels
-from .loader import ResourceStore, mapping
+from .loader import ResourceStore, freeze, mapping
 from .tree_values import TreeError, require
 from .quantities import quantity
+from .tree_dependency import producer_order
 from .tree_frame import Frame, resolve
 from .tree_schedule_schema import PORTS
-
-def references(value: object) -> Iterator[Mapping]:
-    if isinstance(value, Mapping):
-        if set(value) == {"ref"}:
-            yield value["ref"]
-        else:
-            for child in value.values():
-                yield from references(child)
-    elif isinstance(value, tuple):
-        for child in value:
-            yield from references(child)
-
 
 @dataclass(frozen=True)
 class ReferenceResolver:
@@ -31,14 +20,31 @@ class ReferenceResolver:
     kinds: Mapping
 
     def target(self, origin: Frame, ref: Mapping) -> Frame:
-        mapping(ref, "node port index", origin.address)
-        node = resolve(self.frames, origin, {key: ref[key] for key in ("node", "index")})
+        node = self.direct(origin, ref)
         port = ref["port"]
         require(port in ("start", "end", "span") or port in PORTS.get(node.op, ())
                 or node.op == "choose" and port in node.args,
                 origin.address, f"{node.address} has no port {port!r}")
-        require(port != "material" or origin.start > node.start, origin.address,
-                f"material must start after {node.address}", "infeasible")
+        is_material = port == "material" or node.output_types.get(port) == "Motif"
+        if is_material and not self.internal_export(origin, node):
+            producer = self.material_origin(node, port)
+            require(origin.start > producer.start, origin.address,
+                    f"material must start after {producer.address}", "infeasible")
+        return node
+
+    def direct(self, origin: Frame, ref: Mapping) -> Frame:
+        mapping(ref, "node port index", origin.address)
+        return resolve(self.frames, origin, {key: ref[key] for key in ("node", "index")})
+
+    def internal_export(self, origin: Frame, producer: Frame) -> bool:
+        return origin.op == "choose" and origin.address in dict(producer.scopes)
+
+    def material_origin(self, node: Frame, port: str) -> Frame:
+        while node.op == "choose":
+            expression = node.args[port]
+            ref = expression["ref"]
+            node = self.direct(node, ref)
+            port = ref["port"]
         return node
 
     def read(self, value: object, origin: Frame, bound: Mapping) -> object:
@@ -64,26 +70,8 @@ class ReferenceResolver:
         return {key: self.read(item, origin, bound) for key, item in value.items()}
 
     def ordered(self) -> tuple[Frame, ...]:
-        done: set[str] = set()
-        visiting: set[str] = set()
-        order = []
-        def visit(node: Frame) -> None:
-            if node.address in done:
-                return
-            require(node.address not in visiting, node.address, "cyclic producer dependency")
-            visiting.add(node.address)
-            for ref in references(node.args):
-                target = self.target(node, ref)
-                if ref["port"] not in ("start", "end", "span"):
-                    visit(target)
-            visiting.remove(node.address)
-            done.add(node.address)
-            order.append(node)
-        priority = {"walk": 0, "cadence": 1}
-        for node in sorted(self.frames, key=lambda frame: priority.get(frame.op, 2)):
-            if node.op in PORTS or node.op == "choose":
-                visit(node)
-        return tuple(order)
+        return producer_order(self.frames, self.target)
+
 
 def musical(order: tuple[Frame, ...], resolver: ReferenceResolver, kernels: Kernels,
             index: int = 0, bound: dict | None = None) -> Iterator[dict]:
@@ -95,7 +83,7 @@ def musical(order: tuple[Frame, ...], resolver: ReferenceResolver, kernels: Kern
     try:  # lawcheck: L001 A failed musical relation prunes this finite alternative.
         args = resolver.read(frame.args, frame, selected)
         for result in kernels.bind(frame, args):
-            yield from musical(order, resolver, kernels, index + 1, selected | {frame.address: result})
+            yield from musical(order, resolver, kernels, index + 1, selected | {frame.address: replace(result, arguments=freeze(args))})
     except TreeError as error:
         if error.kind != "infeasible":
             raise

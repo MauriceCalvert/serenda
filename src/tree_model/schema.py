@@ -1,7 +1,7 @@
 """Validate references and operator ports in every authored branch."""
 from typing import Iterator, Mapping
 
-from .binding import references
+from .tree_dependency import references
 from .loader import ResourceStore, mapping
 from .tree_schema_nodes import AuthoredNode, AuthoredTree, TIME_PORTS
 from .tree_values import require

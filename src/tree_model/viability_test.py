@@ -1,5 +1,6 @@
 """Contracts for exact material and the local-execution proof."""
 from fractions import Fraction as F
+from pathlib import Path
 
 import pytest
 import yaml
@@ -8,7 +9,10 @@ from .tree_demands import Demand
 from .material import Cell, Motif, statement
 from .tree_transforms import transform
 from .tree_values import Attack, Budget, TreeError
-from .adapters import exact_events
+from .adapters import exact_events, publish
+from .binding import ReferenceResolver
+from .loader import ResourceStore
+from .tree_values import TreeComposition, TreeRequest
 from .quantities import quantity
 from .tree_yaml import StrictLoader
 from .tree_frame import Frame, coverage
@@ -105,3 +109,37 @@ def placement_case(first: object, second: object) -> Frame:
 def placement_context() -> Expansion:
     budget = Budget({"max_steps": 100, "max_states": 100, "max_denominator": 256})
     return Expansion(0, {}, {}, F(1), budget, {})
+
+
+def check_choice_can_export_a_motif_at_its_own_start() -> None:
+    source_ref = {"node": "source", "port": "material", "index": ()}
+    source = Frame("source", "choose/pick/source", F(0), F(1), (0,), "make_figure",
+                   scopes=(("choose", "pick"),))
+    owner = Frame("opening", "choose", F(0), F(1), (0,), "choose",
+                  args={"theme": {"ref": source_ref}}, children=(source,), output_types={"theme": "Motif"})
+    listener = Frame("return", "return", F(1, 2), F(1), (0,), "state")
+    resolver = ReferenceResolver((owner, source, listener), {}, F(1), ResourceStore({}, {}), {})
+    assert resolver.target(owner, source_ref) is source
+    assert resolver.target(listener, {"node": "opening", "port": "theme", "index": ()}) is owner
+    with pytest.raises(TreeError, match="must start after"):
+        resolver.target(owner, {"node": "opening", "port": "theme", "index": ()})
+
+
+def check_failed_checker_writes_only_diagnostic_artifacts(tmp_path: Path) -> None:
+    target = tmp_path / "failure"
+    composition = TreeComposition({"variant": "trial"}, (),
+                                  {"diagnostics": ({"severity": "error"},), "error_count": 1})
+    request = TreeRequest("trial", 0, "C", "keyboard_2", "harpsichord")
+    with pytest.raises(TreeError, match="checker_failure"):
+        publish(composition, request, target, plan_only=False)
+    assert {file.name for file in target.iterdir()} == {"plan.json", "check.json"}
+
+
+def check_struck_second_requires_a_contiguous_step() -> None:
+    base = (Demand(F(0), F(1, 4), 0, "strike", (62,)),
+            Demand(F(0), F(1, 4), 1, "strike", (60,)),
+            Demand(F(1, 4), F(1, 4), 1, "finish", (60,)))
+    for resolution in (64, 67):
+        after = Demand(F(1, 4), F(1, 4), 0, "finish", (resolution,))
+        budget = Budget({"max_steps": 100, "max_states": 100})
+        assert (prove((*base, after), budget, {}) is not None) is (resolution == 64)

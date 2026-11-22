@@ -1,5 +1,6 @@
 """Dispatch symbolic devices and compile chordal and cadential obligations."""
 from typing import Iterator, Mapping
+from itertools import product
 
 from .tree_values import require
 from .tree_chordal_attacks import articulated
@@ -34,11 +35,14 @@ class Kernels(LineKernel):
         slots = covering(args["harmony"], frame.start, frame.end)
         if not slots:
             return
+        if "strikes" in rule["relations"]:
+            choices = (articulated(self, frame, slot, args["roles"], parts, rule) for slot in slots)
+            for group in product(*choices):
+                rows = tuple(attack for cell in group for attack in cell)
+                yield BoundDevice({"support": slots, "attacks": rows}, rows)
+            return
         rows = []
         for slot in slots:
-            if "strikes" in rule["relations"]:
-                rows.extend(articulated(self, frame, slot, args["roles"], parts, rule))
-                continue
             at, end = max(slot.start, frame.start), min(slot.end, frame.end)
             for role, part in zip(args["roles"], parts, strict=True):
                 band = self.band(part, rule["registers"][role])

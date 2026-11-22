@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from fractions import Fraction as F
 from typing import Mapping
 
-from .binding import references
+from .tree_dependency import references
 from .loader import mapping
 from .quantities import quantity
 from .schedule import Expansion

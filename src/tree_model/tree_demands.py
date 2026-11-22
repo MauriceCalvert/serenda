@@ -1,5 +1,5 @@
 """Part and pitch domains shared by the device kernels."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction as F
 from typing import Mapping
 
@@ -25,6 +25,7 @@ class BoundDevice:
     ports: Mapping
     attacks: tuple[Demand, ...] = ()
     harmony: tuple[Slot, ...] = ()
+    arguments: Mapping = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

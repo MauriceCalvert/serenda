@@ -6,23 +6,29 @@ from .loader import weighted
 from .tree_frame import Frame
 from .tree_values import TreeRequest, exact, ranked, require
 
-def structure_domains(request: TreeRequest, name: str, variant: Mapping, limit: int) -> Iterator[dict]:
+def structure_orders(request: TreeRequest, name: str, variant: Mapping, limit: int) -> dict[str, tuple]:
     keys = ["metre", "tempo", *sorted(variant["vars"])]
     values = [variant["metres"], variant["tempi"], *(variant["vars"][key]["values"] for key in keys[2:])]
-    domains = []
+    domains = {}
     for key, rows in zip(keys, values, strict=True):
         domain = weighted(rows, f"{name}/{key}", limit)
         restriction = request.metre if key == "metre" else request.tempo if key == "tempo" else None
         narrowed = [pair for pair in domain if restriction is None or pair[0] == restriction]
         require(narrowed, f"{name}/{key}", f"requested {restriction!r} outside {domain!r}", "infeasible")
-        domains.append(tuple(ranked(request.seed, name, key, narrowed)))
+        domains[key] = tuple(ranked(request.seed, name, key, narrowed))
+    return domains
+
+
+def structure_domains(request: TreeRequest, name: str, variant: Mapping, limit: int) -> Iterator[dict]:
+    domains = structure_orders(request, name, variant, limit)
+    keys = tuple(domains)
 
     def choose(index: int, env: dict) -> Iterator[dict]:
         if index == len(keys):
             yield env
             return
-        for option in domains[index]:
-            key = keys[index]
+        key = keys[index]
+        for option in domains[key]:
             kind = variant["vars"][key]["type"] if key in variant["vars"] else ""
             value = exact(option) if kind in ("time", "ratio") else option
             yield from choose(index + 1, env | {key: value})

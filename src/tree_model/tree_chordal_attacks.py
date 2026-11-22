@@ -1,6 +1,6 @@
 """Compile chordal articulation independently of the harmonic rhythm."""
 from fractions import Fraction
-from typing import Mapping
+from typing import Iterator, Mapping
 
 from .loader import mapping, weighted
 from .tree_demands import Demand, DeviceContext
@@ -10,12 +10,18 @@ from .tree_values import exact, ranked, require
 
 
 def articulated(context: DeviceContext, frame: Frame, slot: Slot,
-                roles: tuple[str, ...], parts: tuple[int, ...], rule: Mapping) -> tuple[Demand, ...]:
+                roles: tuple[str, ...], parts: tuple[int, ...], rule: Mapping) -> Iterator[tuple[Demand, ...]]:
     start, end = max(slot.start, frame.start), min(slot.end, frame.end)
     patterns = weighted(rule["relations"]["strikes"], frame.address, context.budget.limits["max_domain"])
     options = tuple((pattern, weight) for pattern, weight in patterns if fits(pattern, end - start, roles, frame.address))
     require(options, frame.address, f"no attack pattern fits slot at {start}", "infeasible")
-    pattern = next(ranked(context.seed, frame.address, f"strikes/{start}", list(options)))
+    for pattern in ranked(context.seed, frame.address, f"strikes/{start}", list(options)):
+        yield materialize(context, frame, slot, roles, parts, rule, pattern, start, end)
+
+
+def materialize(context: DeviceContext, frame: Frame, slot: Slot, roles: tuple[str, ...],
+                parts: tuple[int, ...], rule: Mapping, pattern: tuple, start: Fraction,
+                end: Fraction) -> tuple[Demand, ...]:
     rows = []
     for role, part in zip(roles, parts, strict=True):
         events = [(start + exact(strike["at"]), strike.get("move", False))

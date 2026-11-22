@@ -3,7 +3,7 @@ from dataclasses import replace
 from fractions import Fraction as F
 from typing import Iterator
 
-from .binding import references
+from .tree_dependency import references
 from .schedule import Expansion
 from .tree_frame import Frame, resolve
 from .tree_linear_time import Linear, solve

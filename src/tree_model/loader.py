@@ -1,5 +1,5 @@
 """Read the isolated version-1 grammar and verify its resource closure."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from re import fullmatch
 from types import MappingProxyType
@@ -47,9 +47,9 @@ def weighted(rows: object, where: str, limit: int) -> list[tuple]:
 
 
 def freeze(value: object) -> object:
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return MappingProxyType({key: freeze(child) for key, child in value.items()})
-    if isinstance(value, list):
+    if isinstance(value, (tuple, list)):
         return tuple(freeze(child) for child in value)
     return value
 
@@ -58,6 +58,7 @@ def freeze(value: object) -> object:
 class GenreGrammar:
     data: Mapping
     digest: str
+    sources: Mapping = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -67,7 +68,7 @@ class ResourceStore:
 
 
 def load_grammar(path: Path) -> tuple[GenreGrammar, ResourceStore]:
-    data, digest = read(path)
+    data, digest, source = read(path)
     where = str(path)
     mapping(data, "version genre limits resources variants", where)
     require(type(data["version"]) is int and data["version"] == 1, where, "expected version 1")
@@ -77,7 +78,7 @@ def load_grammar(path: Path) -> tuple[GenreGrammar, ResourceStore]:
         positive(value, where)
     resources, digests = read_resources(data, path.parent.resolve())
     require(isinstance(data["variants"], dict) and data["variants"], where, "missing variants")
-    grammar = GenreGrammar(freeze(data), digest)
+    grammar = GenreGrammar(freeze(data), digest, freeze(source))
     store = ResourceStore(freeze(resources), freeze(digests))
     from .tree_variant import validate_variant
     from .schema import inspect_variant
@@ -102,12 +103,13 @@ def read_resources(data: dict, root: Path) -> tuple[dict, dict]:
         mapping(spec, "kind file sha256", where)
         kind = spec["kind"]
         require(kind in RESOURCE_FIELDS, name, f"unknown resource kind {kind!r}")
+        require(isinstance(spec["file"], str), name, "resource path must be a string")
         target = (root / spec["file"]).resolve()
         components = spec["file"].split("/")
         require(target.is_relative_to(root) and not Path(spec["file"]).is_absolute()
                 and not any(part in ("", ".", "..") for part in components)
                 and not any(c in spec["file"] for c in "\\:"), name, "invalid resource path")
-        resource, raw_hash = read(target)
+        resource, raw_hash, _ = read(target)
         require(raw_hash == spec["sha256"], name, f"resource digest mismatch ({raw_hash})")
         mapping(resource, f"version kind {RESOURCE_FIELDS[kind]}", str(target))
         require(resource["version"] == 1 and resource["kind"] == kind, name, "wrong resource schema")

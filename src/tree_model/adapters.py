@@ -65,7 +65,7 @@ def report(notes: tuple[Attack, ...], plan: dict, slots: tuple[Slot, ...], scori
         owners = sorted({row.owner for row in notes
                          if row.part in fault.voices and row.onset <= fault.onset < row.onset + row.duration})
         diagnostics.append(encode(asdict(fault) | {"onset": str(fault.onset), "addresses": owners}))
-    return {"plan_sha256": sha256(canonical(plan).encode("utf-8")).hexdigest(),
+    return {"plan_sha256": plan_digest(plan),
             "error_count": sum(fault.severity == "error" for fault in faults),
             "warning_count": sum(fault.severity == "warning" for fault in faults),
             "attack_count": len(notes), "diagnostics": diagnostics}
@@ -79,9 +79,10 @@ def publish(result: TreeComposition, request: TreeRequest, target: Path, *, plan
         stage.mkdir()
         plan = result.plan
         (stage / "plan.json").write_text(canonical(plan) + "\n", encoding="utf-8")
+        errors = [row for row in result.check.get("diagnostics", ()) if row["severity"] == "error"]
         if not plan_only:
-            errors = [row for row in result.check["diagnostics"] if row["severity"] == "error"]
-            require(not errors, plan["variant"], canonical(errors), "checker_failure")
+            (stage / "check.json").write_text(canonical(result.check) + "\n", encoding="utf-8")
+        if not plan_only and not errors:
             scoring = scoring_for(request.consort, request.formation)
             events = exact_events(result.notes)
             metre = tuple(plan["bindings"]["metre"])
@@ -89,8 +90,9 @@ def publish(result: TreeComposition, request: TreeRequest, target: Path, *, plan
             NOTE_WRITER.write_note(events, metre, stage / "notes.note")
             REAL_MID_WRITER.write_mid(events, metre, request.home, stage / "notes.mid",
                                       plan["bindings"]["tempo"], programs)
-            (stage / "check.json").write_text(canonical(result.check) + "\n", encoding="utf-8")
         stage.rename(target)
+    kind = result.check.get("failure_kind", "checker_failure")
+    require(not errors, plan["variant"], f"see {target / 'check.json'}", kind)
 
 
 def exact_events(attacks: tuple[Attack, ...]) -> list[NoteEvent]:
@@ -102,3 +104,7 @@ def exact_events(attacks: tuple[Attack, ...]) -> list[NoteEvent]:
                     row.owner, f"time {value} is not representable in both .note and MIDI", "output")
         events.append(NoteEvent(row.onset, row.duration, row.pitch, row.part, 72))
     return events
+
+
+def plan_digest(plan: object) -> str:
+    return sha256(canonical(plan).encode("utf-8")).hexdigest()

@@ -2,18 +2,21 @@
 from fractions import Fraction as F
 from typing import Iterator, Mapping
 
-from .binding import ReferenceResolver, musical, references
+from .binding import ReferenceResolver, musical
+from .tree_dependency import referenced
 from .kernels import Kernels
 from .loader import ResourceStore
 from .schedule import Expansion
 from .tree_frame import Frame, coverage, ledger
 from .tree_temporal import temporal
+from .tree_encoding import encode
 from .tree_tonality import key_of
 from .tree_values import TreeRequest, exact, require
 from .viability import prove
+from .tree_playability import Physical
 
 def bind_candidate(request: TreeRequest, variant: Mapping, resources: ResourceStore, root: Frame,
-                   expansion: Expansion, ranges: Mapping, reach: Mapping) -> Iterator[tuple]:
+                   expansion: Expansion, ranges: Mapping, reach: Mapping, physical: Physical | None) -> Iterator[tuple]:
     frames = ledger(root, set(ranges))
     resolver = ReferenceResolver(frames, expansion.env, expansion.bar, resources, expansion.kinds)
     order = resolver.ordered()
@@ -31,7 +34,7 @@ def bind_candidate(request: TreeRequest, variant: Mapping, resources: ResourceSt
         for row in demands:
             expansion.budget.time(row.onset, row.owner)
             expansion.budget.time(row.duration, row.owner)
-        certificate = prove(demands, expansion.budget, reach)
+        certificate = prove(demands, expansion.budget, reach, physical)
         if certificate is not None:
             yield harmony, bound, certificate, continuation, reference_trace(order, resolver)
 
@@ -52,5 +55,6 @@ def scalar_checks(constraints: tuple, resolver: ReferenceResolver, root: Frame, 
 
 
 def reference_trace(order: tuple[Frame, ...], resolver: ReferenceResolver) -> tuple[dict, ...]:
-    return tuple({"consumer": node.address, "producer": resolver.target(node, ref).address, "port": ref["port"]}
-                 for node in order for ref in references(node.args))
+    return tuple({"consumer": node.address, "producer": resolver.target(node, ref).address, "port": ref["port"],
+                  "argument": "/".join(path), "transform": encode(node.args.get("transform", node.args.get("projection")))}
+                 for node in order for path, ref in referenced(node.args))

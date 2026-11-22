@@ -1,9 +1,10 @@
 """Validate the finite domains in each authored resource kind."""
-from .loader import mapping, weighted
+from .loader import mapping, positive, weighted
+from .tree_rule_validation import cadence_rules, chord_goal, key_area, role_rules
 from .tree_values import exact, require
 
 def validate_resource(resource: dict, where: str, limit: int) -> None:
-    validators = {"motif_rules": motif, "harmonic_rules": harmonic, "cadence_rules": cadence}
+    validators = {"motif_rules": motif, "harmonic_rules": harmonic, "cadence_rules": cadence, "role_rules": role_rules}
     validate = validators.get(resource["kind"])
     if validate is not None:
         validate(resource, where, limit)
@@ -13,8 +14,11 @@ def motif(resource: dict, where: str, limit: int) -> None:
     mapping(resource["accents"], "required_phase require_chord_tone", where)
     phases = {exact(value) for value in resource["accents"]["required_phase"]}
     lengths = {exact(value) for value, _ in weighted(resource["lengths"], where, limit)}
-    weighted(resource["first_degrees"], where, limit)
-    weighted(resource["steps"], where, limit)
+    require(type(resource["accents"]["require_chord_tone"]) is bool, where, "invalid accent flag")
+    for degree, _ in weighted(resource["first_degrees"], where, limit):
+        positive(degree, where)
+    for step, _ in weighted(resource["steps"], where, limit):
+        require(type(step) is int, where, "motif steps must be integers")
     for rhythm, _ in weighted(resource["rhythms"], where, limit):
         at = exact(0)
         onsets = set()
@@ -28,13 +32,28 @@ def motif(resource: dict, where: str, limit: int) -> None:
 
 def harmonic(resource: dict, where: str, limit: int) -> None:
     require(resource["entrances"] and resource["exits"], where, "missing chord goals")
-    for rows in resource["transitions"].values():
-        weighted(rows, where, limit)
+    for numeral in (*resource["entrances"], *resource["exits"]):
+        chord_goal(numeral, where)
+    for numeral, rows in resource["transitions"].items():
+        chord_goal(numeral, where)
+        for target, _ in weighted(rows, where, limit):
+            chord_goal(target, where)
+    for edge in resource["key_edges"]:
+        mapping(edge, "from to weight", where)
+        key_area(edge["from"], where)
+        key_area(edge["to"], where)
+        positive(edge["weight"], where)
+    for pivot in resource["pivots"]:
+        mapping(pivot, "from to exit entry", where)
+        key_area(pivot["from"], where)
+        key_area(pivot["to"], where)
+        chord_goal(pivot["exit"], where)
+        chord_goal(pivot["entry"], where)
     require(all(exact(value) > 0 for value, _ in weighted(resource["slot_lengths"], where, limit)),
             where, "slot lengths must be positive")
 
 
 def cadence(resource: dict, where: str, limit: int) -> None:
-    weighted(resource["lead_in"], where, limit)
+    cadence_rules(resource, where, limit)
     require(all(exact(value) > 0 for value, _ in weighted(resource["tail"], where, limit)),
             where, "tail lengths must be positive")

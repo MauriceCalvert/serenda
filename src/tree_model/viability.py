@@ -4,13 +4,12 @@ from fractions import Fraction
 from itertools import groupby, product
 from typing import Mapping
 
-from common.constants import PIECE_CONSONANT_SEMITONE_CLASSES
+from .tree_boundary import State, closes, pending_seconds, voicing_cost
 from .tree_demands import Demand
-from .tree_tonality import OCTAVE
+from .tree_playability import Physical
 from .tree_values import Attack, Budget, require
 
-State = tuple[tuple[int, int, Fraction], ...]
-EMPTY: State = ()
+EMPTY = State()
 
 
 @dataclass(frozen=True)
@@ -26,9 +25,10 @@ class Certificate:
     policy: tuple[dict[State, tuple[Edge, ...]], ...]
 
 
-def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budget) -> list[Edge]:
+def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budget,
+          physical: Physical | None = None) -> list[Edge]:
     at = group[0].onset
-    previous = {part: (pitch, release) for part, pitch, release in state}
+    previous = {part: (pitch, release) for part, pitch, release in state.pitches}
     live = {part: pitch for part, (pitch, release) in previous.items() if release > at}
     parts = tuple(row.part for row in group)
     if live.keys() & set(parts):
@@ -41,7 +41,11 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
             continue
         updated = dict(previous)
         updated.update({row.part: (pitch, at + row.duration) for row, pitch in zip(group, pitches, strict=True)})
-        sounding = live | dict(zip(parts, pitches, strict=True))
+        attacks = dict(zip(parts, pitches, strict=True))
+        sounding = live | attacks
+        pending = pending_seconds(state, group, attacks)
+        if pending is None or physical is not None and not physical.permits(sounding):
+            continue
         if any(max(values) - min(values) > maximum for members, maximum in reach.items()
                if len(values := [p for part, p in sounding.items() if part in members]) > 1):
             continue
@@ -52,34 +56,30 @@ def edges(group: tuple[Demand, ...], state: State, reach: Mapping, budget: Budge
                             for right, right_pitch in sounding.items() if left < right)
         cost = sum(row.leap_cost * abs(pitch - previous.get(row.part, (pitch, at))[0])
                    for row, pitch in zip(group, pitches, strict=True))
-        state_out = tuple((part, pitch, release) for part, (pitch, release) in sorted(updated.items()))
+        state_out = State(tuple((part, pitch, release) for part, (pitch, release) in sorted(updated.items())), pending)
         shape = sum(row.pitches.index(pitch) for row, pitch in zip(group, pitches, strict=True)
                     if row.prefer_shape)
         result.append(Edge(state_out, pitches, (crossing_cost, shape + voicing_cost(group, sounding), cost)))
     return result
 
 
-def voicing_cost(group: tuple[Demand, ...], sounding: Mapping) -> int:
-    if len(sounding) != 2 or not any(row.voiced_chord for row in group):
-        return 0
-    high, low = max(sounding.values()), min(sounding.values())
-    interval = (high - low) % OCTAVE  # lawcheck: L028 Fold the vertical into a semitone class.
-    if interval not in PIECE_CONSONANT_SEMITONE_CLASSES:
-        return 2
-    return int(interval == 0)
-
-
-def prove(demands: tuple[Demand, ...], budget: Budget, reach: Mapping) -> Certificate | None:
+def prove(demands: tuple[Demand, ...], budget: Budget, reach: Mapping,
+          physical: Physical | None = None) -> Certificate | None:
     groups = tuple(tuple(items) for _, items in groupby(
         sorted(demands, key=lambda row: (row.onset, row.part, row.owner)), key=lambda row: row.onset))
+    if not groups:
+        return None
+    if physical is not None:
+        physical.check_clock(demands)
     incoming: set[State] = {EMPTY}
     relations = []
     for group in groups:
-        layer = {state: edges(group, state, reach, budget) for state in sorted(incoming)}
+        layer = {state: edges(group, state, reach, budget, physical) for state in sorted(incoming)}
         incoming = {edge.state for options in layer.values() for edge in options}
         if not incoming:
             return None
         relations.append(layer)
+    incoming = {state for state in incoming if closes(state, groups[-1][0].onset)}
     policy = []
     for layer in reversed(relations):
         best = {}
@@ -102,6 +102,10 @@ def execute(certificate: Certificate, actuators: Mapping) -> tuple[Attack, ...]:
         edge = policy[state][0]
         for row, pitch in zip(group, edge.pitches, strict=True):
             events.append(Attack(row.onset, row.duration, pitch, row.part, actuators[row.part],
-                                 row.owner, f"{row.owner}/{index}/{row.part}"))
+                                 row.owner, attack_id(row, index)))
         state = edge.state
     return tuple(events)
+
+
+def attack_id(row: Demand, step: int) -> str:
+    return f"{row.owner}/{step}/{row.part}"
