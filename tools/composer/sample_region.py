@@ -11,6 +11,8 @@ def preview_region(region: dict[str, str], asset: dict) -> dict:
             "low": sfz_key(region.get("lokey", "0")),
             "high": sfz_key(region.get("hikey", "127")),
             "db": float(region.get("volume", "0")),
+            "cc1_gain_db": float(region.get("gain_cc1", "0")),
+            "cc1_default": int(region.get("set_cc1", "0")),
             "tune": float(region.get("tune", "0")),
             "offset": int(region.get("offset", "0")) / soundfile.info(asset["file"]).samplerate,
             "velocity_low": int(region.get("lovel", "0")),

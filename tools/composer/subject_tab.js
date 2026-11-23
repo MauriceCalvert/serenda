@@ -143,7 +143,40 @@ const subjectBrowser = (() => {
     tree.append(branch);
   }
 
-  async function open() {
+  async function restore(selection) {
+    if (!selection) { notes(); return; }
+    const {subject_choice: choice, import_token: token} = selection;
+    const shown = current?.identifier;
+    const sameChoice = choice && shown?.subject_choice?.frame === choice.frame && shown.subject_choice.stem === choice.stem;
+    if (sameChoice || (token && shown?.import_token === token)) {
+      ++pending;
+      status.textContent = "";
+      notes();
+      return;
+    }
+    if (choice) {
+      await loadDetail(choice.frame, choice.stem);
+      return;
+    }
+    if (!token) return;
+    const version = ++pending;
+    status.textContent = "Loading subject…";
+    try {
+      const detail = await requestSubject("import_detail", {import_token:token});
+      if (version !== pending) return;
+      show(detail, selection);
+      status.textContent = "";
+    } catch (error) {
+      if (version === pending) status.textContent = error.message;
+    }
+  }
+
+  function open(selection) {
+    loadFrames();
+    restore(selection);
+  }
+
+  async function loadFrames() {
     if (sourcesLoaded) { notes(); return; }
     sourcesLoaded = true;
     try {

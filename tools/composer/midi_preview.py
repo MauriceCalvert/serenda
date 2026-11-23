@@ -7,6 +7,7 @@ from sys import path as module_path
 from mido import MidiFile
 
 from composer_inputs import ROOT, read_yaml, preview_instruments
+from mix.consort import load_consort
 from composer_jobs import dashboard
 from common.constants import KEYSWITCH_VELOCITY, RENDER_TARGET_LUFS
 from theory.metre import bar_length
@@ -16,12 +17,15 @@ module_path.insert(0, str(ROOT / "tools" / "lab"))
 from lab_core import parse_note_file
 
 
-def playback_notes(path: Path, *, humanised: bool) -> list[dict]:
+def playback_events(path: Path, *, humanised: bool) -> tuple[list[dict], dict]:
     pending: dict[tuple[int, int], deque[tuple[float, int]]] = defaultdict(deque)
     time = 0.0
     notes: list[dict] = []
+    controls: dict[int, dict[int, list[tuple[float, int]]]] = defaultdict(lambda: defaultdict(list))
     for event in MidiFile(path):
         time += event.time
+        if event.type == "control_change" and event.control in (1, 7):
+            controls[event.channel][event.control].append((time, event.value))
         if event.type not in {"note_on", "note_off"}:
             continue
         key = event.channel, event.note
@@ -34,8 +38,7 @@ def playback_notes(path: Path, *, humanised: bool) -> list[dict]:
                 continue
             notes.append({"start": start, "length": time - start, "midi": event.note,
                           "track": event.channel, "velocity": velocity})
-    return notes
-
+    return notes, controls
 
 
 def roll_data(folder: Path) -> dict | None:
@@ -51,7 +54,13 @@ def roll_data(folder: Path) -> dict | None:
     human_midi = path.with_suffix(".human.mid")
     humanised = human_midi.is_file()
     midi = human_midi if humanised else path.with_suffix(".mid")
+    notes, controls = playback_events(midi, humanised=humanised)
+    binding = {"voice_count": brief["voice_count"], "layout": brief.get("consort_layout")}
+    consort = brief["consort"]
+    mix = load_consort(consort, **binding)[1] if consort else None
+    levels = mix.levels if mix else (0.0,) * brief["voice_count"]
+    instruments = tuple(patch.name for patch in mix.mixes) if mix else preview_instruments(consort=None, **binding)
     return {"humanised": humanised, "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
             "metre": metre, "seconds": float(elapsed), "errors": errors, "render_lufs": RENDER_TARGET_LUFS,
-            "midi_notes": playback_notes(midi, humanised=humanised),
-            "instruments": preview_instruments(consort=brief["consort"], voice_count=brief["voice_count"], layout=brief.get("consort_layout"))}
+            "midi_notes": notes, "controls": controls, "levels": levels,
+            "instruments": instruments}

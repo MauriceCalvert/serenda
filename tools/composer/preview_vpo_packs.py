@@ -10,7 +10,7 @@ from zipfile import BadZipFile, ZipFile, ZipInfo
 from zlib import crc32
 
 from sample_archive import ArchiveSource, RemoteWaveArchive, atomic_asset, blob_id
-from publisher.sfz_regions import sfz_regions
+from publisher.sfz_regions import sfz_regions, sfz_scope_blocks, sfz_uncommented
 from sample_region import preview_region
 
 _ROOT = "Virtual-Playing-Orchestra3/"
@@ -114,5 +114,7 @@ def build_vpo(cache: Path, stem: str, report: Callable[[str, bool], None]) -> li
     if not local.is_file() or local.read_bytes() != encoded:
         report(f"Building the VPO {stem} pack.", True)
         atomic_asset(local, encoded)
-    return [preview_region(row, downloaded[_member(row["sample"], patch)])
+    controls = {name: value for block in sfz_scope_blocks(sfz_uncommented(text))
+                if block.header == "control" for name, value in block.opcodes}
+    return [preview_region({**controls, **row}, downloaded[_member(row["sample"], patch)])
             for row in _preview_regions(regions, patch)]

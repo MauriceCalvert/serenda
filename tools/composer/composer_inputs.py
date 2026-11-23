@@ -1,5 +1,6 @@
 """Resolve composer form choices and register operator-supplied MIDI subjects."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import yaml
@@ -13,6 +14,7 @@ from composer_variants import seeded_variant, variant_names
 from common.constants import KEY_PC
 from brief.brief_prize_frames import PrizeOption, draws_prizes, prize_options
 from composer_subject_actions import subject_pin, subject_request
+from composer_subject_import import subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
 from mix.consort import load_consort
@@ -136,6 +138,8 @@ def preview(data: dict) -> dict:
         "tunes": tune_sources() if resolved.composition_model == "cantus_variation" else (),
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "subject": subject,
+        "subject_choice": None if option is None else {
+            "frame": subject_frame(replace(resolved, subject_length_bars=option.bars)), "stem": option.subject},
         "warning": binding_warning or warning,
         "consort_reset": bool(binding_warning) and "consort" not in brief,
     }

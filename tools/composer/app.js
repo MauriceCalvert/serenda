@@ -4,7 +4,7 @@ const controls = {};
 const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const minimumSeed = 1000, maximumSeed = 9999;
-let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
+let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options, suggestedSubject;
 const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
 const helpHoverDelayMs = 900;
@@ -136,7 +136,7 @@ function activate(tab) {
   }
   if ($("render-download")) $("render-download").hidden = tab !== "messages";
   $("pack-progress").hidden = tab !== "messages" || !$("pack-progress").textContent;
-  if (tab === "subject") { stopPlayback(); subjectBrowser.open(); }
+  if (tab === "subject") { stopPlayback(); subjectBrowser.open(options || suggestedSubject); }
   else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
@@ -223,6 +223,7 @@ function applyPreview(data, consort, tune) {
   $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
   $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
+  suggestedSubject = data.subject_choice ? {subject_choice:data.subject_choice} : undefined;
   $("subject").value = options?.filename || data.subject || "";
 }
 async function refresh(reroll, saved = null, selection = {}) {
@@ -230,6 +231,7 @@ async function refresh(reroll, saved = null, selection = {}) {
   checkingMetre = false;
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
+  suggestedSubject = undefined;
   preparePreview([]);
   defaults = undefined;
   subject.value = "";
@@ -284,6 +286,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     intricacy:$("intricacy").value};
   checkingMetre = true;
   if (!keepCustom) options = undefined;
+  suggestedSubject = undefined;
   subject.value = options?.filename || ""; update();
   try {
     const first = await api("/preview",data);
@@ -302,6 +305,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     }
     if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
     if (defaults) defaults = {...defaults, tempo:result.tempo};
+    suggestedSubject = result.subject_choice ? {subject_choice:result.subject_choice} : undefined;
     subject.value = options?.filename || result.subject || "";
     if (preferredMetre && metre && metre !== preferredMetre) message("Time signature " + preferredMetre + " is unavailable for these settings. Switched to " + metre + ".");
     else if (result.warning && !options) message(result.warning);

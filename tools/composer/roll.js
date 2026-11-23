@@ -106,6 +106,7 @@ async function playRoll(from) {
     if (version !== state.playbackVersion) return;
     const request = state.previewAudio ||= preparePreviewAudio({
       end:state.durSec, instruments:state.noteMeta.instruments, notes:state.midiNotes,
+      levels:state.noteMeta.levels, controls:state.noteMeta.controls,
       target:state.noteMeta.render_lufs ?? -23
     });
     request.catch(() => { if (state.previewAudio === request) state.previewAudio = null; });

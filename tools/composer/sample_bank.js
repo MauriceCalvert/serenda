@@ -74,11 +74,32 @@ function regionDistance(region, {midi, velocity}) {
   return outside * 16384 + dynamic * 128 + Math.abs(region.pitch - midi);
 }
 
-function noteGain(note, region) {
-  return .38 * (note.velocity / 100) ** .35 * 10 ** (region.db / 20);
+const midiControllerMax = 127;
+const dbGain = db => 10 ** (db / 20);
+
+function controllerIndex(points, at) {
+  let low = 0, high = points.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (points[mid][0] <= at) low = mid + 1;
+    else high = mid;
+  }
+  return low;
 }
 
-async function previewPlayer(ac, destination, stem, notes) {
+function modWheelGain(ac, region, points, when, end) {
+  const depth = region.cc1_gain_db;
+  const index = controllerIndex(points, when);
+  const initial = index ? points[index - 1][1] : region.cc1_default;
+  const node = new GainNode(ac, {gain:dbGain(depth * initial / midiControllerMax)});
+  for (let i = index; i < points.length && points[i][0] < end; i++) {
+    const [at, value] = points[i];
+    node.gain.setValueAtTime(dbGain(depth * value / midiControllerMax), at);
+  }
+  return node;
+}
+
+async function previewPlayer(ac, destination, stem, notes, modWheel) {
   const regions = await loadPreviewPack(stem);
   const nearest = note => regions.reduce((best, row) =>
     regionDistance(row, note) < regionDistance(best, note) ? row : best);
@@ -109,11 +130,17 @@ async function previewPlayer(ac, destination, stem, notes) {
     }
     source.buffer = playbackBuffer;
     const release = stem === "flute_concert" ? .035 : .07;
-    const amplitude = noteGain(note, region);
+    const amplitude = .38 * (note.velocity / 100) ** .35 * dbGain(region.db);
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(amplitude, when + Math.min(.004, duration));
     gain.gain.setTargetAtTime(0, when + duration, release);
-    source.connect(gain); gain.connect(destination);
+    source.connect(gain);
+    if (region.cc1_gain_db) {
+      const modulation = modWheelGain(ac, region, modWheel, when, when + duration + release * 5);
+      gain.connect(modulation); modulation.connect(destination);
+    } else {
+      gain.connect(destination);
+    }
     source.start(when, offset); source.stop(when + duration + release * 5);
     return source;
   };
@@ -124,13 +151,21 @@ function previewLabel(stem) {
   return stem.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
 }
 
-async function previewPlayers(ac, destination, instruments, notes) {
-  return Promise.all(instruments.map((stem, track) => {
-    const played = notes.filter(note => note.track === track);
-    return played.length ? previewPlayer(ac, destination, stem, played) : null;
+async function previewPlayers(ac, take) {
+  return Promise.all(take.instruments.map((stem, track) => {
+    const played = take.notes.filter(note => note.track === track);
+    if (!played.length) return null;
+    const controls = take.controls?.[track];
+    const seat = dbGain(take.levels?.[track] ?? 0);
+    const ride = controls?.[7] ?? [];
+    const bus = new GainNode(ac, {gain:ride.length ? seat * ride[0][1] / midiControllerMax : seat});
+    for (const [at, value] of ride) {
+      bus.gain.linearRampToValueAtTime(seat * value / midiControllerMax, at);
+    }
+    bus.connect(ac.destination);
+    return previewPlayer(ac, bus, stem, played, controls?.[1] ?? []);
   }));
 }
-
 
 // BS.1770 stereo K weighting at the offline renderer's fixed sample rate.
 const previewRate = 48000;
@@ -175,7 +210,7 @@ function previewLoudness(buffer) {
 
 async function preparePreviewAudio(take) {
   const context = new OfflineAudioContext(2, Math.ceil((take.end + .5) * previewRate), previewRate);
-  const players = await previewPlayers(context, context.destination, take.instruments, take.notes);
+  const players = await previewPlayers(context, take);
   for (const note of take.notes) {
     players[note.track](note, note.start, note.length);
   }

@@ -9,6 +9,9 @@ from composer_subject_import import register_subject, registered_subject, subjec
 from composer_subject_library import (SOURCE_DIRECTORY, entries, find_subject, library_frames, manifest,
                                       source_files, source_midi, subject_detail)
 from subject_source_dcp import DcpSubjectSource
+from subject_generator.subject_dcp_frame import IMPORTED_ROOT, PRIZES_MANIFEST
+from common.yaml_cache import read_yaml
+from yaml import CSafeLoader
 
 
 def _imported_pin(token: object, uploads: Path, resolved: ResolvedBrief) -> dict:
@@ -49,6 +52,12 @@ def subject_request(data: dict, uploads: Path, *, resolve: Callable[[dict], Reso
                          for stem, (category, _) in entries(item).items()]}
     if action == "detail":
         return subject_detail(*find_subject(data.get("frame"), data.get("stem")))
+    if action == "import_detail":
+        imported = registered_subject(data.get("import_token"), uploads)
+        item = read_yaml(IMPORTED_ROOT / imported["frame"] / PRIZES_MANIFEST, CSafeLoader)
+        found = entries(item).get(imported["stem"])
+        assert found is not None, "Choose the custom MIDI again."
+        return subject_detail(item["frame"], "Custom MIDI", found[1])
     if action == "sources":
         return {"folder": str(SOURCE_DIRECTORY), "files": list(source_files())}
     resolved = resolve(data)
