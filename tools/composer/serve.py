@@ -96,7 +96,7 @@ class ComposerHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--port", type=int, default=8793, help="Local test override (production default: %(default)s).")
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), ComposerHandler) as server:
         print(f"Composer at http://127.0.0.1:{server.server_port}/", flush=True)

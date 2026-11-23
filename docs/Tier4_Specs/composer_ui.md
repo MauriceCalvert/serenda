@@ -1,6 +1,6 @@
 # Composer UI
 
-Run `.venv\Scripts\python.exe tools\composer\serve.py` from the checkout and open the loopback address printed by the server. Each composition has a separate directory under `output/composer`. The directory is named from its title, such as `capriccio_001`, followed by `capriccio_002` on the next run with that title.
+Run `.venv\Scripts\python.exe tools\composer\serve.py` from the checkout and open [Composer on port 8793](http://127.0.0.1:8793/). Use `--port` to run an isolated test instance. Each composition has a separate directory under `output/composer`. The directory is named from its title, such as `capriccio_001`, followed by `capriccio_002` on the next run with that title.
 
 ## Command pane
 
