@@ -27,6 +27,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import ParamSpec, TypeVar
 
+from driver_prize_frames import SubjectFrameRefused
 from tracer import PipelineTracer, get_tracer
 
 _Params = ParamSpec("_Params")
@@ -43,7 +44,8 @@ def writes_trace_on_refusal(compose: Callable[_Params, _Result]) -> Callable[_Pa
         try:  # lawcheck: L001 a refusal signals only by raising (L030); its .trace must still be written (D003); re-raised unchanged
             return compose(*args, **kwargs)
         except Exception as refusal:
-            _write_refused_trace(prior=prior, refusal=refusal)
+            if kwargs.get("_draft_artifacts", True) or not isinstance(refusal, SubjectFrameRefused):
+                _write_refused_trace(prior=prior, refusal=refusal)
             raise
 
     return guarded

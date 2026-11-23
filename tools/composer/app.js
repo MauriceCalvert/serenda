@@ -56,8 +56,8 @@ custom.onclick = () => picker.click();
 help(custom, "Choose a monophonic MIDI file. The composer checks its metre, subject frame and usable counterpoint before pinning it.");
 tweak("voices","Voices","select","Choose the number of musical parts the genre supports. One keyboard player can play several voices.");
 tweak("consort_layout","Layout","select","Choose a hand, manual or player assignment for this keyboard and voice count.");
-tweak("key","Key","select","Choose the tonic. Mode sets whether this tonic is treated as major or minor.");
-tweak("mode","Mode","select","Choose major or minor. This changes the key sent to the resolver.");
+tweak("key","Key","select","Auto lets an imitative form plan in an eligible key. Selecting a tonic pins it in the chosen mode.");
+tweak("mode","Mode","select","Choose major or minor for an explicitly selected tonic.");
 tweak("title","Title","text","Name the piece on the score and in the published bundle.");
 tweak("intricacy","Intricacy","select","Filter an automatic imitative subject draw by its counterpoint capabilities. A pinned subject already identifies one row; other forms choose their material independently.");
 tweak("tempo","Tempo","number","Set the playback tempo in quarter-note beats per minute. This also affects the duration estimate.");
@@ -161,6 +161,7 @@ function update() {
   $("compose").disabled = busy || !defaults || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
   $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
+  $("mode").disabled ||= $("key").value === "auto";
   $("intricacy").disabled ||= defaults?.form !== "imitative" || !!options?.import_token;
   custom.disabled = busy || defaults?.form !== "imitative";
   $("render").disabled ||= !$("humanise").checked;
@@ -172,6 +173,17 @@ function update() {
 const selected = () => ({genre:$("genre").value,consort:$("consort").value,seed:Number($("seed").value)});
 const drawSeed = () => minimumSeed + Math.floor(Math.random() * (maximumSeed - minimumSeed + 1));
 const validSeed = seed => Number.isInteger(seed) && seed >= minimumSeed && seed <= maximumSeed;
+function keyName(tonic, mode) {
+  return tonic + (mode === "minor" ? "m" : "");
+}
+function homeKey() {
+  return $("key").value === "auto" ? "auto" : keyName($("key").value, $("mode").value);
+}
+function labelAutoKey(data) {
+  const option = [...$("key").options].find(option => option.value === "auto");
+  if (option) option.textContent = "Auto (starts at " + data.key + " " + data.mode + ")";
+}
+
 function applyPreview(data, consort, tune) {
   defaults = data;
   preparePreview(data.instruments);
@@ -184,7 +196,11 @@ function applyPreview(data, consort, tune) {
     three_fixed:"Fixed hands", four_fixed:"Fixed hands", two_hands:"Two hands"};
   for (const option of $("consort_layout").options)
     option.textContent = names[option.value] || option.value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
-  choices("key",data.keys,data.key); choices("mode",["major","minor"],data.mode);
+  const automaticKey = data.form === "imitative";
+  choices("key",automaticKey ? ["auto",...data.keys] : data.keys,automaticKey ? "auto" : data.key);
+  if ($("key").options[0]?.value === "") $("key").options[0].remove();
+  labelAutoKey(data);
+  choices("mode",["major","minor"],data.mode);
   choices("metre",data.metres,data.metre);
   choices("intricacy",["solo","ordinary","rich","tour_de_force","grail"],data.intricacy);
   choices("ornament",["plain","moderate","ornate"],data.ornament);
@@ -237,7 +253,7 @@ $("tune").onchange = () => refresh(false, null, bindingSelection());
 $("seed").onchange = () => refresh(false, null, bindingSelection());
 async function refreshSubject({keepCustom = false, preferredMetre = $("metre").value} = {}) {
   const version = ++previewVersion;
-  const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:homeKey(),
     intricacy:$("intricacy").value};
   if (!keepCustom) options = undefined;
   subject.value = options?.filename || ""; update();
@@ -250,6 +266,11 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
       ...data,metre:metre.split("/").map(Number)
     });
     if (version !== previewVersion) return;
+    if (homeKey() === "auto") {
+      labelAutoKey(result);
+      $("mode").value = result.mode;
+      defaults = {...defaults, key:result.key, mode:result.mode};
+    }
     subject.value = options?.filename || result.subject || "";
     if (result.warning && !options?.import_token) message(result.warning);
     saveSettings();
@@ -262,7 +283,7 @@ function request() {
   const match = /^(\d+):([0-5]\d)$/.exec(raw);
   if (raw && (!match || Number(match[1])*60 + Number(match[2]) === 0))
     throw new Error("Enter a positive duration in minutes:seconds, such as 2:30.");
-  return {...selected(), ...bindingSelection(), tune:$("tune").value, home_key:$("key").value + ($("mode").value === "minor" ? "m" : ""),
+  return {...selected(), ...bindingSelection(), tune:$("tune").value, home_key:homeKey(),
     title:$("title").value, intricacy:$("intricacy").disabled ? "" : $("intricacy").value,
     playback_tempo_bpm:Number($("tempo").value), metre:$("metre").value.split("/").map(Number),
     ornamentation:$("ornament").value, ...options,
@@ -278,7 +299,13 @@ picker.onchange = async () => {
     busy = true; update(); message("Validating "+file.name+"\u2026");
     const midi = Array.from(new Uint8Array(await file.arrayBuffer()));
     const seed = drawSeed();
+    const autoKey = brief.home_key === "auto";
+    if (autoKey) brief.home_key = keyName(defaults.key, defaults.mode);
     options = await api("/subject",{...brief,midi,filename:file.name,seed});
+    if (autoKey) {
+      $("key").value = defaults.key;
+      $("mode").value = defaults.mode;
+    }
     $("seed").value = seed; subject.value = options.filename;
     saveSettings();
     message("Accepted "+options.filename);

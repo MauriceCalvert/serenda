@@ -7,7 +7,7 @@ import yaml
 from brief.brief_resolver import resolve
 from composer_options import consort_options, preview_binding
 from common.constants import KEY_PC
-from brief.brief_prize_frames import draws_prizes, prize_frames
+from brief.brief_prize_frames import draws_prizes, prize_options
 from composer_subject_import import register_subject, registered_subject, subject_frame
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
@@ -39,7 +39,7 @@ def resolve_input(data: dict) -> dict:
     seed = brief.get("seed")
     assert type(seed) is int and 1000 <= seed <= 9999, "Seed must be between 1000 and 9999."
     key = brief.get("home_key")
-    assert key is None or isinstance(key, str) and key.removesuffix("m") in KEY_PC, "Choose a valid key."
+    assert key is None or isinstance(key, str) and (key == "auto" or key.removesuffix("m") in KEY_PC), "Choose a valid key."
     if (name := brief.get("tune")) is not None:
         brief.update(tune_frame(name, tuple(brief.get("metre") or _resolve(brief).metre)))
     return brief
@@ -73,12 +73,12 @@ def preview(data: dict) -> dict:
     preset = read_yaml(GENRES_DIR / f"{resolved.genre}.yaml")
     consorts = consort_options(brief, resolved.voice_count, resolve=_resolve)
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
-        frames = prize_frames(brief=brief, resolved=resolved)
-        subject, warning = (frames[0][1] if frames else None), ""
+        option = next(prize_options(brief=brief, resolved=resolved), None)
+        subject, warning = (option.subject if option else None), ""
     except AssertionError as error:
-        subject, warning = None, str(error)
+        option, subject, warning = None, None, str(error)
     return {
-        "key": resolved.home_key.removesuffix("m"),
+        "key": (option.home_key if option else resolved.home_key).removesuffix("m"),
         "keys": sorted(KEY_PC),
         "mode": "minor" if resolved.home_key.endswith("m") else "major",
         "title": resolved.title or resolved.genre.replace("_", " ").title(),

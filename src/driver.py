@@ -22,11 +22,12 @@ same stages in the same order as before -- byte-identical output.
 import dataclasses
 import functools
 import logging
+from itertools import chain
 from fractions import Fraction
 from pathlib import Path
 
 from brief.brief_resolver import resolve
-from brief.brief_prize_frames import prize_frames
+from brief.brief_prize_frames import prize_options
 from common.constants import HUMANISATION_DEFAULT_STYLE
 from common.domain import (
     FormalPlan,
@@ -93,7 +94,7 @@ from driver_outputs import _OutputPaths, _write_brief, _write_outputs
 from driver_refusal import writes_trace_on_refusal
 from composition_model.woven import is_woven
 from driver_route import shorter_route
-from driver_prize_frames import first_plannable_frame, refuse_frame
+from driver_prize_frames import first_plannable_prize_plan, refuse_frame
 from driver_weave import Replan, block_refusal, form_refusal, plannable, sounded_strettos, walks_subjects, weave_body
 from driver_weave_attempt import certify
 from driver_woven_attest import attest_woven
@@ -226,6 +227,7 @@ def compose(
     write_sidecar: bool = False,
     pdf: bool = False,
     model: CompositionModel | None = None,
+    _draft_artifacts: bool = True,
 ) -> ComposeResult:
     """Compose one piece from a brief dict. Deterministic per seed.
 
@@ -282,13 +284,14 @@ def compose(
         affects_dir=AFFECTS_DIR,
         brief=brief_dict if tempo_bpm is None else {**brief_dict, "playback_tempo_bpm": tempo_bpm},
     )
-    if brief.subject_prizes_only and (frames := prize_frames(
-            brief=brief_dict, resolved=brief, automatic_only=True)):
+    options = prize_options(brief=brief_dict, resolved=brief, automatic_only=True) if brief.subject_prizes_only else iter(())
+    if (first := next(options, None)) is not None:
         frame_compose = functools.partial(
             compose, output_dir=output_dir, tempo_bpm=tempo_bpm, total_bars=total_bars, trace=trace,
             humanise_profile=humanise_profile, note_writer=note_writer, mid_writer=mid_writer, humaniser=humaniser,
-            notation=notation, annotate=annotate, write_sidecar=write_sidecar, pdf=pdf, model=model)
-        return first_plannable_frame(frames=frames, brief=brief_dict, compose_frame=frame_compose)
+            notation=notation, annotate=annotate, write_sidecar=write_sidecar, pdf=pdf, model=model,
+            _draft_artifacts=False)
+        return first_plannable_prize_plan(options=chain((first,), options), brief=brief_dict, compose_frame=frame_compose)
     tempo: int = brief.playback_tempo_bpm if brief.playback_tempo_bpm is not None else brief.tempo_bpm
     curve: str = resolve_tension_curve(brief_dict=brief_dict, affect=brief.affect)
     # The binding resolution also DERIVES the effective humanise profile from its rows'
@@ -339,7 +342,8 @@ def compose(
 
     # The draw record (D003, #0377): the .brief names the subject this seed drew BEFORE planning
     # and the body can refuse the piece, so a rejected compose is self-describing and reproducible.
-    _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
+    if _draft_artifacts:
+        _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
 
     # The PLAN, one function of the brief and the pair (`_planned`), so every subject a woven piece ranks through is
     # planned the same way (his R17, 2026-10-05; `driver_weave`). A woven piece plans its first subject the planner
@@ -361,7 +365,7 @@ def compose(
                          "-".join(brief.subject_key_path))
             return compose(shorter, output_dir, tempo_bpm, total_bars, trace, humanise_profile, note_writer=note_writer,
                            mid_writer=mid_writer, humaniser=humaniser, notation=notation, annotate=annotate,
-                           write_sidecar=write_sidecar, pdf=pdf, model=model)
+                           write_sidecar=write_sidecar, pdf=pdf, model=model, _draft_artifacts=_draft_artifacts)
         pair, plan, _offset = found
     elif walks_subjects(brief=brief, pair=pair):
         # The block path's plan walk (plan_execute.md S7.4.1 (C)): a subject the planner refuses -- an entry no seat of
@@ -375,6 +379,8 @@ def compose(
     else:
         plan = replan(pair=pair, tracer=tracer)
 
+    if not _draft_artifacts:
+        _write_brief(output_dir=output_dir, trace_name=trace_name, brief=brief, pair=pair)
     bl: Fraction = bar_length(metre=brief.metre)
 
     all_notes: list[Note] = []

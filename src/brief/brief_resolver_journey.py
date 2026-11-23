@@ -6,6 +6,7 @@ warnings. brief_resolver re-imports resolve_journey.
 """
 
 import random
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,6 +38,16 @@ class JourneyResolution:
     archetype: str
 
 
+def home_key_order(*, seed: int, key_set: list[str]) -> Iterator[str]:
+    """Draw the affect's keys in seeded order, without revisiting one already drawn."""
+    rng = random.Random(seed)
+    remaining = list(key_set)
+    while remaining:
+        key = rng.choice(remaining)
+        yield key
+        remaining = [candidate for candidate in remaining if candidate != key]
+
+
 def _resolve_home_key(
     *, brief: dict, seed: int, mode: str, key_set: list,
 ) -> tuple[str, str]:
@@ -53,7 +64,7 @@ def _resolve_home_key(
         home_key = forced_key
         mode = "minor" if home_key.strip().endswith("m") else "major"
     else:
-        home_key = random.Random(seed).choice(key_set)
+        home_key = next(home_key_order(seed=seed, key_set=key_set))
     return home_key, mode
 
 

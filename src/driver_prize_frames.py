@@ -1,8 +1,10 @@
-"""Try the ranked automatic prize frames at the composition planning boundary."""
+"""Try ranked automatic prize keys and frames at the composition planning boundary."""
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import NoReturn, TypeVar
+
+from brief.brief_prize_frames import PrizeOption
 
 _Result = TypeVar("_Result")
 _logger = logging.getLogger(__name__)
@@ -16,14 +18,15 @@ def refuse_frame(message: str) -> NoReturn:
     raise SubjectFrameRefused(message)
 
 
-def first_plannable_frame(*, frames: tuple[tuple[int, str], ...], brief: dict,
+def first_plannable_prize_plan(*, options: Iterable[PrizeOption], brief: dict,
                           compose_frame: Callable[[dict], _Result]) -> _Result:
     refusals: list[str] = []
-    for bars, _first in frames:
-        _logger.info("Auto subject length: planning %d bars", bars)
+    for option in options:
+        key, bars = option.home_key, option.bars
+        _logger.info("Auto subject: planning %s in a %d-bar frame", key, bars)
         try:  # lawcheck: L001 a frame planning refusal advances only the automatic ranked length palette
-            return compose_frame({**brief, "subject_length_bars": bars})
+            return compose_frame({**brief, "home_key": key, "subject_length_bars": bars})
         except SubjectFrameRefused as error:
-            _logger.info("Auto subject frame %d bars: %s", bars, error)
-            refusals.append(f"{bars} bars: {error}")
-    assert False, "No automatic prize frame yielded a plan. " + " ".join(refusals)
+            _logger.info("Auto subject %s, %d-bar frame: %s", key, bars, error)
+            refusals.append(f"{key}, {bars}-bar frame: {error}")
+    assert False, "No automatic prize key or frame yielded a plan. " + " ".join(refusals)

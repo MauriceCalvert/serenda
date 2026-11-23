@@ -648,9 +648,11 @@ assumed.
 
 The automatic prize planner can exhaust a subject-length frame before reaching a legal plan
 (operator ruling 2026-11-23). It walks distinct eligible prizes in the preferred seeded frame, then
-the other allowed lengths in weighted seeded order. A selected frame is recorded on the resolved
-brief before execution. A stated length or imported subject remains pinned. Failures during
-execution or checking report against that selected plan.
+the other allowed lengths in weighted seeded order. An automatic home key follows the affect's
+other seeded keys when all eligible lengths at the preferred key exhaust planning. A stated
+length or key stays fixed, and an imported subject pins both. The selected key and frame are
+recorded on the brief before execution. Failures during execution or checking report against
+the selected plan.
 
 **Design (four parts, one authority: the checker's `struck_second` and `steps_on_any`, L017).**
 - **(A) The entry grid reads its episode-facing end as UNDECIDED.** Where the span after the entry is an episode, a
