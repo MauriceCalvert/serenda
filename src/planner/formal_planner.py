@@ -32,7 +32,7 @@ from common.domain import (
     Scoring,
 )
 from common.domain_register import RegisterFrame
-from composition_model.ground_variation_plan import BODY_BARS_RANGE as GROUND_VARIATION_BODY_RANGE
+from composition_model.ground_variation_form import BODY_BARS_RANGE as GROUND_VARIATION_BODY_RANGE
 from composition_model.sectional_itinerary_layout import BODY_BARS_RANGE as ITINERARY_BODY_RANGE
 from composition_model.manual_pedal_form import BODY_BARS_RANGE as MANUAL_PEDAL_BODY_RANGE
 from composition_model import PlanSpans, get_model
