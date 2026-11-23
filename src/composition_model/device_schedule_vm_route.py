@@ -16,13 +16,16 @@ from pathlib import Path
 
 from common.constants import REALIZER_VM
 from common.constants_figuration import FIGURE_FAMILY_PEDAL
-from common.domain import FormalPlan, ResolvedBrief, Scoring
+from common.domain import FigurationSpec, FormalPlan, ResolvedBrief, Scoring
 from realizer.realize_plan import ResolvedPlan, build_resolved_plan
 from realizer.realize_recipe import MinedFigureRecipe
 from device_schedule.device_schedule_grammar_attribution import (
     describes, overlay_path, read_attribution,
 )
 from realizer.realize_recipe_load import load_recipes
+from planner.compact_gather import gather_bar_seats
+from register.span_frame import texture_of
+from theory.grid_harmony import slot_at
 from realizer.realize_span import plan_pedal_notes
 
 _GRAMMARS_DIR: Path = Path(__file__).resolve().parents[2] / "data" / "grammars" / "device_schedule"
@@ -99,11 +102,22 @@ def plan_vm_pedals(*, brief: ResolvedBrief, plan: FormalPlan, scoring: Scoring) 
         return plan
     resolved = resolved_plan(brief=brief, plan=plan)
     assert plan.harmonic_grid is not None, "The VM pedal plan requires its harmonic grid."
+    def gather(spec: FigurationSpec) -> FigurationSpec:
+        if not spec.summit_headroom:
+            return spec
+        roles = texture_of(spec=spec)
+        slots = tuple(slot_at(grid=plan.harmonic_grid, onset=(bar - 1) * plan.bar_length)
+                      for bar in range(spec.start_bar, spec.start_bar + spec.bars))
+        return replace(spec, gather_seats=gather_bar_seats(
+            slots=slots, key=spec.from_key, instrument=scoring.assignments[roles.runner],
+            target=roles.runner_target, headroom=spec.summit_headroom))
+
     figurations = [
-        replace(spec, pedal_notes=plan_pedal_notes(
-            spec=spec, resolved=resolved, scoring=scoring, bar_length=plan.bar_length,
+        replace(seated, pedal_notes=plan_pedal_notes(
+            spec=seated, resolved=resolved, scoring=scoring, bar_length=plan.bar_length,
             metre=brief.metre, harmonic_grid=plan.harmonic_grid))
         if spec.figure_family == FIGURE_FAMILY_PEDAL else spec
         for spec in plan.figurations
+        for seated in (gather(spec),)
     ]
     return replace(plan, figurations=figurations)

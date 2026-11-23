@@ -6,6 +6,8 @@
 it is much the biggest span spec and the one field-adding traffic grows, so it gets its own
 module. domain_plan re-exports it, so every `from common.domain_plan import FigurationSpec`
 importer is unchanged."""
+from common.domain_gather import GatherBarSeat
+
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -204,6 +206,7 @@ class FigurationSpec:
     chordal:      "ChordalPlan | None" = None
     # The VM pedal material, spelled before register admission and read verbatim at emission.
     pedal_notes: tuple["Note", ...] = ()
+    gather_seats: tuple[GatherBarSeat, ...] = ()
     # `sequence` stood here: the Adagio's sequence body (toccata.md S6q.2), deleted with its idiom 2026-10-09
     # (toccata_implement.md S4i).
     # `pedal_walk_bars` and `pedal_scale_bars` stood here: the pedal idiom's per-bar drone/walk and

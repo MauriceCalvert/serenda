@@ -37,6 +37,7 @@ from fractions import Fraction
 
 from common.domain import HarmonicSlot
 from register.skeleton import key_pos_midi, root_degree_in_frame
+from realizer.realize_compact_gather import compact_arch_rung, compact_climb_rung
 from realizer.realize_context import RawNote, RealizeCtx
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, degree_of_pos, rungs_per_octave
 from realizer.realize_resolve import FINEST_DENOM, resolve_currency, resolve_run_len
@@ -136,7 +137,8 @@ def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     if ctx.subject_cell is not None:
         return realize_subject(ctx)                  # s/violin-capriccio: state the subject line, not a sweep
     n = resolve_run_len(ctx=ctx)
-    top = arpeggio_span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT) - 1
+    width = arpeggio_span_rungs(ctx.slot, _PEDAL_INCLUDE_ROOT)
+    top = (ctx.arpeggio_count or width) - 1
     denom = resolve_currency(ctx=ctx)
     lead_down = _bar_leads_down(ctx)
     grain = Fraction(1, denom)
@@ -145,7 +147,9 @@ def realize_broken_chord(ctx: RealizeCtx) -> list[RawNote]:
     for k in range(n):
         if onset >= ctx.bar_end:
             break
-        rung = _arch_rung(ctx.notes_before + k, top, lead_down)
+        index = ctx.notes_before + k
+        rung = (compact_arch_rung(index=index, top=top, leads_down=lead_down)
+                if top + 1 < width else _arch_rung(index, top, lead_down))
         out.append(_note(ctx, onset, min(grain, ctx.bar_end - onset), rung, _PEDAL_INCLUDE_ROOT))
         onset += grain
     return out
@@ -168,7 +172,8 @@ def cadence_arch(ctx: RealizeCtx) -> list[RawNote]:
     spawned). Landing on the 3rd leaves the seam to resolve by contrary motion. Root in the CLIMB is
     safe: the cadence bar's bass is the held drone (oblique motion)."""
     grain = Fraction(1, FINEST_DENOM)
-    span_rungs = arpeggio_span_rungs(ctx.slot, include_root=True)
+    width = arpeggio_span_rungs(ctx.slot, include_root=True)
+    span_rungs = ctx.arpeggio_count or width
     n_total = int((ctx.bar_end - ctx.bar_start) / grain)
     assert span_rungs >= 4, (
         f"cadence_arch needs a ladder of >= 4 rungs (climb, a skipped rung at the turn, and a "
@@ -187,7 +192,12 @@ def cadence_arch(ctx: RealizeCtx) -> list[RawNote]:
     out: list[RawNote] = []
     onset = ctx.bar_start
     for k in range(n_total):
-        rung = (phase + k) % span_rungs if k < climb_len else ((span_rungs - 3) - (k - climb_len))
+        if k >= climb_len:
+            rung = (span_rungs - 3) - (k - climb_len)
+        elif span_rungs < width:
+            rung = compact_climb_rung(index=k, climb=climb_len, top=span_rungs - 1)
+        else:
+            rung = (phase + k) % span_rungs  # lawcheck: L028 rung index wraps the ladder
         out.append(_note(ctx, onset, grain, rung, include_root=True))
         onset += grain
     return out

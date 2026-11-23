@@ -114,15 +114,18 @@ held-dominant gather), and `tiled_blocks` widens it to three bars (`device_sched
 run inside the SHARED derivation, so every seam re-derives the same chain. `build_spans` then
 overrides the gather bars' grid slots so the arpeggio summit traces **4 → #4 → 5** into a cadential
 i(6/4) apex (`device_schedule_gather_harmony`), the #4 a declared `raised_natural_pcs` alteration;
-`FigurationSpec.summit_headroom` reserves that raised semitone so the gather re-octaves down in
-compass at source. The gather substitution is a no-op off the prelude family or on unselected seeds, so the original device chain is
+`FigurationSpec.summit_headroom` marks the gather's chromatic reserve. Each chord window applies it
+only if that window can raise the instrument's highest key, so the plain tonic summit can use that key. The gather substitution is a no-op off the prelude family or on unselected seeds, so the original device chain is
 unchanged. See finding 0207.
 
 Pedal arpeggios check the first sounded rung against the instrument's lower compass. The ladder
 can omit the root on a seventh chord, so its unsounded base may lie below the lowest playable note.
 An ordinary pedal arch can rotate its complete ladder by chord member when its root-aligned seat
 is unavailable. The rotation keeps the rhythm and every rung, and the final bar lands on the
-lowest third in the selected ladder. A chromatic gather keeps its specified summit sequence.
+lowest third in the selected ladder. A chromatic gather plans a common octave for its specified
+summit sequence across the entire gesture. When the full ladders do not fit that octave, it takes
+the widest playable ladders with the same chord members at the summits and a final landing on
+the third.
 
 ---
 

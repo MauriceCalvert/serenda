@@ -147,8 +147,8 @@ def widen_gather_backward(
 def mark_gather_headroom(
     *, figurations: list[FigurationSpec], gather: "tuple[int, int] | None",
 ) -> list[FigurationSpec]:
-    """Reserve the raised-#4 compass headroom on the gather's pedal span so its whole arpeggio
-    re-octaves down at source where the raised summit would otherwise breach the ceiling (returns a
+    """Mark the raised-#4 compass reserve on the gather's pedal span. Each chord window
+    applies it if its alteration can raise the top key beyond the ceiling (returns a
     new list). A no-op (returns *figurations*) when there is no gather; the span is found by its
     start bar (the gather is one contiguous pedal FigurationSpec)."""
     if gather is None:

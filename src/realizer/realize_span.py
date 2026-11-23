@@ -100,8 +100,7 @@ def _build_span_ctx(
 def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
                  token: CarrierToken) -> tuple[list, list, int]:
     """One bar: the runner's tiled figuration (contract-checked) + the DISPATCHED holder bar."""
-    bar_start = (bar - 1) * sc.bar_length
-    bar_end = bar * sc.bar_length
+    bar_start, bar_end = (bar - 1) * sc.bar_length, bar * sc.bar_length
     # Reserve the arpeggio's TRUE summit reach for THIS bar's chord ladder, not a fixed offset: the
     # cadence_arch funnel climbs to the top rung of a span that tiles a triad and a seventh in a
     # different number of rungs, so a constant seat headroom overshoots the compass on the wider
@@ -119,7 +118,10 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
     plain_arch = recipe.realize == "broken_chord" and subject is None and not sc.spec.anchor_root
     floor_lift = arpeggio_floor_lift(slot=slot, frame_key=sc.spec.from_key) if plain_arch else 0
     instrument = sc.scoring.assignments[sc.texture.runner]
-    if plain_arch and not sc.spec.summit_headroom and not voice_base_fits(
+    seat = sc.spec.gather_seats[bar_idx] if sc.spec.gather_seats else None
+    if seat is not None:
+        base, first, land = seat.base, seat.start, seat.land
+    elif plain_arch and not sc.spec.summit_headroom and not voice_base_fits(
         slot=slot, frame_key=sc.spec.from_key, max_offset=max_offset,
         inst_low=instrument.sounding_low - floor_lift, inst_high=instrument.sounding_high,
     ):
@@ -139,15 +141,15 @@ def _realize_bar(*, sc: _SpanCtx, bar: int, bar_idx: int, run_ordinal: int,
         recipe=recipe, slot=slot, bar_start=bar_start, bar_end=bar_end, metre=sc.metre,
         frame_key=sc.spec.from_key, locus=sc.locus, roles=sc.realize_roles,
         fig_base_pos=base, run_ordinal0=run_ordinal, bar_ordinal0=run_ordinal,
-        arpeggio_start=first, arpeggio_land=land,
+        arpeggio_start=first, arpeggio_land=land, arpeggio_count=seat.count if seat else 0,
         drive_to_finest=drive, anchor_root=sc.spec.anchor_root, subject_cell=subject,
         register_octave=sc.spec.register_octave, breathe=sc.spec.breathe,
     )
     bespoke = sc.spec.anchor_root or subject is not None
-    if drive and recipe.realize == "broken_chord" and not bespoke:
-        runner_bar, n_runs = cadence_arch(ctx=ctx), 1   # the gather's final bar funnels into the close
-    else:
-        runner_bar, n_runs = pack_runs(ctx=ctx, make_run=realize_figure)
+    runner_bar, n_runs = (
+        (cadence_arch(ctx=ctx), 1) if drive and recipe.realize == "broken_chord" and not bespoke
+        else pack_runs(ctx=ctx, make_run=realize_figure)
+    )
     # The bespoke single-voice figures (bariolage, subject) do NOT re-detect as the monotonic
     # F.arpeggio -- they are unmined, so the mine-consistency contract does not describe them
     # (s/violin-capriccio).

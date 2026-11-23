@@ -80,5 +80,11 @@ def fig_seat_window(*, fig_inst: Instrument, up: int, down: int,
     slot, frame_key = root_frame
     root = root_degree_in_frame(slot=slot, frame_key=frame_key) - 1
     midi = key_pos_midi(key=frame_key)
-    reserve = CHROMATIC_RAISE_SEMITONES if high % PIECE_OCTAVE_SEMITONES in slot.raised_natural_pcs else 0  # lawcheck: L028 pitch-class identity
-    return up + _REACH_CUSHION, low + midi(root) - midi(root - down_steps), high - reserve
+    ceiling = ceiling_for_slot(slot=slot, high=high, headroom=CHROMATIC_RAISE_SEMITONES)
+    return up + _REACH_CUSHION, low + midi(root) - midi(root - down_steps), ceiling
+
+
+def ceiling_for_slot(*, slot: HarmonicSlot, high: int, headroom: int) -> int:
+    """Reserve a chromatic raise only when the slot can raise the instrument's highest key."""
+    raises_top = high % PIECE_OCTAVE_SEMITONES in slot.raised_natural_pcs  # lawcheck: L028 pitch-class identity
+    return high - headroom if raises_top else high

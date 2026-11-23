@@ -13,12 +13,13 @@ from fractions import Fraction
 
 import pytest
 
-from common.domain import HarmonicSlot
-from common.testing.dto_builders import a_instrument
+from common.domain import HarmonicGrid, HarmonicSlot
+from common.testing.dto_builders import a_instrument, a_scoring, a_slot
 from realizer.realize_arpeggio_seat import rotated_ladder
 from realizer.realize_broken_chord import _ARPEGGIO_SPAN_OCTAVES, arpeggio_floor_lift, arpeggio_summit_offset
 from realizer.realize_ladder import chord_tone_midi, chord_tone_pos, rungs_per_octave
 from register.skeleton import key_pos_midi, voice_base_pos
+from register.span_frame import _bar_base_positions
 
 # The reservation the crash-prone code used before this fix -- kept here only as the value the
 # SEVENTH fixture must exceed, so the fixture states the bug rather than merely the current numbers.
@@ -104,3 +105,20 @@ def check_an_unreachable_complete_pedal_ladder_refuses() -> None:
     instrument = a_instrument(sounding_low=64, sounding_high=76)
     with pytest.raises(AssertionError, match="No full 6-rung arpeggio"):
         rotated_ladder(slot=_slot(0, 4, 7), frame_key="C", instrument=instrument, root_target=72, rung_count=6)
+
+
+def check_a_gather_preserves_the_last_key_only_when_the_slot_does_not_raise_it() -> None:
+    recorder = a_instrument(sounding_low=65, sounding_high=91)
+    natural = a_slot()
+    raised = a_slot(chord_pcs=frozenset({0, 4, 8}), raised_natural_pcs=frozenset({7}))
+    def seat(slot: HarmonicSlot) -> int:
+        return _bar_base_positions(
+            bar=1, fig_voice=0, scoring=a_scoring(assignments={0: recorder}), bar_length=Fraction(1),
+            harmonic_grid=HarmonicGrid(slots=(slot,)), frame_key="C",
+            max_offset=arpeggio_summit_offset(slot=slot), fig_target=72, summit_headroom=1,
+        )[1]
+
+    base = seat(natural)
+    assert key_pos_midi(key="C")(base + arpeggio_summit_offset(slot=natural)) == 91
+    with pytest.raises(AssertionError, match="inside instrument range \\[65, 90\\]"):
+        seat(raised)

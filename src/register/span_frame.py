@@ -22,6 +22,7 @@ from common.domain import (
 )
 from common.domain_seat_targets import SeatTargets
 from common.domain_span_texture import SpanTexture
+from register.seat_window import ceiling_for_slot
 from register.skeleton import voice_base_pos
 from theory.grid_harmony import slot_at
 
@@ -119,20 +120,21 @@ def _bar_base_positions(
     (``max_offset``); the voice is *fig_voice*, the span's runner (its planned texture's, the parts core's K5). The
     walk's position it once returned beside had no reader and went at the parts core's K4.
 
-    *summit_headroom* (semitones, default 0) LOWERS the figure's compass ceiling so the seat
-    reserves headroom for a chromatically raised summit tone the diatonic ``max_offset`` does not
+    *summit_headroom* (semitones, default 0) lowers the figure's ceiling in slots that can raise its top key. It
+    reserves room for the chromatically raised summit tone that diatonic ``max_offset`` does not
     see (#0207: the gather's raised #4). *floor_lift* is the sounding first rung's rise above the
     conceptual root. A root-excluded ladder can place its silent root below the instrument."""
     bar_start: Fraction = (bar - 1) * bar_length
     slot: HarmonicSlot = slot_at(grid=harmonic_grid, onset=bar_start)
+    inst = scoring.assignments[fig_voice]
     return (
         slot,
         voice_base_pos(
             slot=slot, frame_key=frame_key,
             target_midi=fig_target,
             max_offset=max_offset,
-            inst_low=scoring.assignments[fig_voice].sounding_low - floor_lift,
-            inst_high=scoring.assignments[fig_voice].sounding_high - summit_headroom,
+            inst_low=inst.sounding_low - floor_lift,
+            inst_high=ceiling_for_slot(slot=slot, high=inst.sounding_high, headroom=summit_headroom),
         ),
     )
 
