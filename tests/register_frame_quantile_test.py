@@ -1,5 +1,6 @@
 """register_frame_quantile.band_nearest_mode: the valley split, each clause falsified."""
 from planner.register_frame_quantile import band_nearest_mode
+from planner.register_home_admission import home_sample
 
 # Two register worlds: five lute-like homes ~60, a harpsichord population ~70.
 _LUTE: list[float] = [59.6, 60.0, 60.3, 61.2, 62.3]
@@ -33,3 +34,9 @@ def check_only_an_outlier_gap_leaves_the_marginal_whole() -> None:
 def check_a_unimodal_marginal_is_returned_whole() -> None:
     values = [70.4, 70.9, 71.3, 71.6, 72.0, 72.4, 72.9, 73.3]
     assert band_nearest_mode(values=values, band_centre=68.5) == values
+
+
+def check_home_admission_preserves_a_native_sample_or_its_octave_shape() -> None:
+    values = [50.5, 51.5, 52.5]
+    assert home_sample(values=values, band_centre=64, low=52, high=66) == values
+    assert home_sample(values=values, band_centre=64, low=62, high=66) == [62.5, 63.5, 64.5]

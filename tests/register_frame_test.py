@@ -37,6 +37,13 @@ _KEYBOARD: Scoring = formed(a_scoring(), formation="keyboard_2")
 _PRELUDES = load_register_frame(slice_name="preludes")
 
 
+def check_the_draw_leaves_apex_room_inside_the_violone_compass() -> None:
+    scoring = a_consort_scoring(consort="oboe_violone")
+    frame = draw_frame(scoring=scoring, slice_name="inventions", total_bars=24, seed=1000)
+    bass = scoring.formation.foundation()
+    assert frame.apex.midi_by_voice[bass] <= scoring.voice_compass()[bass][1]
+
+
 # ---- domain type invariants -------------------------------------------------
 
 def check_non_exchange_event_may_not_permute_material() -> None:

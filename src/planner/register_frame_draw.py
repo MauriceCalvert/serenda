@@ -35,7 +35,8 @@ from planner.register_companion_floors import companion_geometry, population_ban
 from planner.register_frame_axes import marginal, register_axes
 from planner.register_frame_floors import pair_clearance
 from planner.register_frame_load import RegisterArtefact, load_register_frame
-from planner.register_frame_quantile import band_nearest_mode, quantile_draw
+from planner.register_frame_quantile import quantile_draw
+from planner.register_home_admission import draw_home_centre
 from planner.register_rank_rows import RegisterMovement
 
 _FRAME_REDRAW_LIMIT: int = 8      # rung-0 bounded redraw budget (design S4.2)
@@ -67,15 +68,26 @@ def _draw(*, artefact: RegisterArtefact, axes: PlannerAxes, scoring: Scoring, to
     apex_row = artefact.apex_row
     home, shape, opening, apex_midi, gather = {}, {}, {}, {}, {}
     part_rows = _part_rows(artefact=artefact, scoring=scoring)
+    formation = _formation_of(scoring=scoring)
+    compass = scoring.voice_compass()
     for part, row in part_rows:
         half_width = max(1, round(blended[axes.column(name=f"home_sd_{row}")] / 2))
-        centre = _home_centre(artefact=artefact, row=row, scoring=scoring, part=part, half_width=half_width, seed=seed)
-        home[part] = HomeBand(centre=centre, half_width=half_width)
-        shape[part] = dominant.params[row].shape
         apex_res = (_quantile_field(artefact=artefact, field="apex_h_res", row=row, salt=SEED_REG_APEX_SALT,
                                     part=part, seed=seed)
                     if row == apex_row else blended[axes.column(name=f"apex_h_res_{row}")])
-        apex_midi[part] = round(centre + apex_res + trend)
+        excursion = apex_res + trend
+        upper = min([compass[part][1] - excursion, *(home[hi].centre - pair_clearance(
+            artefact=artefact, upper_row=formation.parts[hi].home.row, lower_row=row)
+            for hi, lo in formation.order_pairs() if lo == part and hi in home)])
+        instrument = scoring.assignments[part]
+        centre = draw_home_centre(
+            values=marginal(artefact=artefact, field="home", row=row),
+            band=(instrument.planning_low(), instrument.planning_high()),
+            half_width=half_width, upper=upper,
+            rng=axis_rng(seed=seed, salt=SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * part))
+        home[part] = HomeBand(centre=centre, half_width=half_width)
+        shape[part] = dominant.params[row].shape
+        apex_midi[part] = round(centre + excursion)
         opening[part] = round(_quantile_field(artefact=artefact, field="opening", row=row,
                                               salt=SEED_REG_OPENING_SALT, part=part, seed=seed)
                               if row == apex_row else blended[axes.column(name=f"opening_{row}")])
@@ -133,18 +145,6 @@ def _dominant_movement(*, artefact: RegisterArtefact, axes: PlannerAxes, sources
         f"the axes hold {len(axes.movements)} rows for {len(artefact.movements)} movements -- the axes must be "
         f"register_axes(artefact) itself")
     return artefact.movements[positions[0]]
-
-
-def _home_centre(*, artefact: RegisterArtefact, row: str, scoring: Scoring, part: int, half_width: int,
-                 seed: int) -> float:
-    """Band-conditioned quantile: split the row's home marginal at its valley, keep the mode nearest
-    the part's own-instrument band centre, draw within [band_lo+hw, band_hi-hw]."""
-    inst = scoring.assignments[part]
-    band_lo, band_hi = inst.planning_low(), inst.planning_high()
-    mode = band_nearest_mode(values=marginal(artefact=artefact, field="home", row=row),
-                             band_centre=(band_lo + band_hi) / 2)
-    rng = axis_rng(seed=seed, salt=SEED_REG_HOME_SALT + REG_VOICE_SALT_STRIDE * part)
-    return quantile_draw(rng=rng, values=mode, lo=band_lo + half_width, hi=band_hi - half_width)
 
 
 def _quantile_field(*, artefact: RegisterArtefact, field: str, row: str, salt: int,
