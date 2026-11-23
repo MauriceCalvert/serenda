@@ -1,5 +1,6 @@
 """Admit bindings against the resolved form and surface's physical requirements."""
 
+from common.constants import INSTRUMENTS_DIR
 from common.constants_formation import HOME_KINDS_DRAWN
 from common.domain_brief import ResolvedBrief
 from common.domain_formation_binding import FormationBinding
@@ -7,6 +8,7 @@ from common.section_parts import section_parts
 from driver_scoring import scoring_from_formation
 from playability.playability_hand_reach import reach_bodies
 from playability.playability_part_reach import part_reaches
+from playability.playability_schema_loader import load_instrument_reach
 
 
 class IncompatibleScoring(AssertionError):
@@ -18,6 +20,8 @@ def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding
         return
     grips = brief.surface is not None and brief.surface.grip == "lockstep"
     sectional = brief.composition_model == "sectional"
+    if brief.composition_model == "manual_pedal" and not _has_manual_pedal_roles(binding):
+        raise IncompatibleScoring("This form needs keyboard manuals and a separate bass actuator.")
     if not grips and not sectional:
         return
     scoring = scoring_from_formation(binding)
@@ -33,3 +37,15 @@ def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding
         bodies = reach_bodies(scoring)
         if not (roles.inner and homes and any(set(scoring.assignments) == set(body.voices) for body in bodies)):
             raise IncompatibleScoring("This form needs one hand-spanned keyboard with drawn lead and inner registers.")
+
+def _has_manual_pedal_roles(binding: FormationBinding) -> bool:
+    foundation = binding.formation.foundation()
+    for part, row in enumerate(binding.rows):
+        if not row.actuators:
+            return False
+        if part == foundation:
+            continue
+        reach = load_instrument_reach(INSTRUMENTS_DIR / f"{row.instrument}.yaml")
+        if not any(actuator.name in row.actuators and actuator.span is not None for actuator in reach.actuators):
+            return False
+    return True
