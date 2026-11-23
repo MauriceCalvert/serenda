@@ -73,7 +73,9 @@ async function previewPlayer(ac, destination, stem, notes) {
   }
   return (note, when, duration) => {
     const region = nearest(note);
-    const source = ac.createBufferSource(), gain = ac.createGain();
+    const source = ac.createBufferSource();
+    // A source can start on the sample frame just before its first automation event.
+    const gain = new GainNode(ac, {gain:0});
     const buffer = buffers.get(region.blob);
     let playbackBuffer = buffer;
     source.playbackRate.value = 2 ** ((note.midi - region.pitch + region.tune / 100) / 12);
