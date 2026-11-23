@@ -27,26 +27,32 @@ def _fits(p: int, pos_midi: PosMidi, low: int, high: int) -> bool:
     return low <= pos_midi(p) <= high
 
 
-def _seat_sequence(plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: int, high: int,
-                   pairs: int) -> int:
-    """The pair sequence's first beat note: the chord tone nearest *anchor* from which all *pairs* stay in compass."""
-    tones: list[int] = sorted(_chord_tones_near(base_pos=base, near=anchor), key=lambda p: (abs(p - anchor), p))
-    fit: list[int] = [t for t in tones if all(
-        _fits(t + k * plan.move, pos_midi, low, high) and _fits(t + k * plan.move + plan.cell, pos_midi, low, high)
-        for k in range(pairs))]
-    return fit[0] if fit else anchor
+def _seat_moving_pair(*, plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: int, high: int,
+                      pairs: int, direction: int) -> Tunes:
+    """Admit the actual first pair before choosing a starting note."""
+    starts = sorted(_chord_tones_near(base_pos=base, near=anchor), key=lambda pitch: (abs(pitch - anchor), pitch))
+    seats: list[tuple[bool, Tunes]] = []
+    for start in starts:
+        if plan.rule == TWO_TUNE_PAIR_SEQUENCE:
+            other = partner(base=base, beat=start, cell=plan.cell, move=plan.move)
+            straight = all(_fits(start + k * plan.move, pos_midi, low, high)
+                           and _fits(start + k * plan.move + plan.cell, pos_midi, low, high) for k in range(pairs))
+        else:
+            other = chord_tone(base=base, near=start, direction=-1 if plan.upper_first else 1, count=plan.cell)
+            straight = True
+        if _fits(start, pos_midi, low, high) and _fits(other, pos_midi, low, high):
+            seats.append((not straight, Tunes(upper=max(start, other), lower=min(start, other),
+                                             beat=start, direction=direction)))
+    assert seats, f"The opening {plan.rule} pair cannot fit inside MIDI [{low}, {high}]."
+    return min(seats, key=lambda item: item[0])[1]
 
 
 def seat(*, plan: TwoTuneBar, anchor: int, base: int, pos_midi: PosMidi, low: int, high: int, pairs: int) -> Tunes:
     """The tunes' first pair (module docstring)."""
     direction: int = 1 if plan.move > 0 else -1
-    if plan.rule == TWO_TUNE_PAIR_SEQUENCE:
-        beat: int = _seat_sequence(plan, anchor, base, pos_midi, low, high, pairs)
-        other: int = partner(base=base, beat=beat, cell=plan.cell, move=plan.move)
-        return Tunes(upper=max(beat, other), lower=min(beat, other), beat=beat, direction=direction)
-    if plan.rule == TWO_TUNE_ARPEGGIO:
-        other: int = chord_tone(base=base, near=anchor, direction=-1 if plan.upper_first else 1, count=plan.cell)
-        return Tunes(upper=max(anchor, other), lower=min(anchor, other), beat=anchor, direction=direction)
+    if plan.rule in (TWO_TUNE_PAIR_SEQUENCE, TWO_TUNE_ARPEGGIO):
+        return _seat_moving_pair(plan=plan, anchor=anchor, base=base, pos_midi=pos_midi, low=low, high=high,
+                                 pairs=pairs, direction=direction)
     fixed: int = anchor
     if plan.rule == TWO_TUNE_PEDAL:
         # The moving tune must have ROOM TO MOVE: on its side of the held tune, THREE places from the nearest the
