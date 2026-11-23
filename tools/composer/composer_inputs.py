@@ -97,7 +97,7 @@ def preview(data: dict) -> dict:
         "instruments": preview_instruments(consort=resolved.consort, voice_count=resolved.voice_count, layout=resolved.consort_layout),
         "subject": subject,
         "warning": binding_warning or warning,
-        "consort_reset": bool(binding_warning),
+        "consort_reset": bool(binding_warning) and "consort" not in brief,
     }
 
 

@@ -27,14 +27,29 @@ def consort_options(brief: dict, voice_count: int, *, resolve: ResolveBrief) -> 
     return options
 
 
+def _compatible_layout(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, ResolvedBrief] | None:
+    """Admit another layout when the selected consort's implicit default is incompatible."""
+    if "consort_layout" in brief:
+        return None
+    layouts = consort_document(brief["consort"]).get("layouts", {})
+    for layout in layouts:
+        candidate = {**brief, "consort_layout": layout}
+        try:  # lawcheck: L001 a layout is eligible only when the production brief resolves
+            return candidate, resolve(candidate)
+        except (AssertionError, ValueError):
+            continue
+    return None
+
+
 def preview_binding(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, ResolvedBrief, str]:
-    """Inspect an existing choice and recover an incompatible binding during preview."""
-    binding_warning = ""
+    """Resolve an explicit or implicit layout during preview."""
     try:  # lawcheck: L001 recover saved selections invalidated by the current scoring requirements
-        resolved = resolve(brief)
+        return brief, resolve(brief), ""
     except IncompatibleScoring as error:
         assert "consort" in brief, str(error)
-        binding_warning = f"{error} Restored the genre's default binding."
-        brief = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout"}}
-        resolved = resolve(brief)
-    return brief, resolved, binding_warning
+        if match := _compatible_layout(brief, resolve=resolve):
+            candidate, resolved = match
+            label = candidate["consort_layout"].replace("_", " ")
+            return candidate, resolved, f"{error} Selected a compatible layout: {label}."
+        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout"}}
+        return default, resolve(default), f"{error} Restored the genre's default binding."
