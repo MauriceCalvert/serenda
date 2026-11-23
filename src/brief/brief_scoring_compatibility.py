@@ -21,7 +21,7 @@ def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding
     grips = brief.surface is not None and brief.surface.grip == "lockstep"
     sectional = brief.composition_model == "sectional"
     if brief.composition_model == "manual_pedal" and not _has_manual_pedal_roles(binding):
-        raise IncompatibleScoring("This form needs keyboard manuals and a separate bass actuator.")
+        raise IncompatibleScoring("This form needs distinct actuators for the two manual lines and an assigned bass actuator.")
     if not grips and not sectional:
         return
     scoring = scoring_from_formation(binding)
@@ -39,13 +39,16 @@ def assert_scoring_compatible(*, brief: ResolvedBrief, binding: FormationBinding
             raise IncompatibleScoring("This form needs one hand-spanned keyboard with drawn lead and inner registers.")
 
 def _has_manual_pedal_roles(binding: FormationBinding) -> bool:
-    foundation = binding.formation.foundation()
-    for part, row in enumerate(binding.rows):
-        if not row.actuators:
-            return False
-        if part == foundation:
-            continue
+    scoring = scoring_from_formation(binding)
+    roles = section_parts(scoring=scoring)
+    if not roles.inner or not binding.rows[roles.foundation].actuators:
+        return False
+    manuals = {}
+    for part in (roles.lead, *roles.inner):
+        row = binding.rows[part]
         reach = load_instrument_reach(INSTRUMENTS_DIR / f"{row.instrument}.yaml")
-        if not any(actuator.name in row.actuators and actuator.span is not None for actuator in reach.actuators):
-            return False
-    return True
+        body = binding.formation.parts[part].body
+        manuals[part] = {(body, actuator.name) for actuator in reach.actuators
+                         if actuator.name in row.actuators and actuator.span is not None}
+    return (all(manuals.values())
+            and any(upper != lower for upper in manuals[roles.lead] for lower in manuals[roles.inner[-1]]))
