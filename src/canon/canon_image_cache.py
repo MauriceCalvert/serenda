@@ -26,7 +26,7 @@ from fractions import Fraction
 from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 
-CacheKey = tuple[int, WeaveLine, int, tuple[str, ...]]
+CacheKey = tuple[int, WeaveLine, tuple[int, int], tuple[str, ...]]
 
 
 def local_keys(*, cell, key_at, gen_base: Fraction) -> tuple[str, ...]:
@@ -40,15 +40,16 @@ def local_keys(*, cell, key_at, gen_base: Fraction) -> tuple[str, ...]:
 
 
 def cached(
-    *, store: dict, voice: int, cell: WeaveLine, level: int, keys: tuple[str, ...],
-    mint, shift: Fraction,
+    *, store: dict, voice: int, cell: WeaveLine, offsets: tuple[int, int], keys: tuple[str, ...],
+    mint, shift: Fraction, body_end: Fraction,
 ) -> list[Placed]:
-    """`mint()`'s notes for this (voice, line, level, keys), minted once and re-onset per node.
+    """`mint()`'s notes for this (voice, line, offsets, keys), minted once and re-onset per node.
 
     `mint` is called only on a miss and must produce the notes at generator base 0; `shift` is the
     generator's current length, which is the only thing that differs between two nodes offering the
     same line at the same offset."""
-    entry: CacheKey = (voice, cell, level, keys)
+    entry: CacheKey = (voice, cell, offsets, keys)
     if entry not in store:
         store[entry] = tuple(mint())
-    return [replace(p, onset=p.onset + shift) for p in store[entry]]
+    return [replace(p, onset=onset, duration=min(p.duration, body_end - onset))
+            for p in store[entry] if (onset := p.onset + shift) < body_end]

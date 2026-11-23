@@ -1,0 +1,78 @@
+"""Exact Composer failures reported by the operator, exercised through launch preflight."""
+
+from pathlib import Path
+import sys
+
+import pytest
+
+from driver import compose
+from output.pdf_compile import lilypond_path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "composer"))
+
+from composer_inputs import compose_brief, preview
+
+
+_TOCCATA = {
+    "genre": "toccata", "variant": "pedal_entrance", "consort": "organ", "consort_layout": "toccata",
+    "affect": "Zorn", "home_key": "Gm", "seed": 1384, "voice_count": 4, "ornamentation": "ornate",
+}
+_PASSACAGLIA = {
+    "genre": "passacaglia", "variant": "standard", "consort": "recorder_trio", "seed": 6145,
+    "metre": [3, 4], "ornamentation": "plain", "playback_tempo_bpm": 65, "voice_count": 3,
+}
+_PRELUDE = {
+    "genre": "prelude", "variant": "standard", "consort": "clavichord", "consort_layout": "two_hands",
+    "affect": "Zaertlichkeit", "home_key": "C", "metre": [6, 8], "ornamentation": "plain",
+    "playback_tempo_bpm": 66, "seed": 8135, "voice_count": 2,
+}
+
+
+def check_pedal_entrance_rejects_the_stale_browser_metre(tmp_path: Path) -> None:
+    assert preview(_TOCCATA)["metres"] == ["4/4"]
+    with pytest.raises(AssertionError, match="this form composes in 4/4"):
+        compose_brief({**_TOCCATA, "metre": [12, 16]}, tmp_path)
+
+
+@pytest.mark.parametrize(("selection", "pdf"), [
+    ({**_PASSACAGLIA, "home_key": "Em"}, True),
+    ({**_PASSACAGLIA, "affect": "Sehnsucht", "home_key": "Bm"}, False),
+    (_PRELUDE, False),
+    ({**_TOCCATA, "metre": [4, 4]}, False),
+    ({"genre": "invention", "consort": "harpsichord", "seed": 1271}, False),
+    ({"genre": "partite", "consort": "clavichord", "seed": 1000, "tune": "scarborough4"}, False),
+], ids=["pdf-recorder-trio-6145", "grounded-bass-6145", "clavichord-cap-8135",
+        "pedal-entrance-1384", "invention-harpsichord-1271", "partite-scarborough-clavichord"])
+def check_reported_composer_brief_produces_score_and_midi(selection: dict, pdf: bool, tmp_path: Path) -> None:
+    if pdf and lilypond_path() is None:
+        pytest.skip("LilyPond is required for the PDF regression.")
+    brief, _ = compose_brief(selection, tmp_path)
+    result = compose(brief, output_dir=tmp_path, notation=True, pdf=pdf, trace=False)
+    assert not [fault for fault in result.faults if fault.severity == "error"]
+    assert result.mid_path is not None and result.mid_path.is_file()
+    assert result.musicxml_path is not None and result.musicxml_path.is_file()
+    if pdf:
+        assert result.pdf_path is not None and result.pdf_path.is_file()
+
+
+def check_tune_metre_is_shared_by_the_menu_and_launch(tmp_path: Path) -> None:
+    request = {"genre": "partite", "seed": 1000, "tune": "scarborough4"}
+    assert preview(request)["metres"] == ["3/4"]
+    with pytest.raises(AssertionError, match="This tune uses 3/4"):
+        compose_brief({**request, "metre": [4, 4]}, tmp_path)
+
+
+def check_preview_recovers_a_saved_layout_that_launch_refuses(tmp_path: Path) -> None:
+    request = {**_TOCCATA, "consort_layout": "retired_layout"}
+    data = preview(request)
+    assert data["consort_reset"] and data["consort_layout"] == "toccata"
+    assert "retired_layout" in data["warning"]
+    with pytest.raises(AssertionError, match="retired_layout"):
+        compose_brief(request, tmp_path)
+
+
+def check_automatic_subject_metre_requires_an_eligible_prize(tmp_path: Path) -> None:
+    request = {"genre": "invention", "seed": 1000, "home_key": "C"}
+    assert preview(request)["metres"] == ["4/4"]
+    with pytest.raises(AssertionError, match="No eligible prize"):
+        compose_brief({**request, "metre": [6, 8]}, tmp_path)

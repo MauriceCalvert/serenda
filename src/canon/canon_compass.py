@@ -50,7 +50,6 @@ Pure and deterministic.
 
 from driver_scoring import scoring_from_formation
 from mix.consort_loader import load_consort_binding
-from playability.playability_body_reach import voice_compasses
 
 from common.formation_binding import load_default_binding
 
@@ -91,11 +90,7 @@ def notional_compass(*, brief: ResolvedBrief) -> dict[int, Band]:
     gate's body union); a consort of single-line players (`single_line_stems`) in each voice's own
     instrument's sounding compass. A subject wider than the instrument is still refused; a
     15-semitone one is not."""
-    binding: FormationBinding = _binding(brief=brief)
-    stems: tuple[str, ...] | None = binding.single_line_stems
-    if stems is None:
-        return scoring_from_formation(binding).voice_compass()
-    return {v: band for v, band in enumerate(voice_compasses(stems))}
+    return scoring_from_formation(_binding(brief=brief)).voice_compass()
 
 
 def _image_offsets(*, spec: CanonSpec) -> dict[int, int]:

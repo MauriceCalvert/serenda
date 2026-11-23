@@ -3,11 +3,12 @@
 from fractions import Fraction
 from itertools import accumulate
 
-from common.domain import GestureCell, HarmonicSlot
+from common.domain import GestureCell, HarmonicSlot, Instrument, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import chord_stack
 from composition_model.manual_pedal_theme import chordal_contour
+from theory.stack_seat import octave_shifts_in_compass
 
 TONIC_PEDAL_BARS = 2
 _EIGHTH = Fraction(1, 8)
@@ -30,11 +31,21 @@ def _arpeggiation(*, slot: HarmonicSlot, cell: GestureCell, target: int, index: 
     return tuple(zip(accumulate(rhythm[:-1], initial=slot.start), rhythm, flight[:len(rhythm)], strict=True))
 
 
+def _seat(line: Line, instrument: Instrument) -> Line:
+    """Choose the closest playable octave for the complete figure or pedal."""
+    shifts = octave_shifts_in_compass(pitches=[pitch for _, _, pitch in line],
+                                     compass=(instrument.sounding_low, instrument.sounding_high))
+    assert shifts, f"The complete opening gesture does not fit {instrument.name}."
+    shift = min(shifts, key=lambda step: (abs(step), step))
+    return tuple((onset, duration, pitch + shift) for onset, duration, pitch in line)
+
+
 def arpeggiation_bar(
-    *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, target: int, pedal: bool,
+    *, slot: HarmonicSlot, index: int, parts: SectionParts, cell: GestureCell, target: int, pedal: bool, scoring: Scoring,
 ) -> dict[int, Line]:
-    lead = _arpeggiation(slot=slot, cell=cell, target=target, index=index)
+    lead = _seat(_arpeggiation(slot=slot, cell=cell, target=target, index=index), scoring.assignments[parts.lead])
     if not pedal or index != 0:
         return {parts.lead: lead}
     tonic = chord_stack(slot, _PEDAL_OCTAVE)[0]
-    return {parts.lead: lead, parts.foundation: ((slot.start, Fraction(TONIC_PEDAL_BARS), tonic),)}
+    held = _seat(((slot.start, Fraction(TONIC_PEDAL_BARS), tonic),), scoring.assignments[parts.foundation])
+    return {parts.lead: lead, parts.foundation: held}

@@ -34,7 +34,7 @@ from weave.weave_line import WeaveLine
 from weave.weave_note import Placed
 
 from canon.canon_bass_plan import mixed_grid
-from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line
+from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
 
 _DEGREES_PER_OCTAVE: int = 7
 _OCTAVE: int = 12
@@ -87,8 +87,9 @@ def solve_free_voice(
     onsets_abs, grid_durs, figs = mixed_grid(
         subject=subject, grid=grid, key=key, span_start=span_start, body_end=body_end,
         bar_length=bar_length, bass_base0=bass_base0, pm=pm, seed=seed, band=bass_band)
+    compass = unraised_compass(compass=bass_band, grid=grid, onsets=tuple(onsets_abs))
     return solve_free_line(
         fixed=pair_placed, grid=grid, metre=metre, solver=solver,
         free=FreeGrid(onsets=tuple(onsets_abs), durations=tuple(grid_durs), figures=tuple(figs)),
         line=FreeLine(voice=bass_voice, prov="free.bass", key=key, base0=bass_base0,
-                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0))
+                      open_pl=figs[0] if figs[0] is not None else 0, close_pl=0, compass=compass))

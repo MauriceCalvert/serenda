@@ -29,6 +29,7 @@ from playability.playability_reach_model import InstrumentReach
 from cadence.finals_clausula import tonic_triad_pcs
 from cadence.finals_surface import closes_a_matching_body, keeps_running
 from cadence.cadence_retrieval import (
+    _no_unwarranted_chromatic,
     _composable_on_grid,
     _lands,
     _sounds_through,
@@ -216,6 +217,7 @@ def voice_finals(
         cand: dict = pool[(variant + step) % count]  # lawcheck: L028 pool index, not a musical quantity
         lines: tuple = _reduce_to_n_voices(_monophonic_voices(cand), voice_count)
         if (_composable_on_grid(lines)
+                and _no_unwarranted_chromatic(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _closes_rooted_triad(lines, mode=cand["mode"], tonic_pc=cand["tonic_pc"])
                 and _lines_fit(lines)
                 and _lands(lines, metre=metre, subdivision=subdivision, bars=cand["bars"])

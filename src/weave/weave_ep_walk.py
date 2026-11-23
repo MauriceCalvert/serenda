@@ -69,9 +69,9 @@ def column(fr: Frame, sets: Sets, prev: Layer, pst: States, cur: Layer, cs: np.n
            ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Every (predecessor state, content of *cs*) of one seat: (rows, totals (R, C, WIDTH), codes (R, C), lawful)."""
     seat: int = int(cur.seat[cs[0]])
-    ps: np.ndarray = np.nonzero(np.array([c.nxt == seat for c in prev.cands]))[0]
-    rows: np.ndarray = np.nonzero(np.isin(pst.content, ps))[0]
-    local: np.ndarray = np.searchsorted(ps, pst.content[rows])
+    reachable: np.ndarray = np.array([prev.cands[index].nxt == seat for index in pst.content], dtype=bool)
+    rows: np.ndarray = np.flatnonzero(reachable)
+    ps, local = np.unique(pst.content[rows], return_inverse=True)
     same: bool = fr.bar_index(fr.halves[cur.k - 1]) == fr.bar_index(fr.halves[cur.k])
     bar = sets.bars[fr.bar_index(fr.halves[cur.k])]
     le = [words(m, cur.bits.shape[2]) for m in bar.le] if same else []

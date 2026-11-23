@@ -4,6 +4,7 @@
 ornamented tune -- a passing step, a neighbour round a repeat, a turn -- and the rule that a tune's repeated cell is
 never filled the same way three times running. Split from `cantus_ornament` (M008).
 """
+from collections.abc import Callable
 from fractions import Fraction
 
 
@@ -16,7 +17,8 @@ def _between(prev: int, nxt: int) -> int:
     return prev - gap if abs(gap) == 1 else prev + (gap > 0) - (gap < 0)
 
 
-def off_beats(*, pos: list[int | None], onsets: list[Fraction], contexts: list[tuple], bar: Fraction) -> None:
+def off_beats(*, pos: list[int | None], onsets: list[Fraction], contexts: list[tuple], bar: Fraction,
+              playable: Callable[[Fraction, int], bool] | None = None) -> None:
     """Fill every off-beat left in *pos*: the default `_between`, unless the same CONTEXT (the tune note, the note
     after it, the place inside it) was filled within a *bar* before -- then the next of (default, lower neighbour,
     upper neighbour), so a tune's repeated cell is never filled the same way three times running (S13.7)."""
@@ -27,6 +29,11 @@ def off_beats(*, pos: list[int | None], onsets: list[Fraction], contexts: list[t
         prev: int = pos[i - 1]
         fills: list[int] = list(dict.fromkeys((
             _between(prev, pos[i + 1] if i + 1 < len(pos) and pos[i + 1] is not None else prev), prev - 1, prev + 1)))
+        if playable is not None:
+            fills = [p for p in fills if playable(onsets[i], p)]
+            if not fills and playable(onsets[i], prev):
+                fills = [prev]
+            assert fills, f"No playable tune fill fits at {onsets[i]}."
         seen: tuple[Fraction, int] | None = last.get(contexts[i])
         k: int = (seen[1] + 1) % len(fills) if seen is not None and onsets[i] - seen[0] < bar else 0
         pos[i] = fills[k]

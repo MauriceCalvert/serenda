@@ -4,7 +4,7 @@ const controls = {};
 const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const minimumSeed = 1000, maximumSeed = 9999;
-let run, previewVersion = 0, busy = false, ready = false, defaults, options;
+let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
 const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
 const helpHoverDelayMs = 900;
@@ -162,7 +162,7 @@ function update() {
   for (const [id,node] of Object.entries(controls)) node.disabled = busy || (id !== "genre" && !defaults);
   $("variant").closest(".field").hidden = (defaults?.variants?.length ?? 0) < 2;
   $("tune").closest(".field").hidden = defaults?.form !== "cantus_variation";
-  $("compose").disabled = busy || !defaults || (defaults.form === "cantus_variation" && !$("tune").value);
+  $("compose").disabled = busy || checkingMetre || !defaults || !$("metre").value || (defaults.form === "cantus_variation" && !$("tune").value);
   $("consort").disabled ||= !defaults?.consorts.length;
   $("consort_layout").disabled ||= (defaults?.consort_layouts?.[$("consort").value]?.length ?? 0) < 2;
   $("mode").disabled ||= $("key").value === "auto";
@@ -218,7 +218,7 @@ function applyPreview(data, consort, tune) {
   if ($("key").options[0]?.value === "") $("key").options[0].remove();
   labelAutoKey(data);
   choices("mode",["major","minor"],data.mode);
-  choices("metre",data.metres,data.metre);
+  choices("metre",data.metres,data.metres.includes(data.metre) ? data.metre : data.metres[0]);
   choices("intricacy",data.intricacy_choices,data.intricacy);
   $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
@@ -227,6 +227,7 @@ function applyPreview(data, consort, tune) {
 }
 async function refresh(reroll, saved = null, selection = {}) {
   const version = ++previewVersion;
+  checkingMetre = false;
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
   preparePreview([]);
@@ -281,14 +282,16 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
   const version = ++previewVersion;
   const data = {...selected(),...bindingSelection(),tune:$("tune").value,home_key:homeKey(),
     intricacy:$("intricacy").value};
+  checkingMetre = true;
   if (!keepCustom) options = undefined;
   subject.value = options?.filename || ""; update();
   try {
     const first = await api("/preview",data);
     if (version !== previewVersion) return;
-    const metre = first.metres.includes(preferredMetre) ? preferredMetre : first.metre;
+    const available = first.metres.includes(first.metre) ? first.metre : first.metres[0];
+    const metre = first.metres.includes(preferredMetre) ? preferredMetre : available;
     choices("metre",first.metres,metre);
-    const result = metre === first.metre ? first : await api("/preview",{
+    const result = !metre || metre === first.metre ? first : await api("/preview",{
       ...data,metre:metre.split("/").map(Number)
     });
     if (version !== previewVersion) return;
@@ -300,9 +303,17 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
     if (defaults) defaults = {...defaults, tempo:result.tempo};
     subject.value = options?.filename || result.subject || "";
-    if (result.warning && !options) message(result.warning);
+    if (preferredMetre && metre && metre !== preferredMetre) message("Time signature " + preferredMetre + " is unavailable for these settings. Switched to " + metre + ".");
+    else if (result.warning && !options) message(result.warning);
+    update();
     saveSettings();
   } catch (error) { if (version === previewVersion) message(error.message); }
+  finally {
+    if (version === previewVersion) {
+      checkingMetre = false;
+      update();
+    }
+  }
 }
 for (const id of ["key","mode","intricacy","metre"]) $(id).onchange = () => refreshSubject();
 $("humanise").onchange = () => { if (!$("humanise").checked) $("render").checked = false; update(); };

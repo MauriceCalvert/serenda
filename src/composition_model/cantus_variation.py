@@ -19,7 +19,8 @@ from composition_model.cantus_answer_rhythm import answering_attacks
 from composition_model.cantus_beat_grid import beat_grid
 from composition_model.cantus_ornament import QUAVER, ornament
 from composition_model.cantus_tune import given_tune, tune_pickup
-from composition_model.cantus_variation_render import (BASS_MEAN, TOP_MEAN, second_phrase, tune, tune_base,
+from composition_model.cantus_register import tune_bases
+from composition_model.cantus_variation_render import (BASS_MEAN, TOP_MEAN, second_phrase, tune,
                                                        without_pickup, walk)
 from composition_model.cantus_variation_rows import ANSWERING_LEVELS, LADDER, Variation, variations
 from composition_model.imitative import ImitativeModel
@@ -110,18 +111,10 @@ class CantusVariationModel(ImitativeModel):
         fixed: list[Placed] = []
         compasses = scoring.voice_compass()
         for k, v in enumerate(vs):
-            top: bool = v.tune == "top"
-            base: int = tune_base(pair=pair, key=key, mean=TOP_MEAN if top else BASS_MEAN,
-                                  compass=compasses[_UPPER if top else _LOWER])
-            line: list[Placed] = tune(pair=pair, key=key, base=base, start=span * k, voice=_UPPER if top else _LOWER)
-            if k == len(vs) - 1:
-                # The last statement drops its pick-up: no statement follows it to lead into (S13.2.4).
-                line = without_pickup(line=line, pickup=tune_pickup(brief), end=span * (k + 1))
-            # The piece's last tune note is held into the close, not ornamented away from it (Bob: bar 32's B-flat
-            # left by a tritone into the close; the operator 2026-10-05: "do both").
-            held: Fraction = line[-1].onset if k == len(vs) - 1 else span * (k + 1)
-            fixed += ([p for p in ornament(tune=line, key=key, grid=grid, beat=beat, bar=bar_length) if p.onset < held]
-                      + [p for p in line if p.onset >= held]) if v.ornament else line
+            part = _UPPER if v.tune == "top" else _LOWER
+            fixed += _tune_statement(
+                pair=pair, brief=brief, grid=grid, span=span, bar=bar_length, beat=beat,
+                index=k, part=part, compass=compasses[part], florid=v.ornament, last=k == len(vs) - 1)
         # The walks are solved LAST FIRST: each one's closing move then sees the next variation's opening in BOTH
         # parts, the next walk included -- it took the octave out of bar 16-17 (A4/A3 -> D4/D3, once the bass-led
         # variation half-closed) -- and a walk followed by a walk in its own part closes onto that walk's first note.
@@ -139,3 +132,23 @@ class CantusVariationModel(ImitativeModel):
                                                     syncopated=v.level == "syncopated")
                           if v.level in ANSWERING_LEVELS else None)
         return to_notes(sorted(fixed, key=lambda p: (p.onset, p.voice)), key)
+
+
+def _tune_statement(*, pair: GeneratedSubjectPair, brief: ResolvedBrief, grid: HarmonicGrid,
+                    span: Fraction, bar: Fraction, beat: Fraction, index: int, part: int,
+                    compass: tuple[int, int], florid: bool, last: bool) -> list[Placed]:
+    """Seat the complete statement, including its written-out ornaments, as a unit."""
+    key = brief.home_key
+    mean = TOP_MEAN if part == _UPPER else BASS_MEAN
+    for base in tune_bases(pair=pair, key=key, mean=mean, compass=compass):
+        line = tune(pair=pair, key=key, base=base, start=span * index, voice=part)
+        if last:
+            line = without_pickup(line=line, pickup=tune_pickup(brief), end=span * (index + 1))
+        if not florid:
+            return line
+        held = line[-1].onset if last else span * (index + 1)
+        decorated = [p for p in ornament(tune=line, key=key, grid=grid, beat=beat, bar=bar, compass=compass) if p.onset < held]
+        decorated.extend(p for p in line if p.onset >= held)
+        if all(compass[0] <= p.pitch <= compass[1] for p in decorated):
+            return decorated
+    assert False, f"Partite variation {index + 1} has no octave that fits the ornamented tune in {compass}."

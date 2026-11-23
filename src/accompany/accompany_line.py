@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 
-from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line
+from canon.canon_free_line import FreeGrid, FreeLine, solve_free_line, unraised_compass
 from canon.canon_free_neighbours import nearest_pos
 from common.domain import HarmonicGrid
 from register.skeleton import key_pos_midi
@@ -69,10 +69,14 @@ def _avoids(*, over: list[Placed], g: AreaGrid, v: Voicing, area: KeyArea, grid:
                             key=area.key, grid=grid) for o, d in zip(g.onsets, g.durations)]
 
 
-def _base0(*, key: str, anchor: int) -> int:
-    """The tonic position of *key* nearest the register anchor: the line's pitch level 0 in that frame."""
+def _base0(*, key: str, anchor: int, compass: tuple[int, int] | None) -> int:
+    """Use the nearest playable tonic as level zero in the area's pitch coordinates."""
     pm = key_pos_midi(key)
-    return min(range(0, 12 * _DEGREES_PER_OCTAVE, _DEGREES_PER_OCTAVE), key=lambda p: (abs(pm(p) - anchor), p))
+    positions = range(12 * _DEGREES_PER_OCTAVE)
+    available = [p for p in positions if compass is None or compass[0] <= pm(p) <= compass[1]]
+    assert available, f"No notes in {key} fit the accompaniment compass {compass}."
+    tonics = [p for p in available if p % _DEGREES_PER_OCTAVE == 0]  # lawcheck: L028 diatonic pitch class
+    return min(tonics or available, key=lambda p: (abs(pm(p) - anchor), p))
 
 
 def _beat_pairs(onsets: tuple[Fraction, ...], beat: Fraction) -> tuple[bool, ...]:
@@ -93,7 +97,8 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
     A raise is declared by its slot (`raised_natural_pcs`) and `false_relations` reads the slot at area.end, so this
     frame's degrees are judged as `spell_line` will spell the knot there."""
     pm = key_pos_midi(area.key)
-    base0: int = _base0(key=area.key, anchor=v.anchor)
+    compass = unraised_compass(compass=v.compass, grid=grid, onsets=g.onsets + (area.end,))
+    base0 = _base0(key=area.key, anchor=v.anchor, compass=compass)
 
     def pl(midi: int) -> int:
         return nearest_pos(pm=pm, midi=midi) - base0
@@ -112,7 +117,7 @@ def _area(*, fixed: list[Placed], area: KeyArea, g: AreaGrid, v: Voicing, grid: 
                     beats=_beat_pairs(g.onsets + (area.end,), Fraction(1, metre[1])))
     line = FreeLine(voice=v.part, prov=v.prov, key=area.key, base0=base0, below=v.below, local_key=area.key,
                     open_pl=pl(open_midi), close_pl=pl(close_midi), soft_close=True, common_tones=v.common_tones,
-                    no_loops=True, compass=v.compass)
+                    no_loops=True, compass=compass)
     gate = None if ornament_history is None else ornament_repeat_gate(
         history=ornament_history, onsets=free.onsets, sounds=g.sounds,
         midi=lambda level: pm(base0 + level), grid=grid, metre=metre)

@@ -1,5 +1,6 @@
 """The committed subject head and its organ treatments."""
 
+from collections.abc import Iterator
 from fractions import Fraction
 from itertools import accumulate, pairwise
 
@@ -31,11 +32,11 @@ def countersubject_head(pair: GeneratedSubjectPair, *, subject: GestureCell) -> 
     return GestureCell(intervals=tuple(b - a for a, b in pairwise(levels)), durations=rhythm)
 
 
-def head_line(
+def head_candidates(
     *, cell: GestureCell, key: str, degree: int, onset: Fraction, octaves: tuple[int, ...],
     instrument: Instrument, fragment: bool,
-) -> Line:
-    """Spell the planned diatonic statement at one of the role's authored octaves."""
+) -> Iterator[Line]:
+    """Playable octave placements in the role's register-preference order."""
     durations = cell.durations[:_FRAGMENT_ATTACKS] if fragment else cell.durations
     offsets = tuple(accumulate(durations, initial=Fraction(0)))
     levels = tuple(accumulate(cell.intervals, initial=0))[:len(durations)]
@@ -44,9 +45,19 @@ def head_line(
     for octave in octaves:
         pitches = tuple(diatonic_pos_to_midi(pos=octave * DIATONIC_DEGREE_COUNT + degree - 1 + level,
                                            root_pc=tonic, scale=scale) for level in levels)
-        if all(instrument.sounding_low <= p <= instrument.sounding_high for p in pitches):
-            return tuple(zip((onset + t for t in offsets), durations, pitches))
-    assert False, f"organ head {levels} in {key} at degree {degree} cannot fit {instrument.name} in {octaves}"
+        if all(instrument.in_range(pitch=pitch) for pitch in pitches):
+            yield tuple(zip((onset + t for t in offsets), durations, pitches))
+
+
+def head_line(
+    *, cell: GestureCell, key: str, degree: int, onset: Fraction, octaves: tuple[int, ...],
+    instrument: Instrument, fragment: bool,
+) -> Line:
+    """Spell the planned diatonic statement at the first playable authored octave."""
+    line = next(head_candidates(cell=cell, key=key, degree=degree, onset=onset,
+                                octaves=octaves, instrument=instrument, fragment=fragment), None)
+    assert line, f"organ head in {key} at degree {degree} cannot fit {instrument.name} in {octaves}"
+    return line
 
 
 def chordal_contour(cell: GestureCell) -> tuple[int, ...]:

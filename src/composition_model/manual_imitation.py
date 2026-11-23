@@ -1,6 +1,6 @@
 """Staggered manual entries and an overlapping handoff before the feet enter."""
 
-from dataclasses import replace
+from collections.abc import Iterator
 from fractions import Fraction
 from itertools import pairwise
 
@@ -10,7 +10,7 @@ from common.domain import GestureCell, HarmonicSlot, Instrument, Scoring
 from common.domain_chordal import Line
 from common.section_parts import SectionParts
 from composition_model.manual_pedal_opening import turn_run
-from composition_model.manual_pedal_theme import head_line
+from composition_model.manual_pedal_theme import head_candidates, head_line
 from rng import RngSource
 from theory.grid_harmony import degree_of_pc, natural_scale_pcs
 
@@ -26,14 +26,14 @@ def draw_imitation_delay(*, cell: GestureCell, rng: RngSource) -> Fraction:
     return max(sum(cell.durations, Fraction(0)), rng.choice(_ENTRY_OFFSETS))
 
 
-def _extend(*, cell: GestureCell, span: Fraction, direction: int) -> GestureCell:
+def _extend(*, cell: GestureCell, span: Fraction, direction: int, reach: int = _RUN_REACH) -> GestureCell:
     """Continue a subject statement with a directed run up to its handoff."""
     room = (span - sum(cell.durations, Fraction(0))) / _UNIT
     assert room >= 0 and room.denominator == 1, f"imitation window leaves {room} semiquavers after the head"
     if room == 0:
         return cell
     steps = int(room)
-    target = direction * min(steps, _RUN_REACH)
+    target = direction * min(steps, reach)
     travel = (0,) + turn_run(current=0, target=target, attacks=steps)
     return GestureCell(intervals=cell.intervals + tuple(b - a for a, b in pairwise(travel)),
                        durations=cell.durations + (_UNIT,) * steps)
@@ -44,18 +44,31 @@ def _pitch_at_third(pitch: int, scale: tuple[int, ...], direction: int) -> int:
     return next(p for p in candidates if p % PIECE_OCTAVE_SEMITONES in scale)
 
 
+def _sequence_candidates(*, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument,
+                         octaves: tuple[int, ...]) -> Iterator[Line]:
+    """Prefer the full continuation, then consider other directed extents in the same timed phrase."""
+    anchor, span = _sequence_frame(slot)
+    direction = 1 if sum(cell.intervals) >= 0 else -1
+    for reach in range(_RUN_REACH, -1, -1):
+        for motion in (direction, -direction):
+            model = _extend(cell=cell, span=span, direction=motion, reach=reach)
+            yield from head_candidates(cell=model, key=slot.local_key, degree=anchor, onset=slot.start,
+                                       octaves=octaves, instrument=instrument, fragment=False)
+
+
 def parallel_flourish(
     *, slot: HarmonicSlot, cell: GestureCell, parts: SectionParts, scoring: Scoring,
 ) -> dict[int, Line]:
     """Keep both hands in one register plan so every attack stays a third apart."""
     upper, lower = parts.lead, parts.inner[-1]
     high, low = scoring.assignments[upper], scoring.assignments[lower]
-    compass = replace(low, sounding_low=max(low.sounding_low, high.sounding_low - min(_THIRDS)),
-                      sounding_high=min(low.sounding_high, high.sounding_high - max(_THIRDS)))
-    bass = manual_sequence_link(slot=slot, cell=cell, instrument=compass)
     scale = natural_scale_pcs(slot.local_key)
-    return {upper: tuple((onset, duration, _pitch_at_third(pitch, scale, 1))
-                         for onset, duration, pitch in bass), lower: bass}
+    for bass in _sequence_candidates(slot=slot, cell=cell, instrument=low, octaves=_HIGH_OCTAVES):
+        top = tuple((onset, duration, _pitch_at_third(pitch, scale, 1))
+                    for onset, duration, pitch in bass)
+        if all(high.in_range(pitch=pitch) for _, _, pitch in top):
+            return {upper: top, lower: bass}
+    assert False, f"No parallel manual figure fits {high.name} and {low.name} in {slot.local_key}."
 
 
 def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction, Fraction, int]:
@@ -67,17 +80,22 @@ def _overlap(*, answer: Line, slot: HarmonicSlot, above: bool) -> tuple[Fraction
     return onset, min(duration, _UNIT), hold
 
 
-def manual_sequence_link(
-    *, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument, lower: bool = False,
-) -> Line:
-    """Transpose one subject-derived running model onto the planned root."""
+def _sequence_frame(slot: HarmonicSlot) -> tuple[int, Fraction]:
     anchor = degree_of_pc(pc=slot.root_pc, key=slot.local_key)
     if anchor == DIATONIC_DEGREE_COUNT:
         anchor -= DIATONIC_DEGREE_COUNT
     span = slot.end - slot.start - _ENTRY_OFFSETS[0]
-    model = _extend(cell=cell, span=span, direction=1 if sum(cell.intervals) >= 0 else -1)
-    return head_line(cell=model, key=slot.local_key, degree=anchor, onset=slot.start,
-                     octaves=_LOW_OCTAVES if lower else _HIGH_OCTAVES, instrument=instrument, fragment=False)
+    return anchor, span
+
+
+def manual_sequence_link(
+    *, slot: HarmonicSlot, cell: GestureCell, instrument: Instrument, lower: bool = False,
+) -> Line:
+    """Transpose one subject-derived running model onto the planned root."""
+    line = next(_sequence_candidates(slot=slot, cell=cell, instrument=instrument,
+                                     octaves=_LOW_OCTAVES if lower else _HIGH_OCTAVES), None)
+    assert line, f"No manual sequence fits {instrument.name} in {slot.local_key}."
+    return line
 
 
 def register_call(

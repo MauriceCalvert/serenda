@@ -4,6 +4,10 @@ from common.constants import CONSORTS_DIR
 from common.yaml_cache import read_yaml
 
 
+class IncompatibleConsortLayout(AssertionError):
+    """The requested layout or voice count does not match this consort."""
+
+
 def consort_document(name: str) -> dict:
     assert name not in {"", ".", ".."} and not {"/", chr(92)}.intersection(name), (
         f"Choose a canonical consort name, got {name!r}.")
@@ -16,7 +20,8 @@ def consort_document(name: str) -> dict:
 
 def select_layout(data: dict, *, name: str, voice_count: int | None, layout: str | None) -> tuple[str | None, dict]:
     if "layouts" not in data:
-        assert layout is None, f"{name} has one fixed layout. Remove consort_layout from the brief."
+        if layout is not None:
+            raise IncompatibleConsortLayout(f"{name} has one fixed layout. Remove consort_layout from the brief.")
         return None, data
     variants = data["layouts"]
     defaults = data.get("default_layouts")
@@ -24,16 +29,18 @@ def select_layout(data: dict, *, name: str, voice_count: int | None, layout: str
         f"{name} must define layouts and default_layouts.")
     if layout is None:
         count = data.get("default_voice_count") if voice_count is None else voice_count
-        assert count in defaults, (
-            f"{name} needs a voice count from {sorted(defaults)} or an explicit consort_layout.")
+        if count not in defaults:
+            raise IncompatibleConsortLayout(
+                f"{name} needs a voice count from {sorted(defaults)} or an explicit consort_layout.")
         layout = defaults[count]
-    assert isinstance(layout, str) and layout in variants, (
-        f"{name} has no layout {layout!r}. Choose from {sorted(variants)}.")
+    if not isinstance(layout, str) or layout not in variants:
+        raise IncompatibleConsortLayout(f"{name} has no layout {layout!r}. Choose from {sorted(variants)}.")
     selected = variants[layout]
     assert isinstance(selected, dict) and isinstance(selected.get("voices"), list), (
         f"{name} layout {layout!r} must define its voices.")
-    assert voice_count in (None, len(selected["voices"])), (
-        f"{name} layout {layout!r} binds {len(selected['voices'])} voices. Choose a layout for {voice_count}.")
+    if voice_count not in (None, len(selected["voices"])):
+        raise IncompatibleConsortLayout(
+            f"{name} layout {layout!r} binds {len(selected['voices'])} voices. Choose a layout for {voice_count}.")
     return layout, selected
 
 

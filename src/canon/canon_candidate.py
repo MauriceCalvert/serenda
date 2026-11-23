@@ -9,7 +9,6 @@ what the render and the invariant will (D008, L017). The candidates for one span
 true cost, are `canon_span_domain.span_candidates`; the expensive hard gate stays lazy here.
 """
 
-import dataclasses
 from dataclasses import dataclass, field
 from fractions import Fraction
 
@@ -92,18 +91,10 @@ def image_notes(*, ctx: SolveCtx, gen_line: WeaveLine, body_end: Fraction | None
 
 
 def cell_images(*, ctx: SolveCtx, anchor: GenAnchor, cell: WeaveLine, step: int) -> list[Placed]:
-    """The images of `cell` appended at diatonic `step`, without re-minting the generator. The map
-    folds the generator's onset into the delay and its contour + degree anchor into the level, so
-    these notes equal the whole-generator mint. The CONTOUR anchor's sign flips under inversion (the
-    mirror runs the image the other way) -- per image voice, since voices may differ in sense; the
-    degree anchor (a seat-base reconciliation, outside the mirror) does not. The fast path assumes
-    scale 1 and no reverse; a time map (Stage 5) must re-mint the whole line.
-
-    Minted at generator base ZERO and shifted by the anchor's onset, so the same cell at the same
-    offset is minted once per solve however many nodes offer it (`canon_image_cache`, keyed on the
-    LINE -- a link-padded cell's pad is the span's own room, so its name does not determine its
-    durations). The local KEYS each note falls in are part of the cache key, so a journey canon
-    stays exact rather than merely fast."""
+    """Mint the appended contour in the generator frame before applying the voice map.
+    A real map must see the resulting diatonic pitch before its fixed chromatic shift.
+    Cache the unshifted cell by its generator offsets and local keys.
+    """
     contour_off: int = anchor.last_pl + step
     deg_off: int = anchor.open_degree - cell.degrees[0]
     keys: tuple[str, ...] = local_keys(cell=cell, key_at=ctx.key_at, gen_base=anchor.onset)
@@ -115,15 +106,13 @@ def cell_images(*, ctx: SolveCtx, anchor: GenAnchor, cell: WeaveLine, step: int)
         assert v.map.scale == 1 and not v.map.reverse, (
             "the cell-image fast path is exact only for a scale-1, non-reverse map; a time-scaled "
             "or crab image (Stage 5) must re-mint the whole generator line, not append a cell")
-        level: int = deg_off + (-contour_off if v.map.inversion else contour_off)
-        m = dataclasses.replace(v.map, level=v.map.level + level)
         placed += cached(
-            store=ctx.image_cache, voice=v.voice, cell=cell, level=level, keys=keys,
-            shift=anchor.onset,
-            mint=lambda m=m, v=v: images(
-                line=cell, key=ctx.key, seat_octave=ctx.seats[v.voice], m=m, voice=v.voice,
+            store=ctx.image_cache, voice=v.voice, cell=cell, offsets=(deg_off, contour_off), keys=keys,
+            shift=anchor.onset, body_end=ctx.body_end,
+            mint=lambda v=v: images(
+                line=cell, key=ctx.key, seat_octave=ctx.seats[v.voice], m=v.map, voice=v.voice,
                 span=cell.total, role="dux", body_end=None, key_at=at_base,
-                gen_base=Fraction(0)))
+                base_offset=deg_off, contour_offset=contour_off))
     return placed
 
 

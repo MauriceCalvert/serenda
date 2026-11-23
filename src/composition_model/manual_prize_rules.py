@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from random import Random
 
-from common.domain import ResolvedBrief
+from common.domain import GeneratedSubjectPair, ResolvedBrief
+from counterpoint.certify import triple_profiles
 from planner.key_planner import dominant, subdominant
 from composition_model.manual_development_rules import development_areas, development_groups, draw_development
 from composition_model.manual_handoff_rules import BodyEntry, EntryOperation, PartRole
@@ -42,6 +43,19 @@ def _draw(brief: ResolvedBrief) -> tuple[tuple[PrizeBlock, ...], tuple[BodyEntry
     rng = Random(brief.seed + _SALT)
     form = prize_form()
     return rng.choice(form.routes), rng.choice(form.closings)
+
+
+def prize_subject_fits(*, brief: ResolvedBrief, pair: GeneratedSubjectPair) -> bool:
+    """Check the pair's certificates for every technique the seeded route uses."""
+    route, _ = _draw(brief)
+    certificates = triple_profiles(pair)
+    return all(
+        (block.interval in certificates[block.pair].shift_by_distance if block.device == "exchange"
+         else pair.answer_clean if block.device == "answer"
+         else bool(pair.stretto_offsets) if block.device == "direct_stretto"
+         else bool(pair.inversion_stretto_offsets))
+        for block in route
+    )
 
 
 def prize_bars(brief: ResolvedBrief) -> int:

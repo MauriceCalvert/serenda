@@ -16,8 +16,8 @@ def tune_pitches(*, key: str, base: int, levels: tuple[int, ...] | list[int], al
     return [pm(base + pl - levels[0]) + a for pl, a in zip(levels, alts)]
 
 
-def tune_base(*, pair: GeneratedSubjectPair, key: str, mean: int, compass: tuple[int, int]) -> int:
-    """Seat the tune in the closest octave that contains its full line."""
+def tune_bases(*, pair: GeneratedSubjectPair, key: str, mean: int, compass: tuple[int, int]) -> tuple[int, ...]:
+    """Playable octave seats for the whole tune in register-preference order."""
     seats = []
     for octave in _OCTAVES:
         base = octave * 7 + pair.subject_degrees[0] - 1
@@ -25,7 +25,12 @@ def tune_base(*, pair: GeneratedSubjectPair, key: str, mean: int, compass: tuple
         if all(compass[0] <= pitch <= compass[1] for pitch in pitches):
             seats.append((abs(sum(pitches) / len(pitches) - mean), base))
     assert seats, f"The given tune has no whole-octave seat in {compass} in {key}."
-    return min(seats)[1]
+    return tuple(base for _, base in sorted(seats))
+
+
+def tune_base(*, pair: GeneratedSubjectPair, key: str, mean: int, compass: tuple[int, int]) -> int:
+    """Seat a plain tune in its preferred playable octave."""
+    return tune_bases(pair=pair, key=key, mean=mean, compass=compass)[0]
 
 
 def walk_band(*, over: int | None, compass: tuple[int, int]) -> tuple[int, int]:

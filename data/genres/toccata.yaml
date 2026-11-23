@@ -21,6 +21,7 @@ variants:
     settings:
       <<: *organ_defaults
       idiom: sweep
+      intricacy: grail
   pedal_entrance:
     settings:
       <<: *organ_defaults

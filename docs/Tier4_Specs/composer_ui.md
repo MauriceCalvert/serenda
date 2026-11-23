@@ -23,6 +23,12 @@ Render and Publish prepare the same selected mixes for REAPER and Sforzando. The
 
 `subject_prizes_only: true` restricts the automatic library draw to the committed prize span for the resolved frame. It cannot be combined with a subject pin or the imported library.
 
-`--metre N/D` is an explicit composing metre. Resolve it through the same production validation as a brief's `metre` field. The UI derives metre choices and defaults from the same resolver, including restrictions from formation and mode.
+`--metre N/D` is an explicit composing metre. Resolve it through the same production validation as a brief's `metre` field. The UI derives metre choices and defaults from the same resolver, including restrictions from formation, mode, named tunes and automatic subject prizes. Compose checks the same prerequisites before starting a worker. A change to the key or metre disables Compose until the new choices are ready. When a saved metre is unavailable, Composer selects a compatible metre and reports the change.
 
 Duration is a target for the written music from its start through the final close, including written rests. It excludes audio-render tails and processing time. Use the resolved tempo and metre to translate the time budget into the planner's musical units. Each form reports how it can approach the target while preserving complete entries, phrases, sections, or cycles. A fixed layout reports its natural duration. The form may finish earlier or later than the request. The UI shows the requested and achieved durations, and the brief records the requested duration for replay. If no duration is set, the form uses its usual length.
+
+
+## Release checks
+
+Run `.venv\Scripts\python.exe -m pytest tests/composer_regressions_test.py` for reported failures.
+Run `.venv\Scripts\python.exe -m pytest tests/composer_roster_audit.py` explicitly for every offered genre, named variant, consort, voice count, layout and tune at seed 1000. The roster audit requires a checker-clean composition, MIDI and MusicXML for each entry. It uses the genre's default key selection. Set SERENDA_COMPOSER_AUDIT_TIMEOUT to override the 300-second limit per case. Browser audio and REAPER output need separate playback checks.

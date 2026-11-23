@@ -13,7 +13,7 @@ and a missing one is never read off a rank order or the realised median. The ran
 A genre with no texture preset, or a layout with no grand staff, keeps the median (None). Engraving only: no
 note moves.
 
-A part whose body DECLARES `staff_of` (R18's {S, A} / {T, B}, `keyboard_4_hands` alone; nvoice_parts.md S10.6
+A part whose body DECLARES `staff_of` (R18's {S, A} / {T, B}, four-part grand-staff formations; nvoice_parts.md S10.6
 item 90, 2026-10-07) is planned on its declared staff, ahead of its frame centre (`part_staff.declared_staff`). No
 four-voice texture preset exists, and centres that would seat three natives on one staff are refused here, never
 mis-seated.

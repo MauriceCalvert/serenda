@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from weave.weave_ep_layer import NOTES, Layer
+from weave.weave_ep_pair_bits import close_pairs
 from weave.weave_ep_sets import Sets
 from weave.weave_ep_trans import BAR_QUAVERS, PITCH_BITS, WIDTH
 from weave.weave_walk_frame import Frame
@@ -109,23 +110,5 @@ def pairs(fr: Frame, sets: Sets, prev: Layer, cur: Layer, ps: np.ndarray, cs: np
     vec[..., 6] = (fam == cur.fam_own[cs][None, :]).astype(np.int64)
     ok: np.ndarray = np.ones(L.shape[:2], dtype=bool)
     if le:
-        ok = _close(prev, cur, ps, cs, le, vec)
+        ok = close_pairs(prev, cur, ps, cs, le, vec)
     return Pairs(vec, counts, ok)
-
-
-def _close(prev: Layer, cur: Layer, ps: np.ndarray, cs: np.ndarray, le: list[np.ndarray], vec: np.ndarray
-           ) -> np.ndarray:
-    """The bitsets' AND of a pair closing its bar: lawful where non-empty; the bound into *vec*'s cost, the spacing
-    preference into its preferences."""
-    both: np.ndarray = prev.bits[ps][:, None, :, :] & cur.bits[cs][None, :, :, :]     # (P, C, 3, W)
-    admit, clean, spaced = both[..., 0, :], both[..., 0, :] & both[..., 1, :], both[..., 0, :] & both[..., 2, :]
-    ok: np.ndarray = (admit != 0).any(axis=2)
-    worst: int = len(le)
-    cheapest = np.full(ok.shape, worst, dtype=np.int64)
-    cleanest = np.full(ok.shape, worst + 1, dtype=np.int64)
-    for v in range(worst - 1, -1, -1):
-        cheapest = np.where((admit & le[v] != 0).any(axis=2), v, cheapest)
-        cleanest = np.where((clean & le[v] != 0).any(axis=2), v, cleanest)
-    vec[..., 0] += np.minimum(cheapest + 1, cleanest)
-    vec[..., 1] += ~(spaced != 0).any(axis=2)
-    return ok

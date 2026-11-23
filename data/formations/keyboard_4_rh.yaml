@@ -1,6 +1,4 @@
-# One player, four parts, the inner parts seated on the right hand: `harpsichord4` as scored today (no genre
-# binds it). docs/Tier3_Design/nvoice_parts.md S2.4 ex. 3; the hand-free keyboard N=4 is a NEW formation
-# (`keyboard_4`, KB4).
+# Four parts for one player with fixed actuators. The grand-staff homes follow the score order.
 schema: formation
 name: keyboard_4_rh
 why: >-
@@ -16,7 +14,7 @@ parts:
   - {name: lower, body: keyboard, function: foundation, band: body, label: bass,
      home: {kind: artefact_row, row: lower}}
 bodies:
-  keyboard: {order: [upper, inner_high, inner_low, lower], hand_span: null, staves: grand, staff_of: {}}
+  keyboard: {order: [upper, inner_high, inner_low, lower], hand_span: null, staves: grand, staff_of: {upper: 1, inner_high: 1, inner_low: 2, lower: 2}}
 home_groups: []
 eligible: [upper, inner_high, inner_low, lower]
 presence: {tacet_causes: [solo], silent_bar_share: null}

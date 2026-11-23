@@ -129,7 +129,7 @@ def opening_bar(
                               chord_length=flourishes[index], chord_first=target < 0)
     if continuation in (Continuation.TONIC_PEDAL, Continuation.ARPEGGIATION):
         return arpeggiation_bar(slot=slot, index=index, parts=parts, cell=cell, target=target,
-                                pedal=continuation is Continuation.TONIC_PEDAL)
+                                pedal=continuation is Continuation.TONIC_PEDAL, scoring=scoring)
     if continuation is Continuation.DISSONANT_ATTACK and index < _SWEEP_PICKUP_BARS[continuation]:
         return (dissonant_attack(slot=slot, parts=parts) if index == 0
                 else dissonant_answer(slot=slot, parts=parts, cell=cell))

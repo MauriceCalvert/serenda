@@ -252,10 +252,7 @@ def _lines_fit(lines: tuple) -> bool:
 def _no_unwarranted_chromatic(lines: tuple, *, mode: str, tonic_pc: int) -> bool:
     """False when a line carries a tone outside the final's OWN key contract
     (`grid_harmony_warrant.key_contract_licit`: a tone of the key's own scale forms -- a minor
-    final's raised 6/7 are its own -- or a chromatic resolving by semitone within its line). Applied
-    only to the TWO-VOICE (bare-octave) draw: a three-or-more-voice close is a real Bach full-triad
-    cadence whose cadential chromatics (a Picardy third, a raised 4 to the dominant) this contract does
-    not name. The deployment gate holds the stamped gesture to the SAME contract again (L010's
+    final's raised 6/7 are its own -- or a chromatic resolving by semitone within its line). Shared across the landing-frame and multi-voice draws. The deployment gate holds the stamped gesture to the SAME contract again (L010's
     retrieved-gesture clause, `piece_checker_chromatic`), because the grid over a retrieved final is a
     half-bar annotation that does not follow the gesture's harmony; `chord_not_stated` and
     `unrooted_arrival` are scoped out of the span altogether (driver_pipeline `retrieved_spans`)."""

@@ -14,14 +14,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 
+from common.constants import CHROMATIC_RAISE_SEMITONES
 from common.constants_humanisation import EPISODE_SOFT_KNOT_PULL, EPISODE_SOFT_KNOT_WINDOW
 from common.domain import HarmonicGrid
 from counterpoint_solver import DEFAULT_COUNTERPOINT_SOLVER, CounterpointSolver
 from episode.solver_infeasibility import SolveDeath
 from episode.solver_types import EpisodeKnot
 from episode.solver_types_config import load_solver_config
+from register.seat_window import ceiling_for_slot
 from register.skeleton import key_pos_midi
-from theory.grid_harmony import chord_context_at_onsets, leading_tone_context_at_onsets, spell_line
+from theory.grid_harmony import chord_context_at_onsets, leading_tone_context_at_onsets, slot_at, spell_line
 from theory.harmony_scale import parse_key
 from weave.weave_note import Placed
 
@@ -73,6 +75,16 @@ class FreeLine:
     compass: tuple[int, int] | None = None
 
 
+def unraised_compass(*, compass: tuple[int, int] | None, grid: HarmonicGrid,
+                     onsets: tuple[Fraction, ...]) -> tuple[int, int] | None:
+    """Reserve the top key when any slot can raise it in the final spelling."""
+    if compass is None:
+        return None
+    low, high = compass
+    return low, min(ceiling_for_slot(slot=slot_at(grid=grid, onset=onset), high=high,
+                                     headroom=CHROMATIC_RAISE_SEMITONES) for onset in onsets)
+
+
 def _solve_range(*, span: list[int], line: FreeLine) -> tuple[int, int]:
     low, high = min(span) - _RANGE_MARGIN, max(span) + _RANGE_MARGIN
     if line.compass is None:
@@ -104,6 +116,8 @@ def solve_free_line(*, fixed: list[Placed], free: FreeGrid, line: FreeLine, grid
         config=load_solver_config(), rhythm_grid=rhythm, knots=knots, existing_voice=None,
         frozen_neighbours=neighbours(fixed=fixed, onsets=onsets, base0=line.base0, pm=pm, below=line.below),
         pl_low=pl_low, pl_high=pl_high,
+        comp_pl_low=None if line.compass is None else pl_low,
+        comp_pl_high=None if line.compass is None else pl_high,
         opening_degree=(line.base0 % _DEGREES_PER_OCTAVE) + 1, metre=metre, mode=parse_key(key=line.key)[1],  # lawcheck: L029 the solved line's opening degree, derived from its register anchor (base0) -- not the subject-geometry knob the law governs
         chord_tones_per_beat=chord_context_at_onsets(
             harmonic_grid=grid, frame_key=line.key, onsets=onsets, declared_only=True),

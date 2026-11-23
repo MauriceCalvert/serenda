@@ -1,6 +1,6 @@
 """The staff a part's BODY seats it on (docs/Tier3_Design/nvoice_parts.md S9.1 S90; S10.6 item 90).
 
-A body that DECLARES `staff_of` (R18's {S, A} / {T, B}; only `keyboard_4_hands` today) seats each part on its
+A body that DECLARES `staff_of` (R18's {S, A} / {T, B}; the four-part grand-staff formations) seats each part on its
 declared staff, and that staff is the part's HOME on the grand staff (`declared_staff`): `staff_assign._grand_staff`
 and `staff_home_planned` read it before the realised median and before a texture preset's planned centre, so one
 player's four parts never put three natives on one staff when the alto's median falls below middle C (capriccio

@@ -15,6 +15,9 @@ section 11.7, finding #0349). Walking the schedule makes the search's state incl
 body it stands, which is what a cost alone can never supply.
 """
 
+from functools import lru_cache
+from fractions import Fraction
+
 from tracer import NULL_TRACER, Tracer
 
 from canon.canon_candidate import SolveCtx, anchor_of, candidate_faults, image_notes
@@ -24,12 +27,25 @@ from canon.canon_solution import CanonSolution
 from canon.canon_span_domain import span_candidates
 from canon.canon_span_plan import span_at
 from weave.weave_line import WeaveLine
+from weave.weave_note import Placed
 
 
 _PROGRESS_INTERVAL = 100
 
 
-def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer) -> bool:
+@lru_cache(maxsize=1024)
+def _tiles(remaining: Fraction, durations: tuple[Fraction, ...], link: Fraction) -> bool:
+    """Can bare cells and one final link reach this span's end exactly?"""
+    if remaining == 0:
+        return True
+    return any(
+        remaining - length <= link or _tiles(remaining - length, durations, link)
+        for length in durations if length <= remaining
+    )
+
+
+def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer,
+            fixed: list[Placed], durations: tuple[Fraction, ...]) -> bool:
     """Grow the generator through its scheduled spans until it fills the body; True on success,
     False on a dead end or an exhausted budget. Forward-checking DFS: the current span's candidates
     in true-cost order, the gate run lazily on each until one is clean and leads to a full
@@ -45,17 +61,29 @@ def _extend(*, ctx: SolveCtx, gen: Generator, counter: list[int], tracer: Tracer
         progress(tracer=tracer, line=(
             f"Canon search: {counter[0]}/{ctx.node_budget} nodes, "
             f"current onset {gen.total()} of {ctx.body_end} whole notes"))
-    fixed = image_notes(ctx=ctx, gen_line=gen.line(), body_end=None)
     span = span_at(schedule=ctx.schedule, onset=gen.total())
     # The anchor is snapshot here, before the loop mutates the generator: the candidate stream is
     # LAZY, so a candidate evaluated mid-descent must mint from where it was queued, not from where
     # the generator has since walked to.
+    if counter[0] >= ctx.node_budget and span.end < ctx.body_end:
+        return False
     anchor = anchor_of(gen)
+    seen: set[tuple] = set()
     for _cost, line, step, images in span_candidates(ctx=ctx, gen=gen, span=span, fixed=fixed):
+        if not _tiles(span.end - anchor.onset - line.total, durations, ctx.link_max if ctx.link_steps else Fraction(0)):
+            continue
+        if counter[0] >= ctx.node_budget and anchor.onset + line.total < ctx.body_end:
+            continue
+        # Vocabulary families can name the same cell. The cheapest copy already represents its notes.
+        cell = (step, line.pitch_levels, line.durations, line.sounding)
+        if cell in seen:
+            continue
+        seen.add(cell)
         if candidate_faults(ctx=ctx, anchor=anchor, images=images, fixed=fixed):
             continue
         added = gen.append_cell(cell=line, step=step)
-        if _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer):
+        grown = sorted((*fixed, *images), key=lambda note: (note.voice, note.onset))
+        if _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer, fixed=grown, durations=durations):
             return True
         gen.pop(added)
     return False
@@ -73,7 +101,9 @@ def solve(
     (2026-09-05). The number that distinguishes the two was always here and was thrown away."""
     gen = Generator.opening(subject)
     counter: list[int] = [0]
-    if not _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer):
+    opening = image_notes(ctx=ctx, gen_line=gen.line(), body_end=ctx.body_end)
+    durations = tuple(sorted({cell.total for cell in ctx.vocab}))
+    if not _extend(ctx=ctx, gen=gen, counter=counter, tracer=tracer, fixed=opening, durations=durations):
         progress(tracer=tracer, line=(
             f"L1 CanonSolve: REFUSED after {counter[0]} nodes "
             f"(budget {ctx.node_budget}, {len(ctx.vocab)} cells, "

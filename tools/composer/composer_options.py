@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from brief.brief_scoring_compatibility import IncompatibleScoring
 from common.domain_brief import ResolvedBrief
-from mix.consort_layouts import CONSORTS_DIR, consort_document
+from mix.consort_layouts import CONSORTS_DIR, IncompatibleConsortLayout, consort_document
 
 ResolveBrief = Callable[[dict], ResolvedBrief]
 
@@ -41,19 +41,27 @@ def _compatible_layout(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, Res
     return None
 
 
+def resolve_binding(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, ResolvedBrief]:
+    """Resolve the same implicit layout for preview and launch. Explicit pins stay strict."""
+    try:  # lawcheck: L001 try other layouts only for a scoring refusal on an implicit layout
+        return brief, resolve(brief)
+    except (IncompatibleScoring, IncompatibleConsortLayout):
+        if brief.get("consort") and (match := _compatible_layout(brief, resolve=resolve)):
+            return match
+        raise
+
+
 def preview_binding(brief: dict, *, resolve: ResolveBrief) -> tuple[dict, ResolvedBrief, str]:
     """Resolve an explicit or implicit layout during preview."""
     consort = brief.get("consort")
     if consort and consort not in {path.stem for path in CONSORTS_DIR.glob("*.yaml")}:
-        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout"}}
+        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout", "voice_count"}}
         return default, resolve(default), f"Consort {consort} is no longer available. Restored the genre's default binding."
     try:  # lawcheck: L001 recover saved selections invalidated by the current scoring requirements
-        return brief, resolve(brief), ""
-    except IncompatibleScoring as error:
+        chosen, resolved = resolve_binding(brief, resolve=resolve)
+        warning = "" if chosen is brief else f"Selected a compatible layout: {chosen['consort_layout'].replace('_', ' ')}."
+        return chosen, resolved, warning
+    except (IncompatibleScoring, IncompatibleConsortLayout) as error:
         assert "consort" in brief, str(error)
-        if match := _compatible_layout(brief, resolve=resolve):
-            candidate, resolved = match
-            label = candidate["consort_layout"].replace("_", " ")
-            return candidate, resolved, f"{error} Selected a compatible layout: {label}."
-        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout"}}
+        default = {key: value for key, value in brief.items() if key not in {"consort", "consort_layout", "voice_count"}}
         return default, resolve(default), f"{error} Restored the genre's default binding."

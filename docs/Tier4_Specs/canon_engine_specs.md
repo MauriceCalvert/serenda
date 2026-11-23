@@ -18,9 +18,7 @@ Stage 3 (this session): **non-octave tonal intervals** and **diatonic inversion 
 leader), on **distinct-body consorts** so the voices keep their own registers. New: `canon_compass`
 (§21) derives the register from the brief at both the draw and the render, so the two solves agree; the
 octave keyboard canon stays byte-identical. (Rewritten 2026-09-05 by #0354 into the gate compass and
-the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images`' anchor gains the contour SIGN FLIP the inversion
-mirror needs (exact for tonal maps; a real map gates approximately via `real_semitones`, the shipped
-octave -- made public by #0354 so `canon_compass` transports its seat centres with the same function). The `key_plan: journey` per-span key stations (§23) WERE built entire @`647bf774` and PARKED on the
+the seat plan; the "keyboard split" it originally shipped is superseded.) `canon_candidate.cell_images` applies the generator anchor before the image transport. Tonal inversions and real chromatic shifts use the same mint as the completed canon. The `key_plan: journey` per-span key stations (§23) WERE built entire @`647bf774` and PARKED on the
 operator's ear 2026-09-03/04 (design §11.3) — `canon_schedule.key_spans`/`key_at`, `SolveCtx.spans`
 and `key_at` (`src/canon/canon_candidate.py:46`, `:56`), the per-span cell mint, the per-span
 `canon_invariant` re-derivation — and nothing reaches them: all eight presets carry `key_plan: single`
@@ -302,9 +300,7 @@ def window_faults(
 ```
 
 Selects from `fixed` every note overlapping `[min(candidate onsets) - lookback, max(candidate offs))`,
-converts with `weave_note.to_notes`, and returns `weave_gate.gate_faults(...)` (hard kinds only).
-The lookback is one bar (D013 common offsets across the seam). Fixture: a candidate forming a
-parallel fifth with a fixed note attacking inside the previous bar is caught.
+converts with `weave_note.to_notes`, and retains checker errors from `weave_gate.gate_faults(...)` plus the canon's cap on consecutive similar motion. The body has no authentic cadence span. Candidates use the same scheduled cutoff and image pitches as the rendered canon.
 
 ---
 

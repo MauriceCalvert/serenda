@@ -136,6 +136,7 @@ def images(
     *, line: WeaveLine, key: str, seat_octave: int, m: TransportMap, voice: int,
     span: Fraction, role: str, body_end: Fraction | None,
     key_at: Callable[[Fraction], str] | None = None, gen_base: Fraction = Fraction(0),
+    base_offset: int = 0, contour_offset: int = 0,
 ) -> list[Placed]:
     """Mint `line`'s image under `m` in `voice`, seated at `seat_octave`, truncated at
     `body_end` (R016). `key` is the HOME key. For the harmonic journey (design section 11.3) each
@@ -144,7 +145,7 @@ def images(
     a re-root, so the melody stays in place and the station reads as a tonicisation; the leader and
     follower pass the SAME (gen_base, t) and take the same alteration (self-consonance-safe).
     `key_at=None` is the single home key (byte-unchanged). Pure and deterministic."""
-    base: int = seat_octave * _DEGREES_PER_OCTAVE + (line.degrees[0] - 1)
+    base: int = seat_octave * _DEGREES_PER_OCTAVE + (line.degrees[0] - 1) + base_offset
     out: list[Placed] = []
     local: Fraction = Fraction(0)
     for i in range(len(line.degrees)):
@@ -159,9 +160,10 @@ def images(
             onset=onset, dur=m.scale * _sounding_at(line=line, index=i), body_end=body_end)
         if kept is None:
             continue
-        pos = base + image_position(m=m, pos=line.pitch_levels[i])
+        pl = line.pitch_levels[i] + contour_offset
+        pos = base + image_position(m=m, pos=pl)
         out.append(Placed(
-            pitch=_midi(m=m, base=base, pl=line.pitch_levels[i], root_pc=root_pc, scale=scale),
+            pitch=_midi(m=m, base=base, pl=pl, root_pc=root_pc, scale=scale),
             onset=onset, duration=kept, voice=voice, degree=(pos % 7) + 1,
             role=role, prov=f"{role}.n{i}"))
     return out

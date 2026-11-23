@@ -10,10 +10,11 @@ from composition_model.base import CompositionModel, PlanSpans
 from composition_model.manual_pedal_form import MANUAL_PEDAL_METRE, body_key_journey, section_lengths
 from composition_model.manual_pedal_plan import plan_manual_pedal
 from composition_model.sectional import SectionalModel
-from composition_model.manual_prize_rules import prize_final_motion
+from composition_model.manual_prize_rules import prize_final_motion, prize_subject_fits, prize_work
 from planner.cadence_final_draw import FinalCadenceRequest
 from rng import RngSource
 from subject_source import DEFAULT_SUBJECT_SOURCE, SubjectSource
+from subject_draw_exhaustion import SubjectPoolExhausted
 from tracer import NULL_TRACER, Tracer
 
 
@@ -42,7 +43,7 @@ class ManualPedalModel(SectionalModel):
         """Read the same counterpoint frame that a separate four-part fugue can use."""
         pair = subject_source.generate(brief=brief)
         assert pair.source_stem is not None, "the organ toccata needs a committed subject; use ordinary intricacy or pin a subject"
-        return pair
+        return _prize_pair(brief=brief, first=pair, source=subject_source) if prize_work(brief) else pair
 
     def final_running_subdivision(
         self, *, rhythmic_archetype: str, continuous_flow: bool, base_subdivision: int,
@@ -75,3 +76,20 @@ class ManualPedalModel(SectionalModel):
         targets = {part: tail.last(part) for part in scoring.assignments}
         return PlanSpans(entries=[], episodes=[], figurations=spans, harmonic_grid=grid,
                          cadences=[*cadences[:-1], replace(final, gather_target=targets)])
+
+
+def _prize_pair(*, brief: ResolvedBrief, first: GeneratedSubjectPair, source: SubjectSource) -> GeneratedSubjectPair:
+    """Use the first seed-ranked subject certified for every block of Prize Work."""
+    if prize_subject_fits(brief=brief, pair=first):
+        return first
+    assert not brief.subject_stem, f"{brief.subject_stem} is missing certificates required by Prize Work."
+    offset = brief.draw_offset + 1
+    while True:
+        try:  # lawcheck: L001 the committed pool is finite and signals exhaustion at its end
+            pair = source.generate(brief=replace(brief, draw_offset=offset))
+        except SubjectPoolExhausted:
+            break
+        if prize_subject_fits(brief=brief, pair=pair):
+            return pair
+        offset += 1
+    assert False, f"No committed {brief.mode} subject is certified for this Prize Work route in {brief.home_key}."

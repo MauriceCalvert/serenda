@@ -8,10 +8,10 @@ from brief.brief_resolver import resolve
 from brief.brief_genre_variants import genre_variants
 from brief.brief_intricacy import intricacy_choices
 from composer_affekts import affect_options
-from composer_options import consort_options, preview_binding
+from composer_options import consort_options, preview_binding, resolve_binding
 from composer_variants import seeded_variant, variant_names
 from common.constants import KEY_PC
-from brief.brief_prize_frames import draws_prizes, prize_options
+from brief.brief_prize_frames import PrizeOption, draws_prizes, prize_options
 from composer_subject_actions import subject_pin, subject_request
 from common.domain_brief import ResolvedBrief
 from common.formation_binding import load_default_binding
@@ -51,7 +51,11 @@ def resolve_input(data: dict) -> dict:
     key = brief.get("home_key")
     assert key is None or isinstance(key, str) and (key == "auto" or key.removesuffix("m") in KEY_PC), "Choose a valid key."
     if (name := brief.get("tune")) is not None:
-        frame = tune_frame(name, tuple(brief.get("metre") or _resolve(brief).metre))
+        stated = brief.get("metre")
+        frame = tune_frame(name, tuple(stated or _resolve(brief).metre))
+        assert stated is None or tuple(stated) == tuple(frame["metre"]), (
+            f"This tune uses {'/'.join(map(str, frame['metre']))}. Choose that time signature."
+        )
         if key not in (None, "auto"):
             frame["home_key"] = key
         brief.update(frame)
@@ -62,11 +66,23 @@ def _resolve(brief: dict) -> ResolvedBrief:
     return resolve(GENRES_DIR, AFFECTS_DIR, brief)
 
 
+def _automatic_prize(brief: dict, resolved: ResolvedBrief) -> PrizeOption | None:
+    option = next(prize_options(brief=brief, resolved=resolved), None)
+    assert option is not None or not draws_prizes(resolved), (
+        "No eligible subject prize. Change the key, metre or subject length, or choose a custom subject."
+    )
+    return option
+
+
 def _eligible_metres(brief: dict, resolved: ResolvedBrief) -> list[str]:
-    eligible = {tuple(resolved.metre)}
-    for metre in profiled_metres() - eligible:
-        try:  # lawcheck: L001 the production resolver refuses ineligible metre pins
-            _resolve({**brief, "metre": list(metre)})
+    eligible = set()
+    current = {tuple(resolved.metre)}
+    candidates = current if brief.get("tune") else profiled_metres() | current
+    for metre in candidates:
+        candidate = {**brief, "metre": list(metre)}
+        try:  # lawcheck: L001 the same resolver and subject source preflight both menu choices and Compose
+            option = _resolve(candidate)
+            _automatic_prize(candidate, option)
         except (AssertionError, ValueError):
             continue
         eligible.add(metre)
@@ -89,7 +105,7 @@ def preview(data: dict) -> dict:
     consorts = scoring_by_count[resolved.voice_count]
     selected_consort = resolved.consort
     try:  # lawcheck: L001 show the resolver's prize refusal while keeping the controls editable
-        option = next(prize_options(brief=brief, resolved=resolved), None)
+        option = _automatic_prize(brief, resolved)
         subject, warning = (option.subject if option else None), ""
     except AssertionError as error:
         option, subject, warning = None, None, str(error)
@@ -127,11 +143,12 @@ def preview(data: dict) -> dict:
 
 def compose_brief(data: dict, uploads: Path) -> tuple[dict, str]:
     brief = resolve_input(data)
-    resolved = _resolve(brief)
+    brief, resolved = resolve_binding(brief, resolve=_resolve)
     assert resolved.composition_model != "cantus_variation" or brief.get("tune"), "Choose the tune to vary."
     title = resolved.title or resolved.genre.replace("_", " ").title()
     pins = subject_pin(data, uploads, resolved)
     if not pins and draws_prizes(resolved):
+        _automatic_prize(brief, resolved)
         pins = {"subject_prizes_only": True}
     return {**brief, **pins}, title
 
