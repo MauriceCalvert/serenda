@@ -425,9 +425,9 @@ def check_the_grounding_root_stays_inside_the_planned_band() -> None:
     above the aim, its highest is taken."""
     from planner.cadence_planner_octaves import _FINAL_BASS_DROP, _root_seat
     aim: int = 64 - _FINAL_BASS_DROP
-    assert _root_seat(degree=1, local_key="C", register=(29, 68), target=aim) == 48
-    assert _root_seat(degree=1, local_key="C", register=(39, 68), target=aim) == 48
-    assert _root_seat(degree=1, local_key="C", register=(29, 47), target=aim) == 36
+    assert _root_seat(degrees=(1,), local_key="C", register=(29, 68), target=aim) == 48
+    assert _root_seat(degrees=(1,), local_key="C", register=(39, 68), target=aim) == 48
+    assert _root_seat(degrees=(1,), local_key="C", register=(29, 47), target=aim) == 36
 
 
 # ---------------------------------------------------------------------------

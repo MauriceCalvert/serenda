@@ -13,7 +13,7 @@ from pathlib import Path
 
 from cadence.cadence_renderer import CadenceTemplate, load_cadence_template
 from common.constants import PIECE_MAX_SPACING_SEMITONES
-from common.domain import DramaturgicArc, Scoring
+from common.domain import DramaturgicArc, Instrument, Scoring
 from counterpoint.stretto_tail import join_steps
 from planner import arc_planner, entry_planner
 
@@ -165,7 +165,9 @@ def _root_seat(*, degrees: tuple[int, ...], local_key: str, register: tuple[int,
 def _bass_octave_seating(
     *,
     is_final: bool,
-    bass_inst: object,
+    bass_inst: Instrument,
+    bass_voice: int,
+    start_bar: int,
     bass_register: tuple[int, int],
     sop_min: int,
     sop_max: int,
@@ -210,6 +212,13 @@ def _bass_octave_seating(
             register=(bass_register[0], grounded_hi), target=sop_last - _FINAL_BASS_DROP,
         )
         return (root, grounded_hi), None, root
+    # The whole bass formula must fit below the seated soprano even when no spacing lift is needed.
+    below_soprano = (bass_inst.sounding_low, min(bass_inst.sounding_high, sop_min - 1))
+    bass_register = entry_planner.fit_register(
+        degrees=list(template.bass.degrees), key=local_key,
+        register=(min(bass_register[0], below_soprano[1]), min(bass_register[1], below_soprano[1])),
+        instrument_range=below_soprano, voice=bass_voice, bar=start_bar,
+    )
     # Couple the bass UP only when the arc register would let it descend
     # more than the spacing ceiling below the soprano apex (the #0038
     # breach), then re-seat it floored at that ceiling and capped below the
@@ -276,7 +285,7 @@ def bass_octaves(
         template=template, local_key=local_key, start_bar=start_bar, arc=arc, scoring=scoring,
         total_bars=total_bars, bass_voice=bass_voice)
     bass_register, bass_target, bass_root = _bass_octave_seating(
-        is_final=is_final, bass_inst=bass_inst, bass_register=bass_register,
+        is_final=is_final, bass_inst=bass_inst, bass_voice=bass_voice, start_bar=start_bar, bass_register=bass_register,
         sop_min=sop_min, sop_max=sop_max, sop_last=sop_pitches[-1],
         template=template, local_key=local_key,
     )

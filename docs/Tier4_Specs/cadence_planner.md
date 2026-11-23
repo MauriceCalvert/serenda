@@ -145,8 +145,9 @@ Rules:
   close with retrieved Bach finals instead. A genre that draws them owes the same
   whole-line seat for the steps, with the leap left free. Then
   **floor the bass** against it: lift the bass up only if the arc register
-  would breach the spacing ceiling below the soprano apex (#0038), capped below
-  the soprano's lowest note (no crossing, L004). The metre string is
+  would breach the spacing ceiling below the soprano apex (#0038). Every interior
+  bass formula is seated below the soprano's lowest note, including when no upward
+  lift is needed (no crossing, L004). The metre string is
   `f"{metre[0]}/{metre[1]}"`. `plan_cadences` receives `arc: DramaturgicArc`
   and `scoring: Scoring` for this purpose.
 - **Final-bass grounding (P1.3, corrected by #0417):**
