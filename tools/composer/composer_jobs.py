@@ -11,6 +11,7 @@ from uuid import uuid4
 import yaml
 
 from composer_inputs import ROOT, compose_brief
+from composer_audition import launch_audition
 from composer_run_folders import reserve_run_folder
 
 RUNS = ROOT / "output" / "composer"
@@ -56,6 +57,7 @@ class Jobs:
         self.processes: dict[tuple[str, str], subprocess.Popen] = {}
         self.folders: dict[str, Path] = {}
         self.publish_lock = Lock()
+        self.audition_lock = Lock()
 
     def compose(self, data: dict) -> str:
         brief, title = compose_brief(data, UPLOADS)
@@ -81,6 +83,15 @@ class Jobs:
             options = json.loads((folder / "options.json").read_text(encoding="utf-8"))
             assert dashboard(folder)[1] == 0, "Publishing requires a checker-clean composition."
             self.processes[run, "publish"] = launch(options, folder, publish=True)
+
+    def audition(self, run: str) -> None:
+        with self.audition_lock:
+            composed = self.processes.get((run, "compose"))
+            assert composed is not None and composed.poll() == 0, "Compose a piece first."
+            folder = self.folders[run]
+            assert dashboard(folder)[1] == 0, "Audition requires a checker-clean composition."
+            if (process := launch_audition(folder, self.processes.get((run, "audition")))) is not None:
+                self.processes[run, "audition"] = process
 
     def progress(self, *, run: str, kind: str) -> dict | None:
         process = self.processes.get((run, kind))

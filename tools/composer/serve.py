@@ -11,6 +11,7 @@ from preview_samples import local_asset
 from preview_packs import install_pack
 from composer_inputs import genres, import_subject, preview
 from composer_jobs import UPLOADS, Jobs, artifact
+from composer_audition import audition_file
 
 class ComposerHandler(BaseHTTPRequestHandler):
     jobs = Jobs()
@@ -53,10 +54,11 @@ class ComposerHandler(BaseHTTPRequestHandler):
         if self.path == "/compose":
             self.reply({"run": self.jobs.compose(data)})
             return
-        if self.path == "/publish":
+        if self.path in {"/audition", "/publish"}:
             run = data.get("run")
             assert isinstance(run, str), "Choose a completed run."
-            self.jobs.publish(run)
+            action = self.jobs.audition if self.path == "/audition" else self.jobs.publish
+            action(run)
             self.reply({"run": run})
             return
         self.reply({"error": "Unknown command."}, 404)
@@ -84,7 +86,8 @@ class ComposerHandler(BaseHTTPRequestHandler):
         if item == "roll" and (roll := roll_data(folder)) is not None:
             self.reply(roll)
             return True
-        result = artifact(folder, item)
+        result = artifact(audition_file(folder, item, self.jobs.processes.get((run, "audition"))),
+                          "flac" if item == "audition-audio" else item)
         if result is None:
             return False
         self.send_data(*result)

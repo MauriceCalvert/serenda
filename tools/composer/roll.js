@@ -94,17 +94,36 @@ function stopPlayback() {
   state.scheduled = [];
   $("roll-play").textContent = "Play";
 }
+async function preparePerformanceAudio(ac, id) {
+  const rendered = state.noteMeta.rendered;
+  if (!rendered) await api("/audition", {run:id});
+  while (!rendered) {
+    const progress = await api("/" + id + "/audition");
+    if (run === id && progress.log) message(progress.log, false);
+    if (progress.status !== null) {
+      if (progress.status !== 0) {
+        throw new Error("REAPER could not prepare the preview. See Messages for details.");
+      }
+      break;
+    }
+    await new Promise(resolve => setTimeout(resolve, 350));
+  }
+  const response = await fetch("/" + id + "/audition-audio");
+  if (!response.ok) throw new Error("The REAPER preview audio is unavailable.");
+  return {buffer:await ac.decodeAudioData(await response.arrayBuffer()), gain:1};
+}
+
 async function playRoll(from) {
   stopPlayback();
   if (!state.notes.length) return;
   const version = state.playbackVersion;
-  $("position").textContent = "Loading samples, patience...";
+  $("position").textContent = state.noteMeta.humanised ? "Preparing performance audio in REAPER…" : "Loading samples, patience...";
   let start, playbackEnd;
   try {
     const ac = state.audio ||= new AudioContext();
     await ac.resume();
     if (version !== state.playbackVersion) return;
-    const request = state.previewAudio ||= preparePreviewAudio({
+    const request = state.previewAudio ||= state.noteMeta.humanised ? preparePerformanceAudio(ac, run) : preparePreviewAudio({
       end:state.durSec, instruments:state.noteMeta.instruments, notes:state.midiNotes,
       levels:state.noteMeta.levels, controls:state.noteMeta.controls,
       target:state.noteMeta.render_lufs ?? -23
@@ -120,7 +139,8 @@ async function playRoll(from) {
     source.connect(gain); gain.connect(ac.destination);
     source.start(start, from);
     state.scheduled.push(source);
-    $("position").title = "MIDI preview: " + preview.lufs.toFixed(1) + " LUFS";
+    $("position").title = state.noteMeta.humanised ? "REAPER performance audio" :
+      "Mechanical MIDI preview: " + preview.lufs.toFixed(1) + " LUFS";
   } catch (error) {
     if (version === state.playbackVersion) {
       stopPlayback();

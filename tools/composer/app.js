@@ -4,7 +4,7 @@ const controls = {};
 const settingsKey = "serenda.composer.settings";
 const widthKey = "serenda.composer.width";
 const minimumSeed = 1000, maximumSeed = 9999;
-let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options, suggestedSubject;
+let run, previewVersion = 0, checkingMetre = false, busy = false, ready = false, defaults, options;
 const tabs = {messages:"Messages",subject:"Subject",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
 const helpHoverDelayMs = 900;
@@ -68,7 +68,7 @@ duration.placeholder = "m:ss";
 tweak("ornament","Ornament","select","Plain adds no optional ornaments. Moderate and ornate allow progressively more embellishment where the score supports it.");
 for (const [id,label,tip] of [
   ["humanise","Humanise","Apply performance timing and dynamics. The written score remains mechanical."],
-  ["render","Render","Render the performance as audio in the run directory. Requires Humanise. MIDI preview works independently."],
+  ["render","Render","Render the performance as audio in the run directory. Requires Humanise. The piano roll reuses this audio when available."],
   ["video","Video","Request a scrolling score video when publishing the run."],
   ["score","Score","Engrave a PDF and display it in Score."],
   ["annotate","Annotate","Add analysis marks to the engraved score. Enable Score to display them in the PDF."]
@@ -136,7 +136,7 @@ function activate(tab) {
   }
   if ($("render-download")) $("render-download").hidden = tab !== "messages";
   $("pack-progress").hidden = tab !== "messages" || !$("pack-progress").textContent;
-  if (tab === "subject") { stopPlayback(); subjectBrowser.open(options || suggestedSubject); }
+  if (tab === "subject") { stopPlayback(); subjectBrowser.open(subject); }
   else subjectBrowser.stop();
   if (tab === "piano") drawRoll(currentPosition());
 }
@@ -223,18 +223,16 @@ function applyPreview(data, consort, tune) {
   $("intricacy").options[0].remove();
   choices("ornament",["plain","moderate","ornate"],data.ornament);
   $("title").value = data.title; $("tempo").value = data.tempo; $("duration").value = "";
-  suggestedSubject = data.subject_choice ? {subject_choice:data.subject_choice} : undefined;
-  $("subject").value = options?.filename || data.subject || "";
+  showSubjectInTextbox(options, data);
 }
 async function refresh(reroll, saved = null, selection = {}) {
   const version = ++previewVersion;
   checkingMetre = false;
   if (reroll) $("seed").value = drawSeed();
   options = saved?.custom;
-  suggestedSubject = undefined;
   preparePreview([]);
   defaults = undefined;
-  subject.value = "";
+  showSubjectInTextbox();
   update();
   if (!$("genre").value) return;
   const input = {...selected(), tune:$("tune").value, ...selection};
@@ -258,7 +256,7 @@ async function refresh(reroll, saved = null, selection = {}) {
     }
     update();
     if (saved && validSeed(selected().seed)) await refreshSubject({keepCustom:true, preferredMetre:saved.metre});
-    else if (saved) subject.value = options?.filename || "";
+    else if (saved) showSubjectInTextbox(options);
     else {
       if (data.warning) message(data.warning);
       saveSettings();
@@ -286,8 +284,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     intricacy:$("intricacy").value};
   checkingMetre = true;
   if (!keepCustom) options = undefined;
-  suggestedSubject = undefined;
-  subject.value = options?.filename || ""; update();
+  showSubjectInTextbox(options); update();
   try {
     const first = await api("/preview",data);
     if (version !== previewVersion) return;
@@ -305,8 +302,7 @@ async function refreshSubject({keepCustom = false, preferredMetre = $("metre").v
     }
     if (defaults && Number($("tempo").value) === defaults.tempo) $("tempo").value = result.tempo;
     if (defaults) defaults = {...defaults, tempo:result.tempo};
-    suggestedSubject = result.subject_choice ? {subject_choice:result.subject_choice} : undefined;
-    subject.value = options?.filename || result.subject || "";
+    showSubjectInTextbox(options, result);
     if (preferredMetre && metre && metre !== preferredMetre) message("Time signature " + preferredMetre + " is unavailable for these settings. Switched to " + metre + ".");
     else if (result.warning && !options) message(result.warning);
     update();
@@ -333,6 +329,14 @@ function request() {
     duration_seconds:match ? Number(match[1])*60+Number(match[2]) : null,
     ...Object.fromEntries(["humanise","render","video","score","annotate"].map(id => [id,$(id).checked]))};
 }
+function showSubjectInTextbox(selection, preview) {
+  const choice = selection || (preview?.subject_choice
+    ? {subject_choice:preview.subject_choice, filename:preview.subject}
+    : null);
+  subject.value = choice?.filename || "";
+  if (choice) subject.dataset.selection = JSON.stringify(choice);
+  else delete subject.dataset.selection;
+}
 function subjectBrief() {
   const auto = homeKey() === "auto";
   return {...selected(), ...bindingSelection(), home_key:auto ? keyName(defaults.key, defaults.mode) : homeKey(),
@@ -344,7 +348,7 @@ function applySubjectSelection({home_key, ...selection}) {
     $("mode").value = home_key.endsWith("m") ? "minor" : "major";
   }
   options = selection;
-  subject.value = selection.filename;
+  showSubjectInTextbox(selection);
   saveSettings();
   update();
 }

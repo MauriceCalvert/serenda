@@ -144,7 +144,18 @@ const subjectBrowser = (() => {
   }
 
   async function restore(selection) {
-    if (!selection) { notes(); return; }
+    if (!selection) {
+      ++pending;
+      active?.setAttribute("aria-pressed", "false");
+      active = null;
+      current = null;
+      get("[data-name]").textContent = "Choose a subject";
+      get("[data-frame]").textContent = "";
+      details.replaceChildren();
+      status.textContent = "";
+      update();
+      return;
+    }
     const {subject_choice: choice, import_token: token} = selection;
     const shown = current?.identifier;
     const sameChoice = choice && shown?.subject_choice?.frame === choice.frame && shown.subject_choice.stem === choice.stem;
@@ -171,9 +182,10 @@ const subjectBrowser = (() => {
     }
   }
 
-  function open(selection) {
+  function open(textbox) {
     loadFrames();
-    restore(selection);
+    const selection = JSON.parse(textbox.dataset.selection || "null");
+    restore(selection?.filename === textbox.value ? selection : null);
   }
 
   async function loadFrames() {

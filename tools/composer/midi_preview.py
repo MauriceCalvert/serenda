@@ -60,7 +60,7 @@ def roll_data(folder: Path) -> dict | None:
     mix = load_consort(consort, **binding)[1] if consort else None
     levels = mix.levels if mix else (0.0,) * brief["voice_count"]
     instruments = tuple(patch.name for patch in mix.mixes) if mix else preview_instruments(consort=None, **binding)
-    return {"humanised": humanised, "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
+    return {"humanised": humanised, "rendered": path.with_suffix(".flac").is_file(), "notes": parse_note_file(path), "tempo_bpm": tempo, "total_bars": bars,
             "metre": metre, "seconds": float(elapsed), "errors": errors, "render_lufs": RENDER_TARGET_LUFS,
             "midi_notes": notes, "controls": controls, "levels": levels,
             "instruments": instruments}
