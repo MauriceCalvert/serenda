@@ -7,19 +7,26 @@ const minimumSeed = 1000, maximumSeed = 9999;
 let run, previewVersion = 0, busy = false, ready = false, defaults, options;
 const tabs = {messages:"Messages",piano:"Piano roll",score:"Score",brief:"Brief",note:"Note",trace:"Trace"};
 
+const helpHoverDelayMs = 900;
+
 function help(element, description) {
   element.tabIndex = element.tabIndex < 0 ? 0 : element.tabIndex;
   element.setAttribute("aria-describedby","tooltip");
   const tooltip = $("tooltip");
+  let hoverTimer;
   function show() {
+    clearTimeout(hoverTimer);
     tooltip.textContent = description;
     tooltip.hidden = false;
     const r = element.getBoundingClientRect();
     tooltip.style.left = Math.max(4, Math.min(r.left, innerWidth - tooltip.offsetWidth - 8)) + "px";
     tooltip.style.top = Math.max(4, Math.min(r.bottom + 5, innerHeight - tooltip.offsetHeight - 8)) + "px";
   }
-  function hide() { tooltip.hidden = true; }
-  element.addEventListener("mouseenter", show);
+  function hide() {
+    clearTimeout(hoverTimer);
+    tooltip.hidden = true;
+  }
+  element.addEventListener("mouseenter", () => { hoverTimer = setTimeout(show, helpHoverDelayMs); });
   element.addEventListener("mouseleave", hide);
   element.addEventListener("focusin", show);
   element.addEventListener("focusout", hide);
